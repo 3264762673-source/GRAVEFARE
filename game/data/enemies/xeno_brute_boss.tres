@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"xeno_brute_boss"
+display_name = "Assault Behemoth"
+max_health = 1800.0
+wounded_fraction = 0.0
+wounded_time = 0.0
+move_speed = 4.0
+turn_speed = 5.0
+sight_range = 34.0
+sight_fov_degrees = 240.0
+hearing_range = 40.0
+attack_id = &"brute_blade"
+attack_damage = 18.0
+attack_range = 3.2
+attack_windup = 0.55
+attack_recover = 0.8
+attack_cooldown = 0.4
+token_kind = &"heavy"
+lunge_enabled = false
+stagger_time = 0.35
+close_kill_heal = 0.0
+ammo_drop_chance = 0.0
+killer_rule = "The Assault Behemoth adds a red ground slam to the Armoured Xeno's moves: a red ring 4 m across the floor that can't be blocked while you stand in it."
+killer_advice = "When the red ground ring appears, press Space to dodge out of it at once; parry the blue third hit with Q, then press F to execute once it staggers."

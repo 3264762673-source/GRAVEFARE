@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/greyline/keepers/Insignia.tscn" id="41_seal"]
+
+[ext_resource type="Script" path="res://game/induction/creatures/mask_target.gd" id="target"]
+[ext_resource type="Script" path="res://game/seven/alloy/receiver.gd" id="40_room"]
+[ext_resource type="PackedScene" path="res://game/induction/creatures/silt/FallenElite.tscn" id="22_fall"]
+[ext_resource type="PackedScene" path="res://game/induction/creatures/silt/PressureMask.tscn" id="20_mask"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SpanwatchMasks/Lockjaw.res" id="21_forge"]
+[ext_resource type="PackedScene" path="res://effects/grey_contact/Contact.tscn" id="18_ground"]
+[ext_resource type="Script" path="res://game/induction/creatures/field_motion.gd" id="5_motion"]
+[ext_resource type="PackedScene" path="res://game/v2/enemies/XenoBrute.tscn" id="1_base"]
+[ext_resource type="ArrayMesh" path="res://assets/client/dusk_creatures/arch_mantle.obj" id="2_shell"]
+[ext_resource type="Shader" path="res://game/induction/creatures/heavy_plate.gdshader" id="3_plate"]
+[ext_resource type="Script" path="res://game/induction/creatures/deep/deep_flex.gd" id="4_swell"]
+[ext_resource type="Script" path="res://effects/field_warning/field_signal.gd" id="6_signal"]
+[ext_resource type="ArrayMesh" path="res://game/induction/creatures/deep/Breakwater.res" id="7_crust"]
+[ext_resource type="Shader" path="res://game/induction/creatures/deep/deep_crust.gdshader" id="8_crust"]
+
+[sub_resource type="ShaderMaterial" id="Mantle"]
+resource_local_to_scene = true
+shader = ExtResource("3_plate")
+shader_parameter/root_tint = Color(0.10, 0.11, 0.16, 1)
+shader_parameter/tip_tint = Color(0.94, 0.85, 0.67, 1)
+
+[sub_resource type="ShaderMaterial" id="Horn"]
+resource_local_to_scene = true
+shader = ExtResource("8_crust")
+
+[node name="FieldElite" instance=ExtResource("1_base")]
+ragdoll_scene = ExtResource("22_fall")
+resist_ranged_knockback = true
+
+[node name="Contact" parent="." instance=ExtResource("18_ground")]
+breadth = 1.31
+toe_pad = Vector3(-2.24, 11.23, -4.95)
+heel_pad = Vector3(-7.16, 12.34, 9.81)
+
+[node name="HeadHitbox" parent="." index="2"]
+script = ExtResource("target")
+
+[node name="FieldSignal" type="Node" parent="."]
+script = ExtResource("6_signal")
+radius = 0.9
+light_energy = 0.95
+
+[node name="FieldMotion" type="SkeletonModifier3D" parent="Model/Model/Armature/Skeleton3D" node_paths=PackedStringArray("shell")]
+script = ExtResource("5_motion")
+profile = 3
+shell = NodePath("../../../../MantleAnchor/Mantle")
+
+[node name="MantleAnchor" type="BoneAttachment3D" parent="Model"]
+bone_name = "Spine01"
+bone_idx = 2
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Armature/Skeleton3D")
+
+[node name="Mantle" type="MeshInstance3D" parent="Model/MantleAnchor" groups=["no_hit_flash"] node_paths=PackedStringArray("plates", "insignia")]
+transform = Transform3D(-65.380999, 0.496662, 0.47613, 0.47613, 65.324593, -2.760575, -0.496663, -2.756955, -65.324593, 0, 0, 0)
+cast_shadow = 0
+mesh = ExtResource("2_shell")
+extra_cull_margin = 0.48
+material_override = SubResource("Mantle")
+script = ExtResource("4_swell")
+plates = NodePath("Breakwater")
+insignia = NodePath("Insignia")
+
+[node name="Breakwater" type="MeshInstance3D" parent="Model/MantleAnchor/Mantle" groups=["no_hit_flash"]]
+cast_shadow = 0
+mesh = ExtResource("7_crust")
+extra_cull_margin = 0.58
+material_override = SubResource("Horn")
+
+[node name="Insignia" parent="Model/MantleAnchor/Mantle" instance=ExtResource("41_seal")]
+
+[node name="PressureMask" parent="Model" instance=ExtResource("20_mask")]
+
+[node name="Valve" parent="Model/PressureMask" index="0"]
+mesh = ExtResource("21_forge")
+
+[node name="RoomLight" type="Node" parent="."]
+script = ExtResource("40_room")
+recipients = Array[NodePath]([NodePath("../Model/MantleAnchor/Mantle"), NodePath("../Model/MantleAnchor/Mantle/Breakwater"), NodePath("../Model/PressureMask/Valve"), NodePath("../Model/MantleAnchor/Mantle/Insignia")])
+
+[editable path="Model"]
+[editable path="Model/Model"]
+[editable path="Model/PressureMask"]

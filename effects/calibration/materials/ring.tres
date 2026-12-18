@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://effects/calibration/shaders/calibration_ring.gdshader" id="1_ring"]
+
+[resource]
+resource_name = "CALIBRATION_RING"
+render_priority = 0
+shader = ExtResource("1_ring")
+shader_parameter/ring_color = Color(0.271, 0.902, 0.98, 1)
+shader_parameter/energy = 1.6
+shader_parameter/fade = 1.0
+shader_parameter/arc = 1.0
+shader_parameter/thickness = 1.0
+shader_parameter/pixels = 56.0

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"xeno_winged"
+display_name = "Winged Xeno"
+max_health = 60.0
+wounded_fraction = 0.0
+wounded_time = 0.0
+move_speed = 7.0
+turn_speed = 9.0
+sight_range = 30.0
+sight_fov_degrees = 300.0
+hearing_range = 34.0
+attack_id = &"winged_dive"
+attack_damage = 16.0
+attack_range = 1.2
+attack_windup = 0.5
+attack_recover = 0.3
+attack_cooldown = 1.0
+token_kind = &"melee"
+lunge_enabled = false
+lunge_speed = 13.0
+lunge_damage = 16.0
+stagger_time = 1.2
+close_kill_heal = 0.0
+ammo_drop_chance = 0.0
+killer_rule = "The Winged Xeno circles 4–6 m up, hovers for a moment, then dives straight in: blue dive 16 damage, plain grab 10 damage (armour first)."
+killer_advice = "Keep your eyes on it while it hovers: parry the blue dive with Q just before it hits and it crashes down stunned — rush in and press F to execute. Hold Q to block a plain grab. Shooting it mid-dive also knocks it down."

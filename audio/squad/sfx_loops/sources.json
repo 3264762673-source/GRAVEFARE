@@ -1,0 +1,48 @@
+{
+  "teleporter_charge_loop": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "teleporter_charge_loop.wav",
+      "sha256": "700943180d21460b375fd0f0b623cd9d45277c7c2704c727173ce77f091fe53f",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": true,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx_loops/teleporter_charge_loop.wav",
+        "sha256": "40bd8fe35523f6aa9a478a63584d643f61a6639aaa1b5f088f4535c9f3f2e63b"
+      }
+    ]
+  },
+  "daemon_spin_loop": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "daemon_spin_loop.wav",
+      "sha256": "2dcbccb05a1803785f1a3d0881b818ca440affeef6107c45c0a81c7f664e7a15",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": true,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx_loops/daemon_spin_loop.wav",
+        "sha256": "bd3f5267fd1ae58bf67f6b08377353eab83bca01737a16e5de09ffd561103d10"
+      }
+    ]
+  }
+}

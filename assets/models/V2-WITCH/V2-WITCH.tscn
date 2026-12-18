@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/V2-WITCH/V2-WITCH.glb" id="1_2g8nc"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/V2-WITCH/v2_witch_anims.tres" id="2_xh6dw"]
+
+[node name="V2Witch" type="Node3D" unique_id=1318614976]
+
+[node name="Hover" type="Node3D" parent="." unique_id=1500170955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="Model" type="Node3D" parent="Hover" unique_id=887051058 instance=ExtResource("1_2g8nc")]
+transform = Transform3D(-1.058856, 0, -9.256813e-08, 0, 1.058856, 0, 9.256813e-08, 0, -1.058856, 0, -1.5284319e-07, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1770255415]
+root_node = NodePath("../Hover/Model")
+libraries/ = ExtResource("2_xh6dw")
+autoplay = &"idle"
+
+[node name="HandRBone" type="BoneAttachment3D" parent="." unique_id=1538085176]
+transform = Transform3D(-0.00011241907, 0.009786837, -0.0040401462, 0.009570282, -0.0016344617, -0.0042256094, -0.0045293053, -0.003696478, -0.00882831, 0.7096366, 1.8215532, -0.1028494)
+bone_name = "RightHand"
+bone_idx = 15
+use_external_skeleton = true
+external_skeleton = NodePath("../Hover/Model/Armature/Skeleton3D")
+
+[node name="HandR" type="Marker3D" parent="HandRBone" unique_id=51532989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3998184, 9.931919, -0.9176178)
+
+[node name="ClawLBone" type="BoneAttachment3D" parent="." unique_id=2138242649]
+transform = Transform3D(0.003251311, -0.008883749, 0.004756636, -0.0098369485, -0.0038825115, -0.0005273189, 0.002186536, -0.0042570774, -0.009445313, -0.6733488, 1.8094579, -0.10549058)
+bone_name = "LeftHand"
+bone_idx = 11
+use_external_skeleton = true
+external_skeleton = NodePath("../Hover/Model/Armature/Skeleton3D")
+
+[node name="ClawL" type="Marker3D" parent="ClawLBone" unique_id=1066223837]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5320435, 21.366425, -8.478313)

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ChapterTheme" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/level/chapter_theme.gd" id="1_theme"]
+[ext_resource type="Resource" path="res://game/levels/c3_modules.tres" id="2_modules"]
+
+[resource]
+script = ExtResource("1_theme")
+chapter = 3
+title = "童话书堡"
+background_color = Color(0.047, 0.058, 0.094, 1)
+ambient_color = Color(0.38, 0.28, 0.22, 1)
+ambient_energy = 0.72
+glow_intensity = 0.46
+glow_hdr_threshold = 0.92
+lamp_color = Color(1, 0.84, 0.62, 1)
+lamp_energy = 1.75
+lamp_range = 9.5
+hud_layout = 0
+hud_number_color = Color(0.965, 0.933, 0.859, 1)
+hud_label_color = Color(0.812, 0.769, 0.659, 1)
+hud_accent_color = Color(0.941, 0.761, 0.31, 1)
+overclock_color = Color(0.404, 0.898, 0.929, 1)
+glitch_color = Color(0.404, 0.898, 0.929, 1)
+gore_glitch_colors = PackedColorArray(0.4, 0.9, 0.93, 1, 0.95, 0.76, 0.3, 1)
+modules = ExtResource("2_modules")

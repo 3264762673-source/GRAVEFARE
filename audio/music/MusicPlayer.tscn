@@ -1,0 +1,234 @@
+[gd_scene load_steps=33 format=3]
+
+[ext_resource type="Script" path="res://audio/music/music_player.gd" id="1_player"]
+[ext_resource type="Script" path="res://audio/music/music_track.gd" id="2_track"]
+[ext_resource type="Script" path="res://audio/music/music_set.gd" id="3_set"]
+[ext_resource type="AudioStream" path="res://audio/music/c1_explore.ogg" id="4_c1e"]
+[ext_resource type="AudioStream" path="res://audio/music/c1_combat.ogg" id="5_c1c"]
+[ext_resource type="AudioStream" path="res://audio/music/c1_overclock.ogg" id="6_c1o"]
+[ext_resource type="AudioStream" path="res://audio/music/c2_explore.ogg" id="7_c2e"]
+[ext_resource type="AudioStream" path="res://audio/music/c2_combat.ogg" id="8_c2c"]
+[ext_resource type="AudioStream" path="res://audio/music/c2_overclock.ogg" id="9_c2o"]
+[ext_resource type="AudioStream" path="res://audio/music/menu.ogg" id="10_menu"]
+[ext_resource type="AudioStream" path="res://audio/music/victory.ogg" id="11_win"]
+[ext_resource type="AudioStream" path="res://audio/music/death.ogg" id="12_death"]
+[ext_resource type="AudioStream" path="res://audio/v2/music/v2_explore.ogg" id="13_v2e"]
+[ext_resource type="AudioStream" path="res://audio/v2/music/v2_combat.ogg" id="14_v2c"]
+[ext_resource type="AudioStream" path="res://audio/v2/music/v2_menu.ogg" id="15_v2menu"]
+[ext_resource type="AudioStream" path="res://audio/v2/music/v2_witch_boss.ogg" id="16_v2boss"]
+
+[sub_resource type="Resource" id="Track_c1_explore"]
+script = ExtResource("2_track")
+id = &"c1_explore"
+stream = ExtResource("4_c1e")
+bpm = 120
+volume_db = -9.4
+grid_offset = 0.11023
+
+[sub_resource type="Resource" id="Track_c1_combat"]
+script = ExtResource("2_track")
+id = &"c1_combat"
+stream = ExtResource("5_c1c")
+bpm = 120
+volume_db = -4
+grid_offset = 0.06914
+
+[sub_resource type="Resource" id="Track_c1_overclock"]
+script = ExtResource("2_track")
+id = &"c1_overclock"
+stream = ExtResource("6_c1o")
+bpm = 150
+volume_db = -2
+grid_offset = 0.11143
+
+[sub_resource type="Resource" id="Set_c1"]
+script = ExtResource("3_set")
+chapter = 1
+explore = SubResource("Track_c1_explore")
+combat = SubResource("Track_c1_combat")
+overclock = SubResource("Track_c1_overclock")
+
+[sub_resource type="Resource" id="Track_c2_explore"]
+script = ExtResource("2_track")
+id = &"c2_explore"
+stream = ExtResource("7_c2e")
+bpm = 105
+volume_db = -6
+grid_offset = 0.03721
+
+[sub_resource type="Resource" id="Track_c2_combat"]
+script = ExtResource("2_track")
+id = &"c2_combat"
+stream = ExtResource("8_c2c")
+bpm = 105
+volume_db = -1.6
+grid_offset = 0.02576
+
+[sub_resource type="Resource" id="Track_c2_overclock"]
+script = ExtResource("2_track")
+id = &"c2_overclock"
+stream = ExtResource("9_c2o")
+bpm = 140
+volume_db = -2.7
+grid_offset = 0.07424
+
+[sub_resource type="Resource" id="Set_c2"]
+script = ExtResource("3_set")
+chapter = 2
+explore = SubResource("Track_c2_explore")
+combat = SubResource("Track_c2_combat")
+overclock = SubResource("Track_c2_overclock")
+
+[sub_resource type="Resource" id="Track_c3_explore"]
+script = ExtResource("2_track")
+id = &"c3_explore"
+stream = ExtResource("4_c1e")
+bpm = 120
+volume_db = -9.4
+grid_offset = 0.11023
+
+[sub_resource type="Resource" id="Track_c3_combat"]
+script = ExtResource("2_track")
+id = &"c3_combat"
+stream = ExtResource("5_c1c")
+bpm = 120
+volume_db = -4
+grid_offset = 0.06914
+
+[sub_resource type="Resource" id="Track_c3_overclock"]
+script = ExtResource("2_track")
+id = &"c3_overclock"
+stream = ExtResource("6_c1o")
+bpm = 150
+volume_db = -2
+grid_offset = 0.11143
+
+[sub_resource type="Resource" id="Set_c3"]
+script = ExtResource("3_set")
+chapter = 3
+explore = SubResource("Track_c3_explore")
+combat = SubResource("Track_c3_combat")
+overclock = SubResource("Track_c3_overclock")
+
+[sub_resource type="Resource" id="Track_c4_explore"]
+script = ExtResource("2_track")
+id = &"c4_explore"
+stream = ExtResource("7_c2e")
+bpm = 105
+volume_db = -6
+grid_offset = 0.03721
+
+[sub_resource type="Resource" id="Track_c4_combat"]
+script = ExtResource("2_track")
+id = &"c4_combat"
+stream = ExtResource("8_c2c")
+bpm = 105
+volume_db = -1.6
+grid_offset = 0.02576
+
+[sub_resource type="Resource" id="Track_c4_overclock"]
+script = ExtResource("2_track")
+id = &"c4_overclock"
+stream = ExtResource("9_c2o")
+bpm = 140
+volume_db = -2.7
+grid_offset = 0.07424
+
+[sub_resource type="Resource" id="Set_c4"]
+script = ExtResource("3_set")
+chapter = 4
+explore = SubResource("Track_c4_explore")
+combat = SubResource("Track_c4_combat")
+overclock = SubResource("Track_c4_overclock")
+
+[sub_resource type="Resource" id="Track_menu"]
+script = ExtResource("2_track")
+id = &"menu"
+stream = ExtResource("10_menu")
+bpm = 96
+volume_db = -8.7
+grid_offset = 0.02068
+
+[sub_resource type="Resource" id="Track_victory"]
+script = ExtResource("2_track")
+id = &"victory"
+stream = ExtResource("11_win")
+bpm = 0.0
+volume_db = -5.5
+
+[sub_resource type="Resource" id="Track_death"]
+script = ExtResource("2_track")
+id = &"death"
+stream = ExtResource("12_death")
+bpm = 0.0
+volume_db = -5.4
+
+[sub_resource type="Resource" id="Track_v2_explore"]
+script = ExtResource("2_track")
+id = &"v2_explore"
+stream = ExtResource("13_v2e")
+bpm = 90.0
+volume_db = -6.4
+
+[sub_resource type="Resource" id="Track_v2_combat"]
+script = ExtResource("2_track")
+id = &"v2_combat"
+stream = ExtResource("14_v2c")
+bpm = 90.0
+volume_db = -2.7
+
+[sub_resource type="Resource" id="Set_v2"]
+script = ExtResource("3_set")
+chapter = 4
+explore = SubResource("Track_v2_explore")
+combat = SubResource("Track_v2_combat")
+overclock = SubResource("Track_c4_overclock")
+
+[sub_resource type="Resource" id="Track_v2_menu"]
+script = ExtResource("2_track")
+id = &"v2_menu"
+stream = ExtResource("15_v2menu")
+bpm = 80.0
+volume_db = 3.0
+
+[sub_resource type="Resource" id="Track_v2_witch_boss"]
+script = ExtResource("2_track")
+id = &"v2_witch_boss"
+stream = ExtResource("16_v2boss")
+bpm = 100.0
+volume_db = -1.0
+
+[node name="MusicPlayer" type="Node"]
+script = ExtResource("1_player")
+chapters = Array[ExtResource("3_set")]([SubResource("Set_c1"), SubResource("Set_c2"), SubResource("Set_c3"), SubResource("Set_c4")])
+menu_track = SubResource("Track_menu")
+victory_track = SubResource("Track_victory")
+death_track = SubResource("Track_death")
+v2_set = SubResource("Set_v2")
+v2_menu_track = SubResource("Track_v2_menu")
+v2_boss_track = SubResource("Track_v2_witch_boss")
+
+[node name="Explore" type="AudioStreamPlayer" parent="."]
+volume_db = -80.0
+bus = &"Music"
+playback_type = 1
+
+[node name="Combat" type="AudioStreamPlayer" parent="."]
+volume_db = -80.0
+bus = &"Music"
+playback_type = 1
+
+[node name="Overclock" type="AudioStreamPlayer" parent="."]
+volume_db = -80.0
+bus = &"Music"
+playback_type = 1
+
+[node name="Menu" type="AudioStreamPlayer" parent="."]
+volume_db = -80.0
+bus = &"Music"
+playback_type = 1
+
+[node name="Stinger" type="AudioStreamPlayer" parent="."]
+volume_db = -80.0
+bus = &"Music"
+playback_type = 1

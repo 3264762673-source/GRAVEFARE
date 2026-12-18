@@ -1,0 +1,64 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://game/squad/run/run_flow.gd" id="1_flow"]
+[ext_resource type="Resource" path="res://game/squad/data/run/run_tuning.tres" id="2_tuning"]
+[ext_resource type="Resource" path="res://game/squad/data/run/map_sequence.tres" id="3_seq"]
+[ext_resource type="PackedScene" path="res://game/squad/run/Chest.tscn" id="4_chest"]
+[ext_resource type="PackedScene" path="res://game/squad/run/ChestLarge.tscn" id="5_large"]
+[ext_resource type="PackedScene" path="res://game/squad/run/ShrineChance.tscn" id="6_chance"]
+[ext_resource type="PackedScene" path="res://game/squad/run/ShrineCombat.tscn" id="7_combat"]
+[ext_resource type="PackedScene" path="res://game/squad/run/SupplyStation.tscn" id="8_supply"]
+[ext_resource type="PackedScene" path="res://game/squad/run/Teleporter.tscn" id="9_tp"]
+[ext_resource type="Script" path="res://game/squad/run/run_economy.gd" id="10_eco"]
+[ext_resource type="PackedScene" path="res://game/squad/run/DataCoin.tscn" id="11_coin"]
+[ext_resource type="Script" path="res://game/squad/run/spawn_director.gd" id="12_director"]
+[ext_resource type="Resource" path="res://game/squad/data/run/spawn_table.tres" id="13_table"]
+[ext_resource type="Script" path="res://game/squad/run/objective_state.gd" id="14_objective"]
+[ext_resource type="Script" path="res://game/squad/run/upgrade_effects.gd" id="15_effects"]
+[ext_resource type="PackedScene" path="res://game/squad/run/MirrorClone.tscn" id="16_clone"]
+[ext_resource type="Script" path="res://game/squad/run/run_stats.gd" id="17_stats"]
+[ext_resource type="Script" path="res://game/squad/run/interaction.gd" id="18_interaction"]
+[ext_resource type="Script" path="res://game/squad/run/push_drops.gd" id="19_push"]
+[ext_resource type="PackedScene" path="res://game/squad/run/PushCore.tscn" id="20_core"]
+
+[node name="RunSystems" type="Node"]
+script = ExtResource("1_flow")
+tuning = ExtResource("2_tuning")
+sequence = ExtResource("3_seq")
+chest_scene = ExtResource("4_chest")
+large_chest_scene = ExtResource("5_large")
+chance_shrine_scene = ExtResource("6_chance")
+combat_shrine_scene = ExtResource("7_combat")
+supply_scene = ExtResource("8_supply")
+teleporter_scene = ExtResource("9_tp")
+
+[node name="RunEconomy" type="Node" parent="."]
+script = ExtResource("10_eco")
+tuning = ExtResource("2_tuning")
+coin_scene = ExtResource("11_coin")
+coin_parent_path = NodePath("../Objects")
+
+[node name="SpawnDirector" type="Node3D" parent="."]
+script = ExtResource("12_director")
+tuning = ExtResource("2_tuning")
+table = ExtResource("13_table")
+
+[node name="ObjectiveState" type="Node" parent="."]
+script = ExtResource("14_objective")
+
+[node name="UpgradeEffects" type="Node" parent="."]
+script = ExtResource("15_effects")
+clone_scene = ExtResource("16_clone")
+
+[node name="RunStats" type="Node" parent="."]
+script = ExtResource("17_stats")
+
+[node name="Interaction" type="Node" parent="."]
+script = ExtResource("18_interaction")
+
+[node name="PushDrops" type="Node" parent="."]
+script = ExtResource("19_push")
+core_scene = ExtResource("20_core")
+core_parent_path = NodePath("../Objects")
+
+[node name="Objects" type="Node3D" parent="."]

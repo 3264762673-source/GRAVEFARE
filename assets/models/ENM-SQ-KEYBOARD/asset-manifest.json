@@ -1,0 +1,447 @@
+{
+  "asset_id": "ENM-SQ-KEYBOARD",
+  "source": "generated",
+  "project_format": "glb",
+  "validation": {
+    "status": "needs_review",
+    "path": "/Users/kl/Documents/类似doom/assets/models/ENM-SQ-KEYBOARD/ENM-SQ-KEYBOARD.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.89,
+        "queued_s": 8.83,
+        "run_id": "20261124-040729-asset-28b2",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040729-asset-28b2",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.1/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": true,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040729-asset-28b2/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/ENM-SQ-KEYBOARD/ENM-SQ-KEYBOARD.glb",
+    "godot_report": {
+      "asset_sha256": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040729-asset-28b2/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 1,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/ENM-SQ-KEYBOARD/ENM-SQ-KEYBOARD.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -1.13940989971161,
+        -2.88641757606456e-07,
+        -0.511408627033234
+      ],
+      "size_m": [
+        2.27883720397949,
+        2.0,
+        1.02283275127411
+      ]
+    },
+    "size_m": [
+      2.27883720397949,
+      2.0,
+      1.02283275127411
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      8.70227813720703e-06,
+      0.999999701976776,
+      7.74860382080078e-06
+    ],
+    "origin_to_bottom_center_m": [
+      8.70227813720703e-06,
+      -2.88641757606456e-07,
+      7.74860382080078e-06
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/ENM-SQ-KEYBOARD/ENM-SQ-KEYBOARD.glb": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+      "res://assets/models/ENM-SQ-KEYBOARD/ENM-SQ-KEYBOARD.glb.import": "9613d92f99a6255990108a9a82bf344cf082dbc6da030fee24fa7185be86d297",
+      "res://assets/models/ENM-SQ-KEYBOARD/ENM-SQ-KEYBOARD_Material_0_baseColor.jpg": "a1439e012086b2590c94f7ccead04b0b712ec84df3c0db77089aa67d93a458c8",
+      "res://assets/models/ENM-SQ-KEYBOARD/ENM-SQ-KEYBOARD_Material_0_baseColor.jpg.import": "59d8700da86347a8a19a89c3374e4db4051d302437a4df393f96249c6df0a5e0",
+      "res://assets/models/ENM-SQ-KEYBOARD/anims/Charged_Ground_Slam.res": "c51b0c37f24e5a31d4f755f868a793f90c0c7eed0003a732f63c33bdd55b6eea",
+      "res://assets/models/ENM-SQ-KEYBOARD/anims/Charged_Spell_Cast.res": "2273feaabdbdc0bba8a8e9b0df4688ae25e853073e98bd0cf620e7c6394edcd6",
+      "res://assets/models/ENM-SQ-KEYBOARD/anims/Hit_Reaction.res": "e750fe9d6826d18f16cdd8d46d57006e2c06a52f077ee3947a11cd6ddc414001",
+      "res://assets/models/ENM-SQ-KEYBOARD/anims/Idle.res": "9852b6f17428a49561e85424180ec4a328e209831f18c5ee7fb7626ab282b34b",
+      "res://assets/models/ENM-SQ-KEYBOARD/anims/Walk_Fight_Forward.res": "80f2e9d7494877bf2596fefb797551fd3d40430a5cf2b26b237a1a0c88877ba3"
+    },
+    "asset_sha256": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+    "resource_path": "res://assets/models/ENM-SQ-KEYBOARD/ENM-SQ-KEYBOARD.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": [
+      {
+        "node_path": "AnimationPlayer",
+        "animations": [
+          {
+            "name": "Charged_Ground_Slam",
+            "length_s": 3.0,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Charged_Spell_Cast",
+            "length_s": 2.66666674613953,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Hit_Reaction",
+            "length_s": 1.63333332538605,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Idle",
+            "length_s": 4.0,
+            "loop_mode": "linear"
+          },
+          {
+            "name": "Walk_Fight_Forward",
+            "length_s": 1.70000004768372,
+            "loop_mode": "linear"
+          }
+        ]
+      }
+    ]
+  },
+  "assets_id": "f8b547c2-184a-5df5-bb56-1e3919746567",
+  "revision_id": "1bcef192-23b3-4ba7-b240-3ebee402f5ed",
+  "sha256": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+  "artifact_fingerprint": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+  "lifecycle_state": "pending_review",
+  "state_version": 8,
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+      "evidence": "ENM-SQ-KEYBOARD.lineage.technical-review.json",
+      "evidence_sha256": "63a4a85e06f65bfadd72bd438d48992e4e7afd4819d477b54798bf8680c0eea4",
+      "reason": ""
+    },
+    "animation:idle": {
+      "decision": "passed",
+      "artifact_fingerprint": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-KEYBOARD/animation_review.md",
+      "evidence_sha256": "9c8f4eb635ed9f09ff715b1d31f0858fc07cdf4232e0b5f4c7aae9d9d2d6c8e3",
+      "reason": "standing breathing idle, loops (import loop linear)"
+    },
+    "animation:move: 中型走": {
+      "decision": "passed",
+      "artifact_fingerprint": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-KEYBOARD/animation_review.md",
+      "evidence_sha256": "9c8f4eb635ed9f09ff715b1d31f0858fc07cdf4232e0b5f4c7aae9d9d2d6c8e3",
+      "reason": "in-place combat walk, alternating legs, arm cannon held forward; runtime owns travel"
+    },
+    "animation:windup 0.8 s 胸前蓄力光圈 + attack 三连激光": {
+      "decision": "failed",
+      "artifact_fingerprint": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-KEYBOARD/animation_review.md",
+      "evidence_sha256": "9c8f4eb635ed9f09ff715b1d31f0858fc07cdf4232e0b5f4c7aae9d9d2d6c8e3",
+      "reason": "2.67 s two-hand charge-and-release; reads as charging but is longer than the 0.8 s telegraph; SQ-ENEMY should play the 0..0.8 s charge segment (or speed_scale ~3.3) and fire lasers from code; no three-shot recoil in the clip"
+    },
+    "animation:attack: 近身砸地": {
+      "decision": "passed",
+      "artifact_fingerprint": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-KEYBOARD/animation_review.md",
+      "evidence_sha256": "9c8f4eb635ed9f09ff715b1d31f0858fc07cdf4232e0b5f4c7aae9d9d2d6c8e3",
+      "reason": "crouch, raise arm, slam down, recover (3.0 s)"
+    },
+    "animation:hit: 受击抖动": {
+      "decision": "failed",
+      "artifact_fingerprint": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-KEYBOARD/animation_review.md",
+      "evidence_sha256": "9c8f4eb635ed9f09ff715b1d31f0858fc07cdf4232e0b5f4c7aae9d9d2d6c8e3",
+      "reason": "1.63 s full-body flinch; longer than a short shake; play first ~0.4 s or blend"
+    },
+    "integration": {
+      "decision": "passed",
+      "artifact_fingerprint": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/integration_check.md",
+      "evidence_sha256": "1357a1ec8dab0321e31aafaf36e5630f58185a3812bcc8a466995bcd18f46f9b",
+      "reason": "wrapper .tscn loads; anchors, clips, height, bottom and -Z facing verified by sq_art_enemies_check.gd"
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-KEYBOARD/visual_review_rigged.md",
+      "evidence_sha256": "a224aa577178dd3f13dda3a4be781773bcfff9d4ce19c3102686c781f06a0315",
+      "reason": "rigged model keeps reviewed appearance in lineup and phase sheets"
+    }
+  },
+  "local_path": "ENM-SQ-KEYBOARD.glb",
+  "asset_kind": "npc",
+  "visual_review": "passed",
+  "status": "needs_review",
+  "failed_checks": [],
+  "remaining_defects": [],
+  "remaining_work": [],
+  "source_sha256": "67c9a52baaceb4146d4f45c32c970a02f0182cd75a8c83e3183bf76f16318d75",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "candidate_path": "ENM-SQ-KEYBOARD.glb",
+  "candidate_sha256": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+  "route": null,
+  "asset_dir": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-KEYBOARD/d34-a1-rig/ENM-SQ-KEYBOARD--67c94592",
+  "stages": [
+    {
+      "name": "skeleton",
+      "status": "validated",
+      "stage": "skeleton",
+      "provider": "meshy",
+      "task_id": "01a209cd-6a4b-74d7-985c-c8d8e09bc7cd",
+      "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-KEYBOARD/d34-a1-rig/ENM-SQ-KEYBOARD--67c94592/01a209ba-2dc4-75f6-b798-d8cb5f088916_glb_textures_1024.skeleton.glb",
+      "evidence": {
+        "stage": "rigging",
+        "status": "completed",
+        "provider": "meshy",
+        "task_id": "01a209cd-6a4b-74d7-985c-c8d8e09bc7cd",
+        "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-KEYBOARD/d34-a1-rig/ENM-SQ-KEYBOARD--67c94592/01a209ba-2dc4-75f6-b798-d8cb5f088916_glb_textures_1024.skeleton.glb",
+        "sha256": "85f95a73aef945d96bfe8c2d80a0320a8608c2c955e6e90ad38a5c0a13280230",
+        "consumed_credits": 5,
+        "basic_animations": {
+          "running_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6a4b-74d7-985c-c8d8e09bc7cd/objects/7b2a62b3f4f6b84e6dc060241a2194d48a32a504ef8ee08a35b4ba397332184f.glb",
+          "running_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6a4b-74d7-985c-c8d8e09bc7cd/objects/2a0b70e3d3557002c169381294f4111e06dfed26704e95f8637532e119455c92.fbx",
+          "running_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6a4b-74d7-985c-c8d8e09bc7cd/objects/478c2d152633a9213b0fddaed03be38a7f35563d0b7d3467035640c0a543299c.glb",
+          "walking_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6a4b-74d7-985c-c8d8e09bc7cd/objects/b2b0febe3aa72aa55a1cbf49a2acddb0bc47b41385c3caab2b2e4b152d945945.glb",
+          "walking_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6a4b-74d7-985c-c8d8e09bc7cd/objects/a353f0f5f26d1e3c6bc98f9ad984631d832b1d6b7b849db4c772585226c2a251.fbx",
+          "walking_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6a4b-74d7-985c-c8d8e09bc7cd/objects/606d1ff9e98c56a7dad379b1d394e46e8a3c5cd32e7016f059bad07b89b51096.glb"
+        },
+        "assets_id": "f8b547c2-184a-5df5-bb56-1e3919746567",
+        "operation_id": "bba3637d-60fe-44d0-ab1d-bd17707cdb31",
+        "lifecycle_state": "rigging",
+        "state_version": 6,
+        "revision_id": "1e6946af-9170-4f28-bf60-e5d55a2e2c97",
+        "artifact_fingerprint": "85f95a73aef945d96bfe8c2d80a0320a8608c2c955e6e90ad38a5c0a13280230"
+      },
+      "skeleton_checks": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-KEYBOARD/d34-a1-rig/ENM-SQ-KEYBOARD--67c94592/01a209ba-2dc4-75f6-b798-d8cb5f088916_glb_textures_1024.skeleton.skeleton.json"
+    },
+    {
+      "name": "animation",
+      "status": "pending_review",
+      "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-KEYBOARD/d34-a1-rig/ENM-SQ-KEYBOARD--67c94592/01a209ba-2dc4-75f6-b798-d8cb5f088916_glb_textures_1024.skeleton.animation.glb",
+      "route": "meshy",
+      "provider": "meshy",
+      "task_id": "01a209cd-c400-7081-92c7-db0c8eea244a",
+      "animation_id": null,
+      "evidence": {
+        "stage": "animation",
+        "status": "needs_review",
+        "provider": "meshy",
+        "task_id": "01a209cd-c400-7081-92c7-db0c8eea244a",
+        "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-KEYBOARD/d34-a1-rig/ENM-SQ-KEYBOARD--67c94592/01a209ba-2dc4-75f6-b798-d8cb5f088916_glb_textures_1024.skeleton.animation.glb",
+        "sha256": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+        "consumed_credits": 15,
+        "assets_id": "f8b547c2-184a-5df5-bb56-1e3919746567",
+        "operation_id": "60c3ec82-2c21-41c7-bb3e-e730a2a732fe",
+        "lifecycle_state": "animating",
+        "state_version": 7,
+        "revision_id": "1bcef192-23b3-4ba7-b240-3ebee402f5ed",
+        "artifact_fingerprint": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+        "route": "meshy",
+        "rig_task_id": "01a209cd-6a4b-74d7-985c-c8d8e09bc7cd",
+        "requested_actions": {
+          "action_ids": [
+            0,
+            21,
+            125,
+            127,
+            178
+          ]
+        },
+        "animation_checks": {
+          "path": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-KEYBOARD/d34-a1-rig/ENM-SQ-KEYBOARD--67c94592/01a209ba-2dc4-75f6-b798-d8cb5f088916_glb_textures_1024.skeleton.animation.glb",
+          "sha256": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+          "bytes": 863932,
+          "check_scope": "container_metadata_only",
+          "nodes": 26,
+          "meshes": 1,
+          "primitives": 1,
+          "skins": [
+            {
+              "index": 0,
+              "name": "Armature",
+              "joint_count": 24,
+              "inverse_bind_accessor": 6
+            }
+          ],
+          "skinned_node_count": 1,
+          "animations": [
+            {
+              "index": 0,
+              "name": "Idle",
+              "channels": 72
+            },
+            {
+              "index": 1,
+              "name": "Walk_Fight_Forward",
+              "channels": 72
+            },
+            {
+              "index": 2,
+              "name": "Charged_Spell_Cast",
+              "channels": 72
+            },
+            {
+              "index": 3,
+              "name": "Charged_Ground_Slam",
+              "channels": 72
+            },
+            {
+              "index": 4,
+              "name": "Hit_Reaction",
+              "channels": 72
+            }
+          ],
+          "primitives_with_joint_attributes": 1,
+          "primitives_with_weight_attributes": 1,
+          "rigged": true,
+          "unverified": [
+            "accessor_data",
+            "skin_weights",
+            "joint_references",
+            "bind_reconstruction",
+            "geometry",
+            "deformation",
+            "visual_quality",
+            "target_runtime"
+          ]
+        },
+        "action_correspondence": "unverified",
+        "semantic_review": "required"
+      },
+      "mechanical_review": null,
+      "semantic_review": "required",
+      "quality_notes": [],
+      "rig_task_id": "01a209cd-6a4b-74d7-985c-c8d8e09bc7cd",
+      "action_correspondence": "unverified",
+      "requested_actions": {
+        "action_ids": [
+          0,
+          21,
+          125,
+          127,
+          178
+        ]
+      }
+    },
+    {
+      "name": "validate",
+      "status": "pending_review",
+      "machine_validation": "passed"
+    }
+  ],
+  "source_local_path": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-KEYBOARD/d34-a1-rig/ENM-SQ-KEYBOARD--67c94592/01a209ba-2dc4-75f6-b798-d8cb5f088916_glb_textures_1024.glb",
+  "asset_directory": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-KEYBOARD/d34-a1-rig/ENM-SQ-KEYBOARD--67c94592",
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      null,
+      2.0,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "needs_review",
+    "reason": "skinned_static_bounds_unreliable"
+  },
+  "asset_origin": "generated",
+  "operation_id": "6429480b-5c9c-48c6-8df6-7f8a841c4941",
+  "source_receipt": {
+    "artifact_fingerprint": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+    "source_sha256": "67c9a52baaceb4146d4f45c32c970a02f0182cd75a8c83e3183bf76f16318d75"
+  },
+  "adoption": {
+    "decision": "adopted",
+    "revision_id": "1bcef192-23b3-4ba7-b240-3ebee402f5ed",
+    "artifact_fingerprint": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d"
+  }
+}

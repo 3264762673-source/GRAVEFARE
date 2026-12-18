@@ -1,0 +1,151 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/seven/quest/quest_log.gd" id="1_log"]
+[ext_resource type="PackedScene" path="res://game/seven/quest/QuestStop.tscn" id="2_stop"]
+
+[ext_resource type="StyleBox" path="res://game/greyline/dials/StationPanel.tres" id="case"]
+
+[sub_resource type="StyleBoxFlat" id="Rail"]
+content_margin_left = 4.0
+content_margin_top = 11.0
+content_margin_right = 4.0
+content_margin_bottom = 11.0
+bg_color = Color(0.08, 0.169, 0.216, 0.85)
+border_width_top = 1
+border_width_bottom = 1
+border_color = Color(0.33, 0.57, 0.61, 0.41)
+
+[node name="QuestLog" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_log")
+
+[node name="OpenLog" type="Button" parent="."]
+oversampling_with_scale = 2
+custom_minimum_size = Vector2(250, 72)
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 18.0
+offset_bottom = 90.0
+grow_horizontal = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+
+[node name="Sheet" type="PanelContainer" parent="."]
+visible = false
+oversampling_with_scale = 2
+custom_minimum_size = Vector2(690, 480)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture_filter = 4
+theme_override_styles/panel = ExtResource("case")
+
+[node name="Page" type="VBoxContainer" parent="Sheet"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Header" type="HBoxContainer" parent="Sheet/Page"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Emblem" type="Control" parent="Sheet/Page/Header"]
+custom_minimum_size = Vector2(76, 48)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="Sheet/Page/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HudObjective"
+theme_override_colors/font_color = Color(1, 0.84, 0.58, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="Chapter" type="Label" parent="Sheet/Page/Header"]
+layout_mode = 2
+theme_type_variation = &"HudObjective"
+theme_override_colors/font_color = Color(0.72, 0.83, 0.85, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 2
+
+[node name="Rule" type="Control" parent="Sheet/Page"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Aim" type="Label" parent="Sheet/Page"]
+custom_minimum_size = Vector2(0, 53)
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"HudObjective"
+theme_override_colors/font_color = Color(1, 0.963, 0.843, 1)
+theme_override_font_sizes/font_size = 33
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Line" type="PanelContainer" parent="Sheet/Page"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Rail")
+
+[node name="Stops" type="HBoxContainer" parent="Sheet/Page/Line"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="A" parent="Sheet/Page/Line/Stops" instance=ExtResource("2_stop")]
+layout_mode = 2
+
+[node name="Join" type="ColorRect" parent="Sheet/Page/Line/Stops"]
+custom_minimum_size = Vector2(2, 0)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.5, 0.72, 0.72, 0.34)
+
+[node name="B" parent="Sheet/Page/Line/Stops" instance=ExtResource("2_stop")]
+layout_mode = 2
+
+[node name="Route" type="Label" parent="Sheet/Page"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.85, 0.937, 0.95, 1)
+theme_override_font_sizes/font_size = 25
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Signature" type="HBoxContainer" parent="Sheet/Page"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Author" type="Label" parent="Sheet/Page/Signature"]
+layout_mode = 2
+theme_type_variation = &"HudObjective"
+theme_override_colors/font_color = Color(1, 0.84, 0.58, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="Perforation" type="Control" parent="Sheet/Page/Signature"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Note" type="Label" parent="Sheet/Page"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.915, 0.76, 1)
+theme_override_font_sizes/font_size = 25
+autowrap_mode = 3

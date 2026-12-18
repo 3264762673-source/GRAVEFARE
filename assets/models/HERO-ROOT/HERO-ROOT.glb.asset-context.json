@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "04d283fc-4bbb-5b87-a863-f08ca8909b67",
+  "asset_id": "HERO-ROOT",
+  "output": "/Users/kl/Documents/类似doom/assets/models/HERO-ROOT/HERO-ROOT.glb",
+  "base_revision": "185355ec-f525-42ca-bc41-118ca8b02540",
+  "input_fingerprint": "d546c12177f392a437436c753efd3e61a92434986be0bcc75b37047ceb4b15cf",
+  "asset_origin": "generated",
+  "state_version": 16,
+  "active_operation": "7c3a612a-a1e4-4921-af9c-1429c24b2192",
+  "binding_id": "7aa138c9-6b43-4892-b561-e4cbde96debd"
+}

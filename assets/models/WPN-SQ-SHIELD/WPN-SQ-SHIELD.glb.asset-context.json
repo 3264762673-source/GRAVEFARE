@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "e0bc0c2d-e854-5d42-96c6-3f48f2d65222",
+  "asset_id": "WPN-SQ-SHIELD",
+  "output": "/Users/kl/Documents/类似doom/assets/models/WPN-SQ-SHIELD/WPN-SQ-SHIELD.glb",
+  "base_revision": "9f90cc2b-d643-4aa6-bbfc-30f96acbc4c9",
+  "input_fingerprint": "488e2ca3e8feebbba9ed666c8fb1bb74ad85fc7a2d2975e216bb89c102330df6",
+  "asset_origin": "generated",
+  "state_version": 3,
+  "active_operation": null,
+  "binding_id": "bce694c8-f6d0-4667-a5be-3121a09de207"
+}

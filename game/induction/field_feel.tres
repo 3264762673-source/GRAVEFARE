@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="WeaponFeels" format=3]
+
+[ext_resource type="Script" path="res://game/feedback/weapon_feels.gd" id="1_set"]
+[ext_resource type="Script" path="res://game/feedback/weapon_feel.gd" id="2_feel"]
+
+[sub_resource type="Resource" id="Ranged"]
+script = ExtResource("2_feel")
+weapon_id = &"bolter"
+freeze_scale = 1.0
+kick_add = 0.14
+kick_scale = 0.55
+kick_cap = 0.55
+shake_scale = 0.29
+burst_refractory = 0.19
+
+[sub_resource type="Resource" id="Close"]
+script = ExtResource("2_feel")
+weapon_id = &"chainsword"
+freeze_scale = 1.24
+kick_add = 0.55
+kick_scale = 1.1
+kick_cap = 1.45
+shake_scale = 0.52
+contact_roll = 0.92
+burst_refractory = 0.18
+
+[sub_resource type="Resource" id="Precision"]
+script = ExtResource("2_feel")
+weapon_id = &"rail"
+freeze_scale = 1.11
+kick_add = 0.17
+kick_scale = 0.48
+kick_cap = 0.48
+shake_scale = 0.17
+burst_refractory = 0.23
+
+[resource]
+script = ExtResource("1_set")
+profiles = Array[ExtResource("2_feel")]([SubResource("Ranged"), SubResource("Close"), SubResource("Precision")])

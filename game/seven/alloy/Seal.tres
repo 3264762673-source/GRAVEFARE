@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/seven/alloy/armour.gdshader" id="1_joint"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1_joint")
+shader_parameter/mask_source = 2
+shader_parameter/alloy_region = 0
+shader_parameter/relay_window = true
+shader_parameter/near_depth = true

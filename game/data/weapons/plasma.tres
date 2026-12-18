@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/data/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-PLASMA/WPN-PLASMA.tscn" id="2_model"]
+[ext_resource type="PackedScene" path="res://game/player/PlasmaBolt.tscn" id="3_proj"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"plasma"
+display_name = "PLASMA RIFLE"
+slot = 5
+slot_rank = 0
+archetype = &"barrage"
+model_scene = ExtResource("2_model")
+idle_clip = &"idle_rifle"
+reload_clip = &"reload_rifle"
+projectile_scene = ExtResource("3_proj")
+caliber = &"cell"
+damage = 26.0
+weakpoint_multiplier = 1.0
+range = 90.0
+automatic = true
+rpm = 500.0
+spread_degrees = 1.3
+aim_spread_multiplier = 0.35
+recoil_vertical = 0.85
+recoil_horizontal = 0.3
+recoil_recovery = 6.0
+aim_recoil_multiplier = 0.6
+aim_fov_degrees = 54.0
+aim_time = 0.2
+magazine_size = 40
+chamber = false
+tactical_reload_time = 2.1
+empty_reload_time = 2.4
+start_magazine = 40
+execution_ammo = 10
+vm_kick_back = 0.03
+vm_kick_pitch_degrees = 2.4
+vm_kick_yaw_degrees = 0.6
+vm_kick_roll_degrees = 1.4
+vm_spring_stiffness = 250.0
+vm_spring_damping = 21.0
+vm_slide_travel = 0.04
+cam_kick_pitch_degrees = 0.3
+cam_kick_yaw_degrees = 0.15
+cam_spring_stiffness = 230.0
+cam_spring_damping = 21.0
+fire_mode = 1
+projectile_speed = 60.0
+knockback = 2.0
+pickup_reserve = 80
+ammo_box = 40

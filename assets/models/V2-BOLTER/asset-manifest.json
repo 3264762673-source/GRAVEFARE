@@ -1,0 +1,190 @@
+{
+  "asset_id": "V2-BOLTER",
+  "source": "generated",
+  "project_format": "glb",
+  "validation": {
+    "status": "validated",
+    "path": "/Users/kl/Documents/类似doom/assets/models/V2-BOLTER/V2-BOLTER.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "5404c6f235f6211ed9834035b50c9cda532d11dd7cb87340128dc660c433b330",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.94,
+        "queued_s": 24.76,
+        "run_id": "20261201-010047-asset-7235",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261201-010047-asset-7235",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.3/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261201-010047-asset-7235/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/V2-BOLTER/V2-BOLTER.glb",
+    "godot_report": {
+      "asset_sha256": "5404c6f235f6211ed9834035b50c9cda532d11dd7cb87340128dc660c433b330",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261201-010047-asset-7235/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 0,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/V2-BOLTER/V2-BOLTER.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.478760004043579,
+        -0.200928002595901,
+        -0.0793460011482239
+      ],
+      "size_m": [
+        0.957520008087158,
+        0.403320997953415,
+        0.158692002296448
+      ]
+    },
+    "size_m": [
+      0.957520008087158,
+      0.403320997953415,
+      0.158692002296448
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      0.0,
+      0.000732496380805969,
+      0.0
+    ],
+    "origin_to_bottom_center_m": [
+      0.0,
+      -0.200928002595901,
+      0.0
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/V2-BOLTER/V2-BOLTER.glb": "5404c6f235f6211ed9834035b50c9cda532d11dd7cb87340128dc660c433b330",
+      "res://assets/models/V2-BOLTER/V2-BOLTER.glb.import": "d87952ae4146cae09d8e6993b862ce49d81e3023ba7ed201848cdab82f7ff2c2",
+      "res://assets/models/V2-BOLTER/V2-BOLTER_0.jpg": "15a4371c4f252e44a323327b8848bdde34b011909213af21607583c51bd4432e",
+      "res://assets/models/V2-BOLTER/V2-BOLTER_0.jpg.import": "54c130fd883d3695f6c4ce2436269d76d879308d9de212bbe5a0e1eb804321ae"
+    },
+    "asset_sha256": "5404c6f235f6211ed9834035b50c9cda532d11dd7cb87340128dc660c433b330",
+    "resource_path": "res://assets/models/V2-BOLTER/V2-BOLTER.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": []
+  },
+  "assets_id": "fe25e2c3-0e6a-58d0-be52-38702d0c5570",
+  "revision_id": "0a91100b-11eb-44d9-aae6-b90462968088",
+  "sha256": "5404c6f235f6211ed9834035b50c9cda532d11dd7cb87340128dc660c433b330",
+  "artifact_fingerprint": "5404c6f235f6211ed9834035b50c9cda532d11dd7cb87340128dc660c433b330",
+  "lifecycle_state": "pending_review",
+  "state_version": 3,
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "5404c6f235f6211ed9834035b50c9cda532d11dd7cb87340128dc660c433b330",
+      "evidence": "V2-BOLTER.lineage.technical-review.json",
+      "evidence_sha256": "17c62afcf8f50cba5a309f071959a57d121ffd113192f73d2a358d649cbf2088",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "5404c6f235f6211ed9834035b50c9cda532d11dd7cb87340128dc660c433b330",
+      "evidence": "../../../docs/execution/V2-ART/weapon_shots_v1/pid16207_001_V2-BOLTER_5404c6f2_16207_974106_positive_z.png",
+      "evidence_sha256": "8a8d01391f46518bec14a34812dc1a2d67fd4f5453b71f66312c834d5308b0a4",
+      "reason": "Meshy T2.5 two-view review (+Z/-Z shots in weapon_shots_v1): blocky black receiver with crimson panels and crimson stock, top rail with front/rear sight, squared muzzle brake, straight box magazine, pistol grip with trigger guard; worn steel edges; no emblems. Matches target B / marine sheet bolter. Wrapper side/3-4 views and first-person shot in docs/execution/V2-ART/weapons_v1/."
+    }
+  },
+  "local_path": "V2-BOLTER.glb",
+  "asset_kind": "prop",
+  "visual_review": "passed",
+  "status": "validated",
+  "failed_checks": [],
+  "remaining_defects": [],
+  "remaining_work": []
+}

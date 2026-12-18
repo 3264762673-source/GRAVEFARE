@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "templates": [
+    {
+      "description": "Continuous World with players joining and leaving at any time.",
+      "id": "godot-session",
+      "path": "addons/gamewave_sdk/.templates/godot-session"
+    },
+    {
+      "description": "Cloudline Courier, a solo platforming time trial with player saves and a shared fastest-deliveries board.",
+      "id": "godot-client-only",
+      "path": "addons/gamewave_sdk/.templates/godot-client-only"
+    }
+  ]
+}

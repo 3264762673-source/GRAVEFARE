@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/keepers/insignia.gd" id="1_clasp"]
+[ext_resource type="Shader" path="res://game/greyline/keepers/ormolu.gdshader" id="2_enamel"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/keepers/Vesper.tres" id="3_bell"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/keepers/Furnace.tres" id="4_wheel"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/keepers/DeadLetter.tres" id="5_seal"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/keepers/Haulage.tres" id="6_chain"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/keepers/EastTower.tres" id="7_arch"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/keepers/Conductor.tres" id="8_regal"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="9_hatch"]
+
+[sub_resource type="ShaderMaterial" id="Enamel"]
+resource_local_to_scene = true
+shader = ExtResource("2_enamel")
+shader_parameter/tooth = ExtResource("9_hatch")
+
+[node name="Insignia" type="MeshInstance3D" groups=["no_hit_flash"]]
+mesh = ExtResource("3_bell")
+cast_shadow = 0
+gi_mode = 0
+extra_cull_margin = 0.64
+visibility_range_end = 28.0
+visibility_range_end_margin = 1.5
+material_override = SubResource("Enamel")
+script = ExtResource("1_clasp")
+stations = Array[ArrayMesh]([ExtResource("3_bell"), ExtResource("4_wheel"), ExtResource("5_seal"), ExtResource("6_chain"), ExtResource("7_arch"), ExtResource("8_regal")])

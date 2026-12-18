@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://audio/music/music_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://audio/music/MusicPlayer.tscn" id="2_player"]
+
+[node name="MusicDemo" type="Node"]
+script = ExtResource("1_demo")
+
+[node name="MusicPlayer" parent="." instance=ExtResource("2_player")]
+follow_main_menu = false
+log_changes = true
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="UI"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 760.0
+offset_bottom = 420.0
+
+[node name="Label" type="Label" parent="UI/Panel"]
+layout_mode = 2
+text = "AUD-02 music demo"

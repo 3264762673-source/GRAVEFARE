@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "1a1902f3-6c72-5848-b672-929428d5557d",
+  "asset_id": "PROP-SQ-COIN",
+  "output": "/Users/kl/Documents/类似doom/assets/models/PROP-SQ-COIN/PROP-SQ-COIN.glb",
+  "base_revision": "f60fb5f8-20fa-41e8-b227-329421d55c8f",
+  "input_fingerprint": "e60b14f6a183c4390e07704e83d93362ca2af4a8e78ba62add9c761bd5202aa7",
+  "asset_origin": "generated",
+  "state_version": 4,
+  "active_operation": null,
+  "binding_id": "de9faa17-9b88-43d3-8604-286cfbe89873"
+}

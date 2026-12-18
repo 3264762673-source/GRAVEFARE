@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/gore/hit_star.gd" id="1_star"]
+[ext_resource type="Shader" path="res://effects/gore/shaders/hit_star.gdshader" id="2_shader"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_star"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_star"]
+resource_local_to_scene = true
+render_priority = 2
+shader = ExtResource("2_shader")
+
+[node name="HitStar" type="MeshInstance3D"]
+visible = false
+cast_shadow = 0
+extra_cull_margin = 4.0
+mesh = SubResource("QuadMesh_star")
+material_override = SubResource("ShaderMaterial_star")
+script = ExtResource("1_star")

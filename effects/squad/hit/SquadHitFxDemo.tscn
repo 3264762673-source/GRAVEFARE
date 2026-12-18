@@ -1,0 +1,81 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://effects/squad/hit/squad_hit_fx_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://effects/squad/hit/SquadHitFx.tscn" id="2_fx"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.03, 0.045, 0.09, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.34, 0.4, 0.55, 1)
+ambient_light_energy = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.1, 0.12, 0.16, 1)
+roughness = 0.9
+
+[sub_resource type="PlaneMesh" id="Plane_floor"]
+size = Vector2(60, 60)
+
+[sub_resource type="StandardMaterial3D" id="Mat_dummy"]
+albedo_color = Color(0.32, 0.4, 0.5, 1)
+roughness = 0.7
+
+[sub_resource type="CapsuleMesh" id="Capsule_dummy"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_dummy"]
+radius = 0.4
+height = 1.8
+
+[node name="SquadHitFxDemo" type="Node3D"]
+script = ExtResource("1_demo")
+dummy_paths = [NodePath("Dummies/DummyA"), NodePath("Dummies/DummyB"), NodePath("Dummies/DummyC")]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.87, -0.3, 0.39, 0, 0.79, 0.61, -0.49, -0.53, 0.69, 0, 8, 0)
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+material_override = SubResource("Mat_floor")
+mesh = SubResource("Plane_floor")
+
+[node name="Dummies" type="Node3D" parent="."]
+
+[node name="DummyA" type="MeshInstance3D" parent="Dummies" groups=["enemy"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0.9, -4)
+material_override = SubResource("Mat_dummy")
+mesh = SubResource("Capsule_dummy")
+
+[node name="DummyB" type="MeshInstance3D" parent="Dummies" groups=["enemy"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -4)
+material_override = SubResource("Mat_dummy")
+mesh = SubResource("Capsule_dummy")
+
+[node name="DummyC" type="MeshInstance3D" parent="Dummies" groups=["enemy"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 0.9, -4)
+material_override = SubResource("Mat_dummy")
+mesh = SubResource("Capsule_dummy")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 6)
+fov = 68.0
+
+[node name="SquadHitFx" parent="." instance=ExtResource("2_fx")]
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Help" type="Label" parent="UI"]
+offset_left = 16.0
+offset_top = 12.0
+offset_right = 900.0
+offset_bottom = 120.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+text = "SQ-FX-A demo   1-5 tier hit | W weakpoint | K kill | L overkill(colossus) | T telegraph | P boss phase | Q quality | R clear"

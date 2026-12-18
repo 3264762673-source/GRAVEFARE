@@ -1,0 +1,20 @@
+[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/v2_bastion/library/soil/color.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/v2_bastion/library/soil/normal.jpg" id="2_normal"]
+[ext_resource type="Texture2D" path="res://assets/v2_bastion/library/soil/roughness.jpg" id="3_rough"]
+
+; Churned, ash-dark ground far below the walls (ambientCG Ground048, CC0, "modified use"): 4 m per
+; texture in world triplanar; only seen from the wall top, never walked.
+[resource]
+albedo_color = Color(0.32, 0.29, 0.28, 1)
+albedo_texture = ExtResource("1_albedo")
+roughness_texture = ExtResource("3_rough")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_texture = ExtResource("2_normal")
+metallic_specular = 0.25
+texture_filter = 5
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
+uv1_world_triplanar = true

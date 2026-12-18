@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/seven/terminal/PressureReader.tscn" id="1_reader"]
+
+[node name="PressureReader" instance=ExtResource("1_reader")]
+position = Vector3(0, 1.95, 0.03)
+rotation_degrees = Vector3(-15, 0, 0)
+mission_path = NodePath("../../../../../Mission")
+replaced_parts = Array[NodePath]([NodePath("../Bezel"), NodePath("../Screen"), NodePath("../Symbol"), NodePath("../FillSlot"), NodePath("../Fill"), NodePath("../Glow"), NodePath("../../../../../Sanctum/Altar")])

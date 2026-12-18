@@ -1,0 +1,45 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Texture2D" path="res://game/squad/maps/common/textures/tower_facade.png" id="1_facade"]
+[ext_resource type="Shader" path="res://game/squad/maps/common/stylized_surface.gdshader" id="1_kuh08"]
+
+[resource]
+resource_name = "m01_tower"
+render_priority = 0
+shader = ExtResource("1_kuh08")
+shader_parameter/surface_texture = ExtResource("1_facade")
+shader_parameter/emission_texture = ExtResource("1_facade")
+shader_parameter/albedo_color = Color(0.62, 0.55, 0.68, 1)
+shader_parameter/uv_scale = Vector2(0.0625, 0.0625)
+shader_parameter/world_triplanar = 1.0
+shader_parameter/use_normal = 0.0
+shader_parameter/normal_strength = 0.5
+shader_parameter/roughness = 0.85
+shader_parameter/metallic = 0.0
+shader_parameter/specular_amount = 0.3
+shader_parameter/shadow_tint = Color(0.46, 0.48, 0.72, 1)
+shader_parameter/shadow_fill = 0.42000000000000004
+shader_parameter/band_threshold = 0.02
+shader_parameter/band_softness = 0.02
+shader_parameter/rim_color = Color(1, 0.96, 0.88, 1)
+shader_parameter/rim_amount = 0.45
+shader_parameter/rim_width = 0.3
+shader_parameter/spec_amount = 0.08
+shader_parameter/spec_glossiness = 40.0
+shader_parameter/detail_bias = 1.5
+shader_parameter/value_contrast = 0.8
+shader_parameter/value_steps = 4.0
+shader_parameter/posterize = 0.5
+shader_parameter/base_value = 0.74
+shader_parameter/grad_bottom_y = -1.5
+shader_parameter/grad_top_y = 9.0
+shader_parameter/grad_top = Color(1, 0.95, 0.92, 1)
+shader_parameter/grad_bottom = Color(0.5, 0.52, 0.84, 1)
+shader_parameter/grad_amount = 0.6
+shader_parameter/top_light = 0.3
+shader_parameter/top_light_color = Color(1, 0.96, 0.86, 1)
+shader_parameter/dust_color = Color(0.86, 0.7, 0.92, 1)
+shader_parameter/dust_amount = 0.13
+shader_parameter/emission_color = Color(1, 1, 1, 1)
+shader_parameter/emission_energy = 0.45
+shader_parameter/emission_from_texture = 1.0

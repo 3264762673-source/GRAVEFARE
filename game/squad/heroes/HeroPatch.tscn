@@ -1,0 +1,110 @@
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://game/squad/heroes/squad_hero.gd" id="1_hero"]
+[ext_resource type="Resource" path="res://game/squad/data/heroes/patch.tres" id="2_data"]
+[ext_resource type="Script" path="res://game/squad/heroes/skills/patch_kit.gd" id="3_kit"]
+[ext_resource type="PackedScene" path="res://game/squad/heroes/projectiles/HolyBolt.tscn" id="10_holybolt"]
+[ext_resource type="PackedScene" path="res://game/squad/heroes/projectiles/JudgmentPillar.tscn" id="11_judgmentpillar"]
+[ext_resource type="PackedScene" path="res://game/squad/heroes/projectiles/HealTrail.tscn" id="12_healtrail"]
+
+[ext_resource type="PackedScene" path="res://assets/models/HERO-PATCH/HERO-PATCH.tscn" id="20_model"]
+[ext_resource type="Script" path="res://game/squad/heroes/hero_animator.gd" id="21_anim"]
+[ext_resource type="AnimationLibrary" path="res://game/squad/heroes/anim/patch_upper.res" id="22_upperlib"]
+[sub_resource type="StandardMaterial3D" id="BodyMat"]
+albedo_color = Color(0.95, 0.95, 0.92, 1)
+
+[sub_resource type="StandardMaterial3D" id="AccentMat"]
+albedo_color = Color(1, 0.86, 0.45, 1)
+emission_enabled = true
+emission = Color(1, 0.86, 0.45, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="VisorMat"]
+albedo_color = Color(0.05, 0.05, 0.07, 1)
+
+[sub_resource type="CapsuleShape3D" id="Col"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="BodyMesh"]
+material = SubResource("BodyMat")
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxMesh" id="BandMesh"]
+material = SubResource("AccentMat")
+size = Vector3(0.84, 0.18, 0.84)
+
+[sub_resource type="BoxMesh" id="VisorMesh"]
+material = SubResource("VisorMat")
+size = Vector3(0.5, 0.14, 0.12)
+
+[sub_resource type="BoxMesh" id="TomeMesh"]
+material = SubResource("AccentMat")
+size = Vector3(0.3, 0.06, 0.4)
+
+[sub_resource type="CylinderMesh" id="MaceMesh"]
+material = SubResource("AccentMat")
+top_radius = 0.12
+bottom_radius = 0.04
+height = 0.8
+
+[sub_resource type="CylinderMesh" id="ShieldMesh"]
+material = SubResource("AccentMat")
+top_radius = 0.4
+bottom_radius = 0.4
+height = 0.06
+
+[node name="HeroPatch" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+floor_snap_length = 0.3
+script = ExtResource("1_hero")
+data = ExtResource("2_data")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Col")
+
+[node name="Model" parent="." instance=ExtResource("20_model")]
+
+[node name="UpperPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("Model/Model")
+libraries/ = ExtResource("22_upperlib")
+
+[node name="hand_r" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.15, -0.3)
+
+[node name="hand_l" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 1.15, -0.3)
+
+[node name="back" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.3)
+
+[node name="Tome" type="MeshInstance3D" parent="hand_r"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -0.1)
+mesh = SubResource("TomeMesh")
+layers = 0
+cast_shadow = 0
+
+[node name="Mace" type="MeshInstance3D" parent="hand_r"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, -0.1)
+mesh = SubResource("MaceMesh")
+visible = false
+layers = 0
+cast_shadow = 0
+
+[node name="Shield" type="MeshInstance3D" parent="hand_l"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -0.1)
+mesh = SubResource("ShieldMesh")
+layers = 0
+cast_shadow = 0
+
+[node name="Kit" type="Node" parent="."]
+script = ExtResource("3_kit")
+bolt_scene = ExtResource("10_holybolt")
+pillar_scene = ExtResource("11_judgmentpillar")
+trail_scene = ExtResource("12_healtrail")
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("21_anim")

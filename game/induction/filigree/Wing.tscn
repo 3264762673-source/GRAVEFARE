@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/Spanwatch/Stamp.res" id="1_shell"]
+[ext_resource type="Shader" path="res://assets/models/FieldGauntlet/enamel.gdshader" id="2_enamel"]
+
+[sub_resource type="ShaderMaterial" id="Copper"]
+shader = ExtResource("2_enamel")
+shader_parameter/enamel = Color(0.090, 0.275, 0.286, 1)
+shader_parameter/bronze = Color(0.894, 0.851, 0.749, 1)
+shader_parameter/ember = Color(1, 0.706, 0.396, 1)
+
+[node name="Wing" type="MeshInstance3D"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("1_shell")
+material_override = SubResource("Copper")

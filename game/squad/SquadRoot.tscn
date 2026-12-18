@@ -1,0 +1,135 @@
+[gd_scene load_steps=33 format=3]
+
+[ext_resource type="Script" path="res://game/squad/squad_root.gd" id="1_root"]
+[ext_resource type="PackedScene" path="res://game/squad/camera/ShoulderCamera.tscn" id="4_cam"]
+[ext_resource type="PackedScene" path="res://game/squad/hud/SquadHudMobile.tscn" id="5_hud_m"]
+[ext_resource type="PackedScene" path="res://game/squad/hud/SquadHudPc.tscn" id="6_hud_pc"]
+[ext_resource type="Script" path="res://game/squad/core/run_state.gd" id="7_rs"]
+[ext_resource type="PackedScene" path="res://game/squad/run/RunSystems.tscn" id="8_run"]
+[ext_resource type="Script" path="res://game/squad/input/squad_desktop_input.gd" id="9_desk"]
+[ext_resource type="Script" path="res://game/squad/input/squad_touch_input.gd" id="10_touch"]
+[ext_resource type="PackedScene" path="res://audio/squad/SquadAudioDirector.tscn" id="11_audio"]
+[ext_resource type="Script" path="res://game/squad/hud/squad_hud_binder.gd" id="12_binder"]
+[ext_resource type="PackedScene" path="res://game/squad/hud/HeroSelect.tscn" id="13_select"]
+[ext_resource type="PackedScene" path="res://game/squad/hud/ResultPanel.tscn" id="14_result"]
+[ext_resource type="PackedScene" path="res://game/squad/hud/TouchControls.tscn" id="15_touchui"]
+[ext_resource type="PackedScene" path="res://game/squad/heroes/HeroRoot.tscn" id="16_root"]
+[ext_resource type="PackedScene" path="res://game/squad/heroes/HeroSudo.tscn" id="17_sudo"]
+[ext_resource type="PackedScene" path="res://game/squad/heroes/HeroDaemon.tscn" id="18_daemon"]
+[ext_resource type="PackedScene" path="res://game/squad/heroes/HeroPatch.tscn" id="19_patch"]
+[ext_resource type="PackedScene" path="res://game/squad/bots/BotBrain.tscn" id="20_bot"]
+[ext_resource type="PackedScene" path="res://effects/squad/hit/SquadHitFx.tscn" id="21_fx_hit"]
+[ext_resource type="PackedScene" path="res://effects/squad/skills/SquadSkillFx.tscn" id="22_fx_skill"]
+[ext_resource type="PackedScene" path="res://effects/squad/world/SquadWorldFx.tscn" id="23_fx_world"]
+[ext_resource type="Script" path="res://game/squad/camera/squad_fx_quality.gd" id="24_fx_quality"]
+[ext_resource type="Script" path="res://game/hud/game_settings.gd" id="25_settings"]
+[ext_resource type="Script" path="res://game/hud/graphics_quality.gd" id="26_graphics"]
+[ext_resource type="PackedScene" path="res://game/squad/hud/SquadMarkers.tscn" id="27_markers"]
+[ext_resource type="PackedScene" path="res://game/squad/hud/SquadGuide.tscn" id="28_guide"]
+[ext_resource type="PackedScene" path="res://game/squad/feel/SquadFeel.tscn" id="29_feel"]
+[ext_resource type="Script" path="res://game/squad/run/encounter_trace.gd" id="30_trace"]
+[ext_resource type="PackedScene" path="res://game/squad/hud/SquadDamageIndicator.tscn" id="31_dmg"]
+[ext_resource type="PackedScene" path="res://game/squad/hud/SquadSupplyMarker.tscn" id="32_supply"]
+[ext_resource type="PackedScene" path="res://game/squad/hud/SquadLookHint.tscn" id="33_look"]
+
+[node name="SquadRoot" type="Node"]
+script = ExtResource("1_root")
+hero_scenes = {&"daemon": ExtResource("18_daemon"), &"patch": ExtResource("19_patch"), &"root": ExtResource("16_root"), &"sudo": ExtResource("17_sudo")}
+bot_brain_scene = ExtResource("20_bot")
+
+[node name="RunState" type="Node" parent="."]
+script = ExtResource("7_rs")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Heroes" type="Node3D" parent="."]
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="GameSettings" type="Node" parent="." groups=["game_settings"]]
+process_mode = 3
+script = ExtResource("25_settings")
+
+[node name="GraphicsQuality" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("26_graphics")
+
+[node name="Run" parent="." instance=ExtResource("8_run")]
+world_path = NodePath("../World")
+
+[node name="SpawnDirector" parent="Run"]
+enemy_parent_path = NodePath("../../Enemies")
+
+[node name="EncounterTrace" type="Node" parent="."]
+script = ExtResource("30_trace")
+
+[node name="Camera" parent="." instance=ExtResource("4_cam")]
+
+[node name="Input" type="Node" parent="."]
+
+[node name="DesktopInput" type="Node" parent="Input"]
+script = ExtResource("9_desk")
+camera_path = NodePath("../../Camera")
+
+[node name="TouchInput" type="Node" parent="Input"]
+script = ExtResource("10_touch")
+camera_path = NodePath("../../Camera")
+
+[node name="Effects" type="Node3D" parent="."]
+
+[node name="SquadHitFx" parent="Effects" instance=ExtResource("21_fx_hit")]
+
+[node name="SquadSkillFx" parent="Effects" instance=ExtResource("22_fx_skill")]
+
+[node name="SquadWorldFx" parent="Effects" instance=ExtResource("23_fx_world")]
+
+[node name="FxQuality" type="Node" parent="Effects"]
+script = ExtResource("24_fx_quality")
+
+[node name="SquadFeel" parent="Effects" instance=ExtResource("29_feel")]
+
+[node name="Audio" type="Node" parent="."]
+
+[node name="SquadAudioDirector" parent="Audio" instance=ExtResource("11_audio")]
+
+[node name="HudLayer" type="CanvasLayer" parent="."]
+
+[node name="SquadHudMobile" parent="HudLayer" instance=ExtResource("5_hud_m")]
+visible = false
+
+[node name="TouchControls" parent="HudLayer/SquadHudMobile" instance=ExtResource("15_touchui")]
+
+[node name="SquadHudPc" parent="HudLayer" instance=ExtResource("6_hud_pc")]
+
+[node name="MarkerLayer" type="Control" parent="HudLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HudBinder" type="Node" parent="HudLayer"]
+script = ExtResource("12_binder")
+hud_paths = Array[NodePath]([NodePath("../SquadHudMobile"), NodePath("../SquadHudPc")])
+marker_layer_path = NodePath("../MarkerLayer")
+
+[node name="DamageIndicator" parent="HudLayer" instance=ExtResource("31_dmg")]
+
+[node name="SupplyMarker" parent="HudLayer" instance=ExtResource("32_supply")]
+
+[node name="LookHint" parent="HudLayer" instance=ExtResource("33_look")]
+
+[node name="SquadMarkers" parent="HudLayer" instance=ExtResource("27_markers")]
+
+[node name="SquadGuide" parent="HudLayer" instance=ExtResource("28_guide")]
+
+[node name="MenuLayer" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="HeroSelect" parent="MenuLayer" instance=ExtResource("13_select")]
+
+[node name="ResultPanel" parent="MenuLayer" instance=ExtResource("14_result")]
+
+[editable path="Run"]

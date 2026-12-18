@@ -1,0 +1,52 @@
+{
+  "request_id": "media-141c83abb62d4e29a60e8ed92994563c",
+  "kind": "video",
+  "source_request": {
+    "action": "ref_i2v",
+    "title": "D43 intro CG: power armour enters the monastery relay",
+    "model": "seedance-2.5",
+    "duration": 8,
+    "dst_resolution": "720p",
+    "aspect_ratio": "16:9",
+    "audio_switch": false,
+    "negative_prompt": "text, subtitles, captions, UI, HUD, health bar, ammo counter, watermark, logo, signature, first-person weapon hands, cartoon, anime, low resolution, blurry, distorted anatomy, extra limbs",
+    "image_urls": [
+      "docs/art/v2_marine_sheet_01.png",
+      "docs/art/v2_target_01.png",
+      "docs/art/v2_target_02.png"
+    ],
+    "prompt": "Cinematic 8-second game cutscene, one continuous camera move, dark gothic sci-fi horror. 0-4s: low-angle tracking shot behind a hulking power-armoured space marine in worn gunmetal-grey and oxblood-red plate armour, oversized pauldrons, a chainsword in his right hand and a heavy bolter at his hip; he strides from the shadowed vestibule into a ruined gothic monastery relay station. 4-8s: he slows and stops in the nave as dozens of chitinous, wet-black xenos with bone blades and glowing eyes emerge from between the pews beneath tall blue stained-glass windows; a green relay terminal glows on the altar dais ahead; the camera pushes forward over the marine's shoulder toward the advancing horde, the marine's silhouette rim-lit by the green terminal. Wet stone floor reflections, candlelight, volumetric haze, drifting dust, cold blue window light against warm candle orange, film grain, anamorphic 35mm, slow deliberate dolly, oppressive horror atmosphere. Photorealistic game trailer quality, consistent character design, correct armour proportions. No text, no subtitles, no captions, no HUD, no user interface, no watermark, no logo, no first-person weapon view."
+  },
+  "request": {
+    "action": "ref_i2v",
+    "title": "D43 intro CG: power armour enters the monastery relay",
+    "model": "seedance-2.5",
+    "duration": 8,
+    "dst_resolution": "720p",
+    "aspect_ratio": "16:9",
+    "audio_switch": false,
+    "negative_prompt": "text, subtitles, captions, UI, HUD, health bar, ammo counter, watermark, logo, signature, first-person weapon hands, cartoon, anime, low resolution, blurry, distorted anatomy, extra limbs",
+    "image_urls": [
+      "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128946579655401472.png",
+      "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128946612886872064.png",
+      "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128946630695886848.png"
+    ],
+    "prompt": "Cinematic 8-second game cutscene, one continuous camera move, dark gothic sci-fi horror. 0-4s: low-angle tracking shot behind a hulking power-armoured space marine in worn gunmetal-grey and oxblood-red plate armour, oversized pauldrons, a chainsword in his right hand and a heavy bolter at his hip; he strides from the shadowed vestibule into a ruined gothic monastery relay station. 4-8s: he slows and stops in the nave as dozens of chitinous, wet-black xenos with bone blades and glowing eyes emerge from between the pews beneath tall blue stained-glass windows; a green relay terminal glows on the altar dais ahead; the camera pushes forward over the marine's shoulder toward the advancing horde, the marine's silhouette rim-lit by the green terminal. Wet stone floor reflections, candlelight, volumetric haze, drifting dust, cold blue window light against warm candle orange, film grain, anamorphic 35mm, slow deliberate dolly, oppressive horror atmosphere. Photorealistic game trailer quality, consistent character design, correct armour proportions. No text, no subtitles, no captions, no HUD, no user interface, no watermark, no logo, no first-person weapon view.",
+    "client_request_id": "media-141c83abb62d4e29a60e8ed92994563c"
+  },
+  "project": "/Users/kl/Documents/类似doom",
+  "output_path": "/Users/kl/Documents/类似doom/assets/video/intro_cg.mp4",
+  "record_path": "/Users/kl/Documents/类似doom/assets/video/intro_cg.mp4.generation.json",
+  "base_url": "https://api-test.neon-arcade.ai/cowork-llm",
+  "metadata": {
+    "x-codex-turn-metadata": {}
+  },
+  "status": "submission_unknown",
+  "godot_ready": true,
+  "log_dir": "/Users/kl/Documents/类似doom/assets/video/evidence",
+  "uploads": {
+    "61cb391faf2bb6283cc99436631c3174e835049a391d773cb41a0b008f6d1ddd": "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128946579655401472.png",
+    "6bf1b8adbc8d1dd588c93621ac41a0d70889c0a7c5b0e441fd8f7e03aa79999f": "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128946612886872064.png",
+    "4ef27af32865e340f1888ff5c2ef52bbc2a518f19c595f980697dc63f8d2e784": "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128946630695886848.png"
+  }
+}

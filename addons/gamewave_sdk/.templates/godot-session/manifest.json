@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "is_free": true,
+  "supports_party": true,
+  "player_identity_protocol": "game-player-v1",
+  "engine": "godot",
+  "game": {
+    "key": "godot-session",
+    "name": "GameWave Session",
+    "version": "0.1.0",
+    "world_persistence": false,
+    "description": "",
+    "default_language": "en",
+    "supported_languages": [
+      "en",
+      "zh",
+      "id"
+    ],
+    "translations": {
+      "en": {
+        "name": "GameWave Session",
+        "description": ""
+      },
+      "zh": {
+        "name": "",
+        "description": ""
+      },
+      "id": {
+        "name": "",
+        "description": ""
+      }
+    }
+  },
+  "runtime_kind": "world",
+  "world": {
+    "definition_id": "godot-session",
+    "initial_map_id": "main",
+    "maps": [{"id": "main", "entry": "main"}],
+    "supports_partitioning": false,
+    "supports_transfer": false
+  },
+  "client": {"runtime": "godot-web", "entry": "client/index.html"},
+  "server": {"runtime": "godot-headless", "pck": "server/server.pck", "protocol": "websocket", "port": 7654},
+  "match": {
+    "supports_solo": true, "supports_matchmaking": false,
+    "min_players": 1, "max_players": 64, "mode": "continuous_session",
+    "transports": ["webrtc", "udp"]
+  },
+  "game_config": {
+    "contract_version": "1",
+    "fields": [
+      {"key": "session_title", "label": "Session title", "description": "Updates the client HUD title without restarting the session.", "type": "string", "default": "Continuous multiplayer session"},
+      {"key": "notice_history_limit", "label": "Recent session notices", "description": "Changes the client notice board limit; reducing it discards older visible notices.", "type": "integer", "default": 5, "min": 1, "max": 20, "step": 1},
+      {"key": "checkpoint_interval_seconds", "label": "Checkpoint interval (seconds)", "description": "Changes the server's periodic Storage checkpoint interval. Departures still save immediately; shorter intervals increase write volume.", "type": "number", "default": 30, "min": 1, "max": 60, "step": 1}
+    ]
+  },
+  "features": {}
+}

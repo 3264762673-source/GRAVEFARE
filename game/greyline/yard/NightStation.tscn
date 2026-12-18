@@ -1,0 +1,101 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/greyline/yard/FreightCity.tres" id="1_city"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/yard/PowerArch.tres" id="2_arch"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/yard/SortingOffice.tres" id="3_office"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/yard/Counterweight.tres" id="4_lift"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/yard/LampAir.tres" id="5_lights"]
+[ext_resource type="Shader" path="res://game/greyline/yard/ironhouse.gdshader" id="6_forge"]
+[ext_resource type="Shader" path="res://game/greyline/yard/lamp_air.gdshader" id="7_ray"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="8_scuff"]
+[ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="9_vapor"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/SortingIron.tscn" id="10_iron"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/MailTerminal.tscn" id="11_terminal"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/SouthHall.tscn" id="12_windows"]
+[ext_resource type="PackedScene" path="res://game/greyline/yard/ShedLamps.tscn" id="13_shed"]
+
+[sub_resource type="ShaderMaterial" id="Patina"]
+shader = ExtResource("6_forge")
+shader_parameter/tooth = ExtResource("8_scuff")
+
+[sub_resource type="ShaderMaterial" id="LampAir"]
+shader = ExtResource("7_ray")
+shader_parameter/billow = ExtResource("9_vapor")
+
+[node name="NightStation" type="Node3D"]
+
+[node name="FreightCity" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("1_city")
+material_override = SubResource("Patina")
+
+[node name="Counterweight" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("4_lift")
+material_override = SubResource("Patina")
+
+[node name="Canopy" type="Node3D" parent="."]
+
+[node name="Inbound" type="MeshInstance3D" parent="Canopy" groups=["scene_surface"]]
+position = Vector3(0, 0, 49)
+mesh = ExtResource("2_arch")
+material_override = SubResource("Patina")
+
+[node name="Points" type="MeshInstance3D" parent="Canopy" groups=["scene_surface"]]
+position = Vector3(0, 0, 23)
+mesh = ExtResource("2_arch")
+material_override = SubResource("Patina")
+
+[node name="Exchange" type="MeshInstance3D" parent="Canopy" groups=["scene_surface"]]
+position = Vector3(0, 0, -3)
+mesh = ExtResource("2_arch")
+material_override = SubResource("Patina")
+
+[node name="Outbound" type="MeshInstance3D" parent="Canopy" groups=["scene_surface"]]
+position = Vector3(0, 0, -29)
+mesh = ExtResource("2_arch")
+material_override = SubResource("Patina")
+
+[node name="SortingOffice" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+mesh = ExtResource("3_office")
+material_override = SubResource("Patina")
+
+[node name="Shafts" type="MeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("5_lights")
+material_override = SubResource("LampAir")
+
+[node name="WorkLamps" type="Node3D" parent="."]
+
+[node name="Inbound" type="OmniLight3D" parent="WorkLamps"]
+position = Vector3(-10, 3.12, 57.07)
+light_color = Color(1, 0.619, 0.271, 1)
+light_energy = 1.45
+light_specular = 0.58
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 6.0
+omni_range = 6.42
+omni_attenuation = 1.1
+
+[node name="Points" type="OmniLight3D" parent="WorkLamps"]
+position = Vector3(-10, 3.12, 30.89)
+light_color = Color(1, 0.619, 0.271, 1)
+light_energy = 1.37
+light_specular = 0.54
+distance_fade_enabled = true
+distance_fade_begin = 12.0
+distance_fade_length = 4.0
+omni_range = 5.61
+omni_attenuation = 1.1
+
+[node name="Ironwork" parent="." instance=ExtResource("10_iron")]
+
+[node name="MailTerminal" parent="." instance=ExtResource("11_terminal")]
+
+[node name="SouthHall" parent="." instance=ExtResource("12_windows")]
+
+[node name="ShedLamps" parent="." instance=ExtResource("13_shed")]

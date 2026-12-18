@@ -1,0 +1,487 @@
+{
+  "asset_id": "ENM-SQ-TRENDING",
+  "source": "generated",
+  "project_format": "glb",
+  "validation": {
+    "status": "needs_review",
+    "path": "/Users/kl/Documents/类似doom/assets/models/ENM-SQ-TRENDING/ENM-SQ-TRENDING.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.89,
+        "queued_s": 8.98,
+        "run_id": "20261124-040823-asset-b596",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040823-asset-b596",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.1/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040823-asset-b596/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/ENM-SQ-TRENDING/ENM-SQ-TRENDING.glb",
+    "godot_report": {
+      "asset_sha256": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040823-asset-b596/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 1,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/ENM-SQ-TRENDING/ENM-SQ-TRENDING.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -6.51928186416626,
+        1.58948228090594e-06,
+        -1.5890508890152
+      ],
+      "size_m": [
+        13.0385656356812,
+        9.99969100952148,
+        3.17812705039978
+      ]
+    },
+    "size_m": [
+      13.0385656356812,
+      9.99969100952148,
+      3.17812705039978
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      9.5367431640625e-07,
+      4.99984693527222,
+      1.26361846923828e-05
+    ],
+    "origin_to_bottom_center_m": [
+      9.5367431640625e-07,
+      1.58948228090594e-06,
+      1.26361846923828e-05
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/ENM-SQ-TRENDING/ENM-SQ-TRENDING.glb": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+      "res://assets/models/ENM-SQ-TRENDING/ENM-SQ-TRENDING.glb.import": "35d7ad9801faaef2e60d9055415ba106448f7245f76e9e9242415f99175ef524",
+      "res://assets/models/ENM-SQ-TRENDING/ENM-SQ-TRENDING_Material_0_baseColor.jpg": "904eb057e80d14758bd4bc6a4b0f1972573fa5f5ebc6b9953c98dc7b79c642e7",
+      "res://assets/models/ENM-SQ-TRENDING/ENM-SQ-TRENDING_Material_0_baseColor.jpg.import": "7cbfb0def6d05505536e576c5a51e8da54db6d4acfc577f741621b60d79645e7",
+      "res://assets/models/ENM-SQ-TRENDING/anims/Archery_Aim_with_Lateral_Scan.res": "541a8df58caabbf79b63d77171527bc8f1486bce99b4167c73becf864dec9c6c",
+      "res://assets/models/ENM-SQ-TRENDING/anims/Charged_Ground_Slam.res": "6fd0ae1dde14c5c3312ee2add698953dc66a6f8083011c73810fc3e6ac49823a",
+      "res://assets/models/ENM-SQ-TRENDING/anims/Charged_Spell_Cast.res": "a0b988d35e3002f02304b8e14302349d67663f1297f5bee17d1f10ce7f7939ca",
+      "res://assets/models/ENM-SQ-TRENDING/anims/Hit_Reaction.res": "7f62ea4d8ceb7d42bd5ba246daab375603209d5826469cb0a2356652b3c36e05",
+      "res://assets/models/ENM-SQ-TRENDING/anims/Idle.res": "f74fd50734521c67d3c683a72b573e936b1366af00b955fdda6b9d072e3b38aa",
+      "res://assets/models/ENM-SQ-TRENDING/anims/Slow_Orc_Walk.res": "bffe5462c2e05bb34203dadb3842c45f8756282a987db2d37bfaaea7ea4a2866",
+      "res://assets/models/ENM-SQ-TRENDING/anims/Zombie_Scream.res": "369998c44288b51ab7137afdf89e23315dbb6471d836f2540dde04ede0b0e676"
+    },
+    "asset_sha256": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+    "resource_path": "res://assets/models/ENM-SQ-TRENDING/ENM-SQ-TRENDING.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": [
+      {
+        "node_path": "AnimationPlayer",
+        "animations": [
+          {
+            "name": "Archery_Aim_with_Lateral_Scan",
+            "length_s": 5.0,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Charged_Ground_Slam",
+            "length_s": 3.0,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Charged_Spell_Cast",
+            "length_s": 2.66666674613953,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Hit_Reaction",
+            "length_s": 1.63333332538605,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Idle",
+            "length_s": 4.0,
+            "loop_mode": "linear"
+          },
+          {
+            "name": "Slow_Orc_Walk",
+            "length_s": 5.5,
+            "loop_mode": "linear"
+          },
+          {
+            "name": "Zombie_Scream",
+            "length_s": 2.79999995231628,
+            "loop_mode": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "assets_id": "79b231b5-603d-5632-9d04-a5d7eb2e86ac",
+  "revision_id": "877870ee-449e-4609-9a0c-81c1f86427dc",
+  "sha256": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+  "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+  "lifecycle_state": "pending_review",
+  "state_version": 6,
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+      "evidence": "ENM-SQ-TRENDING.lineage.technical-review.json",
+      "evidence_sha256": "8b5c94666f56c641a0c0b00b25d3c142e9c740272d637fb4518a0e5460d7a033",
+      "reason": ""
+    },
+    "animation:idle": {
+      "decision": "passed",
+      "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-TRENDING/animation_review.md",
+      "evidence_sha256": "bba4092a7b78ca887f002b6b4f89151f8ff5a71559deb4c93ddc6e27720f8944",
+      "reason": "standing idle loop"
+    },
+    "animation:move": {
+      "decision": "passed",
+      "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-TRENDING/animation_review.md",
+      "evidence_sha256": "bba4092a7b78ca887f002b6b4f89151f8ff5a71559deb4c93ddc6e27720f8944",
+      "reason": "heavy walk loop"
+    },
+    "animation:boss: 重拳砸地": {
+      "decision": "passed",
+      "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-TRENDING/animation_review.md",
+      "evidence_sha256": "bba4092a7b78ca887f002b6b4f89151f8ff5a71559deb4c93ddc6e27720f8944",
+      "reason": "big readable slam"
+    },
+    "animation:boss: 导弹齐射": {
+      "decision": "failed",
+      "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-TRENDING/animation_review.md",
+      "evidence_sha256": "bba4092a7b78ca887f002b6b4f89151f8ff5a71559deb4c93ddc6e27720f8944",
+      "reason": "two-hand charge-release used as launch gesture; missiles from shoulders are code/effects"
+    },
+    "animation:boss: 召唤（音箱）": {
+      "decision": "passed",
+      "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-TRENDING/animation_review.md",
+      "evidence_sha256": "bba4092a7b78ca887f002b6b4f89151f8ff5a71559deb4c93ddc6e27720f8944",
+      "reason": "hunched roar reads as calling minions through shoulder speakers"
+    },
+    "animation:boss: 扫射激光": {
+      "decision": "failed",
+      "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-TRENDING/animation_review.md",
+      "evidence_sha256": "bba4092a7b78ca887f002b6b4f89151f8ff5a71559deb4c93ddc6e27720f8944",
+      "reason": "aim pose with lateral scan; bow-aim arm pose, sweep reads but arm pose is archery-like"
+    },
+    "animation:hit": {
+      "decision": "failed",
+      "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-TRENDING/animation_review.md",
+      "evidence_sha256": "bba4092a7b78ca887f002b6b4f89151f8ff5a71559deb4c93ddc6e27720f8944",
+      "reason": "1.63 s flinch"
+    },
+    "integration": {
+      "decision": "passed",
+      "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/integration_check.md",
+      "evidence_sha256": "1357a1ec8dab0321e31aafaf36e5630f58185a3812bcc8a466995bcd18f46f9b",
+      "reason": "wrapper .tscn loads; anchors, clips, height, bottom and -Z facing verified by sq_art_enemies_check.gd"
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-TRENDING/visual_review_rigged.md",
+      "evidence_sha256": "93516f6da205ef0e9408fe0184503d5274ae8dc1b3a9fc170a8c356a045dd5cb",
+      "reason": "rigged model keeps reviewed appearance in lineup and phase sheets"
+    }
+  },
+  "local_path": "ENM-SQ-TRENDING.glb",
+  "visual_review": "passed",
+  "status": "needs_review",
+  "failed_checks": [],
+  "remaining_defects": [],
+  "remaining_work": [],
+  "asset_kind": "npc",
+  "source_sha256": "dce86d8e9155339fec4bf0db3ae989cdd6b89cfd06d1be400b35a0148225edc5",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "candidate_path": "ENM-SQ-TRENDING.glb",
+  "candidate_sha256": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+  "route": null,
+  "asset_dir": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-TRENDING/d34-a1-rig/ENM-SQ-TRENDING--63a16e59",
+  "stages": [
+    {
+      "name": "skeleton",
+      "status": "validated",
+      "stage": "skeleton",
+      "provider": "meshy",
+      "task_id": "01a209cd-6b0b-75c0-9479-1b811644e518",
+      "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-TRENDING/d34-a1-rig/ENM-SQ-TRENDING--63a16e59/01a209b9-2fbb-7058-bd31-c7f2db04ec8d_glb_textures_1024.skeleton.glb",
+      "evidence": {
+        "stage": "rigging",
+        "status": "completed",
+        "provider": "meshy",
+        "task_id": "01a209cd-6b0b-75c0-9479-1b811644e518",
+        "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-TRENDING/d34-a1-rig/ENM-SQ-TRENDING--63a16e59/01a209b9-2fbb-7058-bd31-c7f2db04ec8d_glb_textures_1024.skeleton.glb",
+        "sha256": "4075ad16100ca083c4ebd236a906f95d432dbaf06b85f97ff25bb6f041296520",
+        "consumed_credits": 5,
+        "basic_animations": {
+          "running_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6b0b-75c0-9479-1b811644e518/objects/40d6a65f8e0a816d081ce4ff8bea5c944844df2fa29c18ae0985fbd34dff6745.glb",
+          "running_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6b0b-75c0-9479-1b811644e518/objects/6c1a33805466be6c5146925a45553b71740d25b89310c5219f925af753c333e1.fbx",
+          "running_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6b0b-75c0-9479-1b811644e518/objects/6f1f235bfaa0654aefa2dbb8f22f1d144a356421cfac4c4da620c077d79a5b6e.glb",
+          "walking_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6b0b-75c0-9479-1b811644e518/objects/fb6ce6ff388d22669ae6c4bdf90d59fcb93647edf24c39dbd2406d178f433f74.glb",
+          "walking_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6b0b-75c0-9479-1b811644e518/objects/5ba28747124b6092b4e55f328fc6eebd5b9e2811e3a5d854a043d69e800ce7f6.fbx",
+          "walking_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6b0b-75c0-9479-1b811644e518/objects/ce459fb1173c315ca5648a60f0873456ea7665a5b1d25a91d99fe91555e26e1d.glb"
+        },
+        "assets_id": "79b231b5-603d-5632-9d04-a5d7eb2e86ac",
+        "operation_id": "8016e273-2aaa-4797-a145-f44c657e7ea1",
+        "lifecycle_state": "rigging",
+        "state_version": 4,
+        "revision_id": "99ab0a6e-5696-433a-953c-ceb0314e0b4b",
+        "artifact_fingerprint": "4075ad16100ca083c4ebd236a906f95d432dbaf06b85f97ff25bb6f041296520"
+      },
+      "skeleton_checks": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-TRENDING/d34-a1-rig/ENM-SQ-TRENDING--63a16e59/01a209b9-2fbb-7058-bd31-c7f2db04ec8d_glb_textures_1024.skeleton.skeleton.json"
+    },
+    {
+      "name": "animation",
+      "status": "pending_review",
+      "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-TRENDING/d34-a1-rig/ENM-SQ-TRENDING--63a16e59/01a209b9-2fbb-7058-bd31-c7f2db04ec8d_glb_textures_1024.skeleton.animation.glb",
+      "route": "meshy",
+      "provider": "meshy",
+      "task_id": "01a209cd-fad3-76ff-bc20-d49bde6198ad",
+      "animation_id": null,
+      "evidence": {
+        "stage": "animation",
+        "status": "needs_review",
+        "provider": "meshy",
+        "task_id": "01a209cd-fad3-76ff-bc20-d49bde6198ad",
+        "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-TRENDING/d34-a1-rig/ENM-SQ-TRENDING--63a16e59/01a209b9-2fbb-7058-bd31-c7f2db04ec8d_glb_textures_1024.skeleton.animation.glb",
+        "sha256": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+        "consumed_credits": 21,
+        "assets_id": "79b231b5-603d-5632-9d04-a5d7eb2e86ac",
+        "operation_id": "c7bd45b5-6748-43a8-8a3d-46796b9b11e0",
+        "lifecycle_state": "animating",
+        "state_version": 5,
+        "revision_id": "877870ee-449e-4609-9a0c-81c1f86427dc",
+        "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+        "route": "meshy",
+        "rig_task_id": "01a209cd-6b0b-75c0-9479-1b811644e518",
+        "requested_actions": {
+          "action_ids": [
+            0,
+            119,
+            127,
+            125,
+            386,
+            231,
+            178
+          ]
+        },
+        "animation_checks": {
+          "path": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-TRENDING/d34-a1-rig/ENM-SQ-TRENDING--63a16e59/01a209b9-2fbb-7058-bd31-c7f2db04ec8d_glb_textures_1024.skeleton.animation.glb",
+          "sha256": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+          "bytes": 1525056,
+          "check_scope": "container_metadata_only",
+          "nodes": 26,
+          "meshes": 1,
+          "primitives": 1,
+          "skins": [
+            {
+              "index": 0,
+              "name": "Armature",
+              "joint_count": 24,
+              "inverse_bind_accessor": 6
+            }
+          ],
+          "skinned_node_count": 1,
+          "animations": [
+            {
+              "index": 0,
+              "name": "Idle",
+              "channels": 72
+            },
+            {
+              "index": 1,
+              "name": "Slow_Orc_Walk",
+              "channels": 72
+            },
+            {
+              "index": 2,
+              "name": "Charged_Ground_Slam",
+              "channels": 72
+            },
+            {
+              "index": 3,
+              "name": "Charged_Spell_Cast",
+              "channels": 72
+            },
+            {
+              "index": 4,
+              "name": "Zombie_Scream",
+              "channels": 72
+            },
+            {
+              "index": 5,
+              "name": "Archery_Aim_with_Lateral_Scan",
+              "channels": 72
+            },
+            {
+              "index": 6,
+              "name": "Hit_Reaction",
+              "channels": 72
+            }
+          ],
+          "primitives_with_joint_attributes": 1,
+          "primitives_with_weight_attributes": 1,
+          "rigged": true,
+          "unverified": [
+            "accessor_data",
+            "skin_weights",
+            "joint_references",
+            "bind_reconstruction",
+            "geometry",
+            "deformation",
+            "visual_quality",
+            "target_runtime"
+          ]
+        },
+        "action_correspondence": "unverified",
+        "semantic_review": "required"
+      },
+      "mechanical_review": null,
+      "semantic_review": "required",
+      "quality_notes": [],
+      "rig_task_id": "01a209cd-6b0b-75c0-9479-1b811644e518",
+      "action_correspondence": "unverified",
+      "requested_actions": {
+        "action_ids": [
+          0,
+          119,
+          127,
+          125,
+          386,
+          231,
+          178
+        ]
+      }
+    },
+    {
+      "name": "validate",
+      "status": "pending_review",
+      "machine_validation": "passed"
+    }
+  ],
+  "source_local_path": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-TRENDING/d34-a1-rig/ENM-SQ-TRENDING--63a16e59/01a209b9-2fbb-7058-bd31-c7f2db04ec8d_glb_textures_1024.glb",
+  "asset_directory": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-TRENDING/d34-a1-rig/ENM-SQ-TRENDING--63a16e59",
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      null,
+      10.0,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "needs_review",
+    "reason": "skinned_static_bounds_unreliable"
+  },
+  "asset_origin": "generated",
+  "operation_id": "4a358eb7-bc70-4805-abc7-a72cb4f8356a",
+  "source_receipt": {
+    "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+    "source_sha256": "dce86d8e9155339fec4bf0db3ae989cdd6b89cfd06d1be400b35a0148225edc5"
+  },
+  "adoption": {
+    "decision": "adopted",
+    "revision_id": "877870ee-449e-4609-9a0c-81c1f86427dc",
+    "artifact_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338"
+  }
+}

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="livery"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/RegisterBay.tres" id="drawers"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/VoiceStand.tres" id="pressings"]
+
+[sub_resource type="MultiMesh" id="Bays"]
+transform_format = 1
+instance_count = 6
+mesh = ExtResource("drawers")
+buffer = PackedFloat32Array(0, 0, 1, -6.811, 0, 1, 0, 0.492, -1, 0, 0, 15.375, 0, 0, 1, -6.811, 0, 1, 0, 0.492, -1, 0, 0, 19.155, 0, 0, 1, -6.811, 0, 1, 0, 0.492, -1, 0, 0, 22.935, 0, 0, -1, 7, 0, 1, 0, 0.448, 1, 0, 0, 15.375, 0, 0, -1, 7, 0, 0.7, 0, 3.859, 1, 0, 0, 19.155, 0, 0, -1, 7, 0, 1, 0, 1.891, 1, 0, 0, 22.935)
+
+[node name="ArchiveNave" type="Node3D"]
+
+[node name="Registers" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("livery")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 17.4
+visibility_range_end_margin = 1.45
+multimesh = SubResource("Bays")
+
+[node name="VoiceStand" type="MeshInstance3D" parent="."]
+material_override = ExtResource("livery")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 17.4
+visibility_range_end_margin = 1.45
+mesh = ExtResource("pressings")

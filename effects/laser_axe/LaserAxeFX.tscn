@@ -1,0 +1,8 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://effects/laser_axe/laser_axe_fx.gd" id="1_script"]
+[ext_resource type="Material" path="res://effects/laser_axe/materials/blade_energy.tres" id="2_blade"]
+
+[node name="LaserAxeFX" type="Node3D"]
+script = ExtResource("1_script")
+blade_material = ExtResource("2_blade")

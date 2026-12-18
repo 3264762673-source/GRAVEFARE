@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/level/WeaponPickupShotgun.tscn" id="1_gun"]
+[ext_resource type="PackedScene" path="res://game/level/PickupAmmo12.tscn" id="2_box"]
+[ext_resource type="Script" path="res://game/v2/bastion/load_stager.gd" id="3_reveal"]
+
+[sub_resource type="BoxShape3D" id="LaneMouth"]
+size = Vector3(4.5, 5, 6)
+
+[sub_resource type="BoxShape3D" id="PassageMouth"]
+size = Vector3(8, 4, 6)
+
+[node name="Combat" type="Node3D"]
+
+[node name="Shotgun" parent="." instance=ExtResource("1_gun")]
+position = Vector3(2, 0.02, 9.5)
+
+[node name="Shells" parent="." instance=ExtResource("2_box")]
+position = Vector3(3.6, 0.02, 7)
+amount = 6
+
+[node name="PickupReveal" type="Node" parent="."]
+script = ExtResource("3_reveal")
+stages = Array[NodePath]([NodePath("Shotgun"), NodePath("Shells")])
+
+[node name="Actors" type="Node3D" parent="."]
+
+[node name="High" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Trigger" type="CollisionShape3D" parent="High"]
+position = Vector3(-7, 2, 5.5)
+shape = SubResource("LaneMouth")
+
+[node name="DeckSpitter" type="Marker3D" parent="High"]
+position = Vector3(-7, 3.06, -10.8)
+metadata/ranged = true
+
+[node name="Trench" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Trigger" type="CollisionShape3D" parent="Trench"]
+position = Vector3(4, 0.8, 2.8)
+shape = SubResource("LaneMouth")
+
+[node name="FrontBiter" type="Marker3D" parent="Trench"]
+position = Vector3(4.8, -0.94, -3.2)
+
+[node name="RearBiter" type="Marker3D" parent="Trench"]
+position = Vector3(3.1, -0.94, -9.5)
+
+[node name="Yard" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Trigger" type="CollisionShape3D" parent="Yard"]
+position = Vector3(0, 1.8, -42)
+shape = SubResource("PassageMouth")
+
+[node name="YardSpitter" type="Marker3D" parent="Yard"]
+position = Vector3(1.7, 0.08, -55)
+metadata/ranged = true
+
+[node name="YardBiter" type="Marker3D" parent="Yard"]
+position = Vector3(-2.2, 0.08, -49)

@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_north_deck.res" id="1_a8r4u"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_north_body.res" id="2_rdtje"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_north_curb.res" id="3_svm76"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_north_trim.res" id="4_4hoif"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_north_shape.res" id="5_6o3i5"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_southeast_deck.res" id="6_41kqd"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_southeast_body.res" id="7_p43pn"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_southeast_curb.res" id="8_mc04k"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_southeast_trim.res" id="9_1o33i"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_southeast_shape.res" id="10_oqnv7"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_west_pier_deck.res" id="11_lj5rb"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_west_pier_body.res" id="12_iuteh"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_west_pier_curb.res" id="13_12q6g"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_west_pier_trim.res" id="14_74pab"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_west_pier_shape.res" id="15_wjofo"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_east_pier_deck.res" id="16_snhfe"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_east_pier_body.res" id="17_sxsu7"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_east_pier_curb.res" id="18_dr05f"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_east_pier_trim.res" id="19_l05x8"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_main_east_pier_shape.res" id="20_pr0d4"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_north_west_pier_deck.res" id="21_oi1jt"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_north_west_pier_body.res" id="22_1vaq6"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_north_west_pier_curb.res" id="23_mghfo"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_north_west_pier_trim.res" id="24_p0ep1"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_north_west_pier_shape.res" id="25_8c67r"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_east_pier_southeast_deck.res" id="26_82ujo"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_east_pier_southeast_body.res" id="27_bru0a"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_east_pier_southeast_curb.res" id="28_vqs87"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_east_pier_southeast_trim.res" id="29_38cdw"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map02_dataport/chunks/meshes/Boardwalk_east_pier_southeast_shape.res" id="30_15ies"]
+
+[node name="Bridges" type="Node3D" unique_id=1797226315]
+
+[node name="BoardwalkMainNorth" type="Node3D" parent="." unique_id=512421675]
+
+[node name="Deck" type="MeshInstance3D" parent="BoardwalkMainNorth" unique_id=562473890 groups=["scene_ground"]]
+mesh = ExtResource("1_a8r4u")
+
+[node name="Body" type="MeshInstance3D" parent="BoardwalkMainNorth" unique_id=380452957 groups=["scene_surface"]]
+mesh = ExtResource("2_rdtje")
+
+[node name="Curb" type="MeshInstance3D" parent="BoardwalkMainNorth" unique_id=300712488 groups=["scene_surface"]]
+mesh = ExtResource("3_svm76")
+
+[node name="Trim" type="MeshInstance3D" parent="BoardwalkMainNorth" unique_id=1287041946 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("4_4hoif")
+
+[node name="@StaticBody3D@6" type="StaticBody3D" parent="BoardwalkMainNorth" unique_id=459860282]
+
+[node name="Shape" type="CollisionShape3D" parent="BoardwalkMainNorth/@StaticBody3D@6" unique_id=2089293007]
+shape = ExtResource("5_6o3i5")
+
+[node name="BoardwalkMainSoutheast" type="Node3D" parent="." unique_id=248432832]
+
+[node name="Deck" type="MeshInstance3D" parent="BoardwalkMainSoutheast" unique_id=1856244493 groups=["scene_ground"]]
+mesh = ExtResource("6_41kqd")
+
+[node name="Body" type="MeshInstance3D" parent="BoardwalkMainSoutheast" unique_id=281839452 groups=["scene_surface"]]
+mesh = ExtResource("7_p43pn")
+
+[node name="Curb" type="MeshInstance3D" parent="BoardwalkMainSoutheast" unique_id=329139494 groups=["scene_surface"]]
+mesh = ExtResource("8_mc04k")
+
+[node name="Trim" type="MeshInstance3D" parent="BoardwalkMainSoutheast" unique_id=722634431 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("9_1o33i")
+
+[node name="@StaticBody3D@7" type="StaticBody3D" parent="BoardwalkMainSoutheast" unique_id=545761238]
+
+[node name="Shape" type="CollisionShape3D" parent="BoardwalkMainSoutheast/@StaticBody3D@7" unique_id=976823985]
+shape = ExtResource("10_oqnv7")
+
+[node name="BoardwalkMainWestPier" type="Node3D" parent="." unique_id=1360377046]
+
+[node name="Deck" type="MeshInstance3D" parent="BoardwalkMainWestPier" unique_id=341934280 groups=["scene_ground"]]
+mesh = ExtResource("11_lj5rb")
+
+[node name="Body" type="MeshInstance3D" parent="BoardwalkMainWestPier" unique_id=2118258519 groups=["scene_surface"]]
+mesh = ExtResource("12_iuteh")
+
+[node name="Curb" type="MeshInstance3D" parent="BoardwalkMainWestPier" unique_id=1961945722 groups=["scene_surface"]]
+mesh = ExtResource("13_12q6g")
+
+[node name="Trim" type="MeshInstance3D" parent="BoardwalkMainWestPier" unique_id=373198810 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("14_74pab")
+
+[node name="@StaticBody3D@8" type="StaticBody3D" parent="BoardwalkMainWestPier" unique_id=1571799738]
+
+[node name="Shape" type="CollisionShape3D" parent="BoardwalkMainWestPier/@StaticBody3D@8" unique_id=173276962]
+shape = ExtResource("15_wjofo")
+
+[node name="BoardwalkMainEastPier" type="Node3D" parent="." unique_id=720647354]
+
+[node name="Deck" type="MeshInstance3D" parent="BoardwalkMainEastPier" unique_id=160561806 groups=["scene_ground"]]
+mesh = ExtResource("16_snhfe")
+
+[node name="Body" type="MeshInstance3D" parent="BoardwalkMainEastPier" unique_id=1557366426 groups=["scene_surface"]]
+mesh = ExtResource("17_sxsu7")
+
+[node name="Curb" type="MeshInstance3D" parent="BoardwalkMainEastPier" unique_id=1317375178 groups=["scene_surface"]]
+mesh = ExtResource("18_dr05f")
+
+[node name="Trim" type="MeshInstance3D" parent="BoardwalkMainEastPier" unique_id=1150495896 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("19_l05x8")
+
+[node name="@StaticBody3D@9" type="StaticBody3D" parent="BoardwalkMainEastPier" unique_id=976394301]
+
+[node name="Shape" type="CollisionShape3D" parent="BoardwalkMainEastPier/@StaticBody3D@9" unique_id=334979068]
+shape = ExtResource("20_pr0d4")
+
+[node name="BoardwalkNorthWestPier" type="Node3D" parent="." unique_id=2042457545]
+
+[node name="Deck" type="MeshInstance3D" parent="BoardwalkNorthWestPier" unique_id=1601603415 groups=["scene_ground"]]
+mesh = ExtResource("21_oi1jt")
+
+[node name="Body" type="MeshInstance3D" parent="BoardwalkNorthWestPier" unique_id=1079458323 groups=["scene_surface"]]
+mesh = ExtResource("22_1vaq6")
+
+[node name="Curb" type="MeshInstance3D" parent="BoardwalkNorthWestPier" unique_id=2000751914 groups=["scene_surface"]]
+mesh = ExtResource("23_mghfo")
+
+[node name="Trim" type="MeshInstance3D" parent="BoardwalkNorthWestPier" unique_id=872857953 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("24_p0ep1")
+
+[node name="@StaticBody3D@10" type="StaticBody3D" parent="BoardwalkNorthWestPier" unique_id=570529761]
+
+[node name="Shape" type="CollisionShape3D" parent="BoardwalkNorthWestPier/@StaticBody3D@10" unique_id=103045352]
+shape = ExtResource("25_8c67r")
+
+[node name="BoardwalkEastPierSoutheast" type="Node3D" parent="." unique_id=174932131]
+
+[node name="Deck" type="MeshInstance3D" parent="BoardwalkEastPierSoutheast" unique_id=1917517482 groups=["scene_ground"]]
+mesh = ExtResource("26_82ujo")
+
+[node name="Body" type="MeshInstance3D" parent="BoardwalkEastPierSoutheast" unique_id=288903077 groups=["scene_surface"]]
+mesh = ExtResource("27_bru0a")
+
+[node name="Curb" type="MeshInstance3D" parent="BoardwalkEastPierSoutheast" unique_id=2089338947 groups=["scene_surface"]]
+mesh = ExtResource("28_vqs87")
+
+[node name="Trim" type="MeshInstance3D" parent="BoardwalkEastPierSoutheast" unique_id=309248078 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("29_38cdw")
+
+[node name="@StaticBody3D@11" type="StaticBody3D" parent="BoardwalkEastPierSoutheast" unique_id=2118490196]
+
+[node name="Shape" type="CollisionShape3D" parent="BoardwalkEastPierSoutheast/@StaticBody3D@11" unique_id=1259645223]
+shape = ExtResource("30_15ies")

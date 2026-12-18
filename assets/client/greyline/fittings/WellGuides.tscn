@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="enamel"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/WellGuides.tres" id="wall"]
+
+[node name="WellGuides" type="Node3D"]
+
+[node name="Rails" type="MeshInstance3D" parent="."]
+material_override = ExtResource("enamel")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 11.7
+visibility_range_end_margin = 1.34
+mesh = ExtResource("wall")

@@ -1,0 +1,100 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://game/squad/enemies/keyboard_warrior.gd" id="1_keyboard_w"]
+[ext_resource type="Resource" path="res://game/squad/data/enemies/keyboard.tres" id="2_keyboard"]
+[ext_resource type="PackedScene" path="res://assets/models/ENM-SQ-KEYBOARD/ENM-SQ-KEYBOARD.tscn" id="3_enm-sq-key"]
+[ext_resource type="Script" path="res://game/squad/enemies/enemy_animator.gd" id="4_enemy_anim"]
+[ext_resource type="Script" path="res://game/squad/enemies/enemy_clip_cue.gd" id="5_enemy_clip"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+radius = 0.45
+height = 2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+albedo_color = Color(1, 0.45, 0.1, 1)
+roughness = 0.85
+emission_enabled = true
+emission = Color(1, 0.45, 0.1, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="TorusMesh" id="TorusMesh_3"]
+inner_radius = 0.14
+outer_radius = 0.24
+rings = 16
+ring_segments = 6
+material = SubResource("StandardMaterial3D_2")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4"]
+size = Vector3(1, 1.45, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5"]
+size = Vector3(0.7, 0.55, 0.65)
+
+[sub_resource type="Resource" id="Resource_6"]
+script = ExtResource("5_enemy_clip")
+attack = &"keyboard_laser"
+clip = &"clips/attack_laser"
+windup_from = 0
+impact_at = 0.8
+follow_speed = 1
+
+[sub_resource type="Resource" id="Resource_7"]
+script = ExtResource("5_enemy_clip")
+attack = &"keyboard_slam"
+clip = &"clips/attack_slam"
+windup_from = 0.3
+impact_at = 1.77
+follow_speed = 1
+
+[node name="KeyboardWarrior" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_keyboard_w")
+def = ExtResource("2_keyboard")
+yield_speed = 1.5
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+shape = SubResource("CapsuleShape3D_1")
+
+[node name="Model" parent="." instance=ExtResource("3_enm-sq-key")]
+
+[node name="TelegraphGlow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.2, -0.55)
+visible = false
+cast_shadow = 0
+mesh = SubResource("TorusMesh_3")
+
+[node name="AimPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+
+[node name="TorsoHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="TorsoHitbox"]
+shape = SubResource("BoxShape3D_4")
+
+[node name="HeadHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.66, -0.05)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="HeadHitbox"]
+shape = SubResource("BoxShape3D_5")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 0.6
+radius = 0.45
+height = 2
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("4_enemy_anim")
+move_reference_speed = 3.49
+move_max_scale = 6
+hit_section = 0.4
+cues = Array[ExtResource("5_enemy_clip")]([SubResource("Resource_6"), SubResource("Resource_7")])

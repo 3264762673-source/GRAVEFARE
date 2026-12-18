@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/gore/blood_emitter.gd" id="1_emit"]
+[ext_resource type="Material" path="res://effects/gore/materials/gore_particle.tres" id="2_mat"]
+[ext_resource type="Mesh" path="res://effects/gore/meshes/particle_cube.tres" id="3_mesh"]
+
+[node name="BloodEmitter" type="CPUParticles3D"]
+visible = false
+material_override = ExtResource("2_mat")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+mesh = ExtResource("3_mesh")
+direction = Vector3(0, 0, -1)
+gravity = Vector3(0, -9.8, 0)
+script = ExtResource("1_emit")

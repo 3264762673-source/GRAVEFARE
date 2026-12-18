@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="ShaderMaterial" path="res://game/seven/alloy/Liner.tres" id="1_skin"]
+[ext_resource type="ShaderMaterial" path="res://game/seven/alloy/Cuff.tres" id="2_plate"]
+[ext_resource type="Script" path="res://game/seven/alloy/receiver.gd" id="3_room"]
+[ext_resource type="PackedScene" path="res://assets/models/FieldGauntlet/V2-ARMS-Field.tscn" id="4_hand"]
+[ext_resource type="Script" path="res://tests/seven/alloy_switch.gd" id="5_test"]
+
+[node name="ReceiverCheck" type="Node3D"]
+
+[node name="Hand" parent="." instance=ExtResource("4_hand")]
+
+[node name="Receiver" type="Node" parent="."]
+script = ExtResource("3_room")
+recipients = Array[NodePath]([NodePath("../Hand/Model/Skeleton3D/Arms"), NodePath("../Hand/Model/Skeleton3D/Cuff/Sleeve")])
+replacements = Array[ShaderMaterial]([ExtResource("1_skin"), ExtResource("2_plate")])
+
+[node name="Nave" type="Node" parent="."]
+
+[node name="GlassHall" type="Node" parent="Nave"]
+script = ExtResource("5_test")
+
+[node name="Mill" type="Node" parent="."]
+
+[node name="PressureHall" type="Node" parent="Mill"]

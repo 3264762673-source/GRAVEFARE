@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/yard/register.gd" id="1_register"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/yard/Register.tres" id="2_gate"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/yard/Semaphore.tres" id="3_arm"]
+[ext_resource type="Material" path="res://game/greyline/yard/metal.tres" id="4_metal"]
+[ext_resource type="Shader" path="res://game/greyline/yard/postmark.gdshader" id="5_finish"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="6_scuff"]
+
+[sub_resource type="ShaderMaterial" id="BrassWest"]
+resource_local_to_scene = true
+shader = ExtResource("5_finish")
+shader_parameter/tooth = ExtResource("6_scuff")
+
+[sub_resource type="ShaderMaterial" id="BrassEast"]
+resource_local_to_scene = true
+shader = ExtResource("5_finish")
+shader_parameter/tooth = ExtResource("6_scuff")
+
+[node name="Register" type="Node3D"]
+script = ExtResource("1_register")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0.94)
+material_override = ExtResource("4_metal")
+mesh = ExtResource("2_gate")
+
+[node name="West" type="Node3D" parent="."]
+position = Vector3(-1.93, 6.70, 1.8)
+rotation = Vector3(0, 0, 3.59159265)
+
+[node name="Arm" type="MeshInstance3D" parent="West"]
+material_override = SubResource("BrassWest")
+mesh = ExtResource("3_arm")
+cast_shadow = 0
+
+[node name="East" type="Node3D" parent="."]
+position = Vector3(1.93, 6.70, 1.8)
+rotation = Vector3(0, 0, -0.45)
+
+[node name="Arm" type="MeshInstance3D" parent="East"]
+material_override = SubResource("BrassEast")
+mesh = ExtResource("3_arm")
+cast_shadow = 0
+
+[node name="Pool" type="OmniLight3D" parent="."]
+position = Vector3(0, 5.34, 2.46)
+light_color = Color(0.99, 0.665, 0.391, 1)
+light_energy = 1.34
+light_specular = 0.54
+omni_range = 7.3
+distance_fade_enabled = true
+distance_fade_begin = 13.0
+distance_fade_length = 5.0

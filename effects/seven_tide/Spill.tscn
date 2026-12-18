@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://effects/seven_tide/spill.gdshader" id="water"]
+
+[sub_resource type="ShaderMaterial" id="Foam"]
+resource_local_to_scene = true
+shader = ExtResource("water")
+
+[sub_resource type="CylinderMesh" id="Jet"]
+top_radius = 0.77
+bottom_radius = 0.86
+height = 6.88
+radial_segments = 12
+rings = 23
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="MultiMesh" id="Sluices"]
+transform_format = 1
+mesh = SubResource("Jet")
+instance_count = 3
+buffer = PackedFloat32Array(1, 0, 0, -19.11, 0, 1, 0, -3.29, 0, 0, 1, 0, 1, 0, 0, -15.45, 0, 1, 0, -3.44, 0, 0, 1, 0, 1, 0, 0, -11.13, 0, 1, 0, -3.55, 0, 0, 1, 0)
+
+[node name="Spill" type="MultiMeshInstance3D"]
+visible = false
+material_override = SubResource("Foam")
+cast_shadow = 0
+gi_mode = 0
+extra_cull_margin = 3.4
+multimesh = SubResource("Sluices")

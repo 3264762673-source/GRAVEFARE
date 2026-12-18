@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/enemy_data.gd" id="1_data"]
+
+; D-38 training xeno: slow (2.5 m/s), half bite (4 instead of 8), no lunge. Same id as the swarm
+; xeno so its audio and effects stay the same.
+[resource]
+script = ExtResource("1_data")
+id = &"xeno"
+display_name = "训练异种"
+max_health = 50.0
+wounded_fraction = 0.0
+wounded_time = 0.0
+move_speed = 2.5
+turn_speed = 8.0
+sight_range = 22.0
+sight_fov_degrees = 220.0
+hearing_range = 30.0
+attack_id = &"bite"
+attack_damage = 4.0
+attack_range = 1.6
+attack_windup = 0.45
+attack_recover = 0.4
+attack_cooldown = 1.2
+token_kind = &"melee"
+lunge_enabled = false
+lunge_interval = 7.0
+lunge_min_range = 3.0
+lunge_max_range = 5.0
+lunge_speed = 9.0
+lunge_damage = 4.0
+stagger_time = 0.6
+close_kill_heal = 0.0
+ammo_drop_chance = 0.0
+killer_rule = ""
+killer_advice = ""

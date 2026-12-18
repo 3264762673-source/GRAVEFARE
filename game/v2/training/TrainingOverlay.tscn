@@ -1,0 +1,269 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/v2/training/training_overlay.gd" id="1_overlay"]
+
+[sub_resource type="StyleBoxFlat" id="Style_cap"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.06, 0.06, 0.07, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 5
+border_color = Color(1, 0.62, 0.18, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Style_big"]
+content_margin_left = 26.0
+content_margin_top = 8.0
+content_margin_right = 26.0
+content_margin_bottom = 12.0
+bg_color = Color(0.06, 0.06, 0.07, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 8
+border_color = Color(0.86, 0.16, 0.14, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="Style_subtitle"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0.02, 0.02, 0.03, 0.72)
+border_width_left = 4
+border_color = Color(0.86, 0.16, 0.14, 1)
+
+[sub_resource type="StyleBoxFlat" id="Style_skip_fill"]
+bg_color = Color(1, 0.62, 0.18, 1)
+
+[node name="TrainingOverlay" type="CanvasLayer"]
+process_mode = 3
+layer = 4
+script = ExtResource("1_overlay")
+
+[node name="Root" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Draw" type="Control" parent="Root"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LetterTop" type="ColorRect" parent="Root"]
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="LetterBottom" type="ColorRect" parent="Root"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="StepLabel" type="Label" parent="Root"]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 324.0
+offset_bottom = 46.0
+theme_type_variation = &"Caption"
+theme_override_colors/font_color = Color(1, 0.62, 0.18, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 4
+text = "新兵训练 · 1/6"
+
+[node name="Skip" type="VBoxContainer" parent="Root"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -240.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 60.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="Root/Skip"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+theme_override_colors/font_color = Color(0.85, 0.87, 0.9, 0.9)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 4
+text = "Hold T to skip training"
+horizontal_alignment = 2
+
+[node name="Bar" type="ProgressBar" parent="Root/Skip"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/fill = SubResource("Style_skip_fill")
+show_percentage = false
+
+[node name="Subtitle" type="PanelContainer" parent="Root"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = -198.0
+offset_right = 340.0
+offset_bottom = -150.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_subtitle")
+
+[node name="Row" type="HBoxContainer" parent="Root/Subtitle"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Speaker" type="Label" parent="Root/Subtitle/Row"]
+layout_mode = 2
+theme_type_variation = &"Title"
+theme_override_colors/font_color = Color(0.95, 0.3, 0.24, 1)
+text = "Instructor"
+
+[node name="Text" type="Label" parent="Root/Subtitle/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Title"
+theme_override_colors/font_color = Color(0.95, 0.95, 0.96, 1)
+autowrap_mode = 3
+
+[node name="Keys" type="HBoxContainer" parent="Root"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -112.0
+offset_right = 300.0
+offset_bottom = -58.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Cap0" type="PanelContainer" parent="Root/Keys"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_cap")
+
+[node name="Label" type="Label" parent="Root/Keys/Cap0"]
+layout_mode = 2
+theme_type_variation = &"Title"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cap1" type="PanelContainer" parent="Root/Keys"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_cap")
+
+[node name="Label" type="Label" parent="Root/Keys/Cap1"]
+layout_mode = 2
+theme_type_variation = &"Title"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cap2" type="PanelContainer" parent="Root/Keys"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_cap")
+
+[node name="Label" type="Label" parent="Root/Keys/Cap2"]
+layout_mode = 2
+theme_type_variation = &"Title"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cap3" type="PanelContainer" parent="Root/Keys"]
+custom_minimum_size = Vector2(46, 46)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_cap")
+
+[node name="Label" type="Label" parent="Root/Keys/Cap3"]
+layout_mode = 2
+theme_type_variation = &"Title"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Caption" type="Label" parent="Root/Keys"]
+layout_mode = 2
+theme_type_variation = &"Title"
+theme_override_colors/font_color = Color(0.95, 0.95, 0.96, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 6
+
+[node name="BigKey" type="VBoxContainer" parent="Root"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -90.0
+offset_top = 70.0
+offset_right = 90.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(90, 40)
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Cap" type="PanelContainer" parent="Root/BigKey"]
+custom_minimum_size = Vector2(84, 84)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_big")
+
+[node name="Label" type="Label" parent="Root/BigKey/Cap"]
+layout_mode = 2
+theme_type_variation = &"Hero"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Caption" type="Label" parent="Root/BigKey"]
+layout_mode = 2
+theme_type_variation = &"Title"
+theme_override_colors/font_color = Color(0.95, 0.95, 0.96, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 6
+horizontal_alignment = 1

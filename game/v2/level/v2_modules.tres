@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ModuleSet" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://game/level/module_set.gd" id="1_set"]
+[ext_resource type="PackedScene" path="res://game/v2/level/modules/V2Floor.tscn" id="2_floor"]
+[ext_resource type="PackedScene" path="res://game/v2/level/modules/V2Vault.tscn" id="3_ceil"]
+[ext_resource type="PackedScene" path="res://game/v2/level/modules/V2WallBlind.tscn" id="4_wall"]
+[ext_resource type="PackedScene" path="res://game/v2/level/modules/V2WallWindow.tscn" id="5_window"]
+[ext_resource type="PackedScene" path="res://game/v2/level/modules/V2Chandelier.tscn" id="6_light"]
+
+; V2 monastery hall modules (V2-HALLFIX): wet flagstone floor, ribbed vault bays, blind Gothic
+; arcade walls and iron chandeliers. Windows and the few relay-rack panels are placed by
+; build_v2_hall.gd at chosen faces (_dress_walls), so wall_alt stays off here.
+[resource]
+script = ExtResource("1_set")
+floor_tile = ExtResource("2_floor")
+ceiling_tile = ExtResource("3_ceil")
+wall = ExtResource("4_wall")
+wall_alt_every = 0
+wall_crt = ExtResource("5_window")
+wall_window = ExtResource("5_window")
+ceiling_light = ExtResource("6_light")
+flicker_light = ExtResource("6_light")
+light_spacing = 3
+light_offset = 2
+actors = {}
+actor_paths = {}
+fallback_symbols = ""

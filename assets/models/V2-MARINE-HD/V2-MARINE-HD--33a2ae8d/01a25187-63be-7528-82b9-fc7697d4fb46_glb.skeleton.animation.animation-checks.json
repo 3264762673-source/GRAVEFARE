@@ -1,0 +1,74 @@
+{
+  "stage": "animation",
+  "status": "needs_review",
+  "provider": "meshy",
+  "task_id": "01a2518d-627d-767e-bc08-815bd1a918d9",
+  "output": "/Users/kl/Documents/类似doom/assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/01a25187-63be-7528-82b9-fc7697d4fb46_glb.skeleton.animation.glb",
+  "sha256": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+  "consumed_credits": 9,
+  "assets_id": "7956034f-0821-524b-bd12-5e63f0e3002c",
+  "operation_id": "482925af-7f8c-46ed-a227-bc7aa0a2464e",
+  "lifecycle_state": "animating",
+  "state_version": 19,
+  "revision_id": "cdc9cd16-af07-40c1-9d07-7250dd0c6108",
+  "artifact_fingerprint": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+  "route": "meshy",
+  "rig_task_id": "01a2518c-c288-7687-b362-a39c4a8b68c2",
+  "requested_actions": {
+    "action_ids": [
+      0,
+      30,
+      119
+    ]
+  },
+  "animation_checks": {
+    "path": "/Users/kl/Documents/类似doom/assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/01a25187-63be-7528-82b9-fc7697d4fb46_glb.skeleton.animation.glb",
+    "sha256": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+    "bytes": 4869700,
+    "check_scope": "container_metadata_only",
+    "nodes": 26,
+    "meshes": 1,
+    "primitives": 1,
+    "skins": [
+      {
+        "index": 0,
+        "name": "Armature",
+        "joint_count": 24,
+        "inverse_bind_accessor": 6
+      }
+    ],
+    "skinned_node_count": 1,
+    "animations": [
+      {
+        "index": 0,
+        "name": "Idle",
+        "channels": 72
+      },
+      {
+        "index": 1,
+        "name": "Casual_Walk",
+        "channels": 72
+      },
+      {
+        "index": 2,
+        "name": "Slow_Orc_Walk",
+        "channels": 72
+      }
+    ],
+    "primitives_with_joint_attributes": 1,
+    "primitives_with_weight_attributes": 1,
+    "rigged": true,
+    "unverified": [
+      "accessor_data",
+      "skin_weights",
+      "joint_references",
+      "bind_reconstruction",
+      "geometry",
+      "deformation",
+      "visual_quality",
+      "target_runtime"
+    ]
+  },
+  "action_correspondence": "unverified",
+  "semantic_review": "required"
+}

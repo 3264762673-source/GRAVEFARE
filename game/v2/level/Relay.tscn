@@ -1,0 +1,132 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/v2/level/relay_console.gd" id="1_relay"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_dais_stone.tres" id="2_stone"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_iron.tres" id="3_iron"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_iron_crimson.tres" id="4_crimson"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_relay_panel_albedo.png" id="5_panel"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_relay_symbol_idle.png" id="6_idle"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_relay_symbol_done.png" id="7_done"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_relay_symbol_paused.png" id="8_paused"]
+
+[sub_resource type="BoxShape3D" id="Shape_body"]
+size = Vector3(2.2, 2.6, 1.0)
+
+[sub_resource type="BoxMesh" id="Mesh_plinth"]
+size = Vector3(3.4, 0.08, 2.4)
+
+[sub_resource type="BoxMesh" id="Mesh_pedestal"]
+size = Vector3(1.8, 1.1, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_trim"]
+size = Vector3(1.9, 0.08, 0.86)
+
+[sub_resource type="BoxMesh" id="Mesh_bezel"]
+size = Vector3(2.12, 1.27, 0.09)
+
+[sub_resource type="QuadMesh" id="Mesh_screen"]
+size = Vector2(1.9, 1.05)
+
+[sub_resource type="StandardMaterial3D" id="Mat_screen"]
+albedo_color = Color(0.8, 0.85, 0.9, 1)
+albedo_texture = ExtResource("5_panel")
+metallic = 0.2
+roughness = 0.22
+texture_filter = 5
+
+[sub_resource type="QuadMesh" id="Mesh_symbol"]
+size = Vector2(0.56, 0.56)
+
+[sub_resource type="StandardMaterial3D" id="Mat_symbol"]
+resource_local_to_scene = true
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.3, 1, 0.6, 1)
+albedo_texture = ExtResource("6_idle")
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="Mesh_fill"]
+size = Vector3(1.8, 0.05, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="Mat_fill"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(0.3, 1, 0.6, 1)
+
+[sub_resource type="BoxMesh" id="Mesh_fill_slot"]
+size = Vector3(1.86, 0.09, 0.03)
+
+[sub_resource type="CylinderMesh" id="Mesh_pipe"]
+top_radius = 0.07
+bottom_radius = 0.09
+height = 2.9
+radial_segments = 8
+rings = 1
+
+[node name="Relay" type="StaticBody3D"]
+script = ExtResource("1_relay")
+symbol_idle = ExtResource("6_idle")
+symbol_done = ExtResource("7_done")
+symbol_paused = ExtResource("8_paused")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("Shape_body")
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("Mesh_plinth")
+surface_material_override/0 = ExtResource("2_stone")
+
+[node name="Pedestal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+mesh = SubResource("Mesh_pedestal")
+surface_material_override/0 = ExtResource("3_iron")
+
+[node name="Trim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0)
+mesh = SubResource("Mesh_trim")
+surface_material_override/0 = ExtResource("4_crimson")
+
+[node name="Bezel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, 1.95, 0.0)
+mesh = SubResource("Mesh_bezel")
+surface_material_override/0 = ExtResource("3_iron")
+
+[node name="Screen" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, 1.95, 0.05)
+mesh = SubResource("Mesh_screen")
+surface_material_override/0 = SubResource("Mat_screen")
+
+[node name="Symbol" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.966, 0.259, 0, -0.259, 0.966, 0, 1.945, 0.067)
+cast_shadow = 0
+mesh = SubResource("Mesh_symbol")
+surface_material_override/0 = SubResource("Mat_symbol")
+
+[node name="FillSlot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 0.405)
+mesh = SubResource("Mesh_fill_slot")
+surface_material_override/0 = ExtResource("3_iron")
+
+[node name="Fill" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 0.425)
+mesh = SubResource("Mesh_fill")
+surface_material_override/0 = SubResource("Mat_fill")
+
+[node name="PipeL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 1.45, -0.25)
+mesh = SubResource("Mesh_pipe")
+surface_material_override/0 = ExtResource("3_iron")
+
+[node name="PipeR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.25, 1.45, -0.25)
+mesh = SubResource("Mesh_pipe")
+surface_material_override/0 = ExtResource("3_iron")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0.55)
+light_color = Color(0.3, 1, 0.6, 1)
+light_energy = 0.8
+omni_range = 2.6
+omni_attenuation = 1.6

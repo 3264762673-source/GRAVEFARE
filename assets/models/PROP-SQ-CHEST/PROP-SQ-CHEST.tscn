@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/PROP-SQ-CHEST/PROP-SQ-CHEST.glb" id="1_model"]
+[ext_resource type="Material" path="res://assets/models/PROP-SQ-CHEST/PROP-SQ-CHEST_toon.tres" id="2_toon"]
+
+[node name="PROP-SQ-CHEST" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1.257, 0, 0, 0, 1.257, 0, 0, 0, -1.257, 0, 0.5423, 0)
+
+[node name="Anchor" type="Marker3D" parent="."]
+
+[node name="Body" parent="Model"]
+material_override = ExtResource("2_toon")
+
+[node name="LidMesh" parent="Model/Lid"]
+material_override = ExtResource("2_toon")
+
+[editable path="Model"]

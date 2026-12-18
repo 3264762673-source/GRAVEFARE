@@ -1,0 +1,228 @@
+{
+  "asset_id": "ENM-SQ-FLY",
+  "source": "generated",
+  "project_format": "glb",
+  "validation": {
+    "status": "validated",
+    "path": "/Users/kl/Documents/类似doom/assets/models/ENM-SQ-FLY/ENM-SQ-FLY.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.9,
+        "queued_s": 8.87,
+        "run_id": "20261124-040711-asset-99b4",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040711-asset-99b4",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.1/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040711-asset-99b4/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/ENM-SQ-FLY/ENM-SQ-FLY.glb",
+    "godot_report": {
+      "asset_sha256": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 3,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040711-asset-99b4/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 0,
+      "status": "ok",
+      "surface_count": 3,
+      "target": "res://assets/models/ENM-SQ-FLY/ENM-SQ-FLY.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.478760004043579,
+        -0.207763999700546,
+        -0.0651860013604164
+      ],
+      "size_m": [
+        0.957520008087158,
+        0.421387016773224,
+        0.123536005616188
+      ]
+    },
+    "size_m": [
+      0.957520008087158,
+      0.421387016773224,
+      0.123536005616188
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      0.0,
+      0.00292950868606567,
+      -0.00341799855232239
+    ],
+    "origin_to_bottom_center_m": [
+      0.0,
+      -0.207763999700546,
+      -0.00341799855232239
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/ENM-SQ-FLY/ENM-SQ-FLY.glb": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd",
+      "res://assets/models/ENM-SQ-FLY/ENM-SQ-FLY.glb.import": "61eb4f497e5a54d46ee2c73e04457368fd29189c99480043bf033e9816a7c885",
+      "res://assets/models/ENM-SQ-FLY/ENM-SQ-FLY_ENM-SQ-FLY_0.png": "5c8772cc1e47610be0cff5f19b303107050839aeab9d22038a2ca932c29d5faf",
+      "res://assets/models/ENM-SQ-FLY/ENM-SQ-FLY_ENM-SQ-FLY_0.png.import": "810f83ab84745fdc68340de36be948939f4fe8f7e652a6f07fcba9a051f71ea7"
+    },
+    "asset_sha256": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd",
+    "resource_path": "res://assets/models/ENM-SQ-FLY/ENM-SQ-FLY.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": []
+  },
+  "assets_id": "2a627d91-06b2-563c-b604-3eb0b978d735",
+  "revision_id": "0619ce19-6c3a-4280-b942-3663f3eaa056",
+  "sha256": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd",
+  "artifact_fingerprint": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd",
+  "lifecycle_state": "pending_review",
+  "state_version": 3,
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd",
+      "evidence": "ENM-SQ-FLY.lineage.technical-review.json",
+      "evidence_sha256": "30cb8e04fdf85783ecc128e9a221dd053a538935594c045a11ed35367d455025",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-FLY/visual_review_split.md",
+      "evidence_sha256": "22abec51fa74ebc05615ae3750526b1cc6367c5c7ceb740093ffc7d61979a59e",
+      "reason": "split re-export: lineup and phase sheets show the same pop-up window body, red eye, X button and two rotors; rotors spin as separate nodes"
+    },
+    "integration": {
+      "decision": "passed",
+      "artifact_fingerprint": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/integration_check.md",
+      "evidence_sha256": "1357a1ec8dab0321e31aafaf36e5630f58185a3812bcc8a466995bcd18f46f9b",
+      "reason": "wrapper .tscn loads; anchors, clips, height, bottom and -Z facing verified by sq_art_enemies_check.gd"
+    }
+  },
+  "local_path": "ENM-SQ-FLY.glb",
+  "visual_review": "passed",
+  "status": "validated",
+  "failed_checks": [],
+  "remaining_defects": [],
+  "remaining_work": [],
+  "asset_kind": "npc",
+  "source_sha256": "88d2578995a0a90b58d279662d3821b32dde0b04947dba42aafeed07b10f9e25",
+  "provider_attempts": 0,
+  "local_repairs": [
+    {
+      "reason": "split connected components into rigid part nodes Body/RotorL/RotorR for node animation (Godot GLTFDocument re-export, geometry/UV/material unchanged; tmp probe_split.gd)",
+      "input_sha256": "88d2578995a0a90b58d279662d3821b32dde0b04947dba42aafeed07b10f9e25",
+      "output_sha256": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd"
+    }
+  ],
+  "candidate_path": "ENM-SQ-FLY.glb",
+  "candidate_sha256": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd",
+  "route": null,
+  "asset_dir": null,
+  "stages": [
+    {
+      "name": "validate",
+      "status": "validated",
+      "machine_validation": "passed"
+    }
+  ],
+  "asset_origin": "generated",
+  "operation_id": "5d8a9f39-21dc-49a5-84b8-7613f6c85b84",
+  "source_receipt": {
+    "artifact_fingerprint": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd",
+    "source_sha256": "88d2578995a0a90b58d279662d3821b32dde0b04947dba42aafeed07b10f9e25"
+  },
+  "adoption": {
+    "decision": "adopted",
+    "revision_id": "0619ce19-6c3a-4280-b942-3663f3eaa056",
+    "artifact_fingerprint": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd"
+  }
+}

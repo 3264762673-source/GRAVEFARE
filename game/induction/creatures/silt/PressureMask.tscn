@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/induction/creatures/silt/salt_glass.gdshader" id="1_glass"]
+
+[sub_resource type="ShaderMaterial" id="Glass"]
+resource_local_to_scene = true
+shader = ExtResource("1_glass")
+
+[node name="PressureMask" type="BoneAttachment3D"]
+bone_name = "Head"
+bone_idx = 5
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Armature/Skeleton3D")
+
+[node name="Valve" type="MeshInstance3D" parent="." groups=["no_hit_flash"]]
+cast_shadow = 0
+gi_mode = 0
+extra_cull_margin = 0.16
+visibility_range_end = 22.0
+visibility_range_end_margin = 2.0
+material_override = SubResource("Glass")

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://audio/seven_morning/morning.gd" id="1_coda"]
+[ext_resource type="AudioStream" path="res://audio/seven_morning/night_walk.ogg" id="2_bridge"]
+[ext_resource type="AudioStream" path="res://audio/seven_morning/window_seat.ogg" id="3_home"]
+
+[node name="Morning" type="AudioStreamPlayer"]
+process_mode = 3
+volume_db = -10.0
+playback_type = 1
+bus = &"Music"
+script = ExtResource("1_coda")
+bridge = ExtResource("2_bridge")
+home = ExtResource("3_home")
+director_path = NodePath("../../../../../AudioDirector/MusicSlot/MusicPlayer")

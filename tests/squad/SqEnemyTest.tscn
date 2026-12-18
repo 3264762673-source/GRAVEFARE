@@ -1,0 +1,133 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="PackedScene" path="res://tests/squad/ArenaTileStub.tscn" id="1_arenatiles"]
+
+[sub_resource type="Environment" id="Environment_1"]
+background_mode = 1
+background_color = Color(0.62, 0.66, 0.74, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.78, 0.85, 1)
+ambient_light_energy = 0.6
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_2"]
+vertices = PackedVector3Array(-100, 0, -100, 100, 0, -100, 100, 0, 100, -100, 0, 100)
+polygons = [PackedInt32Array(0, 1, 2), PackedInt32Array(0, 2, 3)]
+agent_radius = 0.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3"]
+size = Vector3(200, 1, 200)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
+albedo_color = Color(0.42, 0.55, 0.36, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_5"]
+size = Vector3(200, 1, 200)
+material = SubResource("StandardMaterial3D_4")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(10, 6, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7"]
+albedo_color = Color(0.5, 0.5, 0.55, 1)
+roughness = 0.85
+
+[sub_resource type="BoxMesh" id="BoxMesh_8"]
+size = Vector3(10, 6, 1)
+material = SubResource("StandardMaterial3D_7")
+
+[node name="SqEnemyTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_1")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5736, 0.8192, 0, -0.8192, 0.5736, 0, 20, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavigationMesh_2")
+
+[node name="Ground" type="StaticBody3D" parent="NavigationRegion3D"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="NavigationRegion3D/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_3")
+
+[node name="Mesh" type="MeshInstance3D" parent="NavigationRegion3D/Ground"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+mesh = SubResource("BoxMesh_5")
+
+[node name="SightWall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="SightWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("BoxShape3D_6")
+
+[node name="Mesh" type="MeshInstance3D" parent="SightWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+mesh = SubResource("BoxMesh_8")
+
+[node name="ArenaTiles" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0.02, -60)
+
+[node name="Tile00" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, 0, -11.25)
+
+[node name="Tile01" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 0, -11.25)
+
+[node name="Tile02" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0, -11.25)
+
+[node name="Tile03" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, 0, -11.25)
+
+[node name="Tile04" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, 0, -3.75)
+
+[node name="Tile05" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 0, -3.75)
+
+[node name="Tile06" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0, -3.75)
+
+[node name="Tile07" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, 0, -3.75)
+
+[node name="Tile08" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, 0, 3.75)
+
+[node name="Tile09" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 0, 3.75)
+
+[node name="Tile10" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0, 3.75)
+
+[node name="Tile11" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, 0, 3.75)
+
+[node name="Tile12" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.25, 0, 11.25)
+
+[node name="Tile13" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.75, 0, 11.25)
+
+[node name="Tile14" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.75, 0, 11.25)
+
+[node name="Tile15" parent="ArenaTiles" instance=ExtResource("1_arenatiles")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.25, 0, 11.25)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9659, 0.2588, 0, -0.2588, 0.9659, 0, 6.5, 24)
+current = true
+fov = 60.0
+
+[node name="Actors" type="Node3D" parent="."]

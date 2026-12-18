@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ENM-SQ-KEYBOARD/ENM-SQ-KEYBOARD.glb" id="1_k4hcp"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-KEYBOARD/anims/Charged_Ground_Slam.res" id="2_cibch"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-KEYBOARD/anims/Charged_Spell_Cast.res" id="3_80omv"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-KEYBOARD/anims/Hit_Reaction.res" id="4_nbu5b"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-KEYBOARD/anims/Idle.res" id="5_amot4"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-KEYBOARD/anims/Walk_Fight_Forward.res" id="6_7duae"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-KEYBOARD/anims/m3_hit_short.res" id="m3_hit"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-KEYBOARD/anims/m3_move.res" id="m3_move"]
+[ext_resource type="Material" path="res://assets/models/ENM-SQ-KEYBOARD/ENM-SQ-KEYBOARD_toon.tres" id="toon_mat"]
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_ll3s3"]
+_data = {
+&"Charged_Ground_Slam": ExtResource("2_cibch"),
+&"Charged_Spell_Cast": ExtResource("3_80omv"),
+&"Hit_Reaction": ExtResource("4_nbu5b"),
+&"Idle": ExtResource("5_amot4"),
+&"Walk_Fight_Forward": ExtResource("6_7duae")
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_r6x6t"]
+_data = {
+&"attack_laser": ExtResource("3_80omv"),
+&"attack_slam": ExtResource("2_cibch"),
+&"hit": ExtResource("m3_hit"),
+&"idle": ExtResource("5_amot4"),
+&"move": ExtResource("m3_move"),
+&"windup": ExtResource("3_80omv")
+}
+
+[node name="KeyboardWarrior" type="Node3D" unique_id=423538382]
+
+[node name="Model" type="Node3D" parent="." unique_id=1250572846 instance=ExtResource("1_k4hcp")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="HeadAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Head"
+bone_idx = 5
+
+[node name="HeadAnchor" type="Marker3D" parent="Model/Armature/Skeleton3D/HeadAttach"]
+transform = Transform3D(-99.99966, 0.1754296, -0.1855993, 0.1855895, 99.84158, -5.62325, 0.1754397, -5.623576, -99.84159, -0.2758975, 27.55429, 12.76307)
+gizmo_extents = 0.2
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=842754891]
+root_node = NodePath("../Model")
+libraries/ = SubResource("AnimationLibrary_ll3s3")
+libraries/clips = SubResource("AnimationLibrary_r6x6t")
+autoplay = &"clips/idle"
+
+[node name="char1" parent="Model/Armature/Skeleton3D"]
+material_override = ExtResource("toon_mat")
+
+[editable path="Model"]

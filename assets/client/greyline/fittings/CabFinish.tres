@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/client/greyline/fittings/mail_cab.gdshader" id="1_cast"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="2_scuff"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="3_cut"]
+
+[resource]
+shader = ExtResource("1_cast")
+shader_parameter/tooth = ExtResource("2_scuff")
+shader_parameter/knurl = ExtResource("3_cut")

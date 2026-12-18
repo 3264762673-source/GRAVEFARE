@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/field_hit/field_hit.gd" id="1_impact"]
+
+[node name="FieldHit" type="Node2D"]
+process_mode = 3
+visible = false
+script = ExtResource("1_impact")

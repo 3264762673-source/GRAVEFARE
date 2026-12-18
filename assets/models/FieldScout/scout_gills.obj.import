@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://c8nps1pp2gkk"
+path="res://.godot/imported/scout_gills.obj-3836898bf38fbff45600f61e8f0affb6.mesh"
+
+[deps]
+
+files=["res://.godot/imported/scout_gills.obj-3836898bf38fbff45600f61e8f0affb6.mesh"]
+
+source_file="res://assets/models/FieldScout/scout_gills.obj"
+dest_files=["res://.godot/imported/scout_gills.obj-3836898bf38fbff45600f61e8f0affb6.mesh", "res://.godot/imported/scout_gills.obj-3836898bf38fbff45600f61e8f0affb6.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

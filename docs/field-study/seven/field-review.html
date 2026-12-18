@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101518">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Spanwatch • Field optics</title>
+<style>
+:root{color-scheme:dark;--paper:#101518;--ink:#f6f1e6;--muted:#b6c6c8;--line:#384449;--steel:#1e282e;--brass:#f1bc72;--ice:#94e3da;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{width:min(94%,1120px);margin:auto}
+header,nav,.title,.controls,.slots,.bar,footer{display:flex;align-items:center;gap:10px;justify-content:space-between}
+header,footer{padding:16px 0;border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line);border-bottom:0;margin-top:20px;flex-wrap:wrap}
+.word{font:normal 23px Georgia,serif;letter-spacing:.11em}
+.tag,#idx,#meta,.bar,footer,.tiny{font:12px/1.45 var(--mono);text-transform:uppercase;letter-spacing:.045em;color:var(--muted)}
+.tag,#idx,.bar b{color:var(--brass)}
+.slots figure:last-child b{color:var(--ice)}
+button,select,a{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button,select{background:var(--steel);border:1px solid var(--line);min-width:44px;min-height:44px;border-radius:5px}
+a{color:var(--ice);text-underline-offset:3px}
+button:hover,select:hover{border-color:var(--brass)}
+button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+nav{margin:16px 0}
+select{flex:1;padding:0 9px;min-width:0;max-width:100%}
+nav button{font:22px/1 var(--mono);flex:none}
+h1{font:normal clamp(23px,3.5vw,36px)/1.12 Georgia,serif;margin:0}
+p{margin:7px 0 13px;color:var(--muted);max-width:80ch}
+.view{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:16px;margin-top:16px}
+figure{margin:0;min-width:0}
+#photo,.crop{position:relative;display:block;overflow:hidden;border:0;border-radius:0;width:100%;background:#090d10;aspect-ratio:844/390;padding:0}
+#photo{cursor:crosshair;touch-action:manipulation}
+#photo img{width:100%;height:100%;display:block}
+#pin{position:absolute;width:25%;height:50%;border:1.5px solid var(--ice);box-shadow:0 0 0 1px #080d0fcc;pointer-events:none}
+.controls{margin-top:10px;gap:6px}
+.controls button{flex:1 1 30%;font-size:14px;line-height:1.2}
+.controls #reset{flex:0 0 22%;background:none}
+.slots{gap:8px;align-items:stretch}
+.slots figure{flex:1 1 0}.bar{padding-top:8px;gap:3px;font-size:11px;flex-wrap:wrap}
+.crop{aspect-ratio:211/195}
+.crop img{position:absolute;width:400%;height:200%;max-width:none;image-rendering:pixelated}
+.note{border-left:2px solid var(--brass);padding-left:12px;margin-top:18px}
+#finding{margin:3px 0;color:var(--ink)}
+.tiny{font-size:11px;margin-top:12px;text-transform:none}
+#meta{text-align:right;flex-shrink:0}
+#fault{font-weight:bold;color:var(--brass)}
+@media(max-width:830px){.view{grid-template-columns:1fr;gap:13px}.crop{aspect-ratio:211/130}.crop img{height:300%}#pin{height:33.333333%}.title{align-items:flex-start;flex-direction:column-reverse;gap:5px}.bar{font-size:10px}.controls button{font-size:14px}header{padding:10px 0}}
+@media(max-width:430px){main{width:92%}nav{gap:5px;margin:12px 0}.word{font-size:18px}header .tag{font-size:10px}#idx{font-size:11px}p{font-size:15px}.bar{flex-direction:column;align-items:start}.controls button{font-size:13px}#meta{font-size:10px}.tiny{font-size:11px}}
+@media(max-height:500px) and (min-width:600px){.view{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;margin-top:7px}.crop{aspect-ratio:211/195}.crop img{height:200%}#pin{height:50%}header{display:none}nav{margin:6px 0}.title{display:none}#tip{margin:4px 0;font-size:14px}.controls{margin-top:6px}.bar{font-size:10px}.note{margin-top:8px}}
+.bar a,footer a{display:flex;justify-content:center;align-items:center;min-width:44px;min-height:44px}
+.bar{padding-top:0}
+.note{margin-top:6px}
+@media(max-width:430px){.bar{flex-direction:row;align-items:center}.bar b{font-size:10px}.tiny{letter-spacing:normal}footer{padding:9px 0;font-size:10px}}
+@media(max-width:370px){.tag span{display:none}#idx{display:none}select{font-size:14px}.word{white-space:nowrap}.bar{gap:0}.bar b{max-width:calc(100% - 44px)}}
+</style>
+<main>
+<header><div class="word">SPANWATCH</div><div class="tag">Field optics<span> &nbsp; / &nbsp; 01 + 02</span></div></header>
+<nav aria-label="Frame pair">
+<button id="prev" aria-label="Previous pair">←</button>
+<select id="choice" aria-label="Choose a comparison"></select>
+<span id="idx"></span>
+<button id="next" aria-label="Next pair">→</button>
+</nav>
+<section aria-live="polite">
+<div class="title"><h1 id="heading"></h1><div id="meta"></div></div>
+<p id="tip"></p>
+</section>
+<div id="fault" role="alert" hidden>Keep the image folders beside this file to load the originals.</div>
+<div class="view">
+<figure>
+<button id="photo" aria-label="Move both detail views. Tap a spot or use the arrow keys."><img alt="" id="whole"><span id="pin"></span></button>
+<div class="controls">
+<button id="first" aria-pressed="false">A</button>
+<button id="last" aria-pressed="true">B</button>
+<button id="reset">Recenter</button>
+</div>
+</figure>
+<div>
+<div class="slots">
+<figure><div class="crop"><img id="cropA" alt=""></div><div class="bar"><b id="labelA"></b><a id="sourceA" target="_blank" rel="noopener">PNG ↗</a></div></figure>
+<figure><div class="crop"><img id="cropB" alt=""></div><div class="bar"><b id="labelB"></b><a id="sourceB" target="_blank" rel="noopener">PNG ↗</a></div></figure>
+</div>
+<div class="note"><div class="tag" id="stat"></div><p id="finding"></p></div>
+</div>
+</div>
+<p class="tiny">Tap the main image to move both crops. Select A or B to switch the full frame. The PNG links open the original captures.</p>
+<footer><span>844 × 390 &nbsp; / &nbsp; Apple M2 &nbsp; / &nbsp; Native renderer</span><a href="13-sightlines.md">Test notes ↗</a></footer>
+<noscript>This viewer requires local JavaScript. The test notes link to the images directly.</noscript>
+</main>
+<script>
+const pairs=[
+  {
+    "menu": "Belfry • Step",
+    "title": "The next step",
+    "meta": "Low  /  600 ms",
+    "tip": "Follow the right creature’s leg just above the hand. Both frames have camera reaction and flashes off.",
+    "names": [
+      "Drop off",
+      "Drop on"
+    ],
+    "images": [
+      "sightlines/bell-stock",
+      "sightlines/bell-live"
+    ],
+    "focus": [
+      464,
+      208
+    ],
+    "stat": "273 → 600 px",
+    "finding": "With the hands lowered, more of the right leg clears the foreground. The left silhouette stayed at 1,163 pixels."
+  },
+  {
+    "menu": "Foundry • Step",
+    "title": "A gap through the smoke",
+    "meta": "Medium  /  600 ms",
+    "tip": "The pulse starts just before the armour breaks. Compare the outline on the right side of the pillar.",
+    "names": [
+      "Drop off",
+      "Drop on"
+    ],
+    "images": [
+      "sightlines/mill-stock",
+      "sightlines/mill-live"
+    ],
+    "focus": [
+      468,
+      213
+    ],
+    "stat": "159 → 503 px",
+    "finding": "The right leg gains 344 visible pixels. Less than one percent of the background between the two enemies changes under the cloud."
+  },
+  {
+    "menu": "Foundry • Wall",
+    "title": "A narrow band of light",
+    "meta": "Low  /  18 ms",
+    "tip": "Check the vertical ribs below the crosshair and just above the left cuff. The reflection changes only on the pillar.",
+    "names": [
+      "Short patch",
+      "Raised patch"
+    ],
+    "images": [
+      "sightlines/wash-off",
+      "sightlines/wash-on"
+    ],
+    "focus": [
+      393,
+      250
+    ],
+    "stat": "296 px  /  peak delta 25",
+    "finding": "The raised edge catches the pulse on the stone. The bright centre remains behind the arm. Both images use the same cast and camera."
+  },
+  {
+    "menu": "Foundry • Cover",
+    "title": "The other side of the pillar",
+    "meta": "Low  /  Two instants",
+    "tip": "Look at the floor around the foot of the column. Both frames show the current effect at different times.",
+    "names": [
+      "18 ms",
+      "140 ms"
+    ],
+    "images": [
+      "sightlines/pillar-18",
+      "sightlines/pillar-140"
+    ],
+    "focus": [
+      349,
+      254
+    ],
+    "stat": "0 px at 18 ms",
+    "finding": "The first view matches the hidden pulse exactly. The expanding edge reaches around the pillar later without showing the bright centre through the stone."
+  },
+  {
+    "menu": "Belfry • Glove",
+    "title": "Light on the knuckles",
+    "meta": "Low  /  Tick 66",
+    "tip": "Compare the fingers around the lamp. Only the glove’s room lighting calculation changes in this test.",
+    "names": [
+      "Earlier fill",
+      "Current fill"
+    ],
+    "images": [
+      "sightlines/bell-before",
+      "sightlines/bell-room"
+    ],
+    "focus": [
+      268,
+      271
+    ],
+    "stat": "Glove P10  25.81 → 32.19",
+    "finding": "The darker tenth of the finger pixels ends at 32.19. The upper decile boundary moves from 108.56 to 109.25. The lamp itself is outside the sample."
+  },
+  {
+    "menu": "Foundry • Glove",
+    "title": "Under the roof strips",
+    "meta": "Medium  /  Tick 122",
+    "tip": "Compare the fingers around the lamp. Only the glove’s room lighting calculation changes in this test.",
+    "names": [
+      "Earlier fill",
+      "Current fill"
+    ],
+    "images": [
+      "sightlines/mill-before",
+      "sightlines/mill-room"
+    ],
+    "focus": [
+      268,
+      271
+    ],
+    "stat": "Glove P10  29.66 → 32.81",
+    "finding": "The darker tenth of the finger pixels ends at 32.81. The upper decile boundary moves from 92.27 to 94.85. The lamp itself is outside the sample."
+  },
+  {
+    "menu": "Belfry • Runner",
+    "title": "A patch of daylight",
+    "meta": "Medium  /  West window",
+    "tip": "Look for the strip of light across the red cloth. The two views share the same hall, lamps, camera and exposure.",
+    "names": [
+      "Closed",
+      "Open"
+    ],
+    "images": [
+      "sightlines/runner-closed",
+      "sightlines/runner-open"
+    ],
+    "focus": [
+      405,
+      220
+    ],
+    "stat": "34.96 → 116.98",
+    "finding": "Opening the window increases luma in the lit patch. The separate shaded patch on the same runner holds at 45.68 in both views."
+  },
+  {
+    "menu": "Belfry • Pier",
+    "title": "Light around the corner",
+    "meta": "High  /  West window",
+    "tip": "Look at the two faces of the pier above the brass ring. Only the window contribution changes.",
+    "names": [
+      "Closed",
+      "Open"
+    ],
+    "images": [
+      "sightlines/pier-closed",
+      "sightlines/pier-open"
+    ],
+    "focus": [
+      409,
+      209
+    ],
+    "stat": "40.97 → 68.73",
+    "finding": "The front face catches light. A separate sample on the floor behind the pier holds at 22.17 with the window both open and closed."
+  },
+  {
+    "menu": "Foundry • Cut",
+    "title": "The same turn, two outcomes",
+    "meta": "Medium  /  +33 ms",
+    "tip": "A hit and a miss share the same incoming pulse. Follow the hand, the reticle and the bright return below it.",
+    "names": [
+      "Miss",
+      "Plate"
+    ],
+    "images": [
+      "sweeps/foundry-miss",
+      "sweeps/foundry-plate"
+    ],
+    "focus": [
+      406,
+      239
+    ],
+    "stat": "16.74 mm at the wrist",
+    "finding": "Contact adds resistance in the hand. The missed swing leaves no local contact light. The incoming effects continue in both frames."
+  },
+  {
+    "menu": "Belfry • Relay",
+    "title": "Progress without glow",
+    "meta": "Low  /  Two instants",
+    "tip": "Read the raised cap and the lit channel below. The scene runs with glow, flashes, camera reaction, sound and vibration disabled.",
+    "names": [
+      "Halfway",
+      "Complete"
+    ],
+    "images": [
+      "readers/09_running",
+      "readers/10_full"
+    ],
+    "focus": [
+      389,
+      197
+    ],
+    "stat": "51.17% → 100%",
+    "finding": "The cap confirms the turn has started. The lower light fills as the mission advances. All 116 sampled columns light on completion."
+  }
+]
+const get=id=>document.getElementById(id)
+let number=0, active=1, focusX=422, focusY=195
+function setSpot(x,y){
+  const box=get("photo").getBoundingClientRect()
+  const cropHeight=get("pin").getBoundingClientRect().height/box.height*390
+  focusX=Math.max(105.5,Math.min(738.5,x))
+  focusY=Math.max(cropHeight/2,Math.min(390-cropHeight/2,y))
+  const left=(focusX-105.5)/844
+  const top=(focusY-cropHeight/2)/390
+  get("pin").style.left=100*left+"%"
+  get("pin").style.top=100*top+"%"
+  for(const target of [get("cropA"),get("cropB")]){
+    target.style.left=-400*left+"%"
+    target.style.top=-100*390/cropHeight*top+"%"
+  }
+}
+function chooseFrame(i){
+  active=i
+  const data=pairs[number]
+  const frame=data.images[i]
+  get("whole").src=frame+".png"
+  get("whole").alt=data.title+" • "+data.names[i]
+  get("first").setAttribute("aria-pressed",String(i===0))
+  get("last").setAttribute("aria-pressed",String(i===1))
+}
+function center(){setSpot(...pairs[number].focus)}
+function show(index){
+  number=(index+pairs.length)%pairs.length
+  const data=pairs[number]
+  get("choice").selectedIndex=number
+  get("idx").textContent=String(number+1).padStart(2,"0")+"/"+String(pairs.length).padStart(2,"0")
+  get("heading").textContent=data.title
+  for(const field of ["meta","finding","stat","tip"])get(field).textContent=data[field]
+  get("fault").hidden=true
+  for(let i=0;i<2;i++){
+    const sym="AB"[i]
+    const name=sym+" · "+data.names[i]
+    get(i?"last":"first").textContent=name
+    get("crop"+sym).src=data.images[i]+".png"
+    get("crop"+sym).alt=name+" detail"
+    get("source"+sym).href=data.images[i]+".png"
+    get("source"+sym).setAttribute("aria-label","Original "+name+" in new tab")
+    get("label"+sym).textContent=name
+  }
+  chooseFrame(1)
+  center()
+}
+for(const [i,item] of pairs.entries()){
+  get("choice").add(new Option(item.menu,i))
+}
+for(const el of document.images)el.addEventListener("error",()=>get("fault").hidden=false)
+get("choice").addEventListener("change",e=>show(e.currentTarget.selectedIndex))
+get("prev").addEventListener("click",()=>show(number-1))
+get("next").addEventListener("click",()=>show(number+1))
+get("reset").addEventListener("click",center)
+get("first").addEventListener("click",()=>chooseFrame(0))
+get("last").addEventListener("click",()=>chooseFrame(1))
+get("photo").addEventListener("click",e=>{
+  if(!e.detail){chooseFrame(1-active);return}
+  const r=get("photo").getBoundingClientRect()
+  setSpot((e.clientX-r.left)*844/r.width,(e.clientY-r.top)*390/r.height)
+})
+get("photo").addEventListener("keydown",e=>{
+  const moves={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}
+  if(!Object.hasOwn(moves,e.key))return
+  e.preventDefault()
+  const [x,y]=moves[e.key]
+  setSpot(focusX+x,focusY+y)
+})
+window.addEventListener("resize",()=>setSpot(focusX,focusY))
+show(0)
+</script>
+</html>

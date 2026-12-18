@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FxMuzzleProfile" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://effects/weapons/muzzle_profile.gd" id="1_script"]
+[ext_resource type="ArrayMesh" path="res://effects/weapons/meshes/shell_545.res" id="2_mesh"]
+[ext_resource type="Material" path="res://effects/weapons/materials/shell.tres" id="3_mat"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = &"revolver"
+flash_frames = 2
+core_size = 0.2
+star_points = 6
+spike_jitter = 0.3
+tongue_length = 0.28
+tongue_width = 0.11
+size_jitter = 0.2
+flash_energy = 2.6
+light_energy = 3.6
+light_range = 5.5
+shell_delay = 0.0
+smoke_per_shot = 0.9
+shell_mesh = ExtResource("2_mesh")
+shell_material = ExtResource("3_mat")

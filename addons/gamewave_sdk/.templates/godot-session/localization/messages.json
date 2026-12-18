@@ -1,0 +1,444 @@
+{
+  "schema_version": 1,
+  "source_language": "en",
+  "messages": {
+    "world.join": {
+      "translations": {
+        "fr": "Rejoindre",
+        "es": "Unirse",
+        "zh": "加入",
+        "id": "Gabung"
+      }
+    },
+    "world.leave": {
+      "translations": {
+        "fr": "Quitter",
+        "es": "Salir",
+        "zh": "离开",
+        "id": "Keluar"
+      }
+    },
+    "world.settings": {
+      "translations": {
+        "fr": "Paramètres",
+        "es": "Ajustes",
+        "zh": "设置",
+        "id": "Pengaturan"
+      }
+    },
+    "world.online": {
+      "translations": {
+        "fr": "En ligne dans cette session : {count}",
+        "es": "En línea en esta sesión: {count}",
+        "zh": "当前在线人数：{count}",
+        "id": "Pemain online dalam sesi ini: {count}"
+      }
+    },
+    "world.progress": {
+      "translations": {
+        "fr": "Progression : {status} | Visites : {visits}",
+        "es": "Progreso: {status} | Visitas: {visits}",
+        "zh": "进度：{status} · 访问次数：{visits}",
+        "id": "Progres: {status} · Kunjungan: {visits}"
+      }
+    },
+    "world.progress.offline": {
+      "translations": {
+        "fr": "Hors ligne",
+        "es": "Sin conexión",
+        "zh": "离线",
+        "id": "Offline"
+      }
+    },
+    "world.progress.loading": {
+      "translations": {
+        "fr": "Chargement",
+        "es": "Cargando",
+        "zh": "加载中",
+        "id": "Memuat"
+      }
+    },
+    "world.progress.loaded": {
+      "translations": {
+        "fr": "Chargée",
+        "es": "Cargado",
+        "zh": "已加载",
+        "id": "Selesai dimuat"
+      }
+    },
+    "world.progress.local": {
+      "translations": {
+        "fr": "Locale uniquement",
+        "es": "Solo local",
+        "zh": "仅本地",
+        "id": "Hanya di perangkat ini"
+      }
+    },
+    "world.progress.unavailable": {
+      "translations": {
+        "fr": "Indisponible",
+        "es": "No disponible",
+        "zh": "不可用",
+        "id": "Tidak tersedia"
+      }
+    },
+    "world.sync": {
+      "translations": {
+        "fr": "Synchronisation : {state}{reason}",
+        "es": "Sincronización: {state}{reason}",
+        "zh": "同步：{state}{reason}",
+        "id": "Sinkronisasi: {state}{reason}"
+      }
+    },
+    "world.sync.healthy": {
+      "translations": {
+        "fr": "Stable",
+        "es": "Estable",
+        "zh": "正常",
+        "id": "Normal"
+      }
+    },
+    "world.sync.stalled": {
+      "translations": {
+        "fr": "Bloquée",
+        "es": "Detenida",
+        "zh": "停滞",
+        "id": "Terhenti"
+      }
+    },
+    "world.sync.paused": {
+      "translations": {
+        "fr": "En pause",
+        "es": "En pausa",
+        "zh": "已暂停",
+        "id": "Dijeda"
+      }
+    },
+    "world.sync.recovering": {
+      "translations": {
+        "fr": "Récupération",
+        "es": "Recuperando",
+        "zh": "恢复中",
+        "id": "Sedang dipulihkan"
+      }
+    },
+    "world.sync.unknown": {
+      "translations": {
+        "fr": "Inconnue",
+        "es": "Desconocida",
+        "zh": "未知",
+        "id": "Tidak diketahui"
+      }
+    },
+    "world.status.offline": {
+      "translations": {
+        "fr": "Hors ligne",
+        "es": "Sin conexión",
+        "zh": "离线",
+        "id": "Offline"
+      }
+    },
+    "world.status.joining": {
+      "translations": {
+        "fr": "Connexion...",
+        "es": "Conectando...",
+        "zh": "正在加入…",
+        "id": "Sedang bergabung…"
+      }
+    },
+    "world.status.ready": {
+      "translations": {
+        "fr": "Prêt",
+        "es": "Listo",
+        "zh": "就绪",
+        "id": "Siap"
+      }
+    },
+    "world.status.leaving": {
+      "translations": {
+        "fr": "Déconnexion...",
+        "es": "Desconectando...",
+        "zh": "正在离开…",
+        "id": "Sedang keluar…"
+      }
+    },
+    "world.status.failed": {
+      "translations": {
+        "fr": "Échec de connexion ({code}). Réessayez.",
+        "es": "Error de conexión ({code}). Inténtalo de nuevo.",
+        "zh": "连接失败（{code}），请重试。",
+        "id": "Koneksi gagal ({code}). Coba lagi."
+      }
+    },
+    "world.title": {
+      "translations": {
+        "fr": "Session multijoueur continue",
+        "es": "Sesión multijugador continua",
+        "zh": "持续运行的多人游戏",
+        "id": "Sesi multipemain berkelanjutan"
+      }
+    },
+    "world.player": {
+      "translations": {
+        "fr": "Joueur",
+        "es": "Jugador",
+        "zh": "玩家",
+        "id": "Pemain"
+      }
+    },
+    "world.notices": {
+      "translations": {
+        "fr": "Notifications de session",
+        "es": "Avisos de la sesión",
+        "zh": "会话通知",
+        "id": "Notifikasi sesi"
+      }
+    },
+    "world.notice.joined": {
+      "translations": {
+        "fr": "{name} a rejoint la session",
+        "es": "{name} se ha unido",
+        "zh": "{name} 加入了游戏",
+        "id": "{name} bergabung"
+      }
+    },
+    "world.notice.left": {
+      "translations": {
+        "fr": "{name} a quitté la session",
+        "es": "{name} ha salido",
+        "zh": "{name} 离开了游戏",
+        "id": "{name} keluar"
+      }
+    },
+    "world.progress.saved": {
+      "translations": {
+        "fr": "Enregistrée",
+        "es": "Guardado",
+        "zh": "已保存",
+        "id": "Tersimpan"
+      }
+    },
+    "world.progress.unknown": {
+      "translations": {
+        "fr": "Enregistrement non confirmé",
+        "es": "Guardado sin confirmar",
+        "zh": "尚未确认保存",
+        "id": "Penyimpanan belum dikonfirmasi"
+      }
+    },
+    "touch.move": {
+      "translations": {
+        "fr": "BOUGER",
+        "es": "MOVER",
+        "zh": "移动",
+        "id": "GERAK"
+      }
+    },
+    "touch.jump": {
+      "translations": {
+        "fr": "SAUTER",
+        "es": "SALTAR",
+        "zh": "跳跃",
+        "id": "LOMPAT"
+      }
+    },
+    "touch.run": {
+      "translations": {
+        "fr": "COURIR",
+        "es": "CORRER",
+        "zh": "奔跑",
+        "id": "LARI"
+      }
+    },
+    "touch.pulse": {
+      "translations": {
+        "fr": "IMPULSION",
+        "es": "PULSO",
+        "zh": "脉冲",
+        "id": "PULSA"
+      }
+    },
+    "touch.mark": {
+      "translations": {
+        "fr": "MARQUE",
+        "es": "MARCA",
+        "zh": "标记",
+        "id": "TANDAI"
+      }
+    },
+    "touch.look": {
+      "translations": {
+        "fr": "GLISSER POUR REGARDER",
+        "es": "ARRASTRAR PARA MIRAR",
+        "zh": "拖动转动视角",
+        "id": "GESER UNTUK MELIHAT"
+      }
+    },
+    "touch.title": {
+      "translations": {
+        "fr": "Commandes tactiles du jeu",
+        "es": "Controles táctiles del juego",
+        "zh": "游戏触控",
+        "id": "Kontrol sentuh permainan"
+      }
+    },
+    "touch.help": {
+      "translations": {
+        "fr": "WASD / stick gauche : déplacement ; Espace / A : saut ; Maj / clic du stick : course\nF / X : maintenir puis relâcher Impulsion ; G / B : Marque ; glisser à droite / stick droit : vue",
+        "es": "WASD / stick izquierdo: mover; Espacio / A: saltar; Mayús / clic del stick: correr\nF / X: mantener y soltar Pulso; G / B: Marca; arrastre derecho / stick derecho: mirar",
+        "zh": "WASD / 左摇杆移动，空格 / A 跳跃，Shift / 按下摇杆奔跑。\n按住 F / X 蓄能，松开发射脉冲。G / B 标记，拖动屏幕右侧 / 推动右摇杆转动视角。",
+        "id": "WASD / stik kiri untuk bergerak, Spasi / A untuk melompat, Shift / tekan stik untuk berlari.\nTahan F / X lalu lepaskan untuk menembakkan pulsa. G / B untuk menandai. Geser sisi kanan layar atau gunakan stik kanan untuk melihat sekeliling."
+      }
+    },
+    "touch.pause": {
+      "translations": {
+        "fr": "Suspendre les commandes",
+        "es": "Suspender controles",
+        "zh": "暂停输入",
+        "id": "Jeda input"
+      }
+    },
+    "touch.show_run": {
+      "translations": {
+        "fr": "Afficher Courir",
+        "es": "Mostrar Correr",
+        "zh": "显示奔跑按钮",
+        "id": "Tampilkan tombol lari"
+      }
+    },
+    "touch.preview": {
+      "translations": {
+        "fr": "Aperçu des commandes tactiles",
+        "es": "Vista previa táctil",
+        "zh": "预览触控",
+        "id": "Pratinjau kontrol sentuh"
+      }
+    },
+    "touch.status": {
+      "translations": {
+        "fr": "Session : {status} | Joueurs : {count}",
+        "es": "Sesión: {status} | Jugadores: {count}",
+        "zh": "会话：{status} · 玩家：{count}",
+        "id": "Sesi: {status} · Pemain: {count}"
+      }
+    },
+    "touch.action": {
+      "translations": {
+        "fr": "{action} : {phase} | Impulsions : {pulses} | Marques : {marks} | Annulations : {canceled}",
+        "es": "{action}: {phase} | Pulsos: {pulses} | Marcas: {marks} | Cancelaciones: {canceled}",
+        "zh": "{action}：{phase} · 脉冲：{pulses} · 标记：{marks} · 取消：{canceled}",
+        "id": "{action}: {phase} · Pulsa: {pulses} · Tanda: {marks} · Dibatalkan: {canceled}"
+      }
+    },
+    "touch.input": {
+      "translations": {
+        "fr": "Mouvement : {move} | Course : {run} | Saut : {jump}",
+        "es": "Movimiento: {move} | Correr: {run} | Saltar: {jump}",
+        "zh": "移动：{move} · 奔跑：{run} · 跳跃：{jump}",
+        "id": "Gerak: {move} · Lari: {run} · Lompat: {jump}"
+      }
+    },
+    "touch.offline": {
+      "translations": {
+        "fr": "Hors ligne",
+        "es": "Sin conexión",
+        "zh": "离线",
+        "id": "Offline"
+      }
+    },
+    "touch.joining": {
+      "translations": {
+        "fr": "Connexion",
+        "es": "Conectando",
+        "zh": "正在加入",
+        "id": "Sedang bergabung"
+      }
+    },
+    "touch.ready": {
+      "translations": {
+        "fr": "Prêt",
+        "es": "Listo",
+        "zh": "就绪",
+        "id": "Siap"
+      }
+    },
+    "touch.no_action": {
+      "translations": {
+        "fr": "Aucune action",
+        "es": "Sin acción",
+        "zh": "无操作",
+        "id": "Tidak ada aksi"
+      }
+    },
+    "touch.pulse_name": {
+      "translations": {
+        "fr": "Impulsion",
+        "es": "Pulso",
+        "zh": "脉冲",
+        "id": "Pulsa"
+      }
+    },
+    "touch.mark_name": {
+      "translations": {
+        "fr": "Marque",
+        "es": "Marca",
+        "zh": "标记",
+        "id": "Tanda"
+      }
+    },
+    "touch.pressed": {
+      "translations": {
+        "fr": "Appuyé",
+        "es": "Pulsado",
+        "zh": "已按下",
+        "id": "Ditekan"
+      }
+    },
+    "touch.released": {
+      "translations": {
+        "fr": "Relâché",
+        "es": "Soltado",
+        "zh": "已松开",
+        "id": "Dilepas"
+      }
+    },
+    "touch.canceled": {
+      "translations": {
+        "fr": "Annulé",
+        "es": "Cancelado",
+        "zh": "已取消",
+        "id": "Dibatalkan"
+      }
+    },
+    "gestures.title": {
+      "translations": {
+        "zh": "手势实验室",
+        "id": "Lab gestur"
+      }
+    },
+    "gestures.instructions": {
+      "translations": {
+        "zh": "开启滚动环绕时，滚轮或平移手势可旋转视角；关闭时可缩放。\n双指捏合或按住 Ctrl 滚动可缩放，按住右键拖动可旋转视角。",
+        "id": "Saat orbit dengan gulir aktif, gulir atau geser untuk memutar kamera. Saat nonaktif, gulir atau geser untuk memperbesar atau memperkecil tampilan.\nCubit atau tekan Ctrl sambil menggulir untuk mengatur zoom. Seret dengan tombol kanan untuk memutar kamera."
+      }
+    },
+    "gestures.pan_mode": {
+      "translations": {
+        "zh": "滚动环绕",
+        "id": "Orbit dengan gulir"
+      }
+    },
+    "gestures.reset": {
+      "translations": {
+        "zh": "重置相机",
+        "id": "Atur ulang kamera"
+      }
+    },
+    "gestures.runtime_note": {
+      "translations": {
+        "zh": "SDK 的相机控制支持标准 Godot 和平台运行环境。\n底层输入事件可能不同，此开关只影响相机。",
+        "id": "Kontrol kamera SDK berfungsi di Godot standar dan runtime terkelola.\nJenis peristiwa input bisa berbeda. Opsi ini hanya memengaruhi kamera."
+      }
+    }
+  }
+}

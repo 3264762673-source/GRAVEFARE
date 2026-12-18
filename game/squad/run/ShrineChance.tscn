@@ -1,0 +1,36 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/squad/run/shrine_chance.gd" id="1_shrine"]
+[ext_resource type="PackedScene" path="res://assets/models/PROP-SQ-SHRINE-CHANCE/PROP-SQ-SHRINE-CHANCE.tscn" id="9_prop"]
+
+[sub_resource type="StandardMaterial3D" id="mat_shrine"]
+albedo_color = Color(0.95, 0.75, 0.25, 1)
+emission_enabled = true
+emission = Color(0.8, 0.55, 0.1, 1)
+
+[sub_resource type="CylinderMesh" id="mesh_shrine"]
+material = SubResource("mat_shrine")
+top_radius = 0.35
+bottom_radius = 0.6
+height = 1.6
+radial_segments = 6
+
+[sub_resource type="CylinderShape3D" id="shape_shrine"]
+height = 1.6
+radius = 0.6
+
+[node name="ShrineChance" type="Node3D"]
+script = ExtResource("1_shrine")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("mesh_shrine")
+
+[node name="Collider" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Collider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("shape_shrine")
+
+[node name="Prop" parent="." instance=ExtResource("9_prop")]

@@ -1,0 +1,660 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/greyline/through/RouteBoard.tscn" id="10_log"]
+
+[ext_resource type="Texture2D" path="res://assets/client/greyline/controls/quay_reliquary.png" id="1_cast"]
+[ext_resource type="Shader" path="res://game/v2/menu/quay_shade.gdshader" id="2_shade"]
+
+[ext_resource type="Script" path="res://game/v2/menu/v2_main_menu.gd" id="1_menu"]
+[ext_resource type="Script" path="res://game/v2/menu/menu_banner.gd" id="2_banner"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="3_serif"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/font.ttf" id="4_sans"]
+[ext_resource type="FontFile" path="res://assets/fonts/cormorant-garamond/font.ttf" id="5_latin"]
+[ext_resource type="PackedScene" path="res://game/v2/menu/V2MissionSelect.tscn" id="6_select"]
+[ext_resource type="Shader" path="res://game/v2/menu/title_metal.gdshader" id="7_metal"]
+
+[ext_resource type="Script" path="res://game/greyline/quay/line_map.gd" id="8_map"]
+[ext_resource type="Script" path="res://game/greyline/quay/line_button.gd" id="9_hit"]
+
+[sub_resource type="StyleBoxEmpty" id="Empty"]
+
+[sub_resource type="AtlasTexture" id="Belfry"]
+atlas = ExtResource("1_cast")
+region = Rect2(0, 0, 1536, 506)
+filter_clip = true
+
+[sub_resource type="AtlasTexture" id="RouteLamp"]
+atlas = ExtResource("1_cast")
+region = Rect2(705, 242, 126, 126)
+filter_clip = true
+
+[sub_resource type="StyleBoxTexture" id="ColdIron"]
+content_margin_left = 55.0
+content_margin_right = 47.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+texture = ExtResource("1_cast")
+region_rect = Rect2(4, 539, 1528, 208)
+modulate_color = Color(0.84, 0.88, 0.92, 1)
+
+[sub_resource type="StyleBoxTexture" id="Oxblood"]
+content_margin_left = 55.0
+content_margin_right = 47.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+texture = ExtResource("1_cast")
+region_rect = Rect2(4, 786, 1528, 208)
+
+[sub_resource type="StyleBoxTexture" id="Engaged"]
+content_margin_left = 55.0
+content_margin_right = 47.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+texture = ExtResource("1_cast")
+region_rect = Rect2(4, 786, 1528, 208)
+expand_margin_left = -4.0
+expand_margin_top = -2.0
+expand_margin_right = -4.0
+expand_margin_bottom = -2.0
+modulate_color = Color(0.81, 0.74, 0.66, 1)
+
+[sub_resource type="StyleBoxFlat" id="TagBox"]
+content_margin_left = 12.0
+content_margin_top = 2.0
+content_margin_right = 9.0
+content_margin_bottom = 2.0
+bg_color = Color(0.06, 0.02, 0.01, 0.3)
+border_width_left = 2
+border_color = Color(0.92, 0.72, 0.4, 0.7)
+
+[sub_resource type="StyleBoxFlat" id="KeyCapBox"]
+content_margin_left = 7.0
+content_margin_top = 0.0
+content_margin_right = 7.0
+content_margin_bottom = 1.0
+bg_color = Color(0.085, 0.072, 0.06, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.57, 0.415, 0.245, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="FontVariation" id="TitleFont"]
+base_font = ExtResource("3_serif")
+variation_opentype = {
+2003265652: 900
+}
+spacing_glyph = 2
+
+[sub_resource type="FontVariation" id="ItemFont"]
+base_font = ExtResource("3_serif")
+variation_opentype = {
+2003265652: 700
+}
+
+[sub_resource type="FontVariation" id="SubtitleFont"]
+base_font = ExtResource("5_latin")
+fallbacks = Array[Font]([ExtResource("3_serif")])
+variation_opentype = {
+2003265652: 600
+}
+spacing_glyph = 3
+
+[sub_resource type="FontVariation" id="SmallFont"]
+base_font = ExtResource("4_sans")
+variation_opentype = {
+2003265652: 500
+}
+
+[sub_resource type="Theme" id="MenuTheme"]
+V2Footer/base_type = &"Label"
+V2Footer/colors/font_color = Color(0.81, 0.72, 0.595, 1)
+V2Footer/colors/font_shadow_color = Color(0, 0, 0, 0.8)
+V2Footer/constants/shadow_offset_x = 1
+V2Footer/constants/shadow_offset_y = 1
+V2Footer/font_sizes/font_size = 18
+V2Footer/fonts/font = SubResource("ItemFont")
+V2KeyCap/base_type = &"PanelContainer"
+V2KeyCap/styles/panel = SubResource("KeyCapBox")
+V2KeyCapLabel/base_type = &"Label"
+V2KeyCapLabel/colors/font_color = Color(0.8, 0.76, 0.69, 1)
+V2KeyCapLabel/font_sizes/font_size = 15
+V2KeyCapLabel/fonts/font = SubResource("SmallFont")
+V2MenuItem/base_type = &"Button"
+V2MenuItem/colors/font_color = Color(0.88, 0.83, 0.73, 1)
+V2MenuItem/colors/font_focus_color = Color(1, 0.938, 0.76, 1)
+V2MenuItem/colors/font_hover_color = Color(1, 0.938, 0.76, 1)
+V2MenuItem/colors/font_hover_pressed_color = Color(0.965, 0.91, 0.784, 1)
+V2MenuItem/colors/font_outline_color = Color(0, 0, 0, 0.75)
+V2MenuItem/colors/font_pressed_color = Color(0.965, 0.91, 0.784, 1)
+V2MenuItem/constants/outline_size = 3
+V2MenuItem/font_sizes/font_size = 29
+V2MenuItem/fonts/font = SubResource("ItemFont")
+V2MenuItem/styles/disabled = SubResource("ColdIron")
+V2MenuItem/styles/focus = SubResource("Empty")
+V2MenuItem/styles/hover = SubResource("Oxblood")
+V2MenuItem/styles/hover_pressed = SubResource("Engaged")
+V2MenuItem/styles/normal = SubResource("ColdIron")
+V2MenuItem/styles/pressed = SubResource("Engaged")
+V2Subtitle/base_type = &"Label"
+V2Subtitle/colors/font_color = Color(0.74, 0.71, 0.64, 1)
+V2Subtitle/colors/font_shadow_color = Color(0, 0, 0, 0.8)
+V2Subtitle/constants/shadow_offset_x = 1
+V2Subtitle/constants/shadow_offset_y = 2
+V2Subtitle/font_sizes/font_size = 21
+V2Subtitle/fonts/font = SubResource("SubtitleFont")
+V2Tag/base_type = &"PanelContainer"
+V2Tag/styles/panel = SubResource("TagBox")
+V2TagLabel/base_type = &"Label"
+V2TagLabel/colors/font_color = Color(1, 0.852, 0.59, 1)
+V2TagLabel/colors/font_shadow_color = Color(0, 0, 0, 0)
+V2TagLabel/constants/outline_size = 0
+V2TagLabel/font_sizes/font_size = 19
+V2TagLabel/fonts/font = SubResource("ItemFont")
+V2Title/base_type = &"Label"
+V2Title/colors/font_color = Color(0.94, 0.93, 0.89, 1)
+V2Title/colors/font_outline_color = Color(0.12, 0.115, 0.1, 1)
+V2Title/colors/font_shadow_color = Color(0, 0, 0, 0.9)
+V2Title/constants/outline_size = 3
+V2Title/constants/shadow_offset_x = 2
+V2Title/constants/shadow_offset_y = 4
+V2Title/font_sizes/font_size = 64
+V2Title/fonts/font = SubResource("TitleFont")
+V2Version/base_type = &"Label"
+V2Version/colors/font_color = Color(0.72, 0.7, 0.65, 1)
+V2Version/font_sizes/font_size = 16
+V2Version/fonts/font = SubResource("ItemFont")
+
+[sub_resource type="LabelSettings" id="TitleSettings"]
+font = SubResource("TitleFont")
+font_size = 73
+outline_size = 4
+outline_color = Color(0.08, 0.065, 0.05, 1)
+stacked_shadow_count = 2
+stacked_shadow_0/offset = Vector2(0, 2)
+stacked_shadow_0/color = Color(0.16, 0.135, 0.11, 1)
+stacked_shadow_0/outline_size = 4
+stacked_shadow_1/offset = Vector2(1, 4)
+stacked_shadow_1/color = Color(0, 0, 0, 0.55)
+stacked_shadow_1/outline_size = 6
+
+[sub_resource type="ShaderMaterial" id="TitleMetal"]
+shader = ExtResource("7_metal")
+shader_parameter/top_color = Color(1, 0.993, 0.899, 1)
+shader_parameter/mid_color = Color(0.95, 0.874, 0.73, 1)
+shader_parameter/bottom_color = Color(0.65, 0.445, 0.247, 1)
+shader_parameter/glint = 0.18
+shader_parameter/text_top = 18.0
+shader_parameter/text_bottom = 82.0
+shader_parameter/band_at = 0.36
+shader_parameter/band_width = 0.1
+shader_parameter/band_strength = 0.13
+shader_parameter/grime = 0.25
+shader_parameter/grime_scale = 0.16
+shader_parameter/bevel_light = 0.22
+shader_parameter/bevel_dark = 0.34
+shader_parameter/bevel_texels = 1.0
+
+[sub_resource type="ShaderMaterial" id="SubtitleMetal"]
+shader = ExtResource("7_metal")
+shader_parameter/top_color = Color(1, 0.856, 0.605, 1)
+shader_parameter/mid_color = Color(0.991, 0.827, 0.573, 1)
+shader_parameter/bottom_color = Color(0.805, 0.585, 0.324, 1)
+shader_parameter/text_top = 5.0
+shader_parameter/text_bottom = 24.0
+shader_parameter/band_at = 0.3
+shader_parameter/band_width = 0.12
+shader_parameter/band_strength = 0.04
+shader_parameter/grime = 0.09
+shader_parameter/grime_scale = 0.25
+shader_parameter/bevel_light = 0.08
+shader_parameter/bevel_dark = 0.05
+shader_parameter/bevel_texels = 1.0
+
+[sub_resource type="ShaderMaterial" id="LightFalloff"]
+shader = ExtResource("2_shade")
+
+[node name="V2MainMenu" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("MenuTheme")
+script = ExtResource("1_menu")
+
+[node name="Scrim" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.025, 0.025, 1)
+
+[node name="LightFalloff" type="ColorRect" parent="."]
+material = SubResource("LightFalloff")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TitleBlock" type="VBoxContainer" parent="."]
+offset_left = 50.0
+offset_top = 81.0
+offset_right = 580.0
+offset_bottom = 81.0
+mouse_filter = 2
+theme_override_constants/separation = -5
+
+[node name="Title" type="Label" parent="TitleBlock"]
+unique_name_in_owner = true
+material = SubResource("TitleMetal")
+layout_mode = 2
+theme_type_variation = &"V2Title"
+text = "GRAVEFARE"
+label_settings = SubResource("TitleSettings")
+horizontal_alignment = 1
+
+[node name="Crest" type="TextureRect" parent="TitleBlock/Title"]
+show_behind_parent = true
+texture_filter = 4
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_top = -72.0
+offset_right = 150.0
+offset_bottom = 17.0
+mouse_filter = 2
+texture = SubResource("Belfry")
+expand_mode = 1
+stretch_mode = 0
+
+[node name="SubtitleRow" type="HBoxContainer" parent="TitleBlock"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="RuleL" type="ColorRect" parent="TitleBlock/SubtitleRow"]
+custom_minimum_size = Vector2(24, 2)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.73, 0.48, 0.21, 1)
+
+[node name="Subtitle" type="Label" parent="TitleBlock/SubtitleRow"]
+unique_name_in_owner = true
+material = SubResource("SubtitleMetal")
+layout_mode = 2
+theme_type_variation = &"V2Subtitle"
+text = "LAST TRAIN   /   GREY LINE"
+
+[node name="RuleR" type="ColorRect" parent="TitleBlock/SubtitleRow"]
+custom_minimum_size = Vector2(24, 2)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.73, 0.48, 0.21, 1)
+
+[node name="MenuArea" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -132.0
+offset_right = 560.0
+offset_bottom = 284.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Banner" type="Control" parent="MenuArea"]
+visible = false
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_banner")
+fill_color = Color(0.088, 0.279, 0.279, 1)
+fill_dark = Color(0.032, 0.094, 0.102, 1)
+depth_color = Color(0.012, 0.029, 0.054, 1)
+brass_light = Color(0.985, 0.792, 0.48, 1)
+brass_dark = Color(0.464, 0.299, 0.19, 1)
+inner_brass = Color(0.72, 0.573, 0.347, 1)
+banner_rect = Rect2(32, 9, 408, 58)
+
+[node name="Stops" type="Control" parent="MenuArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("8_map")
+lamp = SubResource("RouteLamp")
+
+[node name="List" type="VBoxContainer" parent="MenuArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 88.0
+grow_horizontal = 1
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="InductionRow" type="HBoxContainer" parent="MenuArea/List"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="InductionButton" type="Button" parent="MenuArea/List/InductionRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(454, 80)
+layout_mode = 2
+focus_neighbor_top = NodePath("../../../../SettingsRow/SettingsButton")
+theme_type_variation = &"V2MenuItem"
+text = "01   Belfry"
+alignment = 0
+script = ExtResource("9_hit")
+
+[node name="RecommendTag" type="PanelContainer" parent="MenuArea/List/InductionRow/InductionButton"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -56.0
+offset_right = -56.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"V2Tag"
+
+[node name="TagLabel" type="Label" parent="MenuArea/List/InductionRow/InductionButton/RecommendTag"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"V2TagLabel"
+text = "Start here"
+
+[node name="FoundryRow" type="HBoxContainer" parent="MenuArea/List"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="FoundryButton" type="Button" parent="MenuArea/List/FoundryRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(454, 80)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+text = "02   Foundry"
+alignment = 0
+script = ExtResource("9_hit")
+
+[node name="YardRow" type="HBoxContainer" parent="MenuArea/List"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="YardButton" type="Button" parent="MenuArea/List/YardRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(454, 80)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+alignment = 0
+script = ExtResource("9_hit")
+ticket_mark = true
+
+[node name="RegistryRow" type="HBoxContainer" parent="MenuArea/List"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RegistryButton" type="Button" parent="MenuArea/List/RegistryRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(454, 80)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+alignment = 0
+script = ExtResource("9_hit")
+ticket_mark = true
+
+[node name="DawnRow" type="HBoxContainer" parent="MenuArea/List"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="DawnButton" type="Button" parent="MenuArea/List/DawnRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(454, 80)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+alignment = 0
+script = ExtResource("9_hit")
+ticket_mark = true
+
+[node name="StartRow" type="HBoxContainer" parent="MenuArea/List"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="StartButton" type="Button" parent="MenuArea/List/StartRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 72)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.81, 0.825, 0.835, 1)
+text = "Start Mission"
+alignment = 0
+script = ExtResource("9_hit")
+
+[node name="SelectRow" type="HBoxContainer" parent="MenuArea/List"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="SelectButton" type="Button" parent="MenuArea/List/SelectRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 72)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.81, 0.825, 0.835, 1)
+text = "Mission select"
+alignment = 0
+script = ExtResource("9_hit")
+
+[node name="TrainingRow" type="HBoxContainer" parent="MenuArea/List"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 24
+
+[node name="TrainingButton" type="Button" parent="MenuArea/List/TrainingRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 72)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.81, 0.825, 0.835, 1)
+text = "Recruit Training"
+alignment = 0
+script = ExtResource("9_hit")
+
+[node name="SettingsRow" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -274.0
+offset_top = 26.0
+offset_right = -36.0
+offset_bottom = 102.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="SettingsButton" type="Button" parent="SettingsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(238, 76)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+theme_override_font_sizes/font_size = 24
+alignment = 1
+script = ExtResource("9_hit")
+leading = 0.0
+trailing = 0.0
+gear = true
+
+[node name="FooterLine" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -56.0
+offset_right = -36.0
+offset_bottom = -55.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.83, 0.62, 0.36, 0.48)
+
+[node name="Footer" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -45.0
+offset_right = 1244.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Keys" type="HBoxContainer" parent="Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="EnterCap" type="PanelContainer" parent="Footer/Keys"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_type_variation = &"V2KeyCap"
+
+[node name="Key" type="Label" parent="Footer/Keys/EnterCap"]
+layout_mode = 2
+theme_type_variation = &"V2KeyCapLabel"
+text = "Enter"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeysConfirm" type="Label" parent="Footer/Keys"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"V2Footer"
+text = "Confirm"
+
+[node name="Dot" type="Label" parent="Footer/Keys"]
+layout_mode = 2
+theme_type_variation = &"V2Footer"
+text = "·"
+
+[node name="ArrowCaps" type="HBoxContainer" parent="Footer/Keys"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="UpCap" type="PanelContainer" parent="Footer/Keys/ArrowCaps"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"V2KeyCap"
+
+[node name="Key" type="Label" parent="Footer/Keys/ArrowCaps/UpCap"]
+layout_mode = 2
+theme_type_variation = &"V2KeyCapLabel"
+text = "↑"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DownCap" type="PanelContainer" parent="Footer/Keys/ArrowCaps"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"V2KeyCap"
+
+[node name="Key" type="Label" parent="Footer/Keys/ArrowCaps/DownCap"]
+layout_mode = 2
+theme_type_variation = &"V2KeyCapLabel"
+text = "↓"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeysSelect" type="Label" parent="Footer/Keys"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"V2Footer"
+text = "Select"
+
+[node name="Spacer" type="Control" parent="Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Version" type="Label" parent="Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"V2Version"
+text = "v0.1.0"
+
+[node name="LogButton" type="Button" parent="."]
+unique_name_in_owner = true
+offset_right = 228.0
+offset_bottom = 76.0
+theme_type_variation = &"V2MenuItem"
+theme_override_font_sizes/font_size = 24
+text = "Route log"
+
+[node name="RouteLog" parent="." instance=ExtResource("10_log")]
+layout_mode = 1
+
+[node name="MissionSelect" parent="." instance=ExtResource("6_select")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="Fade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0)

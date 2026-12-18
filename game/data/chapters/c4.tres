@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ChapterTheme" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/level/chapter_theme.gd" id="1_theme"]
+[ext_resource type="Resource" path="res://game/levels/c4_modules.tres" id="2_modules"]
+
+[resource]
+script = ExtResource("1_theme")
+chapter = 4
+title = "废土朋克"
+background_color = Color(0.52, 0.42, 0.33, 1)
+ambient_color = Color(0.32, 0.24, 0.18, 1)
+ambient_energy = 0.85
+glow_intensity = 0.65
+glow_hdr_threshold = 0.95
+lamp_color = Color(1, 0.7, 0.36, 1)
+lamp_energy = 1.6
+lamp_range = 8.5
+hud_layout = 1
+hud_number_color = Color(0.95, 0.72, 0.28, 1)
+hud_label_color = Color(0.847, 0.804, 0.722, 1)
+hud_accent_color = Color(0.949, 0.788, 0.298, 1)
+overclock_color = Color(0.886, 0.325, 0.184, 1)
+glitch_color = Color(1, 0.353, 0.176, 1)
+gore_glitch_colors = PackedColorArray(1, 0.38, 0.18, 1, 0.45, 0.9, 0.2, 1)
+modules = ExtResource("2_modules")

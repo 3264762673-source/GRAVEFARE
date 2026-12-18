@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/quality/field_quality.gd" id="1_budget"]
+[ext_resource type="Script" path="res://game/induction/quality/field_batches.gd" id="2_batches"]
+[ext_resource type="Script" path="res://game/greyline/quality/display_batches.gd" id="3_display"]
+[ext_resource type="PackedScene" path="res://game/greyline/quality/DisplayCabinet.tscn" id="4_cabinet"]
+
+[node name="FieldQuality" type="Node"]
+script = ExtResource("1_budget")
+high_only = Array[NodePath]([NodePath("../Gallery/BalconyTrim")])
+medium_and_up = Array[NodePath]([NodePath("../Gallery/Threshold"), NodePath("../Gallery/Amber"), NodePath("../Sanctum/RelayWash"), NodePath("../GlassHall/Lightwell")])
+scenery = Array[NodePath]([NodePath("../Generated/Lights"), NodePath("../V2Lights"), NodePath("../Belfry/M1Lights")])
+fade_ends = Dictionary[String, float]({"BalconyWash": 13.0, "Candle_*": 12.0, "ChapterGlow": 18.5, "PierWash_*": 16.0, "PitGlow_*": 12.0, "Window_*": 16.0})
+
+[node name="StaticBatches" type="Node" parent="."]
+script = ExtResource("2_batches")
+architecture_root = NodePath("../../Generated")
+pickup_roots = Array[NodePath]([NodePath("../../Arsenal"), NodePath("../../Supplies")])
+
+[node name="DisplayCabinet" parent="." instance=ExtResource("4_cabinet")]
+
+[node name="DisplayBatches" type="Node" parent="."]
+script = ExtResource("3_display")
+cabinet = NodePath("../DisplayCabinet")
+racks = NodePath("../../Arsenal")
+fittings = NodePath("../../FieldRelics")
+seats = NodePath("../../Generated/Navigation/Props")
+supplies = NodePath("../../Pickups")
+valves = Array[NodePath]([NodePath("../../Machines/Valve_high"), NodePath("../../Machines/Valve_low")])

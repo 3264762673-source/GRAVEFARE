@@ -1,0 +1,46 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/squad/maps/common/stylized_surface.gdshader" id="1_2j6yv"]
+[ext_resource type="Texture2D" path="res://game/squad/maps/materials/library/ambientcg-corrugatedsteel005/color.jpg" id="1_wfirl"]
+[ext_resource type="Texture2D" path="res://game/squad/maps/materials/library/ambientcg-corrugatedsteel005/normal.jpg" id="2_2j6yv"]
+
+[resource]
+resource_name = "j04_rust"
+render_priority = 0
+shader = ExtResource("1_2j6yv")
+shader_parameter/surface_texture = ExtResource("1_wfirl")
+shader_parameter/normal_texture = ExtResource("2_2j6yv")
+shader_parameter/albedo_color = Color(0.86, 0.5, 0.3, 1)
+shader_parameter/uv_scale = Vector2(0.8, 0.8)
+shader_parameter/world_triplanar = 0.0
+shader_parameter/use_normal = 1.0
+shader_parameter/normal_strength = 0.48000000715255736
+shader_parameter/roughness = 0.4
+shader_parameter/metallic = 0.15
+shader_parameter/specular_amount = 0.5
+shader_parameter/shadow_tint = Color(0.62, 0.52, 0.74, 1)
+shader_parameter/shadow_fill = 0.59
+shader_parameter/band_threshold = 0.02
+shader_parameter/band_softness = 0.02
+shader_parameter/rim_color = Color(1, 0.96, 0.88, 1)
+shader_parameter/rim_amount = 0.45
+shader_parameter/rim_width = 0.3
+shader_parameter/spec_amount = 0.45
+shader_parameter/spec_glossiness = 60.0
+shader_parameter/detail_bias = 1.5
+shader_parameter/value_contrast = 0.8
+shader_parameter/value_steps = 4.0
+shader_parameter/posterize = 0.5
+shader_parameter/base_value = 0.9
+shader_parameter/grad_bottom_y = -1.5
+shader_parameter/grad_top_y = 9.0
+shader_parameter/grad_top = Color(1.1, 0.98, 0.84, 1)
+shader_parameter/grad_bottom = Color(0.74, 0.62, 0.84, 1)
+shader_parameter/grad_amount = 0.6
+shader_parameter/top_light = 0.3
+shader_parameter/top_light_color = Color(1, 0.96, 0.86, 1)
+shader_parameter/dust_color = Color(1, 0.74, 0.5, 1)
+shader_parameter/dust_amount = 0.14
+shader_parameter/emission_color = Color(0, 0, 0, 1)
+shader_parameter/emission_energy = 0.0
+shader_parameter/emission_from_texture = 0.0

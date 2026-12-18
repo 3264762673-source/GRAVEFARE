@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/north_top.res" id="1_u7ijx"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/north_cliff.res" id="2_5cpry"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map03_garden/chunks/meshes/north_shape.res" id="3_34ky3"]
+
+[node name="Island_North" type="Node3D" unique_id=641928607]
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=886056216 groups=["scene_ground"]]
+mesh = ExtResource("1_u7ijx")
+
+[node name="Cliff" type="MeshInstance3D" parent="." unique_id=1927561234 groups=["scene_surface"]]
+mesh = ExtResource("2_5cpry")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=1275546197]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=604429612]
+shape = ExtResource("3_34ky3")

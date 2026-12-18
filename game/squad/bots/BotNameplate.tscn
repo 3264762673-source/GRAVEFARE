@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/squad/bots/bot_nameplate.gd" id="1_plate"]
+[ext_resource type="Font" path="res://assets/fonts/noto-sans-sc/font.ttf" id="2_font"]
+
+[node name="BotNameplate" type="Label3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, 0)
+pixel_size = 0.004
+billboard = 1
+no_depth_test = true
+fixed_size = false
+font = ExtResource("2_font")
+font_size = 48
+outline_size = 12
+outline_modulate = Color(0.05, 0.05, 0.08, 0.9)
+text = "◆ (AI)"
+script = ExtResource("1_plate")

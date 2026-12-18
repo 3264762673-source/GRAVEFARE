@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "1d369b87-f40b-5daa-8254-980d64e74407",
+  "asset_id": "V2-WITCH",
+  "output": "/Users/kl/Documents/类似doom/assets/models/V2-WITCH/V2-WITCH.glb",
+  "base_revision": "67e01e2e-51b9-4fd9-bf94-b3632e710102",
+  "input_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+  "asset_origin": "generated",
+  "state_version": 6,
+  "active_operation": null,
+  "binding_id": "323bf8fa-df4e-4d18-a67e-74ebc2e810ee"
+}

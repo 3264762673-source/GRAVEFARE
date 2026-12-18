@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/creatures/silt/release_pose.gd" id="blend"]
+[ext_resource type="PackedScene" path="res://game/v2/enemies/XenoCorpse.tscn" id="1_base"]
+[ext_resource type="Script" path="res://game/induction/creatures/silt/lost_air.gd" id="19_air"]
+[ext_resource type="PackedScene" path="res://game/induction/creatures/silt/PressureMask.tscn" id="20_mask"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SpanwatchMasks/Crook.res" id="21_forge"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldScout/scout_comb.obj" id="2_comb"]
+[ext_resource type="Shader" path="res://game/induction/creatures/scout_shell.gdshader" id="3_shell"]
+
+[sub_resource type="ShaderMaterial" id="Bone"]
+resource_local_to_scene = true
+shader = ExtResource("3_shell")
+shader_parameter/joint = Color(0.23, 0.07, 0.035, 1)
+shader_parameter/shell = Color(0.78, 0.42, 0.21, 1)
+shader_parameter/edge = Color(1, 0.93, 0.78, 1)
+shader_parameter/glow = 0.14
+shader_parameter/growth_bands = 5.0
+
+[node name="FallenXeno" instance=ExtResource("1_base")]
+
+[node name="AnimationPlayer" parent="Model" index="1"]
+autoplay = &"hit_front"
+
+[node name="CombMount" type="BoneAttachment3D" parent="Model"]
+bone_name = "Spine"
+bone_idx = 3
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Armature/Skeleton3D")
+
+[node name="BoneCombs" type="MeshInstance3D" parent="Model/CombMount" groups=["no_hit_flash"]]
+scale = Vector3(100, 100, 100)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+extra_cull_margin = 0.32
+mesh = ExtResource("2_comb")
+material_override = SubResource("Bone")
+
+[node name="PressureMask" parent="Model" instance=ExtResource("20_mask")]
+
+[node name="Valve" parent="Model/PressureMask" index="0"]
+mesh = ExtResource("21_forge")
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+
+[node name="ReleasePose" type="SkeletonModifier3D" parent="Model/Model/Armature/Skeleton3D"]
+active = false
+script = ExtResource("blend")
+seconds = 0.13
+
+[node name="LostAir" type="Node" parent="." node_paths=PackedStringArray("shell")]
+script = ExtResource("19_air")
+shell = NodePath("../Model/CombMount/BoneCombs")
+fold = 0.17
+
+[editable path="Model"]
+[editable path="Model/Model"]
+[editable path="Model/PressureMask"]

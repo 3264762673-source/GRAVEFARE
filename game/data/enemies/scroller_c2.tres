@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"scroller"
+display_name = "Scroller"
+max_health = 45.0
+wounded_fraction = 0.25
+wounded_time = 3.0
+move_speed = 3.2
+sight_range = 18.0
+hearing_range = 12.0
+attack_id = &"slap"
+attack_damage = 12.0
+attack_range = 1.7
+attack_windup = 0.5
+attack_recover = 0.45
+attack_cooldown = 0.9
+token_kind = &"melee"
+lunge_enabled = true
+lunge_interval = 6.0
+lunge_min_range = 3.0
+lunge_max_range = 5.5
+lunge_speed = 9.0
+lunge_damage = 14.0
+stagger_time = 0.2
+close_kill_heal = 10.0
+ammo_drop_chance = 0.25
+killer_rule = "Scrollers stagger in as a crowd and slap with their phones up close (12 damage), lunging every so often. When the garbled head turns red and the phone lights up with a ping, they're about to strike."
+killer_advice = "Don't let them surround you: back off while shooting the garbled heads (double damage); when one is badly wounded (garble turns green), press F to execute and heal. Kills within 5 m restore health."

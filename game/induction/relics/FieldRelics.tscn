@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/relics/field_relics.gd" id="1_fittings"]
+[ext_resource type="PackedScene" path="res://game/induction/relics/Meridian.tscn" id="2_dial"]
+[ext_resource type="PackedScene" path="res://game/induction/relics/Votive.tscn" id="3_vessel"]
+
+[ext_resource type="Shader" path="res://game/induction/relics/projection.gdshader" id="4_sheen"]
+
+[sub_resource type="ShaderMaterial" id="Glass"]
+shader = ExtResource("4_sheen")
+
+[node name="FieldRelics" type="Node"]
+script = ExtResource("1_fittings")
+bases = NodePath("../Arsenal")
+vessels = NodePath("../Supplies")
+meridian = ExtResource("2_dial")
+votive = ExtResource("3_vessel")
+projection = SubResource("Glass")

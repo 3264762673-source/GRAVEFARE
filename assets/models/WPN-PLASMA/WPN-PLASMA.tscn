@@ -1,0 +1,189 @@
+[gd_scene load_steps=21 format=3]
+
+[sub_resource type="StandardMaterial3D" id="m_dark"]
+albedo_color = Color(0.045, 0.05, 0.06, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="m_steel"]
+albedo_color = Color(0.17, 0.18, 0.21, 1)
+metallic = 0.7
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="m_glow_pink"]
+albedo_color = Color(1, 0.3, 0.8, 1)
+shading_mode = 0
+emission_enabled = true
+emission = Color(1, 0.1, 0.6, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="StandardMaterial3D" id="m_glow_cyan"]
+albedo_color = Color(0.3, 0.95, 1, 1)
+shading_mode = 0
+emission_enabled = true
+emission = Color(0.1, 0.85, 1, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="StandardMaterial3D" id="m_chrome"]
+albedo_color = Color(0.62, 0.66, 0.72, 1)
+metallic = 0.9
+roughness = 0.22
+
+[sub_resource type="BoxMesh" id="mesh_0"]
+material = SubResource("m_dark")
+size = Vector3(0.04, 0.12, 0.05)
+
+[sub_resource type="BoxMesh" id="mesh_1"]
+material = SubResource("m_steel")
+size = Vector3(0.07, 0.1, 0.42)
+
+[sub_resource type="BoxMesh" id="mesh_2"]
+material = SubResource("m_dark")
+size = Vector3(0.082, 0.045, 0.3)
+
+[sub_resource type="BoxMesh" id="mesh_3"]
+material = SubResource("m_glow_pink")
+size = Vector3(0.02, 0.014, 0.34)
+
+[sub_resource type="BoxMesh" id="mesh_4"]
+material = SubResource("m_glow_cyan")
+size = Vector3(0.05, 0.075, 0.12)
+
+[sub_resource type="BoxMesh" id="mesh_5"]
+material = SubResource("m_steel")
+size = Vector3(0.058, 0.014, 0.13)
+
+[sub_resource type="BoxMesh" id="mesh_6"]
+material = SubResource("m_chrome")
+size = Vector3(0.03, 0.03, 0.06)
+
+[sub_resource type="BoxMesh" id="mesh_7"]
+material = SubResource("m_chrome")
+size = Vector3(0.016, 0.02, 0.24)
+
+[sub_resource type="BoxMesh" id="mesh_8"]
+material = SubResource("m_chrome")
+size = Vector3(0.016, 0.02, 0.24)
+
+[sub_resource type="BoxMesh" id="mesh_9"]
+material = SubResource("m_glow_cyan")
+size = Vector3(0.026, 0.03, 0.03)
+
+[sub_resource type="BoxMesh" id="mesh_10"]
+material = SubResource("m_glow_cyan")
+size = Vector3(0.026, 0.03, 0.03)
+
+[sub_resource type="BoxMesh" id="mesh_11"]
+material = SubResource("m_glow_cyan")
+size = Vector3(0.026, 0.03, 0.03)
+
+[sub_resource type="BoxMesh" id="mesh_12"]
+material = SubResource("m_glow_cyan")
+size = Vector3(0.026, 0.03, 0.03)
+
+[sub_resource type="SphereMesh" id="mesh_13"]
+material = SubResource("m_glow_pink")
+radius = 0.022
+height = 0.044
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="mesh_14"]
+material = SubResource("m_dark")
+size = Vector3(0.008, 0.05, 0.14)
+
+[node name="WPN-PLASMA" type="Node3D"]
+
+[node name="Grip" type="Marker3D" parent="."]
+gizmo_extents = 0.03
+
+[node name="Support" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.012, 0, -0.3)
+gizmo_extents = 0.03
+
+[node name="Muzzle" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.075, -0.66)
+gizmo_extents = 0.03
+
+[node name="ShellEject" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.06, -0.12)
+gizmo_extents = 0.03
+
+[node name="GripHandle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9703, 0.2419, 0, -0.2419, 0.9703, 0, -0.05, 0.02)
+cast_shadow = 0
+mesh = SubResource("mesh_0")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -0.18)
+cast_shadow = 0
+mesh = SubResource("mesh_1")
+
+[node name="Shell" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.2)
+cast_shadow = 0
+mesh = SubResource("mesh_2")
+
+[node name="GlowSpine" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.126, -0.2)
+cast_shadow = 0
+mesh = SubResource("mesh_3")
+
+[node name="Magazine" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.035, -0.14)
+
+[node name="CellGlass" type="MeshInstance3D" parent="Magazine"]
+cast_shadow = 0
+mesh = SubResource("mesh_4")
+
+[node name="CellCap" type="MeshInstance3D" parent="Magazine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.045, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_5")
+
+[node name="Slide" type="Node3D" parent="."]
+
+[node name="Charger" type="MeshInstance3D" parent="Slide"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.07, -0.05)
+cast_shadow = 0
+mesh = SubResource("mesh_6")
+
+[node name="ProngL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.034, 0.076, -0.5)
+cast_shadow = 0
+mesh = SubResource("mesh_7")
+
+[node name="ProngR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.034, 0.076, -0.5)
+cast_shadow = 0
+mesh = SubResource("mesh_8")
+
+[node name="CoilL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.034, 0.076, -0.46)
+cast_shadow = 0
+mesh = SubResource("mesh_9")
+
+[node name="CoilR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.034, 0.076, -0.46)
+cast_shadow = 0
+mesh = SubResource("mesh_10")
+
+[node name="CoilL2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.034, 0.076, -0.54)
+cast_shadow = 0
+mesh = SubResource("mesh_11")
+
+[node name="CoilR2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.034, 0.076, -0.54)
+cast_shadow = 0
+mesh = SubResource("mesh_12")
+
+[node name="Orb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.076, -0.62)
+cast_shadow = 0
+mesh = SubResource("mesh_13")
+
+[node name="Fin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9781, 0.2079, 0, -0.2079, 0.9781, 0, 0.15, -0.06)
+cast_shadow = 0
+mesh = SubResource("mesh_14")

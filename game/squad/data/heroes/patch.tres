@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HeroData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/squad/heroes/hero_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+hero_id = &"patch"
+display_name = "PATCH"
+name_key = "squad.hero.patch"
+color = Color(1, 0.86, 0.45, 1)
+max_health = 140.0
+armor = 10.0
+move_speed = 6.5
+primary_id = &"patch_bolt"
+secondary_id = &"patch_judgment"
+mobility_id = &"patch_leap"
+utility_id = &"patch_form"
+burst_id = &"patch_descent"
+secondary_cooldown = 6.0
+mobility_cooldown = 7.0
+utility_cooldown = 1.0
+primary_rate = 2.5
+primary_mults = PackedFloat32Array(1.4)
+primary_range = 50.0
+secondary_mult = 5.0
+secondary_range = 30.0
+mobility_distance = 7.0
+mobility_duration = 0.3
+utility_duration = 0.0
+burst_mult = 0.5
+burst_radius = 20.0
+burst_duration = 6.0

@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/V2-MARINE/V2-MARINE.tscn" id="1_marine"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldRegalia/performer.res" id="2_suit"]
+[ext_resource type="Mesh" path="res://assets/models/FieldRegalia/Lantern.obj" id="3_lantern"]
+[ext_resource type="Mesh" path="res://assets/models/Spanwatch/Rivet.res" id="4_plate"]
+[ext_resource type="Shader" path="res://game/induction/regalia.gdshader" id="5_livery"]
+
+[ext_resource type="ShaderMaterial" path="res://game/seven/helm/Signal.tres" id="span_glass"]
+[ext_resource type="ShaderMaterial" path="res://game/seven/helm/Porcelain.tres" id="span_coat"]
+
+[sub_resource type="ShaderMaterial" id="Livery"]
+shader = ExtResource("5_livery")
+
+[sub_resource type="Environment" id="Booth"]
+background_mode = 1
+background_color = Color(0.184, 0.243, 0.279, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.8, 0.98, 1)
+ambient_light_energy = 0.62
+
+[node name="Lightbox" type="Node3D"]
+
+[node name="Ambient" type="WorldEnvironment" parent="."]
+environment = SubResource("Booth")
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+near = 0.04
+fov = 39.0
+
+[node name="Key" type="OmniLight3D" parent="."]
+position = Vector3(-1.4, 2.7, -1.7)
+light_color = Color(1.0, 0.79, 0.56, 1.0)
+light_energy = 3.1
+omni_range = 5.0
+
+[node name="Rim" type="OmniLight3D" parent="."]
+position = Vector3(1.4, 2.2, 1)
+light_color = Color(0.22, 0.63, 1.0, 1.0)
+light_energy = 5.0
+omni_range = 4.0
+
+[node name="Marine" parent="." instance=ExtResource("1_marine")]
+
+[node name="char1" parent="Marine/Model/Armature/Skeleton3D" index="0"]
+mesh = ExtResource("2_suit")
+surface_material_override/0 = ExtResource("span_coat")
+
+[node name="Helm" type="BoneAttachment3D" parent="Marine/Model/Armature/Skeleton3D"]
+bone_name = "Head"
+
+[node name="Lantern" type="MeshInstance3D" parent="Marine/Model/Armature/Skeleton3D/Helm"]
+cast_shadow = 0
+mesh = ExtResource("3_lantern")
+material_override = SubResource("Livery")
+
+[node name="Plate" type="BoneAttachment3D" parent="Marine/Model/Armature/Skeleton3D"]
+bone_name = "Spine01"
+
+[node name="Belltower" type="MeshInstance3D" parent="Marine/Model/Armature/Skeleton3D/Plate"]
+cast_shadow = 0
+mesh = ExtResource("4_plate")
+material_override = ExtResource("span_glass")
+
+[editable path="Marine"]
+[editable path="Marine/Model"]

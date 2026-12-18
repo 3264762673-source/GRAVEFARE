@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/weapon_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"kick"
+display_name = "Kick"
+kind = 1
+slot = 0
+idle_clip = &""
+damage = 10.0
+weakpoint_multiplier = 1.0
+range = 2.0
+caliber = &""
+magazine_size = 0
+chamber = false
+start_magazine = 0
+execution_ammo = 0
+swing_time = 0.8
+hit_time = 0.16
+melee_range = 2.0
+melee_arc_degrees = 45.0
+max_targets = 0
+cam_kick_pitch_degrees = 0.8
+cam_kick_yaw_degrees = 0.4
+cam_spring_stiffness = 200.0
+cam_spring_damping = 18.0

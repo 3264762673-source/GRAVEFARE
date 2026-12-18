@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FxMuzzleProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://effects/weapons/muzzle_profile.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = &"rocket"
+flash_frames = 3
+core_size = 0.42
+star_points = 8
+spike_jitter = 0.4
+tongue_length = 0.5
+tongue_width = 0.28
+flash_energy = 3.0
+light_energy = 6.5
+light_range = 9.0
+light_fade = 0.12
+smoke_per_shot = 1.0

@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/MailCoach.tres" id="1_parts"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="2_lacquer"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/Satchel.tscn" id="3_post"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/MailGear.tscn" id="4_drive"]
+
+[node name="Coach" type="Node3D"]
+
+[node name="Port" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+rotation = Vector3(0, -1.5707963, 0)
+mesh = ExtResource("1_parts")
+material_override = ExtResource("2_lacquer")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 11.5
+visibility_range_end_margin = 1.5
+
+[node name="Starboard" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+rotation = Vector3(0, 1.5707963, 0)
+position = Vector3(0, 0, 0.071)
+mesh = ExtResource("1_parts")
+material_override = ExtResource("2_lacquer")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 11.5
+visibility_range_end_margin = 1.5
+
+[node name="Satchel" parent="." instance=ExtResource("3_post")]
+
+[node name="Gear" parent="." instance=ExtResource("4_drive")]

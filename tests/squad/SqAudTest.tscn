@@ -1,0 +1,60 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://audio/squad/SquadAudioDirector.tscn" id="1_audio"]
+[ext_resource type="Script" path="res://game/squad/core/run_state.gd" id="2_run"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.12, 0.1, 0.16, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.7, 0.8, 1)
+
+[sub_resource type="BoxShape3D" id="FloorCol"]
+size = Vector3(120, 1, 120)
+
+[sub_resource type="StandardMaterial3D" id="FloorMat"]
+albedo_color = Color(0.3, 0.32, 0.38, 1)
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMat")
+size = Vector3(120, 1, 120)
+
+[sub_resource type="NavigationMesh" id="NavMesh"]
+vertices = PackedVector3Array(-59, 0.5, -59, -59, 0.5, 59, 59, 0.5, 59, 59, 0.5, -59)
+polygons = [PackedInt32Array(0, 1, 2), PackedInt32Array(0, 2, 3)]
+agent_radius = 0.5
+
+[node name="SqAudTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0.8, 0, -0.8, 0.6, 0, 10, 0)
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorCol")
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="."]
+navigation_mesh = SubResource("NavMesh")
+
+[node name="RunState" type="Node" parent="."]
+script = ExtResource("2_run")
+
+[node name="Heroes" type="Node3D" parent="."]
+
+[node name="Actors" type="Node3D" parent="."]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 0, 6, 14)
+current = true
+
+[node name="Audio" type="Node" parent="."]
+
+[node name="SquadAudioDirector" parent="Audio" instance=ExtResource("1_audio")]

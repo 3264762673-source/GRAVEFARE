@@ -1,0 +1,64 @@
+{
+  "schema": "d44-cutscene-audio-sources/1",
+  "task": "D-44-CG-AUDIO",
+  "note": "Runtime beds are CC0-1.0 audio-library recalls made through GameStudio audio_cli.py. The earlier Stable Audio 3 generated beds were rejected because the provider output licence was 'unknown'; their WAVs live only under tmp/d44_cgaudio/rejected_generated_unknown_license/ and are not in the game tree. No dialogue or speech is used.",
+  "bus": "Music",
+  "license_status": "known",
+  "output_license": {
+    "status": "known",
+    "license_code": "CC0-1.0",
+    "note": "Both runtime beds are audio-library items with license_code CC0-1.0 reported by the recall/fetch receipts; no generated (unknown-licence) bytes are shipped."
+  },
+  "beds": {
+    "intro_cg_bed": {
+      "file": "res://audio/cutscene/intro_cg_bed.wav",
+      "sha256": "3656d53aa5deb4a1fa1ba744150caab59a004aec0c539151e0e69e4ad8e2a4c7",
+      "bytes": 721806,
+      "duration_s": 8.18,
+      "channels": 1,
+      "sample_rate": 44100,
+      "peak_dbfs": -1.0,
+      "source": {
+        "provider": "audio_library",
+        "audio_id": "audio_3d6bf34b8b436bab60f43cd9ba15afe378043d6d3ec67584999ae40e161e9def",
+        "source_audio_id": 657539,
+        "name": "Dark Castle Entrance - Haunted Horror Ambience",
+        "author": "LilMati",
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+        "license_code": "CC0-1.0",
+        "license_status": "reported",
+        "url": "https://static-oss.neon-arcade.ai/playwave/audio/657539_dark_castle_entrance_haunted_horror_ambience.mp3",
+        "source_sha256": "3b1ea7864b640207d489830d0ac7465c39a03448fa6d65731ffcca4f514c01b9",
+        "recall_evidence": "docs/execution/D44-CG-AUDIO/evidence/d44_intro_recall2_recall_dispatch.json",
+        "fetch_evidence": "docs/execution/D44-CG-AUDIO/evidence/d44_intro_cc0_download_dispatch.json"
+      },
+      "processing": "ffmpeg trim 2.0-10.2 s -> process.py convert (mono 44.1 kHz, -1 dBFS peak, edge taper); no synthesis or external download",
+      "design_match": "low oppressive drone + deep sub-bass rumble + bowed metallic scrapes (closest CC0 match for the relay station / alien skittering brief)"
+    },
+    "boss_cg_bed": {
+      "file": "res://audio/cutscene/boss_cg_bed.wav",
+      "sha256": "cfd19aef059106f29fce09afc83a4df5a19958724cedee41b2dd38285e4f89cb",
+      "bytes": 722982,
+      "duration_s": 8.20,
+      "channels": 1,
+      "sample_rate": 44100,
+      "peak_dbfs": -1.0,
+      "source": {
+        "provider": "audio_library",
+        "audio_id": "audio_56de20cb949e9b2a3309331f77401c65d3f1841a3ca2a15476d1e0b024def537",
+        "source_audio_id": 251499,
+        "name": "Weird Dimension.wav",
+        "author": "staticpony1",
+        "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+        "license_code": "CC0-1.0",
+        "license_status": "reported",
+        "url": "https://static-oss.neon-arcade.ai/playwave/audio/251499_weird_dimension.mp3",
+        "source_sha256": "f0ac3e66f075ad69a573797c2b9adb80f93a79b87a24766e640468b69bdb9d88",
+        "recall_evidence": "docs/execution/D44-CG-AUDIO/evidence/d44_boss_recall2_recall_dispatch.json",
+        "fetch_evidence": "docs/execution/D44-CG-AUDIO/evidence/d44_boss_choir_cc0_download_dispatch.json"
+      },
+      "processing": "ffmpeg trim 2.0-10.2 s -> process.py convert (mono 44.1 kHz, -1 dBFS peak, edge taper); no synthesis or external download",
+      "design_match": "slow ethereal choir pad (wordless choral texture) as the witch/spire atmosphere; CC0 library has no single cue with choir + psychic pulse + spire wind"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://audio/sfx/sfx_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://audio/AudioDirector.tscn" id="2_dir"]
+
+[node name="SfxDemo" type="Node3D"]
+script = ExtResource("1_demo")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+current = true
+
+[node name="AudioDirector" parent="." instance=ExtResource("2_dir")]
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="UI"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 760.0
+offset_bottom = 520.0
+
+[node name="Label" type="Label" parent="UI/Panel"]
+layout_mode = 2
+text = "AUD-01 SFX demo"

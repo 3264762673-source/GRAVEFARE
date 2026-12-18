@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ENM-SCROLLER-C2/enm_scroller_c2.glb" id="1_model"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/ENM-SCROLLER-C2/enm_scroller_c2_anims.tres" id="2_anims"]
+[ext_resource type="Material" path="res://assets/models/ENM-SCROLLER-C4/c4_scroller_metal.tres" id="3_metal"]
+
+[node name="ScrollerC4" type="Node3D"]
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1.0588553, 0, -9.256807e-08, 0, 1.0588553, 0, 9.256807e-08, 0, -1.0588553, 0, 4.173739e-07, 0)
+
+[node name="char1" parent="Model/Armature/Skeleton3D"]
+surface_material_override/0 = ExtResource("3_metal")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("2_anims")
+autoplay = &"idle"
+
+[node name="HeadAnchorAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Spine"
+bone_idx = 3
+
+[node name="HeadAnchor" type="Marker3D" parent="Model/Armature/Skeleton3D/HeadAnchorAttach"]
+transform = Transform3D(94.214905, -4.442399, 4.7992187, 4.7992215, 94.04743, -7.1599116, -4.4423957, 7.386606, 94.04743, -1.9696236, 41.69777, 3.2749958)
+gizmo_extents = 0.15
+
+[node name="WeakpointMarkerAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Spine"
+bone_idx = 3
+
+[node name="WeakpointMarker" type="Marker3D" parent="Model/Armature/Skeleton3D/WeakpointMarkerAttach"]
+transform = Transform3D(94.214905, -4.442399, 4.7992187, 4.7992215, 94.04743, -7.1599116, -4.4423957, 7.386606, 94.04743, -1.6586571, 35.114456, 2.7579346)
+gizmo_extents = 0.15
+
+[node name="RightHandAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "RightHand"
+bone_idx = 15
+
+[node name="PhoneAnchor" type="Marker3D" parent="Model/Armature/Skeleton3D/RightHandAttach"]
+transform = Transform3D(94.441605, 0, 0, 0, 94.441605, 0, 0, 0, 94.441605, 0.06596539, 24.302322, 7.056409)
+gizmo_extents = 0.15
+
+[editable path="Model"]
+[editable path="Model/Armature/Skeleton3D"]

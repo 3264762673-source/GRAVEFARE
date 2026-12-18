@@ -1,0 +1,17 @@
+{
+  "ok": false,
+  "stage": "process",
+  "reason": "ffmpeg is required for convert",
+  "retryable": false,
+  "profile": "sa3/medium",
+  "task": "sfx",
+  "outputs": [],
+  "checks": [],
+  "warnings": [
+    "d47_streak_cue: no takes_prompt, fell back to canvas at 0.9s"
+  ],
+  "sources": {
+    "path": "/Users/kl/Documents/类似doom/audio/d47/d47_streak_cue/runs/9d1aef9746/generated/sources.json",
+    "sha256": "a9c12c50a6750044fc596926cb90a56d4318e04209826fe658ecf33c8b3ca4c3"
+  }
+}

@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="enamel"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ApronCable.tres" id="east"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ApronDoor.tres" id="west"]
+
+[node name="ArchiveApron" type="Node3D"]
+
+[node name="Cable" type="MeshInstance3D" parent="."]
+material_override = ExtResource("enamel")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 11.5
+visibility_range_end_margin = 1.2
+mesh = ExtResource("east")
+
+[node name="Door" type="MeshInstance3D" parent="."]
+material_override = ExtResource("enamel")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 11.2
+visibility_range_end_margin = 1.1
+mesh = ExtResource("west")

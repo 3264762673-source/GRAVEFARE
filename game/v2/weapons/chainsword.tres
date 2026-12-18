@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/data/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-CHAINSWORD/V2-CHAINSWORD.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"chainsword"
+display_name = "Rift-Toothed Chainblade"
+kind = 1
+slot = 1
+archetype = &""
+model_scene = ExtResource("2_model")
+idle_clip = &"idle_axe"
+action_clip = &"swing_axe"
+caliber = &""
+damage = 60.0
+weakpoint_multiplier = 1.0
+magazine_size = 0
+chamber = false
+start_magazine = 0
+execution_ammo = 0
+aim_fov_degrees = 64.0
+aim_time = 0.24
+swing_time = 0.42
+hit_time = 0.14
+melee_range = 2.8
+melee_arc_degrees = 55.0
+max_targets = 8
+melee_overkill = false
+calibration_time = 0.0
+cam_kick_pitch_degrees = 0.5
+cam_kick_yaw_degrees = 1.8
+cam_spring_stiffness = 190.0
+cam_spring_damping = 17.0
+continuous = false
+knockback = 0.0

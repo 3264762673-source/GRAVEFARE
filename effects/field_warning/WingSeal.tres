@@ -1,0 +1,10 @@
+[gd_resource type="QuadMesh" format=3]
+
+[ext_resource type="Shader" path="res://effects/field_warning/wing_seal.gdshader" id="1_seal"]
+
+[sub_resource type="ShaderMaterial" id="WingSeal"]
+shader = ExtResource("1_seal")
+
+[resource]
+material = SubResource("WingSeal")
+size = Vector2(0.35, 0.25)

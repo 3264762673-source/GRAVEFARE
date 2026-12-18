@@ -1,0 +1,192 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/hud/tutorial.gd" id="1_tutorial"]
+[ext_resource type="Script" path="res://game/hud/tutorial_skip_button.gd" id="2_skip"]
+[ext_resource type="Script" path="res://game/hud/hint_icon.gd" id="3_hint"]
+
+[node name="Tutorial" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 1
+mouse_filter = 2
+script = ExtResource("1_tutorial")
+
+[node name="Card" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 76.0
+offset_right = 300.0
+offset_bottom = 76.0
+grow_horizontal = 2
+grow_vertical = 1
+mouse_filter = 0
+
+[node name="Body" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="Card/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="StepLabel" type="Label" parent="Card/Body/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+text = "1 / 6"
+vertical_alignment = 1
+
+[node name="SkipButton" type="Button" parent="Card/Body/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(108, 44)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"SmallButton"
+text = "Skip (T)"
+script = ExtResource("2_skip")
+
+[node name="Main" type="HBoxContainer" parent="Card/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="IconFrame" type="PanelContainer" parent="Card/Body/Main"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="StepIcon" type="Control" parent="Card/Body/Main/IconFrame"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_hint")
+
+[node name="Text" type="VBoxContainer" parent="Card/Body/Main"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="TitleLabel" type="Label" parent="Card/Body/Main/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "Move / look"
+
+[node name="ActionLabel" type="Label" parent="Card/Body/Main/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+text = "Take a few steps · turn the view"
+
+[node name="KeyRow" type="HBoxContainer" parent="Card/Body/Main/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Key1" type="PanelContainer" parent="Card/Body/Main/Text/KeyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Key1Label" type="Label" parent="Card/Body/Main/Text/KeyRow/Key1"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "WASD"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Key2" type="PanelContainer" parent="Card/Body/Main/Text/KeyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Key2Label" type="Label" parent="Card/Body/Main/Text/KeyRow/Key2"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Mouse"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Key3" type="PanelContainer" parent="Card/Body/Main/Text/KeyRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Key3Label" type="Label" parent="Card/Body/Main/Text/KeyRow/Key3"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "F"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BodyLabel" type="Label" parent="Card/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Hits freeze · blood splash"
+autowrap_mode = 3
+
+[node name="GoalLabel" type="Label" parent="Card/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "开镜 ○ · 开火 ○"
+autowrap_mode = 3
+
+[node name="Progress" type="ProgressBar" parent="Card/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+mouse_filter = 2
+max_value = 6.0
+value = 1.0
+show_percentage = false
+
+[node name="HintRow" type="HBoxContainer" parent="Card/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="HintIcon" type="Control" parent="Card/Body/HintRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_hint")
+kind = &"warning"
+
+[node name="HintLabel" type="Label" parent="Card/Body/HintRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+text = "还没对准门 · 跟箭头再试"
+autowrap_mode = 3

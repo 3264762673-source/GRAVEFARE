@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://effects/greyline_dust/gate_dust.gdshader" id="1_gate"]
+[ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="2_swirl"]
+
+[resource]
+shader = ExtResource("1_gate")
+shader_parameter/eddies = ExtResource("2_swirl")

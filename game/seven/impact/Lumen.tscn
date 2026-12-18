@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/seven/impact/lumen.gd" id="1_lamp"]
+[ext_resource type="Shader" path="res://game/seven/harness/livery.gdshader" id="2_coat"]
+[ext_resource type="ArrayMesh" path="res://assets/models/Spanwatch/RelayLight.res" id="3_form"]
+[ext_resource type="Shader" path="res://effects/seven_strike/graze.gdshader" id="4_return"]
+[ext_resource type="Script" path="res://game/seven/impact/signal_spill.gd" id="5_spill"]
+
+[sub_resource type="SphereShape3D" id="Response"]
+radius = 0.082
+
+[sub_resource type="ShaderMaterial" id="Signal"]
+resource_local_to_scene = true
+shader = ExtResource("2_coat")
+shader_parameter/signal_energy = 1.3
+
+[sub_resource type="ShaderMaterial" id="Contact"]
+resource_local_to_scene = true
+shader = ExtResource("4_return")
+shader_parameter/gain = 0.0
+
+[sub_resource type="QuadMesh" id="Glow"]
+size = Vector2(0.66, 0.66)
+
+[node name="Lumen" type="CharacterBody3D"]
+visible = false
+collision_layer = 0
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("1_lamp")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+mesh = ExtResource("3_form")
+material_override = SubResource("Signal")
+cast_shadow = 0
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Response")
+
+[node name="Spill" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Glow")
+material_override = SubResource("Contact")
+script = ExtResource("5_spill")

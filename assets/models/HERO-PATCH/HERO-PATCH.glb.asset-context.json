@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "170883dc-3afb-5429-987f-8a27fb9407d8",
+  "asset_id": "HERO-PATCH",
+  "output": "/Users/kl/Documents/类似doom/assets/models/HERO-PATCH/HERO-PATCH.glb",
+  "base_revision": "b25fdc75-882a-4a16-b63d-2469ce188878",
+  "input_fingerprint": "765ec2bd64f2ea289ef1c51d33201693b67faf6e69a672b9f23640e680996ec1",
+  "asset_origin": "generated",
+  "state_version": 10,
+  "active_operation": "83ebaa9a-80d1-4808-8c66-d3ef5147faa9",
+  "binding_id": "ee92fa92-edce-4c94-ada2-b9f614a96829"
+}

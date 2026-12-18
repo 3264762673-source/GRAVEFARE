@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/yard/postmark.gd" id="1_drive"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/yard/Postmark.tres" id="2_stamp"]
+[ext_resource type="Shader" path="res://game/greyline/yard/postal_seal.gdshader" id="3_lacquer"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="4_tooth"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="5_knurl"]
+
+[sub_resource type="ShaderMaterial" id="PostalSeal"]
+resource_local_to_scene = true
+shader = ExtResource("3_lacquer")
+shader_parameter/tooth = ExtResource("4_tooth")
+shader_parameter/knurl = ExtResource("5_knurl")
+
+[node name="Postmark" type="MeshInstance3D"]
+script = ExtResource("1_drive")
+mesh = ExtResource("2_stamp")
+material_override = SubResource("PostalSeal")
+cast_shadow = 0

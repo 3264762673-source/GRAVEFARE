@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "f2e9a365-f7da-5f05-aa26-51b1bf664ee7",
+  "asset_id": "WPN-SQ-MACE",
+  "output": "/Users/kl/Documents/类似doom/assets/models/WPN-SQ-MACE/WPN-SQ-MACE.glb",
+  "base_revision": "681d623d-0757-4ff5-a2b3-972b8d1d8e31",
+  "input_fingerprint": "b818040661da765b1e6179b13681133eb524b7d71e33bf38d63b583ab1211fd8",
+  "asset_origin": "generated",
+  "state_version": 3,
+  "active_operation": null,
+  "binding_id": "d3bef149-92b0-4760-ab1c-216f8c65e2fa"
+}

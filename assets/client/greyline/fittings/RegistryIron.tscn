@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/Ledger.tres" id="ledger"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/Winders.tres" id="winders"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/Landing.tres" id="landing"]
+[ext_resource type="Shader" path="res://assets/client/greyline/fittings/fittings.gdshader" id="finish"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="tooth"]
+
+[sub_resource type="ShaderMaterial" id="VaultMetal"]
+shader = ExtResource("finish")
+shader_parameter/tooth = ExtResource("tooth")
+shader_parameter/skylight = 0.31
+shader_parameter/room_light = 0.203
+
+[node name="RegistryIron" type="Node3D"]
+
+[node name="Ledger" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("ledger")
+material_override = SubResource("VaultMetal")
+
+[node name="Winders" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("winders")
+material_override = SubResource("VaultMetal")
+
+[node name="Landing" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("landing")
+material_override = SubResource("VaultMetal")

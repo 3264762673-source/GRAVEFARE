@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/castle_top.res" id="1_8bw7o"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/castle_cliff.res" id="2_524d1"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map03_garden/chunks/meshes/castle_shape.res" id="3_1o0as"]
+
+[node name="Island_Castle" type="Node3D" unique_id=1596420652]
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=1723920987 groups=["scene_ground"]]
+mesh = ExtResource("1_8bw7o")
+
+[node name="Cliff" type="MeshInstance3D" parent="." unique_id=224821998 groups=["scene_surface"]]
+mesh = ExtResource("2_524d1")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=762870219]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=1120534125]
+shape = ExtResource("3_1o0as")

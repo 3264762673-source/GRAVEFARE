@@ -1,0 +1,204 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/v2/menu/v2_mission_select.gd" id="1_select"]
+[ext_resource type="Script" path="res://game/v2/menu/menu_banner.gd" id="2_banner"]
+
+[node name="V2MissionSelect" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_select")
+
+[node name="TitleBlock" type="VBoxContainer" parent="."]
+offset_left = 64.0
+offset_top = 80.0
+offset_right = 64.0
+offset_bottom = 80.0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="SelectTitle" type="Label" parent="TitleBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"V2Title"
+text = "Mission select"
+horizontal_alignment = 1
+
+[node name="SubtitleRow" type="HBoxContainer" parent="TitleBlock"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="RuleL" type="ColorRect" parent="TitleBlock/SubtitleRow"]
+custom_minimum_size = Vector2(24, 2)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.55, 0.11, 0.08, 1)
+
+[node name="SelectSubtitle" type="Label" parent="TitleBlock/SubtitleRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"V2Subtitle"
+text = "MISSION SELECT"
+
+[node name="RuleR" type="ColorRect" parent="TitleBlock/SubtitleRow"]
+custom_minimum_size = Vector2(24, 2)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+color = Color(0.55, 0.11, 0.08, 1)
+
+[node name="SelectArea" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -132.0
+offset_right = 600.0
+offset_bottom = 180.0
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SelectBanner" type="Control" parent="SelectArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_banner")
+banner_rect = Rect2(32, 9, 500, 58)
+
+[node name="List" type="VBoxContainer" parent="SelectArea"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 114.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Row1" type="HBoxContainer" parent="SelectArea/List"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Mission1" type="Button" parent="SelectArea/List/Row1"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 50)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+text = "1 · 钟楼断讯"
+alignment = 0
+
+[node name="Info1" type="Label" parent="SelectArea/List/Row1"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"V2Footer"
+text = "Not cleared"
+
+[node name="Row2" type="HBoxContainer" parent="SelectArea/List"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Mission2" type="Button" parent="SelectArea/List/Row2"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 50)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+text = "2 · 炉心截流"
+alignment = 0
+
+[node name="Info2" type="Label" parent="SelectArea/List/Row2"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"V2Footer"
+text = "Clear the previous mission to unlock"
+
+[node name="Row3" type="HBoxContainer" parent="SelectArea/List"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Mission3" type="Button" parent="SelectArea/List/Row3"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 50)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+text = "3 · 运棺铁轨"
+alignment = 0
+
+[node name="Info3" type="Label" parent="SelectArea/List/Row3"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"V2Footer"
+text = "Clear the previous mission to unlock"
+
+[node name="Row4" type="HBoxContainer" parent="SelectArea/List"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Mission4" type="Button" parent="SelectArea/List/Row4"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 50)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+text = "4 · 逆取圣芯"
+alignment = 0
+
+[node name="Info4" type="Label" parent="SelectArea/List/Row4"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"V2Footer"
+text = "Clear the previous mission to unlock"
+
+[node name="Row5" type="HBoxContainer" parent="SelectArea/List"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Mission5" type="Button" parent="SelectArea/List/Row5"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 50)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+text = "5 · 黎明撤离"
+alignment = 0
+
+[node name="Info5" type="Label" parent="SelectArea/List/Row5"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 4
+theme_type_variation = &"V2Footer"
+text = "Clear the previous mission to unlock"
+
+[node name="BackRow" type="HBoxContainer" parent="SelectArea/List"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="BackButton" type="Button" parent="SelectArea/List/BackRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 50)
+layout_mode = 2
+theme_type_variation = &"V2MenuItem"
+text = "Back"
+alignment = 0

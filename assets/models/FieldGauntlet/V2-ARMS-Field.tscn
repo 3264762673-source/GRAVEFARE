@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/seven/alloy/receiver.gd" id="40_room"]
+[ext_resource type="ShaderMaterial" path="res://game/seven/alloy/Liner.tres" id="41_Liner"]
+[ext_resource type="ShaderMaterial" path="res://game/seven/alloy/Cuff.tres" id="41_Cuff"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-ARMS/V2-ARMS.tscn" id="1_arms"]
+[ext_resource type="Script" path="res://game/induction/arm_motion.gd" id="2_motion"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldGauntlet/bracer.obj" id="3_brass"]
+[ext_resource type="Shader" path="res://assets/models/FieldGauntlet/enamel.gdshader" id="4_steel"]
+[ext_resource type="Script" path="res://game/induction/filigree/engraver.gd" id="5_relief"]
+
+[sub_resource type="ShaderMaterial" id="Bracer"]
+shader = ExtResource("4_steel")
+shader_parameter/enamel = Color(0.090, 0.275, 0.286, 1)
+shader_parameter/bronze = Color(0.74, 0.75, 0.725, 1)
+shader_parameter/ember = Color(0.42, 0.89, 1, 1)
+
+[node name="FieldArms" instance=ExtResource("1_arms")]
+
+[node name="Engraver" type="Node" parent="Model/Skeleton3D/HandR/GripR"]
+script = ExtResource("5_relief")
+
+[node name="Performance" type="SkeletonModifier3D" parent="Model/Skeleton3D"]
+script = ExtResource("2_motion")
+signal_plate = ExtResource("41_Cuff")
+
+[node name="Cuff" type="BoneAttachment3D" parent="Model/Skeleton3D"]
+bone_name = "arm_l"
+bone_idx = 4
+
+[node name="Sleeve" type="MeshInstance3D" parent="Model/Skeleton3D/Cuff"]
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("3_brass")
+material_override = SubResource("Bracer")
+
+[node name="RoomLight" type="Node" parent="."]
+script = ExtResource("40_room")
+recipients = Array[NodePath]([NodePath("../Model/Skeleton3D/Arms"), NodePath("../Model/Skeleton3D/Cuff/Sleeve")])
+replacements = Array[ShaderMaterial]([ExtResource("41_Liner"), ExtResource("41_Cuff")])
+
+[editable path="Model"]

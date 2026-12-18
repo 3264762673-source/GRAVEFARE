@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "782ac332-0807-503d-8044-97698289a694",
+  "asset_id": "V2-BRUTE",
+  "output": "/Users/kl/Documents/类似doom/assets/models/V2-BRUTE/V2-BRUTE.glb",
+  "base_revision": "b855facc-81fb-4e3b-9dfe-0c7594d2b966",
+  "input_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+  "asset_origin": "generated",
+  "state_version": 14,
+  "active_operation": null,
+  "binding_id": "cf024391-f0c8-4f9f-8c92-c7f81ecdd085"
+}

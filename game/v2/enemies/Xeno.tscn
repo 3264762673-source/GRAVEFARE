@@ -1,0 +1,97 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://game/v2/enemies/xeno.gd" id="1_xeno"]
+[ext_resource type="Resource" path="res://game/data/enemies/xeno.tres" id="2_data"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-XENO/V2-XENO.tscn" id="3_model"]
+[ext_resource type="PackedScene" path="res://game/v2/enemies/XenoCorpse.tscn" id="4_corpse"]
+[ext_resource type="Script" path="res://game/v2/enemies/xeno_strike_pose.gd" id="5_pose"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.38
+height = 1.7
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_head"]
+size = Vector3(0.5, 0.42, 0.45)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_torso"]
+size = Vector3(0.62, 1.3, 0.45)
+
+[sub_resource type="SphereMesh" id="EyeMesh"]
+radius = 0.028
+height = 0.056
+radial_segments = 8
+rings = 4
+
+[sub_resource type="StandardMaterial3D" id="EyeMat"]
+shading_mode = 0
+albedo_color = Color(1, 0.16, 0.06, 1)
+
+[node name="Xeno" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_xeno")
+data = ExtResource("2_data")
+ragdoll_scene = ExtResource("4_corpse")
+ammo_drop_chance = 0.0
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Model" parent="." instance=ExtResource("3_model")]
+
+[node name="StrikePose" type="SkeletonModifier3D" parent="Model/Model/Armature/Skeleton3D"]
+script = ExtResource("5_pose")
+
+[node name="EyeAttach" type="BoneAttachment3D" parent="Model/Model/Armature/Skeleton3D"]
+bone_name = "headfront"
+
+[node name="Eyes" type="Node3D" parent="Model/Model/Armature/Skeleton3D/EyeAttach"]
+
+[node name="EyeL" type="MeshInstance3D" parent="Model/Model/Armature/Skeleton3D/EyeAttach/Eyes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.05, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("EyeMesh")
+surface_material_override/0 = SubResource("EyeMat")
+
+[node name="EyeR" type="MeshInstance3D" parent="Model/Model/Armature/Skeleton3D/EyeAttach/Eyes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.02, 0)
+cast_shadow = 0
+mesh = SubResource("EyeMesh")
+surface_material_override/0 = SubResource("EyeMat")
+
+
+[node name="HeadHitbox" type="Area3D" parent="." groups=["weakpoint"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="HeadHitbox"]
+shape = SubResource("BoxShape3D_head")
+
+[node name="TorsoHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="TorsoHitbox"]
+shape = SubResource("BoxShape3D_torso")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 1.0
+radius = 0.45
+height = 1.7
+
+[node name="SilhouetteFill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.15)
+light_color = Color(1, 0.55, 0.35, 1)
+light_energy = 2.0
+light_specular = 0.4
+omni_range = 2.6
+light_cull_mask = 512
+
+[editable path="Model"]
+[editable path="Model/Model"]

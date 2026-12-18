@@ -1,0 +1,3083 @@
+{
+  "schema_version": 1,
+  "source_language": "en",
+  "messages": {
+    "sdk.cleaning_up_previous_match": {
+      "default": "Cleaning up the previous match…",
+      "translations": {
+        "zh": "正在清理旧局…",
+        "id": "Menyelesaikan sesi pertandingan sebelumnya…",
+        "fil": "Nililinis ang nakaraang laban…",
+        "ja": "前のマッチをクリーンアップしています…",
+        "fr": "Nettoyage de la partie précédente…",
+        "de": "Vorheriges Match wird bereinigt…",
+        "es": "Cerrando la partida anterior…",
+        "ko": "이전 매치를 정리하는 중…",
+        "zh-TW": "正在清理上一場對局…",
+        "pt": "Encerrando a partida anterior…",
+        "ru": "Завершается очистка предыдущего матча…",
+        "ar": "جارٍ إنهاء إجراءات المباراة السابقة…"
+      }
+    },
+    "sdk.connecting": {
+      "default": "Connecting…",
+      "translations": {
+        "zh": "连接中…",
+        "id": "Menghubungkan…",
+        "fil": "Kumokonekta…",
+        "ja": "接続中…",
+        "fr": "Connexion…",
+        "de": "Verbinden…",
+        "es": "Conectando…",
+        "ko": "연결 중…",
+        "zh-TW": "連線中…",
+        "pt": "Conectando…",
+        "ru": "Подключение…",
+        "ar": "جارٍ الاتصال..."
+      }
+    },
+    "sdk.cancel": {
+      "default": "Cancel",
+      "translations": {
+        "zh": "取消",
+        "id": "Batal",
+        "fil": "Kanselahin",
+        "ja": "キャンセル",
+        "fr": "Annuler",
+        "de": "Abbrechen",
+        "es": "Cancelar",
+        "ko": "취소",
+        "zh-TW": "取消",
+        "pt": "Cancelar",
+        "ru": "Отмена",
+        "ar": "إلغاء"
+      }
+    },
+    "sdk.connection_failed": {
+      "default": "Connection failed",
+      "translations": {
+        "zh": "连接失败",
+        "id": "Koneksi gagal",
+        "fil": "Nabigo ang koneksyon",
+        "ja": "接続失敗",
+        "fr": "Échec de la connexion",
+        "de": "Verbindung fehlgeschlagen",
+        "es": "Conexión fallida",
+        "ko": "연결 실패",
+        "zh-TW": "連線失敗",
+        "pt": "Falha na conexão",
+        "ru": "Сбой подключения",
+        "ar": "فشل الاتصال"
+      }
+    },
+    "sdk.starting_game": {
+      "default": "Starting game…",
+      "translations": {
+        "zh": "正在启动游戏…",
+        "id": "Memulai permainan…",
+        "fil": "Sinusimulan ang laro…",
+        "ja": "ゲーム開始中…",
+        "fr": "Démarrage du jeu…",
+        "de": "Spiel wird gestartet…",
+        "es": "Iniciando juego…",
+        "ko": "게임 시작 중…",
+        "zh-TW": "正在啟動遊戲…",
+        "pt": "Iniciando jogo…",
+        "ru": "Запуск игры…",
+        "ar": "جارٍ بدء اللعبة..."
+      }
+    },
+    "sdk.server": {
+      "default": "Server",
+      "translations": {
+        "zh": "服务器",
+        "id": "Server",
+        "fil": "Server",
+        "ja": "サーバー",
+        "fr": "Serveur",
+        "de": "Server",
+        "es": "Servidor",
+        "ko": "서버",
+        "zh-TW": "伺服器",
+        "pt": "Servidor",
+        "ru": "Сервер",
+        "ar": "خادم"
+      }
+    },
+    "sdk.room": {
+      "default": "Room",
+      "translations": {
+        "zh": "房间",
+        "id": "Ruangan",
+        "fil": "Silid",
+        "ja": "ルーム",
+        "fr": "Salle",
+        "de": "Raum",
+        "es": "Sala",
+        "ko": "방",
+        "zh-TW": "房間",
+        "pt": "Sala",
+        "ru": "Комната",
+        "ar": "غرفة"
+      }
+    },
+    "sdk.run": {
+      "default": "Run",
+      "translations": {
+        "zh": "运行",
+        "id": "Jalankan",
+        "fil": "Patakbuhin",
+        "ja": "実行",
+        "fr": "Exécuter",
+        "de": "Ausführen",
+        "es": "Ejecutar",
+        "ko": "달리기",
+        "zh-TW": "跑步",
+        "pt": "Correr",
+        "ru": "Бежать",
+        "ar": "ركض"
+      }
+    },
+    "sdk.world": {
+      "default": "World",
+      "translations": {
+        "zh": "世界",
+        "id": "Dunia",
+        "fil": "Mundo",
+        "ja": "ワールド",
+        "fr": "Monde",
+        "de": "Welt",
+        "es": "Mundo",
+        "ko": "월드",
+        "zh-TW": "世界",
+        "pt": "Mundo",
+        "ru": "Мир",
+        "ar": "عالم"
+      }
+    },
+    "sdk.map": {
+      "default": "Map",
+      "translations": {
+        "zh": "地图",
+        "id": "Peta",
+        "fil": "Mapa",
+        "ja": "マップ",
+        "fr": "Carte",
+        "de": "Karte",
+        "es": "Mapa",
+        "ko": "맵",
+        "zh-TW": "地圖",
+        "pt": "Mapa",
+        "ru": "Карта",
+        "ar": "خريطة"
+      }
+    },
+    "sdk.message": {
+      "default": "Message",
+      "translations": {
+        "zh": "消息",
+        "id": "Pesan",
+        "fil": "Mensahe",
+        "ja": "メッセージ",
+        "fr": "Message",
+        "de": "Nachricht",
+        "es": "Mensaje",
+        "ko": "메시지",
+        "zh-TW": "訊息",
+        "pt": "Mensagem",
+        "ru": "Сообщение",
+        "ar": "رسالة"
+      }
+    },
+    "sdk.send": {
+      "default": "Send",
+      "translations": {
+        "zh": "发送",
+        "id": "Kirim",
+        "fil": "Ipadala",
+        "ja": "送信",
+        "fr": "Envoyer",
+        "de": "Senden",
+        "es": "Enviar",
+        "ko": "보내기",
+        "zh-TW": "傳送",
+        "pt": "Enviar",
+        "ru": "Отправить",
+        "ar": "إرسال"
+      }
+    },
+    "sdk.sending": {
+      "default": "Sending...",
+      "translations": {
+        "zh": "正在发送...",
+        "id": "Mengirim...",
+        "fil": "Nagpapadala...",
+        "ja": "送信中...",
+        "fr": "Envoi en cours...",
+        "de": "Senden...",
+        "es": "Enviando...",
+        "ko": "전송 중...",
+        "zh-TW": "正在傳送...",
+        "pt": "Enviando...",
+        "ru": "Отправка...",
+        "ar": "جارٍ الإرسال..."
+      }
+    },
+    "sdk.this_chat_scope_is_unavailable": {
+      "default": "This chat scope is unavailable",
+      "translations": {
+        "zh": "此聊天范围不可用",
+        "id": "Lingkup obrolan ini tidak tersedia",
+        "fil": "Hindi available ang chat scope na ito",
+        "ja": "このチャットスコープは利用できません",
+        "fr": "Cette portée de chat n'est pas disponible",
+        "de": "Dieser Chat-Bereich ist nicht verfügbar",
+        "es": "Este ámbito de chat no está disponible",
+        "ko": "이 채팅 범위는 사용할 수 없습니다",
+        "zh-TW": "此聊天範圍無法使用",
+        "pt": "Este escopo de chat está indisponível",
+        "ru": "Этот чат недоступен",
+        "ar": "نطاق الدردشة هذا غير متاح"
+      }
+    },
+    "sdk.system": {
+      "default": "System",
+      "translations": {
+        "zh": "系统",
+        "id": "Sistem",
+        "fil": "Sistema",
+        "ja": "システム",
+        "fr": "Système",
+        "de": "System",
+        "es": "Sistema",
+        "ko": "시스템",
+        "zh-TW": "系統",
+        "pt": "Sistema",
+        "ru": "Система",
+        "ar": "النظام"
+      }
+    },
+    "sdk.history_could_not_be_loaded_live_chat_is_still_available": {
+      "default": "History could not be loaded; live chat is still available",
+      "translations": {
+        "zh": "无法加载历史记录；实时聊天仍然可用",
+        "id": "Riwayat tidak dapat dimuat; obrolan langsung masih tersedia",
+        "fil": "Hindi ma-load ang history; available pa rin ang live chat",
+        "ja": "履歴を読み込めませんでした。ライブチャットは引き続き利用可能です",
+        "fr": "L'historique n'a pas pu être chargé ; le chat en direct est toujours disponible",
+        "de": "Verlauf konnte nicht geladen werden; Live-Chat ist weiterhin verfügbar",
+        "es": "No se pudo cargar el historial; el chat en vivo sigue disponible",
+        "ko": "기록을 불러올 수 없습니다. 실시간 채팅은 여전히 가능합니다",
+        "zh-TW": "無法載入歷史記錄；即時聊天仍可使用",
+        "pt": "O histórico não pôde ser carregado; o chat ao vivo ainda está disponível",
+        "ru": "Не удалось загрузить историю; живой чат по-прежнему доступен",
+        "ar": "تعذر تحميل السجل؛ الدردشة المباشرة لا تزال متاحة"
+      }
+    },
+    "sdk.settings": {
+      "default": "Settings",
+      "translations": {
+        "zh": "设置",
+        "id": "Pengaturan",
+        "fil": "Mga Setting",
+        "ja": "設定",
+        "fr": "Paramètres",
+        "de": "Einstellungen",
+        "es": "Ajustes",
+        "ko": "설정",
+        "zh-TW": "設定",
+        "pt": "Configurações",
+        "ru": "Настройки",
+        "ar": "الإعدادات"
+      }
+    },
+    "sdk.close": {
+      "default": "Close",
+      "translations": {
+        "zh": "关闭",
+        "id": "Tutup",
+        "fil": "Isara",
+        "ja": "閉じる",
+        "fr": "Fermer",
+        "de": "Schließen",
+        "es": "Cerrar",
+        "ko": "닫기",
+        "zh-TW": "關閉",
+        "pt": "Fechar",
+        "ru": "Закрыть",
+        "ar": "إغلاق"
+      }
+    },
+    "sdk.restore_defaults": {
+      "default": "Restore defaults",
+      "translations": {
+        "zh": "恢复默认设置",
+        "id": "Pulihkan default",
+        "fil": "Ibalik sa default",
+        "ja": "デフォルトに戻す",
+        "fr": "Restaurer les valeurs par défaut",
+        "de": "Standard wiederherstellen",
+        "es": "Restaurar valores predeterminados",
+        "ko": "기본값 복원",
+        "zh-TW": "恢復預設值",
+        "pt": "Restaurar padrões",
+        "ru": "Восстановить значения по умолчанию",
+        "ar": "استعادة الافتراضيات"
+      }
+    },
+    "sdk.audio": {
+      "default": "Audio",
+      "translations": {
+        "zh": "音频",
+        "id": "Audio",
+        "fil": "Audio",
+        "ja": "オーディオ",
+        "fr": "Audio",
+        "de": "Audio",
+        "es": "Audio",
+        "ko": "오디오",
+        "zh-TW": "音訊",
+        "pt": "Áudio",
+        "ru": "Аудио",
+        "ar": "صوت"
+      }
+    },
+    "sdk.controls": {
+      "default": "Controls",
+      "translations": {
+        "zh": "控制",
+        "id": "Kontrol",
+        "fil": "Mga Kontrol",
+        "ja": "コントロール",
+        "fr": "Commandes",
+        "de": "Steuerung",
+        "es": "Controles",
+        "ko": "컨트롤",
+        "zh-TW": "控制",
+        "pt": "Controles",
+        "ru": "Управление",
+        "ar": "عناصر التحكم"
+      }
+    },
+    "sdk.other_controls": {
+      "default": "Other controls",
+      "translations": {
+        "zh": "其他控制",
+        "id": "Kontrol lain",
+        "fil": "Iba pang kontrol",
+        "ja": "その他の操作",
+        "fr": "Autres commandes",
+        "de": "Weitere Steuerelemente",
+        "es": "Otros controles",
+        "ko": "기타 컨트롤",
+        "zh-TW": "其他控制",
+        "pt": "Outros controles",
+        "ru": "Другие элементы управления",
+        "ar": "عناصر تحكم أخرى"
+      }
+    },
+    "sdk.press_a_key_for_s_esc_cancels": {
+      "default": "Press a key for %s (Esc cancels)",
+      "translations": {
+        "zh": "按下 %s 的按键 (Esc 取消)",
+        "id": "Tekan tombol untuk %s (Esc membatalkan)",
+        "fil": "Pindutin ang isang key para sa %s (Kinakansela ng Esc)",
+        "ja": "%s のキーを押してください (Esc でキャンセル)",
+        "fr": "Appuyez sur une touche pour %s (Échap annule)",
+        "de": "Taste für %s drücken (Esc bricht ab)",
+        "es": "Pulsa una tecla para %s (Esc cancela)",
+        "ko": "%s에 대한 키를 누르세요 (Esc로 취소)",
+        "zh-TW": "按下 %s 的按鍵 (Esc 取消)",
+        "pt": "Pressione uma tecla para %s (Esc cancela)",
+        "ru": "Нажмите клавишу для %s (Esc отменяет)",
+        "ar": "اضغط مفتاحًا لـ %s (Esc للإلغاء)"
+      }
+    },
+    "sdk.mute": {
+      "default": "Mute",
+      "translations": {
+        "zh": "静音",
+        "id": "Bisukan",
+        "fil": "I-mute",
+        "ja": "ミュート",
+        "fr": "Muet",
+        "de": "Stummschalten",
+        "es": "Silenciar",
+        "ko": "음소거",
+        "zh-TW": "靜音",
+        "pt": "Silenciar",
+        "ru": "Отключить звук",
+        "ar": "كتم الصوت"
+      }
+    },
+    "sdk.reset": {
+      "default": "Reset",
+      "translations": {
+        "zh": "重置",
+        "id": "Atur ulang",
+        "fil": "I-reset",
+        "ja": "リセット",
+        "fr": "Réinitialiser",
+        "de": "Zurücksetzen",
+        "es": "Restablecer",
+        "ko": "초기화",
+        "zh-TW": "重設",
+        "pt": "Redefinir",
+        "ru": "Сброс",
+        "ar": "إعادة تعيين"
+      }
+    },
+    "sdk.game_id_is_missing_or_invalid_changes_will_not_be_saved": {
+      "default": "Game ID is missing or invalid; changes will not be saved.",
+      "translations": {
+        "zh": "游戏 ID 缺失或无效；更改将不会保存。",
+        "id": "ID game hilang atau tidak valid; perubahan tidak akan disimpan.",
+        "fil": "Nawawala o hindi wasto ang Game ID; hindi mase-save ang mga pagbabago.",
+        "ja": "ゲームIDが見つからないか無効です。変更は保存されません。",
+        "fr": "L'ID du jeu est manquant ou invalide ; les modifications ne seront pas enregistrées.",
+        "de": "Die Spiel-ID fehlt oder ist ungültig; Änderungen werden nicht gespeichert.",
+        "es": "El ID del juego falta o no es válido; los cambios no se guardarán.",
+        "ko": "게임 ID가 없거나 유효하지 않습니다. 변경 사항이 저장되지 않습니다.",
+        "zh-TW": "遊戲 ID 遺失或無效；變更將不會儲存。",
+        "pt": "O ID do jogo está ausente ou é inválido; as alterações não serão salvas.",
+        "ru": "Идентификатор игры отсутствует или недействителен; изменения не будут сохранены.",
+        "ar": "معرّف اللعبة مفقود أو غير صالح؛ لن يتم حفظ التغييرات."
+      }
+    },
+    "sdk.preferences_could_not_be_read_defaults_are_active": {
+      "default": "Preferences could not be read; defaults are active.",
+      "translations": {
+        "zh": "无法读取偏好设置；已启用默认设置。",
+        "id": "Preferensi tidak dapat dibaca; pengaturan default aktif.",
+        "fil": "Hindi mabasa ang mga kagustuhan; aktibo ang mga default.",
+        "ja": "環境設定を読み取れませんでした。デフォルトが有効です。",
+        "fr": "Les préférences n'ont pas pu être lues ; les paramètres par défaut sont actifs.",
+        "de": "Einstellungen konnten nicht gelesen werden; Standardeinstellungen sind aktiv.",
+        "es": "No se pudieron leer las preferencias; los valores predeterminados están activos.",
+        "ko": "환경설정을 읽을 수 없습니다. 기본값이 활성화됩니다.",
+        "zh-TW": "無法讀取偏好設定；已啟用預設值。",
+        "pt": "As preferências não puderam ser lidas; os padrões estão ativos.",
+        "ru": "Не удалось прочитать настройки; используются значения по умолчанию.",
+        "ar": "تعذر قراءة التفضيلات؛ الإعدادات الافتراضية نشطة."
+      }
+    },
+    "sdk.preferences_are_from_a_newer_version_changes_will_not_be_saved": {
+      "default": "Preferences are from a newer version; changes will not be saved.",
+      "translations": {
+        "zh": "偏好设置来自较新版本；更改将不会保存。",
+        "id": "Preferensi berasal dari versi yang lebih baru; perubahan tidak akan disimpan.",
+        "fil": "Ang mga kagustuhan ay mula sa mas bagong bersyon; hindi mase-save ang mga pagbabago.",
+        "ja": "環境設定は新しいバージョンからのものです。変更は保存されません。",
+        "fr": "Les préférences proviennent d'une version plus récente ; les modifications ne seront pas enregistrées.",
+        "de": "Die Einstellungen stammen von einer neueren Version; Änderungen werden nicht gespeichert.",
+        "es": "Las preferencias son de una versión más reciente; los cambios no se guardarán.",
+        "ko": "환경설정이 최신 버전에서 가져온 것입니다. 변경 사항이 저장되지 않습니다.",
+        "zh-TW": "偏好設定來自較新版本；變更將不會儲存。",
+        "pt": "As preferências são de uma versão mais recente; as alterações não serão salvas.",
+        "ru": "Настройки из более новой версии; изменения не будут сохранены.",
+        "ar": "التفضيلات من إصدار أحدث؛ لن يتم حفظ التغييرات."
+      }
+    },
+    "sdk.preferences_format_is_invalid_defaults_are_active": {
+      "default": "Preferences format is invalid; defaults are active.",
+      "translations": {
+        "zh": "偏好设置格式无效；已启用默认设置。",
+        "id": "Format preferensi tidak valid; pengaturan default aktif.",
+        "fil": "Hindi wasto ang format ng mga kagustuhan; aktibo ang mga default.",
+        "ja": "環境設定の形式が無効です。デフォルトが有効です。",
+        "fr": "Le format des préférences est invalide ; les paramètres par défaut sont actifs.",
+        "de": "Das Einstellungsformat ist ungültig; Standardeinstellungen sind aktiv.",
+        "es": "El formato de las preferencias no es válido; los valores predeterminados están activos.",
+        "ko": "환경설정 형식이 유효하지 않습니다. 기본값이 활성화됩니다.",
+        "zh-TW": "偏好設定格式無效；已啟用預設值。",
+        "pt": "O formato das preferências é inválido; os padrões estão ativos.",
+        "ru": "Формат настроек недействителен; используются значения по умолчанию.",
+        "ar": "تنسيق التفضيلات غير صالح؛ الإعدادات الافتراضية نشطة."
+      }
+    },
+    "sdk.this_action_changed_its_primary_key_cannot_be_edited": {
+      "default": "This action changed; its primary key cannot be edited.",
+      "translations": {
+        "zh": "此操作已更改；其主键无法编辑。",
+        "id": "Tindakan ini berubah; kunci utamanya tidak dapat diedit.",
+        "fil": "Nagbago ang aksyon na ito; hindi mai-edit ang pangunahing key nito.",
+        "ja": "このアクションは変更されました。そのプライマリキーは編集できません。",
+        "fr": "Cette action a changé ; sa clé primaire ne peut pas être modifiée.",
+        "de": "Diese Aktion wurde geändert; ihr Primärschlüssel kann nicht bearbeitet werden.",
+        "es": "Esta acción ha cambiado; su clave principal no se puede editar.",
+        "ko": "이 동작이 변경되었습니다. 기본 키는 편집할 수 없습니다.",
+        "zh-TW": "此動作已變更；其主鍵無法編輯。",
+        "pt": "Esta ação foi alterada; sua chave primária não pode ser editada.",
+        "ru": "Это действие изменилось; его основной ключ нельзя редактировать.",
+        "ar": "تم تغيير هذا الإجراء؛ لا يمكن تعديل مفتاحه الأساسي."
+      }
+    },
+    "sdk.that_key_is_already_used_by_another_gameplay_action": {
+      "default": "That key is already used by another gameplay action.",
+      "translations": {
+        "zh": "该按键已被其他游戏操作使用。",
+        "id": "Tombol itu sudah digunakan oleh tindakan gameplay lain.",
+        "fil": "Ginagamit na ang key na iyan ng isa pang aksyon sa gameplay.",
+        "ja": "そのキーはすでに他のゲームプレイアクションで使用されています。",
+        "fr": "Cette touche est déjà utilisée par une autre action de jeu.",
+        "de": "Diese Taste wird bereits von einer anderen Gameplay-Aktion verwendet.",
+        "es": "Esa tecla ya está siendo utilizada por otra acción de juego.",
+        "ko": "해당 키는 이미 다른 게임 플레이 동작에서 사용 중입니다.",
+        "zh-TW": "該按鍵已被其他遊戲操作使用。",
+        "pt": "Essa tecla já está sendo usada por outra ação de jogo.",
+        "ru": "Эта клавиша уже используется другим игровым действием.",
+        "ar": "هذا المفتاح مستخدم بالفعل من قبل إجراء لعب آخر."
+      }
+    },
+    "sdk.a_default_key_is_already_used_by_another_gameplay_action": {
+      "default": "A default key is already used by another gameplay action.",
+      "translations": {
+        "zh": "默认按键已被其他游戏操作占用。",
+        "id": "Kunci default sudah digunakan oleh aksi gameplay lain.",
+        "fil": "Ang isang default na key ay ginagamit na ng ibang aksyon sa gameplay.",
+        "ja": "デフォルトキーはすでに他のゲームプレイアクションで使用されています。",
+        "fr": "Une touche par défaut est déjà utilisée par une autre action de jeu.",
+        "de": "Eine Standardtaste wird bereits von einer anderen Gameplay-Aktion verwendet.",
+        "es": "Una tecla predeterminada ya está siendo utilizada por otra acción de juego.",
+        "ko": "기본 키가 이미 다른 게임 플레이 동작에서 사용 중입니다.",
+        "zh-TW": "預設按鍵已被其他遊戲操作使用。",
+        "pt": "Uma tecla padrão já está sendo usada por outra ação de jogo.",
+        "ru": "Клавиша по умолчанию уже используется другим игровым действием.",
+        "ar": "مفتاح افتراضي مستخدم بالفعل من قبل إجراء لعب آخر."
+      }
+    },
+    "sdk.conflicting_saved_keys_were_ignored": {
+      "default": "Conflicting saved keys were ignored.",
+      "translations": {
+        "zh": "冲突的已保存按键已被忽略。",
+        "id": "Kunci tersimpan yang bertentangan diabaikan.",
+        "fil": "Ang magkasalungat na naka-save na key ay hindi pinansin.",
+        "ja": "競合する保存済みキーは無視されました。",
+        "fr": "Les touches enregistrées en conflit ont été ignorées.",
+        "de": "Konfliktierende gespeicherte Tasten wurden ignoriert.",
+        "es": "Las teclas guardadas en conflicto fueron ignoradas.",
+        "ko": "충돌하는 저장된 키는 무시되었습니다.",
+        "zh-TW": "衝突的已儲存按鍵已忽略。",
+        "pt": "Chaves salvas conflitantes foram ignoradas.",
+        "ru": "Конфликтующие сохраненные ключи были проигнорированы.",
+        "ar": "تم تجاهل المفاتيح المحفوظة المتعارضة."
+      }
+    },
+    "sdk.preferences_could_not_be_saved": {
+      "default": "Preferences could not be saved.",
+      "translations": {
+        "zh": "偏好设置无法保存。",
+        "id": "Preferensi tidak dapat disimpan.",
+        "fil": "Hindi na-save ang mga kagustuhan.",
+        "ja": "設定を保存できませんでした。",
+        "fr": "Les préférences n'ont pas pu être enregistrées.",
+        "de": "Einstellungen konnten nicht gespeichert werden.",
+        "es": "No se pudieron guardar las preferencias.",
+        "ko": "환경설정을 저장할 수 없습니다.",
+        "zh-TW": "偏好設定無法儲存。",
+        "pt": "As preferências não puderam ser salvas.",
+        "ru": "Не удалось сохранить настройки.",
+        "ar": "تعذر حفظ التفضيلات."
+      }
+    },
+    "sdk.visible_to_room_members": {
+      "default": "Visible to room members",
+      "translations": {
+        "zh": "对房间成员可见",
+        "id": "Terlihat oleh anggota ruangan",
+        "fil": "Nakikita ng mga miyembro ng silid",
+        "ja": "ルームメンバーに表示",
+        "fr": "Visible par les membres de la salle",
+        "de": "Für Raummitglieder sichtbar",
+        "es": "Visible para los miembros de la sala",
+        "ko": "방 구성원에게 표시",
+        "zh-TW": "對房間成員可見",
+        "pt": "Visível para membros da sala",
+        "ru": "Видно участникам комнаты",
+        "ar": "مرئي لأعضاء الغرفة"
+      }
+    },
+    "sdk.available_after_joining_a_room": {
+      "default": "Available after joining a room",
+      "translations": {
+        "zh": "加入房间后可用",
+        "id": "Tersedia setelah bergabung dengan ruangan",
+        "fil": "Magagamit pagkatapos sumali sa isang silid",
+        "ja": "ルーム参加後に利用可能",
+        "fr": "Disponible après avoir rejoint une salle",
+        "de": "Nach Betreten eines Raumes verfügbar",
+        "es": "Disponible después de unirse a una sala",
+        "ko": "방에 참가한 후 사용 가능",
+        "zh-TW": "加入房間後可用",
+        "pt": "Disponível após entrar em uma sala",
+        "ru": "Доступно после входа в комнату",
+        "ar": "متاح بعد الانضمام إلى غرفة"
+      }
+    },
+    "sdk.lobby_channel": {
+      "default": "Lobby Channel",
+      "translations": {
+        "zh": "大厅频道",
+        "id": "Saluran Lobi",
+        "fil": "Channel ng Lobby",
+        "ja": "ロビーチャンネル",
+        "fr": "Canal du salon",
+        "de": "Lobby-Kanal",
+        "es": "Canal del lobby",
+        "ko": "로비 채널",
+        "zh-TW": "大廳頻道",
+        "pt": "Canal do Lobby",
+        "ru": "Канал лобби",
+        "ar": "قناة الردهة"
+      }
+    },
+    "sdk.world_channel": {
+      "default": "World Channel",
+      "translations": {
+        "zh": "世界频道",
+        "id": "Saluran Dunia",
+        "fil": "Channel ng Mundo",
+        "ja": "ワールドチャンネル",
+        "fr": "Canal mondial",
+        "de": "Welt-Kanal",
+        "es": "Canal mundial",
+        "ko": "월드 채널",
+        "zh-TW": "世界頻道",
+        "pt": "Canal Mundial",
+        "ru": "Мировой канал",
+        "ar": "قناة العالم"
+      }
+    },
+    "sdk.room_channel": {
+      "default": "Room Channel",
+      "translations": {
+        "zh": "房间频道",
+        "id": "Saluran Ruangan",
+        "fil": "Channel ng Silid",
+        "ja": "ルームチャンネル",
+        "fr": "Canal de la salle",
+        "de": "Raum-Kanal",
+        "es": "Canal de la sala",
+        "ko": "방 채널",
+        "zh-TW": "房間頻道",
+        "pt": "Canal da Sala",
+        "ru": "Канал комнаты",
+        "ar": "قناة الغرفة"
+      }
+    },
+    "sdk.chat": {
+      "default": "Chat",
+      "translations": {
+        "zh": "聊天",
+        "id": "Obrolan",
+        "fil": "Chat",
+        "ja": "チャット",
+        "fr": "Discussion",
+        "de": "Chat",
+        "es": "Chat",
+        "ko": "채팅",
+        "zh-TW": "聊天",
+        "pt": "Bate-papo",
+        "ru": "Чат",
+        "ar": "الدردشة"
+      }
+    },
+    "sdk.current_chat_channel": {
+      "default": "Current chat channel",
+      "translations": {
+        "zh": "当前聊天频道",
+        "id": "Saluran obrolan saat ini",
+        "fil": "Kasalukuyang channel ng chat",
+        "ja": "現在のチャットチャンネル",
+        "fr": "Canal de discussion actuel",
+        "de": "Aktueller Chat-Kanal",
+        "es": "Canal de chat actual",
+        "ko": "현재 채팅 채널",
+        "zh-TW": "目前聊天頻道",
+        "pt": "Canal de bate-papo atual",
+        "ru": "Текущий канал чата",
+        "ar": "قناة الدردشة الحالية"
+      }
+    },
+    "sdk.close_chat": {
+      "default": "Close chat",
+      "translations": {
+        "zh": "关闭聊天",
+        "id": "Tutup obrolan",
+        "fil": "Isara ang chat",
+        "ja": "チャットを閉じる",
+        "fr": "Fermer le chat",
+        "de": "Chat schließen",
+        "es": "Cerrar chat",
+        "ko": "채팅 닫기",
+        "zh-TW": "關閉聊天",
+        "pt": "Fechar bate-papo",
+        "ru": "Закрыть чат",
+        "ar": "إغلاق الدردشة"
+      }
+    },
+    "sdk.visible_to_all_players_in_this_game": {
+      "default": "Visible to all players in this game",
+      "translations": {
+        "zh": "对此游戏中的所有玩家可见",
+        "id": "Terlihat oleh semua pemain dalam game ini",
+        "fil": "Nakikita ng lahat ng manlalaro sa larong ito",
+        "ja": "このゲームのすべてのプレイヤーに表示",
+        "fr": "Visible par tous les joueurs de cette partie",
+        "de": "Für alle Spieler in diesem Spiel sichtbar",
+        "es": "Visible para todos los jugadores en este juego",
+        "ko": "이 게임의 모든 플레이어에게 표시",
+        "zh-TW": "對此遊戲中的所有玩家可見",
+        "pt": "Visível para todos os jogadores neste jogo",
+        "ru": "Видно всем игрокам в этой игре",
+        "ar": "مرئي لجميع اللاعبين في هذه اللعبة"
+      }
+    },
+    "sdk.no_messages_yet": {
+      "default": "No messages yet",
+      "translations": {
+        "zh": "暂无消息",
+        "id": "Belum ada pesan",
+        "fil": "Wala pang mensahe",
+        "ja": "まだメッセージはありません",
+        "fr": "Aucun message pour l'instant",
+        "de": "Noch keine Nachrichten",
+        "es": "Aún no hay mensajes",
+        "ko": "아직 메시지가 없습니다.",
+        "zh-TW": "暫無訊息",
+        "pt": "Nenhuma mensagem ainda",
+        "ru": "Пока нет сообщений",
+        "ar": "لا توجد رسائل بعد"
+      }
+    },
+    "sdk.send_message": {
+      "default": "Send message",
+      "translations": {
+        "zh": "发送消息",
+        "id": "Kirim pesan",
+        "fil": "Magpadala ng mensahe",
+        "ja": "メッセージを送信",
+        "fr": "Envoyer le message",
+        "de": "Nachricht senden",
+        "es": "Enviar mensaje",
+        "ko": "메시지 보내기",
+        "zh-TW": "傳送訊息",
+        "pt": "Enviar mensagem",
+        "ru": "Отправить сообщение",
+        "ar": "إرسال رسالة"
+      }
+    },
+    "sdk.sending_ceafde": {
+      "default": "Sending",
+      "translations": {
+        "zh": "正在发送",
+        "id": "Mengirim",
+        "fil": "Nagpapadala",
+        "ja": "送信中",
+        "fr": "Envoi en cours",
+        "de": "Senden",
+        "es": "Enviando",
+        "ko": "전송 중",
+        "zh-TW": "正在傳送",
+        "pt": "Enviando",
+        "ru": "Отправка",
+        "ar": "جارٍ الإرسال"
+      }
+    },
+    "sdk.message_cannot_be_empty": {
+      "default": "Message cannot be empty",
+      "translations": {
+        "zh": "消息不能为空",
+        "id": "Pesan tidak boleh kosong",
+        "fil": "Hindi maaaring walang laman ang mensahe",
+        "ja": "メッセージは空にできません",
+        "fr": "Le message ne peut pas être vide",
+        "de": "Nachricht darf nicht leer sein",
+        "es": "El mensaje no puede estar vacío",
+        "ko": "메시지는 비워둘 수 없습니다.",
+        "zh-TW": "訊息不能為空",
+        "pt": "A mensagem não pode estar vazia",
+        "ru": "Сообщение не может быть пустым",
+        "ar": "لا يمكن أن تكون الرسالة فارغة"
+      }
+    },
+    "sdk.you": {
+      "default": "You · ",
+      "translations": {
+        "zh": "你 · ",
+        "id": "Anda · ",
+        "fil": "Ikaw · ",
+        "ja": "あなた · ",
+        "fr": "Vous · ",
+        "de": "Du · ",
+        "es": "Tú · ",
+        "ko": "나 · ",
+        "zh-TW": "您 · ",
+        "pt": "Você · ",
+        "ru": "Вы · ",
+        "ar": "أنت · "
+      }
+    },
+    "sdk.game_parameters": {
+      "default": "Game parameters",
+      "translations": {
+        "zh": "游戏参数",
+        "id": "Parameter game",
+        "fil": "Mga parameter ng laro",
+        "ja": "ゲームパラメータ",
+        "fr": "Paramètres du jeu",
+        "de": "Spielparameter",
+        "es": "Parámetros del juego",
+        "ko": "게임 매개변수",
+        "zh-TW": "遊戲參數",
+        "pt": "Parâmetros do jogo",
+        "ru": "Параметры игры",
+        "ar": "معلمات اللعبة"
+      }
+    },
+    "sdk.game_parameters_all_instances_using_this_contract": {
+      "default": "Game parameters · All instances using this contract",
+      "translations": {
+        "zh": "游戏参数 · 使用此合约的所有实例",
+        "id": "Parameter game · Semua instans yang menggunakan kontrak ini",
+        "fil": "Mga parameter ng laro · Lahat ng instance na gumagamit ng kontratang ito",
+        "ja": "ゲームパラメータ · このコントラクトを使用するすべてのインスタンス",
+        "fr": "Paramètres du jeu · Toutes les instances utilisant ce contrat",
+        "de": "Spielparameter · Alle Instanzen, die diesen Vertrag verwenden",
+        "es": "Parámetros del juego · Todas las instancias que usan este contrato",
+        "ko": "게임 매개변수 · 이 계약을 사용하는 모든 인스턴스",
+        "zh-TW": "遊戲參數 · 使用此合約的所有實例",
+        "pt": "Parâmetros do jogo · Todas as instâncias usando este contrato",
+        "ru": "Параметры игры · Все экземпляры, использующие этот контракт",
+        "ar": "معلمات اللعبة · جميع الحالات التي تستخدم هذا العقد"
+      }
+    },
+    "sdk.apply": {
+      "default": "Apply",
+      "translations": {
+        "zh": "应用",
+        "id": "Terapkan",
+        "fil": "Ilapat",
+        "ja": "適用",
+        "fr": "Appliquer",
+        "de": "Anwenden",
+        "es": "Aplicar",
+        "ko": "적용",
+        "zh-TW": "套用",
+        "pt": "Aplicar",
+        "ru": "Применить",
+        "ar": "تطبيق"
+      }
+    },
+    "sdk.reload": {
+      "default": "Reload",
+      "translations": {
+        "zh": "重新加载",
+        "id": "Muat Ulang",
+        "fil": "I-reload",
+        "ja": "リロード",
+        "fr": "Recharger",
+        "de": "Neu laden",
+        "es": "Recargar",
+        "ko": "다시 로드",
+        "zh-TW": "重新載入",
+        "pt": "Recarregar",
+        "ru": "Перезагрузить",
+        "ar": "إعادة تحميل"
+      }
+    },
+    "sdk.defaults": {
+      "default": "Defaults",
+      "translations": {
+        "zh": "默认值",
+        "id": "Default",
+        "fil": "Mga Default",
+        "ja": "デフォルト",
+        "fr": "Par défaut",
+        "de": "Standardwerte",
+        "es": "Valores predeterminados",
+        "ko": "기본값",
+        "zh-TW": "預設值",
+        "pt": "Padrões",
+        "ru": "По умолчанию",
+        "ar": "الإعدادات الافتراضية"
+      }
+    },
+    "sdk.history": {
+      "default": "History",
+      "translations": {
+        "zh": "历史记录",
+        "id": "Riwayat",
+        "fil": "Kasaysayan",
+        "ja": "履歴",
+        "fr": "Historique",
+        "de": "Verlauf",
+        "es": "Historial",
+        "ko": "기록",
+        "zh-TW": "歷史記錄",
+        "pt": "Histórico",
+        "ru": "История",
+        "ar": "السجل"
+      }
+    },
+    "sdk.resolve_save": {
+      "default": "Resolve save",
+      "translations": {
+        "zh": "解决保存",
+        "id": "Selesaikan penyimpanan",
+        "fil": "Lutasin ang pag-save",
+        "ja": "保存を解決",
+        "fr": "Résoudre la sauvegarde",
+        "de": "Speichern auflösen",
+        "es": "Resolver guardado",
+        "ko": "저장 해결",
+        "zh-TW": "解決儲存",
+        "pt": "Resolver salvamento",
+        "ru": "Разрешить сохранение",
+        "ar": "حل الحفظ"
+      }
+    },
+    "sdk.saved_revision_s_contract_s": {
+      "default": "Saved revision %s · Contract %s",
+      "translations": {
+        "zh": "已保存修订版 %s · 合同 %s",
+        "id": "Revisi tersimpan %s · Kontrak %s",
+        "fil": "Naka-save na rebisyon %s · Kontrata %s",
+        "ja": "リビジョン %s を保存しました · 契約 %s",
+        "fr": "Révision enregistrée %s · Contrat %s",
+        "de": "Revision %s gespeichert · Vertrag %s",
+        "es": "Revisión guardada %s · Contrato %s",
+        "ko": "개정 %s 저장됨 · 계약 %s",
+        "zh-TW": "已儲存修訂版 %s · 合約 %s",
+        "pt": "Revisão %s salva · Contrato %s",
+        "ru": "Сохранена ревизия %s · Контракт %s",
+        "ar": "تم حفظ المراجعة %s · العقد %s"
+      }
+    },
+    "sdk.next_game_startup_will_load_these_values": {
+      "default": "\nNext game startup will load these values.",
+      "translations": {
+        "zh": "\n下次游戏启动将加载这些值。",
+        "id": "\nStartup game berikutnya akan memuat nilai-nilai ini.",
+        "fil": "\nSa susunod na pagsisimula ng laro, ilo-load ang mga halagang ito.",
+        "ja": "\n次回のゲーム起動時にこれらの値がロードされます。",
+        "fr": "\nLe prochain démarrage du jeu chargera ces valeurs.",
+        "de": "\nBeim nächsten Spielstart werden diese Werte geladen.",
+        "es": "\nEl próximo inicio del juego cargará estos valores.",
+        "ko": "\n다음 게임 시작 시 이 값들이 로드됩니다.",
+        "zh-TW": "\n下次遊戲啟動時將載入這些值。",
+        "pt": "\nO próximo início do jogo carregará esses valores.",
+        "ru": "\nСледующий запуск игры загрузит эти значения.",
+        "ar": "\nسيتم تحميل هذه القيم عند بدء تشغيل اللعبة التالي."
+      }
+    },
+    "sdk.current_game_waiting_for_application_confirmation": {
+      "default": "\nCurrent game: waiting for application confirmation.",
+      "translations": {
+        "zh": "\n当前游戏：等待应用程序确认。",
+        "id": "\nGame saat ini: menunggu konfirmasi aplikasi.",
+        "fil": "\nKasalukuyang laro: naghihintay ng kumpirmasyon ng aplikasyon.",
+        "ja": "\n現在のゲーム: アプリケーションの確認を待機中。",
+        "fr": "\nJeu actuel : en attente de confirmation de l'application.",
+        "de": "\nAktuelles Spiel: Wartet auf Anwendungsbestätigung.",
+        "es": "\nJuego actual: esperando confirmación de la aplicación.",
+        "ko": "\n현재 게임: 애플리케이션 확인 대기 중.",
+        "zh-TW": "\n目前遊戲：等待應用程式確認。",
+        "pt": "\nJogo atual: aguardando confirmação do aplicativo.",
+        "ru": "\nТекущая игра: ожидание подтверждения приложения.",
+        "ar": "\nاللعبة الحالية: بانتظار تأكيد التطبيق."
+      }
+    },
+    "sdk.current_game_application_failed": {
+      "default": "\nCurrent game: application failed.",
+      "translations": {
+        "zh": "\n当前游戏：应用程序失败。",
+        "id": "\nGame saat ini: aplikasi gagal.",
+        "fil": "\nKasalukuyang laro: nabigo ang aplikasyon.",
+        "ja": "\n現在のゲーム: アプリケーションに失敗しました。",
+        "fr": "\nJeu actuel : application échouée.",
+        "de": "\nAktuelles Spiel: Anwendung fehlgeschlagen.",
+        "es": "\nJuego actual: la aplicación falló.",
+        "ko": "\n현재 게임: 애플리케이션 실패.",
+        "zh-TW": "\n目前遊戲：應用程式失敗。",
+        "pt": "\nJogo atual: aplicativo falhou.",
+        "ru": "\nТекущая игра: сбой приложения.",
+        "ar": "\nاللعبة الحالية: فشل التطبيق."
+      }
+    },
+    "sdk.current_game_applied_revision_s_latest_pending": {
+      "default": "\nCurrent game: applied revision %s, latest pending.",
+      "translations": {
+        "zh": "\n当前游戏：已应用修订版 %s，最新待处理。",
+        "id": "\nGame saat ini: revisi %s diterapkan, terbaru tertunda.",
+        "fil": "\nKasalukuyang laro: inilapat ang rebisyon %s, pinakabagong nakabinbin.",
+        "ja": "\n現在のゲーム: リビジョン %s を適用済み、最新は保留中。",
+        "fr": "\nJeu actuel : révision %s appliquée, dernière en attente.",
+        "de": "\nAktuelles Spiel: Revision %s angewendet, neueste ausstehend.",
+        "es": "\nJuego actual: revisión %s aplicada, la última pendiente.",
+        "ko": "\n현재 게임: 개정 %s 적용됨, 최신 보류 중.",
+        "zh-TW": "\n目前遊戲：已套用修訂版本 %s，最新待處理。",
+        "pt": "\nJogo atual: revisão %s aplicada, mais recente pendente.",
+        "ru": "\nТекущая игра: применена ревизия %s, последняя в ожидании.",
+        "ar": "\nاللعبة الحالية: تم تطبيق المراجعة %s، الأحدث قيد الانتظار."
+      }
+    },
+    "sdk.current_game_last_reported_applied_revision_s": {
+      "default": "\nCurrent game: last reported applied revision %s.",
+      "translations": {
+        "zh": "\n当前游戏：上次报告的已应用修订版 %s。",
+        "id": "\nGame saat ini: revisi terapan terakhir yang dilaporkan %s.",
+        "fil": "\nKasalukuyang laro: huling naiulat na inilapat na rebisyon %s.",
+        "ja": "\n現在のゲーム: 最後に報告された適用済みリビジョン %s。",
+        "fr": "\nJeu actuel : dernière révision appliquée signalée %s.",
+        "de": "\nAktuelles Spiel: Zuletzt gemeldete angewendete Revision %s.",
+        "es": "\nJuego actual: última revisión aplicada informada %s.",
+        "ko": "\n현재 게임: 마지막으로 보고된 적용된 개정 %s.",
+        "zh-TW": "\n目前遊戲：上次報告已套用的修訂版本 %s。",
+        "pt": "\nJogo atual: última revisão aplicada relatada %s.",
+        "ru": "\nТекущая игра: последняя сообщенная примененная ревизия %s.",
+        "ar": "\nاللعبة الحالية: آخر مراجعة مطبقة تم الإبلاغ عنها هي %s."
+      }
+    },
+    "sdk.save_not_confirmed_s_s": {
+      "default": "Save not confirmed: %s. %s",
+      "translations": {
+        "zh": "保存未确认：%s。%s",
+        "id": "Simpan tidak dikonfirmasi: %s. %s",
+        "fil": "Hindi nakumpirma ang pag-save: %s. %s",
+        "ja": "保存が確認されていません: %s. %s",
+        "fr": "Sauvegarde non confirmée : %s. %s",
+        "de": "Speichern nicht bestätigt: %s. %s",
+        "es": "Guardado no confirmado: %s. %s",
+        "ko": "저장 확인되지 않음: %s. %s",
+        "zh-TW": "儲存未確認：%s。%s",
+        "pt": "Salvamento não confirmado: %s. %s",
+        "ru": "Сохранение не подтверждено: %s. %s",
+        "ar": "لم يتم تأكيد الحفظ: %s. %s"
+      }
+    },
+    "sdk.resolve_the_same_save_before_editing": {
+      "default": "Resolve the same save before editing.",
+      "translations": {
+        "zh": "编辑前请解决相同的保存。",
+        "id": "Selesaikan penyimpanan yang sama sebelum mengedit.",
+        "fil": "Ayusin ang parehong pag-save bago mag-edit.",
+        "ja": "編集する前に、同じ保存を解決してください。",
+        "fr": "Résolvez la même sauvegarde avant de modifier.",
+        "de": "Lösen Sie dieselbe Speicherung, bevor Sie sie bearbeiten.",
+        "es": "Resuelva el mismo guardado antes de editar.",
+        "ko": "편집하기 전에 동일한 저장을 해결하세요.",
+        "zh-TW": "編輯前請解決相同的儲存。",
+        "pt": "Resolva o mesmo salvamento antes de editar.",
+        "ru": "Разрешите то же сохранение перед редактированием.",
+        "ar": "حل نفس الحفظ قبل التعديل."
+      }
+    },
+    "sdk.reload_before_applying_another_edit": {
+      "default": "Reload before applying another edit.",
+      "translations": {
+        "zh": "在应用其他编辑前请重新加载。",
+        "id": "Muat ulang sebelum menerapkan pengeditan lain.",
+        "fil": "I-reload bago mag-apply ng isa pang pag-edit.",
+        "ja": "別の編集を適用する前にリロードしてください。",
+        "fr": "Rechargez avant d'appliquer une autre modification.",
+        "de": "Laden Sie neu, bevor Sie eine weitere Bearbeitung anwenden.",
+        "es": "Vuelva a cargar antes de aplicar otra edición.",
+        "ko": "다른 편집을 적용하기 전에 다시 로드하세요.",
+        "zh-TW": "套用其他編輯前請重新載入。",
+        "pt": "Recarregue antes de aplicar outra edição.",
+        "ru": "Перезагрузите перед применением другого изменения.",
+        "ar": "أعد التحميل قبل تطبيق تعديل آخر."
+      }
+    },
+    "sdk.history_unavailable": {
+      "default": "History unavailable: ",
+      "translations": {
+        "zh": "历史记录不可用：",
+        "id": "Riwayat tidak tersedia:",
+        "fil": "Hindi available ang history:",
+        "ja": "履歴は利用できません:",
+        "fr": "Historique indisponible :",
+        "de": "Verlauf nicht verfügbar:",
+        "es": "Historial no disponible:",
+        "ko": "기록을 사용할 수 없음:",
+        "zh-TW": "歷史記錄不可用：",
+        "pt": "Histórico indisponível:",
+        "ru": "История недоступна:",
+        "ar": "السجل غير متاح:"
+      }
+    },
+    "sdk.select_a_previous_revision_then_apply": {
+      "default": "Select a previous revision, then Apply",
+      "translations": {
+        "zh": "选择一个以前的版本，然后应用",
+        "id": "Pilih revisi sebelumnya, lalu Terapkan",
+        "fil": "Pumili ng nakaraang rebisyon, pagkatapos ay Ilapat",
+        "ja": "以前のリビジョンを選択し、適用",
+        "fr": "Sélectionnez une révision précédente, puis Appliquer",
+        "de": "Wählen Sie eine frühere Revision aus und klicken Sie dann auf Anwenden",
+        "es": "Seleccione una revisión anterior y luego Aplicar",
+        "ko": "이전 개정을 선택한 다음 적용",
+        "zh-TW": "選取先前的修訂版本，然後套用",
+        "pt": "Selecione uma revisão anterior e depois Aplicar",
+        "ru": "Выберите предыдущую ревизию, затем Применить",
+        "ar": "حدد مراجعة سابقة، ثم تطبيق"
+      }
+    },
+    "sdk.revision_s_s": {
+      "default": "Revision %s · %s",
+      "translations": {
+        "zh": "版本 %s · %s",
+        "id": "Revisi %s · %s",
+        "fil": "Rebisyon %s · %s",
+        "ja": "リビジョン %s · %s",
+        "fr": "Révision %s · %s",
+        "de": "Revision %s · %s",
+        "es": "Revisión %s · %s",
+        "ko": "개정 %s · %s",
+        "zh-TW": "修訂版本 %s · %s",
+        "pt": "Revisão %s · %s",
+        "ru": "Ревизия %s · %s",
+        "ar": "المراجعة %s · %s"
+      }
+    },
+    "sdk.waiting_for_platform_login": {
+      "default": "Waiting for platform login",
+      "translations": {
+        "zh": "等待平台登录",
+        "id": "Menunggu login platform",
+        "fil": "Naghihintay ng pag-login sa platform",
+        "ja": "プラットフォームログインを待機中",
+        "fr": "En attente de la connexion à la plateforme",
+        "de": "Warten auf Plattform-Login",
+        "es": "Esperando inicio de sesión en la plataforma",
+        "ko": "플랫폼 로그인 대기 중",
+        "zh-TW": "等待平台登入",
+        "pt": "Aguardando login da plataforma",
+        "ru": "Ожидание входа на платформу",
+        "ar": "في انتظار تسجيل الدخول إلى المنصة"
+      }
+    },
+    "sdk.authenticating": {
+      "default": "Authenticating",
+      "translations": {
+        "zh": "正在认证",
+        "id": "Mengautentikasi",
+        "fil": "Nagpapatunay",
+        "ja": "認証中",
+        "fr": "Authentification en cours",
+        "de": "Authentifizierung",
+        "es": "Autenticando",
+        "ko": "인증 중",
+        "zh-TW": "正在驗證",
+        "pt": "Autenticando",
+        "ru": "Аутентификация",
+        "ar": "جارٍ المصادقة"
+      }
+    },
+    "sdk.connecting_lobby": {
+      "default": "Connecting lobby",
+      "translations": {
+        "zh": "正在连接大厅",
+        "id": "Menghubungkan lobi",
+        "fil": "Kinokonekta ang lobby",
+        "ja": "ロビーに接続中",
+        "fr": "Connexion au salon",
+        "de": "Lobby wird verbunden",
+        "es": "Conectando lobby",
+        "ko": "로비 연결 중",
+        "zh-TW": "正在連線大廳",
+        "pt": "Conectando lobby",
+        "ru": "Подключение к лобби",
+        "ar": "جارٍ الاتصال بالردهة"
+      }
+    },
+    "sdk.lobby_connected": {
+      "default": "Lobby connected",
+      "translations": {
+        "zh": "大厅已连接",
+        "id": "Lobi terhubung",
+        "fil": "Nakakonekta ang lobby",
+        "ja": "ロビー接続済み",
+        "fr": "Salon connecté",
+        "de": "Lobby verbunden",
+        "es": "Lobby conectado",
+        "ko": "로비 연결됨",
+        "zh-TW": "大廳已連線",
+        "pt": "Lobby conectado",
+        "ru": "Лобби подключено",
+        "ar": "تم الاتصال بالردهة"
+      }
+    },
+    "sdk.waiting_for_teammates_the_host_starts_the_game": {
+      "default": "Waiting for teammates; the host starts the game",
+      "translations": {
+        "zh": "等待队友；主持人开始游戏",
+        "id": "Menunggu rekan tim; host memulai permainan",
+        "fil": "Naghihintay ng mga kasamahan sa koponan; sinisimulan ng host ang laro",
+        "ja": "チームメイトを待っています。ホストがゲームを開始します",
+        "fr": "En attente des coéquipiers ; l'hôte démarre le jeu",
+        "de": "Warte auf Teamkollegen; der Host startet das Spiel",
+        "es": "Esperando a los compañeros de equipo; el anfitrión inicia el juego",
+        "ko": "팀원을 기다리는 중; 호스트가 게임을 시작합니다",
+        "zh-TW": "等待隊友；主持人開始遊戲",
+        "pt": "Aguardando companheiros de equipe; o anfitrião inicia o jogo",
+        "ru": "Ожидание товарищей по команде; хост начинает игру",
+        "ar": "في انتظار زملاء الفريق؛ المضيف يبدأ اللعبة"
+      }
+    },
+    "sdk.waiting_for_game_service": {
+      "default": "Waiting for game service",
+      "translations": {
+        "zh": "等待游戏服务",
+        "id": "Menunggu layanan game",
+        "fil": "Naghihintay ng serbisyo ng laro",
+        "ja": "ゲームサービスを待っています",
+        "fr": "En attente du service de jeu",
+        "de": "Warte auf Spieldienst",
+        "es": "Esperando el servicio del juego",
+        "ko": "게임 서비스를 기다리는 중",
+        "zh-TW": "等待遊戲服務",
+        "pt": "Aguardando serviço de jogo",
+        "ru": "Ожидание игрового сервиса",
+        "ar": "في انتظار خدمة اللعبة"
+      }
+    },
+    "sdk.entering_game": {
+      "default": "Entering game",
+      "translations": {
+        "zh": "进入游戏",
+        "id": "Memasuki permainan",
+        "fil": "Papasok sa laro",
+        "ja": "ゲームに入っています",
+        "fr": "Entrée dans le jeu",
+        "de": "Betrete Spiel",
+        "es": "Entrando al juego",
+        "ko": "게임 진입 중",
+        "zh-TW": "正在進入遊戲",
+        "pt": "Entrando no jogo",
+        "ru": "Вход в игру",
+        "ar": "جارٍ دخول اللعبة"
+      }
+    },
+    "sdk.connecting_game_service": {
+      "default": "Connecting game service",
+      "translations": {
+        "zh": "连接游戏服务",
+        "id": "Menghubungkan layanan game",
+        "fil": "Kumokonekta sa serbisyo ng laro",
+        "ja": "ゲームサービスに接続中",
+        "fr": "Connexion au service de jeu",
+        "de": "Verbinde Spieldienst",
+        "es": "Conectando el servicio del juego",
+        "ko": "게임 서비스 연결 중",
+        "zh-TW": "正在連線遊戲服務",
+        "pt": "Conectando serviço de jogo",
+        "ru": "Подключение к игровому сервису",
+        "ar": "جارٍ الاتصال بخدمة اللعبة"
+      }
+    },
+    "sdk.game_connected": {
+      "default": "Game connected",
+      "translations": {
+        "zh": "游戏已连接",
+        "id": "Game terhubung",
+        "fil": "Nakakonekta ang laro",
+        "ja": "ゲーム接続済み",
+        "fr": "Jeu connecté",
+        "de": "Spiel verbunden",
+        "es": "Juego conectado",
+        "ko": "게임 연결됨",
+        "zh-TW": "遊戲已連線",
+        "pt": "Jogo conectado",
+        "ru": "Игра подключена",
+        "ar": "تم الاتصال باللعبة"
+      }
+    },
+    "sdk.closing": {
+      "default": "Closing",
+      "translations": {
+        "zh": "正在关闭",
+        "id": "Menutup",
+        "fil": "Isinasara",
+        "ja": "閉じています",
+        "fr": "Fermeture",
+        "de": "Wird geschlossen",
+        "es": "Cerrando",
+        "ko": "닫는 중",
+        "zh-TW": "正在關閉",
+        "pt": "Fechando",
+        "ru": "Закрытие",
+        "ar": "جارٍ الإغلاق"
+      }
+    },
+    "sdk.closed": {
+      "default": "Closed",
+      "translations": {
+        "zh": "已关闭",
+        "id": "Ditutup",
+        "fil": "Sarado",
+        "ja": "閉じました",
+        "fr": "Fermé",
+        "de": "Geschlossen",
+        "es": "Cerrado",
+        "ko": "닫힘",
+        "zh-TW": "已關閉",
+        "pt": "Fechado",
+        "ru": "Закрыто",
+        "ar": "مغلق"
+      }
+    },
+    "sdk.restoring_lobby_control": {
+      "default": "Restoring lobby control",
+      "translations": {
+        "zh": "恢复大厅控制",
+        "id": "Memulihkan kontrol lobi",
+        "fil": "Ibinabalik ang kontrol ng lobby",
+        "ja": "ロビーコントロールを復元中",
+        "fr": "Restauration du contrôle du lobby",
+        "de": "Lobby-Steuerung wird wiederhergestellt",
+        "es": "Restaurando el control del lobby",
+        "ko": "로비 제어 복원 중",
+        "zh-TW": "正在恢復大廳控制",
+        "pt": "Restaurando controle do lobby",
+        "ru": "Восстановление контроля над лобби",
+        "ar": "جارٍ استعادة التحكم بالردهة"
+      }
+    },
+    "sdk.lobby_control_connected": {
+      "default": "Lobby control connected",
+      "translations": {
+        "zh": "大厅控制已连接",
+        "id": "Kontrol lobi terhubung",
+        "fil": "Nakakonekta ang kontrol ng lobby",
+        "ja": "ロビーコントロール接続済み",
+        "fr": "Contrôle du lobby connecté",
+        "de": "Lobby-Steuerung verbunden",
+        "es": "Control del lobby conectado",
+        "ko": "로비 제어 연결됨",
+        "zh-TW": "大廳控制已連線",
+        "pt": "Controle do lobby conectado",
+        "ru": "Контроль лобби подключен",
+        "ar": "تم الاتصال بالتحكم في الردهة"
+      }
+    },
+    "sdk.returning": {
+      "default": "Returning...",
+      "translations": {
+        "zh": "正在返回...",
+        "id": "Kembali...",
+        "fil": "Bumabalik...",
+        "ja": "戻っています...",
+        "fr": "Retour...",
+        "de": "Kehre zurück...",
+        "es": "Volviendo...",
+        "ko": "돌아가는 중...",
+        "zh-TW": "正在返回...",
+        "pt": "Retornando...",
+        "ru": "Возврат...",
+        "ar": "جارٍ العودة..."
+      }
+    },
+    "sdk.back_to_lobby": {
+      "default": "Back to Lobby",
+      "translations": {
+        "zh": "返回大厅",
+        "id": "Kembali ke Lobi",
+        "fil": "Bumalik sa Lobby",
+        "ja": "ロビーに戻る",
+        "fr": "Retour au salon",
+        "de": "Zurück zur Lobby",
+        "es": "Volver al lobby",
+        "ko": "로비로 돌아가기",
+        "zh-TW": "返回大廳",
+        "pt": "Voltar ao Lobby",
+        "ru": "Назад в лобби",
+        "ar": "العودة إلى الردهة"
+      }
+    },
+    "sdk.refreshing_room_list": {
+      "default": "Refreshing room list",
+      "translations": {
+        "zh": "正在刷新房间列表",
+        "id": "Menyegarkan daftar ruangan",
+        "fil": "Nagre-refresh ng listahan ng kwarto",
+        "ja": "ルームリストを更新中",
+        "fr": "Actualisation de la liste des salons",
+        "de": "Raumliste wird aktualisiert",
+        "es": "Actualizando lista de salas",
+        "ko": "방 목록 새로 고침 중",
+        "zh-TW": "正在重新整理房間列表",
+        "pt": "Atualizando lista de salas",
+        "ru": "Обновление списка комнат",
+        "ar": "جارٍ تحديث قائمة الغرف"
+      }
+    },
+    "sdk.room_list_updated_select_a_room_to_join": {
+      "default": "Room list updated. Select a room to join",
+      "translations": {
+        "zh": "房间列表已更新。选择一个房间加入",
+        "id": "Daftar ruangan diperbarui. Pilih ruangan untuk bergabung",
+        "fil": "Na-update ang listahan ng kwarto. Pumili ng kwarto para sumali",
+        "ja": "ルームリストが更新されました。参加するルームを選択してください",
+        "fr": "Liste des salons mise à jour. Sélectionnez un salon pour le rejoindre",
+        "de": "Raumliste aktualisiert. Wählen Sie einen Raum zum Beitreten aus",
+        "es": "Lista de salas actualizada. Selecciona una sala para unirte",
+        "ko": "방 목록이 업데이트되었습니다. 참가할 방을 선택하세요.",
+        "zh-TW": "房間列表已更新。請選擇一個房間加入",
+        "pt": "Lista de salas atualizada. Selecione uma sala para entrar",
+        "ru": "Список комнат обновлен. Выберите комнату для присоединения",
+        "ar": "تم تحديث قائمة الغرف. حدد غرفة للانضمام"
+      }
+    },
+    "sdk.enter_a_room_name_with_1_64_characters": {
+      "default": "Enter a room name with 1-64 characters",
+      "translations": {
+        "zh": "输入1-64个字符的房间名称",
+        "id": "Masukkan nama ruangan dengan 1-64 karakter",
+        "fil": "Maglagay ng pangalan ng kwarto na may 1-64 na karakter",
+        "ja": "1～64文字のルーム名を入力してください",
+        "fr": "Saisissez un nom de salon de 1 à 64 caractères",
+        "de": "Geben Sie einen Raumnamen mit 1-64 Zeichen ein",
+        "es": "Introduce un nombre de sala de 1 a 64 caracteres",
+        "ko": "1~64자 길이의 방 이름을 입력하세요.",
+        "zh-TW": "輸入1-64個字元的房間名稱",
+        "pt": "Digite um nome de sala com 1 a 64 caracteres",
+        "ru": "Введите имя комнаты длиной от 1 до 64 символов",
+        "ar": "أدخل اسم غرفة يتكون من 1 إلى 64 حرفًا"
+      }
+    },
+    "sdk.created_room_s": {
+      "default": "Created room: %s",
+      "translations": {
+        "zh": "已创建房间：%s",
+        "id": "Ruangan dibuat: %s",
+        "fil": "Nilikha ang kwarto: %s",
+        "ja": "ルームを作成しました: %s",
+        "fr": "Salon créé : %s",
+        "de": "Raum erstellt: %s",
+        "es": "Sala creada: %s",
+        "ko": "방 생성됨: %s",
+        "zh-TW": "已建立房間：%s",
+        "pt": "Sala criada: %s",
+        "ru": "Комната создана: %s",
+        "ar": "تم إنشاء الغرفة: %s"
+      }
+    },
+    "sdk.a_capacity_outside_the_published_player_range_is_the_usual_cause": {
+      "default": "a capacity outside the published player range is the usual cause",
+      "translations": {
+        "zh": "通常原因是容量超出已发布的玩家范围",
+        "id": "Kapasitas di luar rentang pemain yang dipublikasikan adalah penyebab umum",
+        "fil": "Ang kapasidad na nasa labas ng inilathalang saklaw ng manlalaro ang karaniwang dahilan",
+        "ja": "通常、公開されているプレイヤー範囲外の定員が原因です",
+        "fr": "Une capacité en dehors de la plage de joueurs publiée est la cause habituelle",
+        "de": "Eine Kapazität außerhalb des veröffentlichten Spielerbereichs ist die übliche Ursache",
+        "es": "Una capacidad fuera del rango de jugadores publicado es la causa habitual",
+        "ko": "일반적으로 게시된 플레이어 범위 밖의 용량이 원인입니다.",
+        "zh-TW": "通常原因是容量超出已發布的玩家範圍",
+        "pt": "Uma capacidade fora do intervalo de jogadores publicado é a causa usual",
+        "ru": "Обычно причиной является вместимость, выходящая за пределы опубликованного диапазона игроков",
+        "ar": "عادة ما يكون السبب هو سعة خارج نطاق اللاعبين المنشور"
+      }
+    },
+    "sdk.select_a_room_first": {
+      "default": "Select a room first",
+      "translations": {
+        "zh": "请先选择一个房间",
+        "id": "Pilih ruangan terlebih dahulu",
+        "fil": "Pumili muna ng kwarto",
+        "ja": "まずルームを選択してください",
+        "fr": "Sélectionnez d'abord un salon",
+        "de": "Wählen Sie zuerst einen Raum aus",
+        "es": "Selecciona una sala primero",
+        "ko": "먼저 방을 선택하세요.",
+        "zh-TW": "請先選擇一個房間",
+        "pt": "Selecione uma sala primeiro",
+        "ru": "Сначала выберите комнату",
+        "ar": "حدد غرفة أولاً"
+      }
+    },
+    "sdk.selected_room_data_is_invalid": {
+      "default": "Selected room data is invalid",
+      "translations": {
+        "zh": "所选房间数据无效",
+        "id": "Data ruangan yang dipilih tidak valid",
+        "fil": "Hindi valid ang data ng napiling kwarto",
+        "ja": "選択されたルームデータが無効です",
+        "fr": "Les données du salon sélectionné sont invalides",
+        "de": "Ausgewählte Raumdaten sind ungültig",
+        "es": "Los datos de la sala seleccionada no son válidos",
+        "ko": "선택한 방 데이터가 유효하지 않습니다.",
+        "zh-TW": "所選房間資料無效",
+        "pt": "Os dados da sala selecionada são inválidos",
+        "ru": "Данные выбранной комнаты недействительны",
+        "ar": "بيانات الغرفة المحددة غير صالحة"
+      }
+    },
+    "sdk.selected_room_is_missing_room_id": {
+      "default": "Selected room is missing room_id",
+      "translations": {
+        "zh": "所选房间缺少 room_id",
+        "id": "Ruangan yang dipilih tidak memiliki room_id",
+        "fil": "Ang napiling kwarto ay walang room_id",
+        "ja": "選択されたルームにroom_idがありません",
+        "fr": "Le salon sélectionné ne contient pas de room_id",
+        "de": "Dem ausgewählten Raum fehlt die room_id",
+        "es": "La sala seleccionada no tiene room_id",
+        "ko": "선택한 방에 room_id가 없습니다.",
+        "zh-TW": "所選房間缺少 room_id",
+        "pt": "A sala selecionada está sem room_id",
+        "ru": "В выбранной комнате отсутствует room_id",
+        "ar": "الغرفة المحددة تفتقر إلى room_id"
+      }
+    },
+    "sdk.joined_room_s": {
+      "default": "Joined room: %s",
+      "translations": {
+        "zh": "已加入房间：%s",
+        "id": "Bergabung ke ruangan: %s",
+        "fil": "Sumali sa kwarto: %s",
+        "ja": "ルームに参加しました: %s",
+        "fr": "Salon rejoint : %s",
+        "de": "Raum beigetreten: %s",
+        "es": "Sala unida: %s",
+        "ko": "방 참가함: %s",
+        "zh-TW": "已加入房間：%s",
+        "pt": "Entrou na sala: %s",
+        "ru": "Присоединился к комнате: %s",
+        "ar": "تم الانضمام إلى الغرفة: %s"
+      }
+    },
+    "sdk.ready": {
+      "default": "Ready",
+      "translations": {
+        "zh": "准备",
+        "id": "Siap",
+        "fil": "Handa na",
+        "ja": "準備完了",
+        "fr": "Prêt",
+        "de": "Bereit",
+        "es": "Listo",
+        "ko": "준비됨",
+        "zh-TW": "準備就緒",
+        "pt": "Pronto",
+        "ru": "Готов",
+        "ar": "جاهز"
+      }
+    },
+    "sdk.not_ready": {
+      "default": "Not Ready",
+      "translations": {
+        "zh": "未准备",
+        "id": "Belum Siap",
+        "fil": "Hindi Handa",
+        "ja": "準備ができていません",
+        "fr": "Pas prêt",
+        "de": "Nicht bereit",
+        "es": "No listo",
+        "ko": "준비 안 됨",
+        "zh-TW": "未準備",
+        "pt": "Não pronto",
+        "ru": "Не готов",
+        "ar": "غير جاهز"
+      }
+    },
+    "sdk.left_room": {
+      "default": "Left room",
+      "translations": {
+        "zh": "离开了房间",
+        "id": "Meninggalkan ruangan",
+        "fil": "Umalis sa silid",
+        "ja": "部屋を退出しました",
+        "fr": "A quitté la salle",
+        "de": "Raum verlassen",
+        "es": "Salió de la sala",
+        "ko": "방을 나갔습니다.",
+        "zh-TW": "已離開房間",
+        "pt": "Saiu da sala",
+        "ru": "Вышел из комнаты",
+        "ar": "غادر الغرفة"
+      }
+    },
+    "sdk.message_is_being_sent": {
+      "default": "Message is being sent",
+      "translations": {
+        "zh": "消息发送中",
+        "id": "Pesan sedang dikirim",
+        "fil": "Ipinapadala ang mensahe",
+        "ja": "メッセージを送信中",
+        "fr": "Message en cours d'envoi",
+        "de": "Nachricht wird gesendet",
+        "es": "Enviando mensaje",
+        "ko": "메시지 전송 중",
+        "zh-TW": "訊息傳送中",
+        "pt": "Mensagem sendo enviada",
+        "ru": "Сообщение отправляется",
+        "ar": "جارٍ إرسال الرسالة"
+      }
+    },
+    "sdk.chat_content_cannot_be_empty": {
+      "default": "Chat content cannot be empty",
+      "translations": {
+        "zh": "聊天内容不能为空",
+        "id": "Konten obrolan tidak boleh kosong",
+        "fil": "Hindi maaaring walang laman ang nilalaman ng chat",
+        "ja": "チャット内容は空にできません",
+        "fr": "Le contenu du chat ne peut pas être vide",
+        "de": "Chat-Inhalt darf nicht leer sein",
+        "es": "El contenido del chat no puede estar vacío",
+        "ko": "채팅 내용은 비워둘 수 없습니다",
+        "zh-TW": "聊天內容不可為空",
+        "pt": "O conteúdo do chat não pode estar vazio",
+        "ru": "Содержимое чата не может быть пустым",
+        "ar": "لا يمكن أن يكون محتوى الدردشة فارغًا"
+      }
+    },
+    "sdk.wait_for_channel_connection_to_complete": {
+      "default": "Wait for channel connection to complete",
+      "translations": {
+        "zh": "等待频道连接完成",
+        "id": "Tunggu koneksi saluran selesai",
+        "fil": "Hintayin matapos ang koneksyon ng channel",
+        "ja": "チャンネル接続が完了するまでお待ちください",
+        "fr": "Attendez que la connexion au canal soit terminée",
+        "de": "Warten Sie, bis die Kanalverbindung abgeschlossen ist",
+        "es": "Espere a que se complete la conexión del canal",
+        "ko": "채널 연결 완료를 기다리는 중",
+        "zh-TW": "等待頻道連線完成",
+        "pt": "Aguarde a conclusão da conexão do canal",
+        "ru": "Дождитесь завершения подключения канала",
+        "ar": "انتظر حتى يكتمل اتصال القناة"
+      }
+    },
+    "sdk.connecting_522508": {
+      "default": "*  Connecting",
+      "translations": {
+        "zh": "* 连接中",
+        "id": "* Menghubungkan",
+        "fil": "* Kumokonekta",
+        "ja": "* 接続中",
+        "fr": "* Connexion en cours",
+        "de": "* Verbinden",
+        "es": "* Conectando",
+        "ko": "* 연결 중",
+        "zh-TW": "* 連線中",
+        "pt": "* Conectando",
+        "ru": "* Подключение",
+        "ar": "* جارٍ الاتصال"
+      }
+    },
+    "sdk.reconnect": {
+      "default": "Reconnect",
+      "translations": {
+        "zh": "重新连接",
+        "id": "Sambungkan kembali",
+        "fil": "Kumonekta muli",
+        "ja": "再接続",
+        "fr": "Reconnexion",
+        "de": "Neu verbinden",
+        "es": "Reconectar",
+        "ko": "다시 연결",
+        "zh-TW": "重新連線",
+        "pt": "Reconectar",
+        "ru": "Переподключиться",
+        "ar": "إعادة الاتصال"
+      }
+    },
+    "sdk.find_your_teammates_and_start_the_next_adventure": {
+      "default": "Find your teammates and start the next adventure.",
+      "translations": {
+        "zh": "找到你的队友，开始下一次冒险。",
+        "id": "Temukan rekan tim Anda dan mulai petualangan berikutnya.",
+        "fil": "Hanapin ang iyong mga kasama at simulan ang susunod na pakikipagsapalaran.",
+        "ja": "チームメイトを見つけて、次の冒険を始めましょう。",
+        "fr": "Trouvez vos coéquipiers et commencez la prochaine aventure.",
+        "de": "Finde deine Teamkollegen und starte das nächste Abenteuer.",
+        "es": "Encuentra a tus compañeros de equipo y comienza la próxima aventura.",
+        "ko": "팀원을 찾고 다음 모험을 시작하세요.",
+        "zh-TW": "找到您的隊友並開始下一次冒險。",
+        "pt": "Encontre seus companheiros de equipe e comece a próxima aventura.",
+        "ru": "Найдите своих товарищей по команде и начните следующее приключение.",
+        "ar": "ابحث عن زملائك في الفريق وابدأ المغامرة التالية."
+      }
+    },
+    "sdk.connecting_lobby_82afc2": {
+      "default": "Connecting lobby...",
+      "translations": {
+        "zh": "连接大厅中...",
+        "id": "Menghubungkan lobi...",
+        "fil": "Kumokonekta sa lobby...",
+        "ja": "ロビーに接続中...",
+        "fr": "Connexion au salon...",
+        "de": "Lobby wird verbunden...",
+        "es": "Conectando al lobby...",
+        "ko": "로비 연결 중...",
+        "zh-TW": "連線大廳中...",
+        "pt": "Conectando ao lobby...",
+        "ru": "Подключение к лобби...",
+        "ar": "جارٍ الاتصال بالردهة..."
+      }
+    },
+    "sdk.room_list": {
+      "default": "Room List",
+      "translations": {
+        "zh": "房间列表",
+        "id": "Daftar Ruangan",
+        "fil": "Listahan ng Kwarto",
+        "ja": "ルームリスト",
+        "fr": "Liste des salles",
+        "de": "Raumliste",
+        "es": "Lista de salas",
+        "ko": "방 목록",
+        "zh-TW": "房間列表",
+        "pt": "Lista de Salas",
+        "ru": "Список комнат",
+        "ar": "قائمة الغرف"
+      }
+    },
+    "sdk.select_a_room_to_join": {
+      "default": "Select a room to join",
+      "translations": {
+        "zh": "选择一个房间加入",
+        "id": "Pilih ruangan untuk bergabung",
+        "fil": "Pumili ng kwarto na sasalihan",
+        "ja": "参加するルームを選択してください",
+        "fr": "Sélectionnez une salle à rejoindre",
+        "de": "Wähle einen Raum zum Beitreten",
+        "es": "Selecciona una sala para unirte",
+        "ko": "참여할 방을 선택하세요",
+        "zh-TW": "選擇一個房間加入",
+        "pt": "Selecione uma sala para entrar",
+        "ru": "Выберите комнату для присоединения",
+        "ar": "حدد غرفة للانضمام إليها"
+      }
+    },
+    "sdk.no_rooms_yet": {
+      "default": "No rooms yet",
+      "translations": {
+        "zh": "暂无房间",
+        "id": "Belum ada ruangan",
+        "fil": "Wala pang kwarto",
+        "ja": "まだルームがありません",
+        "fr": "Aucune salle pour l'instant",
+        "de": "Noch keine Räume",
+        "es": "Aún no hay salas",
+        "ko": "아직 방이 없습니다",
+        "zh-TW": "暫無房間",
+        "pt": "Nenhuma sala ainda",
+        "ru": "Пока нет комнат",
+        "ar": "لا توجد غرف بعد"
+      }
+    },
+    "sdk.create_a_room_and_wait_for_teammates_to_join": {
+      "default": "Create a room and wait for teammates to join.",
+      "translations": {
+        "zh": "创建一个房间并等待队友加入。",
+        "id": "Buat ruangan dan tunggu rekan tim bergabung.",
+        "fil": "Gumawa ng kwarto at hintayin ang mga kasama na sumali.",
+        "ja": "ルームを作成し、チームメイトが参加するのを待ちます。",
+        "fr": "Créez une salle et attendez que vos coéquipiers vous rejoignent.",
+        "de": "Erstelle einen Raum und warte, bis Teamkollegen beitreten.",
+        "es": "Crea una sala y espera a que tus compañeros se unan.",
+        "ko": "방을 만들고 팀원이 참여하기를 기다리세요.",
+        "zh-TW": "建立一個房間並等待隊友加入。",
+        "pt": "Crie uma sala e espere os companheiros de equipe entrarem.",
+        "ru": "Создайте комнату и дождитесь присоединения товарищей по команде.",
+        "ar": "أنشئ غرفة وانتظر انضمام زملائك في الفريق."
+      }
+    },
+    "sdk.my_room": {
+      "default": "My Room",
+      "translations": {
+        "zh": "我的房间",
+        "id": "Ruangan Saya",
+        "fil": "Aking Kwarto",
+        "ja": "マイルーム",
+        "fr": "Ma salle",
+        "de": "Mein Raum",
+        "es": "Mi sala",
+        "ko": "내 방",
+        "zh-TW": "我的房間",
+        "pt": "Minha Sala",
+        "ru": "Моя комната",
+        "ar": "غرفتي"
+      }
+    },
+    "sdk.better_together": {
+      "default": "Better together",
+      "translations": {
+        "zh": "团队合作更精彩",
+        "id": "Lebih baik bersama",
+        "fil": "Mas mahusay nang magkasama",
+        "ja": "一緒にいるともっと楽しい",
+        "fr": "Mieux ensemble",
+        "de": "Gemeinsam ist es besser",
+        "es": "Mejor juntos",
+        "ko": "함께하면 더 좋습니다",
+        "zh-TW": "合作更精彩",
+        "pt": "Melhor juntos",
+        "ru": "Вместе лучше",
+        "ar": "أفضل معًا"
+      }
+    },
+    "sdk.create_your_room_or_join_a_squad_on_the_left_when_everyone_is_rea": {
+      "default": "Create your room, or join a squad on the left.\nWhen everyone is ready, the host starts the game.",
+      "translations": {
+        "zh": "创建你的房间，或加入左侧的队伍。\n当所有人都准备好后，房主开始游戏。",
+        "id": "Buat ruanganmu, atau bergabunglah dengan skuad di sebelah kiri.\nKetika semua orang siap, host akan memulai permainan.",
+        "fil": "Gumawa ng iyong kwarto, o sumali sa isang squad sa kaliwa.\nKapag handa na ang lahat, sisimulan ng host ang laro.",
+        "ja": "ルームを作成するか、左側のチームに参加してください。\n全員の準備が整ったら、ホストがゲームを開始します。",
+        "fr": "Créez votre salle ou rejoignez une équipe à gauche.\nLorsque tout le monde est prêt, l'hôte lance la partie.",
+        "de": "Erstelle deinen Raum oder trete einem Team auf der linken Seite bei.\nWenn alle bereit sind, startet der Host das Spiel.",
+        "es": "Crea tu sala o únete a un equipo a la izquierda.\nCuando todos estén listos, el anfitrión iniciará el juego.",
+        "ko": "방을 만들거나 왼쪽에 있는 팀에 참여하세요.\n모두 준비되면 호스트가 게임을 시작합니다.",
+        "zh-TW": "建立您的房間，或加入左側的隊伍。\n當所有人都準備好後，房主會開始遊戲。",
+        "pt": "Crie sua sala ou junte-se a um esquadrão à esquerda.\nQuando todos estiverem prontos, o anfitrião inicia o jogo.",
+        "ru": "Создайте свою комнату или присоединитесь к отряду слева.\nКогда все будут готовы, ведущий начнет игру.",
+        "ar": "أنشئ غرفتك، أو انضم إلى فريق على اليسار.\nعندما يكون الجميع جاهزين، يبدأ المضيف اللعبة."
+      }
+    },
+    "sdk.create_room": {
+      "default": "Create Room",
+      "translations": {
+        "zh": "创建房间",
+        "id": "Buat Ruangan",
+        "fil": "Gumawa ng Kwarto",
+        "ja": "ルームを作成",
+        "fr": "Créer une salle",
+        "de": "Raum erstellen",
+        "es": "Crear sala",
+        "ko": "방 만들기",
+        "zh-TW": "建立房間",
+        "pt": "Criar Sala",
+        "ru": "Создать комнату",
+        "ar": "إنشاء غرفة"
+      }
+    },
+    "sdk.start_game": {
+      "default": "Start Game",
+      "translations": {
+        "zh": "开始游戏",
+        "id": "Mulai Permainan",
+        "fil": "Simulan ang Laro",
+        "ja": "ゲームを開始",
+        "fr": "Démarrer le jeu",
+        "de": "Spiel starten",
+        "es": "Iniciar juego",
+        "ko": "게임 시작",
+        "zh-TW": "開始遊戲",
+        "pt": "Iniciar Jogo",
+        "ru": "Начать игру",
+        "ar": "بدء اللعبة"
+      }
+    },
+    "sdk.leave_room": {
+      "default": "Leave Room",
+      "translations": {
+        "zh": "离开房间",
+        "id": "Tinggalkan Ruangan",
+        "fil": "Umalis sa Kwarto",
+        "ja": "ルームを退出",
+        "fr": "Quitter la salle",
+        "de": "Raum verlassen",
+        "es": "Salir de la sala",
+        "ko": "방 나가기",
+        "zh-TW": "離開房間",
+        "pt": "Sair da Sala",
+        "ru": "Покинуть комнату",
+        "ar": "مغادرة الغرفة"
+      }
+    },
+    "sdk.name_your_squad": {
+      "default": "Name your squad",
+      "translations": {
+        "zh": "给你的小队命名",
+        "id": "Beri nama regu Anda",
+        "fil": "Pangalanan ang iyong iskwad",
+        "ja": "分隊に名前を付けてください",
+        "fr": "Nommez votre escouade",
+        "de": "Benennen Sie Ihr Team",
+        "es": "Nombra tu escuadrón",
+        "ko": "팀 이름 지정",
+        "zh-TW": "命名您的隊伍",
+        "pt": "Nomeie seu esquadrão",
+        "ru": "Назовите свой отряд",
+        "ar": "سمِّ فريقك"
+      }
+    },
+    "sdk.choose_a_name_so_teammates_can_find_you": {
+      "default": "Choose a name so teammates can find you.",
+      "translations": {
+        "zh": "选择一个名字，以便队友可以找到你。",
+        "id": "Pilih nama agar rekan tim dapat menemukan Anda.",
+        "fil": "Pumili ng pangalan para mahanap ka ng mga kasamahan sa koponan.",
+        "ja": "チームメイトが見つけられるように名前を選択してください。",
+        "fr": "Choisissez un nom pour que vos coéquipiers puissent vous trouver.",
+        "de": "Wählen Sie einen Namen, damit Ihre Teamkollegen Sie finden können.",
+        "es": "Elige un nombre para que tus compañeros de equipo puedan encontrarte.",
+        "ko": "팀원들이 찾을 수 있도록 이름을 선택하세요.",
+        "zh-TW": "選擇一個名稱，讓隊友可以找到您。",
+        "pt": "Escolha um nome para que seus companheiros de equipe possam encontrá-lo.",
+        "ru": "Выберите имя, чтобы товарищи по команде могли вас найти.",
+        "ar": "اختر اسمًا ليتمكن زملاؤك من العثور عليك."
+      }
+    },
+    "sdk.example_night_adventure_squad": {
+      "default": "Example: Night adventure squad",
+      "translations": {
+        "zh": "示例：夜间冒险小队",
+        "id": "Contoh: Regu petualangan malam",
+        "fil": "Halimbawa: Night adventure squad",
+        "ja": "例：夜の冒険隊",
+        "fr": "Exemple : Escouade d'aventure nocturne",
+        "de": "Beispiel: Nachtabenteuer-Team",
+        "es": "Ejemplo: Escuadrón de aventura nocturna",
+        "ko": "예시: 밤의 모험 팀",
+        "zh-TW": "範例：夜間冒險隊伍",
+        "pt": "Exemplo: Esquadrão de aventura noturna",
+        "ru": "Пример: Отряд ночных приключений",
+        "ar": "مثال: فريق مغامرة الليل"
+      }
+    },
+    "sdk.room_name_max_64_characters": {
+      "default": "Room name max 64 characters",
+      "translations": {
+        "zh": "房间名称最多64个字符",
+        "id": "Nama ruangan maksimal 64 karakter",
+        "fil": "Pangalan ng kwarto max 64 na karakter",
+        "ja": "ルーム名最大64文字",
+        "fr": "Nom de la salle max 64 caractères",
+        "de": "Raumname max. 64 Zeichen",
+        "es": "Nombre de la sala máx. 64 caracteres",
+        "ko": "방 이름 최대 64자",
+        "zh-TW": "房間名稱最多64個字元",
+        "pt": "Nome da sala: máximo 64 caracteres",
+        "ru": "Название комнаты: максимум 64 символа",
+        "ar": "اسم الغرفة بحد أقصى 64 حرفًا"
+      }
+    },
+    "sdk.open_chat": {
+      "default": "Open Chat",
+      "translations": {
+        "zh": "打开聊天",
+        "id": "Buka Obrolan",
+        "fil": "Buksan ang Chat",
+        "ja": "チャットを開く",
+        "fr": "Ouvrir le chat",
+        "de": "Chat öffnen",
+        "es": "Abrir chat",
+        "ko": "채팅 열기",
+        "zh-TW": "開啟聊天",
+        "pt": "Abrir Chat",
+        "ru": "Открыть чат",
+        "ar": "فتح الدردشة"
+      }
+    },
+    "sdk.game_ended": {
+      "default": "Game ended",
+      "translations": {
+        "zh": "游戏结束",
+        "id": "Permainan berakhir",
+        "fil": "Tapos na ang laro",
+        "ja": "ゲーム終了",
+        "fr": "Partie terminée",
+        "de": "Spiel beendet",
+        "es": "Juego terminado",
+        "ko": "게임 종료",
+        "zh-TW": "遊戲結束",
+        "pt": "Jogo encerrado",
+        "ru": "Игра окончена",
+        "ar": "انتهت اللعبة"
+      }
+    },
+    "sdk.wait_for_platform_login_and_lobby_connection": {
+      "default": "Wait for platform login and lobby connection",
+      "translations": {
+        "zh": "等待平台登录和大厅连接",
+        "id": "Tunggu login platform dan koneksi lobi",
+        "fil": "Maghintay para sa pag-login sa platform at koneksyon sa lobby",
+        "ja": "プラットフォームログインとロビー接続を待機中",
+        "fr": "Attendez la connexion à la plateforme et au lobby",
+        "de": "Warten auf Plattform-Login und Lobby-Verbindung",
+        "es": "Esperando inicio de sesión en la plataforma y conexión al lobby",
+        "ko": "플랫폼 로그인 및 로비 연결 대기 중",
+        "zh-TW": "等待平台登入與大廳連線",
+        "pt": "Aguarde o login da plataforma e a conexão com o lobby",
+        "ru": "Ожидание входа в платформу и подключения к лобби",
+        "ar": "انتظار تسجيل الدخول إلى المنصة والاتصال بالردهة"
+      }
+    },
+    "sdk.lobby_online_service_is_not_configured": {
+      "default": "Lobby online service is not configured",
+      "translations": {
+        "zh": "大厅在线服务未配置",
+        "id": "Layanan online lobi tidak dikonfigurasi",
+        "fil": "Hindi naka-configure ang online service ng lobby",
+        "ja": "ロビーオンラインサービスが設定されていません",
+        "fr": "Le service en ligne du lobby n'est pas configuré",
+        "de": "Lobby-Online-Dienst ist nicht konfiguriert",
+        "es": "El servicio en línea del lobby no está configurado",
+        "ko": "로비 온라인 서비스가 구성되지 않았습니다",
+        "zh-TW": "大廳線上服務未設定",
+        "pt": "O serviço online do lobby não está configurado",
+        "ru": "Онлайн-сервис лобби не настроен",
+        "ar": "خدمة الردهة عبر الإنترنت غير مهيأة"
+      }
+    },
+    "sdk.lobby_service_does_not_support_s": {
+      "default": "Lobby service does not support %s",
+      "translations": {
+        "zh": "大厅服务不支持 %s",
+        "id": "Layanan lobi tidak mendukung %s",
+        "fil": "Hindi sinusuportahan ng serbisyo ng lobby ang %s",
+        "ja": "ロビーサービスは %s をサポートしていません",
+        "fr": "Le service de lobby ne prend pas en charge %s",
+        "de": "Lobby-Dienst unterstützt %s nicht",
+        "es": "El servicio de lobby no es compatible con %s",
+        "ko": "로비 서비스는 %s을(를) 지원하지 않습니다",
+        "zh-TW": "大廳服務不支援 %s",
+        "pt": "O serviço de lobby não suporta %s",
+        "ru": "Служба лобби не поддерживает %s",
+        "ar": "خدمة الردهة لا تدعم %s"
+      }
+    },
+    "sdk.processing_the_previous_operation_please_wait": {
+      "default": "Processing the previous operation. Please wait",
+      "translations": {
+        "zh": "正在处理上一个操作。请稍候",
+        "id": "Memproses operasi sebelumnya. Harap tunggu",
+        "fil": "Pinoproseso ang nakaraang operasyon. Mangyaring maghintay",
+        "ja": "前の操作を処理中です。お待ちください",
+        "fr": "Traitement de l'opération précédente. Veuillez patienter",
+        "de": "Vorheriger Vorgang wird verarbeitet. Bitte warten Sie",
+        "es": "Procesando la operación anterior. Por favor, espere",
+        "ko": "이전 작업을 처리 중입니다. 잠시 기다려 주세요",
+        "zh-TW": "正在處理上一個操作。請稍候",
+        "pt": "Processando a operação anterior. Por favor, aguarde",
+        "ru": "Обработка предыдущей операции. Пожалуйста, подождите",
+        "ar": "جارٍ معالجة العملية السابقة. يرجى الانتظار"
+      }
+    },
+    "sdk.chat_service_is_not_configured": {
+      "default": "Chat service is not configured",
+      "translations": {
+        "zh": "聊天服务未配置",
+        "id": "Layanan obrolan belum dikonfigurasi",
+        "fil": "Hindi naka-configure ang serbisyo ng chat",
+        "ja": "チャットサービスが設定されていません",
+        "fr": "Le service de chat n'est pas configuré",
+        "de": "Der Chat-Dienst ist nicht konfiguriert",
+        "es": "El servicio de chat no está configurado",
+        "ko": "채팅 서비스가 구성되지 않았습니다",
+        "zh-TW": "聊天服務未設定",
+        "pt": "O serviço de chat não está configurado",
+        "ru": "Служба чата не настроена",
+        "ar": "خدمة الدردشة غير مهيأة"
+      }
+    },
+    "sdk.loading_channel": {
+      "default": "Loading channel...",
+      "translations": {
+        "zh": "正在加载频道...",
+        "id": "Memuat saluran...",
+        "fil": "Naglo-load ng channel...",
+        "ja": "チャンネルを読み込み中...",
+        "fr": "Chargement du canal...",
+        "de": "Kanal wird geladen...",
+        "es": "Cargando canal...",
+        "ko": "채널 로드 중...",
+        "zh-TW": "正在載入頻道...",
+        "pt": "Carregando canal...",
+        "ru": "Загрузка канала...",
+        "ar": "جارٍ تحميل القناة..."
+      }
+    },
+    "sdk.channel_connection_failed_select_the_tab_to_retry": {
+      "default": "Channel connection failed. Select the tab to retry",
+      "translations": {
+        "zh": "频道连接失败。请选择此标签页重试",
+        "id": "Koneksi saluran gagal. Pilih tab untuk mencoba lagi",
+        "fil": "Nabigo ang koneksyon ng channel. Piliin ang tab para subukang muli",
+        "ja": "チャンネル接続に失敗しました。タブを選択して再試行してください",
+        "fr": "La connexion au canal a échoué. Sélectionnez l'onglet pour réessayer",
+        "de": "Kanalverbindung fehlgeschlagen. Wählen Sie den Tab aus, um es erneut zu versuchen",
+        "es": "Falló la conexión del canal. Selecciona la pestaña para reintentar",
+        "ko": "채널 연결에 실패했습니다. 다시 시도하려면 탭을 선택하세요",
+        "zh-TW": "頻道連線失敗。請選擇此分頁以重試",
+        "pt": "A conexão do canal falhou. Selecione a aba para tentar novamente",
+        "ru": "Сбой подключения к каналу. Выберите вкладку, чтобы повторить попытку",
+        "ar": "فشل اتصال القناة. حدد علامة التبويب لإعادة المحاولة"
+      }
+    },
+    "sdk.history_is_temporarily_unavailable_select_the_tab_again_to_reload": {
+      "default": "History is temporarily unavailable. Select the tab again to reload",
+      "translations": {
+        "zh": "历史记录暂时不可用。请再次选择此标签页以重新加载",
+        "id": "Riwayat sementara tidak tersedia. Pilih tab lagi untuk memuat ulang",
+        "fil": "Pansamantalang hindi available ang history. Piliin muli ang tab para i-reload",
+        "ja": "履歴は一時的に利用できません。タブを再度選択して再読み込みしてください",
+        "fr": "L'historique est temporairement indisponible. Sélectionnez à nouveau l'onglet pour recharger",
+        "de": "Der Verlauf ist vorübergehend nicht verfügbar. Wählen Sie den Tab erneut aus, um ihn neu zu laden",
+        "es": "El historial no está disponible temporalmente. Selecciona la pestaña de nuevo para recargar",
+        "ko": "기록을 일시적으로 사용할 수 없습니다. 다시 로드하려면 탭을 다시 선택하세요",
+        "zh-TW": "歷史記錄暫時無法使用。請再次選擇此分頁以重新載入",
+        "pt": "O histórico está temporariamente indisponível. Selecione a aba novamente para recarregar",
+        "ru": "История временно недоступна. Выберите вкладку еще раз, чтобы перезагрузить",
+        "ar": "السجل غير متاح مؤقتًا. حدد علامة التبويب مرة أخرى لإعادة التحميل"
+      }
+    },
+    "sdk.in_game": {
+      "default": "In Game",
+      "translations": {
+        "zh": "游戏中",
+        "id": "Dalam Game",
+        "fil": "Nasa Laro",
+        "ja": "ゲーム中",
+        "fr": "En jeu",
+        "de": "Im Spiel",
+        "es": "En el juego",
+        "ko": "게임 중",
+        "zh-TW": "遊戲中",
+        "pt": "No Jogo",
+        "ru": "В игре",
+        "ar": "في اللعبة"
+      }
+    },
+    "sdk.joined_party": {
+      "default": "Joined party",
+      "translations": {
+        "zh": "已加入派对",
+        "id": "Bergabung dengan pesta",
+        "fil": "Sumali sa party",
+        "ja": "パーティーに参加しました",
+        "fr": "A rejoint le groupe",
+        "de": "Gruppe beigetreten",
+        "es": "Se unió a la fiesta",
+        "ko": "파티에 참가함",
+        "zh-TW": "已加入隊伍",
+        "pt": "Entrou na festa",
+        "ru": "Присоединился к группе",
+        "ar": "انضم إلى الحفلة"
+      }
+    },
+    "sdk.game_ended_48341a": {
+      "default": "Game Ended",
+      "translations": {
+        "zh": "游戏已结束",
+        "id": "Game Berakhir",
+        "fil": "Tapos na ang Laro",
+        "ja": "ゲーム終了",
+        "fr": "Partie terminée",
+        "de": "Spiel beendet",
+        "es": "Juego terminado",
+        "ko": "게임 종료됨",
+        "zh-TW": "遊戲已結束",
+        "pt": "Jogo Encerrado",
+        "ru": "Игра окончена",
+        "ar": "انتهت اللعبة"
+      }
+    },
+    "sdk.starting": {
+      "default": "Starting...",
+      "translations": {
+        "zh": "正在启动...",
+        "id": "Memulai...",
+        "fil": "Nagsisimula...",
+        "ja": "起動中...",
+        "fr": "Démarrage...",
+        "de": "Wird gestartet...",
+        "es": "Iniciando...",
+        "ko": "시작 중...",
+        "zh-TW": "正在啟動...",
+        "pt": "Iniciando...",
+        "ru": "Запуск...",
+        "ar": "جارٍ البدء..."
+      }
+    },
+    "sdk.leave_the_room_before_creating_the_next_game": {
+      "default": "Leave the room before creating the next game",
+      "translations": {
+        "zh": "请在创建下一场游戏前离开房间",
+        "id": "Tinggalkan ruangan sebelum membuat game berikutnya",
+        "fil": "Umalis sa silid bago gumawa ng susunod na laro",
+        "ja": "次のゲームを作成する前に部屋を退出してください",
+        "fr": "Quittez la salle avant de créer la prochaine partie",
+        "de": "Verlassen Sie den Raum, bevor Sie das nächste Spiel erstellen",
+        "es": "Sal de la sala antes de crear el siguiente juego",
+        "ko": "다음 게임을 만들기 전에 방을 나가세요",
+        "zh-TW": "請在建立下一場遊戲前離開房間",
+        "pt": "Saia da sala antes de criar o próximo jogo",
+        "ru": "Покиньте комнату перед созданием следующей игры",
+        "ar": "اغادر الغرفة قبل إنشاء اللعبة التالية"
+      }
+    },
+    "sdk.only_the_host_can_start_the_game": {
+      "default": "Only the host can start the game",
+      "translations": {
+        "zh": "只有主持人才能开始游戏",
+        "id": "Hanya host yang dapat memulai game",
+        "fil": "Tanging ang host lang ang makakapagsimula ng laro",
+        "ja": "ホストのみがゲームを開始できます",
+        "fr": "Seul l'hôte peut démarrer la partie",
+        "de": "Nur der Host kann das Spiel starten",
+        "es": "Solo el anfitrión puede iniciar el juego",
+        "ko": "호스트만 게임을 시작할 수 있습니다",
+        "zh-TW": "只有主持人才能開始遊戲",
+        "pt": "Apenas o anfitrião pode iniciar o jogo",
+        "ru": "Только хост может начать игру",
+        "ar": "يمكن للمضيف فقط بدء اللعبة"
+      }
+    },
+    "sdk.at_least_d_players_required": {
+      "default": "At least %d players required",
+      "translations": {
+        "zh": "至少需要 %d 名玩家",
+        "id": "Setidaknya %d pemain diperlukan",
+        "fil": "Kailangan ng hindi bababa sa %d manlalaro",
+        "ja": "少なくとも %d 人のプレイヤーが必要です",
+        "fr": "Au moins %d joueurs requis",
+        "de": "Mindestens %d Spieler erforderlich",
+        "es": "Se requieren al menos %d jugadores",
+        "ko": "최소 %d명의 플레이어가 필요합니다",
+        "zh-TW": "至少需要 %d 名玩家",
+        "pt": "Pelo menos %d jogadores são necessários",
+        "ru": "Требуется как минимум %d игроков",
+        "ar": "مطلوب %d لاعب على الأقل"
+      }
+    },
+    "sdk.waiting_for_all_players_to_be_ready": {
+      "default": "Waiting for all players to be ready",
+      "translations": {
+        "zh": "等待所有玩家准备就绪",
+        "id": "Menunggu semua pemain siap",
+        "fil": "Naghihintay sa lahat ng manlalaro na maging handa",
+        "ja": "全てのプレイヤーの準備が完了するのを待っています",
+        "fr": "En attente que tous les joueurs soient prêts",
+        "de": "Warte, bis alle Spieler bereit sind",
+        "es": "Esperando que todos los jugadores estén listos",
+        "ko": "모든 플레이어가 준비될 때까지 기다리는 중",
+        "zh-TW": "等待所有玩家準備就緒",
+        "pt": "Aguardando todos os jogadores ficarem prontos",
+        "ru": "Ожидание готовности всех игроков",
+        "ar": "في انتظار أن يصبح جميع اللاعبين جاهزين"
+      }
+    },
+    "sdk.creating": {
+      "default": "Creating...",
+      "translations": {
+        "zh": "正在创建...",
+        "id": "Membuat...",
+        "fil": "Gumagawa...",
+        "ja": "作成中...",
+        "fr": "Création...",
+        "de": "Wird erstellt...",
+        "es": "Creando...",
+        "ko": "생성 중...",
+        "zh-TW": "正在建立...",
+        "pt": "Criando...",
+        "ru": "Создание...",
+        "ar": "جارٍ الإنشاء..."
+      }
+    },
+    "sdk.connected": {
+      "default": "*  Connected",
+      "translations": {
+        "zh": "* 已连接",
+        "id": "* Terhubung",
+        "fil": "* Nakakonekta",
+        "ja": "* 接続済み",
+        "fr": "* Connecté",
+        "de": "* Verbunden",
+        "es": "* Conectado",
+        "ko": "* 연결됨",
+        "zh-TW": "* 已連線",
+        "pt": "* Conectado",
+        "ru": "* Подключено",
+        "ar": "* متصل"
+      }
+    },
+    "sdk.disconnected": {
+      "default": "*  Disconnected",
+      "translations": {
+        "zh": "* 已断开连接",
+        "id": "* Terputus",
+        "fil": "* Nakadiskonekta",
+        "ja": "* 切断されました",
+        "fr": "* Déconnecté",
+        "de": "* Getrennt",
+        "es": "* Desconectado",
+        "ko": "* 연결 끊김",
+        "zh-TW": "* 已中斷連線",
+        "pt": "* Desconectado",
+        "ru": "* Отключено",
+        "ar": "* غير متصل"
+      }
+    },
+    "sdk.you_d38558": {
+      "default": " (You)",
+      "translations": {
+        "zh": " (你)",
+        "id": " (Anda)",
+        "fil": " (Ikaw)",
+        "ja": " (あなた)",
+        "fr": " (Vous)",
+        "de": " (Du)",
+        "es": " (Tú)",
+        "ko": " (나)",
+        "zh-TW": " (您)",
+        "pt": " (Você)",
+        "ru": " (Вы)",
+        "ar": " (أنت)"
+      }
+    },
+    "sdk.host": {
+      "default": "Host",
+      "translations": {
+        "zh": "主持人",
+        "id": "Host",
+        "fil": "Host",
+        "ja": "ホスト",
+        "fr": "Hôte",
+        "de": "Host",
+        "es": "Anfitrión",
+        "ko": "호스트",
+        "zh-TW": "主持人",
+        "pt": "Anfitrião",
+        "ru": "Ведущий",
+        "ar": "المضيف"
+      }
+    },
+    "sdk.offline": {
+      "default": "Offline",
+      "translations": {
+        "zh": "离线",
+        "id": "Offline",
+        "fil": "Offline",
+        "ja": "オフライン",
+        "fr": "Hors ligne",
+        "de": "Offline",
+        "es": "Sin conexión",
+        "ko": "오프라인",
+        "zh-TW": "離線",
+        "pt": "Offline",
+        "ru": "Офлайн",
+        "ar": "غير متصل"
+      }
+    },
+    "sdk.game_session_ended_s": {
+      "default": "Game session ended: %s",
+      "translations": {
+        "zh": "游戏会话已结束：%s",
+        "id": "Sesi permainan berakhir: %s",
+        "fil": "Natapos ang sesyon ng laro: %s",
+        "ja": "ゲームセッションが終了しました: %s",
+        "fr": "Session de jeu terminée : %s",
+        "de": "Spielsitzung beendet: %s",
+        "es": "Sesión de juego finalizada: %s",
+        "ko": "게임 세션 종료: %s",
+        "zh-TW": "遊戲會話已結束：%s",
+        "pt": "Sessão de jogo encerrada: %s",
+        "ru": "Игровая сессия завершена: %s",
+        "ar": "انتهت جلسة اللعب: %s"
+      }
+    },
+    "sdk.cancel_ready": {
+      "default": "Cancel Ready",
+      "translations": {
+        "zh": "取消准备",
+        "id": "Batalkan Siap",
+        "fil": "Kanselahin ang Handa",
+        "ja": "準備をキャンセル",
+        "fr": "Annuler Prêt",
+        "de": "Bereit abbrechen",
+        "es": "Cancelar Listo",
+        "ko": "준비 취소",
+        "zh-TW": "取消準備",
+        "pt": "Cancelar Pronto",
+        "ru": "Отменить готовность",
+        "ar": "إلغاء الاستعداد"
+      }
+    },
+    "sdk.this_game_has_ended_leave_the_room_to_start_another_game": {
+      "default": "This game has ended. Leave the room to start another game.",
+      "translations": {
+        "zh": "游戏已结束。离开房间开始另一场游戏。",
+        "id": "Permainan ini telah berakhir. Tinggalkan ruangan untuk memulai permainan lain.",
+        "fil": "Tapos na ang larong ito. Umalis sa silid upang magsimula ng isa pang laro.",
+        "ja": "このゲームは終了しました。別のゲームを開始するには部屋を退出してください。",
+        "fr": "Ce jeu est terminé. Quittez la salle pour commencer une autre partie.",
+        "de": "Dieses Spiel ist beendet. Verlassen Sie den Raum, um ein anderes Spiel zu starten.",
+        "es": "Este juego ha terminado. Sal de la sala para empezar otro juego.",
+        "ko": "이 게임은 종료되었습니다. 다른 게임을 시작하려면 방을 나가세요.",
+        "zh-TW": "此遊戲已結束。請離開房間以開始另一場遊戲。",
+        "pt": "Este jogo terminou. Saia da sala para iniciar outro jogo.",
+        "ru": "Эта игра завершена. Покиньте комнату, чтобы начать другую игру.",
+        "ar": "انتهت هذه اللعبة. اترك الغرفة لبدء لعبة أخرى."
+      }
+    },
+    "sdk.waiting_for_teammates": {
+      "default": "Waiting for teammates...",
+      "translations": {
+        "zh": "正在等待队友...",
+        "id": "Menunggu rekan tim...",
+        "fil": "Naghihintay ng mga kasamahan sa koponan...",
+        "ja": "チームメイトを待っています...",
+        "fr": "En attente des coéquipiers...",
+        "de": "Warte auf Teamkollegen...",
+        "es": "Esperando a los compañeros de equipo...",
+        "ko": "팀원 대기 중...",
+        "zh-TW": "正在等待隊友...",
+        "pt": "Aguardando companheiros de equipe...",
+        "ru": "Ожидание товарищей по команде...",
+        "ar": "في انتظار زملاء الفريق..."
+      }
+    },
+    "sdk.game_lobby": {
+      "default": "Game Lobby",
+      "translations": {
+        "zh": "游戏大厅",
+        "id": "Lobi Permainan",
+        "fil": "Lobby ng Laro",
+        "ja": "ゲームロビー",
+        "fr": "Salon de jeu",
+        "de": "Spiele-Lobby",
+        "es": "Sala de juego",
+        "ko": "게임 로비",
+        "zh-TW": "遊戲大廳",
+        "pt": "Lobby do Jogo",
+        "ru": "Игровое лобби",
+        "ar": "ردهة اللعبة"
+      }
+    },
+    "sdk.operation_failed": {
+      "default": "Operation failed",
+      "translations": {
+        "zh": "操作失败",
+        "id": "Operasi gagal",
+        "fil": "Nabigo ang operasyon",
+        "ja": "操作に失敗しました",
+        "fr": "Opération échouée",
+        "de": "Vorgang fehlgeschlagen",
+        "es": "Operación fallida",
+        "ko": "작업 실패",
+        "zh-TW": "操作失敗",
+        "pt": "Operação falhou",
+        "ru": "Операция не удалась",
+        "ar": "فشلت العملية"
+      }
+    },
+    "sdk.left_ended_room": {
+      "default": "Left ended room",
+      "translations": {
+        "zh": "离开了已结束的房间",
+        "id": "Meninggalkan ruangan yang sudah berakhir",
+        "fil": "Umalis sa natapos na silid",
+        "ja": "終了した部屋を退出しました",
+        "fr": "A quitté la salle terminée",
+        "de": "Beendeten Raum verlassen",
+        "es": "Salió de la sala terminada",
+        "ko": "종료된 방을 나갔습니다",
+        "zh-TW": "已離開結束的房間",
+        "pt": "Saiu da sala encerrada",
+        "ru": "Покинул завершённую комнату",
+        "ar": "غادر الغرفة المنتهية"
+      }
+    },
+    "sdk.the_server_rejected_this_request": {
+      "default": "The server rejected this request",
+      "translations": {
+        "zh": "服务器拒绝了此请求",
+        "id": "Server menolak permintaan ini",
+        "fil": "Tinanggihan ng server ang kahilingang ito",
+        "ja": "サーバーはこのリクエストを拒否しました",
+        "fr": "Le serveur a rejeté cette requête",
+        "de": "Der Server hat diese Anfrage abgelehnt",
+        "es": "El servidor rechazó esta solicitud",
+        "ko": "서버가 이 요청을 거부했습니다",
+        "zh-TW": "伺服器拒絕了此請求",
+        "pt": "O servidor rejeitou esta solicitação",
+        "ru": "Сервер отклонил этот запрос",
+        "ar": "رفض الخادم هذا الطلب"
+      }
+    },
+    "sdk.that_room_or_release_is_no_longer_available": {
+      "default": "That room or release is no longer available",
+      "translations": {
+        "zh": "该房间或版本不再可用",
+        "id": "Ruangan atau rilis tersebut tidak lagi tersedia",
+        "fil": "Hindi na available ang silid o release na iyon",
+        "ja": "その部屋またはリリースは利用できなくなりました",
+        "fr": "Cette salle ou version n'est plus disponible",
+        "de": "Dieser Raum oder diese Veröffentlichung ist nicht mehr verfügbar",
+        "es": "Esa sala o versión ya no está disponible",
+        "ko": "해당 방 또는 릴리스를 더 이상 사용할 수 없습니다",
+        "zh-TW": "該房間或版本已不再可用",
+        "pt": "Essa sala ou lançamento não está mais disponível",
+        "ru": "Эта комната или выпуск больше недоступны",
+        "ar": "هذه الغرفة أو الإصدار لم يعد متاحًا"
+      }
+    },
+    "sdk.this_account_is_not_allowed_to_do_that": {
+      "default": "This account is not allowed to do that",
+      "translations": {
+        "zh": "此帐户不允许执行此操作",
+        "id": "Akun ini tidak diizinkan untuk melakukan itu",
+        "fil": "Hindi pinapayagan ang account na ito na gawin iyon",
+        "ja": "このアカウントではその操作は許可されていません",
+        "fr": "Ce compte n'est pas autorisé à faire cela",
+        "de": "Diesem Konto ist dies nicht gestattet",
+        "es": "Esta cuenta no tiene permitido hacer eso",
+        "ko": "이 계정은 해당 작업을 수행할 수 없습니다",
+        "zh-TW": "此帳戶不允許執行此操作",
+        "pt": "Esta conta não tem permissão para fazer isso",
+        "ru": "Этому аккаунту не разрешено это делать",
+        "ar": "هذا الحساب غير مسموح له بالقيام بذلك"
+      }
+    },
+    "sdk.the_room_changed_first_refresh_and_try_again": {
+      "default": "The room changed first. Refresh and try again",
+      "translations": {
+        "zh": "房间已更改。请刷新并重试",
+        "id": "Ruangan berubah lebih dulu. Segarkan dan coba lagi",
+        "fil": "Nagbago muna ang silid. I-refresh at subukang muli",
+        "ja": "部屋が先に変更されました。更新してもう一度お試しください",
+        "fr": "La salle a changé en premier. Actualisez et réessayez",
+        "de": "Der Raum wurde zuerst geändert. Aktualisieren Sie und versuchen Sie es erneut",
+        "es": "La sala cambió primero. Actualiza y vuelve a intentarlo",
+        "ko": "방이 먼저 변경되었습니다. 새로고침 후 다시 시도하세요",
+        "zh-TW": "房間已變更。請重新整理並再試一次",
+        "pt": "A sala mudou primeiro. Atualize e tente novamente",
+        "ru": "Комната изменилась. Обновите и попробуйте снова",
+        "ar": "تغيرت الغرفة أولاً. حدث الصفحة وحاول مرة أخرى"
+      }
+    },
+    "sdk.every_member_has_to_be_online_and_ready_before_the_host_starts": {
+      "default": "Every member has to be online and ready before the host starts",
+      "translations": {
+        "zh": "主机开始前，所有成员都必须在线并准备就绪",
+        "id": "Setiap anggota harus online dan siap sebelum host memulai",
+        "fil": "Kailangang online at handa ang bawat miyembro bago magsimula ang host",
+        "ja": "ホストが開始する前に、すべてのメンバーがオンラインで準備完了である必要があります",
+        "fr": "Chaque membre doit être en ligne et prêt avant que l'hôte ne commence",
+        "de": "Jedes Mitglied muss online und bereit sein, bevor der Host startet",
+        "es": "Todos los miembros deben estar en línea y listos antes de que el anfitrión comience",
+        "ko": "호스트가 시작하기 전에 모든 멤버가 온라인 상태이며 준비되어 있어야 합니다",
+        "zh-TW": "主持人開始前，所有成員都必須在線上並準備就緒",
+        "pt": "Todos os membros devem estar online e prontos antes do anfitrião começar",
+        "ru": "Каждый участник должен быть онлайн и готов до того, как хост начнёт",
+        "ar": "يجب أن يكون كل عضو متصلاً وجاهزًا قبل أن يبدأ المضيف"
+      }
+    },
+    "sdk.that_room_is_full": {
+      "default": "That room is full",
+      "translations": {
+        "zh": "那个房间已满",
+        "id": "Ruangan itu penuh",
+        "fil": "Puno na ang silid na iyon",
+        "ja": "その部屋は満員です",
+        "fr": "Cette salle est pleine",
+        "de": "Dieser Raum ist voll",
+        "es": "Esa sala está llena",
+        "ko": "해당 방이 가득 찼습니다",
+        "zh-TW": "該房間已滿",
+        "pt": "Essa sala está cheia",
+        "ru": "Эта комната заполнена",
+        "ar": "هذه الغرفة ممتلئة"
+      }
+    },
+    "sdk.refresh_the_room_before_changing_it": {
+      "default": "Refresh the room before changing it",
+      "translations": {
+        "zh": "更改房间前请先刷新",
+        "id": "Segarkan ruangan sebelum mengubahnya",
+        "fil": "I-refresh ang silid bago ito baguhin",
+        "ja": "変更する前に部屋を更新してください",
+        "fr": "Actualisez la salle avant de la modifier",
+        "de": "Aktualisieren Sie den Raum, bevor Sie ihn ändern",
+        "es": "Actualiza la sala antes de cambiarla",
+        "ko": "변경하기 전에 방을 새로고침하세요",
+        "zh-TW": "變更房間前請先重新整理",
+        "pt": "Atualize a sala antes de alterá-la",
+        "ru": "Обновите комнату перед её изменением",
+        "ar": "حدث الغرفة قبل تغييرها"
+      }
+    },
+    "sdk.the_previous_request_is_still_running": {
+      "default": "The previous request is still running",
+      "translations": {
+        "zh": "上一个请求仍在运行",
+        "id": "Permintaan sebelumnya masih berjalan",
+        "fil": "Tumatakbo pa rin ang nakaraang kahilingan",
+        "ja": "前のリクエストはまだ実行中です",
+        "fr": "La requête précédente est toujours en cours d'exécution",
+        "de": "Die vorherige Anfrage wird noch ausgeführt",
+        "es": "La solicitud anterior sigue en ejecución",
+        "ko": "이전 요청이 아직 실행 중입니다",
+        "zh-TW": "上一個請求仍在執行中",
+        "pt": "A solicitação anterior ainda está em execução",
+        "ru": "Предыдущий запрос всё ещё выполняется",
+        "ar": "الطلب السابق لا يزال قيد التشغيل"
+      }
+    },
+    "sdk.the_request_was_cancelled": {
+      "default": "The request was cancelled",
+      "translations": {
+        "zh": "请求已取消",
+        "id": "Permintaan dibatalkan",
+        "fil": "Kinansela ang kahilingan",
+        "ja": "リクエストはキャンセルされました",
+        "fr": "La requête a été annulée",
+        "de": "Die Anfrage wurde abgebrochen",
+        "es": "La solicitud fue cancelada",
+        "ko": "요청이 취소되었습니다",
+        "zh-TW": "請求已取消",
+        "pt": "A solicitação foi cancelada",
+        "ru": "Запрос был отменён",
+        "ar": "تم إلغاء الطلب"
+      }
+    },
+    "sdk.the_lobby_did_not_answer_in_time_try_again": {
+      "default": "The lobby did not answer in time. Try again",
+      "translations": {
+        "zh": "大厅未及时响应。请重试",
+        "id": "Lobi tidak merespons tepat waktu. Coba lagi",
+        "fil": "Hindi sumagot ang lobby sa oras. Subukang muli",
+        "ja": "ロビーが時間内に応答しませんでした。もう一度お試しください",
+        "fr": "Le salon n'a pas répondu à temps. Réessayez",
+        "de": "Die Lobby hat nicht rechtzeitig geantwortet. Versuchen Sie es erneut",
+        "es": "El lobby no respondió a tiempo. Inténtalo de nuevo",
+        "ko": "로비가 제때 응답하지 않았습니다. 다시 시도하세요.",
+        "zh-TW": "大廳未及時回應。請再試一次。",
+        "pt": "O lobby não respondeu a tempo. Tente novamente.",
+        "ru": "Лобби не ответило вовремя. Попробуйте снова.",
+        "ar": "لم يستجب الردهة في الوقت المحدد. حاول مرة أخرى."
+      }
+    },
+    "sdk.the_lobby_connection_is_not_configured": {
+      "default": "The lobby connection is not configured",
+      "translations": {
+        "zh": "大厅连接未配置",
+        "id": "Koneksi lobi tidak dikonfigurasi",
+        "fil": "Hindi naka-configure ang koneksyon ng lobby",
+        "ja": "ロビー接続が構成されていません",
+        "fr": "La connexion au salon n'est pas configurée",
+        "de": "Die Lobby-Verbindung ist nicht konfiguriert",
+        "es": "La conexión del lobby no está configurada",
+        "ko": "로비 연결이 구성되지 않았습니다.",
+        "zh-TW": "大廳連線未設定。",
+        "pt": "A conexão do lobby não está configurada.",
+        "ru": "Соединение с лобби не настроено.",
+        "ar": "اتصال الردهة غير مُكوّن."
+      }
+    },
+    "sdk.the_lobby_connection_is_closed_return_to_the_lobby_and_retry": {
+      "default": "The lobby connection is closed. Return to the lobby and retry",
+      "translations": {
+        "zh": "大厅连接已关闭。返回大厅并重试",
+        "id": "Koneksi lobi ditutup. Kembali ke lobi dan coba lagi",
+        "fil": "Sarado ang koneksyon ng lobby. Bumalik sa lobby at subukang muli",
+        "ja": "ロビー接続が閉じられました。ロビーに戻って再試行してください",
+        "fr": "La connexion au salon est fermée. Retournez au salon et réessayez",
+        "de": "Die Lobby-Verbindung ist geschlossen. Kehren Sie zur Lobby zurück und versuchen Sie es erneut",
+        "es": "La conexión del lobby está cerrada. Vuelve al lobby e inténtalo de nuevo",
+        "ko": "로비 연결이 닫혔습니다. 로비로 돌아가서 다시 시도하세요.",
+        "zh-TW": "大廳連線已關閉。請返回大廳並重試。",
+        "pt": "A conexão do lobby foi fechada. Retorne ao lobby e tente novamente.",
+        "ru": "Соединение с лобби закрыто. Вернитесь в лобби и повторите попытку.",
+        "ar": "اتصال الردهة مغلق. عد إلى الردهة وحاول مرة أخرى."
+      }
+    },
+    "sdk.the_game_server_is_still_starting_try_again_in_a_moment": {
+      "default": "The game server is still starting. Try again in a moment",
+      "translations": {
+        "zh": "游戏服务器仍在启动中。请稍后重试",
+        "id": "Server game masih memulai. Coba lagi sebentar lagi",
+        "fil": "Nagsisimula pa rin ang game server. Subukang muli maya-maya",
+        "ja": "ゲームサーバーはまだ起動中です。しばらくしてからもう一度お試しください",
+        "fr": "Le serveur de jeu est toujours en cours de démarrage. Réessayez dans un instant",
+        "de": "Der Spielserver wird noch gestartet. Versuchen Sie es in Kürze erneut",
+        "es": "El servidor del juego todavía se está iniciando. Inténtalo de nuevo en un momento",
+        "ko": "게임 서버가 아직 시작 중입니다. 잠시 후 다시 시도하세요.",
+        "zh-TW": "遊戲伺服器仍在啟動中。請稍後再試。",
+        "pt": "O servidor do jogo ainda está iniciando. Tente novamente em um momento.",
+        "ru": "Игровой сервер всё ещё запускается. Попробуйте снова через некоторое время.",
+        "ar": "خادم اللعبة لا يزال قيد التشغيل. حاول مرة أخرى بعد قليل."
+      }
+    },
+    "sdk.a_newer_session_replaced_this_one_rejoin_the_room": {
+      "default": "A newer session replaced this one. Rejoin the room",
+      "translations": {
+        "zh": "新的会话已取代此会话。请重新加入房间",
+        "id": "Sesi yang lebih baru menggantikan yang ini. Bergabung kembali ke ruangan",
+        "fil": "Pinalitan ng mas bagong session ang isang ito. Sumali muli sa silid",
+        "ja": "新しいセッションがこのセッションに置き換わりました。部屋に再参加してください",
+        "fr": "Une session plus récente a remplacé celle-ci. Rejoignez la salle",
+        "de": "Eine neuere Sitzung hat diese ersetzt. Treten Sie dem Raum erneut bei",
+        "es": "Una sesión más reciente reemplazó esta. Vuelve a unirte a la sala",
+        "ko": "새 세션이 이 세션을 대체했습니다. 방에 다시 참여하세요.",
+        "zh-TW": "較新的工作階段已取代此工作階段。請重新加入房間。",
+        "pt": "Uma sessão mais recente substituiu esta. Reconecte-se à sala.",
+        "ru": "Новая сессия заменила эту. Перезайдите в комнату.",
+        "ar": "تم استبدال هذه الجلسة بجلسة أحدث. أعد الانضمام إلى الغرفة."
+      }
+    },
+    "sdk.connection_failed_code": {
+      "default": "Connection failed ({code})",
+      "translations": {
+        "zh": "连接失败 ({code})",
+        "id": "Koneksi gagal ({code})",
+        "fil": "Nabigo ang koneksyon ({code})",
+        "ja": "接続に失敗しました ({code})",
+        "fr": "Échec de la connexion ({code})",
+        "de": "Verbindung fehlgeschlagen ({code})",
+        "es": "Falló la conexión ({code})",
+        "ko": "연결 실패 ({code})",
+        "zh-TW": "連線失敗 ({code})",
+        "pt": "Falha na conexão ({code})",
+        "ru": "Сбой подключения ({code})",
+        "ar": "فشل الاتصال ({code})"
+      }
+    },
+    "sdk.waiting_players": {
+      "default": "Waiting for players {players} / {capacity}\nStarting in {seconds} s",
+      "translations": {
+        "zh": "等待玩家 {players} / {capacity}\n{seconds} 秒后开始",
+        "id": "Menunggu pemain {players} / {capacity}\nMulai dalam {seconds} d",
+        "fil": "Naghihintay ng mga manlalaro {players} / {capacity}\nNagsisimula sa {seconds} s",
+        "ja": "プレイヤーを待っています {players} / {capacity}\n{seconds} 秒後に開始",
+        "fr": "En attente de joueurs {players} / {capacity}\nDébut dans {seconds} s",
+        "de": "Warte auf Spieler {players} / {capacity}\nStartet in {seconds} s",
+        "es": "Esperando jugadores {players} / {capacity}\nComienza en {seconds} s",
+        "ko": "플레이어 대기 중 {players} / {capacity}\n{seconds}초 후에 시작",
+        "zh-TW": "等待玩家 {players} / {capacity}\n將於 {seconds} 秒後開始",
+        "pt": "Aguardando jogadores {players} / {capacity}\nIniciando em {seconds} s",
+        "ru": "Ожидание игроков {players} / {capacity}\nЗапуск через {seconds} с",
+        "ar": "في انتظار اللاعبين {players} / {capacity}\nيبدأ في {seconds} ثانية"
+      }
+    },
+    "sdk.room_name_length": {
+      "default": "Room name max 64 characters · {count} / 64",
+      "translations": {
+        "zh": "房间名称最多 64 个字符 · {count} / 64",
+        "id": "Nama ruangan maks 64 karakter · {count} / 64",
+        "fil": "Pangalan ng kwarto max 64 na karakter · {count} / 64",
+        "ja": "ルーム名最大 64 文字 · {count} / 64",
+        "fr": "Nom de la salle max 64 caractères · {count} / 64",
+        "de": "Raumname max. 64 Zeichen · {count} / 64",
+        "es": "Nombre de sala máx. 64 caracteres · {count} / 64",
+        "ko": "방 이름 최대 64자 · {count} / 64",
+        "zh-TW": "房間名稱最多 64 個字元 · {count} / 64",
+        "pt": "Nome da sala máx. 64 caracteres · {count} / 64",
+        "ru": "Название комнаты макс. 64 символа · {count} / 64",
+        "ar": "اسم الغرفة بحد أقصى 64 حرفًا · {count} / 64"
+      }
+    },
+    "sdk.room_player_counts": {
+      "default": "{players} / {capacity} players · {ready} ready",
+      "translations": {
+        "zh": "{players} / {capacity} 玩家 · {ready} 已准备",
+        "id": "{players} / {capacity} pemain · {ready} siap",
+        "fil": "{players} / {capacity} manlalaro · {ready} handa na",
+        "ja": "{players} / {capacity} プレイヤー · {ready} 準備完了",
+        "fr": "{players} / {capacity} joueurs · {ready} prêts",
+        "de": "{players} / {capacity} Spieler · {ready} bereit",
+        "es": "{players} / {capacity} jugadores · {ready} listos",
+        "ko": "{players} / {capacity}명 플레이어 · {ready}명 준비됨",
+        "zh-TW": "{players} / {capacity} 位玩家 · {ready} 位已準備",
+        "pt": "{players} / {capacity} jogadores · {ready} prontos",
+        "ru": "{players} / {capacity} игроков · {ready} готовы",
+        "ar": "{players} / {capacity} لاعبين · {ready} جاهزون"
+      }
+    },
+    "sdk.controls_jump": {
+      "default": "Jump",
+      "translations": {
+        "zh": "跳跃",
+        "zh-TW": "跳躍",
+        "id": "Lompat",
+        "fil": "Talon",
+        "ja": "ジャンプ",
+        "ko": "점프",
+        "fr": "Sauter",
+        "de": "Springen",
+        "es": "Saltar",
+        "pt": "Pular",
+        "ru": "Прыжок",
+        "ar": "قفز"
+      }
+    },
+    "sdk.controls_run": {
+      "default": "Run",
+      "translations": {
+        "zh": "奔跑",
+        "zh-TW": "奔跑",
+        "id": "Lari",
+        "fil": "Takbo",
+        "ja": "走る",
+        "ko": "달리기",
+        "fr": "Courir",
+        "de": "Rennen",
+        "es": "Correr",
+        "pt": "Correr",
+        "ru": "Бег",
+        "ar": "ركض"
+      }
+    },
+    "sdk.console_title": {
+      "default": "Internal test console",
+      "translations": {
+        "zh": "内测控制台",
+        "id": "Konsol uji internal",
+        "fil": "Konsol ng panloob na pagsubok",
+        "ja": "内部テストコンソール",
+        "fr": "Console de test interne",
+        "de": "Konsole für interne Tests",
+        "es": "Consola de pruebas internas",
+        "ko": "내부 테스트 콘솔",
+        "zh-TW": "內測主控台",
+        "pt": "Console de teste interno",
+        "ru": "Консоль внутреннего тестирования",
+        "ar": "وحدة تحكم الاختبار الداخلي"
+      }
+    },
+    "sdk.console_prompt": {
+      "default": "Enter a command (help)",
+      "translations": {
+        "zh": "输入命令（help）",
+        "id": "Masukkan perintah (help)",
+        "fil": "Maglagay ng utos (help)",
+        "ja": "コマンドを入力 (help)",
+        "fr": "Saisir une commande (help)",
+        "de": "Befehl eingeben (help)",
+        "es": "Introduce un comando (help)",
+        "ko": "명령 입력 (help)",
+        "zh-TW": "輸入命令（help）",
+        "pt": "Digite um comando (help)",
+        "ru": "Введите команду (help)",
+        "ar": "أدخل أمرًا (help)"
+      }
+    },
+    "sdk.preferences_account_sync_pending": {
+      "default": "Account settings sync pending.",
+      "translations": {
+        "zh": "等待同步账号设置。",
+        "zh-TW": "等待同步帳號設定。",
+        "id": "Sinkronisasi pengaturan akun tertunda.",
+        "fil": "Hinihintay ang pag-sync ng mga setting ng account.",
+        "ja": "アカウント設定の同期を待っています。",
+        "fr": "Synchronisation des paramètres du compte en attente.",
+        "de": "Synchronisierung der Kontoeinstellungen ausstehend.",
+        "es": "Sincronización de ajustes de cuenta pendiente.",
+        "ko": "계정 설정 동기화를 기다리는 중입니다.",
+        "pt": "Sincronização das configurações da conta pendente.",
+        "ru": "Ожидается синхронизация настроек аккаунта.",
+        "ar": "مزامنة إعدادات الحساب معلّقة."
+      }
+    },
+    "sdk.preferences_audio_bus_missing": {
+      "default": "A registered audio bus is missing; settings were not reset.",
+      "translations": {
+        "zh": "已注册的音频总线不存在，设置未恢复默认。",
+        "zh-TW": "已註冊的音訊匯流排不存在，設定未恢復預設。",
+        "id": "Bus audio terdaftar tidak ditemukan; pengaturan tidak direset.",
+        "fil": "Wala ang nakarehistrong audio bus; hindi na-reset ang mga setting.",
+        "ja": "登録済みの音声バスが見つからないため、設定をリセットしませんでした。",
+        "fr": "Un bus audio enregistré est introuvable ; les paramètres n’ont pas été réinitialisés.",
+        "de": "Ein registrierter Audiobus fehlt; die Einstellungen wurden nicht zurückgesetzt.",
+        "es": "Falta un bus de audio registrado; no se restablecieron los ajustes.",
+        "ko": "등록된 오디오 버스가 없어 설정을 초기화하지 않았습니다.",
+        "pt": "Um barramento de áudio registrado não foi encontrado; as configurações não foram redefinidas.",
+        "ru": "Зарегистрированная аудиошина отсутствует; настройки не были сброшены.",
+        "ar": "ناقل صوت مسجل غير موجود؛ لم تتم إعادة ضبط الإعدادات."
+      }
+    },
+    "sdk.inactivity.warning": {
+      "default": "Inactive: disconnecting in {seconds}s. Interact to stay connected.",
+      "translations": {
+        "zh": "长时间未操作，将在 {seconds} 秒后退出。操作即可保持连接。",
+        "zh-TW": "長時間未操作，將在 {seconds} 秒後退出。操作即可保持連線。",
+        "ja": "操作がないため、{seconds}秒後に切断します。操作すると接続を維持できます。",
+        "ko": "활동이 없어 {seconds}초 후 연결이 해제됩니다. 조작하면 연결이 유지됩니다.",
+        "fr": "Inactivité : déconnexion dans {seconds}s. Interagissez pour rester connecté.",
+        "de": "Inaktiv: Verbindung wird in {seconds}s getrennt. Eine Eingabe hält sie aufrecht.",
+        "es": "Inactividad: desconexión en {seconds}s. Interactúa para seguir conectado.",
+        "pt": "Inatividade: desconexão em {seconds}s. Interaja para continuar conectado.",
+        "ru": "Нет активности: отключение через {seconds} с. Выполните действие, чтобы остаться.",
+        "ar": "لا يوجد نشاط: سيتم قطع الاتصال خلال {seconds} ثانية. تفاعل للبقاء متصلاً.",
+        "id": "Tidak aktif: koneksi terputus dalam {seconds}d. Berinteraksi untuk tetap terhubung.",
+        "fil": "Walang aktibidad: madidiskonekta sa {seconds}s. Kumilos para manatiling konektado."
+      }
+    },
+    "sdk.inactivity.expired": {
+      "default": "Disconnected due to inactivity. Join again when you are ready.",
+      "translations": {
+        "zh": "因长时间未操作，已断开连接。准备好后可重新进入。",
+        "zh-TW": "因長時間未操作，已中斷連線。準備好後可重新進入。",
+        "ja": "操作がなかったため切断しました。準備ができたら再参加してください。",
+        "ko": "장시간 활동이 없어 연결이 해제되었습니다. 준비되면 다시 참가하세요.",
+        "fr": "Déconnecté pour inactivité. Rejoignez à nouveau quand vous êtes prêt.",
+        "de": "Wegen Inaktivität getrennt. Tritt erneut bei, wenn du bereit bist.",
+        "es": "Desconectado por inactividad. Vuelve a unirte cuando estés listo.",
+        "pt": "Desconectado por inatividade. Entre novamente quando estiver pronto.",
+        "ru": "Отключено из-за бездействия. Присоединитесь снова, когда будете готовы.",
+        "ar": "تم قطع الاتصال بسبب عدم النشاط. انضم مجددًا عندما تكون مستعدًا.",
+        "id": "Koneksi terputus karena tidak aktif. Bergabung lagi saat siap.",
+        "fil": "Nadiskonekta dahil walang aktibidad. Sumali muli kapag handa ka na."
+      }
+    },
+    "sdk.inactivity.reenter": {
+      "default": "Re-enter game",
+      "translations": {
+        "zh": "重新进入游戏",
+        "id": "Masuk kembali ke game",
+        "fil": "Pumasok muli sa laro",
+        "ja": "ゲームに入り直す",
+        "fr": "Revenir dans le jeu",
+        "de": "Spiel erneut betreten",
+        "es": "Volver a entrar al juego",
+        "ko": "게임 다시 입장",
+        "zh-TW": "重新進入遊戲",
+        "pt": "Entrar no jogo novamente",
+        "ru": "Войти в игру снова",
+        "ar": "الدخول إلى اللعبة مجددًا"
+      }
+    },
+    "sdk.inactivity.continue": {
+      "default": "Keep playing",
+      "translations": {
+        "zh": "继续游戏",
+        "id": "Lanjut bermain",
+        "fil": "Magpatuloy sa paglalaro",
+        "ja": "プレイを続ける",
+        "fr": "Continuer à jouer",
+        "de": "Weiterspielen",
+        "es": "Seguir jugando",
+        "ko": "계속 플레이",
+        "zh-TW": "繼續遊戲",
+        "pt": "Continuar jogando",
+        "ru": "Продолжить игру",
+        "ar": "متابعة اللعب"
+      }
+    },
+    "sdk.inactivity.reentry_failed": {
+      "default": "Could not reopen the game. Please try again.",
+      "translations": {
+        "zh": "暂时无法重新进入游戏，请重试。",
+        "id": "Game tidak dapat dibuka kembali. Coba lagi.",
+        "fil": "Hindi mabuksan muli ang laro. Subukan muli.",
+        "ja": "ゲームを再開できません。もう一度お試しください。",
+        "fr": "Impossible de relancer le jeu. Réessayez.",
+        "de": "Das Spiel konnte nicht erneut geöffnet werden. Bitte erneut versuchen.",
+        "es": "No se pudo volver a abrir el juego. Inténtalo de nuevo.",
+        "ko": "게임을 다시 열 수 없습니다. 다시 시도해 주세요.",
+        "zh-TW": "暫時無法重新進入遊戲，請重試。",
+        "pt": "Não foi possível reabrir o jogo. Tente novamente.",
+        "ru": "Не удалось снова открыть игру. Повторите попытку.",
+        "ar": "تعذّر فتح اللعبة مجددًا. يُرجى إعادة المحاولة."
+      }
+    },
+    "sdk.world_control_reenter_required": {
+      "default": "Game connection was interrupted. Please re-enter the game.",
+      "translations": {
+        "zh": "游戏连接已中断，请重新进入游戏。",
+        "zh-TW": "遊戲連線已中斷，請重新進入遊戲。",
+        "ja": "ゲームとの接続が切断されました。ゲームに入り直してください。",
+        "ko": "게임 연결이 끊어졌습니다. 게임에 다시 입장해 주세요.",
+        "fr": "La connexion au jeu a été interrompue. Veuillez rejoindre le jeu à nouveau.",
+        "de": "Die Verbindung zum Spiel wurde unterbrochen. Bitte tritt dem Spiel erneut bei.",
+        "es": "Se interrumpió la conexión con el juego. Vuelve a entrar en el juego.",
+        "pt": "A conexão com o jogo foi interrompida. Entre no jogo novamente.",
+        "ru": "Соединение с игрой прервано. Войдите в игру заново.",
+        "ar": "انقطع الاتصال باللعبة. يرجى الدخول إلى اللعبة مجددًا.",
+        "id": "Koneksi game terputus. Silakan masuk kembali ke game.",
+        "fil": "Naputol ang koneksyon sa laro. Pakisali muli sa laro."
+      }
+    },
+    "sdk.connection.recovering": {
+      "default": "Reconnecting…",
+      "translations": {
+        "zh": "正在恢复连接…",
+        "id": "Menyambungkan kembali…",
+        "fil": "Kumokonekta muli…",
+        "ja": "再接続しています…",
+        "fr": "Reconnexion en cours…",
+        "de": "Verbindung wird wiederhergestellt…",
+        "es": "Reconectando…",
+        "ko": "다시 연결하는 중…",
+        "zh-TW": "正在恢復連線…",
+        "pt": "Reconectando…",
+        "ru": "Восстанавливаем соединение…",
+        "ar": "جارٍ إعادة الاتصال…"
+      }
+    },
+    "sdk.connection.visit_closing": {
+      "default": "Your previous game is still closing. Please try again shortly.",
+      "translations": {
+        "zh": "上次游戏还在退出，请稍后再试。",
+        "id": "Sesi game sebelumnya masih dalam proses penutupan. Coba lagi sebentar lagi.",
+        "fil": "Isinasara pa ang nakaraan mong laro. Subukan ulit pagkalipas ng ilang sandali.",
+        "ja": "前のゲームの終了処理中です。少し待ってからもう一度お試しください。",
+        "fr": "Votre partie précédente est en cours de fermeture. Réessayez dans un instant.",
+        "de": "Dein vorheriges Spiel wird noch beendet. Versuche es gleich noch einmal.",
+        "es": "Tu partida anterior aún se está cerrando. Vuelve a intentarlo en un momento.",
+        "ko": "이전 게임을 종료하는 중입니다. 잠시 후 다시 시도해 주세요.",
+        "zh-TW": "上次遊戲仍在結束中，請稍後再試。",
+        "pt": "A partida anterior ainda está sendo encerrada. Tente de novo em instantes.",
+        "ru": "Предыдущая игра ещё завершается. Повторите попытку чуть позже.",
+        "ar": "ما زال إغلاق اللعبة السابقة جاريًا. حاول مرة أخرى بعد قليل."
+      }
+    },
+    "sdk.connection.world_unavailable": {
+      "default": "This world is unavailable right now. Please try again later.",
+      "translations": {
+        "zh": "这个世界暂时无法进入，请稍后重试。",
+        "id": "Dunia ini sedang tidak tersedia. Coba lagi nanti.",
+        "fil": "Hindi available ang mundong ito ngayon. Subukan ulit mamaya.",
+        "ja": "現在このワールドには入れません。しばらくしてからもう一度お試しください。",
+        "fr": "Ce monde est temporairement indisponible. Réessayez plus tard.",
+        "de": "Diese Welt ist gerade nicht verfügbar. Versuche es später erneut.",
+        "es": "Este mundo no está disponible ahora. Vuelve a intentarlo más tarde.",
+        "ko": "지금은 이 월드에 입장할 수 없습니다. 나중에 다시 시도해 주세요.",
+        "zh-TW": "這個世界暫時無法進入，請稍後再試。",
+        "pt": "Este mundo está indisponível no momento. Tente de novo mais tarde.",
+        "ru": "Сейчас этот мир недоступен. Повторите попытку позже.",
+        "ar": "هذا العالم غير متاح حاليًا. حاول مرة أخرى لاحقًا."
+      }
+    },
+    "sdk.connection.refresh_hint": {
+      "default": "Can't rejoin right now. Refresh the page and try again.",
+      "translations": {
+        "zh": "暂时无法进入游戏，请刷新页面后重试。",
+        "id": "Belum bisa masuk kembali. Muat ulang halaman dan coba lagi.",
+        "fil": "Hindi pa makapasok muli. I-refresh ang pahina at subukang muli.",
+        "ja": "現在は再入場できません。ページを更新してもう一度お試しください。",
+        "fr": "Impossible de revenir dans le jeu pour le moment. Actualisez la page et réessayez.",
+        "de": "Der Wiedereinstieg ist derzeit nicht möglich. Lade die Seite neu und versuche es noch einmal.",
+        "es": "No puedes volver a entrar por ahora. Actualiza la página e inténtalo de nuevo.",
+        "ko": "지금은 다시 입장할 수 없습니다. 페이지를 새로 고침한 후 다시 시도해 주세요.",
+        "zh-TW": "暫時無法進入遊戲，請重新整理頁面後再試。",
+        "pt": "Não foi possível entrar de novo. Atualize a página e tente novamente.",
+        "ru": "Сейчас не удаётся вернуться в игру. Обновите страницу и попробуйте снова.",
+        "ar": "يتعذر الدخول مجددًا الآن. حدّث الصفحة وحاول مرة أخرى."
+      }
+    },
+    "sdk.connection.refresh": {
+      "default": "Refresh page",
+      "translations": {
+        "zh": "刷新页面",
+        "id": "Muat ulang halaman",
+        "fil": "I-refresh ang pahina",
+        "ja": "ページを更新",
+        "fr": "Actualiser la page",
+        "de": "Seite neu laden",
+        "es": "Actualizar página",
+        "ko": "페이지 새로 고침",
+        "zh-TW": "重新整理頁面",
+        "pt": "Atualizar página",
+        "ru": "Обновить страницу",
+        "ar": "تحديث الصفحة"
+      }
+    }
+  }
+}

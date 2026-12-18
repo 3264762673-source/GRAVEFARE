@@ -1,0 +1,133 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://game/v2/reliquary/reliquary_evac.gd" id="1_evac"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_iron.tres" id="2_iron"]
+[ext_resource type="Material" path="res://assets/v2_reliquary/materials/v2r_evac_beam.tres" id="3_beam"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_stone_trim.tres" id="4_trim"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_bar"]
+size = Vector3(0.09, 3.5, 0.09)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail"]
+size = Vector3(2.9, 0.12, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gate"]
+size = Vector3(2.9, 3.5, 0.2)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beam"]
+top_radius = 0.95
+bottom_radius = 0.95
+height = 3.6
+radial_segments = 20
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_disc"]
+top_radius = 1.1
+bottom_radius = 1.2
+height = 0.08
+radial_segments = 24
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trigger"]
+size = Vector3(2.4, 3.0, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame"]
+size = Vector3(0.3, 3.6, 0.5)
+
+[node name="V2REvac" type="Node3D"]
+script = ExtResource("1_evac")
+
+[node name="Gate" type="AnimatableBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.45)
+collision_mask = 0
+
+[node name="Bar0" type="MeshInstance3D" parent="Gate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 1.75, 0)
+mesh = SubResource("BoxMesh_bar")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="Bar1" type="MeshInstance3D" parent="Gate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.75, 0)
+mesh = SubResource("BoxMesh_bar")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="Bar2" type="MeshInstance3D" parent="Gate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 1.75, 0)
+mesh = SubResource("BoxMesh_bar")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="Bar3" type="MeshInstance3D" parent="Gate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+mesh = SubResource("BoxMesh_bar")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="Bar4" type="MeshInstance3D" parent="Gate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.75, 0)
+mesh = SubResource("BoxMesh_bar")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="Bar5" type="MeshInstance3D" parent="Gate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1.75, 0)
+mesh = SubResource("BoxMesh_bar")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="Bar6" type="MeshInstance3D" parent="Gate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.75, 0)
+mesh = SubResource("BoxMesh_bar")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="RailLow" type="MeshInstance3D" parent="Gate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+mesh = SubResource("BoxMesh_rail")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="RailHigh" type="MeshInstance3D" parent="Gate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+mesh = SubResource("BoxMesh_rail")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="Shape" type="CollisionShape3D" parent="Gate"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, 0)
+shape = SubResource("BoxShape3D_gate")
+
+[node name="FrameL" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.8, 1.45)
+mesh = SubResource("BoxMesh_frame")
+surface_material_override/0 = ExtResource("4_trim")
+
+[node name="FrameR" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.8, 1.45)
+mesh = SubResource("BoxMesh_frame")
+surface_material_override/0 = ExtResource("4_trim")
+
+[node name="Disc" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+mesh = SubResource("CylinderMesh_disc")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="Beam" type="MeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_beam")
+surface_material_override/0 = ExtResource("3_beam")
+
+[node name="BeamLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+light_color = Color(0.6, 0.85, 1, 1)
+light_energy = 2.4
+omni_range = 7.0
+
+[node name="LockLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 2.2)
+light_color = Color(1, 0.15, 0.08, 1)
+light_energy = 1.6
+omni_range = 6.0
+
+[node name="Trigger" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Trigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_trigger")

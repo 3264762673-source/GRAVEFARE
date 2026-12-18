@@ -1,0 +1,1284 @@
+[gd_resource type="Resource" script_class="SfxLibrary" format=3]
+
+[ext_resource type="Script" path="res://audio/sfx_library.gd" id="lib"]
+[ext_resource type="Script" path="res://audio/sfx_cue.gd" id="cue"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/bolt_01.wav" id="s0"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/mag_in_01.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/mag_out_01.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/mech_low_01.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/mech_low_02.wav" id="s4"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/shot_01.wav" id="s5"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/shot_02.wav" id="s6"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/shot_03.wav" id="s7"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/shot_04.wav" id="s8"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/shot_05.wav" id="s9"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/tail_01.wav" id="s10"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/tail_02.wav" id="s11"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/tail_burst_01.wav" id="s12"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/tail_burst_02.wav" id="s13"]
+[ext_resource type="AudioStream" path="res://audio/sfx/axe/hit_01.wav" id="s14"]
+[ext_resource type="AudioStream" path="res://audio/sfx/axe/hit_02.wav" id="s15"]
+[ext_resource type="AudioStream" path="res://audio/sfx/axe/hit_03.wav" id="s16"]
+[ext_resource type="AudioStream" path="res://audio/sfx/axe/swing_01.wav" id="s17"]
+[ext_resource type="AudioStream" path="res://audio/sfx/axe/swing_02.wav" id="s18"]
+[ext_resource type="AudioStream" path="res://audio/sfx/axe/swing_03.wav" id="s19"]
+[ext_resource type="AudioStream" path="res://audio/sfx/explosion/power_box_01.wav" id="s20"]
+[ext_resource type="AudioStream" path="res://audio/sfx/explosion/power_box_02.wav" id="s21"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/mag_in_01.wav" id="s22"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/mag_out_01.wav" id="s23"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/mech_01.wav" id="s24"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/mech_02.wav" id="s25"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/mech_03.wav" id="s26"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/mech_low_01.wav" id="s27"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/mech_low_02.wav" id="s28"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/shot_01.wav" id="s29"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/shot_02.wav" id="s30"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/shot_03.wav" id="s31"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/shot_04.wav" id="s32"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/slide_01.wav" id="s33"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/tail_01.wav" id="s34"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/tail_02.wav" id="s35"]
+[ext_resource type="AudioStream" path="res://audio/sfx/glock17/tail_03.wav" id="s36"]
+[ext_resource type="AudioStream" path="res://audio/sfx/gore/dismember_01.wav" id="s37"]
+[ext_resource type="AudioStream" path="res://audio/sfx/gore/dismember_02.wav" id="s38"]
+[ext_resource type="AudioStream" path="res://audio/sfx/gore/dismember_03.wav" id="s39"]
+[ext_resource type="AudioStream" path="res://audio/sfx/gore/gib_01.wav" id="s40"]
+[ext_resource type="AudioStream" path="res://audio/sfx/gore/gib_02.wav" id="s41"]
+[ext_resource type="AudioStream" path="res://audio/sfx/gore/gib_03.wav" id="s42"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/flesh_heavy_01.wav" id="s43"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/flesh_heavy_02.wav" id="s44"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/flesh_heavy_03.wav" id="s45"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/flesh_heavy_04.wav" id="s46"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/flesh_light_01.wav" id="s47"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/flesh_light_02.wav" id="s48"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/flesh_light_03.wav" id="s49"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/flesh_light_04.wav" id="s50"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/kill_confirm_01.wav" id="s51"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/kill_confirm_02.wav" id="s52"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/kill_confirm_03.wav" id="s53"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/kill_confirm_04.wav" id="s54"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/kill_glitch_01.wav" id="s55"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/kill_glitch_02.wav" id="s56"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/kill_glitch_03.wav" id="s57"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/weakpoint_01.wav" id="s58"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/weakpoint_02.wav" id="s59"]
+[ext_resource type="AudioStream" path="res://audio/sfx/impact/weakpoint_03.wav" id="s60"]
+[ext_resource type="AudioStream" path="res://audio/sfx/kick/hit_01.wav" id="s61"]
+[ext_resource type="AudioStream" path="res://audio/sfx/kick/hit_02.wav" id="s62"]
+[ext_resource type="AudioStream" path="res://audio/sfx/kick/swing_01.wav" id="s63"]
+[ext_resource type="AudioStream" path="res://audio/sfx/kick/swing_02.wav" id="s64"]
+[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/deploy_01.wav" id="s65"]
+[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/hit_01.wav" id="s66"]
+[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/hit_02.wav" id="s67"]
+[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/hit_03.wav" id="s68"]
+[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/swing_01.wav" id="s69"]
+[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/swing_02.wav" id="s70"]
+[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/swing_03.wav" id="s71"]
+[ext_resource type="AudioStream" path="res://audio/sfx/mp133/pump_01.wav" id="s72"]
+[ext_resource type="AudioStream" path="res://audio/sfx/mp133/pump_02.wav" id="s73"]
+[ext_resource type="AudioStream" path="res://audio/sfx/mp133/shell_in_01.wav" id="s74"]
+[ext_resource type="AudioStream" path="res://audio/sfx/mp133/shell_in_02.wav" id="s75"]
+[ext_resource type="AudioStream" path="res://audio/sfx/mp133/shell_in_03.wav" id="s76"]
+[ext_resource type="AudioStream" path="res://audio/sfx/mp133/shot_01.wav" id="s77"]
+[ext_resource type="AudioStream" path="res://audio/sfx/mp133/shot_02.wav" id="s78"]
+[ext_resource type="AudioStream" path="res://audio/sfx/mp133/shot_03.wav" id="s79"]
+[ext_resource type="AudioStream" path="res://audio/sfx/mp133/tail_01.wav" id="s80"]
+[ext_resource type="AudioStream" path="res://audio/sfx/mp133/tail_02.wav" id="s81"]
+[ext_resource type="AudioStream" path="res://audio/sfx/overclock/end_01.wav" id="s82"]
+[ext_resource type="AudioStream" path="res://audio/sfx/overclock/start_01.wav" id="s83"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/breath_low_01.wav" id="s84"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/breath_low_02.wav" id="s85"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/death_01.wav" id="s86"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/death_02.wav" id="s87"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/heal_absorb_01.wav" id="s88"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/heal_absorb_02.wav" id="s89"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/heal_absorb_03.wav" id="s90"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/hurt_01.wav" id="s91"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/hurt_02.wav" id="s92"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/hurt_03.wav" id="s93"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/pickup_ammo_01.wav" id="s94"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/pickup_ammo_02.wav" id="s95"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/pickup_health_01.wav" id="s96"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/pickup_health_02.wav" id="s97"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/pickup_token_01.wav" id="s98"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/pickup_token_02.wav" id="s99"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/pickup_treasure_01.wav" id="s100"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/pickup_treasure_02.wav" id="s101"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ui/back_01.wav" id="s102"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ui/confirm_01.wav" id="s103"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ui/move_01.wav" id="s104"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ui/rank_01.wav" id="s105"]
+[ext_resource type="AudioStream" path="res://audio/sfx/ui/tally_01.wav" id="s106"]
+[ext_resource type="AudioStream" path="res://audio/sfx/weapons/dry_01.wav" id="s107"]
+[ext_resource type="AudioStream" path="res://audio/sfx/weapons/switch_01.wav" id="s108"]
+[ext_resource type="AudioStream" path="res://audio/sfx/weapons/switch_02.wav" id="s109"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/door_close_01.wav" id="s110"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/door_close_02.wav" id="s111"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/door_locked_01.wav" id="s112"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/door_locked_02.wav" id="s113"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/door_open_01.wav" id="s114"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/door_open_02.wav" id="s115"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/elevator_01.wav" id="s116"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/footstep_floor_01.wav" id="s117"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/footstep_floor_02.wav" id="s118"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/footstep_floor_03.wav" id="s119"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/footstep_floor_04.wav" id="s120"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/footstep_metal_01.wav" id="s121"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/footstep_metal_02.wav" id="s122"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/footstep_metal_03.wav" id="s123"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/footstep_metal_04.wav" id="s124"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/land_01.wav" id="s125"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/land_02.wav" id="s126"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/secret_wall_01.wav" id="s127"]
+[ext_resource type="AudioStream" path="res://audio/sfx/world/secret_wall_02.wav" id="s128"]
+
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/revolver_shot_01.wav" id="a_revolver_shot_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/revolver_shot_02.wav" id="a_revolver_shot_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/revolver_shot_03.wav" id="a_revolver_shot_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/dbs_shot_01.wav" id="a_dbs_shot_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/dbs_shot_02.wav" id="a_dbs_shot_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/dbs_shot_03.wav" id="a_dbs_shot_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/chaingun_shot_01.wav" id="a_chaingun_shot_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/chaingun_shot_02.wav" id="a_chaingun_shot_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/chaingun_shot_03.wav" id="a_chaingun_shot_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/plasma_shot_01.wav" id="a_plasma_shot_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/plasma_shot_02.wav" id="a_plasma_shot_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/plasma_shot_03.wav" id="a_plasma_shot_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/plasma_hit_01.wav" id="a_plasma_hit_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/plasma_hit_02.wav" id="a_plasma_hit_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/plasma_hit_03.wav" id="a_plasma_hit_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/rail_shot_01.wav" id="a_rail_shot_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/rail_shot_02.wav" id="a_rail_shot_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/rail_shot_03.wav" id="a_rail_shot_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/rocket_shot_01.wav" id="a_rocket_shot_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/rocket_shot_02.wav" id="a_rocket_shot_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/rocket_shot_03.wav" id="a_rocket_shot_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/grenade_shot_01.wav" id="a_grenade_shot_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/grenade_shot_02.wav" id="a_grenade_shot_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/grenade_shot_03.wav" id="a_grenade_shot_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/grenade_bounce_01.wav" id="a_grenade_bounce_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/grenade_bounce_02.wav" id="a_grenade_bounce_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/grenade_bounce_03.wav" id="a_grenade_bounce_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/blast_big_01.wav" id="a_blast_big_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/blast_big_02.wav" id="a_blast_big_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/blast_big_03.wav" id="a_blast_big_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/saw_bite_01.wav" id="a_saw_bite_01"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/saw_bite_02.wav" id="a_saw_bite_02"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/saw_bite_03.wav" id="a_saw_bite_03"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/saw_idle_loop.wav" id="a_saw_idle_loop"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/saw_cut_loop.wav" id="a_saw_cut_loop"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/chaingun_spin_up.wav" id="a_chaingun_spin_up"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/chaingun_spin_down.wav" id="a_chaingun_spin_down"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/chaingun_spin_loop.wav" id="a_chaingun_spin_loop"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/flow_up.wav" id="a_flow_up"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/flow_max.wav" id="a_flow_max"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/weapon_get.wav" id="a_weapon_get"]
+
+[sub_resource type="Resource" id="ak_bolt"]
+script = ExtResource("cue")
+id = &"ak_bolt"
+streams = Array[AudioStream]([ExtResource("s0")])
+bus = &"Weapons"
+volume_db = -7.0
+pitch_semitones = 0.3
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 5
+note = "reload_step(ak74n, bolt)"
+
+[sub_resource type="Resource" id="ak_mag_in"]
+script = ExtResource("cue")
+id = &"ak_mag_in"
+streams = Array[AudioStream]([ExtResource("s1")])
+bus = &"Weapons"
+volume_db = -7.0
+pitch_semitones = 0.4
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 5
+note = "reload_step(ak74n, mag_in)"
+
+[sub_resource type="Resource" id="ak_mag_out"]
+script = ExtResource("cue")
+id = &"ak_mag_out"
+streams = Array[AudioStream]([ExtResource("s2")])
+bus = &"Weapons"
+volume_db = -8.0
+pitch_semitones = 0.4
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 5
+note = "reload_step(ak74n, mag_out)"
+
+[sub_resource type="Resource" id="ak_mech_low"]
+script = ExtResource("cue")
+id = &"ak_mech_low"
+streams = Array[AudioStream]([ExtResource("s3"), ExtResource("s4")])
+bus = &"Weapons"
+volume_db = -10.0
+pitch_semitones = 0.6
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 7
+note = "weapon_fired(ak74n), <=9 rounds left [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="ak_shot"]
+script = ExtResource("cue")
+id = &"ak_shot"
+streams = Array[AudioStream]([ExtResource("s5"), ExtResource("s6"), ExtResource("s7"), ExtResource("s8"), ExtResource("s9")])
+bus = &"Weapons"
+volume_db = -5.0
+pitch_semitones = 0.5
+positional = false
+max_voices = 4
+min_interval_ms = 0
+priority = 9
+note = "weapon_fired(ak74n) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="ak_tail"]
+script = ExtResource("cue")
+id = &"ak_tail"
+streams = Array[AudioStream]([ExtResource("s10"), ExtResource("s11"), ExtResource("s12"), ExtResource("s13")])
+bus = &"Weapons"
+volume_db = -20.0
+pitch_semitones = 0.6
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 3
+note = "weapon_fired(ak74n) tail layer [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="ak_tail_burst"]
+script = ExtResource("cue")
+id = &"ak_tail_burst"
+streams = Array[AudioStream]([ExtResource("s12"), ExtResource("s13")])
+bus = &"Weapons"
+volume_db = -14.0
+pitch_semitones = 0.4
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 4
+note = "AK automatic fire stopped (>=3 shots) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="axe_hit"]
+script = ExtResource("cue")
+id = &"axe_hit"
+streams = Array[AudioStream]([ExtResource("s14"), ExtResource("s15"), ExtResource("s16")])
+bus = &"Impacts"
+volume_db = -4.5
+pitch_semitones = 0.6
+positional = true
+max_voices = 3
+min_interval_ms = 30
+priority = 8
+note = "hit_landed(weapon axe) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="axe_swing"]
+script = ExtResource("cue")
+id = &"axe_swing"
+streams = Array[AudioStream]([ExtResource("s17"), ExtResource("s18"), ExtResource("s19")])
+bus = &"Weapons"
+volume_db = -6.0
+pitch_semitones = 0.8
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 7
+note = "melee_swung(axe) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="dismember"]
+script = ExtResource("cue")
+id = &"dismember"
+streams = Array[AudioStream]([ExtResource("s37"), ExtResource("s38"), ExtResource("s39")])
+bus = &"Impacts"
+volume_db = -7.5
+pitch_semitones = 0.8
+positional = true
+max_voices = 2
+min_interval_ms = 25
+priority = 6
+note = "FX calls play_cue(&'dismember', pos); fallback: melee kill on a limb region [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="door_close"]
+script = ExtResource("cue")
+id = &"door_close"
+streams = Array[AudioStream]([ExtResource("s110"), ExtResource("s111")])
+bus = &"SFX"
+volume_db = -9.0
+pitch_semitones = 0.4
+positional = true
+max_voices = 3
+min_interval_ms = 0
+priority = 4
+note = "no event yet: play_cue(&'door_close', pos)"
+
+[sub_resource type="Resource" id="door_locked"]
+script = ExtResource("cue")
+id = &"door_locked"
+streams = Array[AudioStream]([ExtResource("s112"), ExtResource("s113")])
+bus = &"SFX"
+volume_db = -8.0
+pitch_semitones = 0.2
+positional = true
+max_voices = 1
+min_interval_ms = 300
+priority = 5
+note = "no event yet: play_cue(&'door_locked', pos)"
+
+[sub_resource type="Resource" id="door_open"]
+script = ExtResource("cue")
+id = &"door_open"
+streams = Array[AudioStream]([ExtResource("s114"), ExtResource("s115")])
+bus = &"SFX"
+volume_db = -8.0
+pitch_semitones = 0.4
+positional = true
+max_voices = 3
+min_interval_ms = 0
+priority = 5
+note = "door_opened(door)"
+
+[sub_resource type="Resource" id="dry_fire"]
+script = ExtResource("cue")
+id = &"dry_fire"
+streams = Array[AudioStream]([ExtResource("s107")])
+bus = &"Weapons"
+volume_db = -8.0
+pitch_semitones = 0.3
+positional = false
+max_voices = 1
+min_interval_ms = 60
+priority = 5
+note = "dry_fire(any)"
+
+[sub_resource type="Resource" id="elevator"]
+script = ExtResource("cue")
+id = &"elevator"
+streams = Array[AudioStream]([ExtResource("s116")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 7
+note = "level_finished"
+
+[sub_resource type="Resource" id="execution_windup"]
+script = ExtResource("cue")
+id = &"execution_windup"
+streams = Array[AudioStream]([ExtResource("s17"), ExtResource("s18"), ExtResource("s19")])
+bus = &"Weapons"
+volume_db = -4.0
+pitch_semitones = 0.3
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 8
+note = "execution_started"
+
+[sub_resource type="Resource" id="explosion"]
+script = ExtResource("cue")
+id = &"explosion"
+streams = Array[AudioStream]([ExtResource("s20"), ExtResource("s21")])
+bus = &"Impacts"
+volume_db = -7.0
+pitch_semitones = 0.5
+positional = true
+max_voices = 2
+min_interval_ms = 0
+priority = 10
+note = "explosion(position, radius) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="footstep_floor"]
+script = ExtResource("cue")
+id = &"footstep_floor"
+streams = Array[AudioStream]([ExtResource("s117"), ExtResource("s118"), ExtResource("s119"), ExtResource("s120")])
+bus = &"SFX"
+volume_db = -18.0
+pitch_semitones = 1.0
+positional = false
+max_voices = 2
+min_interval_ms = 90
+priority = 2
+note = "player_footstep(other surfaces)"
+
+[sub_resource type="Resource" id="footstep_metal"]
+script = ExtResource("cue")
+id = &"footstep_metal"
+streams = Array[AudioStream]([ExtResource("s121"), ExtResource("s122"), ExtResource("s123"), ExtResource("s124")])
+bus = &"SFX"
+volume_db = -18.0
+pitch_semitones = 1.0
+positional = false
+max_voices = 2
+min_interval_ms = 90
+priority = 2
+note = "player_footstep(metal)"
+
+[sub_resource type="Resource" id="gib_burst"]
+script = ExtResource("cue")
+id = &"gib_burst"
+streams = Array[AudioStream]([ExtResource("s40"), ExtResource("s41"), ExtResource("s42")])
+bus = &"Impacts"
+volume_db = -7.5
+pitch_semitones = 0.8
+positional = true
+max_voices = 2
+min_interval_ms = 25
+priority = 8
+note = "enemy_killed overkill or tier >=4 [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="glock_bolt"]
+script = ExtResource("cue")
+id = &"glock_bolt"
+streams = Array[AudioStream]([ExtResource("s33")])
+bus = &"Weapons"
+volume_db = -7.0
+pitch_semitones = 0.4
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 5
+note = "reload_step(glock17, bolt)"
+
+[sub_resource type="Resource" id="glock_mag_in"]
+script = ExtResource("cue")
+id = &"glock_mag_in"
+streams = Array[AudioStream]([ExtResource("s22")])
+bus = &"Weapons"
+volume_db = -7.0
+pitch_semitones = 0.4
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 5
+note = "reload_step(glock17, mag_in)"
+
+[sub_resource type="Resource" id="glock_mag_out"]
+script = ExtResource("cue")
+id = &"glock_mag_out"
+streams = Array[AudioStream]([ExtResource("s23")])
+bus = &"Weapons"
+volume_db = -8.0
+pitch_semitones = 0.4
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 5
+note = "reload_step(glock17, mag_out)"
+
+[sub_resource type="Resource" id="glock_mech"]
+script = ExtResource("cue")
+id = &"glock_mech"
+streams = Array[AudioStream]([ExtResource("s24"), ExtResource("s25"), ExtResource("s26"), ExtResource("s27"), ExtResource("s28")])
+bus = &"Weapons"
+volume_db = -12.0
+pitch_semitones = 0.8
+positional = false
+max_voices = 3
+min_interval_ms = 0
+priority = 6
+note = "weapon_fired(glock17) mechanical layer [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="glock_mech_low"]
+script = ExtResource("cue")
+id = &"glock_mech_low"
+streams = Array[AudioStream]([ExtResource("s27"), ExtResource("s28")])
+bus = &"Weapons"
+volume_db = -7.0
+pitch_semitones = 0.5
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 8
+note = "weapon_fired(glock17), <=5 rounds left [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="glock_shot"]
+script = ExtResource("cue")
+id = &"glock_shot"
+streams = Array[AudioStream]([ExtResource("s29"), ExtResource("s30"), ExtResource("s31"), ExtResource("s32")])
+bus = &"Weapons"
+volume_db = -5.0
+pitch_semitones = 0.6
+positional = false
+max_voices = 4
+min_interval_ms = 0
+priority = 9
+note = "weapon_fired(glock17) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="glock_tail"]
+script = ExtResource("cue")
+id = &"glock_tail"
+streams = Array[AudioStream]([ExtResource("s34"), ExtResource("s35"), ExtResource("s36")])
+bus = &"Weapons"
+volume_db = -17.5
+pitch_semitones = 0.5
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 4
+note = "weapon_fired(glock17) tail layer [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="heal_absorb"]
+script = ExtResource("cue")
+id = &"heal_absorb"
+streams = Array[AudioStream]([ExtResource("s88"), ExtResource("s89"), ExtResource("s90")])
+bus = &"Impacts"
+volume_db = -7.0
+pitch_semitones = 0.4
+positional = false
+max_voices = 2
+min_interval_ms = 120
+priority = 7
+note = "player_healed(source not a pickup)"
+
+[sub_resource type="Resource" id="hit_flesh_heavy"]
+script = ExtResource("cue")
+id = &"hit_flesh_heavy"
+streams = Array[AudioStream]([ExtResource("s43"), ExtResource("s44"), ExtResource("s45"), ExtResource("s46")])
+bus = &"Impacts"
+volume_db = -5.5
+pitch_semitones = 1.0
+positional = true
+max_voices = 4
+min_interval_ms = 25
+priority = 7
+note = "hit_landed tier >=2 (ranged) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="hit_flesh_light"]
+script = ExtResource("cue")
+id = &"hit_flesh_light"
+streams = Array[AudioStream]([ExtResource("s47"), ExtResource("s48"), ExtResource("s49"), ExtResource("s50")])
+bus = &"Impacts"
+volume_db = -9.0
+pitch_semitones = 1.2
+positional = true
+max_voices = 4
+min_interval_ms = 30
+priority = 5
+note = "hit_landed tier 1 (ranged) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="hit_weakpoint"]
+script = ExtResource("cue")
+id = &"hit_weakpoint"
+streams = Array[AudioStream]([ExtResource("s58"), ExtResource("s59"), ExtResource("s60")])
+bus = &"Impacts"
+volume_db = -7.0
+pitch_semitones = 1.0
+positional = true
+max_voices = 3
+min_interval_ms = 30
+priority = 8
+note = "hit_landed is_weakpoint [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="kick_hit"]
+script = ExtResource("cue")
+id = &"kick_hit"
+streams = Array[AudioStream]([ExtResource("s61"), ExtResource("s62")])
+bus = &"Impacts"
+volume_db = -5.5
+pitch_semitones = 0.6
+positional = true
+max_voices = 2
+min_interval_ms = 120
+priority = 7
+note = "kicked(true) / hit_landed(kick); first of the two wins (120 ms) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="kick_swing"]
+script = ExtResource("cue")
+id = &"kick_swing"
+streams = Array[AudioStream]([ExtResource("s63"), ExtResource("s64")])
+bus = &"Weapons"
+volume_db = -9.0
+pitch_semitones = 0.8
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 5
+note = "kicked(any) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="kill_confirm"]
+script = ExtResource("cue")
+id = &"kill_confirm"
+streams = Array[AudioStream]([ExtResource("s51"), ExtResource("s52"), ExtResource("s53"), ExtResource("s54")])
+bus = &"Impacts"
+volume_db = -7.5
+pitch_semitones = 0.3
+positional = false
+max_voices = 3
+min_interval_ms = 30
+priority = 10
+note = "enemy_killed (2D confirm) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="kill_glitch"]
+script = ExtResource("cue")
+id = &"kill_glitch"
+streams = Array[AudioStream]([ExtResource("s55"), ExtResource("s56"), ExtResource("s57")])
+bus = &"Impacts"
+volume_db = -11.0
+pitch_semitones = 1.0
+positional = true
+max_voices = 3
+min_interval_ms = 30
+priority = 5
+note = "enemy_killed (data corruption at body) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="land"]
+script = ExtResource("cue")
+id = &"land"
+streams = Array[AudioStream]([ExtResource("s125"), ExtResource("s126")])
+bus = &"SFX"
+volume_db = -12.0
+pitch_semitones = 0.6
+positional = false
+max_voices = 1
+min_interval_ms = 120
+priority = 3
+note = "player_landed(impact)"
+
+[sub_resource type="Resource" id="laseraxe_deploy"]
+script = ExtResource("cue")
+id = &"laseraxe_deploy"
+streams = Array[AudioStream]([ExtResource("s65")])
+bus = &"Weapons"
+volume_db = -6.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 8
+note = "overclock_started (laser axe ignites)"
+
+[sub_resource type="Resource" id="laseraxe_hit"]
+script = ExtResource("cue")
+id = &"laseraxe_hit"
+streams = Array[AudioStream]([ExtResource("s66"), ExtResource("s67"), ExtResource("s68")])
+bus = &"Impacts"
+volume_db = -4.5
+pitch_semitones = 0.6
+positional = true
+max_voices = 3
+min_interval_ms = 25
+priority = 8
+note = "hit_landed(weapon laser_axe) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="laseraxe_swing"]
+script = ExtResource("cue")
+id = &"laseraxe_swing"
+streams = Array[AudioStream]([ExtResource("s69"), ExtResource("s70"), ExtResource("s71")])
+bus = &"Weapons"
+volume_db = -5.0
+pitch_semitones = 0.6
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 7
+note = "melee_swung(laser_axe) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="mp133_pump"]
+script = ExtResource("cue")
+id = &"mp133_pump"
+streams = Array[AudioStream]([ExtResource("s72"), ExtResource("s73")])
+bus = &"Weapons"
+volume_db = -6.0
+pitch_semitones = 0.3
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 7
+note = "reload_step(mp133, pump) or auto after each shot [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="mp133_shell_in"]
+script = ExtResource("cue")
+id = &"mp133_shell_in"
+streams = Array[AudioStream]([ExtResource("s74"), ExtResource("s75"), ExtResource("s76")])
+bus = &"Weapons"
+volume_db = -8.0
+pitch_semitones = 0.5
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 5
+note = "reload_step(mp133, shell_in)"
+
+[sub_resource type="Resource" id="mp133_shot"]
+script = ExtResource("cue")
+id = &"mp133_shot"
+streams = Array[AudioStream]([ExtResource("s77"), ExtResource("s78"), ExtResource("s79")])
+bus = &"Weapons"
+volume_db = -6.0
+pitch_semitones = 0.5
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 10
+note = "weapon_fired(mp133) [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="mp133_tail"]
+script = ExtResource("cue")
+id = &"mp133_tail"
+streams = Array[AudioStream]([ExtResource("s80"), ExtResource("s81")])
+bus = &"Weapons"
+volume_db = -19.0
+pitch_semitones = 0.4
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 4
+note = "weapon_fired(mp133) tail layer [AUD-04 mix pass]"
+
+[sub_resource type="Resource" id="overclock_end"]
+script = ExtResource("cue")
+id = &"overclock_end"
+streams = Array[AudioStream]([ExtResource("s82")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 8
+note = "overclock_ended"
+
+[sub_resource type="Resource" id="overclock_start"]
+script = ExtResource("cue")
+id = &"overclock_start"
+streams = Array[AudioStream]([ExtResource("s83")])
+bus = &"SFX"
+volume_db = -4.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 10
+note = "overclock_started"
+
+[sub_resource type="Resource" id="pickup_ammo"]
+script = ExtResource("cue")
+id = &"pickup_ammo"
+streams = Array[AudioStream]([ExtResource("s94"), ExtResource("s95")])
+bus = &"SFX"
+volume_db = -8.0
+pitch_semitones = 0.4
+positional = false
+max_voices = 2
+min_interval_ms = 60
+priority = 6
+note = "pickup_collected(ammo* / weapon* / unknown)"
+
+[sub_resource type="Resource" id="pickup_health"]
+script = ExtResource("cue")
+id = &"pickup_health"
+streams = Array[AudioStream]([ExtResource("s96"), ExtResource("s97")])
+bus = &"SFX"
+volume_db = -8.0
+pitch_semitones = 0.3
+positional = false
+max_voices = 2
+min_interval_ms = 60
+priority = 6
+note = "pickup_collected(health*)"
+
+[sub_resource type="Resource" id="pickup_token"]
+script = ExtResource("cue")
+id = &"pickup_token"
+streams = Array[AudioStream]([ExtResource("s98"), ExtResource("s99")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 8
+note = "pickup_collected(token* / key*)"
+
+[sub_resource type="Resource" id="pickup_treasure"]
+script = ExtResource("cue")
+id = &"pickup_treasure"
+streams = Array[AudioStream]([ExtResource("s100"), ExtResource("s101")])
+bus = &"SFX"
+volume_db = -7.0
+pitch_semitones = 0.3
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 7
+note = "pickup_collected(treasure* / loot*)"
+
+[sub_resource type="Resource" id="player_breath_low"]
+script = ExtResource("cue")
+id = &"player_breath_low"
+streams = Array[AudioStream]([ExtResource("s84"), ExtResource("s85")])
+bus = &"Voice"
+volume_db = -10.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 4
+note = "estimated health <= threshold (repeats)"
+
+[sub_resource type="Resource" id="player_death"]
+script = ExtResource("cue")
+id = &"player_death"
+streams = Array[AudioStream]([ExtResource("s86"), ExtResource("s87")])
+bus = &"Impacts"
+volume_db = -4.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 10
+note = "player_died"
+
+[sub_resource type="Resource" id="player_hurt"]
+script = ExtResource("cue")
+id = &"player_hurt"
+streams = Array[AudioStream]([ExtResource("s91"), ExtResource("s92"), ExtResource("s93")])
+bus = &"Impacts"
+volume_db = -6.0
+pitch_semitones = 0.5
+positional = false
+max_voices = 2
+min_interval_ms = 180
+priority = 9
+note = "player_damaged"
+
+[sub_resource type="Resource" id="secret_wall"]
+script = ExtResource("cue")
+id = &"secret_wall"
+streams = Array[AudioStream]([ExtResource("s127"), ExtResource("s128")])
+bus = &"SFX"
+volume_db = -6.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 7
+note = "secret_found(index)"
+
+[sub_resource type="Resource" id="ui_back"]
+script = ExtResource("cue")
+id = &"ui_back"
+streams = Array[AudioStream]([ExtResource("s102")])
+bus = &"UI"
+volume_db = -9.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 2
+min_interval_ms = 30
+priority = 6
+note = "play_ui(&'back')"
+
+[sub_resource type="Resource" id="ui_confirm"]
+script = ExtResource("cue")
+id = &"ui_confirm"
+streams = Array[AudioStream]([ExtResource("s103")])
+bus = &"UI"
+volume_db = -8.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 2
+min_interval_ms = 30
+priority = 6
+note = "play_ui(&'confirm')"
+
+[sub_resource type="Resource" id="ui_move"]
+script = ExtResource("cue")
+id = &"ui_move"
+streams = Array[AudioStream]([ExtResource("s104")])
+bus = &"UI"
+volume_db = -10.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 2
+min_interval_ms = 30
+priority = 5
+note = "play_ui(&'move')"
+
+[sub_resource type="Resource" id="ui_rank"]
+script = ExtResource("cue")
+id = &"ui_rank"
+streams = Array[AudioStream]([ExtResource("s105")])
+bus = &"UI"
+volume_db = -6.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 8
+note = "play_ui(&'rank')"
+
+[sub_resource type="Resource" id="ui_tally"]
+script = ExtResource("cue")
+id = &"ui_tally"
+streams = Array[AudioStream]([ExtResource("s106")])
+bus = &"UI"
+volume_db = -12.0
+pitch_semitones = 0.4
+positional = false
+max_voices = 3
+min_interval_ms = 25
+priority = 4
+note = "play_ui(&'tally')"
+
+[sub_resource type="Resource" id="weapon_switch"]
+script = ExtResource("cue")
+id = &"weapon_switch"
+streams = Array[AudioStream]([ExtResource("s108"), ExtResource("s109")])
+bus = &"Weapons"
+volume_db = -12.0
+pitch_semitones = 0.5
+positional = false
+max_voices = 1
+min_interval_ms = 80
+priority = 3
+note = "weapon_switched(any except laser_axe)"
+
+[sub_resource type="Resource" id="calibrate_axe_start"]
+script = ExtResource("cue")
+id = &"calibrate_axe_start"
+streams = Array[AudioStream]([ExtResource("s24")])
+bus = &"Weapons"
+volume_db = -9.0
+pitch_semitones = 0.5
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 6
+note = "reload_started(axe): calibration start"
+
+[sub_resource type="Resource" id="calibrate_axe_step"]
+script = ExtResource("cue")
+id = &"calibrate_axe_step"
+streams = Array[AudioStream]([ExtResource("s25")])
+bus = &"Weapons"
+volume_db = -8.0
+pitch_semitones = 0.4
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 7
+note = "reload_step(axe, calibrate)"
+
+[sub_resource type="Resource" id="calibrate_axe_done"]
+script = ExtResource("cue")
+id = &"calibrate_axe_done"
+streams = Array[AudioStream]([ExtResource("s22")])
+bus = &"Weapons"
+volume_db = -7.0
+pitch_semitones = 0.3
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 7
+note = "reload_finished(axe): calibration complete"
+
+[sub_resource type="Resource" id="calibrate_laser_start"]
+script = ExtResource("cue")
+id = &"calibrate_laser_start"
+streams = Array[AudioStream]([ExtResource("s65")])
+bus = &"Weapons"
+volume_db = -7.0
+pitch_semitones = 0.3
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 7
+note = "reload_started(laser_axe): emitter spin-up"
+
+[sub_resource type="Resource" id="calibrate_laser_step"]
+script = ExtResource("cue")
+id = &"calibrate_laser_step"
+streams = Array[AudioStream]([ExtResource("s65")])
+bus = &"Weapons"
+volume_db = -11.0
+pitch_semitones = 0.3
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 6
+note = "reload_step(laser_axe, calibrate)"
+
+[sub_resource type="Resource" id="calibrate_laser_done"]
+script = ExtResource("cue")
+id = &"calibrate_laser_done"
+streams = Array[AudioStream]([ExtResource("s82")])
+bus = &"Weapons"
+volume_db = -10.0
+pitch_semitones = 0.2
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 7
+note = "reload_finished(laser_axe): calibration complete"
+
+[sub_resource type="Resource" id="melee_crack"]
+script = ExtResource("cue")
+id = &"melee_crack"
+streams = Array[AudioStream]([ExtResource("s24"), ExtResource("s25"), ExtResource("s26")])
+bus = &"Impacts"
+volume_db = -11.0
+pitch_semitones = 0.4
+positional = true
+max_voices = 3
+min_interval_ms = 20
+priority = 6
+note = "hit_landed(axe/laser_axe/kick/melee): contact transient layer"
+
+[sub_resource type="Resource" id="revolver_shot"]
+script = ExtResource("cue")
+id = &"revolver_shot"
+streams = Array[AudioStream]([ExtResource("a_revolver_shot_01"), ExtResource("a_revolver_shot_02"), ExtResource("a_revolver_shot_03")])
+bus = &"Weapons"
+volume_db = -9.0
+pitch_semitones = 0.4
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 10
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="dbs_shot"]
+script = ExtResource("cue")
+id = &"dbs_shot"
+streams = Array[AudioStream]([ExtResource("a_dbs_shot_01"), ExtResource("a_dbs_shot_02"), ExtResource("a_dbs_shot_03")])
+bus = &"Weapons"
+volume_db = -8.0
+pitch_semitones = 0.3
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 10
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="chaingun_shot"]
+script = ExtResource("cue")
+id = &"chaingun_shot"
+streams = Array[AudioStream]([ExtResource("a_chaingun_shot_01"), ExtResource("a_chaingun_shot_02"), ExtResource("a_chaingun_shot_03")])
+bus = &"Weapons"
+volume_db = -9.0
+pitch_semitones = 0.9
+positional = false
+max_voices = 6
+min_interval_ms = 0
+priority = 8
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="plasma_shot"]
+script = ExtResource("cue")
+id = &"plasma_shot"
+streams = Array[AudioStream]([ExtResource("a_plasma_shot_01"), ExtResource("a_plasma_shot_02"), ExtResource("a_plasma_shot_03")])
+bus = &"Weapons"
+volume_db = -10.0
+pitch_semitones = 0.8
+positional = false
+max_voices = 4
+min_interval_ms = 0
+priority = 8
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="plasma_hit"]
+script = ExtResource("cue")
+id = &"plasma_hit"
+streams = Array[AudioStream]([ExtResource("a_plasma_hit_01"), ExtResource("a_plasma_hit_02"), ExtResource("a_plasma_hit_03")])
+bus = &"Impacts"
+volume_db = -9.5
+pitch_semitones = 0.6
+positional = true
+max_voices = 4
+min_interval_ms = 30
+priority = 7
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="rail_shot"]
+script = ExtResource("cue")
+id = &"rail_shot"
+streams = Array[AudioStream]([ExtResource("a_rail_shot_01"), ExtResource("a_rail_shot_02"), ExtResource("a_rail_shot_03")])
+bus = &"Weapons"
+volume_db = -8.5
+pitch_semitones = 0.25
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 10
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="rocket_shot"]
+script = ExtResource("cue")
+id = &"rocket_shot"
+streams = Array[AudioStream]([ExtResource("a_rocket_shot_01"), ExtResource("a_rocket_shot_02"), ExtResource("a_rocket_shot_03")])
+bus = &"Weapons"
+volume_db = -9.0
+pitch_semitones = 0.3
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 10
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="grenade_shot"]
+script = ExtResource("cue")
+id = &"grenade_shot"
+streams = Array[AudioStream]([ExtResource("a_grenade_shot_01"), ExtResource("a_grenade_shot_02"), ExtResource("a_grenade_shot_03")])
+bus = &"Weapons"
+volume_db = -9.5
+pitch_semitones = 0.4
+positional = false
+max_voices = 2
+min_interval_ms = 0
+priority = 9
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="grenade_bounce"]
+script = ExtResource("cue")
+id = &"grenade_bounce"
+streams = Array[AudioStream]([ExtResource("a_grenade_bounce_01"), ExtResource("a_grenade_bounce_02"), ExtResource("a_grenade_bounce_03")])
+bus = &"Impacts"
+volume_db = -9.0
+pitch_semitones = 0.8
+positional = true
+max_voices = 3
+min_interval_ms = 60
+priority = 5
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="blast_big"]
+script = ExtResource("cue")
+id = &"blast_big"
+streams = Array[AudioStream]([ExtResource("a_blast_big_01"), ExtResource("a_blast_big_02"), ExtResource("a_blast_big_03")])
+bus = &"Impacts"
+volume_db = -12.0
+pitch_semitones = 0.4
+positional = true
+max_voices = 2
+min_interval_ms = 0
+priority = 10
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="saw_bite"]
+script = ExtResource("cue")
+id = &"saw_bite"
+streams = Array[AudioStream]([ExtResource("a_saw_bite_01"), ExtResource("a_saw_bite_02"), ExtResource("a_saw_bite_03")])
+bus = &"Impacts"
+volume_db = -11.0
+pitch_semitones = 0.7
+positional = true
+max_voices = 3
+min_interval_ms = 70
+priority = 7
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="saw_idle_loop"]
+script = ExtResource("cue")
+id = &"saw_idle_loop"
+streams = Array[AudioStream]([ExtResource("a_saw_idle_loop")])
+bus = &"Weapons"
+volume_db = -16.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 6
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="saw_cut_loop"]
+script = ExtResource("cue")
+id = &"saw_cut_loop"
+streams = Array[AudioStream]([ExtResource("a_saw_cut_loop")])
+bus = &"Weapons"
+volume_db = -13.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 8
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="chaingun_spin_up"]
+script = ExtResource("cue")
+id = &"chaingun_spin_up"
+streams = Array[AudioStream]([ExtResource("a_chaingun_spin_up")])
+bus = &"Weapons"
+volume_db = -12.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 7
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="chaingun_spin_down"]
+script = ExtResource("cue")
+id = &"chaingun_spin_down"
+streams = Array[AudioStream]([ExtResource("a_chaingun_spin_down")])
+bus = &"Weapons"
+volume_db = -13.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 6
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="chaingun_spin_loop"]
+script = ExtResource("cue")
+id = &"chaingun_spin_loop"
+streams = Array[AudioStream]([ExtResource("a_chaingun_spin_loop")])
+bus = &"Weapons"
+volume_db = -16.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 6
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="flow_up"]
+script = ExtResource("cue")
+id = &"flow_up"
+streams = Array[AudioStream]([ExtResource("a_flow_up")])
+bus = &"SFX"
+volume_db = -14.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 60
+priority = 6
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="flow_max"]
+script = ExtResource("cue")
+id = &"flow_max"
+streams = Array[AudioStream]([ExtResource("a_flow_max")])
+bus = &"SFX"
+volume_db = -10.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 200
+priority = 8
+note = "D-29 arsenal (procedural)"
+
+[sub_resource type="Resource" id="weapon_get"]
+script = ExtResource("cue")
+id = &"weapon_get"
+streams = Array[AudioStream]([ExtResource("a_weapon_get")])
+bus = &"SFX"
+volume_db = -9.0
+pitch_semitones = 0.0
+positional = false
+max_voices = 1
+min_interval_ms = 0
+priority = 9
+note = "D-29 arsenal (procedural)"
+
+[resource]
+script = ExtResource("lib")
+cues = Array[ExtResource("cue")]([SubResource("ak_bolt"), SubResource("ak_mag_in"), SubResource("ak_mag_out"), SubResource("ak_mech_low"), SubResource("ak_shot"), SubResource("ak_tail"), SubResource("ak_tail_burst"), SubResource("axe_hit"), SubResource("axe_swing"), SubResource("dismember"), SubResource("door_close"), SubResource("door_locked"), SubResource("door_open"), SubResource("dry_fire"), SubResource("elevator"), SubResource("execution_windup"), SubResource("explosion"), SubResource("footstep_floor"), SubResource("footstep_metal"), SubResource("gib_burst"), SubResource("glock_bolt"), SubResource("glock_mag_in"), SubResource("glock_mag_out"), SubResource("glock_mech"), SubResource("glock_mech_low"), SubResource("glock_shot"), SubResource("glock_tail"), SubResource("heal_absorb"), SubResource("hit_flesh_heavy"), SubResource("hit_flesh_light"), SubResource("hit_weakpoint"), SubResource("kick_hit"), SubResource("kick_swing"), SubResource("kill_confirm"), SubResource("kill_glitch"), SubResource("land"), SubResource("laseraxe_deploy"), SubResource("laseraxe_hit"), SubResource("laseraxe_swing"), SubResource("mp133_pump"), SubResource("mp133_shell_in"), SubResource("mp133_shot"), SubResource("mp133_tail"), SubResource("overclock_end"), SubResource("overclock_start"), SubResource("pickup_ammo"), SubResource("pickup_health"), SubResource("pickup_token"), SubResource("pickup_treasure"), SubResource("player_breath_low"), SubResource("player_death"), SubResource("player_hurt"), SubResource("secret_wall"), SubResource("ui_back"), SubResource("ui_confirm"), SubResource("ui_move"), SubResource("ui_rank"), SubResource("ui_tally"), SubResource("weapon_switch"), SubResource("calibrate_axe_start"), SubResource("calibrate_axe_step"), SubResource("calibrate_axe_done"), SubResource("calibrate_laser_start"), SubResource("calibrate_laser_step"), SubResource("calibrate_laser_done"), SubResource("melee_crack"), SubResource("revolver_shot"), SubResource("dbs_shot"), SubResource("chaingun_shot"), SubResource("plasma_shot"), SubResource("plasma_hit"), SubResource("rail_shot"), SubResource("rocket_shot"), SubResource("grenade_shot"), SubResource("grenade_bounce"), SubResource("blast_big"), SubResource("saw_bite"), SubResource("saw_idle_loop"), SubResource("saw_cut_loop"), SubResource("chaingun_spin_up"), SubResource("chaingun_spin_down"), SubResource("chaingun_spin_loop"), SubResource("flow_up"), SubResource("flow_max"), SubResource("weapon_get")])

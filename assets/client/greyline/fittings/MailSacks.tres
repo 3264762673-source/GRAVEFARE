@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/client/greyline/fittings/mail_sacks.gdshader" id="1_canvas"]
+[ext_resource type="Texture2D" path="res://assets/v2_bastion/library/sand/color.jpg" id="2_jute"]
+[ext_resource type="Texture2D" path="res://assets/v2_bastion/library/sand/normal.jpg" id="3_pores"]
+[ext_resource type="Texture2D" path="res://assets/v2_bastion/library/sand/roughness.jpg" id="4_fibre"]
+
+[resource]
+shader = ExtResource("1_canvas")
+shader_parameter/jute = ExtResource("2_jute")
+shader_parameter/pores = ExtResource("3_pores")
+shader_parameter/fibre = ExtResource("4_fibre")

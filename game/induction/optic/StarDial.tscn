@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/optic/StarDial.gd" id="1_script"]
+[ext_resource type="Shader" path="res://game/induction/optic/StarDial.gdshader" id="2_shader"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldAstral/Reliquary.obj" id="3_case"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldAstral/Orrery.obj" id="4_orbit"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldAstral/Sapphire.obj" id="5_jewel"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldAstral/Casket.obj" id="6_cell"]
+
+[sub_resource type="ShaderMaterial" id="AstralEnamel"]
+resource_local_to_scene = true
+shader = ExtResource("2_shader")
+
+[node name="StarDial" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Grip" type="Marker3D" parent="."]
+gizmo_extents = 0.03
+
+[node name="Support" type="Marker3D" parent="."]
+position = Vector3(-0.012, 0, -0.3)
+gizmo_extents = 0.03
+
+[node name="Muzzle" type="Marker3D" parent="."]
+position = Vector3(0, 0.085, -0.78)
+gizmo_extents = 0.03
+
+[node name="ShellEject" type="Marker3D" parent="."]
+position = Vector3(0.03, 0.08, -0.1)
+gizmo_extents = 0.03
+
+[node name="Reliquary" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+layers = 2
+material_override = SubResource("AstralEnamel")
+mesh = ExtResource("3_case")
+
+[node name="Slide" type="Node3D" parent="."]
+
+[node name="Orrery" type="MeshInstance3D" parent="Slide"]
+position = Vector3(0, 0.181, -0.116)
+rotation = Vector3(-0.10, -0.30, 0)
+cast_shadow = 0
+layers = 2
+material_override = SubResource("AstralEnamel")
+mesh = ExtResource("4_orbit")
+
+[node name="Core" type="MeshInstance3D" parent="Slide"]
+position = Vector3(0, 0.181, -0.116)
+cast_shadow = 0
+layers = 2
+material_override = SubResource("AstralEnamel")
+mesh = ExtResource("5_jewel")
+
+[node name="Magazine" type="Node3D" parent="."]
+position = Vector3(0, -0.03, -0.12)
+
+[node name="Casket" type="MeshInstance3D" parent="Magazine"]
+cast_shadow = 0
+layers = 2
+material_override = SubResource("AstralEnamel")
+mesh = ExtResource("6_cell")

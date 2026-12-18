@@ -1,0 +1,63 @@
+[gd_resource type="Resource" script_class="ModuleSet" load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://game/level/module_set.gd" id="1_set"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-FLOOR/ENV-C1-FLOOR.tscn" id="2_floor"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-CEIL/ENV-C1-CEIL.tscn" id="3_ceil"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-WALL-RACK/ENV-C1-WALL-RACK.tscn" id="4_wall"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-WALL-CRT/ENV-C1-WALL-CRT.tscn" id="5_crt"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-WALL-WINDOW/ENV-C1-WALL-WINDOW.tscn" id="6_window"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-DOORFRAME/ENV-C1-DOORFRAME.tscn" id="7_frame"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-DOOR/ENV-C1-DOOR.tscn" id="8_door"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-DOOR-RED/ENV-C1-DOOR-RED.tscn" id="9_door_red"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-WALL-SECRET/ENV-C1-WALL-SECRET.tscn" id="10_secret"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-LIGHT/ENV-C1-LIGHT.tscn" id="11_light"]
+[ext_resource type="PackedScene" path="res://game/enemies/Scroller.tscn" id="12_scroller"]
+[ext_resource type="PackedScene" path="res://game/level/PickupHealth.tscn" id="13_health"]
+[ext_resource type="PackedScene" path="res://game/level/PickupAmmo9.tscn" id="14_ammo"]
+[ext_resource type="PackedScene" path="res://game/level/KeyRed.tscn" id="15_key_red"]
+[ext_resource type="PackedScene" path="res://game/level/Treasure.tscn" id="16_treasure"]
+[ext_resource type="PackedScene" path="res://game/level/PowerBox.tscn" id="17_powerbox"]
+[ext_resource type="PackedScene" path="res://game/level/ExitElevator.tscn" id="18_exit"]
+[ext_resource type="PackedScene" path="res://game/level/WeaponPickupRifle.tscn" id="19_rifle"]
+[ext_resource type="PackedScene" path="res://game/level/WeaponPickupShotgun.tscn" id="20_shotgun"]
+[ext_resource type="PackedScene" path="res://game/level/NeonSign.tscn" id="21_neon"]
+[ext_resource type="PackedScene" path="res://game/level/LikeStatue.tscn" id="22_statue"]
+[ext_resource type="PackedScene" path="res://game/level/Chandelier.tscn" id="23_chandelier"]
+
+[resource]
+script = ExtResource("1_set")
+floor_tile = ExtResource("2_floor")
+ceiling_tile = ExtResource("3_ceil")
+wall = ExtResource("4_wall")
+wall_alt = ExtResource("5_crt")
+wall_alt_every = 4
+wall_crt = ExtResource("5_crt")
+wall_window = ExtResource("6_window")
+door_frame = ExtResource("7_frame")
+door = ExtResource("8_door")
+door_red = ExtResource("9_door_red")
+door_blue = ExtResource("8_door")
+secret_wall = ExtResource("10_secret")
+ceiling_light = ExtResource("11_light")
+actors = {
+"1": ExtResource("12_scroller"),
+"$": ExtResource("16_treasure"),
+"E": ExtResource("18_exit"),
+"X": ExtResource("17_powerbox"),
+"a": ExtResource("14_ammo"),
+"f": ExtResource("19_rifle"),
+"h": ExtResource("13_health"),
+"k": ExtResource("22_statue"),
+"n": ExtResource("21_neon"),
+"r": ExtResource("15_key_red"),
+"s": ExtResource("20_shotgun"),
+"c": ExtResource("23_chandelier")
+}
+actor_paths = {
+"2": "res://game/enemies/KeyboardWarriorC1.tscn",
+"3": "res://game/enemies/Colossus.tscn",
+"G": "res://game/level/OccultPickupGarlic.tscn",
+"H": "res://game/level/OccultPickupWater.tscn",
+"J": "res://game/level/OccultPickupBolt.tscn",
+"O": "res://game/level/OccultPickupTome.tscn"
+}

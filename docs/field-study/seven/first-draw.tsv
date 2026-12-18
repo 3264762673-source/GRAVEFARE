@@ -1,0 +1,37 @@
+trial	selection	item	cycle	accept_ms	post_draw_ms	after_accept_ms	first_step_mm	poses	phase_order	first_input_tick	action_tick
+switch_macos_low_1	1	rail	1	23.08	38.158	15.078	95.136	28	draw brace settle ready	-	-
+switch_macos_low_1	2	chainsword	1	27.026	44.696	17.67	219.416	28	draw brace settle ready	-	-
+switch_macos_low_1	3	bolter	1	23.633	34.766	11.133	121.166	28	draw brace settle ready	-	-
+switch_macos_low_1	4	rail	2	23.939	35.557	11.618	94.991	28	draw brace settle precision ready	11	16
+switch_macos_low_1	5	chainsword	2	22.893	34.883	11.99	219.83	28	draw brace settle windup cut recover ready	11	12
+switch_macos_low_1	6	bolter	2	24.307	34.36	10.053	121.011	28	draw brace settle burst ready	11	16
+switch_macos_low_2	1	rail	1	25.947	38.398	12.451	95.287	28	draw brace settle ready	-	-
+switch_macos_low_2	2	chainsword	1	30.882	48.215	17.333	219.407	28	draw brace settle ready	-	-
+switch_macos_low_2	3	bolter	1	26.165	33.757	7.592	121.166	28	draw brace settle ready	-	-
+switch_macos_low_2	4	rail	2	30.225	37.864	7.639	94.989	28	draw brace settle precision ready	11	16
+switch_macos_low_2	5	chainsword	2	28.154	36.205	8.051	219.815	28	draw brace settle windup cut recover ready	11	12
+switch_macos_low_2	6	bolter	2	27.915	36.17	8.255	121.002	28	draw brace settle burst ready	11	16
+switch_macos_medium_1	1	rail	1	8.399	23.956	15.557	101.793	57	draw brace settle ready	-	-
+switch_macos_medium_1	2	chainsword	1	8.122	23.533	15.411	213.376	57	draw brace settle ready	-	-
+switch_macos_medium_1	3	bolter	1	7.266	17.256	9.99	109.346	57	draw brace settle ready	-	-
+switch_macos_medium_1	4	rail	2	7.884	18.092	10.208	101.835	57	draw brace settle precision ready	10	16
+switch_macos_medium_1	5	chainsword	2	7.303	17.397	10.094	213.918	57	draw brace settle windup cut recover ready	10	11
+switch_macos_medium_1	6	bolter	2	7.719	17.835	10.116	109.318	57	draw brace settle ready burst ready	10	16
+switch_macos_medium_2	1	rail	1	11.973	25.863	13.89	101.793	57	draw brace settle ready	-	-
+switch_macos_medium_2	2	chainsword	1	12.38	27.226	14.846	213.377	57	draw brace settle ready	-	-
+switch_macos_medium_2	3	bolter	1	12.565	19.524	6.959	109.346	57	draw brace settle ready	-	-
+switch_macos_medium_2	4	rail	2	10.632	18.752	8.12	101.835	57	draw brace settle precision ready	10	16
+switch_macos_medium_2	5	chainsword	2	12.871	20.883	8.012	213.918	57	draw brace settle windup cut recover ready	10	11
+switch_macos_medium_2	6	bolter	2	10.495	17.655	7.16	109.319	57	draw brace settle ready burst ready	10	16
+switch_web_low_1	1	rail	1	25.701	41.404	15.703	95.007	28	draw brace settle ready	-	-
+switch_web_low_1	2	chainsword	1	26.866	44.452	17.586	219.416	28	draw brace settle ready	-	-
+switch_web_low_1	3	bolter	1	25.313	35.873	10.56	121.166	28	draw brace settle ready	-	-
+switch_web_low_1	4	rail	2	25.025	37.023	11.998	94.991	28	draw brace settle precision ready	11	16
+switch_web_low_1	5	chainsword	2	24.024	34.792	10.768	219.816	28	draw brace settle windup cut recover ready	11	12
+switch_web_low_1	6	bolter	2	24.029	34.822	10.793	121.013	28	draw brace settle burst ready	11	16
+switch_web_medium_2	1	rail	1	11.046	22.827	11.781	101.793	57	draw brace settle ready	-	-
+switch_web_medium_2	2	chainsword	1	12.881	27.996	15.115	213.376	57	draw brace settle ready	-	-
+switch_web_medium_2	3	bolter	1	10.994	18.954	7.96	109.346	57	draw brace settle ready	-	-
+switch_web_medium_2	4	rail	2	12.627	20.454	7.827	101.835	57	draw brace settle precision ready	10	16
+switch_web_medium_2	5	chainsword	2	10.767	17.602	6.835	213.919	57	draw brace settle windup cut recover ready	10	11
+switch_web_medium_2	6	bolter	2	12.867	20.152	7.285	109.318	57	draw brace settle ready burst ready	10	16

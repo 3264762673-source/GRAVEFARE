@@ -1,0 +1,6 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://game/d54/m5_dawn/materials/d54m5_dawn_sky.gdshader" id="1_sky"]
+
+[resource]
+shader = ExtResource("1_sky")

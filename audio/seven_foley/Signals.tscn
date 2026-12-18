@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://audio/seven_foley/signals.gd" id="1_signals"]
+[ext_resource type="AudioStreamWAV" path="res://audio/seven_foley/fan.wav" id="2_fan"]
+[ext_resource type="AudioStreamWAV" path="res://audio/seven_foley/curl.wav" id="3_curl"]
+[ext_resource type="AudioStreamWAV" path="res://audio/seven_foley/webbing.wav" id="4_webbing"]
+[ext_resource type="AudioStreamWAV" path="res://audio/seven_foley/touch.wav" id="5_touch"]
+[ext_resource type="AudioStreamWAV" path="res://audio/seven_foley/cushion.wav" id="6_cushion"]
+[ext_resource type="AudioStreamWAV" path="res://audio/seven_foley/rest.wav" id="7_rest"]
+[ext_resource type="AudioStreamWAV" path="res://audio/seven_foley/escapement.wav" id="8_escapement"]
+
+[node name="Signals" type="Node"]
+process_mode = 3
+script = ExtResource("1_signals")
+takes = Array[AudioStreamWAV]([ExtResource("2_fan"), ExtResource("3_curl"), ExtResource("4_webbing"), ExtResource("5_touch"), ExtResource("6_cushion"), ExtResource("7_rest"), ExtResource("8_escapement")])
+
+[node name="Foley" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_fan")
+volume_db = -12.0
+max_polyphony = 1
+bus = &"SFX"
+playback_type = 1

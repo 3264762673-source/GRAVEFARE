@@ -1,0 +1,447 @@
+{
+  "asset_id": "ENM-SQ-ADMIN",
+  "source": "generated",
+  "project_format": "glb",
+  "validation": {
+    "status": "needs_review",
+    "path": "/Users/kl/Documents/类似doom/assets/models/ENM-SQ-ADMIN/ENM-SQ-ADMIN.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.89,
+        "queued_s": 8.84,
+        "run_id": "20261124-040747-asset-7b6e",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040747-asset-7b6e",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.1/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040747-asset-7b6e/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/ENM-SQ-ADMIN/ENM-SQ-ADMIN.glb",
+    "godot_report": {
+      "asset_sha256": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040747-asset-7b6e/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 1,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/ENM-SQ-ADMIN/ENM-SQ-ADMIN.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.991799473762512,
+        9.74079554794116e-08,
+        -0.415671795606613
+      ],
+      "size_m": [
+        1.98359894752502,
+        2.00000023841858,
+        0.831356406211853
+      ]
+    },
+    "size_m": [
+      1.98359894752502,
+      2.00000023841858,
+      0.831356406211853
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      0.0,
+      1.00000023841858,
+      6.40749931335449e-06
+    ],
+    "origin_to_bottom_center_m": [
+      0.0,
+      9.74079554794116e-08,
+      6.40749931335449e-06
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/ENM-SQ-ADMIN/ENM-SQ-ADMIN.glb": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+      "res://assets/models/ENM-SQ-ADMIN/ENM-SQ-ADMIN.glb.import": "e6b1fd8b55331cf0d109f5afaa752a46c744c0248032fdda06a434c9352be388",
+      "res://assets/models/ENM-SQ-ADMIN/ENM-SQ-ADMIN_Material_0_baseColor.jpg": "0714c79ec1512cd35302f3dc372218760f2f20880e23d4ccd481881f2bedb7ce",
+      "res://assets/models/ENM-SQ-ADMIN/ENM-SQ-ADMIN_Material_0_baseColor.jpg.import": "df74ebe93d306f1da005f872df11b147f6a8fc5eca926a0e4e6a8c4527349b49",
+      "res://assets/models/ENM-SQ-ADMIN/anims/Block1.res": "03618a2b02f258d11d8aa25954d539ba9184f63d817cb52e172da30ad05d2dd9",
+      "res://assets/models/ENM-SQ-ADMIN/anims/Casual_Walk.res": "b5b145b44f72b3e2466061bffc2e769421602c3725549076595013b615d1325d",
+      "res://assets/models/ENM-SQ-ADMIN/anims/Hit_Reaction.res": "c7cc758823b71179b8ec874b162be047035ea91ca5c296c6df4b2c29080c8a32",
+      "res://assets/models/ENM-SQ-ADMIN/anims/Idle.res": "19806d231b7f7805fe772b75a0398bdfba26b98643cdc532195f714d344e1744",
+      "res://assets/models/ENM-SQ-ADMIN/anims/mage_soell_cast.res": "765a1047fa6b7341f2c5713ead3bfacb3d41df747c55eac060dabe4ff3fd0259"
+    },
+    "asset_sha256": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+    "resource_path": "res://assets/models/ENM-SQ-ADMIN/ENM-SQ-ADMIN.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": [
+      {
+        "node_path": "AnimationPlayer",
+        "animations": [
+          {
+            "name": "Block1",
+            "length_s": 3.46666669845581,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Casual_Walk",
+            "length_s": 4.16666650772095,
+            "loop_mode": "linear"
+          },
+          {
+            "name": "Hit_Reaction",
+            "length_s": 1.63333332538605,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Idle",
+            "length_s": 4.0,
+            "loop_mode": "linear"
+          },
+          {
+            "name": "mage_soell_cast",
+            "length_s": 2.26666665077209,
+            "loop_mode": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "assets_id": "ea5c1b5f-54c5-531a-94c1-fadc8dfb832a",
+  "revision_id": "795465c9-7dfa-429a-97dd-12e8f3ea719f",
+  "sha256": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+  "artifact_fingerprint": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+  "lifecycle_state": "pending_review",
+  "state_version": 6,
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+      "evidence": "ENM-SQ-ADMIN.lineage.technical-review.json",
+      "evidence_sha256": "af31e0af6408d8cdafb5fa4e5b24ee34ba85ca571c8c9c35488c9a365eea0c8d",
+      "reason": ""
+    },
+    "animation:idle": {
+      "decision": "passed",
+      "artifact_fingerprint": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-ADMIN/animation_review.md",
+      "evidence_sha256": "c65e36d6a2d1e8c94af19ed0c3ef326669dfea050c9cba2b3d59382008bbdcc8",
+      "reason": "standing idle loop"
+    },
+    "animation:move: 中型走": {
+      "decision": "passed",
+      "artifact_fingerprint": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-ADMIN/animation_review.md",
+      "evidence_sha256": "c65e36d6a2d1e8c94af19ed0c3ef326669dfea050c9cba2b3d59382008bbdcc8",
+      "reason": "in-place casual walk 4.17 s loop"
+    },
+    "animation:windup: 路由器天线闪蓝 / 护盾连线": {
+      "decision": "failed",
+      "artifact_fingerprint": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-ADMIN/animation_review.md",
+      "evidence_sha256": "c65e36d6a2d1e8c94af19ed0c3ef326669dfea050c9cba2b3d59382008bbdcc8",
+      "reason": "one-arm cast gesture; router flash itself is an effect on RouterAnchor (SQ-FX); gesture semantic fit acceptable but not verified in game"
+    },
+    "animation:shield brace (optional)": {
+      "decision": "passed",
+      "artifact_fingerprint": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-ADMIN/animation_review.md",
+      "evidence_sha256": "c65e36d6a2d1e8c94af19ed0c3ef326669dfea050c9cba2b3d59382008bbdcc8",
+      "reason": "block/brace pose"
+    },
+    "animation:hit: 受击抖动": {
+      "decision": "failed",
+      "artifact_fingerprint": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-ADMIN/animation_review.md",
+      "evidence_sha256": "c65e36d6a2d1e8c94af19ed0c3ef326669dfea050c9cba2b3d59382008bbdcc8",
+      "reason": "1.63 s flinch, longer than a shake"
+    },
+    "integration": {
+      "decision": "passed",
+      "artifact_fingerprint": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/integration_check.md",
+      "evidence_sha256": "1357a1ec8dab0321e31aafaf36e5630f58185a3812bcc8a466995bcd18f46f9b",
+      "reason": "wrapper .tscn loads; anchors, clips, height, bottom and -Z facing verified by sq_art_enemies_check.gd"
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-ADMIN/visual_review_rigged.md",
+      "evidence_sha256": "99cdbcd88a60e067956bd3c5b553d3c8873bd20fa7d1ad10618a54476aee27cd",
+      "reason": "rigged model keeps reviewed appearance in lineup and phase sheets"
+    }
+  },
+  "local_path": "ENM-SQ-ADMIN.glb",
+  "visual_review": "passed",
+  "status": "needs_review",
+  "failed_checks": [],
+  "remaining_defects": [],
+  "remaining_work": [],
+  "asset_kind": "npc",
+  "source_sha256": "c383f93a159629f54f73df1a26cefceff56b8bbda5c8188dc05939a3e9f34098",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "candidate_path": "ENM-SQ-ADMIN.glb",
+  "candidate_sha256": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+  "route": null,
+  "asset_dir": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-ADMIN/d34-a1-rig/ENM-SQ-ADMIN--76ab2b76",
+  "stages": [
+    {
+      "name": "skeleton",
+      "status": "validated",
+      "stage": "skeleton",
+      "provider": "meshy",
+      "task_id": "01a209cd-6a46-715b-8254-a58ae6c0d890",
+      "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-ADMIN/d34-a1-rig/ENM-SQ-ADMIN--76ab2b76/01a209b9-2f9a-77ce-b6bb-46dc95ee0d3a_glb_textures_1024.skeleton.glb",
+      "evidence": {
+        "stage": "rigging",
+        "status": "completed",
+        "provider": "meshy",
+        "task_id": "01a209cd-6a46-715b-8254-a58ae6c0d890",
+        "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-ADMIN/d34-a1-rig/ENM-SQ-ADMIN--76ab2b76/01a209b9-2f9a-77ce-b6bb-46dc95ee0d3a_glb_textures_1024.skeleton.glb",
+        "sha256": "37658948461768adbecd8a921a35ff5c93c3f3e386c72d065332a41c462d246f",
+        "consumed_credits": 5,
+        "basic_animations": {
+          "running_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6a46-715b-8254-a58ae6c0d890/objects/8dae520207431ea491d6bf5cc1b02ec382e9de85b715ac2ff0a595f07be4376f.glb",
+          "running_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6a46-715b-8254-a58ae6c0d890/objects/a486d2f7e1822594a42cad20dd982038f0634094691fffdee3427476d0738066.fbx",
+          "running_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6a46-715b-8254-a58ae6c0d890/objects/beae5e3d5b4c7f972d887410f4f2579da73f9fc625336f7d87885cd092057ad8.glb",
+          "walking_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6a46-715b-8254-a58ae6c0d890/objects/0e7b355eedce1bede2f2ecddfdb139f8e4557a2ec04fb38a89de02c7c860bc37.glb",
+          "walking_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6a46-715b-8254-a58ae6c0d890/objects/448de5e5aba62a7d6cee661d676d87b37ea8499d9c0f9b29698169ff5097ae42.fbx",
+          "walking_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6a46-715b-8254-a58ae6c0d890/objects/d2919b0bb3dd7d4e5581fa5f27fce59f4efa4d1b07f553d27cfce213bd960ce5.glb"
+        },
+        "assets_id": "ea5c1b5f-54c5-531a-94c1-fadc8dfb832a",
+        "operation_id": "e980e459-a01b-4590-891a-5e1132117aba",
+        "lifecycle_state": "rigging",
+        "state_version": 4,
+        "revision_id": "948a719f-9ed9-45a4-838a-159212595f8b",
+        "artifact_fingerprint": "37658948461768adbecd8a921a35ff5c93c3f3e386c72d065332a41c462d246f"
+      },
+      "skeleton_checks": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-ADMIN/d34-a1-rig/ENM-SQ-ADMIN--76ab2b76/01a209b9-2f9a-77ce-b6bb-46dc95ee0d3a_glb_textures_1024.skeleton.skeleton.json"
+    },
+    {
+      "name": "animation",
+      "status": "pending_review",
+      "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-ADMIN/d34-a1-rig/ENM-SQ-ADMIN--76ab2b76/01a209b9-2f9a-77ce-b6bb-46dc95ee0d3a_glb_textures_1024.skeleton.animation.glb",
+      "route": "meshy",
+      "provider": "meshy",
+      "task_id": "01a209cd-c423-7543-9a21-b919505a5a53",
+      "animation_id": null,
+      "evidence": {
+        "stage": "animation",
+        "status": "needs_review",
+        "provider": "meshy",
+        "task_id": "01a209cd-c423-7543-9a21-b919505a5a53",
+        "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-ADMIN/d34-a1-rig/ENM-SQ-ADMIN--76ab2b76/01a209b9-2f9a-77ce-b6bb-46dc95ee0d3a_glb_textures_1024.skeleton.animation.glb",
+        "sha256": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+        "consumed_credits": 15,
+        "assets_id": "ea5c1b5f-54c5-531a-94c1-fadc8dfb832a",
+        "operation_id": "81a2c044-19a4-42f8-9f2b-29977382446a",
+        "lifecycle_state": "animating",
+        "state_version": 5,
+        "revision_id": "795465c9-7dfa-429a-97dd-12e8f3ea719f",
+        "artifact_fingerprint": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+        "route": "meshy",
+        "rig_task_id": "01a209cd-6a46-715b-8254-a58ae6c0d890",
+        "requested_actions": {
+          "action_ids": [
+            0,
+            30,
+            129,
+            138,
+            178
+          ]
+        },
+        "animation_checks": {
+          "path": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-ADMIN/d34-a1-rig/ENM-SQ-ADMIN--76ab2b76/01a209b9-2f9a-77ce-b6bb-46dc95ee0d3a_glb_textures_1024.skeleton.animation.glb",
+          "sha256": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+          "bytes": 897464,
+          "check_scope": "container_metadata_only",
+          "nodes": 26,
+          "meshes": 1,
+          "primitives": 1,
+          "skins": [
+            {
+              "index": 0,
+              "name": "Armature",
+              "joint_count": 24,
+              "inverse_bind_accessor": 6
+            }
+          ],
+          "skinned_node_count": 1,
+          "animations": [
+            {
+              "index": 0,
+              "name": "Idle",
+              "channels": 72
+            },
+            {
+              "index": 1,
+              "name": "Casual_Walk",
+              "channels": 72
+            },
+            {
+              "index": 2,
+              "name": "mage_soell_cast",
+              "channels": 72
+            },
+            {
+              "index": 3,
+              "name": "Block1",
+              "channels": 72
+            },
+            {
+              "index": 4,
+              "name": "Hit_Reaction",
+              "channels": 72
+            }
+          ],
+          "primitives_with_joint_attributes": 1,
+          "primitives_with_weight_attributes": 1,
+          "rigged": true,
+          "unverified": [
+            "accessor_data",
+            "skin_weights",
+            "joint_references",
+            "bind_reconstruction",
+            "geometry",
+            "deformation",
+            "visual_quality",
+            "target_runtime"
+          ]
+        },
+        "action_correspondence": "unverified",
+        "semantic_review": "required"
+      },
+      "mechanical_review": null,
+      "semantic_review": "required",
+      "quality_notes": [],
+      "rig_task_id": "01a209cd-6a46-715b-8254-a58ae6c0d890",
+      "action_correspondence": "unverified",
+      "requested_actions": {
+        "action_ids": [
+          0,
+          30,
+          129,
+          138,
+          178
+        ]
+      }
+    },
+    {
+      "name": "validate",
+      "status": "pending_review",
+      "machine_validation": "passed"
+    }
+  ],
+  "source_local_path": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-ADMIN/d34-a1-rig/ENM-SQ-ADMIN--76ab2b76/01a209b9-2f9a-77ce-b6bb-46dc95ee0d3a_glb_textures_1024.glb",
+  "asset_directory": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-ADMIN/d34-a1-rig/ENM-SQ-ADMIN--76ab2b76",
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      null,
+      2.0,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "needs_review",
+    "reason": "skinned_static_bounds_unreliable"
+  },
+  "asset_origin": "generated",
+  "operation_id": "de1acd7a-94be-4010-a750-a2259dd453a7",
+  "source_receipt": {
+    "artifact_fingerprint": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+    "source_sha256": "c383f93a159629f54f73df1a26cefceff56b8bbda5c8188dc05939a3e9f34098"
+  },
+  "adoption": {
+    "decision": "adopted",
+    "revision_id": "795465c9-7dfa-429a-97dd-12e8f3ea719f",
+    "artifact_fingerprint": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229"
+  }
+}

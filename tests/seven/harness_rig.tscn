@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tests/seven/helm_lightbox.tscn" id="1_booth"]
+[ext_resource type="PackedScene" path="res://game/seven/helm/Head.tscn" id="2_head"]
+[ext_resource type="PackedScene" path="res://game/seven/helm/Chest.tscn" id="3_chest"]
+[ext_resource type="PackedScene" path="res://game/seven/harness/Harness.tscn" id="4_limbs"]
+[ext_resource type="Script" path="res://effects/effects_director.gd" id="5_director"]
+[ext_resource type="Script" path="res://game/induction/acting.gd" id="6_acting"]
+
+[node name="HarnessRig" instance=ExtResource("1_booth")]
+
+[node name="EffectsDirector" type="Node" parent="."]
+script = ExtResource("5_director")
+
+[node name="Head" parent="Marine/Model/Armature/Skeleton3D/Helm" instance=ExtResource("2_head")]
+
+[node name="Chest" parent="Marine/Model/Armature/Skeleton3D/Plate" instance=ExtResource("3_chest")]
+
+[node name="Harness" parent="Marine/Model/Armature/Skeleton3D" instance=ExtResource("4_limbs")]
+
+[node name="Acting" type="SkeletonModifier3D" parent="Marine/Model/Armature/Skeleton3D"]
+script = ExtResource("6_acting")
+
+[editable path="Marine"]
+[editable path="Marine/Model"]

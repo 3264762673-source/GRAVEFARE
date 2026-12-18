@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="BotNavAgent" type="NavigationAgent3D"]
+path_desired_distance = 0.8
+target_desired_distance = 0.8
+path_max_distance = 3.0
+radius = 0.45
+height = 1.8
+max_speed = 8.0

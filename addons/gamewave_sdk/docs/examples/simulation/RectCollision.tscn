@@ -1,0 +1,9 @@
+[gd_scene load_steps=4 format=3]
+[ext_resource type="Script" path="rect_backend.gd" id="1"]
+[ext_resource type="Script" path="rect_geometry.gd" id="2"]
+[sub_resource type="Resource" id="geometry"]
+script = ExtResource("2")
+walls = Array[Rect2]([Rect2(0, 120, 640, 16), Rect2(200, 40, 16, 80)])
+[node name="CollisionBackend" type="Node"]
+script = ExtResource("1")
+geometry = SubResource("geometry")

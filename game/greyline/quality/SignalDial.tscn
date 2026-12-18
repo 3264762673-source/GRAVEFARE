@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/induction/relics/Meridian.tscn" id="1_dial"]
+[ext_resource type="Shader" path="res://game/induction/relics/enamel.gdshader" id="2_enamel"]
+
+[sub_resource type="ShaderMaterial" id="Signal"]
+shader = ExtResource("2_enamel")
+shader_parameter/enamel = Color(0.19, 0.91, 0.98, 1)
+shader_parameter/glint = Color(0.95, 0.31, 0.63, 1)
+
+[node name="Meridian" instance=ExtResource("1_dial")]
+transform = Transform3D(0.86, 0, 0, 0, 0, 0.86, 0, -0.86, 0, 0, 0, 0)
+material_override = SubResource("Signal")

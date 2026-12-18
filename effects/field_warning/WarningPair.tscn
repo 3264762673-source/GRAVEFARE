@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/field_warning/warning_pair.gd" id="1_pair"]
+[ext_resource type="Shader" path="res://effects/field_warning/flank.gdshader" id="2_shader"]
+
+[sub_resource type="QuadMesh" id="Fin"]
+size = Vector2(0.64, 1)
+
+[sub_resource type="ShaderMaterial" id="Gauge"]
+resource_local_to_scene = true
+render_priority = 4
+shader = ExtResource("2_shader")
+
+[node name="WarningPair" type="Node3D"]
+visible = false
+script = ExtResource("1_pair")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, -1, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Fin")
+material_override = SubResource("Gauge")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+position = Vector3(1, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Fin")
+material_override = SubResource("Gauge")

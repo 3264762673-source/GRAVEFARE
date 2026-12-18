@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://effects/env/shaders/led.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/models/ENV-C1-WALL-RACK/ENV-C1-WALL-RACK_c1_led_rack_emission.png" id="2_mask"]
+[ext_resource type="Texture2D" path="res://assets/models/ENV-C1-WALL-RACK/ENV-C1-WALL-RACK_c1_led_rack_albedo.png" id="3_base"]
+
+[resource]
+resource_name = "LED_C1_RACK"
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/use_layout_mask = true
+shader_parameter/layout_mask = ExtResource("2_mask")
+shader_parameter/mask_texels = Vector2(64, 256)
+shader_parameter/use_base_texture = true
+shader_parameter/base_texture = ExtResource("3_base")
+shader_parameter/energy = 2.0

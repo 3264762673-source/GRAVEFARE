@@ -1,0 +1,421 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://game/greyline/through/TheRegistryTheme.tres" id="greyline_theme"]
+[ext_resource type="PackedScene" path="res://game/greyline/archive/LandingGate.tscn" id="16_gate"]
+
+[ext_resource type="PackedScene" path="res://effects/field_hit/FieldHit.tscn" id="4_hit"]
+[ext_resource type="PackedScene" path="res://effects/field_dash/FieldDash.tscn" id="5_dash"]
+[ext_resource type="PackedScene" path="res://effects/grey_blast/GreyBlast.tscn" id="25_steamjet"]
+[ext_resource type="PackedScene" path="res://effects/field_shards/FieldShards.tscn" id="6_shards"]
+[ext_resource type="PackedScene" path="res://audio/field_score/FieldScore.tscn" id="7_score"]
+[ext_resource type="PackedScene" path="res://game/induction/quality/FieldQuality.tscn" id="8_quality"]
+[ext_resource type="Script" path="res://game/greyline/foundry/foundry_warm.gd" id="22_warm"]
+[ext_resource type="Material" path="res://effects/d54/materials/finisher_outline.tres" id="28_outline"]
+[ext_resource type="Material" path="res://effects/weapons/materials/shell.tres" id="29_brass"]
+[ext_resource type="PackedScene" path="res://game/greyline/archive/PlatformLights.tscn" id="30_marks"]
+[ext_resource type="PackedScene" path="res://game/greyline/archive/ArchiveDrive.tscn" id="31_drive"]
+[ext_resource type="PackedScene" path="res://game/greyline/archive/ArchiveCage.tscn" id="32_cage"]
+[ext_resource type="PackedScene" path="res://audio/field_sfx/registry/RegistryDrive.tscn" id="33_drive_sfx"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/registry/clutch.wav" id="34_clutch"]
+[ext_resource type="PackedScene" path="res://effects/field_warning/FieldWarning.tscn" id="23_cue"]
+[ext_resource type="PackedScene" path="res://audio/field_sfx/FieldSound.tscn" id="24_ear"]
+[ext_resource type="PackedScene" path="res://game/d54/m4_reliquary/D54Reliquary.tscn" id="1_map"]
+[ext_resource type="Script" path="res://game/greyline/archive/field_reliquary.gd" id="2_mission"]
+[ext_resource type="PackedScene" path="res://game/greyline/through/ThroughOrders.tscn" id="3_orders"]
+[ext_resource type="Script" path="res://game/greyline/archive/voice_spindle.gd" id="9_spindle"]
+[ext_resource type="Script" path="res://game/greyline/archive/archive_switch.gd" id="10_lever"]
+[ext_resource type="PackedScene" path="res://game/d54/common/LeverSwitch.tscn" id="11_switch"]
+[ext_resource type="PackedScene" path="res://game/greyline/archive/VoiceCylinder.tscn" id="12_reel"]
+[ext_resource type="PackedScene" path="res://game/greyline/archive/ArchiveMarks.tscn" id="13_well"]
+
+[ext_resource type="PackedScene" path="res://game/greyline/archive/ArchiveVault.tscn" id="14_vault"]
+
+[ext_resource type="PackedScene" path="res://game/greyline/archive/ArchiveReader.tscn" id="15_reader"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ThrowHub.tres" id="throw_hub"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ThrowRod.tres" id="throw_rod"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ThrowGrip.tres" id="throw_grip"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ThrowGlass.tres" id="throw_glass"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="throw_livery"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/RegistryPlinth.tres" id="stand_RegistryPlinth"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/RegistryCase.tres" id="stand_RegistryCase"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/RegistrySlide.tres" id="stand_RegistrySlide"]
+[ext_resource type="ShaderMaterial" path="res://game/greyline/paving/RegisterStone.tres" id="51_sky"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ReserveLeaf.tres" id="52_leaf"]
+
+[sub_resource type="StandardMaterial3D" id="ThrowGlassA"]
+resource_local_to_scene = true
+metallic = 0.16
+metallic_specular = 0.32
+roughness = 0.21
+emission_enabled = true
+emission_energy_multiplier = 0.67
+
+[sub_resource type="StandardMaterial3D" id="ThrowGlassB"]
+resource_local_to_scene = true
+metallic = 0.16
+metallic_specular = 0.32
+roughness = 0.21
+emission_enabled = true
+emission_energy_multiplier = 0.67
+
+[sub_resource type="Environment" id="NightGlass"]
+background_mode = 1
+background_color = Color(0.014, 0.019, 0.024, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.195, 0.238, 0.273, 1)
+ambient_light_energy = 0.37
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.46
+glow_bloom = 0.045
+glow_hdr_threshold = 0.97
+fog_enabled = true
+fog_light_color = Color(0.079, 0.108, 0.132, 1)
+fog_density = 0.011
+
+[node name="FieldReliquary" instance=ExtResource("1_map")]
+level_id = &"field_reliquary"
+chapter = 4
+chapter_theme = ExtResource("greyline_theme")
+display_name = "The Registry"
+par_time = 270.0
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = SubResource("NightGlass")
+
+[node name="HallFloor" parent="Generated/Navigation/Structure/M_v2_wet_flagstone" index="0"]
+material_override = ExtResource("51_sky")
+
+[node name="Bottom" parent="Generated/Navigation/Structure/M_v2_wet_flagstone" index="1"]
+material_override = ExtResource("51_sky")
+
+[node name="SideFloor" parent="Generated/Navigation/Structure/M_v2_wet_flagstone" index="2"]
+material_override = ExtResource("51_sky")
+
+[node name="Model" parent="Landmark/Statue" index="0"]
+visible = false
+
+[node name="ArchiveReader" parent="Landmark/Statue" instance=ExtResource("15_reader")]
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="RelicCore" parent="Machines" index="0" groups=["residue_exempt"]]
+script = ExtResource("9_spindle")
+prompt_key = "archive.start"
+prompt_default = "Start the cylinder"
+spin_speed = 0.34
+
+[node name="Gem" parent="Machines/RelicCore/Crystal" index="0"]
+visible = false
+
+[node name="GemLow" parent="Machines/RelicCore/Crystal" index="1"]
+visible = false
+
+[node name="Cylinder" parent="Machines/RelicCore/Crystal" instance=ExtResource("12_reel")]
+
+[node name="Glow" parent="Machines/RelicCore" index="4"]
+position = Vector3(0.68, 1.95, -0.41)
+light_color = Color(1, 0.6, 0.268, 1)
+omni_range = 4.45
+
+[node name="CoreBeam" parent="Machines" index="1"]
+visible = false
+
+[node name="Rail_-1" parent="Machines/LiftCar" index="6" groups=["field_foreground", "scene_surface"]]
+metadata/roll_margin = 0.9
+
+[node name="Rail_1" parent="Machines/LiftCar" index="8" groups=["field_foreground", "scene_surface"]]
+metadata/roll_margin = 0.9
+
+[node name="Lamp" parent="Machines/LiftCar" index="9"]
+light_color = Color(0.58, 0.91, 1, 1)
+light_energy = 1.44
+
+[node name="LiftSound" parent="Machines/LiftCar" index="10"]
+stream = ExtResource("34_clutch")
+volume_db = -13.0
+unit_size = 4.0
+max_db = -13.0
+max_distance = 24.0
+playback_type = 1
+
+[node name="ArchiveCage" parent="Machines/LiftCar" instance=ExtResource("32_cage")]
+
+[node name="RegistryDrive" parent="Machines/LiftCar" instance=ExtResource("33_drive_sfx")]
+
+[node name="GateLever" parent="Machines" index="8" groups=["residue_exempt"]]
+script = ExtResource("10_lever")
+prompt_key = "archive.pull"
+prompt_default = "Open the grate"
+up_angle = -74.0
+down_angle = -45.0
+ready_color = Color(0.54, 0.91, 1, 1)
+used_color = Color(0.32, 0.54, 0.52, 1)
+
+[node name="Plinth" parent="Machines/GateLever" index="1"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("stand_RegistryPlinth")
+
+[node name="Housing" parent="Machines/GateLever" index="2"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("stand_RegistryCase")
+
+[node name="Slot" parent="Machines/GateLever" index="3"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("stand_RegistrySlide")
+
+[node name="Hub" parent="Machines/GateLever" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.3)
+mesh = ExtResource("throw_hub")
+surface_material_override/0 = ExtResource("throw_livery")
+
+[node name="Rod" parent="Machines/GateLever/Arm" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.89814815, 0, 0, 0.2425)
+mesh = ExtResource("throw_rod")
+surface_material_override/0 = ExtResource("throw_livery")
+
+[node name="Grip" parent="Machines/GateLever/Arm" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.485)
+mesh = ExtResource("throw_grip")
+surface_material_override/0 = ExtResource("throw_livery")
+
+[node name="Lamp" parent="Machines/GateLever" index="6"]
+material_override = SubResource("ThrowGlassA")
+mesh = ExtResource("throw_glass")
+
+[node name="Leaf" parent="Machines/SideDoor" index="1"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("52_leaf")
+
+[node name="Gem" parent="Machines/CarriedCore" index="0"]
+visible = false
+
+[node name="Glow" parent="Machines/CarriedCore" index="1"]
+light_color = Color(0.47, 0.87, 1, 1)
+light_energy = 0.62
+omni_range = 3.2
+
+[node name="Cylinder" parent="Machines/CarriedCore" instance=ExtResource("12_reel")]
+scale = Vector3(0.64, 0.64, 0.64)
+
+[node name="Evac" parent="Machines" index="11"]
+open_color = Color(0.45, 0.91, 1, 1)
+
+[node name="Column" parent="Machines/Evac" index="2"]
+position = Vector3(0, 0.129, 0)
+scale = Vector3(1, 0.025, 1)
+
+[node name="CueLight_0" parent="Machines" index="12"]
+light_energy = 1.76
+
+[node name="CueSound_0" parent="Machines" index="13"]
+volume_db = -8.0
+playback_type = 1
+
+[node name="CueLight_1" parent="Machines" index="14"]
+light_energy = 1.76
+
+[node name="CueSound_1" parent="Machines" index="15"]
+volume_db = -8.0
+playback_type = 1
+
+[node name="EventSound" parent="Machines" index="16"]
+volume_db = -9.5
+max_db = 0.0
+playback_type = 1
+
+[node name="ShutterBrake" parent="Machines" groups=["residue_exempt"] instance=ExtResource("11_switch")]
+position = Vector3(-9.36, -5, -2.68)
+rotation = Vector3(0, 1.5707963, 0)
+script = ExtResource("10_lever")
+prompt_key = "archive.brake"
+prompt_default = "Seal breach · slower lift"
+interact_radius = 2.45
+ready_color = Color(1, 0.62, 0.21, 1)
+used_color = Color(0.47, 0.88, 1, 1)
+locked_color = Color(0.16, 0.19, 0.21, 1)
+
+[node name="Plinth" parent="Machines/ShutterBrake" index="1"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("stand_RegistryPlinth")
+
+[node name="Housing" parent="Machines/ShutterBrake" index="2"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("stand_RegistryCase")
+
+[node name="Slot" parent="Machines/ShutterBrake" index="3"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("stand_RegistrySlide")
+
+[node name="Hub" parent="Machines/ShutterBrake" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.3)
+mesh = ExtResource("throw_hub")
+surface_material_override/0 = ExtResource("throw_livery")
+
+[node name="Rod" parent="Machines/ShutterBrake/Arm" index="0"]
+transform = Transform3D(1, 0, 0, 0, 0.9781476, 0.20791169, 0, -0.20791169, 0.9781476, 0, 0.05613616, 0.26409985)
+mesh = ExtResource("throw_rod")
+surface_material_override/0 = ExtResource("throw_livery")
+
+[node name="Grip" parent="Machines/ShutterBrake/Arm" index="1"]
+transform = Transform3D(1, 0, 0, 0, 0.9781476, 0.20791169, 0, -0.20791169, 0.9781476, 0, 0.11227231, 0.5281997)
+mesh = ExtResource("throw_grip")
+surface_material_override/0 = ExtResource("throw_livery")
+
+[node name="Lamp" parent="Machines/ShutterBrake" index="6"]
+material_override = SubResource("ThrowGlassB")
+mesh = ExtResource("throw_glass")
+
+[node name="Badge" parent="CoreHud" index="0"]
+text = ""
+
+[node name="door_0" parent="SpawnPoints" index="32"]
+position = Vector3(-3.7, 0, 21.1)
+
+[node name="door_1" parent="SpawnPoints" index="33"]
+position = Vector3(2.9, 0, 20.8)
+
+[node name="MonsterPrewarm" parent="." index="10"]
+process_mode = 3
+script = ExtResource("22_warm")
+prime_distant_scout = true
+scout_outline = ExtResource("28_outline")
+distant_brass = ExtResource("29_brass")
+distant_strike_sample = Vector3(0, -5, -8)
+hold_frames = 1
+scene_paths = PackedStringArray("res://game/induction/creatures/FieldXeno.tscn", "res://game/induction/creatures/FieldSpitter.tscn", "res://game/induction/creatures/FieldBloater.tscn", "res://game/induction/creatures/FieldElite.tscn", "res://game/v2/enemies/XenoAcid.tscn", "res://game/v2/enemies/XenoAcidPuddle.tscn", "res://game/v2/enemies/XenoCorpse.tscn", "res://game/v2/enemies/XenoSpitterCorpse.tscn", "res://game/v2/enemies/XenoBruteCorpse.tscn")
+
+[node name="HallWindow" parent="Lights" index="0"]
+light_color = Color(0.53, 0.8, 1, 1)
+light_energy = 1.63
+
+[node name="HallCandles" parent="Lights" index="1"]
+light_color = Color(1, 0.645, 0.31, 1)
+light_energy = 1.41
+
+[node name="HallNorth" parent="Lights" index="2"]
+light_color = Color(0.54, 0.72, 0.85, 1)
+light_energy = 1.04
+
+[node name="HallRampTop" parent="Lights" index="3"]
+light_color = Color(1, 0.67, 0.35, 1)
+light_energy = 1.34
+
+[node name="OutsideWindow" parent="Lights" index="4"]
+light_color = Color(0.62, 0.77, 0.9, 1)
+light_energy = 1.56
+
+[node name="CoreLow" parent="Lights" index="5"]
+position = Vector3(-1.84, -2.05, 1.93)
+light_color = Color(0.49, 0.81, 0.91, 1)
+light_energy = 1.42
+
+[node name="CoreHigh" parent="Lights" index="6"]
+position = Vector3(-1.14, 5.23, -0.29)
+light_color = Color(0.54, 0.8, 0.89, 1)
+light_energy = 1.76
+
+[node name="RimLamp" parent="Lights" index="7"]
+light_color = Color(0.6, 0.76, 0.8, 1)
+light_energy = 1.16
+
+[node name="P1Lamp" parent="Lights" index="8"]
+light_color = Color(1, 0.58, 0.29, 1)
+light_energy = 1.28
+
+[node name="NWLamp" parent="Lights" index="9"]
+light_color = Color(0.54, 0.76, 0.86, 1)
+light_energy = 1.18
+
+[node name="WLamp" parent="Lights" index="10"]
+light_color = Color(1, 0.67, 0.32, 1)
+light_energy = 1.12
+
+[node name="SLamp" parent="Lights" index="11"]
+light_color = Color(0.61, 0.75, 0.85, 1)
+light_energy = 1.23
+
+[node name="RecessLamp" parent="Lights" index="12"]
+light_color = Color(0.47, 0.85, 1, 1)
+light_energy = 1.13
+
+[node name="SELamp" parent="Lights" index="13"]
+light_color = Color(1, 0.62, 0.31, 1)
+light_energy = 1.14
+
+[node name="P3Lamp" parent="Lights" index="14"]
+light_color = Color(1, 0.66, 0.39, 1)
+light_energy = 1.21
+
+[node name="LoadStager" parent="." index="13"]
+process_mode = 3
+stages = Array[NodePath]([NodePath("Landmark/Window"), NodePath("Landmark/Statue"), NodePath("Landmark/StatueDais"), NodePath("Landmark/Carpet"), NodePath("ArchiveVault/Nave"), NodePath("Generated/Navigation/Structure/M_v2_vault_stone"), NodePath("Generated/Navigation/Structure/M_v2_dais_stone"), NodePath("Generated/Navigation/Structure/M_v2_iron_crimson"), NodePath("Generated/Navigation/Structure/M_v2r_crypt_brick"), NodePath("Generated/Navigation/Structure/M_v2_stone_trim"), NodePath("Generated/Navigation/Structure/M_v2_iron"), NodePath("ArchiveMarks/WallFiles"), NodePath("Landmark/Candelabrum_-1"), NodePath("Landmark/Candelabrum_1"), NodePath("Landmark/Candles_-1"), NodePath("Landmark/Candles_1"), NodePath("Machines/RelicCore"), NodePath("ArchiveMarks/Selector"), NodePath("ArchiveVault/Well"), NodePath("Machines/LastRamp"), NodePath("ArchiveVault/Threshold"), NodePath("Machines/LiftCar"), NodePath("Machines/Grate"), NodePath("Machines/SealR2"), NodePath("Machines/SealR3"), NodePath("Machines/SealR4"), NodePath("Machines/GateLever"), NodePath("Machines/SideDoor"), NodePath("Machines/ShutterBrake"), NodePath("Machines/Evac"), NodePath("Pickups/Item_0"), NodePath("Pickups/Item_1"), NodePath("Pickups/Item_2"), NodePath("Pickups/Item_3"), NodePath("Pickups/Item_4"), NodePath("Pickups/Item_5"), NodePath("Pickups/Item_6"), NodePath("Pickups/Item_7"), NodePath("Pickups/Item_8"), NodePath("Landmark/Chandelier")])
+first_delay_frames = 0
+
+[node name="Mission" parent="." index="14"]
+script = ExtResource("2_mission")
+alive_cap = 8
+spawn_stagger = 0.42
+cue_lead = 0.95
+extract_seconds = 5.5
+extract_radius = 4.25
+lift_down_seconds = 9.5
+isolated_seconds = 15.0
+lift_up_seconds = 4.6
+ramp_seconds = 1.65
+grate_seconds = 1.2
+power_delay = 1.15
+power_color = Color(0.44, 0.84, 0.91, 1)
+power_energy = 1.55
+seal_seconds = 1.0
+
+[node name="LandingGate" parent="." instance=ExtResource("16_gate")]
+position = Vector3(0, -5, 10.425)
+
+[node name="WestGuide" type="Marker3D" parent="." groups=["field_foreground"]]
+position = Vector3(-2.13, -2.95, 9.95)
+metadata/framing_size = Vector3(1.16, 4.1, 0.68)
+
+[node name="EastGuide" type="Marker3D" parent="." groups=["field_foreground"]]
+position = Vector3(2.13, -2.95, 9.95)
+metadata/framing_size = Vector3(1.16, 4.1, 0.68)
+
+[node name="LandingArch" type="Marker3D" parent="." groups=["field_ceiling"]]
+position = Vector3(0, -1.35, 9.86)
+metadata/framing_size = Vector3(3.1, 0.36, 0.54)
+
+[node name="ArchiveVault" parent="." instance=ExtResource("14_vault")]
+
+[node name="ArchiveMarks" parent="." instance=ExtResource("13_well")]
+
+[node name="PlatformLights" parent="." instance=ExtResource("30_marks")]
+
+[node name="ArchiveDrive" parent="." instance=ExtResource("31_drive")]
+
+[node name="Orders" parent="." instance=ExtResource("3_orders")]
+
+[node name="FieldHit" parent="." instance=ExtResource("4_hit")]
+
+[node name="FieldWarning" parent="." instance=ExtResource("23_cue")]
+enemy_root = NodePath("../Encounters")
+
+[node name="FieldDash" parent="." instance=ExtResource("5_dash")]
+
+[node name="GreyBlast" parent="." instance=ExtResource("25_steamjet")]
+
+[node name="FieldShards" parent="." instance=ExtResource("6_shards")]
+
+[node name="FieldSound" parent="." instance=ExtResource("24_ear")]
+enemy_root = NodePath("../Encounters")
+
+[node name="FieldScore" parent="." instance=ExtResource("7_score")]
+
+[node name="FieldQuality" parent="." instance=ExtResource("8_quality")]
+high_only = Array[NodePath]([NodePath("../ArchiveVault/Filigree"), NodePath("../ArchiveMarks/WallFiles/Handles"), NodePath("../ArchiveMarks/Selector/Studs")])
+medium_and_up = Array[NodePath]([NodePath("../ArchiveVault/Index"), NodePath("../ArchiveVault/Reserve"), NodePath("../ArchiveMarks/WallFiles/Trays"), NodePath("../ArchiveMarks/Selector/Relief"), NodePath("../Lights/OutsideWindow")])
+scenery = Array[NodePath]([NodePath("../Lights"), NodePath("../Machines"), NodePath("../ArchiveVault")])
+fade_ends = Dictionary[String, float]({"*": 14.0, "A*Lamp": 10.0, "Power_*": 12.0, "LampLight": 10.0, "Lamp": 12.0})
+
+[editable path="Landmark/Statue"]
+[editable path="Machines/Evac"]
+[editable path="Machines/GateLever"]
+[editable path="Machines/ShutterBrake"]

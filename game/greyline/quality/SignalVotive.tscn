@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/induction/relics/Votive.tscn" id="1_votive"]
+
+[node name="Votive" instance=ExtResource("1_votive")]
+transform = Transform3D(0.46, 0, 0, 0, 0, 0.647, 0, -0.46, 0, 0, 0, 0)

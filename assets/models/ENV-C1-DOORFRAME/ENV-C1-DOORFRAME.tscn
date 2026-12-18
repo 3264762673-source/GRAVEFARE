@@ -1,0 +1,41 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-DOORFRAME/ENV-C1-DOORFRAME.glb" id="1_model"]
+[ext_resource type="Material" path="res://effects/env/materials/neon_cyan.tres" id="fx03_neon_cyan"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jamb"]
+size = Vector3(0.2, 3.6, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lintel"]
+size = Vector3(2.6, 0.6, 0.6)
+
+[node name="ENV-C1-DOORFRAME" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="JambLeft" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.8, 0.3)
+shape = SubResource("BoxShape3D_jamb")
+
+[node name="JambRight" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.8, 0.3)
+shape = SubResource("BoxShape3D_jamb")
+
+[node name="Lintel" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0.3)
+shape = SubResource("BoxShape3D_lintel")
+
+[node name="PanelSlot" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3)
+gizmo_extents = 0.3
+
+[node name="Neon" parent="Model"]
+surface_material_override/0 = ExtResource("fx03_neon_cyan")
+
+[node name="FrameLight" parent="Model"]
+surface_material_override/0 = ExtResource("fx03_neon_cyan")
+
+[editable path="Model"]

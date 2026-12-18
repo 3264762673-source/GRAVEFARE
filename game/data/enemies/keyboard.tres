@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"keyboard"
+display_name = "Keyboard Warrior"
+max_health = 65.0
+wounded_fraction = 0.25
+wounded_time = 3.0
+move_speed = 2.8
+turn_speed = 10.0
+sight_range = 20.0
+sight_fov_degrees = 160.0
+hearing_range = 14.0
+attack_id = &"glitch_bolt"
+attack_damage = 14.0
+attack_range = 14.0
+attack_windup = 0.6
+attack_recover = 0.65
+attack_cooldown = 1.6
+token_kind = &"ranged"
+lunge_enabled = false
+stagger_time = 0.2
+close_kill_heal = 15.0
+ammo_drop_chance = 0.25
+killer_rule = "The Keyboard Warrior keeps 8–14 m away and, after 0.6 s of typing, fires a slow garbled bolt (14 damage); he backs off when you approach. His monitor head is the weak point; smash the keyboard he holds and he can only bash up close."
+killer_advice = "Strafe to dodge the garbled bolts; close the distance to force him back, then hit the head (double damage) or smash the keyboard. Kills within 5 m restore health."

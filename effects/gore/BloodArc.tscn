@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/gore/blood_arc.gd" id="1_arc"]
+[ext_resource type="ArrayMesh" path="res://effects/gore/meshes/blood_arc.res" id="2_mesh"]
+[ext_resource type="Material" path="res://effects/gore/materials/blood_arc.tres" id="3_mat"]
+
+[node name="BloodArc" type="MeshInstance3D"]
+visible = false
+material_override = ExtResource("3_mat")
+cast_shadow = 0
+mesh = ExtResource("2_mesh")
+script = ExtResource("1_arc")

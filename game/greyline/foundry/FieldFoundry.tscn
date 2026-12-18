@@ -1,0 +1,236 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://game/greyline/through/FoundryTheme.tres" id="greyline_theme"]
+[ext_resource type="PackedScene" path="res://game/d54/m2_foundry/D54Foundry.tscn" id="1_map"]
+[ext_resource type="Script" path="res://game/greyline/foundry/field_foundry.gd" id="2_mission"]
+[ext_resource type="PackedScene" path="res://game/induction/Orders.tscn" id="3_orders"]
+[ext_resource type="PackedScene" path="res://game/greyline/coach/LastSeat.tscn" id="21_station"]
+[ext_resource type="PackedScene" path="res://effects/field_hit/FieldHit.tscn" id="4_hit"]
+[ext_resource type="PackedScene" path="res://effects/field_dash/FieldDash.tscn" id="5_dash"]
+[ext_resource type="PackedScene" path="res://effects/grey_blast/GreyBlast.tscn" id="25_steamjet"]
+[ext_resource type="PackedScene" path="res://effects/field_shards/FieldShards.tscn" id="6_shards"]
+[ext_resource type="PackedScene" path="res://audio/field_score/FieldScore.tscn" id="7_score"]
+[ext_resource type="PackedScene" path="res://game/induction/quality/FieldQuality.tscn" id="8_quality"]
+
+[ext_resource type="Script" path="res://game/greyline/foundry/field_valve.gd" id="9_valve"]
+
+[ext_resource type="PackedScene" path="res://effects/grey_steam/SteamVeil.tscn" id="10_steam"]
+
+[ext_resource type="PackedScene" path="res://game/greyline/hall/PressureHall.tscn" id="11_hall"]
+
+[ext_resource type="Script" path="res://game/greyline/foundry/foundry_warm.gd" id="22_warm"]
+[ext_resource type="Material" path="res://effects/d54/materials/finisher_outline.tres" id="28_outline"]
+[ext_resource type="Material" path="res://effects/weapons/materials/shell.tres" id="29_brass"]
+
+[ext_resource type="PackedScene" path="res://effects/field_warning/FieldWarning.tscn" id="23_cue"]
+
+[ext_resource type="PackedScene" path="res://audio/field_sfx/FieldSound.tscn" id="24_ear"]
+
+[ext_resource type="Script" path="res://game/greyline/foundry/transfer_lift.gd" id="26_lift"]
+[ext_resource type="PackedScene" path="res://game/seven/terminal/ValveReader.tscn" id="27_reader"]
+[ext_resource type="PackedScene" path="res://game/greyline/foundry/WorksIron.tscn" id="works_iron"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/PressureTrimUpper.tscn" id="upper_trim"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/PressureTrimLower.tscn" id="lower_trim"]
+
+[node name="FieldFoundry" instance=ExtResource("1_map")]
+level_id = &"field_foundry"
+chapter = 2
+chapter_theme = ExtResource("greyline_theme")
+
+[node name="RailCatS" parent="Generated/Navigation/Structure/M_v2_iron_crimson" index="3" groups=["field_foreground", "scene_surface"]]
+metadata/landing_margin = 0.65
+
+[node name="RailCatN_1" parent="Generated/Navigation/Structure/M_v2_iron_crimson" index="5" groups=["field_foreground", "scene_surface"]]
+
+[node name="Valve_high" parent="Machines" index="0" groups=["residue_exempt"]]
+script = ExtResource("9_valve")
+
+[node name="PressureReader" parent="Machines/Valve_high" instance=ExtResource("27_reader")]
+
+[node name="Trim" parent="Machines/Valve_high" instance=ExtResource("upper_trim")]
+
+[node name="Valve_low" parent="Machines" index="1" groups=["residue_exempt"]]
+script = ExtResource("9_valve")
+
+[node name="PressureReader" parent="Machines/Valve_low" instance=ExtResource("27_reader")]
+
+[node name="Trim" parent="Machines/Valve_low" instance=ExtResource("lower_trim")]
+
+[node name="MaintDeck" parent="Machines" index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 0.025, 22)
+open_offset = Vector3(0, 4.975, 0)
+open_rotation_degrees = Vector3(0, 0, 28.43689)
+
+[node name="Exit" parent="Machines" index="5"]
+script = ExtResource("26_lift")
+standby_color = Color(1, 0.58, 0.25, 1)
+open_color = Color(0.57, 0.82, 0.97, 1)
+
+[node name="EventSound" parent="Machines" index="11"]
+volume_db = -16.0
+max_db = 0.0
+playback_type = 1
+
+[node name="Seg_2" parent="Pipes/Low" index="3" groups=["field_ceiling", "scene_surface"]]
+
+[node name="GalleryRamp" type="Marker3D" parent="Waypoints" index="1"]
+position = Vector3(34, 5, 46)
+
+[node name="GalleryTurn" type="Marker3D" parent="Waypoints" index="2"]
+position = Vector3(34, 5, 13.5)
+
+[node name="TunnelSouth" type="Marker3D" parent="Waypoints" index="3"]
+position = Vector3(-2.25, 0, 39.5)
+
+[node name="TunnelNorth" type="Marker3D" parent="Waypoints" index="4"]
+position = Vector3(-2.25, 0, 8)
+
+[node name="SteamPass" type="Marker3D" parent="Waypoints" index="5"]
+position = Vector3(13, 0, 24.6)
+
+[node name="PumpMouth" type="Marker3D" parent="Waypoints" index="6"]
+position = Vector3(10.8, 0, 7)
+
+[node name="DeckFoot" type="Marker3D" parent="Waypoints" index="7"]
+position = Vector3(21.7, 0, 22)
+
+[node name="DeckHead" type="Marker3D" parent="Waypoints" index="8"]
+position = Vector3(33.6, 5, 22)
+
+[node name="LowerRamp" type="Marker3D" parent="Waypoints" index="9"]
+position = Vector3(21, 2, 46)
+
+[node name="WestBend" type="Marker3D" parent="Waypoints" index="10"]
+position = Vector3(12.5, 0, 20)
+
+[node name="PumpInside" type="Marker3D" parent="Waypoints" index="11"]
+position = Vector3(7.05, 0, 7)
+
+[node name="ground_2" parent="SpawnPoints" index="6"]
+position = Vector3(26, 0, 18.95)
+
+[node name="MonsterPrewarm" parent="." index="11"]
+process_mode = 3
+script = ExtResource("22_warm")
+prime_distant_scout = true
+scout_outline = ExtResource("28_outline")
+distant_brass = ExtResource("29_brass")
+distant_strike_sample = Vector3(3, -1, -16)
+hold_frames = 1
+scene_paths = PackedStringArray("res://game/induction/creatures/FieldXeno.tscn", "res://game/induction/creatures/FieldSpitter.tscn", "res://game/induction/creatures/FieldBloater.tscn", "res://game/induction/creatures/FieldElite.tscn", "res://game/v2/enemies/XenoAcid.tscn", "res://game/v2/enemies/XenoAcidPuddle.tscn", "res://game/v2/enemies/XenoCorpse.tscn", "res://game/v2/enemies/XenoSpitterCorpse.tscn", "res://game/v2/enemies/XenoBruteCorpse.tscn")
+
+[node name="CoreGlow" parent="Lights" index="0"]
+light_energy = 2.74
+
+[node name="CoreHigh" parent="Lights" index="1"]
+light_energy = 2.05
+
+[node name="CoreNorth" parent="Lights" index="2"]
+light_energy = 1.71
+
+[node name="Entry" parent="Lights" index="3"]
+light_energy = 1.44
+
+[node name="SouthW" parent="Lights" index="4"]
+light_energy = 1.11
+
+[node name="SouthE" parent="Lights" index="5"]
+light_energy = 1.11
+
+[node name="NorthW" parent="Lights" index="6"]
+light_energy = 1.03
+
+[node name="NorthE" parent="Lights" index="7"]
+light_energy = 1.03
+
+[node name="Pump" parent="Lights" index="8"]
+light_energy = 1.37
+
+[node name="TunnelS" parent="Lights" index="9"]
+light_energy = 1.08
+
+[node name="TunnelN" parent="Lights" index="10"]
+light_energy = 1.08
+
+[node name="GallerySouth" parent="Lights" index="11"]
+light_energy = 1.2
+
+[node name="GalleryMid" parent="Lights" index="12"]
+light_energy = 1.2
+
+[node name="GalleryNorth" parent="Lights" index="13"]
+light_energy = 1.2
+
+[node name="ValveLanding" parent="Lights" index="14"]
+light_energy = 1.37
+
+[node name="DeckFoot" parent="Lights" index="15"]
+light_energy = 0.9
+
+[node name="LoadStager" parent="." index="14"]
+process_mode = 3
+stages = Array[NodePath]([NodePath("Pickups/Item_0"), NodePath("Pickups/Item_1"), NodePath("Pickups/Item_4"), NodePath("Pickups/Item_3"), NodePath("Pickups/Item_2"), NodePath("Pickups/Item_8"), NodePath("Pickups/Item_5"), NodePath("Pickups/Item_6"), NodePath("Pickups/Item_7"), NodePath("Machines/Valve_high"), NodePath("Machines/Valve_low"), NodePath("Machines/MaintDeck"), NodePath("Machines/CoreDoor"), NodePath("Machines/Exit"), NodePath("Pipes")])
+first_delay_frames = 0
+
+[node name="Mission" parent="." index="15"]
+script = ExtResource("2_mission")
+alive_cap = 10
+cue_lead = 1.2
+spawn_stagger = 0.36
+core_cool_seconds = 3.9
+
+[node name="QuayAnchor" type="Marker3D" parent="."]
+position = Vector3(20, 0, 48)
+
+[node name="NorthPumpJamb" type="Marker3D" parent="." groups=["field_foreground"]]
+position = Vector3(9.15, 2, 4.87)
+metadata/framing_size = Vector3(0.9, 4, 0.46)
+
+[node name="SouthPumpJamb" type="Marker3D" parent="." groups=["field_foreground"]]
+position = Vector3(9.15, 2, 9.13)
+metadata/framing_size = Vector3(0.9, 4, 0.46)
+
+[node name="RailSet" parent="." instance=ExtResource("21_station")]
+visible = false
+position = Vector3(-230, -90, 210)
+
+[node name="Orders" parent="." node_paths=PackedStringArray("coolant_source") instance=ExtResource("3_orders")]
+process_priority = 1
+coolant_source = NodePath("../Pipes/Low/Flow/Flow_0")
+
+[node name="FieldHit" parent="." instance=ExtResource("4_hit")]
+
+[node name="FieldWarning" parent="." instance=ExtResource("23_cue")]
+enemy_root = NodePath("../Encounters")
+
+[node name="FieldDash" parent="." instance=ExtResource("5_dash")]
+
+[node name="GreyBlast" parent="." instance=ExtResource("25_steamjet")]
+
+[node name="FieldShards" parent="." instance=ExtResource("6_shards")]
+
+[node name="FieldSound" parent="." instance=ExtResource("24_ear")]
+enemy_root = NodePath("../Encounters")
+
+[node name="FieldScore" parent="." instance=ExtResource("7_score")]
+
+[node name="FieldQuality" parent="." instance=ExtResource("8_quality")]
+high_only = Array[NodePath]([])
+medium_and_up = Array[NodePath]([])
+
+[node name="SteamVeil" parent="." instance=ExtResource("10_steam")]
+
+[node name="PressureHall" parent="." instance=ExtResource("11_hall")]
+
+[node name="WorksIron" parent="." instance=ExtResource("works_iron")]
+
+[node name="Forecourt" type="Node3D" parent="."]
+
+[node name="West" type="Marker3D" parent="Forecourt"]
+position = Vector3(16.7, 0, 35.2)
+
+[node name="East" type="Marker3D" parent="Forecourt"]
+position = Vector3(22.8, 0, 35.4)
+
+[node name="Bypass" type="Marker3D" parent="Forecourt"]
+position = Vector3(12.4, 0, 36.3)

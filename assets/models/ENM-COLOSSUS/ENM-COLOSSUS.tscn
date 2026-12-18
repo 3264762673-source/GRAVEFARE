@@ -1,0 +1,65 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ENM-COLOSSUS/enm_colossus.glb" id="1_body"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/ENM-COLOSSUS/enm_colossus_anims.tres" id="2_anims"]
+[ext_resource type="PackedScene" path="res://assets/models/ENM-COLOSSUS/pack/enm_colossus_pack.glb" id="3_pack"]
+[ext_resource type="Texture2D" path="res://assets/models/ENM-COLOSSUS/screen_loading.png" id="4_screen"]
+
+[sub_resource type="StandardMaterial3D" id="ScreenMat"]
+resource_name = "ScreenMat"
+albedo_texture = ExtResource("4_screen")
+shading_mode = 0
+texture_filter = 0
+
+[sub_resource type="QuadMesh" id="ScreenQuad"]
+size = Vector2(0.547, 0.406)
+
+[node name="TrafficColossus" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_body")]
+transform = Transform3D(-1.7647594, 0, -1.5428017e-07, 0, 1.7647594, 0, 1.5428017e-07, 0, -1.7647594, 0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("2_anims")
+autoplay = &"idle"
+
+[node name="HeadAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Head"
+bone_idx = 5
+
+[node name="ScreenAnchor" type="Marker3D" parent="Model/Armature/Skeleton3D/HeadAttach"]
+transform = Transform3D(-56.43958, -3.7508101, -3.3795435, -3.3795373, 56.24644, -5.9860344, 3.7508166, -5.7606683, -56.246437, -0.2997036, 21.891495, 22.595646)
+gizmo_extents = 0.3
+
+[node name="Screen" type="MeshInstance3D" parent="Model/Armature/Skeleton3D/HeadAttach/ScreenAnchor"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+mesh = SubResource("ScreenQuad")
+surface_material_override/0 = SubResource("ScreenMat")
+
+[node name="SpineAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Spine"
+bone_idx = 3
+
+[node name="ServerPackAnchor" type="Marker3D" parent="Model/Armature/Skeleton3D/SpineAttach"]
+transform = Transform3D(-56.64299, -0.994487, -1.2241138, -1.2241104, 55.45307, 11.591987, 0.9944913, 11.613939, -55.453075, -1.0255108, 9.779991, -46.371887)
+gizmo_extents = 0.5
+
+[node name="ServerPack" parent="Model/Armature/Skeleton3D/SpineAttach/ServerPackAnchor" instance=ExtResource("3_pack")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 0, 0, 0)
+
+[node name="LeftHandAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "LeftHand"
+bone_idx = 11
+
+[node name="FistL" type="Marker3D" parent="Model/Armature/Skeleton3D/LeftHandAttach"]
+transform = Transform3D(-4.1177773, -44.74813, 34.519043, -56.40245, 1.0694381, -5.341903, 3.5670066, -34.747326, -44.618557, -1.2142487, 15.172615, 0.4515915)
+gizmo_extents = 0.25
+
+[node name="RightHandAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "RightHand"
+bone_idx = 15
+
+[node name="FistR" type="Marker3D" parent="Model/Armature/Skeleton3D/RightHandAttach"]
+transform = Transform3D(-2.024222, 44.08718, -35.540665, 56.620586, 2.180402, -0.5201044, 0.96290594, -35.531425, -44.13056, 2.1670914, 14.564484, 1.2592163)
+gizmo_extents = 0.25

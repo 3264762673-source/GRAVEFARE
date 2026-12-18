@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "7956034f-0821-524b-bd12-5e63f0e3002c",
+  "asset_id": "V2-MARINE-HD",
+  "output": "/Users/kl/Documents/类似doom/assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/01a25187-63be-7528-82b9-fc7697d4fb46_glb.skeleton.animation.glb",
+  "base_revision": "cdc9cd16-af07-40c1-9d07-7250dd0c6108",
+  "input_fingerprint": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+  "asset_origin": "generated",
+  "state_version": 30,
+  "active_operation": null,
+  "binding_id": "13d17bc1-d7a5-46e1-97df-073d971ac1db"
+}

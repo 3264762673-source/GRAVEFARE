@@ -1,0 +1,73 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://game/enemies/colossus.gd" id="1_script"]
+[ext_resource type="Resource" path="res://game/data/enemies/colossus.tres" id="2_data"]
+[ext_resource type="PackedScene" path="res://assets/models/ENM-COLOSSUS/ENM-COLOSSUS.tscn" id="3_model"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 1.0
+height = 2.9
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_torso"]
+size = Vector3(1.7, 2.1, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pack"]
+size = Vector3(1.2, 1.1, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_head"]
+size = Vector3(0.6, 0.45, 0.32)
+
+[node name="Colossus" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_script")
+data = ExtResource("2_data")
+ragdoll_scene = null
+death_bursts = true
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Model" parent="." instance=ExtResource("3_model")]
+
+[node name="TorsoHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="TorsoHitbox"]
+shape = SubResource("BoxShape3D_torso")
+
+[node name="HeadHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.07, 2.63, -0.74)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="HeadHitbox"]
+shape = SubResource("BoxShape3D_head")
+
+[node name="PackHitbox" type="Area3D" parent="." groups=["part_pack"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0.54)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="PackHitbox"]
+shape = SubResource("BoxShape3D_pack")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.8
+target_desired_distance = 1.6
+radius = 1.0
+height = 2.9
+
+[node name="SilhouetteFill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0.2)
+light_color = Color(0.88, 0.66, 0.35, 1)
+light_energy = 2.2
+light_specular = 0.5
+omni_range = 3.8
+light_cull_mask = 512

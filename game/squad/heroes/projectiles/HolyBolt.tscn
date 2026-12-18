@@ -1,0 +1,27 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/squad/heroes/projectiles/squad_projectile.gd" id="1_proj"]
+
+[sub_resource type="StandardMaterial3D" id="Mat"]
+shading_mode = 0
+albedo_color = Color(1, 0.88, 0.45, 1)
+emission_enabled = true
+emission = Color(1, 0.88, 0.45, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="Shape"]
+material = SubResource("Mat")
+radius = 0.16
+height = 0.32
+radial_segments = 8
+rings = 4
+
+[node name="HolyBolt" type="Node3D"]
+script = ExtResource("1_proj")
+speed = 40.0
+max_range = 50.0
+splash_radius = 2.0
+announce_explosion = false
+
+[node name="Model" type="MeshInstance3D" parent="."]
+mesh = SubResource("Shape")

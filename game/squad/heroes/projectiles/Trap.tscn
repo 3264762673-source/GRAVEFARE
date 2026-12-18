@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/squad/heroes/projectiles/trap.gd" id="1_trap"]
+
+[sub_resource type="StandardMaterial3D" id="Mat"]
+albedo_color = Color(0.75, 0.1, 0.15, 1)
+emission_enabled = true
+emission = Color(0.9, 0.1, 0.15, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="TorusMesh" id="Mesh"]
+material = SubResource("Mat")
+inner_radius = 0.35
+outer_radius = 0.5
+rings = 12
+ring_segments = 6
+
+[node name="Trap" type="Node3D"]
+script = ExtResource("1_trap")
+
+[node name="Model" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("Mesh")

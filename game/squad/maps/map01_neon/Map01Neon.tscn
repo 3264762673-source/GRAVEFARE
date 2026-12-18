@@ -1,0 +1,408 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/squad/maps/squad_map.gd" id="1_7ofdp"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/map01_neon/chunks/Island_Center.tscn" id="2_rufhu"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/map01_neon/chunks/Island_Plateau.tscn" id="3_035y5"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/map01_neon/chunks/Island_North.tscn" id="4_wfxky"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/map01_neon/chunks/Island_East.tscn" id="5_5vy17"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/map01_neon/chunks/Island_Southeast.tscn" id="6_0nm3d"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/map01_neon/chunks/Island_Southwest.tscn" id="7_qmd7n"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/map01_neon/chunks/Island_West.tscn" id="8_bcmxc"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/map01_neon/chunks/Bridges.tscn" id="9_b0m4q"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/common/props/RuinArch.tscn" id="10_uyg51"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/common/props/RuinPillar.tscn" id="11_cptbk"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/common/props/BrokenPillar.tscn" id="12_c0dkc"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/common/props/CoverWall.tscn" id="13_5s3m0"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/common/JumpPad.tscn" id="14_yj1qx"]
+[ext_resource type="NavigationMesh" path="res://game/squad/maps/map01_neon/map01_nav_hero.res" id="16_yb60h"]
+[ext_resource type="NavigationMesh" path="res://game/squad/maps/map01_neon/map01_nav_boss.res" id="17_uo7ap"]
+[ext_resource type="PackedScene" path="res://game/squad/maps/map01_neon/Background.tscn" id="18_w17cj"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_boqtc"]
+sky_top_color = Color(0.5803922, 0.52156866, 0.7764706, 1)
+sky_horizon_color = Color(0.7882353, 0.6392157, 0.627451, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.2901961, 0.24705882, 0.36078432, 1)
+ground_horizon_color = Color(0.7882353, 0.6392157, 0.627451, 1)
+sun_angle_max = 12.0
+sun_curve = 0.08
+
+[sub_resource type="Sky" id="Sky_ynr7h"]
+sky_material = SubResource("ProceduralSkyMaterial_boqtc")
+
+[sub_resource type="Environment" id="Environment_rp3ih"]
+background_mode = 2
+sky = SubResource("Sky_ynr7h")
+ambient_light_source = 2
+ambient_light_color = Color(0.6196078, 0.6509804, 0.9019608, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.32
+tonemap_mode = 2
+tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.6
+fog_enabled = true
+fog_light_color = Color(0.6431373, 0.5764706, 0.72156864, 1)
+fog_density = 0.0035
+fog_sky_affect = 0.0
+
+[node name="Map01Neon" type="Node3D" unique_id=2122525356]
+script = ExtResource("1_7ofdp")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=58859535]
+environment = SubResource("Environment_rp3ih")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=2005156539]
+transform = Transform3D(-0.7134482, -0.4939151, 0.4970308, 0, 0.7093265, 0.70488, -0.700708, 0.5028954, -0.5060677, 0, 60, 0)
+light_color = Color(1, 0.9019608, 0.7843137, 1)
+light_energy = 0.95
+light_specular = 0.5
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 70.0
+
+[node name="AccentLights" type="Node3D" parent="." unique_id=1252449273]
+
+[node name="Teleporter_1" type="OmniLight3D" parent="AccentLights" unique_id=1976176382]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4.5, -80)
+light_color = Color(0.3098039, 0.8901961, 1, 1)
+light_energy = 1.6
+light_specular = 0.0
+omni_range = 8.0
+omni_attenuation = 1.4
+
+[node name="Teleporter_2" type="OmniLight3D" parent="AccentLights" unique_id=356094784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 1.5, 66)
+light_color = Color(0.3098039, 0.8901961, 1, 1)
+light_energy = 1.6
+light_specular = 0.0
+omni_range = 8.0
+omni_attenuation = 1.4
+
+[node name="Teleporter_3" type="OmniLight3D" parent="AccentLights" unique_id=500298248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 4, 62)
+light_color = Color(0.3098039, 0.8901961, 1, 1)
+light_energy = 1.6
+light_specular = 0.0
+omni_range = 8.0
+omni_attenuation = 1.4
+
+[node name="Shrine_1" type="OmniLight3D" parent="AccentLights" unique_id=916732479]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 2.5, -22)
+light_color = Color(1, 0.3686275, 0.7843137, 1)
+light_energy = 1.2
+light_specular = 0.0
+omni_range = 6.0
+omni_attenuation = 1.4
+
+[node name="Supply_1" type="OmniLight3D" parent="AccentLights" unique_id=587376374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 2.5, 4)
+light_color = Color(0.3098039, 0.8901961, 1, 1)
+light_energy = 1.2
+light_specular = 0.0
+omni_range = 6.0
+omni_attenuation = 1.4
+
+[node name="Terrain" type="Node3D" parent="." unique_id=192877821 groups=["squad_nav_source"]]
+
+[node name="Island_Center" parent="Terrain" unique_id=1777907461 instance=ExtResource("2_rufhu")]
+
+[node name="Island_Plateau" parent="Terrain" unique_id=665171563 instance=ExtResource("3_035y5")]
+
+[node name="Island_North" parent="Terrain" unique_id=1386770483 instance=ExtResource("4_wfxky")]
+
+[node name="Island_East" parent="Terrain" unique_id=1023456727 instance=ExtResource("5_5vy17")]
+
+[node name="Island_Southeast" parent="Terrain" unique_id=1437494745 instance=ExtResource("6_0nm3d")]
+
+[node name="Island_Southwest" parent="Terrain" unique_id=720744514 instance=ExtResource("7_qmd7n")]
+
+[node name="Island_West" parent="Terrain" unique_id=873254289 instance=ExtResource("8_bcmxc")]
+
+[node name="Bridges" parent="Terrain" unique_id=1744734757 instance=ExtResource("9_b0m4q")]
+
+[node name="Props" type="Node3D" parent="." unique_id=590109905 groups=["squad_nav_source"]]
+
+[node name="Arch_01" parent="Props" unique_id=557401548 instance=ExtResource("10_uyg51")]
+transform = Transform3D(0.9970527, 0, -0.07671903, 0, 1, 0, 0.07671903, 0, 0.9970527, -1.5, -0.07081548, -21)
+
+[node name="Arch_02" parent="Props" unique_id=604187956 instance=ExtResource("10_uyg51")]
+transform = Transform3D(0.10452842, 0, 0.9945219, 0, 1, 0, -0.9945219, 0, 0.10452842, 30, -0.1662042, -3)
+
+[node name="Pillar_01" parent="Props" unique_id=2042099393 instance=ExtResource("11_cptbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, -0.058603257, 6.5)
+
+[node name="Pillar_02" parent="Props" unique_id=1325462206 instance=ExtResource("11_cptbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, -0.13104415, 6)
+
+[node name="Pillar_03" parent="Props" unique_id=1473120756 instance=ExtResource("11_cptbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0.050362084, -8.5)
+
+[node name="Pillar_04" parent="Props" unique_id=1338817236 instance=ExtResource("11_cptbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 0.13967767, -10)
+
+[node name="Broken_01" parent="Props" unique_id=822116573 instance=ExtResource("12_c0dkc")]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, -26, 0.13081263, 3)
+
+[node name="Broken_02" parent="Props" unique_id=1468121144 instance=ExtResource("12_c0dkc")]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 25, -0.13987355, 6)
+
+[node name="Broken_03" parent="Props" unique_id=470052929 instance=ExtResource("12_c0dkc")]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, -20, -0.13028862, -16)
+
+[node name="Broken_04" parent="Props" unique_id=748481868 instance=ExtResource("12_c0dkc")]
+transform = Transform3D(0.9659258, 0, 0.25881904, 0, 1, 0, -0.25881904, 0, 0.9659258, 8, -0.011981252, 33)
+
+[node name="Broken_05" parent="Props" unique_id=1785872376 instance=ExtResource("12_c0dkc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, -1000.05, 26)
+
+[node name="Cover_01" parent="Props" unique_id=1203236625 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(0.9848077, 0, 0.17364818, 0, 1, 0, -0.17364818, 0, 0.9848077, -7, -0.20597152, 15)
+
+[node name="Cover_02" parent="Props" unique_id=1217386433 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(0.81915206, 0, -0.57357645, 0, 1, 0, 0.57357645, 0, 0.81915206, 13, -0.1908902, 17)
+
+[node name="Cover_03" parent="Props" unique_id=1051104107 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(0.17364822, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, 0.17364822, -18, -0.039077174, -2)
+
+[node name="Cover_04" parent="Props" unique_id=93312909 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(-0.08715577, 0, 0.9961947, 0, 1, 0, -0.9961947, 0, -0.08715577, 18, 0.02168571, -2.5)
+
+[node name="Cover_05" parent="Props" unique_id=533083241 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.95, -69)
+
+[node name="Cover_06" parent="Props" unique_id=1954961651 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, 4.5, 1.95, -84)
+
+[node name="Cover_07" parent="Props" unique_id=1354972451 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(0.34202015, 0, -0.9396926, 0, 1, 0, 0.9396926, 0, 0.34202015, -16, 1.95, -84)
+
+[node name="Broken_06" parent="Props" unique_id=936663625 instance=ExtResource("12_c0dkc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 1.95, -92)
+
+[node name="Pillar_05" parent="Props" unique_id=716798012 instance=ExtResource("11_cptbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.9284741, -94)
+
+[node name="Pillar_06" parent="Props" unique_id=40143100 instance=ExtResource("11_cptbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.8623499, -94)
+
+[node name="Pillar_07" parent="Props" unique_id=1040353485 instance=ExtResource("11_cptbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21, 1.95, -68)
+
+[node name="Cover_08" parent="Props" unique_id=500266077 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, -1.05, 55)
+
+[node name="Cover_09" parent="Props" unique_id=944910238 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, 66.5, -1.05, 70)
+
+[node name="Cover_10" parent="Props" unique_id=1581958532 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(0.34202015, 0, -0.9396926, 0, 1, 0, 0.9396926, 0, 0.34202015, 45.5, -1.05, 70)
+
+[node name="Broken_07" parent="Props" unique_id=1002761779 instance=ExtResource("12_c0dkc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, -1.05, 78)
+
+[node name="Pillar_08" parent="Props" unique_id=1923019912 instance=ExtResource("11_cptbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, -1.5991452, 80)
+
+[node name="Pillar_09" parent="Props" unique_id=376166473 instance=ExtResource("11_cptbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, -1.2031963, 80)
+
+[node name="Arch_03" parent="Props" unique_id=1634731374 instance=ExtResource("10_uyg51")]
+transform = Transform3D(0.64278764, 0, 0.76604444, 0, 1, 0, -0.76604444, 0, 0.64278764, 69, -1.115969, 56)
+
+[node name="Cover_11" parent="Props" unique_id=1600059782 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 1.45, 51)
+
+[node name="Cover_12" parent="Props" unique_id=1865063673 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(0.34202015, 0, 0.9396926, 0, 1, 0, -0.9396926, 0, 0.34202015, -49.5, 1.45, 66)
+
+[node name="Cover_13" parent="Props" unique_id=372980525 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(0.34202015, 0, -0.9396926, 0, 1, 0, 0.9396926, 0, 0.34202015, -70.5, 1.45, 66)
+
+[node name="Broken_08" parent="Props" unique_id=1711970550 instance=ExtResource("12_c0dkc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 1.45, 74)
+
+[node name="Pillar_10" parent="Props" unique_id=977749754 instance=ExtResource("11_cptbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74, 1.0605726, 76)
+
+[node name="Pillar_11" parent="Props" unique_id=1496576245 instance=ExtResource("11_cptbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46, 1.6129915, 76)
+
+[node name="Pillar_12" parent="Props" unique_id=377049244 instance=ExtResource("11_cptbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, 1.1722177, 0)
+
+[node name="Broken_09" parent="Props" unique_id=877874332 instance=ExtResource("12_c0dkc")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 70, 1.020134, -18)
+
+[node name="Cover_14" parent="Props" unique_id=1938075633 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(0.9396926, 0, 0.34202012, 0, 1, 0, -0.34202012, 0, 0.9396926, 80, 1.0073167, 4)
+
+[node name="Pillar_13" parent="Props" unique_id=1480133894 instance=ExtResource("11_cptbk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -84, 2.7844996, -20)
+
+[node name="Broken_10" parent="Props" unique_id=1090940658 instance=ExtResource("12_c0dkc")]
+transform = Transform3D(0.9396926, 0, -0.34202012, 0, 1, 0, 0.34202012, 0, 0.9396926, -66, 2.95, -40)
+
+[node name="Cover_15" parent="Props" unique_id=340500036 instance=ExtResource("13_5s3m0")]
+transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, -78, 2.8699334, -16)
+
+[node name="Broken_11" parent="Props" unique_id=866762973 instance=ExtResource("12_c0dkc")]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 23, 7.744445, -23)
+
+[node name="JumpPad_Plateau" parent="Props" unique_id=1475768070 instance=ExtResource("14_yj1qx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -20)
+target_offset = Vector3(10, 7.967287, 2)
+
+[node name="JumpPadLink" type="NavigationLink3D" parent="Props" unique_id=501282532]
+start_position = Vector3(5, 0, -20)
+end_position = Vector3(15, 7.967287, -18)
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=2073986019]
+navigation_mesh = ExtResource("16_yb60h")
+
+[node name="NavigationRegionBoss" type="NavigationRegion3D" parent="." unique_id=1243350330]
+navigation_mesh = ExtResource("17_uo7ap")
+navigation_layers = 2
+
+[node name="Markers" type="Node3D" parent="." unique_id=1225534752]
+
+[node name="SquadStart_1" type="Marker3D" parent="Markers" unique_id=1108085865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 26)
+
+[node name="SquadStart_2" type="Marker3D" parent="Markers" unique_id=157283836]
+transform = Transform3D(-0.25881904, 0, -0.9659258, 0, 1, 0, 0.9659258, 0, -0.25881904, -70, 2.9840722, -27)
+
+[node name="SquadStart_3" type="Marker3D" parent="Markers" unique_id=99333273]
+transform = Transform3D(-0.1736482, 0, 0.9848077, 0, 1, 0, -0.9848077, 0, -0.1736482, 74, 0.9079191, -5)
+
+[node name="TeleporterSite_1" type="Marker3D" parent="Markers" unique_id=1645204720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, -80)
+
+[node name="TeleporterSite_2" type="Marker3D" parent="Markers" unique_id=410078676]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, -1, 66)
+
+[node name="TeleporterSite_3" type="Marker3D" parent="Markers" unique_id=2038054091]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 1.5, 62)
+
+[node name="ChestSpot_01" type="Marker3D" parent="Markers" unique_id=405789889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 0.012586395, 8)
+metadata/kind = "small"
+
+[node name="ChestSpot_02" type="Marker3D" parent="Markers" unique_id=1128016605]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -0.19368, 19)
+metadata/kind = "small"
+
+[node name="ChestSpot_03" type="Marker3D" parent="Markers" unique_id=1522816775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0.096691035, 5)
+metadata/kind = "small"
+
+[node name="ChestSpot_04" type="Marker3D" parent="Markers" unique_id=1528980218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.29194874, -18)
+metadata/kind = "small"
+
+[node name="ChestSpot_05" type="Marker3D" parent="Markers" unique_id=1858399502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.102557555, -30)
+metadata/kind = "small"
+
+[node name="ChestSpot_06" type="Marker3D" parent="Markers" unique_id=2027630]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.979248, -92)
+metadata/kind = "small"
+
+[node name="ChestSpot_07" type="Marker3D" parent="Markers" unique_id=1641177989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86, 1.0825517, -4)
+metadata/kind = "small"
+
+[node name="ChestSpot_08" type="Marker3D" parent="Markers" unique_id=1532772171]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72, 1.026856, -16)
+metadata/kind = "small"
+
+[node name="ChestSpot_09" type="Marker3D" parent="Markers" unique_id=1007805745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82, 2.9355247, -26)
+metadata/kind = "small"
+
+[node name="ChestSpot_10" type="Marker3D" parent="Markers" unique_id=1108568053]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 3, -38)
+metadata/kind = "small"
+
+[node name="ChestSpot_11" type="Marker3D" parent="Markers" unique_id=1751439265]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, -1.0047762, 58)
+metadata/kind = "small"
+
+[node name="ChestSpot_12" type="Marker3D" parent="Markers" unique_id=1330998178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72, 1.5058886, 54)
+metadata/kind = "small"
+
+[node name="ChestSpot_13" type="Marker3D" parent="Markers" unique_id=425781196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 7.9527216, -20)
+metadata/kind = "large"
+
+[node name="ChestSpot_14" type="Marker3D" parent="Markers" unique_id=873875153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 85, 2.3381627, -14)
+metadata/kind = "large"
+
+[node name="ChestSpot_15" type="Marker3D" parent="Markers" unique_id=606991669]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 1.6099973, 74)
+metadata/kind = "large"
+
+[node name="ShrineSpot_1" type="Marker3D" parent="Markers" unique_id=1411897069]
+transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -22, -0.042710595, -22)
+metadata/kind = "chance"
+
+[node name="ShrineSpot_2" type="Marker3D" parent="Markers" unique_id=1147817031]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 66, -1.0720028, 52)
+metadata/kind = "chance"
+
+[node name="ShrineSpot_3" type="Marker3D" parent="Markers" unique_id=1893768575]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, -82, 3.4400697, -38)
+metadata/kind = "combat"
+
+[node name="ShrineSpot_4" type="Marker3D" parent="Markers" unique_id=209738283]
+transform = Transform3D(0.49999997, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.49999997, 74, 1, 2)
+metadata/kind = "combat"
+
+[node name="SupplySpot_1" type="Marker3D" parent="Markers" unique_id=96385536]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0.023562888, 4)
+
+[node name="SupplySpot_2" type="Marker3D" parent="Markers" unique_id=714074606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.9575549, -90)
+
+[node name="SupplySpot_3" type="Marker3D" parent="Markers" unique_id=338378648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, -1.0631309, 72)
+
+[node name="SpawnZone_1" type="Marker3D" parent="Markers" unique_id=868886595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.050688468, 18)
+metadata/radius = 10.0
+
+[node name="SpawnZone_2" type="Marker3D" parent="Markers" unique_id=389951487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24, 0.02439318, 22)
+metadata/radius = 9.0
+
+[node name="SpawnZone_3" type="Marker3D" parent="Markers" unique_id=1341260601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24, 0.084992304, -10)
+metadata/radius = 9.0
+
+[node name="SpawnZone_4" type="Marker3D" parent="Markers" unique_id=1600146338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 2, -72)
+metadata/radius = 14.0
+
+[node name="SpawnZone_5" type="Marker3D" parent="Markers" unique_id=940122776]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 1.1006296, -8)
+metadata/radius = 10.0
+
+[node name="SpawnZone_6" type="Marker3D" parent="Markers" unique_id=252559854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, -1, 64)
+metadata/radius = 14.0
+
+[node name="SpawnZone_7" type="Marker3D" parent="Markers" unique_id=128678525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 1.5, 60)
+metadata/radius = 14.0
+
+[node name="SpawnZone_8" type="Marker3D" parent="Markers" unique_id=1647838897]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74, 3.0489218, -30)
+metadata/radius = 10.0
+
+[node name="KillZ" type="Marker3D" parent="Markers" unique_id=460143534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -25, 0)
+metadata/kill_y = -25.0
+
+[node name="Background" parent="." unique_id=965693964 instance=ExtResource("18_w17cj")]

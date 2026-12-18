@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/screen/shot_punch.gd" id="1_sp"]
+[ext_resource type="Shader" path="res://effects/screen/shaders/shot_punch.gdshader" id="2_sh"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sp"]
+shader = ExtResource("2_sh")
+shader_parameter/blur = 0.0
+shader_parameter/max_blur = 0.12
+shader_parameter/clear_radius = 0.12
+shader_parameter/aberration_px = 0.0
+shader_parameter/lateral_px = 0.0
+shader_parameter/flash = 0.0
+shader_parameter/edge_color = Color(1, 0.17, 0.84, 1)
+shader_parameter/edge_glow = 0.0
+shader_parameter/samples = 10
+
+[node name="ShotPunch" type="CanvasLayer"]
+layer = 0
+script = ExtResource("1_sp")
+
+[node name="Effect" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_sp")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

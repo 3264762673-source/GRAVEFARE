@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="GoreSprayPreset" format=3]
+
+[ext_resource type="Script" path="res://effects/gore/gore_spray_preset.gd" id="1_namev"]
+
+[sub_resource type="Curve" id="Curve_hcmnk"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.85), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[resource]
+script = ExtResource("1_namev")
+amount = 60
+lifetime = 1.25
+aim_up_bias = 0.6
+spread_degrees = 80.0
+velocity_min = 3.0
+velocity_max = 9.5
+size_min = 1.1
+size_max = 2.6
+emission_radius = 0.3
+shape = 3
+scale_curve = SubResource("Curve_hcmnk")

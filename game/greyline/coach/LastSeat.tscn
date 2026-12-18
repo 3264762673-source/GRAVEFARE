@@ -1,0 +1,271 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/coach/last_seat.gd" id="setup"]
+[ext_resource type="Shader" path="res://game/greyline/coach/passengers.gdshader" id="rig"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Passengers.res" id="Passengers"]
+[ext_resource type="Shader" path="res://game/greyline/coach/carriage.gdshader" id="cabin"]
+[ext_resource type="Shader" path="res://game/greyline/coach/breakwater.gdshader" id="land"]
+[ext_resource type="Shader" path="res://game/greyline/coach/rain.gdshader" id="rain"]
+[ext_resource type="Shader" path="res://game/greyline/coach/reflection.gdshader" id="reflection"]
+[ext_resource type="Shader" path="res://game/greyline/coach/motes.gdshader" id="glow"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Motes.res" id="Motes"]
+[ext_resource type="Texture2D" path="res://assets/v2_foundry/library/rock/roughness.jpg" id="pit"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_wet_mask.png" id="tide"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Bench.res" id="Bench"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Bay.res" id="Bay"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Satchel.res" id="Satchel"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Strap.res" id="Strap"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Ticket.res" id="Ticket"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Loops.res" id="Loops"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Reach.res" id="Reach"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Saloon.res" id="Saloon"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Door.res" id="Door"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Harbour.res" id="Harbour"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Viaduct.res" id="Viaduct"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Reflection.res" id="Reflection"]
+
+[ext_resource type="Shader" path="res://game/seven/director/horizon.gdshader" id="horizon"]
+[ext_resource type="Texture2D" path="res://assets/client/seven/dawn.png" id="arrival"]
+
+[sub_resource type="ShaderMaterial" id="Dawn"]
+shader = ExtResource("horizon")
+shader_parameter/skyline = ExtResource("arrival")
+shader_parameter/haze = 0.4
+
+[sub_resource type="QuadMesh" id="View"]
+size = Vector2(29.4, 12.58)
+
+[sub_resource type="ShaderMaterial" id="Copper"]
+resource_local_to_scene = true
+shader = ExtResource("cabin")
+shader_parameter/scuff = ExtResource("iron")
+shader_parameter/tide = ExtResource("tide")
+shader_parameter/pitting = ExtResource("pit")
+shader_parameter/motion = 0
+
+[sub_resource type="ShaderMaterial" id="Ribbon"]
+resource_local_to_scene = true
+shader = ExtResource("cabin")
+shader_parameter/scuff = ExtResource("iron")
+shader_parameter/tide = ExtResource("tide")
+shader_parameter/pitting = ExtResource("pit")
+shader_parameter/motion = 1
+
+[sub_resource type="ShaderMaterial" id="Riders"]
+resource_local_to_scene = true
+shader = ExtResource("rig")
+shader_parameter/wear_map = ExtResource("pit")
+
+[sub_resource type="ShaderMaterial" id="Stub"]
+resource_local_to_scene = true
+shader = ExtResource("cabin")
+shader_parameter/scuff = ExtResource("iron")
+shader_parameter/tide = ExtResource("tide")
+shader_parameter/pitting = ExtResource("pit")
+shader_parameter/motion = 2
+
+[sub_resource type="ShaderMaterial" id="Padding"]
+resource_local_to_scene = true
+shader = ExtResource("cabin")
+shader_parameter/scuff = ExtResource("iron")
+shader_parameter/tide = ExtResource("tide")
+shader_parameter/pitting = ExtResource("pit")
+shader_parameter/motion = 3
+
+[sub_resource type="ShaderMaterial" id="Quay"]
+resource_local_to_scene = true
+shader = ExtResource("land")
+shader_parameter/tide = ExtResource("tide")
+
+[sub_resource type="ShaderMaterial" id="Fog"]
+resource_local_to_scene = true
+render_priority = 2
+shader = ExtResource("rain")
+shader_parameter/tide = ExtResource("tide")
+
+[sub_resource type="ShaderMaterial" id="Silver"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("reflection")
+
+[sub_resource type="ShaderMaterial" id="Hinges"]
+resource_local_to_scene = true
+shader = ExtResource("cabin")
+shader_parameter/scuff = ExtResource("iron")
+shader_parameter/tide = ExtResource("tide")
+shader_parameter/pitting = ExtResource("pit")
+shader_parameter/motion = 4
+
+[sub_resource type="ShaderMaterial" id="Air"]
+resource_local_to_scene = true
+render_priority = 3
+shader = ExtResource("glow")
+
+[sub_resource type="QuadMesh" id="Pane"]
+size = Vector2(4.8, 1.38)
+
+[node name="LastSeat" type="Node3D"]
+script = ExtResource("setup")
+
+[node name="Passengers" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Passengers")
+material_override = SubResource("Riders")
+cast_shadow = 0
+extra_cull_margin = 0.2
+
+[node name="Saloon" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Saloon")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="Bay0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("Bay")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="Seat0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("Bench")
+material_override = SubResource("Padding")
+cast_shadow = 0
+
+[node name="Bay1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.6, 0, 0)
+mesh = ExtResource("Bay")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="Seat1" type="MeshInstance3D" parent="."]
+position = Vector3(-1.6, 0, 0)
+mesh = ExtResource("Bench")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="Bay2" type="MeshInstance3D" parent="."]
+position = Vector3(1.6, 0, 0)
+mesh = ExtResource("Bay")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="Seat2" type="MeshInstance3D" parent="."]
+position = Vector3(1.6, 0, 0)
+mesh = ExtResource("Bench")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="Bay3" type="MeshInstance3D" parent="."]
+position = Vector3(-4.86, 0, 0)
+mesh = ExtResource("Bay")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="Seat3" type="MeshInstance3D" parent="."]
+position = Vector3(-4.86, 0, 0)
+mesh = ExtResource("Bench")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="Bay4" type="MeshInstance3D" parent="."]
+position = Vector3(4.86, 0, 0)
+mesh = ExtResource("Bay")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="Seat4" type="MeshInstance3D" parent="."]
+position = Vector3(4.86, 0, 0)
+mesh = ExtResource("Bench")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="FrontLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-3.503, 0, -0.073)
+mesh = ExtResource("Door")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="FrontRight" type="MeshInstance3D" parent="."]
+position = Vector3(-2.837, 0, -0.073)
+mesh = ExtResource("Door")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="RearLeft" type="MeshInstance3D" parent="."]
+position = Vector3(2.837, 0, -0.073)
+mesh = ExtResource("Door")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="RearRight" type="MeshInstance3D" parent="."]
+position = Vector3(3.503, 0, -0.073)
+mesh = ExtResource("Door")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="Straphangers" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.103, 0.882)
+mesh = ExtResource("Loops")
+material_override = SubResource("Hinges")
+cast_shadow = 0
+extra_cull_margin = 0.2
+
+[node name="LampGlow" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Motes")
+material_override = SubResource("Air")
+cast_shadow = 0
+extra_cull_margin = 0.7
+
+[node name="Bag" type="MeshInstance3D" parent="."]
+position = Vector3(0.29, 0.465, 0.38)
+mesh = ExtResource("Satchel")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bag"]
+mesh = ExtResource("Strap")
+material_override = SubResource("Ribbon")
+cast_shadow = 0
+extra_cull_margin = 0.27
+
+[node name="Ticket" type="MeshInstance3D" parent="."]
+position = Vector3(0.286, 0.47, 0.39)
+mesh = ExtResource("Ticket")
+material_override = SubResource("Stub")
+cast_shadow = 0
+extra_cull_margin = 0.12
+
+[node name="Hand" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Reach")
+material_override = SubResource("Copper")
+cast_shadow = 0
+
+[node name="Viaduct" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Viaduct")
+material_override = SubResource("Quay")
+cast_shadow = 0
+
+[node name="Greyport" type="MeshInstance3D" parent="."]
+mesh = ExtResource("Harbour")
+material_override = SubResource("Quay")
+cast_shadow = 0
+
+[node name="Pane" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.58, 0.014)
+mesh = SubResource("Pane")
+material_override = SubResource("Fog")
+cast_shadow = 0
+
+[node name="Seventh" type="MeshInstance3D" parent="."]
+position = Vector3(0.381, 1.28, -0.571)
+mesh = ExtResource("Reflection")
+material_override = SubResource("Silver")
+cast_shadow = 0
+
+[node name="Morning" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(8.55, -0.65, -13)
+mesh = SubResource("View")
+material_override = SubResource("Dawn")
+cast_shadow = 0
+gi_mode = 0

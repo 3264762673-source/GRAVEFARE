@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/archive/archive_drive.gd" id="1_drive"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ArchiveRack.tres" id="2_rack"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ArchiveWheel.tres" id="3_wheel"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ArchivePinion.tres" id="4_pinion"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ArchiveNeedle.tres" id="5_needle"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="6_metal"]
+
+[node name="ArchiveDrive" type="Node3D"]
+position = Vector3(0, -5, 12.7)
+rotation = Vector3(0, 3.1415927, 0)
+script = ExtResource("1_drive")
+
+[node name="Rack" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2_rack")
+material_override = ExtResource("6_metal")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 15.0
+visibility_range_end_margin = 1.45
+
+[node name="Wheel" type="MeshInstance3D" parent="."]
+position = Vector3(0.6, 1.87, 0.034)
+mesh = ExtResource("3_wheel")
+material_override = ExtResource("6_metal")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 15.0
+visibility_range_end_margin = 1.45
+
+[node name="Pinion" type="MeshInstance3D" parent="."]
+position = Vector3(-0.075, 1.87, 0.034)
+mesh = ExtResource("4_pinion")
+material_override = ExtResource("6_metal")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 15.0
+visibility_range_end_margin = 1.45
+
+[node name="Needle" type="MeshInstance3D" parent="."]
+position = Vector3(-0.786, 1.90, 0.073)
+mesh = ExtResource("5_needle")
+material_override = ExtResource("6_metal")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 15.0
+visibility_range_end_margin = 1.45

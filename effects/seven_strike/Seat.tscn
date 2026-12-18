@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/seven_strike/seat.gd" id="1_seat"]
+[ext_resource type="Shader" path="res://effects/seven_strike/temper.gdshader" id="2_stamp"]
+[ext_resource type="Shader" path="res://effects/seven_strike/filings.gdshader" id="3_chips"]
+[ext_resource type="ArrayMesh" path="res://effects/seven_strike/Filings.tres" id="4_filings"]
+
+[sub_resource type="ShaderMaterial" id="Spot"]
+resource_local_to_scene = true
+shader = ExtResource("2_stamp")
+render_priority = 2
+
+[sub_resource type="ShaderMaterial" id="Shave"]
+resource_local_to_scene = true
+shader = ExtResource("3_chips")
+render_priority = 3
+
+[node name="Seat" type="MeshInstance3D"]
+visible = false
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("4_filings")
+material_override = SubResource("Shave")
+script = ExtResource("1_seat")
+temper = SubResource("Spot")

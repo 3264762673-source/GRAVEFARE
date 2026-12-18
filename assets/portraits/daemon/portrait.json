@@ -1,0 +1,339 @@
+{
+  "asset_id": "POR-DAEMON",
+  "character": "代蒙 DAEMON",
+  "canvas": [
+    1024,
+    1024
+  ],
+  "format": "PNG RGBA, transparent background",
+  "alignment": "Every expression file reuses the idle PNG's alpha channel and body pixels byte-for-byte: only a feathered ellipse over the face was replaced with the registered AI face edit, so the head position and head size are identical across all expressions. Verification: tests in docs/execution/SQ-PORT/tools/sq_port_check.gd.",
+  "face_ellipse_px": {
+    "cx": 505.0,
+    "cy": 352.0,
+    "rx": 155.0,
+    "ry": 185.0,
+    "feather_px": 14,
+    "source": "manual-reviewed"
+  },
+  "eye_centers_px": {
+    "left": [
+      450,
+      269
+    ],
+    "right": [
+      559,
+      269
+    ],
+    "note": "Reviewed by cropping the candidate eye band and inspecting it; less precise than the hand-measured POR-ROOT values."
+  },
+  "generator": {
+    "model": "gpt-image-2",
+    "quality": "medium",
+    "size": "1024x1024",
+    "background": "transparent",
+    "aspect_ratio": "1:1"
+  },
+  "health_tiers": [
+    {
+      "min_hp": 80,
+      "overlay": null
+    },
+    {
+      "min_hp": 60,
+      "overlay": "dmg_1.png"
+    },
+    {
+      "min_hp": 40,
+      "overlay": "dmg_2.png"
+    },
+    {
+      "min_hp": 20,
+      "overlay": "dmg_3.png"
+    },
+    {
+      "min_hp": 0,
+      "overlay": "dmg_4.png"
+    }
+  ],
+  "overlay_rule": "Draw the expression file first, then the dmg_N overlay on top at the same canvas offset (0,0). Overlays are mostly transparent RGBA layers.",
+  "blink": {
+    "open": "idle.png",
+    "closed": "idle_blink.png",
+    "note": "Blink only applies to idle."
+  },
+  "select_card": "select.png is an idle chest-up crop (upscaled) for the hero-select card.",
+  "files": {
+    "idle.png": {
+      "use": "平时（基础底图）",
+      "use_en": "resting base",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "expression",
+      "sha256": "fb3c0820297ad489fdad8b0071d72809cbdaa35336e01a0e0489e0bd96d291ec",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-idle-01",
+      "registration_offset_px": [
+        0.0,
+        0.0
+      ]
+    },
+    "idle_blink.png": {
+      "use": "平时眨眼帧",
+      "use_en": "idle blink",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "expression",
+      "sha256": "9add5511923db54535262f0270e06171394af189d54ef6fdc3bfc794d5cea38b",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-idleblink-01",
+      "registration_scale": 1.0015,
+      "registration_offset_px": [
+        -0.14,
+        0.22
+      ]
+    },
+    "focus.png": {
+      "use": "瞄准锁定（冷静锁定目标）",
+      "use_en": "aim lock",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "expression",
+      "sha256": "2950c65080a39e05d2cd257820839981cc0ed5349bc018e4c39ccfb5b7ed96d3",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-focus-01",
+      "registration_scale": 1.0005,
+      "registration_offset_px": [
+        -0.12,
+        0.08
+      ]
+    },
+    "hit.png": {
+      "use": "受击（中弹瞬间咬牙）",
+      "use_en": "taking a hit",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "expression",
+      "sha256": "6608d8416a128099f1e70612fbc4d412baac503799b22a95b065771585b8b227",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-hit-01",
+      "registration_scale": 1.0005,
+      "registration_offset_px": [
+        -0.2,
+        0.18
+      ]
+    },
+    "pain.png": {
+      "use": "痛（忍痛咬牙）",
+      "use_en": "pain",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "expression",
+      "sha256": "1251d70daae76c13633eb658cd86d3a8ff14768bceb417c98c0fd7ab077bcaf1",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-pain-01",
+      "registration_scale": 1.001,
+      "registration_offset_px": [
+        -0.17,
+        0.02
+      ]
+    },
+    "kill.png": {
+      "use": "击杀得意（兴奋的胜利笑）",
+      "use_en": "kill triumph",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "expression",
+      "sha256": "794e5d1994b8a0f51baeb9d4804e818d2eb36e680516cdff9511efaca4b0368e",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-kill-01",
+      "registration_scale": 1.0008,
+      "registration_offset_px": [
+        -0.09,
+        0.35
+      ]
+    },
+    "low.png": {
+      "use": "低血忍痛（疲惫咬牙、嘴角带血，非阵亡）",
+      "use_en": "low health",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "expression",
+      "sha256": "d5a39c5a4a6652f28d54f84f34ed2166ac41aa8fe2d2c8000f80529023076dbb",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-low-01",
+      "registration_scale": 1.0006,
+      "registration_offset_px": [
+        -0.13,
+        0.12
+      ]
+    },
+    "berserk.png": {
+      "use": "暴走（眼发光、狂暴）",
+      "use_en": "berserk rage",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "expression",
+      "sha256": "650abd37fc0148e7b0232e63194fc948c1aaa1775dea885223ffa0ef39c6a224",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-berserk-01",
+      "registration_scale": 1.0003,
+      "registration_offset_px": [
+        -0.26,
+        0.09
+      ]
+    },
+    "dead.png": {
+      "use": "阵亡（闭眼无神）",
+      "use_en": "dead",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "expression",
+      "sha256": "f32b11bd5fa77127ec2611048218727172bb7e4ffe77fb9ae6944b312bb5f782",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-dead-01",
+      "registration_scale": 1.0004,
+      "registration_offset_px": [
+        -0.23,
+        0.2
+      ]
+    },
+    "victory.png": {
+      "use": "胜利眨眼",
+      "use_en": "victory wink",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "expression",
+      "sha256": "13b82332918ff4bdb144008fd59593e0b7d402f30eb7852a45db77d590b09c97",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-victory-01",
+      "registration_scale": 1.0017,
+      "registration_offset_px": [
+        -0.18,
+        0.25
+      ]
+    },
+    "dmg_1.png": {
+      "use": "伤情叠加层 擦伤（HP 60–79）",
+      "use_en": "scratch",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "overlay",
+      "sha256": "b41ed6e7651e12a945bda1a5067d69817f5f344cb36540d8d8c3a20c6eb4b15a",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-blood-light-01",
+      "mean_alpha": 0.0041,
+      "covered_frac_gt16": 0.0153
+    },
+    "dmg_2.png": {
+      "use": "伤情叠加层 血痕（HP 40–59）",
+      "use_en": "blood smears",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "overlay",
+      "sha256": "c618bab2395eeb478722d0d7ea698895cbd8cdfb08218a56e4a58f2ff714ec85",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-blood-light-01 + sq-port-daemon-blood-heavy-01 (38%)",
+      "mean_alpha": 0.0095,
+      "covered_frac_gt16": 0.0436
+    },
+    "dmg_3.png": {
+      "use": "伤情叠加层 伤痕累累（HP 20–39）",
+      "use_en": "heavy wounds",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "overlay",
+      "sha256": "9ada6eace92d8bfee8b6bca9ddbb3e9d55d96b1bf2c7b86b5386d0e2eceb8e96",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-blood-light-01 + sq-port-daemon-blood-heavy-01 (70%)",
+      "mean_alpha": 0.0146,
+      "covered_frac_gt16": 0.062
+    },
+    "dmg_4.png": {
+      "use": "伤情叠加层 满脸血（HP <20）",
+      "use_en": "covered in blood",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "overlay",
+      "sha256": "77df8413632ac02b8dada4e497a7a8d82f32e87cd28a0d14e9bae6c7d5f6bc1d",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-blood-light-01 + sq-port-daemon-blood-heavy-01 (100%)",
+      "mean_alpha": 0.0197,
+      "covered_frac_gt16": 0.0751
+    },
+    "select.png": {
+      "use": "选人卡头图（idle 胸部以上裁切放大）",
+      "use_en": "hero-select card head image (chest-up crop of idle)",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "kind": "derived_crop",
+      "sha256": "b4ee9012663a8df2934f467abd83d1d7e037e29d1fc582de2068af71cfe2aaca",
+      "model": "gpt-image-2",
+      "quality": "medium",
+      "client_request_id": "sq-port-daemon-idle-01",
+      "source_crop_px": [
+        255,
+        0,
+        500
+      ]
+    }
+  }
+}

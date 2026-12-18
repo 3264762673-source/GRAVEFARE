@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://effects/squad/fx/fx_beam.gd" id="1_beam"]
+[ext_resource type="Shader" path="res://effects/squad/shaders/fx_beam.gdshader" id="2_sh"]
+
+[sub_resource type="ShaderMaterial" id="mat_beam"]
+resource_local_to_scene = true
+render_priority = 2
+shader = ExtResource("2_sh")
+shader_parameter/color = Color(0.6, 0.95, 1, 1)
+shader_parameter/color_tip = Color(1, 1, 1, 1)
+shader_parameter/energy = 0.0
+shader_parameter/head_pos = 0.0
+shader_parameter/fade_pow = 1.0
+shader_parameter/edge_glow = 0.0
+
+[sub_resource type="CylinderMesh" id="mesh_beam"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 8
+rings = 1
+
+[node name="FxBeam" type="MeshInstance3D"]
+cast_shadow = 0
+extra_cull_margin = 10.0
+mesh = SubResource("mesh_beam")
+material_override = SubResource("mat_beam")
+script = ExtResource("1_beam")

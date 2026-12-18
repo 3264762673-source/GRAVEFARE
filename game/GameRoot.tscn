@@ -1,0 +1,133 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://game/game_root.gd" id="1_root"]
+[ext_resource type="PackedScene" path="res://game/player/Player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://game/enemies/attack_tokens.gd" id="3_tokens"]
+[ext_resource type="Script" path="res://game/feedback/feedback_director.gd" id="4_feedback"]
+[ext_resource type="Script" path="res://game/feedback/placeholder_hit_fx.gd" id="5_placeholder"]
+[ext_resource type="PackedScene" path="res://effects/EffectsDirector.tscn" id="6_effects"]
+[ext_resource type="PackedScene" path="res://audio/AudioDirector.tscn" id="7_audio"]
+[ext_resource type="Script" path="res://game/level/objective_state.gd" id="8_objective"]
+[ext_resource type="PackedScene" path="res://game/hud/Hud.tscn" id="9_hud"]
+[ext_resource type="Script" path="res://game/induction/field_controls.gd" id="10_touch"]
+[ext_resource type="Script" path="res://game/hud/menus.gd" id="11_menus"]
+[ext_resource type="Script" path="res://game/hud/pause_menu.gd" id="12_pause"]
+[ext_resource type="Script" path="res://game/hud/game_settings.gd" id="13_settings"]
+[ext_resource type="Script" path="res://game/hud/graphics_quality.gd" id="14_quality"]
+[ext_resource type="Script" path="res://game/level/tutorial_hints.gd" id="15_hints"]
+[ext_resource type="PackedScene" path="res://game/hud/Tutorial.tscn" id="16_tutorial"]
+[ext_resource type="Script" path="res://game/v2/hud/v2_hud.gd" id="17_v2hud"]
+[ext_resource type="PackedScene" path="res://game/v2/hud/DefenceIndicator.tscn" id="18_defence"]
+[ext_resource type="PackedScene" path="res://game/seven/impact/RelayCast.tscn" id="19_relay"]
+[ext_resource type="PackedScene" path="res://game/seven/impact/ImpactReadout.tscn" id="20_readout"]
+[ext_resource type="PackedScene" path="res://effects/seven_strike/StrikeRack.tscn" id="21_rack"]
+[ext_resource type="PackedScene" path="res://effects/seven_edge/FieldEdge.tscn" id="22_edge"]
+
+[ext_resource type="PackedScene" path="res://game/greyline/ticket/ThroughTicket.tscn" id="23_ticket"]
+
+[node name="GameRoot" type="Node"]
+process_mode = 3
+script = ExtResource("1_root")
+autostart = false
+
+[node name="World" type="Node3D" parent="." groups=["game_world"]]
+process_mode = 1
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+process_mode = 1
+
+[node name="AttackTokens" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("3_tokens")
+
+[node name="FeedbackDirector" type="Node" parent="."]
+script = ExtResource("4_feedback")
+
+[node name="PlaceholderHitFx" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("5_placeholder")
+
+[node name="EffectsDirector" parent="." instance=ExtResource("6_effects")]
+process_mode = 1
+
+[node name="StrikeRack" parent="." instance=ExtResource("21_rack")]
+
+[node name="FieldEdge" parent="." instance=ExtResource("22_edge")]
+
+[node name="AudioDirector" parent="." instance=ExtResource("7_audio")]
+process_mode = 1
+
+[node name="ObjectiveState" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("8_objective")
+
+[node name="TutorialHints" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("15_hints")
+
+[node name="HudLayer" type="CanvasLayer" parent="."]
+process_mode = 1
+
+[node name="Hud" parent="HudLayer" instance=ExtResource("9_hud")]
+
+[node name="V2Hud" type="Control" parent="HudLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("17_v2hud")
+
+[node name="DefenceIndicator" parent="HudLayer" instance=ExtResource("18_defence")]
+
+[node name="ImpactReadout" parent="HudLayer" instance=ExtResource("20_readout")]
+
+[node name="TouchControls" type="Control" parent="HudLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("10_touch")
+
+[node name="TutorialLayer" type="CanvasLayer" parent="."]
+process_mode = 1
+layer = 5
+
+[node name="Tutorial" parent="TutorialLayer" instance=ExtResource("16_tutorial")]
+
+[node name="MenuLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Menus" type="Control" parent="MenuLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("11_menus")
+
+[node name="PauseMenu" type="Control" parent="MenuLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_pause")
+
+[node name="ThroughTicket" parent="MenuLayer" instance=ExtResource("23_ticket")]
+
+[node name="GameSettings" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("13_settings")
+
+[node name="GraphicsQuality" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("14_quality")
+
+[node name="RelayCast" parent="." instance=ExtResource("19_relay")]

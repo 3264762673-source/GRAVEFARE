@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "54a59466-70d3-5ddd-948e-411b92cbefb7",
+  "asset_id": "V2-CHAINSWORD",
+  "output": "/Users/kl/Documents/类似doom/assets/models/V2-CHAINSWORD/V2-CHAINSWORD.glb",
+  "base_revision": "2c770fba-98d1-4b4a-b0a7-89a09c2e4584",
+  "input_fingerprint": "cd81612f45167293fbb9ff9d711fdd9f78ca801d5bd7c8a3d6da73ca4657a0cb",
+  "asset_origin": "generated",
+  "state_version": 3,
+  "active_operation": null,
+  "binding_id": "60399801-6180-4e77-ac73-278cf7fdec77"
+}

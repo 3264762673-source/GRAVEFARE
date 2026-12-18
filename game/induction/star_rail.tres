@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/data/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://game/induction/optic/StarDial.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"rail"
+display_name = "Far Beacon"
+sniper_scope = true
+slot = 5
+slot_rank = 1
+archetype = &"marksman"
+model_scene = ExtResource("2_model")
+idle_clip = &"idle_rifle"
+reload_clip = &"reload_rifle"
+caliber = &"cell"
+damage = 150.0
+weakpoint_multiplier = 1.5
+range = 160.0
+rpm = 52.0
+spread_degrees = 1.9
+aim_spread_multiplier = 0.0
+recoil_vertical = 6.0
+recoil_horizontal = 0.4
+recoil_recovery = 5.0
+aim_recoil_multiplier = 0.65
+aim_fov_degrees = 27.0
+aim_look_multiplier = 0.38
+aim_time = 0.24
+magazine_size = 5
+chamber = false
+tactical_reload_time = 2.3
+empty_reload_time = 2.7
+start_magazine = 5
+execution_ammo = 3
+vm_kick_back = 0.09
+vm_kick_pitch_degrees = 10.0
+vm_kick_yaw_degrees = 0.8
+vm_kick_roll_degrees = 1.6
+vm_spring_stiffness = 140.0
+vm_spring_damping = 13.0
+vm_slide_travel = 0.06
+cam_kick_pitch_degrees = 2.4
+cam_kick_yaw_degrees = 0.3
+cam_spring_stiffness = 110.0
+cam_spring_damping = 14.0
+pierce_count = 3
+pierce_falloff = 0.85
+knockback = 7.0
+pickup_reserve = 20
+ammo_box = 10
+refund_on_weakpoint_kill = false

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[node name="InspectionRig" type="Node3D"]
+position = Vector3(30, 0, 32.5)
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(0, 1.15, 8.5)
+cull_mask = 1048573
+fov = 36.0
+near = 0.05
+
+[node name="PortraitLights" type="Node3D" parent="."]
+visible = false
+
+[node name="Key" type="OmniLight3D" parent="PortraitLights"]
+position = Vector3(-2.8, 3.6, 3.3)
+light_color = Color(1, 0.80, 0.60, 1)
+light_energy = 4.2
+light_specular = 0.5
+omni_range = 10.0
+
+[node name="Rim" type="OmniLight3D" parent="PortraitLights"]
+position = Vector3(2.4, 2.8, -1.8)
+light_color = Color(0.35, 0.63, 1, 1)
+light_energy = 6.0
+light_specular = 0.6
+omni_range = 9.0

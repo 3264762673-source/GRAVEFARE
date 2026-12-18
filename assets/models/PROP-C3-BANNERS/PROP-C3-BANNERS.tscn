@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/PROP-C3-BANNERS/PROP-C3-BANNERS.glb" id="1_model"]
+
+[node name="PROP-C3-BANNERS" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="HangPoint" type="Marker3D" parent="."]
+gizmo_extents = 0.2

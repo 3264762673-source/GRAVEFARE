@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/level/neon_sign.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/PROP-NEON-SIGNS/PROP-NEON-SIGNS.tscn" id="2_sign"]
+
+[node name="NeonSign" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Sign" parent="." instance=ExtResource("2_sign")]

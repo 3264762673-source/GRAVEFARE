@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://effects/gore/shaders/gore_faceted.gdshader" id="1_fvopa"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_fvopa")
+shader_parameter/tint = null
+shader_parameter/brightness = null
+shader_parameter/cloth_top = null
+shader_parameter/cloth_bottom = null
+shader_parameter/key_direction = null
+shader_parameter/shade_min = null
+shader_parameter/gloss = null
+shader_parameter/gloss_color = null
+shader_parameter/emission_floor = null

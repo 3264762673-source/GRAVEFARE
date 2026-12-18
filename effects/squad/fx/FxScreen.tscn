@@ -1,0 +1,28 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://effects/squad/fx/fx_screen.gd" id="1_scr"]
+[ext_resource type="Shader" path="res://effects/squad/shaders/fx_screen.gdshader" id="2_sh"]
+
+[sub_resource type="ShaderMaterial" id="mat_scr"]
+shader = ExtResource("2_sh")
+shader_parameter/color_a = Color(1, 0.86, 0.42, 1)
+shader_parameter/color_b = Color(1, 0.6, 0.12, 1)
+shader_parameter/level = 0.0
+shader_parameter/pulse = 0.0
+shader_parameter/edge_width = 0.24
+shader_parameter/flash = 0.0
+shader_parameter/time_seed = 0.0
+
+[node name="FxScreen" type="CanvasLayer"]
+layer = 0
+script = ExtResource("1_scr")
+
+[node name="Effect" type="ColorRect" parent="."]
+visible = false
+material = SubResource("mat_scr")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

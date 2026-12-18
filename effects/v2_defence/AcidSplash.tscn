@@ -1,0 +1,81 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://effects/v2_defence/one_shot_fx.gd" id="1_fx"]
+
+[sub_resource type="Gradient" id="Grad_soft"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_soft"]
+gradient = SubResource("Grad_soft")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_drop"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Tex_soft")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="Mesh_drop"]
+material = SubResource("Mat_drop")
+size = Vector2(0.08, 0.08)
+
+[sub_resource type="Gradient" id="Ramp_drop"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.6, 1, 0.15, 1, 0.2, 0.5, 0.02, 0)
+
+[sub_resource type="StandardMaterial3D" id="Mat_puff"]
+transparency = 1
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Tex_soft")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="Mesh_puff"]
+material = SubResource("Mat_puff")
+size = Vector2(0.4, 0.4)
+
+[node name="AcidSplash" type="Node3D"]
+script = ExtResource("1_fx")
+lifetime = 0.9
+light_time = 0.18
+
+[node name="Drops" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 18
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Mesh_drop")
+direction = Vector3(0, 1, 0)
+spread = 65.0
+gravity = Vector3(0, -9, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 4.0
+color_ramp = SubResource("Ramp_drop")
+
+[node name="Puff" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 5
+lifetime = 0.8
+one_shot = true
+explosiveness = 0.8
+mesh = SubResource("Mesh_puff")
+direction = Vector3(0, 1, 0)
+spread = 40.0
+gravity = Vector3(0, 0.4, 0)
+initial_velocity_min = 0.3
+initial_velocity_max = 0.8
+color = Color(0.45, 0.65, 0.2, 0.35)
+
+[node name="Light" type="OmniLight3D" parent="."]
+visible = false
+light_color = Color(0.5, 1, 0.2, 1)
+light_energy = 1.5
+omni_range = 2.0
+shadow_enabled = false

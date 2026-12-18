@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/data/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-CHAINGUN/WPN-CHAINGUN.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"chaingun"
+display_name = "CHAINGUN"
+slot = 4
+slot_rank = 1
+archetype = &"barrage"
+model_scene = ExtResource("2_model")
+idle_clip = &"idle_rifle"
+reload_clip = &"reload_rifle"
+caliber = &"7.62x51"
+damage = 15.0
+weakpoint_multiplier = 1.5
+range = 85.0
+automatic = true
+rpm = 1200.0
+spread_degrees = 3.0
+aim_spread_multiplier = 0.6
+recoil_vertical = 0.8
+recoil_horizontal = 0.5
+recoil_recovery = 5.0
+recoil_climb = 0.04
+recoil_climb_max = 0.6
+recoil_sway = 0.6
+aim_recoil_multiplier = 0.6
+aim_look_multiplier = 0.55
+aim_fov_degrees = 56.0
+aim_time = 0.3
+magazine_size = 120
+chamber = false
+tactical_reload_time = 3.1
+empty_reload_time = 3.6
+start_magazine = 120
+mag_in_fraction = 0.6
+execution_ammo = 20
+vm_kick_back = 0.02
+vm_kick_pitch_degrees = 1.6
+vm_kick_yaw_degrees = 0.6
+vm_kick_roll_degrees = 1.2
+vm_spring_stiffness = 280.0
+vm_spring_damping = 22.0
+vm_slide_travel = 0.0
+cam_kick_pitch_degrees = 0.22
+cam_kick_yaw_degrees = 0.15
+cam_spring_stiffness = 250.0
+cam_spring_damping = 22.0
+fire_mode = 2
+spinup_time = 0.85
+spin_min_rpm = 240.0
+spin_fire_threshold = 0.25
+pickup_reserve = 120
+ammo_box = 90

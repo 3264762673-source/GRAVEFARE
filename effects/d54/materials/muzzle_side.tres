@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://effects/d54/shaders/d54_flash.gdshader" id="1_s"]
+[ext_resource type="Texture2D" path="res://effects/d54/textures/muzzle_side.png" id="2_t"]
+
+[resource]
+resource_local_to_scene = true
+render_priority = 2
+shader = ExtResource("1_s")
+shader_parameter/atlas = ExtResource("2_t")
+shader_parameter/grid = Vector2(2, 2)
+shader_parameter/cell = 0
+shader_parameter/orient = 1
+shader_parameter/spin = 0.0
+shader_parameter/tint = Color(1, 0.95, 0.88, 1)
+shader_parameter/intensity = 1.5
+shader_parameter/z_clip_scale = 0.6

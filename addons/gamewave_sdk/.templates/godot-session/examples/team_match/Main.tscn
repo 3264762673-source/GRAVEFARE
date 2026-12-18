@@ -1,0 +1,14 @@
+[gd_scene load_steps=6 format=3]
+[ext_resource type="Script" path="res://examples/team_match/main.gd" id="1"]
+[ext_resource type="PackedScene" path="res://examples/team_match/Player.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://examples/team_match/Arena.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://examples/team_match/Game.tscn" id="4"]
+[ext_resource type="Script" path="res://examples/team_match/rules.gd" id="5"]
+[node name="TeamMatchDemo" type="Node2D" groups=["team_match_server"]]
+script = ExtResource("1")
+player_scene = ExtResource("2")
+arena_scene = ExtResource("3")
+game_scene = ExtResource("4")
+rules_script = ExtResource("5")
+mode = "pvp"
+party_capacity = 5

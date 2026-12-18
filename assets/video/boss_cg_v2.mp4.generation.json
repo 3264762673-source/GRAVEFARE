@@ -1,0 +1,153 @@
+{
+  "request_id": "media-4aedcb765bdd429aa4f81a9276187063",
+  "kind": "video",
+  "source_request": {
+    "action": "ref_i2v",
+    "title": "D43 boss CG v2: xenomorph witch close reveal on the hive spire",
+    "model": "seedance-2.5",
+    "duration": 8,
+    "dst_resolution": "720p",
+    "aspect_ratio": "16:9",
+    "audio_switch": false,
+    "negative_prompt": "skull, skull emblem, winged skull, aquila, imperial eagle, emblem, insignia, badge, crest, heraldry, text, subtitles, captions, UI, HUD, health bar, boss bar, ammo counter, watermark, logo, signature, first-person weapon hands, cartoon, anime, low resolution, blurry, distorted anatomy, extra limbs, duplicate faces, bright daylight",
+    "image_urls": [
+      "docs/execution/D40-ASSET2/V2-WITCH/concept_v2.png",
+      "docs/execution/D40-ASSET2/V2-WITCH/shots_v1/face_q3.png",
+      "docs/execution/D40-M5/d40_m5_arena.png"
+    ],
+    "prompt": "Cinematic 8-second boss reveal for a dark gothic sci-fi horror game, the witch already on screen from the first frame. A pale gaunt woman with chalk-white skin, burning red eyes, a long tattered black hooded robe with dark-red lining, bone wing-spikes and a membrane crest on her back, and her left arm fused into a huge curved chitin scythe stands on a broken stone altar in a ruined violet stone arena at the top of a hive-infested gothic spire under a burning crimson dusk sky. She lifts her head, her red eyes ignite, and blue psychic spear-light gathers in her right hand; red spores swirl around her and a red energy ring blooms at her feet. The camera starts on a medium shot of her and slowly pushes in to her face; shattered obsidian pillars, pink organic hive growths and drifting spores in the background. Low angle, dramatic rim light, volumetric haze, wet reflective stone, high-detail skin and fabric, film grain, anamorphic 35mm, ominous horror atmosphere, game trailer quality. Keep the witch's face and costume consistent with the references. No text, no subtitles, no captions, no HUD, no user interface, no watermark, no logo, no emblems, no insignia, no skulls anywhere, no first-person weapon view."
+  },
+  "request": {
+    "action": "ref_i2v",
+    "title": "D43 boss CG v2: xenomorph witch close reveal on the hive spire",
+    "model": "seedance-2.5",
+    "duration": 8,
+    "dst_resolution": "720p",
+    "aspect_ratio": "16:9",
+    "audio_switch": false,
+    "negative_prompt": "skull, skull emblem, winged skull, aquila, imperial eagle, emblem, insignia, badge, crest, heraldry, text, subtitles, captions, UI, HUD, health bar, boss bar, ammo counter, watermark, logo, signature, first-person weapon hands, cartoon, anime, low resolution, blurry, distorted anatomy, extra limbs, duplicate faces, bright daylight",
+    "image_urls": [
+      "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128948983935311872.png",
+      "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128948994819530752.png",
+      "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128949018165026816.png"
+    ],
+    "prompt": "Cinematic 8-second boss reveal for a dark gothic sci-fi horror game, the witch already on screen from the first frame. A pale gaunt woman with chalk-white skin, burning red eyes, a long tattered black hooded robe with dark-red lining, bone wing-spikes and a membrane crest on her back, and her left arm fused into a huge curved chitin scythe stands on a broken stone altar in a ruined violet stone arena at the top of a hive-infested gothic spire under a burning crimson dusk sky. She lifts her head, her red eyes ignite, and blue psychic spear-light gathers in her right hand; red spores swirl around her and a red energy ring blooms at her feet. The camera starts on a medium shot of her and slowly pushes in to her face; shattered obsidian pillars, pink organic hive growths and drifting spores in the background. Low angle, dramatic rim light, volumetric haze, wet reflective stone, high-detail skin and fabric, film grain, anamorphic 35mm, ominous horror atmosphere, game trailer quality. Keep the witch's face and costume consistent with the references. No text, no subtitles, no captions, no HUD, no user interface, no watermark, no logo, no emblems, no insignia, no skulls anywhere, no first-person weapon view.",
+    "client_request_id": "media-4aedcb765bdd429aa4f81a9276187063"
+  },
+  "project": "/Users/kl/Documents/类似doom",
+  "output_path": "/Users/kl/Documents/类似doom/assets/video/boss_cg_v2.mp4",
+  "record_path": "/Users/kl/Documents/类似doom/assets/video/boss_cg_v2.mp4.generation.json",
+  "base_url": "https://api-test.neon-arcade.ai/cowork-llm",
+  "metadata": {
+    "x-codex-turn-metadata": {}
+  },
+  "status": "success",
+  "godot_ready": true,
+  "log_dir": "/Users/kl/Documents/类似doom/assets/video/evidence",
+  "uploads": {
+    "4433900cb9d1bf5e6e68f2f3b29447833c7a46fb6a5374b31101a84673b9ab72": "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128948983935311872.png",
+    "fc82c0244cad4dbc074cae2b456b61d4d6b4ed2e87d1b3ee37e8595420c0a6be": "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128948994819530752.png",
+    "51d076e35b965efdc79fed8506ae42cac3818262b79c07bd3f32d8832569bb81": "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128949018165026816.png"
+  },
+  "last_response": {
+    "code": 0,
+    "msg": "success",
+    "data": {
+      "status": "success",
+      "task_type": "video_generation",
+      "result": {
+        "duration": 8,
+        "model": "doubao-seedance-2-5-stable",
+        "url": "https://us-tiangong-data.oss-accelerate.aliyuncs.com/skywork_assets/20261204/469d025e-bf00-4cd1-abe7-433f8cede8ab.mp4"
+      }
+    }
+  },
+  "task_id": "2128949023814754304",
+  "url": "https://us-tiangong-data.oss-accelerate.aliyuncs.com/skywork_assets/20261204/469d025e-bf00-4cd1-abe7-433f8cede8ab.mp4",
+  "model": "doubao-seedance-2-5-stable",
+  "duration_seconds": 8,
+  "sha256": "9588f074ad29c7d8ab25b31ade6fa4243dde4dd43e99dfdf729329c65f8fb566",
+  "probe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "High",
+        "codec_type": "video",
+        "codec_tag_string": "avc1",
+        "codec_tag": "0x31637661",
+        "mime_codec_string": "avc1.64001f",
+        "width": 1280,
+        "height": 720,
+        "coded_width": 1280,
+        "coded_height": 720,
+        "has_b_frames": 2,
+        "pix_fmt": "yuv420p",
+        "level": 31,
+        "chroma_location": "left",
+        "field_order": "progressive",
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "id": "0x1",
+        "r_frame_rate": "24/1",
+        "avg_frame_rate": "24/1",
+        "time_base": "1/90000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 723750,
+        "duration": "8.041667",
+        "bit_rate": "10534795",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "193",
+        "extradata_size": 45,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "VideoHandler"
+        }
+      }
+    ],
+    "format": {
+      "filename": "/Users/kl/Documents/类似doom/assets/video/boss_cg_v2.mp4",
+      "nb_streams": 1,
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "format_long_name": "QuickTime / MOV",
+      "start_time": "0.000000",
+      "duration": "8.041667",
+      "size": "10592954",
+      "bit_rate": "10538067",
+      "probe_score": 100,
+      "tags": {
+        "major_brand": "isom",
+        "minor_version": "512",
+        "compatible_brands": "isomiso2avc1mp41",
+        "encoder": "Lavf58.76.100"
+      }
+    }
+  },
+  "godot_path": "/Users/kl/Documents/类似doom/assets/video/boss_cg_v2.ogv",
+  "ogv_sha256": "d193e6e3f06fafceadccb75eb34d13509ec744a9ad1e891600197a4293bfdddd"
+}

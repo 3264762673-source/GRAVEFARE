@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "72109dd0-f96b-5cc8-84d2-9cc4e581feb0",
+  "asset_id": "WPN-SQ-MINIGUN",
+  "output": "/Users/kl/Documents/类似doom/assets/models/WPN-SQ-MINIGUN/WPN-SQ-MINIGUN.glb",
+  "base_revision": "33475b74-0edd-4677-aa52-50ca379a00ea",
+  "input_fingerprint": "1dba3b19f13acb44396c6faeb43cb8da69267f06f01d24eef564be72c5ff99f0",
+  "asset_origin": "generated",
+  "state_version": 3,
+  "active_operation": null,
+  "binding_id": "e3be613c-7723-44bd-a0cb-67d52ff90e67"
+}

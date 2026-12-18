@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://effects/explosion/explosion_fx.gd" id="1_script"]
+[ext_resource type="Material" path="res://effects/explosion/materials/scorch.tres" id="2_scorch"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_scorch"]
+
+[node name="ExplosionFX" type="Node3D"]
+script = ExtResource("1_script")
+scorch_material = ExtResource("2_scorch")
+scorch_mesh = SubResource("QuadMesh_scorch")

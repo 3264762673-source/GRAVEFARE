@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "369d216c-5cbe-5d6d-a7bc-562efe5164be",
+  "asset_id": "ENM-SQ-ALGORITHM",
+  "output": "/Users/kl/Documents/类似doom/assets/models/ENM-SQ-ALGORITHM/ENM-SQ-ALGORITHM.glb",
+  "base_revision": "b4e757a0-691b-47c8-8efe-e603eda9fca0",
+  "input_fingerprint": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8",
+  "asset_origin": "generated",
+  "state_version": 3,
+  "active_operation": null,
+  "binding_id": "0a3dfc91-788a-4065-8557-b1a7e8642a56"
+}

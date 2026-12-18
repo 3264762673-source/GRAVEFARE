@@ -1,0 +1,22 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-LIGHT/ENV-C1-LIGHT.glb" id="1_model"]
+[ext_resource type="Material" path="res://effects/env/materials/neon_cyan.tres" id="fx03_neon_cyan"]
+[ext_resource type="Material" path="res://effects/env/materials/neon_magenta.tres" id="fx03_neon_magenta"]
+
+[node name="ENV-C1-LIGHT" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
+light_color = Color(0.35, 0.9, 1, 1)
+light_energy = 1.6
+omni_range = 6.0
+omni_attenuation = 1.2
+
+[node name="Tube" parent="Model"]
+surface_material_override/1 = ExtResource("fx03_neon_magenta")
+surface_material_override/0 = ExtResource("fx03_neon_cyan")
+
+[editable path="Model"]

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Spanwatch · Metal and light</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f4eee6;--ink:#0c1317;--line:#36434a;--brass:#ffcb85;--ice:#9fded8}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.5 system-ui,sans-serif}
+main{width:min(100%,1344px);margin:auto;padding:0 max(18px,env(safe-area-inset-left)) 28px}
+header,nav,footer,.meta,.tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header,footer,.meta{justify-content:space-between}
+header{padding:14px 0;border-bottom:1px solid var(--line)}
+a{color:var(--ice);text-underline-offset:.25em}
+nav a,button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer}
+button{font:inherit;font-size:14px;color:inherit;white-space:nowrap;border:1px solid var(--line);background:#122029;border-radius:4px;padding:0 14px}
+button[aria-pressed=true]{color:#142129;background:var(--brass);border-color:var(--brass)}
+button:hover{border-color:var(--brass)}
+nav a{font-size:14px;padding:0 6px}
+.brand,.tag,small{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.12em}
+.brand{display:flex;gap:12px;align-items:center;letter-spacing:.2em}
+.brand svg{width:43px;color:var(--brass)}
+.tag{color:var(--brass)}
+small{color:#adbec6}
+h1{font:500 clamp(24px,3vw,38px)/1.1 Georgia,serif;margin:0}
+.meta{margin:20px 0 12px}
+.tools{gap:6px}
+.tools button:last-of-type{color:var(--ice);background:none}
+.tools button[aria-pressed=true]:last-of-type{border-color:var(--ice)}
+#viewer{position:relative;overflow:hidden;background:#080b0d;aspect-ratio:16/9;isolation:isolate;cursor:ew-resize;touch-action:pan-y;user-select:none;--split:50%;--zoom:1;--anchor:50% 50%}
+#viewer img,.mask{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#viewer img{transform:scale(var(--zoom));transform-origin:var(--anchor)}
+.mask{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#bar{position:absolute;inset:0 auto 0 var(--split);width:2px;background:var(--brass);box-shadow:0 0 9px #000;transform:translateX(-50%);pointer-events:none}
+#bar:after{content:'‹  ›';position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);width:38px;height:38px;text-align:center;white-space:pre;line-height:35px;font-size:20px;border-radius:50%;border:1px solid var(--brass);background:#0a151be6;color:var(--brass)}
+input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#viewer:focus-within{outline:2px solid var(--ice)}
+.readout{display:flex;align-items:center;gap:12px;margin-top:10px}
+.readout button{background:transparent;color:var(--brass)}
+.readout span{flex:1;height:1px;background:var(--line)}
+#note{max-width:68ch;margin:15px 0 22px;color:#d0dce0}
+footer{border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:630px){header{gap:0;padding:6px 0}.tools{width:100%;gap:4px}.tools button{padding:0 6px;font-size:12px;flex:1}.readout{gap:6px}.readout small{font-size:10px;letter-spacing:0}.meta{margin:12px 0}nav a{font-size:13px}.brand{font-size:11px}.tag{display:none}}
+@media(orientation:landscape) and (max-height:540px){header,footer{display:none}h1{font-size:20px}.meta{margin:4px 0}.tools button{padding:0 9px}.readout{margin:4px 0}#viewer{max-width:calc((100dvh - 116px)*var(--ratio,1.7778));margin:auto}}
+</style>
+<main>
+<header><div class="brand"><svg viewBox="0 0 70 50" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.5"><path d="M35 4 51 25 35 46 19 25Z M18 22 4 15M18 29 4 22M23 37 8 30M52 22 66 15M52 29 66 22M47 37 62 30"/><path d="M35 17 41 25 35 33 29 25Z" fill="#98e3db" stroke="none"/></svg>SPANWATCH</div>
+<span class="tag">CHAPTERS 01 – 02</span>
+<nav><a href="../../../../export/Spanwatch-Lightwork.mp4">Watch 26s</a><a href="../spanwatch.html">Play &amp; download</a></nav></header>
+<div class="meta"><h1>Metal and light</h1><div class="tools" role="group" aria-label="View">
+<button data-shot="flood" aria-pressed="true">Cab</button>
+<button data-shot="dark" aria-pressed="false">Gauge</button>
+<button data-shot="foundry" aria-pressed="false">Hall</button>
+<button data-shot="low" aria-pressed="false">Low</button>
+<button id="detail" aria-pressed="false">Detail</button></div></div>
+<div id="viewer">
+<img id="after" src="after/flood.png" alt="Revised game frame">
+<div class="mask"><img id="before" src="before/flood.png" alt="Previous game frame"></div>
+<div id="bar"></div>
+<input id="slide" type="range" min="0" max="1000" value="500" aria-label="Reveal previous frame on the left">
+</div>
+<div class="readout"><button id="left">Before</button><span></span><small id="stats"></small><span></span><button id="right">After</button></div>
+<p id="note" aria-live="polite"></p>
+<footer><small>GODOT 4.7.2 · COMPATIBILITY · APPLE M2</small><nav><a href="../../../../export/Spanwatch-Lightwork.mp4">Watch the clip</a><a id="png" href="after/flood.png">Open PNG</a></nav></footer>
+</main>
+<script>
+const shots={
+ flood:['71% 39%',2.75,24,'The operator grips the radio. Drag across the cap, goggles and fingertips, then check the rolled edge above Seven’s visor.'],
+ dark:['23% 37%',2.5,20,'The needle casts a shadow on the recessed dial. The brass collars break the reflection along the red handwheel.'],
+ foundry:['3% 26%',3.2,157,'Compare the lamp under the left catwalk. Its steel cage separates the warm glass from the dark cap.'],
+ low:['11% 24%',3.2,143,'The same hall at 75% render scale. The near lamp keeps its warm centre and the route markers stay bright.']
+}
+const byId=id=>document.getElementById(id)
+const viewer=byId('viewer'),slide=byId('slide'),detail=byId('detail')
+let current='flood',zoom=false
+function split(value){
+ slide.value=value
+ viewer.style.setProperty('--split',value/10+'%')
+ slide.setAttribute('aria-valuetext',Math.round(value/10)+'% before')
+}
+function show(key){
+ current=key
+ const [anchor,scale,calls,note]=shots[key],low=key==='low'
+ for (const button of document.querySelectorAll('[data-shot]'))button.setAttribute('aria-pressed',String(button.dataset.shot===key))
+ for (const side of ['before','after'])byId(side).src=side+'/'+key+'.png'
+ byId('png').href='after/'+key+'.png'
+ byId('stats').textContent=(low?'844 × 390 · LOW':'1280 × 720 · HIGH')+' · '+calls+' DRAWS'
+ byId('note').textContent=note
+ viewer.style.aspectRatio=low?'844 / 390':'16 / 9'
+ viewer.style.setProperty('--ratio',low?844/390:16/9)
+ viewer.style.setProperty('--zoom',zoom?scale:1)
+ viewer.style.setProperty('--anchor',anchor)
+ detail.setAttribute('aria-pressed',String(zoom))
+ detail.textContent=zoom?'Full':'Detail'
+ split(500)
+}
+document.querySelectorAll('[data-shot]').forEach(b=>b.onclick=()=>show(b.dataset.shot))
+detail.onclick=()=>{zoom=!zoom;show(current)}
+slide.oninput=()=>split(slide.valueAsNumber)
+byId('left').onclick=()=>split(1000)
+byId('right').onclick=()=>split(0)
+show(current)
+</script>
+</html>

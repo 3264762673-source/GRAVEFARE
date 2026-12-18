@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/V2-ARMS/V2-ARMS.glb" id="1_model"]
+
+[node name="V2-ARMS" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="HandR" type="BoneAttachment3D" parent="Model/Skeleton3D"]
+bone_name = "hand_r"
+bone_idx = 2
+
+[node name="GripR" type="Marker3D" parent="Model/Skeleton3D/HandR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.03, 0.01, -0.055)
+gizmo_extents = 0.03
+
+[node name="HandL" type="BoneAttachment3D" parent="Model/Skeleton3D"]
+bone_name = "hand_l"
+bone_idx = 5
+
+[node name="GripL" type="Marker3D" parent="Model/Skeleton3D/HandL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.03, 0.01, -0.055)
+gizmo_extents = 0.03
+
+[editable path="Model"]

@@ -1,0 +1,200 @@
+[gd_scene load_steps=20 format=3]
+
+[sub_resource type="StandardMaterial3D" id="m_dark"]
+albedo_color = Color(0.045, 0.05, 0.06, 1)
+metallic = 0.5
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="m_olive"]
+albedo_color = Color(0.2, 0.27, 0.15, 1)
+metallic = 0.2
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="m_red"]
+albedo_color = Color(0.82, 0.07, 0.1, 1)
+metallic = 0.2
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="m_bone"]
+albedo_color = Color(0.86, 0.82, 0.7, 1)
+metallic = 0
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="m_steel"]
+albedo_color = Color(0.17, 0.18, 0.21, 1)
+metallic = 0.7
+roughness = 0.38
+
+[sub_resource type="StandardMaterial3D" id="m_glow_orange"]
+albedo_color = Color(1, 0.6, 0.15, 1)
+shading_mode = 0
+emission_enabled = true
+emission = Color(1, 0.4, 0.05, 1)
+emission_energy_multiplier = 2
+
+[sub_resource type="BoxMesh" id="mesh_0"]
+material = SubResource("m_dark")
+size = Vector3(0.042, 0.12, 0.055)
+
+[sub_resource type="CylinderMesh" id="mesh_1"]
+material = SubResource("m_olive")
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.74
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh_2"]
+material = SubResource("m_dark")
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.12
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh_3"]
+material = SubResource("m_dark")
+top_radius = 0.088
+bottom_radius = 0.088
+height = 0.07
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh_4"]
+material = SubResource("m_red")
+top_radius = 0.0725
+bottom_radius = 0.0725
+height = 0.05
+radial_segments = 10
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh_5"]
+material = SubResource("m_bone")
+top_radius = 0.0725
+bottom_radius = 0.0725
+height = 0.05
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="mesh_6"]
+material = SubResource("m_steel")
+size = Vector3(0.03, 0.03, 0.06)
+
+[sub_resource type="CylinderMesh" id="mesh_7"]
+material = SubResource("m_bone")
+top_radius = 0.045
+bottom_radius = 0.045
+height = 0.1
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="mesh_8"]
+material = SubResource("m_red")
+top_radius = 0
+bottom_radius = 0.045
+height = 0.1
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="mesh_9"]
+material = SubResource("m_dark")
+size = Vector3(0.04, 0.12, 0.05)
+
+[sub_resource type="BoxMesh" id="mesh_10"]
+material = SubResource("m_steel")
+size = Vector3(0.016, 0.07, 0.04)
+
+[sub_resource type="BoxMesh" id="mesh_11"]
+material = SubResource("m_glow_orange")
+size = Vector3(0.022, 0.012, 0.012)
+
+[sub_resource type="BoxMesh" id="mesh_12"]
+material = SubResource("m_dark")
+size = Vector3(0.03, 0.09, 0.2)
+
+[node name="WPN-ROCKET" type="Node3D"]
+
+[node name="Grip" type="Marker3D" parent="."]
+gizmo_extents = 0.03
+
+[node name="Support" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.012, -0.03, -0.34)
+gizmo_extents = 0.03
+
+[node name="Muzzle" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.7)
+gizmo_extents = 0.03
+
+[node name="ShellEject" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.2)
+gizmo_extents = 0.03
+
+[node name="GripHandle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9703, 0.2419, 0, -0.2419, 0.9703, 0, -0.05, 0.02)
+cast_shadow = 0
+mesh = SubResource("mesh_0")
+
+[node name="Tube" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.12, -0.22)
+cast_shadow = 0
+mesh = SubResource("mesh_1")
+
+[node name="TubeBack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.12, 0.17)
+cast_shadow = 0
+mesh = SubResource("mesh_2")
+
+[node name="TubeFlare" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.12, -0.6)
+cast_shadow = 0
+mesh = SubResource("mesh_3")
+
+[node name="StripeA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.12, -0.4)
+cast_shadow = 0
+mesh = SubResource("mesh_4")
+
+[node name="StripeB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.12, -0.2)
+cast_shadow = 0
+mesh = SubResource("mesh_5")
+
+[node name="Slide" type="Node3D" parent="."]
+
+[node name="Cocking" type="MeshInstance3D" parent="Slide"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.05, 0.05, 0.02)
+cast_shadow = 0
+mesh = SubResource("mesh_6")
+
+[node name="Magazine" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -0.64)
+
+[node name="RocketBody" type="MeshInstance3D" parent="Magazine"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_7")
+
+[node name="RocketNose" type="MeshInstance3D" parent="Magazine"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.095)
+cast_shadow = 0
+mesh = SubResource("mesh_8")
+
+[node name="ForeGrip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9848, -0.1736, 0, 0.1736, 0.9848, 0, -0.04, -0.32)
+cast_shadow = 0
+mesh = SubResource("mesh_9")
+
+[node name="Sight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, -0.08)
+cast_shadow = 0
+mesh = SubResource("mesh_10")
+
+[node name="SightGlow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, -0.08)
+cast_shadow = 0
+mesh = SubResource("mesh_11")
+
+[node name="Shoulder" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9945, 0.1045, 0, -0.1045, 0.9945, 0, 0.1, 0.24)
+cast_shadow = 0
+mesh = SubResource("mesh_12")

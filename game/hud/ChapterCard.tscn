@@ -1,0 +1,80 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/hud/chapter_card.gd" id="1_card"]
+
+[node name="ChapterCard" type="Button"]
+custom_minimum_size = Vector2(0, 116)
+size_flags_horizontal = 3
+theme_type_variation = &"PrimaryButton"
+script = ExtResource("1_card")
+
+[node name="Body" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 4.0
+offset_right = -36.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="CardTitle" type="Label" parent="Body/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "第一章 · 信息茧房"
+theme_type_variation = &"Title"
+theme_override_font_sizes/font_size = 24
+
+[node name="MetaRow" type="HBoxContainer" parent="Body/Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="CardTheme" type="Label" parent="Body/Column/MetaRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "主题：霓虹暗网"
+theme_type_variation = &"Accent"
+size_flags_horizontal = 3
+
+[node name="CardPar" type="Label" parent="Body/Column/MetaRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "标准 4:00"
+theme_type_variation = &"Caption"
+horizontal_alignment = 2
+size_flags_horizontal = 0
+
+[node name="CardBrief" type="Label" parent="Body/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "顺着推送走廊清到电梯口"
+autowrap_mode = 3
+
+[node name="StartMark" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = -32.0
+offset_top = -14.0
+offset_right = -8.0
+offset_bottom = 14.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"Accent"
+text = "›"
+horizontal_alignment = 1
+vertical_alignment = 1

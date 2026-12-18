@@ -1,0 +1,137 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/greyline/nave/Ribs.res" id="1_roof"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/nave/East.res" id="2_east"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/nave/West.res" id="3_west"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/nave/Hangers.res" id="4_hangers"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/nave/Stock.res" id="5_ties"]
+[ext_resource type="Material" path="res://game/greyline/nave/Enamel.tres" id="6_iron"]
+
+[ext_resource type="Script" path="res://game/greyline/nave/finishes.gd" id="7_coat"]
+[ext_resource type="Material" path="res://game/greyline/nave/Paving.tres" id="8_mat"]
+[ext_resource type="Material" path="res://game/greyline/nave/Masonry.tres" id="9_mat"]
+[ext_resource type="Material" path="res://game/greyline/nave/ServiceLane.tres" id="10_mat"]
+
+[ext_resource type="PackedScene" path="res://game/greyline/nave/Lightwell.tscn" id="11_light"]
+
+[ext_resource type="ArrayMesh" path="res://game/greyline/nave/TidePost.res" id="12_tide"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/nave/Subway.res" id="13_subway"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/nave/Lock.res" id="14_lock"]
+[ext_resource type="Shader" path="res://game/greyline/nave/canal.gdshader" id="15_canal"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="16_current"]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldGallery/arch.obj" id="17_return"]
+
+[ext_resource type="Shader" path="res://game/greyline/nave/canopy.gdshader" id="18_pane"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_glass_albedo.png" id="19_glass"]
+[ext_resource type="Shader" path="res://game/induction/relics/enamel.gdshader" id="20_dial"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/BridgeShoes.tscn" id="21_shoes"]
+
+[sub_resource type="ShaderMaterial" id="Patina"]
+shader = ExtResource("20_dial")
+shader_parameter/enamel = Color(0.105, 0.438, 0.496, 1)
+shader_parameter/glint = Color(0.283, 0.523, 0.58, 1)
+
+[sub_resource type="ShaderMaterial" id="Lancet"]
+shader = ExtResource("18_pane")
+shader_parameter/lower_bay = true
+shader_parameter/tracery = ExtResource("19_glass")
+shader_parameter/wear = ExtResource("16_current")
+shader_parameter/scratches = ExtResource("16_current")
+
+[sub_resource type="ShaderMaterial" id="Stream"]
+shader = ExtResource("15_canal")
+shader_parameter/current = ExtResource("16_current")
+
+[sub_resource type="PlaneMesh" id="Flood"]
+material = SubResource("Stream")
+size = Vector2(24, 6)
+
+[node name="GlassHall" type="Node3D"]
+script = ExtResource("7_coat")
+paving = ExtResource("8_mat")
+masonry = ExtResource("9_mat")
+service_lane = ExtResource("10_mat")
+side_pane = SubResource("Lancet")
+stand_enamel = SubResource("Patina")
+
+[node name="Roof" type="MeshInstance3D" parent="."]
+mesh = ExtResource("1_roof")
+material_override = ExtResource("6_iron")
+cast_shadow = 0
+
+[node name="EastWindows" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2_east")
+material_override = ExtResource("6_iron")
+cast_shadow = 0
+
+[node name="WestWindows" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.235, 0)
+mesh = ExtResource("3_west")
+material_override = ExtResource("6_iron")
+cast_shadow = 0
+
+[node name="Hangers" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4_hangers")
+material_override = ExtResource("6_iron")
+cast_shadow = 0
+
+[node name="Stock" type="MeshInstance3D" parent="."]
+mesh = ExtResource("5_ties")
+material_override = ExtResource("6_iron")
+cast_shadow = 0
+
+[node name="Jamb" type="MeshInstance3D" parent="."]
+position = Vector3(30, 0, 44.91)
+scale = Vector3(2.22, 1.02, 1)
+mesh = ExtResource("17_return")
+material_override = ExtResource("6_iron")
+cast_shadow = 0
+
+[node name="Lightwell" parent="." instance=ExtResource("11_light")]
+
+[node name="Ironwork" type="Node3D" parent="."]
+
+[node name="PostWest" type="MeshInstance3D" parent="Ironwork"]
+position = Vector3(22.5, 0, 34.5)
+scale = Vector3(1, 1, -1)
+mesh = ExtResource("12_tide")
+material_override = ExtResource("6_iron")
+cast_shadow = 0
+
+[node name="PostEast" type="MeshInstance3D" parent="Ironwork"]
+position = Vector3(37.5, 0, 34.5)
+scale = Vector3(-1, 1, 1)
+mesh = ExtResource("12_tide")
+material_override = ExtResource("6_iron")
+cast_shadow = 0
+
+[node name="BankWest" type="MeshInstance3D" parent="Ironwork"]
+position = Vector3(22.5, 0, 28.5)
+mesh = ExtResource("12_tide")
+material_override = ExtResource("6_iron")
+cast_shadow = 0
+
+[node name="BankEast" type="MeshInstance3D" parent="Ironwork"]
+position = Vector3(37.5, 0, 28.5)
+scale = Vector3(-1, 1, 1)
+mesh = ExtResource("12_tide")
+material_override = ExtResource("6_iron")
+cast_shadow = 0
+
+[node name="Conduit" type="MeshInstance3D" parent="Ironwork"]
+mesh = ExtResource("13_subway")
+material_override = ExtResource("6_iron")
+cast_shadow = 0
+
+[node name="Canal" type="MeshInstance3D" parent="Ironwork"]
+mesh = ExtResource("14_lock")
+material_override = ExtResource("6_iron")
+cast_shadow = 0
+
+[node name="Water" type="MeshInstance3D" parent="."]
+position = Vector3(30, -3.48, 24)
+cast_shadow = 0
+mesh = SubResource("Flood")
+
+[node name="BridgeShoes" parent="." instance=ExtResource("21_shoes")]

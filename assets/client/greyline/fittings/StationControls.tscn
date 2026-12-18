@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="livery"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/VoiceReel.tres" id="voice"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/LeverBoot.tres" id="cover"]
+
+[node name="StationControls" type="Node3D"]
+
+[node name="VoiceReel" type="MeshInstance3D" parent="."]
+position = Vector3(-1.95, 1.27, -6.2)
+material_override = ExtResource("livery")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 16.0
+visibility_range_end_margin = 1.7
+mesh = ExtResource("voice")
+
+[node name="EastSwitch" type="MeshInstance3D" parent="."]
+position = Vector3(11, 0, -20.4)
+material_override = ExtResource("livery")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 12.6
+visibility_range_end_margin = 1.45
+mesh = ExtResource("cover")
+
+[node name="WestBrake" type="MeshInstance3D" parent="."]
+position = Vector3(-18, 4, -17.8)
+material_override = ExtResource("livery")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 12.6
+visibility_range_end_margin = 1.45
+mesh = ExtResource("cover")

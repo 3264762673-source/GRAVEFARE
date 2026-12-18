@@ -1,0 +1,32 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://assets/v2_foundry/materials/v2f_forge_rock.tres" id="1_rock"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_iron.tres" id="2_iron"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+size = Vector3(3, 3.6, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_band"]
+size = Vector3(3, 0.22, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_main"]
+size = Vector3(3, 3.6, 0.6)
+
+[node name="V2FWallRock" type="Node3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.3)
+mesh = SubResource("BoxMesh_wall")
+surface_material_override/0 = ExtResource("1_rock")
+
+[node name="Band" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0.3)
+mesh = SubResource("BoxMesh_band")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="Collision" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.3)
+shape = SubResource("BoxShape3D_main")

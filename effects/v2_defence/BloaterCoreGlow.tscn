@@ -1,0 +1,41 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://effects/v2_defence/timed_glow.gd" id="1_glow"]
+
+[sub_resource type="Gradient" id="Grad_soft"]
+offsets = PackedFloat32Array(0, 0.3, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_soft"]
+gradient = SubResource("Grad_soft")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_core"]
+transparency = 1
+blend_mode = 1
+no_depth_test = true
+shading_mode = 0
+albedo_color = Color(1, 0.3, 0.08, 0.5)
+albedo_texture = SubResource("Tex_soft")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="Mesh_core"]
+size = Vector2(0.9, 0.9)
+
+[node name="BloaterCoreGlow" type="Node3D"]
+script = ExtResource("1_glow")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Mesh_core")
+surface_material_override/0 = SubResource("Mat_core")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.25, 0.06, 1)
+light_energy = 1.0
+omni_range = 3.0
+shadow_enabled = false

@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/greyline/archive/VoiceCylinder.tscn" id="1_disc"]
+
+[sub_resource type="StandardMaterial3D" id="Cast"]
+albedo_color = Color(0.215, 0.278, 0.308, 1)
+metallic = 0.41
+roughness = 0.34
+
+[sub_resource type="StandardMaterial3D" id="Rim"]
+albedo_color = Color(0.871, 0.605, 0.305, 1)
+metallic = 0.72
+roughness = 0.32
+emission_enabled = true
+emission = Color(0.48, 0.265, 0.099, 1)
+emission_energy_multiplier = 0.38
+
+[sub_resource type="StandardMaterial3D" id="Bell"]
+cull_mode = 2
+albedo_color = Color(0.73, 0.495, 0.266, 1)
+metallic = 0.59
+roughness = 0.31
+
+[sub_resource type="CylinderMesh" id="Plinth"]
+material = SubResource("Cast")
+top_radius = 0.655
+bottom_radius = 0.795
+height = 0.35
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Seat"]
+material = SubResource("Rim")
+top_radius = 0.534
+bottom_radius = 0.693
+height = 0.136
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Brake"]
+material = SubResource("Cast")
+top_radius = 0.176
+bottom_radius = 0.357
+height = 0.254
+radial_segments = 16
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Horn"]
+material = SubResource("Bell")
+top_radius = 0.431
+bottom_radius = 0.097
+height = 0.595
+radial_segments = 20
+rings = 0
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderMesh" id="Pipe"]
+material = SubResource("Cast")
+top_radius = 0.108
+bottom_radius = 0.137
+height = 0.569
+radial_segments = 12
+rings = 0
+
+[sub_resource type="TorusMesh" id="RolledLip"]
+material = SubResource("Rim")
+inner_radius = 0.408
+outer_radius = 0.458
+rings = 24
+ring_segments = 6
+
+[node name="ArchiveReader" type="Node3D"]
+
+[node name="Plinth" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.175, 0)
+mesh = SubResource("Plinth")
+cast_shadow = 0
+
+[node name="Seat" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.416, 0)
+mesh = SubResource("Seat")
+cast_shadow = 0
+
+[node name="Drum" parent="." instance=ExtResource("1_disc")]
+position = Vector3(0, 1.119, 0)
+scale = Vector3(1.71, 1.71, 1.71)
+
+[node name="Brake" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.825, 0)
+mesh = SubResource("Brake")
+cast_shadow = 0
+
+[node name="Left" type="Node3D" parent="."]
+position = Vector3(-0.022, 1.856, 0)
+rotation = Vector3(-0.986, 0.793, 0)
+
+[node name="Pipe" type="MeshInstance3D" parent="Left"]
+position = Vector3(0, 0.269, 0)
+cast_shadow = 0
+mesh = SubResource("Pipe")
+
+[node name="Horn" type="MeshInstance3D" parent="Left"]
+position = Vector3(0, 0.838, 0)
+cast_shadow = 0
+mesh = SubResource("Horn")
+
+[node name="Rim" type="MeshInstance3D" parent="Left"]
+position = Vector3(0, 1.135, 0)
+cast_shadow = 0
+mesh = SubResource("RolledLip")
+
+[node name="Right" type="Node3D" parent="."]
+position = Vector3(0.022, 1.856, 0)
+rotation = Vector3(-0.986, -0.793, 0)
+
+[node name="Pipe" type="MeshInstance3D" parent="Right"]
+position = Vector3(0, 0.269, 0)
+cast_shadow = 0
+mesh = SubResource("Pipe")
+
+[node name="Horn" type="MeshInstance3D" parent="Right"]
+position = Vector3(0, 0.838, 0)
+cast_shadow = 0
+mesh = SubResource("Horn")
+
+[node name="Rim" type="MeshInstance3D" parent="Right"]
+position = Vector3(0, 1.135, 0)
+cast_shadow = 0
+mesh = SubResource("RolledLip")

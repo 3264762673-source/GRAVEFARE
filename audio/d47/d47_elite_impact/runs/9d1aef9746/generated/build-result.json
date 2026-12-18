@@ -1,0 +1,17 @@
+{
+  "ok": false,
+  "stage": "process",
+  "reason": "ffmpeg is required for convert",
+  "retryable": false,
+  "profile": "sa3/medium",
+  "task": "sfx",
+  "outputs": [],
+  "checks": [],
+  "warnings": [
+    "d47_elite_impact: no takes_prompt, fell back to canvas at 1.2s"
+  ],
+  "sources": {
+    "path": "/Users/kl/Documents/类似doom/audio/d47/d47_elite_impact/runs/9d1aef9746/generated/sources.json",
+    "sha256": "a64c07c79d9babb2cb18be3aa409d9d6d1cbfa46eb11667b11e020f8144907e8"
+  }
+}

@@ -1,0 +1,30 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/hud/ending_ledger_row.gd" id="1_row"]
+
+[node name="EndingLedgerRow" type="HBoxContainer"]
+theme_override_constants/separation = 12
+mouse_filter = 2
+script = ExtResource("1_row")
+
+[node name="RowName" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Caption"
+text = "第一章 · 信息茧房"
+
+[node name="RowRating" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(28, 0)
+theme_type_variation = &"Number"
+text = "C"
+horizontal_alignment = 1
+
+[node name="RowStats" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "击杀 0 · 秘密 0 · 宝物 0 · 得分 0 · 0:00"
+horizontal_alignment = 2

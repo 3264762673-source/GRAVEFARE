@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="SquadMapSequence" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/squad/run/map_sequence.gd" id="1_seq"]
+
+[resource]
+script = ExtResource("1_seq")
+map_paths = PackedStringArray("res://game/squad/maps/map01_neon/Map01Neon.tscn", "res://game/squad/maps/map02_dataport/Map02Dataport.tscn", "res://game/squad/maps/map04_junkyard/Map04Junkyard.tscn", "res://game/squad/maps/map03_garden/Map03Garden.tscn")
+map_ids = PackedStringArray("neon_city", "data_port", "junkyard", "forum_garden")
+arena_path = "res://game/squad/maps/arena_core/ArenaCore.tscn"
+arena_id = &"arena_core"
+fallback_path = "res://game/squad/run/test/RunTestField.tscn"

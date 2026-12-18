@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tests/induction/field_visual.tscn" id="1_film"]
+
+[sub_resource type="BoxShape3D" id="Ground"]
+size = Vector3(40, 0.2, 40)
+
+[sub_resource type="StandardMaterial3D" id="Slate"]
+albedo_color = Color(0.14, 0.18, 0.22, 1)
+roughness = 0.54
+
+[sub_resource type="PlaneMesh" id="Paving"]
+material = SubResource("Slate")
+size = Vector2(40, 40)
+
+[node name="SiltFloor" instance=ExtResource("1_film")]
+position = Vector3(0, 0, 0)
+
+[node name="PortraitLights" parent="." index="1"]
+visible = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Paving" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("Paving")
+cast_shadow = 0
+
+[node name="Slab" type="CollisionShape3D" parent="Floor"]
+position = Vector3(0, -0.1, 0)
+shape = SubResource("Ground")

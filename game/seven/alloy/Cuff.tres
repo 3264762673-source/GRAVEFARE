@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/seven/alloy/armour.gdshader" id="1_front"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1_front")
+shader_parameter/mask_source = 0
+shader_parameter/clasp = 0.0
+shader_parameter/alloy_region = 0
+shader_parameter/relay_window = true
+shader_parameter/near_depth = true
+shader_parameter/alloy_paint = Color(0.145, 0.244, 0.259, 1)
+shader_parameter/alloy_steel = Color(0.401, 0.44, 0.466, 1)
+shader_parameter/alloy_copper = Color(0.529, 0.345, 0.215, 1)

@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "m01_neon_cyan"
+shading_mode = 0
+albedo_color = Color(0.36, 0.94, 1, 1)

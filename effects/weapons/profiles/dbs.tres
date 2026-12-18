@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FxMuzzleProfile" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://effects/weapons/muzzle_profile.gd" id="1_script"]
+[ext_resource type="ArrayMesh" path="res://effects/weapons/meshes/shell_12ga.res" id="2_mesh"]
+[ext_resource type="Material" path="res://effects/weapons/materials/shell.tres" id="3_mat"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = &"dbs"
+flash_frames = 3
+core_size = 0.34
+star_points = 8
+spike_jitter = 0.5
+tongue_length = 0.55
+tongue_width = 0.22
+size_jitter = 0.25
+flash_energy = 3.0
+light_energy = 6.0
+light_range = 8.0
+light_fade = 0.1
+shell_delay = 0.55
+shell_speed = Vector2(1.5, 2.2)
+smoke_per_shot = 1.0
+shell_mesh = ExtResource("2_mesh")
+shell_material = ExtResource("3_mat")

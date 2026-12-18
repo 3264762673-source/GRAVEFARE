@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+; D54-M4 relic core (圣芯): the molten flow shader in gold, the shaft-bottom landmark seen from the rim.
+[ext_resource type="Shader" path="res://assets/v2_foundry/materials/v2f_molten.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="2_crust"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/surface_texture = ExtResource("2_crust")
+shader_parameter/crust_tint = Color(0.2, 0.14, 0.06, 1)
+shader_parameter/hot_color = Color(1, 0.72, 0.2, 1)
+shader_parameter/core_color = Color(1, 0.95, 0.7, 1)
+shader_parameter/flow_speed = 0.35
+shader_parameter/tile_m = 0.6
+shader_parameter/glow_energy = 3.0

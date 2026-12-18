@@ -1,0 +1,212 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_north_deck.res" id="1_3oqxu"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_north_body.res" id="2_b3w8y"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_north_curb.res" id="3_55au4"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_north_trim.res" id="4_cnxuc"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_north_shape.res" id="5_q2nup"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_east_deck.res" id="6_f21fm"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_east_body.res" id="7_ag8wu"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_east_curb.res" id="8_gtaha"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_east_trim.res" id="9_tg02w"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_east_shape.res" id="10_nnmtw"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_southeast_deck.res" id="11_hf8go"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_southeast_body.res" id="12_c0ccg"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_southeast_curb.res" id="13_8jdmd"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_southeast_trim.res" id="14_olepk"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_southeast_shape.res" id="15_hld1u"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_southwest_deck.res" id="16_5itb0"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_southwest_body.res" id="17_55flj"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_southwest_curb.res" id="18_15pwq"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_southwest_trim.res" id="19_xj1mc"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_southwest_shape.res" id="20_ffx0g"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_west_deck.res" id="21_1dkd1"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_west_body.res" id="22_5e104"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_west_curb.res" id="23_647qy"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_west_trim.res" id="24_erm7q"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_center_west_shape.res" id="25_je006"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_east_southeast_deck.res" id="26_7sfod"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_east_southeast_body.res" id="27_g8xb8"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_east_southeast_curb.res" id="28_ca6eb"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_east_southeast_trim.res" id="29_c5ofo"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_east_southeast_shape.res" id="30_ectbn"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_southwest_west_deck.res" id="31_rhe8g"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_southwest_west_body.res" id="32_dp57x"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_southwest_west_curb.res" id="33_awlgs"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_southwest_west_trim.res" id="34_5mt8s"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_southwest_west_shape.res" id="35_1uqvs"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_north_west_deck.res" id="36_pipbv"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_north_west_body.res" id="37_uwfs1"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_north_west_curb.res" id="38_43dfs"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_north_west_trim.res" id="39_vte2n"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map01_neon/chunks/meshes/Bridge_north_west_shape.res" id="40_r57v6"]
+
+[node name="Bridges" type="Node3D" unique_id=1744734757]
+
+[node name="BridgeCenterNorth" type="Node3D" parent="." unique_id=1958685123]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeCenterNorth" unique_id=752034928 groups=["scene_ground"]]
+mesh = ExtResource("1_3oqxu")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeCenterNorth" unique_id=1204619856 groups=["scene_surface"]]
+mesh = ExtResource("2_b3w8y")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeCenterNorth" unique_id=680641123 groups=["scene_surface"]]
+mesh = ExtResource("3_55au4")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeCenterNorth" unique_id=1303937551 groups=["scene_surface_exempt"]]
+cast_shadow = 0
+mesh = ExtResource("4_cnxuc")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="@StaticBody3D@6" type="StaticBody3D" parent="BridgeCenterNorth" unique_id=944560520]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeCenterNorth/@StaticBody3D@6" unique_id=175744356]
+shape = ExtResource("5_q2nup")
+
+[node name="BridgeCenterEast" type="Node3D" parent="." unique_id=2043221991]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeCenterEast" unique_id=247003916 groups=["scene_ground"]]
+mesh = ExtResource("6_f21fm")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeCenterEast" unique_id=650649798 groups=["scene_surface"]]
+mesh = ExtResource("7_ag8wu")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeCenterEast" unique_id=93269712 groups=["scene_surface"]]
+mesh = ExtResource("8_gtaha")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeCenterEast" unique_id=1008693493 groups=["scene_surface_exempt"]]
+cast_shadow = 0
+mesh = ExtResource("9_tg02w")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="@StaticBody3D@7" type="StaticBody3D" parent="BridgeCenterEast" unique_id=1442918083]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeCenterEast/@StaticBody3D@7" unique_id=1329970581]
+shape = ExtResource("10_nnmtw")
+
+[node name="BridgeCenterSoutheast" type="Node3D" parent="." unique_id=203018952]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeCenterSoutheast" unique_id=1308345949 groups=["scene_ground"]]
+mesh = ExtResource("11_hf8go")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeCenterSoutheast" unique_id=324954983 groups=["scene_surface"]]
+mesh = ExtResource("12_c0ccg")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeCenterSoutheast" unique_id=671946384 groups=["scene_surface"]]
+mesh = ExtResource("13_8jdmd")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeCenterSoutheast" unique_id=134112644 groups=["scene_surface_exempt"]]
+cast_shadow = 0
+mesh = ExtResource("14_olepk")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="@StaticBody3D@8" type="StaticBody3D" parent="BridgeCenterSoutheast" unique_id=1229695411]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeCenterSoutheast/@StaticBody3D@8" unique_id=1435541107]
+shape = ExtResource("15_hld1u")
+
+[node name="BridgeCenterSouthwest" type="Node3D" parent="." unique_id=275767169]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeCenterSouthwest" unique_id=1089215289 groups=["scene_ground"]]
+mesh = ExtResource("16_5itb0")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeCenterSouthwest" unique_id=1671029063 groups=["scene_surface"]]
+mesh = ExtResource("17_55flj")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeCenterSouthwest" unique_id=532695605 groups=["scene_surface"]]
+mesh = ExtResource("18_15pwq")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeCenterSouthwest" unique_id=2030493846 groups=["scene_surface_exempt"]]
+cast_shadow = 0
+mesh = ExtResource("19_xj1mc")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="@StaticBody3D@9" type="StaticBody3D" parent="BridgeCenterSouthwest" unique_id=645878543]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeCenterSouthwest/@StaticBody3D@9" unique_id=1885187750]
+shape = ExtResource("20_ffx0g")
+
+[node name="BridgeCenterWest" type="Node3D" parent="." unique_id=387290634]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeCenterWest" unique_id=736373395 groups=["scene_ground"]]
+mesh = ExtResource("21_1dkd1")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeCenterWest" unique_id=1076972444 groups=["scene_surface"]]
+mesh = ExtResource("22_5e104")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeCenterWest" unique_id=130819881 groups=["scene_surface"]]
+mesh = ExtResource("23_647qy")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeCenterWest" unique_id=1269866784 groups=["scene_surface_exempt"]]
+cast_shadow = 0
+mesh = ExtResource("24_erm7q")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="@StaticBody3D@10" type="StaticBody3D" parent="BridgeCenterWest" unique_id=198523226]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeCenterWest/@StaticBody3D@10" unique_id=1975172678]
+shape = ExtResource("25_je006")
+
+[node name="BridgeEastSoutheast" type="Node3D" parent="." unique_id=1908200159]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeEastSoutheast" unique_id=395093513 groups=["scene_ground"]]
+mesh = ExtResource("26_7sfod")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeEastSoutheast" unique_id=1556193381 groups=["scene_surface"]]
+mesh = ExtResource("27_g8xb8")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeEastSoutheast" unique_id=320245596 groups=["scene_surface"]]
+mesh = ExtResource("28_ca6eb")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeEastSoutheast" unique_id=2141456624 groups=["scene_surface_exempt"]]
+cast_shadow = 0
+mesh = ExtResource("29_c5ofo")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="@StaticBody3D@11" type="StaticBody3D" parent="BridgeEastSoutheast" unique_id=1928146128]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeEastSoutheast/@StaticBody3D@11" unique_id=1767359602]
+shape = ExtResource("30_ectbn")
+
+[node name="BridgeSouthwestWest" type="Node3D" parent="." unique_id=379603466]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeSouthwestWest" unique_id=968457200 groups=["scene_ground"]]
+mesh = ExtResource("31_rhe8g")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeSouthwestWest" unique_id=1883508924 groups=["scene_surface"]]
+mesh = ExtResource("32_dp57x")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeSouthwestWest" unique_id=228483366 groups=["scene_surface"]]
+mesh = ExtResource("33_awlgs")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeSouthwestWest" unique_id=2118453478 groups=["scene_surface_exempt"]]
+cast_shadow = 0
+mesh = ExtResource("34_5mt8s")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="@StaticBody3D@12" type="StaticBody3D" parent="BridgeSouthwestWest" unique_id=1978907194]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeSouthwestWest/@StaticBody3D@12" unique_id=1342580843]
+shape = ExtResource("35_1uqvs")
+
+[node name="BridgeNorthWest" type="Node3D" parent="." unique_id=1011801088]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeNorthWest" unique_id=1261888958 groups=["scene_ground"]]
+mesh = ExtResource("36_pipbv")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeNorthWest" unique_id=752426128 groups=["scene_surface"]]
+mesh = ExtResource("37_uwfs1")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeNorthWest" unique_id=186649231 groups=["scene_surface"]]
+mesh = ExtResource("38_43dfs")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeNorthWest" unique_id=1247743005 groups=["scene_surface_exempt"]]
+cast_shadow = 0
+mesh = ExtResource("39_vte2n")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="@StaticBody3D@13" type="StaticBody3D" parent="BridgeNorthWest" unique_id=960368763]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeNorthWest/@StaticBody3D@13" unique_id=24779312]
+shape = ExtResource("40_r57v6")

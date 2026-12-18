@@ -1,0 +1,28 @@
+# D54-M1 「钟楼断讯」 — the D54-HALL hall with the M1 belfry changes (docs/execution/D54-M1.md).
+# Legend as game/levels/c1_m1.txt (# wall, . floor, P player start facing north).
+# Same hall body as game/v2/level/v2_hall.txt, plus (build_d54_m1.gd adds the set pieces):
+#   chasm: rows 7-8 (z 21-27) across the whole nave x 18-42 (floors removed, pit 4 m deep,
+#     parapets on both rims); the row-7 piers are gone, rows 9 / 11 keep theirs
+#   left maintenance gallery: cols 2-4 rows 6-13, mouths into the hall at rows 11 and 13 (col 5)
+#   bridge-gate balcony: col 5 row 8, railing over the chasm end, the bridge lever stands here
+#   lever room: rows 4-5 cols 1-4 (dead end north of the gallery, the first melee pack comes out)
+#   left spawn niche: col 5 row 2; right corridor row 5 cols 14-18 (relay defence entrances)
+#   bell-tower back door: alcove row 1 cols 9-10 behind the relay
+####################
+#########..#########
+#####.........######
+######........######
+#....#........######
+#....#.............#
+##...#........######
+##...#........######
+##............######
+##...#.#....#.######
+##...#........######
+##.....#....#.######
+##...#........######
+##............######
+######...P....######
+#########..#########
+#########..#########
+####################

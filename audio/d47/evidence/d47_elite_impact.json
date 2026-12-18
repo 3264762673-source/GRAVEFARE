@@ -1,0 +1,144 @@
+{
+  "asset_id": "d47_elite_impact",
+  "status": "failed",
+  "provenance": {
+    "profile": "sa3/medium",
+    "task": "sfx",
+    "asset_id": "d47_elite_impact",
+    "sources": [
+      {
+        "path": "/Users/kl/Documents/类似doom/audio/d47/d47_elite_impact/runs/9d1aef9746/generated/sources.json",
+        "sha256": "a64c07c79d9babb2cb18be3aa409d9d6d1cbfa46eb11667b11e020f8144907e8"
+      }
+    ],
+    "generation": {
+      "model": "stable-audio-3-medium",
+      "requested_model": "stable-audio-3",
+      "variant": "medium",
+      "task": "sfx",
+      "cfg": 2.0,
+      "steps": 8,
+      "seed": 1,
+      "requested_seconds": 1.2,
+      "actual_seconds": 1.2,
+      "attempts": 1,
+      "prompt": "A short, heavy low-frequency impact: a wet armored body hit with a deep sub thump, tight close-mic attack, fast decay, no music, no voice",
+      "negative": null,
+      "warnings": [],
+      "provider_receipt": {
+        "requested_model": "medium",
+        "output_license": {
+          "status": "unknown"
+        },
+        "settings": {
+          "steps": 8,
+          "cfg": 2.0,
+          "seed": 1,
+          "seconds": 1.2,
+          "chunked_decode": null,
+          "sample_rate": null
+        },
+        "transport": "async",
+        "endpoint": "https://api-test.neon-arcade.ai/cowork-llm/skycowork_llm/v1/sa3",
+        "job_id": "job_38d3aca453fe75f8",
+        "model": "stable-audio-3-medium",
+        "status": "completed",
+        "original_audio": {
+          "path": "/Users/kl/Documents/类似doom/audio/d47/d47_elite_impact/runs/9d1aef9746/generated/source/d47_elite_impact/generation-r_v1_vgc/attempt-1.wav",
+          "sha256": "8adf1233a9d9d4f549337622772cb5cd04dbf7ab65a2b21d6dd269c8790ad49d"
+        },
+        "attempt_receipts": []
+      },
+      "original_audio": {
+        "path": "/Users/kl/Documents/类似doom/audio/d47/d47_elite_impact/runs/9d1aef9746/generated/source/d47_elite_impact/generation-r_v1_vgc/attempt-1.wav",
+        "sha256": "8adf1233a9d9d4f549337622772cb5cd04dbf7ab65a2b21d6dd269c8790ad49d"
+      },
+      "source_sha256": "01901793f52295f0120b1b987b801ba18e0d1191cd5947e6a9cf5792fc4ec624",
+      "output_license": {
+        "status": "unknown"
+      },
+      "profile": "sa3/medium",
+      "method": "canvas",
+      "canvas_seconds": 1.2,
+      "raw_sources": [
+        {
+          "name": "d47_elite_impact.wav",
+          "sha256": "01901793f52295f0120b1b987b801ba18e0d1191cd5947e6a9cf5792fc4ec624"
+        }
+      ]
+    },
+    "model": "stable-audio-3-medium",
+    "prompt": "A short, heavy low-frequency impact: a wet armored body hit with a deep sub thump, tight close-mic attack, fast decay, no music, no voice",
+    "negative": null,
+    "cfg": 2.0,
+    "steps": 8,
+    "seed": 1,
+    "provider_receipt": {
+      "requested_model": "medium",
+      "output_license": {
+        "status": "unknown"
+      },
+      "settings": {
+        "steps": 8,
+        "cfg": 2.0,
+        "seed": 1,
+        "seconds": 1.2,
+        "chunked_decode": null,
+        "sample_rate": null
+      },
+      "transport": "async",
+      "endpoint": "https://api-test.neon-arcade.ai/cowork-llm/skycowork_llm/v1/sa3",
+      "job_id": "job_38d3aca453fe75f8",
+      "model": "stable-audio-3-medium",
+      "status": "completed",
+      "original_audio": {
+        "path": "/Users/kl/Documents/类似doom/audio/d47/d47_elite_impact/runs/9d1aef9746/generated/source/d47_elite_impact/generation-r_v1_vgc/attempt-1.wav",
+        "sha256": "8adf1233a9d9d4f549337622772cb5cd04dbf7ab65a2b21d6dd269c8790ad49d"
+      },
+      "attempt_receipts": []
+    },
+    "source_sha256": "01901793f52295f0120b1b987b801ba18e0d1191cd5947e6a9cf5792fc4ec624",
+    "original_audio": {
+      "path": "/Users/kl/Documents/类似doom/audio/d47/d47_elite_impact/runs/9d1aef9746/generated/source/d47_elite_impact/generation-r_v1_vgc/attempt-1.wav",
+      "sha256": "8adf1233a9d9d4f549337622772cb5cd04dbf7ab65a2b21d6dd269c8790ad49d"
+    },
+    "job_id": "job_38d3aca453fe75f8",
+    "metadata_status": "recorded"
+  },
+  "output_license": {
+    "status": "unknown"
+  },
+  "generation": {
+    "ok": false,
+    "stage": "process",
+    "reason": "ffmpeg is required for convert",
+    "retryable": false,
+    "profile": "sa3/medium",
+    "task": "sfx",
+    "outputs": [],
+    "checks": [],
+    "warnings": [
+      "d47_elite_impact: no takes_prompt, fell back to canvas at 1.2s"
+    ],
+    "sources": {
+      "path": "/Users/kl/Documents/类似doom/audio/d47/d47_elite_impact/runs/9d1aef9746/generated/sources.json",
+      "sha256": "a64c07c79d9babb2cb18be3aa409d9d6d1cbfa46eb11667b11e020f8144907e8"
+    }
+  },
+  "generation_dir": "/Users/kl/Documents/类似doom/audio/d47/d47_elite_impact/runs/9d1aef9746/generated",
+  "candidate_path": null,
+  "candidate_sha256": null,
+  "failed_checks": [],
+  "returncode": 1,
+  "stdout": "  profile sa3/medium — task sfx, duration strategy 'takes'\n",
+  "stderr": "",
+  "final_path": null,
+  "sha256": null,
+  "objective_check": {
+    "ok": false,
+    "status": "not_run"
+  },
+  "listening_review": "not_run",
+  "runtime_check": "not_run",
+  "spec_sha256": "a65e8a27e13f0a59c1b949989b079d5b0ebb90009d14ea75127306f52106cdac"
+}

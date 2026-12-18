@@ -1,0 +1,9 @@
+[gd_scene load_steps=4 format=3]
+[ext_resource type="Script" path="box_backend.gd" id="1"]
+[ext_resource type="Script" path="box_geometry.gd" id="2"]
+[sub_resource type="Resource" id="geometry"]
+script = ExtResource("2")
+walls = Array[AABB]([AABB(20, 4, -12, 1, 4, 1)])
+[node name="CollisionBackend" type="Node"]
+script = ExtResource("1")
+geometry = SubResource("geometry")

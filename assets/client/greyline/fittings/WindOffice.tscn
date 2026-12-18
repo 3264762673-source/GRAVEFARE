@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/WindHall.tres" id="1_west"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/WindHatch.tres" id="2_latch"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/WindReservoir.tres" id="3_tower"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/WindRail.tres" id="4_rail"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/WindReturn.tres" id="5_east"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="6_livery"]
+
+[node name="WindOffice" type="Node3D"]
+
+[node name="WestCounter" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -22, 0, 26)
+mesh = ExtResource("1_west")
+material_override = ExtResource("6_livery")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 74.0
+visibility_range_end_margin = 4.0
+
+[node name="DropFlap" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -22, 0, 26)
+mesh = ExtResource("2_latch")
+material_override = ExtResource("6_livery")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 9.25
+visibility_range_end_margin = 0.85
+
+[node name="GasHolder" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -46, 0, 30.5)
+mesh = ExtResource("3_tower")
+material_override = ExtResource("6_livery")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 118.0
+visibility_range_end_margin = 5.0
+
+[node name="EastRail" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.6, 0, 26.2)
+mesh = ExtResource("4_rail")
+material_override = ExtResource("6_livery")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 17.5
+visibility_range_end_margin = 1.25
+
+[node name="PumpReturn" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 22, 0, 27.7)
+mesh = ExtResource("5_east")
+material_override = ExtResource("6_livery")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 74.0
+visibility_range_end_margin = 4.0

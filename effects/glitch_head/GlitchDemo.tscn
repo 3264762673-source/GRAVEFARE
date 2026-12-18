@@ -1,0 +1,176 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/glitch_head/glitch_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://effects/EffectsDirector.tscn" id="2_dir"]
+[ext_resource type="PackedScene" path="res://assets/models/ENM-SCROLLER-C1/ENM-SCROLLER-C1.tscn" id="3_sc1"]
+[ext_resource type="PackedScene" path="res://assets/models/ENM-SCROLLER-C2/ENM-SCROLLER-C2.tscn" id="4_sc2"]
+[ext_resource type="PackedScene" path="res://assets/models/ENM-KEYBOARD/ENM-KEYBOARD.tscn" id="5_kb"]
+[ext_resource type="PackedScene" path="res://assets/models/ENM-COLOSSUS/ENM-COLOSSUS.tscn" id="6_col"]
+[ext_resource type="PackedScene" path="res://effects/glitch_head/GlitchHead.tscn" id="7_head"]
+[ext_resource type="PackedScene" path="res://effects/glitch_head/ScreenGlitch.tscn" id="8_screen"]
+[ext_resource type="PackedScene" path="res://effects/glitch_head/GlitchShards.tscn" id="9_shards"]
+[ext_resource type="PackedScene" path="res://effects/overclock/OverclockScreen.tscn" id="10_oc"]
+[ext_resource type="PackedScene" path="res://effects/screen/ExecutionScreen.tscn" id="11_ex"]
+[ext_resource type="PackedScene" path="res://effects/screen/DamageScreen.tscn" id="12_dm"]
+
+[sub_resource type="Environment" id="Environment_demo"]
+background_mode = 1
+background_color = Color(0.0196078, 0.0470588, 0.0784314, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.34, 0.38, 0.5, 1)
+ambient_light_energy = 0.55
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.11, 0.105, 0.15, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.075, 0.13, 0.19, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="Mesh_floor"]
+material = SubResource("Mat_floor")
+size = Vector3(24, 0.2, 18)
+
+[sub_resource type="BoxMesh" id="Mesh_wall"]
+material = SubResource("Mat_wall")
+size = Vector3(24, 7, 0.4)
+
+[sub_resource type="StyleBoxFlat" id="Style_panel"]
+bg_color = Color(0.05, 0.08, 0.14, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.21, 0.91, 1, 1)
+
+[node name="GlitchDemo" type="Node3D"]
+script = ExtResource("1_demo")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_demo")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.990268, 0.139173, 0, -0.139173, 0.990268, 0, 2.0, 5.2)
+current = true
+fov = 70.0
+
+[node name="EffectsDirector" parent="." instance=ExtResource("2_dir")]
+
+[node name="Level" type="Node3D" parent="."]
+
+[node name="Floor" type="MeshInstance3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("Mesh_floor")
+
+[node name="BackWall" type="MeshInstance3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -4)
+mesh = SubResource("Mesh_wall")
+
+[node name="NeonCyan" type="OmniLight3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 3, 0.5)
+light_color = Color(0.29, 0.96, 1, 1)
+light_energy = 1.6
+omni_range = 9.0
+
+[node name="NeonMagenta" type="OmniLight3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 3, 0.5)
+light_color = Color(0.96, 0.24, 0.72, 1)
+light_energy = 1.6
+omni_range = 9.0
+
+[node name="Fill" type="OmniLight3D" parent="Level"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.2, 4)
+light_color = Color(0.75, 0.8, 1, 1)
+light_energy = 1.4
+omni_range = 12.0
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="ScrollerC1" type="Node3D" parent="Enemies" groups=["enemy"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.6, 0, 0)
+
+[node name="Model" parent="Enemies/ScrollerC1" instance=ExtResource("3_sc1")]
+
+[node name="GlitchHead" parent="Enemies/ScrollerC1/Model/Model/Armature/Skeleton3D/HeadAnchorAttach/HeadAnchor" instance=ExtResource("7_head")]
+
+[node name="ScrollerC2" type="Node3D" parent="Enemies" groups=["enemy"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.9, 0, 0)
+
+[node name="Model" parent="Enemies/ScrollerC2" instance=ExtResource("4_sc2")]
+
+[node name="GlitchHead" parent="Enemies/ScrollerC2/Model/Model/Armature/Skeleton3D/HeadAnchorAttach/HeadAnchor" instance=ExtResource("7_head")]
+
+[node name="KeyboardWarrior" type="Node3D" parent="Enemies" groups=["enemy"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.8, 0, 0)
+
+[node name="Model" parent="Enemies/KeyboardWarrior" instance=ExtResource("5_kb")]
+
+[node name="ScreenGlitch" parent="Enemies/KeyboardWarrior/Model/Model/Armature/Skeleton3D/HeadAttach/ScreenAnchor" instance=ExtResource("8_screen")]
+
+[node name="TrafficColossus" type="Node3D" parent="Enemies" groups=["enemy"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.0, 0, -1.6)
+
+[node name="Model" parent="Enemies/TrafficColossus" instance=ExtResource("6_col")]
+
+[node name="ScreenGlitch" parent="Enemies/TrafficColossus/Model/Model/Armature/Skeleton3D/HeadAttach/ScreenAnchor" instance=ExtResource("8_screen")]
+
+[node name="StressRow" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -2.5)
+
+[node name="GlitchShards" parent="." instance=ExtResource("9_shards")]
+
+[node name="OverclockScreen" parent="." instance=ExtResource("10_oc")]
+
+[node name="ExecutionScreen" parent="." instance=ExtResource("11_ex")]
+
+[node name="DamageScreen" parent="." instance=ExtResource("12_dm")]
+
+[node name="HudMock" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="Help" type="Label" parent="HudMock"]
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 1200.0
+offset_bottom = 40.0
+theme_override_colors/font_color = Color(0.8, 0.95, 1, 1)
+text = "help"
+
+[node name="Health" type="Label" parent="HudMock"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -70.0
+offset_right = 220.0
+offset_bottom = -20.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 36
+text = "HP 100"
+
+[node name="Ammo" type="Label" parent="HudMock"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -220.0
+offset_top = -70.0
+offset_right = -24.0
+offset_bottom = -20.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 2
+text = "17 / 51"
+
+[node name="Portrait" type="Panel" parent="HudMock"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -90.0
+offset_top = -170.0
+offset_right = 90.0
+theme_override_styles/panel = SubResource("Style_panel")

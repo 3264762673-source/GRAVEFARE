@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/v2/enemies/witch_bolt.gd" id="1_bolt"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_bolt"]
+radius = 0.12
+height = 0.24
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="Mat_bolt"]
+shading_mode = 0
+albedo_color = Color(0.85, 0.3, 1, 1)
+emission_enabled = true
+emission = Color(0.85, 0.3, 1, 1)
+emission_energy_multiplier = 3.0
+
+[node name="WitchBolt" type="Node3D"]
+script = ExtResource("1_bolt")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_bolt")
+material_override = SubResource("Mat_bolt")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+light_color = Color(0.85, 0.3, 1, 1)
+light_energy = 1.6
+omni_range = 3.0

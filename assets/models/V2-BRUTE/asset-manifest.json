@@ -1,0 +1,524 @@
+{
+  "asset_id": "V2-BRUTE",
+  "asset_kind": "npc",
+  "source": "generated",
+  "status": "validated",
+  "visual_review": "passed",
+  "local_path": "V2-BRUTE.glb",
+  "project_format": "glb",
+  "sha256": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+  "source_sha256": "56c8f58bd18aec921b4d6c78632c0a40cc517fc0833c46e940c06bb9252c6426",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "validated",
+    "path": "/Users/kl/Documents/类似doom/assets/models/V2-BRUTE/V2-BRUTE.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+    "visual_review": "passed",
+    "engine_check": {
+      "import": {
+        "status": "ok",
+        "duration_s": 5.71,
+        "queued_s": 0.0,
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "errors": [],
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261202-042629-import-639c/log.txt"
+      },
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 1.12,
+        "queued_s": 25.36,
+        "run_id": "20261202-042702-asset-7c5c",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261202-042702-asset-7c5c",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.10.4/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261202-042702-asset-7c5c/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/V2-BRUTE/V2-BRUTE.glb",
+    "godot_report": {
+      "asset_sha256": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261202-042702-asset-7c5c/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 1,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/V2-BRUTE/V2-BRUTE.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "V2-BRUTE.glb",
+  "candidate_sha256": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": "/Users/kl/Documents/类似doom/assets/models/V2-BRUTE/candidates/anim_a1/V2-BRUTE--74610d33",
+  "stages": [
+    {
+      "name": "skeleton",
+      "status": "validated",
+      "stage": "skeleton",
+      "provider": "meshy",
+      "output": "/Users/kl/Documents/类似doom/assets/models/V2-BRUTE/candidates/anim_a1/V2-BRUTE--74610d33/01a2333b-97b1-7591-a364-77b4ac13c89b_glb_textures_1024.skeleton.glb",
+      "skeleton_checks": "/Users/kl/Documents/类似doom/assets/models/V2-BRUTE/candidates/anim_a1/V2-BRUTE--74610d33/01a2333b-97b1-7591-a364-77b4ac13c89b_glb_textures_1024.skeleton.skeleton.json",
+      "task_id": "01a23341-46a0-77b0-ae06-3f1652cd2ec9",
+      "evidence": {
+        "stage": "rigging",
+        "status": "completed",
+        "provider": "meshy",
+        "task_id": "01a23341-46a0-77b0-ae06-3f1652cd2ec9",
+        "output": "/Users/kl/Documents/类似doom/assets/models/V2-BRUTE/candidates/rig_a1/01a2333b-97b1-7591-a364-77b4ac13c89b_glb_textures_1024.skeleton.glb",
+        "sha256": "56c8f58bd18aec921b4d6c78632c0a40cc517fc0833c46e940c06bb9252c6426",
+        "consumed_credits": 5,
+        "basic_animations": {
+          "running_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a23341-46a0-77b0-ae06-3f1652cd2ec9/objects/af6f0fbfcb23d267c77094acfe68cc759572b9926160087feec7d7408f283181.glb",
+          "running_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a23341-46a0-77b0-ae06-3f1652cd2ec9/objects/a7668bf1b9bae85d93b02c47242ef9fb394f9e3f36f8afd69506b5fd283a149b.fbx",
+          "running_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a23341-46a0-77b0-ae06-3f1652cd2ec9/objects/4d7cefe609bd3b9b753285fb23ca365ea6ac359362b78b678e7341f05aebe310.glb",
+          "walking_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a23341-46a0-77b0-ae06-3f1652cd2ec9/objects/8e422c244e1977b670b92cf061e5813236275550440039b16bedc030fe6d7a5f.glb",
+          "walking_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a23341-46a0-77b0-ae06-3f1652cd2ec9/objects/79c392c77ea80e6c978ef0f31a996e73d05ea42f3b8ded4e8c3febe78266d75a.fbx",
+          "walking_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a23341-46a0-77b0-ae06-3f1652cd2ec9/objects/9907c7dff22a8a4d70cb3837d17653dd72dc6d5a61d25ad0e3743e789694898a.glb"
+        },
+        "assets_id": "782ac332-0807-503d-8044-97698289a694",
+        "operation_id": "e7480621-a47a-42ff-aeae-8f3e12d6c48e",
+        "lifecycle_state": "rigging",
+        "state_version": 10,
+        "revision_id": "983a6ca1-8737-4600-a1e3-1304a07e0ba6",
+        "artifact_fingerprint": "56c8f58bd18aec921b4d6c78632c0a40cc517fc0833c46e940c06bb9252c6426"
+      },
+      "source_manifest": "/Users/kl/Documents/类似doom/docs/execution/D40-ASSET/brute/rig-manifest.json",
+      "reused": true
+    },
+    {
+      "name": "animation",
+      "status": "pending_review",
+      "output": "/Users/kl/Documents/类似doom/assets/models/V2-BRUTE/candidates/anim_a1/V2-BRUTE--74610d33/01a2333b-97b1-7591-a364-77b4ac13c89b_glb_textures_1024.skeleton.animation.glb",
+      "route": "meshy",
+      "provider": "meshy",
+      "task_id": "01a23343-210a-70f5-878c-305856ab0d1e",
+      "animation_id": null,
+      "evidence": {
+        "stage": "animation",
+        "status": "needs_review",
+        "provider": "meshy",
+        "task_id": "01a23343-210a-70f5-878c-305856ab0d1e",
+        "output": "/Users/kl/Documents/类似doom/assets/models/V2-BRUTE/candidates/anim_a1/V2-BRUTE--74610d33/01a2333b-97b1-7591-a364-77b4ac13c89b_glb_textures_1024.skeleton.animation.glb",
+        "sha256": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+        "consumed_credits": 30,
+        "assets_id": "782ac332-0807-503d-8044-97698289a694",
+        "operation_id": "0828c5e5-ae0f-44e5-9f13-50f5162d524a",
+        "lifecycle_state": "animating",
+        "state_version": 13,
+        "revision_id": "b855facc-81fb-4e3b-9dfe-0c7594d2b966",
+        "artifact_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+        "route": "meshy",
+        "rig_task_id": "01a23341-46a0-77b0-ae06-3f1652cd2ec9",
+        "requested_actions": {
+          "action_ids": [
+            89,
+            119,
+            526,
+            105,
+            99,
+            238,
+            512,
+            174,
+            7,
+            189
+          ]
+        },
+        "animation_checks": {
+          "path": "/Users/kl/Documents/类似doom/assets/models/V2-BRUTE/candidates/anim_a1/V2-BRUTE--74610d33/01a2333b-97b1-7591-a364-77b4ac13c89b_glb_textures_1024.skeleton.animation.glb",
+          "sha256": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+          "bytes": 1243128,
+          "check_scope": "container_metadata_only",
+          "nodes": 26,
+          "meshes": 1,
+          "primitives": 1,
+          "skins": [
+            {
+              "index": 0,
+              "name": "Armature",
+              "joint_count": 24,
+              "inverse_bind_accessor": 6
+            }
+          ],
+          "skinned_node_count": 1,
+          "animations": [
+            {
+              "index": 0,
+              "name": "Combat_Stance",
+              "channels": 72
+            },
+            {
+              "index": 1,
+              "name": "Slow_Orc_Walk",
+              "channels": 72
+            },
+            {
+              "index": 2,
+              "name": "Cautious_Crouch_Walk_Right",
+              "channels": 72
+            },
+            {
+              "index": 3,
+              "name": "Triple_Combo_Attack",
+              "channels": 72
+            },
+            {
+              "index": 4,
+              "name": "Reaping_Swing",
+              "channels": 72
+            },
+            {
+              "index": 5,
+              "name": "Axe_Spin_Attack",
+              "channels": 72
+            },
+            {
+              "index": 6,
+              "name": "Male_Head_Down_Charge",
+              "channels": 72
+            },
+            {
+              "index": 7,
+              "name": "Face_Punch_Reaction",
+              "channels": 72
+            },
+            {
+              "index": 8,
+              "name": "BeHit_FlyUp",
+              "channels": 72
+            },
+            {
+              "index": 9,
+              "name": "dying_backwards",
+              "channels": 72
+            }
+          ],
+          "primitives_with_joint_attributes": 1,
+          "primitives_with_weight_attributes": 1,
+          "rigged": true,
+          "unverified": [
+            "accessor_data",
+            "skin_weights",
+            "joint_references",
+            "bind_reconstruction",
+            "geometry",
+            "deformation",
+            "visual_quality",
+            "target_runtime"
+          ]
+        },
+        "action_correspondence": "unverified",
+        "semantic_review": "required"
+      },
+      "mechanical_review": null,
+      "semantic_review": "required",
+      "quality_notes": [],
+      "rig_task_id": "01a23341-46a0-77b0-ae06-3f1652cd2ec9",
+      "action_correspondence": "unverified",
+      "requested_actions": {
+        "action_ids": [
+          89,
+          119,
+          526,
+          105,
+          99,
+          238,
+          512,
+          174,
+          7,
+          189
+        ]
+      }
+    },
+    {
+      "name": "validate",
+      "status": "validated",
+      "machine_validation": "passed"
+    }
+  ],
+  "source_local_path": "/Users/kl/Documents/类似doom/assets/models/V2-BRUTE/candidates/anim_a1/V2-BRUTE--74610d33/01a2333b-97b1-7591-a364-77b4ac13c89b_glb_textures_1024.skeleton.glb",
+  "asset_directory": "/Users/kl/Documents/类似doom/assets/models/V2-BRUTE/candidates/anim_a1/V2-BRUTE--74610d33",
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      null,
+      2.6,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "needs_review",
+    "reason": "skinned_static_bounds_unreliable"
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.940374255180359,
+        -1.50182501101881e-07,
+        -0.352921813726425
+      ],
+      "size_m": [
+        1.8807487487793,
+        1.69999992847443,
+        0.705854296684265
+      ]
+    },
+    "size_m": [
+      1.8807487487793,
+      1.69999992847443,
+      0.705854296684265
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      1.19209289550781e-07,
+      0.849999785423279,
+      5.33461570739746e-06
+    ],
+    "origin_to_bottom_center_m": [
+      1.19209289550781e-07,
+      -1.50182501101881e-07,
+      5.33461570739746e-06
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/V2-BRUTE/V2-BRUTE.glb": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+      "res://assets/models/V2-BRUTE/V2-BRUTE.glb.import": "840425619cfccc3f0557cd4fcb9c05e79917db8492512bc3064ca1b3da24d4bd",
+      "res://assets/models/V2-BRUTE/V2-BRUTE_Material_0_baseColor.jpg": "61fee5460851746e186de8582b53c7908af127bc11a233f70eebb750d52a83c5",
+      "res://assets/models/V2-BRUTE/V2-BRUTE_Material_0_baseColor.jpg.import": "9346c7abba35c90638a2698d1f7222723fda2fd07ac3fab5363ae5fb657a6f63"
+    },
+    "asset_sha256": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+    "resource_path": "res://assets/models/V2-BRUTE/V2-BRUTE.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": [
+      {
+        "node_path": "AnimationPlayer",
+        "animations": [
+          {
+            "name": "Axe_Spin_Attack",
+            "length_s": 2.5,
+            "loop_mode": "none"
+          },
+          {
+            "name": "BeHit_FlyUp",
+            "length_s": 1.5,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Cautious_Crouch_Walk_Right",
+            "length_s": 1.26666665077209,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Combat_Stance",
+            "length_s": 1.66666662693024,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Face_Punch_Reaction",
+            "length_s": 2.83333325386047,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Male_Head_Down_Charge",
+            "length_s": 0.5,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Reaping_Swing",
+            "length_s": 5.90000009536743,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Slow_Orc_Walk",
+            "length_s": 5.5,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Triple_Combo_Attack",
+            "length_s": 4.33333349227905,
+            "loop_mode": "none"
+          },
+          {
+            "name": "dying_backwards",
+            "length_s": 2.20000004768372,
+            "loop_mode": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "assets_id": "782ac332-0807-503d-8044-97698289a694",
+  "revision_id": "b855facc-81fb-4e3b-9dfe-0c7594d2b966",
+  "artifact_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+  "asset_origin": "generated",
+  "operation_id": "89b9b604-10fd-47a4-b49d-eef043e7182d",
+  "lifecycle_state": "pending_review",
+  "state_version": 14,
+  "source_receipt": {
+    "artifact_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+    "source_sha256": "56c8f58bd18aec921b4d6c78632c0a40cc517fc0833c46e940c06bb9252c6426"
+  },
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+      "evidence": "V2-BRUTE.lineage.technical-review.json",
+      "evidence_sha256": "1bf518779e08cb76200dd0ef9334cd73a2ad3b1c1ee749493064f9e8819deb00",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+      "evidence": "../../../docs/execution/D40-ASSET/brute/wrapper_v1/family_rest.png",
+      "evidence_sha256": "4ae17a015bb50d3b150041d3a350f941b12867d4c78926d1ef25f109cfc0238e",
+      "reason": "Meshy T2.5 two-view review (shots_v1 front/back plus side/3-4) and family render: same xeno family (dark maroon chitin, exposed red flesh, ivory spike crown, scythe bone blades, digitigrade 3-claw feet), rest height 1.53x V2-XENO (2.60 vs 1.70 m); thick layered dorsal carapace and stacked chest bands visible from the front; long bone blade on each forearm; no emblem, no human face. Minor: red eyes are small/dim at distance, blades read slightly curved rather than straight."
+    },
+    "animation:idle": {
+      "decision": "passed",
+      "artifact_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+      "evidence": "../../../docs/execution/D40-ASSET/brute/wrapper_v1/strip_idle.png",
+      "evidence_sha256": "e8929ce14b245a1c73d51dc1fe82de67a8daf9563d167ebc9a79a0ee7c5543d6",
+      "reason": "Combat_Stance: hunched guard with blades held forward, small breathing sway; loops (1.67 s). Wrapper alias(es): idle in v2_brute_anims.tres."
+    },
+    "animation:walk": {
+      "decision": "passed",
+      "artifact_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+      "evidence": "../../../docs/execution/D40-ASSET/brute/wrapper_v1/strip_walk.png",
+      "evidence_sha256": "39e8468246baf2860b4e22c7524960ae417dc08a87c183f23b2222ddfd8eea89",
+      "reason": "Slow_Orc_Walk: heavy lumbering stomp with side sway; loop 5.5 s; natural foot speed ~0.43 m/s (game moves 4.0 m/s, needs speed_scale or walk_strafe). Wrapper alias(es): walk, walk_strafe in v2_brute_anims.tres."
+    },
+    "animation:attack_combo": {
+      "decision": "passed",
+      "artifact_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+      "evidence": "../../../docs/execution/D40-ASSET/brute/wrapper_v1/strip_attack_combo.png",
+      "evidence_sha256": "fe61b5a21eb4903fac0d0cb608e25a6326a1d8eca9324dc6fa863ff769d560ed",
+      "reason": "Triple_Combo_Attack retimed to 2.0 s: two quick blade strikes (src 0.2-1.6 s), 0.25 s hold at the raised third strike (1.25-1.5 s), heavy third strike 1.5-2.0 s. Note: source third strike is a forward lunge-slash rather than an overhead two-handed chop. Wrapper alias(es): attack_combo in v2_brute_anims.tres."
+    },
+    "animation:attack_sweep": {
+      "decision": "passed",
+      "artifact_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+      "evidence": "../../../docs/execution/D40-ASSET/brute/wrapper_v1/strip_attack_sweep.png",
+      "evidence_sha256": "09cc530dbab3b4ae471050e751a68a8a91530f3320d5954aea260ae5d3f448b9",
+      "reason": "Reaping_Swing 0.6-2.4 s -> 1.3 s: crouched pull-back/rise 0-0.65 s, wide horizontal blade sweep 0.65-0.95 s, follow-through. Wrapper alias(es): attack_sweep in v2_brute_anims.tres."
+    },
+    "animation:attack_charge": {
+      "decision": "passed",
+      "artifact_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+      "evidence": "../../../docs/execution/D40-ASSET/brute/wrapper_v1/strip_attack_charge.png",
+      "evidence_sha256": "c7d66033ea5e0a0ff9ec47b8ae64264aaf5e27b5dd79878428ab8de05c95a974",
+      "reason": "Male_Head_Down_Charge: head-down charge run loop (0.5 s); travel by game code. Wrapper alias(es): attack_charge in v2_brute_anims.tres."
+    },
+    "animation:stagger": {
+      "decision": "passed",
+      "artifact_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+      "evidence": "../../../docs/execution/D40-ASSET/brute/wrapper_v1/strip_stagger.png",
+      "evidence_sha256": "0cc854e38e03da04e55a6e349dc29e3b714748e539ba89b340be83a980d5374f",
+      "reason": "Face_Punch_Reaction 0.5-2.6 s -> 1.1 s: recoil back/twist and recover to guard. Wrapper alias(es): stagger in v2_brute_anims.tres."
+    },
+    "animation:executed": {
+      "decision": "passed",
+      "artifact_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+      "evidence": "../../../docs/execution/D40-ASSET/brute/wrapper_v1/strip_executed.png",
+      "evidence_sha256": "234f34be24a4c0d5cc7239ad365682b240daa08a2f7b7e7e545a0521e0599db0",
+      "reason": "BeHit_FlyUp 1.5 s: launched upward, falls flat by ~0.8 s, lies still (reads as the uppercut launch then ground). Wrapper alias(es): executed in v2_brute_anims.tres."
+    },
+    "animation:death": {
+      "decision": "passed",
+      "artifact_fingerprint": "32441b970fea2d48d0efaf965bca4d4b551628374fe653cc5bb8fcab1307a042",
+      "evidence": "../../../docs/execution/D40-ASSET/brute/wrapper_v1/strip_death.png",
+      "evidence_sha256": "11bf4d48a8efd9a5bc1f466c389562d93eb40315c8f8516ace76de8561a2b486",
+      "reason": "dying_backwards 2.2 s: collapses backward to the floor. Wrapper alias(es): death in v2_brute_anims.tres."
+    }
+  },
+  "remaining_work": []
+}

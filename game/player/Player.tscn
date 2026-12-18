@@ -1,0 +1,80 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://game/player/fps_player.gd" id="1_player"]
+[ext_resource type="Script" path="res://game/player/fps_camera.gd" id="2_camera"]
+[ext_resource type="Script" path="res://game/player/desktop_input.gd" id="3_input"]
+[ext_resource type="Script" path="res://game/player/view_model.gd" id="4_view"]
+[ext_resource type="Script" path="res://game/player/weapon_system.gd" id="5_weapons"]
+[ext_resource type="Resource" path="res://game/data/weapons/axe.tres" id="6_axe"]
+[ext_resource type="Resource" path="res://game/data/weapons/glock17.tres" id="7_glock"]
+[ext_resource type="Resource" path="res://game/data/weapons/ak74n.tres" id="8_ak"]
+[ext_resource type="Resource" path="res://game/data/weapons/mp133.tres" id="9_mp"]
+[ext_resource type="Resource" path="res://game/data/weapons/laser_axe.tres" id="10_laser"]
+[ext_resource type="Resource" path="res://game/data/weapons/kick.tres" id="11_kick"]
+[ext_resource type="PackedScene" path="res://game/player/OccultSystem.tscn" id="12_occult"]
+[ext_resource type="Resource" path="res://game/data/weapons/revolver.tres" id="r_rev"]
+[ext_resource type="Resource" path="res://game/data/weapons/dbs.tres" id="r_dbs"]
+[ext_resource type="Resource" path="res://game/data/weapons/chaingun.tres" id="r_chain"]
+[ext_resource type="Resource" path="res://game/data/weapons/plasma.tres" id="r_plasma"]
+[ext_resource type="Resource" path="res://game/data/weapons/rail.tres" id="r_rail"]
+[ext_resource type="Resource" path="res://game/data/weapons/rocket.tres" id="r_rocket"]
+[ext_resource type="Resource" path="res://game/data/weapons/grenade.tres" id="r_grenade"]
+[ext_resource type="Resource" path="res://game/data/weapons/chainsaw.tres" id="r_saw"]
+[ext_resource type="Script" path="res://game/player/flow_system.gd" id="20_flow"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.4
+height = 1.8
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+floor_snap_length = 0.3
+script = ExtResource("1_player")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+
+[node name="Camera" type="Camera3D" parent="Head"]
+near = 0.03
+far = 120.0
+fov = 70.0
+script = ExtResource("2_camera")
+
+[node name="ViewModel" type="Node3D" parent="Head/Camera"]
+script = ExtResource("4_view")
+
+[node name="ViewFill" type="OmniLight3D" parent="Head/Camera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.25, 0.1)
+light_color = Color(0.55, 0.85, 1, 1)
+light_energy = 1.1
+light_cull_mask = 4294967294
+omni_range = 1.6
+omni_attenuation = 1.4
+
+[node name="ViewRim" type="OmniLight3D" parent="Head/Camera"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.1, -0.5)
+light_color = Color(1, 0.35, 0.85, 1)
+light_energy = 0.6
+light_cull_mask = 4294967294
+omni_range = 1.4
+omni_attenuation = 1.4
+
+[node name="Weapons" type="Node" parent="."]
+script = ExtResource("5_weapons")
+loadout = Array[Resource]([ExtResource("6_axe"), ExtResource("7_glock")])
+catalog = Array[Resource]([ExtResource("6_axe"), ExtResource("7_glock"), ExtResource("9_mp"), ExtResource("8_ak"), ExtResource("r_rev"), ExtResource("r_dbs"), ExtResource("r_chain"), ExtResource("r_plasma"), ExtResource("r_rail"), ExtResource("r_rocket"), ExtResource("r_grenade"), ExtResource("r_saw")])
+overclock_melee = ExtResource("10_laser")
+kick_data = ExtResource("11_kick")
+
+[node name="DesktopInput" type="Node" parent="."]
+script = ExtResource("3_input")
+
+[node name="Occult" parent="." instance=ExtResource("12_occult")]
+
+[node name="Flow" type="Node" parent="."]
+script = ExtResource("20_flow")

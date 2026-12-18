@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/seven_contact/shadow.gd" id="1_contact"]
+[ext_resource type="Texture2D" path="res://effects/seven_contact/SpanwatchShade.res" id="2_bake"]
+[ext_resource type="Shader" path="res://effects/seven_contact/enamel.gdshader" id="3_finish"]
+
+[ext_resource type="ShaderMaterial" path="res://game/seven/helm/Porcelain.tres" id="4_base"]
+
+[sub_resource type="ShaderMaterial" id="Contact"]
+shader = ExtResource("3_finish")
+shader_parameter/contact = ExtResource("2_bake")
+shader_parameter/strength = 0.86
+
+[node name="Contact" type="Node3D"]
+script = ExtResource("1_contact")
+enamel = SubResource("Contact")
+basecoat = ExtResource("4_base")

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="enamel"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/BrakeCase.tres" id="door"]
+
+[node name="BrakeCase" type="Node3D"]
+position = Vector3(-18, 5.975, -22)
+
+[node name="Drums" type="MeshInstance3D" parent="."]
+material_override = ExtResource("enamel")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 10.0
+visibility_range_end_margin = 1.14
+mesh = ExtResource("door")

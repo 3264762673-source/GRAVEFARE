@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/seven/dialogue/RadioStrip.tscn" id="1_radio"]
+
+[node name="HudLayer" type="CanvasLayer"]
+
+[node name="Film" type="Control" parent="."]
+offset_right = 1600.0
+offset_bottom = 900.0
+
+[node name="Shade" type="TextureRect" parent="Film"]
+
+[node name="Time" type="ColorRect" parent="Film"]
+
+[node name="Caption" type="VBoxContainer" parent="Film"]
+
+[node name="Index" type="Label" parent="Film/Caption"]
+
+[node name="Rule" type="Control" parent="Film/Caption"]
+
+[node name="Name" type="Label" parent="Film/Caption"]
+
+[node name="Line" type="Label" parent="Film/Caption"]
+
+[node name="Skip" type="Button" parent="Film"]
+focus_mode = 0
+
+[node name="Radio" parent="Film" instance=ExtResource("1_radio")]

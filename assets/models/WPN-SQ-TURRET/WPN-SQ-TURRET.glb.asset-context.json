@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "aacbe7f5-0e40-550e-9135-bdb8f9e1cee6",
+  "asset_id": "WPN-SQ-TURRET",
+  "output": "/Users/kl/Documents/类似doom/assets/models/WPN-SQ-TURRET/WPN-SQ-TURRET.glb",
+  "base_revision": "36b6b829-9e69-4de6-8207-2dd80014465f",
+  "input_fingerprint": "199ffe1e3fd1a33866a94c24c293154bebbe89432c3b5bf5770e6bf6267a0e30",
+  "asset_origin": "generated",
+  "state_version": 3,
+  "active_operation": null,
+  "binding_id": "6a9dc594-7d12-4a5b-85b6-9782993d8596"
+}

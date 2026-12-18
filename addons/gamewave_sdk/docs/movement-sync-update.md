@@ -1,0 +1,46 @@
+# Update movement synchronization
+
+Choose the migration by the integration your game currently uses. Updating the
+SDK does not migrate game-owned scenes, scripts, controls or saved schemas.
+
+## Games using the removed Character API
+
+**Breaking migration:** the former GWCharacter, GWCharacterBody,
+GWTypedCharacter and CharacterControls are removed, with no compatibility wrapper.
+The 0.19.9 copy of this page incorrectly said that a GWCharacter subclass needed
+no motor rewrite. Do not follow that advice or retain references to those scripts.
+
+Follow [Migrate a legacy Character game](character.md#migrate-a-legacy-character-game)
+for the authoritative migration checklist and the maintained runnable example.
+Migrate the Player scene, model and controls together. Changing the movement mode
+or renaming the base class alone does not migrate the game. Do not add legacy
+`_move_*` callbacks to an EntitySync Player.
+
+For a new or already composed Player, use [the Player guide](character.md) and
+[First 3D game](first-3d-game.md). The current setup tool selects typed rollback;
+it does not accept a `--mode` argument. Use the setup command from the guide shipped
+with the installed SDK, not one copied from an older release.
+
+## Independent legacy MoveSync integrations
+
+A game-owned node that implements the legacy `_move_*` callbacks without
+inheriting the removed Character classes is a different integration. The Character
+removal does not by itself require that node to become a composed Player.
+
+Use the [MoveSync reference](../move_sync/README.md) for its mode settings,
+snapshot-prediction deprecation, state/input declarations and
+[replay checks](../move_sync/README.md#replay-checks). Those checks inspect legacy
+callbacks; passing them does not validate a composed Player's typed model or
+repair missing Character scripts. Keep one movement owner for each entity.
+
+## Update both endpoints
+
+Keep the previous SDK lock and game revision together until the migration is
+verified. Build client and server from the same updated project and SDK; mixing
+synchronization schemas can fail with `SYNC_SCHEMA_MISMATCH`.
+
+Review the project's copied `AGENTS.md` against the installed
+`addons/gamewave_sdk/.templates/godot-session/AGENTS.md`. SDK updates do not
+replace the game's copy. Apply relevant integration changes without overwriting
+game-specific rules. Follow the migration checklist's import, movement and export
+checks before publishing both endpoints together.

@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/seven/harness/hand_act.gd" id="1_act"]
+[ext_resource type="PackedScene" path="res://game/seven/harness/HandRig.tscn" id="2_glove"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SeventhHarness/ReachBody.res" id="3_body"]
+[ext_resource type="ArrayMesh" path="res://assets/models/Spanwatch/ReachFittings.res" id="4_gear"]
+
+[node name="HandAct" type="Node3D"]
+visible = false
+script = ExtResource("1_act")
+reach_body = ExtResource("3_body")
+reach_fittings = ExtResource("4_gear")
+
+[node name="Wrist" type="BoneAttachment3D" parent="."]
+bone_name = "LeftHand"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Fingers" parent="Wrist" instance=ExtResource("2_glove")]
+
+[node name="Fare" type="MeshInstance3D" parent="Wrist"]
+visible = false
+cast_shadow = 0
+gi_mode = 0
+extra_cull_margin = 0.03

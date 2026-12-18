@@ -1,0 +1,120 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://effects/d54/blood_contact.gd" id="1_script"]
+[ext_resource type="Material" path="res://effects/d54/materials/blood_splash_seq.tres" id="2_seq"]
+[ext_resource type="Material" path="res://effects/d54/materials/blood_splash_var.tres" id="3_var"]
+[ext_resource type="Material" path="res://effects/d54/materials/blood_drops.tres" id="4_drops"]
+[ext_resource type="Material" path="res://effects/d54/materials/blood_mist.tres" id="5_mist"]
+
+[sub_resource type="QuadMesh" id="Quad_axial"]
+material = ExtResource("2_seq")
+size = Vector2(1, 0.6)
+center_offset = Vector3(0.5, 0, 0)
+
+[sub_resource type="QuadMesh" id="Quad_burst"]
+material = ExtResource("3_var")
+
+[sub_resource type="QuadMesh" id="Quad_drop"]
+material = ExtResource("4_drops")
+size = Vector2(1, 0.5)
+center_offset = Vector3(0.5, 0, 0)
+
+[sub_resource type="QuadMesh" id="Quad_mist"]
+material = ExtResource("5_mist")
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.55), 0.0, 1.6, 0, 0, Vector2(0.45, 1), 0.0, 0.0, 0, 0, Vector2(1, 1.08), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Curve" id="Curve_drop"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.7), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="BloodContact" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Spray" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 2.0
+emitting = false
+amount = 3
+lifetime = 0.24
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+mesh = SubResource("Quad_axial")
+direction = Vector3(0, 0, -1)
+spread = 16.0
+gravity = Vector3(0, -1.5, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.5
+particle_flag_align_y = true
+scale_amount_min = 0.28
+scale_amount_max = 0.42
+scale_amount_curve = SubResource("Curve_grow")
+
+[node name="Burst" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 2.0
+emitting = false
+amount = 1
+lifetime = 0.16
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+mesh = SubResource("Quad_burst")
+direction = Vector3(0, 0, -1)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+angle_max = 360.0
+scale_amount_min = 0.16
+scale_amount_max = 0.22
+scale_amount_curve = SubResource("Curve_grow")
+
+[node name="Droplets" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 2.0
+emitting = false
+amount = 14
+lifetime = 0.6
+one_shot = true
+explosiveness = 0.92
+randomness = 0.4
+lifetime_randomness = 0.35
+local_coords = false
+mesh = SubResource("Quad_drop")
+direction = Vector3(0, 0, -1)
+spread = 34.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 2.2
+initial_velocity_max = 4.6
+damping_min = 0.4
+damping_max = 1.2
+particle_flag_align_y = true
+scale_amount_min = 0.035
+scale_amount_max = 0.07
+scale_amount_curve = SubResource("Curve_drop")
+
+[node name="Mist" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 2.0
+emitting = false
+amount = 2
+lifetime = 0.32
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+mesh = SubResource("Quad_mist")
+direction = Vector3(0, 0, -1)
+spread = 25.0
+gravity = Vector3(0, -0.4, 0)
+initial_velocity_min = 0.3
+initial_velocity_max = 0.7
+damping_min = 1.0
+damping_max = 2.0
+angle_max = 360.0
+scale_amount_min = 0.18
+scale_amount_max = 0.3
+scale_amount_curve = SubResource("Curve_grow")

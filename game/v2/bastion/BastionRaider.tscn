@@ -1,0 +1,7 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://game/v2/enemies/Xeno.tscn" id="1_xeno"]
+[ext_resource type="Script" path="res://game/v2/bastion/bastion_raider.gd" id="2_raider"]
+
+[node name="BastionRaider" instance=ExtResource("1_xeno")]
+script = ExtResource("2_raider")

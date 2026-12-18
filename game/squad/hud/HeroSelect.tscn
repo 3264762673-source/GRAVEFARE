@@ -1,0 +1,316 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://game/squad/hud/hero_select.gd" id="1_select"]
+[ext_resource type="Resource" path="res://game/squad/data/heroes/root.tres" id="2_root"]
+[ext_resource type="Resource" path="res://game/squad/data/heroes/sudo.tres" id="3_sudo"]
+[ext_resource type="Resource" path="res://game/squad/data/heroes/daemon.tres" id="4_daemon"]
+[ext_resource type="Resource" path="res://game/squad/data/heroes/patch.tres" id="5_patch"]
+[ext_resource type="Texture2D" path="res://assets/portraits/root/idle.png" id="6_root_art"]
+[ext_resource type="Texture2D" path="res://assets/portraits/sudo/idle.png" id="7_sudo_art"]
+
+[node name="HeroSelect" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_select")
+hero_data = {&"daemon": ExtResource("4_daemon"), &"patch": ExtResource("5_patch"), &"root": ExtResource("2_root"), &"sudo": ExtResource("3_sudo")}
+portraits = {&"root": ExtResource("6_root_art"), &"sudo": ExtResource("7_sudo_art")}
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.07, 0.05, 0.14, 0.92)
+
+[node name="Layout" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = 28.0
+offset_right = -48.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Title"
+horizontal_alignment = 1
+
+[node name="Cards" type="HBoxContainer" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Card_root" type="Button" parent="Layout/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+
+[node name="Box" type="VBoxContainer" parent="Layout/Cards/Card_root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Art" type="Control" parent="Layout/Cards/Card_root/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="ColorBlock" type="ColorRect" parent="Layout/Cards/Card_root/Box/Art"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Portrait" type="TextureRect" parent="Layout/Cards/Card_root/Box/Art"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Name" type="Label" parent="Layout/Cards/Card_root/Box"]
+layout_mode = 2
+theme_type_variation = &"Accent"
+horizontal_alignment = 1
+
+[node name="Class" type="Label" parent="Layout/Cards/Card_root/Box"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+horizontal_alignment = 1
+
+[node name="Card_sudo" type="Button" parent="Layout/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+
+[node name="Box" type="VBoxContainer" parent="Layout/Cards/Card_sudo"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Art" type="Control" parent="Layout/Cards/Card_sudo/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="ColorBlock" type="ColorRect" parent="Layout/Cards/Card_sudo/Box/Art"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Portrait" type="TextureRect" parent="Layout/Cards/Card_sudo/Box/Art"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Name" type="Label" parent="Layout/Cards/Card_sudo/Box"]
+layout_mode = 2
+theme_type_variation = &"Accent"
+horizontal_alignment = 1
+
+[node name="Class" type="Label" parent="Layout/Cards/Card_sudo/Box"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+horizontal_alignment = 1
+
+[node name="Card_daemon" type="Button" parent="Layout/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+
+[node name="Box" type="VBoxContainer" parent="Layout/Cards/Card_daemon"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Art" type="Control" parent="Layout/Cards/Card_daemon/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="ColorBlock" type="ColorRect" parent="Layout/Cards/Card_daemon/Box/Art"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Portrait" type="TextureRect" parent="Layout/Cards/Card_daemon/Box/Art"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Name" type="Label" parent="Layout/Cards/Card_daemon/Box"]
+layout_mode = 2
+theme_type_variation = &"Accent"
+horizontal_alignment = 1
+
+[node name="Class" type="Label" parent="Layout/Cards/Card_daemon/Box"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+horizontal_alignment = 1
+
+[node name="Card_patch" type="Button" parent="Layout/Cards"]
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+
+[node name="Box" type="VBoxContainer" parent="Layout/Cards/Card_patch"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Art" type="Control" parent="Layout/Cards/Card_patch/Box"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="ColorBlock" type="ColorRect" parent="Layout/Cards/Card_patch/Box/Art"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Portrait" type="TextureRect" parent="Layout/Cards/Card_patch/Box/Art"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Name" type="Label" parent="Layout/Cards/Card_patch/Box"]
+layout_mode = 2
+theme_type_variation = &"Accent"
+horizontal_alignment = 1
+
+[node name="Class" type="Label" parent="Layout/Cards/Card_patch/Box"]
+layout_mode = 2
+theme_type_variation = &"Caption"
+horizontal_alignment = 1
+
+[node name="Detail" type="Label" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="DifficultyRow" type="HBoxContainer" parent="Layout"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Diff_casual" type="Button" parent="Layout/DifficultyRow"]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+toggle_mode = true
+
+[node name="Diff_standard" type="Button" parent="Layout/DifficultyRow"]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+toggle_mode = true
+
+[node name="Diff_hardcore" type="Button" parent="Layout/DifficultyRow"]
+custom_minimum_size = Vector2(150, 48)
+layout_mode = 2
+toggle_mode = true
+
+[node name="MateRow" type="HBoxContainer" parent="Layout"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Mate1" type="Button" parent="Layout/MateRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 48)
+layout_mode = 2
+
+[node name="Mate2" type="Button" parent="Layout/MateRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 48)
+layout_mode = 2
+
+[node name="StartButton" type="Button" parent="Layout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_type_variation = &"PrimaryButton"

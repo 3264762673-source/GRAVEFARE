@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/MailDie.tres" id="1_parts"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="2_glaze"]
+
+[node name="Ferrule" type="MeshInstance3D" groups=["scene_surface"]]
+mesh = ExtResource("1_parts")
+material_override = ExtResource("2_glaze")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 11.5
+visibility_range_end_margin = 1.5

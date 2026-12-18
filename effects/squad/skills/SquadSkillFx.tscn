@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://effects/squad/skills/squad_skill_fx.gd" id="1_fx"]
+[ext_resource type="PackedScene" path="res://effects/squad/fx/FxScreen.tscn" id="2_scr"]
+
+[node name="SquadSkillFx" type="Node3D"]
+script = ExtResource("1_fx")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Screen" parent="." instance=ExtResource("2_scr")]

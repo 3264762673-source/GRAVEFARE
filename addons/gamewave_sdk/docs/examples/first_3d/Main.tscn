@@ -1,0 +1,49 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="main.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(80, 1, 80)
+[sub_resource type="StandardMaterial3D" id="FloorMaterial"]
+albedo_color = Color(0.462745, 0.717647, 0.631373, 1)
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMaterial")
+size = Vector3(80, 1, 80)
+[sub_resource type="Environment" id="Sky"]
+background_mode = 1
+background_color = Color(0.72549, 0.839216, 0.917647, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.5
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(1, 0.827451, 0.356863, 1)
+[sub_resource type="SphereMesh" id="Coin"]
+material = SubResource("Gold")
+radius = 0.5
+height = 1.0
+[sub_resource type="BoxShape3D" id="WallShape"]
+size = Vector3(8, 5, 0.5)
+[sub_resource type="BoxMesh" id="WallMesh"]
+size = Vector3(8, 5, 0.5)
+
+[node name="First3D" type="Node3D"]
+script = ExtResource("1")
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-55, -30, 0)
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Sky")
+[node name="GoldMarker" type="MeshInstance3D" parent="."]
+position = Vector3(6, 1, 0)
+mesh = SubResource("Coin")
+[node name="CameraTestWall" type="StaticBody3D" parent="."]
+position = Vector3(-10, 2.5, 5)
+[node name="CollisionShape3D" type="CollisionShape3D" parent="CameraTestWall"]
+shape = SubResource("WallShape")
+[node name="Mesh" type="MeshInstance3D" parent="CameraTestWall"]
+mesh = SubResource("WallMesh")

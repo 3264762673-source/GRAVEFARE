@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/seven/quay/quay.gd" id="1_set"]
+[ext_resource type="Shader" path="res://game/seven/quay/channel_iron.gdshader" id="2_wet"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SeventhQuay/SolePlates.res" id="3_plates"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SeventhQuay/Conduit.res" id="4_rail"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SeventhQuay/Relay.res" id="5_relay"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SeventhQuay/Semaphore.res" id="6_arm"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SeventhQuay/Sheave.res" id="7_drive"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SeventhQuay/Suspension.res" id="8_stay"]
+[ext_resource type="Shader" path="res://game/seven/quay/glass.gdshader" id="9_glow"]
+
+[sub_resource type="ShaderMaterial" id="Scatter"]
+resource_local_to_scene = true
+shader = ExtResource("9_glow")
+
+[sub_resource type="QuadMesh" id="Lustre"]
+size = Vector2(0.865, 0.795)
+
+[sub_resource type="ShaderMaterial" id="Walk"]
+resource_local_to_scene = true
+shader = ExtResource("2_wet")
+
+[node name="MaintenanceWalk" type="Node3D"]
+script = ExtResource("1_set")
+
+[node name="SolePlates" type="MeshInstance3D" parent="."]
+material_override = SubResource("Walk")
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("3_plates")
+
+[node name="Port" type="MeshInstance3D" parent="."]
+position = Vector3(1.77, 0, 0)
+material_override = SubResource("Walk")
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("4_rail")
+
+[node name="Starboard" type="MeshInstance3D" parent="."]
+position = Vector3(-1.77, 0, 0)
+material_override = SubResource("Walk")
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("4_rail")
+
+[node name="Keeper" type="MeshInstance3D" parent="."]
+position = Vector3(1.77, 1.82, 1.26)
+material_override = SubResource("Walk")
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("5_relay")
+
+[node name="Semaphore" type="MeshInstance3D" parent="Keeper"]
+rotation = Vector3(0, 0, -0.205)
+material_override = SubResource("Walk")
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("6_arm")
+
+[node name="Glass" type="MeshInstance3D" parent="Keeper"]
+position = Vector3(0, 0, -0.248)
+rotation = Vector3(0, 3.141593, 0)
+material_override = SubResource("Scatter")
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Lustre")
+
+[node name="Suspension" type="MeshInstance3D" parent="."]
+material_override = SubResource("Walk")
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("8_stay")
+
+[node name="Sheave" type="MeshInstance3D" parent="."]
+position = Vector3(-2.48, 1.18, 1.477)
+rotation = Vector3(0, 0, -0.73)
+material_override = SubResource("Walk")
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("7_drive")

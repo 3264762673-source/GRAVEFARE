@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/V2-WINGED/parts/body.res" id="1_p3m5p"]
+[ext_resource type="ArrayMesh" path="res://assets/models/V2-WINGED/parts/wing_l.res" id="2_nuj0b"]
+[ext_resource type="ArrayMesh" path="res://assets/models/V2-WINGED/parts/wing_r.res" id="3_tegia"]
+
+[node name="V2Winged" type="Node3D" unique_id=1012353004]
+
+[node name="Model" type="Node3D" parent="." unique_id=246228257]
+transform = Transform3D(-2.5090377, 0, -2.1934704e-07, 0, 2.5090377, 0, 2.1934704e-07, 0, -2.5090377, -3.2134181e-10, -0.00061222154, -0.003675722)
+
+[node name="Body" type="MeshInstance3D" parent="Model" unique_id=1397214906]
+mesh = ExtResource("1_p3m5p")
+
+[node name="WingL" type="Node3D" parent="Model" unique_id=62643935]
+transform = Transform3D(1, 0, 0, 0, 0.90526587, 0.4248455, 0, -0.4248455, 0.90526587, 0.062, -0.010254, 0.164307)
+
+[node name="Flap" type="Node3D" parent="Model/WingL" unique_id=2136416981]
+
+[node name="Mesh" type="MeshInstance3D" parent="Model/WingL/Flap" unique_id=1047966466]
+mesh = ExtResource("2_nuj0b")
+
+[node name="WingR" type="Node3D" parent="Model" unique_id=1126481596]
+transform = Transform3D(-1, 0, 0, 0, 0.9041596, -0.42719483, 0, -0.42719483, -0.9041596, -0.062, -0.010254, 0.164307)
+
+[node name="Flap" type="Node3D" parent="Model/WingR" unique_id=1052665210]
+
+[node name="Mesh" type="MeshInstance3D" parent="Model/WingR/Flap" unique_id=1155638484]
+mesh = ExtResource("3_tegia")

@@ -1,0 +1,461 @@
+{
+  "asset_id": "V2-XENO",
+  "asset_kind": "npc",
+  "source": "generated",
+  "status": "needs_review",
+  "visual_review": "not_run",
+  "local_path": "V2-XENO.glb",
+  "project_format": "glb",
+  "sha256": "68aeb28e85c221b32d6a3505715fdb2a05fd6eb7a63d8a049a5feff4f610e7e5",
+  "source_sha256": "945f71cd539b28ab63266ac1de3187e6f7276d58662ae77a643348ebf01defa9",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "needs_review",
+    "path": "/Users/kl/Documents/类似doom/assets/models/V2-XENO/V2-XENO.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "68aeb28e85c221b32d6a3505715fdb2a05fd6eb7a63d8a049a5feff4f610e7e5",
+    "visual_review": "not_run",
+    "engine_check": {
+      "import": {
+        "status": "ok",
+        "duration_s": 5.83,
+        "queued_s": 0.0,
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "errors": [],
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261201-004405-import-2f97/log.txt"
+      },
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.9,
+        "queued_s": 23.97,
+        "run_id": "20261201-004436-asset-f633",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261201-004436-asset-f633",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.3/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261201-004436-asset-f633/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/V2-XENO/V2-XENO.glb",
+    "godot_report": {
+      "asset_sha256": "68aeb28e85c221b32d6a3505715fdb2a05fd6eb7a63d8a049a5feff4f610e7e5",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261201-004436-asset-f633/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 1,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/V2-XENO/V2-XENO.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "V2-XENO.glb",
+  "candidate_sha256": "68aeb28e85c221b32d6a3505715fdb2a05fd6eb7a63d8a049a5feff4f610e7e5",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": "/Users/kl/Documents/类似doom/assets/models/V2-XENO/candidates/anim_a1/V2-XENO--894792b7",
+  "stages": [
+    {
+      "name": "skeleton",
+      "status": "validated",
+      "stage": "skeleton",
+      "provider": "meshy",
+      "output": "/Users/kl/Documents/类似doom/assets/models/V2-XENO/candidates/anim_a1/V2-XENO--894792b7/01a22d29-af35-72ba-8338-a20c271f9354_glb_textures_1024.skeleton.glb",
+      "skeleton_checks": "/Users/kl/Documents/类似doom/assets/models/V2-XENO/candidates/anim_a1/V2-XENO--894792b7/01a22d29-af35-72ba-8338-a20c271f9354_glb_textures_1024.skeleton.skeleton.json",
+      "task_id": "01a22d38-610a-703d-9357-d7ac3b820538",
+      "evidence": {
+        "stage": "rigging",
+        "status": "completed",
+        "provider": "meshy",
+        "task_id": "01a22d38-610a-703d-9357-d7ac3b820538",
+        "output": "/Users/kl/Documents/类似doom/assets/models/V2-XENO/candidates/rig_a1/V2-XENO--aef96809/01a22d29-af35-72ba-8338-a20c271f9354_glb_textures_1024.skeleton.glb",
+        "sha256": "945f71cd539b28ab63266ac1de3187e6f7276d58662ae77a643348ebf01defa9",
+        "consumed_credits": 5,
+        "basic_animations": {
+          "running_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a22d38-610a-703d-9357-d7ac3b820538/objects/30c79b504918c57402f9c00d70b7b06771728276eee34e83100d7e0e35b9b4ae.glb",
+          "running_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a22d38-610a-703d-9357-d7ac3b820538/objects/86a12cd6ebe45835d3f4c79576613554fd38cfbaa164caac1d3d84e861c88f09.fbx",
+          "running_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a22d38-610a-703d-9357-d7ac3b820538/objects/eec9a215a91c42385ea2712096c2358708470aacb5fe47609ceb083e9634f0d2.glb",
+          "walking_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a22d38-610a-703d-9357-d7ac3b820538/objects/e066c346b5f17cc8d740a2843c6a2f3d7c91be1ed6da655f9ab2925d7fd817e0.glb",
+          "walking_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a22d38-610a-703d-9357-d7ac3b820538/objects/590264cc5b601cb98fdba99d5157336bc262e5150e420beaae2c25d6caf7c2f8.fbx",
+          "walking_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a22d38-610a-703d-9357-d7ac3b820538/objects/56c32d336ee8e3161247007699bf1a70add41b7e78646592114d5f4d514863e5.glb"
+        },
+        "assets_id": "816a7f47-2a0d-59c1-903b-b2e927ae8e0b",
+        "operation_id": "4ba2be45-607a-4754-a5eb-1b0401ca1f5e",
+        "lifecycle_state": "rigging",
+        "state_version": 8,
+        "revision_id": "7f14f833-3af0-4e97-93c4-57b4e61f742e",
+        "artifact_fingerprint": "945f71cd539b28ab63266ac1de3187e6f7276d58662ae77a643348ebf01defa9"
+      },
+      "source_manifest": "/Users/kl/Documents/类似doom/docs/execution/V2-ART/xeno/rig-manifest.json",
+      "reused": true
+    },
+    {
+      "name": "animation",
+      "status": "pending_review",
+      "output": "/Users/kl/Documents/类似doom/assets/models/V2-XENO/candidates/anim_a1/V2-XENO--894792b7/01a22d29-af35-72ba-8338-a20c271f9354_glb_textures_1024.skeleton.animation.glb",
+      "route": "meshy",
+      "provider": "meshy",
+      "task_id": "01a22d3d-f224-7654-a826-1e1cd9352f47",
+      "animation_id": null,
+      "evidence": {
+        "stage": "animation",
+        "status": "needs_review",
+        "provider": "meshy",
+        "task_id": "01a22d3d-f224-7654-a826-1e1cd9352f47",
+        "output": "/Users/kl/Documents/类似doom/assets/models/V2-XENO/candidates/anim_a1/V2-XENO--894792b7/01a22d29-af35-72ba-8338-a20c271f9354_glb_textures_1024.skeleton.animation.glb",
+        "sha256": "68aeb28e85c221b32d6a3505715fdb2a05fd6eb7a63d8a049a5feff4f610e7e5",
+        "consumed_credits": 30,
+        "assets_id": "816a7f47-2a0d-59c1-903b-b2e927ae8e0b",
+        "operation_id": "02e45cad-27af-4541-93be-90df303573c8",
+        "lifecycle_state": "animating",
+        "state_version": 13,
+        "revision_id": "75b1bb93-3bdd-43f0-bcc4-14eec35c3232",
+        "artifact_fingerprint": "68aeb28e85c221b32d6a3505715fdb2a05fd6eb7a63d8a049a5feff4f610e7e5",
+        "route": "meshy",
+        "rig_task_id": "01a22d38-610a-703d-9357-d7ac3b820538",
+        "requested_actions": {
+          "action_ids": [
+            89,
+            2,
+            509,
+            512,
+            237,
+            214,
+            178,
+            174,
+            402,
+            86
+          ]
+        },
+        "animation_checks": {
+          "path": "/Users/kl/Documents/类似doom/assets/models/V2-XENO/candidates/anim_a1/V2-XENO--894792b7/01a22d29-af35-72ba-8338-a20c271f9354_glb_textures_1024.skeleton.animation.glb",
+          "sha256": "68aeb28e85c221b32d6a3505715fdb2a05fd6eb7a63d8a049a5feff4f610e7e5",
+          "bytes": 1201812,
+          "check_scope": "container_metadata_only",
+          "nodes": 26,
+          "meshes": 1,
+          "primitives": 1,
+          "skins": [
+            {
+              "index": 0,
+              "name": "Armature",
+              "joint_count": 24,
+              "inverse_bind_accessor": 6
+            }
+          ],
+          "skinned_node_count": 1,
+          "animations": [
+            {
+              "index": 0,
+              "name": "Combat_Stance",
+              "channels": 72
+            },
+            {
+              "index": 1,
+              "name": "Alert",
+              "channels": 72
+            },
+            {
+              "index": 2,
+              "name": "Lean_Forward_Sprint",
+              "channels": 72
+            },
+            {
+              "index": 3,
+              "name": "Male_Head_Down_Charge",
+              "channels": 72
+            },
+            {
+              "index": 4,
+              "name": "Charged_Axe_Chop",
+              "channels": 72
+            },
+            {
+              "index": 5,
+              "name": "Punch_Forward_with_Both_Fists",
+              "channels": 72
+            },
+            {
+              "index": 6,
+              "name": "Hit_Reaction",
+              "channels": 72
+            },
+            {
+              "index": 7,
+              "name": "Face_Punch_Reaction",
+              "channels": 72
+            },
+            {
+              "index": 8,
+              "name": "Run_and_Leap",
+              "channels": 72
+            },
+            {
+              "index": 9,
+              "name": "Basic_Jump",
+              "channels": 72
+            }
+          ],
+          "primitives_with_joint_attributes": 1,
+          "primitives_with_weight_attributes": 1,
+          "rigged": true,
+          "unverified": [
+            "accessor_data",
+            "skin_weights",
+            "joint_references",
+            "bind_reconstruction",
+            "geometry",
+            "deformation",
+            "visual_quality",
+            "target_runtime"
+          ]
+        },
+        "action_correspondence": "unverified",
+        "semantic_review": "required"
+      },
+      "mechanical_review": null,
+      "semantic_review": "required",
+      "quality_notes": [],
+      "rig_task_id": "01a22d38-610a-703d-9357-d7ac3b820538",
+      "action_correspondence": "unverified",
+      "requested_actions": {
+        "action_ids": [
+          89,
+          2,
+          509,
+          512,
+          237,
+          214,
+          178,
+          174,
+          402,
+          86
+        ]
+      }
+    },
+    {
+      "name": "validate",
+      "status": "pending_review",
+      "machine_validation": "passed"
+    }
+  ],
+  "source_local_path": "/Users/kl/Documents/类似doom/assets/models/V2-XENO/candidates/anim_a1/V2-XENO--894792b7/01a22d29-af35-72ba-8338-a20c271f9354_glb_textures_1024.skeleton.glb",
+  "asset_directory": "/Users/kl/Documents/类似doom/assets/models/V2-XENO/candidates/anim_a1/V2-XENO--894792b7",
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      null,
+      1.7,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "needs_review",
+    "reason": "skinned_static_bounds_unreliable"
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.984498977661133,
+        -9.74012976939775e-08,
+        -0.340483456850052
+      ],
+      "size_m": [
+        1.96899819374084,
+        1.69997417926788,
+        0.68097722530365
+      ]
+    },
+    "size_m": [
+      1.96899819374084,
+      1.69997417926788,
+      0.68097722530365
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      1.19209289550781e-07,
+      0.849986970424652,
+      5.15580177307129e-06
+    ],
+    "origin_to_bottom_center_m": [
+      1.19209289550781e-07,
+      -9.74012976939775e-08,
+      5.15580177307129e-06
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/V2-XENO/V2-XENO.glb": "68aeb28e85c221b32d6a3505715fdb2a05fd6eb7a63d8a049a5feff4f610e7e5",
+      "res://assets/models/V2-XENO/V2-XENO.glb.import": "89b98ab6e7c8eabff30ff16af8ef99beba17400ca747a3720608ef86a18fadd4",
+      "res://assets/models/V2-XENO/V2-XENO_Material_0_baseColor.jpg": "2e651092b2d4bf8867ec2ceb7c85158906c9dccb0dc636f95d856f40559b245a",
+      "res://assets/models/V2-XENO/V2-XENO_Material_0_baseColor.jpg.import": "cc75c74f1280c17ab44dd2b0aa7f6ea8bc8500e9568660660837ee5084d27c0b"
+    },
+    "asset_sha256": "68aeb28e85c221b32d6a3505715fdb2a05fd6eb7a63d8a049a5feff4f610e7e5",
+    "resource_path": "res://assets/models/V2-XENO/V2-XENO.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": [
+      {
+        "node_path": "AnimationPlayer",
+        "animations": [
+          {
+            "name": "Alert",
+            "length_s": 4.0,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Basic_Jump",
+            "length_s": 5.86666679382324,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Charged_Axe_Chop",
+            "length_s": 7.66666650772095,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Combat_Stance",
+            "length_s": 1.66666662693024,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Face_Punch_Reaction",
+            "length_s": 2.83333325386047,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Hit_Reaction",
+            "length_s": 1.63333332538605,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Lean_Forward_Sprint",
+            "length_s": 0.566666662693024,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Male_Head_Down_Charge",
+            "length_s": 0.5,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Punch_Forward_with_Both_Fists",
+            "length_s": 3.46666669845581,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Run_and_Leap",
+            "length_s": 2.66666674613953,
+            "loop_mode": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "assets_id": "816a7f47-2a0d-59c1-903b-b2e927ae8e0b",
+  "revision_id": "75b1bb93-3bdd-43f0-bcc4-14eec35c3232",
+  "artifact_fingerprint": "68aeb28e85c221b32d6a3505715fdb2a05fd6eb7a63d8a049a5feff4f610e7e5",
+  "asset_origin": "generated",
+  "operation_id": "2dc43347-a9d9-419a-bb29-cd92c8e3a4ea",
+  "lifecycle_state": "pending_review",
+  "state_version": 14,
+  "source_receipt": {
+    "artifact_fingerprint": "68aeb28e85c221b32d6a3505715fdb2a05fd6eb7a63d8a049a5feff4f610e7e5",
+    "source_sha256": "945f71cd539b28ab63266ac1de3187e6f7276d58662ae77a643348ebf01defa9"
+  },
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "68aeb28e85c221b32d6a3505715fdb2a05fd6eb7a63d8a049a5feff4f610e7e5",
+      "evidence": "V2-XENO.lineage.technical-review.json",
+      "evidence_sha256": "5d212e8cfaacb84b09ce8d31f836cab55a7f0eddd24f2d98a963b971b13ac394",
+      "reason": ""
+    }
+  },
+  "remaining_work": []
+}

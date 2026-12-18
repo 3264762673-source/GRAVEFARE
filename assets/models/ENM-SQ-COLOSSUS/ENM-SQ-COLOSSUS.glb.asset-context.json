@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "e9a93031-0f38-563a-8328-9684f0aa8700",
+  "asset_id": "ENM-SQ-COLOSSUS",
+  "output": "/Users/kl/Documents/类似doom/assets/models/ENM-SQ-COLOSSUS/ENM-SQ-COLOSSUS.glb",
+  "base_revision": "d97bded3-ae5b-4e8c-9ef0-9db833d61080",
+  "input_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+  "asset_origin": "generated",
+  "state_version": 6,
+  "active_operation": null,
+  "binding_id": "0ede3d76-8316-4074-873a-7fb98e536bcc"
+}

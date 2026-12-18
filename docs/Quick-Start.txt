@@ -1,0 +1,42 @@
+GRAVEFARE   /   LAST TRAIN                                      0.1.7
+Five chapters  •  Offline preview  •  English  •  Landscape 16:9
+
+START
+Apple Silicon Mac   Open Gravefare/Gravefare.app. The Mac ZIP contains the
+same application. It is locally signed, uses a debug runtime and has no
+Apple notarization. Optional Chinese subtitles keep the English voices.
+
+Web   Extract Gravefare-Web.zip. In the extracted folder, open Play Web.command
+on Mac or run python3 web_launcher.py --port 8128. Use Python 3.9 or later.
+Keep the same browser, address and port for local saves. The launcher only
+serves this computer. For phones, host the entire client folder on an isolated
+HTTPS origin. The Web README gives the required headers and file types.
+
+PLAY
+Begin at Belfry. Push the stick to sprint and drag on the right to aim.
+Use Dash to break away. Release Fire and tap Execute near a staggered target.
+Only the sniper has a scope. Empty magazines reload automatically.
+The first three scavengers give you time to line up a shot.
+Try a sideways Dash to keep them in sight. A burst steadies your stride.
+Set "Camera feedback strength" to zero to turn off dash tilt and widening.
+The sniper scope will still zoom.
+Keyboard controls and a chapter guide are in Gravefare/README.txt.
+
+At the Foundry, shut both valves. Continue preview opens the furnace.
+Go back preserves the bookmark. Later stops also ask before entry.
+No charge, account entitlement or online purchase is created.
+
+MOVE PROGRESS
+Open Route log on both devices. On the destination, enter the seven digits
+from the source and tap Merge. Existing achievements are retained. You can
+copy the merged code back. Keep the leading digit. A local Foundry bookmark
+wins. This moves chapter clears, gold goals and the two-valve checkpoint.
+Active combat, health, gear, control settings and purchases stay separate.
+Sync requires a supported signed-in GameWave session. Use codes offline.
+
+GOLD GOALS
+01   Belfry         Finish with 60 damage or less.
+02   Foundry        Finish with each valve order across two runs.
+03   Mail Yard      Finish without a cart breakdown.
+04   The Registry   Finish using each lift route across two runs.
+05   First Light    Take the gallery and stay aboard without a rail rescue.

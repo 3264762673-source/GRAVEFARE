@@ -1,0 +1,101 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://game/v2/foundry/foundry_lift.gd" id="1_lift"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_iron.tres" id="2_iron"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_iron_crimson.tres" id="3_crimson"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_dais_stone.tres" id="4_dais"]
+
+[sub_resource type="BoxMesh" id="Box_deck"]
+size = Vector3(8.8, 0.5, 8.8)
+
+[sub_resource type="BoxShape3D" id="Shape_deck"]
+size = Vector3(8.8, 0.5, 8.8)
+
+[sub_resource type="BoxMesh" id="Box_plate"]
+size = Vector3(6.0, 0.06, 6.0)
+
+[sub_resource type="BoxMesh" id="Box_girder"]
+size = Vector3(8.8, 0.6, 0.4)
+
+[sub_resource type="BoxMesh" id="Box_post"]
+size = Vector3(0.25, 1.1, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="Mat_lamp"]
+shading_mode = 0
+albedo_color = Color(1, 0.6, 0.2, 1)
+emission_enabled = true
+emission = Color(1, 0.6, 0.2, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="Sphere_lamp"]
+material = SubResource("Mat_lamp")
+radius = 0.14
+height = 0.28
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxShape3D" id="Shape_rider"]
+size = Vector3(8.4, 2.4, 8.4)
+
+[node name="FoundryLift" type="AnimatableBody3D"]
+collision_mask = 0
+script = ExtResource("1_lift")
+
+[node name="Deck" type="MeshInstance3D" parent="." groups=["scene_ground"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("Box_deck")
+surface_material_override/0 = ExtResource("4_dais")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+shape = SubResource("Shape_deck")
+
+[node name="Plate" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("Box_plate")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="GirderN" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, -4.2)
+mesh = SubResource("Box_girder")
+surface_material_override/0 = ExtResource("3_crimson")
+
+[node name="GirderS" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, 4.2)
+mesh = SubResource("Box_girder")
+surface_material_override/0 = ExtResource("3_crimson")
+
+[node name="Lamps" type="Node3D" parent="."]
+visible = false
+
+[node name="PostNW" type="MeshInstance3D" parent="Lamps" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0.55, -4.1)
+mesh = SubResource("Box_post")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="PostSE" type="MeshInstance3D" parent="Lamps" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0.55, 4.1)
+mesh = SubResource("Box_post")
+surface_material_override/0 = ExtResource("2_iron")
+
+[node name="LampNW" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 1.2, -4.1)
+mesh = SubResource("Sphere_lamp")
+
+[node name="LampSE" type="MeshInstance3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 1.2, 4.1)
+mesh = SubResource("Sphere_lamp")
+
+[node name="Light" type="OmniLight3D" parent="Lamps"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 2.0
+omni_range = 9.0
+
+[node name="RiderZone" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="RiderZone"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("Shape_rider")

@@ -1,0 +1,177 @@
+[gd_scene load_steps=31 format=3]
+
+[ext_resource type="Script" path="res://audio/ambience/ambience_player.gd" id="1_ambience_pla"]
+[ext_resource type="Script" path="res://audio/ambience/ambience_sound.gd" id="2_ambience_sou"]
+[ext_resource type="AudioStream" path="res://audio/ambience/beds/c1_bed.ogg" id="3_c1_bed"]
+[ext_resource type="AudioStream" path="res://audio/ambience/beds/c2_bed.ogg" id="4_c2_bed"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/led_beep_01.wav" id="5_led_beep_01"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/led_beep_02.wav" id="6_led_beep_02"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/led_beep_03.wav" id="7_led_beep_03"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/led_beep_04.wav" id="8_led_beep_04"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/rack_fan_01.wav" id="9_rack_fan_01"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/rack_fan_02.wav" id="10_rack_fan_02"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/rack_fan_03.wav" id="11_rack_fan_03"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/power_spark_01.wav" id="12_power_spark_"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/power_spark_02.wav" id="13_power_spark_"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/power_spark_03.wav" id="14_power_spark_"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/power_spark_04.wav" id="15_power_spark_"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/far_moan_01.wav" id="16_far_moan_01"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/far_moan_02.wav" id="17_far_moan_02"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/far_moan_03.wav" id="18_far_moan_03"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/far_moan_04.wav" id="19_far_moan_04"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/crt_switch_01.wav" id="20_crt_switch_0"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/crt_switch_02.wav" id="21_crt_switch_0"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/crt_switch_03.wav" id="22_crt_switch_0"]
+
+[sub_resource type="Resource" id="c1_led_beep"]
+script = ExtResource("2_ambience_sou")
+id = &"led_beep"
+streams = Array[AudioStream]([ExtResource("5_led_beep_01"), ExtResource("6_led_beep_02"), ExtResource("7_led_beep_03"), ExtResource("8_led_beep_04")])
+volume_db = -10.0
+pitch_semitones = 0.8
+interval_min = 7.0
+interval_max = 16.0
+distance_min = 3.0
+distance_max = 10.0
+note = "机柜 LED／设备蜂鸣"
+
+[sub_resource type="Resource" id="c1_rack_fan"]
+script = ExtResource("2_ambience_sou")
+id = &"rack_fan"
+streams = Array[AudioStream]([ExtResource("9_rack_fan_01"), ExtResource("10_rack_fan_02"), ExtResource("11_rack_fan_03")])
+volume_db = -12.0
+pitch_semitones = 0.8
+interval_min = 18.0
+interval_max = 34.0
+distance_min = 4.0
+distance_max = 12.0
+note = "机柜风扇加速与回落"
+
+[sub_resource type="Resource" id="c1_power_spark"]
+script = ExtResource("2_ambience_sou")
+id = &"power_spark"
+streams = Array[AudioStream]([ExtResource("12_power_spark_"), ExtResource("13_power_spark_"), ExtResource("14_power_spark_"), ExtResource("15_power_spark_")])
+volume_db = -6.0
+pitch_semitones = 0.8
+interval_min = 9.0
+interval_max = 20.0
+distance_min = 2.0
+distance_max = 16.0
+anchor_group = &"power_box"
+anchor_required = true
+note = "电源柜电火花（只在附近有电源柜时，从电源柜位置发出）"
+
+[sub_resource type="Resource" id="c1_far_moan"]
+script = ExtResource("2_ambience_sou")
+id = &"far_moan"
+streams = Array[AudioStream]([ExtResource("16_far_moan_01"), ExtResource("17_far_moan_02"), ExtResource("18_far_moan_03"), ExtResource("19_far_moan_04")])
+volume_db = -9.0
+pitch_semitones = 0.8
+interval_min = 16.0
+interval_max = 30.0
+distance_min = 14.0
+distance_max = 26.0
+note = "远处的乱码电子呻吟"
+
+[sub_resource type="Resource" id="c2_led_beep"]
+script = ExtResource("2_ambience_sou")
+id = &"led_beep"
+streams = Array[AudioStream]([ExtResource("5_led_beep_01"), ExtResource("6_led_beep_02"), ExtResource("7_led_beep_03"), ExtResource("8_led_beep_04")])
+volume_db = -12.0
+pitch_semitones = 0.8
+interval_min = 9.0
+interval_max = 20.0
+distance_min = 3.0
+distance_max = 10.0
+note = "终端蜂鸣"
+
+[sub_resource type="Resource" id="c2_crt_switch"]
+script = ExtResource("2_ambience_sou")
+id = &"crt_switch"
+streams = Array[AudioStream]([ExtResource("20_crt_switch_0"), ExtResource("21_crt_switch_0"), ExtResource("22_crt_switch_0")])
+volume_db = -9.0
+pitch_semitones = 0.8
+interval_min = 14.0
+interval_max = 28.0
+distance_min = 3.0
+distance_max = 12.0
+note = "CRT 开关／消磁"
+
+[sub_resource type="Resource" id="c2_power_spark"]
+script = ExtResource("2_ambience_sou")
+id = &"power_spark"
+streams = Array[AudioStream]([ExtResource("12_power_spark_"), ExtResource("13_power_spark_"), ExtResource("14_power_spark_"), ExtResource("15_power_spark_")])
+volume_db = -6.0
+pitch_semitones = 0.8
+interval_min = 9.0
+interval_max = 20.0
+distance_min = 2.0
+distance_max = 16.0
+anchor_group = &"power_box"
+anchor_required = true
+note = "电源柜电火花（只在附近有电源柜时）"
+
+[sub_resource type="Resource" id="c2_far_moan"]
+script = ExtResource("2_ambience_sou")
+id = &"far_moan"
+streams = Array[AudioStream]([ExtResource("16_far_moan_01"), ExtResource("17_far_moan_02"), ExtResource("18_far_moan_03"), ExtResource("19_far_moan_04")])
+volume_db = -9.0
+pitch_semitones = 0.8
+interval_min = 16.0
+interval_max = 30.0
+distance_min = 14.0
+distance_max = 26.0
+note = "远处的乱码电子呻吟"
+
+[node name="AmbiencePlayer" type="Node"]
+script = ExtResource("1_ambience_pla")
+bed_volume_db = -23.0
+chapter_beds = Array[AudioStream]([ExtResource("3_c1_bed"), ExtResource("4_c2_bed"), ExtResource("3_c1_bed"), ExtResource("4_c2_bed")])
+chapter_bed_trim_db = PackedFloat32Array(0, -4, 0, -4)
+crossfade_s = 2.5
+chapter1_spots = Array[ExtResource("2_ambience_sou")]([SubResource("c1_led_beep"), SubResource("c1_rack_fan"), SubResource("c1_power_spark"), SubResource("c1_far_moan")])
+chapter2_spots = Array[ExtResource("2_ambience_sou")]([SubResource("c2_led_beep"), SubResource("c2_crt_switch"), SubResource("c2_power_spark"), SubResource("c2_far_moan")])
+spot_volume_db = -6.0
+max_spot_voices = 3
+
+[node name="BedA" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+volume_db = -80.0
+bus = &"Ambience"
+playback_type = 1
+
+[node name="BedB" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+volume_db = -80.0
+bus = &"Ambience"
+playback_type = 1
+
+[node name="Spots" type="Node3D" parent="."]
+
+[node name="Spot1" type="AudioStreamPlayer3D" parent="Spots"]
+bus = &"Ambience"
+unit_size = 6.0
+max_distance = 40.0
+attenuation_filter_cutoff_hz = 7000.0
+doppler_tracking = 0
+
+[node name="Spot2" type="AudioStreamPlayer3D" parent="Spots"]
+bus = &"Ambience"
+unit_size = 6.0
+max_distance = 40.0
+attenuation_filter_cutoff_hz = 7000.0
+doppler_tracking = 0
+
+[node name="Spot3" type="AudioStreamPlayer3D" parent="Spots"]
+bus = &"Ambience"
+unit_size = 6.0
+max_distance = 40.0
+attenuation_filter_cutoff_hz = 7000.0
+doppler_tracking = 0
+
+[node name="Spot4" type="AudioStreamPlayer3D" parent="Spots"]
+bus = &"Ambience"
+unit_size = 6.0
+max_distance = 40.0
+attenuation_filter_cutoff_hz = 7000.0
+doppler_tracking = 0

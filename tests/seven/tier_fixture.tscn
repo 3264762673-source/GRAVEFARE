@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[node name="TierFixture" type="Node3D"]
+
+[node name="Key" type="OmniLight3D" parent="." groups=["key_light"]]
+light_energy = 0.0
+shadow_enabled = true
+
+[node name="Dust" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 40
+
+[node name="Vapour" type="GPUParticles3D" parent="."]
+emitting = false
+amount_ratio = 0.8
+
+[node name="Cue" type="CPUParticles3D" parent="." groups=["gfx_keep"]]
+emitting = false
+amount = 10

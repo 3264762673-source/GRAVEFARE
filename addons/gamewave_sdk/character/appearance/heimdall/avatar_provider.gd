@@ -1,0 +1,446 @@
+## Installed Heimdall humanoid. Supplies the standard Character motions and
+## attachment slots. Games can subclass it to use a fitted outfit scene.
+class_name HeimdallAvatarProvider
+extends CharacterSceneProvider
+
+## Stock model ID for the default appearance.
+const MODEL_ID := "gw.avatar.default.v1"
+const _BUNDLED_MODEL_PATH := "res://addons/gamewave_sdk/character/appearance/heimdall/default_avatar.res"
+const _DEFAULT_ASSET_ROOT := "https://static-s3.neon-arcade.ai/heimdall/sdk/default-avatar/"
+const _DEFAULT_ASSET_SHA256 := "a7ff757e04f567cbf9e82e03f2d9176fc26576ee9d29c811ce6bfec8ea75060e"
+const _DEFAULT_BROTLI_SHA256 := "50f8a851467db283bd396699e2b1af0ceca5be72b4e3febde587e516b3e5c86d"
+const Parts := preload("res://addons/gamewave_sdk/platform/contracts/profile/avatar_parts.gd")
+const Locomotion := preload("res://addons/gamewave_sdk/character/appearance/heimdall/locomotion.gd")
+## Authored walk speed in world units per second at normal playback.
+const WALK_REFERENCE_SPEED := Locomotion.WALKS_AT
+## Authored run speed in world units per second at normal playback.
+const RUN_REFERENCE_SPEED := Locomotion.RUNS_AT
+const SharedMotions := preload("res://addons/gamewave_sdk/character/appearance/heimdall/shared_motions.gd")
+
+const _BONES := {
+	"Root": "Hips", "Torso": "Spine2", "Pelvis": "Hips", "Head": "Head",
+	"LeftShoulder": "LeftShoulder", "RightShoulder": "RightShoulder",
+	"LeftArm": "LeftArm", "RightArm": "RightArm",
+	"LeftForearm": "LeftForeArm", "RightForearm": "RightForeArm",
+	"LeftHand": "LeftHand", "RightHand": "RightHand",
+	"LeftLeg": "LeftUpLeg", "RightLeg": "RightUpLeg",
+	"LeftShin": "LeftLeg", "RightShin": "RightLeg",
+	"LeftFoot": "LeftFoot", "RightFoot": "RightFoot",
+}
+
+var _attachments: Dictionary[String, Node3D] = {}
+var _speed := 0.0
+var _gait := ""
+var _calibrated_gait := false
+var _game_definition: CharacterDefinition
+# Internal rig data owns per-Character clips; the fitted tracks are read-only
+# until copied into this library.
+class RigSetup extends RefCounted:
+	var skeleton: Skeleton3D
+	var library := AnimationLibrary.new()
+	var placement: Transform3D
+	var previous_scale: Vector3
+
+# Internal detached data for the preparation worker. Gameplay gait fitting also
+# supplies the standing origin for shared emotes on official avatars.
+class MotionFit extends RefCounted:
+	var gait: Locomotion
+	var shared: SharedMotions
+
+	func bake() -> AnimationLibrary:
+		var result := gait.bake() if gait != null else null
+		if shared != null:
+			if result == null:
+				result = AnimationLibrary.new()
+			shared.fit_into(result)
+		return result
+
+# Internal worker result shared only by identical imported geometry.
+class FitJob extends RefCounted:
+	var captured := false
+	var done := false
+	var library: AnimationLibrary
+
+static var _bundled_project_gait: AnimationLibrary
+static var _fitted_motions: Dictionary[String, AnimationLibrary] = {}
+var _sdk_clips: Dictionary[String, String] = {}
+var _fitted_key := ""
+var _rig_setup: RigSetup
+
+static func _download_description() -> CharacterDescription:
+	return CharacterDescription.from_wire({
+		"kind": "glb", "model_id": MODEL_ID,
+		"asset": {
+			"url": _DEFAULT_ASSET_ROOT + _DEFAULT_ASSET_SHA256 + ".glb",
+			"sha256": _DEFAULT_ASSET_SHA256, "format": "glb",
+			"brotli": {
+				"url": _DEFAULT_ASSET_ROOT + _DEFAULT_BROTLI_SHA256 + ".br",
+				"sha256": _DEFAULT_BROTLI_SHA256, "size_bytes": 8245381, "decoded_bytes": 14512636,
+			},
+		},
+	})
+
+## Override to return a game-installed visual scene with an optional set of clips.
+func model_scene() -> PackedScene:
+	if get_script() == HeimdallAvatarProvider and ResourceLoader.exists(_BUNDLED_MODEL_PATH):
+		return load(_BUNDLED_MODEL_PATH) as PackedScene
+	return null
+
+## Returns optional bone animations for [method model_scene]. Override with
+## a game-owned animation library or return null to use embedded animations.
+func model_motion_library() -> AnimationLibrary:
+	return SharedMotions.stock()
+
+## Maps public Character action IDs to clip names. Games can extend the default
+## mappings with their own action IDs.
+func motion_bindings() -> Dictionary[String, String]:
+	var bindings: Dictionary[String, String] = {}
+	for action: String in CharacterDescription.ACTIONS:
+		bindings[action] = action.trim_prefix("gw:")
+	return bindings
+
+## Installs the model, available clips and bone attachments. Static models can
+## render without clips or sockets. This provider has no network-supplied parameters.
+func configure(parameters: Dictionary) -> Error:
+	if not parameters.is_empty():
+		return ERR_INVALID_PARAMETER
+	var scene := model_scene()
+	if scene == null:
+		return ERR_DOES_NOT_EXIST
+	var entry := CharacterRegistration.new()
+	entry.scene = scene
+	var result := setup(entry, {})
+	if result != OK:
+		return result
+	var default_extension: AnimationLibrary = _game_definition.motion_library if _game_definition != null else null
+	var overrides: Dictionary = _game_definition.glb_bindings.get(MODEL_ID, {}) if _game_definition != null else {}
+	if get_script() == HeimdallAvatarProvider:
+		# The bundled scene already contains fitted clips at gameplay scale.
+		var skeleton := _find_skeleton(_scene_root)
+		if skeleton == null or _player == null:
+			return ERR_INVALID_DATA
+		if _bundled_project_gait == null and Locomotion.CapturedGait.project_library() != null:
+			var gait := Locomotion.new()
+			if gait.capture(skeleton, _rig_placement(skeleton), _scene_root):
+				_bundled_project_gait = gait.bake(true)
+		_install_supplement(skeleton, _bundled_project_gait, default_extension)
+		_attach_sockets(skeleton)
+		_calibrated_gait = true
+		_bind_motions(overrides)
+		# These bundled clips were pre-baked by the SDK. A project capture can
+		# replace them while explicit game action bindings keep their priority.
+		if _bundled_project_gait != null:
+			for clip in _bundled_project_gait.get_animation_list():
+				var action := "gw:" + String(clip)
+				if not overrides.has(action) and (_game_definition == null or not _game_definition.motion_bindings.has(action)) and _sdk_clips.has(clip):
+					_animations[String(clip)] = _sdk_clips[clip]
+		return OK
+	var source := model_motion_library()
+	_configure_rig(source, default_extension, overrides, source != null and source == SharedMotions.stock())
+	return OK
+
+func _stage_downloaded(model: Node3D, description: CharacterDescription, definition: CharacterDefinition) -> void:
+	_game_definition = definition
+	if description.kind == "parts":
+		var geometry := []
+		for slot: String in Parts.SLOTS:
+			if description.parts.has(slot):
+				var part: Dictionary = description.parts[slot]
+				geometry.append([slot, part.asset.sha256, part.meshes])
+		_fitted_key = JSON.stringify(geometry).sha256_text()
+	else:
+		_fitted_key = description.asset_sha256
+	_scene_root = model
+	add_child(model)
+	_player = _find_player(model)
+
+func _prepare_downloaded_rig() -> void:
+	_rig_setup = _prepare_rig(SharedMotions.stock(), true)
+
+func _fit_downloaded_rig(queue: Node, wanted: Callable, priority: int) -> AnimationLibrary:
+	if _rig_setup == null:
+		return null
+	return await _fit_cached(queue, "official:" + _fitted_key, _capture_fit, wanted, priority)
+
+static func _fit_cached(queue: Node, key: String, capture: Callable, wanted: Callable, priority: int) -> AnimationLibrary:
+	while wanted.is_valid() and wanted.call():
+		if _fitted_motions.has(key):
+			var cached := _fitted_motions[key]
+			_fitted_motions.erase(key)
+			_fitted_motions[key] = cached
+			return cached
+		var job := queue.motion_flights.get(key) as FitJob
+		if job == null:
+			job = FitJob.new()
+			queue.motion_flights[key] = job
+			_bake_fit(queue, key, job, capture, wanted, priority)
+		while not job.done and wanted.is_valid() and wanted.call():
+			await queue.get_tree().process_frame
+		if job.done and job.captured:
+			return job.library
+		# The first Character can leave before collecting the snapshot. A
+		# remaining Character can start its own capture on the next frame.
+	return null
+
+func _capture_fit() -> MotionFit:
+	return _capture_motion_fit(_rig_setup)
+
+func _capture_motion_fit(setup: RigSetup) -> MotionFit:
+	return capture_gameplay_motions(setup.skeleton, setup.placement, _scene_root)
+
+## Captures the rig and sole measurements used to fit shared gameplay motions.
+static func capture_gameplay_motions(skeleton: Skeleton3D, placement: Transform3D, model: Node3D) -> MotionFit:
+	var fit := MotionFit.new()
+	if skeleton == null:
+		return fit
+	var stock := SharedMotions.stock()
+	if stock == null:
+		return fit
+	fit.shared = SharedMotions.new()
+	if not fit.shared.capture(skeleton, stock):
+		fit.shared = null
+		return fit
+	var gait := Locomotion.new()
+	if gait.capture(skeleton, placement, model):
+		fit.gait = gait
+	return fit
+
+static func _bake_fit(queue: Node, key: String, job: FitJob, capture: Callable, wanted: Callable, priority: int) -> void:
+	var captured: MotionFit = await queue.on_frame(capture, wanted, priority)
+	if captured != null:
+		job.captured = true
+		if captured.gait != null or captured.shared != null:
+			job.library = await queue.in_background(captured.bake, queue.is_inside_tree, priority)
+		if _fitted_motions.size() >= 24:
+			_fitted_motions.erase(_fitted_motions.keys()[0])
+		_fitted_motions[key] = job.library
+	job.done = true
+	queue.motion_flights.erase(key)
+
+func _finish_downloaded_rig(description: CharacterDescription, fitted: AnimationLibrary) -> void:
+	# Packed scenes share embedded resources; loop modes belong to each player.
+	if _player != null:
+		for library_name in _player.get_animation_library_list():
+			var library := _player.get_animation_library(library_name).duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as AnimationLibrary
+			_player.remove_animation_library(library_name)
+			_player.add_animation_library(library_name, library)
+	if _rig_setup != null:
+		_finish_rig(_rig_setup, _game_definition.motion_library, fitted, true)
+		_rig_setup = null
+	var mappings := description.animation_bindings.duplicate()
+	mappings.merge(_game_definition.glb_bindings.get(description.model_id, {}), true)
+	_bind_motions(mappings)
+
+func _configure_rig(source: AnimationLibrary, extension: AnimationLibrary, overrides: Dictionary, shared_locomotion: bool) -> void:
+	var setup := _prepare_rig(source, shared_locomotion)
+	if setup != null:
+		var fitted: AnimationLibrary
+		if shared_locomotion:
+			fitted = _capture_motion_fit(setup).bake()
+		_finish_rig(setup, extension, fitted, shared_locomotion)
+	_bind_motions(overrides)
+
+func _prepare_rig(source: AnimationLibrary, shared_locomotion: bool) -> RigSetup:
+	var presentation := _scene_root.find_child("FrontPresentation", true, false) as Node3D
+	if _scene_root.name == &"FrontPresentation":
+		presentation = _scene_root
+	if presentation != null:
+		presentation.rotation = Vector3.ZERO
+	var skeleton := _find_skeleton(_scene_root)
+	if skeleton == null:
+		return null
+	var setup := RigSetup.new()
+	setup.skeleton = skeleton
+	if _compatible_rest(skeleton, source):
+		var model_scale: Variant = source.get_meta(&"heimdall_model_scale", 1.0)
+		if _valid_motion_scale(model_scale):
+			if not shared_locomotion or source != SharedMotions.stock():
+				_copy_tracks(source, setup.library, skeleton)
+			_scene_root.scale *= float(model_scale)
+			_calibrated_gait = source.has_meta(&"heimdall_bone_rest")
+	setup.previous_scale = _scene_root.scale
+	if shared_locomotion:
+		setup.placement = _rig_placement(skeleton)
+		if not _calibrated_gait:
+			var hips := _find_bone(skeleton, "Hips")
+			var toe := _find_bone(skeleton, "LeftToeBase")
+			if hips >= 0 and toe >= 0:
+				var hips_height := (setup.placement * skeleton.get_bone_global_rest(hips).origin).y
+				var toe_height := (setup.placement * skeleton.get_bone_global_rest(toe).origin).y
+				var span := hips_height - toe_height
+				if span >= 0.10:
+					var fit := clampf(1.43 / span, 0.25, 5.0)
+					_scene_root.scale *= fit
+					setup.placement = _rig_placement(skeleton)
+	return setup
+
+static func _find_skeleton(model: Node3D) -> Skeleton3D:
+	if model is Skeleton3D:
+		return model
+	var matches := model.find_children("*", "Skeleton3D", true, false)
+	return matches[0] as Skeleton3D if matches.size() == 1 else null
+
+static func _valid_motion_scale(value: Variant) -> bool:
+	return (value is float or value is int) and is_finite(value) and value > 0.0
+
+func _bind_motions(overrides: Dictionary) -> void:
+	if _player == null:
+		return
+	_apply_bindings(motion_bindings())
+	if _game_definition != null:
+		for action: String in _game_definition.action_durations:
+			var clip := action.trim_prefix("gw:")
+			if not _animations.has(clip) and _player.has_animation(clip):
+				_animations[clip] = clip
+		_apply_bindings(_game_definition.motion_bindings)
+	_apply_bindings(overrides)
+
+func _apply_bindings(bindings: Dictionary) -> void:
+	for action: String in bindings:
+		var clip := String(bindings[action])
+		if _player.has_animation(clip):
+			_animations[action.trim_prefix("gw:")] = clip
+		elif _sdk_clips.has(clip):
+			_animations[action.trim_prefix("gw:")] = _sdk_clips[clip]
+
+func _finish_rig(setup: RigSetup, extension: AnimationLibrary, fitted: AnimationLibrary, shared_locomotion: bool) -> void:
+	var skeleton := setup.skeleton
+	if fitted != null:
+		_calibrated_gait = true
+	elif shared_locomotion:
+		_scene_root.scale = setup.previous_scale
+	_attach_sockets(skeleton)
+	var fallback := fitted if fitted != null else setup.library
+	_install_supplement(skeleton, fallback, extension)
+
+func _install_supplement(skeleton: Skeleton3D, fallback: AnimationLibrary, extension: AnimationLibrary) -> void:
+	var local := AnimationLibrary.new()
+	var skeleton_path := NodePath(".")
+	if _player != null:
+		skeleton_path = _player.get_node(_player.root_node).get_path_to(skeleton)
+	if fallback != null:
+		_copy_tracks(fallback, local, skeleton, skeleton_path)
+	if _compatible_rest(skeleton, extension):
+		_copy_tracks(extension, local, skeleton, skeleton_path)
+	if local.get_animation_list().is_empty():
+		return
+	if _player == null:
+		_player = AnimationPlayer.new()
+		skeleton.add_child(_player)
+		_player.add_animation_library(&"", local)
+		return
+	# Preserve the authored player and all its node, facial and bone tracks.
+	var native_idle := _player.get_animation(&"idle") if _player.has_animation(&"idle") else null
+	if fallback != null and fallback.has_animation(&"idle"):
+		SharedMotions.align_hip_origins(skeleton, local, skeleton_path, [_player], native_idle)
+	var library_name := "__sdk"
+	while _player.has_animation_library(library_name):
+		library_name += "_"
+	_player.add_animation_library(library_name, local)
+	for clip in local.get_animation_list():
+		var key := String(clip)
+		var qualified := library_name + "/" + key
+		_sdk_clips[key] = qualified
+		if not _player.has_animation(clip):
+			_animations[key] = qualified
+
+func _rig_placement(skeleton: Skeleton3D) -> Transform3D:
+	var placement := Transform3D.IDENTITY
+	var node: Node3D = skeleton
+	while node != self:
+		placement = node.transform * placement
+		node = node.get_parent_node_3d()
+	return placement
+
+
+static func _compatible_rest(skeleton: Skeleton3D, source: AnimationLibrary) -> bool:
+	if source == null:
+		return false
+	var rest: Variant = source.get_meta(&"heimdall_bone_rest", {})
+	if not rest is Dictionary:
+		return false
+	for bone: Variant in rest:
+		if not (bone is String or bone is StringName) or not rest[bone] is Transform3D:
+			return false
+		var index := skeleton.find_bone(StringName(bone))
+		if index < 0 or not skeleton.get_bone_rest(index).is_equal_approx(rest[bone]):
+			return false
+	return true
+
+static func _copy_tracks(source: AnimationLibrary, target: AnimationLibrary, skeleton: Skeleton3D, skeleton_path := NodePath(".")) -> void:
+	for name: StringName in source.get_animation_list():
+		var original := source.get_animation(name)
+		if not _matches_motion_tracks(original, skeleton):
+			continue
+		var clip := original.duplicate() as Animation
+		for track in clip.get_track_count():
+			clip.track_set_path(track, NodePath(String(skeleton_path) + ":" + String(clip.track_get_path(track).get_subname(0))))
+		if target.has_animation(name):
+			target.remove_animation(name)
+		target.add_animation(name, clip)
+
+static func _matches_motion_tracks(clip: Animation, skeleton: Skeleton3D) -> bool:
+	if clip.get_track_count() == 0:
+		return false
+	for track in clip.get_track_count():
+		if clip.track_get_type(track) not in [Animation.TYPE_POSITION_3D, Animation.TYPE_ROTATION_3D, Animation.TYPE_SCALE_3D]:
+			return false
+		var path := clip.track_get_path(track)
+		if path.get_subname_count() != 1 or skeleton.find_bone(path.get_subname(0)) < 0:
+			return false
+	return true
+
+func _attach_sockets(skeleton: Skeleton3D) -> void:
+	# Preserve world-unit equipment sizing on centimeter-scale bones.
+	var rig_scale := _relative_scale(skeleton)
+	for slot: String in _BONES:
+		var index := _find_bone(skeleton, _BONES[slot])
+		if index < 0:
+			continue
+		var socket := BoneAttachment3D.new()
+		socket.name = slot + "Socket"
+		socket.bone_name = skeleton.get_bone_name(index)
+		skeleton.add_child(socket)
+		var anchor := Node3D.new()
+		anchor.name = "EquipmentOrigin"
+		anchor.scale = Vector3.ONE / rig_scale
+		socket.add_child(anchor)
+		_attachments[slot] = anchor
+
+func _find_bone(skeleton: Skeleton3D, suffix: String) -> int:
+	for i in skeleton.get_bone_count():
+		var bone := String(skeleton.get_bone_name(i))
+		if bone == suffix or bone == "mixamorig_" + suffix or bone == "mixamorig:" + suffix:
+			return i
+	return -1
+
+func _relative_scale(node: Node3D) -> float:
+	var scale_factor := 1.0
+	while node != self:
+		scale_factor *= absf(node.scale.x)
+		node = node.get_parent_node_3d()
+	return maxf(scale_factor, 0.0001)
+
+## Returns the animated attachment point for a standard equipment slot.
+func get_socket(slot: String) -> Node3D:
+	return _attachments.get(slot)
+
+## Plays a mapped default or emote.
+func play_motion(action: String) -> void:
+	_gait = action.trim_prefix("gw:")
+	super.play_motion(action)
+	_update_speed()
+
+## Scales the gait as horizontal travel changes. Timed actions use their
+## authored duration.
+func set_movement_speed(speed: float) -> void:
+	_speed = speed
+	_update_speed()
+
+func _update_speed() -> void:
+	if _player == null:
+		return
+	var reference := 0.0
+	if _calibrated_gait:
+		reference = WALK_REFERENCE_SPEED if _gait == "walk" else RUN_REFERENCE_SPEED if _gait == "run" else 0.0
+	_player.speed_scale = clampf(_speed / reference, 0.0, 1.5) if reference > 0.0 and _speed > 0.0 else 1.0

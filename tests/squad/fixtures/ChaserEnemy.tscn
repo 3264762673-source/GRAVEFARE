@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://tests/squad/fixtures/chaser_enemy.gd" id="1_chaser"]
+
+[sub_resource type="CapsuleShape3D" id="Col"]
+radius = 0.4
+height = 1.6
+
+[sub_resource type="StandardMaterial3D" id="Mat"]
+albedo_color = Color(0.9, 0.25, 0.2, 1)
+
+[sub_resource type="CapsuleMesh" id="Mesh"]
+material = SubResource("Mat")
+radius = 0.4
+height = 1.6
+
+[node name="ChaserEnemy" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_chaser")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("Col")
+
+[node name="Model" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("Mesh")

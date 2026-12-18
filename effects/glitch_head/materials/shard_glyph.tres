@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://effects/glitch_head/shaders/glitch_particle.gdshader" id="1_s"]
+[ext_resource type="Texture2D" path="res://effects/glitch_head/textures/glyph_atlas.png" id="2_t"]
+
+[resource]
+render_priority = 1
+shader = ExtResource("1_s")
+shader_parameter/atlas = ExtResource("2_t")
+shader_parameter/use_glyph = true
+shader_parameter/atlas_cols = 16.0
+shader_parameter/atlas_rows = 10.0
+shader_parameter/brightness = 1.8

@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://effects/laser_axe/shaders/blade_energy.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "BLADE_ENERGY"
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/deploy_origin = Vector3(0, 0.8, -0.05)
+shader_parameter/deploy_radius = 0.45

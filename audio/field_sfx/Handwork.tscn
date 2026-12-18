@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://audio/field_sfx/handwork.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/ratchet.wav" id="2"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/detent.wav" id="3"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/hand_return.wav" id="4"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/cab_return.wav" id="5"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/copper.wav" id="6"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/ceramic.wav" id="7"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/fracture.wav" id="8"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/split.wav" id="9"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/cut_plate.wav" id="10_blade"]
+
+[node name="Handwork" type="Node"]
+process_mode = 3
+script = ExtResource("1")
+wind = ExtResource("2")
+detent = ExtResource("3")
+seat = ExtResource("4")
+snap = ExtResource("5")
+ring = ExtResource("6")
+blade = ExtResource("10_blade")
+stone = Array[AudioStream]([ExtResource("7"), ExtResource("8"), ExtResource("9")])

@@ -1,0 +1,229 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_north_deck.res" id="1_lhugn"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_north_body.res" id="2_ajf6w"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_north_curb.res" id="3_740ec"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_north_trim.res" id="4_m21x7"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_north_shape.res" id="5_qr2q8"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_east_deck.res" id="6_33cse"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_east_body.res" id="7_0mp0n"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_east_curb.res" id="8_gyp57"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_east_trim.res" id="9_v3qor"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_east_shape.res" id="10_fk813"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_southeast_deck.res" id="11_hy21c"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_southeast_body.res" id="12_lx471"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_southeast_curb.res" id="13_6sik7"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_southeast_trim.res" id="14_lt0di"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_southeast_shape.res" id="15_aknki"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_southwest_deck.res" id="16_v5nl3"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_southwest_body.res" id="17_t3oe0"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_southwest_curb.res" id="18_g7qfi"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_southwest_trim.res" id="19_uwa4b"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_southwest_shape.res" id="20_bff2w"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_west_deck.res" id="21_sewup"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_west_body.res" id="22_4eaf8"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_west_curb.res" id="23_eepnm"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_west_trim.res" id="24_5ir4h"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_west_shape.res" id="25_tm2v2"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_east_southeast_deck.res" id="26_2ai3a"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_east_southeast_body.res" id="27_1dnfp"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_east_southeast_curb.res" id="28_kag66"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_east_southeast_trim.res" id="29_tnnt1"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_east_southeast_shape.res" id="30_t01do"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_southwest_west_deck.res" id="31_vmndr"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_southwest_west_body.res" id="32_xj8o6"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_southwest_west_curb.res" id="33_ks0od"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_southwest_west_trim.res" id="34_2h07l"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_southwest_west_shape.res" id="35_7cnv4"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_north_west_deck.res" id="36_ednte"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_north_west_body.res" id="37_6n7qi"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_north_west_curb.res" id="38_1mxkq"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_north_west_trim.res" id="39_rjg8e"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_north_west_shape.res" id="40_rkr6q"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_dune_deck.res" id="41_keca6"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_dune_body.res" id="42_55auh"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_dune_curb.res" id="43_wd0un"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_dune_trim.res" id="44_qslt5"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map04_junkyard/chunks/meshes/Bridge_center_dune_shape.res" id="45_2tadb"]
+
+[node name="Bridges" type="Node3D" unique_id=207037350]
+
+[node name="BridgeCenterNorth" type="Node3D" parent="." unique_id=735169520]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeCenterNorth" unique_id=971494788 groups=["scene_ground"]]
+mesh = ExtResource("1_lhugn")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeCenterNorth" unique_id=55875080 groups=["scene_surface"]]
+mesh = ExtResource("2_ajf6w")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeCenterNorth" unique_id=2072957557 groups=["scene_surface"]]
+mesh = ExtResource("3_740ec")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeCenterNorth" unique_id=1616018509 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("4_m21x7")
+
+[node name="@StaticBody3D@6" type="StaticBody3D" parent="BridgeCenterNorth" unique_id=1970103567]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeCenterNorth/@StaticBody3D@6" unique_id=1030433034]
+shape = ExtResource("5_qr2q8")
+
+[node name="BridgeCenterEast" type="Node3D" parent="." unique_id=1864231777]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeCenterEast" unique_id=1332867136 groups=["scene_ground"]]
+mesh = ExtResource("6_33cse")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeCenterEast" unique_id=251313423 groups=["scene_surface"]]
+mesh = ExtResource("7_0mp0n")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeCenterEast" unique_id=696056259 groups=["scene_surface"]]
+mesh = ExtResource("8_gyp57")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeCenterEast" unique_id=1632680862 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("9_v3qor")
+
+[node name="@StaticBody3D@7" type="StaticBody3D" parent="BridgeCenterEast" unique_id=589188381]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeCenterEast/@StaticBody3D@7" unique_id=1291414965]
+shape = ExtResource("10_fk813")
+
+[node name="BridgeCenterSoutheast" type="Node3D" parent="." unique_id=181859601]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeCenterSoutheast" unique_id=1156563535 groups=["scene_ground"]]
+mesh = ExtResource("11_hy21c")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeCenterSoutheast" unique_id=447227461 groups=["scene_surface"]]
+mesh = ExtResource("12_lx471")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeCenterSoutheast" unique_id=2136038071 groups=["scene_surface"]]
+mesh = ExtResource("13_6sik7")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeCenterSoutheast" unique_id=571854122 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("14_lt0di")
+
+[node name="@StaticBody3D@8" type="StaticBody3D" parent="BridgeCenterSoutheast" unique_id=1874629705]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeCenterSoutheast/@StaticBody3D@8" unique_id=770499047]
+shape = ExtResource("15_aknki")
+
+[node name="BridgeCenterSouthwest" type="Node3D" parent="." unique_id=1279513650]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeCenterSouthwest" unique_id=2059214668 groups=["scene_ground"]]
+mesh = ExtResource("16_v5nl3")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeCenterSouthwest" unique_id=878398209 groups=["scene_surface"]]
+mesh = ExtResource("17_t3oe0")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeCenterSouthwest" unique_id=2009824269 groups=["scene_surface"]]
+mesh = ExtResource("18_g7qfi")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeCenterSouthwest" unique_id=982662704 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("19_uwa4b")
+
+[node name="@StaticBody3D@9" type="StaticBody3D" parent="BridgeCenterSouthwest" unique_id=751342051]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeCenterSouthwest/@StaticBody3D@9" unique_id=20021244]
+shape = ExtResource("20_bff2w")
+
+[node name="BridgeCenterWest" type="Node3D" parent="." unique_id=403975825]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeCenterWest" unique_id=1574829355 groups=["scene_ground"]]
+mesh = ExtResource("21_sewup")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeCenterWest" unique_id=1049880317 groups=["scene_surface"]]
+mesh = ExtResource("22_4eaf8")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeCenterWest" unique_id=812274603 groups=["scene_surface"]]
+mesh = ExtResource("23_eepnm")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeCenterWest" unique_id=1049307185 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("24_5ir4h")
+
+[node name="@StaticBody3D@10" type="StaticBody3D" parent="BridgeCenterWest" unique_id=1682764092]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeCenterWest/@StaticBody3D@10" unique_id=1000862815]
+shape = ExtResource("25_tm2v2")
+
+[node name="BridgeEastSoutheast" type="Node3D" parent="." unique_id=873310404]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeEastSoutheast" unique_id=1904977750 groups=["scene_ground"]]
+mesh = ExtResource("26_2ai3a")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeEastSoutheast" unique_id=522537738 groups=["scene_surface"]]
+mesh = ExtResource("27_1dnfp")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeEastSoutheast" unique_id=1108285650 groups=["scene_surface"]]
+mesh = ExtResource("28_kag66")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeEastSoutheast" unique_id=1676650426 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("29_tnnt1")
+
+[node name="@StaticBody3D@11" type="StaticBody3D" parent="BridgeEastSoutheast" unique_id=265815072]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeEastSoutheast/@StaticBody3D@11" unique_id=1952720469]
+shape = ExtResource("30_t01do")
+
+[node name="BridgeSouthwestWest" type="Node3D" parent="." unique_id=163282251]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeSouthwestWest" unique_id=1910980456 groups=["scene_ground"]]
+mesh = ExtResource("31_vmndr")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeSouthwestWest" unique_id=327398905 groups=["scene_surface"]]
+mesh = ExtResource("32_xj8o6")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeSouthwestWest" unique_id=2129134112 groups=["scene_surface"]]
+mesh = ExtResource("33_ks0od")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeSouthwestWest" unique_id=587750289 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("34_2h07l")
+
+[node name="@StaticBody3D@12" type="StaticBody3D" parent="BridgeSouthwestWest" unique_id=523323351]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeSouthwestWest/@StaticBody3D@12" unique_id=843828968]
+shape = ExtResource("35_7cnv4")
+
+[node name="BridgeNorthWest" type="Node3D" parent="." unique_id=687544577]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeNorthWest" unique_id=1637391757 groups=["scene_ground"]]
+mesh = ExtResource("36_ednte")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeNorthWest" unique_id=1266328376 groups=["scene_surface"]]
+mesh = ExtResource("37_6n7qi")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeNorthWest" unique_id=1332274780 groups=["scene_surface"]]
+mesh = ExtResource("38_1mxkq")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeNorthWest" unique_id=1722649595 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("39_rjg8e")
+
+[node name="@StaticBody3D@13" type="StaticBody3D" parent="BridgeNorthWest" unique_id=121656071]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeNorthWest/@StaticBody3D@13" unique_id=1860685542]
+shape = ExtResource("40_rkr6q")
+
+[node name="BridgeCenterDune" type="Node3D" parent="." unique_id=1054307292]
+
+[node name="Deck" type="MeshInstance3D" parent="BridgeCenterDune" unique_id=646943436 groups=["scene_ground"]]
+mesh = ExtResource("41_keca6")
+
+[node name="Body" type="MeshInstance3D" parent="BridgeCenterDune" unique_id=1642620005 groups=["scene_surface"]]
+mesh = ExtResource("42_55auh")
+
+[node name="Curb" type="MeshInstance3D" parent="BridgeCenterDune" unique_id=1568436752 groups=["scene_surface"]]
+mesh = ExtResource("43_wd0un")
+
+[node name="Trim" type="MeshInstance3D" parent="BridgeCenterDune" unique_id=413876583 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("44_qslt5")
+
+[node name="@StaticBody3D@14" type="StaticBody3D" parent="BridgeCenterDune" unique_id=1987420484]
+
+[node name="Shape" type="CollisionShape3D" parent="BridgeCenterDune/@StaticBody3D@14" unique_id=471241333]
+shape = ExtResource("45_2tadb")

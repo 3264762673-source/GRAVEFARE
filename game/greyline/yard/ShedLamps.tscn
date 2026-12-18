@@ -1,0 +1,181 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/greyline/yard/shaft_light.gdshader" id="1_shaft"]
+[ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="2_dust"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="3_iron"]
+[ext_resource type="Texture2D" path="res://assets/v2_bastion/library/concrete/roughness.jpg" id="4_floor"]
+
+[sub_resource type="QuadMesh" id="Chord"]
+
+[sub_resource type="PlaneMesh" id="Pool"]
+size = Vector2(10.7, 7.2)
+
+[sub_resource type="ShaderMaterial" id="ConcreteBounce"]
+shader = ExtResource("1_shaft")
+shader_parameter/dust = ExtResource("4_floor")
+shader_parameter/on_concrete = true
+shader_parameter/glow = Color(0.54, 0.756, 0.926, 0.116)
+
+[sub_resource type="ShaderMaterial" id="WindowDust"]
+shader = ExtResource("1_shaft")
+shader_parameter/dust = ExtResource("2_dust")
+
+[sub_resource type="ShaderMaterial" id="NorthDust"]
+shader = ExtResource("1_shaft")
+shader_parameter/dust = ExtResource("2_dust")
+shader_parameter/fall = Vector3(-3.49, -1.68, 0.67)
+shader_parameter/radius = Vector2(0.9, 1.07)
+shader_parameter/glow = Color(0.54, 0.82, 1, 0.093)
+
+[sub_resource type="ShaderMaterial" id="BenchDust"]
+shader = ExtResource("1_shaft")
+shader_parameter/dust = ExtResource("2_dust")
+shader_parameter/fall = Vector3(-0.38, -3.42, 0.18)
+shader_parameter/radius = Vector2(0.31, 1.29)
+shader_parameter/glow = Color(1, 0.714, 0.362, 0.119)
+
+[sub_resource type="StandardMaterial3D" id="Enamel"]
+albedo_texture = ExtResource("3_iron")
+albedo_color = Color(0.587, 0.604, 0.557, 1)
+metallic = 0.66
+roughness = 0.32
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_texture = ExtResource("3_iron")
+albedo_color = Color(0.98, 0.704, 0.323, 1)
+metallic = 0.47
+roughness = 0.27
+
+[sub_resource type="StandardMaterial3D" id="MilkGlass"]
+albedo_color = Color(0.88, 0.49, 0.134, 1)
+emission_enabled = true
+emission = Color(1, 0.744, 0.382, 1)
+emission_energy_multiplier = 1.21
+
+[sub_resource type="CylinderMesh" id="Stem"]
+material = SubResource("Enamel")
+top_radius = 0.042
+bottom_radius = 0.042
+height = 0.49
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Shade"]
+material = SubResource("Enamel")
+top_radius = 0.133
+bottom_radius = 0.425
+height = 0.24
+radial_segments = 20
+rings = 0
+
+[sub_resource type="SphereMesh" id="Globe"]
+material = SubResource("MilkGlass")
+radius = 0.261
+height = 0.294
+radial_segments = 16
+rings = 6
+
+[sub_resource type="TorusMesh" id="Lip"]
+material = SubResource("Brass")
+inner_radius = 0.404
+outer_radius = 0.444
+rings = 20
+ring_segments = 8
+
+[node name="ShedLamps" type="Node3D"]
+
+[node name="InboundWindow" type="OmniLight3D" parent="."]
+position = Vector3(-6.52, 2.83, 48.5)
+light_color = Color(0.473, 0.784, 1, 1)
+light_energy = 3.31
+light_specular = 0.72
+omni_range = 7.14
+omni_attenuation = 1.22
+distance_fade_enabled = true
+distance_fade_begin = 13.4
+distance_fade_length = 5.4
+
+[node name="InboundBeam" type="MeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+metadata/surface_exempt_reason = "Translucent dust in a window beam"
+position = Vector3(-5.02, 2.08, 48.5)
+custom_aabb = AABB(-7.2, -3.2, -1.5, 8.6, 4.7, 3.9)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Chord")
+material_override = SubResource("WindowDust")
+
+[node name="SillBounce" type="MeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+metadata/surface_exempt_reason = "Translucent window reflection on the existing slab"
+position = Vector3(-10.35, 0.009, 49.34)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 25.0
+mesh = SubResource("Pool")
+material_override = SubResource("ConcreteBounce")
+
+[node name="NorthWindow" type="OmniLight3D" parent="."]
+position = Vector3(-6.15, 2.45, 39.56)
+light_color = Color(0.514, 0.754, 0.976, 1)
+light_energy = 2.04
+light_specular = 0.56
+omni_range = 5.66
+omni_attenuation = 1.27
+distance_fade_enabled = true
+distance_fade_begin = 14.6
+distance_fade_length = 5.2
+
+[node name="NorthBeam" type="MeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+metadata/surface_exempt_reason = "Translucent dust in a window beam"
+position = Vector3(-5.02, 2.08, 39.5)
+custom_aabb = AABB(-4.65, -2.8, -1.1, 5.8, 4.0, 2.98)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Chord")
+material_override = SubResource("NorthDust")
+
+[node name="Bench" type="Node3D" parent="."]
+position = Vector3(-13.37, 3.89, 45.82)
+
+[node name="Stem" type="MeshInstance3D" parent="Bench" groups=["scene_surface"]]
+position = Vector3(0, 0.476, 0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Stem")
+
+[node name="Shade" type="MeshInstance3D" parent="Bench" groups=["scene_surface"]]
+position = Vector3(0, 0.12, 0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Shade")
+
+[node name="RolledBrass" type="MeshInstance3D" parent="Bench" groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Lip")
+
+[node name="Glass" type="MeshInstance3D" parent="Bench" groups=["scene_surface_exempt"]]
+metadata/surface_exempt_reason = "An incandescent milk glass work light"
+position = Vector3(0, -0.014, 0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Globe")
+
+[node name="BenchBeam" type="MeshInstance3D" parent="Bench" groups=["scene_surface_exempt"]]
+metadata/surface_exempt_reason = "Translucent dust under the bench lamp"
+position = Vector3(0, -0.068, 0)
+custom_aabb = AABB(-1.72, -4.8, -1.4, 3.2, 5.2, 3.0)
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Chord")
+material_override = SubResource("BenchDust")
+
+[node name="Lamp" type="OmniLight3D" parent="Bench"]
+position = Vector3(0, -0.662, 0)
+light_color = Color(1, 0.632, 0.314, 1)
+light_energy = 3.09
+light_specular = 0.59
+omni_range = 6.64
+omni_attenuation = 1.22
+distance_fade_enabled = true
+distance_fade_begin = 14.0
+distance_fade_length = 5.23

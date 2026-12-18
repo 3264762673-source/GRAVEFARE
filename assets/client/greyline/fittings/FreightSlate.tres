@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/client/greyline/fittings/freight_body.gdshader" id="1_mill"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="2_plate"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="3_pits"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="4_rough"]
+
+[resource]
+shader = ExtResource("1_mill")
+shader_parameter/plate = ExtResource("2_plate")
+shader_parameter/cut = ExtResource("3_pits")
+shader_parameter/rough = ExtResource("4_rough")
+shader_parameter/enamel = Color(0.183, 0.269, 0.32, 1)

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/sanctum/hoist.gd" id="1_motion"]
+[ext_resource type="ArrayMesh" path="res://assets/client/field_hoist/capstans.obj" id="2_drive"]
+[ext_resource type="Shader" path="res://game/induction/sanctum/hoist.gdshader" id="3_brass"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="4_wear"]
+
+[sub_resource type="ShaderMaterial" id="Clutch"]
+resource_local_to_scene = true
+shader = ExtResource("3_brass")
+shader_parameter/wear = ExtResource("4_wear")
+shader_parameter/deck_pose = Transform3D(0.9945219, 0.104528464, 0, -0.1035112, 0.98484325, -0.1391731, -0.014547551, 0.1384107, 0.99026805, 0, -3, 0)
+
+[node name="Hoist" type="MeshInstance3D"]
+script = ExtResource("1_motion")
+cast_shadow = 0
+mesh = ExtResource("2_drive")
+material_override = SubResource("Clutch")
+custom_aabb = AABB(-3.02, -4.0, -3.11, 6.04, 4.93, 6.22)

@@ -1,0 +1,1498 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://game/squad/maps/map03_garden/materials/g03_moon.tres" id="1_qkowp"]
+[ext_resource type="Material" path="res://game/squad/maps/map03_garden/materials/g03_ink.tres" id="2_57g7j"]
+[ext_resource type="Script" path="res://game/squad/maps/common/drift.gd" id="3_o2i3w"]
+[ext_resource type="Material" path="res://game/squad/maps/map03_garden/materials/g03_paper.tres" id="4_psl01"]
+[ext_resource type="Material" path="res://game/squad/maps/map03_garden/materials/g03_spot.tres" id="5_aa6cy"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far0_top.res" id="6_ydbe2"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far0_cliff.res" id="7_5mw46"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far1_top.res" id="8_jx2bo"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far1_cliff.res" id="9_ahhk2"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far2_top.res" id="10_q5n1w"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far2_cliff.res" id="11_reuqf"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far3_top.res" id="12_sbul1"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far3_cliff.res" id="13_jo31i"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far4_top.res" id="14_c4beq"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far4_cliff.res" id="15_kktgu"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far5_top.res" id="16_mbxvq"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far5_cliff.res" id="17_0jltg"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far6_top.res" id="18_646at"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map03_garden/chunks/meshes/far6_cliff.res" id="19_f05vs"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_2jf0w"]
+size = Vector2(70, 46)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f5egc"]
+size = Vector3(78, 54, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mu438"]
+size = Vector3(2.4707487, 2.9912055, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1lyvv"]
+size = Vector3(1.4824492, 0.35894465, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d5mw8"]
+size = Vector3(1.4824492, 0.35894465, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u8et7"]
+size = Vector3(1.4824492, 0.35894465, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1lx6q"]
+size = Vector3(3.2137718, 4.6232543, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jmqpp"]
+size = Vector3(1.9282631, 0.5547905, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iwoy0"]
+size = Vector3(1.9282631, 0.5547905, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lqmgy"]
+size = Vector3(1.9282631, 0.5547905, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x82rd"]
+size = Vector3(3.473812, 4.642905, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f73hf"]
+size = Vector3(2.0842872, 0.55714864, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_486r6"]
+size = Vector3(2.0842872, 0.55714864, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dcwb2"]
+size = Vector3(2.0842872, 0.55714864, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rxkn3"]
+size = Vector3(2.7289987, 4.391241, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2ytsv"]
+size = Vector3(1.6373992, 0.5269489, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fbxrk"]
+size = Vector3(1.6373992, 0.5269489, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wxfsp"]
+size = Vector3(1.6373992, 0.5269489, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vgcbh"]
+size = Vector3(2.6166873, 3.543076, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wjjjg"]
+size = Vector3(1.5700123, 0.4251691, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nr2qc"]
+size = Vector3(1.5700123, 0.4251691, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1m7xn"]
+size = Vector3(1.5700123, 0.4251691, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hpbju"]
+size = Vector3(2.6357265, 3.9036837, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_055am"]
+size = Vector3(1.5814359, 0.46844205, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cusiv"]
+size = Vector3(1.5814359, 0.46844205, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ewrpv"]
+size = Vector3(1.5814359, 0.46844205, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bf18e"]
+size = Vector3(2.8180466, 2.6871696, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_spkdo"]
+size = Vector3(1.690828, 0.32246035, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xc5dr"]
+size = Vector3(1.690828, 0.32246035, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8pvqj"]
+size = Vector3(1.690828, 0.32246035, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_31acp"]
+size = Vector3(3.911036, 3.997839, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_63uc1"]
+size = Vector3(2.3466215, 0.47974068, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2ulxb"]
+size = Vector3(2.3466215, 0.47974068, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m5jq7"]
+size = Vector3(2.3466215, 0.47974068, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wwijv"]
+size = Vector3(2.993987, 3.3867812, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2xbgp"]
+size = Vector3(1.7963922, 0.40641373, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8k26a"]
+size = Vector3(1.7963922, 0.40641373, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_06ly5"]
+size = Vector3(1.7963922, 0.40641373, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fucqc"]
+size = Vector3(3.9490366, 4.31454, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vbsov"]
+size = Vector3(2.369422, 0.5177448, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2qn5k"]
+size = Vector3(2.369422, 0.5177448, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0w700"]
+size = Vector3(2.369422, 0.5177448, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xvrui"]
+size = Vector3(2.159883, 3.8890202, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gd16n"]
+size = Vector3(1.2959298, 0.46668243, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ej5iq"]
+size = Vector3(1.2959298, 0.46668243, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cbrh7"]
+size = Vector3(1.2959298, 0.46668243, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7w31l"]
+size = Vector3(2.3512158, 4.105311, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ky6k2"]
+size = Vector3(1.4107295, 0.4926373, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w50lx"]
+size = Vector3(1.4107295, 0.4926373, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_q2fbn"]
+size = Vector3(1.4107295, 0.4926373, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yfmg4"]
+size = Vector3(3.7780018, 3.6118252, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kf7n2"]
+size = Vector3(2.266801, 0.43341902, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kcxxp"]
+size = Vector3(2.266801, 0.43341902, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2mqs3"]
+size = Vector3(2.266801, 0.43341902, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fbde0"]
+size = Vector3(2.0371451, 3.093102, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fqnxc"]
+size = Vector3(1.222287, 0.37117225, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qr5en"]
+size = Vector3(1.222287, 0.37117225, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_l2oe4"]
+size = Vector3(1.222287, 0.37117225, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_orr25"]
+size = Vector3(3.3824487, 4.4688997, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m8xt7"]
+size = Vector3(2.0294693, 0.536268, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_v5rhi"]
+size = Vector3(2.0294693, 0.536268, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iptys"]
+size = Vector3(2.0294693, 0.536268, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_walne"]
+size = Vector3(2.4674993, 2.935215, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2fp12"]
+size = Vector3(1.4804995, 0.3522258, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wjbtv"]
+size = Vector3(1.4804995, 0.3522258, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_slces"]
+size = Vector3(1.4804995, 0.3522258, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6bphg"]
+size = Vector3(3.0048227, 4.851863, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n70pl"]
+size = Vector3(1.8028936, 0.58222353, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n5qvg"]
+size = Vector3(1.8028936, 0.58222353, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fcudg"]
+size = Vector3(1.8028936, 0.58222353, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fe3fm"]
+size = Vector3(2.2505398, 3.941256, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xv5mm"]
+size = Vector3(1.3503239, 0.47295073, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_abcls"]
+size = Vector3(1.3503239, 0.47295073, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oas2i"]
+size = Vector3(1.3503239, 0.47295073, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4adg3"]
+size = Vector3(3.5548806, 3.8245018, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jv23a"]
+size = Vector3(2.1329284, 0.4589402, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yvimu"]
+size = Vector3(2.1329284, 0.4589402, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vrayv"]
+size = Vector3(2.1329284, 0.4589402, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ar0kv"]
+size = Vector3(2.5399342, 3.3052483, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ttd67"]
+size = Vector3(1.5239605, 0.39662978, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xlxu2"]
+size = Vector3(1.5239605, 0.39662978, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_r33ey"]
+size = Vector3(1.5239605, 0.39662978, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fimb3"]
+size = Vector3(2.0976934, 4.9450026, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n4mpg"]
+size = Vector3(1.2586161, 0.5934003, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_db2v4"]
+size = Vector3(1.2586161, 0.5934003, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o2nmy"]
+size = Vector3(1.2586161, 0.5934003, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5dqpp"]
+size = Vector3(2.5139136, 4.2415757, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_275ec"]
+size = Vector3(1.5083482, 0.5089891, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mqj0f"]
+size = Vector3(1.5083482, 0.5089891, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_q1imr"]
+size = Vector3(1.5083482, 0.5089891, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dfxso"]
+size = Vector3(2.2631342, 2.891877, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1wq3w"]
+size = Vector3(1.3578806, 0.34702525, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ayspw"]
+size = Vector3(1.3578806, 0.34702525, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_20agd"]
+size = Vector3(1.3578806, 0.34702525, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5uwyf"]
+size = Vector3(3.7124827, 4.52301, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u82w6"]
+size = Vector3(2.2274897, 0.54276115, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x12ne"]
+size = Vector3(2.2274897, 0.54276115, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n2uwg"]
+size = Vector3(2.2274897, 0.54276115, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m2l1g"]
+size = Vector3(2.6651888, 3.4349284, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o43c6"]
+size = Vector3(1.5991132, 0.41219142, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_17hhk"]
+size = Vector3(1.5991132, 0.41219142, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ww6ok"]
+size = Vector3(1.5991132, 0.41219142, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jadqj"]
+size = Vector3(3.8134382, 4.8175564, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n5rrs"]
+size = Vector3(2.2880628, 0.57810676, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cbomp"]
+size = Vector3(2.2880628, 0.57810676, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s8wxo"]
+size = Vector3(2.2880628, 0.57810676, 0.04)
+
+[sub_resource type="SphereMesh" id="SphereMesh_o44v0"]
+radius = 10.2815075
+height = 20.563015
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_p7jpd"]
+radius = 15.20402
+height = 30.40804
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_82ohe"]
+radius = 9.471767
+height = 18.943535
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_2rh8p"]
+radius = 11.190623
+height = 22.381247
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_ip10r"]
+radius = 14.789132
+height = 29.578264
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_j4ucg"]
+radius = 11.602299
+height = 23.204597
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_2u6x7"]
+radius = 15.692
+height = 31.384
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_hs65h"]
+radius = 13.517337
+height = 27.034674
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_is2kn"]
+radius = 12.591131
+height = 25.182262
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_j4qqe"]
+radius = 10.044222
+height = 20.088444
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_822gy"]
+radius = 9.2486925
+height = 18.497385
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_1mash"]
+radius = 15.170925
+height = 30.34185
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_xof2g"]
+radius = 10.201164
+height = 20.402328
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_ow2yt"]
+radius = 15.089684
+height = 30.179367
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_nr7fc"]
+radius = 9.984595
+height = 19.96919
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_85hcr"]
+radius = 12.815339
+height = 25.630678
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_1xl5w"]
+radius = 10.134384
+height = 20.268768
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_cld8v"]
+radius = 9.373892
+height = 18.747784
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_oyj53"]
+radius = 15.894932
+height = 31.789864
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_kerd4"]
+radius = 10.273846
+height = 20.547691
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_aeg7k"]
+radius = 12.632481
+height = 25.264961
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_d8ags"]
+radius = 12.83445
+height = 25.6689
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_vdebt"]
+radius = 11.063446
+height = 22.126892
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_5vaco"]
+radius = 11.805857
+height = 23.611713
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_tmna1"]
+radius = 12.916744
+height = 25.833488
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_2px2s"]
+radius = 15.100149
+height = 30.200298
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_ub2aj"]
+radius = 12.663446
+height = 25.326893
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_vr5fm"]
+radius = 13.230268
+height = 26.460535
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_2nl81"]
+radius = 13.678236
+height = 27.356472
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_7880h"]
+radius = 13.981114
+height = 27.962229
+radial_segments = 12
+rings = 6
+
+[node name="Background" type="Node3D" unique_id=1811437383]
+
+[node name="CrtMoon" type="Node3D" parent="." unique_id=88211526]
+
+[node name="Screen" type="MeshInstance3D" parent="CrtMoon" unique_id=1507853738 groups=["scene_surface"]]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 140, 150, -150)
+material_override = ExtResource("1_qkowp")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_2jf0w")
+
+[node name="Frame" type="MeshInstance3D" parent="CrtMoon" unique_id=1769505023 groups=["scene_surface"]]
+transform = Transform3D(0.76604444, 0, 0.6427876, 0, 1, 0, -0.6427876, 0, 0.76604444, 140, 150, -152)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_f5egc")
+
+[node name="Letters" type="Node3D" parent="." unique_id=871182558]
+script = ExtResource("3_o2i3w")
+
+[node name="Letter_01" type="Node3D" parent="Letters" unique_id=193116375]
+transform = Transform3D(0.8922782, -0.024015978, 0.45084694, 0.21465534, 0.9010677, -0.37682912, -0.39719367, 0.4330131, 0.80915815, 96.25484, 24.745638, 44.41599)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_01" unique_id=2144477754 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mu438")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_01" unique_id=907303164 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74780136, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_1lyvv")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_01" unique_id=1247195805 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08973616, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_d5mw8")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_01" unique_id=231211716 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.56832904, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_u8et7")
+
+[node name="Letter_02" type="Node3D" parent="Letters" unique_id=263514715]
+transform = Transform3D(-0.53802156, 0.059922203, 0.84079856, -0.21442024, 0.95493007, -0.20526227, -0.81520355, -0.29071975, -0.5009244, 13.119667, 17.864822, 71.8991)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_02" unique_id=290973969 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_1lx6q")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_02" unique_id=626256011 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1558136, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_jmqpp")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_02" unique_id=400910485 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13869762, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_iwoy0")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_02" unique_id=929851528 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8784183, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lqmgy")
+
+[node name="Letter_03" type="Node3D" parent="Letters" unique_id=1960839990]
+transform = Transform3D(-0.78672296, -0.16829778, 0.59392154, -0.0061074602, 0.96419317, 0.2651305, -0.61727595, 0.20495687, -0.7595808, -48.47871, 17.952566, -132.97357)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_03" unique_id=607488318 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_x82rd")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_03" unique_id=1155571087 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1607263, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_f73hf")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_03" unique_id=1734439593 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13928716, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_486r6")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_03" unique_id=991669484 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.882152, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_dcwb2")
+
+[node name="Letter_04" type="Node3D" parent="Letters" unique_id=1265422065]
+transform = Transform3D(0.5066521, -0.36046684, 0.78317773, 0.064960055, 0.9217788, 0.3822357, -0.85969985, -0.14278527, 0.49043712, -136.2417, 34.560875, 5.6681476)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_04" unique_id=110993353 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_rxkn3")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_04" unique_id=617578951 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0978103, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2ytsv")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_04" unique_id=1999757720 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13173723, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_fbxrk")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_04" unique_id=73335592 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8343358, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wxfsp")
+
+[node name="Letter_05" type="Node3D" parent="Letters" unique_id=1555821185]
+transform = Transform3D(0.8932597, 0.16524772, 0.41806746, -0.23972353, 0.9618219, 0.13202773, -0.38028914, -0.21815565, 0.8987705, -102.71996, 60.27481, -67.09179)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_05" unique_id=599709633 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vgcbh")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_05" unique_id=1015262265 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.885769, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wjjjg")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_05" unique_id=1873827224 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.10629228, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_nr2qc")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_05" unique_id=1924671946 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.67318445, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_1m7xn")
+
+[node name="Letter_06" type="Node3D" parent="Letters" unique_id=857796541]
+transform = Transform3D(0.8727961, 0.18108034, 0.4532514, -0.2718711, 0.9515974, 0.14334747, -0.40535545, -0.24833906, 0.879781, 96.345215, 38.680992, 65.50634)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_06" unique_id=694503151 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_hpbju")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_06" unique_id=120128238 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9759209, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_055am")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_06" unique_id=457763620 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11711051, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cusiv")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_06" unique_id=712175717 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7416999, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ewrpv")
+
+[node name="Letter_07" type="Node3D" parent="Letters" unique_id=409852512]
+transform = Transform3D(-0.8527425, 0.29253626, 0.43272716, 0.25694138, 0.95621854, -0.14009699, -0.4547652, -0.008281149, -0.89057285, 43.043083, 40.550194, 124.045425)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_07" unique_id=629736962 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bf18e")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_07" unique_id=2014308523 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6717924, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_spkdo")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_07" unique_id=898845058 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08061509, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_xc5dr")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_07" unique_id=1090444709 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.51056224, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8pvqj")
+
+[node name="Letter_08" type="Node3D" parent="Letters" unique_id=785254438]
+transform = Transform3D(0.9461423, -0.15924294, 0.2818802, 0.014749161, 0.8909668, 0.4538289, -0.32341495, -0.42522922, 0.84533006, 59.52909, 37.119537, -90.445)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_08" unique_id=68191494 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_31acp")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_08" unique_id=967762907 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.99945974, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_63uc1")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_08" unique_id=1645625561 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11993517, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2ulxb")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_08" unique_id=55317958 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75958943, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_m5jq7")
+
+[node name="Letter_09" type="Node3D" parent="Letters" unique_id=31237058]
+transform = Transform3D(0.100632474, 0.20606077, 0.97335094, 0.118573666, 0.9688606, -0.2173692, -0.98783267, 0.13728818, 0.07306547, 9.728946, 55.86653, -168.66379)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_09" unique_id=1261144426 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wwijv")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_09" unique_id=1003085040 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8466953, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2xbgp")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_09" unique_id=836482513 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.10160343, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_8k26a")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_09" unique_id=1349785928 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6434884, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_06ly5")
+
+[node name="Letter_10" type="Node3D" parent="Letters" unique_id=1938147717]
+transform = Transform3D(0.14254984, 0.45328814, 0.8798917, -0.27542505, 0.8720253, -0.4046145, -0.95069474, -0.18466645, 0.24915399, -32.049854, 38.478874, -114.90993)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_10" unique_id=1191986593 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_fucqc")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_10" unique_id=1341890134 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.078635, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vbsov")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_10" unique_id=410630045 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1294362, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2qn5k")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_10" unique_id=577029830 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8197626, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_0w700")
+
+[node name="Letter_11" type="Node3D" parent="Letters" unique_id=172316008]
+transform = Transform3D(0.4646547, -0.29714882, 0.8341454, 0.25549805, 0.94693893, 0.19500607, -0.8478306, 0.12251203, 0.51592064, 17.003841, 65.61249, 155.36615)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_11" unique_id=1574556986 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_xvrui")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_11" unique_id=821897300 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.97225505, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_gd16n")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_11" unique_id=1092489795 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11667061, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ej5iq")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_11" unique_id=1931527139 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.73891383, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cbrh7")
+
+[node name="Letter_12" type="Node3D" parent="Letters" unique_id=547784168]
+transform = Transform3D(0.88829285, 0.071919166, 0.45361158, -0.21370852, 0.9389507, 0.26962978, -0.40652737, -0.33645087, 0.84943295, 54.44974, 68.937195, -88.54252)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_12" unique_id=979143108 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7w31l")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_12" unique_id=270469175 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0263277, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ky6k2")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_12" unique_id=962034563 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12315933, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_w50lx")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_12" unique_id=720156282 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7800091, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_q2fbn")
+
+[node name="Letter_13" type="Node3D" parent="Letters" unique_id=666533555]
+transform = Transform3D(-0.4525582, -0.31419837, 0.83454806, -0.19827494, 0.94789773, 0.24935292, -0.86941254, -0.052623257, -0.4912766, -140.6284, 22.166605, -25.185108)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_13" unique_id=614484136 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_yfmg4")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_13" unique_id=1568027075 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9029563, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_kf7n2")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_13" unique_id=2026624589 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.108354755, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_kcxxp")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_13" unique_id=1442849097 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6862468, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2mqs3")
+
+[node name="Letter_14" type="Node3D" parent="Letters" unique_id=1397253889]
+transform = Transform3D(0.9522235, -0.2254705, 0.205994, 0.292485, 0.867358, -0.40266925, -0.08788051, 0.44368127, 0.89186543, -141.56596, 45.661964, -33.277615)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_14" unique_id=2080134142 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_fbde0")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_14" unique_id=526571845 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7732755, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_fqnxc")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_14" unique_id=1914864749 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09279306, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_qr5en")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_14" unique_id=96750015 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5876894, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_l2oe4")
+
+[node name="Letter_15" type="Node3D" parent="Letters" unique_id=1764933987]
+transform = Transform3D(-0.6769145, 0.22410744, 0.7011152, 0.20248495, 0.9724683, -0.1153482, -0.7076627, 0.0638844, -0.7036563, -29.716728, 19.842493, -162.06996)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_15" unique_id=1187913698 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_orr25")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_15" unique_id=1321450614 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1172249, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_m8xt7")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_15" unique_id=1188566054 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.134067, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_v5rhi")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_15" unique_id=130771343 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.84909093, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_iptys")
+
+[node name="Letter_16" type="Node3D" parent="Letters" unique_id=216506462]
+transform = Transform3D(0.627944, 0.2819199, 0.7254016, -0.28757945, 0.9501678, -0.12032981, -0.7231766, -0.1330502, 0.6777265, 74.08039, 24.889103, 41.948517)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_16" unique_id=1008142531 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_walne")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_16" unique_id=913352799 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.73380375, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_2fp12")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_16" unique_id=1700313443 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08805645, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_wjbtv")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_16" unique_id=1901077349 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55769086, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_slces")
+
+[node name="Letter_17" type="Node3D" parent="Letters" unique_id=352596196]
+transform = Transform3D(0.60635763, -0.08551823, 0.7905802, -0.017185831, 0.9925588, 0.120547704, -0.7950064, -0.0866818, 0.60037583, -168.12805, 22.373463, -10.498018)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_17" unique_id=937293882 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_6bphg")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_17" unique_id=447987390 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2129657, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_n70pl")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_17" unique_id=1765255831 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14555588, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_n5qvg")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_17" unique_id=1975842726 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.92185396, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_fcudg")
+
+[node name="Letter_18" type="Node3D" parent="Letters" unique_id=2115379491]
+transform = Transform3D(0.0740375, 0.00584968, 0.9972383, 0.3519522, 0.9354838, -0.031617258, -0.93308526, 0.35332108, 0.06720207, 145.8559, 45.19628, 77.34985)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_18" unique_id=606377790 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_fe3fm")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_18" unique_id=1596419752 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.985314, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_xv5mm")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_18" unique_id=386534698 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11823768, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_abcls")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_18" unique_id=1467231885 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.74883866, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_oas2i")
+
+[node name="Letter_19" type="Node3D" parent="Letters" unique_id=1590139953]
+transform = Transform3D(0.39436862, -0.18176448, 0.9007969, -0.17370835, 0.947826, 0.2673036, -0.902385, -0.26189208, 0.34221885, -35.820335, 49.102036, 74.14132)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_19" unique_id=1864022524 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_4adg3")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_19" unique_id=1836810302 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95612544, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_jv23a")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_19" unique_id=1872537398 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11473505, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_yvimu")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_19" unique_id=107799826 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7266553, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vrayv")
+
+[node name="Letter_20" type="Node3D" parent="Letters" unique_id=1619315742]
+transform = Transform3D(0.92300403, -0.3744155, 0.088750124, 0.37669635, 0.9262841, -0.009883243, -0.07850739, 0.04255412, 0.9960049, -145.95009, 67.32236, 10.41509)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_20" unique_id=1528758861 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ar0kv")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_20" unique_id=1180211636 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.82631207, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ttd67")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_20" unique_id=125547080 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.099157445, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_xlxu2")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_20" unique_id=794725728 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.62799716, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_r33ey")
+
+[node name="Letter_21" type="Node3D" parent="Letters" unique_id=1022527720]
+transform = Transform3D(0.3917708, 0.40053025, 0.8283062, -0.27001542, 0.91068137, -0.31265163, -0.8795495, -0.101167664, 0.46492773, -126.493126, 53.76075, 86.70998)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_21" unique_id=585933606 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_fimb3")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_21" unique_id=1839224210 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2362506, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_n4mpg")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_21" unique_id=1985752919 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14835007, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_db2v4")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_21" unique_id=1407995008 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.93955046, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_o2nmy")
+
+[node name="Letter_22" type="Node3D" parent="Letters" unique_id=1461050807]
+transform = Transform3D(-0.1826719, 0.17982292, 0.9665893, -0.23781487, 0.9458558, -0.22090939, -0.9539786, -0.27022323, -0.13001671, -94.11621, 32.853935, -69.682526)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_22" unique_id=44363094 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_5dqpp")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_22" unique_id=827966459 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0603939, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_275ec")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_22" unique_id=323173470 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12724727, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mqj0f")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_22" unique_id=1227732185 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.8058994, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_q1imr")
+
+[node name="Letter_23" type="Node3D" parent="Letters" unique_id=1914804120]
+transform = Transform3D(0.91792226, 0.07060346, 0.39042786, -0.075966425, 0.9971089, -0.0017111293, -0.38941994, -0.028088728, 0.9206319, 127.968475, 60.983456, -90.13262)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_23" unique_id=1363599856 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_dfxso")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_23" unique_id=846892288 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72296923, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_1wq3w")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_23" unique_id=911367358 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08675631, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ayspw")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_23" unique_id=1191498190 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5494566, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_20agd")
+
+[node name="Letter_24" type="Node3D" parent="Letters" unique_id=945303603]
+transform = Transform3D(-0.75706077, 0.17753634, 0.62876064, 0.25585082, 0.9660724, 0.03527839, -0.60116506, 0.1875768, -0.7767983, -110.895874, 46.50061, -71.321045)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_24" unique_id=664513637 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_5uwyf")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_24" unique_id=944458912 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1307524, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_u82w6")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_24" unique_id=1522370060 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13569029, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_x12ne")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_24" unique_id=1823468995 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85937184, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_n2uwg")
+
+[node name="Letter_25" type="Node3D" parent="Letters" unique_id=1325537036]
+transform = Transform3D(0.12228648, 0.11842113, 0.98540473, 0.29722485, 0.94291955, -0.1502004, -0.9469443, 0.31125426, 0.080108605, -40.01321, 43.902702, -153.12633)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_25" unique_id=840041407 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_m2l1g")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_25" unique_id=1692267443 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8587321, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_o43c6")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_25" unique_id=1201359762 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.103047855, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_17hhk")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_25" unique_id=1813121369 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6526364, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_ww6ok")
+
+[node name="Letter_26" type="Node3D" parent="Letters" unique_id=358099683]
+transform = Transform3D(-0.92764753, -0.011570573, 0.3732776, 0.09507522, 0.9592702, 0.26601008, -0.36115196, 0.28225306, -0.88876456, -95.890495, 34.744545, 57.10779)
+
+[node name="Card" type="MeshInstance3D" parent="Letters/Letter_26" unique_id=1182995409 groups=["scene_surface"]]
+material_override = ExtResource("4_psl01")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_jadqj")
+
+[node name="Text_1" type="MeshInstance3D" parent="Letters/Letter_26" unique_id=1548214265 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2043891, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_n5rrs")
+
+[node name="Text_2" type="MeshInstance3D" parent="Letters/Letter_26" unique_id=1202247936 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14452669, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_cbomp")
+
+[node name="Text_3" type="MeshInstance3D" parent="Letters/Letter_26" unique_id=2086638030 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9153357, 0.06)
+material_override = ExtResource("2_57g7j")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_s8wxo")
+
+[node name="Clouds" type="Node3D" parent="." unique_id=706621994]
+
+[node name="Cloud_01" type="Node3D" parent="Clouds" unique_id=1992843173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 307.52454, 78.08911, 41.515717)
+
+[node name="Puff_1" type="MeshInstance3D" parent="Clouds/Cloud_01" unique_id=526946708 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -14, 0, 5.8243475)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_o44v0")
+
+[node name="Puff_2" type="MeshInstance3D" parent="Clouds/Cloud_01" unique_id=1736264146 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0, 1.4478731)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_p7jpd")
+
+[node name="Puff_3" type="MeshInstance3D" parent="Clouds/Cloud_01" unique_id=310443065 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 14, 0, 2.4260464)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_82ohe")
+
+[node name="Cloud_02" type="Node3D" parent="Clouds" unique_id=1271053861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 204.21158, 71.0566, 116.23536)
+
+[node name="Puff_1" type="MeshInstance3D" parent="Clouds/Cloud_02" unique_id=8307293 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -14, 0, 5.420211)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_2rh8p")
+
+[node name="Puff_2" type="MeshInstance3D" parent="Clouds/Cloud_02" unique_id=416738954 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0, -2.7806017)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ip10r")
+
+[node name="Puff_3" type="MeshInstance3D" parent="Clouds/Cloud_02" unique_id=1117855834 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 14, 0, -0.61844206)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_j4ucg")
+
+[node name="Cloud_03" type="Node3D" parent="Clouds" unique_id=520253623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115.48018, 103.41765, 218.05554)
+
+[node name="Puff_1" type="MeshInstance3D" parent="Clouds/Cloud_03" unique_id=612629849 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -14, 0, 2.9386902)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_2u6x7")
+
+[node name="Puff_2" type="MeshInstance3D" parent="Clouds/Cloud_03" unique_id=229290155 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0, 3.8064556)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_hs65h")
+
+[node name="Puff_3" type="MeshInstance3D" parent="Clouds/Cloud_03" unique_id=286909267 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 14, 0, -0.53252125)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_is2kn")
+
+[node name="Cloud_04" type="Node3D" parent="Clouds" unique_id=1958729292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.12534, 70.55405, 213.74948)
+
+[node name="Puff_1" type="MeshInstance3D" parent="Clouds/Cloud_04" unique_id=659577958 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -14, 0, -4.941335)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_j4qqe")
+
+[node name="Puff_2" type="MeshInstance3D" parent="Clouds/Cloud_04" unique_id=2031845846 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0, -2.8212843)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_822gy")
+
+[node name="Puff_3" type="MeshInstance3D" parent="Clouds/Cloud_04" unique_id=1998979848 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 14, 0, -0.43419075)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_1mash")
+
+[node name="Cloud_05" type="Node3D" parent="Clouds" unique_id=1574058892]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -150.83315, 80.283424, 146.51422)
+
+[node name="Puff_1" type="MeshInstance3D" parent="Clouds/Cloud_05" unique_id=286943803 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -14, 0, 2.64676)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_xof2g")
+
+[node name="Puff_2" type="MeshInstance3D" parent="Clouds/Cloud_05" unique_id=1055299740 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0, -2.9958868)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ow2yt")
+
+[node name="Puff_3" type="MeshInstance3D" parent="Clouds/Cloud_05" unique_id=1007208127 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 14, 0, 5.392309)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_nr7fc")
+
+[node name="Cloud_06" type="Node3D" parent="Clouds" unique_id=299569188]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -229.16008, 104.5094, -38.11189)
+
+[node name="Puff_1" type="MeshInstance3D" parent="Clouds/Cloud_06" unique_id=2071650994 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -14, 0, -2.490893)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_85hcr")
+
+[node name="Puff_2" type="MeshInstance3D" parent="Clouds/Cloud_06" unique_id=172059978 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0, -2.396832)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_1xl5w")
+
+[node name="Puff_3" type="MeshInstance3D" parent="Clouds/Cloud_06" unique_id=1139207313 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 14, 0, -0.41152668)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_cld8v")
+
+[node name="Cloud_07" type="Node3D" parent="Clouds" unique_id=1770230324]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -233.32092, 75.73402, -154.77647)
+
+[node name="Puff_1" type="MeshInstance3D" parent="Clouds/Cloud_07" unique_id=1854124524 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -14, 0, 1.0490837)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_oyj53")
+
+[node name="Puff_2" type="MeshInstance3D" parent="Clouds/Cloud_07" unique_id=593721191 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0, 0.9670143)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_kerd4")
+
+[node name="Puff_3" type="MeshInstance3D" parent="Clouds/Cloud_07" unique_id=264332861 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 14, 0, -4.845973)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_aeg7k")
+
+[node name="Cloud_08" type="Node3D" parent="Clouds" unique_id=91449803]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -61.416126, 108.477005, -285.51254)
+
+[node name="Puff_1" type="MeshInstance3D" parent="Clouds/Cloud_08" unique_id=644789182 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -14, 0, 1.5243349)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_d8ags")
+
+[node name="Puff_2" type="MeshInstance3D" parent="Clouds/Cloud_08" unique_id=1573595847 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0, 1.707263)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_vdebt")
+
+[node name="Puff_3" type="MeshInstance3D" parent="Clouds/Cloud_08" unique_id=1831218232 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 14, 0, 0.8186636)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_5vaco")
+
+[node name="Cloud_09" type="Node3D" parent="Clouds" unique_id=1636163557]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.895504, 83.6541, -228.85123)
+
+[node name="Puff_1" type="MeshInstance3D" parent="Clouds/Cloud_09" unique_id=1160031202 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -14, 0, -5.2451086)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_tmna1")
+
+[node name="Puff_2" type="MeshInstance3D" parent="Clouds/Cloud_09" unique_id=136497221 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0, -4.348114)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_2px2s")
+
+[node name="Puff_3" type="MeshInstance3D" parent="Clouds/Cloud_09" unique_id=1708129790 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 14, 0, 2.5064402)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_ub2aj")
+
+[node name="Cloud_10" type="Node3D" parent="Clouds" unique_id=1820144036]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 207.68272, 109.57861, -183.7138)
+
+[node name="Puff_1" type="MeshInstance3D" parent="Clouds/Cloud_10" unique_id=771855225 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, -14, 0, 5.6591187)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_vr5fm")
+
+[node name="Puff_2" type="MeshInstance3D" parent="Clouds/Cloud_10" unique_id=1053647300 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 0, 0, 0.9156227)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_2nl81")
+
+[node name="Puff_3" type="MeshInstance3D" parent="Clouds/Cloud_10" unique_id=1130705753 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 0.6, 0, 0, 0, 1, 14, 0, -3.641352)
+material_override = ExtResource("5_aa6cy")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_7880h")
+
+[node name="FarIslands" type="Node3D" parent="." unique_id=1343644096]
+
+[node name="Far_01" type="Node3D" parent="FarIslands" unique_id=1422418719]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_01" unique_id=700986258 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("6_ydbe2")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_01" unique_id=1244951111 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("7_5mw46")
+
+[node name="Far_02" type="Node3D" parent="FarIslands" unique_id=1673500230]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_02" unique_id=1721150049 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("8_jx2bo")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_02" unique_id=2042578625 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("9_ahhk2")
+
+[node name="Far_03" type="Node3D" parent="FarIslands" unique_id=581883525]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_03" unique_id=1889364792 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("10_q5n1w")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_03" unique_id=1387099689 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("11_reuqf")
+
+[node name="Far_04" type="Node3D" parent="FarIslands" unique_id=192227419]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_04" unique_id=923833549 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("12_sbul1")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_04" unique_id=664283242 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("13_jo31i")
+
+[node name="Far_05" type="Node3D" parent="FarIslands" unique_id=260468114]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_05" unique_id=1551506903 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("14_c4beq")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_05" unique_id=1299155845 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("15_kktgu")
+
+[node name="Far_06" type="Node3D" parent="FarIslands" unique_id=1815856611]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_06" unique_id=2104390731 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("16_mbxvq")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_06" unique_id=1862385275 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("17_0jltg")
+
+[node name="Far_07" type="Node3D" parent="FarIslands" unique_id=38625412]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_07" unique_id=1413962048 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("18_646at")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_07" unique_id=1717728442 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("19_f05vs")

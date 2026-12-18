@@ -1,0 +1,50 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://effects/weapons/muzzle_smoke.gd" id="1_script"]
+[ext_resource type="Shader" path="res://effects/weapons/shaders/fx_flat.gdshader" id="2_flat"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_smoke"]
+render_priority = 0
+shader = ExtResource("2_flat")
+shader_parameter/energy = 1.0
+shader_parameter/dither_alpha = true
+shader_parameter/billboard = true
+shader_parameter/blob_pixels = 8.0
+
+[sub_resource type="QuadMesh" id="QuadMesh_smoke"]
+material = SubResource("ShaderMaterial_smoke")
+size = Vector2(0.14, 0.14)
+
+[sub_resource type="Curve" id="Curve_scale"]
+_data = [Vector2(0, 0.35), 0.0, 1.6, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+offsets = PackedFloat32Array(0, 0.15, 1)
+colors = PackedColorArray(1, 1, 1, 0.9, 1, 1, 1, 0.75, 1, 1, 1, 0)
+
+[node name="MuzzleSmoke" type="CPUParticles3D"]
+cast_shadow = 0
+emitting = false
+amount = 9
+lifetime = 1.6
+one_shot = true
+explosiveness = 0.75
+randomness = 0.5
+local_coords = false
+mesh = SubResource("QuadMesh_smoke")
+emission_shape = 1
+emission_sphere_radius = 0.02
+direction = Vector3(0, 0, -1)
+spread = 22.0
+gravity = Vector3(0, 0.45, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.7
+damping_min = 0.6
+damping_max = 1.0
+scale_amount_min = 0.6
+scale_amount_max = 1.2
+scale_amount_curve = SubResource("Curve_scale")
+color = Color(0.62, 0.64, 0.7, 0.85)
+color_ramp = SubResource("Gradient_fade")
+script = ExtResource("1_script")

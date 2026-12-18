@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "ea5c1b5f-54c5-531a-94c1-fadc8dfb832a",
+  "asset_id": "ENM-SQ-ADMIN",
+  "output": "/Users/kl/Documents/类似doom/assets/models/ENM-SQ-ADMIN/ENM-SQ-ADMIN.glb",
+  "base_revision": "795465c9-7dfa-429a-97dd-12e8f3ea719f",
+  "input_fingerprint": "851992964c25b50fdb07f1659fc49b6a03bec914f643f8d4001cc6d2581f1229",
+  "asset_origin": "generated",
+  "state_version": 6,
+  "active_operation": null,
+  "binding_id": "d4cb83d4-405a-4b25-8418-d860e2dbc3e5"
+}

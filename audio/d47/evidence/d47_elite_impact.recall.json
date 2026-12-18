@@ -1,0 +1,130 @@
+{
+  "request": {
+    "limit": 2,
+    "keywords": [
+      "impact",
+      "heavy",
+      "flesh"
+    ],
+    "usage": [
+      "hit"
+    ],
+    "playback": "one_shot",
+    "duration_max": 0.7,
+    "quality_min": 2
+  },
+  "response": {
+    "code": 0,
+    "data": {
+      "items": [
+        {
+          "audio_id": "audio_d49867b35fce5c3b445406bb69ae69a10a5b9bcd3ac83fe60a1258bc09fb11b9",
+          "provider": "audio_library",
+          "source_audio_id": 547036,
+          "name": "Hit Impact Sword 2",
+          "description": "Fast blade swing whoosh transitioning into a heavy flesh impact and slice",
+          "author": "CogFireStudios",
+          "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "license_code": "CC0-1.0",
+          "file": "547036_hit_impact_sword_2.mp3",
+          "original_file": "547036_Hit Impact Sword 2.mp3",
+          "url": "https://static-oss.neon-arcade.ai/playwave/audio/547036_hit_impact_sword_2.mp3",
+          "format": "mp3",
+          "duration": 0.672,
+          "leading_silence": 0,
+          "trailing_silence": 0.02,
+          "effective_duration": 0.652,
+          "playback": "one_shot",
+          "loop_verified": null,
+          "single_sfx": true,
+          "usage": [
+            "attack",
+            "hit"
+          ],
+          "tags": [
+            "blade",
+            "flesh",
+            "hit",
+            "impact",
+            "metallic",
+            "slash",
+            "slice",
+            "squelch",
+            "strike",
+            "swoosh",
+            "sword",
+            "thud",
+            "whoosh"
+          ],
+          "quality_score": 5,
+          "quality_issues": [],
+          "match_score": 9,
+          "matched_keywords": [
+            "flesh",
+            "heavy",
+            "impact"
+          ],
+          "matched_tags": [
+            "flesh",
+            "impact"
+          ]
+        },
+        {
+          "audio_id": "audio_d582650e849d05849a76dad262231da219cfbe9f853f35989b3d58239c3c8646",
+          "provider": "audio_library",
+          "source_audio_id": 733887,
+          "name": "Sword Impact",
+          "description": "A swift blade whoosh connecting into a heavy metallic and fleshy impact thud.",
+          "author": "velcronator",
+          "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "license_code": "CC0-1.0",
+          "file": "733887_sword_impact.mp3",
+          "original_file": "733887_Sword Impact.mp3",
+          "url": "https://static-oss.neon-arcade.ai/playwave/audio/733887_sword_impact.mp3",
+          "format": "mp3",
+          "duration": 0.621,
+          "leading_silence": 0,
+          "trailing_silence": 0.035,
+          "effective_duration": 0.586,
+          "playback": "one_shot",
+          "loop_verified": null,
+          "single_sfx": true,
+          "usage": [
+            "hit"
+          ],
+          "tags": [
+            "blade",
+            "flesh",
+            "hit",
+            "impact",
+            "melee",
+            "metal",
+            "slash",
+            "slice",
+            "strike",
+            "sword",
+            "thud",
+            "weapon",
+            "whoosh"
+          ],
+          "quality_score": 5,
+          "quality_issues": [],
+          "match_score": 9,
+          "matched_keywords": [
+            "flesh",
+            "heavy",
+            "impact"
+          ],
+          "matched_tags": [
+            "flesh",
+            "impact"
+          ]
+        }
+      ]
+    },
+    "message": "ok"
+  },
+  "ok": true,
+  "status": "recalled",
+  "asset_id": "d47_elite_impact"
+}

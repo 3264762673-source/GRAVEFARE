@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://effects/env/shaders/crt.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "CRT_GLITCH"
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/text_color = Color(0.404, 0.898, 0.929, 1)
+shader_parameter/accent_color = Color(0.98, 0.8, 0.38, 1)
+shader_parameter/background = Color(0.01, 0.02, 0.03, 1)
+shader_parameter/energy = 1.5
+shader_parameter/grid = Vector2(7, 14)
+shader_parameter/lines_per_second = 1.2
+shader_parameter/accent_share = 0.25
+shader_parameter/garbage_share = 0.4
+shader_parameter/scanline_strength = 0.5
+shader_parameter/scanline_count = 90.0
+shader_parameter/flicker_amount = 0.08

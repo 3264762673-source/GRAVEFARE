@@ -1,0 +1,9 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://game/v2/enemies/Xeno.tscn" id="1_xeno"]
+[ext_resource type="Script" path="res://game/v2/training/training_xeno.gd" id="2_script"]
+[ext_resource type="Resource" path="res://game/v2/training/xeno_drill.tres" id="3_data"]
+
+[node name="TrainingXeno" instance=ExtResource("1_xeno")]
+script = ExtResource("2_script")
+data = ExtResource("3_data")

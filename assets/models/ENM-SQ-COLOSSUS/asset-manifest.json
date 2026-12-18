@@ -1,0 +1,467 @@
+{
+  "asset_id": "ENM-SQ-COLOSSUS",
+  "source": "generated",
+  "project_format": "glb",
+  "validation": {
+    "status": "needs_review",
+    "path": "/Users/kl/Documents/类似doom/assets/models/ENM-SQ-COLOSSUS/ENM-SQ-COLOSSUS.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 1.0,
+        "queued_s": 9.11,
+        "run_id": "20261124-040805-asset-f03c",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040805-asset-f03c",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.1/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": true,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040805-asset-f03c/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/ENM-SQ-COLOSSUS/ENM-SQ-COLOSSUS.glb",
+    "godot_report": {
+      "asset_sha256": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040805-asset-f03c/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 1,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/ENM-SQ-COLOSSUS/ENM-SQ-COLOSSUS.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -3.95297169685364,
+        6.72030353143782e-07,
+        -1.00680148601532
+      ],
+      "size_m": [
+        7.90594244003296,
+        4.99992227554321,
+        2.01361989974976
+      ]
+    },
+    "size_m": [
+      7.90594244003296,
+      4.99992227554321,
+      2.01361989974976
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      -4.76837158203125e-07,
+      2.49996185302734,
+      8.46385955810547e-06
+    ],
+    "origin_to_bottom_center_m": [
+      -4.76837158203125e-07,
+      6.72030353143782e-07,
+      8.46385955810547e-06
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/ENM-SQ-COLOSSUS/ENM-SQ-COLOSSUS.glb": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+      "res://assets/models/ENM-SQ-COLOSSUS/ENM-SQ-COLOSSUS.glb.import": "8e73d606e4c22ea91c0e363fde4f64ad07c3a10e89fe03e99359180c6f34b531",
+      "res://assets/models/ENM-SQ-COLOSSUS/ENM-SQ-COLOSSUS_Material_0_baseColor.jpg": "a2afc0a4ba26c119d8d4a42956e6ba1820035fac569b5340351579f537ba190f",
+      "res://assets/models/ENM-SQ-COLOSSUS/ENM-SQ-COLOSSUS_Material_0_baseColor.jpg.import": "daca070739a6fb2f6aefc5d5dddafbe66acf644824eeb12fb208abb6586f3d73",
+      "res://assets/models/ENM-SQ-COLOSSUS/anims/Charged_Ground_Slam.res": "53c57da9c8b67257aefd786e84fcab75080ba0a15ff0ea0ba262845304d1a1ff",
+      "res://assets/models/ENM-SQ-COLOSSUS/anims/Chest_Pound_Taunt.res": "54e3f15abd743df1b465c7d233583ba9c1710022deeed8a5dc7e9802d15e945d",
+      "res://assets/models/ENM-SQ-COLOSSUS/anims/Hit_Reaction.res": "ae8ea569df08de6de17b44e5666893899729e47b113d134b25a2d7ead91fcfcc",
+      "res://assets/models/ENM-SQ-COLOSSUS/anims/Idle.res": "e7ca32db1b9debafc510dd9f57b8c0fbfe0f7526192fb2179e9509cf3c43e4cb",
+      "res://assets/models/ENM-SQ-COLOSSUS/anims/Male_Head_Down_Charge.res": "8a982772e940a64ddd9de717c7a5005353e2f6abd70f6c6b2ded265caa817e8b",
+      "res://assets/models/ENM-SQ-COLOSSUS/anims/Slow_Orc_Walk.res": "ba8066953fbce57f3e67fa247f64537ee66baef4696e6d6293d85be91220269b"
+    },
+    "asset_sha256": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+    "resource_path": "res://assets/models/ENM-SQ-COLOSSUS/ENM-SQ-COLOSSUS.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": [
+      {
+        "node_path": "AnimationPlayer",
+        "animations": [
+          {
+            "name": "Charged_Ground_Slam",
+            "length_s": 3.0,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Chest_Pound_Taunt",
+            "length_s": 4.83333349227905,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Hit_Reaction",
+            "length_s": 1.63333332538605,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Idle",
+            "length_s": 4.0,
+            "loop_mode": "linear"
+          },
+          {
+            "name": "Male_Head_Down_Charge",
+            "length_s": 0.5,
+            "loop_mode": "linear"
+          },
+          {
+            "name": "Slow_Orc_Walk",
+            "length_s": 5.5,
+            "loop_mode": "linear"
+          }
+        ]
+      }
+    ]
+  },
+  "assets_id": "e9a93031-0f38-563a-8328-9684f0aa8700",
+  "revision_id": "d97bded3-ae5b-4e8c-9ef0-9db833d61080",
+  "sha256": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+  "artifact_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+  "lifecycle_state": "pending_review",
+  "state_version": 6,
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+      "evidence": "ENM-SQ-COLOSSUS.lineage.technical-review.json",
+      "evidence_sha256": "def7d4a0bf89859c7c5f51e1314ee002ca0ab6c0364b33242488d577e8f0b844",
+      "reason": ""
+    },
+    "animation:idle": {
+      "decision": "passed",
+      "artifact_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-COLOSSUS/animation_review.md",
+      "evidence_sha256": "bfcbe56caea6dfa61a1918c9cb7246442c4cfea519f217a597504656b9aeed0e",
+      "reason": "standing idle loop"
+    },
+    "animation:move: 巨像重步": {
+      "decision": "passed",
+      "artifact_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-COLOSSUS/animation_review.md",
+      "evidence_sha256": "bfcbe56caea6dfa61a1918c9cb7246442c4cfea519f217a597504656b9aeed0e",
+      "reason": "heavy slow orc walk, in-place loop 5.5 s"
+    },
+    "animation:windup 1.2 s 举拳 + attack 震地": {
+      "decision": "passed",
+      "artifact_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-COLOSSUS/animation_review.md",
+      "evidence_sha256": "bfcbe56caea6dfa61a1918c9cb7246442c4cfea519f217a597504656b9aeed0e",
+      "reason": "raise/crouch then slam (3.0 s); impact near 1.8-2.0 s; SQ-ENEMY aligns the 1.2 s telegraph by speed_scale or seek"
+    },
+    "animation:attack: 直线冲锋": {
+      "decision": "passed",
+      "artifact_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-COLOSSUS/animation_review.md",
+      "evidence_sha256": "bfcbe56caea6dfa61a1918c9cb7246442c4cfea519f217a597504656b9aeed0e",
+      "reason": "0.5 s head-down charge run loop; travel by code"
+    },
+    "animation:taunt (optional)": {
+      "decision": "passed",
+      "artifact_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-COLOSSUS/animation_review.md",
+      "evidence_sha256": "bfcbe56caea6dfa61a1918c9cb7246442c4cfea519f217a597504656b9aeed0e",
+      "reason": "gorilla chest pound, fits silhouette"
+    },
+    "animation:hit: 受击抖动": {
+      "decision": "failed",
+      "artifact_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-COLOSSUS/animation_review.md",
+      "evidence_sha256": "bfcbe56caea6dfa61a1918c9cb7246442c4cfea519f217a597504656b9aeed0e",
+      "reason": "1.63 s flinch, longer than a shake"
+    },
+    "integration": {
+      "decision": "passed",
+      "artifact_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/integration_check.md",
+      "evidence_sha256": "1357a1ec8dab0321e31aafaf36e5630f58185a3812bcc8a466995bcd18f46f9b",
+      "reason": "wrapper .tscn loads; anchors, clips, height, bottom and -Z facing verified by sq_art_enemies_check.gd"
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-COLOSSUS/visual_review_rigged.md",
+      "evidence_sha256": "04b4bf347d0abef0f8b4a9c10350328fee1febfb00a4314d2391737b44364951",
+      "reason": "rigged model keeps reviewed appearance in lineup and phase sheets"
+    }
+  },
+  "local_path": "ENM-SQ-COLOSSUS.glb",
+  "visual_review": "passed",
+  "status": "needs_review",
+  "failed_checks": [],
+  "remaining_defects": [],
+  "remaining_work": [],
+  "asset_kind": "npc",
+  "source_sha256": "7958a8ed426de226d3a29804967f2f76d532c318607ef2c76d2d94a7d957ed29",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "candidate_path": "ENM-SQ-COLOSSUS.glb",
+  "candidate_sha256": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+  "route": null,
+  "asset_dir": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-COLOSSUS/d34-a1-rig/ENM-SQ-COLOSSUS--cf718c7a",
+  "stages": [
+    {
+      "name": "skeleton",
+      "status": "validated",
+      "stage": "skeleton",
+      "provider": "meshy",
+      "task_id": "01a209cd-6728-74ff-a296-128a5a5404e4",
+      "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-COLOSSUS/d34-a1-rig/ENM-SQ-COLOSSUS--cf718c7a/01a209b9-2f88-7342-837c-9cc5b85b41fa_glb_textures_1024.skeleton.glb",
+      "evidence": {
+        "stage": "rigging",
+        "status": "completed",
+        "provider": "meshy",
+        "task_id": "01a209cd-6728-74ff-a296-128a5a5404e4",
+        "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-COLOSSUS/d34-a1-rig/ENM-SQ-COLOSSUS--cf718c7a/01a209b9-2f88-7342-837c-9cc5b85b41fa_glb_textures_1024.skeleton.glb",
+        "sha256": "79fa844bac1361b904d9a2a487a15977ff6b61d1bd69e0c40807e62c1ba6a57d",
+        "consumed_credits": 5,
+        "basic_animations": {
+          "running_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6728-74ff-a296-128a5a5404e4/objects/09046df947e668b9a47941e15a5fca6c4f9b7c41a069eab1bb66534f4f8bda98.glb",
+          "running_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6728-74ff-a296-128a5a5404e4/objects/9f064e003603292277bec7769bacb9e2e965b223a3edcade76488414ab4b4094.fbx",
+          "running_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6728-74ff-a296-128a5a5404e4/objects/617e5bc7c65e61c495c87ad87e7ece07f5166a2a9f658dd861bf817021380041.glb",
+          "walking_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6728-74ff-a296-128a5a5404e4/objects/dd9832e727fc7de80ddc1706fd087198e0f485d45f68818bab6bf38988b9214c.glb",
+          "walking_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6728-74ff-a296-128a5a5404e4/objects/729f10ca542458f6b9c33f6c2548985c9b9f611e681c135e98419685b7651471.fbx",
+          "walking_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209cd-6728-74ff-a296-128a5a5404e4/objects/5837719ee240e8dff8374510cb7978fa8dca67cd07786bd0bcb0be33a2a6e8ef.glb"
+        },
+        "assets_id": "e9a93031-0f38-563a-8328-9684f0aa8700",
+        "operation_id": "f446a152-d40d-45be-9417-e6174a63c9a7",
+        "lifecycle_state": "rigging",
+        "state_version": 4,
+        "revision_id": "193598d1-7662-4a46-aee7-d7f03c40cf50",
+        "artifact_fingerprint": "79fa844bac1361b904d9a2a487a15977ff6b61d1bd69e0c40807e62c1ba6a57d"
+      },
+      "skeleton_checks": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-COLOSSUS/d34-a1-rig/ENM-SQ-COLOSSUS--cf718c7a/01a209b9-2f88-7342-837c-9cc5b85b41fa_glb_textures_1024.skeleton.skeleton.json"
+    },
+    {
+      "name": "animation",
+      "status": "pending_review",
+      "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-COLOSSUS/d34-a1-rig/ENM-SQ-COLOSSUS--cf718c7a/01a209b9-2f88-7342-837c-9cc5b85b41fa_glb_textures_1024.skeleton.animation.glb",
+      "route": "meshy",
+      "provider": "meshy",
+      "task_id": "01a209cd-be47-7489-8fcc-e03b798b5ff1",
+      "animation_id": null,
+      "evidence": {
+        "stage": "animation",
+        "status": "needs_review",
+        "provider": "meshy",
+        "task_id": "01a209cd-be47-7489-8fcc-e03b798b5ff1",
+        "output": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-COLOSSUS/d34-a1-rig/ENM-SQ-COLOSSUS--cf718c7a/01a209b9-2f88-7342-837c-9cc5b85b41fa_glb_textures_1024.skeleton.animation.glb",
+        "sha256": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+        "consumed_credits": 18,
+        "assets_id": "e9a93031-0f38-563a-8328-9684f0aa8700",
+        "operation_id": "e39c6549-d00d-4cdc-baf1-12821033a57c",
+        "lifecycle_state": "animating",
+        "state_version": 5,
+        "revision_id": "d97bded3-ae5b-4e8c-9ef0-9db833d61080",
+        "artifact_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+        "route": "meshy",
+        "rig_task_id": "01a209cd-6728-74ff-a296-128a5a5404e4",
+        "requested_actions": {
+          "action_ids": [
+            0,
+            119,
+            127,
+            512,
+            178,
+            88
+          ]
+        },
+        "animation_checks": {
+          "path": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-COLOSSUS/d34-a1-rig/ENM-SQ-COLOSSUS--cf718c7a/01a209b9-2f88-7342-837c-9cc5b85b41fa_glb_textures_1024.skeleton.animation.glb",
+          "sha256": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+          "bytes": 1105952,
+          "check_scope": "container_metadata_only",
+          "nodes": 26,
+          "meshes": 1,
+          "primitives": 1,
+          "skins": [
+            {
+              "index": 0,
+              "name": "Armature",
+              "joint_count": 24,
+              "inverse_bind_accessor": 6
+            }
+          ],
+          "skinned_node_count": 1,
+          "animations": [
+            {
+              "index": 0,
+              "name": "Idle",
+              "channels": 72
+            },
+            {
+              "index": 1,
+              "name": "Slow_Orc_Walk",
+              "channels": 72
+            },
+            {
+              "index": 2,
+              "name": "Charged_Ground_Slam",
+              "channels": 72
+            },
+            {
+              "index": 3,
+              "name": "Male_Head_Down_Charge",
+              "channels": 72
+            },
+            {
+              "index": 4,
+              "name": "Hit_Reaction",
+              "channels": 72
+            },
+            {
+              "index": 5,
+              "name": "Chest_Pound_Taunt",
+              "channels": 72
+            }
+          ],
+          "primitives_with_joint_attributes": 1,
+          "primitives_with_weight_attributes": 1,
+          "rigged": true,
+          "unverified": [
+            "accessor_data",
+            "skin_weights",
+            "joint_references",
+            "bind_reconstruction",
+            "geometry",
+            "deformation",
+            "visual_quality",
+            "target_runtime"
+          ]
+        },
+        "action_correspondence": "unverified",
+        "semantic_review": "required"
+      },
+      "mechanical_review": null,
+      "semantic_review": "required",
+      "quality_notes": [],
+      "rig_task_id": "01a209cd-6728-74ff-a296-128a5a5404e4",
+      "action_correspondence": "unverified",
+      "requested_actions": {
+        "action_ids": [
+          0,
+          119,
+          127,
+          512,
+          178,
+          88
+        ]
+      }
+    },
+    {
+      "name": "validate",
+      "status": "pending_review",
+      "machine_validation": "passed"
+    }
+  ],
+  "source_local_path": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-COLOSSUS/d34-a1-rig/ENM-SQ-COLOSSUS--cf718c7a/01a209b9-2f88-7342-837c-9cc5b85b41fa_glb_textures_1024.glb",
+  "asset_directory": "/Users/kl/Documents/类似doom/assets/asset_candidates/ENM-SQ-COLOSSUS/d34-a1-rig/ENM-SQ-COLOSSUS--cf718c7a",
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      null,
+      5.0,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "needs_review",
+    "reason": "skinned_static_bounds_unreliable"
+  },
+  "asset_origin": "generated",
+  "operation_id": "2297488e-8364-4c1d-8123-a494c13f7380",
+  "source_receipt": {
+    "artifact_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b",
+    "source_sha256": "7958a8ed426de226d3a29804967f2f76d532c318607ef2c76d2d94a7d957ed29"
+  },
+  "adoption": {
+    "decision": "adopted",
+    "revision_id": "d97bded3-ae5b-4e8c-9ef0-9db833d61080",
+    "artifact_fingerprint": "369347ac4a23adaf0d771c0dbab8a05017e1f87a74b325ef45df9b160cecc12b"
+  }
+}

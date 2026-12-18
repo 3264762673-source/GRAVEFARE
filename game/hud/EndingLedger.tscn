@@ -1,0 +1,21 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/hud/ending_ledger.gd" id="1_ledger"]
+
+[node name="EndingLedger" type="VBoxContainer"]
+theme_override_constants/separation = 2
+mouse_filter = 2
+script = ExtResource("1_ledger")
+
+[node name="LedgerHeader" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "本次清理记录（0 章）"
+horizontal_alignment = 1
+
+[node name="Rows" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2

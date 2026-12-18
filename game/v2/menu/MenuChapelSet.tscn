@@ -1,0 +1,232 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_ashlar_wall.tres" id="1_wall"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_stone_trim.tres" id="2_trim"]
+[ext_resource type="Material" path="res://assets/v2_menu/menu_glass.tres" id="3_glass"]
+[ext_resource type="PackedScene" path="res://game/v2/level/modules/V2Candelabrum.tscn" id="4_candelabrum"]
+[ext_resource type="PackedScene" path="res://game/v2/level/modules/V2CandleCluster.tscn" id="5_cluster"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_carpet_albedo.png" id="6_cloth"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_vault_stone.tres" id="7_vault"]
+[ext_resource type="Shader" path="res://assets/v2_menu/menu_light_shaft.gdshader" id="8_shaft"]
+
+[sub_resource type="ShaderMaterial" id="ShaftMat"]
+render_priority = 0
+shader = ExtResource("8_shaft")
+shader_parameter/shaft_color = Color(0.45, 0.62, 1, 1)
+shader_parameter/strength = 0.16
+shader_parameter/face_full = 0.55
+shader_parameter/near_fade = 0.08
+shader_parameter/far_fade = 0.75
+shader_parameter/edge_soft = 0.3
+shader_parameter/dust_scale = 7.0
+shader_parameter/dust_speed = 0.04
+
+[sub_resource type="QuadMesh" id="ShaftQuad"]
+size = Vector2(1.5, 6.2)
+
+[sub_resource type="BoxMesh" id="BackWall"]
+size = Vector3(26, 9, 0.6)
+
+[sub_resource type="QuadMesh" id="WindowQuad"]
+size = Vector2(1.75, 4.6)
+
+[sub_resource type="BoxMesh" id="Pillar"]
+size = Vector3(0.7, 9, 0.7)
+
+[sub_resource type="BoxMesh" id="PillarBase"]
+size = Vector3(0.95, 0.45, 0.95)
+
+[sub_resource type="BoxMesh" id="Sill"]
+size = Vector3(2.1, 0.22, 0.32)
+
+[sub_resource type="BoxMesh" id="Vault"]
+size = Vector3(26, 0.4, 14)
+
+[sub_resource type="QuadMesh" id="BannerQuad"]
+size = Vector2(0.9, 2.6)
+
+[sub_resource type="StandardMaterial3D" id="BannerMat"]
+albedo_color = Color(0.62, 0.16, 0.12, 1)
+albedo_texture = ExtResource("6_cloth")
+roughness = 0.95
+cull_mode = 2
+uv1_scale = Vector3(0.6, 1.4, 1)
+
+[node name="MenuChapelSet" type="Node3D"]
+
+[node name="BackWall" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, -9.3)
+mesh = SubResource("BackWall")
+surface_material_override/0 = ExtResource("1_wall")
+
+[node name="Windows" type="Node3D" parent="."]
+
+[node name="GlassL" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 3.1, -8.98)
+cast_shadow = 0
+mesh = SubResource("WindowQuad")
+surface_material_override/0 = ExtResource("3_glass")
+
+[node name="GlassM" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 3.1, -8.98)
+cast_shadow = 0
+mesh = SubResource("WindowQuad")
+surface_material_override/0 = ExtResource("3_glass")
+
+[node name="GlassR" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 3.1, -8.98)
+cast_shadow = 0
+mesh = SubResource("WindowQuad")
+surface_material_override/0 = ExtResource("3_glass")
+
+[node name="SillL" type="MeshInstance3D" parent="Windows" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0.7, -8.88)
+mesh = SubResource("Sill")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="SillM" type="MeshInstance3D" parent="Windows" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 0.7, -8.88)
+mesh = SubResource("Sill")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="SillR" type="MeshInstance3D" parent="Windows" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0.7, -8.88)
+mesh = SubResource("Sill")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="Shafts" type="Node3D" parent="."]
+
+[node name="ShaftM0" type="MeshInstance3D" parent="Shafts"]
+transform = Transform3D(0.9983, -0.0590, -0.0000, 0.0359, 0.6070, 0.7939, -0.0469, -0.7925, 0.6081, 1.383, 1.718, -6.443)
+cast_shadow = 0
+mesh = SubResource("ShaftQuad")
+surface_material_override/0 = SubResource("ShaftMat")
+
+[node name="ShaftM1" type="MeshInstance3D" parent="Shafts"]
+transform = Transform3D(0.9134, -0.0590, -0.4027, 0.3531, 0.6070, 0.7119, 0.2024, -0.7925, 0.5753, 1.383, 1.718, -6.443)
+cast_shadow = 0
+mesh = SubResource("ShaftQuad")
+surface_material_override/0 = SubResource("ShaftMat")
+
+[node name="ShaftR0" type="MeshInstance3D" parent="Shafts"]
+transform = Transform3D(0.9983, -0.0590, -0.0000, 0.0359, 0.6070, 0.7939, -0.0469, -0.7925, 0.6081, 3.983, 1.718, -6.443)
+cast_shadow = 0
+mesh = SubResource("ShaftQuad")
+surface_material_override/0 = SubResource("ShaftMat")
+
+[node name="ShaftR1" type="MeshInstance3D" parent="Shafts"]
+transform = Transform3D(0.9134, -0.0590, -0.4027, 0.3531, 0.6070, 0.7119, 0.2024, -0.7925, 0.5753, 3.983, 1.718, -6.443)
+cast_shadow = 0
+mesh = SubResource("ShaftQuad")
+surface_material_override/0 = SubResource("ShaftMat")
+
+[node name="ShaftL0" type="MeshInstance3D" parent="Shafts"]
+transform = Transform3D(0.9983, -0.0590, 0.0000, 0.0359, 0.6070, 0.7939, -0.0469, -0.7925, 0.6081, -1.067, 1.718, -6.443)
+cast_shadow = 0
+mesh = SubResource("ShaftQuad")
+surface_material_override/0 = SubResource("ShaftMat")
+
+[node name="ShaftL1" type="MeshInstance3D" parent="Shafts"]
+transform = Transform3D(0.9134, -0.0590, -0.4027, 0.3531, 0.6070, 0.7119, 0.2024, -0.7925, 0.5753, -1.067, 1.718, -6.443)
+cast_shadow = 0
+mesh = SubResource("ShaftQuad")
+surface_material_override/0 = SubResource("ShaftMat")
+
+[node name="Pillars" type="Node3D" parent="."]
+
+[node name="PillarA" type="MeshInstance3D" parent="Pillars" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 4.5, -8.55)
+mesh = SubResource("Pillar")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="PillarB" type="MeshInstance3D" parent="Pillars" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 4.5, -8.55)
+mesh = SubResource("Pillar")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="PillarC" type="MeshInstance3D" parent="Pillars" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 4.5, -8.55)
+mesh = SubResource("Pillar")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="PillarD" type="MeshInstance3D" parent="Pillars" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 4.5, -8.55)
+mesh = SubResource("Pillar")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="PillarNearR" type="MeshInstance3D" parent="Pillars" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 4.5, -5.6)
+mesh = SubResource("Pillar")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="PillarNearL" type="MeshInstance3D" parent="Pillars" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 4.5, -6.0)
+mesh = SubResource("Pillar")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="BaseA" type="MeshInstance3D" parent="Pillars" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0.22, -8.55)
+mesh = SubResource("PillarBase")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="BaseB" type="MeshInstance3D" parent="Pillars" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.22, -8.55)
+mesh = SubResource("PillarBase")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="BaseC" type="MeshInstance3D" parent="Pillars" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0.22, -8.55)
+mesh = SubResource("PillarBase")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="BaseD" type="MeshInstance3D" parent="Pillars" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.1, 0.22, -8.55)
+mesh = SubResource("PillarBase")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="BaseNearR" type="MeshInstance3D" parent="Pillars" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.22, -5.6)
+mesh = SubResource("PillarBase")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="BaseNearL" type="MeshInstance3D" parent="Pillars" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.22, -6.0)
+mesh = SubResource("PillarBase")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="Vault" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.6, -3.5)
+mesh = SubResource("Vault")
+surface_material_override/0 = ExtResource("7_vault")
+
+[node name="Banners" type="Node3D" parent="."]
+
+[node name="BannerR" type="MeshInstance3D" parent="Banners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 2.7, -5.2)
+mesh = SubResource("BannerQuad")
+surface_material_override/0 = SubResource("BannerMat")
+
+[node name="BannerL" type="MeshInstance3D" parent="Banners"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 2.9, -5.6)
+mesh = SubResource("BannerQuad")
+surface_material_override/0 = SubResource("BannerMat")
+
+[node name="Candles" type="Node3D" parent="."]
+
+[node name="CandelabrumR" parent="Candles" instance=ExtResource("4_candelabrum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0, -6.9)
+
+[node name="CandelabrumFar" parent="Candles" instance=ExtResource("4_candelabrum")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -7.9)
+
+[node name="ClusterR" parent="Candles" instance=ExtResource("5_cluster")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0, -4.2)
+
+[node name="ClusterR2" parent="Candles" instance=ExtResource("5_cluster")]
+transform = Transform3D(0.8, 0, 0.6, 0, 1, 0, -0.6, 0, 0.8, 3.1, 0, -5.0)
+
+[node name="ClusterSill" parent="Candles" instance=ExtResource("5_cluster")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.81, -8.85)
+
+[node name="ClusterL" parent="Candles" instance=ExtResource("5_cluster")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, -3.9)

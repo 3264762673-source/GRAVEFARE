@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/southwest_top.res" id="1_sr61x"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/southwest_cliff.res" id="2_5tj2h"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map01_neon/chunks/meshes/southwest_shape.res" id="3_7tmay"]
+
+[node name="Island_Southwest" type="Node3D" unique_id=720744514]
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=1133713826 groups=["scene_ground"]]
+mesh = ExtResource("1_sr61x")
+
+[node name="Cliff" type="MeshInstance3D" parent="." unique_id=436347617 groups=["scene_surface"]]
+mesh = ExtResource("2_5tj2h")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=1261929938]
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=437734836]
+shape = ExtResource("3_7tmay")

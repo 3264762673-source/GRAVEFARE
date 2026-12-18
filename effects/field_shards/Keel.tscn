@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/field_shards/keel.gd" id="script"]
+[ext_resource type="ArrayMesh" path="res://assets/client/field_shards/MantlePort.res" id="port"]
+[ext_resource type="ArrayMesh" path="res://assets/client/field_shards/KeelPort.res" id="keel_port"]
+[ext_resource type="ArrayMesh" path="res://assets/client/field_shards/MantleStarboard.res" id="starboard"]
+[ext_resource type="ArrayMesh" path="res://assets/client/field_shards/KeelStarboard.res" id="keel_starboard"]
+
+[node name="Keel" type="Node3D"]
+visible = false
+process_priority = 85
+script = ExtResource("script")
+
+[node name="Coat" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+skeleton = NodePath("")
+extra_cull_margin = 3.2
+
+[node name="Port" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("port")
+skeleton = NodePath("")
+
+[node name="Spurs" type="MeshInstance3D" parent="Port"]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("keel_port")
+skeleton = NodePath("")
+
+[node name="Starboard" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("starboard")
+skeleton = NodePath("")
+
+[node name="Spurs" type="MeshInstance3D" parent="Starboard"]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("keel_starboard")
+skeleton = NodePath("")
+
+[node name="Visor" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+skeleton = NodePath("")

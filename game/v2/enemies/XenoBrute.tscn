@@ -1,0 +1,66 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://game/v2/enemies/xeno_brute.gd" id="1_brute"]
+[ext_resource type="Resource" path="res://game/data/enemies/xeno_brute.tres" id="2_data"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-BRUTE/V2-BRUTE.tscn" id="3_model"]
+[ext_resource type="PackedScene" path="res://game/v2/enemies/XenoBruteCorpse.tscn" id="4_corpse"]
+[ext_resource type="PackedScene" path="res://game/v2/enemies/XenoBruteWarning.tscn" id="5_warning"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.62
+height = 2.4
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_head"]
+size = Vector3(0.62, 0.55, 0.62)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_torso"]
+size = Vector3(1.05, 1.45, 0.85)
+
+[node name="XenoBrute" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_brute")
+warning_scene = ExtResource("5_warning")
+data = ExtResource("2_data")
+ragdoll_scene = ExtResource("4_corpse")
+ammo_drop_chance = 0.0
+glow_height = 1.45
+marker_height = 3.0
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Model" parent="." instance=ExtResource("3_model")]
+
+[node name="HeadHitbox" type="Area3D" parent="." groups=["weakpoint"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -0.2)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="HeadHitbox"]
+shape = SubResource("BoxShape3D_head")
+
+[node name="TorsoHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="TorsoHitbox"]
+shape = SubResource("BoxShape3D_torso")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.8
+target_desired_distance = 1.2
+radius = 0.7
+height = 2.4
+
+[node name="SilhouetteFill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.2)
+light_color = Color(1, 0.55, 0.35, 1)
+light_energy = 2.2
+light_specular = 0.4
+omni_range = 3.4
+light_cull_mask = 512

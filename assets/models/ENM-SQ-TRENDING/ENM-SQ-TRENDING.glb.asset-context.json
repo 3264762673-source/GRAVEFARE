@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "79b231b5-603d-5632-9d04-a5d7eb2e86ac",
+  "asset_id": "ENM-SQ-TRENDING",
+  "output": "/Users/kl/Documents/类似doom/assets/models/ENM-SQ-TRENDING/ENM-SQ-TRENDING.glb",
+  "base_revision": "877870ee-449e-4609-9a0c-81c1f86427dc",
+  "input_fingerprint": "3a2ee4e1ddf78aaeb7c70c21d6339aab48b4b2f4673eb2d59d2bdcd73b22c338",
+  "asset_origin": "generated",
+  "state_version": 6,
+  "active_operation": null,
+  "binding_id": "35e035cf-011f-42ef-ae45-6b5b57e02d41"
+}

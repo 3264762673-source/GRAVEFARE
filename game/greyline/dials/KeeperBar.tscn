@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/dials/keeper_bar.gd" id="1_reader"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/controls/keeper_seals.png" id="2_rim"]
+[ext_resource type="FontVariation" path="res://game/greyline/dials/Engraved.tres" id="3_title"]
+[ext_resource type="PackedScene" path="res://game/greyline/dials/Meter.tscn" id="4_meter"]
+[ext_resource type="Shader" path="res://game/greyline/dials/emboss.gdshader" id="5_etch"]
+
+[sub_resource type="ShaderMaterial" id="Halation"]
+shader = ExtResource("5_etch")
+
+[node name="KeeperBar" type="Control"]
+visible = false
+texture_filter = 3
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -290.0
+offset_top = 92.0
+offset_right = 290.0
+offset_bottom = 154.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("1_reader")
+
+[node name="Seals" type="NinePatchRect" parent="."]
+material = SubResource("Halation")
+layout_mode = 0
+offset_right = 1080.0
+offset_bottom = 62.0
+scale = Vector2(0.537037, 1)
+mouse_filter = 2
+texture = ExtResource("2_rim")
+region_rect = Rect2(0, 21, 768, 90)
+patch_margin_left = 118
+patch_margin_right = 118
+
+[node name="Confirmation" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 65.0
+offset_top = 4.0
+offset_right = -65.0
+offset_bottom = 36.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.885, 0.665, 1)
+theme_override_colors/font_outline_color = Color(0.055, 0.035, 0.028, 0.96)
+theme_override_constants/outline_size = 4
+theme_override_fonts/font = ExtResource("3_title")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+uppercase = true
+
+[node name="Meter" parent="." instance=ExtResource("4_meter")]
+visible = true
+layout_mode = 1
+anchors_preset = 10
+anchor_bottom = 0.0
+offset_left = 66.0
+offset_top = 36.0
+offset_right = -66.0
+offset_bottom = 53.0
+linger = 0.125
+settle = 5.8

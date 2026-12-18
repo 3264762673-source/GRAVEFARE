@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://effects/squad/toon/toon_body.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/models/WPN-SQ-SHIELD/WPN-SQ-SHIELD_0.jpg" id="2_albedo"]
+
+[resource]
+resource_name = "WPN-SQ-SHIELD_toon"
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/albedo_texture = ExtResource("2_albedo")
+shader_parameter/albedo_tint = Color(1, 1, 1, 1)
+shader_parameter/shadow_tint = Color(0.5, 0.5, 0.78, 1)
+shader_parameter/shadow_fill = 0.4
+shader_parameter/band_threshold = 0.02
+shader_parameter/band_softness = 0.02
+shader_parameter/rim_color = Color(1, 0.86, 0.62, 1)
+shader_parameter/rim_amount = 0.6
+shader_parameter/rim_width = 0.3
+shader_parameter/spec_amount = 0.25
+shader_parameter/spec_glossiness = 40.0

@@ -1,0 +1,7 @@
+client	chapter	tier	draw_ms	to_finished_ms	to_process_ms	to_render_ms	total_ms
+macos	1	low	14.096	4.118	21.851	29.411	69.476
+macos	2	low	12.901	4.37	27.108	30.149	74.528
+macos	1	medium	15.137	3.227	11.347	25.829	55.54
+macos	2	medium	12.592	4.002	10.874	28.022	55.49
+web	1	low	14.171	4.332	26.602	29.411	74.516
+web	2	medium	11.818	3.245	11.659	24.236	50.958

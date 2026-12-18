@@ -1,0 +1,50 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://effects/v2_defence/timed_glow.gd" id="1_glow"]
+
+[sub_resource type="Gradient" id="Grad_soft"]
+offsets = PackedFloat32Array(0, 0.35, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.4, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_soft"]
+gradient = SubResource("Grad_soft")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_trail"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Tex_soft")
+billboard_mode = 3
+
+[sub_resource type="QuadMesh" id="Mesh_trail"]
+material = SubResource("Mat_trail")
+size = Vector2(0.35, 0.35)
+
+[sub_resource type="Gradient" id="Ramp_trail"]
+offsets = PackedFloat32Array(0, 0.25, 1)
+colors = PackedColorArray(0.55, 0.12, 0.1, 0, 0.35, 0.07, 0.07, 0.55, 0.12, 0.03, 0.03, 0)
+
+[node name="WingedStreak" type="Node3D"]
+script = ExtResource("1_glow")
+mode = &"streak"
+tail = 0.45
+
+[node name="Trail" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0.3)
+emitting = false
+amount = 26
+lifetime = 0.42
+local_coords = false
+mesh = SubResource("Mesh_trail")
+emission_shape = 1
+emission_sphere_radius = 0.35
+gravity = Vector3(0, 0, 0)
+initial_velocity_max = 0.3
+scale_amount_min = 0.6
+scale_amount_max = 1.4
+color_ramp = SubResource("Ramp_trail")

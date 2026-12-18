@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://tests/seven/harness_rig.tscn" id="1_booth"]
+[ext_resource type="PackedScene" path="res://game/seven/helm/Gorget.tscn" id="2_gorget"]
+[ext_resource type="Script" path="res://game/seven/director/ride.gd" id="3_seat"]
+[ext_resource type="PackedScene" path="res://game/seven/harness/HandAct.tscn" id="4_hand"]
+
+[node name="GloveRig" instance=ExtResource("1_booth")]
+
+[node name="Ride" type="SkeletonModifier3D" parent="Marine/Model/Armature/Skeleton3D"]
+active = false
+script = ExtResource("3_seat")
+
+[node name="Gorget" parent="Marine/Model/Armature/Skeleton3D" instance=ExtResource("2_gorget")]
+
+[node name="HandAct" parent="Marine/Model/Armature/Skeleton3D" instance=ExtResource("4_hand")]
+
+[editable path="Marine"]
+[editable path="Marine/Model"]

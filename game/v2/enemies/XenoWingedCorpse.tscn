@@ -1,0 +1,35 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/enemies/scroller_corpse.gd" id="1_corpse"]
+[ext_resource type="PackedScene" path="res://game/v2/enemies/XenoWingedModel.tscn" id="2_model"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_body"]
+friction = 0.9
+bounce = 0.05
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_body"]
+size = Vector3(0.9, 0.35, 1.1)
+
+[node name="XenoWingedCorpse" type="RigidBody3D"]
+collision_layer = 32
+collision_mask = 1
+mass = 30.0
+physics_material_override = SubResource("PhysicsMaterial_body")
+continuous_cd = true
+can_sleep = true
+script = ExtResource("1_corpse")
+lifetime = 14.0
+max_alive = 10
+launch_impulse = 2.0
+overkill_impulse = 5.0
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("BoxShape3D_body")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
+mode = &"ground"
+flapping = false
+ground_angle = 0.12
+ground_sweep = 0.35

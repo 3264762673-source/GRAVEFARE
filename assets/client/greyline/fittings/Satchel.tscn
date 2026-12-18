@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/Satchel.tres" id="1_wear"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="2_enamel"]
+
+[node name="Satchel" type="Node3D"]
+
+[node name="RegisteredPost" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+mesh = ExtResource("1_wear")
+material_override = ExtResource("2_enamel")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 11.5
+visibility_range_end_margin = 1.5

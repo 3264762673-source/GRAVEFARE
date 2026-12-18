@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/SpanBay.tres" id="bay"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/SpanBelt.tres" id="belt"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/SpanRoofs.tres" id="roofs"]
+[ext_resource type="Shader" path="res://assets/client/greyline/fittings/fittings.gdshader" id="finish"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="tooth"]
+
+[sub_resource type="ShaderMaterial" id="Dawn"]
+shader = ExtResource("finish")
+shader_parameter/tooth = ExtResource("tooth")
+shader_parameter/room_light = 0.136
+shader_parameter/skylight = 0.294
+
+[sub_resource type="ShaderMaterial" id="Track"]
+shader = ExtResource("finish")
+shader_parameter/tooth = ExtResource("tooth")
+shader_parameter/room_light = 0.302
+shader_parameter/skylight = 0.183
+
+[sub_resource type="MultiMesh" id="Windows"]
+transform_format = 1
+instance_count = 7
+mesh = ExtResource("bay")
+buffer = PackedFloat32Array(0, 0, 1, -13.63, 0, 1, 0, 0, -1, 0, 0, -65.2, 0, 0, 1, -13.63, 0, 1, 0, 0, -1, 0, 0, -60.118, 0, 0, 1, -13.63, 0, 1, 0, 0, -1, 0, 0, -55.036, 0, 0, 1, -13.63, 0, 1, 0, 0, -1, 0, 0, -49.954, 0, 0, 1, -13.63, 0, 1, 0, 0, -1, 0, 0, -44.872, 0, 0, 1, -13.63, 0, 1, 0, 0, -1, 0, 0, -39.79, 0, 0, 1, -13.63, 0, 1, 0, 0, -1, 0, 0, -34.708)
+
+[sub_resource type="MultiMesh" id="Rails"]
+transform_format = 1
+instance_count = 24
+mesh = ExtResource("belt")
+buffer = PackedFloat32Array(1, 0, 0, 17.96, 0, 1, 0, 0, 0, 0, 1, -54.97, 1, 0, 0, 23.995, 0, 1, 0, 0, 0, 0, 1, -54.97, 1, 0, 0, 30.03, 0, 1, 0, 0, 0, 0, 1, -54.97, 1, 0, 0, 36.065, 0, 1, 0, 0, 0, 0, 1, -54.97, 1, 0, 0, 42.1, 0, 1, 0, 0, 0, 0, 1, -54.97, 1, 0, 0, 48.135, 0, 1, 0, 0, 0, 0, 1, -54.97, 1, 0, 0, 54.17, 0, 1, 0, 0, 0, 0, 1, -54.97, 1, 0, 0, 60.205, 0, 1, 0, 0, 0, 0, 1, -54.97, 1, 0, 0, 66.24, 0, 1, 0, 0, 0, 0, 1, -54.97, 1, 0, 0, 72.275, 0, 1, 0, 0, 0, 0, 1, -54.97, 1, 0, 0, 78.31, 0, 1, 0, 0, 0, 0, 1, -54.97, 1, 0, 0, 84.345, 0, 1, 0, 0, 0, 0, 1, -54.97, -1, 0, 0, 17.96, 0, 1, 0, 0, 0, 0, -1, -45.03, -1, 0, 0, 23.995, 0, 1, 0, 0, 0, 0, -1, -45.03, -1, 0, 0, 30.03, 0, 1, 0, 0, 0, 0, -1, -45.03, -1, 0, 0, 36.065, 0, 1, 0, 0, 0, 0, -1, -45.03, -1, 0, 0, 42.1, 0, 1, 0, 0, 0, 0, -1, -45.03, -1, 0, 0, 48.135, 0, 1, 0, 0, 0, 0, -1, -45.03, -1, 0, 0, 54.17, 0, 1, 0, 0, 0, 0, -1, -45.03, -1, 0, 0, 60.205, 0, 1, 0, 0, 0, 0, -1, -45.03, -1, 0, 0, 66.24, 0, 1, 0, 0, 0, 0, -1, -45.03, -1, 0, 0, 72.275, 0, 1, 0, 0, 0, 0, -1, -45.03, -1, 0, 0, 78.31, 0, 1, 0, 0, 0, 0, -1, -45.03, -1, 0, 0, 84.345, 0, 1, 0, 0, 0, 0, -1, -45.03)
+
+[node name="SpanHouse" type="Node3D"]
+
+[node name="Roofline" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("roofs")
+material_override = SubResource("Dawn")
+
+[node name="WestBays" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+multimesh = SubResource("Windows")
+material_override = SubResource("Dawn")
+
+[node name="Cornices" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+multimesh = SubResource("Rails")
+material_override = SubResource("Track")

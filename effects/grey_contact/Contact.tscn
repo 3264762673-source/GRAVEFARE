@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/grey_contact/grounding.gd" id="1_pose"]
+[ext_resource type="Shader" path="res://effects/grey_contact/grounding.gdshader" id="2_ink"]
+
+[sub_resource type="BoxMesh" id="Extent"]
+size = Vector3(3.2, 1.24, 3.2)
+
+[sub_resource type="ShaderMaterial" id="Shade"]
+resource_local_to_scene = true
+render_priority = -36
+shader = ExtResource("2_ink")
+
+[node name="Contact" type="MeshInstance3D" groups=["no_hit_flash"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Extent")
+material_override = SubResource("Shade")
+visibility_range_end = 24.0
+script = ExtResource("1_pose")

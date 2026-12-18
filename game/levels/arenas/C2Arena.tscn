@@ -1,0 +1,13 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://game/levels/arenas/ChallengeArena.tscn" id="1_base"]
+
+[node name="ChallengeArena" instance=ExtResource("1_base")]
+chapter = 2
+accent_color = Color(0.96, 0.68, 0.22, 1)
+floor_color = Color(0.12, 0.115, 0.09, 1)
+wall_color = Color(0.24, 0.22, 0.16, 1)
+light_color = Color(1, 0.72, 0.32, 1)
+
+[node name="C2" parent="Decor" index="1"]
+visible = true

@@ -1,0 +1,30 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/squad/camera/shoulder_camera.gd" id="1_cam"]
+[ext_resource type="Script" path="res://game/squad/camera/camera_enemy_fade.gd" id="2_fade"]
+
+[node name="ShoulderCamera" type="Node3D"]
+script = ExtResource("1_cam")
+
+[node name="Yaw" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+
+[node name="Pitch" type="Node3D" parent="Yaw"]
+transform = Transform3D(1, 0, 0, 0, 0.990268, 0.139173, 0, -0.139173, 0.990268, 0, 0, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Yaw/Pitch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 0, 0)
+collision_mask = 1
+spring_length = 3.0
+margin = 0.15
+
+[node name="Camera3D" type="Camera3D" parent="Yaw/Pitch/SpringArm3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3.0)
+current = true
+fov = 60.0
+near = 0.05
+far = 1200.0
+
+[node name="EnemyFade" type="Node" parent="."]
+script = ExtResource("2_fade")
+camera_path = NodePath("../Yaw/Pitch/SpringArm3D/Camera3D")

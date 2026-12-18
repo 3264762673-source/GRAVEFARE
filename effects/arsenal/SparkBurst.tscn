@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://effects/arsenal/spark_burst.gd" id="1_spark"]
+
+[sub_resource type="StandardMaterial3D" id="SparkMat"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+transparency = 1
+blend_mode = 1
+
+[sub_resource type="BoxMesh" id="SparkMesh"]
+material = SubResource("SparkMat")
+size = Vector3(0.035, 0.035, 0.12)
+
+[sub_resource type="Gradient" id="SparkRamp"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.5, 0.1, 0)
+
+[node name="SparkBurst" type="CPUParticles3D"]
+emitting = false
+amount = 20
+lifetime = 0.45
+one_shot = true
+explosiveness = 0.95
+local_coords = false
+mesh = SubResource("SparkMesh")
+direction = Vector3(0, 1, 0)
+spread = 55.0
+gravity = Vector3(0, -9, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 8.0
+color_ramp = SubResource("SparkRamp")
+script = ExtResource("1_spark")

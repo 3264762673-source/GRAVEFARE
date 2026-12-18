@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/seven/impact/Lumen.tscn" id="1_beacon"]
+
+[sub_resource type="BoxShape3D" id="Deck"]
+size = Vector3(6, 0.12, 4)
+
+[sub_resource type="BoxShape3D" id="Step"]
+size = Vector3(0.8, 0.32, 4)
+
+[sub_resource type="BoxShape3D" id="Trim"]
+size = Vector3(0.025, 0.24, 1.1)
+
+[node name="LightTest" type="Node3D"]
+
+[node name="Station" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.06, 0)
+collision_mask = 0
+
+[node name="Base" type="CollisionShape3D" parent="Station"]
+shape = SubResource("Deck")
+
+[node name="Orphan" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.06, -6)
+collision_mask = 0
+
+[node name="Base" type="CollisionShape3D" parent="Orphan"]
+shape = SubResource("Deck")
+
+[node name="Step" type="StaticBody3D" parent="."]
+position = Vector3(-1, 0.16, 0)
+collision_mask = 0
+
+[node name="Face" type="CollisionShape3D" parent="Step"]
+shape = SubResource("Step")
+
+[node name="Skirt" type="StaticBody3D" parent="."]
+position = Vector3(2.1, 0.12, -1)
+collision_mask = 0
+
+[node name="Trim" type="CollisionShape3D" parent="Skirt"]
+shape = SubResource("Trim")
+
+[node name="Lumen" parent="." instance=ExtResource("1_beacon")]

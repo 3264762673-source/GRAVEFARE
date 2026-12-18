@@ -1,0 +1,101 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://effects/laser_axe/energy_burst.gd" id="1_script"]
+[ext_resource type="Shader" path="res://effects/weapons/shaders/muzzle_flash.gdshader" id="2_flash"]
+[ext_resource type="Shader" path="res://effects/weapons/shaders/fx_flat.gdshader" id="3_fx"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_flash"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_flash"]
+resource_local_to_scene = true
+render_priority = 2
+shader = ExtResource("2_flash")
+shader_parameter/part = 0
+shader_parameter/shape = 1
+shader_parameter/points = 8.0
+shader_parameter/spike_jitter = 0.6
+shader_parameter/color_core = Color(1, 1, 1, 1)
+shader_parameter/color_mid = Color(0.3, 0.95, 1, 1)
+shader_parameter/color_edge = Color(1, 0.15, 0.8, 1)
+shader_parameter/energy = 3.5
+shader_parameter/pixels = 16.0
+shader_parameter/z_clip_scale = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_shard"]
+render_priority = 0
+shader = ExtResource("3_fx")
+shader_parameter/energy = 3.0
+
+[sub_resource type="PrismMesh" id="PrismMesh_shard"]
+material = SubResource("ShaderMaterial_shard")
+size = Vector3(0.05, 0.14, 0.02)
+
+[sub_resource type="Gradient" id="Gradient_shard"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.85, 1, 1, 1, 0.1, 0.85, 1, 1, 1, 0.1, 0.8, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_px"]
+material = SubResource("ShaderMaterial_shard")
+size = Vector3(0.035, 0.035, 0.035)
+
+[sub_resource type="Gradient" id="Gradient_px"]
+colors = PackedColorArray(1, 0.2, 0.85, 1, 0.1, 0.9, 1, 1)
+
+[node name="EnergyBurst" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Flash" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+extra_cull_margin = 2.0
+mesh = SubResource("QuadMesh_flash")
+material_override = SubResource("ShaderMaterial_flash")
+
+[node name="Shards" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+randomness = 0.5
+local_coords = false
+mesh = SubResource("PrismMesh_shard")
+particle_flag_align_y = true
+direction = Vector3(0, 0, -1)
+spread = 75.0
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 8.0
+damping_min = 4.0
+damping_max = 8.0
+scale_amount_min = 0.6
+scale_amount_max = 1.5
+color_ramp = SubResource("Gradient_shard")
+
+[node name="Ring" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+emitting = false
+amount = 24
+lifetime = 0.3
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+mesh = SubResource("BoxMesh_px")
+emission_shape = 6
+emission_ring_axis = Vector3(0, 0, 1)
+emission_ring_height = 0.0
+emission_ring_radius = 0.12
+emission_ring_inner_radius = 0.1
+emission_ring_cone_angle = 90.0
+direction = Vector3(0, 0, 1)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+radial_accel_min = 18.0
+radial_accel_max = 24.0
+color_ramp = SubResource("Gradient_px")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.3, 0.95, 1, 1)
+light_energy = 0.0
+omni_range = 4.0

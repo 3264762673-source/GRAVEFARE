@@ -1,0 +1,235 @@
+{
+  "asset_id": "WPN-SQ-TURRET",
+  "asset_kind": "prop",
+  "source": "generated",
+  "status": "validated",
+  "visual_review": "passed",
+  "local_path": "WPN-SQ-TURRET.glb",
+  "project_format": "glb",
+  "sha256": "199ffe1e3fd1a33866a94c24c293154bebbe89432c3b5bf5770e6bf6267a0e30",
+  "source_sha256": "199ffe1e3fd1a33866a94c24c293154bebbe89432c3b5bf5770e6bf6267a0e30",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "validated",
+    "path": "/Users/kl/Documents/类似doom/assets/models/WPN-SQ-TURRET/WPN-SQ-TURRET.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "199ffe1e3fd1a33866a94c24c293154bebbe89432c3b5bf5770e6bf6267a0e30",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.91,
+        "queued_s": 9.5,
+        "run_id": "20261124-051054-asset-8f0f",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-051054-asset-8f0f",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.1/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-051054-asset-8f0f/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/WPN-SQ-TURRET/WPN-SQ-TURRET.glb",
+    "godot_report": {
+      "asset_sha256": "199ffe1e3fd1a33866a94c24c293154bebbe89432c3b5bf5770e6bf6267a0e30",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-051054-asset-8f0f/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 0,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/WPN-SQ-TURRET/WPN-SQ-TURRET.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "WPN-SQ-TURRET.glb",
+  "candidate_sha256": "199ffe1e3fd1a33866a94c24c293154bebbe89432c3b5bf5770e6bf6267a0e30",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": null,
+  "stages": [
+    {
+      "name": "validate",
+      "status": "validated",
+      "machine_validation": "passed"
+    }
+  ],
+  "assets_id": "aacbe7f5-0e40-550e-9135-bdb8f9e1cee6",
+  "revision_id": "36b6b829-9e69-4de6-8207-2dd80014465f",
+  "artifact_fingerprint": "199ffe1e3fd1a33866a94c24c293154bebbe89432c3b5bf5770e6bf6267a0e30",
+  "asset_origin": "generated",
+  "operation_id": "20216e36-f05b-491d-b090-9282939263d7",
+  "lifecycle_state": "pending_review",
+  "state_version": 3,
+  "source_receipt": {
+    "artifact_fingerprint": "199ffe1e3fd1a33866a94c24c293154bebbe89432c3b5bf5770e6bf6267a0e30",
+    "source_sha256": "199ffe1e3fd1a33866a94c24c293154bebbe89432c3b5bf5770e6bf6267a0e30"
+  },
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      null,
+      0.9,
+      null
+    ],
+    "tolerance_ratio": 0.25,
+    "status": "passed",
+    "actual_size_m": [
+      0.957520008087158,
+      0.726562023162842,
+      0.797363996505737
+    ],
+    "axes": [
+      {
+        "axis": "y",
+        "target_m": 0.9,
+        "actual_m": 0.726562023162842,
+        "deviation_ratio": 0.19270886315239777
+      }
+    ],
+    "suggested_uniform_scale": 1.238710490375143,
+    "reason": "uniform_scale_is_advisory"
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.478760004043579,
+        -0.36303699016571,
+        -0.407471001148224
+      ],
+      "size_m": [
+        0.957520008087158,
+        0.726562023162842,
+        0.797363996505737
+      ]
+    },
+    "size_m": [
+      0.957520008087158,
+      0.726562023162842,
+      0.797363996505737
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      0.0,
+      0.000244021415710449,
+      -0.00878900289535522
+    ],
+    "origin_to_bottom_center_m": [
+      0.0,
+      -0.36303699016571,
+      -0.00878900289535522
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/WPN-SQ-TURRET/WPN-SQ-TURRET.glb": "199ffe1e3fd1a33866a94c24c293154bebbe89432c3b5bf5770e6bf6267a0e30",
+      "res://assets/models/WPN-SQ-TURRET/WPN-SQ-TURRET.glb.import": "2917193e81b06feca24e1f25d085884f850374e91f60e8cfc5001c12698ee2e4",
+      "res://assets/models/WPN-SQ-TURRET/WPN-SQ-TURRET_0.jpg": "b44a7a015d57fe0ad2aaf1bfff99ffb2d48cdeac6d629378478565277bd380eb",
+      "res://assets/models/WPN-SQ-TURRET/WPN-SQ-TURRET_0.jpg.import": "f6b45e375a78a039f86734334f50fd1a45fe105a0525d0e4ccc4d20eada2c3a6"
+    },
+    "asset_sha256": "199ffe1e3fd1a33866a94c24c293154bebbe89432c3b5bf5770e6bf6267a0e30",
+    "resource_path": "res://assets/models/WPN-SQ-TURRET/WPN-SQ-TURRET.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": []
+  },
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "199ffe1e3fd1a33866a94c24c293154bebbe89432c3b5bf5770e6bf6267a0e30",
+      "evidence": "WPN-SQ-TURRET.lineage.technical-review.json",
+      "evidence_sha256": "3bdcfdc5dfe369a1640e6505f03386f10b1f68cd51b5302f755ca10044da3603",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "199ffe1e3fd1a33866a94c24c293154bebbe89432c3b5bf5770e6bf6267a0e30",
+      "evidence": "../../../docs/execution/SQ-ART-HEROES/shots/pid26065_009_WPN-SQ-TURRET_199ffe1e_26065_1545726_positive_z.png",
+      "evidence_sha256": "7344dfd449d53267abafedf1c4b8e4d171b92d5ac00034e4e42d0c62d39221f6",
+      "reason": "front/back capture matches the hero sheet weapon: silhouette, color regions and functional parts readable"
+    }
+  },
+  "remaining_work": []
+}

@@ -1,0 +1,98 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://effects/d54/surface_impact.gd" id="1_script"]
+[ext_resource type="Material" path="res://effects/d54/materials/impact_burst.tres" id="2_burst"]
+[ext_resource type="Material" path="res://effects/d54/materials/impact_spark.tres" id="3_spark"]
+[ext_resource type="Material" path="res://effects/d54/materials/impact_dust.tres" id="4_dust"]
+
+[sub_resource type="QuadMesh" id="Quad_burst"]
+material = ExtResource("2_burst")
+
+[sub_resource type="QuadMesh" id="Quad_spark"]
+material = ExtResource("3_spark")
+size = Vector2(1, 0.35)
+center_offset = Vector3(0.5, 0, 0)
+
+[sub_resource type="QuadMesh" id="Quad_dust"]
+material = ExtResource("4_dust")
+
+[sub_resource type="Curve" id="Curve_flash"]
+_data = [Vector2(0, 0.7), 0.0, 0.0, 0, 0, Vector2(1, 1.2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_spark"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.3), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_dust"]
+_data = [Vector2(0, 0.4), 0.0, 1.2, 0, 0, Vector2(1, 1.3), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="SurfaceImpact" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Flash" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 1.0
+emitting = false
+amount = 1
+lifetime = 0.07
+one_shot = true
+explosiveness = 1.0
+local_coords = false
+mesh = SubResource("Quad_burst")
+direction = Vector3(0, 1, 0)
+spread = 0.0
+gravity = Vector3(0, 0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+angle_max = 360.0
+scale_amount_min = 0.22
+scale_amount_max = 0.3
+scale_amount_curve = SubResource("Curve_flash")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 1.0
+emitting = false
+amount = 10
+lifetime = 0.32
+one_shot = true
+explosiveness = 0.95
+lifetime_randomness = 0.4
+local_coords = false
+mesh = SubResource("Quad_spark")
+direction = Vector3(0, 1, 0)
+spread = 70.0
+gravity = Vector3(0, -9.8, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 7.5
+damping_min = 1.0
+damping_max = 3.0
+particle_flag_align_y = true
+scale_amount_min = 0.05
+scale_amount_max = 0.11
+scale_amount_curve = SubResource("Curve_spark")
+
+[node name="Dust" type="CPUParticles3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 1.0
+emitting = false
+amount = 4
+lifetime = 0.7
+one_shot = true
+explosiveness = 0.9
+lifetime_randomness = 0.3
+local_coords = false
+mesh = SubResource("Quad_dust")
+direction = Vector3(0, 1, 0)
+spread = 40.0
+gravity = Vector3(0, -0.6, 0)
+initial_velocity_min = 0.4
+initial_velocity_max = 1.4
+damping_min = 1.5
+damping_max = 3.0
+angle_max = 360.0
+scale_amount_min = 0.12
+scale_amount_max = 0.24
+scale_amount_curve = SubResource("Curve_dust")

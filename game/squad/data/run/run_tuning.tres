@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="SquadRunTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/squad/run/run_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+casual_rate = 0.75
+standard_rate = 1.0
+hardcore_rate = 1.4
+coeff_slope_per_minute = 0.05
+map_growth = 1.2
+tier_hard = 2.0
+tier_nightmare = 3.0
+tier_chaos = 4.2
+points_per_second = 1.4
+charge_multiplier = 2.0
+arena_multiplier = 0.5
+alive_cap = 40
+alive_cap_low_quality = 25
+spawn_min_distance = 25.0
+spawn_max_distance = 45.0
+small_only_seconds = 60.0
+director_tick_seconds = 0.5
+max_bank_seconds = 20.0
+intro_pack_count = 5
+intro_pack_distance = 15.0
+coin_factor = 0.5
+chest_base_price = 25.0
+chest_price_exponent = 1.25
+large_chest_multiplier = 2.0
+chance_shrine_factor = 0.6
+chance_shrine_uses = 3
+chance_shrine_success = 0.5
+combat_shrine_seconds = 30.0
+supply_heal = 0.4
+chest_white = 79.0
+chest_green = 20.0
+chest_red = 1.0
+large_white = 0.0
+large_green = 80.0
+large_red = 20.0
+chance_white = 80.0
+chance_green = 20.0
+charge_seconds = 70.0
+charge_radius = 18.0
+guardian_drop_distance = 10.0
+revive_health = 0.5
+fall_damage = 0.1
+default_kill_y = -30.0
+landing_seconds = 3.0
+teleport_seconds = 2.0
+level_cap = 20
+xp_base = 40.0
+xp_growth = 1.25
+bot_whites_per_map = 3

@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ModuleSet" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://game/level/module_set.gd" id="1_set"]
+[ext_resource type="PackedScene" path="res://game/v2/level/modules/V2Floor.tscn" id="2_floor"]
+[ext_resource type="PackedScene" path="res://game/v2/level/modules/V2Vault.tscn" id="3_ceil"]
+[ext_resource type="PackedScene" path="res://game/v2/level/modules/V2WallBlind.tscn" id="4_wall"]
+[ext_resource type="PackedScene" path="res://game/v2/level/modules/V2Chandelier.tscn" id="5_light"]
+[ext_resource type="PackedScene" path="res://game/v2/reliquary/modules/V2RDoorFrame.tscn" id="6_frame"]
+[ext_resource type="PackedScene" path="res://game/v2/reliquary/modules/V2RDoor.tscn" id="7_door"]
+[ext_resource type="PackedScene" path="res://game/v2/reliquary/modules/V2RDoorRed.tscn" id="8_red"]
+[ext_resource type="PackedScene" path="res://game/v2/reliquary/modules/V2RDoorBlue.tscn" id="9_blue"]
+[ext_resource type="PackedScene" path="res://game/v2/reliquary/modules/V2RSecretWall.tscn" id="10_secret"]
+
+; M2 reliquary modules: the V2 hall floor / vault / blind arcade / chandelier set plus V2 doors
+; (stone frame, oak / crimson / blue iron leaves) and the pale-ashlar push wall. Crypt-brick walls
+; and pool floors are swapped in by build_v2_reliquary.gd per region.
+[resource]
+script = ExtResource("1_set")
+floor_tile = ExtResource("2_floor")
+ceiling_tile = ExtResource("3_ceil")
+wall = ExtResource("4_wall")
+wall_alt_every = 0
+wall_crt = ExtResource("4_wall")
+wall_window = ExtResource("4_wall")
+door_frame = ExtResource("6_frame")
+door = ExtResource("7_door")
+door_red = ExtResource("8_red")
+door_blue = ExtResource("9_blue")
+secret_wall = ExtResource("10_secret")
+ceiling_light = ExtResource("5_light")
+flicker_light = ExtResource("5_light")
+light_spacing = 3
+light_offset = 1
+actors = {}
+actor_paths = {}
+fallback_symbols = ""

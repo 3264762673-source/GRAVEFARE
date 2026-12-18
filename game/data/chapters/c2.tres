@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="ChapterTheme" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/level/chapter_theme.gd" id="1_theme"]
+[ext_resource type="Resource" path="res://game/levels/c2_modules.tres" id="2_modules"]
+
+[resource]
+script = ExtResource("1_theme")
+chapter = 2
+title = "终端坟场"
+background_color = Color(0.055, 0.039, 0.008, 1)
+ambient_color = Color(0.29, 0.205, 0.09, 1)
+ambient_energy = 1.1
+glow_intensity = 0.55
+glow_hdr_threshold = 0.95
+lamp_color = Color(1, 0.78, 0.42, 1)
+lamp_energy = 1.7
+lamp_range = 9.5
+hud_layout = 1
+hud_number_color = Color(0.984, 0.863, 0.341, 1)
+hud_label_color = Color(0.851, 0.847, 0.835, 1)
+hud_accent_color = Color(0.984, 0.863, 0.341, 1)
+overclock_color = Color(0.922, 0.412, 0.271, 1)
+glitch_color = Color(0.686, 0.925, 0.412, 1)
+gore_glitch_colors = PackedColorArray(0.69, 0.93, 0.41, 1, 0.35, 0.8, 0.2, 1)
+modules = ExtResource("2_modules")

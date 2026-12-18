@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldRelics/Meridian.obj" id="1_mesh"]
+[ext_resource type="Shader" path="res://game/induction/relics/enamel.gdshader" id="2_enamel"]
+
+[sub_resource type="ShaderMaterial" id="Enamel"]
+shader = ExtResource("2_enamel")
+
+[node name="Meridian" type="MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
+cast_shadow = 0
+material_override = SubResource("Enamel")
+mesh = ExtResource("1_mesh")

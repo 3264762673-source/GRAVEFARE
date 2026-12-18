@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ChapterTheme" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/level/chapter_theme.gd" id="1_theme"]
+[ext_resource type="Resource" path="res://game/v2/reliquary/v2r_modules.tres" id="2_modules"]
+
+; M2 reliquary: the V2 hall theme, darker ambient and dimmer chandeliers (lit by zone lights).
+[resource]
+script = ExtResource("1_theme")
+chapter = 4
+title = "Reliquary"
+background_color = Color(0.015, 0.016, 0.022, 1)
+ambient_color = Color(0.16, 0.18, 0.26, 1)
+ambient_energy = 0.32
+glow_intensity = 0.55
+glow_hdr_threshold = 0.9
+lamp_color = Color(1, 0.6, 0.3, 1)
+lamp_energy = 1.0
+lamp_range = 7.0
+hud_layout = 0
+hud_number_color = Color(0.93, 0.94, 0.95, 1)
+hud_label_color = Color(0.62, 0.66, 0.7, 1)
+hud_accent_color = Color(0.86, 0.2, 0.16, 1)
+overclock_color = Color(0.86, 0.2, 0.16, 1)
+glitch_color = Color(1, 0.35, 0.2, 1)
+gore_glitch_colors = PackedColorArray(0.9, 0.2, 0.12, 1, 0.55, 0.08, 0.05, 1)
+modules = ExtResource("2_modules")

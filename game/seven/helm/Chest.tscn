@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/Spanwatch/Bridge.res" id="1_fitting"]
+[ext_resource type="Material" path="res://game/seven/helm/Signal.tres" id="2_pigment"]
+
+[node name="Chest" type="Node3D"]
+
+[node name="Enamel" type="MeshInstance3D" parent="."]
+material_override = ExtResource("2_pigment")
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("1_fitting")

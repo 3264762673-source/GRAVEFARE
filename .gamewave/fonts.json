@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "requested_locales": [
+    "en"
+  ],
+  "locales": [
+    "en"
+  ],
+  "default_locale": "en",
+  "fallback_locales": [],
+  "fonts": [
+    {
+      "id": "noto-sans",
+      "family": "Noto Sans",
+      "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSans-400.woff2?sha256=11a1a772c2ec6328a93eef8683fd28dae7ff78a4a3c75852422ceaaf26b5075b",
+      "sha256": "11a1a772c2ec6328a93eef8683fd28dae7ff78a4a3c75852422ceaaf26b5075b",
+      "license_url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSans-OFL.txt",
+      "license_sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+      "filename": "NotoSans-400.woff2",
+      "bold": {
+        "filename": "NotoSans-700.woff2",
+        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSans-700.woff2?sha256=ef044cf37269ca3b59ab7fcd008870474f0273001a5d2620c755c29e6457b9f1",
+        "sha256": "ef044cf37269ca3b59ab7fcd008870474f0273001a5d2620c755c29e6457b9f1"
+      },
+      "source": {
+        "filename": "NotoSans.ttf",
+        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSans.ttf",
+        "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d"
+      },
+      "license_filename": "NotoSans-OFL.txt"
+    }
+  ],
+  "source_commit": "2eb0b48d5f760f62e286216f0859a8c540dbc1bd"
+}

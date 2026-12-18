@@ -1,0 +1,97 @@
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://game/squad/heroes/squad_hero.gd" id="1_hero"]
+[ext_resource type="Resource" path="res://game/squad/data/heroes/daemon.tres" id="2_data"]
+[ext_resource type="Script" path="res://game/squad/heroes/skills/daemon_kit.gd" id="3_kit"]
+[ext_resource type="PackedScene" path="res://game/squad/heroes/projectiles/Rocket.tscn" id="10_rocket"]
+[ext_resource type="PackedScene" path="res://game/squad/heroes/projectiles/Turret.tscn" id="11_turret"]
+[ext_resource type="PackedScene" path="res://game/squad/heroes/projectiles/CoverWall.tscn" id="12_coverwall"]
+
+[ext_resource type="PackedScene" path="res://assets/models/HERO-DAEMON/HERO-DAEMON.tscn" id="20_model"]
+[ext_resource type="Script" path="res://game/squad/heroes/hero_animator.gd" id="21_anim"]
+[ext_resource type="AnimationLibrary" path="res://game/squad/heroes/anim/daemon_upper.res" id="22_upperlib"]
+[sub_resource type="StandardMaterial3D" id="BodyMat"]
+albedo_color = Color(0.22, 0.22, 0.24, 1)
+
+[sub_resource type="StandardMaterial3D" id="AccentMat"]
+albedo_color = Color(1, 0.52, 0.1, 1)
+emission_enabled = true
+emission = Color(1, 0.52, 0.1, 1)
+emission_energy_multiplier = 0.35
+
+[sub_resource type="StandardMaterial3D" id="VisorMat"]
+albedo_color = Color(0.05, 0.05, 0.07, 1)
+
+[sub_resource type="CapsuleShape3D" id="Col"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="BodyMesh"]
+material = SubResource("BodyMat")
+radius = 0.4
+height = 1.8
+
+[sub_resource type="BoxMesh" id="BandMesh"]
+material = SubResource("AccentMat")
+size = Vector3(0.84, 0.18, 0.84)
+
+[sub_resource type="BoxMesh" id="VisorMesh"]
+material = SubResource("VisorMat")
+size = Vector3(0.5, 0.14, 0.12)
+
+[sub_resource type="CylinderMesh" id="MinigunMesh"]
+material = SubResource("AccentMat")
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.9
+
+[sub_resource type="BoxMesh" id="DrumMesh"]
+material = SubResource("AccentMat")
+size = Vector3(0.5, 0.6, 0.3)
+
+[node name="HeroDaemon" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 5
+floor_snap_length = 0.3
+script = ExtResource("1_hero")
+data = ExtResource("2_data")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Col")
+
+[node name="Model" parent="." instance=ExtResource("20_model")]
+
+[node name="UpperPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("Model/Model")
+libraries/ = ExtResource("22_upperlib")
+
+[node name="hand_r" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.38, 1.15, -0.3)
+
+[node name="hand_l" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 1.15, -0.3)
+
+[node name="back" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.3)
+
+[node name="Minigun" type="MeshInstance3D" parent="hand_r"]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, -0.35)
+mesh = SubResource("MinigunMesh")
+layers = 0
+cast_shadow = 0
+
+[node name="Drum" type="MeshInstance3D" parent="back"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+mesh = SubResource("DrumMesh")
+layers = 0
+cast_shadow = 0
+
+[node name="Kit" type="Node" parent="."]
+script = ExtResource("3_kit")
+rocket_scene = ExtResource("10_rocket")
+turret_scene = ExtResource("11_turret")
+wall_scene = ExtResource("12_coverwall")
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("21_anim")

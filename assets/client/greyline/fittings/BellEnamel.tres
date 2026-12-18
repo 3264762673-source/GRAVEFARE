@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/client/greyline/fittings/fittings.gdshader" id="finish"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="tooth"]
+
+[resource]
+shader = ExtResource("finish")
+shader_parameter/tooth = ExtResource("tooth")
+shader_parameter/skylight = 0.332
+shader_parameter/room_light = 0.378

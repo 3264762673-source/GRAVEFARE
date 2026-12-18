@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://effects/env/shaders/screen_art.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://effects/env/textures/c3_crt_window.png" id="2_art"]
+
+[resource]
+resource_name = "CRT_C3"
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/art_texture = ExtResource("2_art")
+shader_parameter/energy = 1.0
+shader_parameter/scanline_strength = 0.1
+shader_parameter/scanline_count = 150.0
+shader_parameter/breathe_amount = 0.03
+shader_parameter/breathe_speed = 0.24
+shader_parameter/refresh_amount = 0.05
+shader_parameter/warp = 0.03
+shader_parameter/vignette_strength = 0.22

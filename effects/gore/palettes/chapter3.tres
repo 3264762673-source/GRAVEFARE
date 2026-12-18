@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="GorePalette" format=3]
+
+[ext_resource type="Script" path="res://effects/gore/gore_palette.gd" id="1_fxt05c3"]
+
+[sub_resource type="Gradient" id="Gradient_blood"]
+offsets = PackedFloat32Array(0, 0.33333334, 0.6666667, 1)
+colors = PackedColorArray(0.42, 0.02, 0.04, 1, 0.7, 0.03, 0.06, 1, 0.88, 0.07, 0.1, 1, 1, 0.16, 0.18, 1)
+
+[sub_resource type="Gradient" id="Gradient_blood_bright"]
+offsets = PackedFloat32Array(0, 0.33333334, 0.6666667, 1)
+colors = PackedColorArray(0.5411765, 0.023529412, 0.078431375, 1, 0.78431374, 0.0627451, 0.13333334, 1, 0.9411765, 0.16470589, 0.22745098, 1, 1, 0.3529412, 0.38431373, 1)
+
+[sub_resource type="Gradient" id="Gradient_glitch"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.404, 0.898, 0.929, 1, 0.95, 0.76, 0.3, 1, 1, 0.96, 0.82, 1)
+
+[sub_resource type="Gradient" id="Gradient_cloud"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.12, 0.012, 0.016, 1, 0.22, 0.02, 0.03, 1, 0.34, 0.04, 0.05, 1)
+
+[resource]
+script = ExtResource("1_fxt05c3")
+blood_variation = SubResource("Gradient_blood")
+blood_variation_bright = SubResource("Gradient_blood_bright")
+glitch_variation = SubResource("Gradient_glitch")
+decal_tint = Color(1, 1, 1, 1)
+pool_brightness = 0.9
+cloth_top = Color(0.78, 0.7, 0.56, 1)
+cloth_bottom = Color(0.2, 0.15, 0.1, 1)
+cloud_variation = SubResource("Gradient_cloud")
+star_mid = Color(1, 0.86, 0.52, 1)
+star_edge = Color(0.4, 0.9, 0.93, 1)
+star_outline = Color(0.02, 0.1, 0.12, 1)
+star_outline_share = 0.2
+star_accent = Color(1, 0.78, 0.28, 1)
+star_accent_share = 0.14
+star_energy_scale = 0.62
+flash_mid = Color(0.62, 1, 1, 1)
+flash_edge = Color(1, 0.72, 0.24, 1)
+flash_outline = Color(0.02, 0.09, 0.11, 1)
+flash_outline_share = 0.18
+flash_accent = Color(1, 0.92, 0.66, 1)
+flash_accent_share = 0.18
+flash_energy_scale = 0.72
+confetti_glitch_a = Color(0.3, 0.94, 0.98, 1)
+confetti_glitch_b = Color(1, 0.72, 0.24, 1)
+confetti_rim = Color(1, 0.9, 0.76, 1)

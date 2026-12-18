@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "0273d154-c5b1-557f-9f3e-7951bfbcf6eb",
+  "asset_id": "V2-ARMS",
+  "output": "/Users/kl/Documents/类似doom/assets/models/V2-ARMS/V2-ARMS.glb",
+  "base_revision": "39123178-d841-4d0f-b3e5-384adc09eba2",
+  "input_fingerprint": "f713683efccd4ca6b8cf99b46773ff0c5003e7f13efe6380ad9a7b09ec47d689",
+  "asset_origin": null,
+  "state_version": 3,
+  "active_operation": null,
+  "binding_id": "c6385e87-144a-4976-a9e4-f4c2c00e6e0b"
+}

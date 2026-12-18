@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="SquadUpgradeTable" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/squad/run/upgrade_table.gd" id="1_table"]
+
+[resource]
+script = ExtResource("1_table")
+attack_speed_per_stack = 0.12
+crit_per_stack = 0.1
+crit_multiplier = 2.0
+move_speed_per_stack = 0.12
+repair_per_stack = 0.03
+shield_per_stack = 0.08
+shield_recharge_delay = 4.0
+jumps_per_stack = 1
+chain_chance = 0.15
+chain_bounces = 3
+chain_damage = 0.4
+chain_range = 12.0
+lifesteal_per_stack = 0.02
+cooldown_per_stack = 0.1
+burst_damage = 1.5
+burst_radius = 2.5
+burst_radius_per_stack = 1.0
+burst_rate_per_stack = 0.4
+clone_interval = 10.0
+clone_duration = 6.0
+clone_damage = 1.0

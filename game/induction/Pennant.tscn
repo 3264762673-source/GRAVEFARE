@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/pennant.gd" id="1_cloth"]
+[ext_resource type="Shader" path="res://game/induction/pennant.gdshader" id="2_wool"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/fittings/spanwatch_twill.png" id="3_twill"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/PennantClamp.tres" id="4_rail"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="5_livery"]
+
+[sub_resource type="ShaderMaterial" id="Silk"]
+resource_local_to_scene = true
+shader = ExtResource("2_wool")
+shader_parameter/twill = ExtResource("3_twill")
+
+[sub_resource type="PlaneMesh" id="Banner"]
+size = Vector2(0.4, 1)
+subdivide_width = 27
+subdivide_depth = 11
+orientation = 2
+
+[node name="Pennant" type="Node3D"]
+script = ExtResource("1_cloth")
+
+[node name="Cloth" type="MeshInstance3D" parent="."]
+mesh = SubResource("Banner")
+material_override = SubResource("Silk")
+cast_shadow = 0
+custom_aabb = AABB(-1.2, -1.3, -1.2, 2.4, 2.6, 2.4)
+
+[node name="Hasp" type="MeshInstance3D" parent="."]
+mesh = ExtResource("4_rail")
+material_override = ExtResource("5_livery")
+cast_shadow = 0
+gi_mode = 0

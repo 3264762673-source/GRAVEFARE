@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/PROP-POWERBOX/PROP-POWERBOX.tscn" id="1_base"]
+[ext_resource type="Material" path="res://assets/models/PROP-POWERBOX/pb_panel_c2.res" id="2_mat"]
+
+[node name="PROP-POWERBOX-C2" instance=ExtResource("1_base")]
+
+[node name="Body" parent="Model/Intact"]
+surface_material_override/0 = ExtResource("2_mat")
+
+[node name="Door" parent="Model/Intact"]
+surface_material_override/0 = ExtResource("2_mat")
+
+[node name="BeaconLight" parent="."]
+light_color = Color(1, 0.69, 0.13, 1)

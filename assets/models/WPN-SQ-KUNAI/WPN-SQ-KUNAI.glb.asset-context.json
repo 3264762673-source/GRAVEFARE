@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "5ab6a7ce-5ba1-55ef-bd20-380bb4c2a465",
+  "asset_id": "WPN-SQ-KUNAI",
+  "output": "/Users/kl/Documents/类似doom/assets/models/WPN-SQ-KUNAI/WPN-SQ-KUNAI.glb",
+  "base_revision": "5e36e9db-5441-477f-a772-10a6b0ea0e03",
+  "input_fingerprint": "4f1623b8494a8efd0aae76ae1e238bc70602d358d0898ed7bc4d710beb429062",
+  "asset_origin": "generated",
+  "state_version": 3,
+  "active_operation": null,
+  "binding_id": "dac54490-04d9-46ae-b87e-b07e67a06315"
+}

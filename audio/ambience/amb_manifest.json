@@ -1,0 +1,4925 @@
+{
+ "schema": "aud03.v1",
+ "task": "AUD-03",
+ "summary": {
+  "files": 143,
+  "beds": 2,
+  "oneshot_wav": 141,
+  "lines": {
+   "root": 12,
+   "sudo": 12
+  }
+ },
+ "components": {
+  "ambience": {
+   "scene": "res://audio/ambience/AmbiencePlayer.tscn",
+   "script": "res://audio/ambience/ambience_player.gd",
+   "slot": "AudioDirector/AmbienceSlot",
+   "bus": "Ambience",
+   "group": "ambience_player"
+  },
+  "enemy_voices": {
+   "scene": "res://audio/enemies/EnemyVoices.tscn",
+   "script": "res://audio/enemies/enemy_voices.gd",
+   "slot": "AudioDirector/AmbienceSlot (any node under AudioDirector works)",
+   "bus": "Enemies",
+   "group": "enemy_voices"
+  },
+  "voice": {
+   "scene": "res://audio/voice/VoicePlayer.tscn",
+   "script": "res://audio/voice/voice_player.gd",
+   "slot": "AudioDirector/VoiceSlot",
+   "bus": "Voice",
+   "group": "voice_player",
+   "signal": "line_started(protagonist: StringName, line_id: StringName, text: String)"
+  },
+  "demo": "res://audio/ambience/AmbienceDemo.tscn"
+ },
+ "mix": {
+  "music_quietest_lufs": -29.0,
+  "note": "effective = file LUFS + AmbiencePlayer.bed_volume_db + chapter trim (bus at 0 dB). Music: explore layers file LUFS + MusicTrack.volume_db + MusicPlayer.music_volume_db (-10). Beds sit at least 4 LU under the quietest music layer; spots/enemies/voice levels are per-family volume_db in the scenes.",
+  "c1_bed": {
+   "file_lufs": -12.6,
+   "bed_volume_db": -23.0,
+   "trim_db": 0.0,
+   "effective_lufs": -35.6
+  },
+  "c2_bed": {
+   "file_lufs": -8.5,
+   "bed_volume_db": -23.0,
+   "trim_db": -4.0,
+   "effective_lufs": -35.5
+  }
+ },
+ "files": {
+  "audio/ambience/beds/c1_bed.ogg": {
+   "sha256": "624f74e3a9ee2a7513fb3eda8058fdc9d54a1540edf77cb0eee45aa8a88d5ddb",
+   "seconds": 64.0,
+   "channels": 2,
+   "rate": 44100,
+   "format": "ogg_vorbis_q4",
+   "peak_db": -0.88,
+   "lufs": -12.6,
+   "loop": true,
+   "loop_points": {
+    "end_s": 64.0,
+    "start_s": 0.0
+   },
+   "event": "AmbiencePlayer：第一章底噪（level_started chapter 1 / GameState.chapter_changed）",
+   "recipe": "第一章机房：空调与机柜风扇气流（生成）+ 电源嗡鸣、低频空间、数据颤音（召回）+ 数字沙沙与远处霓虹电流（本地合成）",
+   "sources": [
+    "tier2:amb1/amb_c1_airflow",
+    "recall:c1_hum",
+    "recall:c1_tunnel",
+    "recall:c1_dataflutter",
+    "synth:hiss",
+    "synth:neon_hum"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "loops (decoded mono copy + smpl marker)",
+    "presence_db": -21.8
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run",
+   "wrap_step_ratio": 2.62,
+   "short_term_max_lufs": -9.0
+  },
+  "audio/ambience/beds/c2_bed.ogg": {
+   "sha256": "dcc46ddae29f39ef296b41e2293c905d4e0b03549ecbb37a34cee810460fdf86",
+   "seconds": 64.0,
+   "channels": 2,
+   "rate": 44100,
+   "format": "ogg_vorbis_q4",
+   "peak_db": -0.99,
+   "lufs": -8.5,
+   "loop": true,
+   "loop_points": {
+    "end_s": 64.0,
+    "start_s": 0.0
+   },
+   "event": "AmbiencePlayer：第二章底噪（level_started chapter 2）",
+   "recipe": "第二章 CRT 终端室：CRT 啸叫与荧光灯嗡鸣（生成）+ 15.7 kHz 行频细啸（合成）+ 低频空间（召回）+ 稀疏硬盘寻道咔嗒与远处拨号（生成，摆位）",
+   "sources": [
+    "tier2:amb1/amb_c2_crt",
+    "tier2:amb1/amb_c2_fluoro",
+    "tier2:amb1/amb_c2_hdd",
+    "tier2:amb1/amb_modem",
+    "recall:c2_tunnel",
+    "recall:spark_b",
+    "synth:flyback_whine"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "loops (decoded mono copy + smpl marker)",
+    "presence_db": -16.3
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run",
+   "wrap_step_ratio": 1.48,
+   "short_term_max_lufs": -5.6
+  },
+  "audio/ambience/spots/crt_switch_01.wav": {
+   "sha256": "f6e7cc91da05eafbacbb23ebf95906f6404cd9cc574dc162aa52fca18a546098",
+   "seconds": 2.48,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -10.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：第二章随机（3D）",
+   "recipe": "CRT 开关／消磁：召回开机升调与关机降调 + 本地继电器闷响",
+   "sources": [
+    "recall:tv_on",
+    "recall:tv_off",
+    "recall:tv_whine",
+    "synth:thunk"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/crt_switch_02.wav": {
+   "sha256": "e47e1a664770bd5a207d5f66bc6be8b62a0840fa8e037c8d4dcc3ac9f940ccff",
+   "seconds": 2.46,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：第二章随机（3D）",
+   "recipe": "CRT 开关／消磁：召回开机升调与关机降调 + 本地继电器闷响",
+   "sources": [
+    "recall:tv_on",
+    "recall:tv_off",
+    "recall:tv_whine",
+    "synth:thunk"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/crt_switch_03.wav": {
+   "sha256": "c42ef1aab47679e9029f2ed1739c60ed87729c4bba9a081bc305a0b159c0bb83",
+   "seconds": 2.49,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -15.6,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：第二章随机（3D）",
+   "recipe": "CRT 开关／消磁：召回开机升调与关机降调 + 本地继电器闷响",
+   "sources": [
+    "recall:tv_on",
+    "recall:tv_off",
+    "recall:tv_whine",
+    "synth:thunk"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/far_moan_01.wav": {
+   "sha256": "b398a113d8293211edaa91ff606043e9a560266cab7b7747fc650b6dc9070db4",
+   "seconds": 2.172,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -12.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：两章随机，远距离（3D）",
+   "recipe": "远处乱码电子呻吟：召回丧尸低吟 + 比特压缩／环形调制／结巴 + 低通（远）",
+   "sources": [
+    "recall:moan_a",
+    "recall:moan_b",
+    "recall:moan_c",
+    "recall:moan_d"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/far_moan_02.wav": {
+   "sha256": "d23a6824e05b417a3685e5d82fb2220ef28e10c5b898cb39ae25aaf8736baf51",
+   "seconds": 1.71,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：两章随机，远距离（3D）",
+   "recipe": "远处乱码电子呻吟：召回丧尸低吟 + 比特压缩／环形调制／结巴 + 低通（远）",
+   "sources": [
+    "recall:moan_a",
+    "recall:moan_b",
+    "recall:moan_c",
+    "recall:moan_d"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/far_moan_03.wav": {
+   "sha256": "d6e05154ca67530d5891145da7f0fe45d1c26d39ee4e3fb0f8cbb51f1e477f35",
+   "seconds": 1.663,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -16.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：两章随机，远距离（3D）",
+   "recipe": "远处乱码电子呻吟：召回丧尸低吟 + 比特压缩／环形调制／结巴 + 低通（远）",
+   "sources": [
+    "recall:moan_a",
+    "recall:moan_b",
+    "recall:moan_c",
+    "recall:moan_d"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/far_moan_04.wav": {
+   "sha256": "9add45e72dd94ebc5ae135cff9a70ce8bcca3f7e79f7afcf419b74c5a6645279",
+   "seconds": 2.665,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -18.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：两章随机，远距离（3D）",
+   "recipe": "远处乱码电子呻吟：召回丧尸低吟 + 比特压缩／环形调制／结巴 + 低通（远）",
+   "sources": [
+    "recall:moan_a",
+    "recall:moan_b",
+    "recall:moan_c",
+    "recall:moan_d"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/led_beep_01.wav": {
+   "sha256": "9faad156ea5ee3f54b5af9cbff6c0cbd1c0ac0b837848dde09497336168f7c37",
+   "seconds": 0.267,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：两章随机（3D）",
+   "recipe": "LED／设备蜂鸣：召回电子短哔重排（变调、连哔）",
+   "sources": [
+    "recall:beep_a",
+    "recall:beep_b",
+    "recall:beep_c",
+    "recall:beep_d"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/led_beep_02.wav": {
+   "sha256": "ed6a7fe8d9eb65840a2b828a8590027f0cd810e1479565fae8af3cb1b6f45962",
+   "seconds": 0.236,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -5.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：两章随机（3D）",
+   "recipe": "LED／设备蜂鸣：召回电子短哔重排（变调、连哔）",
+   "sources": [
+    "recall:beep_a",
+    "recall:beep_b",
+    "recall:beep_c",
+    "recall:beep_d"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/led_beep_03.wav": {
+   "sha256": "9b6b46ee4400d0535e89918acef989733ee7b5889ee747542fdad6fff5e407ed",
+   "seconds": 0.187,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -12.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：两章随机（3D）",
+   "recipe": "LED／设备蜂鸣：召回电子短哔重排（变调、连哔）",
+   "sources": [
+    "recall:beep_a",
+    "recall:beep_b",
+    "recall:beep_c",
+    "recall:beep_d"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/led_beep_04.wav": {
+   "sha256": "ac60445a19adf503acc76ac5eab76832b2f153d3656f2355da6f32fdfad49e64",
+   "seconds": 0.86,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -6.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：两章随机（3D）",
+   "recipe": "LED／设备蜂鸣：召回电子短哔重排（变调、连哔）",
+   "sources": [
+    "recall:beep_a",
+    "recall:beep_b",
+    "recall:beep_c",
+    "recall:beep_d"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/power_spark_01.wav": {
+   "sha256": "d51780e17d469cd61e9843198ffe6efcbfb8a5e75fac53f212682f52e28f648c",
+   "seconds": 1.2,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -18.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：附近有 power_box 组节点时从电源柜发出（3D）",
+   "recipe": "电源柜电火花：召回电弧／短路噼啪拼接",
+   "sources": [
+    "recall:spark_a",
+    "recall:spark_b",
+    "recall:spark_c"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/power_spark_02.wav": {
+   "sha256": "30c62f045b64164a1e04deb65386e856c3d7b5928fd821c329951ece045223ee",
+   "seconds": 1.02,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -22.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：附近有 power_box 组节点时从电源柜发出（3D）",
+   "recipe": "电源柜电火花：召回电弧／短路噼啪拼接",
+   "sources": [
+    "recall:spark_a",
+    "recall:spark_b",
+    "recall:spark_c"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/power_spark_03.wav": {
+   "sha256": "224ce523d458093b1b6fd96d26ae578b8fff107d08d1ebc6785168dd63ba69f2",
+   "seconds": 1.28,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -12.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：附近有 power_box 组节点时从电源柜发出（3D）",
+   "recipe": "电源柜电火花：召回电弧／短路噼啪拼接",
+   "sources": [
+    "recall:spark_a",
+    "recall:spark_b",
+    "recall:spark_c"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/power_spark_04.wav": {
+   "sha256": "79fa869a99fbd6feb96d58469a10153d49a6f54f8d7011e1debceb64f5253024",
+   "seconds": 1.2,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -21.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：附近有 power_box 组节点时从电源柜发出（3D）",
+   "recipe": "电源柜电火花：召回电弧／短路噼啪拼接",
+   "sources": [
+    "recall:spark_a",
+    "recall:spark_b",
+    "recall:spark_c"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/rack_fan_01.wav": {
+   "sha256": "48bdfbc66206d1619e400987bcdb6eedcac87c670e9be35d47156e9ab367d2a5",
+   "seconds": 4.2,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：第一章随机（3D）",
+   "recipe": "机柜风扇加速与回落：Stable Audio 生成（整段连续，按段切取）",
+   "sources": [
+    "tier2:gen1/spot_rack_fan"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/rack_fan_02.wav": {
+   "sha256": "983d831b4a90fdc658bdf93018d650402c86905ccbd91b48556668b9fec7c8b6",
+   "seconds": 4.0,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -13.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：第一章随机（3D）",
+   "recipe": "机柜风扇加速与回落：Stable Audio 生成（整段连续，按段切取）",
+   "sources": [
+    "tier2:gen1/spot_rack_fan"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/ambience/spots/rack_fan_03.wav": {
+   "sha256": "71b0e21289f827bd72ca684ce6b6762b1aed855dd5ca7debc03346445e2bca5a",
+   "seconds": 4.077,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -12.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "AmbiencePlayer 点状：第一章随机（3D）",
+   "recipe": "机柜风扇加速与回落：Stable Audio 生成（整段连续，按段切取）",
+   "sources": [
+    "tier2:gen1/spot_rack_fan"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/charge_windup_01.wav": {
+   "sha256": "cb1ab0f1483e00f1396a2e080e6ce41f6cc9259a1c65c16177befcd4c96f7eab",
+   "seconds": 1.954,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：巨像 windup（1.0 秒蓄力，LOADING）",
+   "recipe": "巨像蓄力冲锋（1.0 秒，与 LOADING 闪烁同步）：加载哔哔 8 连 + 上扬充能 + 次低频渐强",
+   "sources": [
+    "recall:beep_b",
+    "recall:charge_a",
+    "recall:charge_b"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/charge_windup_02.wav": {
+   "sha256": "dacfbf5cf53478d1f684683ce404d09a963b5b5696963cf8a209061a50ee9cd7",
+   "seconds": 1.835,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：巨像 windup（1.0 秒蓄力，LOADING）",
+   "recipe": "巨像蓄力冲锋（1.0 秒，与 LOADING 闪烁同步）：加载哔哔 8 连 + 上扬充能 + 次低频渐强",
+   "sources": [
+    "recall:beep_b",
+    "recall:charge_a",
+    "recall:charge_b"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/charge_windup_03.wav": {
+   "sha256": "fb35d4d080a06c476ae3ec50ba495794ddd7e06db785c0ef35039db50defc130",
+   "seconds": 1.73,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -10.7,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：巨像 windup（1.0 秒蓄力，LOADING）",
+   "recipe": "巨像蓄力冲锋（1.0 秒，与 LOADING 闪烁同步）：加载哔哔 8 连 + 上扬充能 + 次低频渐强",
+   "sources": [
+    "recall:beep_b",
+    "recall:charge_a",
+    "recall:charge_b"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/death_01.wav": {
+   "sha256": "7f1e1b8cf963ba3cb68667ad733e748addb01e36cbbdbd4a314dedf4b067d5b7",
+   "seconds": 4.602,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -17.1,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：巨像 enemy_killed／dead（屏幕爆裂）",
+   "recipe": "巨像死亡、屏幕爆裂：吼叫降调 + 玻璃屏碎裂 + 故障 + 断电下滑 + 次低频",
+   "sources": [
+    "recall:roar_b",
+    "recall:glass",
+    "recall:glitch_a",
+    "recall:power_down"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/death_02.wav": {
+   "sha256": "d069a64572ad8739977932c8de712c9203590230495f6208161c3400264d0131",
+   "seconds": 5.021,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -16.8,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：巨像 enemy_killed／dead（屏幕爆裂）",
+   "recipe": "巨像死亡、屏幕爆裂：吼叫降调 + 玻璃屏碎裂 + 故障 + 断电下滑 + 次低频",
+   "sources": [
+    "recall:roar_b",
+    "recall:glass",
+    "recall:glitch_a",
+    "recall:power_down"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/heavy_step_01.wav": {
+   "sha256": "71ceb4098e53dbfc3423bae95a38339f5d434e15c073c259e6a5db6f1c60ed81",
+   "seconds": 1.125,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -20.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：enemy_cue heavy_step",
+   "recipe": "巨像沉重脚步：召回巨物踏步降调 + 次低频冲击",
+   "sources": [
+    "recall:step_a",
+    "recall:step_b",
+    "recall:step_c",
+    "recall:step_d"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/heavy_step_02.wav": {
+   "sha256": "c259c77083770488ce5793ce0dfba12993d317a66516eeb516cd1bfac59dfb27",
+   "seconds": 1.041,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -20.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：enemy_cue heavy_step",
+   "recipe": "巨像沉重脚步：召回巨物踏步降调 + 次低频冲击",
+   "sources": [
+    "recall:step_a",
+    "recall:step_b",
+    "recall:step_c",
+    "recall:step_d"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/heavy_step_03.wav": {
+   "sha256": "b0ff7f3c5ae975f57d1061a515599f7792b41b753221d57598f972724c253013",
+   "seconds": 1.125,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -19.8,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：enemy_cue heavy_step",
+   "recipe": "巨像沉重脚步：召回巨物踏步降调 + 次低频冲击",
+   "sources": [
+    "recall:step_a",
+    "recall:step_b",
+    "recall:step_c",
+    "recall:step_d"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/heavy_step_04.wav": {
+   "sha256": "c22e5dccb22228621f0a186256c757f1db686cd4d53f8279f82edaaa92d73afd",
+   "seconds": 1.2,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -20.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：enemy_cue heavy_step",
+   "recipe": "巨像沉重脚步：召回巨物踏步降调 + 次低频冲击",
+   "sources": [
+    "recall:step_a",
+    "recall:step_b",
+    "recall:step_c",
+    "recall:step_d"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/hurt_01.wav": {
+   "sha256": "fc94f7e7c6e7b0331622b4aa3e93cf2049736955791ae42d89dda02dd4ab14fa",
+   "seconds": 0.824,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -12.7,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：巨像 stagger／stunned",
+   "recipe": "巨像受伤短吼：召回吼叫片段 + 拨号音碎片",
+   "sources": [
+    "recall:roar_c",
+    "recall:roar_d",
+    "tier2:amb1/amb_modem"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/hurt_02.wav": {
+   "sha256": "4ed0cccc9a74e29d71409f749b47afff68a26c44739fe954b6f0c68acf5ad9fd",
+   "seconds": 0.824,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -14.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：巨像 stagger／stunned",
+   "recipe": "巨像受伤短吼：召回吼叫片段 + 拨号音碎片",
+   "sources": [
+    "recall:roar_c",
+    "recall:roar_d",
+    "tier2:amb1/amb_modem"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/pack_broken_01.wav": {
+   "sha256": "17f8cdfd68fe7649fde60ccf236f4e3a13d6f086674d81db7cd258d32e1ad416",
+   "seconds": 2.407,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -19.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：enemy_cue pack_broken",
+   "recipe": "服务器包被打掉：金属碎裂 + 电火花 + 断电下滑",
+   "sources": [
+    "recall:slam_metal",
+    "recall:spark_a",
+    "recall:power_down"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/roar_01.wav": {
+   "sha256": "1999e3189291ef0cf82d4e56fb913cc539c513e19fdcac82415a023a74a9fa2e",
+   "seconds": 2.669,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -13.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：巨像 idle→chase／executable",
+   "recipe": "巨像拨号音式吼叫：召回巨兽吼叫降调 + 拨号握手音片段（生成）+ 次低频",
+   "sources": [
+    "recall:roar_a",
+    "recall:roar_b",
+    "recall:roar_c",
+    "recall:roar_d",
+    "tier2:amb1/amb_modem"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/roar_02.wav": {
+   "sha256": "6162a14eb55cdd42e5082558dad2fa6ab06ac13ec6c0ef1206cf1bad42a924e5",
+   "seconds": 3.835,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -15.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：巨像 idle→chase／executable",
+   "recipe": "巨像拨号音式吼叫：召回巨兽吼叫降调 + 拨号握手音片段（生成）+ 次低频",
+   "sources": [
+    "recall:roar_a",
+    "recall:roar_b",
+    "recall:roar_c",
+    "recall:roar_d",
+    "tier2:amb1/amb_modem"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/roar_03.wav": {
+   "sha256": "7c7c2d4334265a2cc734108042962652cdfd87e92fa98765f084e8fcda7ade07",
+   "seconds": 1.468,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -12.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：巨像 idle→chase／executable",
+   "recipe": "巨像拨号音式吼叫：召回巨兽吼叫降调 + 拨号握手音片段（生成）+ 次低频",
+   "sources": [
+    "recall:roar_a",
+    "recall:roar_b",
+    "recall:roar_c",
+    "recall:roar_d",
+    "tier2:amb1/amb_modem"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/roar_04.wav": {
+   "sha256": "be3d2a3cdc4e328157f9be2b769d8ca70296b984854b4df3415372fe48fa902c",
+   "seconds": 1.45,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -14.6,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：巨像 idle→chase／executable",
+   "recipe": "巨像拨号音式吼叫：召回巨兽吼叫降调 + 拨号握手音片段（生成）+ 次低频",
+   "sources": [
+    "recall:roar_a",
+    "recall:roar_b",
+    "recall:roar_c",
+    "recall:roar_d",
+    "tier2:amb1/amb_modem"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/wall_impact_01.wav": {
+   "sha256": "8ae29352f8714b7c673d0bc8b826b3edcc05f643ea938050b852530b107ec3ca",
+   "seconds": 1.486,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -16.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：enemy_cue wall_impact",
+   "recipe": "巨像撞墙巨响：召回重型冲击 + 金属砸击 + 碎屑 + 次低频",
+   "sources": [
+    "recall:impact_a",
+    "recall:impact_b",
+    "recall:impact_c",
+    "recall:slam_metal",
+    "recall:glass"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/wall_impact_02.wav": {
+   "sha256": "24890fee68f615b415b96049bc219080e7588019f848cf5cdbe26d7098b9eaf6",
+   "seconds": 1.79,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -17.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：enemy_cue wall_impact",
+   "recipe": "巨像撞墙巨响：召回重型冲击 + 金属砸击 + 碎屑 + 次低频",
+   "sources": [
+    "recall:impact_a",
+    "recall:impact_b",
+    "recall:impact_c",
+    "recall:slam_metal",
+    "recall:glass"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/colossus/wall_impact_03.wav": {
+   "sha256": "ae0270e0b36cc855738bef31fa681569fd28400c41066348e36b87a2836ebc28",
+   "seconds": 1.682,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -20.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：enemy_cue wall_impact",
+   "recipe": "巨像撞墙巨响：召回重型冲击 + 金属砸击 + 碎屑 + 次低频",
+   "sources": [
+    "recall:impact_a",
+    "recall:impact_b",
+    "recall:impact_c",
+    "recall:slam_metal",
+    "recall:glass"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/angry_01.wav": {
+   "sha256": "5c6c4deaad47effe4dcca431f8f45b0f00f1ad8be24871dd306e82d740e2a81e",
+   "seconds": 1.388,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -6.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 idle→chase／executable",
+   "recipe": "键盘侠愤怒电子噪音（发现玩家／受伤）：召回嗡鸣合成音与机器人结巴 + 失真",
+   "sources": [
+    "recall:angry_a",
+    "recall:angry_b",
+    "recall:robot_stutter",
+    "recall:pain_b"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/angry_02.wav": {
+   "sha256": "23799bc24276e40394d9bb98b6781d785ee1dcacb8ae514c7ac17c522baae8ae",
+   "seconds": 1.388,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -3.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 idle→chase／executable",
+   "recipe": "键盘侠愤怒电子噪音（发现玩家／受伤）：召回嗡鸣合成音与机器人结巴 + 失真",
+   "sources": [
+    "recall:angry_a",
+    "recall:angry_b",
+    "recall:robot_stutter",
+    "recall:pain_b"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/angry_03.wav": {
+   "sha256": "461cda3853bfb15bbaaaa66cf98be4d6e9002162bab9da4a3f7fb15ecf0e7b92",
+   "seconds": 1.388,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 idle→chase／executable",
+   "recipe": "键盘侠愤怒电子噪音（发现玩家／受伤）：召回嗡鸣合成音与机器人结巴 + 失真",
+   "sources": [
+    "recall:angry_a",
+    "recall:angry_b",
+    "recall:robot_stutter",
+    "recall:pain_b"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/bolt_fire_01.wav": {
+   "sha256": "01e65afb3baeb2dc8f6bb2ccf62720801d77d6cae9028f121a813adc4213b6ac",
+   "seconds": 0.711,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.1,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 enemy_attack（非 smash）",
+   "recipe": "乱码弹发射：召回 8-bit 激光 + 比特压缩 + 故障",
+   "sources": [
+    "recall:shoot_a",
+    "recall:shoot_b",
+    "recall:glitch_b"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/bolt_fire_02.wav": {
+   "sha256": "cb9a391c97164234e2d625bb2daa7b60bcb03259dc6eecbc46478ccdb57e0e85",
+   "seconds": 1.286,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -17.8,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 enemy_attack（非 smash）",
+   "recipe": "乱码弹发射：召回 8-bit 激光 + 比特压缩 + 故障",
+   "sources": [
+    "recall:shoot_a",
+    "recall:shoot_b",
+    "recall:glitch_b"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/bolt_fire_03.wav": {
+   "sha256": "926fa1ed7912c644892c02fbc7c9e33d59b9ef9d72f5706cd297738c51e84eb9",
+   "seconds": 0.571,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 enemy_attack（非 smash）",
+   "recipe": "乱码弹发射：召回 8-bit 激光 + 比特压缩 + 故障",
+   "sources": [
+    "recall:shoot_a",
+    "recall:shoot_b",
+    "recall:glitch_b"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/death_01.wav": {
+   "sha256": "2613440797f7597990771e8ed6090d8edf8db1bcdda1b1063c1f8c05a1151d9f",
+   "seconds": 1.609,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -12.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 enemy_killed／dead",
+   "recipe": "键盘侠死亡：机器人语音崩坏降调 + 显示器碎裂 + 键帽散落",
+   "sources": [
+    "recall:robot_a",
+    "recall:robot_b",
+    "recall:glass",
+    "recall:slam_metal",
+    "recall:key_*"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/death_02.wav": {
+   "sha256": "66fe888f5c1c2ecc77b53c95db27922fc799c84dd4afafdde347d5f9f45562e6",
+   "seconds": 2.0,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.6,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 enemy_killed／dead",
+   "recipe": "键盘侠死亡：机器人语音崩坏降调 + 显示器碎裂 + 键帽散落",
+   "sources": [
+    "recall:robot_a",
+    "recall:robot_b",
+    "recall:glass",
+    "recall:slam_metal",
+    "recall:key_*"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/hurt_01.wav": {
+   "sha256": "2c30045c841119d5388d389d42ea440a45aea254bb6e56fcb4f2bcb47037f364",
+   "seconds": 0.511,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -10.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 stagger／stunned",
+   "recipe": "键盘侠受伤：机器人语音碎片比特压缩 + 键帽碎响",
+   "sources": [
+    "recall:robot_a",
+    "recall:robot_b",
+    "recall:pain_c",
+    "recall:key_*"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/hurt_02.wav": {
+   "sha256": "00639d47c39868898057e8db5318209d1e861a09f8c540fefdf65741afb6dd14",
+   "seconds": 0.5,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 stagger／stunned",
+   "recipe": "键盘侠受伤：机器人语音碎片比特压缩 + 键帽碎响",
+   "sources": [
+    "recall:robot_a",
+    "recall:robot_b",
+    "recall:pain_c",
+    "recall:key_*"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/hurt_03.wav": {
+   "sha256": "b939f06e2d024f5351d49e701aeed94e151f0d485d669fbfba221b45cf349e0b",
+   "seconds": 0.329,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 stagger／stunned",
+   "recipe": "键盘侠受伤：机器人语音碎片比特压缩 + 键帽碎响",
+   "sources": [
+    "recall:robot_a",
+    "recall:robot_b",
+    "recall:pain_c",
+    "recall:key_*"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/keyboard_broken_01.wav": {
+   "sha256": "f0a1b6e30e24b5d04e3934ea976334d7e4fcbea163207d2f6c128067474c8264",
+   "seconds": 0.686,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.1,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：enemy_cue keyboard_broken",
+   "recipe": "键盘被打碎：金属撞击 + 键帽四散（召回）",
+   "sources": [
+    "recall:slam_metal",
+    "recall:key_*"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/keyboard_broken_02.wav": {
+   "sha256": "6c270e0ff234e57b3030f7409b59a6e4471f3d520e8937e60d292bc801d4aee8",
+   "seconds": 0.797,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.1,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：enemy_cue keyboard_broken",
+   "recipe": "键盘被打碎：金属撞击 + 键帽四散（召回）",
+   "sources": [
+    "recall:slam_metal",
+    "recall:key_*"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/loops/bolt_fly_loop.wav": {
+   "sha256": "c2e00f0f0623e74f095ef527ed1562750791720520d7c8f4c6a63ccc365d5182",
+   "seconds": 1.0,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -13.0,
+   "loop": true,
+   "loop_points": {
+    "start_s": 0.0,
+    "end_s": 1.0,
+    "marker": {
+     "end": 44099,
+     "start": 0,
+     "type": "forward"
+    }
+   },
+   "event": "EnemyVoices：乱码弹飞行循环（start_bolt_loop 或沿瞄准方向估计）",
+   "recipe": "乱码弹飞行循环（1 秒无缝，跟随弹体或沿弹道估计）：召回故障光束 + 比特压缩 + 12 Hz 颤动",
+   "sources": [
+    "recall:glitch_beam"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "loops"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/windup_01.wav": {
+   "sha256": "69fca7573b4532fd25c13f6f16f2ce06895134fed44b491ee0a77c5a9df6ee50",
+   "seconds": 0.97,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -10.1,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 windup（0.6 秒前摇）",
+   "recipe": "键盘侠攻击前摇（0.6 秒）：疯狂敲键盘（召回单键随机连击）+ 打字机连响 + 上扬底音",
+   "sources": [
+    "recall:key_a",
+    "recall:key_b",
+    "recall:key_c",
+    "recall:key_d",
+    "recall:typewriter"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/windup_02.wav": {
+   "sha256": "b59fdfe19a77852abe23b0276e72a9e8f691a1ffd8d501ef36e28b74fc9f08c8",
+   "seconds": 1.034,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -10.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 windup（0.6 秒前摇）",
+   "recipe": "键盘侠攻击前摇（0.6 秒）：疯狂敲键盘（召回单键随机连击）+ 打字机连响 + 上扬底音",
+   "sources": [
+    "recall:key_a",
+    "recall:key_b",
+    "recall:key_c",
+    "recall:key_d",
+    "recall:typewriter"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/keyboard/windup_03.wav": {
+   "sha256": "2925fb548a948391a869fdf70e51ce1fe75008e21a1821c279bbe5a97b6a3d60",
+   "seconds": 0.871,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：键盘侠 windup（0.6 秒前摇）",
+   "recipe": "键盘侠攻击前摇（0.6 秒）：疯狂敲键盘（召回单键随机连击）+ 打字机连响 + 上扬底音",
+   "sources": [
+    "recall:key_a",
+    "recall:key_b",
+    "recall:key_c",
+    "recall:key_d",
+    "recall:typewriter"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/alert_01.wav": {
+   "sha256": "7467160ce6ce472592054b659ad5553a3a707bbb88eddc4fbc9046f2a5e90c45",
+   "seconds": 1.17,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -6.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 idle→chase（发现玩家）",
+   "recipe": "刷屏者发现玩家：失真的“已读”提示音（召回双音提示 + 结巴、比特压缩、环形调制）",
+   "sources": [
+    "recall:notify_a"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/alert_02.wav": {
+   "sha256": "02c1cdc0f8bbfc672604ef13a7e660e1fc34dcf75d4cc99c07efe0183c1eda89",
+   "seconds": 1.278,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -5.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 idle→chase（发现玩家）",
+   "recipe": "刷屏者发现玩家：失真的“已读”提示音（召回双音提示 + 结巴、比特压缩、环形调制）",
+   "sources": [
+    "recall:notify_a"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/alert_03.wav": {
+   "sha256": "0ad0282f2fda09321114dc1f174d10ef6b68be945969e4dbe30cedf2fac5062a",
+   "seconds": 1.077,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -6.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 idle→chase（发现玩家）",
+   "recipe": "刷屏者发现玩家：失真的“已读”提示音（召回双音提示 + 结巴、比特压缩、环形调制）",
+   "sources": [
+    "recall:notify_a"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/death_01.wav": {
+   "sha256": "76f34fd97e9c6e1d3951e4fa659d82c935d335e162b30ea60fc0ceca8070d82f",
+   "seconds": 2.1,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -20.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 enemy_killed／dead",
+   "recipe": "刷屏者死亡：数字化惨叫崩解（召回尖叫 + 降调比特崩坏 + 故障尾）",
+   "sources": [
+    "recall:scream_a",
+    "recall:scream_b",
+    "recall:scream_c",
+    "recall:glitch_a"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/death_02.wav": {
+   "sha256": "b0035409f5d65c53e0d114b0543b46dbf93c271df548df3781349a6b7c86fcb8",
+   "seconds": 2.169,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -6.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 enemy_killed／dead",
+   "recipe": "刷屏者死亡：数字化惨叫崩解（召回尖叫 + 降调比特崩坏 + 故障尾）",
+   "sources": [
+    "recall:scream_a",
+    "recall:scream_b",
+    "recall:scream_c",
+    "recall:glitch_a"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/death_03.wav": {
+   "sha256": "71e01ccf5cbf3e807b8033d166c1f769c618b74509a4cc1b6f0e21a04b3048bc",
+   "seconds": 2.112,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 enemy_killed／dead",
+   "recipe": "刷屏者死亡：数字化惨叫崩解（召回尖叫 + 降调比特崩坏 + 故障尾）",
+   "sources": [
+    "recall:scream_a",
+    "recall:scream_b",
+    "recall:scream_c",
+    "recall:glitch_a"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/hurt_01.wav": {
+   "sha256": "82a7f0676644c064dda3446bcfd1e5d955e31769bf5bb3efc49f71c48175020c",
+   "seconds": 0.541,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 stagger／executable／stunned",
+   "recipe": "刷屏者受伤：数字化短叫（召回怪物痛叫 + 结巴与比特压缩 + 故障尾）",
+   "sources": [
+    "recall:pain_a",
+    "recall:pain_b",
+    "recall:pain_c",
+    "recall:scream_d",
+    "recall:glitch_a"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/hurt_02.wav": {
+   "sha256": "f0ac08de81ae714405d1019dd0dfb4b677f8c36732b23cc2d517604e7990c57a",
+   "seconds": 0.933,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 stagger／executable／stunned",
+   "recipe": "刷屏者受伤：数字化短叫（召回怪物痛叫 + 结巴与比特压缩 + 故障尾）",
+   "sources": [
+    "recall:pain_a",
+    "recall:pain_b",
+    "recall:pain_c",
+    "recall:scream_d",
+    "recall:glitch_a"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/hurt_03.wav": {
+   "sha256": "666633c76763834a37bb769631785a69fc072db9c93d7ec88a0bd9d4b94cbbd8",
+   "seconds": 0.278,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -16.1,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 stagger／executable／stunned",
+   "recipe": "刷屏者受伤：数字化短叫（召回怪物痛叫 + 结巴与比特压缩 + 故障尾）",
+   "sources": [
+    "recall:pain_a",
+    "recall:pain_b",
+    "recall:pain_c",
+    "recall:scream_d",
+    "recall:glitch_a"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/hurt_04.wav": {
+   "sha256": "651190c079cca533fa15202e60f6650ebdb3ef603f4eb72b0d57311149ce5724",
+   "seconds": 0.479,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -10.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 stagger／executable／stunned",
+   "recipe": "刷屏者受伤：数字化短叫（召回怪物痛叫 + 结巴与比特压缩 + 故障尾）",
+   "sources": [
+    "recall:pain_a",
+    "recall:pain_b",
+    "recall:pain_c",
+    "recall:scream_d",
+    "recall:glitch_a"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/idle_01.wav": {
+   "sha256": "2588b71f787f9184cecbcdc064be44e1bc5e275f67e1b78f9bd2391bd9272079",
+   "seconds": 2.345,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -14.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 idle（随机间隔，22 米内）",
+   "recipe": "刷屏者闲置：手机提示音（召回）+ 含糊电子呢喃（召回胡言乱语降调、比特压缩）",
+   "sources": [
+    "recall:notify_a",
+    "recall:notify_b",
+    "recall:notify_c",
+    "recall:notify_d",
+    "recall:mumble_a",
+    "recall:mumble_b"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/idle_02.wav": {
+   "sha256": "c5eb0d4ef24a0fb0218b466557ca49147df19d97b9f94f070c64504aff147fd9",
+   "seconds": 1.26,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -21.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 idle（随机间隔，22 米内）",
+   "recipe": "刷屏者闲置：手机提示音（召回）+ 含糊电子呢喃（召回胡言乱语降调、比特压缩）",
+   "sources": [
+    "recall:notify_a",
+    "recall:notify_b",
+    "recall:notify_c",
+    "recall:notify_d",
+    "recall:mumble_a",
+    "recall:mumble_b"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/idle_03.wav": {
+   "sha256": "0f9505f935b0a02f60437d78483399b8dfa302f3d9dde7d6718273ea1703a7bf",
+   "seconds": 2.083,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -13.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 idle（随机间隔，22 米内）",
+   "recipe": "刷屏者闲置：手机提示音（召回）+ 含糊电子呢喃（召回胡言乱语降调、比特压缩）",
+   "sources": [
+    "recall:notify_a",
+    "recall:notify_b",
+    "recall:notify_c",
+    "recall:notify_d",
+    "recall:mumble_a",
+    "recall:mumble_b"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/idle_04.wav": {
+   "sha256": "1b8c5daed5fec0d6710da45efd652e44b6fed0e89c99c0cb10c60fdc940e459a",
+   "seconds": 2.35,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.1,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 idle（随机间隔，22 米内）",
+   "recipe": "刷屏者闲置：手机提示音（召回）+ 含糊电子呢喃（召回胡言乱语降调、比特压缩）",
+   "sources": [
+    "recall:notify_a",
+    "recall:notify_b",
+    "recall:notify_c",
+    "recall:notify_d",
+    "recall:mumble_a",
+    "recall:mumble_b"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/windup_01.wav": {
+   "sha256": "8725026c9309b8e61f77b627fdb17331c60cbfa8d2300d98f440b2c907e0b86a",
+   "seconds": 0.472,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -5.1,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 windup／lunge",
+   "recipe": "刷屏者攻击前摇（与乱码变红同步，约 0.45 秒）：手机亮屏提示音 + 上扬方波 + 故障声",
+   "sources": [
+    "recall:notify_b",
+    "recall:glitch_b",
+    "synth:rise"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/windup_02.wav": {
+   "sha256": "777863ee6596dddc22f7a48bc56a77964609189406e8cc8cb759e40d64e4293b",
+   "seconds": 0.47,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -5.7,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 windup／lunge",
+   "recipe": "刷屏者攻击前摇（与乱码变红同步，约 0.45 秒）：手机亮屏提示音 + 上扬方波 + 故障声",
+   "sources": [
+    "recall:notify_b",
+    "recall:glitch_b",
+    "synth:rise"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/enemies/scroller/windup_03.wav": {
+   "sha256": "a12e0077d8fbe8bd98eb8580a2c737b4dceef9346774b483486ffbe4dea46412",
+   "seconds": 0.47,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -4.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "EnemyVoices：刷屏者 windup／lunge",
+   "recipe": "刷屏者攻击前摇（与乱码变红同步，约 0.45 秒）：手机亮屏提示音 + 上扬方波 + 故障声",
+   "sources": [
+    "recall:notify_b",
+    "recall:glitch_b",
+    "synth:rise"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/chuckle_01.wav": {
+   "sha256": "08dabf25faf7d5d44780c2c911d36b3355acb7aeafed861f4805f988f612aa3b",
+   "seconds": 1.763,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -16.8,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = chuckle）",
+   "recipe": "露特 非语言人声：chuckle（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_chuckle#take000"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/chuckle_02.wav": {
+   "sha256": "cd055b92be8541f740cbf50bc3c765cb7f0f309f24f880369f6fac71350583cf",
+   "seconds": 1.37,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -12.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = chuckle）",
+   "recipe": "露特 非语言人声：chuckle（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_chuckle#take001"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/chuckle_03.wav": {
+   "sha256": "33d22712d14b92bf783103ec93c02a1a430e6c976b3660be35e8b0dd860e6b3d",
+   "seconds": 1.21,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -13.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = chuckle）",
+   "recipe": "露特 非语言人声：chuckle（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_chuckle#take002"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/chuckle_04.wav": {
+   "sha256": "c1cbb9a220442629dfd80b5135e5ef8e0486d772809c7e692d72ee09f61bde77",
+   "seconds": 1.388,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -16.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = chuckle）",
+   "recipe": "露特 非语言人声：chuckle（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_chuckle#take003"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/chuckle_05.wav": {
+   "sha256": "feb80272f896f48a1062f4dbee3af22cc92c9dd7d1d0875b92ec9598f3ab85fd",
+   "seconds": 1.09,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -18.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = chuckle）",
+   "recipe": "露特 非语言人声：chuckle（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_chuckle#take004"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/death_01.wav": {
+   "sha256": "cf404815c9cc17ce495a225637836f02d2d48e4af8e49f03c6edbd61d607d7f8",
+   "seconds": 2.206,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -13.7,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = death）",
+   "recipe": "露特 非语言人声：death（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_death#take000"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/death_02.wav": {
+   "sha256": "c2f45f9781c94a9f577ebe06c4a2915db09b1b7c337d872a285a17b25585497c",
+   "seconds": 2.145,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -15.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = death）",
+   "recipe": "露特 非语言人声：death（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_death#take001"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/death_03.wav": {
+   "sha256": "441d1b1783dc3d14487694ef9224d84afe9dd788f23c8a39185c3c66a64e62f1",
+   "seconds": 2.078,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -14.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = death）",
+   "recipe": "露特 非语言人声：death（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_death#take002"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/death_04.wav": {
+   "sha256": "ff4c0213b88393fffd24853e9fe83a9270c727220c8d0009755b98fa4d1e9811",
+   "seconds": 2.17,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -15.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = death）",
+   "recipe": "露特 非语言人声：death（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_death#take003"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/hum_01.wav": {
+   "sha256": "aaf0c75cb21d35d10755b38ae90df1bd7135a820ffef0fadad2372b58ee71432",
+   "seconds": 0.587,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -6.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = hum）",
+   "recipe": "露特 非语言人声：hum（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_hum#take000"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/hum_02.wav": {
+   "sha256": "3bebd8a4b7c0286d443bed525660b2e81aa5ce8f47616a180cb83c4e62903a92",
+   "seconds": 0.528,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.8,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = hum）",
+   "recipe": "露特 非语言人声：hum（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_hum#take001"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/hum_03.wav": {
+   "sha256": "1e9f340ec06bf19116d275d1bd1236bdae7e7fab929174b58658033274788527",
+   "seconds": 0.479,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -6.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = hum）",
+   "recipe": "露特 非语言人声：hum（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_hum#take002"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/hum_04.wav": {
+   "sha256": "910eec35c2775b62a7666fef89c01a8ebe848a9db3d17b90cc2b1f83ca81e424",
+   "seconds": 0.55,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -6.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = hum）",
+   "recipe": "露特 非语言人声：hum（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_hum#take003"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/hum_05.wav": {
+   "sha256": "1fcfe3e80fa783c42ff34c9d059f3c7e0b036594f5f65b07cf9af5b807d0b7ec",
+   "seconds": 0.587,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -6.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = hum）",
+   "recipe": "露特 非语言人声：hum（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_hum#take005"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/hum_06.wav": {
+   "sha256": "fb8d332eb7d5a6539cac5d8160752e1232081f23db07b9df03c8c2bcc71d2c39",
+   "seconds": 0.497,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -6.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = hum）",
+   "recipe": "露特 非语言人声：hum（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_hum#take006"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/hurt_01.wav": {
+   "sha256": "608fddd3e8329bc148fc0296c1ab9dc63bb4457744af6a1cdc521a154426fa35",
+   "seconds": 0.882,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -10.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = hurt）",
+   "recipe": "露特 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_hurt#take000"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/hurt_02.wav": {
+   "sha256": "5ecae3569ee8f9132cc130585dfb61b3e553a8c3e9b03e1ffce6f1ccb0d953e9",
+   "seconds": 0.91,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = hurt）",
+   "recipe": "露特 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_hurt#take001"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/hurt_03.wav": {
+   "sha256": "fb12a14f435911a23fc078e444c80d19b1efed8ac3cb564cac38c8fd50623cc1",
+   "seconds": 0.89,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = hurt）",
+   "recipe": "露特 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_hurt#take002"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/hurt_04.wav": {
+   "sha256": "62d8e443136d80ae71a3c1cf6361fe4f154f62f22612cd300c4d9a567ee706f0",
+   "seconds": 0.79,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -10.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = hurt）",
+   "recipe": "露特 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_hurt#take003"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/hurt_05.wav": {
+   "sha256": "dcf074ec6e1e67df29a7ad7aceaeae51a90ad9274450ca10382e9018762518e6",
+   "seconds": 0.967,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.7,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = hurt）",
+   "recipe": "露特 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_hurt#take004"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/hurt_06.wav": {
+   "sha256": "4e5f623855c7099f064fbf639f62cd6cf232edfa3e178fbe4706c17738f820f3",
+   "seconds": 0.882,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = hurt）",
+   "recipe": "露特 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_hurt#take005"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/shout_01.wav": {
+   "sha256": "568fc12d8262ae2b555ec88503bf8e4df0c866364483eb173384cb2d4148cc72",
+   "seconds": 0.842,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -7.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = shout）",
+   "recipe": "露特 非语言人声：shout（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_shout#take000"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/shout_02.wav": {
+   "sha256": "06673bf77e3dbfe7762440e9ee5b189dc7aeaaf4901bb5457ab2dd2b2f907f8b",
+   "seconds": 0.836,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = shout）",
+   "recipe": "露特 非语言人声：shout（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_shout#take001"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/shout_03.wav": {
+   "sha256": "4f09ea3bb1a46732fb8d6d620f28c17c9ff5642941bf30df66da6033ca9f22e7",
+   "seconds": 0.892,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -7.6,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = shout）",
+   "recipe": "露特 非语言人声：shout（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_shout#take002"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/shout_04.wav": {
+   "sha256": "0e36725d24b0d1e19e3301921dc86ef0f741c3d1deafa0d824e3c97f1df44fe4",
+   "seconds": 0.86,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -5.8,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = shout）",
+   "recipe": "露特 非语言人声：shout（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_shout#take003"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/shout_05.wav": {
+   "sha256": "adf537e137d868d45d31f7e06a1ea4c1756929a8e0906bbf744be4eed738d8c8",
+   "seconds": 0.959,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = shout）",
+   "recipe": "露特 非语言人声：shout（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_shout#take004"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/shout_06.wav": {
+   "sha256": "3348b3385f796857532642deb1d83055217eac1fd5d0f28db3dce35cfa977970",
+   "seconds": 1.011,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.1,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = shout）",
+   "recipe": "露特 非语言人声：shout（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_shout#take006"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/tease_01.wav": {
+   "sha256": "90bb457c59b5d2c757abbc3d29282f6206775e666910466d2b431675f5e88d26",
+   "seconds": 0.683,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.8,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = tease）",
+   "recipe": "露特 非语言人声：tease（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_tease#take000"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/tease_02.wav": {
+   "sha256": "1316e32f9d6cbd5e20435c2585be3e7bec8e06bb68d5c9bebbf8aec7b9566c13",
+   "seconds": 0.813,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = tease）",
+   "recipe": "露特 非语言人声：tease（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_tease#take002"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/tease_03.wav": {
+   "sha256": "e098ab17666829848128477252b065845f00ce3a1ea9bf181b6f0db65772dad5",
+   "seconds": 0.887,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.1,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = tease）",
+   "recipe": "露特 非语言人声：tease（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_tease#take003"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/tease_04.wav": {
+   "sha256": "fa83c9d439b15f70f1d7bc8833c05e024b84ece8ffd29add999dc98ea318ee03",
+   "seconds": 0.897,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = tease）",
+   "recipe": "露特 非语言人声：tease（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_tease#take004"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/tease_05.wav": {
+   "sha256": "042eef9b2dfb459fcc615c26abb334e1331f6176f85a84958febfe644d43548e",
+   "seconds": 0.874,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = tease）",
+   "recipe": "露特 非语言人声：tease（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_tease#take005"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/root/tease_06.wav": {
+   "sha256": "b63953d9e3a70780ee0246cd610b36b00b8afd1600e94c70107d02a76aad6ed1",
+   "seconds": 0.795,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：root 台词的人声（vocal = tease）",
+   "recipe": "露特 非语言人声：tease（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/root_tease#take006"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/death_01.wav": {
+   "sha256": "c08f74a717830db876c9a4b4d5a80a3d1f78b632cb8c289e2b5b673b17269c55",
+   "seconds": 2.25,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -16.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = death）",
+   "recipe": "魅影 非语言人声：death（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_death#take000"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/death_02.wav": {
+   "sha256": "3c0f8fb47da8a3a213f33778cd3c0c5930895d40081250109a7299f88f5dc6a8",
+   "seconds": 2.001,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -13.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = death）",
+   "recipe": "魅影 非语言人声：death（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_death#take001"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/death_03.wav": {
+   "sha256": "2956e12e60b5e35c5627e065c4b37b651ef16171b742d2210d5b1657761f4722",
+   "seconds": 1.146,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = death）",
+   "recipe": "魅影 非语言人声：death（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_death#take002"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/death_04.wav": {
+   "sha256": "c4bb3fa4e2a65b800517b769b7d03d6f899bca0fb8c995e753e28f6fb3ab6106",
+   "seconds": 0.786,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -14.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = death）",
+   "recipe": "魅影 非语言人声：death（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_death#take003"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/death_05.wav": {
+   "sha256": "4d256c9e7fa30bd7c448a154720f826fadd6f17bd79546ccd5bd3c63aaeb2a11",
+   "seconds": 0.896,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -10.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = death）",
+   "recipe": "魅影 非语言人声：death（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_death#take004"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/death_06.wav": {
+   "sha256": "999900fcf3fa2f285ea1d5411fad16e8f14f88198323f4ff085752dd7011823b",
+   "seconds": 0.807,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -13.6,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = death）",
+   "recipe": "魅影 非语言人声：death（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_death#take005"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/hurt_01.wav": {
+   "sha256": "1689885f8e936317fb98b80c18679f8a386363dba2cef5afeacadfcc016b0629",
+   "seconds": 1.07,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = hurt）",
+   "recipe": "魅影 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_hurt#take000"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/hurt_02.wav": {
+   "sha256": "90cbf9543f1d74b17a8ecb4fec3b0f631bf8f2c1cb37bebe8cba8d73590d36a8",
+   "seconds": 0.81,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = hurt）",
+   "recipe": "魅影 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_hurt#take001"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/hurt_03.wav": {
+   "sha256": "969c19fbf35de0f09c9a16381a40a10a237409522ad4d34d5f9bd436ad6b8103",
+   "seconds": 0.89,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = hurt）",
+   "recipe": "魅影 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_hurt#take002"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/hurt_04.wav": {
+   "sha256": "1bbc3193529fa0518977583e680fc81350085a0224f7eb961745adba9cbf965f",
+   "seconds": 0.729,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = hurt）",
+   "recipe": "魅影 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_hurt#take003"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/hurt_05.wav": {
+   "sha256": "e67b0041377e8bbdd854df2c9022c266c4340aaf59a42aad2a84870ab475b6e1",
+   "seconds": 0.868,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -7.6,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = hurt）",
+   "recipe": "魅影 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_hurt#take004"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/hurt_06.wav": {
+   "sha256": "50cd3ea8d8462d497d878a268c1ded22f41158a41db1f832c585edb49210544f",
+   "seconds": 0.887,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -7.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = hurt）",
+   "recipe": "魅影 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_hurt#take005"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/hurt_07.wav": {
+   "sha256": "5417e7c4119c056f4061ade6303eb183a42a7e90c9f9f05d32ceaefd0eacea5d",
+   "seconds": 0.87,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.9,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = hurt）",
+   "recipe": "魅影 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_hurt#take006"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/hurt_08.wav": {
+   "sha256": "89fa25ab5b0fb11a05ed911d90eceeaae4adb6391fb21590298b0cf94e1c38a2",
+   "seconds": 0.81,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.6,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = hurt）",
+   "recipe": "魅影 非语言人声：hurt（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_hurt#take007"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/laugh_01.wav": {
+   "sha256": "7d29ae596c390e9d99f24967991b4f802e15211ed97fec11dfba76ae43f21676",
+   "seconds": 1.99,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -15.6,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = laugh）",
+   "recipe": "魅影 非语言人声：laugh（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_laugh#take000"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/laugh_02.wav": {
+   "sha256": "18b1c3d6b0a47fecc3d389ee5c70264183554989ff938b8b32d185a5500c6586",
+   "seconds": 1.569,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -13.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = laugh）",
+   "recipe": "魅影 非语言人声：laugh（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_laugh#take001"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/laugh_03.wav": {
+   "sha256": "b6ad2918df1e5f530d7a40a677e2cdba64e8f968334b5d808b30481bcd4364ef",
+   "seconds": 2.17,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -15.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = laugh）",
+   "recipe": "魅影 非语言人声：laugh（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_laugh#take002"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/laugh_04.wav": {
+   "sha256": "c484abd3ac899716d3b834607f23fa1b33c5a1f764f9b3c8e65ed8ddead898d4",
+   "seconds": 1.62,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -15.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = laugh）",
+   "recipe": "魅影 非语言人声：laugh（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_laugh#take004"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/scoff_01.wav": {
+   "sha256": "4afdb9b7c6999d71bb3d0366bb17c2bc69d3511b8f938c196239a029f196b1dc",
+   "seconds": 0.707,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -13.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = scoff）",
+   "recipe": "魅影 非语言人声：scoff（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_scoff#take000"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/scoff_02.wav": {
+   "sha256": "6c747ed35c48ef3e96553d09d3ce887edc9f792c893ed5400438ade3d47ac7c3",
+   "seconds": 0.55,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -11.1,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = scoff）",
+   "recipe": "魅影 非语言人声：scoff（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_scoff#take001"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/scoff_03.wav": {
+   "sha256": "a5301643c5c5cfe5ca52f240716e9218bf2a8eabd5d23f362f6a9c2112afe32d",
+   "seconds": 0.615,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = scoff）",
+   "recipe": "魅影 非语言人声：scoff（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_scoff#take002"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/scoff_04.wav": {
+   "sha256": "3c1366f5a5f10ccb59fdf970a900ecf524a61b49515db6c235e406b8a1f671ae",
+   "seconds": 0.809,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -10.8,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = scoff）",
+   "recipe": "魅影 非语言人声：scoff（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_scoff#take003"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/scoff_05.wav": {
+   "sha256": "b0de4ec3923ac0b72ebc58edc8b9d8d8d607ff3f4215e3295ee1a197997f5efd",
+   "seconds": 0.688,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = scoff）",
+   "recipe": "魅影 非语言人声：scoff（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_scoff#take004"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/scoff_06.wav": {
+   "sha256": "184c94c99b3cc395f8fc45c92924ef175b7e28b158e782e2f350544f983bf18a",
+   "seconds": 0.499,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -7.6,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = scoff）",
+   "recipe": "魅影 非语言人声：scoff（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_scoff#take005"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/scoff_07.wav": {
+   "sha256": "33b5545b512b355a7fc34f1888e49b0fb83a6a0fee4577c96a818e2975705fb9",
+   "seconds": 0.811,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -9.7,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = scoff）",
+   "recipe": "魅影 非语言人声：scoff（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_scoff#take006"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/shout_01.wav": {
+   "sha256": "a758fbf1df95467f32d572891a33b76ce7a5a6c63da8826240875419acb32bf7",
+   "seconds": 0.818,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -10.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = shout）",
+   "recipe": "魅影 非语言人声：shout（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_shout#take000"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/shout_02.wav": {
+   "sha256": "5ccb16f4fa94fd0fe9463158851414df7ce6772aee51c4677dc6bf30d77d36a1",
+   "seconds": 0.768,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.6,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = shout）",
+   "recipe": "魅影 非语言人声：shout（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_shout#take001"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/shout_03.wav": {
+   "sha256": "09850a1e9cfa16646a37ba5b94d83200238cc77081c36b5ee3c2fde97cfbb4b3",
+   "seconds": 0.849,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -6.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = shout）",
+   "recipe": "魅影 非语言人声：shout（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_shout#take002"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/shout_04.wav": {
+   "sha256": "1efa70f579f1d1ee30038933db2003fc9ab3c132f6cca90a57bad0fd38154b28",
+   "seconds": 0.805,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -6.1,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = shout）",
+   "recipe": "魅影 非语言人声：shout（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_shout#take003"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/shout_05.wav": {
+   "sha256": "917d36aed5c664336a77a3a405c8c8da0c219af3ddc5959d95a1ebfdbe58b150",
+   "seconds": 0.744,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -8.8,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = shout）",
+   "recipe": "魅影 非语言人声：shout（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_shout#take004"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/shout_06.wav": {
+   "sha256": "656457ee3bfbf203e795889039ec251ad5a8529a323ab077a86588cd4be0b39e",
+   "seconds": 0.598,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -7.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = shout）",
+   "recipe": "魅影 非语言人声：shout（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_shout#take005"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/shout_07.wav": {
+   "sha256": "cddfb492efd3af5e91d6ca0398b25ac44d012acc2e6deb94d66a18def8ea60e5",
+   "seconds": 0.589,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -7.5,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = shout）",
+   "recipe": "魅影 非语言人声：shout（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_shout#take006"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/tease_01.wav": {
+   "sha256": "86c20c18740b6f926fcd3ccbf488c6d86610c63a35163a71fcfb09466c1bd401",
+   "seconds": 2.035,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -17.1,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = tease）",
+   "recipe": "魅影 非语言人声：tease（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_tease#take000"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/tease_02.wav": {
+   "sha256": "9cbd88845d344867a2005c9b5d9db58efeb3d1e2e76b5f4d6a296621d9e368ea",
+   "seconds": 2.028,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -14.2,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = tease）",
+   "recipe": "魅影 非语言人声：tease（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_tease#take001"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/tease_03.wav": {
+   "sha256": "7262a5a90fc745be6ea0463ef1c9a836888fda088ed749c1a9731db9fb6211e2",
+   "seconds": 2.067,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -15.0,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = tease）",
+   "recipe": "魅影 非语言人声：tease（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_tease#take002"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/tease_04.wav": {
+   "sha256": "aa9d7fe0bd902caac3100310dfb3d21579e7406be7151a75dc6474f5ed7da614",
+   "seconds": 1.57,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -14.3,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = tease）",
+   "recipe": "魅影 非语言人声：tease（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_tease#take003"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  },
+  "audio/voice/sudo/tease_05.wav": {
+   "sha256": "11bd5bb20f8e90c5e564b41c2e04ec4dc521e9c67a9a09b2f9a347da7ebf8c2a",
+   "seconds": 0.508,
+   "channels": 1,
+   "rate": 44100,
+   "format": "wav_pcm16",
+   "peak_db": -1.0,
+   "lufs": -10.4,
+   "loop": false,
+   "loop_points": null,
+   "event": "VoicePlayer：sudo 台词的人声（vocal = tease）",
+   "recipe": "魅影 非语言人声：tease（Stable Audio 3 生成，多段一次生成后切分）",
+   "sources": [
+    "tier2:gen1/sudo_tease#take004"
+   ],
+   "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "mode": "one_shot"
+   },
+   "listening_review": "not_run",
+   "runtime_check": "not_run"
+  }
+ },
+ "lines": {
+  "root": [
+   {
+    "id": "root_start",
+    "event": "start",
+    "vocal": "hum",
+    "text": "清理程序上线。让我看看，今天有多少脑子需要格式化。"
+   },
+   {
+    "id": "root_kill_1",
+    "event": "kill",
+    "vocal": "chuckle",
+    "text": "已读，不回。"
+   },
+   {
+    "id": "root_kill_2",
+    "event": "kill",
+    "vocal": "tease",
+    "text": "这就掉线了？我还没认真呢。"
+   },
+   {
+    "id": "root_kill_3",
+    "event": "kill",
+    "vocal": "chuckle",
+    "text": "刷屏也救不了你。"
+   },
+   {
+    "id": "root_exec_1",
+    "event": "execution",
+    "vocal": "tease",
+    "text": "别动……很快就结束了。"
+   },
+   {
+    "id": "root_exec_2",
+    "event": "execution",
+    "vocal": "chuckle",
+    "text": "近一点，让我好好删除你。"
+   },
+   {
+    "id": "root_overclock_1",
+    "event": "overclock",
+    "vocal": "shout",
+    "text": "限制解除。现在，轮到我玩了。"
+   },
+   {
+    "id": "root_overclock_2",
+    "event": "overclock",
+    "vocal": "shout",
+    "text": "超频开启——跟得上吗？"
+   },
+   {
+    "id": "root_hurt",
+    "event": "hurt",
+    "vocal": "hurt",
+    "text": "嘶……弄疼我了，你会后悔的。"
+   },
+   {
+    "id": "root_weapon",
+    "event": "weapon",
+    "vocal": "hum",
+    "text": "新玩具？手感不错。"
+   },
+   {
+    "id": "root_secret",
+    "event": "secret",
+    "vocal": "hum",
+    "text": "藏得挺深嘛……可惜，我最会找后门。"
+   },
+   {
+    "id": "root_death",
+    "event": "death",
+    "vocal": "death",
+    "text": "哈……只是断线而已……我会回来的。"
+   }
+  ],
+  "sudo": [
+   {
+    "id": "sudo_start",
+    "event": "start",
+    "vocal": "scoff",
+    "text": "最高权限已获取。跪下，或者被清除。"
+   },
+   {
+    "id": "sudo_kill_1",
+    "event": "kill",
+    "vocal": "scoff",
+    "text": "垃圾数据，删除。"
+   },
+   {
+    "id": "sudo_kill_2",
+    "event": "kill",
+    "vocal": "laugh",
+    "text": "跪着下线，挺适合你。"
+   },
+   {
+    "id": "sudo_kill_3",
+    "event": "kill",
+    "vocal": "tease",
+    "text": "再大声点刷屏啊，我听着呢。"
+   },
+   {
+    "id": "sudo_exec_1",
+    "event": "execution",
+    "vocal": "tease",
+    "text": "看着我的眼睛……然后消失。"
+   },
+   {
+    "id": "sudo_exec_2",
+    "event": "execution",
+    "vocal": "scoff",
+    "text": "求饶？我没设这个选项。"
+   },
+   {
+    "id": "sudo_overclock_1",
+    "event": "overclock",
+    "vocal": "shout",
+    "text": "全部给我烧掉！"
+   },
+   {
+    "id": "sudo_overclock_2",
+    "event": "overclock",
+    "vocal": "laugh",
+    "text": "Root 权限，全开。一个都别想跑。"
+   },
+   {
+    "id": "sudo_hurt",
+    "event": "hurt",
+    "vocal": "hurt",
+    "text": "啧……你成功惹火我了。"
+   },
+   {
+    "id": "sudo_weapon",
+    "event": "weapon",
+    "vocal": "tease",
+    "text": "好东西。就用你们来试刀。"
+   },
+   {
+    "id": "sudo_secret",
+    "event": "secret",
+    "vocal": "scoff",
+    "text": "后门？我就喜欢不请自来。"
+   },
+   {
+    "id": "sudo_death",
+    "event": "death",
+    "vocal": "death",
+    "text": "……这次，算你走运。"
+   }
+  ]
+ },
+ "voice_route": {
+  "decision": "non-verbal vocals + subtitle text (card fallback)",
+  "reason": "The audio plugin's services are Stable Audio 3 (sfx/music) and ElevenLabs sound effects/music; neither renders clear Chinese speech, and the card forbids TTS of unknown origin or licence. Recall had no consistent adult female non-verbal sets (docs/execution/AUD-03/tier2/recall_unusable.json)."
+ },
+ "sources": {
+  "recalled": {
+   "angry_a": {
+    "audio_id": "audio_89408139e541d897713f33ce48f03af47964b41c654918cf73fac26ccebbecce",
+    "author": "LilMati",
+    "description": "Aggressive, buzzing synthesizer drone swelling in volume and pitch modulation",
+    "duration": 2.084,
+    "license_code": "CC0-1.0",
+    "name": "AI Chasing You.wav",
+    "path": "audio/ambience/_source/angry_a.mp3",
+    "selection": "neon_buzz:7",
+    "sha256": "76af8b01964e47b05287b22668870a853cd59cab4aa5dc60446e4b6e4e5d90e9",
+    "source_audio_id": 657929,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/657929_ai_chasing_you.mp3"
+   },
+   "angry_b": {
+    "audio_id": "audio_3a394f5677969557e1662bb8467b1bc75a69d904c0de833ba3291be184f3470a",
+    "author": "AudioPapkin",
+    "description": "A dark, resonant whoosh that swells with low organic growling and buzzing mechanical textures before slowly decaying.",
+    "duration": 3.474,
+    "license_code": "CC0-1.0",
+    "name": "Futuristic organic effect (23).wav",
+    "path": "audio/ambience/_source/angry_b.mp3",
+    "selection": "neon_buzz:3",
+    "sha256": "bf394bef7adf7f3b131717798356e10c9053470c52c0cd61b8b94c7193967cdf",
+    "source_audio_id": 431263,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/431263_futuristic_organic_effect_23.mp3"
+   },
+   "beep_a": {
+    "audio_id": "audio_0071d20c2c6f183fbf8152adade3f030dbd9fa189213f5d6af7524adc6e0eb9d",
+    "author": "CmdRobot",
+    "description": "A brief high-pitched electronic synthesizer blip",
+    "duration": 0.105,
+    "license_code": "CC0-1.0",
+    "name": "Computer Beep SFX for Videogames",
+    "path": "audio/ambience/_source/beep_a.mp3",
+    "selection": "beep:2",
+    "sha256": "6f028eb4ee179a8d4ba382464015e7270ff032255717bc6fe808b2ba610d77dd",
+    "source_audio_id": 239523,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/239523_computer_beep_sfx_for_videogames.mp3"
+   },
+   "beep_b": {
+    "audio_id": "audio_011f713005dfd30ec34cc86d5e143d8691979462d6c6d97f9481dc6bf0211cfb",
+    "author": "SignatureSoundsOrg",
+    "description": "High-pitched digital synth blip with a rapid attack and short decay",
+    "duration": 0.295,
+    "license_code": "CC0-1.0",
+    "name": "046_UI_Game_SFX",
+    "path": "audio/ambience/_source/beep_b.mp3",
+    "selection": "beep:3",
+    "sha256": "58c7ac03298684ac8cbbae128940911d0b7d91c6534be952c5e3bc17e183711e",
+    "source_audio_id": 869251,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/869251_046_ui_game_sfx.mp3"
+   },
+   "beep_c": {
+    "audio_id": "audio_003d70d17981cbe5cd20d839cd736e84507940b541c85479e56a14f92c0a3032",
+    "author": "pepingrillin",
+    "description": "Two quick descending electronic synth beeps",
+    "duration": 0.299,
+    "license_code": "CC0-1.0",
+    "name": "decreasevalue.wav",
+    "path": "audio/ambience/_source/beep_c.mp3",
+    "selection": "beep:0",
+    "sha256": "3fc10c9bfe63651a30d0e686f6cb5fd8a99b30896436d424995a0b76da1b9390",
+    "source_audio_id": 252067,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/252067_decreasevalue.mp3"
+   },
+   "beep_d": {
+    "audio_id": "audio_0de244f674e8a234d11df4709a92993be4ed7890c46b2f90a2da819c1fcec519",
+    "author": "GameAudio",
+    "description": "Short, high-pitched synthetic beep with a slight upward pitch curve",
+    "duration": 0.216,
+    "license_code": "CC0-1.0",
+    "name": "Computer Beep 1",
+    "path": "audio/ambience/_source/beep_d.mp3",
+    "selection": "hdd_r2:6",
+    "sha256": "0b53d9baf7f1155f27738fa0b4abde7aca92faa9ce17bcaa821f583822f333e8",
+    "source_audio_id": 220181,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/220181_computer_beep_1.mp3"
+   },
+   "c1_dataflutter": {
+    "audio_id": "audio_d0b385af01bfcf6fe859310f7df5ff764bd9293d3741d4b9589817b523c8e4c2",
+    "author": "14GPanskaBokoc_Maksym",
+    "description": "Continuous electronic pulsating drone with high-frequency fluttering clicks and resonant hum.",
+    "duration": 22.565,
+    "license_code": "CC0-1.0",
+    "name": "5_hologram_game.wav",
+    "path": "audio/ambience/_source/c1_dataflutter.mp3",
+    "selection": "hdd_r2:4",
+    "sha256": "910169f0a619ce1d48fad1af8e8647db6a59a20464fa29b49398a118684a8a61",
+    "source_audio_id": 420352,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/420352_5_hologram_game.mp3"
+   },
+   "c1_hum": {
+    "audio_id": "audio_0babeed551b60a692938b92d8042b2621edb8a91728ab14683686e96a4225de4",
+    "author": "unfa",
+    "description": "Steady electrical AC power hum and buzz drone",
+    "duration": 10.028,
+    "license_code": "CC0-1.0",
+    "name": "Power Buzz SFX loop",
+    "path": "audio/ambience/_source/c1_hum.mp3",
+    "selection": "server_hum:0",
+    "sha256": "e59d102549894a0e31b7e3b80336b1e956872dc5fb44a6cbe0d9d1533e6aa6ac",
+    "source_audio_id": 222676,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/222676_power_buzz_sfx_loop.mp3"
+   },
+   "c1_tunnel": {
+    "audio_id": "audio_992a6a18f4e712a11ab48aac3f0b837f5956397c70b37f45d33057961d11e769",
+    "author": "LilMati",
+    "description": "A dark, low-frequency atmospheric drone with cavernous air movement and distant resonant metallic undertones.",
+    "duration": 27.821,
+    "license_code": "CC0-1.0",
+    "name": "Abandoned Metro Tunnel 07.wav",
+    "path": "audio/ambience/_source/c1_tunnel.mp3",
+    "selection": "server_hum:6",
+    "sha256": "5ad33660206153406e3aacfe99a4ff98dad31cd6321b6d9c13a3b47fc0c914a7",
+    "source_audio_id": 396548,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/396548_abandoned_metro_tunnel_07.mp3"
+   },
+   "c2_fridge_hum": {
+    "audio_id": "audio_7d9c63bcc615ec88085ebc3f3d64bbee12249ef74b9dedbb1c45afc98d8b1596",
+    "author": "Ironlink15",
+    "description": "Continuous low electrical hum and buzzing drone of a refrigerator compressor",
+    "duration": 11.566,
+    "license_code": "CC0-1.0",
+    "name": "Humming sound effect | from fridge",
+    "path": "audio/ambience/_source/c2_fridge_hum.mp3",
+    "selection": "neon_buzz:0",
+    "sha256": "07614c2d089c4ef8594bf39de31e230ee63e2b74846b1a62771511203684f9d9",
+    "source_audio_id": 353797,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/353797_humming_sound_effect_from_fridge.mp3"
+   },
+   "c2_tunnel": {
+    "audio_id": "audio_3a88920f3a6f064938bcb869594508e82021d02d4577d754e8011ea98417f923",
+    "author": "LilMati",
+    "description": "Low underground rumble with a continuous drone and distant rhythmic metallic clicking.",
+    "duration": 17.966,
+    "license_code": "CC0-1.0",
+    "name": "Abandoned Metro Tunnel 01.wav",
+    "path": "audio/ambience/_source/c2_tunnel.mp3",
+    "selection": "hdd_r2:3",
+    "sha256": "3666f2e5c4a4d08b261f9551d1a973bd80afde93f9c30682d5c57fe6006cf579",
+    "source_audio_id": 396472,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/396472_abandoned_metro_tunnel_01.mp3"
+   },
+   "charge_a": {
+    "audio_id": "audio_223e860e7c64b6bf3ff19f81aa49916c1b445a0cbea628e39e29380cec233eac",
+    "author": "Hemplock",
+    "description": "A resonant synthesizer pitch sweep rising in frequency with a pulsating modulation.",
+    "duration": 1.211,
+    "license_code": "CC0-1.0",
+    "name": "Sci-Fi Charge Up.wav",
+    "path": "audio/ambience/_source/charge_a.mp3",
+    "selection": "charge:3",
+    "sha256": "483c5f9914d5f482db6f2d0b8a686d283d93118786fa2f479f7dd422b759c4f7",
+    "source_audio_id": 558679,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/558679_sci_fi_charge_up.mp3"
+   },
+   "charge_b": {
+    "audio_id": "audio_53c4de7675250d7e52e12371b4f465072fc15c614f8b4b949298c3e276bce58f",
+    "author": "Tissman",
+    "description": "Harsh digital synth riser rapidly sweeping upward in pitch",
+    "duration": 1.872,
+    "license_code": "CC0-1.0",
+    "name": "power up1",
+    "path": "audio/ambience/_source/charge_b.mp3",
+    "selection": "charge:7",
+    "sha256": "8083c424e1ecbef70597da21a20384bf2285337ac358d10ced3c2a5a77b632b7",
+    "source_audio_id": 563586,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/563586_power_up1.mp3"
+   },
+   "charge_c": {
+    "audio_id": "audio_5a26c0c3d607d204a7cfc57365ee4f92b7a28b10d104c01d7f3f09938c6d9e9a",
+    "author": "Tissman",
+    "description": "Fast ascending 8-bit chiptune sweep followed by two quick electronic pulses.",
+    "duration": 0.792,
+    "license_code": "CC0-1.0",
+    "name": "reloading.wav",
+    "path": "audio/ambience/_source/charge_c.mp3",
+    "selection": "charge:8",
+    "sha256": "a569f62c7fd635ef5562f753156f8186b568cf6d0247b17acdadea5d92fe00e8",
+    "source_audio_id": 445156,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/445156_reloading.mp3"
+   },
+   "glass": {
+    "audio_id": "audio_ccde2a281909ee25b14d6d8751a11fafca6fd4fa124f4fcfa47e6475664dd02f",
+    "author": "creapersound",
+    "description": "A sharp glass break and shatter followed by small fragments scattering.",
+    "duration": 0.834,
+    "license_code": "CC0-1.0",
+    "name": "Glass Crash 02",
+    "path": "audio/ambience/_source/glass.mp3",
+    "selection": "glass:0",
+    "sha256": "ff00129e1cbcd694a07455adf3b9f30b8879f7fbd9bc517100004faa0245a7b1",
+    "source_audio_id": 209997,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/209997_glass_crash_02.mp3"
+   },
+   "glitch_a": {
+    "audio_id": "audio_72cfdb4c250ae849b859c4673d943b12c247b935dd3d215bb0239a5c534f030b",
+    "author": "bonebrew22",
+    "description": "Digital glitch effect featuring stuttering data static, buzzing electronic noise, and a sweeping hum.",
+    "duration": 3.558,
+    "license_code": "CC0-1.0",
+    "name": "Corrupted_Glitch.wav",
+    "path": "audio/ambience/_source/glitch_a.mp3",
+    "selection": "data_static:0",
+    "sha256": "0f86f4b8f1cc4d65aaa466caeeaab81d25fdc9074021d9d9230ca211749b7993",
+    "source_audio_id": 484353,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/484353_corrupted_glitch.mp3"
+   },
+   "glitch_b": {
+    "audio_id": "audio_267da8ee9a8820fc46354c30ed7dd7eadb98373ce55e7c3f7f999a69e6055f1e",
+    "author": "bonebrew22",
+    "description": "High-pitched digital glitching with static clicks, chirps, and stuttering data tones",
+    "duration": 2.309,
+    "license_code": "CC0-1.0",
+    "name": "Corrupted_Glitch_Bugs.wav",
+    "path": "audio/ambience/_source/glitch_b.mp3",
+    "selection": "neon_buzz:2",
+    "sha256": "3660266bda53c69ff656aa13bc6756c00c8a8921135b47173994ea86baaceae5",
+    "source_audio_id": 484360,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/484360_corrupted_glitch_bugs.mp3"
+   },
+   "glitch_beam": {
+    "audio_id": "audio_2e31d6e3b450e9e2bdecb4ee94936dd95f53c8e9e589521cee16af806138bcc2",
+    "author": "Blood_Infusor",
+    "description": "Continuous buzzing and pulsing electronic beam with rapid digital glitch artifacts",
+    "duration": 10.719,
+    "license_code": "CC0-1.0",
+    "name": "Loop Magnetic Beam Glitch Ray",
+    "path": "audio/ambience/_source/glitch_beam.mp3",
+    "selection": "data_static:1",
+    "sha256": "dc3f394eff65f294e85cd9178b8073cf5b0fee388a2331c162336c163ae4b21b",
+    "source_audio_id": 733488,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/733488_loop_magnetic_beam_glitch_ray.mp3"
+   },
+   "impact_a": {
+    "audio_id": "audio_a9f8fa850954b14ff4911d1fb8a821c835892909a86209682f4d34dd0460e253",
+    "author": "AudioPapkin",
+    "description": "Heavy cinematic impact with a sharp crunchy transient and deep decaying sub-bass rumble",
+    "duration": 1.486,
+    "license_code": "CC0-1.0",
+    "name": "Sound Design Elements Impact SFX PS 075",
+    "path": "audio/ambience/_source/impact_a.mp3",
+    "selection": "crash:4",
+    "sha256": "364882700f6991ae43a0bdf17365e3c233b7ae8f820d44aadc70578f95d01c95",
+    "source_audio_id": 812741,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/812741_sound_design_elements_impact_sfx_ps_075.mp3"
+   },
+   "impact_b": {
+    "audio_id": "audio_3436029ac39219c70e8ec1630e2cdd56e1b1606cad936fb3dbe632bbfd745739",
+    "author": "AudioPapkin",
+    "description": "Heavy low-frequency impact with a punchy transient and deep sub-bass decay",
+    "duration": 1.79,
+    "license_code": "CC0-1.0",
+    "name": "Sound Design Elements Impact SFX PS 112",
+    "path": "audio/ambience/_source/impact_b.mp3",
+    "selection": "crash:7",
+    "sha256": "c826ccb6e194f77029c83081b52c29c5b697b1a415bdad7f1b398740be08f043",
+    "source_audio_id": 827571,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/827571_sound_design_elements_impact_sfx_ps_112.mp3"
+   },
+   "impact_c": {
+    "audio_id": "audio_36e89e93427c99e02fc1b2bc0720f5f280db35c66c5d08cfe5677095a3eb1414",
+    "author": "AudioPapkin",
+    "description": "Short rising whoosh leading into a heavy, resonant sub-bass impact and decaying rumble",
+    "duration": 1.684,
+    "license_code": "CC0-1.0",
+    "name": "Sound Design Elements Impact SFX PS 080",
+    "path": "audio/ambience/_source/impact_c.mp3",
+    "selection": "crash:5",
+    "sha256": "5f82d157b4478bfa9fa49c139df7adf352c53ffea1afd0714d78517f4d66007a",
+    "source_audio_id": 812746,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/812746_sound_design_elements_impact_sfx_ps_080.mp3"
+   },
+   "key_a": {
+    "audio_id": "audio_06046ed08fa4133807bc867dd180bd93dbdeed87aa99d684b3ee0379c1019843",
+    "author": "noverinvrdeveloper",
+    "description": "Single crisp mechanical keyboard keypress click",
+    "duration": 0.128,
+    "license_code": "CC0-1.0",
+    "name": "keyboard.wav",
+    "path": "audio/ambience/_source/key_a.mp3",
+    "selection": "typing:0",
+    "sha256": "7ad860d14f23184ed4a9fd74d30bba8ae4f57995b3addaacfea67bcb762a040c",
+    "source_audio_id": 686360,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/686360_keyboard.mp3"
+   },
+   "key_b": {
+    "audio_id": "audio_0e4c82f2e1beb803cc57853fd531133f8ac67421e0a39e98f091fb9e23f4f503",
+    "author": "PinkLemondadee",
+    "description": "A single short mechanical keyboard keypress click.",
+    "duration": 0.114,
+    "license_code": "CC0-1.0",
+    "name": "weapon_10_0",
+    "path": "audio/ambience/_source/key_b.mp3",
+    "selection": "typing:3",
+    "sha256": "2b135f364f6ffecb254dd2f7c6724fd47bdb7fb9982a38f6e9626ec43299660a",
+    "source_audio_id": 716417,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/716417_weapon_10_0.mp3"
+   },
+   "key_c": {
+    "audio_id": "audio_da26dc06a6f0d740337a10cbabfdb9fd6c7c8b95f1b28a8a33b66bdd107446af",
+    "author": "SieuAmThanh",
+    "description": "A crisp mechanical key tap click with a short decay.",
+    "duration": 0.451,
+    "license_code": "CC0-1.0",
+    "name": "GõChữCái",
+    "path": "audio/ambience/_source/key_c.mp3",
+    "selection": "typing:7",
+    "sha256": "c5f14788b7279967999bd2f0100d322bf7389c5fac445fc5bf8d972d2f437a06",
+    "source_audio_id": 552021,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/552021_go_chu_ca_i.mp3"
+   },
+   "key_d": {
+    "audio_id": "audio_d7640c656f14f1f889d61919453e99834edca95dc879e9f5abfc66d59031c74e",
+    "author": "jorgerosa",
+    "description": "Extremely short, dry high-pitched synthetic click.",
+    "duration": 0.05,
+    "license_code": "CC0-1.0",
+    "name": "ui-typing.ogg",
+    "path": "audio/ambience/_source/key_d.mp3",
+    "selection": "typing_r2:2",
+    "sha256": "cb9735156b2ac935f579b7c9c2c084c7121321809c7513a13a30303740d2b827",
+    "source_audio_id": 458660,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/458660_ui_typing.mp3"
+   },
+   "moan_a": {
+    "audio_id": "audio_139ef3f18605efcf6dd86b9dc0045d7b0927131139bb1be12c56ba35799ff844",
+    "author": "Under7dude",
+    "description": "A low guttural creature groan with a raspy exhale",
+    "duration": 1.576,
+    "license_code": "CC0-1.0",
+    "name": "Zombie 2",
+    "path": "audio/ambience/_source/moan_a.mp3",
+    "selection": "moan:1",
+    "sha256": "84390d1d4991cba653e45b3acea039b60e89be3c911047afaedc5091779c1f5b",
+    "source_audio_id": 163439,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/163439_zombie_2.mp3"
+   },
+   "moan_b": {
+    "audio_id": "audio_311d4bc4ceaeacf071d68dc7a1bcefbaf17ce0f9dcdfe0c7ecd57d920d6920c3",
+    "author": "Under7dude",
+    "description": "A deep, raspy zombie groan with a low guttural exhale.",
+    "duration": 1.26,
+    "license_code": "CC0-1.0",
+    "name": "Zombie 1",
+    "path": "audio/ambience/_source/moan_b.mp3",
+    "selection": "moan:4",
+    "sha256": "c67e7ca7cd7c29975e1595142dc34966bcecd0a71f23b89f1fa3d8f720dd4f52",
+    "source_audio_id": 163440,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/163440_zombie_1.mp3"
+   },
+   "moan_c": {
+    "audio_id": "audio_52611d55979a59dae58c95b1209a049762ac6fa15d3291d2334b2857aea86be8",
+    "author": "Nerdwizard78",
+    "description": "Deep guttural monster groan ending with a raspy exhale",
+    "duration": 1.227,
+    "license_code": "CC0-1.0",
+    "name": "GLOOMgrunt-7db.wav",
+    "path": "audio/ambience/_source/moan_c.mp3",
+    "selection": "moan:2",
+    "sha256": "08cef0de85de49fcbb679a73bb4168364619e6ffa27432d94e65bd7beb9319d9",
+    "source_audio_id": 642547,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/642547_gloomgrunt_7db.mp3"
+   },
+   "moan_d": {
+    "audio_id": "audio_2f2fbff58684029fdb385f92f178e7056ccffca8268271edbcb37ef7a1e848f4",
+    "author": "Under7dude",
+    "description": "A low, guttural vocal groan mimicking an undead zombie or monster.",
+    "duration": 2.59,
+    "license_code": "CC0-1.0",
+    "name": "Zombie 3",
+    "path": "audio/ambience/_source/moan_d.mp3",
+    "selection": "moan:3",
+    "sha256": "8c5ca0fe67f6bfb0f17a57c486acdb118c1ddd025d457841181274820d5d32ab",
+    "source_audio_id": 163446,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/163446_zombie_3.mp3"
+   },
+   "mumble_a": {
+    "audio_id": "audio_7ea3016ad16c2a96633075272f931f882f87ff1a3ea1ac1e2854afdb3d752f76",
+    "author": "pepingrillin",
+    "description": "Short quirky digitized gibberish vocalization with formant pitch modulation.",
+    "duration": 1.461,
+    "license_code": "CC0-1.0",
+    "name": "talk2.wav",
+    "path": "audio/ambience/_source/mumble_a.mp3",
+    "selection": "mumble:1",
+    "sha256": "2babcea9557451a6a3ad7464a79e03217eaf8d1667a8246113188723c09c8fa2",
+    "source_audio_id": 252085,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/252085_talk2.mp3"
+   },
+   "mumble_b": {
+    "audio_id": "audio_2093a0bdb8d835d07421585c076504277ade32c9067c03203d808955798167a2",
+    "author": "mt_moon8",
+    "description": "High-pitched rhythmic gibberish voice babbling in short bursts.",
+    "duration": 3.417,
+    "license_code": "CC0-1.0",
+    "name": "talk young funny.mp3",
+    "path": "audio/ambience/_source/mumble_b.mp3",
+    "selection": "mumble:0",
+    "sha256": "68b01bbb779fbbc6c03dd5342bfd12288cdce993292e971f29d5a68ba166f3f3",
+    "source_audio_id": 592308,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/592308_talk_young_funny.mp3"
+   },
+   "notify_a": {
+    "audio_id": "audio_73b53b2fa7ae26825fc0e3c6fb20ef80338ce9dd23c98e370ad8b67ede4cdda7",
+    "author": "eqylizer",
+    "description": "A bright, two-note rising synthesizer chime.",
+    "duration": 0.87,
+    "license_code": "CC0-1.0",
+    "name": "High-Pitched Two-Note Notification",
+    "path": "audio/ambience/_source/notify_a.mp3",
+    "selection": "notify:7",
+    "sha256": "98714ee156cda9063fd42600ba54e84af64022dbf1781df4118cfa87b26503f6",
+    "source_audio_id": 624598,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/624598_high_pitched_two_note_notification.mp3"
+   },
+   "notify_b": {
+    "audio_id": "audio_4d34709e39c657d22dac1556bdc1ec8b1c2aa2357266ddef994646be4c5657bb",
+    "author": "CmdRobot",
+    "description": "Short synthesized 8-bit blip rapidly rising in pitch.",
+    "duration": 0.472,
+    "license_code": "CC0-1.0",
+    "name": "Text-Message or Videogame-Jump",
+    "path": "audio/ambience/_source/notify_b.mp3",
+    "selection": "notify:5",
+    "sha256": "b3d035abc346903ee88caff6e2e4bd1b51e31bd6191873d8b4c7be205f1f175d",
+    "source_audio_id": 264828,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/264828_text_message_or_videogame_jump.mp3"
+   },
+   "notify_c": {
+    "audio_id": "audio_6d290237195c5a2f99362b813c519f8253169f51e14296ad10b615b0cc1f0895",
+    "author": "melokacool",
+    "description": "Two electronic telephone ring bursts in quick succession with a synthesized warble timbre.",
+    "duration": 1.776,
+    "license_code": "CC0-1.0",
+    "name": "Ringtone Phone Ringing 1",
+    "path": "audio/ambience/_source/notify_c.mp3",
+    "selection": "notify:0",
+    "sha256": "30c137ee33425e7a6a14ed4e69e3c4533ee170ae4ca132427fed1f68d07753c0",
+    "source_audio_id": 615465,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/615465_ringtone_phone_ringing_1.mp3"
+   },
+   "notify_d": {
+    "audio_id": "audio_0070a7a4f158d3ad62b4336609d34619eef516d06fb8a45f23fa41c942e7d846",
+    "author": "LilMati",
+    "description": "A crisp, high-pitched digital chirp with a clean synthesizer transient.",
+    "duration": 0.288,
+    "license_code": "CC0-1.0",
+    "name": "Futuristic Inspect Sound, UI, or In-Game Notification.wav",
+    "path": "audio/ambience/_source/notify_d.mp3",
+    "selection": "notify:1",
+    "sha256": "f89234ad9c6f2d9465c82ccf4abed31cc7accd7ff674a021f1081fceacdfbe27",
+    "source_audio_id": 702805,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/702805_futuristic_inspect_sound_ui_or_in_game_notification.mp3"
+   },
+   "pain_a": {
+    "audio_id": "audio_5fbea2e0817c63289a03a6b310ad1a66b1f1eabbb7d0eef11cc994560be31e96",
+    "author": "tonsil5",
+    "description": "Short guttural vocal grunt of pain from a monster or zombie",
+    "duration": 0.534,
+    "license_code": "CC0-1.0",
+    "name": "Zombie Pain 6.wav",
+    "path": "audio/ambience/_source/pain_a.mp3",
+    "selection": "growl:1",
+    "sha256": "c23bb34a032091fad1bbf0c3c998238352730eff782d04fd4b63f15522bc05ce",
+    "source_audio_id": 555425,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/555425_zombie_pain_6.mp3"
+   },
+   "pain_b": {
+    "audio_id": "audio_006fd033831d342d240e8fe56728f28b39630fa2f26948a2fd697bbd75966cad",
+    "author": "tonsil5",
+    "description": "A guttural, raspy vocal grunt of a monster in pain",
+    "duration": 0.978,
+    "license_code": "CC0-1.0",
+    "name": "Zombie Pain 2.wav",
+    "path": "audio/ambience/_source/pain_b.mp3",
+    "selection": "growl:5",
+    "sha256": "d18b89cf83040c67c2dfa0b997e7708288baeaaf97aebf2959030515ea45b8df",
+    "source_audio_id": 555423,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/555423_zombie_pain_2.mp3"
+   },
+   "pain_c": {
+    "audio_id": "audio_0430bf5d783d263e8c75c3711d93528711fbe766b9fc1d6bc04aeab7d60253d2",
+    "author": "tonsil5",
+    "description": "A short, guttural monster grunt of pain.",
+    "duration": 0.265,
+    "license_code": "CC0-1.0",
+    "name": "Zombie Pain 3.wav",
+    "path": "audio/ambience/_source/pain_c.mp3",
+    "selection": "growl:6",
+    "sha256": "113863a95dd749a123d02625231fc4ee01d4b7b5821787bc854fb63f2e9ed378",
+    "source_audio_id": 555422,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/555422_zombie_pain_3.mp3"
+   },
+   "power_down": {
+    "audio_id": "audio_d9386f4b8154e4eaf30a02e82ffeeda0d81394460c3c3792f4db925d7d1748c7",
+    "author": "Skylar1146",
+    "description": "Synthesized mechanical whine and motor pitch-bending downward and decelerating to a stop.",
+    "duration": 2.207,
+    "license_code": "CC0-1.0",
+    "name": "MachinePowerOff.flac",
+    "path": "audio/ambience/_source/power_down.mp3",
+    "selection": "crt_whine:5",
+    "sha256": "798b7522670141afea8e698ae8f8b4d4d0587676c0154a3d0fcd74ae07b4cd5d",
+    "source_audio_id": 395378,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/395378_machinepoweroff.mp3"
+   },
+   "roar_a": {
+    "audio_id": "audio_caaeff2db64811ed6593e784df394988f87b319614edcec70c3b4ddc005938f6",
+    "author": "FA-SFX",
+    "description": "A deep, rumbling monster bellow with low resonant frequencies that slowly fades out.",
+    "duration": 1.922,
+    "license_code": "CC0-1.0",
+    "name": "Big Monster - Free SFX",
+    "path": "audio/ambience/_source/roar_a.mp3",
+    "selection": "roar:6",
+    "sha256": "55e58e7bde10606d957428b09541cb4678b9bc7bef6d436f6f2cfe81d129ff55",
+    "source_audio_id": 751635,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/751635_big_monster_free_sfx.mp3"
+   },
+   "roar_b": {
+    "audio_id": "audio_39a79b0324b2200037176c0c320d0c4a8dddf64229ac5cd35d7425406a5e9526",
+    "author": "TomRonaldmusic",
+    "description": "A deep, guttural creature groan that descends in pitch and fades into a raspy exhale.",
+    "duration": 2.761,
+    "license_code": "CC0-1.0",
+    "name": "Defeated_Ogre.wav",
+    "path": "audio/ambience/_source/roar_b.mp3",
+    "selection": "roar:0",
+    "sha256": "01d9c9c7593368c79329ebd77b45345499590cf713c27de9856445558349ac0e",
+    "source_audio_id": 607201,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/607201_defeated_ogre.mp3"
+   },
+   "roar_c": {
+    "audio_id": "audio_a5eba209f62d4944cdad4a5bacdd14bafa18ce16228e72373b2b6348de0a88ea",
+    "author": "Rizzard",
+    "description": "A deep, raspy creature growl rumbling and tapering off",
+    "duration": 1.057,
+    "license_code": "CC0-1.0",
+    "name": "Dinosaur/Dragon Growl",
+    "path": "audio/ambience/_source/roar_c.mp3",
+    "selection": "roar:1",
+    "sha256": "50da15f8a2536e4f9f2a95bde6e0be0faca9c1a80aa855cc6bd189ef5f7938d2",
+    "source_audio_id": 559953,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/559953_dinosaur_dragon_growl.mp3"
+   },
+   "roar_d": {
+    "audio_id": "audio_d5465842b89125128f0d3b56e1a9e69738ea26ec24ea3d77dc0b1435fb5be73b",
+    "author": "Rizzard",
+    "description": "Short, deep guttural creature growl and snarl",
+    "duration": 0.963,
+    "license_code": "CC0-1.0",
+    "name": "Monster Growl",
+    "path": "audio/ambience/_source/roar_d.mp3",
+    "selection": "roar:2",
+    "sha256": "5c3b2f57811fc074b1841e7dbd2a117a4fca6ad2670d67ee002b91da9a015f8a",
+    "source_audio_id": 559957,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/559957_monster_growl.mp3"
+   },
+   "robot_a": {
+    "audio_id": "audio_94fef06896fe1bbc9401723fa65cb74ba31e957f94c005776191dd603024391f",
+    "author": "harrisonlace",
+    "description": "Robotic vocoded voice speaking the phrase déjà vu",
+    "duration": 1.311,
+    "license_code": "CC0-1.0",
+    "name": "ROBOTIC DEJA VU VOX",
+    "path": "audio/ambience/_source/robot_a.mp3",
+    "selection": "robot_voice:3",
+    "sha256": "e021a8e7ef89c5315e52f648c4f58fa3a085df15029251e5b892cffe722ef076",
+    "source_audio_id": 771944,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/771944_robotic_deja_vu_vox.mp3"
+   },
+   "robot_b": {
+    "audio_id": "audio_2e03539345112629ed04c797c5551e40e008f1572deca9700de9cb62f5247b54",
+    "author": "Lyubomir_Ikonomov",
+    "description": "A vocoded robotic voice speaks the phrase welcome operator",
+    "duration": 1.439,
+    "license_code": "CC0-1.0",
+    "name": "Welcome, operator!",
+    "path": "audio/ambience/_source/robot_b.mp3",
+    "selection": "robot_voice:8",
+    "sha256": "415d9b852fd04aa849e0176aaf3f30e01f8fd16fa37e8ffab9ee2162d8fab736",
+    "source_audio_id": 787780,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/787780_welcome_operator.mp3"
+   },
+   "robot_stutter": {
+    "audio_id": "audio_91bd83bb7e338de1a822175939404ed56d03145aa370fc86c5b98add32da1b17",
+    "author": "qubodup",
+    "description": "A rapid, pitched vocal stutter with heavy robotic modulation descending in tone.",
+    "duration": 0.949,
+    "license_code": "CC0-1.0",
+    "name": "Joker Ability Effect",
+    "path": "audio/ambience/_source/robot_stutter.mp3",
+    "selection": "f_giggle:6",
+    "sha256": "fef6c5119f40d26db15b11ba3fe2ea39e66bc69b8a083e572e4a624d53044188",
+    "source_audio_id": 827661,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/827661_joker_ability_effect.mp3"
+   },
+   "scream_a": {
+    "audio_id": "audio_8b9fa1cbf050ef7284b5fdf166ade54b7b94e15616f006c85e1b11857e0f8ce4",
+    "author": "angelkunev",
+    "description": "A high-pitched, raspy zombie screech and roar",
+    "duration": 1.294,
+    "license_code": "CC0-1.0",
+    "name": "Z-Fem 01 - Roar.wav",
+    "path": "audio/ambience/_source/scream_a.mp3",
+    "selection": "scream:4",
+    "sha256": "a5d30afc4dc86c3db48944c227485a65f2074b5871f958721ac36c99849c92e4",
+    "source_audio_id": 560585,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/560585_z_fem_01_roar.mp3"
+   },
+   "scream_b": {
+    "audio_id": "audio_7882801aef7d3f8989aeb09156875d9d76ead0f37f8ba755119b00b397ec4a0c",
+    "author": "tonsil5",
+    "description": "Raspy guttural monster scream ending in an agonized groan.",
+    "duration": 1.521,
+    "license_code": "CC0-1.0",
+    "name": "Zombie Pain 1.wav",
+    "path": "audio/ambience/_source/scream_b.mp3",
+    "selection": "scream:7",
+    "sha256": "fac524e50de38b201628e25e890e0e38f395de18eb17ccea967defe17f17c2f8",
+    "source_audio_id": 555424,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/555424_zombie_pain_1.mp3"
+   },
+   "scream_c": {
+    "audio_id": "audio_5f8b4a79cf43b9e3ddd79671e6b7cfd845fa8fcf6834f30015cd84653090521c",
+    "author": "CAT-FOX_ALEX",
+    "description": "A guttural, raspy creature growl rising into a harsh screech",
+    "duration": 1.472,
+    "license_code": "CC0-1.0",
+    "name": "Alert Monster",
+    "path": "audio/ambience/_source/scream_c.mp3",
+    "selection": "scream:0",
+    "sha256": "722bc3929637159c5bd65be77998636ea77e968480b99a892f985eba05417d09",
+    "source_audio_id": 866444,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/866444_alert_monster.mp3"
+   },
+   "scream_d": {
+    "audio_id": "audio_cf55be67c1404096c9e2791dbe522e2819eacd2981d8817c3d19e68b7948916f",
+    "author": "harrisonlace",
+    "description": "A short, high-pitched vocal screech or comedic yelp.",
+    "duration": 0.519,
+    "license_code": "CC0-1.0",
+    "name": "BUG DAMAGE",
+    "path": "audio/ambience/_source/scream_d.mp3",
+    "selection": "scream:1",
+    "sha256": "0a08504ddbdd247d8cf2af7e1553b0cd67a6707f76154e6824db93b117c69d48",
+    "source_audio_id": 771947,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/771947_bug_damage.mp3"
+   },
+   "shoot_a": {
+    "audio_id": "audio_138a3adbca0522cb27a7a9aceb0b81e0096ac756d420e48410c64b7da00ef6e6",
+    "author": "Leszek_Szary",
+    "description": "Synthesized 8-bit laser blast firing with a quick descending pitch.",
+    "duration": 0.621,
+    "license_code": "CC0-1.0",
+    "name": "shoot 3",
+    "path": "audio/ambience/_source/shoot_a.mp3",
+    "selection": "flyby:8",
+    "sha256": "09033c0def2a09fc6399d1f75d7ebcd6727c9fc86cbc28bde2a3d8b870fb2b5b",
+    "source_audio_id": 368732,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/368732_shoot_3.mp3"
+   },
+   "shoot_b": {
+    "audio_id": "audio_0056e53f8f9ec8b9e3dd2bcbd9ab2980138fd95d6f3f5155d230bac13cfc14b2",
+    "author": "pepingrillin",
+    "description": "Synthesized retro arcade laser shot with an initial noise burst and fast downward pitch sweep.",
+    "duration": 1.516,
+    "license_code": "CC0-1.0",
+    "name": "invshot.wav",
+    "path": "audio/ambience/_source/shoot_b.mp3",
+    "selection": "flyby:7",
+    "sha256": "23b249684e189141685bad525231025fa490519385711464fb7f22a99a41d473",
+    "source_audio_id": 252192,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/252192_invshot.mp3"
+   },
+   "slam_metal": {
+    "audio_id": "audio_5c572b5ec953bbf36251206f685a49b512b56d3bc316cb718f5a22be31e77d02",
+    "author": "T.42",
+    "description": "Heavy metallic impact slam accompanied by a quick rattling debris crunch",
+    "duration": 0.696,
+    "license_code": "CC0-1.0",
+    "name": "TankDoorCrashBones.wav",
+    "path": "audio/ambience/_source/slam_metal.mp3",
+    "selection": "crash:0",
+    "sha256": "8a9d10cd6499180b5552a4fc1fecfb234fb924aac1cd1b764e911a3a953e6328",
+    "source_audio_id": 194193,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/194193_tankdoorcrashbones.mp3"
+   },
+   "spark_a": {
+    "audio_id": "audio_519d082d3f37cb03d92df9cafb72f3c8982a299e6713db2f2b8e00b39504124e",
+    "author": "Vibratair",
+    "description": "Synthesized electrical buzzing and crackling discharge that sustains and gradually decays",
+    "duration": 1.993,
+    "license_code": "CC0-1.0",
+    "name": "Electricity_001.wav",
+    "path": "audio/ambience/_source/spark_a.mp3",
+    "selection": "spark:2",
+    "sha256": "d8da54b79225d53f3d79989b62ee34f180bc687b4b0af959f249d44d39f11113",
+    "source_audio_id": 403892,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/403892_electricity_001.mp3"
+   },
+   "spark_b": {
+    "audio_id": "audio_de6668aeb62dc056513e6d06f27c43e55c641e3bf02425494ae43f796d0446a5",
+    "author": "DaUik",
+    "description": "Short electrical buzz ending with a sharp click",
+    "duration": 0.401,
+    "license_code": "CC0-1.0",
+    "name": "electic Noise - End",
+    "path": "audio/ambience/_source/spark_b.mp3",
+    "selection": "spark:0",
+    "sha256": "7e9e7c31c396c8905e6de22603abaa7ce9904576509c37224ddb0ee0ace8d328",
+    "source_audio_id": 798706,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/798706_electic_noise_end.mp3"
+   },
+   "spark_c": {
+    "audio_id": "audio_4339e2a08f3ea8daeb0e6fe4d93758822c417ada54e3207593ec0e97db2c7f05",
+    "author": "doudar41",
+    "description": "Heavy electric impact featuring a booming low-frequency punch followed by a sizzling high-voltage crackle.",
+    "duration": 2.769,
+    "license_code": "CC0-1.0",
+    "name": "Electro_Hit_02.wav",
+    "path": "audio/ambience/_source/spark_c.mp3",
+    "selection": "spark:9",
+    "sha256": "f58dbf980ea4718a822a7222f6c77748271874e6164c4a8a1155f1d55150c810",
+    "source_audio_id": 535954,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/535954_electro_hit_02.mp3"
+   },
+   "step_a": {
+    "audio_id": "audio_073ad5deae65582cdf53cce2861773c839eb4b20b260de5b5df414832c34774d",
+    "author": "LilMati",
+    "description": "A heavy monster footstep impact with a low sub-bass thud and dark resonant decay",
+    "duration": 1.547,
+    "license_code": "CC0-1.0",
+    "name": "Evil Presence 03.wav",
+    "path": "audio/ambience/_source/step_a.mp3",
+    "selection": "stomp:2",
+    "sha256": "74d0493ed291f535463ea0710e1011aca6d16827c1db28dd2f1db0bb745611d2",
+    "source_audio_id": 445717,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/445717_evil_presence_03.mp3"
+   },
+   "step_b": {
+    "audio_id": "audio_4fc43b44d31556d9659c6aacf901b760783af5277dabe2cd74ce1365f3bd207b",
+    "author": "LilMati",
+    "description": "Synthesized heavy stomp with a noise burst impact and low resonant tail.",
+    "duration": 0.805,
+    "license_code": "CC0-1.0",
+    "name": "Retro, Boss Step 02.wav",
+    "path": "audio/ambience/_source/step_b.mp3",
+    "selection": "stomp:4",
+    "sha256": "91f8bcd2203ecfe8977c88147d673998129ca53a3db7cf1837e4c46b83ddc99c",
+    "source_audio_id": 441364,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/441364_retro_boss_step_02.mp3"
+   },
+   "step_c": {
+    "audio_id": "audio_880e19c2251e9a372ad27f734cfb12a50cf0faf31b2ef5aa0a1aa415b6c76945",
+    "author": "LilMati",
+    "description": "A heavy synthesized 8-bit stomp with a low-frequency rumble and crunchy decay.",
+    "duration": 0.949,
+    "license_code": "CC0-1.0",
+    "name": "Retro, Boss Step 01.wav",
+    "path": "audio/ambience/_source/step_c.mp3",
+    "selection": "stomp:6",
+    "sha256": "997a64a96ef978ccc32c88de598bbe6543127d415f971c6be62f1fa4c74aa62b",
+    "source_audio_id": 441358,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/441358_retro_boss_step_01.mp3"
+   },
+   "step_d": {
+    "audio_id": "audio_21d3fd8dbf49c45864e597c0f2e21641e0f24955c897dc0dccaaa47474b6d134",
+    "author": "pepingrillin",
+    "description": "A short, dull, low-end impact thud.",
+    "duration": 0.557,
+    "license_code": "CC0-1.0",
+    "name": "hitground2.ogg",
+    "path": "audio/ambience/_source/step_d.mp3",
+    "selection": "stomp:8",
+    "sha256": "c5f0e2f0ae12a430385b6e3d84d76603df66c2bfe75af8b37f9bfc3deb6ea25c",
+    "source_audio_id": 252171,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/252171_hitground2.mp3"
+   },
+   "tv_off": {
+    "audio_id": "audio_95ddcdab7a98dd4a060cb4be6e907d02405bca87ed9f268f87c5fc50da3df7db",
+    "author": "colorsCrimsonTears",
+    "description": "Synthesized tone and resonant filter sweeping downward in pitch to a low sub-bass hum",
+    "duration": 2.46,
+    "license_code": "CC0-1.0",
+    "name": "Power off",
+    "path": "audio/ambience/_source/tv_off.mp3",
+    "selection": "crt_whine:3",
+    "sha256": "a6555f93856bddad5a98059770d8d12bb260f32c34f2f24cabbe11fecc4ecb58",
+    "source_audio_id": 532291,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/532291_power_off.mp3"
+   },
+   "tv_on": {
+    "audio_id": "audio_9c3833de0cf023636f1f8fe044e64a0c61ffd27192131efc06368282ac08c253",
+    "author": "colorsCrimsonTears",
+    "description": "A buzzing synthesized tone sweeping upward in pitch and resonance into a high electrical drone",
+    "duration": 2.46,
+    "license_code": "CC0-1.0",
+    "name": "Power on",
+    "path": "audio/ambience/_source/tv_on.mp3",
+    "selection": "tv_power:0",
+    "sha256": "3c1d0fe0790fe4a0cec8019edefe7d4ad661d426e319279bbec27b1852317019",
+    "source_audio_id": 532290,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/532290_power_on.mp3"
+   },
+   "tv_whine": {
+    "audio_id": "audio_9153d629b1be6e859eff2cf8228ce4f567aee5cea92a19f07c22e11a98691144",
+    "author": "qubodup",
+    "description": "A sharp, high-pitched electronic whine sweeps upward in pitch and stabilizes into a resonant electrical hum.",
+    "duration": 1.92,
+    "license_code": "CC0-1.0",
+    "name": "Night Vision",
+    "path": "audio/ambience/_source/tv_whine.mp3",
+    "selection": "crt_whine:2",
+    "sha256": "1ba1a5aa0aae2530771eaa27e53707be2aea6137991a1cc03ea766642b8ab686",
+    "source_audio_id": 435991,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/435991_night_vision.mp3"
+   },
+   "typewriter": {
+    "audio_id": "audio_44ad035fad7f81188ee7a79d163aa76582b6484d6a5e45458a039d3abd32bbc5",
+    "author": "xkeril",
+    "description": "A rapid rhythmic sequence of electronic mechanical clicks ending with a high metallic tap",
+    "duration": 1.076,
+    "license_code": "CC0-1.0",
+    "name": "Rythmic next-gen typewriter sfx",
+    "path": "audio/ambience/_source/typewriter.mp3",
+    "selection": "hdd_r2:1",
+    "sha256": "1af545ea8783a66752dd0061cc9e6e29ac01f42c5b97a74f3083b68aa2aed2c4",
+    "source_audio_id": 742884,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/742884_rythmic_next_gen_typewriter_sfx.mp3"
+   },
+   "whoosh_a": {
+    "audio_id": "audio_c1ff6331d71137d7b77fdf5e3d0f17247244f0c901578fde98c809ffce233e4b",
+    "author": "Ali_6868",
+    "description": "A fast, fluttering whoosh of a projectile flying past.",
+    "duration": 0.488,
+    "license_code": "CC0-1.0",
+    "name": "Arrow Flying 2",
+    "path": "audio/ambience/_source/whoosh_a.mp3",
+    "selection": "flyby:4",
+    "sha256": "aaa8a79b8b6dcf8ed8e53da49708befb303695a1e92f66557b5b6e5d33f92368",
+    "source_audio_id": 384910,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/384910_arrow_flying_2.mp3"
+   },
+   "whoosh_b": {
+    "audio_id": "audio_28c6dd5261d4230790a70ceccb1f6bcba3c4ed7e55e46a622d671af3fd252021",
+    "author": "Ali_6868",
+    "description": "Fast, airy whoosh with a slight flutter and high-pitched whistle of a projectile passing by",
+    "duration": 0.812,
+    "license_code": "CC0-1.0",
+    "name": "Arrow Whoosh 1",
+    "path": "audio/ambience/_source/whoosh_b.mp3",
+    "selection": "flyby:0",
+    "sha256": "8008215c36e5db6bf3211e3fe589494e5a50a4834ad2c70fae16582b49ad4d88",
+    "source_audio_id": 384908,
+    "url": "https://static-oss.neon-arcade.ai/playwave/audio/384908_arrow_whoosh_1.mp3"
+   }
+  },
+  "generated": {
+   "gen1/root_chuckle": {
+    "job_id": "job_12e269715ec50389",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 8,
+     "cfg": 2.0,
+     "seed": 1,
+     "seconds": 12.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Five separate short soft amused chuckles from the same calm adult woman with a smooth mid-low voice, playful and teasing, close-miked dry studio voice recording, one second of silence between each chuckle",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/gen1/source/root_chuckle/generation-n1hg6jfr/attempt-1.wav",
+    "original_sha256": "c163492b3c180b26f3751deeb49531c017f32db3a63be2f5937dfc3be8271837"
+   },
+   "gen1/root_death": {
+    "job_id": "job_7a821f183caa2f09",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 8,
+     "cfg": 2.0,
+     "seed": 1,
+     "seconds": 12.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Four separate weak fading exhales, each with a faint tired laugh, from the same injured adult woman with a smooth mid-low voice, close-miked dry studio voice recording, one second of silence between each",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/gen1/source/root_death/generation-i6vmyenn/attempt-1.wav",
+    "original_sha256": "b8da126680fc7d5ae91ac037a15d2225729febc73f21cc69cc10b6ebddcf0aae"
+   },
+   "gen1/root_hum": {
+    "job_id": "job_e7b313379d03fea0",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 8,
+     "cfg": 2.0,
+     "seed": 1,
+     "seconds": 12.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Five separate short pleased closed-mouth 'mm-hm' hums from the same calm adult woman with a smooth mid-low voice, curious and satisfied, close-miked dry studio voice recording, one second of silence between each hum",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/gen1/source/root_hum/generation-r69sx327/attempt-1.wav",
+    "original_sha256": "5b44e3da438124e70f935fb102edf7f827d55ca10e96b6436056efe2072b14cd"
+   },
+   "gen1/root_hurt": {
+    "job_id": "job_fac71b23c0a042c6",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 8,
+     "cfg": 2.0,
+     "seed": 1,
+     "seconds": 12.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Five separate sharp pained hisses through clenched teeth, each followed by a short grunt, from the same adult woman with a smooth mid-low voice, close-miked dry studio voice recording, one second of silence between each",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/gen1/source/root_hurt/generation-4nfyl8gc/attempt-1.wav",
+    "original_sha256": "dd852979cb8e80dc2fda626fca55563a71661bceea63cc49fd28466900d11dc5"
+   },
+   "gen1/root_shout": {
+    "job_id": "job_1ec8b293517a5081",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 8,
+     "cfg": 2.0,
+     "seed": 1,
+     "seconds": 12.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Five separate short excited energetic shouts 'ha!' full of adrenaline from the same confident adult woman with a smooth mid-low voice, close-miked dry studio voice recording, one second of silence between each shout",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/gen1/source/root_shout/generation-v2id3tqn/attempt-1.wav",
+    "original_sha256": "8867b05bdc46d91d74f2ae98ba9c2dfbb8887a683991b723a62761753849e959"
+   },
+   "gen1/root_tease": {
+    "job_id": "job_919e1d5a11fc1611",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 8,
+     "cfg": 2.0,
+     "seed": 1,
+     "seconds": 12.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Five separate short teasing breathy 'hmm' sounds with a smile from the same calm confident adult woman with a smooth mid-low voice, playful, close-miked dry studio voice recording, one second of silence between each",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/gen1/source/root_tease/generation-xnfydiho/attempt-1.wav",
+    "original_sha256": "4bc82193d8788662035a2a117dc9929e1e6050ad6e09d6a8c57da2631904eca6"
+   },
+   "gen1/spot_rack_fan": {
+    "job_id": "job_e197acc437cb837b",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 8,
+     "cfg": 2.0,
+     "seed": 1,
+     "seconds": 12.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Three separate server rack cooling fans, each one spinning up, whirring loudly and winding down to a stop, two seconds of silence between each",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/gen1/source/spot_rack_fan/generation-l__xhzde/attempt-1.wav",
+    "original_sha256": "9d8b45fb868259c2d87ff642312b1039d9ec29c20dc38d1b985682b02612ad2c"
+   },
+   "gen1/sudo_death": {
+    "job_id": "job_321e8f1848437604",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 8,
+     "cfg": 2.0,
+     "seed": 1,
+     "seconds": 12.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Four separate strained choked exhales, each ending in a cold short laugh, from the same injured adult woman with a husky low voice, close-miked dry studio voice recording, one second of silence between each",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/gen1/source/sudo_death/generation-wu3zvcg_/attempt-1.wav",
+    "original_sha256": "0c95cb842bc8c1526b5790fbd8d72a8c7abe85acf835e149ea24bfd4b9579e88"
+   },
+   "gen1/sudo_hurt": {
+    "job_id": "job_3ae25551ffd5004c",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 8,
+     "cfg": 2.0,
+     "seed": 1,
+     "seconds": 12.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Five separate short angry pained growls through gritted teeth from the same adult woman with a husky low voice, close-miked dry studio voice recording, one second of silence between each",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/gen1/source/sudo_hurt/generation-u31yjbkl/attempt-1.wav",
+    "original_sha256": "8786a3606f94604bed87b8c8c8a2d06f63bdb661f8a9d6ab81d78bd897d0900b"
+   },
+   "gen1/sudo_laugh": {
+    "job_id": "job_42d2d9528d0aa0fc",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 8,
+     "cfg": 2.0,
+     "seed": 1,
+     "seconds": 12.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Five separate short low confident menacing laughs from the same adult woman with a husky low voice, cold and provocative, close-miked dry studio voice recording, one second of silence between each laugh",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/gen1/source/sudo_laugh/generation-c33rmkb6/attempt-1.wav",
+    "original_sha256": "526f5d72fd74f473096765eccbeb6956ae4c73aad8132f60fd5fd59d3a1bfcd1"
+   },
+   "gen1/sudo_scoff": {
+    "job_id": "job_697cd0100b387296",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 8,
+     "cfg": 2.0,
+     "seed": 1,
+     "seconds": 12.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Five separate short cold disdainful 'hmph' scoffs from the same adult woman with a husky low voice, close-miked dry studio voice recording, one second of silence between each scoff",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/gen1/source/sudo_scoff/generation-6j5dibab/attempt-1.wav",
+    "original_sha256": "29e52cf14c94e986566f66fb92ba2b18bb3631657d942305df443919c00b3ef1"
+   },
+   "gen1/sudo_shout": {
+    "job_id": "job_c4fe25a85b19bbdf",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 8,
+     "cfg": 2.0,
+     "seed": 1,
+     "seconds": 12.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Five separate short fierce aggressive battle cries 'haah!' from the same adult woman with a husky low voice, close-miked dry studio voice recording, one second of silence between each cry",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/gen1/source/sudo_shout/generation-6batkct0/attempt-1.wav",
+    "original_sha256": "63111608d31c0cba676a69f86a57367f911aa6b53f1f6f64cbbfe74cdacd5b48"
+   },
+   "gen1/sudo_tease": {
+    "job_id": "job_6a2553d8b04ed838",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 8,
+     "cfg": 2.0,
+     "seed": 1,
+     "seconds": 12.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Five separate short husky provocative breathy 'heh' smirks from the same cold confident adult woman with a low voice, close-miked dry studio voice recording, one second of silence between each",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/gen1/source/sudo_tease/generation-gtzif66o/attempt-1.wav",
+    "original_sha256": "fc600142e3e386e82d49c1ac557ac5e985689cda1f569c0fbf3f7a36d3a39fb6"
+   },
+   "amb1/amb_c1_airflow": {
+    "job_id": "job_2f5bd33bd3b5f9e5",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 50,
+     "cfg": 1.0,
+     "seed": 1,
+     "seconds": 30.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Data center server room ambience: steady broadband airflow from air conditioning vents and many server rack cooling fans, constant smooth whoosh over a low electrical hum, continuous room tone, no voices, no music",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/amb1/source/amb_c1_airflow/generation-0oev2_l9/attempt-1.wav",
+    "original_sha256": "42e49e1fe7e9421e44f136251ebff44cbe1beba604ea5adbdb5c4183cd417e37"
+   },
+   "amb1/amb_c2_crt": {
+    "job_id": "job_80c5cce4c8137001",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 50,
+     "cfg": 1.0,
+     "seed": 1,
+     "seconds": 20.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Old CRT televisions and computer monitors humming in a quiet room: constant high pitched flyback whine with soft electrical buzz and faint static hiss, continuous, no voices, no music",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/amb1/source/amb_c2_crt/generation-h9hvb6hq/attempt-1.wav",
+    "original_sha256": "03cd2d70d608cc1585fc5cb4323f7b6e0b9268f7b91147ddce8ca5e40f953642"
+   },
+   "amb1/amb_c2_fluoro": {
+    "job_id": "job_9cd79ff6c1d329ce",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 50,
+     "cfg": 1.0,
+     "seed": 1,
+     "seconds": 20.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Fluorescent tube ceiling lights buzzing in an empty office: steady electrical hum with occasional flicker crackles and ballast ticks, continuous room tone, no voices, no music",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/amb1/source/amb_c2_fluoro/generation-ycq466eg/attempt-1.wav",
+    "original_sha256": "f8e90158bc3313c27c02f88f02c1ab6064644a133de292efa6d13bc7939b051b"
+   },
+   "amb1/amb_c2_hdd": {
+    "job_id": "job_7388576936c94e13",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 50,
+     "cfg": 1.0,
+     "seed": 1,
+     "seconds": 20.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "Old desktop computer hard disk drive working: irregular bursts of rapid mechanical seek clicks and ticks over a soft spinning whir, continuous, close up, no voices, no music",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/amb1/source/amb_c2_hdd/generation-bw9yu24h/attempt-1.wav",
+    "original_sha256": "ac22aa44afa4547bbc20ff9052cab35622a621abc7b91763c07305353a4fcf2e"
+   },
+   "amb1/amb_modem": {
+    "job_id": "job_c989ec0cdbc4a5e9",
+    "model": "stable-audio-3-medium",
+    "settings": {
+     "steps": 50,
+     "cfg": 1.0,
+     "seed": 1,
+     "seconds": 14.0,
+     "chunked_decode": null,
+     "sample_rate": null
+    },
+    "prompt": "A dial-up modem connecting: dial tone, touch-tone dialing, then the screeching handshake with warbling tones and bursts of static",
+    "output_license": {
+     "status": "unknown"
+    },
+    "original_audio": "docs/execution/AUD-03/tier2/amb1/source/amb_modem/generation-g2s_5plf/attempt-1.wav",
+    "original_sha256": "657e9a0d1aef4d2be27678a50c4339a9b7011c43d6a3e79abc156891cce69ff4"
+   }
+  }
+ },
+ "license": {
+  "recalled": "Catalog reports CC0-1.0 for every recalled item (status reported, not independently verified).",
+  "generated": "Stable Audio 3 (sa3/medium) via the platform gateway; provider output licence status unknown (plan.md Q-07). Affects: beds (airflow/CRT/fluorescent/HDD/modem layers), rack_fan, colossus roar/hurt (modem fragments) and all protagonist vocals.",
+  "synth": "Local procedural layers (hum, hiss, flyback whine, thumps, sweeps) made by aud03_build.py: project-owned."
+ },
+ "rebuild": [
+  "tmp/assets/AUD-03/attempt-1/venv/bin/python docs/execution/AUD-03/scripts/aud03_build.py",
+  "python3 <plugin>/scripts/audio/process.py check <folder> --json  (per folder, see check_*.json)",
+  "python3 docs/execution/AUD-03/scripts/aud03_scenes.py",
+  "python3 docs/execution/AUD-03/scripts/aud03_manifest.py"
+ ]
+}

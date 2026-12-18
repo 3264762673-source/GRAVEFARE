@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/seven/alloy/liner.gdshader" id="1_skin"]
+[ext_resource type="Texture2D" path="res://assets/models/V2-ARMS/V2-ARMS_0.png" id="2_base"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1_skin")
+shader_parameter/glove_base = ExtResource("2_base")
+shader_parameter/alloy_region = 0
+shader_parameter/relay_window = true

@@ -1,0 +1,25 @@
+# V2 「修道院中继站」 — single hall for the marine mission (docs/design_v2.md §4).
+# Legend as game/levels/c1_m1.txt (# wall, . floor, P player start facing north).
+# Gameplay nodes (relay, gates, evac door, markers) are placed by build_v2_hall.gd at fixed cells:
+#   evac alcove: row 1 cols 9-10 (door on its south edge, z = 6)
+#   relay: row 3 centre (x 30, z 10.5)    side corridors: row 5, gates at x 18 / x 42
+#   pillars: cols 7 / 12 on rows 7, 9, 11 (side aisles = flank lanes)
+#   entrance vestibule: rows 15-16 cols 9-10 (the intro shot walks the marine in from here)
+####################
+#########..#########
+######........######
+######........######
+######........######
+#..................#
+######........######
+######.#....#.######
+######........######
+######.#....#.######
+######........######
+######.#....#.######
+######........######
+######........######
+######...P....######
+#########..#########
+#########..#########
+####################

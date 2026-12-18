@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>灰线末班车　·　随车手册</title>
+<style>
+:root{--ink:#0c151b;--tile:#12232a;--line:#304148;--paper:#f5ebd4;--muted:#b1bbba;--brass:#f2bb76;--ice:#8adddf;--max:1190px;--serif:"Songti SC","Noto Serif CJK SC","STSong",serif;--code:"SFMono-Regular",Consolas,monospace;scroll-behavior:smooth;scroll-padding:18px}
+*{box-sizing:border-box}
+body{background:var(--ink);color:var(--paper);font:16px/1.78 "PingFang SC","Microsoft YaHei",system-ui,sans-serif;margin:0}
+a,button{font:inherit;color:inherit;cursor:pointer;text-decoration:none;touch-action:manipulation}
+button{border:0;background:none;padding:0}a:hover,button:hover{color:var(--brass)}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+h1,h2,h3,p,figure,dl,dd{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.28}h2{font-size:clamp(28px,3.5vw,44px);letter-spacing:.08em}h3{font-size:24px}
+p,dd{color:var(--muted);text-wrap:pretty}
+svg,img,video,audio{display:block;max-width:100%}
+small,.tag,time,.num{font:12px/1.5 var(--code);letter-spacing:.11em;font-variant-numeric:tabular-nums}
+.tag{display:block;color:var(--brass);font-weight:bold;margin-bottom:9px;letter-spacing:.2em}
+.wrap{width:min(89%,var(--max));margin:auto}
+.bar,.brand,nav,.row,.start,.cta,.tabs,.cap,.end{display:flex;align-items:center}
+.bar{min-height:74px;justify-content:space-between;gap:12px}
+.brand{gap:13px;font-weight:600;white-space:nowrap;letter-spacing:.12em;font-size:15px}
+.brand svg{color:var(--brass);width:52px}
+.brand small{border-left:1px solid var(--line);padding-left:15px;color:#cad0cc}
+nav{font-size:14px;gap:clamp(14px,2.8vw,42px)}
+nav a{padding:10px 0}
+.cover{position:relative;isolation:isolate;min-height:min(72vh,690px);min-height:clamp(480px,44vw,690px);display:grid;align-content:end;padding:65px 0 84px;border-top:1px solid #645139}
+.cover>img,.cover:after{position:absolute;width:100%;height:100%;inset:0;z-index:-2;object-fit:cover;object-position:52% 57%}
+.cover:after{content:'';z-index:-1;background:linear-gradient(90deg,rgba(7,15,22,.68),transparent 64%),linear-gradient(transparent 46%,#09141cbc 89%,var(--ink))}
+.cover h1{letter-spacing:.046em;font-size:clamp(44px,5.6vw,84px);margin:7px 0 17px;text-shadow:1px 4px 25px #060a0f}
+.cover p{font-family:var(--serif);font-size:clamp(17px,1.35vw,22px);color:#f4e8d4;line-height:1.7;text-shadow:0 2px 9px #000}
+.start{margin-top:30px;gap:27px;flex-wrap:wrap}
+.cta{justify-content:center;gap:13px;background:var(--brass);color:#15202a;font-weight:700;padding:12px 24px;min-height:48px;letter-spacing:.1em}
+.cta:hover{background:var(--paper);color:var(--ink)}
+.start a:last-child{border-bottom:1px solid var(--brass);font-size:15px;padding:7px 0}
+.stub{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;background:#e6d3ab;color:#192327;box-shadow:0 14px 25px #0002;margin:-29px auto 0;overflow:hidden;background-image:repeating-linear-gradient(-45deg,#28160007 0 1px,transparent 1px 3px)}
+.ticket{padding:19px 30px;background:#16404a;color:#f7edcf;text-align:center;align-self:stretch;display:grid;align-content:center}
+.ticket b{font:700 24px var(--serif);letter-spacing:.13em}
+.ticket small{margin-top:6px;opacity:.85}
+.route{display:flex;align-items:center;justify-content:center;gap:1.6vw;font-weight:650;font-size:clamp(15px,1.55vw,21px);padding:12px clamp(16px,3.5vw,64px)}
+.route>*{white-space:nowrap}
+.track{height:3px;flex:1;background:currentColor;position:relative;min-width:13px}
+.track:before,.track:after{position:absolute;top:50%;content:'';width:8px;height:8px;border:2px solid;border-radius:50%;background:#e6d3ab;transform:translate(-50%,-50%);left:0}
+.track:after{left:100%}
+.seat{position:relative;display:grid;align-content:center;align-self:stretch;border-left:2px dashed #897b63;padding:14px 33px;line-height:1.15;font-weight:700}
+.seat b{font:700 32px/1.2 var(--code);color:#943717;letter-spacing:.04em}
+.seat:before,.seat:after{content:'';position:absolute;background:var(--ink);width:18px;height:18px;left:-10px;top:-9px;border-radius:100%}.seat:after{top:auto;bottom:-9px}
+section{padding:68px 0;border-bottom:1px solid var(--line)}
+.cap{justify-content:space-between;margin-bottom:28px;gap:22px;align-items:end;flex-wrap:wrap}
+.cap>p{font-size:15px;max-width:550px}
+.tabs{gap:5px;flex-wrap:wrap}
+.tabs button{font-weight:600;font-size:15px;min-height:44px;padding:8px 14px;border-bottom:2px solid transparent;color:var(--muted)}
+.tabs button[aria-pressed=true]{color:var(--brass);border-color:var(--brass);background:#f2bb760d}
+.tabs button:hover{color:#fff}
+.screen{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,26%);background:#080e11;border:1px solid var(--line)}
+video{width:100%;aspect-ratio:16/9;background:#020506;align-self:center}
+.playlist{display:grid;align-content:start;position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#53676b #12232a}
+.reels{position:relative;background:var(--tile)}
+.cue{display:grid;align-items:center;grid-template-columns:auto 1fr auto;text-align:left;gap:12px;padding:10px 18px;min-height:46px;border-bottom:1px solid #8eb8c320;font-size:15px}
+.cue .num{color:#a6b8bb}
+.cue time{color:#c8d0c8}
+.cue[aria-current=true]{background:#20434a;box-shadow:inset 3px 0 var(--ice);color:var(--ice)}
+.cue[aria-current=true] .num{color:var(--ice)}
+.cue:hover{background-color:#203943}
+.row{gap:18px;margin-top:15px;justify-content:space-between;font-size:14px}
+.row a,.row button,.playlink{flex:none;color:var(--brass);padding:10px 0;letter-spacing:.05em}
+.row a:hover,.playlink:hover{color:var(--paper)}
+#notice{color:#ffb38e;margin-bottom:8px}
+#dialogue{margin-top:8px}
+#lines{max-height:385px;overflow:auto;overscroll-behavior:contain}
+#lines .cue{width:100%;text-align:left;grid-template-columns:55px minmax(0,1fr);gap:10px;padding:12px 18px}
+#lines span{display:block}
+#lines b{color:var(--brass);margin-right:.7em}
+#lines .en{color:var(--muted);font-size:14px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.journey article{background:#13232a;padding:27px 30px;border-top:2px solid #479fa7}
+.journey article:last-child{border-color:#ba8448}
+.journey h3{margin:8px 0 18px}
+.journey p+p{margin-top:12px}
+.journey strong,dt{color:var(--paper)}
+details{border:1px solid var(--line);margin-top:18px}
+summary{padding:15px 22px;cursor:pointer;color:var(--brass)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);padding:2px 24px 22px;gap:10px 25px}
+dt{font-weight:600}
+.viewer{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr);background:var(--tile)}
+.text{align-self:center;padding:clamp(22px,3.3vw,60px)}
+.text p{margin-top:15px}
+.text .playlink{margin-top:10px}
+.frame{display:block;position:relative;width:100%;height:100%;background:#070e11;overflow:hidden}
+.frame img{width:100%;height:100%;object-fit:contain;aspect-ratio:16/9}
+.frame:after{content:'⤢';position:absolute;right:9px;top:9px;background:#0c151bcc;color:white;font-size:19px;width:35px;height:35px;border-radius:50%;line-height:35px}
+.frame:hover:after{background:var(--brass);color:var(--ink)}
+#poses{margin-top:23px;gap:10px}
+#poses button{padding:6px 12px}
+figcaption{letter-spacing:.08em;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding:13px 0}
+figure{display:grid;grid-template-rows:1fr auto}
+dialog{background:#080f14;padding:0;border:1px solid var(--line);width:max-content;max-width:96vw;max-height:96vh}
+dialog::backdrop{background:#000d}
+dialog img{width:auto;max-height:82vh;object-fit:contain;margin:auto}
+dialog .row{margin:0;padding:0 15px}
+dialog button{min-width:55px;min-height:46px}
+.record{padding:31px;background:linear-gradient(120deg,#193942,var(--ink));display:flex;flex-direction:column;justify-content:center;gap:18px}
+audio{width:100%;margin-top:10px}
+#album{grid-template-columns:1fr 1fr;display:grid;column-gap:16px}
+#album .cue{padding:10px 8px;gap:7px}
+#album .cue:last-of-type{grid-column:1/-1}
+#album .num{color:var(--brass)}
+.load{display:grid;grid-template-columns:minmax(240px,1fr) 2fr;gap:35px;align-items:center;padding:20px 0;border-top:1px solid var(--line)}
+.load p{font-size:15px}
+.end{padding:26px 0 70px;justify-content:space-between;color:var(--muted);gap:20px}
+.end a{color:var(--brass);white-space:nowrap}
+@media(max-width:1080px){
+ .wrap{width:92%}.viewer{grid-template-columns:1.32fr 1fr}
+ #score .grid{grid-template-columns:1fr}.record{padding:25px;gap:10px}
+ #album .cue{padding-inline:15px}
+ .ticket,.seat{padding:15px 21px}.route{font-size:16px}
+}
+@media(max-width:825px){
+ .brand small{display:none}.bar{min-height:60px}
+ .cap{align-items:start;flex-direction:column;gap:16px;margin-bottom:18px}
+ .cap>p{max-width:none}.screen{grid-template-columns:1fr}
+ .reels{height:166px}.grid,.viewer{grid-template-columns:1fr}
+ .viewer .text{padding:20px}.viewer p{margin-top:10px}
+ .ticket b{font-size:18px}.ticket small{font-size:9px}.seat b{font-size:25px}.route{gap:14px}
+ section{padding:44px 0}.tabs{gap:2px}.tabs button{padding:8px 11px}
+ .num,time{font-size:11px}.load{grid-template-columns:1fr;gap:12px}
+}
+@media(max-width:599px){
+ .wrap{width:91%}.brand{font-size:13px;gap:6px;letter-spacing:0}.brand svg{width:33px}
+ nav{font-size:13px;gap:13px}nav a:nth-child(2),nav a:nth-child(4){display:none}
+ .cover{min-height:460px;padding:65px 0 59px}.cover>img{object-position:56% 50%}
+ .cover:after{background:linear-gradient(transparent 24%,#06121abe 61%,var(--ink))}
+ .cover h1{font-size:clamp(36px,10vw,52px)}.cover p{font-size:16px}
+ .start{gap:16px;margin-top:21px}.start a{font-size:14px}.cta{padding:10px 17px}
+ .ticket{display:none}.stub{grid-template-columns:minmax(0,1fr) auto;margin-top:-19px}
+ .route{font-size:14px;padding:14px;gap:9px}
+ .seat{padding:12px 16px}.seat small{letter-spacing:0;font-size:10px}.seat b{font-size:22px}
+ .row{gap:10px;align-items:start;flex-wrap:wrap;font-size:14px}.row a,.row button{padding:6px 0}
+ section{padding:37px 0}.tabs button{font-size:14px;min-height:44px;padding:7px 8px}
+ .journey article{padding:20px}.grid{gap:15px}h3{font-size:21px}
+ dl{grid-template-columns:1fr;gap:0;padding-inline:20px}dd+dt{margin-top:14px}
+ #album{grid-template-columns:1fr}#album .cue{padding-inline:13px}.record{padding:18px}
+ .end{font-size:14px;align-items:start;padding-bottom:40px}
+}
+@media(max-width:356px){nav{gap:10px}.brand{font-size:12px}.seat{padding:10px}.route{font-size:12px;padding:8px}.tabs button{font-size:13px;padding:7px 6px}}
+@media(orientation:landscape) and (max-height:520px) and (min-width:580px){
+ .screen{grid-template-columns:minmax(0,1fr) clamp(200px,28%,282px)}
+ .screen video{max-height:calc(100vh - 28px);object-fit:contain}
+ .reels{height:auto}.playlist .cue{min-height:44px;gap:7px;padding-inline:12px}
+ .cover{min-height:344px;padding:36px 0 60px}.cover h1{margin-bottom:10px}
+ .start{margin-top:18px}#film .cap{flex-direction:row;align-items:end}
+}
+@media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}}
+</style>
+<body id="top">
+<header class="wrap bar">
+ <a href="#top" class="brand">
+ <svg viewBox="0 0 92 49" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true">
+ <path d="M32 20V9Q46 0 60 9V29L46 44 32 29ZM32 13H3L9 20H32M11 23H32M17 29H32M60 13H89L83 20H60M81 23H60M75 29H60M38 13H54V21H38ZM40 33L30 44M52 33L62 44"/><circle cx="46" cy="28" r="2.8" fill="currentColor"/>
+ </svg>
+ 灰港铁路 <small>GREY LINE</small></a>
+ <nav aria-label="随车目录"><a href="#film">放映</a><a href="#map">路线</a><a href="#cast">异种</a><a href="#art">画集</a><a href="#score">原声</a><a href="#play">试玩</a></nav>
+</header>
+<div class="cover">
+ <img src="@@COVER@@" alt="落日在灰港钟楼后照亮车窗，灰线列车正驶过水面上的拱桥。">
+ <div class="wrap">
+  <span class="tag">铁誓者　/　随车手册　01—02</span>
+  <h1>灰线末班车</h1>
+  <p>许岚数了两遍，车上有四十七个人。<br>最后一排的小乘客说，还少了一个。</p>
+  <div class="start"><a href="#film" class="cta" id="premiere">▶　看两章实机</a><a href="#play">下载试玩版　↓</a></div>
+ </div>
+</div>
+<div class="stub wrap">
+ <div class="ticket"><b>末班车</b><small>LAST TRAIN</small></div>
+ <div class="route"><span>钟楼</span><i class="track"></i><span>铸造所</span><i class="track"></i><span>终点站</span></div>
+ <div class="seat"><small>靠窗 · 座号</small><b>048</b></div>
+</div>
+<main class="wrap">
+<section id="film">
+ <div class="cap"><div><span class="tag">01　/　PROJECTION</span><h2>随车放映</h2></div><div class="tabs" id="films" aria-label="选择影片"></div></div>
+ <p id="notice" role="status" hidden></p>
+ <div class="screen"><video controls playsinline preload="metadata" id="video" aria-label="影片播放器"></video><div class="reels"><div class="playlist" id="chapters" aria-label="按章节跳转"></div></div></div>
+ <div class="row"><p id="filmNote"></p><a id="saveFilm" download>保存影片　↓</a></div>
+ <details id="dialogue"><summary id="lineCount"></summary><div id="lines"></div></details>
+</section>
+<section id="map">
+ <div class="cap"><div><span class="tag">02　/　WAYFINDING</span><h2>守堤人的路线</h2></div><p>过场可以跳过。记不清方向时，先看屏幕上方的任务，再找场景里的标记。</p></div>
+ <div class="grid journey">
+  <article><span class="tag">第一站　·　钟楼断讯</span><h3>先把桥放下来</h3>
+  <p>断桥对面是中继台。走左侧维修廊，找到绞盘，听见钢索收紧再折返过桥。</p><p>在中继台附近守住三波。钟响后<strong>回到南岸</strong>，经后门撤离，再从结算页继续。</p>
+  <button class="playlink" data-link="0,5">回看绞盘　↗</button></article>
+  <article><span class="tag">第二站　·　炉心截流</span><h3>哪一座阀门先关</h3>
+  <p><strong>先走右手高架</strong>，截断下层的蒸汽。<strong>先下左侧泵房</strong>，水压会托起一座检修台。两条路都能通。</p><p>两阀关闭，回到炉心等回流汇合，穿过中央检修门。</p>
+  <button class="playlink" data-link="1,1">回看检修台　↗</button></article>
+ </div>
+ <details open><summary>横屏触控</summary>
+ <dl><dt>移动与冲刺</dt><dd>左手推满摇杆加速，右手滑动转向。看到预警，向侧面点冲刺。</dd>
+ <dt>开火与处刑</dt><dd>按住开火可以拖动跟瞄。金色羽翼亮起时靠近，开火键会变为处刑。若正按住，先松开再点。近战击杀会回复护甲。</dd>
+ <dt>切换与装填</dt><dd>双箭头下预告下一把。只有狙击会显示开镜。有备弹时空仓自动换弹，快捷挥击结束后会切回原来的装备继续装填。</dd>
+ <dt>受击方向</dt><dd>弧线指向来袭方，双箭头表示身后。青色三角表示仍有护甲，浅金尖角表示护甲耗尽。</dd></dl></details>
+ <details><summary>键盘和鼠标</summary>
+ <dl><dt>移动</dt><dd>WASD 移动，Shift 加速，空格冲刺，E 互动。Esc 暂停，T 跳过演出。</dd>
+ <dt>动作</dt><dd>左键开火或按提示处刑，F 近战，R 提前换弹。滚轮切换，1 链锯，2 重步枪，5 星轨狙击。持狙击时按住右键开镜。</dd></dl></details>
+</section>
+<section id="cast">
+ <div class="cap"><div><span class="tag">03　/　FIELD NOTES</span><h2>听见钟声的异种</h2></div><div id="species" class="tabs" aria-label="选择异种"></div></div>
+ <div class="viewer"><button class="frame" aria-label="放大姿态"><img id="animal" alt=""></button>
+  <div class="text"><span class="tag" id="part"></span><h3 id="name"></h3><p id="tell"></p><div class="tabs" id="poses" aria-label="切换姿态"></div>
+  <button class="playlink" id="examine">观察连续动作　↗</button></div>
+ </div>
+ <div class="row"><p>在钟楼里为四种异种单独架灯，放慢动作，保留游戏里的骨骼和护甲联动。</p><button data-link="3,0">看七种处刑　↗</button></div>
+</section>
+<section id="art">
+ <div class="cap"><div><span class="tag">04　/　ART DIRECTION</span><h2>从画稿到场景</h2></div><div id="places" class="tabs" aria-label="选择画稿"></div></div>
+ <div class="grid">
+ <figure><button class="frame" aria-label="放大画稿"><img id="sketch" alt=""></button><figcaption>01　概念原画　/　AI 辅助绘制</figcaption></figure>
+ <figure><button class="frame" aria-label="放大实机画面"><img id="still" alt=""></button><figcaption>02　游戏实景　/　Godot 渲染</figcaption></figure>
+ </div><p id="annotation"></p>
+</section>
+<section id="score">
+ <div class="cap"><div><span class="tag">05　/　ORIGINAL SCORE</span><h2>空着的第四个音</h2></div><p>开场，钢琴只弹了三个音。小乘客重新数过车上的人，旋律才等来第四个音。</p></div>
+ <div class="grid">
+  <div class="record"><span class="tag" id="side"></span><h3 id="track" aria-live="polite"></h3><audio controls preload="metadata" id="audio" aria-label="原声播放器"></audio>
+  <p>先关高阀，五个音向下走。先关低阀，同一句旋律改为上行。这里收了两个版本。</p><a class="playlink" id="saveAudio" download>保存原声　↓</a></div>
+  <div id="album" aria-label="曲目"></div>
+ </div>
+ <p id="musicNotice" hidden role="status"></p>
+</section>
+<section id="play">
+ <div class="cap"><div><span class="tag">06　/　BOARDING</span><h2>登车试玩</h2></div><p>单人离线双章。两站都能从主菜单进入，原版战役和任务选择也留在菜单里。灰线成绩单独结算。</p></div>
+ <div class="load"><a id="mac" class="cta" download>macOS　·　Apple Silicon　↓</a>
+ <p>完整解压，打开「灰线末班车.app」。这是使用调试运行时的本机签名包，未经公证。应用和旧版共用本机用户目录。</p></div>
+ <div class="load"><a id="web" class="cta" download>Web　本地试玩　↓</a>
+ <p>电脑完整解压，Mac 双击「启动网页版.command」，其他系统在解压目录运行 <code>python3 web_launcher.py</code>。需 Python 3.9 以上及支持多线程和 WebGL 2 的浏览器。地址仅供本机使用。</p></div>
+</section>
+</main>
+<footer class="wrap end"><p>灰港铁路　/　离线随车手册<br>请将手册、影片、原声与两份试玩压缩包留在同一文件夹。</p><a href="#top">回到站台　↑</a></footer>
+<dialog aria-label="画面放大"><img id="zoom" alt=""><div class="row"><span id="caption"></span><button id="close">关闭　×</button></div></dialog>
+<script id="manifest" type="application/json">@@GUIDE@@</script>
+<script>
+'use strict'
+const el = id => document.getElementById(id)
+const {films,art,actors,album,game} = JSON.parse(el('manifest').textContent)
+el('manifest').remove()
+const captions = [
+  '横屏触控自动连跑，先上栈桥。菜单、战斗、普通话对白和两章结算都保留。',
+  '键鼠自动连跑，取第二章。先去泵房关低阀，沿新升起的侧台前进。',
+  '四组动作特写。独立布光并放慢姿态变化，便于逐个看清前摇。',
+  '铸造所近景测试。按本次抽取顺序连续展示七式，每式保留两次接触和收势。'
+]
+const video = el('video'), audio = el('audio')
+const clock = ms => [Math.floor(ms / 60000),Math.floor(ms / 1000) % 60].map(n=>String(n).padStart(2,'0')).join(':')
+const indexText = index => String(index+1).padStart(2,'0')
+const source = name => encodeURIComponent(name)
+let film=-1, actor=0, pose=2, place=0
+function options(target, names, pick) {
+ const container = el(target)
+ container.replaceChildren()
+ names.forEach((label,i)=>{
+   const button = document.createElement('button')
+   button.textContent = label
+   button.addEventListener('click',()=>pick(i))
+   container.append(button)
+ })
+}
+function toggle(target, current){
+ Array.from(el(target).children).forEach((b,i)=>b.setAttribute('aria-pressed', String(current===i)))
+}
+function cues(target, chapters, seek) {
+ const element = el(target)
+ element.replaceChildren()
+ chapters.forEach(({name,group,start},i)=>{
+   const b = document.createElement('button')
+   b.className='cue'
+   if(group) b.title=group+' · '+name
+   const n=document.createElement('span'),label=document.createElement('span'),time=document.createElement('time')
+   n.className='num'
+   n.textContent=indexText(i)
+   label.textContent=name
+   time.textContent=clock(start)
+   b.append(n,label,time)
+   b.addEventListener('click',()=>seek(i))
+   element.append(b)
+ })
+}
+function sync(target, chapters, seconds){
+ const list=el(target)
+ let index=chapters.findIndex(({end})=>end>seconds*1000)
+ if(index<0) index=chapters.length-1
+ const wanted=list.children[index]
+ if(!wanted||wanted.hasAttribute('aria-current')) return
+ const previous=list.querySelector('[aria-current]')
+ if(previous) previous.removeAttribute('aria-current')
+ wanted.setAttribute('aria-current','true')
+ if(target==='chapters'){
+   const top=wanted.offsetTop
+   if(top<list.scrollTop || top+wanted.clientHeight>list.scrollTop+list.clientHeight) list.scrollTop=top-list.clientHeight*.3
+ }else{
+   el('side').textContent='TRACK　'+indexText(index)+'　/　'+chapters.length
+   el('track').textContent=chapters[index].name
+ }
+}
+function play(media, mark){
+ const notice=media===audio?el('musicNotice'):el('notice')
+ if(media.error) return
+ notice.hidden=true
+ media.currentTime=mark/1000
+ media.play().catch(error=>{
+   if(error.name==='AbortError'||media.error) return
+   notice.hidden=false
+   notice.textContent='请在播放器里点播放。'
+ })
+}
+function dialogue(lines){
+ const list=el('lines')
+ el('dialogue').hidden=lines.length===0
+ list.replaceChildren()
+ el('lineCount').textContent='中英对白　/　'+lines.length+' 句　·　点一句回看'
+ lines.forEach(line=>{
+   const button=document.createElement('button'), t=document.createElement('time')
+   const block=document.createElement('span'), name=document.createElement('b'), en=document.createElement('span')
+   button.className='cue'
+   t.textContent=clock(line.start)
+   name.textContent=line.who
+   en.className='en'
+   en.lang='en'
+   en.textContent=line.en
+   block.append(name,document.createTextNode(line.zh),en)
+   button.append(t,block)
+   button.onclick=()=>{
+     play(video,line.start)
+     video.scrollIntoView({block:'center'})
+   }
+   list.append(button)
+ })
+ list.scrollTop=0
+}
+function selectFilm(index){
+ if(index===film) return
+ film=index
+ const f=films[index]
+ video.pause()
+ el('notice').hidden=true
+ toggle('films', film)
+ video.poster= index===2 ? actors[0].poses[2] : art[index===0?0:2].still
+ video.src=source(f.src)
+ el('saveFilm').href=video.src
+ el('filmNote').textContent=clock(f.chapters.at(-1).end)+'　'+captions[index]
+ cues('chapters',f.chapters,i=>play(video,f.chapters[i].start))
+ dialogue(f.lines)
+ el('chapters').scrollTop=0
+ sync('chapters',f.chapters,0)
+}
+function jump(index, cue){
+ selectFilm(index)
+ play(video,films[index].chapters[cue].start)
+ const room=video.getBoundingClientRect().bottom-el('film').getBoundingClientRect().top+30
+ if(room>innerHeight) video.scrollIntoView({block:'center'})
+ else el('film').scrollIntoView({block:'start'})
+}
+options('films', films.map(f=>f.title), selectFilm)
+selectFilm(0)
+video.ontimeupdate=()=>sync('chapters',films[film].chapters,video.currentTime)
+video.onplay=()=>audio.pause()
+video.onerror=()=>{
+ el('notice').textContent='未能打开「'+films[film].src+'」。请完整解压合辑，或使用支持 H.264 和 AAC 的浏览器。'
+ el('notice').hidden=false
+}
+el('premiere').onclick=e=>{e.preventDefault();jump(0,0)}
+document.querySelectorAll('[data-link]').forEach(b=>b.onclick=()=>jump(...b.dataset.link.split(',').map(Number)))
+function showPose(index){
+ pose=index
+ toggle('poses',index)
+ el('animal').alt=actors[actor].title+' · '+el('poses').children[pose].textContent
+ el('animal').src=actors[actor].poses[pose]
+}
+function selectActor(index){
+ actor=index
+ toggle('species',actor)
+ const a=actors[actor]
+ el('name').textContent=a.title
+ el('part').textContent=indexText(index)+'　/　'+a.part
+ el('tell').textContent=a.text
+ showPose(pose)
+}
+options('species',actors.map(a=>a.title),selectActor)
+options('poses',['警戒','破绽','蓄力'],showPose)
+el('examine').onclick=()=>jump(2,actor)
+selectActor(0)
+function selectArt(index){
+ place=index
+ toggle('places',place)
+ const a=art[index]
+ el('sketch').alt=a.title+' · 概念原画'
+ el('still').alt=a.title+' · 游戏实景'
+ el('sketch').src=a.sketch
+ el('still').src=a.still
+ el('annotation').textContent=a.text
+}
+options('places',art.map(a=>a.title),selectArt)
+selectArt(0)
+const modal=document.querySelector('dialog')
+document.querySelectorAll('.frame').forEach(b=>b.onclick=()=>{
+ const image=b.querySelector('img')
+ el('zoom').src=image.src
+ el('zoom').alt=image.alt
+ el('caption').textContent=image.alt
+ modal.showModal()
+})
+el('close').onclick=()=>modal.close()
+modal.addEventListener('click',e=>{if(e.target===modal||e.target===el('zoom'))modal.close()})
+audio.onerror=()=>{
+ el('musicNotice').textContent='请把「'+album.src+'」与手册放在同一文件夹，再打开手册。'
+ el('musicNotice').hidden=false
+}
+audio.src=source(album.src)
+el('saveAudio').href=audio.src
+cues('album',album.chapters,i=>play(audio,album.chapters[i].start))
+audio.ontimeupdate=()=>sync('album',album.chapters,audio.currentTime)
+audio.onplay=()=>video.pause()
+sync('album',album.chapters,0)
+el('mac').href=source(game[0])
+el('web').href=source(game[1])
+</script>
+</body>
+</html>

@@ -1,0 +1,139 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://tests/seven/alloy_cast.res" id="1_cast"]
+[ext_resource type="Shader" path="res://game/seven/alloy/armour.gdshader" id="2_coat"]
+[ext_resource type="Shader" path="res://tests/seven/alloy_card.gdshader" id="3_card"]
+
+[sub_resource type="Environment" id="Locked"]
+background_mode = 1
+background_color = Color(0.068, 0.079, 0.099, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.20, 0.22, 0.32, 1)
+ambient_light_energy = 0.45
+tonemap_mode = 2
+tonemap_exposure = 1.0
+glow_enabled = false
+fog_enabled = false
+
+[sub_resource type="ShaderMaterial" id="CastIron"]
+resource_local_to_scene = true
+shader = ExtResource("2_coat")
+shader_parameter/mask_source = 1
+shader_parameter/alloy_region = 1
+shader_parameter/relay_window = true
+shader_parameter/near_depth = false
+shader_parameter/finish_detail = 0.0
+
+[sub_resource type="SphereMesh" id="Ball"]
+radius = 0.39
+height = 0.78
+radial_segments = 64
+rings = 32
+
+[sub_resource type="BoxMesh" id="Block"]
+size = Vector3(0.65, 0.78, 0.52)
+subdivide_width = 4
+subdivide_height = 4
+subdivide_depth = 4
+
+[sub_resource type="ShaderMaterial" id="Grey"]
+resource_local_to_scene = true
+shader = ExtResource("3_card")
+shader_parameter/card_color = Color(0.461, 0.461, 0.461, 1)
+shader_parameter/rough = 0.79
+shader_parameter/alloy_region = 1
+
+[sub_resource type="ShaderMaterial" id="GlassMetal"]
+resource_local_to_scene = true
+shader = ExtResource("3_card")
+shader_parameter/card_color = Color(0.792, 0.809, 0.812, 1)
+shader_parameter/metal = 1.0
+shader_parameter/rough = 0.083
+shader_parameter/alloy_region = 1
+
+[sub_resource type="ShaderMaterial" id="Porcelain"]
+resource_local_to_scene = true
+shader = ExtResource("3_card")
+shader_parameter/card_color = Color(0.92, 0.915, 0.901, 1)
+shader_parameter/rough = 0.31
+shader_parameter/alloy_region = 1
+
+[sub_resource type="ShaderMaterial" id="Coal"]
+resource_local_to_scene = true
+shader = ExtResource("3_card")
+shader_parameter/card_color = Color(0.162, 0.166, 0.183, 1)
+shader_parameter/rough = 0.72
+shader_parameter/alloy_region = 1
+
+[sub_resource type="StandardMaterial3D" id="Bench"]
+albedo_color = Color(0.168, 0.191, 0.225, 1)
+roughness = 0.91
+
+[sub_resource type="BoxMesh" id="Top"]
+material = SubResource("Bench")
+size = Vector3(5.4, 0.15, 1.36)
+
+[sub_resource type="StandardMaterial3D" id="PaintOnly"]
+albedo_color = Color(0.128, 0.298, 0.318, 1)
+roughness = 0.52
+
+[node name="AlloyStudy" type="Node3D"]
+
+[node name="Exposure" type="WorldEnvironment" parent="."]
+environment = SubResource("Locked")
+
+[node name="Eye" type="Camera3D" parent="."]
+position = Vector3(28.5, 1.76, 39.65)
+rotation = Vector3(-0.05056, 0, 0)
+fov = 33.0
+near = 0.05
+far = 14.0
+current = true
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.4102, -1.091, 0)
+light_color = Color(0.78, 0.89, 1, 1)
+light_energy = 0.0
+sky_mode = 1
+
+[node name="Cast" type="MeshInstance3D" parent="."]
+position = Vector3(28.5, 1.55, 35.50)
+rotation = Vector3(-0.17453, -0.418879, 0)
+mesh = ExtResource("1_cast")
+material_override = SubResource("CastIron")
+
+[node name="Reference" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(28.5, 1.55, 35.50)
+rotation = Vector3(-0.17453, -0.418879, 0)
+mesh = ExtResource("1_cast")
+material_override = SubResource("PaintOnly")
+
+[node name="Cards" type="Node3D" parent="."]
+visible = false
+
+[node name="Dark" type="MeshInstance3D" parent="Cards"]
+position = Vector3(27.12, 1.55, 35.3176)
+mesh = SubResource("Ball")
+material_override = SubResource("Coal")
+
+[node name="Grey" type="MeshInstance3D" parent="Cards"]
+position = Vector3(28.04, 1.55, 34.8392)
+rotation = Vector3(0, -0.418879, 0)
+mesh = SubResource("Block")
+material_override = SubResource("Grey")
+
+[node name="Metal" type="MeshInstance3D" parent="Cards"]
+position = Vector3(28.96, 1.55, 34.3608)
+mesh = SubResource("Ball")
+material_override = SubResource("GlassMetal")
+
+[node name="White" type="MeshInstance3D" parent="Cards"]
+position = Vector3(29.88, 1.55, 33.8824)
+mesh = SubResource("Ball")
+material_override = SubResource("Porcelain")
+
+[node name="Support" type="MeshInstance3D" parent="Cards"]
+position = Vector3(28.5, 1.085, 34.6)
+rotation = Vector3(0, 0.47952, 0)
+mesh = SubResource("Top")

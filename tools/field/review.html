@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>__PACKAGE__ · 实机回放</title>
+<style>
+:root{color-scheme:dark;--fg:#faf3dc;--dim:#adb9c2;--gold:#f8c57d;--edge:#344047;--ink:#0a1015;--cool:#88ddd9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);font:16px/1.55 system-ui,sans-serif;color:var(--fg)}
+main{max-width:1430px;margin:0 auto;padding:clamp(14px,3.5vw,58px)}
+header,nav,.controls,.info{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:22px}
+header>div:first-child{display:flex;align-items:center;gap:16px}
+h1,h2,p{margin:0}h1{font:700 clamp(30px,3vw,48px)/1.2 serif;letter-spacing:.09em}
+small,time{font:600 12px/1.4 ui-monospace,monospace;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+small{color:var(--gold)}svg{width:50px;height:62px;color:var(--gold)}
+button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;text-decoration:none}
+button{border:1px solid var(--edge);padding:9px 18px;min-height:46px;background:transparent;border-radius:3px;font-size:15px}
+button:hover,a:hover{color:var(--cool);border-color:var(--cool)}
+button[aria-pressed="true"]{color:var(--ink);background:var(--gold);border-color:var(--gold);font-weight:bold}
+:focus-visible{outline:2px solid var(--cool);outline-offset:-3px}
+.viewer{display:grid;grid-template-columns:minmax(0,1fr) minmax(252px,27%);background:#101920;border:1px solid var(--edge)}
+.film{min-width:0}
+video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#000}
+.note{padding:clamp(14px,2vw,26px);border-top:1px solid var(--edge)}
+h2{font:700 clamp(22px,2vw,33px)/1.4 serif;margin:4px 0}
+p{color:var(--dim);font-size:15px}
+aside{position:relative;border-left:1px solid var(--edge)}
+.list{position:absolute;inset:0;overflow-y:auto;padding:8px;scrollbar-width:thin}
+.list button{width:100%;border:0;border-bottom:1px solid #253039;display:grid;align-items:center;grid-template-columns:25px 1fr auto;text-align:left;padding:13px 12px;gap:8px}
+.list small{color:#87a2ad}
+time{color:var(--dim)}
+.list button[aria-current="true"]{background:#25313a;box-shadow:inset 3px 0 var(--gold);color:var(--gold)}
+.list button[aria-current="true"] small,.list button[aria-current="true"] time{color:var(--gold)}
+.controls{gap:8px;margin:15px 0 30px}
+.controls button{padding:7px 15px}
+.controls span{margin-left:auto;font-size:13px;color:var(--dim)}
+.controls output{font:600 12px ui-monospace,monospace;min-width:82px;color:var(--cool);text-align:center}
+.frames{display:flex;align-items:center;gap:3px}
+.frames button{padding-inline:10px}
+.info{border-top:1px solid var(--edge);padding:22px 0 12px;gap:24px}
+a{font-weight:650;color:var(--cool);border-bottom:1px solid #35585f;padding:7px 0}
+.info b{font-family:serif;font-size:20px}
+@media(max-width:760px) and (orientation:portrait){
+header{margin-bottom:15px}svg{width:40px;height:50px}
+nav{width:100%;gap:6px}nav button{flex:1}
+.viewer{grid-template-columns:1fr}.list{position:static;max-height:206px}.list button{min-height:50px}
+aside{border:0;border-top:1px solid var(--edge)}.info{gap:15px}.info b{width:100%}
+.controls span{width:100%;margin:3px 0}.controls{margin-bottom:17px}
+}
+@media(orientation:landscape) and (max-height:540px){
+main{padding:9px max(12px,env(safe-area-inset-left)) 20px}
+header{margin-bottom:8px}header small,header svg{display:none}h1{font-size:25px}
+.viewer{grid-template-columns:minmax(0,1fr) minmax(205px,30%)}
+.note{padding:10px 14px}h2{font-size:20px}video{height:calc(100dvh - 90px)}
+.list button{padding:10px 5px;font-size:14px}
+}
+</style>
+<main>
+<header>
+<div>
+<svg viewBox="0 0 60 78" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4">
+<circle cx="30" cy="39" r="22"/><path d="M30 3l13 36-13 36-13-36zM1 39h15m28 0h15M9 19l7 7m28 26 7 7M9 59l7-7m28-26 7-7"/>
+<path fill="#88ddd9" stroke="none" d="M30 26l6 13-6 13-6-13z"/>
+</svg>
+<div><small>铁誓者 · 突围　/　第一关</small><h1>__PACKAGE__</h1></div>
+</div>
+<nav aria-label="选择演示"><button id="run">整关回放</button><button id="motion">动作拆解</button></nav>
+</header>
+<section class="viewer" aria-label="实机录像">
+<div class="film">
+<video controls playsinline preload="metadata" aria-label="游戏回放"></video>
+<div class="note"><small id="counter"></small><h2></h2><p id="line"></p></div>
+</div>
+<aside aria-label="章节"><div class="list"></div></aside>
+</section>
+<div class="controls">
+<button id="replay">重看本段</button>
+<button id="loop" aria-pressed="false">循环本段</button>
+<button data-speed="0.5">0.5×</button><button data-speed="1">1×</button><button data-speed="1.5">1.5×</button>
+<div class="frames"><button id="previous">上一帧</button><output id="timecode" aria-live="off">00:00.00</output><button id="next">下一帧</button></div>
+<span>引擎内自动回放　·　720p　/　60 帧　·　双声道</span>
+</div>
+<div class="info"><b>打开游戏后选「钟楼断讯 · 实战教学」</b>
+<a href="__PACKAGE__-macOS-arm64.zip" download>Mac 试玩包 ↓</a>
+<a href="__PACKAGE__-Web.zip" download>本地网页版 ↓</a></div>
+<p>Mac 版使用 Apple Silicon 调试运行时，未公证。网页版解压后运行「启动网页版.command」，需要 Python 3。手机适配以横屏触屏仿真为准。</p>
+</main>
+<script>
+const data=__FILMS__;
+const $=sel=>document.querySelector(sel);
+const video=$("video"), list=$(".list");
+let key="run", index=-1, speed=1;
+let loopIndex=-1, tickId;
+const fps=60;
+function setLoop(i){
+ loopIndex=i;
+ $("#loop").setAttribute("aria-pressed",String(i>=0));
+}
+function tick(){
+ const t=video.currentTime;
+ const loop=data[key].cues[loopIndex];
+ if(loop && !video.seeking && !video.paused && t>=loop.end){
+  video.currentTime=loop.begin;
+ }else if(!video.seeking){
+  const n=data[key].cues.filter(c=>c.begin<=t+0.001).length;
+  mark(Math.max(n-1,0));
+  const frame=Math.floor(t*fps+0.001)%fps;
+  $("#timecode").textContent=stamp(t)+"."+String(frame).padStart(2,"0");
+ }
+ cancelAnimationFrame(tickId);
+ if(!video.paused)tickId=requestAnimationFrame(tick);
+}
+function step(delta){
+ if(!Number.isFinite(video.duration))return;
+ video.pause();
+ const i=Math.floor(video.currentTime*fps+0.001)+delta;
+ video.currentTime=Math.max(0,Math.min(video.duration-0.001,(i+0.1)/fps));
+}
+function stamp(s){return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")}
+function setSpeed(n){
+ speed=n;
+ video.playbackRate=speed;
+ document.querySelectorAll("[data-speed]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.speed)===n)));
+}
+function mark(i){
+ if(index===i)return;
+ index=i;
+ const act=data[key].cues[i];
+ $("h2").textContent=act.title;
+ $("#line").textContent=act.description;
+ $("#counter").textContent=(key==="run"?"战地指令":"动作片段")+"　"+String(i+1).padStart(2,"0")+" / "+String(data[key].cues.length).padStart(2,"0");
+ Array.from(list.children).forEach((b,j)=>b.setAttribute("aria-current",String(i===j)));
+ const b=list.children[i];
+ if(b.offsetTop<list.scrollTop || b.offsetTop+b.offsetHeight>list.scrollTop+list.clientHeight)
+  list.scrollTop=b.offsetTop-list.clientHeight/2+b.offsetHeight/2;
+}
+function jump(i){
+ if(loopIndex>=0)setLoop(i);
+ video.currentTime=data[key].cues[i].begin+0.015;
+ mark(i);
+ video.play().catch(()=>{});
+}
+function load(k){
+ setLoop(-1);
+ cancelAnimationFrame(tickId);
+ key=k;index=-1;
+ video.pause();
+ video.poster=data[key].poster;
+ video.src=data[key].src;
+ setSpeed(speed);
+ for(const n of ["run","motion"])$("#"+n).setAttribute("aria-pressed",String(k===n));
+ list.replaceChildren();
+ data[key].cues.forEach((c,i)=>{
+  const b=document.createElement("button");
+  const num=document.createElement("small"), time=document.createElement("time");
+  num.textContent=String(i+1).padStart(2,"0"); time.textContent=stamp(c.begin);
+  b.append(num,document.createTextNode(c.title),time);
+  b.onclick=()=>jump(i);list.append(b);
+ });
+ mark(0);
+}
+$("#replay").onclick=()=>jump(index);
+$("#previous").onclick=()=>step(-1);
+$("#next").onclick=()=>step(1);
+$("#loop").onclick=()=>setLoop(loopIndex<0?index:-1);
+$("#run").onclick=()=>load("run");
+$("#motion").onclick=()=>load("motion");
+document.querySelectorAll("[data-speed]").forEach(b=>b.onclick=()=>setSpeed(Number(b.dataset.speed)));
+video.addEventListener("loadedmetadata",()=>setSpeed(speed));
+for(const e of ["play","pause","seeked","loadeddata"])video.addEventListener(e,tick);
+video.addEventListener("ended",()=>{
+ if(loopIndex>=0)jump(loopIndex);
+});
+video.addEventListener("seeked",()=>{
+ if(loopIndex>=0 && !video.ended && index!==loopIndex)setLoop(index);
+});
+load(key);
+</script>
+</html>

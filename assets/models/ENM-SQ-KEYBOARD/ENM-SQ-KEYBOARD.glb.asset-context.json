@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "f8b547c2-184a-5df5-bb56-1e3919746567",
+  "asset_id": "ENM-SQ-KEYBOARD",
+  "output": "/Users/kl/Documents/类似doom/assets/models/ENM-SQ-KEYBOARD/ENM-SQ-KEYBOARD.glb",
+  "base_revision": "1bcef192-23b3-4ba7-b240-3ebee402f5ed",
+  "input_fingerprint": "e139d129103f019ee9a3aa85b739a0e55bfe4e31e8efd2e27e1445b919875f8d",
+  "asset_origin": "generated",
+  "state_version": 8,
+  "active_operation": null,
+  "binding_id": "1b1769ad-8a14-4bc7-9f79-f837be44ccc8"
+}

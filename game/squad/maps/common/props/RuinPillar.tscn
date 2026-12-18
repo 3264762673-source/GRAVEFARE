@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://game/squad/maps/map01_neon/materials/m01_concrete.tres" id="1_concrete"]
+[ext_resource type="Material" path="res://game/squad/maps/map01_neon/materials/m01_neon_cyan.tres" id="2_neon"]
+
+[sub_resource type="BoxMesh" id="Mesh_base"]
+size = Vector3(2.2, 0.6, 2.2)
+
+[sub_resource type="CylinderMesh" id="Mesh_shaft"]
+top_radius = 0.75
+bottom_radius = 0.85
+height = 5.0
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="Mesh_band"]
+size = Vector3(1.75, 0.14, 1.75)
+
+[sub_resource type="CylinderShape3D" id="Shape_shaft"]
+height = 5.6
+radius = 0.9
+
+[node name="RuinPillar" type="StaticBody3D" unique_id=2143643426]
+
+[node name="Base" type="MeshInstance3D" parent="." unique_id=1276796465 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("Mesh_base")
+surface_material_override/0 = ExtResource("1_concrete")
+
+[node name="Shaft" type="MeshInstance3D" parent="." unique_id=1533716415 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+mesh = SubResource("Mesh_shaft")
+surface_material_override/0 = ExtResource("1_concrete")
+
+[node name="Band" type="MeshInstance3D" parent="." unique_id=14421842 groups=["scene_surface_exempt"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_band")
+surface_material_override/0 = ExtResource("2_neon")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=167141487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+shape = SubResource("Shape_shaft")

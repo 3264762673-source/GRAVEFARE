@@ -1,0 +1,47 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://effects/env/materials/lamp_amber.tres" id="1_lamp"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_stem"]
+top_radius = 0.035
+bottom_radius = 0.035
+height = 0.55
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_shade"]
+top_radius = 0.12
+bottom_radius = 0.32
+height = 0.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_metal"]
+albedo_color = Color(0.13, 0.12, 0.1, 1)
+metallic = 0.7
+roughness = 0.45
+
+[node name="Chandelier" type="Node3D"]
+
+[node name="Stem" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28, 0)
+mesh = SubResource("CylinderMesh_stem")
+surface_material_override/0 = SubResource("StandardMaterial3D_metal")
+
+[node name="LampA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, -0.62, 0)
+mesh = SubResource("CylinderMesh_shade")
+surface_material_override/0 = ExtResource("1_lamp")
+
+[node name="LampB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, -0.62, 0)
+mesh = SubResource("CylinderMesh_shade")
+surface_material_override/0 = ExtResource("1_lamp")
+
+[node name="LampC" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.78, 0.62)
+mesh = SubResource("CylinderMesh_shade")
+surface_material_override/0 = ExtResource("1_lamp")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.72, 0)
+light_color = Color(1, 0.79, 0.46, 1)
+light_energy = 2.1
+omni_range = 7.5
+omni_attenuation = 1.15

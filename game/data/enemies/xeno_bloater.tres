@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"xeno_bloater"
+display_name = "Bloater"
+max_health = 40.0
+wounded_fraction = 0.0
+wounded_time = 0.0
+move_speed = 6.0
+turn_speed = 9.0
+sight_range = 24.0
+sight_fov_degrees = 240.0
+hearing_range = 30.0
+attack_id = &"bloater_burst"
+attack_damage = 40.0
+attack_range = 1.5
+attack_windup = 0.8
+attack_recover = 0.2
+attack_cooldown = 1.0
+token_kind = &"melee"
+lunge_enabled = false
+lunge_damage = 0.0
+stagger_time = 0.35
+close_kill_heal = 0.0
+ammo_drop_chance = 0.0
+killer_rule = "The Bloater rushes to within 2 m of you, swells red for 0.8 s and explodes (3.5 m radius, 40 damage, can't be blocked); the blast also hurts nearby xenos."
+killer_advice = "Shoot it from afar while it charges (only 40 health; it blows up where it drops); when the red light flares, press Space to dodge out of the blast — blocking won't help. Detonating it inside a pack of xenos pays off."

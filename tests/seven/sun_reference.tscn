@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://tests/seven/sun_clay.gdshader" id="1_probe"]
+
+[ext_resource type="Shader" path="res://tests/seven/sun_section.gdshader" id="2_section"]
+
+[sub_resource type="ShaderMaterial" id="Section"]
+shader = ExtResource("2_section")
+
+[sub_resource type="ShaderMaterial" id="Clay"]
+shader = ExtResource("1_probe")
+shader_parameter/surface = 6
+
+[sub_resource type="ShaderMaterial" id="Brushed"]
+shader = ExtResource("1_probe")
+shader_parameter/surface = 5
+
+[sub_resource type="ShaderMaterial" id="Fired"]
+shader = ExtResource("1_probe")
+shader_parameter/surface = 4
+
+[sub_resource type="BoxMesh" id="Block"]
+size = Vector3(0.67, 0.67, 0.67)
+
+[sub_resource type="SphereMesh" id="Orb"]
+radius = 0.37
+height = 0.74
+radial_segments = 48
+rings = 24
+
+[node name="WestWindowSurvey" type="Node3D"]
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(28.5, 1.61, 43.5)
+cull_mask = 1048573
+near = 0.05
+fov = 74.0
+
+[node name="Standards" type="Node3D" parent="."]
+visible = false
+
+[node name="Grey" type="MeshInstance3D" parent="Standards"]
+position = Vector3(29.09, 0.357, 33.7332)
+rotation = Vector3(0, -0.22, 0)
+mesh = SubResource("Block")
+material_override = SubResource("Clay")
+cast_shadow = 0
+
+[node name="Metal" type="MeshInstance3D" parent="Standards"]
+position = Vector3(30, 0.392, 33.26)
+mesh = SubResource("Orb")
+material_override = SubResource("Brushed")
+cast_shadow = 0
+
+[node name="Porcelain" type="MeshInstance3D" parent="Standards"]
+position = Vector3(30.91, 0.392, 32.7868)
+mesh = SubResource("Orb")
+material_override = SubResource("Fired")
+cast_shadow = 0
+
+[node name="Plan" type="SubViewport" parent="."]
+disable_3d = true
+size = Vector2i(520, 520)
+render_target_update_mode = 0
+
+[node name="Sample" type="ColorRect" parent="Plan"]
+material = SubResource("Section")
+offset_right = 520.0
+offset_bottom = 520.0
+mouse_filter = 2

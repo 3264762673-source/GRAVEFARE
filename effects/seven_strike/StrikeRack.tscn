@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/seven_strike/rack.gd" id="1_rack"]
+[ext_resource type="PackedScene" path="res://effects/seven_strike/Seat.tscn" id="2_seat"]
+[ext_resource type="Shader" path="res://effects/seven_strike/graze.gdshader" id="3_graze"]
+
+[sub_resource type="ShaderMaterial" id="Rim"]
+resource_local_to_scene = true
+shader = ExtResource("3_graze")
+
+[sub_resource type="QuadMesh" id="Pool"]
+size = Vector2(1.28, 0.92)
+
+[node name="StrikeRack" type="Node3D"]
+process_mode = 1
+process_priority = 90
+script = ExtResource("1_rack")
+
+[node name="Receivers" type="Node3D" parent="."]
+
+[node name="Seat1" parent="Receivers" instance=ExtResource("2_seat")]
+
+[node name="Seat2" parent="Receivers" instance=ExtResource("2_seat")]
+
+[node name="Seat3" parent="Receivers" instance=ExtResource("2_seat")]
+
+[node name="Seat4" parent="Receivers" instance=ExtResource("2_seat")]
+
+[node name="Seat5" parent="Receivers" instance=ExtResource("2_seat")]
+
+[node name="Seat6" parent="Receivers" instance=ExtResource("2_seat")]
+
+[node name="Seat7" parent="Receivers" instance=ExtResource("2_seat")]
+
+[node name="Seat8" parent="Receivers" instance=ExtResource("2_seat")]
+
+[node name="Graze" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Pool")
+material_override = SubResource("Rim")
+
+[node name="Primer" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Pool")

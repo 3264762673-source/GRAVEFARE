@@ -1,0 +1,25 @@
+[gd_resource type="ArrayMesh" format=4]
+
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_ashlar_wall.tres" id="1_6djju"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_stone_trim.tres" id="2_661dk"]
+
+[resource]
+_surfaces = [{
+"aabb": AABB(-1.5, 0, 0, 3, 1.8, 0.02),
+"attribute_data": PackedByteArray("AACAvwAAAAAAAIA/AAAAAAAAgD8AAAAAAACAvwAAAAAAAIA/AAAAAAAAgL8AAAAAAACAvw10WjwAAIA/DXRaPAAAgD8NdFo8AACAvw10WjwAAIC/DXRaPAAAgD8NdFo8"),
+"format": 34359738391,
+"material": ExtResource("1_6djju"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 12,
+"vertex_data": PackedByteArray("AADAvwAAAAAAAAAAAADAPwAAAAAAAAAAAADAP2Zm5j8AAAAAAADAvwAAAAAAAAAAAADAP2Zm5j8AAAAAAADAv2Zm5j8AAAAAAADAvwAAAAAK16M8AADAP2Zm5j8K16M8AADAPwAAAAAK16M8AADAvwAAAAAK16M8AADAv2Zm5j8K16M8AADAP2Zm5j8K16M8/////////7//////////v/////////+//////////7//////////v/////////+//3//f////z//f/9/////P/9//3////8//3//f////z//f/9/////P/9//3////8/")
+}, {
+"aabb": AABB(-1.5, 0, -0.14, 3, 1.8, 0.14),
+"attribute_data": PackedByteArray("DXRav5DCdb0NdFo/kMJ1vQ10Wj+QwnW9DXRav5DCdb0NdFo/kMJ1vQ10Wr+QwnW9DXRav5DCdb0NdFo/kMJ1vQ10Wj8AAAAADXRav5DCdb0NdFo/AAAAAA10Wr8AAAAADXRav5DCdb0NdFo/AAAAAA10Wj+QwnW9DXRav5DCdb0NdFq/AAAAAA10Wj8AAAAADXRav4mICL0NdFo/iYgIvQ10Wj+JiAi9DXRav4mICL0NdFo/iYgIvQ10Wr+JiAi9DXRav4mICL0NdFo/iYgIvQ10Wj8AAAAADXRav4mICL0NdFo/AAAAAA10Wr8AAAAADXRav4mICL0NdFo/AAAAAA10Wj+JiAi9DXRav4mICL0NdFq/AAAAAA10Wj8AAAAAAACAv4wlv70NdFq/jCW/vQ10Wr+MJb+9AACAv4wlv70NdFq/jCW/vQAAgL+MJb+9AACAv4wlv70NdFq/jCW/vQ10Wr8AAAAAAACAv4wlv70NdFq/AAAAAAAAgL8AAAAAAACAv4wlv70AAIC/jCW/vQAAgL8AAAAAAACAv4wlv70AAIC/AAAAAAAAgL8AAAAADXRav4wlv70NdFq/AAAAAA10Wr+MJb+9DXRav4wlv70NdFq/AAAAAA10Wr8AAAAADXRaP4wlv70AAIA/jCW/vQAAgD+MJb+9DXRaP4wlv70AAIA/jCW/vQ10Wj+MJb+9DXRaP4wlv70AAIA/jCW/vQAAgD8AAAAADXRaP4wlv70AAIA/AAAAAA10Wj8AAAAADXRaP4wlv70NdFo/jCW/vQ10Wj8AAAAADXRaP4wlv70NdFo/AAAAAA10Wj8AAAAAAACAP4wlv70AAIA/AAAAAAAAgD+MJb+9AACAP4wlv70AAIA/AAAAAAAAgD8AAAAA"),
+"format": 34359738391,
+"material": ExtResource("2_661dk"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 84,
+"vertex_data": PackedByteArray("Ctejv6RwvT/sUbi9CtejP6RwvT/sUbi9CtejPylczz/sUbi9Ctejv6RwvT/sUbi9CtejPylczz/sUbi9Ctejvylczz/sUbi9Ctejvylczz/sUbi9CtejPylczz/sUbi9CtejPylczz8AAAAACtejvylczz/sUbi9CtejPylczz8AAAAACtejvylczz8AAAAACtejv6RwvT/sUbi9CtejP6RwvT8AAAAACtejP6RwvT/sUbi9Ctejv6RwvT/sUbi9Ctejv6RwvT8AAAAACtejP6RwvT8AAAAACtejvwAAAADNzEy9CtejPwAAAADNzEy9CtejPwrXoz3NzEy9CtejvwAAAADNzEy9CtejPwrXoz3NzEy9CtejvwrXoz3NzEy9CtejvwrXoz3NzEy9CtejPwrXoz3NzEy9CtejPwrXoz0AAAAACtejvwrXoz3NzEy9CtejPwrXoz0AAAAACtejvwrXoz0AAAAACtejvwAAAADNzEy9CtejPwAAAAAAAAAACtejPwAAAADNzEy9CtejvwAAAADNzEy9CtejvwAAAAAAAAAACtejPwAAAAAAAAAAAADAvwAAAAApXA++CtejvwAAAAApXA++Ctejv2Zm5j8pXA++AADAvwAAAAApXA++Ctejv2Zm5j8pXA++AADAv2Zm5j8pXA++AADAv2Zm5j8pXA++Ctejv2Zm5j8pXA++Ctejv2Zm5j8AAAAAAADAv2Zm5j8pXA++Ctejv2Zm5j8AAAAAAADAv2Zm5j8AAAAAAADAvwAAAAApXA++AADAv2Zm5j8pXA++AADAv2Zm5j8AAAAAAADAvwAAAAApXA++AADAv2Zm5j8AAAAAAADAvwAAAAAAAAAACtejvwAAAAApXA++Ctejv2Zm5j8AAAAACtejv2Zm5j8pXA++CtejvwAAAAApXA++CtejvwAAAAAAAAAACtejv2Zm5j8AAAAACtejPwAAAAApXA++AADAPwAAAAApXA++AADAP2Zm5j8pXA++CtejPwAAAAApXA++AADAP2Zm5j8pXA++CtejP2Zm5j8pXA++CtejP2Zm5j8pXA++AADAP2Zm5j8pXA++AADAP2Zm5j8AAAAACtejP2Zm5j8pXA++AADAP2Zm5j8AAAAACtejP2Zm5j8AAAAACtejPwAAAAApXA++CtejP2Zm5j8pXA++CtejP2Zm5j8AAAAACtejPwAAAAApXA++CtejP2Zm5j8AAAAACtejPwAAAAAAAAAAAADAPwAAAAApXA++AADAP2Zm5j8AAAAAAADAP2Zm5j8pXA++AADAPwAAAAApXA++AADAPwAAAAAAAAAAAADAP2Zm5j8AAAAA/////////7//////////v/////////+//////////7//////////v/////////+//3///////7//f///////v/9///////+//3///////7//f///////v/9///////+//38AAP///z//fwAA////P/9/AAD///8//38AAP///z//fwAA////P/9/AAD///8//////////7//////////v/////////+//////////7//////////v/////////+//3///////7//f///////v/9///////+//3///////7//f///////v/9///////+//38AAP///z//fwAA////P/9/AAD///8//38AAP///z//fwAA////P/9/AAD///8//////////7//////////v/////////+//////////7//////////v/////////+//3///////7//f///////v/9///////+//3///////7//f///////v/9///////+/AAD/f////78AAP9/////vwAA/3////+/AAD/f////78AAP9/////vwAA/3////+/////f////7////9/////v////3////+/////f////7////9/////v////3////+//////////7//////////v/////////+//////////7//////////v/////////+//3///////7//f///////v/9///////+//3///////7//f///////v/9///////+/AAD/f////78AAP9/////vwAA/3////+/AAD/f////78AAP9/////vwAA/3////+/////f////7////9/////v////3////+/////f////7////9/////v////3////+/")
+}]

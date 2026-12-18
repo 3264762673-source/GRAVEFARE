@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"xeno_spitter"
+display_name = "Spitter"
+max_health = 80.0
+wounded_fraction = 0.0
+wounded_time = 0.0
+move_speed = 3.5
+turn_speed = 8.0
+sight_range = 28.0
+sight_fov_degrees = 220.0
+hearing_range = 30.0
+attack_id = &"acid_spit"
+attack_damage = 12.0
+attack_range = 14.0
+attack_windup = 0.45
+attack_recover = 0.25
+attack_cooldown = 0.5
+token_kind = &"ranged"
+lunge_enabled = false
+lunge_damage = 0.0
+stagger_time = 0.45
+close_kill_heal = 0.0
+ammo_drop_chance = 0.0
+killer_rule = "The Spitter hangs back 8–14 m and spits green acid (12 damage per glob, armour first) and retreats as you approach; the acid leaves a puddle that hurts while you stand in it."
+killer_advice = "Strafe away when you see the green charge; if you can't, hold Q to block (only 20% damage). Pick off distant spitters with the Iron Oath Heavy Rifle first, or rush in with the Rift-Toothed Chainblade — it backs off slower than you run."

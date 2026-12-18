@@ -1,0 +1,603 @@
+[gd_scene load_steps=143 format=3]
+
+[ext_resource type="Script" path="res://audio/enemies/enemy_voices.gd" id="1_enemy_voices"]
+[ext_resource type="Script" path="res://audio/ambience/ambience_sound.gd" id="2_ambience_sou"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/idle_01.wav" id="3_idle_01"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/idle_02.wav" id="4_idle_02"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/idle_03.wav" id="5_idle_03"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/idle_04.wav" id="6_idle_04"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/alert_01.wav" id="7_alert_01"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/alert_02.wav" id="8_alert_02"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/alert_03.wav" id="9_alert_03"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/windup_01.wav" id="10_windup_01"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/windup_02.wav" id="11_windup_02"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/windup_03.wav" id="12_windup_03"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/hurt_01.wav" id="13_hurt_01"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/hurt_02.wav" id="14_hurt_02"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/hurt_03.wav" id="15_hurt_03"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/hurt_04.wav" id="16_hurt_04"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/death_01.wav" id="17_death_01"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/death_02.wav" id="18_death_02"]
+[ext_resource type="AudioStream" path="res://audio/enemies/scroller/death_03.wav" id="19_death_03"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/windup_01.wav" id="20_windup_01"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/windup_02.wav" id="21_windup_02"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/windup_03.wav" id="22_windup_03"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/angry_01.wav" id="23_angry_01"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/angry_02.wav" id="24_angry_02"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/angry_03.wav" id="25_angry_03"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/bolt_fire_01.wav" id="26_bolt_fire_01"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/bolt_fire_02.wav" id="27_bolt_fire_02"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/bolt_fire_03.wav" id="28_bolt_fire_03"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/hurt_01.wav" id="29_hurt_01"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/hurt_02.wav" id="30_hurt_02"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/hurt_03.wav" id="31_hurt_03"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/death_01.wav" id="32_death_01"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/death_02.wav" id="33_death_02"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/keyboard_broken_01.wav" id="34_keyboard_bro"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/keyboard_broken_02.wav" id="35_keyboard_bro"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/roar_01.wav" id="36_roar_01"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/roar_02.wav" id="37_roar_02"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/roar_03.wav" id="38_roar_03"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/roar_04.wav" id="39_roar_04"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/charge_windup_01.wav" id="40_charge_windu"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/charge_windup_02.wav" id="41_charge_windu"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/charge_windup_03.wav" id="42_charge_windu"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/heavy_step_01.wav" id="43_heavy_step_0"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/heavy_step_02.wav" id="44_heavy_step_0"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/heavy_step_03.wav" id="45_heavy_step_0"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/heavy_step_04.wav" id="46_heavy_step_0"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/wall_impact_01.wav" id="47_wall_impact_"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/wall_impact_02.wav" id="48_wall_impact_"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/wall_impact_03.wav" id="49_wall_impact_"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/hurt_01.wav" id="50_hurt_01"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/hurt_02.wav" id="51_hurt_02"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/pack_broken_01.wav" id="52_pack_broken_"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/death_01.wav" id="53_death_01"]
+[ext_resource type="AudioStream" path="res://audio/enemies/colossus/death_02.wav" id="54_death_02"]
+[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/loops/bolt_fly_loop.wav" id="55_bolt_fly_loo"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/xeno/alert_01.wav" id="100_v2_xeno_alert"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/xeno/alert_02.wav" id="101_v2_xeno_alert"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/xeno/windup_01.wav" id="102_v2_xeno_windup"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/xeno/windup_02.wav" id="103_v2_xeno_windup"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/xeno/hurt_01.wav" id="104_v2_xeno_hurt"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/xeno/hurt_02.wav" id="105_v2_xeno_hurt"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/xeno/death_01.wav" id="106_v2_xeno_death"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/xeno/death_02.wav" id="107_v2_xeno_death"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/xeno/death_03.wav" id="108_v2_xeno_death"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/xeno/idle_01.wav" id="109_v2_xeno_idle"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/brute/roar_01.wav" id="110_v2_brute_roar"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/brute/roar_02.wav" id="111_v2_brute_roar"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/brute/windup_01.wav" id="112_v2_brute_windup"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/brute/windup_02.wav" id="113_v2_brute_windup"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/brute/hurt_01.wav" id="114_v2_brute_hurt"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/brute/death_01.wav" id="115_v2_brute_death"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/brute/death_02.wav" id="116_v2_brute_death"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/brute/heavy_step_01.wav" id="117_v2_brute_heavy_step"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/spitter/windup_01.wav" id="118_v2_spitter_windup"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/spitter/windup_02.wav" id="119_v2_spitter_windup"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/spitter/hurt_01.wav" id="120_v2_spitter_hurt"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/spitter/death_01.wav" id="121_v2_spitter_death"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/spitter/death_02.wav" id="122_v2_spitter_death"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/bloater/swell_01.wav" id="123_v2_bloater_swell"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/bloater/swell_02.wav" id="124_v2_bloater_swell"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/bloater/hurt_01.wav" id="125_v2_bloater_hurt"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/winged/alert_01.wav" id="126_v2_winged_alert"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/winged/alert_02.wav" id="127_v2_winged_alert"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/winged/dive_01.wav" id="128_v2_winged_dive"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/winged/dive_02.wav" id="129_v2_winged_dive"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/winged/grounded_01.wav" id="130_v2_winged_grounded"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/winged/death_01.wav" id="131_v2_winged_death"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/winged/death_02.wav" id="132_v2_winged_death"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/witch/cast_01.wav" id="133_v2_witch_cast"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/witch/cast_02.wav" id="134_v2_witch_cast"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/witch/scream_01.wav" id="135_v2_witch_scream"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/witch/scream_02.wav" id="136_v2_witch_scream"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/witch/nova_01.wav" id="137_v2_witch_nova"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/witch/teleport_01.wav" id="138_v2_witch_teleport"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/witch/kneel_01.wav" id="139_v2_witch_kneel"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/witch/dissolve_01.wav" id="140_v2_witch_dissolve"]
+[ext_resource type="AudioStream" path="res://audio/v2/enemies/witch/hurt_01.wav" id="141_v2_witch_hurt"]
+
+[sub_resource type="Resource" id="scroller_idle"]
+script = ExtResource("2_ambience_sou")
+id = &"idle"
+streams = Array[AudioStream]([ExtResource("3_idle_01"), ExtResource("4_idle_02"), ExtResource("5_idle_03"), ExtResource("6_idle_04")])
+volume_db = -9.0
+pitch_semitones = 0.6
+min_interval_ms = 1500
+note = "闲置：手机提示音与含糊电子呢喃（随机间隔，只在玩家附近）"
+
+[sub_resource type="Resource" id="scroller_alert"]
+script = ExtResource("2_ambience_sou")
+id = &"alert"
+streams = Array[AudioStream]([ExtResource("7_alert_01"), ExtResource("8_alert_02"), ExtResource("9_alert_03")])
+volume_db = -3.0
+pitch_semitones = 0.4
+min_interval_ms = 600
+note = "发现玩家（idle→chase）：失真“已读”提示音"
+
+[sub_resource type="Resource" id="scroller_windup"]
+script = ExtResource("2_ambience_sou")
+id = &"windup"
+streams = Array[AudioStream]([ExtResource("10_windup_01"), ExtResource("11_windup_02"), ExtResource("12_windup_03")])
+volume_db = -2.0
+pitch_semitones = 0.3
+min_interval_ms = 120
+note = "攻击前摇 windup／猛扑 lunge（与乱码变红同步）"
+
+[sub_resource type="Resource" id="scroller_hurt"]
+script = ExtResource("2_ambience_sou")
+id = &"hurt"
+streams = Array[AudioStream]([ExtResource("13_hurt_01"), ExtResource("14_hurt_02"), ExtResource("15_hurt_03"), ExtResource("16_hurt_04")])
+volume_db = -4.0
+pitch_semitones = 0.8
+min_interval_ms = 250
+note = "受击 stagger／重伤 executable"
+
+[sub_resource type="Resource" id="scroller_death"]
+script = ExtResource("2_ambience_sou")
+id = &"death"
+streams = Array[AudioStream]([ExtResource("17_death_01"), ExtResource("18_death_02"), ExtResource("19_death_03")])
+volume_db = -2.0
+pitch_semitones = 0.6
+min_interval_ms = 0
+note = "死亡（enemy_killed／dead）"
+
+[sub_resource type="Resource" id="keyboard_windup"]
+script = ExtResource("2_ambience_sou")
+id = &"windup"
+streams = Array[AudioStream]([ExtResource("20_windup_01"), ExtResource("21_windup_02"), ExtResource("22_windup_03")])
+volume_db = -2.0
+pitch_semitones = 0.3
+min_interval_ms = 150
+note = "远程攻击前摇 0.6 秒：疯狂敲键盘"
+
+[sub_resource type="Resource" id="keyboard_angry"]
+script = ExtResource("2_ambience_sou")
+id = &"angry"
+streams = Array[AudioStream]([ExtResource("23_angry_01"), ExtResource("24_angry_02"), ExtResource("25_angry_03")])
+volume_db = -4.0
+pitch_semitones = 0.5
+min_interval_ms = 900
+note = "发现玩家／重伤：愤怒的电子噪音"
+
+[sub_resource type="Resource" id="keyboard_bolt_fire"]
+script = ExtResource("2_ambience_sou")
+id = &"bolt_fire"
+streams = Array[AudioStream]([ExtResource("26_bolt_fire_01"), ExtResource("27_bolt_fire_02"), ExtResource("28_bolt_fire_03")])
+volume_db = -4.0
+pitch_semitones = 0.5
+min_interval_ms = 120
+note = "乱码弹发射（enemy_attack，非 smash）"
+
+[sub_resource type="Resource" id="keyboard_hurt"]
+script = ExtResource("2_ambience_sou")
+id = &"hurt"
+streams = Array[AudioStream]([ExtResource("29_hurt_01"), ExtResource("30_hurt_02"), ExtResource("31_hurt_03")])
+volume_db = -4.0
+pitch_semitones = 0.8
+min_interval_ms = 250
+note = "受击"
+
+[sub_resource type="Resource" id="keyboard_death"]
+script = ExtResource("2_ambience_sou")
+id = &"death"
+streams = Array[AudioStream]([ExtResource("32_death_01"), ExtResource("33_death_02")])
+volume_db = -2.0
+pitch_semitones = 0.5
+min_interval_ms = 0
+note = "死亡"
+
+[sub_resource type="Resource" id="keyboard_keyboard_broken"]
+script = ExtResource("2_ambience_sou")
+id = &"keyboard_broken"
+streams = Array[AudioStream]([ExtResource("34_keyboard_bro"), ExtResource("35_keyboard_bro")])
+volume_db = -2.0
+pitch_semitones = 0.4
+min_interval_ms = 0
+note = "enemy_cue keyboard_broken"
+
+[sub_resource type="Resource" id="colossus_roar"]
+script = ExtResource("2_ambience_sou")
+id = &"roar"
+streams = Array[AudioStream]([ExtResource("36_roar_01"), ExtResource("37_roar_02"), ExtResource("38_roar_03"), ExtResource("39_roar_04")])
+volume_db = -1.0
+pitch_semitones = 0.4
+min_interval_ms = 2500
+note = "发现玩家／重伤：拨号音式低吼"
+
+[sub_resource type="Resource" id="colossus_charge_windup"]
+script = ExtResource("2_ambience_sou")
+id = &"charge_windup"
+streams = Array[AudioStream]([ExtResource("40_charge_windu"), ExtResource("41_charge_windu"), ExtResource("42_charge_windu")])
+volume_db = 0.0
+pitch_semitones = 0.0
+min_interval_ms = 300
+note = "蓄力冲锋前摇 1.0 秒（与 LOADING 闪烁同步）"
+
+[sub_resource type="Resource" id="colossus_heavy_step"]
+script = ExtResource("2_ambience_sou")
+id = &"heavy_step"
+streams = Array[AudioStream]([ExtResource("43_heavy_step_0"), ExtResource("44_heavy_step_0"), ExtResource("45_heavy_step_0"), ExtResource("46_heavy_step_0")])
+volume_db = -5.0
+pitch_semitones = 0.6
+min_interval_ms = 180
+note = "enemy_cue heavy_step：沉重脚步"
+
+[sub_resource type="Resource" id="colossus_wall_impact"]
+script = ExtResource("2_ambience_sou")
+id = &"wall_impact"
+streams = Array[AudioStream]([ExtResource("47_wall_impact_"), ExtResource("48_wall_impact_"), ExtResource("49_wall_impact_")])
+volume_db = 0.0
+pitch_semitones = 0.4
+min_interval_ms = 300
+note = "enemy_cue wall_impact：撞墙巨响"
+
+[sub_resource type="Resource" id="colossus_hurt"]
+script = ExtResource("2_ambience_sou")
+id = &"hurt"
+streams = Array[AudioStream]([ExtResource("50_hurt_01"), ExtResource("51_hurt_02")])
+volume_db = -3.0
+pitch_semitones = 0.6
+min_interval_ms = 600
+note = "受击短吼"
+
+[sub_resource type="Resource" id="colossus_pack_broken"]
+script = ExtResource("2_ambience_sou")
+id = &"pack_broken"
+streams = Array[AudioStream]([ExtResource("52_pack_broken_")])
+volume_db = -1.0
+pitch_semitones = 0.3
+min_interval_ms = 0
+note = "enemy_cue pack_broken：服务器包被打掉"
+
+[sub_resource type="Resource" id="colossus_death"]
+script = ExtResource("2_ambience_sou")
+id = &"death"
+streams = Array[AudioStream]([ExtResource("53_death_01"), ExtResource("54_death_02")])
+volume_db = 0.0
+pitch_semitones = 0.3
+min_interval_ms = 0
+note = "死亡：屏幕爆裂"
+
+[sub_resource type="Resource" id="keyboard_bolt_loop"]
+script = ExtResource("2_ambience_sou")
+id = &"bolt_loop"
+streams = Array[AudioStream]([ExtResource("55_bolt_fly_loo")])
+volume_db = -10.0
+pitch_semitones = 1.0
+note = "乱码弹飞行循环：跟随弹体（start_bolt_loop）或沿瞄准方向按 bolt_speed 估计"
+
+[sub_resource type="Resource" id="v2_xeno_alert"]
+script = ExtResource("2_ambience_sou")
+id = &"alert"
+streams = Array[AudioStream]([ExtResource("100_v2_xeno_alert"), ExtResource("101_v2_xeno_alert")])
+volume_db = -4.0
+pitch_semitones = 0.8
+min_interval_ms = 0
+note = "V2 小异种发现玩家（首次追击）：昆虫尖啸＋颚咔哒"
+
+[sub_resource type="Resource" id="v2_xeno_windup"]
+script = ExtResource("2_ambience_sou")
+id = &"windup"
+streams = Array[AudioStream]([ExtResource("102_v2_xeno_windup"), ExtResource("103_v2_xeno_windup")])
+volume_db = -3.0
+pitch_semitones = 0.7
+min_interval_ms = 100
+note = "V2 小异种扑咬前摇 windup/lunge：嘶吼"
+
+[sub_resource type="Resource" id="v2_xeno_hurt"]
+script = ExtResource("2_ambience_sou")
+id = &"hurt"
+streams = Array[AudioStream]([ExtResource("104_v2_xeno_hurt"), ExtResource("105_v2_xeno_hurt")])
+volume_db = -6.0
+pitch_semitones = 0.8
+min_interval_ms = 120
+note = "V2 小异种受击硬直 stagger／可处决"
+
+[sub_resource type="Resource" id="v2_xeno_death"]
+script = ExtResource("2_ambience_sou")
+id = &"death"
+streams = Array[AudioStream]([ExtResource("106_v2_xeno_death"), ExtResource("107_v2_xeno_death"), ExtResource("108_v2_xeno_death")])
+volume_db = -4.0
+pitch_semitones = 0.8
+min_interval_ms = 60
+note = "V2 小异种死亡：尖啸转湿漉咕噜"
+
+[sub_resource type="Resource" id="v2_xeno_idle"]
+script = ExtResource("2_ambience_sou")
+id = &"idle"
+streams = Array[AudioStream]([ExtResource("109_v2_xeno_idle")])
+volume_db = -12.0
+pitch_semitones = 0.8
+min_interval_ms = 1500
+note = "V2 小异种闲置（只在玩家附近）：低声咔哒"
+
+[sub_resource type="Resource" id="v2_brute_roar"]
+script = ExtResource("2_ambience_sou")
+id = &"roar"
+streams = Array[AudioStream]([ExtResource("110_v2_brute_roar"), ExtResource("111_v2_brute_roar")])
+volume_db = -1.0
+pitch_semitones = 0.5
+min_interval_ms = 700
+note = "V2 巨兽咆哮：发现玩家、冲撞 charge、可处决（Boss 低 3 半音）"
+
+[sub_resource type="Resource" id="v2_brute_windup"]
+script = ExtResource("2_ambience_sou")
+id = &"windup"
+streams = Array[AudioStream]([ExtResource("112_v2_brute_windup"), ExtResource("113_v2_brute_windup")])
+volume_db = -2.0
+pitch_semitones = 0.5
+min_interval_ms = 200
+note = "V2 巨兽重击前摇：combo/sweep/charge_windup/slam"
+
+[sub_resource type="Resource" id="v2_brute_hurt"]
+script = ExtResource("2_ambience_sou")
+id = &"hurt"
+streams = Array[AudioStream]([ExtResource("114_v2_brute_hurt")])
+volume_db = -4.0
+pitch_semitones = 0.5
+min_interval_ms = 250
+note = "V2 巨兽受击"
+
+[sub_resource type="Resource" id="v2_brute_death"]
+script = ExtResource("2_ambience_sou")
+id = &"death"
+streams = Array[AudioStream]([ExtResource("115_v2_brute_death"), ExtResource("116_v2_brute_death")])
+volume_db = -1.0
+pitch_semitones = 0.4
+min_interval_ms = 200
+note = "V2 巨兽死亡：低沉咆哮倒地"
+
+[sub_resource type="Resource" id="v2_brute_heavy_step"]
+script = ExtResource("2_ambience_sou")
+id = &"heavy_step"
+streams = Array[AudioStream]([ExtResource("117_v2_brute_heavy_step")])
+volume_db = -7.0
+pitch_semitones = 0.6
+min_interval_ms = 0
+note = "V2 巨兽脚步：巨兽无脚步 cue，按位移每 2.4 m（Boss 2.9 m）一次"
+
+[sub_resource type="Resource" id="v2_spitter_windup"]
+script = ExtResource("2_ambience_sou")
+id = &"windup"
+streams = Array[AudioStream]([ExtResource("118_v2_spitter_windup"), ExtResource("119_v2_spitter_windup")])
+volume_db = -3.0
+pitch_semitones = 0.6
+min_interval_ms = 150
+note = "V2 吐酸者喉咙咕噜（吐酸前摇）"
+
+[sub_resource type="Resource" id="v2_spitter_hurt"]
+script = ExtResource("2_ambience_sou")
+id = &"hurt"
+streams = Array[AudioStream]([ExtResource("120_v2_spitter_hurt")])
+volume_db = -5.0
+pitch_semitones = 0.6
+min_interval_ms = 150
+note = "V2 吐酸者受击"
+
+[sub_resource type="Resource" id="v2_spitter_death"]
+script = ExtResource("2_ambience_sou")
+id = &"death"
+streams = Array[AudioStream]([ExtResource("121_v2_spitter_death"), ExtResource("122_v2_spitter_death")])
+volume_db = -3.0
+pitch_semitones = 0.6
+min_interval_ms = 80
+note = "V2 吐酸者死亡：湿漉嘶声＋酸液"
+
+[sub_resource type="Resource" id="v2_bloater_swell"]
+script = ExtResource("2_ambience_sou")
+id = &"swell"
+streams = Array[AudioStream]([ExtResource("123_v2_bloater_swell"), ExtResource("124_v2_bloater_swell")])
+volume_db = -2.0
+pitch_semitones = 0.4
+min_interval_ms = 150
+note = "V2 爆囊膨胀嘶声（cue bloater_swell）；爆炸沿用 explosion"
+
+[sub_resource type="Resource" id="v2_bloater_hurt"]
+script = ExtResource("2_ambience_sou")
+id = &"hurt"
+streams = Array[AudioStream]([ExtResource("125_v2_bloater_hurt")])
+volume_db = -5.0
+pitch_semitones = 0.6
+min_interval_ms = 150
+note = "V2 爆囊受击：湿响"
+
+[sub_resource type="Resource" id="v2_winged_alert"]
+script = ExtResource("2_ambience_sou")
+id = &"alert"
+streams = Array[AudioStream]([ExtResource("126_v2_winged_alert"), ExtResource("127_v2_winged_alert")])
+volume_db = -4.0
+pitch_semitones = 0.7
+min_interval_ms = 400
+note = "V2 飞异种盘旋尖啸（首次追击）"
+
+[sub_resource type="Resource" id="v2_winged_dive"]
+script = ExtResource("2_ambience_sou")
+id = &"dive"
+streams = Array[AudioStream]([ExtResource("128_v2_winged_dive"), ExtResource("129_v2_winged_dive")])
+volume_db = -2.0
+pitch_semitones = 0.5
+min_interval_ms = 150
+note = "V2 飞异种俯冲尖叫（windup/lunge，蓝光俯冲）"
+
+[sub_resource type="Resource" id="v2_winged_grounded"]
+script = ExtResource("2_ambience_sou")
+id = &"grounded"
+streams = Array[AudioStream]([ExtResource("130_v2_winged_grounded")])
+volume_db = -4.0
+pitch_semitones = 0.5
+min_interval_ms = 200
+note = "V2 飞异种被击落（cue winged_grounded／可处决）"
+
+[sub_resource type="Resource" id="v2_winged_death"]
+script = ExtResource("2_ambience_sou")
+id = &"death"
+streams = Array[AudioStream]([ExtResource("131_v2_winged_death"), ExtResource("132_v2_winged_death")])
+volume_db = -3.0
+pitch_semitones = 0.7
+min_interval_ms = 80
+note = "V2 飞异种死亡"
+
+[sub_resource type="Resource" id="v2_witch_cast"]
+script = ExtResource("2_ambience_sou")
+id = &"cast"
+streams = Array[AudioStream]([ExtResource("133_v2_witch_cast"), ExtResource("134_v2_witch_cast")])
+volume_db = -4.0
+pitch_semitones = 0.4
+min_interval_ms = 300
+note = "V2 女巫施法耳语：volley/spear/summon"
+
+[sub_resource type="Resource" id="v2_witch_scream"]
+script = ExtResource("2_ambience_sou")
+id = &"scream"
+streams = Array[AudioStream]([ExtResource("135_v2_witch_scream"), ExtResource("136_v2_witch_scream")])
+volume_db = 0.0
+pitch_semitones = 0.3
+min_interval_ms = 400
+note = "V2 女巫尖叫：cue witch_scream（阶段处决后）"
+
+[sub_resource type="Resource" id="v2_witch_nova"]
+script = ExtResource("2_ambience_sou")
+id = &"nova"
+streams = Array[AudioStream]([ExtResource("137_v2_witch_nova")])
+volume_db = -1.0
+pitch_semitones = 0.3
+min_interval_ms = 300
+note = "V2 女巫新星爆：cue witch_nova"
+
+[sub_resource type="Resource" id="v2_witch_teleport"]
+script = ExtResource("2_ambience_sou")
+id = &"teleport"
+streams = Array[AudioStream]([ExtResource("138_v2_witch_teleport")])
+volume_db = -4.0
+pitch_semitones = 0.4
+min_interval_ms = 250
+note = "V2 女巫传送：cue witch_teleport_warn / witch_teleport_in"
+
+[sub_resource type="Resource" id="v2_witch_kneel"]
+script = ExtResource("2_ambience_sou")
+id = &"kneel"
+streams = Array[AudioStream]([ExtResource("139_v2_witch_kneel")])
+volume_db = -3.0
+pitch_semitones = 0.2
+min_interval_ms = 500
+note = "V2 女巫跪地：cue witch_kneel"
+
+[sub_resource type="Resource" id="v2_witch_dissolve"]
+script = ExtResource("2_ambience_sou")
+id = &"dissolve"
+streams = Array[AudioStream]([ExtResource("140_v2_witch_dissolve")])
+volume_db = -1.0
+pitch_semitones = 0.0
+min_interval_ms = 1000
+note = "V2 女巫消散：cue witch_dissolve（停在原地）"
+
+[sub_resource type="Resource" id="v2_witch_hurt"]
+script = ExtResource("2_ambience_sou")
+id = &"hurt"
+streams = Array[AudioStream]([ExtResource("141_v2_witch_hurt")])
+volume_db = -5.0
+pitch_semitones = 0.4
+min_interval_ms = 250
+note = "V2 女巫受击硬直 stagger"
+
+[node name="EnemyVoices" type="Node"]
+script = ExtResource("1_enemy_voices")
+scroller_sounds = Array[ExtResource("2_ambience_sou")]([SubResource("scroller_idle"), SubResource("scroller_alert"), SubResource("scroller_windup"), SubResource("scroller_hurt"), SubResource("scroller_death")])
+keyboard_sounds = Array[ExtResource("2_ambience_sou")]([SubResource("keyboard_windup"), SubResource("keyboard_angry"), SubResource("keyboard_bolt_fire"), SubResource("keyboard_hurt"), SubResource("keyboard_death"), SubResource("keyboard_keyboard_broken")])
+colossus_sounds = Array[ExtResource("2_ambience_sou")]([SubResource("colossus_roar"), SubResource("colossus_charge_windup"), SubResource("colossus_heavy_step"), SubResource("colossus_wall_impact"), SubResource("colossus_hurt"), SubResource("colossus_pack_broken"), SubResource("colossus_death")])
+xeno_sounds = Array[ExtResource("2_ambience_sou")]([SubResource("v2_xeno_alert"), SubResource("v2_xeno_windup"), SubResource("v2_xeno_hurt"), SubResource("v2_xeno_death"), SubResource("v2_xeno_idle")])
+brute_sounds = Array[ExtResource("2_ambience_sou")]([SubResource("v2_brute_roar"), SubResource("v2_brute_windup"), SubResource("v2_brute_hurt"), SubResource("v2_brute_death"), SubResource("v2_brute_heavy_step")])
+spitter_sounds = Array[ExtResource("2_ambience_sou")]([SubResource("v2_spitter_windup"), SubResource("v2_spitter_hurt"), SubResource("v2_spitter_death")])
+bloater_sounds = Array[ExtResource("2_ambience_sou")]([SubResource("v2_bloater_swell"), SubResource("v2_bloater_hurt")])
+winged_sounds = Array[ExtResource("2_ambience_sou")]([SubResource("v2_winged_alert"), SubResource("v2_winged_dive"), SubResource("v2_winged_grounded"), SubResource("v2_winged_death")])
+witch_sounds = Array[ExtResource("2_ambience_sou")]([SubResource("v2_witch_cast"), SubResource("v2_witch_scream"), SubResource("v2_witch_nova"), SubResource("v2_witch_teleport"), SubResource("v2_witch_kneel"), SubResource("v2_witch_dissolve"), SubResource("v2_witch_hurt")])
+bolt_loop = SubResource("keyboard_bolt_loop")
+master_volume_db = 0.0
+max_voices = 10
+max_idle_voices = 2
+
+[node name="Voice01" type="AudioStreamPlayer3D" parent="."]
+bus = &"Enemies"
+unit_size = 7.0
+max_distance = 55.0
+attenuation_filter_cutoff_hz = 8000.0
+doppler_tracking = 0
+
+[node name="Voice02" type="AudioStreamPlayer3D" parent="."]
+bus = &"Enemies"
+unit_size = 7.0
+max_distance = 55.0
+attenuation_filter_cutoff_hz = 8000.0
+doppler_tracking = 0
+
+[node name="Voice03" type="AudioStreamPlayer3D" parent="."]
+bus = &"Enemies"
+unit_size = 7.0
+max_distance = 55.0
+attenuation_filter_cutoff_hz = 8000.0
+doppler_tracking = 0
+
+[node name="Voice04" type="AudioStreamPlayer3D" parent="."]
+bus = &"Enemies"
+unit_size = 7.0
+max_distance = 55.0
+attenuation_filter_cutoff_hz = 8000.0
+doppler_tracking = 0
+
+[node name="Voice05" type="AudioStreamPlayer3D" parent="."]
+bus = &"Enemies"
+unit_size = 7.0
+max_distance = 55.0
+attenuation_filter_cutoff_hz = 8000.0
+doppler_tracking = 0
+
+[node name="Voice06" type="AudioStreamPlayer3D" parent="."]
+bus = &"Enemies"
+unit_size = 7.0
+max_distance = 55.0
+attenuation_filter_cutoff_hz = 8000.0
+doppler_tracking = 0
+
+[node name="Voice07" type="AudioStreamPlayer3D" parent="."]
+bus = &"Enemies"
+unit_size = 7.0
+max_distance = 55.0
+attenuation_filter_cutoff_hz = 8000.0
+doppler_tracking = 0
+
+[node name="Voice08" type="AudioStreamPlayer3D" parent="."]
+bus = &"Enemies"
+unit_size = 7.0
+max_distance = 55.0
+attenuation_filter_cutoff_hz = 8000.0
+doppler_tracking = 0
+
+[node name="Voice09" type="AudioStreamPlayer3D" parent="."]
+bus = &"Enemies"
+unit_size = 7.0
+max_distance = 55.0
+attenuation_filter_cutoff_hz = 8000.0
+doppler_tracking = 0
+
+[node name="Voice10" type="AudioStreamPlayer3D" parent="."]
+bus = &"Enemies"
+unit_size = 7.0
+max_distance = 55.0
+attenuation_filter_cutoff_hz = 8000.0
+doppler_tracking = 0
+
+[node name="Voice11" type="AudioStreamPlayer3D" parent="."]
+bus = &"Enemies"
+unit_size = 7.0
+max_distance = 55.0
+attenuation_filter_cutoff_hz = 8000.0
+doppler_tracking = 0
+
+[node name="Voice12" type="AudioStreamPlayer3D" parent="."]
+bus = &"Enemies"
+unit_size = 7.0
+max_distance = 55.0
+attenuation_filter_cutoff_hz = 8000.0
+doppler_tracking = 0

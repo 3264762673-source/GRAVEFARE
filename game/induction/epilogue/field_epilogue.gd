@@ -1,0 +1,162 @@
+extends Control
+## Field-only victory presentation. The existing result menu owns focus,
+## actions, visibility and the source payload used on language changes.
+
+const PressSkin = preload("res://game/greyline/dials/press_skin.gd")
+const UiKit = preload("res://ui/ui_kit.gd")
+const GreyLine = preload("res://game/greyline/through/grey_line.gd")
+
+@export var storm: Texture2D
+@export var dawn: Texture2D
+@export_range(0.0, 1.0) var winding_seconds: float = 0.36
+
+@onready var forward: Button = %Next
+@onready var retry: Button = %Retry
+@onready var menu: Button = %Menu
+@onready var _sky: ShaderMaterial = $Sky.material as ShaderMaterial
+@onready var _safe: MarginContainer = $Safe
+@onready var _seal: Control = $Seal
+@onready var _actions: HBoxContainer = $Safe/Report/Actions
+@onready var _title: Label = %Title
+@onready var _ticket: ColorRect = %Ticket
+@onready var _stamp: ShaderMaterial = _ticket.material as ShaderMaterial
+var _wind: Tween
+var _terminus: bool
+var _impression: float
+var _report_width: float = 550.0
+
+
+func _ready() -> void:
+	PressSkin.fit(forward, true, true, 9.0)
+	PressSkin.fit(retry, false, true, 9.0)
+	PressSkin.fit(menu, false, true, 9.0)
+	for label: Label in [%Mission, %Progress, %Extras]:
+		label.add_theme_font_override(&"font", UiKit.font("bold"))
+	visibility_changed.connect(_on_visibility_changed)
+	_title.resized.connect(_fit_ticket)
+	_title.minimum_size_changed.connect(_fit_ticket)
+
+
+## Long station names leave the passenger stamp clear at every stop.
+func _fit_heading() -> void:
+	var font: Font = _title.get_theme_font(&"font")
+	var measure: float = font.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 70).x
+	var factor: float = (_report_width - 116.0) / maxf(1.0, measure)
+	var point_size: int = clampi(floori(70.0 * factor), 30, 70)
+	if _title.get_theme_font_size(&"font_size") != point_size:
+		_title.add_theme_font_size_override(&"font_size", point_size)
+	_fit_ticket()
+
+
+func _fit_ticket() -> void:
+	var available: float = _title.size.x - _title.get_combined_minimum_size().x - 12.0
+	_ticket.visible = available > 0.0
+	_ticket.scale = Vector2.ONE * clampf(available / _ticket.size.x, .01, 1.0)
+
+
+func present(stats: Dictionary, elapsed: String, extras: PackedStringArray) -> void:
+	var chapter: int = maxi(1, GreyLine.IDS.find(stats.get("mission_id", &"")) + 1)
+	var terminus: bool = chapter == GreyLine.IDS.size()
+	if _terminus != terminus:
+		PressSkin.fit(retry, terminus, true, 9.0)
+	_terminus = terminus
+	_stamp.set_shader_parameter(&"seven_aboard", terminus)
+	_stamp.set_shader_parameter(&"impression", _impression if _terminus else 0.0)
+	forward.visible = not terminus
+	$Passenger.set_station(terminus)
+	$Morning.set_station(terminus)
+	_sky.set_shader_parameter(&"quay", dawn if terminus else storm)
+	forward.text = i18n.text("through.next", "Chapter {n}", {"n": chapter + 1})
+	retry.focus_neighbor_left = NodePath() if terminus else retry.get_path_to(forward)
+	%Mission.text = GreyLine.badge(chapter)
+	%Progress.text = i18n.text("station.count", "{stop} / {total}", {"stop": chapter, "total": GreyLine.IDS.size()})
+	var titles: Array[String] = ["Evacuated", "Window Seat", "Mail Delivered", "Voices Recovered", "All Aboard"]
+	%Title.text = i18n.text("through.win.%d" % chapter, titles[chapter - 1], {})
+	_fit_heading()
+	fill_scores(%Stats, stats, elapsed)
+	%Extras.text = " · ".join(extras)
+	%Extras.visible = not extras.is_empty()
+	retry.text = i18n.text("v2.campaign.replay", "Replay mission", {})
+	menu.text = i18n.text("v2.end.menu", "Main menu", {})
+
+
+## Use the same six measures for the platform report and the rescue card.
+static func fill_scores(grid: GridContainer, stats: Dictionary, elapsed: String) -> void:
+	_set_stat(grid, "Time", i18n.text("field.report.time", "Time", {}), elapsed)
+	_set_stat(grid, "Kills", i18n.text("field.report.kills", "Kills", {}), str(int(stats.get("kills", 0))))
+	_set_stat(grid, "Melee", i18n.text("field.report.melee", "Melee kills", {}), str(int(stats.get("melee_kills", 0))))
+	var damage: int = roundi(float(stats.get("damage_taken", 0.0)))
+	var armor: int = roundi(float(stats.get("armor_gained", 0.0)))
+	_set_stat(grid, "Damage", i18n.text("field.report.damage", "Damage taken", {}), str(damage))
+	_set_stat(grid, "Armor", i18n.text("field.report.armor", "Armour gained", {}), str(armor))
+	_set_stat(grid, "Peak", i18n.text("field.report.peak", "Peak enemies", {}), str(int(stats.get("peak_alive", 0))))
+
+
+static func _set_stat(grid: GridContainer, key: String, caption: String, value: String) -> void:
+	var cell: Control = grid.get_node(key)
+	cell.get_node("Caption").text = caption
+	cell.get_node("Value").text = value
+
+
+func apply_layout(insets: Vector4) -> void:
+	var width: float = size.x - insets.x - insets.z
+	var height: float = size.y - insets.y - insets.w
+	var stacked: bool = height > width
+	# A translated third action can be wider than the nominal report. Use the
+	# text the player actually sees to reserve room for the moving seal.
+	var target_width: float = 600.0 if stacked else clampf(width * 0.482, 550.0, 710.0)
+	var report_width: float = maxf(target_width, _actions.get_combined_minimum_size().x + 8.0)
+	var zoom: float = minf(1.75, minf(width / (report_width + 30.0), height / 1040.0)) if stacked else 1.0
+	_report_width = report_width
+	_fit_heading()
+	var left: float = (width - report_width * zoom) * 0.5 if stacked else width * 0.068
+	var crest_space: float = minf(height * 0.39, 740.0) if stacked else 0.0
+	_safe.scale = Vector2.ONE * zoom
+	_safe.offset_left = roundf(insets.x + left)
+	_safe.offset_right = _safe.offset_left + roundf(report_width)
+	_safe.offset_top = insets.y + crest_space
+	_safe.offset_bottom = _safe.offset_top + (height - crest_space) / zoom - size.y
+	# Leave the left lancet clear of the figures even on near-square tablets.
+	var space: float = width - left - report_width
+	var seal_height: float = minf(height, space * 1.4) if not stacked else crest_space
+	var center_x: float = width - space * 0.5 if not stacked else width * 0.5
+	var center_y: float = height * 0.5 if not stacked else height * 0.5 - 292.0 * zoom
+	_seal.size = Vector2(width, seal_height)
+	_seal.position = Vector2(insets.x, insets.y + center_y - seal_height * 0.477)
+	var bounds: Vector2 = Vector2(width * 0.95, crest_space) if stacked else Vector2(space * 1.12, height)
+	var middle: Vector2 = Vector2(insets.x + center_x, insets.y + center_y)
+	$Passenger.frame_in(Rect2(middle - bounds * 0.5, bounds))
+	_sky.set_shader_parameter(&"group_center", middle.x / maxf(size.x, 1.0))
+	_sky.set_shader_parameter(&"stacked", 1.0 if stacked else 0.0)
+	_sky.set_shader_parameter(&"aspect", size.aspect())
+	_seal.title_x = center_x / maxf(width, 1.0)
+	_seal.queue_redraw()
+
+
+func _on_visibility_changed() -> void:
+	if _wind != null:
+		_wind.kill()
+	if not is_visible_in_tree():
+		return
+	# Actions and scores are available immediately. The figure and clock are presentation only.
+	_wind_to(0.36)
+	_wind = create_tween()
+	_wind.tween_method(_wind_to, 0.36, 1.0, winding_seconds)
+
+
+func _wind_to(progress: float) -> void:
+	_seal.wind(progress, 0.0, Vector2.ZERO, true)
+	# Reuse the report clock. A language refresh only reapplies its current state.
+	_impression = inverse_lerp(0.36, 1.0, progress)
+	if _terminus:
+		_stamp.set_shader_parameter(&"impression", _impression)
+
+
+func report_text() -> String:
+	var parts: PackedStringArray = [%Mission.text, %Title.text]
+	for cell: Control in %Stats.get_children():
+		parts.append("%s %s" % [cell.get_node("Caption").text, cell.get_node("Value").text])
+	if %Extras.visible:
+		parts.append(%Extras.text)
+	parts.append(%Progress.text)
+	return "\n".join(parts)

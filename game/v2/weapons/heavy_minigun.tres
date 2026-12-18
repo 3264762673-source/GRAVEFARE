@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/data/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-SQ-MINIGUN/WPN-SQ-MINIGUN.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"heavy_minigun"
+display_name = "V2 Heavy Minigun"
+slot = 6
+slot_rank = 2
+archetype = &"barrage"
+model_scene = ExtResource("2_model")
+idle_clip = &"idle_rifle"
+reload_clip = &"reload_rifle"
+caliber = &"7.62x51"
+damage = 11.0
+weakpoint_multiplier = 1.5
+range = 90.0
+automatic = true
+rpm = 1500.0
+spread_degrees = 3.2
+aim_spread_multiplier = 0.45
+recoil_vertical = 0.6
+recoil_horizontal = 0.38
+recoil_recovery = 5.0
+recoil_climb = 0.025
+recoil_climb_max = 0.6
+recoil_sway = 0.5
+aim_recoil_multiplier = 0.62
+aim_look_multiplier = 0.5
+aim_fov_degrees = 54.0
+aim_time = 0.5
+magazine_size = 150
+chamber = false
+tactical_reload_time = 3.5
+empty_reload_time = 3.5
+start_magazine = 150
+mag_in_fraction = 0.6
+execution_ammo = 15
+vm_kick_back = 0.03
+vm_kick_pitch_degrees = 2.4
+vm_kick_yaw_degrees = 0.9
+vm_kick_roll_degrees = 1.4
+vm_spring_stiffness = 300.0
+vm_spring_damping = 24.0
+vm_slide_travel = 0.0
+cam_kick_pitch_degrees = 0.36
+cam_kick_yaw_degrees = 0.2
+cam_spring_stiffness = 260.0
+cam_spring_damping = 23.0
+fire_mode = 2
+spinup_time = 0.5
+spin_min_rpm = 300.0
+spin_fire_threshold = 0.9
+knockback = 0.6
+pickup_reserve = 180
+ammo_box = 90

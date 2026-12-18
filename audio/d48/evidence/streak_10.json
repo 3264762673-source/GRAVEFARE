@@ -1,0 +1,208 @@
+{
+  "asset_id": "streak_10",
+  "status": "delivered",
+  "source": {
+    "ok": true,
+    "status": "downloaded",
+    "path": "/Users/kl/Documents/类似doom/audio/d48/streak_10/source-0358c8f98d-0.mp3",
+    "sha256": "2d63d5de9da16f1523f5750046b5b7dfbd5c271278a40748dcff848557b165bd",
+    "backend": "audio_library",
+    "source": {
+      "audio_id": "audio_3929056825e5c53a0375efd4e5574b1b0406482a60aeba504fa6175561b24b1b",
+      "provider": "audio_library",
+      "source_audio_id": 644946,
+      "name": "Quiz Gameshow Correct Ping 03.mp3",
+      "description": "High-pitched synthetic bell chime with a bright ringing decay",
+      "author": "craigscottuk",
+      "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license_code": "CC0-1.0",
+      "file": "644946_quiz_gameshow_correct_ping_03.mp3",
+      "original_file": "644946_Quiz Gameshow Correct Ping 03.mp3",
+      "url": "https://static-oss.neon-arcade.ai/playwave/audio/644946_quiz_gameshow_correct_ping_03.mp3",
+      "format": "mp3",
+      "duration": 0.406,
+      "leading_silence": 0,
+      "trailing_silence": 0.015,
+      "effective_duration": 0.391,
+      "playback": "one_shot",
+      "loop_verified": null,
+      "single_sfx": true,
+      "usage": [
+        "collect",
+        "success"
+      ],
+      "tags": [
+        "bell",
+        "chime",
+        "ding",
+        "electronic",
+        "high-pitched",
+        "melodic",
+        "metallic",
+        "ping",
+        "ringing",
+        "synthesizer",
+        "tone"
+      ],
+      "quality_score": 5,
+      "quality_issues": [],
+      "match_score": 4,
+      "matched_keywords": [
+        "metallic"
+      ],
+      "matched_tags": [
+        "metallic"
+      ],
+      "license_status": "reported"
+    },
+    "license_status": "reported",
+    "analysis_status": "not_run",
+    "runtime_check": "not_run",
+    "listening_review": "not_run"
+  },
+  "analysis": {
+    "path": "/Users/kl/Documents/类似doom/audio/d48/streak_10/source-0358c8f98d-0.mp3",
+    "sha256": "2d63d5de9da16f1523f5750046b5b7dfbd5c271278a40748dcff848557b165bd",
+    "runtime_check": "not_run",
+    "listening_review": "not_run",
+    "ok": true,
+    "analysis_status": "completed",
+    "analysis": {
+      "duration_s": 0.406,
+      "sample_rate": 44100,
+      "channels": 2,
+      "peak_dbfs": -12.27,
+      "rms_dbfs": -26.39,
+      "crest_db": 14.11,
+      "clipped_samples": 0,
+      "dc_offset": -0.00036,
+      "head_silence_s": 0.0,
+      "tail_silence_s": 0.002,
+      "zero_crossings_per_s": 1217,
+      "loop_seam_jump": 0.015,
+      "loop_seam_ratio": 0.02,
+      "warnings": [],
+      "ok": true
+    }
+  },
+  "attempts": [
+    {
+      "fetch": {
+        "ok": true,
+        "status": "downloaded",
+        "path": "/Users/kl/Documents/类似doom/audio/d48/streak_10/source-0358c8f98d-0.mp3",
+        "sha256": "2d63d5de9da16f1523f5750046b5b7dfbd5c271278a40748dcff848557b165bd",
+        "backend": "audio_library",
+        "source": {
+          "audio_id": "audio_3929056825e5c53a0375efd4e5574b1b0406482a60aeba504fa6175561b24b1b",
+          "provider": "audio_library",
+          "source_audio_id": 644946,
+          "name": "Quiz Gameshow Correct Ping 03.mp3",
+          "description": "High-pitched synthetic bell chime with a bright ringing decay",
+          "author": "craigscottuk",
+          "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "license_code": "CC0-1.0",
+          "file": "644946_quiz_gameshow_correct_ping_03.mp3",
+          "original_file": "644946_Quiz Gameshow Correct Ping 03.mp3",
+          "url": "https://static-oss.neon-arcade.ai/playwave/audio/644946_quiz_gameshow_correct_ping_03.mp3",
+          "format": "mp3",
+          "duration": 0.406,
+          "leading_silence": 0,
+          "trailing_silence": 0.015,
+          "effective_duration": 0.391,
+          "playback": "one_shot",
+          "loop_verified": null,
+          "single_sfx": true,
+          "usage": [
+            "collect",
+            "success"
+          ],
+          "tags": [
+            "bell",
+            "chime",
+            "ding",
+            "electronic",
+            "high-pitched",
+            "melodic",
+            "metallic",
+            "ping",
+            "ringing",
+            "synthesizer",
+            "tone"
+          ],
+          "quality_score": 5,
+          "quality_issues": [],
+          "match_score": 4,
+          "matched_keywords": [
+            "metallic"
+          ],
+          "matched_tags": [
+            "metallic"
+          ],
+          "license_status": "reported"
+        },
+        "license_status": "reported",
+        "analysis_status": "not_run",
+        "runtime_check": "not_run",
+        "listening_review": "not_run"
+      },
+      "analysis": {
+        "path": "/Users/kl/Documents/类似doom/audio/d48/streak_10/source-0358c8f98d-0.mp3",
+        "sha256": "2d63d5de9da16f1523f5750046b5b7dfbd5c271278a40748dcff848557b165bd",
+        "runtime_check": "not_run",
+        "listening_review": "not_run",
+        "ok": true,
+        "analysis_status": "completed",
+        "analysis": {
+          "duration_s": 0.406,
+          "sample_rate": 44100,
+          "channels": 2,
+          "peak_dbfs": -12.27,
+          "rms_dbfs": -26.39,
+          "crest_db": 14.11,
+          "clipped_samples": 0,
+          "dc_offset": -0.00036,
+          "head_silence_s": 0.0,
+          "tail_silence_s": 0.002,
+          "zero_crossings_per_s": 1217,
+          "loop_seam_jump": 0.015,
+          "loop_seam_ratio": 0.02,
+          "warnings": [],
+          "ok": true
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "source": "audio_library",
+    "audio_id": "audio_3929056825e5c53a0375efd4e5574b1b0406482a60aeba504fa6175561b24b1b",
+    "source_sha256": "2d63d5de9da16f1523f5750046b5b7dfbd5c271278a40748dcff848557b165bd"
+  },
+  "output_license": {
+    "status": "reported",
+    "scope": "output",
+    "license": "CC0-1.0",
+    "sha256": "078a64e796ed75d32c0ec52a02089ffa6bed70e7d27ce88d4027d22756d12871"
+  },
+  "delivery_kind": "sfx",
+  "final_path": "/Users/kl/Documents/类似doom/audio/d48/final/streak_10.wav",
+  "sha256": "078a64e796ed75d32c0ec52a02089ffa6bed70e7d27ce88d4027d22756d12871",
+  "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "advisories": [
+      "tail sits at -34 dBFS; may be a musical tail rather than noise"
+    ],
+    "is_loop": false,
+    "channels": 1,
+    "rate": 44100,
+    "seconds": 0.406,
+    "peak": 0.891,
+    "rms_db": -11.9,
+    "noise_db": -33.7,
+    "presence_db": -7.1
+  },
+  "listening_review": "not_run",
+  "runtime_check": "not_run",
+  "spec_sha256": "f56591db2a3d0b98a3fd079e74f198c6d0f5856e6abfc9644c726b353591ea68"
+}

@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://game/squad/maps/map01_neon/materials/m01_concrete.tres" id="1_concrete"]
+[ext_resource type="Material" path="res://game/squad/maps/map01_neon/materials/m01_neon_cyan.tres" id="2_neon"]
+
+[sub_resource type="BoxMesh" id="Mesh_leg"]
+size = Vector3(1.4, 6, 1.4)
+
+[sub_resource type="BoxMesh" id="Mesh_lintel"]
+size = Vector3(10.2, 1.2, 1.6)
+
+[sub_resource type="BoxMesh" id="Mesh_strip"]
+size = Vector3(9.6, 0.12, 0.12)
+
+[sub_resource type="BoxShape3D" id="Shape_leg"]
+size = Vector3(1.4, 6, 1.4)
+
+[node name="RuinArch" type="StaticBody3D" unique_id=1728239829]
+
+[node name="LegLeft" type="MeshInstance3D" parent="." unique_id=859555062 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 3, 0)
+mesh = SubResource("Mesh_leg")
+surface_material_override/0 = ExtResource("1_concrete")
+
+[node name="LegRight" type="MeshInstance3D" parent="." unique_id=1364861123 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 3, 0)
+mesh = SubResource("Mesh_leg")
+surface_material_override/0 = ExtResource("1_concrete")
+
+[node name="Lintel" type="MeshInstance3D" parent="." unique_id=58495473 groups=["scene_surface"]]
+transform = Transform3D(0.996195, 0.0871557, 0, -0.0871557, 0.996195, 0, 0, 0, 1, 0, 6.5, 0)
+mesh = SubResource("Mesh_lintel")
+surface_material_override/0 = ExtResource("1_concrete")
+
+[node name="Strip" type="MeshInstance3D" parent="." unique_id=1956432758 groups=["scene_surface_exempt"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.85, 0.81)
+cast_shadow = 0
+mesh = SubResource("Mesh_strip")
+surface_material_override/0 = ExtResource("2_neon")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="CollisionLeft" type="CollisionShape3D" parent="." unique_id=1450961790]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 3, 0)
+shape = SubResource("Shape_leg")
+
+[node name="CollisionRight" type="CollisionShape3D" parent="." unique_id=1866268872]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 3, 0)
+shape = SubResource("Shape_leg")

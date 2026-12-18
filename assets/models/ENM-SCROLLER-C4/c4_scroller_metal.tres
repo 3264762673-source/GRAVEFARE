@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3 load_steps=2]
+
+[ext_resource type="Texture2D" path="res://assets/models/ENM-SCROLLER-C2/enm_scroller_c2_Material_0_baseColor.jpg" id="1_tex"]
+
+[resource]
+resource_name = "c4_scroller_metal"
+albedo_texture = ExtResource("1_tex")
+albedo_color = Color(0.95, 0.62, 0.45, 1)
+roughness = 0.86
+metallic = 0.35
+texture_filter = 2

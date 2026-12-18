@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/PostOffice.tres" id="1_iron"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/SortingGlass.tres" id="2_screens"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/MailBuffer.tres" id="3_buffer"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="4_metal"]
+[ext_resource type="Shader" path="res://assets/client/greyline/fittings/sorting_glass.gdshader" id="5_glass"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/fittings/night_post.png" id="6_room"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="7_scuff"]
+
+[sub_resource type="ShaderMaterial" id="Glass"]
+shader = ExtResource("5_glass")
+shader_parameter/room = ExtResource("6_room")
+shader_parameter/scuff = ExtResource("7_scuff")
+shader_parameter/occupied = 0.72
+
+[node name="SouthHall" type="Node3D"]
+position = Vector3(0, 0, 79.978)
+rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Sashes" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+mesh = ExtResource("1_iron")
+material_override = ExtResource("4_metal")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 43.0
+visibility_range_end_margin = 3.0
+
+[node name="Glazing" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+mesh = ExtResource("2_screens")
+material_override = SubResource("Glass")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 43.0
+visibility_range_end_margin = 3.0
+
+[node name="Stops" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(0, 0, 7.991)
+mesh = ExtResource("3_buffer")
+material_override = ExtResource("4_metal")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 23.0
+visibility_range_end_margin = 2.0
+
+[node name="WarmPane" type="OmniLight3D" parent="."]
+position = Vector3(3.0, 3.98, 1.47)
+light_color = Color(1, 0.525, 0.236, 1)
+light_energy = 2.6
+light_specular = 0.665
+omni_range = 6.4
+omni_attenuation = 1.51
+distance_fade_enabled = true
+distance_fade_begin = 15.0
+distance_fade_length = 4.0
+
+[node name="NightClerk" type="OmniLight3D" parent="."]
+position = Vector3(-3.0, 3.86, 1.13)
+light_color = Color(0.39, 0.76, 0.98, 1)
+light_energy = 2.31
+light_specular = 0.59
+omni_range = 6.05
+omni_attenuation = 1.62
+distance_fade_enabled = true
+distance_fade_begin = 15.0
+distance_fade_length = 4.0

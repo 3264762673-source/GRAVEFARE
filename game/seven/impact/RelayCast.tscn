@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/seven/impact/relay_cast.gd" id="1_relay"]
+[ext_resource type="PackedScene" path="res://game/seven/impact/HandOff.tscn" id="2_hand"]
+[ext_resource type="PackedScene" path="res://game/seven/impact/Lumen.tscn" id="3_lamp"]
+[ext_resource type="Script" path="res://game/seven/impact/impact_log.gd" id="4_log"]
+[ext_resource type="PackedScene" path="res://audio/seven_impact/ImpactSound.tscn" id="5_sound"]
+
+[node name="RelayCast" type="Node"]
+process_mode = 1
+script = ExtResource("1_relay")
+
+[node name="Log" type="Node" parent="."]
+script = ExtResource("4_log")
+
+[node name="HandOff" parent="." instance=ExtResource("2_hand")]
+
+[node name="Lumen" parent="." instance=ExtResource("3_lamp")]
+
+[node name="ImpactSound" parent="." instance=ExtResource("5_sound")]

@@ -1,0 +1,317 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/dawn/seat_rail.gd" id="code"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron"]
+[ext_resource type="Script" path="res://game/greyline/dawn/repeat.gd" id="repeat"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/CoachStep.tres" id="step_mesh"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="step_steel"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/detent.wav" id="fx_detent"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/ratchet.wav" id="fx_ratchet"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/fracture.wav" id="fx_fracture"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/unclamp.wav" id="fx_unclamp"]
+
+[sub_resource type="StandardMaterial3D" id="Coal"]
+albedo_color = Color(0.118, 0.16, 0.212, 1)
+albedo_texture = ExtResource("iron")
+metallic = 0.39
+roughness = 0.72
+uv1_scale = Vector3(0.44, 0.44, 0.44)
+uv1_triplanar = true
+uv1_world_triplanar = false
+
+[sub_resource type="BoxMesh" id="Cast0"]
+material = SubResource("Coal")
+size = Vector3(1.26, 0.31, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="Bronze"]
+albedo_color = Color(0.87, 0.524, 0.251, 1)
+albedo_texture = ExtResource("iron")
+metallic = 0.55
+roughness = 0.46
+uv1_scale = Vector3(0.44, 0.44, 0.44)
+uv1_triplanar = true
+uv1_world_triplanar = false
+
+[sub_resource type="BoxMesh" id="Cast1"]
+material = SubResource("Bronze")
+size = Vector3(1.18, 0.238, 0.039)
+
+[sub_resource type="StandardMaterial3D" id="Night"]
+albedo_color = Color(0.106, 0.182, 0.211, 1)
+emission_enabled = true
+emission = Color(0.106, 0.182, 0.211, 1)
+emission_energy_multiplier = 0.34
+roughness = 0.48
+
+[sub_resource type="BoxMesh" id="Cast2"]
+material = SubResource("Night")
+size = Vector3(0.136, 0.171, 0.071)
+
+[sub_resource type="MultiMesh" id="Batch6"]
+transform_format = 1
+mesh = SubResource("Cast2")
+instance_count = 6
+
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(1, 0.54, 0.142, 1)
+emission_enabled = true
+emission = Color(1, 0.54, 0.142, 1)
+emission_energy_multiplier = 1.85
+roughness = 0.48
+
+[sub_resource type="BoxMesh" id="Cast3"]
+material = SubResource("Gold")
+size = Vector3(0.117, 0.151, 0.042)
+
+[sub_resource type="MultiMesh" id="Batch9"]
+transform_format = 1
+mesh = SubResource("Cast3")
+instance_count = 6
+
+[sub_resource type="StandardMaterial3D" id="Blue"]
+albedo_color = Color(0.2, 0.867, 1, 1)
+emission_enabled = true
+emission = Color(0.2, 0.867, 1, 1)
+emission_energy_multiplier = 1.74
+roughness = 0.48
+
+[sub_resource type="BoxMesh" id="Cast4"]
+material = SubResource("Blue")
+size = Vector3(2.131, 0.033, 0.075)
+
+[sub_resource type="StandardMaterial3D" id="Rim"]
+albedo_color = Color(1, 0.808, 0.465, 1)
+albedo_texture = ExtResource("iron")
+metallic = 0.41
+roughness = 0.38
+uv1_scale = Vector3(0.44, 0.44, 0.44)
+uv1_triplanar = true
+uv1_world_triplanar = false
+
+[sub_resource type="CylinderMesh" id="Cast5"]
+material = SubResource("Rim")
+top_radius = 0.238
+bottom_radius = 0.238
+height = 0.1
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="Cast6"]
+material = SubResource("Gold")
+top_radius = 0.163
+bottom_radius = 0.163
+height = 0.061
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="Cast7"]
+material = SubResource("Coal")
+size = Vector3(0.063, 0.222, 0.08)
+
+[sub_resource type="BoxMesh" id="Cast8"]
+material = SubResource("Bronze")
+size = Vector3(0.151, 0.057, 4.025)
+
+[sub_resource type="StandardMaterial3D" id="Cold"]
+albedo_color = Color(0.176, 0.486, 0.558, 1)
+emission_enabled = true
+emission = Color(0.176, 0.486, 0.558, 1)
+emission_energy_multiplier = 1.08
+roughness = 0.48
+
+[sub_resource type="BoxMesh" id="Cast9"]
+material = SubResource("Cold")
+size = Vector3(0.103, 0.043, 0.25)
+
+[sub_resource type="MultiMesh" id="Batch19"]
+transform_format = 1
+mesh = SubResource("Cast9")
+instance_count = 10
+
+[sub_resource type="MultiMesh" id="Batch22"]
+transform_format = 1
+mesh = ExtResource("step_mesh")
+instance_count = 12
+
+[sub_resource type="BoxMesh" id="Cast11"]
+material = SubResource("Bronze")
+size = Vector3(0.15, 0.56, 0.115)
+
+[sub_resource type="MultiMesh" id="Batch24"]
+transform_format = 1
+mesh = SubResource("Cast11")
+instance_count = 7
+
+[sub_resource type="MultiMesh" id="Batch25"]
+transform_format = 1
+mesh = SubResource("Cast9")
+instance_count = 10
+
+[sub_resource type="MultiMesh" id="Batch26"]
+transform_format = 1
+mesh = ExtResource("step_mesh")
+instance_count = 12
+
+[sub_resource type="MultiMesh" id="Batch27"]
+transform_format = 1
+mesh = SubResource("Cast11")
+instance_count = 7
+
+[node name="SeatRail" type="Node3D"]
+script = ExtResource("code")
+
+[node name="Block" type="MeshInstance3D" parent="."]
+mesh = SubResource("Cast0")
+cast_shadow = 0
+position = Vector3(0, 1.87, 2.401)
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+mesh = SubResource("Cast1")
+cast_shadow = 0
+position = Vector3(0, 1.89, 2.473)
+
+[node name="Sockets" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Batch6")
+cast_shadow = 0
+script = ExtResource("repeat")
+pitch = Vector3(0.188, 0, 0)
+twist = 0
+position = Vector3(-0.47, 1.89, 2.512)
+
+[node name="Pins" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Batch9")
+cast_shadow = 0
+script = ExtResource("repeat")
+pitch = Vector3(0.188, 0, 0)
+twist = 0
+position = Vector3(-0.47, 1.89, 2.558)
+
+[node name="Step" type="MeshInstance3D" parent="."]
+mesh = SubResource("Cast4")
+cast_shadow = 0
+position = Vector3(0, 1.06, 3.09)
+
+[node name="Seal" type="Node3D" parent="."]
+
+[node name="Frame" type="MeshInstance3D" parent="Seal"]
+mesh = SubResource("Cast5")
+cast_shadow = 0
+position = Vector3(0, 1.462, 2.452)
+rotation = Vector3(1.5708, 0, 0)
+
+[node name="Glass" type="MeshInstance3D" parent="Seal"]
+mesh = SubResource("Cast6")
+cast_shadow = 0
+position = Vector3(0, 1.462, 2.53)
+rotation = Vector3(1.5708, 0, 0)
+
+[node name="Stamp" type="MeshInstance3D" parent="Seal"]
+mesh = SubResource("Cast7")
+cast_shadow = 0
+position = Vector3(0, 1.462, 2.585)
+
+[node name="LeftRail" type="MeshInstance3D" parent="."]
+mesh = SubResource("Cast8")
+cast_shadow = 0
+position = Vector3(-1.23, 1.659, 1.094)
+
+[node name="LeftSlots" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Batch19")
+cast_shadow = 0
+script = ExtResource("repeat")
+pitch = Vector3(0, 0, 0.41)
+twist = 0
+position = Vector3(-1.23, 1.696, -0.687)
+
+[node name="LeftSteps" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Batch22")
+material_override = ExtResource("step_steel")
+cast_shadow = 0
+script = ExtResource("repeat")
+pitch = Vector3(0.52, 0, 0)
+twist = 0
+position = Vector3(-1.344, 0.84, -2.944)
+rotation = Vector3(0, -1.5707963, 0)
+
+[node name="LeftFins" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Batch24")
+cast_shadow = 0
+script = ExtResource("repeat")
+pitch = Vector3(0, 0, 0.391)
+twist = 0
+position = Vector3(-0.706, 1.785, 0.016)
+
+[node name="RightRail" type="MeshInstance3D" parent="."]
+mesh = SubResource("Cast8")
+cast_shadow = 0
+position = Vector3(1.23, 1.659, 1.094)
+
+[node name="RightSlots" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Batch25")
+cast_shadow = 0
+script = ExtResource("repeat")
+pitch = Vector3(0, 0, 0.41)
+twist = 0
+position = Vector3(1.23, 1.696, -0.687)
+
+[node name="RightSteps" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Batch26")
+material_override = ExtResource("step_steel")
+cast_shadow = 0
+script = ExtResource("repeat")
+pitch = Vector3(-0.52, 0, 0)
+twist = 0
+position = Vector3(1.344, 0.84, -2.944)
+rotation = Vector3(0, 1.5707963, 0)
+
+[node name="RightFins" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("Batch27")
+cast_shadow = 0
+script = ExtResource("repeat")
+pitch = Vector3(0, 0, 0.391)
+twist = 0
+position = Vector3(0.706, 1.785, 0.016)
+
+[node name="Joint" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("fx_detent")
+bus = "SFX"
+volume_db = -18
+max_db = -4
+pitch_scale = 0.79
+max_distance = 9
+unit_size = 3.2399999999999998
+playback_type = 1
+position = Vector3(0, 0.4, 2.3)
+
+[node name="Catch" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("fx_ratchet")
+bus = "SFX"
+volume_db = -21
+max_db = -4
+pitch_scale = 1
+max_distance = 6
+unit_size = 2.16
+playback_type = 1
+position = Vector3(0, 1.72, 2.42)
+
+[node name="Drop" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("fx_fracture")
+bus = "SFX"
+volume_db = -7
+max_db = -4
+pitch_scale = 0.59
+max_distance = 22
+unit_size = 7.92
+playback_type = 1
+position = Vector3(0, 0, 4.9)
+
+[node name="Engage" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("fx_unclamp")
+bus = "SFX"
+volume_db = -7
+max_db = -4
+pitch_scale = 0.76
+max_distance = 19
+unit_size = 6.84
+playback_type = 1
+position = Vector3(0, 1.56, -1.76)

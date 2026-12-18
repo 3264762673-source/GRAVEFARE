@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/induction/creatures/FieldXeno.tscn" id="1_shell"]
+[ext_resource type="Script" path="res://game/v2/bastion/bastion_raider.gd" id="2_raider"]
+
+[node name="FieldRaider" instance=ExtResource("1_shell")]
+script = ExtResource("2_raider")
+engage_radius = 2.6
+bite_interval = 1.55

@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "7f68e097-f059-585f-a558-499bae027dbd",
+  "asset_id": "PROP-SQ-SHRINE-CHANCE",
+  "output": "/Users/kl/Documents/类似doom/assets/models/PROP-SQ-SHRINE-CHANCE/PROP-SQ-SHRINE-CHANCE.glb",
+  "base_revision": "ecddfa98-7f75-47b2-9d51-ecfa0f2ad49f",
+  "input_fingerprint": "ae3bd1e8c8cd26c52c1e4d83fcaa09fc5d3dab82489a797484134f36ce73acb7",
+  "asset_origin": "generated",
+  "state_version": 4,
+  "active_operation": null,
+  "binding_id": "88a85e98-01ef-4d85-a762-aae48b4ba7c4"
+}

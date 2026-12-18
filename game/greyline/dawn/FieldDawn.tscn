@@ -1,0 +1,691 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/d54/m5_dawn/D54Dawn.tscn" id="1_level"]
+[ext_resource type="Script" path="res://game/greyline/dawn/field_dawn.gd" id="2_mission"]
+[ext_resource type="PackedScene" path="res://game/greyline/through/ThroughOrders.tscn" id="3_orders"]
+[ext_resource type="PackedScene" path="res://effects/field_hit/FieldHit.tscn" id="4_hit"]
+[ext_resource type="PackedScene" path="res://effects/field_dash/FieldDash.tscn" id="5_dash"]
+[ext_resource type="PackedScene" path="res://effects/grey_blast/GreyBlast.tscn" id="6_blast"]
+[ext_resource type="PackedScene" path="res://effects/field_shards/FieldShards.tscn" id="7_shards"]
+[ext_resource type="PackedScene" path="res://audio/field_score/FieldScore.tscn" id="8_score"]
+[ext_resource type="PackedScene" path="res://game/induction/quality/FieldQuality.tscn" id="9_quality"]
+[ext_resource type="PackedScene" path="res://effects/field_warning/FieldWarning.tscn" id="10_warning"]
+[ext_resource type="PackedScene" path="res://audio/field_sfx/FieldSound.tscn" id="11_sound"]
+[ext_resource type="PackedScene" path="res://game/v2/foundry/FoundryPrewarm.tscn" id="12_pre"]
+[ext_resource type="Script" path="res://game/greyline/foundry/foundry_warm.gd" id="13_warm"]
+[ext_resource type="Material" path="res://effects/d54/materials/finisher_outline.tres" id="14_outline"]
+[ext_resource type="Material" path="res://effects/weapons/materials/shell.tres" id="15_brass"]
+[ext_resource type="Script" path="res://game/greyline/dawn/cradle.gd" id="16_cradle"]
+[ext_resource type="Script" path="res://game/greyline/dawn/switch.gd" id="17_switch"]
+[ext_resource type="PackedScene" path="res://game/d54/common/LeverSwitch.tscn" id="18_lever"]
+[ext_resource type="PackedScene" path="res://game/greyline/dawn/DepartureClock.tscn" id="19_clock"]
+[ext_resource type="PackedScene" path="res://game/greyline/dawn/DepartureRoad.tscn" id="20_road"]
+[ext_resource type="PackedScene" path="res://game/greyline/dawn/SeatRail.tscn" id="21_rail"]
+[ext_resource type="Shader" path="res://game/greyline/dawn/daybreak.gdshader" id="22_sky"]
+[ext_resource type="Script" path="res://game/level/chapter_theme.gd" id="23_theme"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_wet_mask.png" id="24_veil"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="25_iron"]
+[ext_resource type="Shader" path="res://game/greyline/dawn/retaining.gdshader" id="26_panel"]
+[ext_resource type="Texture2D" path="res://assets/client/seven/dawn.png" id="27_city"]
+[ext_resource type="PackedScene" path="res://game/greyline/dawn/SignalHouse.tscn" id="28_cast"]
+[ext_resource type="PackedScene" path="res://game/greyline/dawn/Afterdeck.tscn" id="29_deck"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/WindOffice.tscn" id="30_return"]
+[ext_resource type="PackedScene" path="res://effects/grey_contact/RunningGear.tscn" id="cart_drive"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/WheelWell.tres" id="wheel_well"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/LeafRail.tres" id="leaf_rail"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ThrowHub.tres" id="throw_hub"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ThrowRod.tres" id="throw_rod"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ThrowGrip.tres" id="throw_grip"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ThrowGlass.tres" id="throw_glass"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="throw_livery"]
+[ext_resource type="ShaderMaterial" path="res://game/greyline/paving/DawnStone.tres" id="51_sky"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/YardCrate.tres" id="56_crate"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/YardCrate120.tres" id="57_crate120"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/ClinkerWorks.tscn" id="52_works"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/MailSacks.tres" id="61_sack"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/MailSacksGate.tres" id="65_sack_gate"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/MailSacksEast.tres" id="66_sack_east"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/PressureHouse.tscn" id="67_flue"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/DraftEast.tres" id="71_draft_east"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/DraftNorth.tres" id="72_draft_north"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/DraftSouth.tres" id="73_draft_south"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/DraftRoof.tres" id="74_draft_roof"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/DraftShutter.tres" id="75_draft_shutter"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/DraftFloor.tres" id="76_draft_floor"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/DraftRunner.tres" id="77_draft_runner"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/DraftGuard.tres" id="78_draft_guard"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/DraftLens.tres" id="79_draft_lens"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/DraftColumn.tres" id="80_draft_column"]
+
+[ext_resource type="NavigationMesh" path="res://game/greyline/dawn/ServiceRoute.tres" id="81_service_route"]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ServiceGrate.tres" id="82_service_grate"]
+
+[sub_resource type="MultiMesh" id="ServiceGrate"]
+transform_format = 1
+instance_count = 32
+mesh = ExtResource("82_service_grate")
+buffer = PackedFloat32Array(1, 0, 0, 8.88, 0, 0, 1, 0, 0, -1, 0, 22.54, 1, 0, 0, 9.88, 0, 0, 1, 0, 0, -1, 0, 22.54, 1, 0, 0, 10.88, 0, 0, 1, 0, 0, -1, 0, 22.54, 1, 0, 0, 11.88, 0, 0, 1, 0, 0, -1, 0, 22.54, 1, 0, 0, 12.88, 0, 0, 1, 0, 0, -1, 0, 22.54, 1, 0, 0, 13.88, 0, 0, 1, 0, 0, -1, 0, 22.54, 1, 0, 0, 14.88, 0, 0, 1, 0, 0, -1, 0, 22.54, 1, 0, 0, 15.88, 0, 0, 1, 0, 0, -1, 0, 22.54, 1, 0, 0, 16.88, 0, 0, 1, 0, 0, -1, 0, 22.54, 1, 0, 0, 17.88, 0, 0, 1, 0, 0, -1, 0, 22.54, 1, 0, 0, 18.88, 0, 0, 1, 0, 0, -1, 0, 22.54, 1, 0, 0, 19.88, 0, 0, 1, 0, 0, -1, 0, 22.54, 1, 0, 0, 8.88, 0, 0, 1, 0, 0, -1, 0, 29.34, 1, 0, 0, 9.88, 0, 0, 1, 0, 0, -1, 0, 29.34, 1, 0, 0, 10.88, 0, 0, 1, 0, 0, -1, 0, 29.34, 1, 0, 0, 11.88, 0, 0, 1, 0, 0, -1, 0, 29.34, 1, 0, 0, 12.88, 0, 0, 1, 0, 0, -1, 0, 29.34, 1, 0, 0, 13.88, 0, 0, 1, 0, 0, -1, 0, 29.34, 1, 0, 0, 14.88, 0, 0, 1, 0, 0, -1, 0, 29.34, 1, 0, 0, 15.88, 0, 0, 1, 0, 0, -1, 0, 29.34, 1, 0, 0, 16.88, 0, 0, 1, 0, 0, -1, 0, 29.34, 1, 0, 0, 17.88, 0, 0, 1, 0, 0, -1, 0, 29.34, 1, 0, 0, 18.88, 0, 0, 1, 0, 0, -1, 0, 29.34, 1, 0, 0, 19.88, 0, 0, 1, 0, 0, -1, 0, 29.34, 1, 0, 0, 20.88, 0, 0, 1, 0, 0, -1, 0, 29.34, 0, 1, 0, 21.12, 0, 0, 1, 0, 1, 0, 0, 22.52, 0, 1, 0, 21.12, 0, 0, 1, 0, 1, 0, 0, 23.52, 0, 1, 0, 21.12, 0, 0, 1, 0, 1, 0, 0, 24.52, 0, 1, 0, 21.12, 0, 0, 1, 0, 1, 0, 0, 25.52, 0, 1, 0, 21.12, 0, 0, 1, 0, 1, 0, 0, 26.52, 0, 1, 0, 21.12, 0, 0, 1, 0, 1, 0, 0, 27.52, 0, 1, 0, 21.12, 0, 0, 1, 0, 1, 0, 0, 28.52)
+
+[sub_resource type="BoxMesh" id="ServicePaving"]
+size = Vector3(14, 0.4, 8)
+
+[sub_resource type="BoxShape3D" id="ServiceBase"]
+size = Vector3(14, 0.4, 8)
+
+[sub_resource type="MultiMesh" id="DraftColumns"]
+transform_format = 1
+instance_count = 7
+mesh = ExtResource("80_draft_column")
+buffer = PackedFloat32Array(0, 0, -1, 22, 0, 1, 0, 0, 1, 0, 0, -18, 0, 0, -1, 22, 0, 1, 0, 0, 1, 0, 0, -11, 0, 0, -1, 22, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 22, 0, 1, 0, 0, 1, 0, 0, 4, 0, 0, -1, 22, 0, 1, 0, 0, 1, 0, 0, 9, 0, 0, -1, 22, 0, 1, 0, 0, 1, 0, 0, 19, 0, 0, -1, 22, 0, 1, 0, 0, 1, 0, 0, 24)
+
+[sub_resource type="StandardMaterial3D" id="DraftGlassGateE"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(0.25, 0.08, 0.05, 1)
+vertex_color_use_as_albedo = true
+
+[sub_resource type="StandardMaterial3D" id="DraftGlassGateSE"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(0.25, 0.08, 0.05, 1)
+vertex_color_use_as_albedo = true
+
+[sub_resource type="StandardMaterial3D" id="ThrowGlassA"]
+resource_local_to_scene = true
+metallic = 0.16
+metallic_specular = 0.32
+roughness = 0.21
+emission_enabled = true
+emission_energy_multiplier = 0.67
+
+[sub_resource type="StandardMaterial3D" id="ThrowGlassB"]
+resource_local_to_scene = true
+metallic = 0.16
+metallic_specular = 0.32
+roughness = 0.21
+emission_enabled = true
+emission_energy_multiplier = 0.67
+
+[sub_resource type="ShaderMaterial" id="PressedSteel"]
+shader = ExtResource("26_panel")
+shader_parameter/iron = ExtResource("25_iron")
+shader_parameter/stains = ExtResource("24_veil")
+
+[sub_resource type="Resource" id="FirstLightTheme"]
+script = ExtResource("23_theme")
+chapter = 5
+title = "First Light"
+background_color = Color(0.102, 0.209, 0.326, 1)
+ambient_color = Color(0.461, 0.565, 0.656, 1)
+ambient_energy = 0.73
+glow_intensity = 0.36
+lamp_color = Color(1, 0.659, 0.31, 1)
+lamp_energy = 1.4
+lamp_range = 8.0
+hud_number_color = Color(0.97, 0.956, 0.925, 1)
+hud_label_color = Color(0.705, 0.794, 0.832, 1)
+hud_accent_color = Color(0.41, 0.968, 1, 1)
+overclock_color = Color(1, 0.619, 0.209, 1)
+glitch_color = Color(1, 0.35, 0.2, 1)
+gore_glitch_colors = PackedColorArray(0.9, 0.2, 0.12, 1, 0.55, 0.08, 0.05, 1)
+
+[sub_resource type="ShaderMaterial" id="SkyDawn"]
+shader = ExtResource("22_sky")
+shader_parameter/veil = ExtResource("24_veil")
+shader_parameter/city = ExtResource("27_city")
+shader_parameter/zenith_color = Color(0.102, 0.209, 0.326, 1)
+shader_parameter/high_color = Color(0.415, 0.545, 0.58, 1)
+shader_parameter/horizon_color = Color(0.985, 0.722, 0.522, 1)
+shader_parameter/dawn_color = Color(1, 0.477, 0.175, 1)
+shader_parameter/cloud_color = Color(0.385, 0.412, 0.476, 1)
+shader_parameter/cloud_lit_color = Color(1, 0.77, 0.45, 1)
+shader_parameter/sun_color = Color(1, 0.909, 0.686, 1)
+shader_parameter/dawn_direction = Vector2(1, 0.012)
+shader_parameter/cloud_coverage = 0.36
+shader_parameter/dawn_amount = 1.25
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyDawn")
+process_mode = 1
+radiance_size = 2
+
+[sub_resource type="Environment" id="FirstLight"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.461, 0.565, 0.656, 1)
+ambient_light_energy = 0.73
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_exposure = 1.04
+glow_enabled = true
+glow_intensity = 0.36
+glow_bloom = 0.028
+fog_enabled = true
+fog_light_color = Color(0.682, 0.59, 0.54, 1)
+fog_density = 0.0044
+fog_sun_scatter = 0.085
+fog_sky_affect = 0.0
+
+[node name="FieldDawn" instance=ExtResource("1_level")]
+level_id = &"field_dawn"
+chapter = 5
+chapter_theme = SubResource("FirstLightTheme")
+display_name = "First Light"
+par_time = 185.0
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = SubResource("FirstLight")
+
+[node name="Navigation" parent="Generated" index="0"]
+navigation_mesh = ExtResource("81_service_route")
+
+[node name="Yard" parent="Generated/Navigation/Geometry/Ground" index="0"]
+material_override = ExtResource("51_sky")
+
+[node name="ServiceYard" type="MeshInstance3D" parent="Generated/Navigation/Geometry/Ground" groups=["scene_ground"]]
+position = Vector3(15, -0.2, 26)
+mesh = SubResource("ServicePaving")
+material_override = ExtResource("51_sky")
+
+[node name="Collision" type="StaticBody3D" parent="Generated/Navigation/Geometry/Ground/ServiceYard"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Generated/Navigation/Geometry/Ground/ServiceYard/Collision"]
+shape = SubResource("ServiceBase")
+
+[node name="Grates" type="MultiMeshInstance3D" parent="Generated/Navigation/Geometry/Ground/ServiceYard" groups=["scene_surface_exempt"]]
+position = Vector3(-15, 0.2, -26)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 26.0
+visibility_range_end_margin = 1.5
+material_override = ExtResource("throw_livery")
+multimesh = SubResource("ServiceGrate")
+
+[node name="MoatWallN" parent="Generated/Navigation/Geometry/Outside" index="1"]
+material_override = SubResource("PressedSteel")
+
+[node name="MoatWallS" parent="Generated/Navigation/Geometry/Outside" index="2"]
+material_override = SubResource("PressedSteel")
+
+[node name="FarGround" parent="Generated/Navigation/Geometry/Outside" index="3"]
+material_override = SubResource("PressedSteel")
+
+[node name="CuttingRoad" parent="Generated/Navigation/Geometry/Outside" index="4"]
+material_override = SubResource("PressedSteel")
+
+[node name="CliffN" parent="Generated/Navigation/Geometry/Outside" index="5"]
+material_override = SubResource("PressedSteel")
+
+[node name="CliffS" parent="Generated/Navigation/Geometry/Outside" index="6"]
+material_override = SubResource("PressedSteel")
+
+[node name="CliffNW" parent="Generated/Navigation/Geometry/Outside" index="7"]
+material_override = SubResource("PressedSteel")
+
+[node name="NorthW" parent="Generated/Navigation/Geometry/Walls" index="0"]
+material_override = SubResource("PressedSteel")
+
+[node name="NorthE" parent="Generated/Navigation/Geometry/Walls" index="1"]
+material_override = SubResource("PressedSteel")
+
+[node name="GateLintel" parent="Generated/Navigation/Geometry/Walls" index="2"]
+material_override = SubResource("PressedSteel")
+
+[node name="East_-24" parent="Generated/Navigation/Geometry/Walls" index="3"]
+material_override = SubResource("PressedSteel")
+
+[node name="East_-4" parent="Generated/Navigation/Geometry/Walls" index="4"]
+material_override = SubResource("PressedSteel")
+
+[node name="East_16" parent="Generated/Navigation/Geometry/Walls" index="5"]
+material_override = SubResource("PressedSteel")
+
+[node name="EastLintel_-8" parent="Generated/Navigation/Geometry/Walls" index="6"]
+material_override = SubResource("PressedSteel")
+
+[node name="EastLintel_12" parent="Generated/Navigation/Geometry/Walls" index="7"]
+material_override = SubResource("PressedSteel")
+
+[node name="GateTower_-6" parent="Generated/Navigation/Geometry/Walls" index="10"]
+material_override = SubResource("PressedSteel")
+
+[node name="GateTower_6" parent="Generated/Navigation/Geometry/Walls" index="12"]
+material_override = SubResource("PressedSteel")
+
+[node name="ParapetOW" parent="Generated/Navigation/Geometry/Overlook" index="6"]
+material_override = SubResource("PressedSteel")
+
+[node name="ParapetOE" parent="Generated/Navigation/Geometry/Overlook" index="7"]
+material_override = SubResource("PressedSteel")
+
+[node name="ParapetOEast" parent="Generated/Navigation/Geometry/Overlook" index="8"]
+material_override = SubResource("PressedSteel")
+
+[node name="WingRoof" parent="Generated/Navigation/Geometry/Overlook" index="20"]
+material_override = SubResource("PressedSteel")
+
+[node name="WingBackWall" parent="Generated/Navigation/Geometry/Overlook" index="21"]
+material_override = SubResource("PressedSteel")
+
+[node name="Crate_18_-11" parent="Generated/Navigation/Geometry/Cover" index="11"]
+material_override = ExtResource("56_crate")
+mesh = ExtResource("57_crate120")
+
+[node name="Crate_19_-9" parent="Generated/Navigation/Geometry/Cover" index="12"]
+material_override = ExtResource("56_crate")
+mesh = ExtResource("57_crate120")
+
+[node name="Crate_-5_17" parent="Generated/Navigation/Geometry/Cover" index="13"]
+material_override = ExtResource("56_crate")
+mesh = ExtResource("57_crate120")
+
+[node name="Crate_8_-13" parent="Generated/Navigation/Geometry/Cover" index="14"]
+material_override = ExtResource("56_crate")
+mesh = ExtResource("57_crate120")
+
+[node name="SandbagsLever" parent="Generated/Navigation/Geometry/Cover" index="9"]
+material_override = ExtResource("61_sack")
+mesh = ExtResource("65_sack_gate")
+
+[node name="SandbagsEast" parent="Generated/Navigation/Geometry/Cover" index="10"]
+material_override = ExtResource("61_sack")
+mesh = ExtResource("66_sack_east")
+
+[node name="Cart" parent="Track" index="2"]
+acceleration = 2.8
+braking = 4.5
+obstacle_wait = false
+beacon_moving = Color(1, 0.805, 0.321, 1)
+beacon_waiting = Color(0.42, 0.883, 0.916, 1)
+
+[node name="Chassis" parent="Track/Cart" index="4"]
+mesh = ExtResource("wheel_well")
+material_override = ExtResource("throw_livery")
+
+[node name="Cab" parent="Track/Cart" index="5"]
+transform = Transform3D(1, 0, 0, 0, 0.93157895, 0, 0, 0, 1, 0, 1.765, -2.15)
+
+[node name="Deck" parent="Track/Cart" index="10"]
+transform = Transform3D(1, 0, 0, 0, 0.56666667, 0, 0, 0, 1, 0, 0.965, 1.15)
+
+[node name="Wheels" parent="Track/Cart" index="18"]
+visible = false
+
+[node name="RunningGear" parent="Track/Cart" instance=ExtResource("cart_drive")]
+
+[node name="SeatRail" parent="Track/Cart" instance=ExtResource("21_rail")]
+
+[node name="Afterdeck" parent="Track/Cart" instance=ExtResource("29_deck")]
+
+[node name="RunningRails" type="MeshInstance3D" parent="Bridge/Leaf" groups=["scene_surface"]]
+mesh = ExtResource("leaf_rail")
+material_override = ExtResource("throw_livery")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Panel" parent="Gates/GateE/Shutter" index="0"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("75_draft_shutter")
+
+[node name="Slat_8" parent="Gates/GateE/Shutter" index="1"]
+visible = false
+
+[node name="Slat_17" parent="Gates/GateE/Shutter" index="2"]
+visible = false
+
+[node name="Slat_26" parent="Gates/GateE/Shutter" index="3"]
+visible = false
+
+[node name="AlcoveWallN_-6" parent="Gates" index="2"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("72_draft_north")
+
+[node name="AlcoveWallS_-6" parent="Gates" index="3"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("73_draft_south")
+
+[node name="AlcoveWallE_-6" parent="Gates" index="4"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("71_draft_east")
+
+[node name="AlcoveRoof_-6" parent="Gates" index="5" groups=["field_ceiling"]]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("74_draft_roof")
+
+[node name="Panel" parent="Gates/GateSE/Shutter" index="0"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("75_draft_shutter")
+
+[node name="Slat_8" parent="Gates/GateSE/Shutter" index="1"]
+visible = false
+
+[node name="Slat_17" parent="Gates/GateSE/Shutter" index="2"]
+visible = false
+
+[node name="Slat_26" parent="Gates/GateSE/Shutter" index="3"]
+visible = false
+
+[node name="AlcoveWallN_14" parent="Gates" index="6"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("72_draft_north")
+
+[node name="AlcoveWallS_14" parent="Gates" index="7"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("73_draft_south")
+
+[node name="AlcoveWallE_14" parent="Gates" index="8"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("71_draft_east")
+
+[node name="AlcoveRoof_14" parent="Gates" index="9" groups=["field_ceiling"]]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("74_draft_roof")
+
+[node name="AlcoveFloor_-6" parent="Generated/Navigation/Geometry/Ground" index="3"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("76_draft_floor")
+
+[node name="AlcoveFloor_14" parent="Generated/Navigation/Geometry/Ground" index="4"]
+material_override = ExtResource("throw_livery")
+mesh = ExtResource("76_draft_floor")
+
+[node name="DraftRunner" type="MeshInstance3D" parent="Gates/GateE" groups=["scene_surface"]]
+position = Vector3(0, 1.8, 0.5)
+mesh = ExtResource("77_draft_runner")
+material_override = ExtResource("throw_livery")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 12.0
+visibility_range_end_margin = 0.7
+
+[node name="DraftRunner" type="MeshInstance3D" parent="Gates/GateSE" groups=["scene_surface"]]
+position = Vector3(0, 1.8, 0.5)
+mesh = ExtResource("77_draft_runner")
+material_override = ExtResource("throw_livery")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 12.0
+visibility_range_end_margin = 0.7
+
+[node name="Lamp" parent="Gates/GateE" index="1"]
+mesh = ExtResource("79_draft_lens")
+material_override = SubResource("DraftGlassGateE")
+
+[node name="DraftGuard" type="MeshInstance3D" parent="Gates/GateE" groups=["scene_surface"]]
+mesh = ExtResource("78_draft_guard")
+material_override = ExtResource("throw_livery")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Lamp" parent="Gates/GateSE" index="1"]
+mesh = ExtResource("79_draft_lens")
+material_override = SubResource("DraftGlassGateSE")
+
+[node name="DraftGuard" type="MeshInstance3D" parent="Gates/GateSE" groups=["scene_surface"]]
+mesh = ExtResource("78_draft_guard")
+material_override = ExtResource("throw_livery")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="DraftColumns" type="MultiMeshInstance3D" parent="Gates" groups=["scene_surface"]]
+multimesh = SubResource("DraftColumns")
+material_override = ExtResource("throw_livery")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="AshGround" parent="Backdrop" index="0"]
+material_override = SubResource("PressedSteel")
+
+[node name="Block_0" parent="Backdrop" index="1"]
+visible = false
+
+[node name="Block_1" parent="Backdrop" index="2"]
+visible = false
+
+[node name="Block_2" parent="Backdrop" index="3"]
+visible = false
+
+[node name="Block_3" parent="Backdrop" index="4"]
+visible = false
+
+[node name="Block_4" parent="Backdrop" index="5"]
+visible = false
+
+[node name="Block_5" parent="Backdrop" index="6"]
+visible = false
+
+[node name="Block_6" parent="Backdrop" index="7"]
+visible = false
+
+[node name="Block_7" parent="Backdrop" index="8"]
+visible = false
+
+[node name="Block_8" parent="Backdrop" index="9"]
+visible = false
+
+[node name="Block_9" parent="Backdrop" index="10"]
+visible = false
+
+[node name="Block_10" parent="Backdrop" index="11"]
+visible = false
+
+[node name="Block_11" parent="Backdrop" index="12"]
+visible = false
+
+[node name="Hill_0" parent="Backdrop" index="13"]
+visible = false
+
+[node name="Hill_1" parent="Backdrop" index="14"]
+visible = false
+
+[node name="Hill_2" parent="Backdrop" index="15"]
+visible = false
+
+[node name="Hill_3" parent="Backdrop" index="16"]
+visible = false
+
+[node name="Hill_4" parent="Backdrop" index="17"]
+visible = false
+
+[node name="Hill_5" parent="Backdrop" index="18"]
+visible = false
+
+[node name="ClinkerWorks" parent="Backdrop" instance=ExtResource("52_works")]
+
+[node name="WindOffice" parent="Backdrop" instance=ExtResource("30_return")]
+
+[node name="Sun" parent="Lights" index="0"]
+rotation = Vector3(-0.194, 1.559, 0)
+light_color = Color(1, 0.768, 0.531, 1)
+light_energy = 1.24
+directional_shadow_max_distance = 52.0
+shadow_bias = 0.065
+shadow_normal_bias = 1.4
+
+[node name="BridgeLever" parent="Interact" index="0" groups=["residue_exempt"]]
+script = ExtResource("17_switch")
+interact_radius = 2.8
+ready_color = Color(0.33, 0.933, 1, 1)
+used_color = Color(0.98, 0.647, 0.29, 1)
+locked_color = Color(0.4, 0.12, 0.04, 1)
+
+[node name="Hub" parent="Interact/BridgeLever" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.3)
+mesh = ExtResource("throw_hub")
+surface_material_override/0 = ExtResource("throw_livery")
+
+[node name="Rod" parent="Interact/BridgeLever/Arm" index="0"]
+transform = Transform3D(1, 0, 0, 0, 0.9781476, 0.20791169, 0, -0.20791169, 0.9781476, 0, 0.05613616, 0.26409985)
+mesh = ExtResource("throw_rod")
+surface_material_override/0 = ExtResource("throw_livery")
+
+[node name="Grip" parent="Interact/BridgeLever/Arm" index="1"]
+transform = Transform3D(1, 0, 0, 0, 0.9781476, 0.20791169, 0, -0.20791169, 0.9781476, 0, 0.11227231, 0.5281997)
+mesh = ExtResource("throw_grip")
+surface_material_override/0 = ExtResource("throw_livery")
+
+[node name="Lamp" parent="Interact/BridgeLever" index="6"]
+material_override = SubResource("ThrowGlassA")
+mesh = ExtResource("throw_glass")
+
+[node name="CoreSocket" parent="Interact" index="1" groups=["residue_exempt"]]
+script = ExtResource("16_cradle")
+waiting_color = Color(0.41, 0.968, 1, 1)
+done_color = Color(1, 0.619, 0.209, 1)
+
+[node name="WingBrake" parent="Interact" groups=["residue_exempt"] instance=ExtResource("18_lever")]
+position = Vector3(-18, 4, -17.8)
+script = ExtResource("17_switch")
+optional_brake = true
+interact_radius = 3.0
+ready_color = Color(0.34, 0.896, 1, 1)
+used_color = Color(1, 0.64, 0.247, 1)
+
+[node name="Hub" parent="Interact/WingBrake" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.3)
+mesh = ExtResource("throw_hub")
+surface_material_override/0 = ExtResource("throw_livery")
+
+[node name="Rod" parent="Interact/WingBrake/Arm" index="0"]
+transform = Transform3D(1, 0, 0, 0, 0.9781476, 0.20791169, 0, -0.20791169, 0.9781476, 0, 0.05613616, 0.26409985)
+mesh = ExtResource("throw_rod")
+surface_material_override/0 = ExtResource("throw_livery")
+
+[node name="Grip" parent="Interact/WingBrake/Arm" index="1"]
+transform = Transform3D(1, 0, 0, 0, 0.9781476, 0.20791169, 0, -0.20791169, 0.9781476, 0, 0.11227231, 0.5281997)
+mesh = ExtResource("throw_grip")
+surface_material_override/0 = ExtResource("throw_livery")
+
+[node name="Lamp" parent="Interact/WingBrake" index="6"]
+material_override = SubResource("ThrowGlassB")
+mesh = ExtResource("throw_glass")
+
+[node name="CP_Core" parent="Checkpoints" index="0"]
+rotation = Vector3(0, -1.44, 0)
+position = Vector3(-8.4, 0.05, -2.75)
+
+[node name="Mission" parent="." index="15"]
+script = ExtResource("2_mission")
+alive_cap = 10
+bridge_seconds = 7.8
+board_hold = 2.35
+ride_speed = 5.6
+leaf_fall_seconds = 1.42
+warn_seconds = 1.25
+feeding_wake_radius = 9.5
+east_xenos = 2
+east_spitters = 1
+flank_xenos = 2
+flank_delay = 3.0
+flyer_delay = 3600.0
+
+[node name="LoadStager" parent="." index="17"]
+process_mode = 3
+stages = Array[NodePath]([NodePath("DepartureClock"), NodePath("Generated/Navigation/Geometry/Ground"), NodePath("Generated/Navigation/Geometry/Walls"), NodePath("Generated/Navigation/Geometry/Overlook"), NodePath("Track/Bed"), NodePath("Track/Cart"), NodePath("DepartureRoad"), NodePath("Interact/WingBrake"), NodePath("Bridge"), NodePath("Generated/Navigation/Geometry/Cover"), NodePath("SignalHouse"), NodePath("Generated/Navigation/Geometry/Platform"), NodePath("Generated/Navigation/Geometry/Outside"), NodePath("Interact/BridgeLever"), NodePath("Interact/CoreSocket"), NodePath("Gates"), NodePath("Belfry"), NodePath("Backdrop"), NodePath("Lights/Brazier_0"), NodePath("Lights/Brazier_1"), NodePath("Lights/Brazier_2"), NodePath("Lights/Brazier_3"), NodePath("Lights/Brazier_4"), NodePath("Lights/GateLamp"), NodePath("Pickups/Item_0"), NodePath("Pickups/Item_1"), NodePath("Pickups/Item_2"), NodePath("Pickups/Item_3"), NodePath("Pickups/Item_4"), NodePath("Pickups/Item_5"), NodePath("Pickups/Item_6"), NodePath("Pickups/Item_7"), NodePath("Pickups/Item_8"), NodePath("Pickups/Item_9"), NodePath("Pickups/Pickup_chaingun"), NodePath("Pickups/Pickup_dbs"), NodePath("Pickups/Pickup_rocket")])
+first_delay_frames = 0
+
+[node name="RuntimeMonsterPrewarm" parent="." instance=ExtResource("12_pre")]
+process_mode = 3
+script = ExtResource("13_warm")
+prime_distant_scout = true
+prime_distant_elite = true
+scout_outline = ExtResource("14_outline")
+distant_brass = ExtResource("15_brass")
+hold_frames = 1
+scene_paths = PackedStringArray("res://game/induction/creatures/FieldXeno.tscn", "res://game/induction/creatures/FieldSpitter.tscn", "res://game/induction/creatures/FieldBloater.tscn", "res://game/induction/creatures/FieldElite.tscn", "res://game/v2/enemies/XenoWinged.tscn", "res://game/v2/enemies/XenoAcid.tscn", "res://game/v2/enemies/XenoAcidPuddle.tscn", "res://game/v2/enemies/XenoCorpse.tscn", "res://game/v2/enemies/XenoSpitterCorpse.tscn", "res://game/v2/enemies/XenoBruteCorpse.tscn", "res://game/v2/enemies/XenoWingedCorpse.tscn")
+
+[node name="DawnMarks" type="Node3D" parent="."]
+
+[node name="Order50" type="Marker3D" parent="DawnMarks"]
+position = Vector3(0, 4, 26)
+
+[node name="Order51" type="Marker3D" parent="DawnMarks"]
+position = Vector3(-1.45, 1.27, -4.65)
+rotation = Vector3(0, 0.31416, 0)
+
+[node name="Order52" type="Marker3D" parent="DawnMarks"]
+position = Vector3(11, 0, -18.75)
+rotation = Vector3(0, 0.94248, 0)
+
+[node name="Order53" type="Marker3D" parent="DawnMarks"]
+position = Vector3(51.1, 1.27, -50)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Gallery" type="Marker3D" parent="DawnMarks"]
+position = Vector3(-18, 4, 25.5)
+
+[node name="WingBend" type="Marker3D" parent="DawnMarks"]
+position = Vector3(-19.8, 4, -16.1)
+
+[node name="WingCorner" type="Marker3D" parent="DawnMarks"]
+position = Vector3(-19.8, 4, -21.1)
+
+[node name="RampTop" type="Marker3D" parent="DawnMarks"]
+position = Vector3(-12, 4, -21.1)
+
+[node name="Yard" type="Marker3D" parent="DawnMarks"]
+position = Vector3(3, 4, 21.9)
+
+[node name="Ramp" type="Marker3D" parent="DawnMarks"]
+position = Vector3(3, 0, 9)
+
+[node name="FountainLeft" type="Marker3D" parent="DawnMarks"]
+position = Vector3(-2.2, 0, 0.12)
+
+[node name="FountainRight" type="Marker3D" parent="DawnMarks"]
+position = Vector3(6.4, 0, 0.12)
+
+[node name="CurveLeft" type="Marker3D" parent="DawnMarks"]
+position = Vector3(-2.2, 0, 8.5)
+
+[node name="CurveRight" type="Marker3D" parent="DawnMarks"]
+position = Vector3(6.4, 0, 8.5)
+
+[node name="EastTurn" type="Marker3D" parent="DawnMarks"]
+position = Vector3(10, 0, -8.5)
+
+[node name="WestFoot" type="Marker3D" parent="DawnMarks"]
+position = Vector3(-7.5, 0, -3.7)
+
+[node name="EastFoot" type="Marker3D" parent="DawnMarks"]
+position = Vector3(7.5, 0, -3.7)
+
+[node name="DepartureClock" parent="." instance=ExtResource("19_clock")]
+position = Vector3(0, 14, -22.7)
+
+[node name="DepartureRoad" parent="." instance=ExtResource("20_road")]
+
+[node name="SignalHouse" parent="." instance=ExtResource("28_cast")]
+
+[node name="PressureHouse" parent="." instance=ExtResource("67_flue")]
+
+[node name="Orders" parent="." instance=ExtResource("3_orders")]
+
+[node name="FieldHit" parent="." instance=ExtResource("4_hit")]
+
+[node name="FieldWarning" parent="." instance=ExtResource("10_warning")]
+enemy_root = NodePath("../Encounters")
+
+[node name="FieldDash" parent="." instance=ExtResource("5_dash")]
+
+[node name="GreyBlast" parent="." instance=ExtResource("6_blast")]
+
+[node name="FieldShards" parent="." instance=ExtResource("7_shards")]
+
+[node name="FieldSound" parent="." instance=ExtResource("11_sound")]
+enemy_root = NodePath("../Encounters")
+
+[node name="FieldScore" parent="." instance=ExtResource("8_score")]
+
+[node name="FieldQuality" parent="." instance=ExtResource("9_quality")]
+high_only = Array[NodePath]([NodePath("../DepartureRoad/Ash"), NodePath("../DepartureClock/Catchlight")])
+medium_and_up = Array[NodePath]([NodePath("../DepartureRoad/WindowLight"), NodePath("../DepartureRoad/LastPane"), NodePath("../SignalHouse/Vapour"), NodePath("../DepartureClock/Filigree")])
+scenery = Array[NodePath]([NodePath("../Lights"), NodePath("../Gates"), NodePath("../Track/Cart")])
+fade_ends = Dictionary[String, float]({"Brazier_*": 13.0, "CoreGlow": 14.0, "GateLamp": 15.0})
+
+[editable path="Interact/BridgeLever"]
+[editable path="Interact/WingBrake"]
+[editable path="Track/Cart"]

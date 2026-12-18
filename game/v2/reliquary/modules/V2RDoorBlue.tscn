@@ -1,0 +1,57 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_iron.tres" id="1_iron"]
+[ext_resource type="Material" path="res://assets/v2_reliquary/materials/v2r_iron_blue.tres" id="2_band"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_leaf"]
+size = Vector3(2.6, 3.0, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_band"]
+size = Vector3(2.64, 0.18, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_seal"]
+size = Vector3(0.7, 0.7, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lamp"]
+shading_mode = 0
+albedo_color = Color(0.2, 0.5, 1, 1)
+emission_enabled = true
+emission = Color(0.2, 0.5, 1, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_panel"]
+size = Vector3(2.6, 3, 0.2)
+
+[node name="V2RDoorBlue" type="Node3D"]
+
+[node name="Panel" type="AnimatableBody3D" parent="."]
+collision_mask = 0
+
+[node name="Leaf" type="MeshInstance3D" parent="Panel" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("BoxMesh_leaf")
+surface_material_override/0 = ExtResource("1_iron")
+
+[node name="BandTop" type="MeshInstance3D" parent="Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+mesh = SubResource("BoxMesh_band")
+surface_material_override/0 = ExtResource("2_band")
+
+[node name="BandMid" type="MeshInstance3D" parent="Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("BoxMesh_band")
+surface_material_override/0 = ExtResource("2_band")
+
+[node name="BandLow" type="MeshInstance3D" parent="Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("BoxMesh_band")
+surface_material_override/0 = ExtResource("2_band")
+
+[node name="Seal" type="MeshInstance3D" parent="Panel" groups=["scene_surface_exempt"]]
+transform = Transform3D(0.7071, -0.7071, 0, 0.7071, 0.7071, 0, 0, 0, 1, 0, 1.5, 0)
+mesh = SubResource("BoxMesh_seal")
+surface_material_override/0 = SubResource("StandardMaterial3D_lamp")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_panel")

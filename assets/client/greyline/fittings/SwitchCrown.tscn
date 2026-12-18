@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="enamel"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/SwitchCrown.tres" id="contact"]
+
+[node name="SwitchCrown" type="Node3D"]
+position = Vector3(11, 2.679, -20.8735)
+
+[node name="Contacts" type="MeshInstance3D" parent="."]
+material_override = ExtResource("enamel")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 9.0
+visibility_range_end_margin = 1.12
+mesh = ExtResource("contact")

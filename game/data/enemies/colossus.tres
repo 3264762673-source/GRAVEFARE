@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"colossus"
+display_name = "Traffic Colossus"
+max_health = 450.0
+wounded_fraction = 0.25
+wounded_time = 3.0
+move_speed = 1.6
+turn_speed = 4.0
+sight_range = 24.0
+sight_fov_degrees = 160.0
+hearing_range = 18.0
+attack_id = &"slam"
+attack_damage = 20.0
+attack_range = 2.8
+attack_windup = 1.45
+attack_recover = 1.05
+attack_cooldown = 2.6
+token_kind = &"heavy"
+lunge_enabled = false
+stagger_time = 0.2
+close_kill_heal = 40.0
+ammo_drop_chance = 0.25
+killer_rule = "The Traffic Colossus closes in slowly, charges for 1 second, then rushes straight at 10 m/s (30 damage); hitting a wall stuns it for 2 seconds. Close-range punch 20 damage. The server pack on its back is its weak point."
+killer_advice = "Sidestep the charge, then shoot the server pack on its back while it is stunned against a wall (damage ×2.5); it can only be executed after taking 150 damage. Kills within 5 m restore 40 health."

@@ -1,0 +1,49 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://effects/arsenal/blast_ring.gd" id="1_ring"]
+[ext_resource type="Shader" path="res://effects/arsenal/shockwave.gdshader" id="2_shell"]
+
+[sub_resource type="TorusMesh" id="RingMesh"]
+inner_radius = 0.9
+outer_radius = 1.0
+rings = 20
+ring_segments = 4
+
+[sub_resource type="SphereMesh" id="DomeMesh"]
+radial_segments = 14
+rings = 8
+
+[sub_resource type="StandardMaterial3D" id="RingMat"]
+resource_local_to_scene = true
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(1, 0.6, 0.2, 0.8)
+
+[sub_resource type="ShaderMaterial" id="DomeMat"]
+resource_local_to_scene = true
+shader = ExtResource("2_shell")
+shader_parameter/tint = Color(1, 0.55, 0.15, 1)
+shader_parameter/progress = 0.0
+shader_parameter/bands = 7.0
+shader_parameter/pixels = 14.0
+
+[node name="BlastRing" type="Node3D"]
+visible = false
+script = ExtResource("1_ring")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.12, 0, 0, 0, 1, 0, 0.12, 0)
+cast_shadow = 0
+mesh = SubResource("RingMesh")
+material_override = SubResource("RingMat")
+
+[node name="Dome" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("DomeMesh")
+material_override = SubResource("DomeMat")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+light_energy = 0.0
+omni_range = 8.0

@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/V2-BOLTER/V2-BOLTER.glb" id="1_7aetk"]
+
+[node name="V2-BOLTER" type="Node3D" unique_id=922306145]
+
+[node name="Model" type="Node3D" parent="." unique_id=411313177 instance=ExtResource("1_7aetk")]
+transform = Transform3D(0, 0, -0.7832898, 0, 0.7832898, 0, 0.7832898, 0, 0, 0, 0.07049608, -0.1840731)
+
+[node name="Grip" type="Marker3D" parent="." unique_id=1494364607]
+gizmo_extents = 0.03
+
+[node name="Muzzle" type="Marker3D" parent="." unique_id=1795403712]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1097, -0.5593)
+gizmo_extents = 0.03
+
+[node name="ShellEject" type="Marker3D" parent="." unique_id=1175007721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0509, 0.1253, -0.1449)
+gizmo_extents = 0.03
+
+[node name="Magazine" type="Marker3D" parent="." unique_id=304395401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0235, -0.2115)
+gizmo_extents = 0.03
+
+[node name="ChargingHandle" type="Marker3D" parent="." unique_id=1129737636]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.047, 0.1488, -0.1057)
+gizmo_extents = 0.03
+
+[node name="Support" type="Marker3D" parent="." unique_id=355612534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.047, -0.3721)
+gizmo_extents = 0.03

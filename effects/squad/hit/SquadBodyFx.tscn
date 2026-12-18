@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://effects/squad/hit/squad_body_fx.gd" id="1_body"]
+[ext_resource type="Material" path="res://effects/glitch_head/hit_flash.tres" id="2_flash"]
+
+[node name="SquadBodyFx" type="Node"]
+process_mode = 3
+script = ExtResource("1_body")
+fallback_flash = ExtResource("2_flash")

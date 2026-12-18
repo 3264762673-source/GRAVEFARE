@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>钟楼断讯 · 夜巡画面对照</title>
+<style>
+:root{color-scheme:dark;--paper:#fff1d9;--amber:#fac478;--sky:#94e4e6;--focus:#62e0ea;--line:#35414b}
+*{box-sizing:border-box}
+body{margin:0;background:#080d12;color:var(--paper);font:16px/1.6 system-ui,sans-serif}
+main{width:min(1280px,94vw);margin:auto;padding:clamp(14px,3vw,42px) 0}
+header,nav,section,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{justify-content:space-between;align-items:end;margin-bottom:18px}
+h1{font:700 clamp(26px,3.5vw,43px)/1.3 serif;margin:2px 0;letter-spacing:.07em}
+small,output{color:var(--amber);font:600 13px/1.6 ui-monospace,monospace;letter-spacing:.08em}
+button{background:transparent;color:inherit;border:1px solid var(--line);border-radius:4px;padding:8px 14px;min-height:44px;cursor:pointer;font:600 15px/1.4 system-ui;touch-action:manipulation}
+button:hover{border-color:var(--sky)}
+button[aria-pressed=true]{color:#15140d;background:var(--amber);border-color:var(--amber)}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+figure{margin:0 auto 12px;width:100%;position:relative;isolation:isolate;overflow:hidden;--pos:50%;background:#141c24;box-shadow:0 0 0 1px var(--line)}
+img{position:absolute;width:100%;height:100%;display:block;inset:0;user-select:none;pointer-events:none}
+#old{clip-path:inset(0 calc(100% - var(--pos)) 0 0)}
+#spine{position:absolute;top:0;bottom:0;left:var(--pos);width:2px;background:#ffdfad;box-shadow:0 0 4px #0009;pointer-events:none}
+#spine:before{content:"◂  ▸";display:grid;place-items:center;background:#121820ed;color:var(--amber);font-size:20px;width:42px;height:42px;position:absolute;top:50%;border-radius:50%;transform:translate(-50%,-50%);border:1px solid var(--amber)}
+#mix{opacity:0;appearance:none;position:absolute;margin:0;inset:0;width:100%;height:100%;cursor:ew-resize;touch-action:pan-y}
+#mix::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
+#mix::-moz-range-thumb{width:1px;height:100%}
+figure:focus-within{outline:2px solid var(--focus)}
+section{justify-content:space-between}
+section b{display:block;font-size:18px}
+section div{display:flex;gap:5px}
+output{color:var(--sky);letter-spacing:0}
+p{margin:12px 0 15px}
+footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;color:#aeb8c3;font-size:14px}
+@media(max-width:640px){
+nav{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+button{padding:8px 10px;font-size:14px}
+section output{width:100%}
+#spine:before{font-size:16px;width:31px;height:31px}}
+@media(orientation:landscape) and (max-height:540px){
+main{padding:9px 0;width:calc(100% - max(env(safe-area-inset-left),12px) - max(env(safe-area-inset-right),12px))}
+header{margin-bottom:6px;align-items:center}
+header small{display:none}
+h1{font-size:19px}
+button{font-size:14px;min-height:38px;padding:5px 10px}
+nav{gap:4px}
+footer,p{font-size:13px}
+figure{margin-bottom:7px}}
+@media(orientation:landscape) and (max-width:640px){
+header>div{display:none}
+nav{grid-template-columns:repeat(7,minmax(0,1fr))}
+button{padding-inline:6px}
+section output{width:auto;font-size:11px}
+}
+</style>
+<main>
+<header>
+<div><small>铁誓者　/　第一关 · 夜巡</small><h1>钟楼断讯</h1></div>
+<nav aria-label="对照场景"></nav>
+</header>
+<figure>
+<img id="latest" alt="夜巡版">
+<img id="old" alt="迭代前">
+<div id="spine"></div>
+<input type="range" id="mix" min="0" max="100" step="1" value="50" aria-label="左侧旧版占比">
+</figure>
+<section>
+<div><button id="left">看旧版</button><button id="split">左右对照</button><button id="right">看夜巡</button></div>
+<output id="source" aria-live="polite"></output>
+</section>
+<p></p>
+<footer><span>拖动分界线。左侧为旧版，右侧为夜巡。</span><span>两次独立录制的原始画面。动作与镜头时点会有差异。</span></footer>
+</main>
+<script>
+"use strict";
+const plates=__PLATES__;
+const $=q=>document.querySelector(q), frame=$("figure"), mix=$("#mix");
+const choices=[["#left","100"],["#split","50"],["#right","0"]];
+function paint(){
+ frame.style.setProperty("--pos",mix.value+"%");
+ $("#spine").hidden=mix.value==="100"||mix.value==="0";
+ for(const [who,pos] of choices)$(who).setAttribute("aria-pressed",String(mix.value===pos));
+}
+let chosen=0;
+function pick(i){
+ chosen=i;
+ const card=plates[i];
+ frame.style.aspectRatio=card.width+"/"+card.height;
+ frame.style.maxWidth="calc((100dvh - 128px) * "+(card.width/card.height)+")";
+ $("#old").src=card.a; $("#latest").src=card.b;
+ $("#old").alt="旧版 · "+card.title; $("#latest").alt="夜巡 · "+card.title;
+ $("#source").textContent=String(i+1).padStart(2,"0")+" / "+String(plates.length).padStart(2,"0")+"　"+card.source+"　"+card.width+" × "+card.height;
+ $("p").textContent=card.note;
+ Array.from($("nav").children).forEach((btn,j)=>btn.setAttribute("aria-pressed",String(i===j)));
+}
+plates.forEach((card,i)=>{
+ const link=document.createElement("button");
+ link.textContent=card.title;
+ link.onclick=()=>pick(i);
+ $("nav").append(link);
+});
+for(const [who,pos] of choices)$(who).onclick=()=>{mix.value=pos;paint()};
+mix.oninput=paint;
+document.addEventListener("keydown",e=>{
+ if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight"||e.target===mix)return;
+ e.preventDefault();
+ pick((chosen+plates.length+(e.key==="ArrowRight"?1:-1))%plates.length);
+});
+pick(0);paint();
+</script>
+</html>

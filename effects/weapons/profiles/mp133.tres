@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="FxMuzzleProfile" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://effects/weapons/muzzle_profile.gd" id="1_script"]
+[ext_resource type="ArrayMesh" path="res://effects/weapons/meshes/shell_12ga.res" id="2_mesh"]
+[ext_resource type="Material" path="res://effects/weapons/materials/shell.tres" id="3_mat"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = &"mp133"
+flash_frames = 2
+core_size = 0.26
+star_points = 7
+spike_jitter = 0.45
+tongue_length = 0.42
+tongue_width = 0.17
+size_jitter = 0.25
+flash_energy = 2.4
+light_energy = 4.0
+light_range = 6.5
+light_fade = 0.08
+shell_delay = 0.38
+shell_speed = Vector2(1.1, 1.7)
+smoke_per_shot = 0.85
+shell_mesh = ExtResource("2_mesh")
+shell_material = ExtResource("3_mat")

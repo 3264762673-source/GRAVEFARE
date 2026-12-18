@@ -1,0 +1,7 @@
+[gd_resource type="FontVariation" load_steps=2 format=3]
+
+[ext_resource type="Font" path="res://assets/fonts/generated/ui_font.tres" id="1"]
+
+[resource]
+base_font = ExtResource("1")
+metadata/remote_fonts = [{"url":"https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSans-700.woff2?sha256=ef044cf37269ca3b59ab7fcd008870474f0273001a5d2620c755c29e6457b9f1","sha256":"ef044cf37269ca3b59ab7fcd008870474f0273001a5d2620c755c29e6457b9f1"}]

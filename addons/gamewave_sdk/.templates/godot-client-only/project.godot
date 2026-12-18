@@ -1,0 +1,26 @@
+config_version=5
+
+[application]
+config/name="Cloudline Courier"
+config/version="0.1.0"
+run/main_scene="res://scenes/Main.tscn"
+
+[autoload]
+Platform="*res://addons/gamewave_sdk/platform/platform.gd"
+NetworkTime="*res://addons/gamewave_sdk/third_party/netfox/network-time.gd"
+NetworkTimeSynchronizer="*res://addons/gamewave_sdk/move_sync/move_sync_time_synchronizer.gd"
+NetworkRollback="*res://addons/gamewave_sdk/third_party/netfox/rollback/network-rollback.gd"
+NetworkEvents="*res://addons/gamewave_sdk/third_party/netfox/network-events.gd"
+NetworkPerformance="*res://addons/gamewave_sdk/third_party/netfox/network-performance.gd"
+
+[display]
+window/size/viewport_width=640
+window/size/viewport_height=480
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+
+[platform_sdk]
+game_id="gamewave-local"
+web_host_profile="standard"

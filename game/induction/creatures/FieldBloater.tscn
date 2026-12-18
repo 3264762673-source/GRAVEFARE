@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/creatures/mask_target.gd" id="target"]
+[ext_resource type="Script" path="res://game/seven/alloy/receiver.gd" id="40_room"]
+[ext_resource type="PackedScene" path="res://game/induction/creatures/silt/PressureMask.tscn" id="20_mask"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SpanwatchMasks/Bellows.res" id="21_forge"]
+[ext_resource type="PackedScene" path="res://effects/grey_contact/Contact.tscn" id="18_ground"]
+[ext_resource type="Script" path="res://game/induction/creatures/field_motion.gd" id="5_motion"]
+[ext_resource type="PackedScene" path="res://game/v2/enemies/XenoBloater.tscn" id="1_base"]
+[ext_resource type="ArrayMesh" path="res://assets/client/dusk_creatures/arched_ribs.obj" id="2_shell"]
+[ext_resource type="Shader" path="res://game/induction/creatures/heavy_plate.gdshader" id="3_plate"]
+[ext_resource type="Script" path="res://game/induction/creatures/deep/deep_flex.gd" id="4_swell"]
+[ext_resource type="Script" path="res://effects/field_warning/field_signal.gd" id="6_signal"]
+[ext_resource type="ArrayMesh" path="res://game/induction/creatures/deep/Operculum.res" id="7_crust"]
+[ext_resource type="Shader" path="res://game/induction/creatures/deep/deep_crust.gdshader" id="8_crust"]
+[ext_resource type="ArrayMesh" path="res://game/induction/creatures/deep/Bladders.res" id="9_film"]
+[ext_resource type="Shader" path="res://game/induction/creatures/deep/deep_film.gdshader" id="10_film"]
+[ext_resource type="Texture2D" path="res://assets/models/V2-BLOATER/V2-BLOATER_Material_0_baseColor.jpg" id="41_pigment"]
+[ext_resource type="Shader" path="res://game/induction/creatures/deep/bellows.gdshader" id="42_tissue"]
+
+[sub_resource type="BoxShape3D" id="Mask"]
+size = Vector3(0.4, 0.18, 0.4)
+
+[sub_resource type="ShaderMaterial" id="Tissue"]
+resource_local_to_scene = true
+shader = ExtResource("42_tissue")
+shader_parameter/pigment = ExtResource("41_pigment")
+
+[sub_resource type="StandardMaterial3D" id="SwellEmber"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.42, 0.09, 0.12)
+
+[sub_resource type="ShaderMaterial" id="Ribs"]
+resource_local_to_scene = true
+shader = ExtResource("3_plate")
+shader_parameter/root_tint = Color(0.115, 0.072, 0.09, 1)
+shader_parameter/membrane = true
+
+[sub_resource type="ShaderMaterial" id="Gill"]
+resource_local_to_scene = true
+shader = ExtResource("8_crust")
+shader_parameter/gill = true
+shader_parameter/plate_tint = Color(0.268, 0.209, 0.246, 1)
+shader_parameter/rust_tint = Color(0.602, 0.348, 0.206, 1)
+shader_parameter/salt_tint = Color(0.978, 0.821, 0.588, 1)
+
+[sub_resource type="ShaderMaterial" id="Film"]
+resource_local_to_scene = true
+shader = ExtResource("10_film")
+
+[node name="FieldBloater" instance=ExtResource("1_base")]
+
+[node name="Contact" parent="." instance=ExtResource("18_ground")]
+breadth = 1.26
+toe_pad = Vector3(-1.23, 9.37, -4.73)
+heel_pad = Vector3(-12.26, -3.31, 20.79)
+
+[node name="HeadHitbox" parent="." index="2"]
+script = ExtResource("target")
+pulsing = true
+
+[node name="Shape" parent="HeadHitbox" index="0"]
+shape = SubResource("Mask")
+
+[node name="FieldSignal" type="Node" parent="."]
+script = ExtResource("6_signal")
+radius = 0.92
+light_energy = 0.35
+
+[node name="SwellGlow" parent="Model" index="3"]
+material_override = SubResource("SwellEmber")
+
+[node name="SwellLight" parent="Model" index="4"]
+light_color = Color(0.53, 0.23, 0.085, 1)
+light_specular = 0.15
+omni_range = 1.25
+distance_fade_enabled = true
+distance_fade_begin = 10.0
+distance_fade_length = 6.0
+
+[node name="FieldMotion" type="SkeletonModifier3D" parent="Model/Model/Armature/Skeleton3D" node_paths=PackedStringArray("shell")]
+script = ExtResource("5_motion")
+profile = 2
+shell = NodePath("../../../../CoreBone/RibCage")
+
+[node name="RibCage" type="MeshInstance3D" parent="Model/CoreBone" groups=["no_hit_flash"] node_paths=PackedStringArray("plates", "membrane")]
+transform = Transform3D(-130.751017, 1.444694, 1.470613, 1.470614, 130.738487, 2.316818, -1.444693, 2.333068, -130.738471, 0, 0, 0)
+cast_shadow = 0
+mesh = ExtResource("2_shell")
+extra_cull_margin = 0.22
+material_override = SubResource("Ribs")
+script = ExtResource("4_swell")
+damping = 7.0
+plates = NodePath("Operculum")
+membrane = NodePath("Bladders")
+
+[node name="Operculum" type="MeshInstance3D" parent="Model/CoreBone/RibCage" groups=["no_hit_flash"]]
+cast_shadow = 0
+mesh = ExtResource("7_crust")
+extra_cull_margin = 0.33
+material_override = SubResource("Gill")
+
+[node name="Bladders" type="MeshInstance3D" parent="Model/CoreBone/RibCage" groups=["no_hit_flash"]]
+cast_shadow = 0
+mesh = ExtResource("9_film")
+extra_cull_margin = 0.17
+material_override = SubResource("Film")
+
+[node name="PressureMask" parent="Model" instance=ExtResource("20_mask")]
+
+[node name="Valve" parent="Model/PressureMask" index="0"]
+mesh = ExtResource("21_forge")
+
+[node name="RoomLight" type="Node" parent="."]
+script = ExtResource("40_room")
+recipients = Array[NodePath]([NodePath("../Model/CoreBone/RibCage"), NodePath("../Model/CoreBone/RibCage/Operculum"), NodePath("../Model/PressureMask/Valve")])
+
+[node name="BodyLight" type="Node" parent="."]
+script = ExtResource("40_room")
+recipients = Array[NodePath]([NodePath("../Model/Model/Armature/Skeleton3D/char1")])
+replacements = Array[ShaderMaterial]([SubResource("Tissue")])
+
+[editable path="Model"]
+[editable path="Model/Model"]
+[editable path="Model/PressureMask"]

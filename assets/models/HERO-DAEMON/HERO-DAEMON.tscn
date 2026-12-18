@@ -1,0 +1,77 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/HERO-DAEMON/HERO-DAEMON.glb" id="1_model"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/HERO-DAEMON/HERO-DAEMON_anims.res" id="2_anims"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-SQ-MINIGUN/WPN-SQ-MINIGUN.tscn" id="w0"]
+[ext_resource type="Material" path="res://assets/models/HERO-DAEMON/HERO-DAEMON_toon.tres" id="toon_mat"]
+[ext_resource type="Material" path="res://assets/models/HERO-DAEMON/HERO-DAEMON_drum_toon.tres" id="drum_mat"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_drum"]
+top_radius = 13.5
+bottom_radius = 13.5
+height = 39.0
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_band"]
+top_radius = 14.2
+bottom_radius = 14.2
+height = 4.0
+radial_segments = 14
+rings = 1
+
+[node name="HERO-DAEMON" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("2_anims")
+autoplay = &"idle"
+
+[node name="HandRAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "RightHand"
+bone_idx = 15
+
+[node name="hand_r" type="Marker3D" parent="Model/Armature/Skeleton3D/HandRAttach"]
+transform = Transform3D(84.99063, 52.531296, -4.129584, -4.7837267, -0.11256936, -99.88545, -52.475784, 85.09088, 2.4172785, -1.6662598, 10.710979, 1.2021484)
+gizmo_extents = 0.15
+
+[node name="HandLAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "LeftHand"
+bone_idx = 11
+
+[node name="hand_l" type="Marker3D" parent="Model/Armature/Skeleton3D/HandLAttach"]
+transform = Transform3D(82.3049, -56.73904, 2.5658727, 3.7001822, 0.8484621, -99.92786, 56.676376, 82.340515, 2.7977767, 1.7761307, 11.156658, 2.4235916)
+gizmo_extents = 0.15
+
+[node name="BackAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Spine"
+bone_idx = 3
+
+[node name="back" type="Marker3D" parent="Model/Armature/Skeleton3D/BackAttach"]
+transform = Transform3D(-99.91387, -2.8164315, -3.047336, -3.0473318, 99.64743, 7.8168373, 2.8164363, 7.902967, -99.64743, -0.90177536, -0.45949554, -32.488007)
+gizmo_extents = 0.15
+
+[node name="DrumMag" type="MeshInstance3D" parent="Model/Armature/Skeleton3D/BackAttach"]
+transform = Transform3D(-0.028164, -0.999139, 0.030473, 0.996474, -0.030473, -0.078168, 0.079030, 0.028164, 0.996474, -0.342400, -0.977974, -26.225952)
+mesh = SubResource("CylinderMesh_drum")
+material_override = ExtResource("drum_mat")
+
+[node name="BandL" type="MeshInstance3D" parent="Model/Armature/Skeleton3D/BackAttach/DrumMag"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.5, 0)
+mesh = SubResource("CylinderMesh_band")
+material_override = ExtResource("toon_mat")
+
+[node name="BandR" type="MeshInstance3D" parent="Model/Armature/Skeleton3D/BackAttach/DrumMag"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14.5, 0)
+mesh = SubResource("CylinderMesh_band")
+material_override = ExtResource("toon_mat")
+
+[node name="Minigun" parent="Model/Armature/Skeleton3D/HandRAttach/hand_r" instance=ExtResource("w0")]
+
+[node name="char1" parent="Model/Armature/Skeleton3D"]
+material_override = ExtResource("toon_mat")
+
+[editable path="Model"]

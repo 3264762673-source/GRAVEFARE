@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/PROP-POWERBOX/PROP-POWERBOX.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="Box_intact"]
+size = Vector3(1.0, 1.79999995231628, 0.60000002384186)
+
+[sub_resource type="BoxShape3D" id="Box_broken"]
+size = Vector3(1.0, 0.64999997615814, 0.60000002384186)
+
+[node name="PROP-POWERBOX" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Broken" parent="Model"]
+visible = false
+
+[node name="Collision" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="./Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.89999997615814, 0.0)
+shape = SubResource("Box_intact")
+
+[node name="CollisionBroken" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="./CollisionBroken"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.32499998807907, 0.0)
+shape = SubResource("Box_broken")
+
+[node name="Shape" parent="CollisionBroken"]
+disabled = true
+
+[node name="SparkPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.15, 0.0)
+gizmo_extents = 0.15
+
+[node name="ExplosionCenter" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+gizmo_extents = 0.25
+
+[node name="SparkLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.65, 1.15, 0.0)
+light_color = Color(0.7, 0.88, 1, 1)
+light_energy = 0.8
+omni_range = 2.2
+
+[node name="BeaconLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.9, 0.05)
+light_color = Color(0.25, 0.92, 1, 1)
+light_energy = 0.5
+omni_range = 1.8

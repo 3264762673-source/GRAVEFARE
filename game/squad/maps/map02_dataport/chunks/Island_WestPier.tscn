@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/west_pier_top.res" id="1_s40k6"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/west_pier_cliff.res" id="2_hnajy"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map02_dataport/chunks/meshes/west_pier_shape.res" id="3_7h2ao"]
+
+[node name="Island_WestPier" type="Node3D" unique_id=206317871]
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=819101501 groups=["scene_ground"]]
+mesh = ExtResource("1_s40k6")
+
+[node name="Cliff" type="MeshInstance3D" parent="." unique_id=801166771 groups=["scene_surface"]]
+mesh = ExtResource("2_hnajy")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=725675483]
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=825388127]
+shape = ExtResource("3_7h2ao")

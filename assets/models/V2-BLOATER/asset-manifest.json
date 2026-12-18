@@ -1,0 +1,435 @@
+{
+  "asset_id": "V2-BLOATER",
+  "asset_kind": "npc",
+  "source": "generated",
+  "status": "validated",
+  "visual_review": "passed",
+  "local_path": "V2-BLOATER.glb",
+  "project_format": "glb",
+  "sha256": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+  "source_sha256": "be87a9bd5670107b93c80cad3ddd1408ac6dbe449031d47700004cbe4593811f",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "validated",
+    "path": "/Users/kl/Documents/类似doom/assets/models/V2-BLOATER/V2-BLOATER.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.88,
+        "queued_s": 28.75,
+        "run_id": "20261202-160628-asset-6415",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261202-160628-asset-6415",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.10.4/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": true,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261202-160628-asset-6415/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/V2-BLOATER/V2-BLOATER.glb",
+    "godot_report": {
+      "asset_sha256": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261202-160628-asset-6415/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 1,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/V2-BLOATER/V2-BLOATER.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "V2-BLOATER.glb",
+  "candidate_sha256": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": "/Users/kl/Documents/类似doom/assets/models/V2-BLOATER/candidates/riganim_a1/V2-BLOATER--87abd3f8",
+  "stages": [
+    {
+      "name": "skeleton",
+      "status": "validated",
+      "stage": "skeleton",
+      "provider": "meshy",
+      "task_id": "01a235c1-35af-71a3-a14b-2895d15f1a3a",
+      "output": "/Users/kl/Documents/类似doom/assets/models/V2-BLOATER/candidates/riganim_a1/V2-BLOATER--87abd3f8/01a235a3-9054-7592-9d17-5f5b7080c8de_glb_textures_1024.skeleton.glb",
+      "evidence": {
+        "stage": "rigging",
+        "status": "completed",
+        "provider": "meshy",
+        "task_id": "01a235c1-35af-71a3-a14b-2895d15f1a3a",
+        "output": "/Users/kl/Documents/类似doom/assets/models/V2-BLOATER/candidates/riganim_a1/V2-BLOATER--87abd3f8/01a235a3-9054-7592-9d17-5f5b7080c8de_glb_textures_1024.skeleton.glb",
+        "sha256": "e5919358bc0891c5ed7d628fecb57265d29042c57e12540142c6968e100784e5",
+        "consumed_credits": 5,
+        "basic_animations": {
+          "running_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a235c1-35af-71a3-a14b-2895d15f1a3a/objects/0b2e91177ac5dfd0b7520b830f9164a00530baa59a16af5a4cfeb1ab17a5fed7.glb",
+          "running_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a235c1-35af-71a3-a14b-2895d15f1a3a/objects/475bfacd617cab6972076e0979942752ae856438831cadaf56a028c08ff547d5.fbx",
+          "running_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a235c1-35af-71a3-a14b-2895d15f1a3a/objects/86f5a304afe9bab6c9a8920e5e3eeb351c7ce433bd1f943b83537748d7ee4d9d.glb",
+          "walking_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a235c1-35af-71a3-a14b-2895d15f1a3a/objects/0a24275aa228989732a777f2b754414ffc7f4904f1af7fca79ae8c62a60b398e.glb",
+          "walking_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a235c1-35af-71a3-a14b-2895d15f1a3a/objects/0d21ddf85a8c3a81135ad025c1bfe32ce1456c85b4ed9464c24bf9ff464e1a36.fbx",
+          "walking_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a235c1-35af-71a3-a14b-2895d15f1a3a/objects/f5e0b8651522ff570f990f1fb76a0945221c14b85e13dad72d3ed0502b121c55.glb"
+        },
+        "assets_id": "85a2a78c-c4c4-5569-af41-9a1fd63981dc",
+        "operation_id": "a94e8367-368d-4706-ab4b-d60fa8798050",
+        "lifecycle_state": "rigging",
+        "state_version": 4,
+        "revision_id": "54f3c721-382b-4019-9730-4439c03698ed",
+        "artifact_fingerprint": "e5919358bc0891c5ed7d628fecb57265d29042c57e12540142c6968e100784e5"
+      },
+      "skeleton_checks": "/Users/kl/Documents/类似doom/assets/models/V2-BLOATER/candidates/riganim_a1/V2-BLOATER--87abd3f8/01a235a3-9054-7592-9d17-5f5b7080c8de_glb_textures_1024.skeleton.skeleton.json"
+    },
+    {
+      "name": "animation",
+      "status": "pending_review",
+      "output": "/Users/kl/Documents/类似doom/assets/models/V2-BLOATER/candidates/riganim_a1/V2-BLOATER--87abd3f8/01a235a3-9054-7592-9d17-5f5b7080c8de_glb_textures_1024.skeleton.animation.glb",
+      "route": "meshy",
+      "provider": "meshy",
+      "task_id": "01a235c1-ae46-74c3-9b37-747aaf0dbc61",
+      "animation_id": null,
+      "evidence": {
+        "stage": "animation",
+        "status": "needs_review",
+        "provider": "meshy",
+        "task_id": "01a235c1-ae46-74c3-9b37-747aaf0dbc61",
+        "output": "/Users/kl/Documents/类似doom/assets/models/V2-BLOATER/candidates/riganim_a1/V2-BLOATER--87abd3f8/01a235a3-9054-7592-9d17-5f5b7080c8de_glb_textures_1024.skeleton.animation.glb",
+        "sha256": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+        "consumed_credits": 18,
+        "assets_id": "85a2a78c-c4c4-5569-af41-9a1fd63981dc",
+        "operation_id": "d56e54e1-902f-4723-95a0-56b802c31490",
+        "lifecycle_state": "animating",
+        "state_version": 5,
+        "revision_id": "8d5b8052-a1da-4cac-8783-e3b7581368f4",
+        "artifact_fingerprint": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+        "route": "meshy",
+        "rig_task_id": "01a235c1-35af-71a3-a14b-2895d15f1a3a",
+        "requested_actions": {
+          "action_ids": [
+            31,
+            16,
+            512,
+            172,
+            178,
+            255
+          ]
+        },
+        "animation_checks": {
+          "path": "/Users/kl/Documents/类似doom/assets/models/V2-BLOATER/candidates/riganim_a1/V2-BLOATER--87abd3f8/01a235a3-9054-7592-9d17-5f5b7080c8de_glb_textures_1024.skeleton.animation.glb",
+          "sha256": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+          "bytes": 1122240,
+          "check_scope": "container_metadata_only",
+          "nodes": 26,
+          "meshes": 1,
+          "primitives": 1,
+          "skins": [
+            {
+              "index": 0,
+              "name": "Armature",
+              "joint_count": 24,
+              "inverse_bind_accessor": 6
+            }
+          ],
+          "skinned_node_count": 1,
+          "animations": [
+            {
+              "index": 0,
+              "name": "Catching_Breath",
+              "channels": 72
+            },
+            {
+              "index": 1,
+              "name": "RunFast",
+              "channels": 72
+            },
+            {
+              "index": 2,
+              "name": "Male_Head_Down_Charge",
+              "channels": 72
+            },
+            {
+              "index": 3,
+              "name": "Electrocution_Reaction",
+              "channels": 72
+            },
+            {
+              "index": 4,
+              "name": "Hit_Reaction",
+              "channels": 72
+            },
+            {
+              "index": 5,
+              "name": "Angry_Ground_Stomp",
+              "channels": 72
+            }
+          ],
+          "primitives_with_joint_attributes": 1,
+          "primitives_with_weight_attributes": 1,
+          "rigged": true,
+          "unverified": [
+            "accessor_data",
+            "skin_weights",
+            "joint_references",
+            "bind_reconstruction",
+            "geometry",
+            "deformation",
+            "visual_quality",
+            "target_runtime"
+          ]
+        },
+        "action_correspondence": "unverified",
+        "semantic_review": "required"
+      },
+      "mechanical_review": null,
+      "semantic_review": "required",
+      "quality_notes": [],
+      "rig_task_id": "01a235c1-35af-71a3-a14b-2895d15f1a3a",
+      "action_correspondence": "unverified",
+      "requested_actions": {
+        "action_ids": [
+          31,
+          16,
+          512,
+          172,
+          178,
+          255
+        ]
+      }
+    },
+    {
+      "name": "validate",
+      "status": "validated",
+      "machine_validation": "passed"
+    }
+  ],
+  "source_local_path": "/Users/kl/Documents/类似doom/assets/models/V2-BLOATER/candidates/riganim_a1/V2-BLOATER--87abd3f8/01a235a3-9054-7592-9d17-5f5b7080c8de_glb_textures_1024.glb",
+  "asset_directory": "/Users/kl/Documents/类似doom/assets/models/V2-BLOATER/candidates/riganim_a1/V2-BLOATER--87abd3f8",
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      null,
+      1.3,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "needs_review",
+    "reason": "skinned_static_bounds_unreliable"
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -1.14011716842651,
+        -1.83399706088494e-07,
+        -0.618585705757141
+      ],
+      "size_m": [
+        2.28023481369019,
+        1.69997489452362,
+        1.23717141151428
+      ]
+    },
+    "size_m": [
+      2.28023481369019,
+      1.69997489452362,
+      1.23717141151428
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      2.38418579101562e-07,
+      0.849987268447876,
+      0.0
+    ],
+    "origin_to_bottom_center_m": [
+      2.38418579101562e-07,
+      -1.83399706088494e-07,
+      0.0
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/V2-BLOATER/V2-BLOATER.glb": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+      "res://assets/models/V2-BLOATER/V2-BLOATER.glb.import": "a2fa1333ca48e10467df1690386e71b2caba9d6fae5ee4c7af87cd4fd7a568d5",
+      "res://assets/models/V2-BLOATER/V2-BLOATER_Material_0_baseColor.jpg": "0b93544e5f29009815c7362bf6be2a052b3d49930bcf46e228e7bd776df8dd95",
+      "res://assets/models/V2-BLOATER/V2-BLOATER_Material_0_baseColor.jpg.import": "fdf38f834a22a66dd1a7d41599abcd211f9c78b343699e27740461640765da3d"
+    },
+    "asset_sha256": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+    "resource_path": "res://assets/models/V2-BLOATER/V2-BLOATER.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": [
+      {
+        "node_path": "AnimationPlayer",
+        "animations": [
+          {
+            "name": "Angry_Ground_Stomp",
+            "length_s": 1.36666667461395,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Catching_Breath",
+            "length_s": 7.0,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Electrocution_Reaction",
+            "length_s": 4.66666650772095,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Hit_Reaction",
+            "length_s": 1.63333332538605,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Male_Head_Down_Charge",
+            "length_s": 0.5,
+            "loop_mode": "none"
+          },
+          {
+            "name": "RunFast",
+            "length_s": 0.466666668653488,
+            "loop_mode": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "assets_id": "85a2a78c-c4c4-5569-af41-9a1fd63981dc",
+  "revision_id": "8d5b8052-a1da-4cac-8783-e3b7581368f4",
+  "artifact_fingerprint": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+  "asset_origin": "generated",
+  "operation_id": "bfcc2ada-62e3-4c02-84f9-e534c727c929",
+  "lifecycle_state": "pending_review",
+  "state_version": 6,
+  "source_receipt": {
+    "artifact_fingerprint": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+    "source_sha256": "be87a9bd5670107b93c80cad3ddd1408ac6dbe449031d47700004cbe4593811f"
+  },
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+      "evidence": "V2-BLOATER.lineage.technical-review.json",
+      "evidence_sha256": "b9a9eb124c708f9a000efeb5ea1761c57456b03ed16abc9e84a5609e4fc83180",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-BLOATER/shots_v1/back_posz.png",
+      "evidence_sha256": "0fd581b34382a8c4a22cfb7322da2d3bdff252101d5c31bf1a5fa0fb1bcb3b09",
+      "reason": "Squat fat body covered with many glowing amber pus sacs on back and belly, dark maroon chitin limbs with ivory claws, small sunken head; same family."
+    },
+    "animation:idle": {
+      "decision": "passed",
+      "artifact_fingerprint": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-BLOATER/wrapper_v1/strip_idle.png",
+      "evidence_sha256": "ae5b6c1a79434587d300a05443e9e500feae674aa14c88f4e811023f39351727",
+      "reason": "alias idle <- Catching_Breath: heaving breath loop"
+    },
+    "animation:run": {
+      "decision": "passed",
+      "artifact_fingerprint": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-BLOATER/wrapper_v1/strip_run.png",
+      "evidence_sha256": "b14bf91c995e74b6bd5bef766cd2c8131ce5c01384bfd4cdfff549bb0ec8cf89",
+      "reason": "alias run <- Male_Head_Down_Charge: head-down charge run loop"
+    },
+    "animation:swell": {
+      "decision": "passed",
+      "artifact_fingerprint": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-BLOATER/wrapper_v1/strip_swell.png",
+      "evidence_sha256": "b52fd71de4ba7a0680fae234bf8e4afc48d78ac444a18dffa664afb6437449a1",
+      "reason": "alias swell <- Electrocution_Reaction: 0.8 s full-body tremble with arms flailing; actual swelling must come from game scale/glow on Core"
+    },
+    "animation:hit": {
+      "decision": "passed",
+      "artifact_fingerprint": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-BLOATER/wrapper_v1/strip_hit.png",
+      "evidence_sha256": "d9aa93fcdc55e5a6e31a5012c7c6aca02eee01a8eda3c221de6c3048f572e1c5",
+      "reason": "alias hit <- Hit_Reaction: flinch"
+    }
+  },
+  "remaining_work": []
+}

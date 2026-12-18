@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://effects/env/shaders/crt.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "CRT_C2"
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/text_color = Color(0.35, 1.0, 0.3, 1)
+shader_parameter/accent_color = Color(1.0, 0.7, 0.2, 1)
+shader_parameter/background = Color(0.012, 0.03, 0.006, 1)
+shader_parameter/accent_share = 0.08
+shader_parameter/lines_per_second = 2.0
+shader_parameter/grid = Vector2(24, 12)

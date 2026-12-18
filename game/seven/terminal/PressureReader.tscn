@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/SevenTerminal/PressureFace.res" id="1_dial"]
+[ext_resource type="Shader" path="res://game/seven/terminal/pressure.gdshader" id="2_shader"]
+[ext_resource type="Script" path="res://game/seven/terminal/pressure_reader.gd" id="3_reader"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="4_oxide"]
+
+[sub_resource type="ShaderMaterial" id="Face"]
+resource_local_to_scene = true
+shader = ExtResource("2_shader")
+shader_parameter/oxide = ExtResource("4_oxide")
+shader_parameter/indicator = 0
+shader_parameter/progress = 0.0
+shader_parameter/convergence = 0.0
+shader_parameter/alloy_preview = 0
+
+[node name="PressureReader" type="MeshInstance3D"]
+process_mode = 3
+cast_shadow = 0
+mesh = ExtResource("1_dial")
+material_override = SubResource("Face")
+script = ExtResource("3_reader")

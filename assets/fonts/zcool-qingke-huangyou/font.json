@@ -1,0 +1,13 @@
+{
+  "family": "ZCOOL QingKe HuangYou",
+  "source_url": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/zcoolqingkehuangyou/ZCOOLQingKeHuangYou-Regular.ttf",
+  "source_sha256": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
+  "font_sha256": "54f0c0df4308cd74cd0f2fd3494ae054dbc4a1fd6fa7d71f4807eb4cdd8b4136",
+  "licenses": [
+    {
+      "path": "OFL.txt",
+      "sha256": "f1bce31b817dee01c1e4ef8bc45d8ecb95f01f4abbf0a985007cb3cd0fd8123d",
+      "source": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/zcoolqingkehuangyou/OFL.txt"
+    }
+  ]
+}

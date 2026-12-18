@@ -1,0 +1,30 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/PROP-C4-NULL-SIGN/PROP-C4-NULL-SIGN.glb" id="1_model"]
+[ext_resource type="Material" path="res://effects/env/materials/neon_red.tres" id="fx03_neon_red"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sign"]
+size = Vector3(3.2, 1.3, 0.4)
+
+[node name="PROP-C4-NULL-SIGN" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_sign")
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -0.7)
+light_color = Color(1, 0.22, 0.14, 1)
+light_energy = 0.9
+omni_range = 4.5
+omni_attenuation = 1.4
+
+[node name="Sign" parent="Model"]
+surface_material_override/0 = ExtResource("fx03_neon_red")
+
+[editable path="Model"]

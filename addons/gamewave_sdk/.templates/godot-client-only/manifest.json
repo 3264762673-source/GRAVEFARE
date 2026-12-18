@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "is_free": true,
+  "supports_party": false,
+  "player_identity_protocol": "game-player-v1",
+  "engine": "godot",
+  "runtime_kind": "client_only",
+  "game": {
+    "key": "cloudline-courier",
+    "name": "Cloudline Courier",
+    "version": "0.1.0",
+    "description": "",
+    "default_language": "en",
+    "supported_languages": [
+      "en",
+      "zh",
+      "id"
+    ],
+    "translations": {
+      "en": {
+        "name": "Cloudline Courier",
+        "description": ""
+      },
+      "zh": {
+        "name": "",
+        "description": ""
+      },
+      "id": {
+        "name": "",
+        "description": ""
+      }
+    }
+  },
+  "client": {
+    "runtime": "godot-web",
+    "entry": "client/index.html"
+  }
+}

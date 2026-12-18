@@ -1,0 +1,206 @@
+{
+  "asset_id": "execution_impact",
+  "status": "delivered",
+  "source": {
+    "ok": true,
+    "status": "downloaded",
+    "path": "/Users/kl/Documents/类似doom/audio/d48/execution_impact/source-0358c8f98d-0.mp3",
+    "sha256": "f36ba692b707d358bebd184831139edf2ca8aecb828858d86d964e4f0b7a9822",
+    "backend": "audio_library",
+    "source": {
+      "audio_id": "audio_1842b64dcb837c959507401301a7de45c9ec65ead495426ae5d5d16e6e55c2b8",
+      "provider": "audio_library",
+      "source_audio_id": 760562,
+      "name": "HitSound1",
+      "description": "A short, dull low-frequency impact thud with a quick decay",
+      "author": "NoisyRedFox",
+      "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license_code": "CC0-1.0",
+      "file": "760562_hitsound1.mp3",
+      "original_file": "760562_HitSound1.mp3",
+      "url": "https://static-oss.neon-arcade.ai/playwave/audio/760562_hitsound1.mp3",
+      "format": "mp3",
+      "duration": 0.321,
+      "leading_silence": 0,
+      "trailing_silence": 0.015,
+      "effective_duration": 0.306,
+      "playback": "one_shot",
+      "loop_verified": null,
+      "single_sfx": true,
+      "usage": [
+        "hit"
+      ],
+      "tags": [
+        "bass",
+        "hit",
+        "impact",
+        "knock",
+        "low",
+        "punch",
+        "smack",
+        "strike",
+        "thud",
+        "thump"
+      ],
+      "quality_score": 5,
+      "quality_issues": [],
+      "match_score": 8,
+      "matched_keywords": [
+        "impact",
+        "low"
+      ],
+      "matched_tags": [
+        "impact",
+        "low"
+      ],
+      "license_status": "reported"
+    },
+    "license_status": "reported",
+    "analysis_status": "not_run",
+    "runtime_check": "not_run",
+    "listening_review": "not_run"
+  },
+  "analysis": {
+    "path": "/Users/kl/Documents/类似doom/audio/d48/execution_impact/source-0358c8f98d-0.mp3",
+    "sha256": "f36ba692b707d358bebd184831139edf2ca8aecb828858d86d964e4f0b7a9822",
+    "runtime_check": "not_run",
+    "listening_review": "not_run",
+    "ok": true,
+    "analysis_status": "completed",
+    "analysis": {
+      "duration_s": 0.321,
+      "sample_rate": 44100,
+      "channels": 1,
+      "peak_dbfs": -0.57,
+      "rms_dbfs": -22.02,
+      "crest_db": 21.45,
+      "clipped_samples": 0,
+      "dc_offset": 7e-05,
+      "head_silence_s": 0.0,
+      "tail_silence_s": 0.003,
+      "zero_crossings_per_s": 5632,
+      "loop_seam_jump": 0.0086,
+      "loop_seam_ratio": 0.01,
+      "warnings": [],
+      "ok": true
+    }
+  },
+  "attempts": [
+    {
+      "fetch": {
+        "ok": true,
+        "status": "downloaded",
+        "path": "/Users/kl/Documents/类似doom/audio/d48/execution_impact/source-0358c8f98d-0.mp3",
+        "sha256": "f36ba692b707d358bebd184831139edf2ca8aecb828858d86d964e4f0b7a9822",
+        "backend": "audio_library",
+        "source": {
+          "audio_id": "audio_1842b64dcb837c959507401301a7de45c9ec65ead495426ae5d5d16e6e55c2b8",
+          "provider": "audio_library",
+          "source_audio_id": 760562,
+          "name": "HitSound1",
+          "description": "A short, dull low-frequency impact thud with a quick decay",
+          "author": "NoisyRedFox",
+          "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "license_code": "CC0-1.0",
+          "file": "760562_hitsound1.mp3",
+          "original_file": "760562_HitSound1.mp3",
+          "url": "https://static-oss.neon-arcade.ai/playwave/audio/760562_hitsound1.mp3",
+          "format": "mp3",
+          "duration": 0.321,
+          "leading_silence": 0,
+          "trailing_silence": 0.015,
+          "effective_duration": 0.306,
+          "playback": "one_shot",
+          "loop_verified": null,
+          "single_sfx": true,
+          "usage": [
+            "hit"
+          ],
+          "tags": [
+            "bass",
+            "hit",
+            "impact",
+            "knock",
+            "low",
+            "punch",
+            "smack",
+            "strike",
+            "thud",
+            "thump"
+          ],
+          "quality_score": 5,
+          "quality_issues": [],
+          "match_score": 8,
+          "matched_keywords": [
+            "impact",
+            "low"
+          ],
+          "matched_tags": [
+            "impact",
+            "low"
+          ],
+          "license_status": "reported"
+        },
+        "license_status": "reported",
+        "analysis_status": "not_run",
+        "runtime_check": "not_run",
+        "listening_review": "not_run"
+      },
+      "analysis": {
+        "path": "/Users/kl/Documents/类似doom/audio/d48/execution_impact/source-0358c8f98d-0.mp3",
+        "sha256": "f36ba692b707d358bebd184831139edf2ca8aecb828858d86d964e4f0b7a9822",
+        "runtime_check": "not_run",
+        "listening_review": "not_run",
+        "ok": true,
+        "analysis_status": "completed",
+        "analysis": {
+          "duration_s": 0.321,
+          "sample_rate": 44100,
+          "channels": 1,
+          "peak_dbfs": -0.57,
+          "rms_dbfs": -22.02,
+          "crest_db": 21.45,
+          "clipped_samples": 0,
+          "dc_offset": 7e-05,
+          "head_silence_s": 0.0,
+          "tail_silence_s": 0.003,
+          "zero_crossings_per_s": 5632,
+          "loop_seam_jump": 0.0086,
+          "loop_seam_ratio": 0.01,
+          "warnings": [],
+          "ok": true
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "source": "audio_library",
+    "audio_id": "audio_1842b64dcb837c959507401301a7de45c9ec65ead495426ae5d5d16e6e55c2b8",
+    "source_sha256": "f36ba692b707d358bebd184831139edf2ca8aecb828858d86d964e4f0b7a9822"
+  },
+  "output_license": {
+    "status": "reported",
+    "scope": "output",
+    "license": "CC0-1.0",
+    "sha256": "1f3c0b4cff61cce90e33e4de8e20a6d38b7fc62d687bf6bfd5a437163d64e8a3"
+  },
+  "delivery_kind": "sfx",
+  "final_path": "/Users/kl/Documents/类似doom/audio/d48/final/execution_impact.wav",
+  "sha256": "1f3c0b4cff61cce90e33e4de8e20a6d38b7fc62d687bf6bfd5a437163d64e8a3",
+  "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "advisories": [],
+    "is_loop": false,
+    "channels": 1,
+    "rate": 44100,
+    "seconds": 0.321,
+    "peak": 0.891,
+    "rms_db": -23.0,
+    "noise_db": -48.8,
+    "presence_db": -16.3
+  },
+  "listening_review": "not_run",
+  "runtime_check": "not_run",
+  "spec_sha256": "dd30289aba56b1a3a992d1ac95faf338b24d40f59bce124d12170074f89dcd51"
+}

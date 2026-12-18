@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/quality/display_cabinet.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://game/greyline/quality/SignalDial.tscn" id="2_dial"]
+[ext_resource type="PackedScene" path="res://game/greyline/quality/SignalVotive.tscn" id="3_vessel"]
+[ext_resource type="PackedScene" path="res://game/greyline/quality/SignalCase.tscn" id="4_supply"]
+[ext_resource type="PackedScene" path="res://game/greyline/quality/CopperWard.tscn" id="5_ward"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/GlassDie.tres" id="6_die"]
+[ext_resource type="Shader" path="res://game/induction/relics/projection.gdshader" id="7_glass"]
+
+[sub_resource type="ShaderMaterial" id="Gallery"]
+shader = ExtResource("7_glass")
+shader_parameter/body_gain = 0.73
+
+[node name="DisplayCabinet" type="Node"]
+script = ExtResource("1_script")
+stands = NodePath("../../Arsenal")
+pickups = NodePath("../../Pickups")
+meridian = ExtResource("2_dial")
+votive = ExtResource("3_vessel")
+case_scene = ExtResource("4_supply")
+ward = ExtResource("5_ward")
+die = ExtResource("6_die")
+projection = SubResource("Gallery")

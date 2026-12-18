@@ -1,0 +1,558 @@
+{
+  "asset_id": "V2-MARINE",
+  "asset_kind": "protagonist",
+  "source": "generated",
+  "status": "needs_review",
+  "visual_review": "passed",
+  "defence_animation": {
+    "status": "machine_validated",
+    "evidence_dir": "defence/",
+    "producer_receipt": "defence/meshy-receipt.json",
+    "validation_receipt": "defence/validation.json",
+    "technical_review": "defence/technical-review.md",
+    "review_manifest": "defence/asset-manifest.json",
+    "source_glb": "source/V2-MARINE-defence.glb",
+    "source_sha256": "3628e22f6f86ea381b6be5d3fdc49e522a10f50b984f0b455c47c2b1cda06656",
+    "library": "v2_marine_anims.tres",
+    "clips": {
+      "block": {
+        "source": "Block1",
+        "action_id": 138,
+        "length_s": 3.4666667,
+        "loop": "LOOP_LINEAR"
+      },
+      "parry": {
+        "source": "Sword_Parry",
+        "action_id": 147,
+        "length_s": 1.8333334,
+        "loop": "LOOP_NONE"
+      }
+    },
+    "meshy_task_id": "01a242b8-ee2f-7137-b1b7-580c319dc99f",
+    "rig_task_id": "01a22db1-809e-722e-93a7-2187cc2519f0",
+    "godot_import": {
+      "status": "ok",
+      "duration_s": 32.63,
+      "queued_s": 67.39,
+      "log": ".godot/checks/20261207-122537-import-11e6/log.txt"
+    },
+    "godot_run": {
+      "status": "passed",
+      "exit_code": 0,
+      "duration_s": 1.76,
+      "queued_s": 445.7,
+      "run_id": "20261207-123338-asset-f83c",
+      "out_dir": ".godot/checks/20261207-123338-asset-f83c"
+    },
+    "ledger": {
+      "assets_id": "85942538-41fd-50d1-bd1f-0ce74f0d7621",
+      "revision_id": "4d78f232-ec95-4312-83b3-3c3b3ae38487",
+      "review_event_id": "a2670c09-e9c0-405d-b765-ea431441a8c5",
+      "technical_review": "passed",
+      "lifecycle_state": "pending_review"
+    },
+    "checks": {
+      "d43_anim_check": {
+        "status": "passed",
+        "checks": 58,
+        "failures": 0,
+        "run_id": "20261207-123614-D44-ANIMREC-ee22"
+      },
+      "v2_elite_check": {
+        "status": "passed",
+        "checks": 80,
+        "failures": 0,
+        "run_id": "20261207-123851-D44-ANIMREC-ELITE-33b6"
+      }
+    },
+    "open_items": [
+      "per-action animation (semantic) review of Block1/Sword_Parry not recorded",
+      "third-person visual review of the guard/parry acting not performed",
+      "adoption/close intentionally not run"
+    ]
+  },
+  "local_path": "V2-MARINE.glb",
+  "project_format": "glb",
+  "sha256": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+  "provider_attempts": 1,
+  "local_repairs": [],
+  "validation": {
+    "status": "needs_review",
+    "path": "/Users/kl/Documents/\u7c7b\u4f3cdoom/assets/models/V2-MARINE/V2-MARINE.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+    "visual_review": "passed",
+    "engine_check": {
+      "import": {
+        "status": "ok",
+        "duration_s": 6.5,
+        "queued_s": 0.0,
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "errors": [],
+        "log": "/Users/kl/Documents/\u7c7b\u4f3cdoom/.godot/checks/20261208-011348-import-7ea5/log.txt"
+      },
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.91,
+        "queued_s": 47.67,
+        "run_id": "20261208-011444-asset-fabd",
+        "out_dir": "/Users/kl/Documents/\u7c7b\u4f3cdoom/.godot/checks/20261208-011444-asset-fabd",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/\u7c7b\u4f3cdoom",
+        "script": "/Users/kl/.game-studio/plugins/game-3d-plugins/plugins/game-3d-asset-production/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/\u7c7b\u4f3cdoom/.godot/checks/20261208-011444-asset-fabd/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/V2-MARINE/V2-MARINE.glb",
+    "godot_report": {
+      "asset_sha256": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/\u7c7b\u4f3cdoom/.godot/checks/20261208-011444-asset-fabd/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 1,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/V2-MARINE/V2-MARINE.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "V2-MARINE.glb",
+  "candidate_sha256": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": "/Users/kl/Documents/\u7c7b\u4f3cdoom/assets/models/V2-MARINE/candidates/rig_a1/V2-MARINE--c4c2ff7f",
+  "stages": [
+    {
+      "name": "skeleton",
+      "status": "validated",
+      "stage": "skeleton",
+      "provider": "meshy",
+      "task_id": "01a22db1-809e-722e-93a7-2187cc2519f0",
+      "output": "/Users/kl/Documents/\u7c7b\u4f3cdoom/assets/models/V2-MARINE/candidates/rig_a1/V2-MARINE--c4c2ff7f/01a22da6-5126-70a9-989e-480b36de104f_glb_textures_1024.skeleton.glb",
+      "evidence": {
+        "stage": "rigging",
+        "status": "completed",
+        "provider": "meshy",
+        "task_id": "01a22db1-809e-722e-93a7-2187cc2519f0",
+        "output": "/Users/kl/Documents/\u7c7b\u4f3cdoom/assets/models/V2-MARINE/candidates/rig_a1/V2-MARINE--c4c2ff7f/01a22da6-5126-70a9-989e-480b36de104f_glb_textures_1024.skeleton.glb",
+        "sha256": "010625d922f42c54de78ac3c6451d2f561990a1b952614c02323ef197d5182e3",
+        "consumed_credits": 5,
+        "basic_animations": {
+          "running_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a22db1-809e-722e-93a7-2187cc2519f0/objects/d146786919dbcd8a531bb5442c3dbd509e080df2d031301418890ad0cb24572b.glb",
+          "running_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a22db1-809e-722e-93a7-2187cc2519f0/objects/066a27fbad0abc5127c3e097d4e16198f3b737fa0664f2f92da48fb19b408677.fbx",
+          "running_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a22db1-809e-722e-93a7-2187cc2519f0/objects/c9d5dc98edca1d9c8698f484865682702f3175174c60f83fc11c1ee760c8b1ae.glb",
+          "walking_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a22db1-809e-722e-93a7-2187cc2519f0/objects/8b2a39a735e49304788d423c5563472f8f534ffd062da01172bbd3a76207c75b.glb",
+          "walking_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a22db1-809e-722e-93a7-2187cc2519f0/objects/42cff2767ccde94a77d6370408b1bd4385a2723ca15fbddea2ffd4cf411c7b5c.fbx",
+          "walking_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a22db1-809e-722e-93a7-2187cc2519f0/objects/a3c3d22b189fd7dca37f5d8d06f68ed0676ee24ed4309b95363224c2732769aa.glb"
+        },
+        "assets_id": "85942538-41fd-50d1-bd1f-0ce74f0d7621",
+        "operation_id": "4b0c6db1-ab03-458e-a78a-cff29a234a47",
+        "lifecycle_state": "rigging",
+        "state_version": 6,
+        "revision_id": "644990f6-e1bd-4f1f-977f-9b432f53f83b",
+        "artifact_fingerprint": "010625d922f42c54de78ac3c6451d2f561990a1b952614c02323ef197d5182e3"
+      },
+      "skeleton_checks": "/Users/kl/Documents/\u7c7b\u4f3cdoom/assets/models/V2-MARINE/candidates/rig_a1/V2-MARINE--c4c2ff7f/01a22da6-5126-70a9-989e-480b36de104f_glb_textures_1024.skeleton.skeleton.json"
+    },
+    {
+      "name": "animation",
+      "status": "pending_review",
+      "output": "/Users/kl/Documents/\u7c7b\u4f3cdoom/assets/models/V2-MARINE/candidates/rig_a1/V2-MARINE--c4c2ff7f/01a22da6-5126-70a9-989e-480b36de104f_glb_textures_1024.skeleton.animation.glb",
+      "route": "meshy",
+      "provider": "meshy",
+      "task_id": "01a22db1-dd93-7606-aadb-7810a5d4a3f2",
+      "animation_id": null,
+      "evidence": {
+        "stage": "animation",
+        "status": "needs_review",
+        "provider": "meshy",
+        "task_id": "01a22db1-dd93-7606-aadb-7810a5d4a3f2",
+        "output": "/Users/kl/Documents/\u7c7b\u4f3cdoom/assets/models/V2-MARINE/candidates/rig_a1/V2-MARINE--c4c2ff7f/01a22da6-5126-70a9-989e-480b36de104f_glb_textures_1024.skeleton.animation.glb",
+        "sha256": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+        "consumed_credits": 15,
+        "assets_id": "85942538-41fd-50d1-bd1f-0ce74f0d7621",
+        "operation_id": "eee6187e-3867-4531-aa23-bfe33eeab82c",
+        "lifecycle_state": "animating",
+        "state_version": 7,
+        "revision_id": "7336b97a-2837-4d26-a220-75c1c2309053",
+        "artifact_fingerprint": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+        "route": "meshy",
+        "rig_task_id": "01a22db1-809e-722e-93a7-2187cc2519f0",
+        "requested_actions": {
+          "action_ids": [
+            119,
+            30,
+            21,
+            0,
+            89
+          ]
+        },
+        "animation_checks": {
+          "path": "/Users/kl/Documents/\u7c7b\u4f3cdoom/assets/models/V2-MARINE/candidates/rig_a1/V2-MARINE--c4c2ff7f/01a22da6-5126-70a9-989e-480b36de104f_glb_textures_1024.skeleton.animation.glb",
+          "sha256": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+          "bytes": 767424,
+          "check_scope": "container_metadata_only",
+          "nodes": 26,
+          "meshes": 1,
+          "primitives": 1,
+          "skins": [
+            {
+              "index": 0,
+              "name": "Armature",
+              "joint_count": 24,
+              "inverse_bind_accessor": 6
+            }
+          ],
+          "skinned_node_count": 1,
+          "animations": [
+            {
+              "index": 0,
+              "name": "Slow_Orc_Walk",
+              "channels": 72
+            },
+            {
+              "index": 1,
+              "name": "Casual_Walk",
+              "channels": 72
+            },
+            {
+              "index": 2,
+              "name": "Walk_Fight_Forward",
+              "channels": 72
+            },
+            {
+              "index": 3,
+              "name": "Idle",
+              "channels": 72
+            },
+            {
+              "index": 4,
+              "name": "Combat_Stance",
+              "channels": 72
+            }
+          ],
+          "primitives_with_joint_attributes": 1,
+          "primitives_with_weight_attributes": 1,
+          "rigged": true,
+          "unverified": [
+            "accessor_data",
+            "skin_weights",
+            "joint_references",
+            "bind_reconstruction",
+            "geometry",
+            "deformation",
+            "visual_quality",
+            "target_runtime"
+          ]
+        },
+        "action_correspondence": "unverified",
+        "semantic_review": "required"
+      },
+      "mechanical_review": null,
+      "semantic_review": "required",
+      "quality_notes": [],
+      "rig_task_id": "01a22db1-809e-722e-93a7-2187cc2519f0",
+      "action_correspondence": "unverified",
+      "requested_actions": {
+        "action_ids": [
+          119,
+          30,
+          21,
+          0,
+          89
+        ]
+      }
+    },
+    {
+      "name": "validate",
+      "status": "pending_review",
+      "machine_validation": "passed"
+    }
+  ],
+  "asset_directory": "/Users/kl/Documents/\u7c7b\u4f3cdoom/assets/models/V2-MARINE/candidates/rig_a1/V2-MARINE--c4c2ff7f",
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      null,
+      2.2,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "needs_review",
+    "reason": "skinned_static_bounds_unreliable"
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -1.10069048404694,
+        1.1332136296005e-07,
+        -0.444291949272156
+      ],
+      "size_m": [
+        2.20138168334961,
+        1.69997370243073,
+        0.888590812683105
+      ]
+    },
+    "size_m": [
+      2.20138168334961,
+      1.69997370243073,
+      0.888590812683105
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      3.57627868652344e-07,
+      0.849986970424652,
+      3.45706939697266e-06
+    ],
+    "origin_to_bottom_center_m": [
+      3.57627868652344e-07,
+      1.1332136296005e-07,
+      3.45706939697266e-06
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/V2-MARINE/Material_0.tres": "d130bde670cc71ed6fc947cecf37c5fbeb4838d282ec42c03c462e58dae8f8bd",
+      "res://assets/models/V2-MARINE/V2-MARINE.glb": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+      "res://assets/models/V2-MARINE/V2-MARINE.glb.import": "e5cb1681b6d337af68d900700a3018eefd1f32d16fab1ca1dd752a8000847091",
+      "res://assets/models/V2-MARINE/V2-MARINE_Material_0_baseColor.jpg": "6d069c2202dae393e813d1bb34be1f2f9828c6a3d402da15c785fee3672ae9f7",
+      "res://assets/models/V2-MARINE/V2-MARINE_Material_0_baseColor.jpg.import": "301559b04d61e032a27fae6c8e9aa214c7eca27816f423230d3e4f966fcf2090"
+    },
+    "asset_sha256": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+    "resource_path": "res://assets/models/V2-MARINE/V2-MARINE.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/\u7c7b\u4f3cdoom",
+    "animations": [
+      {
+        "node_path": "AnimationPlayer",
+        "animations": [
+          {
+            "name": "Casual_Walk",
+            "length_s": 4.16666650772095,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Combat_Stance",
+            "length_s": 1.66666662693024,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Idle",
+            "length_s": 4.0,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Slow_Orc_Walk",
+            "length_s": 5.5,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Walk_Fight_Forward",
+            "length_s": 1.70000004768372,
+            "loop_mode": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "assets_id": "85942538-41fd-50d1-bd1f-0ce74f0d7621",
+  "revision_id": "7336b97a-2837-4d26-a220-75c1c2309053",
+  "artifact_fingerprint": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+  "asset_origin": "generated",
+  "operation_id": "a6d5b6af-8005-4e79-bd73-dab818a09ed0",
+  "lifecycle_state": "pending_review",
+  "state_version": 20,
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+      "evidence": "V2-MARINE.lineage.technical-review.json",
+      "evidence_sha256": "9862da143ca9b84c331ebb42da9fd7be3c057a261fbf8c772109208fec89f72b",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+      "evidence": "../../../docs/execution/D46-PIPELINE/review.md",
+      "evidence_sha256": "3c32c5465266b6e0fe30a505a154e5295812a4f3091ac9e3adbfe5baaf0e9606",
+      "reason": "D46-PIPELINE: inspected front/three-quarter/side/back renders and the live main-menu render; Meshy power armour, helmet red slit, crimson plates, weapons in hand, no clipping; runtime 64/0 and 14/14."
+    },
+    "animation:heavy_walk": {
+      "decision": "passed",
+      "artifact_fingerprint": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+      "evidence": "../../../docs/execution/V2-ART/marine/wrapper_v1/walk_strip.png",
+      "evidence_sha256": "0101e0d86a5e3e6ee43583f7bce75f9895521c32e232e2025ab44a5f37e6fcce",
+      "reason": "Wrapper clip walk (source Walk_Fight_Forward): upright deliberate advance with alternating full steps, arms low in guard, head facing front (-5 deg); seamless in-place loop (drift 0.000 m). Natural ground speed about 0.89 m/s in wrapper scale; game sets speed_scale. Details in marine/anim_review_v1.md."
+    },
+    "animation:idle": {
+      "decision": "passed",
+      "artifact_fingerprint": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+      "evidence": "../../../docs/execution/V2-ART/marine/wrapper_v1/idle_strip.png",
+      "evidence_sha256": "10b7a341335e5d0f7e1712f947be33a7f9a5728f4ca9e88c71b38c978a1c7bc7",
+      "reason": "Wrapper clip idle = front-facing window of source Idle (3.3-4.0 s + 0.0-0.4 s) played as a seamless ping-pong: calm standing breath, head 0..15 deg, chest -23..-16 deg. The full source look-around (turns -100..+55 deg) is kept as idle_look. Details in marine/anim_review_v1.md."
+    }
+  },
+  "remaining_work": [],
+  "source_archive": "/Users/kl/Downloads/V2-MARINE(1).zip",
+  "source_package": "V2-MARINE(1).zip (GameStudio asset package, extracted to tmp/d47_marine_zip)",
+  "wrapper": {
+    "scene": "assets/models/V2-MARINE/V2-MARINE.tscn",
+    "scene_root": "V2Marine",
+    "model_node": "Model",
+    "skeleton_path": "Model/Armature/Skeleton3D",
+    "model_scale": 1.2941176,
+    "target_height_m": 2.2,
+    "material": "assets/models/V2-MARINE/Material_0.tres",
+    "material_texture": "assets/models/V2-MARINE/V2-MARINE_Material_0_baseColor.jpg",
+    "material_texture_sha256": "6d069c2202dae393e813d1bb34be1f2f9828c6a3d402da15c785fee3672ae9f7",
+    "animation_library": "assets/models/V2-MARINE/v2_marine_anims.tres",
+    "animation_source": "zip v2_marine_anims.tres + D-43 block/parry/execution clips merged on the same 24-bone GLB",
+    "aliases": [
+      "block",
+      "execution",
+      "finisher_alt",
+      "finisher_cinematic",
+      "idle",
+      "idle_look",
+      "melee_swing",
+      "parry",
+      "stance",
+      "walk",
+      "walk_casual",
+      "walk_heavy"
+    ],
+    "retired": "tmp/d45_marine_backup (D-41 armour shell V2-MARINE-armor.res, materials/, marine_armor_rig.gd)"
+  },
+  "views": {
+    "front": "tmp/d45_marine_review/d41_model_front.png",
+    "side": "tmp/d45_marine_review/d41_model_side.png",
+    "three_quarter": "tmp/d45_marine_review/d41_model_three_quarter.png",
+    "back": "tmp/d45_marine_review/d41_model_back.png",
+    "menu": "tmp/d45_marine_review/menubg_1280x720.png",
+    "previous_armor": "tmp/d45_old_review/d41_model_front.png",
+    "menu_no_ui": "tmp/d45_marine_review/menubg_scene_1280x720.png"
+  },
+  "source_archive_sha256": "4a03bcccb0f4ee91559e9f357e478d11506c5cf94bdce093baacc3089c610c76",
+  "adoption": {
+    "decision": "adopted",
+    "revision_id": "7336b97a-2837-4d26-a220-75c1c2309053",
+    "artifact_fingerprint": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473"
+  },
+  "d46_gen": {
+    "status": "adopted",
+    "runtime_scene": "assets/models/V2-MARINE/V2-MARINE.tscn",
+    "runtime_glb": "assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/V2-MARINE-HD--33a2ae8d.glb",
+    "runtime_glb_sha256": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+    "geometry_sha256": "67fa8d88e5c6c3955035aa407612dc704a5187ad58fb7ad92d0c41fb2f4866d1",
+    "texture_sha256": "55132ec152696a6a92d65a9b31f3ec44d6acda5fbdaf4f0aa1861ca918689125",
+    "triangles": 30000,
+    "bones": 24,
+    "animations": [
+      "idle",
+      "walk",
+      "walk_heavy",
+      "block",
+      "parry",
+      "finisher_alt",
+      "finisher_cinematic",
+      "execution",
+      "idle_look",
+      "melee_swing",
+      "stance",
+      "walk_casual"
+    ],
+    "generation_task": "01a25187-63be-7528-82b9-fc7697d4fb46",
+    "rig_task": "01a2518c-c288-7687-b362-a39c4a8b68c2",
+    "animation_task": "01a2518d-627d-767e-bc08-815bd1a918d9",
+    "native_task": "01a2517f-2606-763f-83cb-c52a9efa4e06",
+    "fallback": "tmp/d46_marine_zip_fallback/",
+    "compare": "docs/execution/D46-GEN/compare.png",
+    "report": "docs/execution/D46-GEN.md"
+  }
+}

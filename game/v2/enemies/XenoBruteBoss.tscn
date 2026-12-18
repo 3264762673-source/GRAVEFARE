@@ -1,0 +1,56 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://game/v2/enemies/XenoBrute.tscn" id="1_brute"]
+[ext_resource type="Resource" path="res://game/data/enemies/xeno_brute_boss.tres" id="2_data"]
+[ext_resource type="Shader" path="res://game/v2/enemies/xeno_brute_stripes.gdshader" id="3_stripes"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_stripes"]
+render_priority = 1
+shader = ExtResource("3_stripes")
+shader_parameter/stripe_color = Color(1, 0.08, 0.03, 1)
+shader_parameter/stripe_period = 0.3
+shader_parameter/stripe_width = 0.34
+shader_parameter/strength = 1.1
+shader_parameter/back_local = Vector3(0, 0, -1)
+shader_parameter/base_offset = 1.4
+shader_parameter/pulse_hz = 0.8
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_boss"]
+radius = 0.78
+height = 3.0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_boss_torso"]
+size = Vector3(1.3, 1.8, 1.05)
+
+[node name="XenoBruteBoss" instance=ExtResource("1_brute")]
+boss = true
+model_scale = 1.25
+armor_stripes = SubResource("ShaderMaterial_stripes")
+data = ExtResource("2_data")
+glow_height = 1.8
+marker_height = 3.7
+
+[node name="Body" parent="." index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("CapsuleShape3D_boss")
+
+[node name="Model" parent="." index="1"]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 0, 0)
+
+[node name="HeadHitbox" parent="." index="2"]
+transform = Transform3D(1.25, 0, 0, 0, 1.25, 0, 0, 0, 1.25, 0, 2.38, -0.25)
+
+[node name="TorsoHitbox" parent="." index="3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+
+[node name="Shape" parent="TorsoHitbox" index="0"]
+shape = SubResource("BoxShape3D_boss_torso")
+
+[node name="NavigationAgent3D" parent="." index="4"]
+radius = 0.85
+height = 3.0
+
+[node name="SilhouetteFill" parent="." index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0.25)
+light_color = Color(1, 0.4, 0.3, 1)
+omni_range = 4.2

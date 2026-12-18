@@ -1,0 +1,90 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://game/v2/campaign/armor_upgrade_card.gd" id="1_card"]
+[ext_resource type="PackedScene" path="res://game/v2/hud/ArmorTierBadge.tscn" id="2_badge"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="3_serif"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/font.ttf" id="4_sans"]
+
+[sub_resource type="StyleBoxFlat" id="CardPanel"]
+bg_color = Color(0.03, 0.05, 0.07, 0.82)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 2
+border_width_bottom = 1
+border_color = Color(0.33, 0.85, 0.95, 0.75)
+content_margin_left = 22.0
+content_margin_top = 14.0
+content_margin_right = 22.0
+content_margin_bottom = 14.0
+
+[sub_resource type="FontVariation" id="HeadingFont"]
+base_font = ExtResource("3_serif")
+variation_opentype = {
+2003265652: 900
+}
+
+[node name="ArmorUpgradeCard" type="Control"]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 360.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("1_card")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 118.0
+offset_right = 300.0
+offset_bottom = 238.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("CardPanel")
+
+[node name="Row" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Badge" parent="Panel/Row" instance=ExtResource("2_badge")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+
+[node name="Text" type="VBoxContainer" parent="Panel/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Heading" type="Label" parent="Panel/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.93, 0.89, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = SubResource("HeadingFont")
+theme_override_font_sizes/font_size = 28
+text = "护甲升级：甲阶 II 招架回甲"
+
+[node name="Summary" type="Label" parent="Panel/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.9, 0.93, 1)
+theme_override_fonts/font = ExtResource("4_sans")
+theme_override_font_sizes/font_size = 16
+text = "Perfect parry armour 15→30 · block reduction 80%→85%"
+autowrap_mode = 3
+
+[node name="Keys" type="Label" parent="Panel/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.33, 0.85, 0.95, 1)
+theme_override_fonts/font = ExtResource("4_sans")
+theme_override_font_sizes/font_size = 15
+text = "Tap Q on blue to parry"

@@ -1,0 +1,164 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/last_train/last_train.gd" id="1"]
+[ext_resource type="Shader" path="res://game/induction/last_train/station.gdshader" id="2"]
+[ext_resource type="Shader" path="res://game/induction/last_train/flood.gdshader" id="3"]
+[ext_resource type="Shader" path="res://game/induction/last_train/haze.gdshader" id="4"]
+[ext_resource type="ArrayMesh" path="res://game/induction/last_train/Vault.res" id="5"]
+[ext_resource type="ArrayMesh" path="res://game/induction/last_train/Coach.res" id="6"]
+[ext_resource type="ArrayMesh" path="res://game/induction/last_train/Signal.res" id="7"]
+[ext_resource type="Curve" path="res://game/induction/last_train/flood.tres" id="8"]
+[ext_resource type="Curve" path="res://game/induction/last_train/escape.tres" id="9"]
+
+[sub_resource type="ShaderMaterial" id="Enamel"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+
+[sub_resource type="ShaderMaterial" id="Mirror"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/mirror = true
+
+[sub_resource type="ShaderMaterial" id="Blackwater"]
+resource_local_to_scene = true
+shader = ExtResource("3")
+
+[sub_resource type="ShaderMaterial" id="Lamp"]
+shader = ExtResource("4")
+shader_parameter/shade = Color(1, 0.74, 0.41, 0.245)
+
+[sub_resource type="ShaderMaterial" id="Tail"]
+shader = ExtResource("4")
+shader_parameter/shade = Color(1, 0.14, 0.03, 0.48)
+
+[sub_resource type="ShaderMaterial" id="Stop"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+shader_parameter/shade = Color(1, 0.09, 0.02, 0.32)
+shader_parameter/kind = 1
+
+[sub_resource type="ShaderMaterial" id="Pass"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+shader_parameter/shade = Color(0.03, 0.96, 1, 0.33)
+shader_parameter/kind = 2
+
+[sub_resource type="ShaderMaterial" id="Plume"]
+resource_local_to_scene = true
+shader = ExtResource("4")
+shader_parameter/shade = Color(0.42, 0.64, 0.85, 0.35)
+shader_parameter/kind = 3
+
+[sub_resource type="PlaneMesh" id="Tide"]
+size = Vector2(13, 80)
+
+[sub_resource type="QuadMesh" id="Halo"]
+size = Vector2(3.2, 3.2)
+
+[sub_resource type="QuadMesh" id="Mist"]
+size = Vector2(6.5, 2.36)
+
+[node name="LastTrain" type="Node3D"]
+script = ExtResource("1")
+flood_voice = ExtResource("8")
+escape_voice = ExtResource("9")
+
+[node name="Nave" type="MeshInstance3D" parent="."]
+mesh = ExtResource("5")
+cast_shadow = 0
+material_override = SubResource("Enamel")
+
+[node name="Mirror" type="MeshInstance3D" parent="Nave"]
+mesh = ExtResource("5")
+cast_shadow = 0
+material_override = SubResource("Mirror")
+extra_cull_margin = 11.0
+
+[node name="Water" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.018, 0)
+mesh = SubResource("Tide")
+cast_shadow = 0
+material_override = SubResource("Blackwater")
+
+[node name="Signal" type="MeshInstance3D" parent="."]
+position = Vector3(3.06, 0, 0.58)
+mesh = ExtResource("7")
+cast_shadow = 0
+material_override = SubResource("Enamel")
+
+[node name="Mirror" type="MeshInstance3D" parent="Signal"]
+mesh = ExtResource("7")
+cast_shadow = 0
+material_override = SubResource("Mirror")
+extra_cull_margin = 5.0
+
+[node name="Red" type="MeshInstance3D" parent="Signal"]
+position = Vector3(0, 3.018, 0.607)
+mesh = SubResource("Halo")
+cast_shadow = 0
+material_override = SubResource("Stop")
+
+[node name="Blue" type="MeshInstance3D" parent="Signal"]
+position = Vector3(0, 2.357, 0.607)
+mesh = SubResource("Halo")
+cast_shadow = 0
+material_override = SubResource("Pass")
+
+[node name="Coach" type="MeshInstance3D" parent="."]
+mesh = ExtResource("6")
+cast_shadow = 0
+material_override = SubResource("Enamel")
+
+[node name="Mirror" type="MeshInstance3D" parent="Coach"]
+mesh = ExtResource("6")
+cast_shadow = 0
+material_override = SubResource("Mirror")
+extra_cull_margin = 5.0
+
+[node name="Crown" type="MeshInstance3D" parent="Coach"]
+position = Vector3(0, 4.138, 0.465)
+mesh = SubResource("Halo")
+cast_shadow = 0
+material_override = SubResource("Lamp")
+
+[node name="Left" type="MeshInstance3D" parent="Coach"]
+position = Vector3(-1.184, 1.879, 0.344)
+mesh = SubResource("Halo")
+cast_shadow = 0
+material_override = SubResource("Lamp")
+
+[node name="Right" type="MeshInstance3D" parent="Coach"]
+position = Vector3(1.184, 1.879, 0.344)
+mesh = SubResource("Halo")
+cast_shadow = 0
+material_override = SubResource("Lamp")
+
+[node name="LastLeft" type="MeshInstance3D" parent="Coach"]
+position = Vector3(-1.16, 1.92, -17.87)
+mesh = SubResource("Halo")
+cast_shadow = 0
+material_override = SubResource("Tail")
+
+[node name="LastRight" type="MeshInstance3D" parent="Coach"]
+position = Vector3(1.16, 1.92, -17.87)
+mesh = SubResource("Halo")
+cast_shadow = 0
+material_override = SubResource("Tail")
+
+[node name="Steam" type="MeshInstance3D" parent="Coach"]
+position = Vector3(1.91, 0.68, -3.63)
+mesh = SubResource("Mist")
+cast_shadow = 0
+material_override = SubResource("Plume")
+
+[node name="Cloud" type="MeshInstance3D" parent="."]
+position = Vector3(-2.33, 0.85, -3.71)
+mesh = SubResource("Mist")
+cast_shadow = 0
+material_override = SubResource("Plume")
+
+[node name="Vapor" type="MeshInstance3D" parent="."]
+position = Vector3(2.33, 0.85, 7.14)
+mesh = SubResource("Mist")
+cast_shadow = 0
+material_override = SubResource("Plume")

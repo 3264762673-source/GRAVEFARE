@@ -1,0 +1,542 @@
+{
+  "asset_id": "V2-WITCH",
+  "asset_kind": "npc",
+  "source": "generated",
+  "status": "needs_review",
+  "visual_review": "passed",
+  "local_path": "V2-WITCH.glb",
+  "project_format": "glb",
+  "sha256": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+  "source_sha256": "b0f4987c1a8a2e87c537bf881d73537d79ce6796bf8b229bb56f8cdde2eb49f6",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "needs_review",
+    "path": "/Users/kl/Documents/类似doom/assets/models/V2-WITCH/V2-WITCH.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.89,
+        "queued_s": 28.58,
+        "run_id": "20261202-160435-asset-22e0",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261202-160435-asset-22e0",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.10.4/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261202-160435-asset-22e0/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/V2-WITCH/V2-WITCH.glb",
+    "godot_report": {
+      "asset_sha256": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261202-160435-asset-22e0/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 1,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/V2-WITCH/V2-WITCH.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "V2-WITCH.glb",
+  "candidate_sha256": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": "/Users/kl/Documents/类似doom/assets/models/V2-WITCH/candidates/riganim_a1/V2-WITCH--117eb0e1",
+  "stages": [
+    {
+      "name": "skeleton",
+      "status": "validated",
+      "stage": "skeleton",
+      "provider": "meshy",
+      "task_id": "01a235c1-9312-7074-ae9f-2f7bbee313a4",
+      "output": "/Users/kl/Documents/类似doom/assets/models/V2-WITCH/candidates/riganim_a1/V2-WITCH--117eb0e1/01a235a5-ce08-7732-93eb-976bb8ef4e36_glb_textures_1024.skeleton.glb",
+      "evidence": {
+        "stage": "rigging",
+        "status": "completed",
+        "provider": "meshy",
+        "task_id": "01a235c1-9312-7074-ae9f-2f7bbee313a4",
+        "output": "/Users/kl/Documents/类似doom/assets/models/V2-WITCH/candidates/riganim_a1/V2-WITCH--117eb0e1/01a235a5-ce08-7732-93eb-976bb8ef4e36_glb_textures_1024.skeleton.glb",
+        "sha256": "02b2b1bb225884401841a0d333533dd9de4e524dd7c1e58981674e97f7adb4ae",
+        "consumed_credits": 5,
+        "basic_animations": {
+          "running_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a235c1-9312-7074-ae9f-2f7bbee313a4/objects/1527f0900decb4e7d4fe7b21c1c4940e85b4c6cb8326f097c5d13bd2ff39626f.glb",
+          "running_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a235c1-9312-7074-ae9f-2f7bbee313a4/objects/955c2b1ac9f01332226a7164da92bc67fe0e1e9d997227ac9190dd5b289f29fd.fbx",
+          "running_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a235c1-9312-7074-ae9f-2f7bbee313a4/objects/c3c4a12a5d2c30502804e374cd5cc53efc4a31db6d58e75b6271be238be50d80.glb",
+          "walking_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a235c1-9312-7074-ae9f-2f7bbee313a4/objects/52de178e9974113f20b24107c43893711e6493317e4a367a96a2acaad397acac.glb",
+          "walking_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a235c1-9312-7074-ae9f-2f7bbee313a4/objects/b612b2ddc10c35fed078bfd0aaf4c1317e58d37c1fb8b9e2e2143b32f305ce8b.fbx",
+          "walking_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a235c1-9312-7074-ae9f-2f7bbee313a4/objects/52a84ab691a6ef9af987935272ebd40caaa537802ef7d375477411708f10968c.glb"
+        },
+        "assets_id": "1d369b87-f40b-5daa-8254-980d64e74407",
+        "operation_id": "59fcd82a-91f5-40b7-9d23-caed0a32e2a0",
+        "lifecycle_state": "rigging",
+        "state_version": 4,
+        "revision_id": "76c227fb-27ca-4e6e-aee5-caf807a16c07",
+        "artifact_fingerprint": "02b2b1bb225884401841a0d333533dd9de4e524dd7c1e58981674e97f7adb4ae"
+      },
+      "skeleton_checks": "/Users/kl/Documents/类似doom/assets/models/V2-WITCH/candidates/riganim_a1/V2-WITCH--117eb0e1/01a235a5-ce08-7732-93eb-976bb8ef4e36_glb_textures_1024.skeleton.skeleton.json"
+    },
+    {
+      "name": "animation",
+      "status": "pending_review",
+      "output": "/Users/kl/Documents/类似doom/assets/models/V2-WITCH/candidates/riganim_a1/V2-WITCH--117eb0e1/01a235a5-ce08-7732-93eb-976bb8ef4e36_glb_textures_1024.skeleton.animation.glb",
+      "route": "meshy",
+      "provider": "meshy",
+      "task_id": "01a235c1-f841-7446-a2b6-0207117e47f5",
+      "animation_id": null,
+      "evidence": {
+        "stage": "animation",
+        "status": "needs_review",
+        "provider": "meshy",
+        "task_id": "01a235c1-f841-7446-a2b6-0207117e47f5",
+        "output": "/Users/kl/Documents/类似doom/assets/models/V2-WITCH/candidates/riganim_a1/V2-WITCH--117eb0e1/01a235a5-ce08-7732-93eb-976bb8ef4e36_glb_textures_1024.skeleton.animation.glb",
+        "sha256": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+        "consumed_credits": 30,
+        "assets_id": "1d369b87-f40b-5daa-8254-980d64e74407",
+        "operation_id": "ff11f227-a80b-4485-b4bb-c5fb6f7e05af",
+        "lifecycle_state": "animating",
+        "state_version": 5,
+        "revision_id": "67e01e2e-51b9-4fd9-bf94-b3632e710102",
+        "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+        "route": "meshy",
+        "rig_task_id": "01a235c1-9312-7074-ae9f-2f7bbee313a4",
+        "requested_actions": {
+          "action_ids": [
+            0,
+            129,
+            125,
+            127,
+            386,
+            178,
+            365,
+            175,
+            189,
+            384
+          ]
+        },
+        "animation_checks": {
+          "path": "/Users/kl/Documents/类似doom/assets/models/V2-WITCH/candidates/riganim_a1/V2-WITCH--117eb0e1/01a235a5-ce08-7732-93eb-976bb8ef4e36_glb_textures_1024.skeleton.animation.glb",
+          "sha256": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+          "bytes": 1798124,
+          "check_scope": "container_metadata_only",
+          "nodes": 26,
+          "meshes": 1,
+          "primitives": 1,
+          "skins": [
+            {
+              "index": 0,
+              "name": "Armature",
+              "joint_count": 24,
+              "inverse_bind_accessor": 6
+            }
+          ],
+          "skinned_node_count": 1,
+          "animations": [
+            {
+              "index": 0,
+              "name": "Idle",
+              "channels": 72
+            },
+            {
+              "index": 1,
+              "name": "mage_soell_cast",
+              "channels": 72
+            },
+            {
+              "index": 2,
+              "name": "Charged_Spell_Cast",
+              "channels": 72
+            },
+            {
+              "index": 3,
+              "name": "Charged_Ground_Slam",
+              "channels": 72
+            },
+            {
+              "index": 4,
+              "name": "Zombie_Scream",
+              "channels": 72
+            },
+            {
+              "index": 5,
+              "name": "Hit_Reaction",
+              "channels": 72
+            },
+            {
+              "index": 6,
+              "name": "Kneel_on_One_Knee_and_Stand",
+              "channels": 72
+            },
+            {
+              "index": 7,
+              "name": "Face_Punch_Reaction_1",
+              "channels": 72
+            },
+            {
+              "index": 8,
+              "name": "dying_backwards",
+              "channels": 72
+            },
+            {
+              "index": 9,
+              "name": "Quick_Step_and_Spin_Dodge",
+              "channels": 72
+            }
+          ],
+          "primitives_with_joint_attributes": 1,
+          "primitives_with_weight_attributes": 1,
+          "rigged": true,
+          "unverified": [
+            "accessor_data",
+            "skin_weights",
+            "joint_references",
+            "bind_reconstruction",
+            "geometry",
+            "deformation",
+            "visual_quality",
+            "target_runtime"
+          ]
+        },
+        "action_correspondence": "unverified",
+        "semantic_review": "required"
+      },
+      "mechanical_review": null,
+      "semantic_review": "required",
+      "quality_notes": [],
+      "rig_task_id": "01a235c1-9312-7074-ae9f-2f7bbee313a4",
+      "action_correspondence": "unverified",
+      "requested_actions": {
+        "action_ids": [
+          0,
+          129,
+          125,
+          127,
+          386,
+          178,
+          365,
+          175,
+          189,
+          384
+        ]
+      }
+    },
+    {
+      "name": "validate",
+      "status": "pending_review",
+      "machine_validation": "passed"
+    }
+  ],
+  "source_local_path": "/Users/kl/Documents/类似doom/assets/models/V2-WITCH/candidates/riganim_a1/V2-WITCH--117eb0e1/01a235a5-ce08-7732-93eb-976bb8ef4e36_glb_textures_1024.glb",
+  "asset_directory": "/Users/kl/Documents/类似doom/assets/models/V2-WITCH/candidates/riganim_a1/V2-WITCH--117eb0e1",
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      null,
+      1.8,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "needs_review",
+    "reason": "skinned_static_bounds_unreliable"
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.882536649703979,
+        1.44347481523255e-07,
+        -0.28258228302002
+      ],
+      "size_m": [
+        1.76507341861725,
+        1.69994795322418,
+        0.56516444683075
+      ]
+    },
+    "size_m": [
+      1.76507341861725,
+      1.69994795322418,
+      0.56516444683075
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      5.96046447753906e-08,
+      0.849974095821381,
+      -5.96046447753906e-08
+    ],
+    "origin_to_bottom_center_m": [
+      5.96046447753906e-08,
+      1.44347481523255e-07,
+      -5.96046447753906e-08
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/V2-WITCH/V2-WITCH.glb": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "res://assets/models/V2-WITCH/V2-WITCH.glb.import": "dd5fffb030dd8a84efeb24400e879e4b9213d3eb204296901088cf1c632b3c12",
+      "res://assets/models/V2-WITCH/V2-WITCH_Material_0_baseColor.jpg": "81ce998f9a9da0219aa1d96da3ed268c412e9e74dce2194c6c2aade044a76cc7",
+      "res://assets/models/V2-WITCH/V2-WITCH_Material_0_baseColor.jpg.import": "4b16e837ab5a26955e01317665454f58080ad6c4b5e457db4ce958a27d0bb39c"
+    },
+    "asset_sha256": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+    "resource_path": "res://assets/models/V2-WITCH/V2-WITCH.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": [
+      {
+        "node_path": "AnimationPlayer",
+        "animations": [
+          {
+            "name": "Charged_Ground_Slam",
+            "length_s": 3.0,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Charged_Spell_Cast",
+            "length_s": 2.66666674613953,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Face_Punch_Reaction_1",
+            "length_s": 4.5,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Hit_Reaction",
+            "length_s": 1.63333332538605,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Idle",
+            "length_s": 4.0,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Kneel_on_One_Knee_and_Stand",
+            "length_s": 2.53333330154419,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Quick_Step_and_Spin_Dodge",
+            "length_s": 1.16666662693024,
+            "loop_mode": "none"
+          },
+          {
+            "name": "Zombie_Scream",
+            "length_s": 2.79999995231628,
+            "loop_mode": "none"
+          },
+          {
+            "name": "dying_backwards",
+            "length_s": 2.20000004768372,
+            "loop_mode": "none"
+          },
+          {
+            "name": "mage_soell_cast",
+            "length_s": 2.26666665077209,
+            "loop_mode": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "assets_id": "1d369b87-f40b-5daa-8254-980d64e74407",
+  "revision_id": "67e01e2e-51b9-4fd9-bf94-b3632e710102",
+  "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+  "asset_origin": "generated",
+  "operation_id": "0eb1680c-a283-4383-8032-4ff6439a21cd",
+  "lifecycle_state": "pending_review",
+  "state_version": 6,
+  "source_receipt": {
+    "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+    "source_sha256": "b0f4987c1a8a2e87c537bf881d73537d79ce6796bf8b229bb56f8cdde2eb49f6"
+  },
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "V2-WITCH.lineage.technical-review.json",
+      "evidence_sha256": "ce99fc5eb34b842f691b9249d1a06619be57b4669449bf8b7986eb01303238bd",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-WITCH/shots_v1/q3.png",
+      "evidence_sha256": "024cd901bb1b3b58e70e2c7da99e9df5e26e85b2912282030bb5d9a1865a6dc7",
+      "reason": "Adult woman proportions and mature gaunt face with cold closed-lip expression and red eyes (shots_v1/face_front.png, face_q3.png), full high-collared torn habit, rope belt, ragged hem, dark back spikes plus pink membrane wing fragments, left forearm is a chitin claw with ivory talons; not childlike, not sexualised. Minor: wing fragments larger than 'remnants', long black hair visible from behind."
+    },
+    "animation:idle": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-WITCH/wrapper_v1/strip_idle.png",
+      "evidence_sha256": "a278c21a4aa5205c3d1474c52ccb4d67a542aeda1b57ccc93256157f5c6e14e8",
+      "reason": "alias idle <- Idle: standing breath idle, loops"
+    },
+    "animation:cast": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-WITCH/wrapper_v1/strip_cast.png",
+      "evidence_sha256": "6594babae6336acb11eed96ba8da6b6ad3a47d3fff52192ab2b8e77049f2e045",
+      "reason": "alias cast <- mage_soell_cast: raises right hand overhead then thrusts forward (one-hand cast)"
+    },
+    "animation:cast_heavy": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-WITCH/wrapper_v1/strip_cast_heavy.png",
+      "evidence_sha256": "6009047aa3610d176f5d0d26191ed12742f7f13f7b27d08e4587fb96770802cc",
+      "reason": "alias cast_heavy <- Charged_Spell_Cast: both arms rise 0-0.7 s (charge, blue window) then drive forward-down 0.7-1.4 s; throw reads as a push rather than an overhead hurl"
+    },
+    "animation:nova": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-WITCH/wrapper_v1/strip_nova.png",
+      "evidence_sha256": "501ee81154191121d9607c679e735511d4829ac2dd710aacd8db45aa44115425",
+      "reason": "alias nova <- Zombie_Scream: arms spread open 0-0.9 s then crouch and press down 0.9-1.2 s"
+    },
+    "animation:summon": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-WITCH/wrapper_v1/strip_summon.png",
+      "evidence_sha256": "18cc6ae41a6e122cbe049cac9c68e6fe59d379641a8160cee3471f37b7d0cd03",
+      "reason": "alias summon <- Charged_Spell_Cast: both arms raised high and opened, body lifts"
+    },
+    "animation:hit": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-WITCH/wrapper_v1/strip_hit.png",
+      "evidence_sha256": "b2227a432d63daf4432637df0148ae5ab505dd51319957e70ee8185c2e9b0f4c",
+      "reason": "alias hit <- Hit_Reaction: short flinch"
+    },
+    "animation:kneel": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-WITCH/wrapper_v1/strip_kneel.png",
+      "evidence_sha256": "2e055463de48ccad3138db06dedde3100e6bf1562754a7e53ed861402d8afb7f",
+      "reason": "alias kneel <- Kneel_on_One_Knee_and_Stand: goes down to one knee and holds the last frame"
+    },
+    "animation:executed": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "../../../docs/execution/D40-WINGFIX/witch_executed_down.png",
+      "reason": "D40-WINGFIX: alias executed rebuilt from dying_backwards (189) in the same GLB (no provider call): 0-0.28 s holds the kneel end pose, 0.28-0.48 s blends into the fall at 0.95 s, then follows the backward fall to 1.60 s; 1.2 s one-shot. Measured: hips 0.62->0.15 m, head 1.00->0.15 m, head z -0.51->+0.11 (backwards, wrapper faces -Z). Previous Face_Punch_Reaction_1 stand-in (failed review) replaced. Technical: usable; semantic: fits 'struck, falls back'; game adoption: played at the FinisherStage contact (xeno_witch.play_finisher_reaction).",
+      "superseded": {
+        "decision": "failed",
+        "evidence": "../../../docs/execution/D40-ASSET2/V2-WITCH/wrapper_v1/strip_executed.png",
+        "clip": "Face_Punch_Reaction_1 1.9-3.5 s"
+      }
+    },
+    "animation:death": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-WITCH/wrapper_v1/strip_death.png",
+      "evidence_sha256": "04e7c96eb074ae5ddb1c69491d5ea8ce70ea26afa549b98889a84f9f58710ed1",
+      "reason": "alias death <- dying_backwards: falls backward to the ground"
+    },
+    "animation:teleport_out": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-WITCH/wrapper_v1/strip_teleport_out.png",
+      "evidence_sha256": "8b3e8207836f24c1738eb36b5d66c4fc9312af7a9ebe26996a72de99820cf4e6",
+      "reason": "alias teleport_out <- Quick_Step_and_Spin_Dodge: short spin step; vanish is effect-driven"
+    },
+    "animation:teleport_in": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "../../../docs/execution/D40-ASSET2/V2-WITCH/wrapper_v1/strip_teleport_in.png",
+      "evidence_sha256": "319f152060ac3753171702e8c935cc9832b420b515c6a5e061e3ad447f363f03",
+      "reason": "alias teleport_in <- Quick_Step_and_Spin_Dodge: short spin step out; appear is effect-driven"
+    },
+    "animation:death_down": {
+      "decision": "passed",
+      "artifact_fingerprint": "487b32b9e5c1343e5e43622d385a95bc69535a55a2bfe48f0980d30270aea9ec",
+      "evidence": "../../../docs/execution/D40-WINGFIX/witch_executed_down.png",
+      "reason": "D40-WINGFIX: dying_backwards 1.45-2.20 s (0.75 s), lying tail played after the lethal final execution so death does not restart from standing"
+    }
+  },
+  "remaining_work": []
+}

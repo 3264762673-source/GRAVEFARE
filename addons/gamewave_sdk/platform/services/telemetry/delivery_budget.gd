@@ -1,0 +1,229 @@
+# Internal, monotonic application-upload policy. This does not own gameplay
+# transport state or promise an operating-system/TLS bandwidth reservation.
+extends RefCounted
+
+const REQUEST_ALLOWANCE := 1024
+const MAX_BODY_BYTES := 1024 * 1024
+const MAX_BURST_BYTES := MAX_BODY_BYTES + REQUEST_ALLOWANCE
+const NORMAL_GAP_MS := 5000
+const PRESSURE_GAP_MS := 10000
+const PRESSURE_HOLD_MS := 3000
+const RECOVERY_HOLD_MS := 10000
+const PRESSURE_STALE_MS := 5000
+const MONITOR_PRESSURE_GAP_MS := 30000
+const GAMEPLAY_QUIET_MS := 2000
+const GAMEPLAY_POLL_MS := 250
+const MONITOR_ENVELOPE_ALLOWANCE := 40960
+
+var bytes_per_second := 4096
+var burst_bytes := MAX_BURST_BYTES
+var max_batch_bytes := MAX_BODY_BYTES
+var max_queue_bytes := MAX_BODY_BYTES
+var configured_queue_bytes := MAX_BODY_BYTES
+var payload_visit_limit := 2048
+var target_batch_bytes := 1024
+var max_age_ms := 30000
+var pending_bytes := 0
+var pending_events := 0
+var busy := false
+var gameplay_observed := false
+var _tokens := 4096.0
+var _refilled_ms := -1
+var _credit_rate := 4096
+var _last_attempt_ms := -1
+var _last_monitor_ms := -1
+var _pressure_since := -1
+var _healthy_since := -1
+var _pressure_observed_ms := -1
+var _congested := false
+var _reason := "normal"
+var _pause_since := -1
+var _pause_until := -1
+var _paused_total_ms := 0
+var _pause_reason := "normal"
+var counters := {
+	"attempted_batches": 0, "attempted_body_bytes": 0,
+	"estimated_upload_bytes": 0, "retry_batches": 0,
+	"expired_events": 0, "overflow_events": 0, "oversize_events": 0,
+	"coalesced_events": 0, "suppressed_reports": 0, "compacted_snapshots": 0,
+	"sanitization_truncated_events": 0,
+	"paused_upload_attempts": 0, "gameplay_pauses": 0,
+	"admission_usec": 0, "max_admission_usec": 0,
+	"collection_usec": 0, "max_collection_usec": 0,
+}
+
+func configure(options: Dictionary, now: int) -> void:
+	_refill(now)
+	bytes_per_second = clampi(int(options.get("upload_bytes_per_second", bytes_per_second)), 128, 65536)
+	if options.has("max_batch_bytes"):
+		payload_visit_limit = clampi(int(options.max_batch_bytes), 2048, 8192)
+	max_batch_bytes = clampi(int(options.get("max_batch_bytes", max_batch_bytes)), 1024, MAX_BODY_BYTES)
+	burst_bytes = clampi(int(options.get("upload_burst_bytes", burst_bytes)), max_batch_bytes + REQUEST_ALLOWANCE, MAX_BURST_BYTES)
+	configured_queue_bytes = clampi(int(options.get("max_queue_bytes", configured_queue_bytes)), max_batch_bytes, 1048576)
+	max_queue_bytes = configured_queue_bytes
+	max_age_ms = clampi(int(float(options.get("max_event_age_seconds", float(max_age_ms) / 1000.0)) * 1000.0), 1000, 120000)
+	_tokens = minf(_tokens, float(burst_bytes))
+	_credit_rate = _rate(now)
+
+func begin_gameplay(now: int) -> void:
+	gameplay_observed = true
+	_refill(now)
+	_hold_gameplay(now, "gameplay_warmup")
+
+func _hold_gameplay(now: int, reason: String) -> void:
+	paused_ms(now)
+	if _pause_since < 0:
+		_pause_since = now
+		counters.gameplay_pauses += 1
+	_pause_until = now + GAMEPLAY_QUIET_MS
+	_pause_reason = reason
+	_credit_rate = 0
+
+# The monotonic pause clock lets queued incident evidence survive gameplay-only
+# suspension. Ordinary errors retain their original wall-clock expiration.
+func paused_ms(now: int) -> int:
+	if _pause_since >= 0 and now >= _pause_until:
+		_paused_total_ms += _pause_until - _pause_since
+		_pause_since = -1
+		_pause_reason = "normal"
+	return _paused_total_ms + (maxi(0, now - _pause_since) if _pause_since >= 0 else 0)
+
+func gameplay_paused(now: int) -> bool:
+	paused_ms(now)
+	return _pause_since >= 0
+
+func observe_pressure(now: int, rtt_ms: float, loss: float, buffered: int,
+		outbound_bytes_per_second := -1.0, backlog_ticks := 0, probe_timeout := -1.0) -> void:
+	_refill(now)
+	_pressure_observed_ms = now
+	# Nonzero in-flight credit alone is not backlog. Use actual native staging,
+	# due simulation work, or active traffic on an already slow/lossy link.
+	if buffered >= 1024 or backlog_ticks >= 2:
+		_hold_gameplay(now, "gameplay_backlog")
+	elif outbound_bytes_per_second >= 256.0 and (rtt_ms >= 150.0 or loss >= 0.02 or probe_timeout >= 0.1):
+		_hold_gameplay(now, "active_weak_link")
+	else:
+		paused_ms(now)
+	var reason := "send_queue" if buffered >= 16384 else "packet_loss" if loss >= 0.1 else "rtt" if rtt_ms >= 350.0 else "normal"
+	if reason != "normal":
+		_healthy_since = -1
+		if _pressure_since < 0: _pressure_since = now
+		if now - _pressure_since >= PRESSURE_HOLD_MS:
+			_congested = true
+			_reason = reason
+	else:
+		_pressure_since = -1
+		if _healthy_since < 0: _healthy_since = now
+		if now - _healthy_since >= RECOVERY_HOLD_MS:
+			_congested = false
+			_reason = "normal"
+	_credit_rate = _rate(now)
+
+func retire_pressure(now: int) -> void:
+	gameplay_observed = false
+	_refill(now)
+	paused_ms(now)
+	if _pause_since >= 0:
+		_paused_total_ms += maxi(0, now - _pause_since)
+		_pause_since = -1
+	_pause_until = -1
+	_pause_reason = "normal"
+	_congested = false
+	_reason = "normal"
+	_pressure_since = -1
+	_healthy_since = -1
+	_pressure_observed_ms = -1
+	_credit_rate = _rate(now)
+
+func congested(now: int) -> bool:
+	# A missing/new peer is not a fabricated healthy observation. Old pressure
+	# expires after the observation owner stops publishing it.
+	return pending_bytes >= max_queue_bytes * 3 / 4 or (_congested and _pressure_observed_ms >= 0 and now - _pressure_observed_ms <= PRESSURE_STALE_MS)
+
+func report_allowed(now: int) -> bool:
+	var backlog := pending_bytes >= max_queue_bytes * 3 / 4
+	# Collector payloads are bounded separately from the HTTP body. Do not
+	# consume an interval when a configured small queue cannot hold one report.
+	var reserve := mini(configured_queue_bytes, mini(max_batch_bytes, MONITOR_ENVELOPE_ALLOWANCE))
+	if pending_bytes > configured_queue_bytes - reserve: return false
+	# A full queue cannot prime or renew a health cooldown. Preserve the window
+	# until backlog falls; the low-frequency exception applies to link pressure.
+	if backlog or gameplay_paused(now): return false
+	return not congested(now) or _last_monitor_ms < 0 or now - _last_monitor_ms >= MONITOR_PRESSURE_GAP_MS
+
+func monitor_admitted(now: int) -> void:
+	_last_monitor_ms = now
+
+func admit(size: int, replaced_bytes := 0, replaced_events := 0) -> bool:
+	var now := Time.get_ticks_msec()
+	_refill(now)
+	if replaced_bytes < 0 or replaced_bytes > pending_bytes or replaced_events < 0 or replaced_events > pending_events or pending_bytes - replaced_bytes + size > configured_queue_bytes:
+		counters.overflow_events += 1
+		return false
+	# Replacing queued entries is one accounting transition. In-flight entries
+	# never appear in the replacement plan and retain their full occupancy.
+	pending_bytes += size - replaced_bytes
+	pending_events += 1 - replaced_events
+	max_queue_bytes = maxi(configured_queue_bytes, pending_bytes)
+	_credit_rate = _rate(now)
+	return true
+
+func release(size: int) -> void:
+	var now := Time.get_ticks_msec()
+	_refill(now)
+	pending_bytes -= size
+	pending_events -= 1
+	max_queue_bytes = maxi(configured_queue_bytes, pending_bytes)
+	_credit_rate = _rate(now)
+	assert(pending_bytes >= 0 and pending_events >= 0)
+
+func wait_ms(body_bytes: int, now: int) -> int:
+	_refill(now)
+	if gameplay_paused(now): return GAMEPLAY_POLL_MS
+	var cost := body_bytes + REQUEST_ALLOWANCE
+	var rate := _rate(now)
+	var wait := maxi(0, int(ceil((float(cost) - _tokens) * 1000.0 / float(rate))))
+	return maxi(wait, pacing_wait_ms(now))
+
+func pacing_wait_ms(now: int) -> int:
+	if _last_attempt_ms < 0: return 0
+	return maxi(0, (PRESSURE_GAP_MS if congested(now) else NORMAL_GAP_MS) - (now - _last_attempt_ms))
+
+func minimum_pacing_wait_ms(now: int) -> int:
+	# This lower bound is independent of queued expiry and changing pressure.
+	# It can defer preparation before a sweep without extending a legal send.
+	if _last_attempt_ms < 0: return 0
+	return maxi(0, NORMAL_GAP_MS - (now - _last_attempt_ms))
+
+func begin(body_bytes: int, retry: bool, now: int) -> bool:
+	if busy or body_bytes > max_batch_bytes or wait_ms(body_bytes, now) > 0: return false
+	_tokens -= float(body_bytes + REQUEST_ALLOWANCE)
+	_last_attempt_ms = now
+	busy = true
+	counters.attempted_batches += 1
+	counters.attempted_body_bytes += body_bytes
+	counters.estimated_upload_bytes += body_bytes + REQUEST_ALLOWANCE
+	if retry: counters.retry_batches += 1
+	return true
+
+func snapshot(now: int) -> Dictionary:
+	var paused := gameplay_paused(now)
+	var result := counters.duplicate()
+	result.merge({"schema_version": 1, "mode": "paused" if paused else "congested" if congested(now) else "normal",
+		"reason": _pause_reason if paused else "telemetry_backlog" if pending_bytes >= max_queue_bytes * 3 / 4 else _reason if congested(now) else "normal", "pending_bytes": pending_bytes,
+		"pending_events": pending_events, "upload_bytes_per_second": _rate(now),
+		"upload_burst_bytes": burst_bytes, "max_batch_bytes": max_batch_bytes, "target_batch_bytes": mini(target_batch_bytes, max_batch_bytes),
+		"max_queue_bytes": max_queue_bytes, "configured_max_queue_bytes": configured_queue_bytes, "max_event_age_ms": max_age_ms,
+		"gameplay_paused": paused, "gameplay_paused_ms": paused_ms(now),
+		"measurement": "application_body_plus_estimated_request_allowance_not_wire_bytes"})
+	return result
+
+func _rate(now: int) -> int:
+	if gameplay_paused(now): return 0
+	return mini(bytes_per_second, 256) if congested(now) else bytes_per_second
+
+func _refill(now: int) -> void:
+	if _refilled_ms >= 0:
+		_tokens = minf(float(burst_bytes), _tokens + float(maxi(0, now - _refilled_ms)) * float(_credit_rate) / 1000.0)
+	_refilled_ms = now
+	_credit_rate = _rate(now)

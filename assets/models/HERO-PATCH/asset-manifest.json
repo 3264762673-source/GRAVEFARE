@@ -1,0 +1,257 @@
+{
+  "asset_id": "HERO-PATCH",
+  "asset_kind": "protagonist",
+  "source": "generated",
+  "status": "needs_review",
+  "visual_review": "not_run",
+  "local_path": "HERO-PATCH.glb",
+  "project_format": "glb",
+  "sha256": "765ec2bd64f2ea289ef1c51d33201693b67faf6e69a672b9f23640e680996ec1",
+  "source_sha256": "e6faf7a433c8464bcd46ba1fe2a7a3e06772768255240f0e8449ffbe6d5d22be",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "needs_review",
+    "path": "/Users/kl/Documents/类似doom/assets/models/HERO-PATCH/HERO-PATCH.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "765ec2bd64f2ea289ef1c51d33201693b67faf6e69a672b9f23640e680996ec1",
+    "visual_review": "not_run",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.89,
+        "queued_s": 8.94,
+        "run_id": "20261124-040352-asset-95af",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040352-asset-95af",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.1/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040352-asset-95af/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/HERO-PATCH/HERO-PATCH.glb",
+    "godot_report": {
+      "asset_sha256": "765ec2bd64f2ea289ef1c51d33201693b67faf6e69a672b9f23640e680996ec1",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040352-asset-95af/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 1,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/HERO-PATCH/HERO-PATCH.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "HERO-PATCH.glb",
+  "candidate_sha256": "765ec2bd64f2ea289ef1c51d33201693b67faf6e69a672b9f23640e680996ec1",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": null,
+  "stages": [
+    {
+      "name": "skeleton",
+      "status": "validated",
+      "stage": "skeleton",
+      "provider": "meshy",
+      "task_id": "01a209f6-fb87-775d-92b5-61cf90e5698b",
+      "output": "/Users/kl/Documents/类似doom/assets/models/HERO-PATCH/candidates/rig-a1/HERO-PATCH_geom_a1.skeleton.glb",
+      "evidence": {
+        "stage": "rigging",
+        "status": "completed",
+        "provider": "meshy",
+        "task_id": "01a209f6-fb87-775d-92b5-61cf90e5698b",
+        "output": "/Users/kl/Documents/类似doom/assets/models/HERO-PATCH/candidates/rig-a1/HERO-PATCH_geom_a1.skeleton.glb",
+        "sha256": "765ec2bd64f2ea289ef1c51d33201693b67faf6e69a672b9f23640e680996ec1",
+        "consumed_credits": 5,
+        "basic_animations": {
+          "running_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209f6-fb87-775d-92b5-61cf90e5698b/objects/d36ef5250eb82e71985860c09a807394ba9066bd2bdc4ca09bc0a03ed304025c.glb",
+          "running_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209f6-fb87-775d-92b5-61cf90e5698b/objects/761f7c8279e078a0549c1ed502bf5d430a0ceedc6d16fc2d47742bf681338521.fbx",
+          "running_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209f6-fb87-775d-92b5-61cf90e5698b/objects/31ea3f93bd1bb4536f4024fb4e7c4317d6b3c9669afaf83459740abda64d8597.glb",
+          "walking_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209f6-fb87-775d-92b5-61cf90e5698b/objects/73fc0496f795a6326fd781d7425d631df52a0760188ddf6dd2e20798d1edd743.glb",
+          "walking_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209f6-fb87-775d-92b5-61cf90e5698b/objects/881adec74099476782decd61a3bda9c4a0d165a2e3e615defcadf76269154205.fbx",
+          "walking_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209f6-fb87-775d-92b5-61cf90e5698b/objects/bc347648fac930ea85ab8fdbf2da4363963088506955343b0e0d948da959aedb.glb"
+        },
+        "assets_id": "170883dc-3afb-5429-987f-8a27fb9407d8",
+        "operation_id": "a708fb55-cebd-4b47-aae0-5062ced0f626",
+        "lifecycle_state": "rigging",
+        "state_version": 4,
+        "revision_id": "b25fdc75-882a-4a16-b63d-2469ce188878",
+        "artifact_fingerprint": "765ec2bd64f2ea289ef1c51d33201693b67faf6e69a672b9f23640e680996ec1"
+      },
+      "skeleton_checks": "/Users/kl/Documents/类似doom/assets/models/HERO-PATCH/candidates/rig-a1/HERO-PATCH_geom_a1.skeleton.skeleton.json"
+    },
+    {
+      "name": "validate",
+      "status": "pending_review",
+      "machine_validation": "passed"
+    }
+  ],
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      null,
+      1.7,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "needs_review",
+    "reason": "skinned_static_bounds_unreliable"
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.744951486587524,
+        4.4909633345469e-08,
+        -0.25046569108963
+      ],
+      "size_m": [
+        1.48990309238434,
+        1.69999992847443,
+        0.500935316085815
+      ]
+    },
+    "size_m": [
+      1.48990309238434,
+      1.69999992847443,
+      0.500935316085815
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      5.96046447753906e-08,
+      0.850000023841858,
+      1.96695327758789e-06
+    ],
+    "origin_to_bottom_center_m": [
+      5.96046447753906e-08,
+      4.4909633345469e-08,
+      1.96695327758789e-06
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/HERO-PATCH/HERO-PATCH.glb": "765ec2bd64f2ea289ef1c51d33201693b67faf6e69a672b9f23640e680996ec1",
+      "res://assets/models/HERO-PATCH/HERO-PATCH.glb.import": "bf76a8ec236fd19e5529d57c2e2b6aeae9c24baa3428c60bd07b99dc67fb2a26",
+      "res://assets/models/HERO-PATCH/HERO-PATCH_Image_0.jpg": "1bb5cafed550b39fab668365e2b4b4c3353436a058183c1fbce0dc835c5bc39b",
+      "res://assets/models/HERO-PATCH/HERO-PATCH_Image_0.jpg.import": "9ba59b567ddef3c2d4f091a6f848e648b482003b1e485b9683be285eca4376b1"
+    },
+    "asset_sha256": "765ec2bd64f2ea289ef1c51d33201693b67faf6e69a672b9f23640e680996ec1",
+    "resource_path": "res://assets/models/HERO-PATCH/HERO-PATCH.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": [
+      {
+        "node_path": "AnimationPlayer",
+        "animations": [
+          {
+            "name": "Armature|clip0|baselayer",
+            "length_s": 0.0333333350718021,
+            "loop_mode": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "assets_id": "170883dc-3afb-5429-987f-8a27fb9407d8",
+  "revision_id": "b25fdc75-882a-4a16-b63d-2469ce188878",
+  "artifact_fingerprint": "765ec2bd64f2ea289ef1c51d33201693b67faf6e69a672b9f23640e680996ec1",
+  "asset_origin": "generated",
+  "operation_id": "5dbe3c4b-fd26-4e6a-9f6f-40761ffffd36",
+  "lifecycle_state": "pending_review",
+  "state_version": 5,
+  "source_receipt": {
+    "artifact_fingerprint": "765ec2bd64f2ea289ef1c51d33201693b67faf6e69a672b9f23640e680996ec1",
+    "source_sha256": "e6faf7a433c8464bcd46ba1fe2a7a3e06772768255240f0e8449ffbe6d5d22be"
+  },
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "765ec2bd64f2ea289ef1c51d33201693b67faf6e69a672b9f23640e680996ec1",
+      "evidence": "HERO-PATCH.lineage.technical-review.json",
+      "evidence_sha256": "8a53c7a9788cb59ff63ebd06e233421669887363032cebd5c01e89bef0ef8aac",
+      "reason": ""
+    }
+  },
+  "remaining_work": []
+}

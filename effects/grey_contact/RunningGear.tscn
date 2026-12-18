@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/TractionDrum.tres" id="1_drum"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="2_iron"]
+[ext_resource type="Script" path="res://assets/client/greyline/fittings/mail_wheels.gd" id="3_roll"]
+[ext_resource type="Shader" path="res://effects/grey_contact/running_gear.gdshader" id="4_shadow"]
+
+[sub_resource type="MultiMesh" id="Rollers"]
+resource_local_to_scene = true
+transform_format = 1
+instance_count = 8
+mesh = ExtResource("1_drum")
+buffer = PackedFloat32Array(0, 0, -1, -1.1, 0, 1, 0, 0.42, 1, 0, 0, -2.4, 0, 0, -1, -1.1, 0, 1, 0, 0.42, 1, 0, 0, -0.8, 0, 0, -1, -1.1, 0, 1, 0, 0.42, 1, 0, 0, 0.8, 0, 0, -1, -1.1, 0, 1, 0, 0.42, 1, 0, 0, 2.4, 0, 0, 1, 1.1, 0, 1, 0, 0.42, -1, 0, 0, -2.4, 0, 0, 1, 1.1, 0, 1, 0, 0.42, -1, 0, 0, -0.8, 0, 0, 1, 1.1, 0, 1, 0, 0.42, -1, 0, 0, 0.8, 0, 0, 1, 1.1, 0, 1, 0, 0.42, -1, 0, 0, 2.4)
+
+[sub_resource type="BoxMesh" id="Receiver"]
+size = Vector3(3.94, 0.712, 7.88)
+
+[sub_resource type="ShaderMaterial" id="Ink"]
+render_priority = -37
+shader = ExtResource("4_shadow")
+
+[node name="RunningGear" type="Node3D"]
+
+[node name="Drums" type="MultiMeshInstance3D" parent="." groups=["scene_surface"]]
+multimesh = SubResource("Rollers")
+material_override = ExtResource("2_iron")
+gi_mode = 0
+script = ExtResource("3_roll")
+cart_path = NodePath("../..")
+
+[node name="TrackContact" type="MeshInstance3D" parent="." groups=["no_hit_flash"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = SubResource("Receiver")
+material_override = SubResource("Ink")
+visibility_range_end = 24.0

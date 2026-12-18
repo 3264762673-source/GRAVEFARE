@@ -1,0 +1,43 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://game/level/rift_cache.gd" id="1_cache"]
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(1.3, 0.9, 0.9)
+
+[sub_resource type="StandardMaterial3D" id="Body"]
+albedo_color = Color(0.04, 0.12, 0.14, 1)
+metallic = 0.55
+roughness = 0.32
+
+[sub_resource type="StandardMaterial3D" id="Trim"]
+albedo_color = Color(0.92, 0.66, 0.18, 1)
+emission_enabled = true
+emission = Color(0.4, 0.22, 0.04, 1)
+emission_energy_multiplier = 1.1
+metallic = 0.6
+
+[sub_resource type="BoxMesh" id="BodyMesh"]
+size = Vector3(1.3, 0.65, 0.9)
+
+[sub_resource type="BoxMesh" id="LidMesh"]
+size = Vector3(1.36, 0.22, 0.96)
+
+[node name="RewardCache" type="StaticBody3D"]
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1_cache")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("Shape")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.33, 0)
+mesh = SubResource("BodyMesh")
+material_override = SubResource("Body")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
+mesh = SubResource("LidMesh")
+material_override = SubResource("Trim")

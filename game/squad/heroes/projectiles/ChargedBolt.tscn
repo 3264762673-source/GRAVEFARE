@@ -1,0 +1,28 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/squad/heroes/projectiles/squad_projectile.gd" id="1_proj"]
+
+[sub_resource type="StandardMaterial3D" id="Mat"]
+shading_mode = 0
+albedo_color = Color(1, 0.35, 0.4, 1)
+emission_enabled = true
+emission = Color(1, 0.35, 0.4, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="CylinderMesh" id="Shape"]
+material = SubResource("Mat")
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.9
+radial_segments = 6
+rings = 1
+
+[node name="ChargedBolt" type="Node3D"]
+script = ExtResource("1_proj")
+speed = 90.0
+max_range = 60.0
+pierce = 99
+
+[node name="Model" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("Shape")

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/glitch_head/screen_glitch.gd" id="1_scr"]
+[ext_resource type="Resource" path="res://effects/glitch_head/palettes/chapter1.tres" id="2_p1"]
+[ext_resource type="Resource" path="res://effects/glitch_head/palettes/chapter2.tres" id="3_p2"]
+[ext_resource type="Resource" path="res://effects/glitch_head/palettes/chapter3.tres" id="5_p3"]
+[ext_resource type="Resource" path="res://effects/glitch_head/palettes/chapter4.tres" id="6_p4"]
+[ext_resource type="Material" path="res://effects/glitch_head/materials/glyph_screen.tres" id="4_mat"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_face"]
+size = Vector2(1, 1)
+
+[node name="ScreenGlitch" type="Node3D"]
+script = ExtResource("1_scr")
+palettes = Array[Resource]([ExtResource("2_p1"), ExtResource("3_p2"), ExtResource("5_p3"), ExtResource("6_p4")])
+
+[node name="Face" type="MeshInstance3D" parent="." groups=["no_hit_flash"]]
+transform = Transform3D(0.24, 0, 0, 0, 0.185, 0, 0, 0, 1, 0, 0, 0.002)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_face")
+material_override = ExtResource("4_mat")

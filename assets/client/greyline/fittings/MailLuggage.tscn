@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/MailCargo.tres" id="cargo"]
+[ext_resource type="Shader" path="res://game/greyline/yard/postmark.gdshader" id="finish"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="tooth"]
+
+[sub_resource type="ShaderMaterial" id="Canvas"]
+shader = ExtResource("finish")
+shader_parameter/tooth = ExtResource("tooth")
+shader_parameter/lacquer = Color(0.139, 0.348, 0.326, 1)
+shader_parameter/brass = Color(0.705, 0.434, 0.213, 1)
+shader_parameter/ivory = Color(0.705, 0.583, 0.399, 1)
+
+[node name="MailLuggage" type="Node3D"]
+
+[node name="Holdalls" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("cargo")
+material_override = SubResource("Canvas")

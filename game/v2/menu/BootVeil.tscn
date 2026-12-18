@@ -1,0 +1,185 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://game/v2/menu/boot_veil.gd" id="1_script"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="2_serif"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/font.ttf" id="3_sans"]
+[ext_resource type="Shader" path="res://game/v2/menu/title_metal.gdshader" id="4_metal"]
+
+[ext_resource type="Script" path="res://game/v2/menu/fare_plate.gd" id="5_dial"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/greyport.png" id="6_port"]
+
+[sub_resource type="Gradient" id="Lamp"]
+offsets = PackedFloat32Array(0, 0.3, 0.78, 1)
+colors = PackedColorArray(0.018, 0.055, 0.079, 0.89, 0.018, 0.052, 0.078, 0.77, 0.014, 0.03, 0.047, 0.81, 0.003, 0.02, 0.027, 0.95)
+
+[sub_resource type="GradientTexture2D" id="Haze"]
+gradient = SubResource("Lamp")
+width = 384
+height = 216
+fill = 1
+fill_from = Vector2(0.5, 0.46)
+fill_to = Vector2(1, 1)
+
+[sub_resource type="FontVariation" id="TitleFont"]
+base_font = ExtResource("2_serif")
+variation_opentype = {
+2003265652: 900
+}
+
+[sub_resource type="LabelSettings" id="TitleSettings"]
+font = SubResource("TitleFont")
+font_size = 64
+outline_size = 4
+outline_color = Color(0.08, 0.065, 0.05, 1)
+stacked_shadow_count = 2
+stacked_shadow_0/offset = Vector2(0, 2)
+stacked_shadow_0/color = Color(0.16, 0.135, 0.11, 1)
+stacked_shadow_0/outline_size = 4
+stacked_shadow_1/offset = Vector2(1, 4)
+stacked_shadow_1/color = Color(0, 0, 0, 0.55)
+stacked_shadow_1/outline_size = 6
+
+[sub_resource type="ShaderMaterial" id="TitleMetal"]
+shader = ExtResource("4_metal")
+shader_parameter/top_color = Color(1, 0.993, 0.899, 1)
+shader_parameter/mid_color = Color(0.963, 0.845, 0.623, 1)
+shader_parameter/bottom_color = Color(0.735, 0.476, 0.213, 1)
+shader_parameter/text_top = 18.0
+shader_parameter/text_bottom = 82.0
+shader_parameter/band_at = 0.36
+shader_parameter/band_width = 0.1
+shader_parameter/band_strength = 0.13
+shader_parameter/grime = 0.158
+shader_parameter/grime_scale = 0.16
+shader_parameter/bevel_light = 0.22
+shader_parameter/bevel_dark = 0.34
+shader_parameter/bevel_texels = 1.0
+
+[sub_resource type="FontVariation" id="SmallFont"]
+base_font = ExtResource("3_sans")
+variation_opentype = {
+2003265652: 500
+}
+
+[sub_resource type="LabelSettings" id="StatusSettings"]
+font = SubResource("SmallFont")
+font_size = 21
+font_color = Color(1, 0.93, 0.78, 1)
+shadow_color = Color(0, 0, 0, 0.8)
+shadow_offset = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="BarBack"]
+bg_color = Color(0.085, 0.072, 0.06, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.29, 0.25, 0.21, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="BarFill"]
+bg_color = Color(0.56, 0.906, 0.806, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="BootVeil" type="CanvasLayer"]
+process_mode = 3
+layer = 60
+script = ExtResource("1_script")
+
+[node name="Veil" type="Control" parent="."]
+layout_mode = 3
+mouse_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Back" type="ColorRect" parent="Veil"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.025, 0.025, 1)
+
+[node name="City" type="TextureRect" parent="Veil"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = ExtResource("6_port")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Night" type="TextureRect" parent="Veil"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("Haze")
+expand_mode = 1
+
+[node name="Clock" type="Control" parent="Veil"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("5_dial")
+loading = true
+
+[node name="Center" type="VBoxContainer" parent="Veil"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -40.0
+offset_right = 260.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Title" type="Label" parent="Veil/Center"]
+unique_name_in_owner = true
+mouse_filter = 2
+material = SubResource("TitleMetal")
+layout_mode = 2
+text = "GRAVEFARE"
+label_settings = SubResource("TitleSettings")
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="Veil/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 8)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarBack")
+theme_override_styles/fill = SubResource("BarFill")
+max_value = 1.0
+show_percentage = false
+
+[node name="Status" type="Label" parent="Veil/Center"]
+unique_name_in_owner = true
+mouse_filter = 2
+layout_mode = 2
+text = "Contacting Greyport Station…"
+label_settings = SubResource("StatusSettings")
+horizontal_alignment = 1

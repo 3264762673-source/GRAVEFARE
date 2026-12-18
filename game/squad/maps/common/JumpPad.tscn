@@ -1,0 +1,68 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://game/squad/maps/common/jump_pad.gd" id="1_pad"]
+[ext_resource type="PackedScene" path="res://assets/models/PROP-SQ-JUMPPAD/PROP-SQ-JUMPPAD.tscn" id="9_prop"]
+
+[sub_resource type="CylinderShape3D" id="Shape_pad"]
+height = 1.2
+radius = 1.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_base"]
+albedo_color = Color(0.16, 0.14, 0.22, 1)
+metallic = 0.4
+roughness = 0.45
+
+[sub_resource type="CylinderMesh" id="Mesh_base"]
+material = SubResource("Mat_base")
+top_radius = 1.7
+bottom_radius = 1.9
+height = 0.3
+radial_segments = 24
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_glow"]
+shading_mode = 0
+albedo_color = Color(0.3, 0.95, 1, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_glow"]
+material = SubResource("Mat_glow")
+top_radius = 1.35
+bottom_radius = 1.35
+height = 0.06
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="Mesh_ring"]
+material = SubResource("Mat_glow")
+inner_radius = 1.45
+outer_radius = 1.6
+rings = 24
+ring_segments = 6
+
+[node name="JumpPad" type="Area3D"]
+collision_layer = 0
+collision_mask = 6
+monitorable = false
+script = ExtResource("1_pad")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+shape = SubResource("Shape_pad")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+mesh = SubResource("Mesh_base")
+
+[node name="Glow" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.32, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_glow")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+cast_shadow = 0
+mesh = SubResource("Mesh_ring")
+
+[node name="Prop" parent="." instance=ExtResource("9_prop")]

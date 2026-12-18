@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="SquadSpawnTable" load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://game/squad/run/spawn_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://game/squad/run/spawn_entry.gd" id="2_entry"]
+[ext_resource type="PackedScene" path="res://game/squad/enemies/Imp.tscn" id="3_imp"]
+[ext_resource type="PackedScene" path="res://game/squad/enemies/Flyer.tscn" id="4_flyer"]
+[ext_resource type="PackedScene" path="res://game/squad/enemies/KeyboardWarrior.tscn" id="5_keyboard"]
+[ext_resource type="PackedScene" path="res://game/squad/enemies/ShieldAdmin.tscn" id="6_admin"]
+[ext_resource type="PackedScene" path="res://game/squad/enemies/Colossus.tscn" id="7_colossus"]
+[ext_resource type="PackedScene" path="res://game/squad/enemies/TrendingBeast.tscn" id="8_guardian"]
+[ext_resource type="PackedScene" path="res://game/squad/enemies/Algorithm.tscn" id="9_algorithm"]
+
+[sub_resource type="Resource" id="entry_imp"]
+script = ExtResource("2_entry")
+scene = ExtResource("3_imp")
+weight = 30.0
+pack_min = 4
+pack_max = 6
+fallback_cost = 6
+fallback_size = "small"
+
+[sub_resource type="Resource" id="entry_flyer"]
+script = ExtResource("2_entry")
+scene = ExtResource("4_flyer")
+weight = 20.0
+pack_min = 2
+pack_max = 3
+fallback_cost = 8
+fallback_size = "small"
+
+[sub_resource type="Resource" id="entry_keyboard"]
+script = ExtResource("2_entry")
+scene = ExtResource("5_keyboard")
+weight = 16.0
+pack_min = 1
+pack_max = 2
+fallback_cost = 22
+fallback_size = "medium"
+
+[sub_resource type="Resource" id="entry_admin"]
+script = ExtResource("2_entry")
+scene = ExtResource("6_admin")
+weight = 10.0
+fallback_cost = 30
+fallback_size = "medium"
+
+[sub_resource type="Resource" id="entry_colossus"]
+script = ExtResource("2_entry")
+scene = ExtResource("7_colossus")
+weight = 6.0
+fallback_cost = 110
+fallback_size = "large"
+fallback_max_alive = 2
+fallback_max_alive_charging = 4
+
+[resource]
+script = ExtResource("1_table")
+entries = Array[ExtResource("2_entry")]([SubResource("entry_imp"), SubResource("entry_flyer"), SubResource("entry_keyboard"), SubResource("entry_admin"), SubResource("entry_colossus")])
+guardian_scene = ExtResource("8_guardian")
+final_boss_scene = ExtResource("9_algorithm")
+intro_scene = ExtResource("3_imp")

@@ -1,0 +1,33 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://effects/squad/fx/fx_flash.gd" id="1_flash"]
+[ext_resource type="Shader" path="res://effects/squad/shaders/fx_flash.gdshader" id="2_sh"]
+
+[sub_resource type="ShaderMaterial" id="mat_flash"]
+resource_local_to_scene = true
+render_priority = 3
+shader = ExtResource("2_sh")
+shader_parameter/color_core = Color(1, 1, 1, 1)
+shader_parameter/color_edge = Color(0.5, 0.95, 1, 1)
+shader_parameter/energy = 0.0
+shader_parameter/shape = 0.0
+shader_parameter/points = 6.0
+shader_parameter/inner = 0.3
+shader_parameter/soft = 0.35
+shader_parameter/seed = 0.0
+
+[sub_resource type="QuadMesh" id="mesh_flash"]
+size = Vector2(1, 1)
+
+[node name="FxFlash" type="MeshInstance3D"]
+cast_shadow = 0
+extra_cull_margin = 4.0
+mesh = SubResource("mesh_flash")
+material_override = SubResource("mat_flash")
+script = ExtResource("1_flash")
+
+[node name="Light" type="OmniLight3D" parent="."]
+visible = false
+light_energy = 0.0
+omni_range = 5.0
+omni_attenuation = 1.7

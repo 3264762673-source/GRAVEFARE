@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/V2-SPITTER/V2-SPITTER.glb" id="1_wxg7k"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/V2-SPITTER/v2_spitter_anims.tres" id="2_ee3vf"]
+
+[node name="V2Spitter" type="Node3D" unique_id=52380166]
+
+[node name="Model" type="Node3D" parent="." unique_id=1492339509 instance=ExtResource("1_wxg7k")]
+transform = Transform3D(-0.94117695, 0, -8.22803e-08, 0, 0.94117695, 0, 8.22803e-08, 0, -0.94117695, 0, -2.4985906e-07, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2128769773]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("2_ee3vf")
+autoplay = &"idle"
+
+[node name="MouthBone" type="BoneAttachment3D" parent="." unique_id=581201190]
+transform = Transform3D(-0.009327754, -0.00081740745, 0.0009519753, -0.0009519756, 0.00926199, -0.0013750124, -0.0008174066, -0.0014590252, -0.009261991, -0.0038611288, 1.3026545, -0.009449263)
+bone_name = "Head"
+bone_idx = 5
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Armature/Skeleton3D")
+
+[node name="Mouth" type="Marker3D" parent="MouthBone" unique_id=292403448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3476486, 10.685974, 18.978785)

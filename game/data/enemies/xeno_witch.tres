@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"xeno_witch"
+display_name = "Xeno Witch"
+max_health = 1000.0
+wounded_fraction = 0.0
+wounded_time = 0.0
+move_speed = 0.0
+turn_speed = 6.0
+sight_range = 60.0
+sight_fov_degrees = 360.0
+hearing_range = 60.0
+attack_id = &"witch_bolt"
+attack_damage = 10.0
+attack_range = 30.0
+token_kind = &"heavy"
+lunge_enabled = false
+stagger_time = 0.6
+close_kill_heal = 0.0
+ammo_drop_chance = 0.0
+killer_rule = "Xeno Witch: purple psychic bolts can be blocked; parrying the blue spear with Q reflects it into her; the red ground ring can only be escaped with a Space dodge."
+killer_advice = "When the blue spear comes, tap Q to parry it back; when the red ring appears, dodge out of it. Each time a phase's health runs out she kneels — press F to execute."

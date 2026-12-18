@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "8910983a-fdfc-5b52-a379-9a38a30f6e76",
+  "asset_id": "PROP-SQ-TELEPORT",
+  "output": "/Users/kl/Documents/类似doom/assets/models/PROP-SQ-TELEPORT/PROP-SQ-TELEPORT.glb",
+  "base_revision": "214de4c4-4554-4c22-b832-8c9f45e979a9",
+  "input_fingerprint": "ba7a35cbca8826cc49718d48ff3a3d2d990824e54ecfee1bc5a0a91b9da5fd89",
+  "asset_origin": "generated",
+  "state_version": 4,
+  "active_operation": null,
+  "binding_id": "dab0d7ac-762e-4216-89f9-dd065451162f"
+}

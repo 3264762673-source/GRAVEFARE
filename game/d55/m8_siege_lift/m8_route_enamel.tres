@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="1_plate"]
+
+; Painted safety edges stay legible against black iron without another lamp.
+[resource]
+albedo_color = Color(1, 0.67, 0.18, 1)
+albedo_texture = ExtResource("1_plate")
+roughness = 0.73
+emission_enabled = true
+emission = Color(0.77, 0.39, 0.065, 1)
+emission_energy_multiplier = 0.7
+emission_texture = ExtResource("1_plate")
+uv1_triplanar = true

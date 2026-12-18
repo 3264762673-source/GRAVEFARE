@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:; base-uri 'none'">
+<title>GRAVEFARE · Night Service</title>
+<style>
+:root{--bone:#ffefd4;--gold:#efc386;--amber:#d79e56;--mint:#99dfd5;--frost:#b0c5c4;--wire:#345052;--ink:#071215;--panel:#112326;--rule:#aa88554d}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 34% 0,#173337 0,transparent 65%),#061114;color:var(--bone);font:16px/1.4 sans-serif;min-height:100svh}
+main{width:min(1512px,97%);margin:auto;padding:max(env(safe-area-inset-top),10px) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+button,select,input,a{font:inherit;color:inherit;border:0;border-radius:0;margin:0;padding:0;cursor:pointer;touch-action:manipulation;background:none;min-height:44px;min-width:44px}
+a{text-decoration:none}
+button,select,a{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.1}
+:focus-visible{outline:2px solid var(--mint);outline-offset:-3px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0;font:inherit}
+.icon{width:21px;height:21px;display:block;flex:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+header,.brand,.tools,.stops,.boardTop,.filters,.railLine,.controls,.radioHead,.sender,.options,footer,footer span{display:flex;align-items:center}
+header{justify-content:space-between;gap:18px;padding:10px 0 22px}
+.brand{gap:13px}
+.crest{width:53px;height:53px;color:var(--gold)}
+h1{font:normal clamp(28px,2.85vw,43px)/1 serif;letter-spacing:.055em;color:#ffe5b4}
+.cap,.tag,.stops,.sender,#name,.routeNo{font:650 11px/1.4 sans-serif;letter-spacing:.17em;text-transform:uppercase}
+#name{display:block;margin:5px 0 0 2px;color:var(--mint)}
+#name:lang(zh){font-size:13px;letter-spacing:.12em;margin-left:-3px}
+.stops{gap:14px;color:#bad1cd;white-space:nowrap}
+.stops i{display:block;width:clamp(55px,8vw,120px);height:1px;background:linear-gradient(90deg,var(--gold),#a8865766,var(--gold));position:relative}
+.stops i:before,.stops i:after{content:"";position:absolute;background:var(--gold);top:-2px;width:5px;height:5px;transform:rotate(45deg)}
+.stops i:after{right:0}
+.tools{gap:0;color:var(--frost);font-size:14px}
+.tools button{position:relative;font-weight:600}
+.tools button[aria-pressed=true]{color:var(--gold)}
+.tools button[aria-pressed=true]:after{content:"";background:var(--gold);height:2px;position:absolute;bottom:2px;inset-inline:9px}
+.tools a{margin-left:18px;border:1px solid #ad936a8f;border-radius:3px;padding:0 15px;color:var(--gold)}
+.tools .icon{width:19px}
+.hall{display:grid;grid-template-columns:minmax(0,1fr) clamp(276px,24vw,340px);gap:clamp(13px,1.6vw,24px)}
+#deck{min-width:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;border:1px solid #af925b87;background:#071416;box-shadow:0 17px 54px #02090866;isolation:isolate}
+.stage{position:relative;min-height:0;background:#010507;overflow:hidden;display:grid;place-items:center}
+video{display:block;width:100%;aspect-ratio:var(--ratio,16 / 9);object-fit:contain;max-height:max(320px,calc(100svh - 310px));cursor:pointer}
+.stage:before{pointer-events:none;content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(17deg,#030e11c9,transparent 45%);opacity:0}
+#deck[data-mode=ready] .stage:before,#deck[data-mode=ended] .stage:before{opacity:1}
+#launch{position:absolute;z-index:2;bottom:8%;left:4%;padding:5px;min-height:62px;color:#142624;filter:drop-shadow(0 4px 6px #01080780)}
+#launch .ticket{display:flex;gap:13px;align-items:center;position:relative;padding:12px 14px 12px 16px;background:linear-gradient(112deg,#bd864b,#ffe0a1 35%,#ebc787 70%,#ba854a);clip-path:polygon(0 0,100% 0,100% 42%,98.5% 50%,100% 58%,100% 100%,0 100%,0 58%,1.5% 50%,0 42%)}
+.ticket:before{content:"";position:absolute;inset:4px;border:1px solid #51391f9c}
+.switch{display:grid;place-items:center;border-radius:50%;height:39px;width:39px;background:var(--ink);color:#ffdc9d;box-shadow:0 1px #f5e4c0}
+.switch .icon{width:19px}
+#launch .copy{display:grid;gap:4px;font-size:17px;text-align:start;font-weight:650}
+#span{font:500 12px monospace;letter-spacing:.05em}
+.stub{font:700 28px/1.3 serif;letter-spacing:.02em;padding:3px 1px 3px 13px;border-left:1px dashed #58381c;display:flex;align-items:center;gap:7px}
+.stub i{width:10px;height:10px;border:1px solid #795124;border-radius:50%;box-shadow:0 1px #f6d999}
+#deck[data-mode=ended] .stub i{background:#091b1a}
+#fault{position:absolute;z-index:3;inset:10% 7%;display:grid;place-items:center;background:#0e2124ee;padding:12px;text-align:center}
+.controls{gap:7px;min-width:0;padding:3px 8px;background:#091719;border-block:1px solid #304445}
+.controls button,.choice,#next{border-radius:3px;font-size:14px;color:var(--bone)}
+#play{color:var(--gold)}
+.clock{display:flex;align-items:center;gap:6px;font:500 13px/1 monospace;white-space:nowrap}
+#length,.slash{color:#9aacab}
+.track{position:relative;flex:1 1 0;min-width:44px;display:flex;height:44px;align-items:center}
+.trackFill{background:linear-gradient(90deg,var(--gold) var(--progress,0%),#45585a var(--progress,0%));height:4px;border-radius:4px;position:absolute;inset-inline:7px;pointer-events:none}
+.tick{position:absolute;top:50%;transform:translate(-50%,-50%);width:2px;height:10px;background:#cee0d6;box-shadow:0 0 0 1px #071819a3}
+#seek{position:relative;width:100%;height:44px;appearance:none;-webkit-appearance:none;touch-action:pan-y;background:transparent}
+#seek::-webkit-slider-runnable-track{height:4px;background:transparent}
+#seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;border-radius:50%;background:#ffdc9e;box-shadow:0 0 0 2px #0b1617;width:14px;height:14px;margin-top:-5px}
+#seek::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#ffdc9e;box-shadow:0 0 0 2px #0b1617}
+#seek::-moz-range-track{background:none}
+.choice{position:relative;display:inline-flex;align-items:center;flex:none}
+.choice:after{position:absolute;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);content:"";top:17px;right:10px;pointer-events:none}
+select{appearance:none;-webkit-appearance:none;padding:0 24px 0 9px;border-radius:3px;font-size:inherit;line-height:1.25}
+option{background:#102224;color:var(--bone)}
+#speed{font-variant-numeric:tabular-nums;width:71px;text-align:center}
+.radio{display:flex;flex-direction:column;background:linear-gradient(104deg,#143134,#0b1d21 75%);padding:8px clamp(13px,2vw,28px) 16px;min-width:0}
+.radioHead{gap:10px;justify-content:space-between;min-height:44px}
+.sender{font-size:12px;letter-spacing:.12em;gap:10px;color:var(--gold);min-width:0}
+.sender .icon{color:var(--mint);width:24px}
+#who{overflow-wrap:anywhere}
+#counter,.routeNo{font:500 12px monospace;letter-spacing:.02em;color:var(--frost);white-space:nowrap}
+#counter{border-left:1px solid #908d6f80;padding-left:11px}
+.options{gap:10px;color:var(--frost)}
+#next,.options .choice{color:#c8e2de}
+.options .choice .icon{position:absolute;left:8px;width:19px;pointer-events:none}
+#language{padding-left:33px;width:117px}
+#next{padding:0 9px;border:1px solid #476363;gap:7px;white-space:nowrap}
+#next .icon{width:15px}
+.transcript{display:grid;align-items:center;min-height:2.8em;font-size:clamp(18px,1.6vw,24px);padding-top:2px}
+#text{font:normal 1em/1.4 serif;text-wrap:pretty;overflow-wrap:anywhere}
+#text:lang(zh){font:500 .92em/1.55 sans-serif;letter-spacing:.035em}
+#quiet{display:flex;align-items:center;gap:12px;font-size:.84em;color:var(--frost)}
+#quiet:after{content:"";height:1px;background:linear-gradient(90deg,var(--wire),transparent);flex:1}
+.route{display:flex;flex-direction:column;min-width:0;min-height:0;border-block:1px solid var(--rule)}
+.boardTop{gap:14px;justify-content:space-between;padding:13px 5px 6px 8px}
+h2{font:normal 24px/1.25 serif;letter-spacing:.015em}
+h2:lang(zh){font:500 20px/1.4 sans-serif;letter-spacing:.07em}
+.filters{gap:2px;justify-content:space-between;border-bottom:1px solid var(--wire)}
+.filters button{flex:1 1 auto;padding-inline:5px;color:var(--frost);font-size:14px;position:relative}
+.filters button[aria-pressed=true]{color:var(--gold);background:linear-gradient(0deg,#d0994a18,transparent);box-shadow:inset 0 -2px var(--gold)}
+#stations{min-height:0;overflow-y:auto;flex:1 1 0;scrollbar-color:#3f6260 transparent;scrollbar-width:thin;padding:8px 0}
+.chapter{position:relative;width:100%;display:grid;gap:1px 12px;grid-template-columns:16px minmax(0,1fr) auto;align-items:center;text-align:start;padding:10px 13px;line-height:1.3;isolation:isolate;min-height:56px}
+.chapter .node{position:relative;grid-row:1/3;width:9px;height:9px;justify-self:center;background:#0b1c1f;transform:rotate(45deg);border:1px solid #7b9995;box-shadow:0 0 0 3px #091718}
+.chapter:before{content:"";background:var(--wire);inset:0 auto 0 20.5px;position:absolute;width:1px;z-index:-1}
+.chapter:first-child:before{top:50%}.chapter:last-child:before{bottom:50%}
+.tag{color:#a8c3c1;font-size:10px;letter-spacing:.15em}
+.chapter[data-type=story] .tag{color:#deb788}
+.chapter[data-type=action] .tag{color:#8dcfc9}
+.chapter .title{font-size:15px;color:#e4ece4;grid-column:2;overflow-wrap:anywhere}
+.chapter time{grid-column:3;grid-row:1/3;color:var(--frost);font:13px monospace}
+.chapter[aria-current]{background:linear-gradient(95deg,#16373a 4%,#102529 83%);box-shadow:inset -2px 0 var(--gold)}
+.chapter[aria-current] .title,.chapter[aria-current] time{color:#ffdfac}
+.chapter[aria-current] .node{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 3px #0f2325,0 0 0 4px var(--gold)}
+footer{flex-wrap:wrap;justify-content:space-between;margin-top:20px;padding-top:15px;border-top:1px solid var(--rule);gap:10px;color:var(--frost);font-size:13px}
+footer span{gap:8px}
+.transcript footer{margin:0;padding:0;border:none;line-height:1.45;gap:3px 14px;color:#c6d8d6}
+.transcript footer .icon{display:none}
+.transcript footer .warning .icon{display:block}
+#deck[data-mode=ready] #text,#deck[data-mode=ready] #quiet{display:none}
+#deck[data-mode=ready] #counter{font-family:sans-serif;font-size:13px}
+footer .icon{height:18px;width:18px}.warning{color:var(--gold)}
+@media(hover:hover){
+ .chapter:hover,.controls button:hover,.choice:hover,#next:hover,.filters button:hover{background-color:#204044}
+ .tools button:hover,.tools a:hover{color:#fff2d6;background:#153033}
+ #launch:hover{filter:brightness(1.10)}
+}
+html.expanded,html.expanded body{overflow:hidden}
+#deck.expanded{position:fixed;inset:0;z-index:9}
+#deck.expanded,#deck:fullscreen{width:100%;height:100%;border:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);grid-template-rows:minmax(0,1fr) auto auto;background:#010608}
+#deck.expanded video,#deck:fullscreen video{width:100%;height:100%;max-height:none;position:absolute;inset:0}
+@media(max-width:980px){
+ .hall{grid-template-columns:minmax(0,1fr);gap:14px}
+ #stations{overflow:visible;flex:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:10px}
+ .stops{display:none}
+ .filters{justify-content:flex-start;gap:12px}
+ .filters button{flex:0 1 auto;padding-inline:14px}
+ .boardTop{padding-top:4px}
+}
+@media(max-width:700px){
+ main{width:100%;padding:max(3px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
+ header{padding:8px 4px 13px;gap:4px}.brand{gap:7px}.crest{width:36px;height:36px}
+ h1{font-size:clamp(19px,5.5vw,28px)}#name{font-size:10px;letter-spacing:.11em;margin-top:3px}#name:lang(zh){font-size:11px}
+ .tools{font-size:13px}.tools a{margin-left:5px;width:44px;padding:0}.tools a span{display:none}
+ #launch .ticket{gap:9px;padding:10px 12px}#launch .copy{font-size:15px}#span{font-size:11px}
+ #launch{bottom:6%;left:3%;min-height:50px}.switch{width:32px;height:32px}.stub{font-size:22px;padding:2px 0 2px 9px}
+ .options{gap:1px}.sender{gap:6px;font-size:11px;letter-spacing:.05em}.options .choice .icon,#counter{display:none}
+ #next{font-size:13px;padding-inline:7px}#language{font-size:13px;padding-left:6px;width:85px}
+ .controls{gap:2px;padding-inline:3px}.clock{font-size:12px}
+ .chapter{padding:10px}.chapter:before{left:17.5px}.chapter .title{font-size:14px}
+ .radio{padding:5px 11px 12px}
+ .transcript{min-height:4.05em}
+ footer{margin-top:12px}
+}
+@media(max-width:560px){
+ #stations{grid-template-columns:1fr}
+ .filters{gap:0}.filters button{flex:1 1 auto;padding-inline:6px}
+ .controls{display:grid;grid-template-columns:44px 1fr 70px 44px 44px;gap:0;padding:0 6px 3px}
+ .track{grid-column:1/-1;grid-row:1}.clock{padding-left:5px}
+ .sender .icon{display:none}.radioHead{gap:4px}
+ #next{gap:4px}.chapter .title{font-size:16px}
+}
+@media(max-width:365px){
+ .crest{display:none}.tools a{margin-left:0;border:0}
+ .clock{gap:3px;font-size:11px;padding-left:2px}
+ .radio{padding-inline:9px}#next .icon{display:none}
+ #launch .ticket{padding:8px 10px;gap:6px}#launch .copy{font-size:14px}.stub{font-size:19px}
+ .transcript{font-size:17px}
+}
+@media(min-width:701px) and (max-height:900px){
+ main{padding-top:max(5px,env(safe-area-inset-top))}
+ header{padding:4px 0 12px}.crest{width:47px;height:47px}h1{font-size:32px}
+ .radio{padding-block:4px 12px}.transcript{font-size:20px}
+ video{max-height:calc(100svh - 254px)}
+}
+@media(orientation:landscape) and (max-height:620px) and (min-width:448px){
+ main{width:100%;padding:max(0px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))}
+ header{padding:1px 0;gap:4px;height:48px}.brand{gap:8px}.crest{width:34px;height:34px}
+ h1{font-size:21px}#name,#name:lang(zh){font-size:10px;letter-spacing:.11em;margin-top:2px}
+ .tools a{margin-left:6px;border:none;min-width:44px;padding:0}.tools a span,.stops{display:none}
+ .hall{grid-template-columns:minmax(0,1fr)}
+ #deck,#deck.expanded,#deck:fullscreen{grid-template-columns:minmax(0,1fr) clamp(181px,26vw,265px);grid-template-rows:minmax(0,1fr) 46px}
+ #deck{height:calc(100svh - 50px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+ #deck.expanded,#deck:fullscreen{height:100%}
+ video{position:absolute;inset:0;height:100%;max-height:none}
+ .controls{display:flex;grid-column:1 / -1;grid-row:2;padding:0 4px;gap:3px}
+ .radio{grid-row:1;grid-column:2;justify-content:center;min-height:0;padding:7px 10px;overflow:auto}
+ .radioHead{display:contents}.sender{font-size:11px;letter-spacing:.07em;min-height:20px;gap:7px}.sender .icon{display:block;width:19px}
+ .transcript{min-height:0;padding:6px 0 10px;font-size:clamp(15px,2.4vw,18px)}
+ .options{order:2;gap:1px;justify-content:space-between}
+ #counter,.options .choice .icon{display:none}
+ #language{font-size:13px;padding-left:4px;width:82px}#next{font-size:13px;gap:2px;padding-inline:6px}
+ #next .icon{display:none}
+ .route{border-top:none}
+ .transcript footer .warning .icon{display:none}
+ .transcript footer{font-size:13px;line-height:1.42;gap:6px}
+ #launch{left:3%;bottom:5%;min-height:48px}
+ #launch .ticket{padding:10px 12px;gap:9px}.stub{font-size:22px;padding-left:8px}.switch{height:31px;width:31px}#launch .copy{font-size:14px}
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="defs" aria-hidden="true">
+<symbol id="playSign" viewBox="0 0 24 24"><path d="M6 4 20 12 6 20Z" fill="currentColor"/></symbol>
+<symbol id="pauseSign" viewBox="0 0 24 24"><path d="M6 5h3v14H6zm9 0h3v14h-3z" fill="currentColor"/></symbol>
+<symbol id="replaySign" viewBox="0 0 24 24"><path d="M4.4 8a8.5 8.5 0 1 1-.6 7M4 3v6h6"/></symbol>
+<symbol id="nextSign" viewBox="0 0 24 24"><path d="M4 5 15 12 4 19Z" fill="currentColor"/><path d="M20 5v14" stroke-width="2.5"/></symbol>
+<symbol id="soundSign" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8q3 4 0 8M19 5q5.5 7 0 14"/></symbol>
+<symbol id="muteSign" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="fullSign" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="exitSign" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+<symbol id="downloadSign" viewBox="0 0 24 24"><path d="M4 16v4h16v-4M12 3v12m-5-5 5 5 5-5"/></symbol>
+<symbol id="warningSign" viewBox="0 0 24 24"><path d="M12 3 1.9 21h20.2ZM12 9v5m0 3v.5"/></symbol>
+<symbol id="radioSign" viewBox="0 0 24 24"><path d="M2 11v2m4-6v10m4-14v18m4-12v7m4-10v13m4-9v4"/></symbol>
+<symbol id="ccSign" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="3"/><path d="M10 10a3.25 3.25 0 1 0 0 4m9-4a3.25 3.25 0 1 0 0 4"/></symbol>
+</svg>
+<main>
+<header>
+<div class="brand">
+<svg class="crest" viewBox="-26 -26 52 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M-17 6A18 18 0 1 1 16 9M-15 10Q0 27 15 10M-6-15L-2-24M0-16L4-25"/>
+<path d="M-9-6H7L-2 11M-23-1L-11 14M23-1L11 14" stroke-width="3.5"/>
+</svg>
+<h1>GRAVEFARE<span id="name" data-zh="《冥票》全程实录">Night Service</span></h1>
+</div>
+<div class="stops"><span data-zh="钟楼">Belfry</span><i></i><span data-zh="铸造厂">Foundry</span></div>
+<div class="tools">
+<button id="english" type="button" lang="en" aria-label="English" aria-pressed="true">EN</button>
+<button id="chinese" type="button" lang="zh-Hans" aria-label="中文" aria-pressed="false">中文</button>
+<a id="save" href="Night-Service.mp4" download="Night-Service.mp4"><svg class="icon" aria-hidden="true"><use href="#downloadSign"/></svg><span data-zh="下载视频">Save MP4</span></a>
+</div>
+</header>
+<div class="hall">
+<section id="deck" data-mode="ready">
+<div class="stage">
+<video playsinline id="film" src="Night-Service.mp4" poster="Platform.jpg" preload="metadata" aria-describedby="notice"></video>
+<button id="launch" type="button" aria-describedby="notice">
+<span class="ticket">
+<span class="switch"><svg class="icon" aria-hidden="true"><use href="#playSign"/></svg></span>
+<span class="copy"><span id="launchText">Play film</span><span id="span"></span></span>
+<span class="stub" aria-hidden="true">47<i></i></span>
+</span>
+</button>
+<p id="fault" role="alert" hidden data-zh="无法播放。请确认 Night-Service.mp4 与本页位于同一文件夹。">Could not play the film. Keep Night-Service.mp4 in the same folder as this page.</p>
+</div>
+<div class="controls">
+<button id="play" aria-describedby="notice"><svg class="icon" aria-hidden="true"><use href="#playSign"/></svg></button>
+<div class="clock"><span id="now">00:00</span><span class="slash" aria-hidden="true">/</span><span id="length"></span></div>
+<div class="track"><div class="trackFill" id="rail" aria-hidden="true"></div>
+<input type="range" id="seek" min="0" value="0" step="1"></div>
+<button id="mute"><svg class="icon" aria-hidden="true"><use href="#soundSign"/></svg></button>
+<label class="choice"><select id="speed">
+<option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+</select></label>
+<button id="full"><svg class="icon" aria-hidden="true"><use href="#fullSign"/></svg></button>
+</div>
+<div class="radio">
+<div class="radioHead">
+<div class="sender"><svg class="icon" aria-hidden="true"><use href="#radioSign"/></svg><span id="who"></span><span id="counter"></span></div>
+<div class="options">
+<label class="choice"><svg class="icon" aria-hidden="true"><use href="#ccSign"/></svg>
+<select id="language"><option value="en" lang="en">English</option><option value="zh" lang="zh-Hans">中文</option><option value="off" data-zh="关闭">Off</option></select></label>
+<button id="next"><span></span><svg class="icon" aria-hidden="true"><use href="#nextSign"/></svg></button>
+</div>
+</div>
+<div id="transcript" class="transcript"><p id="text" dir="auto"></p><p id="quiet"></p></div>
+</div>
+</section>
+<nav class="route" aria-labelledby="heading">
+<div class="boardTop"><h2 id="heading" data-zh="沿途站点">Route guide</h2><span id="position" class="routeNo"></span></div>
+<div class="filters" id="filters"></div><div id="stations"></div>
+</nav>
+</div>
+<footer id="notice">
+<span><svg class="icon" aria-hidden="true"><use href="#radioSign"/></svg><span data-zh="两关引擎实录 · 脚本操控 · 英语对白">Two chapters · In-engine capture · Scripted play · English dialogue</span></span>
+<span class="warning"><svg class="icon" aria-hidden="true"><use href="#warningSign"/></svg><span data-zh="含闪光效果及剧透">Flashing effects and story spoilers</span></span>
+</footer>
+</main>
+<script id="service" type="application/json">@@SERVICE@@</script>
+<script>
+'use strict'
+const data=JSON.parse(document.getElementById('service').textContent)
+const {fps,frames,chapters,events}=data
+const byId=id=>document.getElementById(id)
+const deck=byId('deck'),film=byId('film'),seek=byId('seek'),play=byId('play')
+const language=byId('language'),speed=byId('speed'),stations=byId('stations'),next=byId('next')
+const names={all:['All','全部'],story:['Story','剧情'],action:['Action','战斗'],report:['Report','战报']}
+const filters=Object.keys(names).filter(k=>k==='all'||chapters.some(c=>c.type===k))
+const copies=[...document.querySelectorAll('[data-zh]')].map(el=>[el,el.textContent])
+const pad=n=>String(n).padStart(2,'0')
+const clock=t=>pad(Math.floor(t/60))+':'+pad(Math.floor(t%60))
+const duration=clock(Math.round(frames/fps))
+const setText=(el,str)=>{if(el.textContent!==str)el.textContent=str}
+const label=(el,name)=>{el.setAttribute('aria-label',name);el.title=name}
+let zh=location.hash==='#zh',filter='all',chapterIndex=-1,eventIndex=-2,active=-1
+let started=false,animation=0,lastTouch=-Infinity
+const say=(en,cn)=>zh?cn:en
+const title=ch=>zh?ch.zh:ch.en
+const typeName=k=>names[k][zh?1:0]
+const symbol=(el,id)=>el.querySelector('use').setAttribute('href','#'+id+'Sign')
+function lastStart(list,f){
+ let lo=0,hi=list.length
+ while(lo<hi){
+  const m=(lo+hi)>>>1
+  if(list[m].frame<=f)lo=m+1
+  else hi=m
+ }
+ return lo-1
+}
+function frame(){return Math.min(frames,Math.floor(film.currentTime*fps+0.0001))}
+function seekFrame(f){
+ const target=Math.max(0,Math.min(frames,f))
+ if(target>0)started=true
+ film.currentTime=target===frames?(Number.isFinite(film.duration)?film.duration:frames/fps):target/fps
+ refresh()
+}
+function start(){
+ if(film.ended||frame()>=frames)seekFrame(0)
+ const request=film.play()
+ if(request)request.catch(()=>{if(film.error)unavailable();else refresh()})
+}
+function toggle(){if(film.paused)start();else film.pause()}
+function jump(f){
+ const auto=!started||film.ended||!film.paused
+ seekFrame(f)
+ if(auto)start()
+ const pos=deck.getBoundingClientRect()
+ if(pos.top<0||pos.top>=innerHeight)deck.scrollIntoView({block:'start'})
+}
+function closeEnough(el){
+ const b=el.getBoundingClientRect(),r=stations.getBoundingClientRect()
+ return b.top>=r.top-2&&b.bottom<=r.bottom+2
+}
+function follow(){
+ const row=rows[chapterIndex]
+ if(!row||row.hidden||performance.now()-lastTouch<2800||stations.scrollHeight<=stations.clientHeight||closeEnough(row))return
+ const b=row.getBoundingClientRect(),r=stations.getBoundingClientRect()
+ stations.scrollTop+=b.top-r.top-(r.height-b.height)/2
+}
+function mark(c){
+ chapterIndex=c
+ setText(byId('position'),pad(c+1)+' / '+pad(chapters.length))
+ rows.forEach((r,i)=>{if(c===i)r.setAttribute('aria-current','true');else r.removeAttribute('aria-current')})
+ follow()
+}
+function subtitles(f,chapter,force){
+ const last=lastStart(events,f),index=last>=0&&f<events[last].end?last:-1
+ if(force||active!==last){
+  active=last
+  const again=started&&last+1>=events.length
+  setText(next.querySelector('span'),again?say('First line','第一句'):say('Next line','下一句'))
+  symbol(next,again?'replay':'next')
+  label(next,again?say('First spoken line','跳到第一句对白'):say('Next spoken line','跳到下一句对白'))
+ }
+ if(!force&&index===eventIndex)return
+ eventIndex=index
+ const subtitle=language.value
+ const e=index>=0&&subtitle!=='off'?events[index]:null
+ const intro=deck.dataset.mode==='ready'
+ const name=intro?say('Grey Line','灰线铁路'):e?(subtitle==='zh'?e.speaker_zh:e.speaker):typeName(chapter.type)
+ byId('who').lang=e&&!intro?subtitle:document.documentElement.lang
+ setText(byId('who'),name)
+ setText(byId('counter'),intro?events.length+say(' lines',' 句对白'):e?pad(index+1)+' / '+pad(events.length):'')
+ byId('counter').hidden=!e&&!intro
+ byId('text').lang=subtitle==='zh'?'zh-Hans':'en'
+ setText(byId('text'),e?e[subtitle]:'')
+ byId('text').hidden=!e
+ byId('quiet').hidden=!!e
+ setText(byId('quiet'),e?'':title(chapter))
+}
+function draw(force=false){
+ const f=frame(),c=Math.max(0,lastStart(chapters,f))
+ const changed=force||c!==chapterIndex
+ if(changed)mark(c)
+ subtitles(f,chapters[c],changed)
+ if(seek.valueAsNumber!==f)seek.value=String(f)
+ byId('rail').style.setProperty('--progress',100*f/frames+'%')
+ const current=f===frames?duration:clock(f/fps)
+ if(force||byId('now').textContent!==current){
+  setText(byId('now'),current)
+  seek.setAttribute('aria-valuetext',current+' / '+duration)
+ }
+}
+function refresh(){
+ const mode=film.ended?'ended':!film.paused?'playing':started?'paused':'ready'
+ const replay=mode==='ended',playing=mode==='playing'
+ const changed=deck.dataset.mode!==mode
+ deck.dataset.mode=mode
+ const panel=mode==='ready'?byId('transcript'):document.querySelector('main')
+ if(byId('notice').parentElement!==panel)panel.append(byId('notice'))
+ byId('launch').hidden=!!film.error||started&&!replay
+ setText(byId('launchText'),replay?say('Replay','重播'):say('Play film','播放实录'))
+ symbol(byId('launch'),replay?'replay':'play')
+ symbol(play,playing?'pause':replay?'replay':'play')
+ label(play,playing?say('Pause','暂停'):replay?say('Replay','重播'):say('Play','播放'))
+ symbol(byId('mute'),film.muted?'mute':'sound')
+ label(byId('mute'),film.muted?say('Unmute','恢复声音'):say('Mute','静音'))
+ speed.value=String(film.playbackRate)
+ draw(changed)
+}
+function changeFilter(kind){
+ filter=kind
+ lastTouch=-Infinity
+ tabs.forEach(tab=>tab.setAttribute('aria-pressed',String(kind===tab.dataset.filter)))
+ rows.forEach((r,i)=>r.hidden=kind!=='all'&&chapters[i].type!==kind)
+ stations.scrollTop=0
+ follow()
+}
+const rows=chapters.map((c,i)=>{
+ const b=document.createElement('button')
+ b.className='chapter';b.dataset.frame=c.frame;b.dataset.type=c.type
+ b.innerHTML='<span class="node" aria-hidden="true"></span><span class="tag"></span><span class="title"></span><time></time>'
+ b.querySelector('time').textContent=clock(c.frame/fps)
+ b.onclick=()=>jump(c.frame)
+ stations.append(b)
+ if(i!==0){
+  const tick=document.createElement('i')
+  tick.className='tick';tick.style.left=100*c.frame/frames+'%'
+  byId('rail').append(tick)
+ }
+ return b
+})
+const tabs=filters.map(type=>{
+ const b=document.createElement('button')
+ b.dataset.filter=type
+ b.onclick=()=>changeFilter(type)
+ byId('filters').append(b)
+ return b
+})
+function translate(first=false){
+ zh=location.hash==='#zh'
+ document.documentElement.lang=zh?'zh-Hans':'en'
+ document.title=say('GRAVEFARE · Night Service','《冥票》全程实录')
+ if(first||language.value!=='off')language.value=zh?'zh':'en'
+ for(const [el,en] of copies)setText(el,zh?el.dataset.zh:en)
+ byId('english').setAttribute('aria-pressed',String(!zh))
+ byId('chinese').setAttribute('aria-pressed',String(zh))
+ label(deck,document.title)
+ label(film,say('Night Service, English dialogue','全程实录，英语对白'))
+ label(seek,say('Seek through the film','调整播放进度'))
+ label(language,say('Subtitles','字幕'))
+ label(speed,say('Playback speed','播放速度'))
+ label(byId('save'),say('Download MP4','下载 MP4 视频'))
+ rows.forEach((r,i)=>{
+  setText(r.querySelector('.tag'),typeName(chapters[i].type))
+  setText(r.querySelector('.title'),title(chapters[i]))
+ })
+ for(const tab of tabs)setText(tab,typeName(tab.dataset.filter))
+ fullState()
+ refresh()
+ draw(true)
+}
+function expanded(){
+ return document.fullscreenElement===deck||document.webkitFullscreenElement===deck||deck.classList.contains('expanded')
+}
+function fullState(){
+ const full=expanded()
+ symbol(byId('full'),full?'exit':'full')
+ label(byId('full'),full?say('Exit full screen','退出全屏'):say('Full screen','全屏'))
+ byId('full').setAttribute('aria-pressed',String(full))
+}
+function fillWindow(on){
+ document.documentElement.classList.toggle('expanded',on)
+ deck.classList.toggle('expanded',on)
+ fullState()
+}
+async function fullscreen(){
+ if(deck.classList.contains('expanded'))return fillWindow(false)
+ if(document.fullscreenElement)return document.exitFullscreen()
+ if(document.webkitFullscreenElement)return document.webkitExitFullscreen()
+ try{
+  if(deck.requestFullscreen)await deck.requestFullscreen()
+  else if(deck.webkitRequestFullscreen)deck.webkitRequestFullscreen()
+  else fillWindow(true)
+ }catch{fillWindow(true)}
+}
+function unavailable(){
+ byId('fault').hidden=false
+ byId('launch').hidden=true
+}
+function nativeOff(){for(const track of film.textTracks)track.mode='disabled'}
+function tick(){
+ draw()
+ if(!film.paused&&!film.ended)animation=requestAnimationFrame(tick)
+}
+function metadata(){
+ if(film.videoWidth)deck.style.setProperty('--ratio',film.videoWidth+' / '+film.videoHeight)
+ nativeOff()
+ refresh()
+}
+seek.max=frames
+byId('length').textContent=duration
+byId('span').textContent=duration
+film.addEventListener('loadedmetadata',metadata)
+film.textTracks.addEventListener('addtrack',nativeOff)
+film.addEventListener('play',()=>{
+ started=true
+ refresh()
+ cancelAnimationFrame(animation)
+ tick()
+})
+film.addEventListener('seeking',()=>{if(film.currentTime>0)started=true;refresh()})
+film.addEventListener('timeupdate',()=>draw())
+for(const ev of ['pause','ended','volumechange','ratechange','seeked'])film.addEventListener(ev,refresh)
+film.addEventListener('error',unavailable)
+film.onclick=play.onclick=toggle
+byId('launch').onclick=start
+byId('mute').onclick=()=>{film.muted=!film.muted}
+byId('full').onclick=fullscreen
+byId('english').onclick=()=>{location.hash='en'}
+byId('chinese').onclick=()=>{location.hash='zh'}
+next.onclick=()=>{
+ const i=started?lastStart(events,frame())+1:0
+ jump(events[i===events.length?0:i].frame)
+}
+seek.oninput=()=>seekFrame(seek.valueAsNumber)
+speed.onchange=()=>{film.playbackRate=Number(speed.value)}
+language.onchange=()=>draw(true)
+for(const ev of ['wheel','touchstart','pointerdown'])stations.addEventListener(ev,()=>{lastTouch=performance.now()},{passive:true})
+for(const ev of ['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,fullState)
+window.addEventListener('hashchange',()=>translate())
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&deck.classList.contains('expanded'))return fillWindow(false)
+ if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('select,input'))return
+ const key=e.key.toLowerCase()
+ if(key===' '&&!e.target.closest('button,a'))toggle()
+ else if(key==='arrowleft'||key==='arrowright')seekFrame(frame()+(key==='arrowleft'?-5:5)*fps)
+ else if(key==='f')fullscreen()
+ else if(key==='m')film.muted=!film.muted
+ else return
+ e.preventDefault()
+})
+translate(true)
+changeFilter(filter)
+metadata()
+if(film.error)unavailable()
+</script></body></html>

@@ -1,0 +1,9 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tests/d55/playentry/play_entry.gd" id="1_entry"]
+[ext_resource type="PackedScene" path="res://game/GameRoot.tscn" id="2_game"]
+
+[node name="PlayEntry" type="Node"]
+script = ExtResource("1_entry")
+
+[node name="GameRoot" parent="." instance=ExtResource("2_game")]

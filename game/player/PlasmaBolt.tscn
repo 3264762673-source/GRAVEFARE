@@ -1,0 +1,81 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://game/player/arsenal_projectile.gd" id="1_proj"]
+
+[sub_resource type="StandardMaterial3D" id="Core"]
+shading_mode = 0
+albedo_color = Color(0.85, 1, 1, 1)
+emission_enabled = true
+emission = Color(0.3, 0.95, 1, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="StandardMaterial3D" id="Halo"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.25, 0.8, 0.45)
+emission_enabled = true
+emission = Color(1, 0.15, 0.7, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="SphereMesh" id="CoreMesh"]
+material = SubResource("Core")
+radius = 0.1
+height = 0.2
+radial_segments = 8
+rings = 4
+
+[sub_resource type="SphereMesh" id="HaloMesh"]
+material = SubResource("Halo")
+radius = 0.2
+height = 0.4
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="TailMesh"]
+material = SubResource("Halo")
+top_radius = 0.0
+bottom_radius = 0.09
+height = 0.7
+radial_segments = 6
+rings = 1
+
+[sub_resource type="Gradient" id="SparkFade"]
+colors = PackedColorArray(0.4, 1, 1, 1, 1, 0.2, 0.8, 0)
+
+[sub_resource type="BoxMesh" id="SparkMesh"]
+size = Vector3(0.04, 0.04, 0.04)
+
+[node name="PlasmaBolt" type="Node3D"]
+script = ExtResource("1_proj")
+trail_color = Color(0.3, 0.95, 1, 1)
+
+[node name="Core" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("CoreMesh")
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("HaloMesh")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.38)
+cast_shadow = 0
+mesh = SubResource("TailMesh")
+
+[node name="Sparks" type="CPUParticles3D" parent="."]
+amount = 16
+lifetime = 0.35
+local_coords = false
+mesh = SubResource("SparkMesh")
+direction = Vector3(0, 0, 1)
+spread = 40.0
+initial_velocity_min = 1.0
+initial_velocity_max = 3.0
+scale_amount_min = 0.5
+scale_amount_max = 1.0
+color_ramp = SubResource("SparkFade")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.5, 0.6, 1, 1)
+light_energy = 2.4
+omni_range = 5.0

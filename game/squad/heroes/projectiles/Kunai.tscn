@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/squad/heroes/projectiles/squad_projectile.gd" id="1_proj"]
+
+[sub_resource type="StandardMaterial3D" id="Mat"]
+shading_mode = 0
+albedo_color = Color(0.8, 0.82, 0.9, 1)
+emission_enabled = true
+emission = Color(0.8, 0.82, 0.9, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="PrismMesh" id="Shape"]
+material = SubResource("Mat")
+size = Vector3(0.12, 0.35, 0.03)
+
+[node name="Kunai" type="Node3D"]
+script = ExtResource("1_proj")
+speed = 45.0
+max_range = 25.0
+
+[node name="Model" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, 0)
+mesh = SubResource("Shape")

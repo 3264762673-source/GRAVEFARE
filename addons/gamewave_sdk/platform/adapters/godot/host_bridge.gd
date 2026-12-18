@@ -1,0 +1,742 @@
+## Optional host capabilities and service operations for one game instance.
+class_name GameWaveHostBridge
+extends Node
+
+const Launch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
+const _WebHost := preload("res://addons/gamewave_sdk/platform/adapters/godot/web_host.gd")
+const _PlayerInput := preload("res://addons/gamewave_sdk/platform/adapters/godot/player_input_runtime.gd")
+const _LOCAL_PROVIDER := "res://.godot/gamewave/host_bridge/provider.gd"
+const _NETWORK := "telemetry.network"
+const _EXTENSIONS := "extensions.host_api"
+const _HOST_EVENTS := "extensions.host_events"
+const _EVENT_POLL := "bridge.events.poll"
+const _MAX_PENDING := 16
+const _POLL_MS := 100
+const _EVENT_POLL_MS := 1000
+const _CALL_TIMEOUT_MS := 180000
+const _MAX_SAFE_INTEGER := 9007199254740991
+const _MAX_OPERATION_VERSION := 2147483647
+const _MAX_EXTENSION_REQUEST_BYTES := 16384
+const _MAX_EXTENSION_RESPONSE_BYTES := 65536
+const _MAX_EXTENSION_EVENTS := 16
+const _MAX_EVENT_TOPICS := 16
+const _MAX_SUBSCRIPTIONS := 64
+const _MAX_NOTIFICATIONS := 4
+const _MAX_NOTIFICATION_BYTES := 512
+const _STATUSES := ["eligible", "cancelled", "pending", "unavailable", "failed"]
+
+## A host extension event emitted before its corresponding call completes.
+signal host_event(event_name: String, payload: Dictionary)
+
+## Result of purchase preflight, independent funding or checkpoint policy. Never a payment authorization.
+class EntitlementResult extends RefCounted:
+	## The preflight, funding or play-policy outcome for the current request.
+	var status: String
+	## Optional machine-readable reason. Empty when the host omits it.
+	var reason: String
+
+	## Creates an outcome from a known status and optional reason.
+	func _init(result_status: String, result_reason := "") -> void:
+		status = result_status
+		reason = result_reason
+
+## Internal result slot. Registration precedes submission so an immediate reply is safe.
+class Request extends RefCounted:
+	signal completed(result: Variant)
+	var operation: String
+	var delivering := false
+	var handle := ""
+	var deadline: int
+	var result: Variant
+
+## Internal subscription. Its ID is reserved for one handler for this launch.
+class Subscription extends RefCounted:
+	var event_name: String
+	var event_version: int
+	var handler: Callable
+
+## Game-side V1 major and compatible host minor, as a detached dictionary.
+var version: Dictionary:
+	get:
+		return {"major": 1, "minor": _minor}
+
+## Capability version by name, as a detached dictionary. Missing keys are unsupported.
+var capabilities: Dictionary:
+	get:
+		return _capabilities.duplicate()
+
+var _managed := false
+var _launch_generation: Variant
+var _channel: Object
+var _managed_tasks: Array[Object] = []
+var _managed_subscriptions: Dictionary = {}
+var _managed_subscribing := false
+var _managed_startup_events: Array[Dictionary] = []
+var _managed_overflow := false
+var _minor := 0
+var _capabilities: Dictionary = {}
+var _native_host: Object
+var _purchase_tasks: Dictionary[String, Object] = {}
+var _web_call: Callable
+var _pending: Dictionary[String, Request] = {}
+var _event_catalog: Dictionary = {}
+var _event_catalog_query := 0
+var _event_catalog_known := false
+var _event_catalog_refresh := false
+var _last_catalog_poll_ms := -3000
+var _subscriptions: Dictionary[int, Subscription] = {}
+var _next_subscription_id := 1
+var _event_poll_in_flight := false
+var _last_event_poll_ms := -_EVENT_POLL_MS
+var _last_poll_ms := -1
+var _connection_epoch := -1
+var _last_sample_ms := -1
+var _closed := false
+
+func _discover(tree: SceneTree) -> void:
+	if Launch.view() != null:
+		_managed = true
+		_launch_generation = Launch.context().get("generation")
+		_configure(Launch.host(), _WebHost.call_json if Launch.context().get("source") == "web" and _WebHost.is_configured() else Callable())
+		return
+	if _WebHost.is_configured():
+		_configure(null, _WebHost.call_json)
+	elif Engine.has_singleton("GameWaveHost"):
+		_configure(Engine.get_singleton("GameWaveHost"))
+	elif OS.has_feature("editor"):
+		var provider := tree.root.get_node_or_null("GameWaveLocalHostBridge")
+		if provider == null and ResourceLoader.exists(_LOCAL_PROVIDER):
+			var provider_script := load(_LOCAL_PROVIDER) as GDScript
+			if provider_script != null and provider_script.can_instantiate() and provider_script.get_instance_base_type() == &"Node":
+				provider = provider_script.new() as Node
+				add_child(provider)
+		_configure(provider)
+
+func _configure(native_host: Object, web_call: Callable = Callable()) -> void:
+	_native_host = native_host
+	_web_call = web_call
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	set_process(false)
+	if _PlayerInput._find_provider() != null:
+		_capabilities["input.player"] = 1
+
+	if _managed:
+		if not _managed_operation_catalog().is_empty(): _capabilities[_EXTENSIONS] = 1
+		if not _managed_event_catalog().is_empty(): _capabilities[_HOST_EVENTS] = 1
+		var network: Variant = Launch.context().get("event_topics", {}).get("network.observation")
+		if network is Dictionary and network.get("version") == 1 and network.get("direction") == "sdk_to_host":
+			_capabilities[_NETWORK] = 1
+		_channel = _native_host.call("create_event_channel") if is_instance_valid(_native_host) else null
+		if is_instance_valid(_channel): _channel.connect("event_received", _receive_capability_event)
+		return
+
+	var raw: Variant
+	if _web_call.is_valid():
+		raw = _web_call.call("bridge.capabilities", {})
+	elif is_instance_valid(_native_host) and _native_host.has_method(&"host_bridge_capabilities"):
+		raw = _native_host.call(&"host_bridge_capabilities")
+		# The Native Player publishes the capability map directly.
+		if raw is Dictionary and not raw.has("major"):
+			raw = {"major": 1, "minor": 0, "capabilities": raw}
+	if not raw is Dictionary or not _is_integer(raw.get("major"), 1, 1) \
+			or not _is_integer(raw.get("minor"), 0, _MAX_SAFE_INTEGER) or not raw.get("capabilities") is Dictionary:
+		return
+
+	_minor = int(raw.minor)
+	var advertised: Dictionary = raw.capabilities
+	var native_results := is_instance_valid(_native_host) and _native_host.has_signal(&"host_bridge_result")
+	if _web_call.is_valid() or (native_results and _native_host.has_method(&"host_bridge_call")):
+		for capability: String in [_EXTENSIONS, _HOST_EVENTS, "commerce.product_item"]:
+			if _is_integer(advertised.get(capability), 1, 1):
+				_capabilities[capability] = 1
+	if native_results and (_capabilities.has(_EXTENSIONS) or _capabilities.has(_HOST_EVENTS)):
+		_native_host.connect(&"host_bridge_result", _receive_native_result)
+	if _is_integer(advertised.get(_NETWORK), 1, 1) and (_web_call.is_valid() \
+			or (is_instance_valid(_native_host) and _native_host.has_method(&"host_bridge_report_network"))):
+		_capabilities[_NETWORK] = 1
+	if _native_host is Node:
+		_native_host.tree_exiting.connect(_close)
+
+## Opens independent coin funding for a nonnegative safe integer minimum.
+## Eligible means the Host rechecked the actual wallet, never a payment authorization.
+func open_cashier(required_coins: Variant) -> EntitlementResult:
+	if not _is_integer(required_coins, 0, _MAX_SAFE_INTEGER): return EntitlementResult.new("failed", "INVALID_REQUEST")
+	return _entitlement_reply(await call_host("commerce.open_cashier", {"required_coins": required_coins}))
+
+## Internal complete purchase operation. Games keep GameCommerce.purchase(product).
+func purchase(request: Dictionary) -> Dictionary:
+	var captured := request.duplicate(true)
+	var full_item: bool = _capabilities.get("commerce.product_item") == 1
+	if _managed and not _web_call.is_valid():
+		full_item = Launch.context().get("capabilities", {}).get("commerce_purchase_product_item") == 1
+	if _managed and _web_call.is_valid():
+		if _closed: return _failure("unavailable", "HOST_CLOSED")
+		if not _capabilities.has(_EXTENSIONS): return _failure("unavailable", "UNSUPPORTED")
+		var described: Dictionary = await _request("bridge.describe", {})
+		if described.get("status") != "ok": return described
+		if _closed: return _failure("unavailable", "HOST_CLOSED")
+		if not described.data.get("operations") is Dictionary: return _failure("failed", "HOST_ADAPTER_REPLY")
+		if not _is_integer(described.data.operations.get("commerce.purchase"), 1, 1): return _failure("unavailable", "UNSUPPORTED")
+		full_item = described.data.get("features", {}).get("commerce.product_item") == 1 if described.data.get("features", {}) is Dictionary else false
+		return await _call_purchase(captured, full_item, true)
+	return await _call_purchase(captured, full_item)
+
+func _call_purchase(request: Dictionary, full_item: bool, managed_web: bool = false) -> Dictionary:
+	if not full_item and request.get("product") is Dictionary:
+		var quote: Dictionary = {}
+		for field: String in ["product_id", "product_version", "current_price_diamonds", "purchasable"]:
+			if request.product.has(field): quote[field] = request.product[field]
+		request.product = quote
+	if managed_web:
+		if not _fits_json({"operation": "bridge.invoke", "payload": {"operation": "commerce.purchase", "version": 1, "arguments": request}}, _MAX_EXTENSION_REQUEST_BYTES): return _failure("failed", "INVALID_REQUEST")
+		return await _request("bridge.invoke", {"operation": "commerce.purchase", "version": 1, "arguments": request})
+	return await call_host("commerce.purchase", request)
+
+func _cancel_purchase(request_id: String) -> void:
+	var task: Object = _purchase_tasks.get(request_id)
+	if is_instance_valid(task):
+		task.call("cancel")
+	elif not _closed:
+		# Private compatibility transport cancellation is not an advertised Host method.
+		await _request("bridge.invoke", {"operation": "commerce.purchase.cancel", "version": 1, "arguments": {"request_id": request_id}})
+
+## Queries the current checkpoint policy without opening UI or checking purchase funds.
+func check_play_access() -> EntitlementResult:
+	return _entitlement_reply(await call_host("play.check_access", {"trigger": "checkpoint"}))
+
+## Reads the current Android/iOS Host snapshot without caching or coordinate conversion.
+## Success contains status "ok" and data with version, safe_area and device_performance.
+## Supports capability-ABI Hosts and protocol 2 Hosts advertising version 1.
+## Web and desktop return UNSUPPORTED_PLATFORM; unsupported Hosts return UNSUPPORTED.
+## Subscribe to game.info_changed before reading, and read again on each notification.
+func get_mobile_info() -> Dictionary:
+	if _closed: return _failure("unavailable", "HOST_CLOSED")
+	if not _is_mobile_platform() or _web_call.is_valid() or Launch.context().get("source") == "web":
+		return _failure("unavailable", "UNSUPPORTED_PLATFORM")
+	var advertised: Dictionary
+	if _managed:
+		if not Launch.matches(_native_host, _launch_generation): return _failure("unavailable", "HOST_CLOSED")
+		advertised = Launch.context().get("capabilities", {})
+	else:
+		if not _current_mobile_host(): return _failure("unavailable", "UNSUPPORTED")
+		var versions: Variant = _native_host.call("host_bridge_capabilities")
+		if not versions is Dictionary: return _failure("unavailable", "UNSUPPORTED")
+		advertised = versions
+	if not _is_integer(advertised.get("get_mobile_info"), 1, 1) or not _native_host.has_method("get_mobile_info"):
+		return _failure("unavailable", "UNSUPPORTED")
+	var snapshot: Variant = _native_host.call("get_mobile_info")
+	if _closed: return _failure("unavailable", "HOST_CLOSED")
+	if _managed:
+		if not Launch.matches(_native_host, _launch_generation): return _failure("unavailable", "HOST_CLOSED")
+	elif not _current_mobile_host() or (snapshot is Dictionary and snapshot.is_empty()):
+		return _failure("unavailable", "HOST_CLOSED")
+	if not snapshot is Dictionary or not _fits_json(snapshot, _MAX_EXTENSION_RESPONSE_BYTES):
+		return _failure("failed", "HOST_ADAPTER_REPLY")
+	return {"status": "ok", "data": snapshot.duplicate(true)}
+
+func _current_mobile_host() -> bool:
+	if Launch.view() != null or not is_instance_valid(_native_host) or not Engine.has_singleton("GameWaveHost") \
+			or Engine.get_singleton("GameWaveHost") != _native_host or not _native_host.has_method("get_protocol") \
+			or not _native_host.has_method("host_bridge_capabilities"):
+		return false
+	return _is_integer(_native_host.call("get_protocol"), 2, 2)
+
+func _is_mobile_platform() -> bool:
+	return not OS.has_feature("web") and (OS.has_feature("android") or OS.has_feature("ios"))
+
+func _entitlement_reply(reply: Dictionary) -> EntitlementResult:
+	if reply.get("status") != "ok": return EntitlementResult.new(reply.status, str(reply.get("reason", "HOST_ADAPTER_REPLY")))
+	var data: Variant = reply.get("data")
+	if not data is Dictionary: return EntitlementResult.new("failed", "HOST_ADAPTER_REPLY")
+	for key: Variant in data:
+		if key not in ["status", "reason"]: return EntitlementResult.new("failed", "HOST_ADAPTER_REPLY")
+	if data.get("status") not in _STATUSES or (data.has("reason") and (not data.reason is String or data.reason.length() > 128)): return EntitlementResult.new("failed", "HOST_ADAPTER_REPLY")
+	return EntitlementResult.new(data.status, str(data.get("reason", "")))
+
+## Queries the current host for extension operation versions. An unavailable
+## catalog returns an empty dictionary.
+func list_host_operations() -> Dictionary:
+	if _managed: return _managed_operation_catalog()
+	return await _list_extension_catalog(_EXTENSIONS, "operations")
+
+## Queries the current host for independently published event versions.
+## An unavailable catalog returns an empty dictionary.
+func list_host_events() -> Dictionary:
+	if _managed: return _managed_event_catalog()
+	_event_catalog_query += 1
+	var query := _event_catalog_query
+	var catalog := await _list_extension_catalog(_HOST_EVENTS, "events", query)
+	if not _closed and query == _event_catalog_query:
+		_event_catalog = catalog.duplicate()
+	return catalog
+
+## Reserve a callback and discover supported events internally when needed.
+## A positive ID may await discovery; unsupported events never receive callbacks.
+## Returns zero on immediate refusal. Unsubscribe also cancels queued registration.
+func subscribe(event_name: String, handler: Callable, event_version: int = 1) -> int:
+	if _managed: return _subscribe_capability(event_name, handler, event_version)
+	if _closed or not _capabilities.has(_HOST_EVENTS) or not _valid_name(event_name) or not _is_integer(event_version, 1, _MAX_OPERATION_VERSION) or not handler.is_valid() or (_event_catalog_known and _event_catalog.get(event_name) != event_version):
+		return 0
+	_notification_topics()
+	var topics: Dictionary = {}
+	for registered: Subscription in _subscriptions.values(): topics[registered.event_name] = registered.event_version
+	if _subscriptions.size() >= _MAX_SUBSCRIPTIONS:
+		return 0
+	if topics.has(event_name):
+		if topics[event_name] != event_version:
+			return 0
+	elif topics.size() >= _MAX_EVENT_TOPICS:
+		return 0
+	var id := _next_subscription_id
+	_next_subscription_id += 1
+	var subscription := Subscription.new()
+	subscription.event_name = event_name
+	subscription.event_version = event_version
+	subscription.handler = handler
+	_subscriptions[id] = subscription
+	set_process(true)
+	return id
+
+## Stops a subscription immediately. Returns true when the ID was active.
+func unsubscribe(subscription_id: int) -> bool:
+	if _managed and _managed_subscriptions.has(subscription_id):
+		if is_instance_valid(_channel): _channel.call("unsubscribe", _managed_subscriptions[subscription_id].subscription_id)
+		_managed_subscriptions.erase(subscription_id)
+	return _subscriptions.erase(subscription_id)
+
+func _list_extension_catalog(capability: String, field: String, query: int = 0) -> Dictionary:
+	if _closed or not _capabilities.has(capability):
+		return {}
+	var result: Dictionary = await _request("bridge.describe", {})
+	if result.status != "ok" or not result.data.get(field) is Dictionary:
+		return {}
+	if field == "events" and not _closed and query == _event_catalog_query: _event_catalog_known = true
+	var advertised: Dictionary = result.data[field]
+	var catalog: Dictionary = {}
+	for name: Variant in advertised:
+		var version_number: Variant = advertised[name]
+		if name is String and _valid_name(name) and _is_integer(version_number, 1, _MAX_OPERATION_VERSION):
+			catalog[name] = int(version_number)
+	return catalog
+
+## Calls a versioned host extension with a JSON object. The result contains
+## status and either data or a machine-readable reason. Use the live catalog
+## to select a version supported by both the game and the host.
+func call_host(operation: String, arguments: Dictionary = {}, version_number: int = 1) -> Dictionary:
+	if _managed: return await _call_capability(operation, arguments, version_number)
+	if _closed:
+		return _failure("unavailable", "HOST_CLOSED")
+	if not _capabilities.has(_EXTENSIONS):
+		return _failure("unavailable", "UNSUPPORTED")
+	var payload := {"operation": operation, "version": version_number, "arguments": arguments}
+	if not _valid_name(operation) or not _is_integer(version_number, 1, _MAX_OPERATION_VERSION) \
+			or not _fits_json({"operation": "bridge.invoke", "payload": payload}, _MAX_EXTENSION_REQUEST_BYTES):
+		return _failure("failed", "INVALID_REQUEST")
+	return await _request("bridge.invoke", payload)
+
+func _request(operation: String, payload: Dictionary) -> Variant:
+	var busy_reason := "HOST_BUSY"
+	if _pending.size() >= _MAX_PENDING:
+		return _failure("failed", busy_reason)
+
+	var request_id := Crypto.new().generate_random_bytes(16).hex_encode()
+	if request_id.length() != 32 or _pending.has(request_id):
+		return _failure("failed", "HOST_ADAPTER_REPLY")
+	var slot := Request.new()
+	slot.operation = operation
+	slot.deadline = 0 if operation == "bridge.invoke" and _awaits_commerce_ui(str(payload.get("operation", ""))) else Time.get_ticks_msec() + _CALL_TIMEOUT_MS
+	_pending[request_id] = slot
+	if _web_call.is_valid():
+		var response: Dictionary = _web_call.call(operation, payload)
+		var handle: Variant = response.get("handle")
+		if response.get("status") == "ACCEPTED" and handle is String and not handle.is_empty() and handle.length() <= 128:
+			slot.handle = handle
+		else:
+			_finish_reply(request_id, response)
+	elif is_instance_valid(_native_host):
+		var error: int = _native_host.call(&"host_bridge_call", request_id, operation, payload)
+		match error:
+			OK: pass
+			ERR_UNAVAILABLE: _complete(request_id, _failure("unavailable", "UNSUPPORTED"))
+			ERR_BUSY: _complete(request_id, _failure("failed", busy_reason))
+			_: _complete(request_id, _failure("failed", "HOST_ADAPTER_REPLY"))
+	else:
+		_close()
+	if slot.result != null:
+		return slot.result
+	set_process(true)
+	return await slot.completed
+
+## Offers the latest RTT for the active connection at most once per second.
+## The sample uses connection_epoch, source, rtt_ms and sample_age_ms. Invalid,
+## stale and unsupported samples are dropped without waiting for the host.
+func report_network(sample: Dictionary) -> void:
+	if not _can_report_network():
+		return
+	var epoch: Variant = sample.get("connection_epoch")
+	var source: Variant = sample.get("source")
+	var rtt: Variant = sample.get("rtt_ms")
+	var age: Variant = sample.get("sample_age_ms")
+	if not _is_integer(epoch, 0, _MAX_SAFE_INTEGER) or source not in ["enet", "webrtc_probe"] \
+			or not (rtt is int or rtt is float) or not is_finite(rtt) or rtt < 0 or rtt > 60000 \
+			or not _is_integer(age, 0, 10000):
+		return
+	var now := Time.get_ticks_msec()
+	if epoch < _connection_epoch or (epoch == _connection_epoch and now - _last_sample_ms < 1000):
+		return
+	_connection_epoch = int(epoch)
+	_last_sample_ms = now
+	var payload := {"connection_epoch": int(epoch), "source": source, "rtt_ms": rtt, "sample_age_ms": int(age)}
+	if _managed:
+		if is_instance_valid(_channel) and Launch.matches(_native_host, _launch_generation): _channel.call("notify", "network.observation", payload)
+	elif _web_call.is_valid():
+		_web_call.call("telemetry.report_network", payload)
+	elif is_instance_valid(_native_host):
+		_native_host.call(&"host_bridge_report_network", payload)
+
+func _can_report_network() -> bool:
+	return not _closed and _capabilities.has(_NETWORK)
+
+func _next_network_epoch() -> int:
+	return _connection_epoch + 1
+
+func _process(_delta: float) -> void:
+	if _managed and not _web_call.is_valid(): return
+	if _managed and _launch_generation != null and not Launch.matches(_native_host, _launch_generation):
+		_close()
+		return
+	var now := Time.get_ticks_msec()
+	if now - _last_poll_ms < _POLL_MS:
+		return
+	_last_poll_ms = now
+	if not _web_call.is_valid() and not is_instance_valid(_native_host):
+		_close()
+		return
+	for request_id: String in _pending.keys():
+		var slot := _pending.get(request_id) as Request
+		if slot == null or slot.delivering:
+			continue
+		if slot.deadline > 0 and now >= slot.deadline:
+			_complete(request_id, _failure("failed", "HOST_TIMEOUT"))
+		elif not slot.handle.is_empty():
+			var response: Dictionary = _web_call.call("operation.poll", {"handle": slot.handle})
+			match response.get("status"):
+				"PENDING":
+					pass
+				"COMPLETED":
+					_finish_reply(request_id, response.get("result"))
+				_:
+					_finish_reply(request_id, response)
+	if not _closed and not _managed:
+		if not _subscriptions.is_empty() and not _event_catalog_known and not _event_catalog_refresh and now - _last_catalog_poll_ms >= 3000:
+			_refresh_event_catalog()
+		_poll_notifications(now)
+	if _pending.is_empty() and _subscriptions.is_empty():
+		set_process(false)
+
+func _refresh_event_catalog() -> void:
+	_event_catalog_refresh = true
+	_last_catalog_poll_ms = Time.get_ticks_msec()
+	await list_host_events()
+	_event_catalog_refresh = false
+
+func _notification_topics() -> Dictionary:
+	var topics: Dictionary = {}
+	for id: int in _subscriptions.keys():
+		var subscription: Subscription = _subscriptions[id]
+		if subscription.handler.is_valid():
+			if _event_catalog.get(subscription.event_name) == subscription.event_version:
+				topics[subscription.event_name] = subscription.event_version
+		else:
+			_subscriptions.erase(id)
+	return topics
+
+func _poll_notifications(now: int) -> void:
+	if _subscriptions.is_empty() or _event_poll_in_flight or now - _last_event_poll_ms < _EVENT_POLL_MS:
+		return
+	var topics := _notification_topics()
+	if topics.is_empty():
+		return
+	# A reply can only target subscriptions present when this request started.
+	var subscription_ids: Array[int] = []
+	for id: int in _subscriptions:
+		var registered: Subscription = _subscriptions[id]
+		if topics.get(registered.event_name) == registered.event_version: subscription_ids.append(id)
+	_event_poll_in_flight = true
+	_last_event_poll_ms = Time.get_ticks_msec()
+	var result: Dictionary = await _request(_EVENT_POLL, {"topics": topics})
+	if not _closed and result.status == "ok":
+		_deliver_notifications(result.data.get("notifications"), subscription_ids)
+	_event_poll_in_flight = false
+
+func _deliver_notifications(notifications: Variant, subscription_ids: Array) -> void:
+	if not notifications is Array or notifications.size() > _MAX_NOTIFICATIONS:
+		return
+	for notice: Variant in notifications:
+		if not notice is Dictionary or not notice.get("name") is String or not _valid_name(notice.name) \
+				or not _is_integer(notice.get("version"), 1, _MAX_OPERATION_VERSION) \
+				or not notice.get("payload") is Dictionary or not _fits_json(notice, _MAX_NOTIFICATION_BYTES):
+			continue
+		for id: int in subscription_ids:
+			var subscription := _subscriptions.get(id) as Subscription
+			if subscription != null and subscription.handler.is_valid() \
+					and subscription.event_name == notice.name and subscription.event_version == int(notice.version) \
+					and _event_catalog.get(subscription.event_name) == subscription.event_version:
+				subscription.handler.call(notice.payload.duplicate(true))
+
+func _receive_native_result(message: Dictionary) -> void:
+	var request_id: Variant = message.get("request_id")
+	if request_id is String:
+		_finish_reply(request_id, message.get("result"))
+
+func _finish_reply(request_id: String, raw: Variant) -> void:
+	var slot := _pending.get(request_id) as Request
+	if slot == null or slot.delivering:
+		return
+	if _is_closed_reply(raw):
+		_close()
+		return
+	var result := _decode_extension_result(raw)
+	if slot.operation == _EVENT_POLL:
+		_complete(request_id, result)
+		return
+	slot.delivering = true
+	for event: Dictionary in result.get("events", []):
+		if _closed:
+			break
+		host_event.emit(event.name, event.payload.duplicate(true))
+	_complete(request_id, result)
+
+func _complete(request_id: String, result: Variant) -> void:
+	var slot := _pending.get(request_id) as Request
+	if slot == null:
+		return
+	_pending.erase(request_id)
+	slot.result = result
+	slot.completed.emit(result)
+
+func _close() -> void:
+	if _closed:
+		return
+	_closed = true
+	for task: Object in _managed_tasks:
+		if is_instance_valid(task): task.call("cancel")
+	_managed_tasks.clear()
+	_managed_subscriptions.clear()
+	if is_instance_valid(_channel): _channel.call("close")
+	_channel = null
+	_capabilities.clear()
+	_event_catalog.clear()
+	_subscriptions.clear()
+	set_process(false)
+	if is_instance_valid(_native_host) and _native_host.has_signal(&"host_bridge_result") \
+			and _native_host.is_connected(&"host_bridge_result", _receive_native_result):
+		_native_host.disconnect(&"host_bridge_result", _receive_native_result)
+	for request_id: String in _pending.keys():
+		_complete(request_id, _failure("unavailable", "HOST_CLOSED"))
+
+func _exit_tree() -> void:
+	_close()
+
+static func _valid_name(name: String) -> bool:
+	if name.is_empty() or name.length() > 96:
+		return false
+	for character: int in name.to_utf8_buffer():
+		if not ((character >= 65 and character <= 90) or (character >= 97 and character <= 122) \
+				or (character >= 48 and character <= 57) or character in [45, 46, 58, 95]):
+			return false
+	return true
+
+static func _is_integer(value: Variant, min_value: int, max_value: int) -> bool:
+	if value is int:
+		return value >= min_value and value <= max_value
+	return value is float and is_finite(value) and value >= min_value and value <= max_value and value == floorf(value)
+
+static func _is_closed_reply(raw: Variant) -> bool:
+	return raw is Dictionary and (raw.get("reason") in ["INSTANCE_RETIRED", "HOST_CLOSED"] \
+			or raw.get("error") in ["INSTANCE_RETIRED", "HOST_CLOSED", "WEB_HOST_UNAVAILABLE"])
+
+static func _failure(status: String, reason: String) -> Dictionary:
+	return {"status": status, "reason": reason}
+
+static func _decode_extension_result(raw: Variant) -> Dictionary:
+	var invalid := {"status": "failed", "reason": "HOST_ADAPTER_REPLY"}
+	if not raw is Dictionary or not _fits_json(raw, _MAX_EXTENSION_RESPONSE_BYTES):
+		return invalid
+	var status: Variant = raw.get("status")
+	if status == "ok" and raw.get("data") is Dictionary:
+		var events: Variant = raw.get("events", [])
+		if not events is Array or events.size() > _MAX_EXTENSION_EVENTS:
+			return invalid
+		for event: Variant in events:
+			if not event is Dictionary or not event.get("name") is String or not _valid_name(event.name) \
+					or not event.get("payload") is Dictionary:
+				return invalid
+		return raw.duplicate(true)
+	if status in ["unavailable", "failed"] and raw.get("reason") is String and _valid_name(raw.reason):
+		return {"status": status, "reason": raw.reason}
+	if status == "UNSUPPORTED":
+		return {"status": "unavailable", "reason": "UNSUPPORTED"}
+	return invalid
+
+static func _fits_json(value: Dictionary, byte_limit: int) -> bool:
+	# Every value occupies at least one byte. This also bounds traversal of cyclic
+	# or deeply nested game-owned containers before calling the JSON serializer.
+	var remaining := byte_limit
+	var values: Array = [value]
+	while not values.is_empty():
+		remaining -= 1
+		var item: Variant = values.pop_back()
+		if item is Dictionary:
+			var next_count: int = item.size() + values.size()
+			if next_count > remaining:
+				return false
+			for key: Variant in item:
+				if not key is String:
+					return false
+				remaining -= key.length()
+				if next_count > remaining:
+					return false
+				values.append(item[key])
+		elif item is Array:
+			if item.size() + values.size() > remaining:
+				return false
+			values.append_array(item)
+		elif item is String:
+			remaining -= item.length()
+			if remaining < values.size():
+				return false
+		elif item != null and not (item is int or item is bool or (item is float and is_finite(item))):
+			return false
+	return JSON.stringify(value).to_utf8_buffer().size() <= byte_limit
+
+# Human interaction is bounded by caller/launch lifetime, not elapsed UI time.
+static func _awaits_commerce_ui(operation: String) -> bool:
+	return operation in ["commerce.purchase", "commerce.open_cashier", "play.check_access"]
+
+# Public UI operation names resolve locally to their fixed capability factories.
+func _call_capability(operation: String, arguments: Dictionary, version_number: int) -> Dictionary:
+	if _closed or not Launch.matches(_native_host, _launch_generation): return _failure("unavailable", "HOST_CLOSED")
+	if version_number != 1 or _managed_operation_catalog().get(operation) != 1: return _failure("unavailable", "UNSUPPORTED")
+	if _managed_tasks.size() >= _MAX_PENDING: return _failure("failed", "HOST_BUSY")
+	var task: Object
+	match operation:
+		"commerce.open_cashier":
+			if arguments.size() != 1 or not _is_integer(arguments.get("required_coins"), 0, _MAX_SAFE_INTEGER): return _failure("failed", "INVALID_REQUEST")
+			task = _native_host.call("commerce_open_cashier", arguments.required_coins) as Object
+		"commerce.purchase":
+			if not _fits_json(arguments, _MAX_EXTENSION_REQUEST_BYTES) or not arguments.get("request_id") is String: return _failure("failed", "INVALID_REQUEST")
+			task = _native_host.call("commerce_purchase", arguments.duplicate(true)) as Object
+		"play.check_access":
+			if arguments != {"trigger": "checkpoint"}: return _failure("failed", "INVALID_REQUEST")
+			task = _native_host.call("play_check_access") as Object
+		_: return _failure("unavailable", "UNSUPPORTED")
+	if not is_instance_valid(task) or not task.has_method("is_completed") or not task.has_method("get_result") or not task.has_method("cancel"):
+		return _failure("failed", "HOST_ADAPTER_REPLY")
+	if operation == "commerce.purchase": _purchase_tasks[arguments.request_id] = task
+	_managed_tasks.append(task)
+	var deadline := 0 if _awaits_commerce_ui(operation) else Time.get_ticks_msec() + _CALL_TIMEOUT_MS
+	while not task.call("is_completed") and not _closed and is_inside_tree() and Launch.matches(_native_host, _launch_generation) and (deadline == 0 or Time.get_ticks_msec() < deadline):
+		await get_tree().process_frame
+	_managed_tasks.erase(task)
+	if operation == "commerce.purchase": _purchase_tasks.erase(arguments.request_id)
+	if _closed or not Launch.matches(_native_host, _launch_generation):
+		task.call("cancel")
+		return _failure("unavailable", "HOST_CLOSED")
+	if not task.call("is_completed"):
+		task.call("cancel")
+		return _failure("failed", "HOST_TIMEOUT")
+	var reply: Variant = task.call("get_result")
+	if reply is Dictionary and reply.get("status") in ["ok", "cancelled", "failed", "unavailable"] and _fits_json(reply, _MAX_EXTENSION_RESPONSE_BYTES):
+		return reply.duplicate(true)
+	return _failure("failed", "HOST_ADAPTER_REPLY")
+
+func _managed_event_catalog() -> Dictionary:
+	var result := {}
+	if _closed or not Launch.matches(_native_host, _launch_generation): return result
+	var topics: Dictionary = Launch.context().get("event_topics", {})
+	for topic: String in topics:
+		var metadata: Variant = topics[topic]
+		if metadata is Dictionary and metadata.get("direction") == "host_to_sdk" and metadata.get("version") == 1:
+			result[topic] = 1
+	return result
+
+func _subscribe_capability(topic: String, handler: Callable, event_version: int) -> int:
+	if not handler.is_valid() or _managed_event_catalog().get(topic) != event_version or _subscriptions.size() >= _MAX_SUBSCRIPTIONS or not is_instance_valid(_channel): return 0
+	if _managed_subscribing: return 0
+	var reply := _begin_capability_subscription(topic, event_version)
+	if not _valid_capability_subscription(reply, event_version):
+		_drain_capability_startup()
+		return 0
+	var id := _next_subscription_id
+	_next_subscription_id += 1
+	var entry := Subscription.new()
+	entry.event_name = topic
+	entry.event_version = event_version
+	entry.handler = handler
+	_subscriptions[id] = entry
+	_managed_subscriptions[id] = reply.duplicate(true)
+	_drain_capability_startup()
+	return id
+
+func _receive_capability_event(event: Dictionary) -> void:
+	if _closed or not Launch.matches(_native_host, _launch_generation) or event.get("generation") != _launch_generation or not event.get("payload") is Dictionary: return
+	if _managed_subscribing:
+		if _managed_startup_events.size() < 32: _managed_startup_events.append(event.duplicate(true))
+		else: _managed_overflow = true
+		return
+	for id: int in _managed_subscriptions.keys():
+		var state: Dictionary = _managed_subscriptions.get(id, {})
+		if state.is_empty() or _closed or not is_instance_valid(_channel): continue
+		var entry: Subscription = _subscriptions.get(id)
+		if entry == null or event.get("subscription_id") != state.subscription_id or event.get("topic") != entry.event_name or event.get("version") != entry.event_version or not _is_integer(event.get("sequence"), 0, _MAX_SAFE_INTEGER) or event.sequence <= state.sequence: continue
+		if event.sequence != state.sequence + 1:
+			_channel.call("unsubscribe", state.subscription_id)
+			var refreshed := _begin_capability_subscription(entry.event_name, entry.event_version)
+			if _valid_capability_subscription(refreshed, entry.event_version):
+				_managed_subscriptions[id] = refreshed
+				if entry.handler.is_valid(): entry.handler.call(refreshed.snapshot.duplicate(true))
+			_drain_capability_startup()
+			continue
+		state.sequence = event.sequence
+		if entry.handler.is_valid(): entry.handler.call(event.payload.duplicate(true))
+
+func _managed_operation_catalog() -> Dictionary:
+	var result := {}
+	if _closed or not Launch.matches(_native_host, _launch_generation): return result
+	var advertised: Dictionary = Launch.context().get("capabilities", {})
+	for entry: Array in [["commerce.open_cashier", "commerce_open_cashier"], ["commerce.purchase", "commerce_purchase"], ["play.check_access", "play_check_access"]]:
+		if advertised.get(entry[1]) == 1: result[entry[0]] = 1
+	return result
+
+func _resnapshot_capability_subscriptions() -> void:
+	for id: int in _managed_subscriptions.keys():
+		if _closed or not Launch.matches(_native_host, _launch_generation) or not is_instance_valid(_channel): return
+		var entry: Subscription = _subscriptions.get(id)
+		var state: Dictionary = _managed_subscriptions.get(id, {})
+		if entry == null or state.is_empty(): continue
+		_channel.call("unsubscribe", state.subscription_id)
+		var reply := _begin_capability_subscription(entry.event_name, entry.event_version)
+		if _valid_capability_subscription(reply, entry.event_version):
+			_managed_subscriptions[id] = reply.duplicate(true)
+			if entry.handler.is_valid(): entry.handler.call(reply.snapshot.duplicate(true))
+		_drain_capability_startup()
+
+func _begin_capability_subscription(topic: String, event_version: int) -> Dictionary:
+	_managed_subscribing = true
+	var reply: Variant = _channel.call("subscribe", topic, event_version)
+	_managed_subscribing = false
+	return reply if reply is Dictionary else {}
+
+func _valid_capability_subscription(reply: Dictionary, event_version: int) -> bool:
+	return reply.get("ok") == true and reply.get("generation") == _launch_generation and reply.get("version") == event_version and reply.get("subscription_id") is String and not reply.subscription_id.is_empty() and _is_integer(reply.get("sequence"), 0, _MAX_SAFE_INTEGER) and reply.get("snapshot") is Dictionary
+
+func _drain_capability_startup() -> void:
+	var early := _managed_startup_events.duplicate()
+	_managed_startup_events.clear()
+	for event: Dictionary in early: _receive_capability_event(event)
+	if _managed_overflow:
+		_managed_overflow = false
+		_resnapshot_capability_subscriptions.call_deferred()

@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://audio/field_sfx/field_sound.gd" id="1_script"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/ratchet.wav" id="2_servo"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/copper.wav" id="3_lock"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/armour.wav" id="4_armour"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/contact.wav" id="5_hit"]
+
+[ext_resource type="AudioStream" path="res://audio/field_sfx/ceramic.wav" id="take_ceramic"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/split.wav" id="take_split"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/fracture.wav" id="take_fracture"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/unclamp.wav" id="take_unclamp"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/draft.wav" id="take_draft"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/scuff.wav" id="take_scuff"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/sweep.wav" id="take_sweep"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/bleed.wav" id="take_bleed"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/lift.wav" id="take_lift"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/quench.wav" id="take_quench"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/detent.wav" id="take_detent"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/plate_receipt.wav" id="take_receipt"]
+[ext_resource type="Script" path="res://audio/field_sfx/machines.gd" id="machines"]
+[ext_resource type="PackedScene" path="res://audio/field_sfx/Handwork.tscn" id="handwork"]
+
+[sub_resource type="AudioEffectHardLimiter" id="Ceiling"]
+resource_local_to_scene = true
+ceiling_db = -2.5
+release = 0.14
+
+[sub_resource type="AudioEffectHardLimiter" id="Catch"]
+resource_local_to_scene = true
+ceiling_db = -3.0
+release = 0.065
+
+[node name="FieldSound" type="Node"]
+process_mode = 3
+script = ExtResource("1_script")
+ceiling = SubResource("Ceiling")
+sfx_ceiling = SubResource("Catch")
+impacts = Array[AudioStream]([ExtResource("5_hit"), ExtResource("take_fracture"), ExtResource("take_split")])
+currents = Array[AudioStream]([ExtResource("take_draft"), ExtResource("take_scuff"), ExtResource("take_sweep")])
+relief = ExtResource("take_ceramic")
+release = ExtResource("take_unclamp")
+receipt = ExtResource("take_receipt")
+
+[node name="Ratchet" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_servo")
+volume_db = -9.0
+playback_type = 1
+bus = &"SFX"
+
+[node name="Copper" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_lock")
+volume_db = -8.5
+playback_type = 1
+bus = &"SFX"
+
+[node name="Armour" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_armour")
+volume_db = -9.0
+playback_type = 1
+bus = &"UI"
+
+[node name="Contact" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_hit")
+volume_db = -10.0
+playback_type = 1
+bus = &"Impacts"
+
+[node name="Air" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("take_draft")
+volume_db = -8.5
+unit_size = 3.1
+max_db = 0.0
+max_distance = 10.0
+panning_strength = 0.91
+bus = &"SFX"
+playback_type = 1
+
+[node name="Handwork" parent="." instance=ExtResource("handwork")]
+
+[node name="Machines" type="Node" parent="."]
+script = ExtResource("machines")
+exhaust = ExtResource("take_bleed")
+elevator = ExtResource("take_lift")
+return_water = ExtResource("take_quench")
+
+[node name="Wheel" type="AudioStreamPlayer3D" parent="Machines"]
+stream = ExtResource("take_detent")
+unit_size = 2.8
+max_distance = 11.0
+volume_db = -6.0
+max_db = 0.0
+panning_strength = 0.94
+bus = &"SFX"
+playback_type = 1
+
+[node name="Water" type="AudioStreamPlayer3D" parent="Machines"]
+stream = ExtResource("take_quench")
+unit_size = 21.0
+volume_db = -11.5
+max_db = 0.0
+panning_strength = 0.69
+bus = &"SFX"
+playback_type = 1
+
+[node name="Seat" type="AudioStreamPlayer3D" parent="Machines"]
+stream = ExtResource("3_lock")
+unit_size = 12.0
+volume_db = -11.5
+max_db = 0.0
+panning_strength = 0.8
+bus = &"SFX"
+playback_type = 1

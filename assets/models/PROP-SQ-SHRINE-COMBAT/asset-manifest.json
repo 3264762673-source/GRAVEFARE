@@ -1,0 +1,228 @@
+{
+  "asset_id": "PROP-SQ-SHRINE-COMBAT",
+  "asset_kind": "prop",
+  "source": "generated",
+  "status": "needs_review",
+  "visual_review": "not_run",
+  "local_path": "PROP-SQ-SHRINE-COMBAT.glb",
+  "project_format": "glb",
+  "sha256": "f9afb35ac6e07300ca53f937c0fbbac8adb2738aadf3c0d191554b9a24ca6bbf",
+  "source_sha256": "f9afb35ac6e07300ca53f937c0fbbac8adb2738aadf3c0d191554b9a24ca6bbf",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "needs_review",
+    "path": "/Users/kl/Documents/类似doom/assets/models/PROP-SQ-SHRINE-COMBAT/PROP-SQ-SHRINE-COMBAT.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "f9afb35ac6e07300ca53f937c0fbbac8adb2738aadf3c0d191554b9a24ca6bbf",
+    "visual_review": "not_run",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 1.18,
+        "queued_s": 17.09,
+        "run_id": "20261124-134828-asset-5db9",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-134828-asset-5db9",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.2/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-134828-asset-5db9/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/PROP-SQ-SHRINE-COMBAT/PROP-SQ-SHRINE-COMBAT.glb",
+    "godot_report": {
+      "asset_sha256": "f9afb35ac6e07300ca53f937c0fbbac8adb2738aadf3c0d191554b9a24ca6bbf",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-134828-asset-5db9/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 0,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/PROP-SQ-SHRINE-COMBAT/PROP-SQ-SHRINE-COMBAT.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "PROP-SQ-SHRINE-COMBAT.glb",
+  "candidate_sha256": "f9afb35ac6e07300ca53f937c0fbbac8adb2738aadf3c0d191554b9a24ca6bbf",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": null,
+  "stages": [
+    {
+      "name": "validate",
+      "status": "pending_review",
+      "machine_validation": "passed"
+    }
+  ],
+  "assets_id": "b23a189a-e992-5e7f-a078-f84a50d6fcfb",
+  "revision_id": "931112f1-4ff7-423e-a534-5a15bf3799e9",
+  "artifact_fingerprint": "f9afb35ac6e07300ca53f937c0fbbac8adb2738aadf3c0d191554b9a24ca6bbf",
+  "asset_origin": "generated",
+  "operation_id": "66e73111-7a7c-4659-800d-ef5e402ec1c9",
+  "lifecycle_state": "pending_review",
+  "state_version": 4,
+  "source_receipt": {
+    "artifact_fingerprint": "f9afb35ac6e07300ca53f937c0fbbac8adb2738aadf3c0d191554b9a24ca6bbf",
+    "source_sha256": "f9afb35ac6e07300ca53f937c0fbbac8adb2738aadf3c0d191554b9a24ca6bbf"
+  },
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      null,
+      2.0,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "passed",
+    "actual_size_m": [
+      0.458983987569809,
+      0.953613996505737,
+      0.481934010982513
+    ],
+    "axes": [
+      {
+        "axis": "y",
+        "target_m": 2.0,
+        "actual_m": 0.953613996505737,
+        "deviation_ratio": 0.5231930017471316
+      }
+    ],
+    "suggested_uniform_scale": 2.0972846532543192,
+    "reason": "uniform_scale_is_advisory"
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.230712994933128,
+        -0.476806998252869,
+        -0.240967005491257
+      ],
+      "size_m": [
+        0.458983987569809,
+        0.953613996505737,
+        0.481934010982513
+      ]
+    },
+    "size_m": [
+      0.458983987569809,
+      0.953613996505737,
+      0.481934010982513
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      -0.00122100114822388,
+      0.0,
+      0.0
+    ],
+    "origin_to_bottom_center_m": [
+      -0.00122100114822388,
+      -0.476806998252869,
+      0.0
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/PROP-SQ-SHRINE-COMBAT/PROP-SQ-SHRINE-COMBAT.glb": "f9afb35ac6e07300ca53f937c0fbbac8adb2738aadf3c0d191554b9a24ca6bbf",
+      "res://assets/models/PROP-SQ-SHRINE-COMBAT/PROP-SQ-SHRINE-COMBAT.glb.import": "2648d07bab6d23b9e8f8cc7891803409daaceaebbf106308811a530f84647b4e",
+      "res://assets/models/PROP-SQ-SHRINE-COMBAT/PROP-SQ-SHRINE-COMBAT_0.jpg": "a6a8da43fa16cf01be77fb67230064faaa1cece5a3e3bfda2e8ea5ef02ae3aef",
+      "res://assets/models/PROP-SQ-SHRINE-COMBAT/PROP-SQ-SHRINE-COMBAT_0.jpg.import": "b2dbcc03adaf3fe74f2e1b00ae62fdfd9c5c172d314cec9c660ed1b726db7764"
+    },
+    "asset_sha256": "f9afb35ac6e07300ca53f937c0fbbac8adb2738aadf3c0d191554b9a24ca6bbf",
+    "resource_path": "res://assets/models/PROP-SQ-SHRINE-COMBAT/PROP-SQ-SHRINE-COMBAT.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": []
+  },
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "f9afb35ac6e07300ca53f937c0fbbac8adb2738aadf3c0d191554b9a24ca6bbf",
+      "evidence": "PROP-SQ-SHRINE-COMBAT.lineage.technical-review.json",
+      "evidence_sha256": "c476c41a4e2e94a33eae57570da1de633662f4ecbe7c78dae3ffa8f022e285e7",
+      "reason": ""
+    }
+  },
+  "remaining_work": []
+}

@@ -1,0 +1,19 @@
+[gd_resource type="StyleBoxTexture" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/client/greyline/controls/iron_bands.png" id="1_rim"]
+
+[resource]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("1_rim")
+region_rect = Rect2(1, 213, 766, 80)
+texture_margin_left = 73.0
+texture_margin_right = 73.0
+texture_margin_top = 11.0
+texture_margin_bottom = 11.0
+expand_margin_left = 58.0
+expand_margin_right = 58.0
+expand_margin_top = 3.0
+expand_margin_bottom = 3.0

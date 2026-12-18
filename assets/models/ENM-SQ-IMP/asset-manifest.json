@@ -1,0 +1,202 @@
+{
+  "asset_id": "ENM-SQ-IMP",
+  "source": "generated",
+  "project_format": "glb",
+  "validation": {
+    "status": "needs_review",
+    "path": "/Users/kl/Documents/类似doom/assets/models/ENM-SQ-IMP/ENM-SQ-IMP.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "0a85a959de42573a1c19d2e1abc1aa68ff8de2bd4fd5fc55bfaac42b0274d5d5",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.89,
+        "queued_s": 8.79,
+        "run_id": "20261124-040654-asset-93c0",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040654-asset-93c0",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.1/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": true,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040654-asset-93c0/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/ENM-SQ-IMP/ENM-SQ-IMP.glb",
+    "godot_report": {
+      "asset_sha256": "0a85a959de42573a1c19d2e1abc1aa68ff8de2bd4fd5fc55bfaac42b0274d5d5",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040654-asset-93c0/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 0,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/ENM-SQ-IMP/ENM-SQ-IMP.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.279540985822678,
+        -0.476318001747131,
+        -0.270752012729645
+      ],
+      "size_m": [
+        0.56054699420929,
+        0.952147960662842,
+        0.543944954872131
+      ]
+    },
+    "size_m": [
+      0.56054699420929,
+      0.952147960662842,
+      0.543944954872131
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      0.000732511281967163,
+      -0.000244021415710449,
+      0.0012204647064209
+    ],
+    "origin_to_bottom_center_m": [
+      0.000732511281967163,
+      -0.476318001747131,
+      0.0012204647064209
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/ENM-SQ-IMP/ENM-SQ-IMP.glb": "0a85a959de42573a1c19d2e1abc1aa68ff8de2bd4fd5fc55bfaac42b0274d5d5",
+      "res://assets/models/ENM-SQ-IMP/ENM-SQ-IMP.glb.import": "eb9bf6c9d1678234dcaa609c63c3c8359d9d0c22171eb189a2d0b9e0e2f09821",
+      "res://assets/models/ENM-SQ-IMP/ENM-SQ-IMP_0.jpg": "513ad53a9abb83ee30a4f872f6fc68fb250c1defa0b9899c7c60f7990756c33a",
+      "res://assets/models/ENM-SQ-IMP/ENM-SQ-IMP_0.jpg.import": "c24af8af9db1163449e22f2ef60eb8454ec8f388a115d5fc6d58fdb30b265400"
+    },
+    "asset_sha256": "0a85a959de42573a1c19d2e1abc1aa68ff8de2bd4fd5fc55bfaac42b0274d5d5",
+    "resource_path": "res://assets/models/ENM-SQ-IMP/ENM-SQ-IMP.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": []
+  },
+  "assets_id": "6e2f7241-ca51-5964-a677-09ae4b97d85c",
+  "revision_id": "6ccb5e35-1602-496b-b0e5-7d76ec08df32",
+  "sha256": "0a85a959de42573a1c19d2e1abc1aa68ff8de2bd4fd5fc55bfaac42b0274d5d5",
+  "artifact_fingerprint": "0a85a959de42573a1c19d2e1abc1aa68ff8de2bd4fd5fc55bfaac42b0274d5d5",
+  "lifecycle_state": "pending_review",
+  "state_version": 5,
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "0a85a959de42573a1c19d2e1abc1aa68ff8de2bd4fd5fc55bfaac42b0274d5d5",
+      "evidence": "ENM-SQ-IMP.lineage.technical-review.json",
+      "evidence_sha256": "f1cbb37760e75fec69d28fc5fa50f7df612eeba0e3647fcc0000792561688e5a",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "0a85a959de42573a1c19d2e1abc1aa68ff8de2bd4fd5fc55bfaac42b0274d5d5",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-IMP/visual_review_geometry.md",
+      "evidence_sha256": "4df6a7dc85d2a8fbb753b16f0156390ab1c4a31a34ba857a62e027795b3ab051",
+      "reason": "front/back captures match lineup reference and concept; required features present"
+    },
+    "integration": {
+      "decision": "passed",
+      "artifact_fingerprint": "0a85a959de42573a1c19d2e1abc1aa68ff8de2bd4fd5fc55bfaac42b0274d5d5",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/integration_check.md",
+      "evidence_sha256": "1357a1ec8dab0321e31aafaf36e5630f58185a3812bcc8a466995bcd18f46f9b",
+      "reason": "wrapper .tscn loads; anchors, clips, height, bottom and -Z facing verified by sq_art_enemies_check.gd"
+    }
+  },
+  "local_path": "ENM-SQ-IMP.glb",
+  "asset_kind": "npc",
+  "visual_review": "passed",
+  "status": "needs_review",
+  "failed_checks": [],
+  "remaining_defects": [],
+  "remaining_work": [],
+  "adoption": {
+    "decision": "adopted",
+    "revision_id": "6ccb5e35-1602-496b-b0e5-7d76ec08df32",
+    "artifact_fingerprint": "0a85a959de42573a1c19d2e1abc1aa68ff8de2bd4fd5fc55bfaac42b0274d5d5"
+  }
+}

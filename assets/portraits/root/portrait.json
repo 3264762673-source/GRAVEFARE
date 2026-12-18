@@ -1,0 +1,467 @@
+{
+  "asset_id": "POR-ROOT",
+  "character": "露特 ROOT",
+  "canvas": [
+    1024,
+    1024
+  ],
+  "format": "PNG RGBA, transparent background",
+  "alignment": "All expression files share the idle silhouette pixel-for-pixel: only a feathered face ellipse (head ellipse for berserk) was replaced with the registered AI edit, so head position/size are identical across expressions. Overlays are drawn in the same canvas; draw idle/expression first, then dmg_N on top at the same offset.",
+  "alignment_combat_expressions": "VIS-11 combat expressions follow the same rule: the idle body/alpha is kept untouched outside the face ellipse (verified pixel-identical) and the AI edit is registered onto the idle base before compositing. registration_scale/registration_offset_px record that per-file alignment solving; iris_centroid_delta_px is the measured iris centre shift versus eye_centers_px.center (<= 3.3 px for every file).",
+  "combat_expressions": {
+    "focus": "瞄准锁定",
+    "reload": "换弹专注",
+    "kill": "击杀得意",
+    "execute": "处决冷笑",
+    "surprise": "发现秘密的惊喜",
+    "low": "低血忍痛（嘴角带血，非阵亡）"
+  },
+  "action_expressions": {
+    "jump": "起跳兴奋",
+    "sprint": "冲刺专注",
+    "interact": "互动回应",
+    "empty": "空仓无奈",
+    "victory": "胜利眨眼",
+    "land": "落地瞬间"
+  },
+  "action_alignment": "D-26 action variants use the same 1024x1024 RGBA canvas and transparent outer corners. They are AI-generated action faces, not pixel-identical face-region composites; in-game scale and pivot are checked through the HUD screenshots.",
+  "eye_centers_px": {
+    "left": [
+      450,
+      355
+    ],
+    "right": [
+      590,
+      358
+    ],
+    "center": [
+      520,
+      356
+    ]
+  },
+  "health_tiers": [
+    {
+      "min_hp": 80,
+      "overlay": null
+    },
+    {
+      "min_hp": 60,
+      "overlay": "dmg_1.png"
+    },
+    {
+      "min_hp": 40,
+      "overlay": "dmg_2.png"
+    },
+    {
+      "min_hp": 20,
+      "overlay": "dmg_3.png"
+    },
+    {
+      "min_hp": 0,
+      "overlay": "dmg_4.png"
+    }
+  ],
+  "blink": {
+    "open": "idle.png",
+    "closed": "idle_blink.png",
+    "note": "Blink only applies to idle."
+  },
+  "files": {
+    "idle.png": {
+      "use": "平时（基础底图）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "0d16fd4f565ffcc76e6db094cc47ed5a789a07dcfed9b76007e464576f4fc278",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_offset_px": [
+        0,
+        0
+      ]
+    },
+    "idle_blink.png": {
+      "use": "平时眨眼帧",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "bd552c2c210e4efff2d682f6f6c1711d327628c1de9d9ab4a623b08ce1d2ebe0",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_offset_px": [
+        -0.4,
+        0.4
+      ]
+    },
+    "hit.png": {
+      "use": "受击",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "6cbf624f367899c7ca293962137c047dd299be7fa73bb4648e1e1fe3b22c47db",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_offset_px": [
+        -0.4,
+        0.4
+      ]
+    },
+    "pain.png": {
+      "use": "痛",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "de9291f0724bbc031f13325b68e17b0153e07de28300fd7a649dcd168fd82901",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_offset_px": [
+        0.4,
+        -1.4
+      ]
+    },
+    "grit.png": {
+      "use": "咬牙",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "4cb26be2b5254ca48e739817dfeed8dd2af62d91d1dd75b56b39431fc1adb067",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_offset_px": [
+        0.4,
+        0.4
+      ]
+    },
+    "smirk.png": {
+      "use": "坏笑",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "5f6021b77fef40fffdc88b75e2f5c16c79dad0b5302f59302b7112fdffd1b74d",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_offset_px": [
+        -0.4,
+        -0.8
+      ]
+    },
+    "berserk.png": {
+      "use": "暴走（眼发光、发丝泛光）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "368cabb8b8d1c6e260140a0474be248eddb0b9300ee6311207225be0fa465801",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_offset_px": [
+        -0.4,
+        0.4
+      ]
+    },
+    "dead.png": {
+      "use": "阵亡",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "8fab7af83bb8cf14f5dfbb8093e6eb1609dbc45b6a98a2d496ad0150317a9845",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_offset_px": [
+        -0.4,
+        0.4
+      ]
+    },
+    "jump.png": {
+      "use": "起跳",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "sha256": "735e9aaf8aa3ac1d027047683c3edf4315a0c4305e11dc7e076f66c896562009",
+      "kind": "expression"
+    },
+    "sprint.png": {
+      "use": "冲刺",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "sha256": "fd3db035fe5e810795d8bf1818f69d5aeaf2da8ea8990015eb4830257e404300",
+      "kind": "expression"
+    },
+    "interact.png": {
+      "use": "互动",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "sha256": "0e0282bd33c96e4de515cd93439600b48429ca8e43c79691f8f5710bfad7f9b9",
+      "kind": "expression"
+    },
+    "empty.png": {
+      "use": "空仓",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "sha256": "e379e65d0e397923b1a71794a8667dbd9465ab6aa3cff2a8277e356e9a2d01a7",
+      "kind": "expression"
+    },
+    "victory.png": {
+      "use": "胜利",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "sha256": "71334f749ee75fb9822cec7e3bf8f9b7fd931be4b12657e9e15b2b24e76ead90",
+      "kind": "expression"
+    },
+    "land.png": {
+      "use": "落地",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "sha256": "72c3f2fb9519c5b6dce0d56f07320879a5290e237dc9413d4c748824d8ac6d62",
+      "kind": "expression"
+    },
+    "dmg_1.png": {
+      "use": "伤情叠加层 擦伤（HP 60–79）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "4097a3539224b24cce8fadb128dbd8b07ddeafa8b324b4069867c40146367b93",
+      "kind": "overlay",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_offset_px": [
+        0,
+        0
+      ]
+    },
+    "dmg_2.png": {
+      "use": "伤情叠加层 血痕（HP 40–59）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "f54f515308854ed9d9fd821cfb6a4c03dbbc13979cbe78a28a1a0d23c7701457",
+      "kind": "overlay",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_offset_px": [
+        0,
+        0
+      ]
+    },
+    "dmg_3.png": {
+      "use": "伤情叠加层 伤痕累累（HP 20–39）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "52b72cc032c4e026440ae315d3e1b9867c036abf8f2365d6518f503e61369277",
+      "kind": "overlay",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_offset_px": [
+        0,
+        0
+      ]
+    },
+    "dmg_4.png": {
+      "use": "伤情叠加层 满脸血（HP <20）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "460c114a2066aaf35de9bac3b91a9df0084a0d4a4c7353daf730c64e34471b91",
+      "kind": "overlay",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_offset_px": [
+        0,
+        0
+      ]
+    },
+    "focus.png": {
+      "use": "瞄准锁定（冷静锁定目标）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "7b2133cec8816a9c451bf741170376e6bb0788218d1e6f8aabc520b4088cd874",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_scale": 1.0005,
+      "registration_offset_px": [
+        -0.4,
+        0.4
+      ],
+      "iris_centroid_delta_px": [
+        -0.57,
+        2.1
+      ]
+    },
+    "reload.png": {
+      "use": "换弹专注（正脸略低头，专心压弹）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "83f59903cad368c278d52e84277658280abc92932333a51d677d5d21beec93ce",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_scale": 1.0015,
+      "registration_offset_px": [
+        -0.8,
+        0.0
+      ],
+      "iris_centroid_delta_px": [
+        -0.62,
+        1.52
+      ]
+    },
+    "kill.png": {
+      "use": "击杀得意（兴奋的胜利笑）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "d4c2fec4388c91fa25b1b950c700de2073aace00d3f0c579300790c5e746b4bb",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_scale": 0.9995,
+      "registration_offset_px": [
+        -0.4,
+        0.6
+      ],
+      "iris_centroid_delta_px": [
+        -0.46,
+        1.93
+      ]
+    },
+    "execute.png": {
+      "use": "处决冷笑（更冷酷、带攻击性）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "d025475ccc49c33cac9d67dcec276424bc22a0cd956aea96f97eb3ec83595336",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_scale": 0.9995,
+      "registration_offset_px": [
+        -0.4,
+        0.4
+      ],
+      "iris_centroid_delta_px": [
+        -0.51,
+        1.39
+      ]
+    },
+    "surprise.png": {
+      "use": "发现秘密的惊喜（睁眼挑眉）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "17ce957bb780e7286e1b270b1eb8b464215faecde12e5193596832461b0f576c",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_scale": 1.0,
+      "registration_offset_px": [
+        -0.4,
+        0.4
+      ],
+      "iris_centroid_delta_px": [
+        -0.44,
+        1.53
+      ]
+    },
+    "low.png": {
+      "use": "低血忍痛（疲惫咬牙、嘴角带血，非阵亡）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "76e008a317d6f51ba50cd63d3c22a725d3f4f700ae646b08955b8797eeaff196",
+      "kind": "expression",
+      "eye_center_px": [
+        520,
+        356
+      ],
+      "registration_scale": 1.0,
+      "registration_offset_px": [
+        -0.4,
+        0.4
+      ],
+      "iris_centroid_delta_px": [
+        -0.49,
+        2.01
+      ]
+    }
+  }
+}

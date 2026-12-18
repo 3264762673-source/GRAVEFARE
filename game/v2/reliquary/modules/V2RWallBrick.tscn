@@ -1,0 +1,32 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Material" path="res://assets/v2_reliquary/materials/v2r_crypt_brick.tres" id="1_brick"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_stone_trim.tres" id="2_trim"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall"]
+size = Vector3(3, 3.6, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_plinth"]
+size = Vector3(3, 0.35, 0.72)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_main"]
+size = Vector3(3, 3.6, 0.6)
+
+[node name="V2RWallBrick" type="Node3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.3)
+mesh = SubResource("BoxMesh_wall")
+surface_material_override/0 = ExtResource("1_brick")
+
+[node name="Plinth" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.175, 0.3)
+mesh = SubResource("BoxMesh_plinth")
+surface_material_override/0 = ExtResource("2_trim")
+
+[node name="Collision" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0.3)
+shape = SubResource("BoxShape3D_main")

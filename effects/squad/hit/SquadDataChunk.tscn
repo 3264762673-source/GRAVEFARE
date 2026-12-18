@@ -1,0 +1,55 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://effects/squad/hit/squad_data_chunk.gd" id="1_chunk"]
+[ext_resource type="Shader" path="res://effects/squad/hit/shaders/data_chunk.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_chunk"]
+shader = ExtResource("2_shader")
+shader_parameter/color = Color(0.27, 0.88, 1, 1)
+shader_parameter/color_edge = Color(1, 1, 1, 1)
+shader_parameter/seed = 0.0
+shader_parameter/glyph = 0.0
+shader_parameter/fade = 0.0
+shader_parameter/pixels = 5.0
+
+[sub_resource type="BoxMesh" id="BoxMesh_block"]
+size = Vector3(0.12, 0.12, 0.12)
+
+[sub_resource type="QuadMesh" id="QuadMesh_glyph"]
+size = Vector2(0.16, 0.16)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_coin"]
+top_radius = 0.11
+bottom_radius = 0.11
+height = 0.035
+radial_segments = 10
+rings = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chunk"]
+size = Vector3(0.12, 0.12, 0.12)
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_chunk"]
+friction = 0.8
+bounce = 0.25
+
+[node name="SquadDataChunk" type="RigidBody3D"]
+collision_layer = 32
+collision_mask = 1
+mass = 1.0
+physics_material_override = SubResource("PhysicsMaterial_chunk")
+linear_damp = 0.1
+angular_damp = 0.6
+freeze = true
+block_mesh = SubResource("BoxMesh_block")
+glyph_mesh = SubResource("QuadMesh_glyph")
+coin_mesh = SubResource("CylinderMesh_coin")
+script = ExtResource("1_chunk")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_chunk")
+disabled = true
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+material_override = SubResource("ShaderMaterial_chunk")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_block")

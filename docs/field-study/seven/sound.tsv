@@ -1,0 +1,7 @@
+trial	hz	actions	swing_tick	contacts	contact_tick	observed	anchor	marks	lit_frames	floor
+sound_macos_low_1_miss	30	1	558	0	-	axe_swing wind	-	0	0	0
+sound_macos_low_1_plate	30	1	558	1	567	axe_swing wind metal	(30.62, 1.6, 32.23)	1	5	0
+sound_macos_low_1_soft	30	1	558	1	567	axe_swing wind saw_bite hit_flesh_heavy	(30.62, 1.25, 32.23)	1	3	0
+sound_web_medium_2_miss	60	1	424	0	-	axe_swing wind	-	0	0	0
+sound_web_medium_2_plate	60	1	424	1	433	axe_swing wind metal	(23.66, 1.6, 32.23)	1	9	0
+sound_web_medium_2_soft	60	1	424	1	433	axe_swing wind saw_bite hit_flesh_heavy	(23.66, 1.25, 32.23)	1	6	0

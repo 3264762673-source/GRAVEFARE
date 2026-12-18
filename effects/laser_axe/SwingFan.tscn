@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://effects/laser_axe/swing_fan.gd" id="1_script"]
+[ext_resource type="ArrayMesh" path="res://effects/laser_axe/meshes/fan_sector.res" id="2_mesh"]
+[ext_resource type="Shader" path="res://effects/laser_axe/shaders/swing_fan.gdshader" id="3_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_fan"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("3_shader")
+
+[node name="SwingFan" type="MeshInstance3D"]
+cast_shadow = 0
+extra_cull_margin = 6.0
+mesh = ExtResource("2_mesh")
+material_override = SubResource("ShaderMaterial_fan")
+script = ExtResource("1_script")

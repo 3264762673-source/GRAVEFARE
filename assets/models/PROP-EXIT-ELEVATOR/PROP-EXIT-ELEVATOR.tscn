@@ -1,0 +1,109 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/PROP-EXIT-ELEVATOR/PROP-EXIT-ELEVATOR.glb" id="1_model"]
+[ext_resource type="Material" path="res://effects/env/materials/lamp_cool.tres" id="fx03_lamp_cool"]
+[ext_resource type="Material" path="res://effects/env/materials/neon_green.tres" id="fx03_neon_green"]
+
+[sub_resource type="BoxShape3D" id="Box_side"]
+size = Vector3(0.30000001192093, 3.59999990463257, 3.0)
+
+[sub_resource type="BoxShape3D" id="Box_back"]
+size = Vector3(3.0, 3.59999990463257, 0.20000000298023)
+
+[sub_resource type="BoxShape3D" id="Box_front"]
+size = Vector3(0.68000000715256, 3.59999990463257, 0.30000001192093)
+
+[sub_resource type="BoxShape3D" id="Box_header"]
+size = Vector3(1.39999997615814, 0.89999997615814, 0.30000001192093)
+
+[sub_resource type="BoxShape3D" id="Box_roof"]
+size = Vector3(2.40000009536743, 0.69999998807907, 2.5)
+
+[sub_resource type="BoxShape3D" id="Box_door"]
+size = Vector3(0.69999998807907, 2.6800000667572, 0.0599999986589)
+
+[sub_resource type="BoxShape3D" id="Box_trigger"]
+size = Vector3(2.0, 2.40000009536743, 2.0)
+
+[node name="PROP-EXIT-ELEVATOR" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Walls" type="StaticBody3D" parent="."]
+
+[node name="Left" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35000002384186, 1.79999995231628, 0.0)
+shape = SubResource("Box_side")
+
+[node name="Right" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35000002384186, 1.79999995231628, 0.0)
+shape = SubResource("Box_side")
+
+[node name="Back" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 1.79999995231628, 1.39999997615814)
+shape = SubResource("Box_back")
+
+[node name="FrontL" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.03999996185303, 1.79999995231628, -1.35000002384186)
+shape = SubResource("Box_front")
+
+[node name="FrontR" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.03999996185303, 1.79999995231628, -1.35000002384186)
+shape = SubResource("Box_front")
+
+[node name="Header" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 3.15000009536743, -1.35000002384186)
+shape = SubResource("Box_header")
+
+[node name="Roof" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 3.25, 0.05000000074506)
+shape = SubResource("Box_roof")
+
+[node name="Body" type="AnimatableBody3D" parent="Model/DoorL"]
+
+[node name="Shape" type="CollisionShape3D" parent="Model/DoorL/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.36, 0)
+shape = SubResource("Box_door")
+
+[node name="Body" type="AnimatableBody3D" parent="Model/DoorR"]
+
+[node name="Shape" type="CollisionShape3D" parent="Model/DoorR/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.36, 0)
+shape = SubResource("Box_door")
+
+[node name="ExitTrigger" type="Area3D" parent="."]
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="ExitTrigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0.05)
+shape = SubResource("Box_trigger")
+
+[node name="CabLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0.05)
+light_color = Color(0.9, 0.97, 1, 1)
+light_energy = 1.4
+omni_range = 3.2
+
+[node name="ExitLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -1.9)
+light_color = Color(0.35, 1, 0.3, 1)
+light_energy = 1.0
+omni_range = 3.0
+
+[node name="MarkerAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, -1.7)
+gizmo_extents = 0.25
+
+[node name="CabLight" parent="Model"]
+surface_material_override/0 = ExtResource("fx03_lamp_cool")
+
+[node name="Letters" parent="Model/ExitSign"]
+surface_material_override/0 = ExtResource("fx03_neon_green")
+
+[node name="DoorL" parent="Model"]
+surface_material_override/0 = ExtResource("fx03_lamp_cool")
+
+[node name="DoorR" parent="Model"]
+surface_material_override/0 = ExtResource("fx03_lamp_cool")
+
+[editable path="Model"]

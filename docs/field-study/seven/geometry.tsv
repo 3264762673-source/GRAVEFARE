@@ -1,0 +1,44 @@
+name	previous_vertices	vertices	previous_triangles	triangles	surfaces	normals	colour_values	indexed_surfaces	zero_area	unchanged	decoded_array_sha256
+res://assets/models/BelfryHoist/EnamelGuide.obj		160		92	1	160	0	1	0	no	b50770d3cab2791412cefee4bf88298b7f43dbd3c54bfb8817f307bd79e31d76
+res://assets/models/BelfryHoist/Grip.obj		1826		768	1	1826	0	1	0	no	1cdde7d8401b54031ad524daa1035007100c21efe73d7f8daca86de72b992955
+res://assets/models/BelfryHoist/Housing.obj		6009		2894	1	6009	0	1	0	no	0dd744b3dfde5175f5e3bedb0fbe37872e682256b480ae97cec8482f383734cf
+res://assets/models/BelfryHoist/Plinth.obj		968		542	1	968	0	1	0	no	db94be6d26a4527f7e90272f0f7fe779908b3b865c09a7f272024d2d822e7c8c
+res://assets/models/BelfryHoist/Shaft.obj		730		336	1	730	0	1	0	no	5ad6a2f95686fd09cb95471b90f47d8f03f5a41577e2ded52edc1ca8d3b6d6fa
+res://assets/models/BelfryRims/BalconyPost.obj		852		414	1	852	0	1	0	no	7d7a26dd4c8c77ea5836cc0511f1545a497fd5c52ee8866c101fd987f74ca1df
+res://assets/models/BelfryRims/BalconyRail.obj		1600		990	1	1600	0	1	0	no	340078d38e08854ea1ebd14bf24806796e7ac8c6696fda190362f0e8eaac850f
+res://assets/models/BelfryRims/SpanParapet.obj		1402		812	1	1402	0	1	0	no	a2ec5383473947d564996391d1e0c5d0827b61edb3bb417d4a174e9af63ca419
+res://assets/models/BelfryRims/SpanPost.obj		948		452	1	948	0	1	0	no	07babfde5f23b40a4b4dddc077336a22a2f484966d2c4aa6367faae10ada6dc6
+res://assets/models/FieldBrass/joined.obj	2608	6566	1320	5544	1	6566	0	1	0	no	ce4d0597964b830eec025509cca7421d215512d2d0baecd6947072021874e8ee
+res://assets/models/FieldBrass/split.obj	2285	5978	1148	4910	1	5978	0	1	0	no	2047d718b3efec96c95ca085ecc64e0e424c3d20a934f9cc5a85818976595acf
+res://assets/models/FieldRegalia/performer.res	31437	31437	30000	30000	1	31437	0	1	0	yes	81b3042a03cc6beb873e6067763ca97656ad7be1e3512ec618a8ca7d9954b10d
+res://assets/models/FieldRelics/Meridian.obj	2817	3439	1252	1636	1	3439	0	1	0	no	3d70d8903cecbec1d4340c507cac1f4136d52f48b68edaa7da77a5ee43524ec8
+res://assets/models/FieldRelics/Votive.obj	1246	1546	560	720	1	1546	0	1	0	no	0fbe98910cfdb65c5dcdc43d39017f3bf7b14dd12b34b13147a2666ceeac3135
+res://assets/models/SevenTerminal/PressureFace.res	1960	3561	800	1592	1	3561	0	1	0	no	aa120059748e5c0aacbce0b9761ae9acf2574260764342307aab28a2cf0a953f
+res://assets/models/Spanwatch/Bridge.res	4027	4027	3796	3796	1	4027	4027	1	0	yes	313ad72296c72f324236d5604ca4e8e4075a154d84922f9a6d433f4a6b91a65b
+res://assets/models/Spanwatch/Fittings.res	12772	12772	13343	13343	1	12772	12772	1	0	yes	ebd4706cc14e706cf703a7dc3bbeb1a59e64518e93be53d4517fce2bfccd2b76
+res://assets/models/Spanwatch/Glove.res	4485	4485	6199	6199	1	4485	4485	1	0	yes	b7f0622e97b01ad1b2ec4b3816b5df48a74dc7bae8f724841518c1870ab8f07a
+res://assets/models/Spanwatch/Gorget.res	1437	1437	1240	1240	1	1437	1437	1	0	yes	6304e15f13ac1222d42479f72cb4109ceb8aaaa4945c9846606d4d600287802d
+res://assets/models/Spanwatch/Head.res	8507	8507	8498	8498	1	8507	8507	1	0	yes	ff24bec446766c3a04fc9630171a40af386253e61f3a4ab2fc78f60cacf9d879
+res://assets/models/SpanwatchMasks/Bellows.res	480	534	896	992	1	534	534	1	0	no	88ae0e818bd61799b16183c9cf96bc4afd93db7a434a3ad6a19edc16c71f8e2a
+res://assets/models/SpanwatchMasks/Crook.res	345	533	638	998	1	533	533	1	0	no	d837cfdfefc7984e58584b5f7a790c568dc2fb058a354aae8fd3c9f2d0aac91f
+res://assets/models/SpanwatchMasks/Lockjaw.res	447	535	830	998	1	535	535	1	0	no	ad158557093299b04bca08dd42d01f8fdf0abf21a0d11b9e912e4e7e676de3b2
+res://assets/models/SpanwatchMasks/Siphon.res	466	522	872	984	1	522	522	1	0	no	883b460cf3f0ce0a5925af3e3c0195d8c7e25b7e816c2552c2bd10c9215b6661
+res://game/greyline/hall/Latch.res	2154	6424	1336	4712	1	6424	6424	1	0	no	063a04943a59b27182d54cf05ffdea37145960f26427e2a768cdd140546e8963
+res://game/greyline/hall/Valves.res	4464	11044	3264	8756	1	11044	11044	1	0	no	1917c5a39a92f0742ee251187de869e81f1b7886f4e5e7effa6aff7348e41efb
+res://game/greyline/hall/Wheel.res	2092	6692	1384	5876	1	6692	6692	1	0	no	1cf0ba51f27690138ea273776f579bfb66c0f12cb76642d70bf4bb8ae17388a0
+res://game/greyline/nave/Subway.res	9156	26596	4596	13788	1	26596	26596	1	0	no	d0c9b2332c3661c2556e1ee2451160f1667a3c648cd2e2cf3348a8a27897d064
+res://game/induction/last_train/Coach.res	29160	43192	16332	23316	1	43192	43192	1	0	no	4f7fcf2910005550e5d2bf8520a1f4f111aec195f1a3e5491334607543333063
+res://game/induction/last_train/Signal.res	1176	3552	688	1864	1	3552	3552	1	0	no	251e7c8e14b2d1185bf56ada7cda5a4f369f9a90753cdf4bede16ba81b8ffbfa
+res://game/induction/yard/Beacon.res	1083	3208	592	2608	1	3208	3208	1	0	no	79209a4643ce83bea1f0265a7c1d6c3acf235ccd2d1b0b4506768bf362ee3e81
+res://game/induction/yard/Cargo.res	1416	6276	708	2988	1	6276	6276	1	0	no	96f2d8ba34db9a4864f0ffcccdf18a9457c4853f1128402b60ba5ab3fe5a55d3
+res://game/induction/yard/Chain.res	1791	3066	912	3290	1	3066	3066	1	0	no	0417fb5d642f4cad1c7d2cc3bd1fade267323e8c139e458a4179746c497e61f0
+res://game/induction/yard/Dockets.res	840	840	420	420	1	840	840	1	0	yes	34edb21729d2d38440882320cc274651ba4feda08f091c4af117465eec8294ad
+res://game/induction/yard/Filaments.res	1251	1472	656	992	1	1472	1472	1	0	no	cd39f559b56ce9eb38ffe841ecc794d2eefb705266e78a2813959443bc3331ae
+res://game/induction/yard/Lamp.res	1262	3778	688	2880	1	3778	3778	1	0	no	56b0a94c635ec83aafff46de2440c4b1eadb4cb0d991a2b27523a3a74613f91d
+res://game/induction/yard/Lock.res	427	1486	224	1312	1	1486	1486	1	0	no	91fecd5b5d2991d7b9ff1cd87a98b9b26e469c694f1dffff436faf12a77de30a
+res://game/induction/yard/Meter.res	1624	4481	892	3396	1	4481	4481	1	0	no	06d0d692fcdfb46156471590f1a63ae47b52f906f2e1858b871df7cc9825564d
+res://game/induction/yard/Runoff.res	35	35	30	30	1	35	35	1	0	yes	7439312c48ba9a08b37119cf5daea10f5616ccf78a002f96e8e866e97472ae6d
+res://game/induction/yard/Semaphore.res	1088	3344	568	2008	1	3344	3344	1	0	no	af0a7f187b6c68b9326d541a676edf08073feb935bd06a6c57736281509e8693
+res://game/induction/yard/Tread.res	1032	2400	516	1124	1	2400	2400	1	0	no	d92d265b985584b3034c02b24eac1da4b055b0301f8583263d11ffdde81fd8ad
+res://game/induction/yard/Turbine.res	1054	5199	588	3900	1	5199	5199	1	0	no	cc2f568527fc864dc00ad2e8015a6e7f91480478d34c1d6d1314209653fdeb22
+res://game/induction/yard/Valve.res	1577	3621	844	2892	1	3621	3621	1	0	no	0d9f6ab37176ad19f6e5a85c8354b5931f9bbc6bba94172c7b19677d48587011

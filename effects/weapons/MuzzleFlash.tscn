@@ -1,0 +1,49 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://effects/weapons/muzzle_flash.gd" id="1_script"]
+[ext_resource type="Shader" path="res://effects/weapons/shaders/muzzle_flash.gdshader" id="2_shader"]
+[ext_resource type="ArrayMesh" path="res://effects/weapons/meshes/flame_tongue.res" id="3_tongue"]
+[ext_resource type="Shader" path="res://effects/weapons/shaders/spanwatch_glint.gdshader" id="4_glint"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_core"]
+
+[sub_resource type="ShaderMaterial" id="FieldGlint"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("4_glint")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_core"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("2_shader")
+shader_parameter/part = 0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tongue"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("2_shader")
+shader_parameter/part = 1
+shader_parameter/pixels = 12.0
+
+[node name="MuzzleFlash" type="Node3D"]
+script = ExtResource("1_script")
+field_glint = SubResource("FieldGlint")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 2.0
+mesh = SubResource("QuadMesh_core")
+material_override = SubResource("ShaderMaterial_core")
+
+[node name="Tongue" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+extra_cull_margin = 1.0
+mesh = ExtResource("3_tongue")
+material_override = SubResource("ShaderMaterial_tongue")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.15)
+light_color = Color(1, 0.72, 0.38, 1)
+light_energy = 0.0
+omni_range = 4.5
+omni_attenuation = 1.6

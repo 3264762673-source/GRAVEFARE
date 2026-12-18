@@ -1,0 +1,22 @@
+[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/v2_reliquary/library/riverbed/pebble-color.jpg" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/v2_reliquary/library/riverbed/pebble-normal.jpg" id="2_normal"]
+[ext_resource type="Texture2D" path="res://assets/v2_reliquary/library/riverbed/pebble-rough.jpg" id="3_rough"]
+
+; Silted pebble bed under the water-vault pool (Poly Haven dry river pebbles, CC0, material library
+; "modified use"): darkened and wet (low roughness), 2 m per texture, world triplanar.
+[resource]
+albedo_color = Color(0.42, 0.44, 0.44, 1)
+albedo_texture = ExtResource("1_albedo")
+roughness = 0.55
+roughness_texture = ExtResource("3_rough")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 0.9
+normal_texture = ExtResource("2_normal")
+metallic_specular = 0.6
+texture_filter = 5
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true

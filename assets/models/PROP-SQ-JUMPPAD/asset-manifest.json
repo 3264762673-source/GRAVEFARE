@@ -1,0 +1,234 @@
+{
+  "asset_id": "PROP-SQ-JUMPPAD",
+  "asset_kind": "prop",
+  "source": "generated",
+  "status": "needs_review",
+  "visual_review": "not_run",
+  "local_path": "PROP-SQ-JUMPPAD.glb",
+  "project_format": "glb",
+  "sha256": "df90daa4bf9551ce2e580f8dd710378de8c5e229d907cc6f23a96210720ce55d",
+  "source_sha256": "df90daa4bf9551ce2e580f8dd710378de8c5e229d907cc6f23a96210720ce55d",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "needs_review",
+    "path": "/Users/kl/Documents/类似doom/assets/models/PROP-SQ-JUMPPAD/PROP-SQ-JUMPPAD.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "df90daa4bf9551ce2e580f8dd710378de8c5e229d907cc6f23a96210720ce55d",
+    "visual_review": "not_run",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 1.1,
+        "queued_s": 16.88,
+        "run_id": "20261124-134956-asset-789b",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-134956-asset-789b",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.2/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-134956-asset-789b/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/PROP-SQ-JUMPPAD/PROP-SQ-JUMPPAD.glb",
+    "godot_report": {
+      "asset_sha256": "df90daa4bf9551ce2e580f8dd710378de8c5e229d907cc6f23a96210720ce55d",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-134956-asset-789b/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 0,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/PROP-SQ-JUMPPAD/PROP-SQ-JUMPPAD.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "PROP-SQ-JUMPPAD.glb",
+  "candidate_sha256": "df90daa4bf9551ce2e580f8dd710378de8c5e229d907cc6f23a96210720ce55d",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": null,
+  "stages": [
+    {
+      "name": "validate",
+      "status": "pending_review",
+      "machine_validation": "passed"
+    }
+  ],
+  "assets_id": "2b296fd8-0ca9-5d6f-ab59-8dd26759f437",
+  "revision_id": "68d76c64-67d3-4703-a641-3a0ef6c62e69",
+  "artifact_fingerprint": "df90daa4bf9551ce2e580f8dd710378de8c5e229d907cc6f23a96210720ce55d",
+  "asset_origin": "generated",
+  "operation_id": "1664b15a-c763-47a3-80a0-708860e528f2",
+  "lifecycle_state": "pending_review",
+  "state_version": 4,
+  "source_receipt": {
+    "artifact_fingerprint": "df90daa4bf9551ce2e580f8dd710378de8c5e229d907cc6f23a96210720ce55d",
+    "source_sha256": "df90daa4bf9551ce2e580f8dd710378de8c5e229d907cc6f23a96210720ce55d"
+  },
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      2.0,
+      null,
+      2.0
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "passed",
+    "actual_size_m": [
+      0.949707984924316,
+      0.20507800579071,
+      0.942871987819672
+    ],
+    "axes": [
+      {
+        "axis": "x",
+        "target_m": 2.0,
+        "actual_m": 0.949707984924316,
+        "deviation_ratio": 0.525146007537842
+      },
+      {
+        "axis": "z",
+        "target_m": 2.0,
+        "actual_m": 0.942871987819672,
+        "deviation_ratio": 0.528564006090164
+      }
+    ],
+    "suggested_uniform_scale": 2.1135446028367784,
+    "reason": "uniform_scale_is_advisory"
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.474853992462158,
+        -0.102294996380806,
+        -0.471435993909836
+      ],
+      "size_m": [
+        0.949707984924316,
+        0.20507800579071,
+        0.942871987819672
+      ]
+    },
+    "size_m": [
+      0.949707984924316,
+      0.20507800579071,
+      0.942871987819672
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      0.0,
+      0.000244006514549255,
+      0.0
+    ],
+    "origin_to_bottom_center_m": [
+      0.0,
+      -0.102294996380806,
+      0.0
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/PROP-SQ-JUMPPAD/PROP-SQ-JUMPPAD.glb": "df90daa4bf9551ce2e580f8dd710378de8c5e229d907cc6f23a96210720ce55d",
+      "res://assets/models/PROP-SQ-JUMPPAD/PROP-SQ-JUMPPAD.glb.import": "62d5d87ec7d0ffd974f06fc7e2b634026ae27ec2f66d11f9a679318ba9556d07",
+      "res://assets/models/PROP-SQ-JUMPPAD/PROP-SQ-JUMPPAD_0.jpg": "f150135a358a29b0dfd420020ca9f6d0769284e8ef572292e8a750787a4362a4",
+      "res://assets/models/PROP-SQ-JUMPPAD/PROP-SQ-JUMPPAD_0.jpg.import": "6a3f48b621b5ff7f8a1fdacfb877feb3da6627283b0178c36a598a751e1eb2c1"
+    },
+    "asset_sha256": "df90daa4bf9551ce2e580f8dd710378de8c5e229d907cc6f23a96210720ce55d",
+    "resource_path": "res://assets/models/PROP-SQ-JUMPPAD/PROP-SQ-JUMPPAD.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": []
+  },
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "df90daa4bf9551ce2e580f8dd710378de8c5e229d907cc6f23a96210720ce55d",
+      "evidence": "PROP-SQ-JUMPPAD.lineage.technical-review.json",
+      "evidence_sha256": "2d698471e9bce1b13192a856a1383d89863dbf5ee3bdf1684cfd920a1c0846fe",
+      "reason": ""
+    }
+  },
+  "remaining_work": []
+}

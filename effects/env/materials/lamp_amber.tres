@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://effects/env/shaders/neon.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "LAMP_AMBER"
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/color = Color(1.0, 0.6, 0.2, 1)
+shader_parameter/energy = 1.9
+shader_parameter/core_white = 0.35
+shader_parameter/breathe_amount = 0.06
+shader_parameter/flicker_rate = 0.03
+shader_parameter/flicker_floor = 0.45

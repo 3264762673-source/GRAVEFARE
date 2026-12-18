@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/grey_blast/grey_blast.gd" id="1_pool"]
+[ext_resource type="PackedScene" path="res://effects/grey_blast/Jet.tscn" id="2_jet"]
+[ext_resource type="Shader" path="res://effects/grey_blast/vent.gdshader" id="3_steam"]
+[ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="4_eddy"]
+[ext_resource type="ArrayMesh" path="res://effects/grey_blast/Low.res" id="5_low"]
+[ext_resource type="Shader" path="res://effects/grey_blast/brine.gdshader" id="6_brine"]
+[ext_resource type="Shader" path="res://effects/weapons/shaders/spanwatch_glint.gdshader" id="7_glint"]
+[ext_resource type="Shader" path="res://effects/arsenal/beam.gdshader" id="8_trace"]
+
+[sub_resource type="ShaderMaterial" id="Lens"]
+render_priority = 1
+shader = ExtResource("7_glint")
+
+[sub_resource type="ShaderMaterial" id="Filament"]
+shader = ExtResource("8_trace")
+shader_parameter/field_strength = 1.0
+
+[sub_resource type="BoxMesh" id="Section"]
+
+[sub_resource type="ShaderMaterial" id="Warm"]
+shader = ExtResource("3_steam")
+shader_parameter/convection = ExtResource("4_eddy")
+shader_parameter/burst = Vector4(0.055, 1.0, 0.35, 30)
+
+[sub_resource type="ShaderMaterial" id="Salt"]
+shader = ExtResource("6_brine")
+shader_parameter/convection = ExtResource("4_eddy")
+
+[sub_resource type="QuadMesh" id="Mark"]
+
+[sub_resource type="MultiMesh" id="Print"]
+transform_format = 1
+use_custom_data = true
+instance_count = 1
+mesh = SubResource("Mark")
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0.38, 1, 0, 0)
+
+[node name="GreyBlast" type="Node3D"]
+script = ExtResource("1_pool")
+
+[node name="First" parent="." instance=ExtResource("2_jet")]
+
+[node name="Second" parent="." instance=ExtResource("2_jet")]
+
+[node name="Third" parent="." instance=ExtResource("2_jet")]
+
+[node name="Proof" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("5_low")
+material_override = SubResource("Warm")
+
+[node name="ProofCinder" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("5_low")
+
+[node name="ProofSalt" type="MultiMeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+multimesh = SubResource("Print")
+material_override = SubResource("Salt")
+
+[node name="ProofGlint" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("Mark")
+material_override = SubResource("Lens")
+
+[node name="ProofTrace" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("Section")
+material_override = SubResource("Filament")

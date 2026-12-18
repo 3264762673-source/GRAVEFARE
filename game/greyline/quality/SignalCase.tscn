@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/SignalBox.tres" id="1_body"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/SignalLid.tres" id="2_lid"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/fittings/Livery.tres" id="3_finish"]
+
+[node name="SignalCase" type="Node3D"]
+
+[node name="Casting" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = ExtResource("3_finish")
+mesh = ExtResource("1_body")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = ExtResource("3_finish")
+mesh = ExtResource("2_lid")

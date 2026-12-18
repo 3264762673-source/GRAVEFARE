@@ -1,0 +1,233 @@
+{
+  "asset_id": "WPN-SQ-KUNAI",
+  "asset_kind": "prop",
+  "source": "generated",
+  "status": "validated",
+  "visual_review": "passed",
+  "local_path": "WPN-SQ-KUNAI.glb",
+  "project_format": "glb",
+  "sha256": "4f1623b8494a8efd0aae76ae1e238bc70602d358d0898ed7bc4d710beb429062",
+  "source_sha256": "4f1623b8494a8efd0aae76ae1e238bc70602d358d0898ed7bc4d710beb429062",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "validated",
+    "path": "/Users/kl/Documents/类似doom/assets/models/WPN-SQ-KUNAI/WPN-SQ-KUNAI.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "4f1623b8494a8efd0aae76ae1e238bc70602d358d0898ed7bc4d710beb429062",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.95,
+        "queued_s": 9.95,
+        "run_id": "20261124-051016-asset-4b67",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-051016-asset-4b67",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.1/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-051016-asset-4b67/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/WPN-SQ-KUNAI/WPN-SQ-KUNAI.glb",
+    "godot_report": {
+      "asset_sha256": "4f1623b8494a8efd0aae76ae1e238bc70602d358d0898ed7bc4d710beb429062",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-051016-asset-4b67/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 0,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/WPN-SQ-KUNAI/WPN-SQ-KUNAI.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "WPN-SQ-KUNAI.glb",
+  "candidate_sha256": "4f1623b8494a8efd0aae76ae1e238bc70602d358d0898ed7bc4d710beb429062",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": null,
+  "stages": [
+    {
+      "name": "validate",
+      "status": "validated",
+      "machine_validation": "passed"
+    }
+  ],
+  "assets_id": "5ab6a7ce-5ba1-55ef-bd20-380bb4c2a465",
+  "revision_id": "5e36e9db-5441-477f-a772-10a6b0ea0e03",
+  "artifact_fingerprint": "4f1623b8494a8efd0aae76ae1e238bc70602d358d0898ed7bc4d710beb429062",
+  "asset_origin": "generated",
+  "operation_id": "b99f767f-14d4-4a2a-9e4c-a95cc711cd6e",
+  "lifecycle_state": "pending_review",
+  "state_version": 3,
+  "source_receipt": {
+    "artifact_fingerprint": "4f1623b8494a8efd0aae76ae1e238bc70602d358d0898ed7bc4d710beb429062",
+    "source_sha256": "4f1623b8494a8efd0aae76ae1e238bc70602d358d0898ed7bc4d710beb429062"
+  },
+  "size_policy_validation": {
+    "mode": "reference",
+    "target_size_m": [
+      null,
+      0.3,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "reported",
+    "actual_size_m": [
+      0.215332001447678,
+      0.952636003494263,
+      0.0756839960813522
+    ],
+    "axes": [
+      {
+        "axis": "y",
+        "target_m": 0.3,
+        "actual_m": 0.952636003494263,
+        "deviation_ratio": 2.1754533449808773
+      }
+    ]
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.107666000723839,
+        -0.476318001747131,
+        -0.0397950001060963
+      ],
+      "size_m": [
+        0.215332001447678,
+        0.952636003494263,
+        0.0756840035319328
+      ]
+    },
+    "size_m": [
+      0.215332001447678,
+      0.952636003494263,
+      0.0756840035319328
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      0.0,
+      0.0,
+      -0.00195299834012985
+    ],
+    "origin_to_bottom_center_m": [
+      0.0,
+      -0.476318001747131,
+      -0.00195299834012985
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/WPN-SQ-KUNAI/WPN-SQ-KUNAI.glb": "4f1623b8494a8efd0aae76ae1e238bc70602d358d0898ed7bc4d710beb429062",
+      "res://assets/models/WPN-SQ-KUNAI/WPN-SQ-KUNAI.glb.import": "0aef97f96fd482380f88a9386e3822424c94f5776d104b9659e90442ef5d8180",
+      "res://assets/models/WPN-SQ-KUNAI/WPN-SQ-KUNAI_0.jpg": "b08e02065f7f70b81867f7c4e38350a5637b531263dc2f859ff8529f6a8df18d",
+      "res://assets/models/WPN-SQ-KUNAI/WPN-SQ-KUNAI_0.jpg.import": "e0d25857e3c4873853a3bdcc083e27e2973bef951da05bee96eeae2bb677e904"
+    },
+    "asset_sha256": "4f1623b8494a8efd0aae76ae1e238bc70602d358d0898ed7bc4d710beb429062",
+    "resource_path": "res://assets/models/WPN-SQ-KUNAI/WPN-SQ-KUNAI.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": []
+  },
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "4f1623b8494a8efd0aae76ae1e238bc70602d358d0898ed7bc4d710beb429062",
+      "evidence": "WPN-SQ-KUNAI.lineage.technical-review.json",
+      "evidence_sha256": "35349225cf67b2336432502f12ad54b8032378151d280be7dda5996939e1efec",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "4f1623b8494a8efd0aae76ae1e238bc70602d358d0898ed7bc4d710beb429062",
+      "evidence": "../../../docs/execution/SQ-ART-HEROES/shots/pid26065_005_WPN-SQ-KUNAI_4f1623b8_26065_1309915_positive_z.png",
+      "evidence_sha256": "46906c6ac4c4ce66458eb1ecf41fd12235ab6f20ef02177472b8751c9c28042c",
+      "reason": "front/back capture matches the hero sheet weapon: silhouette, color regions and functional parts readable"
+    }
+  },
+  "remaining_work": []
+}

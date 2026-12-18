@@ -1,0 +1,665 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://game/squad/maps/map01_neon/materials/m01_tower.tres" id="1_0b477"]
+[ext_resource type="Script" path="res://game/squad/maps/common/drift.gd" id="2_6it0u"]
+[ext_resource type="Material" path="res://game/squad/maps/map01_neon/materials/m01_neon_pink.tres" id="3_d2kd3"]
+[ext_resource type="Material" path="res://game/squad/maps/map01_neon/materials/m01_neon_cyan.tres" id="4_bvbia"]
+[ext_resource type="Material" path="res://game/squad/maps/map01_neon/materials/m01_neon_green.tres" id="5_ruphm"]
+[ext_resource type="Material" path="res://game/squad/maps/map01_neon/materials/m01_data_fall.tres" id="6_11ith"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far0_top.res" id="7_vai4j"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far0_cliff.res" id="8_ixdha"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far1_top.res" id="9_el4sm"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far1_cliff.res" id="10_i5to6"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far2_top.res" id="11_xic74"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far2_cliff.res" id="12_ga2yf"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far3_top.res" id="13_e7wsy"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far3_cliff.res" id="14_jpfqp"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far4_top.res" id="15_4daw3"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far4_cliff.res" id="16_j3ebi"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far5_top.res" id="17_lti55"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far5_cliff.res" id="18_mpyg0"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far6_top.res" id="19_wdr12"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map01_neon/chunks/meshes/far6_cliff.res" id="20_p04cn"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_7btx5"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_7q0on"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_0w48x"]
+size = Vector2(16.224184, 140)
+
+[sub_resource type="QuadMesh" id="QuadMesh_6ihdc"]
+size = Vector2(20.130116, 140)
+
+[sub_resource type="QuadMesh" id="QuadMesh_hj0vw"]
+size = Vector2(15.404282, 140)
+
+[sub_resource type="QuadMesh" id="QuadMesh_g0n6o"]
+size = Vector2(22.57388, 140)
+
+[sub_resource type="QuadMesh" id="QuadMesh_6lxre"]
+size = Vector2(22.10046, 140)
+
+[sub_resource type="QuadMesh" id="QuadMesh_0qctx"]
+size = Vector2(14.773983, 140)
+
+[node name="Background" type="Node3D" unique_id=965693964]
+
+[node name="CityTowers" type="Node3D" parent="." unique_id=1559107376]
+
+[node name="Tower_01" type="MeshInstance3D" parent="CityTowers" unique_id=286889611 groups=["scene_surface"]]
+transform = Transform3D(-9.60294, 0, 21.853086, 0, 223.08105, 0, -22.786001, 0, -9.209771, 297.64285, 6.54053, -4.216092)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_02" type="MeshInstance3D" parent="CityTowers" unique_id=998857394 groups=["scene_surface"]]
+transform = Transform3D(-3.1078665, 0, 34.094193, 0, 198.99818, 0, -28.06846, 0, -3.7750626, 269.30383, -5.500908, 59.447693)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_03" type="MeshInstance3D" parent="CityTowers" unique_id=462441143 groups=["scene_surface"]]
+transform = Transform3D(-12.977308, 0, 7.3098, 0, 126.39883, 0, -6.9503837, 0, -13.648388, 291.53268, -41.800587, 126.921616)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_04" type="MeshInstance3D" parent="CityTowers" unique_id=116642931 groups=["scene_surface"]]
+transform = Transform3D(20.06754, 0, 5.4580193, 0, 125.529854, 0, -7.6115775, 0, 14.3897915, 268.80353, -42.235073, 170.1194)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_05" type="MeshInstance3D" parent="CityTowers" unique_id=2057008830 groups=["scene_surface"]]
+transform = Transform3D(9.742517, 0, 11.042789, 0, 163.26843, 0, -10.122012, 0, 10.628773, 191.54887, -23.365784, 180.2684)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_06" type="MeshInstance3D" parent="CityTowers" unique_id=434755644 groups=["scene_surface"]]
+transform = Transform3D(-17.137222, 0, 21.756174, 0, 246.12143, 0, -20.560051, 0, -18.134216, 172.99039, 18.060719, 219.95866)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_07" type="MeshInstance3D" parent="CityTowers" unique_id=1828976878 groups=["scene_surface"]]
+transform = Transform3D(2.5913405, 0, 19.299006, 0, 209.05908, 0, -16.700247, 0, 2.994584, 164.44388, -0.47045898, 293.54596)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_08" type="MeshInstance3D" parent="CityTowers" unique_id=334579421 groups=["scene_surface"]]
+transform = Transform3D(0.3081397, 0, 28.324919, 0, 185.40077, 0, -28.319126, 0, 0.30820274, 94.26613, -12.299614, 331.83234)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_09" type="MeshInstance3D" parent="CityTowers" unique_id=2039820952 groups=["scene_surface"]]
+transform = Transform3D(3.052755, 0, 17.83195, 0, 209.49881, 0, -17.954565, 0, 3.0319073, 43.09425, -0.2505951, 327.09616)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_10" type="MeshInstance3D" parent="CityTowers" unique_id=1018799418 groups=["scene_surface"]]
+transform = Transform3D(11.856808, 0, 6.910343, 0, 202.41269, 0, -8.029723, 0, 10.203915, -19.781363, -3.7936554, 333.79807)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_11" type="MeshInstance3D" parent="CityTowers" unique_id=669911772 groups=["scene_surface"]]
+transform = Transform3D(-10.0392275, 0, 15.784215, 0, 261.53784, 0, -15.211535, 0, -10.417182, -63.83541, 25.768915, 252.56155)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_12" type="MeshInstance3D" parent="CityTowers" unique_id=1866069662 groups=["scene_surface"]]
+transform = Transform3D(11.746147, 0, 9.832776, 0, 177.87857, 0, -7.856262, 0, 14.701295, -127.36754, -16.06071, 283.96368)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_13" type="MeshInstance3D" parent="CityTowers" unique_id=1941072331 groups=["scene_surface"]]
+transform = Transform3D(20.352388, 0, 0.7685016, 0, 214.35797, 0, -1.0078259, 0, 15.519391, -187.03976, 2.1789856, 275.15143)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_14" type="MeshInstance3D" parent="CityTowers" unique_id=739242122 groups=["scene_surface"]]
+transform = Transform3D(-3.701168, 0, 25.463427, 0, 122.98424, 0, -22.566593, 0, -4.17628, -227.42828, -43.50788, 227.67152)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_15" type="MeshInstance3D" parent="CityTowers" unique_id=721620440 groups=["scene_surface"]]
+transform = Transform3D(18.069052, 0, 26.886549, 0, 122.970184, 0, -21.029222, 0, 23.101875, -227.90942, -43.514908, 154.10764)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_16" type="MeshInstance3D" parent="CityTowers" unique_id=2086935953 groups=["scene_surface"]]
+transform = Transform3D(12.007183, 0, 21.396847, 0, 194.73198, 0, -16.604315, 0, 15.472838, -295.43665, -7.6340094, 96.5908)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_17" type="MeshInstance3D" parent="CityTowers" unique_id=978410583 groups=["scene_surface"]]
+transform = Transform3D(20.186153, 0, 8.188698, 0, 204.2319, 0, -9.753927, 0, 16.946846, -324.3741, -2.8840485, 43.15451)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_18" type="MeshInstance3D" parent="CityTowers" unique_id=1878412284 groups=["scene_surface"]]
+transform = Transform3D(-23.270338, 0, 8.520381, 0, 157.54083, 0, -12.083475, 0, -16.408537, -307.89078, -26.229584, 6.4770617)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_19" type="MeshInstance3D" parent="CityTowers" unique_id=310767831 groups=["scene_surface"]]
+transform = Transform3D(10.128583, 0, 7.9440885, 0, 165.84137, 0, -10.999481, 0, 7.315105, -301.53473, -22.079315, -55.016335)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_20" type="MeshInstance3D" parent="CityTowers" unique_id=1844866958 groups=["scene_surface"]]
+transform = Transform3D(-21.778467, 0, 12.930506, 0, 145.70248, 0, -11.850141, 0, -23.763987, -316.09457, -32.148758, -134.24496)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_21" type="MeshInstance3D" parent="CityTowers" unique_id=1546817123 groups=["scene_surface"]]
+transform = Transform3D(4.8790503, 0, 18.34753, 0, 144.7895, 0, -19.746054, 0, 4.533489, -286.1955, -32.60525, -193.14182)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_22" type="MeshInstance3D" parent="CityTowers" unique_id=1641335544 groups=["scene_surface"]]
+transform = Transform3D(-5.430347, 0, 17.92426, 0, 158.20572, 0, -22.743034, 0, -4.2797694, -233.03204, -25.897137, -207.93288)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_23" type="MeshInstance3D" parent="CityTowers" unique_id=1753350383 groups=["scene_surface"]]
+transform = Transform3D(-15.187306, 0, 22.826511, 0, 138.08943, 0, -23.133987, 0, -14.985451, -160.20265, -35.955284, -212.97398)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_24" type="MeshInstance3D" parent="CityTowers" unique_id=2128537131 groups=["scene_surface"]]
+transform = Transform3D(-18.207047, 0, 4.165653, 0, 131.47403, 0, -4.2031913, 0, -18.044441, -126.69183, -39.26298, -254.08624)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_25" type="MeshInstance3D" parent="CityTowers" unique_id=1392673836 groups=["scene_surface"]]
+transform = Transform3D(14.55945, 0, 4.0227942, 0, 217.97456, 0, -3.970507, 0, 14.751183, -88.64598, 3.9872818, -261.3351)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_26" type="MeshInstance3D" parent="CityTowers" unique_id=874983530 groups=["scene_surface"]]
+transform = Transform3D(15.193434, 0, 6.449996, 0, 143.96327, 0, -5.4051127, 0, 18.130535, -13.666372, -33.018364, -324.69308)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_27" type="MeshInstance3D" parent="CityTowers" unique_id=1286071940 groups=["scene_surface"]]
+transform = Transform3D(8.857697, 0, 12.127714, 0, 143.15146, 0, -11.79411, 0, 9.108242, 40.87919, -33.42427, -270.43005)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_28" type="MeshInstance3D" parent="CityTowers" unique_id=1959635554 groups=["scene_surface"]]
+transform = Transform3D(-10.223062, 0, 29.174664, 0, 128.79723, 0, -23.256912, 0, -12.824332, 90.00222, -40.601387, -282.5292)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_29" type="MeshInstance3D" parent="CityTowers" unique_id=217476248 groups=["scene_surface"]]
+transform = Transform3D(-21.40035, 0, 12.164352, 0, 140.98022, 0, -9.96969, 0, -26.111286, 139.61214, -34.509884, -289.5265)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_30" type="MeshInstance3D" parent="CityTowers" unique_id=2124272144 groups=["scene_surface"]]
+transform = Transform3D(-5.606393, 0, 19.510569, 0, 158.11563, 0, -21.56843, 0, -5.071482, 163.33334, -25.942188, -217.32866)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_31" type="MeshInstance3D" parent="CityTowers" unique_id=85917475 groups=["scene_surface"]]
+transform = Transform3D(-13.138243, 0, 17.881453, 0, 158.23239, 0, -17.749664, 0, -13.235792, 242.931, -25.883804, -243.13939)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_32" type="MeshInstance3D" parent="CityTowers" unique_id=410258608 groups=["scene_surface"]]
+transform = Transform3D(-24.404154, 0, 9.425934, 0, 135.02997, 0, -10.0730505, 0, -22.836372, 227.0598, -37.485016, -134.67767)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_33" type="MeshInstance3D" parent="CityTowers" unique_id=1672242779 groups=["scene_surface"]]
+transform = Transform3D(-11.544742, 0, 14.941198, 0, 197.08984, 0, -12.374914, 0, -13.938868, 313.0646, -6.455082, -100.63701)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="Tower_34" type="MeshInstance3D" parent="CityTowers" unique_id=1570008890 groups=["scene_surface"]]
+transform = Transform3D(22.950449, 0, 6.8812923, 0, 149.21828, 0, -6.532036, 0, 24.17757, 342.74173, -30.390862, -69.47181)
+material_override = ExtResource("1_0b477")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7btx5")
+
+[node name="DataCubes" type="Node3D" parent="." unique_id=59515147]
+script = ExtResource("2_6it0u")
+
+[node name="Cube_01" type="MeshInstance3D" parent="DataCubes" unique_id=1293112156 groups=["scene_surface_exempt"]]
+transform = Transform3D(1.5231963, -0.18932082, -0.72726554, -0.7465949, -0.5687831, -1.4156153, -0.085752994, 1.5891911, -0.59329844, 102.21923, 16.832813, -17.688755)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_02" type="MeshInstance3D" parent="DataCubes" unique_id=1892701408 groups=["scene_surface_exempt"]]
+transform = Transform3D(-1.3107889, -3.7195156, 0.3314656, 3.1297581, -1.2858882, -2.052788, 2.036978, -0.41776642, 3.367347, 109.121574, 47.8544, 2.7658474)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_03" type="MeshInstance3D" parent="DataCubes" unique_id=1669901570 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.8772608, 1.9350424, -0.059298422, -0.18610497, 0.019491458, -2.117186, -1.9269847, 0.8790465, 0.17747864, 106.65743, 13.156051, -91.407036)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_04" type="MeshInstance3D" parent="DataCubes" unique_id=308527067 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.21410118, -0.1094243, -3.2883441, -2.665981, 1.9253799, -0.23764941, 1.9281404, 2.6743147, 0.036547918, 88.23886, 23.182686, -49.001328)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_05" type="MeshInstance3D" parent="DataCubes" unique_id=1184426640 groups=["scene_surface_exempt"]]
+transform = Transform3D(-1.147094, 1.1368355, 0.35584167, 0.28942093, 0.74517375, -1.4476858, -1.1555316, -0.9418939, -0.71583873, 77.71244, 35.746094, 116.91442)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_06" type="MeshInstance3D" parent="DataCubes" unique_id=923517273 groups=["scene_surface_exempt"]]
+transform = Transform3D(1.245279, 0.22033128, 0.2531403, 0.22359675, 0.18073289, -1.2572533, -0.2502606, 1.2578295, 0.13630804, 124.60432, 26.12153, 113.64807)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_07" type="MeshInstance3D" parent="DataCubes" unique_id=1432261180 groups=["scene_surface_exempt"]]
+transform = Transform3D(2.703982, 0.08619304, -3.0623524, -2.8799303, -1.3213775, -2.5800993, -1.0447166, 3.8656802, -0.8136556, -131.49681, 48.81437, -18.483805)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_08" type="MeshInstance3D" parent="DataCubes" unique_id=2141600212 groups=["scene_surface_exempt"]]
+transform = Transform3D(2.2781267, 4.0507174, -0.90339595, -1.3639927, -0.24253774, -4.52714, -3.9196885, 2.43868, 1.0503219, -36.822483, 42.75844, 112.34549)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_09" type="MeshInstance3D" parent="DataCubes" unique_id=1562870898 groups=["scene_surface_exempt"]]
+transform = Transform3D(1.162554, -0.97104686, -2.6674726, -1.6930836, 2.0765076, -1.4938064, 2.2785542, 2.038396, 0.25101075, -76.9104, 35.902218, -78.923)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_10" type="MeshInstance3D" parent="DataCubes" unique_id=1336573851 groups=["scene_surface_exempt"]]
+transform = Transform3D(1.1709169, 1.073686, 0.1604576, 0.32976153, -0.12691355, -1.5571593, -1.034314, 1.1750259, -0.3148064, 75.64981, 32.316814, 34.760048)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_11" type="MeshInstance3D" parent="DataCubes" unique_id=1270732938 groups=["scene_surface_exempt"]]
+transform = Transform3D(2.9919577, 0.79221016, 1.8999294, 1.5700203, 1.2896229, -3.0101576, -1.3313022, 3.3012748, 0.7199718, -57.24924, 49.654408, -61.567368)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_12" type="MeshInstance3D" parent="DataCubes" unique_id=404240281 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.80716753, -3.159512, -0.22408731, -2.7062, -0.56772983, -1.7431049, 1.6459688, 0.6159687, -2.7560153, 134.891, 45.073803, 77.74986)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_13" type="MeshInstance3D" parent="DataCubes" unique_id=1593672513 groups=["scene_surface_exempt"]]
+transform = Transform3D(-2.8684077, -0.7952642, 0.20948444, 0.54833513, -2.4159212, -1.6633534, 0.61290884, -1.5604395, 2.4684942, 141.06065, 14.12772, -37.392548)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_14" type="MeshInstance3D" parent="DataCubes" unique_id=1433403920 groups=["scene_surface_exempt"]]
+transform = Transform3D(-1.0574974, 1.2372955, 0.05784415, 0.9441945, 0.85445684, -1.0153557, -0.8017125, -0.6257397, -1.272106, 62.706043, 30.820559, -99.0671)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_15" type="MeshInstance3D" parent="DataCubes" unique_id=819147992 groups=["scene_surface_exempt"]]
+transform = Transform3D(-3.213638, -2.30331, 1.7553158, 0.092599615, -2.7024922, -3.3766553, 2.894442, -2.4708579, 2.0569165, -91.22553, 44.98349, 61.97556)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_16" type="MeshInstance3D" parent="DataCubes" unique_id=508724974 groups=["scene_surface_exempt"]]
+transform = Transform3D(-1.8229536, 2.3056102, 1.1518216, 0.36708516, 1.6287091, -2.679225, -2.5510352, -1.4132088, -1.2086158, 12.805256, 18.526333, -139.04974)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_17" type="MeshInstance3D" parent="DataCubes" unique_id=1795085709 groups=["scene_surface_exempt"]]
+transform = Transform3D(1.7707559, -0.0944107, -1.62818, -0.04618941, 2.399472, -0.18936852, 1.6302608, 0.1705301, 1.7631305, 25.322649, 36.561474, -118.52397)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_18" type="MeshInstance3D" parent="DataCubes" unique_id=969958094 groups=["scene_surface_exempt"]]
+transform = Transform3D(2.2170494, -1.8133961, -0.9281274, -0.6038107, 0.72514385, -2.8591456, 1.9455689, 2.2914834, 0.1702955, -93.91621, 25.432236, -24.30798)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_19" type="MeshInstance3D" parent="DataCubes" unique_id=904079365 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.03307319, -0.02711368, -2.073605, -1.8648901, 0.9067095, -0.041600052, 0.90706056, 1.8651569, -0.009920829, 111.34404, 21.227753, -37.166294)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_20" type="MeshInstance3D" parent="DataCubes" unique_id=1566181262 groups=["scene_surface_exempt"]]
+transform = Transform3D(3.1642377, -2.7192628, -0.7564688, -0.28695348, 0.8206011, -4.1500974, 2.8078985, 3.1482155, 0.42834964, -81.53144, 15.938604, 101.17627)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_21" type="MeshInstance3D" parent="DataCubes" unique_id=1051366646 groups=["scene_surface_exempt"]]
+transform = Transform3D(2.218953, -0.47068456, 1.8340265, 0.72527295, -2.3986697, -1.4930881, 1.7490503, 1.5917879, -1.7076252, -82.46967, 35.43257, -125.95572)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_22" type="MeshInstance3D" parent="DataCubes" unique_id=1010754379 groups=["scene_surface_exempt"]]
+transform = Transform3D(1.6710525, 2.4123147, 0.40011993, 2.315768, -1.405599, -1.1971982, -0.7852234, 0.98833364, -2.6792526, 39.957253, 28.515804, -56.104046)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_23" type="MeshInstance3D" parent="DataCubes" unique_id=952823825 groups=["scene_surface_exempt"]]
+transform = Transform3D(2.345732, 1.2374867, 2.601072, 2.4078755, 0.9985721, -2.6465821, -1.5808494, 3.3572142, -0.17156768, 1.7744241, 45.037266, 76.18813)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_24" type="MeshInstance3D" parent="DataCubes" unique_id=835392666 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.64894354, 0.079313494, -1.1283801, -0.3912004, 1.2363477, -0.13808104, 1.0613644, 0.407202, 0.63902426, -53.36391, 41.112114, 108.56391)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_25" type="MeshInstance3D" parent="DataCubes" unique_id=934591461 groups=["scene_surface_exempt"]]
+transform = Transform3D(-1.9694792, -1.8238587, 1.5984715, 0.7982173, -2.431935, -1.7913572, 2.29007, -0.7208683, 1.9990866, 43.21062, 14.03502, -104.66162)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_26" type="MeshInstance3D" parent="DataCubes" unique_id=1187032854 groups=["scene_surface_exempt"]]
+transform = Transform3D(1.6713746, 2.8737168, -0.098452315, -0.17172836, -0.013911553, -3.321408, -2.8702698, 1.6742139, 0.14139059, 152.93979, 25.614944, 32.53222)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_27" type="MeshInstance3D" parent="DataCubes" unique_id=1364718406 groups=["scene_surface_exempt"]]
+transform = Transform3D(2.1450415, -1.5778943, 0.36750272, 0.045651004, -0.55065465, -2.6307237, 1.6194828, 2.1054788, -0.41260916, -102.05057, 30.49554, -62.16669)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_28" type="MeshInstance3D" parent="DataCubes" unique_id=888128153 groups=["scene_surface_exempt"]]
+transform = Transform3D(1.9109786, 3.0869868, -3.2100468, -2.5865288, -2.0742712, -3.5345433, -3.625432, 3.1070304, 0.8296574, -117.40802, 25.188549, 95.1877)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_29" type="MeshInstance3D" parent="DataCubes" unique_id=351357263 groups=["scene_surface_exempt"]]
+transform = Transform3D(3.736481, -1.7679518, 0.8181907, 1.9467204, 3.3219879, -1.7120324, 0.07327564, 1.8960806, 3.7624311, 53.46867, 42.428196, -29.851929)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_30" type="MeshInstance3D" parent="DataCubes" unique_id=758438459 groups=["scene_surface_exempt"]]
+transform = Transform3D(3.1448376, -1.4708728, 0.27067578, 0.67358464, 0.8302909, -3.314157, 1.3352962, 3.0453057, 1.0343277, -125.21507, 14.091277, 94.84103)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_31" type="MeshInstance3D" parent="DataCubes" unique_id=427536792 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.9565952, -1.77902, -3.8593953, -3.4284182, 2.0145082, -1.7783767, 2.511134, 3.4280846, -0.9577905, 152.71614, 10.0468445, 13.232224)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_32" type="MeshInstance3D" parent="DataCubes" unique_id=637759514 groups=["scene_surface_exempt"]]
+transform = Transform3D(1.3003781, -1.5606397, 2.9699097, 2.622352, -1.5139467, -1.943754, 2.0926611, 2.8669343, 0.59025395, 108.10522, 29.032167, 128.8624)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_33" type="MeshInstance3D" parent="DataCubes" unique_id=1895087671 groups=["scene_surface_exempt"]]
+transform = Transform3D(3.7054865, 2.388783, 2.0821433, 1.9329346, 0.8347522, -4.3976345, -2.5110495, 4.1676297, -0.31261262, 27.88472, 48.030468, 155.63202)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_34" type="MeshInstance3D" parent="DataCubes" unique_id=948951249 groups=["scene_surface_exempt"]]
+transform = Transform3D(-0.17146428, -4.5737867, 1.3467863, 4.3144727, -0.7224612, -1.9042406, 2.0294538, 1.1494709, 4.1620655, 25.569607, 34.8716, -77.48043)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_35" type="MeshInstance3D" parent="DataCubes" unique_id=1117133168 groups=["scene_surface_exempt"]]
+transform = Transform3D(-0.68228585, -1.2548853, -1.0763923, -0.9938332, 1.2418811, -0.8178619, 1.3212316, 0.2861212, -1.1710479, -143.18594, 25.056637, -51.422348)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_36" type="MeshInstance3D" parent="DataCubes" unique_id=1129641799 groups=["scene_surface_exempt"]]
+transform = Transform3D(3.5693378, 0.33483067, -1.4596703, -1.1561714, -1.7818472, -3.2359252, -0.95184904, 3.4199169, -1.5430729, -82.31166, 41.86222, 119.842705)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_37" type="MeshInstance3D" parent="DataCubes" unique_id=881061974 groups=["scene_surface_exempt"]]
+transform = Transform3D(-4.9260488, -0.5767497, -0.4494885, -0.2218783, 4.0959263, -2.8239672, 0.69674253, -2.7733338, -4.0772295, 84.87278, 54.085365, 123.137146)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_38" type="MeshInstance3D" parent="DataCubes" unique_id=695742128 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.9967165, -0.024255918, -4.20008, -1.4187683, 4.0610466, -0.3601394, 3.9532716, 1.4635627, 0.9296945, -152.70946, 17.737423, -56.302666)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_39" type="MeshInstance3D" parent="DataCubes" unique_id=1048928230 groups=["scene_surface_exempt"]]
+transform = Transform3D(3.0213785, 2.91504, -1.1829853, -3.143284, 2.8645952, -0.96927845, 0.12914006, 1.523902, 4.084934, -64.49841, 40.93599, 104.49391)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_40" type="MeshInstance3D" parent="DataCubes" unique_id=1119390263 groups=["scene_surface_exempt"]]
+transform = Transform3D(1.7161869, 0.7515918, 0.19170356, 0.19204955, 0.03923355, -1.873103, -0.7515034, 1.7264147, -0.040890716, -96.882996, 34.660896, 28.191355)
+material_override = ExtResource("3_d2kd3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_41" type="MeshInstance3D" parent="DataCubes" unique_id=343999048 groups=["scene_surface_exempt"]]
+transform = Transform3D(2.5203989, 3.1930923, -2.014579, -0.47107974, -2.1373346, -3.9770167, -3.7459915, 2.417176, -0.85532784, 95.14406, 17.756538, -58.532635)
+material_override = ExtResource("4_bvbia")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="Cube_42" type="MeshInstance3D" parent="DataCubes" unique_id=341042936 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.52462506, -1.9422095, -0.01036892, -0.07492154, -0.009504519, -2.010426, 1.9407916, 0.5246414, -0.0748068, -2.0952842, 34.4433, 73.54623)
+material_override = ExtResource("5_ruphm")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_7q0on")
+metadata/surface_exempt_reason = "light-emitting neon/trim strip: colour is the emission, no material surface"
+
+[node name="DataFalls" type="Node3D" parent="." unique_id=1561430464]
+
+[node name="Fall_01" type="MeshInstance3D" parent="DataFalls" unique_id=130900815 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.30901697, 0, 0.95105654, 0, 1, 0, -0.95105654, 0, 0.30901697, 150.72292, -10, 48.972843)
+material_override = ExtResource("6_11ith")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_0w48x")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_02" type="MeshInstance3D" parent="DataFalls" unique_id=185440795 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, 38.575985, -10, 181.48573)
+material_override = ExtResource("6_11ith")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_6ihdc")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_03" type="MeshInstance3D" parent="DataFalls" unique_id=1247662159 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.66913056, 0, -0.74314487, 0, 1, 0, 0.74314487, 0, 0.66913056, -117.68872, -10, 105.9674)
+material_override = ExtResource("6_11ith")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_hj0vw")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_04" type="MeshInstance3D" parent="DataFalls" unique_id=1996896898 groups=["scene_surface_exempt"]]
+transform = Transform3D(-0.30901703, 0, -0.9510565, 0, 1, 0, 0.9510565, 0, -0.30901703, -170.95276, -10, -55.545918)
+material_override = ExtResource("6_11ith")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_g0n6o")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_05" type="MeshInstance3D" parent="DataFalls" unique_id=1243167900 groups=["scene_surface_exempt"]]
+transform = Transform3D(-0.9781476, 0, -0.20791161, 0, 1, 0, 0.20791161, 0, -0.9781476, -38.075012, -10, -179.12885)
+material_override = ExtResource("6_11ith")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_6lxre")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_06" type="MeshInstance3D" parent="DataFalls" unique_id=70278047 groups=["scene_surface_exempt"]]
+transform = Transform3D(-0.6691305, 0, 0.74314487, 0, 1, 0, -0.74314487, 0, -0.6691305, 130.41377, -10, -117.42509)
+material_override = ExtResource("6_11ith")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_0qctx")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="FarIslands" type="Node3D" parent="." unique_id=1638360969]
+
+[node name="Far_01" type="Node3D" parent="FarIslands" unique_id=1932092972]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_01" unique_id=178758257 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("7_vai4j")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_01" unique_id=1812819497 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("8_ixdha")
+
+[node name="Far_02" type="Node3D" parent="FarIslands" unique_id=763178020]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_02" unique_id=1868294875 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("9_el4sm")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_02" unique_id=612474915 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("10_i5to6")
+
+[node name="Far_03" type="Node3D" parent="FarIslands" unique_id=1839195155]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_03" unique_id=960563039 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("11_xic74")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_03" unique_id=1575815796 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("12_ga2yf")
+
+[node name="Far_04" type="Node3D" parent="FarIslands" unique_id=567718110]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_04" unique_id=852132791 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("13_e7wsy")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_04" unique_id=1058656890 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("14_jpfqp")
+
+[node name="Far_05" type="Node3D" parent="FarIslands" unique_id=974183573]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_05" unique_id=258813173 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("15_4daw3")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_05" unique_id=277660957 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("16_j3ebi")
+
+[node name="Far_06" type="Node3D" parent="FarIslands" unique_id=2113464463]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_06" unique_id=1279008328 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("17_lti55")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_06" unique_id=1318698400 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("18_mpyg0")
+
+[node name="Far_07" type="Node3D" parent="FarIslands" unique_id=1996645361]
+
+[node name="Top" type="MeshInstance3D" parent="FarIslands/Far_07" unique_id=113071154 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("19_wdr12")
+
+[node name="Cliff" type="MeshInstance3D" parent="FarIslands/Far_07" unique_id=1836214470 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("20_p04cn")

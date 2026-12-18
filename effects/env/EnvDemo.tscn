@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/env/env_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-WALL-RACK/ENV-C1-WALL-RACK.tscn" id="2_m"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-WALL-CRT/ENV-C1-WALL-CRT.tscn" id="3_m"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-WALL-WINDOW/ENV-C1-WALL-WINDOW.tscn" id="4_m"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-DOORFRAME/ENV-C1-DOORFRAME.tscn" id="5_m"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-DOOR-RED/ENV-C1-DOOR-RED.tscn" id="6_m"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-LIGHT/ENV-C1-LIGHT.tscn" id="7_m"]
+[ext_resource type="PackedScene" path="res://assets/models/PROP-NEON-SIGNS/PROP-NEON-SIGNS.tscn" id="8_m"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C2-WALL-RACK/ENV-C2-WALL-RACK.tscn" id="9_m"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C2-WALL-CRT/ENV-C2-WALL-CRT.tscn" id="10_m"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C2-DOOR-RED/ENV-C2-DOOR-RED.tscn" id="11_m"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C2-DOOR-BLUE/ENV-C2-DOOR-BLUE.tscn" id="12_m"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C2-DOORFRAME/ENV-C2-DOORFRAME.tscn" id="13_m"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C2-LIGHT/ENV-C2-LIGHT-FLICKER.tscn" id="14_m"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C2-LIGHT/ENV-C2-LIGHT.tscn" id="15_m"]
+[ext_resource type="PackedScene" path="res://assets/models/PROP-OFFICE/PROP-OFFICE.tscn" id="16_m"]
+[ext_resource type="PackedScene" path="res://assets/models/PROP-EXIT-ELEVATOR/PROP-EXIT-ELEVATOR.tscn" id="17_m"]
+
+[sub_resource type="Environment" id="Env_c1"]
+background_mode = 1
+background_color = Color(0.0196, 0.047, 0.078, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.102, 0.157, 0.251, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.7
+glow_bloom = 0.05
+glow_hdr_threshold = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.07, 0.068, 0.11, 1)
+
+[sub_resource type="BoxMesh" id="Box_floor"]
+material = SubResource("Mat_floor")
+size = Vector3(30, 0.2, 10)
+
+[node name="EnvDemo" type="Node3D"]
+script = ExtResource("1_demo")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_c1")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("Box_floor")
+
+[node name="Chapter1" type="Node3D" parent="."]
+
+[node name="Chapter2" type="Node3D" parent="."]
+visible = false
+
+[node name="Fill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, -1)
+light_color = Color(0.5, 0.7, 1, 1)
+light_energy = 0.7
+omni_range = 9.0
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 3.2)
+fov = 70.0
+
+[node name="ENV-C1-WALL-RACK" parent="Chapter1" instance=ExtResource("2_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 0, -4)
+
+[node name="ENV-C1-WALL-CRT" parent="Chapter1" instance=ExtResource("3_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3, 0, -4)
+
+[node name="ENV-C1-WALL-WINDOW" parent="Chapter1" instance=ExtResource("4_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -4)
+
+[node name="ENV-C1-DOORFRAME" parent="Chapter1" instance=ExtResource("5_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3, 0, -4)
+
+[node name="ENV-C1-DOOR-RED" parent="Chapter1" instance=ExtResource("6_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0, -4)
+
+[node name="C1Light" parent="Chapter1" instance=ExtResource("7_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -2.5)
+
+[node name="NeonSign" parent="Chapter1" instance=ExtResource("8_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0, -3.4)
+
+[node name="ENV-C2-WALL-RACK" parent="Chapter2" instance=ExtResource("9_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -6, 0, -4)
+
+[node name="ENV-C2-WALL-CRT" parent="Chapter2" instance=ExtResource("10_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3, 0, -4)
+
+[node name="ENV-C2-DOOR-RED" parent="Chapter2" instance=ExtResource("11_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -4)
+
+[node name="ENV-C2-DOOR-BLUE" parent="Chapter2" instance=ExtResource("12_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3, 0, -4)
+
+[node name="ENV-C2-DOORFRAME" parent="Chapter2" instance=ExtResource("13_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0, -4)
+
+[node name="C2LightFlicker" parent="Chapter2" instance=ExtResource("14_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.5, 0, -2.5)
+
+[node name="C2Light" parent="Chapter2" instance=ExtResource("15_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.5, 0, -2.5)
+
+[node name="Office" parent="Chapter2" instance=ExtResource("16_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3, 0, -2.6)
+
+[node name="Elevator" parent="Chapter2" instance=ExtResource("17_m")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 8.5, 0, -4)

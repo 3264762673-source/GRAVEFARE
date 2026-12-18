@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/induction/creatures/scout_shell.gdshader" id="1_light"]
+[ext_resource type="Shader" path="res://game/induction/creatures/heavy_plate.gdshader" id="2_heavy"]
+[ext_resource type="Shader" path="res://effects/field_warning/flank.gdshader" id="3_flank"]
+[ext_resource type="Shader" path="res://effects/field_warning/side_arc.gdshader" id="4_arc"]
+[ext_resource type="QuadMesh" path="res://effects/field_warning/WingSeal.tres" id="5_seal"]
+[ext_resource type="Shader" path="res://effects/field_warning/footprint.gdshader" id="6_footprint"]
+[ext_resource type="Shader" path="res://effects/field_shards/chitin.gdshader" id="7_chitin"]
+[ext_resource type="ArrayMesh" path="res://assets/client/field_shards/carapace.obj" id="8_shell"]
+[ext_resource type="Shader" path="res://game/induction/optic/StarDial.gdshader" id="9_dial"]
+
+[sub_resource type="ShaderMaterial" id="Dial"]
+shader = ExtResource("9_dial")
+
+[sub_resource type="ShaderMaterial" id="Chitin"]
+shader = ExtResource("7_chitin")
+
+[sub_resource type="ShaderMaterial" id="Pulse"]
+shader = ExtResource("6_footprint")
+shader_parameter/shape_id = 2
+
+[sub_resource type="ShaderMaterial" id="Scout"]
+shader = ExtResource("1_light")
+
+[sub_resource type="ShaderMaterial" id="Heavy"]
+shader = ExtResource("2_heavy")
+
+[sub_resource type="ShaderMaterial" id="Flank"]
+shader = ExtResource("3_flank")
+
+[sub_resource type="ShaderMaterial" id="Arc"]
+shader = ExtResource("4_arc")
+
+[sub_resource type="TorusMesh" id="Orbit"]
+inner_radius = 0.52
+outer_radius = 0.62
+rings = 12
+ring_segments = 4
+
+[sub_resource type="QuadMesh" id="Sample"]
+size = Vector2(0.04, 0.04)
+
+[node name="SurfaceProof" type="Node3D"]
+process_mode = 4
+position = Vector3(0, 0, -0.55)
+
+[node name="Coolant" type="MeshInstance3D" parent="."]
+visible = false
+scale = Vector3(0.03, 0.03, 0.03)
+cast_shadow = 0
+
+[node name="Dial" type="MeshInstance3D" parent="."]
+visible = false
+mesh = SubResource("Sample")
+material_override = SubResource("Dial")
+cast_shadow = 0
+
+[node name="Light" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(-0.13, 0, 0)
+mesh = SubResource("Sample")
+material_override = SubResource("Scout")
+cast_shadow = 0
+
+[node name="Heavy" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0.13, 0, 0)
+mesh = SubResource("Sample")
+material_override = SubResource("Heavy")
+cast_shadow = 0
+
+[node name="Flank" type="MeshInstance3D" parent="."]
+visible = false
+mesh = SubResource("Sample")
+material_override = SubResource("Flank")
+cast_shadow = 0
+
+[node name="Arc" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, -0.2, -1.5)
+mesh = SubResource("Orbit")
+material_override = SubResource("Arc")
+cast_shadow = 0
+
+[node name="Seal" type="MeshInstance3D" parent="."]
+visible = false
+mesh = ExtResource("5_seal")
+cast_shadow = 0
+
+[node name="Footprint" type="MeshInstance3D" parent="."]
+visible = false
+mesh = SubResource("Sample")
+material_override = SubResource("Pulse")
+cast_shadow = 0
+
+[node name="Chitin" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, 0, -1)
+mesh = ExtResource("8_shell")
+material_override = SubResource("Chitin")
+cast_shadow = 0

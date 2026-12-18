@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://effects/d54/shaders/d54_particle_add.gdshader" id="1_s"]
+[ext_resource type="Texture2D" path="res://effects/d54/textures/impact_fx.png" id="2_t"]
+
+[resource]
+render_priority = 2
+shader = ExtResource("1_s")
+shader_parameter/atlas = ExtResource("2_t")
+shader_parameter/grid = Vector2(2, 2)
+shader_parameter/cell_mode = 1
+shader_parameter/cell_min = 0
+shader_parameter/cell_count = 1
+shader_parameter/orient = 0
+shader_parameter/tint = Color(1, 0.92, 0.75, 1)
+shader_parameter/brightness = 1.5
+shader_parameter/color_mix = 0.0
+shader_parameter/desaturate = 0.0
+shader_parameter/alpha_scale = 1.0
+shader_parameter/near_fade_start = 0.5
+shader_parameter/near_fade_end = 0.2
+shader_parameter/end_fade = 0.6
+shader_parameter/z_clip_scale = 1.0

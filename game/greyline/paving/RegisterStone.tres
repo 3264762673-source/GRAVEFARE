@@ -1,0 +1,29 @@
+[gd_resource type="ShaderMaterial" load_steps=7 format=3]
+
+[ext_resource type="Shader" path="res://game/greyline/paving/flagstones.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_flagstone_albedo.png" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_flagstone_normal.png" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_flagstone_roughness.png" id="4_rough"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_wet_mask.png" id="5_wet"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/lighting/Register.res" id="50_sky"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/surface_texture = ExtResource("2_albedo")
+shader_parameter/normal_texture = ExtResource("3_normal")
+shader_parameter/roughness_texture = ExtResource("4_rough")
+shader_parameter/wet_mask = ExtResource("5_wet")
+shader_parameter/tint = Color(0.9, 0.86, 0.82, 1)
+shader_parameter/tile_m = 3.0
+shader_parameter/wet_tile_m = 24.0
+shader_parameter/wet_threshold = 0.55
+shader_parameter/wet_softness = 0.1
+shader_parameter/wet_darken = 0.6
+shader_parameter/wet_roughness = 0.08
+shader_parameter/normal_strength = 1.0
+shader_parameter/specular_amount = 0.5
+shader_parameter/station_cover = ExtResource("50_sky")
+shader_parameter/station_rect = Vector4(-16, -11, 28, 40)
+shader_parameter/station_shade = 0.87
+shader_parameter/shaft = true
+shader_parameter/indirect = 1.0

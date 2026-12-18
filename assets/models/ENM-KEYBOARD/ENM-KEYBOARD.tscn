@@ -1,0 +1,78 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ENM-KEYBOARD/enm_keyboard.glb" id="1_body"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/ENM-KEYBOARD/enm_keyboard_anims.tres" id="2_anims"]
+[ext_resource type="PackedScene" path="res://assets/models/ENM-KEYBOARD/keyboard/enm_keyboard_kb.glb" id="3_kb"]
+[ext_resource type="ArrayMesh" path="res://assets/models/ENM-KEYBOARD/keyboard/enm_keyboard_shard.res" id="4_shard"]
+[ext_resource type="Texture2D" path="res://assets/models/ENM-KEYBOARD/keyboard/enm_keyboard_kb_0.jpg" id="5_kbtex"]
+[ext_resource type="Texture2D" path="res://assets/models/ENM-KEYBOARD/screen_crack.png" id="6_screen"]
+
+[sub_resource type="StandardMaterial3D" id="ScreenMat"]
+resource_name = "ScreenMat"
+albedo_color = Color(0.85, 1, 0.9, 1)
+albedo_texture = ExtResource("6_screen")
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.12, 0.2, 0.15, 1)
+emission_energy_multiplier = 0.6
+emission_texture = ExtResource("6_screen")
+texture_filter = 0
+
+[sub_resource type="QuadMesh" id="ScreenQuad"]
+size = Vector2(0.23941540110643, 0.18500280994588)
+
+[sub_resource type="StandardMaterial3D" id="ShardMat"]
+albedo_texture = ExtResource("5_kbtex")
+roughness = 0.6
+
+[node name="KeyboardWarrior" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_body")]
+transform = Transform3D(-1.0882518, 0, -9.5138e-08, 0, 1.0882518, 0, 9.5138e-08, 0, -1.0882518, 0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("2_anims")
+autoplay = &"idle"
+
+[node name="HeadAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Head"
+bone_idx = 5
+
+[node name="ScreenAnchor" type="Marker3D" parent="Model/Armature/Skeleton3D/HeadAttach"]
+transform = Transform3D(-91.34066, -7.5186243, -6.6495457, -6.6495385, 90.92872, -11.472295, 7.51863, -10.922463, -90.92872, 0.31030464, 14.422653, 16.525291)
+gizmo_extents = 0.12
+
+[node name="Screen" type="MeshInstance3D" parent="Model/Armature/Skeleton3D/HeadAttach/ScreenAnchor"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+mesh = SubResource("ScreenQuad")
+surface_material_override/0 = SubResource("ScreenMat")
+
+[node name="MuzzleScreen" type="Marker3D" parent="Model/Armature/Skeleton3D/HeadAttach"]
+transform = Transform3D(-91.34066, -7.5186243, -6.6495457, -6.6495385, 90.92872, -11.472295, 7.51863, -10.922463, -90.92872, 0.9752588, 15.569885, 25.618166)
+gizmo_extents = 0.12
+
+[node name="WeakpointMarker" type="Marker3D" parent="Model/Armature/Skeleton3D/HeadAttach"]
+transform = Transform3D(-91.34066, -7.5186243, -6.6495457, -6.6495385, 90.92872, -11.472295, 7.51863, -10.922463, -90.92872, -0.76507664, 12.228119, 1.5200405)
+gizmo_extents = 0.2
+
+[node name="SpineAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Spine"
+bone_idx = 3
+
+[node name="KeyboardAnchor" type="Marker3D" parent="Model/Armature/Skeleton3D/SpineAttach"]
+transform = Transform3D(-91.82896, -2.270662, -2.4797833, -2.479777, 91.50442, 8.040932, 2.2706685, 8.102467, -91.50441, 1.9541757, -25.60765, 35.591675)
+gizmo_extents = 0.15
+
+[node name="Keyboard" parent="Model/Armature/Skeleton3D/SpineAttach/KeyboardAnchor" instance=ExtResource("3_kb")]
+transform = Transform3D(-0.47, 9.9402575e-09, -3.9868198e-08, 0, 0.45603898, 0.113703296, 4.1088704e-08, 0.113703296, -0.45603898, 0, 0, 0)
+
+[node name="RightHandAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "RightHand"
+bone_idx = 15
+
+[node name="KeyboardShard" type="MeshInstance3D" parent="Model/Armature/Skeleton3D/RightHandAttach"]
+visible = false
+transform = Transform3D(0, 0, 43.188534, 43.188534, 0, 0, 0, 43.188534, 0, 0, 7, 0)
+mesh = ExtResource("4_shard")
+surface_material_override/0 = SubResource("ShardMat")

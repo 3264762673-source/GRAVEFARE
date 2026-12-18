@@ -1,0 +1,528 @@
+{
+  "asset_id": "POR-SUDO",
+  "character": "魅影 SUDO",
+  "canvas": [
+    1024,
+    1024
+  ],
+  "format": "PNG RGBA, transparent background",
+  "alignment": "All expression files share the idle silhouette pixel-for-pixel: only a feathered face ellipse (head ellipse for berserk) was replaced with the registered AI edit, so head position/size are identical across expressions. Overlays are drawn in the same canvas; draw idle/expression first, then dmg_N on top at the same offset.",
+  "alignment_combat_expressions": "VIS-11 combat expressions follow the same rule: the idle body/alpha is kept untouched outside the face ellipse (verified pixel-identical) and the AI edit is registered onto the idle base before compositing. registration_scale/registration_offset_px record that per-file alignment solving; iris_centroid_delta_px is the measured iris centre shift versus eye_centers_px.center (<= 3.3 px for every file).",
+  "combat_expressions": {
+    "focus": "瞄准锁定",
+    "reload": "换弹专注",
+    "kill": "击杀得意",
+    "execute": "处决冷笑",
+    "surprise": "发现秘密的惊喜",
+    "low": "低血忍痛（嘴角带血，非阵亡）"
+  },
+  "action_expressions": {
+    "jump": "起跳兴奋",
+    "sprint": "冲刺专注",
+    "interact": "互动回应",
+    "empty": "空仓无奈",
+    "victory": "胜利眨眼",
+    "land": "落地瞬间"
+  },
+  "action_alignment": "D-26 action variants use the same 1024x1024 RGBA canvas and transparent outer corners. They are AI-generated action faces with a zipped athletic tactical top for action comfort, not pixel-identical face-region composites; HUD screenshots verify scale, identity and layout.",
+  "eye_centers_px": {
+    "left": [
+      454,
+      345
+    ],
+    "right": [
+      577,
+      340
+    ],
+    "center": [
+      516,
+      343
+    ]
+  },
+  "health_tiers": [
+    {
+      "min_hp": 80,
+      "overlay": null
+    },
+    {
+      "min_hp": 60,
+      "overlay": "dmg_1.png"
+    },
+    {
+      "min_hp": 40,
+      "overlay": "dmg_2.png"
+    },
+    {
+      "min_hp": 20,
+      "overlay": "dmg_3.png"
+    },
+    {
+      "min_hp": 0,
+      "overlay": "dmg_4.png"
+    }
+  ],
+  "blink": {
+    "open": "idle.png",
+    "closed": "idle_blink.png",
+    "note": "Blink only applies to idle."
+  },
+  "files": {
+    "idle.png": {
+      "use": "平时（基础底图）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "68622b51618bbfb01d471c60f26c395169bb8e375f54d91421226e788dbbd179",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_offset_px": [
+        0,
+        0
+      ],
+      "previous_sha256": "315750670a5d72ae116132b90ef9403c922d5e7fbddeb57a9b7d2fcb7783f21b",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    },
+    "idle_blink.png": {
+      "use": "平时眨眼帧",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "373b8b093ab2d3f6061e3724b39edaaf678299c7a1f03823204c3346c137af69",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_offset_px": [
+        -0.6,
+        11.6
+      ],
+      "previous_sha256": "a72c5250ce1938645c3815f85a47323b54ea1877637462926702f204a6b78d3a",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    },
+    "hit.png": {
+      "use": "受击",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "4b008eb6ba75bcd7f149b4616f1cc0d9cd72ad3e77dc766ed214f99dd8674755",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_offset_px": [
+        -0.4,
+        0.0
+      ],
+      "previous_sha256": "19fbbf8fead9c7fa938d2b1ed9cff9bab35d4b54eadbb943678ccce39ba8ce43",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    },
+    "pain.png": {
+      "use": "痛",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "1163f3097d3b80f73a5be9ceb86616bd99ad2f768d1a443f78086c6cbcb83334",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_offset_px": [
+        0.0,
+        1.6
+      ],
+      "previous_sha256": "dfde03955c90486a52a003a62d16f0ceafe67ac4b4836ad9f0a04863c5a2fbf7",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    },
+    "grit.png": {
+      "use": "咬牙",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "f65866af6db3f9de61aec75900c18fe61e710eae366eb7e3819f35c6d163edab",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_offset_px": [
+        0.0,
+        0.4
+      ],
+      "previous_sha256": "bad3e06caa778be538d25ec115d64f959f136cef394adb6a58e963f838b6aa2d",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    },
+    "smirk.png": {
+      "use": "坏笑",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "0266cbdd3d8f50b2d996bd0930c82ce44310c3462dd82278452471187c3e29c1",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_offset_px": [
+        0.0,
+        -0.4
+      ],
+      "previous_sha256": "741297071e0f74f9b9a05b07fe0a0b44b1b17bf0037d4e699fcb59c967f66ad6",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    },
+    "berserk.png": {
+      "use": "暴走（眼发光、发丝泛光）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "7cbbe50ab228201587ec88d7a47b553878ced9a1a13a9f109f6b41330896e1c3",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_offset_px": [
+        0.0,
+        -0.6
+      ],
+      "previous_sha256": "7389775ef98fdb1c427e7d40e2d1ae5b2fc8926ccef3e4b5b4e1a110b1653842",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    },
+    "dead.png": {
+      "use": "阵亡",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "efab58869a1d531bdb15eb2f411cd1b4e829297754307551980b52df9d25d3ea",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_offset_px": [
+        0.0,
+        -0.4
+      ],
+      "previous_sha256": "540310b684987d616f5ca23030d64d1f0ba669af1f5051ee2ced948a7fa74681",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    },
+    "jump.png": {
+      "use": "起跳",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "sha256": "4939c562b226b50883ea6f2cf85ca06c3a8d0248293a7128d1bf673dc10ca513",
+      "kind": "expression"
+    },
+    "sprint.png": {
+      "use": "冲刺",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "sha256": "e93719372c5a6f61c9d77b243aa6f8985adb2534baac246fc7ed18fa5079998f",
+      "kind": "expression"
+    },
+    "interact.png": {
+      "use": "互动",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "sha256": "7c5713fb6bbb272229d38ad9a846fb1b698258c9313ecd4dcb11ae6482df78cd",
+      "kind": "expression"
+    },
+    "empty.png": {
+      "use": "空仓",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "sha256": "44d036efedbce3846812e42626a03b9de2ef8bc07c8f7f2e52d03274d7301fc7",
+      "kind": "expression"
+    },
+    "victory.png": {
+      "use": "胜利",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "sha256": "77b321035c87020802cf005987d30c3518e5a3c03b228d3bb1513aea80d978db",
+      "kind": "expression"
+    },
+    "land.png": {
+      "use": "落地",
+      "size": [1024, 1024],
+      "mode": "RGBA",
+      "sha256": "70a9cce5bfdfab512f280f9a841ad90289abb7686a656c9a99d3810be8b94fa7",
+      "kind": "expression"
+    },
+    "dmg_1.png": {
+      "use": "伤情叠加层 擦伤（HP 60–79）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "9db3c9b0f9af5be1121b372c56a401baf8464fb4faec6671cb82eb47ccb2e3fa",
+      "kind": "overlay",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_offset_px": [
+        0,
+        0
+      ]
+    },
+    "dmg_2.png": {
+      "use": "伤情叠加层 血痕（HP 40–59）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "c96ebe972f1f53d9985f6301ba8c3507e5252be5a001acdf81f99b47b02beea9",
+      "kind": "overlay",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_offset_px": [
+        0,
+        0
+      ]
+    },
+    "dmg_3.png": {
+      "use": "伤情叠加层 伤痕累累（HP 20–39）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "0d9636198e1e139255ff127da54e17c431a5309a937167c8cc02861e57d7a645",
+      "kind": "overlay",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_offset_px": [
+        0,
+        0
+      ]
+    },
+    "dmg_4.png": {
+      "use": "伤情叠加层 满脸血（HP <20）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "6af499a44a60c2708b57b7840eed55e88db1384ee2579463f78c4d4ac0e316e7",
+      "kind": "overlay",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_offset_px": [
+        0,
+        0
+      ]
+    },
+    "focus.png": {
+      "use": "瞄准锁定（冷静锁定目标）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "482454025010ebb96383692b054051fd0c8f084978a0484966f41fa04415ea2c",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_scale": 1.001,
+      "registration_offset_px": [
+        -0.4,
+        0.0
+      ],
+      "iris_centroid_delta_px": [
+        -1.27,
+        3.24
+      ],
+      "previous_sha256": "a3815b249dd94523c345752bb7c7310276e1e87883b8e769aa0b642bd6d411cf",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    },
+    "reload.png": {
+      "use": "换弹专注（正脸略低头，专心压弹）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "c79ee543a74d2a19ecf8fbb29d25cbe5258638f49ae98b56b39275223662bf1c",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_scale": 1.0025,
+      "registration_offset_px": [
+        0.0,
+        -0.6
+      ],
+      "iris_centroid_delta_px": [
+        -0.8,
+        1.03
+      ],
+      "previous_sha256": "837c27b013e473acb0cfd9be6d2f0d2a249c2ec3aab57a87dec93b48bb494b2d",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    },
+    "kill.png": {
+      "use": "击杀得意（兴奋的胜利笑）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "078549541076a0802ddf5f52b967e9de31b547f7148754247cfd060b526352a9",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_scale": 0.9875,
+      "registration_offset_px": [
+        0.0,
+        10.4
+      ],
+      "iris_centroid_delta_px": [
+        -1.31,
+        2.69
+      ],
+      "previous_sha256": "4c65dd741981e7dbf35841135a4f47ddf8cb5f589b118eea27295dd599339881",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    },
+    "execute.png": {
+      "use": "处决冷笑（更冷酷、带攻击性）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "077d5f2a6c3c87723e64c9f9f4ee7713ba553d4f3f02ebe4987a993766eb21e8",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_scale": 1.0,
+      "registration_offset_px": [
+        -0.4,
+        1.0
+      ],
+      "iris_centroid_delta_px": [
+        -1.18,
+        2.62
+      ],
+      "previous_sha256": "4d094ba7ce807c7303d0d7e0ec3635996340d10fb18830bf0c45ce25b62616f7",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    },
+    "surprise.png": {
+      "use": "发现秘密的惊喜（睁眼挑眉）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "119d923944b35d97db9a8f574d6160a46bf39612c09995a0a179b95d85ce97f3",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_scale": 1.0,
+      "registration_offset_px": [
+        -0.4,
+        -0.4
+      ],
+      "iris_centroid_delta_px": [
+        -1.28,
+        1.64
+      ],
+      "previous_sha256": "d1a0f589da197b0f048c91cf81772304fd8c8a70818ce5095999bd59c4ce7c32",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    },
+    "low.png": {
+      "use": "低血忍痛（疲惫咬牙、嘴角带血，非阵亡）",
+      "size": [
+        1024,
+        1024
+      ],
+      "mode": "RGBA",
+      "sha256": "d6eefa8c0a3628f5d302d6a78e62584fae7988586bb03c5dd384a8b6a61674b6",
+      "kind": "expression",
+      "eye_center_px": [
+        516,
+        343
+      ],
+      "registration_scale": 0.9985,
+      "registration_offset_px": [
+        -0.4,
+        1.0
+      ],
+      "iris_centroid_delta_px": [
+        -1.24,
+        3.23
+      ],
+      "previous_sha256": "f7ace822557183b70eec6368bb5a9d6c45bd88b18de89947f58306d62f01a13e",
+      "revision": "VIS-12 (plan.md D-17): underbust-cut tactical top"
+    }
+  },
+  "garment": "Black open leather jacket with red trim (unchanged) over a black underbust-cut tactical top: the top covers the upper chest and ends below the bust, leaving the lower chest curve exposed as plain skin, with the buckle choker and the waist garment unchanged. No nipples, no transparent fabric.",
+  "revisions": [
+    {
+      "id": "VIS-12",
+      "decision": "plan.md D-17",
+      "change": "all 14 SUDO expression bases re-dressed with the underbust-cut top",
+      "files_changed": [
+        "idle.png",
+        "idle_blink.png",
+        "hit.png",
+        "pain.png",
+        "grit.png",
+        "smirk.png",
+        "berserk.png",
+        "dead.png",
+        "focus.png",
+        "reload.png",
+        "kill.png",
+        "execute.png",
+        "surprise.png",
+        "low.png"
+      ],
+      "method": "one AI costume edit of idle, registered and composited through docs/execution/VIS-12/tools/cloth.py; the torso replacement is shared by all expressions, each file keeps its own face and alpha",
+      "unchanged": "face, expression, hair, choker, jacket, camera framing, alpha",
+      "originals": "docs/execution/VIS-12/originals/",
+      "overlays_untouched": [
+        "dmg_1.png",
+        "dmg_2.png",
+        "dmg_3.png",
+        "dmg_4.png"
+      ]
+    }
+  ]
+}

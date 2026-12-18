@@ -1,0 +1,249 @@
+{
+  "asset_id": "PROP-SQ-CHEST-LARGE",
+  "asset_kind": "prop",
+  "source": "generated",
+  "status": "needs_review",
+  "visual_review": "not_run",
+  "local_path": "PROP-SQ-CHEST-LARGE.glb",
+  "project_format": "glb",
+  "sha256": "6d0fa3b1459add5488a44da432154cb94b0294e3e95bca72a94674a1146536b8",
+  "source_sha256": "6d0fa3b1459add5488a44da432154cb94b0294e3e95bca72a94674a1146536b8",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "needs_review",
+    "path": "/Users/kl/Documents/类似doom/assets/models/PROP-SQ-CHEST-LARGE/PROP-SQ-CHEST-LARGE.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "6d0fa3b1459add5488a44da432154cb94b0294e3e95bca72a94674a1146536b8",
+    "visual_review": "not_run",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 1.07,
+        "queued_s": 38.12,
+        "run_id": "20261124-134729-asset-d026",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-134729-asset-d026",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.2/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": {
+          "duration_s": 5.71,
+          "errors": [],
+          "imported": [
+            "res://game/squad/hud/hero_portrait.gd"
+          ],
+          "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-134709-import-8503/log.txt",
+          "queued_s": 1.47,
+          "status": "ok"
+        },
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": true,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-134729-asset-d026/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/PROP-SQ-CHEST-LARGE/PROP-SQ-CHEST-LARGE.glb",
+    "godot_report": {
+      "asset_sha256": "6d0fa3b1459add5488a44da432154cb94b0294e3e95bca72a94674a1146536b8",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-134729-asset-d026/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 0,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/PROP-SQ-CHEST-LARGE/PROP-SQ-CHEST-LARGE.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "PROP-SQ-CHEST-LARGE.glb",
+  "candidate_sha256": "6d0fa3b1459add5488a44da432154cb94b0294e3e95bca72a94674a1146536b8",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": null,
+  "stages": [
+    {
+      "name": "validate",
+      "status": "pending_review",
+      "machine_validation": "passed"
+    }
+  ],
+  "assets_id": "3ed6e4a3-c721-536a-8526-fc331aa516f5",
+  "revision_id": "ff02a6a3-5308-41dd-8526-309b6e2a0303",
+  "artifact_fingerprint": "6d0fa3b1459add5488a44da432154cb94b0294e3e95bca72a94674a1146536b8",
+  "asset_origin": "generated",
+  "operation_id": "66d63a5b-8242-4fc9-87ee-1a3a13e4abb7",
+  "lifecycle_state": "pending_review",
+  "state_version": 4,
+  "source_receipt": {
+    "artifact_fingerprint": "6d0fa3b1459add5488a44da432154cb94b0294e3e95bca72a94674a1146536b8",
+    "source_sha256": "6d0fa3b1459add5488a44da432154cb94b0294e3e95bca72a94674a1146536b8"
+  },
+  "size_policy_validation": {
+    "mode": "uniform_scale",
+    "target_size_m": [
+      1.8,
+      1.8,
+      1.8
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "passed",
+    "actual_size_m": [
+      0.949707984924316,
+      0.877930045127869,
+      0.929199993610382
+    ],
+    "axes": [
+      {
+        "axis": "x",
+        "target_m": 1.8,
+        "actual_m": 0.949707984924316,
+        "deviation_ratio": 0.4723844528198245
+      },
+      {
+        "axis": "y",
+        "target_m": 1.8,
+        "actual_m": 0.877930045127869,
+        "deviation_ratio": 0.5122610860400728
+      },
+      {
+        "axis": "z",
+        "target_m": 1.8,
+        "actual_m": 0.929199993610382,
+        "deviation_ratio": 0.4837777813275656
+      }
+    ],
+    "suggested_uniform_scale": 1.9371502500835667,
+    "reason": "uniform_scale_is_advisory"
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.474853992462158,
+        -0.439209014177322,
+        -0.464599996805191
+      ],
+      "size_m": [
+        0.949707984924316,
+        0.877930045127869,
+        0.929199993610382
+      ]
+    },
+    "size_m": [
+      0.949707984924316,
+      0.877930045127869,
+      0.929199993610382
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      0.0,
+      -0.000243991613388062,
+      0.0
+    ],
+    "origin_to_bottom_center_m": [
+      0.0,
+      -0.439209014177322,
+      0.0
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/PROP-SQ-CHEST-LARGE/PROP-SQ-CHEST-LARGE.glb": "6d0fa3b1459add5488a44da432154cb94b0294e3e95bca72a94674a1146536b8",
+      "res://assets/models/PROP-SQ-CHEST-LARGE/PROP-SQ-CHEST-LARGE.glb.import": "51ff6bf652f5050b05c4e09a0eca68135946ab87e4344c2189649b7be8379dd4",
+      "res://assets/models/PROP-SQ-CHEST-LARGE/PROP-SQ-CHEST-LARGE_0.jpg": "9e6feb32c1da490dd10c7aed47c319909e4bab4cad19645ddf913a03bf3d650f",
+      "res://assets/models/PROP-SQ-CHEST-LARGE/PROP-SQ-CHEST-LARGE_0.jpg.import": "424756d6aafff2b8be59a113b6ae69f8f683508d511e945222f1bcd01acb1447"
+    },
+    "asset_sha256": "6d0fa3b1459add5488a44da432154cb94b0294e3e95bca72a94674a1146536b8",
+    "resource_path": "res://assets/models/PROP-SQ-CHEST-LARGE/PROP-SQ-CHEST-LARGE.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": []
+  },
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "6d0fa3b1459add5488a44da432154cb94b0294e3e95bca72a94674a1146536b8",
+      "evidence": "PROP-SQ-CHEST-LARGE.lineage.technical-review.json",
+      "evidence_sha256": "834590c7cab503186efa732b75a751ef3dd2b25ae9bd15dbbf4d131843648f2d",
+      "reason": ""
+    }
+  },
+  "remaining_work": []
+}

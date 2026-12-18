@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/brass/copper_dial.gd" id="1_control"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldBrass/split.obj" id="2_split"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldBrass/joined.obj" id="3_joined"]
+[ext_resource type="Shader" path="res://game/induction/brass/patinated_copper.gdshader" id="4_brass"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="5_wear"]
+
+[sub_resource type="ShaderMaterial" id="Unpowered"]
+shader = ExtResource("4_brass")
+shader_parameter/abrasion = ExtResource("5_wear")
+shader_parameter/charge = 0.0
+
+[sub_resource type="ShaderMaterial" id="Powered"]
+shader = ExtResource("4_brass")
+shader_parameter/abrasion = ExtResource("5_wear")
+shader_parameter/charge = 1.0
+
+[node name="CopperDial" type="Node3D"]
+script = ExtResource("1_control")
+
+[node name="Split" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("2_split")
+material_override = SubResource("Unpowered")
+
+[node name="Joined" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("3_joined")
+material_override = SubResource("Powered")

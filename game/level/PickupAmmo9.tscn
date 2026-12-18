@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/level/pickup.gd" id="1_pickup"]
+[ext_resource type="PackedScene" path="res://assets/models/PICK-AMMO-9/PICK-AMMO-9.tscn" id="2_model"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_trigger"]
+height = 1.6
+radius = 0.7
+
+[node name="PickupAmmo9" type="Area3D"]
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("1_pickup")
+kind = 1
+amount = 0
+caliber = &"9x19"
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_trigger")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<title>GRAVEFARE — Seven</title>
+<defs>
+  <linearGradient id="steel" x2="0.62" y2="1">
+    <stop stop-color="#72999a"/><stop offset=".16" stop-color="#325556"/>
+    <stop offset=".46" stop-color="#061513"/><stop offset=".72" stop-color="#020807"/>
+    <stop offset=".92" stop-color="#1e3738"/><stop offset="1" stop-color="#0a1819"/>
+  </linearGradient>
+  <linearGradient id="enamel" x2=".4" y2="1">
+    <stop stop-color="#214446"/><stop offset=".32" stop-color="#102c30"/>
+    <stop offset=".77" stop-color="#061416"/><stop offset="1" stop-color="#0a2022"/>
+  </linearGradient>
+  <linearGradient id="bronze" x1=".05" x2=".66" y2="1">
+    <stop stop-color="#ffdca1"/><stop offset=".19" stop-color="#e2b46c"/>
+    <stop offset=".43" stop-color="#906035"/><stop offset=".62" stop-color="#ffdc90"/>
+    <stop offset=".84" stop-color="#925a2c"/><stop offset="1" stop-color="#b78a4a"/>
+  </linearGradient>
+  <linearGradient id="bevel" x2=".31" y2="1">
+    <stop stop-color="#fff3c1"/><stop offset=".28" stop-color="#eab871"/>
+    <stop offset=".46" stop-color="#392217"/><stop offset=".71" stop-color="#905226"/>
+    <stop offset="1" stop-color="#2c160b"/>
+  </linearGradient>
+  <linearGradient id="gold" x2=".28" y2="1">
+    <stop stop-color="#fff4c8"/><stop offset=".16" stop-color="#ffe19a"/>
+    <stop offset=".47" stop-color="#e3a650"/><stop offset=".71" stop-color="#ffda86"/>
+    <stop offset="1" stop-color="#e6a250"/>
+  </linearGradient>
+  <linearGradient id="glass" x2=".16" y2="1">
+    <stop stop-color="#010c0f"/><stop offset=".45" stop-color="#102e31"/>
+    <stop offset="1" stop-color="#102326"/>
+  </linearGradient>
+  <linearGradient id="lamp" x2="1" y2="0">
+    <stop stop-color="#277f82"/><stop offset=".24" stop-color="#8bf9ed"/>
+    <stop offset=".5" stop-color="#e4fff5"/><stop offset=".76" stop-color="#8bf9ed"/>
+    <stop offset="1" stop-color="#277f82"/>
+  </linearGradient>
+</defs>
+<path fill="url(#steel)" d="M380 100H644C744 100 784 110 823 129Q870 153 895 201C915 240 924 280 924 380V644C924 744 915 784 895 823Q870 871 823 895C784 914 744 924 644 924H380C280 924 240 914 201 895Q154 871 129 823C109 784 100 744 100 644V380C100 280 109 240 129 201Q154 153 201 129C240 110 280 100 380 100Z"/>
+<path fill="url(#enamel)" d="M380 115H644C745 115 784 125 820 144Q861 166 880 205C898 241 909 281 909 380V636C909 738 898 776 880 811Q861 849 820 872C784 891 745 901 644 901H380C279 901 240 891 204 872Q163 849 144 811C126 776 115 738 115 636V380C115 281 126 241 144 205Q163 166 204 144C240 125 279 115 380 115Z"/>
+<!-- Pressed pocket, broken bezel and opposing ticket cuts. -->
+<path fill="#030c0e" stroke="#315658" stroke-width="5" d="M406 177A362 362 0 1 0 618 177L594 263H430Z"/>
+<path fill="url(#bevel)" d="M405 190A348 348 0 0 0 166 464Q243 520 166 576A351 351 0 0 0 858 576Q781 520 858 464A348 348 0 0 0 619 190L600 250H424Z"/>
+<path fill="url(#bronze)" d="M400 202A336 336 0 0 0 175 457Q257 513 175 571A341 341 0 0 0 849 571Q767 513 849 457A336 336 0 0 0 624 202L611 249H413Z"/>
+<path fill="none" stroke="#ffe2a6" stroke-width="4" d="M400 202A336 336 0 0 0 175 457M175 571A341 341 0 0 0 369 829"/>
+<circle cx="512" cy="519" r="304" fill="#031012"/>
+<circle cx="512" cy="516" r="286" fill="url(#glass)" stroke="#7c572e" stroke-width="5"/>
+<!-- A rail bends under the die. Sleepers broaden toward the viewer. -->
+<path fill="none" stroke="#0a1c1e" stroke-width="50" d="M265 570Q480 408 676 716"/>
+<path fill="none" stroke="#35595b" stroke-width="8" d="M261 553Q495 387 701 689M275 585Q476 446 637 730"/>
+<path fill="none" stroke="#5d8180" stroke-width="3" d="M264 546Q495 380 703 682M273 580Q477 440 641 724"/>
+<path fill="none" stroke="#365c5d" stroke-width="9" d="M285 527L307 573M341 504L358 551M402 486L404 545M631 591L563 636M670 632L600 682M705 674L626 732"/>
+<path fill="none" stroke="#416467" stroke-width="5" d="M261 613A268 268 0 0 0 346 725M750 392A268 268 0 0 1 747 643"/>
+<!-- The leaning vanes and cold lamp of Seven's station clock. -->
+<path fill="#031111" d="M395 263L453 149H638L580 263Z"/>
+<path fill="url(#bronze)" d="M410 247L459 151H520L471 247ZM502 247L551 151H612L563 247Z"/>
+<path fill="#fff4c0" d="M410 247L459 151H520L507 162H465L422 247ZM502 247L551 151H612L599 162H557L514 247Z"/>
+<path fill="#041215" d="M399 247H650L626 299H375Z"/>
+<path fill="#1c5556" d="M421 252H620L604 286H405Z"/>
+<path fill="url(#lamp)" d="M430 259H604L594 279H420Z"/>
+<!-- Chamfered brass die, contact shadow and raised leading edge. -->
+<path fill="#01090a" d="M299 345L317 327H711L734 350V447L526 752H348L549 481H299Z"/>
+<path fill="url(#bevel)" d="M308 350L326 332H699L716 349V441L517 734H365L563 462H308Z"/>
+<path fill="url(#gold)" d="M322 357L333 346H693L703 356V431L505 710H395L590 443H322Z"/>
+<path fill="#fff8cd" d="M308 350L326 332H699L693 350H334L326 358L322 443L308 462ZM395 710L590 443H605L412 710Z"/>
+<path fill="#9d612e" d="M703 431L716 441L517 734L505 710Z"/>
+<path fill="#603717" d="M365 734L395 710H505L517 734Z"/>
+<path fill="#e7b064" d="M699 332L716 349L703 356L693 346Z"/>
+<!-- Two tally cuts through the lower rim. -->
+<path fill="#061318" d="M566 810L586 806L566 864L546 866ZM607 800L628 793L606 856L585 862Z"/>
+</svg>

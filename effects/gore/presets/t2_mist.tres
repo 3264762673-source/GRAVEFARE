@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="GoreSprayPreset" format=3]
+
+[ext_resource type="Script" path="res://effects/gore/gore_spray_preset.gd" id="1_vuarg"]
+
+[sub_resource type="Curve" id="Curve_k3bip"]
+_data = [Vector2(0, 0.55), 0.0, 0.0, 0, 0, Vector2(0.25, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[resource]
+script = ExtResource("1_vuarg")
+amount = 20
+lifetime = 0.55
+aim = 1
+aim_up_bias = 0.3
+spread_degrees = 75.0
+velocity_min = 0.9
+velocity_max = 3.4
+gravity_scale = 0.3
+damping_min = 2.0
+damping_max = 3.5
+size_min = 1.6
+size_max = 3.2
+emission_radius = 0.08
+shape = 3
+scale_curve = SubResource("Curve_k3bip")

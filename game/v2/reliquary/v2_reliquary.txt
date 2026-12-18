@@ -1,0 +1,39 @@
+# V2 「圣骸库」 — Doom-style hub and spokes for M2 (docs/design_v2.md §15.3).
+# Legend as game/levels/c1_m1.txt: # wall, . floor, P player start, D door, R red locked door,
+# B blue locked door, S push-wall secret. 1 cell = 3 m, storey 3.6 m; row 0 is north (-Z).
+# Keys, pickups, ambush closets, packs, the grille, the sunken pit, the water-vault walkway, the
+# evac gate and beam are placed by build_v2_reliquary.gd at fixed cells:
+#   vestibule ("horseshoe hall"): rows 19-21 cols 10-16, spawn (13,21) faces north; two arms
+#     (10,18) / (16,18) lead into the hub, the grille across row 18 cols 12-14 shows the red door.
+#   hub ("ossuary"): rows 9-17 cols 9-17 (corners cut), pit centre cell (13,13), landmark there.
+#   east spoke ("book cellar"): archway (18,13) -> winding corridor -> cellar arena rows 8-12
+#     cols 21-25 (blue key altar); side door D (18,10) is the loop back into the hub.
+#   west spoke ("water vault"): blue door (8,13), vault rows 9-17 cols 2-7, raised walkway on
+#     col 2 rows 9-14 with the red key on its north end.
+#   north ("seal arena"): red door (13,8), arena rows 2-7 cols 9-17, evac alcove (13,1).
+#   secrets: (9,20) vestibule west, (4,8) vault north, (24,7) cellar north, (18,16) hub south-east.
+###########################
+#############.#############
+#########.........#########
+#########..#...#..#########
+#########.........#########
+#########.........#####..##
+###..####..#...#..######.##
+####.####.........######S##
+####S########R#######.....#
+##......##.......####.....#
+##......#.........D.......#
+##......#.........###.....#
+##......#.........###.....#
+##......B............##.###
+##......#.........##.##.###
+##......#.........##....###
+##......#.........S.#######
+##......##.......##..######
+##########.#...#.##########
+##########.......##########
+#######..S.......##########
+##########...P...##########
+#############.#############
+############...############
+###########################

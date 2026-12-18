@@ -1,0 +1,74 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://game/v2/spire/spire_pillar.gd" id="1_pillar"]
+[ext_resource type="Material" path="res://assets/v2_spire/materials/v2s_creep_wall.tres" id="2_wall"]
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_stone_trim.tres" id="3_trim"]
+[ext_resource type="Material" path="res://assets/v2_spire/materials/v2s_flesh.tres" id="4_flesh"]
+
+[sub_resource type="BoxMesh" id="ColumnMesh"]
+size = Vector3(1.6, 4.2, 1.6)
+
+[sub_resource type="BoxShape3D" id="ColumnShape"]
+size = Vector3(1.6, 4.2, 1.6)
+
+[sub_resource type="BoxMesh" id="CapMesh"]
+size = Vector3(2.0, 0.4, 2.0)
+
+[sub_resource type="SphereMesh" id="GrowthMesh"]
+radius = 0.75
+height = 1.2
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxMesh" id="StumpMesh"]
+size = Vector3(1.7, 0.9, 1.7)
+
+[sub_resource type="BoxShape3D" id="StumpShape"]
+size = Vector3(1.7, 0.9, 1.7)
+
+[node name="SpirePillar" type="Node3D"]
+script = ExtResource("1_pillar")
+
+[node name="Base" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+mesh = SubResource("CapMesh")
+material_override = ExtResource("3_trim")
+
+[node name="Column" type="Node3D" parent="."]
+
+[node name="Shaft" type="MeshInstance3D" parent="Column" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+mesh = SubResource("ColumnMesh")
+material_override = ExtResource("2_wall")
+
+[node name="Cap" type="MeshInstance3D" parent="Column" groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, 0)
+mesh = SubResource("CapMesh")
+material_override = ExtResource("3_trim")
+
+[node name="Growth" type="MeshInstance3D" parent="Column" groups=["scene_surface"]]
+transform = Transform3D(1.1, 0, 0, 0, 1.6, 0, 0, 0, 0.8, 0.55, 3.2, 0.55)
+mesh = SubResource("GrowthMesh")
+material_override = ExtResource("4_flesh")
+
+[node name="Collision" type="StaticBody3D" parent="Column"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Column/Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("ColumnShape")
+
+[node name="Stump" type="Node3D" parent="."]
+visible = false
+
+[node name="Mesh" type="MeshInstance3D" parent="Stump" groups=["scene_surface"]]
+transform = Transform3D(0.97, 0.17, 0, -0.17, 0.97, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("StumpMesh")
+material_override = ExtResource("2_wall")
+
+[node name="Collision" type="StaticBody3D" parent="Stump"]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Stump/Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("StumpShape")

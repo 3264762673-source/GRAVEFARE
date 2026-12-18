@@ -1,0 +1,233 @@
+{
+  "asset_id": "WPN-SQ-SHIELD",
+  "asset_kind": "prop",
+  "source": "generated",
+  "status": "validated",
+  "visual_review": "passed",
+  "local_path": "WPN-SQ-SHIELD.glb",
+  "project_format": "glb",
+  "sha256": "488e2ca3e8feebbba9ed666c8fb1bb74ad85fc7a2d2975e216bb89c102330df6",
+  "source_sha256": "488e2ca3e8feebbba9ed666c8fb1bb74ad85fc7a2d2975e216bb89c102330df6",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "validated",
+    "path": "/Users/kl/Documents/类似doom/assets/models/WPN-SQ-SHIELD/WPN-SQ-SHIELD.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "488e2ca3e8feebbba9ed666c8fb1bb74ad85fc7a2d2975e216bb89c102330df6",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.9,
+        "queued_s": 9.69,
+        "run_id": "20261124-051206-asset-b9d7",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-051206-asset-b9d7",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.1/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-051206-asset-b9d7/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/WPN-SQ-SHIELD/WPN-SQ-SHIELD.glb",
+    "godot_report": {
+      "asset_sha256": "488e2ca3e8feebbba9ed666c8fb1bb74ad85fc7a2d2975e216bb89c102330df6",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-051206-asset-b9d7/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 0,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/WPN-SQ-SHIELD/WPN-SQ-SHIELD.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "WPN-SQ-SHIELD.glb",
+  "candidate_sha256": "488e2ca3e8feebbba9ed666c8fb1bb74ad85fc7a2d2975e216bb89c102330df6",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": null,
+  "stages": [
+    {
+      "name": "validate",
+      "status": "validated",
+      "machine_validation": "passed"
+    }
+  ],
+  "assets_id": "e0bc0c2d-e854-5d42-96c6-3f48f2d65222",
+  "revision_id": "9f90cc2b-d643-4aa6-bbfc-30f96acbc4c9",
+  "artifact_fingerprint": "488e2ca3e8feebbba9ed666c8fb1bb74ad85fc7a2d2975e216bb89c102330df6",
+  "asset_origin": "generated",
+  "operation_id": "f6484edb-1bcb-49dd-a20b-2f61836147d1",
+  "lifecycle_state": "pending_review",
+  "state_version": 3,
+  "source_receipt": {
+    "artifact_fingerprint": "488e2ca3e8feebbba9ed666c8fb1bb74ad85fc7a2d2975e216bb89c102330df6",
+    "source_sha256": "488e2ca3e8feebbba9ed666c8fb1bb74ad85fc7a2d2975e216bb89c102330df6"
+  },
+  "size_policy_validation": {
+    "mode": "reference",
+    "target_size_m": [
+      null,
+      0.7,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "reported",
+    "actual_size_m": [
+      0.957520008087158,
+      0.951659977436066,
+      0.10742199420929
+    ],
+    "axes": [
+      {
+        "axis": "y",
+        "target_m": 0.7,
+        "actual_m": 0.951659977436066,
+        "deviation_ratio": 0.35951425348009436
+      }
+    ]
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.478760004043579,
+        -0.475829988718033,
+        -0.0549319982528687
+      ],
+      "size_m": [
+        0.957520008087158,
+        0.951659917831421,
+        0.10742199420929
+      ]
+    },
+    "size_m": [
+      0.957520008087158,
+      0.951659917831421,
+      0.10742199420929
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      0.0,
+      -2.98023223876953e-08,
+      -0.00122100114822388
+    ],
+    "origin_to_bottom_center_m": [
+      0.0,
+      -0.475829988718033,
+      -0.00122100114822388
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/WPN-SQ-SHIELD/WPN-SQ-SHIELD.glb": "488e2ca3e8feebbba9ed666c8fb1bb74ad85fc7a2d2975e216bb89c102330df6",
+      "res://assets/models/WPN-SQ-SHIELD/WPN-SQ-SHIELD.glb.import": "c486ce96a00b3c1f182ec200803babd9b90a59feabaee0087e3ec07cfb22ae82",
+      "res://assets/models/WPN-SQ-SHIELD/WPN-SQ-SHIELD_0.jpg": "de5515078824a8842796017ff83526d1bd598c145ee61916ba3cc14a14027ab9",
+      "res://assets/models/WPN-SQ-SHIELD/WPN-SQ-SHIELD_0.jpg.import": "05d772b4f9b9e53286e155bf2706c7c18fc894491af386506eae9b40bb6dfdd9"
+    },
+    "asset_sha256": "488e2ca3e8feebbba9ed666c8fb1bb74ad85fc7a2d2975e216bb89c102330df6",
+    "resource_path": "res://assets/models/WPN-SQ-SHIELD/WPN-SQ-SHIELD.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": []
+  },
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "488e2ca3e8feebbba9ed666c8fb1bb74ad85fc7a2d2975e216bb89c102330df6",
+      "evidence": "WPN-SQ-SHIELD.lineage.technical-review.json",
+      "evidence_sha256": "91f8e21e6325b22b4c2ab530a118878aa1cec71afdf7b228055b2d4096b1b8a1",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "488e2ca3e8feebbba9ed666c8fb1bb74ad85fc7a2d2975e216bb89c102330df6",
+      "evidence": "../../../docs/execution/SQ-ART-HEROES/shots/pid26065_015_WPN-SQ-SHIELD_488e2ca3_26065_1979714_positive_z.png",
+      "evidence_sha256": "eaa46f693d08b9f7445ae9ad4697c787465ab9fcf21e43e07ddb6864801fcff0",
+      "reason": "front/back capture matches the hero sheet weapon: silhouette, color regions and functional parts readable"
+    }
+  },
+  "remaining_work": []
+}

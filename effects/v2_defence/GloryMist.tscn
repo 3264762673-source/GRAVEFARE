@@ -1,0 +1,85 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://effects/v2_defence/one_shot_fx.gd" id="1_fx"]
+
+[sub_resource type="Gradient" id="Grad_soft"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 0.9, 1, 1, 1, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Tex_soft"]
+gradient = SubResource("Grad_soft")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Mat_mist"]
+transparency = 1
+vertex_color_use_as_albedo = true
+albedo_texture = SubResource("Tex_soft")
+billboard_mode = 3
+roughness = 1.0
+
+[sub_resource type="QuadMesh" id="Mesh_mist"]
+material = SubResource("Mat_mist")
+size = Vector2(0.55, 0.55)
+
+[sub_resource type="Gradient" id="Ramp_mist"]
+offsets = PackedFloat32Array(0, 0.15, 1)
+colors = PackedColorArray(0.32, 0.02, 0.02, 0.9, 0.24, 0.015, 0.015, 0.7, 0.12, 0.01, 0.01, 0)
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.4), 0.0, 1.6, 0, 0, Vector2(1, 1.6), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="StandardMaterial3D" id="Mat_drop"]
+vertex_color_use_as_albedo = true
+roughness = 0.3
+
+[sub_resource type="SphereMesh" id="Mesh_drop"]
+material = SubResource("Mat_drop")
+radius = 0.02
+height = 0.04
+radial_segments = 6
+rings = 3
+
+[node name="GloryMist" type="Node3D"]
+script = ExtResource("1_fx")
+lifetime = 1.3
+light_time = 0.0
+
+[node name="Mist" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 14
+lifetime = 1.1
+one_shot = true
+explosiveness = 0.85
+mesh = SubResource("Mesh_mist")
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 0.4, 0)
+spread = 180.0
+gravity = Vector3(0, -0.6, 0)
+initial_velocity_min = 0.6
+initial_velocity_max = 1.8
+damping_min = 1.5
+damping_max = 2.5
+scale_amount_curve = SubResource("Curve_grow")
+color_ramp = SubResource("Ramp_mist")
+
+[node name="Drops" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 26
+lifetime = 0.8
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("Mesh_drop")
+direction = Vector3(0, 0.5, 0)
+spread = 120.0
+gravity = Vector3(0, -12, 0)
+initial_velocity_min = 2.0
+initial_velocity_max = 5.0
+scale_amount_min = 0.5
+scale_amount_max = 1.6
+color = Color(0.3, 0.02, 0.02, 1)

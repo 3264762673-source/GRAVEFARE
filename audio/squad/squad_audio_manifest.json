@@ -1,0 +1,4221 @@
+{
+ "schema": "sq-aud-manifest/1",
+ "task": "SQ-AUD",
+ "buses": {
+  "music": "Music",
+  "hero_skills": "Weapons",
+  "impacts": "Impacts",
+  "enemies": "Enemies",
+  "world_ui": "UI",
+  "ambience": "Ambience"
+ },
+ "licenses": {
+  "tier1_recall": "catalog-reported CC0-1.0 per item (audio_id/author kept)",
+  "tier2_stable_audio": "unknown (provider did not state output terms)",
+  "reused": "inherits AUD-01/AUD-03 records (audio/sfx/sfx_manifest.json, audio/ambience/amb_manifest.json)"
+ },
+ "sfx": {
+  "cues": {
+   "root_slash": [
+    {
+     "file": "res://audio/sfx/laser_axe/swing_01.wav",
+     "reused": true,
+     "sha256": "f8e06879348354bfb771bee09740a8e4f07c61c02ce7c9860a7a856f5df50a88",
+     "seconds": 0.641
+    },
+    {
+     "file": "res://audio/sfx/laser_axe/swing_02.wav",
+     "reused": true,
+     "sha256": "fda8d555a375264d34c6ec62753904415cb5fd87f20f894018e3307145d68f10",
+     "seconds": 0.641
+    },
+    {
+     "file": "res://audio/sfx/laser_axe/swing_03.wav",
+     "reused": true,
+     "sha256": "fefcc093f8ce41c20da11024e4a1926769066b9dc0dc5b2fb8fe69ad83cf89fa",
+     "seconds": 0.641
+    }
+   ],
+   "root_slash_heavy": [
+    {
+     "file": "res://audio/squad/sfx/root_slash_heavy_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/laser_axe/swing_01.wav",
+       "semitones": -4,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/axe/swing_02.wav",
+       "semitones": -2,
+       "gain_db": -3,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "aa5a838237ab768ab5456f49957a597a66cb5193a7626c28c0a4af38252e1901",
+     "seconds": 0.798
+    },
+    {
+     "file": "res://audio/squad/sfx/root_slash_heavy_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/laser_axe/swing_03.wav",
+       "semitones": -4,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/axe/swing_03.wav",
+       "semitones": -2,
+       "gain_db": -3,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "9b8778fa08f0457130bb9ec09ef3a711d84ab414975ec0a3149a307d7c94facd",
+     "seconds": 0.798
+    }
+   ],
+   "root_slash_hit": [
+    {
+     "file": "res://audio/sfx/laser_axe/hit_01.wav",
+     "reused": true,
+     "sha256": "f93ee48e2f9207192a5d0427908acd0522964b49e5020f635682ad4b61ff0f4c",
+     "seconds": 0.585
+    },
+    {
+     "file": "res://audio/sfx/laser_axe/hit_02.wav",
+     "reused": true,
+     "sha256": "0361f3866d0255e072c0e4b6695c2ab091398e8cdcc47e2affbf99f5b1fbcca8",
+     "seconds": 0.523
+    },
+    {
+     "file": "res://audio/sfx/laser_axe/hit_03.wav",
+     "reused": true,
+     "sha256": "2404bf016f7ce2c418323725f0640fcd2baf60b6921cb4c8475bfc31b0b9d8a0",
+     "seconds": 0.521
+    }
+   ],
+   "root_cannon": [
+    {
+     "file": "res://audio/sfx/mp133/shot_01.wav",
+     "reused": true,
+     "sha256": "1a1b3c24ca749e8eaba104e857002d72b87a84109a51ec4ffa095f234d1b97e9",
+     "seconds": 0.55
+    },
+    {
+     "file": "res://audio/sfx/mp133/shot_02.wav",
+     "reused": true,
+     "sha256": "644cd8117fc98ec6a1110728e160b1bfa6e6d3a23840d5d73db5e83abb65772b",
+     "seconds": 0.55
+    },
+    {
+     "file": "res://audio/sfx/mp133/shot_03.wav",
+     "reused": true,
+     "sha256": "6e0273341c9414f238df9fbd7c9fa574d5ab3eda4583034e733f9217f84fe863",
+     "seconds": 0.55
+    }
+   ],
+   "root_charge": [
+    {
+     "file": "res://audio/squad/sfx/root_charge_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/root_charge/root_charge__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "c3195529dd9034f1a1487dd6495923ae50d65604be6fc7f46e3d75a590709432",
+     "seconds": 1.189
+    },
+    {
+     "file": "res://audio/squad/sfx/root_charge_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/root_charge/root_charge__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "2a3ee65101ffa9730425b5592fc8b1f0d44f28757028e5b467b79e48738ef6e5",
+     "seconds": 0.161
+    },
+    {
+     "file": "res://audio/squad/sfx/root_charge_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/root_charge/root_charge__1.mp3",
+       "semitones": 2,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "fb58b3ad020be5e8ab9ba8908f80a9b9d67788afd2a7788e6bf8551b16e58d21",
+     "seconds": 1.06
+    }
+   ],
+   "root_charge_hit": [
+    {
+     "file": "res://audio/sfx/kick/hit_01.wav",
+     "reused": true,
+     "sha256": "492b36eb4c1ae0963450ddc7915cd777d1a9fab8331486c73c9e06432dbc0141",
+     "seconds": 0.484
+    },
+    {
+     "file": "res://audio/sfx/kick/hit_02.wav",
+     "reused": true,
+     "sha256": "bd8d90fc786650745b7f394700ca903175c8b748631d1813cc08a7c6e5bc2f42",
+     "seconds": 0.407
+    }
+   ],
+   "root_firewall": [
+    {
+     "file": "res://audio/squad/sfx/root_firewall_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/root_firewall/root_firewall__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "5f4640f3493aa4147cd402855fa93d7bf9654c5aa8aa4774eab7c3b3cb72558b",
+     "seconds": 1.92
+    },
+    {
+     "file": "res://audio/squad/sfx/root_firewall_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/root_firewall/root_firewall__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "0bef85af5b6fb1abcbe8d9e7d00b91e071e897d3fb45ec11b07805c2e50d687f",
+     "seconds": 1.0
+    }
+   ],
+   "root_slam_rise": [
+    {
+     "file": "res://audio/squad/sfx/root_slam_rise_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/root_slam_rise/root_slam_rise__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "96a21956a6566b3d13a05f01ce84bbd25dc2fd33bfa64c3a729706eb42228095",
+     "seconds": 1.21
+    },
+    {
+     "file": "res://audio/squad/sfx/root_slam_rise_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/root_slam_rise/root_slam_rise__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "34fc8606167aa6fcd8edccd7859816d6bab3700b5153d2bc95cbc01124ad51f7",
+     "seconds": 1.66
+    }
+   ],
+   "root_slam_impact": [
+    {
+     "file": "res://audio/squad/sfx/root_slam_impact_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/arsenal/blast_big_01.wav",
+       "semitones": -2,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/enemies/colossus/wall_impact_01.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "2a762576f524c0b90ba98a8fee9bd26028a371e52c4a8e2bd2972aa430dc3b12",
+     "seconds": 2.097
+    },
+    {
+     "file": "res://audio/squad/sfx/root_slam_impact_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/arsenal/blast_big_02.wav",
+       "semitones": -2,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/enemies/colossus/wall_impact_02.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "d847c08f18a3fd10a906ad30d988e6d5502dba03de4890798da042cf57b39adb",
+     "seconds": 2.099
+    }
+   ],
+   "sudo_bolt": [
+    {
+     "file": "res://audio/squad/sfx/sudo_bolt_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_crossbow_shot/sudo_crossbow_shot__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "6720ae5ee7ef2768ab3b3f0c23181f506226b94441bafd23369c94612855ebd4",
+     "seconds": 0.127
+    },
+    {
+     "file": "res://audio/squad/sfx/sudo_bolt_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_crossbow_shot/sudo_crossbow_shot__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "2eb1da4df22f3782516ffcacef931a9df4e7c1d87b42648eaeee92533245078e",
+     "seconds": 0.147
+    },
+    {
+     "file": "res://audio/squad/sfx/sudo_bolt_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_crossbow_shot/sudo_crossbow_shot__1.mp3",
+       "semitones": -2,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "81bee0498df7406be01566f9c4e36546aa3f3682992a6546bc113cacbdc2ec2f",
+     "seconds": 0.165
+    }
+   ],
+   "sudo_bolt_charged": [
+    {
+     "file": "res://audio/squad/sfx/sudo_bolt_charged_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_charged_shot/sudo_charged_shot__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_crossbow_shot/sudo_crossbow_shot__1.mp3",
+       "semitones": -3,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "aceb1551647a4db59838f32aa749b09917d64338524b2b9414bf5e5df11def1d",
+     "seconds": 0.562
+    },
+    {
+     "file": "res://audio/squad/sfx/sudo_bolt_charged_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_charged_shot/sudo_charged_shot__0.mp3",
+       "semitones": -2,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_crossbow_shot/sudo_crossbow_shot__0.mp3",
+       "semitones": -3,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "5df503fa6fa2cd6a16eb7bbd44e41688614810b486b25dcb585533e3a6aa052b",
+     "seconds": 0.631
+    }
+   ],
+   "sudo_charge": [
+    {
+     "file": "res://audio/squad/sfx/sudo_charge_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_charge/sudo_charge__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "1dad027f486f3be42275463e1567f65e3c50b88c182f121878ff110ba77db616",
+     "seconds": 1.211
+    },
+    {
+     "file": "res://audio/squad/sfx/sudo_charge_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_charge/sudo_charge__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "1236b01786266a11b9a7ec349d7d4e60d74236f48b04593ea7d4e01f6d7e665b",
+     "seconds": 0.761
+    }
+   ],
+   "sudo_kunai": [
+    {
+     "file": "res://audio/squad/sfx/sudo_kunai_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_kunai_throw/sudo_kunai_throw__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "8e1c14a7eb7e9d017cbb7d79b1b902fa3b361e4f32df1d7af11d01d757f2c62d",
+     "seconds": 0.298
+    },
+    {
+     "file": "res://audio/squad/sfx/sudo_kunai_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_kunai_throw/sudo_kunai_throw__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "795fbe01f784842ef68c2cefdbd407bfa9a73f4c52a7919ee6dde68c8d910225",
+     "seconds": 0.283
+    },
+    {
+     "file": "res://audio/squad/sfx/sudo_kunai_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_kunai_throw/sudo_kunai_throw__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "510766e4fe5bb45379b6e950c3338791dc4c2ffe3aee806b3c6664535a5ef3f2",
+     "seconds": 0.324
+    }
+   ],
+   "sudo_blink": [
+    {
+     "file": "res://audio/squad/sfx/sudo_blink_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_blink/sudo_blink__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "d1b7beb87ee18a246d8ee27c618395cc51263bb9eba00078ddabca3ff6c372bb",
+     "seconds": 0.236
+    },
+    {
+     "file": "res://audio/squad/sfx/sudo_blink_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_blink/sudo_blink__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "030a1699b048282f723d7aebee49ef0bb7a71486c1c66f8fc436c68e1d789fef",
+     "seconds": 0.443
+    }
+   ],
+   "sudo_trap": [
+    {
+     "file": "res://audio/squad/sfx/sudo_trap_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_trap_deploy/sudo_trap_deploy__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "7dfe847aad88837652c6b8b5daca4c554247df95d4d91af9e00963b90b730a14",
+     "seconds": 1.089
+    },
+    {
+     "file": "res://audio/squad/sfx/sudo_trap_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_trap_deploy/sudo_trap_deploy__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "3ed4b15ffb40603c907d5321cab1993d2c497e151c135f36386060112751662e",
+     "seconds": 0.376
+    }
+   ],
+   "sudo_trap_snap": [
+    {
+     "file": "res://audio/squad/sfx/sudo_trap_snap_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_trap_deploy/sudo_trap_deploy__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_wall/daemon_wall__1.mp3",
+       "semitones": 3,
+       "gain_db": -4,
+       "trim_s": 0.5
+      }
+     ],
+     "sha256": "cb1dd34889d8c0ce2ed0ecbc3a989eeff038f19e3efdb08f8f36e858078c6d59",
+     "seconds": 0.5
+    },
+    {
+     "file": "res://audio/squad/sfx/sudo_trap_snap_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_trap_deploy/sudo_trap_deploy__1.mp3",
+       "semitones": 2,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_wall/daemon_wall__1.mp3",
+       "semitones": 5,
+       "gain_db": -4,
+       "trim_s": 0.5
+      }
+     ],
+     "sha256": "52d93326a33a63ee31699eac528bd46b8cca4bfe67b8db7d80c23f3bd0064439",
+     "seconds": 0.5
+    }
+   ],
+   "sudo_mark": [
+    {
+     "file": "res://audio/squad/sfx/sudo_mark_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_mark_lock/sudo_mark_lock__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "2919cbd22341c3de4632614a8c1124e642a5f1d9982a2b2a1f49738d10f29781",
+     "seconds": 0.549
+    },
+    {
+     "file": "res://audio/squad/sfx/sudo_mark_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_mark_lock/sudo_mark_lock__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "dd30d188cf0ca82790f7ebe46db3a39968f7652d9f9d31c2ad5bd8feaafd4004",
+     "seconds": 0.508
+    }
+   ],
+   "sudo_mark_volley": [
+    {
+     "file": "res://audio/squad/sfx/sudo_mark_volley_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_crossbow_shot/sudo_crossbow_shot__0.mp3",
+       "semitones": -3,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_charged_shot/sudo_charged_shot__0.mp3",
+       "semitones": 0,
+       "gain_db": -6,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "cb2ba678fdfe86c0d30c39f2ffb2b786840ed61a98d5bd2b20cfd730c3a2d1df",
+     "seconds": 0.562
+    },
+    {
+     "file": "res://audio/squad/sfx/sudo_mark_volley_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_crossbow_shot/sudo_crossbow_shot__1.mp3",
+       "semitones": -1,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/sudo_charged_shot/sudo_charged_shot__0.mp3",
+       "semitones": 2,
+       "gain_db": -6,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "7e867f362e283f09d537ca25986642ef51fb19b0dace662017366b4a5212ba79",
+     "seconds": 0.501
+    }
+   ],
+   "sudo_reload": [
+    {
+     "file": "res://audio/sfx/glock17/mag_out_01.wav",
+     "reused": true,
+     "sha256": "71dd7b5a16a5d7336e09857d21645b7e225af4620e3ed8c53c9984730c95d6f4",
+     "seconds": 0.455
+    }
+   ],
+   "sudo_reload_done": [
+    {
+     "file": "res://audio/sfx/glock17/slide_01.wav",
+     "reused": true,
+     "sha256": "4533b199615560d234b247e062e6d2656ff6083b38963146fae1768f33cf6ec0",
+     "seconds": 0.497
+    }
+   ],
+   "daemon_spin_up": [
+    {
+     "file": "res://audio/sfx/arsenal/chaingun_spin_up.wav",
+     "reused": true,
+     "sha256": "db807f52a2e165d8b396ac2e3c0d24266c14a4e41534c96965860a714b877bd9",
+     "seconds": 0.85
+    }
+   ],
+   "daemon_spin_down": [
+    {
+     "file": "res://audio/sfx/arsenal/chaingun_spin_down.wav",
+     "reused": true,
+     "sha256": "7514dc3dc9400a3f293557f6ca431c89fc4a1a4b8f3dc29ada85e5dc5e74f928",
+     "seconds": 1.1
+    }
+   ],
+   "daemon_minigun_shot": [
+    {
+     "file": "res://audio/sfx/arsenal/chaingun_shot_01.wav",
+     "reused": true,
+     "sha256": "c198550dd5af010b80d709366d805476b54244840920626267874265ebef6d53",
+     "seconds": 0.11
+    },
+    {
+     "file": "res://audio/sfx/arsenal/chaingun_shot_02.wav",
+     "reused": true,
+     "sha256": "22a448eaf776e24b1593e6db378b2cc336140546f6a588456e81bfb1bd32b8c8",
+     "seconds": 0.11
+    },
+    {
+     "file": "res://audio/sfx/arsenal/chaingun_shot_03.wav",
+     "reused": true,
+     "sha256": "db99f17c19141735574e4e0cb0d737b1945ba4120a1047b3de8c14136674884f",
+     "seconds": 0.11
+    }
+   ],
+   "daemon_rocket": [
+    {
+     "file": "res://audio/sfx/arsenal/rocket_shot_01.wav",
+     "reused": true,
+     "sha256": "f3ea687ebe43c2d56ebf1eefdd6a72024383dabddd764ac2fe46bd0abf73be3d",
+     "seconds": 1.1
+    },
+    {
+     "file": "res://audio/sfx/arsenal/rocket_shot_02.wav",
+     "reused": true,
+     "sha256": "4ce6b6826a0e37e9a8b97f96452da10b91df3e0a319dce644a3a908b741b6984",
+     "seconds": 1.1
+    },
+    {
+     "file": "res://audio/sfx/arsenal/rocket_shot_03.wav",
+     "reused": true,
+     "sha256": "7eb4f8caaaa89fc68d17ff67f20adee173a011d15277590ed638b2d56d357323",
+     "seconds": 1.1
+    }
+   ],
+   "rocket_blast": [
+    {
+     "file": "res://audio/sfx/arsenal/blast_big_01.wav",
+     "reused": true,
+     "sha256": "2e726b57f1492da2b6e4ea11466d189864b61625d94a83a3e7a65daa56f49c7f",
+     "seconds": 1.9
+    },
+    {
+     "file": "res://audio/sfx/arsenal/blast_big_02.wav",
+     "reused": true,
+     "sha256": "3babee266dcda957e38009ff08919db0723e2aaa5058280f8e7bd07d50aa64e6",
+     "seconds": 1.9
+    },
+    {
+     "file": "res://audio/sfx/arsenal/blast_big_03.wav",
+     "reused": true,
+     "sha256": "f35c1d46a200b1c9eba918e6a8c8ee374080c228769139151221134841c50c3f",
+     "seconds": 1.9
+    }
+   ],
+   "daemon_turret_deploy": [
+    {
+     "file": "res://audio/squad/sfx/daemon_turret_deploy_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_turret_deploy/daemon_turret_deploy__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "a828c11ecb4c84b2f96ca0d42e31bdc97a7a50ce6fb2a192ae54dee65414928f",
+     "seconds": 0.426
+    },
+    {
+     "file": "res://audio/squad/sfx/daemon_turret_deploy_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_turret_deploy/daemon_turret_deploy__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "6f7ecf566cf29ef4b6a02f513dbd2f0c1110af26dad5521409edd102255681e9",
+     "seconds": 1.652
+    },
+    {
+     "file": "res://audio/squad/sfx/daemon_turret_deploy_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_turret_deploy/daemon_turret_deploy__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "e62d215c5302108bc5e946299b2988df8c2ef05d43910dbb54c0b9fe9df8cbc8",
+     "seconds": 0.861
+    }
+   ],
+   "daemon_turret_shot": [
+    {
+     "file": "res://audio/sfx/arsenal/chaingun_shot_01.wav",
+     "reused": true,
+     "sha256": "c198550dd5af010b80d709366d805476b54244840920626267874265ebef6d53",
+     "seconds": 0.11
+    },
+    {
+     "file": "res://audio/sfx/arsenal/chaingun_shot_02.wav",
+     "reused": true,
+     "sha256": "22a448eaf776e24b1593e6db378b2cc336140546f6a588456e81bfb1bd32b8c8",
+     "seconds": 0.11
+    },
+    {
+     "file": "res://audio/sfx/arsenal/chaingun_shot_03.wav",
+     "reused": true,
+     "sha256": "db99f17c19141735574e4e0cb0d737b1945ba4120a1047b3de8c14136674884f",
+     "seconds": 0.11
+    }
+   ],
+   "daemon_wall": [
+    {
+     "file": "res://audio/squad/sfx/daemon_wall_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_wall/daemon_wall__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "dcfbb0c9b19f46853bc8e47cd815f72f58aac14649db5ceb65daee687bdc4484",
+     "seconds": 0.661
+    },
+    {
+     "file": "res://audio/squad/sfx/daemon_wall_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_wall/daemon_wall__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "a400ad91b3232f6132b4a00f2137375ed69b4550cab0f1d5cff17b75a95350d5",
+     "seconds": 0.755
+    },
+    {
+     "file": "res://audio/squad/sfx/daemon_wall_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_wall/daemon_wall__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "5ebadc81e57f4fc50bba8d1c2cb8d0c9dbee90c2dc9805620b0dfbb74f05e4a8",
+     "seconds": 0.696
+    }
+   ],
+   "daemon_orbital_call": [
+    {
+     "file": "res://audio/squad/sfx/daemon_orbital_call_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_orbital_call/daemon_orbital_call__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "2919cbd22341c3de4632614a8c1124e642a5f1d9982a2b2a1f49738d10f29781",
+     "seconds": 0.549
+    },
+    {
+     "file": "res://audio/squad/sfx/daemon_orbital_call_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_orbital_call/daemon_orbital_call__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "59f5bbb647f8be627bbadfecb8f9328299fc7605801b09bb99b1854b4d3014ea",
+     "seconds": 0.313
+    }
+   ],
+   "daemon_orbital_incoming": [
+    {
+     "file": "res://audio/squad/sfx/daemon_orbital_incoming_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_orbital_incoming/daemon_orbital_incoming__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "b1ad08179b7fd4bb56af462d8a70f19b130a01d3e1e5e2ad651058e692f294e1",
+     "seconds": 1.191
+    },
+    {
+     "file": "res://audio/squad/sfx/daemon_orbital_incoming_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_orbital_incoming/daemon_orbital_incoming__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "d45941f9febe6e5e97e58d4eb3d9f93358627beb8a355ecfae343d4b26b30153",
+     "seconds": 1.662
+    }
+   ],
+   "daemon_reload": [
+    {
+     "file": "res://audio/sfx/ak74n/mag_out_01.wav",
+     "reused": true,
+     "sha256": "c8722bbf45174013ad6b6a92405da1ee632041c241bf684784f5ee94cbb89ff2",
+     "seconds": 0.612
+    }
+   ],
+   "daemon_reload_done": [
+    {
+     "file": "res://audio/sfx/ak74n/mag_in_01.wav",
+     "reused": true,
+     "sha256": "7048a0d0ce97453c979c3b0c1e67c8aa1135458c6e74fdd2974e74f757a7a2f2",
+     "seconds": 0.563
+    }
+   ],
+   "patch_bolt": [
+    {
+     "file": "res://audio/squad/sfx/patch_bolt_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_holy_bolt/patch_holy_bolt__3.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "33adf2e4c06161d5153c4f2ae162551905bdfa31cdd6336bd5838c3cd40cb2db",
+     "seconds": 1.328
+    },
+    {
+     "file": "res://audio/squad/sfx/patch_bolt_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_holy_bolt/patch_holy_bolt__4.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "e2f5579065c28b9530c102880f5da5ca8c7b0ffe463d6a0a827c85f8bc99299f",
+     "seconds": 1.014
+    },
+    {
+     "file": "res://audio/squad/sfx/patch_bolt_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_holy_bolt/patch_holy_bolt__5.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "0d782766be6497ea27171b76e121058392c64ef648dcbb1a9abc5d7eb0b67b9f",
+     "seconds": 1.3
+    },
+    {
+     "file": "res://audio/squad/sfx/patch_bolt_04.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_holy_bolt/patch_holy_bolt__6.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "e71d42907d85b6b8effc23873071c49ff625aaddab16c9205d53dff589d79923",
+     "seconds": 1.083
+    }
+   ],
+   "patch_hammer": [
+    {
+     "file": "res://audio/sfx/axe/swing_01.wav",
+     "reused": true,
+     "sha256": "669dab253a5f1bea94bb8665fd333187152613b3a1eb43c487d5c355c5563ee7",
+     "seconds": 0.378
+    },
+    {
+     "file": "res://audio/sfx/axe/swing_02.wav",
+     "reused": true,
+     "sha256": "9d3c4ec36e9b7ed8999d54e474920952b2081091c3e7ae80b21d030a9c2d207c",
+     "seconds": 0.57
+    },
+    {
+     "file": "res://audio/sfx/axe/swing_03.wav",
+     "reused": true,
+     "sha256": "fc8fe5a462ab0c01feb9dbd38f293d6b6f2a7a98d7546b6a8e6d7f0c5ac56579",
+     "seconds": 0.372
+    }
+   ],
+   "patch_hammer_heavy": [
+    {
+     "file": "res://audio/squad/sfx/patch_hammer_heavy_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/axe/swing_01.wav",
+       "semitones": -3,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/kick/swing_01.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "4a3a01d38632ebb5373a2ea40b4cee68235f73a98ded2260ea472fe33a338d92",
+     "seconds": 0.45
+    },
+    {
+     "file": "res://audio/squad/sfx/patch_hammer_heavy_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/axe/swing_02.wav",
+       "semitones": -3,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/kick/swing_02.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "f6dbd1282dbfb92fda87abe8267063e0e2d3f28c91d129516fd44f498a89377c",
+     "seconds": 0.677
+    }
+   ],
+   "patch_hammer_hit": [
+    {
+     "file": "res://audio/sfx/axe/hit_01.wav",
+     "reused": true,
+     "sha256": "8724edf7da1b0383d687caeddd48c4438a249185b078fef0a0e5e0bcadc80602",
+     "seconds": 0.452
+    },
+    {
+     "file": "res://audio/sfx/axe/hit_02.wav",
+     "reused": true,
+     "sha256": "4de610287168d165dba99cc068768aaaf5c0c783337d38233ec7b60f24e831eb",
+     "seconds": 0.54
+    },
+    {
+     "file": "res://audio/sfx/axe/hit_03.wav",
+     "reused": true,
+     "sha256": "99ddc0376fbabd3826e410e65b024cbcffff5afa8369fe416c597e4f18bcb30b",
+     "seconds": 0.452
+    }
+   ],
+   "patch_judgment_mark": [
+    {
+     "file": "res://audio/squad/sfx/patch_judgment_mark_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_judgment/patch_judgment__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "d51a24828c120a53b150d110b269fd7db827b791d1ad14578c2a03c4d07fe085",
+     "seconds": 2.026
+    },
+    {
+     "file": "res://audio/squad/sfx/patch_judgment_mark_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_judgment/patch_judgment__0.mp3",
+       "semitones": -2,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "747d5ec58ceee6a675513b5bc3ac1524ad689d9f10b6b8fbba7aaa0b50827769",
+     "seconds": 2.274
+    }
+   ],
+   "patch_judgment_strike": [
+    {
+     "file": "res://audio/squad/sfx/patch_judgment_strike_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_judgment/patch_judgment__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/boss_shockwave/boss_shockwave__0.mp3",
+       "semitones": 0,
+       "gain_db": -8,
+       "trim_s": 1.2
+      }
+     ],
+     "sha256": "22000fd2ba5925c77b689d696a49e5140d661c86dbe4da27fc61f96177f28de9",
+     "seconds": 1.2
+    },
+    {
+     "file": "res://audio/squad/sfx/patch_judgment_strike_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_judgment/patch_judgment__1.mp3",
+       "semitones": -2,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/boss_shockwave/boss_shockwave__0.mp3",
+       "semitones": -2,
+       "gain_db": -8,
+       "trim_s": 1.2
+      }
+     ],
+     "sha256": "6dc6c7227a49aec36383d5a172ab7521f09419e91b2bc9bf238754f7cc27f2f3",
+     "seconds": 1.2
+    }
+   ],
+   "patch_leap": [
+    {
+     "file": "res://audio/squad/sfx/patch_leap_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_leap/patch_leap__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "4cb10532e200b9c495a8d190ccf5b99492fcf52a5906642be8c7b1303d7c0435",
+     "seconds": 1.367
+    },
+    {
+     "file": "res://audio/squad/sfx/patch_leap_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_leap/patch_leap__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "2aa17c3e847dba21d64035d2aaba2a7b4f5f779185ffeb6ffea8931e093a1716",
+     "seconds": 0.944
+    },
+    {
+     "file": "res://audio/squad/sfx/patch_leap_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_leap/patch_leap__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "055ba595394e9a3064d166054e0127b8cf9f3ee012c022e92ead3719368f7fa2",
+     "seconds": 0.157
+    }
+   ],
+   "patch_form_spell": [
+    {
+     "file": "res://audio/squad/sfx/patch_form_spell_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_form/patch_form__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "07bcf3d6305ff85ea1503ac87087de4f7c69ad2775d72d630da41cdf20ae4fec",
+     "seconds": 1.947
+    }
+   ],
+   "patch_form_hammer": [
+    {
+     "file": "res://audio/squad/sfx/patch_form_hammer_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_form/patch_form__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "0bef85af5b6fb1abcbe8d9e7d00b91e071e897d3fb45ec11b07805c2e50d687f",
+     "seconds": 1.0
+    }
+   ],
+   "patch_descent": [
+    {
+     "file": "res://audio/squad/sfx/patch_descent_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_descent/patch_descent__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "b859f6a31770ba5f7b69c21718b5c016ea7b80c92eb81c7d67210580f69351b3",
+     "seconds": 3.861
+    },
+    {
+     "file": "res://audio/squad/sfx/patch_descent_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/patch_descent/patch_descent__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "96067a6e5b4fdc36a398faaf0085229487b54e3395b43055490e0f26ce9c430f",
+     "seconds": 3.396
+    }
+   ],
+   "overclock_start": [
+    {
+     "file": "res://audio/sfx/overclock/start_01.wav",
+     "reused": true,
+     "sha256": "ba494aab9efafbc80037b19e3d8a8b3df2c6c3b4379d9196ac125365895efc6c",
+     "seconds": 2.02
+    }
+   ],
+   "overclock_end": [
+    {
+     "file": "res://audio/sfx/overclock/end_01.wav",
+     "reused": true,
+     "sha256": "4ed21a2e94931b88b7134d6463f25062cd7b2d3a76d6952d5e877ee037a81db6",
+     "seconds": 1.7
+    }
+   ],
+   "hit_bullet": [
+    {
+     "file": "res://audio/squad/sfx/hit_bullet_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/hit_generic/hit_generic__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "13b246cba1a4725e50c289cc337d93959f144d9f5cee9a8a3d7f8853c4983cd6",
+     "seconds": 0.291
+    },
+    {
+     "file": "res://audio/squad/sfx/hit_bullet_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/hit_generic/hit_generic__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "12ae67d48ab4b7d53b4f9b9ebbb54364c13ae3af3d5dc442bd31fa67d9d5796d",
+     "seconds": 0.537
+    },
+    {
+     "file": "res://audio/squad/sfx/hit_bullet_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/hit_generic/hit_generic__0.mp3",
+       "semitones": 3,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "e1f2ff346170135613b2e9da34a82563745d7e1734bd3dc960231c2b38b2fd71",
+     "seconds": 0.245
+    }
+   ],
+   "hit_weakpoint": [
+    {
+     "file": "res://audio/sfx/impact/weakpoint_01.wav",
+     "reused": true,
+     "sha256": "4e986ac4ed8c5faed05454f93eddd74cc0574fb4431133848e3705bb2292c09b",
+     "seconds": 0.363
+    },
+    {
+     "file": "res://audio/sfx/impact/weakpoint_02.wav",
+     "reused": true,
+     "sha256": "14a3fa77191e56e3ba83aad40c5f44e30b898fe310f2e62fdf61fbf03fdbb9db",
+     "seconds": 0.27
+    },
+    {
+     "file": "res://audio/sfx/impact/weakpoint_03.wav",
+     "reused": true,
+     "sha256": "c7010bc01b59d47cac00e1c6e297d2b860ab59a7600ba3f8839e1d958406753c",
+     "seconds": 0.341
+    }
+   ],
+   "kill_confirm": [
+    {
+     "file": "res://audio/sfx/impact/kill_confirm_01.wav",
+     "reused": true,
+     "sha256": "85193ebc0bcc333af018bfb8d93cc2a55fa3bf8721e39e96433e044e3c19914e",
+     "seconds": 0.558
+    },
+    {
+     "file": "res://audio/sfx/impact/kill_confirm_02.wav",
+     "reused": true,
+     "sha256": "f59cbfde72ff3fa57b5b31655e0e6bdcd96d38470688aeb131915f3b5043ed7e",
+     "seconds": 0.558
+    },
+    {
+     "file": "res://audio/sfx/impact/kill_confirm_03.wav",
+     "reused": true,
+     "sha256": "58759fd155cda366f3b5203114fa827c6a51a1d801e49eb234e57990b793682a",
+     "seconds": 0.539
+    },
+    {
+     "file": "res://audio/sfx/impact/kill_confirm_04.wav",
+     "reused": true,
+     "sha256": "374c548ac475c3f1b78a18df9179f9b8b281f466fe84e98efa44c93d63a134f6",
+     "seconds": 0.558
+    }
+   ],
+   "imp_spawn": [
+    {
+     "file": "res://audio/enemies/scroller/alert_01.wav",
+     "reused": true,
+     "sha256": "7467160ce6ce472592054b659ad5553a3a707bbb88eddc4fbc9046f2a5e90c45",
+     "seconds": 1.17
+    },
+    {
+     "file": "res://audio/enemies/scroller/alert_02.wav",
+     "reused": true,
+     "sha256": "02c1cdc0f8bbfc672604ef13a7e660e1fc34dcf75d4cc99c07efe0183c1eda89",
+     "seconds": 1.278
+    },
+    {
+     "file": "res://audio/enemies/scroller/alert_03.wav",
+     "reused": true,
+     "sha256": "0ad0282f2fda09321114dc1f174d10ef6b68be945969e4dbe30cedf2fac5062a",
+     "seconds": 1.077
+    }
+   ],
+   "imp_windup": [
+    {
+     "file": "res://audio/enemies/scroller/windup_01.wav",
+     "reused": true,
+     "sha256": "8725026c9309b8e61f77b627fdb17331c60cbfa8d2300d98f440b2c907e0b86a",
+     "seconds": 0.472
+    },
+    {
+     "file": "res://audio/enemies/scroller/windup_02.wav",
+     "reused": true,
+     "sha256": "777863ee6596dddc22f7a48bc56a77964609189406e8cc8cb759e40d64e4293b",
+     "seconds": 0.47
+    },
+    {
+     "file": "res://audio/enemies/scroller/windup_03.wav",
+     "reused": true,
+     "sha256": "a12e0077d8fbe8bd98eb8580a2c737b4dceef9346774b483486ffbe4dea46412",
+     "seconds": 0.47
+    }
+   ],
+   "imp_bite": [
+    {
+     "file": "res://audio/squad/sfx/imp_bite_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/imp_bite_000.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "1aaef0eff9c850e90144e72203bb54fb438d2caab535dce4c03a7749f3d55aa5",
+     "seconds": 0.165
+    },
+    {
+     "file": "res://audio/squad/sfx/imp_bite_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/imp_bite_002.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "08a117ea3a0556c4fcc83d38c184550e806bb4321d13d9f593792e7210226cf4",
+     "seconds": 0.186
+    },
+    {
+     "file": "res://audio/squad/sfx/imp_bite_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/imp_bite_006.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "a24b598778cb66c63fe4bd713eebe736ddf8059f61d2c8da8fb003af8c531e3f",
+     "seconds": 0.18
+    },
+    {
+     "file": "res://audio/squad/sfx/imp_bite_04.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/imp_bite_009.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "ec9d6719cb9ccb89e015069410cb80fe8404e80e0ca75aef0a68e59552037ec8",
+     "seconds": 0.102
+    }
+   ],
+   "small_hurt": [
+    {
+     "file": "res://audio/squad/sfx/small_hurt_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/robot_hurt_small/robot_hurt_small__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "ac951533e1868475f2ed0f1b56fdf84ef9f5a0bdbc44e945708ca669c3c3bc41",
+     "seconds": 0.323
+    },
+    {
+     "file": "res://audio/squad/sfx/small_hurt_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/robot_hurt_small/robot_hurt_small__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "940c6af0d7d4ce1b87b546230542820f1ac828a92d83d8cb5718741af81f239b",
+     "seconds": 0.239
+    },
+    {
+     "file": "res://audio/squad/sfx/small_hurt_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/robot_hurt_small/robot_hurt_small__1.mp3",
+       "semitones": 3,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "442519964063e6f47fb847f12a584ced4f6160993c2b6b0cf9bb8655fa99c8de",
+     "seconds": 0.272
+    }
+   ],
+   "small_death": [
+    {
+     "file": "res://audio/squad/sfx/small_death_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/shatter_toy_000.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "2c2501e24761e7acad9ffe90aa4d9b2d3384e03bf0b8c4eb0c009cbf09b1c6bc",
+     "seconds": 0.172
+    },
+    {
+     "file": "res://audio/squad/sfx/small_death_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/shatter_toy_001.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "1b1823f029adbc0896b02ec37f8d81c63cb9a7bd47077c970b12a05a0e34594c",
+     "seconds": 0.149
+    },
+    {
+     "file": "res://audio/squad/sfx/small_death_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/shatter_toy_002.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "0ab6227d8bdae7375693e71b4db9c87f1e53a749365a4e1cda6265920c072a88",
+     "seconds": 0.169
+    },
+    {
+     "file": "res://audio/squad/sfx/small_death_04.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/shatter_toy_003.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "44661a7ce002118c7ee42043774ca6d1a421f21aeaf61fb469d5b83188f7c16c",
+     "seconds": 0.156
+    }
+   ],
+   "flyer_spawn": [
+    {
+     "file": "res://audio/squad/sfx/flyer_spawn_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/flyer_spawn/flyer_spawn__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "58a39dcfc7b3b5fd7d7772f373e1f0ea4b68f41f8d4e570419bdb763dae4fb65",
+     "seconds": 0.263
+    },
+    {
+     "file": "res://audio/squad/sfx/flyer_spawn_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/flyer_spawn/flyer_spawn__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "e8bc97750e5196815dc102d927e2e4d08e76f3f748d0bf2f20e769d25cf221a5",
+     "seconds": 0.355
+    }
+   ],
+   "flyer_windup": [
+    {
+     "file": "res://audio/squad/sfx/flyer_windup_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/flyer_charge/flyer_charge__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "99a036f0fa2e9fd02c49ee37566994e0f3cb2f9ba1906c0a664a01eb7a5fd3a6",
+     "seconds": 1.318
+    },
+    {
+     "file": "res://audio/squad/sfx/flyer_windup_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/flyer_charge/flyer_charge__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "1236b01786266a11b9a7ec349d7d4e60d74236f48b04593ea7d4e01f6d7e665b",
+     "seconds": 0.761
+    }
+   ],
+   "flyer_shot": [
+    {
+     "file": "res://audio/squad/sfx/flyer_shot_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/flyer_shot/flyer_shot__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "2dfbe4287687a8a200c87c5e6a4069ec630a2aaceed74001368f67681efcebfa",
+     "seconds": 0.579
+    },
+    {
+     "file": "res://audio/squad/sfx/flyer_shot_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/flyer_shot/flyer_shot__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "fd168b2a7a88bfacdb401ca9caa94149ecf4dec4ff495734f9fbd5fd207f25d0",
+     "seconds": 0.659
+    },
+    {
+     "file": "res://audio/squad/sfx/flyer_shot_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/flyer_shot/flyer_shot__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "8a6796f228e20d1f5c8140c3cefb00b1a568f864c6bbc2696038bdc1c27f9b89",
+     "seconds": 0.343
+    }
+   ],
+   "keyboard_spawn": [
+    {
+     "file": "res://audio/enemies/keyboard/angry_01.wav",
+     "reused": true,
+     "sha256": "5c6c4deaad47effe4dcca431f8f45b0f00f1ad8be24871dd306e82d740e2a81e",
+     "seconds": 1.388
+    },
+    {
+     "file": "res://audio/enemies/keyboard/angry_02.wav",
+     "reused": true,
+     "sha256": "23799bc24276e40394d9bb98b6781d785ee1dcacb8ae514c7ac17c522baae8ae",
+     "seconds": 1.388
+    },
+    {
+     "file": "res://audio/enemies/keyboard/angry_03.wav",
+     "reused": true,
+     "sha256": "461cda3853bfb15bbaaaa66cf98be4d6e9002162bab9da4a3f7fb15ecf0e7b92",
+     "seconds": 1.388
+    }
+   ],
+   "keyboard_windup": [
+    {
+     "file": "res://audio/enemies/keyboard/windup_01.wav",
+     "reused": true,
+     "sha256": "69fca7573b4532fd25c13f6f16f2ce06895134fed44b491ee0a77c5a9df6ee50",
+     "seconds": 0.97
+    },
+    {
+     "file": "res://audio/enemies/keyboard/windup_02.wav",
+     "reused": true,
+     "sha256": "b59fdfe19a77852abe23b0276e72a9e8f691a1ffd8d501ef36e28b74fc9f08c8",
+     "seconds": 1.034
+    },
+    {
+     "file": "res://audio/enemies/keyboard/windup_03.wav",
+     "reused": true,
+     "sha256": "2925fb548a948391a869fdf70e51ce1fe75008e21a1821c279bbe5a97b6a3d60",
+     "seconds": 0.871
+    }
+   ],
+   "keyboard_laser": [
+    {
+     "file": "res://audio/enemies/keyboard/bolt_fire_01.wav",
+     "reused": true,
+     "sha256": "01e65afb3baeb2dc8f6bb2ccf62720801d77d6cae9028f121a813adc4213b6ac",
+     "seconds": 0.711
+    },
+    {
+     "file": "res://audio/enemies/keyboard/bolt_fire_02.wav",
+     "reused": true,
+     "sha256": "cb9a391c97164234e2d625bb2daa7b60bcb03259dc6eecbc46478ccdb57e0e85",
+     "seconds": 1.286
+    },
+    {
+     "file": "res://audio/enemies/keyboard/bolt_fire_03.wav",
+     "reused": true,
+     "sha256": "926fa1ed7912c644892c02fbc7c9e33d59b9ef9d72f5706cd297738c51e84eb9",
+     "seconds": 0.571
+    }
+   ],
+   "keyboard_slam": [
+    {
+     "file": "res://audio/enemies/colossus/wall_impact_01.wav",
+     "reused": true,
+     "sha256": "8ae29352f8714b7c673d0bc8b826b3edcc05f643ea938050b852530b107ec3ca",
+     "seconds": 1.486
+    },
+    {
+     "file": "res://audio/enemies/colossus/wall_impact_02.wav",
+     "reused": true,
+     "sha256": "24890fee68f615b415b96049bc219080e7588019f848cf5cdbe26d7098b9eaf6",
+     "seconds": 1.79
+    },
+    {
+     "file": "res://audio/enemies/colossus/wall_impact_03.wav",
+     "reused": true,
+     "sha256": "ae0270e0b36cc855738bef31fa681569fd28400c41066348e36b87a2836ebc28",
+     "seconds": 1.682
+    }
+   ],
+   "keyboard_hurt": [
+    {
+     "file": "res://audio/enemies/keyboard/hurt_01.wav",
+     "reused": true,
+     "sha256": "2c30045c841119d5388d389d42ea440a45aea254bb6e56fcb4f2bcb47037f364",
+     "seconds": 0.511
+    },
+    {
+     "file": "res://audio/enemies/keyboard/hurt_02.wav",
+     "reused": true,
+     "sha256": "00639d47c39868898057e8db5318209d1e861a09f8c540fefdf65741afb6dd14",
+     "seconds": 0.5
+    },
+    {
+     "file": "res://audio/enemies/keyboard/hurt_03.wav",
+     "reused": true,
+     "sha256": "b939f06e2d024f5351d49e701aeed94e151f0d485d669fbfba221b45cf349e0b",
+     "seconds": 0.329
+    }
+   ],
+   "medium_death": [
+    {
+     "file": "res://audio/squad/sfx/medium_death_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/shatter_toy_004.wav",
+       "semitones": -4,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/impact/kill_glitch_01.wav",
+       "semitones": 0,
+       "gain_db": -3,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "4bfab7237359ce776aac9d444a7a0da38e6aefa06b38b8f499aab2aff87b51c3",
+     "seconds": 0.449
+    },
+    {
+     "file": "res://audio/squad/sfx/medium_death_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/shatter_toy_005.wav",
+       "semitones": -4,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/impact/kill_glitch_02.wav",
+       "semitones": 0,
+       "gain_db": -3,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "34241befa414ff2c437f1cb6c89513606414cfd33b1c6d573da4d7694ff0c6c9",
+     "seconds": 0.55
+    },
+    {
+     "file": "res://audio/squad/sfx/medium_death_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/shatter_toy_001.wav",
+       "semitones": -5,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/impact/kill_glitch_03.wav",
+       "semitones": 0,
+       "gain_db": -3,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "deb88223492f5bc660e8d303d6e4384b76778600fbd35be245e22c70854fb76b",
+     "seconds": 0.4
+    }
+   ],
+   "admin_spawn": [
+    {
+     "file": "res://audio/squad/sfx/admin_spawn_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/admin_spawn/admin_spawn__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "e88d59f98f39ea87811810c17c3a65798a170bdffd11c5d876aaf55786e6bd99",
+     "seconds": 1.569
+    },
+    {
+     "file": "res://audio/squad/sfx/admin_spawn_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/admin_spawn/admin_spawn__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "78eada25672302fd5786fb3fe6d471fbf04597c6ba34b24c06e65882169ebb2a",
+     "seconds": 1.911
+    }
+   ],
+   "admin_link": [
+    {
+     "file": "res://audio/squad/sfx/admin_link_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/admin_link/admin_link__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "0bef85af5b6fb1abcbe8d9e7d00b91e071e897d3fb45ec11b07805c2e50d687f",
+     "seconds": 1.0
+    },
+    {
+     "file": "res://audio/squad/sfx/admin_link_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/admin_link/admin_link__0.mp3",
+       "semitones": -3,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "5bbbddc124046d7f44e87a9cee80edadeacef13a1bc1d9489fcd86e9f33d9838",
+     "seconds": 1.189
+    }
+   ],
+   "admin_bolt": [
+    {
+     "file": "res://audio/squad/sfx/admin_bolt_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/admin_shot/admin_shot__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "8a6796f228e20d1f5c8140c3cefb00b1a568f864c6bbc2696038bdc1c27f9b89",
+     "seconds": 0.343
+    },
+    {
+     "file": "res://audio/squad/sfx/admin_bolt_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/admin_shot/admin_shot__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "3ced31562999a2ac8863a29215672e6869afc4ff90d430d70c2f88fb8b0fd38a",
+     "seconds": 0.386
+    }
+   ],
+   "admin_hurt": [
+    {
+     "file": "res://audio/squad/sfx/admin_hurt_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/robot_hurt_small/robot_hurt_small__1.mp3",
+       "semitones": -4,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "61dc7a17b4aee06535ecf1842a9ed7a03756b621b62f0d57523e0db034a3dbb2",
+     "seconds": 0.407
+    },
+    {
+     "file": "res://audio/squad/sfx/admin_hurt_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/robot_hurt_small/robot_hurt_small__2.mp3",
+       "semitones": -4,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "0d87ae1ef6eab6e36e24df2a4a8ff28ae66b2261567483ff5060a12e14441fa3",
+     "seconds": 0.302
+    }
+   ],
+   "colossus_spawn": [
+    {
+     "file": "res://audio/enemies/colossus/roar_01.wav",
+     "reused": true,
+     "sha256": "1999e3189291ef0cf82d4e56fb913cc539c513e19fdcac82415a023a74a9fa2e",
+     "seconds": 2.669
+    },
+    {
+     "file": "res://audio/enemies/colossus/roar_02.wav",
+     "reused": true,
+     "sha256": "6162a14eb55cdd42e5082558dad2fa6ab06ac13ec6c0ef1206cf1bad42a924e5",
+     "seconds": 3.835
+    },
+    {
+     "file": "res://audio/enemies/colossus/roar_03.wav",
+     "reused": true,
+     "sha256": "7c7c2d4334265a2cc734108042962652cdfd87e92fa98765f084e8fcda7ade07",
+     "seconds": 1.468
+    },
+    {
+     "file": "res://audio/enemies/colossus/roar_04.wav",
+     "reused": true,
+     "sha256": "be3d2a3cdc4e328157f9be2b769d8ca70296b984854b4df3415372fe48fa902c",
+     "seconds": 1.45
+    }
+   ],
+   "colossus_windup": [
+    {
+     "file": "res://audio/enemies/colossus/charge_windup_01.wav",
+     "reused": true,
+     "sha256": "cb1ab0f1483e00f1396a2e080e6ce41f6cc9259a1c65c16177befcd4c96f7eab",
+     "seconds": 1.954
+    },
+    {
+     "file": "res://audio/enemies/colossus/charge_windup_02.wav",
+     "reused": true,
+     "sha256": "dacfbf5cf53478d1f684683ce404d09a963b5b5696963cf8a209061a50ee9cd7",
+     "seconds": 1.835
+    },
+    {
+     "file": "res://audio/enemies/colossus/charge_windup_03.wav",
+     "reused": true,
+     "sha256": "fb35d4d080a06c476ae3ec50ba495794ddd7e06db785c0ef35039db50defc130",
+     "seconds": 1.73
+    }
+   ],
+   "colossus_slam": [
+    {
+     "file": "res://audio/squad/sfx/colossus_slam_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/enemies/colossus/wall_impact_01.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/boss_shockwave/boss_shockwave__0.mp3",
+       "semitones": 0,
+       "gain_db": -4,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "2e2762bcbecbb425c675994d4636f43c4d308455448efb883d934636c19c66d1",
+     "seconds": 2.559
+    },
+    {
+     "file": "res://audio/squad/sfx/colossus_slam_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/enemies/colossus/wall_impact_03.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/boss_shockwave/boss_shockwave__0.mp3",
+       "semitones": -2,
+       "gain_db": -4,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "c1e28511224e062ed52cc1ad48819ac63c3835baee9c390316378c9dd2e4b730",
+     "seconds": 2.869
+    }
+   ],
+   "colossus_charge": [
+    {
+     "file": "res://audio/squad/sfx/colossus_charge_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/root_charge/root_charge__1.mp3",
+       "semitones": -5,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/enemies/colossus/heavy_step_01.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "4e4f44cee1511098e417bb5c8e732b2069e55d463580d6854aa78ae1067279d2",
+     "seconds": 1.598
+    },
+    {
+     "file": "res://audio/squad/sfx/colossus_charge_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/root_charge/root_charge__1.mp3",
+       "semitones": -6,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/enemies/colossus/heavy_step_03.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "b3436b3b12e968f79612e57783160d6eca2a919aabf01b08fccf63362fab5034",
+     "seconds": 1.693
+    }
+   ],
+   "colossus_hurt": [
+    {
+     "file": "res://audio/enemies/colossus/hurt_01.wav",
+     "reused": true,
+     "sha256": "fc94f7e7c6e7b0331622b4aa3e93cf2049736955791ae42d89dda02dd4ab14fa",
+     "seconds": 0.824
+    },
+    {
+     "file": "res://audio/enemies/colossus/hurt_02.wav",
+     "reused": true,
+     "sha256": "4ed0cccc9a74e29d71409f749b47afff68a26c44739fe954b6f0c68acf5ad9fd",
+     "seconds": 0.824
+    }
+   ],
+   "large_death": [
+    {
+     "file": "res://audio/squad/sfx/large_death_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/enemies/colossus/death_01.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/shatter_large/shatter_large__0.mp3",
+       "semitones": 0,
+       "gain_db": -2,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "ea3c63e774c2ad5f348f5b2a14a4925672eb16a9fb57da7aac92db43dd0d1939",
+     "seconds": 4.54
+    },
+    {
+     "file": "res://audio/squad/sfx/large_death_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/enemies/colossus/death_02.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/shatter_large/shatter_large__1.mp3",
+       "semitones": 0,
+       "gain_db": -2,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "12a814d7cd41a44f8c3cda01dc506d50853f0e6db3dbbfd8edc39a70811b878b",
+     "seconds": 4.951
+    }
+   ],
+   "boss_roar_trending": [
+    {
+     "file": "res://audio/squad/sfx/boss_roar_trending_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/boss_roar_trending_000.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "14f5b72a76924f6304a7ec10a535d1518d389d20c5da064c115956ef48ddc5ab",
+     "seconds": 4.605
+    },
+    {
+     "file": "res://audio/squad/sfx/boss_roar_trending_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/boss_roar_trending_001.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "d457549842a92bbf0fe310d03358d0762f45d3ac64081e4a55b062d0eed985d6",
+     "seconds": 4.736
+    }
+   ],
+   "boss_roar_algorithm": [
+    {
+     "file": "res://audio/squad/sfx/boss_roar_algorithm_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/boss_roar_algorithm_000.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "82700b83e08e51ec878f39c81c23db8412551bab850fdd0a9084ed5d5d961a0a",
+     "seconds": 0.924
+    },
+    {
+     "file": "res://audio/squad/sfx/boss_roar_algorithm_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/boss_roar_algorithm_002.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "d213e0b2c7c3706019cf72fdd4bad70e73963513dd4bd76505fc464a057b8e20",
+     "seconds": 1.374
+    },
+    {
+     "file": "res://audio/squad/sfx/boss_roar_algorithm_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/boss_roar_algorithm_003.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "bec5e206c2257af764693444dce08637351b4beefa3d88d7239c7a1816bcd442",
+     "seconds": 0.814
+    },
+    {
+     "file": "res://audio/squad/sfx/boss_roar_algorithm_04.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/gen_sfx/boss_roar_algorithm_005.wav",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "383a75c6bca73dd08324dd1c4a46dcad5551b95a0fdb6b750acd11cfad4ca95d",
+     "seconds": 1.864
+    }
+   ],
+   "boss_windup": [
+    {
+     "file": "res://audio/squad/sfx/boss_windup_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/windup_generic/windup_generic__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "96a21956a6566b3d13a05f01ce84bbd25dc2fd33bfa64c3a729706eb42228095",
+     "seconds": 1.21
+    },
+    {
+     "file": "res://audio/squad/sfx/boss_windup_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/windup_generic/windup_generic__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "1dad027f486f3be42275463e1567f65e3c50b88c182f121878ff110ba77db616",
+     "seconds": 1.211
+    }
+   ],
+   "boss_slam": [
+    {
+     "file": "res://audio/squad/sfx/boss_slam_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/boss_shockwave/boss_shockwave__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "e961d89b03dbacdcc1d5ce5f46cc62f66fa3ea5d8283bfc57fec3753fa64ba53",
+     "seconds": 2.56
+    },
+    {
+     "file": "res://audio/squad/sfx/boss_slam_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/arsenal/blast_big_01.wav",
+       "semitones": -5,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/enemies/colossus/wall_impact_02.wav",
+       "semitones": -4,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "c9d118313a1cbcd8fde05c85be7cabb27caf87c19315dc05534461ad0cd0c33f",
+     "seconds": 2.485
+    }
+   ],
+   "boss_laser": [
+    {
+     "file": "res://audio/squad/sfx/boss_laser_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/boss_laser/boss_laser__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "4feacab43586061c4cd193b12adff75ac7a380d81c7d9c4f62092ff7cfeec388",
+     "seconds": 2.159
+    },
+    {
+     "file": "res://audio/squad/sfx/boss_laser_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/boss_laser/boss_laser__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "f4bfbc51c58e782bcbdf7161f245c467bc8bfef3142019f7b282d6a6db9e648a",
+     "seconds": 1.413
+    },
+    {
+     "file": "res://audio/squad/sfx/boss_laser_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/boss_laser/boss_laser__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "0c8afcdadf57d5c62000bd7065b48abce8b534398dc52b59c1d71775a1d07174",
+     "seconds": 1.309
+    }
+   ],
+   "boss_missiles": [
+    {
+     "file": "res://audio/sfx/arsenal/rocket_shot_01.wav",
+     "reused": true,
+     "sha256": "f3ea687ebe43c2d56ebf1eefdd6a72024383dabddd764ac2fe46bd0abf73be3d",
+     "seconds": 1.1
+    },
+    {
+     "file": "res://audio/sfx/arsenal/rocket_shot_02.wav",
+     "reused": true,
+     "sha256": "4ce6b6826a0e37e9a8b97f96452da10b91df3e0a319dce644a3a908b741b6984",
+     "seconds": 1.1
+    },
+    {
+     "file": "res://audio/sfx/arsenal/rocket_shot_03.wav",
+     "reused": true,
+     "sha256": "7eb4f8caaaa89fc68d17ff67f20adee173a011d15277590ed638b2d56d357323",
+     "seconds": 1.1
+    }
+   ],
+   "boss_summon": [
+    {
+     "file": "res://audio/squad/sfx/boss_summon_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/boss_summon/boss_summon__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "2bebc78bc9b43c87bb62febae4889e73ea47434211baa6fb419754a6a2c67afc",
+     "seconds": 1.144
+    },
+    {
+     "file": "res://audio/squad/sfx/boss_summon_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/boss_summon/boss_summon__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "e763df9435c0d8c6694a4e3d9c2333dc65ad61bb4b620e49fecb59c699ec082c",
+     "seconds": 1.708
+    }
+   ],
+   "boss_tentacle": [
+    {
+     "file": "res://audio/squad/sfx/boss_tentacle_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/boss_tentacle/boss_tentacle__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "18e73bc4ae5c38fd01d2d346bd86aa78f8e2504028d8338c487cae9d94b84e0f",
+     "seconds": 0.359
+    },
+    {
+     "file": "res://audio/squad/sfx/boss_tentacle_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/boss_tentacle/boss_tentacle__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "ab8099b1be1d0b526e3f4fa7b26b68a6c28e9629aa2e1cb13ea641a143bf8363",
+     "seconds": 0.343
+    }
+   ],
+   "tile_alarm": [
+    {
+     "file": "res://audio/squad/sfx/tile_alarm_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/tile_alarm/tile_alarm__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "6075dabb9bea97a15111344c39cd431f5f996a03a1a29ca04bfff96a14f58b16",
+     "seconds": 0.717
+    },
+    {
+     "file": "res://audio/squad/sfx/tile_alarm_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/tile_alarm/tile_alarm__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "5880d52f728d44432e82cd6c00e0dd22e2386542da1ad0beeb35ecb82414a163",
+     "seconds": 0.741
+    }
+   ],
+   "falling_whistle": [
+    {
+     "file": "res://audio/squad/sfx/falling_whistle_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_orbital_incoming/daemon_orbital_incoming__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "b1ad08179b7fd4bb56af462d8a70f19b130a01d3e1e5e2ad651058e692f294e1",
+     "seconds": 1.191
+    },
+    {
+     "file": "res://audio/squad/sfx/falling_whistle_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/daemon_orbital_incoming/daemon_orbital_incoming__0.mp3",
+       "semitones": -2,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "d0de2cdb4085f1686bfb6d6efa21cf687a396ab99429a69e1a14d9e9982c39d6",
+     "seconds": 1.336
+    }
+   ],
+   "boss_hurt": [
+    {
+     "file": "res://audio/enemies/colossus/hurt_01.wav",
+     "reused": true,
+     "sha256": "fc94f7e7c6e7b0331622b4aa3e93cf2049736955791ae42d89dda02dd4ab14fa",
+     "seconds": 0.824
+    },
+    {
+     "file": "res://audio/enemies/colossus/hurt_02.wav",
+     "reused": true,
+     "sha256": "4ed0cccc9a74e29d71409f749b47afff68a26c44739fe954b6f0c68acf5ad9fd",
+     "seconds": 0.824
+    }
+   ],
+   "boss_death": [
+    {
+     "file": "res://audio/squad/sfx/boss_death_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/shatter_large/shatter_large__0.mp3",
+       "semitones": -3,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/arsenal/blast_big_02.wav",
+       "semitones": -4,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "570a955d536324e0b8c16989372c73c15ededc264553f44c19c067c799a8611f",
+     "seconds": 2.352
+    },
+    {
+     "file": "res://audio/squad/sfx/boss_death_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/shatter_large/shatter_large__0.mp3",
+       "semitones": -5,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      },
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/arsenal/blast_big_03.wav",
+       "semitones": -4,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "5d10f59002456dc5d607f0ad7002c9a676742ce1c97f1e80ce23b9c36cbc0f12",
+     "seconds": 2.347
+    }
+   ],
+   "coin": [
+    {
+     "file": "res://audio/squad/sfx/coin_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/coin_pickup/coin_pickup__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "a92813652c75b6ea2674c0297d28e756ee88bfe28f48182abb5084ec17b234b6",
+     "seconds": 0.491
+    },
+    {
+     "file": "res://audio/squad/sfx/coin_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/coin_pickup/coin_pickup__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "840d1412eaba5c48d46468d268f61eee3bec16bf639c3f52b9f1838931c4fcac",
+     "seconds": 0.569
+    },
+    {
+     "file": "res://audio/squad/sfx/coin_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/coin_pickup/coin_pickup__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "01aabc15864559d102f6568ee410705d88cc2b4e345662e7c9565c0e8946da4e",
+     "seconds": 0.476
+    }
+   ],
+   "chest_lid": [
+    {
+     "file": "res://audio/squad/sfx/chest_lid_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/chest_lid/chest_lid__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "ea44ad2a7a738263410c18510946f04a8fc45ae3401306fa988a06862c2255cc",
+     "seconds": 0.631
+    },
+    {
+     "file": "res://audio/squad/sfx/chest_lid_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/chest_lid/chest_lid__0.mp3",
+       "semitones": 2,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "bb1abe167cfb663c1353d883d7478cec1584739b9b4fe656cf5e619910b10672",
+     "seconds": 0.563
+    }
+   ],
+   "chest_white": [
+    {
+     "file": "res://audio/squad/sfx/chest_white_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/chest_reward_white/chest_reward_white__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "36e50b01c23aee0a6746fcfa8bc06a61d9f11e583698984fb7e1f82b9ce0c182",
+     "seconds": 1.242
+    }
+   ],
+   "chest_green": [
+    {
+     "file": "res://audio/squad/sfx/chest_green_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/chest_reward_green/chest_reward_green__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "c4774c0fee6e670cfdc7219156ee98c8b5a0abf28066ef7d7552ca9641a37c40",
+     "seconds": 2.362
+    }
+   ],
+   "chest_red": [
+    {
+     "file": "res://audio/squad/sfx/chest_red_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/chest_reward_red/chest_reward_red__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "af4611faa77b254f0e6c36eab57da403644a5d490ec0108f4da689a4817494a0",
+     "seconds": 2.377
+    },
+    {
+     "file": "res://audio/squad/sfx/chest_red_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/chest_reward_red/chest_reward_red__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "9b7a6f32abe0fd944c1d58ee7292da2571f3f9f36c837958ff949eaf127cf799",
+     "seconds": 1.951
+    }
+   ],
+   "upgrade_gained": [
+    {
+     "file": "res://audio/squad/sfx/upgrade_gained_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/upgrade_gained/upgrade_gained__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "e763df9435c0d8c6694a4e3d9c2333dc65ad61bb4b620e49fecb59c699ec082c",
+     "seconds": 1.708
+    },
+    {
+     "file": "res://audio/squad/sfx/upgrade_gained_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/upgrade_gained/upgrade_gained__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "07bcf3d6305ff85ea1503ac87087de4f7c69ad2775d72d630da41cdf20ae4fec",
+     "seconds": 1.947
+    }
+   ],
+   "teleporter_activate": [
+    {
+     "file": "res://audio/squad/sfx/teleporter_activate_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/teleporter_activate/teleporter_activate__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "60fe6df0640b9abab8b7a9cd2c62dc099e1d561cb24b7911de4feebd84fd1f21",
+     "seconds": 2.638
+    },
+    {
+     "file": "res://audio/squad/sfx/teleporter_activate_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/teleporter_activate/teleporter_activate__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "a3debb3102994eb32637036ad2def7f7a03c2659ad5d0499317c214148248a5f",
+     "seconds": 1.0
+    }
+   ],
+   "teleporter_charged": [
+    {
+     "file": "res://audio/squad/sfx/teleporter_charged_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/teleporter_charged/teleporter_charged__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "eeace49625dcef57c0574e7ecfe453e339f986fdadd8d5b855ebd1af484262ed",
+     "seconds": 3.659
+    },
+    {
+     "file": "res://audio/squad/sfx/teleporter_charged_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/teleporter_charged/teleporter_charged__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "5327616383ae564f6e8ba870574b41959dcee5bade830e196a4fee011b883029",
+     "seconds": 2.295
+    }
+   ],
+   "hero_downed": [
+    {
+     "file": "res://audio/squad/sfx/hero_downed_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/hero_downed/hero_downed__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "d92a65adf3c3b5722cb9f3a1fa310a76ba757fd1fb5e340df217c41daa7eab1d",
+     "seconds": 0.959
+    },
+    {
+     "file": "res://audio/squad/sfx/hero_downed_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/hero_downed/hero_downed__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "6cd8221804112f8a5665621b239f10588063b3d3566d0c9a24bd342deed62b64",
+     "seconds": 1.299
+    },
+    {
+     "file": "res://audio/squad/sfx/hero_downed_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/hero_downed/hero_downed__3.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "1f50b52c574dad14c87195ca76f6f89c8725b74edd3f8aaa30a6597c0c79636a",
+     "seconds": 1.238
+    }
+   ],
+   "hero_revived": [
+    {
+     "file": "res://audio/squad/sfx/hero_revived_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/hero_revived/hero_revived__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "c41d36be26978032d436ff906c67b9cb83b860ca15cf876e0f94966058ff41df",
+     "seconds": 1.577
+    },
+    {
+     "file": "res://audio/squad/sfx/hero_revived_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/hero_revived/hero_revived__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "f8329ea7d5afe637a5087892a9274c69a14809bfd36bf4740fdeef22f908732d",
+     "seconds": 2.0
+    }
+   ],
+   "level_up": [
+    {
+     "file": "res://audio/squad/sfx/level_up_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/level_up/level_up__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "20f19fd6d5f637c4ce6a82554b1dfeb2b2cabf69c78d143135d78ca88dd203d3",
+     "seconds": 1.111
+    },
+    {
+     "file": "res://audio/squad/sfx/level_up_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/level_up/level_up__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "c925428772b163c7d58d59a41a49ce969f0c0aa8b0405dc8c40d43226cac23ea",
+     "seconds": 1.993
+    },
+    {
+     "file": "res://audio/squad/sfx/level_up_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/level_up/level_up__3.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "1b6f66668d3f9c27b7dc3ba44cf3709492674e885320fb412116b178e812d046",
+     "seconds": 2.124
+    }
+   ],
+   "threat_up": [
+    {
+     "file": "res://audio/squad/sfx/threat_up_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/threat_up/threat_up__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "53f4c6baddd947e1ea245a09b48df3637515fe068220ca5a06744ad2161bc0c8",
+     "seconds": 1.586
+    },
+    {
+     "file": "res://audio/squad/sfx/threat_up_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/threat_up/threat_up__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "2e6b3d1ff1acfb251541982e7f8c495c520e945bdccfabe455d5a23d582c359a",
+     "seconds": 1.579
+    }
+   ],
+   "drop_in": [
+    {
+     "file": "res://audio/squad/sfx/drop_in_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/drop_in/drop_in__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "4546e91fb5ae6a925cf44fd09e837f3d7d714c40541f52e9450bef63a2475f70",
+     "seconds": 1.182
+    },
+    {
+     "file": "res://audio/squad/sfx/drop_in_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/drop_in/drop_in__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "1056e6e8c30dccff2330c9bea2f3aa70665e50fe496d8038edd476e34cc06c61",
+     "seconds": 1.031
+    }
+   ],
+   "ui_move": [
+    {
+     "file": "res://audio/sfx/ui/move_01.wav",
+     "reused": true,
+     "sha256": "15eb50ae8632815c245a9fd0cb0c1c290c7c1ed3d17a97bd0228742e7189f262",
+     "seconds": 0.135
+    }
+   ],
+   "ui_confirm": [
+    {
+     "file": "res://audio/sfx/ui/confirm_01.wav",
+     "reused": true,
+     "sha256": "e6b61998a0a5db40785bb328030886080c267895409d0041a44a8fd779c612ca",
+     "seconds": 0.456
+    }
+   ],
+   "ui_back": [
+    {
+     "file": "res://audio/sfx/ui/back_01.wav",
+     "reused": true,
+     "sha256": "ec69f9f526021b61358a7f1ca8264527ab72a2b5ad38ffc101fa9250297f9f10",
+     "seconds": 0.177
+    }
+   ],
+   "spot_page": [
+    {
+     "file": "res://audio/squad/sfx/spot_page_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/spot_page_flip/spot_page_flip__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "4f59561878837523b1c60e8f49e73d601bd603f4d9e060e30261303f88c968f5",
+     "seconds": 0.664
+    },
+    {
+     "file": "res://audio/squad/sfx/spot_page_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/spot_page_flip/spot_page_flip__1.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "8896ac032354d48262902794ca4619570a617098fb904e9d682622a49b7a2737",
+     "seconds": 0.582
+    },
+    {
+     "file": "res://audio/squad/sfx/spot_page_03.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/spot_page_flip/spot_page_flip__2.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "195c8172943d2a03b00181d779d7875c18073c9f596970a55536ffa9e9147fe6",
+     "seconds": 0.547
+    }
+   ],
+   "spot_thunder": [
+    {
+     "file": "res://audio/squad/sfx/spot_thunder_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/spot_thunder/spot_thunder__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "5a76217632873f479648c501b3bfbbd376758b152d50d2624de2a7eb9fe0daf8",
+     "seconds": 6.357
+    },
+    {
+     "file": "res://audio/squad/sfx/spot_thunder_02.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/spot_thunder/spot_thunder__0.mp3",
+       "semitones": -3,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "4bd8672c4de4cd833ba7f673a6efc8bc490aed7ffa3950a83cd77eea02376f95",
+     "seconds": 7.559
+    }
+   ],
+   "spot_data": [
+    {
+     "file": "res://audio/squad/sfx/spot_data_01.wav",
+     "reused": false,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/spot_data_stream/spot_data_stream__0.mp3",
+       "semitones": 0.0,
+       "gain_db": 0.0,
+       "trim_s": 0.0
+      }
+     ],
+     "sha256": "288e8a03d6f3ee9675c6295fe8cca16888d76a0cdbd66ed80dbc0851d64901ad",
+     "seconds": 20.711
+    }
+   ],
+   "daemon_spin_loop": [
+    {
+     "file": "res://audio/squad/sfx_loops/daemon_spin_loop.wav",
+     "reused": false,
+     "loop": true,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/sfx/arsenal/chaingun_spin_loop.wav",
+       "loop_s": 0.4,
+       "crossfade_s": 0.09,
+       "presence_layer_gain": 0.0
+      }
+     ],
+     "sha256": "bd3f5267fd1ae58bf67f6b08377353eab83bca01737a16e5de09ffd561103d10",
+     "seconds": 0.4
+    }
+   ],
+   "teleporter_charge_loop": [
+    {
+     "file": "res://audio/squad/sfx_loops/teleporter_charge_loop.wav",
+     "reused": false,
+     "loop": true,
+     "layers": [
+      {
+       "source": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/tmp/assets/SQ-AUD/recalled/teleporter_charge_loop/teleporter_charge_loop__3.mp3",
+       "loop_s": 0.0,
+       "crossfade_s": 0.0,
+       "presence_layer_gain": 0.0
+      }
+     ],
+     "sha256": "40bd8fe35523f6aa9a478a63584d643f61a6639aaa1b5f088f4535c9f3f2e63b",
+     "seconds": 10.759
+    }
+   ]
+  },
+  "check_ok": true,
+  "loops_check_ok": true,
+  "reused_minigun_loop_check_ok": false
+ },
+ "music": {
+  "m1_combat": {
+   "file": "res://audio/squad/music/m1_combat.ogg",
+   "sha256": "04e7ea871876e08848a23a5f867050102ebcbdb05e73cc500da0f041e900c2ef",
+   "bytes": 446423,
+   "layer": "combat",
+   "duration_s": 32.0,
+   "samples": 1411200,
+   "lufs": -12.0,
+   "peak_dbfs": -1.36,
+   "stereo_seam": 0.69,
+   "key_measured": "F major",
+   "volume_db": -4.0,
+   "kind": "loop",
+   "bars": 16,
+   "bpm": 120.0,
+   "beats": 64,
+   "grid_offset_s": 0.12107,
+   "rotation_samples": 5339,
+   "decoded_seams": {
+    "stereo": 0.69,
+    "plugin_mono": 0.3
+   },
+   "presence_lift": {
+    "limiter_db": 0.0,
+    "high_shelf_db": 0.0,
+    "presence_before_db": -23.45,
+    "presence_after_db": -23.45
+   },
+   "source_window_s": [
+    0.0,
+    32.0
+   ],
+   "method": "whole designed loop",
+   "beats_per_bar": 4,
+   "map": "neon_city",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_cafa5c8181368abfb292c6cabd6db76fe41b739615c72092523c178a884e6932",
+    "name": "Synthwave Loop.wav",
+    "author": "furbyguy",
+    "license": "CC0-1.0",
+    "source_sha256": "f5d145a49098ab8d5787a56791e48075ee4264a43f0b5f1232259254f0ff4439",
+    "recall": "recall/music_neon_city.json#3"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m1_explore": {
+   "file": "res://audio/squad/music/m1_explore.ogg",
+   "sha256": "3bd2f84da1a9e7126973d46b3285fc73080a55b27f22c19d4194e98efaae4567",
+   "bytes": 361855,
+   "layer": "explore",
+   "duration_s": 32.0,
+   "samples": 1411200,
+   "lufs": -12.0,
+   "peak_dbfs": -1.47,
+   "stereo_seam": 1.64,
+   "key_measured": "F major",
+   "volume_db": -8.0,
+   "bpm": 120.0,
+   "bars": 16,
+   "beats_per_bar": 4,
+   "grid_offset_s": 0.12107,
+   "method": "base low-passed 3500.0 Hz (circular); calmer level comes from volume_db",
+   "map": "neon_city",
+   "presence_lift": {
+    "limiter_db": 0.0,
+    "high_shelf_db": 0.0,
+    "presence_before_db": -23.43,
+    "presence_after_db": -23.43
+   },
+   "derived_from": "m1_combat",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_cafa5c8181368abfb292c6cabd6db76fe41b739615c72092523c178a884e6932",
+    "name": "Synthwave Loop.wav",
+    "author": "furbyguy",
+    "license": "CC0-1.0",
+    "source_sha256": "f5d145a49098ab8d5787a56791e48075ee4264a43f0b5f1232259254f0ff4439",
+    "recall": "recall/music_neon_city.json#3"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m1_charge": {
+   "file": "res://audio/squad/music/m1_charge.ogg",
+   "sha256": "4b83437f267e9f70cf48473ba25cf7e3c06c39a82f0f18eb3832bf40e443100e",
+   "bytes": 398720,
+   "layer": "charge",
+   "duration_s": 32.0,
+   "samples": 1411200,
+   "lufs": -10.3,
+   "peak_dbfs": -0.32,
+   "stereo_seam": 0.69,
+   "key_measured": "E minor",
+   "volume_db": -10.7,
+   "bpm": 120.0,
+   "bars": 16,
+   "beats_per_bar": 4,
+   "grid_offset_s": 0.12107,
+   "method": "recalled 8-bit drum stem atempo 1.0000, re-assembled per bar (4/4)",
+   "map": "neon_city",
+   "presence_lift": {
+    "limiter_db": 5.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "low_shelf_db": -6.0,
+    "low_shelf_hz": 200.0,
+    "presence_before_db": -25.53,
+    "presence_after_db": -22.55
+   },
+   "derived_from": "m1_combat",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_cafa5c8181368abfb292c6cabd6db76fe41b739615c72092523c178a884e6932",
+    "name": "Synthwave Loop.wav",
+    "author": "furbyguy",
+    "license": "CC0-1.0",
+    "source_sha256": "f5d145a49098ab8d5787a56791e48075ee4264a43f0b5f1232259254f0ff4439",
+    "recall": "recall/music_neon_city.json#3"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m1_overclock": {
+   "file": "res://audio/squad/music/m1_overclock.ogg",
+   "sha256": "49380edddcd67832736e087882e685cba054aeac0452b9f42b34f180ca1e7a85",
+   "bytes": 415588,
+   "layer": "overclock",
+   "duration_s": 32.0,
+   "samples": 1411200,
+   "lufs": -9.4,
+   "peak_dbfs": -0.0,
+   "stereo_seam": 1.0,
+   "key_measured": "G minor",
+   "volume_db": -12.6,
+   "bpm": 120.0,
+   "bars": 16,
+   "beats_per_bar": 4,
+   "grid_offset_s": 0.12107,
+   "method": "base high-passed 900 Hz, tanh saturation, 16th gate (duty 0.55) on the loop grid",
+   "map": "neon_city",
+   "presence_lift": {
+    "limiter_db": 0.0,
+    "high_shelf_db": 0.0,
+    "presence_before_db": -19.86,
+    "presence_after_db": -19.86
+   },
+   "derived_from": "m1_combat",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_cafa5c8181368abfb292c6cabd6db76fe41b739615c72092523c178a884e6932",
+    "name": "Synthwave Loop.wav",
+    "author": "furbyguy",
+    "license": "CC0-1.0",
+    "source_sha256": "f5d145a49098ab8d5787a56791e48075ee4264a43f0b5f1232259254f0ff4439",
+    "recall": "recall/music_neon_city.json#3"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m2_combat": {
+   "file": "res://audio/squad/music/m2_combat.ogg",
+   "sha256": "672ea08262e7982c1389320dd6bdd6def46594abd3c5e3b8ded7f36989e7bf20",
+   "bytes": 417420,
+   "layer": "combat",
+   "duration_s": 26.1818,
+   "samples": 1154618,
+   "lufs": -10.8,
+   "peak_dbfs": -0.23,
+   "stereo_seam": 0.37,
+   "key_measured": "C major",
+   "volume_db": -5.2,
+   "kind": "loop",
+   "bars": 12,
+   "bpm": 110.0,
+   "grid_offset_s": 0.01231,
+   "rotation_samples": 0,
+   "decoded_seams": {
+    "stereo": 0.37,
+    "plugin_mono": 0.16
+   },
+   "presence_lift": {
+    "limiter_db": 8.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "low_shelf_db": -6.0,
+    "low_shelf_hz": 200.0,
+    "presence_before_db": -29.43,
+    "presence_after_db": -23.21
+   },
+   "source_window_s": [
+    1.9063,
+    28.088
+   ],
+   "method": "AUD-02 loop finder",
+   "beats_per_bar": 4,
+   "map": "dataport",
+   "source": {
+    "route": "tier2_stable_audio",
+    "profile": "sa3/medium",
+    "prompt": "Industrial electronic groove for a sunny cartoon data harbor, 110 BPM, instrumental, punchy kick and metallic percussion like clanking shipping containers, warm synth bass ostinato, bright plucked synth melody, golden afternoon optimistic energy, clean balanced mix",
+    "cfg": 1.0,
+    "steps": 50,
+    "seed": 1,
+    "job_id": "job_4587aec4e48805b6",
+    "original_audio_sha256": "21931f3acdce9cc0df7c75cc16c1e750ffbdb154ddbc3a3f7ac3459381e31bd9",
+    "license": "unknown"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m2_explore": {
+   "file": "res://audio/squad/music/m2_explore.ogg",
+   "sha256": "fcece8bf15744b7b3a464283fb66a56d05415db19330e5c4a921b59cea187ecd",
+   "bytes": 316357,
+   "layer": "explore",
+   "duration_s": 26.1818,
+   "samples": 1154618,
+   "lufs": -12.3,
+   "peak_dbfs": -1.31,
+   "stereo_seam": 0.08,
+   "key_measured": "C major",
+   "volume_db": -7.7,
+   "bpm": 110.0,
+   "bars": 12,
+   "beats_per_bar": 4,
+   "grid_offset_s": 0.01231,
+   "method": "base low-passed 3500.0 Hz (circular); calmer level comes from volume_db",
+   "map": "dataport",
+   "presence_lift": {
+    "limiter_db": 0.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "low_shelf_db": -6.0,
+    "low_shelf_hz": 200.0,
+    "presence_before_db": -24.68,
+    "presence_after_db": -21.89
+   },
+   "derived_from": "m2_combat",
+   "source": {
+    "route": "tier2_stable_audio",
+    "profile": "sa3/medium",
+    "prompt": "Industrial electronic groove for a sunny cartoon data harbor, 110 BPM, instrumental, punchy kick and metallic percussion like clanking shipping containers, warm synth bass ostinato, bright plucked synth melody, golden afternoon optimistic energy, clean balanced mix",
+    "cfg": 1.0,
+    "steps": 50,
+    "seed": 1,
+    "job_id": "job_4587aec4e48805b6",
+    "original_audio_sha256": "21931f3acdce9cc0df7c75cc16c1e750ffbdb154ddbc3a3f7ac3459381e31bd9",
+    "license": "unknown"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m2_charge": {
+   "file": "res://audio/squad/music/m2_charge.ogg",
+   "sha256": "42c3d2f695163d9a86d64b1eaf285bfbd375c023e2889e9fcc9516e36500836a",
+   "bytes": 359059,
+   "layer": "charge",
+   "duration_s": 26.1818,
+   "samples": 1154618,
+   "lufs": -10.4,
+   "peak_dbfs": -0.53,
+   "stereo_seam": 0.49,
+   "key_measured": "E minor",
+   "volume_db": -10.6,
+   "bpm": 110.0,
+   "bars": 12,
+   "beats_per_bar": 4,
+   "grid_offset_s": 0.01231,
+   "method": "recalled 8-bit drum stem atempo 0.9167, re-assembled per bar (4/4)",
+   "map": "dataport",
+   "presence_lift": {
+    "limiter_db": 5.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "low_shelf_db": -6.0,
+    "low_shelf_hz": 200.0,
+    "presence_before_db": -25.64,
+    "presence_after_db": -22.79
+   },
+   "derived_from": "m2_combat",
+   "source": {
+    "route": "tier2_stable_audio",
+    "profile": "sa3/medium",
+    "prompt": "Industrial electronic groove for a sunny cartoon data harbor, 110 BPM, instrumental, punchy kick and metallic percussion like clanking shipping containers, warm synth bass ostinato, bright plucked synth melody, golden afternoon optimistic energy, clean balanced mix",
+    "cfg": 1.0,
+    "steps": 50,
+    "seed": 1,
+    "job_id": "job_4587aec4e48805b6",
+    "original_audio_sha256": "21931f3acdce9cc0df7c75cc16c1e750ffbdb154ddbc3a3f7ac3459381e31bd9",
+    "license": "unknown"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m2_overclock": {
+   "file": "res://audio/squad/music/m2_overclock.ogg",
+   "sha256": "b01d10b34d9f403e7675a15268c8ceb7695760656987047aaf2e890974adc894",
+   "bytes": 383277,
+   "layer": "overclock",
+   "duration_s": 26.1818,
+   "samples": 1154618,
+   "lufs": -11.9,
+   "peak_dbfs": 0.0,
+   "stereo_seam": 0.0,
+   "key_measured": "A minor",
+   "volume_db": -10.1,
+   "bpm": 110.0,
+   "bars": 12,
+   "beats_per_bar": 4,
+   "grid_offset_s": 0.01231,
+   "method": "base high-passed 900 Hz, tanh saturation, 16th gate (duty 0.55) on the loop grid",
+   "map": "dataport",
+   "presence_lift": {
+    "limiter_db": 0.0,
+    "high_shelf_db": 0.0,
+    "presence_before_db": -20.01,
+    "presence_after_db": -20.01
+   },
+   "derived_from": "m2_combat",
+   "source": {
+    "route": "tier2_stable_audio",
+    "profile": "sa3/medium",
+    "prompt": "Industrial electronic groove for a sunny cartoon data harbor, 110 BPM, instrumental, punchy kick and metallic percussion like clanking shipping containers, warm synth bass ostinato, bright plucked synth melody, golden afternoon optimistic energy, clean balanced mix",
+    "cfg": 1.0,
+    "steps": 50,
+    "seed": 1,
+    "job_id": "job_4587aec4e48805b6",
+    "original_audio_sha256": "21931f3acdce9cc0df7c75cc16c1e750ffbdb154ddbc3a3f7ac3459381e31bd9",
+    "license": "unknown"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m3_combat": {
+   "file": "res://audio/squad/music/m3_combat.ogg",
+   "sha256": "165b9fad8fd9a18a26b83be0c6c7f583a3eecc092cf863d6dfbd1271206017c5",
+   "bytes": 410252,
+   "layer": "combat",
+   "duration_s": 32.0,
+   "samples": 1411200,
+   "lufs": -11.9,
+   "peak_dbfs": -0.45,
+   "stereo_seam": 1.71,
+   "key_measured": "D major",
+   "volume_db": -4.1,
+   "kind": "loop",
+   "bars": 23,
+   "bpm": 129.375,
+   "beats": 69,
+   "grid_offset_s": 31.89914,
+   "rotation_samples": 0,
+   "decoded_seams": {
+    "stereo": 1.71,
+    "plugin_mono": 1.3
+   },
+   "presence_lift": {
+    "limiter_db": 9.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "low_shelf_db": -6.0,
+    "low_shelf_hz": 200.0,
+    "presence_before_db": -29.99,
+    "presence_after_db": -23.38
+   },
+   "source_window_s": [
+    0.0,
+    32.0
+   ],
+   "method": "whole designed loop",
+   "beats_per_bar": 3,
+   "joint_rotation_samples": 4448,
+   "map": "garden",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_f0567cf3799640d8c2b46b0d3f09c59d79264372baf8bb1518876c51ec7e7888",
+    "name": "forest theme orchestral loop",
+    "author": "Ehved",
+    "license": "CC0-1.0",
+    "source_sha256": "87b732ef00537e1f6d3a43c68daf1949c33ee396ac36178bf64d25d09d753523",
+    "recall": "recall/music_garden.json#0"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m3_explore": {
+   "file": "res://audio/squad/music/m3_explore.ogg",
+   "sha256": "d800a8abeeed07339a908592824cd2d43ad28503ccdfc9a7d97b3ab127363b64",
+   "bytes": 307698,
+   "layer": "explore",
+   "duration_s": 32.0,
+   "samples": 1411200,
+   "lufs": -12.0,
+   "peak_dbfs": -0.19,
+   "stereo_seam": 4.12,
+   "key_measured": "D major",
+   "volume_db": -8.0,
+   "bpm": 129.375,
+   "bars": 23,
+   "beats_per_bar": 3,
+   "grid_offset_s": 31.89914,
+   "method": "base low-passed 3500.0 Hz (circular); calmer level comes from volume_db",
+   "map": "garden",
+   "presence_lift": {
+    "limiter_db": 0.0,
+    "high_shelf_db": 0.0,
+    "presence_before_db": -23.38,
+    "presence_after_db": -23.38
+   },
+   "derived_from": "m3_combat",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_f0567cf3799640d8c2b46b0d3f09c59d79264372baf8bb1518876c51ec7e7888",
+    "name": "forest theme orchestral loop",
+    "author": "Ehved",
+    "license": "CC0-1.0",
+    "source_sha256": "87b732ef00537e1f6d3a43c68daf1949c33ee396ac36178bf64d25d09d753523",
+    "recall": "recall/music_garden.json#0"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m3_charge": {
+   "file": "res://audio/squad/music/m3_charge.ogg",
+   "sha256": "bbe347e87a446df998a83a0cf7b9ece43b4f13cbd196ae30abc2a00c72d556b8",
+   "bytes": 293443,
+   "layer": "charge",
+   "duration_s": 32.0,
+   "samples": 1411200,
+   "lufs": -10.2,
+   "peak_dbfs": 0.0,
+   "stereo_seam": 3.31,
+   "key_measured": "A minor",
+   "volume_db": -10.8,
+   "bpm": 129.375,
+   "bars": 23,
+   "beats_per_bar": 3,
+   "grid_offset_s": 31.89914,
+   "method": "recalled 8-bit drum stem atempo 1.0781, re-assembled per bar (3/4), low-pass 2800.0 Hz",
+   "map": "garden",
+   "presence_lift": {
+    "limiter_db": 5.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "low_shelf_db": -6.0,
+    "low_shelf_hz": 200.0,
+    "presence_before_db": -25.36,
+    "presence_after_db": -22.77
+   },
+   "derived_from": "m3_combat",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_f0567cf3799640d8c2b46b0d3f09c59d79264372baf8bb1518876c51ec7e7888",
+    "name": "forest theme orchestral loop",
+    "author": "Ehved",
+    "license": "CC0-1.0",
+    "source_sha256": "87b732ef00537e1f6d3a43c68daf1949c33ee396ac36178bf64d25d09d753523",
+    "recall": "recall/music_garden.json#0"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m3_overclock": {
+   "file": "res://audio/squad/music/m3_overclock.ogg",
+   "sha256": "c3dfb5c84fc9d593325bc18b4d5e0190ea6af9e88e18d1668ef9b808970138ea",
+   "bytes": 424696,
+   "layer": "overclock",
+   "duration_s": 32.0,
+   "samples": 1411200,
+   "lufs": -12.2,
+   "peak_dbfs": -0.43,
+   "stereo_seam": 0.0,
+   "key_measured": "A major",
+   "volume_db": -9.8,
+   "bpm": 129.375,
+   "bars": 23,
+   "beats_per_bar": 3,
+   "grid_offset_s": 31.89914,
+   "method": "base high-passed 900 Hz, tanh saturation, 16th gate (duty 0.55) on the loop grid",
+   "map": "garden",
+   "presence_lift": {
+    "limiter_db": 3.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "low_shelf_db": 0.0,
+    "low_shelf_hz": 200.0,
+    "presence_before_db": -25.26,
+    "presence_after_db": -23.07
+   },
+   "derived_from": "m3_combat",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_f0567cf3799640d8c2b46b0d3f09c59d79264372baf8bb1518876c51ec7e7888",
+    "name": "forest theme orchestral loop",
+    "author": "Ehved",
+    "license": "CC0-1.0",
+    "source_sha256": "87b732ef00537e1f6d3a43c68daf1949c33ee396ac36178bf64d25d09d753523",
+    "recall": "recall/music_garden.json#0"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m4_combat": {
+   "file": "res://audio/squad/music/m4_combat.ogg",
+   "sha256": "dbf35ae9fe15800bb9b31a809b5bde6ced3527900de5267c701e0a9766d9e33b",
+   "bytes": 302630,
+   "layer": "combat",
+   "duration_s": 22.384,
+   "samples": 987136,
+   "lufs": -9.7,
+   "peak_dbfs": -0.0,
+   "stereo_seam": 0.0,
+   "key_measured": "C major",
+   "volume_db": -6.3,
+   "kind": "loop",
+   "bars": 8,
+   "bpm": 85.7754,
+   "beats": 32,
+   "grid_offset_s": 22.3561,
+   "rotation_samples": 0,
+   "decoded_seams": {
+    "stereo": 0.0,
+    "plugin_mono": 0.0
+   },
+   "presence_lift": {
+    "limiter_db": 6.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "low_shelf_db": -9.0,
+    "low_shelf_hz": 200.0,
+    "presence_before_db": -30.63,
+    "presence_after_db": -23.04
+   },
+   "source_window_s": [
+    0.0,
+    22.384
+   ],
+   "method": "whole designed loop",
+   "beats_per_bar": 4,
+   "joint_rotation_samples": 1232,
+   "map": "junkyard",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_9731ce3168996dc0606bdb1e07b074eefb344f7db881c95374b72fb0abad374a",
+    "name": "Desert loop(for video games)",
+    "author": "EEE3333E",
+    "license": "CC0-1.0",
+    "source_sha256": "e23b796e9b2d69a59aa9b1755205d5c0c8435d3147a8cbc504d8bf65eac48aeb",
+    "recall": "recall/music_junkyard.json#0"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m4_explore": {
+   "file": "res://audio/squad/music/m4_explore.ogg",
+   "sha256": "052a267f795abd7c3151fad44ae7d5ef797fbea4d31a1cd8b17dc3f2bed8e14d",
+   "bytes": 242429,
+   "layer": "explore",
+   "duration_s": 22.384,
+   "samples": 987136,
+   "lufs": -10.9,
+   "peak_dbfs": -0.54,
+   "stereo_seam": 0.0,
+   "key_measured": "C major",
+   "volume_db": -9.1,
+   "bpm": 85.7754,
+   "bars": 8,
+   "beats_per_bar": 4,
+   "grid_offset_s": 22.3561,
+   "method": "base low-passed 3500.0 Hz (circular); calmer level comes from volume_db",
+   "map": "junkyard",
+   "presence_lift": {
+    "limiter_db": 0.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "low_shelf_db": -6.0,
+    "low_shelf_hz": 200.0,
+    "presence_before_db": -24.58,
+    "presence_after_db": -22.73
+   },
+   "derived_from": "m4_combat",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_9731ce3168996dc0606bdb1e07b074eefb344f7db881c95374b72fb0abad374a",
+    "name": "Desert loop(for video games)",
+    "author": "EEE3333E",
+    "license": "CC0-1.0",
+    "source_sha256": "e23b796e9b2d69a59aa9b1755205d5c0c8435d3147a8cbc504d8bf65eac48aeb",
+    "recall": "recall/music_junkyard.json#0"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m4_charge": {
+   "file": "res://audio/squad/music/m4_charge.ogg",
+   "sha256": "dd1a9a84e69ac6d4c186cb217bb25646a8a5925cae81d433df7c3ad347fbdfaa",
+   "bytes": 271941,
+   "layer": "charge",
+   "duration_s": 22.384,
+   "samples": 987136,
+   "lufs": -10.1,
+   "peak_dbfs": -0.1,
+   "stereo_seam": 4.47,
+   "key_measured": "E minor",
+   "volume_db": -10.9,
+   "bpm": 85.7754,
+   "bars": 8,
+   "beats_per_bar": 4,
+   "grid_offset_s": 22.3561,
+   "method": "recalled 8-bit drum stem atempo 0.7148, re-assembled per bar (4/4)",
+   "map": "junkyard",
+   "presence_lift": {
+    "limiter_db": 5.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "low_shelf_db": -6.0,
+    "low_shelf_hz": 200.0,
+    "presence_before_db": -25.51,
+    "presence_after_db": -22.63
+   },
+   "derived_from": "m4_combat",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_9731ce3168996dc0606bdb1e07b074eefb344f7db881c95374b72fb0abad374a",
+    "name": "Desert loop(for video games)",
+    "author": "EEE3333E",
+    "license": "CC0-1.0",
+    "source_sha256": "e23b796e9b2d69a59aa9b1755205d5c0c8435d3147a8cbc504d8bf65eac48aeb",
+    "recall": "recall/music_junkyard.json#0"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "m4_overclock": {
+   "file": "res://audio/squad/music/m4_overclock.ogg",
+   "sha256": "c967977a5f193e43b74bd12f6c22152c5650d744ab4abf1ed9abac230807c325",
+   "bytes": 255338,
+   "layer": "overclock",
+   "duration_s": 22.384,
+   "samples": 987136,
+   "lufs": -10.2,
+   "peak_dbfs": 0.0,
+   "stereo_seam": 0.0,
+   "key_measured": "G minor",
+   "volume_db": -11.8,
+   "bpm": 85.7754,
+   "bars": 8,
+   "beats_per_bar": 4,
+   "grid_offset_s": 22.3561,
+   "method": "base high-passed 900 Hz, tanh saturation, 16th gate (duty 0.55) on the loop grid",
+   "map": "junkyard",
+   "presence_lift": {
+    "limiter_db": 0.0,
+    "high_shelf_db": 0.0,
+    "presence_before_db": -19.08,
+    "presence_after_db": -19.08
+   },
+   "derived_from": "m4_combat",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_9731ce3168996dc0606bdb1e07b074eefb344f7db881c95374b72fb0abad374a",
+    "name": "Desert loop(for video games)",
+    "author": "EEE3333E",
+    "license": "CC0-1.0",
+    "source_sha256": "e23b796e9b2d69a59aa9b1755205d5c0c8435d3147a8cbc504d8bf65eac48aeb",
+    "recall": "recall/music_junkyard.json#0"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "menu": {
+   "file": "res://audio/squad/music/menu.ogg",
+   "sha256": "5d4847fe1d627de98c96cf7bae2415ffc754ef239ba9d5426bc5ead7f8318d28",
+   "bytes": 431808,
+   "layer": "menu",
+   "duration_s": 27.4949,
+   "samples": 1212527,
+   "lufs": -9.7,
+   "peak_dbfs": -1.03,
+   "stereo_seam": 0.07,
+   "key_measured": "C major",
+   "volume_db": -8.3,
+   "kind": "loop",
+   "bars": 16,
+   "bpm": 139.662,
+   "beats": 64,
+   "grid_offset_s": 0.0,
+   "rotation_samples": 0,
+   "decoded_seams": {
+    "stereo": 0.07,
+    "plugin_mono": 1.01
+   },
+   "presence_lift": {
+    "limiter_db": 0.0,
+    "high_shelf_db": 0.0,
+    "presence_before_db": -21.21,
+    "presence_after_db": -21.21
+   },
+   "source_window_s": [
+    0.0,
+    27.4949
+   ],
+   "method": "whole designed loop",
+   "beats_per_bar": 4,
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_95dc4038e5b41df331e229e181bf303bd6f531e82c54a50478b5664fab998990",
+    "name": "Menu_loop",
+    "author": "naomuhibu",
+    "license": "CC0-1.0",
+    "source_sha256": "110458c4702bb008451f70e86a927cef359949861a226bbaaebf45ada4b3284b",
+    "recall": "recall/music_menu.json#1"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "guardian": {
+   "file": "res://audio/squad/music/guardian.ogg",
+   "sha256": "c470842cb419992ddfafc707765ba0a2650572a8a21a7e2c0aa55e11823493e8",
+   "bytes": 402072,
+   "layer": "boss",
+   "duration_s": 32.0,
+   "samples": 1411200,
+   "lufs": -10.2,
+   "peak_dbfs": -0.46,
+   "stereo_seam": 0.15,
+   "key_measured": "D minor",
+   "volume_db": -4.8,
+   "kind": "loop",
+   "bars": 23,
+   "bpm": 129.375,
+   "beats": 69,
+   "grid_offset_s": 0.0,
+   "rotation_samples": 0,
+   "decoded_seams": {
+    "stereo": 0.15,
+    "plugin_mono": 0.17
+   },
+   "presence_lift": {
+    "limiter_db": 2.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "low_shelf_db": 0.0,
+    "low_shelf_hz": 200.0,
+    "presence_before_db": -24.08,
+    "presence_after_db": -23.0
+   },
+   "source_window_s": [
+    0.0,
+    32.0
+   ],
+   "method": "whole designed loop",
+   "beats_per_bar": 3,
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_313956fa7cc4aa0a98f91c356219d0575d828c567cccc0b9a2ffe01e53475b4f",
+    "name": "Lightning Tiger God (LOOP)",
+    "author": "Hybridkin",
+    "license": "CC0-1.0",
+    "source_sha256": "4908851275bfca0a956641cb4e923e47f8ba36d85eb6c2d4e075b1befeb6ea7b",
+    "recall": "recall/music_boss.json#1"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "guardian_overclock": {
+   "file": "res://audio/squad/music/guardian_overclock.ogg",
+   "sha256": "499384b07619d12c34b6598f8502e6eaa7dc70137da0378baf13b9e48208a673",
+   "bytes": 396063,
+   "layer": "overclock",
+   "duration_s": 32.0,
+   "samples": 1411200,
+   "lufs": -11.8,
+   "peak_dbfs": 0.0,
+   "stereo_seam": 0.19,
+   "key_measured": "D major",
+   "volume_db": -10.2,
+   "bpm": 129.375,
+   "bars": 23,
+   "beats_per_bar": 3,
+   "presence_lift": {
+    "limiter_db": 2.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "low_shelf_db": 0.0,
+    "low_shelf_hz": 200.0,
+    "presence_before_db": -24.44,
+    "presence_after_db": -22.52
+   },
+   "grid_offset_s": 0.0,
+   "method": "base high-passed 900 Hz, tanh saturation, 16th gate (duty 0.55) on the loop grid",
+   "derived_from": "guardian",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_313956fa7cc4aa0a98f91c356219d0575d828c567cccc0b9a2ffe01e53475b4f",
+    "name": "Lightning Tiger God (LOOP)",
+    "author": "Hybridkin",
+    "license": "CC0-1.0",
+    "source_sha256": "4908851275bfca0a956641cb4e923e47f8ba36d85eb6c2d4e075b1befeb6ea7b",
+    "recall": "recall/music_boss.json#1"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "final": {
+   "file": "res://audio/squad/music/final.ogg",
+   "sha256": "42f0d81c492970400f8f96f85eff05e20542b98845c126e3fde1240d1f613fc9",
+   "bytes": 431037,
+   "layer": "boss",
+   "duration_s": 27.4521,
+   "samples": 1210638,
+   "lufs": -9.1,
+   "peak_dbfs": -0.8,
+   "stereo_seam": 0.52,
+   "key_measured": "D minor",
+   "volume_db": -5.9,
+   "kind": "loop",
+   "bars": 16,
+   "bpm": 139.88,
+   "grid_offset_s": 0.02102,
+   "rotation_samples": 0,
+   "decoded_seams": {
+    "stereo": 0.52,
+    "plugin_mono": 0.3
+   },
+   "presence_lift": {
+    "limiter_db": 0.0,
+    "high_shelf_db": 0.0,
+    "presence_before_db": -18.7,
+    "presence_after_db": -18.7
+   },
+   "source_window_s": [
+    8.5667,
+    35.9953
+   ],
+   "method": "AUD-02 loop finder",
+   "beats_per_bar": 4,
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_56e85cbbf72a6539f25b4412ab692be5783b2c38f7d2059dc27650bb6c376095",
+    "name": "Intense music fragment",
+    "author": "SamsterBirdies",
+    "license": "CC0-1.0",
+    "source_sha256": "b51dc7c2dbb88154b67fe922f93157fb27f68296b8eccc2ce041b1e5438cfe9b",
+    "recall": "recall/music_boss.json#3"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "final_overclock": {
+   "file": "res://audio/squad/music/final_overclock.ogg",
+   "sha256": "5737ed1f3859668fd08867acaed125c559bda52289b3233c19abca3b0c343f94",
+   "bytes": 431086,
+   "layer": "overclock",
+   "duration_s": 27.4521,
+   "samples": 1210638,
+   "lufs": -7.0,
+   "peak_dbfs": -0.93,
+   "stereo_seam": 0.0,
+   "key_measured": "A# major",
+   "volume_db": -15.0,
+   "bpm": 139.88,
+   "bars": 16,
+   "beats_per_bar": 4,
+   "presence_lift": {
+    "limiter_db": 0.0,
+    "high_shelf_db": 0.0,
+    "presence_before_db": -18.25,
+    "presence_after_db": -18.25
+   },
+   "grid_offset_s": 0.02102,
+   "method": "base high-passed 900 Hz, tanh saturation, 16th gate (duty 0.55) on the loop grid",
+   "derived_from": "final",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_56e85cbbf72a6539f25b4412ab692be5783b2c38f7d2059dc27650bb6c376095",
+    "name": "Intense music fragment",
+    "author": "SamsterBirdies",
+    "license": "CC0-1.0",
+    "source_sha256": "b51dc7c2dbb88154b67fe922f93157fb27f68296b8eccc2ce041b1e5438cfe9b",
+    "recall": "recall/music_boss.json#3"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "ending": {
+   "file": "res://audio/squad/music/ending.ogg",
+   "sha256": "beb597ce13ce5d77e5b88dc61157ad7a9446c9930688e36313dc48a6e8adc681",
+   "bytes": 478088,
+   "layer": "ending",
+   "duration_s": 30.77,
+   "samples": 1356957,
+   "lufs": -8.6,
+   "peak_dbfs": -0.9,
+   "stereo_seam": 0.42,
+   "key_measured": "E minor",
+   "volume_db": -7.4,
+   "kind": "loop",
+   "bars": 18,
+   "bpm": 140.3965,
+   "beats": 72,
+   "grid_offset_s": 0.0,
+   "rotation_samples": 0,
+   "decoded_seams": {
+    "stereo": 0.42,
+    "plugin_mono": 1.07
+   },
+   "presence_lift": {
+    "limiter_db": 0.0,
+    "high_shelf_db": 0.0,
+    "presence_before_db": -18.77,
+    "presence_after_db": -18.77
+   },
+   "source_window_s": [
+    0.0,
+    30.77
+   ],
+   "method": "whole designed loop",
+   "beats_per_bar": 4,
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_3e40be3b5945d336168a6fb7f6984e43eea9a5df9346900e71d94c809e96a6fb",
+    "name": "Exploration.WAV",
+    "author": "Lionhart151",
+    "license": "CC0-1.0",
+    "source_sha256": "b15b31a0e281b8a54d1143c2e549548d08b1413dcbfccb0768ad43cba00f2871",
+    "recall": "recall/music_ending.json#0"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "fail": {
+   "file": "res://audio/squad/music/fail.ogg",
+   "sha256": "662ab9c23261be7480a39224de59b92539c389427fc501924e0639f8f75be750",
+   "bytes": 65151,
+   "layer": "fail",
+   "duration_s": 5.2,
+   "samples": 229320,
+   "lufs": -7.8,
+   "peak_dbfs": -0.76,
+   "stereo_seam": 0.01,
+   "key_measured": "C major",
+   "volume_db": -8.2,
+   "kind": "stinger",
+   "method": "trimmed 5.2 s, 0.8 s fade",
+   "source": {
+    "route": "tier1_recall",
+    "audio_id": "audio_639811d306b24a304b2b34892c096baad7515e86d0e3fe14892e4626fd2182d8",
+    "name": "Game Over 3",
+    "author": "melokacool",
+    "license": "CC0-1.0",
+    "source_sha256": "52594d5cb9e12550b1ee5e32635f4c0ca4c7c3cb6e0099a225edffafdb654195",
+    "recall": "recall/music_fail.json#0"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  }
+ },
+ "ambience": {
+  "amb_neon_city": {
+   "file": "res://audio/squad/ambience/amb_neon_city.ogg",
+   "sha256": "92435f5bf44ece83e0ef37078cf4954a23b7159de35af09a480745b117c932af",
+   "bytes": 906599,
+   "layer": "ambience",
+   "duration_s": 64.0,
+   "samples": 2822400,
+   "lufs": -15.1,
+   "peak_dbfs": -1.06,
+   "stereo_seam": 0.55,
+   "key_measured": "F major",
+   "volume_db": -22.9,
+   "map_index": 1,
+   "kind": "loop",
+   "source_window_s": [
+    2.0,
+    66.0
+   ],
+   "rotation_samples": 68,
+   "crossfade_s": 3.0,
+   "presence_lift": {
+    "limiter_db": 4.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "presence_before_db": -24.44,
+    "presence_after_db": -23.36
+   },
+   "method": "64 s window, 3 s crossfade of following material",
+   "source": {
+    "route": "tier2_stable_audio",
+    "profile": "sa3/medium",
+    "prompt": "Night city ambience on a floating island: steady soft wind gusts, constant low buzzing hum of neon signs, distant digital data stream chirps and soft electronic murmurs, wide and spacious, continuous, no music, no voices",
+    "cfg": 1.0,
+    "steps": 50,
+    "seed": 1,
+    "job_id": "job_74628653f509d44a",
+    "original_audio_sha256": "6cfaf80e785cd491352728c3589fba353180582bcdd715458fb6bb1571fbb104",
+    "license": "unknown"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "amb_dataport": {
+   "file": "res://audio/squad/ambience/amb_dataport.ogg",
+   "sha256": "e16aec224489f790e391c061d500367c973c20b2beefe4c109d7bc37497eb9dd",
+   "bytes": 918799,
+   "layer": "ambience",
+   "duration_s": 64.0,
+   "samples": 2822400,
+   "lufs": -13.1,
+   "peak_dbfs": -0.6,
+   "stereo_seam": 0.3,
+   "key_measured": "A# major",
+   "volume_db": -24.9,
+   "map_index": 2,
+   "kind": "loop",
+   "source_window_s": [
+    2.0,
+    66.0
+   ],
+   "rotation_samples": 4180,
+   "crossfade_s": 3.0,
+   "presence_lift": {
+    "limiter_db": 9.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "presence_before_db": -29.26,
+    "presence_after_db": -23.15
+   },
+   "method": "64 s window, 3 s crossfade of following material",
+   "source": {
+    "route": "tier2_stable_audio",
+    "profile": "sa3/medium",
+    "prompt": "Seaside harbor ambience: gentle ocean waves lapping against a pier, distant crane machinery whirring and clanking, far away seagulls, an occasional distant ship horn, continuous, no music, no voices",
+    "cfg": 1.0,
+    "steps": 50,
+    "seed": 1,
+    "job_id": "job_c7066264bd365381",
+    "original_audio_sha256": "de75a8ea3f8c8b72b6b9c4c4564ca174f8541b3586da6dbe721b488866df8aaa",
+    "license": "unknown"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "amb_garden": {
+   "file": "res://audio/squad/ambience/amb_garden.ogg",
+   "sha256": "63a2df8f6d2689480dce81c5872d3590482d5699f3591a4830d028aebeb8b810",
+   "bytes": 953976,
+   "layer": "ambience",
+   "duration_s": 64.0,
+   "samples": 2822400,
+   "lufs": -14.1,
+   "peak_dbfs": -1.61,
+   "stereo_seam": 0.5,
+   "key_measured": "A minor",
+   "volume_db": -23.9,
+   "map_index": 3,
+   "kind": "loop",
+   "source_window_s": [
+    2.0,
+    66.0
+   ],
+   "rotation_samples": 0,
+   "crossfade_s": 3.0,
+   "presence_lift": {
+    "limiter_db": 0.0,
+    "high_shelf_db": 0.0,
+    "presence_before_db": -19.07,
+    "presence_after_db": -19.07
+   },
+   "method": "64 s window, 3 s crossfade of following material",
+   "source": {
+    "route": "tier2_stable_audio",
+    "profile": "sa3/medium",
+    "prompt": "Fairy tale garden ambience in spring: cheerful birdsong from several small birds, soft breeze through leaves, gentle wind chimes tinkling now and then, continuous, no music, no voices",
+    "cfg": 1.0,
+    "steps": 50,
+    "seed": 1,
+    "job_id": "job_2470d3aa73b51781",
+    "original_audio_sha256": "2448f334e2511d46686e7e9f88d0d035dabbbb2ba87831f904c322e43c811228",
+    "license": "unknown"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  },
+  "amb_junkyard": {
+   "file": "res://audio/squad/ambience/amb_junkyard.ogg",
+   "sha256": "bdaf042b9770f7d27683b634b5db00faa089b4c0b9708230ca57d22ed5e71ad4",
+   "bytes": 937340,
+   "layer": "ambience",
+   "duration_s": 64.0,
+   "samples": 2822400,
+   "lufs": -12.6,
+   "peak_dbfs": -0.48,
+   "stereo_seam": 0.26,
+   "key_measured": "A minor",
+   "volume_db": -25.4,
+   "map_index": 4,
+   "kind": "loop",
+   "source_window_s": [
+    2.0,
+    66.0
+   ],
+   "rotation_samples": 0,
+   "crossfade_s": 3.0,
+   "presence_lift": {
+    "limiter_db": 5.0,
+    "high_shelf_db": 0.0,
+    "shelf_hz": 800.0,
+    "presence_before_db": -26.27,
+    "presence_after_db": -23.29
+   },
+   "method": "64 s window, 3 s crossfade of following material",
+   "source": {
+    "route": "tier2_stable_audio",
+    "profile": "sa3/medium",
+    "prompt": "Desert junkyard ambience: howling dusty wind with blowing sand, slow creaking of rusty metal sheets swaying, distant rolling thunder, continuous, no music, no voices",
+    "cfg": 1.0,
+    "steps": 50,
+    "seed": 1,
+    "job_id": "job_fa4513311496a00a",
+    "original_audio_sha256": "092213af4ffc08c01c19fce347d07d3cedb1fbde3d256a4cac30f1d783362928",
+    "license": "unknown"
+   },
+   "objective_check": {
+    "ok": true,
+    "reasons": []
+   }
+  }
+ }
+}

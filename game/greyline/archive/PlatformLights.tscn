@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[node name="PlatformLights" type="Node3D"]
+position = Vector3(0, -5, 11.6)
+
+[node name="TicketWindow" type="OmniLight3D" parent="."]
+position = Vector3(2.67, 3.55, -3.89)
+light_color = Color(0.424, 0.747, 1, 1)
+light_energy = 4.18
+light_specular = 0.75
+light_cull_mask = 512
+distance_fade_enabled = true
+distance_fade_begin = 15.6
+distance_fade_length = 5.3
+omni_range = 7.93
+omni_attenuation = 1.23
+
+[node name="CageRoof" type="OmniLight3D" parent="."]
+position = Vector3(-0.99, 2.9, 1.14)
+light_color = Color(1.0, 0.524, 0.189, 1)
+light_energy = 2.87
+light_specular = 0.82
+distance_fade_enabled = true
+distance_fade_begin = 15.5
+distance_fade_length = 6.41
+omni_range = 5.7
+omni_attenuation = 1.52

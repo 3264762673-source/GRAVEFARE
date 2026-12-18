@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/SouthArcade.tres" id="1_south"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/BrakePillar.tres" id="2_cover"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="3_livery"]
+
+[sub_resource type="MultiMesh" id="Jackets"]
+transform_format = 1
+instance_count = 5
+mesh = ExtResource("2_cover")
+buffer = PackedFloat32Array(1, 0, 0, -7, 0, 1, 0, 0, 0, 0, 1, 12, 0, 0, 1, 12, 0, 1, 0, 0, -1, 0, 0, 14, 0, 0, 1, -6, 0, 1, 0, 0, -1, 0, 0, -12, 1, 0, 0, 13, 0, 1, 0, 0, 0, 0, 1, -4, 0, 0, 1, -7, 0, 1, 0, 0, -1, 0, 0, 3)
+
+[node name="SouthWorks" type="Node3D"]
+
+[node name="GeneratorHall" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 30)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("1_south")
+material_override = ExtResource("3_livery")
+
+[node name="CoverJackets" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+multimesh = SubResource("Jackets")
+material_override = ExtResource("3_livery")

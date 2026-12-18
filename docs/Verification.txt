@@ -1,0 +1,49 @@
+GRAVEFARE   /   LAST TRAIN                                2026-12-18
+Five chapters   •   0.1.7   •   English   •   Local offline preview
+
+CAMERA
+A sideways dash banks around the sight line. The maximum sprint and dash
+widths overlap instead of adding together. A sustained burst keeps 24% of
+walking bob. At full scope the eye stays still through steps and landings.
+A weapon swap eases out through the outgoing scope. Dash sampling at
+15, 30, 60 and 120 Hz verified the viewing direction and return to rest.
+
+Three rendered touch checks passed at 844 x 390, 740 x 360 and 640 x 360.
+At 844 x 390, first-pixel gain fell from 0.452 to 0.398. A full test sweep
+remained 0.2913 radians. Each run included an overlapping finger handoff.
+
+ENCOUNTERS
+Fixed-step automated play on both archived Mac game packs. The same
+controls and seeds took the lower valve first, followed the mail car,
+used the express lift and crossed the yard. Peak counts include living
+enemies off camera. Optional routes and player choices change the totals.
+
+                     Kills              Peak alive
+                 0.1.6    0.1.7       0.1.6    0.1.7
+Belfry            44       67           5        6
+Foundry           28       42           8       10
+Mail Yard         21       29           8        8
+The Registry      25       32           4        4
+First Light       10       17          10       10
+Total            128      187
+
+VALIDATION
+web        2851 campaign checks in 11 runs, 129 camera and opener checks.
+macos      2851 campaign checks in 11 runs, 129 camera and opener checks.
+Both clients passed checks of the two valve orders, a clean restart,
+checkpoint recovery, cart routes, lifts and both escapes. Both archives
+match the tested game packs. Each inventory audit covered 1,029 resources
+including 64 English voice cues. Local signature and extracted app matched.
+English and Chinese-subtitle boot checks passed on Apple Silicon.
+
+CHROMIUM TOUCH SIMULATION
+844 x 390, notch         71 states   117 checks
+640 x 360                71 states   107 checks
+640 x 360, route log      9 states    18 checks
+The separate safe-area suite passed 90 checks on the packaged Web shell.
+
+LIMITS
+The recorded 60 fps is an offline capture setting. Physical phone frame
+rate, thermal behaviour and touch latency were not measured. No hosted
+session or real charge was tested. Mac uses a locally signed debug runtime
+without Apple notarization.

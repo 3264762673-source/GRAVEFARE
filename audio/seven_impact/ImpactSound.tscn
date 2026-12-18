@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://audio/seven_impact/impact_sound.gd" id="1_driver"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/shell.wav" id="2_shell"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/body.wav" id="3_body"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/crack.wav" id="4_crack"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/air.wav" id="5_air"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/reserve.wav" id="6_reserve"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/send.wav" id="7_send"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/ring.wav" id="8_ring"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/slab.wav" id="9_slab"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/answer.wav" id="10_answer"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/unanswered.wav" id="11_empty"]
+
+[node name="ImpactSound" type="Node"]
+script = ExtResource("1_driver")
+unanswered = ExtResource("11_empty")
+
+[node name="PlateA" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("2_shell")
+pitch_scale = 1.02
+bus = &"Impacts"
+volume_db = -3.0
+unit_size = 1.35
+max_distance = 6.0
+panning_strength = 1.15
+
+[node name="PlateB" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("2_shell")
+pitch_scale = 0.96
+bus = &"Impacts"
+volume_db = -3.0
+unit_size = 1.35
+max_distance = 6.0
+panning_strength = 1.15
+
+[node name="Fracture" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("4_crack")
+bus = &"Impacts"
+volume_db = -1.0
+unit_size = 1.35
+max_distance = 6.0
+panning_strength = 1.15
+
+[node name="BodyA" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_body")
+pitch_scale = 0.97
+bus = &"Impacts"
+volume_db = -4.0
+unit_size = 1.35
+max_distance = 6.0
+panning_strength = 1.15
+
+[node name="BodyB" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("3_body")
+pitch_scale = 1.04
+bus = &"Impacts"
+volume_db = -4.0
+unit_size = 1.35
+max_distance = 6.0
+panning_strength = 1.15
+
+[node name="Breath" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_air")
+bus = &"Impacts"
+volume_db = -11.0
+
+[node name="Reserve" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_reserve")
+bus = &"Impacts"
+volume_db = -12.0
+
+[node name="Catch" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_send")
+bus = &"Impacts"
+volume_db = -5.0
+
+[node name="Floor" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("9_slab")
+bus = &"Impacts"
+volume_db = -4.0
+unit_size = 6.0
+max_distance = 25.0
+panning_strength = 1.0
+
+[node name="Rail" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("8_ring")
+bus = &"Impacts"
+volume_db = -5.0
+unit_size = 6.0
+max_distance = 25.0
+panning_strength = 1.0
+
+[node name="Beacon" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("10_answer")
+bus = &"Impacts"
+volume_db = -8.0
+unit_size = 6.0
+max_distance = 25.0
+panning_strength = 1.0

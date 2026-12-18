@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cwiof1lr7h85n"]
+
+[ext_resource type="Texture2D" uid="uid://v807ed74tfky" path="res://assets/models/V2-MARINE/V2-MARINE_Material_0_baseColor.jpg" id="1_evkqg"]
+
+[resource]
+resource_name = "Material_0"
+albedo_texture = ExtResource("1_evkqg")
+metallic = 0.8
+roughness = 0.16
+metadata/_gltf_primary_texture_coord = 0

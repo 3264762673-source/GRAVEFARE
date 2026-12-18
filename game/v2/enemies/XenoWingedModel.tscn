@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/v2/enemies/xeno_winged_model.gd" id="1_model"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-WINGED/V2-WINGED.tscn" id="2_winged"]
+
+[node name="WingedModel" type="Node3D"]
+script = ExtResource("1_model")
+
+[node name="Pose" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0.3)
+
+[node name="V2Winged" parent="Pose" instance=ExtResource("2_winged")]

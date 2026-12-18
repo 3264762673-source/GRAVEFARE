@@ -1,0 +1,40 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/v2/combat/defence_spark.gd" id="1_spark"]
+
+[sub_resource type="StandardMaterial3D" id="SparkMat"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 1, 1, 1)
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="SparkMesh"]
+material = SubResource("SparkMat")
+size = Vector2(0.025, 0.09)
+
+[node name="DefenceSpark" type="Node3D"]
+script = ExtResource("1_spark")
+
+[node name="Particles" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 24
+lifetime = 0.28
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("SparkMesh")
+direction = Vector3(0, 0.3, 1)
+spread = 70.0
+gravity = Vector3(0, -9, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 7.5
+scale_amount_min = 0.6
+scale_amount_max = 1.4
+
+[node name="Flash" type="OmniLight3D" parent="."]
+visible = false
+light_energy = 2.0
+omni_range = 2.5
+shadow_enabled = false

@@ -1,0 +1,153 @@
+{
+  "request_id": "media-c1156519466b468fbacb06fd7eea0587",
+  "kind": "video",
+  "source_request": {
+    "action": "ref_i2v",
+    "title": "D43 intro CG v2: power armour enters the monastery relay (no emblems)",
+    "model": "seedance-2.5",
+    "duration": 8,
+    "dst_resolution": "720p",
+    "aspect_ratio": "16:9",
+    "audio_switch": false,
+    "negative_prompt": "skull, skull emblem, skull face, gold skull, winged skull, aquila, imperial eagle, double-headed eagle, emblem, insignia, badge, crest, heraldry, icon, logo, text, subtitles, captions, UI, HUD, health bar, ammo counter, watermark, signature, first-person weapon hands, cartoon, anime, low resolution, blurry, distorted anatomy, extra limbs",
+    "image_urls": [
+      "docs/art/v2_marine_sheet_01.png",
+      "docs/art/v2_target_02.png",
+      "docs/execution/D40-CAMPAIGN/menu_continue_1280x720.png"
+    ],
+    "prompt": "Cinematic 8-second game cutscene, one continuous camera move, dark gothic sci-fi horror. A hulking power-armoured soldier in worn gunmetal-grey and oxblood-red plate armour, oversized pauldrons, a chainsword in his right hand, strides into a ruined gothic monastery relay station. The camera starts low and three-quarter in front of him, tracking backwards as he advances down the nave; his armour and backpack are plain, completely undecorated metal with no symbols of any kind. Behind him, dozens of chitinous wet-black xenos with bone blades and glowing eyes pour out from between the pews beneath tall blue stained-glass windows, and a green relay terminal glows on the altar dais ahead. He stops and raises the chainsword as the camera pushes past his shoulder toward the advancing horde. Wet stone floor reflections, candlelight, volumetric haze, drifting dust, cold blue window light against warm candle orange, film grain, anamorphic 35mm, slow deliberate dolly, oppressive horror atmosphere, photorealistic game trailer quality, consistent character design, correct armour proportions. No text, no subtitles, no captions, no HUD, no user interface, no watermark, no logo, no emblems, no insignia, no skulls anywhere, no first-person weapon view."
+  },
+  "request": {
+    "action": "ref_i2v",
+    "title": "D43 intro CG v2: power armour enters the monastery relay (no emblems)",
+    "model": "seedance-2.5",
+    "duration": 8,
+    "dst_resolution": "720p",
+    "aspect_ratio": "16:9",
+    "audio_switch": false,
+    "negative_prompt": "skull, skull emblem, skull face, gold skull, winged skull, aquila, imperial eagle, double-headed eagle, emblem, insignia, badge, crest, heraldry, icon, logo, text, subtitles, captions, UI, HUD, health bar, ammo counter, watermark, signature, first-person weapon hands, cartoon, anime, low resolution, blurry, distorted anatomy, extra limbs",
+    "image_urls": [
+      "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128949008132251648.png",
+      "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128949028109721600.png",
+      "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128949047785201664.png"
+    ],
+    "prompt": "Cinematic 8-second game cutscene, one continuous camera move, dark gothic sci-fi horror. A hulking power-armoured soldier in worn gunmetal-grey and oxblood-red plate armour, oversized pauldrons, a chainsword in his right hand, strides into a ruined gothic monastery relay station. The camera starts low and three-quarter in front of him, tracking backwards as he advances down the nave; his armour and backpack are plain, completely undecorated metal with no symbols of any kind. Behind him, dozens of chitinous wet-black xenos with bone blades and glowing eyes pour out from between the pews beneath tall blue stained-glass windows, and a green relay terminal glows on the altar dais ahead. He stops and raises the chainsword as the camera pushes past his shoulder toward the advancing horde. Wet stone floor reflections, candlelight, volumetric haze, drifting dust, cold blue window light against warm candle orange, film grain, anamorphic 35mm, slow deliberate dolly, oppressive horror atmosphere, photorealistic game trailer quality, consistent character design, correct armour proportions. No text, no subtitles, no captions, no HUD, no user interface, no watermark, no logo, no emblems, no insignia, no skulls anywhere, no first-person weapon view.",
+    "client_request_id": "media-c1156519466b468fbacb06fd7eea0587"
+  },
+  "project": "/Users/kl/Documents/类似doom",
+  "output_path": "/Users/kl/Documents/类似doom/assets/video/intro_cg_v2.mp4",
+  "record_path": "/Users/kl/Documents/类似doom/assets/video/intro_cg_v2.mp4.generation.json",
+  "base_url": "https://api-test.neon-arcade.ai/cowork-llm",
+  "metadata": {
+    "x-codex-turn-metadata": {}
+  },
+  "status": "success",
+  "godot_ready": true,
+  "log_dir": "/Users/kl/Documents/类似doom/assets/video/evidence",
+  "uploads": {
+    "61cb391faf2bb6283cc99436631c3174e835049a391d773cb41a0b008f6d1ddd": "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128949008132251648.png",
+    "4ef27af32865e340f1888ff5c2ef52bbc2a518f19c595f980697dc63f8d2e784": "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128949028109721600.png",
+    "f9bcd1c03bc956365a88e1e3f8e3a7ffb63a0a18fe4497e71f125f1fe3ebcd90": "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128949047785201664.png"
+  },
+  "last_response": {
+    "code": 0,
+    "msg": "success",
+    "data": {
+      "status": "success",
+      "task_type": "video_generation",
+      "result": {
+        "duration": 8,
+        "model": "doubao-seedance-2-5-stable",
+        "url": "https://us-tiangong-data.oss-accelerate.aliyuncs.com/skywork_assets/20261204/4b3c5601-f42f-47b0-b154-07d361ed176c.mp4"
+      }
+    }
+  },
+  "task_id": "2128949054571585536",
+  "url": "https://us-tiangong-data.oss-accelerate.aliyuncs.com/skywork_assets/20261204/4b3c5601-f42f-47b0-b154-07d361ed176c.mp4",
+  "model": "doubao-seedance-2-5-stable",
+  "duration_seconds": 8,
+  "sha256": "894b72e51204cc68cb6bc3bbd4d61f4a1735b1da15cd3276dc400294a73623b4",
+  "probe": {
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_long_name": "H.264 / AVC / MPEG-4 AVC / MPEG-4 part 10",
+        "profile": "High",
+        "codec_type": "video",
+        "codec_tag_string": "avc1",
+        "codec_tag": "0x31637661",
+        "mime_codec_string": "avc1.64001f",
+        "width": 1280,
+        "height": 720,
+        "coded_width": 1280,
+        "coded_height": 720,
+        "has_b_frames": 2,
+        "pix_fmt": "yuv420p",
+        "level": 31,
+        "chroma_location": "left",
+        "field_order": "progressive",
+        "is_avc": "true",
+        "nal_length_size": "4",
+        "id": "0x1",
+        "r_frame_rate": "24/1",
+        "avg_frame_rate": "24/1",
+        "time_base": "1/90000",
+        "start_pts": 0,
+        "start_time": "0.000000",
+        "duration_ts": 723750,
+        "duration": "8.041667",
+        "bit_rate": "11290022",
+        "bits_per_raw_sample": "8",
+        "nb_frames": "193",
+        "extradata_size": 45,
+        "disposition": {
+          "default": 1,
+          "dub": 0,
+          "original": 0,
+          "comment": 0,
+          "lyrics": 0,
+          "karaoke": 0,
+          "forced": 0,
+          "hearing_impaired": 0,
+          "visual_impaired": 0,
+          "clean_effects": 0,
+          "attached_pic": 0,
+          "timed_thumbnails": 0,
+          "non_diegetic": 0,
+          "captions": 0,
+          "descriptions": 0,
+          "metadata": 0,
+          "dependent": 0,
+          "still_image": 0,
+          "multilayer": 0
+        },
+        "tags": {
+          "language": "und",
+          "handler_name": "VideoHandler"
+        }
+      }
+    ],
+    "format": {
+      "filename": "/Users/kl/Documents/类似doom/assets/video/intro_cg_v2.mp4",
+      "nb_streams": 1,
+      "nb_programs": 0,
+      "nb_stream_groups": 0,
+      "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+      "format_long_name": "QuickTime / MOV",
+      "start_time": "0.000000",
+      "duration": "8.041667",
+      "size": "11352139",
+      "bit_rate": "11293319",
+      "probe_score": 100,
+      "tags": {
+        "major_brand": "isom",
+        "minor_version": "512",
+        "compatible_brands": "isomiso2avc1mp41",
+        "encoder": "Lavf58.76.100"
+      }
+    }
+  },
+  "godot_path": "/Users/kl/Documents/类似doom/assets/video/intro_cg_v2.ogv",
+  "ogv_sha256": "f0c17a4cca03820b1f93773ed1d054f96c9820b56dcab16af5f65b86364cfe3d"
+}

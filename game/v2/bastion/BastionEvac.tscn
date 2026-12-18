@@ -1,0 +1,91 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://game/v2/bastion/bastion_evac.gd" id="1_evac"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ring"]
+resource_local_to_scene = true
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.15, 0.95)
+emission_enabled = true
+emission = Color(1, 0.55, 0.15, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+inner_radius = 2.05
+outer_radius = 2.35
+rings = 48
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="Mat_disc"]
+resource_local_to_scene = true
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.55, 0.15, 0.22)
+emission_enabled = true
+emission = Color(1, 0.55, 0.15, 1)
+emission_energy_multiplier = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_disc"]
+top_radius = 2.1
+bottom_radius = 2.1
+height = 0.02
+radial_segments = 40
+
+[sub_resource type="StandardMaterial3D" id="Mat_column"]
+resource_local_to_scene = true
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.3, 1, 0.45, 0.18)
+emission_enabled = true
+emission = Color(0.3, 1, 0.45, 1)
+emission_energy_multiplier = 1.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_column"]
+top_radius = 2.0
+bottom_radius = 2.2
+height = 9.0
+radial_segments = 32
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_trigger"]
+height = 3.0
+radius = 2.0
+
+[node name="BastionEvac" type="Node3D"]
+script = ExtResource("1_evac")
+
+[node name="Ring" type="MeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.06, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_ring")
+material_override = SubResource("Mat_ring")
+
+[node name="Disc" type="MeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_disc")
+material_override = SubResource("Mat_disc")
+
+[node name="Column" type="MeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_column")
+material_override = SubResource("Mat_column")
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+light_color = Color(1, 0.55, 0.15, 1)
+light_energy = 2.0
+omni_range = 7.0
+omni_attenuation = 1.2
+
+[node name="Trigger" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+
+[node name="Shape" type="CollisionShape3D" parent="Trigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("CylinderShape3D_trigger")

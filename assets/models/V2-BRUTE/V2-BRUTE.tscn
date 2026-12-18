@@ -1,0 +1,34 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/V2-BRUTE/V2-BRUTE.glb" id="1_g0lxh"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/V2-BRUTE/v2_brute_anims.tres" id="2_uf2ly"]
+
+[node name="V2Brute" type="Node3D" unique_id=909483508]
+
+[node name="Model" type="Node3D" parent="." unique_id=134307884 instance=ExtResource("1_g0lxh")]
+transform = Transform3D(-1.5294118, 0, -1.3370543e-07, 0, 1.5294118, 0, 1.3370543e-07, 0, -1.5294118, 0, 2.2969088e-07, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=905024787]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("2_uf2ly")
+autoplay = &"idle"
+
+[node name="HandR" type="BoneAttachment3D" parent="." unique_id=1889529539]
+transform = Transform3D(0.0110612875, 0.010106061, 0.0030700942, 0.010136849, -0.008908829, -0.007196316, -0.0029668547, 0.007239492, -0.013141445, -0.0074917227, 1.269054, 0.33094695)
+bone_name = "RightHand"
+bone_idx = 15
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Armature/Skeleton3D")
+
+[node name="BladeR" type="Marker3D" parent="HandR" unique_id=43633302]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.3938446, 27.554085, 3.5348053)
+
+[node name="HandL" type="BoneAttachment3D" parent="." unique_id=1836619000]
+transform = Transform3D(7.57048e-05, 0.015293666, -8.9358524e-05, -0.0074850456, 0.00011497333, 0.013336815, 0.013337101, -2.2284954e-05, 0.007485394, -0.38243133, 1.3787495, -0.6252101)
+bone_name = "LeftHand"
+bone_idx = 11
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Armature/Skeleton3D")
+
+[node name="BladeL" type="Marker3D" parent="HandL" unique_id=2052635096]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6971512, 30.006332, 3.4976845)

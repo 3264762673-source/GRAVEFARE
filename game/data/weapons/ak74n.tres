@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/data/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-AK74N/WPN-AK74N.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"ak74n"
+display_name = "AK-74N"
+slot = 4
+archetype = &"barrage"
+model_scene = ExtResource("2_model")
+idle_clip = &"idle_rifle"
+reload_clip = &"reload_rifle"
+damage = 22.0
+weakpoint_multiplier = 2.0
+range = 90.0
+automatic = true
+rpm = 650.0
+spread_degrees = 1.6
+aim_spread_multiplier = 0.3
+recoil_vertical = 1.0
+recoil_horizontal = 0.35
+recoil_recovery = 5.0
+recoil_climb = 0.09
+recoil_climb_max = 0.9
+recoil_sway = 0.5
+aim_recoil_multiplier = 0.55
+aim_look_multiplier = 0.75
+aim_fov_degrees = 52.0
+aim_time = 0.2
+caliber = &"5.45x39"
+magazine_size = 30
+tactical_reload_time = 2.2
+empty_reload_time = 3.0
+start_magazine = 30
+mag_in_fraction = 0.62
+execution_ammo = 5
+vm_kick_back = 0.028
+vm_kick_pitch_degrees = 2.2
+vm_kick_yaw_degrees = 0.7
+vm_kick_roll_degrees = 1.4
+vm_spring_stiffness = 260.0
+vm_spring_damping = 21.0
+vm_slide_travel = 0.09
+cam_kick_pitch_degrees = 0.38
+cam_kick_yaw_degrees = 0.18
+cam_spring_stiffness = 230.0
+cam_spring_damping = 21.0

@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/screen/execution_screen.gd" id="1_ex"]
+[ext_resource type="Shader" path="res://effects/screen/shaders/execution_screen.gdshader" id="2_sh"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ex"]
+shader = ExtResource("2_sh")
+shader_parameter/amount = 0.0
+shader_parameter/vignette_strength = 0.75
+shader_parameter/saturation_boost = 0.6
+shader_parameter/contrast_boost = 0.25
+shader_parameter/tint = Color(1, 0.25, 0.3, 1)
+
+[node name="ExecutionScreen" type="CanvasLayer"]
+layer = 0
+script = ExtResource("1_ex")
+
+[node name="Effect" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_ex")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

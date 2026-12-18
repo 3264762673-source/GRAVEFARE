@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/PROP-SQ-TELEPORT/PROP-SQ-TELEPORT.glb" id="1_model"]
+[ext_resource type="Material" path="res://assets/models/PROP-SQ-TELEPORT/PROP-SQ-TELEPORT_toon.tres" id="2_toon"]
+
+[node name="PROP-SQ-TELEPORT" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-6.355, 0, 0, 0, 6.355, 0, 0, 0, -6.355, 0, 1.9224, 0)
+
+[node name="Anchor" type="Marker3D" parent="."]
+
+[node name="Mesh" parent="Model"]
+material_override = ExtResource("2_toon")
+
+[editable path="Model"]

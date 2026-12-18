@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/seven/alloy/receiver.gd" id="40_room"]
+[ext_resource type="ShaderMaterial" path="res://game/seven/alloy/Cuff.tres" id="41_Cuff"]
+[ext_resource type="ShaderMaterial" path="res://game/seven/alloy/Seal.tres" id="41_Seal"]
+[ext_resource type="ShaderMaterial" path="res://game/seven/alloy/RelayGlove.tres" id="42_glove"]
+[ext_resource type="Script" path="res://game/seven/impact/hand_off.gd" id="1_pose"]
+[ext_resource type="PackedScene" path="res://game/seven/harness/HandRig.tscn" id="2_skeleton"]
+[ext_resource type="Shader" path="res://game/seven/harness/livery.gdshader" id="3_paint"]
+[ext_resource type="ArrayMesh" path="res://assets/models/Spanwatch/RelayLight.res" id="4_lamp"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldGauntlet/bracer.obj" id="5_cuff"]
+[ext_resource type="Shader" path="res://assets/models/FieldGauntlet/enamel.gdshader" id="6_ceramic"]
+
+[sub_resource type="ShaderMaterial" id="Light"]
+resource_local_to_scene = true
+shader = ExtResource("3_paint")
+shader_parameter/signal_energy = 1.2
+
+[sub_resource type="ShaderMaterial" id="Brass"]
+shader = ExtResource("6_ceramic")
+shader_parameter/enamel = Color(0.090, 0.275, 0.286, 1)
+shader_parameter/bronze = Color(0.74, 0.75, 0.725, 1)
+shader_parameter/ember = Color(0.42, 0.89, 1, 1)
+
+[sub_resource type="CylinderMesh" id="Seal"]
+top_radius = 0.052
+bottom_radius = 0.059
+height = 0.132
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="Rubber"]
+albedo_color = Color(0.09, 0.075, 0.105, 1)
+roughness = 0.82
+
+[node name="HandOff" type="Node3D"]
+visible = false
+script = ExtResource("1_pose")
+
+[node name="Wrist" type="Node3D" parent="."]
+
+[node name="Sleeve" type="MeshInstance3D" parent="Wrist"]
+transform = Transform3D(0, 0, -0.82, 0, 0.82, 0, 0.82, 0, 0, -0.274, 0.001, 0.0)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("5_cuff")
+material_override = SubResource("Brass")
+
+[node name="Cuff" type="MeshInstance3D" parent="Wrist"]
+position = Vector3(-0.039, 0, 0)
+rotation = Vector3(0, 0, 1.570796)
+cast_shadow = 0
+layers = 2
+mesh = SubResource("Seal")
+material_override = SubResource("Rubber")
+
+[node name="Palm" parent="Wrist" instance=ExtResource("2_skeleton")]
+transform = Transform3D(0.01, 0, 0, 0, 0.01, 0, 0, 0, 0.01, 0, 0, 0)
+
+[node name="Lamp" type="MeshInstance3D" parent="Wrist"]
+position = Vector3(0.083, -0.036, 0.006)
+rotation = Vector3(0.02, 0, -0.81)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("4_lamp")
+material_override = SubResource("Light")
+
+[node name="RoomLight" type="Node" parent="."]
+script = ExtResource("40_room")
+recipients = Array[NodePath]([NodePath("../Wrist/Sleeve"), NodePath("../Wrist/Cuff"), NodePath("../Wrist/Palm/Glove")])
+replacements = Array[ShaderMaterial]([ExtResource("41_Cuff"), ExtResource("41_Seal"), ExtResource("42_glove")])

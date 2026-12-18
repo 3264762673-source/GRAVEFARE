@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/data/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-CHAINSAW/WPN-CHAINSAW.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"chainsaw"
+display_name = "CHAINSAW"
+kind = 1
+slot = 1
+slot_rank = 1
+archetype = &"blood"
+model_scene = ExtResource("2_model")
+idle_clip = &"idle_axe"
+action_clip = &"swing_axe"
+caliber = &""
+damage = 17.0
+weakpoint_multiplier = 1.0
+magazine_size = 0
+chamber = false
+start_magazine = 0
+execution_ammo = 0
+aim_fov_degrees = 64.0
+aim_time = 0.24
+swing_time = 0.3
+hit_time = 0.1
+melee_range = 2.4
+melee_arc_degrees = 40.0
+max_targets = 2
+melee_overkill = true
+calibration_time = 0.0
+cam_kick_pitch_degrees = 0.35
+cam_kick_yaw_degrees = 0.55
+cam_spring_stiffness = 210.0
+cam_spring_damping = 18.0
+continuous = true
+tick_interval = 0.1
+knockback = 1.0

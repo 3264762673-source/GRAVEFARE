@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "2abc68be-538f-5e77-98ec-bffb7e401afc",
+  "asset_id": "PROP-D51-BARREL",
+  "output": "/Users/kl/Documents/类似doom/assets/models/PROP-D51-BARREL/Barrel_01_1k.glb",
+  "base_revision": "005560d6-e22e-42b7-b081-23a562b21b7a",
+  "input_fingerprint": "10a00cdb50d6023aabb78f11b7588860e146c9241d1f9d6aa92cfc931b47a32c",
+  "asset_origin": null,
+  "state_version": 11,
+  "active_operation": null,
+  "binding_id": "24e230d8-85b0-4dad-8929-334a06051ab8"
+}

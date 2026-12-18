@@ -1,0 +1,3498 @@
+{
+  "admin_bolt_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "admin_bolt_01.wav",
+      "sha256": "6c68c0dedf97cfba5ae2d992a3ee3cdab7dbf3a7b5721f58fe65e50f4fe7c04e",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/admin_bolt_01.wav",
+        "sha256": "8a6796f228e20d1f5c8140c3cefb00b1a568f864c6bbc2696038bdc1c27f9b89"
+      }
+    ]
+  },
+  "admin_bolt_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "admin_bolt_02.wav",
+      "sha256": "129ceca03780485ab87862dac0d33948b7db1924ab5b92d8fed05e86241a97fc",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/admin_bolt_02.wav",
+        "sha256": "3ced31562999a2ac8863a29215672e6869afc4ff90d430d70c2f88fb8b0fd38a"
+      }
+    ]
+  },
+  "admin_hurt_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "admin_hurt_01.wav",
+      "sha256": "a4839f77c78cc78bf099cc0f44d30e9e524ade2e08014c88eb14fa0f8e368f4c",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/admin_hurt_01.wav",
+        "sha256": "61dc7a17b4aee06535ecf1842a9ed7a03756b621b62f0d57523e0db034a3dbb2"
+      }
+    ]
+  },
+  "admin_hurt_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "admin_hurt_02.wav",
+      "sha256": "85c562ba703bf10daf650ddf82c5e91b166f830982134fe61b7e4ba3766713c3",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/admin_hurt_02.wav",
+        "sha256": "0d87ae1ef6eab6e36e24df2a4a8ff28ae66b2261567483ff5060a12e14441fa3"
+      }
+    ]
+  },
+  "admin_link_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "admin_link_01.wav",
+      "sha256": "ed0a9c8f6689d5eca5143e71b52a587b470b4eb731e8727f00b0207799a4d940",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/admin_link_01.wav",
+        "sha256": "0bef85af5b6fb1abcbe8d9e7d00b91e071e897d3fb45ec11b07805c2e50d687f"
+      }
+    ]
+  },
+  "admin_link_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "admin_link_02.wav",
+      "sha256": "2069b96cf927d85dd050f9e6443d4f71474e961281e76996e0a4fe1519048780",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/admin_link_02.wav",
+        "sha256": "5bbbddc124046d7f44e87a9cee80edadeacef13a1bc1d9489fcd86e9f33d9838"
+      }
+    ]
+  },
+  "admin_spawn_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "admin_spawn_01.wav",
+      "sha256": "b4b7095d59bffbf435cc88c48d0a5f4a577571c85393dd59edef6a7d0102c82c",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/admin_spawn_01.wav",
+        "sha256": "e88d59f98f39ea87811810c17c3a65798a170bdffd11c5d876aaf55786e6bd99"
+      }
+    ]
+  },
+  "admin_spawn_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "admin_spawn_02.wav",
+      "sha256": "4b10d286ef0cdde3c81fbe4a1ace9a185b2b6ed8c15e7fe4d1e63702f554880a",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/admin_spawn_02.wav",
+        "sha256": "78eada25672302fd5786fb3fe6d471fbf04597c6ba34b24c06e65882169ebb2a"
+      }
+    ]
+  },
+  "boss_death_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_death_01.wav",
+      "sha256": "7427e8c058fca5627c5e8aa36c8d41f52210d745bd60e5b6f0bd0cf15869b737",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_death_01.wav",
+        "sha256": "570a955d536324e0b8c16989372c73c15ededc264553f44c19c067c799a8611f"
+      }
+    ]
+  },
+  "boss_death_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_death_02.wav",
+      "sha256": "9f43ba4c95c07378a5f8d811590034efeda0c7ae3f47ec815273075412afe7ab",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_death_02.wav",
+        "sha256": "5d10f59002456dc5d607f0ad7002c9a676742ce1c97f1e80ce23b9c36cbc0f12"
+      }
+    ]
+  },
+  "boss_laser_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_laser_01.wav",
+      "sha256": "4d151da8be640f004a0808434827ce56d774f784fe26d1ad1ce463261ed6c235",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_laser_01.wav",
+        "sha256": "4feacab43586061c4cd193b12adff75ac7a380d81c7d9c4f62092ff7cfeec388"
+      }
+    ]
+  },
+  "boss_laser_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_laser_02.wav",
+      "sha256": "72094e3cefc14500a5639a86e637d5060edd7dcd3d563480907ba36c0b65464d",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_laser_02.wav",
+        "sha256": "f4bfbc51c58e782bcbdf7161f245c467bc8bfef3142019f7b282d6a6db9e648a"
+      }
+    ]
+  },
+  "boss_laser_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_laser_03.wav",
+      "sha256": "807cbcd1e13e63602d514664e27883546b0bebedba6c99d0f1fa066507d770c9",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_laser_03.wav",
+        "sha256": "0c8afcdadf57d5c62000bd7065b48abce8b534398dc52b59c1d71775a1d07174"
+      }
+    ]
+  },
+  "boss_roar_algorithm_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_roar_algorithm_01.wav",
+      "sha256": "80c3ed920390f732062eef046f36681e706466034ed271ce78379b36dc169dda",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_roar_algorithm_01.wav",
+        "sha256": "82700b83e08e51ec878f39c81c23db8412551bab850fdd0a9084ed5d5d961a0a"
+      }
+    ]
+  },
+  "boss_roar_algorithm_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_roar_algorithm_02.wav",
+      "sha256": "1881d1f63fca0e5849a7360cfd8008c09aff2456c48613e2d1c0317c539e3845",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_roar_algorithm_02.wav",
+        "sha256": "d213e0b2c7c3706019cf72fdd4bad70e73963513dd4bd76505fc464a057b8e20"
+      }
+    ]
+  },
+  "boss_roar_algorithm_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_roar_algorithm_03.wav",
+      "sha256": "9a15d180f24649931b4d70e7259aeae22ccce2414312b97675de29e1b2a2f3ff",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_roar_algorithm_03.wav",
+        "sha256": "bec5e206c2257af764693444dce08637351b4beefa3d88d7239c7a1816bcd442"
+      }
+    ]
+  },
+  "boss_roar_algorithm_04": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_roar_algorithm_04.wav",
+      "sha256": "2ff7007893246be3ede18220121647f0f124cd3af3defdef02c4282a2c0bc98a",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_roar_algorithm_04.wav",
+        "sha256": "383a75c6bca73dd08324dd1c4a46dcad5551b95a0fdb6b750acd11cfad4ca95d"
+      }
+    ]
+  },
+  "boss_roar_trending_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_roar_trending_01.wav",
+      "sha256": "918e0298e5314ad7a0d9fa96087a9bb92bb781f67ba155c1a739a55283406340",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_roar_trending_01.wav",
+        "sha256": "14f5b72a76924f6304a7ec10a535d1518d389d20c5da064c115956ef48ddc5ab"
+      }
+    ]
+  },
+  "boss_roar_trending_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_roar_trending_02.wav",
+      "sha256": "80e78d4b3811a8e690c21ee16f05d19ee405995c7834b946a59cf2340ce6ffec",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_roar_trending_02.wav",
+        "sha256": "d457549842a92bbf0fe310d03358d0762f45d3ac64081e4a55b062d0eed985d6"
+      }
+    ]
+  },
+  "boss_slam_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_slam_01.wav",
+      "sha256": "fc905a8583427f1a4f37c1e30c4489532c7e7e3c2ee070d2257eea2e6af366fe",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_slam_01.wav",
+        "sha256": "e961d89b03dbacdcc1d5ce5f46cc62f66fa3ea5d8283bfc57fec3753fa64ba53"
+      }
+    ]
+  },
+  "boss_slam_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_slam_02.wav",
+      "sha256": "1d8679d083a50781bcfa1d0849a106d6258766a32fe734e4731db10543f9ff0a",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_slam_02.wav",
+        "sha256": "c9d118313a1cbcd8fde05c85be7cabb27caf87c19315dc05534461ad0cd0c33f"
+      }
+    ]
+  },
+  "boss_summon_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_summon_01.wav",
+      "sha256": "ef29224c85fd4c2aa633312d8faf25997e6a54a3ea3c964832d1fadd67084533",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_summon_01.wav",
+        "sha256": "2bebc78bc9b43c87bb62febae4889e73ea47434211baa6fb419754a6a2c67afc"
+      }
+    ]
+  },
+  "boss_summon_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_summon_02.wav",
+      "sha256": "d779a470d9ad12d98bb0f96214a9a4bbe0187560482b6f030dc1814afe367026",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_summon_02.wav",
+        "sha256": "e763df9435c0d8c6694a4e3d9c2333dc65ad61bb4b620e49fecb59c699ec082c"
+      }
+    ]
+  },
+  "boss_tentacle_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_tentacle_01.wav",
+      "sha256": "fc58b485bcabc2f1bbc371d1afca17959b48ae1bc05644ca625b6b49eb714cf7",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_tentacle_01.wav",
+        "sha256": "18e73bc4ae5c38fd01d2d346bd86aa78f8e2504028d8338c487cae9d94b84e0f"
+      }
+    ]
+  },
+  "boss_tentacle_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_tentacle_02.wav",
+      "sha256": "d40ab16d1541cf7ea315a4abec6fea14cac18d75f6faf31e6da0586b3a1b414c",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_tentacle_02.wav",
+        "sha256": "ab8099b1be1d0b526e3f4fa7b26b68a6c28e9629aa2e1cb13ea641a143bf8363"
+      }
+    ]
+  },
+  "boss_windup_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_windup_01.wav",
+      "sha256": "c9244be864bca885bb5ada627ee0e28fbeab11587c1ded8da05ddf9552c0ef69",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_windup_01.wav",
+        "sha256": "96a21956a6566b3d13a05f01ce84bbd25dc2fd33bfa64c3a729706eb42228095"
+      }
+    ]
+  },
+  "boss_windup_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "boss_windup_02.wav",
+      "sha256": "016bd0a01f6d5421e238b5d83d32a4f3ce503106115c870f2599f07969f81eb0",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/boss_windup_02.wav",
+        "sha256": "1dad027f486f3be42275463e1567f65e3c50b88c182f121878ff110ba77db616"
+      }
+    ]
+  },
+  "chest_green_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "chest_green_01.wav",
+      "sha256": "dc2a690fe1588dadc02764bf024655f69465359b59b05edd34d7e572f1b41cde",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/chest_green_01.wav",
+        "sha256": "c4774c0fee6e670cfdc7219156ee98c8b5a0abf28066ef7d7552ca9641a37c40"
+      }
+    ]
+  },
+  "chest_lid_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "chest_lid_01.wav",
+      "sha256": "1f97f9e67e2dd0aa227f3d886d2012bc4d1c6ecf84f06131a9f4feb0fbb70ea5",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/chest_lid_01.wav",
+        "sha256": "ea44ad2a7a738263410c18510946f04a8fc45ae3401306fa988a06862c2255cc"
+      }
+    ]
+  },
+  "chest_lid_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "chest_lid_02.wav",
+      "sha256": "b1b443370a8f5ccbdbb33a6ce623da00f9ad3e7b0a7b97355bd30dd5d9574551",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/chest_lid_02.wav",
+        "sha256": "bb1abe167cfb663c1353d883d7478cec1584739b9b4fe656cf5e619910b10672"
+      }
+    ]
+  },
+  "chest_red_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "chest_red_01.wav",
+      "sha256": "f92faad15cf65ada612fdb68839b5de5dee08484760091200f662f18988ee20d",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/chest_red_01.wav",
+        "sha256": "af4611faa77b254f0e6c36eab57da403644a5d490ec0108f4da689a4817494a0"
+      }
+    ]
+  },
+  "chest_red_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "chest_red_02.wav",
+      "sha256": "2981f1634f1b44426b4d1566b40defbdacd8dfa6808e43043d27dbe7bd29ff9f",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/chest_red_02.wav",
+        "sha256": "9b7a6f32abe0fd944c1d58ee7292da2571f3f9f36c837958ff949eaf127cf799"
+      }
+    ]
+  },
+  "chest_white_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "chest_white_01.wav",
+      "sha256": "554b57b33033c951b247d3b7c1811ae040b7427c27859d2d33d6e1121b39bb09",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/chest_white_01.wav",
+        "sha256": "36e50b01c23aee0a6746fcfa8bc06a61d9f11e583698984fb7e1f82b9ce0c182"
+      }
+    ]
+  },
+  "coin_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "coin_01.wav",
+      "sha256": "552590d1ccd7bb11aad30b76ca0fed4f2e685b653e184a7226ebb6041499e8ce",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/coin_01.wav",
+        "sha256": "a92813652c75b6ea2674c0297d28e756ee88bfe28f48182abb5084ec17b234b6"
+      }
+    ]
+  },
+  "coin_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "coin_02.wav",
+      "sha256": "a79462bbe7f3dedc4abafe6da3714e920ef3ff61f35fd2d6620fc5c8c8a9699d",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/coin_02.wav",
+        "sha256": "840d1412eaba5c48d46468d268f61eee3bec16bf639c3f52b9f1838931c4fcac"
+      }
+    ]
+  },
+  "coin_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "coin_03.wav",
+      "sha256": "cdf59e52b0fbbf0d74864f66b97e50a4b5570dd2c594523d9d6d859965343cd4",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/coin_03.wav",
+        "sha256": "01aabc15864559d102f6568ee410705d88cc2b4e345662e7c9565c0e8946da4e"
+      }
+    ]
+  },
+  "colossus_charge_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "colossus_charge_01.wav",
+      "sha256": "3a2471289f08243a452f0824c2c8ae1122e8015e342edf8c2037db6c96820636",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/colossus_charge_01.wav",
+        "sha256": "4e4f44cee1511098e417bb5c8e732b2069e55d463580d6854aa78ae1067279d2"
+      }
+    ]
+  },
+  "colossus_charge_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "colossus_charge_02.wav",
+      "sha256": "9fe3128c8184df8097b6b172ffa18aa38202da140849a6dfafdedccdb546e342",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/colossus_charge_02.wav",
+        "sha256": "b3436b3b12e968f79612e57783160d6eca2a919aabf01b08fccf63362fab5034"
+      }
+    ]
+  },
+  "colossus_slam_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "colossus_slam_01.wav",
+      "sha256": "71b39d2273edf1cef38776443f923c8d31eeba8c762234c5da90a9292303efb9",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/colossus_slam_01.wav",
+        "sha256": "2e2762bcbecbb425c675994d4636f43c4d308455448efb883d934636c19c66d1"
+      }
+    ]
+  },
+  "colossus_slam_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "colossus_slam_02.wav",
+      "sha256": "74163515fe1e5d0c0ce642ca0f5d933ece8c3d34f2a15ea8904165b206600e99",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/colossus_slam_02.wav",
+        "sha256": "c1e28511224e062ed52cc1ad48819ac63c3835baee9c390316378c9dd2e4b730"
+      }
+    ]
+  },
+  "daemon_orbital_call_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "daemon_orbital_call_01.wav",
+      "sha256": "0a185eada9ddd9dbb581496fcb52da9c316fdefbe7c41df5aa0f5e3b0a6b05bd",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/daemon_orbital_call_01.wav",
+        "sha256": "2919cbd22341c3de4632614a8c1124e642a5f1d9982a2b2a1f49738d10f29781"
+      }
+    ]
+  },
+  "daemon_orbital_call_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "daemon_orbital_call_02.wav",
+      "sha256": "f94440ea786d3497e472d55bd6a821bcf7ad0611c5a8e36ac1d43290de881c53",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/daemon_orbital_call_02.wav",
+        "sha256": "59f5bbb647f8be627bbadfecb8f9328299fc7605801b09bb99b1854b4d3014ea"
+      }
+    ]
+  },
+  "daemon_orbital_incoming_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "daemon_orbital_incoming_01.wav",
+      "sha256": "3cbd462c592134ad2be0773eb2a3bcc3856a3600fd440941d33293965b5a8d2b",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/daemon_orbital_incoming_01.wav",
+        "sha256": "b1ad08179b7fd4bb56af462d8a70f19b130a01d3e1e5e2ad651058e692f294e1"
+      }
+    ]
+  },
+  "daemon_orbital_incoming_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "daemon_orbital_incoming_02.wav",
+      "sha256": "7971ed0e7792beaaa2fb33ce6bed769cebae81cc85d93080f258e862b6d76f35",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/daemon_orbital_incoming_02.wav",
+        "sha256": "d45941f9febe6e5e97e58d4eb3d9f93358627beb8a355ecfae343d4b26b30153"
+      }
+    ]
+  },
+  "daemon_turret_deploy_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "daemon_turret_deploy_01.wav",
+      "sha256": "b0638369785b24e6adec2b55ec0732dc4b25891a5a86d6ef2404a738cb34278a",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/daemon_turret_deploy_01.wav",
+        "sha256": "a828c11ecb4c84b2f96ca0d42e31bdc97a7a50ce6fb2a192ae54dee65414928f"
+      }
+    ]
+  },
+  "daemon_turret_deploy_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "daemon_turret_deploy_02.wav",
+      "sha256": "20da159eb54b5076606453ec6d7e44accbd8a3062f6baa25cd43313e98051283",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/daemon_turret_deploy_02.wav",
+        "sha256": "6f7ecf566cf29ef4b6a02f513dbd2f0c1110af26dad5521409edd102255681e9"
+      }
+    ]
+  },
+  "daemon_turret_deploy_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "daemon_turret_deploy_03.wav",
+      "sha256": "1d8583add3c549f1804a2bf5c884a89c984ff578813ebcf1885c6952391d926d",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/daemon_turret_deploy_03.wav",
+        "sha256": "e62d215c5302108bc5e946299b2988df8c2ef05d43910dbb54c0b9fe9df8cbc8"
+      }
+    ]
+  },
+  "daemon_wall_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "daemon_wall_01.wav",
+      "sha256": "567455f624158450566f276fa284029a4fbce95d616e09cbc35e6ee3c54eda60",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/daemon_wall_01.wav",
+        "sha256": "dcfbb0c9b19f46853bc8e47cd815f72f58aac14649db5ceb65daee687bdc4484"
+      }
+    ]
+  },
+  "daemon_wall_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "daemon_wall_02.wav",
+      "sha256": "23f6e971cabf1832b170bcb9b8429ce4087b01a7d2442f15104a55f366b7584e",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/daemon_wall_02.wav",
+        "sha256": "a400ad91b3232f6132b4a00f2137375ed69b4550cab0f1d5cff17b75a95350d5"
+      }
+    ]
+  },
+  "daemon_wall_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "daemon_wall_03.wav",
+      "sha256": "639a835c704e299a96eb964fc1d53950dcf51ad54b72e37c41038997407d3434",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/daemon_wall_03.wav",
+        "sha256": "5ebadc81e57f4fc50bba8d1c2cb8d0c9dbee90c2dc9805620b0dfbb74f05e4a8"
+      }
+    ]
+  },
+  "drop_in_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "drop_in_01.wav",
+      "sha256": "12578010d3460d0469218dd8e48ed1eacde0732c4aac1483f0bf1904b6619b14",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/drop_in_01.wav",
+        "sha256": "4546e91fb5ae6a925cf44fd09e837f3d7d714c40541f52e9450bef63a2475f70"
+      }
+    ]
+  },
+  "drop_in_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "drop_in_02.wav",
+      "sha256": "e692004fec13afe9eff123ee21aa1970b7158771582b50032a882ef40e71994c",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/drop_in_02.wav",
+        "sha256": "1056e6e8c30dccff2330c9bea2f3aa70665e50fe496d8038edd476e34cc06c61"
+      }
+    ]
+  },
+  "falling_whistle_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "falling_whistle_01.wav",
+      "sha256": "3cbd462c592134ad2be0773eb2a3bcc3856a3600fd440941d33293965b5a8d2b",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/falling_whistle_01.wav",
+        "sha256": "b1ad08179b7fd4bb56af462d8a70f19b130a01d3e1e5e2ad651058e692f294e1"
+      }
+    ]
+  },
+  "falling_whistle_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "falling_whistle_02.wav",
+      "sha256": "9826ece27f4ef5b634034af3a0eeae8ebc8200c51d186361b2740ae8282803b3",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/falling_whistle_02.wav",
+        "sha256": "d0de2cdb4085f1686bfb6d6efa21cf687a396ab99429a69e1a14d9e9982c39d6"
+      }
+    ]
+  },
+  "flyer_shot_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "flyer_shot_01.wav",
+      "sha256": "df303380b6c4a11d7e3f753eb3d719538ea2a33a8c98168a39e3211fcb5d80bf",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/flyer_shot_01.wav",
+        "sha256": "2dfbe4287687a8a200c87c5e6a4069ec630a2aaceed74001368f67681efcebfa"
+      }
+    ]
+  },
+  "flyer_shot_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "flyer_shot_02.wav",
+      "sha256": "77c061d355899d4160cd5b4f61e50950d7307edfc7f3a4a69bdf33e5193573d9",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/flyer_shot_02.wav",
+        "sha256": "fd168b2a7a88bfacdb401ca9caa94149ecf4dec4ff495734f9fbd5fd207f25d0"
+      }
+    ]
+  },
+  "flyer_shot_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "flyer_shot_03.wav",
+      "sha256": "6c68c0dedf97cfba5ae2d992a3ee3cdab7dbf3a7b5721f58fe65e50f4fe7c04e",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/flyer_shot_03.wav",
+        "sha256": "8a6796f228e20d1f5c8140c3cefb00b1a568f864c6bbc2696038bdc1c27f9b89"
+      }
+    ]
+  },
+  "flyer_spawn_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "flyer_spawn_01.wav",
+      "sha256": "1364ecb9b1611f4e286385ccbbe3704cbec33b26613f0085ce3b026a0438f934",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/flyer_spawn_01.wav",
+        "sha256": "58a39dcfc7b3b5fd7d7772f373e1f0ea4b68f41f8d4e570419bdb763dae4fb65"
+      }
+    ]
+  },
+  "flyer_spawn_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "flyer_spawn_02.wav",
+      "sha256": "8a5b7de55b1e9f5a3a2b1633cbc72309e660847ab1c48cc2b5db355699a8f87f",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/flyer_spawn_02.wav",
+        "sha256": "e8bc97750e5196815dc102d927e2e4d08e76f3f748d0bf2f20e769d25cf221a5"
+      }
+    ]
+  },
+  "flyer_windup_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "flyer_windup_01.wav",
+      "sha256": "b478c07c8703d7f763fcaa4f2844d5a6623c9655b56e1b887f2df5fa987097f4",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/flyer_windup_01.wav",
+        "sha256": "99a036f0fa2e9fd02c49ee37566994e0f3cb2f9ba1906c0a664a01eb7a5fd3a6"
+      }
+    ]
+  },
+  "flyer_windup_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "flyer_windup_02.wav",
+      "sha256": "5214da75a4060090d79d46c94146954c94d82555e3a8908f40a9344bab4bc5ae",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/flyer_windup_02.wav",
+        "sha256": "1236b01786266a11b9a7ec349d7d4e60d74236f48b04593ea7d4e01f6d7e665b"
+      }
+    ]
+  },
+  "hero_downed_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "hero_downed_01.wav",
+      "sha256": "f4929f5ee675d10dec657168224e15f27e4d580b034db69fb1fb68df1b400402",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/hero_downed_01.wav",
+        "sha256": "d92a65adf3c3b5722cb9f3a1fa310a76ba757fd1fb5e340df217c41daa7eab1d"
+      }
+    ]
+  },
+  "hero_downed_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "hero_downed_02.wav",
+      "sha256": "1fe72c0b236e25436af0ebd50f867da7ba32b3a323a7e4ac4dcaa99331a20ab6",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/hero_downed_02.wav",
+        "sha256": "6cd8221804112f8a5665621b239f10588063b3d3566d0c9a24bd342deed62b64"
+      }
+    ]
+  },
+  "hero_downed_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "hero_downed_03.wav",
+      "sha256": "d097137677795467a428b98660d4869e2990f24f6a0da8571c67b5ec95f3b81f",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/hero_downed_03.wav",
+        "sha256": "1f50b52c574dad14c87195ca76f6f89c8725b74edd3f8aaa30a6597c0c79636a"
+      }
+    ]
+  },
+  "hero_revived_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "hero_revived_01.wav",
+      "sha256": "6b6f10b65051716b44af33adab8f8362b43430de181e961535bf89212075647d",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/hero_revived_01.wav",
+        "sha256": "c41d36be26978032d436ff906c67b9cb83b860ca15cf876e0f94966058ff41df"
+      }
+    ]
+  },
+  "hero_revived_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "hero_revived_02.wav",
+      "sha256": "b27ed622fa1457de774fbe9184458542176bc6370ed1e20758b31cd95ecb14d4",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/hero_revived_02.wav",
+        "sha256": "f8329ea7d5afe637a5087892a9274c69a14809bfd36bf4740fdeef22f908732d"
+      }
+    ]
+  },
+  "hit_bullet_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "hit_bullet_01.wav",
+      "sha256": "3f1714117dd1c233fa995546a01ac37e07332b1c0fc14ce6c368238bfa24e169",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/hit_bullet_01.wav",
+        "sha256": "13b246cba1a4725e50c289cc337d93959f144d9f5cee9a8a3d7f8853c4983cd6"
+      }
+    ]
+  },
+  "hit_bullet_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "hit_bullet_02.wav",
+      "sha256": "fae98cb3f2257416799381967377787cc075869d69962b5eb24a259e099f20cc",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/hit_bullet_02.wav",
+        "sha256": "12ae67d48ab4b7d53b4f9b9ebbb54364c13ae3af3d5dc442bd31fa67d9d5796d"
+      }
+    ]
+  },
+  "hit_bullet_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "hit_bullet_03.wav",
+      "sha256": "105364dd057812de34b43c91a78ffb12603a6d9fca00d4bd566f93d024395c88",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/hit_bullet_03.wav",
+        "sha256": "e1f2ff346170135613b2e9da34a82563745d7e1734bd3dc960231c2b38b2fd71"
+      }
+    ]
+  },
+  "imp_bite_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "imp_bite_01.wav",
+      "sha256": "5aa9b1e0beb6fc4837cb794bfb7675d1f09f356f6df7a4486bccd49b69e1bcd9",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/imp_bite_01.wav",
+        "sha256": "1aaef0eff9c850e90144e72203bb54fb438d2caab535dce4c03a7749f3d55aa5"
+      }
+    ]
+  },
+  "imp_bite_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "imp_bite_02.wav",
+      "sha256": "1b036fcccfe076ba8d28e27c92ac39d1e72cea55d898bb6782f24db04dc8a5a0",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/imp_bite_02.wav",
+        "sha256": "08a117ea3a0556c4fcc83d38c184550e806bb4321d13d9f593792e7210226cf4"
+      }
+    ]
+  },
+  "imp_bite_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "imp_bite_03.wav",
+      "sha256": "75935177c0f54b2a3af886e98b1a8b7fe3d55f678c594e62fb5d3f66c11b00de",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/imp_bite_03.wav",
+        "sha256": "a24b598778cb66c63fe4bd713eebe736ddf8059f61d2c8da8fb003af8c531e3f"
+      }
+    ]
+  },
+  "imp_bite_04": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "imp_bite_04.wav",
+      "sha256": "a69e690ecfe306b54233053e29b91250fdabfc38df0295aa1a1c0d3d56190056",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/imp_bite_04.wav",
+        "sha256": "ec9d6719cb9ccb89e015069410cb80fe8404e80e0ca75aef0a68e59552037ec8"
+      }
+    ]
+  },
+  "large_death_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "large_death_01.wav",
+      "sha256": "efec7fd6ce01bc3f46e3666894e09bb81e96186d9a7c467e96025e7f37bf66fd",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/large_death_01.wav",
+        "sha256": "ea3c63e774c2ad5f348f5b2a14a4925672eb16a9fb57da7aac92db43dd0d1939"
+      }
+    ]
+  },
+  "large_death_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "large_death_02.wav",
+      "sha256": "8de7d00aafa902ac959488a4ba770d5b1046300131738c6424130460f40c866d",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/large_death_02.wav",
+        "sha256": "12a814d7cd41a44f8c3cda01dc506d50853f0e6db3dbbfd8edc39a70811b878b"
+      }
+    ]
+  },
+  "level_up_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "level_up_01.wav",
+      "sha256": "3dde40bec6089befad2163803a7537a09badc437f5df0c7230cf77086554c7cb",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/level_up_01.wav",
+        "sha256": "20f19fd6d5f637c4ce6a82554b1dfeb2b2cabf69c78d143135d78ca88dd203d3"
+      }
+    ]
+  },
+  "level_up_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "level_up_02.wav",
+      "sha256": "7b69a5621e4d292a446f4a1d9ccc9552003e68cd0bef3d7f1b583ac11d5473a3",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/level_up_02.wav",
+        "sha256": "c925428772b163c7d58d59a41a49ce969f0c0aa8b0405dc8c40d43226cac23ea"
+      }
+    ]
+  },
+  "level_up_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "level_up_03.wav",
+      "sha256": "420717558bd255e215c15357cd36141d2353254822d877960a331500f68920c4",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/level_up_03.wav",
+        "sha256": "1b6f66668d3f9c27b7dc3ba44cf3709492674e885320fb412116b178e812d046"
+      }
+    ]
+  },
+  "medium_death_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "medium_death_01.wav",
+      "sha256": "e66b2a859e6c42337c2bc43618b953d9c8a1a89cf71dd0e55fba1459e55d0f3c",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/medium_death_01.wav",
+        "sha256": "4bfab7237359ce776aac9d444a7a0da38e6aefa06b38b8f499aab2aff87b51c3"
+      }
+    ]
+  },
+  "medium_death_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "medium_death_02.wav",
+      "sha256": "8eb4ba87e3f5dff9368c67abbb0671a95ef9e6f1e44c960569a4083a06d5648d",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/medium_death_02.wav",
+        "sha256": "34241befa414ff2c437f1cb6c89513606414cfd33b1c6d573da4d7694ff0c6c9"
+      }
+    ]
+  },
+  "medium_death_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "medium_death_03.wav",
+      "sha256": "22f375699f1811230b602be387ab764b607c42a372ad726d6827cd015ab0e5f4",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/medium_death_03.wav",
+        "sha256": "deb88223492f5bc660e8d303d6e4384b76778600fbd35be245e22c70854fb76b"
+      }
+    ]
+  },
+  "patch_bolt_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_bolt_01.wav",
+      "sha256": "004ddabccbb071ecef54bf4f95f004c915c838c55c296820810fec108595d42c",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_bolt_01.wav",
+        "sha256": "33adf2e4c06161d5153c4f2ae162551905bdfa31cdd6336bd5838c3cd40cb2db"
+      }
+    ]
+  },
+  "patch_bolt_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_bolt_02.wav",
+      "sha256": "f21dc5d41cee8328c9bef20358be88bb64a5cf6ea67561be4006b3669ac49b8b",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_bolt_02.wav",
+        "sha256": "e2f5579065c28b9530c102880f5da5ca8c7b0ffe463d6a0a827c85f8bc99299f"
+      }
+    ]
+  },
+  "patch_bolt_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_bolt_03.wav",
+      "sha256": "f8747c8e2f5f64ed5f872f9f0bff60cdfa9c45db6469bd73e569c4e92ebde007",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_bolt_03.wav",
+        "sha256": "0d782766be6497ea27171b76e121058392c64ef648dcbb1a9abc5d7eb0b67b9f"
+      }
+    ]
+  },
+  "patch_bolt_04": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_bolt_04.wav",
+      "sha256": "39d07a1f47c82dc3b5c80016ce1dfbf4daaf0d4bc354a2633876457895878759",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_bolt_04.wav",
+        "sha256": "e71d42907d85b6b8effc23873071c49ff625aaddab16c9205d53dff589d79923"
+      }
+    ]
+  },
+  "patch_descent_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_descent_01.wav",
+      "sha256": "6d9e388b635440f49f6cff1f8eb3e69c2ea116f839ab4b9f6ba02ee0e291b087",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_descent_01.wav",
+        "sha256": "b859f6a31770ba5f7b69c21718b5c016ea7b80c92eb81c7d67210580f69351b3"
+      }
+    ]
+  },
+  "patch_descent_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_descent_02.wav",
+      "sha256": "183823244ca0967cbe27859f156ea2a90e2da25d14976bad678cf60e1a1b15bf",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_descent_02.wav",
+        "sha256": "96067a6e5b4fdc36a398faaf0085229487b54e3395b43055490e0f26ce9c430f"
+      }
+    ]
+  },
+  "patch_form_hammer_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_form_hammer_01.wav",
+      "sha256": "ed0a9c8f6689d5eca5143e71b52a587b470b4eb731e8727f00b0207799a4d940",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_form_hammer_01.wav",
+        "sha256": "0bef85af5b6fb1abcbe8d9e7d00b91e071e897d3fb45ec11b07805c2e50d687f"
+      }
+    ]
+  },
+  "patch_form_spell_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_form_spell_01.wav",
+      "sha256": "b4a7056d98fd101080704de5209eb7c6a9456b9a65b9f3cc6702c2c88502c784",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_form_spell_01.wav",
+        "sha256": "07bcf3d6305ff85ea1503ac87087de4f7c69ad2775d72d630da41cdf20ae4fec"
+      }
+    ]
+  },
+  "patch_hammer_heavy_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_hammer_heavy_01.wav",
+      "sha256": "a1e3a7ce0dbd430e7731ed79a9929fe873d33e7133477f73eac108043a331298",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_hammer_heavy_01.wav",
+        "sha256": "4a3a01d38632ebb5373a2ea40b4cee68235f73a98ded2260ea472fe33a338d92"
+      }
+    ]
+  },
+  "patch_hammer_heavy_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_hammer_heavy_02.wav",
+      "sha256": "dcf9ee114eb02662b37cebd04685f2183806cca85354b3547f81e912357e1af9",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_hammer_heavy_02.wav",
+        "sha256": "f6dbd1282dbfb92fda87abe8267063e0e2d3f28c91d129516fd44f498a89377c"
+      }
+    ]
+  },
+  "patch_judgment_mark_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_judgment_mark_01.wav",
+      "sha256": "554cdd5ab4c36e6f284572c23f7fe48e519746829867514871dd9f3df1600d1e",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_judgment_mark_01.wav",
+        "sha256": "d51a24828c120a53b150d110b269fd7db827b791d1ad14578c2a03c4d07fe085"
+      }
+    ]
+  },
+  "patch_judgment_mark_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_judgment_mark_02.wav",
+      "sha256": "dd6563a3d32d9dea8840e9bc05d8a8bec8a0d3bacf5ebe59656e021472fef716",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_judgment_mark_02.wav",
+        "sha256": "747d5ec58ceee6a675513b5bc3ac1524ad689d9f10b6b8fbba7aaa0b50827769"
+      }
+    ]
+  },
+  "patch_judgment_strike_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_judgment_strike_01.wav",
+      "sha256": "ff68d886607123c5758c5a81a9109126db77f9930a03a6e08b8410d493c1abb6",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_judgment_strike_01.wav",
+        "sha256": "22000fd2ba5925c77b689d696a49e5140d661c86dbe4da27fc61f96177f28de9"
+      }
+    ]
+  },
+  "patch_judgment_strike_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_judgment_strike_02.wav",
+      "sha256": "1f13c383129519c54cff29703e5b2a45ca44fa5a847cb877a85defafc0f63d7f",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_judgment_strike_02.wav",
+        "sha256": "6dc6c7227a49aec36383d5a172ab7521f09419e91b2bc9bf238754f7cc27f2f3"
+      }
+    ]
+  },
+  "patch_leap_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_leap_01.wav",
+      "sha256": "7bc189648d6c4cb98dcafe146c6925e5a42b265a6b9311855d1662437d1a519e",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_leap_01.wav",
+        "sha256": "4cb10532e200b9c495a8d190ccf5b99492fcf52a5906642be8c7b1303d7c0435"
+      }
+    ]
+  },
+  "patch_leap_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_leap_02.wav",
+      "sha256": "d5a9f37df5f3352d39ddc308d35755999e7457dee46a33da09c101e6e4ecb9f0",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_leap_02.wav",
+        "sha256": "2aa17c3e847dba21d64035d2aaba2a7b4f5f779185ffeb6ffea8931e093a1716"
+      }
+    ]
+  },
+  "patch_leap_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "patch_leap_03.wav",
+      "sha256": "99d088db95ad340477fa2283ea197141e5fa5d0210489fb120e2bf495764a6d1",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/patch_leap_03.wav",
+        "sha256": "055ba595394e9a3064d166054e0127b8cf9f3ee012c022e92ead3719368f7fa2"
+      }
+    ]
+  },
+  "root_charge_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "root_charge_01.wav",
+      "sha256": "6735e01c04380fd228d08c49a49c97330084c6d035daef42d5ffbcc01372add5",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/root_charge_01.wav",
+        "sha256": "c3195529dd9034f1a1487dd6495923ae50d65604be6fc7f46e3d75a590709432"
+      }
+    ]
+  },
+  "root_charge_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "root_charge_02.wav",
+      "sha256": "9bb691047d44578ac67b8e9ec3c78770ede18014655f30823efae3b135f3bf37",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/root_charge_02.wav",
+        "sha256": "2a3ee65101ffa9730425b5592fc8b1f0d44f28757028e5b467b79e48738ef6e5"
+      }
+    ]
+  },
+  "root_charge_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "root_charge_03.wav",
+      "sha256": "26d09244e178e1aae86256782ebd5c09d90b20aa99d34be172248ef52b5495d5",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/root_charge_03.wav",
+        "sha256": "fb58b3ad020be5e8ab9ba8908f80a9b9d67788afd2a7788e6bf8551b16e58d21"
+      }
+    ]
+  },
+  "root_firewall_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "root_firewall_01.wav",
+      "sha256": "8ad7c1ac8504f720a6063b2b6a8b499e7a103fff28ba093e16cadda68cc944f6",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/root_firewall_01.wav",
+        "sha256": "5f4640f3493aa4147cd402855fa93d7bf9654c5aa8aa4774eab7c3b3cb72558b"
+      }
+    ]
+  },
+  "root_firewall_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "root_firewall_02.wav",
+      "sha256": "ed0a9c8f6689d5eca5143e71b52a587b470b4eb731e8727f00b0207799a4d940",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/root_firewall_02.wav",
+        "sha256": "0bef85af5b6fb1abcbe8d9e7d00b91e071e897d3fb45ec11b07805c2e50d687f"
+      }
+    ]
+  },
+  "root_slam_impact_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "root_slam_impact_01.wav",
+      "sha256": "3188f8219679998fb10be75ec72734891ac7d117d1ce879b1984df0b3c21dbbd",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/root_slam_impact_01.wav",
+        "sha256": "2a762576f524c0b90ba98a8fee9bd26028a371e52c4a8e2bd2972aa430dc3b12"
+      }
+    ]
+  },
+  "root_slam_impact_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "root_slam_impact_02.wav",
+      "sha256": "0f0c9a351678f7a7cb3d509a40badf723f98f6d1777d0f7963f0d01b2d8f3eb2",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/root_slam_impact_02.wav",
+        "sha256": "d847c08f18a3fd10a906ad30d988e6d5502dba03de4890798da042cf57b39adb"
+      }
+    ]
+  },
+  "root_slam_rise_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "root_slam_rise_01.wav",
+      "sha256": "c9244be864bca885bb5ada627ee0e28fbeab11587c1ded8da05ddf9552c0ef69",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/root_slam_rise_01.wav",
+        "sha256": "96a21956a6566b3d13a05f01ce84bbd25dc2fd33bfa64c3a729706eb42228095"
+      }
+    ]
+  },
+  "root_slam_rise_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "root_slam_rise_02.wav",
+      "sha256": "fc55f78951e34c401fa770e6d2c9406191fe96ff752f4ed479abdeb6ac66a776",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/root_slam_rise_02.wav",
+        "sha256": "34fc8606167aa6fcd8edccd7859816d6bab3700b5153d2bc95cbc01124ad51f7"
+      }
+    ]
+  },
+  "root_slash_heavy_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "root_slash_heavy_01.wav",
+      "sha256": "af6ac4ee1c80566e9fc4dd0721976df65cd770a323f55bdd9b3f8ad60ea93bdd",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/root_slash_heavy_01.wav",
+        "sha256": "aa5a838237ab768ab5456f49957a597a66cb5193a7626c28c0a4af38252e1901"
+      }
+    ]
+  },
+  "root_slash_heavy_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "root_slash_heavy_02.wav",
+      "sha256": "6f82add1509ea3566a70d93379e571f4b572c628927f4d4a7838867aa268e602",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/root_slash_heavy_02.wav",
+        "sha256": "9b8778fa08f0457130bb9ec09ef3a711d84ab414975ec0a3149a307d7c94facd"
+      }
+    ]
+  },
+  "small_death_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "small_death_01.wav",
+      "sha256": "ffc499f169a36517f9d118c44190a060bfdab024521773a94f2277342b5b1e1f",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/small_death_01.wav",
+        "sha256": "2c2501e24761e7acad9ffe90aa4d9b2d3384e03bf0b8c4eb0c009cbf09b1c6bc"
+      }
+    ]
+  },
+  "small_death_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "small_death_02.wav",
+      "sha256": "f157a03e5fd9a5617743dd48ca26901fa6ba520b251ffe286b428d1eab4b8279",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/small_death_02.wav",
+        "sha256": "1b1823f029adbc0896b02ec37f8d81c63cb9a7bd47077c970b12a05a0e34594c"
+      }
+    ]
+  },
+  "small_death_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "small_death_03.wav",
+      "sha256": "097c84c3c2058e84aea25708cea295ea92bb90c3536f8fd2cd0424191ce98661",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/small_death_03.wav",
+        "sha256": "0ab6227d8bdae7375693e71b4db9c87f1e53a749365a4e1cda6265920c072a88"
+      }
+    ]
+  },
+  "small_death_04": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "small_death_04.wav",
+      "sha256": "ba7d7fb6f087ca01cedeaa02476457f13dc13365cb8b8101e083e537793499a6",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/small_death_04.wav",
+        "sha256": "44661a7ce002118c7ee42043774ca6d1a421f21aeaf61fb469d5b83188f7c16c"
+      }
+    ]
+  },
+  "small_hurt_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "small_hurt_01.wav",
+      "sha256": "905b4d73523bfc3d993fbfc0e6c2f9191b34e687d3d1ae9dce9e952a3aae0215",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/small_hurt_01.wav",
+        "sha256": "ac951533e1868475f2ed0f1b56fdf84ef9f5a0bdbc44e945708ca669c3c3bc41"
+      }
+    ]
+  },
+  "small_hurt_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "small_hurt_02.wav",
+      "sha256": "3222a32d75092874a0c6ed7d6445e52b0c052c41ad423e42f3a75a0a803f15d7",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/small_hurt_02.wav",
+        "sha256": "940c6af0d7d4ce1b87b546230542820f1ac828a92d83d8cb5718741af81f239b"
+      }
+    ]
+  },
+  "small_hurt_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "small_hurt_03.wav",
+      "sha256": "8c930b6ed99595bd94d83beabf9d1de2ff10ac5d024ed68496d92843916ed493",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/small_hurt_03.wav",
+        "sha256": "442519964063e6f47fb847f12a584ced4f6160993c2b6b0cf9bb8655fa99c8de"
+      }
+    ]
+  },
+  "spot_data_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "spot_data_01.wav",
+      "sha256": "7b2d2defac828923476d3f07d14bc4ae7cdb59063cc951ebb40cabc405188ae7",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/spot_data_01.wav",
+        "sha256": "288e8a03d6f3ee9675c6295fe8cca16888d76a0cdbd66ed80dbc0851d64901ad"
+      }
+    ]
+  },
+  "spot_page_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "spot_page_01.wav",
+      "sha256": "f92c0bfe06ab3c00e52bd01124adab91d018d27ef2f6331202e9c5504584e52a",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/spot_page_01.wav",
+        "sha256": "4f59561878837523b1c60e8f49e73d601bd603f4d9e060e30261303f88c968f5"
+      }
+    ]
+  },
+  "spot_page_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "spot_page_02.wav",
+      "sha256": "f58ba4089d204eb6baf36383e43985b86b345a6f2650bb64f25822f43ffd8ef7",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/spot_page_02.wav",
+        "sha256": "8896ac032354d48262902794ca4619570a617098fb904e9d682622a49b7a2737"
+      }
+    ]
+  },
+  "spot_page_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "spot_page_03.wav",
+      "sha256": "66e3d10fca394e7e4419505e62be53df5f5adb4c47c4b0d47ca174062543bc25",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/spot_page_03.wav",
+        "sha256": "195c8172943d2a03b00181d779d7875c18073c9f596970a55536ffa9e9147fe6"
+      }
+    ]
+  },
+  "spot_thunder_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "spot_thunder_01.wav",
+      "sha256": "56a2387fd437d08f063f52f99626722684380aad657b0f65e4d12283d7f4d65a",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/spot_thunder_01.wav",
+        "sha256": "5a76217632873f479648c501b3bfbbd376758b152d50d2624de2a7eb9fe0daf8"
+      }
+    ]
+  },
+  "spot_thunder_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "spot_thunder_02.wav",
+      "sha256": "508ab3691a607b32e4c3ae8d31f5ed11b2a9c2ce25b245cb0967fc88237490df",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/spot_thunder_02.wav",
+        "sha256": "4bd8672c4de4cd833ba7f673a6efc8bc490aed7ffa3950a83cd77eea02376f95"
+      }
+    ]
+  },
+  "sudo_blink_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_blink_01.wav",
+      "sha256": "d92fb9cbcd82efaa1b1215f0d1172adfe900d6e03dee0118f6d686c48d71dc14",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_blink_01.wav",
+        "sha256": "d1b7beb87ee18a246d8ee27c618395cc51263bb9eba00078ddabca3ff6c372bb"
+      }
+    ]
+  },
+  "sudo_blink_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_blink_02.wav",
+      "sha256": "983b3d2068014332319b08cc66690d93cb6d99e36e3771934c71bb98fa6b503d",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_blink_02.wav",
+        "sha256": "030a1699b048282f723d7aebee49ef0bb7a71486c1c66f8fc436c68e1d789fef"
+      }
+    ]
+  },
+  "sudo_bolt_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_bolt_01.wav",
+      "sha256": "494abee19ac85418ad4a5f4c843d8bf8dc886dd7b0996c086d4853963666a9eb",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_bolt_01.wav",
+        "sha256": "6720ae5ee7ef2768ab3b3f0c23181f506226b94441bafd23369c94612855ebd4"
+      }
+    ]
+  },
+  "sudo_bolt_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_bolt_02.wav",
+      "sha256": "9e58c4b83f23aa0da92f10d504fe70bfac07c3c1089ac9ca9a113691f2e2753b",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_bolt_02.wav",
+        "sha256": "2eb1da4df22f3782516ffcacef931a9df4e7c1d87b42648eaeee92533245078e"
+      }
+    ]
+  },
+  "sudo_bolt_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_bolt_03.wav",
+      "sha256": "e0f22520dbcadc1bba276c0b248b2a361d1cd1b8715c127f3c67498d8ce82433",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_bolt_03.wav",
+        "sha256": "81bee0498df7406be01566f9c4e36546aa3f3682992a6546bc113cacbdc2ec2f"
+      }
+    ]
+  },
+  "sudo_bolt_charged_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_bolt_charged_01.wav",
+      "sha256": "61284d28f048320d20ff4fc2b6ea0a457e95e244b284ba4414546689b3b9b409",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_bolt_charged_01.wav",
+        "sha256": "aceb1551647a4db59838f32aa749b09917d64338524b2b9414bf5e5df11def1d"
+      }
+    ]
+  },
+  "sudo_bolt_charged_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_bolt_charged_02.wav",
+      "sha256": "c3723b78690b56406447d08fae1a474137e6fae48fb99b904fa5b98bc382db0c",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_bolt_charged_02.wav",
+        "sha256": "5df503fa6fa2cd6a16eb7bbd44e41688614810b486b25dcb585533e3a6aa052b"
+      }
+    ]
+  },
+  "sudo_charge_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_charge_01.wav",
+      "sha256": "016bd0a01f6d5421e238b5d83d32a4f3ce503106115c870f2599f07969f81eb0",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_charge_01.wav",
+        "sha256": "1dad027f486f3be42275463e1567f65e3c50b88c182f121878ff110ba77db616"
+      }
+    ]
+  },
+  "sudo_charge_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_charge_02.wav",
+      "sha256": "5214da75a4060090d79d46c94146954c94d82555e3a8908f40a9344bab4bc5ae",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_charge_02.wav",
+        "sha256": "1236b01786266a11b9a7ec349d7d4e60d74236f48b04593ea7d4e01f6d7e665b"
+      }
+    ]
+  },
+  "sudo_kunai_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_kunai_01.wav",
+      "sha256": "678597afba3c5f94d563ab55daa320468e74429dbd3f55dfc4267fa3e2494896",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_kunai_01.wav",
+        "sha256": "8e1c14a7eb7e9d017cbb7d79b1b902fa3b361e4f32df1d7af11d01d757f2c62d"
+      }
+    ]
+  },
+  "sudo_kunai_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_kunai_02.wav",
+      "sha256": "939cc7b42287acb40eb47e53b1e4a039251f902de72c4fb8164700c6c2cf0f54",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_kunai_02.wav",
+        "sha256": "795fbe01f784842ef68c2cefdbd407bfa9a73f4c52a7919ee6dde68c8d910225"
+      }
+    ]
+  },
+  "sudo_kunai_03": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_kunai_03.wav",
+      "sha256": "fa4b10a196b35ba66ac7b6722d5d020c1216b79db8725d06c3b0897d19c11338",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_kunai_03.wav",
+        "sha256": "510766e4fe5bb45379b6e950c3338791dc4c2ffe3aee806b3c6664535a5ef3f2"
+      }
+    ]
+  },
+  "sudo_mark_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_mark_01.wav",
+      "sha256": "0a185eada9ddd9dbb581496fcb52da9c316fdefbe7c41df5aa0f5e3b0a6b05bd",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_mark_01.wav",
+        "sha256": "2919cbd22341c3de4632614a8c1124e642a5f1d9982a2b2a1f49738d10f29781"
+      }
+    ]
+  },
+  "sudo_mark_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_mark_02.wav",
+      "sha256": "3a62868228c5ab68cf66b6cdd42ff8e7b4fe5d7332a770f2d3e75f908edc8227",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_mark_02.wav",
+        "sha256": "dd30d188cf0ca82790f7ebe46db3a39968f7652d9f9d31c2ad5bd8feaafd4004"
+      }
+    ]
+  },
+  "sudo_mark_volley_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_mark_volley_01.wav",
+      "sha256": "c980be26a148f405747e06a8ed28858cf845fcf16aa1ff44780b2bf84a0f8797",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_mark_volley_01.wav",
+        "sha256": "cb2ba678fdfe86c0d30c39f2ffb2b786840ed61a98d5bd2b20cfd730c3a2d1df"
+      }
+    ]
+  },
+  "sudo_mark_volley_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_mark_volley_02.wav",
+      "sha256": "5e1bdab5169048da92555061534ca8ba0d933129db94b347c2e801f493bdc807",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_mark_volley_02.wav",
+        "sha256": "7e867f362e283f09d537ca25986642ef51fb19b0dace662017366b4a5212ba79"
+      }
+    ]
+  },
+  "sudo_trap_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_trap_01.wav",
+      "sha256": "4281867d5718dab047ba0dce399f65b279ee9457f61f0c82320e93566e4c29c1",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_trap_01.wav",
+        "sha256": "7dfe847aad88837652c6b8b5daca4c554247df95d4d91af9e00963b90b730a14"
+      }
+    ]
+  },
+  "sudo_trap_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_trap_02.wav",
+      "sha256": "b8567090d778642cba1856fa240926a031e158ecb57c7401ce58ef13b5952f20",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_trap_02.wav",
+        "sha256": "3ed4b15ffb40603c907d5321cab1993d2c497e151c135f36386060112751662e"
+      }
+    ]
+  },
+  "sudo_trap_snap_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_trap_snap_01.wav",
+      "sha256": "ced1ef6583435bd30a00d20b756267ea1c9179528ebac0b9cf7d617ad6bfd874",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_trap_snap_01.wav",
+        "sha256": "cb1dd34889d8c0ce2ed0ecbc3a989eeff038f19e3efdb08f8f36e858078c6d59"
+      }
+    ]
+  },
+  "sudo_trap_snap_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "sudo_trap_snap_02.wav",
+      "sha256": "f2f63428da9357f7cfa8b20c34c58346ea2206f42cc179f33c972c71edac7d82",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/sudo_trap_snap_02.wav",
+        "sha256": "52d93326a33a63ee31699eac528bd46b8cca4bfe67b8db7d80c23f3bd0064439"
+      }
+    ]
+  },
+  "teleporter_activate_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "teleporter_activate_01.wav",
+      "sha256": "1be4c5ed6ca805ab0f9c8d3d325646b580cc2eaef4704fdfdcb7a7786811869d",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/teleporter_activate_01.wav",
+        "sha256": "60fe6df0640b9abab8b7a9cd2c62dc099e1d561cb24b7911de4feebd84fd1f21"
+      }
+    ]
+  },
+  "teleporter_activate_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "teleporter_activate_02.wav",
+      "sha256": "7f024e6c8792fe6d4ba83845dec56a32b68677e469665c5a37ac9be9620a4ccd",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/teleporter_activate_02.wav",
+        "sha256": "a3debb3102994eb32637036ad2def7f7a03c2659ad5d0499317c214148248a5f"
+      }
+    ]
+  },
+  "teleporter_charged_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "teleporter_charged_01.wav",
+      "sha256": "941e0bd634d23c3b47b1a0af734faa415fa920ec5f730600cf217ca4a8b43e58",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/teleporter_charged_01.wav",
+        "sha256": "eeace49625dcef57c0574e7ecfe453e339f986fdadd8d5b855ebd1af484262ed"
+      }
+    ]
+  },
+  "teleporter_charged_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "teleporter_charged_02.wav",
+      "sha256": "b0177fc0ff787f5c955fbdcd5de56f447acd74b3b4674a3786cda87a90ad8df7",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/teleporter_charged_02.wav",
+        "sha256": "5327616383ae564f6e8ba870574b41959dcee5bade830e196a4fee011b883029"
+      }
+    ]
+  },
+  "threat_up_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "threat_up_01.wav",
+      "sha256": "be1cf33f3e69c6f8370789dd01439ba29bbbb9f2ea739ab036996814eb0e5285",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/threat_up_01.wav",
+        "sha256": "53f4c6baddd947e1ea245a09b48df3637515fe068220ca5a06744ad2161bc0c8"
+      }
+    ]
+  },
+  "threat_up_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "threat_up_02.wav",
+      "sha256": "19c90cb8fe112fc48bef9078ff410e5165518736119d576b00644cfbe9de1721",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/threat_up_02.wav",
+        "sha256": "2e6b3d1ff1acfb251541982e7f8c495c520e945bdccfabe455d5a23d582c359a"
+      }
+    ]
+  },
+  "tile_alarm_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "tile_alarm_01.wav",
+      "sha256": "2010589cd7c418f5ff0e5ef3b13eb2fa2837cbf9d2c66a2c140048c744ee9abc",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/tile_alarm_01.wav",
+        "sha256": "6075dabb9bea97a15111344c39cd431f5f996a03a1a29ca04bfff96a14f58b16"
+      }
+    ]
+  },
+  "tile_alarm_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "tile_alarm_02.wav",
+      "sha256": "2cd176a2e0c30347c5d1016866a1e1ec99db4f663b400fb073040b812bd4d1d3",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/tile_alarm_02.wav",
+        "sha256": "5880d52f728d44432e82cd6c00e0dd22e2386542da1ad0beeb35ecb82414a163"
+      }
+    ]
+  },
+  "upgrade_gained_01": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "upgrade_gained_01.wav",
+      "sha256": "d779a470d9ad12d98bb0f96214a9a4bbe0187560482b6f030dc1814afe367026",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/upgrade_gained_01.wav",
+        "sha256": "e763df9435c0d8c6694a4e3d9c2333dc65ad61bb4b620e49fecb59c699ec082c"
+      }
+    ]
+  },
+  "upgrade_gained_02": {
+    "output_license": {
+      "status": "unknown"
+    },
+    "derived_from": {
+      "name": "upgrade_gained_02.wav",
+      "sha256": "b4a7056d98fd101080704de5209eb7c6a9456b9a65b9f3cc6702c2c88502c784",
+      "sidecars": []
+    },
+    "processing": {
+      "operation": "convert",
+      "rate": 44100,
+      "peak": -1.0,
+      "loops": false,
+      "tame_hz": 0.0
+    },
+    "outputs": [
+      {
+        "path": "/Users/kl/Documents/类似doom/tmp/wt/SQ-AUD/audio/squad/sfx/upgrade_gained_02.wav",
+        "sha256": "07bcf3d6305ff85ea1503ac87087de4f7c69ad2775d72d630da41cdf20ae4fec"
+      }
+    ]
+  }
+}

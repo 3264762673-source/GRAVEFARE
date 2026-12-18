@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "85a2a78c-c4c4-5569-af41-9a1fd63981dc",
+  "asset_id": "V2-BLOATER",
+  "output": "/Users/kl/Documents/类似doom/assets/models/V2-BLOATER/V2-BLOATER.glb",
+  "base_revision": "8d5b8052-a1da-4cac-8783-e3b7581368f4",
+  "input_fingerprint": "4ea8bd33de859e96d4302e6f5b41b07ccbee9e35e78d7b563e6441ac931e337d",
+  "asset_origin": "generated",
+  "state_version": 6,
+  "active_operation": null,
+  "binding_id": "25f8c8e4-1440-4850-bd48-f59d464e536d"
+}

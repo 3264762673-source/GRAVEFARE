@@ -1,0 +1,23 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://effects/d54/shaders/d54_particle_mix.gdshader" id="1_s"]
+[ext_resource type="Texture2D" path="res://effects/d54/textures/blood_mist.png" id="2_t"]
+
+[resource]
+render_priority = 1
+shader = ExtResource("1_s")
+shader_parameter/atlas = ExtResource("2_t")
+shader_parameter/grid = Vector2(2, 2)
+shader_parameter/cell_mode = 1
+shader_parameter/cell_min = 0
+shader_parameter/cell_count = 4
+shader_parameter/orient = 0
+shader_parameter/tint = Color(0.62, 0.5, 0.5, 1)
+shader_parameter/brightness = 1.0
+shader_parameter/color_mix = 0.25
+shader_parameter/desaturate = 0.0
+shader_parameter/alpha_scale = 0.55
+shader_parameter/near_fade_start = 1.1
+shader_parameter/near_fade_end = 0.45
+shader_parameter/end_fade = 0.6
+shader_parameter/z_clip_scale = 1.0

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FxMuzzleProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://effects/weapons/muzzle_profile.gd" id="1_script"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = &"rail"
+flash_frames = 3
+core_size = 0.38
+star_points = 10
+spike_jitter = 0.15
+tongue_length = 0.9
+tongue_width = 0.1
+size_jitter = 0.1
+flash_energy = 3.6
+color_core = Color(1, 1, 1, 1)
+color_mid = Color(0.3, 0.95, 1, 1)
+color_edge = Color(0.2, 0.4, 1, 1)
+light_color = Color(0.4, 0.8, 1, 1)
+light_energy = 7.0
+light_range = 9.0
+light_fade = 0.12

@@ -1,0 +1,51 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/HERO-SUDO/HERO-SUDO.glb" id="1_model"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/HERO-SUDO/HERO-SUDO_anims.res" id="2_anims"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-SQ-CROSSBOW/WPN-SQ-CROSSBOW.tscn" id="w0"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-SQ-KUNAI/WPN-SQ-KUNAI.tscn" id="w1"]
+[ext_resource type="Material" path="res://assets/models/HERO-SUDO/HERO-SUDO_toon.tres" id="toon_mat"]
+
+[node name="HERO-SUDO" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("2_anims")
+autoplay = &"idle"
+
+[node name="HandRAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "RightHand"
+bone_idx = 15
+
+[node name="hand_r" type="Marker3D" parent="Model/Armature/Skeleton3D/HandRAttach"]
+transform = Transform3D(69.04139, 66.96314, 27.371975, 20.269285, 18.415176, -96.177124, -69.44384, 71.95012, -0.85886496, -1.6642609, 9.183128, 0.7268753)
+gizmo_extents = 0.15
+
+[node name="HandLAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "LeftHand"
+bone_idx = 11
+
+[node name="hand_l" type="Marker3D" parent="Model/Armature/Skeleton3D/HandLAttach"]
+transform = Transform3D(75.1937, -64.99515, -11.024712, -14.371533, 0.1596398, -98.96182, 64.337944, 75.99746, -9.220761, 0.52919006, 9.22876, 1.5396652)
+gizmo_extents = 0.15
+
+[node name="BackAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Spine"
+bone_idx = 3
+
+[node name="back" type="Marker3D" parent="Model/Armature/Skeleton3D/BackAttach"]
+transform = Transform3D(-99.983444, 1.2422475, 1.3300986, 1.330105, 99.75872, 6.8141327, -1.2422408, 6.8306966, -99.75873, 0.2493006, -1.5246887, -21.697659)
+gizmo_extents = 0.15
+
+[node name="Crossbow" parent="Model/Armature/Skeleton3D/HandRAttach/hand_r" instance=ExtResource("w0")]
+
+[node name="Kunai" parent="Model/Armature/Skeleton3D/HandLAttach/hand_l" instance=ExtResource("w1")]
+visible = false
+
+[node name="char1" parent="Model/Armature/Skeleton3D"]
+material_override = ExtResource("toon_mat")
+
+[editable path="Model"]

@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://effects/env/shaders/crt.gdshader" id="1_shader"]
+
+[resource]
+resource_name = "CRT_C1_ATLAS2X2"
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/text_color = Color(0.2, 1.0, 0.95, 1)
+shader_parameter/accent_color = Color(1.0, 0.25, 0.85, 1)
+shader_parameter/background = Color(0.01, 0.03, 0.05, 1)
+shader_parameter/uv_tiles = Vector2(2, 2)

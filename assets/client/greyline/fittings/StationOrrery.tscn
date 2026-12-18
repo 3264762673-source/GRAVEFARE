@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="livery"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/StationOrrery.tres" id="instrument"]
+
+[node name="StationOrrery" type="Node3D"]
+
+[node name="Instrument" type="MeshInstance3D" parent="."]
+position = Vector3(2, 0, 4)
+material_override = ExtResource("livery")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 18.0
+visibility_range_end_margin = 1.55
+mesh = ExtResource("instrument")

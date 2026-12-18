@@ -1,0 +1,83 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://game/enemies/enemy.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://game/data/enemies/scroller_c2.tres" id="2_data"]
+[ext_resource type="PackedScene" path="res://assets/models/ENM-SCROLLER-C4/ENM-SCROLLER-C4.tscn" id="3_model"]
+[ext_resource type="PackedScene" path="res://game/enemies/ScrollerC2Corpse.tscn" id="4_corpse"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.4
+height = 1.85
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_head"]
+size = Vector3(0.5, 0.45, 0.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_torso"]
+size = Vector3(0.62, 1.46, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_head"]
+size = Vector3(0.42, 0.34, 0.06)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_head"]
+resource_local_to_scene = true
+shading_mode = 0
+albedo_color = Color(1, 0.42, 0.22, 1)
+emission_enabled = true
+emission = Color(1, 0.42, 0.22, 1)
+emission_energy_multiplier = 2.5
+
+[node name="ScrollerC4" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+ragdoll_scene = ExtResource("4_corpse")
+script = ExtResource("1_enemy")
+data = ExtResource("2_data")
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.925, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Model" parent="." instance=ExtResource("3_model")]
+
+[node name="HeadHitbox" type="Area3D" parent="." groups=["weakpoint"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.78, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="HeadHitbox"]
+shape = SubResource("BoxShape3D_head")
+
+[node name="TorsoHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.83, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="TorsoHitbox"]
+shape = SubResource("BoxShape3D_torso")
+
+[node name="HeadPlaceholder" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.92, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_head")
+surface_material_override/0 = SubResource("StandardMaterial3D_head")
+
+[node name="HeadGlow" type="OmniLight3D" parent="HeadPlaceholder"]
+light_color = Color(1, 0.42, 0.22, 1)
+light_energy = 0.8
+omni_range = 2.5
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 1.0
+radius = 0.45
+height = 1.85
+
+[node name="SilhouetteFill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.15)
+light_color = Color(0.95, 0.55, 0.3, 1)
+light_energy = 2.4
+light_specular = 0.5
+omni_range = 2.8
+light_cull_mask = 512

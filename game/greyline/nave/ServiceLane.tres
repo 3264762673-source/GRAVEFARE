@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://game/greyline/nave/ground.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="2_albedo"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="3_normal"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="4_rough"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_wet_mask.png" id="5_wet"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1_shader")
+shader_parameter/paint = ExtResource("2_albedo")
+shader_parameter/grooves = ExtResource("3_normal")
+shader_parameter/grain = ExtResource("4_rough")
+shader_parameter/watermark = ExtResource("5_wet")
+shader_parameter/plane = 2

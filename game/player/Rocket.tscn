@@ -1,0 +1,116 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://game/player/arsenal_projectile.gd" id="1_proj"]
+
+[sub_resource type="StandardMaterial3D" id="Body"]
+albedo_color = Color(0.86, 0.82, 0.7, 1)
+metallic = 0.3
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Nose"]
+albedo_color = Color(0.82, 0.07, 0.1, 1)
+metallic = 0.2
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="Flame"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.65, 0.15, 0.9)
+emission_enabled = true
+emission = Color(1, 0.4, 0.05, 1)
+emission_energy_multiplier = 2.4
+
+[sub_resource type="CylinderMesh" id="BodyMesh"]
+material = SubResource("Body")
+top_radius = 0.06
+bottom_radius = 0.06
+height = 0.5
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="NoseMesh"]
+material = SubResource("Nose")
+top_radius = 0.0
+bottom_radius = 0.06
+height = 0.2
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="FinMesh"]
+material = SubResource("Nose")
+size = Vector3(0.015, 0.14, 0.12)
+
+[sub_resource type="CylinderMesh" id="FlameMesh"]
+material = SubResource("Flame")
+top_radius = 0.05
+bottom_radius = 0.0
+height = 0.55
+radial_segments = 6
+rings = 1
+
+[sub_resource type="Gradient" id="SmokeFade"]
+colors = PackedColorArray(1, 0.7, 0.3, 0.9, 0.25, 0.25, 0.28, 0)
+
+[sub_resource type="SphereMesh" id="PuffMesh"]
+radius = 0.09
+height = 0.18
+radial_segments = 6
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="PuffMat"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[sub_resource type="Curve" id="PuffScale"]
+_data = [Vector2(0, 0.5), 0.0, 1.0, 0, 0, Vector2(1, 1.6), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="Rocket" type="Node3D"]
+script = ExtResource("1_proj")
+roll_speed = 9.0
+trail_color = Color(1, 0.55, 0.15, 1)
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("BodyMesh")
+
+[node name="Nose" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.35)
+cast_shadow = 0
+mesh = SubResource("NoseMesh")
+
+[node name="FinA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.22)
+cast_shadow = 0
+mesh = SubResource("FinMesh")
+
+[node name="FinB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0.22)
+cast_shadow = 0
+mesh = SubResource("FinMesh")
+
+[node name="Flame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0.5)
+cast_shadow = 0
+mesh = SubResource("FlameMesh")
+
+[node name="Smoke" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.3)
+amount = 32
+lifetime = 0.8
+local_coords = false
+mesh = SubResource("PuffMesh")
+material_override = SubResource("PuffMat")
+direction = Vector3(0, 0, 1)
+spread = 14.0
+initial_velocity_min = 0.6
+initial_velocity_max = 1.4
+scale_amount_curve = SubResource("PuffScale")
+color_ramp = SubResource("SmokeFade")
+
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 3.0
+omni_range = 6.0

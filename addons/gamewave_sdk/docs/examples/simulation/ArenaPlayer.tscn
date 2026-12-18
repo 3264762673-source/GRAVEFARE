@@ -1,0 +1,37 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://addons/gamewave_sdk/simulation/entity_sync.gd" id="1"]
+[ext_resource type="Script" path="arena_model.gd" id="2"]
+[ext_resource type="Script" path="res://addons/gamewave_sdk/simulation/collision_profile_3d.gd" id="3"]
+[ext_resource type="Script" path="res://addons/gamewave_sdk/simulation/contracts/sync_policy.gd" id="4"]
+
+[sub_resource type="BoxShape3D" id="StandingBox"]
+size = Vector3(0.8, 1.8, 0.8)
+
+[sub_resource type="BoxShape3D" id="CrouchedBox"]
+size = Vector3(0.8, 0.9, 0.8)
+
+[sub_resource type="Resource" id="Standing"]
+script = ExtResource("3")
+shape = SubResource("StandingBox")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+
+[sub_resource type="Resource" id="Crouched"]
+script = ExtResource("3")
+shape = SubResource("CrouchedBox")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+
+[sub_resource type="Resource" id="Policy"]
+script = ExtResource("4")
+mode = 0
+
+[node name="ArenaPlayer" type="Node3D"]
+
+[node name="EntitySync" type="Node" parent="."]
+script = ExtResource("1")
+model = ExtResource("2")
+policy = SubResource("Policy")
+collision_profiles = Array[ExtResource("3")]([SubResource("Standing"), SubResource("Crouched")])
+historical_collision = true
+collision_layer = 2
+collision_mask = 1

@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://effects/squad/world/squad_world_fx.gd" id="1_fx"]
+
+[node name="SquadWorldFx" type="Node3D"]
+script = ExtResource("1_fx")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="FlyLayer" type="CanvasLayer" parent="."]
+layer = 2

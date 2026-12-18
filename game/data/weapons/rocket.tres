@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/data/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-ROCKET/WPN-ROCKET.tscn" id="2_model"]
+[ext_resource type="PackedScene" path="res://game/player/Rocket.tscn" id="3_proj"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"rocket"
+display_name = "ROCKET LAUNCHER"
+slot = 6
+slot_rank = 0
+archetype = &"demolition"
+model_scene = ExtResource("2_model")
+idle_clip = &"idle_rifle"
+reload_clip = &"reload_rifle"
+projectile_scene = ExtResource("3_proj")
+caliber = &"rocket"
+damage = 0.0
+range = 120.0
+rpm = 62.0
+spread_degrees = 0.3
+aim_spread_multiplier = 0.3
+recoil_vertical = 6.0
+recoil_horizontal = 0.6
+recoil_recovery = 4.0
+aim_recoil_multiplier = 0.7
+aim_fov_degrees = 56.0
+aim_time = 0.28
+magazine_size = 1
+chamber = false
+tactical_reload_time = 2.3
+empty_reload_time = 2.3
+start_magazine = 1
+execution_ammo = 1
+vm_kick_back = 0.13
+vm_kick_pitch_degrees = 12.0
+vm_kick_yaw_degrees = 1.4
+vm_kick_roll_degrees = 3.0
+vm_spring_stiffness = 120.0
+vm_spring_damping = 12.0
+vm_slide_travel = 0.0
+cam_kick_pitch_degrees = 3.2
+cam_kick_yaw_degrees = 0.5
+cam_spring_stiffness = 100.0
+cam_spring_damping = 13.0
+fire_mode = 1
+projectile_speed = 36.0
+blast_radius = 4.4
+blast_damage = 170.0
+self_damage = 32.0
+knockback = 13.0
+pickup_reserve = 4
+ammo_box = 3

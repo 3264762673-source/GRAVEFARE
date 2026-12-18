@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:; media-src data:">
+<meta name="color-scheme" content="dark">
+<title>GRAVEFARE · Grey Line</title>
+<style>
+*{box-sizing:border-box}
+:root{--brass:#edc082;--ivory:#fff2d7;--rail:#956b4173;--glass:#9fd8d2;--ink:#071011}
+body{background:var(--ink);color:var(--ivory);font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;margin:0}
+h1,h2,h3,p,figure{margin:0}
+main{width:min(1320px,94%);margin:auto;padding:0 max(env(safe-area-inset-right),12px) calc(32px + env(safe-area-inset-bottom)) max(env(safe-area-inset-left),12px)}
+button,a,summary{background:transparent;color:inherit;border:0;font:inherit;cursor:pointer;text-decoration:none;touch-action:manipulation}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #98f8ed;outline-offset:4px}
+header,.rail,.lang,.crest,.actions,.head,.cue,.end{display:flex;align-items:center}
+header,.head,.end{justify-content:space-between;gap:18px}
+header{padding:16px 0}
+.caps,.lang,.end,small{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:650}
+.crest{gap:12px;color:var(--brass)}
+.crest svg{width:40px;height:40px}
+.rail{gap:9px;color:#c6d9d6;flex:1;justify-content:center;letter-spacing:.12em}
+.rail i,.head i{border-top:1px solid var(--rail);flex:1}
+.rail i{max-width:154px;position:relative}
+.rail i:before,.rail i:after{content:"";position:absolute;top:-3px;width:5px;height:5px;background:var(--brass);transform:rotate(45deg)}
+.rail i:after{right:0}
+.lang{gap:7px;color:#738885}
+.lang a{display:grid;place-items:center;height:44px;min-width:44px;letter-spacing:.1em;font-size:13px;color:#aec4c1}
+.lang a[aria-current]{color:var(--brass);box-shadow:inset 0 -2px var(--brass)}
+.hero{isolation:isolate;position:relative;overflow:hidden;min-height:clamp(475px,39vw,556px);border-block:1px solid var(--rail);background:#0b191c;display:flex;align-items:center}
+.portrait{position:absolute;inset:0 0 0 25%;z-index:-2}
+.portrait img{display:block;position:absolute;top:-7%;width:100%;height:114%;object-fit:cover;object-position:46% center}
+.portrait:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0b191c 0%,#0b191cd6 12%,transparent 42%),linear-gradient(0deg,#041011eb,transparent 41%)}
+.hero:before{content:"";position:absolute;inset:8px;border:1px solid #d4b27342;z-index:-1;pointer-events:none}
+.copy{width:56%;padding:38px 0 34px 4%;text-shadow:0 2px 12px #040d11}
+.eyebrow{color:var(--glass)}
+h1{font:normal clamp(44px,6.4vw,88px)/1 Georgia,"Times New Roman",serif;letter-spacing:.01em;margin:14px 0;color:#ffe5b4}
+.pitch{font:normal clamp(19px,1.8vw,26px)/1.38 Georgia,serif;max-width:360px;text-wrap:balance}
+.transmission{width:min(382px,89%);margin:26px 0 0}
+.ticket{position:relative;width:100%;display:flex;align-items:stretch;min-height:72px;color:#152526;padding:5px;isolation:isolate;background:linear-gradient(113deg,#bf9058,#ffdfa0 29%,#ddb975 72%,#ad7744);clip-path:polygon(0 0,100% 0,100% 41%,98.3% 50%,100% 59%,100% 100%,0 100%,0 59%,1.7% 50%,0 41%)}
+.ticket:hover{filter:brightness(1.08)}
+.ticket:focus-visible{filter:drop-shadow(0 0 4px white)}
+.transmission:focus-within{outline:2px solid var(--glass);outline-offset:4px}
+.ticket:before{content:"";position:absolute;inset:4px;border:1px solid #473723b3;z-index:-1}
+.switch{margin:3px 0 3px 7px;width:46px;align-self:center;aspect-ratio:1;border-radius:50%;background:#11292a;display:grid;place-items:center;box-shadow:0 1px 0 #fff7d4,inset 0 2px 4px #010807;flex:none}
+.switch:before{content:"";border:8px solid transparent;border-right:0;border-left:13px solid #ffdf9f;margin-left:4px}
+.playing .switch:before{width:5px;height:16px;border:4px solid #ffdf9f;border-block:0;margin:0}
+.type{padding:7px 12px;text-align:left;align-self:center;flex:1;display:grid;gap:2px;font-weight:650}
+.type small{letter-spacing:.12em;font-size:10px}
+.stub{display:grid;align-content:center;gap:3px;min-width:70px;padding-right:2px;border-left:2px dashed #73502f;font:31px/1.1 Georgia,serif;font-variant-numeric:lining-nums}
+.stub small{font-size:9px;letter-spacing:.1em;font-family:Arial,sans-serif}
+.meter{display:block;height:3px;background:#365254;margin:7px 0 10px}
+.meter i{width:100%;transform:scaleX(0);transform-origin:left;display:block;height:100%;background:var(--glass)}
+.cue{font-size:14px;line-height:1.45;color:#dfebe6;gap:12px;align-items:baseline;min-height:62px}
+.cue span:first-child{font:650 11px/1.4 -apple-system,sans-serif;letter-spacing:.07em;text-transform:uppercase;white-space:nowrap;color:var(--brass)}
+#words{max-width:36ch}
+.trailer{position:absolute;bottom:34px;right:36px;text-align:right;color:#eff9f5;display:grid;gap:3px;text-shadow:0 2px 6px #000}
+.trailer strong{font:normal clamp(20px,2vw,27px)/1.5 Georgia,serif;border-bottom:1px solid var(--brass)}
+.trailer small,.kicker{color:var(--brass)}
+.service{display:grid;grid-template-columns:min(24%,292px) 1fr auto;align-items:center;gap:clamp(18px,3vw,44px);isolation:isolate;position:relative;background:linear-gradient(110deg,#173535 0%,#123032 43%,#0c2022 94%);border-bottom:1px solid #bb965d80}
+.service:before{content:"";position:absolute;inset:6px;z-index:1;border:1px solid #bb965d4d;pointer-events:none}
+.still{display:grid;place-items:center;align-self:stretch;position:relative;min-height:clamp(130px,12vw,164px)}
+.still img{position:absolute;inset:0;height:100%;width:100%;object-fit:cover}
+.still:before,.still:after{content:"";position:absolute}
+.still:before{inset:0;z-index:1;background:linear-gradient(90deg,#0710111f 60%,#163435)}
+.still:after{width:48px;height:48px;z-index:1;border:1px solid var(--brass);border-radius:50%;background:#0a171ac9;box-shadow:0 0 0 5px #0b1b1c80}
+.still i{z-index:2;border:9px solid transparent;border-right:none;border-left:14px solid #ffe0a6;margin-left:4px}
+.journey{padding-block:20px;container-type:inline-size}
+.journey small,.watch small{display:block;color:var(--glass);font-size:11px;letter-spacing:.13em}
+.journey h2{font-size:clamp(26px,2.7vw,38px);margin:4px 0;color:#ffe4b1}
+.journey p{font-size:14px;color:#d0deda;text-wrap:balance;word-break:keep-all}
+.journey p span{display:block}
+@container (min-width:390px){
+ .journey p span{display:inline}
+ .journey p span+span:before{content:" · "}
+}
+@container (min-width:235px){
+ .journey p:lang(zh) span{display:inline}
+ .journey p:lang(zh) span+span:before{content:" · "}
+}
+.watch{display:grid;place-content:center;align-self:stretch;position:relative;border-left:1px dashed #96aca78a;text-align:center;min-width:clamp(176px,17vw,236px)}
+.watch:before,.watch:after{content:"";position:absolute;left:-8px;width:15px;height:8px;background:var(--ink);z-index:1}
+.watch:before{top:0;border-radius:0 0 100px 100px}
+.watch:after{bottom:0;border-radius:100px 100px 0 0}
+.watch time{font-size:clamp(29px,3.3vw,45px);line-height:1.2;font-weight:500;font-variant-numeric:lining-nums tabular-nums;color:var(--ivory)}
+.watch small{color:var(--brass);margin-top:5px}
+.service:hover .still:after,.service:focus-visible .still:after{background:var(--brass)}
+.service:hover .still i,.service:focus-visible .still i{border-left-color:var(--ink)}
+.service:hover h2{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.12em}
+.board{display:grid;grid-template-columns:1fr auto;gap:12px 26px;padding:26px 4%;background:linear-gradient(120deg,#152627,#0b191b);border-bottom:1px solid var(--rail)}
+h2{font:normal clamp(22px,2.25vw,31px)/1.24 Georgia,serif}
+.note,details,.end{color:#aac1bf}
+.note{font-size:14px;margin-top:5px}
+.route{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));list-style:none;padding:0;margin:12px 0 0;border-block:1px solid var(--rail)}
+.route li{display:grid;grid-template-columns:auto 1fr;align-content:start;gap:6px 9px;padding:13px 12px}
+.route li+li{border-left:1px solid var(--rail)}
+.route b{font-size:12px;letter-spacing:.08em;line-height:22px;color:var(--brass);font-variant-numeric:tabular-nums}
+.route strong{font-size:15px;line-height:22px}
+.route span{grid-column:1/-1;color:#bcd2d0;font-size:14px;line-height:1.4}
+.preview{grid-column:1/-1;color:var(--brass);font-size:14px;line-height:1.5}
+@media(max-width:880px){
+ .route li{grid-template-columns:2.1ch minmax(86px,31%) 1fr;align-items:center;padding:8px 0;gap:8px}
+ .route{grid-template-columns:1fr}
+ .route li+li{border:0;border-top:1px solid #7a998b37}
+ .route span{grid-column:auto}
+ .route strong,.route span{font-size:14px}
+}
+.actions{gap:12px;flex-wrap:wrap}
+.actions a{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:13px 18px;border:1px solid #94bdb6;min-width:134px;font-weight:600;font-size:15px}
+.actions a:first-child{background:#f1cd8f;border-color:#f1cd8f;color:#0e2020}
+.actions a:hover{background:#ffedbf;color:#102b28}
+details{grid-column:1/-1;font-size:14px;line-height:1.55}
+summary{font-weight:600;color:var(--glass);padding-block:11px;min-height:44px;width:fit-content}
+details p{max-width:79ch;margin:6px 0}
+.head{margin:34px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.grid a{overflow:hidden;border-bottom:1px solid var(--rail);padding-bottom:16px}
+.grid img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;background:#102325}
+.grid a:hover h3,.trailer:hover strong,.end a:hover{color:var(--brass)}
+h3{font:normal 22px/1.3 Georgia,serif;margin:7px 0;text-wrap:balance}
+.grid p{font-size:14px;line-height:1.55;color:#c2d2cd}
+.grid .kicker{display:block;margin-top:16px}
+.end{margin-top:22px;font-size:10px;letter-spacing:.12em;flex-wrap:wrap}
+.end a{padding:14px 0;min-height:44px}
+html:lang(zh) .pitch,html:lang(zh) h2,html:lang(zh) h3,html:lang(zh) .trailer strong{font-family:"Songti SC",serif}
+html:lang(zh) .pitch{line-height:1.6}
+@media(max-width:1100px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:980px){
+ .board{grid-template-columns:1fr}.actions{flex-wrap:nowrap;align-items:stretch}.actions a{flex:1;gap:8px}
+ .transmission{width:94%}.stub{min-width:60px}.type{font-size:15px;padding-inline:9px}.switch{width:38px}
+ .portrait{left:27%}.portrait img{object-position:42% center}.grid{gap:14px}
+}
+@media(max-width:750px){
+ main{width:min(100%,580px)}header{padding:8px 0;gap:10px}.rail{display:none}
+ .hero{display:block;min-height:0}.portrait{inset:0 0 auto;height:clamp(232px,67vw,350px);overflow:hidden}
+ .portrait img{object-position:center}
+ .portrait:after{background:linear-gradient(0deg,#0b191c 0%,#0b191cb3 14%,transparent 46%)}
+ .copy{padding:clamp(189px,54vw,292px) 6% 0;width:100%}.eyebrow{font-size:10px}
+ h1{font-size:clamp(35px,11.2vw,59px);margin:6px 0 12px}.pitch{font-size:18px}
+ .transmission{margin:19px 0 0;width:100%}.type{font-size:14px}.type small{font-size:9px}.stub{min-width:54px}
+ .cue{font-size:13px;min-height:56px}.trailer{position:static;text-align:left;display:flex;align-items:center;justify-content:space-between;margin:0 6% 16px;min-height:44px;gap:8px}
+ .trailer small{font-size:9px;letter-spacing:.08em}.trailer strong{font-size:17px}
+ .service{gap:0 16px;grid-template-columns:clamp(102px,29%,142px) 1fr;grid-template-rows:auto auto}
+ .still{grid-row:1/3;min-height:124px}.still:after{width:39px;height:39px}
+ .journey{padding:16px 12px 6px 0}
+ .journey small,.watch small{font-size:10px;letter-spacing:.08em}
+ .journey h2{font-size:23px;margin:3px 0}.journey p{font-size:13px;line-height:1.35}
+ .watch{min-width:0;align-self:end;display:flex;align-items:center;justify-content:start;gap:10px;border:0;padding:0 0 14px}
+ .watch:before,.watch:after{display:none}
+ .watch time{font-size:18px}.watch small{margin:0;padding-left:10px;border-left:1px solid var(--rail)}
+ .board{padding:20px 6% 10px}.actions a{font-size:14px;min-width:0;padding:12px}.grid{grid-template-columns:1fr;gap:22px}
+ .grid p{max-width:42ch}.head{margin-top:26px}.end{gap:2px}.end span{display:block;width:100%}
+}
+@media(max-width:375px){
+ .service{grid-template-columns:83px 1fr;gap:0 10px}
+ .journey h2{font-size:20px}
+ .lang{gap:0}.crest{gap:7px;font-size:10px}.crest svg{width:34px}.type{font-size:13px}.type small{letter-spacing:.02em}.switch{width:31px}.actions a{padding-inline:8px}.trailer{flex-wrap:wrap}
+}
+@media(orientation:landscape) and (max-height:520px) and (min-width:540px){
+ main{width:100%}
+ header{padding:2px 0}.crest svg{width:34px}
+ .hero{display:flex;min-height:clamp(278px,calc(100svh - 52px),415px)}
+ .portrait{inset:0 0 0 29%;height:auto}.portrait img{object-position:42% center}
+ .portrait:after{background:linear-gradient(90deg,#0b191c,transparent 48%),linear-gradient(0deg,#041011e8,transparent 40%)}
+ .copy{width:55%;padding:16px 0 8px 4%}.eyebrow{font-size:9px}
+ h1{font-size:min(6.7vw,57px);margin:6px 0 8px}.pitch{font-size:17px;line-height:1.25}
+ .transmission{width:min(325px,96%);margin-top:13px}.ticket{min-height:60px}.stub{min-width:51px;font-size:25px}
+ .type{font-size:14px;padding-block:3px}.switch{width:34px}.meter{margin:4px 0 6px}
+ .cue{font-size:13px;min-height:54px;gap:9px}.cue span:first-child{font-size:10px}
+ .trailer{position:absolute;right:4%;bottom:6%;margin:0;display:grid;gap:3px;text-align:right;min-height:44px}
+ .trailer strong{font-size:19px}.trailer small{font-size:9px}
+}
+.prints{padding:12px 0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;position:relative}
+.prints:before,.prints:after{content:"";position:absolute;inset:0 0 auto;height:4px;background:repeating-linear-gradient(90deg,#977451a3 0 7px,transparent 7px 14px)}
+.prints:after{inset:auto 0 0}
+.print{display:block;background:#112224}
+.print,#viewer :is(a,button){-webkit-tap-highlight-color:transparent}
+.print:active,#viewer :is(a,button):active{filter:brightness(1.18)}
+.negative{display:grid;position:relative;aspect-ratio:16/9;place-content:center;justify-items:center;overflow:hidden}
+.negative img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.number{display:flex;align-items:center;gap:9px;font-size:14px;line-height:1.3;padding:9px 10px 10px}
+.number b,#serial{color:var(--glass);font-size:11px;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.number:after{content:"↗";color:var(--brass);margin-left:auto}
+.sealed,.picture.sealed{background:repeating-linear-gradient(125deg,#d8bb7a08 0 6px,transparent 6px 12px),linear-gradient(100deg,#25241c,#493825 50%,#231f17);color:#ffdfa7}
+.negative.sealed:before{content:"";position:absolute;inset:6px;border:1px solid #edc0826b}
+.sealed svg{width:31px;height:29px}
+.sealed small{letter-spacing:.12em}
+.print:hover,.print:focus-visible{background:#254241;color:#ffe6b4}
+.print:hover .negative:after,.print:focus-visible .negative:after{content:"";position:absolute;inset:0;border:1px solid var(--brass)}
+.gallery-heading small{color:var(--glass);letter-spacing:.09em;font-size:11px}
+@media(max-width:980px){.prints{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}}
+@media(max-width:500px){
+ .prints{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .number{padding:8px;gap:6px;font-size:13px}.number b{font-size:10px}
+ .gallery-heading{gap:10px}.gallery-heading small{font-size:10px;letter-spacing:.03em}
+}
+html.browsing{overflow:hidden}
+#viewer{
+ --dx:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));
+ --dy:max(8px,env(safe-area-inset-top),env(safe-area-inset-bottom));
+ position:fixed;inset:0;margin:auto;max-width:none;max-height:none;padding:0;
+ width:min(1320px,calc(100vw - 2 * var(--dx)));
+ height:min(900px,calc(56.25vw + 138px),calc(100vh - 2 * var(--dy)));
+ height:min(900px,calc(56.25vw + 138px),calc(100dvh - 2 * var(--dy)));
+ background:#0e1c1e;border:1px solid #846744;color:var(--ivory)
+}
+#viewer:not([open]){display:none}
+#viewer[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"tools" "image" "caption"}
+#viewer::backdrop{background:#030809f5}
+#viewer [hidden]{display:none}
+.picture{grid-area:image;min-width:0;min-height:0;position:relative;display:grid;place-items:center;background:#020607;touch-action:pan-y pinch-zoom}
+#photograph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.photo-tools{grid-area:tools;display:flex;align-items:center;gap:6px;padding:8px;background:#102527}
+.photo-tools button,.photo-tools a,#reveal{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 11px;font-size:14px;font-weight:600;gap:6px}
+#backward,#forward{font-size:22px;padding:0;border:1px solid #88bcb658}
+#serial{text-align:center;font-size:13px;letter-spacing:.03em;min-width:56px;white-space:nowrap}
+#savePhoto,#reveal{background:#efca8a;color:#0e2020}
+#savePhoto{margin-left:auto;white-space:nowrap}
+#savePhoto[aria-disabled]{color:#a0b0ad;background:#263a3b;cursor:default}
+#closePhoto{border:1px solid #95b9b4}
+#closePhoto b,#savePhoto b{font-size:20px;line-height:1}
+#viewer :is(a,button):hover:not([aria-disabled]){background:#ffedbf;color:#0e2020}
+#viewer :focus-visible{outline-offset:1px}
+.legend{grid-area:caption;padding:12px 18px 16px;display:flex;align-items:baseline;gap:16px}
+.legend h3{margin:0;color:#ffd89a;font-size:22px;white-space:nowrap}
+.legend p{color:#d5e5e0;line-height:1.45;font-size:15px;text-wrap:pretty}
+@media(max-width:700px){
+ .legend{display:block;padding:11px 13px 13px}.legend h3{font-size:21px;margin-bottom:4px}
+ .legend p{font-size:14px}
+ .photo-tools{padding:6px;gap:4px}
+ .photo-tools button,.photo-tools a{font-size:13px;padding:0 7px;gap:4px}
+ #serial{font-size:12px;min-width:47px}
+}
+@media(max-width:359px){
+ .photo-tools{gap:3px}.photo-tools button,.photo-tools a{padding:0 5px;font-size:12px}
+ #serial{min-width:42px;font-size:11px}#savePhoto b{display:none}
+}
+@media(orientation:landscape) and (max-height:540px) and (min-width:540px){
+ #viewer[open]{grid-template-areas:"image tools" "image caption";grid-template-columns:minmax(0,1fr) clamp(168px,22vw,212px);grid-template-rows:auto 1fr}
+ .photo-tools{display:grid;grid-template-columns:44px 1fr 44px;gap:5px;padding:7px}
+ #serial{min-width:0;font-size:12px}
+ #closePhoto{grid-row:1;grid-column:1/-1}
+ #savePhoto{grid-column:1/-1;margin:0}
+ .legend{display:block;padding:8px 12px}
+ .legend h3{font-size:20px;margin:0 0 5px}
+ .legend p{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.meter{visibility:hidden}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="caps crest">
+<svg viewBox="-26 -26 52 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+<path d="M-17 6A18 18 0 1 1 16 9M-15 10Q0 27 15 10M-6-15L-2-24M0-16L4-25"/>
+<path d="M-9-6H7L-2 11M-23-1L-11 14M23-1L11 14" stroke-width="3.5"/></svg>
+<span data-zh="灰线铁路">Grey Line</span>
+</div>
+<div class="caps rail"><i></i><span data-zh="末班列车">Last departure</span><i></i></div>
+<nav class="lang" aria-label="Language"><a id="english" href="#en" lang="en">EN</a> / <a id="chinese" href="#zh" lang="zh-Hans">中文</a></nav>
+</header>
+<section class="hero">
+<div class="portrait"><img src="Gravefare-Window/Seven.jpg" alt=""></div>
+<div class="copy">
+<div class="caps eyebrow" data-zh="冥票　/　守隙战团 · 七号">Spanwatch &nbsp; / &nbsp; Keeper 07</div>
+<h1>GRAVEFARE</h1>
+<p class="pitch" data-zh="车上有四十七个活人。窗外的死人还在敲。">Forty-seven living passengers.<br>The dead are knocking.</p>
+<div class="transmission">
+<button class="ticket" type="button" id="listen" aria-pressed="false">
+<span class="switch" aria-hidden="true"></span>
+<span class="type"><small data-zh="驾驶室 · 10 秒">Cab radio · 10 s</small><span id="label">Answer the call</span></span>
+<span class="stub" aria-hidden="true">47<small data-zh="在车上">Aboard</small></span>
+</button>
+<span class="meter"><i id="progress"></i></span>
+<div class="cue" aria-live="polite" aria-atomic="true"><span id="speaker"></span><span id="words"></span></div>
+</div>
+</div>
+<a class="trailer" data-film href="Gravefare-Tickets/index.html"><small data-zh="两关实机 · 29 秒">Action short · 29 s</small><strong data-zh="▶　请出示车票">▶ &nbsp; Tickets, Please</strong></a>
+</section>
+<a data-film class="service" href="Gravefare-Service/index.html">
+<span class="still" aria-hidden="true"><img src="Gravefare-Service/Platform.jpg" alt=""><i></i></span>
+<div class="journey">
+<small data-zh="钟楼　→　铸造厂">Belfry　→　Foundry</small>
+<h2 data-zh="夜班列车">Night Service</h2>
+<p><span data-zh="前两章脚本演示">Chapters 1–2 · Scripted play</span><span data-zh="中英字幕">English &amp; Chinese subtitles</span></p>
+</div>
+<span class="watch"><time datetime="PT@@SERVICE_SECONDS@@S">@@SERVICE_TIME@@</time><small data-zh="观看前两章 ↗">Watch run ↗</small></span>
+</a>
+<section class="board">
+<div><h2 data-zh="登车前，先敲响钟。">Ring the bell. Bring them home.</h2>
+<p class="note" data-zh="五章离线试玩 · 单人第一人称射击 · 英语配音">Five chapters offline &nbsp; · &nbsp; Single-player FPS &nbsp; · &nbsp; English voices</p></div>
+<div class="actions">
+<a href="Gravefare-macOS-arm64.zip" download><span data-zh="Mac 版">Mac · Apple Silicon</span> <b>↓</b></a>
+<a href="Gravefare-Web.zip" download><span data-zh="网页版">Web</span> <b>↓</b></a>
+</div>
+<ol class="route">
+<li><b>01</b><strong data-zh="钟楼">Belfry</strong><span data-zh="升起断桥，敲响钟。">Raise the bridge and ring the bell.</span></li>
+<li><b>02</b><strong data-zh="铸造厂">Foundry</strong><span data-zh="关闭两座阀门。">Shut both valves in either order.</span></li>
+<li><b>03</b><strong data-zh="邮运站场">Mail Yard</strong><span data-zh="护送寄给亡者的信。">Escort a cart of letters to the dead.</span></li>
+<li><b>04</b><strong data-zh="档案馆">The Registry</strong><span data-zh="把声音带上升降机。">Take the voices up the freight lift.</span></li>
+<li><b>05</b><strong data-zh="破晓">First Light</strong><span data-zh="放下吊桥，登上后车厢。">Lower the bridge and board the last car.</span></li>
+</ol>
+<p class="preview" data-zh="到达熔炉后，点「继续离线演示」。本地试玩不会扣费，也不会解锁 GameWave 正式版。">At the furnace, choose Continue preview. This local copy has no charges and grants no GameWave unlock.</p>
+<details>
+<summary data-zh="如何启动和操作">How to play</summary>
+<p data-zh="苹果芯片 Mac 请解压后打开 Gravefare.app。此本地版本未经苹果公证。想用中文字幕，请从同一文件夹打开 Chinese Subtitles.command。">On Apple Silicon, extract the Mac archive and open Gravefare.app. This local build has no Apple notarization. For Chinese text, open Chinese Subtitles.command in the same folder.</p>
+<p data-zh="网页版请先完整解压。在 Mac 上打开 Play Web.command，或在解压后的目录运行 python3 web_launcher.py。游玩时请保持终端开启。">Extract the Web archive. On a Mac, open Play Web.command. You can also run python3 web_launcher.py from the extracted folder. Leave the terminal open while playing.</p>
+<p data-zh="触屏操作时，左手移动，右手滑动瞄准。靠近虚弱的敌人，松开开火键，再点一次即可处决。">On touchscreens, move with your left thumb and swipe with your right to aim. Approach a staggered enemy, release Fire and tap again to execute.</p>
+<p data-zh="切换键会显示下一把武器。只有狙击枪能开镜。弹匣打空时，有备用弹药就会自动换弹。">The switch button shows the next weapon. Only the sniper has a scope. An empty magazine reloads automatically if you have spare rounds.</p>
+<p data-zh="点击屏幕上方的目标栏查看任务日志。想从熔炉继续，回到菜单选择铸造厂，两座阀门会保持关闭。">Tap the objective at the top of the screen to check your mission log. To resume at the furnace, pick Foundry from the menu. Both valves will stay closed.</p>
+</details>
+</section>
+<div class="head"><h2 data-zh="沿着灰线">Along the Grey Line</h2><i></i></div>
+<section class="grid">
+<a data-film href="Gravefare-Tickets/index.html">
+<img width="844" src="Gravefare-Tickets/Belfry-Full.png" alt="">
+<small class="kicker" data-zh="01　实机战斗 · 29 秒">01　Combat · 29 s</small>
+<h3 data-zh="请出示车票">Tickets, Please</h3>
+<p data-zh="钟楼的桥断了。从维修通道杀过去，守住通往铸造厂的路。">The bridge is out. Fight through the service gallery and clear a way to the foundry.</p>
+</a>
+<a data-film href="Gravefare-Window/index.html">
+<img width="1280" src="Gravefare-Tickets/Seven.jpg" alt="">
+<small class="kicker" data-zh="02　剧情短片 · 48 秒">02　Story · 48 s</small>
+<h3 data-zh="靠窗的座位">A Window Seat</h3>
+<p data-zh="七号命令列车发车，不必等他。一个孩子却挪开了自己的背包。">Seven orders the train to leave without him. A child moves a bag off the seat beside them.</p>
+</a>
+<a data-film href="Gravefare-Turnstile/index.html">
+<img width="1280" src="Gravefare-Turnstile/Seven.jpg" alt="">
+<small class="kicker" data-zh="03　逐帧回放 · 含闪光">03　Frame by frame · Flashes</small>
+<h3 data-zh="七号检票口">Turnstile</h3>
+<p data-zh="跟着七号的手，看他从换弹切到处决。暂停在任意一帧，切换到铸造厂的减弱版。">Follow Seven’s hand from reload to execution. Pause on any frame to compare the two Foundry effects settings.</p>
+</a>
+<a href="Gravefare-Film/index.html">
+<img width="844" src="Gravefare-Tickets/Foundry-Full.png" alt="">
+<small class="kicker" data-zh="04　放映室 · 英语">04　Screening room</small>
+<h3 data-zh="灰线末班车">Last Train on the Grey Line</h3>
+<p data-zh="观看首支引擎短片，收听前两章的三十句电台对白，对比打击音效。">Watch the original short, hear thirty radio lines from the first two chapters and compare impact sounds.</p>
+</a>
+</section>
+<section aria-labelledby="photos">
+<div class="head gallery-heading"><h2 id="photos" data-zh="游戏截图">Engine stills</h2><i></i><small>JPG · 1280 × 720</small></div>
+<div class="prints">
+<a class="print" href="Gravefare-Service/Seven.jpg" data-caption="Seven calls the driver from the rain-soaked bridge." data-cn="大雨中，七号站在桥上呼叫司机。">
+<span class="negative"><img width="1280" height="720" src="Gravefare-Service/Seven.jpg" alt=""></span>
+<span class="number"><b>01</b><span data-zh="七号">Seven</span></span>
+</a>
+<a class="print" href="Gravefare-Service/South-Bank.jpg" data-caption="Seven stays behind to guard the south bank." data-cn="车站大钟下，七号独自留下守住南岸。">
+<span class="negative"><img width="1280" height="720" src="Gravefare-Service/South-Bank.jpg" alt=""></span>
+<span class="number"><b>02</b><span data-zh="南岸">South bank</span></span>
+</a>
+<a class="print" href="Gravefare-Service/Belfry.jpg" data-caption="Three creatures block the path on the far bank." data-cn="对岸的路被三只怪物堵住了。">
+<span class="negative"><img width="1280" height="720" src="Gravefare-Service/Belfry.jpg" alt=""></span>
+<span class="number"><b>03</b><span data-zh="钟楼">Belfry</span></span>
+</a>
+<a class="print" href="Gravefare-Service/Foundry.jpg" data-caption="From the gantry, Seven spots the route to the pump room." data-cn="七号从栈桥上看见了通往泵房的路。">
+<span class="negative"><img width="1280" height="720" src="Gravefare-Service/Foundry.jpg" alt=""></span>
+<span class="number"><b>04</b><span data-zh="铸造厂">Foundry</span></span>
+</a>
+<a class="print" href="Gravefare-Service/Valve.jpg" data-caption="The low valve has barely turned when the claws close in." data-cn="低位阀刚刚转动，利爪已经逼近。">
+<span class="negative"><img width="1280" height="720" src="Gravefare-Service/Valve.jpg" alt=""></span>
+<span class="number"><b>05</b><span data-zh="低位阀">Low valve</span></span>
+</a>
+<a class="print" href="Gravefare-Service/Seat.jpg" data-caption="Seven holds a brass ticket stamped 48." data-cn="末班车里，七号握着那张四十八号黄铜车票。">
+<span class="negative sealed"><svg aria-hidden="true" viewBox="0 0 36 30" stroke="currentColor" fill="none" stroke-width="2"><path d="M4 3L32 27M5 10L2 15Q11 26 22 23M12 7Q24 3 34 15L29 20M14 12A5 5 0 0 0 22 18"/></svg><small data-zh="涉及剧透">Spoiler</small></span>
+<span class="number"><b>06</b><span data-zh="结局">Ending</span></span>
+</a>
+</div>
+</section>
+<footer class="end"><span data-zh="冥票　/　钟楼 — 破晓">Gravefare　/　Belfry — First Light</span><a data-zh="返回站台 ↑" href="#" id="top">Back to platform ↑</a></footer>
+</main>
+<dialog id="viewer" aria-labelledby="photoTitle" aria-describedby="photoCaption">
+<div class="photo-tools">
+<button type="button" id="backward" aria-label="Previous image">←</button>
+<span id="serial"></span>
+<button type="button" id="forward" aria-label="Next image">→</button>
+<a id="savePhoto" download><b aria-hidden="true">↓</b><span data-zh="保存 JPG">Save JPG</span></a>
+<button type="button" id="closePhoto" autofocus><b aria-hidden="true">×</b><span data-zh="关闭">Close</span></button>
+</div>
+<div class="picture">
+<img id="photograph" alt="" hidden>
+<button type="button" id="reveal" data-zh="查看结局截图" hidden>Reveal ending</button>
+</div>
+<div class="legend" aria-live="polite" aria-atomic="true"><h3 id="photoTitle"></h3><p id="photoCaption"></p></div>
+</dialog>
+<audio id="radio" preload="metadata" src="data:audio/wav;base64,@@RADIO@@"></audio>
+<script type="application/json" id="jpegData">@@JPEG_DATA@@</script>
+<script>
+const el=id=>document.getElementById(id)
+const channel=el('radio'),ticket=el('listen')
+const board=[
+ [0,'Glass','Two knocks on the carriage window.','车窗','有人敲了两下车窗。'],
+ [1.8,'Xu Lan','Forty-seven aboard. The dead want a seat.','许岚','车上有四十七个活人。死人也想要个座位。'],
+ [5.23,'Seven',"Spanwatch Seven. Tell them we're full. Leave on the bell.",'七号','守隙七号。告诉它们，满座了。听见钟声就发车。'],
+ [9.22,'Cab','The brass catch clicks shut.','驾驶室','黄铜卡扣咔哒一声合上了。']
+]
+let zh=false,beat=-2,blocked=false
+const labels=[...document.querySelectorAll('[data-zh]')].map(node=>[node,node.innerHTML])
+const choose=(en,cn)=>zh?cn:en
+function paint(){
+ const active=!channel.paused,at=channel.currentTime
+ const state=blocked?-3:channel.ended?-2:!active&&at===0?-1:board.reduce((k,s,i)=>at>=s[0]?i:k,0)
+ const key=String(state)+zh+active
+ if(beat!==key){
+  beat=key
+  ticket.classList.toggle('playing',active)
+  ticket.setAttribute('aria-pressed',String(active))
+  el('label').textContent=active?choose('Pause radio','暂停收听'):channel.ended?choose('Play it again','再听一次'):at>0?choose('Resume radio','继续收听'):choose('Answer the call','接通电台')
+  let pair=state===-3?['Grey Line',choose('Audio unavailable. Try the action short.','电台无法播放，请打开战斗短片。')]:
+    state===-2?[choose('Belfry','钟楼'),choose('The line goes quiet.','无线电静了下来。')]:
+    state===-1?[choose('Incoming','来电'),choose('The driver is calling from the last train.','末班车司机正在呼叫。')]:
+    board[state].slice(zh?3:1,zh?5:3)
+  el('speaker').textContent=pair[0]
+  el('words').textContent=pair[1]
+ }
+ el('progress').style.transform='scaleX('+at/(channel.duration||9.92)+')'
+}
+// Regular JPEG links remain available when a browser has no modal dialog.
+const viewer=el('viewer'),photo=el('photograph'),save=el('savePhoto')
+const prints=[...document.querySelectorAll('.print')],picture=photo.parentElement
+const jpeg=JSON.parse(el('jpegData').textContent)
+let originLink=null,frameIndex=0,covered=false,startPoint=null
+function describePhoto(){
+ el('backward').setAttribute('aria-label',choose('Previous image','上一张'))
+ el('forward').setAttribute('aria-label',choose('Next image','下一张'))
+ if(!originLink)return
+ const proof=prints[frameIndex]
+ el('photoTitle').textContent=proof.querySelector('.number span').textContent
+ el('photoCaption').textContent=covered?choose('This still reveals the ending.','这张截图会透露结局。'):choose(proof.dataset.caption,proof.dataset.cn)
+}
+function displayPhoto(index,explicit=false){
+ frameIndex=(index+prints.length)%prints.length
+ const proof=prints[frameIndex]
+ covered=proof.querySelector('.sealed')!==null&&!explicit
+ el('serial').textContent=String(frameIndex+1).padStart(2,'0')+' / '+String(prints.length).padStart(2,'0')
+ picture.classList.toggle('sealed',covered)
+ const shiftFocus=document.activeElement===save||document.activeElement===el('reveal')
+ el('reveal').hidden=!covered
+ photo.hidden=true
+ photo.removeAttribute('src')
+ if(covered){
+  save.removeAttribute('href')
+  save.setAttribute('aria-disabled','true')
+ }else{
+  photo.src=proof.href
+  save.download=proof.getAttribute('href').split('/').pop()
+  // Offline Chrome treats adjacent files as separate origins and drops download.
+  save.href=location.protocol==='file:'?'data:image/jpeg;base64,'+jpeg[save.download]:proof.href
+  save.removeAttribute('aria-disabled')
+ }
+ describePhoto()
+ if(shiftFocus)el(covered?'reveal':'closePhoto').focus()
+}
+photo.onload=()=>{if(photo.hasAttribute('src')&&!covered)photo.hidden=false}
+if(typeof viewer.showModal==='function')prints.forEach((proof,index)=>{
+ proof.setAttribute('aria-haspopup','dialog')
+ proof.addEventListener('click',e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button)return
+  e.preventDefault()
+  originLink=proof
+  displayPhoto(index,true)
+  document.documentElement.classList.add('browsing')
+  viewer.showModal()
+ })
+})
+el('backward').onclick=()=>displayPhoto(frameIndex-1)
+el('forward').onclick=()=>displayPhoto(frameIndex+1)
+el('reveal').onclick=()=>displayPhoto(frameIndex,true)
+el('closePhoto').onclick=()=>viewer.close()
+viewer.addEventListener('keydown',e=>{
+ if(e.ctrlKey||e.altKey||e.metaKey)return
+ const keys={ArrowLeft:frameIndex-1,ArrowRight:frameIndex+1,Home:0,End:prints.length-1}
+ if(Object.hasOwn(keys,e.key)){
+  e.preventDefault()
+  displayPhoto(keys[e.key])
+ }
+})
+// A second finger cancels the swipe so native pinch zoom stays available.
+picture.addEventListener('touchstart',e=>{
+ startPoint=e.touches.length===1&&!e.target.closest('button')?e.touches[0]:null
+},{passive:true})
+picture.addEventListener('touchcancel',()=>startPoint=null)
+picture.addEventListener('touchend',e=>{
+ if(!startPoint)return
+ const dx=e.changedTouches[0].clientX-startPoint.clientX,dy=e.changedTouches[0].clientY-startPoint.clientY
+ startPoint=null
+ if(Math.abs(dx)>52&&Math.abs(dx)>1.6*Math.abs(dy))displayPhoto(frameIndex+(dx>0?-1:1))
+},{passive:true})
+viewer.addEventListener('close',()=>{
+ if(viewer.open||!originLink)return
+ document.documentElement.classList.remove('browsing')
+ photo.hidden=true
+ photo.removeAttribute('src')
+ save.removeAttribute('href')
+ originLink.focus({preventScroll:true})
+ originLink=null
+ startPoint=null
+})
+function language(){
+ zh=location.hash==='#zh'
+ document.documentElement.lang=zh?'zh-Hans':'en'
+ document.title=choose('GRAVEFARE · Grey Line','冥票 · GRAVEFARE')
+ for(const [node,original] of labels){
+  if(zh)node.textContent=node.dataset.zh
+  else node.innerHTML=original
+ }
+ el(zh?'english':'chinese').removeAttribute('aria-current')
+ el(zh?'chinese':'english').setAttribute('aria-current','true')
+ for(const film of document.querySelectorAll('[data-film]'))film.setAttribute('href',film.getAttribute('href').split('#')[0]+(zh?'#zh':''))
+ describePhoto()
+ paint()
+}
+ticket.addEventListener('click',async()=>{
+ blocked=false
+ if(!channel.paused){channel.pause();return}
+ if(channel.ended)channel.currentTime=0
+ try{await channel.play()}catch(e){if(e.name!=='AbortError')blocked=true}
+ paint()
+})
+el('top').addEventListener('click',e=>{e.preventDefault();scrollTo(0,0);ticket.focus({preventScroll:true})})
+for(const e of ['playing','pause','ended','timeupdate','seeked'])channel.addEventListener(e,paint)
+addEventListener('hashchange',language)
+addEventListener('pagehide',()=>channel.pause())
+document.addEventListener('visibilitychange',()=>{if(document.hidden)channel.pause()})
+language()
+</script>
+</body>
+</html>

@@ -1,0 +1,1204 @@
+{
+  "schema": "aud05-music-manifest/1",
+  "task": "AUD-05",
+  "format": {
+    "container": "ogg",
+    "codec": "vorbis",
+    "quality": "q4",
+    "channels": 2,
+    "sample_rate": 44100,
+    "peak_dbfs": -1.0,
+    "note": "Stereo for 2D music playback; the plugin's mono rule targets positional SFX. Plugin checks run on a mono derivative (see objective_check)."
+  },
+  "bus": "Music",
+  "chapter_aliases": {
+    "3": {
+      "source_chapter": 1,
+      "note": "C3 reuses the C1 explore/combat/overclock streams as a placeholder; ids are c3_* and no new music is claimed."
+    },
+    "4": {
+      "source_chapter": 2,
+      "note": "C4 reuses the C2 explore/combat/overclock streams as a placeholder; ids are c4_* and no new music is claimed."
+    }
+  },
+  "cues": {
+    "c1_explore": {
+      "file": "res://audio/music/c1_explore.ogg",
+      "sha256": "38744f7b4b2267e9bf1945b61c6e1acd57872b3d2707f60c4d64e441b7f9c2ad",
+      "bytes": 970338,
+      "chapter": 1,
+      "layer": "explore",
+      "pairs_with": "c1_combat",
+      "replaces": "AUD-02 c1_explore (A major, gen3)",
+      "loop": true,
+      "duration_s": 64.0,
+      "samples": 2822400,
+      "key_design": "D minor",
+      "key_measured": {
+        "key": "D minor",
+        "r": 0.897,
+        "runner_up": "D major",
+        "runner_up_r": 0.65
+      },
+      "loudness_lufs": -9.6,
+      "short_term_max_lufs": -8.4,
+      "peak_dbfs": -1.23,
+      "presence_db": -21.5,
+      "suggested_volume_db": -9.4,
+      "source": {
+        "tier": "local_rearrangement",
+        "route": "rearranged c1_combat + local D-minor pad/drone/pulse",
+        "base_asset": "c1_combat",
+        "base_file": "res://audio/music/c1_combat.ogg",
+        "base_source_file": "docs/execution/AUD-05/source/original/c1_combat.ogg",
+        "base_sha256": "aea61b14bd5a340c6e9f2ca8a9baf12cbba1f826a0b852a16479aae13c05ea04",
+        "base_source_generation": {
+          "tier": "tier2_generation",
+          "route": "Stable Audio 3 (sa3/medium) via coworkLLM gateway",
+          "generation": "gen1",
+          "job_id": "job_1ac3ee9f3d58981f",
+          "model": "stable-audio-3-medium",
+          "cfg": 1.0,
+          "steps": 50,
+          "seed": 11,
+          "requested_seconds": 50.0,
+          "prompt": "aggressive industrial electronic metal game combat music, 120 BPM, D minor, instrumental, heavy distorted synth bass and down-tuned chugging guitar riffs locked to a pounding kick and snare beat with driving hi-hats, screaming sawtooth lead arpeggios, distorted digital noise bursts and glitch stutters, relentless high energy, loud punchy mix",
+          "original_audio": {
+            "path": "docs/execution/AUD-02/gen1/source/c1_combat/generation-tmociolx/attempt-1.wav",
+            "sha256": "bf48e345da3a52813ba3c20d3391133fc7fa9b5243b8ecd94c3f8f32db7c678d"
+          },
+          "recall": "recall_unusable (docs/execution/AUD-02/recall/selection.json)"
+        },
+        "synthesized_layers": [
+          "D-minor pad",
+          "D sub drone",
+          "high D-minor plucks",
+          "filtered air texture",
+          "soft beat pulse",
+          "data ticks"
+        ],
+        "rejected_attempts": [
+          {
+            "kind": "generated_material",
+            "asset_id": "c1_explore_dm",
+            "job_id": "job_f86c840a38a08564",
+            "original_sha256": "f5c6e60aa70374d221cc1cfba74c51eaf17b39bc7ae65348edcf6f2ec343435c",
+            "material_sha256": "f8236ee9289bc33327c9ae6c813ac647bd8572e77bf00860d9b2c0261ec6c38b",
+            "duration_s": 47.55,
+            "measured_key": "A minor",
+            "rejected_reason": "wrong key (A minor instead of D minor) and only 47.55 s of material"
+          },
+          {
+            "kind": "recalled_candidate",
+            "asset_id": "c1_explore_dm_v2",
+            "source_audio_id": "audio_af92a5bb3701db8c56e290da03c98b9fcc10775689598565b74c0a4cf90d5782",
+            "name": "Calm background Music",
+            "author": "Bertsz",
+            "license": "CC0-1.0",
+            "sha256": "0bdf45ef857493eb4fd0ddeb265c81448c7197dffd57085b0e254b7dbb2aa67d",
+            "duration_s": 100.13,
+            "measured_key": "G# major",
+            "rejected_reason": "wrong key/style for chapter 1 and catalog marks it not_loopable"
+          }
+        ]
+      },
+      "license": {
+        "output_license": {
+          "status": "unknown"
+        },
+        "note": "Base c1_combat is generated audio with unknown provider output terms; added pad/drone/plucks/pulse are deterministic project-local synthesis. Rejected explore candidates are listed in source.rejected_attempts."
+      },
+      "objective_check": {
+        "plugin": {
+          "ok": true,
+          "reasons": [],
+          "advisories": [],
+          "is_loop": true,
+          "channels": 1,
+          "rate": 44100,
+          "seconds": 64.0,
+          "peak": 0.891,
+          "rms_db": -14.0,
+          "noise_db": -15.9,
+          "presence_db": -22.1
+        },
+        "stereo_seam_ratio": 0.55
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run",
+      "bpm": 120.0,
+      "beats_per_bar": 4,
+      "bars": 32,
+      "loop_points": {
+        "loop_start_s": 0.0,
+        "loop_end_s": 64.0,
+        "import": "loop=true, loop_offset=0.0 (whole file)",
+        "source_window_s": [
+          8.5031,
+          72.4356
+        ],
+        "crossfade_ms": 1000.0,
+        "resample_ratio": 1.001056,
+        "grid_offset_s": 0.11023
+      },
+      "delivery_processing": {
+        "highpass_hz": 20,
+        "source_route": "rearranged c1_combat + local D-minor pad/drone/pulse",
+        "processing": {
+          "source": "c1_combat",
+          "presence_lift": {
+            "limiter_db": 5.0,
+            "high_shelf_db": 0.0,
+            "presence_before_db": -25.65
+          }
+        },
+        "objective_processing": {
+          "low_shelf": true,
+          "stem_mix": true
+        }
+      },
+      "bpm_measured_in_source": 119.8,
+      "seam_selection": {
+        "corr": 0.051,
+        "spec_db": 6.98,
+        "spec_pre_db": 7.41,
+        "level_db": 2.66,
+        "score": -1.145
+      },
+      "aud05": {
+        "key_contract": "D minor",
+        "pairs_with": "c1_combat",
+        "route": "rearranged c1_combat + local D-minor pad/drone/pulse",
+        "listening_review": "not_run",
+        "runtime_mix_review": "not_run"
+      },
+      "aud05_derivation": {
+        "route": "rearranged c1_combat + local D-minor pad/drone/pulse",
+        "base_file": "docs/execution/AUD-05/source/original/c1_explore.ogg",
+        "base_sha256": "eb5ff2b4ec1af7bb6a2601bd995023ce1b1f439ae8223f2d0fdba844b30618ca",
+        "processing": {
+          "source": "c1_combat",
+          "presence_lift": {
+            "limiter_db": 5.0,
+            "high_shelf_db": 0.0,
+            "presence_before_db": -25.65
+          }
+        }
+      }
+    },
+    "c1_combat": {
+      "file": "res://audio/music/c1_combat.ogg",
+      "sha256": "f9beb227085d0de3e86ed610a9ae64448ed6979b9e839da14a1c856265e0c63e",
+      "bytes": 400146,
+      "chapter": 1,
+      "layer": "combat",
+      "pairs_with": "c1_explore",
+      "replaces": null,
+      "loop": true,
+      "duration_s": 24.0,
+      "samples": 1058400,
+      "key_design": "D minor",
+      "key_measured": {
+        "key": "D minor",
+        "r": 0.702,
+        "runner_up": "D major",
+        "runner_up_r": 0.679
+      },
+      "loudness_lufs": -11.0,
+      "short_term_max_lufs": -10.0,
+      "peak_dbfs": -1.23,
+      "presence_db": -23.5,
+      "suggested_volume_db": -4.0,
+      "source": {
+        "tier": "tier2_generation",
+        "route": "Stable Audio 3 (sa3/medium) via coworkLLM gateway",
+        "generation": "gen1",
+        "job_id": "job_1ac3ee9f3d58981f",
+        "model": "stable-audio-3-medium",
+        "cfg": 1.0,
+        "steps": 50,
+        "seed": 11,
+        "requested_seconds": 50.0,
+        "prompt": "aggressive industrial electronic metal game combat music, 120 BPM, D minor, instrumental, heavy distorted synth bass and down-tuned chugging guitar riffs locked to a pounding kick and snare beat with driving hi-hats, screaming sawtooth lead arpeggios, distorted digital noise bursts and glitch stutters, relentless high energy, loud punchy mix",
+        "original_audio": {
+          "path": "docs/execution/AUD-02/gen1/source/c1_combat/generation-tmociolx/attempt-1.wav",
+          "sha256": "bf48e345da3a52813ba3c20d3391133fc7fa9b5243b8ecd94c3f8f32db7c678d"
+        },
+        "recall": "recall_unusable (docs/execution/AUD-02/recall/selection.json)"
+      },
+      "license": {
+        "output_license": {
+          "status": "unknown"
+        },
+        "note": "Generated audio; provider output terms not stated (status unknown). Check before commercial release."
+      },
+      "objective_check": {
+        "plugin": {
+          "ok": true,
+          "reasons": [],
+          "advisories": [],
+          "is_loop": true,
+          "channels": 1,
+          "rate": 44100,
+          "seconds": 24.0,
+          "peak": 0.891,
+          "rms_db": -14.9,
+          "noise_db": -14.5,
+          "presence_db": -22.9
+        },
+        "stereo_seam_ratio": 0.4
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run",
+      "bpm": 120.0,
+      "beats_per_bar": 4,
+      "bars": 12,
+      "loop_points": {
+        "loop_start_s": 0.0,
+        "loop_end_s": 24.0,
+        "import": "loop=true, loop_offset=0.0 (whole file)",
+        "source_window_s": [
+          6.776,
+          30.6889
+        ],
+        "crossfade_ms": 250.0,
+        "resample_ratio": 1.003644,
+        "grid_offset_s": 0.06914
+      },
+      "delivery_processing": {
+        "highpass_hz": 20,
+        "source_route": "existing source + local low/rhythm/density stems",
+        "processing": {
+          "stem_levels": {
+            "bass": "combat",
+            "kick": "combat",
+            "hats": "combat"
+          },
+          "low_shelf_db": 0.9,
+          "presence_lift": {
+            "limiter_db": 5.0,
+            "high_shelf_db": 0.0,
+            "presence_before_db": -26.09
+          }
+        },
+        "objective_processing": {
+          "low_shelf": true,
+          "stem_mix": true
+        }
+      },
+      "bpm_measured_in_source": 119.99,
+      "seam_selection": {
+        "corr": 0.026,
+        "spec_db": 3.24,
+        "spec_pre_db": 3.42,
+        "level_db": 0.13,
+        "score": -0.416
+      },
+      "aud05": {
+        "key_contract": "D minor",
+        "pairs_with": "c1_explore",
+        "route": "existing source + local low/rhythm/density stems",
+        "listening_review": "not_run",
+        "runtime_mix_review": "not_run"
+      },
+      "aud05_derivation": {
+        "route": "existing source + local low/rhythm/density stems",
+        "base_file": "docs/execution/AUD-05/source/original/c1_combat.ogg",
+        "base_sha256": "aea61b14bd5a340c6e9f2ca8a9baf12cbba1f826a0b852a16479aae13c05ea04",
+        "processing": {
+          "stem_levels": {
+            "bass": "combat",
+            "kick": "combat",
+            "hats": "combat"
+          },
+          "low_shelf_db": 0.9,
+          "presence_lift": {
+            "limiter_db": 5.0,
+            "high_shelf_db": 0.0,
+            "presence_before_db": -26.09
+          }
+        }
+      }
+    },
+    "c1_overclock": {
+      "file": "res://audio/music/c1_overclock.ogg",
+      "sha256": "25e2399300a5917d9f0f61f6a4d73ed1eed25fd61886c679dfa561841153a98d",
+      "bytes": 207550,
+      "chapter": 1,
+      "layer": "overclock",
+      "pairs_with": null,
+      "replaces": "c1_combat",
+      "loop": true,
+      "duration_s": 12.8,
+      "samples": 564480,
+      "key_design": "D minor",
+      "key_measured": {
+        "key": "D minor",
+        "r": 0.747,
+        "runner_up": "D major",
+        "runner_up_r": 0.614
+      },
+      "loudness_lufs": -12.0,
+      "short_term_max_lufs": -11.7,
+      "peak_dbfs": -1.51,
+      "presence_db": -24.2,
+      "suggested_volume_db": -2.0,
+      "source": {
+        "tier": "tier2_generation",
+        "route": "Stable Audio 3 (sa3/medium) via coworkLLM gateway",
+        "generation": "gen3",
+        "job_id": "job_904a8f6bc5d837ae",
+        "model": "stable-audio-3-medium",
+        "cfg": 1.0,
+        "steps": 50,
+        "seed": 12,
+        "requested_seconds": 32.0,
+        "prompt": "frantic industrial techno metal, 150 BPM, D minor, instrumental, a pounding distorted four-on-the-floor kick on every beat from the very first second, snare on two and four, fast sixteenth-note hi-hats, a screaming distorted sawtooth bass riff in D minor, rapid sawtooth arpeggios, glitch stutters and bitcrushed noise bursts, maximum intensity, loud",
+        "original_audio": {
+          "path": "docs/execution/AUD-02/gen3/source/c1_overclock/generation-n4dln2k6/attempt-1.wav",
+          "sha256": "98dfeaa9001ad53137ce09d86dc3a42ac95730017592843a58d7d4b0487b65eb"
+        },
+        "recall": "recall_unusable (docs/execution/AUD-02/recall/selection.json)"
+      },
+      "license": {
+        "output_license": {
+          "status": "unknown"
+        },
+        "note": "Generated audio; provider output terms not stated (status unknown). Check before commercial release."
+      },
+      "objective_check": {
+        "plugin": {
+          "ok": true,
+          "reasons": [],
+          "advisories": [],
+          "is_loop": true,
+          "channels": 1,
+          "rate": 44100,
+          "seconds": 12.8,
+          "peak": 0.891,
+          "rms_db": -12.8,
+          "noise_db": -12.4,
+          "presence_db": -22.6
+        },
+        "stereo_seam_ratio": 0.24
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run",
+      "bpm": 150.0,
+      "beats_per_bar": 4,
+      "bars": 8,
+      "loop_points": {
+        "loop_start_s": 0.0,
+        "loop_end_s": 12.8,
+        "import": "loop=true, loop_offset=0.0 (whole file)",
+        "source_window_s": [
+          9.2111,
+          22.0111
+        ],
+        "crossfade_ms": 100.0,
+        "resample_ratio": null,
+        "grid_offset_s": 0.11143
+      },
+      "delivery_processing": {
+        "highpass_hz": 20,
+        "source_route": "existing source + local low/rhythm/density stems",
+        "processing": {
+          "stem_levels": {
+            "bass": "overclock",
+            "kick": "overclock",
+            "hats": "overclock"
+          },
+          "low_shelf_db": 2.2,
+          "presence_lift": {
+            "limiter_db": 0.0,
+            "high_shelf_db": 3.0,
+            "presence_before_db": -24.96
+          }
+        },
+        "objective_processing": {
+          "low_shelf": true,
+          "stem_mix": true
+        }
+      },
+      "bpm_measured_in_source": 149.96,
+      "seam_selection": {
+        "corr": 0.861,
+        "spec_db": 6.23,
+        "spec_pre_db": 4.43,
+        "level_db": 0.55,
+        "score": 0.087
+      },
+      "aud05": {
+        "key_contract": "D minor",
+        "pairs_with": null,
+        "route": "existing source + local low/rhythm/density stems",
+        "listening_review": "not_run",
+        "runtime_mix_review": "not_run"
+      },
+      "aud05_derivation": {
+        "route": "existing source + local low/rhythm/density stems",
+        "base_file": "docs/execution/AUD-05/source/original/c1_overclock.ogg",
+        "base_sha256": "6239683d49d8a733d9fbd0fcd06d0c502b2f3e81e73496349a16bbfc953511ee",
+        "processing": {
+          "stem_levels": {
+            "bass": "overclock",
+            "kick": "overclock",
+            "hats": "overclock"
+          },
+          "low_shelf_db": 2.2,
+          "presence_lift": {
+            "limiter_db": 0.0,
+            "high_shelf_db": 3.0,
+            "presence_before_db": -24.96
+          }
+        }
+      }
+    },
+    "c2_explore": {
+      "file": "res://audio/music/c2_explore.ogg",
+      "sha256": "804623a13c23b43b7b5415d607729994f917ebe7a8b47c04265aeff05348da1c",
+      "bytes": 820767,
+      "chapter": 2,
+      "layer": "explore",
+      "pairs_with": "c2_combat",
+      "replaces": null,
+      "loop": true,
+      "duration_s": 64.0,
+      "samples": 2822400,
+      "key_design": "A minor",
+      "key_measured": {
+        "key": "A minor",
+        "r": 0.872,
+        "runner_up": "F major",
+        "runner_up_r": 0.781
+      },
+      "loudness_lufs": -13.0,
+      "short_term_max_lufs": -11.0,
+      "peak_dbfs": -0.57,
+      "presence_db": -23.2,
+      "suggested_volume_db": -6.0,
+      "source": {
+        "tier": "tier2_generation",
+        "route": "Stable Audio 3 (sa3/medium) via coworkLLM gateway",
+        "generation": "gen2",
+        "job_id": "job_e335570dba111510",
+        "model": "stable-audio-3-medium",
+        "cfg": 1.0,
+        "steps": 50,
+        "seed": 12,
+        "requested_seconds": 96.0,
+        "prompt": "retro industrial ambient game music, steady 105 BPM, A minor, instrumental, a continuous texture with no breaks and no silence, an old General MIDI electric piano and a plucked square wave lead play a slow melancholic motif in the middle register, tape saturated analog pads with wow and flutter, a mechanical relay clicking and dot matrix printer rhythm on every beat, rimshot ticks, faint dial-up modem noise and telephone dial tone samples, dusty CRT hum, eerie and lonely",
+        "original_audio": {
+          "path": "docs/execution/AUD-02/gen2/source/c2_explore/generation-r6vmyib1/attempt-1.wav",
+          "sha256": "b98f29078975247e7b150c0253e17e10c4c8a80627d1e5ede3bca64b89c4cd23"
+        },
+        "recall": "recall_unusable (docs/execution/AUD-02/recall/selection.json)"
+      },
+      "license": {
+        "output_license": {
+          "status": "unknown"
+        },
+        "note": "Generated audio; provider output terms not stated (status unknown). Check before commercial release."
+      },
+      "objective_check": {
+        "plugin": {
+          "ok": true,
+          "reasons": [],
+          "advisories": [],
+          "is_loop": true,
+          "channels": 1,
+          "rate": 44100,
+          "seconds": 64.0,
+          "peak": 0.891,
+          "rms_db": -18.7,
+          "noise_db": -17.6,
+          "presence_db": -23.5
+        },
+        "stereo_seam_ratio": 1.58
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run",
+      "bpm": 105.0,
+      "beats_per_bar": 4,
+      "bars": 28,
+      "loop_points": {
+        "loop_start_s": 0.0,
+        "loop_end_s": 64.0,
+        "import": "loop=true, loop_offset=0.0 (whole file)",
+        "source_window_s": [
+          6.8571,
+          70.8571
+        ],
+        "crossfade_ms": 1142.9,
+        "resample_ratio": 1.0,
+        "grid_offset_s": 0.03721
+      },
+      "delivery_processing": {
+        "highpass_hz": 20,
+        "presence_lift": {
+          "limiter_db": 2.0,
+          "high_shelf_db": 0.0,
+          "presence_before_db": -25.03
+        }
+      },
+      "bpm_measured_in_source": 105.0,
+      "seam_selection": {
+        "corr": 0.559,
+        "spec_db": 3.29,
+        "spec_pre_db": 4.95,
+        "level_db": 1.16,
+        "score": -0.069
+      }
+    },
+    "c2_combat": {
+      "file": "res://audio/music/c2_combat.ogg",
+      "sha256": "22bf30743c76e4df2ef1d41e31fda3e346e816696d704b6022dbe9a8a7efcfe6",
+      "bytes": 561214,
+      "chapter": 2,
+      "layer": "combat",
+      "pairs_with": "c2_explore",
+      "replaces": null,
+      "loop": true,
+      "duration_s": 36.5714,
+      "samples": 1612800,
+      "key_design": "A minor",
+      "key_measured": {
+        "key": "A minor",
+        "r": 0.692,
+        "runner_up": "F major",
+        "runner_up_r": 0.485
+      },
+      "loudness_lufs": -13.4,
+      "short_term_max_lufs": -12.8,
+      "peak_dbfs": -1.26,
+      "presence_db": -24.1,
+      "suggested_volume_db": -1.6,
+      "source": {
+        "tier": "tier2_generation",
+        "route": "Stable Audio 3 (sa3/medium) via coworkLLM gateway",
+        "generation": "gen2",
+        "job_id": "job_372fbc0d995901ae",
+        "model": "stable-audio-3-medium",
+        "cfg": 1.0,
+        "steps": 50,
+        "seed": 12,
+        "requested_seconds": 60.0,
+        "prompt": "driving retro industrial electronic combat music, strict steady 105 BPM, A minor, instrumental, a hard mechanical drum machine beat with a four-on-the-floor kick, clanking metal percussion and a snare on two and four, a gritty overdriven analog bass sequence on eighth notes in A minor, harsh old MIDI brass and square wave lead stabs, tape saturated distortion, dial-up modem screeches and data noise bursts, aggressive and relentless",
+        "original_audio": {
+          "path": "docs/execution/AUD-02/gen2/source/c2_combat/generation-v886jj9f/attempt-1.wav",
+          "sha256": "d9d6c636dee514b73e66bbc56bebd5aa6c70dc3a061d38b6c14b7456d730617f"
+        },
+        "recall": "recall_unusable (docs/execution/AUD-02/recall/selection.json)"
+      },
+      "license": {
+        "output_license": {
+          "status": "unknown"
+        },
+        "note": "Generated audio; provider output terms not stated (status unknown). Check before commercial release."
+      },
+      "objective_check": {
+        "plugin": {
+          "ok": true,
+          "reasons": [],
+          "advisories": [],
+          "is_loop": true,
+          "channels": 1,
+          "rate": 44100,
+          "seconds": 36.571,
+          "peak": 0.891,
+          "rms_db": -17.1,
+          "noise_db": -16.0,
+          "presence_db": -23.2
+        },
+        "stereo_seam_ratio": 0.33
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run",
+      "bpm": 105.0,
+      "beats_per_bar": 4,
+      "bars": 16,
+      "loop_points": {
+        "loop_start_s": 0.0,
+        "loop_end_s": 36.5714,
+        "import": "loop=true, loop_offset=0.0 (whole file)",
+        "source_window_s": [
+          11.44,
+          48.011
+        ],
+        "crossfade_ms": 285.7,
+        "resample_ratio": 1.000011,
+        "grid_offset_s": 0.02576
+      },
+      "delivery_processing": {
+        "highpass_hz": 20,
+        "source_route": "existing source + local low/rhythm/density stems",
+        "processing": {
+          "stem_levels": {
+            "bass": "combat",
+            "kick": "combat",
+            "hats": "combat"
+          },
+          "low_shelf_db": 0.9,
+          "presence_lift": {
+            "limiter_db": 4.0,
+            "high_shelf_db": 1.5,
+            "presence_before_db": -26.72
+          }
+        },
+        "objective_processing": {
+          "low_shelf": true,
+          "stem_mix": true
+        }
+      },
+      "bpm_measured_in_source": 105.08,
+      "seam_selection": {
+        "corr": 0.665,
+        "spec_db": 3.6,
+        "spec_pre_db": 5.78,
+        "level_db": 0.29,
+        "score": 0.059
+      },
+      "aud05": {
+        "key_contract": "A minor",
+        "pairs_with": "c2_explore",
+        "route": "existing source + local low/rhythm/density stems",
+        "listening_review": "not_run",
+        "runtime_mix_review": "not_run"
+      },
+      "aud05_derivation": {
+        "route": "existing source + local low/rhythm/density stems",
+        "base_file": "docs/execution/AUD-05/source/original/c2_combat.ogg",
+        "base_sha256": "290cce3b066fa8f3098dd86f70141306f117c43f7137a8e68ac39c825c4dca86",
+        "processing": {
+          "stem_levels": {
+            "bass": "combat",
+            "kick": "combat",
+            "hats": "combat"
+          },
+          "low_shelf_db": 0.9,
+          "presence_lift": {
+            "limiter_db": 4.0,
+            "high_shelf_db": 1.5,
+            "presence_before_db": -26.72
+          }
+        }
+      }
+    },
+    "c2_overclock": {
+      "file": "res://audio/music/c2_overclock.ogg",
+      "sha256": "e3823e78b1ec35289f048158b9befab9ca249727183af55e45453f9b2c493840",
+      "bytes": 209516,
+      "chapter": 2,
+      "layer": "overclock",
+      "pairs_with": null,
+      "replaces": "AUD-02 c2_overclock (D minor, gen1)",
+      "loop": true,
+      "duration_s": 13.7143,
+      "samples": 604800,
+      "key_design": "A minor",
+      "key_measured": {
+        "key": "A minor",
+        "r": 0.617,
+        "runner_up": "D minor",
+        "runner_up_r": 0.522
+      },
+      "loudness_lufs": -11.3,
+      "short_term_max_lufs": -11.0,
+      "peak_dbfs": -0.69,
+      "presence_db": -22.2,
+      "suggested_volume_db": -2.7,
+      "source": {
+        "tier": "local_rearrangement",
+        "route": "atempo-stretched A-minor c2_combat + overclock bass/drums",
+        "base_asset": "c2_combat",
+        "base_file": "res://audio/music/c2_combat.ogg",
+        "base_sha256": "22bf30743c76e4df2ef1d41e31fda3e346e816696d704b6022dbe9a8a7efcfe6",
+        "base_source_generation": {
+          "tier": "tier2_generation",
+          "route": "Stable Audio 3 (sa3/medium) via coworkLLM gateway",
+          "generation": "gen2",
+          "job_id": "job_372fbc0d995901ae",
+          "model": "stable-audio-3-medium",
+          "cfg": 1.0,
+          "steps": 50,
+          "seed": 12,
+          "requested_seconds": 60.0,
+          "prompt": "driving retro industrial electronic combat music, strict steady 105 BPM, A minor, instrumental, a hard mechanical drum machine beat with a four-on-the-floor kick, clanking metal percussion and a snare on two and four, a gritty overdriven analog bass sequence on eighth notes in A minor, harsh old MIDI brass and square wave lead stabs, tape saturated distortion, dial-up modem screeches and data noise bursts, aggressive and relentless",
+          "original_audio": {
+            "path": "docs/execution/AUD-02/gen2/source/c2_combat/generation-v886jj9f/attempt-1.wav",
+            "sha256": "d9d6c636dee514b73e66bbc56bebd5aa6c70dc3a061d38b6c14b7456d730617f"
+          },
+          "recall": "recall_unusable (docs/execution/AUD-02/recall/selection.json)"
+        },
+        "time_stretch": "atempo=1.333333"
+      },
+      "license": {
+        "output_license": {
+          "status": "unknown"
+        },
+        "note": "Derived from the generated c2_combat base (unknown provider output terms) with deterministic project-local overclock stems; no whole-track pitch shift."
+      },
+      "objective_check": {
+        "plugin": {
+          "ok": true,
+          "reasons": [],
+          "advisories": [],
+          "is_loop": true,
+          "channels": 1,
+          "rate": 44100,
+          "seconds": 13.714,
+          "peak": 0.891,
+          "rms_db": -15.1,
+          "noise_db": -15.2,
+          "presence_db": -22.7
+        },
+        "stereo_seam_ratio": 0.29
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run",
+      "bpm": 140.0,
+      "beats_per_bar": 4,
+      "bars": 8,
+      "loop_points": {
+        "loop_start_s": 0.0,
+        "loop_end_s": 13.7143,
+        "import": "loop=true, loop_offset=0.0 (whole file)",
+        "source_window_s": [
+          13.1251,
+          26.8394
+        ],
+        "crossfade_ms": 107.1,
+        "resample_ratio": 1.0,
+        "grid_offset_s": 0.07424
+      },
+      "delivery_processing": {
+        "highpass_hz": 20,
+        "source_route": "atempo-stretched A-minor c2_combat + overclock bass/drums",
+        "processing": {
+          "source": "c2_combat",
+          "time_stretch": "atempo=1.333333",
+          "source_bpm": 105.0,
+          "target_bpm": 140.0,
+          "source_bars_used": 8,
+          "target_bars": 8,
+          "grid_offset_s": 0.01932,
+          "presence_lift": {
+            "limiter_db": 3.0,
+            "high_shelf_db": 0.0,
+            "presence_before_db": -25.08
+          }
+        },
+        "objective_processing": {
+          "low_shelf": true,
+          "stem_mix": true
+        }
+      },
+      "bpm_measured_in_source": 139.92,
+      "seam_selection": {
+        "corr": 0.798,
+        "spec_db": 1.15,
+        "spec_pre_db": 1.26,
+        "level_db": 0.41,
+        "score": 0.602
+      },
+      "aud05": {
+        "key_contract": "A minor",
+        "pairs_with": null,
+        "route": "atempo-stretched A-minor c2_combat + overclock bass/drums",
+        "listening_review": "not_run",
+        "runtime_mix_review": "not_run"
+      },
+      "aud05_derivation": {
+        "route": "atempo-stretched A-minor c2_combat + overclock bass/drums",
+        "base_file": "res://audio/music/c2_combat.ogg",
+        "base_sha256": "22bf30743c76e4df2ef1d41e31fda3e346e816696d704b6022dbe9a8a7efcfe6",
+        "processing": {
+          "source": "c2_combat",
+          "time_stretch": "atempo=1.333333",
+          "source_bpm": 105.0,
+          "target_bpm": 140.0,
+          "source_bars_used": 8,
+          "target_bars": 8,
+          "grid_offset_s": 0.01932,
+          "presence_lift": {
+            "limiter_db": 3.0,
+            "high_shelf_db": 0.0,
+            "presence_before_db": -25.08
+          }
+        }
+      }
+    },
+    "menu": {
+      "file": "res://audio/music/menu.ogg",
+      "sha256": "5b99da41d30aa7b46b7be780657fcc689fe96775897e52a62d5ca12690a22c32",
+      "bytes": 451519,
+      "chapter": null,
+      "layer": "menu",
+      "pairs_with": null,
+      "replaces": null,
+      "loop": true,
+      "duration_s": 30.0,
+      "samples": 1323000,
+      "key_design": "D minor",
+      "key_measured": {
+        "key": "G major",
+        "r": 0.829,
+        "runner_up": "C major",
+        "runner_up_r": 0.772
+      },
+      "loudness_lufs": -9.3,
+      "short_term_max_lufs": -8.1,
+      "peak_dbfs": -0.11,
+      "presence_db": -22.6,
+      "suggested_volume_db": -8.7,
+      "source": {
+        "tier": "tier2_generation",
+        "route": "Stable Audio 3 (sa3/medium) via coworkLLM gateway",
+        "generation": "gen4",
+        "job_id": "job_c09687def67cd5c1",
+        "model": "stable-audio-3-medium",
+        "cfg": 1.0,
+        "steps": 50,
+        "seed": 12,
+        "requested_seconds": 56.0,
+        "prompt": "cold dark synthwave main menu loop, 96 BPM, D minor, instrumental, one constant groove from start to finish with no intro, no build and no breakdown, a pulsing mid-register sawtooth bass sequence on eighth notes, icy analog pad chords repeating every four bars, a glassy bell lead playing the same sparse four-bar melody again and again, a steady electronic kick on every beat and claps on two and four, subtle glitch accents, mysterious cyberpunk mood, clean wide mix",
+        "original_audio": {
+          "path": "docs/execution/AUD-02/gen4/source/menu/generation-39en_5jt/attempt-1.wav",
+          "sha256": "7d7f84833890537e7bd3eb09da4d84fff67662b0480a5993fff5d3f595070acd"
+        },
+        "recall": "recall_unusable (docs/execution/AUD-02/recall/selection.json)"
+      },
+      "license": {
+        "output_license": {
+          "status": "unknown"
+        },
+        "note": "Generated audio; provider output terms not stated (status unknown). Check before commercial release."
+      },
+      "objective_check": {
+        "plugin": {
+          "ok": true,
+          "reasons": [],
+          "advisories": [],
+          "is_loop": true,
+          "channels": 1,
+          "rate": 44100,
+          "seconds": 30.0,
+          "peak": 0.891,
+          "rms_db": -12.9,
+          "noise_db": -13.4,
+          "presence_db": -23.3
+        },
+        "stereo_seam_ratio": 2.47
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run",
+      "bpm": 96.0,
+      "beats_per_bar": 4,
+      "bars": 12,
+      "loop_points": {
+        "loop_start_s": 0.0,
+        "loop_end_s": 30.0,
+        "import": "loop=true, loop_offset=0.0 (whole file)",
+        "source_window_s": [
+          10.6341,
+          40.634
+        ],
+        "crossfade_ms": 625.0,
+        "resample_ratio": 1.000003,
+        "grid_offset_s": 0.02068
+      },
+      "delivery_processing": {
+        "highpass_hz": 20,
+        "presence_lift": {
+          "limiter_db": 4.0,
+          "high_shelf_db": 0.0,
+          "presence_before_db": -25.91
+        }
+      },
+      "bpm_measured_in_source": 95.9904,
+      "seam_selection": {
+        "corr": 0.72,
+        "spec_db": 4.81,
+        "spec_pre_db": 5.32,
+        "level_db": 0.08,
+        "score": 0.061
+      }
+    },
+    "victory": {
+      "file": "res://audio/music/victory.ogg",
+      "sha256": "e18a3b1bc6e532e9ee4b53200eb7eeb97c5de35b0386774328335bd7f52526cd",
+      "bytes": 111356,
+      "chapter": null,
+      "layer": "victory_stinger",
+      "pairs_with": null,
+      "replaces": null,
+      "loop": false,
+      "duration_s": 7.5,
+      "samples": 330750,
+      "key_design": null,
+      "key_measured": {
+        "key": "G major",
+        "r": 0.902,
+        "runner_up": "G minor",
+        "runner_up_r": 0.643
+      },
+      "loudness_lufs": -9.5,
+      "short_term_max_lufs": -7.6,
+      "peak_dbfs": -0.49,
+      "presence_db": -23.8,
+      "suggested_volume_db": -5.5,
+      "source": {
+        "tier": "tier2_generation",
+        "route": "Stable Audio 3 (sa3/medium) via coworkLLM gateway",
+        "generation": "gen1",
+        "job_id": "job_5ea602b76d87874a",
+        "model": "stable-audio-3-medium",
+        "cfg": 1.0,
+        "steps": 50,
+        "seed": 11,
+        "requested_seconds": 9.0,
+        "prompt": "short triumphant cyberpunk victory stinger, punchy synth brass fanfare rising into a bright resolved major chord with a big electronic drum hit and cymbal swell, then a ringing tail that fades out, instrumental",
+        "original_audio": {
+          "path": "docs/execution/AUD-02/gen1/source/victory/generation-9gwsjot8/attempt-1.wav",
+          "sha256": "6005072e077227b46f5548ff8bef70823b7e2f12495855c2efc45bc32f83cb53"
+        },
+        "recall": "recall_unusable (docs/execution/AUD-02/recall/selection.json)"
+      },
+      "license": {
+        "output_license": {
+          "status": "unknown"
+        },
+        "note": "Generated audio; provider output terms not stated (status unknown). Check before commercial release."
+      },
+      "objective_check": {
+        "plugin": {
+          "ok": true,
+          "reasons": [],
+          "advisories": [],
+          "is_loop": false,
+          "channels": 1,
+          "rate": 44100,
+          "seconds": 7.5,
+          "peak": 0.758,
+          "rms_db": -15.9,
+          "noise_db": -46.4,
+          "presence_db": -15.2
+        },
+        "stereo_seam_ratio": null
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run",
+      "trim_end_s": 7.5,
+      "fade_out_s": 0.9,
+      "duration_window_s": [
+        5.0,
+        8.0
+      ]
+    },
+    "death": {
+      "file": "res://audio/music/death.ogg",
+      "sha256": "ede18242e37195a7fbd4e08af8ef02f86ea1d667e163b45c115a512d9951c743",
+      "bytes": 66714,
+      "chapter": null,
+      "layer": "death_stinger",
+      "pairs_with": null,
+      "replaces": null,
+      "loop": false,
+      "duration_s": 4.8,
+      "samples": 211680,
+      "key_design": null,
+      "key_measured": {
+        "key": "C major",
+        "r": 0.655,
+        "runner_up": "A minor",
+        "runner_up_r": 0.636
+      },
+      "loudness_lufs": -10.6,
+      "short_term_max_lufs": -9.7,
+      "peak_dbfs": -1.11,
+      "presence_db": -23.5,
+      "suggested_volume_db": -5.4,
+      "source": {
+        "tier": "tier2_generation",
+        "route": "Stable Audio 3 (sa3/medium) via coworkLLM gateway",
+        "generation": "gen1",
+        "job_id": "job_efc4336ba4354931",
+        "model": "stable-audio-3-medium",
+        "cfg": 1.0,
+        "steps": 50,
+        "seed": 11,
+        "requested_seconds": 6.0,
+        "prompt": "short game over stinger, a detuned synth chord falling steeply in pitch, digital glitch stutter and bitcrushed breakdown, tape stop slowdown, ending in a dark low drone that fades to silence, instrumental",
+        "original_audio": {
+          "path": "docs/execution/AUD-02/gen1/source/death/generation-yx_9te4b/attempt-1.wav",
+          "sha256": "297e366e0e2f80e88074fe0aaf6ca079966d184aa31529b760e9e09cf62d1449"
+        },
+        "recall": "recall_unusable (docs/execution/AUD-02/recall/selection.json)"
+      },
+      "license": {
+        "output_license": {
+          "status": "unknown"
+        },
+        "note": "Generated audio; provider output terms not stated (status unknown). Check before commercial release."
+      },
+      "objective_check": {
+        "plugin": {
+          "ok": true,
+          "reasons": [],
+          "advisories": [
+            "tail sits at -31 dBFS; may be a musical tail rather than noise"
+          ],
+          "is_loop": false,
+          "channels": 1,
+          "rate": 44100,
+          "seconds": 4.8,
+          "peak": 0.855,
+          "rms_db": -15.8,
+          "noise_db": -30.6,
+          "presence_db": -13.3
+        },
+        "stereo_seam_ratio": null
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run",
+      "trim_end_s": 4.8,
+      "fade_out_s": 0.9,
+      "duration_window_s": [
+        3.0,
+        5.0
+      ]
+    }
+  },
+  "aud05": {
+    "goal": "D-minor chapter-1 explore/combat pair, more aggressive combat/overclock, music ducking",
+    "selected_explore_route": "rearranged existing c1_combat instead of a fourth generated cue",
+    "rejected_explore_attempts": [
+      {
+        "kind": "generated_material",
+        "asset_id": "c1_explore_dm",
+        "job_id": "job_f86c840a38a08564",
+        "original_sha256": "f5c6e60aa70374d221cc1cfba74c51eaf17b39bc7ae65348edcf6f2ec343435c",
+        "material_sha256": "f8236ee9289bc33327c9ae6c813ac647bd8572e77bf00860d9b2c0261ec6c38b",
+        "duration_s": 47.55,
+        "measured_key": "A minor",
+        "rejected_reason": "wrong key (A minor instead of D minor) and only 47.55 s of material"
+      },
+      {
+        "kind": "recalled_candidate",
+        "asset_id": "c1_explore_dm_v2",
+        "source_audio_id": "audio_af92a5bb3701db8c56e290da03c98b9fcc10775689598565b74c0a4cf90d5782",
+        "name": "Calm background Music",
+        "author": "Bertsz",
+        "license": "CC0-1.0",
+        "sha256": "0bdf45ef857493eb4fd0ddeb265c81448c7197dffd57085b0e254b7dbb2aa67d",
+        "duration_s": 100.13,
+        "measured_key": "G# major",
+        "rejected_reason": "wrong key/style for chapter 1 and catalog marks it not_loopable"
+      }
+    ],
+    "listening_review": "not_run",
+    "runtime_mix_review": "not_run"
+  },
+  "v2_cues": {
+    "v2_explore": {
+      "file": "res://audio/v2/music/v2_explore.ogg",
+      "sha256": "6d8a0c5b6c0b5c9e383ed6ee2ec0f8815594816891e46e7e0097e4923aeb5aca",
+      "bytes": 483211,
+      "layer": "explore",
+      "loop": true,
+      "bpm": 90,
+      "beats_per_bar": 4,
+      "beat_count": 80,
+      "key": "D minor",
+      "duration_s": 53.333,
+      "channels": 1,
+      "codec": "vorbis q4",
+      "suggested_volume_db": -6.4,
+      "loop_cut": "53.333 s cut (20 bars at 90 BPM) from a 64 s generation, 300 ms crossfade",
+      "source": {
+        "tier": "tier2_generated",
+        "recall_result": "recall: lofi jazz organ loop (wrong style)",
+        "generator": "stable-audio-3-medium (cfg 1 / 50 steps)",
+        "license": "generated (provider output terms; see docs/execution/D40-AUDIO/evidence)"
+      },
+      "pairs_with": "v2_combat",
+      "listening_review": "not_run",
+      "runtime_check": "not_run"
+    },
+    "v2_combat": {
+      "file": "res://audio/v2/music/v2_combat.ogg",
+      "sha256": "60e05a506710277450c4ce7a677c80b7606e01b26902c8e6c6a577257d735dc7",
+      "bytes": 392817,
+      "layer": "combat",
+      "loop": true,
+      "bpm": 90,
+      "beats_per_bar": 4,
+      "beat_count": 64,
+      "key": "D minor",
+      "duration_s": 42.667,
+      "channels": 1,
+      "codec": "vorbis q4",
+      "suggested_volume_db": -2.7,
+      "loop_cut": "42.667 s cut (16 bars at 90 BPM), 400 ms crossfade",
+      "source": {
+        "tier": "tier2_generated",
+        "recall_result": "recall: bright triumphant orchestral (wrong mood)",
+        "generator": "stable-audio-3-medium (cfg 1 / 50 steps)",
+        "license": "generated (provider output terms; see docs/execution/D40-AUDIO/evidence)"
+      },
+      "pairs_with": "v2_explore",
+      "listening_review": "not_run",
+      "runtime_check": "not_run"
+    },
+    "v2_menu": {
+      "file": "res://audio/v2/music/v2_menu.ogg",
+      "sha256": "a855b44f9d82f1a44ca5d305629a3ced27fe92fe91a0b9375b7b4dc60876376e",
+      "bytes": 376438,
+      "layer": "menu",
+      "loop": true,
+      "bpm": 80,
+      "beats_per_bar": 4,
+      "beat_count": 64,
+      "key": "C minor (measured)",
+      "duration_s": 48.0,
+      "channels": 1,
+      "codec": "vorbis q4",
+      "suggested_volume_db": 3.0,
+      "loop_cut": "48.000 s cut from the recalled 51.4 s track, 400 ms crossfade",
+      "source": {
+        "tier": "audio_library_recall",
+        "recall_result": "recall accepted: orchestral choir/brass/strings",
+        "audio_id": "audio_3a7cdd7d7b5f519bc1bcdba8bcf6f658858673b765a56c415e0869e035051bac",
+        "license": "CC0-1.0",
+        "material_sha256": "a0fe2bb1c3c932b165db5b27c150e687d12070402cee38b4dabfba64a5b2edbb"
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run"
+    },
+    "v2_witch_boss": {
+      "file": "res://audio/v2/music/v2_witch_boss.ogg",
+      "sha256": "b69553b5a80ad734a4debcee4a811abbc21613cd0bbc6480b1e909b0183255c0",
+      "bytes": 411397,
+      "layer": "boss",
+      "loop": true,
+      "bpm": 100,
+      "beats_per_bar": 4,
+      "beat_count": 80,
+      "key": "C minor (designed; measured C major/A minor, low confidence)",
+      "duration_s": 48.0,
+      "channels": 1,
+      "codec": "vorbis q4",
+      "suggested_volume_db": -1.0,
+      "loop_cut": "48.000 s cut (20 bars at 100 BPM), 400 ms crossfade",
+      "source": {
+        "tier": "tier2_generated",
+        "recall_result": "recall: hybrid action with synth and electric guitar (excluded by the brief)",
+        "generator": "stable-audio-3-medium (cfg 1 / 50 steps)",
+        "license": "generated (provider output terms; see docs/execution/D40-AUDIO/evidence)"
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run"
+    }
+  },
+  "v2_note": "D40-AUDIO: V2 levels (level id prefix v2_) use v2_explore/v2_combat; the V2 menu uses v2_menu; the witch fight replaces the combat voice with v2_witch_boss. Mono Vorbis q4. Overclock in V2 keeps the c4 (c2) overclock stream; victory/death stingers unchanged."
+}

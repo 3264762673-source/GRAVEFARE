@@ -1,0 +1,20 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://effects/occult/occult_pulse.gd" id="1_pulse"]
+[ext_resource type="Shader" path="res://effects/occult/rune_pool.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="PulseMaterial"]
+shader = ExtResource("2_shader")
+shader_parameter/tint = Color(0.44, 0.96, 0.82, 1)
+
+[sub_resource type="QuadMesh" id="PulseMesh"]
+size = Vector2(2, 2)
+
+[node name="OccultPulse" type="Node3D"]
+script = ExtResource("1_pulse")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 0, 1, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("PulseMesh")
+material_override = SubResource("PulseMaterial")

@@ -1,0 +1,291 @@
+{
+  "asset_id": "V2-MARINE-HD",
+  "asset_directory": "V2-MARINE-HD--33a2ae8d",
+  "output_glb": "V2-MARINE-HD--33a2ae8d.glb",
+  "source": "generated",
+  "asset_kind": "protagonist",
+  "candidate_path": "V2-MARINE-HD--33a2ae8d.glb",
+  "candidate_sha256": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "body_plan": "biped",
+  "animation": {
+    "route": "meshy",
+    "animation_id": null,
+    "mode": null,
+    "motion": "idle",
+    "evidence": {
+      "stage": "animation",
+      "status": "needs_review",
+      "provider": "meshy",
+      "task_id": "01a2518d-627d-767e-bc08-815bd1a918d9",
+      "output": "/Users/kl/Documents/类似doom/assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/01a25187-63be-7528-82b9-fc7697d4fb46_glb.skeleton.animation.glb",
+      "sha256": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+      "consumed_credits": 9,
+      "assets_id": "7956034f-0821-524b-bd12-5e63f0e3002c",
+      "operation_id": "482925af-7f8c-46ed-a227-bc7aa0a2464e",
+      "lifecycle_state": "animating",
+      "state_version": 19,
+      "revision_id": "cdc9cd16-af07-40c1-9d07-7250dd0c6108",
+      "artifact_fingerprint": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+      "route": "meshy",
+      "rig_task_id": "01a2518c-c288-7687-b362-a39c4a8b68c2",
+      "requested_actions": {
+        "action_ids": [
+          0,
+          30,
+          119
+        ]
+      },
+      "animation_checks": {
+        "path": "/Users/kl/Documents/类似doom/assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/01a25187-63be-7528-82b9-fc7697d4fb46_glb.skeleton.animation.glb",
+        "sha256": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+        "bytes": 4869700,
+        "check_scope": "container_metadata_only",
+        "nodes": 26,
+        "meshes": 1,
+        "primitives": 1,
+        "skins": [
+          {
+            "index": 0,
+            "name": "Armature",
+            "joint_count": 24,
+            "inverse_bind_accessor": 6
+          }
+        ],
+        "skinned_node_count": 1,
+        "animations": [
+          {
+            "index": 0,
+            "name": "Idle",
+            "channels": 72
+          },
+          {
+            "index": 1,
+            "name": "Casual_Walk",
+            "channels": 72
+          },
+          {
+            "index": 2,
+            "name": "Slow_Orc_Walk",
+            "channels": 72
+          }
+        ],
+        "primitives_with_joint_attributes": 1,
+        "primitives_with_weight_attributes": 1,
+        "rigged": true,
+        "unverified": [
+          "accessor_data",
+          "skin_weights",
+          "joint_references",
+          "bind_reconstruction",
+          "geometry",
+          "deformation",
+          "visual_quality",
+          "target_runtime"
+        ]
+      },
+      "action_correspondence": "unverified",
+      "semantic_review": "required"
+    },
+    "inputs": {}
+  },
+  "stages": [
+    {
+      "name": "skeleton",
+      "status": "validated",
+      "stage": "skeleton",
+      "provider": "meshy",
+      "task_id": "01a2518c-c288-7687-b362-a39c4a8b68c2",
+      "output": "/Users/kl/Documents/类似doom/assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/01a25187-63be-7528-82b9-fc7697d4fb46_glb.skeleton.glb",
+      "evidence": {
+        "stage": "rigging",
+        "status": "completed",
+        "provider": "meshy",
+        "task_id": "01a2518c-c288-7687-b362-a39c4a8b68c2",
+        "output": "/Users/kl/Documents/类似doom/assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/01a25187-63be-7528-82b9-fc7697d4fb46_glb.skeleton.glb",
+        "sha256": "c8e184f0318790dbfb52a16dc86aeac3996bc7712854de37f0e43dfe862f64c5",
+        "consumed_credits": 5,
+        "basic_animations": {
+          "running_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a2518c-c288-7687-b362-a39c4a8b68c2/objects/63416ed54823b6e51597489de7a877ca9adc41a64f011128981abdc563ab025f.glb",
+          "running_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a2518c-c288-7687-b362-a39c4a8b68c2/objects/d64af8192b6ac3839472ac5d98da7364e99804c5d730d2075b40e94f2c239a63.fbx",
+          "running_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a2518c-c288-7687-b362-a39c4a8b68c2/objects/45aae180697e7090dc57bff43c5f6e8f05a6e737b4ab7d2fffec27bcdf59935d.glb",
+          "walking_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a2518c-c288-7687-b362-a39c4a8b68c2/objects/3d4c288be6c3e647f9aab0e34421d554ca95e97c3d43f3d3ccfdb4a2cc1aee4d.glb",
+          "walking_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a2518c-c288-7687-b362-a39c4a8b68c2/objects/0efb8486fb8caf547788e88913b952e40e15feb2ab02566aa15b7844b03f6aba.fbx",
+          "walking_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a2518c-c288-7687-b362-a39c4a8b68c2/objects/58831104a5ee918c5d5795f384957cafa78c98d2c7e6505b91315ffffff30ed7.glb"
+        },
+        "assets_id": "7956034f-0821-524b-bd12-5e63f0e3002c",
+        "operation_id": "dc4fd35b-fa1f-483d-8551-0e21585bc09b",
+        "lifecycle_state": "rigging",
+        "state_version": 18,
+        "revision_id": "95f99486-db0c-4575-ba26-e34f8b56f125",
+        "artifact_fingerprint": "c8e184f0318790dbfb52a16dc86aeac3996bc7712854de37f0e43dfe862f64c5"
+      },
+      "skeleton_checks": "/Users/kl/Documents/类似doom/assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/01a25187-63be-7528-82b9-fc7697d4fb46_glb.skeleton.skeleton.json"
+    },
+    {
+      "name": "animation",
+      "status": "pending_review",
+      "output": "/Users/kl/Documents/类似doom/assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/01a25187-63be-7528-82b9-fc7697d4fb46_glb.skeleton.animation.glb",
+      "route": "meshy",
+      "provider": "meshy",
+      "task_id": "01a2518d-627d-767e-bc08-815bd1a918d9",
+      "animation_id": null,
+      "evidence": {
+        "stage": "animation",
+        "status": "needs_review",
+        "provider": "meshy",
+        "task_id": "01a2518d-627d-767e-bc08-815bd1a918d9",
+        "output": "/Users/kl/Documents/类似doom/assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/01a25187-63be-7528-82b9-fc7697d4fb46_glb.skeleton.animation.glb",
+        "sha256": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+        "consumed_credits": 9,
+        "assets_id": "7956034f-0821-524b-bd12-5e63f0e3002c",
+        "operation_id": "482925af-7f8c-46ed-a227-bc7aa0a2464e",
+        "lifecycle_state": "animating",
+        "state_version": 19,
+        "revision_id": "cdc9cd16-af07-40c1-9d07-7250dd0c6108",
+        "artifact_fingerprint": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+        "route": "meshy",
+        "rig_task_id": "01a2518c-c288-7687-b362-a39c4a8b68c2",
+        "requested_actions": {
+          "action_ids": [
+            0,
+            30,
+            119
+          ]
+        },
+        "animation_checks": {
+          "path": "/Users/kl/Documents/类似doom/assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/01a25187-63be-7528-82b9-fc7697d4fb46_glb.skeleton.animation.glb",
+          "sha256": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+          "bytes": 4869700,
+          "check_scope": "container_metadata_only",
+          "nodes": 26,
+          "meshes": 1,
+          "primitives": 1,
+          "skins": [
+            {
+              "index": 0,
+              "name": "Armature",
+              "joint_count": 24,
+              "inverse_bind_accessor": 6
+            }
+          ],
+          "skinned_node_count": 1,
+          "animations": [
+            {
+              "index": 0,
+              "name": "Idle",
+              "channels": 72
+            },
+            {
+              "index": 1,
+              "name": "Casual_Walk",
+              "channels": 72
+            },
+            {
+              "index": 2,
+              "name": "Slow_Orc_Walk",
+              "channels": 72
+            }
+          ],
+          "primitives_with_joint_attributes": 1,
+          "primitives_with_weight_attributes": 1,
+          "rigged": true,
+          "unverified": [
+            "accessor_data",
+            "skin_weights",
+            "joint_references",
+            "bind_reconstruction",
+            "geometry",
+            "deformation",
+            "visual_quality",
+            "target_runtime"
+          ]
+        },
+        "action_correspondence": "unverified",
+        "semantic_review": "required"
+      },
+      "mechanical_review": null,
+      "semantic_review": "required",
+      "quality_notes": [],
+      "rig_task_id": "01a2518c-c288-7687-b362-a39c4a8b68c2",
+      "action_correspondence": "unverified",
+      "requested_actions": {
+        "action_ids": [
+          0,
+          30,
+          119
+        ]
+      }
+    },
+    {
+      "name": "validate",
+      "status": "validated",
+      "machine_validation": "passed"
+    }
+  ],
+  "post_skin_fit": null,
+  "sha256": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+  "source_receipt": {
+    "artifact_fingerprint": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+    "source_sha256": "67fa8d88e5c6c3955035aa407612dc704a5187ad58fb7ad92d0c41fb2f4866d1"
+  },
+  "assets_id": "7956034f-0821-524b-bd12-5e63f0e3002c",
+  "revision_id": "cdc9cd16-af07-40c1-9d07-7250dd0c6108",
+  "artifact_fingerprint": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+  "lifecycle_state": "pending_review",
+  "state_version": 20,
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+      "evidence": "../asset-manifest.technical-review.json",
+      "evidence_sha256": "718a5136f79806d7a2a017a67582dd670250747c7dcacf8683f7bfcaf3747713",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+      "evidence": "../../../../docs/execution/D46-ADOPT/review.md",
+      "evidence_sha256": "af70331481828a8926b140aa5dbf0ff8a3f37b89d47c2b445f408d1414c4951d",
+      "reason": "D46-ADOPT: reviewed compare.png (zip vs HD four views), menu_hd.png, intro_hd.png, finisher_hd.png at 06d6ed53; HD armor detail, silhouette, weapon attachments and skinning acceptable. Static-frame review only; per-action semantic review remains open."
+    },
+    "animation:idle": {
+      "decision": "passed",
+      "artifact_fingerprint": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+      "evidence": "../../../../docs/execution/D46-ADOPT/review.md",
+      "evidence_sha256": "af70331481828a8926b140aa5dbf0ff8a3f37b89d47c2b445f408d1414c4951d",
+      "reason": "D46-ADOPT: idle maps to GLB clip Idle (24-bone Meshy auto-rig, in-place); container/animation checks and rendered menu/intro/finisher frames reviewed. Semantic timing review remains open."
+    },
+    "animation:walk": {
+      "decision": "passed",
+      "artifact_fingerprint": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+      "evidence": "../../../../docs/execution/D46-ADOPT/review.md",
+      "evidence_sha256": "af70331481828a8926b140aa5dbf0ff8a3f37b89d47c2b445f408d1414c4951d",
+      "reason": "D46-ADOPT: walk maps to GLB clip Casual_Walk (24-bone Meshy auto-rig, in-place); container/animation checks and rendered menu/intro/finisher frames reviewed. Semantic timing review remains open."
+    },
+    "animation:heavy_walk": {
+      "decision": "passed",
+      "artifact_fingerprint": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+      "evidence": "../../../../docs/execution/D46-ADOPT/review.md",
+      "evidence_sha256": "af70331481828a8926b140aa5dbf0ff8a3f37b89d47c2b445f408d1414c4951d",
+      "reason": "D46-ADOPT: heavy_walk maps to GLB clip Slow_Orc_Walk (24-bone Meshy auto-rig, in-place); container/animation checks and rendered menu/intro/finisher frames reviewed. Semantic timing review remains open."
+    }
+  },
+  "local_path": "V2-MARINE-HD--33a2ae8d.glb",
+  "source_sha256": "67fa8d88e5c6c3955035aa407612dc704a5187ad58fb7ad92d0c41fb2f4866d1",
+  "visual_review": "passed",
+  "validation": {
+    "visual_review": "passed",
+    "machine_validation": "passed",
+    "status": "validated"
+  },
+  "status": "validated",
+  "remaining_work": [],
+  "adoption": {
+    "decision": "adopted",
+    "revision_id": "cdc9cd16-af07-40c1-9d07-7250dd0c6108",
+    "artifact_fingerprint": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d"
+  }
+}

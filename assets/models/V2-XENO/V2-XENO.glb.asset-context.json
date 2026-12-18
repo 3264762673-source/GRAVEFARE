@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "816a7f47-2a0d-59c1-903b-b2e927ae8e0b",
+  "asset_id": "V2-XENO",
+  "output": "/Users/kl/Documents/类似doom/assets/models/V2-XENO/V2-XENO.glb",
+  "base_revision": "75b1bb93-3bdd-43f0-bcc4-14eec35c3232",
+  "input_fingerprint": "68aeb28e85c221b32d6a3505715fdb2a05fd6eb7a63d8a049a5feff4f610e7e5",
+  "asset_origin": "generated",
+  "state_version": 14,
+  "active_operation": null,
+  "binding_id": "59ffbf33-0e9f-4cb2-8778-785a0adc97cb"
+}

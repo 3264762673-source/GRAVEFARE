@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "gamewave_sdk",
+  "version": "1.5.12",
+  "kind": "godot-addon-bundle",
+  "godot": ">=4.7 <5.0",
+  "capabilities": [
+    "native-windows-x86_64-v1",
+    "web-unified-standard-v1",
+    "camera-input-runtime-v1",
+    "player-input-runtime-v1",
+    "player-input-bindings-v1",
+    "host-bridge-v1",
+    "pinned-input-v1",
+    "game-player-v1",
+    "host-capabilities-v1"
+  ],
+  "dependencies": [],
+  "paths": [
+    "addons/gamewave_sdk"
+  ]
+}

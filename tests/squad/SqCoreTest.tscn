@@ -1,0 +1,89 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://game/squad/core/run_state.gd" id="1_run"]
+[ext_resource type="PackedScene" path="res://game/squad/training/TrainingDummy.tscn" id="2_dummy"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.32, 0.45, 0.75, 1)
+sky_horizon_color = Color(0.72, 0.68, 0.8, 1)
+ground_bottom_color = Color(0.2, 0.18, 0.25, 1)
+ground_horizon_color = Color(0.72, 0.68, 0.8, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_energy = 0.8
+tonemap_mode = 2
+
+[sub_resource type="BoxShape3D" id="FloorCol"]
+size = Vector3(120, 1, 120)
+
+[sub_resource type="StandardMaterial3D" id="FloorMat"]
+albedo_color = Color(0.3, 0.32, 0.38, 1)
+uv1_scale = Vector3(60, 60, 60)
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+material = SubResource("FloorMat")
+size = Vector3(120, 1, 120)
+
+[sub_resource type="BoxShape3D" id="LedgeCol"]
+size = Vector3(4, 2, 4)
+
+[sub_resource type="StandardMaterial3D" id="LedgeMat"]
+albedo_color = Color(0.4, 0.36, 0.5, 1)
+
+[sub_resource type="BoxMesh" id="LedgeMesh"]
+material = SubResource("LedgeMat")
+size = Vector3(4, 2, 4)
+
+[node name="SqCoreTest" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 12, 0)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorCol")
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Ledge" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 1, 40)
+
+[node name="Shape" type="CollisionShape3D" parent="Ledge"]
+shape = SubResource("LedgeCol")
+
+[node name="Mesh" type="MeshInstance3D" parent="Ledge"]
+mesh = SubResource("LedgeMesh")
+
+[node name="RunState" type="Node" parent="."]
+script = ExtResource("1_run")
+
+[node name="Heroes" type="Node3D" parent="."]
+
+[node name="Dummies" type="Node3D" parent="."]
+
+[node name="DummyA" parent="Dummies" instance=ExtResource("2_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+
+[node name="DummyB" parent="Dummies" instance=ExtResource("2_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -12)
+
+[node name="DummyC" parent="Dummies" instance=ExtResource("2_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -7)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(0.707107, -0.298836, 0.640856, 0, 0.906308, 0.422618, -0.707107, -0.298836, 0.640856, 7, 5, 4)
+fov = 60.0
+current = true

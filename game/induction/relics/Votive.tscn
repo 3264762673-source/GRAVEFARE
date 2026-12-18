@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldRelics/Votive.obj" id="1_mesh"]
+[ext_resource type="Shader" path="res://game/induction/relics/enamel.gdshader" id="2_enamel"]
+
+[sub_resource type="ShaderMaterial" id="Enamel"]
+shader = ExtResource("2_enamel")
+shader_parameter/vessel = true
+shader_parameter/enamel = Color(1, 0.117, 0.212, 1)
+shader_parameter/glint = Color(1, 0.965, 0.83, 1)
+
+[node name="Votive" type="MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
+cast_shadow = 0
+material_override = SubResource("Enamel")
+mesh = ExtResource("1_mesh")

@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/seven/furnace/pressure_walk.gd" id="1_walk"]
+[ext_resource type="Shader" path="res://game/seven/furnace/firebox.gdshader" id="2_fire"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SeventhFurnace/Regulator.res" id="3_cast"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SeventhFurnace/Flywheel.res" id="4_fly"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SeventhFurnace/Handwheel.res" id="5_wheel"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SeventhFurnace/Needle.res" id="6_dial"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SeventhFurnace/Catwalk.res" id="7_walk"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/WalkTrim.tscn" id="8_rail"]
+
+[sub_resource type="ShaderMaterial" id="Patina"]
+resource_local_to_scene = true
+shader = ExtResource("2_fire")
+
+[node name="PressureWalk" type="Node3D"]
+script = ExtResource("1_walk")
+
+[node name="Catwalk" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+material_override = SubResource("Patina")
+mesh = ExtResource("7_walk")
+
+[node name="Regulator" type="MeshInstance3D" parent="."]
+position = Vector3(1.58, 1.58, 1.53)
+rotation = Vector3(0, 0.322, 0)
+cast_shadow = 0
+gi_mode = 0
+material_override = SubResource("Patina")
+mesh = ExtResource("3_cast")
+
+[node name="Flywheel" type="MeshInstance3D" parent="Regulator"]
+position = Vector3(0, 0, -0.038)
+cast_shadow = 0
+gi_mode = 0
+material_override = SubResource("Patina")
+mesh = ExtResource("4_fly")
+
+[node name="Handwheel" type="MeshInstance3D" parent="Regulator"]
+position = Vector3(0, 0, -0.32)
+rotation = Vector3(0, 0, -0.457)
+cast_shadow = 0
+gi_mode = 0
+material_override = SubResource("Patina")
+mesh = ExtResource("5_wheel")
+
+[node name="Needle" type="MeshInstance3D" parent="Regulator"]
+position = Vector3(0.496, 0.585, -0.368)
+cast_shadow = 0
+gi_mode = 0
+material_override = SubResource("Patina")
+mesh = ExtResource("6_dial")
+
+[node name="WalkTrim" parent="." instance=ExtResource("8_rail")]

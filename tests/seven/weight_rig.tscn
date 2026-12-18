@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/player/Player.tscn" id="1_actor"]
+[ext_resource type="Script" path="res://game/feedback/feedback_director.gd" id="2_feedback"]
+[ext_resource type="Resource" path="res://game/induction/field_feel.tres" id="3_feel"]
+[ext_resource type="Script" path="res://game/hud/game_settings.gd" id="4_settings"]
+
+[sub_resource type="BoxShape3D" id="Ground"]
+size = Vector3(40, 0.25, 40)
+
+[node name="ArmTest" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.125, 0)
+
+[node name="Top" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("Ground")
+
+[node name="TestPlayer" parent="." instance=ExtResource("1_actor")]
+
+[node name="GameSettings" type="Node" parent="."]
+script = ExtResource("4_settings")
+
+[node name="FeedbackDirector" type="Node" parent="."]
+script = ExtResource("2_feedback")
+weapon_feels = ExtResource("3_feel")
+camera_strength = 0.0
+
+[node name="Lamp" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-33, 148, 0)
+light_energy = 1.85
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(8, -53, 0)
+light_color = Color(0.54, 0.83, 1.0, 1.0)
+light_energy = 1.37

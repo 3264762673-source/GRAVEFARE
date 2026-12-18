@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/crane_deck_top.res" id="1_s0mtd"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map02_dataport/chunks/meshes/crane_deck_cliff.res" id="2_eqyud"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map02_dataport/chunks/meshes/crane_deck_shape.res" id="3_xn84v"]
+
+[node name="Island_CraneDeck" type="Node3D" unique_id=1632906540]
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=297803373 groups=["scene_ground"]]
+mesh = ExtResource("1_s0mtd")
+
+[node name="Cliff" type="MeshInstance3D" parent="." unique_id=1314553055 groups=["scene_surface"]]
+mesh = ExtResource("2_eqyud")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=1222098522]
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=1723918469]
+shape = ExtResource("3_xn84v")

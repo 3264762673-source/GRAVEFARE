@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ClockRow.tres" id="1_row"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="2_livery"]
+
+[node name="ClockRow" type="Node3D"]
+
+[node name="Lattice" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+material_override = ExtResource("2_livery")
+mesh = ExtResource("1_row")

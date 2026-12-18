@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="GlitchPalette" format=3]
+
+[ext_resource type="Script" path="res://effects/glitch_head/glitch_palette.gd" id="1_pal"]
+
+[sub_resource type="Gradient" id="Gradient_shards"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.5, 0.88)
+colors = PackedColorArray(0.36, 0.92, 0.96, 1, 0.98, 0.8, 0.38, 1, 1, 0.96, 0.82, 1)
+
+[resource]
+script = ExtResource("1_pal")
+normal = Color(0.404, 0.898, 0.929, 1)
+ghost = Color(0.95, 0.76, 0.3, 1)
+alert = Color(1, 0.2, 0.18, 1)
+alert_ghost = Color(1, 0.82, 0.35, 1)
+executable = Color(0.98, 0.85, 0.5, 1)
+executable_ghost = Color(1, 1, 1, 1)
+keyboard = Color(1, 0.23, 0.19, 1)
+loading = Color(0.65, 0.96, 1, 1)
+shards = SubResource("Gradient_shards")
+screen_bg = 0.07

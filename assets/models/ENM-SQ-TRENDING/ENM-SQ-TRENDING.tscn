@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ENM-SQ-TRENDING/ENM-SQ-TRENDING.glb" id="1_23m7n"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-TRENDING/anims/Archery_Aim_with_Lateral_Scan.res" id="2_rnph4"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-TRENDING/anims/Charged_Ground_Slam.res" id="3_xn38u"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-TRENDING/anims/Charged_Spell_Cast.res" id="4_l4cnv"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-TRENDING/anims/Hit_Reaction.res" id="5_ckj7r"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-TRENDING/anims/Idle.res" id="6_jfvxd"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-TRENDING/anims/Slow_Orc_Walk.res" id="7_m45gs"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-TRENDING/anims/Zombie_Scream.res" id="8_hl60v"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-TRENDING/anims/m3_hit_short.res" id="m3_hit"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-TRENDING/anims/m3_missile_volley.res" id="m3_missile"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-TRENDING/anims/m3_laser_sweep.res" id="m3_sweep"]
+[ext_resource type="Material" path="res://assets/models/ENM-SQ-TRENDING/ENM-SQ-TRENDING_toon.tres" id="toon_mat"]
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_8gepl"]
+_data = {
+&"Archery_Aim_with_Lateral_Scan": ExtResource("2_rnph4"),
+&"Charged_Ground_Slam": ExtResource("3_xn38u"),
+&"Charged_Spell_Cast": ExtResource("4_l4cnv"),
+&"Hit_Reaction": ExtResource("5_ckj7r"),
+&"Idle": ExtResource("6_jfvxd"),
+&"Slow_Orc_Walk": ExtResource("7_m45gs"),
+&"Zombie_Scream": ExtResource("8_hl60v")
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_wqwi1"]
+_data = {
+&"attack_missiles": ExtResource("m3_missile"),
+&"attack_slam": ExtResource("3_xn38u"),
+&"attack_summon": ExtResource("8_hl60v"),
+&"attack_sweep": ExtResource("m3_sweep"),
+&"hit": ExtResource("m3_hit"),
+&"idle": ExtResource("6_jfvxd"),
+&"move": ExtResource("7_m45gs")
+}
+
+[node name="TrendingBeast" type="Node3D" unique_id=1772546935]
+
+[node name="Model" type="Node3D" parent="." unique_id=1345536386 instance=ExtResource("1_23m7n")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="LeftHandAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "LeftHand"
+bone_idx = 11
+
+[node name="FistAnchor_L" type="Marker3D" parent="Model/Armature/Skeleton3D/LeftHandAttach"]
+transform = Transform3D(-0.9352179, -99.9928, -0.7571737, -79.50993, 1.202796, -60.63607, 60.64079, 0.0349476, -79.51543, 10.5809, 124.924, -5.166626)
+gizmo_extents = 0.2
+
+[node name="RightHandAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "RightHand"
+bone_idx = 15
+
+[node name="FistAnchor_R" type="Marker3D" parent="Model/Armature/Skeleton3D/RightHandAttach"]
+transform = Transform3D(-2.98455, 99.8749, -4.012624, 80.23903, 3.342393e-05, -59.67996, -59.60528, -5.000869, -80.13862, -2.640686, 110.4267, 1.080109)
+gizmo_extents = 0.2
+
+[node name="HeadAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Head"
+bone_idx = 5
+
+[node name="HeadAnchor" type="Marker3D" parent="Model/Armature/Skeleton3D/HeadAttach"]
+transform = Transform3D(-99.01496, -9.080283, 10.65762, -10.65764, 98.24456, -15.31095, -9.080256, -16.29598, -98.24456, -20.07951, -3.469849, 48.61282)
+gizmo_extents = 0.2
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1750038855]
+root_node = NodePath("../Model")
+libraries/ = SubResource("AnimationLibrary_8gepl")
+libraries/clips = SubResource("AnimationLibrary_wqwi1")
+autoplay = &"clips/idle"
+
+[node name="char1" parent="Model/Armature/Skeleton3D"]
+material_override = ExtResource("toon_mat")
+
+[editable path="Model"]

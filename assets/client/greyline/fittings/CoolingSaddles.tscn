@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="enamel"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/CoolingSaddles.tres" id="casting"]
+
+[sub_resource type="MultiMesh" id="Supports"]
+transform_format = 1
+instance_count = 3
+mesh = ExtResource("casting")
+buffer = PackedFloat32Array(1, 0, 0, -3.5, 0, 1, 0, 0, 0, 0, 1, 13.27, 1, 0, 0, -3.5, 0, 1, 0, 0, 0, 0, 1, 17.355, 1, 0, 0, -3.5, 0, 1, 0, 0, 0, 0, 1, 21.44)
+
+[node name="CoolingSaddles" type="Node3D"]
+
+[node name="North" type="MultiMeshInstance3D" parent="."]
+material_override = ExtResource("enamel")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 12.7
+visibility_range_end_margin = 1.27
+multimesh = SubResource("Supports")
+
+[node name="South" type="MultiMeshInstance3D" parent="."]
+position = Vector3(0, 0, 12.255)
+material_override = ExtResource("enamel")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 12.7
+visibility_range_end_margin = 1.27
+multimesh = SubResource("Supports")

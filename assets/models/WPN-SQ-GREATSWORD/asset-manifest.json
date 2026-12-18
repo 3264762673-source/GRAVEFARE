@@ -1,0 +1,233 @@
+{
+  "asset_id": "WPN-SQ-GREATSWORD",
+  "asset_kind": "prop",
+  "source": "generated",
+  "status": "validated",
+  "visual_review": "passed",
+  "local_path": "WPN-SQ-GREATSWORD.glb",
+  "project_format": "glb",
+  "sha256": "8e60fb6b988570c38d954dec568443984518ab20bbfb9fc9277d54f26890023c",
+  "source_sha256": "8e60fb6b988570c38d954dec568443984518ab20bbfb9fc9277d54f26890023c",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "validated",
+    "path": "/Users/kl/Documents/类似doom/assets/models/WPN-SQ-GREATSWORD/WPN-SQ-GREATSWORD.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "8e60fb6b988570c38d954dec568443984518ab20bbfb9fc9277d54f26890023c",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.89,
+        "queued_s": 11.42,
+        "run_id": "20261124-050937-asset-1524",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-050937-asset-1524",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.1/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": true,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-050937-asset-1524/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/WPN-SQ-GREATSWORD/WPN-SQ-GREATSWORD.glb",
+    "godot_report": {
+      "asset_sha256": "8e60fb6b988570c38d954dec568443984518ab20bbfb9fc9277d54f26890023c",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-050937-asset-1524/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 0,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/WPN-SQ-GREATSWORD/WPN-SQ-GREATSWORD.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "WPN-SQ-GREATSWORD.glb",
+  "candidate_sha256": "8e60fb6b988570c38d954dec568443984518ab20bbfb9fc9277d54f26890023c",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": null,
+  "stages": [
+    {
+      "name": "validate",
+      "status": "validated",
+      "machine_validation": "passed"
+    }
+  ],
+  "assets_id": "1e86cc44-91c1-5066-8267-f981a913fb85",
+  "revision_id": "f1006ad2-6b48-4854-849c-f7b77a051782",
+  "artifact_fingerprint": "8e60fb6b988570c38d954dec568443984518ab20bbfb9fc9277d54f26890023c",
+  "asset_origin": "generated",
+  "operation_id": "79ec39c8-be8b-46b6-9f61-e9e77527ff29",
+  "lifecycle_state": "pending_review",
+  "state_version": 3,
+  "source_receipt": {
+    "artifact_fingerprint": "8e60fb6b988570c38d954dec568443984518ab20bbfb9fc9277d54f26890023c",
+    "source_sha256": "8e60fb6b988570c38d954dec568443984518ab20bbfb9fc9277d54f26890023c"
+  },
+  "size_policy_validation": {
+    "mode": "reference",
+    "target_size_m": [
+      null,
+      1.5,
+      null
+    ],
+    "tolerance_ratio": 0.15,
+    "status": "reported",
+    "actual_size_m": [
+      0.200683996081352,
+      0.954102039337158,
+      0.0766599997878075
+    ],
+    "axes": [
+      {
+        "axis": "y",
+        "target_m": 1.5,
+        "actual_m": 0.954102039337158,
+        "deviation_ratio": 0.363931973775228
+      }
+    ]
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.100341998040676,
+        -0.477295011281967,
+        -0.0383299998939037
+      ],
+      "size_m": [
+        0.200684010982513,
+        0.954102039337158,
+        0.0766599997878075
+      ]
+    },
+    "size_m": [
+      0.200684010982513,
+      0.954102039337158,
+      0.0766599997878075
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      7.45058059692383e-09,
+      -0.000243991613388062,
+      0.0
+    ],
+    "origin_to_bottom_center_m": [
+      7.45058059692383e-09,
+      -0.477295011281967,
+      0.0
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/WPN-SQ-GREATSWORD/WPN-SQ-GREATSWORD.glb": "8e60fb6b988570c38d954dec568443984518ab20bbfb9fc9277d54f26890023c",
+      "res://assets/models/WPN-SQ-GREATSWORD/WPN-SQ-GREATSWORD.glb.import": "0cc1164a6ebbbb43b83510efdcbf5ec63a74a326d1d7cea2b65a15ef87a1550c",
+      "res://assets/models/WPN-SQ-GREATSWORD/WPN-SQ-GREATSWORD_0.jpg": "b6d9d6d91d3fb5fc1dab960ce591ebec6bb5f93a1f8015220f1f3036747ab484",
+      "res://assets/models/WPN-SQ-GREATSWORD/WPN-SQ-GREATSWORD_0.jpg.import": "dffb028cb8a09489fa1b48a2982d143c6f9287ebcae3d6469182d32097dbafc3"
+    },
+    "asset_sha256": "8e60fb6b988570c38d954dec568443984518ab20bbfb9fc9277d54f26890023c",
+    "resource_path": "res://assets/models/WPN-SQ-GREATSWORD/WPN-SQ-GREATSWORD.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": []
+  },
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "8e60fb6b988570c38d954dec568443984518ab20bbfb9fc9277d54f26890023c",
+      "evidence": "WPN-SQ-GREATSWORD.lineage.technical-review.json",
+      "evidence_sha256": "8af3bcfe4313ade5cb9d04774dc06869266b79ef26e41e067c5fcce05e58c130",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "8e60fb6b988570c38d954dec568443984518ab20bbfb9fc9277d54f26890023c",
+      "evidence": "../../../docs/execution/SQ-ART-HEROES/shots/pid26065_001_WPN-SQ-GREATSWORD_8e60fb6b_26065_955796_positive_z.png",
+      "evidence_sha256": "85e5b7216e70758db6d65023e2b17071f6365b8f6aac22383beee1d2429c7c95",
+      "reason": "front/back capture matches the hero sheet weapon: silhouette, color regions and functional parts readable"
+    }
+  },
+  "remaining_work": []
+}

@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://effects/glitch_head/shaders/hit_flash.gdshader" id="1_s"]
+
+[resource]
+render_priority = 1
+shader = ExtResource("1_s")
+shader_parameter/flash_color = Color(1, 1, 1, 1)
+shader_parameter/flash_alpha = 0.62
+shader_parameter/rim_color = Color(0.21, 0.91, 1, 1)
+shader_parameter/glitch_color = Color(1, 0.17, 0.84, 1)
+shader_parameter/rim_power = 2.2
+shader_parameter/rim_strength = 1.0
+shader_parameter/block_px = 10.0
+shader_parameter/glitch_amount = 0.12

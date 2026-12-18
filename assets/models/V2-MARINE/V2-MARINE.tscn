@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/V2-MARINE-HD--33a2ae8d.glb" id="1_model"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/V2-MARINE-HD/v2_marine_anims.tres" id="2_anims"]
+
+[node name="V2Marine" type="Node3D" unique_id=1818812237]
+
+[node name="Model" type="Node3D" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1.2941176, 0, 0, 0, 1.2941176, 0, 0, 0, -1.2941176, 0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=757698898]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("2_anims")
+autoplay = &"idle"

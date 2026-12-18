@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ChapterTheme" format=3]
+
+[ext_resource type="Script" path="res://game/level/chapter_theme.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+chapter = 4
+title = "巢心回声"
+ambient_color = Color(0.16, 0.18, 0.26, 1)
+ambient_energy = 0.32
+hud_layout = 0
+hud_number_color = Color(0.93, 0.94, 0.95, 1)
+hud_label_color = Color(0.62, 0.66, 0.7, 1)
+hud_accent_color = Color(0.86, 0.2, 0.16, 1)
+overclock_color = Color(0.86, 0.2, 0.16, 1)

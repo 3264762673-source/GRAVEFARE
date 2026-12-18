@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="V2Campaign" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://game/v2/campaign/v2_campaign.gd" id="1_campaign"]
+[ext_resource type="Script" path="res://game/v2/campaign/v2_campaign_mission.gd" id="2_mission"]
+
+[sub_resource type="Resource" id="M1"]
+script = ExtResource("2_mission")
+id = &"d54_belfry"
+scene_path = "res://game/d54/m1_belfry/D54Belfry.tscn"
+name_key = "d54.campaign.m1.name"
+name_default = "Silent Belfry"
+par_time = 360.0
+
+[sub_resource type="Resource" id="M2"]
+script = ExtResource("2_mission")
+id = &"d54_foundry"
+scene_path = "res://game/d54/m2_foundry/D54Foundry.tscn"
+name_key = "d54.campaign.m2.name"
+name_default = "Furnace Cut-off"
+par_time = 360.0
+
+[sub_resource type="Resource" id="M3"]
+script = ExtResource("2_mission")
+id = &"d54_railyard"
+scene_path = "res://game/d54/m3_railyard/D54Railyard.tscn"
+name_key = "d54.campaign.m3.name"
+name_default = "Coffin Rail"
+par_time = 360.0
+
+[sub_resource type="Resource" id="M4"]
+script = ExtResource("2_mission")
+id = &"d54_reliquary"
+scene_path = "res://game/d54/m4_reliquary/D54Reliquary.tscn"
+name_key = "d54.campaign.m4.name"
+name_default = "Reclaim the Holy Core"
+par_time = 360.0
+
+[sub_resource type="Resource" id="M5"]
+script = ExtResource("2_mission")
+id = &"d54_dawn"
+scene_path = "res://game/d54/m5_dawn/D54Dawn.tscn"
+name_key = "d54.campaign.m5.name"
+name_default = "Dawn Evacuation"
+par_time = 360.0
+
+[resource]
+script = ExtResource("1_campaign")
+missions = Array[ExtResource("2_mission")]([SubResource("M1"), SubResource("M2"), SubResource("M3"), SubResource("M4"), SubResource("M5")])

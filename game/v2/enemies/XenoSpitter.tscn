@@ -1,0 +1,90 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://game/v2/enemies/xeno_spitter.gd" id="1_spitter"]
+[ext_resource type="Resource" path="res://game/data/enemies/xeno_spitter.tres" id="2_data"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-SPITTER/V2-SPITTER.tscn" id="3_model"]
+[ext_resource type="PackedScene" path="res://game/v2/enemies/XenoSpitterCorpse.tscn" id="4_corpse"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.36
+height = 1.55
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_head"]
+size = Vector3(0.45, 0.4, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_torso"]
+size = Vector3(0.6, 1.15, 0.5)
+
+[sub_resource type="SphereMesh" id="SphereMesh_spit"]
+radius = 0.11
+height = 0.22
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="Mat_spit"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.5, 1, 0.1, 0.8)
+
+[node name="XenoSpitter" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 7
+script = ExtResource("1_spitter")
+data = ExtResource("2_data")
+ragdoll_scene = ExtResource("4_corpse")
+ammo_drop_chance = 0.0
+bite_rest = 0.0
+charge_ratio = 0.0
+glow_height = 1.0
+marker_height = 2.0
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Model" parent="." instance=ExtResource("3_model")]
+
+[node name="HeadHitbox" type="Area3D" parent="." groups=["weakpoint"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, -0.1)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="HeadHitbox"]
+shape = SubResource("BoxShape3D_head")
+
+[node name="TorsoHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.72, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="TorsoHitbox"]
+shape = SubResource("BoxShape3D_torso")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 0.6
+target_desired_distance = 1.0
+radius = 0.45
+height = 1.6
+
+[node name="SpitGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -0.3)
+visible = false
+light_color = Color(0.55, 1, 0.15, 1)
+light_energy = 2.0
+omni_range = 2.5
+
+[node name="Ball" type="MeshInstance3D" parent="SpitGlow"]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_spit")
+surface_material_override/0 = SubResource("Mat_spit")
+
+[node name="SilhouetteFill" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.15)
+light_color = Color(1, 0.55, 0.35, 1)
+light_energy = 2.0
+light_specular = 0.4
+omni_range = 2.6
+light_cull_mask = 512

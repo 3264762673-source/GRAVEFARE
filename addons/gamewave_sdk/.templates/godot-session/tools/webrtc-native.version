@@ -1,0 +1,5 @@
+VERSION=1.2.1-stable
+ARCHIVE_SHA256=f37d03da03da3ff0d092542a04586644f889135cb7a1c3566ad57513203a553b
+# Retained as upstream provenance and for older installer compatibility.
+ARCHIVE_URL=https://github.com/godotengine/webrtc-native/releases/download/1.2.1-stable/godot-extension-webrtc_native.zip
+ARCHIVE_FILE=tools/third_party/webrtc-native/godot-extension-webrtc_native-1.2.1-stable.zip

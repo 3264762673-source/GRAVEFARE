@@ -1,0 +1,190 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://game/squad/run/test/run_test_field.gd" id="1_field"]
+
+[sub_resource type="BoxShape3D" id="shape_ground"]
+size = Vector3(160, 2, 160)
+
+[sub_resource type="StandardMaterial3D" id="mat_ground"]
+albedo_color = Color(0.36, 0.55, 0.32, 1)
+
+[sub_resource type="BoxMesh" id="mesh_ground"]
+material = SubResource("mat_ground")
+size = Vector3(160, 2, 160)
+
+[sub_resource type="BoxShape3D" id="shape_wall"]
+size = Vector3(10, 6, 2)
+
+[sub_resource type="BoxMesh" id="mesh_wall"]
+size = Vector3(10, 6, 2)
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.55, 0.5, 0.75, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.7, 0.7, 0.8, 1)
+
+[node name="RunTestField" type="Node3D"]
+script = ExtResource("1_field")
+metadata/kill_y = -30.0
+
+[node name="Terrain" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+shape = SubResource("shape_ground")
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1, 0)
+mesh = SubResource("mesh_ground")
+
+[node name="Props" type="Node3D" parent="."]
+
+[node name="Cover1" type="StaticBody3D" parent="Props"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 3, -10)
+
+[node name="Shape" type="CollisionShape3D" parent="Props/Cover1"]
+shape = SubResource("shape_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="Props/Cover1"]
+mesh = SubResource("mesh_wall")
+
+[node name="Cover2" type="StaticBody3D" parent="Props"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -14, 3, 8)
+
+[node name="Shape" type="CollisionShape3D" parent="Props/Cover2"]
+shape = SubResource("shape_wall")
+
+[node name="Mesh" type="MeshInstance3D" parent="Props/Cover2"]
+mesh = SubResource("mesh_wall")
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="SquadStart_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 40)
+
+[node name="SquadStart_2" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, 30)
+
+[node name="SquadStart_3" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, 30)
+
+[node name="TeleporterSite_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -50)
+
+[node name="TeleporterSite_2" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -30)
+
+[node name="TeleporterSite_3" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -30)
+
+[node name="ChestSpot_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 34)
+metadata/kind = "normal"
+
+[node name="ChestSpot_2" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 28)
+metadata/kind = "normal"
+
+[node name="ChestSpot_3" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 20)
+metadata/kind = "normal"
+
+[node name="ChestSpot_4" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 12)
+metadata/kind = "normal"
+
+[node name="ChestSpot_5" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 0)
+metadata/kind = "normal"
+
+[node name="ChestSpot_6" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -4)
+metadata/kind = "normal"
+
+[node name="ChestSpot_7" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -18)
+metadata/kind = "normal"
+
+[node name="ChestSpot_8" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -22)
+metadata/kind = "normal"
+
+[node name="ChestSpot_9" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45, 0, 15)
+metadata/kind = "normal"
+
+[node name="ChestSpot_10" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0, 10)
+metadata/kind = "normal"
+
+[node name="ChestSpot_11" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 0, -40)
+metadata/kind = "normal"
+
+[node name="ChestSpot_12" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25, 0, -45)
+metadata/kind = "normal"
+
+[node name="ChestSpot_13" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 10)
+metadata/kind = "large"
+
+[node name="ChestSpot_14" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55, 0, -10)
+metadata/kind = "large"
+
+[node name="ChestSpot_15" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -55, 0, -15)
+metadata/kind = "large"
+
+[node name="ShrineSpot_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, 45)
+metadata/kind = "chance"
+
+[node name="ShrineSpot_2" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -35, 0, -30)
+metadata/kind = "chance"
+
+[node name="ShrineSpot_3" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35, 0, 35)
+metadata/kind = "combat"
+
+[node name="ShrineSpot_4" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, 45)
+metadata/kind = "combat"
+
+[node name="SupplySpot_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 45)
+
+[node name="SupplySpot_2" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -45)
+
+[node name="SupplySpot_3" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45, 0, -50)
+
+[node name="SpawnZone_1" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, 60)
+metadata/radius = 12.0
+
+[node name="SpawnZone_2" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, 60)
+metadata/radius = 12.0
+
+[node name="SpawnZone_3" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -60)
+metadata/radius = 12.0
+
+[node name="SpawnZone_4" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -60)
+metadata/radius = 12.0
+
+[node name="KillZ" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -30, 0)
+metadata/kill_y = -30.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, 0.25, -0.433013, 0, 0.866025, 0.5, 0.5, -0.433013, 0.75, 0, 20, 0)

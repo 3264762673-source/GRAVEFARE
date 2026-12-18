@@ -1,0 +1,246 @@
+{
+  "asset_id": "HERO-SUDO",
+  "asset_kind": "protagonist",
+  "source": "generated",
+  "status": "needs_review",
+  "visual_review": "not_run",
+  "local_path": "HERO-SUDO.glb",
+  "project_format": "glb",
+  "sha256": "03ade673f119d054fa78c5806e542c64b948f4d53a1d1d8075e702d4969bb6cd",
+  "source_sha256": "62e95e5090260b91896539bcde21dd8b91ab07fd5b56e497c36d9979be6552bc",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "needs_review",
+    "path": "/Users/kl/Documents/类似doom/assets/models/HERO-SUDO/HERO-SUDO.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "03ade673f119d054fa78c5806e542c64b948f4d53a1d1d8075e702d4969bb6cd",
+    "visual_review": "not_run",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.9,
+        "queued_s": 8.8,
+        "run_id": "20261124-040316-asset-488d",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040316-asset-488d",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.1/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040316-asset-488d/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/HERO-SUDO/HERO-SUDO.glb",
+    "godot_report": {
+      "asset_sha256": "03ade673f119d054fa78c5806e542c64b948f4d53a1d1d8075e702d4969bb6cd",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040316-asset-488d/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 1,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/HERO-SUDO/HERO-SUDO.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": "HERO-SUDO.glb",
+  "candidate_sha256": "03ade673f119d054fa78c5806e542c64b948f4d53a1d1d8075e702d4969bb6cd",
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": null,
+  "stages": [
+    {
+      "name": "skeleton",
+      "status": "validated",
+      "stage": "skeleton",
+      "provider": "meshy",
+      "task_id": "01a209f5-eab8-7610-bc1f-af987efe5fa3",
+      "output": "/Users/kl/Documents/类似doom/assets/models/HERO-SUDO/candidates/rig-a1/HERO-SUDO_geom_a1.skeleton.glb",
+      "evidence": {
+        "stage": "rigging",
+        "status": "completed",
+        "provider": "meshy",
+        "task_id": "01a209f5-eab8-7610-bc1f-af987efe5fa3",
+        "output": "/Users/kl/Documents/类似doom/assets/models/HERO-SUDO/candidates/rig-a1/HERO-SUDO_geom_a1.skeleton.glb",
+        "sha256": "03ade673f119d054fa78c5806e542c64b948f4d53a1d1d8075e702d4969bb6cd",
+        "consumed_credits": 5,
+        "basic_animations": {
+          "running_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209f5-eab8-7610-bc1f-af987efe5fa3/objects/ccca24d5bef59af8f60f6829ec8085312621fa6b279cfa494e1d226b4fd291f5.glb",
+          "running_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209f5-eab8-7610-bc1f-af987efe5fa3/objects/cd1b9e61d949ab9d2ac6e56c53e1a612f46ded6c1211a0e9efed33a7bdcd2f9e.fbx",
+          "running_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209f5-eab8-7610-bc1f-af987efe5fa3/objects/78995437a3ffe2f02a3da9ae9b24953d1e24688c45028b1c62cfddcddf7aa067.glb",
+          "walking_armature_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209f5-eab8-7610-bc1f-af987efe5fa3/objects/6b806981288935f0e20c704d0c47a2ccf9314f765c6ad4f16a39dc5d546aae84.glb",
+          "walking_fbx_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209f5-eab8-7610-bc1f-af987efe5fa3/objects/af25a784520986ef25b57abe4436f298fd4d73cb0f770ed8ded1464cac687fcf.fbx",
+          "walking_glb_url": "https://us-playwave-data.oss-accelerate.aliyuncs.com/playwave/test/meshy/rigging/01a209f5-eab8-7610-bc1f-af987efe5fa3/objects/f3dfa0f6795b771a6c75a1e329d087216e63cc6a0fd1f77785ff5c407c48e89f.glb"
+        },
+        "assets_id": "f5457acc-54cf-55ac-a616-7fb7a230c897",
+        "operation_id": "abf1efcc-cf00-483e-b517-59aca3c619f9",
+        "lifecycle_state": "rigging",
+        "state_version": 4,
+        "revision_id": "77f3f144-8c7c-4b47-9379-587222b48a4e",
+        "artifact_fingerprint": "03ade673f119d054fa78c5806e542c64b948f4d53a1d1d8075e702d4969bb6cd"
+      },
+      "skeleton_checks": "/Users/kl/Documents/类似doom/assets/models/HERO-SUDO/candidates/rig-a1/HERO-SUDO_geom_a1.skeleton.skeleton.json"
+    },
+    {
+      "name": "validate",
+      "status": "pending_review",
+      "machine_validation": "passed"
+    }
+  ],
+  "remaining_work": [],
+  "assets_id": "f5457acc-54cf-55ac-a616-7fb7a230c897",
+  "revision_id": "77f3f144-8c7c-4b47-9379-587222b48a4e",
+  "artifact_fingerprint": "03ade673f119d054fa78c5806e542c64b948f4d53a1d1d8075e702d4969bb6cd",
+  "asset_origin": "generated",
+  "operation_id": "3108cdac-a1b9-4f55-bb83-35ca04cee907",
+  "lifecycle_state": "pending_review",
+  "state_version": 5,
+  "source_receipt": {
+    "artifact_fingerprint": "03ade673f119d054fa78c5806e542c64b948f4d53a1d1d8075e702d4969bb6cd",
+    "source_sha256": "62e95e5090260b91896539bcde21dd8b91ab07fd5b56e497c36d9979be6552bc"
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.724157989025116,
+        3.20328979341866e-07,
+        -0.252337366342545
+      ],
+      "size_m": [
+        1.44831585884094,
+        1.69999957084656,
+        0.504682302474976
+      ]
+    },
+    "size_m": [
+      1.44831585884094,
+      1.69999957084656,
+      0.504682302474976
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      -5.96046447753906e-08,
+      0.850000083446503,
+      3.7848949432373e-06
+    ],
+    "origin_to_bottom_center_m": [
+      -5.96046447753906e-08,
+      3.20328979341866e-07,
+      3.7848949432373e-06
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/HERO-SUDO/HERO-SUDO.glb": "03ade673f119d054fa78c5806e542c64b948f4d53a1d1d8075e702d4969bb6cd",
+      "res://assets/models/HERO-SUDO/HERO-SUDO.glb.import": "2b639bded74d30df874915d30b53357a4d1c54e23d2b9ac21afd281fb288437e",
+      "res://assets/models/HERO-SUDO/HERO-SUDO_Image_0.jpg": "b2c68cafdca94098a256892b790dc1e5cc3faaceef4860810b8c6f5a9c0aa90d",
+      "res://assets/models/HERO-SUDO/HERO-SUDO_Image_0.jpg.import": "0bae0f040e10a8ba825ff64751e879c3890785495d08837d83d9e02ac5757f9f"
+    },
+    "asset_sha256": "03ade673f119d054fa78c5806e542c64b948f4d53a1d1d8075e702d4969bb6cd",
+    "resource_path": "res://assets/models/HERO-SUDO/HERO-SUDO.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": [
+      {
+        "node_path": "AnimationPlayer",
+        "animations": [
+          {
+            "name": "Armature|clip0|baselayer",
+            "length_s": 0.0333333350718021,
+            "loop_mode": "none"
+          }
+        ]
+      }
+    ]
+  },
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "03ade673f119d054fa78c5806e542c64b948f4d53a1d1d8075e702d4969bb6cd",
+      "evidence": "HERO-SUDO.lineage.technical-review.json",
+      "evidence_sha256": "8a7666e75802098510c83794f7eaede912bf275e52ff95f71eccbff6ae0745e1",
+      "reason": ""
+    }
+  }
+}

@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/data/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-BOLTER/V2-BOLTER.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"bolter"
+display_name = "Iron Oath Heavy Rifle"
+slot = 2
+archetype = &""
+model_scene = ExtResource("2_model")
+idle_clip = &"idle_rifle"
+reload_clip = &"reload_rifle"
+damage = 34.0
+weakpoint_multiplier = 1.5
+range = 90.0
+automatic = true
+rpm = 420.0
+spread_degrees = 1.6
+aim_spread_multiplier = 0.375
+recoil_vertical = 1.3
+recoil_horizontal = 0.4
+recoil_recovery = 6.0
+recoil_climb = 0.06
+recoil_climb_max = 0.7
+recoil_sway = 0.4
+aim_recoil_multiplier = 0.55
+aim_look_multiplier = 0.75
+aim_fov_degrees = 54.0
+aim_time = 0.2
+caliber = &"bolt"
+magazine_size = 24
+chamber = false
+tactical_reload_time = 1.8
+empty_reload_time = 1.8
+start_magazine = 24
+mag_in_fraction = 0.6
+execution_ammo = 0
+vm_kick_back = 0.04
+vm_kick_pitch_degrees = 3.2
+vm_kick_yaw_degrees = 0.8
+vm_kick_roll_degrees = 1.6
+vm_spring_stiffness = 240.0
+vm_spring_damping = 20.0
+vm_slide_travel = 0.09
+cam_kick_pitch_degrees = 0.55
+cam_kick_yaw_degrees = 0.22
+cam_spring_stiffness = 220.0
+cam_spring_damping = 20.0
+knockback = 1.2
+ammo_box = 24

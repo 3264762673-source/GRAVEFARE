@@ -1,0 +1,20 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C4-LIGHT/ENV-C4-LIGHT.glb" id="1_model"]
+[ext_resource type="Material" path="res://effects/env/materials/lamp_amber.tres" id="fx03_lamp_amber"]
+
+[node name="ENV-C4-LIGHT" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Glow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.34, 0)
+light_color = Color(1, 0.74, 0.42, 1)
+light_energy = 1.3
+omni_range = 6.5
+omni_attenuation = 1.2
+
+[node name="Lamp" parent="Model"]
+surface_material_override/0 = ExtResource("fx03_lamp_amber")
+
+[editable path="Model"]

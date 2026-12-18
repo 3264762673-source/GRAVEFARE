@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/PROP-SQ-JUMPPAD/PROP-SQ-JUMPPAD.glb" id="1_model"]
+[ext_resource type="Material" path="res://assets/models/PROP-SQ-JUMPPAD/PROP-SQ-JUMPPAD_toon.tres" id="2_toon"]
+
+[node name="PROP-SQ-JUMPPAD" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-2.114, 0, 0, 0, 2.114, 0, 0, 0, -2.114, 0, 0.2168, 0)
+
+[node name="Anchor" type="Marker3D" parent="."]
+
+[node name="Mesh" parent="Model"]
+material_override = ExtResource("2_toon")
+
+[editable path="Model"]

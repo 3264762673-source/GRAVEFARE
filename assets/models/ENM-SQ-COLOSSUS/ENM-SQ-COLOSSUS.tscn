@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ENM-SQ-COLOSSUS/ENM-SQ-COLOSSUS.glb" id="1_0aoxa"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-COLOSSUS/anims/Charged_Ground_Slam.res" id="2_0ilgo"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-COLOSSUS/anims/Chest_Pound_Taunt.res" id="3_rf2l5"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-COLOSSUS/anims/Hit_Reaction.res" id="4_8o0id"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-COLOSSUS/anims/Idle.res" id="5_jmjh3"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-COLOSSUS/anims/Male_Head_Down_Charge.res" id="6_n1a3g"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-COLOSSUS/anims/Slow_Orc_Walk.res" id="7_vtesv"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-COLOSSUS/anims/m3_hit_short.res" id="m3_hit"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-COLOSSUS/anims/m3_charge_windup.res" id="m3_charge"]
+[ext_resource type="Material" path="res://assets/models/ENM-SQ-COLOSSUS/ENM-SQ-COLOSSUS_toon.tres" id="toon_mat"]
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_a8pbe"]
+_data = {
+&"Charged_Ground_Slam": ExtResource("2_0ilgo"),
+&"Chest_Pound_Taunt": ExtResource("3_rf2l5"),
+&"Hit_Reaction": ExtResource("4_8o0id"),
+&"Idle": ExtResource("5_jmjh3"),
+&"Male_Head_Down_Charge": ExtResource("6_n1a3g"),
+&"Slow_Orc_Walk": ExtResource("7_vtesv")
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_qqxqp"]
+_data = {
+&"attack_charge": ExtResource("6_n1a3g"),
+&"attack_pound": ExtResource("2_0ilgo"),
+&"hit": ExtResource("m3_hit"),
+&"idle": ExtResource("5_jmjh3"),
+&"move": ExtResource("7_vtesv"),
+&"taunt": ExtResource("3_rf2l5"),
+&"windup": ExtResource("2_0ilgo"),
+&"charge_windup": ExtResource("m3_charge")
+}
+
+[node name="TrafficColossus" type="Node3D" unique_id=227876511]
+
+[node name="Model" type="Node3D" parent="." unique_id=1731892714 instance=ExtResource("1_0aoxa")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="LeftHandAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "LeftHand"
+bone_idx = 11
+
+[node name="FistAnchor_L" type="Marker3D" parent="Model/Armature/Skeleton3D/LeftHandAttach"]
+transform = Transform3D(-8.47307, -97.34609, 21.25911, -83.5256, -4.694287, -54.78537, 54.32939, -22.39881, -80.91119, 6.694641, 33.98917, 0.4222717)
+gizmo_extents = 0.2
+
+[node name="RightHandAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "RightHand"
+bone_idx = 15
+
+[node name="FistAnchor_R" type="Marker3D" parent="Model/Armature/Skeleton3D/RightHandAttach"]
+transform = Transform3D(-11.90695, 97.25011, -20.01602, 81.6291, -1.888292, -57.73329, -56.52365, -23.21317, -79.15952, -5.627411, 30.62997, 3.545013)
+gizmo_extents = 0.2
+
+[node name="HeadAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Head"
+bone_idx = 5
+
+[node name="HeadAnchor" type="Marker3D" parent="Model/Armature/Skeleton3D/HeadAttach"]
+transform = Transform3D(-99.46644, -6.698722, 7.845504, -7.845508, 98.50083, -15.36363, -6.698717, -15.89718, -98.50082, 6.536932, 4.34375, 81.55621)
+gizmo_extents = 0.2
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1681717527]
+root_node = NodePath("../Model")
+libraries/ = SubResource("AnimationLibrary_a8pbe")
+libraries/clips = SubResource("AnimationLibrary_qqxqp")
+autoplay = &"clips/idle"
+
+[node name="char1" parent="Model/Armature/Skeleton3D"]
+material_override = ExtResource("toon_mat")
+
+[editable path="Model"]

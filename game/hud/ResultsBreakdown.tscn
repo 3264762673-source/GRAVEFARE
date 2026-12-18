@@ -1,0 +1,32 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/hud/results_breakdown.gd" id="1_breakdown"]
+
+[node name="ResultsBreakdown" type="VBoxContainer"]
+theme_override_constants/separation = 4
+mouse_filter = 2
+script = ExtResource("1_breakdown")
+
+[node name="WeightsLine" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Caption"
+text = "收集 0%（权重 75%） · 时间系数 100%（权重 25%）"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="ScoreLine" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Number"
+text = "基础 0 ＋ 时间奖励 0 ＝ 总分 0"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="AdviceLine" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Accent"
+text = "建议："
+horizontal_alignment = 1
+autowrap_mode = 3

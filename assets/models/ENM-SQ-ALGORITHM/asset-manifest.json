@@ -1,0 +1,228 @@
+{
+  "asset_id": "ENM-SQ-ALGORITHM",
+  "source": "generated",
+  "project_format": "glb",
+  "validation": {
+    "status": "validated",
+    "path": "/Users/kl/Documents/类似doom/assets/models/ENM-SQ-ALGORITHM/ENM-SQ-ALGORITHM.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.89,
+        "queued_s": 8.91,
+        "run_id": "20261124-040841-asset-1927",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040841-asset-1927",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.1/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": true,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040841-asset-1927/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/ENM-SQ-ALGORITHM/ENM-SQ-ALGORITHM.glb",
+    "godot_report": {
+      "asset_sha256": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 3,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261124-040841-asset-1927/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 0,
+      "status": "ok",
+      "surface_count": 3,
+      "target": "res://assets/models/ENM-SQ-ALGORITHM/ENM-SQ-ALGORITHM.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.333252012729645,
+        -0.475342005491257,
+        -0.131592005491257
+      ],
+      "size_m": [
+        0.666015982627869,
+        0.950196027755737,
+        0.276367008686066
+      ]
+    },
+    "size_m": [
+      0.666015982627869,
+      0.950196027755737,
+      0.276367008686066
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      -0.000244021415710449,
+      -0.000243991613388062,
+      0.00659149885177612
+    ],
+    "origin_to_bottom_center_m": [
+      -0.000244021415710449,
+      -0.475342005491257,
+      0.00659149885177612
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/ENM-SQ-ALGORITHM/ENM-SQ-ALGORITHM.glb": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8",
+      "res://assets/models/ENM-SQ-ALGORITHM/ENM-SQ-ALGORITHM.glb.import": "d20bcc150fb377379f55332ad0c05d78202fbc09c3f93e408f6c69495ce3ea97",
+      "res://assets/models/ENM-SQ-ALGORITHM/ENM-SQ-ALGORITHM_ENM-SQ-ALGORITHM_0.png": "b964e4e0e873efdb276cf5af878833e5db959be94ba6726b1df6cf31d572e296",
+      "res://assets/models/ENM-SQ-ALGORITHM/ENM-SQ-ALGORITHM_ENM-SQ-ALGORITHM_0.png.import": "91c01cfd4863b2b164f761c4890feae9365a9e30cd6f66f76608cda35af29b9d"
+    },
+    "asset_sha256": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8",
+    "resource_path": "res://assets/models/ENM-SQ-ALGORITHM/ENM-SQ-ALGORITHM.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": []
+  },
+  "assets_id": "369d216c-5cbe-5d6d-a7bc-562efe5164be",
+  "revision_id": "b4e757a0-691b-47c8-8efe-e603eda9fca0",
+  "sha256": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8",
+  "artifact_fingerprint": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8",
+  "lifecycle_state": "pending_review",
+  "state_version": 3,
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8",
+      "evidence": "ENM-SQ-ALGORITHM.lineage.technical-review.json",
+      "evidence_sha256": "e75b4236d3ad9453695938726c8fb9b2609461d4c0f2cd6408a1c5c5a3e77c3a",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/ENM-SQ-ALGORITHM/visual_review_split.md",
+      "evidence_sha256": "3547ba7b45cfabb674e53896a699a2e9d475368b47063fc0084e533c21507428",
+      "reason": "split re-export: lineup and phase sheets show core with red eye, gold-trimmed ring and tentacles unchanged; ring spins and tentacles lash as separate nodes"
+    },
+    "integration": {
+      "decision": "passed",
+      "artifact_fingerprint": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8",
+      "evidence": "../../../docs/execution/SQ-ART-ENEMIES/integration_check.md",
+      "evidence_sha256": "1357a1ec8dab0321e31aafaf36e5630f58185a3812bcc8a466995bcd18f46f9b",
+      "reason": "wrapper .tscn loads; anchors, clips, height, bottom and -Z facing verified by sq_art_enemies_check.gd"
+    }
+  },
+  "local_path": "ENM-SQ-ALGORITHM.glb",
+  "visual_review": "passed",
+  "status": "validated",
+  "failed_checks": [],
+  "remaining_defects": [],
+  "remaining_work": [],
+  "asset_kind": "npc",
+  "source_sha256": "7cfb27f574282ef4237a6eb907dbb47d215432596a05e63cfb71242b37aa194f",
+  "provider_attempts": 0,
+  "local_repairs": [
+    {
+      "reason": "split connected components into rigid part nodes Core/Ring/Tentacles for node animation (Godot GLTFDocument re-export, geometry/UV/material unchanged; tmp probe_split.gd)",
+      "input_sha256": "7cfb27f574282ef4237a6eb907dbb47d215432596a05e63cfb71242b37aa194f",
+      "output_sha256": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8"
+    }
+  ],
+  "candidate_path": "ENM-SQ-ALGORITHM.glb",
+  "candidate_sha256": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8",
+  "route": null,
+  "asset_dir": null,
+  "stages": [
+    {
+      "name": "validate",
+      "status": "validated",
+      "machine_validation": "passed"
+    }
+  ],
+  "asset_origin": "generated",
+  "operation_id": "f2d1325e-f80a-451a-9919-794981607eb6",
+  "source_receipt": {
+    "artifact_fingerprint": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8",
+    "source_sha256": "7cfb27f574282ef4237a6eb907dbb47d215432596a05e63cfb71242b37aa194f"
+  },
+  "adoption": {
+    "decision": "adopted",
+    "revision_id": "b4e757a0-691b-47c8-8efe-e603eda9fca0",
+    "artifact_fingerprint": "a0842014934e24a167a6024227fbf67824549c87a27cfa91d3471edf9ecb23d8"
+  }
+}

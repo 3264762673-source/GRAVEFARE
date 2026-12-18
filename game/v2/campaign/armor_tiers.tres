@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="V2ArmorTiers" load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://game/v2/campaign/armor_tiers.gd" id="1_tiers"]
+[ext_resource type="Script" path="res://game/v2/campaign/armor_tier.gd" id="2_tier"]
+
+[sub_resource type="Resource" id="Mk1"]
+script = ExtResource("2_tier")
+name_key = "v2.armor.mk1.name"
+name_default = "Standard Power Armour"
+summary_key = "v2.armor.mk1.summary"
+summary_default = "Armour 100 · Health 100"
+keys_key = "v2.armor.mk1.keys"
+keys_default = "Q block/parry · Space dodge"
+teach_cue = &"telegraph_parry"
+hint_key = "v2.armor.mk1.hint"
+hint_default = "Blue pounce: tap Q to parry and restore armour"
+
+[sub_resource type="Resource" id="Mk2"]
+script = ExtResource("2_tier")
+name_key = "v2.armor.mk2.name"
+name_default = "Parry Plating"
+summary_key = "v2.armor.mk2.summary"
+summary_default = "Perfect parry armour 15→30 · block reduction 80%→85%"
+keys_key = "v2.armor.mk2.keys"
+keys_default = "Tap Q on blue to parry"
+parry_armor = 30.0
+block_damage_multiplier = 0.15
+teach_cue = &"telegraph_parry"
+hint_key = "v2.armor.mk2.hint"
+hint_default = "Armour Tier II: perfect parries restore double armour — tap Q on blue"
+
+[sub_resource type="Resource" id="Mk3"]
+script = ExtResource("2_tier")
+name_key = "v2.armor.mk3.name"
+name_default = "Reinforced Ceramite"
+summary_key = "v2.armor.mk3.summary"
+summary_default = "Armour cap 100→150 · melee kill armour 6→10"
+keys_key = "v2.armor.mk3.keys"
+keys_default = "F Rift-Toothed Chainblade kills restore armour"
+max_armor = 150.0
+melee_kill_armor = 10.0
+parry_armor = 30.0
+block_damage_multiplier = 0.15
+teach_cue = &"telegraph_parry"
+hint_key = "v2.armor.mk3.hint"
+hint_default = "Armour Tier III: armour cap 150 — F Rift-Toothed Chainblade kills restore 10"
+
+[sub_resource type="Resource" id="Mk4"]
+script = ExtResource("2_tier")
+name_key = "v2.armor.mk4.name"
+name_default = "Charge Dodge"
+summary_key = "v2.armor.mk4.summary"
+summary_default = "Dodge 4→6 m · cooldown 0.6→0.4 s · melee damage ×2 after a perfect dodge"
+keys_key = "v2.armor.mk4.keys"
+keys_default = "Space on red to dodge, then F to strike"
+max_armor = 150.0
+melee_kill_armor = 10.0
+parry_armor = 30.0
+block_damage_multiplier = 0.15
+dodge_distance = 6.0
+dodge_cooldown = 0.4
+perfect_dodge_melee_mult = 2.0
+teach_cue = &"telegraph_unblockable"
+hint_key = "v2.armor.mk4.hint"
+hint_default = "Armour Tier IV: Space on red for a perfect dodge — next melee hit ×2"
+
+[sub_resource type="Resource" id="Mk5"]
+script = ExtResource("2_tier")
+name_key = "v2.armor.mk5.name"
+name_default = "Zeal Surge"
+summary_key = "v2.armor.mk5.summary"
+summary_default = "Executions and perfect parries build zeal; when full, 8 s of damage ×1.5, damage taken ×0.5, +5 armour per second"
+keys_key = "v2.armor.mk5.keys"
+keys_default = "Press X when zeal is full"
+max_armor = 150.0
+melee_kill_armor = 10.0
+parry_armor = 30.0
+block_damage_multiplier = 0.15
+dodge_distance = 6.0
+dodge_cooldown = 0.4
+perfect_dodge_melee_mult = 2.0
+zeal_enabled = true
+teach_cue = &"telegraph_parry"
+hint_key = "v2.armor.mk5.hint"
+hint_default = "Armour Tier V: perfect parries and executions build zeal — press X when full"
+
+[resource]
+script = ExtResource("1_tiers")
+tiers = Array[ExtResource("2_tier")]([SubResource("Mk1"), SubResource("Mk2"), SubResource("Mk3"), SubResource("Mk4"), SubResource("Mk5")])

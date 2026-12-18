@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://effects/squad/toon/toon_static.gdshader" id="1_u5ohk"]
+[ext_resource type="Texture2D" path="res://assets/models/PROP-SQ-COIN/PROP-SQ-COIN_0.jpg" id="2_76g8k"]
+[ext_resource type="Texture2D" path="res://assets/models/PROP-SQ-COIN/PROP-SQ-COIN_emit.png" id="3_esl4q"]
+
+[resource]
+resource_name = "PROP-SQ-COIN_toon"
+render_priority = 0
+shader = ExtResource("1_u5ohk")
+shader_parameter/shadow_tint = Color(0.5, 0.5, 0.78, 1)
+shader_parameter/shadow_fill = 0.42
+shader_parameter/band_threshold = null
+shader_parameter/band_softness = null
+shader_parameter/rim_color = Color(1, 0.88, 0.66, 1)
+shader_parameter/rim_amount = 0.6
+shader_parameter/rim_width = null
+shader_parameter/spec_amount = 0.25
+shader_parameter/spec_glossiness = null
+shader_parameter/albedo_texture = ExtResource("2_76g8k")
+shader_parameter/albedo_tint = null
+shader_parameter/emission_texture = ExtResource("3_esl4q")
+shader_parameter/emission_color = Color(0.3, 0.9, 1, 1)
+shader_parameter/emission_energy = 3.0

@@ -1,0 +1,119 @@
+{
+  "request": {
+    "limit": 2,
+    "keywords": [
+      "power",
+      "up",
+      "energy"
+    ],
+    "usage": [
+      "collect",
+      "success"
+    ],
+    "playback": "one_shot",
+    "duration_max": 1.4,
+    "quality_min": 2
+  },
+  "response": {
+    "code": 0,
+    "data": {
+      "items": [
+        {
+          "audio_id": "audio_01f4b17ea2230afafc8326f99ac70305da2a133d0329454f40ded5613860d2c4",
+          "provider": "audio_library",
+          "source_audio_id": 330375,
+          "name": "Video Game Leap or Power Up.wav",
+          "description": "Synthesized rising pitch sweep followed by a high resonant tone",
+          "author": "Glitchedtones",
+          "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "license_code": "CC0-1.0",
+          "file": "330375_video_game_leap_or_power_up.mp3",
+          "original_file": "330375_Video Game Leap or Power Up.mp3",
+          "url": "https://static-oss.neon-arcade.ai/playwave/audio/330375_video_game_leap_or_power_up.mp3",
+          "format": "mp3",
+          "duration": 1.334,
+          "leading_silence": 0,
+          "trailing_silence": 0,
+          "effective_duration": 1.334,
+          "playback": "one_shot",
+          "loop_verified": null,
+          "single_sfx": true,
+          "usage": [
+            "collect",
+            "movement"
+          ],
+          "tags": [
+            "8-bit",
+            "chiptune",
+            "chirp",
+            "electronic",
+            "pitch bend",
+            "rising",
+            "sweep",
+            "synth",
+            "synthesizer"
+          ],
+          "quality_score": 5,
+          "quality_issues": [],
+          "match_score": 4,
+          "matched_keywords": [
+            "power",
+            "up"
+          ],
+          "matched_tags": []
+        },
+        {
+          "audio_id": "audio_05c91dd6063d4ea7871b81f0cf7ed9b4a716a905bc74e30bf29348777a504643",
+          "provider": "audio_library",
+          "source_audio_id": 172631,
+          "name": "Power Up Charge [Remix of LegoLunatic's Charged laser 151243]",
+          "description": "Electronic synth tone with fast vibrato rapidly rising in pitch",
+          "author": "qubodup",
+          "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "license_code": "CC0-1.0",
+          "file": "172631_power_up_charge_remix_of_legolunatic_s_charged_laser_151243.mp3",
+          "original_file": "172631_Power Up Charge _Remix of LegoLunatic_s Charged laser 151243_.mp3",
+          "url": "https://static-oss.neon-arcade.ai/playwave/audio/172631_power_up_charge_remix_of_legolunatic_s_charged_laser_151243.mp3",
+          "format": "mp3",
+          "duration": 0.761,
+          "leading_silence": 0,
+          "trailing_silence": 0.03,
+          "effective_duration": 0.731,
+          "playback": "one_shot",
+          "loop_verified": null,
+          "single_sfx": true,
+          "usage": [
+            "attack",
+            "collect"
+          ],
+          "tags": [
+            "8-bit",
+            "beep",
+            "charge",
+            "electronic",
+            "laser",
+            "modulation",
+            "pitch bend",
+            "riser",
+            "rising",
+            "synth",
+            "synthesizer",
+            "vibrato"
+          ],
+          "quality_score": 5,
+          "quality_issues": [],
+          "match_score": 4,
+          "matched_keywords": [
+            "power",
+            "up"
+          ],
+          "matched_tags": []
+        }
+      ]
+    },
+    "message": "ok"
+  },
+  "ok": true,
+  "status": "recalled",
+  "asset_id": "mk2_core"
+}

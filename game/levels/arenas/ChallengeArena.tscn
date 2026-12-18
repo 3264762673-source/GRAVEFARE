@@ -1,0 +1,296 @@
+[gd_scene load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://game/level/challenge_arena.gd" id="1_arena"]
+[ext_resource type="PackedScene" path="res://game/level/RiftPortal.tscn" id="2_portal"]
+[ext_resource type="PackedScene" path="res://game/level/RiftCache.tscn" id="3_cache"]
+[ext_resource type="PackedScene" path="res://game/level/Treasure.tscn" id="4_treasure"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C1-WALL-CRT/ENV-C1-WALL-CRT.tscn" id="5_c1"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C2-WALL-CRT/ENV-C2-WALL-CRT.tscn" id="6_c2"]
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C3-WALL-ARCH/ENV-C3-WALL-ARCH.tscn" id="7_c3"]
+[ext_resource type="PackedScene" path="res://assets/models/PROP-C4-SCRAP/PROP-C4-SCRAP.tscn" id="8_c4"]
+[ext_resource type="Font" path="res://assets/fonts/noto-sans-sc/font.ttf" id="9_font"]
+[ext_resource type="NavigationMesh" path="res://game/levels/arenas/arena_nav.tres" id="10_nav"]
+
+[sub_resource type="StandardMaterial3D" id="FloorMat"]
+albedo_color = Color(0.063, 0.102, 0.145, 1)
+metallic = 0.45
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="WallMat"]
+albedo_color = Color(0.094, 0.169, 0.212, 1)
+metallic = 0.35
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="TrimMat"]
+shading_mode = 0
+albedo_color = Color(0.27, 0.9, 0.98, 1)
+emission_enabled = true
+emission = Color(0.27, 0.9, 0.98, 1)
+emission_energy_multiplier = 1.7
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(18, 0.2, 18)
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(18, 0.2, 18)
+
+[sub_resource type="BoxMesh" id="WallLong"]
+size = Vector3(18.4, 4.2, 0.35)
+
+[sub_resource type="BoxShape3D" id="WallLongShape"]
+size = Vector3(18.4, 4.2, 0.35)
+
+[sub_resource type="BoxMesh" id="WallSide"]
+size = Vector3(0.35, 4.2, 18)
+
+[sub_resource type="BoxShape3D" id="WallSideShape"]
+size = Vector3(0.35, 4.2, 18)
+
+[sub_resource type="BoxMesh" id="CoverMesh"]
+size = Vector3(2.1, 1.15, 0.85)
+
+[sub_resource type="BoxShape3D" id="CoverShape"]
+size = Vector3(2.1, 1.15, 0.85)
+
+[sub_resource type="BoxMesh" id="TrimMesh"]
+size = Vector3(18.2, 0.07, 0.09)
+
+[sub_resource type="BoxMesh" id="CeilMesh"]
+size = Vector3(18, 0.12, 18)
+
+[sub_resource type="CylinderMesh" id="PillarMesh"]
+top_radius = 0.2
+bottom_radius = 0.28
+height = 4.2
+radial_segments = 6
+
+[node name="ChallengeArena" type="Node3D"]
+script = ExtResource("1_arena")
+
+[node name="Navigation" type="NavigationRegion3D" parent="."]
+navigation_mesh = ExtResource("10_nav")
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("FloorMesh")
+material_override = SubResource("FloorMat")
+
+[node name="FloorBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="FloorBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("FloorShape")
+
+[node name="NorthWall" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -9)
+mesh = SubResource("WallLong")
+material_override = SubResource("WallMat")
+
+[node name="NorthBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="NorthBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, -9)
+shape = SubResource("WallLongShape")
+
+[node name="SouthBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="SouthBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 9)
+mesh = SubResource("WallLong")
+material_override = SubResource("WallMat")
+
+[node name="Collision" type="CollisionShape3D" parent="SouthBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 9)
+shape = SubResource("WallLongShape")
+
+[node name="WestBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="WestBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2.1, 0)
+mesh = SubResource("WallSide")
+material_override = SubResource("WallMat")
+
+[node name="Collision" type="CollisionShape3D" parent="WestBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2.1, 0)
+shape = SubResource("WallSideShape")
+
+[node name="EastBody" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="EastBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.1, 0)
+mesh = SubResource("WallSide")
+material_override = SubResource("WallMat")
+
+[node name="Collision" type="CollisionShape3D" parent="EastBody"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.1, 0)
+shape = SubResource("WallSideShape")
+
+[node name="CoverA" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0.575, -1.8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="CoverA"]
+mesh = SubResource("CoverMesh")
+material_override = SubResource("WallMat")
+
+[node name="Collision" type="CollisionShape3D" parent="CoverA"]
+shape = SubResource("CoverShape")
+
+[node name="CoverB" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.575, -1.8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="CoverB"]
+mesh = SubResource("CoverMesh")
+material_override = SubResource("WallMat")
+
+[node name="Collision" type="CollisionShape3D" parent="CoverB"]
+shape = SubResource("CoverShape")
+
+[node name="CoverC" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.4, 0.575, 2.4)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="CoverC"]
+mesh = SubResource("CoverMesh")
+material_override = SubResource("WallMat")
+
+[node name="Collision" type="CollisionShape3D" parent="CoverC"]
+shape = SubResource("CoverShape")
+
+[node name="CoverD" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.4, 0.575, 2.4)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="CoverD"]
+mesh = SubResource("CoverMesh")
+material_override = SubResource("WallMat")
+
+[node name="Collision" type="CollisionShape3D" parent="CoverD"]
+shape = SubResource("CoverShape")
+
+[node name="Trim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -8.76)
+mesh = SubResource("TrimMesh")
+material_override = SubResource("TrimMat")
+
+[node name="Ceiling" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, 0)
+mesh = SubResource("CeilMesh")
+material_override = SubResource("WallMat")
+
+[node name="PillarA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 2.1, -8.6)
+mesh = SubResource("PillarMesh")
+material_override = SubResource("TrimMat")
+
+[node name="PillarB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.6, 2.1, -8.6)
+mesh = SubResource("PillarMesh")
+material_override = SubResource("TrimMat")
+
+[node name="KeyLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.5, 0)
+light_color = Color(0.4, 0.87, 1, 1)
+light_energy = 2.5
+omni_range = 19.0
+omni_attenuation = 1.1
+
+[node name="Decor" type="Node3D" parent="."]
+
+[node name="C1" type="Node3D" parent="Decor"]
+visible = false
+
+[node name="CRTLeft" parent="Decor/C1" instance=ExtResource("5_c1")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -3, 0, -8.72)
+
+[node name="CRTRight" parent="Decor/C1" instance=ExtResource("5_c1")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 3, 0, -8.72)
+
+[node name="C2" type="Node3D" parent="Decor"]
+visible = false
+
+[node name="CRTLeft" parent="Decor/C2" instance=ExtResource("6_c2")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, -3, 0, -8.72)
+
+[node name="CRTRight" parent="Decor/C2" instance=ExtResource("6_c2")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 3, 0, -8.72)
+
+[node name="C3" type="Node3D" parent="Decor"]
+visible = false
+
+[node name="Arch" parent="Decor/C3" instance=ExtResource("7_c3")]
+transform = Transform3D(2.4, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, 0, -8.72)
+
+[node name="C4" type="Node3D" parent="Decor"]
+visible = false
+
+[node name="ScrapA" parent="Decor/C4" instance=ExtResource("8_c4")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -3)
+
+[node name="ScrapB" parent="Decor/C4" instance=ExtResource("8_c4")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 6, 0, 2)
+
+[node name="Arrival" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 6)
+
+[node name="ReturnGate" parent="." instance=ExtResource("2_portal")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8.1)
+arena_path = NodePath("..")
+return_gate = true
+
+[node name="WaveBanner" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, -5.8)
+billboard = 1
+font = ExtResource("9_font")
+font_size = 64
+outline_size = 12
+text = "RIFT // 03 WAVES"
+
+[node name="RewardCache" parent="." instance=ExtResource("3_cache")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+
+[node name="RewardTreasure" parent="." instance=ExtResource("4_treasure")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3)
+
+[node name="SpawnPoints" type="Node3D" parent="."]
+
+[node name="S0" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.1, -5)
+
+[node name="S1" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -6)
+
+[node name="S2" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.1, -5)
+
+[node name="S3" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.1, 0)
+
+[node name="S4" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.1, 0)
+
+[node name="S5" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.1, 4)
+
+[node name="S6" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.1, 4)
+
+[node name="S7" type="Marker3D" parent="SpawnPoints"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -2)
+
+[node name="WaveEnemies" type="Node3D" parent="."]

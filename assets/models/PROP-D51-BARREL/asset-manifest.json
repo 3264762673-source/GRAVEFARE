@@ -1,0 +1,1541 @@
+{
+  "asset_id": "PROP-D51-BARREL",
+  "asset_kind": "prop",
+  "source": "unknown",
+  "status": "validated",
+  "visual_review": "passed",
+  "local_path": "Barrel_01_1k.glb",
+  "project_format": "glb",
+  "sha256": "10a00cdb50d6023aabb78f11b7588860e146c9241d1f9d6aa92cfc931b47a32c",
+  "provider_attempts": 0,
+  "local_repairs": [],
+  "validation": {
+    "status": "validated",
+    "path": "/Users/kl/Documents/类似doom/assets/models/PROP-D51-BARREL/Barrel_01_1k.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "10a00cdb50d6023aabb78f11b7588860e146c9241d1f9d6aa92cfc931b47a32c",
+    "visual_review": "passed",
+    "engine_check": {
+      "import": {
+        "status": "ok",
+        "duration_s": 5.71,
+        "queued_s": 0.0,
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "errors": [],
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261210-090411-import-53d3/log.txt"
+      },
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 1.13,
+        "queued_s": 49.41,
+        "run_id": "20261210-090508-asset-3943",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261210-090508-asset-3943",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/plugins/game-3d-plugins/plugins/game-3d-asset-production/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": false,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261210-090508-asset-3943/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/PROP-D51-BARREL/Barrel_01_1k.glb",
+    "godot_report": {
+      "asset_sha256": "10a00cdb50d6023aabb78f11b7588860e146c9241d1f9d6aa92cfc931b47a32c",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261210-090508-asset-3943/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 0,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/PROP-D51-BARREL/Barrel_01_1k.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "candidate_path": null,
+  "candidate_sha256": null,
+  "route": null,
+  "failed_checks": [],
+  "remaining_defects": [],
+  "asset_dir": null,
+  "stages": [
+    {
+      "name": "recall",
+      "status": "machine_failed",
+      "reason": "conversion_unavailable"
+    },
+    {
+      "name": "convert",
+      "status": "machine_failed",
+      "reason": "conversion_unavailable: FBX2glTF: executable_not_found; fbx2gltf: executable_not_found; assimp: executable_not_found; blender: executable_not_found"
+    },
+    {
+      "name": "validate",
+      "status": "validated",
+      "machine_validation": "passed"
+    }
+  ],
+  "recall": {
+    "status": "candidates_found",
+    "query": {
+      "keyword_query": {
+        "required_any": [
+          "barrel",
+          "oil drum"
+        ]
+      },
+      "asset_type": "model",
+      "statuses": [
+        "active",
+        "review"
+      ],
+      "limit": 12
+    },
+    "candidates": [
+      {
+        "classification": "textured",
+        "classification_confidence": 0.85,
+        "classification_evidence": {
+          "reasons": [
+            "fbx_include_textures"
+          ],
+          "resolution": "1k",
+          "rule_version": "polyhaven-file-manifest-v1",
+          "texture_count": 4,
+          "texture_paths": [
+            "textures/Barrel_01_explosive_roughness_1k.png",
+            "textures/Barrel_01_explosive_metallic_1k.png",
+            "textures/Barrel_01_explosive_diff_1k.png",
+            "textures/Barrel_01_explosive_nor_gl_1k.png"
+          ]
+        },
+        "style": "realistic",
+        "style_confidence": 0.9,
+        "style_evidence": {
+          "categories": [
+            "industrial",
+            "containers"
+          ],
+          "matched_keyword": null,
+          "rule_version": "polyhaven-style-v1",
+          "source": "provider_default",
+          "tags": [
+            "barrel",
+            "oil",
+            "explosive",
+            "radioactive",
+            "metal",
+            "red barrel",
+            "oil barrel",
+            "drums",
+            "fuel barrel",
+            "explosive barrel",
+            "industrial"
+          ]
+        },
+        "asset_id": "polyhaven:edf8337b394432d6c701d895bfee77e1c4db5da7c127fc58f4e44c2ba132c8f8",
+        "name": "Barrel_01",
+        "provider": "polyhaven",
+        "asset_type": "3d_asset",
+        "category": "industrial",
+        "description": "Free worn red metal oil drum with explosive hazard marking - realistic, scratched, rusty industrial barrel ideal for games, VFX, and environment scenes.",
+        "main_format": "fbx",
+        "source_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_01/Barrel_01_1k.fbx",
+        "preview_url": "https://cdn.polyhaven.com/asset_img/thumbs/Barrel_01.png?width=256&height=256&v=29e315a9",
+        "files": [
+          {
+            "path": "Barrel_01_1k.fbx",
+            "role": "model",
+            "format": "fbx",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_01/Barrel_01_1k.fbx",
+            "sha256": "556ddbad76c46be47efe8923f560f65ed6c46c14218d0b0163ddc3cc922db9d9",
+            "size_bytes": 97052,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_01/Barrel_01_1k.fbx",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/Barrel_01/Barrel_01_1k.fbx",
+              "sha256": "556ddbad76c46be47efe8923f560f65ed6c46c14218d0b0163ddc3cc922db9d9"
+            }
+          },
+          {
+            "path": "textures/Barrel_01_explosive_diff_1k.png",
+            "role": "texture",
+            "format": "png",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_01/textures/Barrel_01_explosive_diff_1k.png",
+            "sha256": "88a84d4a68aedb3ed31237564e9171314ef6292e3deba4e59749122fce6def4b",
+            "size_bytes": 1377390,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_01/textures/Barrel_01_explosive_diff_1k.png",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/Barrel_01/textures/Barrel_01_explosive_diff_1k.png",
+              "sha256": "88a84d4a68aedb3ed31237564e9171314ef6292e3deba4e59749122fce6def4b"
+            }
+          },
+          {
+            "path": "textures/Barrel_01_explosive_metallic_1k.png",
+            "role": "texture",
+            "format": "png",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_01/textures/Barrel_01_explosive_metallic_1k.png",
+            "sha256": "1b7ad313c8412dd9dd73138fd54e4563203ee8bf8a1821e10395ee17a39da1b8",
+            "size_bytes": 333303,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_01/textures/Barrel_01_explosive_metallic_1k.png",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/Barrel_01/textures/Barrel_01_explosive_metallic_1k.png",
+              "sha256": "1b7ad313c8412dd9dd73138fd54e4563203ee8bf8a1821e10395ee17a39da1b8"
+            }
+          },
+          {
+            "path": "textures/Barrel_01_explosive_nor_gl_1k.png",
+            "role": "texture",
+            "format": "png",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_01/textures/Barrel_01_explosive_nor_gl_1k.png",
+            "sha256": "47a06ee2baa8a0247528d33f683fdb7444c90f963a5743dc1e83c6b4204a9526",
+            "size_bytes": 1631810,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_01/textures/Barrel_01_explosive_nor_gl_1k.png",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/Barrel_01/textures/Barrel_01_explosive_nor_gl_1k.png",
+              "sha256": "47a06ee2baa8a0247528d33f683fdb7444c90f963a5743dc1e83c6b4204a9526"
+            }
+          },
+          {
+            "path": "textures/Barrel_01_explosive_roughness_1k.png",
+            "role": "texture",
+            "format": "png",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_01/textures/Barrel_01_explosive_roughness_1k.png",
+            "sha256": "5249a7b870e9a029a585fcb266953788f108c61e27ff0fb4be86807e5fa05d62",
+            "size_bytes": 584713,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_01/textures/Barrel_01_explosive_roughness_1k.png",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/Barrel_01/textures/Barrel_01_explosive_roughness_1k.png",
+              "sha256": "5249a7b870e9a029a585fcb266953788f108c61e27ff0fb4be86807e5fa05d62"
+            }
+          }
+        ],
+        "match_score": 127.49228286743164,
+        "matched_by": [
+          "keyword_query"
+        ],
+        "match_details": {
+          "required": {
+            "term": "barrel",
+            "field": "name",
+            "score": 60
+          },
+          "preferred": [],
+          "preferred_score": 0,
+          "fulltext_score": 67.49228286743164
+        }
+      },
+      {
+        "classification": "textured",
+        "classification_confidence": 0.85,
+        "classification_evidence": {
+          "reasons": [
+            "fbx_include_textures"
+          ],
+          "resolution": "1k",
+          "rule_version": "polyhaven-file-manifest-v1",
+          "texture_count": 4,
+          "texture_paths": [
+            "textures/barrel_03_diff_1k.jpg",
+            "textures/barrel_03_rough_1k.jpg",
+            "textures/barrel_03_nor_gl_1k.exr",
+            "textures/barrel_03_metal_1k.exr"
+          ]
+        },
+        "style": "realistic",
+        "style_confidence": 0.9,
+        "style_evidence": {
+          "categories": [
+            "industrial",
+            "containers"
+          ],
+          "matched_keyword": null,
+          "rule_version": "polyhaven-style-v1",
+          "source": "provider_default",
+          "tags": [
+            "industrial",
+            "barrel",
+            "oil",
+            "fuel",
+            "truck",
+            "painted",
+            "blue"
+          ]
+        },
+        "asset_id": "polyhaven:248ef66e128def0090efdda2e3c228ebad86ae90c8a0669fd7bfc8c29e859f20",
+        "name": "Barrel 03",
+        "provider": "polyhaven",
+        "asset_type": "3d_asset",
+        "category": "industrial",
+        "description": "Free 4K model: weathered blue painted steel barrel with subtle rust, dents, scuffs and detailed surface imperfections; industrial oil/fuel container.",
+        "main_format": "fbx",
+        "source_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_03/barrel_03_1k.fbx",
+        "preview_url": "https://cdn.polyhaven.com/asset_img/thumbs/barrel_03.png?width=256&height=256&v=2b7f1e85",
+        "files": [
+          {
+            "path": "barrel_03_1k.fbx",
+            "role": "model",
+            "format": "fbx",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_03/barrel_03_1k.fbx",
+            "sha256": "12dff3a0cf2fceb771ddedf3f9ab55ed6752ebb8e4b02b3da6d10d28ee5230e3",
+            "size_bytes": 63996,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_03/barrel_03_1k.fbx",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/barrel_03/barrel_03_1k.fbx",
+              "sha256": "12dff3a0cf2fceb771ddedf3f9ab55ed6752ebb8e4b02b3da6d10d28ee5230e3"
+            }
+          },
+          {
+            "path": "textures/barrel_03_diff_1k.jpg",
+            "role": "texture",
+            "format": "jpg",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_03/textures/barrel_03_diff_1k.jpg",
+            "sha256": "62feb27dfa9a0daf3f323fdc1ddc2d8e4a5996cf2c72fe50197b55c2b9cba7f3",
+            "size_bytes": 149997,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_03/textures/barrel_03_diff_1k.jpg",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/barrel_03/textures/barrel_03_diff_1k.jpg",
+              "sha256": "62feb27dfa9a0daf3f323fdc1ddc2d8e4a5996cf2c72fe50197b55c2b9cba7f3"
+            }
+          },
+          {
+            "path": "textures/barrel_03_metal_1k.exr",
+            "role": "texture",
+            "format": "exr",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_03/textures/barrel_03_metal_1k.exr",
+            "sha256": "1cf3be2fffbe9534fd5a97e954c803fde99650750f5eb3f9b84db2fc46c689e8",
+            "size_bytes": 239711,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_03/textures/barrel_03_metal_1k.exr",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/barrel_03/textures/barrel_03_metal_1k.exr",
+              "sha256": "1cf3be2fffbe9534fd5a97e954c803fde99650750f5eb3f9b84db2fc46c689e8"
+            }
+          },
+          {
+            "path": "textures/barrel_03_nor_gl_1k.exr",
+            "role": "texture",
+            "format": "exr",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_03/textures/barrel_03_nor_gl_1k.exr",
+            "sha256": "3e69efc4e3e0b96c132cea7deab62cb65a875dd924dd703c344e81a5cf961396",
+            "size_bytes": 1343612,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_03/textures/barrel_03_nor_gl_1k.exr",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/barrel_03/textures/barrel_03_nor_gl_1k.exr",
+              "sha256": "3e69efc4e3e0b96c132cea7deab62cb65a875dd924dd703c344e81a5cf961396"
+            }
+          },
+          {
+            "path": "textures/barrel_03_rough_1k.jpg",
+            "role": "texture",
+            "format": "jpg",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_03/textures/barrel_03_rough_1k.jpg",
+            "sha256": "8b4d9b3c878d0d3e6f5848e83f87166e2c747faa2c8427c0594fa54c0cd60cad",
+            "size_bytes": 253614,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_03/textures/barrel_03_rough_1k.jpg",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/barrel_03/textures/barrel_03_rough_1k.jpg",
+              "sha256": "8b4d9b3c878d0d3e6f5848e83f87166e2c747faa2c8427c0594fa54c0cd60cad"
+            }
+          }
+        ],
+        "match_score": 90.16929340362549,
+        "matched_by": [
+          "keyword_query"
+        ],
+        "match_details": {
+          "required": {
+            "term": "barrel",
+            "field": "name",
+            "score": 60
+          },
+          "preferred": [],
+          "preferred_score": 0,
+          "fulltext_score": 30.16929340362549
+        }
+      },
+      {
+        "classification": "textured",
+        "classification_confidence": 0.85,
+        "classification_evidence": {
+          "reasons": [
+            "fbx_include_textures"
+          ],
+          "resolution": "1k",
+          "rule_version": "polyhaven-file-manifest-v1",
+          "texture_count": 4,
+          "texture_paths": [
+            "textures/Barrel_02_metallic_1k.exr",
+            "textures/Barrel_02_roughness_1k.jpg",
+            "textures/Barrel_02_diff_1k.jpg",
+            "textures/Barrel_02_nor_gl_1k.exr"
+          ]
+        },
+        "style": "realistic",
+        "style_confidence": 0.9,
+        "style_evidence": {
+          "categories": [
+            "industrial",
+            "containers",
+            "collection: the_shed"
+          ],
+          "matched_keyword": null,
+          "rule_version": "polyhaven-style-v1",
+          "source": "provider_default",
+          "tags": [
+            "barrel",
+            "water",
+            "plastic",
+            "garage",
+            "warehouse",
+            "industrial",
+            "storage",
+            "drums",
+            "cylindrical"
+          ]
+        },
+        "asset_id": "polyhaven:918b7725111459eda461a337a165188af420593f264ee2c7320fc3445422cc51",
+        "name": "Barrel 02",
+        "provider": "polyhaven",
+        "asset_type": "3d_asset",
+        "category": "industrial",
+        "description": "Free plastic barrel model: realistic blue industrial drum with subtle wear and detailed lid. Cylindrical storage prop for warehouses, garages, VFX, games, archviz.",
+        "main_format": "fbx",
+        "source_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_02/Barrel_02_1k.fbx",
+        "preview_url": "https://cdn.polyhaven.com/asset_img/thumbs/Barrel_02.png?width=256&height=256&v=d5a1c3f6",
+        "files": [
+          {
+            "path": "Barrel_02_1k.fbx",
+            "role": "model",
+            "format": "fbx",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_02/Barrel_02_1k.fbx",
+            "sha256": "8a10f109812f2205d86fe72f43862c895697c0599d760f2455e20394d77f71b9",
+            "size_bytes": 98892,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_02/Barrel_02_1k.fbx",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/Barrel_02/Barrel_02_1k.fbx",
+              "sha256": "8a10f109812f2205d86fe72f43862c895697c0599d760f2455e20394d77f71b9"
+            }
+          },
+          {
+            "path": "textures/Barrel_02_diff_1k.jpg",
+            "role": "texture",
+            "format": "jpg",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_02/textures/Barrel_02_diff_1k.jpg",
+            "sha256": "2dd828ce25b5b6b0ffc9b7901d1778767f1897be1c8004f4ec047fc91742cf12",
+            "size_bytes": 74005,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_02/textures/Barrel_02_diff_1k.jpg",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/Barrel_02/textures/Barrel_02_diff_1k.jpg",
+              "sha256": "2dd828ce25b5b6b0ffc9b7901d1778767f1897be1c8004f4ec047fc91742cf12"
+            }
+          },
+          {
+            "path": "textures/Barrel_02_metallic_1k.exr",
+            "role": "texture",
+            "format": "exr",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_02/textures/Barrel_02_metallic_1k.exr",
+            "sha256": "9b75a6552f71f10ec4a24ad46f05e7a499a93b3712f09bf663ae1a7db85c01e5",
+            "size_bytes": 143590,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_02/textures/Barrel_02_metallic_1k.exr",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/Barrel_02/textures/Barrel_02_metallic_1k.exr",
+              "sha256": "9b75a6552f71f10ec4a24ad46f05e7a499a93b3712f09bf663ae1a7db85c01e5"
+            }
+          },
+          {
+            "path": "textures/Barrel_02_nor_gl_1k.exr",
+            "role": "texture",
+            "format": "exr",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_02/textures/Barrel_02_nor_gl_1k.exr",
+            "sha256": "4033d2893797270ce9b3fa6d6e76736b73d26ed12f6a6628f39db573cf5fad78",
+            "size_bytes": 949905,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_02/textures/Barrel_02_nor_gl_1k.exr",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/Barrel_02/textures/Barrel_02_nor_gl_1k.exr",
+              "sha256": "4033d2893797270ce9b3fa6d6e76736b73d26ed12f6a6628f39db573cf5fad78"
+            }
+          },
+          {
+            "path": "textures/Barrel_02_roughness_1k.jpg",
+            "role": "texture",
+            "format": "jpg",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_02/textures/Barrel_02_roughness_1k.jpg",
+            "sha256": "7d5521606036f59012b838fda96fa1fc22cd66aacda569c938da1f567ee6a51a",
+            "size_bytes": 133064,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/Barrel_02/textures/Barrel_02_roughness_1k.jpg",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/Barrel_02/textures/Barrel_02_roughness_1k.jpg",
+              "sha256": "7d5521606036f59012b838fda96fa1fc22cd66aacda569c938da1f567ee6a51a"
+            }
+          }
+        ],
+        "match_score": 85.1654634475708,
+        "matched_by": [
+          "keyword_query"
+        ],
+        "match_details": {
+          "required": {
+            "term": "barrel",
+            "field": "name",
+            "score": 60
+          },
+          "preferred": [],
+          "preferred_score": 0,
+          "fulltext_score": 25.1654634475708
+        }
+      },
+      {
+        "classification": "textured",
+        "classification_confidence": 0.85,
+        "classification_evidence": {
+          "reasons": [
+            "fbx_include_textures"
+          ],
+          "resolution": "1k",
+          "rule_version": "polyhaven-file-manifest-v1",
+          "texture_count": 4,
+          "texture_paths": [
+            "textures/wine_barrel_01_metal_1k.exr",
+            "textures/wine_barrel_01_diff_1k.jpg",
+            "textures/wine_barrel_01_nor_gl_1k.exr",
+            "textures/wine_barrel_01_rough_1k.jpg"
+          ]
+        },
+        "style": "realistic",
+        "style_confidence": 0.9,
+        "style_evidence": {
+          "categories": [
+            "containers"
+          ],
+          "matched_keyword": null,
+          "rule_version": "polyhaven-style-v1",
+          "source": "provider_default",
+          "tags": [
+            "barrel",
+            "wine",
+            "celler",
+            "old",
+            "worn",
+            "grape",
+            "farmhouse",
+            "farm"
+          ]
+        },
+        "asset_id": "polyhaven:fbddbad6faa76071ecb539e71a591eb9806a86fceb8fc7b604dbb973d6f7994d",
+        "name": "Wine Barrel 01",
+        "provider": "polyhaven",
+        "asset_type": "3d_asset",
+        "category": "containers",
+        "description": "Free 8K wine barrel model with worn oak staves, weathered metal hoops and bung hole - high-detail farmhouse/cellar prop perfect for rustic farm scenes.",
+        "main_format": "fbx",
+        "source_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/wine_barrel_01/wine_barrel_01_1k.fbx",
+        "preview_url": "https://cdn.polyhaven.com/asset_img/thumbs/wine_barrel_01.png?width=256&height=256&v=00ae3356",
+        "files": [
+          {
+            "path": "textures/wine_barrel_01_diff_1k.jpg",
+            "role": "texture",
+            "format": "jpg",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/wine_barrel_01/textures/wine_barrel_01_diff_1k.jpg",
+            "size_bytes": 195980,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/wine_barrel_01/textures/wine_barrel_01_diff_1k.jpg",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/wine_barrel_01/textures/wine_barrel_01_diff_1k.jpg",
+              "sha256": "6bea25b4fadda0636b6b7e46e0cc15153eda21ef62c823d5ee2e06a5a7589214"
+            }
+          },
+          {
+            "path": "textures/wine_barrel_01_metal_1k.exr",
+            "role": "texture",
+            "format": "exr",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/wine_barrel_01/textures/wine_barrel_01_metal_1k.exr",
+            "size_bytes": 14405,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/wine_barrel_01/textures/wine_barrel_01_metal_1k.exr",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/wine_barrel_01/textures/wine_barrel_01_metal_1k.exr",
+              "sha256": "c646107b7da07b191e4777d123e3782e96a8cd038b5cfb16c7987f8f118cd2ed"
+            }
+          },
+          {
+            "path": "textures/wine_barrel_01_nor_gl_1k.exr",
+            "role": "texture",
+            "format": "exr",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/wine_barrel_01/textures/wine_barrel_01_nor_gl_1k.exr",
+            "size_bytes": 1152039,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/wine_barrel_01/textures/wine_barrel_01_nor_gl_1k.exr",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/wine_barrel_01/textures/wine_barrel_01_nor_gl_1k.exr",
+              "sha256": "f5a159e7c4896aae9282525d3762f248d987a63ba4b02a368dcb5e62888524c7"
+            }
+          },
+          {
+            "path": "textures/wine_barrel_01_rough_1k.jpg",
+            "role": "texture",
+            "format": "jpg",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/wine_barrel_01/textures/wine_barrel_01_rough_1k.jpg",
+            "size_bytes": 162603,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/wine_barrel_01/textures/wine_barrel_01_rough_1k.jpg",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/wine_barrel_01/textures/wine_barrel_01_rough_1k.jpg",
+              "sha256": "be53681b4887db9bf0e1afa8b028e35ead2f79cdce0f43339206eb8c074105fa"
+            }
+          },
+          {
+            "path": "wine_barrel_01_1k.fbx",
+            "role": "model",
+            "format": "fbx",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/wine_barrel_01/wine_barrel_01_1k.fbx",
+            "size_bytes": 573628,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/wine_barrel_01/wine_barrel_01_1k.fbx",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/wine_barrel_01/wine_barrel_01_1k.fbx",
+              "sha256": "ac938620a2d55a2741106763c2eb6251f78610ca8e2e564793a3249b093f6672"
+            }
+          }
+        ],
+        "match_score": 77.56272315979004,
+        "matched_by": [
+          "keyword_query"
+        ],
+        "match_details": {
+          "required": {
+            "term": "barrel",
+            "field": "name",
+            "score": 60
+          },
+          "preferred": [],
+          "preferred_score": 0,
+          "fulltext_score": 17.56272315979004
+        }
+      },
+      {
+        "classification": "textured",
+        "classification_confidence": 0.85,
+        "classification_evidence": {
+          "reasons": [
+            "fbx_include_textures"
+          ],
+          "resolution": "1k",
+          "rule_version": "polyhaven-file-manifest-v1",
+          "texture_count": 5,
+          "texture_paths": [
+            "textures/barrel_stove_nor_gl_1k.exr",
+            "textures/barrel_stove_diff_1k.jpg",
+            "textures/barrel_stove_rough_1k.exr",
+            "textures/barrel_stove_metal_1k.exr",
+            "textures/barrel_stove_opacity_1k.png"
+          ]
+        },
+        "style": "realistic",
+        "style_confidence": 0.9,
+        "style_evidence": {
+          "categories": [
+            "industrial",
+            "containers",
+            "collection: hidden_alley"
+          ],
+          "matched_keyword": null,
+          "rule_version": "polyhaven-style-v1",
+          "source": "provider_default",
+          "tags": [
+            "urban",
+            "city",
+            "night",
+            "fire",
+            "heating",
+            "outdoor",
+            "barrel"
+          ]
+        },
+        "asset_id": "polyhaven:93aaa1489a4eee1655cb82af1558cc784e103b69a4dcf3c7e1dca9b45cb1dd03",
+        "name": "Barrel Stove",
+        "provider": "polyhaven",
+        "asset_type": "3d_asset",
+        "category": "industrial",
+        "description": "Free 8K model of a dented, heavily rusted barrel stove with burn marks, charred lower rim and perforated base - gritty urban, weathered metal detail.",
+        "main_format": "fbx",
+        "source_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_stove/barrel_stove_1k.fbx",
+        "preview_url": "https://cdn.polyhaven.com/asset_img/thumbs/barrel_stove.png?width=256&height=256&v=f14794ff",
+        "files": [
+          {
+            "path": "barrel_stove_1k.fbx",
+            "role": "model",
+            "format": "fbx",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_stove/barrel_stove_1k.fbx",
+            "sha256": "a40f35c86040e1e3182f4d52dac732539d1a67fd405efd1a0f98ab1d40ec946f",
+            "size_bytes": 295516,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_stove/barrel_stove_1k.fbx",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/barrel_stove/barrel_stove_1k.fbx",
+              "sha256": "a40f35c86040e1e3182f4d52dac732539d1a67fd405efd1a0f98ab1d40ec946f"
+            }
+          },
+          {
+            "path": "textures/barrel_stove_diff_1k.jpg",
+            "role": "texture",
+            "format": "jpg",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_diff_1k.jpg",
+            "sha256": "7661395a02b37db8dde222dd16947e41fa3b06d2ee9a198c57b6d015222afaeb",
+            "size_bytes": 858608,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_diff_1k.jpg",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_diff_1k.jpg",
+              "sha256": "7661395a02b37db8dde222dd16947e41fa3b06d2ee9a198c57b6d015222afaeb"
+            }
+          },
+          {
+            "path": "textures/barrel_stove_metal_1k.exr",
+            "role": "texture",
+            "format": "exr",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_metal_1k.exr",
+            "sha256": "b3b03395f36eabfc752e2503f229acadb0b34c50a2279c69bbd6b90c2c1d72e6",
+            "size_bytes": 917702,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_metal_1k.exr",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_metal_1k.exr",
+              "sha256": "b3b03395f36eabfc752e2503f229acadb0b34c50a2279c69bbd6b90c2c1d72e6"
+            }
+          },
+          {
+            "path": "textures/barrel_stove_nor_gl_1k.exr",
+            "role": "texture",
+            "format": "exr",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_nor_gl_1k.exr",
+            "sha256": "f1ac690d2be6ba66bd78b3ac5d298f1b28356711a9ebf4bb0402e27500b98486",
+            "size_bytes": 417574,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_nor_gl_1k.exr",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_nor_gl_1k.exr",
+              "sha256": "f1ac690d2be6ba66bd78b3ac5d298f1b28356711a9ebf4bb0402e27500b98486"
+            }
+          },
+          {
+            "path": "textures/barrel_stove_opacity_1k.png",
+            "role": "texture",
+            "format": "png",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_opacity_1k.png",
+            "sha256": "c5a64cfed43b84473317260db67e1f777f308519335a5dd3ba516a1d889ad3d1",
+            "size_bytes": 8728,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_opacity_1k.png",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_opacity_1k.png",
+              "sha256": "c5a64cfed43b84473317260db67e1f777f308519335a5dd3ba516a1d889ad3d1"
+            }
+          },
+          {
+            "path": "textures/barrel_stove_rough_1k.exr",
+            "role": "texture",
+            "format": "exr",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_rough_1k.exr",
+            "sha256": "5ab81f71fef4aee0b0191864f84604495ebdd1da4a18a782d5d6f418e3f0e065",
+            "size_bytes": 708326,
+            "metadata": {
+              "cdn_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_rough_1k.exr",
+              "mirror_status": "ready",
+              "oss_bucket": "us-playwave-data",
+              "oss_key": "playwave/3d_assets/polyhaven/barrel_stove/textures/barrel_stove_rough_1k.exr",
+              "sha256": "5ab81f71fef4aee0b0191864f84604495ebdd1da4a18a782d5d6f418e3f0e065"
+            }
+          }
+        ],
+        "match_score": 77.56272315979004,
+        "matched_by": [
+          "keyword_query"
+        ],
+        "match_details": {
+          "required": {
+            "term": "barrel",
+            "field": "name",
+            "score": 60
+          },
+          "preferred": [],
+          "preferred_score": 0,
+          "fulltext_score": 17.56272315979004
+        }
+      },
+      {
+        "classification": "unknown",
+        "classification_confidence": 0,
+        "classification_evidence": {
+          "explicit_white_name": false,
+          "reasons": [
+            "no_textures"
+          ],
+          "rule_version": "quaternius-file-scan-v1",
+          "texture_count": 0,
+          "texture_paths": []
+        },
+        "style": "fantasy",
+        "style_confidence": 0.9,
+        "style_evidence": {
+          "matched_keyword": "medieval",
+          "rule_version": "quaternius-style-v1",
+          "source": "name",
+          "tags": [
+            "Medieval",
+            "Buildings"
+          ]
+        },
+        "asset_id": "quaternius:c68aa6a78ca0af28b9cf13b6e58f522c18426cbb6785add4e9477a4fcd943343",
+        "name": "Medieval Village Pack - Barrel",
+        "provider": "quaternius",
+        "asset_type": "3d_asset",
+        "category": "prop",
+        "description": "3D model: Medieval Village Pack - Barrel.",
+        "main_format": "fbx",
+        "source_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/quaternius/medievalvillage/4d7e1c91ba831f0e8e47e8805cef951b1d3620a1d32e80bd8b200098941f77b2.fbx",
+        "preview_url": "https://quaternius.com/assets/images/fullres/medievalvillage.jpg",
+        "files": [
+          {
+            "path": "FBX/Barrel.fbx",
+            "role": "model",
+            "format": "fbx",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/quaternius/medievalvillage/4d7e1c91ba831f0e8e47e8805cef951b1d3620a1d32e80bd8b200098941f77b2.fbx",
+            "sha256": "4d7e1c91ba831f0e8e47e8805cef951b1d3620a1d32e80bd8b200098941f77b2",
+            "size_bytes": 47836
+          }
+        ],
+        "match_score": 71.70848178863525,
+        "matched_by": [
+          "keyword_query"
+        ],
+        "match_details": {
+          "required": {
+            "term": "barrel",
+            "field": "name",
+            "score": 60
+          },
+          "preferred": [],
+          "preferred_score": 0,
+          "fulltext_score": 11.708481788635254
+        }
+      },
+      {
+        "classification": "unknown",
+        "classification_confidence": 0,
+        "classification_evidence": {
+          "explicit_white_name": false,
+          "reasons": [
+            "no_textures"
+          ],
+          "rule_version": "quaternius-file-scan-v1",
+          "texture_count": 0,
+          "texture_paths": []
+        },
+        "style": "fantasy",
+        "style_confidence": 0.9,
+        "style_evidence": {
+          "matched_keyword": "fantasy",
+          "rule_version": "quaternius-style-v1",
+          "source": "name",
+          "tags": [
+            "Furniture",
+            "Weapons"
+          ]
+        },
+        "asset_id": "quaternius:b17cfac10fb4bb46d2a325b8561a7ad09b41695e4e70dae82066bb6ac63879a4",
+        "name": "Fantasy Props MegaKit - Barrel",
+        "provider": "quaternius",
+        "asset_type": "3d_asset",
+        "category": "prop",
+        "description": "3D model: Fantasy Props MegaKit - Barrel.",
+        "main_format": "fbx",
+        "source_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/quaternius/fantasypropsmegakit/ab4fa392eb5122fcffa9aed225e4136cbf2d34ceb8c53141cd951c1d69ebdb2d.fbx",
+        "preview_url": "https://quaternius.com/assets/images/fullres/fantasypropsmegakit.jpg",
+        "files": [
+          {
+            "path": "Exports/FBX/Barrel.fbx",
+            "role": "model",
+            "format": "fbx",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/quaternius/fantasypropsmegakit/ab4fa392eb5122fcffa9aed225e4136cbf2d34ceb8c53141cd951c1d69ebdb2d.fbx",
+            "sha256": "ab4fa392eb5122fcffa9aed225e4136cbf2d34ceb8c53141cd951c1d69ebdb2d",
+            "size_bytes": 43820
+          }
+        ],
+        "match_score": 71.70848178863525,
+        "matched_by": [
+          "keyword_query"
+        ],
+        "match_details": {
+          "required": {
+            "term": "barrel",
+            "field": "name",
+            "score": 60
+          },
+          "preferred": [],
+          "preferred_score": 0,
+          "fulltext_score": 11.708481788635254
+        }
+      },
+      {
+        "classification": "unknown",
+        "classification_confidence": 0,
+        "classification_evidence": {
+          "explicit_white_name": false,
+          "reasons": [
+            "no_textures"
+          ],
+          "rule_version": "quaternius-file-scan-v1",
+          "texture_count": 0,
+          "texture_paths": []
+        },
+        "style": "fantasy",
+        "style_confidence": 0.9,
+        "style_evidence": {
+          "matched_keyword": "medieval",
+          "rule_version": "quaternius-style-v1",
+          "source": "slug",
+          "tags": [
+            "Modular",
+            "Medieval",
+            "Fantasy"
+          ]
+        },
+        "asset_id": "quaternius:4fddd6ed2a72f44bc90044a7bb0cb5336f7a752e059375c207ba923411769c7c",
+        "name": "Modular Dungeon Pack - Barrel",
+        "provider": "quaternius",
+        "asset_type": "3d_asset",
+        "category": "prop",
+        "description": "This pack includes an array of dungeon assets such as barrels, torches, potions and modular wall pieces! All in FBX, OBJ and Blend formats, free to use in personal and commercial projects. Model file: FBX/Barrel.fbx.",
+        "main_format": "fbx",
+        "source_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/quaternius/medievaldungeon/5b3e91624644ee56e38aad9a129bfb158cb2db37799dc0a4447c77b7f176d349.fbx",
+        "preview_url": "https://quaternius.com/assets/images/fullres/modulardungeon.jpg",
+        "files": [
+          {
+            "path": "FBX/Barrel.fbx",
+            "role": "model",
+            "format": "fbx",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/quaternius/medievaldungeon/5b3e91624644ee56e38aad9a129bfb158cb2db37799dc0a4447c77b7f176d349.fbx",
+            "sha256": "5b3e91624644ee56e38aad9a129bfb158cb2db37799dc0a4447c77b7f176d349",
+            "size_bytes": 21996
+          }
+        ],
+        "match_score": 71.70848178863525,
+        "matched_by": [
+          "keyword_query"
+        ],
+        "match_details": {
+          "required": {
+            "term": "barrel",
+            "field": "name",
+            "score": 60
+          },
+          "preferred": [],
+          "preferred_score": 0,
+          "fulltext_score": 11.708481788635254
+        }
+      },
+      {
+        "classification": "textured",
+        "classification_confidence": 0.8,
+        "classification_evidence": {
+          "fbx_path": "Models/FBX format/barrel.fbx",
+          "image_count": 1,
+          "reasons": [
+            "image_files_in_pack_zip"
+          ],
+          "rule_version": "kenney-file-presence-v1"
+        },
+        "style": "low_poly",
+        "style_confidence": 0.9,
+        "style_evidence": {
+          "inference": "provider_default",
+          "primary": "low_poly",
+          "rule_version": "kenney-style-v1",
+          "source_styles": [
+            "assets",
+            "game assets",
+            "gamedev",
+            "games",
+            "platformer-kit",
+            "software"
+          ],
+          "styles": [
+            "low_poly"
+          ],
+          "tags": [
+            "Games",
+            "Software",
+            "Game assets",
+            "Assets",
+            "Gamedev",
+            "platformer-kit"
+          ]
+        },
+        "asset_id": "kenney:f5483a29011c1f3f709f8d8f1cf12351396c865fd49612ceb29678060cf25fcf",
+        "name": "Platformer Kit · Kenney - barrel",
+        "provider": "kenney",
+        "asset_type": "3d_asset",
+        "category": "3D",
+        "description": "Download this package (150 assets) for free, CC0 licensed!",
+        "main_format": "fbx",
+        "source_url": "https://kenney.nl/assets/platformer-kit",
+        "preview_url": "https://kenney.nl/media/pages/assets/platformer-kit/12fa6cafde-1775122247/sample.png",
+        "files": [
+          {
+            "path": "Models/FBX format/barrel.fbx",
+            "role": "model",
+            "format": "fbx",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/kenney/platformer-kit/899605d237367688/Models/FBX%20format/barrel.fbx",
+            "sha256": "08beebe877eb43cb912098db82fcff3b9bd51066c138a7d1a6ae6f7af680cff4",
+            "size_bytes": 28336
+          },
+          {
+            "path": "Models/FBX format/Textures/colormap.png",
+            "role": "texture",
+            "format": "png",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/kenney/platformer-kit/899605d237367688/Models/FBX%20format/Textures/colormap.png",
+            "sha256": "439dfcac935cfd75dc16f28333a4c8284fffcc4b24f857c61cfb4c8a964a15bd",
+            "size_bytes": 11140
+          }
+        ],
+        "match_score": 65.85424089431763,
+        "matched_by": [
+          "keyword_query"
+        ],
+        "match_details": {
+          "required": {
+            "term": "barrel",
+            "field": "name",
+            "score": 60
+          },
+          "preferred": [],
+          "preferred_score": 0,
+          "fulltext_score": 5.854240894317627
+        }
+      },
+      {
+        "classification": "textured",
+        "classification_confidence": 0.8,
+        "classification_evidence": {
+          "fbx_path": "Models/FBX format/barrel.fbx",
+          "image_count": 1,
+          "reasons": [
+            "image_files_in_pack_zip"
+          ],
+          "rule_version": "kenney-file-presence-v1"
+        },
+        "style": "low_poly",
+        "style_confidence": 0.9,
+        "style_evidence": {
+          "inference": "provider_default",
+          "primary": "low_poly",
+          "rule_version": "kenney-style-v1",
+          "source_styles": [
+            "assets",
+            "game assets",
+            "gamedev",
+            "games",
+            "pirate-kit",
+            "software"
+          ],
+          "styles": [
+            "low_poly"
+          ],
+          "tags": [
+            "Games",
+            "Software",
+            "Game assets",
+            "Assets",
+            "Gamedev",
+            "pirate-kit"
+          ]
+        },
+        "asset_id": "kenney:fe173294cb0d32777fdf495b4d7a8072cf1d0959bcadedc187adc786480de779",
+        "name": "Pirate Kit · Kenney - barrel",
+        "provider": "kenney",
+        "asset_type": "3d_asset",
+        "category": "3D",
+        "description": "Download this package (70 assets) for free, CC0 licensed!",
+        "main_format": "fbx",
+        "source_url": "https://kenney.nl/assets/pirate-kit",
+        "preview_url": "https://kenney.nl/media/pages/assets/pirate-kit/32cfbe372c-1771333087/sample.png",
+        "files": [
+          {
+            "path": "Models/FBX format/barrel.fbx",
+            "role": "model",
+            "format": "fbx",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/kenney/pirate-kit/667ed2caf92954dd/Models/FBX%20format/barrel.fbx",
+            "sha256": "41b41db50b51163b04a4a4eea80f9e3c52c7c5c74464a83ce8c8aad1960737ba",
+            "size_bytes": 28736
+          },
+          {
+            "path": "Models/FBX format/Textures/colormap.png",
+            "role": "texture",
+            "format": "png",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/kenney/pirate-kit/667ed2caf92954dd/Models/FBX%20format/Textures/colormap.png",
+            "sha256": "451e1d7a53b8e76f4b2ee58742e241509fee5f82cf2cee6e3f7aca86ba718abe",
+            "size_bytes": 10061
+          }
+        ],
+        "match_score": 65.85424089431763,
+        "matched_by": [
+          "keyword_query"
+        ],
+        "match_details": {
+          "required": {
+            "term": "barrel",
+            "field": "name",
+            "score": 60
+          },
+          "preferred": [],
+          "preferred_score": 0,
+          "fulltext_score": 5.854240894317627
+        }
+      },
+      {
+        "classification": "textured",
+        "classification_confidence": 0.8,
+        "classification_evidence": {
+          "fbx_path": "Models/FBX format/barrel.fbx",
+          "image_count": 1,
+          "reasons": [
+            "image_files_in_pack_zip"
+          ],
+          "rule_version": "kenney-file-presence-v1"
+        },
+        "style": "low_poly",
+        "style_confidence": 0.9,
+        "style_evidence": {
+          "inference": "provider_default",
+          "primary": "low_poly",
+          "rule_version": "kenney-style-v1",
+          "source_styles": [
+            "assets",
+            "game assets",
+            "gamedev",
+            "games",
+            "mini",
+            "mini-dungeon",
+            "software"
+          ],
+          "styles": [
+            "low_poly"
+          ],
+          "tags": [
+            "Games",
+            "Software",
+            "Game assets",
+            "Assets",
+            "Gamedev",
+            "Mini",
+            "mini-dungeon"
+          ]
+        },
+        "asset_id": "kenney:89e816b238cd23cb7cb5de3c63b1b6143bfe7765b5c1dc11e06ed5feb3dad56e",
+        "name": "Mini Dungeon · Kenney - barrel",
+        "provider": "kenney",
+        "asset_type": "3d_asset",
+        "category": "3D",
+        "description": "Download this package (30 assets) for free, CC0 licensed!",
+        "main_format": "fbx",
+        "source_url": "https://kenney.nl/assets/mini-dungeon",
+        "preview_url": "https://kenney.nl/media/pages/assets/mini-dungeon/5b23e91c6e-1785314288/sample.png",
+        "files": [
+          {
+            "path": "Models/FBX format/barrel.fbx",
+            "role": "model",
+            "format": "fbx",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/kenney/mini-dungeon/19c4648680cb1d2e/Models/FBX%20format/barrel.fbx",
+            "sha256": "f13f901ae07c3183a4716689869aebbb487d67d7d5676afc00f6e5f73e168f97",
+            "size_bytes": 28336
+          },
+          {
+            "path": "Models/FBX format/Textures/colormap.png",
+            "role": "texture",
+            "format": "png",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/kenney/mini-dungeon/19c4648680cb1d2e/Models/FBX%20format/Textures/colormap.png",
+            "sha256": "bc492d755caf9e64924447f065681be0d5438a33cd0acddc72f3d00fd75893be",
+            "size_bytes": 10838
+          }
+        ],
+        "match_score": 65.85424089431763,
+        "matched_by": [
+          "keyword_query"
+        ],
+        "match_details": {
+          "required": {
+            "term": "barrel",
+            "field": "name",
+            "score": 60
+          },
+          "preferred": [],
+          "preferred_score": 0,
+          "fulltext_score": 5.854240894317627
+        }
+      },
+      {
+        "classification": "unknown",
+        "classification_confidence": 0,
+        "classification_evidence": {
+          "explicit_white_name": false,
+          "reasons": [
+            "no_textures"
+          ],
+          "rule_version": "quaternius-file-scan-v1",
+          "texture_count": 0,
+          "texture_paths": []
+        },
+        "style": "fantasy",
+        "style_confidence": 0.9,
+        "style_evidence": {
+          "matched_keyword": "fantasy",
+          "rule_version": "quaternius-style-v1",
+          "source": "name",
+          "tags": [
+            "Furniture",
+            "Weapons"
+          ]
+        },
+        "asset_id": "quaternius:f667f636657aa820bcd24d821739d52160746dc2074b8b561fb4d0e52a36dcf8",
+        "name": "Fantasy Props MegaKit - Barrel_Apples",
+        "provider": "quaternius",
+        "asset_type": "3d_asset",
+        "category": "prop",
+        "description": "3D model: Fantasy Props MegaKit - Barrel_Apples.",
+        "main_format": "fbx",
+        "source_url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/quaternius/fantasypropsmegakit/0882b91c09e70ffff0a9a21954cca9038169203860f412e242ce3563551d7869.fbx",
+        "preview_url": "https://quaternius.com/assets/images/fullres/fantasypropsmegakit.jpg",
+        "files": [
+          {
+            "path": "Exports/FBX/Barrel_Apples.fbx",
+            "role": "model",
+            "format": "fbx",
+            "url": "https://static-oss.neon-arcade.ai/playwave/3d_assets/quaternius/fantasypropsmegakit/0882b91c09e70ffff0a9a21954cca9038169203860f412e242ce3563551d7869.fbx",
+            "sha256": "0882b91c09e70ffff0a9a21954cca9038169203860f412e242ce3563551d7869",
+            "size_bytes": 92412
+          }
+        ],
+        "match_score": 65.85424089431763,
+        "matched_by": [
+          "keyword_query"
+        ],
+        "match_details": {
+          "required": {
+            "term": "barrel",
+            "field": "name",
+            "score": 60
+          },
+          "preferred": [],
+          "preferred_score": 0,
+          "fulltext_score": 5.854240894317627
+        }
+      }
+    ],
+    "review": {
+      "schema_version": 1,
+      "candidates": [
+        {
+          "candidate_id": "polyhaven:edf8337b394432d6c701d895bfee77e1c4db5da7c127fc58f4e44c2ba132c8f8",
+          "decision": "accepted",
+          "fit_class": "fit_accepted",
+          "semantic_warning": "Catalog preview and description show one worn red metal oil drum with explosive hazard marking, 1K PBR textures; full model inspection follows integration."
+        },
+        {
+          "candidate_id": "polyhaven:248ef66e128def0090efdda2e3c228ebad86ae90c8a0669fd7bfc8c29e859f20",
+          "decision": "rejected",
+          "fit_class": "fit_rejected",
+          "reason_code": "semantic_mismatch",
+          "detail": "Not the requested red industrial explosive fuel drum: wrong subject/material/color or low-fidelity unrelated pack."
+        },
+        {
+          "candidate_id": "polyhaven:918b7725111459eda461a337a165188af420593f264ee2c7320fc3445422cc51",
+          "decision": "rejected",
+          "fit_class": "fit_rejected",
+          "reason_code": "semantic_mismatch",
+          "detail": "Not the requested red industrial explosive fuel drum: wrong subject/material/color or low-fidelity unrelated pack."
+        },
+        {
+          "candidate_id": "polyhaven:fbddbad6faa76071ecb539e71a591eb9806a86fceb8fc7b604dbb973d6f7994d",
+          "decision": "rejected",
+          "fit_class": "fit_rejected",
+          "reason_code": "semantic_mismatch",
+          "detail": "Not the requested red industrial explosive fuel drum: wrong subject/material/color or low-fidelity unrelated pack."
+        },
+        {
+          "candidate_id": "polyhaven:93aaa1489a4eee1655cb82af1558cc784e103b69a4dcf3c7e1dca9b45cb1dd03",
+          "decision": "rejected",
+          "fit_class": "fit_rejected",
+          "reason_code": "semantic_mismatch",
+          "detail": "Not the requested red industrial explosive fuel drum: wrong subject/material/color or low-fidelity unrelated pack."
+        },
+        {
+          "candidate_id": "quaternius:c68aa6a78ca0af28b9cf13b6e58f522c18426cbb6785add4e9477a4fcd943343",
+          "decision": "rejected",
+          "fit_class": "fit_rejected",
+          "reason_code": "semantic_mismatch",
+          "detail": "Not the requested red industrial explosive fuel drum: wrong subject/material/color or low-fidelity unrelated pack."
+        },
+        {
+          "candidate_id": "quaternius:b17cfac10fb4bb46d2a325b8561a7ad09b41695e4e70dae82066bb6ac63879a4",
+          "decision": "rejected",
+          "fit_class": "fit_rejected",
+          "reason_code": "semantic_mismatch",
+          "detail": "Not the requested red industrial explosive fuel drum: wrong subject/material/color or low-fidelity unrelated pack."
+        },
+        {
+          "candidate_id": "quaternius:4fddd6ed2a72f44bc90044a7bb0cb5336f7a752e059375c207ba923411769c7c",
+          "decision": "rejected",
+          "fit_class": "fit_rejected",
+          "reason_code": "semantic_mismatch",
+          "detail": "Not the requested red industrial explosive fuel drum: wrong subject/material/color or low-fidelity unrelated pack."
+        },
+        {
+          "candidate_id": "kenney:f5483a29011c1f3f709f8d8f1cf12351396c865fd49612ceb29678060cf25fcf",
+          "decision": "rejected",
+          "fit_class": "fit_rejected",
+          "reason_code": "semantic_mismatch",
+          "detail": "Not the requested red industrial explosive fuel drum: wrong subject/material/color or low-fidelity unrelated pack."
+        },
+        {
+          "candidate_id": "kenney:fe173294cb0d32777fdf495b4d7a8072cf1d0959bcadedc187adc786480de779",
+          "decision": "rejected",
+          "fit_class": "fit_rejected",
+          "reason_code": "semantic_mismatch",
+          "detail": "Not the requested red industrial explosive fuel drum: wrong subject/material/color or low-fidelity unrelated pack."
+        },
+        {
+          "candidate_id": "kenney:89e816b238cd23cb7cb5de3c63b1b6143bfe7765b5c1dc11e06ed5feb3dad56e",
+          "decision": "rejected",
+          "fit_class": "fit_rejected",
+          "reason_code": "semantic_mismatch",
+          "detail": "Not the requested red industrial explosive fuel drum: wrong subject/material/color or low-fidelity unrelated pack."
+        },
+        {
+          "candidate_id": "quaternius:f667f636657aa820bcd24d821739d52160746dc2074b8b561fb4d0e52a36dcf8",
+          "decision": "rejected",
+          "fit_class": "fit_rejected",
+          "reason_code": "semantic_mismatch",
+          "detail": "Not the requested red industrial explosive fuel drum: wrong subject/material/color or low-fidelity unrelated pack."
+        }
+      ]
+    },
+    "requested_candidate_id": "polyhaven:edf8337b394432d6c701d895bfee77e1c4db5da7c127fc58f4e44c2ba132c8f8"
+  },
+  "recall_attempts": [
+    {
+      "candidate_id": "polyhaven:edf8337b394432d6c701d895bfee77e1c4db5da7c127fc58f4e44c2ba132c8f8",
+      "status": "conversion_unavailable",
+      "source_model_path": "assets/models/PROP-D51-BARREL/recalled-977abe2ead7f/Barrel_01_1k.fbx",
+      "source_texture_paths": [
+        "assets/models/PROP-D51-BARREL/recalled-977abe2ead7f/textures/Barrel_01_explosive_diff_1k.png",
+        "assets/models/PROP-D51-BARREL/recalled-977abe2ead7f/textures/Barrel_01_explosive_metallic_1k.png",
+        "assets/models/PROP-D51-BARREL/recalled-977abe2ead7f/textures/Barrel_01_explosive_nor_gl_1k.png",
+        "assets/models/PROP-D51-BARREL/recalled-977abe2ead7f/textures/Barrel_01_explosive_roughness_1k.png"
+      ],
+      "reason": "conversion_unavailable: FBX2glTF: executable_not_found; fbx2gltf: executable_not_found; assimp: executable_not_found; blender: executable_not_found"
+    }
+  ],
+  "texture_provenance": {
+    "catalog_count": 4,
+    "materialized_count": 4,
+    "embedded_count": 0,
+    "status": "incomplete"
+  },
+  "conversion_error": "conversion_unavailable: FBX2glTF: executable_not_found; fbx2gltf: executable_not_found; assimp: executable_not_found; blender: executable_not_found",
+  "error": "conversion_unavailable",
+  "assets_id": "2abc68be-538f-5e77-98ec-bffb7e401afc",
+  "operation_id": "2a22a9a8-1d9d-4bc2-a77f-870331f3cad3",
+  "lifecycle_state": "completed",
+  "state_version": 11,
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.281517595052719,
+        -0.00661430973559618,
+        -0.281517565250397
+      ],
+      "size_m": [
+        0.563035130500793,
+        0.879999995231628,
+        0.563035249710083
+      ]
+    },
+    "size_m": [
+      0.563035130500793,
+      0.879999995231628,
+      0.563035249710083
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      -2.98023223876953e-08,
+      0.433385699987411,
+      5.96046447753906e-08
+    ],
+    "origin_to_bottom_center_m": [
+      -2.98023223876953e-08,
+      -0.00661430973559618,
+      5.96046447753906e-08
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/PROP-D51-BARREL/Barrel_01_1k.glb": "10a00cdb50d6023aabb78f11b7588860e146c9241d1f9d6aa92cfc931b47a32c",
+      "res://assets/models/PROP-D51-BARREL/Barrel_01_1k.glb.import": "e5c9e07b706eacc40f635325d8db7b08c91b93ceb51d06b1164f46d47b131321",
+      "res://assets/models/PROP-D51-BARREL/Barrel_01_1k_Barrel_01_explosive_diff_1k.png": "65c5ffbb7455cd46db1560c6e236cf3e3926baada5017274412c7ba4c12a8826",
+      "res://assets/models/PROP-D51-BARREL/Barrel_01_1k_Barrel_01_explosive_diff_1k.png.import": "d76f06000608376cbc42572df26e9b6003a05a098b56007b4457d4493bd2544c",
+      "res://assets/models/PROP-D51-BARREL/Barrel_01_1k_Barrel_01_explosive_nor_gl_1k.png": "b156f805e71c84775fa05144d986b024314612f7c6959a0fbb3de8c472048d96",
+      "res://assets/models/PROP-D51-BARREL/Barrel_01_1k_Barrel_01_explosive_nor_gl_1k.png.import": "bbf4eef218f463943f0966c4dacde6ab57b405cf0abc1bd88a7e1827343e6628",
+      "res://assets/models/PROP-D51-BARREL/Barrel_01_1k_Barrel_mat_orm.png": "f66b6830681bd1c347672308184f884a3a1f240de602990f8a88025fccf44859",
+      "res://assets/models/PROP-D51-BARREL/Barrel_01_1k_Barrel_mat_orm.png.import": "ce2b8f5a51daff2e93c82a66b7e43b3bfb81e60d5bf96ec9e979afd65e23e9f9"
+    },
+    "asset_sha256": "10a00cdb50d6023aabb78f11b7588860e146c9241d1f9d6aa92cfc931b47a32c",
+    "resource_path": "res://assets/models/PROP-D51-BARREL/Barrel_01_1k.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": []
+  },
+  "revision_id": "005560d6-e22e-42b7-b081-23a562b21b7a",
+  "artifact_fingerprint": "10a00cdb50d6023aabb78f11b7588860e146c9241d1f9d6aa92cfc931b47a32c",
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "10a00cdb50d6023aabb78f11b7588860e146c9241d1f9d6aa92cfc931b47a32c",
+      "evidence": "../../../docs/execution/D52-BARREL-GLB/technical-review.json",
+      "evidence_sha256": "12cb23525b8ea1c25e18fd131682ffedc073acccd3ab2c9ab94a83f2422a44d9",
+      "reason": "machine_validation passed; 1 mesh/1 surface, 2052 verts/2682 tris, AABB 0.563x0.88x0.563 m; 3 embedded PNGs preserve all 4 PBR maps; same geometry as the D51 FBX import"
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "10a00cdb50d6023aabb78f11b7588860e146c9241d1f9d6aa92cfc931b47a32c",
+      "evidence": "../../../docs/execution/D52-BARREL-GLB/review.md",
+      "evidence_sha256": "8333db6577f0e888c921e5634c0740fd8fe3895ffc5ae50a0cb0fd22753f0b2b",
+      "reason": "GLB renders as the D51 red industrial drum with rust and explosive hazard marking from its own embedded material; no black fallback; 6 arena instances and blast FX unchanged (run 20261210-090254-D52-BARREL-GLB-96dc)"
+    }
+  },
+  "remaining_work": [],
+  "adoption": {
+    "decision": "adopted",
+    "revision_id": "005560d6-e22e-42b7-b081-23a562b21b7a",
+    "artifact_fingerprint": "10a00cdb50d6023aabb78f11b7588860e146c9241d1f9d6aa92cfc931b47a32c"
+  }
+}

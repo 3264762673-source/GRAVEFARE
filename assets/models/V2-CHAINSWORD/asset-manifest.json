@@ -1,0 +1,190 @@
+{
+  "asset_id": "V2-CHAINSWORD",
+  "source": "generated",
+  "project_format": "glb",
+  "validation": {
+    "status": "validated",
+    "path": "/Users/kl/Documents/类似doom/assets/models/V2-CHAINSWORD/V2-CHAINSWORD.glb",
+    "exists": true,
+    "format": "glb",
+    "sha256": "cd81612f45167293fbb9ff9d711fdd9f78ca801d5bd7c8a3d6da73ca4657a0cb",
+    "visual_review": "passed",
+    "engine_check": {
+      "run": {
+        "status": "passed",
+        "exit_code": 0,
+        "duration_s": 0.92,
+        "queued_s": 25.22,
+        "run_id": "20261201-010136-asset-e59e",
+        "out_dir": "/Users/kl/Documents/类似doom/.godot/checks/20261201-010136-asset-e59e",
+        "engine": {
+          "binary": "/Users/kl/.game-studio/shims/godot-agent",
+          "version": "4.7.2.stable.editor_host.custom_build"
+        },
+        "project": "/Users/kl/Documents/类似doom",
+        "script": "/Users/kl/.game-studio/profiles/acct-game-2117314784186413056--game/codex-home/plugins/cache/game-3d-plugins/game-3d-asset-production/0.7.3/godot/inspect_asset.gd",
+        "fps": 60,
+        "headless": true,
+        "resolution": "1280x720",
+        "errors": [],
+        "exit_diagnostics": [],
+        "notes": [],
+        "stale_imports": [],
+        "failed_imports": [],
+        "import": null,
+        "screenshots": [],
+        "screenshot_sizes": [],
+        "project_changed": true,
+        "log": "/Users/kl/Documents/类似doom/.godot/checks/20261201-010136-asset-e59e/log.txt"
+      }
+    },
+    "machine_validation": "passed",
+    "resource_path": "res://assets/models/V2-CHAINSWORD/V2-CHAINSWORD.glb",
+    "godot_report": {
+      "asset_sha256": "cd81612f45167293fbb9ff9d711fdd9f78ca801d5bd7c8a3d6da73ca4657a0cb",
+      "engine_version": {
+        "build": "custom_build",
+        "hash": "unknown",
+        "hex": 263938,
+        "major": 4,
+        "minor": 7,
+        "patch": 2,
+        "status": "stable",
+        "string": "4.7.2-stable (custom_build)",
+        "timestamp": 0
+      },
+      "mesh_instance_count": 1,
+      "node3d": true,
+      "report_path": "/Users/kl/Documents/类似doom/.godot/checks/20261201-010136-asset-e59e/result.json",
+      "root_class": "Node3D",
+      "skinned_mesh_count": 0,
+      "status": "ok",
+      "surface_count": 1,
+      "target": "res://assets/models/V2-CHAINSWORD/V2-CHAINSWORD.glb",
+      "visual_review": "not_run"
+    }
+  },
+  "delivery": {
+    "status": "measured",
+    "method": "godot_cpu_vertices_skin_and_blend_shapes",
+    "coordinate_space": "asset_parent",
+    "units": "m",
+    "pose": {
+      "animation": null,
+      "source": "imported_node_and_bone_poses",
+      "time_s": null
+    },
+    "aabb_m": {
+      "position_m": [
+        -0.443603992462158,
+        -0.477295011281967,
+        -0.0583500005304813
+      ],
+      "size_m": [
+        0.89208996295929,
+        0.953125,
+        0.116700001060963
+      ]
+    },
+    "size_m": [
+      0.89208996295929,
+      0.953125,
+      0.116700001060963
+    ],
+    "origin_m": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "root_transform": {
+      "basis": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "position_m": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "origin_to_geometry_center_m": [
+      0.00244098901748657,
+      -0.000732511281967163,
+      0.0
+    ],
+    "origin_to_bottom_center_m": [
+      0.00244098901748657,
+      -0.477295011281967,
+      0.0
+    ],
+    "attachments": [],
+    "unmeasured": [],
+    "limits": [
+      "single imported pose, not an animation envelope",
+      "gameplay scripts and skeleton modifiers not executed"
+    ],
+    "inputs": {
+      "res://assets/models/V2-CHAINSWORD/V2-CHAINSWORD.glb": "cd81612f45167293fbb9ff9d711fdd9f78ca801d5bd7c8a3d6da73ca4657a0cb",
+      "res://assets/models/V2-CHAINSWORD/V2-CHAINSWORD.glb.import": "f0c9ca480b593608eba9146f8c2e884567cd8a7800e9d5d1798b88462ba9603f",
+      "res://assets/models/V2-CHAINSWORD/V2-CHAINSWORD_0.jpg": "758942404a652330e78a5085bbcb292b431715eb479b93bd8e0e412a50b70e1d",
+      "res://assets/models/V2-CHAINSWORD/V2-CHAINSWORD_0.jpg.import": "8c043c6e512a9b806bda8ae33298ac6bd8ffb05340f07d85e186cbba4a8c8106"
+    },
+    "asset_sha256": "cd81612f45167293fbb9ff9d711fdd9f78ca801d5bd7c8a3d6da73ca4657a0cb",
+    "resource_path": "res://assets/models/V2-CHAINSWORD/V2-CHAINSWORD.glb",
+    "engine_version": {
+      "build": "custom_build",
+      "hash": "unknown",
+      "hex": 263938,
+      "major": 4,
+      "minor": 7,
+      "patch": 2,
+      "status": "stable",
+      "string": "4.7.2-stable (custom_build)",
+      "timestamp": 0
+    },
+    "project_root": "/Users/kl/Documents/类似doom",
+    "animations": []
+  },
+  "assets_id": "54a59466-70d3-5ddd-948e-411b92cbefb7",
+  "revision_id": "2c770fba-98d1-4b4a-b0a7-89a09c2e4584",
+  "sha256": "cd81612f45167293fbb9ff9d711fdd9f78ca801d5bd7c8a3d6da73ca4657a0cb",
+  "artifact_fingerprint": "cd81612f45167293fbb9ff9d711fdd9f78ca801d5bd7c8a3d6da73ca4657a0cb",
+  "lifecycle_state": "pending_review",
+  "state_version": 3,
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "cd81612f45167293fbb9ff9d711fdd9f78ca801d5bd7c8a3d6da73ca4657a0cb",
+      "evidence": "V2-CHAINSWORD.lineage.technical-review.json",
+      "evidence_sha256": "b1ea01e05858b652931e762a5846f161491e897d0320b28c0cfb34b31620aabb",
+      "reason": ""
+    },
+    "visual": {
+      "decision": "passed",
+      "artifact_fingerprint": "cd81612f45167293fbb9ff9d711fdd9f78ca801d5bd7c8a3d6da73ca4657a0cb",
+      "evidence": "../../../docs/execution/V2-ART/weapon_shots_v1/pid16207_003_V2-CHAINSWORD_cd81612f_16207_1250984_positive_z.png",
+      "evidence_sha256": "399d04e1140604549cbf3126fa4b5ca063c12e5cb30cb10f82c7e46b10320f2d",
+      "reason": "Meshy T2.5 two-view review (+Z/-Z shots in weapon_shots_v1): broad flat bar with continuous saw-tooth ring round both edges and tip, boxy vented motor housing, deep-red knuckle guard, ribbed black grip, round pommel; no emblems. Teeth are fused into the mesh; the wrapper adds a separate procedural Chain ring per the lead's decision. Wrapper views and first-person shots in docs/execution/V2-ART/weapons_v1/."
+    }
+  },
+  "local_path": "V2-CHAINSWORD.glb",
+  "asset_kind": "prop",
+  "visual_review": "passed",
+  "status": "validated",
+  "failed_checks": [],
+  "remaining_defects": [],
+  "remaining_work": []
+}

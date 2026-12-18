@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/PROP-SQ-CHEST-LARGE/PROP-SQ-CHEST-LARGE.glb" id="1_model"]
+[ext_resource type="Material" path="res://assets/models/PROP-SQ-CHEST-LARGE/PROP-SQ-CHEST-LARGE_toon.tres" id="2_toon"]
+
+[node name="PROP-SQ-CHEST-LARGE" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1.8953, 0, 0, 0, 1.8953, 0, 0, 0, -1.8953, 0, 0.832, 0)
+
+[node name="Anchor" type="Marker3D" parent="."]
+
+[node name="Mesh" parent="Model"]
+material_override = ExtResource("2_toon")
+
+[editable path="Model"]

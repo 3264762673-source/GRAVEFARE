@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "3c6c6857-c0c2-5f35-8f25-25a50e2cfa8f",
+  "asset_id": "WPN-SQ-WALL",
+  "output": "/Users/kl/Documents/类似doom/assets/models/WPN-SQ-WALL/WPN-SQ-WALL.glb",
+  "base_revision": "8c79c521-730b-40c7-9315-e0959e4a50b7",
+  "input_fingerprint": "2c351ce4cc02b7e29a33d15844c5898759f35998fd8aca1921be90b89affb279",
+  "asset_origin": "generated",
+  "state_version": 3,
+  "active_operation": null,
+  "binding_id": "6241fb6c-f922-44c7-a45b-066281c96f6f"
+}

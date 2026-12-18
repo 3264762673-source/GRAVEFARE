@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "2b296fd8-0ca9-5d6f-ab59-8dd26759f437",
+  "asset_id": "PROP-SQ-JUMPPAD",
+  "output": "/Users/kl/Documents/类似doom/assets/models/PROP-SQ-JUMPPAD/PROP-SQ-JUMPPAD.glb",
+  "base_revision": "68d76c64-67d3-4703-a641-3a0ef6c62e69",
+  "input_fingerprint": "df90daa4bf9551ce2e580f8dd710378de8c5e229d907cc6f23a96210720ce55d",
+  "asset_origin": "generated",
+  "state_version": 4,
+  "active_operation": null,
+  "binding_id": "b331ec3f-f638-475e-8631-b3b24ce5e891"
+}

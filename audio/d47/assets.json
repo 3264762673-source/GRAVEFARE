@@ -1,0 +1,28 @@
+{
+  "d47_elite_impact": {
+    "request": {
+      "keywords": ["impact", "heavy", "flesh"],
+      "usage": ["hit"],
+      "playback": "one_shot",
+      "duration_max": 0.7,
+      "quality_min": 2
+    },
+    "generation": {
+      "prompt": "A short, heavy low-frequency impact: a wet armored body hit with a deep sub thump, tight close-mic attack, fast decay, no music, no voice",
+      "seconds": 0.6
+    }
+  },
+  "d47_streak_cue": {
+    "request": {
+      "keywords": ["kill", "confirm", "metallic"],
+      "usage": ["success"],
+      "playback": "one_shot",
+      "duration_max": 0.5,
+      "quality_min": 2
+    },
+    "generation": {
+      "prompt": "A short punchy kill-confirmation sting: bright metallic tick with a rising two-note synthetic tail, arcade weight, clean, no music bed, no voice",
+      "seconds": 0.45
+    }
+  }
+}

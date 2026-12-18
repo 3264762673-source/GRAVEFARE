@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "92c33101-4606-5259-8eee-29706029ddb8",
+  "asset_id": "PROP-SQ-SUPPLY",
+  "output": "/Users/kl/Documents/类似doom/assets/models/PROP-SQ-SUPPLY/PROP-SQ-SUPPLY.glb",
+  "base_revision": "5da29474-b7bd-475a-8ada-2c8ca524a6aa",
+  "input_fingerprint": "a86988d93237a0fa6f8a6a57d2c7d05e70a5d532fc8ccf3e0c2663762cc01da2",
+  "asset_origin": "generated",
+  "state_version": 4,
+  "active_operation": null,
+  "binding_id": "b452bac0-4ac8-4e64-bf99-adf19513c197"
+}

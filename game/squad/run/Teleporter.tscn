@@ -1,0 +1,81 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://game/squad/run/teleporter.gd" id="1_tp"]
+[ext_resource type="Resource" path="res://game/squad/data/run/run_tuning.tres" id="2_tuning"]
+[ext_resource type="PackedScene" path="res://assets/models/PROP-SQ-TELEPORT/PROP-SQ-TELEPORT.tscn" id="9_prop"]
+
+[sub_resource type="StandardMaterial3D" id="mat_pad"]
+resource_local_to_scene = true
+albedo_color = Color(0.3, 0.7, 1, 1)
+emission_enabled = true
+emission = Color(0.3, 0.7, 1, 1)
+
+[sub_resource type="CylinderMesh" id="mesh_pad"]
+top_radius = 3.0
+bottom_radius = 3.4
+height = 0.5
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="mat_beam"]
+resource_local_to_scene = true
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.3, 0.7, 1, 0.35)
+emission_enabled = true
+emission = Color(0.3, 0.7, 1, 1)
+
+[sub_resource type="CylinderMesh" id="mesh_beam"]
+top_radius = 0.9
+bottom_radius = 0.9
+height = 200.0
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="mat_ring"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.3, 0.8, 1, 0.25)
+
+[sub_resource type="CylinderMesh" id="mesh_ring"]
+material = SubResource("mat_ring")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.05
+radial_segments = 48
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="shape_pad"]
+height = 0.5
+radius = 3.2
+
+[node name="Teleporter" type="Node3D"]
+script = ExtResource("1_tp")
+tuning = ExtResource("2_tuning")
+interact_radius = 4.5
+icon_distance = 250.0
+
+[node name="Pad" type="MeshInstance3D" parent="."]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("mesh_pad")
+surface_material_override/0 = SubResource("mat_pad")
+
+[node name="Beam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 100.5, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_beam")
+surface_material_override/0 = SubResource("mat_beam")
+
+[node name="ChargeRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(18, 0, 0, 0, 1, 0, 0, 0, 18, 0, 0.06, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("mesh_ring")
+
+[node name="Collider" type="StaticBody3D" parent="."]
+
+[node name="Shape" type="CollisionShape3D" parent="Collider"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+shape = SubResource("shape_pad")
+
+[node name="Prop" parent="." instance=ExtResource("9_prop")]

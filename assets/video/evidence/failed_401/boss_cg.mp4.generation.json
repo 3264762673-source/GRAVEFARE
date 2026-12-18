@@ -1,0 +1,52 @@
+{
+  "request_id": "media-c9f83bfb41474201900df3a0f6ad581d",
+  "kind": "video",
+  "source_request": {
+    "action": "ref_i2v",
+    "title": "D43 boss CG: xenomorph witch reveal on the hive spire",
+    "model": "seedance-2.5",
+    "duration": 8,
+    "dst_resolution": "720p",
+    "aspect_ratio": "16:9",
+    "audio_switch": false,
+    "negative_prompt": "text, subtitles, captions, UI, HUD, health bar, boss bar, ammo counter, watermark, logo, signature, first-person weapon hands, cartoon, anime, low resolution, blurry, distorted anatomy, extra limbs, duplicate faces, bright daylight",
+    "image_urls": [
+      "docs/execution/D40-ASSET2/V2-WITCH/concept_v2.png",
+      "docs/execution/D40-ASSET2/V2-WITCH/shots_v1/face_q3.png",
+      "docs/execution/D40-M5/d40_m5_spear_blue.png"
+    ],
+    "prompt": "Cinematic 8-second boss reveal for a dark gothic sci-fi horror game. 0-3s: a slow low-angle camera glide through a ruined violet stone arena at the top of a hive-infested gothic spire under a burning crimson dusk sky, shattered obsidian pillars, pink organic hive growths and drifting red spores. 3-8s: on the broken stone altar dais ahead, the xenomorph witch rises from a kneeling pose: a pale gaunt woman with chalk-white skin, burning red eyes, a long tattered black hooded robe with dark-red lining, bone wing-spikes and a membrane crest sprouting from her back, her left arm fused into a huge curved chitin scythe; blue psychic spear-light gathers in her right hand as she lifts her head and stares directly into the camera; a red energy ring blooms outward at her feet and spores swirl around her. Slow push-in to a medium shot, low angle, dramatic rim light, volumetric haze, wet reflective stone, high-detail skin and fabric, film grain, anamorphic 35mm, ominous horror atmosphere, game trailer quality. Keep the witch's face and costume consistent with the references. No text, no subtitles, no captions, no HUD, no user interface, no watermark, no logo, no first-person weapon view."
+  },
+  "request": {
+    "action": "ref_i2v",
+    "title": "D43 boss CG: xenomorph witch reveal on the hive spire",
+    "model": "seedance-2.5",
+    "duration": 8,
+    "dst_resolution": "720p",
+    "aspect_ratio": "16:9",
+    "audio_switch": false,
+    "negative_prompt": "text, subtitles, captions, UI, HUD, health bar, boss bar, ammo counter, watermark, logo, signature, first-person weapon hands, cartoon, anime, low resolution, blurry, distorted anatomy, extra limbs, duplicate faces, bright daylight",
+    "image_urls": [
+      "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128946565604483072.png",
+      "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128946577436614656.png",
+      "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128946615738998784.png"
+    ],
+    "prompt": "Cinematic 8-second boss reveal for a dark gothic sci-fi horror game. 0-3s: a slow low-angle camera glide through a ruined violet stone arena at the top of a hive-infested gothic spire under a burning crimson dusk sky, shattered obsidian pillars, pink organic hive growths and drifting red spores. 3-8s: on the broken stone altar dais ahead, the xenomorph witch rises from a kneeling pose: a pale gaunt woman with chalk-white skin, burning red eyes, a long tattered black hooded robe with dark-red lining, bone wing-spikes and a membrane crest sprouting from her back, her left arm fused into a huge curved chitin scythe; blue psychic spear-light gathers in her right hand as she lifts her head and stares directly into the camera; a red energy ring blooms outward at her feet and spores swirl around her. Slow push-in to a medium shot, low angle, dramatic rim light, volumetric haze, wet reflective stone, high-detail skin and fabric, film grain, anamorphic 35mm, ominous horror atmosphere, game trailer quality. Keep the witch's face and costume consistent with the references. No text, no subtitles, no captions, no HUD, no user interface, no watermark, no logo, no first-person weapon view.",
+    "client_request_id": "media-c9f83bfb41474201900df3a0f6ad581d"
+  },
+  "project": "/Users/kl/Documents/类似doom",
+  "output_path": "/Users/kl/Documents/类似doom/assets/video/boss_cg.mp4",
+  "record_path": "/Users/kl/Documents/类似doom/assets/video/boss_cg.mp4.generation.json",
+  "base_url": "https://api-test.neon-arcade.ai/cowork-llm",
+  "metadata": {
+    "x-codex-turn-metadata": {}
+  },
+  "status": "submission_unknown",
+  "godot_ready": true,
+  "log_dir": "/Users/kl/Documents/类似doom/assets/video/evidence",
+  "uploads": {
+    "4433900cb9d1bf5e6e68f2f3b29447833c7a46fb6a5374b31101a84673b9ab72": "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128946565604483072.png",
+    "fc82c0244cad4dbc074cae2b456b61d4d6b4ed2e87d1b3ee37e8595420c0a6be": "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128946577436614656.png",
+    "b0fa7258c464289292953e0be747c12c214f90b5b825eae23830862135e42d13": "https://static-oss.neon-arcade.ai/playwave/test/skycode/feedback/upload/2026-12-04/2128946615738998784.png"
+  }
+}

@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/yard/letter_box.gd" id="1_drive"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/yard/LetterPress.tres" id="2_box"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/yard/Clasp.tres" id="3_seal"]
+[ext_resource type="Material" path="res://game/greyline/yard/metal.tres" id="4_metal"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/MailLuggage.tscn" id="5_mail"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/MailCoach.tscn" id="6_coach"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/MailDie.tscn" id="7_die"]
+
+[node name="LetterBox" type="Node3D"]
+script = ExtResource("1_drive")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+material_override = ExtResource("4_metal")
+mesh = ExtResource("2_box")
+
+[node name="West" type="MeshInstance3D" parent="."]
+position = Vector3(-0.498, 0.655, 0)
+cast_shadow = 0
+material_override = ExtResource("4_metal")
+mesh = ExtResource("3_seal")
+
+[node name="East" type="MeshInstance3D" parent="."]
+position = Vector3(0.498, 0.655, 0)
+cast_shadow = 0
+material_override = ExtResource("4_metal")
+mesh = ExtResource("3_seal")
+
+[node name="MailLuggage" parent="." instance=ExtResource("5_mail")]
+
+[node name="Coach" parent="." instance=ExtResource("6_coach")]
+
+[node name="Ferrule" parent="West" instance=ExtResource("7_die")]
+
+[node name="Ferrule" parent="East" instance=ExtResource("7_die")]

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/data/enemy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"xeno_brute"
+display_name = "Armoured Xeno"
+max_health = 600.0
+wounded_fraction = 0.0
+wounded_time = 0.0
+move_speed = 4.0
+turn_speed = 6.0
+sight_range = 28.0
+sight_fov_degrees = 220.0
+hearing_range = 30.0
+attack_id = &"brute_blade"
+attack_damage = 18.0
+attack_range = 2.7
+attack_windup = 0.55
+attack_recover = 0.8
+attack_cooldown = 0.5
+token_kind = &"heavy"
+lunge_enabled = false
+stagger_time = 0.35
+close_kill_heal = 0.0
+ammo_drop_chance = 0.0
+killer_rule = "The third hit of the Armoured Xeno's combo glows blue (parryable); its red sweep and red charge can't be blocked, 30–35 damage each."
+killer_advice = "Press Q to parry on blue, Space to dodge on red; after a parry or perfect dodge it staggers — get close and press F to execute and refill your armour."

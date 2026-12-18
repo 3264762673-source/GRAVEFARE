@@ -1,0 +1,1529 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://game/hud/hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://game/hud/badge.gd" id="2_badge"]
+[ext_resource type="Script" path="res://game/hud/battery_gauge.gd" id="3_battery"]
+[ext_resource type="Script" path="res://game/hud/cooldown_icon.gd" id="4_cooldown"]
+[ext_resource type="Script" path="res://game/hud/weapon_list.gd" id="5_weapon_list"]
+[ext_resource type="Script" path="res://game/hud/push_notice.gd" id="6_notice"]
+[ext_resource type="Script" path="res://game/hud/hit_marker.gd" id="7_hit_marker"]
+[ext_resource type="Script" path="res://game/hud/subtitle.gd" id="8_subtitle"]
+[ext_resource type="Script" path="res://game/hud/behind_cue.gd" id="9_behind"]
+[ext_resource type="Script" path="res://game/hud/reload_ring.gd" id="10_reload_ring"]
+[ext_resource type="Script" path="res://game/hud/hint_icon.gd" id="11_hint"]
+[ext_resource type="PackedScene" path="res://game/hud/OccultBar.tscn" id="12_occult"]
+[ext_resource type="PackedScene" path="res://game/hud/ArsenalBar.tscn" id="13_arsenal"]
+[ext_resource type="PackedScene" path="res://game/hud/ArsenalCard.tscn" id="14_card"]
+[ext_resource type="PackedScene" path="res://effects/arsenal/FlowScreen.tscn" id="15_flowscreen"]
+
+[sub_resource type="Gradient" id="Gradient_readout"]
+offsets = PackedFloat32Array(0, 0.18, 0.82, 1)
+colors = PackedColorArray(0.02, 0.02, 0.03, 0, 0.02, 0.02, 0.03, 0.72, 0.02, 0.02, 0.03, 0.72, 0.02, 0.02, 0.03, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_readout"]
+gradient = SubResource("Gradient_readout")
+width = 342
+height = 8
+fill_from = Vector2(0, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Hud" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="OccultBar" parent="." instance=ExtResource("12_occult")]
+unique_name_in_owner = true
+
+[node name="ArsenalBar" parent="." instance=ExtResource("13_arsenal")]
+unique_name_in_owner = true
+
+[node name="ArsenalCard" parent="." instance=ExtResource("14_card")]
+unique_name_in_owner = true
+
+[node name="FlowScreen" parent="." instance=ExtResource("15_flowscreen")]
+unique_name_in_owner = true
+
+[node name="DamageLayer" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ObjectiveIcon" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = 8.0
+offset_top = 33.0
+offset_right = 26.0
+offset_bottom = 51.0
+mouse_filter = 2
+script = ExtResource("11_hint")
+kind = &"door"
+
+[node name="ObjectiveMarker" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="EdgeArrow" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Crosshair" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Top" type="ColorRect" parent="Crosshair"]
+layout_mode = 0
+offset_left = -1.0
+offset_top = -11.0
+offset_right = 1.0
+offset_bottom = -5.0
+mouse_filter = 2
+color = Color(0.94, 0.98, 0.98, 0.8)
+
+[node name="Bottom" type="ColorRect" parent="Crosshair"]
+layout_mode = 0
+offset_left = -1.0
+offset_top = 5.0
+offset_right = 1.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(0.94, 0.98, 0.98, 0.8)
+
+[node name="Left" type="ColorRect" parent="Crosshair"]
+layout_mode = 0
+offset_left = -11.0
+offset_top = -1.0
+offset_right = -5.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(0.94, 0.98, 0.98, 0.8)
+
+[node name="Right" type="ColorRect" parent="Crosshair"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = -1.0
+offset_right = 11.0
+offset_bottom = 1.0
+mouse_filter = 2
+color = Color(0.94, 0.98, 0.98, 0.8)
+
+[node name="HitMarker" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("7_hit_marker")
+
+[node name="ReloadRing" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -30.0
+offset_top = 18.0
+offset_right = 30.0
+offset_bottom = 78.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("10_reload_ring")
+
+[node name="ObjectiveLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = 29.0
+offset_top = 30.0
+offset_right = 780.0
+offset_bottom = 62.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+text = "目标："
+vertical_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = 42.0
+offset_right = 220.0
+offset_bottom = 78.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"Serif"
+horizontal_alignment = 1
+
+[node name="BehindCue" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("9_behind")
+
+[node name="BehindLabel" type="Label" parent="BehindCue"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = 58.0
+offset_right = 160.0
+offset_bottom = 104.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"Title"
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(1, 0.2, 0.27, 1)
+text = "Behind you!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FloatingHud" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ReadoutBar" type="Control" parent="FloatingHud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -180.0
+offset_top = -48.0
+offset_right = 180.0
+offset_bottom = -6.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Frame" type="PanelContainer" parent="FloatingHud/ReadoutBar"]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = -6.0
+offset_top = -5.0
+offset_right = 6.0
+offset_bottom = 5.0
+mouse_filter = 2
+
+[node name="Backdrop" type="TextureRect" parent="FloatingHud/ReadoutBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_readout")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="TopLine" type="ColorRect" parent="FloatingHud/ReadoutBar"]
+unique_name_in_owner = true
+layout_mode = 1
+offset_left = 20.0
+offset_bottom = 1.0
+offset_right = -20.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.271, 0.902, 0.98, 0.45)
+
+[node name="HealthRow" type="HBoxContainer" parent="FloatingHud/ReadoutBar"]
+layout_mode = 1
+offset_left = 22.0
+offset_top = 1.0
+offset_right = 160.0
+offset_bottom = 37.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+vertical_alignment = 1
+
+[node name="HealthValue" type="Label" parent="FloatingHud/ReadoutBar/HealthRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SerifNumber"
+theme_override_font_sizes/font_size = 28
+text = "100"
+vertical_alignment = 1
+
+[node name="HeartIcon" type="TextureRect" parent="FloatingHud/ReadoutBar/HealthRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HealthMeter" type="Control" parent="FloatingHud/ReadoutBar"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 22.0
+offset_top = 34.0
+offset_right = 160.0
+offset_bottom = 38.0
+mouse_filter = 2
+
+[node name="Track" type="ColorRect" parent="FloatingHud/ReadoutBar/HealthMeter"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.035, 0.75)
+
+[node name="HealthTrail" type="ColorRect" parent="FloatingHud/ReadoutBar/HealthMeter"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.42, 0.36, 0.55)
+
+[node name="HealthFill" type="ColorRect" parent="FloatingHud/ReadoutBar/HealthMeter"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.97, 0.09, 0.12, 1)
+
+[node name="OverclockRow" type="HBoxContainer" parent="FloatingHud/ReadoutBar"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -160.0
+offset_top = 1.0
+offset_right = -22.0
+offset_bottom = 37.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
+vertical_alignment = 1
+
+[node name="BoltIcon" type="TextureRect" parent="FloatingHud/ReadoutBar/OverclockRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="OverclockValue" type="Label" parent="FloatingHud/ReadoutBar/OverclockRow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SerifNumber"
+theme_override_font_sizes/font_size = 28
+text = "0%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Utility" type="Control" parent="FloatingHud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 46.0
+offset_top = -171.0
+offset_right = 244.0
+offset_bottom = -43.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Battery" type="Control" parent="FloatingHud/Utility"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 58.0
+offset_bottom = 126.0
+mouse_filter = 2
+script = ExtResource("3_battery")
+
+[node name="ReadyLabel" type="Label" parent="FloatingHud/Utility/Battery"]
+layout_mode = 0
+offset_top = -18.0
+offset_right = 58.0
+offset_bottom = -2.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.965, 0.012, 0.965, 1)
+text = "Ready"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MeleeCooldown" type="Control" parent="FloatingHud/Utility"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 84.0
+offset_top = 76.0
+offset_right = 134.0
+offset_bottom = 126.0
+mouse_filter = 2
+script = ExtResource("4_cooldown")
+icon_name = "wpn_axe"
+
+[node name="KickCooldown" type="Control" parent="FloatingHud/Utility"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 140.0
+offset_top = 76.0
+offset_right = 190.0
+offset_bottom = 126.0
+mouse_filter = 2
+script = ExtResource("4_cooldown")
+icon_name = "kick"
+
+[node name="WeaponList" type="VBoxContainer" parent="FloatingHud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -205.0
+offset_top = -205.0
+offset_right = -25.0
+offset_bottom = -31.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 0
+script = ExtResource("5_weapon_list")
+
+[node name="Row1" type="Control" parent="FloatingHud/WeaponList"]
+custom_minimum_size = Vector2(180, 58)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Plate" type="Panel" parent="FloatingHud/WeaponList/Row1"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Marker" type="ColorRect" parent="FloatingHud/WeaponList/Row1"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 10.0
+offset_right = 3.0
+offset_bottom = 48.0
+mouse_filter = 2
+color = Color(0.271, 0.902, 0.98, 1)
+
+[node name="Icon" type="TextureRect" parent="FloatingHud/WeaponList/Row1"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 12.0
+offset_right = 64.0
+offset_bottom = 48.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Magazine" type="Label" parent="FloatingHud/WeaponList/Row1"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 0.0
+offset_right = 154.0
+offset_bottom = 42.0
+mouse_filter = 2
+theme_type_variation = &"SerifNumber"
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Chamber" type="Label" parent="FloatingHud/WeaponList/Row1"]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 6.0
+offset_right = 180.0
+offset_bottom = 36.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.271, 0.902, 0.98, 1)
+vertical_alignment = 1
+
+[node name="Reserve" type="Label" parent="FloatingHud/WeaponList/Row1"]
+layout_mode = 0
+offset_left = 74.0
+offset_top = 35.0
+offset_right = 176.0
+offset_bottom = 53.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.725, 0.796, 0.839, 1)
+horizontal_alignment = 2
+
+[node name="Divider" type="ColorRect" parent="FloatingHud/WeaponList/Row1"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 57.0
+offset_right = 172.0
+offset_bottom = 58.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.08)
+
+[node name="Row2" type="Control" parent="FloatingHud/WeaponList"]
+custom_minimum_size = Vector2(180, 58)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Plate" type="Panel" parent="FloatingHud/WeaponList/Row2"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Marker" type="ColorRect" parent="FloatingHud/WeaponList/Row2"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 10.0
+offset_right = 3.0
+offset_bottom = 48.0
+mouse_filter = 2
+color = Color(0.271, 0.902, 0.98, 1)
+
+[node name="Icon" type="TextureRect" parent="FloatingHud/WeaponList/Row2"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 12.0
+offset_right = 64.0
+offset_bottom = 48.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Magazine" type="Label" parent="FloatingHud/WeaponList/Row2"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 0.0
+offset_right = 154.0
+offset_bottom = 42.0
+mouse_filter = 2
+theme_type_variation = &"SerifNumber"
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Chamber" type="Label" parent="FloatingHud/WeaponList/Row2"]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 6.0
+offset_right = 180.0
+offset_bottom = 36.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.271, 0.902, 0.98, 1)
+vertical_alignment = 1
+
+[node name="Reserve" type="Label" parent="FloatingHud/WeaponList/Row2"]
+layout_mode = 0
+offset_left = 74.0
+offset_top = 35.0
+offset_right = 176.0
+offset_bottom = 53.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.725, 0.796, 0.839, 1)
+horizontal_alignment = 2
+
+[node name="Divider" type="ColorRect" parent="FloatingHud/WeaponList/Row2"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 57.0
+offset_right = 172.0
+offset_bottom = 58.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.08)
+
+[node name="Row3" type="Control" parent="FloatingHud/WeaponList"]
+custom_minimum_size = Vector2(180, 58)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Plate" type="Panel" parent="FloatingHud/WeaponList/Row3"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Marker" type="ColorRect" parent="FloatingHud/WeaponList/Row3"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 10.0
+offset_right = 3.0
+offset_bottom = 48.0
+mouse_filter = 2
+color = Color(0.271, 0.902, 0.98, 1)
+
+[node name="Icon" type="TextureRect" parent="FloatingHud/WeaponList/Row3"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 12.0
+offset_right = 64.0
+offset_bottom = 48.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Magazine" type="Label" parent="FloatingHud/WeaponList/Row3"]
+layout_mode = 0
+offset_left = 64.0
+offset_top = 0.0
+offset_right = 154.0
+offset_bottom = 42.0
+mouse_filter = 2
+theme_type_variation = &"SerifNumber"
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Chamber" type="Label" parent="FloatingHud/WeaponList/Row3"]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 6.0
+offset_right = 180.0
+offset_bottom = 36.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 17
+theme_override_colors/font_color = Color(0.271, 0.902, 0.98, 1)
+vertical_alignment = 1
+
+[node name="Reserve" type="Label" parent="FloatingHud/WeaponList/Row3"]
+layout_mode = 0
+offset_left = 74.0
+offset_top = 35.0
+offset_right = 176.0
+offset_bottom = 53.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.725, 0.796, 0.839, 1)
+horizontal_alignment = 2
+
+[node name="Badge" type="Control" parent="FloatingHud"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -66.0
+offset_top = -236.0
+offset_right = 66.0
+offset_bottom = -8.0
+grow_horizontal = 2
+grow_vertical = 0
+pivot_offset = Vector2(66.0, 228.0)
+mouse_filter = 2
+script = ExtResource("2_badge")
+
+[node name="Glow" type="PanelContainer" parent="FloatingHud/Badge"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = -4.0
+offset_top = 58.0
+offset_right = 136.0
+offset_bottom = 232.0
+mouse_filter = 2
+
+[node name="PortraitPanel" type="PanelContainer" parent="FloatingHud/Badge"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 62.0
+offset_right = 132.0
+offset_bottom = 228.0
+mouse_filter = 0
+
+[node name="Body" type="VBoxContainer" parent="FloatingHud/Badge/PortraitPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Band" type="ColorRect" parent="FloatingHud/Badge/PortraitPanel/Body"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(126, 22)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.027, 0.294, 0.392, 1)
+
+[node name="BandTop" type="ColorRect" parent="FloatingHud/Badge/PortraitPanel/Body/Band"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.22)
+
+[node name="BandAccent" type="ColorRect" parent="FloatingHud/Badge/PortraitPanel/Body/Band"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.51, 0.85, 0.95, 1)
+
+[node name="BadgeBandLabel" type="Label" parent="FloatingHud/Badge/PortraitPanel/Body/Band"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/outline_size = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.35)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "ROOT ACCESS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PortraitClip" type="Control" parent="FloatingHud/Badge/PortraitPanel/Body"]
+custom_minimum_size = Vector2(126, 136)
+layout_mode = 2
+clip_contents = true
+mouse_filter = 2
+
+[node name="PortraitImage" type="TextureRect" parent="FloatingHud/Badge/PortraitPanel/Body/PortraitClip"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PortraitOverlay" type="TextureRect" parent="FloatingHud/Badge/PortraitPanel/Body/PortraitClip"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="NotificationCard" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -265.0
+offset_top = 20.0
+offset_right = -19.0
+offset_bottom = 64.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("6_notice")
+
+[node name="Body" type="HBoxContainer" parent="NotificationCard"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="IconBox" type="PanelContainer" parent="NotificationCard/Body"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="TypeIcon" type="Control" parent="NotificationCard/Body/IconBox"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("11_hint")
+kind = &"info"
+
+[node name="Text" type="Label" parent="NotificationCard/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.85, 0.96, 0.97, 1)
+theme_override_colors/font_color = Color(0.078, 0.078, 0.078, 1)
+vertical_alignment = 1
+
+[node name="Subtitle" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = 70.0
+offset_top = -202.0
+offset_right = 500.0
+offset_bottom = -166.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+horizontal_alignment = 1
+script = ExtResource("8_subtitle")
+
+[node name="KeySlots" type="HBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -182.0
+offset_top = 76.0
+offset_right = -102.0
+offset_bottom = 116.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="KeyRed" type="TextureRect" parent="KeySlots"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 36)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="KeyBlue" type="TextureRect" parent="KeySlots"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 36)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StatusBar" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -136.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Cells" type="HBoxContainer" parent="StatusBar"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="FloorCell" type="PanelContainer" parent="StatusBar/Cells"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.85
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="StatusBar/Cells/FloorCell"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="FloorCaption" type="Label" parent="StatusBar/Cells/FloorCell/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 20
+text = "Floor"
+horizontal_alignment = 1
+
+[node name="FloorValue" type="Label" parent="StatusBar/Cells/FloorCell/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SerifHero"
+text = "B1"
+horizontal_alignment = 1
+
+[node name="ScoreCell" type="PanelContainer" parent="StatusBar/Cells"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.4
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="StatusBar/Cells/ScoreCell"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="ScoreCaption" type="Label" parent="StatusBar/Cells/ScoreCell/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 20
+text = "Score"
+horizontal_alignment = 1
+
+[node name="ScoreValue" type="Label" parent="StatusBar/Cells/ScoreCell/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SerifHero"
+text = "0"
+horizontal_alignment = 1
+
+[node name="HealthCell" type="PanelContainer" parent="StatusBar/Cells"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Box" type="VBoxContainer" parent="StatusBar/Cells/HealthCell"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="HealthCaption" type="Label" parent="StatusBar/Cells/HealthCell/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 20
+text = "Health"
+horizontal_alignment = 1
+
+[node name="Row" type="HBoxContainer" parent="StatusBar/Cells/HealthCell/Box"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="BarHealthValue" type="Label" parent="StatusBar/Cells/HealthCell/Box/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"SerifHero"
+text = "100"
+horizontal_alignment = 2
+
+[node name="BarHealthIcon" type="TextureRect" parent="StatusBar/Cells/HealthCell/Box/Row"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BarHealthMeter" type="Control" parent="StatusBar/Cells/HealthCell/Box"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 3)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Track" type="ColorRect" parent="StatusBar/Cells/HealthCell/Box/BarHealthMeter"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.03, 0.035, 0.75)
+
+[node name="BarHealthTrail" type="ColorRect" parent="StatusBar/Cells/HealthCell/Box/BarHealthMeter"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.42, 0.36, 0.55)
+
+[node name="BarHealthFill" type="ColorRect" parent="StatusBar/Cells/HealthCell/Box/BarHealthMeter"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.97, 0.09, 0.12, 1)
+
+[node name="PortraitSlot" type="Control" parent="StatusBar/Cells"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BadgeWell" type="PanelContainer" parent="StatusBar/Cells/PortraitSlot"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -78.0
+offset_top = -126.0
+offset_right = 78.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="BarBadge" type="Control" parent="StatusBar/Cells/PortraitSlot"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -66.0
+offset_top = -232.0
+offset_right = 66.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+pivot_offset = Vector2(66.0, 228.0)
+mouse_filter = 2
+script = ExtResource("2_badge")
+
+[node name="BarGlow" type="PanelContainer" parent="StatusBar/Cells/PortraitSlot/BarBadge"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = -4.0
+offset_top = 58.0
+offset_right = 136.0
+offset_bottom = 232.0
+mouse_filter = 2
+
+[node name="BarPortraitPanel" type="PanelContainer" parent="StatusBar/Cells/PortraitSlot/BarBadge"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 62.0
+offset_right = 132.0
+offset_bottom = 228.0
+mouse_filter = 0
+
+[node name="Body" type="VBoxContainer" parent="StatusBar/Cells/PortraitSlot/BarBadge/BarPortraitPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Band" type="ColorRect" parent="StatusBar/Cells/PortraitSlot/BarBadge/BarPortraitPanel/Body"]
+custom_minimum_size = Vector2(126, 22)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.533, 0.345, 0.125, 1)
+
+[node name="BandTop" type="ColorRect" parent="StatusBar/Cells/PortraitSlot/BarBadge/BarPortraitPanel/Body/Band"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 0.22)
+
+[node name="BandAccent" type="ColorRect" parent="StatusBar/Cells/PortraitSlot/BarBadge/BarPortraitPanel/Body/Band"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -2.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.95, 0.72, 0.35, 1)
+
+[node name="BarBadgeBandLabel" type="Label" parent="StatusBar/Cells/PortraitSlot/BarBadge/BarPortraitPanel/Body/Band"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/outline_size = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.35)
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "ROOT ACCESS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PortraitClip" type="Control" parent="StatusBar/Cells/PortraitSlot/BarBadge/BarPortraitPanel/Body"]
+custom_minimum_size = Vector2(126, 136)
+layout_mode = 2
+clip_contents = true
+mouse_filter = 2
+
+[node name="BarPortraitImage" type="TextureRect" parent="StatusBar/Cells/PortraitSlot/BarBadge/BarPortraitPanel/Body/PortraitClip"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BarPortraitOverlay" type="TextureRect" parent="StatusBar/Cells/PortraitSlot/BarBadge/BarPortraitPanel/Body/PortraitClip"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="AmmoCell" type="PanelContainer" parent="StatusBar/Cells"]
+custom_minimum_size = Vector2(250, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+mouse_filter = 2
+
+[node name="BarWeaponList" type="VBoxContainer" parent="StatusBar/Cells/AmmoCell"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+script = ExtResource("5_weapon_list")
+
+[node name="Row1" type="Control" parent="StatusBar/Cells/AmmoCell/BarWeaponList"]
+custom_minimum_size = Vector2(240, 34)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Plate" type="Panel" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row1"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Marker" type="ColorRect" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row1"]
+visible = false
+layout_mode = 0
+offset_top = 6.0
+offset_right = 3.0
+offset_bottom = 28.0
+mouse_filter = 2
+color = Color(0.925, 0.741, 0.388, 1)
+
+[node name="Icon" type="TextureRect" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row1"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 5.0
+offset_right = 52.0
+offset_bottom = 29.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Magazine" type="Label" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row1"]
+layout_mode = 0
+offset_left = 54.0
+offset_top = 0.0
+offset_right = 134.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_type_variation = &"SerifNumber"
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Chamber" type="Label" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row1"]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 3.0
+offset_right = 162.0
+offset_bottom = 31.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.925, 0.741, 0.388, 1)
+vertical_alignment = 1
+
+[node name="Reserve" type="Label" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row1"]
+layout_mode = 0
+offset_left = 164.0
+offset_top = 5.0
+offset_right = 236.0
+offset_bottom = 31.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.851, 0.847, 0.835, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Row2" type="Control" parent="StatusBar/Cells/AmmoCell/BarWeaponList"]
+custom_minimum_size = Vector2(240, 34)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Plate" type="Panel" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row2"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Marker" type="ColorRect" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row2"]
+visible = false
+layout_mode = 0
+offset_top = 6.0
+offset_right = 3.0
+offset_bottom = 28.0
+mouse_filter = 2
+color = Color(0.925, 0.741, 0.388, 1)
+
+[node name="Icon" type="TextureRect" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row2"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 5.0
+offset_right = 52.0
+offset_bottom = 29.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Magazine" type="Label" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row2"]
+layout_mode = 0
+offset_left = 54.0
+offset_top = 0.0
+offset_right = 134.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_type_variation = &"SerifNumber"
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Chamber" type="Label" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row2"]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 3.0
+offset_right = 162.0
+offset_bottom = 31.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.925, 0.741, 0.388, 1)
+vertical_alignment = 1
+
+[node name="Reserve" type="Label" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row2"]
+layout_mode = 0
+offset_left = 164.0
+offset_top = 5.0
+offset_right = 236.0
+offset_bottom = 31.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.851, 0.847, 0.835, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Row3" type="Control" parent="StatusBar/Cells/AmmoCell/BarWeaponList"]
+custom_minimum_size = Vector2(240, 34)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Plate" type="Panel" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row3"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Marker" type="ColorRect" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row3"]
+visible = false
+layout_mode = 0
+offset_top = 6.0
+offset_right = 3.0
+offset_bottom = 28.0
+mouse_filter = 2
+color = Color(0.925, 0.741, 0.388, 1)
+
+[node name="Icon" type="TextureRect" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row3"]
+layout_mode = 0
+offset_left = 2.0
+offset_top = 5.0
+offset_right = 52.0
+offset_bottom = 29.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Magazine" type="Label" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row3"]
+layout_mode = 0
+offset_left = 54.0
+offset_top = 0.0
+offset_right = 134.0
+offset_bottom = 34.0
+mouse_filter = 2
+theme_type_variation = &"SerifNumber"
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Chamber" type="Label" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row3"]
+layout_mode = 0
+offset_left = 132.0
+offset_top = 3.0
+offset_right = 162.0
+offset_bottom = 31.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.925, 0.741, 0.388, 1)
+vertical_alignment = 1
+
+[node name="Reserve" type="Label" parent="StatusBar/Cells/AmmoCell/BarWeaponList/Row3"]
+layout_mode = 0
+offset_left = 164.0
+offset_top = 5.0
+offset_right = 236.0
+offset_bottom = 31.0
+mouse_filter = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.851, 0.847, 0.835, 1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="KeyCell" type="PanelContainer" parent="StatusBar/Cells"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.8
+mouse_filter = 2
+
+[node name="Keys" type="HBoxContainer" parent="StatusBar/Cells/KeyCell"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="BarKeyRed" type="TextureRect" parent="StatusBar/Cells/KeyCell/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 42)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BarKeyBlue" type="TextureRect" parent="StatusBar/Cells/KeyCell/Keys"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 42)
+layout_mode = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BatteryCell" type="PanelContainer" parent="StatusBar/Cells"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.8
+mouse_filter = 2
+
+[node name="BatteryBox" type="VBoxContainer" parent="StatusBar/Cells/BatteryCell"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="BatteryTop" type="HBoxContainer" parent="StatusBar/Cells/BatteryCell/BatteryBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BatteryCaption" type="Label" parent="StatusBar/Cells/BatteryCell/BatteryBox/BatteryTop"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 16
+text = "Overclock"
+
+[node name="BarBatteryValue" type="Label" parent="StatusBar/Cells/BatteryCell/BatteryBox/BatteryTop"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Serif"
+theme_override_font_sizes/font_size = 18
+text = "0%"
+horizontal_alignment = 2
+
+[node name="BarBattery" type="Control" parent="StatusBar/Cells/BatteryCell/BatteryBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(190, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3_battery")
+vertical = false
+show_frame = false
+segments = 12
+
+[node name="RotateHint" type="Control" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Dim" type="ColorRect" parent="RotateHint"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.008, 0.016, 0.035, 0.94)
+
+[node name="RotateLabel" type="Label" parent="RotateHint"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -42.0
+offset_right = 260.0
+offset_bottom = 42.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"Display"
+theme_override_font_sizes/font_size = 72
+text = "Please play in landscape"
+horizontal_alignment = 1
+vertical_alignment = 1

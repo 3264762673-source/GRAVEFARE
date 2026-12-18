@@ -1,0 +1,28 @@
+{
+  "attempt": 1,
+  "prompt": "A short, heavy low-frequency impact: a wet armored body hit with a deep sub thump, tight close-mic attack, fast decay, no music, no voice",
+  "negative": null,
+  "provider_receipt": {
+    "requested_model": "medium",
+    "output_license": {
+      "status": "unknown"
+    },
+    "settings": {
+      "steps": 8,
+      "cfg": 2.0,
+      "seed": 1,
+      "seconds": 1.2,
+      "chunked_decode": null,
+      "sample_rate": null
+    },
+    "transport": "async",
+    "endpoint": "https://api-test.neon-arcade.ai/cowork-llm/skycowork_llm/v1/sa3",
+    "job_id": "job_38d3aca453fe75f8",
+    "model": "stable-audio-3-medium",
+    "status": "completed",
+    "original_audio": {
+      "path": "/Users/kl/Documents/\u7c7b\u4f3cdoom/audio/d47/d47_elite_impact/runs/9d1aef9746/generated/source/d47_elite_impact/generation-r_v1_vgc/attempt-1.wav",
+      "sha256": "8adf1233a9d9d4f549337622772cb5cd04dbf7ab65a2b21d6dd269c8790ad49d"
+    }
+  }
+}

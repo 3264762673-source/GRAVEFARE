@@ -1,0 +1,56 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://audio/ambience/ambience_demo.gd" id="1_demo"]
+[ext_resource type="PackedScene" path="res://audio/ambience/AmbiencePlayer.tscn" id="2_amb"]
+[ext_resource type="PackedScene" path="res://audio/enemies/EnemyVoices.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://audio/voice/VoicePlayer.tscn" id="4_voice"]
+[ext_resource type="PackedScene" path="res://audio/ambience/DemoEnemy.tscn" id="5_dummy"]
+
+[sub_resource type="Environment" id="Env"]
+background_mode = 1
+background_color = Color(0.03, 0.04, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.55, 0.7, 1)
+
+[node name="AmbienceDemo" type="Node3D"]
+script = ExtResource("1_demo")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 4)
+
+[node name="AmbiencePlayer" parent="." instance=ExtResource("2_amb")]
+log_spots = true
+
+[node name="EnemyVoices" parent="." instance=ExtResource("3_enemy")]
+log_voices = true
+
+[node name="VoicePlayer" parent="." instance=ExtResource("4_voice")]
+log_lines = true
+
+[node name="Enemies" type="Node3D" parent="."]
+
+[node name="Scroller" parent="Enemies" instance=ExtResource("5_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -4)
+
+[node name="Keyboard" parent="Enemies" instance=ExtResource("5_dummy")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -9)
+enemy_id = &"keyboard"
+
+[node name="Colossus" parent="Enemies" instance=ExtResource("5_dummy")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 5, 0, -6)
+enemy_id = &"colossus"
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="Panel" type="PanelContainer" parent="UI"]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 880.0
+offset_bottom = 330.0
+
+[node name="Label" type="Label" parent="UI/Panel"]
+layout_mode = 2
+text = "AUD-03 demo"

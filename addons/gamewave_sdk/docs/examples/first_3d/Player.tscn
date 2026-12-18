@@ -1,0 +1,16 @@
+[gd_scene load_steps=5 format=3]
+[ext_resource type="Script" path="player.gd" id="1"]
+[ext_resource type="Script" path="res://addons/gamewave_sdk/simulation/entity_sync.gd" id="2"]
+[ext_resource type="Script" path="player_model.gd" id="3"]
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 0.8
+height = 3.4
+[node name="Player" type="Node3D"]
+script = ExtResource("1")
+[node name="EntitySync" type="Node" parent="."]
+script = ExtResource("2")
+model = ExtResource("3")
+collision_shape = SubResource("Shape")
+shape_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 0)
+collision_layer = 2
+collision_mask = 1

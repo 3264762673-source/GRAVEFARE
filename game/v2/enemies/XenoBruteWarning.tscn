@@ -1,0 +1,36 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/v2/enemies/xeno_brute_warning.gd" id="1_script"]
+[ext_resource type="Shader" path="res://game/v2/enemies/xeno_brute_warning.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://effects/d54/textures/hazard_chevron.png" id="3_chev"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_warn"]
+size = Vector2(2, 2)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_warn"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("2_shader")
+shader_parameter/color = Color(1, 0.22, 0.05, 1)
+shader_parameter/shape_id = 0
+shader_parameter/half_angle = 1.047
+shader_parameter/progress = 0.0
+shader_parameter/pulse = 0.0
+shader_parameter/edge = 0.06
+shader_parameter/chevrons = ExtResource("3_chev")
+shader_parameter/chevron_tiles = Vector2(2, 3)
+shader_parameter/chevron_speed = 1.6
+shader_parameter/chevron_alpha = 0.32
+shader_parameter/fill_alpha = 0.1
+shader_parameter/progress_alpha = 0.16
+shader_parameter/border_alpha = 0.85
+shader_parameter/world_size = 4.0
+shader_parameter/border_m = 0.12
+
+[node name="XenoBruteWarning" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_warn")
+material_override = SubResource("ShaderMaterial_warn")

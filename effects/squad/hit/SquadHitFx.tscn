@@ -1,0 +1,55 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://effects/squad/hit/squad_hit_fx.gd" id="1_fx"]
+[ext_resource type="PackedScene" path="res://effects/squad/hit/SquadHitStar.tscn" id="2_star"]
+[ext_resource type="PackedScene" path="res://effects/squad/hit/SquadDataChunk.tscn" id="3_chunk"]
+[ext_resource type="PackedScene" path="res://effects/squad/hit/SquadDamageNumber.tscn" id="4_number"]
+[ext_resource type="PackedScene" path="res://effects/squad/hit/TelegraphRing.tscn" id="5_ring"]
+[ext_resource type="PackedScene" path="res://effects/squad/hit/TelegraphLine.tscn" id="6_line"]
+[ext_resource type="PackedScene" path="res://effects/squad/hit/SquadBossBar.tscn" id="7_bar"]
+[ext_resource type="PackedScene" path="res://effects/squad/hit/SquadHeroEdge.tscn" id="8_edge"]
+[ext_resource type="PackedScene" path="res://effects/squad/hit/SquadHitRing.tscn" id="9_ring"]
+[ext_resource type="PackedScene" path="res://effects/squad/hit/SquadScreenShock.tscn" id="10_shock"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_highlight"]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.92, 0.55, 0.34)
+
+[sub_resource type="StandardMaterial3D" id="Mat_downed"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.24, 0.26, 0.31, 0.66)
+
+[node name="SquadHitFx" type="Node3D"]
+script = ExtResource("1_fx")
+star_scene = ExtResource("2_star")
+chunk_scene = ExtResource("3_chunk")
+number_scene = ExtResource("4_number")
+ring_scene = ExtResource("5_ring")
+line_scene = ExtResource("6_line")
+hit_ring_scene = ExtResource("9_ring")
+screen_shock_scene = ExtResource("10_shock")
+highlight_material = SubResource("Mat_highlight")
+downed_material = SubResource("Mat_downed")
+
+[node name="Stars" type="Node3D" parent="."]
+
+[node name="Chunks" type="Node3D" parent="."]
+
+[node name="Numbers" type="Node3D" parent="."]
+
+[node name="Rings" type="Node3D" parent="."]
+
+[node name="Lines" type="Node3D" parent="."]
+
+[node name="Streaks" type="Node3D" parent="."]
+
+[node name="Shock" type="Node3D" parent="."]
+
+[node name="BossBar" parent="." instance=ExtResource("7_bar")]
+
+[node name="HeroEdge" parent="." instance=ExtResource("8_edge")]

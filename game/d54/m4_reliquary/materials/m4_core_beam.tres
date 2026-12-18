@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+; D54-M4 light column rising from the relic core through the shaft (additive, unshaded).
+[resource]
+transparency = 1
+blend_mode = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.78, 0.35, 0.22)
+disable_receive_shadows = true

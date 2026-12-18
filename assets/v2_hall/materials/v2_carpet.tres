@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_carpet_albedo.png" id="1_albedo"]
+
+; Worn crimson runner. World triplanar: one texture spans the 2.6 m runner width; the X offset
+; centres the border pattern on the nave axis (x = 30, runner edge at x = 28.7 -> 28.7 / 2.6).
+[resource]
+albedo_texture = ExtResource("1_albedo")
+roughness = 0.95
+metallic_specular = 0.2
+texture_filter = 5
+uv1_scale = Vector3(0.3846, 0.3846, 0.3846)
+uv1_offset = Vector3(-0.0385, 0, 0)
+uv1_triplanar = true
+uv1_world_triplanar = true

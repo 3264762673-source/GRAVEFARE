@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "source_language": "en",
+  "messages": {
+    "courier.not_synced": {
+      "translations": {
+        "zh": "本局成绩待同步",
+        "id": "Waktu belum tersinkron"
+      }
+    },
+    "courier.retry_sync": {
+      "translations": {
+        "zh": "重试保存",
+        "id": "Coba simpan lagi"
+      }
+    },
+    "courier.title": {
+      "translations": {
+        "zh": "云线快递",
+        "id": "Kurir Awan"
+      }
+    },
+    "courier.rules": {
+      "translations": {
+        "zh": "把信送到山脊尽头的驿站。",
+        "id": "Antarkan surat ke pos di ujung pegunungan."
+      }
+    },
+    "courier.controls": {
+      "translations": {
+        "zh": "A/D 或方向键移动　空格键跳跃\n长按跳得更高，Shift 空中冲刺，薄荷色风轨可加速。",
+        "id": "A/D atau panah: gerak. Spasi: lompat.\nTahan untuk lompat tinggi. Shift: lesat. Rel hijau: pacu."
+      }
+    },
+    "courier.touch": {
+      "translations": {
+        "zh": "按住跳跃可以跳得更远，空中可冲刺一次。\n登上薄荷色风轨可以加速。",
+        "id": "Tahan Lompat untuk melompat lebih tinggi.\nLesat sekali di udara. Rel hijau memacu laju."
+      }
+    },
+    "courier.best": {
+      "translations": {
+        "zh": "个人最佳",
+        "id": "Rekor pribadi"
+      }
+    },
+    "courier.start": {
+      "translations": {
+        "zh": "开始投递",
+        "id": "Mulai mengantar"
+      }
+    },
+    "courier.again": {
+      "translations": {
+        "zh": "再跑一次",
+        "id": "Main lagi"
+      }
+    },
+    "courier.delivered": {
+      "translations": {
+        "zh": "信件已送达",
+        "id": "Surat terkirim"
+      }
+    },
+    "courier.offline_save": {
+      "translations": {
+        "zh": "云存档暂不可用",
+        "id": "Simpanan awan luring"
+      }
+    },
+    "courier.ranking": {
+      "translations": {
+        "zh": "全服最快投递",
+        "id": "Pengiriman tercepat"
+      }
+    },
+    "courier.saving": {
+      "translations": {
+        "zh": "正在保存…",
+        "id": "Menyimpan…"
+      }
+    },
+    "courier.loading": {
+      "translations": {
+        "zh": "正在加载…",
+        "id": "Memuat…"
+      }
+    },
+    "courier.offline": {
+      "translations": {
+        "zh": "暂时离线",
+        "id": "Luring"
+      }
+    },
+    "courier.empty": {
+      "translations": {
+        "zh": "暂无成绩",
+        "id": "Belum ada catatan"
+      }
+    },
+    "courier.next": {
+      "translations": {
+        "zh": "下一页",
+        "id": "Berikutnya"
+      }
+    },
+    "courier.refresh": {
+      "translations": {
+        "zh": "刷新",
+        "id": "Muat ulang"
+      }
+    },
+    "courier.jump": {
+      "translations": {
+        "zh": "跳跃",
+        "id": "Lompat"
+      }
+    },
+    "courier.dash": {
+      "translations": {
+        "zh": "冲刺",
+        "id": "Lesat"
+      }
+    },
+    "courier.beacon": {
+      "translations": {
+        "zh": "信标",
+        "id": "Suar"
+      }
+    },
+    "courier.wind": {
+      "translations": {
+        "zh": "顺风加速",
+        "id": "Angin pendorong"
+      }
+    },
+    "courier.board": {
+      "translations": {
+        "zh": "排行榜",
+        "id": "Peringkat"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/squad/enemies/enemy_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"flyer"
+name_key = "enemy.flyer"
+name_default = "Pop-up Fly"
+size_class = "small"
+height = 0.8
+radius = 0.4
+max_health = 30
+damage = 10
+move_speed = 4.5
+spawn_cost = 8
+telegraph_time = 0.6
+attack_range = 26
+attack_recover = 0.4
+attack_cooldown = 2.6
+knockback_scale = 1
+stagger_fraction = 0

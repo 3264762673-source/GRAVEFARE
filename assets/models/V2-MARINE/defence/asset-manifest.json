@@ -1,0 +1,37 @@
+{
+  "asset_id": "V2-MARINE",
+  "assets_id": "85942538-41fd-50d1-bd1f-0ce74f0d7621",
+  "source": "generated",
+  "project_format": "glb",
+  "sha256": "3628e22f6f86ea381b6be5d3fdc49e522a10f50b984f0b455c47c2b1cda06656",
+  "local_path": "../../../asset_candidates/V2-MARINE/out_block_parry2/V2-MARINE--5952c2a2/V2-MARINE--5952c2a2.glb",
+  "candidate_path": "assets/asset_candidates/V2-MARINE/out_block_parry2/V2-MARINE--5952c2a2/V2-MARINE--5952c2a2.glb",
+  "reviews": {
+    "technical": {
+      "decision": "passed",
+      "artifact_fingerprint": "3628e22f6f86ea381b6be5d3fdc49e522a10f50b984f0b455c47c2b1cda06656",
+      "evidence": "technical-review.md",
+      "evidence_sha256": "bdb50f0bf17769fea3fb0c27c6d43a4e966fbc78af576aa40bc4199619385307",
+      "reason": "D44-ANIMREC: import passed (32.63s), inspect run 20261207-123338-asset-f83c passed; 24-joint skin, Block1/Sword_Parry, 24-bone scene binding. Semantic/visual review still open."
+    }
+  },
+  "revision_id": "4d78f232-ec95-4312-83b3-3c3b3ae38487",
+  "artifact_fingerprint": "3628e22f6f86ea381b6be5d3fdc49e522a10f50b984f0b455c47c2b1cda06656",
+  "lifecycle_state": "pending_review",
+  "state_version": 20,
+  "asset_kind": "protagonist",
+  "source_sha256": "010625d922f42c54de78ac3c6451d2f561990a1b952614c02323ef197d5182e3",
+  "source_receipt": {
+    "artifact_fingerprint": "3628e22f6f86ea381b6be5d3fdc49e522a10f50b984f0b455c47c2b1cda06656",
+    "source_sha256": "010625d922f42c54de78ac3c6451d2f561990a1b952614c02323ef197d5182e3"
+  },
+  "visual_review": "not_run",
+  "validation": {
+    "visual_review": "not_run",
+    "machine_validation": "passed",
+    "status": "needs_review"
+  },
+  "status": "needs_review",
+  "failed_checks": [],
+  "remaining_defects": []
+}

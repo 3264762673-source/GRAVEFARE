@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/creatures/silt/release_pose.gd" id="blend"]
+[ext_resource type="PackedScene" path="res://game/v2/enemies/XenoSpitterCorpse.tscn" id="1_base"]
+[ext_resource type="Script" path="res://game/induction/creatures/silt/lost_air.gd" id="19_air"]
+[ext_resource type="PackedScene" path="res://game/induction/creatures/silt/PressureMask.tscn" id="20_mask"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SpanwatchMasks/Siphon.res" id="21_forge"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldScout/scout_gills.obj" id="2_gills"]
+[ext_resource type="Shader" path="res://game/induction/creatures/scout_shell.gdshader" id="3_shell"]
+
+[sub_resource type="ShaderMaterial" id="Gill"]
+resource_local_to_scene = true
+shader = ExtResource("3_shell")
+shader_parameter/joint = Color(0.055, 0.11, 0.16, 1)
+shader_parameter/shell = Color(0.15, 0.53, 0.44, 1)
+shader_parameter/edge = Color(0.84, 0.99, 0.44, 1)
+shader_parameter/glow = 0.2
+shader_parameter/growth_bands = 8.0
+
+[node name="FallenSpitter" instance=ExtResource("1_base")]
+
+[node name="GillMount" type="BoneAttachment3D" parent="Model"]
+bone_name = "Spine"
+bone_idx = 3
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Armature/Skeleton3D")
+
+[node name="GillFans" type="MeshInstance3D" parent="Model/GillMount" groups=["no_hit_flash"]]
+scale = Vector3(100, 100, 100)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+extra_cull_margin = 0.33
+mesh = ExtResource("2_gills")
+material_override = SubResource("Gill")
+gills = true
+
+[node name="PressureMask" parent="Model" instance=ExtResource("20_mask")]
+
+[node name="Valve" parent="Model/PressureMask" index="0"]
+mesh = ExtResource("21_forge")
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+
+[node name="ReleasePose" type="SkeletonModifier3D" parent="Model/Model/Armature/Skeleton3D"]
+active = false
+script = ExtResource("blend")
+seconds = 0.15
+
+[node name="LostAir" type="Node" parent="." node_paths=PackedStringArray("shell")]
+script = ExtResource("19_air")
+shell = NodePath("../Model/GillMount/GillFans")
+fold = 0.39
+landing_seconds = 1.70
+
+[editable path="Model"]
+[editable path="Model/Model"]
+[editable path="Model/PressureMask"]

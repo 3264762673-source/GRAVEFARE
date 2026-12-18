@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/level/treasure.gd" id="1_treasure"]
+[ext_resource type="PackedScene" path="res://assets/models/PICK-TREASURE/PICK-TREASURE.tscn" id="2_model"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_trigger"]
+height = 1.6
+radius = 0.7
+
+[node name="Treasure" type="Area3D"]
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("1_treasure")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("CylinderShape3D_trigger")
+
+[node name="Model" parent="." instance=ExtResource("2_model")]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 1.6, 0, 0.6, 0)

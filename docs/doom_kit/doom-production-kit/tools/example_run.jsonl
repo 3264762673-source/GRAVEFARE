@@ -1,0 +1,10 @@
+{"event":"start","run":"bell-01","nodes":["east","west"],"ammo":4}
+{"event":"activate","run":"bell-01","node":"east"}
+{"event":"resource","run":"bell-01","delta":-3,"balance":1}
+{"event":"restart","run":"bell-01"}
+{"event":"start","run":"bell-02","nodes":["east","west"],"ammo":4}
+{"event":"resource","run":"bell-02","delta":-2,"balance":2}
+{"event":"activate","run":"bell-02","node":"west"}
+{"event":"activate","run":"bell-02","node":"east"}
+{"event":"gate_open","run":"bell-02"}
+{"event":"finish","run":"bell-02"}

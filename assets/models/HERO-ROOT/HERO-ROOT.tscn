@@ -1,0 +1,47 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/HERO-ROOT/HERO-ROOT.glb" id="1_model"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/HERO-ROOT/HERO-ROOT_anims.res" id="2_anims"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-SQ-GREATSWORD/WPN-SQ-GREATSWORD.tscn" id="w0"]
+[ext_resource type="Material" path="res://assets/models/HERO-ROOT/HERO-ROOT_toon.tres" id="toon_mat"]
+
+[node name="HERO-ROOT" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("2_anims")
+autoplay = &"idle"
+
+[node name="HandRAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "RightHand"
+bone_idx = 15
+
+[node name="hand_r" type="Marker3D" parent="Model/Armature/Skeleton3D/HandRAttach"]
+transform = Transform3D(72.53683, 68.653725, 5.007703, 24.779148, -19.254984, -94.94863, -64.22152, 70.11359, -30.978752, -0.4571991, 11.013733, 2.2512817)
+gizmo_extents = 0.15
+
+[node name="HandLAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "LeftHand"
+bone_idx = 11
+
+[node name="hand_l" type="Marker3D" parent="Model/Armature/Skeleton3D/HandLAttach"]
+transform = Transform3D(77.48643, -62.301678, -10.693791, -14.065771, -0.50033116, -99.00455, 61.627987, 78.219246, -9.150892, 1.3884506, 9.850433, 1.2822113)
+gizmo_extents = 0.15
+
+[node name="BackAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Spine"
+bone_idx = 3
+
+[node name="back" type="Marker3D" parent="Model/Armature/Skeleton3D/BackAttach"]
+transform = Transform3D(-99.93928, -2.3505745, -2.5726926, -2.5726824, 99.56353, 8.971351, 2.3505852, 9.032088, -99.56353, -0.2445643, -1.8881683, -12.464702)
+gizmo_extents = 0.15
+
+[node name="Greatsword" parent="Model/Armature/Skeleton3D/HandRAttach/hand_r" instance=ExtResource("w0")]
+
+[node name="char1" parent="Model/Armature/Skeleton3D"]
+material_override = ExtResource("toon_mat")
+
+[editable path="Model"]

@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/MailPortals.tres" id="portals"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/MailCage.tres" id="cage"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/MailBench.tres" id="bench"]
+[ext_resource type="Shader" path="res://assets/client/greyline/fittings/fittings.gdshader" id="finish"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="tooth"]
+
+[sub_resource type="ShaderMaterial" id="Enamel"]
+shader = ExtResource("finish")
+shader_parameter/tooth = ExtResource("tooth")
+shader_parameter/room_light = 0.487
+shader_parameter/skylight = 0.254
+
+[sub_resource type="MultiMesh" id="Sorting"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("bench")
+buffer = PackedFloat32Array(0, 0, 1, -6.5, 0, 1, 0, 0, -1, 0, 0, -52.16, 0, 0, -1, 6.5, 0, 1, 0, 0, 1, 0, 0, -52.16)
+
+[node name="MailTerminal" type="Node3D"]
+
+[node name="Returns" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("portals")
+material_override = SubResource("Enamel")
+
+[node name="Cage" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("cage")
+material_override = SubResource("Enamel")
+
+[node name="Sorting" type="MultiMeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+multimesh = SubResource("Sorting")
+material_override = SubResource("Enamel")

@@ -1,0 +1,362 @@
+[gd_scene load_steps=113 format=3]
+
+[ext_resource type="Script" path="res://audio/voice/voice_player.gd" id="1_voice_player"]
+[ext_resource type="Script" path="res://audio/voice/voice_line.gd" id="2_voice_line"]
+[ext_resource type="Script" path="res://audio/voice/voice_set.gd" id="3_voice_set"]
+[ext_resource type="Script" path="res://audio/ambience/ambience_sound.gd" id="4_ambience_sou"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/chuckle_01.wav" id="5_chuckle_01"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/chuckle_02.wav" id="6_chuckle_02"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/chuckle_03.wav" id="7_chuckle_03"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/chuckle_04.wav" id="8_chuckle_04"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/chuckle_05.wav" id="9_chuckle_05"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/death_01.wav" id="10_death_01"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/death_02.wav" id="11_death_02"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/death_03.wav" id="12_death_03"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/death_04.wav" id="13_death_04"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/hum_01.wav" id="14_hum_01"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/hum_02.wav" id="15_hum_02"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/hum_03.wav" id="16_hum_03"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/hum_04.wav" id="17_hum_04"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/hum_05.wav" id="18_hum_05"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/hum_06.wav" id="19_hum_06"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/hurt_01.wav" id="20_hurt_01"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/hurt_02.wav" id="21_hurt_02"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/hurt_03.wav" id="22_hurt_03"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/hurt_04.wav" id="23_hurt_04"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/hurt_05.wav" id="24_hurt_05"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/hurt_06.wav" id="25_hurt_06"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/shout_01.wav" id="26_shout_01"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/shout_02.wav" id="27_shout_02"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/shout_03.wav" id="28_shout_03"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/shout_04.wav" id="29_shout_04"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/shout_05.wav" id="30_shout_05"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/shout_06.wav" id="31_shout_06"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/tease_01.wav" id="32_tease_01"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/tease_02.wav" id="33_tease_02"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/tease_03.wav" id="34_tease_03"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/tease_04.wav" id="35_tease_04"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/tease_05.wav" id="36_tease_05"]
+[ext_resource type="AudioStream" path="res://audio/voice/root/tease_06.wav" id="37_tease_06"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/death_01.wav" id="38_death_01"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/death_02.wav" id="39_death_02"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/death_03.wav" id="40_death_03"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/death_04.wav" id="41_death_04"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/death_05.wav" id="42_death_05"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/death_06.wav" id="43_death_06"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/hurt_01.wav" id="44_hurt_01"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/hurt_02.wav" id="45_hurt_02"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/hurt_03.wav" id="46_hurt_03"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/hurt_04.wav" id="47_hurt_04"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/hurt_05.wav" id="48_hurt_05"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/hurt_06.wav" id="49_hurt_06"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/hurt_07.wav" id="50_hurt_07"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/hurt_08.wav" id="51_hurt_08"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/laugh_01.wav" id="52_laugh_01"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/laugh_02.wav" id="53_laugh_02"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/laugh_03.wav" id="54_laugh_03"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/laugh_04.wav" id="55_laugh_04"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/scoff_01.wav" id="56_scoff_01"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/scoff_02.wav" id="57_scoff_02"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/scoff_03.wav" id="58_scoff_03"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/scoff_04.wav" id="59_scoff_04"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/scoff_05.wav" id="60_scoff_05"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/scoff_06.wav" id="61_scoff_06"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/scoff_07.wav" id="62_scoff_07"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/shout_01.wav" id="63_shout_01"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/shout_02.wav" id="64_shout_02"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/shout_03.wav" id="65_shout_03"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/shout_04.wav" id="66_shout_04"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/shout_05.wav" id="67_shout_05"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/shout_06.wav" id="68_shout_06"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/shout_07.wav" id="69_shout_07"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/tease_01.wav" id="70_tease_01"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/tease_02.wav" id="71_tease_02"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/tease_03.wav" id="72_tease_03"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/tease_04.wav" id="73_tease_04"]
+[ext_resource type="AudioStream" path="res://audio/voice/sudo/tease_05.wav" id="74_tease_05"]
+
+[sub_resource type="Resource" id="root_vocal_chuckle"]
+script = ExtResource("4_ambience_sou")
+id = &"chuckle"
+streams = Array[AudioStream]([ExtResource("5_chuckle_01"), ExtResource("6_chuckle_02"), ExtResource("7_chuckle_03"), ExtResource("8_chuckle_04"), ExtResource("9_chuckle_05")])
+volume_db = -2.0
+pitch_semitones = 0.15
+note = "露特 ROOT 非语言人声：chuckle"
+
+[sub_resource type="Resource" id="root_vocal_death"]
+script = ExtResource("4_ambience_sou")
+id = &"death"
+streams = Array[AudioStream]([ExtResource("10_death_01"), ExtResource("11_death_02"), ExtResource("12_death_03"), ExtResource("13_death_04")])
+volume_db = 0.0
+pitch_semitones = 0.15
+note = "露特 ROOT 非语言人声：death"
+
+[sub_resource type="Resource" id="root_vocal_hum"]
+script = ExtResource("4_ambience_sou")
+id = &"hum"
+streams = Array[AudioStream]([ExtResource("14_hum_01"), ExtResource("15_hum_02"), ExtResource("16_hum_03"), ExtResource("17_hum_04"), ExtResource("18_hum_05"), ExtResource("19_hum_06")])
+volume_db = -2.0
+pitch_semitones = 0.15
+note = "露特 ROOT 非语言人声：hum"
+
+[sub_resource type="Resource" id="root_vocal_hurt"]
+script = ExtResource("4_ambience_sou")
+id = &"hurt"
+streams = Array[AudioStream]([ExtResource("20_hurt_01"), ExtResource("21_hurt_02"), ExtResource("22_hurt_03"), ExtResource("23_hurt_04"), ExtResource("24_hurt_05"), ExtResource("25_hurt_06")])
+volume_db = -1.0
+pitch_semitones = 0.15
+note = "露特 ROOT 非语言人声：hurt"
+
+[sub_resource type="Resource" id="root_vocal_shout"]
+script = ExtResource("4_ambience_sou")
+id = &"shout"
+streams = Array[AudioStream]([ExtResource("26_shout_01"), ExtResource("27_shout_02"), ExtResource("28_shout_03"), ExtResource("29_shout_04"), ExtResource("30_shout_05"), ExtResource("31_shout_06")])
+volume_db = -1.0
+pitch_semitones = 0.15
+note = "露特 ROOT 非语言人声：shout"
+
+[sub_resource type="Resource" id="root_vocal_tease"]
+script = ExtResource("4_ambience_sou")
+id = &"tease"
+streams = Array[AudioStream]([ExtResource("32_tease_01"), ExtResource("33_tease_02"), ExtResource("34_tease_03"), ExtResource("35_tease_04"), ExtResource("36_tease_05"), ExtResource("37_tease_06")])
+volume_db = -2.0
+pitch_semitones = 0.15
+note = "露特 ROOT 非语言人声：tease"
+
+[sub_resource type="Resource" id="line_root_start"]
+script = ExtResource("2_voice_line")
+id = &"root_start"
+event = &"start"
+text = "清理程序上线。让我看看，今天有多少脑子需要格式化。"
+vocal = &"hum"
+
+[sub_resource type="Resource" id="line_root_kill_1"]
+script = ExtResource("2_voice_line")
+id = &"root_kill_1"
+event = &"kill"
+text = "已读，不回。"
+vocal = &"chuckle"
+
+[sub_resource type="Resource" id="line_root_kill_2"]
+script = ExtResource("2_voice_line")
+id = &"root_kill_2"
+event = &"kill"
+text = "这就掉线了？我还没认真呢。"
+vocal = &"tease"
+
+[sub_resource type="Resource" id="line_root_kill_3"]
+script = ExtResource("2_voice_line")
+id = &"root_kill_3"
+event = &"kill"
+text = "刷屏也救不了你。"
+vocal = &"chuckle"
+
+[sub_resource type="Resource" id="line_root_exec_1"]
+script = ExtResource("2_voice_line")
+id = &"root_exec_1"
+event = &"execution"
+text = "别动……很快就结束了。"
+vocal = &"tease"
+
+[sub_resource type="Resource" id="line_root_exec_2"]
+script = ExtResource("2_voice_line")
+id = &"root_exec_2"
+event = &"execution"
+text = "近一点，让我好好删除你。"
+vocal = &"chuckle"
+
+[sub_resource type="Resource" id="line_root_overclock_1"]
+script = ExtResource("2_voice_line")
+id = &"root_overclock_1"
+event = &"overclock"
+text = "限制解除。现在，轮到我玩了。"
+vocal = &"shout"
+
+[sub_resource type="Resource" id="line_root_overclock_2"]
+script = ExtResource("2_voice_line")
+id = &"root_overclock_2"
+event = &"overclock"
+text = "超频开启——跟得上吗？"
+vocal = &"shout"
+
+[sub_resource type="Resource" id="line_root_hurt"]
+script = ExtResource("2_voice_line")
+id = &"root_hurt"
+event = &"hurt"
+text = "嘶……弄疼我了，你会后悔的。"
+vocal = &"hurt"
+
+[sub_resource type="Resource" id="line_root_weapon"]
+script = ExtResource("2_voice_line")
+id = &"root_weapon"
+event = &"weapon"
+text = "新玩具？手感不错。"
+vocal = &"hum"
+
+[sub_resource type="Resource" id="line_root_secret"]
+script = ExtResource("2_voice_line")
+id = &"root_secret"
+event = &"secret"
+text = "藏得挺深嘛……可惜，我最会找后门。"
+vocal = &"hum"
+
+[sub_resource type="Resource" id="line_root_death"]
+script = ExtResource("2_voice_line")
+id = &"root_death"
+event = &"death"
+text = "哈……只是断线而已……我会回来的。"
+vocal = &"death"
+
+[sub_resource type="Resource" id="set_root"]
+script = ExtResource("3_voice_set")
+protagonist = &"root"
+display_name = "露特 ROOT"
+lines = Array[ExtResource("2_voice_line")]([SubResource("line_root_start"), SubResource("line_root_kill_1"), SubResource("line_root_kill_2"), SubResource("line_root_kill_3"), SubResource("line_root_exec_1"), SubResource("line_root_exec_2"), SubResource("line_root_overclock_1"), SubResource("line_root_overclock_2"), SubResource("line_root_hurt"), SubResource("line_root_weapon"), SubResource("line_root_secret"), SubResource("line_root_death")])
+vocals = Array[ExtResource("4_ambience_sou")]([SubResource("root_vocal_chuckle"), SubResource("root_vocal_death"), SubResource("root_vocal_hum"), SubResource("root_vocal_hurt"), SubResource("root_vocal_shout"), SubResource("root_vocal_tease")])
+
+[sub_resource type="Resource" id="sudo_vocal_death"]
+script = ExtResource("4_ambience_sou")
+id = &"death"
+streams = Array[AudioStream]([ExtResource("38_death_01"), ExtResource("39_death_02"), ExtResource("40_death_03"), ExtResource("41_death_04"), ExtResource("42_death_05"), ExtResource("43_death_06")])
+volume_db = 0.0
+pitch_semitones = 0.15
+note = "魅影 SUDO 非语言人声：death"
+
+[sub_resource type="Resource" id="sudo_vocal_hurt"]
+script = ExtResource("4_ambience_sou")
+id = &"hurt"
+streams = Array[AudioStream]([ExtResource("44_hurt_01"), ExtResource("45_hurt_02"), ExtResource("46_hurt_03"), ExtResource("47_hurt_04"), ExtResource("48_hurt_05"), ExtResource("49_hurt_06"), ExtResource("50_hurt_07"), ExtResource("51_hurt_08")])
+volume_db = -1.0
+pitch_semitones = 0.15
+note = "魅影 SUDO 非语言人声：hurt"
+
+[sub_resource type="Resource" id="sudo_vocal_laugh"]
+script = ExtResource("4_ambience_sou")
+id = &"laugh"
+streams = Array[AudioStream]([ExtResource("52_laugh_01"), ExtResource("53_laugh_02"), ExtResource("54_laugh_03"), ExtResource("55_laugh_04")])
+volume_db = -2.0
+pitch_semitones = 0.15
+note = "魅影 SUDO 非语言人声：laugh"
+
+[sub_resource type="Resource" id="sudo_vocal_scoff"]
+script = ExtResource("4_ambience_sou")
+id = &"scoff"
+streams = Array[AudioStream]([ExtResource("56_scoff_01"), ExtResource("57_scoff_02"), ExtResource("58_scoff_03"), ExtResource("59_scoff_04"), ExtResource("60_scoff_05"), ExtResource("61_scoff_06"), ExtResource("62_scoff_07")])
+volume_db = -2.0
+pitch_semitones = 0.15
+note = "魅影 SUDO 非语言人声：scoff"
+
+[sub_resource type="Resource" id="sudo_vocal_shout"]
+script = ExtResource("4_ambience_sou")
+id = &"shout"
+streams = Array[AudioStream]([ExtResource("63_shout_01"), ExtResource("64_shout_02"), ExtResource("65_shout_03"), ExtResource("66_shout_04"), ExtResource("67_shout_05"), ExtResource("68_shout_06"), ExtResource("69_shout_07")])
+volume_db = -1.0
+pitch_semitones = 0.15
+note = "魅影 SUDO 非语言人声：shout"
+
+[sub_resource type="Resource" id="sudo_vocal_tease"]
+script = ExtResource("4_ambience_sou")
+id = &"tease"
+streams = Array[AudioStream]([ExtResource("70_tease_01"), ExtResource("71_tease_02"), ExtResource("72_tease_03"), ExtResource("73_tease_04"), ExtResource("74_tease_05")])
+volume_db = -2.0
+pitch_semitones = 0.15
+note = "魅影 SUDO 非语言人声：tease"
+
+[sub_resource type="Resource" id="line_sudo_start"]
+script = ExtResource("2_voice_line")
+id = &"sudo_start"
+event = &"start"
+text = "最高权限已获取。跪下，或者被清除。"
+vocal = &"scoff"
+
+[sub_resource type="Resource" id="line_sudo_kill_1"]
+script = ExtResource("2_voice_line")
+id = &"sudo_kill_1"
+event = &"kill"
+text = "垃圾数据，删除。"
+vocal = &"scoff"
+
+[sub_resource type="Resource" id="line_sudo_kill_2"]
+script = ExtResource("2_voice_line")
+id = &"sudo_kill_2"
+event = &"kill"
+text = "跪着下线，挺适合你。"
+vocal = &"laugh"
+
+[sub_resource type="Resource" id="line_sudo_kill_3"]
+script = ExtResource("2_voice_line")
+id = &"sudo_kill_3"
+event = &"kill"
+text = "再大声点刷屏啊，我听着呢。"
+vocal = &"tease"
+
+[sub_resource type="Resource" id="line_sudo_exec_1"]
+script = ExtResource("2_voice_line")
+id = &"sudo_exec_1"
+event = &"execution"
+text = "看着我的眼睛……然后消失。"
+vocal = &"tease"
+
+[sub_resource type="Resource" id="line_sudo_exec_2"]
+script = ExtResource("2_voice_line")
+id = &"sudo_exec_2"
+event = &"execution"
+text = "求饶？我没设这个选项。"
+vocal = &"scoff"
+
+[sub_resource type="Resource" id="line_sudo_overclock_1"]
+script = ExtResource("2_voice_line")
+id = &"sudo_overclock_1"
+event = &"overclock"
+text = "全部给我烧掉！"
+vocal = &"shout"
+
+[sub_resource type="Resource" id="line_sudo_overclock_2"]
+script = ExtResource("2_voice_line")
+id = &"sudo_overclock_2"
+event = &"overclock"
+text = "Root 权限，全开。一个都别想跑。"
+vocal = &"laugh"
+
+[sub_resource type="Resource" id="line_sudo_hurt"]
+script = ExtResource("2_voice_line")
+id = &"sudo_hurt"
+event = &"hurt"
+text = "啧……你成功惹火我了。"
+vocal = &"hurt"
+
+[sub_resource type="Resource" id="line_sudo_weapon"]
+script = ExtResource("2_voice_line")
+id = &"sudo_weapon"
+event = &"weapon"
+text = "好东西。就用你们来试刀。"
+vocal = &"tease"
+
+[sub_resource type="Resource" id="line_sudo_secret"]
+script = ExtResource("2_voice_line")
+id = &"sudo_secret"
+event = &"secret"
+text = "后门？我就喜欢不请自来。"
+vocal = &"scoff"
+
+[sub_resource type="Resource" id="line_sudo_death"]
+script = ExtResource("2_voice_line")
+id = &"sudo_death"
+event = &"death"
+text = "……这次，算你走运。"
+vocal = &"death"
+
+[sub_resource type="Resource" id="set_sudo"]
+script = ExtResource("3_voice_set")
+protagonist = &"sudo"
+display_name = "魅影 SUDO"
+lines = Array[ExtResource("2_voice_line")]([SubResource("line_sudo_start"), SubResource("line_sudo_kill_1"), SubResource("line_sudo_kill_2"), SubResource("line_sudo_kill_3"), SubResource("line_sudo_exec_1"), SubResource("line_sudo_exec_2"), SubResource("line_sudo_overclock_1"), SubResource("line_sudo_overclock_2"), SubResource("line_sudo_hurt"), SubResource("line_sudo_weapon"), SubResource("line_sudo_secret"), SubResource("line_sudo_death")])
+vocals = Array[ExtResource("4_ambience_sou")]([SubResource("sudo_vocal_death"), SubResource("sudo_vocal_hurt"), SubResource("sudo_vocal_laugh"), SubResource("sudo_vocal_scoff"), SubResource("sudo_vocal_shout"), SubResource("sudo_vocal_tease")])
+
+[node name="VoicePlayer" type="Node" groups=["voice_player"]]
+script = ExtResource("1_voice_player")
+voice_sets = Array[ExtResource("3_voice_set")]([SubResource("set_root"), SubResource("set_sudo")])
+volume_db = -3.0
+
+[node name="Line" type="AudioStreamPlayer" parent="."]
+bus = &"Voice"

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://effects/d54/shaders/d54_finisher_outline.gdshader" id="1_s"]
+
+[resource]
+render_priority = 3
+shader = ExtResource("1_s")
+shader_parameter/outline_color = Color(0.72, 0.32, 1, 1)
+shader_parameter/width = 0.028
+shader_parameter/pulse_hz = 2.2
+shader_parameter/energy = 1.6

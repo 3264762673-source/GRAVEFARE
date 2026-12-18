@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/v2/enemies/xeno_acid.gd" id="1_acid"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_acid"]
+radius = 0.15
+
+[sub_resource type="SphereMesh" id="SphereMesh_acid"]
+radius = 0.13
+height = 0.26
+radial_segments = 10
+rings = 5
+
+[sub_resource type="StandardMaterial3D" id="Mat_acid"]
+shading_mode = 0
+albedo_color = Color(0.55, 1, 0.12, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_acid_halo"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+albedo_color = Color(0.35, 0.9, 0.05, 0.45)
+
+[node name="XenoAcid" type="Area3D"]
+collision_layer = 0
+collision_mask = 0
+monitoring = false
+monitorable = false
+script = ExtResource("1_acid")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_acid")
+
+[node name="Glob" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 1.7, 0, 0, 0.08)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_acid")
+surface_material_override/0 = SubResource("Mat_acid")
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.6, 0, 0, 0, 1.6, 0, 0, 0, 2.6, 0, 0, 0.12)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_acid")
+surface_material_override/0 = SubResource("Mat_acid_halo")

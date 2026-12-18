@@ -1,0 +1,116 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://effects/squad/hit/squad_boss_bar.gd" id="1_bar"]
+[ext_resource type="Script" path="res://effects/squad/hit/squad_boss_health.gd" id="2_health"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/controls/iron_bands.png" id="3_iron"]
+[ext_resource type="FontVariation" path="res://game/greyline/dials/Engraved.tres" id="4_engraved"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_rubies"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("3_iron")
+region_rect = Rect2(0, 349, 768, 108)
+texture_margin_left = 99.0
+texture_margin_right = 99.0
+
+[node name="SquadBossPhaseBar" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1_bar")
+
+[node name="Frame" type="Control" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -430.0
+offset_top = 58.0
+offset_right = 430.0
+offset_bottom = 134.0
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="Bg" type="Panel" parent="Frame"]
+texture_filter = 4
+offset_right = 1290.0
+offset_bottom = 114.0
+scale = Vector2(0.6666667, 0.6666667)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_rubies")
+
+[node name="AccentTop" type="ColorRect" parent="Frame"]
+anchor_right = 1.0
+offset_left = 66.0
+offset_top = 16.0
+offset_right = -66.0
+offset_bottom = 17.5
+color = Color(0.95, 0.26, 0.29, 0.57)
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="Frame"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(1, 0.9, 0.7, 1)
+theme_override_colors/font_outline_color = Color(0.09, 0.025, 0.02, 1)
+theme_override_colors/font_shadow_color = Color(0.01, 0.005, 0.005, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 3
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("4_engraved")
+theme_override_font_sizes/font_size = 46
+text = ""
+uppercase = true
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="Health" type="Control" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 22.0
+offset_right = 300.0
+offset_bottom = 40.0
+grow_horizontal = 2
+mouse_filter = 2
+script = ExtResource("2_health")
+
+[node name="Casing" type="Panel" parent="Health"]
+show_behind_parent = true
+self_modulate = Color(1.3, 1.21, 1.12, 1)
+texture_filter = 4
+offset_right = 3600.0
+offset_bottom = 108.0
+scale = Vector2(0.16666667, 0.16666667)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_rubies")
+
+[node name="LeftRuby" type="Sprite2D" parent="Health/Casing"]
+self_modulate = Color(1.82, 1.2, 1.2, 1)
+position = Vector2(77, 61)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("3_iron")
+region_enabled = true
+region_rect = Rect2(64, 397, 26, 26)
+region_filter_clip_enabled = true
+
+[node name="RightRuby" type="Sprite2D" parent="Health/Casing"]
+self_modulate = Color(1.82, 1.2, 1.2, 1)
+position = Vector2(3522, 61)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("3_iron")
+region_enabled = true
+region_rect = Rect2(677, 397, 26, 26)
+region_filter_clip_enabled = true
+
+[node name="Name" type="Label" parent="Health"]
+anchor_right = 1.0
+offset_top = -20.0
+offset_bottom = 0.0
+theme_override_colors/font_color = Color(1, 0.93, 0.78, 1)
+theme_override_colors/font_outline_color = Color(0.045, 0.018, 0.022, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("4_engraved")
+theme_override_font_sizes/font_size = 16
+uppercase = true
+horizontal_alignment = 1
+mouse_filter = 2

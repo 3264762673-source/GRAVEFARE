@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/north_top.res" id="1_1gp48"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/north_cliff.res" id="2_3onwy"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map04_junkyard/chunks/meshes/north_shape.res" id="3_wocym"]
+
+[node name="Island_North" type="Node3D" unique_id=1227553043]
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=1400632928 groups=["scene_ground"]]
+mesh = ExtResource("1_1gp48")
+
+[node name="Cliff" type="MeshInstance3D" parent="." unique_id=1090760540 groups=["scene_surface"]]
+mesh = ExtResource("2_3onwy")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=2062801676]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=665049841]
+shape = ExtResource("3_wocym")

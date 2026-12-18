@@ -1,0 +1,48 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://effects/calibration/calibration_fx.gd" id="1_script"]
+[ext_resource type="ShaderMaterial" path="res://effects/calibration/materials/ring.tres" id="2_ring"]
+[ext_resource type="ShaderMaterial" path="res://effects/calibration/materials/core.tres" id="3_core"]
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+inner_radius = 0.058
+outer_radius = 0.068
+rings = 12
+ring_segments = 20
+
+[sub_resource type="QuadMesh" id="QuadMesh_core"]
+size = Vector2(0.085, 0.085)
+
+[sub_resource type="QuadMesh" id="QuadMesh_flow"]
+size = Vector2(0.016, 0.30)
+
+[sub_resource type="QuadMesh" id="QuadMesh_mote"]
+size = Vector2(0.014, 0.014)
+
+[sub_resource type="MultiMesh" id="MultiMesh_motes"]
+transform_format = 1
+instance_count = 6
+mesh = SubResource("QuadMesh_mote")
+
+[node name="CalibrationFX" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Anchor" type="Node3D" parent="."]
+
+[node name="Ring" type="MeshInstance3D" parent="Anchor"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
+mesh = SubResource("TorusMesh_ring")
+material_override = ExtResource("2_ring")
+
+[node name="Core" type="MeshInstance3D" parent="Anchor"]
+mesh = SubResource("QuadMesh_core")
+material_override = ExtResource("3_core")
+
+[node name="Flow" type="MeshInstance3D" parent="Anchor"]
+transform = Transform3D(0.883, -0.469, 0, 0.469, 0.883, 0, 0, 0, 1, 0.045, -0.02, 0.002)
+mesh = SubResource("QuadMesh_flow")
+material_override = ExtResource("2_ring")
+
+[node name="Motes" type="MultiMeshInstance3D" parent="Anchor"]
+multimesh = SubResource("MultiMesh_motes")
+material_override = ExtResource("2_ring")

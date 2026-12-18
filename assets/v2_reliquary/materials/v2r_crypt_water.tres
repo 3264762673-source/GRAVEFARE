@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/v2_reliquary/materials/v2r_crypt_water.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/v2_reliquary/library/water/lake-normal.png" id="2_normal"]
+
+; Water-vault pool surface (separate sheet over v2r_pool_bed; tagged scene_surface_exempt: water is
+; validated by its ripples and transparency, not by an albedo texture).
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/wave_normal = ExtResource("2_normal")

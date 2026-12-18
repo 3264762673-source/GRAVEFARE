@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://addons/gamewave_sdk/docs/examples/first_3d/Main.tscn" id="world"]
+[ext_resource type="Script" path="main.gd" id="entry"]
+
+[node name="TouchDemo" instance=ExtResource("world")]
+script = ExtResource("entry")
+
+[node name="HudLayer" type="CanvasLayer" parent="."]
+layer = 4

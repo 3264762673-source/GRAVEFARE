@@ -1,0 +1,480 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/glitch_head/glitch_shards.gd" id="1_sh"]
+[ext_resource type="Script" path="res://effects/glitch_head/shard_slot.gd" id="2_slot"]
+[ext_resource type="Resource" path="res://effects/glitch_head/palettes/chapter1.tres" id="3_p1"]
+[ext_resource type="Resource" path="res://effects/glitch_head/palettes/chapter2.tres" id="4_p2"]
+[ext_resource type="Resource" path="res://effects/glitch_head/palettes/chapter3.tres" id="7_p3"]
+[ext_resource type="Resource" path="res://effects/glitch_head/palettes/chapter4.tres" id="8_p4"]
+[ext_resource type="Material" path="res://effects/glitch_head/materials/shard_square.tres" id="5_sq"]
+[ext_resource type="Material" path="res://effects/glitch_head/materials/shard_glyph.tres" id="6_gl"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_square"]
+material = ExtResource("5_sq")
+size = Vector2(0.05, 0.05)
+
+[sub_resource type="QuadMesh" id="QuadMesh_glyph"]
+material = ExtResource("6_gl")
+size = Vector2(0.16, 0.16)
+
+[sub_resource type="Curve" id="Curve_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 0.85), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+offsets = PackedFloat32Array(0, 0.75, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="GlitchShards" type="Node3D"]
+script = ExtResource("1_sh")
+palettes = Array[Resource]([ExtResource("3_p1"), ExtResource("4_p2"), ExtResource("7_p3"), ExtResource("8_p4")])
+
+[node name="Slots" type="Node3D" parent="."]
+
+[node name="Slot0" type="Node3D" parent="Slots"]
+top_level = true
+script = ExtResource("2_slot")
+
+[node name="Squares" type="CPUParticles3D" parent="Slots/Slot0"]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+local_coords = false
+mesh = SubResource("QuadMesh_square")
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 1, 0)
+spread = 75.0
+gravity = Vector3(0, -7.5, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 5.0
+damping_min = 1.0
+damping_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.8
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Glyphs" type="CPUParticles3D" parent="Slots/Slot0"]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+randomness = 0.3
+local_coords = false
+mesh = SubResource("QuadMesh_glyph")
+emission_shape = 1
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 65.0
+gravity = Vector3(0, -3.0, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 3.5
+damping_min = 1.5
+damping_max = 3.0
+angle_min = -25.0
+angle_max = 25.0
+scale_amount_min = 0.7
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+anim_offset_min = 0.007
+anim_offset_max = 0.84
+
+[node name="Slot1" type="Node3D" parent="Slots"]
+top_level = true
+script = ExtResource("2_slot")
+
+[node name="Squares" type="CPUParticles3D" parent="Slots/Slot1"]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+local_coords = false
+mesh = SubResource("QuadMesh_square")
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 1, 0)
+spread = 75.0
+gravity = Vector3(0, -7.5, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 5.0
+damping_min = 1.0
+damping_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.8
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Glyphs" type="CPUParticles3D" parent="Slots/Slot1"]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+randomness = 0.3
+local_coords = false
+mesh = SubResource("QuadMesh_glyph")
+emission_shape = 1
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 65.0
+gravity = Vector3(0, -3.0, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 3.5
+damping_min = 1.5
+damping_max = 3.0
+angle_min = -25.0
+angle_max = 25.0
+scale_amount_min = 0.7
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+anim_offset_min = 0.007
+anim_offset_max = 0.84
+
+[node name="Slot2" type="Node3D" parent="Slots"]
+top_level = true
+script = ExtResource("2_slot")
+
+[node name="Squares" type="CPUParticles3D" parent="Slots/Slot2"]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+local_coords = false
+mesh = SubResource("QuadMesh_square")
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 1, 0)
+spread = 75.0
+gravity = Vector3(0, -7.5, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 5.0
+damping_min = 1.0
+damping_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.8
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Glyphs" type="CPUParticles3D" parent="Slots/Slot2"]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+randomness = 0.3
+local_coords = false
+mesh = SubResource("QuadMesh_glyph")
+emission_shape = 1
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 65.0
+gravity = Vector3(0, -3.0, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 3.5
+damping_min = 1.5
+damping_max = 3.0
+angle_min = -25.0
+angle_max = 25.0
+scale_amount_min = 0.7
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+anim_offset_min = 0.007
+anim_offset_max = 0.84
+
+[node name="Slot3" type="Node3D" parent="Slots"]
+top_level = true
+script = ExtResource("2_slot")
+
+[node name="Squares" type="CPUParticles3D" parent="Slots/Slot3"]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+local_coords = false
+mesh = SubResource("QuadMesh_square")
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 1, 0)
+spread = 75.0
+gravity = Vector3(0, -7.5, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 5.0
+damping_min = 1.0
+damping_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.8
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Glyphs" type="CPUParticles3D" parent="Slots/Slot3"]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+randomness = 0.3
+local_coords = false
+mesh = SubResource("QuadMesh_glyph")
+emission_shape = 1
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 65.0
+gravity = Vector3(0, -3.0, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 3.5
+damping_min = 1.5
+damping_max = 3.0
+angle_min = -25.0
+angle_max = 25.0
+scale_amount_min = 0.7
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+anim_offset_min = 0.007
+anim_offset_max = 0.84
+
+[node name="Slot4" type="Node3D" parent="Slots"]
+top_level = true
+script = ExtResource("2_slot")
+
+[node name="Squares" type="CPUParticles3D" parent="Slots/Slot4"]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+local_coords = false
+mesh = SubResource("QuadMesh_square")
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 1, 0)
+spread = 75.0
+gravity = Vector3(0, -7.5, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 5.0
+damping_min = 1.0
+damping_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.8
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Glyphs" type="CPUParticles3D" parent="Slots/Slot4"]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+randomness = 0.3
+local_coords = false
+mesh = SubResource("QuadMesh_glyph")
+emission_shape = 1
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 65.0
+gravity = Vector3(0, -3.0, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 3.5
+damping_min = 1.5
+damping_max = 3.0
+angle_min = -25.0
+angle_max = 25.0
+scale_amount_min = 0.7
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+anim_offset_min = 0.007
+anim_offset_max = 0.84
+
+[node name="Slot5" type="Node3D" parent="Slots"]
+top_level = true
+script = ExtResource("2_slot")
+
+[node name="Squares" type="CPUParticles3D" parent="Slots/Slot5"]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+local_coords = false
+mesh = SubResource("QuadMesh_square")
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 1, 0)
+spread = 75.0
+gravity = Vector3(0, -7.5, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 5.0
+damping_min = 1.0
+damping_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.8
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Glyphs" type="CPUParticles3D" parent="Slots/Slot5"]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+randomness = 0.3
+local_coords = false
+mesh = SubResource("QuadMesh_glyph")
+emission_shape = 1
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 65.0
+gravity = Vector3(0, -3.0, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 3.5
+damping_min = 1.5
+damping_max = 3.0
+angle_min = -25.0
+angle_max = 25.0
+scale_amount_min = 0.7
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+anim_offset_min = 0.007
+anim_offset_max = 0.84
+
+[node name="Slot6" type="Node3D" parent="Slots"]
+top_level = true
+script = ExtResource("2_slot")
+
+[node name="Squares" type="CPUParticles3D" parent="Slots/Slot6"]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+local_coords = false
+mesh = SubResource("QuadMesh_square")
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 1, 0)
+spread = 75.0
+gravity = Vector3(0, -7.5, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 5.0
+damping_min = 1.0
+damping_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.8
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Glyphs" type="CPUParticles3D" parent="Slots/Slot6"]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+randomness = 0.3
+local_coords = false
+mesh = SubResource("QuadMesh_glyph")
+emission_shape = 1
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 65.0
+gravity = Vector3(0, -3.0, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 3.5
+damping_min = 1.5
+damping_max = 3.0
+angle_min = -25.0
+angle_max = 25.0
+scale_amount_min = 0.7
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+anim_offset_min = 0.007
+anim_offset_max = 0.84
+
+[node name="Slot7" type="Node3D" parent="Slots"]
+top_level = true
+script = ExtResource("2_slot")
+
+[node name="Squares" type="CPUParticles3D" parent="Slots/Slot7"]
+cast_shadow = 0
+emitting = false
+amount = 40
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+randomness = 0.4
+local_coords = false
+mesh = SubResource("QuadMesh_square")
+emission_shape = 1
+emission_sphere_radius = 0.16
+direction = Vector3(0, 1, 0)
+spread = 75.0
+gravity = Vector3(0, -7.5, 0)
+initial_velocity_min = 1.2
+initial_velocity_max = 5.0
+damping_min = 1.0
+damping_max = 3.0
+scale_amount_min = 0.6
+scale_amount_max = 1.8
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+
+[node name="Glyphs" type="CPUParticles3D" parent="Slots/Slot7"]
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 1.0
+one_shot = true
+explosiveness = 1.0
+randomness = 0.3
+local_coords = false
+mesh = SubResource("QuadMesh_glyph")
+emission_shape = 1
+emission_sphere_radius = 0.14
+direction = Vector3(0, 1, 0)
+spread = 65.0
+gravity = Vector3(0, -3.0, 0)
+initial_velocity_min = 0.8
+initial_velocity_max = 3.5
+damping_min = 1.5
+damping_max = 3.0
+angle_min = -25.0
+angle_max = 25.0
+scale_amount_min = 0.7
+scale_amount_max = 1.3
+scale_amount_curve = SubResource("Curve_scale")
+color_ramp = SubResource("Gradient_fade")
+anim_offset_min = 0.007
+anim_offset_max = 0.84

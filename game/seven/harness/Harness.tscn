@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/Spanwatch/Fittings.res" id="1_fittings"]
+[ext_resource type="Skin" path="res://assets/models/SeventhHarness/Marine.res" id="2_skin"]
+[ext_resource type="Shader" path="res://game/seven/harness/livery.gdshader" id="3_livery"]
+
+[sub_resource type="ShaderMaterial" id="Hammered"]
+shader = ExtResource("3_livery")
+
+[node name="Harness" type="Node3D"]
+
+[node name="Fittings" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+material_override = SubResource("Hammered")
+mesh = ExtResource("1_fittings")
+skin = ExtResource("2_skin")
+skeleton = NodePath("../..")

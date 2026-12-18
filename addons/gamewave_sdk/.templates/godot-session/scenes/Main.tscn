@@ -1,0 +1,10 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://client/session_root.gd" id="1"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1")
+
+; Game UI lives on its own layer, so a Camera2D or Camera3D the game adds to
+; this scene never moves it. The client script adds the HUD here.
+[node name="HudLayer" type="CanvasLayer" parent="."]

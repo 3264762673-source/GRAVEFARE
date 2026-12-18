@@ -1,0 +1,158 @@
+[gd_resource type="Resource" script_class="WeaponFeels" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://game/feedback/weapon_feels.gd" id="1_set"]
+[ext_resource type="Script" path="res://game/feedback/weapon_feel.gd" id="2_feel"]
+
+[sub_resource type="Resource" id="Resource_axe"]
+script = ExtResource("2_feel")
+weapon_id = &"axe"
+freeze_scale = 0.6
+kick_add = 0.55
+kick_scale = 1.35
+kick_cap = 2.0
+shake_scale = 0.55
+fov_add = 1.1
+contact_roll = 1.6
+burst_refractory = 0.09
+
+[sub_resource type="Resource" id="Resource_laser_axe"]
+script = ExtResource("2_feel")
+weapon_id = &"laser_axe"
+freeze_scale = 0.6
+kick_add = 0.65
+kick_scale = 1.45
+kick_cap = 2.2
+shake_scale = 0.55
+fov_add = 1.3
+contact_roll = 1.9
+burst_refractory = 0.09
+
+[sub_resource type="Resource" id="Resource_kick"]
+script = ExtResource("2_feel")
+weapon_id = &"kick"
+freeze_scale = 0.7
+kick_add = 0.25
+kick_scale = 0.9
+kick_cap = 1.4
+shake_scale = 0.5
+fov_add = 0.5
+contact_roll = 0.6
+burst_refractory = 0.12
+
+[sub_resource type="Resource" id="Resource_glock17"]
+script = ExtResource("2_feel")
+weapon_id = &"glock17"
+freeze_scale = 0.85
+kick_add = 0.42
+kick_scale = 1.25
+kick_cap = 1.1
+shake_scale = 0.8
+fov_add = 0.45
+burst_refractory = 0.04
+
+[sub_resource type="Resource" id="Resource_ak74n"]
+script = ExtResource("2_feel")
+weapon_id = &"ak74n"
+kick_add = 0.18
+kick_scale = 0.9
+kick_cap = 0.8
+shake_scale = 0.65
+fov_add = 0.18
+burst_refractory = 0.045
+
+[sub_resource type="Resource" id="Resource_mp133"]
+script = ExtResource("2_feel")
+weapon_id = &"mp133"
+freeze_scale = 1.15
+kick_add = 0.85
+kick_scale = 1.2
+kick_cap = 2.4
+shake_scale = 1.15
+fov_add = 1.5
+burst_refractory = 0.12
+
+[sub_resource type="Resource" id="Resource_revolver"]
+script = ExtResource("2_feel")
+weapon_id = &"revolver"
+freeze_scale = 1.0
+kick_add = 0.8
+kick_scale = 1.3
+kick_cap = 1.9
+shake_scale = 1.0
+fov_add = 0.9
+contact_roll = 1.0
+burst_refractory = 0.06
+
+[sub_resource type="Resource" id="Resource_dbs"]
+script = ExtResource("2_feel")
+weapon_id = &"dbs"
+freeze_scale = 1.3
+kick_add = 1.3
+kick_scale = 1.4
+kick_cap = 3.0
+shake_scale = 1.4
+fov_add = 2.2
+contact_roll = 1.6
+burst_refractory = 0.14
+
+[sub_resource type="Resource" id="Resource_chaingun"]
+script = ExtResource("2_feel")
+weapon_id = &"chaingun"
+freeze_scale = 0.5
+kick_add = 0.1
+kick_scale = 0.8
+kick_cap = 0.7
+shake_scale = 0.55
+fov_add = 0.12
+burst_refractory = 0.05
+
+[sub_resource type="Resource" id="Resource_plasma"]
+script = ExtResource("2_feel")
+weapon_id = &"plasma"
+freeze_scale = 0.8
+kick_add = 0.25
+kick_scale = 0.9
+kick_cap = 1.0
+shake_scale = 0.7
+fov_add = 0.3
+burst_refractory = 0.05
+
+[sub_resource type="Resource" id="Resource_rail"]
+script = ExtResource("2_feel")
+weapon_id = &"rail"
+freeze_scale = 1.6
+kick_add = 1.4
+kick_scale = 1.5
+kick_cap = 3.0
+shake_scale = 1.5
+fov_add = 2.4
+contact_roll = 2.0
+burst_refractory = 0.2
+
+[sub_resource type="Resource" id="Resource_explosion"]
+script = ExtResource("2_feel")
+weapon_id = &"explosion"
+freeze_scale = 1.2
+kick_add = 0.9
+kick_scale = 1.2
+kick_cap = 2.6
+shake_scale = 1.1
+fov_add = 1.4
+contact_roll = 1.2
+burst_refractory = 0.2
+
+[sub_resource type="Resource" id="Resource_chainsaw"]
+script = ExtResource("2_feel")
+weapon_id = &"chainsaw"
+freeze_scale = 0.3
+kick_add = 0.2
+kick_scale = 0.8
+kick_cap = 0.9
+shake_scale = 0.9
+fov_add = 0.1
+contact_roll = 0.8
+burst_refractory = 0.08
+
+[resource]
+script = ExtResource("1_set")
+profiles = Array[ExtResource("2_feel")]([SubResource("Resource_axe"), SubResource("Resource_laser_axe"), SubResource("Resource_kick"), SubResource("Resource_glock17"), SubResource("Resource_ak74n"), SubResource("Resource_mp133"), SubResource("Resource_revolver"), SubResource("Resource_dbs"), SubResource("Resource_chaingun"), SubResource("Resource_plasma"), SubResource("Resource_rail"), SubResource("Resource_explosion"), SubResource("Resource_chainsaw")])

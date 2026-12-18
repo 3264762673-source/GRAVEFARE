@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "36f9e1b2-386b-5388-899d-4c6a170f4336",
+  "asset_id": "HERO-DAEMON",
+  "output": "/Users/kl/Documents/类似doom/assets/models/HERO-DAEMON/HERO-DAEMON.glb",
+  "base_revision": "ed944fb4-0b6e-40f9-9674-c257caa40989",
+  "input_fingerprint": "2876fc07d876681aaf5b1b5b76a1fe4ddb8aefebca492be6e66b94e02e6db403",
+  "asset_origin": "generated",
+  "state_version": 10,
+  "active_operation": "aac7fa62-b65c-4517-8c2c-718815e0f0a2",
+  "binding_id": "98adabcc-f74b-4ec4-a3e0-0113eff4a0b1"
+}

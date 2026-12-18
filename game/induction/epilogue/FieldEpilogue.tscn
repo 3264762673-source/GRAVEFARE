@@ -1,0 +1,217 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/epilogue/field_epilogue.gd" id="1_report"]
+[ext_resource type="Script" path="res://game/induction/order_seal.gd" id="2_clock"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="3_serif"]
+[ext_resource type="PackedScene" path="res://game/induction/epilogue/Stat.tscn" id="4_stat"]
+
+[ext_resource type="PackedScene" path="res://audio/seven_morning/Morning.tscn" id="seven_coda"]
+[ext_resource type="PackedScene" path="res://game/seven/arrival/Commute.tscn" id="7_guest"]
+
+[ext_resource type="Shader" path="res://game/seven/arrival/distance.gdshader" id="8_light"]
+[ext_resource type="Texture2D" path="res://assets/client/seven/storm.png" id="9_storm"]
+[ext_resource type="Texture2D" path="res://assets/client/seven/dawn.png" id="10_dawn"]
+
+[ext_resource type="Shader" path="res://game/induction/epilogue/fare_stamp.gdshader" id="fare"]
+
+[sub_resource type="ShaderMaterial" id="Fare"]
+resource_local_to_scene = true
+shader = ExtResource("fare")
+
+[sub_resource type="ShaderMaterial" id="Journey"]
+resource_local_to_scene = true
+shader = ExtResource("8_light")
+shader_parameter/quay = ExtResource("9_storm")
+
+[sub_resource type="FontVariation" id="Heading"]
+base_font = ExtResource("3_serif")
+variation_opentype = {2003265652: 900}
+spacing_glyph = 3
+
+[sub_resource type="Gradient" id="Backdrop"]
+offsets = PackedFloat32Array(0, 0.43, 0.77, 1)
+colors = PackedColorArray(0.09, 0.16, 0.22, 0.92, 0.025, 0.048, 0.068, 0.78, 0.011, 0.014, 0.02, 0.89, 0.009, 0.012, 0.017, 0.98)
+
+[sub_resource type="GradientTexture2D" id="Wash"]
+gradient = SubResource("Backdrop")
+width = 384
+height = 256
+fill = 1
+fill_from = Vector2(0.76, 0.477)
+fill_to = Vector2(1.195, 0.477)
+
+[node name="FieldEpilogue" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_report")
+storm = ExtResource("9_storm")
+dawn = ExtResource("10_dawn")
+
+[node name="Backdrop" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("Wash")
+expand_mode = 1
+
+[node name="Sky" type="ColorRect" parent="."]
+material = SubResource("Journey")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Seal" type="Control" parent="."]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 720.0
+mouse_filter = 2
+script = ExtResource("2_clock")
+title_x = 0.76
+radius_ratio = 0.196
+
+[node name="Morning" parent="." instance=ExtResource("seven_coda")]
+
+[node name="Passenger" parent="." instance=ExtResource("7_guest")]
+
+[node name="Safe" type="MarginContainer" parent="."]
+oversampling_with_scale = 2
+layout_mode = 1
+anchor_bottom = 1.0
+offset_left = 96.0
+offset_right = 700.0
+mouse_filter = 2
+
+[node name="Report" type="VBoxContainer" parent="Safe"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 18
+
+[node name="Header" type="VBoxContainer" parent="Safe/Report"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Brow" type="HBoxContainer" parent="Safe/Report/Header"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Mission" type="Label" parent="Safe/Report/Header/Brow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.995, 0.709, 0.338, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="Progress" type="Label" parent="Safe/Report/Header/Brow"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.762, 0.694, 0.602, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="Stroke" type="ColorRect" parent="Safe/Report/Header"]
+custom_minimum_size = Vector2(118, 5)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.825, 0.234, 0.093, 1)
+
+[node name="Title" type="Label" parent="Safe/Report/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.942, 0.807, 1)
+theme_override_fonts/font = SubResource("Heading")
+theme_override_font_sizes/font_size = 70
+
+[node name="Ticket" type="ColorRect" parent="Safe/Report/Header/Title"]
+unique_name_in_owner = true
+material = SubResource("Fare")
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -168.0
+offset_top = -46.0
+offset_bottom = 46.0
+pivot_offset = Vector2(168, 46)
+mouse_filter = 2
+
+[node name="Rule" type="ColorRect" parent="Safe/Report"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.831, 0.614, 0.372, 0.56)
+
+[node name="Stats" type="GridContainer" parent="Safe/Report"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 15
+columns = 3
+
+[node name="Time" parent="Safe/Report/Stats" instance=ExtResource("4_stat")]
+layout_mode = 2
+
+[node name="Kills" parent="Safe/Report/Stats" instance=ExtResource("4_stat")]
+layout_mode = 2
+
+[node name="Melee" parent="Safe/Report/Stats" instance=ExtResource("4_stat")]
+layout_mode = 2
+
+[node name="Damage" parent="Safe/Report/Stats" instance=ExtResource("4_stat")]
+layout_mode = 2
+
+[node name="Armor" parent="Safe/Report/Stats" instance=ExtResource("4_stat")]
+layout_mode = 2
+
+[node name="Peak" parent="Safe/Report/Stats" instance=ExtResource("4_stat")]
+layout_mode = 2
+
+[node name="Extras" type="Label" parent="Safe/Report"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.79, 0.508, 1)
+theme_override_font_sizes/font_size = 23
+
+[node name="Divider" type="ColorRect" parent="Safe/Report"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.831, 0.614, 0.372, 0.35)
+
+[node name="Actions" type="HBoxContainer" parent="Safe/Report"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Next" type="Button" parent="Safe/Report/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_right = NodePath("../Retry")
+theme_override_font_sizes/font_size = 25
+
+[node name="Retry" type="Button" parent="Safe/Report/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../Next")
+focus_neighbor_right = NodePath("../Menu")
+theme_override_font_sizes/font_size = 25
+
+[node name="Menu" type="Button" parent="Safe/Report/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_neighbor_left = NodePath("../Retry")
+theme_override_font_sizes/font_size = 25

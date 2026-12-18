@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ENM-KEYBOARD/ENM-KEYBOARD.tscn" id="1_base"]
+[ext_resource type="Texture2D" path="res://assets/models/ENM-KEYBOARD/enm_keyboard_c1_baseColor.png" id="2_c1"]
+[ext_resource type="Texture2D" path="res://assets/models/ENM-KEYBOARD/screen_crack.png" id="3_screen"]
+
+[sub_resource type="StandardMaterial3D" id="BodyC1"]
+resource_name = "BodyC1"
+albedo_texture = ExtResource("2_c1")
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="ScreenC1"]
+resource_name = "ScreenC1"
+albedo_color = Color(0.6, 1, 1, 1)
+albedo_texture = ExtResource("3_screen")
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.1, 0.55, 0.65, 1)
+emission_energy_multiplier = 0.6
+emission_texture = ExtResource("3_screen")
+texture_filter = 0
+
+[node name="KeyboardWarriorC1" instance=ExtResource("1_base")]
+
+[node name="char1" parent="Model/Armature/Skeleton3D"]
+surface_material_override/0 = SubResource("BodyC1")
+
+[node name="Screen" parent="Model/Armature/Skeleton3D/HeadAttach/ScreenAnchor"]
+surface_material_override/0 = SubResource("ScreenC1")

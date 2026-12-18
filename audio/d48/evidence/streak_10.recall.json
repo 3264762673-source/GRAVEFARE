@@ -1,0 +1,121 @@
+{
+  "request": {
+    "limit": 2,
+    "keywords": [
+      "kill",
+      "confirm",
+      "metallic"
+    ],
+    "usage": [
+      "success"
+    ],
+    "playback": "one_shot",
+    "duration_max": 0.9,
+    "quality_min": 2
+  },
+  "response": {
+    "code": 0,
+    "data": {
+      "items": [
+        {
+          "audio_id": "audio_3929056825e5c53a0375efd4e5574b1b0406482a60aeba504fa6175561b24b1b",
+          "provider": "audio_library",
+          "source_audio_id": 644946,
+          "name": "Quiz Gameshow Correct Ping 03.mp3",
+          "description": "High-pitched synthetic bell chime with a bright ringing decay",
+          "author": "craigscottuk",
+          "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "license_code": "CC0-1.0",
+          "file": "644946_quiz_gameshow_correct_ping_03.mp3",
+          "original_file": "644946_Quiz Gameshow Correct Ping 03.mp3",
+          "url": "https://static-oss.neon-arcade.ai/playwave/audio/644946_quiz_gameshow_correct_ping_03.mp3",
+          "format": "mp3",
+          "duration": 0.406,
+          "leading_silence": 0,
+          "trailing_silence": 0.015,
+          "effective_duration": 0.391,
+          "playback": "one_shot",
+          "loop_verified": null,
+          "single_sfx": true,
+          "usage": [
+            "collect",
+            "success"
+          ],
+          "tags": [
+            "bell",
+            "chime",
+            "ding",
+            "electronic",
+            "high-pitched",
+            "melodic",
+            "metallic",
+            "ping",
+            "ringing",
+            "synthesizer",
+            "tone"
+          ],
+          "quality_score": 5,
+          "quality_issues": [],
+          "match_score": 4,
+          "matched_keywords": [
+            "metallic"
+          ],
+          "matched_tags": [
+            "metallic"
+          ]
+        },
+        {
+          "audio_id": "audio_51be06d4dab52b2525de2df75966105c409f65a3051e2355fa25e46f71e217cd",
+          "provider": "audio_library",
+          "source_audio_id": 644958,
+          "name": "Quiz Gameshow Correct Ping 13..mp3",
+          "description": "Bright, high-pitched two-tone ascending synthesizer chime with a clean acoustic decay",
+          "author": "craigscottuk",
+          "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "license_code": "CC0-1.0",
+          "file": "644958_quiz_gameshow_correct_ping_13.mp3",
+          "original_file": "644958_Quiz Gameshow Correct Ping 13..mp3",
+          "url": "https://static-oss.neon-arcade.ai/playwave/audio/644958_quiz_gameshow_correct_ping_13.mp3",
+          "format": "mp3",
+          "duration": 0.573,
+          "leading_silence": 0,
+          "trailing_silence": 0.01,
+          "effective_duration": 0.563,
+          "playback": "one_shot",
+          "loop_verified": null,
+          "single_sfx": true,
+          "usage": [
+            "collect",
+            "success"
+          ],
+          "tags": [
+            "ascending",
+            "bell",
+            "bright",
+            "chime",
+            "ding",
+            "fm synthesis",
+            "high-pitched",
+            "metallic",
+            "ping",
+            "synth",
+            "synthesizer"
+          ],
+          "quality_score": 5,
+          "quality_issues": [],
+          "match_score": 4,
+          "matched_keywords": [
+            "metallic"
+          ],
+          "matched_tags": [
+            "metallic"
+          ]
+        }
+      ]
+    },
+    "message": "ok"
+  },
+  "ok": true,
+  "status": "recalled",
+  "asset_id": "streak_10"
+}

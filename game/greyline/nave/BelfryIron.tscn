@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/BellRelay.tres" id="relay"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/BellRegister.tres" id="register"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/BellGovernors.tres" id="governors"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/fittings/BellEnamel.tres" id="enamel"]
+
+[sub_resource type="MultiMesh" id="Registers"]
+transform_format = 1
+instance_count = 4
+mesh = ExtResource("register")
+buffer = PackedFloat32Array(1, 0, 0, 4.5, 0, 1, 0, 0, 0, 0, 1, 12, 1, 0, 0, 13.5, 0, 1, 0, 0, 0, 0, 1, 12, 1, 0, 0, 16.5, 0, 1, 0, 0, 0, 0, 1, 24, -1, 0, 0, 16.5, 0, 1, 0, 0, 0, 0, -1, 27)
+
+[sub_resource type="MultiMesh" id="Governors"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("governors")
+buffer = PackedFloat32Array(1, 0, 0, 7.5, 0, 1, 0, 0, 0, 0, 1, 12, 1, 0, 0, 10.5, 0, 1, 0, 0, 0, 0, 1, 12)
+
+[node name="BelfryIron" type="Node3D"]
+
+[node name="RelayBase" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(30, 0.06, 10)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("relay")
+material_override = ExtResource("enamel")
+
+[node name="Registers" type="MultiMeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 28.0
+multimesh = SubResource("Registers")
+material_override = ExtResource("enamel")
+
+[node name="Governors" type="MultiMeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 31.0
+multimesh = SubResource("Governors")
+material_override = ExtResource("enamel")

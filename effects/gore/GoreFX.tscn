@@ -1,0 +1,1758 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/gore/gore_fx.gd" id="1_g8py7"]
+[ext_resource type="Resource" path="res://effects/gore/presets/t1_mist.tres" id="2_xlu0q"]
+[ext_resource type="Resource" path="res://effects/gore/presets/t1_drops.tres" id="3_8q7no"]
+[ext_resource type="Resource" path="res://effects/gore/presets/t2_mist.tres" id="4_2eulr"]
+[ext_resource type="Resource" path="res://effects/gore/presets/t2_exit.tres" id="5_3l70g"]
+[ext_resource type="Resource" path="res://effects/gore/presets/t2_spurt.tres" id="6_05pbg"]
+[ext_resource type="Resource" path="res://effects/gore/presets/t3_spray.tres" id="7_yacyf"]
+[ext_resource type="Resource" path="res://effects/gore/presets/t3_mist.tres" id="8_a0ha4"]
+[ext_resource type="Resource" path="res://effects/gore/presets/t4_mist.tres" id="9_1hm0c"]
+[ext_resource type="Resource" path="res://effects/gore/presets/t4_chunks.tres" id="10_kigaa"]
+[ext_resource type="Resource" path="res://effects/gore/presets/t4_limb.tres" id="11_qjvy2"]
+[ext_resource type="Resource" path="res://effects/gore/presets/t4_glitch.tres" id="12_do1tx"]
+[ext_resource type="Script" path="res://effects/gore/gore_palette.gd" id="13_s8mik"]
+[ext_resource type="Resource" path="res://effects/gore/palettes/chapter1.tres" id="14_g0jey"]
+[ext_resource type="Resource" path="res://effects/gore/palettes/chapter2.tres" id="15_cymt6"]
+[ext_resource type="Resource" path="res://effects/gore/palettes/chapter3.tres" id="19_fxt05c3"]
+[ext_resource type="Resource" path="res://effects/gore/palettes/chapter4.tres" id="20_fxt05c4"]
+[ext_resource type="Resource" path="res://effects/gore/gib_set.tres" id="16_rct1s"]
+[ext_resource type="Material" path="res://effects/gore/materials/gore_gib.tres" id="17_cbowk"]
+[ext_resource type="BoxMesh" path="res://effects/gore/meshes/particle_cube.tres" id="18_d23q4"]
+[ext_resource type="BoxMesh" path="res://effects/gore/meshes/particle_streak.tres" id="19_7t7n5"]
+[ext_resource type="BoxMesh" path="res://effects/gore/meshes/particle_chip.tres" id="20_50lr4"]
+[ext_resource type="Material" path="res://effects/gore/materials/gore_particle.tres" id="21_2syy1"]
+[ext_resource type="PackedScene" path="res://effects/gore/BloodEmitter.tscn" id="22_c7bn0"]
+[ext_resource type="Script" path="res://effects/gore/blood_emitter.gd" id="23_3hr5g"]
+[ext_resource type="PackedScene" path="res://effects/gore/Gib.tscn" id="24_wvy5f"]
+[ext_resource type="Script" path="res://effects/gore/gib_body.gd" id="25_1l6hc"]
+[ext_resource type="PackedScene" path="res://effects/gore/BloodArc.tscn" id="26_hss7i"]
+[ext_resource type="Material" path="res://effects/gore/materials/blood_arc.tres" id="27_sjw7a"]
+[ext_resource type="ArrayMesh" path="res://effects/gore/meshes/blood_arc.res" id="28_41a5m"]
+[ext_resource type="Script" path="res://effects/gore/blood_arc.gd" id="29_v2dvt"]
+[ext_resource type="Material" path="res://effects/gore/materials/blood_decal.tres" id="30_1vih2"]
+[ext_resource type="PlaneMesh" path="res://effects/gore/meshes/decal_quad.tres" id="31_43p1n"]
+[ext_resource type="Script" path="res://effects/gore/blood_decals.gd" id="32_6o221"]
+[ext_resource type="Script" path="res://effects/gore/screen_splash.gd" id="33_ka7jr"]
+[ext_resource type="Material" path="res://effects/gore/materials/screen_blood.tres" id="34_xqg0w"]
+[ext_resource type="Texture2D" path="res://effects/gore/textures/screen_splash_0.png" id="35_8arp3"]
+[ext_resource type="Texture2D" path="res://effects/gore/textures/screen_splash_1.png" id="36_or4qp"]
+[ext_resource type="Texture2D" path="res://effects/gore/textures/screen_splash_2.png" id="37_052dx"]
+[ext_resource type="Texture2D" path="res://effects/gore/textures/screen_splash_3.png" id="38_38hn5"]
+[ext_resource type="Resource" path="res://effects/gore/presets/t3_cloud.tres" id="39_fxt_cloud"]
+[ext_resource type="QuadMesh" path="res://effects/gore/meshes/particle_confetti.tres" id="40_fxt_conf"]
+[ext_resource type="Material" path="res://effects/gore/materials/blood_confetti.tres" id="41_fxt_confmat"]
+[ext_resource type="PackedScene" path="res://effects/gore/HitStar.tscn" id="42_fxt_star"]
+[ext_resource type="QuadMesh" path="res://effects/d54/meshes/gore_chunk_quad.tres" id="43_d54_chunk"]
+[ext_resource type="QuadMesh" path="res://effects/d54/meshes/gore_drop_quad.tres" id="44_d54_drop"]
+[ext_resource type="QuadMesh" path="res://effects/d54/meshes/gore_mist_quad.tres" id="45_d54_mist"]
+[ext_resource type="QuadMesh" path="res://effects/d54/meshes/gore_splash_quad.tres" id="46_d54_splash"]
+[ext_resource type="Material" path="res://effects/d54/materials/blood_decal.tres" id="47_d54_decal"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_gib"]
+friction = 0.85
+bounce = 0.12
+
+[sub_resource type="MultiMesh" id="MultiMesh_rm6ng"]
+transform_format = 1
+use_custom_data = true
+mesh = ExtResource("31_43p1n")
+
+[node name="GoreFX" type="Node3D" unique_id=1577181819]
+script = ExtResource("1_g8py7")
+mist_t1 = ExtResource("2_xlu0q")
+drops_t1 = ExtResource("3_8q7no")
+mist_t2 = ExtResource("4_2eulr")
+exit_spray_t2 = ExtResource("5_3l70g")
+wound_spurt_t2 = ExtResource("6_05pbg")
+kill_spray_t3 = ExtResource("7_yacyf")
+kill_mist_t3 = ExtResource("8_a0ha4")
+burst_mist_t4 = ExtResource("9_1hm0c")
+burst_chunks_t4 = ExtResource("10_kigaa")
+limb_spurt_t4 = ExtResource("11_qjvy2")
+glitch_bits_t4 = ExtResource("12_do1tx")
+chapter_palettes = Array[ExtResource("13_s8mik")]([ExtResource("14_g0jey"), ExtResource("15_cymt6"), ExtResource("19_fxt05c3"), ExtResource("20_fxt05c4")])
+gib_set = ExtResource("16_rct1s")
+gib_material = ExtResource("17_cbowk")
+particle_meshes = Array[Mesh]([ExtResource("18_d23q4"), ExtResource("19_7t7n5"), ExtResource("20_50lr4"), ExtResource("40_fxt_conf")])
+particle_material = ExtResource("21_2syy1")
+confetti_material = ExtResource("41_fxt_confmat")
+kill_cloud_t3 = ExtResource("39_fxt_cloud")
+d54_particle_meshes = Array[Mesh]([ExtResource("43_d54_chunk"), ExtResource("44_d54_drop"), ExtResource("43_d54_chunk"), ExtResource("45_d54_mist")])
+d54_chunk_mesh = ExtResource("46_d54_splash")
+d54_decal_material = ExtResource("47_d54_decal")
+
+[node name="Emitters" type="Node3D" parent="." unique_id=1624679187]
+
+[node name="Emitter00" type="CPUParticles3D" parent="Emitters" unique_id=1504457389 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter01" type="CPUParticles3D" parent="Emitters" unique_id=1876101537 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter02" type="CPUParticles3D" parent="Emitters" unique_id=77745910 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter03" type="CPUParticles3D" parent="Emitters" unique_id=1621222138 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter04" type="CPUParticles3D" parent="Emitters" unique_id=594117356 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter05" type="CPUParticles3D" parent="Emitters" unique_id=1103854716 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter06" type="CPUParticles3D" parent="Emitters" unique_id=1625648703 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter07" type="CPUParticles3D" parent="Emitters" unique_id=568897136 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter08" type="CPUParticles3D" parent="Emitters" unique_id=948697256 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter09" type="CPUParticles3D" parent="Emitters" unique_id=100941879 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter10" type="CPUParticles3D" parent="Emitters" unique_id=1176142536 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter11" type="CPUParticles3D" parent="Emitters" unique_id=1482399835 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter12" type="CPUParticles3D" parent="Emitters" unique_id=302004656 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter13" type="CPUParticles3D" parent="Emitters" unique_id=1539928117 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter14" type="CPUParticles3D" parent="Emitters" unique_id=1720409223 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter15" type="CPUParticles3D" parent="Emitters" unique_id=1648054324 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter16" type="CPUParticles3D" parent="Emitters" unique_id=1538595554 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter17" type="CPUParticles3D" parent="Emitters" unique_id=556267501 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter18" type="CPUParticles3D" parent="Emitters" unique_id=801103935 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter19" type="CPUParticles3D" parent="Emitters" unique_id=1034908235 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter20" type="CPUParticles3D" parent="Emitters" unique_id=2045076490 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter21" type="CPUParticles3D" parent="Emitters" unique_id=346561394 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter22" type="CPUParticles3D" parent="Emitters" unique_id=691409501 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter23" type="CPUParticles3D" parent="Emitters" unique_id=1666548714 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter24" type="CPUParticles3D" parent="Emitters" unique_id=2004573525 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter25" type="CPUParticles3D" parent="Emitters" unique_id=128530066 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter26" type="CPUParticles3D" parent="Emitters" unique_id=1468201746 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter27" type="CPUParticles3D" parent="Emitters" unique_id=668485806 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter28" type="CPUParticles3D" parent="Emitters" unique_id=1197070315 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter29" type="CPUParticles3D" parent="Emitters" unique_id=1124320480 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter30" type="CPUParticles3D" parent="Emitters" unique_id=1895042546 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Emitter31" type="CPUParticles3D" parent="Emitters" unique_id=1590734904 instance=ExtResource("22_c7bn0")]
+visible = false
+material_override = ExtResource("21_2syy1")
+cast_shadow = 0
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+mesh = ExtResource("18_d23q4")
+direction = Vector3(0, 0, -1)
+script = ExtResource("23_3hr5g")
+
+[node name="Gibs" type="Node3D" parent="." unique_id=163050569]
+
+[node name="Gib00" type="RigidBody3D" parent="Gibs" unique_id=2058259658 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -500, 0)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib01" type="RigidBody3D" parent="Gibs" unique_id=267379441 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -500, 0)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib02" type="RigidBody3D" parent="Gibs" unique_id=102954661 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -500, 0)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib03" type="RigidBody3D" parent="Gibs" unique_id=1109482026 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -500, 0)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib04" type="RigidBody3D" parent="Gibs" unique_id=925817812 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -500, 0)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib05" type="RigidBody3D" parent="Gibs" unique_id=639646014 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -500, 0)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib06" type="RigidBody3D" parent="Gibs" unique_id=1880935393 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -500, 0)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib07" type="RigidBody3D" parent="Gibs" unique_id=1916576438 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -500, 0)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib08" type="RigidBody3D" parent="Gibs" unique_id=1854591038 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -500, 0)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib09" type="RigidBody3D" parent="Gibs" unique_id=419826617 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, -500, 0)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib10" type="RigidBody3D" parent="Gibs" unique_id=1557899925 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -500, 0)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib11" type="RigidBody3D" parent="Gibs" unique_id=351830538 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -500, 0)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib12" type="RigidBody3D" parent="Gibs" unique_id=434153897 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -500, 0.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib13" type="RigidBody3D" parent="Gibs" unique_id=86832362 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -500, 0.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib14" type="RigidBody3D" parent="Gibs" unique_id=200690375 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -500, 0.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib15" type="RigidBody3D" parent="Gibs" unique_id=460031827 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -500, 0.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib16" type="RigidBody3D" parent="Gibs" unique_id=1942449420 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -500, 0.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib17" type="RigidBody3D" parent="Gibs" unique_id=1374071520 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -500, 0.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib18" type="RigidBody3D" parent="Gibs" unique_id=2012602327 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -500, 0.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib19" type="RigidBody3D" parent="Gibs" unique_id=400289954 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -500, 0.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib20" type="RigidBody3D" parent="Gibs" unique_id=79237019 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -500, 0.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib21" type="RigidBody3D" parent="Gibs" unique_id=220765663 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, -500, 0.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib22" type="RigidBody3D" parent="Gibs" unique_id=1884718468 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -500, 0.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib23" type="RigidBody3D" parent="Gibs" unique_id=338503311 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -500, 0.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib24" type="RigidBody3D" parent="Gibs" unique_id=955957445 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -500, 1)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib25" type="RigidBody3D" parent="Gibs" unique_id=839634991 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -500, 1)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib26" type="RigidBody3D" parent="Gibs" unique_id=379218423 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -500, 1)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib27" type="RigidBody3D" parent="Gibs" unique_id=1286684746 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -500, 1)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib28" type="RigidBody3D" parent="Gibs" unique_id=688247462 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -500, 1)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib29" type="RigidBody3D" parent="Gibs" unique_id=850141926 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -500, 1)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib30" type="RigidBody3D" parent="Gibs" unique_id=1661029886 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -500, 1)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib31" type="RigidBody3D" parent="Gibs" unique_id=521277999 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -500, 1)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib32" type="RigidBody3D" parent="Gibs" unique_id=945764843 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -500, 1)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib33" type="RigidBody3D" parent="Gibs" unique_id=995953667 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, -500, 1)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib34" type="RigidBody3D" parent="Gibs" unique_id=1479553506 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -500, 1)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib35" type="RigidBody3D" parent="Gibs" unique_id=1503311361 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -500, 1)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib36" type="RigidBody3D" parent="Gibs" unique_id=349756534 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -500, 1.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib37" type="RigidBody3D" parent="Gibs" unique_id=1641320307 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -500, 1.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib38" type="RigidBody3D" parent="Gibs" unique_id=1600559699 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -500, 1.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib39" type="RigidBody3D" parent="Gibs" unique_id=1804380792 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -500, 1.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib40" type="RigidBody3D" parent="Gibs" unique_id=15011835 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -500, 1.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib41" type="RigidBody3D" parent="Gibs" unique_id=1494751327 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -500, 1.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib42" type="RigidBody3D" parent="Gibs" unique_id=1370874412 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -500, 1.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib43" type="RigidBody3D" parent="Gibs" unique_id=1717828825 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -500, 1.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib44" type="RigidBody3D" parent="Gibs" unique_id=34973933 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -500, 1.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib45" type="RigidBody3D" parent="Gibs" unique_id=991718208 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, -500, 1.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib46" type="RigidBody3D" parent="Gibs" unique_id=241437762 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -500, 1.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib47" type="RigidBody3D" parent="Gibs" unique_id=625738890 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -500, 1.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib48" type="RigidBody3D" parent="Gibs" unique_id=876355630 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -500, 2)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib49" type="RigidBody3D" parent="Gibs" unique_id=110685116 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -500, 2)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib50" type="RigidBody3D" parent="Gibs" unique_id=292770455 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -500, 2)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib51" type="RigidBody3D" parent="Gibs" unique_id=662518251 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -500, 2)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib52" type="RigidBody3D" parent="Gibs" unique_id=388512990 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -500, 2)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib53" type="RigidBody3D" parent="Gibs" unique_id=396363616 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -500, 2)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib54" type="RigidBody3D" parent="Gibs" unique_id=1586733904 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -500, 2)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib55" type="RigidBody3D" parent="Gibs" unique_id=1770169086 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -500, 2)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib56" type="RigidBody3D" parent="Gibs" unique_id=1817756518 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -500, 2)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib57" type="RigidBody3D" parent="Gibs" unique_id=843277498 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, -500, 2)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib58" type="RigidBody3D" parent="Gibs" unique_id=984429541 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -500, 2)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib59" type="RigidBody3D" parent="Gibs" unique_id=1395773269 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -500, 2)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib60" type="RigidBody3D" parent="Gibs" unique_id=97038160 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -500, 2.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib61" type="RigidBody3D" parent="Gibs" unique_id=1393144059 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -500, 2.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib62" type="RigidBody3D" parent="Gibs" unique_id=892792725 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -500, 2.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib63" type="RigidBody3D" parent="Gibs" unique_id=503834776 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -500, 2.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib64" type="RigidBody3D" parent="Gibs" unique_id=1840546761 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -500, 2.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib65" type="RigidBody3D" parent="Gibs" unique_id=1982510824 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -500, 2.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib66" type="RigidBody3D" parent="Gibs" unique_id=1771946488 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -500, 2.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib67" type="RigidBody3D" parent="Gibs" unique_id=1268130680 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -500, 2.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib68" type="RigidBody3D" parent="Gibs" unique_id=383058028 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -500, 2.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib69" type="RigidBody3D" parent="Gibs" unique_id=572512118 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, -500, 2.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib70" type="RigidBody3D" parent="Gibs" unique_id=81022457 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -500, 2.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib71" type="RigidBody3D" parent="Gibs" unique_id=95129418 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -500, 2.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib72" type="RigidBody3D" parent="Gibs" unique_id=404039810 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -500, 3)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib73" type="RigidBody3D" parent="Gibs" unique_id=585784020 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -500, 3)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib74" type="RigidBody3D" parent="Gibs" unique_id=346957576 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -500, 3)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib75" type="RigidBody3D" parent="Gibs" unique_id=1458932116 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -500, 3)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib76" type="RigidBody3D" parent="Gibs" unique_id=340203811 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -500, 3)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib77" type="RigidBody3D" parent="Gibs" unique_id=1158831688 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -500, 3)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib78" type="RigidBody3D" parent="Gibs" unique_id=1994463574 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -500, 3)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib79" type="RigidBody3D" parent="Gibs" unique_id=355757569 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -500, 3)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib80" type="RigidBody3D" parent="Gibs" unique_id=1712980028 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -500, 3)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib81" type="RigidBody3D" parent="Gibs" unique_id=1813376098 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, -500, 3)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib82" type="RigidBody3D" parent="Gibs" unique_id=2029008463 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -500, 3)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib83" type="RigidBody3D" parent="Gibs" unique_id=1469576785 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -500, 3)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib84" type="RigidBody3D" parent="Gibs" unique_id=673663653 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -500, 3.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib85" type="RigidBody3D" parent="Gibs" unique_id=1524824703 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -500, 3.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib86" type="RigidBody3D" parent="Gibs" unique_id=1572966404 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, -500, 3.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib87" type="RigidBody3D" parent="Gibs" unique_id=939875180 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, -500, 3.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib88" type="RigidBody3D" parent="Gibs" unique_id=1689026709 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, -500, 3.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib89" type="RigidBody3D" parent="Gibs" unique_id=1624045020 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, -500, 3.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib90" type="RigidBody3D" parent="Gibs" unique_id=1338183543 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -500, 3.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib91" type="RigidBody3D" parent="Gibs" unique_id=1136447674 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, -500, 3.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib92" type="RigidBody3D" parent="Gibs" unique_id=302096638 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, -500, 3.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib93" type="RigidBody3D" parent="Gibs" unique_id=4857677 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, -500, 3.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib94" type="RigidBody3D" parent="Gibs" unique_id=109000208 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, -500, 3.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Gib95" type="RigidBody3D" parent="Gibs" unique_id=204413435 instance=ExtResource("24_wvy5f")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, -500, 3.5)
+collision_layer = 32
+mass = 1.5
+physics_material_override = SubResource("PhysicsMaterial_gib")
+continuous_cd = true
+contact_monitor = true
+max_contacts_reported = 1
+linear_damp = 0.05
+angular_damp = 0.6
+script = ExtResource("25_1l6hc")
+
+[node name="Arcs" type="Node3D" parent="." unique_id=276899328]
+
+[node name="Arc0" type="MeshInstance3D" parent="Arcs" unique_id=2098513069 instance=ExtResource("26_hss7i")]
+visible = false
+material_override = ExtResource("27_sjw7a")
+cast_shadow = 0
+mesh = ExtResource("28_41a5m")
+script = ExtResource("29_v2dvt")
+
+[node name="Arc1" type="MeshInstance3D" parent="Arcs" unique_id=190485201 instance=ExtResource("26_hss7i")]
+visible = false
+material_override = ExtResource("27_sjw7a")
+cast_shadow = 0
+mesh = ExtResource("28_41a5m")
+script = ExtResource("29_v2dvt")
+
+[node name="Arc2" type="MeshInstance3D" parent="Arcs" unique_id=1813246151 instance=ExtResource("26_hss7i")]
+visible = false
+material_override = ExtResource("27_sjw7a")
+cast_shadow = 0
+mesh = ExtResource("28_41a5m")
+script = ExtResource("29_v2dvt")
+
+[node name="Arc3" type="MeshInstance3D" parent="Arcs" unique_id=219990157 instance=ExtResource("26_hss7i")]
+visible = false
+material_override = ExtResource("27_sjw7a")
+cast_shadow = 0
+mesh = ExtResource("28_41a5m")
+script = ExtResource("29_v2dvt")
+
+[node name="Stars" type="Node3D" parent="." unique_id=730118001]
+
+[node name="Star00" parent="Stars" unique_id=730118010 instance=ExtResource("42_fxt_star")]
+
+[node name="Star01" parent="Stars" unique_id=730118011 instance=ExtResource("42_fxt_star")]
+
+[node name="Star02" parent="Stars" unique_id=730118012 instance=ExtResource("42_fxt_star")]
+
+[node name="Star03" parent="Stars" unique_id=730118013 instance=ExtResource("42_fxt_star")]
+
+[node name="Star04" parent="Stars" unique_id=730118014 instance=ExtResource("42_fxt_star")]
+
+[node name="Star05" parent="Stars" unique_id=730118015 instance=ExtResource("42_fxt_star")]
+
+[node name="Star06" parent="Stars" unique_id=730118016 instance=ExtResource("42_fxt_star")]
+
+[node name="Star07" parent="Stars" unique_id=730118017 instance=ExtResource("42_fxt_star")]
+
+[node name="Star08" parent="Stars" unique_id=730118018 instance=ExtResource("42_fxt_star")]
+
+[node name="Star09" parent="Stars" unique_id=730118019 instance=ExtResource("42_fxt_star")]
+
+[node name="Decals" type="MultiMeshInstance3D" parent="." unique_id=618859945]
+material_override = ExtResource("30_1vih2")
+cast_shadow = 0
+multimesh = SubResource("MultiMesh_rm6ng")
+script = ExtResource("32_6o221")
+
+[node name="ScreenSplash" type="CanvasLayer" parent="." unique_id=96185839]
+layer = 2
+script = ExtResource("33_ka7jr")
+
+[node name="Splash0" type="TextureRect" parent="ScreenSplash" unique_id=574383824]
+visible = false
+texture_filter = 1
+material = ExtResource("34_xqg0w")
+offset_right = 300.0
+offset_bottom = 300.0
+mouse_filter = 2
+texture = ExtResource("35_8arp3")
+expand_mode = 1
+
+[node name="Splash1" type="TextureRect" parent="ScreenSplash" unique_id=1963802218]
+visible = false
+texture_filter = 1
+material = ExtResource("34_xqg0w")
+offset_right = 300.0
+offset_bottom = 300.0
+mouse_filter = 2
+texture = ExtResource("36_or4qp")
+expand_mode = 1
+
+[node name="Splash2" type="TextureRect" parent="ScreenSplash" unique_id=1335835469]
+visible = false
+texture_filter = 1
+material = ExtResource("34_xqg0w")
+offset_right = 300.0
+offset_bottom = 300.0
+mouse_filter = 2
+texture = ExtResource("37_052dx")
+expand_mode = 1
+
+[node name="Splash3" type="TextureRect" parent="ScreenSplash" unique_id=504210174]
+visible = false
+texture_filter = 1
+material = ExtResource("34_xqg0w")
+offset_right = 300.0
+offset_bottom = 300.0
+mouse_filter = 2
+texture = ExtResource("38_38hn5")
+expand_mode = 1

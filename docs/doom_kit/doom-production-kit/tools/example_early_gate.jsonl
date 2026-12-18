@@ -1,0 +1,3 @@
+{"event":"start","run":"bell-01","nodes":["east","west"],"ammo":4}
+{"event":"activate","run":"bell-01","node":"east"}
+{"event":"gate_open","run":"bell-01"}

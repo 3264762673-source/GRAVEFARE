@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/PROP-LIKE-STATUE/PROP-LIKE-STATUE.tscn" id="1_statue"]
+[ext_resource type="PackedScene" path="res://assets/models/PROP-NEON-SIGNS/PROP-NEON-SIGNS.tscn" id="2_sign"]
+
+[node name="LikeStatue" type="Node3D"]
+
+[node name="Statue" parent="." instance=ExtResource("1_statue")]
+
+[node name="Sign" parent="." instance=ExtResource("2_sign")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0.535)

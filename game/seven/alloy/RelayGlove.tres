@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/seven/alloy/liner.gdshader" id="1_glove"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1_glove")
+shader_parameter/alloy_region = 0
+shader_parameter/relay_window = true
+shader_parameter/vertex_paint = true

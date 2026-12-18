@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/seven_signal/answer.gd" id="1_script"]
+[ext_resource type="ArrayMesh" path="res://effects/seven_signal/Shutters.res" id="2_metal"]
+[ext_resource type="Shader" path="res://effects/seven_signal/amber.gdshader" id="3_glass"]
+
+[sub_resource type="ShaderMaterial" id="Relay"]
+resource_local_to_scene = true
+shader = ExtResource("3_glass")
+shader_parameter/drive = Vector3(0.78801075, -0.61566147, 0)
+
+[node name="Answer" type="Node3D"]
+visible = false
+script = ExtResource("1_script")
+
+[node name="Plate" type="BoneAttachment3D" parent="."]
+bone_name = "Spine01"
+use_external_skeleton = true
+external_skeleton = NodePath("../..")
+
+[node name="Shutters" type="MeshInstance3D" parent="Plate"]
+transform = Transform3D(0.69399183, 0.02124790, -0.08901620, 0.00085188, 0.67934269, 0.16879855, 0.09151302, -0.16745813, 0.67348588, -3.03340949, 9.94048750, 24.31598520)
+material_override = SubResource("Relay")
+cast_shadow = 0
+gi_mode = 0
+custom_aabb = AABB(-6.6, -6.6, 1.25, 13.2, 13.2, 1.85)
+mesh = ExtResource("2_metal")

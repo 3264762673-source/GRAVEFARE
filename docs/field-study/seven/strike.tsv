@@ -1,0 +1,9 @@
+trial	steps	frames	shots	targets	swing_peak	wrist_holds	camera_degrees	surface_radius_px	projection_gap_px	draw_weight	floor	turn_error
+strike_macos_medium_1	120	30	7	6	0.8836	1	0.46	22.3627	0.000315	0.839801	1	5.39e-06
+strike_macos_medium_1_dark	120	30	7	6	0.8836	1	0.46	13.4176	0.000315	0.16796	0	5.39e-06
+strike_macos_medium_1_dark_quiet	121	30	7	6	0.8836	1	0.0	13.4176	0.000315	0.16796	0	5.39e-06
+strike_macos_medium_1_quiet	121	30	7	6	0.8836	1	0.0	22.3627	0.000315	0.839801	1	5.39e-06
+strike_web_low_1	120	30	7	6	0.8836	1	0.46	22.3627	0.000315	0.76713	1	5.39e-06
+strike_web_low_1_dark	120	30	7	6	0.8836	1	0.46	13.4176	0.000315	0.153426	0	5.39e-06
+strike_web_low_1_dark_quiet	121	30	7	6	0.8836	1	0.0	13.4176	0.000315	0.153426	0	5.39e-06
+strike_web_low_1_quiet	121	30	7	6	0.8836	1	0.0	22.3627	0.000315	0.76713	1	5.39e-06

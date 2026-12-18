@@ -1,0 +1,39 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/level/level.gd" id="1_level"]
+[ext_resource type="Script" path="res://tests/v2/fixtures/fixture_mission.gd" id="2_mission"]
+
+[sub_resource type="BoxShape3D" id="FloorShape"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxMesh" id="FloorMesh"]
+size = Vector3(40, 1, 40)
+
+[node name="FixtureM2" type="Node3D"]
+script = ExtResource("1_level")
+level_id = &"fixture_m2"
+chapter = 4
+display_name = "夹具二"
+
+[node name="Generated" type="Node3D" parent="."]
+
+[node name="Anchors" type="Node3D" parent="Generated"]
+
+[node name="PlayerSpawn" type="Marker3D" parent="Generated/Anchors"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
+
+[node name="Floor" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, 0, 8, 0)
+
+[node name="Mission" type="Node" parent="."]
+script = ExtResource("2_mission")
+mission_id = &"v2_reliquary"

@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://game/greyline/yard/postmark.gdshader" id="1_finish"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="2_scuff"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1_finish")
+shader_parameter/tooth = ExtResource("2_scuff")

@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="HeroData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/squad/heroes/hero_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+hero_id = &"daemon"
+display_name = "DAEMON"
+name_key = "squad.hero.daemon"
+color = Color(1, 0.52, 0.1, 1)
+max_health = 160.0
+armor = 10.0
+move_speed = 5.8
+primary_id = &"daemon_minigun"
+secondary_id = &"daemon_rocket"
+mobility_id = &"daemon_turret"
+utility_id = &"daemon_wall"
+burst_id = &"daemon_orbital"
+secondary_cooldown = 5.0
+mobility_cooldown = 12.0
+utility_cooldown = 14.0
+primary_rate = 12.0
+primary_mults = PackedFloat32Array(0.35)
+primary_range = 60.0
+magazine = 150
+reload_time = 2.4
+secondary_mult = 6.0
+secondary_range = 80.0
+mobility_duration = 20.0
+utility_duration = 12.0
+utility_radius = 6.0
+burst_mult = 4.0
+burst_radius = 6.0
+burst_duration = 3.0
+burst_count = 12

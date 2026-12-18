@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "ef74b95e-0ca5-5209-b60b-9ca85da09a82",
+  "asset_id": "WPN-SQ-CROSSBOW",
+  "output": "/Users/kl/Documents/类似doom/assets/models/WPN-SQ-CROSSBOW/WPN-SQ-CROSSBOW.glb",
+  "base_revision": "bf9c410e-9e1b-4e41-840c-3df3461d4c7f",
+  "input_fingerprint": "57aa7340bb876e7872fe39b9b185d5ea79323c714f3cfec6ebecd8e82b3bbae4",
+  "asset_origin": "generated",
+  "state_version": 3,
+  "active_operation": null,
+  "binding_id": "0c858258-ac04-401a-b886-cfe7f9896c3b"
+}

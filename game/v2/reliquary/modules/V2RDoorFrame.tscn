@@ -1,0 +1,47 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Material" path="res://assets/v2_hall/materials/v2_stone_trim.tres" id="1_trim"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_jamb"]
+size = Vector3(0.4, 3.6, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lintel"]
+size = Vector3(3.4, 0.6, 0.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jamb"]
+size = Vector3(0.2, 3.6, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lintel"]
+size = Vector3(2.6, 0.6, 0.6)
+
+[node name="V2RDoorFrame" type="Node3D"]
+
+[node name="JambLeft" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.8, 0.3)
+mesh = SubResource("BoxMesh_jamb")
+surface_material_override/0 = ExtResource("1_trim")
+
+[node name="JambRight" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 1.8, 0.3)
+mesh = SubResource("BoxMesh_jamb")
+surface_material_override/0 = ExtResource("1_trim")
+
+[node name="Lintel" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0.3)
+mesh = SubResource("BoxMesh_lintel")
+surface_material_override/0 = ExtResource("1_trim")
+
+[node name="Collision" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="JambLeft" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 1.8, 0.3)
+shape = SubResource("BoxShape3D_jamb")
+
+[node name="JambRight" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 1.8, 0.3)
+shape = SubResource("BoxShape3D_jamb")
+
+[node name="Lintel" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0.3)
+shape = SubResource("BoxShape3D_lintel")

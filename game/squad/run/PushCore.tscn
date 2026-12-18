@@ -1,0 +1,174 @@
+[gd_scene load_steps=22 format=3]
+
+[ext_resource type="Script" path="res://game/squad/run/push_core.gd" id="1_core"]
+[ext_resource type="Shader" path="res://effects/squad/toon/toon_static.gdshader" id="2_toon"]
+[ext_resource type="Shader" path="res://effects/squad/shaders/fx_disc.gdshader" id="3_disc"]
+[ext_resource type="ArrayMesh" path="res://assets/models/PROP-SQ-PUSHCORE/push_cross.res" id="4_cross"]
+[ext_resource type="ArrayMesh" path="res://assets/models/PROP-SQ-PUSHCORE/push_bolt.res" id="5_bolt"]
+
+[sub_resource type="Gradient" id="grad_body"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.9, 0.9, 0.9, 1, 0.74, 0.74, 0.78, 1)
+
+[sub_resource type="GradientTexture2D" id="tex_body"]
+gradient = SubResource("grad_body")
+width = 16
+height = 32
+fill_from = Vector2(0, 0)
+fill_to = Vector2(0, 1)
+
+[sub_resource type="ShaderMaterial" id="mat_health"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/shadow_tint = Color(0.5, 0.56, 0.78, 1)
+shader_parameter/shadow_fill = 0.45
+shader_parameter/rim_color = Color(0.88, 1, 0.94, 1)
+shader_parameter/rim_amount = 0.7
+shader_parameter/spec_amount = 0.3
+shader_parameter/albedo_texture = SubResource("tex_body")
+shader_parameter/albedo_tint = Color(0.32, 0.95, 0.46, 1)
+shader_parameter/emission_color = Color(0.3, 1, 0.45, 1)
+shader_parameter/emission_energy = 0.55
+
+[sub_resource type="ShaderMaterial" id="mat_health_ring"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/shadow_tint = Color(0.5, 0.56, 0.78, 1)
+shader_parameter/shadow_fill = 0.5
+shader_parameter/rim_color = Color(1, 1, 1, 1)
+shader_parameter/rim_amount = 0.6
+shader_parameter/spec_amount = 0.2
+shader_parameter/albedo_texture = SubResource("tex_body")
+shader_parameter/albedo_tint = Color(0.86, 1, 0.93, 1)
+shader_parameter/emission_color = Color(0.45, 1, 0.75, 1)
+shader_parameter/emission_energy = 0.9
+
+[sub_resource type="ShaderMaterial" id="mat_burst"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/shadow_tint = Color(0.62, 0.5, 0.72, 1)
+shader_parameter/shadow_fill = 0.45
+shader_parameter/rim_color = Color(1, 0.95, 0.8, 1)
+shader_parameter/rim_amount = 0.7
+shader_parameter/spec_amount = 0.35
+shader_parameter/albedo_texture = SubResource("tex_body")
+shader_parameter/albedo_tint = Color(1, 0.78, 0.18, 1)
+shader_parameter/emission_color = Color(1, 0.72, 0.15, 1)
+shader_parameter/emission_energy = 0.55
+
+[sub_resource type="ShaderMaterial" id="mat_burst_ring"]
+render_priority = 0
+shader = ExtResource("2_toon")
+shader_parameter/shadow_tint = Color(0.62, 0.5, 0.72, 1)
+shader_parameter/shadow_fill = 0.5
+shader_parameter/rim_color = Color(1, 1, 1, 1)
+shader_parameter/rim_amount = 0.6
+shader_parameter/spec_amount = 0.2
+shader_parameter/albedo_texture = SubResource("tex_body")
+shader_parameter/albedo_tint = Color(1, 0.95, 0.78, 1)
+shader_parameter/emission_color = Color(1, 0.82, 0.35, 1)
+shader_parameter/emission_energy = 0.9
+
+[sub_resource type="TorusMesh" id="mesh_ring_health"]
+material = SubResource("mat_health_ring")
+inner_radius = 0.36
+outer_radius = 0.42
+rings = 20
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="mesh_ring_burst"]
+material = SubResource("mat_burst_ring")
+inner_radius = 0.36
+outer_radius = 0.42
+rings = 20
+ring_segments = 6
+
+[sub_resource type="ShaderMaterial" id="mat_ground"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("3_disc")
+shader_parameter/color = Color(0.55, 1, 0.78, 1)
+shader_parameter/color2 = Color(1, 1, 1, 1)
+shader_parameter/style = 0
+shader_parameter/ring_inner = 0.88
+shader_parameter/ring_outer = 0.98
+shader_parameter/soft = 0.03
+shader_parameter/angle_a = -3.14159265
+shader_parameter/angle_b = 3.14159265
+shader_parameter/energy = 0.85
+shader_parameter/alpha = 0.65
+shader_parameter/pixels = 40.0
+
+[sub_resource type="PlaneMesh" id="mesh_ground"]
+resource_local_to_scene = true
+material = SubResource("mat_ground")
+size = Vector2(2, 2)
+
+[sub_resource type="StandardMaterial3D" id="mat_spark"]
+shading_mode = 0
+vertex_color_use_as_albedo = true
+transparency = 1
+billboard_mode = 3
+particles_anim_h_frames = 1
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="mesh_spark"]
+material = SubResource("mat_spark")
+size = Vector2(0.12, 0.12)
+
+[sub_resource type="Curve" id="curve_spark"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="PushCore" type="Node3D"]
+script = ExtResource("1_core")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+
+[node name="Health" type="Node3D" parent="Model"]
+
+[node name="Cross" type="MeshInstance3D" parent="Model/Health"]
+mesh = ExtResource("4_cross")
+surface_material_override/0 = SubResource("mat_health")
+
+[node name="Ring" type="MeshInstance3D" parent="Model/Health"]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, -0.258819, 0, 0.258819, 0.9659258, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_ring_health")
+
+[node name="Burst" type="Node3D" parent="Model"]
+visible = false
+
+[node name="Bolt" type="MeshInstance3D" parent="Model/Burst"]
+mesh = ExtResource("5_bolt")
+surface_material_override/0 = SubResource("mat_burst")
+
+[node name="Ring" type="MeshInstance3D" parent="Model/Burst"]
+transform = Transform3D(1, 0, 0, 0, 0.9659258, -0.258819, 0, 0.258819, 0.9659258, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_ring_burst")
+
+[node name="GroundRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.3, 0, 0, 0, 1, 0, 0, 0, 1.3, 0, 0.04, 0)
+cast_shadow = 0
+mesh = SubResource("mesh_ground")
+
+[node name="TakeBurst" type="CPUParticles3D" parent="."]
+emitting = false
+amount = 16
+lifetime = 0.6
+one_shot = true
+explosiveness = 0.9
+local_coords = false
+mesh = SubResource("mesh_spark")
+emission_shape = 1
+emission_sphere_radius = 0.35
+direction = Vector3(0, 1, 0)
+spread = 25.0
+gravity = Vector3(0, 1.5, 0)
+initial_velocity_min = 1.8
+initial_velocity_max = 3.2
+scale_amount_curve = SubResource("curve_spark")
+color = Color(0.42, 1, 0.68, 1)

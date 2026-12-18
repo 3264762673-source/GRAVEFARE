@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "85942538-41fd-50d1-bd1f-0ce74f0d7621",
+  "asset_id": "V2-MARINE",
+  "output": "/Users/kl/Documents/类似doom/assets/models/V2-MARINE/V2-MARINE.glb",
+  "base_revision": "7336b97a-2837-4d26-a220-75c1c2309053",
+  "input_fingerprint": "104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473",
+  "asset_origin": "generated",
+  "state_version": 20,
+  "active_operation": null,
+  "binding_id": "002ba8e5-3743-4be6-897a-0f87cfe93a90"
+}

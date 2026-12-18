@@ -1,0 +1,37 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://game/squad/heroes/squad_hero.gd" id="1_squad_hero"]
+[ext_resource type="Script" path="res://game/squad/heroes/hero_data.gd" id="2_hero_data"]
+
+[sub_resource type="Resource" id="Resource_1"]
+script = ExtResource("2_hero_data")
+hero_id = &"test_hero"
+max_health = 100000.0
+move_speed = 6.5
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_2"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3"]
+albedo_color = Color(0.95, 0.75, 0.3, 1)
+roughness = 0.85
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_4"]
+radius = 0.4
+height = 1.8
+material = SubResource("StandardMaterial3D_3")
+
+[node name="TestHero" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 261
+script = ExtResource("1_squad_hero")
+data = SubResource("Resource_1")
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_2")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_4")

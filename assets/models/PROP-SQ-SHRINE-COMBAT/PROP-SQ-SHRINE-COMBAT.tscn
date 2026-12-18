@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/PROP-SQ-SHRINE-COMBAT/PROP-SQ-SHRINE-COMBAT.glb" id="1_model"]
+[ext_resource type="Material" path="res://assets/models/PROP-SQ-SHRINE-COMBAT/PROP-SQ-SHRINE-COMBAT_toon.tres" id="2_toon"]
+
+[node name="PROP-SQ-SHRINE-COMBAT" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-2.0973, 0, 0, 0, 2.0973, 0, 0, 0, -2.0973, 0, 1.0, 0)
+
+[node name="Anchor" type="Marker3D" parent="."]
+
+[node name="Mesh" parent="Model"]
+material_override = ExtResource("2_toon")
+
+[editable path="Model"]

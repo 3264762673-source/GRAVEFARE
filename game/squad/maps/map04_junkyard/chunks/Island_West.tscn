@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/west_top.res" id="1_8x7fv"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/map04_junkyard/chunks/meshes/west_cliff.res" id="2_55y0q"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/map04_junkyard/chunks/meshes/west_shape.res" id="3_5d5hr"]
+
+[node name="Island_West" type="Node3D" unique_id=1752742830]
+
+[node name="Ground" type="MeshInstance3D" parent="." unique_id=881157650 groups=["scene_ground"]]
+mesh = ExtResource("1_8x7fv")
+
+[node name="Cliff" type="MeshInstance3D" parent="." unique_id=1872464132 groups=["scene_surface"]]
+mesh = ExtResource("2_55y0q")
+
+[node name="Body" type="StaticBody3D" parent="." unique_id=1044360599]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Body" unique_id=1861310559]
+shape = ExtResource("3_5d5hr")

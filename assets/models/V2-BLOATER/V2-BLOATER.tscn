@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/V2-BLOATER/V2-BLOATER.glb" id="1_w7r4p"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/V2-BLOATER/v2_bloater_anims.tres" id="2_d1bf3"]
+
+[node name="V2Bloater" type="Node3D" unique_id=1883629857]
+
+[node name="Model" type="Node3D" parent="." unique_id=1451588560 instance=ExtResource("1_w7r4p")]
+transform = Transform3D(-0.7647172, 0, -6.68537e-08, 0, 0.7647172, 0, 6.68537e-08, 0, -0.7647172, 0, 1.4024891e-07, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1389654077]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("2_d1bf3")
+autoplay = &"idle"
+
+[node name="CoreBone" type="BoneAttachment3D" parent="." unique_id=38973291]
+transform = Transform3D(-0.0076462235, 8.60004e-05, -8.448526e-05, 8.4484636e-05, 0.007645489, 0.00013643612, 8.6001026e-05, 0.00013548577, -0.00764549, 0.00248262, 0.72993517, -0.10971534)
+bone_name = "Spine01"
+bone_idx = 2
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Armature/Skeleton3D")
+
+[node name="Core" type="Marker3D" parent="CoreBone" unique_id=111555588]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.355688, 14.100098, 28.642786)

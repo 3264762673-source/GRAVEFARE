@@ -1,0 +1,123 @@
+{
+  "request": {
+    "limit": 2,
+    "keywords": [
+      "impact",
+      "heavy",
+      "low"
+    ],
+    "usage": [
+      "hit"
+    ],
+    "playback": "one_shot",
+    "duration_max": 0.5,
+    "quality_min": 2
+  },
+  "response": {
+    "code": 0,
+    "data": {
+      "items": [
+        {
+          "audio_id": "audio_1842b64dcb837c959507401301a7de45c9ec65ead495426ae5d5d16e6e55c2b8",
+          "provider": "audio_library",
+          "source_audio_id": 760562,
+          "name": "HitSound1",
+          "description": "A short, dull low-frequency impact thud with a quick decay",
+          "author": "NoisyRedFox",
+          "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "license_code": "CC0-1.0",
+          "file": "760562_hitsound1.mp3",
+          "original_file": "760562_HitSound1.mp3",
+          "url": "https://static-oss.neon-arcade.ai/playwave/audio/760562_hitsound1.mp3",
+          "format": "mp3",
+          "duration": 0.321,
+          "leading_silence": 0,
+          "trailing_silence": 0.015,
+          "effective_duration": 0.306,
+          "playback": "one_shot",
+          "loop_verified": null,
+          "single_sfx": true,
+          "usage": [
+            "hit"
+          ],
+          "tags": [
+            "bass",
+            "hit",
+            "impact",
+            "knock",
+            "low",
+            "punch",
+            "smack",
+            "strike",
+            "thud",
+            "thump"
+          ],
+          "quality_score": 5,
+          "quality_issues": [],
+          "match_score": 8,
+          "matched_keywords": [
+            "impact",
+            "low"
+          ],
+          "matched_tags": [
+            "impact",
+            "low"
+          ]
+        },
+        {
+          "audio_id": "audio_b5c8d590c7ea718aaa8993671bb555840f8a0c0889ac7eeaf53e9955459afcac",
+          "provider": "audio_library",
+          "source_audio_id": 317590,
+          "name": "FX228.wav",
+          "description": "A punchy synthesized kick drum thud with a fast downward pitch dive",
+          "author": "jalastram",
+          "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "license_code": "CC0-1.0",
+          "file": "317590_fx228.mp3",
+          "original_file": "317590_FX228.mp3",
+          "url": "https://static-oss.neon-arcade.ai/playwave/audio/317590_fx228.mp3",
+          "format": "mp3",
+          "duration": 0.235,
+          "leading_silence": 0,
+          "trailing_silence": 0.02,
+          "effective_duration": 0.215,
+          "playback": "one_shot",
+          "loop_verified": null,
+          "single_sfx": true,
+          "usage": [
+            "hit",
+            "ui"
+          ],
+          "tags": [
+            "bass",
+            "downward",
+            "electronic",
+            "impact",
+            "kick",
+            "low",
+            "pitch drop",
+            "punch",
+            "synth",
+            "synthesizer",
+            "thud"
+          ],
+          "quality_score": 5,
+          "quality_issues": [],
+          "match_score": 8,
+          "matched_keywords": [
+            "impact",
+            "low"
+          ],
+          "matched_tags": [
+            "impact",
+            "low"
+          ]
+        }
+      ]
+    },
+    "message": "ok"
+  },
+  "ok": true,
+  "status": "recalled",
+  "asset_id": "execution_impact"
+}

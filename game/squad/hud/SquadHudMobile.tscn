@@ -1,0 +1,958 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://game/squad/hud/squad_hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://game/squad/hud/HeroPortrait.tscn" id="2_portrait"]
+[ext_resource type="Script" path="res://game/squad/hud/art/threat_gauge.gd" id="3_gauge"]
+[ext_resource type="Script" path="res://game/squad/hud/art/progress_ring.gd" id="4_ring"]
+[ext_resource type="Script" path="res://game/squad/hud/art/shape_plate.gd" id="5_plate"]
+[ext_resource type="Script" path="res://game/squad/hud/art/bar_gloss.gd" id="6_gloss"]
+[ext_resource type="Texture2D" path="res://ui/icons/squad/skull.png" id="7_skull"]
+[ext_resource type="Texture2D" path="res://ui/icons/squad/coin.png" id="8_coin"]
+[ext_resource type="Texture2D" path="res://ui/icons/squad/level.png" id="9_level"]
+[ext_resource type="Texture2D" path="res://ui/icons/squad/crate.png" id="10_crate"]
+[ext_resource type="Texture2D" path="res://ui/icons/squad/timer.png" id="11_timer"]
+[ext_resource type="Script" path="res://game/squad/hud/squad_hit_marker.gd" id="30_hitmark"]
+[ext_resource type="Script" path="res://game/squad/hud/art/metal_ring.gd" id="12_ring"]
+[ext_resource type="Script" path="res://game/squad/hud/art/bot_badge.gd" id="13_badge"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_capsule"]
+content_margin_left = 22.0
+content_margin_top = 3.0
+content_margin_right = 3.0
+content_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_none"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
+content_margin_left = 12.0
+content_margin_right = 12.0
+bg_color = Color(0.067, 0.063, 0.09, 0.72)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_chip"]
+content_margin_left = 6.0
+content_margin_right = 10.0
+bg_color = Color(0.047, 0.055, 0.075, 0.85)
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 0.6)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+anti_aliasing = true
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_party_shield"]
+bg_color = Color(0.17, 0.62, 1, 1)
+corner_radius_top_left = 999
+corner_radius_top_right = 999
+corner_radius_bottom_right = 999
+corner_radius_bottom_left = 999
+anti_aliasing = true
+
+[node name="SquadHudMobile" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+metadata/hud_style = "mobile"
+
+[node name="TopLeft" type="VBoxContainer" parent="."]
+layout_mode = 1
+offset_left = 18.0
+offset_top = 18.0
+offset_right = 18.0
+offset_bottom = 18.0
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Party" type="Control" parent="TopLeft"]
+custom_minimum_size = Vector2(160, 338)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+metadata/hud_block = "party"
+
+[node name="Rows" type="VBoxContainer" parent="TopLeft/Party"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Row0" type="HBoxContainer" parent="TopLeft/Party/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Holder" type="Control" parent="TopLeft/Party/Rows/Row0"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Portrait" parent="TopLeft/Party/Rows/Row0/Holder" instance=ExtResource("2_portrait")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+ring_width = 0.0
+metadata/hud_field = "party_portrait_0"
+
+[node name="Ring" type="Control" parent="TopLeft/Party/Rows/Row0/Holder"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ring")
+outer_light = Color(1, 1, 1, 1)
+outer_dark = Color(0.78, 0.8, 0.86, 1)
+groove_width = 0.0
+inner_highlight = Color(0, 0, 0, 0.45)
+inner_full = true
+shadow = Color(0, 0, 0, 0.35)
+band_width = 2.5
+shadow_offset = Vector2(0, 2)
+bleed = 1.0
+metadata/hud_field = "party_ring_0"
+
+[node name="Bars" type="VBoxContainer" parent="TopLeft/Party/Rows/Row0"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="TopLeft/Party/Rows/Row0/Bars"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"HudCap"
+metadata/hud_field = "party_name_0"
+
+[node name="Hp" type="ProgressBar" parent="TopLeft/Party/Rows/Row0/Bars"]
+custom_minimum_size = Vector2(62, 10)
+layout_mode = 2
+theme_type_variation = &"HudHp"
+show_percentage = false
+metadata/hud_field = "party_hp_0"
+
+[node name="Gloss" type="Control" parent="TopLeft/Party/Rows/Row0/Bars/Hp"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_gloss")
+highlight = Color(1, 1, 1, 0.2)
+hairline = Color(1, 1, 1, 0.45)
+inset = 1.0
+shade = Color(0, 0, 0, 0.35)
+
+[node name="Shield" type="ProgressBar" parent="TopLeft/Party/Rows/Row0/Bars"]
+custom_minimum_size = Vector2(62, 10)
+layout_mode = 2
+theme_type_variation = &"HudShield"
+theme_override_styles/fill = SubResource("StyleBoxFlat_party_shield")
+show_percentage = false
+metadata/hud_field = "party_shield_0"
+
+[node name="Gloss" type="Control" parent="TopLeft/Party/Rows/Row0/Bars/Shield"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_gloss")
+highlight = Color(1, 1, 1, 0.2)
+hairline = Color(1, 1, 1, 0.45)
+inset = 1.0
+shade = Color(0, 0, 0, 0.35)
+
+[node name="Badge" type="Control" parent="TopLeft/Party/Rows/Row0"]
+visible = false
+custom_minimum_size = Vector2(14, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("13_badge")
+shape = 3
+bot_shape = 3
+player_shape = 2
+rim = Color(0.231, 0.62, 1, 1)
+metadata/hud_field = "party_badge_0"
+
+[node name="Bot" type="Label" parent="TopLeft/Party/Rows/Row0"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"HudCap"
+metadata/hud_field = "party_bot_0"
+
+[node name="Row1" type="HBoxContainer" parent="TopLeft/Party/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Holder" type="Control" parent="TopLeft/Party/Rows/Row1"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Portrait" parent="TopLeft/Party/Rows/Row1/Holder" instance=ExtResource("2_portrait")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+ring_width = 0.0
+metadata/hud_field = "party_portrait_1"
+
+[node name="Ring" type="Control" parent="TopLeft/Party/Rows/Row1/Holder"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ring")
+outer_light = Color(1, 1, 1, 1)
+outer_dark = Color(0.78, 0.8, 0.86, 1)
+groove_width = 0.0
+inner_highlight = Color(0, 0, 0, 0.45)
+inner_full = true
+shadow = Color(0, 0, 0, 0.35)
+band_width = 2.5
+shadow_offset = Vector2(0, 2)
+bleed = 1.0
+metadata/hud_field = "party_ring_1"
+
+[node name="Bars" type="VBoxContainer" parent="TopLeft/Party/Rows/Row1"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="TopLeft/Party/Rows/Row1/Bars"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"HudCap"
+metadata/hud_field = "party_name_1"
+
+[node name="Hp" type="ProgressBar" parent="TopLeft/Party/Rows/Row1/Bars"]
+custom_minimum_size = Vector2(62, 10)
+layout_mode = 2
+theme_type_variation = &"HudHp"
+show_percentage = false
+metadata/hud_field = "party_hp_1"
+
+[node name="Gloss" type="Control" parent="TopLeft/Party/Rows/Row1/Bars/Hp"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_gloss")
+highlight = Color(1, 1, 1, 0.2)
+hairline = Color(1, 1, 1, 0.45)
+inset = 1.0
+shade = Color(0, 0, 0, 0.35)
+
+[node name="Shield" type="ProgressBar" parent="TopLeft/Party/Rows/Row1/Bars"]
+custom_minimum_size = Vector2(62, 10)
+layout_mode = 2
+theme_type_variation = &"HudShield"
+theme_override_styles/fill = SubResource("StyleBoxFlat_party_shield")
+show_percentage = false
+metadata/hud_field = "party_shield_1"
+
+[node name="Gloss" type="Control" parent="TopLeft/Party/Rows/Row1/Bars/Shield"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_gloss")
+highlight = Color(1, 1, 1, 0.2)
+hairline = Color(1, 1, 1, 0.45)
+inset = 1.0
+shade = Color(0, 0, 0, 0.35)
+
+[node name="Badge" type="Control" parent="TopLeft/Party/Rows/Row1"]
+visible = false
+custom_minimum_size = Vector2(14, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("13_badge")
+shape = 3
+bot_shape = 3
+player_shape = 2
+rim = Color(0.231, 0.62, 1, 1)
+metadata/hud_field = "party_badge_1"
+
+[node name="Bot" type="Label" parent="TopLeft/Party/Rows/Row1"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"HudCap"
+metadata/hud_field = "party_bot_1"
+
+[node name="Row2" type="HBoxContainer" parent="TopLeft/Party/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Holder" type="Control" parent="TopLeft/Party/Rows/Row2"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="Portrait" parent="TopLeft/Party/Rows/Row2/Holder" instance=ExtResource("2_portrait")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+ring_width = 0.0
+metadata/hud_field = "party_portrait_2"
+
+[node name="Ring" type="Control" parent="TopLeft/Party/Rows/Row2/Holder"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("12_ring")
+outer_light = Color(1, 1, 1, 1)
+outer_dark = Color(0.78, 0.8, 0.86, 1)
+groove_width = 0.0
+inner_highlight = Color(0, 0, 0, 0.45)
+inner_full = true
+shadow = Color(0, 0, 0, 0.35)
+band_width = 2.5
+shadow_offset = Vector2(0, 2)
+bleed = 1.0
+metadata/hud_field = "party_ring_2"
+
+[node name="Bars" type="VBoxContainer" parent="TopLeft/Party/Rows/Row2"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="TopLeft/Party/Rows/Row2/Bars"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"HudCap"
+metadata/hud_field = "party_name_2"
+
+[node name="Hp" type="ProgressBar" parent="TopLeft/Party/Rows/Row2/Bars"]
+custom_minimum_size = Vector2(62, 10)
+layout_mode = 2
+theme_type_variation = &"HudHp"
+show_percentage = false
+metadata/hud_field = "party_hp_2"
+
+[node name="Gloss" type="Control" parent="TopLeft/Party/Rows/Row2/Bars/Hp"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_gloss")
+highlight = Color(1, 1, 1, 0.2)
+hairline = Color(1, 1, 1, 0.45)
+inset = 1.0
+shade = Color(0, 0, 0, 0.35)
+
+[node name="Shield" type="ProgressBar" parent="TopLeft/Party/Rows/Row2/Bars"]
+custom_minimum_size = Vector2(62, 10)
+layout_mode = 2
+theme_type_variation = &"HudShield"
+theme_override_styles/fill = SubResource("StyleBoxFlat_party_shield")
+show_percentage = false
+metadata/hud_field = "party_shield_2"
+
+[node name="Gloss" type="Control" parent="TopLeft/Party/Rows/Row2/Bars/Shield"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_gloss")
+highlight = Color(1, 1, 1, 0.2)
+hairline = Color(1, 1, 1, 0.45)
+inset = 1.0
+shade = Color(0, 0, 0, 0.35)
+
+[node name="Badge" type="Control" parent="TopLeft/Party/Rows/Row2"]
+visible = false
+custom_minimum_size = Vector2(14, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("13_badge")
+shape = 3
+bot_shape = 3
+player_shape = 2
+rim = Color(0.231, 0.62, 1, 1)
+metadata/hud_field = "party_badge_2"
+
+[node name="Bot" type="Label" parent="TopLeft/Party/Rows/Row2"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"HudCap"
+metadata/hud_field = "party_bot_2"
+
+[node name="TopCenter" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 18.0
+offset_bottom = 18.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Timer" type="Control" parent="TopCenter"]
+custom_minimum_size = Vector2(264, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+metadata/hud_block = "timer"
+
+[node name="Plate" type="PanelContainer" parent="TopCenter/Timer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
+
+[node name="Row" type="HBoxContainer" parent="TopCenter/Timer/Plate"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Icon" type="TextureRect" parent="TopCenter/Timer/Plate/Row"]
+visible = false
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("11_timer")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TimerText" type="Label" parent="TopCenter/Timer/Plate/Row"]
+layout_mode = 2
+theme_type_variation = &"HudNum"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_constants/outline_size = 0
+theme_override_constants/shadow_outline_size = 0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0)
+theme_override_font_sizes/font_size = 34
+text = "--:--"
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/hud_field = "timer"
+
+[node name="Difficulty" type="Control" parent="TopCenter"]
+custom_minimum_size = Vector2(264, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+metadata/hud_block = "difficulty"
+
+[node name="Plate" type="PanelContainer" parent="TopCenter/Difficulty"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_none")
+
+[node name="Gauge" type="Control" parent="TopCenter/Difficulty/Plate"]
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_gauge")
+skull = ExtResource("7_skull")
+label_size = 14
+bar_height = 9.0
+marker_size = 7.0
+gap = 2.0
+metadata/hud_field = "threat_gauge"
+
+[node name="ThreatText" type="Label" parent="TopCenter/Difficulty/Plate"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/hud_field = "threat"
+
+[node name="Resources" type="Control" parent="TopCenter"]
+custom_minimum_size = Vector2(269, 43)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+metadata/hud_block = "resources"
+
+[node name="Chip" type="PanelContainer" parent="TopCenter/Resources"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_none")
+
+[node name="Chips" type="HBoxContainer" parent="TopCenter/Resources/Chip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Coins" type="PanelContainer" parent="TopCenter/Resources/Chip/Chips"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_chip")
+
+[node name="Row" type="HBoxContainer" parent="TopCenter/Resources/Chip/Chips/Coins"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="TopCenter/Resources/Chip/Chips/Coins/Row"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="TopCenter/Resources/Chip/Chips/Coins/Row"]
+layout_mode = 2
+theme_type_variation = &"HudCap"
+text = "0"
+vertical_alignment = 1
+metadata/hud_field = "res_coins"
+
+[node name="Level" type="PanelContainer" parent="TopCenter/Resources/Chip/Chips"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_chip")
+
+[node name="Row" type="HBoxContainer" parent="TopCenter/Resources/Chip/Chips/Level"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="TopCenter/Resources/Chip/Chips/Level/Row"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("9_level")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="TopCenter/Resources/Chip/Chips/Level/Row"]
+layout_mode = 2
+theme_type_variation = &"HudCap"
+text = "Lv 1"
+vertical_alignment = 1
+metadata/hud_field = "res_level"
+
+[node name="Upgrades" type="PanelContainer" parent="TopCenter/Resources/Chip/Chips"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_chip")
+
+[node name="Row" type="HBoxContainer" parent="TopCenter/Resources/Chip/Chips/Upgrades"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Icon" type="TextureRect" parent="TopCenter/Resources/Chip/Chips/Upgrades/Row"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("10_crate")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Value" type="Label" parent="TopCenter/Resources/Chip/Chips/Upgrades/Row"]
+layout_mode = 2
+theme_type_variation = &"HudCap"
+text = "0"
+vertical_alignment = 1
+metadata/hud_field = "res_upgrades"
+
+[node name="ResourcesText" type="Label" parent="TopCenter/Resources/Chip"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"HudCap"
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/hud_field = "resources"
+
+[node name="TopRight" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -18.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = 18.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 9
+
+[node name="Objective" type="Control" parent="TopRight"]
+custom_minimum_size = Vector2(262, 62)
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+metadata/hud_block = "objective"
+
+[node name="Plate" type="PanelContainer" parent="TopRight/Objective"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_capsule")
+script = ExtResource("5_plate")
+shape = 2
+fill = Color(0.035, 0.04, 0.06, 0.72)
+rim = Color(1, 1, 1, 0.35)
+
+[node name="Row" type="HBoxContainer" parent="TopRight/Objective/Plate"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ObjectiveBox" type="VBoxContainer" parent="TopRight/Objective/Plate/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="ObjectiveTitle" type="Label" parent="TopRight/Objective/Plate/Row/ObjectiveBox"]
+layout_mode = 2
+theme_type_variation = &"HudGold"
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 2
+metadata/hud_field = "objective_title"
+
+[node name="ObjectiveMain" type="Label" parent="TopRight/Objective/Plate/Row/ObjectiveBox"]
+custom_minimum_size = Vector2(176, 0)
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 19
+horizontal_alignment = 2
+text_overrun_behavior = 3
+metadata/hud_field = "objective_main"
+
+[node name="Difficulty" type="Label" parent="TopRight/Objective/Plate/Row/ObjectiveBox"]
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 2
+metadata/hud_field = "run_difficulty"
+
+[node name="ObjectiveText" type="Label" parent="TopRight/Objective/Plate/Row/ObjectiveBox"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"HudLabel"
+horizontal_alignment = 2
+autowrap_mode = 3
+metadata/hud_field = "objective"
+
+[node name="Ring" type="Control" parent="TopRight/Objective/Plate/Row"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("4_ring")
+fill_color = Color(0.988, 0.816, 0.106, 1)
+base_color = Color(0.02, 0.025, 0.04, 0.9)
+ring_width = 4.0
+text_size = 16
+metadata/hud_field = "objective_ring"
+
+[node name="Center" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Crosshair" type="Control" parent="Center"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+metadata/hud_block = "crosshair"
+
+[node name="Dot" type="Panel" parent="Center/Crosshair"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -3.0
+offset_top = -3.0
+offset_right = 3.0
+offset_bottom = 3.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HitMarker" type="Control" parent="Center/Crosshair"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("30_hitmark")
+tick_inner = 7.0
+tick_outer = 16.0
+line_width = 2.5
+
+[node name="BottomLeft" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -18.0
+offset_right = 18.0
+offset_bottom = -18.0
+grow_vertical = 0
+mouse_filter = 2
+alignment = 2
+
+[node name="Joystick" type="Control" parent="BottomLeft"]
+custom_minimum_size = Vector2(231, 259)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+metadata/hud_block = "joystick"
+
+[node name="BottomCenter" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -18.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+alignment = 2
+
+[node name="PlayerStatus" type="Control" parent="BottomCenter"]
+custom_minimum_size = Vector2(449, 108)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+metadata/hud_block = "player_status"
+
+[node name="Row" type="HBoxContainer" parent="BottomCenter/PlayerStatus"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Portrait" parent="BottomCenter/PlayerStatus/Row" instance=ExtResource("2_portrait")]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_vertical = 4
+metadata/hud_field = "player_portrait"
+
+[node name="Bars" type="VBoxContainer" parent="BottomCenter/PlayerStatus/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Hp" type="ProgressBar" parent="BottomCenter/PlayerStatus/Row/Bars"]
+custom_minimum_size = Vector2(300, 22)
+layout_mode = 2
+theme_type_variation = &"HudHp"
+show_percentage = false
+metadata/hud_field = "hp_bar"
+
+[node name="Gloss" type="Control" parent="BottomCenter/PlayerStatus/Row/Bars/Hp"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_gloss")
+
+[node name="Value" type="Label" parent="BottomCenter/PlayerStatus/Row/Bars/Hp"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -4.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/hud_field = "hp_value"
+
+[node name="Shield" type="ProgressBar" parent="BottomCenter/PlayerStatus/Row/Bars"]
+custom_minimum_size = Vector2(300, 18)
+layout_mode = 2
+theme_type_variation = &"HudShield"
+show_percentage = false
+metadata/hud_field = "shield_bar"
+
+[node name="Gloss" type="Control" parent="BottomCenter/PlayerStatus/Row/Bars/Shield"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_gloss")
+
+[node name="Value" type="Label" parent="BottomCenter/PlayerStatus/Row/Bars/Shield"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -4.0
+offset_bottom = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/hud_field = "shield_value"
+
+[node name="StatusText" type="Label" parent="BottomCenter/PlayerStatus/Row/Bars"]
+layout_mode = 2
+theme_type_variation = &"HudCap"
+horizontal_alignment = 1
+metadata/hud_field = "player_status"
+
+[node name="BottomRight" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -18.0
+offset_top = -18.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+alignment = 2
+
+[node name="Actions" type="Control" parent="BottomRight"]
+custom_minimum_size = Vector2(378, 342)
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+metadata/hud_block = "actions"
+
+[node name="Burst" type="VBoxContainer" parent="BottomRight/Actions"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -152.0
+offset_top = 0.0
+offset_right = -8.0
+offset_bottom = 44.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="BurstBar" type="ProgressBar" parent="BottomRight/Actions/Burst"]
+custom_minimum_size = Vector2(120, 14)
+layout_mode = 2
+theme_type_variation = &"HudBurst"
+show_percentage = false
+metadata/hud_field = "burst_bar"
+
+[node name="BurstText" type="Label" parent="BottomRight/Actions/Burst"]
+layout_mode = 2
+theme_type_variation = &"HudGold"
+horizontal_alignment = 1
+text = "0%"
+metadata/hud_field = "burst_text_bar"

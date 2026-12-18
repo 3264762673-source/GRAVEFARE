@@ -1,0 +1,78 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/greyline/keepers/Insignia.tscn" id="41_seal"]
+
+[ext_resource type="Script" path="res://game/induction/creatures/silt/release_pose.gd" id="blend"]
+[ext_resource type="PackedScene" path="res://game/v2/enemies/XenoBruteCorpse.tscn" id="1_base"]
+[ext_resource type="Script" path="res://game/induction/creatures/silt/lost_air.gd" id="19_air"]
+[ext_resource type="PackedScene" path="res://game/induction/creatures/silt/PressureMask.tscn" id="20_mask"]
+[ext_resource type="ArrayMesh" path="res://assets/models/SpanwatchMasks/Lockjaw.res" id="21_forge"]
+[ext_resource type="ArrayMesh" path="res://assets/client/dusk_creatures/arch_mantle.obj" id="2_shell"]
+[ext_resource type="Shader" path="res://game/induction/creatures/heavy_plate.gdshader" id="3_plate"]
+[ext_resource type="ArrayMesh" path="res://game/induction/creatures/deep/Breakwater.res" id="7_crust"]
+[ext_resource type="Shader" path="res://game/induction/creatures/deep/deep_crust.gdshader" id="8_crust"]
+
+[sub_resource type="ShaderMaterial" id="Mantle"]
+resource_local_to_scene = true
+shader = ExtResource("3_plate")
+shader_parameter/root_tint = Color(0.10, 0.11, 0.16, 1)
+shader_parameter/tip_tint = Color(0.94, 0.85, 0.67, 1)
+
+[sub_resource type="ShaderMaterial" id="Horn"]
+resource_local_to_scene = true
+shader = ExtResource("8_crust")
+
+[node name="FallenElite" instance=ExtResource("1_base")]
+
+[node name="MantleAnchor" type="BoneAttachment3D" parent="Model"]
+bone_name = "Spine01"
+bone_idx = 2
+use_external_skeleton = true
+external_skeleton = NodePath("../Model/Armature/Skeleton3D")
+
+[node name="Mantle" type="MeshInstance3D" parent="Model/MantleAnchor" groups=["no_hit_flash"]]
+transform = Transform3D(-65.380999, 0.496662, 0.47613, 0.47613, 65.324593, -2.760575, -0.496663, -2.756955, -65.324593, 0, 0, 0)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+mesh = ExtResource("2_shell")
+extra_cull_margin = 0.48
+material_override = SubResource("Mantle")
+
+[node name="Breakwater" type="MeshInstance3D" parent="Model/MantleAnchor/Mantle" groups=["no_hit_flash"]]
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+mesh = ExtResource("7_crust")
+extra_cull_margin = 0.58
+material_override = SubResource("Horn")
+
+[node name="Insignia" parent="Model/MantleAnchor/Mantle" instance=ExtResource("41_seal")]
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+
+[node name="PressureMask" parent="Model" instance=ExtResource("20_mask")]
+
+[node name="Valve" parent="Model/PressureMask" index="0"]
+mesh = ExtResource("21_forge")
+visibility_range_end = 14.0
+visibility_range_end_margin = 1.0
+
+[node name="ReleasePose" type="SkeletonModifier3D" parent="Model/Model/Armature/Skeleton3D"]
+active = false
+script = ExtResource("blend")
+seconds = 0.18
+
+[node name="LostAir" type="Node" parent="." node_paths=PackedStringArray("shell", "scales", "insignia")]
+script = ExtResource("19_air")
+shell = NodePath("../Model/MantleAnchor/Mantle")
+scales = NodePath("../Model/MantleAnchor/Mantle/Breakwater")
+insignia = NodePath("../Model/MantleAnchor/Mantle/Insignia")
+fold = 0.21
+landing_seconds = 1.3
+
+[editable path="Model"]
+[editable path="Model/Model"]
+[editable path="Model/PressureMask"]

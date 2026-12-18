@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C2-FLOOR/ENV-C2-FLOOR.glb" id="1_model"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_main"]
+size = Vector3(3.0, 0.10000000149012, 3.0)
+
+[node name="ENV-C2-FLOOR" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+
+[node name="Collision" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -0.05000000074506, 0.0)
+shape = SubResource("BoxShape3D_main")

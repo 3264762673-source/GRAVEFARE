@@ -1,0 +1,127 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/yard/yard.gd" id="1_driver"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/Beacon.tscn" id="2_Beacon"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/Cargo.tscn" id="3_Cargo"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/Chain.tscn" id="4_Chain"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/Dockets.tscn" id="5_Dockets"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/Filaments.tscn" id="6_Filaments"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/Lamp.tscn" id="7_Lamp"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/Lock.tscn" id="8_Lock"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/Meter.tscn" id="9_Meter"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/Runoff.tscn" id="10_Runoff"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/Semaphore.tscn" id="11_Semaphore"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/Tread.tscn" id="12_Tread"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/Turbine.tscn" id="13_Turbine"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/Valve.tscn" id="14_Valve"]
+
+[node name="ReactiveYard" type="Node3D"]
+process_mode = 1
+script = ExtResource("1_driver")
+return_flag = &"bridge_down"
+
+[node name="EntryBraid" parent="." instance=ExtResource("6_Filaments")]
+position = Vector3(27.45, 0, 40.95)
+rotation_degrees = Vector3(0, 8, 0)
+
+[node name="EntryTide" parent="." instance=ExtResource("10_Runoff")]
+position = Vector3(29.35, 0, 39.86)
+rotation_degrees = Vector3(0, -21, 0)
+
+[node name="RouteFlip" parent="." instance=ExtResource("11_Semaphore")]
+position = Vector3(26.83, 0, 38.26)
+rotation_degrees = Vector3(0, 11, 0)
+
+[node name="StrandedTrunk" parent="." instance=ExtResource("3_Cargo")]
+position = Vector3(28.02, 0, 36.67)
+rotation_degrees = Vector3(0, 13, 0)
+
+[node name="MouthFuse" parent="." instance=ExtResource("7_Lamp")]
+position = Vector3(24.44, 0, 36.44)
+rotation_degrees = Vector3(0, 14, 0)
+
+[node name="TicketDrift" parent="." instance=ExtResource("5_Dockets")]
+position = Vector3(23.53, 0, 41.15)
+rotation_degrees = Vector3(0, -15, 0)
+
+[node name="GalleryStep" parent="." instance=ExtResource("12_Tread")]
+position = Vector3(19.65, 0, 40.55)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="LiftingHook" parent="." instance=ExtResource("4_Chain")]
+position = Vector3(16.2, 0, 39.7)
+
+[node name="GapBraid" parent="." instance=ExtResource("6_Filaments")]
+position = Vector3(14.68, 0, 41.29)
+
+[node name="PierShipment" parent="." instance=ExtResource("3_Cargo")]
+position = Vector3(12.61, 0, 41.45)
+rotation_degrees = Vector3(0, 171, 0)
+
+[node name="PierDial" parent="." instance=ExtResource("9_Meter")]
+position = Vector3(11.24, 0, 41.55)
+rotation_degrees = Vector3(0, 155, 0)
+
+[node name="PierImpeller" parent="." instance=ExtResource("13_Turbine")]
+position = Vector3(6.095, 0, 37.5)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="Backwash" parent="." instance=ExtResource("14_Valve")]
+position = Vector3(6.54, 0, 35.68)
+rotation_degrees = Vector3(0, 68, 0)
+
+[node name="Spill" parent="." instance=ExtResource("10_Runoff")]
+position = Vector3(10.55, 0, 34.79)
+rotation_degrees = Vector3(0, 62, 0)
+
+[node name="SpentFares" parent="." instance=ExtResource("5_Dockets")]
+position = Vector3(10.23, 0, 31.64)
+rotation_degrees = Vector3(0, 31, 0)
+
+[node name="PumpHook" parent="." instance=ExtResource("4_Chain")]
+position = Vector3(14.3, 0, 31.47)
+rotation_degrees = Vector3(0, -90, 0)
+
+[node name="RiseBarrier" parent="." instance=ExtResource("8_Lock")]
+position = Vector3(11.66, 0, 27.4)
+
+[node name="SwitchDial" parent="." instance=ExtResource("9_Meter")]
+position = Vector3(14.5, 0, 27.66)
+rotation_degrees = Vector3(0, -44, 0)
+
+[node name="SwitchSweeper" parent="." instance=ExtResource("2_Beacon")]
+position = Vector3(14.42, 0, 23.48)
+rotation_degrees = Vector3(0, -8, 0)
+
+[node name="ReturnPlate" parent="." instance=ExtResource("12_Tread")]
+position = Vector3(16.48, 0, 34.5)
+rotation_degrees = Vector3(0, 90, 0)
+
+[node name="SouthBankTrunk" parent="." instance=ExtResource("3_Cargo")]
+position = Vector3(25.64, 0, 33.74)
+rotation_degrees = Vector3(0, -46, 0)
+
+[node name="BridgeFares" parent="." instance=ExtResource("5_Dockets")]
+position = Vector3(29.86, 0, 32.62)
+rotation_degrees = Vector3(0, -15, 0)
+
+[node name="SouthSweeper" parent="." instance=ExtResource("2_Beacon")]
+position = Vector3(33.77, 0, 27.58)
+
+[node name="SouthPlate" parent="." instance=ExtResource("12_Tread")]
+position = Vector3(30, 0, 28.63)
+
+[node name="NorthTide" parent="." instance=ExtResource("10_Runoff")]
+position = Vector3(30.19, 0, 18.46)
+rotation_degrees = Vector3(0, 19, 0)
+
+[node name="RelayPin" parent="." instance=ExtResource("8_Lock")]
+position = Vector3(31.68, 0, 15.82)
+
+[node name="RelayNeedle" parent="." instance=ExtResource("9_Meter")]
+position = Vector3(32.38, 0.06, 12.34)
+rotation_degrees = Vector3(0, -34, 0)
+
+[node name="LastTicket" parent="." instance=ExtResource("5_Dockets")]
+position = Vector3(30.2, 0, 7.21)
+rotation_degrees = Vector3(0, -12, 0)

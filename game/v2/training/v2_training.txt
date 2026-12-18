@@ -1,0 +1,19 @@
+# D-38 recruit training room: monastery side chapel, one straight 12 m x 30 m hall
+# (docs/design_v2.md §13.3). Legend as game/levels/c1_m1.txt (# wall, . floor, P player start).
+# Gameplay nodes are placed by build_v2_training.gd at fixed positions:
+#   exit alcove: row 1 cols 2-3 (gate door on its south edge, z = 6), gate console row 3 east wall
+#   melee pen: row 4 cols 5-6 behind an iron gate at x = 15 (released in step 4)
+#   drill targets: row 5 (z 16.5)   move ring: row 8 (z 25.5)   start: row 11 (moved to x 9)
+########
+##..####
+#....###
+#....###
+#......#
+#....###
+#....###
+#....###
+#....###
+#....###
+#....###
+#.P..###
+########

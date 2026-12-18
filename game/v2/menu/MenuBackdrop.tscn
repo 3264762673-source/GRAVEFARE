@@ -1,0 +1,286 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/v2/menu/menu_backdrop.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-MARINE/V2-MARINE.tscn" id="2_marine"]
+[ext_resource type="PackedScene" path="res://game/greyline/quay/SouthQuay.tscn" id="3_set"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-BOLTER/V2-BOLTER.tscn" id="4_bolter"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-CHAINSWORD/V2-CHAINSWORD.tscn" id="5_sword"]
+[ext_resource type="Shader" path="res://assets/v2_menu/menu_wet_floor.gdshader" id="6_floor"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_flagstone_albedo.png" id="7_albedo"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_flagstone_normal.png" id="8_normal"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_flagstone_roughness.png" id="9_rough"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_wet_mask.png" id="10_wet"]
+[ext_resource type="Script" path="res://game/v2/menu/marine_pose.gd" id="11_pose"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldRegalia/performer.res" id="12_performer"]
+[ext_resource type="Mesh" path="res://assets/models/FieldRegalia/Lantern.obj" id="13_helm"]
+[ext_resource type="Mesh" path="res://assets/models/Spanwatch/Rivet.res" id="14_plate"]
+[ext_resource type="Shader" path="res://game/induction/regalia.gdshader" id="15_livery"]
+
+[ext_resource type="PackedScene" path="res://game/seven/helm/Head.tscn" id="seven_Head"]
+[ext_resource type="PackedScene" path="res://game/seven/helm/Chest.tscn" id="seven_Chest"]
+[ext_resource type="PackedScene" path="res://game/seven/helm/Gorget.tscn" id="seven_Gorget"]
+[ext_resource type="PackedScene" path="res://game/seven/harness/Harness.tscn" id="seven_Harness"]
+
+[ext_resource type="ShaderMaterial" path="res://game/seven/helm/Signal.tres" id="span_glass"]
+[ext_resource type="ShaderMaterial" path="res://game/seven/helm/Porcelain.tres" id="span_coat"]
+
+[sub_resource type="Environment" id="Dawn"]
+background_mode = 1
+background_color = Color(0.02, 0.022, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.23, 0.29, 0.33, 1)
+ambient_light_energy = 0.56
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.18, 0.2, 0.28, 1)
+fog_density = 0.012
+adjustment_enabled = true
+adjustment_brightness = 0.96
+adjustment_contrast = 1.035
+adjustment_saturation = 0.78
+
+[sub_resource type="ShaderMaterial" id="Livery"]
+resource_local_to_scene = true
+shader = ExtResource("15_livery")
+shader_parameter/signal_energy = 1.55
+
+[sub_resource type="ShaderMaterial" id="FloorMat"]
+render_priority = 0
+shader = ExtResource("6_floor")
+shader_parameter/surface_texture = ExtResource("7_albedo")
+shader_parameter/normal_texture = ExtResource("8_normal")
+shader_parameter/roughness_texture = ExtResource("9_rough")
+shader_parameter/wet_mask = ExtResource("10_wet")
+shader_parameter/tint = Color(0.62, 0.71, 0.79, 1)
+shader_parameter/tile_m = 3.0
+shader_parameter/wet_tile_m = 16.0
+shader_parameter/wet_threshold = 0.42
+shader_parameter/wet_softness = 0.12
+shader_parameter/wet_darken = 0.55
+shader_parameter/wet_roughness = 0.06
+shader_parameter/normal_strength = 1.0
+shader_parameter/specular_amount = 0.5
+shader_parameter/puddle_center = Vector2(1.3, -0.9)
+shader_parameter/puddle_radius = 2.4
+shader_parameter/puddle_fade = 2.2
+shader_parameter/reflection_wet = 0.82
+shader_parameter/reflection_dry = 0.34
+shader_parameter/fresnel_power = 2.5
+shader_parameter/fresnel_floor = 0.7
+shader_parameter/ripple_distort = 0.007
+
+[sub_resource type="PlaneMesh" id="FloorPlane"]
+size = Vector2(26, 16)
+
+[sub_resource type="Gradient" id="CinderFalloff"]
+offsets = PackedFloat32Array(0, 0.12, 0.27, 0.56, 1)
+colors = PackedColorArray(1, 1, 0.93, 1, 1, 0.84, 0.53, 1, 1, 0.62, 0.2, 0.54, 1, 0.45, 0.1, 0.14, 1, 0.26, 0.05, 0)
+
+[sub_resource type="GradientTexture2D" id="Spark"]
+gradient = SubResource("CinderFalloff")
+width = 32
+height = 32
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="EmberMat"]
+albedo_texture = SubResource("Spark")
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_color = Color(1, 0.62, 0.3, 1)
+disable_receive_shadows = true
+billboard_mode = 3
+billboard_keep_scale = true
+
+[sub_resource type="QuadMesh" id="EmberQuad"]
+material = SubResource("EmberMat")
+size = Vector2(0.051, 0.082)
+
+[sub_resource type="Gradient" id="EmberRamp"]
+offsets = PackedFloat32Array(0, 0.15, 0.7, 1)
+colors = PackedColorArray(1, 0.75, 0.4, 0, 1, 0.6, 0.25, 1, 1, 0.38, 0.12, 0.8, 0.8, 0.2, 0.05, 0)
+
+[node name="MenuBackdrop" type="Node3D"]
+process_mode = 3
+script = ExtResource("1_script")
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(-0.05, 31.56, -0.2)
+rotation_degrees = Vector3(0.15, 0, 0)
+environment = SubResource("Dawn")
+cull_mask = 1048573
+fov = 40.6
+
+[node name="Set" parent="." instance=ExtResource("3_set")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
+
+[node name="Floor" type="MeshInstance3D" parent="." groups=["scene_ground"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, -3)
+layers = 1024
+mesh = SubResource("FloorPlane")
+surface_material_override/0 = SubResource("FloorMat")
+
+[node name="Reflection" type="SubViewport" parent="."]
+size = Vector2i(640, 360)
+positional_shadow_atlas_size = 1024
+render_target_update_mode = 0
+
+[node name="Camera" type="Camera3D" parent="Reflection"]
+environment = SubResource("Dawn")
+cull_mask = 1048573
+fov = 40.6
+
+[node name="HallWarm" type="SubViewport" parent="."]
+size = Vector2i(480, 270)
+render_target_update_mode = 0
+
+[node name="Camera" type="Camera3D" parent="HallWarm"]
+cull_mask = 1048573
+fov = 55.0
+
+[node name="Marine" parent="." instance=ExtResource("2_marine")]
+transform = Transform3D(-1.3978748, 0, 0.21912162, 0, 1.41, 0, -0.21912162, 0, -1.3978748, 1.5, 30, -6.2)
+
+[node name="AnimationPlayer" parent="Marine" index="1"]
+callback_mode_process = 2
+
+[node name="char1" parent="Marine/Model/Armature/Skeleton3D" index="0"]
+mesh = ExtResource("12_performer")
+surface_material_override/0 = ExtResource("span_coat")
+
+[node name="ArmsOutPose" type="SkeletonModifier3D" parent="Marine/Model/Armature/Skeleton3D"]
+script = ExtResource("11_pose")
+left_arm_euler = Vector3(0, 0, 4)
+right_arm_euler = Vector3(4, 0, -6)
+left_forearm_euler = Vector3(0, 0, 5)
+right_forearm_euler = Vector3(4, 4, 0)
+
+[node name="Helm" type="BoneAttachment3D" parent="Marine/Model/Armature/Skeleton3D"]
+bone_name = "Head"
+
+[node name="Lantern" type="MeshInstance3D" parent="Marine/Model/Armature/Skeleton3D/Helm"]
+cast_shadow = 0
+mesh = ExtResource("13_helm")
+material_override = SubResource("Livery")
+
+[node name="Plate" type="BoneAttachment3D" parent="Marine/Model/Armature/Skeleton3D"]
+bone_name = "Spine01"
+
+[node name="Belltower" type="MeshInstance3D" parent="Marine/Model/Armature/Skeleton3D/Plate"]
+cast_shadow = 0
+mesh = ExtResource("14_plate")
+material_override = ExtResource("span_glass")
+
+[node name="Head" parent="Marine/Model/Armature/Skeleton3D/Helm" instance=ExtResource("seven_Head")]
+
+[node name="Chest" parent="Marine/Model/Armature/Skeleton3D/Plate" instance=ExtResource("seven_Chest")]
+
+[node name="Gorget" parent="Marine/Model/Armature/Skeleton3D" instance=ExtResource("seven_Gorget")]
+
+[node name="Harness" parent="Marine/Model/Armature/Skeleton3D" instance=ExtResource("seven_Harness")]
+
+[node name="BolterAttach" type="BoneAttachment3D" parent="Marine/Model/Armature/Skeleton3D"]
+bone_name = "RightHand"
+
+[node name="Grip" type="Node3D" parent="Marine/Model/Armature/Skeleton3D/BolterAttach"]
+transform = Transform3D(-36.71416, 80.826355, 34.35367, 16.826387, 43.01856, -83.23027, -86.19714, -26.02899, -30.879581, -0.49127197, 5.767227, -0.2639351)
+
+[node name="Bolter" parent="Marine/Model/Armature/Skeleton3D/BolterAttach/Grip" instance=ExtResource("4_bolter")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0, 0, 0)
+
+[node name="SwordAttach" type="BoneAttachment3D" parent="Marine/Model/Armature/Skeleton3D"]
+bone_name = "LeftHand"
+
+[node name="Grip" type="Node3D" parent="Marine/Model/Armature/Skeleton3D/SwordAttach"]
+transform = Transform3D(12.561252, 76.1997, -68.856155, 3.8032227, 68.97654, 77.02672, 102.630875, -11.882352, 5.5731, 1.6088257, 5.4641094, 1.0616531)
+
+[node name="Chainsword" parent="Marine/Model/Armature/Skeleton3D/SwordAttach/Grip" instance=ExtResource("5_sword")]
+transform = Transform3D(1.04, 0, 0, 0, 1.04, 0, 0, 0, 1.04, 0, 0, 0)
+
+[node name="Lights" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 0)
+
+[node name="ArmorFill" type="SpotLight3D" parent="Lights"]
+position = Vector3(3.6, 3.7, -3.5)
+rotation_degrees = Vector3(-19, 35, 0)
+light_color = Color(1, 0.71, 0.43, 1)
+light_energy = 2.58
+spot_range = 8.0
+spot_angle = 46.0
+spot_attenuation = 1.1
+shadow_enabled = true
+
+[node name="WindowKey" type="SpotLight3D" parent="Lights"]
+position = Vector3(-0.2, 4.2, -3.4)
+rotation_degrees = Vector3(-52, -12, 0)
+light_color = Color(0.62, 0.84, 0.96, 1)
+light_energy = 1.53
+shadow_enabled = true
+spot_range = 9.0
+spot_angle = 36.0
+spot_attenuation = 1.4
+
+[node name="WindowGlow" type="OmniLight3D" parent="Lights"]
+position = Vector3(3.12, 3.58, -7.95)
+light_color = Color(1.0, 0.66, 0.32, 1)
+light_energy = 6.35
+omni_range = 4.0
+
+[node name="CandleWarm" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.9, 1.3, -6.7)
+light_color = Color(1, 0.62, 0.32, 1)
+light_energy = 2.1
+omni_range = 3.6
+omni_attenuation = 1.5
+
+[node name="CandleNear" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 0.5, -4.4)
+light_color = Color(1, 0.55, 0.22, 1)
+light_energy = 0.85
+omni_range = 2.5
+omni_attenuation = 1.4
+
+[node name="CandleFar" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 1.75, -7.9)
+light_color = Color(1, 0.55, 0.22, 1)
+light_energy = 0.9
+omni_range = 3.0
+omni_attenuation = 1.4
+
+[node name="FrontFill" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 2.2, -2.1)
+light_color = Color(0.63, 0.76, 0.8, 1)
+light_energy = 0.56
+omni_range = 5.0
+
+[node name="BounceLow" type="OmniLight3D" parent="Lights"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 0.8, -7.6)
+light_color = Color(0.95, 0.93, 0.9, 1)
+light_energy = 0.85
+omni_range = 4.5
+omni_attenuation = 1.2
+
+[node name="Embers" type="CPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 33.4, -5.5)
+amount = 74
+lifetime = 7.0
+preprocess = 7.0
+mesh = SubResource("EmberQuad")
+emission_shape = 3
+emission_box_extents = Vector3(3, 0.3, 2.5)
+direction = Vector3(-0.42, -1, 0)
+angle_min = -24.0
+angle_max = 12.0
+spread = 30.0
+gravity = Vector3(0, -0.06, 0)
+initial_velocity_min = 0.25
+initial_velocity_max = 0.5
+scale_amount_min = 0.6
+scale_amount_max = 1.5
+color_ramp = SubResource("EmberRamp")
+
+[editable path="Marine"]
+[editable path="Marine/Model"]

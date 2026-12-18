@@ -1,0 +1,34 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/squad/heroes/squad_hero.gd" id="1_hero"]
+[ext_resource type="Script" path="res://game/squad/heroes/hero_data.gd" id="2_data"]
+[ext_resource type="Script" path="res://game/squad/heroes/hero_kit.gd" id="3_kit"]
+
+[sub_resource type="Resource" id="data_test"]
+script = ExtResource("2_data")
+hero_id = &"test_hero"
+display_name = "Test"
+max_health = 20000.0
+armor = 0.0
+move_speed = 6.5
+base_damage = 12.0
+primary_id = &"test_primary"
+secondary_id = &"test_secondary"
+secondary_cooldown = 3.0
+
+[sub_resource type="CapsuleShape3D" id="shape_hero"]
+radius = 0.4
+height = 1.8
+
+[node name="SqRunHero" type="CharacterBody3D"]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_hero")
+data = SubResource("data_test")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("shape_hero")
+
+[node name="Kit" type="Node" parent="."]
+script = ExtResource("3_kit")

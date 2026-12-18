@@ -1,0 +1,108 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/seven_edge/field_edge.gd" id="1_edge"]
+[ext_resource type="Script" path="res://effects/seven_edge/ribbon.gd" id="2_ink"]
+[ext_resource type="Shader" path="res://effects/seven_edge/ribbon.gdshader" id="3_ink"]
+[ext_resource type="Shader" path="res://effects/seven_edge/flare.gdshader" id="4_flare"]
+[ext_resource type="Material" path="res://effects/d54/materials/impact_burst.tres" id="5_add"]
+[ext_resource type="Material" path="res://effects/d54/materials/impact_dust.tres" id="6_dust"]
+[ext_resource type="Material" path="res://effects/weapons/materials/bullet_hole.tres" id="7_rim"]
+
+[ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="8_eddy"]
+
+[ext_resource type="Shader" path="res://effects/seven_edge/vapour.gdshader" id="9_vapour"]
+
+[sub_resource type="ShaderMaterial" id="Vapour"]
+shader = ExtResource("9_vapour")
+shader_parameter/eddies = ExtResource("8_eddy")
+
+[sub_resource type="PlaneMesh" id="Stroke"]
+subdivide_width = 14
+
+[sub_resource type="QuadMesh" id="Stamp"]
+
+[sub_resource type="MultiMesh" id="OneQuad"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Stamp")
+
+[sub_resource type="ShaderMaterial" id="Wake"]
+resource_local_to_scene = true
+shader = ExtResource("3_ink")
+
+[sub_resource type="ShaderMaterial" id="Hot"]
+resource_local_to_scene = true
+shader = ExtResource("4_flare")
+shader_parameter/eddies = ExtResource("8_eddy")
+
+[node name="FieldEdge" type="Node3D"]
+process_mode = 1
+process_priority = 92
+script = ExtResource("1_edge")
+core_seconds = 0.064
+heavy_core_seconds = 0.075
+return_seconds = 0.064
+heavy_return_seconds = 0.075
+burst_vapour = SubResource("Vapour")
+surface_add = ExtResource("5_add")
+surface_dust = ExtResource("6_dust")
+surface_rim = ExtResource("7_rim")
+
+[node name="Ribbon" type="MeshInstance3D" parent="."]
+visible = false
+layers = 2
+material_override = SubResource("Wake")
+cast_shadow = 0
+custom_aabb = AABB(-1.65, -1.65, -2.8, 3.3, 3.3, 2.8)
+ignore_occlusion_culling = true
+mesh = SubResource("Stroke")
+script = ExtResource("2_ink")
+
+[node name="Flare" type="MeshInstance3D" parent="."]
+visible = false
+layers = 2
+material_override = SubResource("Hot")
+cast_shadow = 0
+ignore_occlusion_culling = true
+mesh = SubResource("Stamp")
+
+[node name="Primer" type="MeshInstance3D" parent="."]
+process_mode = 3
+visible = false
+cast_shadow = 0
+ignore_occlusion_culling = true
+
+[node name="Sample" type="MultiMeshInstance3D" parent="."]
+process_mode = 3
+visible = false
+cast_shadow = 0
+ignore_occlusion_culling = true
+multimesh = SubResource("OneQuad")
+
+[node name="DustSample" type="CPUParticles3D" parent="."]
+process_mode = 3
+visible = false
+cast_shadow = 0
+ignore_occlusion_culling = true
+emitting = false
+amount = 1
+lifetime = 0.7
+one_shot = true
+preprocess = 0.012
+explosiveness = 1.0
+mesh = SubResource("Stamp")
+gravity = Vector3(0, 0, 0)
+
+[node name="Return" type="OmniLight3D" parent="."]
+visible = false
+light_color = Color(1, 0.756, 0.455, 1)
+light_energy = 0.0
+light_bake_mode = 0
+light_specular = 0.44
+light_cull_mask = 2
+distance_fade_enabled = true
+distance_fade_begin = 3.0
+distance_fade_length = 1.0
+omni_range = 1.14
+omni_attenuation = 0.85

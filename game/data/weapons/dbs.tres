@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="WeaponData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/data/weapon_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-DBS/WPN-DBS.tscn" id="2_model"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"dbs"
+display_name = "DOUBLE BARREL"
+slot = 3
+slot_rank = 1
+archetype = &"blood"
+model_scene = ExtResource("2_model")
+idle_clip = &"idle_rifle"
+reload_clip = &"reload_rifle"
+caliber = &"12x70"
+damage = 14.0
+weakpoint_multiplier = 1.5
+range = 40.0
+pellets = 16
+point_blank_range = 4.2
+rpm = 96.0
+spread_degrees = 7.0
+aim_spread_multiplier = 0.8
+recoil_vertical = 8.5
+recoil_horizontal = 2.0
+recoil_recovery = 4.0
+aim_recoil_multiplier = 0.7
+aim_fov_degrees = 58.0
+aim_time = 0.26
+magazine_size = 2
+chamber = false
+tactical_reload_time = 2.6
+empty_reload_time = 3.0
+start_magazine = 2
+reload_per_round = true
+reload_start_time = 0.3
+round_insert_time = 0.55
+reload_end_time = 0.4
+execution_ammo = 2
+vm_kick_back = 0.15
+vm_kick_pitch_degrees = 18.0
+vm_kick_yaw_degrees = 2.4
+vm_kick_roll_degrees = 4.5
+vm_spring_stiffness = 120.0
+vm_spring_damping = 12.0
+vm_slide_travel = 0.03
+cam_kick_pitch_degrees = 4.4
+cam_kick_yaw_degrees = 0.9
+cam_spring_stiffness = 100.0
+cam_spring_damping = 13.0
+ammo_per_shot = 2
+knockback = 10.0
+pickup_reserve = 8
+ammo_box = 6

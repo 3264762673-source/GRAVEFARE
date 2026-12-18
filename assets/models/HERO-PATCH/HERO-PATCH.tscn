@@ -1,0 +1,73 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/HERO-PATCH/HERO-PATCH.glb" id="1_model"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/HERO-PATCH/HERO-PATCH_anims.res" id="2_anims"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-SQ-MACE/WPN-SQ-MACE.tscn" id="w0"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-SQ-SHIELD/WPN-SQ-SHIELD.tscn" id="w1"]
+[ext_resource type="PackedScene" path="res://assets/models/WPN-SQ-TOME/WPN-SQ-TOME.tscn" id="w2"]
+[ext_resource type="Material" path="res://assets/models/HERO-PATCH/HERO-PATCH_toon.tres" id="toon_mat"]
+[ext_resource type="Material" path="res://assets/models/HERO-PATCH/HERO-PATCH_halo_toon.tres" id="halo_mat"]
+
+[sub_resource type="TorusMesh" id="TorusMesh_halo"]
+inner_radius = 12.5
+outer_radius = 16.0
+rings = 24
+ring_segments = 6
+
+[node name="HERO-PATCH" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("2_anims")
+autoplay = &"idle"
+
+[node name="HandRAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "RightHand"
+bone_idx = 15
+
+[node name="hand_r" type="Marker3D" parent="Model/Armature/Skeleton3D/HandRAttach"]
+transform = Transform3D(85.514755, 51.064865, -8.922581, -4.610516, -9.651901, -99.42627, -51.633068, 85.4355, -5.8994145, -1.0657806, 9.131859, 2.9185448)
+gizmo_extents = 0.15
+
+[node name="HandLAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "LeftHand"
+bone_idx = 11
+
+[node name="hand_l" type="Marker3D" parent="Model/Armature/Skeleton3D/HandLAttach"]
+transform = Transform3D(89.07388, -43.106697, 14.410306, 14.792372, -2.4848359, -98.86867, 42.977085, 90.19777, 4.163165, 1.715271, 10.195789, 0.40351486)
+gizmo_extents = 0.15
+
+[node name="BackAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Spine"
+bone_idx = 3
+
+[node name="back" type="Marker3D" parent="Model/Armature/Skeleton3D/BackAttach"]
+transform = Transform3D(-100, 0, -8.742278e-06, 3.6233455e-08, 99.999146, -0.41446245, 8.742202e-06, -0.41446245, -99.999146, 0, -3.1284332, -30.980528)
+gizmo_extents = 0.15
+
+[node name="HeadAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Head"
+bone_idx = 5
+
+[node name="Halo" type="MeshInstance3D" parent="Model/Armature/Skeleton3D/HeadAttach"]
+transform = Transform3D(0.992368, -0.121705, -0.019864, 0.080463, 0.516999, 0.852196, -0.093447, -0.847290, 0.522845, -3.611765, 30.502884, -9.594343)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_halo")
+material_override = ExtResource("halo_mat")
+
+[node name="Mace" parent="Model/Armature/Skeleton3D/HandRAttach/hand_r" instance=ExtResource("w0")]
+visible = false
+
+[node name="Shield" parent="Model/Armature/Skeleton3D/HandLAttach/hand_l" instance=ExtResource("w1")]
+visible = false
+
+[node name="Tome" parent="Model/Armature/Skeleton3D/HandLAttach/hand_l" instance=ExtResource("w2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+
+[node name="char1" parent="Model/Armature/Skeleton3D"]
+material_override = ExtResource("toon_mat")
+
+[editable path="Model"]

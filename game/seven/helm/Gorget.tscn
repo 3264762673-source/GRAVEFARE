@@ -1,0 +1,16 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/models/Spanwatch/Gorget.res" id="1_fitting"]
+[ext_resource type="Material" path="res://game/seven/helm/Signal.tres" id="2_pigment"]
+
+[ext_resource type="Skin" path="res://assets/models/SeventhHelm/CollarSkin.res" id="3_skin"]
+
+[node name="Gorget" type="Node3D"]
+
+[node name="Enamel" type="MeshInstance3D" parent="."]
+material_override = ExtResource("2_pigment")
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("1_fitting")
+skin = ExtResource("3_skin")
+skeleton = NodePath("../..")

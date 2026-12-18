@@ -1,0 +1,18 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/v2_bastion/materials/v2b_night_sky.gdshader" id="1_sky"]
+
+; M5 sky: the M3 night sky shader, more of the city burning (fire glow, red clouds) and a violet
+; cast from the hive.
+[resource]
+shader = ExtResource("1_sky")
+shader_parameter/zenith_color = Color(0.03, 0.012, 0.045, 1)
+shader_parameter/horizon_color = Color(0.16, 0.06, 0.12, 1)
+shader_parameter/fire_glow_color = Color(1, 0.38, 0.12, 1)
+shader_parameter/cloud_color = Color(0.09, 0.05, 0.08, 1)
+shader_parameter/cloud_fire_color = Color(0.62, 0.2, 0.12, 1)
+shader_parameter/ground_color = Color(0.03, 0.015, 0.02, 1)
+shader_parameter/fire_direction = Vector2(0.4, -1)
+shader_parameter/fire_glow_amount = 1.3
+shader_parameter/cloud_coverage = 0.62
+shader_parameter/star_density = 0.2

@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[resource]
+resource_name = "LAMP_AMBER_FLICKER"
+albedo_color = Color(1, 0.65882355, 0.19607843, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(1, 0.65882355, 0.19607843, 1)
+emission_energy_multiplier = 1.15

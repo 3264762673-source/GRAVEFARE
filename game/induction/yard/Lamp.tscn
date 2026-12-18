@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/yard/mechanism.gd" id="1_driver"]
+[ext_resource type="ArrayMesh" path="res://game/induction/yard/Lamp.res" id="2_metal"]
+[ext_resource type="Shader" path="res://game/induction/yard/yard.gdshader" id="3_move"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="4_iron"]
+[ext_resource type="AudioStream" path="res://audio/ambience/spots/power_spark_01.wav" id="5_sound"]
+
+[sub_resource type="ShaderMaterial" id="Finish"]
+resource_local_to_scene = true
+shader = ExtResource("3_move")
+shader_parameter/kind = 3
+shader_parameter/wear = ExtResource("4_iron")
+
+[node name="Lamp" type="MeshInstance3D"]
+mesh = ExtResource("2_metal")
+script = ExtResource("1_driver")
+cast_shadow = 0
+material_override = SubResource("Finish")
+extra_cull_margin = 0.08
+visibility_range_end = 23.0
+visibility_range_end_margin = 1.0
+kind = 3
+radius = 3.7
+sight_height = 1.75
+recovery = 1.55
+response = 0.16
+
+[node name="Cue" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 1.75, 0)
+stream = ExtResource("5_sound")
+bus = &"SFX"
+volume_db = -17.0
+pitch_scale = 1.09
+unit_size = 1.85
+max_distance = 11.0
+playback_type = 1
+
+[node name="Spill" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.79, 0.18)
+omni_range = 3.8
+light_color = Color(1, 0.54, 0.21, 1)
+light_energy = 1.22
+distance_fade_enabled = true
+distance_fade_begin = 10.0
+distance_fade_length = 3.0

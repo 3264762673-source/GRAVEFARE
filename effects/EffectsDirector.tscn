@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/effects_director.gd" id="1_dir"]
+[ext_resource type="PackedScene" path="res://effects/gore/GoreFX.tscn" id="2_gore"]
+[ext_resource type="PackedScene" path="res://effects/glitch_head/GlitchShards.tscn" id="3_shards"]
+[ext_resource type="PackedScene" path="res://effects/weapons/WeaponFX.tscn" id="4_weapons"]
+[ext_resource type="PackedScene" path="res://effects/explosion/ExplosionFX.tscn" id="5_explosion"]
+[ext_resource type="PackedScene" path="res://effects/laser_axe/LaserAxeFX.tscn" id="6_laser"]
+[ext_resource type="PackedScene" path="res://effects/overclock/OverclockScreen.tscn" id="7_overclock"]
+[ext_resource type="PackedScene" path="res://effects/screen/ExecutionScreen.tscn" id="8_execution"]
+[ext_resource type="PackedScene" path="res://effects/screen/DamageScreen.tscn" id="9_damage"]
+[ext_resource type="PackedScene" path="res://effects/screen/ShotPunch.tscn" id="10_shot_punch"]
+[ext_resource type="PackedScene" path="res://effects/calibration/CalibrationFX.tscn" id="11_calibration"]
+[ext_resource type="PackedScene" path="res://effects/arsenal/ArsenalFX.tscn" id="12_arsenal"]
+[ext_resource type="PackedScene" path="res://effects/v2_defence/DefenceFX.tscn" id="13_v2_defence"]
+
+[node name="EffectsDirector" type="Node"]
+script = ExtResource("1_dir")
+
+[node name="World" type="Node3D" parent="."]
+
+[node name="Gore" parent="." instance=ExtResource("2_gore")]
+
+[node name="GlitchShards" parent="." instance=ExtResource("3_shards")]
+
+[node name="WeaponFX" parent="." instance=ExtResource("4_weapons")]
+
+[node name="ExplosionFX" parent="." instance=ExtResource("5_explosion")]
+
+[node name="LaserAxeFX" parent="." instance=ExtResource("6_laser")]
+
+[node name="OverclockScreen" parent="." instance=ExtResource("7_overclock")]
+
+[node name="ExecutionScreen" parent="." instance=ExtResource("8_execution")]
+
+[node name="DamageScreen" parent="." instance=ExtResource("9_damage")]
+
+[node name="ShotPunch" parent="." instance=ExtResource("10_shot_punch")]
+
+[node name="CalibrationFX" parent="." instance=ExtResource("11_calibration")]
+
+[node name="ArsenalFX" parent="." instance=ExtResource("12_arsenal")]
+
+[node name="DefenceFX" parent="." instance=ExtResource("13_v2_defence")]

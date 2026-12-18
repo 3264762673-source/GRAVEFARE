@@ -1,0 +1,927 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/squad/maps/squad_map.gd" id="1_oo3ei"]
+[ext_resource type="Script" path="res://game/squad/maps/arena_core/arena_tile.gd" id="2_hyn43"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_01.res" id="3_lwxa1"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_01_trim.res" id="4_5dqol"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_01_warn.res" id="5_0050x"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_01_shape.res" id="6_dwi7i"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_02.res" id="7_sfl3a"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_02_trim.res" id="8_ajsi3"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_02_warn.res" id="9_5kqdd"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_02_shape.res" id="10_g2f8x"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_03.res" id="11_4jmku"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_03_trim.res" id="12_0y8kt"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_03_warn.res" id="13_tup3w"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_03_shape.res" id="14_2kgda"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_04.res" id="15_fxnlu"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_04_trim.res" id="16_ubpys"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_04_warn.res" id="17_wjci8"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_04_shape.res" id="18_rgoq0"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_05.res" id="19_cgmgl"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_05_trim.res" id="20_6v5bk"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_05_warn.res" id="21_qffmv"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_05_shape.res" id="22_bwifl"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_06.res" id="23_86xco"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_06_trim.res" id="24_13ny5"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_06_warn.res" id="25_lrus0"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_06_shape.res" id="26_4bumr"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_07.res" id="27_pvcos"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_07_trim.res" id="28_4h13f"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_07_warn.res" id="29_e1d5o"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_07_shape.res" id="30_0kalk"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_08.res" id="31_stk21"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_08_trim.res" id="32_hjxsc"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_08_warn.res" id="33_b63pd"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_08_shape.res" id="34_owset"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_09.res" id="35_3a3qa"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_09_trim.res" id="36_nwd5m"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_09_warn.res" id="37_jdsp7"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_09_shape.res" id="38_5he7t"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_10.res" id="39_maf8k"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_10_trim.res" id="40_8fpqb"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_10_warn.res" id="41_d8off"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_10_shape.res" id="42_1n861"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_11.res" id="43_nexo0"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_11_trim.res" id="44_icvx5"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_11_warn.res" id="45_qpn4m"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_11_shape.res" id="46_hoq4b"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_12.res" id="47_hh5s7"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_12_trim.res" id="48_86yui"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_12_warn.res" id="49_3nlty"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_12_shape.res" id="50_vc04a"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_13.res" id="51_vk88q"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_13_trim.res" id="52_3h6vp"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_13_warn.res" id="53_jiaur"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_13_shape.res" id="54_fjkwf"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_14.res" id="55_dcn2h"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_14_trim.res" id="56_c1om1"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_14_warn.res" id="57_bx3tr"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_14_shape.res" id="58_e33lt"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_15.res" id="59_5uwpa"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_15_trim.res" id="60_3om5w"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_15_warn.res" id="61_l8rul"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_15_shape.res" id="62_m8sr3"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_16.res" id="63_y44ot"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_16_trim.res" id="64_xoghe"]
+[ext_resource type="ArrayMesh" path="res://game/squad/maps/arena_core/meshes/tile_16_warn.res" id="65_gednm"]
+[ext_resource type="Shape3D" path="res://game/squad/maps/arena_core/meshes/tile_16_shape.res" id="66_652y5"]
+[ext_resource type="Material" path="res://game/squad/maps/arena_core/materials/arena_gold.tres" id="67_7vvcq"]
+[ext_resource type="Material" path="res://game/squad/maps/arena_core/materials/arena_red.tres" id="68_dwy5k"]
+[ext_resource type="Material" path="res://game/squad/maps/arena_core/materials/arena_pillar.tres" id="69_1el4x"]
+[ext_resource type="Material" path="res://game/squad/maps/arena_core/materials/arena_data_fall.tres" id="70_gnnet"]
+[ext_resource type="Material" path="res://game/squad/maps/arena_core/materials/arena_nebula.tres" id="71_hrxvd"]
+[ext_resource type="NavigationMesh" path="res://game/squad/maps/arena_core/arena_nav_hero.res" id="72_2ups5"]
+[ext_resource type="NavigationMesh" path="res://game/squad/maps/arena_core/arena_nav_boss.res" id="73_pinqh"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_8obmg"]
+sky_top_color = Color(0.16470589, 0.09411765, 0.2509804, 1)
+sky_horizon_color = Color(0.47843137, 0.22745098, 0.36078432, 1)
+sky_curve = 0.12
+ground_bottom_color = Color(0.07058824, 0.039215688, 0.10980392, 1)
+ground_horizon_color = Color(0.47843137, 0.22745098, 0.36078432, 1)
+sun_angle_max = 12.0
+sun_curve = 0.08
+
+[sub_resource type="Sky" id="Sky_cbem0"]
+sky_material = SubResource("ProceduralSkyMaterial_8obmg")
+
+[sub_resource type="Environment" id="Environment_6vq1i"]
+background_mode = 2
+sky = SubResource("Sky_cbem0")
+ambient_light_source = 2
+ambient_light_color = Color(0.5490196, 0.5019608, 0.8, 1)
+ambient_light_sky_contribution = 0.0
+ambient_light_energy = 0.3
+tonemap_mode = 2
+tonemap_white = 4.0
+glow_enabled = true
+glow_intensity = 0.6
+fog_enabled = true
+fog_light_color = Color(0.3529412, 0.17254902, 0.34509805, 1)
+fog_density = 0.004
+fog_sky_affect = 0.0
+
+[sub_resource type="TorusMesh" id="TorusMesh_hs30k"]
+inner_radius = 30.4
+outer_radius = 31.0
+rings = 96
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="TorusMesh_mtgks"]
+inner_radius = 7.4
+outer_radius = 7.9
+rings = 72
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sxh7i"]
+top_radius = 31.0
+bottom_radius = 22.0
+height = 12.0
+radial_segments = 48
+
+[sub_resource type="TorusMesh" id="TorusMesh_gxe4e"]
+inner_radius = 34.0
+outer_radius = 34.5
+rings = 96
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="TorusMesh_uqeic"]
+inner_radius = 37.0
+outer_radius = 37.5
+rings = 96
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_4wbww"]
+top_radius = 1.1
+bottom_radius = 1.5
+height = 20.0
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_w50s0"]
+radius = 1.4
+height = 2.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cven5"]
+top_radius = 1.1
+bottom_radius = 1.5
+height = 20.0
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_igrf5"]
+radius = 1.4
+height = 2.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_35q4l"]
+top_radius = 1.1
+bottom_radius = 1.5
+height = 20.0
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_py734"]
+radius = 1.4
+height = 2.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tc26o"]
+top_radius = 1.1
+bottom_radius = 1.5
+height = 20.0
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_em3p5"]
+radius = 1.4
+height = 2.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mi2uc"]
+top_radius = 1.1
+bottom_radius = 1.5
+height = 20.0
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_3jlqn"]
+radius = 1.4
+height = 2.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_8c41m"]
+top_radius = 1.1
+bottom_radius = 1.5
+height = 20.0
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_34u0d"]
+radius = 1.4
+height = 2.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5leqf"]
+top_radius = 1.1
+bottom_radius = 1.5
+height = 20.0
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_11fk6"]
+radius = 1.4
+height = 2.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ndu5e"]
+top_radius = 1.1
+bottom_radius = 1.5
+height = 20.0
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_e7o7h"]
+radius = 1.4
+height = 2.2
+
+[sub_resource type="QuadMesh" id="QuadMesh_1gdro"]
+size = Vector2(16, 120)
+
+[sub_resource type="QuadMesh" id="QuadMesh_dnkyr"]
+size = Vector2(16, 120)
+
+[sub_resource type="QuadMesh" id="QuadMesh_qdyi0"]
+size = Vector2(16, 120)
+
+[sub_resource type="QuadMesh" id="QuadMesh_02raj"]
+size = Vector2(16, 120)
+
+[sub_resource type="QuadMesh" id="QuadMesh_5gex5"]
+size = Vector2(16, 120)
+
+[sub_resource type="QuadMesh" id="QuadMesh_rckyt"]
+size = Vector2(16, 120)
+
+[sub_resource type="QuadMesh" id="QuadMesh_0vmeu"]
+size = Vector2(16, 120)
+
+[sub_resource type="QuadMesh" id="QuadMesh_vi0h3"]
+size = Vector2(16, 120)
+
+[sub_resource type="QuadMesh" id="QuadMesh_8y0re"]
+size = Vector2(16, 120)
+
+[sub_resource type="QuadMesh" id="QuadMesh_spkle"]
+size = Vector2(16, 120)
+
+[sub_resource type="QuadMesh" id="QuadMesh_mtq0j"]
+size = Vector2(16, 120)
+
+[sub_resource type="QuadMesh" id="QuadMesh_g66g2"]
+size = Vector2(16, 120)
+
+[sub_resource type="TorusMesh" id="TorusMesh_po5x2"]
+inner_radius = 70.0
+outer_radius = 71.6
+rings = 120
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="TorusMesh_aiol5"]
+inner_radius = 96.0
+outer_radius = 97.6
+rings = 120
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="TorusMesh_2cjdx"]
+inner_radius = 122.0
+outer_radius = 123.6
+rings = 120
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_41q16"]
+top_radius = 150.0
+bottom_radius = 150.0
+radial_segments = 48
+
+[node name="ArenaCore" type="Node3D" unique_id=1316712514]
+script = ExtResource("1_oo3ei")
+map_id = &"arena_core"
+theme = &"core"
+display_key = "squad.arena"
+display_default = "Algorithm Core"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=341257513]
+environment = SubResource("Environment_6vq1i")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1251806150]
+transform = Transform3D(-0.7071068, -0.4974683, 0.5025189, 0, 0.7106691, 0.7035265, -0.7071068, 0.4974683, -0.5025189, 0, 60, 0)
+light_color = Color(1, 0.8509804, 0.627451, 1)
+light_energy = 0.9
+light_specular = 0.5
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
+
+[node name="AccentLights" type="Node3D" parent="." unique_id=57906525]
+
+[node name="Core" type="OmniLight3D" parent="AccentLights" unique_id=1147223135]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -6)
+light_color = Color(1, 0.3098039, 0.6588235, 1)
+light_energy = 1.6
+light_specular = 0.0
+omni_range = 8.0
+omni_attenuation = 1.4
+
+[node name="Ring_1" type="OmniLight3D" parent="AccentLights" unique_id=348299829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 2.5, 8)
+light_color = Color(1, 0.7529412, 0.2901961, 1)
+light_energy = 1.2
+light_specular = 0.0
+omni_range = 6.0
+omni_attenuation = 1.4
+
+[node name="Ring_2" type="OmniLight3D" parent="AccentLights" unique_id=1143478619]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 2.5, 8)
+light_color = Color(1, 0.7529412, 0.2901961, 1)
+light_energy = 1.2
+light_specular = 0.0
+omni_range = 6.0
+omni_attenuation = 1.4
+
+[node name="Ring_3" type="OmniLight3D" parent="AccentLights" unique_id=610882917]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -20)
+light_color = Color(1, 0.7529412, 0.2901961, 1)
+light_energy = 1.2
+light_specular = 0.0
+omni_range = 6.0
+omni_attenuation = 1.4
+
+[node name="Terrain" type="Node3D" parent="." unique_id=942141437 groups=["squad_nav_source"]]
+
+[node name="Tiles" type="Node3D" parent="Terrain" unique_id=707293531]
+
+[node name="Tile_01" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=1397822157 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+metadata/ring = 0
+metadata/index = 1
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_01" unique_id=1333869432 groups=["scene_ground"]]
+mesh = ExtResource("3_lwxa1")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_01" unique_id=801413220 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("4_5dqol")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_01" unique_id=747327374 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("5_0050x")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_01" unique_id=125818777]
+shape = ExtResource("6_dwi7i")
+
+[node name="Tile_02" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=1270287072 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+metadata/ring = 0
+metadata/index = 2
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_02" unique_id=228214030 groups=["scene_ground"]]
+mesh = ExtResource("7_sfl3a")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_02" unique_id=311727661 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("8_ajsi3")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_02" unique_id=135666446 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("9_5kqdd")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_02" unique_id=1278376977]
+shape = ExtResource("10_g2f8x")
+
+[node name="Tile_03" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=2035590427 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+metadata/ring = 0
+metadata/index = 3
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_03" unique_id=796301514 groups=["scene_ground"]]
+mesh = ExtResource("11_4jmku")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_03" unique_id=1764652932 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("12_0y8kt")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_03" unique_id=895560363 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("13_tup3w")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_03" unique_id=714958595]
+shape = ExtResource("14_2kgda")
+
+[node name="Tile_04" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=730237963 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+metadata/ring = 0
+metadata/index = 4
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_04" unique_id=1601103963 groups=["scene_ground"]]
+mesh = ExtResource("15_fxnlu")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_04" unique_id=997339694 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("16_ubpys")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_04" unique_id=1395537644 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("17_wjci8")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_04" unique_id=1717267629]
+shape = ExtResource("18_rgoq0")
+
+[node name="Tile_05" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=1892858029 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+tile_radius = 6.0
+metadata/ring = 1
+metadata/index = 5
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_05" unique_id=2108994269 groups=["scene_ground"]]
+mesh = ExtResource("19_cgmgl")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_05" unique_id=538404391 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("20_6v5bk")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_05" unique_id=108872438 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("21_qffmv")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_05" unique_id=1593387438]
+shape = ExtResource("22_bwifl")
+
+[node name="Tile_06" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=315542968 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+tile_radius = 6.0
+metadata/ring = 1
+metadata/index = 6
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_06" unique_id=1232583202 groups=["scene_ground"]]
+mesh = ExtResource("23_86xco")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_06" unique_id=1612212972 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("24_13ny5")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_06" unique_id=1405958949 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("25_lrus0")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_06" unique_id=1615186727]
+shape = ExtResource("26_4bumr")
+
+[node name="Tile_07" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=1395024229 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+tile_radius = 6.0
+metadata/ring = 1
+metadata/index = 7
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_07" unique_id=672236215 groups=["scene_ground"]]
+mesh = ExtResource("27_pvcos")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_07" unique_id=699142940 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("28_4h13f")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_07" unique_id=237254193 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("29_e1d5o")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_07" unique_id=57453358]
+shape = ExtResource("30_0kalk")
+
+[node name="Tile_08" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=756522382 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+tile_radius = 6.0
+metadata/ring = 1
+metadata/index = 8
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_08" unique_id=2140747326 groups=["scene_ground"]]
+mesh = ExtResource("31_stk21")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_08" unique_id=1397954248 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("32_hjxsc")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_08" unique_id=1614657242 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("33_b63pd")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_08" unique_id=374507659]
+shape = ExtResource("34_owset")
+
+[node name="Tile_09" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=1373790855 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+tile_radius = 6.0
+metadata/ring = 1
+metadata/index = 9
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_09" unique_id=2044000716 groups=["scene_ground"]]
+mesh = ExtResource("35_3a3qa")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_09" unique_id=256581632 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("36_nwd5m")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_09" unique_id=1646979640 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("37_jdsp7")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_09" unique_id=1955652273]
+shape = ExtResource("38_5he7t")
+
+[node name="Tile_10" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=1161003134 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+tile_radius = 6.0
+metadata/ring = 1
+metadata/index = 10
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_10" unique_id=848790569 groups=["scene_ground"]]
+mesh = ExtResource("39_maf8k")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_10" unique_id=527578660 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("40_8fpqb")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_10" unique_id=1435456461 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("41_d8off")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_10" unique_id=399043879]
+shape = ExtResource("42_1n861")
+
+[node name="Tile_11" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=279239905 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+tile_radius = 8.5
+metadata/ring = 2
+metadata/index = 11
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_11" unique_id=109423104 groups=["scene_ground"]]
+mesh = ExtResource("43_nexo0")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_11" unique_id=1196990147 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("44_icvx5")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_11" unique_id=1401176740 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("45_qpn4m")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_11" unique_id=329956768]
+shape = ExtResource("46_hoq4b")
+
+[node name="Tile_12" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=2146975176 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+tile_radius = 8.5
+metadata/ring = 2
+metadata/index = 12
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_12" unique_id=1969034151 groups=["scene_ground"]]
+mesh = ExtResource("47_hh5s7")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_12" unique_id=886112978 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("48_86yui")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_12" unique_id=1235582087 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("49_3nlty")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_12" unique_id=131594848]
+shape = ExtResource("50_vc04a")
+
+[node name="Tile_13" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=453165944 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+tile_radius = 8.5
+metadata/ring = 2
+metadata/index = 13
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_13" unique_id=905703031 groups=["scene_ground"]]
+mesh = ExtResource("51_vk88q")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_13" unique_id=1363224111 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("52_3h6vp")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_13" unique_id=33405314 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("53_jiaur")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_13" unique_id=1241516950]
+shape = ExtResource("54_fjkwf")
+
+[node name="Tile_14" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=1662379956 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+tile_radius = 8.5
+metadata/ring = 2
+metadata/index = 14
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_14" unique_id=500288002 groups=["scene_ground"]]
+mesh = ExtResource("55_dcn2h")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_14" unique_id=1795079837 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("56_c1om1")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_14" unique_id=828487224 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("57_bx3tr")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_14" unique_id=286721174]
+shape = ExtResource("58_e33lt")
+
+[node name="Tile_15" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=1247043675 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+tile_radius = 8.5
+metadata/ring = 2
+metadata/index = 15
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_15" unique_id=14462266 groups=["scene_ground"]]
+mesh = ExtResource("59_5uwpa")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_15" unique_id=726688437 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("60_3om5w")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_15" unique_id=231467888 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("61_l8rul")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_15" unique_id=1599457874]
+shape = ExtResource("62_m8sr3")
+
+[node name="Tile_16" type="AnimatableBody3D" parent="Terrain/Tiles" unique_id=1252072385 groups=["arena_tile"]]
+sync_to_physics = false
+script = ExtResource("2_hyn43")
+tile_radius = 8.5
+metadata/ring = 2
+metadata/index = 16
+
+[node name="Mesh" type="MeshInstance3D" parent="Terrain/Tiles/Tile_16" unique_id=2098225894 groups=["scene_ground"]]
+mesh = ExtResource("63_y44ot")
+
+[node name="Trim" type="MeshInstance3D" parent="Terrain/Tiles/Tile_16" unique_id=1381927301 groups=["scene_surface"]]
+cast_shadow = 0
+mesh = ExtResource("64_xoghe")
+
+[node name="Warn" type="MeshInstance3D" parent="Terrain/Tiles/Tile_16" unique_id=1025166179 groups=["scene_surface"]]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("65_gednm")
+
+[node name="Shape" type="CollisionShape3D" parent="Terrain/Tiles/Tile_16" unique_id=1545254135]
+shape = ExtResource("66_652y5")
+
+[node name="Rim" type="Node3D" parent="." unique_id=1943906182]
+
+[node name="GoldRing" type="MeshInstance3D" parent="Rim" unique_id=976012278 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+material_override = ExtResource("67_7vvcq")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_hs30k")
+
+[node name="RedRing" type="MeshInstance3D" parent="Rim" unique_id=1930587069 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+material_override = ExtResource("68_dwy5k")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_mtgks")
+
+[node name="Pedestal" type="MeshInstance3D" parent="Rim" unique_id=329346560 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -8.1, 0)
+material_override = ExtResource("69_1el4x")
+mesh = SubResource("CylinderMesh_sxh7i")
+
+[node name="OuterRing_1" type="MeshInstance3D" parent="Rim" unique_id=693950474 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+material_override = ExtResource("67_7vvcq")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_gxe4e")
+
+[node name="OuterRing_2" type="MeshInstance3D" parent="Rim" unique_id=13047480 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+material_override = ExtResource("67_7vvcq")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_uqeic")
+
+[node name="Pillar_01" type="MeshInstance3D" parent="Rim" unique_id=653202084 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.488024, 3, 12.628553)
+material_override = ExtResource("69_1el4x")
+mesh = SubResource("CylinderMesh_4wbww")
+
+[node name="PillarCap_01" type="MeshInstance3D" parent="Rim" unique_id=1810522496 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.488024, 13.6, 12.628553)
+material_override = ExtResource("67_7vvcq")
+mesh = SubResource("SphereMesh_w50s0")
+
+[node name="Pillar_02" type="MeshInstance3D" parent="Rim" unique_id=1157216916 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.628553, 3, 30.488024)
+material_override = ExtResource("69_1el4x")
+mesh = SubResource("CylinderMesh_cven5")
+
+[node name="PillarCap_02" type="MeshInstance3D" parent="Rim" unique_id=1896928167 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.628553, 13.6, 30.488024)
+material_override = ExtResource("67_7vvcq")
+mesh = SubResource("SphereMesh_igrf5")
+
+[node name="Pillar_03" type="MeshInstance3D" parent="Rim" unique_id=1658362980 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.628553, 3, 30.488024)
+material_override = ExtResource("69_1el4x")
+mesh = SubResource("CylinderMesh_35q4l")
+
+[node name="PillarCap_03" type="MeshInstance3D" parent="Rim" unique_id=1225752871 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.628553, 13.6, 30.488024)
+material_override = ExtResource("67_7vvcq")
+mesh = SubResource("SphereMesh_py734")
+
+[node name="Pillar_04" type="MeshInstance3D" parent="Rim" unique_id=1888352283 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.488024, 3, 12.628553)
+material_override = ExtResource("69_1el4x")
+mesh = SubResource("CylinderMesh_tc26o")
+
+[node name="PillarCap_04" type="MeshInstance3D" parent="Rim" unique_id=1796052506 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.488024, 13.6, 12.628553)
+material_override = ExtResource("67_7vvcq")
+mesh = SubResource("SphereMesh_em3p5")
+
+[node name="Pillar_05" type="MeshInstance3D" parent="Rim" unique_id=1345720695 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.488024, 3, -12.628553)
+material_override = ExtResource("69_1el4x")
+mesh = SubResource("CylinderMesh_mi2uc")
+
+[node name="PillarCap_05" type="MeshInstance3D" parent="Rim" unique_id=1134217006 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.488024, 13.6, -12.628553)
+material_override = ExtResource("67_7vvcq")
+mesh = SubResource("SphereMesh_3jlqn")
+
+[node name="Pillar_06" type="MeshInstance3D" parent="Rim" unique_id=1773151731 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.628553, 3, -30.488024)
+material_override = ExtResource("69_1el4x")
+mesh = SubResource("CylinderMesh_8c41m")
+
+[node name="PillarCap_06" type="MeshInstance3D" parent="Rim" unique_id=375816310 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.628553, 13.6, -30.488024)
+material_override = ExtResource("67_7vvcq")
+mesh = SubResource("SphereMesh_34u0d")
+
+[node name="Pillar_07" type="MeshInstance3D" parent="Rim" unique_id=675746718 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.628553, 3, -30.488024)
+material_override = ExtResource("69_1el4x")
+mesh = SubResource("CylinderMesh_5leqf")
+
+[node name="PillarCap_07" type="MeshInstance3D" parent="Rim" unique_id=2008299032 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.628553, 13.6, -30.488024)
+material_override = ExtResource("67_7vvcq")
+mesh = SubResource("SphereMesh_11fk6")
+
+[node name="Pillar_08" type="MeshInstance3D" parent="Rim" unique_id=818525190 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.488024, 3, -12.628553)
+material_override = ExtResource("69_1el4x")
+mesh = SubResource("CylinderMesh_ndu5e")
+
+[node name="PillarCap_08" type="MeshInstance3D" parent="Rim" unique_id=1991138782 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.488024, 13.6, -12.628553)
+material_override = ExtResource("67_7vvcq")
+mesh = SubResource("SphereMesh_e7o7h")
+
+[node name="DataFalls" type="Node3D" parent="." unique_id=415846823]
+
+[node name="Fall_01" type="MeshInstance3D" parent="DataFalls" unique_id=1943605640 groups=["scene_surface_exempt"]]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 46, 10, 0)
+material_override = ExtResource("70_gnnet")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_1gdro")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_02" type="MeshInstance3D" parent="DataFalls" unique_id=265552680 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, 39.83717, 10, 23)
+material_override = ExtResource("70_gnnet")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_dnkyr")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_03" type="MeshInstance3D" parent="DataFalls" unique_id=256086412 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, 23, 10, 39.83717)
+material_override = ExtResource("70_gnnet")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_qdyi0")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_04" type="MeshInstance3D" parent="DataFalls" unique_id=3891494 groups=["scene_surface_exempt"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8166876e-15, 10, 46)
+material_override = ExtResource("70_gnnet")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_02raj")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_05" type="MeshInstance3D" parent="DataFalls" unique_id=1548493136 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, -23, 10, 39.83717)
+material_override = ExtResource("70_gnnet")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_5gex5")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_06" type="MeshInstance3D" parent="DataFalls" unique_id=653401898 groups=["scene_surface_exempt"]]
+transform = Transform3D(0.49999997, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.49999997, -39.83717, 10, 23)
+material_override = ExtResource("70_gnnet")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_rckyt")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_07" type="MeshInstance3D" parent="DataFalls" unique_id=1968204675 groups=["scene_surface_exempt"]]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -46, 10, 5.633375e-15)
+material_override = ExtResource("70_gnnet")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_0vmeu")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_08" type="MeshInstance3D" parent="DataFalls" unique_id=104193688 groups=["scene_surface_exempt"]]
+transform = Transform3D(-0.50000006, 0, -0.8660254, 0, 1, 0, 0.8660254, 0, -0.50000006, -39.83717, 10, -23)
+material_override = ExtResource("70_gnnet")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_vi0h3")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_09" type="MeshInstance3D" parent="DataFalls" unique_id=304241168 groups=["scene_surface_exempt"]]
+transform = Transform3D(-0.8660254, 0, -0.50000006, 0, 1, 0, 0.50000006, 0, -0.8660254, -23, 10, -39.83717)
+material_override = ExtResource("70_gnnet")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_8y0re")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_10" type="MeshInstance3D" parent="DataFalls" unique_id=2087472150 groups=["scene_surface_exempt"]]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.4500625e-15, 10, -46)
+material_override = ExtResource("70_gnnet")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_spkle")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_11" type="MeshInstance3D" parent="DataFalls" unique_id=1088039946 groups=["scene_surface_exempt"]]
+transform = Transform3D(-0.8660254, 0, 0.49999997, 0, 1, 0, -0.49999997, 0, -0.8660254, 23, 10, -39.83717)
+material_override = ExtResource("70_gnnet")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_mtq0j")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Fall_12" type="MeshInstance3D" parent="DataFalls" unique_id=138673688 groups=["scene_surface_exempt"]]
+transform = Transform3D(-0.4999999, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, -0.4999999, 39.83717, 10, -23)
+material_override = ExtResource("70_gnnet")
+cast_shadow = 0
+mesh = SubResource("QuadMesh_g66g2")
+metadata/surface_exempt_reason = "animated data-rain / effect shader (transparent scrolling glyphs), not a solid surface"
+
+[node name="Background" type="Node3D" parent="." unique_id=1437485527]
+
+[node name="Halo_1" type="MeshInstance3D" parent="Background" unique_id=1412211758 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+material_override = ExtResource("67_7vvcq")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_po5x2")
+
+[node name="Halo_2" type="MeshInstance3D" parent="Background" unique_id=701915170 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
+material_override = ExtResource("68_dwy5k")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_aiol5")
+
+[node name="Halo_3" type="MeshInstance3D" parent="Background" unique_id=1127059391 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14, 0)
+material_override = ExtResource("67_7vvcq")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_2cjdx")
+
+[node name="NebulaDisc" type="MeshInstance3D" parent="Background" unique_id=1120204541 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -40, 0)
+material_override = ExtResource("71_hrxvd")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_41q16")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=258470487]
+navigation_mesh = ExtResource("72_2ups5")
+
+[node name="NavigationRegionBoss" type="NavigationRegion3D" parent="." unique_id=730199636]
+navigation_mesh = ExtResource("73_pinqh")
+navigation_layers = 2
+
+[node name="Props" type="Node3D" parent="." unique_id=1396973788]
+
+[node name="Markers" type="Node3D" parent="." unique_id=393133245]
+
+[node name="SquadStart_1" type="Marker3D" parent="Markers" unique_id=241579105]
+transform = Transform3D(0.9393727, 0, 0.34289783, 0, 1, 0, -0.34289783, 0, 0.9393727, 8.2295475, 0, 22.544945)
+
+[node name="SquadStart_2" type="Marker3D" parent="Markers" unique_id=1576481696]
+transform = Transform3D(1, 0, 6.1232336e-17, 0, 1, 0, -6.1232336e-17, 0, 1, 1.4695761e-15, 0, 24)
+
+[node name="SquadStart_3" type="Marker3D" parent="Markers" unique_id=1032013686]
+transform = Transform3D(0.9393727, 0, -0.34289783, 0, 1, 0, 0.34289783, 0, 0.9393727, -8.2295475, 0, 22.544945)
+
+[node name="BossSpawn" type="Marker3D" parent="Markers" unique_id=525259258]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6)
+
+[node name="KillZ" type="Marker3D" parent="Markers" unique_id=1405057793]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -25, 0)
+metadata/kill_y = -25.0

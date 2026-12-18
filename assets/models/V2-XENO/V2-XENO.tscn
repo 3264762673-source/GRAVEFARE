@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/V2-XENO/V2-XENO.glb" id="1_aqbv1"]
+[ext_resource type="AnimationLibrary" path="res://assets/models/V2-XENO/v2_xeno_anims.tres" id="2_hfsjy"]
+
+[node name="V2Xeno" type="Node3D" unique_id=1022385021]
+
+[node name="Model" type="Node3D" parent="." unique_id=1831461151 instance=ExtResource("1_aqbv1")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2123693780]
+root_node = NodePath("../Model")
+libraries/ = ExtResource("2_hfsjy")
+autoplay = &"idle"

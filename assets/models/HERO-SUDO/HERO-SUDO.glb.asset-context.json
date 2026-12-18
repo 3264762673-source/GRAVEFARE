@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "f5457acc-54cf-55ac-a616-7fb7a230c897",
+  "asset_id": "HERO-SUDO",
+  "output": "/Users/kl/Documents/类似doom/assets/models/HERO-SUDO/HERO-SUDO.glb",
+  "base_revision": "77f3f144-8c7c-4b47-9379-587222b48a4e",
+  "input_fingerprint": "03ade673f119d054fa78c5806e542c64b948f4d53a1d1d8075e702d4969bb6cd",
+  "asset_origin": "generated",
+  "state_version": 10,
+  "active_operation": "b0472d12-19da-4739-bb21-be09d0b512cc",
+  "binding_id": "93b11059-2801-4aa1-b129-045a68a566a9"
+}

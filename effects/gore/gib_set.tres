@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="GoreGibSet" format=3]
+
+[ext_resource type="ArrayMesh" path="res://effects/gore/meshes/gib_arm.res" id="1_133q1"]
+[ext_resource type="Shape3D" path="res://effects/gore/meshes/gib_arm_shape.res" id="2_q0r4u"]
+[ext_resource type="ArrayMesh" path="res://effects/gore/meshes/gib_chunk_0.res" id="3_fejb7"]
+[ext_resource type="ArrayMesh" path="res://effects/gore/meshes/gib_chunk_1.res" id="4_vvirq"]
+[ext_resource type="ArrayMesh" path="res://effects/gore/meshes/gib_chunk_2.res" id="5_s820d"]
+[ext_resource type="ArrayMesh" path="res://effects/gore/meshes/gib_chunk_3.res" id="6_jow80"]
+[ext_resource type="ArrayMesh" path="res://effects/gore/meshes/gib_chunk_4.res" id="7_ei4db"]
+[ext_resource type="ArrayMesh" path="res://effects/gore/meshes/gib_chunk_5.res" id="8_s5clu"]
+[ext_resource type="Shape3D" path="res://effects/gore/meshes/gib_chunk_0_shape.res" id="9_qhpst"]
+[ext_resource type="Shape3D" path="res://effects/gore/meshes/gib_chunk_1_shape.res" id="10_ebguo"]
+[ext_resource type="Shape3D" path="res://effects/gore/meshes/gib_chunk_2_shape.res" id="11_ojuwd"]
+[ext_resource type="Shape3D" path="res://effects/gore/meshes/gib_chunk_3_shape.res" id="12_rr8dl"]
+[ext_resource type="Shape3D" path="res://effects/gore/meshes/gib_chunk_4_shape.res" id="13_ld11h"]
+[ext_resource type="Shape3D" path="res://effects/gore/meshes/gib_chunk_5_shape.res" id="14_onhxk"]
+[ext_resource type="ArrayMesh" path="res://effects/gore/meshes/gib_leg.res" id="15_xnvsv"]
+[ext_resource type="Shape3D" path="res://effects/gore/meshes/gib_leg_shape.res" id="16_4pfqq"]
+[ext_resource type="Script" path="res://effects/gore/gore_gib_set.gd" id="17_ainbi"]
+[ext_resource type="ArrayMesh" path="res://effects/gore/meshes/gib_torso.res" id="18_fx1bq"]
+[ext_resource type="Shape3D" path="res://effects/gore/meshes/gib_torso_shape.res" id="19_povsq"]
+
+[resource]
+script = ExtResource("17_ainbi")
+chunk_meshes = Array[Mesh]([ExtResource("3_fejb7"), ExtResource("4_vvirq"), ExtResource("5_s820d"), ExtResource("6_jow80"), ExtResource("7_ei4db"), ExtResource("8_s5clu")])
+chunk_shapes = Array[Shape3D]([ExtResource("9_qhpst"), ExtResource("10_ebguo"), ExtResource("11_ojuwd"), ExtResource("12_rr8dl"), ExtResource("13_ld11h"), ExtResource("14_onhxk")])
+arm_mesh = ExtResource("1_133q1")
+arm_shape = ExtResource("2_q0r4u")
+leg_mesh = ExtResource("15_xnvsv")
+leg_shape = ExtResource("16_4pfqq")
+torso_mesh = ExtResource("18_fx1bq")
+torso_shape = ExtResource("19_povsq")

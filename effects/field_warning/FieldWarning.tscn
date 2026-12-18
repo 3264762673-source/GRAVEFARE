@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/field_warning/field_warning.gd" id="1_pool"]
+[ext_resource type="PackedScene" path="res://effects/field_warning/WarningPair.tscn" id="2_pair"]
+
+[node name="FieldWarning" type="Node3D"]
+process_mode = 3
+script = ExtResource("1_pool")
+
+[node name="First" parent="." instance=ExtResource("2_pair")]
+
+[node name="Second" parent="." instance=ExtResource("2_pair")]
+
+[node name="Third" parent="." instance=ExtResource("2_pair")]

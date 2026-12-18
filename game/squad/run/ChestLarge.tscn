@@ -1,0 +1,28 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://game/squad/run/Chest.tscn" id="1_chest"]
+[ext_resource type="PackedScene" path="res://assets/models/PROP-SQ-CHEST-LARGE/PROP-SQ-CHEST-LARGE.tscn" id="2_large"]
+
+[sub_resource type="StandardMaterial3D" id="mat_large"]
+albedo_color = Color(0.45, 1, 0.45, 1)
+emission_enabled = true
+emission = Color(0.3, 1, 0.4, 1)
+
+[sub_resource type="BoxMesh" id="mesh_lid_large"]
+material = SubResource("mat_large")
+size = Vector3(1.15, 0.18, 0.8)
+
+[node name="ChestLarge" instance=ExtResource("1_chest")]
+transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, 0, 0, 0)
+kind = "large"
+icon_distance = 40.0
+interact_radius = 3.0
+
+[node name="LidMesh" parent="Lid" index="0"]
+mesh = SubResource("mesh_lid_large")
+
+[node name="Prop" parent="." index="4"]
+visible = false
+
+[node name="PropLarge" parent="." instance=ExtResource("2_large")]
+transform = Transform3D(0.6667, 0, 0, 0, 0.6667, 0, 0, 0, 0.6667, 0, 0, 0)

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://effects/grey_blast/cinder/thin.gdshader" id="1_sheet"]
+[ext_resource type="Texture2D" path="res://effects/grey_blast/cinder/Boil.res" id="2_ash"]
+[ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="3_turn"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1_sheet")
+shader_parameter/book = ExtResource("2_ash")
+shader_parameter/turbulence = ExtResource("3_turn")

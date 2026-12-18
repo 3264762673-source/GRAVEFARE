@@ -1,0 +1,37 @@
+# V2 「熔炉圣殿」 - mixed Doom loop + SM2 valves for M4 (docs/design_v2.md §18.1).
+# Legend as game/levels/c1_m1.txt: # wall, . floor, P player start, D door, S push-wall secret.
+# 1 cell = 3 m, storey 3.6 m; row 0 is north (-Z). build_v2_foundry.gd places everything else:
+#   entrance hall rows 18-24 cols 10-20 (spawn (15,23) faces north at the core furnace face);
+#   hub "foundry cloister": ring rows 8-16 cols 11-19 around the core (cols 13-17 rows 10-14);
+#   core shaft cols 14-16 rows 11-13 (lift), core door D (15,14) sealed until three valves;
+#   west furnace room rows 7-13 cols 1-7: main way row 16 -> col 4; shortcut D (8,10);
+#   east furnace room rows 7-13 cols 23-29: main way row 16 -> col 26; shortcut D (22,10);
+#   north furnace room rows 1-5 cols 12-18: main way col 20 -> (19,2); shortcut D (15,6);
+#   secrets: (9,20) entrance hall west, (11,3) north room west.
+###############################
+############.......############
+############.........##########
+#########..S.......#.##########
+############.......#.##########
+############.......#.##########
+###############D####.##########
+#.......#######.####.##.......#
+#.......###..........##.......#
+#.......###.........###.......#
+#.......D....#####....D.......#
+#.......###..#...#..###.......#
+#.......###..#...#..###.......#
+#.......###..#...#..###.......#
+####.######..##D##..######.####
+####.######.........######.####
+####.......................####
+###############.###############
+##########...........##########
+##########...........##########
+######...S...........##########
+##########...........##########
+##########...........##########
+##########.....P.....##########
+##########...........##########
+###############################
+###############################

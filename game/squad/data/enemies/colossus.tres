@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/squad/enemies/enemy_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"colossus"
+name_key = "enemy.colossus"
+name_default = "Traffic Colossus"
+size_class = "large"
+height = 5
+radius = 2
+max_health = 1400
+damage = 35
+secondary_damage = 25
+move_speed = 3
+spawn_cost = 110
+telegraph_time = 1.2
+attack_range = 6
+attack_recover = 1.2
+attack_cooldown = 3.5
+knockback_scale = 0.1
+stagger_fraction = 0
+max_alive = 2
+max_alive_charging = 4

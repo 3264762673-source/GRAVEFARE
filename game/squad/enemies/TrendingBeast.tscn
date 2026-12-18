@@ -1,0 +1,168 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://game/squad/enemies/trending_beast.gd" id="1_trending_b"]
+[ext_resource type="Resource" path="res://game/squad/data/enemies/trending.tres" id="2_trending"]
+[ext_resource type="PackedScene" path="res://assets/models/ENM-SQ-TRENDING/ENM-SQ-TRENDING.tscn" id="3_enm-sq-tre"]
+[ext_resource type="Script" path="res://game/squad/enemies/enemy_animator.gd" id="4_enemy_anim"]
+[ext_resource type="Script" path="res://game/squad/enemies/enemy_clip_cue.gd" id="5_enemy_clip"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+radius = 4
+height = 10
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+transparency = 1
+albedo_color = Color(1, 0.16, 0.14, 0.6)
+roughness = 0.85
+emission_enabled = true
+emission = Color(1, 0.16, 0.14, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_3"]
+radius = 1.1
+height = 2.2
+radial_segments = 12
+rings = 6
+material = SubResource("StandardMaterial3D_2")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
+transparency = 1
+albedo_color = Color(1, 0.16, 0.14, 0.6)
+roughness = 0.85
+emission_enabled = true
+emission = Color(1, 0.16, 0.14, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_5"]
+radius = 1.1
+height = 2.2
+radial_segments = 12
+rings = 6
+material = SubResource("StandardMaterial3D_4")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(5.6, 9, 4.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(3.6, 2.8, 3)
+
+[sub_resource type="Resource" id="Resource_8"]
+script = ExtResource("5_enemy_clip")
+attack = &"trending_slam"
+clip = &"clips/attack_slam"
+windup_from = 0.37
+impact_at = 1.77
+follow_speed = 1
+
+[sub_resource type="Resource" id="Resource_9"]
+script = ExtResource("5_enemy_clip")
+attack = &"trending_missiles"
+clip = &"clips/attack_missiles"
+windup_from = 0.3
+impact_at = 1.3
+follow_speed = 1
+
+[sub_resource type="Resource" id="Resource_10"]
+script = ExtResource("5_enemy_clip")
+attack = &"trending_summon"
+clip = &"clips/attack_summon"
+windup_from = 0
+impact_at = 1.2
+follow_speed = 1
+
+[sub_resource type="Resource" id="Resource_11"]
+script = ExtResource("5_enemy_clip")
+attack = &"trending_sweep"
+clip = &"clips/attack_sweep"
+windup_from = 0
+impact_at = 1.2
+follow_speed = 1
+attack_clip = &"clips/attack_sweep"
+attack_from = 1.2
+attack_to = 2.8
+attack_fit_active = true
+attack_speed = 1
+
+[sub_resource type="Resource" id="Resource_12"]
+script = ExtResource("5_enemy_clip")
+attack = &"trending_rings"
+clip = &"clips/attack_slam"
+windup_from = 0.97
+impact_at = 1.77
+follow_speed = 1
+
+[sub_resource type="Resource" id="Resource_13"]
+script = ExtResource("5_enemy_clip")
+attack = &"landing"
+clip = &"clips/attack_slam"
+windup_from = 1.2
+impact_at = 1.77
+follow_speed = 1
+
+[sub_resource type="Resource" id="Resource_14"]
+script = ExtResource("5_enemy_clip")
+attack = &"phase_shift"
+clip = &"clips/attack_summon"
+windup_from = 0
+impact_at = 1.6
+follow_speed = 1
+
+[node name="TrendingBeast" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_trending_b")
+def = ExtResource("2_trending")
+push_heroes = true
+hero_push_speed = 9.0
+perception_interval = 0.2
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+shape = SubResource("CapsuleShape3D_1")
+
+[node name="Model" parent="." instance=ExtResource("3_enm-sq-tre")]
+
+[node name="TelegraphGlowL" type="MeshInstance3D" parent="Model/Model/Armature/Skeleton3D/LeftHandAttach/FistAnchor_L"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("SphereMesh_3")
+
+[node name="TelegraphGlowR" type="MeshInstance3D" parent="Model/Model/Armature/Skeleton3D/RightHandAttach/FistAnchor_R"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("SphereMesh_5")
+
+[node name="AimPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+
+[node name="BodyHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="BodyHitbox"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="HeadHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.8, -0.4)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="HeadHitbox"]
+shape = SubResource("BoxShape3D_7")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 2.5
+target_desired_distance = 2.5
+radius = 4
+height = 10
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("4_enemy_anim")
+move_reference_speed = 2
+hit_flinch = false
+cues = Array[ExtResource("5_enemy_clip")]([SubResource("Resource_8"), SubResource("Resource_9"), SubResource("Resource_10"), SubResource("Resource_11"), SubResource("Resource_12"), SubResource("Resource_13"), SubResource("Resource_14")])

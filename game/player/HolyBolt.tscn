@@ -1,0 +1,43 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/player/holy_bolt.gd" id="1_bolt"]
+
+[sub_resource type="StandardMaterial3D" id="Core"]
+shading_mode = 0
+albedo_color = Color(0.78, 1, 0.96, 1)
+emission_enabled = true
+emission = Color(0.35, 1, 0.85, 1)
+emission_energy_multiplier = 2.2
+
+[sub_resource type="StandardMaterial3D" id="Halo"]
+shading_mode = 0
+albedo_color = Color(0.96, 0.72, 0.2, 1)
+emission_enabled = true
+emission = Color(0.8, 0.4, 0.08, 1)
+emission_energy_multiplier = 1.4
+
+[sub_resource type="SphereMesh" id="CoreMesh"]
+radius = 0.115
+height = 0.23
+radial_segments = 8
+rings = 4
+
+[sub_resource type="TorusMesh" id="HaloMesh"]
+inner_radius = 0.16
+outer_radius = 0.19
+rings = 12
+ring_segments = 6
+
+[node name="HolyBolt" type="Node3D"]
+script = ExtResource("1_bolt")
+
+[node name="Core" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("CoreMesh")
+material_override = SubResource("Core")
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+cast_shadow = 0
+mesh = SubResource("HaloMesh")
+material_override = SubResource("Halo")

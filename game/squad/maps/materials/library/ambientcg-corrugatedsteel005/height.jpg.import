@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://e01odsu3i6ci"
+path="res://.godot/imported/height.jpg-76c7629d7ca5f41c211711427fe2fee5.image"
+
+[deps]
+
+source_file="res://game/squad/maps/materials/library/ambientcg-corrugatedsteel005/height.jpg"
+dest_files=["res://.godot/imported/height.jpg-76c7629d7ca5f41c211711427fe2fee5.image"]
+
+[params]
+

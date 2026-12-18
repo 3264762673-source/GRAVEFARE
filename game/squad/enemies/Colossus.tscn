@@ -1,0 +1,128 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://game/squad/enemies/colossus.gd" id="1_colossus"]
+[ext_resource type="Resource" path="res://game/squad/data/enemies/colossus.tres" id="2_colossus"]
+[ext_resource type="PackedScene" path="res://assets/models/ENM-SQ-COLOSSUS/ENM-SQ-COLOSSUS.tscn" id="3_enm-sq-col"]
+[ext_resource type="Script" path="res://game/squad/enemies/enemy_animator.gd" id="4_enemy_anim"]
+[ext_resource type="Script" path="res://game/squad/enemies/enemy_clip_cue.gd" id="5_enemy_clip"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1"]
+radius = 2
+height = 5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2"]
+transparency = 1
+albedo_color = Color(1, 0.16, 0.14, 0.6)
+roughness = 0.85
+emission_enabled = true
+emission = Color(1, 0.16, 0.14, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_3"]
+radius = 0.6
+height = 1.2
+radial_segments = 12
+rings = 6
+material = SubResource("StandardMaterial3D_2")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4"]
+transparency = 1
+albedo_color = Color(1, 0.16, 0.14, 0.6)
+roughness = 0.85
+emission_enabled = true
+emission = Color(1, 0.16, 0.14, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="SphereMesh" id="SphereMesh_5"]
+radius = 0.6
+height = 1.2
+radial_segments = 12
+rings = 6
+material = SubResource("StandardMaterial3D_4")
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6"]
+size = Vector3(3.6, 4.4, 2.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_7"]
+size = Vector3(1.4, 1, 1.2)
+
+[sub_resource type="Resource" id="Resource_8"]
+script = ExtResource("5_enemy_clip")
+attack = &"colossus_slam"
+clip = &"clips/attack_pound"
+windup_from = 0.3
+impact_at = 1.78
+follow_speed = 1
+
+[sub_resource type="Resource" id="Resource_9"]
+script = ExtResource("5_enemy_clip")
+attack = &"colossus_charge"
+clip = &"clips/charge_windup"
+windup_from = 0
+impact_at = 1.2
+follow_speed = 1
+attack_clip = &"clips/attack_charge"
+attack_from = 0
+attack_to = -1
+attack_fit_active = false
+attack_speed = 3.5
+
+[node name="Colossus" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_colossus")
+def = ExtResource("2_colossus")
+push_heroes = true
+hero_push_speed = 7.0
+
+[node name="Body" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("CapsuleShape3D_1")
+
+[node name="Model" parent="." instance=ExtResource("3_enm-sq-col")]
+
+[node name="TelegraphGlowL" type="MeshInstance3D" parent="Model/Model/Armature/Skeleton3D/LeftHandAttach/FistAnchor_L"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("SphereMesh_3")
+
+[node name="TelegraphGlowR" type="MeshInstance3D" parent="Model/Model/Armature/Skeleton3D/RightHandAttach/FistAnchor_R"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("SphereMesh_5")
+
+[node name="AimPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+
+[node name="BodyHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="BodyHitbox"]
+shape = SubResource("BoxShape3D_6")
+
+[node name="HeadHitbox" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.9, -0.85)
+collision_layer = 8
+collision_mask = 0
+monitoring = false
+
+[node name="Shape" type="CollisionShape3D" parent="HeadHitbox"]
+shape = SubResource("BoxShape3D_7")
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_desired_distance = 1.5
+target_desired_distance = 1.5
+radius = 2
+height = 5
+
+[node name="Animator" type="Node" parent="."]
+script = ExtResource("4_enemy_anim")
+move_reference_speed = 1.2
+hit_section = 0.25
+hit_cooldown = 2
+cues = Array[ExtResource("5_enemy_clip")]([SubResource("Resource_8"), SubResource("Resource_9")])

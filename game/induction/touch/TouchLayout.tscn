@@ -1,0 +1,176 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://game/induction/touch/touch_layout.gd" id="1_page"]
+[ext_resource type="Script" path="res://game/hud/circle_touch_button.gd" id="2_dial"]
+[ext_resource type="Script" path="res://game/induction/touch/relay_button.gd" id="3_relay"]
+
+[sub_resource type="StyleBoxFlat" id="Panel"]
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.078, 0.127, 0.157, 1)
+border_width_left = 4
+border_color = Color(0.972, 0.655, 0.294, 1)
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+
+[node name="TouchLayout" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_page")
+
+[node name="Header" type="HBoxContainer" parent="."]
+layout_mode = 0
+theme_override_constants/separation = 16
+
+[node name="Intro" type="VBoxContainer" parent="Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="Header/Intro"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.832, 0.557, 1)
+theme_override_font_sizes/font_size = 31
+
+[node name="Help" type="Label" parent="Header/Intro"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.729, 0.841, 0.895, 1)
+theme_override_font_sizes/font_size = 21
+
+[node name="Trace" type="CheckButton" parent="Header"]
+custom_minimum_size = Vector2(206, 82)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+
+[node name="Reset" type="Button" parent="Header"]
+custom_minimum_size = Vector2(136, 82)
+layout_mode = 2
+
+[node name="Cancel" type="Button" parent="Header"]
+custom_minimum_size = Vector2(136, 82)
+layout_mode = 2
+
+[node name="Apply" type="Button" parent="Header"]
+custom_minimum_size = Vector2(140, 82)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+
+[node name="Dial" type="PanelContainer" parent="."]
+layout_mode = 0
+theme_override_styles/panel = SubResource("Panel")
+
+[node name="Column" type="VBoxContainer" parent="Dial"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Action" type="Label" parent="Dial/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.832, 0.557, 1)
+theme_override_font_sizes/font_size = 23
+
+[node name="Size" type="HBoxContainer" parent="Dial/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Value" type="Label" parent="Dial/Column/Size"]
+custom_minimum_size = Vector2(192, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+
+[node name="Less" type="Button" parent="Dial/Column/Size"]
+custom_minimum_size = Vector2(80, 78)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "−"
+
+[node name="More" type="Button" parent="Dial/Column/Size"]
+custom_minimum_size = Vector2(80, 78)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "+"
+
+[node name="Opacity" type="HBoxContainer" parent="Dial/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Value" type="Label" parent="Dial/Column/Opacity"]
+custom_minimum_size = Vector2(192, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+
+[node name="Less" type="Button" parent="Dial/Column/Opacity"]
+custom_minimum_size = Vector2(80, 78)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "−"
+
+[node name="More" type="Button" parent="Dial/Column/Opacity"]
+custom_minimum_size = Vector2(80, 78)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "+"
+
+[node name="Faces" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="fire" type="Button" parent="Faces"]
+layout_mode = 0
+focus_mode = 0
+mouse_filter = 2
+script = ExtResource("2_dial")
+
+[node name="melee" type="Button" parent="Faces"]
+layout_mode = 0
+focus_mode = 0
+mouse_filter = 2
+script = ExtResource("2_dial")
+
+[node name="throw" type="Button" parent="Faces"]
+layout_mode = 0
+focus_mode = 0
+mouse_filter = 2
+script = ExtResource("3_relay")
+
+[node name="dodge" type="Button" parent="Faces"]
+layout_mode = 0
+focus_mode = 0
+mouse_filter = 2
+script = ExtResource("2_dial")
+
+[node name="reload" type="Button" parent="Faces"]
+layout_mode = 0
+focus_mode = 0
+mouse_filter = 2
+script = ExtResource("2_dial")
+
+[node name="swap" type="Button" parent="Faces"]
+layout_mode = 0
+focus_mode = 0
+mouse_filter = 2
+script = ExtResource("2_dial")
+
+[node name="aim" type="Button" parent="Faces"]
+layout_mode = 0
+focus_mode = 0
+mouse_filter = 2
+script = ExtResource("2_dial")
+
+[node name="interact" type="Button" parent="Faces"]
+layout_mode = 0
+focus_mode = 0
+mouse_filter = 2
+script = ExtResource("2_dial")

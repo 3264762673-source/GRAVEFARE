@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://qvt1t6m8ch40"
+path="res://.godot/imported/scale_0.obj-c96f9322c146da1101ed401bfab13be2.mesh"
+
+[deps]
+
+files=["res://.godot/imported/scale_0.obj-c96f9322c146da1101ed401bfab13be2.mesh"]
+
+source_file="res://assets/client/field_shards/scale_0.obj"
+dest_files=["res://.godot/imported/scale_0.obj-c96f9322c146da1101ed401bfab13be2.mesh", "res://.godot/imported/scale_0.obj-c96f9322c146da1101ed401bfab13be2.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false

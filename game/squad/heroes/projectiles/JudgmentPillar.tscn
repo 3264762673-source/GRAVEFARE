@@ -1,0 +1,46 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/squad/heroes/projectiles/judgment_pillar.gd" id="1_pil"]
+
+[sub_resource type="StandardMaterial3D" id="Ring"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.86, 0.45, 0.35)
+emission_enabled = true
+emission = Color(1, 0.8, 0.35, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="StandardMaterial3D" id="Beam"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.95, 0.7, 0.6)
+emission_enabled = true
+emission = Color(1, 0.9, 0.5, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="CylinderMesh" id="RingMesh"]
+material = SubResource("Ring")
+top_radius = 4.0
+bottom_radius = 4.0
+height = 0.05
+radial_segments = 32
+rings = 1
+
+[sub_resource type="CylinderMesh" id="BeamMesh"]
+material = SubResource("Beam")
+top_radius = 0.8
+bottom_radius = 0.8
+height = 12.0
+radial_segments = 12
+rings = 1
+
+[node name="JudgmentPillar" type="Node3D"]
+script = ExtResource("1_pil")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("RingMesh")
+
+[node name="Beam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+mesh = SubResource("BeamMesh")

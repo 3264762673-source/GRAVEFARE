@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "1e86cc44-91c1-5066-8267-f981a913fb85",
+  "asset_id": "WPN-SQ-GREATSWORD",
+  "output": "/Users/kl/Documents/类似doom/assets/models/WPN-SQ-GREATSWORD/WPN-SQ-GREATSWORD.glb",
+  "base_revision": "f1006ad2-6b48-4854-849c-f7b77a051782",
+  "input_fingerprint": "8e60fb6b988570c38d954dec568443984518ab20bbfb9fc9277d54f26890023c",
+  "asset_origin": "generated",
+  "state_version": 3,
+  "active_operation": null,
+  "binding_id": "e46de54c-158c-45f4-ba66-3998fb5de447"
+}

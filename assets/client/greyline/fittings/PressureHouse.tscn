@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/PressureDraw.tres" id="Draw"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/PressureLight.tres" id="Light"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/PressureTrap.tres" id="Trap"]
+[ext_resource type="Shader" path="res://assets/client/greyline/fittings/pressure_house.gdshader" id="draft"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="wear"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="relief"]
+[ext_resource type="Script" path="res://game/greyline/dawn/pressure_house.gd" id="control"]
+
+[sub_resource type="ShaderMaterial" id="finish"]
+resource_local_to_scene = true
+shader = ExtResource("draft")
+shader_parameter/tooth = ExtResource("wear")
+shader_parameter/knurl = ExtResource("relief")
+
+[sub_resource type="MultiMesh" id="Head"]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("Draw")
+buffer = PackedFloat32Array(1.02, 0, 0, 15.31, 0, 1, 0, 0, 0, 0, 1, -22)
+
+[sub_resource type="MultiMesh" id="Crown"]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("Light")
+buffer = PackedFloat32Array(1.06, 0, 0, 19.53, 0, 1, 0, 0, 0, 0, 1, -22)
+
+[sub_resource type="MultiMesh" id="Drums"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("Draw")
+buffer = PackedFloat32Array(0, 0, -1, 22, 0, 1, 0, 0, 0.7875, 0, 0, -20.12, 0, 0, -1, 22, 0, 1, 0, 0, 0.7325, 0, 0, -13.02)
+
+[sub_resource type="MultiMesh" id="Rise"]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("Light")
+buffer = PackedFloat32Array(0, 0, -1, 22, 0, 1, 0, 0, 0.7275, 0, 0, -16)
+
+[sub_resource type="MultiMesh" id="Ward"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("Trap")
+buffer = PackedFloat32Array(0, 0, -1, 22, 0, 1, 0, 0, 0.9875, 0, 0, -9.61, 0, 0, -1, 22, 0, 1, 0, 0, 0.95625, 0, 0, -2.34)
+
+[sub_resource type="MultiMesh" id="Exchange"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("Light")
+buffer = PackedFloat32Array(0, 0, -1, 22, 0, 1, 0, 0, 0.9875, 0, 0, 1.49, 0, 0, -1, 22, 0, 1, 0, 0, 0.9875, 0, 0, 6.5)
+
+[sub_resource type="MultiMesh" id="Drain"]
+transform_format = 1
+instance_count = 2
+mesh = ExtResource("Trap")
+buffer = PackedFloat32Array(0, 0, -1, 22, 0, 1, 0, 0, 0.9875, 0, 0, 10.35, 0, 0, -1, 22, 0, 1, 0, 0, 0.99375, 0, 0, 17.66)
+
+[sub_resource type="MultiMesh" id="Return"]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("Draw")
+buffer = PackedFloat32Array(0, 0, -1, 22, 0, 1, 0, 0, 0.985, 0, 0, 21.5)
+
+[sub_resource type="MultiMesh" id="Gable"]
+transform_format = 1
+instance_count = 1
+mesh = ExtResource("Light")
+buffer = PackedFloat32Array(0, 0, -1, 22, 0, 1, 0, 0, 1.03, 0, 0, 26.59)
+
+[node name="PressureHouse" type="Node3D"]
+script = ExtResource("control")
+
+[node name="Head" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("finish")
+cast_shadow = 0
+multimesh = SubResource("Head")
+
+[node name="Crown" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("finish")
+cast_shadow = 0
+multimesh = SubResource("Crown")
+
+[node name="Drums" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("finish")
+cast_shadow = 0
+multimesh = SubResource("Drums")
+
+[node name="Rise" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("finish")
+cast_shadow = 0
+multimesh = SubResource("Rise")
+
+[node name="Ward" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("finish")
+cast_shadow = 0
+multimesh = SubResource("Ward")
+
+[node name="Exchange" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("finish")
+cast_shadow = 0
+multimesh = SubResource("Exchange")
+
+[node name="Drain" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("finish")
+cast_shadow = 0
+multimesh = SubResource("Drain")
+
+[node name="Return" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("finish")
+cast_shadow = 0
+multimesh = SubResource("Return")
+
+[node name="Gable" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("finish")
+cast_shadow = 0
+multimesh = SubResource("Gable")

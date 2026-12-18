@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/seven/arrival/turn.gd" id="1_turn"]
+
+[sub_resource type="StyleBoxFlat" id="Nameplate"]
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
+bg_color = Color(0.012, 0.027, 0.044, 0.73)
+border_width_bottom = 1
+border_color = Color(0.829, 0.636, 0.306, 0.65)
+corner_radius_top_left = 23
+corner_radius_top_right = 23
+corner_radius_bottom_left = 23
+corner_radius_bottom_right = 23
+
+[node name="Turn" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_default_cursor_shape = 16
+script = ExtResource("1_turn")
+
+[node name="Band" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -81.0
+offset_bottom = -22.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Plate" type="PanelContainer" parent="Band"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Nameplate")
+
+[node name="Caption" type="Label" parent="Band/Plate"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.829, 0.61, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1

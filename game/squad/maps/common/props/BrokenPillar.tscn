@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://game/squad/maps/map01_neon/materials/m01_concrete.tres" id="1_concrete"]
+
+[sub_resource type="BoxMesh" id="Mesh_base"]
+size = Vector3(2.2, 0.6, 2.2)
+
+[sub_resource type="CylinderMesh" id="Mesh_shaft"]
+top_radius = 0.7
+bottom_radius = 0.85
+height = 2.2
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="Mesh_chunk"]
+size = Vector3(1.4, 0.7, 1)
+
+[sub_resource type="BoxShape3D" id="Shape_base"]
+size = Vector3(2.2, 2.8, 2.2)
+
+[node name="BrokenPillar" type="StaticBody3D" unique_id=391044507]
+
+[node name="Base" type="MeshInstance3D" parent="." unique_id=1974928372 groups=["scene_surface"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("Mesh_base")
+surface_material_override/0 = ExtResource("1_concrete")
+
+[node name="Shaft" type="MeshInstance3D" parent="." unique_id=329931677 groups=["scene_surface"]]
+transform = Transform3D(0.996195, -0.0871557, 0, 0.0871557, 0.996195, 0, 0, 0, 1, 0, 1.65, 0)
+mesh = SubResource("Mesh_shaft")
+surface_material_override/0 = ExtResource("1_concrete")
+
+[node name="Chunk" type="MeshInstance3D" parent="." unique_id=1274305709 groups=["scene_surface"]]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, 1.6, 0.35, 0.6)
+mesh = SubResource("Mesh_chunk")
+surface_material_override/0 = ExtResource("1_concrete")
+
+[node name="Collision" type="CollisionShape3D" parent="." unique_id=1369671456]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+shape = SubResource("Shape_base")

@@ -1,0 +1,111 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/gallery/gallery.gd" id="1_route"]
+[ext_resource type="PackedScene" path="res://game/induction/brass/CopperDial.tscn" id="2_dial"]
+[ext_resource type="Shader" path="res://game/induction/gallery/metalwork.gdshader" id="3_metal"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="4_rough"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldGallery/arch.obj" id="5_arch"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldGallery/plaque.obj" id="6_plate"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldGallery/turn.obj" id="7_turn"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldGallery/conduit.obj" id="8_rail"]
+
+[sub_resource type="ShaderMaterial" id="Gilded"]
+shader = ExtResource("3_metal")
+shader_parameter/hammer_marks = ExtResource("4_rough")
+shader_parameter/inlay = Color(1, 0.76, 0.36, 1)
+shader_parameter/light_level = 1.4
+
+[sub_resource type="ShaderMaterial" id="ToCrank"]
+shader = ExtResource("3_metal")
+shader_parameter/hammer_marks = ExtResource("4_rough")
+shader_parameter/inlay = Color(1, 0.66, 0.23, 1)
+shader_parameter/light_level = 0.65
+
+[sub_resource type="ShaderMaterial" id="ToSpan"]
+shader = ExtResource("3_metal")
+shader_parameter/hammer_marks = ExtResource("4_rough")
+shader_parameter/inlay = Color(0.36, 0.72, 0.81, 1)
+shader_parameter/light_level = 0.39
+
+[node name="Gallery" type="Node3D"]
+script = ExtResource("1_route")
+approach_material = SubResource("ToCrank")
+return_material = SubResource("ToSpan")
+
+[node name="Hall" type="MeshInstance3D" parent="."]
+position = Vector3(22.5, 2.13, 36.16)
+cast_shadow = 0
+mesh = ExtResource("6_plate")
+material_override = SubResource("Gilded")
+
+[node name="Dial" parent="Hall" instance=ExtResource("2_dial")]
+position = Vector3(0, 0, 0.125)
+scale = Vector3(1.27, 1.27, 1.27)
+
+[node name="West" type="MeshInstance3D" parent="Hall"]
+position = Vector3(0, 0, 0.155)
+cast_shadow = 0
+mesh = ExtResource("7_turn")
+material_override = SubResource("Gilded")
+
+[node name="Corner" type="MeshInstance3D" parent="."]
+position = Vector3(6.16, 1.94, 40.5)
+rotation = Vector3(0, 1.5707963, 0)
+cast_shadow = 0
+mesh = ExtResource("6_plate")
+material_override = SubResource("Gilded")
+
+[node name="Dial" parent="Corner" instance=ExtResource("2_dial")]
+position = Vector3(0, 0, 0.125)
+scale = Vector3(1.27, 1.27, 1.27)
+
+[node name="North" type="MeshInstance3D" parent="Corner"]
+position = Vector3(0, 0, 0.155)
+rotation = Vector3(0, 0, 3.1415927)
+cast_shadow = 0
+mesh = ExtResource("7_turn")
+material_override = SubResource("Gilded")
+
+[node name="Threshold" type="MeshInstance3D" parent="."]
+position = Vector3(17.52, 0, 40.5)
+rotation = Vector3(0, 1.5707963, 0)
+cast_shadow = 0
+mesh = ExtResource("5_arch")
+material_override = SubResource("Gilded")
+
+[node name="BalconyTrim" type="MeshInstance3D" parent="."]
+position = Vector3(15.36, 0, 25.5)
+rotation = Vector3(0, -1.5707963, 0)
+cast_shadow = 0
+mesh = ExtResource("5_arch")
+material_override = SubResource("ToCrank")
+
+[node name="Conduit" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("8_rail")
+material_override = SubResource("ToCrank")
+
+[node name="CrankRing" parent="." instance=ExtResource("2_dial")]
+position = Vector3(16.608, 1, 25.5)
+rotation = Vector3(0, -1.5707963, 0)
+scale = Vector3(0.745, 0.745, 0.62)
+
+[node name="Amber" type="OmniLight3D" parent="."]
+position = Vector3(18.85, 2.65, 40.36)
+light_energy = 2.3
+light_color = Color(1, 0.715, 0.4, 1)
+light_specular = 0.42
+omni_range = 7.8
+distance_fade_enabled = true
+distance_fade_begin = 12.0
+distance_fade_length = 3.0
+
+[node name="Slate" type="OmniLight3D" parent="."]
+position = Vector3(9.25, 2.65, 39.38)
+light_energy = 2.75
+light_color = Color(0.47, 0.79, 1, 1)
+light_specular = 0.37
+omni_range = 7.7
+distance_fade_enabled = true
+distance_fade_begin = 12.0
+distance_fade_length = 3.0

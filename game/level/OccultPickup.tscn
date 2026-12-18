@@ -1,0 +1,136 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://game/level/occult_pickup.gd" id="1_pickup"]
+
+[sub_resource type="CylinderShape3D" id="Trigger"]
+radius = 0.78
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Base"]
+albedo_color = Color(0.025, 0.055, 0.065, 1)
+metallic = 0.65
+roughness = 0.3
+
+[sub_resource type="StandardMaterial3D" id="Glow"]
+shading_mode = 0
+albedo_color = Color(0.2, 0.9, 0.74, 1)
+emission_enabled = true
+emission = Color(0.08, 0.7, 0.5, 1)
+emission_energy_multiplier = 1.6
+
+[sub_resource type="StandardMaterial3D" id="Ivory"]
+albedo_color = Color(0.85, 0.95, 0.79, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Blue"]
+albedo_color = Color(0.08, 0.35, 0.65, 0.75)
+transparency = 1
+roughness = 0.15
+
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(0.94, 0.63, 0.16, 1)
+metallic = 0.6
+roughness = 0.25
+
+[sub_resource type="CylinderMesh" id="PadMesh"]
+top_radius = 0.65
+bottom_radius = 0.76
+height = 0.16
+radial_segments = 12
+
+[sub_resource type="TorusMesh" id="RingMesh"]
+inner_radius = 0.51
+outer_radius = 0.56
+rings = 16
+ring_segments = 6
+
+[sub_resource type="SphereMesh" id="OrbMesh"]
+radius = 0.18
+height = 0.36
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="FlaskMesh"]
+top_radius = 0.13
+bottom_radius = 0.22
+height = 0.45
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="NeckMesh"]
+top_radius = 0.085
+bottom_radius = 0.085
+height = 0.18
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BookMesh"]
+size = Vector3(0.42, 0.12, 0.56)
+
+[sub_resource type="PrismMesh" id="BoltMesh"]
+size = Vector3(0.28, 0.5, 0.28)
+
+[node name="OccultPickup" type="Area3D"]
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("1_pickup")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("Trigger")
+
+[node name="Pad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
+mesh = SubResource("PadMesh")
+material_override = SubResource("Base")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+mesh = SubResource("RingMesh")
+material_override = SubResource("Glow")
+
+[node name="Relics" type="Node3D" parent="."]
+
+[node name="garlic_aura" type="Node3D" parent="Relics"]
+
+[node name="CloveA" type="MeshInstance3D" parent="Relics/garlic_aura"]
+transform = Transform3D(0.9, 0, 0.435, 0, 1, 0, -0.435, 0, 0.9, -0.14, 0, 0)
+mesh = SubResource("OrbMesh")
+material_override = SubResource("Ivory")
+
+[node name="CloveB" type="MeshInstance3D" parent="Relics/garlic_aura"]
+transform = Transform3D(0.9, 0, -0.435, 0, 1, 0, 0.435, 0, 0.9, 0.14, 0, 0)
+mesh = SubResource("OrbMesh")
+material_override = SubResource("Ivory")
+
+[node name="CloveC" type="MeshInstance3D" parent="Relics/garlic_aura"]
+transform = Transform3D(1, 0, 0, 0, 1.2, 0, 0, 0, 1, 0, 0.08, -0.04)
+mesh = SubResource("OrbMesh")
+material_override = SubResource("Ivory")
+
+[node name="holy_water" type="Node3D" parent="Relics"]
+
+[node name="Flask" type="MeshInstance3D" parent="Relics/holy_water"]
+mesh = SubResource("FlaskMesh")
+material_override = SubResource("Blue")
+
+[node name="Neck" type="MeshInstance3D" parent="Relics/holy_water"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+mesh = SubResource("NeckMesh")
+material_override = SubResource("Gold")
+
+[node name="orbital_tome" type="Node3D" parent="Relics"]
+
+[node name="Book" type="MeshInstance3D" parent="Relics/orbital_tome"]
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 0, 0, 0)
+mesh = SubResource("BookMesh")
+material_override = SubResource("Blue")
+
+[node name="Bookmark" type="MeshInstance3D" parent="Relics/orbital_tome"]
+transform = Transform3D(0.35, 0, 0, 0, 1.4, 0, 0, 0, 0.4, 0, 0.1, 0)
+mesh = SubResource("BookMesh")
+material_override = SubResource("Gold")
+
+[node name="holy_bolt" type="Node3D" parent="Relics"]
+
+[node name="Bolt" type="MeshInstance3D" parent="Relics/holy_bolt"]
+mesh = SubResource("BoltMesh")
+material_override = SubResource("Glow")

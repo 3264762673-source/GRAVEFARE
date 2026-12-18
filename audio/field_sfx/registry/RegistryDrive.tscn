@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://audio/field_sfx/registry/registry_drive.gd" id="1_drive"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/registry/drum.wav" id="2_drum"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/registry/dog.wav" id="3_dog"]
+[ext_resource type="AudioStream" path="res://audio/field_sfx/registry/berth.wav" id="4_berth"]
+
+[node name="RegistryDrive" type="Node3D"]
+script = ExtResource("1_drive")
+
+[node name="Drum" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 0.25, 0.74)
+stream = ExtResource("2_drum")
+volume_db = -17.0
+unit_size = 3.0
+max_db = -17.0
+max_distance = 18.0
+attenuation_filter_cutoff_hz = 4600.0
+panning_strength = 0.52
+bus = &"SFX"
+playback_type = 1
+
+[node name="Dog" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(-1.32, 0.99, 0.88)
+stream = ExtResource("3_dog")
+volume_db = -16.0
+unit_size = 3.0
+max_db = -16.0
+max_distance = 17.0
+panning_strength = 0.75
+bus = &"SFX"
+playback_type = 1
+
+[node name="Berth" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0.64, 0.2, 0.75)
+stream = ExtResource("4_berth")
+volume_db = -12.0
+unit_size = 3.5
+max_db = -12.0
+max_distance = 22.0
+panning_strength = 0.53
+bus = &"SFX"
+playback_type = 1

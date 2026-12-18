@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "2a627d91-06b2-563c-b604-3eb0b978d735",
+  "asset_id": "ENM-SQ-FLY",
+  "output": "/Users/kl/Documents/类似doom/assets/models/ENM-SQ-FLY/ENM-SQ-FLY.glb",
+  "base_revision": "0619ce19-6c3a-4280-b942-3663f3eaa056",
+  "input_fingerprint": "6444175e3ac46ffa4fe1f865f3f20784a9ff9ad44fef7a83e4840be4878aa4cd",
+  "asset_origin": "generated",
+  "state_version": 3,
+  "active_operation": null,
+  "binding_id": "a44c595d-4462-4bec-b34e-433974aa010b"
+}

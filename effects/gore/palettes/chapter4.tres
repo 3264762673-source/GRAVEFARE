@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="GorePalette" format=3]
+
+[ext_resource type="Script" path="res://effects/gore/gore_palette.gd" id="1_fxt05c4"]
+
+[sub_resource type="Gradient" id="Gradient_blood"]
+offsets = PackedFloat32Array(0, 0.33333334, 0.6666667, 1)
+colors = PackedColorArray(0.42, 0.02, 0.04, 1, 0.7, 0.03, 0.06, 1, 0.88, 0.07, 0.1, 1, 1, 0.16, 0.18, 1)
+
+[sub_resource type="Gradient" id="Gradient_blood_bright"]
+offsets = PackedFloat32Array(0, 0.33333334, 0.6666667, 1)
+colors = PackedColorArray(0.5411765, 0.023529412, 0.078431375, 1, 0.78431374, 0.0627451, 0.13333334, 1, 0.9411765, 0.16470589, 0.22745098, 1, 1, 0.3529412, 0.38431373, 1)
+
+[sub_resource type="Gradient" id="Gradient_glitch"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 0.38, 0.12, 1, 0.45, 0.9, 0.2, 1, 1, 0.78, 0.28, 1)
+
+[sub_resource type="Gradient" id="Gradient_cloud"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.13, 0.02, 0.01, 1, 0.22, 0.035, 0.015, 1, 0.33, 0.06, 0.03, 1)
+
+[resource]
+script = ExtResource("1_fxt05c4")
+blood_variation = SubResource("Gradient_blood")
+blood_variation_bright = SubResource("Gradient_blood_bright")
+glitch_variation = SubResource("Gradient_glitch")
+decal_tint = Color(1.02, 0.97, 0.92, 1)
+pool_brightness = 0.9
+cloth_top = Color(0.55, 0.42, 0.3, 1)
+cloth_bottom = Color(0.1, 0.08, 0.06, 1)
+cloud_variation = SubResource("Gradient_cloud")
+star_mid = Color(1, 0.66, 0.24, 1)
+star_edge = Color(1, 0.24, 0.05, 1)
+star_outline = Color(0.16, 0.02, 0, 1)
+star_outline_share = 0.22
+star_accent = Color(0.5, 0.95, 0.24, 1)
+star_accent_share = 0.16
+star_energy_scale = 0.75
+flash_mid = Color(1, 0.55, 0.18, 1)
+flash_edge = Color(0.48, 1, 0.26, 1)
+flash_outline = Color(0.16, 0.02, 0, 1)
+flash_outline_share = 0.2
+flash_accent = Color(0.82, 1, 0.5, 1)
+flash_accent_share = 0.18
+flash_energy_scale = 0.8
+confetti_glitch_a = Color(1, 0.36, 0.1, 1)
+confetti_glitch_b = Color(0.5, 0.95, 0.24, 1)
+confetti_rim = Color(1, 0.78, 0.58, 1)

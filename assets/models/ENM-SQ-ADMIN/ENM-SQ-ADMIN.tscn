@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ENM-SQ-ADMIN/ENM-SQ-ADMIN.glb" id="1_k4uy6"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-ADMIN/anims/Block1.res" id="2_ljb2t"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-ADMIN/anims/Casual_Walk.res" id="3_6s2sg"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-ADMIN/anims/Hit_Reaction.res" id="4_g34m6"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-ADMIN/anims/Idle.res" id="5_u5ryq"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-ADMIN/anims/mage_soell_cast.res" id="6_cmx8b"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-ADMIN/anims/m3_hit_short.res" id="m3_hit"]
+[ext_resource type="Animation" path="res://assets/models/ENM-SQ-ADMIN/anims/m3_move.res" id="m3_move"]
+[ext_resource type="Material" path="res://assets/models/ENM-SQ-ADMIN/ENM-SQ-ADMIN_toon.tres" id="toon_mat"]
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_ajt7c"]
+_data = {
+&"Block1": ExtResource("2_ljb2t"),
+&"Casual_Walk": ExtResource("3_6s2sg"),
+&"Hit_Reaction": ExtResource("4_g34m6"),
+&"Idle": ExtResource("5_u5ryq"),
+&"mage_soell_cast": ExtResource("6_cmx8b")
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_6vv7b"]
+_data = {
+&"attack_link": ExtResource("6_cmx8b"),
+&"hit": ExtResource("m3_hit"),
+&"idle": ExtResource("5_u5ryq"),
+&"move": ExtResource("m3_move"),
+&"shield_brace": ExtResource("2_ljb2t"),
+&"windup": ExtResource("6_cmx8b")
+}
+
+[node name="ShieldAdmin" type="Node3D" unique_id=367446329]
+
+[node name="Model" type="Node3D" parent="." unique_id=308853853 instance=ExtResource("1_k4uy6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, 0)
+
+[node name="HeadAttach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Head"
+bone_idx = 5
+
+[node name="HeadAnchor" type="Marker3D" parent="Model/Armature/Skeleton3D/HeadAttach"]
+transform = Transform3D(-99.56225, -6.303419, 6.901077, -6.901083, 99.37312, -8.79529, -6.303411, -9.233036, -99.37313, -3.720421, 24.01585, 7.38565)
+gizmo_extents = 0.2
+
+[node name="Spine02Attach" type="BoneAttachment3D" parent="Model/Armature/Skeleton3D"]
+bone_name = "Spine02"
+bone_idx = 1
+
+[node name="RouterAnchor" type="Marker3D" parent="Model/Armature/Skeleton3D/Spine02Attach"]
+transform = Transform3D(-99.95203, -2.186062, 2.194045, -2.194052, 99.97535, -0.3407541, -2.186054, -0.388729, -99.97535, -2.78934, 18.38002, -44.07261)
+gizmo_extents = 0.2
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1567435845]
+root_node = NodePath("../Model")
+libraries/ = SubResource("AnimationLibrary_ajt7c")
+libraries/clips = SubResource("AnimationLibrary_6vv7b")
+autoplay = &"clips/idle"
+
+[node name="char1" parent="Model/Armature/Skeleton3D"]
+material_override = ExtResource("toon_mat")
+
+[editable path="Model"]

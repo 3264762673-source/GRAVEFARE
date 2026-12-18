@@ -1,0 +1,22 @@
+[gd_resource type="StandardMaterial3D" load_steps=4 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="1_albedo"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="2_normal"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="3_rough"]
+
+; D54-M1 belfry bell: the V2 riveted iron maps tinted to old bronze. Dark (no emission) while the
+; relay is down; belfry_bell.gd raises the warm emission when the bell tolls (one bell, one material).
+[resource]
+albedo_color = Color(0.55, 0.4, 0.24, 1)
+albedo_texture = ExtResource("1_albedo")
+metallic = 0.8
+roughness_texture = ExtResource("3_rough")
+roughness_texture_channel = 0
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = ExtResource("2_normal")
+emission_enabled = true
+emission = Color(1, 0.62, 0.25, 1)
+emission_energy_multiplier = 0.0
+texture_filter = 5
+uv1_triplanar = true

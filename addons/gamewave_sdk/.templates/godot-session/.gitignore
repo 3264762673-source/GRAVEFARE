@@ -1,0 +1,19 @@
+.godot/
+release/
+__pycache__/
+.venv/
+.pytest_cache/
+export/
+# Scratch files from GameStudio agents: in-progress assets and check output.
+/tmp/
+*.pck
+*.zip
+!/tools/third_party/webrtc-native/godot-extension-webrtc_native-1.2.1-stable.zip
+*.dmg
+*.app
+# Commit *.uid and *.import sidecars. *.uid holds a script's uid:// that project.godot
+# and scenes may reference; *.import holds an asset's import settings and its uid://.
+# Without them a fresh checkout re-imports with default settings and new uids.
+.DS_Store
+# The native WebRTC dependency is extracted from the bundled, pinned archive.
+/addons/webrtc_native/

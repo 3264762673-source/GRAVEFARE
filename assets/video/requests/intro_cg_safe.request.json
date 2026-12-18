@@ -1,0 +1,16 @@
+{
+  "action": "ref_i2v",
+  "title": "D43 intro CG v2: power armour enters the monastery relay (no emblems)",
+  "model": "seedance-2.5",
+  "duration": 8,
+  "dst_resolution": "720p",
+  "aspect_ratio": "16:9",
+  "audio_switch": false,
+  "negative_prompt": "skull, skull emblem, skull face, gold skull, winged skull, aquila, imperial eagle, double-headed eagle, emblem, insignia, badge, crest, heraldry, icon, logo, text, subtitles, captions, UI, HUD, health bar, ammo counter, watermark, signature, first-person weapon hands, cartoon, anime, low resolution, blurry, distorted anatomy, extra limbs",
+  "image_urls": [
+    "docs/art/v2_marine_sheet_01.png",
+    "docs/art/v2_target_02.png",
+    "docs/execution/D40-CAMPAIGN/menu_continue_1280x720.png"
+  ],
+  "prompt": "Cinematic 8-second game cutscene, one continuous camera move, dark gothic sci-fi horror. A hulking power-armoured soldier in worn gunmetal-grey and oxblood-red plate armour, oversized pauldrons, a chainsword in his right hand, strides into a ruined gothic monastery relay station. The camera starts low and three-quarter in front of him, tracking backwards as he advances down the nave; his armour and backpack are plain, completely undecorated metal with no symbols of any kind. Behind him, dozens of chitinous wet-black xenos with bone blades and glowing eyes pour out from between the pews beneath tall blue stained-glass windows, and a green relay terminal glows on the altar dais ahead. He stops and raises the chainsword as the camera pushes past his shoulder toward the advancing horde. Wet stone floor reflections, candlelight, volumetric haze, drifting dust, cold blue window light against warm candle orange, film grain, anamorphic 35mm, slow deliberate dolly, oppressive horror atmosphere, photorealistic game trailer quality, consistent character design, correct armour proportions. No text, no subtitles, no captions, no HUD, no user interface, no watermark, no logo, no emblems, no insignia, no skulls anywhere, no first-person weapon view."
+}

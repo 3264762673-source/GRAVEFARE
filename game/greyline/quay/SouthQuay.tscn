@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/client/greyline/greyport.png" id="1_city"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/quay/Railings.res" id="2_iron"]
+[ext_resource type="Shader" path="res://game/greyline/quay/ferrule.gdshader" id="3_copper"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="4_wear"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="5_wet"]
+
+[sub_resource type="StandardMaterial3D" id="Skyline"]
+shading_mode = 0
+disable_fog = true
+albedo_texture = ExtResource("1_city")
+texture_filter = 3
+texture_repeat = false
+disable_receive_shadows = true
+
+[sub_resource type="QuadMesh" id="PaintedDistance"]
+material = SubResource("Skyline")
+size = Vector2(64, 29.1)
+
+[sub_resource type="ShaderMaterial" id="Copper"]
+shader = ExtResource("3_copper")
+shader_parameter/wear = ExtResource("4_wear")
+shader_parameter/rough = ExtResource("5_wet")
+
+[node name="SouthQuay" type="Node3D"]
+
+[node name="Greyport" type="MeshInstance3D" parent="."]
+position = Vector3(2.61, 0.54, -34)
+mesh = SubResource("PaintedDistance")
+cast_shadow = 0
+
+[node name="Pier" type="MeshInstance3D" parent="."]
+mesh = ExtResource("2_iron")
+material_override = SubResource("Copper")
+cast_shadow = 0

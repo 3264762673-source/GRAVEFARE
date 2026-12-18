@@ -1,0 +1,233 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="touch_controls.gd" id="1"]
+[ext_resource type="Script" path="touch_region.gd" id="2"]
+[ext_resource type="Texture2D" path="res://assets/client/touch_controls/jump.svg" id="jump"]
+[ext_resource type="Texture2D" path="res://assets/client/touch_controls/run.svg" id="run"]
+[ext_resource type="Texture2D" path="res://assets/client/touch_controls/pulse.svg" id="pulse"]
+[ext_resource type="Texture2D" path="res://assets/client/touch_controls/mark.svg" id="mark"]
+
+[sub_resource type="StyleBoxFlat" id="Blue"]
+bg_color = Color(0.04, 0.17, 0.22, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.86, 0.94, 0.9)
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_left = 100
+corner_radius_bottom_right = 100
+
+[sub_resource type="StyleBoxFlat" id="Gold"]
+bg_color = Color(0.38, 0.24, 0.07, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.86, 0.94, 0.9)
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_left = 100
+corner_radius_bottom_right = 100
+
+[sub_resource type="StyleBoxFlat" id="Violet"]
+bg_color = Color(0.23, 0.12, 0.34, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.86, 0.94, 0.9)
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_left = 100
+corner_radius_bottom_right = 100
+
+[sub_resource type="StyleBoxFlat" id="Pressed"]
+bg_color = Color(0.19, 0.55, 0.6, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.86, 0.94, 0.9)
+corner_radius_top_left = 100
+corner_radius_top_right = 100
+corner_radius_bottom_left = 100
+corner_radius_bottom_right = 100
+
+[node name="TouchControls" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="SafeArea" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Look" type="Control" parent="SafeArea"]
+layout_mode = 1
+anchor_left = 0.44
+anchor_top = 0.42
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("2")
+kind = 1
+
+[node name="Movement" type="Control" parent="SafeArea"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -220.0
+offset_right = 212.0
+offset_bottom = -40.0
+script = ExtResource("2")
+kind = 0
+normal_style = SubResource("Blue")
+pressed_style = SubResource("Pressed")
+
+[node name="Label" type="Label" parent="SafeArea/Movement"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_bottom = 23.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "MOVE"
+horizontal_alignment = 1
+
+[node name="Run" type="Control" parent="SafeArea"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -238.0
+offset_top = -262.0
+offset_right = -154.0
+offset_bottom = -178.0
+script = ExtResource("2")
+kind = 3
+normal_style = SubResource("Blue")
+pressed_style = SubResource("Pressed")
+icon = ExtResource("run")
+
+[node name="Label" type="Label" parent="SafeArea/Run"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_bottom = 23.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "RUN"
+horizontal_alignment = 1
+
+[node name="Jump" type="Control" parent="SafeArea"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -136.0
+offset_top = -268.0
+offset_right = -40.0
+offset_bottom = -172.0
+script = ExtResource("2")
+kind = 2
+normal_style = SubResource("Blue")
+pressed_style = SubResource("Pressed")
+icon = ExtResource("jump")
+
+[node name="Label" type="Label" parent="SafeArea/Jump"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_bottom = 23.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "JUMP"
+horizontal_alignment = 1
+
+[node name="Primary" type="Control" parent="SafeArea"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -242.0
+offset_top = -142.0
+offset_right = -146.0
+offset_bottom = -46.0
+script = ExtResource("2")
+kind = 4
+normal_style = SubResource("Gold")
+pressed_style = SubResource("Pressed")
+icon = ExtResource("pulse")
+action = &"touch_demo_primary"
+
+[node name="Label" type="Label" parent="SafeArea/Primary"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_bottom = 23.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "PULSE"
+horizontal_alignment = 1
+
+[node name="Secondary" type="Control" parent="SafeArea"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -136.0
+offset_top = -142.0
+offset_right = -40.0
+offset_bottom = -46.0
+script = ExtResource("2")
+kind = 4
+normal_style = SubResource("Violet")
+pressed_style = SubResource("Pressed")
+icon = ExtResource("mark")
+action = &"touch_demo_secondary"
+
+[node name="Label" type="Label" parent="SafeArea/Secondary"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 4.0
+offset_bottom = 23.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "MARK"
+horizontal_alignment = 1
+
+[node name="LookHint" type="Label" parent="SafeArea"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -90.0
+offset_top = -31.0
+offset_right = 90.0
+offset_bottom = -10.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 13
+text = "DRAG TO LOOK"
+horizontal_alignment = 1

@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/seven_weather/weather.gd" id="1_weather"]
+[ext_resource type="Shader" path="res://effects/seven_weather/drizzle.gdshader" id="2_fall"]
+[ext_resource type="Shader" path="res://effects/seven_weather/spray.gdshader" id="3_spray"]
+
+[sub_resource type="QuadMesh" id="Sheet"]
+
+[sub_resource type="ShaderMaterial" id="Drizzle"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("2_fall")
+
+[sub_resource type="MultiMesh" id="Drops"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("Sheet")
+
+[sub_resource type="ShaderMaterial" id="Spray"]
+resource_local_to_scene = true
+shader = ExtResource("3_spray")
+
+[sub_resource type="MultiMesh" id="Banks"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("Sheet")
+
+[node name="Weather" type="Node3D"]
+script = ExtResource("1_weather")
+drop_count = 448
+spray_count = 6
+
+[node name="Drizzle" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+custom_aabb = AABB(-7, -0.5, -2, 14, 6, 10)
+material_override = SubResource("Drizzle")
+multimesh = SubResource("Drops")
+
+[node name="Spray" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+custom_aabb = AABB(-8, -1, 0.5, 16, 4, 8)
+material_override = SubResource("Spray")
+multimesh = SubResource("Banks")

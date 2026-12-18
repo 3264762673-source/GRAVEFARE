@@ -1,0 +1,47 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://audio/audio_director.gd" id="1_dir"]
+[ext_resource type="Resource" path="res://audio/sfx/SfxLibrary.tres" id="2_lib"]
+[ext_resource type="PackedScene" path="res://audio/music/MusicPlayer.tscn" id="3_music"]
+[ext_resource type="PackedScene" path="res://audio/ambience/AmbiencePlayer.tscn" id="4_ambience"]
+[ext_resource type="PackedScene" path="res://audio/enemies/EnemyVoices.tscn" id="5_enemy_voices"]
+[ext_resource type="PackedScene" path="res://audio/voice/VoicePlayer.tscn" id="6_voice"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/hammer_01.wav" id="7_hammer_01"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/hammer_02.wav" id="8_hammer_02"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/hammer_03.wav" id="9_hammer_03"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/mill_01.wav" id="10_mill_01"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/mill_02.wav" id="11_mill_02"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/mill_03.wav" id="12_mill_03"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/spire_01.wav" id="13_spire_01"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/spire_02.wav" id="14_spire_02"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/spire_03.wav" id="15_spire_03"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/vault_01.wav" id="16_vault_01"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/vault_02.wav" id="17_vault_02"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/cascade_01.wav" id="18_cascade_01"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/cascade_02.wav" id="19_cascade_02"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/cascade_03.wav" id="20_cascade_03"]
+
+[node name="AudioDirector" type="Node"]
+script = ExtResource("1_dir")
+library = ExtResource("2_lib")
+field_takes = Dictionary[StringName, Array]({
+&"dbs_shot": [ExtResource("7_hammer_01"), ExtResource("8_hammer_02"), ExtResource("9_hammer_03")],
+&"chaingun_shot": [ExtResource("10_mill_01"), ExtResource("11_mill_02"), ExtResource("12_mill_03")],
+&"rail_shot": [ExtResource("13_spire_01"), ExtResource("14_spire_02"), ExtResource("15_spire_03")],
+&"explosion": [ExtResource("16_vault_01"), ExtResource("17_vault_02")],
+&"blast_big": [ExtResource("18_cascade_01"), ExtResource("19_cascade_02"), ExtResource("20_cascade_03")]
+})
+
+[node name="MusicSlot" type="Node" parent="."]
+
+[node name="MusicPlayer" parent="MusicSlot" instance=ExtResource("3_music")]
+
+[node name="AmbienceSlot" type="Node" parent="."]
+
+[node name="AmbiencePlayer" parent="AmbienceSlot" instance=ExtResource("4_ambience")]
+
+[node name="EnemyVoices" parent="AmbienceSlot" instance=ExtResource("5_enemy_voices")]
+
+[node name="VoiceSlot" type="Node" parent="."]
+
+[node name="VoicePlayer" parent="VoiceSlot" instance=ExtResource("6_voice")]

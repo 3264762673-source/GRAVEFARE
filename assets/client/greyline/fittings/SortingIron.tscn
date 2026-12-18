@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/Hoppers.tres" id="hoppers"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/FanTruss.tres" id="truss"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/fittings/Enamel.tres" id="enamel"]
+[ext_resource type="Shader" path="res://assets/client/greyline/fittings/fittings.gdshader" id="finish"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="tooth"]
+
+[sub_resource type="ShaderMaterial" id="Siding"]
+shader = ExtResource("finish")
+shader_parameter/tooth = ExtResource("tooth")
+shader_parameter/track_return = 0.53
+
+[sub_resource type="MultiMesh" id="Bridges"]
+transform_format = 1
+instance_count = 4
+mesh = ExtResource("truss")
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 49, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 23, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -3, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -29)
+
+[node name="SortingIron" type="Node3D"]
+
+[node name="Fanlights" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("hoppers")
+material_override = SubResource("Siding")
+
+[node name="Bridges" type="MultiMeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+multimesh = SubResource("Bridges")
+material_override = ExtResource("enamel")

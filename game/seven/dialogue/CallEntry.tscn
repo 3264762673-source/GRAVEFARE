@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/seven/dialogue/voice_meter.gd" id="1_meter"]
+
+[node name="CallEntry" type="Button"]
+custom_minimum_size = Vector2(0, 124)
+size_flags_vertical = 3
+focus_mode = 0
+toggle_mode = true
+script = ExtResource("1_meter")
+
+[node name="Flow" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 105.0
+offset_right = -152.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Speaker" type="Label" parent="Flow"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(1, 0.804, 0.497, 1)
+theme_override_font_sizes/font_size = 23
+mouse_filter = 2
+
+[node name="Speech" type="Label" parent="Flow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.953, 0.961, 0.965, 1)
+theme_override_font_sizes/font_size = 26
+autowrap_mode = 3
+mouse_filter = 2

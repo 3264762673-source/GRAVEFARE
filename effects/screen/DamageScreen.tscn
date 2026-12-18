@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/screen/damage_screen.gd" id="1_dm"]
+[ext_resource type="Shader" path="res://effects/screen/shaders/damage_screen.gdshader" id="2_sh"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dm"]
+shader = ExtResource("2_sh")
+shader_parameter/blood_color = Color(0.75, 0, 0.04, 1)
+shader_parameter/hit = 0.0
+shader_parameter/low_health = 0.0
+shader_parameter/pulse = 0.0
+shader_parameter/edge_width = 0.2
+shader_parameter/max_alpha = 0.6
+shader_parameter/block_px = 8.0
+
+[node name="DamageScreen" type="CanvasLayer"]
+layer = 0
+script = ExtResource("1_dm")
+
+[node name="Effect" type="ColorRect" parent="."]
+visible = false
+material = SubResource("ShaderMaterial_dm")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "mode": "enet_direct",
+  "max_players": 64,
+  "join_policy": "dynamic",
+  "server_user_args": ["--server", "--local-direct"],
+  "client_user_args": ["--local-direct"],
+  "readiness": "local_preview_v1"
+}

@@ -1,0 +1,91 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://effects/v2_post/v2_post_fx.gd" id="1_v2post"]
+[ext_resource type="Shader" path="res://effects/overclock/shaders/overclock_screen.gdshader" id="2_glitch"]
+[ext_resource type="Shader" path="res://effects/v2_post/shaders/v2_grade_quad.gdshader" id="3_grade"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_parry_glitch"]
+shader = ExtResource("2_glitch")
+shader_parameter/color_a = Color(0.55, 0.82, 1, 1)
+shader_parameter/color_b = Color(0.86, 0.96, 1, 1)
+shader_parameter/level = 0.0
+shader_parameter/flash = 0.0
+shader_parameter/wave_radius = -1.0
+shader_parameter/wave_strength = 0.0
+shader_parameter/pulse = 0.0
+shader_parameter/edge_width = 0.34
+shader_parameter/aberration_px = 7.0
+shader_parameter/scanline_strength = 0.16
+shader_parameter/tear_chance = 0.45
+shader_parameter/time_seed = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_grade"]
+shader = ExtResource("3_grade")
+shader_parameter/amount = 0.0
+shader_parameter/vignette_strength = 0.0
+shader_parameter/saturation_boost = 0.0
+shader_parameter/contrast_boost = 0.0
+shader_parameter/shadow_cool = 0.0
+shader_parameter/tint = Color(1, 0.9, 0.78, 1)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_grain"]
+noise_type = 2
+frequency = 0.55
+fractal_octaves = 1
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_grain"]
+width = 192
+height = 192
+seamless = true
+noise = SubResource("FastNoiseLite_grain")
+
+[node name="V2PostFX" type="Node"]
+script = ExtResource("1_v2post")
+
+[node name="GradeLayer" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Grade" type="ColorRect" parent="GradeLayer"]
+visible = false
+material = SubResource("ShaderMaterial_grade")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ScreenLayer" type="CanvasLayer" parent="."]
+layer = 0
+
+[node name="ParryGlitch" type="ColorRect" parent="ScreenLayer"]
+visible = false
+material = SubResource("ShaderMaterial_parry_glitch")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Grain" type="TextureRect" parent="ScreenLayer"]
+visible = false
+modulate = Color(1, 1, 1, 0)
+texture = SubResource("NoiseTexture2D_grain")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch_mode = 0
+
+[node name="Flash" type="ColorRect" parent="ScreenLayer"]
+visible = false
+color = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

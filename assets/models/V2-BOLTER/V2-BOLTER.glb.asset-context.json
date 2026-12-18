@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "fe25e2c3-0e6a-58d0-be52-38702d0c5570",
+  "asset_id": "V2-BOLTER",
+  "output": "/Users/kl/Documents/类似doom/assets/models/V2-BOLTER/V2-BOLTER.glb",
+  "base_revision": "0a91100b-11eb-44d9-aae6-b90462968088",
+  "input_fingerprint": "5404c6f235f6211ed9834035b50c9cda532d11dd7cb87340128dc660c433b330",
+  "asset_origin": "generated",
+  "state_version": 3,
+  "active_operation": null,
+  "binding_id": "33d09674-f50d-4f63-aee3-aea30a72bef9"
+}

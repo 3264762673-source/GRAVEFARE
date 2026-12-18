@@ -1,0 +1,91 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/grey_steam/steam_veil.gd" id="1_logic"]
+[ext_resource type="Shader" path="res://effects/grey_steam/steam.gdshader" id="2_gas"]
+[ext_resource type="Shader" path="res://effects/grey_steam/drain.gdshader" id="3_iron"]
+[ext_resource type="Shader" path="res://effects/grey_steam/spray.gdshader" id="4_spray"]
+[ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="5_swirl"]
+[ext_resource type="ArrayMesh" path="res://effects/grey_steam/Drain.res" id="6_drain"]
+[ext_resource type="ArrayMesh" path="res://effects/grey_steam/Vent.res" id="7_vent"]
+[ext_resource type="ArrayMesh" path="res://effects/grey_steam/Eddies.res" id="8_mist"]
+[ext_resource type="ArrayMesh" path="res://effects/grey_steam/Purge.res" id="9_purge"]
+[ext_resource type="ArrayMesh" path="res://effects/grey_steam/Spray.res" id="10_spray"]
+[ext_resource type="ArrayMesh" path="res://effects/grey_steam/Cinders.res" id="11_cinders"]
+[ext_resource type="ArrayMesh" path="res://effects/grey_steam/Breath.res" id="12_seal"]
+
+[sub_resource type="ShaderMaterial" id="Grating"]
+resource_local_to_scene = true
+shader = ExtResource("3_iron")
+shader_parameter/scale_map = ExtResource("5_swirl")
+
+[sub_resource type="ShaderMaterial" id="Wall"]
+resource_local_to_scene = true
+shader = ExtResource("2_gas")
+shader_parameter/vortices = ExtResource("5_swirl")
+
+[sub_resource type="ShaderMaterial" id="Core"]
+resource_local_to_scene = true
+shader = ExtResource("2_gas")
+shader_parameter/vortices = ExtResource("5_swirl")
+
+[sub_resource type="ShaderMaterial" id="Glints"]
+resource_local_to_scene = true
+shader = ExtResource("4_spray")
+
+[sub_resource type="ShaderMaterial" id="High"]
+resource_local_to_scene = true
+shader = ExtResource("2_gas")
+shader_parameter/vortices = ExtResource("5_swirl")
+
+[sub_resource type="ShaderMaterial" id="Low"]
+resource_local_to_scene = true
+shader = ExtResource("2_gas")
+shader_parameter/vortices = ExtResource("5_swirl")
+
+[node name="SteamVeil" type="Node3D"]
+process_mode = 3
+script = ExtResource("1_logic")
+
+[node name="Grates" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("6_drain")
+material_override = SubResource("Grating")
+
+[node name="Vents" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("7_vent")
+material_override = SubResource("Wall")
+
+[node name="Eddies" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("8_mist")
+material_override = SubResource("Wall")
+
+[node name="Purge" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("9_purge")
+material_override = SubResource("Core")
+
+[node name="Spray" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("10_spray")
+material_override = SubResource("Glints")
+
+[node name="Cinders" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = ExtResource("11_cinders")
+material_override = SubResource("Glints")
+
+[node name="High" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("12_seal")
+material_override = SubResource("High")
+
+[node name="Low" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = ExtResource("12_seal")
+material_override = SubResource("Low")

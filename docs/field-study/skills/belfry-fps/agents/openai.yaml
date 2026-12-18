@@ -1,0 +1,4 @@
+interface:
+  display_name: "第一人称关卡与怪物制作"
+  short_description: "为手机第一人称关卡设计怪物、光照和战斗节奏，核对证据和实机表现"
+  default_prompt: "使用 $belfry-fps 复查首关敌人的识别度、近战反馈与转场衔接，完成修改并回归。"

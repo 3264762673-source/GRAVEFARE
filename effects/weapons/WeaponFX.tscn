@@ -1,0 +1,24 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://effects/weapons/weapon_fx.gd" id="1_script"]
+[ext_resource type="Resource" path="res://effects/weapons/profiles/glock17.tres" id="2_glock"]
+[ext_resource type="Resource" path="res://effects/weapons/profiles/ak74n.tres" id="3_ak"]
+[ext_resource type="Resource" path="res://effects/weapons/profiles/mp133.tres" id="4_mp"]
+[ext_resource type="Material" path="res://effects/weapons/materials/bullet_hole.tres" id="5_hole"]
+[ext_resource type="Resource" path="res://effects/weapons/profiles/revolver.tres" id="r1"]
+[ext_resource type="Resource" path="res://effects/weapons/profiles/dbs.tres" id="r2"]
+[ext_resource type="Resource" path="res://effects/weapons/profiles/chaingun.tres" id="r3"]
+[ext_resource type="Resource" path="res://effects/weapons/profiles/plasma.tres" id="r4"]
+[ext_resource type="Resource" path="res://effects/weapons/profiles/rail.tres" id="r5"]
+[ext_resource type="Resource" path="res://effects/weapons/profiles/rocket.tres" id="r6"]
+[ext_resource type="Resource" path="res://effects/weapons/profiles/grenade.tres" id="r7"]
+[ext_resource type="Resource" path="res://effects/weapons/profiles/bolter.tres" id="v2_bolter"]
+[ext_resource type="Resource" path="res://effects/d54/profiles/heavy_minigun.tres" id="d54_heavy"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_hole"]
+
+[node name="WeaponFX" type="Node3D"]
+script = ExtResource("1_script")
+profiles = Array[Resource]([ExtResource("2_glock"), ExtResource("3_ak"), ExtResource("4_mp"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6"), ExtResource("r7"), ExtResource("v2_bolter"), ExtResource("d54_heavy")])
+hole_material = ExtResource("5_hole")
+hole_mesh = SubResource("QuadMesh_hole")

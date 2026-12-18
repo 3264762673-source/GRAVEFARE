@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "b23a189a-e992-5e7f-a078-f84a50d6fcfb",
+  "asset_id": "PROP-SQ-SHRINE-COMBAT",
+  "output": "/Users/kl/Documents/类似doom/assets/models/PROP-SQ-SHRINE-COMBAT/PROP-SQ-SHRINE-COMBAT.glb",
+  "base_revision": "931112f1-4ff7-423e-a534-5a15bf3799e9",
+  "input_fingerprint": "f9afb35ac6e07300ca53f937c0fbbac8adb2738aadf3c0d191554b9a24ca6bbf",
+  "asset_origin": "generated",
+  "state_version": 4,
+  "active_operation": null,
+  "binding_id": "40ba7c4a-3b7e-42a5-acc9-0613c4479b7f"
+}

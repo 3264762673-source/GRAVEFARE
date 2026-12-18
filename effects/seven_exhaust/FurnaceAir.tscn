@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/seven_exhaust/furnace_air.gd" id="1_air"]
+[ext_resource type="Shader" path="res://effects/seven_exhaust/bleed.gdshader" id="2_steam"]
+[ext_resource type="Shader" path="res://effects/seven_exhaust/specks.gdshader" id="3_specks"]
+[ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="4_curl"]
+
+[sub_resource type="QuadMesh" id="Plume"]
+subdivide_width = 19
+
+[sub_resource type="MultiMesh" id="HighJets"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("Plume")
+
+[sub_resource type="MultiMesh" id="LowJets"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("Plume")
+
+[sub_resource type="ShaderMaterial" id="Upper"]
+resource_local_to_scene = true
+shader = ExtResource("2_steam")
+shader_parameter/vortices = ExtResource("4_curl")
+shader_parameter/upper = true
+
+[sub_resource type="ShaderMaterial" id="Lower"]
+resource_local_to_scene = true
+shader = ExtResource("2_steam")
+shader_parameter/vortices = ExtResource("4_curl")
+shader_parameter/upper = false
+
+[sub_resource type="QuadMesh" id="Fleck"]
+
+[sub_resource type="MultiMesh" id="Specks"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("Fleck")
+
+[sub_resource type="ShaderMaterial" id="Veil"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("3_specks")
+
+[node name="FurnaceAir" type="Node3D"]
+script = ExtResource("1_air")
+fleck_count = 56
+
+[node name="Regulator" type="Node3D" parent="."]
+position = Vector3(1.58, 1.58, 1.53)
+rotation = Vector3(0, 0.322, 0)
+
+[node name="High" type="MultiMeshInstance3D" parent="Regulator"]
+position = Vector3(0.965, 0.458, 0.195)
+cast_shadow = 0
+gi_mode = 0
+custom_aabb = AABB(-1.7, -0.82, -0.55, 3.55, 2.55, 0.65)
+multimesh = SubResource("HighJets")
+material_override = SubResource("Upper")
+
+[node name="Low" type="MultiMeshInstance3D" parent="Regulator"]
+position = Vector3(0.817, -0.204, 0.216)
+cast_shadow = 0
+gi_mode = 0
+custom_aabb = AABB(-1.6, -1, -0.55, 3.45, 2.65, 0.65)
+multimesh = SubResource("LowJets")
+material_override = SubResource("Lower")
+
+[node name="HighBypass" type="Marker3D" parent="Regulator"]
+position = Vector3(-0.665, 0.753, 0.216)
+
+[node name="LowReturn" type="Marker3D" parent="Regulator"]
+position = Vector3(-0.655, -0.458, 0.195)
+
+[node name="Flecks" type="MultiMeshInstance3D" parent="Regulator"]
+cast_shadow = 0
+gi_mode = 0
+custom_aabb = AABB(-5.9, -2.25, -0.65, 9.8, 5.15, 4.65)
+multimesh = SubResource("Specks")
+material_override = SubResource("Veil")

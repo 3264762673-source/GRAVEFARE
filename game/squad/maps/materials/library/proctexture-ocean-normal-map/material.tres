@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="./water.gdshader" id="shader"]
+[ext_resource type="Texture2D" path="./ocean-normal.png" id="wave_normal"]
+[ext_resource type="Texture2D" path="./ocean-height.png" id="swell_height"]
+
+[resource]
+shader = ExtResource("shader")
+shader_parameter/wave_normal = ExtResource("wave_normal")
+shader_parameter/swell_height = ExtResource("swell_height")
+shader_parameter/mode = 0
+shader_parameter/breakers = false
+shader_parameter/preview_time = -1.0

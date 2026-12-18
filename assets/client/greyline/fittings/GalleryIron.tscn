@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/Coping.tres" id="coping"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/Arcade.tres" id="arcade"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/Clerestory.tres" id="glass"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/fittings/Enamel.tres" id="enamel"]
+
+[sub_resource type="MultiMesh" id="Sashes"]
+transform_format = 1
+instance_count = 7
+mesh = ExtResource("glass")
+buffer = PackedFloat32Array(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -16, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -10, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, -4, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 2, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 8, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 14, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 20)
+
+[node name="GalleryIron" type="Node3D"]
+
+[node name="Coping" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("coping")
+material_override = ExtResource("enamel")
+
+[node name="Arcade" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("arcade")
+material_override = ExtResource("enamel")
+
+[node name="Sashes" type="MultiMeshInstance3D" parent="." groups=["scene_surface"]]
+cast_shadow = 0
+gi_mode = 0
+multimesh = SubResource("Sashes")
+material_override = ExtResource("enamel")

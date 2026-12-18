@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="FxMuzzleProfile" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://effects/weapons/muzzle_profile.gd" id="1_script"]
+[ext_resource type="ArrayMesh" path="res://effects/weapons/meshes/shell_545.res" id="2_mesh"]
+[ext_resource type="Material" path="res://effects/weapons/materials/shell.tres" id="3_mat"]
+
+[resource]
+script = ExtResource("1_script")
+weapon_id = &"bolter"
+flash_frames = 2
+core_size = 0.24
+star_points = 4
+spike_jitter = 0.25
+tongue_length = 0.17
+tongue_width = 0.08
+light_energy = 3.4
+light_range = 5.0
+shell_speed = Vector2(1.8, 2.6)
+smoke_burst_min = 4
+smoke_burst_per_shot = 0.06
+shell_mesh = ExtResource("2_mesh")
+shell_material = ExtResource("3_mat")

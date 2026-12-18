@@ -1,0 +1,27 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/ENV-C3-DOOR-RED/ENV-C3-DOOR-RED.glb" id="1_model"]
+[ext_resource type="Material" path="res://effects/env/materials/neon_red.tres" id="fx03_neon_red"]
+[ext_resource type="Material" path="res://effects/env/materials/crt_denied.tres" id="fx03_crt_denied"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_panel"]
+size = Vector3(2.6, 3, 0.2)
+
+[node name="ENV-C3-DOOR-RED" type="Node3D"]
+
+[node name="Panel" type="AnimatableBody3D" parent="."]
+collision_mask = 0
+
+[node name="Model" parent="Panel" instance=ExtResource("1_model")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Panel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
+shape = SubResource("BoxShape3D_panel")
+
+[node name="Neon" parent="Panel/Model"]
+surface_material_override/0 = ExtResource("fx03_neon_red")
+
+[node name="Screens" parent="Panel/Model"]
+surface_material_override/0 = ExtResource("fx03_crt_denied")
+
+[editable path="Panel/Model"]

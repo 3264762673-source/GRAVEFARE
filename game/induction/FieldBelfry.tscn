@@ -1,0 +1,770 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://game/greyline/through/BelfryTheme.tres" id="greyline_theme"]
+[ext_resource type="PackedScene" path="res://game/d54/m1_belfry/D54Belfry.tscn" id="1_map"]
+[ext_resource type="PackedScene" path="res://game/v2/foundry/FoundryPrewarm.tscn" id="20_proof"]
+[ext_resource type="Script" path="res://game/greyline/foundry/foundry_warm.gd" id="22_warm"]
+[ext_resource type="Script" path="res://game/induction/field_mission.gd" id="2_mission"]
+[ext_resource type="PackedScene" path="res://game/induction/Orders.tscn" id="3_orders"]
+[ext_resource type="PackedScene" path="res://game/induction/last_train/LastTrain.tscn" id="21_station"]
+[ext_resource type="PackedScene" path="res://game/induction/gallery/Gallery.tscn" id="4_gallery"]
+[ext_resource type="PackedScene" path="res://game/induction/sanctum/Sanctum.tscn" id="5_sanctum"]
+[ext_resource type="PackedScene" path="res://effects/field_hit/FieldHit.tscn" id="6_hit"]
+[ext_resource type="PackedScene" path="res://effects/field_warning/FieldWarning.tscn" id="7_warning"]
+[ext_resource type="PackedScene" path="res://game/induction/quality/FieldQuality.tscn" id="8_quality"]
+[ext_resource type="PackedScene" path="res://audio/field_sfx/FieldSound.tscn" id="9_sfx"]
+[ext_resource type="PackedScene" path="res://audio/field_score/FieldScore.tscn" id="10_score"]
+[ext_resource type="PackedScene" path="res://effects/field_dash/FieldDash.tscn" id="11_dash"]
+[ext_resource type="PackedScene" path="res://game/induction/relics/FieldRelics.tscn" id="12_relics"]
+[ext_resource type="PackedScene" path="res://effects/grey_blast/GreyBlast.tscn" id="25_steamjet"]
+[ext_resource type="PackedScene" path="res://effects/field_shards/FieldShards.tscn" id="13_shards"]
+[ext_resource type="PackedScene" path="res://game/induction/yard/ReactiveYard.tscn" id="14_yard"]
+
+[ext_resource type="PackedScene" path="res://game/greyline/nave/GlassHall.tscn" id="15_glass"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/nave/Casting.res" id="16_bell"]
+[ext_resource type="Material" path="res://game/greyline/nave/Enamel.tres" id="17_brass"]
+[ext_resource type="PackedScene" path="res://game/seven/terminal/RelayReader.tscn" id="26_reader"]
+[ext_resource type="ArrayMesh" path="res://assets/models/BelfryRims/SpanPost.obj" id="27_pillar"]
+[ext_resource type="ArrayMesh" path="res://assets/models/BelfryRims/SpanParapet.obj" id="28_bank"]
+[ext_resource type="ArrayMesh" path="res://assets/models/BelfryRims/BalconyRail.obj" id="29_rail"]
+[ext_resource type="ArrayMesh" path="res://assets/models/BelfryRims/BalconyPost.obj" id="30_post"]
+[ext_resource type="Material" path="res://game/induction/gallery/BankLimestone.tres" id="31_bank"]
+[ext_resource type="Material" path="res://game/induction/gallery/PressedIron.tres" id="32_rail"]
+[ext_resource type="Material" path="res://game/induction/gallery/PressedEnamel.tres" id="33_post"]
+[ext_resource type="ArrayMesh" path="res://assets/models/BelfryHoist/Plinth.obj" id="34_plinth"]
+[ext_resource type="ArrayMesh" path="res://assets/models/BelfryHoist/Housing.obj" id="35_housing"]
+[ext_resource type="ArrayMesh" path="res://assets/models/BelfryHoist/EnamelGuide.obj" id="36_enamelguide"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/HoistShank.tres" id="38_shaft"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/HoistGrip.tres" id="39_grip"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/HoistLens.tres" id="HoistLens"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/HoistAlloy.tres" id="HoistAlloy"]
+[ext_resource type="PackedScene" path="res://game/greyline/nave/BelfryIron.tscn" id="belfry_iron"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/BellBrake.tres" id="brake"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/fittings/BellEnamel.tres" id="enamel"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/fittings/Livery.tres" id="span_Livery"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/BelfryCurb.tres" id="span_BelfryCurb"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/BelfryTread.tres" id="span_BelfryTread"]
+
+[sub_resource type="StandardMaterial3D" id="HoistGlass"]
+vertex_color_use_as_albedo = true
+resource_local_to_scene = true
+albedo_color = Color(1, 0.22, 0.12, 1)
+roughness = 0.36
+metallic_specular = 0.26
+emission_enabled = true
+emission = Color(1, 0.22, 0.12, 1)
+emission_energy_multiplier = 0.26
+
+[node name="FieldBelfry" instance=ExtResource("1_map")]
+level_id = &"field_belfry"
+chapter = 1
+chapter_theme = ExtResource("greyline_theme")
+
+[node name="Ceil_6_2" parent="Generated/Ceilings" index="3"]
+visible = false
+position = Vector3(19.5, 17.2, 7.5)
+
+[node name="Ceil_7_2" parent="Generated/Ceilings" index="4"]
+visible = false
+position = Vector3(22.5, 17.2, 7.5)
+
+[node name="Ceil_8_2" parent="Generated/Ceilings" index="5"]
+visible = false
+position = Vector3(25.5, 17.2, 7.5)
+
+[node name="Ceil_9_2" parent="Generated/Ceilings" index="6"]
+visible = false
+position = Vector3(28.5, 17.2, 7.5)
+
+[node name="Ceil_10_2" parent="Generated/Ceilings" index="7"]
+visible = false
+position = Vector3(31.5, 17.2, 7.5)
+
+[node name="Ceil_11_2" parent="Generated/Ceilings" index="8"]
+visible = false
+position = Vector3(34.5, 17.2, 7.5)
+
+[node name="Ceil_12_2" parent="Generated/Ceilings" index="9"]
+visible = false
+position = Vector3(37.5, 17.2, 7.5)
+
+[node name="Ceil_13_2" parent="Generated/Ceilings" index="10"]
+visible = false
+position = Vector3(40.5, 17.2, 7.5)
+
+[node name="Ceil_6_3" parent="Generated/Ceilings" index="11"]
+visible = false
+position = Vector3(19.5, 17.2, 10.5)
+
+[node name="Ceil_7_3" parent="Generated/Ceilings" index="12"]
+visible = false
+position = Vector3(22.5, 17.2, 10.5)
+
+[node name="Ceil_8_3" parent="Generated/Ceilings" index="13"]
+visible = false
+position = Vector3(25.5, 17.2, 10.5)
+
+[node name="Ceil_9_3" parent="Generated/Ceilings" index="14"]
+visible = false
+position = Vector3(28.5, 17.2, 10.5)
+
+[node name="Ceil_10_3" parent="Generated/Ceilings" index="15"]
+visible = false
+position = Vector3(31.5, 17.2, 10.5)
+
+[node name="Ceil_11_3" parent="Generated/Ceilings" index="16"]
+visible = false
+position = Vector3(34.5, 17.2, 10.5)
+
+[node name="Ceil_12_3" parent="Generated/Ceilings" index="17"]
+visible = false
+position = Vector3(37.5, 17.2, 10.5)
+
+[node name="Ceil_13_3" parent="Generated/Ceilings" index="18"]
+visible = false
+position = Vector3(40.5, 17.2, 10.5)
+
+[node name="Ceil_6_4" parent="Generated/Ceilings" index="23"]
+visible = false
+position = Vector3(19.5, 17.2, 13.5)
+
+[node name="Ceil_7_4" parent="Generated/Ceilings" index="24"]
+visible = false
+position = Vector3(22.5, 17.2, 13.5)
+
+[node name="Ceil_8_4" parent="Generated/Ceilings" index="25"]
+visible = false
+position = Vector3(25.5, 17.2, 13.5)
+
+[node name="Ceil_9_4" parent="Generated/Ceilings" index="26"]
+visible = false
+position = Vector3(28.5, 17.2, 13.5)
+
+[node name="Ceil_10_4" parent="Generated/Ceilings" index="27"]
+visible = false
+position = Vector3(31.5, 17.2, 13.5)
+
+[node name="Ceil_11_4" parent="Generated/Ceilings" index="28"]
+visible = false
+position = Vector3(34.5, 17.2, 13.5)
+
+[node name="Ceil_12_4" parent="Generated/Ceilings" index="29"]
+visible = false
+position = Vector3(37.5, 17.2, 13.5)
+
+[node name="Ceil_13_4" parent="Generated/Ceilings" index="30"]
+visible = false
+position = Vector3(40.5, 17.2, 13.5)
+
+[node name="Ceil_6_5" parent="Generated/Ceilings" index="35"]
+visible = false
+position = Vector3(19.5, 17.2, 16.5)
+
+[node name="Ceil_7_5" parent="Generated/Ceilings" index="36"]
+visible = false
+position = Vector3(22.5, 17.2, 16.5)
+
+[node name="Ceil_8_5" parent="Generated/Ceilings" index="37"]
+visible = false
+position = Vector3(25.5, 17.2, 16.5)
+
+[node name="Ceil_9_5" parent="Generated/Ceilings" index="38"]
+visible = false
+position = Vector3(28.5, 17.2, 16.5)
+
+[node name="Ceil_10_5" parent="Generated/Ceilings" index="39"]
+visible = false
+position = Vector3(31.5, 17.2, 16.5)
+
+[node name="Ceil_11_5" parent="Generated/Ceilings" index="40"]
+visible = false
+position = Vector3(34.5, 17.2, 16.5)
+
+[node name="Ceil_12_5" parent="Generated/Ceilings" index="41"]
+visible = false
+position = Vector3(37.5, 17.2, 16.5)
+
+[node name="Ceil_13_5" parent="Generated/Ceilings" index="42"]
+visible = false
+position = Vector3(40.5, 17.2, 16.5)
+
+[node name="Ceil_6_6" parent="Generated/Ceilings" index="51"]
+visible = false
+position = Vector3(19.5, 17.2, 19.5)
+
+[node name="Ceil_7_6" parent="Generated/Ceilings" index="52"]
+visible = false
+position = Vector3(22.5, 17.2, 19.5)
+
+[node name="Ceil_8_6" parent="Generated/Ceilings" index="53"]
+visible = false
+position = Vector3(25.5, 17.2, 19.5)
+
+[node name="Ceil_9_6" parent="Generated/Ceilings" index="54"]
+visible = false
+position = Vector3(28.5, 17.2, 19.5)
+
+[node name="Ceil_10_6" parent="Generated/Ceilings" index="55"]
+visible = false
+position = Vector3(31.5, 17.2, 19.5)
+
+[node name="Ceil_11_6" parent="Generated/Ceilings" index="56"]
+visible = false
+position = Vector3(34.5, 17.2, 19.5)
+
+[node name="Ceil_12_6" parent="Generated/Ceilings" index="57"]
+visible = false
+position = Vector3(37.5, 17.2, 19.5)
+
+[node name="Ceil_13_6" parent="Generated/Ceilings" index="58"]
+visible = false
+position = Vector3(40.5, 17.2, 19.5)
+
+[node name="Ceil_6_7" parent="Generated/Ceilings" index="62"]
+visible = false
+position = Vector3(19.5, 17.2, 22.5)
+
+[node name="Ceil_7_7" parent="Generated/Ceilings" index="63"]
+visible = false
+position = Vector3(22.5, 17.2, 22.5)
+
+[node name="Ceil_8_7" parent="Generated/Ceilings" index="64"]
+visible = false
+position = Vector3(25.5, 17.2, 22.5)
+
+[node name="Ceil_9_7" parent="Generated/Ceilings" index="65"]
+visible = false
+position = Vector3(28.5, 17.2, 22.5)
+
+[node name="Ceil_10_7" parent="Generated/Ceilings" index="66"]
+visible = false
+position = Vector3(31.5, 17.2, 22.5)
+
+[node name="Ceil_11_7" parent="Generated/Ceilings" index="67"]
+visible = false
+position = Vector3(34.5, 17.2, 22.5)
+
+[node name="Ceil_12_7" parent="Generated/Ceilings" index="68"]
+visible = false
+position = Vector3(37.5, 17.2, 22.5)
+
+[node name="Ceil_13_7" parent="Generated/Ceilings" index="69"]
+visible = false
+position = Vector3(40.5, 17.2, 22.5)
+
+[node name="Ceil_6_8" parent="Generated/Ceilings" index="74"]
+visible = false
+position = Vector3(19.5, 17.2, 25.5)
+
+[node name="Ceil_7_8" parent="Generated/Ceilings" index="75"]
+visible = false
+position = Vector3(22.5, 17.2, 25.5)
+
+[node name="Ceil_8_8" parent="Generated/Ceilings" index="76"]
+visible = false
+position = Vector3(25.5, 17.2, 25.5)
+
+[node name="Ceil_9_8" parent="Generated/Ceilings" index="77"]
+visible = false
+position = Vector3(28.5, 17.2, 25.5)
+
+[node name="Ceil_10_8" parent="Generated/Ceilings" index="78"]
+visible = false
+position = Vector3(31.5, 17.2, 25.5)
+
+[node name="Ceil_11_8" parent="Generated/Ceilings" index="79"]
+visible = false
+position = Vector3(34.5, 17.2, 25.5)
+
+[node name="Ceil_12_8" parent="Generated/Ceilings" index="80"]
+visible = false
+position = Vector3(37.5, 17.2, 25.5)
+
+[node name="Ceil_13_8" parent="Generated/Ceilings" index="81"]
+visible = false
+position = Vector3(40.5, 17.2, 25.5)
+
+[node name="Ceil_6_9" parent="Generated/Ceilings" index="85"]
+visible = false
+position = Vector3(19.5, 17.2, 28.5)
+
+[node name="Ceil_8_9" parent="Generated/Ceilings" index="86"]
+visible = false
+position = Vector3(25.5, 17.2, 28.5)
+
+[node name="Ceil_9_9" parent="Generated/Ceilings" index="87"]
+visible = false
+position = Vector3(28.5, 17.2, 28.5)
+
+[node name="Ceil_10_9" parent="Generated/Ceilings" index="88"]
+visible = false
+position = Vector3(31.5, 17.2, 28.5)
+
+[node name="Ceil_11_9" parent="Generated/Ceilings" index="89"]
+visible = false
+position = Vector3(34.5, 17.2, 28.5)
+
+[node name="Ceil_13_9" parent="Generated/Ceilings" index="90"]
+visible = false
+position = Vector3(40.5, 17.2, 28.5)
+
+[node name="Ceil_6_10" parent="Generated/Ceilings" index="94"]
+visible = false
+position = Vector3(19.5, 17.2, 31.5)
+
+[node name="Ceil_7_10" parent="Generated/Ceilings" index="95"]
+visible = false
+position = Vector3(22.5, 17.2, 31.5)
+
+[node name="Ceil_8_10" parent="Generated/Ceilings" index="96"]
+visible = false
+position = Vector3(25.5, 17.2, 31.5)
+
+[node name="Ceil_9_10" parent="Generated/Ceilings" index="97"]
+visible = false
+position = Vector3(28.5, 17.2, 31.5)
+
+[node name="Ceil_10_10" parent="Generated/Ceilings" index="98"]
+visible = false
+position = Vector3(31.5, 17.2, 31.5)
+
+[node name="Ceil_11_10" parent="Generated/Ceilings" index="99"]
+visible = false
+position = Vector3(34.5, 17.2, 31.5)
+
+[node name="Ceil_12_10" parent="Generated/Ceilings" index="100"]
+visible = false
+position = Vector3(37.5, 17.2, 31.5)
+
+[node name="Ceil_13_10" parent="Generated/Ceilings" index="101"]
+visible = false
+position = Vector3(40.5, 17.2, 31.5)
+
+[node name="Ceil_6_11" parent="Generated/Ceilings" index="106"]
+visible = false
+position = Vector3(19.5, 17.2, 34.5)
+
+[node name="Ceil_8_11" parent="Generated/Ceilings" index="107"]
+visible = false
+position = Vector3(25.5, 17.2, 34.5)
+
+[node name="Ceil_9_11" parent="Generated/Ceilings" index="108"]
+visible = false
+position = Vector3(28.5, 17.2, 34.5)
+
+[node name="Ceil_10_11" parent="Generated/Ceilings" index="109"]
+visible = false
+position = Vector3(31.5, 17.2, 34.5)
+
+[node name="Ceil_11_11" parent="Generated/Ceilings" index="110"]
+visible = false
+position = Vector3(34.5, 17.2, 34.5)
+
+[node name="Ceil_13_11" parent="Generated/Ceilings" index="111"]
+visible = false
+position = Vector3(40.5, 17.2, 34.5)
+
+[node name="Ceil_6_12" parent="Generated/Ceilings" index="115"]
+visible = false
+position = Vector3(19.5, 17.2, 37.5)
+
+[node name="Ceil_7_12" parent="Generated/Ceilings" index="116"]
+visible = false
+position = Vector3(22.5, 17.2, 37.5)
+
+[node name="Ceil_8_12" parent="Generated/Ceilings" index="117"]
+visible = false
+position = Vector3(25.5, 17.2, 37.5)
+
+[node name="Ceil_9_12" parent="Generated/Ceilings" index="118"]
+visible = false
+position = Vector3(28.5, 17.2, 37.5)
+
+[node name="Ceil_10_12" parent="Generated/Ceilings" index="119"]
+visible = false
+position = Vector3(31.5, 17.2, 37.5)
+
+[node name="Ceil_11_12" parent="Generated/Ceilings" index="120"]
+visible = false
+position = Vector3(34.5, 17.2, 37.5)
+
+[node name="Ceil_12_12" parent="Generated/Ceilings" index="121"]
+visible = false
+position = Vector3(37.5, 17.2, 37.5)
+
+[node name="Ceil_13_12" parent="Generated/Ceilings" index="122"]
+visible = false
+position = Vector3(40.5, 17.2, 37.5)
+
+[node name="Ceil_6_13" parent="Generated/Ceilings" index="127"]
+visible = false
+position = Vector3(19.5, 17.2, 40.5)
+
+[node name="Ceil_7_13" parent="Generated/Ceilings" index="128"]
+visible = false
+position = Vector3(22.5, 17.2, 40.5)
+
+[node name="Ceil_8_13" parent="Generated/Ceilings" index="129"]
+visible = false
+position = Vector3(25.5, 17.2, 40.5)
+
+[node name="Ceil_9_13" parent="Generated/Ceilings" index="130"]
+visible = false
+position = Vector3(28.5, 17.2, 40.5)
+
+[node name="Ceil_10_13" parent="Generated/Ceilings" index="131"]
+visible = false
+position = Vector3(31.5, 17.2, 40.5)
+
+[node name="Ceil_11_13" parent="Generated/Ceilings" index="132"]
+visible = false
+position = Vector3(34.5, 17.2, 40.5)
+
+[node name="Ceil_12_13" parent="Generated/Ceilings" index="133"]
+visible = false
+position = Vector3(37.5, 17.2, 40.5)
+
+[node name="Ceil_13_13" parent="Generated/Ceilings" index="134"]
+visible = false
+position = Vector3(40.5, 17.2, 40.5)
+
+[node name="Ceil_6_14" parent="Generated/Ceilings" index="135"]
+visible = false
+position = Vector3(19.5, 17.2, 43.5)
+
+[node name="Ceil_7_14" parent="Generated/Ceilings" index="136"]
+visible = false
+position = Vector3(22.5, 17.2, 43.5)
+
+[node name="Ceil_8_14" parent="Generated/Ceilings" index="137"]
+visible = false
+position = Vector3(25.5, 17.2, 43.5)
+
+[node name="Ceil_9_14" parent="Generated/Ceilings" index="138"]
+visible = false
+position = Vector3(28.5, 17.2, 43.5)
+
+[node name="Ceil_10_14" parent="Generated/Ceilings" index="139"]
+visible = false
+position = Vector3(31.5, 17.2, 43.5)
+
+[node name="Ceil_11_14" parent="Generated/Ceilings" index="140"]
+visible = false
+position = Vector3(34.5, 17.2, 43.5)
+
+[node name="Ceil_12_14" parent="Generated/Ceilings" index="141"]
+visible = false
+position = Vector3(37.5, 17.2, 43.5)
+
+[node name="Ceil_13_14" parent="Generated/Ceilings" index="142"]
+visible = false
+position = Vector3(40.5, 17.2, 43.5)
+
+[node name="Mesh" parent="Generated/Navigation/Props/Rims/ParapetNorthL" index="1"]
+material_override = ExtResource("31_bank")
+mesh = ExtResource("28_bank")
+
+[node name="Mesh" parent="Generated/Navigation/Props/Rims/ParapetNorthR" index="1"]
+material_override = ExtResource("31_bank")
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+mesh = ExtResource("28_bank")
+
+[node name="Mesh" parent="Generated/Navigation/Props/Rims/AbutmentNorth_282" index="1"]
+material_override = ExtResource("31_bank")
+mesh = ExtResource("27_pillar")
+
+[node name="Mesh" parent="Generated/Navigation/Props/Rims/AbutmentNorth_318" index="1"]
+material_override = ExtResource("31_bank")
+mesh = ExtResource("27_pillar")
+
+[node name="Mesh" parent="Generated/Navigation/Props/Rims/ParapetSouthL" index="1"]
+mesh = ExtResource("28_bank")
+
+[node name="Mesh" parent="Generated/Navigation/Props/Rims/ParapetSouthR" index="1"]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+mesh = ExtResource("28_bank")
+
+[node name="Mesh" parent="Generated/Navigation/Props/Rims/AbutmentSouth_282" index="1"]
+mesh = ExtResource("27_pillar")
+
+[node name="Mesh" parent="Generated/Navigation/Props/Rims/AbutmentSouth_318" index="1"]
+mesh = ExtResource("27_pillar")
+
+[node name="Mesh" parent="Generated/Navigation/Props/Rims/BalconyRail" index="1"]
+material_override = ExtResource("32_rail")
+mesh = ExtResource("29_rail")
+
+[node name="Mesh" parent="Generated/Navigation/Props/Rims/BalconyPost_241" index="1"]
+material_override = ExtResource("33_post")
+mesh = ExtResource("30_post")
+
+[node name="Mesh" parent="Generated/Navigation/Props/Rims/BalconyPost_255" index="1"]
+material_override = ExtResource("33_post")
+mesh = ExtResource("30_post")
+
+[node name="Mesh" parent="Generated/Navigation/Props/Rims/BalconyPost_269" index="1"]
+material_override = ExtResource("33_post")
+mesh = ExtResource("30_post")
+
+[node name="Beam" parent="Generated/Navigation/Props/BellFrame" index="6"]
+visible = false
+
+[node name="BeamStrap" parent="Generated/Navigation/Props/BellFrame" index="7"]
+visible = false
+
+[node name="Relay" parent="Generated/Navigation/Props" index="6" groups=["residue_exempt"]]
+
+[node name="PressureReader" parent="Generated/Navigation/Props/Relay" instance=ExtResource("26_reader")]
+
+[node name="Deck" parent="Belfry/Bridge" index="0"]
+material_override = ExtResource("span_Livery")
+mesh = ExtResource("span_BelfryTread")
+
+[node name="CurbL" parent="Belfry/Bridge" index="2" groups=["field_foreground"]]
+material_override = ExtResource("span_Livery")
+mesh = ExtResource("span_BelfryCurb")
+
+[node name="CurbR" parent="Belfry/Bridge" index="4" groups=["field_foreground"]]
+material_override = ExtResource("span_Livery")
+mesh = ExtResource("span_BelfryCurb")
+
+[node name="Mesh" parent="Belfry/GapChainNorth" index="1"]
+cast_shadow = 0
+gi_mode = 0
+material_override = ExtResource("enamel")
+mesh = ExtResource("brake")
+
+[node name="Mesh" parent="Belfry/GapChainSouth" index="1"]
+cast_shadow = 0
+gi_mode = 0
+material_override = ExtResource("enamel")
+mesh = ExtResource("brake")
+
+[node name="BridgeLever" parent="Belfry" index="5"]
+ready_color = Color(0.625, 0.18, 0.095, 1)
+used_color = Color(0.2, 0.60, 0.30, 1)
+
+[node name="Plinth" parent="Belfry/BridgeLever" index="1"]
+mesh = ExtResource("34_plinth")
+
+[node name="Housing" parent="Belfry/BridgeLever" index="2"]
+mesh = ExtResource("35_housing")
+surface_material_override/0 = ExtResource("32_rail")
+
+[node name="Slot" parent="Belfry/BridgeLever" index="3"]
+mesh = ExtResource("36_enamelguide")
+surface_material_override/0 = ExtResource("33_post")
+
+[node name="Hub" parent="Belfry/BridgeLever" index="4"]
+visible = false
+
+[node name="Rod" parent="Belfry/BridgeLever/Arm" index="0"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.23)
+mesh = ExtResource("38_shaft")
+surface_material_override/0 = ExtResource("HoistAlloy")
+
+[node name="Grip" parent="Belfry/BridgeLever/Arm" index="1"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0.46)
+mesh = ExtResource("39_grip")
+surface_material_override/0 = ExtResource("HoistAlloy")
+
+[node name="Lamp" parent="Belfry/BridgeLever" index="6"]
+material_override = SubResource("HoistGlass")
+mesh = ExtResource("HoistLens")
+
+[node name="LampLight" parent="Belfry/BridgeLever" index="7"]
+omni_range = 1.38
+omni_attenuation = 0.58
+
+[node name="Bell" parent="Belfry" index="6"]
+position = Vector3(30, 8.52, 8)
+swing_period = 3.25
+process_mode = 3
+glow_energy = 0.22
+lit_energy = 1.8
+
+[node name="Moon" parent="V2Lights" index="0"]
+light_energy = 0.32
+
+[node name="Candle_2" parent="V2Lights" index="1"]
+light_energy = 1.37
+
+[node name="Candle_3" parent="V2Lights" index="2"]
+light_energy = 1.37
+
+[node name="Candle_4" parent="V2Lights" index="3"]
+light_energy = 1.37
+
+[node name="Candle_5" parent="V2Lights" index="4"]
+light_energy = 1.37
+
+[node name="Window_19_10" parent="V2Lights" index="7"]
+light_energy = 1.28
+
+[node name="Window_41_10" parent="V2Lights" index="8"]
+light_energy = 1.28
+
+[node name="Window_19_31" parent="V2Lights" index="9"]
+light_energy = 1.28
+
+[node name="Window_41_31" parent="V2Lights" index="10"]
+light_energy = 1.28
+
+[node name="PierWash_2" parent="V2Lights" index="11"]
+light_energy = 1.11
+
+[node name="PierWash_3" parent="V2Lights" index="12"]
+light_energy = 1.11
+
+[node name="PierWash_4" parent="V2Lights" index="13"]
+light_energy = 1.11
+
+[node name="PierWash_5" parent="V2Lights" index="14"]
+light_energy = 1.11
+
+[node name="PitGlow_23" parent="Belfry/M1Lights" index="0"]
+light_energy = 1.26
+
+[node name="PitGlow_37" parent="Belfry/M1Lights" index="1"]
+light_energy = 1.26
+
+[node name="BalconyWash" parent="Belfry/M1Lights" index="2"]
+light_energy = 1.03
+
+[node name="Glow" parent="Arsenal/Pickup_glock17/Pad" index="2"]
+distance_fade_begin = 8.75
+
+[node name="Glow" parent="Arsenal/Pickup_axe/Pad" index="2"]
+distance_fade_begin = 8.75
+
+[node name="Glow" parent="Arsenal/Pickup_ak74n/Pad" index="2"]
+distance_fade_begin = 8.75
+
+[node name="Glow" parent="Arsenal/Pickup_mp133/Pad" index="2"]
+distance_fade_begin = 8.75
+
+[node name="Glow" parent="Arsenal/Pickup_revolver/Pad" index="2"]
+distance_fade_begin = 8.75
+
+[node name="Glow" parent="Arsenal/Pickup_dbs/Pad" index="2"]
+distance_fade_begin = 8.75
+
+[node name="Glow" parent="Arsenal/Pickup_plasma/Pad" index="2"]
+distance_fade_begin = 8.75
+
+[node name="Glow" parent="Arsenal/Pickup_rail/Pad" index="2"]
+distance_fade_begin = 8.75
+
+[node name="Glow" parent="Arsenal/Pickup_rocket/Pad" index="2"]
+distance_fade_begin = 8.75
+
+[node name="Glow" parent="Arsenal/Pickup_grenade/Pad" index="2"]
+distance_fade_begin = 8.75
+
+[node name="Swing" parent="Belfry/Bell" index="0"]
+scale = Vector3(1, 0.88, 1)
+
+[node name="Headstock" parent="Belfry/Bell/Swing" index="0"]
+visible = false
+
+[node name="BellBody" parent="Belfry/Bell/Swing" index="1"]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("16_bell")
+material_override = ExtResource("17_brass")
+
+[node name="ClapperRod" parent="Belfry/Bell/Swing" index="2"]
+position = Vector3(0, -2.22, 0)
+scale = Vector3(2.65, 2.97, 2.65)
+
+[node name="ClapperBall" parent="Belfry/Bell/Swing" index="3"]
+position = Vector3(0, -3.83, 0)
+scale = Vector3(2.45, 2.45, 2.45)
+
+[node name="BellLight" parent="Belfry/Bell" index="1"]
+position = Vector3(0, -4.01, 1.2)
+
+[node name="Toll" parent="Belfry/Bell" index="2"]
+volume_db = -5.0
+
+[node name="LoadStager" parent="." index="13"]
+process_mode = 3
+
+[node name="Mission" parent="." index="15"]
+script = ExtResource("2_mission")
+alive_cap = 7
+cue_lead = 1.24
+spawn_stagger = 0.34
+rim_spitters = 0
+gallery_xenos = 2
+gallery_beat2 = {&"xeno": 4}
+gallery_beat3 = {&"xeno": 5, &"spitter": 1}
+gallery_beat2_at_alive = 0
+gallery_wake = {&"xeno": 3}
+bridgehead = {&"xeno": 4, &"spitter": 2}
+bank_xenos = 5
+bank_bloaters = 1
+bank_beat2 = {&"xeno": 5}
+bank_beat3 = {&"spitter": 1, &"xeno": 4}
+bank_beat4 = {&"spitter": 1, &"xeno": 4}
+bank_beat5 = {&"bloater": 1, &"xeno": 5}
+bank_beat2_at_alive = 2
+beat_min_gap = 2.85
+bridge_seconds = 4.5
+relay_waves = [[0.5, &"DefendLeft", {&"xeno": 4}], [4.3, &"DefendRight", {&"xeno": 3, &"spitter": 1}], [8.4, &"DefendSouth", {&"elite": 1, &"xeno": 3}], [12.4, &"DefendLeft", {&"xeno": 4}]]
+
+[node name="MonsterPrewarm" parent="." instance=ExtResource("20_proof")]
+position = Vector3(30, 0, 33)
+process_mode = 3
+script = ExtResource("22_warm")
+prime_distant_scout = true
+prime_distant_elite = true
+hold_frames = 1
+scene_paths = PackedStringArray("res://game/induction/creatures/FieldXeno.tscn", "res://game/induction/creatures/FieldSpitter.tscn", "res://game/induction/creatures/FieldBloater.tscn", "res://game/induction/creatures/FieldElite.tscn", "res://game/v2/enemies/XenoAcid.tscn", "res://game/v2/enemies/XenoAcidPuddle.tscn", "res://game/v2/enemies/XenoCorpse.tscn", "res://game/v2/enemies/XenoSpitterCorpse.tscn", "res://game/v2/enemies/XenoBruteCorpse.tscn")
+
+[node name="RailSet" parent="." instance=ExtResource("21_station")]
+visible = false
+position = Vector3(200, -80, 200)
+
+[node name="Orders" parent="." instance=ExtResource("3_orders")]
+first_turn_degrees = 49.0
+entrance_lamps = Array[NodePath]([NodePath("../Generated/Lights/Light_8_5/ChapterGlow"), NodePath("../Generated/Lights/Light_5_2/ChapterGlow")])
+
+[node name="Gallery" parent="." instance=ExtResource("4_gallery")]
+
+[node name="Sanctum" parent="." instance=ExtResource("5_sanctum")]
+process_mode = 3
+
+[node name="FieldQuality" parent="." instance=ExtResource("8_quality")]
+
+[node name="FieldHit" parent="." instance=ExtResource("6_hit")]
+
+[node name="FieldWarning" parent="." instance=ExtResource("7_warning")]
+
+[node name="FieldSound" parent="." instance=ExtResource("9_sfx")]
+
+[node name="FieldScore" parent="." instance=ExtResource("10_score")]
+
+[node name="FieldDash" parent="." instance=ExtResource("11_dash")]
+
+[node name="FieldRelics" parent="." instance=ExtResource("12_relics")]
+
+[node name="GreyBlast" parent="." instance=ExtResource("25_steamjet")]
+
+[node name="FieldShards" parent="." instance=ExtResource("13_shards")]
+
+[node name="ReactiveYard" parent="." instance=ExtResource("14_yard")]
+
+[node name="GlassHall" parent="." instance=ExtResource("15_glass")]
+
+[node name="BelfryIron" parent="." instance=ExtResource("belfry_iron")]
+
+[node name="Forecourt" type="Node3D" parent="."]
+
+[node name="West" type="Marker3D" parent="Forecourt"]
+position = Vector3(27.23, 0, 34)
+
+[node name="East" type="Marker3D" parent="Forecourt"]
+position = Vector3(29.03, 0, 33.0)
+
+[node name="Apron" type="Marker3D" parent="Forecourt"]
+position = Vector3(28.44, 0, 35.35)

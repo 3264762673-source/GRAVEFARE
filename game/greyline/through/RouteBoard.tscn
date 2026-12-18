@@ -1,0 +1,377 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/through/route_board.gd" id="policy"]
+
+[ext_resource type="StyleBox" path="res://game/greyline/dials/StationPanel.tres" id="rim"]
+
+[node name="RouteLog" type="Control"]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("policy")
+
+[node name="Dusk" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.013, 0.026, 0.039, 0.89)
+
+[node name="Case" type="PanelContainer" parent="."]
+texture_filter = 4
+theme_override_styles/panel = ExtResource("rim")
+
+[node name="Book" type="HBoxContainer" parent="Case"]
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="Record" type="VBoxContainer" parent="Case/Book"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(416,0)
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Case/Book/Record"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 29
+theme_override_colors/font_color = Color(1,0.87,0.64,1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+
+[node name="Line" type="HSeparator" parent="Case/Book/Record"]
+layout_mode = 2
+
+
+[node name="Rows" type="VBoxContainer" parent="Case/Book/Record"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="Stop1" type="VBoxContainer" parent="Case/Book/Record/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Head" type="HBoxContainer" parent="Case/Book/Record/Rows/Stop1"]
+layout_mode = 2
+
+
+[node name="Stop" type="Label" parent="Case/Book/Record/Rows/Stop1/Head"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1,0.91,0.72,1)
+horizontal_alignment = 0
+vertical_alignment = 1
+size_flags_horizontal = 3
+
+[node name="Rank" type="Label" parent="Case/Book/Record/Rows/Stop1/Head"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1,1,1,1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="Goal" type="Label" parent="Case/Book/Record/Rows/Stop1"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.75,0.82,0.82,1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+
+[node name="Stop2" type="VBoxContainer" parent="Case/Book/Record/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Head" type="HBoxContainer" parent="Case/Book/Record/Rows/Stop2"]
+layout_mode = 2
+
+
+[node name="Stop" type="Label" parent="Case/Book/Record/Rows/Stop2/Head"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1,0.91,0.72,1)
+horizontal_alignment = 0
+vertical_alignment = 1
+size_flags_horizontal = 3
+
+[node name="Rank" type="Label" parent="Case/Book/Record/Rows/Stop2/Head"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1,1,1,1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="Goal" type="Label" parent="Case/Book/Record/Rows/Stop2"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.75,0.82,0.82,1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+
+[node name="Stop3" type="VBoxContainer" parent="Case/Book/Record/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Head" type="HBoxContainer" parent="Case/Book/Record/Rows/Stop3"]
+layout_mode = 2
+
+
+[node name="Stop" type="Label" parent="Case/Book/Record/Rows/Stop3/Head"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1,0.91,0.72,1)
+horizontal_alignment = 0
+vertical_alignment = 1
+size_flags_horizontal = 3
+
+[node name="Rank" type="Label" parent="Case/Book/Record/Rows/Stop3/Head"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1,1,1,1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="Goal" type="Label" parent="Case/Book/Record/Rows/Stop3"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.75,0.82,0.82,1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+
+[node name="Stop4" type="VBoxContainer" parent="Case/Book/Record/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Head" type="HBoxContainer" parent="Case/Book/Record/Rows/Stop4"]
+layout_mode = 2
+
+
+[node name="Stop" type="Label" parent="Case/Book/Record/Rows/Stop4/Head"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1,0.91,0.72,1)
+horizontal_alignment = 0
+vertical_alignment = 1
+size_flags_horizontal = 3
+
+[node name="Rank" type="Label" parent="Case/Book/Record/Rows/Stop4/Head"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1,1,1,1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="Goal" type="Label" parent="Case/Book/Record/Rows/Stop4"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.75,0.82,0.82,1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+
+[node name="Stop5" type="VBoxContainer" parent="Case/Book/Record/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Head" type="HBoxContainer" parent="Case/Book/Record/Rows/Stop5"]
+layout_mode = 2
+
+
+[node name="Stop" type="Label" parent="Case/Book/Record/Rows/Stop5/Head"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(1,0.91,0.72,1)
+horizontal_alignment = 0
+vertical_alignment = 1
+size_flags_horizontal = 3
+
+[node name="Rank" type="Label" parent="Case/Book/Record/Rows/Stop5/Head"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(1,1,1,1)
+horizontal_alignment = 2
+vertical_alignment = 1
+
+
+[node name="Goal" type="Label" parent="Case/Book/Record/Rows/Stop5"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(0.75,0.82,0.82,1)
+horizontal_alignment = 0
+vertical_alignment = 1
+
+
+[node name="Divider" type="VSeparator" parent="Case/Book"]
+layout_mode = 2
+
+
+[node name="Device" type="VBoxContainer" parent="Case/Book"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(480,0)
+theme_override_constants/separation = 8
+
+[node name="CodeTitle" type="Label" parent="Case/Book/Device"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.61,0.84,0.82,1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+
+[node name="Code" type="Label" parent="Case/Book/Device"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(1,0.87,0.64,1)
+horizontal_alignment = 1
+vertical_alignment = 1
+
+
+[node name="Hint" type="Label" parent="Case/Book/Device"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1,1,1,1)
+horizontal_alignment = 1
+vertical_alignment = 1
+custom_minimum_size = Vector2(480,90)
+autowrap_mode = 2
+
+[node name="Entry" type="Label" parent="Case/Book/Device"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 31
+theme_override_colors/font_color = Color(0.95,0.91,0.81,1)
+horizontal_alignment = 1
+vertical_alignment = 1
+layout_direction = 2
+
+[node name="Pad" type="GridContainer" parent="Case/Book/Device"]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 5
+alignment = 1
+layout_direction = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+
+[node name="Digit1" type="Button" parent="Case/Book/Device/Pad"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(92,78)
+theme_override_font_sizes/font_size = 25
+text = "1"
+
+[node name="Digit2" type="Button" parent="Case/Book/Device/Pad"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(92,78)
+theme_override_font_sizes/font_size = 25
+text = "2"
+
+[node name="Digit3" type="Button" parent="Case/Book/Device/Pad"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(92,78)
+theme_override_font_sizes/font_size = 25
+text = "3"
+
+[node name="Digit4" type="Button" parent="Case/Book/Device/Pad"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(92,78)
+theme_override_font_sizes/font_size = 25
+text = "4"
+
+[node name="Digit5" type="Button" parent="Case/Book/Device/Pad"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(92,78)
+theme_override_font_sizes/font_size = 25
+text = "5"
+
+[node name="Digit6" type="Button" parent="Case/Book/Device/Pad"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(92,78)
+theme_override_font_sizes/font_size = 25
+text = "6"
+
+[node name="Digit7" type="Button" parent="Case/Book/Device/Pad"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(92,78)
+theme_override_font_sizes/font_size = 25
+text = "7"
+
+[node name="Digit8" type="Button" parent="Case/Book/Device/Pad"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(92,78)
+theme_override_font_sizes/font_size = 25
+text = "8"
+
+[node name="Digit9" type="Button" parent="Case/Book/Device/Pad"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(92,78)
+theme_override_font_sizes/font_size = 25
+text = "9"
+
+[node name="Digit0" type="Button" parent="Case/Book/Device/Pad"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(92,78)
+theme_override_font_sizes/font_size = 25
+text = "0"
+
+[node name="Actions" type="HBoxContainer" parent="Case/Book/Device"]
+unique_name_in_owner = true
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="Back" type="Button" parent="Case/Book/Device/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(116,78)
+theme_override_font_sizes/font_size = 25
+text = ""
+
+[node name="Undo" type="Button" parent="Case/Book/Device/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(116,78)
+theme_override_font_sizes/font_size = 25
+text = ""
+
+[node name="Sync" type="Button" parent="Case/Book/Device/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(116,78)
+theme_override_font_sizes/font_size = 25
+text = ""
+
+[node name="Merge" type="Button" parent="Case/Book/Device/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(116,78)
+theme_override_font_sizes/font_size = 25
+text = ""

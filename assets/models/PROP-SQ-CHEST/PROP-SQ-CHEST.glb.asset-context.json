@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "4f2fab0e-ed8d-56d2-a433-9f676bc5ffd5",
+  "asset_id": "PROP-SQ-CHEST",
+  "output": "/Users/kl/Documents/类似doom/assets/models/PROP-SQ-CHEST/PROP-SQ-CHEST.glb",
+  "base_revision": "901bf1de-34b1-4468-a95a-5df606a50421",
+  "input_fingerprint": "b304edd1be90251c6acd17ae6a90d896728801d06efe88371a7148b6729e3fa4",
+  "asset_origin": "generated",
+  "state_version": 7,
+  "active_operation": null,
+  "binding_id": "2b5f9111-a4f7-419c-ada8-67c9d8f9fca0"
+}

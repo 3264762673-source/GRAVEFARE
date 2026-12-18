@@ -1,0 +1,56 @@
+[gd_scene load_steps=8 format=3]
+
+[sub_resource type="StandardMaterial3D" id="Pages"]
+albedo_color = Color(0.78, 0.92, 0.88, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Cover"]
+albedo_color = Color(0.025, 0.16, 0.17, 1)
+metallic = 0.45
+roughness = 0.32
+
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(0.94, 0.63, 0.16, 1)
+emission_enabled = true
+emission = Color(0.42, 0.2, 0.035, 1)
+emission_energy_multiplier = 0.8
+metallic = 0.65
+roughness = 0.25
+
+[sub_resource type="BoxMesh" id="PageMesh"]
+size = Vector3(0.4, 0.075, 0.54)
+
+[sub_resource type="BoxMesh" id="CoverMesh"]
+size = Vector3(0.45, 0.035, 0.59)
+
+[sub_resource type="BoxMesh" id="RuneVertical"]
+size = Vector3(0.055, 0.018, 0.29)
+
+[sub_resource type="BoxMesh" id="RuneHorizontal"]
+size = Vector3(0.22, 0.018, 0.055)
+
+[node name="OrbitalTome" type="Node3D"]
+
+[node name="Pages" type="MeshInstance3D" parent="."]
+mesh = SubResource("PageMesh")
+material_override = SubResource("Pages")
+
+[node name="CoverTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.057, 0)
+mesh = SubResource("CoverMesh")
+material_override = SubResource("Cover")
+
+[node name="CoverBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.057, 0)
+mesh = SubResource("CoverMesh")
+material_override = SubResource("Cover")
+
+[node name="RuneV" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+mesh = SubResource("RuneVertical")
+material_override = SubResource("Gold")
+
+[node name="RuneH" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.085, 0)
+mesh = SubResource("RuneHorizontal")
+material_override = SubResource("Gold")

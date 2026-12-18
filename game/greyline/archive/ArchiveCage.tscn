@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ArchiveCage.tres" id="1_rail"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ArchiveLamps.tres" id="2_lamps"]
+[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="3_metal"]
+[ext_resource type="Shader" path="res://game/greyline/archive/lift_glass.gdshader" id="4_glass"]
+
+[sub_resource type="ShaderMaterial" id="Telltales"]
+resource_local_to_scene = true
+shader = ExtResource("4_glass")
+
+[node name="ArchiveCage" type="Node3D"]
+
+[node name="Rails" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("1_rail")
+material_override = ExtResource("3_metal")
+visibility_range_end = 16.0
+visibility_range_end_margin = 1.4
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("2_lamps")
+material_override = SubResource("Telltales")
+visibility_range_end = 15.8
+visibility_range_end_margin = 1.4

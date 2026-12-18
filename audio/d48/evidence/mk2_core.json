@@ -1,0 +1,202 @@
+{
+  "asset_id": "mk2_core",
+  "status": "delivered",
+  "source": {
+    "ok": true,
+    "status": "downloaded",
+    "path": "/Users/kl/Documents/类似doom/audio/d48/mk2_core/source-0358c8f98d-0.mp3",
+    "sha256": "46b92da8fcf3291058086ea6691e417ac29c9e21f90cbabb0cf46fa78064e543",
+    "backend": "audio_library",
+    "source": {
+      "audio_id": "audio_01f4b17ea2230afafc8326f99ac70305da2a133d0329454f40ded5613860d2c4",
+      "provider": "audio_library",
+      "source_audio_id": 330375,
+      "name": "Video Game Leap or Power Up.wav",
+      "description": "Synthesized rising pitch sweep followed by a high resonant tone",
+      "author": "Glitchedtones",
+      "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+      "license_code": "CC0-1.0",
+      "file": "330375_video_game_leap_or_power_up.mp3",
+      "original_file": "330375_Video Game Leap or Power Up.mp3",
+      "url": "https://static-oss.neon-arcade.ai/playwave/audio/330375_video_game_leap_or_power_up.mp3",
+      "format": "mp3",
+      "duration": 1.334,
+      "leading_silence": 0,
+      "trailing_silence": 0,
+      "effective_duration": 1.334,
+      "playback": "one_shot",
+      "loop_verified": null,
+      "single_sfx": true,
+      "usage": [
+        "collect",
+        "movement"
+      ],
+      "tags": [
+        "8-bit",
+        "chiptune",
+        "chirp",
+        "electronic",
+        "pitch bend",
+        "rising",
+        "sweep",
+        "synth",
+        "synthesizer"
+      ],
+      "quality_score": 5,
+      "quality_issues": [],
+      "match_score": 4,
+      "matched_keywords": [
+        "power",
+        "up"
+      ],
+      "matched_tags": [],
+      "license_status": "reported"
+    },
+    "license_status": "reported",
+    "analysis_status": "not_run",
+    "runtime_check": "not_run",
+    "listening_review": "not_run"
+  },
+  "analysis": {
+    "path": "/Users/kl/Documents/类似doom/audio/d48/mk2_core/source-0358c8f98d-0.mp3",
+    "sha256": "46b92da8fcf3291058086ea6691e417ac29c9e21f90cbabb0cf46fa78064e543",
+    "runtime_check": "not_run",
+    "listening_review": "not_run",
+    "ok": true,
+    "analysis_status": "completed",
+    "analysis": {
+      "duration_s": 1.334,
+      "sample_rate": 44100,
+      "channels": 1,
+      "peak_dbfs": -5.51,
+      "rms_dbfs": -9.02,
+      "crest_db": 3.52,
+      "clipped_samples": 0,
+      "dc_offset": 0.00039,
+      "head_silence_s": 0.0,
+      "tail_silence_s": 0.001,
+      "zero_crossings_per_s": 647,
+      "loop_seam_jump": 0.001,
+      "loop_seam_ratio": 0.001,
+      "warnings": [],
+      "ok": true
+    }
+  },
+  "attempts": [
+    {
+      "fetch": {
+        "ok": true,
+        "status": "downloaded",
+        "path": "/Users/kl/Documents/类似doom/audio/d48/mk2_core/source-0358c8f98d-0.mp3",
+        "sha256": "46b92da8fcf3291058086ea6691e417ac29c9e21f90cbabb0cf46fa78064e543",
+        "backend": "audio_library",
+        "source": {
+          "audio_id": "audio_01f4b17ea2230afafc8326f99ac70305da2a133d0329454f40ded5613860d2c4",
+          "provider": "audio_library",
+          "source_audio_id": 330375,
+          "name": "Video Game Leap or Power Up.wav",
+          "description": "Synthesized rising pitch sweep followed by a high resonant tone",
+          "author": "Glitchedtones",
+          "license": "http://creativecommons.org/publicdomain/zero/1.0/",
+          "license_code": "CC0-1.0",
+          "file": "330375_video_game_leap_or_power_up.mp3",
+          "original_file": "330375_Video Game Leap or Power Up.mp3",
+          "url": "https://static-oss.neon-arcade.ai/playwave/audio/330375_video_game_leap_or_power_up.mp3",
+          "format": "mp3",
+          "duration": 1.334,
+          "leading_silence": 0,
+          "trailing_silence": 0,
+          "effective_duration": 1.334,
+          "playback": "one_shot",
+          "loop_verified": null,
+          "single_sfx": true,
+          "usage": [
+            "collect",
+            "movement"
+          ],
+          "tags": [
+            "8-bit",
+            "chiptune",
+            "chirp",
+            "electronic",
+            "pitch bend",
+            "rising",
+            "sweep",
+            "synth",
+            "synthesizer"
+          ],
+          "quality_score": 5,
+          "quality_issues": [],
+          "match_score": 4,
+          "matched_keywords": [
+            "power",
+            "up"
+          ],
+          "matched_tags": [],
+          "license_status": "reported"
+        },
+        "license_status": "reported",
+        "analysis_status": "not_run",
+        "runtime_check": "not_run",
+        "listening_review": "not_run"
+      },
+      "analysis": {
+        "path": "/Users/kl/Documents/类似doom/audio/d48/mk2_core/source-0358c8f98d-0.mp3",
+        "sha256": "46b92da8fcf3291058086ea6691e417ac29c9e21f90cbabb0cf46fa78064e543",
+        "runtime_check": "not_run",
+        "listening_review": "not_run",
+        "ok": true,
+        "analysis_status": "completed",
+        "analysis": {
+          "duration_s": 1.334,
+          "sample_rate": 44100,
+          "channels": 1,
+          "peak_dbfs": -5.51,
+          "rms_dbfs": -9.02,
+          "crest_db": 3.52,
+          "clipped_samples": 0,
+          "dc_offset": 0.00039,
+          "head_silence_s": 0.0,
+          "tail_silence_s": 0.001,
+          "zero_crossings_per_s": 647,
+          "loop_seam_jump": 0.001,
+          "loop_seam_ratio": 0.001,
+          "warnings": [],
+          "ok": true
+        }
+      }
+    }
+  ],
+  "provenance": {
+    "source": "audio_library",
+    "audio_id": "audio_01f4b17ea2230afafc8326f99ac70305da2a133d0329454f40ded5613860d2c4",
+    "source_sha256": "46b92da8fcf3291058086ea6691e417ac29c9e21f90cbabb0cf46fa78064e543"
+  },
+  "output_license": {
+    "status": "reported",
+    "scope": "output",
+    "license": "CC0-1.0",
+    "sha256": "4ab3b96c27eac87176b9c51031567c9b24bf9452ccdaf6d94073e34af3b0aaf8"
+  },
+  "delivery_kind": "sfx",
+  "final_path": "/Users/kl/Documents/类似doom/audio/d48/final/mk2_core.wav",
+  "sha256": "4ab3b96c27eac87176b9c51031567c9b24bf9452ccdaf6d94073e34af3b0aaf8",
+  "objective_check": {
+    "ok": true,
+    "reasons": [],
+    "advisories": [
+      "tail sits at -10 dBFS; may be a musical tail rather than noise"
+    ],
+    "is_loop": false,
+    "channels": 1,
+    "rate": 44100,
+    "seconds": 1.334,
+    "peak": 0.891,
+    "rms_db": -7.9,
+    "noise_db": -10.0,
+    "presence_db": -9.0
+  },
+  "listening_review": "not_run",
+  "runtime_check": "not_run",
+  "spec_sha256": "10aaa238fa93a6ed4ed14ed266014122e45e4662111cbfc50a92931bae579950"
+}

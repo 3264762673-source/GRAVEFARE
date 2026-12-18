@@ -1,0 +1,7 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://effects/gore/shaders/screen_blood.gdshader" id="1_0058j"]
+
+[resource]
+shader = ExtResource("1_0058j")
+shader_parameter/dissolve_strength = null

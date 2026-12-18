@@ -1,0 +1,18 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/WPN-SQ-MACE/WPN-SQ-MACE.glb" id="1_model"]
+[ext_resource type="Material" path="res://assets/models/WPN-SQ-MACE/WPN-SQ-MACE_toon.tres" id="toon_mat"]
+
+[node name="WPN-SQ-MACE" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(0.8936344, 0, 0, 0, 0, 0.8936344, 0, -0.8936344, 0, 0.0014069786, -0.003072307, -0.3076976)
+
+[node name="Tip" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0014069786, -0.003072307, -0.7324796)
+gizmo_extents = 0.1
+
+[node name="Mesh" parent="Model"]
+material_override = ExtResource("toon_mat")
+
+[editable path="Model"]

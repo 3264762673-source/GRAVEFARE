@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "project": "/Users/kl/Documents/类似doom",
+  "workspace_id": "d94cccbf-02b2-4db1-afd6-bd537b5bb272",
+  "assets_id": "660b3e4d-ff8c-593b-8fc4-7111f367b9a1",
+  "asset_id": "V2-WINGED",
+  "output": "/Users/kl/Documents/类似doom/assets/models/V2-WINGED/V2-WINGED.glb",
+  "base_revision": "0db50a21-8fa7-45fc-aacb-85f0013125b6",
+  "input_fingerprint": "d4c5f549667fd165103f38178a10a5d4ccc90ef83d250a6ad8d672c8992db9fb",
+  "asset_origin": "generated",
+  "state_version": 5,
+  "active_operation": null,
+  "binding_id": "e4e52075-141c-49e0-9ead-7a2bc2fdeea8"
+}
