@@ -22,6 +22,7 @@ func _check(condition: bool, what: String) -> void:
 
 func _run() -> void:
 	var story := Story.new()
+	story.sequences.merge(preload("res://game/greyline/through/mail_run.gd").new().sequences)
 	var database: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BOOK))
 	var messages: Dictionary = database["messages"]
 	var ids: Dictionary[String, bool] = {}
@@ -33,27 +34,35 @@ func _run() -> void:
 			i18n.text("rail.oath", "LAST TRAIN   /   GREY LINE") == "LAST TRAIN   /   GREY LINE",
 			"banner"
 	)
-	_check(i18n.text("rail.edition", "GRAVEFARE") == "GRAVEFARE", "title")
-	_check(i18n.text("rail.window_title", "GRAVEFARE · Last Train") == "GRAVEFARE · Last Train", "window")
+	_check(i18n.text("rail.edition", "LAST TRAIN OUT") == "LAST TRAIN OUT", "title")
+	_check(i18n.text("rail.window_title", "Last Train Out") == "Last Train Out", "window")
 	for order: int in story.sequences:
 		for beat: Story.Beat in story.sequences[order]:
 			_check(not ids.has(beat.id), beat.id)
 			ids[beat.id] = true
 			var key: String = "train.line." + beat.id
 			var labels: Dictionary = messages[key].translations
-			_check(beat.line == labels.en and beat.stream.resource_path.begins_with("res://audio/rail_english/"), key + " default")
+			_check(beat.line == labels.en and not labels.zh.is_empty(), key + " default")
 			for locale: String in ["en", "zh", "en"]:
 				i18n._receive_language(locale)
-				var folder: String = "rail_english"
+				_check(i18n.text(key, beat.line) == labels[locale], key + " caption")
+				if beat.stream == null:
+					continue
+				var folder := "rail_english/prologue" if order == 0 else "rail_english"
 				_check(
 						beat.stream.resource_path.ends_with(folder + "/" + beat.id + ".wav"),
 						key + locale
 				)
-				_check(beat.stream.mix_rate == 24000 and not beat.stream.stereo, key + " format")
+				var sample_rate := 44100 if order == 0 else 24000
+				_check(beat.stream.mix_rate == sample_rate and not beat.stream.stereo, key + " format")
 				_check(i18n.text(key, beat.line) == labels[locale], key + " caption")
-				var delay: float = { "listen": 0.8, "escape": 0.5 }.get(beat.id, 0.11)
-				var tail: float = { "home": 1.12, "terminus": 0.62 }.get(beat.id, 0.22)
+				var delay: float = 1.50 if beat.id == "vitals" else 0.11
+				# The South Bank mix reserves at least 130 ms before each cut.
+				var tail: float = 0.13 if order == 0 else 0.22
 				_check(beat.stream.get_length() + delay + tail < beat.duration, key + " tail")
+			if beat.stream == null:
+				_check(beat.id not in ["count","correction","here","rear","two","fortyeight","spring"], "preserve approved takes")
+				continue
 			player.stream = beat.stream
 			player.play(0.25)
 			player.stream_paused = true
@@ -66,8 +75,8 @@ func _run() -> void:
 			i18n._receive_language("en")
 			await process_frame
 			_check(not player.playing, key + " no repeat")
-	_check(ids.size() == 32, "32 English takes")
+	_check(ids.size() == 52, "52 localized lines")
 	player.queue_free()
-	await process_frame
+	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	print("SPANWATCH_VOICE_RESULT checks=%d failures=%d" % [checks, failures])
 	quit(1 if failures else 0)

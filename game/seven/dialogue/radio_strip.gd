@@ -1,9 +1,7 @@
 extends Control
-## Listen, step through the exchange, or revisit a voice without moving the
-## director's clock. The transcript belongs to this chapter's stage.
+## Playback and review are independent holds on the same continuous film clock.
 
 signal hold_changed
-signal advance_requested
 
 const PressSkin = preload("res://game/greyline/dials/press_skin.gd")
 const Dial = preload("res://game/greyline/dials/phone_dial.gd")
@@ -16,8 +14,7 @@ const PAGE: int = 3
 
 @export var wash: Texture2D
 
-var automatic: bool = true
-var waiting: bool = false
+var _paused := false
 var clean: bool = false
 var _inset: Vector4
 var _spoken: bool = false
@@ -27,12 +24,9 @@ var _part: Story.Beat
 var _rows: Array[Button] = []
 var _page: int
 var _playing: int = -1
-var _blink: float
+var _quiet := 0.0
 var _guard: float
 var _reveal_at: Vector2 = Vector2.INF
-var _index: int
-var _count: int
-var _phase: float
 var _was_held: bool
 var _touch_id: int = -1
 var _target: Button
@@ -43,7 +37,6 @@ var _rest_color := Color.WHITE
 @onready var _auto: Button = $Top/Auto
 @onready var _log: Button = $Top/Record
 @onready var _eye: Button = $Top/Eye
-@onready var _next: Button = $Advance
 @onready var _back: Button = $Review/Sheet/Titlebar/Back
 @onready var _previous: Button = $Review/Sheet/Pages/Earlier
 @onready var _more: Button = $Review/Sheet/Pages/Later
@@ -66,10 +59,9 @@ func _ready() -> void:
 	for row: Button in $Review/Sheet/Takes.get_children():
 		row.pressed.connect(_play.bind(_rows.size()))
 		_rows.append(row)
-	_auto.pressed.connect(_toggle_auto)
+	_auto.pressed.connect(_toggle_playback)
 	_log.pressed.connect(_open_log)
 	_eye.pressed.connect(_set_clean.bind(true))
-	_next.pressed.connect(_advance)
 	_previous.pressed.connect(_turn.bind(-1))
 	_more.pressed.connect(_turn.bind(1))
 	_back.pressed.connect(close_log)
@@ -86,7 +78,6 @@ func _ready() -> void:
 	PressSkin.fit(_auto, true, true, 12)
 	PressSkin.fit(_log, false, true, 12)
 	_location.add_theme_font_override(&"font", UiKit.font("bold"))
-	_insert(_auto, Dial.Glyph.SKIP, 29)
 	_insert(_log, Dial.Glyph.BOOK, 33)
 	_insert(_eye, Dial.Glyph.EYE, 39)
 	_eye.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -114,8 +105,19 @@ func _process(delta: float) -> void:
 	_guard = maxf(0.0, _guard - delta)
 	if _guard == 0.0:
 		_reveal_at = Vector2.INF
-	_blink += delta
-	if waiting or _playing >= 0 or _target != null:
+	if not is_visible_in_tree():
+		return
+	if not holding() and _target == null:
+		_quiet += delta
+	else:
+		_quiet = 0.0
+	var opacity := 1.0 - smoothstep(1.7, 2.4, _quiet)
+	if not is_equal_approx($Top.modulate.a, opacity):
+		$Top.modulate.a = opacity
+		_location.modulate.a = opacity
+		_skip.modulate.a = lerpf(0.38, 1.0, opacity)
+		queue_redraw()
+	if _playing >= 0 or _target != null:
 		queue_redraw()
 
 
@@ -124,7 +126,8 @@ func begin(order: int, spoken: bool) -> void:
 	_order = order
 	_spoken = spoken
 	_guard = 0.2
-	_blink = 0.0
+	_history.clear()
+	_bar.visible = not spoken
 	_title.visible = not spoken
 	_rule.visible = not spoken
 	(
@@ -144,12 +147,21 @@ func begin(order: int, spoken: bool) -> void:
 	visible = spoken
 	set_process(spoken)
 	if spoken:
+		# Leave the horizon clear. A tap or mouse motion reveals controls.
+		_quiet = 2.5
+		$Top.modulate.a = 0.0
+		_location.modulate.a = 0.0
+		_skip.modulate.a = 0.38
 		_shade.texture = wash
 		_refresh_controls()
 		align_caption()
 
 
 func reset() -> void:
+	_quiet = 0.0
+	$Top.modulate.a = 1.0
+	_location.modulate.a = 1.0
+	_skip.modulate.a = 1.0
 	_release()
 	_reveal_at = Vector2.INF
 	_review.hide()
@@ -158,12 +170,11 @@ func reset() -> void:
 	set_process(false)
 	_spoken = false
 	_part = null
-	_index = 0
-	_count = 0
-	waiting = false
+	_paused = false
 	_was_held = false
 	clean = false
 	_caption.show()
+	$"../Visor".show()
 	_shade.show()
 	_bar.show()
 	_skip.show()
@@ -180,7 +191,6 @@ func refresh(inset: Vector4) -> void:
 	$Top.position = Vector2(inset.x + 35.0, inset.y + 33.0)
 	_location.position.y = inset.y + 49.0
 	_location.visible = not clean and size.x - inset.x - inset.z > 1370.0
-	_next.position.y = size.y - 208.0 - inset.w
 	_sheet.size.x = minf(1088.0, size.x - inset.x - inset.z - 64.0)
 	(
 			_sheet.position
@@ -191,7 +201,7 @@ func refresh(inset: Vector4) -> void:
 	_log.text = i18n.text("seven.log", "Log", {})
 	_back.text = i18n.text("seven.resume", "Resume", {})
 	$Review/Sheet/Titlebar/Title.text = i18n.text("seven.record", "Grey Line calls", {})
-	$Review/Sheet/Titlebar/Help.text = i18n.text("seven.replay", "Tap a line to listen", {})
+	$Review/Sheet/Titlebar/Help.text = i18n.text("seven.replay", "Review transmission", {})
 	_previous.text = i18n.text("seven.earlier", "Previous", {})
 	_more.text = i18n.text("seven.later", "Next", {})
 	_sheet.layout_direction = _caption.layout_direction
@@ -214,13 +224,8 @@ func align_caption() -> void:
 	_shade.texture = wash
 
 
-func current(beat: Story.Beat, position: int, count: int, record: bool) -> void:
-	if _target == _next and _part != beat:
-		_release()
+func current(beat: Story.Beat, record: bool) -> void:
 	_part = beat
-	_index = position
-	_count = count
-	waiting = false
 	if _spoken and record and not _history.has(beat):
 		_history.append(beat)
 	_log.disabled = _history.is_empty()
@@ -228,19 +233,9 @@ func current(beat: Story.Beat, position: int, count: int, record: bool) -> void:
 	_refresh_controls()
 
 
-func progress(t: float) -> void:
-	_phase = t
-	align_caption()
-	queue_redraw()
-
-
 func _refresh_controls() -> void:
-	_auto.text = i18n.text("seven.auto", "Auto", {}) if automatic else i18n.text("seven.tap", "Manual", {})
-	_auto.add_theme_stylebox_override(&"normal", PressSkin.face(2 if automatic else 0, true, 12))
-	_auto.add_theme_color_override("font_color", GOLD if automatic else BONE)
+	_auto.text = i18n.text("pause.resume", "Resume", {}) if _paused else i18n.text("film.pause", "Pause", {})
 	$Top.visible = not clean
-	_next.visible = not clean
-	_next.disabled = clean
 	queue_redraw()
 
 
@@ -249,41 +244,25 @@ func _set_clean(state: bool) -> void:
 		return
 	clean = state
 	_caption.visible = not state
+	$"../Visor".visible = not state
 	_shade.visible = not state
-	_bar.visible = not state
+	_bar.visible = not state and not _spoken
 	_skip.visible = not state
 	_location.visible = not state and size.x - _inset.x - _inset.z > 1370.0
 	_refresh_controls()
 
 
-func _advance() -> void:
-	if _guard > 0.0 or reviewing() or clean or _part == null:
+func _toggle_playback() -> void:
+	if reviewing() or clean:
 		return
-	_guard = 0.18
-	waiting = false
+	_paused = not _paused
+	_quiet = 0.0
 	_notify_hold()
-	advance_requested.emit()
-
-
-func _toggle_auto() -> void:
-	automatic = not automatic
-	if automatic and waiting:
-		waiting = false
-		_notify_hold()
-		_guard = 0.0
-		_advance()
 	_refresh_controls()
 
 
-func wait_for_tap() -> void:
-	if clean:
-		_set_clean(false)
-	waiting = true
-	_notify_hold()
-
-
 func holding() -> bool:
-	return waiting or reviewing()
+	return _paused or reviewing()
 
 
 func reviewing() -> bool:
@@ -352,6 +331,7 @@ func _show_page() -> void:
 					+ i18n.text("train." + String(beat.role), Story.LABELS[beat.role], {})
 			)
 			row.get_node("Flow/Speech").text = i18n.text("train.line." + beat.id, beat.line, {})
+			row.disabled = beat.stream == null
 			row.button_pressed = key == _playing
 	queue_redraw()
 
@@ -362,7 +342,7 @@ func _play(row: int) -> void:
 		_stop_memory()
 		return
 	_stop_memory()
-	if key >= _history.size() or not reviewing():
+	if key >= _history.size() or not reviewing() or _history[key].stream == null:
 		return
 	_playing = key
 	_memory.stream = _history[key].stream
@@ -404,7 +384,7 @@ func _release() -> void:
 
 
 func _button(pos: Vector2) -> Button:
-	var controls: Array[Button] = [_auto, _log, _eye, _next]
+	var controls: Array[Button] = [_auto, _log, _eye]
 	if reviewing():
 		controls = [_back, _previous, _more]
 		controls.append_array(_rows)
@@ -423,6 +403,12 @@ func handle(event: InputEvent) -> bool:
 		return false
 	if clean:
 		return _restore_from_clean(event)
+	if event is InputEventMouseMotion and event.relative.length() > 1.0:
+		_quiet = 0.0
+	if (event is InputEventScreenTouch or event is InputEventMouseButton) and event.pressed:
+		_quiet = 0.0
+		if $Top.modulate.a < 0.5 and not _skip.get_global_rect().has_point(event.position):
+			return true
 	if (
 			reviewing()
 			and (event.is_action_pressed(&"pause") or event.is_action_pressed(&"tutorial_skip"))
@@ -511,7 +497,7 @@ func _draw() -> void:
 		return
 	var eye: Vector2 = _eye.get_global_rect().get_center() - global_position
 	var hot: bool = _eye == _target or _eye.button_pressed
-	Dial.stamp(self, Dial.Face.COPPER if hot else Dial.Face.STEEL, eye, 72.0, Color.WHITE)
+	Dial.stamp(self, Dial.Face.COPPER if hot else Dial.Face.STEEL, eye, 72.0, Color(1, 1, 1, $Top.modulate.a))
 	if _part == null:
 		return
 	var focus: Vector2 = _speaker.get_global_rect().get_center()
@@ -536,29 +522,3 @@ func _draw() -> void:
 				1.55,
 				true
 		)
-	# Keep both the active line and manual chevron above the film time bar
-	# and below the last row of captions, including the low point of the bob.
-	var center: Vector2 = Vector2(focus.x, size.y - 63.0 - _inset.w)
-	if not automatic or waiting:
-		center.y += 2.0 * sin(4.7 * _blink)
-		_diamond(center, 10.0, accent, false)
-		_diamond(center, 5.0, accent, true)
-		draw_polyline(
-				PackedVector2Array(
-						[center + Vector2(-10, 4), center + Vector2(0, 14), center + Vector2(10, 4)]
-				),
-				accent,
-				2.0,
-				true
-		)
-	else:
-		for i: int in _count:
-			var at: Vector2 = center + Vector2(23.0 * (i - (_count - 1) * 0.5), 0.0)
-			_diamond(
-					at,
-					7.5 if i == _index else 4.0,
-					accent if i <= _index else Color(DIM, alpha * 0.6),
-					i < _index
-			)
-			if i == _index:
-				_diamond(at, 4.5 * _phase, accent, true)

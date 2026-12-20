@@ -68,6 +68,11 @@ func _travel() -> void:
 		await physics_frame
 		if not done_stats.is_empty() or _game_t > 265.0:
 			break
+		if not _seen.has(_film.index):
+			u.check(not _film.active, "cart remains in the player's view")
+			if not _film.active:
+				_seen.append(_film.index)
+				u.check(not paused and root.get_camera_3d() == player.camera, "live switch feedback")
 		if _film.active:
 			var beat: int = _film.index
 			if not _seen.has(beat):
@@ -84,6 +89,8 @@ func _travel() -> void:
 				break
 			if not await _on_death():
 				break
+			continue
+		if NavigationServer3D.map_get_iteration_id(player.get_world_3d().navigation_map) == 0:
 			continue
 		_game_t += dt
 		peak_alive = maxi(peak_alive, mission.alive_count())
@@ -108,7 +115,7 @@ func _travel() -> void:
 	u.data["intercept_m"] = _intercepts
 	u.data["rear_m"] = _rear
 	u.check(not done_stats.is_empty() and game.last_results.get("won", false), "actual escort complete")
-	u.check(_seen == [30, 31, 32, 33], "all four orders in route order")
+	u.check(_seen == [30, 31, 32] and _film.index == 33 and not _film.active, "escort ends on delivery")
 	u.check(peak_alive > 0 and peak_alive <= mission.alive_cap, "encounter cap")
 	if route == "follow" and deaths.is_empty():
 		u.check(_intercepts.size() == 2 and _rear.size() == 3, "both intercepts reached the yard")

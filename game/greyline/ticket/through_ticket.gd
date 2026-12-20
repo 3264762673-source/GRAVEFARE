@@ -98,6 +98,9 @@ func _present(chapter: int, choosing: bool) -> void:
 func request(chapter: int) -> bool:
 	if visible or chapter < 2 or chapter > Line.IDS.size():
 		return false
+	# Allow local chapter previews from the editor without changing exported builds.
+	if OS.has_feature("editor") and OS.is_debug_build():
+		return true
 	_present(chapter, false)
 	if not policy.rehearsal():
 		var id: int = _serial

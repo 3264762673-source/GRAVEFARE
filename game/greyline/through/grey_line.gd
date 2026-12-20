@@ -8,13 +8,13 @@ const IDS: Array[StringName] = [
 	&"field_reliquary",
 	&"field_dawn",
 ]
-const NAMES: Array[String] = ["Belfry", "Foundry", "Mail Yard", "The Registry", "First Light"]
+const NAMES: Array[String] = ["Lowbank Station", "Mercer Works", "South Yard", "Central Dispatch", "Eastgate Bridge"]
 const BADGES: Array[String] = [
-	"GREY LINE  01   /   BELFRY",
-	"GREY LINE  02   /   FOUNDRY",
-	"GREY LINE  03   /   MAIL YARD",
-	"GREY LINE  04   /   THE REGISTRY",
-	"GREY LINE  05   /   FIRST LIGHT",
+	"GREY LINE  01   /   LOWBANK STATION",
+	"GREY LINE  02   /   MERCER WORKS",
+	"GREY LINE  03   /   SOUTH YARD",
+	"GREY LINE  04   /   CENTRAL DISPATCH",
+	"GREY LINE  05   /   EASTGATE BRIDGE",
 ]
 
 

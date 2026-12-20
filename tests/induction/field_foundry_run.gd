@@ -48,6 +48,10 @@ func _run() -> void:
 	u.check(before == _progress(), "campaign progression unchanged")
 	if OS.get_cmdline_user_args().has("film_hold=on"):
 		await u.frames(172)
+	elif DisplayServer.get_name() == "headless":
+		# Retire the paused level, including a still-ringing door or water valve.
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish(_result_marker())
 
 
@@ -61,7 +65,20 @@ func _progress() -> Array:
 
 
 func _from_menu() -> void:
-	game.start_induction(2)
+	# The recovery fixture can end before leaving the foundry. Re-running
+	# against its isolated profile must use the real "Restart" choice.
+	if game.settings.furnace_first != &"":
+		_restart_foundry.call_deferred()
+	await game.start_induction(2)
+
+
+func _restart_foundry() -> void:
+	for frame in 240:
+		await process_frame
+		if game.ticket.visible and game.ticket.restart.is_visible_in_tree() and game.ticket._guard <= 0.0:
+			game.ticket.restart.pressed.emit()
+			return
+	u.check(false, "the saved foundry offered a restart")
 
 
 func _enter(_timed: bool) -> void:
@@ -80,8 +97,8 @@ func _enter(_timed: bool) -> void:
 	u.check(game.campaign_index == -1 and level.level_id == &"field_foundry", "independent level")
 	u.check(mission.stats.mission_id == &"field_foundry" and mission.step == 20, "arrival story")
 	u.check(
-			orders.active and paused and player.field_mode,
-			"field controls, opening freezes action"
+			not orders.active and not paused and player.field_mode and not game.desktop_input.blocked,
+			"field controls and input from arrival"
 	)
 	u.check(not mission.has_checkpoint() and mission.steam_on, "fresh mission starts hot")
 
@@ -128,6 +145,11 @@ func _journey() -> void:
 		await physics_frame
 		if victories > 0:
 			break
+		if not seen.has(orders.index):
+			u.check(not orders.active, "foundry stays in first person")
+			if not orders.active:
+				seen.append(orders.index)
+				u.check(not paused and root.get_camera_3d() == player.camera, "live valve feedback")
 		if orders.active:
 			_watch()
 			continue
@@ -164,6 +186,8 @@ func _journey() -> void:
 						"field model %s" % kind
 				)
 		peak_alive = maxi(peak_alive, mission.alive_count())
+		if NavigationServer3D.map_get_iteration_id(player.get_world_3d().navigation_map) == 0:
+			continue
 		var dt: float = 1.0 / float(Engine.physics_ticks_per_second)
 		_game_t += dt
 		_pilot(dt)
@@ -173,11 +197,11 @@ func _journey() -> void:
 	_shot("ending")
 	await u.frames(2)
 	u.check(
-			victories == 1 and game.last_results.get("won", false),
-			"exit plays final film then completes exactly once"
+			victories == 1 and game.last_results.get("won", false) and orders.index == 24 and not orders.active,
+			"walk through the door to complete exactly once"
 	)
 	u.check(
-			seen == [20, 21 if order[0] == &"high" else 22, 23, 24],
+			seen == [20, 21 if order[0] == &"high" else 22, 23],
 			"one branch then shared finale"
 	)
 	u.check(

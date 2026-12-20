@@ -2,8 +2,10 @@ extends Control
 ## Orders owns the lesson. This overlay only reflects its current prompt and the
 ## real touch controls, sharing the Bar rectangle with the route marker.
 
-const Relay = preload("res://game/seven/lesson/relay.gd")
+const Ink = preload("res://game/hud/visor/visor_ink.gd")
+const PULSE_SECONDS := 1.65
 const READOUT_GUTTER: float = 348.0
+const MAGAZINE_CLEARANCE := 114.0
 const CHECK_STRIKE: float = 0.12
 
 var touch: Control
@@ -13,17 +15,41 @@ var _age: float = 0.0
 var _safe: Vector4
 var _copy: String
 var _low: bool
+var _opening_move := false
+var _opening_dismissed := false
+var _hud: Control
 @onready var _bar: PanelContainer = $Bar
 @onready var _hint: Label = $Bar/Hint
-@onready var _label_size: int = _hint.get_theme_font_size("font_size")
+const LABEL_SIZE := 21
 
 
 func _ready() -> void:
+	# The lesson floats as text. Leave the scene visible behind it.
+	_bar.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	_hint.add_theme_font_override("font", Ink.BODY)
+	_hint.add_theme_color_override("font_outline_color", Ink.SHADE)
+	_hint.add_theme_constant_override("outline_size", 5)
 	_bar.item_rect_changed.connect(queue_redraw)
+	# Wait for the radio to bind. Its script owns content, timing and input.
+	_style_captions.call_deferred()
+	CombatEvents.weapon_fired.connect(_close_movement_lesson.unbind(2))
+	CombatEvents.melee_swung.connect(_close_movement_lesson.unbind(1))
 	var director: Node = get_tree().get_first_node_in_group(&"effects_director")
 	if director != null:
 		director.quality_changed.connect(_quality)
 		_quality(director.quality_level, director.budget_scale)
+
+
+func _style_captions() -> void:
+	if not is_inside_tree():
+		return
+	var orders := get_parent().get_parent()
+	var radio: Label = orders.get(&"transmission") as Label if &"transmission" in orders else null
+	if radio != null:
+		radio.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+		radio.add_theme_font_override("font", Ink.BODY)
+		radio.add_theme_color_override("font_outline_color", Ink.SHADE)
+		radio.add_theme_constant_override("outline_size", 5)
 
 
 func _process(delta: float) -> void:
@@ -36,10 +62,23 @@ func _process(delta: float) -> void:
 	var clear: bool = touch._stick_index < 0 or not _bar.get_rect().grow(
 			touch.stick_radius + 34.0
 	).has_point(touch._stick_origin)
+	var pilot: FpsPlayer = touch.player
+	if pilot != null and outcome == &"":
+		if _hud == null:
+			_hud = touch.get_node_or_null(^"../Hud")
+		if _opening_move and _opening_dismissed:
+			clear = false
+		# A live use prompt, damage direction or reload already tells the
+		# player what is happening. Keep the named lever lesson when it is
+		# the only place the current control is explained.
+		if _hud != null and (not _hud._arcs.is_empty() or (_hud.prompt_label.visible and action != &"interact")):
+			clear = false
+		if pilot.weapons.reloading or pilot.intent.fire or (pilot.intent.aim and pilot.can_use_scope()):
+			clear = false
 	if clear != _bar.visible:
 		_bar.visible = clear
 		queue_redraw()
-	var finish: float = Relay.PULSE_SECONDS if action != &"" else 0.6
+	var finish: float = PULSE_SECONDS if action != &"" else 0.6
 	if _age >= finish:
 		return
 	var was: float = _age
@@ -53,12 +92,20 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
+func _close_movement_lesson() -> void:
+	if _opening_move and is_visible_in_tree():
+		_opening_dismissed = true
+
+
 func _quality(tier: StringName, _budget: float) -> void:
 	_low = tier == &"low"
 	queue_redraw()
 
 
 func point_to(next: StringName, result: StringName = &"") -> void:
+	# Orders confirms movement itself. Only the opening lesson can also be
+	# retired by combat. A valve return or lever approach shares its glyph.
+	_opening_move = next == &"move" and get_parent().get_parent().get(&"index") == 0
 	# A language or safe-area refresh must not replay an acknowledgement.
 	if action != next or outcome != result or (result == &"" and not visible):
 		_age = 0.0
@@ -67,7 +114,7 @@ func point_to(next: StringName, result: StringName = &"") -> void:
 	queue_redraw()
 
 
-## Leave both corner readouts and the interaction button free. Let the panel
+## Leave the magazine and the interaction button free. Let the panel
 ## grow towards the playfield when an English instruction wraps to two lines.
 func fit_hint() -> void:
 	_copy = _hint.text
@@ -82,9 +129,9 @@ func _fit_current() -> void:
 	var shift: float = (_safe.x - _safe.z) * 0.5
 	_bar.offset_left = roundf(shift - width * 0.5)
 	_bar.offset_right = _bar.offset_left + width
-	_bar.offset_bottom = -20.0 - _safe.w
-	_bar.offset_top = _bar.offset_bottom - 56.0
-	_hint.self_modulate = Color("baffdf") if outcome != &"" else Color("fff3d8")
+	_bar.offset_bottom = -MAGAZINE_CLEARANCE - _safe.w
+	_bar.offset_top = _bar.offset_bottom - 39.0
+	_hint.self_modulate = Color("baffdf") if outcome != &"" else Ink.LIGHT
 	queue_redraw()
 
 
@@ -92,7 +139,7 @@ func _fit_current() -> void:
 ## Heading face and restore its authored size as soon as the message fits.
 func _fit_text(room: float) -> float:
 	var font: Font = _hint.get_theme_font("font")
-	var px: int = _label_size
+	var px: int = LABEL_SIZE
 	var line: Vector2 = font.get_string_size(_copy, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
 	var copy: String = _copy
 	# Split two short gestures at the separator, never inside a phrase.
@@ -115,6 +162,11 @@ func _fit_text(room: float) -> float:
 			break
 		px -= 1
 		line = font.get_string_size(_hint.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
+	# A single line already measured to fit must not wrap during an
+	# intermediate resize. Hidden lessons may not get a container sort.
+	var wrap_mode := TextServer.AUTOWRAP_WORD_SMART if line.x > room else TextServer.AUTOWRAP_OFF
+	if _hint.autowrap_mode != wrap_mode:
+		_hint.autowrap_mode = wrap_mode
 	if px != _hint.get_theme_font_size("font_size"):
 		_hint.add_theme_font_size_override("font_size", px)
 	return minf(ceilf(line.x), room)
@@ -123,7 +175,7 @@ func _fit_text(room: float) -> float:
 ## Use the live control's geometry and availability. A held contact has its
 ## own rim response. In particular, never point back to a vacated stick base.
 func pulse_target() -> Rect2:
-	if action == &"" or _age >= Relay.PULSE_SECONDS or not is_visible_in_tree():
+	if action == &"" or _age >= PULSE_SECONDS or not _bar.is_visible_in_tree():
 		return Rect2()
 	if touch == null or not touch.is_visible_in_tree():
 		return Rect2()
@@ -148,8 +200,14 @@ func _resting_stick() -> Rect2:
 
 
 func _draw() -> void:
-	if _bar.visible:
-		Relay.plate(self, _bar.get_rect(), action, outcome != &"", _age, _low)
-	var rect: Rect2 = pulse_target()
-	if rect.has_area():
-		Relay.pulse(self, rect.get_center(), rect.size.x * 0.5, _age, _low)
+	var rect := pulse_target()
+	if not rect.has_area():
+		return
+	# Two short arcs point to the actual touch target, leaving its glyph open.
+	var t := _age / PULSE_SECONDS
+	var radius := rect.size.x * 0.5 + lerpf(8.0, -2.0, smoothstep(0.0, 0.36, t))
+	var tint := Color(Ink.AMBER, 1.0 - smoothstep(0.26, 1.0, t))
+	var lines := Ink.Batch.new()
+	for a: float in [0.0, PI]:
+		lines.arc(rect.get_center(), radius, a - 0.64, a + 0.64, tint, 3.0)
+	lines.submit(self)

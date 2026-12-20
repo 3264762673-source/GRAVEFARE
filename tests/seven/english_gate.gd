@@ -36,6 +36,7 @@ func _run() -> void:
 	for broken: String in ["Start 英", "Level {name}", "%02d", "train.line.dark", "�"]:
 		u.check(_bad.search(broken) != null, "reject " + broken)
 	u.check(_bad.search("GREY LINE · 1:07") == null, "allow score punctuation")
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	root.size = PHONE
 	await u.enter_main(false)
 	game = u.game_root()
@@ -49,7 +50,7 @@ func _run() -> void:
 	await u.frames(20)
 	var main: Control = menus.v2_main_menu()
 	u.check(menus.v2_menu_visible(), "main menu opened")
-	await _page("main", ["GRAVEFARE", "Belfry", "Foundry", "Mail Yard", "The Registry", "First Light", "Settings"])
+	await _page("main", ["LAST TRAIN OUT", "Belfry", "Foundry", "South Yard", "Central Dispatch", "Eastgate Bridge", "Settings"])
 	u.check(main.buttons() == [
 			main.induction_button, main.foundry_button, main.yard_button,
 			main.registry_button, main.dawn_button, main.settings_button,
@@ -70,7 +71,7 @@ func _run() -> void:
 		_tap(menus.v2_end_button(&"menu"))
 		await u.frames(20)
 		u.check(menus.v2_menu_visible(), "return to main menu")
-	u.check(_seen.size() == 32, "all 32 spoken lines sampled")
+	u.check(_seen.size() == 29, "all 29 film and radio lines in the first two chapters")
 	u.data["lines"] = _seen
 	u.data["screens"] = _screens
 	u.finish(MARK)
@@ -80,32 +81,39 @@ func _chapter(chapter: int) -> void:
 	var prefix: String = "ch%d_" % chapter
 	var film: Node = game.level.get_node("Orders")
 	var mission: Node = game.level.get_node("Mission")
-	var radio: Control = film.get_node("HudLayer/Film/Radio")
+	var radio: Control = film.get_node_or_null("HudLayer/Film/Radio")
 	var book: Control = game.pause_menu._pause.root.get_node("QuestLog")
 	var outline: Control = game.pause_menu._pause.body
-	for frame: int in 300:
-		await process_frame
-		if not film.preparing and film.elapsed > 0.55:
-			break
-	u.check(film.active and radio.is_visible_in_tree(), prefix + "opening")
-	await _page(prefix + "opening", ["Log", "Auto", "Skip"])
-	var line: Label = film.get_node("HudLayer/Film/Caption/Line")
-	u.check(_words.search(line.text) != null, prefix + "subtitle")
-	_tap(radio.get_node("Top/Auto"))
-	_tap(radio.get_node("Top/Record"))
-	await u.frames(5)
-	u.check(radio.reviewing(), prefix + "review")
-	await _page(prefix + "review", ["calls", "Resume", line.text])
-	_tap(radio.get_node("Review/Sheet/Titlebar/Back"))
-	await u.frames(5)
-	await _page(prefix + "manual", ["Manual"])
-	root.size = Vector2i(PHONE.y, PHONE.x)
-	await u.frames(6)
-	await _page(prefix + "rotate", ["Rotate"])
-	root.size = PHONE
-	await u.frames(8)
-	_tap(radio.get_node("Top/Auto"))
-	film.skip()
+	var line: Label = film.get_node("HudLayer/Film/Caption/Line") if chapter == 1 else film.transmission
+	if chapter == 1:
+		for frame: int in 300:
+			await process_frame
+			if not film.preparing and film.elapsed > 0.55:
+				break
+		u.check(film.active and radio.is_visible_in_tree(), prefix + "opening")
+		_tap(radio.get_node("Top/Auto")) # reveal the controls
+		await u.frames(3)
+		await _page(prefix + "opening", ["Log", "Pause", "Skip"])
+		u.check(_words.search(line.text) != null, prefix + "subtitle")
+		_tap(radio.get_node("Top/Auto"))
+		_tap(radio.get_node("Top/Record"))
+		await u.frames(5)
+		u.check(radio.reviewing(), prefix + "review")
+		await _page(prefix + "review", ["calls", "Resume", line.text])
+		_tap(radio.get_node("Review/Sheet/Titlebar/Back"))
+		await u.frames(5)
+		await _page(prefix + "held", ["Resume"])
+		root.size = Vector2i(PHONE.y, PHONE.x)
+		await u.frames(6)
+		await _page(prefix + "rotate", ["Rotate"])
+		root.size = PHONE
+		await u.frames(8)
+		_tap(radio.get_node("Top/Auto"))
+		film.skip()
+	else:
+		u.check(not film.active and not paused, "foundry opens on the playable fork")
+		await u.frames(11)
+		u.check(radio == null and _on_screen(line) and line.text.contains("Mercer Works"), "field radio, no film controls")
 	await u.frames(12)
 	u.check(not paused and game.touch.visible and game.touch.field_mode, prefix + "gameplay")
 	var aim: String = mission.objective_info().text
@@ -113,13 +121,24 @@ func _chapter(chapter: int) -> void:
 			_words.search(aim) != null and game.v2_hud.objective_text() == aim,
 			prefix + "objective"
 	)
-	await _page(prefix + "play", [aim, "Health", "Armour", "Log", "Fire", "Dash"])
+	await _page(prefix + "play", [aim, "Map"])
 	game.pause()
 	await u.frames(6)
-	await _page(prefix + "pause", ["Paused", "Resume", "Mission log"])
+	await _page(prefix + "pause", ["Paused", "Resume", "Mission map"])
 	_tap(book.get_node("OpenLog"))
 	await u.frames(6)
-	await _page(prefix + "journal", ["notes", aim])
+	await _page(prefix + "journal", ["notes", aim, "Radio log"])
+	var history: PackedStringArray = film.transmission.received_lines()
+	u.check(history.size() == 1, "no skipped or future lines " + prefix)
+	var turn: Button = book.get_node("Sheet/Page/Signature/Radio")
+	_tap(turn)
+	await u.frames(5)
+	var calls: RichTextLabel = book.get_node("Sheet/Page/Calls")
+	u.check(calls.is_visible_in_tree() and calls.get_parsed_text().contains(
+			"On your left!" if chapter == 1 else "Mercer Works"), "latest call in English")
+	_tap(turn)
+	await u.frames(4)
+	u.check(not calls.visible and book.get_node("Sheet/Page/Plan").is_visible_in_tree(), "back to map")
 	_tap(outline.get_child(3))
 	await u.frames(6)
 	u.check(game.pause_menu.settings_open(), prefix + "settings")
@@ -158,7 +177,7 @@ func _chapter(chapter: int) -> void:
 						"%d / 5" % chapter,
 						"2/3",
 						"Replay mission",
-						"Evacuated" if chapter == 1 else "Window Seat",
+						"Train clear of Lowbank" if chapter == 1 else "Detour via South Yard",
 					]
 			)
 	)
@@ -171,81 +190,57 @@ func _chapter(chapter: int) -> void:
 	u.check(not "\n".join(_screens[prefix + "defeat"]).to_lower().contains("seed"), "no technical retry labels")
 
 
-func _timeline(radio: Control, cue: String) -> void:
-	var film: Control = radio.get_parent()
-	var matte: Control = film.get_node("Lower")
-	var time_bar: Control = film.get_node("Time")
-	var rect: Rect2 = time_bar.get_global_rect()
-	u.check(
-			time_bar.is_visible_in_tree() and rect.size.y >= 5.99
-			and rect.size.x > 0.0 and rect.position.y >= matte.get_global_rect().position.y
-			and rect.end.y < film.get_global_rect().end.y - 34.0,
-			"time bar inside the lower matte " + cue
-	)
-
-
-## Exercise the real chapter's captions, log pagination and unvoiced lesson cards.
-## Seek just inside each line. This covers both mutually exclusive foundry routes.
+## Seek the actual cinematic only at the front. All other text shares the
+## live radio strip, even on mutually exclusive valve routes.
 func _story(chapter: int, film: Node, radio: Control, line: Label) -> void:
-	var history: PackedStringArray = []
-	var orders: Array = range(13) if chapter == 1 else range(20, 25)
-	for order: int in orders:
-		game.level.get_node("Mission").staging.emit(true)
-		film.play_order(order, game.player)
-		var sequence: Array = film._story.sequences.get(order, [])
-		var prefix: String = "order_%02d_" % order
-		if sequence.is_empty():
-			film.elapsed = 0.72
-			await u.frames(3)
-			_timeline(radio, prefix + "card")
-			u.check(line.is_visible_in_tree() and _words.search(line.text) != null, prefix + "card")
-			await _page(prefix + "lesson", [line.text])
-		else:
-			var elapsed: float = 0.0
+	var history := PackedStringArray()
+	for order: int in film._story.sequences:
+		if (order < 20) != (chapter == 1):
+			continue
+		var prefix := "order_%02d_" % order
+		var sequence: Array = film._story.sequences[order]
+		if order == 0:
+			game.level.get_node("Mission").staging.emit(true)
+			film.play_order(0, game.player)
+			var elapsed := 0.0
 			for beat: RefCounted in sequence:
-				film.elapsed = elapsed + 0.68
+				film.elapsed = elapsed + 0.55
 				await u.frames(4)
-				_timeline(radio, beat.id)
 				u.check(film._beat == beat and line.is_visible_in_tree(), prefix + beat.id)
 				u.check(_words.search(line.text) != null, "English caption " + beat.id)
 				var matte: Control = radio.get_parent()
 				var safe: Vector4 = game.touch.safe_insets()
 				var mid: float = (matte.size.x + safe.x - safe.z) * 0.5
-				u.check(
-						radio.get_global_rect().is_equal_approx(matte.get_global_rect()),
-						"full call overlay " + beat.id
-				)
-				u.check(
-						absf(line.get_global_rect().get_center().x - mid) < 1.0
-						and line.size.x > 920.0,
-						"centred spoken line " + beat.id
-				)
-				u.check(
-						line.get_line_count() == line.get_visible_line_count(),
-						"complete caption " + beat.id
-				)
-				u.check(
-						root.get_visible_rect().encloses(line.get_global_rect()),
-						"caption in frame " + beat.id
-				)
+				u.check(radio.get_global_rect().is_equal_approx(matte.get_global_rect()), "full overlay")
+				u.check(absf(line.get_global_rect().get_center().x - mid) < 1.0 and line.size.x > 920.0, "centred spoken line " + beat.id)
+				u.check(line.get_line_count() == line.get_visible_line_count(), "complete caption " + beat.id)
+				u.check(root.get_visible_rect().encloses(line.get_global_rect()), "caption in frame " + beat.id)
 				_seen[beat.id] = line.text
 				history.append(line.text)
-				await _page(prefix + beat.id, [line.text, "Log"])
+				await _page(prefix + beat.id, [line.text])
 				elapsed += beat.duration
-			if order == orders.back():
-				await _review(radio, history, prefix)
-		for frame: int in 18:
-			if film._skip_age >= film.skip_guard:
-				break
-			await process_frame
-		film.skip()
-		u.check(not film.active, prefix + "returned to play")
-		await u.frames(3)
-		await _page(prefix + "hint", ["Log"])
+			await _review(radio, history, prefix)
+			film.skip()
+			await u.frames(5)
+		else:
+			for beat: RefCounted in sequence:
+				film.transmission.transmit([beat], film.get_node("Dialogue"))
+				await u.frames(12)
+				var call_label: Label = film.transmission
+				u.check(not paused and not film.active and root.get_camera_3d() == game.player.camera, "live camera " + beat.id)
+				u.check(_on_screen(call_label) and call_label.text.contains(beat.line), "matching call " + beat.id)
+				u.check(call_label.get_line_count() == call_label.get_visible_line_count(), "whole line " + beat.id)
+				u.check(not call_label.get_global_rect().intersects(game.v2_hud.get_node("ObjectiveZone").get_global_rect()), "radio below goal " + beat.id)
+				_seen[beat.id] = call_label.text
+				await _page(prefix + beat.id, [call_label.text, "Map"])
+	film.transmission.clear_call()
 
 
-## Each chapter keeps a single call history, including earlier sequences.
 func _review(radio: Control, history: PackedStringArray, prefix: String) -> void:
+	if radio.get_node("Top").modulate.a < 0.5:
+		_tap(radio.get_node("Top/Record"))
+		await u.frames(3)
+		u.check(not radio.reviewing(), "hidden controls reveal before input")
 	_tap(radio.get_node("Top/Record"))
 	await u.frames(4)
 	u.check(radio.reviewing() and radio._history.size() == history.size(), prefix + "review")
@@ -265,7 +260,7 @@ func _review(radio: Control, history: PackedStringArray, prefix: String) -> void
 					row.get_line_count() == row.get_visible_line_count(),
 					"complete replay " + caption
 			)
-		await _page(prefix + "review_%d" % page, ["calls", "Tap a line"])
+		await _page(prefix + "review_%d" % page, ["calls", "Review transmission"])
 		if page > 0:
 			_tap(radio.get_node("Review/Sheet/Pages/Earlier"))
 			await u.frames(4)
@@ -291,8 +286,9 @@ func _page(tag: String, required: Array[String]) -> void:
 	var all: String = "\n".join(texts)
 	for item: String in required:
 		u.check(not item.is_empty() and all.contains(item), tag + " missing " + item)
-	var shot: Image = root.get_texture().get_image()
-	u.check(shot.save_png(u.out_dir.path_join(tag + ".png")) == OK, tag + " screenshot")
+	if OS.get_cmdline_user_args().has("shots=on"):
+		var shot: Image = root.get_texture().get_image()
+		u.check(shot.save_png(u.out_dir.path_join(tag + ".png")) == OK, tag + " screenshot")
 	print("ENGLISH_SCREEN ", tag, " ", JSON.stringify(texts))
 
 

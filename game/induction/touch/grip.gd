@@ -2,15 +2,16 @@ extends RefCounted
 ## Layout in safe-area fractions. The 720-unit canvas covers a 360-point
 ## short edge. A fresh combat press can use a quarter of the gap beyond the rim.
 
+## Reference fractions and tap diameters. Actual coordinates follow the safe area.
 const SLOTS := {
-	&"fire": [Vector2(0.85, 0.68), 144.0],
-	&"melee": [Vector2(0.72, 0.78), 112.0],
-	&"throw": [Vector2(0.87, 0.42), 112.0],
-	&"dodge": [Vector2(0.94, 0.54), 112.0],
-	&"reload": [Vector2(0.74, 0.50), 112.0],
-	&"swap": [Vector2(0.66, 0.49), 112.0],
-	&"aim": [Vector2(0.71, 0.31), 112.0],
-	&"interact": [Vector2(0.65, 0.72), 112.0],
+	&"fire": [Vector2(1070, 482) / Vector2(1280, 720), 144.0],
+	&"melee": [Vector2(1216, 498) / Vector2(1280, 720), 112.0],
+	&"throw": [Vector2(1216, 216) / Vector2(1280, 720), 112.0],
+	&"dodge": [Vector2(1216, 344) / Vector2(1280, 720), 112.0],
+	&"reload": [Vector2(1070, 184) / Vector2(1280, 720), 112.0],
+	&"swap": [Vector2(940, 184) / Vector2(1280, 720), 112.0],
+	&"aim": [Vector2(1070, 312) / Vector2(1280, 720), 112.0],
+	&"interact": [Vector2(940, 312) / Vector2(1280, 720), 112.0],
 }
 const GAP: float = 16.0
 const STICK := &"stick"
@@ -19,10 +20,9 @@ const MAX_SCALE: float = 1.3
 const MIN_SCALE: float = 0.85
 const STICK_REST := Vector2(0.16, 0.74)
 const STICK_DIAMETER: float = 180.0
-# The ammo panel's border extends below the weapon row. Keep a full
-# ten canvas units between the panel and the outer trigger ring.
+# Both lower readouts start well below the lowest allowed touch.
 const TRAY_TOP: float = 128.0
-const TRAY_BOTTOM: float = 166.0
+const TRAY_BOTTOM: float = 140.0
 
 var safe: Rect2
 var tray: Rect2
@@ -39,8 +39,27 @@ func _radius(action: StringName) -> float:
 	return STICK_DIAMETER * 0.5 if action == STICK else float(SLOTS[action][1]) * 0.5
 
 
-func _anchor(action: StringName) -> Vector2:
-	return STICK_REST if action == STICK else SLOTS[action][0]
+# Two regular columns beside the scope. Pause occupies the upper right
+# corner, so the outer column starts one notch lower. Leave the space
+# below Use empty for unbroken horizontal tracking.
+func _positions(r: float, extra: float) -> Dictionary[StringName, Vector2]:
+	var pitch := r * 2.0 + GAP
+	var outer := tray.end.x - r
+	var middle := outer - pitch - extra - 2.0
+	var inner := maxf(tray.position.x + r, middle - pitch - 2.0)
+	var top := tray.position.y + r
+	var base := maxf(top + 2.0 * pitch + extra, safe.end.y - 238.0)
+	return {
+		STICK: safe.position + safe.size * STICK_REST,
+		&"fire": Vector2(middle, base),
+		&"melee": Vector2(outer, base + extra),
+		&"throw": Vector2(outer, top + 32.0),
+		&"dodge": Vector2(outer, top + 32.0 + pitch),
+		&"swap": Vector2(inner, top),
+		&"reload": Vector2(middle, top),
+		&"aim": Vector2(middle, top + pitch),
+		&"interact": Vector2(inner, top + pitch),
+	}
 
 
 func configure(view: Vector2, insets: Vector4, saved: Dictionary) -> void:
@@ -51,6 +70,7 @@ func configure(view: Vector2, insets: Vector4, saved: Dictionary) -> void:
 	)
 	tray = Rect2(view.x * 0.5 + 118.0, safe.position.y + TRAY_TOP, 0.0, 0.0)
 	tray.end = safe.end - Vector2(8.0, TRAY_BOTTOM)
+	var defaults := _positions(56.0, 16.0)
 	centers.clear()
 	radii.clear()
 	alphas.clear()
@@ -58,73 +78,36 @@ func configure(view: Vector2, insets: Vector4, saved: Dictionary) -> void:
 	trace = tracing if tracing is bool else false
 	for action: StringName in [STICK] + SLOTS.keys():
 		var entry: Variant = saved.get(String(action))
-		var xy: Vector2 = _anchor(action)
+		var target: Vector2 = defaults[action]
 		var factor: float = 1.0
 		alphas[action] = 1.0
 		if entry is Vector4 and entry.is_finite():
-			xy = Vector2(entry.x, entry.y).clamp(Vector2.ZERO, Vector2.ONE)
+			target = safe.position + Vector2(entry.x, entry.y).clamp(Vector2.ZERO, Vector2.ONE) * safe.size
 			factor = clampf(entry.z, MIN_SCALE, MAX_SCALE)
 			alphas[action] = clampf(entry.w, MIN_ALPHA, 1.0)
 		var r: float = _radius(action) * factor
-		var center: Vector2 = _nearest(action, safe.position + xy * safe.size, r)
+		var center: Vector2 = _nearest(action, target, r)
 		if not center.is_finite():
 			# A narrow cutout or several enlarged controls can exhaust the
 			# irregular gaps. Repack all eight in a predictable thumb arc.
-			_pack()
+			_pack(saved)
 			break
 		radii[action] = r
 		centers[action] = center
 	_set_cancel()
 
 
-func _pack() -> void:
-	var grid := {
-		&"aim": Vector2(0.0, 0.0),
-		&"reload": Vector2(0.5, 0.0),
-		&"throw": Vector2(1.0, 0.5),
-		&"swap": Vector2(0.0, 0.5),
-		&"dodge": Vector2(1.0, 0.0),
-		&"interact": Vector2(0.5, 0.5),
-		&"melee": Vector2(0.5, 1.0),
-		&"fire": Vector2(1.0, 1.0),
-	}
-	# Make room for the larger primary on the bottom row without reducing
-	# the gap between circles. The first two rows keep their centre spacing.
-	var pitch: float = minf(128.0, minf(tray.size.x, tray.size.y) / 3.0)
-	pitch = maxf(32.0, pitch)
-	var small: float = (pitch - GAP) * 0.5
-	var extra: float = clampf((minf(tray.size.x, tray.size.y) - 3.0 * pitch + GAP) * 0.5, 0.0, 16.0)
-	var reach: Vector2 = tray.size - Vector2.ONE * (2.0 * small + extra * 2.0)
-	for action: StringName in grid:
-		var primary: bool = action == &"fire"
-		var uv: Vector2 = grid[action]
-		if not alphas.has(action):
-			alphas[action] = 1.0
-		radii[action] = small + (extra if primary else 0.0)
-		var edge_shift: Vector2 = Vector2.ONE * extra if primary else Vector2.ZERO
-		centers[action] = tray.position + Vector2.ONE * small + uv * reach + edge_shift
-	# The bottom row has two controls, leaving space for interaction text.
-	# Slide both back along that row towards their saved grip fractions.
-	var fire: Vector2 = safe.position + safe.size * _anchor(&"fire")
-	var blade: Vector2 = safe.position + safe.size * _anchor(&"melee")
-	var step: float = radii[&"fire"] + small + GAP
-	var start: float = tray.position.x + small
-	var end: float = tray.end.x - radii[&"fire"]
-	centers[&"fire"].x = clampf(fire.x, start + step, end)
-	centers[&"melee"].x = clampf(blade.x, start, centers[&"fire"].x - step)
-	# Clear Pause above the short right column.
-	if _fits(&"throw", centers[&"throw"] + Vector2(0.0, 14.0), small):
-		centers[&"throw"].y += 14.0
-	if _fits(&"dodge", centers[&"dodge"] + Vector2(-18.0, 14.0), small):
-		centers[&"dodge"] += Vector2(-18.0, 14.0)
-	if not _fits(&"dodge", centers[&"dodge"], small):
-		# A one-sided notch can shorten only the last column. Stagger
-		# Relay towards the outside edge and lower Dash below Pause.
-		var top: float = safe.position.y + 112.0 + 32.0 + GAP + small
-		var outer := Vector2(tray.end.x - small, top + 2.0 * small + GAP)
-		if _fits(&"throw", outer, small):
-			centers[&"throw"] = outer
-			centers[&"dodge"].y = top
+func _pack(saved: Dictionary) -> void:
+	# Fit the same columns if a custom layout cannot be placed. The outer
+	# row needs 32 extra pixels below Pause. Fire adds 16 to its radius.
+	var available := minf(tray.size.x, tray.size.y)
+	var small := clampf(floorf((available - 2.0 * GAP - 32.0) / 6.0), 16.0, 56.0)
+	var positions := _positions(small, 16.0)
+	for action: StringName in SLOTS:
+		var entry: Variant = saved.get(String(action))
+		alphas[action] = clampf(entry.w, MIN_ALPHA, 1.0) if entry is Vector4 and entry.is_finite() else 1.0
+		centers[action] = positions[action]
+		radii[action] = small + (16.0 if action == &"fire" else 0.0)
 
 
 func _fits(action: StringName, at: Vector2, r: float) -> bool:

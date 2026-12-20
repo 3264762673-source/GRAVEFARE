@@ -19,9 +19,9 @@ func _ready() -> void:
 
 func _refresh() -> void:
 	# A localized window title keeps the old user directory and saves intact.
-	get_window().title = i18n.text("rail.window_title", "GRAVEFARE · Last Train", {})
-	_title.text = i18n.text("rail.edition", "GRAVEFARE", {})
-	_status.text = i18n.text("rail.loading", "Contacting Greyport Station…", {})
+	get_window().title = i18n.text("rail.window_title", "Last Train Out", {})
+	_title.text = i18n.text("rail.edition", "LAST TRAIN OUT", {})
+	_status.text = i18n.text("rail.loading", "Connecting to Port Calder…", {})
 
 
 ## Progress 0..1 of the boot steps (weights set by the game root from measured step costs).

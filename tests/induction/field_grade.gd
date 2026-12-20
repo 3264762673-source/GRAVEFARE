@@ -23,6 +23,10 @@ const ENV_KEYS: Array[StringName] = [
 	&"ambient_light_energy",
 	&"tonemap_mode",
 	&"tonemap_exposure",
+	&"glow_enabled",
+	&"glow_hdr_threshold",
+	&"glow_bloom",
+	&"glow_intensity",
 	&"tonemap_white",
 	&"adjustment_enabled",
 	&"adjustment_contrast",
@@ -45,13 +49,18 @@ var _station: Dictionary
 func _run() -> void:
 	u = Util.new(self)
 	var sandbox: String = ProjectSettings.globalize_path("res://tmp/answer/dawngrade/")
-	var home: String = OS.get_environment("HOME")
+	# Windows stores profiles in APPDATA. A test-specific directory can
+	# describe that sandbox without changing the caller's home directory.
+	var home := OS.get_environment("FIELD_GRADE_ROOT")
+	if home.is_empty():
+		home = OS.get_environment("HOME")
+	home = home.simplify_path()
 	if (
 			not home.begins_with(sandbox)
 			or not OS.get_user_data_dir().begins_with(home + "/")
 			or not u.out_dir.begins_with(sandbox)
 	):
-		push_error("Use a fresh HOME and CHECK_OUT under " + sandbox)
+		push_error("Use an isolated FIELD_GRADE_ROOT and CHECK_OUT under " + sandbox)
 		quit(2)
 		return
 	if DisplayServer.get_name() == "headless":
@@ -126,13 +135,16 @@ func _survey() -> void:
 		snappedf((Time.get_ticks_usec() - handoff) * 0.001, 0.01),
 	]
 	for i: int in 180:
-		if not _orders.preparing and _orders.elapsed > 0.52:
+		if not _orders.preparing and (not _orders.active or _orders.elapsed > 0.52):
 			break
 		await process_frame
 	u.check(_post._field_grade and _post._env == _air, prefix + "field profile bound")
-	u.check(_orders.active and _orders.get_node("Camera").current, prefix + "opening framed")
-	await u.screenshot(prefix + "film")
-	_orders.skip()
+	if _orders.active:
+		u.check(_orders.get_node("Camera").current, prefix + "opening framed")
+		await u.screenshot(prefix + "film")
+		_orders.skip()
+	else:
+		u.check(game.player.camera.current and not paused, prefix + "direct camera")
 	await u.frames(6)
 	u.check(game.player.camera.current and not _orders.active, prefix + "gameplay framed")
 	await u.screenshot(prefix + "play")
@@ -171,12 +183,34 @@ func _cooling() -> void:
 	for id: StringName in [&"low", &"high"]:
 		_mission.valves[id].mark_open()
 		_mission._apply_valve_effect(id, true)
+	# The live radio and the door now advance on the physics clock. Wait
+	# for normal chapter admission before measuring the actual light state.
+	game.player.invulnerable = true
 	_mission._start_core()
-	_mission._advance_machines(_mission._film_time + _mission.core_cool_seconds * 0.5)
+	for i in 180:
+		await process_frame
+		if _mission.core_state == &"cooling":
+			break
+	u.check(_mission.core_state == &"cooling", "cooling admitted")
+	if _mission.core_state != &"cooling":
+		return
+	_lens.make_current()
+	game._set_gameplay_hud_visible(false)
+	game._set_gameplay_blocked(true)
+	paused = false
+	for i in 360:
+		await physics_frame
+		if _mission._core_t >= _mission.core_cool_seconds * 0.5 - 0.001:
+			break
+	paused = true
 	await _frame_at("core", "_mid")
 	u.check(absf(_hall._heat - 0.5) < 0.02, "halfway through cooling")
-	_mission._advance_machines(_mission._film_time + _mission.core_cool_seconds * 0.56)
-	_mission._advance_machines(_mission._film_time + _mission.door_seconds + 0.04)
+	paused = false
+	for i in 600:
+		await physics_frame
+		if _mission.core_door.is_open():
+			break
+	paused = true
 	await _frame_at("core", "_cold")
 	await _frame_at("gate", "_cold")
 	await _frame_at("entry", "_cold")

@@ -5,8 +5,10 @@ extends RefCounted
 const Dials = preload("res://game/greyline/dials/phone_dial.gd")
 const SEALS = preload("res://assets/client/greyline/controls/keeper_seals.png")
 const Bearing = preload("res://game/induction/field_bearing.gd")
-const CYAN := Color("87f1ff")
-const BRASS := Color("ffd08f")
+# Reserve warm gold for the route across the visor and both maps.
+const SIGNAL := Color("ffd373")
+const OPTION := Color("83c6d2")
+const THREAT := Color("ff835e")
 const IVORY := Color("fff7df")
 const INK := Color("06131b")
 const RIM := Color("40717e")
@@ -127,6 +129,8 @@ static func keep_clear(hud: Control) -> Array[Rect2]:
 			var extent: Vector2 = axis.abs() * 34.0 + axis.orthogonal().abs() * 52.0
 			blocks.append(Rect2(mid + axis * radius - extent, 2.0 * extent))
 	var guide: Control
+	var radio: Control
+	var radar: Control
 	var keeper: Control = bars.get_node_or_null(^"KeeperBar")
 	if keeper != null and keeper.is_visible_in_tree():
 		var lens: Camera3D = hud.get_viewport().get_camera_3d()
@@ -134,13 +138,34 @@ static func keep_clear(hud: Control) -> Array[Rect2]:
 			keeper.reserve_sight(lens, blocks)
 	if is_instance_valid(level):
 		guide = level.get_node_or_null(^"Orders/HudLayer/Guidance/Bar")
+		radio = level.get_node_or_null(^"Orders/HudLayer/Transmission")
+		radar = level.get_node_or_null(^"Orders/HudLayer/Minimap")
+		var id: StringName = hud.objective.step_id
+		if id in [&"d54_m2_valves", &"d54_m2_second"]:
+			var hall: Node3D = level.get_node_or_null(^"PressureHall")
+			var eye: Camera3D = hud.get_viewport().get_camera_3d()
+			if hall != null and eye != null:
+				hall.reserve_signs(eye, blocks)
+		elif id in [&"d54_m1_bridge", &"d54_m1_cross", &"d54_m1_relay"]:
+			var back: Node3D = level.get_node_or_null(^"Gallery/Return")
+			var eye: Camera3D = hud.get_viewport().get_camera_3d()
+			if back != null and back.is_visible_in_tree() and eye != null:
+				for board: MeshInstance3D in back.get_children():
+					if board.to_local(eye.global_position).z < 1.0:
+						continue
+					var box := _front_box(eye, board.get_node(^"Turn"))
+					if box.has_area() and box.size.y < hud.size.y * 0.42:
+						blocks.append(box.grow(6.0))
 	for panel: Control in [
 		bars.get_node(^"ObjectiveZone"),
 		keeper,
 		bars.get_node(^"StreakLabel"),
 		bars.get_node(^"AmmoZone"),
 		bars.get_node(^"VitalsZone"),
+		bars.get_node_or_null(^"FlightInstruments/Hull"),
 		guide,
+		radio,
+		radar,
 		hud.prompt_label,
 		hud.notice_card,
 		hud.subtitle,
@@ -638,7 +663,7 @@ static func paint(
 	var pulse: float = 0.0
 	if progress < 0.0:
 		pulse = clampf(hud.objective_pulse_left() / 0.44, 0.0, 1.0) * hud._motion_scale
-	var accent: Color = BRASS if kind == &"threat" else CYAN
+	var accent: Color = THREAT if kind == &"threat" else SIGNAL
 	var seal := Rect2()
 	if kind == &"threat":
 		var keeper: Control = hud.get_node_or_null(^"../V2Hud/KeeperBar")
@@ -754,7 +779,7 @@ static func _ticket(
 		layer.draw_line(fill, fill + Vector2(58, 0), INK, 6.0)
 		layer.draw_line(fill, fill + Vector2(58 * progress, 0), accent, 4.0)
 	else:
-		layer.draw_line(fill, fill + Vector2(58, 0), BRASS, 2.0)
+		layer.draw_line(fill, fill + Vector2(58, 0), SIGNAL, 2.0)
 
 
 ## The power switch echoes the relay. The wheel keeps four spokes and the

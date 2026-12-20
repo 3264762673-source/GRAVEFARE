@@ -1,7 +1,7 @@
 class_name V2Hud
 extends Control
-## V2 marine HUD (target B, docs/art/v2_target_02.png): armour + health bars bottom-left, ammo
-## bottom-right, one objective line with a progress bar at top centre. Presentation only: reads the
+## The field visor uses two arcs on the left and one bottom-centred magazine.
+## Other modes keep the marine layout. Presentation only: reads the
 ## player, its weapons and ObjectiveState. The classic HUD keeps the crosshair, hit marker, world
 ## marker, edge arrow, prompt and notices; its own panels are hidden in V2 mode.
 
@@ -13,10 +13,9 @@ const ZealBarScene: PackedScene = preload("res://game/v2/hud/ZealBar.tscn")
 const V2HitMarkerScene: PackedScene = preload("res://game/v2/hud/V2HitMarker.tscn")
 
 const Meter = preload("res://game/greyline/dials/meter.gd")
-const METER_SCENE = preload("res://game/greyline/dials/Meter.tscn")
-const GAUGE_FRAME = preload("res://game/greyline/dials/Gauge.tres")
-const DISPATCH_FRAME = preload("res://game/greyline/dials/Dispatch.tres")
-const PLATE_FONT = preload("res://game/greyline/dials/Engraved.tres")
+const METER_SCENE = preload("res://game/hud/visor/Track.tscn")
+const Ink = preload("res://game/hud/visor/visor_ink.gd")
+const PLATE_FONT = Ink.BODY
 
 const ARMOR_COLOR := Color(0.33, 0.85, 0.95)
 const HEALTH_COLOR := Color(0.86, 0.16, 0.14)
@@ -44,6 +43,12 @@ var player: FpsPlayer
 var objective: ObjectiveState
 var _armor_flash: float = 0.0
 var _last_armor: float = -1.0
+var _gain_start := 0.0
+var _gain_value := 0
+var _plate_overlay: Control
+var _instruments: Control
+var _dial: Control
+var _field_touch: bool
 
 var _objective_label: Label
 var _objective_track: ColorRect
@@ -81,9 +86,12 @@ var _crosshair_tint: Node
 var _hint_override: String = ""
 var _field_mode: bool = false
 var _gauges: Array[Control] = []
+var _last_heading := ""
+var _display_tier := 1
 var _enclosures: Dictionary[Panel, StyleBox] = {}
 var _gauge_settings: Node
 var _keeper: Control
+var _field_radio: Label
 var _quest_tab: Button
 # The log tab is wider than the station mark. Centre the words between
 # their inner edges while keeping the same total width and touch area.
@@ -97,14 +105,14 @@ var _mag_live: float = 0.0
 var _mag_rounds: int = 0
 var _mag_reserve: int = 0
 var _mag_tint: Color = Color.WHITE
-const FIELD_BRASS := Color("ffd498")
+const FIELD_ACCENT := Ink.ICE
 const FIELD_ALERT := Color("ff8967")
-const FIELD_RESERVE := Color("c8cdce")
+const FIELD_RESERVE := Color("b7d5dc")
 ## D43-UI: the five HUD zones get backdrop panels and a responsive band layout, so the
 ## objective / vitals / ammo / weapon list stay readable on dark or bright frames and never
 ## collide at 1280x720 or the 844x390 phone-landscape size.
 var _objective_box: VBoxContainer
-var _vitals_box: VBoxContainer
+var _vitals_box: BoxContainer
 var _ammo_box: VBoxContainer
 var _objective_zone: Panel
 var _vitals_zone: Panel
@@ -152,6 +160,8 @@ func _exit_tree() -> void:
 ## Text built once in _build() / _refresh_keys(); per-frame labels (vitals, weapon, objective)
 ## and the weapon list (keyed by language) refresh themselves.
 func _on_language_changed() -> void:
+	if has_dial():
+		_place_dial.call_deferred()
 	_apply_control_hint()
 	_refresh_keys()
 	if streak_visible():
@@ -205,6 +215,7 @@ func _build() -> void:
 	# D47-FEEL: streak callout under the objective line, in the existing Display type role.
 	_streak_label = UiKit.label(self, "", "Display", HORIZONTAL_ALIGNMENT_CENTER)
 	_streak_label.name = "StreakLabel"
+	_streak_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_streak_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_streak_label.offset_left = -280.0
 	_streak_label.offset_right = 280.0
@@ -216,7 +227,8 @@ func _build() -> void:
 	_streak_label.add_theme_constant_override("outline_size", 8)
 	_streak_label.visible = false
 	# Bottom left: armour and health.
-	var left := VBoxContainer.new()
+	var left := BoxContainer.new()
+	left.vertical = true
 	left.name = "Vitals"
 	left.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	left.add_theme_constant_override("separation", 8)
@@ -334,9 +346,12 @@ func _fit_field_objective() -> void:
 # and data bindings, including the exact rects used by the loss effects.
 func _fit_gauges(on: bool) -> void:
 	if on and _gauges.is_empty():
+		_instruments = preload("res://game/hud/visor/FlightInstruments.tscn").instantiate()
+		add_child(_instruments)
+		move_child(_instruments, _vitals_box.get_index())
+		_dial = _instruments.get_node("Hull")
 		_gauge_settings = get_node_or_null(^"../../GameSettings")
-		_armor_label.draw.connect(_vital_crest.bind(_armor_label, 0))
-		_health_label.draw.connect(_vital_crest.bind(_health_label, 1))
+		_dial.draw.connect(_draw_dial_crests)
 		for zone: Panel in [_objective_zone, _vitals_zone, _ammo_zone]:
 			_enclosures[zone] = zone.get_theme_stylebox(&"panel")
 		var bars: Array[ColorRect] = [_health_fill, _armor_fill, _objective_fill, _secondary_fill]
@@ -344,13 +359,22 @@ func _fit_gauges(on: bool) -> void:
 			var meter: Control = METER_SCENE.instantiate()
 			bars[role].get_parent().add_child(meter)
 			meter.configure(role)
+			if role in [Meter.Kind.LIFE, Meter.Kind.PLATE]:
+				meter.dial = _dial
+			if role == Meter.Kind.PLATE:
+				# Draw above the meter's own _draw pass.
+				_plate_overlay = Control.new()
+				_plate_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				meter.add_child(_plate_overlay)
+				_plate_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				_plate_overlay.draw.connect(_draw_plate_gain.bind(_plate_overlay))
 			_gauges.append(meter)
 	if _gauges.is_empty():
 		return
+	_instruments.visible = on
 	for zone: Panel in _enclosures:
-		var skin: StyleBox = DISPATCH_FRAME if zone == _objective_zone else GAUGE_FRAME
-		zone.add_theme_stylebox_override(&"panel", skin if on else _enclosures[zone])
-		zone.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if on else TEXTURE_FILTER_PARENT_NODE
+		zone.add_theme_stylebox_override(&"panel", StyleBoxEmpty.new() if on else _enclosures[zone])
+		zone.queue_redraw()
 	for meter: Control in _gauges:
 		var track: ColorRect = meter.get_parent()
 		track.self_modulate.a = 0.0 if on else 1.0
@@ -359,28 +383,81 @@ func _fit_gauges(on: bool) -> void:
 		meter.reset()
 	for label: Label in [_armor_label, _health_label, _weapon_label, _ammo_label, _objective_label, _streak_label]:
 		if on:
-			label.add_theme_font_override(&"font", PLATE_FONT)
+			label.add_theme_font_override(&"font", Ink.FIGURES if label in [_armor_label, _health_label] else PLATE_FONT)
 		else:
 			label.remove_theme_font_override(&"font")
 	for label: Label in [_armor_label, _health_label]:
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if on else HORIZONTAL_ALIGNMENT_LEFT
+		label.add_theme_constant_override(&"outline_size", 3 if on else 5)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if on else HORIZONTAL_ALIGNMENT_LEFT
 		label.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if on else TEXTURE_FILTER_PARENT_NODE
 		label.queue_redraw()
-	_armor_label.add_theme_color_override("font_color", Color("e4f6ff") if on else TEXT_COLOR)
-	_health_label.add_theme_color_override("font_color", Color("fff3d5") if on else TEXT_COLOR)
-	_objective_label.add_theme_color_override("font_color", Color("fff0d5") if on else TEXT_COLOR)
+	_armor_label.add_theme_color_override("font_color", Ink.ICE if on else TEXT_COLOR)
+	_health_label.add_theme_color_override("font_color", Ink.LIGHT if on else TEXT_COLOR)
+	_objective_label.add_theme_color_override("font_color", Ink.LIGHT if on else TEXT_COLOR)
 	if on:
-		_streak_label.add_theme_font_size_override("font_size", 31)
-		_streak_label.add_theme_color_override("font_color", FIELD_BRASS)
+		_streak_label.add_theme_font_size_override("font_size", 21)
+		_streak_label.add_theme_color_override("font_color", FIELD_ACCENT)
 	else:
 		_streak_label.remove_theme_font_size_override("font_size")
 		_streak_label.add_theme_color_override("font_color", Color(1.0, 0.82, 0.3))
-	_vitals_box.add_theme_constant_override("separation", -6 if on else 8)
+	_vitals_box.add_theme_constant_override("separation", -3 if on else 8)
+	_objective_box.add_theme_constant_override("separation", 3 if on else 6)
+	_objective_label.add_theme_constant_override("outline_size", 3 if on else 6)
 
 
-func _vital_crest(label: Label, slot: int) -> void:
-	if _field_mode:
-		Meter.emblem(label, slot, Vector2(19.0, label.size.y * 0.5), 32.0, Color.WHITE)
+func _draw_dial_crests() -> void:
+	if not _field_mode:
+		return
+	_draw_shield(_dial, _dial.crest(true))
+	var at: Vector2 = _dial.crest(false)
+	var color := Ink.ALERT if player != null and player.health <= player.balance.max_health * 0.3 else Ink.LIGHT
+	_dial.draw_rect(Rect2(at - Vector2(9, 3.5), Vector2(18, 7)), Ink.SHADE)
+	_dial.draw_rect(Rect2(at - Vector2(3.5, 9), Vector2(7, 18)), Ink.SHADE)
+	_dial.draw_rect(Rect2(at - Vector2(8, 2.5), Vector2(16, 5)), color)
+	_dial.draw_rect(Rect2(at - Vector2(2.5, 8), Vector2(5, 16)), color)
+
+
+func _draw_shield(canvas: Control, at: Vector2) -> void:
+	var emblem := PackedVector2Array([Vector2(0, -11), Vector2(10, -8), Vector2(9, 2),
+			Vector2(6, 7), Vector2(0, 11), Vector2(-6, 7), Vector2(-9, 2), Vector2(-10, -8), Vector2(0, -11)])
+	var shield := Ink.Batch.new()
+	shield.origin = at
+	shield.scale = 1.0
+	if canvas == _dial:
+		canvas.draw_colored_polygon(Transform2D(0.0, at) * emblem, Ink.SHADE)
+	shield.stroke(emblem, Ink.ICE, 2.6)
+	if _display_tier in [1, 2, 3]:
+		# Keep I, II and III distinct even in a nine-pixel-wide shield.
+		# Solid strokes avoid losing these tiny numerals to font filtering.
+		var stroke := Vector2(2.5, 10.0) * shield.scale
+		for i in _display_tier:
+			var x := (i - (_display_tier - 1) * 0.5) * 4.5
+			var middle := at + Vector2(x, -1.0) * shield.scale
+			canvas.draw_rect(Rect2(middle - stroke * 0.5, stroke), Ink.ICE)
+	elif _display_tier in [4, 5]:
+		# Use the same solid strokes for IV and V at phone scale.
+		var unit: float = shield.scale
+		var origin := at
+		if _display_tier == 4:
+			canvas.draw_rect(Rect2(at + Vector2(-6, -6) * unit, Vector2(2.5, 10) * unit), Ink.ICE)
+			origin.x += 2.0 * unit
+		for side in [-1, 1]:
+			var arm := Vector2(side * 3.5, -6.0)
+			canvas.draw_line(origin + arm * unit, origin + Vector2.DOWN * 4.5 * unit, Ink.ICE, 2.6 * unit)
+	else:
+		Ink.caption(canvas, Ink.BODY, V2ArmorTiers.roman(_display_tier), at - Vector2.DOWN * 2, 12, Ink.ICE, 2)
+	shield.submit(canvas)
+
+
+func has_dial() -> bool:
+	return _field_mode and is_instance_valid(_dial)
+
+
+func _draw_plate_gain(meter: Control) -> void:
+	if not _field_mode or _armor_flash <= 0.0 or _gain_value <= 0:
+		return
+	_dial.gain(meter, _gain_value, _gain_start, _armor_fill.anchor_right,
+			clampf(_armor_flash * 3.0, 0.0, 1.0), _gauge_settings == null or _gauge_settings.flash_strength > 0.0)
 
 
 func _refresh_gauges() -> void:
@@ -388,7 +465,13 @@ func _refresh_gauges() -> void:
 			not _gauge_settings.impact_detail or _gauge_settings.flash_strength <= 0.0
 	)
 	_gauges[Meter.Kind.LIFE].sample(_health_fill.anchor_right, quiet)
-	_gauges[Meter.Kind.PLATE].sample(_armor_fill.anchor_right, quiet)
+	var plate: Control = _gauges[Meter.Kind.PLATE]
+	# Suppress the full-track pulse when only part of the plate refilled.
+	plate.sample(_armor_fill.anchor_right, quiet or _armor_fill.anchor_right > plate.ratio)
+	if _gain_value > 0:
+		_plate_overlay.queue_redraw()
+		if _armor_flash <= 0.0:
+			_gain_value = 0
 	_gauges[Meter.Kind.ROUTE].sample(_objective_fill.anchor_right, true)
 	if _secondary_track.visible:
 		_gauges[Meter.Kind.CAR].sample(_secondary_fill.anchor_right, quiet)
@@ -403,33 +486,54 @@ func set_field_mode(on: bool) -> void:
 		_streak_count = 0
 		_hide_streak()
 		_hit_marker.call(&"dismiss")
+	_last_armor = -1.0
+	_gain_value = 0
+	if _plate_overlay != null:
+		_plate_overlay.queue_redraw()
 	_field_mode = on
+	_field_radio = null
 	if on and _keeper == null:
-		_keeper = preload("res://game/greyline/dials/KeeperBar.tscn").instantiate()
+		_keeper = preload("res://game/hud/visor/Keeper.tscn").instantiate()
 		add_child(_keeper)
 		_keeper.visibility_changed.connect(_place_weapon_list)
 	if _keeper != null:
 		_keeper.set_field(on)
 	if on and _quest_tab == null:
 		# Last on HudLayer so touches on the objective reach it before free look.
-		_quest_tab = preload("res://game/seven/quest/QuestTab.tscn").instantiate()
+		_quest_tab = preload("res://game/hud/visor/LogTab.tscn").instantiate()
 		get_parent().add_child(_quest_tab)
 		_quest_tab.bind(self, _objective_zone)
 	if _quest_tab != null:
 		_quest_tab.set_field(on)
 	_field_blade = false
 	_tier_badge.set_field(on)
+	_tier_badge.visible = not on
+	_health_fill.get_parent().get_parent().get_node("BadgeGap").visible = not on
+	_last_heading = ""
+	_streak_label.set_anchors_preset(Control.PRESET_TOP_LEFT if on else Control.PRESET_CENTER_TOP)
+	_streak_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if on else HORIZONTAL_ALIGNMENT_CENTER
+	_streak_label.add_theme_constant_override("outline_size", 4 if on else 8)
+	if not on:
+		_streak_label.offset_left = -280.0
+		_streak_label.offset_right = 280.0
+		_streak_label.offset_top = 92.0
+		_streak_label.offset_bottom = 164.0
 	# Keep the exact value for shaping, layout and accessibility. Only the
 	# field readout prints the two counts in different sizes on one baseline.
 	_ammo_label.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING if on else TextServer.VC_CHARS_BEFORE_SHAPING
 	_ammo_label.visible_characters = 0 if on else -1
+	_ammo_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM if on else Control.PRESET_BOTTOM_RIGHT)
+	_ammo_box.grow_horizontal = Control.GROW_DIRECTION_BOTH if on else Control.GROW_DIRECTION_BEGIN
+	_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if on else HORIZONTAL_ALIGNMENT_RIGHT
+	_weapon_label.horizontal_alignment = _ammo_label.horizontal_alignment
 	_ammo_label.remove_theme_font_size_override("font_size")
 	_weapon_list.visible = not on
 	_weapon_zone.visible = not on
 	_mag_ticks = 0
 	_ammo_label.queue_redraw()
 	if on:
-		_ammo_box.add_theme_constant_override("separation", -9)
+		_ammo_box.add_theme_constant_override("separation", -6)
+		_ammo_label.add_theme_font_size_override("font_size", 35)
 		_objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	else:
 		_ammo_box.remove_theme_constant_override("separation")
@@ -437,18 +541,20 @@ func set_field_mode(on: bool) -> void:
 		_objective_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	for caption: Label in [_armor_label, _health_label, _weapon_label]:
 		if on:
-			caption.add_theme_font_size_override("font_size", 22 if caption == _weapon_label else 27)
+			caption.add_theme_font_size_override("font_size", 20 if caption == _weapon_label else (32 if caption == _health_label else 24))
 		else:
 			caption.remove_theme_font_size_override("font_size")
 	for label: Label in [_armor_label, _health_label]:
-		label.custom_minimum_size.x = 94.0 if on else 104.0
-		label.get_parent().add_theme_constant_override("separation", 6 if on else 10)
+		label.custom_minimum_size.x = 83.0 if on else 104.0
+		label.get_parent().add_theme_constant_override("separation", 0 if on else 10)
+		label.z_index = 1 if on else 0
 	for fill: ColorRect in [_armor_fill, _health_fill]:
 		var bar: Control = fill.get_parent()
 		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL if on else Control.SIZE_FILL
-		bar.custom_minimum_size = Vector2(140.0, 19.0 if fill == _armor_fill else 22.0) if on else Vector2(170, 12)
+		bar.custom_minimum_size = Vector2(1.0, 16.0 if fill == _armor_fill else 12.0) if on else Vector2(170, 12)
 	_fit_gauges(on)
-	_weapon_label.add_theme_color_override("font_color", FIELD_BRASS if on else MUTED_COLOR)
+	_vitals_box.vertical = not on
+	_weapon_label.add_theme_color_override("font_color", FIELD_ACCENT if on else MUTED_COLOR)
 	_ammo_label.add_theme_color_override("font_color", TEXT_COLOR)
 	_apply_layout()
 
@@ -458,23 +564,23 @@ func _apply_layout() -> void:
 		return
 	var compact := size.y < 520.0
 	var margin := 12.0 if compact else 18.0
-	# In the field the instruction fits between the two boxes. Sharing
-	# the bottom band leaves room above the armour for a full retreat.
+	# Field instructions sit above the centred magazine. The bottom band
+	# only needs to clear the reload track and the edge of the visor.
 	var band: float = 20.0 if compact or _field_mode else HINT_BAND
 	var vitals_w := 292.0 if compact else 312.0
 	var ammo_w := 274.0 if compact else 300.0
 	if _field_mode:
-		margin = 30.0 if compact else 33.0
-		vitals_w = 278.0 if compact else 293.0
-		ammo_w = 264.0 if compact else 280.0
+		margin = 28.0 if compact else 32.0
+		vitals_w = 230.0 if compact else 249.0
+		ammo_w = 252.0
 	_hint_label.visible = not compact and not _field_mode
 	_vitals_box.offset_left = margin
 	_vitals_box.offset_right = margin + vitals_w
-	_vitals_box.offset_top = -(band + VITALS_BAND)
+	_vitals_box.offset_top = -(band + (66.0 if _field_mode else VITALS_BAND))
 	_vitals_box.offset_bottom = -band
-	_ammo_box.offset_left = -(margin + ammo_w)
-	_ammo_box.offset_right = -margin
-	_ammo_box.offset_top = -(band + VITALS_BAND)
+	_ammo_box.offset_left = -ammo_w * 0.5 if _field_mode else -(margin + ammo_w)
+	_ammo_box.offset_right = ammo_w * 0.5 if _field_mode else -margin
+	_ammo_box.offset_top = -(band + (66.0 if _field_mode else VITALS_BAND))
 	_ammo_box.offset_bottom = -band
 	var weapon_w := clampf(_weapon_list.get_combined_minimum_size().x, 190.0, ammo_w + 100.0)
 	_weapon_list.offset_left = -(margin + weapon_w)
@@ -487,15 +593,30 @@ func _apply_layout() -> void:
 	_objective_box.offset_bottom = 16.0
 	if _field_mode:
 		# Reserve mirrored notice margins before wrapping long objective translations.
-		var half: float = clampf(size.x * 0.5 - 324.0 - maxf(_field_insets.x, _field_insets.z), 176.0, 270.0)
+		var half: float = clampf(size.x * 0.5 - 235.0 - maxf(_field_insets.x, _field_insets.z), 176.0, 350.0)
+		var px := 20 if half < 260.0 else 22
+		var line := Ink.BODY.get_string_size(_objective_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
+		# Keep the label and log target close to their ink instead of capturing
+		# the entire top band. Never truncate a longer quest translation.
+		half = minf(half, maxf(188.0, ceilf((line.x + QUEST_MARK_GUTTER + QUEST_LOG_GUTTER + 28.0) * 0.5)))
 		_objective_box.offset_left = -half + QUEST_MARK_GUTTER
 		_objective_box.offset_right = half - QUEST_LOG_GUTTER
-		_objective_label.add_theme_font_size_override("font_size", 22 if half < 260.0 else 24)
+		_objective_label.add_theme_font_size_override("font_size", px)
 		_objective_box.position.y += _field_insets.y
-		_ammo_box.position.x -= _field_insets.z
 		_vitals_box.position.x += _field_insets.x
 		_ammo_box.position.y -= _field_insets.w
 		_vitals_box.position.y -= _field_insets.w
+	if _field_mode:
+		_place_dial()
+
+
+func _place_dial() -> void:
+	if not has_dial():
+		return
+	_field_touch = get_node(^"../Hud").is_touch_mode()
+	_dial.place(_field_insets, _field_touch)
+	_streak_label.position = _vitals_box.position + Vector2(_vitals_box.size.x + 8.0, -15.0)
+	_streak_label.size = Vector2(236.0, 34.0)
 	_place_weapon_list()
 
 
@@ -550,6 +671,10 @@ func _fill(track: ColorRect, color: Color) -> ColorRect:
 
 
 func bind(new_player: FpsPlayer, new_objective: ObjectiveState) -> void:
+	_last_armor = -1.0
+	_gain_value = 0
+	if _plate_overlay != null:
+		_plate_overlay.queue_redraw()
 	player = new_player
 	objective = new_objective
 	if _keeper != null:
@@ -606,8 +731,8 @@ func show_streak(count: int) -> void:
 	_streak_tween = create_tween()
 	# The callout keeps its 2 s fade while hit-stop/slow motion runs.
 	_streak_tween.set_ignore_time_scale(true)
-	_streak_tween.tween_interval(0.45)
-	_streak_tween.tween_property(_streak_label, "modulate:a", 0.0, 1.55)
+	_streak_tween.tween_interval(0.26 if _field_mode else 0.45)
+	_streak_tween.tween_property(_streak_label, "modulate:a", 0.0, 0.70 if _field_mode else 1.55)
 	_streak_tween.tween_callback(_hide_streak)
 
 
@@ -652,10 +777,18 @@ func _process(delta: float) -> void:
 	var armor_max := maxf(player.max_armor, 1.0)
 	if _last_armor >= 0.0 and player.armor > _last_armor + 0.01:
 		_armor_flash = 0.5
+		_gain_start = _last_armor / armor_max
+		_gain_value = floori(player.armor - _last_armor)
+	elif _field_mode and player.armor < _last_armor:
+		_armor_flash = 0.0
 	_last_armor = player.armor
+	if _field_mode and _display_tier != player.armor_tier:
+		_display_tier = player.armor_tier
+		_dial.queue_redraw()
+		_ammo_label.queue_redraw()
 	var armour: String = i18n.text("v2.hud.armor_value", "Armour {value}", {"value": ceili(player.armor)})
 	_armor_label.text = str(ceili(player.armor)) if _field_mode else armour
-	_armor_label.accessibility_name = armour
+	_armor_label.accessibility_name = armour + " " + V2ArmorTiers.roman(_display_tier) if _field_mode else armour
 	_armor_fill.anchor_right = clampf(player.armor / armor_max, 0.0, 1.0)
 	_armor_fill.color = ARMOR_COLOR.lerp(Color.WHITE, _armor_flash / 0.5)
 	var health_max := maxf(player.balance.max_health, 1.0)
@@ -673,9 +806,9 @@ func _process(delta: float) -> void:
 			_field_blade = blade
 			_ammo_label.visible_characters = -1 if blade else 0
 			if blade:
-				_ammo_label.add_theme_font_size_override("font_size", 30)
+				_ammo_label.add_theme_font_size_override("font_size", 21)
 			else:
-				_ammo_label.remove_theme_font_size_override("font_size")
+				_ammo_label.add_theme_font_size_override("font_size", 35)
 		_ammo_label.text = i18n.text("field.armor_on_kill", "Armour on kill", {}) if blade else "%d / %d" % [mag, reserve]
 		var reload_text := i18n.text("v2.hud.reloading", " · reloading", {}) if weapons.reloading else ""
 		# D-39: the held weapon's own name (melee weapons show their name; ammo stays on the gun).
@@ -683,15 +816,26 @@ func _process(delta: float) -> void:
 		var caption: String
 		if _field_mode:
 			caption = field_caption(shown, weapons.reloading)
+			reload_text = ""
+			if not blade and mag == 0 and reserve == 0 and not weapons.reloading:
+				caption += " · " + i18n.text("touch.swap", "Swap", {})
 			_update_field_magazine(weapons, shown, mag, reserve)
 		else:
 			caption = weapon_name(shown)
 		_weapon_label.text = caption + reload_text
+	if has_dial():
+		if _field_touch != get_node(^"../Hud").is_touch_mode():
+			_place_dial()
+		_dial.update_alarm(_health_fill.anchor_right <= 0.30)
+		_instruments.sample(player, _field_touch, _field_insets)
 	if not _field_mode:
 		_refresh_weapon_list(weapons)
 	_place_weapon_list()
 	if objective != null:
 		_objective_label.text = objective.text
+		if _field_mode and _last_heading != objective.text:
+			_last_heading = objective.text
+			_apply_layout()
 		var progress: float = objective.progress
 		_objective_track.visible = progress >= 0.0
 		_objective_fill.anchor_right = clampf(progress, 0.0, 1.0)
@@ -711,18 +855,18 @@ func _update_field_magazine(weapons: WeaponSystem, shown: WeaponData, rounds: in
 	var ticks: int = mini(capacity, 8) if shown.kind == WeaponData.Kind.FIREARM else 0
 	var live: float = clampf(float(rounds * ticks) / capacity, 0.0, float(ticks))
 	var fill: int = ceili(live)
-	var tint: Color = FIELD_ALERT if rounds * 4 <= shown.magazine_size else FIELD_BRASS
+	var tint: Color = FIELD_ALERT if rounds * 4 <= shown.magazine_size else FIELD_ACCENT
 	if weapons.reloading:
 		ticks = -1
 		fill = clampi(roundi(100.0 * (1.0 - weapons.reload_left / maxf(0.01, weapons._reload_total))), 0, 100)
 		tint = ARMOR_COLOR
 	elif ticks == 0:
-		tint = FIELD_BRASS
+		tint = FIELD_ACCENT
 	if _mag_ticks == ticks and _mag_fill == fill and _mag_tint == tint and _mag_rounds == rounds \
 			and _mag_reserve == reserve and is_equal_approx(_mag_live, live):
 		return
 	if (_mag_ticks < 0) != (ticks < 0):
-		_weapon_label.add_theme_color_override("font_color", ARMOR_COLOR if weapons.reloading else FIELD_BRASS)
+		_weapon_label.add_theme_color_override("font_color", ARMOR_COLOR if weapons.reloading else FIELD_ACCENT)
 	_mag_rounds = rounds
 	_mag_reserve = reserve
 	_mag_live = live
@@ -735,19 +879,20 @@ func _update_field_magazine(weapons: WeaponSystem, shown: WeaponData, rounds: in
 func _draw_rounds(font: Font, px: int) -> float:
 	var count: String = str(_mag_rounds)
 	var tail: String = "/ " + str(_mag_reserve)
-	var hero: int = roundi(1.10 * px)
-	var small: int = roundi(0.80 * px)
-	var stock_width: float = font.get_string_size(tail, HORIZONTAL_ALIGNMENT_LEFT, -1, small).x
+	var hero: int = roundi(1.25 * px)
+	var small: int = roundi(0.69 * px)
 	var live_width: float = font.get_string_size(count, HORIZONTAL_ALIGNMENT_LEFT, -1, hero).x
 	var baseline: float = _ammo_label.size.y * 0.5 + hero * 0.36
-	var stock := Vector2(_ammo_label.size.x - stock_width, baseline)
-	var live := stock - Vector2(live_width + 9.0, 0.0)
+	var mid := _ammo_label.size.x * 0.5
+	var live := Vector2(mid - live_width * 0.5, baseline)
+	var stock := Vector2(mid + maxf(34.0, live_width * 0.5 + 9.0), baseline)
 	var screen: Transform2D = _ammo_label.get_viewport_transform() * _ammo_label.get_global_transform()
 	stock = screen.affine_inverse() * (screen * stock).round()
 	live = screen.affine_inverse() * (screen * live).round()
-	var color: Color = FIELD_ALERT if _mag_tint == FIELD_ALERT else TEXT_COLOR
+	var color: Color = FIELD_ALERT if _mag_tint == FIELD_ALERT else Ink.LIGHT
 	var edge: Color = _ammo_label.get_theme_color("font_outline_color")
-	_ammo_label.draw_string_outline(font, live, count, HORIZONTAL_ALIGNMENT_LEFT, -1, hero, 4, edge)
+	_ammo_label.draw_string_outline(font, live, count, HORIZONTAL_ALIGNMENT_LEFT, -1, hero, 8, Color(_mag_tint, 0.17))
+	_ammo_label.draw_string_outline(font, live, count, HORIZONTAL_ALIGNMENT_LEFT, -1, hero, 2, edge)
 	_ammo_label.draw_string_outline(font, stock, tail, HORIZONTAL_ALIGNMENT_LEFT, -1, small, 3, edge)
 	_ammo_label.draw_string(font, live, count, HORIZONTAL_ALIGNMENT_LEFT, -1, hero, color)
 	_ammo_label.draw_string(font, stock, tail, HORIZONTAL_ALIGNMENT_LEFT, -1, small, FIELD_RESERVE)
@@ -757,39 +902,38 @@ func _draw_rounds(font: Font, px: int) -> float:
 func _draw_field_magazine() -> void:
 	if not _field_mode:
 		return
-	var font: Font = _ammo_label.get_theme_font("font")
+	var font: Font = Ink.BODY if _field_blade else Ink.FIGURES
 	var px: int = _ammo_label.get_theme_font_size("font_size")
 	if _field_blade:
 		# The same crest marks the armour restored on a kill. Reserve its
 		# actual width plus the gap, including the longer English line.
 		var occupied: float = font.get_string_size(_ammo_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
 		if _ammo_label.size.x - occupied >= 48.0:
-			_vital_crest(_ammo_label, 0)
+			_draw_shield(_ammo_label, Vector2((_ammo_label.size.x - occupied) * 0.5 - 17.0, roundf(_ammo_label.size.y * 0.5)))
 		return
 	if _mag_ticks == 0:
 		return
-	var width: float = minf(96.0, _draw_rounds(font, px) - 24.0)
+	var width: float = minf(78.0, _draw_rounds(font, px) - 26.0)
 	if width < 48.0:
 		return
 	var y: float = roundf(_ammo_label.size.y * 0.53)
 	if _mag_ticks < 0:
-		var track := Rect2(3, y - 4, width, 8)
-		_ammo_label.draw_rect(track, Color(_mag_tint, 0.22))
-		track.size.x *= _mag_fill * 0.01
-		_ammo_label.draw_rect(track, _mag_tint)
+		# ReloadRing owns the single progress line beneath these counters.
 		return
+	var marks := Ink.Batch.new()
 	var stride: float = minf(18.0, width / _mag_ticks)
 	for i in _mag_ticks:
-		var x: float = 4.0 + stride * (i + 0.5)
-		var foot := Vector2(x - 2, y + 10)
-		var tip := Vector2(x + 2, y - 10)
+		var x: float = _ammo_label.size.x * 0.5 - 39.0 - stride * (_mag_ticks - i - 0.5)
+		var foot := Vector2(x - 2, y + 8)
+		var tip := Vector2(x + 2, y - 8)
 		# Drain the last cell from its tip. The 24-round rifle loses one
 		# third of a mark per shot, while a five-round rifle loses one mark.
 		var fraction: float = clampf(_mag_live - i, 0.0, 1.0)
 		if fraction < 1.0:
-			_ammo_label.draw_line(foot, tip, Color(_mag_tint, 0.22), stride * 0.62, true)
-		if i < _mag_fill:
-			_ammo_label.draw_line(foot, foot.lerp(tip, fraction), _mag_tint, stride * 0.62, true)
+			marks.rail(foot, tip, Color(_mag_tint, 0.30), stride * 0.62)
+		if i < _mag_fill and fraction > 0.0:
+			marks.rail(foot, foot.lerp(tip, fraction), _mag_tint, stride * 0.62)
+	marks.submit(_ammo_label)
 
 
 func armor_text() -> String:
@@ -995,29 +1139,23 @@ func _place_weapon_list() -> void:
 	if not is_equal_approx(_weapon_list.offset_bottom, bottom) or not is_equal_approx(_weapon_list.offset_top, bottom - wanted):
 		_weapon_list.offset_bottom = bottom
 		_weapon_list.offset_top = bottom - wanted
-	_fit_zone(_objective_zone, _objective_box, 10.0)
-	# The header grows with secondary bars, translation and screen cutouts.
-	# Keep a live streak clear, and return to the normal anchor when it shrinks.
-	if _streak_label != null:
-		var line_top: float = 92.0
-		if _field_mode and _objective_zone.visible:
-			line_top = maxf(line_top, _objective_zone.get_rect().end.y + 6.0)
-			if _keeper != null and _keeper.visible:
-				_keeper.place_below(_objective_zone.get_rect().end.y)
-				line_top = maxf(line_top, _keeper.get_rect().end.y + 6.0)
-		if _field_mode:
-			var streak_size: int = 23 if _keeper != null and _keeper.visible else 31
-			if _streak_label.get_theme_font_size(&"font_size") != streak_size:
-				_streak_label.add_theme_font_size_override(&"font_size", streak_size)
-		if not is_equal_approx(line_top, _streak_label.offset_top):
-			_streak_label.offset_top = line_top
-			_streak_label.offset_bottom = line_top + 72.0
-	_fit_zone(_vitals_zone, _vitals_box, 8.0)
+	_fit_zone(_objective_zone, _objective_box, 8.0 if _field_mode else 10.0)
+	if _field_mode and _keeper != null and _keeper.visible:
+		# Match the radio's actual wrapped height, including a safe-area change.
+		var header_end := _objective_zone.get_rect().end.y
+		if not is_instance_valid(_field_radio):
+			var level: Node = get_node(^"../..").get(&"level")
+			if level != null:
+				_field_radio = level.get_node_or_null(^"Orders/HudLayer/Transmission") as Label
+		if is_instance_valid(_field_radio) and _field_radio.is_visible_in_tree():
+			header_end = maxf(header_end, _field_radio.get_global_rect().end.y)
+		_keeper.place_below(header_end)
+	_fit_zone(_vitals_zone, _vitals_box, 3.0 if has_dial() else 8.0)
 	_fit_zone(_ammo_zone, _ammo_box, 8.0)
 	_fit_zone(_weapon_zone, _weapon_list, 6.0)
 
 
-## Wrap a zone glass around the measured rect of its content (containers may grow past the anchors).
+## Keep nonvisual reservations in sync with measured, possibly wrapped text.
 func _fit_zone(zone: Panel, content: Control, pad: float) -> void:
 	if zone == null or content == null:
 		return
@@ -1030,6 +1168,8 @@ func _fit_zone(zone: Panel, content: Control, pad: float) -> void:
 
 ## Local field overlay follows the measured tracks across all safe areas.
 func vital_track(plate: bool) -> Rect2:
+	if has_dial() and _dial.is_visible_in_tree():
+		return _dial.readout(plate)
 	var fill: ColorRect = _armor_fill if plate else _health_fill
 	if not is_instance_valid(fill) or not fill.is_visible_in_tree():
 		return Rect2()
@@ -1048,9 +1188,9 @@ func region_rect(id: StringName) -> Rect2:
 		&"health":
 			node = _health_fill.get_parent().get_parent() as Control if _health_fill != null else null
 		&"vitals":
-			node = get_node_or_null("Vitals") as Control
+			node = _vitals_box
 		&"ammo":
-			node = get_node_or_null("Ammo") as Control
+			node = _ammo_box
 		&"objective":
 			node = get_node_or_null("ObjectiveBox") as Control
 		&"controls":

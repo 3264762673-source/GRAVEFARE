@@ -6,6 +6,12 @@ const PressSkin = preload("res://game/greyline/dials/press_skin.gd")
 const UiKit = preload("res://ui/ui_kit.gd")
 const GreyLine = preload("res://game/greyline/through/grey_line.gd")
 
+const Story = preload("res://game/induction/last_train_story.gd")
+const MailRun = preload("res://game/greyline/through/mail_run.gd")
+# The result already belongs to the player. A fast exit must not bury a
+# passenger's last reply or make anyone wait for a second, timed screen.
+const REPLIES := {1: [12, "correction"], 2: [24, "late"], 3: [33, "below", "river"], 4: [43, "wake"]}
+
 @export var storm: Texture2D
 @export var dawn: Texture2D
 @export_range(0.0, 1.0) var winding_seconds: float = 0.36
@@ -54,6 +60,20 @@ func _fit_ticket() -> void:
 	_ticket.scale = Vector2.ONE * clampf(available / _ticket.size.x, .01, 1.0)
 
 
+func _transcript(chapter: int) -> void:
+	%LastCall.visible = REPLIES.has(chapter)
+	if not %LastCall.visible:
+		%LastCall.text = ""
+		return
+	var exchange: Array = REPLIES[chapter]
+	var parts: Array = Story.new().sequences[exchange[0]] if chapter <= 2 else MailRun.new().sequences[exchange[0]]
+	var heard := PackedStringArray()
+	for part: Story.Beat in parts:
+		if part.id in exchange:
+			heard.append(Story.transcript(part))
+	%LastCall.text = "\n".join(heard)
+
+
 func present(stats: Dictionary, elapsed: String, extras: PackedStringArray) -> void:
 	var chapter: int = maxi(1, GreyLine.IDS.find(stats.get("mission_id", &"")) + 1)
 	var terminus: bool = chapter == GreyLine.IDS.size()
@@ -70,8 +90,9 @@ func present(stats: Dictionary, elapsed: String, extras: PackedStringArray) -> v
 	retry.focus_neighbor_left = NodePath() if terminus else retry.get_path_to(forward)
 	%Mission.text = GreyLine.badge(chapter)
 	%Progress.text = i18n.text("station.count", "{stop} / {total}", {"stop": chapter, "total": GreyLine.IDS.size()})
-	var titles: Array[String] = ["Evacuated", "Window Seat", "Mail Delivered", "Voices Recovered", "All Aboard"]
+	var titles: Array[String] = ["Train clear of Lowbank", "Detour via South Yard", "Dispatch power restored", "Eastgate clearance secured", "All 48 aboard"]
 	%Title.text = i18n.text("through.win.%d" % chapter, titles[chapter - 1], {})
+	_transcript(chapter)
 	_fit_heading()
 	fill_scores(%Stats, stats, elapsed)
 	%Extras.text = " · ".join(extras)
@@ -154,6 +175,8 @@ func _wind_to(progress: float) -> void:
 
 func report_text() -> String:
 	var parts: PackedStringArray = [%Mission.text, %Title.text]
+	if %LastCall.visible:
+		parts.append(%LastCall.text)
 	for cell: Control in %Stats.get_children():
 		parts.append("%s %s" % [cell.get_node("Caption").text, cell.get_node("Value").text])
 	if %Extras.visible:

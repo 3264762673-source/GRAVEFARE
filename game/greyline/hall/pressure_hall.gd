@@ -260,3 +260,34 @@ func _refresh_view() -> void:
 func _skin(instance: MeshInstance3D) -> void:
 	_source_materials[instance] = instance.material_override
 	instance.material_override = cladding
+
+
+# The two faces are in one baked Tracks surface. Project just the luminous
+# area of each live board, not that mesh's hall-sized bounds. Match the
+# landing centres and yaw in tools/field/hall_routes.py (tracks).
+func reserve_signs(eye: Camera3D, blocks: Array[Rect2]) -> void:
+	if not $Tracks.visible or eye.global_position.z < 41.0:
+		return
+	for index in 2:
+		if _last_pair[index] >= 0.999:
+			continue
+		var center := Vector3(23.21 if index == 0 else 16.49, 4.906, 40.41)
+		var yaw := -0.39 if index == 0 else 0.409
+		var face := Vector3.BACK.rotated(Vector3.UP, yaw)
+		if face.dot(eye.global_position - center) < 1.3:
+			continue
+		var width := Vector3.RIGHT.rotated(Vector3.UP, yaw) * 1.09
+		var height := Vector3.UP * 0.46
+		center += face * 0.18
+		var first := center - width - height
+		if eye.is_position_behind(first):
+			continue
+		var bounds := Rect2(eye.unproject_position(first), Vector2.ZERO)
+		for corner: Vector3 in [center + width - height,
+				center + width + height, center - width + height]:
+			if eye.is_position_behind(corner):
+				bounds = Rect2()
+				break
+			bounds = bounds.expand(eye.unproject_position(corner))
+		if bounds.has_area() and bounds.intersects(get_viewport().get_visible_rect()):
+			blocks.append(bounds.grow(6.0))

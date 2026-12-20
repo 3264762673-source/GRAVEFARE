@@ -57,7 +57,8 @@ func _run() -> void:
 	if report.name != &"FieldEpilogue":
 		u.finish("FIELD_EPILOGUE_RESULT")
 		return
-	u.check(report.get_node("%Title").text == ("Evacuated" if en else "撤离成功"), "translated outcome")
+	u.check(report.get_node("%Title").text == ("Train clear of Lowbank" if en else "末班车驶出低岸站"), "translated outcome")
+	u.check(report.get_node("%LastCall").text.contains("Forty-eight" if en else "四十八"), "Ellie counts Seven before he boards")
 	u.check(report.get_node("%Progress").text == "1 / 5", "five stops on the line")
 	var report_text: String = menus.v2_end_text()
 	u.check(not report_text.contains("54") and not report_text.contains("Seed"), "no run seed on field report")
@@ -121,6 +122,8 @@ func _run() -> void:
 			await process_frame
 		u.check(report.get_node("Passenger").modulate.a >= 0.99, "arrival fully lit")
 		var chapter: int = stop_index + 2
+		var last: Label = report.get_node("%LastCall")
+		u.check(last.visible and last.text.count("\n") == (1 if chapter == 3 else 0), "one complete radio exchange %d" % chapter)
 		u.check(report.get_node("%Progress").text == "%d / 5" % chapter, "current stop")
 		u.check(menus.v2_end_button(&"next").is_visible_in_tree(), "forward action before the terminus")
 		u.check(stamp.get_shader_parameter(&"seven_aboard") == false, "unpunched intermediate ticket")
@@ -129,6 +132,7 @@ func _run() -> void:
 	finished["mission_id"] = &"field_dawn"
 	menus.show_v2_end(true, finished, &"")
 	u.check(report.get_node("%Progress").text == "5 / 5", "last stop")
+	u.check(not report.get_node("%LastCall").visible and report.get_node("%LastCall").text.is_empty(), "last seat stands alone")
 	u.check(not menus.v2_end_button(&"next").visible, "no sixth stop")
 	u.check(stamp.get_shader_parameter(&"seven_aboard") == true, "First Light counts Seven before the punch")
 	u.check(is_zero_approx(float(stamp.get_shader_parameter(&"impression"))), "fresh final ticket")
@@ -189,6 +193,10 @@ func _layout(report: Control, viewport: Vector2i, suffix: String = "") -> void:
 	var tag: String = "%dx%d%s" % [viewport.x, viewport.y, suffix]
 	u.check(safe.encloses(sheet.get_global_rect()), tag + " sheet inside safe area")
 	u.check(heading.get_combined_minimum_size().x <= sheet.size.x, tag + " full title")
+	var call_label: Label = report.get_node("%LastCall")
+	if call_label.visible:
+		u.check(sheet.get_global_rect().grow(1.0).encloses(call_label.get_global_rect()), tag + " reply fits")
+		u.check(call_label.get_visible_line_count() == call_label.get_line_count(), tag + " all replies readable")
 	var ticket: ColorRect = report.get_node("%Ticket")
 	var gap: float = heading.size.x - heading.get_combined_minimum_size().x - ticket.size.x * ticket.scale.x
 	u.check(ticket.is_visible_in_tree() and gap >= 11.9, tag + " ticket clears title")
@@ -211,7 +219,8 @@ func _layout(report: Control, viewport: Vector2i, suffix: String = "") -> void:
 		captions_fit = captions_fit and cell.get_combined_minimum_size().x <= cell.size.x
 	u.check(captions_fit, tag + " scores fit")
 	u.data[tag] = {"area": str(area), "report": str(sheet.get_global_rect()), "target_px": target}
-	await u.screenshot(tag)
+	if DisplayServer.get_name() != "headless" and viewport in [Vector2i(844, 390), Vector2i(640, 360)]:
+		await u.screenshot(tag)
 
 
 func _tap(button: Button) -> void:

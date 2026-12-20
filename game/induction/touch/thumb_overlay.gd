@@ -2,6 +2,7 @@ extends Control
 ## In play this node draws only the temporary cancel target. The diagnostic
 ## rings explicitly show actual contacts rather than inferred button state.
 
+const Ink = preload("res://game/hud/visor/visor_ink.gd")
 const Grip := preload("res://game/induction/touch/grip.gd")
 const GUIDE := Color("a4e9ff")
 const WARNING := Color("ff9274")
@@ -54,19 +55,11 @@ func _draw() -> void:
 			draw_line(center - diagonal, center + diagonal, WARNING, 4.0, true)
 	var at: Vector2 = layout.cancel_center
 	var r: float = layout.cancel_radius
-	var pen: Color = Color.WHITE if cancelled else WARNING
-	var fill: Color = Color("9e342a") if cancelled else Color("1f1719eb")
-	draw_circle(at, r, fill)
-	draw_arc(at, r, 0, TAU, 54, pen, 3.0, true)
+	var pen := WARNING if cancelled else Ink.LIGHT
+	var lines := Ink.Batch.new()
+	lines.arc(at, r - 3.0, 0, TAU, pen, 3.0)
 	for side: int in [-1, 1]:
-		var ray := Vector2(16, 16 * side)
-		draw_line(at - ray + Vector2.UP * 11, at + ray + Vector2.UP * 11, pen, 4.0, true)
-	draw_string(
-			get_theme_font("font", "Label"),
-			at + Vector2(-r, 34),
-			i18n.text("field.grip.cancel", "Cancel", {}),
-			HORIZONTAL_ALIGNMENT_CENTER,
-			r * 2,
-			21,
-			pen
-	)
+		var ray := Vector2(14, 14 * side)
+		lines.rail(at - ray + Vector2.UP * 11, at + ray + Vector2.UP * 11, pen, 4.0)
+	lines.submit(self)
+	Ink.caption(self, Ink.BODY, i18n.text("field.grip.cancel", "Cancel", {}), at + Vector2.DOWN * 22, 20, pen)

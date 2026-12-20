@@ -11,7 +11,8 @@ extends Control
 signal field_interrupted
 
 const UiKit = preload("res://ui/ui_kit.gd")
-const FieldPlates = preload("res://game/greyline/dials/press_skin.gd")
+const Ink = preload("res://game/hud/visor/visor_ink.gd")
+const Waypoint = preload("res://game/hud/visor/waypoint.gd")
 const FieldBearing = preload("res://game/induction/field_bearing.gd")
 const RouteTag = preload("res://game/greyline/wayfinding/route_tag.gd")
 
@@ -111,6 +112,7 @@ var _was_on_floor: bool = true
 
 
 func _ready() -> void:
+	$Crosshair.draw.connect(_draw_field_reticle)
 	theme = UiKit.theme()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	focus_behavior_recursive = Control.FOCUS_BEHAVIOR_DISABLED
@@ -135,6 +137,7 @@ func _ready() -> void:
 	CombatEvents.player_healed.connect(_on_player_healed)
 	CombatEvents.player_landed.connect(_on_player_landed)
 	CombatEvents.enemy_killed.connect(_on_enemy_killed)
+	CombatEvents.hit_landed.connect(_observe_melee)
 	CombatEvents.execution_started.connect(_on_execution_started)
 	CombatEvents.execution_finished.connect(_on_execution_finished)
 	CombatEvents.secret_found.connect(_on_secret_found)
@@ -407,7 +410,9 @@ var field_mode: bool = false:
 		if is_node_ready():
 			_apply_v2_hidden()
 			%BehindCue.set_field_mode(enabled)
+			_style_notice_card()
 			notice_card.call(&"set_field", enabled)
+			$Crosshair.queue_redraw()
 			_style_field_prompt()
 			_style_reload_ring()
 var _field_ticket := RouteTag.new()
@@ -415,11 +420,9 @@ var _field_actions: Rect2
 var _field_stick: Rect2
 var _field_safe: Vector4
 var _field_pad: Control
-var _field_prompt_box: StyleBoxTexture
-var _field_finish_box: StyleBoxTexture
-var _field_execute_plate: bool = false
 var _field_execute_seen: bool = false
-var _field_lift_offer: int = 0
+var _melee_taught := false
+var _melee_hint_until := 0
 var _field_confirmable: int = 0
 var _field_execute_folded: bool = false
 var _classic_prompt: Rect2
@@ -613,6 +616,10 @@ func _style_readout_bar() -> void:
 
 
 func _style_notice_card() -> void:
+	if field_mode:
+		notice_card.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		notice_card.get_node("Body/IconBox").add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		return
 	var style := UiKit.surface("surface", 10.0, 0.0)
 	style.face_top = Color("#0a171ceb")
 	style.face_bottom = Color("#050d11f2")
@@ -872,6 +879,8 @@ func _on_notice(key: StringName, text: String) -> void:
 		if topic.begins_with("d54.m3.") or topic.begins_with("d54.m4.") or topic.begins_with("d54.m5."):
 			if not topic.ends_with(".checkpoint"):
 				return
+		if key == &"hint.close_kill":
+			return
 		if key in [&"yard.down", &"dawn.hold_hint"]:
 			# The cart and rear deck have a live objective with a progress bar.
 			return
@@ -1006,7 +1015,7 @@ func current_notice() -> String:
 func _on_level_started(_id: StringName, _chapter: int) -> void:
 	_interrupt_field()
 	_field_execute_seen = false
-	_field_lift_offer = 0
+	_melee_hint_until = 0
 	_field_execute_folded = false
 	_overclock_on = false
 	portrait_rules = PortraitState.new()
@@ -1151,10 +1160,23 @@ func _read_camera_strength() -> float:
 	return float(value) if value != null else 1.0
 
 
+## The live tint and spread still come from the weapon ray. Underlay just
+## the four existing leaves, so a bright sky never erases the sight.
+func _draw_field_reticle() -> void:
+	if not field_mode:
+		return
+	var sight: Control = $Crosshair
+	for part in sight.get_children():
+		if part is ColorRect:
+			sight.draw_rect(part.get_rect().grow(1.0), Ink.SHADE)
+	sight.draw_circle(Vector2.ZERO, 2.2, Ink.INK, true, -1.0, true)
+	sight.draw_circle(Vector2.ZERO, 1.3, Color.WHITE, true, -1.0, true)
+
+
 func _style_reload_ring() -> void:
+	reload_ring.ammo_row = get_node_or_null(^"../V2Hud/Ammo/AmmoText") if field_mode else null
 	reload_ring.call(&"set_accent", FIELD_CYAN if field_mode else _reload_accent)
-	var width: float = 2.8 if _mobile_view else 2.2
-	reload_ring.set(&"line_width", width * 1.55 if field_mode else width)
+	reload_ring.set(&"line_width", 2.8 if _mobile_view else 2.2)
 
 
 ## Preserve the campaign label's anchors and typography. LabelSettings takes
@@ -1168,32 +1190,22 @@ func _style_field_prompt() -> void:
 		prompt_label.size = _classic_prompt.size
 		prompt_label.position = size * 0.5 + _classic_prompt.position
 		_field_pad = null
-		_field_prompt_box = null
-		_field_finish_box = null
-		_field_execute_plate = false
 		return
 	_field_pad = get_node_or_null(^"../TouchControls") as Control
 	_classic_prompt = Rect2(prompt_label.position - size * 0.5, prompt_label.size)
 	var settings := LabelSettings.new()
-	settings.font = preload("res://game/greyline/dials/Engraved.tres")
-	settings.font_size = 24
-	settings.font_color = Color("fff8e7")
-	settings.outline_size = 3
-	settings.outline_color = Color("0e141a")
+	settings.font = Ink.BODY
+	settings.font_size = 22
+	settings.font_color = Ink.ICE
+	settings.outline_size = 5
+	settings.outline_color = Ink.SHADE
 	prompt_label.label_settings = settings
-	_field_prompt_box = FieldPlates.face(1)
-	_field_finish_box = FieldPlates.face(3)
-	prompt_label.add_theme_stylebox_override(&"normal", _field_prompt_box)
+	prompt_label.add_theme_stylebox_override(&"normal", StyleBoxEmpty.new())
 
 
-## The old prompt sat on top of the reload ring and was lost against the
-## enemy. Reserve the next line below the ring, plus room for the use button.
+## Keep the interaction below the reticle and clear of the use button.
 func _place_field_prompt(execute: bool) -> void:
-	if execute != _field_execute_plate:
-		_field_execute_plate = execute
-		prompt_label.add_theme_stylebox_override(
-				&"normal", _field_finish_box if execute else _field_prompt_box
-		)
+	prompt_label.label_settings.font_color = Ink.AMBER if execute else Ink.ICE
 	var extent: Vector2 = prompt_label.get_combined_minimum_size()
 	var at: Vector2 = size * 0.5 + Vector2(0, 106) - extent * 0.5
 	if _touch_mode and _field_pad != null:
@@ -1205,12 +1217,12 @@ func _place_field_prompt(execute: bool) -> void:
 
 
 ## A completed touch action earns the smaller display for this chapter.
-## The first offer and any offer that needed a lift keep both instructions.
+## Keep both instructions for the first offer.
 ## Never depend on a hidden or deliberately faded custom control.
 func _can_fold_execute() -> bool:
-	if not _field_execute_seen or _field_lift_offer != 0 or _field_pad == null:
+	if not _field_execute_seen or _field_pad == null:
 		return false
-	var primary: Button = _field_pad.button(&"fire")
+	var primary: Button = _field_pad.button(&"melee")
 	return (
 			player.input_owner == &"touch" and primary.is_visible_in_tree()
 			and not primary.disabled and not primary.is_dimmed()
@@ -1223,7 +1235,7 @@ func field_execute_folded() -> bool:
 
 
 ## The prompt samples the real target once, before V2Hud draws the stamps.
-## A finger carried over from a shot must lift before it can confirm.
+## Only the melee action can confirm the highlighted target.
 func can_confirm_finisher(subject: Node3D) -> bool:
 	return (
 			field_mode and _field_confirmable != 0 and is_instance_valid(subject)
@@ -1253,6 +1265,21 @@ func _interaction_taught(target: Node) -> bool:
 	)
 
 
+func _observe_melee(info: HitInfo) -> void:
+	if field_mode and info != null and info.attacker == player and info.is_melee and info.damage > 0.0:
+		_melee_taught = true
+
+
+func _melee_key() -> String:
+	for event in InputMap.action_get_events(&"melee"):
+		if event is InputEventKey:
+			var key: Key = event.keycode if event.keycode else event.physical_keycode
+			return OS.get_keycode_string(key)
+		if event is InputEventMouseButton:
+			return event.as_text()
+	return ""
+
+
 func _update_prompt() -> void:
 	_field_confirmable = 0
 	var text := ""
@@ -1263,17 +1290,9 @@ func _update_prompt() -> void:
 			offer = player.weapons.fire_execution_target()
 		if offer != null:
 			execute = true
-			if offer.get_instance_id() != _field_lift_offer:
-				_field_lift_offer = 0
-			if not _touch_mode:
-				_field_confirmable = offer.get_instance_id()
-				text = i18n.text("field.execute_key", "[LMB] Execute", {})
-			elif _field_pad != null and _field_pad.call(&"execution_needs_lift"):
-				_field_lift_offer = offer.get_instance_id()
-				text = i18n.text("field.execute_lift", "Lift and tap Execute", {})
-			else:
-				_field_confirmable = offer.get_instance_id()
-				text = i18n.text("field.execute", "Tap Execute", {})
+			_field_confirmable = offer.get_instance_id()
+			text = i18n.text("field.execute", "Tap Melee to finish", {}) if _touch_mode else i18n.text(
+					"prompt.execute", "[F] Execute", {}).replace("[F]", "[" + _melee_key() + "]")
 		elif not field_mode and player.has_method(&"find_execution_target") and player.call(&"find_execution_target") != null:
 			text = i18n.text("prompt.execute", "[F] Execute", {})
 		else:
@@ -1282,11 +1301,24 @@ func _update_prompt() -> void:
 				var label: String = target.call(&"interact_prompt")
 				if not label.is_empty():
 					text = label if field_mode and _touch_mode else i18n.text("prompt.interact", "[E] {action}", {"action": label})
-	if not execute:
-		_field_lift_offer = 0
+	var teach := false
+	if field_mode and player.alive and not player.locked:
+		var desktop := player.get_node_or_null(^"DesktopInput")
+		if not _touch_mode and desktop != null and desktop.call(&"needs_capture"):
+			text = "点击回到战斗" if i18n.language() == "zh" else i18n.text("squad.hud.click_to_look", "Click to resume", {})
+			execute = false
+			_field_confirmable = 0
+		elif text.is_empty() and _arcs.is_empty() and not _melee_taught and player.weapons.field_melee_in_reach():
+			if _melee_hint_until == 0:
+				_melee_hint_until = Time.get_ticks_msec() + 1800
+			teach = Time.get_ticks_msec() < _melee_hint_until
+			_melee_taught = not teach
+			if teach and not _touch_mode:
+				text = "[" + _melee_key() + "] " + i18n.text("touch.melee", "Melee", {})
 	_field_execute_folded = false
 	if field_mode and _touch_mode and _field_pad != null:
 		_field_pad.call(&"present_execution_offer", execute)
+		_field_pad.call(&"hint_melee", teach)
 		_field_execute_folded = execute and _can_fold_execute()
 	prompt_label.text = text
 	prompt_label.visible = not text.is_empty() and not _field_execute_folded
@@ -1326,8 +1358,8 @@ func _field_arrow_position(pos: Vector2, view: Vector2) -> Vector2:
 			pos.x = _field_actions.position.x
 		else:
 			# Narrower phones lack room between the reticle and the buttons.
-			# Use the gap between Pause and Aim and preserve the world bearing.
-			pos = Vector2(view.x - inset.z - 164.0, 118.0 + inset.y)
+			# Measure the gap above the controls, including the top inset.
+			pos = Vector2(view.x - inset.z - 164.0, _field_actions.position.y + 4.0)
 	return pos
 
 
@@ -1373,7 +1405,7 @@ func _draw_marker() -> void:
 	if not s.has_target or not s.on_screen:
 		return
 	if field_mode:
-		RouteTag.paint(self, marker, s, s.point)
+		Waypoint.paint(self, marker, s, s.point)
 		return
 	var p: Vector2 = s.point
 	var color: Color = HintIcon.CYAN
@@ -1408,7 +1440,7 @@ func _draw_edge_arrow() -> void:
 	if field_mode and _touch_mode:
 		pos = _field_arrow_position(pos, rect)
 	if field_mode:
-		pos = RouteTag.paint(self, edge_arrow, s, pos)
+		pos = Waypoint.paint(self, edge_arrow, s, pos)
 		if pos.is_finite():
 			edge_arrow.set_meta(&"shown", true)
 			edge_arrow.set_meta(&"position", pos)

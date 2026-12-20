@@ -264,10 +264,9 @@ func _physics_process(delta: float) -> void:
 			intent.aim = false
 	if locked:
 		_update_execution(delta)
-	elif field_mode and input_owner == &"touch" and intent.fire_pressed:
-		# Resolve the visible finisher before this tick's turn, step or swap
-		# can turn a confirmed prompt back into an ordinary attack.
-		var offered: Node3D = weapons.fire_execution_target()
+	elif field_mode and intent.melee:
+		# Revalidate before same-tick turn, movement and weapon selection.
+		var offered := weapons.fire_execution_target()
 		if offered != null:
 			weapons._field_execute(offered)
 	# Overclock runs on real time: hit-stop and slow motion must not stretch a 10 s power-up.
@@ -1179,6 +1178,8 @@ func find_execution_target() -> Node3D:
 		var to := enemy.global_position - global_position
 		# The two foundry walks overlap in plan. Keep the facing cone
 		# horizontal, but include the drop when choosing a touch action.
+		if field_mode and absf(to.y) > 1.25:
+			continue
 		var vertical_squared: float = to.y * to.y if field_mode else 0.0
 		to.y = 0.0
 		var planar_squared: float = to.length_squared()

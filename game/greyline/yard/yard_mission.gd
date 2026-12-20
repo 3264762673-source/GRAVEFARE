@@ -1,6 +1,6 @@
 extends "res://game/d54/m3_railyard/railyard_mission.gd"
 ## The unmanned mail car has no driver. Either point may be thrown first.
-## The register, film and checkpoint read the same pair of physical levers.
+## The register, radio and checkpoint read the same pair of physical levers.
 
 signal staging(active: bool)
 
@@ -38,10 +38,11 @@ func start_mission(new_player: FpsPlayer) -> void:
 	stats["express_m"] = 0.0
 	_melee_hint_shown = true
 	_update_lever_locks()
-	orders.finished.connect(_resume)
+	orders.enter_field(new_player)
 	orders.rotation_pause.connect(_rotate)
 	_begin(Beat.ARRIVAL)
-	if orders.preparing:
+	staging.emit(false)
+	if DisplayServer.get_name() != "headless":
 		_cast.begin()
 
 
@@ -53,23 +54,22 @@ func _set_phase(next: StringName) -> void:
 func _begin(next: int) -> void:
 	step = next
 	_pending = -1
-	staging.emit(true)
-	orders.play_order(step, player)
+	var east_first := step == Beat.FIRST and s2_thrown and not s1_thrown
+	orders.live_order(step, "field.switch_west" if east_first else "")
 
 
 func _rotate(on: bool) -> void:
 	staging.emit(on or orders.active)
 
 
-func _resume() -> void:
-	if step == Beat.DELIVERED:
-		if not finished_run:
-			stats["switch_order"] = switch_order.duplicate()
-			stats["express_m"] = snappedf(float(stats["express_m"]), 0.1)
-			stats["cart_repairs"] = cart_repairs
-			super._finish()
-		return
-	staging.emit(false)
+func _deliver() -> void:
+	_delivering = false
+	step = Beat.DELIVERED
+	orders.finish_field(step)
+	stats["switch_order"] = switch_order.duplicate()
+	stats["express_m"] = snappedf(float(stats["express_m"]), 0.1)
+	stats["cart_repairs"] = cart_repairs
+	super._finish()
 
 
 func _physics_process(delta: float) -> void:
@@ -82,7 +82,7 @@ func _physics_process(delta: float) -> void:
 	if _delivering:
 		_register.receive()
 		_letters.receive()
-		_begin(Beat.DELIVERED)
+		_deliver()
 	elif _pending >= 0 and _lever_delay <= 0.0:
 		_begin(_pending)
 
@@ -114,7 +114,7 @@ func _update_leash() -> void:
 
 func _finish() -> void:
 	# The base calls this only after the car is parked AND Seven is inside
-	# the lift. Defer the film until the queue tick and any finisher end.
+	# the lift. Defer completion until the queue tick and any finisher end.
 	_delivering = not player.locked
 
 
@@ -216,7 +216,9 @@ func _spawn_group(group: StringName, kind: StringName, segment: StringName) -> v
 
 
 func _on_cart_arrived(stop_id: StringName) -> void:
-	if stop_id != &"end":
+	if stop_id == &"end":
+		orders.call_in(Beat.DELIVERED)
+	else:
 		waited_at.append(stop_id)
 		GameState.notify(&"yard.parked", "Mail cart waiting at the points", {})
 
@@ -261,7 +263,7 @@ func objective_info() -> Dictionary:
 	_waiting_in_lift = _wait_message(id)
 	var info: Dictionary
 	if id == &"done":
-		return _info(id, i18n.text("yard.done", "Letters registered", {}), null)
+		return _info(id, i18n.text("yard.done", "Dispatch power restored", {}), null)
 	if id == &"m3_repair":
 		var nearby: Node3D = _threat(&"", cart)
 		if nearby != null:
@@ -275,12 +277,12 @@ func objective_info() -> Dictionary:
 	elif id in [&"m3_switch1", &"m3_switch2"]:
 		info = _point_info(id)
 	elif id == &"m3_door":
-		info = _info(id, i18n.text("yard.gate", "Escort the cart to the register", {}), cart)
+		info = _info(id, i18n.text("yard.gate", "Cover the power cart as it rams the gate", {}), cart)
 	elif id == &"m3_lift":
 		if _waiting_in_lift:
 			info = _info(id, i18n.text("yard.arrive", "Wait for the mail cart", {}), null)
 		else:
-			info = _info(id, i18n.text("yard.lift", "Join the cart in the lift", {}), lift_stand)
+			info = _info(id, i18n.text("yard.lift", "Join the power cart on the lift", {}), lift_stand)
 	else:
 		info = _info(id, i18n.text("yard.pace", "Stay near the cart to speed it up", {}), cart)
 	info["progress"] = cart.progress_ratio()
@@ -294,6 +296,8 @@ func _point_info(id: StringName) -> Dictionary:
 	if not s1_thrown and not s2_thrown and player != null:
 		west = not _near(player.global_position, lever_s2.global_position, 18.0)
 	var lever: D54LeverSwitch = lever_s1 if west else lever_s2
+	if not s1_thrown and not s2_thrown and player != null and not _near(player.global_position, lever.global_position, 17.0):
+		return _info(id, i18n.text("mail.route.choice", "Set both switches in either order", {}), lever)
 	var segment: StringName = &"s1" if west else &"s2"
 	if not lever.enabled:
 		var threat: Node3D

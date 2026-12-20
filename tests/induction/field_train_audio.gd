@@ -95,8 +95,7 @@ func _run() -> void:
 	_check(is_equal_approx(before, AudioServer.get_bus_volume_db(bus)), "user volume preserved")
 	paused = false
 	rack.queue_free()
-	await process_frame
-	await process_frame
+	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	print("FIELD_TRAIN_AUDIO_RESULT checks=%d failures=%d" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
 
@@ -109,9 +108,10 @@ func _check_story_cues() -> void:
 		for part: RefCounted in story.sequences[order]:
 			if part.cue == &"knock":
 				count += 1
-				_check(order == 0 and part.id == "flood", "opening coach only")
-				_check(is_equal_approx(part.duration, LENGTHS[&"knock"]), "shot duration")
-				_check(part.stream.resource_path.ends_with("rail_english/flood.wav"), "driver retained")
+				_check(order == 0 and part.id == "knockback", "Ellie waits for a reply")
+				_check(part.duration >= LENGTHS[&"knock"], "allow both taps")
+				_check(part.stream != null and part.stream.resource_path.ends_with("rail_english/prologue/knockback.wav"),
+						"Ellie's new request for two taps")
 			elif part.id in ["rising", "vent", "cool"]:
 				_check(part.cue == &"flood", "%s keeps the water cue" % part.id)
 			if part.cue == &"fare":

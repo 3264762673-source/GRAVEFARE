@@ -78,12 +78,12 @@ func _portrait_skip() -> void:
 			break
 	var landscape: Vector2i = root.size
 	var skip: Control = film.get_node("HudLayer/Film/Skip")
-	var advance: Control = film.get_node("HudLayer/Film/Radio/Advance")
+	var radio: Control = film.get_node("HudLayer/Film/Radio")
 	var line_time: float = film.elapsed
 	root.size = Vector2i(390, 844)
 	# A resize and a touch may be delivered before the next process tick.
 	u.check(pad.is_portrait() and not film._rotation_hold, "portrait before the curtain")
-	var next_at: Vector2 = advance.get_global_rect().get_center()
+	var next_at: Vector2 = radio.get_global_rect().get_center()
 	_tap(0, next_at, true)
 	_tap(0, next_at, false)
 	u.check(film.active and film.elapsed == line_time, "rotation cannot advance the line")
@@ -226,7 +226,7 @@ func _last_round(delay: int, reserve: int) -> void:
 				_weapons._auto_reload_left < 1.0 / Engine.physics_ticks_per_second,
 				"next tick expires delay"
 		)
-	_press(&"fire")
+	_press(&"melee")
 	await u.frames(2)
 	u.check(
 			_executions == executed + 1 and player.execution_target == foe,
@@ -305,7 +305,7 @@ func _cover() -> void:
 			_weapons.fire_execution_target() == foe and pad._execute,
 			"same target offered after clearing the pier"
 	)
-	var at: Vector2 = _center(&"fire")
+	var at: Vector2 = _center(&"melee")
 	_tap(1, at, true)
 	_tap(1, at, false, true)
 	await u.frames(5)
@@ -314,7 +314,7 @@ func _cover() -> void:
 			"cancelled finisher tap is inert"
 	)
 	if not player.locked:
-		_press(&"fire")
+		_press(&"melee")
 	await u.frames(115)
 	u.check(
 			_finishes == executed + 1 and _shots == baseline + 1,
@@ -331,9 +331,9 @@ func _old_lift(finger: int) -> void:
 	_tap(1, at, true)
 	await u.frames(3)
 	var foe: Node3D = _target_at(player.global_position + Vector3.RIGHT * 1.90)
-	await u.frames(6)
+	await u.frames(3)
 	u.check(
-			pad.execution_needs_lift() and _weapons.fire_execution_target() == foe,
+			intent.fire and _weapons.fire_execution_target() == foe,
 			"held trigger at a new target"
 	)
 	u.check(_shots == baseline + 1 and not intent.fire_pressed, "old press already consumed")
@@ -346,7 +346,7 @@ func _old_lift(finger: int) -> void:
 			"late lift and cancel on index %d" % finger
 	)
 	if not player.locked:
-		_press(&"fire")
+		_press(&"melee")
 	await u.frames(115)
 	u.check(
 			_finishes == executed + 1 and _shots == baseline + 1,

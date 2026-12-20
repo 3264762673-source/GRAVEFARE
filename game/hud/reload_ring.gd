@@ -6,6 +6,9 @@ extends Control
 @export var line_width: float = 2.2
 @export var done_time: float = 0.22
 
+## Use one timer for both displays. The field anchors this readout to
+## the exact magazine line. Other modes keep their original sight ring.
+var ammo_row: Control
 var _active: bool = false
 var _left: float = 0.0
 var _total: float = 0.0
@@ -87,6 +90,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not visible:
 		return
+	if is_instance_valid(ammo_row) and ammo_row.is_visible_in_tree():
+		_draw_magazine_progress()
+		return
 	var center := size * 0.5
 	var strength := maxf(_motion_strength, 0.0)
 	var pulse := 1.0 + (0.16 * _step_pulse + 0.10 * (_done / maxf(done_time, 0.001))) * strength
@@ -111,3 +117,18 @@ func _draw() -> void:
 		draw_arc(center, r + 2.0 * (1.0 - done_alpha), 0.0, TAU, 36, Color(1, 1, 1, 0.65 * done_alpha), 1.4, true)
 	if _step_pulse > 0.0:
 		draw_arc(center, r + 2.5, 0.0, TAU, 36, Color(_accent, 0.26 * _step_pulse), 3.0, true)
+
+
+func _draw_magazine_progress() -> void:
+	# Use the same baseline for firearms and blade calibration, including
+	# translated names and custom safe insets. Leave the sight unobstructed.
+	var row := ammo_row.get_global_rect()
+	var width := minf(184.0, row.size.x)
+	var start := (row.get_center() - global_position + Vector2(-width * 0.5, row.size.y * 0.5 + 1)).round()
+	var head := width * (progress() if _active else 1.0)
+	var fade := 1.0 if _active else clampf(_done / maxf(done_time, 0.001), 0.0, 1.0)
+	var ink := _accent.lerp(Color.WHITE, _step_pulse * _motion_strength)
+	draw_rect(Rect2(start - Vector2.ONE, Vector2(width + 2, 7)), Color("06121e", 0.74 * fade))
+	draw_rect(Rect2(start, Vector2(head, 5)), Color(ink, fade))
+	if _active:
+		draw_rect(Rect2(start + Vector2(head - 1, -1), Vector2(2, 7)), Color.WHITE)

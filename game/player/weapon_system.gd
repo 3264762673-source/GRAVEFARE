@@ -333,7 +333,7 @@ func cycle_target(direction: int = 1) -> WeaponData:
 
 
 func fire_execution_target() -> Node3D:
-	if not player.field_mode or not player.alive or busy() or player.defence_holds_attack(true):
+	if not player.field_mode or not player.alive or busy() or calibrating or _melee_cooldown > 0.0 or player.defence_holds_attack(true):
 		return null
 	return player.find_execution_target()
 
@@ -466,6 +466,8 @@ func _physics_process(delta: float) -> void:
 	_sway_phase += delta
 	if not intent.fire or intent.fire_pressed:
 		_field_empty_held = false
+	if player.field_mode and not intent.fire:
+		_fire_buffer = 0.0
 	if intent.fire_pressed:
 		_fire_buffer = buffer
 	if intent.reload:
@@ -517,10 +519,7 @@ func _physics_process(delta: float) -> void:
 		# V2 defence: a dodge holds fire and swings, a block holds fire (F still swings/executes).
 		var hold_swing := player.defence_holds_attack(true)
 		var hold_fire := player.defence_holds_attack(false)
-		var target: Node3D = fire_execution_target() if player.field_mode and (intent.fire or intent.fire_pressed or _fire_buffer > 0.0) else null
-		if target != null and intent.fire_pressed:
-			_field_execute(target)
-		elif not calibrating:
+		if not calibrating:
 			if _kick_buffer > 0.0 and kick_cooldown_left <= 0.0:
 				_kick_buffer = 0.0
 				_try_kick()
@@ -530,10 +529,6 @@ func _physics_process(delta: float) -> void:
 			elif _reload_buffer > 0.0 and _pump_left < 0.0:
 				_reload_buffer = 0.0
 				start_reload()
-			elif target != null:
-				# A new press is required. Dragging through a wounded enemy
-				# should neither expend a round nor commit to an execution.
-				_fire_buffer = 0.0
 			elif hold_fire or (hold_swing and _melee_buffer > 0.0):
 				pass
 			elif current != null and current.kind == WeaponData.Kind.FIREARM:
@@ -1112,7 +1107,9 @@ func _cancel_reload() -> void:
 
 func _melee_requested() -> void:
 	# The melee key executes a wounded enemy in reach; otherwise it swings the melee weapon.
-	var target := player.find_execution_target()
+	# Field confirmation already ran on the press edge. A buffered swing
+	# must not execute a different enemy entering range during recovery.
+	var target: Node3D = null if player.field_mode else player.find_execution_target()
 	if target != null:
 		_cancel_reload()
 		_cancel_pump()
@@ -1151,6 +1148,32 @@ func start_swing(data: WeaponData) -> void:
 ## first v2.magnet.time seconds, so the normal arc resolve at hit_time then catches it. Damage, the
 ## arc and the cooldown are untouched; finishers never come through here.
 ## Returns the chosen enemy (null when none).
+func field_melee_in_reach() -> bool:
+	if not player.field_mode or busy() or calibrating or _melee_cooldown > 0.0 or player.defence_holds_attack(true):
+		return false
+	var data := quick_melee_weapon()
+	if data == null:
+		return false
+	var eye := player.eye_position()
+	var forward := player.forward_dir()
+	for node in get_tree().get_nodes_in_group(&"enemy"):
+		var enemy := node as Node3D
+		if enemy == null or enemy.is_queued_for_deletion() or not enemy.call(&"is_hittable"):
+			continue
+		var point: Vector3 = enemy.call(&"aim_point")
+		if _inside_sweep(point - eye, forward, data) and _line_clear(eye, point, enemy):
+			return true
+	return false
+
+
+func _inside_sweep(to: Vector3, forward: Vector3, data: WeaponData) -> bool:
+	var flat := Vector3(to.x, 0.0, to.z)
+	var facing := Vector3(forward.x, 0.0, forward.z)
+	return (flat.length() <= data.melee_range + 0.05
+			and (not player.field_mode or absf(to.y) <= data.melee_range)
+			and rad_to_deg(facing.normalized().angle_to(flat.normalized())) <= data.melee_arc_degrees)
+
+
 func _try_magnet(data: WeaponData) -> Node3D:
 	if not player.defence_enabled or data.kind != WeaponData.Kind.MELEE or data.melee_arc_degrees <= 0.0:
 		return null
@@ -1172,7 +1195,7 @@ func _try_magnet(data: WeaponData) -> Node3D:
 		var aim_point: Vector3 = e.call(&"aim_point")
 		var flat := Vector3(aim_point.x - eye.x, 0.0, aim_point.z - eye.z)
 		var dist := flat.length()
-		if dist < 0.05:
+		if dist < 0.05 or (player.field_mode and absf(aim_point.y - eye.y) > data.melee_range):
 			continue
 		var angle := rad_to_deg(flat_forward.angle_to(flat.normalized()))
 		if dist <= data.melee_range + 0.05 and angle <= data.melee_arc_degrees:
@@ -1238,9 +1261,7 @@ func _resolve_swing(data: WeaponData) -> int:
 		var aim_point: Vector3 = e.call(&"aim_point")
 		var to := aim_point - eye
 		var flat := Vector3(to.x, 0.0, to.z)
-		if flat.length() > data.melee_range + 0.05:
-			continue
-		if rad_to_deg(flat_forward.angle_to(flat.normalized())) > data.melee_arc_degrees:
+		if not _inside_sweep(to, flat_forward, data):
 			continue
 		if not _line_clear(eye, aim_point, e):
 			continue

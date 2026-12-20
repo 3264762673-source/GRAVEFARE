@@ -140,14 +140,14 @@ func _check_layout(side: String, stick: Vector2, fire: Vector2) -> void:
 	_drag(4, stick, stick - focus)
 	for plate: bool in [true, false]:
 		var track: Rect2 = _readout._vitals.vital_track(plate)
-		var label: Rect2 = _readout._loss_area(track.end + Vector2(19, 3), 66.0)
+		var label: Rect2 = _readout._loss_area(track)
 		u.check(
 				safe.encloses(label) and not label.intersects(_hud._field_stick),
 				side + " three-digit loss clears left grip"
 		)
 		u.check(not label.intersects(bar), side + " three-digit loss clears guidance")
 		_drag(4, label.get_center(), label.get_center() - stick)
-		var displaced: Rect2 = _readout._loss_area(track.end + Vector2(19, 3), 66.0)
+		var displaced: Rect2 = _readout._loss_area(track)
 		u.check(
 				not displaced.grow(pad._overlay.OCCLUSION).has_point(label.get_center()),
 				side + " loss clears moving thumb"
@@ -355,6 +355,10 @@ func _strike_order() -> void:
 	u.check(live.is_visible_in_tree() and _hud.hit_marker.self_modulate.a == 0.0, "field marker visible")
 	var sample: RefCounted = load("res://game/core/hit_info.gd").new()
 	sample.attacker = player
+	live.dismiss()
+	live._on_hit_landed(sample)
+	u.check(not live.hit_visible(), "zero damage cannot confirm a strike")
+	sample.damage = 1.0
 	sample.weapon_id = &"chainsword"
 	# Only exercise the marker subscriber. No synthetic contact enters combat.
 	for outcomes: Array in [[2, 0, 1], [0, 2, 0], [1, 0, 2], [1, 0], [0, 1]]:
@@ -394,6 +398,7 @@ func _disruptions() -> void:
 		_post.execution.play()
 		var sample: RefCounted = load("res://game/core/hit_info.gd").new()
 		sample.attacker = player
+		sample.damage = 1.0
 		_hud.hit_marker._on_hit_landed(sample)
 		game.v2_hud.hit_marker()._on_hit_landed(sample)
 		player.take_damage(player.armor + player.health - 22.0, _source(), &"left")
@@ -487,7 +492,7 @@ func _pause_finish() -> void:
 	await u.frames(6)
 	var rounds: int = player.weapons.rounds()
 	u.check(player.weapons.fire_execution_target() == foe, "manual finisher offered")
-	_press(&"fire")
+	_press(&"melee")
 	await u.frames(4)
 	u.check(
 			player.locked and player.execution_target == foe and _executions == 1,
@@ -602,13 +607,9 @@ func _capture_break(tag: String) -> void:
 		_sample(image, Rect2(cut, Vector2.ZERO).grow(12), true, tag + flank)
 	_sample(image, Rect2(tip + forward * 12.0, Vector2.ZERO).grow(16), false, tag + "_tooth")
 	_aim_and_rim(image, tag)
-	var font: Font = _readout.get_theme_font("font", "Heading")
 	for plate: bool in [true, false]:
 		var track: Rect2 = _readout._vitals.vital_track(plate)
-		var loss: float = _readout._shield_loss if plate else _readout._hp_loss
-		var text: String = "−%d" % ceili(loss)
-		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-		var box: Rect2 = _readout._loss_area(track.end + Vector2(19, 3), width)
+		var box: Rect2 = _readout._loss_area(track)
 		box = box.grow_individual(-5, -1, -2, -1)
 		_sample(image, box, plate, tag + ("_armor" if plate else "_health"))
 

@@ -6,6 +6,7 @@ extends "res://tests/induction/field_foundry_run.gd"
 
 var _saved_fired: Dictionary = {}
 var _door_opened: int = 0
+var _changes: Array[StringName] = []
 
 
 func _result_marker() -> String:
@@ -20,12 +21,13 @@ func _saved(id: StringName) -> void:
 func _journey() -> void:
 	player.invulnerable = true
 	mission.core_door.finished.connect(_opened)
+	level.get_node("FieldSound/Machines").accent.connect(_machinery)
 	await _skip_cut(20)
 	await u.frames(80)
 	await _below_valve()
 	await _turn(order[0], true)
 	var branch: int = 21 if order[0] == &"high" else 22
-	await _first_cut(branch)
+	await _check_first_call(branch)
 	_check_first_change()
 	if order[0] == &"low":
 		# The alternate gallery entrance cannot bypass the required deck.
@@ -55,13 +57,13 @@ func _journey() -> void:
 	)
 	await _cross()
 	await _turn(order[1], false)
-	await _core_cut()
+	await _check_cooling()
 	await _die_at_station(order[1])
 	u.check(
 			mission.core_state == &"open" and mission.core_door.is_open(),
 			"restored exit stays open"
 	)
-	u.check(orders.index == 23 and not orders.active, "cooling cut not replayed")
+	u.check(orders.index == 23 and not orders.active, "cooling not replayed")
 	u.check(mission.shut_order == order and checkpoints.size() == 2, "both checkpoint states kept")
 	u.check(mission.fired.has(&"core_wave"), "final encounter restored")
 	u.check(not mission.steam_on and mission.deck.is_open(), "both routes remain open")
@@ -70,18 +72,15 @@ func _journey() -> void:
 	u.check(mission.current_step() == &"d54_m2_exit", "exit objective restored")
 	await _teleport(Vector3(18.0, 0.0, 19.5), Vector3(18.0, 1.4, 12.0))
 	await _walk_to(Vector3(18.0, 0.0, 16.1), 0.25)
-	u.check(
-			victories == 0 and paused and orders.active and orders.index == 24,
-			"ending before results"
-	)
-	await _skip_cut(24)
-	u.check(
-			victories == 1 and game.last_results.get("won", false),
-			"one completion after final cut"
-	)
+	seen.append(orders.index)
+	u.check(victories == 1 and paused and not orders.active and game.last_results.get("won", false),
+			"the exit awards one result immediately")
 	u.check(_door_opened == 1, "door finished once")
+	var expected: Array = [&"vent", &"quench", &"door"] if order[0] == &"high" else [&"lift", &"deck", &"quench", &"door"]
+	u.check(_changes == expected, "pressure and lock cues once each " + str(_changes))
+	u.data["machine_cues"] = _changes
 	u.check(mission.stats.valves_shut == 2, "no duplicate turns")
-	u.check(orders.index == 24 and seen == [20, branch, 23, 24], "all plays in order")
+	u.check(orders.index == 24 and seen == [20, branch, 23, 24], "all mission states in order")
 	u.data.merge(
 			{
 				"checkpoints": checkpoints,
@@ -92,20 +91,28 @@ func _journey() -> void:
 	)
 
 
+func _machinery(cue: StringName, _pitch: float, _source: Vector3) -> void:
+	if cue in [&"vent", &"lift", &"deck", &"quench", &"door"]:
+		_changes.append(cue)
+		u.check(not paused and not orders.active, "live machinery " + String(cue))
+
+
 func _opened() -> void:
 	_door_opened += 1
 
 
+# Shared with older station fixtures. A skip is only legal at the front.
 func _skip_cut(index: int) -> void:
-	u.check(orders.active and paused and orders.index == index, "active cut %d" % index)
-	seen.append(index)
-	for tick in 120:
-		await process_frame
-		if orders.elapsed >= 0.33:
-			orders.skip()
-			break
+	if index == 0:
+		for tick in 120:
+			await process_frame
+			if orders.active and orders.elapsed >= 0.33:
+				orders.skip()
+				break
 	await u.frames(4)
-	u.check(not orders.active, "skip resumes %d" % index)
+	u.check(not orders.active and not paused and orders.index == index, "playable at %d" % index)
+	u.check(root.get_camera_3d() == player.camera, "unbroken first person %d" % index)
+	seen.append(index)
 
 
 func _below_valve() -> void:
@@ -155,21 +162,22 @@ func _turn(id: StringName, pause_test: bool) -> void:
 		u.check(not v.paused and v.progress > stored, "resume without re-engaging")
 	for tick in 720:
 		await physics_frame
-		if orders.active:
+		if v.opened and not mission.gate_held and not paused:
 			break
 	u.check(v.opened and is_equal_approx(v.progress, 1.0), "shut %s" % id)
 	u.check(v.interact_prompt().is_empty() and not v.interact(player), "no repeat %s" % id)
 	u.check(game.last_checkpoint == StringName("m2_valve_%s" % id), "saved at %s" % id)
 
 
-func _first_cut(branch: int) -> void:
-	u.check(orders.active and orders.index == branch and paused, "first valve branch cut")
+func _check_first_call(branch: int) -> void:
+	u.check(not orders.active and orders.index == branch and not paused, "first valve stays playable")
 	seen.append(branch)
 	var at: float = mission.stats.time
 	for tick in 300:
 		await physics_frame
-		if orders.elapsed > 1.5:
+		if mission.stats.time - at >= mission.deck_seconds * 0.5:
 			break
+	u.check(orders.transmission.visible and root.get_camera_3d() == player.camera, "hear the fitter without losing control")
 	if branch == 22:
 		var rise: float = mission.deck.position.y
 		u.check(rise > 1.9 and rise < 3.0 and not mission.deck.is_open(), "lift half raised")
@@ -177,10 +185,9 @@ func _first_cut(branch: int) -> void:
 		u.data["lift_mid_height"] = rise
 	for tick in 300:
 		await physics_frame
-		if orders.elapsed > 3.1:
+		if mission.stats.time - at >= mission.deck_seconds + 0.1:
 			break
-	u.check(orders.active and is_equal_approx(at, mission.stats.time), "no game time in valve film")
-	orders.skip()
+	u.check(not orders.active and mission.stats.time > at + 2.5, "time continues during the call")
 	await u.frames(3)
 
 
@@ -236,25 +243,26 @@ func _die_at_station(id: StringName) -> void:
 	player.invulnerable = true
 
 
-func _core_cut() -> void:
+func _check_cooling() -> void:
 	u.check(
-			orders.active and orders.index == 23 and mission.core_state == &"cooling",
+			not paused and not orders.active and orders.index == 23 and mission.core_state == &"cooling",
 			"cooling stage"
 	)
 	seen.append(23)
+	var at: float = mission.stats.time
 	var gate_started: float = -1.0
 	var gate_opened: float = -1.0
 	for tick in 640:
 		await physics_frame
 		if mission.core_door.is_moving() and gate_started < 0.0:
-			gate_started = orders.elapsed
+			gate_started = mission.stats.time - at
 		if mission.core_door.is_open():
-			gate_opened = orders.elapsed
+			gate_opened = mission.stats.time - at
 			break
-	u.check(gate_started > 3.8 and gate_started < 4.05, "gate waited for coolant")
-	u.check(gate_opened > 5.75 and gate_opened < 6.1, "gate aligned to second camera")
+	u.check(absf(gate_started - mission.core_cool_seconds) < 0.1, "gate waited for coolant")
+	u.check(absf(gate_opened - gate_started - mission.door_seconds) < 0.1, "gate opens on physics time")
 	u.check(
-			mission.exit_zone.is_open() and paused and victories == 0,
+			mission.exit_zone.is_open() and not paused and victories == 0,
 			"open door alone does not finish"
 	)
 	u.check(
@@ -266,5 +274,5 @@ func _core_cut() -> void:
 			"cold core surface"
 	)
 	u.data["gate_times"] = [gate_started, gate_opened]
-	orders.skip()
+	u.check(not orders.active and root.get_camera_3d() == player.camera, "door without a camera change")
 	await u.frames(4)

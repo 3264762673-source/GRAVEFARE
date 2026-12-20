@@ -5,7 +5,7 @@ render_mode cull_back, depth_draw_opaque, diffuse_lambert, specular_schlick_ggx;
 
 // UV2 contains short-range visibility baked against the assembled casting
 // and a small, constant material code on each face of the shared surface.
-uniform sampler2D iron : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D surface_texture : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D pit : filter_linear_mipmap, repeat_enable;
 uniform sampler2D tide : filter_linear_mipmap, repeat_enable;
 uniform float quench : hint_range(0.0, 1.0) = 0.0;
@@ -55,7 +55,7 @@ void fragment(){
 	float code = round(UV2.y);
 	float ao = mix(.22,1.,sat(UV2.x));
 	vec2 uv = UV*0.91;
-	vec3 grit = texture(iron,uv).rgb;
+	vec3 grit = texture(surface_texture,uv).rgb;
 	float rough = sat(.49+2.96*(texture(pit,UV*.57).r-.693));
 	float natural = texture(tide,UV*.24).r;
 	float streak = economy ? rough : sat(.48+2.65*(texture(pit,UV*vec2(2.2,.27)).r-.686));
@@ -173,7 +173,7 @@ void fragment(){
 	} else if(code==13. || code==14.){
 		float completed=code==13.?opened.x:opened.y;
 		ambient*=.25;
-		sheen=mix(vec3(1.,.64,.25),vec3(.11,.89,1.),smoothstep(.85,1.,completed));
+		sheen=mix(vec3(.44,.27,.1),vec3(.065,.13,.14),smoothstep(.85,1.,completed));
 	} else if(code==15.){
 		// The gauge is backlit behind the raised scale. Keep the rim
 		// darker than the ceramic centre and fade the rule at a distance.
@@ -201,10 +201,16 @@ void fragment(){
 		sheen=vec3(.19,.72,.93)*tracer*flow;
 	} else if(code==21. || code==22.){
 		float ready=code==21.?opened.x:opened.y;
-		float mark=1.-smoothstep(.87,.99,ready);
-		ambient*=.10+.24*mark;
-		base*=.16+.72*mark;
-		sheen=vec3(1.,.64,.25)*mark;
+		// The arrow and its matching entrance emblem go dark together.
+		float mark=1.-smoothstep(.974,1.,ready);
+		ambient*=.06;
+		base*=.04+.46*mark;
+		sheen=vec3(1.17,.85,.335)*mark*(.89+.11*rough);
+	} else if(code==30. || code==31.){
+		float done=step(.999,code==30.?opened.x:opened.y);
+		base*=.03;
+		ambient*=.04;
+		sheen=vec3(.30,.68,.57)*done;
 	} else if(code==24.){
 		float chase=.63+.37*smoothstep(.07,.48,abs(fract((p.z-14.)*.45+clock*.83)-.5));
 		ambient*=.20;

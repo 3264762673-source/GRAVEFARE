@@ -1,5 +1,6 @@
 extends Control
 ## Draw only on the existing vital tracks and on confirmed nearby actors.
+const Ink = preload("res://game/hud/visor/visor_ink.gd")
 const Thumb := preload("res://game/induction/touch/thumb_overlay.gd")
 const Meter := preload("res://game/greyline/dials/meter.gd")
 const GOLD := Color("ffd992")
@@ -142,7 +143,7 @@ func _draw() -> void:
 	if game.settings.impact_detail:
 		_loss(shield, _plate, _shield_loss, COLD)
 		_loss(body, _life, _hp_loss, HURT)
-	if _low:
+	if _low and not _vitals.has_dial():
 		var middle: Vector2 = body.position + Vector2(body.size.x * 0.30, body.size.y * 0.5)
 		draw_line(middle - Vector2(0, 9), middle + Vector2(0, 9), DEEP, 5.0)
 		draw_line(middle - Vector2(0, 8), middle + Vector2(0, 8), GOLD, 2.0)
@@ -160,7 +161,9 @@ func _loss(track: Rect2, time: float, lost: float, tint: Color) -> void:
 		return
 	var opacity: float = smoothstep(0.0, 0.14, time)
 	# Meter owns the moving fill and its single loss trail.
-	if tint == COLD and _crack > 0.0:
+	if tint == COLD and _crack > 0.0 and _vitals.has_dial():
+		_vitals._dial.fracture(self, _crack / 0.35)
+	elif tint == COLD and _crack > 0.0:
 		var kink: float = 5.5 * _crack / 0.35
 		for i: int in range(1, Meter.PLATE_CELLS):
 			var cut: Vector2 = track.position + Vector2.RIGHT * Meter.plate_joint(track.size.x, i)
@@ -173,17 +176,12 @@ func _loss(track: Rect2, time: float, lost: float, tint: Color) -> void:
 					]
 			)
 			draw_polyline(edge, Color(COLD, _crack / 0.35), 2.4, true)
-	var point: Vector2 = track.end + Vector2(19.0, 3.0)
 	var caption: String = i18n.text("field.grip.loss", "−{n}", { "n": ceili(lost) })
-	var font: Font = get_theme_font("font", "Heading")
-	var length: float = font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
-	var flag: Rect2 = _loss_area(point, length)
+	var flag: Rect2 = _loss_area(track)
 	if not _targets.is_empty():
 		_blocked.append(flag.grow(4.0))
-	point = flag.position + Vector2(6, 22)
-	draw_rect(flag, Color(DEEP, opacity * 0.92))
-	draw_rect(Rect2(flag.position, Vector2(2.5, flag.size.y)), Color(tint, opacity))
-	draw_string(font, point, caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(tint, opacity))
+	var rise := (1.0 - smoothstep(0.0, 0.4, time)) * 6.0
+	Ink.change(self, caption, flag.get_center() - Vector2(0, rise), Color(tint, opacity))
 
 
 func _guide_bounds() -> Rect2:
@@ -192,29 +190,32 @@ func _guide_bounds() -> Rect2:
 	return Rect2()
 
 
-func _loss_area(point: Vector2, length: float) -> Rect2:
-	# Reserve both three-digit rows together. They move as one when a
-	# translated guide wraps, a cutout changes sides or a thumb travels.
-	var top: float = _vitals.vital_track(true).end.y - 19.0
-	var bottom: float = _vitals.vital_track(false).end.y + 9.0
-	var column := Rect2(point.x - 6.0, top, maxf(80.0, length + 14.0), bottom - top)
-	if _pad.visible:
-		column.position.x = maxf(column.position.x, _hud._field_stick.end.x + 6.0)
+func _loss_area(track: Rect2) -> Rect2:
+	# Reserve the two deltas together. Even on a hit that breaks armour
+	# and takes health, each change stays directly over its own digits.
+	var pair: Rect2 = _vitals.vital_track(true).merge(_vitals.vital_track(false))
+	var band := Rect2(pair.position.x, pair.get_center().y - 52.0, pair.size.x, 26.0)
 	var guide: Rect2 = _guide_bounds()
-	# Recheck the guide after horizontal displacement. Each contact can
-	# move the column right at most once, regardless of press order.
+	if _pad.visible and band.intersects(_hud._field_stick.grow(6.0)):
+		band.position.y = _hud._field_stick.position.y - 6.0 - band.size.y
+	# A moving thumb may cover either reading. Displace the pair only
+	# while the finger occupies that part of the glass.
 	for attempt: int in _pad._contacts.size() + 1:
-		if column.intersects(guide):
-			column.position.y = guide.position.y - column.size.y
-		var prior: float = column.position.x
+		if band.intersects(guide):
+			band.position.y = guide.position.y - band.size.y
+		var prior := band.position
 		for index: int in _pad._contacts:
 			var finger: Vector2 = _pad._contacts[index]
-			if column.grow(Thumb.OCCLUSION).has_point(finger):
-				column.position.x = finger.x + Thumb.OCCLUSION + 6.0
-		if prior == column.position.x:
+			if band.grow(Thumb.OCCLUSION).has_point(finger):
+				var above := finger.y - Thumb.OCCLUSION - band.size.y - 6.0
+				if above >= _pad.safe_insets().y + 100.0:
+					band.position.y = above
+				else:
+					band.position.x = finger.x + Thumb.OCCLUSION + 6.0
+		if prior == band.position:
 			break
-	var origin: Vector2 = column.position + Vector2.DOWN * (point.y - 22.0 - top)
-	return Rect2(origin, Vector2(length + 14, 28))
+	return Rect2(band.position + Vector2.RIGHT * (track.position.x - pair.position.x),
+			Vector2(track.size.x, band.size.y))
 
 
 func _reserve_markers() -> void:
@@ -225,6 +226,7 @@ func _reserve_markers() -> void:
 	# The title, calls and action hint can appear during a live scan. Keep
 	# the chevron on its actor's axis, including with touch controls hidden.
 	for card: Control in [
+		_vitals.get_node_or_null(^"FlightInstruments/Hull"),
 		_vitals.get_node_or_null(^"KeeperBar"),
 		_vitals.get_node_or_null(^"StreakLabel"),
 		_hud.notice_card,

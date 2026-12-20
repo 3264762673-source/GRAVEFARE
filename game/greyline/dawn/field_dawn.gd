@@ -1,6 +1,6 @@
 extends "res://game/d54/m5_dawn/dawn_mission.gd"
 ## First Light. The inherited cradle, drawbridge, train and route checkpoints
-## remain authoritative. A radio cut never advances the world clock.
+## remain authoritative. Only the final roll call takes the camera.
 
 signal staging(active: bool)
 
@@ -29,6 +29,15 @@ var _last_section: int = -1
 @onready var _carriage: Node3D = $"../Track/Cart/SeatRail"
 
 
+func route_branch() -> Node3D:
+	if player == null or core_loaded or brake_used:
+		return null
+	var p := player.global_position
+	if p.y > 3.1 and p.z > 21.2 and p.x > -8.2:
+		return _marks.get_node("Gallery")
+	return null
+
+
 func start_mission(new_player: FpsPlayer) -> void:
 	_past_corner = false
 	super.start_mission(new_player)
@@ -36,9 +45,11 @@ func start_mission(new_player: FpsPlayer) -> void:
 	stats["counterweight"] = false
 	_melee_hint_shown = true
 	brake.pulled.connect(_on_brake)
+	orders.enter_field(new_player)
 	orders.finished.connect(_resume)
 	orders.rotation_pause.connect(_rotation_pause)
 	_begin(Order.OVERLOOK)
+	staging.emit(false)
 	if DisplayServer.get_name() != "headless":
 		$"../RuntimeMonsterPrewarm".begin()
 
@@ -48,17 +59,22 @@ func _set_phase(next: StringName) -> void:
 	super._set_phase(&"explore" if next == &"core" else next)
 
 
+var _seat_reported := false
+var _left_clear := false
+var _arrival_called := false
+
+
 func _begin(next: int) -> void:
 	if next <= step or not player.alive:
 		return
 	step = next
 	_opening_step = -1
+	if step != Order.SUNRISE:
+		orders.live_order(step)
+		return
 	staging.emit(true)
 	orders.play_order(step, player)
-	if step == Order.VOICES:
-		_dial.roll_call(orders)
-	elif step == Order.SUNRISE:
-		_road.roll_call(orders)
+	_road.roll_call(orders)
 
 
 func _rotation_pause(hold: bool) -> void:
@@ -66,8 +82,6 @@ func _rotation_pause(hold: bool) -> void:
 
 
 func _resume() -> void:
-	if step == Order.VOICES:
-		_dial.finish_call()
 	if _ending and step == Order.SUNRISE:
 		if not finished_run and player.alive:
 			_road.confirm_seat()
@@ -109,6 +123,15 @@ func _physics_process(delta: float) -> void:
 	if player.locked and bridge_down and not departed and is_aboard():
 		board_time = earned
 	if not _ending:
+		if bridge_down and not departed and is_aboard() and not _seat_reported:
+			_seat_reported = true
+			orders.transmission.message("field.aboard", 1.8)
+		if departed and not _arrival_called and ride_ratio() >= 0.20:
+			_arrival_called = true
+			orders.transmission.message("field.reached", 2.0)
+		if departed and not _left_clear and ride_ratio() >= 0.58:
+			_left_clear = true
+			orders.transmission.message("field.safe", 3.6)
 		if not departed:
 			_flues.pose(delta, brake_used, core_loaded)
 		_pose()
@@ -120,6 +143,7 @@ func _pose() -> void:
 	_road.pose(core_loaded, lever.enabled, lever_pulled, bridge_down, departed)
 	_carriage.pose(core_loaded, held, departed)
 	if departed:
+		orders.approach_coach(ride_ratio() if is_aboard() and cart.is_running() else 0.0)
 		var section: int = int((cart.progress_m - _start_m) / 6.0)
 		if section != _last_section:
 			_last_section = section
@@ -212,6 +236,7 @@ func _depart() -> void:
 	if departed or player.locked:
 		return
 	departed = true
+	orders.transmission.message("field.taps", 1.9, orders.get_node("Rail/Knock"))
 	alive_at_departure = alive_count()
 	stats["alive_at_departure"] = alive_at_departure
 	stats["depart_at"] = snappedf(_clock, 0.1)
@@ -225,16 +250,27 @@ func _depart() -> void:
 	_carriage.depart()
 
 
+# Safe passage begins only after the real boarding hold. A last pursuer
+# caught on the train can no longer body-block a passenger on a bend.
+# The exception belongs to that pursuer and dies with the encounter.
+func _calm_enemies() -> void:
+	super._calm_enemies()
+	for actor in encounters.get_children():
+		if actor is PhysicsBody3D and actor.has_method("is_alive"):
+			actor.add_collision_exception_with(player)
+
+
 func is_aboard() -> bool:
 	if super.is_aboard():
 		return true
 	if not departed or player == null or not player.alive:
 		return false
 	# The cart advances before the rider's platform velocity is applied.
-	# Allow that one step at the trailing edge only, never when boarding.
+	# Cover the step plus platform contact jitter only after departure.
+	# Keep a small margin while braking so the edge cannot pump the brakes.
 	var spot: Vector3 = cart.to_local(player.global_position)
 	var travel: float = cart.current_speed / float(Engine.physics_ticks_per_second)
-	var tail: float = 3.25 + minf(0.14, travel + 0.02)
+	var tail: float = 3.25 + clampf(travel + 0.06, 0.10, 0.16)
 	return (
 		spot.z > 3.25 and spot.z <= tail and absf(spot.x) <= 1.35
 		and spot.y >= 0.7 and spot.y <= 2.6
@@ -265,6 +301,9 @@ func restore_checkpoint(new_player: FpsPlayer) -> void:
 	if not has_checkpoint():
 		return
 	_ending = false
+	_seat_reported = false
+	_left_clear = false
+	_arrival_called = false
 	_opening_step = -1
 	_rider_lost = 0.0
 	_past_corner = false
@@ -341,7 +380,7 @@ func objective_info() -> Dictionary:
 		&"m5_ride":
 			var ride: Dictionary
 			if is_aboard():
-				ride = _info(id, i18n.text("dawn.ride", "Ride into the dawn", {}), null)
+				ride = _info(id, i18n.text("dawn.ride", "Train moving · East bank ahead", {}), null)
 			else:
 				ride = _info(id, i18n.text("dawn.rejoin", "Train stopped · Get back on", {}), board_point)
 			ride["progress"] = ride_ratio()
@@ -384,10 +423,10 @@ func _to_platform(id: StringName, pos: Vector3) -> Dictionary:
 			var gallery: Node3D = way.get_node("WingTop") if pos.x < -15.7 else _marks.get_node("Gallery")
 			return _info(id, i18n.text("dawn.wing", "Follow the upper gallery", {}), gallery)
 		if pos.z > 22.85 or absf(pos.x - 3.0) > 1.63:
-			return _info(id, i18n.text("dawn.fork", "Yard ahead · Brake to the left", {}), _marks.get_node("Yard"))
+			return _info(id, i18n.text("dawn.fork", "Tower ahead · Optional brake left", {}), _marks.get_node("Yard"))
 	if pos.y > 3.1 and pos.x < -13.6:
 		if not brake_used and pos.z > -18.6:
-			return _info(id, i18n.text("dawn.bonus", "Optional · Free the counterweight", {}), brake)
+			return _info(id, i18n.text("dawn.bonus", "Optional · Release weight to save 3s", {}), brake)
 		var top: String = "RampTop"
 		if pos.z > -17.0 and pos.x > -19.1:
 			top = "WingBend"
@@ -410,7 +449,7 @@ func _to_platform(id: StringName, pos: Vector3) -> Dictionary:
 		# Keep the intermediate target when approaching from the far side.
 		if pos.distance_squared_to(foot.global_position) > 1.44:
 			return _info(id, i18n.text("dawn.ramp", "Climb to the station cradle", {}), foot)
-	return _info(id, i18n.text("dawn.voices", "Load the voices into the cradle", {}), socket)
+	return _info(id, i18n.text("dawn.voices", "Insert the cylinder at the tower", {}), socket)
 
 
 func _to_deck(id: StringName, pos: Vector3) -> Dictionary:
@@ -424,11 +463,14 @@ func _to_deck(id: StringName, pos: Vector3) -> Dictionary:
 		target = $"../Waypoints/PlatformTop"
 	var info: Dictionary
 	if not bridge_down:
-		info = _info(id, i18n.text("dawn.lower", "Bridge lowering · Back to deck", {}), target)
+		if is_aboard():
+			info = _info(id, i18n.text("dawn.wait", "Aboard · Wait for the bridge", {}), null)
+		else:
+			info = _info(id, i18n.text("dawn.lower", "Bridge lowering · Back to deck", {}), target)
 		info["progress"] = bridge.progress()
 	elif is_aboard():
-		info = _info(id, i18n.text("dawn.hold", "Stay on deck to depart", {}), null)
+		info = _info(id, i18n.text("dawn.hold", "Hold the rear deck to depart", {}), null)
 		info["progress"] = clampf(board_time / board_hold, 0.0, 1.0)
 	else:
-		info = _info(id, i18n.text("dawn.board", "Board the rear deck", {}), target)
+		info = _info(id, i18n.text("dawn.board", "Get on the train", {}), target)
 	return info

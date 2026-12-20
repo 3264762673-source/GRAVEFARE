@@ -192,27 +192,35 @@ func _snapshot(tag: String) -> Image:
 	return image
 
 
-func _pixels(item: Control) -> Rect2:
-	var transform: Transform2D = item.get_viewport_transform() * item.get_global_transform()
-	return transform * Rect2(Vector2.ZERO, item.size)
+func _pixels(item: Control, frame: Image) -> Rect2:
+	# Read the frame texture, excluding letterbox gutters in the OS window.
+	var scale := Vector2(frame.get_size()) / _panel.size
+	return Transform2D.IDENTITY.scaled(scale) * item.get_global_transform() * Rect2(Vector2.ZERO, item.size)
 
 
 func _brass(frame: Image) -> int:
-	var band: Rect2 = _pixels(_ammo)
+	var band: Rect2 = _pixels(_ammo, frame)
 	var scale: float = band.size.x / _ammo.size.x
 	var bright: int = 0
-	var y: int = roundi(band.get_center().y)
-	var reach: int = ceili(14.0 * scale)
+	var y: int = roundi(band.position.y + band.size.y * 0.53)
+	var reach: int = ceili(9.0 * scale)
 	for row in range(y - reach, y + reach + 1):
-		for x in range(ceili(band.position.x), floori(band.position.x + 104.0 * scale)):
+		for x in range(ceili(band.get_center().x - 119 * scale), floori(band.get_center().x - 36 * scale)):
 			var color: Color = frame.get_pixel(x, row)
-			if color.r > 0.65 and color.g > 0.28:
+			var cyan := color.b > 0.76 and color.g > 0.68 and color.b > color.r + 0.21
+			var low := color.r > 0.86 and color.g > 0.36 and color.b > 0.27 and color.r > color.g + 0.30
+			if cyan or low:
 				bright += 1
 	return bright
 
 
 func _stamp(frame: Image, tag: String) -> void:
-	var box: Rect2 = _pixels(_badge)
+	# Sample the actual shield at the lower end of the armour rail.
+	var dial: Control = _panel._dial
+	var row: Rect2 = _pixels(dial, frame)
+	var scale := row.size.x / dial.size.x
+	var point: Vector2 = row.position + dial.crest(true) * scale
+	var box := Rect2(point, Vector2.ZERO).grow(10.0 * scale)
 	var bright: int = 0
 	var peak: float = 0.0
 	for y in range(ceili(box.position.y), floori(box.end.y)):
@@ -221,24 +229,25 @@ func _stamp(frame: Image, tag: String) -> void:
 			if delta.x + delta.y > box.size.x * 0.32:
 				continue
 			var color: Color = frame.get_pixel(x, y)
-			if color.r > 0.45:
+			if color.b > 0.60:
 				bright += 1
-			peak = maxf(peak, color.r)
-	u.check(peak >= 0.58 and bright >= 3, tag + " bright ink inside diamond")
+			peak = maxf(peak, color.b)
+	u.check(peak >= 0.73 and bright >= 3, tag + " rank visible inside shield")
 	_samples[tag + "_numeral"] = [peak, bright]
+	_samples[tag + "_bounds"] = [str(row), str(_pixels(_ammo, frame)), str(frame.get_size())]
 
 
 func _alert(frame: Image, tag: String) -> void:
-	var band: Rect2 = _pixels(_ammo)
+	var band: Rect2 = _pixels(_ammo, frame)
 	var scale: float = band.size.x / _ammo.size.x
 	var active: Array[int] = []
 	var stock: Array[int] = []
 	var red_reserve: int = 0
 	for y in range(ceili(band.position.y + 8.0 * scale), floori(band.end.y)):
-		for x in range(ceili(band.position.x + 110 * scale), floori(band.end.x)):
+		for x in range(ceili(band.position.x + 110 * scale), floori(band.get_center().x + 110.0 * scale)):
 			var color: Color = frame.get_pixel(x, y)
 			var warm: bool = color.r > 0.64 and color.g < color.r * 0.74
-			if x > band.end.x - 57 * scale:
+			if x > band.get_center().x + 36 * scale:
 				if warm:
 					red_reserve += 1
 				if color.get_luminance() > 0.52 and not stock.has(y):

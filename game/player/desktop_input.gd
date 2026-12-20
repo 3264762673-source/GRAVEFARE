@@ -7,9 +7,36 @@ extends Node
 
 var player: Node
 ## Set by the game root while a menu or pause blocks gameplay input.
-var blocked: bool = false
+var blocked: bool = false:
+	set(value):
+		blocked = value
+		if value:
+			_release_trigger()
 ## False after the click that captures the pointer; a held button must be released before firing.
 var _fire_armed: bool = true
+
+
+func _release_trigger() -> void:
+	if not _owns_desktop_field():
+		return
+	_fire_armed = false
+	player.intent.clear()
+	player.weapons.clear_field_requests()
+
+
+func _owns_desktop_field() -> bool:
+	return is_instance_valid(player) and player.field_mode and player.input_owner == &"desktop"
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _owns_desktop_field():
+		_release_trigger()
+		if not OS.has_feature("mobile"):
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func needs_capture() -> bool:
+	return _owns() and _owns_desktop_field() and not _pointer_ready()
 
 
 func _ready() -> void:
@@ -56,6 +83,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			intent.dodge = true
 		return
 	if event.is_action_pressed("fire"):
+		if not _pointer_ready():
+			return
+		_fire_armed = true
 		intent.fire_pressed = true
 	elif event.is_action_pressed("jump"):
 		intent.jump = true

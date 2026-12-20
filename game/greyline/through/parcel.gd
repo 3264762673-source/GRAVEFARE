@@ -33,6 +33,8 @@ func _buckle() -> void:
 
 func sample(take: StringName, seconds: float, light: float) -> void:
 	_letter.hide()
+	if take in [&"points", &"below", &"spring"]:
+		take = &""
 	_press.visible = take in [&"code", &"latch", &"takeit"]
 	_window.visible = take == &"answerme"
 	var lift: float = -1.0

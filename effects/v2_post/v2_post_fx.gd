@@ -69,32 +69,32 @@ const FIELD_REFERENCE_WEIGHT: float = 0.5 * 0.65
 @export_range(0.0, 1.0, 0.05) var field_contrast_scale: float = 0.35
 ## Steady field grade at the default master intensity. Light through the
 ## station roof has more headroom than the furnace. Keep steam off the brass.
-@export var station_haze: Color = Color("28454f")
-@export_range(0.0, 0.04, 0.001) var station_density: float = 0.009
-@export_range(1.0, 3.0, 0.05) var station_white: float = 1.55
-@export_range(0.0, 0.1, 0.001) var station_contrast_reduction: float = 0.013
-@export_range(0.0, 1.2, 0.01) var station_saturation: float = 0.86
-@export var foundry_haze: Color = Color("27333f")
+@export var station_haze: Color = Color("254b5c")
+@export_range(0.0, 0.04, 0.001) var station_density: float = 0.0085
+@export_range(1.0, 3.0, 0.05) var station_white: float = 1.72
+@export_range(0.0, 0.1, 0.001) var station_contrast_reduction: float = 0.018
+@export_range(0.0, 1.2, 0.01) var station_saturation: float = 0.92
+@export var foundry_haze: Color = Color("21384a")
 @export_range(0.0, 0.04, 0.001) var foundry_density: float = 0.011
-@export_range(1.0, 3.0, 0.01) var foundry_white: float = 1.08
+@export_range(1.0, 3.0, 0.01) var foundry_white: float = 1.35
 @export_range(0.0, 0.1, 0.001) var foundry_contrast_reduction: float = 0.031
-@export_range(0.0, 1.2, 0.01) var foundry_saturation: float = 1.02
+@export_range(0.0, 1.2, 0.01) var foundry_saturation: float = 0.95
 ## Keep the scene's own fog colour and density. Scale its incident light
 ## to separate the steel canopy, dark stairs and sunlit rooftops.
 @export_range(1.0, 3.0, 0.05) var through_white: float = 1.55
-@export_range(0.0, 8.0, 0.01) var yard_scatter: float = 2.8
-@export_range(0.0, 0.1, 0.001) var yard_contrast_reduction: float = 0.035
+@export_range(0.0, 8.0, 0.01) var yard_scatter: float = 3.45
+@export_range(0.0, 0.1, 0.001) var yard_contrast_reduction: float = 0.025
 @export_range(0.0, 1.2, 0.01) var yard_saturation: float = 0.95
-@export_range(0.0, 8.0, 0.01) var registry_scatter: float = 4.0
-@export_range(0.0, 0.1, 0.001) var registry_contrast_reduction: float = 0.067
+@export_range(0.0, 8.0, 0.01) var registry_scatter: float = 4.35
+@export_range(0.0, 0.1, 0.001) var registry_contrast_reduction: float = 0.082
 @export_range(0.0, 1.2, 0.01) var registry_saturation: float = 0.95
-@export_range(0.0, 8.0, 0.01) var dawn_scatter: float = 0.4
-@export_range(0.0, 0.1, 0.001) var dawn_contrast_reduction: float = 0.017
+@export_range(0.0, 8.0, 0.01) var dawn_scatter: float = 0.34
+@export_range(0.0, 0.1, 0.001) var dawn_contrast_reduction: float = 0.006
 @export_range(0.0, 1.2, 0.01) var dawn_saturation: float = 0.93
 ## Let the local armour break and hand rebound carry the impact at phone size.
-@export_range(0.0, 1.0, 0.05) var field_punch_blur: float = 0.45
-@export_range(0.0, 12.0, 0.5) var field_punch_split_px: float = 4.0
-@export_range(0.04, 0.2, 0.005) var field_punch_time: float = 0.085
+@export_range(0.0, 1.0, 0.05) var field_punch_blur: float = 0.10
+@export_range(0.0, 12.0, 0.5) var field_punch_split_px: float = 0.5
+@export_range(0.04, 0.2, 0.005) var field_punch_time: float = 0.065
 @export_range(2, 10) var field_punch_samples: int = 6
 ## Fraction of a simultaneous decorative pulse to keep on armor break.
 @export_range(0.0, 1.0, 0.05) var field_break_light: float = 0.25
@@ -202,7 +202,9 @@ var _field_grade: bool = false
 var _field_limits: Vector3 = Vector3.ONE # Last allowed flash, glitch and grain gains.
 var _break_frame: int = -1
 var _field_map: StringName = &""
-var _field_weight: float = 0.0
+var _field_weight: float = -1.0
+var _field_tier: StringName = &"high"
+var _field_lens: ShaderMaterial
 var _env_last_saturation: float = -1.0
 var _env_last_on: bool = false
 var _env_forced: bool = false
@@ -237,7 +239,12 @@ func _ready() -> void:
 	_grain_rect.visible = false
 	_grain_rect.modulate = Color(1, 1, 1, 0)
 	_apply_profile()
+	if _grade_mat != null:
+		_grade_mat.set_shader_parameter(&"field", _field_grade)
 	if _field_grade:
+		if _director != null:
+			_director.quality_changed.connect(_field_quality)
+			_field_quality(_director.quality_level, _director.budget_scale)
 		get_parent().hud.field_interrupted.connect(_clear_field_effects)
 		get_parent().settings.changed.connect(_field_setting)
 	_apply_grade(true)
@@ -358,8 +365,9 @@ func _apply_profile() -> void:
 			_set_prop(punch, &"big_aberration_px", field_punch_split_px)
 			var lens: ShaderMaterial = _material(punch)
 			if lens != null:
+				_field_lens = lens
 				_set_param(lens, &"samples", field_punch_samples)
-				_set_param(lens, &"clear_radius", 0.17)
+				_set_param(lens, &"clear_radius", 0.31)
 	if overclock != null:
 		_set_prop(overclock, &"flash_peak", 0.0)
 		_set_prop(overclock, &"fade_in_time", 0.18)
@@ -509,6 +517,17 @@ func _field_pulse_scale() -> float:
 	return scale * field_break_light if _break_frame == Engine.get_process_frames() else scale
 
 
+func _field_quality(tier: StringName, _budget: float) -> void:
+	_field_tier = tier
+	if _field_lens != null:
+		var samples := mini(3, field_punch_samples) if tier == &"low" else field_punch_samples
+		_field_lens.set_shader_parameter(&"samples", samples)
+	# The environment may only be bound later in the first frame.
+	_field_weight = -1.0
+	if mounted and _env != null:
+		_apply_grade(true)
+
+
 func _field_setting(key: StringName) -> void:
 	if not mounted or not _field_grade or key != &"flash_strength":
 		return
@@ -614,8 +633,8 @@ func _on_zeal_changed(active: bool) -> void:
 func _trigger_flash(color: Color, peak: float, seconds: float) -> void:
 	var k: float = clampf(peak * clampf(intensity, 0.0, 1.0), 0.0, 0.35)
 	if _field_grade:
-		k *= _field_pulse_scale() * 0.30
-	if k <= 0.001 or seconds <= 0.0:
+		k *= _field_pulse_scale() * 0.20
+	if k <= 0.0001 or seconds <= 0.0:
 		return
 	# A stronger running flash keeps the peak (max-compose, never additive).
 	if _flash_active and _flash_peak * _remaining(_flash_t, _flash_time) > k:
@@ -634,7 +653,7 @@ func _trigger_flash(color: Color, peak: float, seconds: float) -> void:
 func _trigger_glitch(level_in: float = -1.0, seconds: float = -1.0, profile: StringName = &"parry") -> void:
 	var k: float = clampf(intensity, 0.0, 1.0)
 	var level: float = clampf((parry_glitch_level if level_in < 0.0 else level_in) * k, 0.0, 0.6)
-	level *= _field_pulse_scale()
+	level *= _field_pulse_scale() * (0.65 if _field_grade else 1.0)
 	if level <= 0.001:
 		return
 	# Max-compose with a stronger running glitch (execution/parry keep their moment).
@@ -693,7 +712,7 @@ func _apply_glitch_profile(profile: StringName) -> void:
 	if _field_grade:
 		# The legacy tear probability falls with intensity, but a triggered
 		# band still displaces a full row. Keep only a narrow colored edge.
-		var width: float = lerpf(0.08, 0.16, get_parent().settings.flash_strength)
+		var width: float = lerpf(0.06, 0.12, get_parent().settings.flash_strength)
 		_glitch_mat.set_shader_parameter(&"edge_width", width)
 		_glitch_mat.set_shader_parameter(&"tear_chance", 0.0)
 		_glitch_mat.set_shader_parameter(&"aberration_px", 0.0)
@@ -705,7 +724,7 @@ func _apply_flash() -> void:
 	flash_peak_now = a
 	_flash_rect.color = Color(_flash_color.r, _flash_color.g, _flash_color.b, a)
 	_flash_rect.visible = a > 0.002
-	if a <= 0.002:
+	if a <= (0.0001 if _field_grade else 0.002):
 		_stop_flash()
 
 
@@ -741,8 +760,8 @@ func _stop_glitch() -> void:
 
 func _trigger_grain(peak: float, seconds: float) -> void:
 	var k: float = clampf(peak * clampf(intensity, 0.0, 1.0), 0.0, 0.3)
-	k *= _field_pulse_scale()
-	if k <= 0.001 or seconds <= 0.0:
+	k *= _field_pulse_scale() * (0.22 if _field_grade else 1.0)
+	if k <= 0.0001 or seconds <= 0.0:
 		return
 	# One grain quad, max-composed like the flash: a weaker pulse never dims a stronger one.
 	if _grain_active and _grain_peak * _remaining(_grain_t, _grain_time) > k:
@@ -798,7 +817,7 @@ func _apply_grain() -> void:
 	grain_level_now = a
 	_grain_rect.modulate = Color(1, 1, 1, a)
 	_grain_rect.visible = a > 0.002
-	if a <= 0.002:
+	if a <= (0.0001 if _field_grade else 0.002):
 		_stop_grain()
 
 
@@ -904,6 +923,12 @@ func _bind_environment() -> void:
 		_env_saved["density"] = _env.fog_density
 		_env_saved["scatter"] = _env.fog_light_energy
 		_env_saved["white"] = _env.tonemap_white
+		_env_saved["exposure"] = _env.tonemap_exposure
+		_env_saved["glow"] = _env.glow_enabled
+		_env_saved["threshold"] = _env.glow_hdr_threshold
+		_env_saved["bloom"] = _env.glow_bloom
+		_env_saved["intensity"] = _env.glow_intensity
+		_field_weight = -1.0
 	_apply_grade(true)
 
 
@@ -924,7 +949,31 @@ func _field_air(weight: float, scatter: float = 1.0) -> void:
 		white = foundry_white if forge else station_white
 	else:
 		_env.fog_light_energy = float(_env_saved["scatter"]) * lerpf(1.0, scatter, weight)
+	# Hold the sky and furnace highlights while opening the stairs. All
+	# values are relative to the room's own exposure, including dawn.
+	var exposure := 1.0
+	match _field_map:
+		&"field_belfry":
+			exposure = 1.06
+		&"field_foundry":
+			exposure = 1.08
+		&"field_railyard":
+			exposure = 1.09
+		&"field_reliquary":
+			exposure = 1.25
+		&"field_dawn":
+			white = 1.72
 	_env.tonemap_white = lerpf(_env_saved["white"], white, weight)
+	_env.tonemap_exposure = float(_env_saved["exposure"]) * lerpf(1.0, exposure, weight)
+	# Only emissive peaks should bloom. Preserve intentionally unlit maps
+	# and let Low skip the glow chain entirely. No screen copy in the HUD.
+	var allowed: bool = _env_saved["glow"]
+	_env.glow_enabled = allowed and (_field_tier != &"low" or weight == 0.0)
+	if allowed:
+		var scale := 0.76 if _field_tier == &"high" else 0.55
+		_env.glow_hdr_threshold = lerpf(_env_saved["threshold"], 1.08, weight)
+		_env.glow_bloom = lerpf(_env_saved["bloom"], 0.01, weight)
+		_env.glow_intensity = float(_env_saved["intensity"]) * lerpf(1.0, scale, weight)
 
 
 ## Push the grade's contrast / saturation into the environment. Only writes when the effective
@@ -1059,6 +1108,9 @@ func _process(_delta: float) -> void:
 
 func _teardown() -> void:
 	remove_from_group(GROUP)
+	if is_instance_valid(_director) and _director.quality_changed.is_connected(_field_quality):
+		_director.quality_changed.disconnect(_field_quality)
+	_field_lens = null
 	if _bus != null and is_instance_valid(_bus):
 		for pair: Array in [
 			[&"execution_started", _on_execution_started],

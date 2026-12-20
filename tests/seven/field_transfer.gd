@@ -7,7 +7,7 @@ extends "res://tests/seven/through_ticket.gd"
 
 const ROWS: Array = [
 	["bridge", "bell"],
-	["high", "low"],
+	["low", "high"],
 	["west", "east"],
 	["cylinder", "freight"],
 	["cradle", "drawbridge"],
@@ -56,6 +56,7 @@ func _run() -> void:
 		await process_frame
 	_policy = await load("res://tests/seven/night_ticket.gd").open(game)
 	_landscape = Vector2i(640, 360) if _arg("small", "no") == "yes" else Vector2i(844, 390)
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	root.size = _landscape
 	_pad.force_visible = true
 	_pad.safe_insets_override = Vector4(68, 0, 68, 24)
@@ -83,7 +84,12 @@ func _run() -> void:
 			_station == 5 and menus.v2_menu_visible() and paused,
 			"menu restored after last chapter"
 	)
-	u.check(_policy.calls.size() == 6 - maxi(first, 3), "one isolated access check per paid entry")
+	# The existing desktop editor preview deliberately never calls a Host.
+	if OS.has_feature("editor") and OS.is_debug_build():
+		u.data["access_mode"] = "editor preview, no live entitlement check"
+		u.check(_policy.calls.is_empty(), "offline editor preview")
+	else:
+		u.check(_policy.calls.size() == 6 - maxi(first, 3), "one isolated access check per paid entry")
 	u.finish("FIELD_TRANSFER_RESULT")
 
 
@@ -188,15 +194,21 @@ func _travel(button: Button) -> bool:
 			continue
 		level = game.level
 		_cinema = level.get_node("Orders")
-		if _cinema.active and not _cinema.preparing and _cinema.elapsed > 0.55:
+		if _station == 1:
+			if _cinema.active and not _cinema.preparing and _cinema.elapsed > 0.55:
+				break
+		elif not paused and not _cinema.active and _cinema.index == _station * 10:
 			break
 	if game.field_chapter() != _station or not is_instance_valid(_cinema):
 		u.check(false, "chapter not reached %d" % _station)
 		return false
-	_screen("film", false)
-	var skip: Vector2 = _cinema.get_node("HudLayer/Film/Skip").get_global_rect().get_center()
-	_finger(0, skip, true)
-	_finger(0, skip, false)
+	if _station == 1:
+		_screen("film", false)
+		var skip: Vector2 = _cinema.get_node("HudLayer/Film/Skip").get_global_rect().get_center()
+		_finger(0, skip, true)
+		_finger(0, skip, false)
+	else:
+		u.check(not _cinema.active and root.get_camera_3d() == player.camera, "live chapter handoff")
 	await _draws(8)
 	_screen("arrival", true)
 	_check_surfaces()
@@ -205,7 +217,7 @@ func _travel(button: Button) -> bool:
 			"scene chapter %d" % _station
 	)
 	u.check(root.get_node("GameState").chapter == _station, "run chapter %d" % _station)
-	u.check(not _cinema.active and not paused and _fired == start_shots, "touch skip clean")
+	u.check(not _cinema.active and not paused and _fired == start_shots, "no stray shot on arrival")
 	if _cinema.active or paused:
 		return false
 	var at: Vector2 = _dial(&"fire")
@@ -241,15 +253,23 @@ func _travel(button: Button) -> bool:
 		_finger(2, _dial(&"aim"), true)
 		await u.frames(7)
 		u.check(intent.aim, "scope engaged")
+		var call: Label = _cinema.transmission
+		var channel: String = call.current_key()
+		var remaining: float = call._remaining
 		root.size = Vector2i(_landscape.y, _landscape.x)
 		await _draws(8)
 		_screen("portrait", false)
 		u.check(paused and _cinema.get_node("HudLayer/Turn").visible, "rotation owns the view")
+		u.check(not call.visible and call.current_key() == channel and absf(call._remaining - remaining) < 0.05,
+				"rotation holds the same call %d" % _station)
 		root.size = _landscape
 		await _draws(9)
 		_finger(2, _dial(&"aim"), false)
 		_screen("returned", true)
 		u.check(not intent.aim and not paused, "no retained scope")
+		if remaining > 0.3:
+			u.check(call.is_visible_in_tree() and call.current_key() == channel and call._remaining < remaining,
+					"call resumes in landscape %d" % _station)
 	var tab: Button = game.get_node("HudLayer/QuestTab")
 	_tap(tab)
 	await _draws(9)
@@ -277,7 +297,7 @@ func _journal(pane: Control) -> void:
 	u.check(head.contains("%02d" % _station), "journal identifies stop %d" % _station)
 	u.check(name_a in _messages[name_key_a].translations.values(), "entry A " + name_key_a)
 	u.check(name_b in _messages[name_key_b].translations.values(), "entry B " + name_key_b)
-	u.check(not pane.get_node("Route").text.is_empty(), "route %d" % _station)
+	u.check(not pane.get_node("Plan/Route").text.is_empty(), "route %d" % _station)
 	u.data["titles_%d" % _station] = [head, name_a, name_b, pane.get_node("Aim").text]
 	if _arg("shots", "off") == "on":
 		await u.screenshot("journal_%d" % _station)

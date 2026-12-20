@@ -52,6 +52,23 @@ var _roll: float
 var _mark: Vector3
 
 
+# A single seat performance. After the salute, follow Nat's count, nod
+# on "Present", then let the eyes find the light before the chest turns.
+# All offsets are absolute samples, including on resume and reverse seeks.
+func sample_passenger(seconds: float, progress: float) -> void:
+	sample_role(&"home", minf(5.2, seconds * 5.2 / 6.0), 5.2, progress)
+	var listen := smoothstep(4.7, 6.95, seconds)
+	var nod := _beat(seconds, 8.88, 9.24, 9.38, 9.92)
+	var daylight := smoothstep(11.58, 13.73, seconds)
+	var turn := smoothstep(12.03, 14.4, seconds)
+	var rest := smoothstep(9.57, 11.37, seconds)
+	_gaze += Vector3(9.0, 18.0, 2.0) * listen + Vector3(14.0, -1.0, 0.0) * nod
+	_gaze += Vector3(-16.0, -30.0, -2.0) * daylight
+	_torso += Vector3(-2.0, 7.0, 0.0) * listen + Vector3(3.0, 0.0, 0.0) * nod
+	_torso += Vector3(-3.0, -9.0, 1.5) * turn
+	_lift -= Vector2(2.6, 3.8) * rest
+
+
 func travel_distance(clip: StringName, t: float, duration: float) -> float:
 	var curve: Array[float] = HEAVY if clip == &"walk_heavy" else WALK
 	# Preserve the authored actor mark at 52% of the shot.

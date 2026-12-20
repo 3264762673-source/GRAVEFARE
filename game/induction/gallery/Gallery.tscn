@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://game/induction/gallery/gallery.gd" id="1_route"]
 [ext_resource type="PackedScene" path="res://game/induction/brass/CopperDial.tscn" id="2_dial"]
 [ext_resource type="Shader" path="res://game/induction/gallery/metalwork.gdshader" id="3_metal"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron"]
 [ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="4_rough"]
 [ext_resource type="ArrayMesh" path="res://assets/models/FieldGallery/arch.obj" id="5_arch"]
 [ext_resource type="ArrayMesh" path="res://assets/models/FieldGallery/plaque.obj" id="6_plate"]
@@ -11,28 +12,38 @@
 
 [sub_resource type="ShaderMaterial" id="Gilded"]
 shader = ExtResource("3_metal")
+shader_parameter/surface_texture = ExtResource("iron")
 shader_parameter/hammer_marks = ExtResource("4_rough")
 shader_parameter/inlay = Color(1, 0.76, 0.36, 1)
 shader_parameter/light_level = 1.4
 
 [sub_resource type="ShaderMaterial" id="ToCrank"]
 shader = ExtResource("3_metal")
+shader_parameter/surface_texture = ExtResource("iron")
 shader_parameter/hammer_marks = ExtResource("4_rough")
 shader_parameter/inlay = Color(1, 0.66, 0.23, 1)
 shader_parameter/light_level = 0.65
 
 [sub_resource type="ShaderMaterial" id="ToSpan"]
 shader = ExtResource("3_metal")
+shader_parameter/surface_texture = ExtResource("iron")
 shader_parameter/hammer_marks = ExtResource("4_rough")
-shader_parameter/inlay = Color(0.36, 0.72, 0.81, 1)
-shader_parameter/light_level = 0.39
+shader_parameter/inlay = Color(1, 0.75, 0.28, 1)
+shader_parameter/light_level = 0.76
+
+[sub_resource type="ShaderMaterial" id="WayGlass"]
+shader = ExtResource("3_metal")
+shader_parameter/surface_texture = ExtResource("iron")
+shader_parameter/hammer_marks = ExtResource("4_rough")
+shader_parameter/inlay = Color(1, 0.79, 0.37, 1)
+shader_parameter/light_level = 1.32
 
 [node name="Gallery" type="Node3D"]
 script = ExtResource("1_route")
 approach_material = SubResource("ToCrank")
 return_material = SubResource("ToSpan")
 
-[node name="Hall" type="MeshInstance3D" parent="."]
+[node name="Hall" type="MeshInstance3D" parent="." groups=["scene_surface"]]
 position = Vector3(22.5, 2.13, 36.16)
 cast_shadow = 0
 mesh = ExtResource("6_plate")
@@ -44,11 +55,12 @@ scale = Vector3(1.27, 1.27, 1.27)
 
 [node name="West" type="MeshInstance3D" parent="Hall"]
 position = Vector3(0, 0, 0.155)
+scale = Vector3(1.36, 1.36, 1)
 cast_shadow = 0
 mesh = ExtResource("7_turn")
-material_override = SubResource("Gilded")
+material_override = SubResource("WayGlass")
 
-[node name="Corner" type="MeshInstance3D" parent="."]
+[node name="Corner" type="MeshInstance3D" parent="." groups=["scene_surface"]]
 position = Vector3(6.16, 1.94, 40.5)
 rotation = Vector3(0, 1.5707963, 0)
 cast_shadow = 0
@@ -62,9 +74,43 @@ scale = Vector3(1.27, 1.27, 1.27)
 [node name="North" type="MeshInstance3D" parent="Corner"]
 position = Vector3(0, 0, 0.155)
 rotation = Vector3(0, 0, 3.1415927)
+scale = Vector3(1.36, 1.36, 1)
 cast_shadow = 0
 mesh = ExtResource("7_turn")
-material_override = SubResource("Gilded")
+material_override = SubResource("WayGlass")
+
+[node name="Return" type="Node3D" parent="."]
+visible = false
+
+[node name="Winch" type="MeshInstance3D" parent="Return" groups=["scene_surface"]]
+position = Vector3(17.32, 1.61, 26.84)
+rotation = Vector3(0, 3.1415927, 0)
+scale = Vector3(0.40, 0.40, 0.40)
+cast_shadow = 0
+mesh = ExtResource("6_plate")
+material_override = SubResource("ToSpan")
+
+[node name="Turn" type="MeshInstance3D" parent="Return/Winch"]
+position = Vector3(0, 0, 0.155)
+rotation = Vector3(0, 0, 3.1415927)
+scale = Vector3(1.74, 1.74, 1)
+cast_shadow = 0
+mesh = ExtResource("7_turn")
+material_override = SubResource("WayGlass")
+
+[node name="Exit" type="MeshInstance3D" parent="Return" groups=["scene_surface"]]
+position = Vector3(13.5, 2.15, 41.84)
+rotation = Vector3(0, 3.1415927, 0)
+cast_shadow = 0
+mesh = ExtResource("6_plate")
+material_override = SubResource("ToSpan")
+
+[node name="Turn" type="MeshInstance3D" parent="Return/Exit"]
+position = Vector3(0, 0, 0.155)
+scale = Vector3(1.74, 1.74, 1)
+cast_shadow = 0
+mesh = ExtResource("7_turn")
+material_override = SubResource("WayGlass")
 
 [node name="Threshold" type="MeshInstance3D" parent="."]
 position = Vector3(17.52, 0, 40.5)
@@ -80,7 +126,7 @@ cast_shadow = 0
 mesh = ExtResource("5_arch")
 material_override = SubResource("ToCrank")
 
-[node name="Conduit" type="MeshInstance3D" parent="."]
+[node name="Conduit" type="MeshInstance3D" parent="." groups=["scene_surface"]]
 cast_shadow = 0
 mesh = ExtResource("8_rail")
 material_override = SubResource("ToCrank")

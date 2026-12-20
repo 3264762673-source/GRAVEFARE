@@ -50,7 +50,7 @@ shader_parameter/stone = ExtResource("10_stone")
 [sub_resource type="ShaderMaterial" id="Cast"]
 resource_local_to_scene = true
 shader = ExtResource("2_cast")
-shader_parameter/iron = ExtResource("3_iron")
+shader_parameter/surface_texture = ExtResource("3_iron")
 shader_parameter/pit = ExtResource("4_pit")
 shader_parameter/tide = ExtResource("5_tide")
 
@@ -166,7 +166,7 @@ material_override = SubResource("Cast")
 
 [node name="CoolingSaddles" parent="Tunnel" instance=ExtResource("cooling")]
 
-[node name="Tracks" type="MeshInstance3D" parent="."]
+[node name="Tracks" type="MeshInstance3D" parent="." groups=["scene_surface"]]
 visibility_range_end = 33.0
 visibility_range_end_margin = 2.0
 mesh = ExtResource("m_tracks")

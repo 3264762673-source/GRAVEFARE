@@ -59,6 +59,9 @@ static func radius_for(
 		stick_clearance: float = INF
 ) -> float:
 	var reach: float = minf(view.x, view.y) * 0.29
+	# Rear contacts share a bearing with the bottom-centred magazine and
+	# the lesson above it. Ease inward only along the lower part of the arc.
+	reach *= 1.0 - 0.32 * smoothstep(0.45, 0.97, sin(angle))
 	# On a tall tablet the rear-left notch reaches the stick first. Include
 	# the grip margin plus the complete outer stroke before turning right.
 	var left: float = clampf(stick_clearance - 32.0, 76.0, reach)

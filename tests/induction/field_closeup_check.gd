@@ -30,9 +30,9 @@ func _run() -> void:
 		_face(victim.aim_point())
 		victim.on_perfect_dodged(player)
 		await u.frames(5)
-		u.check(pad._execute, "fire becomes finisher")
+		u.check(pad._execute, "melee offers finisher")
 		var first_frame: int = Engine.get_frames_drawn()
-		var fire: Vector2 = _point(&"fire")
+		var fire: Vector2 = _point(&"melee")
 		_tap(1, fire, true)
 		await u.frames(2)
 		_tap(1, fire, false)
@@ -45,10 +45,10 @@ func _run() -> void:
 		for fixture: Light3D in [stage._key_light, stage._rim_light]:
 			u.check(fixture is OmniLight3D and fixture.visible, "close lights match the hall")
 			u.check(fixture.light_cull_mask == stage.LIGHT_LAYER, "performers only")
-		var actor: Node = stage.get_node("Actor/Marine/Model/Armature/Skeleton3D")
+		var actor: Skeleton3D = stage.get_node("Actor/Marine/Model/Armature/Skeleton3D")
 		var body: MeshInstance3D = actor.get_node("char1")
-		var original: MeshInstance3D = film.get_node("Stage/Marine/Model/Armature/Skeleton3D/char1")
-		u.check(body.mesh == original.mesh and body.skin == original.skin, "shared actor and skin")
+		u.check(body.mesh == preload("res://assets/models/FieldRegalia/performer.res"), "field performer")
+		u.check(_bound_to_actor(body, actor), "all performer joints resolve on the active skeleton")
 		u.check(
 				actor.has_node("Plate/Belltower") and actor.has_node("Helm/Lantern"),
 				"coat of arms"
@@ -73,8 +73,8 @@ func _run() -> void:
 			if stage.elapsed >= stage.pull_time and stage.elapsed < stage.push_start:
 				u.check(stage.actor.visible, "actor visible before returning to helmet")
 			if captures < steps.size() and stage.elapsed >= steps[captures]:
-				await RenderingServer.frame_post_draw
-				if _arg("shots", "on") == "on":
+				if DisplayServer.get_name() != "headless" and _arg("shots", "on") == "on":
+					await RenderingServer.frame_post_draw
 					var path: String = u.out_dir.path_join("take%d_%d.png" % [attempt, captures])
 					u.check(root.get_texture().get_image().save_png(path) == OK, "save frame")
 				captures += 1
@@ -113,3 +113,14 @@ func _run() -> void:
 			"classic stage restored"
 	)
 	u.finish("FIELD_CLOSEUP_RESULT")
+
+
+func _bound_to_actor(body: MeshInstance3D, actor: Skeleton3D) -> bool:
+	if body.get_node_or_null(body.skeleton) != actor or body.skin == null or body.skin.get_bind_count() == 0:
+		return false
+	for i in body.skin.get_bind_count():
+		var joint := body.skin.get_bind_name(i)
+		var bone := actor.find_bone(joint) if not joint.is_empty() else body.skin.get_bind_bone(i)
+		if bone < 0 or bone >= actor.get_bone_count():
+			return false
+	return true

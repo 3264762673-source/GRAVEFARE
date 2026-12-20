@@ -13,6 +13,7 @@ var _director: Node
 var _events: Node
 var _dry: AudioStreamPlayer
 var _wet: AudioStreamPlayer3D
+var _dash: AudioStreamPlayer3D
 var _elite: Node3D
 var _dummy_prop: Node3D
 var _tap_reports: Array[Dictionary] = []
@@ -61,13 +62,15 @@ func _run() -> void:
 	_hall = level.get_node("FieldSound")
 	_work = _hall.get_node("Handwork")
 	_dry = _hall.get_node("Contact")
-	_wet = _hall.get_node("Air")
+	_wet = _work.get_node("Surface")
+	_dash = _hall.get_node("Air")
 	_hall.accent.connect(_note_contact)
 	_director.cue_played.connect(_note_director)
 	var slots: Array[Node] = _hall.get_children()
 	var hands: Array[Node] = _work.get_children()
 	u.check(not _director._inert and _hall._can_play(), "live field and detector")
 	u.check(_dry.max_polyphony == 1 and _dry.bus == &"Impacts", "one dry effects voice")
+	u.check(_wet.bus == &"Impacts" and _wet != _dash, "surface independent of dash")
 	u.check(_dry.volume_db == -10.0 and _wet.max_distance == 10.0, "original gain and range")
 	u.check("receipt" in _hall and _hall.get("receipt") != null, "baked brass assigned")
 	if "receipt" in _hall and _hall.get("receipt") != null:
@@ -139,7 +142,8 @@ func _tap_heard(info: RefCounted) -> void:
 		return
 	_tap_reports.append({
 		"material": HIT_SURFACE.for_hit(info), "tier": info.tier, "region": info.region,
-		"damage": info.damage, "brass": _brass(), "dash_retained": _wet.playing,
+		"damage": info.damage, "brass": _brass(), "plate": _wet.playing and _wet.stream == _work.ring,
+		"dash_retained": _dash.playing and _dash.stream == _hall.currents[0],
 		"kind": info.weapon_id, "tick": Engine.get_physics_frames(),
 	})
 
@@ -159,8 +163,8 @@ func _actual_tap() -> void:
 	if _tap_reports.size() == 1:
 		var row: Dictionary = _tap_reports[0]
 		u.check(row.material == &"metal" and row.damage > 0.0 and row.tier == 1, "nonlethal plate")
-		u.check(row.dash_retained and row.brass, "touch while dash slot occupied")
-		u.check(_contact_notes == 0, "no duplicate grip or field accent")
+		u.check(row.dash_retained and row.plate and not row.brass, "touch while dash slot occupied")
+		u.check(_contact_notes == 1, "one contact, no duplicate grip or field accent")
 	print("PLATE_RECEIPT_TAP ", JSON.stringify(_tap_reports))
 	if _probe != null:
 		await _save_take(&"tap")
@@ -180,9 +184,9 @@ func _clear_trial() -> void:
 
 
 func _occupy() -> void:
-	_wet.global_position = player.eye_position() + _left
-	_wet.stream = _hall.currents[0]
-	_wet.play()
+	_dash.global_position = player.eye_position() + _left
+	_dash.stream = _hall.currents[0]
+	_dash.play()
 
 
 func _shot_audio(id: StringName = &"bolter") -> void:
@@ -201,7 +205,7 @@ func _land(key: StringName, id: StringName = &"bolter") -> void:
 	info.tier = 3 if info.killed else (2 if info.is_weakpoint or info.is_melee else 1)
 	info.weapon_id = &"explosion" if key == &"secondary" else id
 	info.region = &"head" if key == &"soft" else &"torso"
-	info.distance = 3.5 if key in [&"near", &"occupied", &"cluster"] else 12.0
+	info.distance = 3.5 if key in [&"near", &"occupied", &"busy_surface", &"cluster"] else 12.0
 	info.direction = _front
 	info.normal = -_front
 	info.position = player.eye_position() + info.direction * info.distance
@@ -214,6 +218,11 @@ func _pattern(key: StringName) -> void:
 	var at: Vector3 = player.eye_position() + _front * 3.5
 	if key == &"occupied":
 		_occupy()
+	elif key == &"busy_surface":
+		# A borrowed surface voice is distinct from the gap after a real strike.
+		_wet.global_position = at
+		_wet.stream = _work.stone[0]
+		_wet.play()
 	elif key == &"cluster":
 		_work._surface(at, Vector3.UP, &"bolter", null)
 		u.check(_work._quiet > 0.0 and _wet.playing, "stone already occupies surface gap")
@@ -236,17 +245,21 @@ func _pattern(key: StringName) -> void:
 			_land(key)
 	if key == &"break_last":
 		_hurt(_left, 24.0)
-	var expected: bool = key in [&"far", &"occupied", &"cluster"]
+	var expected: bool = key in [&"far", &"busy_surface", &"cluster"]
 	u.check(_brass() == expected, "receipt eligibility " + key)
 	if expected:
 		u.check(_contact_notes == 0 and _dry.pitch_scale == 1.0, "audio only " + key)
 		u.check(not _director_notes.has(&"hit_flesh_light"), "no false flesh " + key)
 	if key == &"occupied":
-		u.check(_wet.playing and _wet.stream == _hall.currents[0], "dash kept")
+		u.check(_dash.playing and _dash.stream == _hall.currents[0], "dash kept")
+	if key == &"busy_surface":
+		u.check(_wet.playing and _wet.stream == _work.stone[0], "borrowed surface kept")
+		_wet.stop()
+		_wet.stream = null
 	if key == &"cluster":
 		u.check(_wet.playing and _work.stone.has(_wet.stream), "stone retained")
-	if key == &"near":
-		u.check(_contact_notes == 1 and _wet.stream == _work.ring, "one local metal accent")
+	if key in [&"near", &"occupied"]:
+		u.check(_contact_notes == 1 and _wet.playing and _wet.stream == _work.ring, "one local metal accent")
 	if key == &"weak":
 		u.check(_director_notes.has(&"hit_weakpoint"), "weak result retained")
 	if key == &"soft":
@@ -258,7 +271,7 @@ func _pattern(key: StringName) -> void:
 
 func _controls() -> void:
 	for key: StringName in [
-		&"void", &"wall", &"far_wall", &"then_wall", &"near", &"far", &"occupied", &"cluster",
+		&"void", &"wall", &"far_wall", &"then_wall", &"near", &"far", &"occupied", &"busy_surface", &"cluster",
 		&"prop", &"zero", &"weak", &"kill", &"secondary", &"soft", &"melee", &"foreign",
 		&"near_first", &"soft_first", &"zero_first", &"break_first", &"break_last",
 	]:

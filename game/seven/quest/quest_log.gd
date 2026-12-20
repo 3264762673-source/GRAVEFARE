@@ -8,19 +8,38 @@ const UiKit = preload("res://ui/ui_kit.gd")
 const GOLD := Color("ffd491")
 const Mark = preload("res://game/seven/insignia/spanwatch.gd")
 const GUTTER: float = 24.0
+const CALLS_PER_PAGE := 3
 
 var _tab: Button
 var _hud: Control
 var _panel: Control
 var _settings: Control
+var _last_safe := Vector4.ZERO
+var _received := PackedStringArray()
+var _reading := false
+var _map_height := 0.0
+var _older := 0
 var _regular_width: float
 var _regular_sampling := OVERSAMPLING_WITH_SCALE_PARENT_NODE
 
 @onready var _sheet: PanelContainer = $Sheet
 @onready var _entry: Button = $OpenLog
 @onready var _page: VBoxContainer = $Sheet/Page
+@onready var _calls: RichTextLabel = $Sheet/Page/Calls
+@onready var _radio: Button = $Sheet/Page/Signature/Radio
+@onready var _earlier: Button = $Sheet/Page/Signature/Earlier
+@onready var _later: Button = $Sheet/Page/Signature/Later
+@onready var _number: Label = $Sheet/Page/Signature/Number
 @onready var _first: HBoxContainer = $Sheet/Page/Line/Stops/A
 @onready var _second: HBoxContainer = $Sheet/Page/Line/Stops/B
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not _sheet.is_visible_in_tree() or not event is InputEventKey:
+		return
+	if event.pressed and not event.echo and event.keycode == KEY_M and not event.is_command_or_control_pressed() and not event.alt_pressed:
+		get_viewport().set_input_as_handled()
+		_hud.get_node("../..").resume()
 
 
 func bind(hud: Control, tab: Button, panel: Control, settings: Control) -> void:
@@ -28,12 +47,18 @@ func bind(hud: Control, tab: Button, panel: Control, settings: Control) -> void:
 	_tab = tab
 	_panel = panel
 	_panel.resized.connect(_arrange, CONNECT_DEFERRED)
+	_sheet.minimum_size_changed.connect(_arrange, CONNECT_DEFERRED)
 	_settings = settings
 	_regular_width = panel.custom_minimum_size.x
 	_regular_sampling = panel.oversampling_with_scale
 	_tab.pressed.connect(_open_from_hud)
 	PressSkin.fit(_entry, false, true)
 	_entry.pressed.connect(_show_page)
+	for button: Button in [_radio, _earlier, _later]:
+		PressSkin.fit(button, false, true, 3.0)
+	_radio.pressed.connect(_toggle_calls)
+	_earlier.pressed.connect(_turn_calls.bind(1))
+	_later.pressed.connect(_turn_calls.bind(-1))
 	_settings.visibility_changed.connect(_sync_settings)
 	get_parent().visibility_changed.connect(_sync_pause)
 	# The touch layer updates device insets on the same resize notification.
@@ -61,11 +86,19 @@ func _open_from_hud() -> void:
 		_show_page()
 
 
+func _process(_delta: float) -> void:
+	# An inset change need not resize the canvas (notches, system bars).
+	if _sheet.is_visible_in_tree() and _hud.get_node("../TouchControls").safe_insets() != _last_safe:
+		_arrange()
+
+
 func _sync_pause() -> void:
+	set_process(false)
 	# Entering another chapter or resuming never carries a previous page across.
 	if _sheet.visible:
 		_restore_menu()
 	_sheet.hide()
+	_received.clear()
 	_entry.show()
 	_sync_settings()
 
@@ -89,6 +122,9 @@ func _restore_menu() -> void:
 
 
 func _show_page() -> void:
+	_reading = false
+	_older = 0
+	set_process(true)
 	_entry.hide()
 	_sheet.show()
 	_refresh()
@@ -99,6 +135,7 @@ func _arrange() -> void:
 	if not is_visible_in_tree():
 		return
 	var safe: Vector4 = _hud.get_node("../TouchControls").safe_insets()
+	_last_safe = safe
 	var factor: float = 2.1 if size.y > size.x else 1.0
 	_entry.pivot_offset = _entry.size * 0.5
 	_entry.scale = Vector2.ONE * factor
@@ -111,27 +148,34 @@ func _arrange() -> void:
 	if size.y > size.x:
 		_stack(centre, width, size.y - safe.y - safe.w)
 		return
-	_panel.scale = Vector2.ONE
-	_sheet.scale = Vector2.ONE
 	_panel.oversampling_with_scale = _regular_sampling
-	_panel.pivot_offset = Vector2.ZERO
-	_sheet.pivot_offset = Vector2.ZERO
 	var menu: float = clampf(width - GUTTER - 712.0, 346.0, 424.0)
 	var book: float = minf(768.0, width - GUTTER - menu)
 	_panel.custom_minimum_size.x = menu
-	_sheet.custom_minimum_size = Vector2(book, _panel.get_combined_minimum_size().y)
-	UiKit.pin(_sheet, PRESET_CENTER, centre - Vector2((menu + GUTTER) * 0.5, 0))
-	UiKit.pin(_panel, PRESET_CENTER, centre + Vector2((book + GUTTER) * 0.5, 0))
+	var height := _panel.get_combined_minimum_size().y
+	_sheet.custom_minimum_size = Vector2(book, maxf(height, _map_height if _reading else 0.0))
+	# Content can be wider than requested after a language or inset change.
+	var page := _sheet.get_combined_minimum_size()
+	var controls := _panel.get_combined_minimum_size()
+	var zoom := minf(1.0, minf(width / (page.x + GUTTER + controls.x),
+			(size.y - safe.y - safe.w - 8.0) / maxf(page.y, controls.y)))
+	_sheet.pivot_offset = page * 0.5
+	_panel.pivot_offset = controls * 0.5
+	_sheet.scale = Vector2.ONE * zoom
+	_panel.scale = _sheet.scale
+	UiKit.pin(_sheet, PRESET_CENTER, centre - Vector2((controls.x + GUTTER) * zoom * 0.5, 0))
+	UiKit.pin(_panel, PRESET_CENTER, centre + Vector2((page.x + GUTTER) * zoom * 0.5, 0))
 
 
 ## Rotation while reading keeps the existing pause modal active. Stacking its
 ## controls preserves the size of the type and the hit area on a narrow screen.
 func _stack(centre: Vector2, width: float, height: float) -> void:
-	var book := Vector2(712, 580)
-	var menu := Vector2(book.x, _panel.get_combined_minimum_size().y)
-	var zoom: float = minf(width / book.x, (height - 48.0) / (book.y + GUTTER + menu.y))
+	var book := Vector2(712, maxf(600.0, _page.get_combined_minimum_size().y + 72.0))
 	_sheet.custom_minimum_size = book
-	_panel.custom_minimum_size.x = menu.x
+	_panel.custom_minimum_size.x = book.x
+	book = _sheet.get_combined_minimum_size()
+	var menu := _panel.get_combined_minimum_size()
+	var zoom := minf(width / maxf(book.x, menu.x), (height - 48.0) / (book.y + GUTTER + menu.y))
 	_sheet.pivot_offset = book * 0.5
 	_panel.pivot_offset = menu * 0.5
 	_sheet.scale = Vector2.ONE * zoom
@@ -142,7 +186,7 @@ func _stack(centre: Vector2, width: float, height: float) -> void:
 
 
 func _refresh() -> void:
-	_entry.text = i18n.text("quest.title", "Mission log", {})
+	_entry.text = i18n.text("quest.title", "Mission map", {})
 	if not is_visible_in_tree():
 		return
 	# The text can flow in either direction. The sheet stays beside the menu.
@@ -155,23 +199,77 @@ func _refresh() -> void:
 	if not is_instance_valid(level):
 		return
 	var mission: Node = level.get_node("Mission")
-	_page.get_node("Header/Title").text = _entry.text
+	_received = mission.orders.transmission.received_lines()
+	var chapter := GreyLine.IDS.find(level.level_id) + 1
+	_page.get_node("Header/Chapter").text = "%02d   /   %s" % [chapter, GreyLine.chapter_name(chapter).to_upper()]
 	_page.get_node("Signature/Author").text = i18n.text("quest.seven", "Seven's notes", {})
 	# Re-evaluate the very same waypoint for a late language change during pause.
 	var info: Dictionary = mission.objective_info()
 	_page.get_node("Aim").text = info.text
+	$Sheet/Page/Plan/Map/Chart.locate(level, info)
 	if level.level_id in [&"field_railyard", &"field_reliquary", &"field_dawn"]:
-		_mail_run(GreyLine.IDS.find(level.level_id) + 1, mission)
+		_mail_run(chapter, mission)
 	elif level.level_id == &"field_foundry":
-		_page.get_node("Header/Chapter").text = i18n.text("train.second", "GREY LINE  02   /   FOUNDRY", {})
 		_foundry(mission)
 	else:
-		_page.get_node("Header/Chapter").text = i18n.text("train.first", "GREY LINE  01   /   BELFRY", {})
 		_belfry(mission)
+	_render_calls()
+
+
+func _toggle_calls() -> void:
+	if not _reading:
+		_map_height = _sheet.size.y
+	_reading = not _reading
+	_older = 0
+	_render_calls()
+
+
+func _turn_calls(direction: int) -> void:
+	_older += direction
+	_render_calls()
+
+
+# Keep the chapter and the current action visible in both views. Opening
+# a map always shows the route first. Reading never replays combat audio.
+func _render_calls() -> void:
+	var pages := ceili(float(_received.size()) / CALLS_PER_PAGE)
+	var title := i18n.text("quest.radio", "Radio log", {})
+	_reading = _reading and pages > 0
+	_radio.visible = pages > 0
+	_radio.text = _entry.text if _reading else title
+	_page.get_node("Header/Title").text = title if _reading else _entry.text
+	_calls.visible = _reading
+	_page.get_node("Aim").size_flags_vertical = SIZE_FILL if _reading else SIZE_EXPAND_FILL
+	for part: Control in [$Sheet/Page/Line, $Sheet/Page/Plan, $Sheet/Page/Signature/Author, $Sheet/Page/Note]:
+		part.visible = not _reading
+	for part: Control in [_earlier, _number, _later]:
+		part.visible = _reading and pages > 1
+	_arrange.call_deferred()
+	if not _reading:
+		return
+	_older = clampi(_older, 0, pages - 1)
+	_earlier.disabled = _older >= pages - 1
+	_later.disabled = _older == 0
+	_earlier.text = i18n.text("seven.earlier", "Previous", {})
+	_later.text = i18n.text("seven.later", "Next", {})
+	_number.text = "%d / %d" % [pages - _older, pages]
+	# Group from the end so the most recent answer has its question above it.
+	var end := _received.size() - CALLS_PER_PAGE * _older
+	var start := maxi(0, end - CALLS_PER_PAGE)
+	_calls.clear()
+	for i in range(start, end):
+		var words := _received[i].replace("　", "   ").split("   ", false, 1)
+		if i > start:
+			_calls.newline()
+			_calls.newline()
+		if words.size() == 2:
+			_calls.push_color(GOLD)
+			_calls.add_text(words[0] + "   ")
+			_calls.pop()
+		_calls.add_text(words[-1].strip_edges())
 
 
 func _mail_run(chapter: int, mission: Node) -> void:
-	_page.get_node("Header/Chapter").text = GreyLine.badge(chapter)
 	var done: String = i18n.text("quest.done", "Done", {})
 	var waiting: String = i18n.text("quest.needed", "Pending", {})
 	var route: String
@@ -185,12 +283,12 @@ func _mail_run(chapter: int, mission: Node) -> void:
 			route = i18n.text("quest.yardpath", "Run ahead to set either switch, or stay near the cart to speed it up. Clear nearby enemies if it breaks down.", {})
 			if west and east:
 				route = i18n.text("quest.yardlast", "Stay with the mail cart. The lift needs both the cart and its escort aboard.", {})
-			note = i18n.text("quest.yardnote", "No stamps. No street names. A blue roof drawn in crayon is all I have to go on.", {})
+			note = i18n.text("quest.yardnote", "Ellie's saving me the window seat. Better not keep her waiting.", {})
 		4:
 			var held: bool = mission.core_taken
 			var out: bool = mission.stage in [&"lever", &"open", &"won"]
 			var progress: String = "%d%%" % floori(100.0 * maxf(0, mission.extract_progress))
-			_first.describe(&"bell", i18n.text("quest.cylinder", "Cylinder", {}), done if held else progress, held)
+			_first.describe(&"bell", i18n.text("quest.cylinder", "Clearance cylinder", {}), done if held else progress, held)
 			_second.describe(&"bridge", i18n.text("quest.freight", "Freight lift", {}), done if out else waiting, out)
 			route = i18n.text("quest.archivepath", "Follow the grate down. The brake on the lower floor cuts the rush, but the lift will take longer.", {})
 			if mission.stage == &"lever":
@@ -198,22 +296,22 @@ func _mail_run(chapter: int, mission: Node) -> void:
 			elif out:
 				route = i18n.text("quest.archiveout", "The grate is up. Take the cylinder through the hall to the departure platform.", {})
 			elif held:
-				route = i18n.text("quest.archivelast", "Keep the voices safe. Clear the lift entrance and ride all the way back up.", {})
-			note = i18n.text("quest.archivenote", "Two short knocks, then a long one. Her mother had a way to say she was home.", {})
+				route = i18n.text("quest.archivelast", "Guard the cylinder. Clear the lift and ride up.", {})
+			note = i18n.text("quest.dispatch", "Lowbank pickup and garrison recovery canceled. An hour later, they told us to hold ten more minutes.", {}) if held else i18n.text("quest.archivenote", "The freight line is live. Eastgate still needs manual clearance.", {})
 		5:
 			var playing: bool = mission.core_loaded
 			var lowered: bool = mission.bridge_down
-			_first.describe(&"bell", i18n.text("quest.cradle", "Voice cradle", {}), done if playing else waiting, playing)
+			_first.describe(&"bell", i18n.text("quest.cradle", "Clearance reader", {}), done if playing else waiting, playing)
 			_second.describe(&"bridge", i18n.text("quest.drawbridge", "Drawbridge", {}), done if lowered else waiting, lowered)
-			route = i18n.text("quest.dawnpath", "The west gallery leads to a counterweight. Release it before loading the cylinder for a faster crossing.", {})
+			route = i18n.text("quest.dawnpath", "Take the yard to the reader. The west brake cuts off the flank and saves three seconds.", {})
 			if mission.departed:
-				route = i18n.text("quest.dawnride", "Everyone is aboard. Stay on the deck through the last turn to see the sunrise.", {})
+				route = i18n.text("quest.dawnride", "Stay aboard. We're almost across.", {})
 			elif mission.lever_pulled:
 				route = i18n.text("quest.dawnlast", "Once the bridge drops, stay on the rear deck until the train leaves.", {})
 			elif playing:
 				route = i18n.text("quest.dawnguard", "Clear the east guards. Use the tower lever and return to the rear deck.", {})
-			note = i18n.text("quest.dawnnote", "She asked about my window. I promised her a ladder and a whole day in spring.", {})
-	_page.get_node("Route").text = route
+			note = i18n.text("quest.dawnnote", "Nat parked the rear coach by the tower. I can see that broken window.", {})
+	_page.get_node("Plan/Route").text = route
 	_page.get_node("Note").text = note
 
 
@@ -242,12 +340,12 @@ func _belfry(mission: Node) -> void:
 			route = i18n.text("quest.rear", "The bell rang and the train got out. Hold the south bank and clear the way back.", {})
 		&"exit":
 			route = i18n.text("quest.exit", "The south bank is clear. Take the belfry back door to the next station.", {})
-	_page.get_node("Route").text = route
+	_page.get_node("Plan/Route").text = route
 	var note: String = i18n.text("quest.oath", "Water covers the platform. I must ring the bell and get all 47 people out.", {})
 	if mission.bell_rung:
-		note = i18n.text("quest.cover", "All 47 got away. I told them to go without me, but that kid saved me a seat.", {})
+		note = i18n.text("quest.cover", "Forty-seven through. My turn to move.", {})
 	elif mission.step >= mission.Step.RELAY:
-		note = i18n.text("quest.window", "All 47 are waiting for the bell. One kid saved me a window seat.", {})
+		note = i18n.text("quest.window", "Seven held this line. Now it's me and forty-seven waiting on a bell.", {})
 	_page.get_node("Note").text = note
 
 
@@ -260,14 +358,15 @@ func _foundry(mission: Node) -> void:
 		)
 		if id == mission.active_valve:
 			value = "%d%%" % floori(100.0 * mission.valves[id].progress)
-		if id == &"high":
-			_first.describe(id, i18n.text("quest.high", "High valve", {}), value, shut)
+		# Match the two paths seen from the foundry entrance.
+		if id == &"low":
+			_first.describe(id, i18n.text("quest.low", "Low valve", {}), value, shut)
 		else:
-			_second.describe(id, i18n.text("quest.low", "Low valve", {}), value, shut)
-	# Skipping a take can return control before a real mover is passable.
-	var route: String = i18n.text("quest.choice", "Shut both valves. High first clears the steam. Low first raises the deck.", {})
+			_second.describe(id, i18n.text("quest.high", "High valve", {}), value, shut)
+	# The route changes only when a moving deck or door is passable.
+	var route: String = i18n.text("quest.choice", "Either valve first. Low raises the deck. High clears the steam.", {})
 	if mission.core_state == &"open":
-		route = i18n.text("quest.home", "Coolant restored. The central door is open and the station is just beyond it.", {})
+		route = i18n.text("quest.home", "Through the center door. Nat is at the platform.", {})
 	elif mission.core_state == &"cooling":
 		(
 				route
@@ -288,7 +387,7 @@ func _foundry(mission: Node) -> void:
 				i18n.text("quest.deck", "The low valve raised the deck. Climb it to the gantry and shut the high valve.", {}) if mission.deck.is_open()
 				else i18n.text("quest.lift", "The low valve is shut. Wait for the deck to reach the gallery.", {})
 		)
-	_page.get_node("Route").text = route
+	_page.get_node("Plan/Route").text = route
 	_page.get_node("Note").text = i18n.text("quest.seat", "I counted 47. That kid counted me, too. Passenger 48 has a train to catch.", {})
 
 

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://game/greyline/coach/LastSeat.tscn" id="dawn_passenger"]
 [ext_resource type="PackedScene" path="res://game/d54/m5_dawn/D54Dawn.tscn" id="1_level"]
 [ext_resource type="Script" path="res://game/greyline/dawn/field_dawn.gd" id="2_mission"]
 [ext_resource type="PackedScene" path="res://game/greyline/through/ThroughOrders.tscn" id="3_orders"]
@@ -661,6 +662,10 @@ position = Vector3(0, 14, -22.7)
 [node name="SignalHouse" parent="." instance=ExtResource("28_cast")]
 
 [node name="PressureHouse" parent="." instance=ExtResource("67_flue")]
+
+[node name="RailSet" parent="." instance=ExtResource("dawn_passenger")]
+visible = false
+position = Vector3(-230, -90, 210)
 
 [node name="Orders" parent="." instance=ExtResource("3_orders")]
 

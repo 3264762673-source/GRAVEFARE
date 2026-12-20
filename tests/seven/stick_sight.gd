@@ -118,8 +118,8 @@ func _inspect(tag: String, origin: Vector2, contact: Vector2) -> void:
 	_scale = Vector2(_live.get_size()) / pad.size
 	_finger = contact * _scale
 	var stick: Control = pad._stick_base
-	var badge: Control = _panel.armor_tier_badge()
-	var labels: Array[Control] = [_panel._armor_label, _panel._health_label, badge]
+	var face: Control = _panel._dial
+	var labels: Array[Control] = [_panel._armor_label, _panel._health_label, face]
 	var saved: Array[Color] = []
 	var opacity: Color = stick.modulate
 	stick.modulate.a = 0.0
@@ -149,23 +149,28 @@ func _measure(tag: String, origin: Vector2, labels: Array[Control]) -> void:
 			stick.is_visible_in_tree() and stick.modulate.a >= 0.35 and dial.changed >= 100,
 			tag + " visible stick"
 	)
-	var areas: Dictionary[String, Rect2] = {
-		"badge": labels[2].get_global_rect(),
-		"life": _panel.vital_track(false),
-		"plate": _panel.vital_track(true),
-	}
-	for i in 2:
-		# The painted crest occupies the first 35 units of each value label.
-		var box: Rect2 = labels[i].get_global_rect()
-		var name: String = "armor" if i == 0 else "health"
-		areas[name + "_crest"] = Rect2(box.position, Vector2(35, box.size.y))
-		areas[name] = Rect2(box.position + Vector2(35, 0), box.size - Vector2(35, 0))
+	# Measure the actual rails separately. vital_track() now returns the
+	# numeric rows, including gaps where the moving scene is visible.
+	var areas: Dictionary[String, Rect2] = {}
 	var observed: Dictionary = {}
+	for i in 2:
+		var name: String = "armor" if i == 0 else "health"
+		var icon: Vector2 = labels[2].global_position + labels[2].crest(i == 0)
+		areas[name + "_crest"] = Rect2(icon, Vector2.ZERO).grow(12.0)
+		areas[name] = labels[i].get_global_rect()
+		var changed := 0
+		for step in 100:
+			var pt: Vector2 = labels[2].global_position + labels[2].outline(i == 0, (step + 0.5) / 100.0)
+			var p := Vector2i(pt * _scale)
+			changed += int(absf(_live.get_pixelv(p).get_luminance() - _bare.get_pixelv(p).get_luminance()) >= 0.10)
+		observed[name + "_rail"] = changed
+		u.check(changed <= 2, tag + " unobscured rail " + name)
 	for name: String in areas:
-		var strokes: bool = name != "plate" and name != "life"
-		var ink: Dictionary = _coverage(areas[name], strokes)
+		var ink: Dictionary = _coverage(areas[name], true)
 		observed[name] = ink
-		u.check(ink.pixels >= 64 and ink.changed <= 2, tag + " unobscured " + name)
+		# The 16 by 16 cross has 135 filled units, or 34 pixels at half scale.
+		var required := ceili(80.0 * _scale.x * _scale.y) if name.ends_with("_crest") else 64
+		u.check(ink.pixels >= required and ink.changed <= 2, tag + " unobscured " + name)
 	_samples[tag] = observed
 
 

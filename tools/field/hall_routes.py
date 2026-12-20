@@ -775,6 +775,62 @@ def tunnel(m):
     indication(m, (0, 0, 0.31), 0, DOWN, 0.89)
 
 
+def branch_symbol(m, center, route, scale=1.0):
+    """Use the same tunnel mouth and stair profile on the approach and at the turn."""
+    origin = V(center)
+    glass = "a1ffff:21" if route == UP else "a1ffff:22"
+
+    def bar(a, b, w=0.087):
+        p, q = V((*a, 0)), V((*b, 0))
+        direction = f.norm(q - p)
+        across = np.cross(Z, direction) * w * 0.5
+        p = p - direction * 0.028
+        q = q + direction * 0.028
+        m.face([origin + v * scale for v in (p - across, q - across, q + across, p + across)], glass, axis=Z)
+
+    if route == DOWN:
+        m.arch(origin + Y * (0.014 * scale), 0.302 * scale, 0.092 * scale, 0.014, glass, 10)
+        for side in [-1, 1]:
+            bar((side * 0.302, 0.015), (side * 0.302, -0.229))
+            bar((side * 0.07, -0.083), (side * 0.181, -0.325), 0.065)
+    else:
+        steps = [(-0.354, -0.275), (-0.159, -0.275), (-0.159, -0.066),
+                 (0.049, -0.066), (0.049, 0.143), (0.257, 0.143),
+                 (0.257, 0.345), (0.37, 0.345)]
+        for a, b in zip(steps, steps[1:]):
+            bar(a, b, 0.106)
+
+
+def fork_sign(m, route):
+    """One broad arrow outboard, the destination pictogram inboard."""
+    side = 1 if route == UP else -1
+    glass = "a1ffff:21" if route == UP else "a1ffff:22"
+    check = "b3bfac:30" if route == UP else "b3bfac:31"
+    m.box((0, 0, 0.05), (2.68, 1.18, 0.174), f.IRON)
+    m.box((0, 0, 0.147), (2.582, 1.073, 0.038), f.COPPER)
+    m.box((0, 0, 0.17), (2.49, 0.997, 0.026), f.SOOT)
+    for edge in [-1, 1]:
+        m.box((0, edge * 0.585, 0.092), (2.76, 0.061, 0.197), f.WORN)
+        for x in [-1.29, 1.29]:
+            m.fastener((x, edge * 0.431, 0.168), Z, 0.047)
+    m.box((-0.108 * side, 0, 0.192), (0.024, 0.78, 0.018), f.BRASS)
+    branch_symbol(m, (-0.668 * side, 0, 0.2), route, 1.1)
+    # The lower passage runs left at floor level. Only the upper route
+    # climbs. Keep the shaft thick enough to survive a mobile downsample.
+    d = V((0.865, 0.502, 0.0)) if route == UP else -X
+    across = np.cross(Z, d)
+    origin = V((0.551 * side, 0, 0.205))
+    for shape in [
+        ((-0.578, -0.098), (0.124, -0.098), (0.124, 0.098), (-0.578, 0.098)),
+        ((0.104, -0.355), (0.577, 0), (0.104, 0.355)),
+    ]:
+        m.face([origin + x * d + y * across for x, y in shape], glass, axis=Z)
+    # Recessed confirmation in the lower corner of the face.
+    for a, b in [((-0.17, 0), (-0.035, -0.126)), ((-0.035, -0.126), (0.171, 0.105))]:
+        center = V((side * 0.99, -0.293, 0.199))
+        m.beam(center + V((*a, 0)), center + V((*b, 0)), 0.063, 0.031, check)
+
+
 def tracks(m):
     # Twin inset cable ducts end at the fork on the starting plinth.
     for side in [-1, 1]:
@@ -805,12 +861,11 @@ def tracks(m):
         m.band((26, 2.052, z + 0.12), (32.0, 5.052, z + 0.12), 0.048, f.TEAL, 8)
         for i in range(6):
             m.box((26.54 + i, 2.31 + i * 0.5, z), (0.138, 0.078, 0.49), f.SLATE)
-    # Hang both from the joists. At the player camera's 63 degree lens the
-    # old pillar plates crossed the dash control and the left screen edge.
-    # Leave the floor and the space below every side approach unobstructed.
-    for pin, mount, rotation, direction, route in [
-        ((14.93, 5.98, 40.47), (12.389, 6.65, 40.92), 0.575, -pi * 0.83, DOWN),
-        ((24.89, 5.98, 40.47), (26.36, 6.18, 42.767), -0.575, pi * 0.20, UP),
+    # Keep the hanging sign faces below the phone's swap and reload row.
+    # Anchor to the old joists, well clear of the lower approach.
+    for pin, mount, rotation, route in [
+        ((16.49, 4.87, 40.41), (12.389, 6.65, 40.92), 0.409, DOWN),
+        ((23.21, 4.87, 40.41), (26.36, 6.18, 42.767), -0.39, UP),
     ]:
         m.at()
         origin, bracket = V(pin), V(mount)
@@ -825,7 +880,8 @@ def tracks(m):
         m.box((0, 0.733, 0), (0.255, 0.66, 0.142), f.IRON)
         for dx in [-0.26, 0.26]:
             m.beam((dx, 0.742, 0.033), (dx * 0.58, 1.082, 0.033), 0.08, 0.08, f.COPPER)
-        indication(m, (0.0, 0.0, 0.099), direction, route, 1.075)
+        m.at(origin + Y * 0.036, rot(rotation) * 0.86)
+        fork_sign(m, route)
     # A continuous strip crosses the floor to the low service tunnel.
     m.at()
     for z in [38.78, 40.26]:
@@ -850,7 +906,15 @@ def tracks(m):
             m.box((side * 1.714, y, 0.095), (0.395, 0.119, 0.326), f.BRASS)
     m.box((0, 3.352, 0.057), (3.83, 0.309, 0.19), f.SLATE)
     m.box((0, 3.233, 0.147), (3.02, 0.103, 0.114), f.SIGNAL)
-    indication(m, (0.0, 4.387, 0.19), -pi * 0.5, DOWN, 0.88)
+    # Confirm the same silhouettes at the actual route entrances.
+    m.box((0, 4.16, 0.081), (1.35, 1.27, 0.154), f.COPPER)
+    m.box((0, 4.16, 0.18), (1.22, 1.14, 0.106), f.GRATE)
+    branch_symbol(m, (0, 4.16, 0.25), DOWN, 1.42)
+    m.at((27.74, 4.30, 43.34), rot(-0.99) * 0.86)
+    m.box((0, -0.74, 0), (0.164, 1.77, 0.153), f.IRON)
+    m.box((0, 0.17, 0.081), (1.18, 1.11, 0.154), f.COPPER)
+    m.box((0, 0.17, 0.18), (1.08, 1.01, 0.106), f.GRATE)
+    branch_symbol(m, (0, 0.17, 0.25), UP, 1.19)
     m.at()
     for x in [-0.5, -0.7]:
         m.box((x, 0.022, 39.53), (0.114, 0.047, 2.94), f.WORN)

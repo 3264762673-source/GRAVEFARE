@@ -16,6 +16,13 @@ var _stopped: bool = false
 var _resumed: bool = false
 var _bounds_ok: bool = true
 var _pursuit: Array[float] = []
+var _drift: float = 0.0
+var _start_spot := Vector3.INF
+var _edge_frame: Array = []
+var _heard: Array[String] = []
+var _return_time := 0.0
+var _knocks := false
+var _entered_coach := false
 
 
 func _run() -> void:
@@ -54,6 +61,15 @@ func _board_goal_position() -> Vector3:
 
 func _pilot(dt: float) -> void:
 	super._pilot(dt)
+	var radio: Label = mission.orders.transmission
+	var key: String = radio.current_key()
+	if radio.is_visible_in_tree() and radio.modulate.a > 0.6 and not key.is_empty():
+		if _heard.is_empty() or _heard.back() != key:
+			_heard.append(key)
+		if key == "return":
+			_return_time += dt
+		if key == "field.taps" and mission.orders.get_node("Rail/Knock").playing:
+			_knocks = true
 	if player.locked:
 		return
 	var spot: Vector3 = cart.to_local(player.global_position)
@@ -63,6 +79,9 @@ func _pilot(dt: float) -> void:
 		if not mission.departed and (absf(spot.x) > 1.35 or spot.z < -1.2 or spot.z > 3.25):
 			_bounds_ok = false
 	if mission.departed:
+		var shade: ColorRect = mission.orders.get_node("HudLayer/Threshold")
+		if shade.visible and shade.color.a > 0.75:
+			_entered_coach = true
 		_ride(spot)
 		return
 	if _step_off and not _cancelled_hold:
@@ -92,6 +111,11 @@ func _ride(spot: Vector3) -> void:
 	if _departure < 0.0:
 		_departure = _game_t
 		u.data["boarded_at"] = str(spot)
+		_start_spot = spot
+	if not _step_off:
+		_drift = maxf(_drift, spot.distance_to(_start_spot))
+		if not mission.is_aboard() and _edge_frame.is_empty():
+			_edge_frame = [cart.progress_m, str(spot), str(player.velocity), player.is_on_floor(), str(player.get_platform_velocity())]
 	if not _step_off or _game_t - _departure < 0.6:
 		return
 	if int(mission.stats.get("rail_catches", 0)) > 0:
@@ -106,12 +130,24 @@ func _ride(spot: Vector3) -> void:
 
 func _verify_route() -> void:
 	u.data["pursuit"] = _pursuit
+	u.data["radio"] = _heard
+	u.data["answer_seconds"] = _return_time
+	var order := -1
+	for key: String in ["stand", "refuse", "left", "return", "field.aboard", "field.taps", "field.reached", "field.safe"]:
+		var pos := _heard.find(key)
+		u.check(pos > order, "audible sequence " + key)
+		order = pos
+	u.check(_return_time > 1.3, "Wait for me stays legible before boarding")
+	u.check(_knocks, "rear rail answers the prologue's two taps")
+	u.check(_entered_coach, "deck fades into the last seat before the lens changes")
 	u.check(_pursuit.size() == (3 if route == "wing" else 5), "counterweight cuts off the flank")
 	u.check(mission.stats.get("core_route") == route, "selected route to the cradle")
 	u.check(mission.brake_used == (route == "wing"), "gallery counterweight choice")
 	u.check(_saw_board and mission.stats.has("depart_at"), "boarded via the marked deck")
 	u.check(mission.stats.get("belfry_hidden", false), "rode beyond the belfry")
 	u.data["step_off"] = _step_off
+	u.data["drift"] = _drift
+	u.data["first_off_deck"] = _edge_frame
 	u.data["ride_seconds"] = snappedf(_game_t - _departure, 0.01)
 	u.check(_bounds_ok, "strict stationary boarding bounds and deck height")
 	var holds: int = int(mission.stats.get("ride_holds", 0))

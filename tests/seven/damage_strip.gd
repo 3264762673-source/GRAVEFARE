@@ -128,58 +128,68 @@ func _snapshot(tag: String) -> Image:
 	return image
 
 
-func _well(gauge: Control) -> Rect2:
-	var transform: Transform2D = gauge.get_viewport_transform() * gauge.get_global_transform()
-	return transform * Rect2(Vector2.ZERO, gauge.size).grow(-2.0)
+# Sample along the actual sweep in the rendered texture. A letterboxed
+# window can be wider than this texture even in a native test.
+func _pixel(image: Image, plate: bool, fraction: float) -> Color:
+	var dial: Control = game.v2_hud._dial
+	var local: Vector2 = dial.outline(plate, fraction)
+	var point: Vector2 = (dial.get_global_transform() * local) * Vector2(image.get_size()) / game.v2_hud.size
+	return image.get_pixelv(Vector2i(point))
 
 
-func _light(image: Image, box: Rect2, at: float) -> float:
-	var point := Vector2i(box.position + box.size * Vector2(at, 0.5))
-	return image.get_pixelv(point).get_luminance()
+func _length(image: Image) -> float:
+	var dial: Control = game.v2_hud._dial
+	return dial.live_length() * image.get_height() / game.v2_hud.size.y
 
 
-func _profile(image: Image, box: Rect2) -> Vector2:
-	var seams: int = 0
-	var dark: bool = false
-	var edge: float = 0.0
-	for x in range(ceili(box.position.x) + 1, floori(box.end.x) - 1):
-		var light: float = image.get_pixel(x, int(box.get_center().y)).get_luminance()
-		if light < 0.20 and not dark:
+func _profile(image: Image) -> Vector2:
+	var seams := 0
+	var dark := false
+	var edge := 0.0
+	var dial: Control = _shield.dial
+	var samples := ceili(_length(image) * 2.0)
+	for i in range(4, samples - 3):
+		var t := float(i) / samples
+		var pixel := _pixel(image, true, t)
+		# Count only exposed joints. The values and the raised damage
+		# caption have their own shadows. Keep sampling fill through both.
+		var offset: Vector2 = dial.outline(true, t) - dial._center
+		var exposed: bool = absf(offset.y) > dial.MASK_RADIUS + 12.0
+		var gap := exposed and pixel.get_luminance() < 0.33
+		if gap and not dark:
 			seams += 1
-		dark = light < 0.20
-		if light > 0.64:
-			edge = (x + 1.0 - box.position.x) / box.size.x
+		dark = gap
+		# The repair flash is white over cyan. Both have a strong blue
+		# channel, unlike the coral damage trail or the empty housing.
+		if pixel.b > 0.70 and pixel.g > 0.62:
+			edge = t
 	return Vector2(seams, edge)
 
 
-func _read_glass(
-		tag: String,
-		full: Image,
-		hit: Image,
-		back: Image,
-		broken: Image,
-		healed: Image
-) -> void:
-	var plate: Rect2 = _well(_shield)
-	var life: Rect2 = _well(_heart)
-	var whole: Vector2 = _profile(full, plate)
-	var cut: Vector2 = _profile(hit, plate)
-	var repair: Vector2 = _profile(back, plate)
-	var active: float = _light(hit, plate, 0.14)
-	var spent: float = _light(hit, plate, 0.86)
-	var empty: float = _light(back, plate, 0.86)
-	u.check(whole.x == 3 and cut.x == 3, tag + " four cells before and during hit")
-	u.check(active > spent + 0.25 and spent > empty + 0.10, tag + " three distinct values")
-	var error: float = maxf(absf(cut.y - 0.65), absf(repair.y - 0.71)) * plate.size.x
+func _read_glass(tag: String, full: Image, hit: Image, back: Image, broken: Image, healed: Image) -> void:
+	var whole := _profile(full)
+	var cut := _profile(hit)
+	var repair := _profile(back)
+	var active := _pixel(hit, true, 0.14)
+	var spent := _pixel(hit, true, 0.86)
+	var empty := _pixel(back, true, 0.86)
+	u.check(whole.x == 2 and cut.x == 2 and _shield.dial.CELLS == 4, tag + " four cells with two exposed seams")
+	for joint: float in [0.25, 0.75]:
+		u.check(_pixel(full, true, joint).get_luminance() < 0.33
+				and _pixel(full, true, joint - 0.04).get_luminance() > 0.5
+				and _pixel(full, true, joint + 0.04).get_luminance() > 0.5, tag + " joint at " + str(joint))
+	u.check(active.b > active.r + 0.25 and spent.r > spent.b + 0.25
+			and spent.get_luminance() > empty.get_luminance() + 0.30, tag + " live, lost and empty distinguishable")
+	var error := maxf(absf(cut.y - 0.65), absf(repair.y - 0.71)) * _length(hit)
 	u.check(error <= 1.5, tag + " live edge within one antialiased pixel")
 	for at: float in [0.125, 0.375, 0.625, 0.875]:
-		u.check(_light(broken, plate, at) < 0.30, tag + " empty cell " + str(at))
-	var change: float = _light(broken, life, 0.86) - _light(healed, life, 0.86)
+		# At zero each empty cell has a narrow red slash at its centre.
+		u.check(_pixel(broken, true, at - 0.04).get_luminance() < 0.30
+				and _pixel(broken, true, at + 0.04).get_luminance() < 0.30, tag + " empty cell " + str(at))
+	var change := _pixel(broken, false, 0.86).get_luminance() - _pixel(healed, false, 0.86).get_luminance()
 	u.check(change > 0.35, tag + " health loss retires after a pickup")
 	_optics[tag] = {
-		"edges": [cut.y, repair.y],
-		"seams": [whole.x, cut.x],
-		"light": [active, spent, empty],
-		"error_px": error,
-		"life_change": change,
+		"edges": [cut.y, repair.y], "seams": [whole.x, cut.x],
+		"colour": [active.to_html(), spent.to_html(), empty.to_html()],
+		"error_px": error, "life_change": change,
 	}

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/wayfinding/route_lights.gd" id="1_route"]
+[ext_resource type="Shader" path="res://game/greyline/wayfinding/route_lights.gdshader" id="2_signal"]
+
+[sub_resource type="PlaneMesh" id="Stripe"]
+size = Vector2(0.94, 0.72)
+
+[sub_resource type="MultiMesh" id="Lane"]
+resource_local_to_scene = true
+transform_format = 1
+use_custom_data = true
+mesh = SubResource("Stripe")
+
+[sub_resource type="ShaderMaterial" id="Enamel"]
+resource_local_to_scene = true
+shader = ExtResource("2_signal")
+
+[node name="RouteLights" type="MultiMeshInstance3D"]
+script = ExtResource("1_route")
+cast_shadow = 0
+material_override = SubResource("Enamel")
+multimesh = SubResource("Lane")
+visible = false

@@ -17,6 +17,7 @@ const REBOUND: float = 0.201
 var _game: Node
 var _sound: Node
 var _zone: Control
+var _minimap: Control
 var _finger: int = -1
 var _origin: Vector2
 var _cancelled: bool
@@ -53,7 +54,7 @@ func bind(hud: Control, zone: Control) -> void:
 
 
 func _refresh() -> void:
-	$Title.text = i18n.text("quest.tab", "Log", {})
+	$Title.text = i18n.text("quest.tab", "Map", {})
 
 
 func set_field(on: bool) -> void:
@@ -61,6 +62,7 @@ func set_field(on: bool) -> void:
 	if is_instance_valid(_sound):
 		_sound.accent.disconnect(_on_accent)
 	_sound = _game.level.get_node_or_null(^"FieldSound") if on else null
+	_minimap = _game.level.get_node_or_null(^"Orders/HudLayer/Minimap") if on else null
 	if _sound != null:
 		_sound.accent.connect(_on_accent)
 	_register = null
@@ -137,6 +139,15 @@ func _notification(what: int) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# Claim the map finger before the free-look layer sees the contact.
+	if is_instance_valid(_minimap) and _minimap.capture(event, self):
+		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M:
+		if is_visible_in_tree() and not disabled and not event.is_command_or_control_pressed() and not event.alt_pressed:
+			get_viewport().set_input_as_handled()
+			pressed.emit()
+		return
 	if event is InputEventScreenDrag and event.index == _finger:
 		if _origin.distance_to(event.position) > 28.0:
 			_cancelled = true
@@ -180,6 +191,13 @@ func _draw() -> void:
 			Color(GOLD, 0.72),
 			2.0
 	)
+	if is_instance_valid(_game) and not _game.hud.is_touch_mode():
+		var key := Rect2(size.x - 19, mid - 11, 19, 22)
+		draw_rect(key, Color("0c1e28ba"))
+		draw_rect(key, TEAL, false, 1.3, true)
+		draw_string($Title.get_theme_font("font"), key.position + Vector2(0, 17), "M",
+				HORIZONTAL_ALIGNMENT_CENTER, key.size.x, 17, TEAL)
+		return
 	var point := Vector2(size.x - 9, mid + (3.0 if held else 0.0))
 	draw_polyline(
 			PackedVector2Array(

@@ -24,12 +24,17 @@ class LookStroke:
 	var pending: Vector2 = Vector2.ZERO
 
 
-const Dials = preload("res://game/greyline/dials/phone_dial.gd")
+const Visor = preload("res://game/hud/visor/visor_ink.gd")
 const Grip := preload("res://game/induction/touch/grip.gd")
 const Overlay := preload("res://game/induction/touch/thumb_overlay.gd")
 const SLOTS := Grip.SLOTS
 const REFERENCE_WIDTH: float = 1280.0
 const LOOK_ACTIONS: Array[StringName] = [&"fire", &"melee", &"aim", &"throw"]
+const PAN_THRESHOLD := 10.0
+# A tap in the invisible margin of a utility key still works. A stroke
+# starting there is a camera gesture, even after crossing another key.
+var _utility_down: Dictionary[int, Vector2] = {}
+var _rim_taps: Dictionary[int, StringName] = {}
 const SWAP_NAMES: Dictionary[StringName, String] = {
 	&"bolter": "Rifle",
 	&"rail": "Sniper",
@@ -191,7 +196,7 @@ func _draw_stick() -> void:
 		return
 	var live: bool = _stick_index >= 0
 	var center: Vector2 = _stick_origin if live else _resting_stick_center()
-	Dials.stick(_stick_base, center, _stick_vec if live else Vector2.ZERO, stick_radius, live)
+	Visor.stick(_stick_base, center, _stick_vec if live else Vector2.ZERO, stick_radius, live)
 
 
 func _resting_stick_center() -> Vector2:
@@ -205,8 +210,8 @@ func _button_label(action: StringName, spec: Array) -> String:
 		if action == &"dodge":
 			return i18n.text("field.dash", "Dash", {})
 		if action == &"swap" and SWAP_NAMES.has(_preview):
-			return i18n.text("field.swap." + String(_preview), SWAP_NAMES[_preview], {})
-		if action == &"fire" and _execute:
+			return i18n.text("touch.swap", "Swap", {})
+		if action == &"melee" and _execute:
 			return i18n.text("field.execute_button", "Execute", {})
 		if action == &"fire" and _blade:
 			return i18n.text("field.swing_button", "Slash", {})
@@ -218,6 +223,9 @@ func _refresh_labels() -> void:
 	for action: StringName in _buttons:
 		var b: Button = button(action)
 		b.set(&"label_text", _button_label(action, _spec(action, _is_mobile_view())))
+		b.accessibility_name = b.label_text
+		if field_mode and action == &"swap" and player != null:
+			b.accessibility_name += " · " + V2Hud.field_caption(player.weapons.cycle_target())
 		b.queue_redraw()
 
 
@@ -234,6 +242,7 @@ func _sync_weapon_controls(equipped: WeaponData = null) -> void:
 		_preview = id
 		var swap: Button = button(&"swap")
 		swap.set(&"label_text", _button_label(&"swap", _spec(&"swap", true)))
+		swap.accessibility_name = swap.label_text + " · " + V2Hud.field_caption(next)
 		swap.call(&"set_field_face", true, "wpn_" + SWAP_ICONS[id] if SWAP_ICONS.has(id) else "")
 	var current: WeaponData = player.weapons.current
 	var blade: bool = current != null and current.kind == WeaponData.Kind.MELEE
@@ -265,8 +274,7 @@ func _finish_changed(active: bool) -> void:
 	_refresh_reload()
 
 
-## Only the offer changes here. A disabled-looking action still owns its usual
-## touch area so a finger resting on it cannot unexpectedly turn the camera.
+## Do not consume a camera stroke when the magazine has nothing to load.
 func _reload_feedback(weapons: WeaponSystem, current: WeaponData) -> void:
 	var status: StringName = &""
 	var progress: float = 0.0
@@ -287,10 +295,9 @@ func _reload_feedback(weapons: WeaponSystem, current: WeaponData) -> void:
 	button(&"reload").call(&"set_field_status", status, progress)
 
 
-## A held trigger cannot confirm a finisher. The prompt is read outside the
-## thumb area, even while the finger has travelled beyond the original button.
+## Compatibility query for older presentation code. Fire never needs a lift.
 func execution_needs_lift() -> bool:
-	return field_mode and _fingers.find_key(&"fire") != null
+	return false
 
 
 ## Input runs before the player. A hit or a step on that tick can change
@@ -312,11 +319,20 @@ func _refresh_primary() -> void:
 	var fire: Button = button(&"fire")
 	var spec: Array = _spec(&"fire", true)
 	var diameter: float = spec[1]
-	var face: String = "wpn_chainsaw" if _execute else ("wpn_axe" if _blade else "fire")
-	fire.call(&"setup", face, _button_label(&"fire", spec),
+	fire.call(&"setup", "wpn_axe" if _blade else "fire", _button_label(&"fire", spec),
 			diameter, _icon_px(diameter), _font_px(diameter), true)
-	fire.call(&"set_accent", Color("ff7055") if _execute else Color("ffbd6d"))
-	fire.call(&"set_field_status", &"execute" if _execute else &"")
+	fire.call(&"set_accent", Color("ffbd6d"))
+	var melee: Button = button(&"melee")
+	spec = _spec(&"melee", true)
+	diameter = spec[1]
+	melee.call(&"setup", "wpn_chainsaw" if _execute else "wpn_axe", _button_label(&"melee", spec),
+			diameter, _icon_px(diameter), _font_px(diameter), false)
+	melee.call(&"set_field_status", &"execute" if _execute else &"")
+
+
+func hint_melee(active: bool) -> void:
+	if field_mode and not _execute:
+		button(&"melee").call(&"set_field_status", &"focused" if active else &"")
 
 
 func _blocked() -> bool:
@@ -379,6 +395,8 @@ func refresh_layout() -> void:
 
 func _reset_controls() -> void:
 	_pending_edges.clear()
+	_utility_down.clear()
+	_rim_taps.clear()
 	_contacts.clear()
 	_overlay.update_preview(false, false)
 	# The owner can still be touch after focus loss or a layout change.
@@ -406,6 +424,7 @@ func _end_press(finger: int, cancelled: bool = true) -> void:
 	if action == &"aim":
 		_scope_adjusted = false
 	_fingers.erase(finger)
+	_utility_down.erase(finger)
 	_strokes.erase(finger)
 	_contacts.erase(finger)
 	button(action).call(&"set_held_visual", false)
@@ -487,7 +506,7 @@ func _notification(what: int) -> void:
 func _drop_old_contacts() -> void:
 	if player.input_owner == &"touch":
 		return
-	if _look_index >= 0 or _stick_index >= 0 or not _fingers.is_empty() or not _pending_edges.is_empty():
+	if _look_index >= 0 or _stick_index >= 0 or not _fingers.is_empty() or not _rim_taps.is_empty() or not _pending_edges.is_empty():
 		_reset_controls()
 
 
@@ -539,6 +558,8 @@ func _press_field_button(action: StringName, finger: int, point: Vector2) -> voi
 			_fingers[finger] = action
 		return
 	_fingers[finger] = action
+	if action not in LOOK_ACTIONS:
+		_utility_down[finger] = point
 	button(action).call(&"set_held_visual", true)
 	if action == &"throw":
 		_relay_press(point)
@@ -584,6 +605,51 @@ func _desktop_press(event: InputEvent) -> void:
 		return
 
 
+func _start_free_look(finger: int) -> void:
+	if _look_index < 0:
+		_take_control()
+		_look_index = finger
+	elif _next_look_index < 0 and finger != _look_index:
+		_next_look_index = finger
+
+
+func _start_button_contact(action: StringName, face: Button, finger: int, point: Vector2) -> void:
+	if _fingers.find_key(action) != null or _rim_taps.find_key(action) != null:
+		return
+	if not player.locked:
+		# A shot or checkpoint restore can change the magazine between the
+		# last physics sample and this press. Read the new state immediately.
+		if action == &"reload":
+			_refresh_reload()
+		if face.disabled or (action == &"reload" and face._field_status in [&"idle", &"loading"]):
+			_start_free_look(finger)
+			return
+		if action in [&"reload", &"swap", &"interact"]:
+			var radius: float = face.circle_radius() * (0.87 if action == &"interact" else 0.72)
+			if point.distance_to(face.get_global_rect().get_center()) > radius:
+				_start_free_look(finger)
+				_utility_down[finger] = point
+				_rim_taps[finger] = action
+				return
+	if not face.disabled:
+		_press_field_button(action, finger, point)
+
+
+func _finish_rim_tap(finger: int, point: Vector2, cancelled: bool) -> void:
+	var action: StringName = _rim_taps[finger]
+	var origin: Vector2 = _utility_down[finger]
+	_rim_taps.erase(finger)
+	_utility_down.erase(finger)
+	if cancelled or player.locked or player.input_owner != &"touch" or point.distance_to(origin) > PAN_THRESHOLD:
+		return
+	var face := button(action)
+	if face.disabled or not face.visible or _fingers.find_key(action) != null:
+		return
+	_pending_edges[action] = -1
+	_on_button(action, true)
+	_on_button(action, false)
+
+
 func _input(event: InputEvent) -> void:
 	if not field_mode:
 		super(event)
@@ -608,6 +674,8 @@ func _input(event: InputEvent) -> void:
 		if _grip.trace:
 			_overlay.queue_redraw()
 		if not event.pressed or event.canceled:
+			if _rim_taps.has(event.index):
+				_finish_rim_tap(event.index, point, event.canceled)
 			_contacts.erase(event.index)
 			if event.index == _next_look_index:
 				_next_look_index = -1
@@ -648,8 +716,7 @@ func _input(event: InputEvent) -> void:
 				var b: Button = button(action)
 				if not _field_contact(action, b, point):
 					continue
-				if not _fingers.values().has(action) and not b.disabled:
-					_press_field_button(action, event.index, point)
+				_start_button_contact(action, b, event.index, point)
 				get_viewport().set_input_as_handled()
 				return
 			if point.x >= size.x * 0.5 and _look_index >= 0 and _next_look_index < 0 and event.index != _look_index:
@@ -684,7 +751,15 @@ func _input(event: InputEvent) -> void:
 		if _grip.trace:
 			_overlay.queue_redraw()
 		var action: StringName = _fingers.get(event.index, &"")
-		if action in LOOK_ACTIONS or event.index == _look_index:
+		if _utility_down.has(event.index):
+			# Measure total travel so small packets equal a single fast swipe.
+			movement = current - _utility_down[event.index]
+			get_viewport().set_input_as_handled()
+			if movement.length_squared() <= PAN_THRESHOLD * PAN_THRESHOLD:
+				return
+			_utility_down.erase(event.index)
+			_rim_taps.erase(event.index)
+		if action != &"" or event.index == _look_index:
 			if action == &"throw":
 				var held: bool = _capsule_cancelled
 				_relay_zone(current)
@@ -726,7 +801,6 @@ func _physics_process(delta: float) -> void:
 	_drop_old_contacts()
 	_sync_weapon_controls()
 	_show_execution(player.alive and not player.locked and player.weapons.fire_execution_target() != null)
-	var manual_press: bool = player.intent.fire_pressed
 	super(delta)
 	var use: Button = button(&"interact")
 	var target: Node = player.interact_target()
@@ -741,21 +815,20 @@ func _physics_process(delta: float) -> void:
 	_sprint_held = player.intent.sprint or (_sprint_held and _stick_vec.length_squared() > SPRINT_RELEASE * SPRINT_RELEASE)
 	player.intent.sprint = _sprint_held
 	if player.locked:
+		# No utility tap from before the lock can be committed on release.
+		for finger: int in _rim_taps:
+			_utility_down.erase(finger)
+		_rim_taps.clear()
 		_release_action(&"aim")
 		_release_action(&"fire")
 		_release_action(&"throw")
 		player.intent.clear()
 		return
-	# Easy fire may hold a trigger. Only a real press may request a finisher.
-	if easy_fire:
-		player.intent.fire_pressed = manual_press
-	if _execute:
-		# Consume the finishing finger without releasing a moving left thumb.
-		if manual_press:
-			_release_action(&"fire")
-		player.intent.fire = false
-		return
-	if _fingers.find_key(&"fire") != null:
+	# Manual contact owns the hold even when aim assistance loses its target.
+	if not easy_fire:
+		_easy_firing = false
+		player.intent.fire = _fingers.find_key(&"fire") != null
+	elif _fingers.find_key(&"fire") != null:
 		player.intent.fire = true
 	# A manual adjustment wins even on the first pixel. Keep a scoped
 	# correction in place after the turning thumb lifts, until the next hold.
@@ -768,7 +841,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _crosshair_on_enemy() -> bool:
-	if field_mode and (_execute or not player.alive or player.locked):
+	if field_mode and (not _pulse_armed or not player.alive or player.locked):
 		return false
 	return super()
 

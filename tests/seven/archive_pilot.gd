@@ -29,7 +29,9 @@ func _rim_watch(actor: Node) -> void:
 
 
 func _goal_node() -> Node3D:
-	if route == "express" and mission.current_step() == &"d54_m4_core":
+	if mission.current_step() == &"d54_m4_core":
+		if route == "reserve" and mission.route_branch() != null:
+			return mission.route_branch()
 		return mission.core
 	return super._goal_node()
 
@@ -121,10 +123,16 @@ class FieldRun:
 				mark = 3 if tree.route == "wing" and rescues == 0 else 1
 			var earned: int = mark << (2 * (chapter - 1))
 			check.check(game.settings.route_stamps == (stamps | earned), "earned route stamp only")
-		check.check(policy.calls.size() == 1, "one isolated chapter admission")
+		var preview := OS.has_feature("editor") and OS.is_debug_build()
+		check.check(policy.calls.size() == (0 if preview else 1), "preview vs isolated chapter admission")
 		check.check(game.settings.campaign_unlocked == unlock, "campaign progression unchanged")
 		game.open_main_menu()
 		await check.frames(5)
+		# The offscreen renderer also uses Dummy. Its last mechanical hit
+		# may still be paused on the level behind the menu.
+		if AudioServer.get_driver_name() == "Dummy" and not OS.get_cmdline_user_args().has("film_audio=on"):
+			game.queue_free()
+			await preload("res://tests/induction/film_audio.gd").release_mix(tree)
 		check.finish(result)
 
 	func _travel(tree: SceneTree, chapter: int) -> void:
@@ -145,6 +153,11 @@ class FieldRun:
 			await tree.physics_frame
 			if _wins > 0 or not _player.alive or tree._game_t > 250.0:
 				break
+			if not _orders.has(film.index):
+				check.check(film.active == (film.index == 53), "only the roll call takes the camera")
+				if not film.active:
+					_orders.append(film.index)
+					check.check(not tree.paused and tree.root.get_camera_3d() == _player.camera, "live order")
 			if film.active:
 				var beat: int = film.index
 				if not _orders.has(beat):
@@ -152,6 +165,8 @@ class FieldRun:
 					check.check(tree.paused and not tree.game.touch.visible, "scene owns view %d" % beat)
 				if not full and not film.preparing and film.elapsed > 0.4:
 					film.skip()
+				continue
+			if NavigationServer3D.map_get_iteration_id(_player.get_world_3d().navigation_map) == 0:
 				continue
 			tree._game_t += dt
 			tree.peak_alive = maxi(tree.peak_alive, mission.alive_count())
@@ -181,7 +196,7 @@ class FieldRun:
 		check.check(tree.peak_alive <= mission.alive_cap, "field encounter budget")
 		check.data["position"] = str(_player.global_position)
 		check.data["last_step"] = step
-		check.check(_orders == [first, first + 1, first + 2, first + 3], "all four scenes in order")
+		check.check(_orders == [first, first + 1, first + 2, first + 3], "all four milestones in order")
 		check.check(_shots > 0 and _hits > 0, "combat attributable to player input")
 		check.check(_player.alive and _wins == 1 and tree.game.last_results.get("won", false),
 				"one uninterrupted victory")

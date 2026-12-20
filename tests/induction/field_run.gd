@@ -11,6 +11,10 @@ const SHELLS := {
 var _mounts: Dictionary = {}
 var _shots: Dictionary = {}
 var _last_kill: float = -1.0
+var _shown_actions: Dictionary = {}
+var _early_scope := false
+var _remote_interact := false
+var _bell_target := false
 
 
 func _maybe_interact(node: Node3D) -> void:
@@ -161,7 +165,13 @@ func _run() -> void:
 		await physics_frame
 		if _pilot_done:
 			break
+		if not orders.active and not seen.has(orders.index):
+			seen.append(orders.index)
+			u.check(not paused and root.get_camera_3d() == player.camera, "live lesson %d" % orders.index)
+			_check_devices(orders.index)
 		if orders.active:
+			if not seen.has(orders.index):
+				u.check(orders.index == 0, "only the prologue may take the camera")
 			var idx: int = orders.index
 			if not seen.has(idx):
 				seen.append(idx)
@@ -183,6 +193,16 @@ func _run() -> void:
 			await u.frames(5)
 			u.check(not paused and touch.visible and root.get_camera_3d() == player.get("camera"), "play restored %d" % orders.index)
 			await u.screenshot("play_%02d" % orders.index)
+		var prompt: Control = orders.get_node("HudLayer/Guidance")
+		if prompt.visible:
+			_shown_actions[String(prompt.action)] = true
+			if orders.index == 6 and mission._returning and prompt.action in [&"aim", &"cycle", &"swap"]:
+				_early_scope = true
+			if orders.index in [4, 7] and prompt.action == &"interact":
+				var device: Node3D = mission.lever if orders.index == 4 else mission.relay
+				_remote_interact = _remote_interact or player.global_position.distance_to(device.global_position) > 4.2
+		if mission.phase == &"bell":
+			_bell_target = _bell_target or mission.objective_info().target == mission.bell
 		if tick % 900 == 0:
 			print("FIELD_TRACE ", player.position, " phase=", mission.phase, " targets=", mission.alive_count())
 		var dt: float = 1.0 / float(Engine.physics_ticks_per_second)
@@ -200,11 +220,15 @@ func _run() -> void:
 	u.check(_pilot_done and game.last_results.get("won", false), "pilot evacuated")
 	u.check(peak <= 7 and peak > 0, "active cap")
 	u.check(hits.has(&"bolter") and hits.has(&"chainsword"), "live hits of both profiles")
-	u.check(seen == range(13), "all 13 orders in sequence")
+	u.check(seen == range(12) and orders.index == 12 and not orders.active, "prologue, live steps and direct evacuation")
 	u.check(game.settings.campaign_unlocked == unlock, "progress unchanged")
 	u.check(_settings() == prefs, "campaign bests, training, armour and preferences unchanged")
 	for kind: StringName in SHELLS:
 		u.check(_mounts.has(kind), "live skeletal attachment and world scale for %s" % kind)
+	u.data["shown_actions"] = _shown_actions.keys()
+	u.check(not _early_scope, "scope waits until the return to the bridge")
+	u.check(not _remote_interact, "interactions are local")
+	u.check(not _bell_target, "the signal never sends Seven back to the bell")
 	u.data["attachments"] = _mounts
 	u.data["event_frames"] = _shots
 	u.data["orders"] = seen

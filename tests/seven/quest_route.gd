@@ -19,7 +19,7 @@ func _journey() -> void:
 	await _turn(order[0], false)
 	await _skip_cut(21 if order[0] == &"high" else 22)
 	if order[0] == &"low":
-		u.check(not mission.deck.is_open(), "skipped cut returns during lift")
+		u.check(not mission.deck.is_open(), "the living map tracks the lift")
 		await _page("rising")
 		for tick in 300:
 			if mission.deck.is_open():
@@ -66,6 +66,10 @@ func _page(tag: String) -> void:
 	var hand: float = mission.valves[&"low"].progress
 	var lift: Vector3 = mission.deck.position
 	var door: Vector3 = mission.core_door.position
+	var water: AudioStreamPlayer3D = level.get_node("FieldSound/Machines/Water")
+	var pressure := tag in ["rising", "cooling"]
+	if pressure:
+		u.check(water.playing and not water.stream_paused, "machine starts " + tag)
 	u.check(tab.is_visible_in_tree(), "available " + tag)
 	_press_log(tab)
 	await u.frames(6)
@@ -77,11 +81,13 @@ func _page(tag: String) -> void:
 			and door == mission.core_door.position,
 			"real pause " + tag
 	)
+	if pressure:
+		u.check(water.stream_paused, "machine pauses with the map " + tag)
 	var page: Node = plate.get_node("Page")
 	u.check(page.get_node("Aim").text == mission.objective_info().text, "same destination " + tag)
 	var rows: Node = page.get_node("Line/Stops")
 	for id: StringName in [&"high", &"low"]:
-		var row: String = "A" if id == &"high" else "B"
+		var row: String = "A" if id == &"low" else "B"
 		var value: String = rows.get_node(row + "/Label/State").text
 		if id == mission.active_valve:
 			u.check(
@@ -92,7 +98,7 @@ func _page(tag: String) -> void:
 			u.check(value in ["已关闭", "Shut"], "shut valve " + tag)
 		else:
 			u.check(value in ["待关闭", "Open"], "open valve " + tag)
-	var track: String = page.get_node("Route").text
+	var track: String = page.get_node("Plan/Route").text
 	u.data[tag] = track
 	u.check(
 			not track.is_empty()
@@ -101,10 +107,13 @@ func _page(tag: String) -> void:
 			),
 			"readable " + tag
 	)
-	await u.screenshot(tag)
+	if DisplayServer.get_name() != "headless" and tag in ["first", "turn_low", "exit"]:
+		await u.screenshot(tag)
 	_press_log(game.pause_menu._pause.body.get_child(1))
 	await u.frames(2)
 	u.check(not paused and not plate.is_visible_in_tree(), "resume " + tag)
+	if pressure:
+		u.check(water.playing and not water.stream_paused, "machine resumes with the map " + tag)
 
 
 func _press_log(button: Button) -> void:

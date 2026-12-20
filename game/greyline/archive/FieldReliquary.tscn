@@ -7,7 +7,6 @@
 [ext_resource type="PackedScene" path="res://effects/field_dash/FieldDash.tscn" id="5_dash"]
 [ext_resource type="PackedScene" path="res://effects/grey_blast/GreyBlast.tscn" id="25_steamjet"]
 [ext_resource type="PackedScene" path="res://effects/field_shards/FieldShards.tscn" id="6_shards"]
-[ext_resource type="PackedScene" path="res://audio/field_score/FieldScore.tscn" id="7_score"]
 [ext_resource type="PackedScene" path="res://game/induction/quality/FieldQuality.tscn" id="8_quality"]
 [ext_resource type="Script" path="res://game/greyline/foundry/foundry_warm.gd" id="22_warm"]
 [ext_resource type="Material" path="res://effects/d54/materials/finisher_outline.tres" id="28_outline"]
@@ -21,7 +20,8 @@
 [ext_resource type="PackedScene" path="res://audio/field_sfx/FieldSound.tscn" id="24_ear"]
 [ext_resource type="PackedScene" path="res://game/d54/m4_reliquary/D54Reliquary.tscn" id="1_map"]
 [ext_resource type="Script" path="res://game/greyline/archive/field_reliquary.gd" id="2_mission"]
-[ext_resource type="PackedScene" path="res://game/greyline/through/ThroughOrders.tscn" id="3_orders"]
+[ext_resource type="Script" path="res://game/greyline/through/through_orders.gd" id="field_mail"]
+[ext_resource type="PackedScene" path="res://game/induction/FieldChannel.tscn" id="3_orders"]
 [ext_resource type="Script" path="res://game/greyline/archive/voice_spindle.gd" id="9_spindle"]
 [ext_resource type="Script" path="res://game/greyline/archive/archive_switch.gd" id="10_lever"]
 [ext_resource type="PackedScene" path="res://game/d54/common/LeverSwitch.tscn" id="11_switch"]
@@ -392,6 +392,7 @@ metadata/framing_size = Vector3(3.1, 0.36, 0.54)
 [node name="ArchiveDrive" parent="." instance=ExtResource("31_drive")]
 
 [node name="Orders" parent="." instance=ExtResource("3_orders")]
+script = ExtResource("field_mail")
 
 [node name="FieldHit" parent="." instance=ExtResource("4_hit")]
 
@@ -406,8 +407,6 @@ enemy_root = NodePath("../Encounters")
 
 [node name="FieldSound" parent="." instance=ExtResource("24_ear")]
 enemy_root = NodePath("../Encounters")
-
-[node name="FieldScore" parent="." instance=ExtResource("7_score")]
 
 [node name="FieldQuality" parent="." instance=ExtResource("8_quality")]
 high_only = Array[NodePath]([NodePath("../ArchiveVault/Filigree"), NodePath("../ArchiveMarks/WallFiles/Handles"), NodePath("../ArchiveMarks/Selector/Studs")])

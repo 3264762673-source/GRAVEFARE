@@ -1,6 +1,6 @@
 extends RefCounted
 ## Authored timings in seconds. The gameplay state machine still owns each order.
-## A whole exchange is one skip, regardless of the number of cuts.
+## Only the two continuous film tracks can be skipped. Field calls play in motion.
 
 class Beat:
 	var id: String
@@ -21,32 +21,36 @@ class Beat:
 		stream = english
 
 const LABELS: Dictionary[StringName, String] = {
-	&"driver": "GREY LINE  /  XU LAN",
-	&"seven": "SPANWATCH  /  SEVEN",
-	&"child": "REAR COACH  /  YOUNG PASSENGER",
+	&"driver": "NAT SHAW / DRIVER",
+	&"seven": "SEVEN / JACK WARD",
+	&"child": "ELLIE / REAR COACH",
+	&"ray": "RAY / FITTER",
+	&"dean": "DEAN / SPOTTER",
+	&"finn": "SIX / FINN WALSH",
+	&"command": "COMMAND",
 }
 const HEADINGS: Dictionary[int, String] = {
-	0: "The Last Train",
-	5: "Rising Water",
-	7: "A Window Seat",
-	9: "The Toll",
-	12: "Until We Meet",
-	20: "Lights Out",
+	0: "South Bank",
+	5: "Footbridge",
+	7: "Signal Relay",
+	9: "Green Light",
+	12: "One Short",
+	20: "Mercer Works",
 	21: "Steam Clears",
-	22: "A Way Up",
-	23: "Return Flow",
-	24: "Window Seat",
-	30: "The Mail Cart",
-	31: "Lines Crossed",
-	32: "Return Address",
-	33: "The Last Delivery",
-	40: "The Night Shift",
-	41: "Undelivered",
-	42: "Two Short, One Long",
-	43: "The Only Player",
-	50: "The Dark Window",
-	51: "The East Tower",
-	52: "A Coat of Blue",
+	22: "Service Ramp",
+	23: "Cooling",
+	24: "Save My Seat",
+	30: "South Yard",
+	31: "Eyes on the Yard",
+	32: "Ram the Gate",
+	33: "Power Restored",
+	40: "Central Dispatch",
+	41: "Behind the Grate",
+	42: "Last on Duty",
+	43: "Back in Range",
+	50: "Eastgate Bridge",
+	51: "East Tower",
+	52: "Last Stand",
 	53: "Passenger Forty-Eight",
 }
 const HINTS: Dictionary[int, String] = {
@@ -54,74 +58,78 @@ const HINTS: Dictionary[int, String] = {
 	21: "Cross below to the pump room",
 	22: "Use the ramp to reach the upper valve",
 	23: "Go through the central door",
-	24: "All forty-eight accounted for",
+	24: "Main line down. Divert to South Yard",
 	30: "Stay close to the cart or run ahead to a switch",
 	31: "Throw the other switch",
 	32: "Escort the cart to the lift",
 	33: "Descend to the Registry",
 	40: "Follow the grooves to the floor grate",
-	41: "Reach the cylinder on the lower floor",
-	42: "Bring the voices back to the lift",
+	41: "Descend to the clearance cylinder",
+	42: "Bring the clearance cylinder to the lift",
 	43: "Ride to the dawn tower",
-	50: "Load the cylinder at the cradle",
+	50: "Insert the clearance cylinder",
 	51: "Clear the guards and lower the bridge",
-	52: "Hold the rear deck until departure",
+	52: "Board the train and hold your footing",
 	53: "All forty-eight aboard",
 }
 var sequences: Dictionary[int, Array] = {
 	0: [
-		Beat.new("call", 3.2, &"original", &"driver", &"radio", "Grey Line to Belfry. They're knocking again.", preload("res://audio/rail_english/call.wav")),
-		Beat.new("flood", 4.5, &"train", &"driver", &"knock", "Forty-seven aboard. The dead want a seat.", preload("res://audio/rail_english/flood.wav")),
-		Beat.new("promise", 4.5, &"radio", &"seven", &"reply", "Spanwatch Seven. Tell them we're full. Leave on the bell.", preload("res://audio/rail_english/promise.wav")),
-		Beat.new("route", 2.9, &"landmark", &"seven", &"", "Bridge is out. I'll go left.", preload("res://audio/rail_english/route.wav")),
+		Beat.new("contact", 3.0, &"combat", &"finn", &"gate", "Seven! On your left!", preload("res://audio/rail_english/prologue/contact.wav")),
+		Beat.new("command", 4.0, &"combat", &"command", &"radio", "Seventh, hold ten more minutes. Convoy's still moving.", preload("res://audio/rail_english/prologue/command.wav")),
+		Beat.new("hit", 6.8, &"combat", &"seven", &"flood", "Copy. We can hold.", preload("res://audio/rail_english/prologue/hit.wav")),
+		Beat.new("vitals", 5.4, &"visor", &"seven", &"", "Finn? Come in, Finn.", preload("res://audio/rail_english/prologue/vitals.wav")),
+		Beat.new("link", 2.8, &"visor", &"seven", &"radio", "South Bank. Six dead. Requesting pickup.", preload("res://audio/rail_english/prologue/link.wav")),
+		Beat.new("lost", 2.1, &"visor", &"seven", &"", "Mercer Depot, do you copy?", preload("res://audio/rail_english/prologue/lost.wav")),
+		Beat.new("call", 3.2, &"original", &"driver", &"radio", "Grey Line calling South Bank. This is Natalie Shaw.", preload("res://audio/rail_english/prologue/call.wav")),
+		Beat.new("flood", 3.8, &"train", &"driver", &"", "We got a freight train running. Forty-seven of us aboard.", preload("res://audio/rail_english/prologue/flood.wav")),
+		Beat.new("knockback", 4.9, &"radio", &"child", &"knock", "Still alive? If you can't talk, tap twice.", preload("res://audio/rail_english/prologue/knockback.wav")),
+		Beat.new("route", 3.6, &"landmark", &"driver", &"", "Lowbank's flooding. We need a green light at the belfry.", preload("res://audio/rail_english/prologue/route.wav")),
+		Beat.new("promise", 4.2, &"radio", &"seven", &"reply", "Seven here. I'm alive. I'm heading to the station.", preload("res://audio/rail_english/prologue/promise.wav")),
+	],
+	1: [
+		Beat.new("howmany", 2.8, &"radio", &"driver", &"radio", "Seven, how many of you are left?", null),
+		Beat.new("alone", 2.0, &"radio", &"seven", &"reply", "Just me.", null),
 	],
 	5: [
-		Beat.new("asking", 2.4, &"original", &"driver", &"radio", "Seven, was that the gate?", preload("res://audio/rail_english/asking.wav")),
-		Beat.new("rising", 2.5, &"train", &"driver", &"flood", "It's almost up to the doors!", preload("res://audio/rail_english/rising.wav")),
-		Beat.new("winch", 3.3, &"radio", &"seven", &"reply", "Just the winch. I still have to cross.", preload("res://audio/rail_english/winch.wav")),
+		Beat.new("winch", 3.3, &"radio", &"seven", &"reply", "Nat, when you hear that bell, go.", null),
 	],
 	7: [
-		Beat.new("arrival", 2.4, &"original", &"seven", &"reply", "I'm under the bell.", preload("res://audio/rail_english/arrival.wav")),
-		Beat.new("passenger", 3.7, &"radio", &"driver", &"radio", "Seven, a little girl wants a word.", preload("res://audio/rail_english/passenger.wav")),
-		Beat.new("window", 3.9, &"landmark", &"child", &"", "Coming to the next stop? I saved you a window seat.", preload("res://audio/rail_english/window.wav")),
+		Beat.new("arrival", 2.7, &"radio", &"driver", &"radio", "I see you, Seven! Hit the relay under the bell.", null),
 	],
 	9: [
-		Beat.new("listen", 4.3, &"original", &"seven", &"gate", "Hear that? Go!", preload("res://audio/rail_english/listen.wav")),
-		Beat.new("escape", 4.7, &"train", &"driver", &"train", "The gate's open! We're moving!", preload("res://audio/rail_english/escape.wav")),
 		Beat.new("rear", 3.3, &"radio", &"seven", &"reply", "I'll hold the south bank. Don't wait for me.", preload("res://audio/rail_english/rear.wav")),
 	],
 	12: [
 		Beat.new("count", 5.1, &"train", &"driver", &"distant", "Seven, we're out of the tunnel. All forty-seven safe.", preload("res://audio/rail_english/count.wav")),
 		Beat.new("correction", 4.3, &"radio", &"child", &"radio", "Forty-eight! You forgot to count Seven.", preload("res://audio/rail_english/correction.wav")),
-		Beat.new("terminus", 3.7, &"original", &"seven", &"reply", "One light stays on till we're all home.", preload("res://audio/rail_english/terminus.wav")),
+		Beat.new("terminus", 2.6, &"original", &"seven", &"reply", "Where's the next stop?", null),
 	],
 	20: [
-		Beat.new("dark", 4.8, &"radio", &"driver", &"distant", "Seven, we're at the last stop. The stairs are pitch-black.", preload("res://audio/rail_english/dark.wav")),
-		Beat.new("heat", 3.9, &"radio", &"seven", &"reply", "I smell rust. The furnace is leaking.", preload("res://audio/rail_english/heat.wav")),
+		Beat.new("dark", 3.6, &"radio", &"driver", &"distant", "Mercer Works. That furnace is about to blow.", null),
+		Beat.new("heat", 3.0, &"radio", &"ray", &"radio", "Jack, left pipe to the pumps. Right one goes up.", null),
 		Beat.new("two", 4.5, &"core", &"seven", &"", "One valve up top. One in the pump room. I'll close both.", preload("res://audio/rail_english/two.wav")),
-		Beat.new("asks", 3.5, &"walk", &"child", &"radio", "Will you make it? It's so dark.", preload("res://audio/rail_english/asks.wav")),
 	],
 	21: [
-		Beat.new("vent", 3.1, &"steam", &"driver", &"flood", "The hissing under the platform stopped.", preload("res://audio/rail_english/vent.wav")),
-		Beat.new("down", 3.8, &"radio", &"seven", &"reply", "I can get through. I'll shut the lower valve.", preload("res://audio/rail_english/down.wav")),
+		Beat.new("vent", 3.2, &"radio", &"ray", &"flood", "Steam's clear. Back down the ramp, then across to the pumps.", null),
 	],
 	22: [
-		Beat.new("steel", 3.2, &"deck", &"driver", &"gate", "What was that crash?", preload("res://audio/rail_english/steel.wav")),
-		Beat.new("above", 4.1, &"radio", &"seven", &"reply", "The ramp's in place. I can reach the upper valve.", preload("res://audio/rail_english/above.wav")),
+		Beat.new("above", 3.3, &"radio", &"ray", &"gate", "Jack, take the side door. I got the ramp up for you.", null),
 	],
 	23: [
-		Beat.new("cool", 3.9, &"core", &"seven", &"flood", "Both lines are running. The furnace is cooling.", preload("res://audio/rail_english/cool.wav")),
-		Beat.new("stairs", 3.7, &"gate", &"child", &"radio", "The lights are on! I can see the stairs!", preload("res://audio/rail_english/stairs.wav")),
-		Beat.new("welcome", 3.6, &"radio", &"driver", &"", "Seven, take the middle door to the platform.", preload("res://audio/rail_english/welcome.wav")),
+		Beat.new("cool", 3.2, &"radio", &"ray", &"flood", "Water's flowing! Center door's opening, Jack.", null),
 	],
 	24: [
-		Beat.new("returning", 4.2, &"walk", &"driver", &"distant", "Please wait a moment. One more passenger.", preload("res://audio/rail_english/returning.wav")),
-		Beat.new("late", 3.6, &"radio", &"seven", &"reply", "Sorry. Had to check a few tickets.", preload("res://audio/rail_english/late.wav")),
+		Beat.new("returning", 3.7, &"walk", &"dean", &"distant", "Dean Cole, rear coach. I can see you through this busted window.", null),
 		Beat.new("here", 4.1, &"window", &"child", &"fare", "Over here! By the window. I moved my bag.", preload("res://audio/rail_english/here.wav")),
-		Beat.new("ticket", 4.5, &"seat", &"driver", &"", "Last train on the Grey Line. All forty-eight accounted for.", preload("res://audio/rail_english/ticket.wav")),
-		Beat.new("home", 5.2, &"home", &"seven", &"train", "Everyone's home. You can turn out the light.", preload("res://audio/rail_english/home.wav")),
+		Beat.new("ticket", 4.0, &"seat", &"driver", &"gate", "Main line's gone. We'll have to cut through South Yard.", null),
+		Beat.new("late", 3.0, &"radio", &"seven", &"reply", "Ellie, save that seat for me.", null),
 	],
 }
+
+
+static func transcript(part: Beat) -> String:
+	var role: String = i18n.text("train." + String(part.role), LABELS[part.role], {})
+	return role.split(" / ")[0].split(" · ")[0] + "    " + i18n.text("train.line." + part.id, part.line, {})
 
 
 func length_of(order: int) -> float:

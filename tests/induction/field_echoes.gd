@@ -1,10 +1,11 @@
 extends "res://tests/induction/field_actions.gd"
-## Exercise the real fire-to-finisher and dash controls. Synthetic heavy and
+## Exercise the real melee finisher and dash controls. Synthetic heavy and
 ## ordinary hit packets below isolate false positives and burst cooldowns.
 
 var _entries: Array[StringName] = []
 var _sounds: Node
 var _readings: Array[Dictionary] = []
+var _contacts_at_lock: int = -1
 
 
 func _run() -> void:
@@ -38,7 +39,9 @@ func _run() -> void:
 		u.check(AudioServer.get_bus_effect_count(sfx) == pre_sfx + 1, "one short SFX catch")
 		u.check(AudioServer.get_bus_effect(sfx, pre_sfx) == _sounds.sfx_ceiling, "local SFX insert")
 	var events: Node = root.get_node("CombatEvents")
-	events.execution_started.connect(func(_e: Node3D) -> void: _executions += 1)
+	events.execution_started.connect(func(_e: Node3D) -> void:
+		_executions += 1
+		_contacts_at_lock = _entries.count(&"contact"))
 	events.weapon_fired.connect(func(_id: StringName, _at: Transform3D) -> void: _shots += 1)
 	for tick in 300:
 		await process_frame
@@ -58,7 +61,9 @@ func _run() -> void:
 	player.armor = 0.0
 	await _execution_button()
 	u.check(_entries.count(&"release") == 1, "one settlement upon actual execution")
-	u.check(_entries.count(&"contact") == 0, "no generic contact on execution")
+	# The trigger demonstration preceding the melee press can kill
+	# its own target. Only the finisher itself must skip generic contact.
+	u.check(_entries.count(&"contact") == _contacts_at_lock, "no generic contact on execution")
 	u.check(_entries.count(&"armour") == 1, "one audible armour repayment")
 	await _touch_jet()
 	_false_hits()
@@ -115,14 +120,22 @@ func _buses() -> Array:
 
 func _audit() -> void:
 	var all: Dictionary = {}
+	var hand: Node = _sounds.get_node("Handwork")
+	var mechanism: AudioStreamPlayer = hand.get_node("Mechanism")
+	var surface: AudioStreamPlayer3D = hand.get_node("Surface")
+	u.check(mechanism.bus == &"Weapons" and surface.bus == &"Impacts", "weapon and surface buses")
 	for node: Node in _sounds.find_children("*", "Node", true, false):
 		if not (node is AudioStreamPlayer3D or node is AudioStreamPlayer):
 			continue
-		u.check(node.bus in [&"Impacts", &"UI", &"SFX"], "SFX family " + String(node.name))
 		u.check(
 				node.playback_type == AudioServer.PLAYBACK_TYPE_STREAM,
 				"through limiter " + String(node.name)
 		)
+		if node == mechanism or node == surface:
+			u.check(node.max_polyphony == 1 and node.stream == null and not node.playing,
+					"single idle channel " + String(node.name))
+			continue
+		u.check(node.bus in [&"Impacts", &"UI", &"SFX"], "SFX family " + String(node.name))
 		u.check(
 				node.max_polyphony == 1 and node.stream != null,
 				"one assigned player " + String(node.name)
@@ -142,6 +155,13 @@ func _audit() -> void:
 	):
 		all[stream] = true
 	u.check(all.size() == 15, "15 distinct one shots")
+	var dynamic: Dictionary = {}
+	for stream: AudioStream in [hand.wind, hand.detent, hand.seat, hand.snap, hand.ring, hand.blade] + hand.stone:
+		u.check(stream is AudioStreamWAV, "handwork has a WAV for each action")
+		if stream is AudioStreamWAV:
+			dynamic[stream] = true
+	u.check(dynamic.size() == 9, "nine distinct handwork takes")
+	all.merge(dynamic)
 	for take: AudioStreamWAV in all:
 		var play: AudioStreamPlayback = take.instantiate_playback()
 		play.start()
@@ -170,7 +190,10 @@ func _audit() -> void:
 			u.check(first / fs > 0.033 and first / fs < 0.040, "offset armour catch")
 		else:
 			u.check(first >= 0 and first / fs < 0.01, "immediate attack " + label)
-		u.check(peak > 0.34 and peak < 0.8, "decoded headroom " + label)
+		if dynamic.has(take):
+			u.check(peak > 0.34 and peak < 1.0, "handwork signal and headroom " + label)
+		else:
+			u.check(peak > 0.34 and peak < 0.8, "decoded headroom " + label)
 		_readings.append({ "cue": label, "lead_s": float(first) / fs, "peak": linear_to_db(peak) })
 
 
@@ -193,14 +216,27 @@ func _touch_jet() -> void:
 	_press(&"dodge")
 	await u.frames(4)
 	u.check(_entries.count(&"dash") == 1, "pending cooldown silent")
+	var air: AudioStreamPlayer3D = _sounds.get_node("Air")
+	u.data["air_before_pause"] = _air_state(air)
 	paused = true
-	await u.frames(3)
-	u.check(not _sounds.get_node("Air").playing, "pause clears air")
+	await physics_frame
+	u.check(not air.playing and not air.stream_paused, "first paused physics tick retires the jet")
+	await u.frames(2)
+	u.data["air_during_pause"] = _air_state(air)
+	u.check(not air.playing, "pause clears air")
 	paused = false
 	await u.frames(10)
+	u.data["air_after_pause"] = _air_state(air)
+	u.check(not air.playing and not air.stream_paused, "resume does not replay the interrupted jet")
 	u.check(_entries.count(&"dash") == 1, "unpausing mid dodge makes no second puff")
 	enemy.queue_free()
 	await u.frames(5)
+
+
+func _air_state(air: AudioStreamPlayer3D) -> Dictionary:
+	return {"physics": Engine.get_physics_frames(), "render": Engine.get_process_frames(),
+			"paused": paused, "rack_active": _sounds.is_processing(), "playing": air.playing,
+			"stream_paused": air.stream_paused, "position": air.get_playback_position()}
 
 
 func _strike(foe: Node3D) -> RefCounted:
@@ -253,13 +289,22 @@ func _burst_window() -> void:
 			false
 	)
 	foe.stagger_for(5.0)
+	# The field chainsword contains its own body impact. Keep the
+	# contact signal without claiming the dry slot.
+	var contacts: int = _entries.count(&"contact")
+	await create_timer(0.225, true, false, true).timeout
+	_sounds._on_hit(_strike(foe))
+	u.check(_entries.count(&"contact") == contacts + 1 and not _sounds.get_node("Contact").playing,
+			"blade accent without duplicate dry impact")
 	var used: Array[AudioStream] = []
 	for i: int in 3:
 		await create_timer(0.225, true, false, true).timeout
 		var pkt: RefCounted = _strike(foe)
+		# Generic heavy impacts still rotate all three takes.
+		pkt.weapon_id = &"kick"
 		for j: int in 200:
 			_sounds._on_hit(pkt)
-		u.check(_entries.count(&"contact") == i + 1, "single accent per burst")
+		u.check(_entries.count(&"contact") == contacts + i + 2, "single accent per burst")
 		var take: AudioStream = _sounds.get_node("Contact").stream
 		u.check(not used.has(take), "no repeated take")
 		used.append(take)

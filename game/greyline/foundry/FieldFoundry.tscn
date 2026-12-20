@@ -3,13 +3,11 @@
 [ext_resource type="Resource" path="res://game/greyline/through/FoundryTheme.tres" id="greyline_theme"]
 [ext_resource type="PackedScene" path="res://game/d54/m2_foundry/D54Foundry.tscn" id="1_map"]
 [ext_resource type="Script" path="res://game/greyline/foundry/field_foundry.gd" id="2_mission"]
-[ext_resource type="PackedScene" path="res://game/induction/Orders.tscn" id="3_orders"]
-[ext_resource type="PackedScene" path="res://game/greyline/coach/LastSeat.tscn" id="21_station"]
+[ext_resource type="PackedScene" path="res://game/induction/FieldChannel.tscn" id="3_orders"]
 [ext_resource type="PackedScene" path="res://effects/field_hit/FieldHit.tscn" id="4_hit"]
 [ext_resource type="PackedScene" path="res://effects/field_dash/FieldDash.tscn" id="5_dash"]
 [ext_resource type="PackedScene" path="res://effects/grey_blast/GreyBlast.tscn" id="25_steamjet"]
 [ext_resource type="PackedScene" path="res://effects/field_shards/FieldShards.tscn" id="6_shards"]
-[ext_resource type="PackedScene" path="res://audio/field_score/FieldScore.tscn" id="7_score"]
 [ext_resource type="PackedScene" path="res://game/induction/quality/FieldQuality.tscn" id="8_quality"]
 
 [ext_resource type="Script" path="res://game/greyline/foundry/field_valve.gd" id="9_valve"]
@@ -190,13 +188,8 @@ metadata/framing_size = Vector3(0.9, 4, 0.46)
 position = Vector3(9.15, 2, 9.13)
 metadata/framing_size = Vector3(0.9, 4, 0.46)
 
-[node name="RailSet" parent="." instance=ExtResource("21_station")]
-visible = false
-position = Vector3(-230, -90, 210)
-
-[node name="Orders" parent="." node_paths=PackedStringArray("coolant_source") instance=ExtResource("3_orders")]
+[node name="Orders" parent="." instance=ExtResource("3_orders")]
 process_priority = 1
-coolant_source = NodePath("../Pipes/Low/Flow/Flow_0")
 
 [node name="FieldHit" parent="." instance=ExtResource("4_hit")]
 
@@ -211,8 +204,6 @@ enemy_root = NodePath("../Encounters")
 
 [node name="FieldSound" parent="." instance=ExtResource("24_ear")]
 enemy_root = NodePath("../Encounters")
-
-[node name="FieldScore" parent="." instance=ExtResource("7_score")]
 
 [node name="FieldQuality" parent="." instance=ExtResource("8_quality")]
 high_only = Array[NodePath]([])

@@ -94,24 +94,26 @@ func _run() -> void:
 	u.check(_hud._mag_ticks == 8 and _hud._mag_fill == 8, "reload completion restores all segments")
 	await _check_field_names()
 	# The HUD is shared with the campaign and must relinquish all field-only styling.
-	_check_enamel(true)
+	_check_instruments(true)
 	var tab_point: Vector2 = _hud._quest_tab.get_global_rect().get_center()
 	await _enter(false)
 	await u.frames(8)
 	u.check(not _hud._weapon_label.has_theme_font_override("font"), "regular caption restored")
 	u.check(_hud._weapon_list.visible and pad.button(&"block").visible, "regular controls restored")
 	u.check(pad.button(&"swap")._preview == null and not pad.button(&"swap")._field_face, "no field silhouette")
-	_check_enamel(false)
+	_check_instruments(false)
 	_check_campaign_buttons(tab_point)
 	await u.screenshot("campaign")
 	u.finish("FIELD_LEGIBILITY_RESULT")
 
 
-func _check_enamel(field: bool) -> void:
+func _check_instruments(field: bool) -> void:
 	var mode: String = "field" if field else "campaign"
-	var font: Font = load("res://game/greyline/dials/Engraved.tres") as Font
+	var instrument: Font = preload("res://game/hud/visor/instrument.tres")
+	var numerals: Font = preload("res://game/hud/visor/numerals.tres")
 	for key: StringName in [&"_armor_label", &"_health_label", &"_weapon_label",
 			&"_ammo_label", &"_objective_label", &"_streak_label"]:
+		var font := numerals if key in [&"_armor_label", &"_health_label"] else instrument
 		var label: Label = _hud.get(key) as Label
 		u.check(label.has_theme_font_override(&"font") == field
 				and (label.get_theme_font(&"font") == font) == field, mode + " font " + String(key))
@@ -119,7 +121,7 @@ func _check_enamel(field: bool) -> void:
 		var panel: StyleBox = zone.get_theme_stylebox(&"panel")
 		var original: StyleBox = _hud._enclosures.get(zone) as StyleBox
 		u.check(original != null and (panel != original) == field
-				and (not field or panel is StyleBoxTexture), mode + " frame " + String(zone.name))
+				and (not field or panel is StyleBoxEmpty), mode + " frame " + String(zone.name))
 	u.check(_hud._gauges.size() == 4, mode + " four meter tracks")
 	for meter: Control in _hud._gauges:
 		var track: ColorRect = meter.get_parent() as ColorRect
@@ -163,10 +165,12 @@ func _check_field_names() -> void:
 	mission.gallery_entered = true
 	mission._spawn_segment(&"gallery")
 	var count: int = mission._left(&"gallery")
-	var label: String = "击退亡者（还剩 %d 个）" if _lang == "zh" else "Drive back the dead (%d left)"
+	var label: String = i18n.text("field.gallery_dead", "Clear a path to the winch · Wave {count}/3",
+			{"count": 1})
+	var wave := "第 1/3 波" if _lang == "zh" else "Wave 1/3"
 	var info: Dictionary = mission.objective_info()
 	u.check(count > 0 and info.id == &"d54_m1_gallery_fight", "gallery objective retained")
-	u.check(info.text == label % count, "gallery keeps live enemy count")
+	u.check(info.text == label and label.contains(wave), "gallery shows the live wave")
 	var receipts: Array[String] = []
 	var observe: Callable = func(key: StringName, text: String) -> void:
 		if key == &"weapon.new":
@@ -191,7 +195,7 @@ func _check_field_names() -> void:
 		await u.frames(26)
 	var expected: String = "铆钉" if _lang == "zh" else "Rivet"
 	u.check(receipts.size() == 2 and receipts[1].contains(expected), "matching Rivet receipt")
-	u.check(pad._preview == &"ak74n" and pad.button(&"swap").label_text == expected, "Rivet next")
+	u.check(pad._preview == &"ak74n" and pad.button(&"swap").accessibility_name.contains(expected), "Rivet next")
 	await u.screenshot("rivet_next")
 	_press(&"swap")
 	await u.frames(26)
@@ -215,7 +219,7 @@ func _check_guide_translations(width: int) -> void:
 		u.check(hint.get_line_count() <= 2 and hint.get_line_count() == hint.get_visible_line_count(),
 				"guide %d readable at %d" % [order, width])
 		u.check(rect.size.y <= 60.0 if hint.get_line_count() == 1 else rect.size.y <= 104.0,
-				"guide %d shrinks after wrap at %d" % [order, width])
+				"guide %d shrinks after wrap at %d %s %s %s" % [order, width, rect, hint.get_rect(), hint.text])
 		if order == 2:
 			await u.screenshot("melee_hint_%d" % width)
 	film.restore(original)
@@ -242,7 +246,8 @@ func _check_layout(key: String) -> void:
 	u.check(top.size.y <= _hud._objective_box.get_combined_minimum_size().y + 21.0,
 			key + " objective panel shrinks after resize")
 	u.check(not hint.intersects(vitals) and not hint.intersects(ammo), key + " hint clearance")
-	u.check(vitals.position.y >= stick.y + 86, key + " resting stick clearance")
+	var closest := stick.clamp(vitals.position, vitals.end)
+	u.check(closest.distance_to(stick) >= pad.stick_radius + 6.0, key + " resting stick clearance")
 	u.check(not game.hud.notice_card.visible or not top.intersects(game.hud.notice_card.get_global_rect()),
 			key + " objective clear of notice")
 	for action: StringName in pad.SLOTS:

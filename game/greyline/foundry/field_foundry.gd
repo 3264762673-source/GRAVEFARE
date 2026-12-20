@@ -17,7 +17,6 @@ const MOLTEN: ShaderMaterial = preload("res://assets/v2_foundry/materials/v2f_mo
 const QUENCHED: ShaderMaterial = preload(COLD_CORE)
 
 var step: int = -1
-var _film_time: float = 0.0
 var _cooling: ShaderMaterial
 var _exiting: bool = false
 var gate_held: bool = false
@@ -26,20 +25,21 @@ var _checking: bool = false
 
 @onready var orders: Node3D = $"../Orders"
 @onready var _route: Node3D = $"../Waypoints"
-@onready var _turn: Control = $"../Orders/HudLayer/Turn"
+
+
+# Equal routes from the landing. Picking either ramp retires the other lane.
+func fork_exits() -> Array[Node3D]:
+	return [_route.get_node("TunnelSouth"), _route.get_node("GalleryRamp")]
 
 
 func _physics_process(delta: float) -> void:
-	if orders.active:
-		_advance_machines(orders.elapsed)
-		return
 	if player == null or not player.alive or get_tree().paused:
 		return
 	super._physics_process(delta)
 	if not player.alive or player.locked:
 		return
 	if _exiting:
-		_begin(Step.TERMINUS)
+		_leave_foundry()
 	elif shut_order.size() == 1 and step == Step.ARRIVAL:
 		_begin(Step.STEAM if shut_order[0] == &"high" else Step.LIFT)
 	elif shut_order.size() == 2 and step < Step.COOLING and not gate_held:
@@ -52,19 +52,16 @@ func start_mission(new_player: FpsPlayer) -> void:
 	# The old campaign's shared popups teach different controls and track first use.
 	_debuts = { &"spitter": true, &"bloater": true, &"elite": true }
 	_melee_hint_shown = true
-	orders.finished.connect(_resume)
+	orders.enter_field(new_player)
 	orders.rotation_pause.connect(staging.emit)
-	_turn.visibility_changed.connect(_sync_motion)
-	orders.dialogue_hold_changed.connect(_sync_motion)
 	i18n.language_changed.connect(_localize_valves)
 	_localize_valves()
 	if return_wheel in [&"low", &"high"]:
 		_return_to_wheels()
 		return
 	_begin(Step.ARRIVAL)
-	if orders.preparing:
-		# The original campaign starts this after the first encounter. Here
-		# the paused title is long enough for all fifteen offscreen draws.
+	staging.emit(false)
+	if DisplayServer.get_name() != "headless":
 		_prewarm_started = true
 		$"../MonsterPrewarm".begin()
 
@@ -139,64 +136,16 @@ func _wave(
 
 
 func _begin(next: int) -> void:
-	_exiting = false
 	step = next
-	_film_time = 0.0
-	staging.emit(true)
-	# Keep enemy logic, contacts, timers and the mission clock frozen. Only the
-	# machine shown in the film may move in the otherwise paused scene.
-	process_mode = Node.PROCESS_MODE_ALWAYS
-	for part: AnimatableBody3D in [deck, core_door]:
-		part.sync_to_physics = false
-	orders.play_order(step, player)
-	_sync_motion()
-
-
-func _sync_motion() -> void:
-	# Let the world resume its ordinary pause rules when a call is on hold.
-	var mode: ProcessMode = (
-			Node.PROCESS_MODE_ALWAYS if orders.active and not _turn.visible and not orders.dialogue_held()
-			else Node.PROCESS_MODE_INHERIT
-	)
-	steam_wall.process_mode = mode
-	core_plume.process_mode = mode
-	event_sound.process_mode = mode
-
-
-func _resume() -> void:
-	for part: AnimatableBody3D in [deck, core_door]:
-		part.sync_to_physics = true
-	_sync_motion()
-	process_mode = Node.PROCESS_MODE_INHERIT
-	if step == Step.TERMINUS:
-		super._on_exit_reached()
-		return
-	staging.emit(false)
-
-
-## Consume the same clock as the picture. The simulation is paused, including the
-## movers' own physics callbacks. A skip leaves the real movers at their current
-## pose and the base mission completes the remaining travel in gameplay time.
-func _advance_machines(time: float) -> void:
-	var dt: float = time - _film_time
-	if dt <= 0.0:
-		return
-	_film_time = time
-	if deck.is_moving():
-		deck.call(&"_physics_process", dt)
-	if core_state != &"cooling":
-		return
-	_core_t += dt
-	_update_core_colour(clampf(_core_t / maxf(core_cool_seconds, 0.01), 0.0, 1.0))
-	if core_door.is_moving():
-		core_door.call(&"_physics_process", dt)
-	elif _core_t >= core_cool_seconds and not core_door.is_open():
-		core_door.move_to_open(door_seconds)
-		_play_event("res://audio/sfx/world/door_open_02.wav", core_door.global_position)
+	orders.live_order(step)
+	if step == Step.COOLING:
+		# Access was confirmed. Cooling and doors run on the physics clock.
+		staging.emit(false)
+		orders.call_in(Step.TERMINUS, true)
 
 
 func _update_valve(delta: float) -> void:
-	# Do not advance the physical machine past its first camera mark during a
+	# Do not advance the physical machine during a
 	# finisher. The player still has to finish the turn when control comes back.
 	if player.locked:
 		return
@@ -211,7 +160,7 @@ func _update_valve(delta: float) -> void:
 
 
 ## The second wheel already saved both routes. Stop before the first tick
-## of cooling, the door mover, the final wave and the radio cut. A declined
+## of cooling, the door mover, the final wave and the radio call. A declined
 ## request leaves this same scene paused behind the main menu.
 func _start_core() -> void:
 	if gate_held or core_state != &"hot":
@@ -273,7 +222,14 @@ func _on_exit_reached() -> void:
 	if core_state == &"open" and player.alive and not orders.active and step == Step.COOLING:
 		_exiting = true
 		if not player.locked:
-			_begin(Step.TERMINUS)
+			_leave_foundry()
+
+
+func _leave_foundry() -> void:
+	_exiting = false
+	step = Step.TERMINUS
+	orders.finish_field(step)
+	super._on_exit_reached()
 
 
 func restore_checkpoint(new_player: FpsPlayer) -> void:
@@ -281,7 +237,7 @@ func restore_checkpoint(new_player: FpsPlayer) -> void:
 		return
 	_exiting = false
 	super.restore_checkpoint(new_player)
-	# A checkpoint after both valves must never replay the cooling film or award.
+	# A checkpoint after both valves must never replay the cooling call or award.
 	step = Step.STEAM if shut_order[0] == &"high" else Step.LIFT
 	if shut_order.size() == 2:
 		step = Step.COOLING
@@ -369,11 +325,11 @@ func _to_core(id: StringName, p: Vector3) -> Dictionary:
 		return _info(id, i18n.text("rail.face", "Go round to the front of the core", {}), _route.get_node("WestBend"))
 	if p.x < 15.0 or p.x > 21.5:
 		return _info(id, i18n.text("rail.face", "Go round to the front of the core", {}), _route.get_node("CoreFace"))
-	return _info(id, i18n.text("rail.home", "Pass through the door to the station", {}), exit_zone)
+	return _info(id, i18n.text("rail.home", "Through the center door to the train", {}), exit_zone)
 
 
 func _fork(id: StringName) -> Dictionary:
-	return _info(id, i18n.text("rail.fork", "Valves · upper right, lower left", {}), null)
+	return _info(id, i18n.text("rail.fork", "Shut valves · Low left, high right", {}), null)
 
 
 func _pump(id: StringName, p: Vector3) -> Dictionary:

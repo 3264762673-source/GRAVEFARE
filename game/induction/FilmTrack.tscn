@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/induction/FieldChannel.tscn" id="field_channel"]
+[ext_resource type="PackedScene" path="res://audio/last_train/TrainRadio.tscn" id="22_rail"]
+[ext_resource type="Script" path="res://game/induction/visor_telemetry.gd" id="visor_hud"]
+[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/swing_02.wav" id="6_sweep"]
+[ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="8_serif"]
+[ext_resource type="PackedScene" path="res://audio/seven_foley/Signals.tscn" id="seven_foley"]
+[ext_resource type="PackedScene" path="res://game/seven/dialogue/RadioStrip.tscn" id="seven_calls"]
+
+[sub_resource type="FontVariation" id="Title"]
+base_font = ExtResource("8_serif")
+variation_opentype = {2003265652: 900}
+spacing_glyph = 3
+
+[sub_resource type="Gradient" id="Ink"]
+offsets = PackedFloat32Array(0, 0.38, 0.84, 1)
+colors = PackedColorArray(0.015, 0.023, 0.035, 0.98, 0.025, 0.026, 0.038, 0.62, 0.04, 0.032, 0.035, 0, 0, 0, 0, 0)
+
+[sub_resource type="GradientTexture2D" id="Shade"]
+gradient = SubResource("Ink")
+width = 256
+height = 4
+
+[node name="Orders" instance=ExtResource("field_channel")]
+
+[node name="Camera" type="Camera3D" parent="."]
+cull_mask = 1048573
+near = 0.04
+fov = 48.0
+
+[node name="Rail" parent="." instance=ExtResource("22_rail")]
+
+[node name="Signals" parent="." instance=ExtResource("seven_foley")]
+
+[node name="Sweep" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_sweep")
+volume_db = -10.0
+bus = &"SFX"
+
+[node name="Shade" type="TextureRect" parent="HudLayer/Film"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+texture = SubResource("Shade")
+expand_mode = 1
+
+[node name="Shutter" type="ColorRect" parent="HudLayer/Film"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.008, 0.009, 0.013, 0)
+
+[node name="Upper" type="ColorRect" parent="HudLayer/Film"]
+anchor_right = 1.0
+offset_bottom = 43.0
+mouse_filter = 2
+color = Color(0.008, 0.009, 0.013, 1)
+
+[node name="Lower" type="ColorRect" parent="HudLayer/Film"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -43.0
+mouse_filter = 2
+color = Color(0.008, 0.009, 0.013, 1)
+
+[node name="Time" type="ColorRect" parent="HudLayer/Film"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -43.0
+offset_bottom = -37.0
+mouse_filter = 2
+color = Color(0.95, 0.65, 0.31, 1)
+
+[node name="Visor" type="Control" parent="HudLayer/Film"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("visor_hud")
+
+[node name="Caption" type="VBoxContainer" parent="HudLayer/Film"]
+anchor_top = 0.64
+anchor_bottom = 0.64
+offset_left = 86.0
+offset_right = 680.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Index" type="Label" parent="HudLayer/Film/Caption"]
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(1, 0.73, 0.36, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="Rule" type="ColorRect" parent="HudLayer/Film/Caption"]
+custom_minimum_size = Vector2(112, 4)
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+color = Color(0.87, 0.23, 0.12, 1)
+
+[node name="Name" type="Label" parent="HudLayer/Film/Caption"]
+layout_mode = 2
+theme_override_fonts/font = SubResource("Title")
+theme_override_font_sizes/font_size = 64
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+
+[node name="Line" type="Label" parent="HudLayer/Film/Caption"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.94, 0.96, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 5
+autowrap_mode = 3
+
+[node name="Skip" type="Button" parent="HudLayer/Film"]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -224.0
+offset_top = 52.0
+offset_right = -42.0
+offset_bottom = 140.0
+focus_mode = 0
+theme_override_font_sizes/font_size = 23
+
+[node name="Radio" parent="HudLayer/Film" instance=ExtResource("seven_calls")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0

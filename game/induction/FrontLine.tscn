@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/front_line.gd" id="1_track"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-MARINE/V2-MARINE.tscn" id="2_finn"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-BRUTE/V2-BRUTE.tscn" id="3_lead"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-XENO/V2-XENO.tscn" id="4_pack"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-BOLTER/V2-BOLTER.tscn" id="5_weapon"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/hammer_01.wav" id="6_fire"]
+[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/blast_big_01.wav" id="7_sweep"]
+
+[ext_resource type="Script" path="res://game/induction/tideline.gd" id="shore"]
+[ext_resource type="AudioStream" path="res://audio/seven_impact/body.wav" id="body"]
+[ext_resource type="AudioStream" path="res://audio/sfx/player/breath_low_01.wav" id="breath"]
+
+[ext_resource type="AudioStream" path="res://audio/seven_impact/footstep_floor_01.wav" id="foot"]
+
+[sub_resource type="StandardMaterial3D" id="Burn"]
+shading_mode = 0
+albedo_color = Color(1, 0.78, 0.37, 1)
+emission_enabled = true
+emission = Color(1, 0.52, 0.1, 1)
+emission_energy_multiplier = 2.5
+
+[sub_resource type="SphereMesh" id="Spark"]
+material = SubResource("Burn")
+radius = 0.085
+height = 0.17
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="Streak"]
+material = SubResource("Burn")
+size = Vector3(0.013, 0.013, 1)
+
+[node name="FrontLine" type="Node3D"]
+visible = false
+script = ExtResource("1_track")
+
+[node name="Finn" parent="." instance=ExtResource("2_finn")]
+position = Vector3(0.95, 0, -3.1)
+
+[node name="Brute" parent="." instance=ExtResource("3_lead")]
+
+[node name="Left" parent="." instance=ExtResource("4_pack")]
+
+[node name="Middle" parent="." instance=ExtResource("4_pack")]
+
+[node name="Right" parent="." instance=ExtResource("4_pack")]
+
+[node name="Rifle" parent="." instance=ExtResource("5_weapon")]
+
+[node name="Flash" type="MeshInstance3D" parent="Rifle"]
+visible = false
+position = Vector3(0, 0.1097, -0.5593)
+cast_shadow = 0
+mesh = SubResource("Spark")
+
+[node name="Trace" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("Streak")
+
+[node name="Fleck" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("Spark")
+
+[node name="Firelight" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.59, 0.2, 1)
+light_energy = 0.0
+omni_range = 3.7
+
+[node name="Fill" type="OmniLight3D" parent="."]
+position = Vector3(0.4, 2.45, -0.7)
+light_color = Color(1, 0.84, 0.64, 1)
+light_energy = 2.15
+omni_range = 7.5
+
+[node name="Shots" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_fire")
+bus = &"Weapons"
+volume_db = -7.0
+max_polyphony = 3
+
+[node name="Crash" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_sweep")
+bus = &"Weapons"
+volume_db = -7.0
+
+[node name="Shore" type="Node3D" parent="."]
+script = ExtResource("shore")
+
+[node name="Impact" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("body")
+bus = &"SFX"
+max_polyphony = 3
+
+[node name="Breath" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("breath")
+bus = &"SFX"
+
+[node name="Bell" parent="." instance=ExtResource("2_finn")]
+
+[node name="Hayes" parent="." instance=ExtResource("2_finn")]
+
+[node name="BellGun" parent="." instance=ExtResource("5_weapon")]
+
+[node name="HayesGun" parent="." instance=ExtResource("5_weapon")]
+
+[node name="Flank" parent="." instance=ExtResource("4_pack")]
+
+[node name="Hunter" parent="." instance=ExtResource("4_pack")]
+
+[node name="SevenGun" parent="." instance=ExtResource("5_weapon")]
+
+[node name="Spark" type="MeshInstance3D" parent="SevenGun"]
+position = Vector3(0, 0.11, -0.58)
+mesh = SubResource("Spark")
+cast_shadow = 0
+
+[node name="Boots" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("foot")
+max_polyphony = 2
+volume_db = -5.0
+bus = &"SFX"

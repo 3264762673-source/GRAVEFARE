@@ -39,7 +39,8 @@ func _enter_phone() -> void:
 	game.settings.set_value(&"flash_strength", 0.0)
 	_director = game.get_node("AudioDirector")
 	_work = level.get_node("FieldSound/Handwork")
-	_dry = level.get_node("FieldSound/Ratchet")
+	_dry = _work.get_node("Mechanism")
+	u.check(_dry.bus == &"Weapons", "mechanism on weapons bus")
 	_work.accent.connect(_listen_hand)
 	_director.cue_played.connect(_listen_director)
 	u.data["voice_db"] = AudioServer.get_bus_volume_db(AudioServer.get_bus_index(&"Voice"))
@@ -64,12 +65,11 @@ func _store(clip: String) -> void:
 	super._store(clip)
 	if clip in ["single", "burst", "overlap"]:
 		u.check(_requests.count(&"dbs_shot") == _count, "primary core per accepted shot " + clip)
-		u.check(_requests.count(&"ak_tail") == (_count if _lite else 1), "leading tail " + clip)
+		u.check(_requests.count(&"ak_tail") == 1, "leading tail " + clip)
 		u.check(_returns.count(&"first") == int(not _lite), "one mechanism lead " + clip)
 		u.check(_returns.count(&"snap") == int(not _lite), "one return " + clip)
-		if not _lite:
-			var expected: String = "cab_return.wav"
-			u.check(_labels.count(expected) == 1, "primary dry source " + clip)
+		u.check(_labels.count("sear.wav") == int(not _lite), "primary lead source " + clip)
+		u.check(_labels.count("cab_return.wav") == int(not _lite), "primary dry source " + clip)
 	if clip == "rail":
 		u.check(_requests.count(&"rail_shot") == 1, "scoped report unchanged")
 		u.check(_requests.count(&"mp133_tail") == 1, "scoped corridor unchanged")
@@ -84,6 +84,7 @@ func _store(clip: String) -> void:
 		var voice: int = AudioServer.get_bus_index(&"Voice")
 		u.check(AudioServer.get_bus_volume_db(voice) == u.data["voice_db"], "unchanged voice gain")
 		u.check(_dry.max_polyphony == 1 and _dry.volume_db == -9.0, "free hand slot restored")
+		u.check(not _dry.playing and _dry.stream == null, "mechanism released")
 	_takes[clip] = {
 		"accepted": _count,
 		"director": _requests.duplicate(),

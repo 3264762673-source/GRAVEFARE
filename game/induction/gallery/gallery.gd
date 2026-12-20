@@ -21,4 +21,7 @@ func _show_route(phase: StringName) -> void:
 	$Corner/Dial.set_powered(connected)
 	$Hall/West.visible = not powered
 	$Corner/North.visible = not powered
+	# Both return boards face the arriving player on the southbound leg.
+	# The bridge dials above still require the span to be fully locked.
+	$Return.visible = powered and phase in [&"bridge", &"relay"]
 	$Conduit.material_override = return_material if powered else approach_material

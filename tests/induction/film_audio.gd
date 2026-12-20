@@ -27,3 +27,13 @@ static func enter(tree: SceneTree, helper: RefCounted) -> void:
 static func _before_ready(node: Node) -> void:
 	if "allow_dummy_driver" in node:
 		node.set("allow_dummy_driver", true)
+
+
+static func release_mix(tree: SceneTree) -> void:
+	# With --fixed-fps two simulated frames can finish before the Dummy
+	# mixer has consumed even one stop. Allow its final buffers to retire.
+	var deadline := Time.get_ticks_msec() + 100
+	await tree.process_frame
+	await tree.process_frame
+	while AudioServer.get_driver_name() == "Dummy" and Time.get_ticks_msec() < deadline:
+		await tree.process_frame

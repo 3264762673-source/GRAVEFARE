@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/greyline/dials/KeeperBar.tscn" id="1_bar"]
+[ext_resource type="Script" path="res://game/hud/visor/keeper.gd" id="2_keeper"]
+[ext_resource type="Script" path="res://game/hud/visor/track.gd" id="3_track"]
+[ext_resource type="Font" path="res://game/hud/visor/instrument.tres" id="4_title"]
+
+[node name="KeeperBar" instance=ExtResource("1_bar")]
+script = ExtResource("2_keeper")
+
+[node name="Seals" parent="." index="0"]
+visible = false
+texture = null
+material = null
+
+[node name="Title" parent="." index="2"]
+theme_override_fonts/font = ExtResource("4_title")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1, 0.82, 0.56, 1)
+
+[node name="Meter" parent="." index="3"]
+offset_bottom = 46.0
+script = ExtResource("3_track")

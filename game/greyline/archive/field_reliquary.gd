@@ -13,7 +13,6 @@ const FIELD = preload("res://game/induction/field_mission.gd")
 var step: int = -1
 var _express_seconds: float
 var _departing: bool
-var _in_order: bool
 var _cue_until: Array[float] = [-1.0, -1.0]
 var _recall_open: bool
 var _last_floor: Vector3 = Vector3.INF
@@ -27,6 +26,17 @@ var dock_recoveries: int = 0
 @onready var _marks: Node3D = $"../ArchiveMarks"
 
 
+# The brass shutter has its own lane. It never replaces the cylinder on
+# the sight, even when crossing the overhead gallery or leaving the brake.
+func route_branch() -> Node3D:
+	if player == null or brake.used or current_step() != &"d54_m4_core":
+		return null
+	var point := player.global_position
+	if absf(point.y - brake.global_position.y) > 1.15 or point.x >= -5.0 or point.z >= -3.2:
+		return null
+	return brake
+
+
 func start_mission(new_player: FpsPlayer) -> void:
 	_express_seconds = lift_down_seconds
 	super.start_mission(new_player)
@@ -35,11 +45,12 @@ func start_mission(new_player: FpsPlayer) -> void:
 	stats["mission_id"] = &"field_reliquary"
 	_debuts = {&"spitter": true, &"bloater": true, &"elite": true}
 	_melee_hint_shown = true
-	orders.finished.connect(_resume)
+	orders.enter_field(new_player)
 	orders.rotation_pause.connect(staging.emit)
 	brake.pulled.connect(_isolate)
 	_begin(Beat.ENTRY)
-	if orders.preparing:
+	staging.emit(false)
+	if DisplayServer.get_name() != "headless":
 		_prewarm_started = true
 		$"../MonsterPrewarm".begin()
 
@@ -51,32 +62,23 @@ func _scene_for(kind: StringName) -> PackedScene:
 
 
 func _begin(next: int) -> void:
-	if next <= step or _in_order:
+	if next <= step:
 		return
 	step = next
-	_in_order = true
-	if step in [Beat.CYLINDER, Beat.PLATFORM]:
-		# During close-ups the actor carries the prop, not the player camera.
-		carried.hide()
-	staging.emit(true)
-	orders.play_order(step, player)
-
-
-func _resume() -> void:
-	if not _in_order:
-		return
-	_in_order = false
 	if step == Beat.CYLINDER:
 		_set_carry(true)
-	if step == Beat.PLATFORM:
-		_departing = false
-		super._on_evac_reached()
-		return
-	staging.emit(false)
+	orders.live_order(step)
+
+
+func _leave_platform() -> void:
+	_departing = false
+	carried.hide()
+	orders.finish_field(Beat.PLATFORM)
+	super._on_evac_reached()
 
 
 func _physics_process(delta: float) -> void:
-	if _in_order or orders.active or get_tree().paused or phase == &"done":
+	if get_tree().paused or phase == &"done":
 		return
 	if is_instance_valid(player) and player.alive:
 		_secure_landing()
@@ -85,6 +87,8 @@ func _physics_process(delta: float) -> void:
 	if player == null or not player.alive or player.locked:
 		return
 	if _departing:
+		_leave_platform()
+	elif stage == &"lift_up" and step == Beat.CYLINDER:
 		_begin(Beat.PLATFORM)
 	elif core_taken and step < Beat.CYLINDER:
 		_begin(Beat.CYLINDER)
@@ -140,7 +144,7 @@ func _on_evac_reached() -> void:
 	if stage == &"open" and player.alive and not orders.active:
 		_departing = true
 		if not player.locked:
-			_begin(Beat.PLATFORM)
+			_leave_platform()
 
 
 func _set_carry(on: bool) -> void:
@@ -242,7 +246,6 @@ func restore_checkpoint(new_player: FpsPlayer) -> void:
 	if not has_checkpoint():
 		return
 	_departing = false
-	_in_order = false
 	_recall_open = false
 	lift_sound.stop()
 	event_sound.stop()
@@ -286,7 +289,7 @@ func restore_checkpoint(new_player: FpsPlayer) -> void:
 			else:
 				stage = &"lever"
 				lever.set_enabled(true)
-		step = Beat.CYLINDER
+		step = Beat.PLATFORM if checkpoint_id == &"top" else Beat.CYLINDER
 	_gate.set_docked(stage in [&"lift_ready", &"lift_up"], true)
 	orders.restore(step)
 
@@ -396,15 +399,13 @@ func objective_info() -> Dictionary:
 			return _sealed_target(id)
 		&"d54_m4_core":
 			if brake.used:
-				return _info(id, i18n.text("archive.quiet", "Breach sealed · start cylinder", {}), core)
-			if player.global_position.x < -5.0 and player.global_position.z < -3.2:
-				return _info(id, i18n.text("archive.choice", "Optional · fewer foes, slow lift", {}), brake)
-			return _info(id, i18n.text("archive.direct", "Start cylinder · fast lift", {}), core)
+				return _info(id, i18n.text("archive.quiet", "Flank sealed · Extract clearance", {}), core)
+			return _info(id, i18n.text("archive.direct", "Extract clearance · Fast lift", {}), core)
 		&"d54_m4_extract":
 			var data: Dictionary = {"percent": floori(extract_progress * 100.0)}
 			var text: String = i18n.text("archive.record", "Hold the brass ring · {percent}%", data)
 			if extract_paused:
-				text = i18n.text("archive.return", "Return to the cylinder · {percent}%", data)
+				text = i18n.text("archive.return", "Return to the brass ring · {percent}%", data)
 			return {"id": id, "text": text, "target": core, "progress": extract_progress}
 		&"d54_m4_power":
 			var count: Dictionary = {"percent": floori(lift.progress() * 100.0)}
@@ -426,5 +427,5 @@ func objective_info() -> Dictionary:
 				return _info(id, i18n.text("archive.rising", "Grate rising", {}), grate)
 			return _info(id, i18n.text("archive.lever", "Pull the lever beside the grate", {}), lever)
 		&"d54_m4_evac":
-			return _info(id, i18n.text("archive.evac", "Take the voices to the platform", {}), evac)
+			return _info(id, i18n.text("archive.evac", "Return to the platform with the cylinder", {}), evac)
 	return super.objective_info()

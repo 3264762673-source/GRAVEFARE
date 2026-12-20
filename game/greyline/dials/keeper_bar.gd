@@ -224,4 +224,4 @@ func _refresh() -> void:
 			if _at_tower:
 				$Title.text = i18n.text("keeper.tower", "East Tower Guard", {})
 			else:
-				$Title.text = i18n.text("keeper.dawn", "The Last Conductor", {})
+				$Title.text = i18n.text("keeper.dawn", "East Tower Guard", {})

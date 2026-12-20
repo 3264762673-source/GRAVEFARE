@@ -3,11 +3,10 @@ extends Button
 ## chapter-colour line-art, pressed/cooldown/dimmed/disabled states. Draws everything itself so the
 ## native Button stylebox cannot leave square corners or square hit zones.
 
-const FIELD_TYPE = preload("res://game/greyline/dials/Engraved.tres")
-const Dial = preload("res://game/greyline/dials/phone_dial.gd")
+const TouchFace = preload("res://game/hud/visor/touch_face.gd")
+const WeaponMark = preload("res://game/hud/visor/weapon_mark.gd")
 const UiKit = preload("res://ui/ui_kit.gd")
 
-const FIELD_COOL := Color("79edff")
 const FIELD_PULSE_SECONDS := 0.16
 
 var accent_color: Color = Color("#45e6fa")
@@ -24,7 +23,7 @@ var _disabled_cache: bool = false
 var _hovered: bool = false
 var _field_face: bool = false
 var _field_icon_name: StringName = &""
-var _preview: Texture2D
+var _preview: WeaponMark
 var _field_status: StringName = &""
 var _field_fill: float = 0.0
 var _field_pulse: float = 0.0
@@ -52,6 +51,7 @@ func setup(icon_name: String, new_label: String, size_px: float, new_icon_px: fl
 		new_font_px: int, is_primary: bool = false, is_emphasis: bool = false) -> void:
 	_field_icon_name = icon_name
 	label_text = new_label
+	accessibility_name = new_label
 	icon_px = new_icon_px
 	font_px = new_font_px
 	primary = is_primary
@@ -72,7 +72,7 @@ func set_field_face(enabled: bool, next_icon: String = "") -> void:
 	texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if enabled else TEXTURE_FILTER_PARENT_NODE
 	_preview = null
 	if enabled and not next_icon.is_empty():
-		_preview = Dial.offer(next_icon)
+		_preview = WeaponMark.new(next_icon)
 	else:
 		_field_status = &""
 		_field_fill = 0.0
@@ -154,7 +154,9 @@ func _process(delta: float) -> void:
 	if _field_face and _field_pulse > 0.0:
 		var step: float = minf(0.05, delta / maxf(Engine.time_scale, 0.001))
 		_field_pulse = move_toward(_field_pulse, 0.0, step / FIELD_PULSE_SECONDS)
-		queue_redraw()
+		# The held rim is already at maximum brightness until release.
+		if not _pressed_visual or disabled:
+			queue_redraw()
 
 
 func _notification(what: int) -> void:
@@ -198,128 +200,7 @@ func _draw() -> void:
 
 
 func _draw_field(center: Vector2, radius: float) -> void:
-	var pressed: bool = _pressed_visual and not disabled
-	var muted: bool = disabled or dimmed or _field_status == &"idle"
-	var face: int = Dial.Face.STEEL
-	var pause_face: bool = _field_icon_name == &"pause"
-	var ink: Color = Color("ceeff8")
-	var label: Color = Color("fff9eb")
-	if primary or _field_icon_name == &"wpn_axe":
-		face = Dial.Face.BRASS if primary else Dial.Face.COPPER
-		ink = Color("ffda95")
-	elif _preview or _field_icon_name == &"hand":
-		face = Dial.Face.CERAMIC
-		ink = Color("8dedfe")
-	match _field_status:
-		&"execute":
-			face = Dial.Face.HOT
-			ink = Color("fff2cd")
-		&"loading", &"focused":
-			face = Dial.Face.CYAN
-			ink = FIELD_COOL
-		&"low":
-			face = Dial.Face.ALERT
-			ink = Color("ffbe79")
-	if muted:
-		face = Dial.Face.MUTED
-		ink = Color("8297a3") if disabled else Color("a5bac3")
-		label = ink
-	var offset: float = radius * 0.030 if pressed else 0.0
-	var opacity: float = 0.77 if disabled else 0.95
-	if _field_status == &"loading" or cooldown_ratio > 0.001:
-		face = Dial.Face.MUTED
-	Dial.stamp(self, face, center, radius * 2.0, Color(1, 1, 1, opacity))
-	if not disabled:
-		_draw_field_response(center, radius, ink)
-	if pause_face:
-		Dial.stamp(self, Dial.Glyph.PAUSE, center + Vector2(0, offset), radius * 0.84, Color.WHITE)
-		return
-	var stamp: Vector2 = center + Vector2(0, offset - radius * 0.295)
-	var scale_factor: float = 0.93 if pressed else 1.0
-	if _preview:
-		_draw_field_offer(stamp, radius * scale_factor, ink, label)
-	elif icon_texture:
-		var glyph: int = Dial.Glyph.TRIGGER
-		match _field_icon_name:
-			&"wpn_axe":
-				glyph = Dial.Glyph.SWING if primary else Dial.Glyph.STRIKE
-			&"wpn_chainsaw":
-				glyph = Dial.Glyph.FINISH
-			&"jump":
-				glyph = Dial.Glyph.DASH
-			&"aim":
-				glyph = Dial.Glyph.SCOPE
-			&"hand":
-				glyph = Dial.Glyph.USE
-			&"reload":
-				glyph = Dial.Glyph.RELOAD
-			&"swap":
-				glyph = Dial.Glyph.SWAP
-		var extent: float = 0.74 if primary else 0.68
-		Dial.stamp(self, glyph, stamp, extent * radius * scale_factor, ink)
-	_draw_field_label(center, radius, offset, label)
-
-
-# Physical viewport pixels, before the OS scales the window for its display.
-func _target_pixels() -> Transform2D:
-	return get_viewport_transform() * get_global_transform()
-
-
-func _draw_field_offer(at: Vector2, radius: float, tint: Color, pen: Color) -> void:
-	var center: Vector2 = at - Vector2(0.16 * radius, 0)
-	var arrow: Vector2 = at + Vector2(0.54 * radius, 0)
-	var aspect: float = _preview.get_size().aspect()
-	var width: float = minf(radius * 1.14, radius * 0.66 * aspect)
-	var extent: Vector2 = Vector2(width, width / aspect)
-	# At phone size the two longest inlays taper below one pixel. Give
-	# them more vertical room and a small gap before the painted chevron.
-	# Keep that geometry when muted, with the original reduced contrast.
-	if aspect > 3.4:
-		var pixels: float = width * _target_pixels().x.length()
-		var gain: float = 1.0 - smoothstep(34.0, 50.0, pixels)
-		extent.y *= 1.0 + 0.35 * gain
-		center.x -= radius * 0.04 * gain
-		arrow.x += radius * 0.025 * gain
-		if not disabled and not dimmed and _field_status != &"idle" and is_equal_approx(modulate.a, 1.0):
-			pen = pen.lerp(Color(1.65, 1.53, 1.38, pen.a), gain)
-	draw_texture_rect(_preview, Rect2(center - extent * 0.5, extent), false, pen)
-	Dial.stamp(self, Dial.Glyph.DASH, arrow, radius * 0.33, tint)
-
-
-func _draw_field_label(center: Vector2, radius: float, offset: float, tint: Color) -> void:
-	var font: Font = FIELD_TYPE
-	var px: int = 31 if primary else 24
-	var chord: float = radius * 1.34
-	var width: float = font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	while px > 14 and width > chord:
-		px -= 1
-		width = font.get_string_size(label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
-	# Position the start of each run on a physical pixel so a half-scale
-	# letter is not filtered again when a notch shifts the control cluster.
-	var wide: float = smoothstep(1.08, 1.38, width / radius)
-	var baseline: float = radius * lerpf(0.53 if primary else 0.56, 0.46, wide)
-	var start: Vector2 = center + Vector2(-width * 0.5, offset + baseline)
-	var screen: Transform2D = _target_pixels()
-	start = screen.affine_inverse() * (screen * start).round()
-	draw_string(font, start, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, tint)
-	# On the smallest screens strengthen fine strokes without widening
-	# the run into the bezel. A custom grip opacity always wins.
-	if not disabled and not dimmed and _field_status != &"idle" and is_equal_approx(modulate.a, 1.0):
-		var alpha: float = 0.60 * (1.0 - smoothstep(12.0, 18.0, px * screen.y.length()))
-		if alpha > 0.0:
-			draw_string(font, start, label_text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(tint, alpha))
-
-
-## Each tap exposes the artist's recessed switch. The pulse uses the same
-## exposure when a touch starts and ends between two displayed frames.
-func _draw_field_response(center: Vector2, radius: float, _tint: Color) -> void:
-	if _field_status == &"loading" or cooldown_ratio > 0.001:
-		var progress: float = _field_fill if _field_status == &"loading" else 1.0 - cooldown_ratio
-		Dial.charge(self, center, radius, progress)
-		return
-	var strength: float = 1.0 if _pressed_visual else maxf(_field_pulse, 0.48 if _hovered else 0.0)
-	if strength > 0.001:
-		Dial.response(self, center, radius, primary or _field_icon_name == &"wpn_axe", strength)
+	TouchFace.paint(self, center, radius)
 
 
 func _draw_content(center: Vector2, alpha: float) -> void:

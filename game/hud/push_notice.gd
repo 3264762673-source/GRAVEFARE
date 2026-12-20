@@ -3,6 +3,7 @@ extends PanelContainer
 ## GameState.notice goes through it; each card stays readable before the next one replaces it,
 ## repeated feedback is coalesced, and the rest queue in order.
 
+const Ink = preload("res://game/hud/visor/visor_ink.gd")
 const UiKit = preload("res://ui/ui_kit.gd")
 
 @export var stay_time: float = 1.8
@@ -131,10 +132,14 @@ func set_field(enabled: bool) -> void:
 	_field = enabled
 	_title = get_node_or_null(^"../../V2Hud/ObjectiveZone") if enabled else null
 	if enabled:
-		_label.add_theme_font_override(&"font", preload("res://game/greyline/dials/Engraved.tres"))
-		_label.add_theme_color_override(&"font_color", Color("fff1d2"))
+		_label.add_theme_font_override(&"font", Ink.BODY)
+		_label.add_theme_color_override(&"font_color", Ink.LIGHT)
+		_label.add_theme_color_override(&"font_outline_color", Ink.SHADE)
+		_label.add_theme_constant_override(&"outline_size", 5)
 	else:
 		_label.remove_theme_font_override(&"font")
+		_label.remove_theme_color_override(&"font_outline_color")
+		_label.remove_theme_constant_override(&"outline_size")
 		_label.add_theme_color_override(&"font_color", HintIcon.INK)
 		_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 		_label.add_theme_font_size_override(&"font_size", 22 if _mobile else 19)

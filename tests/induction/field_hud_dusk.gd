@@ -2,6 +2,7 @@ extends "res://tests/induction/field_actions.gd"
 ## Real touch presses, including both edges of a one-frame tap. Run once per
 ## language. The normal camera, shot logic and HUD remain live throughout.
 
+const Mark = preload("res://game/hud/visor/weapon_mark.gd")
 const Dials = preload("res://game/greyline/dials/phone_dial.gd")
 
 var _prompt: Label
@@ -10,7 +11,7 @@ var _language: String
 
 func _run() -> void:
 	u = Util.new(self)
-	_language = _arg("--language", "zh")
+	_language = _arg("--language", "en")
 	if u.out_dir.is_empty():
 		u.out_dir = ProjectSettings.globalize_path("res://tmp/dusk/hud/" + _language)
 	DirAccess.make_dir_recursive_absolute(u.out_dir)
@@ -85,6 +86,11 @@ func _check_inlays() -> void:
 		if not pad.SWAP_ICONS.has(id):
 			continue
 		var name: String = "wpn_" + pad.SWAP_ICONS[id]
+		var icon := Mark.new(name)
+		u.check(not icon.indices.is_empty() and icon.indices.size() == 3 * (icon.outline.size() - 2),
+				"complete silhouette " + id)
+		u.check(icon.bounds.size.aspect() > 2 and Rect2(-27, -10, 54, 20).encloses(icon.bounds),
+				"fits between arrows " + id)
 		var atlas: AtlasTexture = Dials.offer(name)
 		u.check(atlas.atlas == Dials.EQUIPMENT and atlas.filter_clip, "painted inlay " + id)
 		u.check(canvas.encloses(atlas.region), "inlay inside atlas " + id)
@@ -179,9 +185,9 @@ func _check_controls() -> void:
 
 
 func _preview_is(swap: Button, id: StringName) -> void:
-	var image: Texture2D = swap._preview
+	var image: Mark = swap._preview
 	u.check(pad._preview == id and player.weapons.cycle_target().id == id, "cycle preview " + id)
-	u.check(image != null and image.get_size().aspect() > 2.0, "wide silhouette " + id)
+	u.check(image != null and image.kind == StringName("wpn_" + pad.SWAP_ICONS[id]) and image.bounds.size.aspect() > 2.0, "wide silhouette " + id)
 
 
 func _check_held_offer() -> void:
@@ -198,11 +204,11 @@ func _check_held_offer() -> void:
 	)
 	_face(foe.aim_point())
 	foe.stagger_for(6.0)
-	await u.frames(6)
+	await u.frames(3)
 	u.check(_shots == before and _executions == 0, "held fire does not confirm execution")
-	u.check(fire._field_status == &"execute" and pad.execution_needs_lift(), "held finish face")
+	u.check(pad.button(&"melee")._field_status == &"execute" and fire._field_status == &"", "held finish face")
 	u.check(
-			_prompt.text == ("Lift and tap Execute" if _language == "en" else "松开，再点处刑"),
+			_prompt.text == ("Tap Melee to finish" if _language == "en" else "点近战处决"),
 			"held instruction in selected language"
 	)
 	_check_prompt("held")
@@ -211,12 +217,12 @@ func _check_held_offer() -> void:
 	await u.frames(5)
 	u.check(not pad.execution_needs_lift() and _executions == 0, "lift arms without executing")
 	u.check(
-			_prompt.text == ("Tap Execute" if _language == "en" else "点处刑"),
+			_prompt.text == ("Tap Melee to finish" if _language == "en" else "点近战处决"),
 			"fresh tap instruction"
 	)
 	_check_prompt("offer")
 	await u.screenshot("offer")
-	_press(&"fire")
+	_press(&"melee")
 	await u.frames(5)
 	u.check(
 			_executions == 1 and _shots == before and not _prompt.visible,
@@ -243,7 +249,10 @@ func _check_lever() -> void:
 				and pad.button(&"interact").visible == enabled,
 				tag + " action matches prompt"
 		)
-		_check_prompt(tag)
+		if lever.interact_prompt().is_empty():
+			u.check(not _prompt.visible, "no action for a locked lever")
+		else:
+			_check_prompt(tag)
 		await u.screenshot(tag)
 
 

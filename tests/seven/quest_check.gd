@@ -69,6 +69,12 @@ func _run() -> void:
 	u.check(not paused and _tab.is_visible_in_tree() and not _sheet.visible, "one tap resumes")
 	u.check(_shots == 0 and player.weapons.rounds() == ammo, "no shot on review or return")
 	u.check(not intent.fire and intent.move.is_zero_approx(), "no held intent after review")
+	_map_key()
+	await u.frames(4)
+	_check_reading("M")
+	_map_key()
+	await u.frames(4)
+	u.check(not paused and not _sheet.visible and not intent.fire, "M returns to game without firing")
 	_press(&"fire")
 	await u.frames(18)
 	u.check(_shots == 1, "new action after reading")
@@ -118,6 +124,9 @@ func _run() -> void:
 func _rotate_while_reading() -> void:
 	var original: Vector2i = root.size
 	var margins: Vector4 = pad.safe_insets_override
+	var aspect := root.content_scale_aspect
+	# Simulate a phone canvas instead of a letterboxed desktop viewport.
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	root.size = Vector2i(390, 844)
 	await u.frames(8)
 	_check_reading("portrait")
@@ -129,6 +138,7 @@ func _rotate_while_reading() -> void:
 	await u.frames(8)
 	_check_reading("different safe area")
 	root.size = original
+	root.content_scale_aspect = aspect
 	pad.safe_insets_override = margins
 	pad.refresh_layout()
 	await u.frames(8)
@@ -152,6 +162,11 @@ func _check_reading(label: String) -> void:
 			_sheet.get_node("Page/Aim").text == mission.objective_info().text,
 			"original route " + label
 	)
+	var chart: Control = _sheet.get_node("Page/Plan/Map/Chart")
+	var lanes: int = 2 if _arg("chapter", "1") == "2" else 1
+	u.check(chart.is_visible_in_tree() and chart._floor.size() > 0 and chart._marks.size() == lanes, "mission map and live pins " + label)
+	u.check(chart._trails.size() == lanes and chart._trails[0].size() > 1, "navigation path " + label)
+	u.check(not chart.get_global_rect().intersects(_sheet.get_node("Page/Plan/Route").get_global_rect()), "map clears route " + label)
 	var bounds: Rect2 = _sheet.get_global_rect()
 	var safe: Vector4 = pad.safe_insets()
 	var view := Rect2(Vector2(safe.x, safe.y), pad.size - Vector2(safe.x + safe.z, safe.y + safe.w))
@@ -160,6 +175,8 @@ func _check_reading(label: String) -> void:
 			"safe screen " + label
 	)
 	for line: Label in _sheet.find_children("*", "Label", true, false):
+		if not line.is_visible_in_tree():
+			continue
 		u.check(
 				bounds.encloses(line.get_global_rect())
 				and line.get_visible_line_count() == line.get_line_count(),
@@ -172,6 +189,14 @@ func _touch_button(button: Button) -> void:
 	var point: Vector2 = button.get_global_rect().get_center()
 	_tap(0, point, true)
 	_tap(0, point, false)
+
+
+func _map_key() -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = KEY_M
+		event.pressed = down
+		root.push_input(event, true)
 
 
 func _escape() -> void:

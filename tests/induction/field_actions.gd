@@ -81,7 +81,6 @@ func _movement() -> void:
 func _weapon_cycle() -> void:
 	var weapons: Node = player.weapons
 	var order: Array[StringName] = [&"bolter", &"rail", &"chainsword"]
-	var labels: Array = [["狙击", "Sniper"], ["链锯", "Saw"], ["重步枪", "Rifle"]]
 	for i in order.size():
 		var data: Resource = weapons.current
 		var scoped: bool = order[i] == &"rail"
@@ -90,7 +89,7 @@ func _weapon_cycle() -> void:
 		var previous: Resource = weapons.cycle_target(-1)
 		u.check(preview != null and preview.id == order[(i + 1) % 3] and weapons.current == data, "preview %s" % order[i])
 		u.check(previous != null and previous.id == order[(i + 2) % 3], "reverse preview %s" % order[i])
-		u.check(pad.button(&"swap").label_text in labels[i], "next weapon label %s" % order[i])
+		u.check(pad.button(&"swap").label_text in ["切枪", "Swap"], "swap action label %s" % order[i])
 		var aim: Button = pad.button(&"aim")
 		u.check(aim.visible == scoped and player.can_use_scope() == scoped, "scope eligibility %s" % order[i])
 		if scoped:
@@ -160,10 +159,23 @@ func _execution_button() -> void:
 	foe.stagger_for(6.0)
 	var easy: bool = pad.easy_fire
 	var shots: int = _shots
-	pad.easy_fire = true
+	pad.easy_fire = false
 	await u.frames(5)
 	u.check(foe.is_executable() and player.find_execution_target() == foe, "staggered xeno in reach")
-	u.check(fire.label_text in ["处刑", "Execute"] and _executions == 0 and _shots == shots, "assist waits for a manual press")
+	u.check(fire.label_text == normal and pad.button(&"melee")._field_status == &"execute", "only melee offers the finisher")
+	var at := fire.get_global_rect().get_center()
+	_tap(1, at, true)
+	await u.frames(22)
+	_tap(1, at, false)
+	u.check(_shots >= shots + 2 and _executions == 0, "automatic fire continues through a finisher offer")
+	await u.frames(15)
+	if foe.is_alive():
+		foe.queue_free()
+	foe = mission._spawn_enemy(origin + Vector3.FORWARD * 1.9, &"xeno", &"gallery", false)
+	foe.stagger_for(6.0)
+	_face(foe.aim_point())
+	await u.frames(5)
+	shots = _shots
 	await u.screenshot("execute_prompt")
 	# Isolate the out-of-range UI test. Assisted fire is expected at six metres.
 	pad.easy_fire = false
@@ -172,13 +184,18 @@ func _execution_button() -> void:
 	u.check(fire.label_text == normal and player.find_execution_target() == null, "out of reach restores fire")
 	foe.global_position = origin + Vector3.FORWARD * 1.9
 	await u.frames(4)
-	pad.easy_fire = easy
+	player.armor = 0.0
 	var before: int = player.weapons.rounds()
 	print("FIELD_EXECUTE_OFFER assist=", easy, " shots=", _shots, " baseline=", shots, " rounds=", before)
-	_press(&"fire")
+	_press(&"melee")
 	await u.frames(3)
 	u.check(_executions == 1 and player.execution_target == foe, "manual touch executes the offered target")
-	await u.frames(90)
+	await u.frames(27)
+	u.check(player.locked and player.invulnerable and not foe.is_alive() and player.armor > 0.0, "impact resolves during protected recovery")
+	var granted: float = player.armor
+	await u.frames(60)
+	u.check(not player.invulnerable and player.armor == granted, "no duplicate settlement at unlock")
+	pad.easy_fire = easy
 	print("FIELD_EXECUTE_FINISH count=", _executions, " shots=", _shots, " rounds=", player.weapons.rounds())
 	u.check(_executions == 1 and _shots == shots and player.weapons.rounds() == before, "one execution, no shot")
 	u.check(not player.locked and fire.label_text == normal and not intent.fire, "fire restored after execution")

@@ -2,9 +2,8 @@ extends Node3D
 ## Only live interaction states illuminate a wayfinding strip.
 ## The last train reveals two rows of twenty-four ceramic windows.
 
-## The first two lines of 53 last 4.6 and 4.1 s. Catch Seven's reply on
-## the word "Present". The film clock also respects hold and line advance.
-@export var answer_seconds: float = 10.2
+# Light the last pane on the same clock as Seven's spoken reply.
+var answer_seconds: float
 @export_range(0.1, 2.0, 0.01) var light_seconds: float = 0.62
 @onready var _glass: MultiMesh = $Passage/SouthGlass.multimesh
 @onready var _pane: ShaderMaterial = $Passage/SouthGlass.material_override
@@ -19,6 +18,11 @@ func _ready() -> void:
 
 func roll_call(orders: Node3D) -> void:
 	_orders = orders
+	answer_seconds = 1.5
+	for part in orders._story.sequences[53]:
+		if part.id == "fortyeight":
+			break
+		answer_seconds += part.duration
 	set_process(true)
 
 

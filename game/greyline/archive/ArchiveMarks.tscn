@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" path="res://game/greyline/archive/archive_marks.gd" id="1_motion"]
 [ext_resource type="Shader" path="res://game/greyline/archive/engraved_ring.gdshader" id="2_ring"]
-[ext_resource type="PackedScene" path="res://game/greyline/archive/VoiceCylinder.tscn" id="3_prop"]
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/RegisterBearing.tres" id="4_bearing"]
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/RegisterFlange.tres" id="5_flange"]
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/RegisterWire.tres" id="6_wire"]
@@ -288,13 +287,6 @@ position = Vector3(-8.5, 0, 8.5)
 
 [node name="LiftMouth" type="Marker3D" parent="."]
 position = Vector3(0, -5, 9.5)
-
-[node name="PlaybackRest" type="Marker3D" parent="."]
-position = Vector3(0, -3.3, 0)
-
-[node name="Playback" parent="." instance=ExtResource("3_prop")]
-visible = false
-position = Vector3(0, -3.3, 0)
 
 [node name="Selector" type="Node3D" parent="."]
 position = Vector3(0, 3.16, 0)

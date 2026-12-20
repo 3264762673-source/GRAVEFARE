@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/orders.gd" id="1_orders"]
+[ext_resource type="Script" path="res://game/induction/field_transmission.gd" id="live_channel"]
+[ext_resource type="PackedScene" path="res://game/greyline/wayfinding/RouteLights.tscn" id="route_lights"]
+[ext_resource type="Script" path="res://game/greyline/wayfinding/mission_focus.gd" id="focus"]
+[ext_resource type="PackedScene" path="res://game/greyline/wayfinding/SectionView.tscn" id="survey"]
+[ext_resource type="Script" path="res://game/greyline/wayfinding/minimap.gd" id="map"]
+[ext_resource type="AudioStream" path="res://audio/last_train/radio.wav" id="click"]
+[ext_resource type="Font" path="res://game/greyline/dials/Engraved.tres" id="press_hint"]
+[ext_resource type="Script" path="res://game/induction/guidance.gd" id="9_guide"]
+[ext_resource type="PackedScene" path="res://game/induction/optic/FieldOptic.tscn" id="11_optic"]
+
+[sub_resource type="StyleBoxEmpty" id="GuideBar"]
+content_margin_left = 80.0
+content_margin_top = 8.0
+content_margin_right = 41.0
+content_margin_bottom = 8.0
+
+[node name="Orders" type="Node3D"]
+process_mode = 3
+script = ExtResource("1_orders")
+
+[node name="RouteLights" parent="." instance=ExtResource("route_lights")]
+
+[node name="MissionFocus" type="Node" parent="."]
+process_physics_priority = -1
+script = ExtResource("focus")
+
+[node name="Squelch" type="AudioStreamPlayer" parent="."]
+process_mode = 1
+stream = ExtResource("click")
+volume_db = -9.0
+bus = &"Voice"
+
+[node name="Dialogue" type="AudioStreamPlayer" parent="."]
+bus = &"Voice"
+volume_db = -1.0
+
+[node name="HudLayer" type="CanvasLayer" parent="."]
+layer = 6
+
+[node name="FieldOptic" parent="HudLayer" instance=ExtResource("11_optic")]
+
+[node name="Minimap" type="Control" parent="HudLayer"]
+visible = false
+clip_contents = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -218.0
+offset_top = 18.0
+offset_right = -18.0
+offset_bottom = 168.0
+grow_horizontal = 0
+mouse_filter = 2
+script = ExtResource("map")
+
+[node name="SectionView" parent="HudLayer/Minimap" instance=ExtResource("survey")]
+
+[node name="Guidance" type="Control" parent="HudLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("9_guide")
+
+[node name="Bar" type="PanelContainer" parent="HudLayer/Guidance"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_top = -153.0
+offset_bottom = -114.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("GuideBar")
+
+[node name="Hint" type="Label" parent="HudLayer/Guidance/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"Heading"
+theme_override_fonts/font = ExtResource("press_hint")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Transmission" type="Label" parent="HudLayer"]
+visible = false
+mouse_filter = 2
+script = ExtResource("live_channel")
+
+[node name="Threshold" type="ColorRect" parent="HudLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="Film" type="Control" parent="HudLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+
+[node name="Turn" type="ColorRect" parent="HudLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.015, 0.022, 0.03, 0.96)
+
+[node name="Label" type="Label" parent="HudLayer/Turn"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_type_variation = &"Heading"
+theme_override_font_sizes/font_size = 48
+theme_override_colors/font_color = Color(1, 0.83, 0.51, 1)
+horizontal_alignment = 1
+vertical_alignment = 1

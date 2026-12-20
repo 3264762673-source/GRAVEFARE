@@ -204,7 +204,7 @@ func refresh_text() -> void:
 		foundry_button.text = i18n.text("ticket.pickup", "02   Foundry  ·  Resume", {})
 	for index in range(2, 5):
 		buttons()[index].text = "%02d   %s" % [index + 1, Line.chapter_name(index + 1)]
-	_title.text = i18n.text("rail.edition", "GRAVEFARE", {})
+	_title.text = i18n.text("rail.edition", "LAST TRAIN OUT", {})
 	_subtitle.text = i18n.text("rail.oath", "LAST TRAIN   /   GREY LINE", {})
 	if continue_name.is_empty():
 		start_button.text = i18n.text("train.menu.legacy", "Original campaign", {})

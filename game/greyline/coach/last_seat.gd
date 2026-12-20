@@ -1,6 +1,5 @@
 extends Node3D
-## The radio clock is the sole animation clock. All four inserts can be
-## visited in any order, scrubbed backwards or held during phone rotation.
+## Sample the carriage and window on the same clock as the seat and visor.
 
 const HANDLE_REST := Vector3(0.294, 0.794, 0.385)
 
@@ -57,6 +56,18 @@ func frame(lens: Camera3D, view: StringName, t: float) -> void:
 			eye.x += jerk * 0.054
 			aim = Vector3(-0.34, 1.43, 0.18).lerp(Vector3(0.083, 1.027, 0.35), glide)
 			zoom = lerpf(47.0, 42.0, glide)
+		&"reserved":
+			# Travel from the rain-streaked window to the seat Ellie frees.
+			cab_time = 8.6 * u
+			rain_time = 6.0 + 14.8 * u
+			light = lerpf(0.193, 1.0, smoothstep(0.34, 0.85, u))
+			glow = 0.78 + 0.22 * glide
+			gate = 0.88 * (1.0 - smoothstep(0.68, 0.96, u))
+			sun = 0.22 + 0.232 * glide
+			eye = Vector3(-0.33, 1.29, 1.72).lerp(Vector3(-1.65, 1.22, 2.32), glide)
+			aim = Vector3(0.007, 0.85, 0.337).lerp(Vector3(0.58, 1.04, 0.23), glide)
+			zoom = lerpf(40.0, 44.0, glide)
+			roll = 0.005 * sin(14.0 * u)
 		&"window":
 			cab_time = 4.1 * u
 			rain_time = cab_time + 6.0
@@ -99,12 +110,15 @@ func frame(lens: Camera3D, view: StringName, t: float) -> void:
 	_city.visible = not seated
 	_pier.visible = not seated
 	if seated:
+		# The carriage keeps moving long after Seven has sat down.
+		sun = 0.29 + 0.71 * smoothstep(0.615, 0.909, u)
+		rain_time = 14.6 + 16.7 * u
 		reflection = 0.0
-		var lower: float = smoothstep(0.0, 0.28, u)
+		var lower: float = smoothstep(0.0, 0.102, u)
 		var ease: float = smoothstep(0.23, 0.91, u)
 		eye = Vector3(-0.39 - 0.24 * ease, 1.56 - 0.22 * lower, 2.15 + 0.54 * ease)
 		# Keep the gloved salute above the caption while the seat yields.
-		var salute: float = smoothstep(0.0, 0.19, u) * (1.0 - smoothstep(0.43, 0.68, u))
+		var salute: float = smoothstep(0.0, 0.07, u) * (1.0 - smoothstep(0.15, 0.25, u))
 		aim = Vector3(0.016 - 0.22 * ease, 1.34 - 0.275 * lower - 0.079 * salute, 0.39)
 		zoom = 38.0 + 3.5 * ease
 		roll = 0.005 * sin(9.6 * u) + 0.0019 * sin(25.4 * u)

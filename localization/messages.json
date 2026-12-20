@@ -5850,14 +5850,14 @@
     },
     "field.execute": {
       "translations": {
-        "zh": "点处刑",
-        "en": "Tap Execute"
+        "zh": "点近战处决",
+        "en": "Tap Melee to finish"
       }
     },
     "field.execute_lift": {
       "translations": {
-        "zh": "松开，再点处刑",
-        "en": "Lift and tap Execute"
+        "zh": "靠近后点近战",
+        "en": "Get close and tap Melee"
       }
     },
     "field.reload": {
@@ -5874,14 +5874,14 @@
     },
     "field.console": {
       "translations": {
-        "zh": "靠近并启动中继台",
-        "en": "Approach and start the relay"
+        "zh": "启动钟楼中继，给列车放行",
+        "en": "Start the relay to clear the train"
       }
     },
     "field.return": {
       "translations": {
-        "zh": "沿维修廊折返，走向桥头",
-        "en": "Backtrack to the bridge"
+        "zh": "原路返回检修桥",
+        "en": "Backtrack to the footbridge"
       }
     },
     "field.index": {
@@ -5976,20 +5976,20 @@
     },
     "field.2.line": {
       "translations": {
-        "zh": "近战击杀回甲。贴近虚弱目标，点开火键处刑。",
-        "en": "Melee kills restore armour. Get close to finish a staggered foe."
+        "zh": "贴近后用近战解围。近战击杀可回甲。",
+        "en": "Use melee up close. Melee kills restore armor."
       }
     },
     "field.2.touch": {
       "translations": {
-        "zh": "近战击杀回甲，看到处刑就点按",
-        "en": "Melee kills restore armour"
+        "zh": "贴近后点近战 · 虚弱时可处决",
+        "en": "Tap Melee up close to strike or finish"
       }
     },
     "field.2.desk": {
       "translations": {
-        "zh": "F 近战，出现提示时按左键处刑",
-        "en": "F for melee. Click to execute when prompted"
+        "zh": "F 近战 · 可处决时按 F",
+        "en": "F · Melee or finish a staggered enemy"
       }
     },
     "field.3.title": {
@@ -6300,8 +6300,8 @@
     },
     "field.execute_key": {
       "translations": {
-        "zh": "[左键] 处刑",
-        "en": "[LMB] Execute"
+        "zh": "[F] 处决",
+        "en": "[F] Finish"
       }
     },
     "field.swing_button": {
@@ -6318,8 +6318,8 @@
     },
     "field.execute_button": {
       "translations": {
-        "zh": "处刑",
-        "en": "Execute"
+        "zh": "处决",
+        "en": "Finish"
       }
     },
     "field.swap.bolter": {
@@ -6444,152 +6444,56 @@
     },
     "train.driver": {
       "translations": {
-        "zh": "灰线司机  ·  许岚",
-        "en": "GREY LINE  /  XU LAN"
+        "zh": "娜塔莉 · 灰线司机",
+        "en": "NAT SHAW / DRIVER"
       }
     },
     "train.seven": {
       "translations": {
-        "zh": "守隙战团  ·  七号",
-        "en": "SPANWATCH  /  SEVEN"
+        "zh": "七号 · 杰克·沃德",
+        "en": "SEVEN / JACK WARD"
       }
     },
     "train.child": {
       "translations": {
-        "zh": "末节车厢  ·  小乘客",
-        "en": "REAR COACH  /  YOUNG PASSENGER"
+        "zh": "艾莉 · 后车厢",
+        "en": "ELLIE / REAR COACH"
       }
     },
     "train.title.0": {
       "translations": {
-        "zh": "灰线末班车",
-        "en": "The Last Train"
+        "zh": "南岸防线",
+        "en": "South Bank"
       }
     },
     "train.title.5": {
       "translations": {
-        "zh": "桥下的水声",
-        "en": "Rising Water"
+        "zh": "检修桥",
+        "en": "Footbridge"
       }
     },
     "train.title.7": {
       "translations": {
-        "zh": "窗边的座位",
-        "en": "A Window Seat"
+        "zh": "钟楼中继",
+        "en": "Signal Relay"
       }
     },
     "train.title.9": {
       "translations": {
-        "zh": "钟声",
-        "en": "The Toll"
+        "zh": "放行",
+        "en": "Green Light"
       }
     },
     "train.title.12": {
       "translations": {
-        "zh": "终点站见",
-        "en": "Until We Meet"
-      }
-    },
-    "train.line.call": {
-      "translations": {
-        "zh": "灰线呼叫钟楼。它们又在敲窗了。",
-        "en": "Grey Line to Belfry. They're knocking again."
-      }
-    },
-    "train.line.flood": {
-      "translations": {
-        "zh": "车上有四十七个活人。死人也想要个座位。",
-        "en": "Forty-seven aboard. The dead want a seat."
-      }
-    },
-    "train.line.promise": {
-      "translations": {
-        "zh": "守隙七号。告诉它们，满座了。听见钟声就发车。",
-        "en": "Spanwatch Seven. Tell them we're full. Leave on the bell."
-      }
-    },
-    "train.line.route": {
-      "translations": {
-        "zh": "桥断了。我走左侧通道。",
-        "en": "Bridge is out. I'll go left."
-      }
-    },
-    "train.line.asking": {
-      "translations": {
-        "zh": "七号，是闸门开了吗？",
-        "en": "Seven, was that the gate?"
-      }
-    },
-    "train.line.rising": {
-      "translations": {
-        "zh": "水快到车门了！",
-        "en": "It's almost up to the doors!"
-      }
-    },
-    "train.line.winch": {
-      "translations": {
-        "zh": "是绞盘。我还要过桥。",
-        "en": "Just the winch. I still have to cross."
-      }
-    },
-    "train.line.arrival": {
-      "translations": {
-        "zh": "我到钟楼下了。",
-        "en": "I'm under the bell."
-      }
-    },
-    "train.line.passenger": {
-      "translations": {
-        "zh": "七号，有个孩子想和你说话。",
-        "en": "Seven, a little girl wants a word."
-      }
-    },
-    "train.line.window": {
-      "translations": {
-        "zh": "下一站你来吗？我给你留了靠窗的座位。",
-        "en": "Coming to the next stop? I saved you a window seat."
-      }
-    },
-    "train.line.listen": {
-      "translations": {
-        "zh": "听到了吗？发车！",
-        "en": "Hear that? Go!"
-      }
-    },
-    "train.line.escape": {
-      "translations": {
-        "zh": "闸门开了！我们出站了！",
-        "en": "The gate's open! We're moving!"
-      }
-    },
-    "train.line.rear": {
-      "translations": {
-        "zh": "南岸交给我。不要等我。",
-        "en": "I'll hold the south bank. Don't wait for me."
-      }
-    },
-    "train.line.count": {
-      "translations": {
-        "zh": "七号，列车已出隧道。四十七人，全员平安。",
-        "en": "Seven, we're out of the tunnel. All forty-seven safe."
-      }
-    },
-    "train.line.correction": {
-      "translations": {
-        "zh": "四十八人！你忘了算七号。",
-        "en": "Forty-eight! You forgot to count Seven."
-      }
-    },
-    "train.line.terminus": {
-      "translations": {
-        "zh": "人未齐，灯不熄。",
-        "en": "One light stays on till we're all home."
+        "zh": "少算了一个",
+        "en": "One Short"
       }
     },
     "train.title.20": {
       "translations": {
-        "zh": "终点熄灯",
-        "en": "Lights Out"
+        "zh": "默瑟钢铁厂",
+        "en": "Mercer Works"
       }
     },
     "train.hint.20": {
@@ -6598,33 +6502,9 @@
         "en": "Follow either pipe"
       }
     },
-    "train.line.dark": {
-      "translations": {
-        "zh": "七号，我们到终点站了。楼梯的灯全灭了。",
-        "en": "Seven, we're at the last stop. The stairs are pitch-black."
-      }
-    },
-    "train.line.heat": {
-      "translations": {
-        "zh": "我闻到铁锈味了。炉心在漏水。",
-        "en": "I smell rust. The furnace is leaking."
-      }
-    },
-    "train.line.two": {
-      "translations": {
-        "zh": "高架和泵房各有一道阀。两道都要关闭。",
-        "en": "One valve up top. One in the pump room. I'll close both."
-      }
-    },
-    "train.line.asks": {
-      "translations": {
-        "zh": "你来得及吗？这里好黑。",
-        "en": "Will you make it? It's so dark."
-      }
-    },
     "train.title.21": {
       "translations": {
-        "zh": "白雾散去",
+        "zh": "蒸汽散去",
         "en": "Steam Clears"
       }
     },
@@ -6634,22 +6514,10 @@
         "en": "Cross below to the pump room"
       }
     },
-    "train.line.vent": {
-      "translations": {
-        "zh": "站台下的蒸汽声停了。",
-        "en": "The hissing under the platform stopped."
-      }
-    },
-    "train.line.down": {
-      "translations": {
-        "zh": "下层能过了。我去泵房关低阀。",
-        "en": "I can get through. I'll shut the lower valve."
-      }
-    },
     "train.title.22": {
       "translations": {
-        "zh": "铁板搭桥",
-        "en": "A Way Up"
+        "zh": "检修台",
+        "en": "Service Ramp"
       }
     },
     "train.hint.22": {
@@ -6658,22 +6526,10 @@
         "en": "Use the ramp to reach the upper valve"
       }
     },
-    "train.line.steel": {
-      "translations": {
-        "zh": "刚才是什么声音？",
-        "en": "What was that crash?"
-      }
-    },
-    "train.line.above": {
-      "translations": {
-        "zh": "检修台接通了。我去关高阀。",
-        "en": "The ramp's in place. I can reach the upper valve."
-      }
-    },
     "train.title.23": {
       "translations": {
-        "zh": "回流",
-        "en": "Return Flow"
+        "zh": "冷却回流",
+        "en": "Cooling"
       }
     },
     "train.hint.23": {
@@ -6682,64 +6538,16 @@
         "en": "Go through the central door"
       }
     },
-    "train.line.cool": {
-      "translations": {
-        "zh": "两条管线都通了。炉温正在下降。",
-        "en": "Both lines are running. The furnace is cooling."
-      }
-    },
-    "train.line.stairs": {
-      "translations": {
-        "zh": "亮了！我能看见楼梯了！",
-        "en": "The lights are on! I can see the stairs!"
-      }
-    },
-    "train.line.welcome": {
-      "translations": {
-        "zh": "七号，从中间的门进入站台。",
-        "en": "Seven, take the middle door to the platform."
-      }
-    },
     "train.title.24": {
       "translations": {
-        "zh": "靠窗的座位",
-        "en": "Window Seat"
+        "zh": "先替我留着",
+        "en": "Save My Seat"
       }
     },
     "train.hint.24": {
       "translations": {
-        "zh": "四十八人，全部到站",
-        "en": "All forty-eight accounted for"
-      }
-    },
-    "train.line.returning": {
-      "translations": {
-        "zh": "各位请稍等。还有一位乘客。",
-        "en": "Please wait a moment. One more passenger."
-      }
-    },
-    "train.line.late": {
-      "translations": {
-        "zh": "抱歉，路上查了几张票。",
-        "en": "Sorry. Had to check a few tickets."
-      }
-    },
-    "train.line.here": {
-      "translations": {
-        "zh": "这里！靠窗的位置。我把书包拿走了。",
-        "en": "Over here! By the window. I moved my bag."
-      }
-    },
-    "train.line.ticket": {
-      "translations": {
-        "zh": "灰线末班车。四十八人，全部到站。",
-        "en": "Last train on the Grey Line. All forty-eight accounted for."
-      }
-    },
-    "train.line.home": {
-      "translations": {
-        "zh": "人到齐了。可以熄灯了。",
-        "en": "Everyone's home. You can turn out the light."
+        "zh": "正线已断，改走南货场",
+        "en": "Main line down. Divert to South Yard"
       }
     },
     "train.operate": {
@@ -6762,14 +6570,14 @@
     },
     "train.first": {
       "translations": {
-        "zh": "灰线  01   /   钟楼断讯",
-        "en": "GREY LINE  01   /   BELFRY"
+        "zh": "灰线 01 / 低岸站",
+        "en": "GREY LINE 01 / LOWBANK"
       }
     },
     "train.second": {
       "translations": {
-        "zh": "灰线  02   /   炉心截流",
-        "en": "GREY LINE  02   /   FOUNDRY"
+        "zh": "灰线 02 / 默瑟钢铁厂",
+        "en": "GREY LINE 02 / MERCER WORKS"
       }
     },
     "train.complete": {
@@ -6870,14 +6678,14 @@
     },
     "rail.home": {
       "translations": {
-        "zh": "穿过检修门，去终点站",
-        "en": "Pass through the door to the station"
+        "zh": "穿过中央门，去站台接应列车",
+        "en": "Through the center door to the train"
       }
     },
     "rail.fork": {
       "translations": {
-        "zh": "右上高架关高阀，左下管廊关低阀",
-        "en": "Valves · upper right, lower left"
+        "zh": "关掉两道阀门 · 左低右高",
+        "en": "Shut valves · Low left, high right"
       }
     },
     "rail.pump": {
@@ -6924,8 +6732,8 @@
     },
     "rail.edition": {
       "translations": {
-        "zh": "冥票",
-        "en": "GRAVEFARE"
+        "zh": "七号，归队",
+        "en": "LAST TRAIN OUT"
       }
     },
     "rail.oath": {
@@ -6936,8 +6744,8 @@
     },
     "rail.loading": {
       "translations": {
-        "zh": "正在接通灰港车站……",
-        "en": "Contacting Greyport Station…"
+        "zh": "正在接通卡尔德港……",
+        "en": "Connecting to Port Calder…"
       }
     },
     "rail.first": {
@@ -6956,6 +6764,12 @@
       "translations": {
         "zh": "换弹中，留意通道",
         "en": "Reloading. Watch the passage"
+      }
+    },
+    "film.pause": {
+      "translations": {
+        "en": "Pause",
+        "zh": "暂停"
       }
     },
     "seven.auto": {
@@ -6984,8 +6798,8 @@
     },
     "seven.replay": {
       "translations": {
-        "zh": "点按任一句回听",
-        "en": "Tap a line to listen"
+        "zh": "查看通讯记录",
+        "en": "Review transmission"
       }
     },
     "seven.resume": {
@@ -7008,14 +6822,14 @@
     },
     "quest.tab": {
       "translations": {
-        "zh": "记录",
-        "en": "Log"
+        "zh": "地图",
+        "en": "Map"
       }
     },
     "quest.title": {
       "translations": {
-        "zh": "任务记录",
-        "en": "Mission log"
+        "zh": "任务地图",
+        "en": "Mission map"
       }
     },
     "quest.seven": {
@@ -7110,14 +6924,14 @@
     },
     "quest.window": {
       "translations": {
-        "zh": "四十七人在等这声钟。一个孩子给我留了靠窗的座。",
-        "en": "All 47 are waiting for the bell. One kid saved me a window seat."
+        "zh": "七个人守的地方，剩我一个。还有四十七个人在等钟响。",
+        "en": "Seven held this line. Now it's me and forty-seven waiting on a bell."
       }
     },
     "quest.cover": {
       "translations": {
-        "zh": "四十七个人平安出站了。那孩子还给我留着座。",
-        "en": "All 47 got away. I told them to go without me, but that kid saved me a seat."
+        "zh": "四十七个。都过去了。轮到我走了。",
+        "en": "Forty-seven through. My turn to move."
       }
     },
     "quest.seat": {
@@ -7152,8 +6966,8 @@
     },
     "quest.choice": {
       "translations": {
-        "zh": "高阀停蒸汽，低阀升检修台。两道阀都得关。",
-        "en": "Shut both valves. High first clears the steam. Low first raises the deck."
+        "zh": "先关哪道都行。低阀升起检修台，高阀排掉蒸汽。",
+        "en": "Either valve first. Low raises the deck. High clears the steam."
       }
     },
     "quest.steam": {
@@ -7188,8 +7002,8 @@
     },
     "quest.home": {
       "translations": {
-        "zh": "冷却水已回流，中央检修门打开了。门后就是终点站。",
-        "en": "Coolant restored. The central door is open and the station is just beyond it."
+        "zh": "中央门开了。从这里去站台接应娜特。",
+        "en": "Through the center door. Nat is at the platform."
       }
     },
     "lesson.valve.hold": {
@@ -7692,8 +7506,8 @@
     },
     "rail.window_title": {
       "translations": {
-        "en": "GRAVEFARE · Last Train",
-        "zh": "冥票 · 末班列车"
+        "en": "Last Train Out",
+        "zh": "七号，归队 · 灰线末班车"
       }
     },
     "field.last_light": {
@@ -7710,8 +7524,8 @@
     },
     "field.gallery_dead": {
       "translations": {
-        "en": "Drive back the dead ({count} left)",
-        "zh": "击退亡者（还剩 {count} 个）"
+        "en": "Clear a path to the winch · Wave {count}/3",
+        "zh": "清出通往桥闸的路 · 第 {count}/3 波"
       }
     },
     "field.cutter": {
@@ -7816,202 +7630,10 @@
         "zh": "−{n}"
       }
     },
-    "train.line.hitch": {
-      "translations": {
-        "zh": "七号？有东西挂上了车尾。",
-        "en": "Seven? Something just coupled to the rear."
-      }
-    },
-    "train.line.mail": {
-      "translations": {
-        "zh": "一辆邮车。每封信都写给了死者。",
-        "en": "A mail cart. Every letter's addressed to the dead."
-      }
-    },
-    "train.line.crayon": {
-      "translations": {
-        "zh": "有没有一封画着蓝屋顶的信？那是我画的。",
-        "en": "Is there one with a blue roof? I drew it myself."
-      }
-    },
-    "train.line.points": {
-      "translations": {
-        "zh": "找到了。扳动两处道岔，就能送它下去。",
-        "en": "I see it. Two switches, then we can take it down."
-      }
-    },
-    "train.line.locked": {
-      "translations": {
-        "zh": "一处道岔锁定了。能到另一边吗？",
-        "en": "One set locked. Can you reach the other?"
-      }
-    },
-    "train.line.steady": {
-      "translations": {
-        "zh": "稳住邮车。升降机前会合。",
-        "en": "Keep her steady. I'll meet you at the lift."
-      }
-    },
-    "train.line.address": {
-      "translations": {
-        "zh": "我不知道该把信寄到哪里。",
-        "en": "I didn't know where to send it."
-      }
-    },
-    "train.line.below": {
-      "translations": {
-        "zh": "我知道。档案馆就在我们脚下。",
-        "en": "I do. The Registry. Right under our feet."
-      }
-    },
-    "train.line.river": {
-      "translations": {
-        "zh": "河水涌进来以后，这台升降机就没动过。",
-        "en": "That lift hasn't moved since the river came in."
-      }
-    },
-    "train.line.weight": {
-      "translations": {
-        "zh": "看来它一直在等这批信。",
-        "en": "Guess it was waiting for the mail."
-      }
-    },
-    "train.line.clerk": {
-      "translations": {
-        "zh": "从前，他们在这儿录下回信。",
-        "en": "They used to record the replies down here."
-      }
-    },
-    "train.line.brass": {
-      "translations": {
-        "zh": "用黄铜录音筒。看见地上的凹槽了吗？",
-        "en": "On brass cylinders. See those grooves in the floor?"
-      }
-    },
-    "train.line.lastday": {
-      "translations": {
-        "zh": "妈妈在那儿工作。最后一班是她值的。",
-        "en": "Mum worked there. She was on the last shift."
-      }
-    },
-    "train.line.drawer": {
-      "translations": {
-        "zh": "四十七封回信。全都标着未送达。",
-        "en": "Forty-seven replies. All marked undelivered."
-      }
-    },
-    "train.line.glint": {
-      "translations": {
-        "zh": "还剩一个录音筒，就在格栅下面。",
-        "en": "There's still one cylinder. Below the grate."
-      }
-    },
-    "train.line.code": {
-      "translations": {
-        "zh": "两短，一长。你听过这个声音吗？",
-        "en": "Two short. One long. You know that sound?"
-      }
-    },
-    "train.line.latch": {
-      "translations": {
-        "zh": "妈妈就是这样敲门的。这样我就知道是她了。",
-        "en": "That's how Mum knocked. So I'd know it was her."
-      }
-    },
-    "train.line.takeit": {
-      "translations": {
-        "zh": "准备升降机。把他们的声音带回去。",
-        "en": "Get the lift ready. We're taking them up."
-      }
-    },
-    "train.line.socket": {
-      "translations": {
-        "zh": "全线只剩一台播放机，在晨光塔上。",
-        "en": "One player left on the line. The dawn tower."
-      }
-    },
-    "train.line.wake": {
-      "translations": {
-        "zh": "那就叫醒全车的人。他们的信到了。",
-        "en": "Then wake the whole train. They've got mail."
-      }
-    },
-    "train.line.clock": {
-      "translations": {
-        "zh": "七号，数一数那些窗。每个座位都有一扇。",
-        "en": "Count the windows, Seven. One for each seat."
-      }
-    },
-    "train.line.empty": {
-      "translations": {
-        "zh": "可最后一扇没亮。那是谁的座位？",
-        "en": "But the last one's dark. Who sits there?"
-      }
-    },
-    "train.line.mine": {
-      "translations": {
-        "zh": "是我的。帮我留着，我去装录音筒。",
-        "en": "I do. Keep it for me. I'll load the cylinder."
-      }
-    },
-    "train.line.waking": {
-      "translations": {
-        "zh": "钟走起来了！东塔有守卫！",
-        "en": "The clock's turning! Guards at the east tower!"
-      }
-    },
-    "train.line.hear": {
-      "translations": {
-        "zh": "把窗户全打开。让大家都听见。",
-        "en": "Open every window. Let them hear."
-      }
-    },
-    "train.line.paint": {
-      "translations": {
-        "zh": "她说，等春天来了，就把屋顶漆成蓝色。",
-        "en": "She said she'd paint the roof blue in spring."
-      }
-    },
-    "train.line.promiseback": {
-      "translations": {
-        "zh": "春天我有一天假。我带梯子来。",
-        "en": "I've got a day off in spring. I'll bring a ladder."
-      }
-    },
-    "train.line.boarding": {
-      "translations": {
-        "zh": "七号！桥正在下降。快上车！",
-        "en": "Seven! Bridge coming down. Get aboard!"
-      }
-    },
-    "train.line.lastcall": {
-      "translations": {
-        "zh": "四十七封都送到了。还有一扇窗没亮。",
-        "en": "Forty-seven delivered. One window still dark."
-      }
-    },
-    "train.line.answerme": {
-      "translations": {
-        "zh": "七号？这一下是给你的。敲回来。",
-        "en": "Seven? This one's for you. Knock back."
-      }
-    },
-    "train.line.fortyeight": {
-      "translations": {
-        "zh": "第四十八名乘客。到。",
-        "en": "Passenger forty-eight. Present."
-      }
-    },
-    "train.line.spring": {
-      "translations": {
-        "zh": "看，阳光从你的窗户照进来了。",
-        "en": "Look. The sun's coming in through your window."
-      }
-    },
     "train.title.30": {
       "translations": {
-        "zh": "邮车",
-        "en": "The Mail Cart"
+        "zh": "南货场",
+        "en": "South Yard"
       }
     },
     "train.hint.30": {
@@ -8022,8 +7644,8 @@
     },
     "train.title.31": {
       "translations": {
-        "zh": "交会",
-        "en": "Lines Crossed"
+        "zh": "有人看着左边",
+        "en": "Eyes on the Yard"
       }
     },
     "train.hint.31": {
@@ -8034,8 +7656,8 @@
     },
     "train.title.32": {
       "translations": {
-        "zh": "回信地址",
-        "en": "Return Address"
+        "zh": "撞门",
+        "en": "Ram the Gate"
       }
     },
     "train.hint.32": {
@@ -8046,8 +7668,8 @@
     },
     "train.title.33": {
       "translations": {
-        "zh": "最后一趟投递",
-        "en": "The Last Delivery"
+        "zh": "货线接通",
+        "en": "Power Restored"
       }
     },
     "train.hint.33": {
@@ -8058,8 +7680,8 @@
     },
     "train.title.40": {
       "translations": {
-        "zh": "夜班",
-        "en": "The Night Shift"
+        "zh": "地下调度中心",
+        "en": "Central Dispatch"
       }
     },
     "train.hint.40": {
@@ -8070,32 +7692,32 @@
     },
     "train.title.41": {
       "translations": {
-        "zh": "未送达",
-        "en": "Undelivered"
+        "zh": "栅门背面",
+        "en": "Behind the Grate"
       }
     },
     "train.hint.41": {
       "translations": {
-        "zh": "下到低层，找到录音筒",
-        "en": "Reach the cylinder on the lower floor"
+        "zh": "沿导轨下行，找到通行记录筒",
+        "en": "Descend to the clearance cylinder"
       }
     },
     "train.title.42": {
       "translations": {
-        "zh": "两短一长",
-        "en": "Two Short, One Long"
+        "zh": "最后的值班员",
+        "en": "Last on Duty"
       }
     },
     "train.hint.42": {
       "translations": {
-        "zh": "把录音筒带回升降机",
-        "en": "Bring the voices back to the lift"
+        "zh": "带通行记录回货梯",
+        "en": "Bring the clearance cylinder to the lift"
       }
     },
     "train.title.43": {
       "translations": {
-        "zh": "最后的播放机",
-        "en": "The Only Player"
+        "zh": "重新接通",
+        "en": "Back in Range"
       }
     },
     "train.hint.43": {
@@ -8106,20 +7728,20 @@
     },
     "train.title.50": {
       "translations": {
-        "zh": "暗窗",
-        "en": "The Dark Window"
+        "zh": "东门桥",
+        "en": "Eastgate Bridge"
       }
     },
     "train.hint.50": {
       "translations": {
-        "zh": "在接收台装入录音筒",
-        "en": "Load the cylinder at the cradle"
+        "zh": "将通行记录装入接收台",
+        "en": "Insert the clearance cylinder"
       }
     },
     "train.title.51": {
       "translations": {
         "zh": "东塔",
-        "en": "The East Tower"
+        "en": "East Tower"
       }
     },
     "train.hint.51": {
@@ -8130,14 +7752,14 @@
     },
     "train.title.52": {
       "translations": {
-        "zh": "一抹蓝色",
-        "en": "A Coat of Blue"
+        "zh": "最后一道防线",
+        "en": "Last Stand"
       }
     },
     "train.hint.52": {
       "translations": {
-        "zh": "守住车尾，等待发车",
-        "en": "Hold the rear deck until departure"
+        "zh": "登上列车，站稳发车",
+        "en": "Board the train and hold your footing"
       }
     },
     "train.title.53": {
@@ -8172,8 +7794,8 @@
     },
     "yard.done": {
       "translations": {
-        "zh": "信件已登记",
-        "en": "Letters registered"
+        "zh": "地下调度站已复电",
+        "en": "Dispatch power restored"
       }
     },
     "yard.clear": {
@@ -8202,8 +7824,8 @@
     },
     "yard.gate": {
       "translations": {
-        "zh": "护送邮车前往登记处",
-        "en": "Escort the cart to the register"
+        "zh": "掩护电源车撞开铁门",
+        "en": "Cover the power cart as it rams the gate"
       }
     },
     "yard.arrive": {
@@ -8214,8 +7836,8 @@
     },
     "yard.lift": {
       "translations": {
-        "zh": "进入升降机，与邮车会合",
-        "en": "Join the cart in the lift"
+        "zh": "登上货梯，接通应急电源",
+        "en": "Join the power cart on the lift"
       }
     },
     "yard.pace": {
@@ -8274,8 +7896,8 @@
     },
     "archive.choice": {
       "translations": {
-        "en": "Optional · fewer foes, slow lift",
-        "zh": "可选 · 减少敌人，货梯降速"
+        "en": "Optional · Seal flank, lift takes 6s longer",
+        "zh": "可选 · 封侧门，货梯慢约 6 秒"
       }
     },
     "archive.clear": {
@@ -8292,8 +7914,8 @@
     },
     "archive.direct": {
       "translations": {
-        "en": "Start cylinder · fast lift",
-        "zh": "启动录音筒 · 货梯快速下降"
+        "en": "Extract clearance · Fast lift",
+        "zh": "提取通行记录 · 货梯快速下降"
       }
     },
     "archive.down": {
@@ -8304,8 +7926,8 @@
     },
     "archive.evac": {
       "translations": {
-        "en": "Take the voices to the platform",
-        "zh": "把录下的声音带回站台"
+        "en": "Return to the platform with the cylinder",
+        "zh": "带记录筒回站台"
       }
     },
     "archive.fast": {
@@ -8334,8 +7956,8 @@
     },
     "archive.quiet": {
       "translations": {
-        "en": "Breach sealed · start cylinder",
-        "zh": "缺口已封 · 启动录音筒"
+        "en": "Flank sealed · Extract clearance",
+        "zh": "侧门已封 · 提取通行记录"
       }
     },
     "archive.record": {
@@ -8346,8 +7968,8 @@
     },
     "archive.return": {
       "translations": {
-        "en": "Return to the cylinder · {percent}%",
-        "zh": "返回录音筒旁 · {percent}%"
+        "en": "Return to the brass ring · {percent}%",
+        "zh": "回到黄铜环 · {percent}%"
       }
     },
     "archive.ride": {
@@ -8370,8 +7992,8 @@
     },
     "archive.start": {
       "translations": {
-        "en": "Start the cylinder",
-        "zh": "启动录音筒"
+        "en": "Extract Eastgate clearance",
+        "zh": "提取东门桥通行记录"
       }
     },
     "archive.up": {
@@ -8382,8 +8004,8 @@
     },
     "dawn.load": {
       "translations": {
-        "en": "Load voices",
-        "zh": "装入回声"
+        "en": "Insert clearance cylinder",
+        "zh": "装入通行记录筒"
       }
     },
     "dawn.release": {
@@ -8406,8 +8028,8 @@
     },
     "dawn.ride": {
       "translations": {
-        "en": "Ride into the dawn",
-        "zh": "迎着晨光前进"
+        "en": "Train moving · East bank ahead",
+        "zh": "列车已出发 · 驶向东岸"
       }
     },
     "dawn.done": {
@@ -8424,8 +8046,8 @@
     },
     "dawn.fork": {
       "translations": {
-        "zh": "前方是庭院，左侧长廊有制动器",
-        "en": "Yard ahead · Brake to the left"
+        "zh": "前往晨光塔 · 左侧可放配重",
+        "en": "Tower ahead · Optional brake left"
       }
     },
     "dawn.wing": {
@@ -8436,8 +8058,8 @@
     },
     "dawn.bonus": {
       "translations": {
-        "en": "Optional · Free the counterweight",
-        "zh": "可选 · 释放配重"
+        "en": "Optional · Release weight to save 3s",
+        "zh": "可选 · 释放配重，放桥快 3 秒"
       }
     },
     "dawn.top": {
@@ -8472,8 +8094,8 @@
     },
     "dawn.voices": {
       "translations": {
-        "en": "Load the voices into the cradle",
-        "zh": "将亡者的声音装入接收台"
+        "en": "Insert the cylinder at the tower",
+        "zh": "把记录筒装入晨光塔接收台"
       }
     },
     "dawn.lower": {
@@ -8484,14 +8106,14 @@
     },
     "dawn.hold": {
       "translations": {
-        "en": "Stay on deck to depart",
-        "zh": "留在车尾，等待发车"
+        "en": "Hold the rear deck to depart",
+        "zh": "留在车尾，站稳发车"
       }
     },
     "dawn.board": {
       "translations": {
-        "en": "Board the rear deck",
-        "zh": "登上车尾踏板"
+        "en": "Get on the train",
+        "zh": "登上列车"
       }
     },
     "dawn.free": {
@@ -8574,92 +8196,92 @@
     },
     "through.stop.1": {
       "translations": {
-        "zh": "钟楼",
-        "en": "Belfry"
+        "zh": "低岸站",
+        "en": "Lowbank Station"
       }
     },
     "through.stop.2": {
       "translations": {
-        "zh": "铸造厂",
-        "en": "Foundry"
+        "zh": "默瑟钢铁厂",
+        "en": "Mercer Works"
       }
     },
     "through.stop.3": {
       "translations": {
-        "zh": "邮运站场",
-        "en": "Mail Yard"
+        "zh": "南货场",
+        "en": "South Yard"
       }
     },
     "through.stop.4": {
       "translations": {
-        "zh": "档案馆",
-        "en": "The Registry"
+        "zh": "地下调度中心",
+        "en": "Central Dispatch"
       }
     },
     "through.stop.5": {
       "translations": {
-        "zh": "破晓",
-        "en": "First Light"
+        "zh": "东门桥",
+        "en": "Eastgate Bridge"
       }
     },
     "through.badge.1": {
       "translations": {
-        "zh": "灰线  01   /   钟楼",
-        "en": "GREY LINE  01   /   BELFRY"
+        "zh": "灰线  01  /  低岸站",
+        "en": "GREY LINE  01  /  LOWBANK STATION"
       }
     },
     "through.badge.2": {
       "translations": {
-        "zh": "灰线  02   /   铸造厂",
-        "en": "GREY LINE  02   /   FOUNDRY"
+        "zh": "灰线  02  /  默瑟钢铁厂",
+        "en": "GREY LINE  02  /  MERCER WORKS"
       }
     },
     "through.badge.3": {
       "translations": {
-        "zh": "灰线  03   /   邮运站场",
-        "en": "GREY LINE  03   /   MAIL YARD"
+        "zh": "灰线  03  /  南货场",
+        "en": "GREY LINE  03  /  SOUTH YARD"
       }
     },
     "through.badge.4": {
       "translations": {
-        "zh": "灰线  04   /   档案馆",
-        "en": "GREY LINE  04   /   THE REGISTRY"
+        "zh": "灰线  04  /  地下调度中心",
+        "en": "GREY LINE  04  /  CENTRAL DISPATCH"
       }
     },
     "through.badge.5": {
       "translations": {
-        "zh": "灰线  05   /   破晓",
-        "en": "GREY LINE  05   /   FIRST LIGHT"
+        "zh": "灰线  05  /  东门桥",
+        "en": "GREY LINE  05  /  EASTGATE BRIDGE"
       }
     },
     "through.win.1": {
       "translations": {
-        "zh": "撤离成功",
-        "en": "Evacuated"
+        "zh": "末班车驶出低岸站",
+        "en": "Train clear of Lowbank"
       }
     },
     "through.win.2": {
       "translations": {
-        "zh": "靠窗的座位",
-        "en": "Window Seat"
+        "zh": "冷却恢复 · 改走南货场",
+        "en": "Detour via South Yard"
       }
     },
     "through.win.3": {
       "translations": {
-        "zh": "邮件送达",
-        "en": "Mail Delivered"
+        "zh": "调度站已复电",
+        "en": "Dispatch power restored"
       }
     },
     "through.win.4": {
       "translations": {
-        "zh": "找回回声",
-        "en": "Voices Recovered"
+        "zh": "东门桥通行记录已取得",
+        "en": "Eastgate clearance secured"
       }
     },
     "through.win.5": {
       "translations": {
-        "zh": "全员上车",
-        "en": "All Aboard"
+        "zh": "48 人全部登车",
+        "en": "All 48 aboard"
       }
     },
     "quest.done": {
@@ -8700,14 +8322,14 @@
     },
     "quest.yardnote": {
       "translations": {
-        "zh": "没有邮票，也没有街道名。唯一的线索是蜡笔画的蓝色屋顶。",
-        "en": "No stamps. No street names. A blue roof drawn in crayon is all I have to go on."
+        "zh": "艾莉给我留了个靠窗的位置。得赶上这班车。",
+        "en": "Ellie's saving me the window seat. Better not keep her waiting."
       }
     },
     "quest.cylinder": {
       "translations": {
-        "zh": "录音筒",
-        "en": "Cylinder"
+        "zh": "通行记录筒",
+        "en": "Clearance cylinder"
       }
     },
     "quest.freight": {
@@ -8724,20 +8346,20 @@
     },
     "quest.archivelast": {
       "translations": {
-        "zh": "保护好录音筒。清理升降机入口，乘它返回上层。",
-        "en": "Keep the voices safe. Clear the lift entrance and ride all the way back up."
+        "zh": "带上通行记录。清出货梯，乘梯上楼。",
+        "en": "Guard the cylinder. Clear the lift and ride up."
       }
     },
     "quest.archivenote": {
       "translations": {
-        "zh": "敲两下短的，再敲一下长的。那是她妈妈回家时的暗号。",
-        "en": "Two short knocks, then a long one. Her mother had a way to say she was home."
+        "zh": "货线通了。东门桥还需要一份机械通行记录。",
+        "en": "The freight line is live. Eastgate still needs manual clearance."
       }
     },
     "quest.cradle": {
       "translations": {
-        "zh": "留声筒底座",
-        "en": "Voice cradle"
+        "zh": "通行记录接收台",
+        "en": "Clearance reader"
       }
     },
     "quest.drawbridge": {
@@ -8748,8 +8370,8 @@
     },
     "quest.dawnpath": {
       "translations": {
-        "zh": "从西侧长廊可以到达配重装置。装入录音筒前释放配重，吊桥会放得更快。",
-        "en": "The west gallery leads to a counterweight. Release it before loading the cylinder for a faster crossing."
+        "zh": "穿过庭院到接收台。先走西廊放配重，能封住侧门，放桥快 3 秒。",
+        "en": "Take the yard to the reader. The west brake cuts off the flank and saves three seconds."
       }
     },
     "quest.dawnguard": {
@@ -8766,8 +8388,8 @@
     },
     "quest.dawnnote": {
       "translations": {
-        "zh": "她惦记着我的那扇窗。我答应她，春天会带上梯子，留出整整一天。",
-        "en": "She asked about my window. I promised her a ladder and a whole day in spring."
+        "zh": "娜特把车尾停在了塔边。我能看见那扇破窗。",
+        "en": "Nat parked the rear coach by the tower. I can see that broken window."
       }
     },
     "touch.move": {
@@ -9026,14 +8648,14 @@
     },
     "quest.dawnride": {
       "translations": {
-        "zh": "乘客已全部上车。留在后甲板，过了最后一道弯就能看到日出。",
-        "en": "Everyone is aboard. Stay on the deck through the last turn to see the sunrise."
+        "zh": "留在车上，快到对岸了。",
+        "en": "Stay aboard. We're almost across."
       }
     },
     "mail.route.choice": {
       "translations": {
-        "zh": "两处道岔可以按任意顺序扳动",
-        "en": "You can set either switch first"
+        "zh": "扳动两处道岔，顺序不限",
+        "en": "Set both switches in either order"
       }
     },
     "mail.route.gate": {
@@ -9152,8 +8774,8 @@
     },
     "keeper.dawn": {
       "translations": {
-        "zh": "末班列车长",
-        "en": "The Last Conductor"
+        "zh": "东塔守卫",
+        "en": "East Tower Guard"
       }
     },
     "keeper.tower": {
@@ -9164,142 +8786,698 @@
     },
     "log.steady": {
       "translations": {
-        "en": "Take 60 damage or less."
+        "en": "Take 60 damage or less.",
+        "zh": "承受伤害不超过 60。"
       }
     },
     "log.low": {
       "translations": {
-        "en": "Now start with the lower valve."
+        "en": "Now start with the lower valve.",
+        "zh": "下次先关低阀。"
       }
     },
     "log.high": {
       "translations": {
-        "en": "Now start with the upper valve."
+        "en": "Now start with the upper valve.",
+        "zh": "下次先关高阀。"
       }
     },
     "log.valves": {
       "translations": {
-        "en": "Win with both valve orders."
+        "en": "Win with both valve orders.",
+        "zh": "按两种关阀顺序各通关一次。"
       }
     },
     "log.escort": {
       "translations": {
-        "en": "Keep the mail cart operational."
+        "en": "Keep the mail cart operational.",
+        "zh": "护送电源车，全程无故障。"
       }
     },
     "log.express": {
       "translations": {
-        "en": "Now take the express lift."
+        "en": "Now take the express lift.",
+        "zh": "下次让货梯快速下降。"
       }
     },
     "log.brake": {
       "translations": {
-        "en": "Now secure the shutter."
+        "en": "Now secure the shutter.",
+        "zh": "下次拉下制动杆，封住侧门。"
       }
     },
     "log.lift": {
       "translations": {
-        "en": "Finish both lift routes."
+        "en": "Finish both lift routes.",
+        "zh": "用两种货梯路线各通关一次。"
       }
     },
     "log.ride": {
       "translations": {
-        "en": "Take the gallery and stay aboard."
+        "en": "Take the gallery and stay aboard.",
+        "zh": "走西廊，发车后全程留在车上。"
       }
     },
     "log.gold": {
       "translations": {
-        "en": "GOLD"
+        "en": "GOLD",
+        "zh": "金章"
       }
     },
     "log.clear": {
       "translations": {
-        "en": "CLEAR"
+        "en": "CLEAR",
+        "zh": "通过"
       }
     },
     "log.progress": {
       "translations": {
-        "en": "Cleared {wins}/5   ·   Gold {gold}/5"
+        "en": "Cleared {wins}/5   ·   Gold {gold}/5",
+        "zh": "通关 {wins}/5　·　金章 {gold}/5"
       }
     },
     "log.own": {
       "translations": {
-        "en": "YOUR TRANSFER CODE"
+        "en": "YOUR TRANSFER CODE",
+        "zh": "你的进度转移码"
       }
     },
     "log.merge": {
       "translations": {
-        "en": "Merge"
+        "en": "Merge",
+        "zh": "合并"
       }
     },
     "log.erase": {
       "translations": {
-        "en": "Erase"
+        "en": "Erase",
+        "zh": "清除"
       }
     },
     "log.back": {
       "translations": {
-        "en": "Back"
+        "en": "Back",
+        "zh": "返回"
       }
     },
     "log.sync": {
       "translations": {
-        "en": "Sync"
+        "en": "Sync",
+        "zh": "同步"
       }
     },
     "log.hint": {
       "translations": {
-        "en": "Sync your route with your account, or enter a code from another device. Access is checked separately."
+        "en": "Sync your route with your account, or enter a code from another device. Access is checked separately.",
+        "zh": "同步账号进度，或输入另一台设备上的转移码。章节访问权限单独验证。"
       }
     },
     "log.wait": {
       "translations": {
-        "en": "Syncing your route…"
+        "en": "Syncing your route…",
+        "zh": "正在同步路线……"
       }
     },
     "log.synced": {
       "translations": {
-        "en": "Route synced. Use Sync on your other device with the same account."
+        "en": "Route synced. Use Sync on your other device with the same account.",
+        "zh": "路线已同步。在另一台设备上登录同一账号并点同步。"
       }
     },
     "log.pending": {
       "translations": {
-        "en": "Sync unconfirmed. Tap Sync again to check the save."
+        "en": "Sync unconfirmed. Tap Sync again to check the save.",
+        "zh": "尚未确认。请再次点同步以核对存档。"
       }
     },
     "log.newer": {
       "translations": {
-        "en": "Incompatible route data. No account changes were made."
+        "en": "Incompatible route data. No account changes were made.",
+        "zh": "进度数据不兼容。未更改账号。"
       }
     },
     "log.offline": {
       "translations": {
-        "en": "Account sync unavailable. Enter a code from your other device instead."
+        "en": "Account sync unavailable. Enter a code from your other device instead.",
+        "zh": "暂时无法同步。可输入另一台设备的转移码。"
       }
     },
     "log.disk": {
       "translations": {
-        "en": "Could not save the synced route on this device."
+        "en": "Could not save the synced route on this device.",
+        "zh": "无法在本设备保存同步进度。"
       }
     },
     "log.success": {
       "translations": {
-        "en": "Progress merged. Your local Foundry save takes priority."
+        "en": "Progress merged. Your local Foundry save takes priority.",
+        "zh": "进度已合并。优先保留本地钢铁厂存档。"
       }
     },
     "log.invalid": {
       "translations": {
-        "en": "Check all seven digits. Your progress is unchanged."
+        "en": "Check all seven digits. Your progress is unchanged.",
+        "zh": "请检查全部七位数字。进度未更改。"
       }
     },
     "log.failed": {
       "translations": {
-        "en": "Could not save on this device. Your progress is unchanged."
+        "en": "Could not save on this device. Your progress is unchanged.",
+        "zh": "本设备保存失败。进度未更改。"
       }
     },
     "log.open": {
       "translations": {
-        "en": "Route log"
+        "en": "Route log",
+        "zh": "路线记录"
+      }
+    },
+    "field.first_path": {
+      "translations": {
+        "zh": "走左侧维修廊，升起检修桥",
+        "en": "Raise the bridge · Left passage"
+      }
+    },
+    "field.south": {
+      "translations": {
+        "zh": "掩护列车通过南岸",
+        "en": "Cover the train on the south bank"
+      }
+    },
+    "field.locked": {
+      "translations": {
+        "zh": "桥闸锁定 · 清除维修廊虫群",
+        "en": "Winch locked · Clear the gallery"
+      }
+    },
+    "field.hold": {
+      "translations": {
+        "zh": "守住中继，给列车放行",
+        "en": "Hold the relay to clear the train"
+      }
+    },
+    "field.resume": {
+      "translations": {
+        "zh": "回到中继范围，继续充能",
+        "en": "Return to the relay to resume charging"
+      }
+    },
+    "dawn.wait": {
+      "translations": {
+        "zh": "已登车 · 等待吊桥落稳",
+        "en": "Aboard · Wait for the bridge"
+      }
+    },
+    "quest.dispatch": {
+      "translations": {
+        "zh": "调度单上，低岸接运和守军接回都早已取消。那道多守十分钟的命令，是一小时后才来的。",
+        "en": "Lowbank pickup and garrison recovery canceled. An hour later, they told us to hold ten more minutes."
+      }
+    },
+    "field.incoming": {
+      "translations": {
+        "zh": "民用紧急频道 · 呼入",
+        "en": "CIVIL EMERGENCY  /  INCOMING"
+      }
+    },
+    "field.link": {
+      "translations": {
+        "zh": "指挥部 · 连接失败",
+        "en": "COMMAND  /  LINK FAILED"
+      }
+    },
+    "field.depot": {
+      "translations": {
+        "zh": "默瑟补给站 · 无信号",
+        "en": "MERCER DEPOT  /  NO SIGNAL"
+      }
+    },
+    "field.front": {
+      "translations": {
+        "zh": "卡尔德港   /   第 213 天   /   南岸防线",
+        "en": "PORT CALDER   /   DAY 213   /   SOUTH BANK"
+      }
+    },
+    "field.check": {
+      "translations": {
+        "zh": "第七重装小队 · 生命信号",
+        "en": "7TH HEAVY SQUAD   /   VITALS"
+      }
+    },
+    "train.line.howmany": {
+      "translations": {
+        "zh": "七号，你那边还有几个人？",
+        "en": "Seven, how many of you are left?"
+      }
+    },
+    "train.line.alone": {
+      "translations": {
+        "zh": "……就我一个。",
+        "en": "Just me."
+      }
+    },
+    "field.last_bug": {
+      "translations": {
+        "zh": "消灭最后一只虫，解锁桥闸",
+        "en": "Clear the last bug to unlock the winch"
+      }
+    },
+    "field.relay_clear": {
+      "translations": {
+        "zh": "中继充能完毕 · 清理祭坛周围的虫群",
+        "en": "Relay charged · Clear the altar"
+      }
+    },
+    "quest.radio": {
+      "translations": {
+        "zh": "通讯记录",
+        "en": "Radio log"
+      }
+    },
+    "field.minimap_hold": {
+      "translations": {
+        "zh": "长按看向路线",
+        "en": "Hold to face route"
+      }
+    },
+    "field.minimap_key": {
+      "translations": {
+        "zh": "{key}  看向路线",
+        "en": "{key}  Face route"
+      }
+    },
+    "field.winch": {
+      "translations": {
+        "zh": "娜塔莉   绞盘在廊道尽头，拉下它的扳手。",
+        "en": "NAT SHAW   Pull the winch lever at the end of the passage."
+      }
+    },
+    "field.signal_lost": {
+      "translations": {
+        "zh": "娜塔莉   信号在掉！七号，回中继器旁边。",
+        "en": "NAT SHAW   Signal's fading! Back to the relay, Seven."
+      }
+    },
+    "field.switch_west": {
+      "translations": {
+        "zh": "迪恩   东边接通了。去扳西边的，我掩护你。",
+        "en": "DEAN   East switch is set. I'll cover you on the west side."
+      }
+    },
+    "field.cart_down": {
+      "translations": {
+        "zh": "雷   清掉邮车边的虫子，它就能自己修好。",
+        "en": "RAY   Clear the cart! She'll patch herself up."
+      }
+    },
+    "field.freight": {
+      "translations": {
+        "zh": "雷   货梯到了，杰克。上去！",
+        "en": "RAY   Lift's down, Jack. Get inside."
+      }
+    },
+    "field.grate": {
+      "translations": {
+        "zh": "娜塔莉   拉栅格旁边的拉杆，就能回站台。",
+        "en": "NAT SHAW   The lever by the grate opens the way back."
+      }
+    },
+    "field.drop_span": {
+      "translations": {
+        "zh": "迪恩   东边的拉杆能用了。放桥！",
+        "en": "DEAN   East lever's clear. Drop the bridge!"
+      }
+    },
+    "field.aboard": {
+      "translations": {
+        "zh": "七号　我在车上。",
+        "en": "SEVEN   I'm aboard."
+      }
+    },
+    "field.safe": {
+      "translations": {
+        "zh": "迪恩　七号，左边安全了。",
+        "en": "DEAN   Seven. Left side’s clear."
+      }
+    },
+    "field.taps": {
+      "translations": {
+        "zh": "七号　咚。咚。",
+        "en": "SEVEN   [Two taps]"
+      }
+    },
+    "field.reached": {
+      "translations": {
+        "zh": "艾莉　他上来了！",
+        "en": "ELLIE   He’s on!"
+      }
+    },
+    "field.reply": {
+      "translations": {
+        "zh": "艾莉　娜特！他敲了两下！",
+        "en": "ELLIE   Nat! He tapped twice!"
+      }
+    },
+    "field.reroute": {
+      "translations": {
+        "zh": "娜特　正线断了，改走南货场。",
+        "en": "NAT   Main line’s gone. South Yard it is."
+      }
+    },
+    "train.ray": {
+      "translations": {
+        "zh": "雷 · 老钳工",
+        "en": "RAY / FITTER"
+      }
+    },
+    "train.dean": {
+      "translations": {
+        "zh": "迪恩 · 观察哨",
+        "en": "DEAN / SPOTTER"
+      }
+    },
+    "train.finn": {
+      "translations": {
+        "zh": "六号 · 芬恩",
+        "en": "SIX / FINN WALSH"
+      }
+    },
+    "train.command": {
+      "translations": {
+        "zh": "南岸指挥部",
+        "en": "COMMAND"
+      }
+    },
+    "train.line.contact": {
+      "translations": {
+        "zh": "七号！左边！",
+        "en": "Seven! On your left!"
+      }
+    },
+    "train.line.command": {
+      "translations": {
+        "zh": "第七小队，转运还没结束。再守十分钟。",
+        "en": "Seventh, hold ten more minutes. Convoy's still moving."
+      }
+    },
+    "train.line.hit": {
+      "translations": {
+        "zh": "收到。我们还能守。",
+        "en": "Copy. We can hold."
+      }
+    },
+    "train.line.vitals": {
+      "translations": {
+        "zh": "芬恩？听见就回一声。",
+        "en": "Finn? Come in, Finn."
+      }
+    },
+    "train.line.link": {
+      "translations": {
+        "zh": "南岸七号。小队六人阵亡。请求接应。",
+        "en": "South Bank. Six dead. Requesting pickup."
+      }
+    },
+    "train.line.lost": {
+      "translations": {
+        "zh": "默瑟补给站，收到吗？",
+        "en": "Mercer Depot, do you copy?"
+      }
+    },
+    "train.line.call": {
+      "translations": {
+        "zh": "灰线末班车呼叫南岸。我是娜塔莉·肖。",
+        "en": "Grey Line calling South Bank. This is Natalie Shaw."
+      }
+    },
+    "train.line.flood": {
+      "translations": {
+        "zh": "夜班工人修好了这辆货运列车。车上有四十七个人。",
+        "en": "We got a freight train running. Forty-seven of us aboard."
+      }
+    },
+    "train.line.knockback": {
+      "translations": {
+        "zh": "你还活着吗？说不了话就敲两下。",
+        "en": "Still alive? If you can't talk, tap twice."
+      }
+    },
+    "train.line.promise": {
+      "translations": {
+        "zh": "七号。我还活着。等我，我往车站去。",
+        "en": "Seven here. I'm alive. I'm heading to the station."
+      }
+    },
+    "train.line.route": {
+      "translations": {
+        "zh": "低岸站进水了。得让钟楼的信号灯转绿，车才能走。",
+        "en": "Lowbank's flooding. We need a green light at the belfry."
+      }
+    },
+    "train.line.winch": {
+      "translations": {
+        "zh": "娜特，听见钟响就开车。",
+        "en": "Nat, when you hear that bell, go."
+      }
+    },
+    "train.line.arrival": {
+      "translations": {
+        "zh": "看见你了，七号！启动钟下的中继器。",
+        "en": "I see you, Seven! Hit the relay under the bell."
+      }
+    },
+    "train.line.rear": {
+      "translations": {
+        "zh": "南岸交给我。别等我。",
+        "en": "I'll hold the south bank. Don't wait for me."
+      }
+    },
+    "train.line.count": {
+      "translations": {
+        "zh": "七号，我们出隧道了。四十七个人都平安。",
+        "en": "Seven, we're out of the tunnel. All forty-seven safe."
+      }
+    },
+    "train.line.correction": {
+      "translations": {
+        "zh": "四十八个！你忘了算七号！",
+        "en": "Forty-eight! You forgot to count Seven."
+      }
+    },
+    "train.line.terminus": {
+      "translations": {
+        "zh": "……下一站在哪儿？",
+        "en": "Where's the next stop?"
+      }
+    },
+    "train.line.dark": {
+      "translations": {
+        "zh": "默瑟。炉子快炸了，列车过不去。",
+        "en": "Mercer Works. That furnace is about to blow."
+      }
+    },
+    "train.line.heat": {
+      "translations": {
+        "zh": "杰克，左边管道通泵房，右边那条往上。",
+        "en": "Jack, left pipe to the pumps. Right one goes up."
+      }
+    },
+    "train.line.two": {
+      "translations": {
+        "zh": "一只在高架，一只在泵房。两只我都关。",
+        "en": "One valve up top. One in the pump room. I'll close both."
+      }
+    },
+    "train.line.vent": {
+      "translations": {
+        "zh": "蒸汽散了！原路下坡，穿过去就是泵房。",
+        "en": "Steam's clear. Back down the ramp, then across to the pumps."
+      }
+    },
+    "train.line.above": {
+      "translations": {
+        "zh": "杰克，走泵房侧门。检修坡道升起来了。",
+        "en": "Jack, take the side door. I got the ramp up for you."
+      }
+    },
+    "train.line.cool": {
+      "translations": {
+        "zh": "来水了！杰克，中间那扇门开了。",
+        "en": "Water's flowing! Center door's opening, Jack."
+      }
+    },
+    "train.line.returning": {
+      "translations": {
+        "zh": "我叫迪恩。车尾这扇窗破了，正好能看见你。",
+        "en": "Dean Cole, rear coach. I can see you through this busted window."
+      }
+    },
+    "train.line.here": {
+      "translations": {
+        "zh": "这儿！靠窗的位置。我把书包挪开了。",
+        "en": "Over here! By the window. I moved my bag."
+      }
+    },
+    "train.line.ticket": {
+      "translations": {
+        "zh": "正线塌了，只能从南货场绕过去。",
+        "en": "Main line's gone. We'll have to cut through South Yard."
+      }
+    },
+    "train.line.late": {
+      "translations": {
+        "zh": "艾莉，帮我看好这个位置。",
+        "en": "Ellie, save that seat for me."
+      }
+    },
+    "train.line.hitch": {
+      "translations": {
+        "zh": "调度站断电了。十二副道岔，一副也扳不动。",
+        "en": "Dispatch is dark. All twelve switches are locked."
+      }
+    },
+    "train.line.points": {
+      "translations": {
+        "zh": "邮车能给货场供电。跟紧点，它就跑得快。",
+        "en": "That cart can power the yard. Stay close and she'll fly."
+      }
+    },
+    "train.line.locked": {
+      "translations": {
+        "zh": "西边接通了。去扳东边的，我掩护你。",
+        "en": "West switch is set. I'll cover you on the east side."
+      }
+    },
+    "train.line.steady": {
+      "translations": {
+        "zh": "找刹车干什么？让它撞！",
+        "en": "Brakes? What for? Let her hit the gate!"
+      }
+    },
+    "train.line.below": {
+      "translations": {
+        "zh": "十一副道岔全通了！车动了！",
+        "en": "Eleven switches clear. We're moving!"
+      }
+    },
+    "train.line.river": {
+      "translations": {
+        "zh": "十二副。你漏算了我脚边这副。",
+        "en": "Twelve. You missed the one by my boot."
+      }
+    },
+    "train.line.weight": {
+      "translations": {
+        "zh": "我们到东门了。桥还吊着，怎么按都没反应。",
+        "en": "We're at Eastgate. The bridge is up. No response."
+      }
+    },
+    "train.line.clerk": {
+      "translations": {
+        "zh": "塔上认那只黄铜筒。筒上刻着一座吊桥。",
+        "en": "The tower takes a brass cylinder. Little bridge stamped on it."
+      }
+    },
+    "train.line.drawer": {
+      "translations": {
+        "zh": "隔着栅格能看见筒架。下面好像有人。",
+        "en": "I can see the rack through the grate. Someone's down there."
+      }
+    },
+    "train.line.glint": {
+      "translations": {
+        "zh": "拿到了。她用扳手卡住了齿轮，没让它收回去。",
+        "en": "Got it. She jammed the gears so it wouldn't go back."
+      }
+    },
+    "train.line.socket": {
+      "translations": {
+        "zh": "七号？收到吗？我们就在桥头。",
+        "en": "Seven? Come in. We're at the bridge."
+      }
+    },
+    "train.line.wake": {
+      "translations": {
+        "zh": "车尾靠塔停。那扇破窗留给迪恩。",
+        "en": "Back her up to the tower. Save that window for Dean."
+      }
+    },
+    "train.line.clock": {
+      "translations": {
+        "zh": "七号，正前方就是塔。左边交给我。",
+        "en": "Tower straight ahead, Seven. I've got your left."
+      }
+    },
+    "train.line.mine": {
+      "translations": {
+        "zh": "西廊那块配重，能给你省三秒。",
+        "en": "That west counterweight could buy you three seconds."
+      }
+    },
+    "train.line.waking": {
+      "translations": {
+        "zh": "塔亮了！虫子围住了东边的拉杆！",
+        "en": "Tower's live! They're all over the east lever!"
+      }
+    },
+    "train.line.stand": {
+      "translations": {
+        "zh": "桥一落就走。我留下断后。",
+        "en": "Go when the bridge drops. I'll hold them."
+      }
+    },
+    "train.line.refuse": {
+      "translations": {
+        "zh": "七号，你又不是我的长官。",
+        "en": "Seven, you're not my commanding officer."
+      }
+    },
+    "train.line.left": {
+      "translations": {
+        "zh": "七号！左边！门开着！",
+        "en": "Seven! On your left! Door's open!"
+      }
+    },
+    "train.line.return": {
+      "translations": {
+        "zh": "……等我一下。",
+        "en": "Wait for me."
+      }
+    },
+    "train.line.lastcall": {
+      "translations": {
+        "zh": "坐吧，杰克。给你加了两根撑杆。",
+        "en": "Sit down, Jack. I put two braces under it."
+      }
+    },
+    "train.line.answerme": {
+      "translations": {
+        "zh": "四十六，四十七……第四十八名乘客？",
+        "en": "Forty-six. Forty-seven. Passenger forty-eight?"
+      }
+    },
+    "train.line.fortyeight": {
+      "translations": {
+        "zh": "第四十八名乘客。到。",
+        "en": "Passenger forty-eight. Present."
+      }
+    },
+    "train.line.spring": {
+      "translations": {
+        "zh": "看，阳光从你的窗户照进来了。",
+        "en": "Look. The sun's coming in through your window."
+      }
+    },
+    "field.kia": {
+      "translations": {
+        "zh": "阵亡",
+        "en": "KIA"
+      }
+    },
+    "field.online": {
+      "translations": {
+        "zh": "在线",
+        "en": "ONLINE"
       }
     }
   }

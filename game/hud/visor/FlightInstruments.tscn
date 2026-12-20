@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/hud/visor/hull.gd" id="hull"]
+[ext_resource type="Script" path="res://game/hud/visor/canopy.gd" id="glass"]
+[ext_resource type="Script" path="res://game/hud/visor/flight_instruments.gd" id="sensors"]
+[ext_resource type="Shader" path="res://game/hud/visor/visor_flow.gdshader" id="flow"]
+
+[sub_resource type="ShaderMaterial" id="Wave"]
+resource_local_to_scene = true
+shader = ExtResource("flow")
+
+[node name="FlightInstruments" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+focus_mode = 0
+script = ExtResource("sensors")
+
+[node name="Canopy" type="Control" parent="."]
+z_index = -1
+material = SubResource("Wave")
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("glass")
+
+[node name="Hull" type="Control" parent="."]
+layout_mode = 0
+offset_left = 37.0
+offset_top = 140.0
+offset_right = 176.0
+offset_bottom = 580.0
+mouse_filter = 2
+script = ExtResource("hull")

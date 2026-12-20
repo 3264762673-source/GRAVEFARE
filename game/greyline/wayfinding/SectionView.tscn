@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://game/greyline/wayfinding/section_ink.gdshader" id="relief"]
+
+[sub_resource type="Environment" id="Steel"]
+background_mode = 1
+background_color = Color(0.022, 0.05, 0.078, 1)
+ambient_light_source = 3
+ambient_light_color = Color(0.7, 0.86, 1, 1)
+ambient_light_energy = 0.32
+reflected_light_source = 1
+
+[sub_resource type="ShaderMaterial" id="Matte"]
+resource_local_to_scene = true
+shader = ExtResource("relief")
+
+[node name="SectionView" type="SubViewport"]
+own_world_3d = true
+size = Vector2i(244, 172)
+msaa_3d = 1
+transparent_bg = true
+gui_disable_input = true
+handle_input_locally = false
+render_target_update_mode = 0
+
+[node name="Section" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("Matte")
+
+[node name="Survey" type="Camera3D" parent="."]
+environment = SubResource("Steel")
+projection = 1
+size = 32.0
+near = 0.1
+far = 155.0
+current = true

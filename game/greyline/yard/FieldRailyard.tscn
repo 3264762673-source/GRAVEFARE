@@ -3,11 +3,11 @@
 [ext_resource type="Resource" path="res://game/greyline/through/MailYardTheme.tres" id="greyline_theme"]
 [ext_resource type="PackedScene" path="res://game/d54/m3_railyard/D54Railyard.tscn" id="1_map"]
 [ext_resource type="Script" path="res://game/greyline/yard/yard_mission.gd" id="2_mission"]
-[ext_resource type="PackedScene" path="res://game/greyline/through/ThroughOrders.tscn" id="3_orders"]
+[ext_resource type="Script" path="res://game/greyline/through/through_orders.gd" id="field_mail"]
+[ext_resource type="PackedScene" path="res://game/induction/FieldChannel.tscn" id="3_orders"]
 [ext_resource type="PackedScene" path="res://effects/field_hit/FieldHit.tscn" id="4_hit"]
 [ext_resource type="PackedScene" path="res://effects/field_dash/FieldDash.tscn" id="5_dash"]
 [ext_resource type="PackedScene" path="res://effects/field_shards/FieldShards.tscn" id="6_shards"]
-[ext_resource type="PackedScene" path="res://audio/field_score/FieldScore.tscn" id="7_score"]
 [ext_resource type="PackedScene" path="res://game/induction/quality/FieldQuality.tscn" id="8_quality"]
 [ext_resource type="PackedScene" path="res://effects/field_warning/FieldWarning.tscn" id="9_warning"]
 [ext_resource type="PackedScene" path="res://audio/field_sfx/FieldSound.tscn" id="10_sound"]
@@ -943,6 +943,7 @@ hold_frames = 1
 scene_paths = PackedStringArray("res://game/induction/creatures/FieldXeno.tscn", "res://game/induction/creatures/FieldSpitter.tscn", "res://game/induction/creatures/FieldElite.tscn", "res://game/greyline/yard/FieldRaider.tscn", "res://game/v2/enemies/XenoAcid.tscn", "res://game/v2/enemies/XenoAcidPuddle.tscn", "res://game/v2/enemies/XenoCorpse.tscn", "res://game/v2/enemies/XenoSpitterCorpse.tscn", "res://game/v2/enemies/XenoBruteCorpse.tscn")
 
 [node name="Orders" parent="." instance=ExtResource("3_orders")]
+script = ExtResource("field_mail")
 
 [node name="FieldHit" parent="." instance=ExtResource("4_hit")]
 
@@ -957,8 +958,6 @@ enemy_root = NodePath("../Encounters")
 
 [node name="FieldSound" parent="." instance=ExtResource("10_sound")]
 enemy_root = NodePath("../Encounters")
-
-[node name="FieldScore" parent="." instance=ExtResource("7_score")]
 
 [node name="FieldQuality" parent="." instance=ExtResource("8_quality")]
 high_only = Array[NodePath]([])

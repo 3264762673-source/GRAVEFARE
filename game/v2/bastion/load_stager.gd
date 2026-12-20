@@ -41,6 +41,8 @@ func _process(_delta: float) -> void:
 	if _pending.is_empty():
 		set_process(false)
 		return
-	var node: Node3D = _pending.pop_front()
+	# A staged prop can leave the tree while the player is already moving.
+	# Validate before casting, since a freed object cannot become a Node3D.
+	var node: Variant = _pending.pop_front()
 	if is_instance_valid(node):
 		node.visible = true

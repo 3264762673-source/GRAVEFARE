@@ -1,10 +1,9 @@
 extends MeshInstance3D
-## Read-only lift presentation. The paused insert winds the loose drums,
-## then the real mover owns every centimetre of travel and the final lock.
+## The real mover owns the take-up of the loose drums and the final lock.
 
 @export_range(0.0, 3.14, 0.01) var windup_radians: float = 2.36
 @export_range(0.05, 1.0, 0.01) var drum_radius: float = 0.45
-@export_range(0.82, 0.99, 0.01) var windup_end: float = 0.93
+@export_range(0.05, 0.5, 0.01) var windup_end: float = 0.18
 
 @onready var _bridge: D54Mover = $"../../Belfry/Bridge"
 @onready var _mission: D54BelfryMission = $"../../Mission"
@@ -43,10 +42,7 @@ func _windup() -> float:
 		return 1.0
 	if _mission.phase != &"bridge" or _orders.index != 5:
 		return 0.0
-	if not _orders.active:
-		return 1.0
-	var fraction: float = _orders.elapsed / _orders.seconds
-	return smoothstep(_orders.CUT_TIME - 0.01, windup_end, fraction)
+	return smoothstep(0.0, windup_end, _bridge.progress())
 
 
 func _sample() -> void:

@@ -13,7 +13,7 @@ const CREATURES: Dictionary[StringName, PackedScene] = {
 	&"elite": preload("res://game/induction/creatures/FieldElite.tscn"),
 }
 
-@export var reload_practice_seconds: float = 6.0
+@export var reload_practice_seconds: float = 2.0
 ## Covers an empty rail magazine (2.7 s) plus input and physics tick order.
 @export_range(0.0, 3.0, 0.05) var reload_finish_grace_seconds: float = 2.75
 @export_range(0.0, 0.38, 0.01) var final_contact_seconds: float = 0.36
@@ -34,6 +34,7 @@ func _scene_for(kind: StringName) -> PackedScene:
 
 func start_mission(new_player: FpsPlayer) -> void:
 	super.start_mission(new_player)
+	lever.locked_prompt_default = ""
 	stats["mission_id"] = &"field_belfry"
 	# Let the player see a pack before the gallery without firing on a
 	# stationary beginner. Survivors count toward the existing bridgehead.
@@ -64,25 +65,26 @@ func _rotation_pause(on: bool) -> void:
 
 func _begin(next: int) -> void:
 	step = next
-	staging.emit(true)
-	orders.play_order(step, player)
+	if step == Step.MOVE:
+		staging.emit(true)
+		orders.play_order(step, player)
+		return
+	orders.live_order(step)
+	if step == Step.CLEAR:
+		# The train reports in while Seven is still covering the south bank.
+		orders.call_in(Step.END, true)
 
 
 func _resume() -> void:
-	if _evacuating:
-		if step == Step.EXIT:
-			_begin(Step.END)
-			return
-		super._on_door_reached()
-		return
 	staging.emit(false)
 
 
 func _on_door_reached() -> void:
 	if phase == &"exit" and not _evacuating and player.alive:
 		_evacuating = true
-		# A player already at the door can reach it during an execution lock.
-		_begin(Step.EXIT if step < Step.EXIT else Step.END)
+		step = Step.END
+		orders.finish_field(step)
+		super._on_door_reached()
 
 
 func _on_reload(id: StringName) -> void:
@@ -102,7 +104,7 @@ func _on_lesson_hit(info: HitInfo) -> void:
 		return
 	if step == Step.FIRE and not info.is_melee:
 		orders.acknowledge(&"fire")
-	elif step == Step.BLADE and info.is_melee and info.weapon_id != &"parry":
+	elif step in [Step.FIRE, Step.BLADE, Step.RELOAD] and info.is_melee and info.weapon_id != &"parry":
 		orders.acknowledge(&"melee")
 
 
@@ -112,7 +114,7 @@ func _on_enemy_killed(enemy: Node3D, info: HitInfo) -> void:
 	super._on_enemy_killed(enemy, info)
 	if phase == &"clear" and is_instance_valid(enemy) and enemies.is_ancestor_of(enemy):
 		_show_exit_after = _clock + final_contact_seconds
-	if step == Step.BLADE and float(stats.get("armor_gained", 0.0)) > gained:
+	if step in [Step.FIRE, Step.BLADE, Step.RELOAD] and float(stats.get("armor_gained", 0.0)) > gained:
 		orders.acknowledge(&"armor")
 
 
@@ -121,6 +123,18 @@ func _on_defence_result(result: StringName, _attacker: Node3D) -> void:
 		return
 	if result in [&"dodged", &"perfect_dodge"]:
 		orders.acknowledge(result)
+
+
+func close_attacker(reach: float) -> bool:
+	for foe: Node in enemies.get_children():
+		if foe is Node3D and _live(foe) and player.global_position.distance_squared_to(foe.global_position) < reach * reach:
+			if not player.camera.is_position_behind(foe.global_position + Vector3.UP):
+				return true
+	return false
+
+
+func scope_available() -> bool:
+	return phase == &"relay" and not _returning and not _north_clear()
 
 
 func _needs_reload() -> bool:
@@ -181,9 +195,7 @@ func _physics_process(delta: float) -> void:
 		&"clear":
 			next = Step.CLEAR
 		&"exit":
-			# Only the cinematic waits. The base mission has already drained the
-			# spawn queue and unlocked the door. Keep the simulation running so
-			# the 0.24 s spray and 0.32 s mist fade before the camera takes over.
+			# Leave the last hit legible before changing the route caption.
 			if _clock >= _show_exit_after:
 				next = Step.EXIT
 	if next != step:
@@ -205,6 +217,7 @@ func _on_lever_pulled() -> void:
 func restore_checkpoint(new_player: FpsPlayer) -> void:
 	super.restore_checkpoint(new_player)
 	_show_exit_after = 0.0
+	_evacuating = false
 	_returning = false
 	step = Step.CROSS if checkpoint_id == &"bridge" else Step.BELL
 	orders.restore(step)
@@ -214,23 +227,39 @@ func objective_info() -> Dictionary:
 	var info: Dictionary = super.objective_info()
 	if player == null:
 		return info
-	if step == Step.RELOAD and not spawned_segments.has(&"gallery3"):
-		info.text = i18n.text("field.reload", "Reload between waves", {}) if _needs_reload() else i18n.text("field.loaded", "Ready for the next wave", {})
-		info.target = null
-	elif phase == &"approach" and gallery_entered and not _gallery_clear() and alive_count() + _queued_count() == 0:
-		info.text = i18n.text("field.watch", "Watch the far end of the gallery", {})
-		info.target = null
-	elif info.id == &"d54_m1_gallery_fight":
-		var remaining: int = _left(&"gallery") + _left(&"gallery2") + _left(&"gallery3")
-		info.text = i18n.text("field.gallery_dead", "Drive back the dead ({count} left)", {"count": remaining})
-	elif phase == &"clear" and alive_count() + _queued_count() == 0:
-		info.text = i18n.text("field.regroup", "Watch the south bank", {})
+	if phase == &"approach":
+		if not gallery_entered:
+			info.text = i18n.text("field.first_path", "Raise the bridge · Left passage", {})
+		elif not _gallery_clear():
+			var wave := 3 if spawned_segments.has(&"gallery3") else (2 if spawned_segments.has(&"gallery2") else 1)
+			info.text = i18n.text("field.gallery_dead", "Clear a path to the winch · Wave {count}/3", {"count": wave})
+			# Lead through the passage until the fight itself is the obstacle.
+			# The base mission supplies the nearest living gallery enemy.
+			var left := _left(&"gallery") + _left(&"gallery2") + _left(&"gallery3")
+			if wave == 3 and left == 1 and info.target != lever:
+				info.text = i18n.text("field.last_bug", "Clear the last bug to unlock the winch", {})
+			elif player.global_position.distance_to(lever.global_position) < 3.0:
+				info.text = i18n.text("field.locked", "Winch locked · Clear the gallery", {})
+			else:
+				info.target = lever
+	elif phase in [&"bell", &"clear"]:
+		# Don't point back to the bell after the signal has been sent.
+		info.text = i18n.text("field.south", "Cover the train on the south bank", {})
+		if phase == &"bell":
+			info.target = _nearest_of([], waypoints.get_node("BankCenter") as Node3D)
+	elif info.id == &"d54_m1_return":
+		info.text = i18n.text("field.resume", "Return to the relay to resume charging", {})
+	elif info.id == &"d54_m1_hold":
+		if relay_progress >= 1.0:
+			info.text = i18n.text("field.relay_clear", "Relay charged · Clear the altar", {})
+		else:
+			info.text = i18n.text("field.hold", "Hold the relay to clear the train", {})
 	elif phase == &"exit" and not back_door.call(&"is_open"):
 		info.text = i18n.text("field.opening", "Gate opening. Move to the exit", {})
 	elif phase == &"relay" and _north_clear():
-		info.text = i18n.text("field.console", "Approach and start the relay", {})
-	elif _returning and (phase == &"bridge" or phase == &"relay") and _left(&"gallery_wake") == 0:
-		info.text = i18n.text("field.return", "Backtrack to the bridge", {})
+		info.text = i18n.text("field.console", "Start the relay to clear the train", {})
+	elif _returning and (phase == &"bridge" or phase == &"relay"):
+		info.text = i18n.text("field.return", "Backtrack to the footbridge", {})
 		info.target = waypoints.get_node("GalleryMouth")
 	elif phase == &"bridge":
 		info.text = i18n.text("field.rising", "The bridge is rising", {})

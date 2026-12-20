@@ -1,319 +1,53 @@
 extends RefCounted
-## The mail run. Keep spoken lines, cue timing and shipped English takes together.
 
 const Story = preload("res://game/induction/last_train_story.gd")
 
 var sequences: Dictionary[int, Array] = {
 	30: [
-		Story.Beat.new(
-				"hitch",
-				4.0,
-				&"radio",
-				&"driver",
-				&"knock",
-				"Seven? Something just coupled to the rear.",
-				preload("res://audio/rail_english/hitch.wav")
-		),
-		Story.Beat.new(
-				"mail",
-				4.4,
-				&"walk",
-				&"seven",
-				&"reply",
-				"A mail cart. Every letter's addressed to the dead.",
-				preload("res://audio/rail_english/mail.wav")
-		),
-		Story.Beat.new(
-				"crayon",
-				4.2,
-				&"radio",
-				&"child",
-				&"radio",
-				"Is there one with a blue roof? I drew it myself.",
-				preload("res://audio/rail_english/crayon.wav")
-		),
-		Story.Beat.new(
-				"points",
-				4.2,
-				&"radio",
-				&"seven",
-				&"",
-				"I see it. Two switches, then we can take it down.",
-				preload("res://audio/rail_english/points.wav")
-		),
+		Story.Beat.new("hitch", 3.7, &"radio", &"driver", &"distant", "Dispatch is dark. All twelve switches are locked.", null),
+		Story.Beat.new("points", 4.0, &"radio", &"ray", &"radio", "That cart can power the yard. Stay close and she'll fly.", null),
 	],
 	31: [
-		Story.Beat.new(
-				"locked",
-				3.5,
-				&"radio",
-				&"driver",
-				&"gate",
-				"One set locked. Can you reach the other?",
-				preload("res://audio/rail_english/locked.wav")
-		),
-		Story.Beat.new(
-				"steady",
-				3.6,
-				&"radio",
-				&"seven",
-				&"reply",
-				"Keep her steady. I'll meet you at the lift.",
-				preload("res://audio/rail_english/steady.wav")
-		),
+		Story.Beat.new("locked", 3.1, &"radio", &"dean", &"radio", "West switch is set. I'll cover you on the east side.", null),
 	],
 	32: [
-		Story.Beat.new(
-				"address",
-				3.2,
-				&"radio",
-				&"child",
-				&"radio",
-				"I didn't know where to send it.",
-				preload("res://audio/rail_english/address.wav")
-		),
-		Story.Beat.new(
-				"below",
-				3.8,
-				&"radio",
-				&"seven",
-				&"distant",
-				"I do. The Registry. Right under our feet.",
-				preload("res://audio/rail_english/below.wav")
-		),
+		Story.Beat.new("steady", 3.0, &"radio", &"ray", &"gate", "Brakes? What for? Let her hit the gate!", null),
 	],
 	33: [
-		Story.Beat.new(
-				"river",
-				4.4,
-				&"radio",
-				&"driver",
-				&"flood",
-				"That lift hasn't moved since the river came in.",
-				preload("res://audio/rail_english/river.wav")
-		),
-		Story.Beat.new(
-				"weight",
-				3.7,
-				&"radio",
-				&"seven",
-				&"gate",
-				"Guess it was waiting for the mail.",
-				preload("res://audio/rail_english/weight.wav")
-		),
+		Story.Beat.new("below", 3.5, &"radio", &"driver", &"distant", "Eleven switches clear. We're moving!", null),
+		Story.Beat.new("river", 2.8, &"radio", &"seven", &"reply", "Twelve. You missed the one by my boot.", null),
 	],
 	40: [
-		Story.Beat.new(
-				"clerk",
-				4.0,
-				&"radio",
-				&"driver",
-				&"distant",
-				"They used to record the replies down here.",
-				preload("res://audio/rail_english/clerk.wav")
-		),
-		Story.Beat.new(
-				"brass",
-				4.6,
-				&"walk",
-				&"seven",
-				&"reply",
-				"On brass cylinders. See those grooves in the floor?",
-				preload("res://audio/rail_english/brass.wav")
-		),
-		Story.Beat.new(
-				"lastday",
-				4.4,
-				&"radio",
-				&"child",
-				&"radio",
-				"Mum worked there. She was on the last shift.",
-				preload("res://audio/rail_english/lastday.wav")
-		),
+		Story.Beat.new("weight", 3.4, &"radio", &"driver", &"radio", "We're at Eastgate. The bridge is up. No response.", null),
+		Story.Beat.new("clerk", 3.5, &"radio", &"driver", &"", "The tower takes a brass cylinder. Little bridge stamped on it.", null),
 	],
 	41: [
-		Story.Beat.new(
-				"drawer",
-				4.2,
-				&"radio",
-				&"seven",
-				&"gate",
-				"Forty-seven replies. All marked undelivered.",
-				preload("res://audio/rail_english/drawer.wav")
-		),
-		Story.Beat.new(
-				"glint",
-				3.8,
-				&"radio",
-				&"driver",
-				&"",
-				"There's still one cylinder. Below the grate.",
-				preload("res://audio/rail_english/glint.wav")
-		),
+		Story.Beat.new("drawer", 3.2, &"radio", &"seven", &"gate", "I can see the rack through the grate. Someone's down there.", null),
 	],
 	42: [
-		Story.Beat.new(
-				"code",
-				3.7,
-				&"radio",
-				&"seven",
-				&"",
-				"Two short. One long. You know that sound?",
-				preload("res://audio/rail_english/code.wav")
-		),
-		Story.Beat.new(
-				"latch",
-				4.6,
-				&"radio",
-				&"child",
-				&"radio",
-				"That's how Mum knocked. So I'd know it was her.",
-				preload("res://audio/rail_english/latch.wav")
-		),
-		Story.Beat.new(
-				"takeit",
-				3.7,
-				&"radio",
-				&"seven",
-				&"reply",
-				"Get the lift ready. We're taking them up.",
-				preload("res://audio/rail_english/takeit.wav")
-		),
+		Story.Beat.new("glint", 3.2, &"radio", &"seven", &"reply", "Got it. She jammed the gears so it wouldn't go back.", null),
 	],
 	43: [
-		Story.Beat.new(
-				"socket",
-				4.6,
-				&"radio",
-				&"driver",
-				&"train",
-				"One player left on the line. The dawn tower.",
-				preload("res://audio/rail_english/socket.wav")
-		),
-		Story.Beat.new(
-				"wake",
-				4.2,
-				&"radio",
-				&"seven",
-				&"reply",
-				"Then wake the whole train. They've got mail.",
-				preload("res://audio/rail_english/wake.wav")
-		),
+		Story.Beat.new("socket", 3.3, &"radio", &"driver", &"radio", "Seven? Come in. We're at the bridge.", null),
+		Story.Beat.new("wake", 3.6, &"radio", &"seven", &"reply", "Back her up to the tower. Save that window for Dean.", null),
 	],
 	50: [
-		Story.Beat.new(
-				"clock",
-				4.8,
-				&"radio",
-				&"driver",
-				&"distant",
-				"Count the windows, Seven. One for each seat.",
-				preload("res://audio/rail_english/clock.wav")
-		),
-		Story.Beat.new(
-				"empty",
-				3.7,
-				&"radio",
-				&"child",
-				&"radio",
-				"But the last one's dark. Who sits there?",
-				preload("res://audio/rail_english/empty.wav")
-		),
-		Story.Beat.new(
-				"mine",
-				4.5,
-				&"radio",
-				&"seven",
-				&"reply",
-				"I do. Keep it for me. I'll load the cylinder.",
-				preload("res://audio/rail_english/mine.wav")
-		),
+		Story.Beat.new("clock", 2.65, &"radio", &"dean", &"distant", "Tower straight ahead, Seven. I've got your left.", null),
+		Story.Beat.new("mine", 3.7, &"radio", &"ray", &"radio", "That west counterweight could buy you three seconds.", null),
 	],
 	51: [
-		Story.Beat.new(
-				"waking",
-				4.4,
-				&"radio",
-				&"driver",
-				&"gate",
-				"The clock's turning! Guards at the east tower!",
-				preload("res://audio/rail_english/waking.wav")
-		),
-		Story.Beat.new(
-				"hear",
-				3.5,
-				&"radio",
-				&"seven",
-				&"reply",
-				"Open every window. Let them hear.",
-				preload("res://audio/rail_english/hear.wav")
-		),
+		Story.Beat.new("waking", 2.25, &"radio", &"driver", &"gate", "Tower's live! They're all over the east lever!", null),
+		Story.Beat.new("stand", 2.55, &"radio", &"seven", &"", "Go when the bridge drops. I'll hold them.", null),
+		Story.Beat.new("refuse", 2.55, &"radio", &"driver", &"radio", "Seven, you're not my commanding officer.", null),
 	],
 	52: [
-		Story.Beat.new(
-				"paint",
-				4.2,
-				&"radio",
-				&"child",
-				&"knock",
-				"She said she'd paint the roof blue in spring.",
-				preload("res://audio/rail_english/paint.wav")
-		),
-		Story.Beat.new(
-				"promiseback",
-				4.4,
-				&"radio",
-				&"seven",
-				&"reply",
-				"I've got a day off in spring. I'll bring a ladder.",
-				preload("res://audio/rail_english/promiseback.wav")
-		),
-		Story.Beat.new(
-				"boarding",
-				3.5,
-				&"radio",
-				&"driver",
-				&"train",
-				"Seven! Bridge coming down. Get aboard!",
-				preload("res://audio/rail_english/boarding.wav")
-		),
+		Story.Beat.new("left", 1.95, &"radio", &"dean", &"", "Seven! On your left! Door's open!", null),
+		Story.Beat.new("return", 2.1, &"radio", &"seven", &"reply", "Wait for me.", null),
 	],
 	53: [
-		Story.Beat.new(
-				"lastcall",
-				4.6,
-				&"radio",
-				&"driver",
-				&"fare",
-				"Forty-seven delivered. One window still dark.",
-				preload("res://audio/rail_english/lastcall.wav")
-		),
-		Story.Beat.new(
-				"answerme",
-				4.1,
-				&"radio",
-				&"child",
-				&"",
-				"Seven? This one's for you. Knock back.",
-				preload("res://audio/rail_english/answerme.wav")
-		),
-		Story.Beat.new(
-				"fortyeight",
-				4.3,
-				&"radio",
-				&"seven",
-				&"reply",
-				"Passenger forty-eight. Present.",
-				preload("res://audio/rail_english/fortyeight.wav")
-		),
-		Story.Beat.new(
-				"spring",
-				5.4,
-				&"radio",
-				&"child",
-				&"train",
-				"Look. The sun's coming in through your window.",
-				preload("res://audio/rail_english/spring.wav")
-		),
+		Story.Beat.new("lastcall", 3.4, &"radio", &"ray", &"fare", "Sit down, Jack. I put two braces under it.", null),
+		Story.Beat.new("answerme", 3.6, &"radio", &"driver", &"", "Forty-six. Forty-seven. Passenger forty-eight?", null),
+		Story.Beat.new("fortyeight", 4.3, &"radio", &"seven", &"reply", "Passenger forty-eight. Present.", preload("res://audio/rail_english/fortyeight.wav")),
+		Story.Beat.new("spring", 5.4, &"home", &"child", &"train", "Look. The sun's coming in through your window.", preload("res://audio/rail_english/spring.wav")),
 	],
 }

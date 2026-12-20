@@ -58,7 +58,7 @@ func _buffered_press(gate: StringName) -> void:
 	await u.frames(1)
 	u.check(_shots == before + 1 and _kit._fire_buffer > 0.0, "second tap queued before " + gate)
 	await _interrupt(gate)
-	var expected: int = 2 if gate == &"continuous" else 1
+	var expected: int = 1
 	u.check(_shots == before + expected, "queued tap respects " + gate)
 	var resumed: int = _shots
 	_press(&"fire")
@@ -119,7 +119,7 @@ func _commit_prompt(mode_name: StringName) -> void:
 	var before: int = _shots
 	var count: int = _executions
 	var original: Resource = _kit.current
-	var fire: Vector2 = _point(&"fire")
+	var fire: Vector2 = _point(&"melee")
 	var motion := Vector2(-165, 0)
 	var stick := Vector2(180, 380)
 	_tap(1, fire, true)

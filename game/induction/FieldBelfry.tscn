@@ -6,7 +6,6 @@
 [ext_resource type="Script" path="res://game/greyline/foundry/foundry_warm.gd" id="22_warm"]
 [ext_resource type="Script" path="res://game/induction/field_mission.gd" id="2_mission"]
 [ext_resource type="PackedScene" path="res://game/induction/Orders.tscn" id="3_orders"]
-[ext_resource type="PackedScene" path="res://game/induction/last_train/LastTrain.tscn" id="21_station"]
 [ext_resource type="PackedScene" path="res://game/induction/gallery/Gallery.tscn" id="4_gallery"]
 [ext_resource type="PackedScene" path="res://game/induction/sanctum/Sanctum.tscn" id="5_sanctum"]
 [ext_resource type="PackedScene" path="res://effects/field_hit/FieldHit.tscn" id="6_hit"]
@@ -59,6 +58,9 @@ emission_energy_multiplier = 0.26
 level_id = &"field_belfry"
 chapter = 1
 chapter_theme = ExtResource("greyline_theme")
+
+[node name="PlayerSpawn" parent="Generated/Anchors" index="0"]
+rotation = Vector3(0, 0.93, 0)
 
 [node name="Ceil_6_2" parent="Generated/Ceilings" index="3"]
 visible = false
@@ -542,7 +544,7 @@ mesh = ExtResource("brake")
 
 [node name="BridgeLever" parent="Belfry" index="5"]
 ready_color = Color(0.625, 0.18, 0.095, 1)
-used_color = Color(0.2, 0.60, 0.30, 1)
+used_color = Color(0.10, 0.32, 0.23, 1)
 
 [node name="Plinth" parent="Belfry/BridgeLever" index="1"]
 mesh = ExtResource("34_plinth")
@@ -721,12 +723,8 @@ prime_distant_elite = true
 hold_frames = 1
 scene_paths = PackedStringArray("res://game/induction/creatures/FieldXeno.tscn", "res://game/induction/creatures/FieldSpitter.tscn", "res://game/induction/creatures/FieldBloater.tscn", "res://game/induction/creatures/FieldElite.tscn", "res://game/v2/enemies/XenoAcid.tscn", "res://game/v2/enemies/XenoAcidPuddle.tscn", "res://game/v2/enemies/XenoCorpse.tscn", "res://game/v2/enemies/XenoSpitterCorpse.tscn", "res://game/v2/enemies/XenoBruteCorpse.tscn")
 
-[node name="RailSet" parent="." instance=ExtResource("21_station")]
-visible = false
-position = Vector3(200, -80, 200)
-
 [node name="Orders" parent="." instance=ExtResource("3_orders")]
-first_turn_degrees = 49.0
+first_turn_degrees = -53.3
 entrance_lamps = Array[NodePath]([NodePath("../Generated/Lights/Light_8_5/ChapterGlow"), NodePath("../Generated/Lights/Light_5_2/ChapterGlow")])
 
 [node name="Gallery" parent="." instance=ExtResource("4_gallery")]

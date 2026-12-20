@@ -3,55 +3,23 @@
 [ext_resource type="Shader" path="res://game/seven/director/horizon.gdshader" id="1_sky"]
 [ext_resource type="Script" path="res://game/seven/director/rail_drama.gd" id="2_drama"]
 [ext_resource type="Texture2D" path="res://assets/client/seven/storm.png" id="3_storm"]
-[ext_resource type="Texture2D" path="res://assets/client/seven/pressure.png" id="4_hot"]
-[ext_resource type="Texture2D" path="res://assets/client/seven/dawn.png" id="5_dawn"]
+[ext_resource type="PackedScene" path="res://game/induction/FrontLine.tscn" id="defence"]
 [ext_resource type="PackedScene" path="res://game/seven/quay/Quay.tscn" id="6_walk"]
-[ext_resource type="PackedScene" path="res://game/seven/furnace/PressureWalk.tscn" id="7_boiler"]
 [ext_resource type="PackedScene" path="res://effects/seven_weather/Weather.tscn" id="8_rain"]
-[ext_resource type="PackedScene" path="res://effects/seven_exhaust/FurnaceAir.tscn" id="9_air"]
-[ext_resource type="Texture2D" path="res://assets/client/seven/bell.png" id="10_tower"]
-[ext_resource type="ArrayMesh" path="res://game/induction/last_train/Coach.res" id="11_motor"]
-[ext_resource type="Shader" path="res://game/induction/last_train/station.gdshader" id="12_steel"]
 
-[ext_resource type="Texture2D" path="res://assets/client/seven/pumps.png" id="13_pump"]
-[ext_resource type="PackedScene" path="res://effects/seven_tide/Spill.tscn" id="14_tide"]
-
-[sub_resource type="ShaderMaterial" id="Returns"]
-shader = ExtResource("1_sky")
-shader_parameter/skyline = ExtResource("13_pump")
-shader_parameter/haze = 0.25
-
-[sub_resource type="ShaderMaterial" id="Express"]
-resource_local_to_scene = true
-shader = ExtResource("12_steel")
-shader_parameter/go = 1.0
-
-[sub_resource type="ShaderMaterial" id="Clock"]
-shader = ExtResource("1_sky")
-shader_parameter/skyline = ExtResource("10_tower")
-shader_parameter/haze = 0.1
-
-[sub_resource type="ShaderMaterial" id="City"]
+[sub_resource type="ShaderMaterial" id="Front"]
 shader = ExtResource("1_sky")
 shader_parameter/skyline = ExtResource("3_storm")
 shader_parameter/haze = 0.35
-
-[sub_resource type="ShaderMaterial" id="Core"]
-shader = ExtResource("1_sky")
-shader_parameter/skyline = ExtResource("4_hot")
-shader_parameter/haze = 0.4
-
-[sub_resource type="ShaderMaterial" id="Bridge"]
-shader = ExtResource("1_sky")
-shader_parameter/skyline = ExtResource("5_dawn")
-shader_parameter/haze = 0.2
+shader_parameter/overscan = 5.0
 
 [sub_resource type="QuadMesh" id="Plate"]
 size = Vector2(54, 23.125)
 
 [node name="RailDrama" type="Node3D"]
 script = ExtResource("2_drama")
-distant_views = Array[Material]([SubResource("City"), SubResource("Core"), SubResource("Bridge"), SubResource("Clock"), SubResource("Returns")])
+
+[node name="Defence" parent="." instance=ExtResource("defence")]
 
 [node name="Quay" type="Node3D" parent="."]
 visible = false
@@ -61,23 +29,9 @@ position = Vector3(160, -90, 150)
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.7, 20)
 cast_shadow = 0
 gi_mode = 0
-material_override = SubResource("City")
+material_override = SubResource("Front")
 mesh = SubResource("Plate")
-
-[node name="Spill" parent="Quay/Infinity" instance=ExtResource("14_tide")]
 
 [node name="MaintenanceWalk" parent="Quay" instance=ExtResource("6_walk")]
 
-[node name="PressureWalk" parent="Quay" instance=ExtResource("7_boiler")]
-
 [node name="Weather" parent="Quay" instance=ExtResource("8_rain")]
-
-[node name="FurnaceAir" parent="Quay" instance=ExtResource("9_air")]
-
-[node name="Crossing" type="MeshInstance3D" parent="Quay"]
-transform = Transform3D(0, 0, 0.47, 0, 0.47, 0, -0.47, 0, 0, -9, 0.34, 18.95)
-visible = false
-mesh = ExtResource("11_motor")
-material_override = SubResource("Express")
-cast_shadow = 0
-gi_mode = 0

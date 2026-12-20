@@ -49,12 +49,17 @@ func _chapter(chapter: int) -> void:
 	player = game.player
 	intent = player.get("intent")
 	film = level.get_node("Orders")
-	for i: int in 240:
-		if film.active and not film.preparing:
-			break
-		await RenderingServer.frame_post_draw
-	u.check(film.active and not film.preparing, "film ready for skip")
-	film.skip()
+	# The opening movie is optional on direct chapter entry. In either
+	# case the player camera and the real controls must be live.
+	if film.active or film.preparing:
+		for i: int in 240:
+			if film.active and not film.preparing:
+				break
+			await RenderingServer.frame_post_draw
+		u.check(film.active and not film.preparing, "film ready for skip")
+		film.skip()
+	else:
+		u.check(player.camera.current and not paused, "direct field entry")
 	await u.frames(16)
 	u.check(player.field_mode and pad.field_mode and pad.visible, "field controls enabled")
 	_geometry.clear()
@@ -121,7 +126,7 @@ func _sheet(chapter: int) -> void:
 	reload.set_field_status(&"low")
 	await _capture("low%d" % chapter)
 	pad._show_execution(true)
-	u.check(fire._field_status == &"execute", "finisher offer")
+	u.check(melee._field_status == &"execute" and fire._field_status != &"execute", "finisher offer")
 	await _capture("offer%d" % chapter)
 	for progress: float in [0.0, 0.25, 0.50, 0.75, 0.999]:
 		reload.set_field_status(&"loading", progress)
