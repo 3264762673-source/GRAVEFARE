@@ -1,0 +1,680 @@
+{
+  "checked": "2026-12-19",
+  "notice": "离线模板集。每个 body 是独立任务，切勿整包发送。域名、素材与授权均为占位。",
+  "script": {
+    "route": "POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/compatible-mode/v1/chat/completions\nContent-Type: application/json\nAuthorization: Bearer <DASHSCOPE_API_KEY>",
+    "body": {
+      "model": "qwen-flash",
+      "enable_thinking": false,
+      "response_format": {
+        "type": "json_object"
+      },
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是游戏预告片分镜师。只输出 JSON 对象，顶层为 shots 数组。每镜字段为 id、in_s、out_s、source、start_frame、action、end_frame、camera、dialogue、sfx、must_pass、reject_if。source 仅取 ai、gameplay、title。时间码用秒，连续无空缺，单镜一个主动作。不要凭空新增玩法。"
+        },
+        {
+          "role": "user",
+          "content": "为末班列车等待七号救援的游戏写 30 秒中文预告。0–3 车灯亮，3–6 按通话键，6–14 清路实录，14–18 书包移开露出一张票，18–27 护送实录，27–30 片名字卡。三个 AI 镜头各出 5 秒供剪辑。可读文字和票号留给后期。"
+        }
+      ]
+    }
+  },
+  "video": [
+    {
+      "name": "可灵 4.0",
+      "route": "POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis\nContent-Type: application/json\nAuthorization: Bearer <DASHSCOPE_API_KEY>\nX-DashScope-Async: enable",
+      "poll": {
+        "method": "GET",
+        "auth": "Bearer <DASHSCOPE_API_KEY>",
+        "task_id_path": "output.task_id",
+        "query_url": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}",
+        "status_path": "output.task_status",
+        "waiting": [
+          "PENDING",
+          "RUNNING"
+        ],
+        "success": "SUCCEEDED",
+        "otherwise": "停止自动处理，保留错误信息，核对原任务，不重复创建。",
+        "result_url_path": "output.video_url",
+        "billed_quantity": "usage.duration",
+        "unit": "s",
+        "fee_cny_per_unit_720p_no_video": 1,
+        "download": "成功即保存结果。下载临时地址时不要附带模型 API 的鉴权头。"
+      },
+      "shots": [
+        {
+          "shot": "A01",
+          "first_frame_note": "车头朝左，列车停在画面右侧，唯一的车头灯熄灭。",
+          "body": {
+            "model": "kling/kling-v4-video-generation",
+            "input": {
+              "prompt": "灰港雨夜，固定机位，单个连续镜头。0–1 秒，站台上一列列车静止，雨水沿前窗流下。1–2 秒，车头唯一的灯从熄灭到亮起。2–5 秒，灯保持常亮，地面出现倒影。列车和机位全程静止，画面中只有一列车。无字幕、文字或界面。",
+              "media": [
+                {
+                  "type": "first_frame",
+                  "url": "https://example.invalid/approved/A01.jpg"
+                }
+              ]
+            },
+            "parameters": {
+              "mode": "std",
+              "duration": 5
+            }
+          }
+        },
+        {
+          "shot": "A02",
+          "first_frame_note": "右手食指停在按钮正上方，电台指示灯熄灭。镜头只包含手甲和电台。",
+          "body": {
+            "model": "kling/kling-v4-video-generation",
+            "input": {
+              "prompt": "固定近景，单个连续镜头。0–1 秒，一只戴暗红手甲的右手食指悬停在电台按钮上方。1–2 秒，食指压下按钮。2–3 秒，按钮已被按住，旁边原本熄灭的指示灯才变绿。3–5 秒，保持按住状态，绿灯常亮。手指数量和按键位置保持稳定，无其他手、字幕或界面。",
+              "media": [
+                {
+                  "type": "first_frame",
+                  "url": "https://example.invalid/approved/A02.jpg"
+                }
+              ]
+            },
+            "parameters": {
+              "mode": "std",
+              "duration": 5
+            }
+          }
+        },
+        {
+          "shot": "A03",
+          "first_frame_note": "书包在座面左半边，遮住票的大部分，右侧露出一小角纸边。拉带延伸至左边画外。",
+          "body": {
+            "model": "kling/kling-v4-video-generation",
+            "input": {
+              "prompt": "列车暖色车厢，固定近景，单个连续镜头。0–1 秒，暗蓝色书包压在靠窗座位上，露出一点米白色纸边。1–3 秒，书包被拉带向画面左侧平稳拉出，座面上露出一张空白米白色纸票。3–5 秒，单张票在原位静止。保持座椅纹理和窗户位置，不出现人物、数字或文字。",
+              "media": [
+                {
+                  "type": "first_frame",
+                  "url": "https://example.invalid/approved/A03.jpg"
+                }
+              ]
+            },
+            "parameters": {
+              "mode": "std",
+              "duration": 5
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "万相 3.0",
+      "route": "POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis\nContent-Type: application/json\nAuthorization: Bearer <DASHSCOPE_API_KEY>\nX-DashScope-Async: enable",
+      "poll": {
+        "method": "GET",
+        "auth": "Bearer <DASHSCOPE_API_KEY>",
+        "task_id_path": "output.task_id",
+        "query_url": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}",
+        "status_path": "output.task_status",
+        "waiting": [
+          "PENDING",
+          "RUNNING"
+        ],
+        "success": "SUCCEEDED",
+        "otherwise": "停止自动处理，保留错误信息，核对原任务，不重复创建。",
+        "result_url_path": "output.video_url",
+        "billed_quantity": "usage.duration",
+        "unit": "s",
+        "fee_cny_per_unit_720p_no_video": 0.6,
+        "download": "成功即保存结果。下载临时地址时不要附带模型 API 的鉴权头。"
+      },
+      "shots": [
+        {
+          "shot": "A01",
+          "first_frame_note": "车头朝左，列车停在画面右侧，唯一的车头灯熄灭。",
+          "body": {
+            "model": "wan3.0-video",
+            "input": {
+              "prompt": "灰港雨夜，固定机位，单个连续镜头。0–1 秒，站台上一列列车静止，雨水沿前窗流下。1–2 秒，车头唯一的灯从熄灭到亮起。2–5 秒，灯保持常亮，地面出现倒影。列车和机位全程静止，画面中只有一列车。无字幕、文字或界面。",
+              "media": [
+                {
+                  "type": "first_frame",
+                  "url": "https://example.invalid/approved/A01.jpg"
+                }
+              ]
+            },
+            "parameters": {
+              "resolution": "720P",
+              "ratio": "adaptive",
+              "duration": 5,
+              "audio": false,
+              "prompt_extend": false
+            }
+          }
+        },
+        {
+          "shot": "A02",
+          "first_frame_note": "右手食指停在按钮正上方，电台指示灯熄灭。镜头只包含手甲和电台。",
+          "body": {
+            "model": "wan3.0-video",
+            "input": {
+              "prompt": "固定近景，单个连续镜头。0–1 秒，一只戴暗红手甲的右手食指悬停在电台按钮上方。1–2 秒，食指压下按钮。2–3 秒，按钮已被按住，旁边原本熄灭的指示灯才变绿。3–5 秒，保持按住状态，绿灯常亮。手指数量和按键位置保持稳定，无其他手、字幕或界面。",
+              "media": [
+                {
+                  "type": "first_frame",
+                  "url": "https://example.invalid/approved/A02.jpg"
+                }
+              ]
+            },
+            "parameters": {
+              "resolution": "720P",
+              "ratio": "adaptive",
+              "duration": 5,
+              "audio": false,
+              "prompt_extend": false
+            }
+          }
+        },
+        {
+          "shot": "A03",
+          "first_frame_note": "书包在座面左半边，遮住票的大部分，右侧露出一小角纸边。拉带延伸至左边画外。",
+          "body": {
+            "model": "wan3.0-video",
+            "input": {
+              "prompt": "列车暖色车厢，固定近景，单个连续镜头。0–1 秒，暗蓝色书包压在靠窗座位上，露出一点米白色纸边。1–3 秒，书包被拉带向画面左侧平稳拉出，座面上露出一张空白米白色纸票。3–5 秒，单张票在原位静止。保持座椅纹理和窗户位置，不出现人物、数字或文字。",
+              "media": [
+                {
+                  "type": "first_frame",
+                  "url": "https://example.invalid/approved/A03.jpg"
+                }
+              ]
+            },
+            "parameters": {
+              "resolution": "720P",
+              "ratio": "adaptive",
+              "duration": 5,
+              "audio": false,
+              "prompt_extend": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Seedance 2.6",
+      "route": "POST https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks\nContent-Type: application/json\nAuthorization: Bearer <ARK_API_KEY>",
+      "poll": {
+        "method": "GET",
+        "auth": "Bearer <ARK_API_KEY>",
+        "task_id_path": "id",
+        "query_url": "https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks/{task_id}",
+        "status_path": "status",
+        "waiting": [
+          "queued",
+          "running"
+        ],
+        "success": "succeeded",
+        "otherwise": "停止自动处理，保留错误信息，核对原任务，不重复创建。",
+        "result_url_path": "content.video_url",
+        "billed_quantity": "usage.completion_tokens",
+        "unit": "token",
+        "fee_cny_per_unit_720p_no_video": 7e-05,
+        "download": "成功即保存结果。下载临时地址时不要附带模型 API 的鉴权头。"
+      },
+      "shots": [
+        {
+          "shot": "A01",
+          "first_frame_note": "车头朝左，列车停在画面右侧，唯一的车头灯熄灭。",
+          "body": {
+            "model": "doubao-seedance-2-6-261215",
+            "content": [
+              {
+                "type": "text",
+                "text": "灰港雨夜，固定机位，单个连续镜头。0–1 秒，站台上一列列车静止，雨水沿前窗流下。1–2 秒，车头唯一的灯从熄灭到亮起。2–5 秒，灯保持常亮，地面出现倒影。列车和机位全程静止，画面中只有一列车。无字幕、文字或界面。"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://example.invalid/approved/A01.jpg"
+                },
+                "role": "first_frame"
+              }
+            ],
+            "resolution": "720p",
+            "ratio": "adaptive",
+            "duration": 5,
+            "generate_audio": false,
+            "return_last_frame": true,
+            "watermark": true
+          }
+        },
+        {
+          "shot": "A02",
+          "first_frame_note": "右手食指停在按钮正上方，电台指示灯熄灭。镜头只包含手甲和电台。",
+          "body": {
+            "model": "doubao-seedance-2-6-261215",
+            "content": [
+              {
+                "type": "text",
+                "text": "固定近景，单个连续镜头。0–1 秒，一只戴暗红手甲的右手食指悬停在电台按钮上方。1–2 秒，食指压下按钮。2–3 秒，按钮已被按住，旁边原本熄灭的指示灯才变绿。3–5 秒，保持按住状态，绿灯常亮。手指数量和按键位置保持稳定，无其他手、字幕或界面。"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://example.invalid/approved/A02.jpg"
+                },
+                "role": "first_frame"
+              }
+            ],
+            "resolution": "720p",
+            "ratio": "adaptive",
+            "duration": 5,
+            "generate_audio": false,
+            "return_last_frame": true,
+            "watermark": true
+          }
+        },
+        {
+          "shot": "A03",
+          "first_frame_note": "书包在座面左半边，遮住票的大部分，右侧露出一小角纸边。拉带延伸至左边画外。",
+          "body": {
+            "model": "doubao-seedance-2-6-261215",
+            "content": [
+              {
+                "type": "text",
+                "text": "列车暖色车厢，固定近景，单个连续镜头。0–1 秒，暗蓝色书包压在靠窗座位上，露出一点米白色纸边。1–3 秒，书包被拉带向画面左侧平稳拉出，座面上露出一张空白米白色纸票。3–5 秒，单张票在原位静止。保持座椅纹理和窗户位置，不出现人物、数字或文字。"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://example.invalid/approved/A03.jpg"
+                },
+                "role": "first_frame"
+              }
+            ],
+            "resolution": "720p",
+            "ratio": "adaptive",
+            "duration": 5,
+            "generate_audio": false,
+            "return_last_frame": true,
+            "watermark": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "HappyWan 标准版",
+      "route": "POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis\nContent-Type: application/json\nAuthorization: Bearer <DASHSCOPE_API_KEY>\nX-DashScope-Async: enable",
+      "poll": {
+        "method": "GET",
+        "auth": "Bearer <DASHSCOPE_API_KEY>",
+        "task_id_path": "output.task_id",
+        "query_url": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}",
+        "status_path": "output.task_status",
+        "waiting": [
+          "PENDING",
+          "RUNNING"
+        ],
+        "success": "SUCCEEDED",
+        "otherwise": "停止自动处理，保留错误信息，核对原任务，不重复创建。",
+        "result_url_path": "output.video_url",
+        "billed_quantity": "usage.duration",
+        "unit": "s",
+        "fee_cny_per_unit_720p_no_video": 0.6,
+        "download": "成功即保存结果。下载临时地址时不要附带模型 API 的鉴权头。"
+      },
+      "shots": [
+        {
+          "shot": "A01",
+          "first_frame_note": "车头朝左，列车停在画面右侧，唯一的车头灯熄灭。",
+          "body": {
+            "model": "happywan",
+            "input": {
+              "prompt": "灰港雨夜，固定机位，单个连续镜头。0–1 秒，站台上一列列车静止，雨水沿前窗流下。1–2 秒，车头唯一的灯从熄灭到亮起。2–5 秒，灯保持常亮，地面出现倒影。列车和机位全程静止，画面中只有一列车。无字幕、文字或界面。",
+              "media": [
+                {
+                  "type": "first_frame",
+                  "url": "https://example.invalid/approved/A01.jpg"
+                }
+              ]
+            },
+            "parameters": {
+              "resolution": "720P",
+              "ratio": "adaptive",
+              "duration": 5,
+              "audio": false,
+              "reference_task_type": "auto",
+              "return_last_frame": true
+            }
+          }
+        },
+        {
+          "shot": "A02",
+          "first_frame_note": "右手食指停在按钮正上方，电台指示灯熄灭。镜头只包含手甲和电台。",
+          "body": {
+            "model": "happywan",
+            "input": {
+              "prompt": "固定近景，单个连续镜头。0–1 秒，一只戴暗红手甲的右手食指悬停在电台按钮上方。1–2 秒，食指压下按钮。2–3 秒，按钮已被按住，旁边原本熄灭的指示灯才变绿。3–5 秒，保持按住状态，绿灯常亮。手指数量和按键位置保持稳定，无其他手、字幕或界面。",
+              "media": [
+                {
+                  "type": "first_frame",
+                  "url": "https://example.invalid/approved/A02.jpg"
+                }
+              ]
+            },
+            "parameters": {
+              "resolution": "720P",
+              "ratio": "adaptive",
+              "duration": 5,
+              "audio": false,
+              "reference_task_type": "auto",
+              "return_last_frame": true
+            }
+          }
+        },
+        {
+          "shot": "A03",
+          "first_frame_note": "书包在座面左半边，遮住票的大部分，右侧露出一小角纸边。拉带延伸至左边画外。",
+          "body": {
+            "model": "happywan",
+            "input": {
+              "prompt": "列车暖色车厢，固定近景，单个连续镜头。0–1 秒，暗蓝色书包压在靠窗座位上，露出一点米白色纸边。1–3 秒，书包被拉带向画面左侧平稳拉出，座面上露出一张空白米白色纸票。3–5 秒，单张票在原位静止。保持座椅纹理和窗户位置，不出现人物、数字或文字。",
+              "media": [
+                {
+                  "type": "first_frame",
+                  "url": "https://example.invalid/approved/A03.jpg"
+                }
+              ]
+            },
+            "parameters": {
+              "resolution": "720P",
+              "ratio": "adaptive",
+              "duration": 5,
+              "audio": false,
+              "reference_task_type": "auto",
+              "return_last_frame": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "万相 2.6 Flash · 无声",
+      "route": "POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/aigc/video-generation/video-synthesis\nContent-Type: application/json\nAuthorization: Bearer <DASHSCOPE_API_KEY>\nX-DashScope-Async: enable",
+      "poll": {
+        "method": "GET",
+        "auth": "Bearer <DASHSCOPE_API_KEY>",
+        "task_id_path": "output.task_id",
+        "query_url": "https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/tasks/{task_id}",
+        "status_path": "output.task_status",
+        "waiting": [
+          "PENDING",
+          "RUNNING"
+        ],
+        "success": "SUCCEEDED",
+        "otherwise": "停止自动处理，保留错误信息，核对原任务，不重复创建。",
+        "result_url_path": "output.video_url",
+        "billed_quantity": "usage.duration",
+        "unit": "s",
+        "fee_cny_per_unit_720p_no_video": 0.15,
+        "download": "成功即保存结果。下载临时地址时不要附带模型 API 的鉴权头。"
+      },
+      "shots": [
+        {
+          "shot": "A01",
+          "first_frame_note": "车头朝左，列车停在画面右侧，唯一的车头灯熄灭。",
+          "body": {
+            "model": "wan2.6-i2v-flash",
+            "input": {
+              "prompt": "灰港雨夜，固定机位，单个连续镜头。0–1 秒，站台上一列列车静止，雨水沿前窗流下。1–2 秒，车头唯一的灯从熄灭到亮起。2–5 秒，灯保持常亮，地面出现倒影。列车和机位全程静止，画面中只有一列车。无字幕、文字或界面。",
+              "img_url": "https://example.invalid/approved/A01.jpg"
+            },
+            "parameters": {
+              "resolution": "720P",
+              "duration": 5,
+              "audio": false,
+              "prompt_extend": false
+            }
+          }
+        },
+        {
+          "shot": "A02",
+          "first_frame_note": "右手食指停在按钮正上方，电台指示灯熄灭。镜头只包含手甲和电台。",
+          "body": {
+            "model": "wan2.6-i2v-flash",
+            "input": {
+              "prompt": "固定近景，单个连续镜头。0–1 秒，一只戴暗红手甲的右手食指悬停在电台按钮上方。1–2 秒，食指压下按钮。2–3 秒，按钮已被按住，旁边原本熄灭的指示灯才变绿。3–5 秒，保持按住状态，绿灯常亮。手指数量和按键位置保持稳定，无其他手、字幕或界面。",
+              "img_url": "https://example.invalid/approved/A02.jpg"
+            },
+            "parameters": {
+              "resolution": "720P",
+              "duration": 5,
+              "audio": false,
+              "prompt_extend": false
+            }
+          }
+        },
+        {
+          "shot": "A03",
+          "first_frame_note": "书包在座面左半边，遮住票的大部分，右侧露出一小角纸边。拉带延伸至左边画外。",
+          "body": {
+            "model": "wan2.6-i2v-flash",
+            "input": {
+              "prompt": "列车暖色车厢，固定近景，单个连续镜头。0–1 秒，暗蓝色书包压在靠窗座位上，露出一点米白色纸边。1–3 秒，书包被拉带向画面左侧平稳拉出，座面上露出一张空白米白色纸票。3–5 秒，单张票在原位静止。保持座椅纹理和窗户位置，不出现人物、数字或文字。",
+              "img_url": "https://example.invalid/approved/A03.jpg"
+            },
+            "parameters": {
+              "resolution": "720P",
+              "duration": 5,
+              "audio": false,
+              "prompt_extend": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Seedance 2.5",
+      "route": "POST https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks\nContent-Type: application/json\nAuthorization: Bearer <ARK_API_KEY>",
+      "poll": {
+        "method": "GET",
+        "auth": "Bearer <ARK_API_KEY>",
+        "task_id_path": "id",
+        "query_url": "https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks/{task_id}",
+        "status_path": "status",
+        "waiting": [
+          "queued",
+          "running"
+        ],
+        "success": "succeeded",
+        "otherwise": "停止自动处理，保留错误信息，核对原任务，不重复创建。",
+        "result_url_path": "content.video_url",
+        "billed_quantity": "usage.completion_tokens",
+        "unit": "token",
+        "fee_cny_per_unit_720p_no_video": 7e-05,
+        "download": "成功即保存结果。下载临时地址时不要附带模型 API 的鉴权头。"
+      },
+      "shots": [
+        {
+          "shot": "A01",
+          "first_frame_note": "车头朝左，列车停在画面右侧，唯一的车头灯熄灭。",
+          "body": {
+            "model": "doubao-seedance-2-5-260628",
+            "content": [
+              {
+                "type": "text",
+                "text": "灰港雨夜，固定机位，单个连续镜头。0–1 秒，站台上一列列车静止，雨水沿前窗流下。1–2 秒，车头唯一的灯从熄灭到亮起。2–5 秒，灯保持常亮，地面出现倒影。列车和机位全程静止，画面中只有一列车。无字幕、文字或界面。"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://example.invalid/approved/A01.jpg"
+                },
+                "role": "first_frame"
+              }
+            ],
+            "resolution": "720p",
+            "ratio": "adaptive",
+            "duration": 5,
+            "generate_audio": false,
+            "return_last_frame": true,
+            "watermark": true
+          }
+        },
+        {
+          "shot": "A02",
+          "first_frame_note": "右手食指停在按钮正上方，电台指示灯熄灭。镜头只包含手甲和电台。",
+          "body": {
+            "model": "doubao-seedance-2-5-260628",
+            "content": [
+              {
+                "type": "text",
+                "text": "固定近景，单个连续镜头。0–1 秒，一只戴暗红手甲的右手食指悬停在电台按钮上方。1–2 秒，食指压下按钮。2–3 秒，按钮已被按住，旁边原本熄灭的指示灯才变绿。3–5 秒，保持按住状态，绿灯常亮。手指数量和按键位置保持稳定，无其他手、字幕或界面。"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://example.invalid/approved/A02.jpg"
+                },
+                "role": "first_frame"
+              }
+            ],
+            "resolution": "720p",
+            "ratio": "adaptive",
+            "duration": 5,
+            "generate_audio": false,
+            "return_last_frame": true,
+            "watermark": true
+          }
+        },
+        {
+          "shot": "A03",
+          "first_frame_note": "书包在座面左半边，遮住票的大部分，右侧露出一小角纸边。拉带延伸至左边画外。",
+          "body": {
+            "model": "doubao-seedance-2-5-260628",
+            "content": [
+              {
+                "type": "text",
+                "text": "列车暖色车厢，固定近景，单个连续镜头。0–1 秒，暗蓝色书包压在靠窗座位上，露出一点米白色纸边。1–3 秒，书包被拉带向画面左侧平稳拉出，座面上露出一张空白米白色纸票。3–5 秒，单张票在原位静止。保持座椅纹理和窗户位置，不出现人物、数字或文字。"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://example.invalid/approved/A03.jpg"
+                },
+                "role": "first_frame"
+              }
+            ],
+            "resolution": "720p",
+            "ratio": "adaptive",
+            "duration": 5,
+            "generate_audio": false,
+            "return_last_frame": true,
+            "watermark": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "Seedance 2.0 Mini",
+      "route": "POST https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks\nContent-Type: application/json\nAuthorization: Bearer <ARK_API_KEY>",
+      "poll": {
+        "method": "GET",
+        "auth": "Bearer <ARK_API_KEY>",
+        "task_id_path": "id",
+        "query_url": "https://ark.cn-beijing.volces.com/api/v3/contents/generations/tasks/{task_id}",
+        "status_path": "status",
+        "waiting": [
+          "queued",
+          "running"
+        ],
+        "success": "succeeded",
+        "otherwise": "停止自动处理，保留错误信息，核对原任务，不重复创建。",
+        "result_url_path": "content.video_url",
+        "billed_quantity": "usage.completion_tokens",
+        "unit": "token",
+        "fee_cny_per_unit_720p_no_video": 2.3e-05,
+        "download": "成功即保存结果。下载临时地址时不要附带模型 API 的鉴权头。"
+      },
+      "shots": [
+        {
+          "shot": "A01",
+          "first_frame_note": "车头朝左，列车停在画面右侧，唯一的车头灯熄灭。",
+          "body": {
+            "model": "doubao-seedance-2-0-mini-260615",
+            "content": [
+              {
+                "type": "text",
+                "text": "灰港雨夜，固定机位，单个连续镜头。0–1 秒，站台上一列列车静止，雨水沿前窗流下。1–2 秒，车头唯一的灯从熄灭到亮起。2–5 秒，灯保持常亮，地面出现倒影。列车和机位全程静止，画面中只有一列车。无字幕、文字或界面。"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://example.invalid/approved/A01.jpg"
+                },
+                "role": "first_frame"
+              }
+            ],
+            "resolution": "720p",
+            "ratio": "adaptive",
+            "duration": 5,
+            "generate_audio": false,
+            "return_last_frame": true,
+            "watermark": true
+          }
+        },
+        {
+          "shot": "A02",
+          "first_frame_note": "右手食指停在按钮正上方，电台指示灯熄灭。镜头只包含手甲和电台。",
+          "body": {
+            "model": "doubao-seedance-2-0-mini-260615",
+            "content": [
+              {
+                "type": "text",
+                "text": "固定近景，单个连续镜头。0–1 秒，一只戴暗红手甲的右手食指悬停在电台按钮上方。1–2 秒，食指压下按钮。2–3 秒，按钮已被按住，旁边原本熄灭的指示灯才变绿。3–5 秒，保持按住状态，绿灯常亮。手指数量和按键位置保持稳定，无其他手、字幕或界面。"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://example.invalid/approved/A02.jpg"
+                },
+                "role": "first_frame"
+              }
+            ],
+            "resolution": "720p",
+            "ratio": "adaptive",
+            "duration": 5,
+            "generate_audio": false,
+            "return_last_frame": true,
+            "watermark": true
+          }
+        },
+        {
+          "shot": "A03",
+          "first_frame_note": "书包在座面左半边，遮住票的大部分，右侧露出一小角纸边。拉带延伸至左边画外。",
+          "body": {
+            "model": "doubao-seedance-2-0-mini-260615",
+            "content": [
+              {
+                "type": "text",
+                "text": "列车暖色车厢，固定近景，单个连续镜头。0–1 秒，暗蓝色书包压在靠窗座位上，露出一点米白色纸边。1–3 秒，书包被拉带向画面左侧平稳拉出，座面上露出一张空白米白色纸票。3–5 秒，单张票在原位静止。保持座椅纹理和窗户位置，不出现人物、数字或文字。"
+              },
+              {
+                "type": "image_url",
+                "image_url": {
+                  "url": "https://example.invalid/approved/A03.jpg"
+                },
+                "role": "first_frame"
+              }
+            ],
+            "resolution": "720p",
+            "ratio": "adaptive",
+            "duration": 5,
+            "generate_audio": false,
+            "return_last_frame": true,
+            "watermark": true
+          }
+        }
+      ]
+    }
+  ]
+}
