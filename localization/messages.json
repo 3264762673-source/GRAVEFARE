@@ -9468,6 +9468,90 @@
         "en": "Look. The sun's coming in through your window."
       }
     },
+    "visor.squad": {
+      "translations": {
+        "zh": "小队通讯",
+        "en": "SQUAD COMMS"
+      }
+    },
+    "visor.try": {
+      "translations": {
+        "zh": "尝试连接中",
+        "en": "CONNECTING"
+      }
+    },
+    "visor.fail": {
+      "translations": {
+        "zh": "连接失败",
+        "en": "LINK FAILED"
+      }
+    },
+    "visor.unknown": {
+      "translations": {
+        "zh": "陌生信号",
+        "en": "UNKNOWN SIGNAL"
+      }
+    },
+    "visor.incoming": {
+      "translations": {
+        "zh": "正在呼入",
+        "en": "INCOMING"
+      }
+    },
+    "visor.patch": {
+      "translations": {
+        "zh": "正在接入",
+        "en": "OPENING CHANNEL"
+      }
+    },
+    "visor.line": {
+      "translations": {
+        "zh": "灰线末班车",
+        "en": "GREY LINE"
+      }
+    },
+    "visor.driver": {
+      "translations": {
+        "zh": "娜塔莉 · 司机",
+        "en": "NAT SHAW  /  DRIVER"
+      }
+    },
+    "visor.command": {
+      "translations": {
+        "zh": "指挥部",
+        "en": "COMMAND"
+      }
+    },
+    "visor.depot": {
+      "translations": {
+        "zh": "默瑟补给站",
+        "en": "MERCER DEPOT"
+      }
+    },
+    "visor.tx": {
+      "translations": {
+        "zh": "正在发话",
+        "en": "TRANSMITTING"
+      }
+    },
+    "visor.rx": {
+      "translations": {
+        "zh": "等待回应",
+        "en": "LISTENING"
+      }
+    },
+    "visor.listen": {
+      "translations": {
+        "zh": "无应答",
+        "en": "NO RESPONSE"
+      }
+    },
+    "visor.open": {
+      "translations": {
+        "zh": "已接通",
+        "en": "CONNECTED"
+      }
+    },
     "field.kia": {
       "translations": {
         "zh": "阵亡",

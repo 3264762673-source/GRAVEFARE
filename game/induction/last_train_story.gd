@@ -20,6 +20,7 @@ class Beat:
 		line = subtitle
 		stream = english
 
+const FINN_DELAY := 4.30
 const LABELS: Dictionary[StringName, String] = {
 	&"driver": "NAT SHAW / DRIVER",
 	&"seven": "SEVEN / JACK WARD",
@@ -77,9 +78,9 @@ var sequences: Dictionary[int, Array] = {
 		Beat.new("contact", 3.0, &"combat", &"finn", &"gate", "Seven! On your left!", preload("res://audio/rail_english/prologue/contact.wav")),
 		Beat.new("command", 4.0, &"combat", &"command", &"radio", "Seventh, hold ten more minutes. Convoy's still moving.", preload("res://audio/rail_english/prologue/command.wav")),
 		Beat.new("hit", 6.8, &"combat", &"seven", &"flood", "Copy. We can hold.", preload("res://audio/rail_english/prologue/hit.wav")),
-		Beat.new("vitals", 5.4, &"visor", &"seven", &"", "Finn? Come in, Finn.", preload("res://audio/rail_english/prologue/vitals.wav")),
-		Beat.new("link", 2.8, &"visor", &"seven", &"radio", "South Bank. Six dead. Requesting pickup.", preload("res://audio/rail_english/prologue/link.wav")),
-		Beat.new("lost", 2.1, &"visor", &"seven", &"", "Mercer Depot, do you copy?", preload("res://audio/rail_english/prologue/lost.wav")),
+		Beat.new("vitals", 15.6, &"visor", &"seven", &"", "Finn? Come in, Finn.", preload("res://audio/rail_english/prologue/vitals.wav")),
+		Beat.new("link", 7.6, &"visor", &"seven", &"", "South Bank. Six dead. Requesting pickup.", preload("res://audio/rail_english/prologue/link.wav")),
+		Beat.new("lost", 7.1, &"visor", &"seven", &"", "Mercer Depot, do you copy?", preload("res://audio/rail_english/prologue/lost.wav")),
 		Beat.new("call", 3.2, &"original", &"driver", &"radio", "Grey Line calling South Bank. This is Natalie Shaw.", preload("res://audio/rail_english/prologue/call.wav")),
 		Beat.new("flood", 3.8, &"train", &"driver", &"", "We got a freight train running. Forty-seven of us aboard.", preload("res://audio/rail_english/prologue/flood.wav")),
 		Beat.new("knockback", 4.9, &"radio", &"child", &"knock", "Still alive? If you can't talk, tap twice.", preload("res://audio/rail_english/prologue/knockback.wav")),

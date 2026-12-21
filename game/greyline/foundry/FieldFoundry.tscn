@@ -30,10 +30,29 @@
 [ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/PressureTrimUpper.tscn" id="upper_trim"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/PressureTrimLower.tscn" id="lower_trim"]
 
+[sub_resource type="Environment" id="FoundryLight"]
+background_mode = 1
+background_color = Color(0.02, 0.016, 0.016, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.29, 0.225, 0.21, 1)
+ambient_light_energy = 0.75
+tonemap_mode = 2
+tonemap_exposure = 1.07
+glow_enabled = true
+glow_intensity = 0.6
+glow_bloom = 0.035
+glow_hdr_threshold = 1.08
+fog_enabled = true
+fog_light_color = Color(0.16, 0.1, 0.08, 1)
+fog_density = 0.009
+
 [node name="FieldFoundry" instance=ExtResource("1_map")]
 level_id = &"field_foundry"
 chapter = 2
 chapter_theme = ExtResource("greyline_theme")
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = SubResource("FoundryLight")
 
 [node name="RailCatS" parent="Generated/Navigation/Structure/M_v2_iron_crimson" index="3" groups=["field_foreground", "scene_surface"]]
 metadata/landing_margin = 0.65

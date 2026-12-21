@@ -6,8 +6,9 @@ const Ink = preload("res://game/hud/visor/visor_ink.gd")
 const COLD := Color("9be7f7")
 const KEY := Color("07101b")
 const STEP := 13.0
+@export var cinematic: bool = false
 @onready var _hud: Control = $".."
-@onready var _notice: Control = _hud.get_node(^"../Hud").notice_card
+@onready var _notice: Control = null if cinematic else _hud.get_node(^"../Hud").notice_card
 @onready var _glass: Control = $Canopy
 var _pitch := 0.0
 var _bearing := 0
@@ -18,6 +19,23 @@ var _activity := -1.0
 var _view := Vector2.ZERO
 var _inset := Vector4.ZERO
 var _compact := false
+
+
+# The film camera owns the view. Never sample the hidden gameplay actor.
+func film_frame(lens: Camera3D, frame: Rect2, at: float) -> void:
+	var k := frame.size.y / 720.0
+	var span := frame.size / k
+	if span != size or position != frame.position or scale.x != k:
+		position = frame.position
+		size = span
+		scale = Vector2.ONE*k
+		$Hull.film_place(span)
+		_glass.queue_redraw()
+	_pitch = rad_to_deg(lens.global_rotation.x)
+	_bearing = posmod(roundi(-rad_to_deg(lens.global_rotation.y)),360)
+	_glass.material.set_shader_parameter(&"activity",0.0)
+	$Hull.film_damage(at)
+	queue_redraw()
 
 
 func sample(player: FpsPlayer, touch: bool, safe: Vector4) -> void:
@@ -75,12 +93,13 @@ func _draw() -> void:
 		draw_line(origin + Vector2(11 * dir, 0), origin + Vector2(31 * dir, 0), Color(COLD, 0.73), 2.0, true)
 	if not _dark and size.x > 980.0:
 		_heading()
-	_boost()
+	if not cinematic:
+		_boost()
 
 
 func _heading() -> void:
 	var at := Vector2(maxf(178.0, _inset.x + 127.0), _inset.y + 64.0)
-	if at.x + 104.0 > _hud._objective_zone.position.x - 18.0:
+	if not cinematic and at.x + 104.0 > _hud._objective_zone.position.x - 18.0:
 		return
 	# No invented status strings. The scale is the actual world heading.
 	for i in range(-6, 7):

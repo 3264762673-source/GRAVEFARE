@@ -50,11 +50,12 @@ func _play() -> void:
 	u.check(beach.get_node("Port/Station").global_position.z < beach.global_position.z, "station inland")
 	film._sample_timeline(6.6, false)
 	u.check(lens.global_basis.z.dot(beach.global_basis.z) > 0.7, "fire out to sea")
-	film._sample_timeline(39.1, false)
+	film._sample_timeline(59.1, false)
 	u.check(lens.global_basis.z.dot(beach.global_basis.z) < -0.85, "turn inland")
 	film._sample_timeline(0.8, false)
 	var rank: Node3D = film._battle._casts[42]
 	var mark := rank.transform
+	_check_squad(film, u)
 	film._sample_timeline(18.3, false)
 	u.check(not rank.visible and not film._battle._plume.visible, "quiet after strike")
 	for ally: String in ["Finn", "Bell", "Hayes", "Mason", "Price", "Reed"]:
@@ -67,10 +68,101 @@ func _play() -> void:
 	film._sample_timeline(film._duration - 0.001, false)
 	u.check(lens.global_transform.is_equal_approx(game.player.camera.global_transform), "camera handoff")
 	u.check(lens.environment == film._film_environment, "restore environment")
+	u.check(beach._shells.size() == 4, "species material bank")
+	var comms: AudioStreamPlayer = beach.get_node("Comms")
+	var cockpit: Control = film.get_node("HudLayer/Film/Visor/FlightInstruments")
+	u.check(not cockpit.visible and comms.bus == &"Voice", "cinematic glass releases at handoff")
+	film._sample_timeline(11.91,false)
+	u.check(cockpit.visible and cockpit.cinematic, "helmet instruments on impact")
+	for ally in ["Finn","Hayes"]:
+		u.check(beach.get_node(ally).basis.y.y > .93, "standing on impact " + ally)
+	film._sample_timeline(13.2,false)
+	u.check(not cockpit.visible, "instruments black out")
+	film._sample_timeline(15.15,false)
+	u.check(cockpit.visible and cockpit.get_node("Hull")._alarm, "visor restarts in critical state")
+	u.check(beach.FAILURES.size() == 6 and beach.FAILURES[5] < 29.4, "all six calls before report")
+	var opening: AudioStreamPlayer = game.level.get_node("FieldScore")
+	u.check(absf(opening.stream.get_length()-film._duration)<.015, "opening score follows the longer wait")
+	var sequence: Array = film._story.sequences[0]
+	var finn_end: float = beach.WAKE + film._story.FINN_DELAY + sequence[3].stream.get_length()
+	u.check(beach.FAILURES[5] - finn_end >= 5., "leave time for Finn to answer")
+	u.check(beach.FAILURES.max()==beach.FAILURES[5] and beach.FAILURES[2]<beach.FAILURES[0], "asynchronous loss with Finn last")
+	var visor: Control = cockpit.get_parent()
+	u.check(beach.FAILURES.slice(0,5).max()+4.0 < beach.FAILURES[5], "Finn searches alone for four seconds")
+	u.check(visor.SQUAD_OFF > visor.IDENTIFY and visor.INCOMING > beach.FAILURES[5]+3., "squad remains through incoming call")
+	var report: float = beach.WAKE + sequence[3].duration
+	u.check(report-beach.FAILURES[5] >= 4., "hold after the last disconnect")
+	u.check(visor.INCOMING-(report+sequence[4].duration+.11+sequence[5].stream.get_length()) >= 3.5, "wait in vain for the depot")
+	var start := report
+	for i in 2:
+		var row: Array = beach.PTT[i]
+		var line_end: float = start+.11+sequence[4+i].stream.get_length()
+		u.check(start+.11-row[0] >= .70 and row[1]-line_end >= .45, "hold key around speech %d" % i)
+		u.check(row[2]-row[1] >= .75 and sequence[4+i].cue == &"", "listen before timeout %d" % i)
+		start += sequence[4+i].duration
+	for wait_time: float in [16.4,23.5,25.7,28.9,41.5,43.5]:
+		film._sample_timeline(wait_time,false)
+		u.check(is_zero_approx(film._caption.modulate.a), "clear subtitles in silence at %.1f" % wait_time)
+	var sea: AudioStreamPlayer = beach.get_node("ShoreAir")
+	var calls: AudioStreamPlayer = beach.get_node("PackCalls")
+	u.check(sea.bus == &"Ambience" and calls.bus == &"Enemies", "independent shore routes")
+	u.check(sea.stream.get_length() > 59.7 and calls.stream.get_length() < 12.2, "bed and contact window")
+	beach.stop()
+	film._sample_timeline(0.2, false)
+	u.check(not sea.playing and not calls.playing, "silent frame")
+	film._sample_timeline(0.2, true)
+	u.check(sea.playing and calls.playing, "shore layers start together")
+	film._pause_cues(true)
+	u.check(sea.stream_paused and calls.stream_paused and comms.stream_paused, "pause all layers")
+	film._pause_cues(false)
+	u.check(not sea.stream_paused and not calls.stream_paused, "resume both layers")
+	film._sample_timeline(13.83, true)
+	u.check(not calls.playing and sea.playing, "pack silent after impact")
+	u.check(comms.playing, "receiver active at wake")
+	var credit: Label = film.get_node("HudLayer/Film/Caption/Index")
+	var line: Label = film.get_node("HudLayer/Film/Caption/Line")
+	film._sample_timeline(44.42,true)
+	var incoming := credit.text
+	var greeting := line.text
+	var rows: int = film._radio._history.size()
+	u.check(not film._radio._history.has(film._beat) and comms.playing, "caller withheld from log")
+	film._sample_timeline(46.18,true)
+	u.check(incoming != credit.text and greeting != line.text and not greeting.contains(line.text), "driver identified on second sentence")
+	u.check(not comms.playing and film._radio._history.size()==rows+1, "history opens after pickup")
+	film._sample_timeline(44.42,false)
+	u.check(credit.text==incoming and line.text==greeting, "seek restores unknown caller")
 	film._finish()
+	u.check(not sea.playing and not calls.playing and not comms.playing, "stop on exit")
 	game.open_main_menu()
 	await u.frames(3)
 	u.finish("SOUTH_BANK_RESULT")
+
+
+func _check_squad(film: Node, u: RefCounted) -> void:
+	var beach: Node3D = film._battle
+	var finn: Node3D = beach.get_node("Finn")
+	var rig: Skeleton3D = finn.get_node("Model/Armature/Skeleton3D")
+	var head := rig.find_bone(&"Head")
+	var armour := finn.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	var original := armour.mesh.surface_get_material(0) as StandardMaterial3D
+	var marked := armour.get_active_material(0) as StandardMaterial3D
+	u.check(marked != original and marked.detail_mask != null and marked.detail_enabled, "paint is masked")
+	u.check(marked.albedo_color == original.albedo_color and marked.albedo_texture == original.albedo_texture
+			and marked.emission_enabled == original.emission_enabled, "original armour preserved")
+	film._sample_timeline(6.48, false)
+	var first := finn.position
+	film._sample_timeline(7.86, false)
+	var standing := rig.get_bone_global_pose(head)
+	u.check(finn.position.distance_to(first) > 1.0, "Finn crosses the breach")
+	film._sample_timeline(8.44, false)
+	u.check(rig.get_bone_global_pose(head).origin.y < standing.origin.y-20.0, "Finn ducks before the last pivot")
+	for side in 2:
+		var wrist := rig.find_bone(&"RightHand" if side == 0 else &"LeftHand")
+		var grip: Node3D = beach.get_node("Rifle/Grip" if side == 0 else "Rifle/Support")
+		var gap := grip.global_position.distance_to(rig.to_global(rig.get_bone_global_pose(wrist).origin))
+		u.check(gap < 0.005, "wrist stays on rifle " + str(side))
+	film._sample_timeline(7.86, false)
+	u.check(standing.is_equal_approx(rig.get_bone_global_pose(head)), "head pose after reverse seek")
 
 
 func _preview(film: Node, u: RefCounted) -> void:

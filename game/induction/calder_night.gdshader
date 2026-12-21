@@ -23,10 +23,11 @@ void fragment(){
 	float moon=distance(d,normalize(vec3(.34,.355,-1.)));
 	float rim=exp(-moon*4.);
 	float cloud=smoothstep(.28,.69,n);
-	vec3 sky=mix(vec3(.015,.031,.073),vec3(.22,.40,.56),exp(-max(d.y,0.)*4.7));
+	vec3 sky=mix(vec3(.028,.062,.115),vec3(.31,.48,.62),exp(-max(d.y,0.)*4.7));
 	sky+=vec3(.25,.48,.7)*rim;
 	sky+=vec3(.66,.82,1.)*(1.-smoothstep(.042,.044,moon));
-	sky=mix(sky,vec3(.037,.057,.109)+rim*vec3(.084,.14,.19),cloud*.93);
+	sky=mix(sky,vec3(.055,.089,.147)+rim*vec3(.084,.14,.19),cloud*.93);
 	sky+=vec3(.9,.34,.11)*exp(-abs(d.y-.095)*10.)*(.14+.58*exp(-5.*abs(d.x+.54))+.58*exp(-5.*abs(d.x-.81)));
 	ALBEDO=sky;
+	EMISSION=vec3(.21,.38,.54)*exp(-moon*13.)*(1.-.84*cloud);
 }

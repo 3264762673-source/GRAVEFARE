@@ -20,6 +20,8 @@ var _map: Control
 
 func _ready() -> void:
 	resized.connect(queue_redraw)
+	if get_parent().cinematic:
+		return
 	CombatEvents.level_started.connect(_bind_map.unbind(2))
 	_bind_map()
 

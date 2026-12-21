@@ -3,12 +3,16 @@ extends Node3D
 ## The same clock drives foot travel, the rifle, impacts and the camera.
 const Limbs = preload("res://game/seven/performance/limb_pose.gd")
 const BURSTS: Array[float] = [0.46,0.63,0.79,1.12,1.28,1.44,1.6,2.48,2.64,2.8,3.12,3.28,3.44,
-	4.52,4.68,5.53,5.7,6.08,6.25,7.54,7.7,8.16,8.33,8.49,9.56,9.72,10.28,10.44,10.6,11.17,11.33]
+	4.52,4.68,5.53,5.7,6.08,6.25,7.54,7.7,8.16,8.33,8.49,9.56,9.72,10.28,10.44,10.6,11.17,11.33,11.65,11.81]
 @export var night: Environment
 const HELMET := 5.53
 const HIT := 11.91
 const WAKE := 13.8
-const DOWN := [9.56,4.35,6.82,3.12,5.54,8.54]
+# Finn and Hayes are still firing at the cut. They go silent behind the shutter.
+const DOWN := [12.93,4.35,13.02,3.12,5.54,8.54]
+# Physical press, release, timeout. The receiver and film mix share these edges.
+const PTT := [[28.74,34.46,35.26],[36.37,40.52,41.40]]
+const FAILURES := [18.88,20.14,18.05,20.86,19.73,25.32]
 const IMPACTS := [1.65,3.49,4.35,6.82,8.54,9.56,10.65]
 # At 0.95 s the right blade crosses the visor on this rig.
 const SWEEP := HIT - 0.95
@@ -21,7 +25,7 @@ var _events := 0
 var _breathing := false
 var _steps := 0
 var _sparks: Array[MeshInstance3D] = []
-const BOOTS := [39.18,39.54,39.87,40.22,40.56,40.9,41.27,41.66,42.07,42.54,43.08]
+const BOOTS := [59.18, 59.54, 59.87, 60.22, 60.56, 60.9, 61.27, 61.66, 62.07, 62.54, 63.08]
 @onready var _shots: AudioStreamPlayer = $Shots
 @onready var _crash: AudioStreamPlayer = $Crash
 var _poses: Array[AnimationPlayer] = []
@@ -62,11 +66,53 @@ func crane(t: float) -> Transform3D:
 	return Transform3D(Basis.looking_at(aim-eye,Vector3.UP),eye)
 
 
+# One shared finish per species. Keep the imported rig and gameplay skins untouched.
+const SHELL_MAPS := [
+	preload("res://game/induction/creatures/xeno_shell.res"),
+	preload("res://game/induction/creatures/brute_shell.res"),
+	preload("res://game/induction/creatures/spitter_shell.res"),
+	preload("res://game/induction/creatures/bloater_shell.res")
+]
+const ORGAN := [Vector3(2.9,.38,.06),Vector3(3.4,.58,.09),Vector3(.48,1.12,.085),Vector3(.92,.16,.018)]
+var _shells: Dictionary = {}
+var _shell_meshes: Dictionary = {}
+var _cold_shell: ShaderMaterial
+var _shore_time := -1.0
+@onready var _shore_layers: Array[AudioStreamPlayer] = [$PackCalls, $ShoreAir, $Comms]
+
+
+func _fit_carapace(actor: Node3D) -> void:
+	var kind := -1
+	var model := actor.scene_file_path
+	for scene: PackedScene in [Pack, Heavy, Spit, Sac]:
+		if scene.resource_path == model:
+			kind = [Pack, Heavy, Spit, Sac].find(scene)
+			break
+	if kind < 0:
+		return
+	var piece := actor.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	if not _shells.has(kind):
+		var stock := piece.get_active_material(0) as StandardMaterial3D
+		var skin := ShaderMaterial.new()
+		skin.shader = preload("res://game/induction/creatures/tidal_shell.gdshader")
+		skin.set_shader_parameter(&"hide_map",stock.albedo_texture)
+		skin.set_shader_parameter(&"relief",SHELL_MAPS[kind])
+		skin.set_shader_parameter(&"organ",ORGAN[kind])
+		_shells[kind] = skin
+	piece.set_surface_override_material(0,_shells[kind])
+	if kind == 0:
+		_shell_meshes[actor] = piece
+		if _cold_shell == null:
+			_cold_shell = _shells[kind].duplicate()
+			_cold_shell.set_shader_parameter(&"charge",0.0)
+
+
 func _ready() -> void:
 	_build_wings()
 	_stance.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_stance.play(&"stance")
-	_hands = [Limbs.Chain.new(_rig,&"RightHand"),Limbs.Chain.new(_rig,&"LeftHand")]
+	_hands = [_rig, Limbs.Chain.new(_rig,&"RightHand"), Limbs.Chain.new(_rig,&"LeftHand"),
+		Limbs.Chain.new(_rig,&"RightFoot"), Limbs.Chain.new(_rig,&"LeftFoot")]
 	_smoke.shader = preload("res://game/induction/surf_blast.gdshader")
 	var quad := QuadMesh.new()
 	quad.material = _smoke
@@ -96,16 +142,20 @@ func _ready() -> void:
 		spark.hide()
 		_sparks.append(spark)
 	for body: Node3D in _casts:
+		_fit_carapace(body)
 		var pose: AnimationPlayer = body.get_node("AnimationPlayer")
 		pose.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		_poses.append(pose)
 	for slot: int in [0,5,6,9,10,11]:
+		_uniform(_casts[slot],_arms.size())
 		var rig: Skeleton3D = _casts[slot].get_node("Model/Armature/Skeleton3D")
 		_arms.append([rig, Limbs.Chain.new(rig, &"RightHand"), Limbs.Chain.new(rig, &"LeftHand"),
 			Limbs.Chain.new(rig, &"RightFoot"), Limbs.Chain.new(rig, &"LeftFoot")])
 
 
 func hold(on: bool) -> void:
+	for layer in _shore_layers:
+		layer.stream_paused = on
 	$Volley.stream_paused = on
 	$Counterfire.stream_paused = on
 	_shots.stream_paused = on
@@ -116,6 +166,9 @@ func hold(on: bool) -> void:
 
 
 func stop() -> void:
+	_shore_time = -1.0
+	for layer in _shore_layers:
+		layer.stop()
 	hide()
 	$Volley.stop()
 	$Counterfire.stop()
@@ -135,6 +188,11 @@ func stop() -> void:
 
 func _pose(slot: int, at: Vector3, clip: StringName, time: float, loop: bool = true) -> void:
 	var model := _casts[slot]
+	if _shell_meshes.has(model):
+		var piece: MeshInstance3D = _shell_meshes[model]
+		var finish: ShaderMaterial = _cold_shell if clip == &"hit_front" else _shells[0]
+		if piece.get_surface_override_material(0) != finish:
+			piece.set_surface_override_material(0,finish)
 	model.position = at
 	if slot not in [0,5,6,9,10,11]:
 		# Their authored forward is -Z. Face the lens, not the horizon.
@@ -206,6 +264,107 @@ func _swarm(t: float) -> Vector3:
 	return focus
 
 
+# A two-stride displacement into each actor's existing final mark.
+# Finn closes the gap alongside Hayes. Ward steps up at the shoulder cut.
+const MOVE_AT := [6.52, 0.41, 3.64, 0.02, 1.52, 2.75, 3.52]
+const APPROACH := [
+	Vector3(1.06,0,-0.75), Vector3(-1.26,0,0.49), Vector3(1.26,0,-1.10),
+	Vector3(0.62,0,1.15), Vector3(-0.85,0,-0.91), Vector3(-1.18,0,0.47), Vector3(0.14,0,0.53)
+]
+const DUCK_AT := [8.06, 2.28, 5.41, 1.52, 3.29, 4.18, 3.53]
+const DUCK_DEPTH := [0.46,0.46,0.33,0.25,0.44,0.39,0.26]
+const BAND_MASK := preload("res://game/induction/ShoulderBands.res")
+const BAND_COLORS := ["69c7dc","e5a04a","a6bf81","92a6c9","ce7256","d3c7a5"]
+var _band_materials: Array[StandardMaterial3D] = []
+var _wings_settled := false
+var _wing_poses: Array[AnimationPlayer] = []
+var _wing_chains: Array = []
+
+
+func _uniform(actor: Node3D, id: int) -> void:
+	var mesh := actor.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	if _band_materials.is_empty():
+		var original := mesh.get_active_material(0) as StandardMaterial3D
+		for tone: String in BAND_COLORS:
+			# Keep the stock armour and lighting. Only the two shoulder bands take paint.
+			var paint := Image.create(2, 2, false, Image.FORMAT_RGBA8)
+			paint.fill(Color(tone))
+			var marked := original.duplicate() as StandardMaterial3D
+			marked.detail_enabled = true
+			marked.detail_mask = BAND_MASK
+			marked.detail_albedo = ImageTexture.create_from_image(paint)
+			_band_materials.append(marked)
+	mesh.set_surface_override_material(0, _band_materials[id % _band_materials.size()])
+
+
+# Bring both grip sockets within arm reach before solving the wrists.
+func _fit_stock(gun: Node3D, parts: Array, weight: float = 1.0) -> void:
+	var rig: Skeleton3D = parts[0]
+	var offset := Vector3.ZERO
+	var relative := rig.global_transform.affine_inverse() * gun.global_transform
+	for hand in [1, 0]:
+		var arm: RefCounted = parts[hand+1]
+		var shoulder := rig.get_bone_global_pose(arm.top).origin
+		var elbow := rig.get_bone_global_pose(arm.hinge).origin
+		var wrist := rig.get_bone_global_pose(arm.end).origin
+		var reach := (elbow.distance_to(shoulder)+elbow.distance_to(wrist))*0.97
+		var socket: Node3D = gun.get_node("Grip" if hand == 0 else "Support")
+		var span := relative * socket.position + offset - shoulder
+		offset += span.limit_length(reach) - span
+	gun.global_position += rig.global_basis * offset * weight
+
+
+func _turn_bone(rig: Skeleton3D, key: StringName, angles: Vector3) -> void:
+	var id := rig.find_bone(key)
+	var frame := rig.get_bone_global_pose(id).basis.orthonormalized()
+	var local := frame.inverse() * Basis.from_euler(angles) * frame
+	rig.set_bone_pose_rotation(id,(rig.get_bone_pose_rotation(id) * local.get_rotation_quaternion()).normalized())
+
+
+# Solve from absolute film time so scrubbing and replay never integrate a step twice.
+func _advance(actor: Node3D, parts: Array, id: int, t: float, kick: float) -> float:
+	var rig: Skeleton3D = parts[0]
+	var phase := clampf((t-MOVE_AT[id])/(1.19+0.09*(id%3)),0.0,1.0)
+	var action := sin(PI*phase)
+	var slide: Vector3 = APPROACH[id]
+	var center := slide*(1.0-phase)
+	# A second, shorter displacement lets Finn pivot across the exposed flank.
+	var pivot := smoothstep(8.51,9.21,t) if id==0 else 0.0
+	var escape := Vector3(-0.58,0.0,0.18) if id==0 else Vector3.ZERO
+	center += escape*(1.0-pivot)
+	actor.position += center
+	var duck := smoothstep(DUCK_AT[id],DUCK_AT[id]+0.32,t)*(1.0-smoothstep(DUCK_AT[id]+0.77,DUCK_AT[id]+1.22,t))
+	var depth: float = DUCK_DEPTH[id]*duck + action*(0.153+0.046*cos(phase*TAU*4.0))
+	var sway := action*0.075*sin(phase*TAU*2.0)
+	depth += 0.08*sin(PI*pivot)
+	var offset := Vector3(sway,-depth,0.06*kick-0.04*duck)
+	var hips := rig.find_bone(&"Hips")
+	var feet: Array[Transform3D] = []
+	for leg in [parts[3],parts[4]]:
+		feet.append(rig.get_bone_global_pose(leg.end))
+	var to_bone := rig.global_basis.inverse()*global_basis
+	rig.set_bone_pose_position(hips,rig.get_bone_pose_position(hips)+to_bone*offset)
+	for side in 2:
+		var foot: Transform3D = feet[side]
+		var lead := (0 if slide.x<0.0 else 1)
+		var step := phase*4.0 - (0.0 if side==lead else 1.0)
+		var travel := 0.5*(smoothstep(0.,1.,step)+smoothstep(2.,3.,step))
+		var lift := sin(PI*clampf(step,0.,1.))+sin(PI*clampf(step-2.,0.,1.))
+		var pivot_step := clampf(pivot*2.0-side,0.0,1.0)
+		var stride := slide*(phase-travel)+escape*(pivot-smoothstep(0.,1.,pivot_step))
+		foot.origin += to_bone*(stride+Vector3.UP*(lift*0.145+sin(PI*pivot_step)*0.12))
+		parts[side+3].plant(rig,foot)
+	var look := smoothstep(0.08,0.48,t)*(1.0-smoothstep(1.09,1.58,t)) if id==0 else 0.0
+	var search := 0.17*sin(2.8*t+id*1.92)+0.21*action*sin(phase*TAU)
+	if id == 0:
+		search += 0.55*smoothstep(7.74,8.23,t)*(1.0-smoothstep(8.89,9.47,t))
+	if id < DOWN.size():
+		search *= 1.0-smoothstep(DOWN[id]-.25,DOWN[id],t)
+	_turn_bone(rig,&"Spine",Vector3(0.24*duck+0.12*action-0.085*kick,search+look*.32,sway+duck*.13))
+	_turn_bone(rig,&"Head",Vector3(-duck*.16,search*.65+look*.79,.04*kick))
+	return depth
+
+
 func _cover(i: int, t: float, target: Vector3, punch: float) -> void:
 	var slot: int = [0,5,6,9,10,11][i]
 	var start: Vector3 = [Vector3(1.35,0,-2.98),Vector3(-3.03,0,-4.13),Vector3(3.36,0,-3.95), Vector3(-2.3,0,-7.1), Vector3(2.75,0,-7.3), Vector3(-5.82,0,-5.65)][i]
@@ -214,19 +373,22 @@ func _cover(i: int, t: float, target: Vector3, punch: float) -> void:
 	fall += 0.025*sin(24.0*maxf(0.0,since-0.77))*exp(-8.0*maxf(0.0,since-0.77))
 	var drop := smoothstep(0.11,0.61,since)
 	var brace := smoothstep(-0.48,-0.08,since)
-	_pose(slot,start,&"stance",minf(t,DOWN[i])*0.36)
+	_pose(slot,start,&"stance",minf(t,DOWN[i])*(0.68+0.07*i)+i*0.31)
 	var marine := _casts[slot]
 	var yaw: float = [0.5,-0.44,0.57,0.32,-0.33,0.31][i]
 	var side := -1.0 if i in [0,2,4] else 1.0
 	marine.rotation = Vector3(1.48*fall-0.14*brace*(1.0-fall), yaw*(1.0-fall),side*(0.20*fall+(0.22+0.09*i)*sin(fall*PI)))
 	marine.position = start + Vector3(side*(0.18+0.065*i)*fall,-0.035*fall-0.12*sin(PI*fall),0.29*fall)
+	var depth := _advance(marine,_arms[i],i,minf(t,DOWN[i]),punch*(1.0-brace)) if since < 0.0 else 0.0
 	var gun := _guns[i]
-	var hand := marine.transform * Vector3(0.19,1.44+0.018*sin(minf(t,DOWN[i])*3.4)-0.19*brace,-0.46+0.065*punch)
+	var hand := marine.transform * Vector3(-0.16,1.49+0.018*sin(minf(t,DOWN[i])*3.4)-0.19*brace-depth,-0.79+0.083*punch)
 	var aim := Basis.looking_at(target-hand,Vector3.UP).rotated(marine.basis.x,0.075*punch)
 	var rest := start + Vector3(-0.74*side if i else -0.74,0.12,1.36)
 	var grip := hand.lerp(rest,drop) + Vector3.UP * (0.22*sin(PI*drop))
 	gun.transform = Transform3D(aim.slerp(Basis.from_euler(Vector3(0.0,1.02,1.5)),drop).scaled(Vector3.ONE*1.32),grip)
 	var rig: Skeleton3D = _arms[i][0]
+	if since < 0.22:
+		_fit_stock(gun,_arms[i],1.0-smoothstep(0.06,0.22,since))
 	# Fingers leave the stock first. The wrists land on the wet sand
 	# at different times, while the elbows stay outside the breastplate.
 	for arm in 2:
@@ -252,7 +414,7 @@ func _debris(t: float) -> void:
 	for i in IMPACTS.size():
 		if t >= IMPACTS[i]:
 			age = t-IMPACTS[i]
-			var slot: int = [2,3,5,6,7,0,8][i]
+			var slot: int = [2,3,5,7,7,8,8][i]
 			var origin := _casts[slot].position
 			base = Vector3(origin.x,1.14,origin.z+0.21)
 	for i in _sparks.size():
@@ -279,22 +441,25 @@ func footsteps(t: float) -> void:
 func _weapon(t: float, camera: Transform3D, age: float, target: Vector3, punch: float) -> void:
 	var gun: Node3D = $SevenGun
 	var drop := smoothstep(HIT-0.03,HIT+0.32,t)
-	var lift := smoothstep(36.8,38.75,t)*(1.0-smoothstep(38.81,39.64,t))
+	var lift := smoothstep(56.8,58.75,t)*(1.0-smoothstep(58.81,59.64,t))
 	gun.visible = drop < 1.0 or lift > 0.0
 	var at := camera * Vector3(0.18,-0.29-0.48*drop*(1.0-lift),-0.24+0.05*punch)
 	var aim := Basis.looking_at(target-at,Vector3.UP) if t < HIT else camera.basis
 	gun.transform = Transform3D(aim.rotated(camera.basis.x,punch*0.055),at)
 	_ward.visible = t < HELMET
 	if _ward.visible:
-		_stance.seek(fposmod(t*0.4,_stance.current_animation_length),true)
+		_stance.seek(fposmod(t*0.71,_stance.current_animation_length),true)
 		_ward.rotation.y = atan2(-target.x,-target.z)*0.76
 		_ward.rotation.x = -0.045+0.027*punch
-		at = _ward.transform * Vector3(0.2,1.46+0.018*sin(t*4.),-0.46+0.07*punch)
+		_ward.position = Vector3.ZERO
+		var depth := _advance(_ward,_hands,6,t,punch)
+		at = _ward.transform * Vector3(-0.16,1.49+0.018*sin(t*4.)-depth,-0.79+0.08*punch)
 		aim = Basis.looking_at(target-at,Vector3.UP).rotated(_ward.basis.x,punch*0.063)
 		gun.transform = Transform3D(aim.scaled(Vector3.ONE*1.32),at)
+		_fit_stock(gun,_hands)
 		for arm in 2:
 			var grip: Node3D = gun.get_node("Grip" if arm == 0 else "Support")
-			_hands[arm].solve(_rig,_rig.to_local(grip.global_position),Vector3(-32 if arm == 0 else 32,-29,-9),0.93)
+			_hands[arm+1].solve(_rig,_rig.to_local(grip.global_position),Vector3(-32 if arm == 0 else 32,-29,-9),0.93)
 	var mouth := to_local($SevenGun/Muzzle.global_position)
 	var hot := 1.0-smoothstep(0.014,0.079,age)
 	$Firelight.position = mouth
@@ -322,6 +487,9 @@ func sample(seconds: float, sound: bool, camera: Transform3D) -> void:
 			break
 		age = seconds-shot
 	var punch := smoothstep(0.0,0.036,age)*(1.0-smoothstep(0.036,0.15,age))
+	for species: int in _shells:
+		var pulse := .94 + .09*sin(seconds*5.3+species)
+		_shells[species].set_shader_parameter(&"charge",pulse*(1.-smoothstep(HIT,HIT+.75,seconds)))
 	var t := minf(seconds,HIT+0.9)
 	var flank := _swarm(t)
 	var lead := _rush(t,punch)
@@ -333,6 +501,15 @@ func sample(seconds: float, sound: bool, camera: Transform3D) -> void:
 	_debris(seconds)
 	if not sound:
 		return
+	# These stereo takes follow the shot, including the reverse shore camera.
+	# A jump into the middle never replays the start of the assault.
+	if _shore_time < 0.0 or seconds < _shore_time or seconds-_shore_time > 0.45:
+		for layer in _shore_layers:
+			if seconds < layer.stream.get_length():
+				layer.play(seconds)
+			else:
+				layer.stop()
+	_shore_time = seconds
 	while _events < IMPACTS.size() and seconds >= IMPACTS[_events]:
 		if seconds-IMPACTS[_events] < 0.11:
 			$Impact.play()
@@ -354,7 +531,7 @@ func sample(seconds: float, sound: bool, camera: Transform3D) -> void:
 # Five successive ranks close on six fields of fire. Dead attackers stay
 # on the sand. The last rank breaks through during the visor blackout.
 func _line(seconds: float, sound: bool) -> void:
-	var t := minf(seconds, HIT+0.9)
+	var t := minf(seconds, WAKE+0.35)
 	# Outlying packs fold inward through the gaps behind both wings.
 	for i in 40:
 		var id := 42+i
@@ -398,7 +575,9 @@ func _line(seconds: float, sound: bool) -> void:
 			var death := age - (0.57 if breach else 0.0)
 			if not alive and death >= 0.0:
 				var fall := smoothstep(0.0,0.51,death)
-				at += Vector3(0.5*sin(id),0.10,-0.7)*fall
+				# Let the wash cover the fallen outer ranks instead of leaving claws above the surf.
+				var sink := smoothstep(6.5,8.6,-z)*smoothstep(.32,1.72,death)
+				at += Vector3(0.5*sin(id),0.10,-0.7)*fall - Vector3.UP*sink*.93
 				_pose(id,at,&"hit_front",death,false)
 				bug.rotation.x = 1.55*fall
 				bug.rotation.z = sin(id*5.3)*fall
@@ -409,10 +588,14 @@ func _line(seconds: float, sound: bool) -> void:
 			if age >= 0.0:
 				pick = mini(rank+1,4)
 		var target := _casts[12+pick*6+lane].position + Vector3.UP*1.14
+		if lane == 0:
+			# Finn swings left to cover the opening before the Hunter lands.
+			var track := smoothstep(7.74,8.23,t)*(1.0-smoothstep(8.89,9.40,t))
+			target = target.lerp(_casts[1].position+Vector3.UP*1.45,track)
 		var period := 0.69 + 0.031*lane
 		var cycle := fposmod(t+lane*0.19,period)
 		var since := cycle - minf(2.0,floor(cycle/0.145))*0.145
-		var firing: bool = t < DOWN[lane]-0.26
+		var firing: bool = t < minf(DOWN[lane]-0.26,HIT+0.33)
 		var hot := 1.0-smoothstep(0.015,0.105,since) if firing else 0.0
 		_cover(lane,t,target,hot)
 		var muzzle := to_local(_guns[lane].get_node("Muzzle").global_position)
@@ -508,13 +691,11 @@ func _build_wings() -> void:
 		var player: AnimationPlayer = guard.get_node("AnimationPlayer")
 		player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 		player.play(&"stance")
-		player.seek(fposmod(i*.31,player.current_animation_length),true)
-		gun.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*1.32),Vector3(.19,1.44,-.46))
+		_uniform(guard,i+2)
+		_wing_poses.append(player)
 		var rig: Skeleton3D = guard.get_node("Model/Armature/Skeleton3D")
-		for arm in 2:
-			var socket: Node3D = gun.get_node("Grip" if arm == 0 else "Support")
-			var chain := Limbs.Chain.new(rig,&"RightHand" if arm == 0 else &"LeftHand")
-			chain.solve(rig,rig.to_local(socket.global_position),Vector3(-32 if arm == 0 else 32,-29,-9),.93)
+		_wing_chains.append([rig,Limbs.Chain.new(rig,&"RightHand"),Limbs.Chain.new(rig,&"LeftHand"),
+			Limbs.Chain.new(rig,&"RightFoot"),Limbs.Chain.new(rig,&"LeftFoot")])
 	for i in 5:
 		var bank := MeshInstance3D.new()
 		var mat := ShaderMaterial.new()
@@ -547,19 +728,34 @@ func _wings(t: float) -> void:
 	_spray.visible_instance_count = count
 	for mat in _fog:
 		mat.set_shader_parameter(&"clock",t)
+	if t >= WAKE and _wings_settled:
+		return
+	_wings_settled = t >= WAKE
 	for i in 14:
 		var side := 1.0 if i%2 else -1.0
 		var origin := Vector3(side*(7.5+1.13*i),0,-1.8-3.7*absf(cos(i*1.71)))
 		var end := 5.15+fmod(i*3.79,6.1)
 		var fall := smoothstep(end,end+0.86,t)
-		var age := fposmod(t+i*.231,.48+.04*(i%4))
+		var age := fposmod(minf(t,end)+i*.231,.48+.04*(i%4))
 		var live := t < end and age < .106
 		var guard := _guards[i]
 		var rifle := _rifles[i]
 		var target := origin+Vector3(sin(minf(t,end)*1.5+i)*3.2-side*2.,1.,-13.)
 		guard.rotation = Vector3(fall*1.51,-atan2(target.x-origin.x,13.),side*.32*fall)
 		guard.position = origin+Vector3(.31*side*fall,0,.43*fall)
-		rifle.transform = guard.transform*Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*1.32),Vector3(.19,1.44,-.46+.06*(1.-smoothstep(0.,.13,age))*(1.-fall)))
+		var pose := _wing_poses[i]
+		pose.seek(fposmod(i*.31+minf(t,end)*(.74+.09*(i%4)),pose.current_animation_length),true)
+		var kick := (1.-smoothstep(0.,.13,age))*(1.-fall)
+		var parts: Array = _wing_chains[i]
+		var role := 1+(i*3)%5
+		var action_time: float = t*DOWN[role]/end
+		var depth := _advance(guard,parts,role,action_time,kick) if t < end else 0.0
+		rifle.transform = guard.transform*Transform3D(Basis(Vector3.RIGHT,.08*kick).scaled(Vector3.ONE*1.32),Vector3(-.16,1.49-depth,-.79+.08*kick))
+		var rig: Skeleton3D = parts[0]
+		_fit_stock(rifle,parts)
+		for arm in 2:
+			var socket: Node3D = rifle.get_node("Grip" if arm == 0 else "Support")
+			parts[arm+1].solve(rig,rig.to_local(socket.global_position),Vector3(-32 if arm == 0 else 32,-29,-9),.93)
 		_wing_fire[i].visible = live
 		_wing_trace[i].visible = live
 		if live:

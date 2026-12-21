@@ -8,6 +8,9 @@
 [ext_resource type="AudioStream" path="res://audio/seven_impact/hammer_01.wav" id="6_fire"]
 [ext_resource type="AudioStream" path="res://audio/sfx/arsenal/blast_big_01.wav" id="7_sweep"]
 
+[ext_resource type="AudioStream" path="res://audio/last_train/shore_pack.ogg" id="shore_pack"]
+[ext_resource type="AudioStream" path="res://audio/last_train/shore_comms.ogg" id="shore_comms"]
+[ext_resource type="AudioStream" path="res://audio/last_train/shore_air.ogg" id="shore_air"]
 [ext_resource type="Script" path="res://game/induction/tideline.gd" id="shore"]
 [ext_resource type="AudioStream" path="res://audio/seven_impact/body.wav" id="body"]
 [ext_resource type="AudioStream" path="res://audio/last_train/seven_wake.wav" id="breath"]
@@ -35,13 +38,13 @@ material = SubResource("Dusk")
 
 [sub_resource type="Environment" id="Night"]
 ambient_light_source = 2
-ambient_light_color = Color(0.42,0.51,0.75,1)
-ambient_light_energy = 0.67
-tonemap_exposure = 1.26
+ambient_light_color = Color(0.54,0.65,0.83,1)
+ambient_light_energy = 0.83
+tonemap_exposure = 1.29
 glow_enabled = true
-glow_intensity = 0.72
+glow_intensity = 0.61
 glow_hdr_threshold = 1.06
-glow_bloom = 0.02
+glow_bloom = 0.012
 glow_blend_mode = 0
 
 [sub_resource type="StandardMaterial3D" id="Burn"]
@@ -104,7 +107,7 @@ omni_range = 3.7
 [node name="Fill" type="OmniLight3D" parent="."]
 position = Vector3(-3.7, 2.7, 1.4)
 light_color = Color(1, 0.48, 0.22, 1)
-light_energy = 3.0
+light_energy = 4.1
 omni_range = 10.5
 
 [node name="Shots" type="AudioStreamPlayer" parent="."]
@@ -182,7 +185,7 @@ pitch_scale = 0.78
 [node name="SurfLight" type="OmniLight3D" parent="."]
 position = Vector3(0, 4, -10)
 light_color = Color(0.63, 0.83, 1, 1)
-light_energy = 5.4
+light_energy = 4.7
 omni_range = 16.0
 
 [node name="BlastLight" type="OmniLight3D" parent="."]
@@ -205,7 +208,7 @@ mesh = SubResource("Dome")
 position = Vector3(5, 6.5, -9)
 rotation_degrees = Vector3(-30, 152, 0)
 light_color = Color(0.61, 0.81, 1, 1)
-light_energy = 13.0
+light_energy = 11.5
 shadow_enabled = true
 shadow_bias = 0.05
 shadow_normal_bias = 0.8
@@ -215,19 +218,19 @@ spot_angle = 47.0
 [node name="Beacon" type="OmniLight3D" parent="."]
 position = Vector3(6.27, 1.68, -3.97)
 light_color = Color(1, 0.36, 0.085, 1)
-light_energy = 2.7
+light_energy = 3.45
 omni_range = 4.8
 
 [node name="Breakers" type="OmniLight3D" parent="."]
 position = Vector3(-1, 4.5, -19)
 light_color = Color(0.54, 0.84, 1, 1)
-light_energy = 8.0
+light_energy = 8.8
 omni_range = 19.0
 
 [node name="Backline" type="OmniLight3D" parent="."]
 position = Vector3(2, 3.4, 2.9)
 light_color = Color(0.59, 0.72, 1, 1)
-light_energy = 3.0
+light_energy = 4.4
 omni_range = 8.0
 
 [node name="Access" parent="Port" instance=ExtResource("walk")]
@@ -258,17 +261,46 @@ script = ExtResource("coast")
 [node name="WestMarker" type="OmniLight3D" parent="."]
 position = Vector3(-6.27, 1.68, -3.97)
 light_color = Color(1, 0.43, 0.12, 1)
-light_energy = 2.7
+light_energy = 3.45
 omni_range = 4.8
 
 [node name="PortWash" type="OmniLight3D" parent="."]
 position = Vector3(-11, 4, 10)
 light_color = Color(0.56, 0.71, 0.96, 1)
-light_energy = 5.5
+light_energy = 7.2
 omni_range = 24.0
 
 [node name="QuayWash" type="OmniLight3D" parent="."]
 position = Vector3(14, 5, 11)
 light_color = Color(0.95, 0.55, 0.28, 1)
-light_energy = 5.0
+light_energy = 7.8
 omni_range = 24.0
+
+[node name="HarbourKey" type="SpotLight3D" parent="."]
+position = Vector3(-5.4, 7.2, 4.6)
+rotation_degrees = Vector3(-37, -23, 0)
+light_color = Color(1.0, 0.81, 0.63, 1)
+light_energy = 4.9
+spot_range = 25.0
+spot_angle = 49.0
+spot_angle_attenuation = 0.7
+shadow_enabled = true
+shadow_bias = 0.045
+shadow_normal_bias = 0.75
+
+
+[node name="Comms" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shore_comms")
+bus = &"Voice"
+playback_type = 1
+
+[node name="PackCalls" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shore_pack")
+bus = &"Enemies"
+volume_db = -1.5
+playback_type = 1
+
+[node name="ShoreAir" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("shore_air")
+bus = &"Ambience"
+playback_type = 1

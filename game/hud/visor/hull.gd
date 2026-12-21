@@ -23,6 +23,29 @@ var _radius := 0.0
 var _spacing := 60.0
 
 
+var _film := false
+var _film_plate := 1.0
+var _film_life := 1.0
+
+
+func film_place(span: Vector2) -> void:
+	_film = true
+	_spacing = 42.0
+	_radius = 194.0 / sin(SWEEP * 0.5)
+	_center = Vector2(_radius + 18.0, 208.0)
+	position = Vector2(20.0,span.y*.5-208.0)
+	size = Vector2(138.0,452.0)
+	queue_redraw()
+
+
+func film_damage(at: float) -> void:
+	# Visual-only gauges. No writes to the player's life, armour or inputs.
+	_film_plate = 1.0 - smoothstep(11.91,12.16,at)
+	_film_life = 1.0 - .76*smoothstep(11.94,12.38,at)
+	_alarm = _film_life < .3
+	queue_redraw()
+
+
 func place(insets: Vector4, touch: bool) -> void:
 	var space: Vector2 = _hud.size
 	var mid := space.y * 0.5
@@ -76,7 +99,7 @@ func outline(plate: bool, fraction: float) -> Vector2:
 
 func crest(plate: bool) -> Vector2:
 	# Use a common baseline below the longer rail, clear of a diagonal drag.
-	var baseline := outline(true, 0.0).y + (32.0 if _hud._field_touch else 22.0)
+	var baseline := outline(true, 0.0).y + (32.0 if not _film and _hud._field_touch else 22.0)
 	return Vector2(outline(plate, 0.0).x, baseline).round()
 
 
@@ -91,6 +114,19 @@ func _mask(y: float) -> float:
 func _draw() -> void:
 	if _radius < 1.0:
 		return
+	if _film:
+		for j in CELLS:
+			var lo := j / float(CELLS)
+			var hi := minf(_film_plate,(j+1) / float(CELLS))
+			if hi > lo+JOINT:
+				_arc(self,_center,_radius,lo,hi-JOINT,7.,SHIELD)
+		_arc(self,_center,_radius-_spacing,0.,_film_life,5.,Ink.ALERT if _alarm else LIFE)
+		var middle := _center - Vector2(_radius,0)
+		Ink.caption(self,Ink.FIGURES,"07",middle+Vector2(20,-23),24,LIFE,3)
+		var pulse := PackedVector2Array()
+		for p in [Vector2(-6,0),Vector2(7,0),Vector2(14,-7),Vector2(20,9),Vector2(26,-15),Vector2(31,0),Vector2(47,0)]:
+			pulse.append(middle+Vector2(0,24)+p)
+		draw_polyline(pulse,Ink.ALERT if _alarm else SHIELD,2.4,true)
 	for plate: bool in [true, false]:
 		var r := _radius if plate else _radius - _spacing
 		var width := 8.0 if plate else 5.0

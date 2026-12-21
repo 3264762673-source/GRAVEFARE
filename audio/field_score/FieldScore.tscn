@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://audio/field_score/field_score.gd" id="1_score"]
-[ext_resource type="AudioStream" path="res://audio/field_score/red_signal.ogg" id="2_intro"]
+[ext_resource type="AudioStream" path="res://audio/last_train/shore_score.ogg" id="2_intro"]
 [ext_resource type="AudioStream" path="res://audio/field_score/relay.wav" id="3_hold"]
 [ext_resource type="AudioStream" path="res://audio/field_score/forty_eight.ogg" id="4_outro"]
 

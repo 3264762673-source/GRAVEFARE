@@ -1,66 +1,178 @@
 extends Control
-## The visor is sampled in scene time. It has no input, no timer and does
-## not create a widget or an animation for each status line.
-
+## All transitions are sampled on the same clock as the shutter and radio.
+const Front = preload("res://game/induction/front_line.gd")
 const UiKit = preload("res://ui/ui_kit.gd")
-const ROSTER := ["REED", "PRICE", "MASON", "HAYES", "BELL", "WALSH", "WARD"]
+const HEADS = preload("res://game/induction/RelayHeads.res")
+const ROSTER := ["REED", "PRICE", "MASON", "HAYES", "BELL", "FINN WALSH"]
 const PAPER := Color("e0e9e7")
-const ALERT := Color("ff947c")
+const ALERT := Color("ff785f")
 const LINK := Color("8cf8cf")
 const BRASS := Color("ffd28c")
 const DARK := Color("031017db")
+const IDENTIFY := 45.7
+const SQUAD_ON := 16.82
+const SQUAD_OFF := 59.6
+const INCOMING := 43.66
 
 var _key := ""
 var _time := 0.0
-var _fraction := 0.0
 var _inset: Vector4
 @onready var _font: Font = UiKit.font("bold")
+@onready var _flight: Control = $FlightInstruments
 
 
-func sample(key: String, at: float, t: float, inset: Vector4) -> void:
+func sample(key: String, at: float, inset: Vector4, lens: Camera3D) -> void:
 	_key = key
 	_time = at
-	_fraction = t
 	_inset = inset
+	var edge := 43.0 * (1.0 - smoothstep(61.6,63.65,at))
+	var top := maxf(inset.y,edge)
+	var span := size - Vector2(inset.x+inset.z,top+maxf(inset.w,edge))
+	var power := smoothstep(Front.HELMET,5.74,at)*(1.-smoothstep(12.02,12.53,at))
+	power += smoothstep(14.36,15.18,at)*(1.-smoothstep(61.8,63.61,at))
+	_flight.visible = power > 0.0 and span.y > 1.0
+	if _flight.visible:
+		_flight.modulate.a = power
+		_flight.film_frame(lens,Rect2(Vector2(inset.x,top),span),at)
 	queue_redraw()
 
 
 func clear() -> void:
 	_key = ""
+	_flight.hide()
 	queue_redraw()
 
 
 func _draw() -> void:
 	if _key.is_empty():
 		return
-	if _time >= 11.91 and _time < 39.50:
+	if _time >= Front.HIT and _time < 59.5:
 		_fracture()
 	var area := size - Vector2(_inset.x + _inset.z, _inset.y + _inset.w)
-	var center := Vector2(_inset.x, _inset.y) + area * Vector2(0.5, 0.438)
-	var zoom := minf(1.25, minf(area.x / 820.0, area.y / 720.0))
-	draw_set_transform(center, 0.0, Vector2.ONE * zoom)
-	if _time < 13.8:
-		var fade := smoothstep(0.1, 0.45, _time) * (1.0 - smoothstep(3.5, 5.0, _time))
-		var place := i18n.text("field.front", "PORT CALDER   /   DAY 213   /   SOUTH BANK", {})
-		_line(place, Vector2(0, -144), BRASS, fade, 23)
+	var zoom := minf(area.x/1160.0,area.y/720.0)
+	if _time < Front.HELMET:
+		var center := Vector2(_inset.x, _inset.y) + area * Vector2(0.5, 0.438)
+		draw_set_transform(center,0.,Vector2.ONE*zoom)
+		var fade := smoothstep(0.1,0.45,_time)*(1.-smoothstep(3.5,5.,_time))
+		_line(i18n.text("field.front","PORT CALDER   /   DAY 213   /   SOUTH BANK",{}),Vector2(0,-144),BRASS,fade,23)
 		return
-	if _key == "vitals":
+	var anchor := Vector2(size.x-_inset.z-356*zoom,_inset.y+area.y*.23)
+	draw_set_transform(anchor,0.,Vector2.ONE*zoom)
+	if _time < 12.14:
+		var fade := smoothstep(8.45,8.81,_time)*(1.-smoothstep(11.94,12.14,_time))
+		if fade > 0.:
+			_head(3,0,0.,LINK,fade*.84)
+			_head(5,45,0.,LINK,fade*.84)
+	elif _time >= SQUAD_ON and _time < SQUAD_OFF:
+		# Keep the squad in place even while an outside channel is open.
+		var k := zoom*.91
+		anchor = Vector2(size.x-_inset.z-356*k,_inset.y+area.y*.20)
+		draw_set_transform(anchor,0.,Vector2.ONE*k)
 		_roster()
-	elif _key == "link" or _key == "lost":
-		var channel := i18n.text("field.link", "COMMAND  /  LINK FAILED", {}) if _key == "link" else i18n.text("field.depot", "MERCER DEPOT  /  NO SIGNAL", {})
-		_channel(channel, ALERT)
-	elif _key == "call":
-		_channel(i18n.text("field.incoming", "CIVIL EMERGENCY  /  INCOMING", {}), LINK)
-	elif _key == "knockback":
-		var seconds := _fraction * 4.9
-		if seconds > 3.64:
-			var fade := smoothstep(3.64, 3.82, seconds) * (1.0 - smoothstep(4.74, 4.90, seconds))
-			_line(i18n.text("field.reply", "ELLIE   Nat! He tapped twice!", {}), Vector2(0, -94), LINK, fade, 25)
-		for hit: float in [2.58, 3.59]:
-			var age := seconds - hit
-			if age >= 0.0 and age < 0.32:
-				var u := age / 0.32
-				draw_arc(Vector2.ZERO, 9.0 + u * 23.0, 0.0, TAU, 40, Color(LINK, 0.72 * (1.0 - u)), 2.0, true)
+		if (Front.PTT[0][0] <= _time and _time < 42.4) or _time >= INCOMING:
+			draw_set_transform(anchor+Vector2(0,363*k),0.,Vector2.ONE*k)
+			_channel()
+
+
+func _text(copy: String, x: float, y: float, px: int, ink: Color, width: float) -> void:
+	var fit := mini(px,floori(px*width/maxf(1.,_font.get_string_size(copy,HORIZONTAL_ALIGNMENT_LEFT,-1,px).x)))
+	draw_string(_font,Vector2(x,y),copy,HORIZONTAL_ALIGNMENT_LEFT,width,fit,ink)
+
+
+func _plate(y: float, height: float, ink: Color, fade: float) -> void:
+	draw_colored_polygon(PackedVector2Array([Vector2(0,y+9),Vector2(9,y),Vector2(292,y),
+			Vector2(292,y+height-9),Vector2(283,y+height),Vector2(0,y+height)]),Color(DARK,.86*fade))
+	draw_rect(Rect2(289,y,3,height-9),Color(ink,fade))
+	draw_rect(Rect2(10,y,282,1),Color(ink,.32*fade))
+
+
+func _head(i: int, y: float, focus: float, ink: Color, fade: float) -> void:
+	var side := 36.+14.*focus
+	_plate(y,side+6,ink,fade)
+	var box := Rect2(6,y+3,side,side)
+	draw_texture_rect_region(HEADS,box,Rect2(i*192,0,192,192),Color(PAPER,fade))
+	draw_rect(box,Color(ink,fade*.61),false,1.)
+	var x := side+17.
+	_text("%02d" % (i+1),x,y+27,15,Color(ink,fade),25)
+	_text(ROSTER[i],x+31,y+28,18,Color(PAPER,fade),151)
+	if focus > .5:
+		var failed := ink == ALERT
+		var label := i18n.text("visor.fail","LINK FAILED",{}) if failed else i18n.text("visor.try","CONNECTING",{})
+		_text(label,x,y+47,15,Color(ink,fade),145)
+		var c := Vector2(262,y+36)
+		if failed:
+			draw_rect(box,Color(DARK,.58*fade))
+			for sign_x in [-1.,1.]:
+				var axis := Vector2(sign_x*6,6)
+				draw_line(c-axis,c+axis,Color(ink,fade),2.2,true)
+		else:
+			var phase := _time*(4.8+.34*i)+i*1.6
+			draw_arc(c,8,phase,phase+4.4,24,Color(ink,fade),2.3,true)
+			draw_rect(Rect2(6,y+3+fposmod(_time*47+i*13,side),side,2),Color(ink,.54*fade))
+	else:
+		for j in 4:
+			draw_rect(Rect2(249+6*j,y+26-j*3,3,4+j*3),Color(ink,fade*.78))
+
+
+func _roster() -> void:
+	var fade := smoothstep(SQUAD_ON,17.31,_time)*(1.-smoothstep(SQUAD_OFF-.4,SQUAD_OFF,_time))
+	var header := ALERT if _time >= Front.FAILURES.back() else BRASS
+	_plate(-36,33,header,fade)
+	_text(i18n.text("visor.squad","SQUAD COMMS",{}),15,-13,18,Color(header,fade),220)
+	for i in ROSTER.size():
+		var age: float = _time-Front.FAILURES[i]
+		var ink := ALERT if age>=0. else BRASS
+		var level := 1.-.22*smoothstep(.36,.86,age)
+		_head(i,i*59.,1.,ink,fade*level)
+
+
+func _channel() -> void:
+	var call := _time >= INCOMING
+	var command: bool = _time < Front.PTT[1][0]
+	var edges: Array = Front.PTT[0 if command else 1]
+	var start: float = INCOMING if call else edges[0]
+	var end: float = SQUAD_OFF if call else Front.PTT[1][0] if command else 42.4
+	var fade := smoothstep(start,start+.09,_time)*(1.-smoothstep(end-.19,end,_time))
+	var failed: bool = _time >= edges[2]
+	var sending: bool = _time < edges[1]
+	var ink := ALERT if failed else LINK if sending else BRASS
+	var channel := i18n.text("visor.command","COMMAND",{}) if command else i18n.text("visor.depot","MERCER DEPOT",{})
+	var status := i18n.text("visor.listen","NO RESPONSE",{})
+	if sending:
+		status = i18n.text("visor.tx","TRANSMITTING",{})
+	elif not failed:
+		status = i18n.text("visor.rx","LISTENING",{})
+	if call:
+		ink = LINK if _time >= 44.16 else BRASS
+		channel = i18n.text("visor.unknown","UNKNOWN SIGNAL",{}) if _time < IDENTIFY else i18n.text("visor.line","GREY LINE",{})
+		if _time < 43.92:
+			status = i18n.text("visor.incoming","INCOMING",{})
+		elif _time < 44.16:
+			status = i18n.text("visor.patch","OPENING CHANNEL",{})
+		elif _time < IDENTIFY:
+			status = i18n.text("visor.open","CONNECTED",{})
+		else:
+			status = i18n.text("visor.driver","NAT SHAW  /  DRIVER",{})
+	_plate(0,94,ink,fade)
+	for r in [9.,16.,23.]:
+		for a in [0.,PI]:
+			draw_arc(Vector2(42,46),r,a-.8,a+.8,16,Color(ink,fade*.85),2.,true)
+	draw_circle(Vector2(42,46),3.5,Color(ink,fade))
+	_text(channel,81,28,20,Color(PAPER,fade),194)
+	_text(status,81,53,17,Color(ink,fade),194)
+	for i in 38:
+		var level := absf(sin(_time*10.8+i*.85)*cos(_time*4.4-i*.41))
+		var h := 1. if not sending and not call else 1.+level*9.
+		draw_rect(Rect2(81+i*5,73-h,3,h*2),Color(ink,.84*fade))
+	if _key == "knockback":
+		for hit: float in [53.68,54.69]:
+			var age := (_time-hit)/.32
+			if age>=0. and age<1.:
+				draw_arc(Vector2(42,46),20.+age*17.,0.,TAU,40,Color(LINK,.94*(1.-age)),2.,true)
+		if _time > 54.74:
+			var alpha := smoothstep(54.74,54.92,_time)*(1.-smoothstep(55.84,56.0,_time))
+			_plate(98.,44.,LINK,alpha)
+			_text(i18n.text("field.reply","ELLIE   Nat! He tapped twice!",{}),12,127,18,Color(LINK,alpha),266)
 
 
 func _line(copy: String, at: Vector2, tone: Color, fade: float, px: int) -> void:
@@ -69,50 +181,11 @@ func _line(copy: String, at: Vector2, tone: Color, fade: float, px: int) -> void
 	draw_string(_font, pos, copy, HORIZONTAL_ALIGNMENT_CENTER, 770, px, Color(tone, fade))
 
 
-func _roster() -> void:
-	var fade := smoothstep(0.29, 0.37, _fraction) * (1.0 - smoothstep(0.85, 0.97, _fraction))
-	var head := i18n.text("field.check", "SQUAD VITALS", {})
-	_line(head, Vector2(0, -135), BRASS, fade, 23)
-	var kia := i18n.text("field.kia", "KIA", {})
-	var alive := i18n.text("field.online", "ONLINE", {})
-	for i in ROSTER.size():
-		var on := i == 6
-		var reveal := smoothstep(0.33 + 0.052 * i, 0.39 + 0.052 * i, _fraction)
-		var y := -111.0 + 36.0 * i
-		var tint := LINK if on else ALERT
-		var alpha := fade * reveal
-		draw_rect(Rect2(-209, y - 4, 418, 33), Color(DARK, fade * 0.75))
-		draw_rect(Rect2(-209, y - 4, 3, 33), Color(tint, alpha))
-		draw_string(_font, Vector2(-192, y + 20), "%02d" % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, 40, 18, Color(BRASS, fade))
-		draw_string(_font, Vector2(-147, y + 20), ROSTER[i], HORIZONTAL_ALIGNMENT_LEFT, 128, 21, Color(PAPER, fade))
-		draw_string(_font, Vector2(74, y + 20), alive if on else kia, HORIZONTAL_ALIGNMENT_RIGHT, 115, 20, Color(tint, alpha))
-		if on:
-			var pulse := PackedVector2Array()
-			for x in 47:
-				var dt := fposmod(float(x) * 0.02 - _time * 1.18, 0.94)
-				var beat := -12.0 * maxf(0.0, 1.0 - absf(dt - 0.47) / 0.045)
-				beat += 6.0 * maxf(0.0, 1.0 - absf(dt - 0.52) / 0.06)
-				pulse.append(Vector2(-30 + x * 2, y + 12 + beat))
-			draw_polyline(pulse, Color(tint, alpha), 2.3, true)
-		else:
-			draw_line(Vector2(-30, y + 12), Vector2(62, y + 12), Color(tint, alpha * 0.63), 1.6)
-
-
-func _channel(copy: String, tint: Color) -> void:
-	var fade := smoothstep(0.0, 0.09, _fraction) * (1.0 - smoothstep(0.87, 1.0, _fraction))
-	_line(copy, Vector2(0, -82), tint, fade, 24)
-	for i in 33:
-		var wave := absf(sin(_time * 10.8 + i * 0.85) * cos(_time * 4.4 - i * 0.41))
-		var gain := 1.0 if _key == "call" else 1.0 - smoothstep(0.1, 0.35, _fraction)
-		var high := 1.0 + wave * 15.0 * gain
-		draw_rect(Rect2((i - 16) * 7 - 2, -43 - high, 4, 2 * high), Color(tint, fade * 0.8))
-
-
 func _fracture() -> void:
 	# The same corner stays chipped after the blink. No full-screen flash.
 	var age := _time - 11.91
 	var close := 1.0 - smoothstep(0.47,0.91,age)
-	var open := smoothstep(14.1,15.6,_time)*(1.0-smoothstep(37.0,39.5,_time))
+	var open := smoothstep(14.1,15.6,_time)*(1.0-smoothstep(57.0,59.5,_time))
 	var fade := clampf(close + 0.45*open,0.0,1.0)
 	var anchor := size * Vector2(0.982,0.28)
 	var scale_xy := size.y / 720.0

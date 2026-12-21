@@ -56,7 +56,7 @@ func _run() -> void:
 				var sample_rate := 44100 if order == 0 else 24000
 				_check(beat.stream.mix_rate == sample_rate and not beat.stream.stereo, key + " format")
 				_check(i18n.text(key, beat.line) == labels[locale], key + " caption")
-				var delay: float = 1.50 if beat.id == "vitals" else 0.11
+				var delay: float = Story.FINN_DELAY if beat.id == "vitals" else 0.11
 				# The South Bank mix reserves at least 130 ms before each cut.
 				var tail: float = 0.13 if order == 0 else 0.22
 				_check(beat.stream.get_length() + delay + tail < beat.duration, key + " tail")

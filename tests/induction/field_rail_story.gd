@@ -283,7 +283,7 @@ func _sample(film: Node, idx: int) -> void:
 		unique.append(key)
 		if line != null:
 			var sample_rate := 44100 if idx == 0 else 24000
-			var delay := 1.50 if key == "vitals" else 0.11
+			var delay := 4.30 if key == "vitals" else 0.11
 			u.check(not line.stereo and line.mix_rate == sample_rate, "decoded mono " + key)
 			u.check(
 					line.get_length() > 0.7 and line.get_length() + delay + 0.13 < duration,

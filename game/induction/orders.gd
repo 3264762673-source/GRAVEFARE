@@ -68,6 +68,7 @@ var _signals: Node
 var _story: Story = Story.new()
 # FieldScore locates contact sounds on the uninterrupted film clock.
 var _line_end := 0.0
+var _identified := false
 var _beat: Story.Beat
 var _next_voice: bool
 var _rotation_hold: bool = false
@@ -172,8 +173,8 @@ func _front_frame(clock: float, sound: bool) -> void:
 	var roll := lerpf(0.35, 1.0, strength)
 	if sound:
 		_battle.footsteps(clock)
-	if clock < 39.72:
-		_drama.front_line(clampf(clock / 39.72, 0.0, 1.0))
+	if clock < 59.72:
+		_drama.front_line(clampf(clock / 59.72, 0.0, 1.0))
 		var eye := Vector3(0,1.62,0)
 		var yaw := 0.0
 		var pitch := 0.0
@@ -195,20 +196,20 @@ func _front_frame(clock: float, sound: bool) -> void:
 		else:
 			# Wake looking at Finn. The first attempt to rise fails.
 			var wake := smoothstep(13.95,15.42,clock)
-			var rise := smoothstep(34.6,38.25,clock)
-			var reach := smoothstep(16.1,18.8,clock)*(1.0-smoothstep(23.6,26.3,clock))
-			var listen := smoothstep(24.1,27.4,clock)
-			var swing := smoothstep(36.26,39.09,clock)
-			var answer := maxf(0.0,1.0-absf(clock-33.68)/0.12)+maxf(0.0,1.0-absf(clock-34.69)/0.12)
+			var rise := smoothstep(54.6,58.25,clock)
+			var reach := smoothstep(18.7,23.4,clock)*(1.0-smoothstep(43.6,46.3,clock))
+			var listen := smoothstep(44.1,47.4,clock)
+			var swing := smoothstep(56.26,59.09,clock)
+			var answer := maxf(0.0,1.0-absf(clock-53.68)/0.12)+maxf(0.0,1.0-absf(clock-54.69)/0.12)
 			var breath := strength*0.016*sin(2.4*clock)
 			eye = Vector3(0.09*reach,0.38+wake*0.55+0.69*rise+breath, 1.1-0.23*reach)
 			yaw = -0.21-0.26*reach+0.25*listen-2.93*swing
-			pitch = -0.12-0.095*reach-0.25*smoothstep(21.8,23.75,clock)+0.24*listen+breath
-			pitch += 0.08*rise+0.20*swing-0.26*smoothstep(39.13,39.71,clock)-0.023*strength*answer
+			pitch = -0.12-0.095*reach-0.25*smoothstep(35.6,40.0,clock)+0.24*listen+breath
+			pitch += 0.08*rise+0.20*swing-0.26*smoothstep(59.13,59.71,clock)-0.023*strength*answer
 			tilt = (0.78-0.69*wake)*(1.0-rise)*roll + 0.067*sin(swing*PI)*roll
 			_camera.fov = 66.0-5.0*reach+6.0*rise
 			var blink := smoothstep(15.37,15.65,clock)*(1.0-smoothstep(15.68,16.25,clock))
-			black = maxf(1.0-wake+0.43*blink,smoothstep(39.32,39.70,clock))
+			black = maxf(1.0-wake+0.43*blink,smoothstep(59.32,59.7,clock))
 		var local := Transform3D(Basis.from_euler(Vector3(pitch,yaw,tilt)),eye)
 		if clock < Front.HELMET:
 			local = _battle.crane(clock)
@@ -221,7 +222,7 @@ func _front_frame(clock: float, sound: bool) -> void:
 		_camera.environment = _film_environment
 		_battle.hide()
 		_drama.get_node("Quay").hide()
-		var run := clock-39.72
+		var run := clock-59.72
 		var travel := 1.0-smoothstep(0.0,3.5,run)
 		_camera.global_transform = _player.camera.global_transform
 		_camera.global_position += _camera.global_basis.z * (1.9*travel)
@@ -342,6 +343,8 @@ func _refresh() -> void:
 	if active:
 		_caption.layout_direction = Control.LAYOUT_DIRECTION_RTL if i18n.language() == "ar" else Control.LAYOUT_DIRECTION_LTR
 		_refresh_caption()
+		if _beat != null and _beat.id == "call":
+			_call_caption(_beat,elapsed,false)
 		$HudLayer/Film/Skip.text = i18n.text("field.skip", "Skip scene", {}) if mobile else i18n.text("field.key", "T   Skip", {})
 		$HudLayer/Film/Skip.offset_right = -42.0 - inset.z
 		$HudLayer/Film/Skip.offset_left = -224.0 - inset.z
@@ -801,10 +804,10 @@ func _sample_timeline(at: float, sound: bool = true) -> void:
 		if _beat != part:
 			_line_end = at - time + part.duration
 			_begin_beat(part, sound)
-			_radio.current(part, sound)
+			_radio.current(part, sound and part.id != "call")
 		var t: float = clampf(time / part.duration, 0.0, 1.0)
 		if sound and _next_voice and part.stream != null:
-			var delay := 1.50 if part.id == "vitals" else 0.11
+			var delay := Story.FINN_DELAY if part.id == "vitals" else 0.11
 			if time >= delay:
 				_next_voice = false
 				_voice.stream = part.stream
@@ -821,23 +824,43 @@ func _sample_timeline(at: float, sound: bool = true) -> void:
 			clear = 1.65
 		_caption.modulate.a = smoothstep(0.0, 0.13, time) * smoothstep(clear, clear + 0.16, part.duration - time)
 		if part.id == "vitals":
-			_caption.modulate.a *= smoothstep(1.46,1.74,time)
+			_caption.modulate.a *= smoothstep(Story.FINN_DELAY-.10,Story.FINN_DELAY+.12,time) * (1.-smoothstep(Story.FINN_DELAY+2.30,Story.FINN_DELAY+2.58,time))
+		elif part.id in ["link","lost"]:
+			var finish := part.stream.get_length()+.18
+			_caption.modulate.a *= 1.-smoothstep(finish,finish+.24,time)
 		if index == 0:
-			_visor.sample(part.id, at, t, _touch.safe_insets())
+			_visor.sample(part.id, at, _touch.safe_insets(), _camera)
+			if part.id == "call":
+				_call_caption(part, at, sound)
 			if sound:
 				_signals.frame(StringName(part.id), t)
 		_radio.align_caption()
 		return
 
 
+# Delay both histories and the speaker credit until the second sentence.
+func _call_caption(part: Story.Beat, at: float, sound: bool) -> void:
+	var known: bool = at >= _visor.IDENTIFY
+	var line := i18n.text("train.line.call",part.line,{})
+	var cut := line.find("。" if line.contains("。") else ".")+1
+	if cut > 0 and cut < line.length():
+		_caption.get_node("Line").text = line.substr(cut).strip_edges() if known else line.left(cut)
+	_caption.get_node("Index").text = i18n.text("train.driver",Story.LABELS[part.role],{}) if known else i18n.text("visor.unknown","UNKNOWN SIGNAL",{})
+	if sound and known and not _identified:
+		_identified = true
+		transmission.remember(part)
+		_radio.current(part,true)
+
+
 # Dialogue owns subtitles and audio only. Never seek a rig or reframe here.
 func _begin_beat(part: Story.Beat, sound: bool) -> void:
 	_beat = part
+	_identified = false
 	_refresh_caption()
 	if sound:
 		_voice.stop()
 		_next_voice = true
-		if index == 0:
+		if index == 0 and part.id != "call":
 			transmission.remember(part)
 		_rail.cue(part.cue)
 	else:

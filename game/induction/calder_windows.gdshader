@@ -29,5 +29,9 @@ void fragment(){
 	vec3 col=base+glass*(.034+on*windows*(1.-.53*fog));
 	col=mix(col,vec3(.165,.245,.354),fog*.78);
 	col=mix(col,vec3(.15,.225,.30),.85*exp(-max(0.,pos.y+90.)*.17));
-	ALBEDO=col;
+	float sash = smoothstep(.025,.07,abs(f.x-.5)+edge.x);
+	float curtain = .7+.3*smoothstep(.12,.45,f.y);
+	float occupied = glass*on*sash*curtain*(1.-.75*fog);
+	ALBEDO=col-glass*on*windows*.42*(1.-fog);
+	EMISSION=windows*occupied*(.53+.85*step(.92,seed));
 }

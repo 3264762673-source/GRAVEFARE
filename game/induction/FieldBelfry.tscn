@@ -54,10 +54,29 @@ emission_enabled = true
 emission = Color(1, 0.22, 0.12, 1)
 emission_energy_multiplier = 0.26
 
+[sub_resource type="Environment" id="BelfryLight"]
+background_mode = 1
+background_color = Color(0.02, 0.022, 0.03, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.245, 0.275, 0.365, 1)
+ambient_light_energy = 0.58
+tonemap_mode = 2
+tonemap_exposure = 1.09
+glow_enabled = true
+glow_intensity = 0.5
+glow_bloom = 0.05
+glow_hdr_threshold = 1.05
+fog_enabled = true
+fog_light_color = Color(0.18, 0.2, 0.28, 1)
+fog_density = 0.012
+
 [node name="FieldBelfry" instance=ExtResource("1_map")]
 level_id = &"field_belfry"
 chapter = 1
 chapter_theme = ExtResource("greyline_theme")
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = SubResource("BelfryLight")
 
 [node name="PlayerSpawn" parent="Generated/Anchors" index="0"]
 rotation = Vector3(0, 0.93, 0)
