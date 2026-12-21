@@ -14,6 +14,36 @@
 
 [ext_resource type="AudioStream" path="res://audio/seven_impact/footstep_floor_01.wav" id="foot"]
 
+[ext_resource type="Script" path="res://game/induction/coast_works.gd" id="coast"]
+[ext_resource type="Script" path="res://game/induction/calder_port.gd" id="city"]
+[ext_resource type="Shader" path="res://game/induction/calder_night.gdshader" id="sky"]
+
+[ext_resource type="PackedScene" path="res://game/seven/quay/Quay.tscn" id="walk"]
+[ext_resource type="ArrayMesh" path="res://game/induction/last_train/Vault.res" id="station"]
+[ext_resource type="Shader" path="res://game/induction/station_mouth.gdshader" id="enamel"]
+
+[sub_resource type="ShaderMaterial" id="StationIron"]
+shader = ExtResource("enamel")
+
+[sub_resource type="ShaderMaterial" id="Dusk"]
+shader = ExtResource("sky")
+
+[sub_resource type="SphereMesh" id="Dome"]
+radius = 134.0
+height = 268.0
+material = SubResource("Dusk")
+
+[sub_resource type="Environment" id="Night"]
+ambient_light_source = 2
+ambient_light_color = Color(0.42,0.51,0.75,1)
+ambient_light_energy = 0.67
+tonemap_exposure = 1.26
+glow_enabled = true
+glow_intensity = 0.72
+glow_hdr_threshold = 1.06
+glow_bloom = 0.02
+glow_blend_mode = 0
+
 [sub_resource type="StandardMaterial3D" id="Burn"]
 shading_mode = 0
 albedo_color = Color(1, 0.78, 0.37, 1)
@@ -35,6 +65,7 @@ size = Vector3(0.013, 0.013, 1)
 [node name="FrontLine" type="Node3D"]
 visible = false
 script = ExtResource("1_track")
+night = SubResource("Night")
 
 [node name="Finn" parent="." instance=ExtResource("2_finn")]
 position = Vector3(0.95, 0, -3.1)
@@ -71,10 +102,10 @@ light_energy = 0.0
 omni_range = 3.7
 
 [node name="Fill" type="OmniLight3D" parent="."]
-position = Vector3(0.4, 2.45, -0.7)
-light_color = Color(1, 0.84, 0.64, 1)
-light_energy = 2.15
-omni_range = 7.5
+position = Vector3(-3.7, 2.7, 1.4)
+light_color = Color(1, 0.48, 0.22, 1)
+light_energy = 3.0
+omni_range = 10.5
 
 [node name="Shots" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("6_fire")
@@ -123,3 +154,121 @@ stream = ExtResource("foot")
 max_polyphony = 2
 volume_db = -5.0
 bus = &"SFX"
+
+[node name="Reed" parent="." instance=ExtResource("2_finn")]
+
+[node name="Price" parent="." instance=ExtResource("2_finn")]
+
+[node name="Mason" parent="." instance=ExtResource("2_finn")]
+
+[node name="ReedGun" parent="." instance=ExtResource("5_weapon")]
+
+[node name="PriceGun" parent="." instance=ExtResource("5_weapon")]
+
+[node name="MasonGun" parent="." instance=ExtResource("5_weapon")]
+
+[node name="Volley" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_fire")
+bus = &"Weapons"
+volume_db = -19.0
+max_polyphony = 4
+
+[node name="Counterfire" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_sweep")
+bus = &"SFX"
+volume_db = -14.0
+pitch_scale = 0.78
+
+[node name="SurfLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 4, -10)
+light_color = Color(0.63, 0.83, 1, 1)
+light_energy = 5.4
+omni_range = 16.0
+
+[node name="BlastLight" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.36, 0.08, 1)
+light_energy = 0.0
+omni_range = 9.0
+
+
+[node name="Ward" parent="." instance=ExtResource("2_finn")]
+
+[node name="Port" type="Node3D" parent="."]
+script = ExtResource("city")
+rotation_degrees = Vector3(0,180,0)
+
+[node name="NightSky" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Dome")
+
+[node name="Rim" type="SpotLight3D" parent="."]
+position = Vector3(5, 6.5, -9)
+rotation_degrees = Vector3(-30, 152, 0)
+light_color = Color(0.61, 0.81, 1, 1)
+light_energy = 13.0
+shadow_enabled = true
+shadow_bias = 0.05
+shadow_normal_bias = 0.8
+spot_range = 26.0
+spot_angle = 47.0
+
+[node name="Beacon" type="OmniLight3D" parent="."]
+position = Vector3(6.27, 1.68, -3.97)
+light_color = Color(1, 0.36, 0.085, 1)
+light_energy = 2.7
+omni_range = 4.8
+
+[node name="Breakers" type="OmniLight3D" parent="."]
+position = Vector3(-1, 4.5, -19)
+light_color = Color(0.54, 0.84, 1, 1)
+light_energy = 8.0
+omni_range = 19.0
+
+[node name="Backline" type="OmniLight3D" parent="."]
+position = Vector3(2, 3.4, 2.9)
+light_color = Color(0.59, 0.72, 1, 1)
+light_energy = 3.0
+omni_range = 8.0
+
+[node name="Access" parent="Port" instance=ExtResource("walk")]
+position = Vector3(0, 0.18, -16)
+
+[node name="Station" type="MeshInstance3D" parent="Port"]
+position = Vector3(0, 0.15, -44.6)
+scale = Vector3(1, 1, 0.7)
+cast_shadow = 0
+mesh = ExtResource("station")
+material_override = SubResource("StationIron")
+
+[node name="West" type="OmniLight3D" parent="."]
+position = Vector3(-15, 4.8, -5)
+light_color = Color(0.56,0.77,1,1)
+light_energy = 8.0
+omni_range = 15.0
+
+[node name="East" type="OmniLight3D" parent="."]
+position = Vector3(15, 4.8, -5)
+light_color = Color(0.56,0.77,1,1)
+light_energy = 8.0
+omni_range = 15.0
+
+[node name="SeaDefences" type="Node3D" parent="."]
+script = ExtResource("coast")
+
+[node name="WestMarker" type="OmniLight3D" parent="."]
+position = Vector3(-6.27, 1.68, -3.97)
+light_color = Color(1, 0.43, 0.12, 1)
+light_energy = 2.7
+omni_range = 4.8
+
+[node name="PortWash" type="OmniLight3D" parent="."]
+position = Vector3(-11, 4, 10)
+light_color = Color(0.56, 0.71, 0.96, 1)
+light_energy = 5.5
+omni_range = 24.0
+
+[node name="QuayWash" type="OmniLight3D" parent="."]
+position = Vector3(14, 5, 11)
+light_color = Color(0.95, 0.55, 0.28, 1)
+light_energy = 5.0
+omni_range = 24.0

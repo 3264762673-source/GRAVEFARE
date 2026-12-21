@@ -10,6 +10,7 @@ extends Node3D
 
 func _ready() -> void:
 	var border: float = _city.material_override.get_shader_parameter(&"overscan")
+	_city.hide()
 	_city.scale = Vector3(2.18 * border, 2.15 * border, 1.0)
 	_city.position = Vector3(5.0, 4.9, 20.0)
 	$Defence.transform = Transform3D(Basis(Vector3.UP, PI), _quay.position + Vector3(0, 0, -3.9))

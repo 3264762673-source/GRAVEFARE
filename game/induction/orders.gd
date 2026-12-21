@@ -52,6 +52,7 @@ var _drama: Node3D
 var _camera: Camera3D
 var _film_mask: int
 var _film_far: float
+var _film_environment: Environment
 var _stage: Node3D
 @onready var _film: Control = $HudLayer/Film
 @onready var _threshold: ColorRect = $HudLayer/Threshold
@@ -110,6 +111,7 @@ func _ready() -> void:
 	_camera = $Camera
 	_film_mask = _camera.cull_mask
 	_film_far = _camera.far
+	_film_environment = _camera.environment
 	_stage = get_node_or_null("Stage")
 	_shade = $HudLayer/Film/Shade
 	_caption = $HudLayer/Film/Caption
@@ -195,22 +197,27 @@ func _front_frame(clock: float, sound: bool) -> void:
 			var rise := smoothstep(34.6,38.25,clock)
 			var reach := smoothstep(16.1,18.8,clock)*(1.0-smoothstep(23.6,26.3,clock))
 			var listen := smoothstep(24.1,27.4,clock)
-			var swing := smoothstep(38.65,40.1,clock)
+			var swing := smoothstep(36.26,39.09,clock)
 			var answer := maxf(0.0,1.0-absf(clock-33.68)/0.12)+maxf(0.0,1.0-absf(clock-34.69)/0.12)
 			var breath := strength*0.016*sin(2.4*clock)
 			eye = Vector3(0.09*reach,0.38+wake*0.55+0.69*rise+breath, 1.1-0.23*reach)
-			yaw = -0.21-0.26*reach+0.25*listen+0.58*swing
+			yaw = -0.21-0.26*reach+0.25*listen-2.93*swing
 			pitch = -0.12-0.095*reach-0.25*smoothstep(21.8,23.75,clock)+0.24*listen+breath
-			pitch += 0.04*rise-0.36*swing-0.023*strength*answer
-			tilt = (0.78-0.69*wake)*(1.0-rise)*roll + 0.14*swing*roll
+			pitch += 0.08*rise+0.20*swing-0.26*smoothstep(39.13,39.71,clock)-0.023*strength*answer
+			tilt = (0.78-0.69*wake)*(1.0-rise)*roll + 0.067*sin(swing*PI)*roll
 			_camera.fov = 66.0-5.0*reach+6.0*rise
 			var blink := smoothstep(15.37,15.65,clock)*(1.0-smoothstep(15.68,16.25,clock))
 			black = maxf(1.0-wake+0.43*blink,smoothstep(39.32,39.70,clock))
 		var local := Transform3D(Basis.from_euler(Vector3(pitch,yaw,tilt)),eye)
+		if clock < Front.HELMET:
+			local = _battle.crane(clock)
+			_camera.fov = 53.0 if clock < 3.12 else 61.0
+		_camera.environment = _battle.night
 		_camera.global_transform = _battle.global_transform * local
 		_battle.sample(clock,sound,local)
 	else:
 		# A match on a running stride bridges the distance to the playable entrance.
+		_camera.environment = _film_environment
 		_battle.hide()
 		_drama.get_node("Quay").hide()
 		var run := clock-39.72
@@ -697,6 +704,7 @@ func _stop_cues() -> void:
 func _finish() -> void:
 	if _drama != null:
 		_drama.reset()
+		_camera.environment = _film_environment
 	_visor.clear()
 	active = false
 	preparing = false
