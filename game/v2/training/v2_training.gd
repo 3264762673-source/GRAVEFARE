@@ -137,12 +137,12 @@ func _ready() -> void:
 	CombatEvents.hit_landed.connect(_on_hit_landed)
 	console.connect(&"activated", _on_console_activated)
 	# D40-WEBFIX: resubmit the current step's control line when the language changes.
-	i18n.language_changed.connect(_on_language_changed)
+	GameText.language_changed.connect(_on_language_changed)
 
 
 func _exit_tree() -> void:
-	if i18n.language_changed.is_connected(_on_language_changed):
-		i18n.language_changed.disconnect(_on_language_changed)
+	if GameText.language_changed.is_connected(_on_language_changed):
+		GameText.language_changed.disconnect(_on_language_changed)
 	if slowmo_active:
 		slowmo_active = false
 		Engine.time_scale = 1.0
@@ -183,30 +183,30 @@ func objective_info() -> Dictionary:
 	var id: StringName = STEPS[clampi(step, 0, STEPS.size() - 1)]
 	match step:
 		1:
-			return _info(id, i18n.text("v2.train.obj.move", "WASD to move · mouse to look: walk into the glowing ring ({dist} m)", {"dist": _dist_to(move_goal)}), move_goal, -1.0)
+			return _info(id, GameText.text("v2.train.obj.move", "WASD to move · mouse to look: walk into the glowing ring ({dist} m)", {"dist": _dist_to(move_goal)}), move_goal, -1.0)
 		2:
 			var total := _enemies_in(targets_root).size()
 			var done := total - _alive_in(targets_root).size()
-			return _info(id, i18n.text("v2.train.obj.shoot", "LMB to shoot: kill the training targets ({done}/{total})", {"done": done, "total": total}), _nearest(_alive_in(targets_root)), float(done) / maxf(float(total), 1.0))
+			return _info(id, GameText.text("v2.train.obj.shoot", "LMB to shoot: kill the training targets ({done}/{total})", {"done": done, "total": total}), _nearest(_alive_in(targets_root)), float(done) / maxf(float(total), 1.0))
 		3:
 			if _holding_melee():
-				return _info(id, i18n.text("v2.train.obj.reload_swap", "Press 2 to pick up the Iron Oath Heavy Rifle, then R to reload", {}), null, -1.0)
-			return _info(id, i18n.text("v2.train.obj.reload", "Press R to reload: magazine and reserve are bottom right", {}), null, -1.0)
+				return _info(id, GameText.text("v2.train.obj.reload_swap", "Press 2 to pick up the Iron Oath Heavy Rifle, then R to reload", {}), null, -1.0)
+			return _info(id, GameText.text("v2.train.obj.reload", "Press R to reload: magazine and reserve are bottom right", {}), null, -1.0)
 		4:
-			return _info(id, i18n.text("v2.train.obj.melee", "F Rift-Toothed Chainblade: cut down the xenos ({done}/{total})", {"done": mini(melee_kills_in_step, melee_kill_goal), "total": melee_kill_goal}), _nearest(_alive_in(pen_root)), float(melee_kills_in_step) / maxf(float(melee_kill_goal), 1.0))
+			return _info(id, GameText.text("v2.train.obj.melee", "F Rift-Toothed Chainblade: cut down the xenos ({done}/{total})", {"done": mini(melee_kills_in_step, melee_kill_goal), "total": melee_kill_goal}), _nearest(_alive_in(pen_root)), float(melee_kills_in_step) / maxf(float(melee_kill_goal), 1.0))
 		5:
-			return _info(id, i18n.text("v2.train.obj.armor", "Melee kills restore armour: clear the xenos with the Rift-Toothed Chainblade ({count} left)", {"count": _alive_in(pen_root).size()}), _nearest(_alive_in(pen_root)), -1.0)
+			return _info(id, GameText.text("v2.train.obj.armor", "Melee kills restore armour: clear the xenos with the Rift-Toothed Chainblade ({count} left)", {"count": _alive_in(pen_root).size()}), _nearest(_alive_in(pen_root)), -1.0)
 		STEP_PARRY:
-			return _info(id, i18n.text("v2.train.obj.parry", "Q to parry: tap Q when the blue light flashes ({dist} m)", {"dist": _dist_to(_live_drill())}), _live_drill(), -1.0)
+			return _info(id, GameText.text("v2.train.obj.parry", "Q to parry: tap Q when the blue light flashes ({dist} m)", {"dist": _dist_to(_live_drill())}), _live_drill(), -1.0)
 		STEP_DODGE:
-			return _info(id, i18n.text("v2.train.obj.dodge", "Space to dodge: red can't be blocked, get out of the way ({dist} m)", {"dist": _dist_to(_live_drill())}), _live_drill(), -1.0)
+			return _info(id, GameText.text("v2.train.obj.dodge", "Space to dodge: red can't be blocked, get out of the way ({dist} m)", {"dist": _dist_to(_live_drill())}), _live_drill(), -1.0)
 		STEP_GATE:
 			if player != null and bool(console.call(&"in_reach", player)):
-				return _info(id, i18n.text("v2.train.obj.gate_press", "Press E to open the gate", {}), console, -1.0)
-			return _info(id, i18n.text("v2.train.obj.gate", "Walk to the gate console and press E to open the gate ({dist} m)", {"dist": _dist_to(console)}), console, -1.0)
+				return _info(id, GameText.text("v2.train.obj.gate_press", "Press E to open the gate", {}), console, -1.0)
+			return _info(id, GameText.text("v2.train.obj.gate", "Walk to the gate console and press E to open the gate ({dist} m)", {"dist": _dist_to(console)}), console, -1.0)
 		STEP_EXIT:
-			return _info(id, i18n.text("v2.train.obj.exit", "Gate open · move out", {}), exit_gate, -1.0)
-	return _info(&"train_intro", i18n.text("v2.train.obj.intro", "Calibrate the power armour", {}), move_goal, -1.0)
+			return _info(id, GameText.text("v2.train.obj.exit", "Gate open · move out", {}), exit_gate, -1.0)
+	return _info(&"train_intro", GameText.text("v2.train.obj.intro", "Calibrate the power armour", {}), move_goal, -1.0)
 
 
 func _info(id: StringName, text: String, target: Node3D, progress: float) -> Dictionary:
@@ -246,26 +246,26 @@ func _enter(index: int) -> void:
 	overlay.call(&"set_big_key", "", "")
 	overlay.call(&"set_highlight", &"")
 	overlay.call(&"set_crosshair_ring", false)
-	overlay.call(&"set_step_text", i18n.text("v2.train.step", "Recruit training · {step}/{total}", {"step": clampi(index, 1, LESSONS), "total": LESSONS}))
+	overlay.call(&"set_step_text", GameText.text("v2.train.step", "Recruit training · {step}/{total}", {"step": clampi(index, 1, LESSONS), "total": LESSONS}))
 	match index:
 		0:
 			_begin_staging()
 			if marine != null:
 				marine.visible = true
 			_pushing = false
-			_say(i18n.text("v2.train.sub.intro", "Brother, one last power armour calibration. Follow the markers.", {}), intro_time)
+			_say(GameText.text("v2.train.sub.intro", "Brother, one last power armour calibration. Follow the markers.", {}), intro_time)
 		1:
-			overlay.call(&"set_keys", PackedStringArray(["W", "A", "S", "D"]), i18n.text("v2.train.key.move", "Move · mouse to look", {}))
-			_say(i18n.text("v2.train.sub.move", "Loosen up first. Walk into the glowing ring ahead.", {}), 3.0)
+			overlay.call(&"set_keys", PackedStringArray(["W", "A", "S", "D"]), GameText.text("v2.train.key.move", "Move · mouse to look", {}))
+			_say(GameText.text("v2.train.sub.move", "Loosen up first. Walk into the glowing ring ahead.", {}), 3.0)
 		2:
-			overlay.call(&"set_keys", PackedStringArray([i18n.text("v2.train.key.lmb", "LMB", {})]), i18n.text("v2.train.key.fire", "Fire", {}))
+			overlay.call(&"set_keys", PackedStringArray([GameText.text("v2.train.key.lmb", "LMB", {})]), GameText.text("v2.train.key.fire", "Fire", {}))
 			overlay.call(&"set_crosshair_ring", true)
-			_say(i18n.text("v2.train.sub.shoot", "Three training targets. Put the crosshair on them and click to fire.", {}), 3.0)
+			_say(GameText.text("v2.train.sub.shoot", "Three training targets. Put the crosshair on them and click to fire.", {}), 3.0)
 		3:
 			_prepare_reload()
-			overlay.call(&"set_keys", PackedStringArray(["R"]), i18n.text("v2.train.key.reload", "Reload", {}))
+			overlay.call(&"set_keys", PackedStringArray(["R"]), GameText.text("v2.train.key.reload", "Reload", {}))
 			overlay.call(&"set_highlight", &"ammo")
-			_say(i18n.text("v2.train.sub.reload", "Magazine and reserve are bottom right. Reload before you run dry — press R.", {}), 3.0)
+			_say(GameText.text("v2.train.sub.reload", "Magazine and reserve are bottom right. Reload before you run dry — press R.", {}), 3.0)
 		4:
 			pen_gate.call(&"open")
 			_release_queue.clear()
@@ -273,29 +273,29 @@ func _enter(index: int) -> void:
 			pen.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.global_position.x < b.global_position.x)
 			_release_queue.append_array(pen)
 			_release_left = 0.0
-			overlay.call(&"set_big_key", "F", i18n.text("v2.train.key.melee", "Rift-Toothed Chainblade", {}))
-			_say(i18n.text("v2.train.sub.melee", "The pen is open. They're slow — get close and press F to swing the Rift-Toothed Chainblade!", {}), 3.5)
+			overlay.call(&"set_big_key", "F", GameText.text("v2.train.key.melee", "Rift-Toothed Chainblade", {}))
+			_say(GameText.text("v2.train.sub.melee", "The pen is open. They're slow — get close and press F to swing the Rift-Toothed Chainblade!", {}), 3.5)
 		5:
-			overlay.call(&"set_keys", PackedStringArray(["F"]), i18n.text("v2.train.key.melee", "Rift-Toothed Chainblade", {}))
-			_say(i18n.text("v2.train.sub.armor", "Armour chewed off? Kill them and you'll get it back.", {}), 3.0)
+			overlay.call(&"set_keys", PackedStringArray(["F"]), GameText.text("v2.train.key.melee", "Rift-Toothed Chainblade", {}))
+			_say(GameText.text("v2.train.sub.armor", "Armour chewed off? Kill them and you'll get it back.", {}), 3.0)
 		STEP_PARRY:
 			_spawn_drill(false)
-			overlay.call(&"set_big_key", "Q", i18n.text("v2.train.key.parry", "Block/parry", {}))
-			_say(i18n.text("v2.train.sub.parry", "Hold Q to block; tap Q the moment the blue light flashes — that's a parry.", {}), 3.5)
+			overlay.call(&"set_big_key", "Q", GameText.text("v2.train.key.parry", "Block/parry", {}))
+			_say(GameText.text("v2.train.sub.parry", "Hold Q to block; tap Q the moment the blue light flashes — that's a parry.", {}), 3.5)
 		STEP_DODGE:
 			_dismiss_drills()
 			_spawn_drill(true)
-			overlay.call(&"set_big_key", "Space", i18n.text("v2.train.key.dodge", "Dodge", {}))
-			_say(i18n.text("v2.train.sub.dodge", "Red can't be blocked — press Space to dodge.", {}), 3.5)
+			overlay.call(&"set_big_key", "Space", GameText.text("v2.train.key.dodge", "Dodge", {}))
+			_say(GameText.text("v2.train.sub.dodge", "Red can't be blocked — press Space to dodge.", {}), 3.5)
 		STEP_GATE:
 			_dismiss_drills()
 			console.set(&"armed", true)
-			overlay.call(&"set_keys", PackedStringArray(["E"]), i18n.text("v2.train.key.use", "Interact", {}))
-			_say(i18n.text("v2.train.sub.gate", "Calibration done. Go to the gate console and press E.", {}), 3.0)
+			overlay.call(&"set_keys", PackedStringArray(["E"]), GameText.text("v2.train.key.use", "Interact", {}))
+			_say(GameText.text("v2.train.sub.gate", "Calibration done. Go to the gate console and press E.", {}), 3.0)
 		STEP_EXIT:
 			_begin_staging()
 			exit_gate.call(&"unlock")
-			_say(i18n.text("v2.train.sub.exit", "The relay station has gone dark. Move out.", {}), exit_time)
+			_say(GameText.text("v2.train.sub.exit", "The relay station has gone dark. Move out.", {}), exit_time)
 	step_changed.emit(index, STEPS[index])
 
 
@@ -370,19 +370,19 @@ func _finish(skipped: bool) -> void:
 func control_hint_for(index: int) -> String:
 	match index:
 		1:
-			return i18n.text("v2.train.hint.move", "WASD move · mouse look", {})
+			return GameText.text("v2.train.hint.move", "WASD move · mouse look", {})
 		2:
-			return i18n.text("v2.train.hint.shoot", "LMB fire", {})
+			return GameText.text("v2.train.hint.shoot", "LMB fire", {})
 		3:
-			return i18n.text("v2.train.hint.reload", "R reload · 2 pick up the Iron Oath Heavy Rifle", {})
+			return GameText.text("v2.train.hint.reload", "R reload · 2 pick up the Iron Oath Heavy Rifle", {})
 		4, 5:
-			return i18n.text("v2.train.hint.melee", "F Rift-Toothed Chainblade", {})
+			return GameText.text("v2.train.hint.melee", "F Rift-Toothed Chainblade", {})
 		STEP_PARRY:
-			return i18n.text("v2.train.hint.parry", "Q block (tap on blue to parry)", {})
+			return GameText.text("v2.train.hint.parry", "Q block (tap on blue to parry)", {})
 		STEP_DODGE:
-			return i18n.text("v2.train.hint.dodge", "Space dodge (red)", {})
+			return GameText.text("v2.train.hint.dodge", "Space dodge (red)", {})
 		STEP_GATE:
-			return i18n.text("v2.train.hint.gate", "E interact", {})
+			return GameText.text("v2.train.hint.gate", "E interact", {})
 	return ""
 
 
@@ -503,7 +503,7 @@ func _on_hit_landed(info: HitInfo) -> void:
 	# PT-D40E: a hit on a drill target while the miss hint is still up swaps it at once for a short
 	# "命中！" so the line never contradicts the hit (the hint itself stays one-shot).
 	if step == 2 and info.target != null and targets_root.is_ancestor_of(info.target) and _miss_hint_up():
-		_say(i18n.text("v2.train.hit_confirm", "Hit!", {}), hit_confirm_time)
+		_say(GameText.text("v2.train.hit_confirm", "Hit!", {}), hit_confirm_time)
 
 
 ## True while the instructor line on screen is the step-2 miss hint.
@@ -511,7 +511,7 @@ func _miss_hint_up() -> bool:
 	return (
 			miss_hint_shown
 			and bool(overlay.call(&"subtitle_visible"))
-			and String(overlay.get("subtitle_text")) == i18n.text("v2.train.miss_hint", "Missed. Put the crosshair on the target and fire when it turns red.", {})
+			and String(overlay.get("subtitle_text")) == GameText.text("v2.train.miss_hint", "Missed. Put the crosshair on the target and fire when it turns red.", {})
 	)
 
 
@@ -526,7 +526,7 @@ func _judge_shot() -> void:
 	overlay.call(&"flash_miss_tick")
 	if miss_streak >= miss_hint_after and not miss_hint_shown:
 		miss_hint_shown = true
-		_say(i18n.text("v2.train.miss_hint", "Missed. Put the crosshair on the target and fire when it turns red.", {}), 4.0)
+		_say(GameText.text("v2.train.miss_hint", "Missed. Put the crosshair on the target and fire when it turns red.", {}), 4.0)
 
 
 # ---------- Combat and events ----------
@@ -550,7 +550,7 @@ func _on_enemy_killed(enemy: Node3D, info: HitInfo) -> void:
 				_enter(5)
 		elif not _gun_hint_shown:
 			_gun_hint_shown = true
-			_say(i18n.text("v2.train.sub.melee_gun", "Iron Oath Heavy Rifle kills don't count for this lesson — cut them with F.", {}), 3.0)
+			_say(GameText.text("v2.train.sub.melee_gun", "Iron Oath Heavy Rifle kills don't count for this lesson — cut them with F.", {}), 3.0)
 	elif step == 5 and melee:
 		if player.armor >= player.max_armor - 0.01:
 			armor_rose_in_step = true
@@ -558,7 +558,7 @@ func _on_enemy_killed(enemy: Node3D, info: HitInfo) -> void:
 			_armor_lesson_shown = true
 			_start_slowmo()
 			overlay.call(&"set_highlight", &"armor")
-			_say(i18n.text("v2.train.sub.armor_kill", "Melee kill = armour back. Get close, cut it out of them.", {}), 3.0)
+			_say(GameText.text("v2.train.sub.armor_kill", "Melee kill = armour back. Get close, cut it out of them.", {}), 3.0)
 
 
 func _on_armor_changed(armor: float, _max_armor: float) -> void:
@@ -594,20 +594,20 @@ func _on_defence_event(result: StringName, attacker: Node3D) -> void:
 	if step == STEP_PARRY:
 		match result:
 			&"parried":
-				_say(i18n.text("v2.train.sub.parry_done", "Beautiful! A parry restores armour and knocks back everything nearby.", {}), 2.5)
+				_say(GameText.text("v2.train.sub.parry_done", "Beautiful! A parry restores armour and knocks back everything nearby.", {}), 2.5)
 				_enter(STEP_DODGE)
 			&"blocked":
-				_correct(&"block_early", i18n.text("v2.train.sub.parry_early", "That's a block — let go of Q and tap it right as the blue light flashes.", {}))
+				_correct(&"block_early", GameText.text("v2.train.sub.parry_early", "That's a block — let go of Q and tap it right as the blue light flashes.", {}))
 			&"dodged", &"perfect_dodge":
-				_correct(&"dodge_blue", i18n.text("v2.train.sub.parry_dodged", "You dodged it, but blue can be parried: tap Q when it lights up.", {}))
+				_correct(&"dodge_blue", GameText.text("v2.train.sub.parry_dodged", "You dodged it, but blue can be parried: tap Q when it lights up.", {}))
 	elif step == STEP_DODGE:
 		match result:
 			&"dodged", &"perfect_dodge":
-				_say(i18n.text("v2.train.sub.dodge_done", "Nice moves. Red, you dodge; blue, you parry.", {}), 2.5)
+				_say(GameText.text("v2.train.sub.dodge_done", "Nice moves. Red, you dodge; blue, you parry.", {}), 2.5)
 				_enter(STEP_GATE)
 			&"hit":
 				if bool(player.call(&"is_blocking")):
-					_correct(&"block_red", i18n.text("v2.train.sub.dodge_blocked", "Red can't be blocked — press Space to dodge!", {}))
+					_correct(&"block_red", GameText.text("v2.train.sub.dodge_blocked", "Red can't be blocked — press Space to dodge!", {}))
 
 
 ## Just-in-time cue: the drill xeno's telegraph is the moment to press the key.
@@ -615,9 +615,9 @@ func _on_enemy_cue(enemy: Node3D, cue: StringName) -> void:
 	if _done or enemy == null or enemy != drill_xeno:
 		return
 	if step == STEP_PARRY and cue == &"telegraph_parry":
-		_say(i18n.text("v2.train.sub.parry_now", "Blue! Tap Q now!", {}), 1.2)
+		_say(GameText.text("v2.train.sub.parry_now", "Blue! Tap Q now!", {}), 1.2)
 	elif step == STEP_DODGE and cue == &"telegraph_unblockable":
-		_say(i18n.text("v2.train.sub.dodge_now", "Red! Space!", {}), 1.2)
+		_say(GameText.text("v2.train.sub.dodge_now", "Red! Space!", {}), 1.2)
 
 
 ## One correction per kind and step, so the line is not repeated every attack.

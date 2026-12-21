@@ -38,7 +38,7 @@ func _ready() -> void:
 	_vitals.visibility_changed.connect(_visibility)
 	_hud.field_interrupted.connect(_clear)
 	_relay.scanned.connect(_locate)
-	i18n.language_changed.connect(queue_redraw)
+	GameText.language_changed.connect(queue_redraw)
 	set_process(false)
 
 
@@ -176,7 +176,7 @@ func _loss(track: Rect2, time: float, lost: float, tint: Color) -> void:
 					]
 			)
 			draw_polyline(edge, Color(COLD, _crack / 0.35), 2.4, true)
-	var caption: String = i18n.text("field.grip.loss", "−{n}", { "n": ceili(lost) })
+	var caption: String = GameText.text("field.grip.loss", "−{n}", { "n": ceili(lost) })
 	var flag: Rect2 = _loss_area(track)
 	if not _targets.is_empty():
 		_blocked.append(flag.grow(4.0))

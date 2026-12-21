@@ -1,5 +1,5 @@
 extends "res://tests/induction/field_foundry_checkpoint.gd"
-## Run both valve orders at real time. Use early=on to interrupt the machinery.
+## Run both valve orders at real time. Use early=on to interrupt the live radio after its first check.
 ## The inherited recovery fixture moves to test stations and kills the player
 ## twice, including in the middle of the second valve.
 
@@ -29,7 +29,9 @@ func _enter(timed: bool) -> void:
 
 
 func _heard(id: StringName, pitch: float, position: Vector3) -> void:
-	if id == &"door":
+	if id == &"lift":
+		_sources[id] = mission.deck.global_position
+	elif id == &"door":
 		_sources[id] = mission.core_door.global_position
 	elif id == &"deck":
 		_sources[id] = mission.deck.global_position
@@ -41,14 +43,14 @@ func _heard(id: StringName, pitch: float, position: Vector3) -> void:
 		u.check(not orders.active and not mission.valves[id].paused, "only a moving wheel")
 		u.check((pitch > 1.0) == (id == &"high"), "register " + String(id))
 	else:
-		u.check(orders.active and paused, "mechanical cut " + String(id))
+		u.check(not orders.active and not paused, "live machinery " + String(id))
 	_ping.append(id)
 	_logs.append(
 			{
 				"id": id,
 				"pitch": pitch,
 				"source": str(position),
-				"time": snappedf(orders.elapsed, 0.001),
+				"time": snappedf(mission.stats.time, 0.001),
 			}
 	)
 
@@ -68,11 +70,11 @@ func _turn(id: StringName, pause_test: bool) -> void:
 	u.check(_ping.count(id) == n + 6, "two detents per revolution " + String(id))
 
 
-func _first_cut(branch: int) -> void:
+func _check_first_call(branch: int) -> void:
 	await u.frames(5)
 	var turn: Control = orders.get_node("HudLayer/Turn")
 	var water: AudioStreamPlayer3D = _machine.get_node("Water")
-	u.check(water.playing, "pressure begins during the matching shot")
+	u.check(water.playing, "pressure begins during the matching call")
 	# Exercise the very same visible-state notification as a portrait hold,
 	# without resizing the capture window on a developer's active display.
 	turn.show()
@@ -82,23 +84,22 @@ func _first_cut(branch: int) -> void:
 	await u.frames(3)
 	u.check(water.playing and not water.stream_paused, "orientation resumes stream")
 	if _interrupt:
-		await _skip_cut(branch)
-		_quiet("early cut")
-		await u.frames(192)
-	else:
-		await super._first_cut(branch)
-	_quiet("first cut")
+		# Hide only the spoken call. Machinery still belongs to the world.
+		_interrupt_after_midpoint()
+	await super._check_first_call(branch)
 
 
-func _core_cut() -> void:
+func _interrupt_after_midpoint() -> void:
+	await create_timer(1.72, false, true).timeout
+	orders.transmission.clear_call()
+	u.check(not orders.transmission.visible, "radio stopped while deck still moving")
+
+
+func _check_cooling() -> void:
 	if _interrupt:
-		await _skip_cut(23)
-		_quiet("early cooldown")
-		await u.frames(375)
-		u.check(mission.core_door.is_open(), "gate still opens")
-	else:
-		await super._core_cut()
-	_quiet("coolant cut")
+		orders.transmission.clear_call()
+	await super._check_cooling()
+	u.check(mission.core_door.is_open(), "gate opens independently of radio")
 
 
 func _die_at_station(id: StringName) -> void:
@@ -114,15 +115,15 @@ func _journey() -> void:
 	var low: bool = order[0] == &"low"
 	u.check(_ping.count(&"vent") == int(not low), "no false vent")
 	u.check(_ping.count(&"lift") == int(low), "no false lift")
-	u.check(_ping.count(&"deck") == int(low and not _interrupt), "seat follows physical lift only")
+	u.check(_ping.count(&"deck") == int(low), "seat follows physical lift only")
 	u.check(_ping.count(&"quench") == 1, "one quench")
-	u.check(_ping.count(&"door") == int(not _interrupt), "seat follows physical door only")
+	u.check(_ping.count(&"door") == 1, "seat follows physical door only")
 	u.check(not _machine.is_physics_processing(), "no idle machine polling")
 	u.data["machinery"] = _logs
 
 
 func _skip_cut(index: int) -> void:
-	if not OS.get_cmdline_user_args().has("film_audio=on"):
+	if index != 0 or not OS.get_cmdline_user_args().has("film_audio=on"):
 		await super._skip_cut(index)
 		return
 	# Sample the bus itself. A stopped player alone cannot rule out audible

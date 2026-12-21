@@ -43,9 +43,11 @@ func _run() -> void:
 			var key: String = "train.line." + beat.id
 			var labels: Dictionary = messages[key].translations
 			_check(beat.line == labels.en and not labels.zh.is_empty(), key + " default")
-			for locale: String in ["en", "zh", "en"]:
+			for locale: String in ["en", "id", "zh", "ja", "zh-TW", "ko", "en"]:
 				i18n._receive_language(locale)
-				_check(i18n.text(key, beat.line) == labels[locale], key + " caption")
+				_check(i18n.text(key, beat.line) == labels[locale], key + " SDK caption")
+				var effective: String = "en" if locale in ["zh", "zh-TW"] else locale
+				_check(GameText.text(key, beat.line) == labels[effective], key + " game caption " + locale)
 				if beat.stream == null:
 					continue
 				var folder := "rail_english/prologue" if order == 0 else "rail_english"
@@ -66,8 +68,9 @@ func _run() -> void:
 			player.stream = beat.stream
 			player.play(0.25)
 			player.stream_paused = true
-			i18n._receive_language("zh")
+			i18n._receive_language("id")
 			await process_frame
+			_check(GameText.text(key, beat.line) == labels.id, key + " switched while paused")
 			_check(player.stream == beat.stream and player.stream_paused, key + " pause")
 			_check(absf(player.get_playback_position() - 0.25) < 0.06, key + " position")
 			player.stream_paused = false

@@ -29,7 +29,7 @@ var _ready_label: Label
 func _ready() -> void:
 	_ready_label = get_node_or_null("ReadyLabel") as Label
 	if _ready_label != null:
-		_ready_label.text = i18n.text("hud.ready", "Ready", {})
+		_ready_label.text = GameText.text("hud.ready", "Ready", {})
 		_ready_label.visible = false
 
 

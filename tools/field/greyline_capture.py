@@ -73,7 +73,7 @@ def stage(kind, args, job):
         "--script",
         f"res://tests/induction/{script}.gd",
         "--",
-        "--language=zh",
+        "--preview-language=zh",
         "--v2-seed=54",
         "film_audio=on",
     ]

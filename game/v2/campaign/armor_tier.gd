@@ -31,19 +31,19 @@ extends Resource
 
 
 func display_name() -> String:
-	return i18n.text(name_key, name_default, {}) if not name_key.is_empty() else name_default
+	return GameText.text(name_key, name_default, {}) if not name_key.is_empty() else name_default
 
 
 func summary() -> String:
 	return (
-			i18n.text(summary_key, summary_default, {}) if not summary_key.is_empty()
+			GameText.text(summary_key, summary_default, {}) if not summary_key.is_empty()
 			else summary_default
 	)
 
 
 func keys_text() -> String:
-	return i18n.text(keys_key, keys_default, {}) if not keys_key.is_empty() else keys_default
+	return GameText.text(keys_key, keys_default, {}) if not keys_key.is_empty() else keys_default
 
 
 func hint_text() -> String:
-	return i18n.text(hint_key, hint_default, {}) if not hint_key.is_empty() else hint_default
+	return GameText.text(hint_key, hint_default, {}) if not hint_key.is_empty() else hint_default

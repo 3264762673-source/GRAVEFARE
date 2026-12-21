@@ -204,7 +204,8 @@ func _story(chapter: int, film: Node, radio: Control, line: Label) -> void:
 			film.play_order(0, game.player)
 			var elapsed := 0.0
 			for beat: RefCounted in sequence:
-				film.elapsed = elapsed + 0.55
+				# The visor blacks out before the delayed call to Finn.
+				film.elapsed = elapsed + (1.90 if beat.id == "vitals" else 0.55)
 				await u.frames(4)
 				u.check(film._beat == beat and line.is_visible_in_tree(), prefix + beat.id)
 				u.check(_words.search(line.text) != null, "English caption " + beat.id)

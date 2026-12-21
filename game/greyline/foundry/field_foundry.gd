@@ -54,7 +54,7 @@ func start_mission(new_player: FpsPlayer) -> void:
 	_melee_hint_shown = true
 	orders.enter_field(new_player)
 	orders.rotation_pause.connect(staging.emit)
-	i18n.language_changed.connect(_localize_valves)
+	GameText.language_changed.connect(_localize_valves)
 	_localize_valves()
 	if return_wheel in [&"low", &"high"]:
 		_return_to_wheels()
@@ -87,8 +87,8 @@ func _return_to_wheels() -> void:
 
 
 func _localize_valves() -> void:
-	(valves[&"high"] as FoundryValve).display_name = i18n.text("rail.high", "high valve", {})
-	(valves[&"low"] as FoundryValve).display_name = i18n.text("rail.low", "low valve", {})
+	(valves[&"high"] as FoundryValve).display_name = GameText.text("rail.high", "high valve", {})
+	(valves[&"low"] as FoundryValve).display_name = GameText.text("rail.low", "low valve", {})
 
 
 func _scene_for(kind: StringName) -> PackedScene:
@@ -258,7 +258,7 @@ func objective_info() -> Dictionary:
 			return _cross_floor(id, p) if shut_order[0] == &"high" else _take_deck(id, p)
 		&"d54_m2_core":
 			if core_door.is_moving():
-				return _info(id, i18n.text("rail.door", "Central door opening", {}), core_door)
+				return _info(id, GameText.text("rail.door", "Central door opening", {}), core_door)
 		&"d54_m2_exit":
 			return _to_core(id, p)
 	return super.objective_info()
@@ -272,13 +272,13 @@ func _first_leg(id: StringName, p: Vector3) -> Dictionary:
 	if p.z > 10.5 and p.x < -0.5:
 		return _info(
 				id,
-				i18n.text("rail.tunnel", "Follow the pipes. Turn right for the pumps.", {}),
+				GameText.text("rail.tunnel", "Follow the pipes. Turn right for the pumps.", {}),
 				_route.get_node("TunnelNorth")
 		)
 	if p.z > 25.0:
-		var message: String = i18n.text("rail.left", "Take the west tunnel to the pumps", {})
+		var message: String = GameText.text("rail.left", "Take the west tunnel to the pumps", {})
 		if p.z < 33.0:
-			message = i18n.text("rail.steam", "Avoid the steam. Take the west tunnel.", {})
+			message = GameText.text("rail.steam", "Avoid the steam. Take the west tunnel.", {})
 		return _info(id, message, _route.get_node("TunnelSouth"))
 	return _pump(id, p)
 
@@ -290,9 +290,9 @@ func _cross_floor(id: StringName, p: Vector3) -> Dictionary:
 			mark = _route.get_node("GalleryTurn")
 		elif p.z > 43.75:
 			mark = _route.get_node("LowerRamp")
-		return _info(id, i18n.text("rail.back", "Double back to the entry ramp", {}), mark)
+		return _info(id, GameText.text("rail.back", "Double back to the entry ramp", {}), mark)
 	if p.z > 25.5:
-		return _info(id, i18n.text("rail.cross", "Steam off. Cross the lower floor.", {}), _route.get_node("SteamPass"))
+		return _info(id, GameText.text("rail.cross", "Steam off. Cross the lower floor.", {}), _route.get_node("SteamPass"))
 	return _pump(id, p)
 
 
@@ -300,15 +300,15 @@ func _take_deck(id: StringName, p: Vector3) -> Dictionary:
 	if p.y > 4.5 and second_route_reached():
 		return _upstairs(id, p)
 	if p.x < 9.6 and p.z < 14.6:
-		return _info(id, i18n.text("rail.leave", "Side door to service deck", {}), _route.get_node("PumpMouth"))
+		return _info(id, GameText.text("rail.leave", "Side door to service deck", {}), _route.get_node("PumpMouth"))
 	if p.z < 18.6 and p.x < 14.5:
-		return _info(id, i18n.text("rail.face", "Go round to the front of the core", {}), _route.get_node("WestBend"))
+		return _info(id, GameText.text("rail.face", "Go round to the front of the core", {}), _route.get_node("WestBend"))
 	if not deck.is_open():
-		return _info(id, i18n.text("rail.lift", "Service deck rising", {}), _route.get_node("DeckFoot"))
+		return _info(id, GameText.text("rail.lift", "Service deck rising", {}), _route.get_node("DeckFoot"))
 	if p.x < 20.0 and p.y < 1.0:
-		return _info(id, i18n.text("rail.foot", "Reach the foot of the service deck", {}), _route.get_node("DeckFoot"))
+		return _info(id, GameText.text("rail.foot", "Reach the foot of the service deck", {}), _route.get_node("DeckFoot"))
 	var mark: Node3D = _route.get_node("DeckHead") if p.y < 4.5 else _route.get_node("DeckFoot")
-	return _info(id, i18n.text("rail.deck", "Climb the service deck to the gallery", {}), mark)
+	return _info(id, GameText.text("rail.deck", "Climb the service deck to the gallery", {}), mark)
 
 
 func _to_core(id: StringName, p: Vector3) -> Dictionary:
@@ -318,18 +318,18 @@ func _to_core(id: StringName, p: Vector3) -> Dictionary:
 			mark = _route.get_node("DeckHead")
 			if p.z < 15.4 and p.x < 32.5:
 				mark = _route.get_node("GalleryTurn")
-		return _info(id, i18n.text("rail.return", "Descend the service deck to the core", {}), mark)
+		return _info(id, GameText.text("rail.return", "Descend the service deck to the core", {}), mark)
 	if p.x < 9.6 and p.z < 14.6:
-		return _info(id, i18n.text("rail.walk", "Leave the pump room for the central door", {}), _route.get_node("PumpMouth"))
+		return _info(id, GameText.text("rail.walk", "Leave the pump room for the central door", {}), _route.get_node("PumpMouth"))
 	if p.z < 18.6 and p.x < 14.5:
-		return _info(id, i18n.text("rail.face", "Go round to the front of the core", {}), _route.get_node("WestBend"))
+		return _info(id, GameText.text("rail.face", "Go round to the front of the core", {}), _route.get_node("WestBend"))
 	if p.x < 15.0 or p.x > 21.5:
-		return _info(id, i18n.text("rail.face", "Go round to the front of the core", {}), _route.get_node("CoreFace"))
-	return _info(id, i18n.text("rail.home", "Through the center door to the train", {}), exit_zone)
+		return _info(id, GameText.text("rail.face", "Go round to the front of the core", {}), _route.get_node("CoreFace"))
+	return _info(id, GameText.text("rail.home", "Through the center door to the train", {}), exit_zone)
 
 
 func _fork(id: StringName) -> Dictionary:
-	return _info(id, i18n.text("rail.fork", "Shut valves · Low left, high right", {}), null)
+	return _info(id, GameText.text("rail.fork", "Shut valves · Low left, high right", {}), null)
 
 
 func _pump(id: StringName, p: Vector3) -> Dictionary:
@@ -340,13 +340,13 @@ func _pump(id: StringName, p: Vector3) -> Dictionary:
 		var side: String = "PumpInside"
 		if p.z >= 14.6 or (p.x > 9.55 and absf(p.z - 7.0) > 1.15):
 			side = "PumpMouth"
-		return _info(id, i18n.text("rail.pump", "Find the pump room side door", {}), _route.get_node(side))
-	return _info(id, i18n.text("rail.shut_low", "Shut the low valve by the pumps", {}), valves[&"low"])
+		return _info(id, GameText.text("rail.pump", "Find the pump room side door", {}), _route.get_node(side))
+	return _info(id, GameText.text("rail.shut_low", "Shut the low valve by the pumps", {}), valves[&"low"])
 
 
 func _upstairs(id: StringName, p: Vector3) -> Dictionary:
 	if p.z > 42.6 and p.x < 32.5:
-		return _info(id, i18n.text("rail.turn", "Follow the gallery. Turn left onto the gantry.", {}), _route.get_node("GalleryRamp"))
+		return _info(id, GameText.text("rail.turn", "Follow the gallery. Turn left onto the gantry.", {}), _route.get_node("GalleryRamp"))
 	if p.z > 15.0:
-		return _info(id, i18n.text("rail.turn", "Follow the gallery. Turn left onto the gantry.", {}), _route.get_node("GalleryTurn"))
-	return _info(id, i18n.text("rail.shut_high", "Shut the high valve on the gantry", {}), valves[&"high"])
+		return _info(id, GameText.text("rail.turn", "Follow the gallery. Turn left onto the gantry.", {}), _route.get_node("GalleryTurn"))
+	return _info(id, GameText.text("rail.shut_high", "Shut the high valve on the gantry", {}), valves[&"high"])

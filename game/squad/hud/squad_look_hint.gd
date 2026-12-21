@@ -26,13 +26,13 @@ func _ready() -> void:
 	_icon.set_kind(&"look")
 	_icon.set_tint(HintIcon.CYAN)
 	_card.visible = false
-	i18n.language_changed.connect(_refresh_text)
+	GameText.language_changed.connect(_refresh_text)
 	_refresh_text()
 
 
 func _exit_tree() -> void:
-	if i18n.language_changed.is_connected(_refresh_text):
-		i18n.language_changed.disconnect(_refresh_text)
+	if GameText.language_changed.is_connected(_refresh_text):
+		GameText.language_changed.disconnect(_refresh_text)
 
 
 ## True when the platform can show the hint at all (desktop with a real display).
@@ -70,4 +70,4 @@ func _wanted() -> bool:
 
 
 func _refresh_text() -> void:
-	_text.text = i18n.text("squad.hud.click_to_look", "Click the screen to lock the mouse and look around", {})
+	_text.text = GameText.text("squad.hud.click_to_look", "Click the screen to lock the mouse and look around", {})

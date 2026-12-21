@@ -374,18 +374,18 @@ func objective_info() -> Dictionary:
 		&"m5_lever":
 			if not lever.enabled:
 				return _guard(id, pos)
-			return _info(id, i18n.text("dawn.pull", "Lower the bridge at the east tower", {}), lever)
+			return _info(id, GameText.text("dawn.pull", "Lower the bridge at the east tower", {}), lever)
 		&"m5_bridge", &"m5_board":
 			return _to_deck(id, pos)
 		&"m5_ride":
 			var ride: Dictionary
 			if is_aboard():
-				ride = _info(id, i18n.text("dawn.ride", "Train moving · East bank ahead", {}), null)
+				ride = _info(id, GameText.text("dawn.ride", "Train moving · East bank ahead", {}), null)
 			else:
-				ride = _info(id, i18n.text("dawn.rejoin", "Train stopped · Get back on", {}), board_point)
+				ride = _info(id, GameText.text("dawn.rejoin", "Train stopped · Get back on", {}), board_point)
 			ride["progress"] = ride_ratio()
 			return ride
-	return _info(&"done", i18n.text("dawn.done", "All 48 aboard", {}), null)
+	return _info(&"done", GameText.text("dawn.done", "All 48 aboard", {}), null)
 
 
 func _guard(id: StringName, pos: Vector3) -> Dictionary:
@@ -406,8 +406,8 @@ func _guard(id: StringName, pos: Vector3) -> Dictionary:
 		if item["segment"] == &"lever":
 			remaining += 1
 	if remaining <= 0:
-		return _info(id, i18n.text("dawn.pull", "Lower the bridge at the east tower", {}), lever)
-	return _info(id, i18n.text("dawn.guard", "Clear the east guard · {count} left", {"count": remaining}), nearest)
+		return _info(id, GameText.text("dawn.pull", "Lower the bridge at the east tower", {}), lever)
+	return _info(id, GameText.text("dawn.guard", "Clear the east guard · {count} left", {"count": remaining}), nearest)
 
 
 func _to_platform(id: StringName, pos: Vector3) -> Dictionary:
@@ -421,35 +421,35 @@ func _to_platform(id: StringName, pos: Vector3) -> Dictionary:
 	if pos.y > 3.1 and pos.z > 21.2:
 		if pos.x <= -8.2:
 			var gallery: Node3D = way.get_node("WingTop") if pos.x < -15.7 else _marks.get_node("Gallery")
-			return _info(id, i18n.text("dawn.wing", "Follow the upper gallery", {}), gallery)
+			return _info(id, GameText.text("dawn.wing", "Follow the upper gallery", {}), gallery)
 		if pos.z > 22.85 or absf(pos.x - 3.0) > 1.63:
-			return _info(id, i18n.text("dawn.fork", "Tower ahead · Optional brake left", {}), _marks.get_node("Yard"))
+			return _info(id, GameText.text("dawn.fork", "Tower ahead · Optional brake left", {}), _marks.get_node("Yard"))
 	if pos.y > 3.1 and pos.x < -13.6:
 		if not brake_used and pos.z > -18.6:
-			return _info(id, i18n.text("dawn.bonus", "Optional · Release weight to save 3s", {}), brake)
+			return _info(id, GameText.text("dawn.bonus", "Optional · Release weight to save 3s", {}), brake)
 		var top: String = "RampTop"
 		if pos.z > -17.0 and pos.x > -19.1:
 			top = "WingBend"
 		elif not _past_corner and pos.x < -15.6:
 			top = "WingCorner"
-		return _info(id, i18n.text("dawn.top", "Turn onto the gallery ramp", {}), _marks.get_node(top))
+		return _info(id, GameText.text("dawn.top", "Turn onto the gallery ramp", {}), _marks.get_node(top))
 	if pos.x < -9.0 and pos.z < -5.7:
-		return _info(id, i18n.text("dawn.west", "Descend to the west platform", {}), way.get_node("WingFoot"))
+		return _info(id, GameText.text("dawn.west", "Descend to the west platform", {}), way.get_node("WingFoot"))
 	if pos.z > 1.15 and absf(pos.x) < 9.0:
 		if pos.z > 11.0 and pos.y > 0.45:
-			return _info(id, i18n.text("dawn.down", "Descend the yard ramp", {}), _marks.get_node("Ramp"))
+			return _info(id, GameText.text("dawn.down", "Descend the yard ramp", {}), _marks.get_node("Ramp"))
 		# Stay on the selected side until the rim is fully behind the player.
 		var bend: String = "Curve" if pos.z > 7.5 and pos.x > -1.55 and pos.x < 5.66 else "Fountain"
 		bend += "Right" if pos.x > 2.0 else "Left"
-		return _info(id, i18n.text("dawn.rim", "Pass either side of the fountain", {}), _marks.get_node(bend))
+		return _info(id, GameText.text("dawn.rim", "Pass either side of the fountain", {}), _marks.get_node(bend))
 	if pos.z < -7.0 or absf(pos.x) > 7.8:
 		var side: String = "WestFoot" if pos.x < 0.0 else "EastFoot"
 		var foot: Node3D = _marks.get_node(side)
 		# A rounded 0 m marker should pass the eye on to the cradle.
 		# Keep the intermediate target when approaching from the far side.
 		if pos.distance_squared_to(foot.global_position) > 1.44:
-			return _info(id, i18n.text("dawn.ramp", "Climb to the station cradle", {}), foot)
-	return _info(id, i18n.text("dawn.voices", "Insert the cylinder at the tower", {}), socket)
+			return _info(id, GameText.text("dawn.ramp", "Climb to the station cradle", {}), foot)
+	return _info(id, GameText.text("dawn.voices", "Insert the cylinder at the tower", {}), socket)
 
 
 func _to_deck(id: StringName, pos: Vector3) -> Dictionary:
@@ -464,13 +464,13 @@ func _to_deck(id: StringName, pos: Vector3) -> Dictionary:
 	var info: Dictionary
 	if not bridge_down:
 		if is_aboard():
-			info = _info(id, i18n.text("dawn.wait", "Aboard · Wait for the bridge", {}), null)
+			info = _info(id, GameText.text("dawn.wait", "Aboard · Wait for the bridge", {}), null)
 		else:
-			info = _info(id, i18n.text("dawn.lower", "Bridge lowering · Back to deck", {}), target)
+			info = _info(id, GameText.text("dawn.lower", "Bridge lowering · Back to deck", {}), target)
 		info["progress"] = bridge.progress()
 	elif is_aboard():
-		info = _info(id, i18n.text("dawn.hold", "Hold the rear deck to depart", {}), null)
+		info = _info(id, GameText.text("dawn.hold", "Hold the rear deck to depart", {}), null)
 		info["progress"] = clampf(board_time / board_hold, 0.0, 1.0)
 	else:
-		info = _info(id, i18n.text("dawn.board", "Get on the train", {}), target)
+		info = _info(id, GameText.text("dawn.board", "Get on the train", {}), target)
 	return info

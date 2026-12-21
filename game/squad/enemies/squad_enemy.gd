@@ -231,7 +231,7 @@ func aim_point() -> Vector3:
 func display_name() -> String:
 	if def == null:
 		return ""
-	return i18n.text(def.name_key, def.name_default, {})
+	return GameText.text(def.name_key, def.name_default, {})
 
 
 func health_ratio() -> float:

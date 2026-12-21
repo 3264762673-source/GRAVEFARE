@@ -11,6 +11,9 @@
 [ext_resource type="Script" path="res://game/induction/guidance.gd" id="9_guide"]
 [ext_resource type="PackedScene" path="res://game/induction/optic/FieldOptic.tscn" id="11_optic"]
 
+[sub_resource type="StyleBoxFlat" id="LegendInk"]
+bg_color = Color(0.0235, 0.0667, 0.106, 0.75)
+
 [sub_resource type="StyleBoxEmpty" id="GuideBar"]
 content_margin_left = 80.0
 content_margin_top = 8.0
@@ -57,6 +60,30 @@ mouse_filter = 2
 script = ExtResource("map")
 
 [node name="SectionView" parent="HudLayer/Minimap" instance=ExtResource("survey")]
+
+[node name="Legend" type="Label" parent="HudLayer/Minimap"]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -26.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/normal = SubResource("LegendInk")
+theme_override_colors/font_color = Color(1, 0.984, 0.902, 1)
+theme_override_colors/font_outline_color = Color(0.02, 0.07, 0.11, 0.9)
+theme_override_constants/outline_size = 3
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="Guidance" type="Control" parent="HudLayer"]
 visible = false

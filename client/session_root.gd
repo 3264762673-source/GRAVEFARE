@@ -20,12 +20,14 @@ var _single_player: Node
 func _enter_tree() -> void:
 	if not (OS.has_feature("dedicated_server") or "--server" in OS.get_cmdline_user_args()):
 		load("res://client/ui_fonts.gd").disable_theme_system_fallback(ThemeDB.get_project_theme())
-	i18n.language_changed.connect(_apply_locale)
-	_apply_locale()
+		# Resolve once before the first game screen. The same policy handles late host changes.
+		GameText.language()
 
-func _apply_locale() -> void:
-	var language := i18n.language()
-	TranslationServer.set_locale(language if not language.is_empty() else "en")
+func _apply_session_direction() -> void:
+	# Only the optional session client mounts native chat and settings.
+	# Preserve Arabic layout for those widgets even with English game copy.
+	if i18n.language() == "ar":
+		TranslationServer.set_locale("ar")
 
 func _ready() -> void:
 	parameters = GameParameters.watch(self)
@@ -52,6 +54,8 @@ func _ready() -> void:
 		_single_player = (load(single_player_scene_path) as PackedScene).instantiate()
 		add_child(_single_player)
 		return
+	i18n.language_changed.connect(_apply_session_direction)
+	_apply_session_direction()
 	var bold := ThemeDB.get_project_theme().get_font("font", "Heading") as FontVariation
 	if bold != null and bold.has_meta("remote_fonts"):
 		var font_loader = load("res://client/dynamic_bold_font.gd").new()

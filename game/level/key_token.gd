@@ -35,9 +35,9 @@ func aim_point() -> Vector3:
 static func color_label(id: StringName) -> String:
 	match id:
 		&"red":
-			return i18n.text("v2.key.red", "red", {})
+			return GameText.text("v2.key.red", "red", {})
 		&"blue":
-			return i18n.text("v2.key.blue", "blue", {})
+			return GameText.text("v2.key.blue", "blue", {})
 	return String(id)
 
 
@@ -51,7 +51,7 @@ func collect() -> void:
 		return
 	GameState.give_key(color_id)
 	CombatEvents.pickup_collected.emit(StringName("key_%s" % color_id), 1)
-	var label: String = color_label(color_id)
+	var label: Callable = color_label.bind(color_id)
 	if text_style == &"v2":
 		GameState.notify(&"v2.key.collected", "Got the {color} sigil", {"color": label})
 	else:

@@ -9,13 +9,13 @@ extends FoundryValve
 func localized_name() -> String:
 	match room_id:
 		&"high":
-			return i18n.text("rail.high", "high valve", {})
+			return GameText.text("rail.high", "high valve", {})
 		&"low":
-			return i18n.text("rail.low", "low valve", {})
+			return GameText.text("rail.low", "low valve", {})
 	return display_name
 
 
 func interact_prompt() -> String:
 	if started or opened:
 		return ""
-	return i18n.text("d54.m2.prompt.valve", "Turn coolant valve ({name})", { "name": localized_name() })
+	return GameText.text("d54.m2.prompt.valve", "Turn coolant valve ({name})", { "name": localized_name() })

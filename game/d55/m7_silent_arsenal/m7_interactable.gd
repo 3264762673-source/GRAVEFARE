@@ -40,8 +40,8 @@ func interact_prompt() -> String:
 	if not enabled:
 		if locked_prompt_default.is_empty():
 			return ""
-		return i18n.text(locked_prompt_key, locked_prompt_default, {})
-	return i18n.text(prompt_key, prompt_default, {})
+		return GameText.text(locked_prompt_key, locked_prompt_default, {})
+	return GameText.text(prompt_key, prompt_default, {})
 
 
 func aim_point() -> Vector3:

@@ -1,6 +1,6 @@
 extends "res://tests/induction/field_foundry_checkpoint.gd"
 ## Follow the actual low valve in either route. The checkpoint fixture
-## exercises player input, the three-second cut, both deaths and the exit.
+## exercises player input, the three-second lift, both deaths and the exit.
 
 var _hall: Node3D
 var _actuator: MeshInstance3D
@@ -13,6 +13,7 @@ var _sleeves: Mesh
 var _prior: Mesh
 var _alloy: ShaderMaterial
 var _rise_time: float
+var _observing: bool
 var _pictures: bool
 var _camera: Camera3D
 
@@ -155,6 +156,13 @@ func _turn(id: StringName, pause_test: bool) -> void:
 	await super._turn(id, pause_test)
 	if id != &"low":
 		return
+	_observing = true
+	_watch_deck()
+
+
+# Observe in parallel so the parent samples the radio and cooling clocks
+# at the actual halfway point even when the low valve was turned second.
+func _watch_deck() -> void:
 	_rise_time = mission.stats.time
 	var frames: int = 0
 	var linked_early: bool = false
@@ -201,23 +209,27 @@ func _turn(id: StringName, pause_test: bool) -> void:
 	u.check(error < 0.00025 and worst_gap > 0.4, "shoe seated throughout old air gap")
 	u.check(absf(highest - 4.09) < 0.0002, "same final piston height")
 	u.check(
-			orders.active and paused and is_equal_approx(_rise_time, mission.stats.time),
-			"no gameplay drift"
+			not orders.active and not paused and mission.stats.time > _rise_time + 2.5,
+			"the deck rises while gameplay continues"
 	)
 	(
 			u.data["travel"]
 	) = { "frames": frames, "gap_before_mm": worst_gap * 1000, "seat_error_mm": error * 1000 }
 
 
-func _first_cut(branch: int) -> void:
-	if branch != 22:
-		await super._first_cut(branch)
-		return
-	seen.append(branch)
-	u.check(orders.active and orders.index == branch and paused, "lift cut")
-	orders.skip()
-	await u.frames(4)
-	await _terrain("deployed", true)
+	_observing = false
+
+
+func _check_first_call(branch: int) -> void:
+	await super._check_first_call(branch)
+	if branch == 22:
+		u.check(not _observing, "low-first deck observed")
+		await _terrain("deployed", true)
+
+
+func _check_cooling() -> void:
+	await super._check_cooling()
+	u.check(not _observing and u.data.has("travel"), "deck completed before exit")
 
 
 func _die_at_station(id: StringName) -> void:

@@ -55,7 +55,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	shade.color = Color(0.0, 0.0, 0.0, 1.0)
-	i18n.language_changed.connect(_refresh_prompt)
+	GameText.language_changed.connect(_refresh_prompt)
 	_refresh_prompt()
 	prompt.visible = false
 	audio.volume_db = _audio_db(0.0)
@@ -66,7 +66,7 @@ func _ready() -> void:
 
 
 func _refresh_prompt() -> void:
-	prompt.text = i18n.text("v2.cutscene.skip", "PRESS ANY KEY TO SKIP", {})
+	prompt.text = GameText.text("v2.cutscene.skip", "PRESS ANY KEY TO SKIP", {})
 
 
 ## True when `path` is a loadable video in this build (used by callers to pick the fallback).

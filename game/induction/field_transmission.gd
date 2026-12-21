@@ -47,13 +47,13 @@ var _custom := ""
 var _speaker: AudioStreamPlayer
 var _voice_pending := false
 var _duration := 0.0
-var _last_language := ""
 var _panel: Control
 var _width := 0.0
 
 
 func _ready() -> void:
 	hide()
+	GameText.language_changed.connect(_refresh_text)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -107,7 +107,7 @@ func received_lines() -> PackedStringArray:
 		if part != null:
 			result.append(Story.transcript(part))
 		else:
-			result.append(i18n.text(key, CALLS[key], {}))
+			result.append(GameText.text(key, CALLS[key], {}))
 	return result
 
 
@@ -147,7 +147,6 @@ func message(key: String, seconds: float, contact: AudioStreamPlayer = null) -> 
 		_speaker.play(2.5)
 	_duration = seconds
 	_remaining = seconds
-	_last_language = ""
 	_refresh_text()
 
 
@@ -170,10 +169,11 @@ func _next() -> void:
 
 
 func _refresh_text() -> void:
-	_last_language = i18n.language()
+	if _custom.is_empty() and _lines.is_empty():
+		return
 	_width = 0.0
 	if not _custom.is_empty():
-		text = i18n.text(_custom, CALLS[_custom], {})
+		text = GameText.text(_custom, CALLS[_custom], {})
 	else:
 		var part: Story.Beat = _lines.front()
 		text = Story.transcript(part)
@@ -222,8 +222,6 @@ func tick(delta: float, allowed: bool, safe_top: float) -> void:
 	visible = allowed
 	if not visible:
 		return
-	if _last_language != i18n.language():
-		_refresh_text()
 	var age := _duration - _remaining
 	modulate.a = smoothstep(0.0, 0.13, age) * smoothstep(0.0, 0.15, _remaining)
 	if _record_pending and age >= 0.10:

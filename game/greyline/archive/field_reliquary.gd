@@ -360,17 +360,17 @@ func _sealed_target(id: StringName) -> Dictionary:
 			mark = enemy
 			break
 	var remaining: int = _seal_left(seal_id)
-	return _info(id, i18n.text("archive.clear", "Clear the lock · {count} left", {"count": remaining}), mark)
+	return _info(id, GameText.text("archive.clear", "Clear the lock · {count} left", {"count": remaining}), mark)
 
 
 func _descent(id: StringName) -> Dictionary:
 	var p: Vector3 = player.global_position
-	var text: String = i18n.text("archive.down", "Follow the brass rail down", {})
+	var text: String = GameText.text("archive.down", "Follow the brass rail down", {})
 	var turn: Node3D = _next_waypoint()
 	if route_index < 0:
 		var below_ramp: bool = (24.5 - p.z) * 5.0 / 9.0 > p.y + 0.65
 		if p.y < 1.2 and (p.x < 4.75 or p.z > 25.55 or below_ramp):
-			text = i18n.text("archive.cross", "Cross the hall to the brass ramp", {})
+			text = GameText.text("archive.cross", "Cross the hall to the brass ramp", {})
 			if p.x < 2.7 and p.z < 22.0:
 				turn = _marks.get_node("HallCross")
 			elif p.x < 4.15 and p.z < 24.55:
@@ -378,12 +378,12 @@ func _descent(id: StringName) -> Dictionary:
 			else:
 				turn = _marks.get_node("RampFoot")
 		elif p.z > 14.9 or p.y < 4.8:
-			text = i18n.text("archive.up", "Climb to the registry", {})
+			text = GameText.text("archive.up", "Climb to the registry", {})
 			turn = _marks.get_node("RampHead")
 	elif route_index == 0 and p.z > 7.25 and p.x < 7.7:
 		turn = _marks.get_node("EastTurn")
 	elif route_index == 2 and p.z < 7.6:
-		text = i18n.text("archive.bars", "Follow the gallery to the grate", {})
+		text = GameText.text("archive.bars", "Follow the gallery to the grate", {})
 		turn = _marks.get_node("WestTurn")
 	return _info(id, text, turn)
 
@@ -399,33 +399,33 @@ func objective_info() -> Dictionary:
 			return _sealed_target(id)
 		&"d54_m4_core":
 			if brake.used:
-				return _info(id, i18n.text("archive.quiet", "Flank sealed · Extract clearance", {}), core)
-			return _info(id, i18n.text("archive.direct", "Extract clearance · Fast lift", {}), core)
+				return _info(id, GameText.text("archive.quiet", "Flank sealed · Extract clearance", {}), core)
+			return _info(id, GameText.text("archive.direct", "Extract clearance · Fast lift", {}), core)
 		&"d54_m4_extract":
 			var data: Dictionary = {"percent": floori(extract_progress * 100.0)}
-			var text: String = i18n.text("archive.record", "Hold the brass ring · {percent}%", data)
+			var text: String = GameText.text("archive.record", "Hold the brass ring · {percent}%", data)
 			if extract_paused:
-				text = i18n.text("archive.return", "Return to the brass ring · {percent}%", data)
+				text = GameText.text("archive.return", "Return to the brass ring · {percent}%", data)
 			return {"id": id, "text": text, "target": core, "progress": extract_progress}
 		&"d54_m4_power":
 			var count: Dictionary = {"percent": floori(lift.progress() * 100.0)}
-			var text: String = i18n.text("archive.fast", "Freight lift descending · {percent}%", count)
+			var text: String = GameText.text("archive.fast", "Freight lift descending · {percent}%", count)
 			if brake.used:
-				text = i18n.text("archive.slow", "Reserve power · lift at {percent}%", count)
+				text = GameText.text("archive.slow", "Reserve power · lift at {percent}%", count)
 			return {"id": id, "text": text, "target": _marks.get_node("LiftMouth"), "progress": lift.progress()}
 		&"d54_m4_brute":
 			var guard: Node3D = _lift_brute()
-			return _info(id, i18n.text("archive.guard", "Defeat the lift keeper", {}), guard if guard != null else lift)
+			return _info(id, GameText.text("archive.guard", "Defeat the lift keeper", {}), guard if guard != null else lift)
 		&"d54_m4_lift":
-			return _info(id, i18n.text("archive.board", "Step onto the freight lift", {}), lift)
+			return _info(id, GameText.text("archive.board", "Step onto the freight lift", {}), lift)
 		&"d54_m4_ride":
-			var ride: Dictionary = _info(id, i18n.text("archive.ride", "Stay on the lift", {}), null)
+			var ride: Dictionary = _info(id, GameText.text("archive.ride", "Stay on the lift", {}), null)
 			ride["progress"] = 1.0 - lift.progress()
 			return ride
 		&"d54_m4_lever":
 			if lever.used:
-				return _info(id, i18n.text("archive.rising", "Grate rising", {}), grate)
-			return _info(id, i18n.text("archive.lever", "Pull the lever beside the grate", {}), lever)
+				return _info(id, GameText.text("archive.rising", "Grate rising", {}), grate)
+			return _info(id, GameText.text("archive.lever", "Pull the lever beside the grate", {}), lever)
 		&"d54_m4_evac":
-			return _info(id, i18n.text("archive.evac", "Return to the platform with the cylinder", {}), evac)
+			return _info(id, GameText.text("archive.evac", "Return to the platform with the cylinder", {}), evac)
 	return super.objective_info()

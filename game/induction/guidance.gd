@@ -27,8 +27,7 @@ func _ready() -> void:
 	# The lesson floats as text. Leave the scene visible behind it.
 	_bar.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_hint.add_theme_font_override("font", Ink.BODY)
-	_hint.add_theme_color_override("font_outline_color", Ink.SHADE)
-	_hint.add_theme_constant_override("outline_size", 5)
+	_style_text(_hint)
 	_bar.item_rect_changed.connect(queue_redraw)
 	# Wait for the radio to bind. Its script owns content, timing and input.
 	_style_captions.call_deferred()
@@ -40,6 +39,15 @@ func _ready() -> void:
 		_quality(director.quality_level, director.budget_scale)
 
 
+## Keep strokes readable above the bright gauntlet and glass without a panel.
+func _style_text(label: Label) -> void:
+	label.add_theme_color_override("font_outline_color", Color(Ink.SHADE, 0.98))
+	label.add_theme_constant_override("outline_size", 6)
+	label.add_theme_color_override("font_shadow_color", Color(Ink.INK, 0.85))
+	label.add_theme_constant_override("shadow_offset_x", 0)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+
+
 func _style_captions() -> void:
 	if not is_inside_tree():
 		return
@@ -48,8 +56,7 @@ func _style_captions() -> void:
 	if radio != null:
 		radio.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 		radio.add_theme_font_override("font", Ink.BODY)
-		radio.add_theme_color_override("font_outline_color", Ink.SHADE)
-		radio.add_theme_constant_override("outline_size", 5)
+		_style_text(radio)
 
 
 func _process(delta: float) -> void:

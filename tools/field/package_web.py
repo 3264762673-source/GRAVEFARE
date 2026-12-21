@@ -47,7 +47,7 @@ WEB_FILES = (
 
 
 def directions(version: str) -> str:
-    return f"""GRAVEFARE    /    LAST TRAIN
+    return f"""GRAVEFARE    /    LAST TRAIN OUT
 Local Web edition   ·   World {version}
 
 Extract the full archive. On macOS, open Play Web.command. On other systems
@@ -56,7 +56,9 @@ Use a browser with WebGL 2 and threads. Leave the terminal open while playing.
 Press Control+C in the terminal to stop the server. Opening index.html directly
 will not start the game. The server accepts connections from this computer only.
 
-This Web edition uses English dialogue and supports Chinese subtitles.
+This Web edition uses English dialogue. To change the display language,
+replace en in the local URL's ?language=en with ja, id, ko, de, fr, es,
+pt-BR, ru, it or pl. Chinese and unknown codes select English.
 Browser saves belong to each origin. Use python3 web_launcher.py --port 8128
 to keep the same local address on subsequent launches.
 
@@ -78,10 +80,11 @@ def licenses(directory: Path) -> dict[str, Path]:
     files = {
         "Godot-LICENSE.txt": directory / "LICENSE.txt",
         "Godot-COPYRIGHT.txt": directory / "COPYRIGHT.txt",
-        "NotoSans-Generated-OFL.txt": fonts / "generated/NotoSans-OFL.txt",
         "netfox-LICENSE.txt": addons / "netfox/LICENSE",
         "netfox-internals-LICENSE.txt": addons / "netfox.internals/LICENSE",
     }
+    for suffix in ("", "JP", "KR", "SC", "TC"):
+        files[f"NotoSans{suffix}-Generated-OFL.txt"] = fonts / f"generated/NotoSans{suffix}-OFL.txt"
     for family in (
         "noto-sans-sc",
         "noto-serif-sc",

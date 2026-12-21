@@ -65,9 +65,9 @@ func interact(actor: Node) -> bool:
 		if not keys.get(required_key, false):
 			access_denied.emit(required_key)
 			if text_style == &"v2":
-				GameState.notify(&"v2.door.denied", "Sealed: needs the {color} sigil", {"color": _key_label()})
+				GameState.notify(&"v2.door.denied", "Sealed: needs the {color} sigil", {"color": KeyToken.color_label.bind(required_key)})
 			else:
-				GameState.notify(&"door.denied", "Access denied: needs the {color} access token", {"color": _key_label()})
+				GameState.notify(&"door.denied", "Access denied: needs the {color} access token", {"color": KeyToken.color_label.bind(required_key)})
 			return true
 	open_door()
 	return true
@@ -77,10 +77,10 @@ func interact_prompt() -> String:
 	if is_open:
 		return ""
 	if not is_locked():
-		return i18n.text("prompt.open_door", "Open door", {})
+		return GameText.text("prompt.open_door", "Open door", {})
 	if text_style == &"v2":
-		return i18n.text("v2.prompt.open_locked", "Open the {color} seal door", {"color": _key_label()})
-	return i18n.text("prompt.open_locked", "Open the {color} security door", {"color": _key_label()})
+		return GameText.text("v2.prompt.open_locked", "Open the {color} seal door", {"color": _key_label()})
+	return GameText.text("prompt.open_locked", "Open the {color} security door", {"color": _key_label()})
 
 
 func _key_label() -> String:

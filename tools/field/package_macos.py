@@ -28,11 +28,11 @@ NAME = EDITION
 
 def readme(version: str, runtime_version: str, signed: bool) -> str:
     signature = "locally signed" if signed else "unsigned"
-    return f"""GRAVEFARE    /    LAST TRAIN
+    return f"""GRAVEFARE    /    LAST TRAIN OUT
 Apple Silicon   ·   World {version}   ·   Godot {runtime_version} debug runtime
 
 Open {NAME}.app for English.
-For Chinese text with the same English voices, open Chinese Subtitles.command
+For a debug preview in Simplified Chinese, open Chinese Subtitles.command
 beside the app. Keep the launcher in the same folder as {NAME}.app.
 
 This local build is {signature} and not notarized. Open it only if you trust
@@ -124,7 +124,7 @@ def main() -> None:
         command = folder / "Chinese Subtitles.command"
         command.write_text(
             '#!/bin/sh\nset -eu\ncd "$(dirname "$0")"\n'
-            f'exec "./{NAME}.app/Contents/MacOS/{NAME}" "$@" -- --language=zh\n'
+            f'exec "./{NAME}.app/Contents/MacOS/{NAME}" "$@" -- --preview-language=zh\n'
         )
         command.chmod(0o755)
         candidate = temp / "standalone.zip"

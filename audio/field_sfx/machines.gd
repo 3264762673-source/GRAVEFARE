@@ -1,6 +1,6 @@
 extends Node
 ## The actual valve position is the clock. Only a checkpoint followed by its
-## matching film may play a pressure change. Restores emit none of these.
+## matching live order may play a pressure change. Restores emit none of these.
 
 signal accent(cue: StringName, pitch: float, source: Vector3)
 
@@ -60,7 +60,9 @@ func _physics_process(_delta: float) -> void:
 	if _held() or not _mission.player.alive:
 		return
 	if _waiting >= 0:
-		if _orders.active and _orders.index == _waiting:
+		# The radio keeps the camera in the player's hands. In particular,
+		# order 23 may start only after the access check has succeeded.
+		if not get_tree().paused and _orders.index == _waiting:
 			_pressure(_waiting)
 		return
 	if _active == &"" or _orders.active or get_tree().paused:
@@ -108,7 +110,7 @@ func _pressure(shot: int) -> void:
 
 
 func _locked(shot: int) -> void:
-	if _scene != shot or not _orders.active or _held() or not _mission.player.alive:
+	if _scene != shot or _orders.index != shot or _held() or not _mission.player.alive:
 		return
 	_scene = -1
 	var part: Node3D = _mission.deck if shot == 22 else _mission.core_door
@@ -119,7 +121,7 @@ func _locked(shot: int) -> void:
 
 
 func _held() -> bool:
-	# The movers follow the film clock. A rotation can end while the log is still open.
+	# A rotation can end while a dialogue hold is still active.
 	return _turn.visible or _orders.dialogue_held()
 
 

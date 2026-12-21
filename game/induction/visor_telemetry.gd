@@ -17,6 +17,10 @@ var _inset: Vector4
 @onready var _font: Font = UiKit.font("bold")
 
 
+func _ready() -> void:
+	GameText.language_changed.connect(queue_redraw)
+
+
 func sample(key: String, at: float, t: float, inset: Vector4) -> void:
 	_key = key
 	_time = at
@@ -41,21 +45,21 @@ func _draw() -> void:
 	draw_set_transform(center, 0.0, Vector2.ONE * zoom)
 	if _time < 13.8:
 		var fade := smoothstep(0.1, 0.45, _time) * (1.0 - smoothstep(3.5, 5.0, _time))
-		var place := i18n.text("field.front", "PORT CALDER   /   DAY 213   /   SOUTH BANK", {})
+		var place := GameText.text("field.front", "PORT CALDER   /   DAY 213   /   SOUTH BANK", {})
 		_line(place, Vector2(0, -144), BRASS, fade, 23)
 		return
 	if _key == "vitals":
 		_roster()
 	elif _key == "link" or _key == "lost":
-		var channel := i18n.text("field.link", "COMMAND  /  LINK FAILED", {}) if _key == "link" else i18n.text("field.depot", "MERCER DEPOT  /  NO SIGNAL", {})
+		var channel := GameText.text("field.link", "COMMAND  /  LINK FAILED", {}) if _key == "link" else GameText.text("field.depot", "MERCER DEPOT  /  NO SIGNAL", {})
 		_channel(channel, ALERT)
 	elif _key == "call":
-		_channel(i18n.text("field.incoming", "CIVIL EMERGENCY  /  INCOMING", {}), LINK)
+		_channel(GameText.text("field.incoming", "CIVIL EMERGENCY  /  INCOMING", {}), LINK)
 	elif _key == "knockback":
 		var seconds := _fraction * 4.9
 		if seconds > 3.64:
 			var fade := smoothstep(3.64, 3.82, seconds) * (1.0 - smoothstep(4.74, 4.90, seconds))
-			_line(i18n.text("field.reply", "ELLIE   Nat! He tapped twice!", {}), Vector2(0, -94), LINK, fade, 25)
+			_line(GameText.text("field.reply", "ELLIE   Nat! He tapped twice!", {}), Vector2(0, -94), LINK, fade, 25)
 		for hit: float in [2.58, 3.59]:
 			var age := seconds - hit
 			if age >= 0.0 and age < 0.32:
@@ -64,17 +68,24 @@ func _draw() -> void:
 
 
 func _line(copy: String, at: Vector2, tone: Color, fade: float, px: int) -> void:
+	px = _fit(copy, px, 770.0)
 	var pos := at - Vector2(385.0, 0.0)
 	draw_string_outline(_font, pos, copy, HORIZONTAL_ALIGNMENT_CENTER, 770, px, 5, Color(DARK, fade))
 	draw_string(_font, pos, copy, HORIZONTAL_ALIGNMENT_CENTER, 770, px, Color(tone, fade))
 
 
+func _fit(copy: String, px: int, room: float) -> int:
+	var extent: float = _font.get_string_size(copy, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	return clampi(floori(px * room / maxf(extent, 1.0)), 18, px)
+
+
 func _roster() -> void:
 	var fade := smoothstep(0.29, 0.37, _fraction) * (1.0 - smoothstep(0.85, 0.97, _fraction))
-	var head := i18n.text("field.check", "SQUAD VITALS", {})
+	var head := GameText.text("field.check", "7TH HEAVY SQUAD   /   VITALS", {})
 	_line(head, Vector2(0, -135), BRASS, fade, 23)
-	var kia := i18n.text("field.kia", "KIA", {})
-	var alive := i18n.text("field.online", "ONLINE", {})
+	var kia := GameText.text("field.kia", "KIA", {})
+	var alive := GameText.text("field.online", "ONLINE", {})
+	var status_size: int = mini(_fit(kia, 20, 115), _fit(alive, 20, 115))
 	for i in ROSTER.size():
 		var on := i == 6
 		var reveal := smoothstep(0.33 + 0.052 * i, 0.39 + 0.052 * i, _fraction)
@@ -85,7 +96,7 @@ func _roster() -> void:
 		draw_rect(Rect2(-209, y - 4, 3, 33), Color(tint, alpha))
 		draw_string(_font, Vector2(-192, y + 20), "%02d" % (i + 1), HORIZONTAL_ALIGNMENT_LEFT, 40, 18, Color(BRASS, fade))
 		draw_string(_font, Vector2(-147, y + 20), ROSTER[i], HORIZONTAL_ALIGNMENT_LEFT, 128, 21, Color(PAPER, fade))
-		draw_string(_font, Vector2(74, y + 20), alive if on else kia, HORIZONTAL_ALIGNMENT_RIGHT, 115, 20, Color(tint, alpha))
+		draw_string(_font, Vector2(74, y + 20), alive if on else kia, HORIZONTAL_ALIGNMENT_RIGHT, 115, status_size, Color(tint, alpha))
 		if on:
 			var pulse := PackedVector2Array()
 			for x in 47:

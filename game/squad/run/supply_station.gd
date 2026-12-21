@@ -30,7 +30,7 @@ func interact(_hero: Node3D) -> bool:
 func prompt_text() -> String:
 	if used:
 		return ""
-	return i18n.text("squad.prompt.supply", "Use supply station · restore {pct}% HP to the squad", {"pct": int(round(heal_ratio() * 100.0))})
+	return GameText.text("squad.prompt.supply", "Use supply station · restore {pct}% HP to the squad", {"pct": int(round(heal_ratio() * 100.0))})
 
 
 ## Share of max health one use heals (0..1).

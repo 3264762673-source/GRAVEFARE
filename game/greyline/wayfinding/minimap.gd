@@ -20,6 +20,7 @@ const SLOP := 24.0
 @onready var _lights: MultiMeshInstance3D = $"../../RouteLights"
 @onready var _focus: Node = $"../../MissionFocus"
 @onready var _model: SubViewport = $SectionView
+@onready var _caption: Label = $Legend
 var _floor := FloorPlan.new()
 var _region: NavigationRegion3D
 var _center: Vector2
@@ -31,7 +32,6 @@ var _touch := false
 var _signal := 0.0
 var _previous: StringName
 var _legend := 0.0
-var _hint := ""
 var _clock := 0.0
 var _last_fov := 0.0
 var _last_plan := -1
@@ -47,19 +47,21 @@ func _ready() -> void:
 	$"../Transmission".radio_opened.connect(_ping)
 	visibility_changed.connect(_release)
 	get_viewport().size_changed.connect(_release)
-	i18n.language_changed.connect(_localize)
+	GameText.language_changed.connect(_localize)
 	_localize()
 
 
 func _localize() -> void:
 	if _touch:
-		_hint = i18n.text("field.minimap_hold", "Hold to face route", {})
+		_caption.text = GameText.text("field.minimap_hold", "Hold to face route", {})
 	else:
 		var keys := InputMap.action_get_events(&"field_focus")
 		var key := ""
 		if not keys.is_empty() and keys[0] is InputEventKey:
 			key = OS.get_keycode_string(keys[0].physical_keycode if keys[0].physical_keycode else keys[0].keycode)
-		_hint = i18n.text("field.minimap_key", "{key}  Face route", {"key": key})
+		_caption.text = GameText.text("field.minimap_key", "{key}  Face route", {"key": key})
+	accessibility_name = _caption.text
+	_caption.offset_top = -26.0
 
 
 func _ping() -> void:
@@ -159,6 +161,9 @@ func _process(delta: float) -> void:
 			_legend = 5.0
 	_signal = maxf(0.0, _signal - dt)
 	_legend = maxf(0.0, _legend - dt)
+	_caption.visible = _legend > 0.0 and not _focus.guiding()
+	if _caption.visible:
+		_caption.modulate.a = minf(1.0, _legend * 3.0)
 	# Cache the drawing between map updates when the camera is still. Moving
 	# mission targets can change independently of the cached floor path.
 	var actor: FpsPlayer = _orders._player
@@ -169,7 +174,7 @@ func _process(delta: float) -> void:
 	var pin := stop.global_position if is_instance_valid(stop) else Vector3.INF
 	_center = (size * Vector2(0.5, 0.58)).round()
 	var changed: bool = _floor.follow(actor, size, _center, forward_metres, dt, _touch)
-	var animated: bool = _signal > 0.0 or (_legend > 0.0 and _legend < 0.4) or _finger >= 0 or _focus.guiding()
+	var animated: bool = _signal > 0.0 or _finger >= 0 or _focus.guiding()
 	if (animated or _transition or _last_plan != _lights.plan_version or _last_pin != pin
 			or changed or _last_fov != actor.camera.fov):
 		queue_redraw()
@@ -203,8 +208,6 @@ func _draw() -> void:
 				_pin(slot, _lights.live_stop(slot), origin)
 	_car_bearing()
 	_arrow()
-	if _legend > 0.0 and not _focus.guiding():
-		_caption()
 
 
 func _cutaway(player: FpsPlayer) -> void:
@@ -419,16 +422,3 @@ func _arrow() -> void:
 	elif _focus.guiding():
 		for i in 4:
 			draw_arc(_center, 16.0, i * PI * 0.5 - 0.38, i * PI * 0.5 + 0.38, 8, GOLD, 2.5, true)
-
-
-func _caption() -> void:
-	var font := get_theme_font("font")
-	var px := 16
-	var w := ceilf(font.get_string_size(_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
-	if w > size.x - 34.0:
-		return
-	var a := minf(1.0, _legend * 3.0)
-	var p := Vector2(14, size.y - 26.0)
-	draw_rect(Rect2(p, Vector2(w + 8.0, 22.0)), Color(INK, a * 0.32))
-	draw_string_outline(font, p + Vector2(4, 16), _hint, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 3, Color(INK, a * 0.8))
-	draw_string(font, p + Vector2(4, 16), _hint, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(PAPER, a))

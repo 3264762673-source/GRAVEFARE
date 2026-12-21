@@ -25,7 +25,7 @@ exec "$HERE/godot-runtime" --main-pack "$HERE/../Resources/game.pck" "$@"
 SUBTITLES = f'''#!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-exec "./{APP}.app/Contents/MacOS/{APP}" "$@" -- --language=zh
+exec "./{APP}.app/Contents/MacOS/{APP}" "$@" -- --preview-language=zh
 '''
 # ImageIO uses ARGB for the two smallest standard-resolution plates.
 PLATES = {

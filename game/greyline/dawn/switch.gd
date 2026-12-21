@@ -13,5 +13,5 @@ func interact_prompt() -> String:
 	if used or not enabled:
 		return ""
 	if optional_brake:
-		return i18n.text("dawn.free", "Release brake", {})
-	return i18n.text("dawn.lever", "Lower bridge", {})
+		return GameText.text("dawn.free", "Release brake", {})
+	return GameText.text("dawn.lever", "Lower bridge", {})

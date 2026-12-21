@@ -142,17 +142,17 @@ func objective_info() -> Dictionary:
 		&"tower_a":
 			id = &"m6_tower_a"
 			target = _relay_a
-			text = i18n.text("d55.m6.obj.tower_a", "Shut down the first tower relay", {})
+			text = GameText.text("d55.m6.obj.tower_a", "Shut down the first tower relay", {})
 		&"tower_b":
 			id = &"m6_tower_b"
 			target = _relay_b
-			text = i18n.text("d55.m6.obj.tower_b", "Cross the causeway and shut down the second relay", {})
+			text = GameText.text("d55.m6.obj.tower_b", "Cross the causeway and shut down the second relay", {})
 		&"exit":
 			id = &"m6_exit"
 			target = _exit_marker
-			text = i18n.text("d55.m6.obj.exit", "Go through the exit", {})
+			text = GameText.text("d55.m6.obj.exit", "Go through the exit", {})
 		_:
-			return { "id": &"done", "text": i18n.text("d55.m6.obj.done", "Causeway clear", {}), "target": null, "progress": -1.0 }
+			return { "id": &"done", "text": GameText.text("d55.m6.obj.done", "Causeway clear", {}), "target": null, "progress": -1.0 }
 	return { "id": id, "text": text, "target": target, "progress": -1.0 }
 
 

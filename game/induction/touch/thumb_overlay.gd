@@ -15,7 +15,7 @@ var cancelled: bool = false
 
 
 func _ready() -> void:
-	i18n.language_changed.connect(queue_redraw)
+	GameText.language_changed.connect(queue_redraw)
 
 
 func update_preview(held: bool, cancel: bool) -> void:
@@ -62,4 +62,4 @@ func _draw() -> void:
 		var ray := Vector2(14, 14 * side)
 		lines.rail(at - ray + Vector2.UP * 11, at + ray + Vector2.UP * 11, pen, 4.0)
 	lines.submit(self)
-	Ink.caption(self, Ink.BODY, i18n.text("field.grip.cancel", "Cancel", {}), at + Vector2.DOWN * 22, 20, pen)
+	Ink.caption(self, Ink.BODY, GameText.text("field.grip.cancel", "Cancel", {}), at + Vector2.DOWN * 22, 20, pen)

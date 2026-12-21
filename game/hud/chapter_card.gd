@@ -12,7 +12,7 @@ var entry: Dictionary = {}
 
 
 func _ready() -> void:
-	i18n.language_changed.connect(_apply)
+	GameText.language_changed.connect(_apply)
 	if not entry.is_empty():
 		_apply()
 
@@ -30,14 +30,14 @@ func _apply() -> void:
 	var prefix: String = "classic." + String(entry.get("id", "map")) + "."
 	name = "Card_%s" % String(entry.get("id", "map"))
 	text = ""
-	_title.text = i18n.text(prefix + "title", String(entry.get("title", "")))
+	_title.text = GameText.text(prefix + "title", String(entry.get("title", "")))
 	(
 			_theme.text
-	) = i18n.text("menu.card_theme", "Theme: {theme}", { "theme": i18n.text(prefix + "theme", String(entry.get("theme", "—"))) })
-	_brief.text = i18n.text(prefix + "brief", String(entry.get("brief", "")))
+	) = GameText.text("menu.card_theme", "Theme: {theme}", { "theme": GameText.text(prefix + "theme", String(entry.get("theme", "—"))) })
+	_brief.text = GameText.text(prefix + "brief", String(entry.get("brief", "")))
 	(
 			_par.text
-	) = i18n.text(
+	) = GameText.text(
 			"menu.card_par",
 			"Par {time}",
 			{ "time": format_time(float(entry.get("par", 0.0))) }

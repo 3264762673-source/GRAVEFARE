@@ -123,8 +123,7 @@ class FieldRun:
 				mark = 3 if tree.route == "wing" and rescues == 0 else 1
 			var earned: int = mark << (2 * (chapter - 1))
 			check.check(game.settings.route_stamps == (stamps | earned), "earned route stamp only")
-		var preview := OS.has_feature("editor") and OS.is_debug_build()
-		check.check(policy.calls.size() == (0 if preview else 1), "preview vs isolated chapter admission")
+		check.check(policy.calls.size() == 1, "one isolated chapter admission, including editor tests")
 		check.check(game.settings.campaign_unlocked == unlock, "campaign progression unchanged")
 		game.open_main_menu()
 		await check.frames(5)

@@ -263,28 +263,28 @@ func objective_info() -> Dictionary:
 	_waiting_in_lift = _wait_message(id)
 	var info: Dictionary
 	if id == &"done":
-		return _info(id, i18n.text("yard.done", "Dispatch power restored", {}), null)
+		return _info(id, GameText.text("yard.done", "Dispatch power restored", {}), null)
 	if id == &"m3_repair":
 		var nearby: Node3D = _threat(&"", cart)
 		if nearby != null:
-			info = _info(id, i18n.text("yard.clear", "Clear enemies near the mail cart", {}), nearby)
+			info = _info(id, GameText.text("yard.clear", "Clear enemies near the mail cart", {}), nearby)
 		else:
-			info = _info(id, i18n.text("yard.repair", "Guard the cart during repairs", {}), cart)
+			info = _info(id, GameText.text("yard.repair", "Guard the cart during repairs", {}), cart)
 	elif cart.state == &"blocked":
-		info = _info(id, i18n.text("yard.block", "Step off the track", {}), cart)
+		info = _info(id, GameText.text("yard.block", "Step off the track", {}), cart)
 	elif player != null and _start_left <= 0.0 and not cart.is_running() and not cart.at_end():
-		info = _info(id, i18n.text("yard.wait", "Catch up with the mail cart", {}), cart)
+		info = _info(id, GameText.text("yard.wait", "Catch up with the mail cart", {}), cart)
 	elif id in [&"m3_switch1", &"m3_switch2"]:
 		info = _point_info(id)
 	elif id == &"m3_door":
-		info = _info(id, i18n.text("yard.gate", "Cover the power cart as it rams the gate", {}), cart)
+		info = _info(id, GameText.text("yard.gate", "Cover the power cart as it rams the gate", {}), cart)
 	elif id == &"m3_lift":
 		if _waiting_in_lift:
-			info = _info(id, i18n.text("yard.arrive", "Wait for the mail cart", {}), null)
+			info = _info(id, GameText.text("yard.arrive", "Wait for the mail cart", {}), null)
 		else:
-			info = _info(id, i18n.text("yard.lift", "Join the power cart on the lift", {}), lift_stand)
+			info = _info(id, GameText.text("yard.lift", "Join the power cart on the lift", {}), lift_stand)
 	else:
-		info = _info(id, i18n.text("yard.pace", "Stay near the cart to speed it up", {}), cart)
+		info = _info(id, GameText.text("yard.pace", "Stay near the cart to speed it up", {}), cart)
 	info["progress"] = cart.progress_ratio()
 	info["secondary_progress"] = cart.health_ratio()
 	return info
@@ -297,7 +297,7 @@ func _point_info(id: StringName) -> Dictionary:
 		west = not _near(player.global_position, lever_s2.global_position, 18.0)
 	var lever: D54LeverSwitch = lever_s1 if west else lever_s2
 	if not s1_thrown and not s2_thrown and player != null and not _near(player.global_position, lever.global_position, 17.0):
-		return _info(id, i18n.text("mail.route.choice", "Set both switches in either order", {}), lever)
+		return _info(id, GameText.text("mail.route.choice", "Set both switches in either order", {}), lever)
 	var segment: StringName = &"s1" if west else &"s2"
 	if not lever.enabled:
 		var threat: Node3D
@@ -305,11 +305,11 @@ func _point_info(id: StringName) -> Dictionary:
 			threat = _threat(segment, lever)
 		var route: Node3D = threat if threat != null else lever
 		if west:
-			return _info(id, i18n.text("yard.guard_w", "Clear the west switch", {}), route)
-		return _info(id, i18n.text("yard.guard_e", "Clear the east switch", {}), route)
+			return _info(id, GameText.text("yard.guard_w", "Clear the west switch", {}), route)
+		return _info(id, GameText.text("yard.guard_e", "Clear the east switch", {}), route)
 	if west:
-		return _info(id, i18n.text("yard.west", "Throw the west switch", {}), lever)
-	return _info(id, i18n.text("yard.east", "Throw the east switch", {}), lever)
+		return _info(id, GameText.text("yard.west", "Throw the west switch", {}), lever)
+	return _info(id, GameText.text("yard.east", "Throw the east switch", {}), lever)
 
 
 func _threat(segment: StringName, anchor: Node3D) -> Node3D:

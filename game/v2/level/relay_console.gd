@@ -59,7 +59,7 @@ func interact(actor: Node) -> bool:
 func interact_prompt() -> String:
 	if started:
 		return ""
-	return i18n.text("v2.prompt.relay", "Restart the relay", {})
+	return GameText.text("v2.prompt.relay", "Restart the relay", {})
 
 
 func aim_point() -> Vector3:

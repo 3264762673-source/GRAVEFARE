@@ -261,13 +261,13 @@ func _refresh_banner() -> void:
 	if banner == null:
 		return
 	if finished:
-		banner.text = i18n.text("rift.banner_done", "CACHE UNLOCKED", {})
+		banner.text = GameText.text("rift.banner_done", "CACHE UNLOCKED", {})
 	elif not active:
-		banner.text = i18n.text("rift.banner_ready", "RIFT // 03 WAVES", {})
+		banner.text = GameText.text("rift.banner_ready", "RIFT // 03 WAVES", {})
 	else:
 		(
 				banner.text
-		) = i18n.text(
+		) = GameText.text(
 				"rift.banner_wave",
 				"WAVE {wave}/3 · {left}",
 				{ "wave": mini(wave_index + 1, 3), "left": live_enemies.size() }

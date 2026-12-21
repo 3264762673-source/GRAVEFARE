@@ -858,6 +858,18 @@ class Ride:
     def navigate(self, origin: str, language: str, notch: bool) -> None:
         page, v = self.page, self.view
         loaded = set()
+        # Retain the loading text even if a warm browser removes the overlay
+        # between the first paint and our DOM inspection.
+        page.add_init_script("""(() => {
+            const watch = new MutationObserver(() => {
+                const progress = document.querySelector('#status-percent')?.textContent;
+                if (progress) {
+                    window.__loadingLabel = progress;
+                    watch.disconnect();
+                }
+            });
+            watch.observe(document, {childList:true, subtree:true});
+        })();""")
 
         def response(reply):
             resource = reply.url.removeprefix(origin).split("?", 1)[0]
@@ -897,17 +909,19 @@ class Ride:
         )
         self.info["shell"] = page.evaluate("""() => ({
             lang:document.documentElement.lang, title:document.title,
-            progress:document.querySelector("#status-percent")?.textContent,
+            progress:window.__loadingLabel || document.querySelector("#status-percent")?.textContent,
             touch:navigator.maxTouchPoints, viewport:document.querySelector('meta[name="viewport"]')?.content
         })""")
         shell = self.info["shell"]
         self.check(shell["touch"] > 0, "touch_device")
-        if "zip_sha256" in self.info:
-            self.check(shell["title"] == "GRAVEFARE · Last Train", "edition_title")
+        messages = json.loads((ROOT / "localization/messages.json").read_text())["messages"]
+        # This legacy browser journey launches only English and Chinese.
+        # Both use English for automatic language selection.
+        self.check(shell["title"] == messages["rail.window_title"]["translations"]["en"], "edition_title")
+        loading = messages["loading.progress"]["translations"]["en"]
+        pattern = re.escape(loading).replace(re.escape("{percent}"), r"(?:\d+|--)")
         self.check(
-            shell["lang"] == ("zh-CN" if language == "zh" else "en")
-            and ("加载进度" if language == "zh" else "Loading progress")
-            in shell.get("progress", ""),
+            shell["lang"] == "en" and bool(re.fullmatch(pattern, shell.get("progress") or "")),
             "loading_language",
         )
         self.wait("shell", lambda f: ink(f, (0, 0, v.w, v.h), 85) > 50, 8)

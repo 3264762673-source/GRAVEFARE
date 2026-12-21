@@ -28,22 +28,22 @@ func _run() -> void:
 	hud.member_left(blank)
 	# Test-only launch-language injection follows the SDK's own lifecycle fixture.
 	# Production game code only consumes the public language and change signal.
-	for language: String in ["en", "zh", "id", "fr", "es"]:
+	for language: String in ["en", "zh", "id", "zh-TW", "fr", "es"]:
 		i18n._receive_language(language)
 		await process_frame
+		var effective: String = "en" if language in ["zh", "zh-TW"] else language
 		var expected: Array = {
 			"en": ["Join", "Ready", "Online in this session: 2", "Alice [b]{name} joined", "Player left", "Loaded"],
-			"zh": ["加入", "就绪", "当前在线人数：2", "Alice [b]{name} 加入了游戏", "玩家 离开了游戏", "已加载"],
 			"id": ["Gabung", "Siap", "Pemain online dalam sesi ini: 2", "Alice [b]{name} bergabung", "Pemain keluar", "Selesai dimuat"],
 			"fr": ["Rejoindre", "Prêt", "En ligne dans cette session : 2", "Alice [b]{name} a rejoint la session", "Joueur a quitté la session", "Chargée"],
 			"es": ["Unirse", "Listo", "En línea en esta sesión: 2", "Alice [b]{name} se ha unido", "Jugador ha salido", "Cargado"],
-		}[language]
+		}[effective]
 		check(hud._join.text == expected[0] and hud._status.text == expected[1], language + " buttons and status refresh")
 		check(hud._count.text == expected[2], language + " count survives late language changes")
 		check(hud._board.text.contains(expected[3]) and hud._board.text.contains(expected[4]), language + " notices rerender without translating/interpolating player names")
 		check(hud._progress.text.contains(expected[5]) and hud._progress.text.contains("3"), language + " progress is preserved")
 		check(hud._join.disabled and not hud._leave.disabled, language + " switching does not change readiness")
-		check(TranslationServer.get_locale().begins_with(language), language + " layout locale follows SDK selection")
+		check(TranslationServer.get_locale().begins_with(effective), language + " layout locale follows effective game language")
 		for count in [0, 1, 2, 50]:
 			hud.show_count(count)
 			check(hud._count.text.ends_with(str(count)) and not hud._count.text.contains("{count}"), language + " count formatted")
@@ -78,7 +78,7 @@ func _run() -> void:
 	hud._configured_title = "Owner's original title"
 	i18n._receive_language("en")
 	check(hud._title.text == "Owner's original title", "owner content stays unchanged")
-	i18n._receive_language("de")
+	i18n._receive_language("fil")
 	check(hud._join.text == "Join" and hud._status.text.contains("Connection failed"), "untranslated language falls back to English")
 	hud.clear_notices()
 	check(hud._notices.is_empty() and not hud._board.text.contains("Alice"), "notice clear remains effective")

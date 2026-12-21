@@ -8,9 +8,7 @@ var _hud: Control
 
 func _run() -> void:
 	u = Util.new(self)
-	_lang = _arg("--language", "zh")
-	if not _lang in ["en", "zh"]:
-		_lang = "fallback"
+	_lang = GameText.language()
 	if u.out_dir.is_empty():
 		u.out_dir = ProjectSettings.globalize_path("res://tmp/oath/legibility/" + _lang)
 	DirAccess.make_dir_recursive_absolute(u.out_dir)
@@ -165,9 +163,9 @@ func _check_field_names() -> void:
 	mission.gallery_entered = true
 	mission._spawn_segment(&"gallery")
 	var count: int = mission._left(&"gallery")
-	var label: String = i18n.text("field.gallery_dead", "Clear a path to the winch · Wave {count}/3",
+	var label: String = GameText.text("field.gallery_dead", "Clear a path to the winch · Wave {count}/3",
 			{"count": 1})
-	var wave := "第 1/3 波" if _lang == "zh" else "Wave 1/3"
+	var wave: String = "1/3"
 	var info: Dictionary = mission.objective_info()
 	u.check(count > 0 and info.id == &"d54_m1_gallery_fight", "gallery objective retained")
 	u.check(info.text == label and label.contains(wave), "gallery shows the live wave")
@@ -180,7 +178,7 @@ func _check_field_names() -> void:
 	u.check(level.get_node("Arsenal/Pickup_glock17").try_collect(player), "sidearm picked up")
 	u.check(player.weapons.select_weapon_id(&"glock17"), "sidearm equipped")
 	await u.frames(24)
-	var name_text: String = "夜行证" if _lang == "zh" else "Night Pass"
+	var name_text: String = GameText.text("field.night_pass", "Night Pass")
 	u.check(receipts.size() == 1 and receipts[0].contains(name_text), "matching sidearm receipt")
 	u.check(_hud._weapon_label.text == name_text, "field sidearm name")
 	await u.screenshot("night_pass")
@@ -193,7 +191,7 @@ func _check_field_names() -> void:
 			break
 		_press(&"swap")
 		await u.frames(26)
-	var expected: String = "铆钉" if _lang == "zh" else "Rivet"
+	var expected: String = GameText.text("field.swap.ak74n", "Rivet")
 	u.check(receipts.size() == 2 and receipts[1].contains(expected), "matching Rivet receipt")
 	u.check(pad._preview == &"ak74n" and pad.button(&"swap").accessibility_name.contains(expected), "Rivet next")
 	await u.screenshot("rivet_next")

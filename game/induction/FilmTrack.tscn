@@ -4,12 +4,14 @@
 [ext_resource type="PackedScene" path="res://audio/last_train/TrainRadio.tscn" id="22_rail"]
 [ext_resource type="Script" path="res://game/induction/visor_telemetry.gd" id="visor_hud"]
 [ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/swing_02.wav" id="6_sweep"]
+[ext_resource type="Font" path="res://assets/fonts/generated/ui_font.tres" id="font_intl"]
 [ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="8_serif"]
 [ext_resource type="PackedScene" path="res://audio/seven_foley/Signals.tscn" id="seven_foley"]
 [ext_resource type="PackedScene" path="res://game/seven/dialogue/RadioStrip.tscn" id="seven_calls"]
 
 [sub_resource type="FontVariation" id="Title"]
 base_font = ExtResource("8_serif")
+fallbacks = Array[Font]([ExtResource("font_intl")])
 variation_opentype = {2003265652: 900}
 spacing_glyph = 3
 

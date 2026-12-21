@@ -56,7 +56,7 @@ func interact(actor: Node) -> bool:
 func interact_prompt() -> String:
 	if started or opened:
 		return ""
-	return i18n.text("v2.m4.prompt.valve", "Turn the forge valve", {})
+	return GameText.text("v2.m4.prompt.valve", "Turn the forge valve", {})
 
 
 func aim_point() -> Vector3:

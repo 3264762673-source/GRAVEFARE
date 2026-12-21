@@ -40,7 +40,7 @@ func _ready() -> void:
 	$Dial/Column/Opacity/Less.pressed.connect(_adjust.bind(0.0, -0.05))
 	$Dial/Column/Opacity/More.pressed.connect(_adjust.bind(0.0, 0.05))
 	resized.connect(_arrange, CONNECT_DEFERRED)
-	i18n.language_changed.connect(_translate)
+	GameText.language_changed.connect(_translate)
 	get_parent().visibility_changed.connect(_check_parent)
 	visibility_changed.connect(func() -> void: set_process(is_visible_in_tree()))
 	set_process(false)
@@ -104,33 +104,41 @@ func _arrange() -> void:
 func _translate() -> void:
 	if not is_visible_in_tree() or _pad == null:
 		return
-	$Header/Intro/Title.text = i18n.text("field.grip.layout", "Touch layout", {})
+	$Header/Intro/Title.text = GameText.text("field.grip.layout", "Touch layout", {})
 	if _portrait:
-		$Header/Intro/Help.text = i18n.text("field.grip.turn", "Turn your phone sideways", {})
+		$Header/Intro/Help.text = GameText.text("field.grip.turn", "Turn your phone sideways", {})
 	elif not _settings.can_save:
 		var temporary: String = "Layout saved for this session only."
-		$Header/Intro/Help.text = i18n.text("field.grip.local", temporary, {})
+		$Header/Intro/Help.text = GameText.text("field.grip.local", temporary, {})
 	else:
-		$Header/Intro/Help.text = i18n.text("field.grip.help", "Drag any button to move it.", {})
-	$Header/Trace.text = i18n.text("field.grip.trace", "Show thumbs", {})
-	$Header/Reset.text = i18n.text("field.grip.reset", "Reset", {})
-	$Header/Cancel.text = i18n.text("field.grip.cancel", "Cancel", {})
-	$Header/Apply.text = i18n.text("field.grip.apply", "Apply", {})
+		$Header/Intro/Help.text = GameText.text("field.grip.help", "Drag any button to move it.", {})
+	$Header/Trace.text = GameText.text("field.grip.trace", "Show thumbs", {})
+	$Header/Reset.text = GameText.text("field.grip.reset", "Reset", {})
+	$Header/Cancel.text = GameText.text("field.grip.cancel", "Cancel", {})
+	$Header/Apply.text = GameText.text("field.grip.apply", "Apply", {})
 	for action: StringName in Grip.SLOTS:
 		_update_face(action)
 	_values()
+	_fit_header.call_deferred()
+
+
+func _fit_header() -> void:
+	if not is_visible_in_tree():
+		return
+	# A wider previous locale may have grown the container past the safe area.
+	_header.size = Vector2(_grip.safe.size.x - 48.0, 84.0)
 
 
 func _name_for(action: StringName) -> String:
 	match action:
 		Grip.STICK:
-			return i18n.text("field.grip.stick", "Move", {})
+			return GameText.text("field.grip.stick", "Move", {})
 		&"fire":
-			return i18n.text("touch.fire", "Fire", {})
+			return GameText.text("touch.fire", "Fire", {})
 		&"swap":
-			return i18n.text("touch.swap", "Swap", {})
+			return GameText.text("touch.swap", "Swap", {})
 		&"dodge":
-			return i18n.text("field.dash", "Dash", {})
+			return GameText.text("field.dash", "Dash", {})
 		_:
 			return _pad._button_label(action, _pad._spec(action, true))
 
@@ -160,8 +168,8 @@ func _values() -> void:
 	$Dial/Column/Action.text = _name_for(_selected)
 	var diameter: Label = $Dial/Column/Size/Value
 	var opacity: Label = $Dial/Column/Opacity/Value
-	diameter.text = i18n.text("field.grip.size", "Size {value}%", { "value": scale_pct })
-	opacity.text = i18n.text("field.grip.opacity", "Opacity {value}%", { "value": alpha_pct })
+	diameter.text = GameText.text("field.grip.size", "Size {value}%", { "value": scale_pct })
+	opacity.text = GameText.text("field.grip.opacity", "Opacity {value}%", { "value": alpha_pct })
 	$Dial/Column/Size/Less.disabled = scale_pct <= roundi(100.0 * Grip.MIN_SCALE)
 	$Dial/Column/Size/More.disabled = scale_pct >= roundi(100.0 * Grip.MAX_SCALE)
 	$Dial/Column/Opacity/Less.disabled = alpha_pct <= roundi(100.0 * Grip.MIN_ALPHA)

@@ -1,11 +1,12 @@
 extends "res://tests/seven/keeper.gd"
-## Run rendered on fresh English and Chinese profiles. Compare three consecutive
+## Run rendered with an isolated profile. Compare three consecutive
 ## draws of the same plate with only the title's own opacity changed. Neither
 ## the label's control rect nor the height of the font measures visible ink.
 
 const SCREENS: Array[Vector2i] = [Vector2i(640, 360), Vector2i(844, 390), Vector2i(1024, 768)]
 
 var _prints: Dictionary = {}
+var _pixels: Vector2
 
 
 func _run() -> void:
@@ -26,7 +27,7 @@ func _run() -> void:
 			await u.frames(8)
 			u.check(root.size == screen, "output window " + str(screen))
 			await _page(index, screen)
-	u.data["language"] = i18n.language()
+	u.data["language"] = GameText.language()
 	u.data["prints"] = _prints
 	u.check(_prints.size() == 2 * SCREENS.size() * 3, "all sizes, scenes and damage states")
 	game.open_main_menu()
@@ -54,8 +55,8 @@ func _page(index: int, screen: Vector2i) -> void:
 		return
 	var label: Label = _bar.get_node("Title")
 	var title: String = (
-			i18n.text("keeper.post", "Dead Letter Guard", {}) if index == 2
-			else i18n.text("keeper.dawn", "The Last Conductor", {})
+			GameText.text("keeper.post", "Dead Letter Guard", {}) if index == 2
+			else GameText.text("keeper.dawn", "East Tower Guard", {})
 	)
 	u.check(label.text == title and label.get_line_count() == 1, tag + " full title")
 	await _read_plate(tag + "_hit", label, screen, guard.health / guard.data.max_health)
@@ -79,13 +80,20 @@ func _page(index: int, screen: Vector2i) -> void:
 
 
 func _projection(node: Control) -> Rect2:
-	var to_pixels: Transform2D = node.get_viewport_transform() * node.get_global_transform()
-	return to_pixels * Rect2(Vector2.ZERO, node.size)
+	# A viewport texture omits the letterbox around the 16:9 game canvas.
+	var logical: Rect2 = node.get_global_rect()
+	return Rect2(logical.position * _pixels, logical.size * _pixels)
 
 
 func _read_plate(tag: String, label: Label, screen: Vector2i, health: float) -> void:
+	if tag.ends_with("_hit"):
+		# Let the opening call finish positioning the new band before the
+		# three-frame text difference. The guard remains on its first hit.
+		await u.frames(8)
 	await RenderingServer.frame_post_draw
 	var full: Image = root.get_texture().get_image()
+	_pixels = Vector2(full.get_size()) / root.get_visible_rect().size
+	var visor: bool = _bar.scene_file_path == "res://game/hud/visor/Keeper.tscn"
 	var meter: Rect2 = _projection(_meter)
 	var name_box: Rect2 = _projection(label)
 	var frame: Rect2 = _projection(_bar)
@@ -94,20 +102,27 @@ func _read_plate(tag: String, label: Label, screen: Vector2i, health: float) -> 
 			and _meter.is_visible_in_tree()
 			and is_equal_approx(_meter.ratio, health)
 	)
-	u.check(live and full.get_size() == screen, tag + " rendered health and resolution")
+	var render_scale: float = minf(screen.x / 1280.0, screen.y / 720.0)
+	var canvas: Vector2 = Vector2(1280, 720) * render_scale
+	u.check(live and root.size == screen and Vector2(full.get_size()).distance_to(canvas) < 1.5, tag + " rendered health and resolution")
 	if not live or not Rect2(Vector2.ZERO, Vector2(full.get_size())).encloses(frame):
 		u.check(false, tag + " complete plate inside viewport")
 		return
 	if tag.ends_with("_half"):
 		u.check(full.save_png(u.out_dir.path_join(tag + ".png")) == OK, tag + " saved sample")
-	var saved: Color = label.self_modulate
-	label.self_modulate = Color(saved, 0.0)
+	var saved: Color = label.get_theme_color("font_color")
+	# Keep the visor outline on both frames. A bright sky behind an open
+	# letter must not be mistaken for the solid strokes of that letter.
+	label.add_theme_color_override("font_color", Color.BLACK)
 	await RenderingServer.frame_post_draw
 	var bare: Image = root.get_texture().get_image()
-	label.self_modulate = saved
+	label.add_theme_color_override("font_color", saved)
 	await RenderingServer.frame_post_draw
 	var again: Image = root.get_texture().get_image()
 	var bounds: Rect2i = _lettering(full, bare, again, name_box)
+	if visor:
+		_check_visor(tag, label, meter, name_box, bounds, full, health)
+		return
 	var top: int = _rim(full, meter, false)
 	var bottom: int = _rim(full, meter, true)
 	var rail: int = _top_rail(bare, meter, ceili(frame.position.y))
@@ -140,10 +155,31 @@ func _read_plate(tag: String, label: Label, screen: Vector2i, health: float) -> 
 	u.check(gap >= 1, tag + " one clear row above track, actual " + str(gap))
 	u.check(rail >= 0 and above >= 1, tag + " one clear row below rail, actual " + str(above))
 	u.check(lining.x >= 0.65 and lining.y <= 0.05, tag + " unbroken dark lacquer behind title")
-	if tag.begins_with("dawn_") and i18n.language() == "en":
+	if label.text.ends_with("Conductor") and GameText.language() == "en":
 		var counters: Array[int] = _counters(full, label, bounds)
 		_prints[tag]["counters"] = counters
 		u.check(counters.size() == 3, tag + " intact O, D and O in CONDUCTOR")
+
+
+## The live visor has an open outline and a continuous red health line.
+## Verify visible ink, clearance and the actual painted fraction at each size.
+func _check_visor(tag: String, label: Label, meter: Rect2, box: Rect2, ink: Rect2i, frame: Image, health: float) -> void:
+	var centre: float = absf(ink.position.x + ink.size.x * 0.5 - meter.get_center().x)
+	var separation: float = meter.position.y - ink.end.y
+	var red: int = 0
+	var length: int = 0
+	var y: int = floori(meter.get_center().y)
+	for x: int in range(ceili(meter.position.x), floori(meter.end.x)):
+		var color: Color = frame.get_pixel(x, y)
+		red += int(color.r > 0.68 and color.r - color.g > 0.34 and color.g - color.b < 0.20)
+		length += 1
+	var fraction: float = float(red) / maxf(1.0, length)
+	_prints[tag] = {"text": label.text, "pixels": str(ink), "track": str(meter),
+			"gap": separation, "centre": centre, "red": fraction, "expected": health}
+	u.check(ink.size.y >= 8 and centre <= 2.0, tag + " centred strokes at phone size")
+	u.check(box.grow(1.0).encloses(Rect2(ink)), tag + " all lettering inside the label")
+	u.check(separation >= 1.0 and meter.size.y >= 5.0, tag + " title clears health")
+	u.check(absf(fraction - health) <= 0.025, tag + " visible health agrees with the enemy")
 
 
 ## A clipped baseline can preserve cap height while opening both Os and

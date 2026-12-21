@@ -32,7 +32,7 @@ func interact(actor: Node) -> bool:
 func interact_prompt() -> String:
 	if not active:
 		return ""
-	return i18n.text(prompt_key, prompt_default, {})
+	return GameText.text(prompt_key, prompt_default, {})
 
 
 func aim_point() -> Vector3:

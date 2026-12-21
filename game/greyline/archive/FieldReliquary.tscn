@@ -101,7 +101,7 @@ rotation = Vector3(0, 3.1415927, 0)
 [node name="RelicCore" parent="Machines" index="0" groups=["residue_exempt"]]
 script = ExtResource("9_spindle")
 prompt_key = "archive.start"
-prompt_default = "Start the cylinder"
+prompt_default = "Extract Eastgate clearance"
 spin_speed = 0.34
 
 [node name="Gem" parent="Machines/RelicCore/Crystal" index="0"]

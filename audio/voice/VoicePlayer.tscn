@@ -127,84 +127,84 @@ note = "露特 ROOT 非语言人声：tease"
 script = ExtResource("2_voice_line")
 id = &"root_start"
 event = &"start"
-text = "清理程序上线。让我看看，今天有多少脑子需要格式化。"
+text = "Purge program online. How many brains need formatting today?"
 vocal = &"hum"
 
 [sub_resource type="Resource" id="line_root_kill_1"]
 script = ExtResource("2_voice_line")
 id = &"root_kill_1"
 event = &"kill"
-text = "已读，不回。"
+text = "Read. No reply."
 vocal = &"chuckle"
 
 [sub_resource type="Resource" id="line_root_kill_2"]
 script = ExtResource("2_voice_line")
 id = &"root_kill_2"
 event = &"kill"
-text = "这就掉线了？我还没认真呢。"
+text = "Disconnected already? I was just warming up."
 vocal = &"tease"
 
 [sub_resource type="Resource" id="line_root_kill_3"]
 script = ExtResource("2_voice_line")
 id = &"root_kill_3"
 event = &"kill"
-text = "刷屏也救不了你。"
+text = "Spamming won't save you."
 vocal = &"chuckle"
 
 [sub_resource type="Resource" id="line_root_exec_1"]
 script = ExtResource("2_voice_line")
 id = &"root_exec_1"
 event = &"execution"
-text = "别动……很快就结束了。"
+text = "Stay still… This will be quick."
 vocal = &"tease"
 
 [sub_resource type="Resource" id="line_root_exec_2"]
 script = ExtResource("2_voice_line")
 id = &"root_exec_2"
 event = &"execution"
-text = "近一点，让我好好删除你。"
+text = "Come closer. Let me delete you properly."
 vocal = &"chuckle"
 
 [sub_resource type="Resource" id="line_root_overclock_1"]
 script = ExtResource("2_voice_line")
 id = &"root_overclock_1"
 event = &"overclock"
-text = "限制解除。现在，轮到我玩了。"
+text = "Limits removed. My turn to play."
 vocal = &"shout"
 
 [sub_resource type="Resource" id="line_root_overclock_2"]
 script = ExtResource("2_voice_line")
 id = &"root_overclock_2"
 event = &"overclock"
-text = "超频开启——跟得上吗？"
+text = "Overclock on. Can you keep up?"
 vocal = &"shout"
 
 [sub_resource type="Resource" id="line_root_hurt"]
 script = ExtResource("2_voice_line")
 id = &"root_hurt"
 event = &"hurt"
-text = "嘶……弄疼我了，你会后悔的。"
+text = "Ouch… You'll regret that."
 vocal = &"hurt"
 
 [sub_resource type="Resource" id="line_root_weapon"]
 script = ExtResource("2_voice_line")
 id = &"root_weapon"
 event = &"weapon"
-text = "新玩具？手感不错。"
+text = "New toy? Feels good."
 vocal = &"hum"
 
 [sub_resource type="Resource" id="line_root_secret"]
 script = ExtResource("2_voice_line")
 id = &"root_secret"
 event = &"secret"
-text = "藏得挺深嘛……可惜，我最会找后门。"
+text = "Well hidden… Too bad I know every back door."
 vocal = &"hum"
 
 [sub_resource type="Resource" id="line_root_death"]
 script = ExtResource("2_voice_line")
 id = &"root_death"
 event = &"death"
-text = "哈……只是断线而已……我会回来的。"
+text = "Just a disconnect… I'll be back."
 vocal = &"death"
 
 [sub_resource type="Resource" id="set_root"]
@@ -266,84 +266,84 @@ note = "魅影 SUDO 非语言人声：tease"
 script = ExtResource("2_voice_line")
 id = &"sudo_start"
 event = &"start"
-text = "最高权限已获取。跪下，或者被清除。"
+text = "Full privileges granted. Kneel or be purged."
 vocal = &"scoff"
 
 [sub_resource type="Resource" id="line_sudo_kill_1"]
 script = ExtResource("2_voice_line")
 id = &"sudo_kill_1"
 event = &"kill"
-text = "垃圾数据，删除。"
+text = "Junk data deleted."
 vocal = &"scoff"
 
 [sub_resource type="Resource" id="line_sudo_kill_2"]
 script = ExtResource("2_voice_line")
 id = &"sudo_kill_2"
 event = &"kill"
-text = "跪着下线，挺适合你。"
+text = "Logging off on your knees suits you."
 vocal = &"laugh"
 
 [sub_resource type="Resource" id="line_sudo_kill_3"]
 script = ExtResource("2_voice_line")
 id = &"sudo_kill_3"
 event = &"kill"
-text = "再大声点刷屏啊，我听着呢。"
+text = "Spam a little louder. I'm listening."
 vocal = &"tease"
 
 [sub_resource type="Resource" id="line_sudo_exec_1"]
 script = ExtResource("2_voice_line")
 id = &"sudo_exec_1"
 event = &"execution"
-text = "看着我的眼睛……然后消失。"
+text = "Look me in the eye… Now disappear."
 vocal = &"tease"
 
 [sub_resource type="Resource" id="line_sudo_exec_2"]
 script = ExtResource("2_voice_line")
 id = &"sudo_exec_2"
 event = &"execution"
-text = "求饶？我没设这个选项。"
+text = "Beg for mercy? I disabled that option."
 vocal = &"scoff"
 
 [sub_resource type="Resource" id="line_sudo_overclock_1"]
 script = ExtResource("2_voice_line")
 id = &"sudo_overclock_1"
 event = &"overclock"
-text = "全部给我烧掉！"
+text = "Burn it all!"
 vocal = &"shout"
 
 [sub_resource type="Resource" id="line_sudo_overclock_2"]
 script = ExtResource("2_voice_line")
 id = &"sudo_overclock_2"
 event = &"overclock"
-text = "Root 权限，全开。一个都别想跑。"
+text = "Full root access. Nobody escapes."
 vocal = &"laugh"
 
 [sub_resource type="Resource" id="line_sudo_hurt"]
 script = ExtResource("2_voice_line")
 id = &"sudo_hurt"
 event = &"hurt"
-text = "啧……你成功惹火我了。"
+text = "Now you've made me angry."
 vocal = &"hurt"
 
 [sub_resource type="Resource" id="line_sudo_weapon"]
 script = ExtResource("2_voice_line")
 id = &"sudo_weapon"
 event = &"weapon"
-text = "好东西。就用你们来试刀。"
+text = "Nice. Let's test the blade on you."
 vocal = &"tease"
 
 [sub_resource type="Resource" id="line_sudo_secret"]
 script = ExtResource("2_voice_line")
 id = &"sudo_secret"
 event = &"secret"
-text = "后门？我就喜欢不请自来。"
+text = "A back door? I love dropping in uninvited."
 vocal = &"scoff"
 
 [sub_resource type="Resource" id="line_sudo_death"]
 script = ExtResource("2_voice_line")
 id = &"sudo_death"
 event = &"death"
-text = "……这次，算你走运。"
+text = "You got lucky this time."
 vocal = &"death"
 
 [sub_resource type="Resource" id="set_sudo"]

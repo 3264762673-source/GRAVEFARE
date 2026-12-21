@@ -23,17 +23,29 @@ var _idle: float
 
 
 func _ready() -> void:
-	i18n.language_changed.connect(_translate)
+	GameText.language_changed.connect(_translate)
 	visibility_changed.connect(_reset)
 	resized.connect(_release)
+	resized.connect(_fit_caption)
 	_reset()
 
 
 func _translate() -> void:
 	if closer:
-		_caption.text = i18n.text("seven.turn.return", "Drag to turn  ·  Tap to reset", {})
+		_caption.text = GameText.text("seven.turn.return", "Drag to turn  ·  Tap to reset", {})
 	else:
-		_caption.text = i18n.text("seven.turn.focus", "Drag to turn  ·  Tap to zoom", {})
+		_caption.text = GameText.text("seven.turn.focus", "Drag to turn  ·  Tap to zoom", {})
+
+	_fit_caption()
+
+
+func _fit_caption() -> void:
+	# Keep both gestures within the passenger area, including the plate padding.
+	var width: float = maxf(130.0, floorf(size.x * 0.88) - 36.0)
+	var font: Font = _caption.get_theme_font(&"font")
+	var points: int = _caption.get_theme_font_size(&"font_size")
+	var advance: float = font.get_string_size(_caption.tr(_caption.text), HORIZONTAL_ALIGNMENT_LEFT, -1, points).x
+	_caption.custom_minimum_size.x = minf(width, ceilf(advance) + 2.0)
 
 
 func _reset() -> void:

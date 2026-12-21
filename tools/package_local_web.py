@@ -40,10 +40,12 @@ def main() -> None:
         root / "assets/fonts/noto-serif-sc/licenses/OFL.txt": "NotoSerifSC-OFL.txt",
         root / "assets/fonts/zcool-qingke-huangyou/licenses/OFL.txt": "ZCOOLQingKeHuangYou-OFL.txt",
         root / "assets/fonts/cormorant-garamond/licenses/OFL.txt": "CormorantGaramond-OFL.txt",
-        root / "assets/fonts/generated/NotoSans-OFL.txt": "NotoSans-Generated-OFL.txt",
         root / "addons/gamewave_sdk/third_party/netfox/LICENSE": "netfox-LICENSE.txt",
         root / "addons/gamewave_sdk/third_party/netfox.internals/LICENSE": "netfox-internals-LICENSE.txt",
     }
+    for suffix in ("", "JP", "KR", "SC", "TC"):
+        source_font = root / f"assets/fonts/generated/NotoSans{suffix}-OFL.txt"
+        licenses[source_font] = f"NotoSans{suffix}-Generated-OFL.txt"
     for path in [launcher / "PLAY.py", *licenses]:
         if not path.is_file():
             parser.error(f"missing launcher/license input: {path}")

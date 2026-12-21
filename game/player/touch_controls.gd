@@ -181,8 +181,8 @@ func _spec(action: StringName, mobile: bool) -> Array:
 
 func _button_label(action: StringName, spec: Array) -> String:
 	if DEFENCE_SLOTS.has(action):
-		return i18n.text("v2.defence.touch_%s" % action, String(spec[3]), {})
-	return i18n.text("touch.%s" % action, String(spec[3]), {})
+		return GameText.text("v2.defence.touch_%s" % action, String(spec[3]), {})
+	return GameText.text("touch.%s" % action, String(spec[3]), {})
 
 
 func _defence_mode() -> bool:

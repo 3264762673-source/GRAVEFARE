@@ -203,21 +203,21 @@ func objective_info() -> Dictionary:
 	var id := current_step()
 	match id:
 		&"m2_hub":
-			return _info(id, i18n.text("v2.m2.obj.hub", "Find the way to the ossuary", {}), landmark)
+			return _info(id, GameText.text("v2.m2.obj.hub", "Find the way to the ossuary", {}), landmark)
 		&"m2_red_locked":
-			return _info(id, i18n.text("v2.m2.obj.red_locked", "The red door is locked: find the red key", {}), red_door)
+			return _info(id, GameText.text("v2.m2.obj.red_locked", "The red door is locked: find the red key", {}), red_door)
 		&"m2_blue_key":
-			return _info(id, i18n.text("v2.m2.obj.blue_key", "Get the blue key (east library vault)", {}), _key_node(&"blue"))
+			return _info(id, GameText.text("v2.m2.obj.blue_key", "Get the blue key (east library vault)", {}), _key_node(&"blue"))
 		&"m2_blue_door":
-			return _info(id, i18n.text("v2.m2.obj.blue_door", "Open the blue door (west cistern)", {}), blue_door)
+			return _info(id, GameText.text("v2.m2.obj.blue_door", "Open the blue door (west cistern)", {}), blue_door)
 		&"m2_red_key":
-			return _info(id, i18n.text("v2.m2.obj.red_key", "Get the red key (upper cistern walkway)", {}), _key_node(&"red"))
+			return _info(id, GameText.text("v2.m2.obj.red_key", "Get the red key (upper cistern walkway)", {}), _key_node(&"red"))
 		&"m2_red_door":
-			return _info(id, i18n.text("v2.m2.obj.red_door", "Back to the ossuary: open the red door", {}), red_door)
+			return _info(id, GameText.text("v2.m2.obj.red_door", "Back to the ossuary: open the red door", {}), red_door)
 		&"m2_arena_enter":
-			return _info(id, i18n.text("v2.m2.obj.arena_enter", "Enter the seal arena", {}), arena_center)
+			return _info(id, GameText.text("v2.m2.obj.arena_enter", "Enter the seal arena", {}), arena_center)
 		&"m2_arena":
-			var text: String = i18n.text(
+			var text: String = GameText.text(
 					"v2.m2.obj.arena",
 					"Hold the seal arena (wave {wave}/{waves} · {count} left)",
 					{
@@ -232,8 +232,8 @@ func objective_info() -> Dictionary:
 			) = clampf(float(_arena_killed) / maxf(float(_arena_total), 1.0), 0.0, 1.0)
 			return info
 		&"m2_evac":
-			return _info(id, i18n.text("v2.m2.obj.evac", "Evacuate! Step into the evac beam", {}), evac)
-	return _info(&"done", i18n.text("v2.m2.obj.done", "Mission complete", {}), null)
+			return _info(id, GameText.text("v2.m2.obj.evac", "Evacuate! Step into the evac beam", {}), evac)
+	return _info(&"done", GameText.text("v2.m2.obj.done", "Mission complete", {}), null)
 
 
 func _info(id: StringName, text: String, target: Node3D) -> Dictionary:

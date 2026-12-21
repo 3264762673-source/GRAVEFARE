@@ -16,7 +16,7 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	i18n.language_changed.connect(_refresh_text)
+	GameText.language_changed.connect(_refresh_text)
 	_refresh_text()
 
 
@@ -40,8 +40,8 @@ func _process(delta: float) -> void:
 	_caption.visible = full or active
 	_caption.modulate.a = 0.55 + 0.45 * pulse if full else 1.0
 	_caption.text = (
-			i18n.text("v2.hud.zeal_active", "Zeal", {}) if active
-			else i18n.text("v2.hud.zeal_ready", "X Zeal", {})
+			GameText.text("v2.hud.zeal_active", "Zeal", {}) if active
+			else GameText.text("v2.hud.zeal_ready", "X Zeal", {})
 	)
 
 
@@ -56,4 +56,4 @@ func caption_text() -> String:
 
 func _refresh_text() -> void:
 	if _caption != null:
-		_caption.text = i18n.text("v2.hud.zeal_ready", "X Zeal", {})
+		_caption.text = GameText.text("v2.hud.zeal_ready", "X Zeal", {})

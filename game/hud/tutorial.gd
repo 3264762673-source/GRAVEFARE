@@ -29,7 +29,6 @@ const KEY_FALLBACKS := {
 	&"melee": "Melee",
 	&"kick": "Kick",
 	&"overclock": "Berserk",
-	&"execution": "处决",
 }
 
 const STEPS: Array[Dictionary] = [
@@ -420,14 +419,14 @@ func _show_move_hint(mode: StringName) -> void:
 	var touch := _is_touch_layout()
 	if mode == &"need_look":
 		hint_icon.set_kind(&"look")
-		hint_label.text = i18n.text(
+		hint_label.text = GameText.text(
 			"tutorial.move.hint.need_look.touch" if touch else "tutorial.move.hint.need_look",
 			"Moved · swipe to look around" if touch else "Moved · use the mouse to look around",
 			{},
 		)
 	else:
 		hint_icon.set_kind(&"move")
-		hint_label.text = i18n.text(
+		hint_label.text = GameText.text(
 			"tutorial.move.hint.need_move.touch" if touch else "tutorial.move.hint.need_move",
 			"Turned · move the left stick" if touch else "Turned · use WASD to move",
 			{},
@@ -458,21 +457,21 @@ func _show_step() -> void:
 	_clear_move_hint()
 	_reset_step_state()
 	var step: Dictionary = STEPS[_index]
-	step_label.text = i18n.text("tutorial.step", "Tutorial {current}/{total}", {
+	step_label.text = GameText.text("tutorial.step", "Tutorial {current}/{total}", {
 		"current": _index + 1,
 		"total": STEPS.size(),
 	})
-	title_label.text = i18n.text(String(step.key) + ".title", String(step.title), {})
-	action_label.text = i18n.text(String(step.key) + ".action", String(step.action), {})
-	body_label.text = i18n.text(String(step.key) + ".body", String(step.body), {})
+	title_label.text = GameText.text(String(step.key) + ".title", String(step.title), {})
+	action_label.text = GameText.text(String(step.key) + ".action", String(step.action), {})
+	body_label.text = GameText.text(String(step.key) + ".body", String(step.body), {})
 	body_label.visible = not body_label.text.is_empty()
 	step_icon.set_kind(step.icon)
 	step_icon.set_tint(HintIcon.CYAN)
 	_set_keys(step.keys_touch if _is_touch_layout() else step.keys_pc)
-	hint_label.text = i18n.text("tutorial.skip_hint", "Press T or the button on the right to skip", {})
+	hint_label.text = GameText.text("tutorial.skip_hint", "Press T or the button on the right to skip", {})
 	progress.max_value = STEPS.size()
 	progress.value = _index + 1
-	skip_button.text = i18n.text("tutorial.skip", "Skip (T)", {})
+	skip_button.text = GameText.text("tutorial.skip", "Skip (T)", {})
 	skip_button.show()
 	_set_goal(_initial_goal(step.id))
 	_update_layout()
@@ -493,7 +492,7 @@ func _initial_goal(id: StringName) -> String:
 		&"fire":
 			return _fire_goal_text()
 		&"reload":
-			return i18n.text("tutorial.reload.goal", "Press {key} · only counts once the reload finishes", {
+			return GameText.text("tutorial.reload.goal", "Press {key} · only counts once the reload finishes", {
 				"key": _action_key_label(&"reload"),
 			})
 		&"melee":
@@ -502,7 +501,7 @@ func _initial_goal(id: StringName) -> String:
 
 
 func _fire_goal_text() -> String:
-	return i18n.text("tutorial.fire.goal", "Aim {aim} · fire {fire}", {
+	return GameText.text("tutorial.fire.goal", "Aim {aim} · fire {fire}", {
 		"aim": "✓" if _aim_seen else "○",
 		"fire": "✓" if _fire_seen else "○",
 	})
@@ -510,15 +509,19 @@ func _fire_goal_text() -> String:
 
 func _melee_goal_text() -> String:
 	if _is_touch_layout():
-		return i18n.text("tutorial.melee.goal.touch", "Melee / kick · get close and connect", {})
-	return i18n.text("tutorial.melee.goal", "{melee} axe / {kick} kick · must connect", {
+		return GameText.text("tutorial.melee.goal.touch", "Melee / kick · get close and connect", {})
+	return GameText.text("tutorial.melee.goal", "{melee} axe / {kick} kick · must connect", {
 		"melee": _action_key_label(&"melee"),
 		"kick": _action_key_label(&"kick"),
 	})
 
 
 func _key_label(id: StringName) -> String:
-	return i18n.text("key." + String(id), String(KEY_FALLBACKS.get(id, String(id))), {})
+	if id == &"execution":
+		return GameText.text("field.execute_button", "Finish", {})
+	if id in [&"wasd", &"e", &"r", &"f", &"q", &"x"]:
+		return KEY_FALLBACKS[id]
+	return GameText.text("key." + String(id), String(KEY_FALLBACKS.get(id, String(id))), {})
 
 
 ## Physical keys on desktop, touch action names on the touch layout.
@@ -555,7 +558,7 @@ func _set_keys(ids: Array) -> void:
 			continue
 		var id: StringName = ids[i]
 		var label := cap.get_child(0) as Label
-		label.text = i18n.text("key." + String(id), String(KEY_FALLBACKS.get(id, String(id))), {})
+		label.text = _key_label(id)
 		cap.show()
 	key_row.visible = not ids.is_empty()
 
@@ -591,7 +594,7 @@ func _show_step_done() -> void:
 	_clear_door_hint()
 	skip_button.hide()
 	step_label.text = "✓"
-	_set_goal(i18n.text("tutorial.step_done", "✓ Done: {title}", {
+	_set_goal(GameText.text("tutorial.step_done", "✓ Done: {title}", {
 		"title": title_label.text,
 	}))
 	_update_layout()
@@ -616,10 +619,10 @@ func _end(was_skipped: bool) -> void:
 	_hold_left = skip_hold if was_skipped else finish_hold
 	_clear_door_hint()
 	_set_goal("")
-	step_label.text = i18n.text("tutorial.done_step", "Tutorial complete", {})
-	title_label.text = i18n.text("tutorial.skipped.title" if was_skipped else "tutorial.done.title",
+	step_label.text = GameText.text("tutorial.done_step", "Tutorial complete", {})
+	title_label.text = GameText.text("tutorial.skipped.title" if was_skipped else "tutorial.done.title",
 		"Tutorial skipped" if was_skipped else "Tutorial complete", {})
-	body_label.text = i18n.text("tutorial.skipped.body" if was_skipped else "tutorial.done.body",
+	body_label.text = GameText.text("tutorial.skipped.body" if was_skipped else "tutorial.done.body",
 		"Your main objective stays on screen." if was_skipped
 		else "Back to the main objective. Follow the arrow.", {})
 	body_label.visible = true
@@ -868,7 +871,7 @@ func _show_door_hint() -> void:
 	hint_icon.set_kind(&"warning")
 	hint_icon.set_tint(HintIcon.DANGER)
 	hint_label.add_theme_color_override("font_color", HintIcon.DANGER)
-	_show_step_hint(i18n.text(
+	_show_step_hint(GameText.text(
 		"tutorial.door.hint",
 		"Not lined up yet · follow the arrow and try again",
 		{},
@@ -903,7 +906,7 @@ func _on_weapon_fired(_weapon_id: StringName, _muzzle: Transform3D) -> void:
 			_next()
 			return
 		_set_goal(_fire_goal_text())
-		_show_step_hint(i18n.text("tutorial.fire.hint.aim", "Hold {key} to aim first", {
+		_show_step_hint(GameText.text("tutorial.fire.hint.aim", "Hold {key} to aim first", {
 			"key": _action_key_label(&"aim"),
 		}))
 	elif step_id() == &"reload" and _reload_busy:
@@ -916,14 +919,14 @@ func _on_reload_started(weapon_id: StringName, _empty: bool) -> void:
 	_reload_weapon = weapon_id
 	_reload_busy = true
 	_clear_door_hint()
-	_set_goal(i18n.text("tutorial.reload.busy", "Reloading… only counts once finished", {}))
+	_set_goal(GameText.text("tutorial.reload.busy", "Reloading… only counts once finished", {}))
 
 
 func _on_reload_finished(weapon_id: StringName) -> void:
 	if not active or _gap_left > 0.0 or step_id() != &"reload" or not _is_firearm_reload(weapon_id):
 		return
 	if not _reload_busy or weapon_id != _reload_weapon:
-		_show_step_hint(i18n.text("tutorial.reload.hint.weapon", "Finish the reload on the same weapon", {}))
+		_show_step_hint(GameText.text("tutorial.reload.hint.weapon", "Finish the reload on the same weapon", {}))
 		return
 	_reload_busy = false
 	_reload_weapon = &""
@@ -978,7 +981,7 @@ func _on_kicked(hit: bool) -> void:
 		_clear_door_hint()
 		_next()
 		return
-	_show_step_hint(i18n.text("tutorial.melee.hint.kick", "Missed kick · get close, then press {key}", {
+	_show_step_hint(GameText.text("tutorial.melee.hint.kick", "Missed kick · get close, then press {key}", {
 		"key": _action_key_label(&"kick"),
 	}))
 
@@ -1001,7 +1004,7 @@ func _on_overclock_started() -> void:
 	if active and _gap_left <= 0.0 and step_id() == &"reload" and _reload_busy:
 		_reload_busy = false
 		_reload_weapon = &""
-		_show_step_hint(i18n.text("tutorial.reload.overclock", "No reloads while berserk · press {key} afterwards", {
+		_show_step_hint(GameText.text("tutorial.reload.overclock", "No reloads while berserk · press {key} afterwards", {
 			"key": _action_key_label(&"reload"),
 		}))
 		return
@@ -1048,7 +1051,7 @@ func _update_melee_window(delta: float) -> void:
 	if _melee_window_left > 0.0:
 		return
 	_melee_pending = false
-	_show_step_hint(i18n.text("tutorial.melee.hint", "Missed · get close, then press {key}", {
+	_show_step_hint(GameText.text("tutorial.melee.hint", "Missed · get close, then press {key}", {
 		"key": _action_key_label(&"melee"),
 	}))
 
@@ -1056,7 +1059,7 @@ func _update_melee_window(delta: float) -> void:
 func _interrupt_reload() -> void:
 	_reload_busy = false
 	_reload_weapon = &""
-	_show_step_hint(i18n.text("tutorial.reload.hint", "Reload interrupted · press {key} to try again", {
+	_show_step_hint(GameText.text("tutorial.reload.hint", "Reload interrupted · press {key} to try again", {
 		"key": _action_key_label(&"reload"),
 	}))
 	_set_goal(_initial_goal(&"reload"))

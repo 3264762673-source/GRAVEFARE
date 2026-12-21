@@ -62,6 +62,8 @@ func _ready() -> void:
 	_auto.pressed.connect(_toggle_playback)
 	_log.pressed.connect(_open_log)
 	_eye.pressed.connect(_set_clean.bind(true))
+	_eye.item_rect_changed.connect(queue_redraw)
+	_speaker.item_rect_changed.connect(queue_redraw)
 	_previous.pressed.connect(_turn.bind(-1))
 	_more.pressed.connect(_turn.bind(1))
 	_back.pressed.connect(close_log)
@@ -187,7 +189,7 @@ func refresh(inset: Vector4) -> void:
 		return
 	if _playing >= 0 and not _memory.playing and not _memory.stream_paused:
 		_stop_memory()
-	_location.text = i18n.text("train.title.%d" % _order, Story.HEADINGS[_order], {})
+	_location.text = GameText.text("train.title.%d" % _order, Story.HEADINGS[_order], {})
 	$Top.position = Vector2(inset.x + 35.0, inset.y + 33.0)
 	_location.position.y = inset.y + 49.0
 	_location.visible = not clean and size.x - inset.x - inset.z > 1370.0
@@ -198,12 +200,12 @@ func refresh(inset: Vector4) -> void:
 			0.5 * (size.x + inset.x - inset.z - _sheet.size.x),
 			0.5 * (size.y + inset.y - inset.w - _sheet.size.y)
 	)
-	_log.text = i18n.text("seven.log", "Log", {})
-	_back.text = i18n.text("seven.resume", "Resume", {})
-	$Review/Sheet/Titlebar/Title.text = i18n.text("seven.record", "Grey Line calls", {})
-	$Review/Sheet/Titlebar/Help.text = i18n.text("seven.replay", "Review transmission", {})
-	_previous.text = i18n.text("seven.earlier", "Previous", {})
-	_more.text = i18n.text("seven.later", "Next", {})
+	_log.text = GameText.text("seven.log", "Log", {})
+	_back.text = GameText.text("seven.resume", "Resume", {})
+	$Review/Sheet/Titlebar/Title.text = GameText.text("seven.record", "Grey Line calls", {})
+	$Review/Sheet/Titlebar/Help.text = GameText.text("seven.replay", "Review transmission", {})
+	_previous.text = GameText.text("seven.earlier", "Previous", {})
+	_more.text = GameText.text("seven.later", "Next", {})
 	_sheet.layout_direction = _caption.layout_direction
 	_refresh_controls()
 	align_caption()
@@ -234,7 +236,7 @@ func current(beat: Story.Beat, record: bool) -> void:
 
 
 func _refresh_controls() -> void:
-	_auto.text = i18n.text("pause.resume", "Resume", {}) if _paused else i18n.text("film.pause", "Pause", {})
+	_auto.text = GameText.text("pause.resume", "Resume", {}) if _paused else GameText.text("film.pause", "Pause", {})
 	$Top.visible = not clean
 	queue_redraw()
 
@@ -328,9 +330,9 @@ func _show_page() -> void:
 					"Flow/Speaker"
 			).text = (
 					"%02d   " % (key + 1)
-					+ i18n.text("train." + String(beat.role), Story.LABELS[beat.role], {})
+					+ GameText.text("train." + String(beat.role), Story.LABELS[beat.role], {})
 			)
-			row.get_node("Flow/Speech").text = i18n.text("train.line." + beat.id, beat.line, {})
+			row.get_node("Flow/Speech").text = GameText.text("train.line." + beat.id, beat.line, {})
 			row.disabled = beat.stream == null
 			row.button_pressed = key == _playing
 	queue_redraw()

@@ -57,7 +57,7 @@ func _on_player_damaged(_amount: float, from_direction: Vector3, _source: String
 	_direction = _direction.normalized()
 	_left = duration
 	_cooldown_left = cooldown
-	label.text = i18n.text("hud.behind", "Behind you!", {})
+	label.text = GameText.text("hud.behind", "Behind you!", {})
 	label.visible = true
 	label.modulate = Color.WHITE
 	queue_redraw()

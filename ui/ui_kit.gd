@@ -141,7 +141,7 @@ static func font(role: String) -> Font:
 	if base == null and role != "body":
 		base = _font_file(token("font_body"))
 	var variation := FontVariation.new()
-	variation.base_font = base if base else ThemeDB.fallback_font
+	variation.base_font = base if base else ThemeDB.get_project_theme().default_font
 	variation.variation_opentype = _weight_axis(variation.base_font, weight)
 	if role == "serif":
 		# Cormorant Garamond defaults to old-style figures (1 reads like I); HUD counts need lining.
@@ -151,7 +151,11 @@ static func font(role: String) -> Font:
 		var fallback := _font_file(fallback_path)
 		if fallback:
 			fallbacks.append(_weighted(fallback, weight))
+	var theme: Theme = ThemeDB.get_project_theme()
+	if theme != null and theme.default_font != null:
+		fallbacks.append(theme.default_font)
 	variation.fallbacks = fallbacks
+	preload("res://client/ui_fonts.gd").disable_system_fallback(variation)
 	_fonts[role] = variation
 	return variation
 

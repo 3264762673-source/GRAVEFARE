@@ -9,8 +9,9 @@ signal mission_chosen(index: int)
 const Line = preload("res://game/greyline/through/grey_line.gd")
 
 const ROW_WIDTH: float = 454.0
-const TITLE_WIDTH: float = 530.0
-const SETTING_WIDTH: float = 238.0
+const TITLE_WIDTH: float = 610.0
+const LOCK_GUTTER: float = 50.0
+const HEADER_GAP: float = 16.0
 
 ## Banner slide time between rows, seconds.
 @export var banner_slide_time: float = 0.12
@@ -92,7 +93,7 @@ func _ready() -> void:
 	(start_button.get_parent().get_parent() as Container).sort_children.connect(_snap_banner)
 	visibility_changed.connect(_snap_banner)
 	visibility_changed.connect(_apply_responsive_layout, CONNECT_DEFERRED)
-	i18n.language_changed.connect(refresh_text)
+	GameText.language_changed.connect(refresh_text)
 	refresh_text()
 	set_training_recommended(training_recommended)
 	get_viewport().size_changed.connect(_apply_responsive_layout)
@@ -112,16 +113,20 @@ func _apply_responsive_layout() -> void:
 	var indent: float = maxf(0.0, safe.x - 24.0 * unit)
 	var top: float = safe.y + (height - 720.0 * unit) * 0.5
 	_title_block.scale = Vector2.ONE * unit
-	_title_block.position = Vector2(indent + 50.0 * unit, top + 81.0 * unit)
+	var title_top: float = maxf(87.0, 210.0 - _title_block.get_combined_minimum_size().y)
+	_title_block.position = Vector2(indent + 50.0 * unit, top + title_top * unit)
 	_title_block.size = Vector2(TITLE_WIDTH, 0.0)
 	menu_area.scale = Vector2.ONE * unit
 	menu_area.position = Vector2(indent, top + 228.0 * unit)
 	var settings: Control = $SettingsRow
+	var log_button: Button = %LogButton
+	settings.reset_size()
+	log_button.reset_size()
 	settings.scale = Vector2.ONE * unit
 	var right: float = screen.x - maxf(36.0 * unit, safe.z + 14.0 * unit)
-	settings.position = Vector2(right - SETTING_WIDTH * unit, safe.y + 26.0 * unit)
-	%LogButton.scale = Vector2.ONE * unit
-	%LogButton.position = settings.position - Vector2(242.0 * unit, 0)
+	settings.position = Vector2(right - settings.size.x * unit, safe.y + 26.0 * unit)
+	log_button.scale = Vector2.ONE * unit
+	log_button.position = settings.position - Vector2((log_button.size.x + HEADER_GAP) * unit, 0)
 	var footer: Control = $Footer
 	footer.scale = Vector2.ONE * unit
 	footer.position = Vector2(indent + 36.0 * unit, screen.y - safe.w - 45.0 * unit)
@@ -140,6 +145,7 @@ func open_mission_select() -> void:
 	_title_block.hide()
 	menu_area.hide()
 	$SettingsRow.hide()
+	%LogButton.hide()
 	mission_select.show()
 
 
@@ -151,6 +157,7 @@ func close_mission_select(focus_row: bool = true) -> void:
 	_title_block.show()
 	menu_area.show()
 	$SettingsRow.show()
+	%LogButton.show()
 	if focus_row and is_visible_in_tree() and is_top():
 		select_button.grab_focus()
 	_snap_banner()
@@ -169,13 +176,38 @@ func set_campaign(entries: Array[Dictionary], next_name: String) -> void:
 	refresh_text()
 
 
-## The recommendation shares the first button's hit area, including on wide English text.
+## Each stop shares one width, including the first stop's badge, a resume
+## message on the second stop and the three engraved lock positions.
 func _fit_recommendation() -> void:
 	var width: float = induction_button.get_minimum_size().x
 	if recommend_tag.visible:
 		width += 18.0 + recommend_tag.get_combined_minimum_size().x
-	induction_button.custom_minimum_size.x = maxf(ROW_WIDTH, ceilf(width) + 56.0)
+	width = maxf(ROW_WIDTH, maxf(ceilf(width) + 56.0, ceilf(foundry_button.get_minimum_size().x)))
+	for row: Button in [yard_button, registry_button, dawn_button]:
+		width = maxf(width, ceilf(row.get_minimum_size().x) + LOCK_GUTTER)
+	for row: Button in [induction_button, foundry_button, yard_button, registry_button, dawn_button]:
+		row.custom_minimum_size.x = width
 	_snap_banner.call_deferred()
+
+
+## The engraved lock and gear are drawn on top of the plate. Reserve their
+## footprints in addition to the texture margins measured by Godot.
+func _fit_labels() -> void:
+	var style: LabelSettings = _title.label_settings
+	var px: int = 73
+	var caption: String = _title.tr(_title.text)
+	while px > 38 and style.font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > TITLE_WIDTH:
+		px -= 1
+	style.font_size = px
+	var sub_font: Font = _subtitle.get_theme_font(&"font")
+	px = 21
+	while px > 16 and sub_font.get_string_size(_subtitle.tr(_subtitle.text), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > TITLE_WIDTH - 76.0:
+		px -= 1
+	_subtitle.add_theme_font_size_override(&"font_size", px)
+	settings_button.custom_minimum_size.x = maxf(238.0, ceilf(settings_button.get_minimum_size().x) + 42.0)
+	_fit_recommendation()
+	# The new minimum sizes settle after the container has sorted its children.
+	_apply_responsive_layout.call_deferred()
 
 
 func show_checkpoint(held: bool) -> void:
@@ -198,28 +230,28 @@ func set_training_recommended(on: bool) -> void:
 
 
 func refresh_text() -> void:
-	induction_button.text = i18n.text("train.menu.one", "01   Belfry", {})
-	foundry_button.text = i18n.text("train.menu.two", "02   Foundry", {})
+	induction_button.text = GameText.text("train.menu.one", "01   Belfry", {})
+	foundry_button.text = GameText.text("train.menu.two", "02   Foundry", {})
 	if _furnace_bookmark:
-		foundry_button.text = i18n.text("ticket.pickup", "02   Foundry  ·  Resume", {})
+		foundry_button.text = GameText.text("ticket.pickup", "02   Foundry  ·  Resume", {})
 	for index in range(2, 5):
 		buttons()[index].text = "%02d   %s" % [index + 1, Line.chapter_name(index + 1)]
-	_title.text = i18n.text("rail.edition", "LAST TRAIN OUT", {})
-	_subtitle.text = i18n.text("rail.oath", "LAST TRAIN   /   GREY LINE", {})
+	_title.text = GameText.text("rail.edition", "LAST TRAIN OUT", {})
+	_subtitle.text = GameText.text("rail.oath", "LAST TRAIN   /   GREY LINE", {})
 	if continue_name.is_empty():
-		start_button.text = i18n.text("train.menu.legacy", "Original campaign", {})
+		start_button.text = GameText.text("train.menu.legacy", "Original campaign", {})
 	else:
-		start_button.text = i18n.text("v2.campaign.continue", "Continue campaign · {name}", {"name": continue_name})
-	select_button.text = i18n.text("v2.campaign.select", "Mission select", {})
-	training_button.text = i18n.text("v2.menu.training", "Recruit Training", {})
-	%LogButton.text = i18n.text("log.open", "Route log", {})
-	settings_button.text = i18n.text("v2.menu.settings", "Settings", {})
-	_tag_label.text = i18n.text("rail.first", "Start here", {})
-	_fit_recommendation.call_deferred()
+		start_button.text = GameText.text("v2.campaign.continue", "Continue campaign · {name}", {"name": continue_name})
+	select_button.text = GameText.text("v2.campaign.select", "Mission select", {})
+	training_button.text = GameText.text("v2.menu.training", "Recruit Training", {})
+	%LogButton.text = GameText.text("log.open", "Route log", {})
+	settings_button.text = GameText.text("v2.menu.settings", "Settings", {})
+	_tag_label.text = GameText.text("menu.start", "Play", {})
+	_fit_labels.call_deferred()
 	# Footer: [Enter] confirm · [↑][↓] select; the key caps keep the key names untranslated.
-	_keys_confirm.text = i18n.text("v2.menu.keys_confirm", "Confirm", {})
-	_keys_select.text = i18n.text("v2.menu.keys_select", "Select", {})
-	_version.text = i18n.text(
+	_keys_confirm.text = GameText.text("v2.menu.keys_confirm", "Confirm", {})
+	_keys_select.text = GameText.text("v2.menu.keys_select", "Select", {})
+	_version.text = GameText.text(
 			"v2.menu.version",
 			"v{version}",
 			{"version": str(ProjectSettings.get_setting("application/config/version", "0.0.0"))}

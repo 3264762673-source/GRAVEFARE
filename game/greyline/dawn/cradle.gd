@@ -8,4 +8,4 @@ func interact(actor: Node) -> bool:
 
 
 func interact_prompt() -> String:
-	return "" if used else i18n.text("dawn.load", "Insert clearance cylinder", {})
+	return "" if used else GameText.text("dawn.load", "Insert clearance cylinder", {})

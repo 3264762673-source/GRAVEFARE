@@ -28,7 +28,7 @@ func _ready() -> void:
 	$Meter.configure(Meter.Kind.BOSS)
 	_hud.field_interrupted.connect(dismiss)
 	_mark.draw.connect(_press_stamps)
-	i18n.language_changed.connect(_refresh)
+	GameText.language_changed.connect(_refresh)
 	dismiss()
 
 
@@ -213,15 +213,15 @@ func _refresh() -> void:
 	_seals.region_rect = region
 	match _chapter:
 		1:
-			$Title.text = i18n.text("keeper.bell", "Belfry Warden", {})
+			$Title.text = GameText.text("keeper.bell", "Belfry Warden", {})
 		2:
-			$Title.text = i18n.text("keeper.kiln", "Kiln Warden", {})
+			$Title.text = GameText.text("keeper.kiln", "Kiln Warden", {})
 		3:
-			$Title.text = i18n.text("keeper.post", "Dead Letter Guard", {})
+			$Title.text = GameText.text("keeper.post", "Dead Letter Guard", {})
 		4:
-			$Title.text = i18n.text("keeper.lift", "Lift Keeper", {})
+			$Title.text = GameText.text("keeper.lift", "Lift Keeper", {})
 		5:
 			if _at_tower:
-				$Title.text = i18n.text("keeper.tower", "East Tower Guard", {})
+				$Title.text = GameText.text("keeper.tower", "East Tower Guard", {})
 			else:
-				$Title.text = i18n.text("keeper.dawn", "East Tower Guard", {})
+				$Title.text = GameText.text("keeper.dawn", "East Tower Guard", {})

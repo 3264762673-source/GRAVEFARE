@@ -12,11 +12,11 @@ const Front = preload("res://game/induction/front_line.gd")
 const LINES := [
 	["Fall in", "The belfry is silent. Take the passage on the left.", "Push fully to run · Drag to look", "WASD to move, Shift to sprint"],
 	["First contact", "Movement in the gallery. Fire when the reticle turns red.", "Hold Fire and drag to aim", "Hold LMB to fire, move the mouse to track"],
-	["Break through", "Melee kills restore armour. Get close to finish a staggered foe.", "Tap Melee up close to strike or finish", "F · Melee or finish a staggered enemy"],
+	["Break through", "Melee kills restore armour. Get close to finish a staggered foe.", "Tap Melee up close to strike or finish", "{key} · Melee or finish a staggered enemy"],
 	["Regroup", "An empty magazine reloads automatically. Top up early if needed.", "Auto reload on empty. Tap Reload to top up", "Auto reload on empty. R to top up"],
 	["The winch", "Gallery clear. Pull the lit lever on the balcony.", "Approach and tap Use", "Face the lever and press E"],
 	["Raise the span", "They heard the winch. Keep your way back clear.", "Strafe and tap Dash to evade", "Strafe and press Space to dash"],
-	["Cross over", "Check the far shore. Use the Far Beacon scope.", "Tap Sniper, then hold Aim", "5 to select Far Beacon, hold RMB to scope"],
+	["Cross over", "Check the far shore. Use the Far Beacon scope.", "Tap Swap for Sniper, then hold Aim", "5 to select Far Beacon, hold RMB to scope"],
 	["Reconnect", "Bridge secure. Start the relay beneath the bell.", "Face the relay and tap Use", "Press E at the relay"],
 	["Stand fast", "Stay near the relay. A brute is coming over the bridge.", "Dash sideways at the warning", "Strafe and press Space at the warning"],
 	["Signal sent", "Signal sent. Listen for footsteps on the south bank.", "Turn back toward the bridge", "Turn back toward the bridge"],
@@ -100,7 +100,7 @@ var _battle: Node3D
 
 
 func _ready() -> void:
-	i18n.language_changed.connect(_refresh)
+	GameText.language_changed.connect(_refresh)
 	get_viewport().size_changed.connect(_refresh)
 	# The middle three chapters mount only the field channel. No actor,
 	# alternate camera, movie audio or scenery is loaded for a radio call.
@@ -337,12 +337,12 @@ func _refresh() -> void:
 		return
 	var mobile: bool = _touch.call(&"_touch_enabled")
 	_touch_hint = mobile
-	$HudLayer/Turn/Label.text = i18n.text("field.rotate", "Rotate to landscape to play", {})
+	$HudLayer/Turn/Label.text = GameText.text("field.rotate", "Rotate to landscape to play", {})
 	var inset: Vector4 = _touch.safe_insets()
 	if active:
-		_caption.layout_direction = Control.LAYOUT_DIRECTION_RTL if i18n.language() == "ar" else Control.LAYOUT_DIRECTION_LTR
+		_caption.layout_direction = Control.LAYOUT_DIRECTION_RTL if GameText.language() == "ar" else Control.LAYOUT_DIRECTION_LTR
 		_refresh_caption()
-		$HudLayer/Film/Skip.text = i18n.text("field.skip", "Skip scene", {}) if mobile else i18n.text("field.key", "T   Skip", {})
+		$HudLayer/Film/Skip.text = GameText.text("field.skip", "Skip scene", {}) if mobile else GameText.text("field.key", "T   Skip", {})
 		$HudLayer/Film/Skip.offset_right = -42.0 - inset.z
 		$HudLayer/Film/Skip.offset_left = -224.0 - inset.z
 		$HudLayer/Film/Skip.offset_top = 33.0 + inset.y
@@ -623,7 +623,7 @@ func _allow_guidance() -> bool:
 
 func _update_guide(force: bool = false) -> void:
 	if _result != &"":
-		%Hint.text = i18n.text("field.confirm." + String(_result), CONFIRMATIONS[_result], {})
+		%Hint.text = GameText.text("field.confirm." + String(_result), CONFIRMATIONS[_result], {})
 		%Hint.modulate = Color.WHITE
 		_guide.point_to(&"", _result)
 		_fit_guide()
@@ -659,31 +659,32 @@ func _update_guide(force: bool = false) -> void:
 	_guide.point_to(highlighted)
 	if current == &"interact" and _touch_hint and _touch.is_visible_in_tree():
 		var button: Button = _touch.button(&"interact")
-		%Hint.text = i18n.text("field.tap_action", "Tap {button}", {"button": button.label_text})
+		%Hint.text = GameText.text("field.tap_action", "Tap {button}", {"button": button.label_text})
 	elif current == &"advance":
-		%Hint.text = i18n.text("field.cross_back", "Avoid acid and clear the bridge", {})
+		%Hint.text = GameText.text("field.cross_back", "Avoid acid and clear the bridge", {})
 	elif current == &"use_ranged":
-		%Hint.text = i18n.text("field.use_ranged", "Switch to a loaded weapon", {})
+		%Hint.text = GameText.text("field.use_ranged", "Switch to a loaded weapon", {})
 	elif current == &"refilling":
-		%Hint.text = i18n.text("field.refilling", "Reloading. Watch the passage", {})
+		%Hint.text = GameText.text("field.refilling", "Reloading. Watch the passage", {})
 	elif current == &"ready":
-		%Hint.text = i18n.text("field.loaded", "Ready for the next wave", {})
+		%Hint.text = GameText.text("field.loaded", "Ready for the next wave", {})
 	elif current == &"cycle":
-		%Hint.text = i18n.text("field.cross_swap", "Cycle to Sniper", {})
-	elif current == &"aim" and _touch_hint:
-		%Hint.text = i18n.text("field.scoped", "Hold Aim and drag to track", {})
+		%Hint.text = GameText.text("field.cross_swap", "Cycle to Sniper", {})
+	elif current == &"aim":
+		if _touch_hint:
+			%Hint.text = GameText.text("field.scoped", "Hold Aim and drag to track", {})
+		else:
+			%Hint.text = GameText.text("field.scoped_key", "Hold RMB to scope", {})
 	elif current != ACTIONS[index] and current == &"move":
-		%Hint.text = i18n.text("field.ready", "Face the marked device", {})
+		%Hint.text = GameText.text("field.ready", "Face the marked device", {})
 	elif current != ACTIONS[index] and current == &"fire":
-		%Hint.text = i18n.text("field.next", "Watch the flanks", {})
+		%Hint.text = GameText.text("field.next", "Watch the flanks", {})
 	else:
 		var line: int = 2 if current == &"melee" else index
 		var row: Array = LINES[line]
 		var prefix: String = "field.%d." % line
-		%Hint.text = i18n.text(prefix + "touch", row[2], {}) if _touch_hint else i18n.text(prefix + "desk", row[3], {})
-		if current == &"melee" and not _touch_hint:
-			# Both translations use a standalone F, including the second key in Chinese.
-			%Hint.text = (" " + %Hint.text + " ").replace(" F ", " " + _lesson_melee_key + " ").strip_edges()
+		var keys: Dictionary = {"key": _lesson_melee_key} if current == &"melee" else {}
+		%Hint.text = GameText.text(prefix + "touch", row[2], {}) if _touch_hint else GameText.text(prefix + "desk", row[3], keys)
 	_fit_guide()
 
 
@@ -744,15 +745,15 @@ func _exit_tree() -> void:
 func _refresh_caption() -> void:
 	if _story.sequences.has(index):
 		var current: Story.Beat = _beat if _beat != null else _story.sequences[index][0]
-		_caption.get_node("Index").text = i18n.text("train." + String(current.role), Story.LABELS[current.role], {})
-		_caption.get_node("Name").text = i18n.text("train.title.%d" % index, Story.HEADINGS[index], {})
-		_caption.get_node("Line").text = i18n.text("train.line." + current.id, current.line, {})
+		_caption.get_node("Index").text = GameText.text("train." + String(current.role), Story.LABELS[current.role], {})
+		_caption.get_node("Name").text = GameText.text("train.title.%d" % index, Story.HEADINGS[index], {})
+		_caption.get_node("Line").text = GameText.text("train.line." + current.id, current.line, {})
 		return
 	var prefix: String = "field.%d." % index
 	var row: Array = LINES[index]
-	_caption.get_node("Index").text = i18n.text("field.index", "BELFRY    /    FIELD ORDER   {n}", {"n": "%02d" % (index + 1)})
-	_caption.get_node("Name").text = i18n.text(prefix + "title", row[0], {})
-	_caption.get_node("Line").text = i18n.text(prefix + "line", row[1], {})
+	_caption.get_node("Index").text = GameText.text("field.index", "BELFRY    /    FIELD ORDER   {n}", {"n": "%02d" % (index + 1)})
+	_caption.get_node("Name").text = GameText.text(prefix + "title", row[0], {})
+	_caption.get_node("Line").text = GameText.text(prefix + "line", row[1], {})
 
 
 func _update_forge_guide(force: bool) -> void:
@@ -767,9 +768,9 @@ func _update_forge_guide(force: bool) -> void:
 		_guide.point_to(&"move" if move_back else &"")
 		%Hint.modulate = Color.WHITE
 		if move_back:
-			%Hint.text = i18n.text("lesson.valve.return", "Return to the valve to keep it turning", {})
+			%Hint.text = GameText.text("lesson.valve.return", "Return to the valve to keep it turning", {})
 		else:
-			%Hint.text = i18n.text("lesson.valve.hold", "Stay by the valve. No need to hold Use", {})
+			%Hint.text = GameText.text("lesson.valve.hold", "Stay by the valve. No need to hold Use", {})
 		_fit_guide()
 		return
 	var nearby: bool = index < 23 and _touch.visible and _touch.button(&"interact").visible
@@ -780,9 +781,9 @@ func _update_forge_guide(force: bool) -> void:
 	_guide.point_to(action)
 	%Hint.modulate = Color.WHITE
 	if nearby:
-		%Hint.text = i18n.text("train.operate", "Tap Use at a valve and stay near it", {}) if _touch_hint else i18n.text("train.operate_key", "Press E at a valve and stay near it", {})
+		%Hint.text = GameText.text("train.operate", "Tap Use at a valve and stay near it", {}) if _touch_hint else GameText.text("train.operate_key", "Press E at a valve and stay near it", {})
 	else:
-		%Hint.text = i18n.text("train.hint.%d" % index, Story.HINTS[index], {})
+		%Hint.text = GameText.text("train.hint.%d" % index, Story.HINTS[index], {})
 	_fit_guide()
 
 

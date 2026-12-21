@@ -24,12 +24,12 @@ func _ready() -> void:
 	visible_now = false
 	_frame.modulate.a = 0.0
 	_frame.visible = false
-	i18n.language_changed.connect(_refresh_text)
+	GameText.language_changed.connect(_refresh_text)
 
 
 func _refresh_text() -> void:
 	if visible_now:
-		_label.text = i18n.text(TEXT_KEY, TEXT_DEFAULT, {"phase": _phase})
+		_label.text = GameText.text(TEXT_KEY, TEXT_DEFAULT, {"phase": _phase})
 
 
 ## Shows the warning bar for `phase`. Text goes through i18n with the project catalog.

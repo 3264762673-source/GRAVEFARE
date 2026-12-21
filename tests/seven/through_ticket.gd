@@ -145,6 +145,8 @@ func _reach_play(chapter: int) -> bool:
 		level = game.level
 		mission = level.get_node("Mission")
 		_cinema = level.get_node("Orders")
+		if not _cinema.active and not paused and not _panel.visible:
+			break
 		if _cinema.active and not _cinema.preparing and _cinema.elapsed >= 0.24:
 			_cinema.skip()
 			break
@@ -293,14 +295,14 @@ func _restore() -> void:
 	_policy.answered.emit(true)
 	await _draws(4)
 	u.check(
-			mission.core_state == &"cooling" and _cinema.index == 23 and _cinema.active,
-			"access starts cooling film"
+			mission.core_state == &"cooling" and _cinema.index == 23 and not _cinema.active,
+			"access starts the live cooling call"
 	)
 	u.check(
 			_policy.calls.size() == 5 and not mission.gate_held and mission.fired.has(&"core_wave"),
 			"one cooling wave"
 	)
-	u.check(not _panel.visible and not game.gameplay_hud_visible(), "panel relinquished to film")
+	u.check(not _panel.visible and game.gameplay_hud_visible(), "panel returns control to the player")
 	if not await _reach_play(2):
 		return
 	u.check(game.player.camera.current and game.touch.visible, "playable return with active lens")

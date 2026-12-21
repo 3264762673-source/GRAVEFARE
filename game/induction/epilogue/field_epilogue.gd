@@ -23,13 +23,15 @@ const REPLIES := {1: [12, "correction"], 2: [24, "late"], 3: [33, "below", "rive
 @onready var _safe: MarginContainer = $Safe
 @onready var _seal: Control = $Seal
 @onready var _actions: HBoxContainer = $Safe/Report/Actions
+@onready var _outcome: HBoxContainer = $Safe/Report/Header/Outcome
+@onready var _brow: HBoxContainer = $Safe/Report/Header/Brow
 @onready var _title: Label = %Title
 @onready var _ticket: ColorRect = %Ticket
 @onready var _stamp: ShaderMaterial = _ticket.material as ShaderMaterial
 var _wind: Tween
 var _terminus: bool
 var _impression: float
-var _report_width: float = 550.0
+var _report_width: float = 600.0
 
 
 func _ready() -> void:
@@ -39,25 +41,24 @@ func _ready() -> void:
 	for label: Label in [%Mission, %Progress, %Extras]:
 		label.add_theme_font_override(&"font", UiKit.font("bold"))
 	visibility_changed.connect(_on_visibility_changed)
-	_title.resized.connect(_fit_ticket)
-	_title.minimum_size_changed.connect(_fit_ticket)
 
 
-## Long station names leave the passenger stamp clear at every stop.
+## The stamp has its own column. Measure the actual glyphs, including fixed
+## tracking, then let the title wrap if one line would require tiny type.
 func _fit_heading() -> void:
 	var font: Font = _title.get_theme_font(&"font")
-	var measure: float = font.get_string_size(_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 70).x
-	var factor: float = (_report_width - 116.0) / maxf(1.0, measure)
-	var point_size: int = clampi(floori(70.0 * factor), 30, 70)
-	if _title.get_theme_font_size(&"font_size") != point_size:
-		_title.add_theme_font_size_override(&"font_size", point_size)
-	_fit_ticket()
-
-
-func _fit_ticket() -> void:
-	var available: float = _title.size.x - _title.get_combined_minimum_size().x - 12.0
-	_ticket.visible = available > 0.0
-	_ticket.scale = Vector2.ONE * clampf(available / _ticket.size.x, .01, 1.0)
+	var words: String = _title.tr(_title.text)
+	var width: float = floorf(_report_width) - _ticket.custom_minimum_size.x - _outcome.get_theme_constant("separation") - 2.0
+	var low: int = 30
+	var high: int = 70
+	while low < high:
+		var px: int = ceili((low + high) * 0.5)
+		if font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= width:
+			low = px
+		else:
+			high = px - 1
+	if _title.get_theme_font_size(&"font_size") != low:
+		_title.add_theme_font_size_override(&"font_size", low)
 
 
 func _transcript(chapter: int) -> void:
@@ -86,31 +87,31 @@ func present(stats: Dictionary, elapsed: String, extras: PackedStringArray) -> v
 	$Passenger.set_station(terminus)
 	$Morning.set_station(terminus)
 	_sky.set_shader_parameter(&"quay", dawn if terminus else storm)
-	forward.text = i18n.text("through.next", "Chapter {n}", {"n": chapter + 1})
+	forward.text = GameText.text("through.next", "Chapter {n}", {"n": chapter + 1})
 	retry.focus_neighbor_left = NodePath() if terminus else retry.get_path_to(forward)
 	%Mission.text = GreyLine.badge(chapter)
-	%Progress.text = i18n.text("station.count", "{stop} / {total}", {"stop": chapter, "total": GreyLine.IDS.size()})
+	%Progress.text = GameText.text("station.count", "{stop} / {total}", {"stop": chapter, "total": GreyLine.IDS.size()})
 	var titles: Array[String] = ["Train clear of Lowbank", "Detour via South Yard", "Dispatch power restored", "Eastgate clearance secured", "All 48 aboard"]
-	%Title.text = i18n.text("through.win.%d" % chapter, titles[chapter - 1], {})
+	%Title.text = GameText.text("through.win.%d" % chapter, titles[chapter - 1], {})
 	_transcript(chapter)
 	_fit_heading()
 	fill_scores(%Stats, stats, elapsed)
 	%Extras.text = " · ".join(extras)
 	%Extras.visible = not extras.is_empty()
-	retry.text = i18n.text("v2.campaign.replay", "Replay mission", {})
-	menu.text = i18n.text("v2.end.menu", "Main menu", {})
+	retry.text = GameText.text("v2.campaign.replay", "Replay mission", {})
+	menu.text = GameText.text("v2.end.menu", "Main menu", {})
 
 
 ## Use the same six measures for the platform report and the rescue card.
 static func fill_scores(grid: GridContainer, stats: Dictionary, elapsed: String) -> void:
-	_set_stat(grid, "Time", i18n.text("field.report.time", "Time", {}), elapsed)
-	_set_stat(grid, "Kills", i18n.text("field.report.kills", "Kills", {}), str(int(stats.get("kills", 0))))
-	_set_stat(grid, "Melee", i18n.text("field.report.melee", "Melee kills", {}), str(int(stats.get("melee_kills", 0))))
+	_set_stat(grid, "Time", GameText.text("field.report.time", "Time", {}), elapsed)
+	_set_stat(grid, "Kills", GameText.text("field.report.kills", "Kills", {}), str(int(stats.get("kills", 0))))
+	_set_stat(grid, "Melee", GameText.text("field.report.melee", "Melee kills", {}), str(int(stats.get("melee_kills", 0))))
 	var damage: int = roundi(float(stats.get("damage_taken", 0.0)))
 	var armor: int = roundi(float(stats.get("armor_gained", 0.0)))
-	_set_stat(grid, "Damage", i18n.text("field.report.damage", "Damage taken", {}), str(damage))
-	_set_stat(grid, "Armor", i18n.text("field.report.armor", "Armour gained", {}), str(armor))
-	_set_stat(grid, "Peak", i18n.text("field.report.peak", "Peak enemies", {}), str(int(stats.get("peak_alive", 0))))
+	_set_stat(grid, "Damage", GameText.text("field.report.damage", "Damage taken", {}), str(damage))
+	_set_stat(grid, "Armor", GameText.text("field.report.armor", "Armour gained", {}), str(armor))
+	_set_stat(grid, "Peak", GameText.text("field.report.peak", "Peak enemies", {}), str(int(stats.get("peak_alive", 0))))
 
 
 static func _set_stat(grid: GridContainer, key: String, caption: String, value: String) -> void:
@@ -123,10 +124,10 @@ func apply_layout(insets: Vector4) -> void:
 	var width: float = size.x - insets.x - insets.z
 	var height: float = size.y - insets.y - insets.w
 	var stacked: bool = height > width
-	# A translated third action can be wider than the nominal report. Use the
-	# text the player actually sees to reserve room for the moving seal.
-	var target_width: float = 600.0 if stacked else clampf(width * 0.482, 550.0, 710.0)
-	var report_width: float = maxf(target_width, _actions.get_combined_minimum_size().x + 8.0)
+	# A wide stat, station or action row must move the portrait with the panel.
+	var target_width: float = 600.0 if stacked else clampf(width * 0.49, 600.0, 710.0)
+	var row_width: float = maxf(_brow.get_combined_minimum_size().x, %Stats.get_combined_minimum_size().x)
+	var report_width: float = maxf(target_width, maxf(row_width, _actions.get_combined_minimum_size().x) + 8.0)
 	var zoom: float = minf(1.75, minf(width / (report_width + 30.0), height / 1040.0)) if stacked else 1.0
 	_report_width = report_width
 	_fit_heading()
@@ -144,7 +145,7 @@ func apply_layout(insets: Vector4) -> void:
 	var center_y: float = height * 0.5 if not stacked else height * 0.5 - 292.0 * zoom
 	_seal.size = Vector2(width, seal_height)
 	_seal.position = Vector2(insets.x, insets.y + center_y - seal_height * 0.477)
-	var bounds: Vector2 = Vector2(width * 0.95, crest_space) if stacked else Vector2(space * 1.12, height)
+	var bounds: Vector2 = Vector2(width * 0.95, crest_space) if stacked else Vector2(space - 12.0, height)
 	var middle: Vector2 = Vector2(insets.x + center_x, insets.y + center_y)
 	$Passenger.frame_in(Rect2(middle - bounds * 0.5, bounds))
 	_sky.set_shader_parameter(&"group_center", middle.x / maxf(size.x, 1.0))

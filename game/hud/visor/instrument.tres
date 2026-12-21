@@ -2,8 +2,9 @@
 
 [ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/font.ttf" id="1"]
 [ext_resource type="FontVariation" path="res://assets/fonts/generated/ui_font_bold.tres" id="2"]
+[ext_resource type="FontVariation" path="res://assets/fonts/generated/ui_font.tres" id="3"]
 
 [resource]
 base_font = ExtResource("1")
 variation_opentype = {2003265652: 650}
-fallbacks = Array[Font]([ExtResource("2")])
+fallbacks = Array[Font]([ExtResource("2"), ExtResource("3")])

@@ -6,7 +6,7 @@ const Meter = preload("res://game/greyline/dials/meter.gd")
 const GOLD := Color("ffd491")
 const TEAL := Color("86e7f4")
 const ENAMEL := Color("142b36")
-const DIVIDER: float = 66.0
+const DIVIDER: float = 92.0
 ## The return servo and brass spring in FieldSound's release clip.
 const BITE: float = 0.148
 const REBOUND: float = 0.201
@@ -48,13 +48,20 @@ func bind(hud: Control, zone: Control) -> void:
 	_zone.visibility_changed.connect(_align)
 	_zone.item_rect_changed.connect(_align)
 	hud.get_node("../../ObjectiveState").changed.connect(_on_objective_changed)
-	i18n.language_changed.connect(_refresh)
+	GameText.language_changed.connect(_refresh)
 	_refresh()
 	hud.get_node("../../MenuLayer/PauseMenu").bind_quest(hud, self)
 
 
 func _refresh() -> void:
-	$Title.text = i18n.text("quest.tab", "Map", {})
+	var title: Label = $Title
+	title.text = GameText.text("quest.tab", "Map", {})
+	var font: Font = title.get_theme_font("font")
+	var px: int = 19
+	while px > 17 and font.get_string_size(title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > DIVIDER - 20.0:
+		px -= 1
+	title.add_theme_font_size_override("font_size", px)
+	accessibility_name = GameText.text("quest.title", "Mission map", {})
 
 
 func set_field(on: bool) -> void:

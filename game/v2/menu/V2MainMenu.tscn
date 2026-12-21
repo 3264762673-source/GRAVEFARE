@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Font" path="res://assets/fonts/generated/ui_font.tres" id="font_intl"]
 [ext_resource type="PackedScene" path="res://game/greyline/through/RouteBoard.tscn" id="10_log"]
 
 [ext_resource type="Texture2D" path="res://assets/client/greyline/controls/quay_reliquary.png" id="1_cast"]
@@ -85,6 +86,7 @@ corner_radius_bottom_left = 4
 
 [sub_resource type="FontVariation" id="TitleFont"]
 base_font = ExtResource("3_serif")
+fallbacks = Array[Font]([ExtResource("font_intl")])
 variation_opentype = {
 2003265652: 900
 }
@@ -92,13 +94,14 @@ spacing_glyph = 2
 
 [sub_resource type="FontVariation" id="ItemFont"]
 base_font = ExtResource("3_serif")
+fallbacks = Array[Font]([ExtResource("font_intl")])
 variation_opentype = {
 2003265652: 700
 }
 
 [sub_resource type="FontVariation" id="SubtitleFont"]
 base_font = ExtResource("5_latin")
-fallbacks = Array[Font]([ExtResource("3_serif")])
+fallbacks = Array[Font]([ExtResource("3_serif"), ExtResource("font_intl")])
 variation_opentype = {
 2003265652: 600
 }
@@ -106,6 +109,7 @@ spacing_glyph = 3
 
 [sub_resource type="FontVariation" id="SmallFont"]
 base_font = ExtResource("4_sans")
+fallbacks = Array[Font]([ExtResource("font_intl")])
 variation_opentype = {
 2003265652: 500
 }
@@ -170,6 +174,7 @@ V2Version/font_sizes/font_size = 16
 V2Version/fonts/font = SubResource("ItemFont")
 
 [sub_resource type="LabelSettings" id="TitleSettings"]
+resource_local_to_scene = true
 font = SubResource("TitleFont")
 font_size = 73
 outline_size = 4
@@ -635,6 +640,7 @@ text = "v0.1.0"
 
 [node name="LogButton" type="Button" parent="."]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(228, 76)
 offset_right = 228.0
 offset_bottom = 76.0
 theme_type_variation = &"V2MenuItem"

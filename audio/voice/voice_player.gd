@@ -16,7 +16,7 @@ extends Node
 ## hurt and death lines start after `hurt_delay_s` / `death_delay_s` so they follow
 ## those sounds instead of doubling them.
 ##
-## Subtitle text goes through i18n.text("voice.<line_id>", <Chinese source text>), so
+## Subtitle text goes through GameText.text("voice.<line_id>", <English source text>), so
 ## translations can be added to localization/messages.json under those keys.
 
 signal line_started(protagonist: StringName, line_id: StringName, text: String)
@@ -156,12 +156,12 @@ func say(event: StringName, force: bool = false) -> VoiceLine:
 	return line
 
 
-## Subtitle for `line` in the current language (source text is the Chinese line).
+## Subtitle for `line` in the current language (source text is the English line).
 static func line_text(line: VoiceLine) -> String:
-	return i18n.text("voice." + String(line.id), line.text)
+	return GameText.text("voice." + String(line.id), line.text)
 
 
-## Re-resolves a subtitle after i18n.language_changed (HUD keeps protagonist + line_id).
+## Re-resolves a subtitle after GameText.language_changed (HUD keeps protagonist + line_id).
 func text_for(protagonist_id: StringName, line_id: StringName) -> String:
 	var set_: VoiceSet = voice_set(protagonist_id)
 	if set_ != null:

@@ -34,8 +34,8 @@ var _field_header: Rect2
 var _field_safe: Vector4
 var _field_right: float
 var _origin_top: float
-var _last_key: StringName = &""
-var _last_text: String = ""
+var _last: Dictionary = {}
+var _current: Dictionary = {}
 var _last_push_ms: int = -100000
 
 
@@ -54,12 +54,32 @@ func _ready() -> void:
 	anchor_bottom = 0.0
 	custom_minimum_size = Vector2(min_width, card_height)
 	_layout_card()
+	GameText.language_changed.connect(_refresh_language)
 
 
-func push(key: StringName, text: String) -> void:
-	var entry := {"key": key, "text": text}
+func _refresh_language() -> void:
+	for entry: Dictionary in _queue:
+		_translate(entry)
+	if not _last.is_empty():
+		_translate(_last)
+	if visible and not _current.is_empty():
+		_translate(_current)
+		_current_text = _current.text
+		_label.text = _current_text
+		_layout_card()
+		_apply_slide()
+
+
+func _translate(entry: Dictionary) -> void:
+	entry.text = GameText.notice_text(entry.key, entry.source, entry.params)
+
+
+func push(key: StringName, default_text: String, params: Dictionary = {}) -> void:
+	var entry: Dictionary = {"key": key, "source": default_text, "params": params.duplicate()}
+	_translate(entry)
+	var text: String = entry.text
 	var now := Time.get_ticks_msec()
-	if key == _last_key and text == _last_text \
+	if not _last.is_empty() and key == _last.key and text == _last.text \
 			and now - _last_push_ms < int(repeat_guard_time * 1000.0):
 		return
 	if visible and _current_key == key and _current_text == text:
@@ -67,8 +87,7 @@ func push(key: StringName, text: String) -> void:
 	for queued: Dictionary in _queue:
 		if queued.key == key and queued.text == text:
 			return
-	_last_key = key
-	_last_text = text
+	_last = entry
 	_last_push_ms = now
 	if visible and _elapsed < min_time:
 		# Keep the previous content on screen long enough to read; the rest waits in order.
@@ -98,8 +117,8 @@ func clear_for_transfer() -> void:
 	_elapsed = 0.0
 	_slide = 0.0
 	_last_push_ms = -100000
-	_last_key = &""
-	_last_text = ""
+	_last = {}
+	_current = {}
 	_current_key = &""
 	_current_text = ""
 	if _label != null:
@@ -200,6 +219,7 @@ static func color_for_type(kind: StringName) -> Color:
 
 
 func _show(entry: Dictionary) -> void:
+	_current = entry
 	_current_key = entry.key
 	_current_text = entry.text
 	_type = type_for_key(_current_key)

@@ -231,12 +231,20 @@ def run(args, client: str, pack: Path | None, private: Path, command: tuple) -> 
         result_sha256=digest(result),
     )
     if fixture == "pack_ticket":
-        lines = {Path(path).stem for path in inventory if path.startswith("audio/rail_english/")}
+        lines = {
+            path.removeprefix("audio/rail_english/").removesuffix(".wav")
+            for path in inventory if path.startswith("audio/rail_english/")
+        }
         if data["channel"] != args.channel or data["resources"] != len(inventory):
             raise ValueError("Wrong ticket policy or incomplete client inventory")
         if set(data["voices"]) != lines or any(t <= 0 for t in data["voices"].values()):
             raise ValueError("Missing or silent English takes")
         report.update(channel=data["channel"], resources=data["resources"], voices=len(lines))
+        if "inventory_only" not in options:
+            expected = "en" if args.lang in {"zh", "zh-TW", "fil"} else args.lang
+            if data.get("language") != expected:
+                raise ValueError("Packaged client started in an unexpected language")
+            report.update(requested_language=args.lang, language=expected)
         if "inventory_only" not in options and data["channel"] == "offline":
             if data["entered"] != [3, 4, 5]:
                 raise ValueError("Missing late chapter entry")
@@ -541,7 +549,11 @@ def main() -> int:
         help="Expected packaged ticket policy. This assertion cannot change a client's behaviour.",
     )
     parser.add_argument("--profile", choices=["fresh", "legacy"], default="fresh")
-    parser.add_argument("--lang", choices=["zh", "en"], default="zh")
+    parser.add_argument(
+        "--lang", choices=["en", "ja", "ko", "id", "de", "fr", "es", "pt", "ru", "zh", "zh-TW", "fil"],
+        default="en", help="SDK launch code. Chinese and Filipino exercise the English fallback. "
+                           "Use locale_launch.py for regional tags, Italian and Polish.",
+    )
     parser.add_argument("--order", choices=["high_low", "low_high"], default="high_low")
     parser.add_argument("--cuts", choices=["watch", "skip"], default="watch")
     parser.add_argument("--size", default="844x390")

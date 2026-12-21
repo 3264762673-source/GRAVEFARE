@@ -63,8 +63,8 @@ var _t: float = 0.0
 func _ready() -> void:
 	root.theme = UiKit.theme()
 	draw_layer.draw.connect(_draw_guides)
-	speaker_label.text = i18n.text("v2.train.speaker", "Instructor", {})
-	skip_label.text = i18n.text("v2.train.skip", "Hold T to skip training", {})
+	speaker_label.text = GameText.text("v2.train.speaker", "Instructor", {})
+	skip_label.text = GameText.text("v2.train.skip", "Hold T to skip training", {})
 	clear_all()
 
 

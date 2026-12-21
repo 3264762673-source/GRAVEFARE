@@ -116,7 +116,7 @@ func _ready() -> void:
 	CombatEvents.melee_swung.connect(_begin_contact)
 	CombatEvents.reload_started.connect(_refresh_reload.unbind(2))
 	CombatEvents.reload_finished.connect(_refresh_reload.unbind(1))
-	i18n.language_changed.connect(_refresh_labels)
+	GameText.language_changed.connect(_refresh_labels)
 
 
 func set_capsule_ready(on: bool, cooldown_left: float = 0.0, recharge_seconds: float = 5.0) -> void:
@@ -205,16 +205,16 @@ func _resting_stick_center() -> Vector2:
 
 func _button_label(action: StringName, spec: Array) -> String:
 	if action == &"throw":
-		return i18n.text("field.grip.throw", "Scan", {})
+		return GameText.text("field.grip.throw", "Scan", {})
 	if field_mode:
 		if action == &"dodge":
-			return i18n.text("field.dash", "Dash", {})
+			return GameText.text("field.dash", "Dash", {})
 		if action == &"swap" and SWAP_NAMES.has(_preview):
-			return i18n.text("touch.swap", "Swap", {})
+			return GameText.text("touch.swap", "Swap", {})
 		if action == &"melee" and _execute:
-			return i18n.text("field.execute_button", "Execute", {})
+			return GameText.text("field.execute_button", "Finish", {})
 		if action == &"fire" and _blade:
-			return i18n.text("field.swing_button", "Slash", {})
+			return GameText.text("field.swing_button", "Slash", {})
 	return super(action, spec)
 
 

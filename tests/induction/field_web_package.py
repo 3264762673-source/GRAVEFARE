@@ -222,17 +222,21 @@ def contents(work: Path, archive: Path):
             == Path(wrapper.__file__).with_name("web_launcher.py").read_bytes(),
             "service matches",
         )
-        check(len([name for name in names if "/licenses/" in name]) == 9, "licenses")
+        check(len([name for name in names if "/licenses/" in name]) == 13, "licenses")
+        for suffix in ("", "JP", "KR", "SC", "TC"):
+            license_path = ROOT / f"assets/fonts/generated/NotoSans{suffix}-OFL.txt"
+            expected = f"{root}/client/licenses/NotoSans{suffix}-Generated-OFL.txt"
+            check(bundle.read(expected) == license_path.read_bytes(), f"font license {suffix}")
         notes = bundle.read(f"{root}/README.txt").decode()
         check(
             all(word in notes for word in (
-                "Belfry", "Foundry", "Mail Yard", "The Registry", "First Light",
-                "Continue preview", "never charges", "English dialogue", "Execute",
+                "Belfry", "Foundry", "South Yard", "Central Dispatch", "Eastgate Bridge",
+                "Continue preview", "never charges", "English dialogue", "Melee",
             )),
             "directions",
         )
         check(
-            "<title>GRAVEFARE · Last Train</title>" in bundle.read(f"{root}/client/index.html").decode(),
+            "<title>Last Train Out</title>" in bundle.read(f"{root}/client/index.html").decode(),
             "page title",
         )
         target = work / "解压 验收"

@@ -51,7 +51,7 @@ func _run() -> void:
 	game.settings.touch_layout = saved
 	pad.refresh_layout()
 	u.data["samples"] = _samples
-	u.data["language"] = i18n.language()
+	u.data["language"] = GameText.language()
 	game.open_main_menu()
 	await u.frames(4)
 	u.finish("DIAL_LEGIBILITY_RESULT")
@@ -88,7 +88,7 @@ func _inspect(tag: String, faint: bool) -> void:
 	await _measure(tag + "_released", KEYS, faint)
 	pad._show_execution(true)
 	u.check(
-			melee.label_text == i18n.text("field.execute_button", "Execute", {})
+			melee.label_text == GameText.text("field.execute_button", "Finish", {})
 			and melee._field_status == &"execute"
 			and melee.get_global_rect() == rect
 			and fire._field_status != &"execute" and fire.label_text == gun,

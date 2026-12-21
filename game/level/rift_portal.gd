@@ -29,7 +29,7 @@ func interact(actor: Node) -> bool:
 
 
 func interact_prompt() -> String:
-	return i18n.text(
+	return GameText.text(
 			"rift.return" if return_gate else "rift.enter",
 			"Return to mission" if return_gate else "Enter optional rift",
 			{}

@@ -11,7 +11,7 @@ const RowScene := preload("res://game/hud/EndingLedgerRow.tscn")
 func present(entries: Array) -> void:
 	(
 			_header.text
-	) = i18n.text("ending.ledger_header", "This purge's record ({count} chapters)", { "count": entries.size() })
+	) = GameText.text("ending.ledger_header", "This purge's record ({count} chapters)", { "count": entries.size() })
 	for child in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()

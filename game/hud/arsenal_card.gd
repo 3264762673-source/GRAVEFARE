@@ -83,12 +83,12 @@ func _draw() -> void:
 	var icon_name: String = String(ArsenalBar.ICON_FOR.get(_data.id, "wpn_pistol"))
 	var icon := UiKit.icon(icon_name, 40, Color.WHITE)
 	draw_texture_rect(icon, Rect2(box.position + offset + Vector2(14.0, (box.size.y - 40.0) * 0.5), Vector2(40, 40)), false, Color(1, 1, 1, alpha))
-	var font := ThemeDB.fallback_font
+	var font: Font = get_theme_font("font", "Label")
 	# One source default per weapon.<id>.name key (shared with the V2 HUD and pickup notice).
 	var full_names: Dictionary = (load("res://game/v2/hud/v2_hud.gd") as Script).get_script_constant_map().get("FULL_NAMES", {})
-	var name_text: String = i18n.text("weapon.%s.name" % _data.id, String(full_names.get(_data.id, _data.display_name)), {})
+	var name_text: String = GameText.text("weapon.%s.name" % _data.id, String(full_names.get(_data.id, _data.display_name)), {})
 	draw_string(font, box.position + offset + Vector2(64.0, box.size.y * 0.5 - 2.0), name_text, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 110.0, 20, Color(1, 1, 1, alpha))
-	var tag: String = i18n.text("archetype.%s" % _data.archetype, String(ARCHETYPE_NAMES.get(_data.archetype, _data.archetype)), {})
+	var tag: String = "" if _data.archetype == &"" else GameText.text("archetype.%s" % _data.archetype, String(ARCHETYPE_NAMES.get(_data.archetype, _data.archetype)), {})
 	draw_string(font, box.position + offset + Vector2(64.0, box.size.y * 0.5 + 18.0), tag, HORIZONTAL_ALIGNMENT_LEFT, box.size.x - 110.0, 15, Color(color, alpha))
 	var slot_text := str(_data.slot)
 	draw_circle(box.position + offset + Vector2(box.size.x - 24.0, box.size.y * 0.5), 14.0, Color(color, 0.25 * alpha))

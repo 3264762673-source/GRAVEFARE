@@ -5,12 +5,12 @@ extends "res://tests/induction/field_phone.gd"
 var _page: Control
 var _roll: ScrollContainer
 var _audio_before: float
-var _catalog: Script
+var _messages: Dictionary
 
 
 func _run() -> void:
 	await _enter_phone()
-	_catalog = load("res://addons/gamewave_sdk/platform/ui/localization/i18n.gd")
+	_messages = JSON.parse_string(FileAccess.get_file_as_string("res://localization/messages.json")).messages
 	_page = game.pause_menu
 	_roll = _page._settings_page.body.get_child(1)
 	game.settings.path = u.out_dir.path_join("station-settings.cfg")
@@ -136,7 +136,7 @@ func _settings() -> void:
 		u.check(game.settings.get(key) != value and action.text != caption, "tap toggles " + key)
 		var translated: String = action.text
 		var position: int = _roll.scroll_vertical
-		_catalog.language_changed.emit()
+		GameText.language_changed.emit()
 		await _settle()
 		u.check(action.text == translated and action.button_pressed != value, "refresh " + key)
 		u.check(_roll.scroll_vertical == position, "scroll kept on refresh " + key)
@@ -210,7 +210,7 @@ func _rescue() -> void:
 		u.check(not menus.v2_end_text().contains("4321"), "run seed is internal")
 		u.check(menus.v2_end_text().contains("219"), "damage rounded")
 		back.grab_focus()
-		_catalog.language_changed.emit()
+		GameText.language_changed.emit()
 		await _settle()
 		u.check(back.has_focus() and menus.v2_end_data() == data, "retranslate without focus loss")
 		for action: Button in [restore, retry, back]:
@@ -219,9 +219,7 @@ func _rescue() -> void:
 				u.check(action.get_theme_stylebox(&"normal") is StyleBoxTexture, "rescue plate")
 		await u.screenshot("station_checkpoint" if checkpoint else "station_restart")
 	var sources: Array[StringName] = [&"xeno_bloater", &"xeno_spitter", &"xeno_brute", &"d54_steam"]
-	var cues: Array[String] = ["sacs", "gills", "charge line", "Scalding steam"]
-	if _arg("--language", "en") == "zh":
-		cues = ["囊体", "鳃片", "冲锋", "高温蒸汽"]
+	var cues: Array[String] = ["station.retry.bloater", "station.retry.spitter", "station.retry.brute", "station.steam"]
 	for i: int in sources.size():
 		var sample: Dictionary = stats.duplicate()
 		if sources[i] == &"d54_steam":
@@ -237,7 +235,7 @@ func _rescue() -> void:
 		await _settle()
 		var note: String = menus.v2_end_text()
 		u.check(not note.contains(String(sources[i])), "no raw cause " + String(sources[i]))
-		u.check(note.contains(cues[i]), "specific field cue " + cues[i])
+		u.check(note.contains(_messages[cues[i]].translations[GameText.language()]), "specific field cue " + cues[i])
 		u.check(not note.contains("press Q"), "no legacy guard prompt")
 		if sources[i] == &"d54_steam":
 			await u.screenshot("station_steam")

@@ -274,7 +274,7 @@ func _fire(id: StringName, key: String, default_text: String, icon: StringName,
 	fired[id] = true
 	if not show_card or _ended:
 		return
-	var text: String = i18n.text(key, default_text, params)
+	var text: String = GameText.text(key, default_text, params)
 	if _shown and _elapsed < min_seconds:
 		if urgent:
 			_queue.push_front({"id": id, "text": text, "icon": icon})
@@ -342,12 +342,12 @@ func _chest_near() -> bool:
 func _tier_name(tier: int) -> String:
 	match tier:
 		1:
-			return i18n.text("squad.threat.hard", "Hard", {})
+			return GameText.text("squad.threat.hard", "Hard", {})
 		2:
-			return i18n.text("squad.threat.nightmare", "Nightmare", {})
+			return GameText.text("squad.threat.nightmare", "Nightmare", {})
 		3:
-			return i18n.text("squad.threat.chaos", "Runaway", {})
-	return i18n.text("squad.threat.normal", "Normal", {})
+			return GameText.text("squad.threat.chaos", "Runaway", {})
+	return GameText.text("squad.threat.normal", "Normal", {})
 
 
 ## Touch wording for hints (mobile layout); the guidance text still names the real action.
