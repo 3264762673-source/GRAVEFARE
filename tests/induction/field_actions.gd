@@ -190,7 +190,16 @@ func _execution_button() -> void:
 	_press(&"melee")
 	await u.frames(3)
 	u.check(_executions == 1 and player.execution_target == foe, "manual touch executes the offered target")
-	await u.frames(27)
+	await u.frames(19)
+	u.check(foe.is_alive() and player.armor == 0.0, "windup grants no early reward")
+	var contact: float = -1.0
+	for tick in 8:
+		await physics_frame
+		if contact < 0.0 and not foe.is_alive():
+			contact = 1.0 - player._execution_left / player._execution_total
+			u.check(player.armor > 0.0, "armour lands on the kill tick")
+	u.check(contact >= 0.53 and contact <= 0.56, "contact follows hand strike")
+	print("FIELD_CONTACT fraction=", contact, " armor=", player.armor)
 	u.check(player.locked and player.invulnerable and not foe.is_alive() and player.armor > 0.0, "impact resolves during protected recovery")
 	var granted: float = player.armor
 	await u.frames(60)

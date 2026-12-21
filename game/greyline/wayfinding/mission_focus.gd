@@ -76,7 +76,7 @@ func _threatened(player: FpsPlayer) -> bool:
 
 
 func _eligible(slot: int) -> bool:
-	var stop: Node3D = _lights.stops[slot]
+	var stop: Node3D = _lights.live_stop(slot)
 	return (is_instance_valid(stop) and not _lights.hold and not stop.has_method(&"is_alive")
 			and _lights.step_id != &"m5_ride")
 
@@ -84,7 +84,7 @@ func _eligible(slot: int) -> bool:
 # Use the first significant corner in the existing plan. The pin on a closed
 # door can be behind the wall; looking down the corridor is more useful.
 func _point(player: FpsPlayer, slot: int) -> Vector3:
-	var stop: Node3D = _lights.stops[slot]
+	var stop: Node3D = _lights.live_stop(slot)
 	var path: PackedVector3Array = _lights.trails[slot]
 	for i in range(1, path.size() - 1):
 		var p := path[i]
@@ -139,7 +139,7 @@ func _begin(player: FpsPlayer, slot: int, manual: bool) -> void:
 		return
 	_slot = slot
 	_manual = manual
-	_candidate = _lights.stops[slot].get_instance_id()
+	_candidate = _lights.live_stop(slot).get_instance_id()
 	_expected = _start
 	_age = 0.0
 	_wait = 0.0 if manual else settle_seconds
@@ -150,7 +150,7 @@ func _begin(player: FpsPlayer, slot: int, manual: bool) -> void:
 func _handoff_ready(step: StringName) -> bool:
 	if _lights.fork or not _eligible(0):
 		return false
-	var stop: Node3D = _lights.stops[0]
+	var stop: Node3D = _lights.live_stop(0)
 	if step in [&"m3_switch1", &"m3_switch2", &"d54_m4_lever", &"m5_lever"]:
 		return stop is D54LeverSwitch and stop.enabled and not stop.used
 	if step == &"m3_lift":
@@ -185,7 +185,7 @@ func _physics_process(delta: float) -> void:
 	# Check the actual look as well as intent. Desktop mouse events can have
 	# already reached apply_look_delta between this tick and the previous one.
 	var actual := Vector2(player.rotation.y, player.pitch)
-	if (not _eligible(_slot) or _lights.stops[_slot].get_instance_id() != _candidate
+	if (not _eligible(_slot) or _lights.live_stop(_slot).get_instance_id() != _candidate
 			or _busy(player) or actual.distance_squared_to(_expected) > 0.00000001
 			or player.health + player.armor < _health):
 		_candidate = 0

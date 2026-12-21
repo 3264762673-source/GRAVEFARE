@@ -24,6 +24,7 @@ func _run() -> void:
 	await _keyboard_turn()
 	await _interruptions()
 	await _automatic()
+	await _retire_route()
 	game.open_main_menu()
 	await u.frames(4)
 	u.finish("WAYFINDING_RESULT")
@@ -215,3 +216,19 @@ func _automatic() -> void:
 	await u.frames(60)
 	u.check(game.objective.step_id == &"d54_m1_relay", "relay became actionable")
 	u.check(not focus.guiding() and is_equal_approx(yaw, player.rotation.y), "zero camera motion suppresses automatic turn")
+
+
+func _retire_route() -> void:
+	# Keep the old plan alive across the gap before the next route update.
+	track.set_physics_process(false)
+	var marker := Marker3D.new()
+	level.add_child(marker)
+	marker.global_position = player.global_position + Vector3.FORWARD * 3.0
+	track.stops[0] = marker
+	await u.frames(3)
+	u.check(radar._last_pin.is_finite(), "live pin before checkpoint replacement")
+	marker.queue_free()
+	u.check(track.live_stop(0) == null, "queued route target is retired immediately")
+	await u.frames(4)
+	u.check(not is_instance_valid(marker) and not radar._last_pin.is_finite(), "freed pin leaves map")
+	u.check(not focus._eligible(0), "camera ignores freed route target")

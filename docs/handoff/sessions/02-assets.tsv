@@ -1,0 +1,1026 @@
+path	bytes	import	Hz	channels	encoding	seconds	decoded_peak_dBFS	L_minus_R_RMS_dB	sha256
+audio/ambience/_source/angry_a.mp3	48005	false	44100	1	MPEG_LAYER_III	2.084308	-0.2366		76af8b01964e47b05287b22668870a853cd59cab4aa5dc60446e4b6e4e5d90e9
+audio/ambience/_source/angry_b.mp3	84679	false	44100	2	MPEG_LAYER_III	3.473991	-0.6168	0.0745	bf394bef7adf7f3b131717798356e10c9053470c52c0cd61b8b94c7193967cdf
+audio/ambience/_source/beep_a.mp3	4704	false	48000	2	MPEG_LAYER_III	0.104917	-17.5184	-3.0914	6f028eb4ee179a8d4ba382464015e7270ff032255717bc6fe808b2ba610d77dd
+audio/ambience/_source/beep_b.mp3	10229	false	44100	2	MPEG_LAYER_III	0.295193	-1.3888	0.6364	58c7ac03298684ac8cbbae128940911d0b7d91c6534be952c5e3bc17e183711e
+audio/ambience/_source/beep_c.mp3	6551	false	22050	1	MPEG_LAYER_III	0.299365	-1.4765		3fc10c9bfe63651a30d0e686f6cb5fd8a99b30896436d424995a0b76da1b9390
+audio/ambience/_source/beep_d.mp3	5791	false	44100	2	MPEG_LAYER_III	0.216009	-11.7542	-0.0	0b53d9baf7f1155f27738fa0b4abde7aca92faa9ce17bcaa821f583822f333e8
+audio/ambience/_source/c1_dataflutter.mp3	543212	false	48000	2	MPEG_LAYER_III	22.565	-11.8403	-0.0002	910169f0a619ce1d48fad1af8e8647db6a59a20464fa29b49398a118684a8a61
+audio/ambience/_source/c1_hum.mp3	223392	false	48000	1	MPEG_LAYER_III	10.02775	-12.7079		e59d102549894a0e31b7e3b80336b1e956872dc5fb44a6cbe0d9d1533e6aa6ac
+audio/ambience/_source/c1_tunnel.mp3	669613	false	44100	2	MPEG_LAYER_III	27.821474	-6.5557	0.4896	5ad33660206153406e3aacfe99a4ff98dad31cd6321b6d9c13a3b47fc0c914a7
+audio/ambience/_source/c2_fridge_hum.mp3	268279	false	44100	2	MPEG_LAYER_III	11.56644	-35.9995	0.0001	07614c2d089c4ef8594bf39de31e230ee63e2b74846b1a62771511203684f9d9
+audio/ambience/_source/c2_tunnel.mp3	410010	false	44100	2	MPEG_LAYER_III	17.966009	-6.2525	-0.207	3666f2e5c4a4d08b261f9551d1a973bd80afde93f9c30682d5c57fe6006cf579
+audio/ambience/_source/charge_a.mp3	25775	false	44100	1	MPEG_LAYER_III	1.211224	-4.7815		483c5f9914d5f482db6f2d0b8a686d283d93118786fa2f479f7dd422b759c4f7
+audio/ambience/_source/charge_b.mp3	38705	false	44100	2	MPEG_LAYER_III	1.871995	-4.5088	1.0842	8083c424e1ecbef70597da21a20384bf2285337ac358d10ced3c2a5a77b632b7
+audio/ambience/_source/charge_c.mp3	20975	false	44100	1	MPEG_LAYER_III	0.792381	-1.299		a569f62c7fd635ef5562f753156f8186b568cf6d0247b17acdadea5d92fe00e8
+audio/ambience/_source/glass.mp3	23066	false	44100	2	MPEG_LAYER_III	0.83415	-0.2552	-0.5374	ff00129e1cbcd694a07455adf3b9f30b8879f7fbd9bc517100004faa0245a7b1
+audio/ambience/_source/glitch_a.mp3	87187	false	44100	2	MPEG_LAYER_III	3.558322	-0.5603	-0.1484	0f86f4b8f1cc4d65aaa466caeeaab81d25fdc9074021d9d9230ca211749b7993
+audio/ambience/_source/glitch_b.mp3	60903	false	44100	2	MPEG_LAYER_III	2.309206	-0.2637	5.0714	3660266bda53c69ff656aa13bc6756c00c8a8921135b47173994ea86baaceae5
+audio/ambience/_source/glitch_beam.mp3	264684	false	44100	2	MPEG_LAYER_III	10.718753	-3.3444	-0.0674	dc3f394eff65f294e85cd9178b8073cf5b0fee388a2331c162336c163ae4b21b
+audio/ambience/_source/impact_a.mp3	43052	false	48000	2	MPEG_LAYER_III	1.486	-0.4132	-0.4682	364882700f6991ae43a0bdf17365e3c233b7ae8f820d44aadc70578f95d01c95
+audio/ambience/_source/impact_b.mp3	29612	false	48000	2	MPEG_LAYER_III	1.79	0.3536	-2.0824	c826ccb6e194f77029c83081b52c29c5b697b1a415bdad7f1b398740be08f043
+audio/ambience/_source/impact_c.mp3	35084	false	48000	2	MPEG_LAYER_III	1.684	-0.5291	0.8463	5f82d157b4478bfa9fa49c139df7adf352c53ffea1afd0714d78517f4d66007a
+audio/ambience/_source/key_a.mp3	5950	false	44100	2	MPEG_LAYER_III	0.12771	3.2764	0.0382	7ad860d14f23184ed4a9fd74d30bba8ae4f57995b3addaacfea67bcb762a040c
+audio/ambience/_source/key_b.mp3	5164	false	44100	1	MPEG_LAYER_III	0.113991	-0.5755		2b135f364f6ffecb254dd2f7c6724fd47bdb7fb9982a38f6e9626ec43299660a
+audio/ambience/_source/key_c.mp3	14672	false	44100	2	MPEG_LAYER_III	0.450998	-0.939	0.5299	c5f14788b7279967999bd2f0100d322bf7389c5fac445fc5bf8d972d2f437a06
+audio/ambience/_source/key_d.mp3	2922	false	44100	2	MPEG_LAYER_III	0.049773	-2.4154	-0.0245	cb9735156b2ac935f579b7c9c2c084c7121321809c7513a13a30303740d2b827
+audio/ambience/_source/moan_a.mp3	38688	false	48000	2	MPEG_LAYER_III	1.575687	-3.6743	-0.0853	84390d1d4991cba653e45b3acea039b60e89be3c911047afaedc5091779c1f5b
+audio/ambience/_source/moan_b.mp3	30336	false	48000	2	MPEG_LAYER_III	1.26	-3.6598	-0.0853	c67e7ca7cd7c29975e1595142dc34966bcecd0a71f23b89f1fa3d8f720dd4f52
+audio/ambience/_source/moan_c.mp3	30763	false	44100	2	MPEG_LAYER_III	1.227007	-7.8304	0.5463	08cef0de85de49fcbb679a73bb4168364619e6ffa27432d94e65bd7beb9319d9
+audio/ambience/_source/moan_d.mp3	61920	false	48000	2	MPEG_LAYER_III	2.59	-0.286	-0.0859	8c5ca0fe67f6bfb0f17a57c486acdb118c1ddd025d457841181274820d5d32ab
+audio/ambience/_source/mumble_a.mp3	26695	false	22050	1	MPEG_LAYER_III	1.46059	-0.2497		2babcea9557451a6a3ad7464a79e03217eaf8d1667a8246113188723c09c8fa2
+audio/ambience/_source/mumble_b.mp3	69529	false	44100	2	MPEG_LAYER_III	3.417007	-9.0298	0.0	68b01bbb779fbbc6c03dd5342bfd12288cdce993292e971f29d5a68ba166f3f3
+audio/ambience/_source/notify_a.mp3	23223	false	44100	2	MPEG_LAYER_III	0.870385	-7.4214	-0.2839	98714ee156cda9063fd42600ba54e84af64022dbf1781df4118cfa87b26503f6
+audio/ambience/_source/notify_b.mp3	11793	false	44100	2	MPEG_LAYER_III	0.472449	-3.167	-0.4763	b3d035abc346903ee88caff6e2e4bd1b51e31bd6191873d8b4c7be205f1f175d
+audio/ambience/_source/notify_c.mp3	47136	false	48000	2	MPEG_LAYER_III	1.776	-23.7739	-0.2128	30c137ee33425e7a6a14ed4e69e3c4533ee170ae4ca132427fed1f68d07753c0
+audio/ambience/_source/notify_d.mp3	6764	false	48000	2	MPEG_LAYER_III	0.288	-18.6636	0.0	f89234ad9c6f2d9465c82ccf4abed31cc7accd7ff674a021f1081fceacdfbe27
+audio/ambience/_source/pain_a.mp3	14462	false	44100	1	MPEG_LAYER_III	0.533991	-4.8003		c23bb34a032091fad1bbf0c3c998238352730eff782d04fd4b63f15522bc05ce
+audio/ambience/_source/pain_b.mp3	29301	false	44100	1	MPEG_LAYER_III	0.978005	-3.5807		d18b89cf83040c67c2dfa0b997e7708288baeaaf97aebf2959030515ea45b8df
+audio/ambience/_source/pain_c.mp3	6835	false	44100	1	MPEG_LAYER_III	0.265011	-4.7829		113863a95dd749a123d02625231fc4ee01d4b7b5821787bc854fb63f2e9ed378
+audio/ambience/_source/power_down.mp3	54432	false	48000	2	MPEG_LAYER_III	2.207458	-18.1899	-0.0177	798b7522670141afea8e698ae8f8b4d4d0587676c0154a3d0fcd74ae07b4cd5d
+audio/ambience/_source/roar_a.mp3	31807	false	44100	2	MPEG_LAYER_III	1.921995	-18.0095	0.0	55e58e7bde10606d957428b09541cb4678b9bc7bef6d436f6f2cfe81d129ff55
+audio/ambience/_source/roar_b.mp3	53376	false	48000	2	MPEG_LAYER_III	2.761333	-0.2127	0.0	01d9c9c7593368c79329ebd77b45345499590cf713c27de9856445558349ac0e
+audio/ambience/_source/roar_c.mp3	27001	false	44100	2	MPEG_LAYER_III	1.057007	-0.5846	-0.5354	50da15f8a2536e4f9f2a95bde6e0be0faca9c1a80aa855cc6bd189ef5f7938d2
+audio/ambience/_source/roar_d.mp3	20419	false	44100	2	MPEG_LAYER_III	0.962993	-0.6838	-0.5009	5c3b2f57811fc074b1841e7dbd2a117a4fca6ad2670d67ee002b91da9a015f8a
+audio/ambience/_source/robot_a.mp3	33915	false	44100	2	MPEG_LAYER_III	1.31068	-0.1247	1.0799	e021a8e7ef89c5315e52f648c4f58fa3a085df15029251e5b892cffe722ef076
+audio/ambience/_source/robot_b.mp3	36405	false	44100	2	MPEG_LAYER_III	1.439002	-0.4683	0.3675	415d9b852fd04aa849e0176aaf3f30e01f8fd16fa37e8ffab9ee2162d8fab736
+audio/ambience/_source/robot_stutter.mp3	28569	false	44100	2	MPEG_LAYER_III	0.949002	-0.3791	-1.7261	fef6c5119f40d26db15b11ba3fe2ea39e66bc69b8a083e572e4a624d53044188
+audio/ambience/_source/scream_a.mp3	32300	false	48000	1	MPEG_LAYER_III	1.294	-0.6271		a5d30afc4dc86c3db48944c227485a65f2074b5871f958721ac36c99849c92e4
+audio/ambience/_source/scream_b.mp3	44661	false	44100	1	MPEG_LAYER_III	1.520998	-2.655		fac524e50de38b201628e25e890e0e38f395de18eb17ccea967defe17f17c2f8
+audio/ambience/_source/scream_c.mp3	37032	false	44100	2	MPEG_LAYER_III	1.471995	-2.1573	-2.4297	722bc3929637159c5bd65be77998636ea77e968480b99a892f985eba05417d09
+audio/ambience/_source/scream_d.mp3	13835	false	44100	2	MPEG_LAYER_III	0.519002	0.3524	-0.001	0a08504ddbdd247d8cf2af7e1553b0cd67a6707f76154e6824db93b117c69d48
+audio/ambience/_source/shoot_a.mp3	16343	false	44100	1	MPEG_LAYER_III	0.620998	-3.8439		09033c0def2a09fc6399d1f75d7ebcd6727c9fc86cbc28bde2a3d8b870fb2b5b
+audio/ambience/_source/shoot_b.mp3	28845	false	22050	1	MPEG_LAYER_III	1.515782	0.014		23b249684e189141685bad525231025fa490519385711464fb7f22a99a41d473
+audio/ambience/_source/slam_metal.mp3	20876	false	48000	2	MPEG_LAYER_III	0.696	-2.6267	-0.6585	8a9d10cd6499180b5552a4fc1fecfb234fb924aac1cd1b764e911a3a953e6328
+audio/ambience/_source/spark_a.mp3	49571	false	44100	1	MPEG_LAYER_III	1.992993	0.8963		d8da54b79225d53f3d79989b62ee34f180bc687b4b0af959f249d44d39f11113
+audio/ambience/_source/spark_b.mp3	9164	false	48000	2	MPEG_LAYER_III	0.401	-2.602	0.0	7e9e7c31c396c8905e6de22603abaa7ce9904576509c37224ddb0ee0ace8d328
+audio/ambience/_source/spark_c.mp3	56684	false	48000	2	MPEG_LAYER_III	2.769	0.8945	1.3217	f58dbf980ea4718a822a7222f6c77748271874e6164c4a8a1155f1d55150c810
+audio/ambience/_source/step_a.mp3	38913	false	44100	2	MPEG_LAYER_III	1.547007	-0.5356	0.0	74d0493ed291f535463ea0710e1011aca6d16827c1db28dd2f1db0bb745611d2
+audio/ambience/_source/step_b.mp3	20732	false	44100	2	MPEG_LAYER_III	0.805011	-6.4323	0.0	91f8bcd2203ecfe8977c88147d673998129ca53a3db7cf1837e4c46b83ddc99c
+audio/ambience/_source/step_c.mp3	23272	false	44100	2	MPEG_LAYER_III	0.94873	-6.1328	0.0	997a64a96ef978ccc32c88de598bbe6543127d415f971c6be62f1fa4c74aa62b
+audio/ambience/_source/step_d.mp3	15089	false	44100	1	MPEG_LAYER_III	0.556667	-9.0322		c5f0e2f0ae12a430385b6e3d84d76603df66c2bfe75af8b37f9bfc3deb6ea25c
+audio/ambience/_source/tv_off.mp3	63936	false	48000	2	MPEG_LAYER_III	2.460187	-6.0054	-0.0681	a6555f93856bddad5a98059770d8d12bb260f32c34f2f24cabbe11fecc4ecb58
+audio/ambience/_source/tv_on.mp3	58752	false	48000	2	MPEG_LAYER_III	2.460187	-5.8942	-0.0681	3c1d0fe0790fe4a0cec8019edefe7d4ad661d426e319279bbec27b1852317019
+audio/ambience/_source/tv_whine.mp3	46022	false	44100	2	MPEG_LAYER_III	1.92034	-1.0303	-0.0025	1ba1a5aa0aae2530771eaa27e53707be2aea6137991a1cc03ea766642b8ab686
+audio/ambience/_source/typewriter.mp3	27116	false	48000	2	MPEG_LAYER_III	1.076	-3.5533	-1.0507	1af545ea8783a66752dd0061cc9e6e29ac01f42c5b97a74f3083b68aa2aed2c4
+audio/ambience/_source/whoosh_a.mp3	8820	false	44100	2	MPEG_LAYER_III	0.488005	-7.5272	0.0	aaa8a79b8b6dcf8ed8e53da49708befb303695a1e92f66557b5b6e5d33f92368
+audio/ambience/_source/whoosh_b.mp3	17220	false	44100	2	MPEG_LAYER_III	0.812494	-22.452	0.0	8008215c36e5db6bf3211e3fe589494e5a50a4834ad2c70fae16582b49ad4d88
+audio/ambience/beds/c1_bed.ogg	896502	true	44100	2	VORBIS	64.0	-0.8809	0.3619	624f74e3a9ee2a7513fb3eda8058fdc9d54a1540edf77cb0eee45aa8a88d5ddb
+audio/ambience/beds/c2_bed.ogg	726905	true	44100	2	VORBIS	64.0	-0.9892	0.2486	dcc46ddae29f39ef296b41e2293c905d4e0b03549ecbb37a34cee810460fdf86
+audio/ambience/spots/crt_switch_01.wav	218798	true	44100	1	PCM_16	2.480204	-1.0002		f6e7cc91da05eafbacbb23ebf95906f6404cd9cc574dc162aa52fca18a546098
+audio/ambience/spots/crt_switch_02.wav	217034	true	44100	1	PCM_16	2.460204	-1.0002		e47e1a664770bd5a207d5f66bc6be8b62a0840fa8e037c8d4dcc3ac9f940ccff
+audio/ambience/spots/crt_switch_03.wav	219680	true	44100	1	PCM_16	2.490204	-1.0002		c42ef1aab47679e9029f2ed1739c60ed87729c4bba9a081bc305a0b159c0bb83
+audio/ambience/spots/far_moan_01.wav	191620	true	44100	1	PCM_16	2.172063	-1.0002		b398a113d8293211edaa91ff606043e9a560266cab7b7747fc650b6dc9070db4
+audio/ambience/spots/far_moan_02.wav	150864	true	44100	1	PCM_16	1.709977	-1.0002		d23a6824e05b417a3685e5d82fb2220ef28e10c5b898cb39ae25aaf8736baf51
+audio/ambience/spots/far_moan_03.wav	146764	true	44100	1	PCM_16	1.663492	-1.0002		d6e05154ca67530d5891145da7f0fe45d1c26d39ee4e3fb0f8cbb51f1e477f35
+audio/ambience/spots/far_moan_04.wav	235110	true	44100	1	PCM_16	2.665147	-1.0002		9add45e72dd94ebc5ae135cff9a70ce8bcca3f7e79f7afcf419b74c5a6645279
+audio/ambience/spots/led_beep_01.wav	23620	true	44100	1	PCM_16	0.267302	-1.0002		9faad156ea5ee3f54b5af9cbff6c0cbd1c0ac0b837848dde09497336168f7c37
+audio/ambience/spots/led_beep_02.wav	20874	true	44100	1	PCM_16	0.236168	-1.0002		ed6a7fe8d9eb65840a2b828a8590027f0cd810e1479565fae8af3cb1b6f45962
+audio/ambience/spots/led_beep_03.wav	16548	true	44100	1	PCM_16	0.18712	-1.0002		9b6b46ee4400d0535e89918acef989733ee7b5889ee747542fdad6fff5e407ed
+audio/ambience/spots/led_beep_04.wav	75902	true	44100	1	PCM_16	0.860068	-1.0002		ac60445a19adf503acc76ac5eab76832b2f153d3656f2355da6f32fdfad49e64
+audio/ambience/spots/power_spark_01.wav	105884	true	44100	1	PCM_16	1.2	-1.0002		d51780e17d469cd61e9843198ffe6efcbfb8a5e75fac53f212682f52e28f648c
+audio/ambience/spots/power_spark_02.wav	90008	true	44100	1	PCM_16	1.02	-1.0002		30c62f045b64164a1e04deb65386e856c3d7b5928fd821c329951ece045223ee
+audio/ambience/spots/power_spark_03.wav	112940	true	44100	1	PCM_16	1.28	-1.0002		224ce523d458093b1b6fd96d26ae578b8fff107d08d1ebc6785168dd63ba69f2
+audio/ambience/spots/power_spark_04.wav	105884	true	44100	1	PCM_16	1.2	-1.0002		79fa869a99fbd6feb96d58469a10153d49a6f54f8d7011e1debceb64f5253024
+audio/ambience/spots/rack_fan_01.wav	370484	true	44100	1	PCM_16	4.2	-1.0002		48bdfbc66206d1619e400987bcdb6eedcac87c670e9be35d47156e9ab367d2a5
+audio/ambience/spots/rack_fan_02.wav	352844	true	44100	1	PCM_16	4.0	-1.0002		983d831b4a90fdc658bdf93018d650402c86905ccbd91b48556668b9fec7c8b6
+audio/ambience/spots/rack_fan_03.wav	359600	true	44100	1	PCM_16	4.076599	-1.0002		71b0e21289f827bd72ca684ce6b6762b1aed855dd5ca7debc03346445e2bca5a
+audio/cutscene/boss_cg_bed.wav	722982	true	44100	1	PCM_16	8.196576	-1.0004		cfd19aef059106f29fce09afc83a4df5a19958724cedee41b2dd38285e4f89cb
+audio/cutscene/intro_cg_bed.wav	721806	true	44100	1	PCM_16	8.183243	-1.0004		3656d53aa5deb4a1fa1ba744150caab59a004aec0c539151e0e69e4ad8e2a4c7
+audio/d47/d47_elite_impact/runs/9d1aef9746/generated/source/d47_elite_impact/generation-r_v1_vgc/attempt-1.wav	423448	true	44100	2	FLOAT	1.2	0.0	-0.7084	8adf1233a9d9d4f549337622772cb5cd04dbf7ab65a2b21d6dd269c8790ad49d
+audio/d47/d47_elite_impact/source-9d1aef9746-0.mp3	17597	true	44100	2	MPEG_LAYER_III	0.671995	-6.5867	-0.1	02c884637af6ba0d3d71d4f7b912951aab9d8d04506ee49c8e0472820334ece1
+audio/d47/d47_elite_impact/source-9d1aef9746-1.mp3	19061	true	44100	2	MPEG_LAYER_III	0.620998	-0.4742	-0.2582	187ca3e31982c43f5ce7dc10fa21f0636f57668b7aa0392f4c05f387b99140c8
+audio/d47/d47_streak_cue/runs/9d1aef9746/generated/source/d47_streak_cue/generation-tjsu8k66/attempt-1.wav	317608	true	44100	2	FLOAT	0.9	-5.6552	-0.0079	4883ae9e5648edb685cd60c32fc2ac49e371ec3b1959a2ac2b9829d16891e643
+audio/d47/d47_streak_cue/source-9d1aef9746-0.mp3	13209	true	44100	2	MPEG_LAYER_III	0.406009	-12.2754	0.0023	2d63d5de9da16f1523f5750046b5b7dfbd5c271278a40748dcff848557b165bd
+audio/d47/d47_streak_cue/source-9d1aef9746-1.mp3	11328	true	44100	2	MPEG_LAYER_III	0.410998	-23.6754	-0.1336	a8d2f896f1112f333422babe7cbec76498d42bd11af61be55451bbf548cbf5a5
+audio/d48/execution_impact/source-0358c8f98d-0.mp3	10647	true	44100	1	MPEG_LAYER_III	0.321202	-0.5746		f36ba692b707d358bebd184831139edf2ca8aecb828858d86d964e4f0b7a9822
+audio/d48/final/execution_impact.wav	28374	true	44100	1	PCM_16	0.321202	-1.0004		1f3c0b4cff61cce90e33e4de8e20a6d38b7fc62d687bf6bfd5a437163d64e8a3
+audio/d48/final/mk2_core.wav	117742	true	44100	1	PCM_16	1.334444	-1.0004		4ab3b96c27eac87176b9c51031567c9b24bf9452ccdaf6d94073e34af3b0aaf8
+audio/d48/final/streak_10.wav	35854	true	44100	1	PCM_16	0.406009	-1.0004		078a64e796ed75d32c0ec52a02089ffa6bed70e7d27ce88d4027d22756d12871
+audio/d48/mk2_core/source-0358c8f98d-0.mp3	39557	true	44100	1	MPEG_LAYER_III	1.334444	-5.5048		46b92da8fcf3291058086ea6691e417ac29c9e21f90cbabb0cf46fa78064e543
+audio/d48/streak_10/source-0358c8f98d-0.mp3	13209	true	44100	2	MPEG_LAYER_III	0.406009	-12.2754	0.0023	2d63d5de9da16f1523f5750046b5b7dfbd5c271278a40748dcff848557b165bd
+audio/enemies/colossus/charge_windup_01.wav	172352	true	44100	1	PCM_16	1.953605	-1.0002		cb1ab0f1483e00f1396a2e080e6ce41f6cc9259a1c65c16177befcd4c96f7eab
+audio/enemies/colossus/charge_windup_02.wav	161908	true	44100	1	PCM_16	1.835193	-1.0002		dacfbf5cf53478d1f684683ce404d09a963b5b5696963cf8a209061a50ee9cd7
+audio/enemies/colossus/charge_windup_03.wav	152660	true	44100	1	PCM_16	1.73034	-1.0002		fb35d4d080a06c476ae3ec50ba495794ddd7e06db785c0ef35039db50defc130
+audio/enemies/colossus/death_01.wav	405962	true	44100	1	PCM_16	4.602245	-1.0002		7f1e1b8cf963ba3cb68667ad733e748addb01e36cbbdbd4a314dedf4b067d5b7
+audio/enemies/colossus/death_02.wav	442864	true	44100	1	PCM_16	5.020635	-1.0002		d069a64572ad8739977932c8de712c9203590230495f6208161c3400264d0131
+audio/enemies/colossus/heavy_step_01.wav	99270	true	44100	1	PCM_16	1.125011	-1.0002		71ceb4098e53dbfc3423bae95a38339f5d434e15c073c259e6a5db6f1c60ed81
+audio/enemies/colossus/heavy_step_02.wav	91844	true	44100	1	PCM_16	1.040816	-1.0002		c259c77083770488ce5793ce0dfba12993d317a66516eeb516cd1bfac59dfb27
+audio/enemies/colossus/heavy_step_03.wav	99270	true	44100	1	PCM_16	1.125011	-1.0002		b0ff7f3c5ae975f57d1061a515599f7792b41b753221d57598f972724c253013
+audio/enemies/colossus/heavy_step_04.wav	105884	true	44100	1	PCM_16	1.2	-1.0002		c22e5dccb22228621f0a186256c757f1db686cd4d53f8279f82edaaa92d73afd
+audio/enemies/colossus/hurt_01.wav	72680	true	44100	1	PCM_16	0.823537	-1.0002		fc94f7e7c6e7b0331622b4aa3e93cf2049736955791ae42d89dda02dd4ab14fa
+audio/enemies/colossus/hurt_02.wav	72680	true	44100	1	PCM_16	0.823537	-1.0002		4ed0cccc9a74e29d71409f749b47afff68a26c44739fe954b6f0c68acf5ad9fd
+audio/enemies/colossus/pack_broken_01.wav	212382	true	44100	1	PCM_16	2.40746	-1.0002		17f8cdfd68fe7649fde60ccf236f4e3a13d6f086674d81db7cd258d32e1ad416
+audio/enemies/colossus/roar_01.wav	235462	true	44100	1	PCM_16	2.669138	-1.0002		1999e3189291ef0cf82d4e56fb913cc539c513e19fdcac82415a023a74a9fa2e
+audio/enemies/colossus/roar_02.wav	338308	true	44100	1	PCM_16	3.835193	-1.0002		6162a14eb55cdd42e5082558dad2fa6ab06ac13ec6c0ef1206cf1bad42a924e5
+audio/enemies/colossus/roar_03.wav	129528	true	44100	1	PCM_16	1.468073	-1.0002		7c7c2d4334265a2cc734108042962652cdfd87e92fa98765f084e8fcda7ade07
+audio/enemies/colossus/roar_04.wav	127934	true	44100	1	PCM_16	1.45	-1.0002		be3d2a3cdc4e328157f9be2b769d8ca70296b984854b4df3415372fe48fa902c
+audio/enemies/colossus/wall_impact_01.wav	131108	true	44100	1	PCM_16	1.485986	-1.0002		8ae29352f8714b7c673d0bc8b826b3edcc05f643ea938050b852530b107ec3ca
+audio/enemies/colossus/wall_impact_02.wav	157922	true	44100	1	PCM_16	1.79	-1.0002		24890fee68f615b415b96049bc219080e7588019f848cf5cdbe26d7098b9eaf6
+audio/enemies/colossus/wall_impact_03.wav	148392	true	44100	1	PCM_16	1.68195	-1.0002		ae0270e0b36cc855738bef31fa681569fd28400c41066348e36b87a2836ebc28
+audio/enemies/keyboard/angry_01.wav	122460	true	44100	1	PCM_16	1.387937	-1.0002		5c6c4deaad47effe4dcca431f8f45b0f00f1ad8be24871dd306e82d740e2a81e
+audio/enemies/keyboard/angry_02.wav	122462	true	44100	1	PCM_16	1.387959	-1.0002		23799bc24276e40394d9bb98b6781d785ee1dcacb8ae514c7ac17c522baae8ae
+audio/enemies/keyboard/angry_03.wav	122464	true	44100	1	PCM_16	1.387982	-1.0002		461cda3853bfb15bbaaaa66cf98be4d6e9002162bab9da4a3f7fb15ecf0e7b92
+audio/enemies/keyboard/bolt_fire_01.wav	62766	true	44100	1	PCM_16	0.711134	-1.0002		01e65afb3baeb2dc8f6bb2ccf62720801d77d6cae9028f121a813adc4213b6ac
+audio/enemies/keyboard/bolt_fire_02.wav	113442	true	44100	1	PCM_16	1.285692	-1.0002		cb9a391c97164234e2d625bb2daa7b60bcb03259dc6eecbc46478ccdb57e0e85
+audio/enemies/keyboard/bolt_fire_03.wav	50400	true	44100	1	PCM_16	0.57093	-1.0002		926fa1ed7912c644892c02fbc7c9e33d59b9ef9d72f5706cd297738c51e84eb9
+audio/enemies/keyboard/death_01.wav	141998	true	44100	1	PCM_16	1.609456	-1.0002		2613440797f7597990771e8ed6090d8edf8db1bcdda1b1063c1f8c05a1151d9f
+audio/enemies/keyboard/death_02.wav	176444	true	44100	1	PCM_16	2.0	-1.0002		66fe888f5c1c2ecc77b53c95db27922fc799c84dd4afafdde347d5f9f45562e6
+audio/enemies/keyboard/hurt_01.wav	45114	true	44100	1	PCM_16	0.510998	-1.0002		2c30045c841119d5388d389d42ea440a45aea254bb6e56fcb4f2bcb47037f364
+audio/enemies/keyboard/hurt_02.wav	44144	true	44100	1	PCM_16	0.5	-1.0002		00639d47c39868898057e8db5318209d1e861a09f8c540fefdf65741afb6dd14
+audio/enemies/keyboard/hurt_03.wav	29070	true	44100	1	PCM_16	0.329093	-1.0002		b939f06e2d024f5351d49e701aeed94e151f0d485d669fbfba221b45cf349e0b
+audio/enemies/keyboard/keyboard_broken_01.wav	60538	true	44100	1	PCM_16	0.685873	-1.0002		f0a1b6e30e24b5d04e3934ea976334d7e4fcbea163207d2f6c128067474c8264
+audio/enemies/keyboard/keyboard_broken_02.wav	70324	true	44100	1	PCM_16	0.796825	-1.0002		6c270e0ff234e57b3030f7409b59a6e4471f3d520e8937e60d292bc801d4aee8
+audio/enemies/keyboard/loops/bolt_fly_loop.wav	88312	true	44100	1	PCM_16	1.0	-1.0002		c2e00f0f0623e74f095ef527ed1562750791720520d7c8f4c6a63ccc365d5182
+audio/enemies/keyboard/windup_01.wav	85596	true	44100	1	PCM_16	0.969977	-1.0002		69fca7573b4532fd25c13f6f16f2ce06895134fed44b491ee0a77c5a9df6ee50
+audio/enemies/keyboard/windup_02.wav	91234	true	44100	1	PCM_16	1.0339	-1.0002		b59fdfe19a77852abe23b0276e72a9e8f691a1ffd8d501ef36e28b74fc9f08c8
+audio/enemies/keyboard/windup_03.wav	76852	true	44100	1	PCM_16	0.870839	-1.0002		2925fb548a948391a869fdf70e51ce1fe75008e21a1821c279bbe5a97b6a3d60
+audio/enemies/scroller/alert_01.wav	103272	true	44100	1	PCM_16	1.170385	-1.0002		7467160ce6ce472592054b659ad5553a3a707bbb88eddc4fbc9046f2a5e90c45
+audio/enemies/scroller/alert_02.wav	112762	true	44100	1	PCM_16	1.277982	-1.0002		02c1cdc0f8bbfc672604ef13a7e660e1fc34dcf75d4cc99c07efe0183c1eda89
+audio/enemies/scroller/alert_03.wav	95048	true	44100	1	PCM_16	1.077143	-1.0002		0ad0282f2fda09321114dc1f174d10ef6b68be945969e4dbe30cedf2fac5062a
+audio/enemies/scroller/death_01.wav	185264	true	44100	1	PCM_16	2.1	-1.0002		76f34fd97e9c6e1d3951e4fa659d82c935d335e162b30ea60fc0ceca8070d82f
+audio/enemies/scroller/death_02.wav	191308	true	44100	1	PCM_16	2.168526	-1.0002		b0035409f5d65c53e0d114b0543b46dbf93c271df548df3781349a6b7c86fcb8
+audio/enemies/scroller/death_03.wav	186334	true	44100	1	PCM_16	2.112132	-1.0002		71e01ccf5cbf3e807b8033d166c1f769c618b74509a4cc1b6f0e21a04b3048bc
+audio/enemies/scroller/hurt_01.wav	47728	true	44100	1	PCM_16	0.540635	-1.0002		82a7f0676644c064dda3446bcfd1e5d955e31769bf5bb3efc49f71c48175020c
+audio/enemies/scroller/hurt_02.wav	82374	true	44100	1	PCM_16	0.933447	-1.0002		f0ac08de81ae714405d1019dd0dfb4b677f8c36732b23cc2d517604e7990c57a
+audio/enemies/scroller/hurt_03.wav	24568	true	44100	1	PCM_16	0.27805	-1.0002		666633c76763834a37bb769631785a69fc072db9c93d7ec88a0bd9d4b94cbbd8
+audio/enemies/scroller/hurt_04.wav	42266	true	44100	1	PCM_16	0.478707	-1.0002		651190c079cca533fa15202e60f6650ebdb3ef603f4eb72b0d57311149ce5724
+audio/enemies/scroller/idle_01.wav	206862	true	44100	1	PCM_16	2.344875	-1.0002		2588b71f787f9184cecbcdc064be44e1bc5e275f67e1b78f9bd2391bd9272079
+audio/enemies/scroller/idle_02.wav	111148	true	44100	1	PCM_16	1.259683	-1.0002		c5eb0d4ef24a0fb0218b466557ca49147df19d97b9f94f070c64504aff147fd9
+audio/enemies/scroller/idle_03.wav	183794	true	44100	1	PCM_16	2.083333	-1.0002		0f9505f935b0a02f60437d78483399b8dfa302f3d9dde7d6718273ea1703a7bf
+audio/enemies/scroller/idle_04.wav	207314	true	44100	1	PCM_16	2.35	-1.0002		1b8c5daed5fec0d6710da45efd652e44b6fed0e89c99c0cb10c60fdc940e459a
+audio/enemies/scroller/windup_01.wav	41714	true	44100	1	PCM_16	0.472449	-1.0002		8725026c9309b8e61f77b627fdb17331c60cbfa8d2300d98f440b2c907e0b86a
+audio/enemies/scroller/windup_02.wav	41498	true	44100	1	PCM_16	0.47	-1.0002		777863ee6596dddc22f7a48bc56a77964609189406e8cc8cb759e40d64e4293b
+audio/enemies/scroller/windup_03.wav	41498	true	44100	1	PCM_16	0.47	-1.0002		a12e0077d8fbe8bd98eb8580a2c737b4dceef9346774b483486ffbe4dea46412
+audio/field_cuts/arc.wav	30764	true	32000	1	PCM_16	0.48	-6.0005		e45c8d12cc6646147dff9c556310bedcef668bc1a32f45f577e9c3e5ab6d2d53
+audio/field_cuts/bearing.wav	27564	true	32000	1	PCM_16	0.43	-6.0005		5aceaa621cc50d755fc1a212e7e66aeeb1644b348602770fcc497392f2df2961
+audio/field_cuts/clasp.wav	20524	true	32000	1	PCM_16	0.32	-6.0005		08b5fe5a03f49abf6710ecf51eacd7355fe26c9682dd8bdaa3a0c86ca4edbf8a
+audio/field_cuts/drum.wav	43564	true	32000	1	PCM_16	0.68	-6.0005		085b9a6a79afcc7a094a3b54d01f935229d393d1e365f678911b30c0121f2d0e
+audio/field_cuts/relay.wav	39724	true	32000	1	PCM_16	0.62	-6.0005		3a0c15947b3918e53b93d04f72a88f2782f67c264d63a44a2551ed6fd9c4ebb7
+audio/field_cuts/vent.wav	33324	true	32000	1	PCM_16	0.52	-6.0005		c0a57e8cfc8c8ac95b4d63e46ea2364c47643f81ee4a1dc5517dafa134bb73ac
+audio/field_score/arrival.wav	355884	true	32000	2	PCM_16	2.78	-9.7693	1.7252	44a6137846c751c514b554e50ee267dc16bf7de41189f67938149560cb70ec82
+audio/field_score/blackout.ogg	167791	true	32000	2	VORBIS	16.7	-3.9119	0.914	c59754c6816fb28c6988142ec712a2a9111e9437530bb627a74d8c51c36707e7
+audio/field_score/current.ogg	118042	true	32000	2	VORBIS	11.2	-6.3297	0.9752	25d6674cd46d26ee9841aad421717d146a3324919916e0ed0abfe4a7d5cbbfab
+audio/field_score/departure.ogg	119156	true	32000	2	VORBIS	12.3	-6.7435	0.1992	f15422630701c2fed76949efb8202ba9e280f598d277e942810ee4cc091e8a86
+audio/field_score/downstairs.ogg	72972	true	32000	2	VORBIS	6.9	-5.3619	2.2236	be62957f67fa3a86f6c7d6491c1a12735ff8f3c02b8692de42fe400a3a333fb8
+audio/field_score/forty_eight.ogg	128299	true	32000	2	VORBIS	13.1	-5.3358	2.0476	379729de18efd3d37b50c519e84f500a44cdcce88f78393effe236530689e4be
+audio/field_score/gantry.ogg	76495	true	32000	2	VORBIS	7.3	-5.9756	-0.5773	fcd2013de728a7a14d6b46a93fa89bdfdf23f520d63db4b197b7cbd443c2ae32
+audio/field_score/last_seat.ogg	212489	true	32000	2	VORBIS	21.6	-4.8412	0.8426	c5b4c1c5e20641190df5d0ff5620fc90da088b5fe4980a37916103914d61dd2d
+audio/field_score/mail/blue_roof.ogg	77851	true	32000	2	VORBIS	7.0	-4.619	-1.0478	7d913b97b013192b681ce6cd3324f6a1782cb0ee4bc247b7dc090833cca30caf
+audio/field_score/mail/breastplate.wav	35756	true	32000	1	PCM_16	0.558	-6.1671		71f1d6df4a2a5663a5083530e6529dc513a83041510b29d13ec5008ab175f781
+audio/field_score/mail/buckle.wav	34306	true	32000	1	PCM_16	0.535344	-5.3608		f2615093420ce8107ac096c4b3df5fdfa81d0e0038cefe02206a1466e9845ce1
+audio/field_score/mail/coupler.wav	49324	true	32000	1	PCM_16	0.77	-3.7872		43b9361ceea480c4004127519a61b30d2ba3aecd93136f292d1779f105caae91
+audio/field_score/mail/dead_letters.ogg	184412	true	32000	2	VORBIS	16.8	-3.787	-0.8647	23bcc03504860bf780ad7004128ad2728d52dc827775c9e3805826907cb91056
+audio/field_score/mail/drawer_stop.wav	31666	true	32000	1	PCM_16	0.494094	-4.2993		61a286a32e30abfbf40a0bd185519fa87109a4762ab226b6d2bb0e7fa99eff00
+audio/field_score/mail/east_tower.ogg	90516	true	32000	2	VORBIS	7.9	-4.3388	1.4731	32025d94bccf82046bd817b24199f2874e97bea87fcfb712b7cd6339dd9218a4
+audio/field_score/mail/escapement.wav	42096	true	32000	1	PCM_16	0.657062	-4.772		add4454c909a17dbe290e842da7ce0596f8e3c98316ee6f4c3f2ed84722808f5
+audio/field_score/mail/freight_brake.wav	49324	true	32000	1	PCM_16	0.77	-3.5061		cd5d207d3b533ff39cc6778218c05a92b1021423402d1894622da68dc2be1698
+audio/field_score/mail/glass_code.wav	81324	true	32000	1	PCM_16	1.27	-3.1058		bedc4abb59264fd6f1f30f66bf8f9632d57d9e5399bdd138a4e870ebf587e608
+audio/field_score/mail/glove.wav	18652	true	32000	1	PCM_16	0.29075	-11.5186		e7c269f6bfe90b328d5a83ae568c9c0399cc43e8410f6d24cef542e0eddbc1a0
+audio/field_score/mail/handrail.wav	46928	true	32000	1	PCM_16	0.732563	-3.2338		c1e34383d8dd15540198abeda0abc4d41a08e3463d7d8d50c4c2cdc11d6e322d
+audio/field_score/mail/ladder.ogg	135219	true	32000	2	VORBIS	12.1	-4.0008	1.1718	a9dfcf4e45879ad07c3d07b33589e9e3dc039c53016016f65591d1939b541f44
+audio/field_score/mail/locking_pawl.wav	33496	true	32000	1	PCM_16	0.522687	-4.2537		c9bb1de8a42cf44bdc3b6d7d028a068ab3aec2497a3379b12a7bf2e4415d51cc
+audio/field_score/mail/mother.ogg	111068	true	32000	2	VORBIS	12.0	-4.6635	-0.4377	bd75a17437584ff2b0d95a4965c7ded902afe49f8f04673d552c55469c7ffa9f
+audio/field_score/mail/night_shift.ogg	122482	true	32000	2	VORBIS	13.0	-6.0556	0.9079	bfb353cfa5eecee3fea617d1fd2f2105bbedc6f542925bdc9f5f6c726a92623a
+audio/field_score/mail/pane_lamp.wav	34748	true	32000	1	PCM_16	0.54225	-8.9676		d1c25810ceda4c85761157055db2382ccb48fbc5273d1e75320364bd7fa8fb17
+audio/field_score/mail/paper.wav	29484	true	32000	1	PCM_16	0.46	-8.0582		ecb28d0e87ddb16ceca1101dc8ce827b9417bc03b251732a2e29a01a2f97df2a
+audio/field_score/mail/player.ogg	89103	true	32000	2	VORBIS	8.8	-3.6363	1.0843	877553e8f27342d0cf45286f22b97bf6287016fa88508768cb0dddaa46983807
+audio/field_score/mail/points_locked.ogg	80221	true	32000	2	VORBIS	7.1	-4.4299	-0.3806	ec8e01626265cd67a44c6dd73a207ec3876a9e9752faf8bb07fd5c21acb66a22
+audio/field_score/mail/present.ogg	163878	true	32000	2	VORBIS	18.4	-4.1706	0.0815	bf64dbf2f2c527430f9fcd96bd3023a812b8cfa0d0c4b5d91c564cfe8e0981f4
+audio/field_score/mail/retaining_pin.wav	30006	true	32000	1	PCM_16	0.468156	-12.8531		b569a9904101a7cec6fe3ec4c70eaaa6acc2d3048f956bba8b6603b750d8fe2d
+audio/field_score/mail/river_lift.ogg	89811	true	32000	2	VORBIS	8.1	-4.9659	0.7739	63595d6623ab517fb8cb846c0c3a8e3b2e7f6168aa251147fc7e249ebdfe1c3a
+audio/field_score/mail/sash.wav	35846	true	32000	1	PCM_16	0.559406	-4.606		d7ee4ec0bcb7371e443db791869824d9a4b0442ddbb92d6dca715faddff7f198
+audio/field_score/mail/shell_code.wav	64044	true	32000	1	PCM_16	1.0	-3.1518		63e7c58d7598a530a03cb33e6840646e181ee8c7b43906af20fe218f3a555cb3
+audio/field_score/mail/stylus.wav	42924	true	32000	1	PCM_16	0.67	-7.0285		0ad31ea87b28b32d6c5696dbdc79c458ee6418ce830cec34ef98ab3f5eaa35e7
+audio/field_score/mail/undelivered.ogg	73597	true	32000	2	VORBIS	8.0	-4.5165	0.877	ee1848b36fa84785444c4a33ba23a28db9c927104d170d89601d099148570f94
+audio/field_score/mail/window.wav	32472	true	32000	1	PCM_16	0.506687	-6.1058		185aa1a1d0d50c9b2f7576f6e91ebbafb04306ac732f447d5894729614b8931a
+audio/field_score/mail/windows.ogg	141798	true	32000	2	VORBIS	13.0	-5.4914	0.546	981a7ebd4ecf4247afa8295ae265396a91aba39c6afcfc3bb7d0ead66fd88f1d
+audio/field_score/oath.wav	355884	true	32000	2	PCM_16	2.78	-8.489	0.996	166078a0d82377e348845823af182f15c8974cd048f532c25cebb24a7892a700
+audio/field_score/red_signal.ogg	147692	true	32000	2	VORBIS	15.1	-5.8241	0.4773	e1b8499e88eb98339b3c495efc96baf8677a468e80ea4ead86f96379630d737f
+audio/field_score/relay.wav	295724	true	32000	2	PCM_16	2.31	-8.0054	1.1606	e0065e3fca29204c47c9373ec5a933e46e4d5d559ace015b3f9df3d645b5841a
+audio/field_score/reservation.ogg	98258	true	32000	2	VORBIS	10.0	-6.072	2.0432	ac5673c7cf3ed31cb6cc40be629a21adf192cb4cf5cbbdbe45cdc37eb9f63308
+audio/field_score/winch.ogg	86545	true	32000	2	VORBIS	8.2	-4.6445	1.8617	af12b2383ed0e3beeeeab5691c231bcd0def086649f98947a87c1aac7f2ff1fa
+audio/field_sfx/armour.wav	25180	true	44100	1	PCM_16	0.284989	-4.0739		4c3ef2c169b2875521eb77ceb919d47ba451df73b40c0f082274eace663ca1e5
+audio/field_sfx/bleed.wav	78764	true	32000	1	PCM_16	1.23	-7.3049		7613079e1bfdeeb86f12e4996e9715894835b89951d1ea02c0ce5b363f71a9a4
+audio/field_sfx/cab_return.wav	7596	true	32000	1	PCM_16	0.118	-5.0103		fbadffa31e82d79e8aeda208b6c0b9431964f9309477471accb7267be6946309
+audio/field_sfx/ceramic.wav	24748	true	32000	1	PCM_16	0.386	-6.7444		88e8922dd775444992b9501484e0fe47d9e441596621c0d3a628accc97a68e02
+audio/field_sfx/contact.wav	10188	true	44100	1	PCM_16	0.115011	-4.0739		7cdebf1829981e564687b6f86852a399355f81cb2eb18fc5e3f955090e0dcba8
+audio/field_sfx/copper.wav	34884	true	44100	1	PCM_16	0.395011	-4.0739		c331bb18f29c20f995bead987a879d707c64c1cdba4b9cbb50a65032492b1a35
+audio/field_sfx/cut_plate.wav	17836	true	32000	1	PCM_16	0.278	-6.5057		fcdacb8bccc698197371e2828ea0a01bf2cb3ab5c7d6f0be5175d49847316789
+audio/field_sfx/detent.wav	12204	true	32000	1	PCM_16	0.19	-5.0056		ac29991011e228febe50ff7a7d498716491867bc757f251f664639173ae5bac1
+audio/field_sfx/draft.wav	21100	true	32000	1	PCM_16	0.329	-5.506		0f86256ebd3bffb8385c780d8e5f12f9dae543a3e0b4d36a3801d4a0f9fd99d8
+audio/field_sfx/fracture.wav	8556	true	32000	1	PCM_16	0.133	-4.5194		374c6ae669224a0f2d6faad98e230b3ba9bae1ccb0edc767d47258b401d77147
+audio/field_sfx/hand_return.wav	28268	true	32000	1	PCM_16	0.441	-5.606		9109fef890934665256b87028797ccf1848b323cbd57d06a64fa88548f9aedf9
+audio/field_sfx/lift.wav	101804	true	32000	1	PCM_16	1.59	-6.5057		d29bf7bc3308e49c2df9d1a969b07de27ee3b3a829c0294de3a0d4108c4ab073
+audio/field_sfx/plate_receipt.wav	8236	true	32000	1	PCM_16	0.128	-6.0254		766811ecd4e924dfba9c678815c298bd01bdaf71e2468109f3904dec03e75099
+audio/field_sfx/quench.wav	190124	true	32000	1	PCM_16	2.97	-6.0058		6b76c184c01ecbbd6f669f01f9a2723ed4722cd2577f405cc3d074df871bf67e
+audio/field_sfx/ratchet.wav	32414	true	44100	1	PCM_16	0.367007	-4.0739		8c6a6ef43473dc61201125c419cb27e284ec21c6614cf2f54590601c2fb14c77
+audio/field_sfx/registry/berth.wav	71724	true	32000	1	PCM_16	1.12	-3.0983		00ad458ad1089bf698112c5d9d80b9003fbd1a4318a753213fc04c36465bd792
+audio/field_sfx/registry/clutch.wav	43052	true	32000	1	PCM_16	0.672	-3.6095		aadac5f9bf13a22bac2c66c08bd6168cd0f10f2cf5647a7b1ffbfddc2a381485
+audio/field_sfx/registry/dog.wav	14380	true	32000	1	PCM_16	0.224	-4.583		5afecff68505b8359c2599b954b508a296fec7935121c55c592b57d7d2cd1e73
+audio/field_sfx/registry/drum.wav	128044	true	32000	1	PCM_16	2.0	-5.5145		fe31df62ed9cd420a16f4c7a00c01f3d62b92c7c2e9017361102c0e3043655a3
+audio/field_sfx/scuff.wav	21100	true	32000	1	PCM_16	0.329	-5.506		cee8ba1b81d0c93a41c1e6d5eba883c858de0fb1bf818e7ade663de0720f3e53
+audio/field_sfx/split.wav	9260	true	32000	1	PCM_16	0.144	-4.5092		2893ea19a60b4d87875fad6f8c36e7c8c40ff5e6e862025e7a296c8bf4001e0c
+audio/field_sfx/sweep.wav	21100	true	32000	1	PCM_16	0.329	-5.506		9adab397da1e7355309a0cfd07e508619e3be8afc8091331aaa57e0d004d9d8d
+audio/field_sfx/unclamp.wav	28268	true	32000	1	PCM_16	0.441	-5.606		5ff5720021e950054b054f9a7e3e43003e38cfdad2e0dad802cf3613d3524783
+audio/last_train/distant.wav	92844	true	32000	1	PCM_16	1.45	-9.3223		ae1d2fb90946394457cce37bb1c62bdbb5e673340aff657c227906c501a5de8c
+audio/last_train/fare.wav	262444	true	32000	1	PCM_16	4.1	-6.6328		da4c0f617582ee84de23d2d96adf42bdc76dbbf82bc5e0c789a3d3f95ce79263
+audio/last_train/flood.wav	112044	true	32000	1	PCM_16	1.75	-8.2124		919bf67174a8716e49b9fb4f2e874ae583f61281b0b651024e00918f472fc140
+audio/last_train/gate.wav	71724	true	32000	1	PCM_16	1.12	-6.9899		b99d96e5af9f995377b47a49b1b4d127f3e1574becd0092120add1564905ef72
+audio/last_train/knock.wav	288044	true	32000	1	PCM_16	4.5	-6.0732		c577d7886b218eb79f4146ddef3bcb285652e01fceb042f7e2838d5007e75cb8
+audio/last_train/radio.wav	14124	true	32000	1	PCM_16	0.22	-8.7246		c80197a16cbffffd787df86a3652abbd010d5b8d180ea8c970acbcc1955bedf9
+audio/last_train/reply.wav	20524	true	32000	1	PCM_16	0.32	-7.8614		287b4c78e15aa85869f25bb45273bba1f89f446ea94df4169d036e0efe984e51
+audio/last_train/train.wav	179244	true	32000	1	PCM_16	2.8	-7.7896		055c72c79db812cb89d4ed9929970874e8134a42a5b6793b5cd1fa53b9bb3de6
+audio/music/c1_combat.ogg	400146	true	44100	2	VORBIS	24.0	-1.2349	0.6477	f9beb227085d0de3e86ed610a9ae64448ed6979b9e839da14a1c856265e0c63e
+audio/music/c1_explore.ogg	970338	true	44100	2	VORBIS	64.0	-1.229	0.7929	38744f7b4b2267e9bf1945b61c6e1acd57872b3d2707f60c4d64e441b7f9c2ad
+audio/music/c1_overclock.ogg	207550	true	44100	2	VORBIS	12.8	-1.5066	0.1063	25e2399300a5917d9f0f61f6a4d73ed1eed25fd61886c679dfa561841153a98d
+audio/music/c2_combat.ogg	561214	true	44100	2	VORBIS	36.571429	-1.2602	0.3133	22bf30743c76e4df2ef1d41e31fda3e346e816696d704b6022dbe9a8a7efcfe6
+audio/music/c2_explore.ogg	820767	true	44100	2	VORBIS	64.0	-0.5662	-0.2722	804623a13c23b43b7b5415d607729994f917ebe7a8b47c04265aeff05348da1c
+audio/music/c2_overclock.ogg	209516	true	44100	2	VORBIS	13.714286	-0.6894	0.3346	e3823e78b1ec35289f048158b9befab9ca249727183af55e45453f9b2c493840
+audio/music/death.ogg	66714	true	44100	2	VORBIS	4.8	-1.1094	-0.4201	ede18242e37195a7fbd4e08af8ef02f86ea1d667e163b45c115a512d9951c743
+audio/music/menu.ogg	451519	true	44100	2	VORBIS	30.0	-0.1091	0.0479	5b99da41d30aa7b46b7be780657fcc689fe96775897e52a62d5ca12690a22c32
+audio/music/victory.ogg	111356	true	44100	2	VORBIS	7.5	-0.4909	0.2585	e18a3b1bc6e532e9ee4b53200eb7eeb97c5de35b0386774328335bd7f52526cd
+audio/rail_dialogue/above.wav	165414	true	24000	1	PCM_16	3.445208	-2.1174		a88cb67fcdcbca7feda3824aea3dcf488d73d4bdc9c3c6ce39f2d92eaa59ecbb
+audio/rail_dialogue/arrival.wav	59222	true	24000	1	PCM_16	1.232875	-2.7309		34e7b39cdbec95de166f18d773aa862208fd6ec36f3aea9a5dcf32180cd00a74
+audio/rail_dialogue/asking.wav	96738	true	24000	1	PCM_16	2.014458	-3.3597		712f1bda745f9d19f68ddfd6d9889a9ca8834565a67328dc5c5278c743dc0355
+audio/rail_dialogue/asks.wav	99650	true	24000	1	PCM_16	2.075125	-2.1615		f28731b38fc536b571eb06c09e97e0397172619da161f99a039483ce51196282
+audio/rail_dialogue/call.wav	134948	true	24000	1	PCM_16	2.8105	-2.3238		8214fc91f066f3a0df1972a4ea20004e0e96621e1ef6bc9ee3bf7512a06448c2
+audio/rail_dialogue/cool.wav	123642	true	24000	1	PCM_16	2.574958	-1.5537		654086f7ddc7fd56da47a4ace6250782511b659df81dab353e535cb2df47eb5f
+audio/rail_dialogue/correction.wav	97098	true	24000	1	PCM_16	2.021958	-2.5887		104995005f35ce65702dc1b565f146f38dfdc82d10b671b9ed5269c30635edcd
+audio/rail_dialogue/count.wav	190126	true	24000	1	PCM_16	3.960042	-2.5274		febff9ffd6154ecd569fe37e44093137a09556af1a5ac25e7fff365bc83c19c5
+audio/rail_dialogue/dark.wav	165194	true	24000	1	PCM_16	3.440625	-3.5498		296f71368c31bd602896d5b4845ad7b8561f4244a1dbe5c7b5066f3c7e349743
+audio/rail_dialogue/down.wav	138336	true	24000	1	PCM_16	2.881083	-1.6346		7ba9072c8d643f82d134ad593dd7c20485e928c5c4fd5859dfc3465b3228f02a
+audio/rail_dialogue/escape.wav	101276	true	24000	1	PCM_16	2.109	-4.4206		eeeb134b912b01c8b86cfd89c0e122cc7f7dc0f8f10730a2b2a551eab81db817
+audio/rail_dialogue/flood.wav	165636	true	24000	1	PCM_16	3.449833	-3.0937		e5ecd71de08759229c985b45032c22be59dc728fa9b247161e17d88d59d60c70
+audio/rail_dialogue/heat.wav	136904	true	24000	1	PCM_16	2.85125	-1.8888		4a5f13b5b029b9edbaa13e18fdcc1bc894158d6cc3019ddce7ecd9f879471b3c
+audio/rail_dialogue/here.wav	107140	true	24000	1	PCM_16	2.231167	-3.009		f6f0fc25c9f4c1d54ebd565e1db89bca09bdcedb7ed720837a218b805031db29
+audio/rail_dialogue/home.wav	78214	true	24000	1	PCM_16	1.628542	-2.0246		f02e6bb8640052c3fe1b0cd177c7fce3fa911bd40b39daac4303d66d07f030c6
+audio/rail_dialogue/late.wav	100040	true	24000	1	PCM_16	2.08325	-1.7311		d4fc08365e2ede015a3d517138f75b49eed020aacbaeef029d7a4fc9aa055d7f
+audio/rail_dialogue/listen.wav	71836	true	24000	1	PCM_16	1.495667	-2.4705		95c442fd4ef4bf01453ce98a838f16ae39f82a53b01f0fb8f921a007cf442ea7
+audio/rail_dialogue/passenger.wav	144864	true	24000	1	PCM_16	3.017083	-3.2011		2d1d0d06f8ab6d73e93dae0258c25595b1f120e0cddeda053ac42990c8cba9ad
+audio/rail_dialogue/promise.wav	156404	true	24000	1	PCM_16	3.2575	-1.9509		e5ba99fd7eb99f4b58c977e86e2c9f0e8b6ebee5ed2b5b60763d511b3e6a3ae9
+audio/rail_dialogue/rear.wav	120646	true	24000	1	PCM_16	2.512542	-1.7275		f33d6609c9d3137939773aab2d21447b6ee1f35249bb30e39ad8b75cab9c3506
+audio/rail_dialogue/returning.wav	130106	true	24000	1	PCM_16	2.709625	-3.2257		06fc8da607a755ca484856b423de31d425c20e8e7630fdd51e01cbd784d90050
+audio/rail_dialogue/rising.wav	78096	true	24000	1	PCM_16	1.626083	-4.6078		9faa4cf18f3df1ae05919796c2f54d6e2c40e5636d8b7780e5e1ad2142f18044
+audio/rail_dialogue/route.wav	120940	true	24000	1	PCM_16	2.518667	-2.2727		995cdba76585de9091e841d0acdb89bea272d9518f6ab13d8054d955e34f0e0b
+audio/rail_dialogue/stairs.wav	82710	true	24000	1	PCM_16	1.722208	-2.8939		e873d646126c045f2d2304767cfd8be8e8ff6814a0bd21424a57ce7cd4b5f833
+audio/rail_dialogue/steel.wav	95924	true	24000	1	PCM_16	1.9975	-1.6065		c898e386691648536282aa089b50285999ff757525a4790b71fa8e715890c537
+audio/rail_dialogue/terminus.wav	81202	true	24000	1	PCM_16	1.690792	-1.5201		4c2ee6bb927cdf198a4e2c1d0af20b5c9ba750929ef2af217ecaaa141094c0ce
+audio/rail_dialogue/ticket.wav	162766	true	24000	1	PCM_16	3.390042	-2.7418		1c3d6b6fdf08b6e99c82694e06767d73e73f69d252fa710d16f3d1b7d7fbde2b
+audio/rail_dialogue/two.wav	174936	true	24000	1	PCM_16	3.643583	-1.609		7948d541b9476e3df77f41cf4abf1875000edf67209e2156f328c744615d7cf9
+audio/rail_dialogue/vent.wav	104850	true	24000	1	PCM_16	2.183458	-2.7334		5e1b954da5554b61a0d856f3206e96208a08d3f340cf479354a22e607beec0e5
+audio/rail_dialogue/welcome.wav	130946	true	24000	1	PCM_16	2.727125	-3.6829		88f2e410975c649f82130ea6ab50a03a0cd080f8844f87d12e743ac2bfeb46d4
+audio/rail_dialogue/winch.wav	100036	true	24000	1	PCM_16	2.083167	-1.7564		e3cecaaa80f0c9dcf5e7dbf953f9e54c0185f964989f61bdeebf9953c1a38567
+audio/rail_dialogue/window.wav	141526	true	24000	1	PCM_16	2.947542	-3.6392		f7687276d1feb7d32bca180d55d4e19660d3fdb8af4b93c8745c1d8a41b1d2ce
+audio/rail_english/above.wav	170786	true	24000	1	PCM_16	3.557125	-3.7276		4b48085d2239521d577c696e897950475e7095f4b3e59b0efbe4dd7101d86f2c
+audio/rail_english/address.wav	87604	true	24000	1	PCM_16	1.824167	-3.2839		4196e5b7b29e52371ac074aa66537c6eeaa3d72fe499c4f2665eac9ebc8642dd
+audio/rail_english/answerme.wav	111872	true	24000	1	PCM_16	2.32975	-3.0225		ace2b234656016758d3dedd4e433899cc4fbc8b65eab7894e87895cc4d79cfed
+audio/rail_english/arrival.wav	75058	true	24000	1	PCM_16	1.562792	-4.4087		5f8b91b32f599ebcb2ff04889e588cd883958675f2440284ce891e63f3ad3bac
+audio/rail_english/asking.wav	72210	true	24000	1	PCM_16	1.503458	-3.6481		a350f2b0425959aaa2c06541be21fba78ee701753fcd13db2d88c1dd2a116fc9
+audio/rail_english/asks.wav	90824	true	24000	1	PCM_16	1.89125	-4.2832		1666b8bcf161bba8792aff7e85f5e118dc7da82c0ecfc7b03caa814e29c7841c
+audio/rail_english/below.wav	142918	true	24000	1	PCM_16	2.976542	-3.5403		6617a30ec670185da802d76305585d3e1f4caa39264d50e02ee1175d3d52b892
+audio/rail_english/boarding.wav	111794	true	24000	1	PCM_16	2.328125	-3.4965		f3931875fd8506c8c7ab15213bf87ffe2a7c745dbcfcb691e55a780ab27a5c7f
+audio/rail_english/brass.wav	175886	true	24000	1	PCM_16	3.663375	-2.7939		e8ba3e8ab8c4449ef5c6779ddcd69ec4e8ba1b0d27b1e90e339a97ba50737eb9
+audio/rail_english/call.wav	131286	true	24000	1	PCM_16	2.734208	-3.1621		5015e1de9ac0c298d1331bbe7c0ac1dc846daa0a0fb0dc0c3d26ad9866032c13
+audio/rail_english/clerk.wav	108928	true	24000	1	PCM_16	2.268417	-3.218		a836c827e5f4ffec47ac36d2096c2ba9ac37e794128fb24f5f77946aadadece2
+audio/rail_english/clock.wav	139568	true	24000	1	PCM_16	2.90675	-2.8839		5aaa019a2715a55ccf6f446d50458d5684e22a3cebb79c9550117b8203aa3d8d
+audio/rail_english/code.wav	128724	true	24000	1	PCM_16	2.680833	-3.9323		96612a167c4d98d696c415bc85ee9ef479e89688f397ee567d2b81eca851a991
+audio/rail_english/cool.wav	160142	true	24000	1	PCM_16	3.335375	-3.1824		3145c0845b125df6c3978c6ac941780965217f8ad20fcfcb3a66d9c246379045
+audio/rail_english/correction.wav	107984	true	24000	1	PCM_16	2.24875	-2.9254		016de1b445e344261e6b9fcc883f66c5376d57cc82b68ba6afa19561154792a1
+audio/rail_english/count.wav	150658	true	24000	1	PCM_16	3.137792	-3.1191		968885c37c518016b1cd5c0d47f7e2b4fb16a98b76fa90be3db44d6f6a970085
+audio/rail_english/crayon.wav	128210	true	24000	1	PCM_16	2.670125	-3.2646		eece8264064a0f2f525dfee7faf6fc1490df7d5cce7ee80f3af1732ae540fc48
+audio/rail_english/dark.wav	166404	true	24000	1	PCM_16	3.465833	-3.3176		23d055df19fc055bf53e15946d2e5227e14231980dd290d65cae8eaea6f49368
+audio/rail_english/down.wav	144250	true	24000	1	PCM_16	3.004292	-4.3696		1dea932b40fa89be4f778cdaa9cc853cf215db0a9eb84cd28ab5c2447908c8f9
+audio/rail_english/drawer.wav	172966	true	24000	1	PCM_16	3.602542	-3.5287		ece1a4399037c9eee17bb3cc26c0d40d0f6fd66f07f886a96ac96d7978b95aad
+audio/rail_english/empty.wav	107980	true	24000	1	PCM_16	2.248667	-2.7494		2015b19be32b0f3eb3062f8dfc45522261c40379a0813ee7b3194e039d092512
+audio/rail_english/escape.wav	89878	true	24000	1	PCM_16	1.871542	-3.0643		94dcb37d749b0236d35988b4d520eb8b454774a4286989670bb17be92928f082
+audio/rail_english/flood.wav	141764	true	24000	1	PCM_16	2.9525	-2.6618		deb3e47b430e712053f115a72bbb7243dcae55d32483b9e52b306966f8fdf910
+audio/rail_english/fortyeight.wav	141016	true	24000	1	PCM_16	2.936917	-2.817		175f8bfe34d7505caeb1545a353a152978c02ec154b710a97e366d66700184a8
+audio/rail_english/glint.wav	124564	true	24000	1	PCM_16	2.594167	-4.1275		e500ff0be0b33a30d0a6f627656033d64a88ca11465e3b8092e4bf0d5a17c19e
+audio/rail_english/hear.wav	129698	true	24000	1	PCM_16	2.701125	-2.3464		f3fc5fdb1612e67287145f00a306dbff4f429df4994c182607ad185143c6c979
+audio/rail_english/heat.wav	138932	true	24000	1	PCM_16	2.8935	-2.9002		9e05dfa64937c75d1d436c6a7b97907cb99d9635542aca7497ad0f5062b240bb
+audio/rail_english/here.wav	122032	true	24000	1	PCM_16	2.541417	-1.9363		06b2f06f80272f1cd98b7b60a4ddbfab3021e2a9701ec734c7225060e4221444
+audio/rail_english/hitch.wav	115178	true	24000	1	PCM_16	2.398625	-2.9888		fe4e422b742f9200f3d4a88f4235b560216211034cedcc223fc6b3db063acef9
+audio/rail_english/home.wav	182938	true	24000	1	PCM_16	3.810292	-2.5715		0502a842d4442a572769f6aa6cca000c526843f463662d43aa134d6b6d13c590
+audio/rail_english/lastcall.wav	143208	true	24000	1	PCM_16	2.982583	-3.1625		5421f62c10a9bcb981372aa05516a14b8043a298fc8611d04c6e981df2203c1a
+audio/rail_english/lastday.wav	109262	true	24000	1	PCM_16	2.275375	-4.1398		7cc162a38f920a2ee63d2c2b5ca45d85805766e432f82ec94c1068d4ff79cbad
+audio/rail_english/latch.wav	129126	true	24000	1	PCM_16	2.689208	-2.799		90158df8e38c8fc14b534854f8bfe9e5cd6e6ebdd44b28a2d9179a6c127a0ecc
+audio/rail_english/late.wav	127992	true	24000	1	PCM_16	2.665583	-2.2456		866dc5ced34cf7d78e5dc7b54ac1c341a45f8ebdd1a341fc06e4d9a889507e29
+audio/rail_english/listen.wav	85110	true	24000	1	PCM_16	1.772208	-4.2007		65ea41293e276c975e6192d2397702ca28ae5dee41debc5f4d30c1a22630d550
+audio/rail_english/locked.wav	116880	true	24000	1	PCM_16	2.434083	-3.2322		d51b4f1fffaace2ce8d898ee2891c604efe2603808a73a0a347ecc1f68ba4ad7
+audio/rail_english/mail.wav	168066	true	24000	1	PCM_16	3.500458	-2.9809		aa095cb2ee55fe68f7fb894e890c0a108b82d47f32899fa3722af3c8dff6ae7b
+audio/rail_english/mine.wav	149634	true	24000	1	PCM_16	3.116458	-3.4141		22b18a7b716c65b1b914eaa03e75cfd01e44feffa6e67ff797313fa0d6819a25
+audio/rail_english/paint.wav	106474	true	24000	1	PCM_16	2.217292	-2.1235		e352c31e1fa5cbf60d89befeee7ea847e14c8de4c14e80e94306bf082cf6ba96
+audio/rail_english/passenger.wav	101546	true	24000	1	PCM_16	2.114625	-2.9455		a579bd7429fe255b637a10cfc297e8be641bf6687ab9280dafe9af46b6a1a162
+audio/rail_english/points.wav	164242	true	24000	1	PCM_16	3.420792	-3.3308		37833dd524fec35b22b4a705c9918791dc7ec47cdfaa7dcefdc36f595054486d
+audio/rail_english/prologue/call.wav	247324	true	44100	1	PCM_16	2.803628	-3.088		c4530ddaea9c728c6e0124c18e889c9606a2ef8dfa20fa4427dbfea91e7f4143
+audio/rail_english/prologue/command.wav	315730	true	44100	1	PCM_16	3.579206	-1.9985		ac686705dacd3b86dc628b62910cc12041b9c10d145b454c08ca66c663f7ea3f
+audio/rail_english/prologue/contact.wav	159112	true	44100	1	PCM_16	1.803492	-3.719		671e58b4765281ddb5ba6c3c0df58ebe8976f9840c4a9296c8b2ea383c751674
+audio/rail_english/prologue/flood.wav	252980	true	44100	1	PCM_16	2.867755	-2.0313		b8d8a806fc9f79a999f52d52dbb4d512202f90a9a58e5f339bdc03e3f5c13ec0
+audio/rail_english/prologue/hit.wav	128134	true	44100	1	PCM_16	1.452268	-2.6334		9511bfaa5771c1a3b10b9ecaf11b5e6c880f5bdd15ae9c6b1f797c0ca4c83481
+audio/rail_english/prologue/knockback.wav	209368	true	44100	1	PCM_16	2.372902	-2.036		17e9ed5cc36ffeec693da250cfe544e28e88e873a451fd9adf7f497365eda7f5
+audio/rail_english/prologue/link.wav	219702	true	44100	1	PCM_16	2.490454	-2.5338		3703d4d5837130964e0a41784a1242401935bbb75e20bea7eb1ee14ac3a986c8
+audio/rail_english/prologue/lost.wav	138792	true	44100	1	PCM_16	1.573107	-3.0154		35e8ad7afc5474ae257fa68785258fae5a02403e3f977947469792e824ee6cc6
+audio/rail_english/prologue/promise.wav	348476	true	44100	1	PCM_16	3.950476	-1.9995		b2fd4ede29c1cb91bd08a9c47ecf8429b36b43785a3e31746cf6253163ea2ac5
+audio/rail_english/prologue/route.wav	288150	true	44100	1	PCM_16	3.266508	-4.5132		5b1440335cf8ad63648960b8faaefefdbb17a27eb1c646189ad480d1b5533d55
+audio/rail_english/prologue/vitals.wav	175162	true	44100	1	PCM_16	1.985465	-2.4762		cdbf89c87c5238633c67f99fe2d1e4a14a581fddd656218ef05ddcca555f3a47
+audio/rail_english/promise.wav	184630	true	24000	1	PCM_16	3.845542	-4.4612		8df1e16cd01dc3562fe0383601ccac52d80c7b9a411042e63f7bc03d6300ff6f
+audio/rail_english/promiseback.wav	167728	true	24000	1	PCM_16	3.493417	-4.1574		d2553b4158ec0c489634e0283a3292dd579134a1c9d9a07cdedc9ce6657435c9
+audio/rail_english/rear.wav	134380	true	24000	1	PCM_16	2.798667	-3.6963		524726281876a232617378ed190d74c1e6d4024587b393be9c187a2cbbe2d4be
+audio/rail_english/returning.wav	136290	true	24000	1	PCM_16	2.838458	-3.575		772cbaf734d8ec9a5fcca4048d7c1c57b6492815d7cc7ae48b59c6514a6cf562
+audio/rail_english/rising.wav	79962	true	24000	1	PCM_16	1.664958	-3.1431		e8d06cc30af2d2c7ad47761132701a47475cc2d7df6c6346b9240308d19ad9cc
+audio/rail_english/river.wav	127088	true	24000	1	PCM_16	2.64675	-1.724		7021dacaaa71e75c5f20786f19cc1c09c660941d3b7a56f336a2963007fede04
+audio/rail_english/route.wav	91692	true	24000	1	PCM_16	1.909333	-3.628		2eecb8b3e913ae47317f5ee304fe602f4ea25f5335e46db727c50d0f1b234f56
+audio/rail_english/socket.wav	134852	true	24000	1	PCM_16	2.8085	-2.8133		dc473f43b01c5ef3bcbd9abce846b8c04717f3beed8a6df1a3a7f05ffd0bc2bd
+audio/rail_english/spring.wav	129238	true	24000	1	PCM_16	2.691542	-1.9148		30348cd667f5594622c64cbeee003cdba775f289929cecd57def4f8afc056ebd
+audio/rail_english/stairs.wav	103962	true	24000	1	PCM_16	2.164958	-2.3505		62d80bb156f51b555851bb5734fcee79a3b9dddd203b7e84b4cdb4f91420cf79
+audio/rail_english/steady.wav	132500	true	24000	1	PCM_16	2.7595	-3.6264		7e981c9891b61bd62f7c18c26e8130e91f2c9cc8af9a794aecd85829522214de
+audio/rail_english/steel.wav	69712	true	24000	1	PCM_16	1.451417	-2.5097		c9bda6f37568431f93aad92919093c54afaed29e8be4d28eae7c039101f0b4f5
+audio/rail_english/takeit.wav	129500	true	24000	1	PCM_16	2.697	-3.5786		142025e7ba8240077623730aa4992917bbfdb56c2023b4f5068c86bad297a780
+audio/rail_english/terminus.wav	129512	true	24000	1	PCM_16	2.69725	-2.9228		9aedaee6d711caeebe9c271731c2b741cf43d0d89f3ff1e717be0c1f769d2d11
+audio/rail_english/ticket.wav	173732	true	24000	1	PCM_16	3.6185	-2.281		eee98469a6b0df4cb21d89f1dcf390f243a441cf9eb830838e1199946056615c
+audio/rail_english/two.wav	193490	true	24000	1	PCM_16	4.030125	-2.8474		338d7a7ad33941edff5966cdfa7116d4dcb1d55362afa6b0acaf570831045fd0
+audio/rail_english/vent.wav	100880	true	24000	1	PCM_16	2.10075	-2.0002		791d4600061f8781edca9bb31fbb5d920c7b7f1c37828ec50c646c6856c642cd
+audio/rail_english/wake.wav	142174	true	24000	1	PCM_16	2.961042	-3.187		15237605855bf56eb49c943a88a1f297b993d2d293c160994c944d4cc0b1c552
+audio/rail_english/waking.wav	129980	true	24000	1	PCM_16	2.707	-2.9678		4c74b1560c20cfb9916baff30fae5a54135e90e715fcbd46a7dbbe5fb156fbc4
+audio/rail_english/weight.wav	94158	true	24000	1	PCM_16	1.960708	-4.0608		acdea2b376aeaa7d8115283013b47b2e08ba9597ca6a55d73ff92d6eeb2a6d09
+audio/rail_english/welcome.wav	120582	true	24000	1	PCM_16	2.511208	-3.5259		f20cd24f64d3aecbfae5499add34d213c29bc682ce2999470a26051ab328b7b9
+audio/rail_english/winch.wav	128480	true	24000	1	PCM_16	2.67575	-2.6983		b7e4c36b06623e9f74c1ff5516cbcc704de0fc721b0eb7f617eebd35072a1fdc
+audio/rail_english/window.wav	133574	true	24000	1	PCM_16	2.781875	-2.9604		553a6bc88e11da4cb64035529fc05fbcc4565f1c0936dfeae25d47b1dbe4ef12
+audio/rail_mandarin/above.wav	143402	true	24000	1	PCM_16	2.986625	-4.1015		f8a6f57fa6038e64977ff8343c2991c35b3ec9ca8fd1e5da47fabb0e51528a99
+audio/rail_mandarin/arrival.wav	86502	true	24000	1	PCM_16	1.801208	-4.601		55e143b59685a77497cdb3dac68a3e158fd2404be94ed332dece902dde6cbc69
+audio/rail_mandarin/asking.wav	94194	true	24000	1	PCM_16	1.961458	-3.4839		2318165bddce460c84217d0b192d48a76df9f048aa4f601d6af443ff158215aa
+audio/rail_mandarin/asks.wav	92278	true	24000	1	PCM_16	1.921542	-4.5208		5279bc3ee6d8b6d1400b04868bb673e2279c1d56c1fafb18395ccbf1d542406e
+audio/rail_mandarin/call.wav	133678	true	24000	1	PCM_16	2.784042	-3.3929		1b186f0839677b3332749b04e144bb806dda18242a85c0a46b2361d95c27b5e5
+audio/rail_mandarin/cool.wav	163616	true	24000	1	PCM_16	3.40775	-2.9091		ce3aed55172460e2ad5dc08e5f7d827703184f85817b4fd52791d6c376c15828
+audio/rail_mandarin/correction.wav	112840	true	24000	1	PCM_16	2.349917	-3.4918		68a097b89fbaa7b41fb38de024ab07a9badc52edaf80b4061a0bd7526dfcd119
+audio/rail_mandarin/count.wav	194458	true	24000	1	PCM_16	4.050292	-3.4377		893cc08d34a1163343228830c7610ecbb9d7b842e08b2fd413db406de50b4866
+audio/rail_mandarin/dark.wav	181738	true	24000	1	PCM_16	3.785292	-4.057		363b082eac960a915ae0d709410d0f1431152afbd0b28fc9b5049921ba5801c4
+audio/rail_mandarin/down.wav	150362	true	24000	1	PCM_16	3.131625	-3.3269		dad8638ca77631e6b422f19d2b46076a07e6e4769b74f860f57e871fb21e7d1b
+audio/rail_mandarin/escape.wav	115734	true	24000	1	PCM_16	2.410208	-4.6547		c32922ec2ba2a0bdf9813fa787c4b2c2c25005c8b978f948ad30632fc1a866f3
+audio/rail_mandarin/flood.wav	170376	true	24000	1	PCM_16	3.548583	-4.0148		ba4bbd32fbd744056242dd3c9d9ce30c646e222ae5fd12cac92e390b07fe46d6
+audio/rail_mandarin/heat.wav	150978	true	24000	1	PCM_16	3.144458	-3.7093		1e162f9fb4038af0c46d6040edfc89599d2ce24354462b562d17e1208f0d89b9
+audio/rail_mandarin/here.wav	132468	true	24000	1	PCM_16	2.758833	-3.3659		567b412f62ad2145e97370578e079da2ddb045fb70a8293bcb9a733a2b807aee
+audio/rail_mandarin/home.wav	138150	true	24000	1	PCM_16	2.877208	-2.96		330b16083bc5036fbdfa29dfc20203451973067a9e476b0ebef672b019a2df12
+audio/rail_mandarin/late.wav	92816	true	24000	1	PCM_16	1.93275	-3.4503		ad6228d20ca260c3b94c7c9e3d62c84ad648a57e675c4ae489791d268539b90f
+audio/rail_mandarin/listen.wav	100936	true	24000	1	PCM_16	2.101917	-3.0612		d894d81a0321df77a8b6589996c25df924369c306614c87670a235ba3134cf48
+audio/rail_mandarin/passenger.wav	136464	true	24000	1	PCM_16	2.842083	-3.583		ff7e4703e9cfc2ae5668e16d864ed22bc8daced368db0ad57bbce597df46f12d
+audio/rail_mandarin/promise.wav	190488	true	24000	1	PCM_16	3.967583	-3.5862		3f0cf69b0cc8b300625bf3fd3c682fda571bac246b82c4ebf600663fb5ef66b0
+audio/rail_mandarin/rear.wav	108456	true	24000	1	PCM_16	2.258583	-3.339		0c2dfc01471b5b72573652346929a79a7c785ba09fc3ded9452c25ecdc1f3cde
+audio/rail_mandarin/returning.wav	153184	true	24000	1	PCM_16	3.190417	-3.2038		805ef3d7d27ed9fbfd90bd8e8dd1b442b2a40708058a18d2cca828a3d5dc8c64
+audio/rail_mandarin/rising.wav	80186	true	24000	1	PCM_16	1.669625	-4.9089		b3eacb0960488b13b6d9d1bbea7efb4a5d375d13a64a8b4b4addc1403e1ec23f
+audio/rail_mandarin/route.wav	118580	true	24000	1	PCM_16	2.4695	-2.8463		efed3b7906de41b638a0b7ca8997483e264679654706ba2d144b4175f5579525
+audio/rail_mandarin/stairs.wav	88520	true	24000	1	PCM_16	1.84325	-3.4791		3ee2c4941dfb65e3aee69205bee836ad6af01383a0a85d117f78f6d7ea4e239b
+audio/rail_mandarin/steel.wav	98446	true	24000	1	PCM_16	2.050042	-1.7615		fe7c780e19007c60349b9e57dbfef2cd4af020f0b6b9adca1f4d05b041d33bff
+audio/rail_mandarin/terminus.wav	96734	true	24000	1	PCM_16	2.014375	-3.9691		21cd6cbbd60defe900ba66e994cf7305f70d29973176f7493fcb59ef17d554e1
+audio/rail_mandarin/ticket.wav	165346	true	24000	1	PCM_16	3.443792	-3.5758		c3e878f07ee3ef28871912a44aad7921b8b26214f38e795c0383dad8b2da60cb
+audio/rail_mandarin/two.wav	186736	true	24000	1	PCM_16	3.889417	-2.5384		e2db217f9b20493b8130c432a263e26af00b940abfdbcef346d0256ed2448e44
+audio/rail_mandarin/vent.wav	112246	true	24000	1	PCM_16	2.337542	-3.6578		be10e2c6c5b0cefc3847dfdfa6683b06ca6a06228eb7d368bc9de403fa6c163f
+audio/rail_mandarin/welcome.wav	143706	true	24000	1	PCM_16	2.992958	-4.0697		d1e103639778144f25b51ff0df46c62d8fcd1fc749cd37c222952e3162e9a5ba
+audio/rail_mandarin/winch.wav	109546	true	24000	1	PCM_16	2.281292	-3.6095		65df67250f5e3fd0ca97ea8e9da989fb69b2aa017a3697a1919d7779901b2fae
+audio/rail_mandarin/window.wav	149860	true	24000	1	PCM_16	3.121167	-3.9052		593e8cc1c4ecf4016b412a6d01315296bf61e662f35d3b3f4732c5ef74558a3d
+audio/seven_foley/curl.wav	16748	true	32000	1	PCM_16	0.261	-5.0004		9631ab4802773aae7882eb109e07b3f3cfae759db00631a13a215c48e50ac107
+audio/seven_foley/cushion.wav	36140	true	32000	1	PCM_16	0.564	-4.0001		e7e3ec253e41d44ab6db6d8a1a5055d82f7954ce3eada26c1c25a65b6458bfb7
+audio/seven_foley/escapement.wav	17516	true	32000	1	PCM_16	0.273	-6.1005		821ab8aea7babff68ba5811fdc29bff7a379ae29c023c62d02a7cc05d5bbd412
+audio/seven_foley/fan.wav	20844	true	32000	1	PCM_16	0.325	-5.0004		4785a586d965d899ed523733358bfa1b7b5bd86ee3e1ca8da0abbcf97d34e72c
+audio/seven_foley/rest.wav	20652	true	32000	1	PCM_16	0.322	-6.0005		f6d8588c0d4cc7910b8a7ec6760dcd4a2b93871a9f42964d7f81a6a8705a8fe6
+audio/seven_foley/touch.wav	17708	true	32000	1	PCM_16	0.276	-5.7		c682cf53ea7e60e0a0c578c79f41b4de5cd2bcd865a9d6538f556ff1c7349eb7
+audio/seven_foley/webbing.wav	26092	true	32000	1	PCM_16	0.407	-5.8002		31a3093064ba4b2ac82ba9853dde7654c47b1b7b95b85966e83390e1a3f15a68
+audio/seven_impact/air.wav	20684	true	24000	1	PCM_16	0.43	-1.5148		044eac83f2ccf3b026a49f7bc3bce6a256303754c826cf37cbac5b95ccb6cb37
+audio/seven_impact/answer.wav	21260	true	24000	1	PCM_16	0.442	-3.3002		76bd0b83f9c84522fb3222c61e6f61b6d865e7a4f355303bd9cc1a235254368e
+audio/seven_impact/body.wav	11804	true	24000	1	PCM_16	0.245	-1.5148		287dda9fe1a04c8d87e6e7ba8a298c114fb5caaa9519fe0772861ea62fa062c3
+audio/seven_impact/cascade_01.wav	50444	true	24000	1	PCM_16	1.05	-3.4003		8e3f754434fc47dce7f0c1d0f51fbb5bf04b6507f3dcb139c7eadfddbd700e00
+audio/seven_impact/cascade_02.wav	50444	true	24000	1	PCM_16	1.05	-3.4003		b2c7bd26e4b6408aa3fa778ec6a9732b4780b34b1dece77398ac723c52ac55e4
+audio/seven_impact/cascade_03.wav	50444	true	24000	1	PCM_16	1.05	-3.4003		9ffa52986af7ee19038e1c536e3e64de8a0dd160360d0b2f6360dd1d12402163
+audio/seven_impact/crack.wav	34604	true	24000	1	PCM_16	0.72	-1.5148		f1bbf9a6755fe97b55a12c39b668f184883bab7e3303460ecf0b42e95aba9e83
+audio/seven_impact/footstep_floor_01.wav	20242	true	44100	1	PCM_16	0.229002	-2.6001		43f44835c0f7583c1c20d6d8f49d27d024344befc7133fc8ad7b36f4a5df1d7b
+audio/seven_impact/hammer_01.wav	12764	true	24000	1	PCM_16	0.265	-1.3003		4d49f301cf738b94808e3b3f20285f5b391e98f3c754a9b31ec1dbdca8e9146e
+audio/seven_impact/hammer_02.wav	12764	true	24000	1	PCM_16	0.265	-1.3003		3f723b3defcb5b12430dff755ed2c8e135a0a02621c01013a3e892bda0516210
+audio/seven_impact/hammer_03.wav	12764	true	24000	1	PCM_16	0.265	-1.3003		aad7e66acca0b51962dadf3d6efb1627284007bdcfd22bb27b1343ca2a739992
+audio/seven_impact/mill_01.wav	4652	true	24000	1	PCM_16	0.096	-2.3003		8d9baa5bf345b5d1c7a7404d9e653802ca8be2c2f5b81654b9fe0a95ab728d85
+audio/seven_impact/mill_02.wav	4652	true	24000	1	PCM_16	0.096	-2.3003		fbaed536663cd698077061326cbeedf91ae86889ebbc52c0a60b76f3e043b71c
+audio/seven_impact/mill_03.wav	4652	true	24000	1	PCM_16	0.096	-2.3003		a5bfe2694b5eb40635f07836e7b8d0910680c63d4b09d618ec940fcc4651a749
+audio/seven_impact/reserve.wav	22124	true	24000	1	PCM_16	0.46	-1.5148		0b55b906fb3a18e6f8e04369fb453eff50da2f88d6d526ad33eb03615215bb80
+audio/seven_impact/ring.wav	25964	true	24000	1	PCM_16	0.54	-1.5148		b7253ddcdb1530667fbfbdfdde44da57e8f5e32b04c9dcae8cf164891706430f
+audio/seven_impact/send.wav	11996	true	24000	1	PCM_16	0.249	-1.5148		cbe6c271ff8a663a79621421faf7b218fba2433a348ea412604b59e8b04fb1c5
+audio/seven_impact/shell.wav	17804	true	24000	1	PCM_16	0.37	-1.5148		6090d5da14fe54a25ddfb16822c5659f64463a951f8c194a54fd19dce91859e6
+audio/seven_impact/slab.wav	11660	true	24000	1	PCM_16	0.242	-1.5148		18fb0ca87e23f442ae80603b01f4415d82ab88b50969c32581acef4f27bed244
+audio/seven_impact/spire_01.wav	40364	true	24000	1	PCM_16	0.84	-1.7004		4bdc0f480fe46cfe319582125bca3e595895570f2ca83db66ccf926978982561
+audio/seven_impact/spire_02.wav	40364	true	24000	1	PCM_16	0.84	-1.7004		e81d4d44e9bff31465b392ee89984ceb732dafff6afd6a0085fd336c22e1e3c1
+audio/seven_impact/spire_03.wav	40364	true	24000	1	PCM_16	0.84	-1.7004		6559a789933a02d1b2b62cf059b6f9638126dc3ef8fc0f5849d70009d0a6a710
+audio/seven_impact/unanswered.wav	9164	true	24000	1	PCM_16	0.19	-3.3002		480f0598325c3bd68629aa1320616d620c6090f9d1d1a5183545a4dec0d5781e
+audio/seven_impact/vault_01.wav	66284	true	24000	1	PCM_16	1.38	-2.2004		2dc7cf7d186c995c938522968387ceaf8a415c667abfb00d8f72e44f50110996
+audio/seven_impact/vault_02.wav	66284	true	24000	1	PCM_16	1.38	-2.2004		eb10123bd3cb60d92e14aca900bd6177e6854a95d16d81754568c0dbe047dc50
+audio/seven_morning/night_walk.ogg	450970	true	44100	2	VORBIS	40.0	-7.1376	-0.3864	f3ca8f1f57132919c6e4cf30fd3c7584f87cbf0cbc7b067b6c27b7cc31db3004
+audio/seven_morning/window_seat.ogg	455068	true	44100	2	VORBIS	40.0	-7.8393	0.1201	1f3c1d373cede296d5323f49c6507a42efcaa6608f9fc1e46fa10b3f4444414f
+audio/sfx/_source/blade_chop__0.mp3	8820	false	44100	2	MPEG_LAYER_III	0.302993	-18.9712	0.0683	653e594db4427c9fee052cf343b56fe7e16f08f913922acd5a21a7711924e894
+audio/sfx/_source/blade_chop__1.mp3	10701	false	44100	2	MPEG_LAYER_III	0.385011	-15.8134	-0.0032	88d2ce3e4f88d40aa114fa8e7a40b79b21d17b40dc46687405d77530516b6898
+audio/sfx/_source/blade_chop__3.mp3	4384	false	44100	1	MPEG_LAYER_III	0.100862	-0.1005		d4ba34d21c7d104ae2caab07d085459a13a655f8bb8bc66c280ca2eb466730ff
+audio/sfx/_source/blade_chop__8.mp3	17597	false	44100	2	MPEG_LAYER_III	0.671995	-6.5867	-0.1	02c884637af6ba0d3d71d4f7b912951aab9d8d04506ee49c8e0472820334ece1
+audio/sfx/_source/bone_break__2.mp3	14403	false	44100	1	MPEG_LAYER_III	0.539841	-0.3201		1bf2da4ce8af0502eeb001ef4466a834e6ad4bc2954d57bdce93fa3046ae5dae
+audio/sfx/_source/bone_break__4.mp3	13204	false	44100	2	MPEG_LAYER_III	0.404898	1.4912	1.0039	9f9b6c38bd1ded7e836d430043e09e6264c3032121c70c7453f285ab3428679a
+audio/sfx/_source/bone_break__6.mp3	13941	false	44100	2	MPEG_LAYER_III	0.439569	-15.9154	-1.9362	2f569df6714442c5129f1d5dd439e60f7e27675c3f5b2534f0da7ec45f0cae0c
+audio/sfx/_source/bone_snap__7.mp3	41735	false	44100	2	MPEG_LAYER_III	1.419002	-0.4714	1.4159	187da98bd2d9d29e5acfb4238eeea3230ebeb102f0854c570c44c886b57d63de
+audio/sfx/_source/bone_snap__8.mp3	35987	false	44100	2	MPEG_LAYER_III	1.050998	-0.1991	-0.0005	4f30bc2e227dac873bddf27f824a55915c025ddeaaaec49cdcdf696c6fc4eaf6
+audio/sfx/_source/bone_snap__9.mp3	28569	false	44100	2	MPEG_LAYER_III	0.95	0.0705	-0.1057	b4c7bc09b4f5dc375a5be9b077b9ac66fa382183a092516eb725f7a7098764b4
+audio/sfx/_source/data_corrupt__1.mp3	60903	false	44100	2	MPEG_LAYER_III	2.309206	-0.2637	5.0714	3660266bda53c69ff656aa13bc6756c00c8a8921135b47173994ea86baaceae5
+audio/sfx/_source/data_corrupt__2.mp3	59804	false	44100	2	MPEG_LAYER_III	2.346825	-0.1003	2.5178	6f5d71b87a261898550246202643567c837f6bf747883485536c869aad3bc550
+audio/sfx/_source/debris__0.mp3	21255	false	44100	2	MPEG_LAYER_III	0.693991	-0.3956	1.2425	96f5ae7962ba76c02475400e5c43f5007b63b90b7ac985e03d1b2b3d66f38774
+audio/sfx/_source/debris__3.mp3	20524	false	44100	2	MPEG_LAYER_III	0.677007	-0.2694	-0.9708	1545195ed4fc23d557c110349e21ced3f1ffe57492da366d3e865e24674b942d
+audio/sfx/_source/denied__4.mp3	11170	false	44100	2	MPEG_LAYER_III	0.273152	0.2866	-0.0	3b8be359ee7a8e4258e3893ac12b58af66cb27dee5b6de91b0fc3968db615ba0
+audio/sfx/_source/door_slide__0.mp3	18329	false	44100	2	MPEG_LAYER_III	0.860998	-19.8734	0.2443	449aad81c7fd4064cdba08f7e0919482233024dc0081934d8b07ba8e4aad5339
+audio/sfx/_source/door_slide__11.mp3	65708	false	48000	2	MPEG_LAYER_III	2.668	-5.5297	2.9919	3c2f6528ca24605898a14a97fd27385032f76080a101859936638b25766732a4
+audio/sfx/_source/door_slide__3.mp3	13208	false	44100	1	MPEG_LAYER_III	0.478005	-1.5278		fbdb617a3e24858472678b2b85fa83111a592d67f1d28494e7a4b21cae421214
+audio/sfx/_source/dry_fire__0.mp3	5058	false	44100	2	MPEG_LAYER_III	0.089002	-0.1244	-0.0763	c17c054869257e7b5ac8ce2ca9d67dd085d3dfcc4c7754821a3ff29caa58ab51
+audio/sfx/_source/electric_arc__0.mp3	49571	false	44100	1	MPEG_LAYER_III	1.992993	0.8963		d8da54b79225d53f3d79989b62ee34f180bc687b4b0af959f249d44d39f11113
+audio/sfx/_source/electric_arc__1.mp3	43510	false	44100	1	MPEG_LAYER_III	1.285011	-8.7805		96b8d15e3da0ae2694706f9905563f5f09acaae0bd670429c9386276b1448163
+audio/sfx/_source/elevator__0.mp3	24702	false	44100	2	MPEG_LAYER_III	1.470998	-0.7116	0.0	5630efa74babdba6d90dc99d153c9a862481eccc3e58a97cefc59e07fa973137
+audio/sfx/_source/energy_hum__1.mp3	28674	false	44100	2	MPEG_LAYER_III	1.413197	-13.0787	0.0	c6e1bbdf5d998589eff1b870f36c531f9a3128282a49698279a5285223720209
+audio/sfx/_source/energy_hum__8.mp3	88441	false	44100	2	MPEG_LAYER_III	3.62	-0.5188	-0.0229	5c39bc87112eeccc53be1bdef0f50f4407e35b154420e488390f82454077d7ab
+audio/sfx/_source/explosion__0.mp3	56684	false	48000	2	MPEG_LAYER_III	2.769	0.8945	1.3217	f58dbf980ea4718a822a7222f6c77748271874e6164c4a8a1155f1d55150c810
+audio/sfx/_source/explosion__2.mp3	113516	false	48000	2	MPEG_LAYER_III	4.672	-1.414	0.3925	7a0bea2b26b69eed7c79205663501b3985a6dc5e4702e1b122c2b342ff0417db
+audio/sfx/_source/flesh_hit__0.mp3	7933	false	44100	1	MPEG_LAYER_III	0.223492	-7.2536		a589f0ed3714f0246805d79481ffff7d75b1647faea6d4b8572672ab2d6eb398
+audio/sfx/_source/flesh_hit__1.mp3	8142	false	44100	1	MPEG_LAYER_III	0.223492	-0.2235		6fa0d4a35235678c84581297b565682eb01627167e409f802b63e80310f6170e
+audio/sfx/_source/flesh_hit__2.mp3	5328	false	48000	2	MPEG_LAYER_III	0.159979	-0.3466	-0.0	fef86c95d34788c2d8896955843ae56c5832eb3ffc6c44fee18c47f87cb85b49
+audio/sfx/_source/flesh_hit__4.mp3	6048	false	48000	2	MPEG_LAYER_III	0.188729	-0.3501	-0.0	fdca7b26f87535602ecb1e56c955f883787dc6e23896af3535fb8eb5268e3572
+audio/sfx/_source/flesh_hit__5.mp3	15239	false	44100	1	MPEG_LAYER_III	0.587279	-0.2725		5ffe4b889a4ad7f9db83c2edaaf37ebc599aa88e32f738d9517967128edcea69
+audio/sfx/_source/flesh_hit__6.mp3	29301	false	44100	2	MPEG_LAYER_III	0.991995	-0.3962	-0.1336	87bc8ce27adbc1e4bd6c5a6c1300dc2c3ce694ccfb1a014e4bcd3e53e9a811be
+audio/sfx/_source/flesh_hit__7.mp3	37032	false	44100	2	MPEG_LAYER_III	1.480998	-0.4091	-0.185	17c88095774404187b8fa994ab70d1d66325b66d62c04e16bb0eb65fcfaddd9a
+audio/sfx/_source/flesh_hit__9.mp3	5232	false	48000	2	MPEG_LAYER_III	0.157667	-0.3934	-0.0	f05c62e08c03c617bfe8141ba0c3079761505e4059a8d2fed20a039208251078
+audio/sfx/_source/footstep_floor__10.mp3	12316	false	44100	2	MPEG_LAYER_III	0.388685	-0.4551	-0.0761	b814e16132d3f4169c938ca43e4720a0f81a33b9dd196df5b995974e347770a5
+audio/sfx/_source/footstep_floor__6.mp3	4432	false	44100	1	MPEG_LAYER_III	0.082993	-16.0568		bfcd867f11e15e9faa6984731644b9f7c93c0e2fd1abb60db7efc9a0d977ed23
+audio/sfx/_source/footstep_floor__7.mp3	6312	false	44100	1	MPEG_LAYER_III	0.193991	-16.3165		df56300c613a7df61a6eea8e9bf0e6dfef8d471e6f11744dfde56173fa47b087
+audio/sfx/_source/footstep_floor__8.mp3	11328	false	44100	1	MPEG_LAYER_III	0.397211	-14.2932		ff674de2d232c44e66aee890c3427d3abbf25dd9ba1fafd528745c7a5f6fd17e
+audio/sfx/_source/footstep_metal__0.mp3	13985	false	44100	1	MPEG_LAYER_III	0.496757	-10.8248		dfad5eef700b1f5b76d17b9cd1ba5e47ea492a310999720884662e87992885a0
+audio/sfx/_source/footstep_metal__1.mp3	8193	false	44100	1	MPEG_LAYER_III	0.268005	-13.2816		c0e543d0e40b3dddbc564bccab25af612d1ba141d6c6b594043919b3464734b9
+audio/sfx/_source/footstep_metal__2.mp3	15550	false	44100	1	MPEG_LAYER_III	0.579569	-12.3198		2390c2702bd4475a298273a59379e3182873fc072cacece86282e7a638b48412
+audio/sfx/_source/footstep_metal__3.mp3	11586	false	44100	1	MPEG_LAYER_III	0.388503	-11.7634		1cc9665162acda1c87264357f46c888f6fc429ab32bfc994bc2ae97ca642d55d
+audio/sfx/_source/footstep_metal__4.mp3	13151	false	44100	1	MPEG_LAYER_III	0.471293	-1.8478		caec524893498e2a5418f7334bd2dd1b4914f933e6ae8810a7da53d0d28f1ea9
+audio/sfx/_source/footstep_metal__5.mp3	13045	false	44100	1	MPEG_LAYER_III	0.473424	-5.2977		f2bfce1921b77a7ab311b3a4996ebc6669bfcef8836e31f6cd368eb6f7d76ff9
+audio/sfx/_source/glitch__0.mp3	43728	false	44100	2	MPEG_LAYER_III	1.676803	-0.2669	1.0244	4d963a33f9133753da686f50c4212d59a8bfaa9746b1fca43bfd92cadcb7dcf7
+audio/sfx/_source/glitch__11.mp3	3177	false	44100	2	MPEG_LAYER_III	0.077007	-9.6947	0.0	4fb23b3e0ca16f5075ba5ce388e256e59affffb6fb0a8baf8e49d2191ad879e0
+audio/sfx/_source/glitch__3.mp3	12631	false	44100	2	MPEG_LAYER_III	0.308594	0.1143	-1.0527	ee87f36c5c27d27277997e5dacf59ead8a8afd903e9159e2c279c3eac0827a1c
+audio/sfx/_source/glitch__4.mp3	14924	false	48000	2	MPEG_LAYER_III	0.682	-6.6431	0.4674	2a0080125e8b07a1da584cefae556d77c7956b4e112e64d93699e336179057c2
+audio/sfx/_source/glitch__5.mp3	6372	false	16000	1	MPEG_LAYER_III	0.375	-17.0974		7dd38e16e4dbea22512f6f4313bde169f0777f6c68638c1699989a8435a8209d
+audio/sfx/_source/glitch__6.mp3	13417	false	44100	2	MPEG_LAYER_III	0.782993	-20.0222	0.2661	1a5b5eefd799bc0234fd2ad16cae4dd4eb9355d9b1cf13eda3df06e513fdfbbb
+audio/sfx/_source/glitch__8.mp3	6730	false	44100	2	MPEG_LAYER_III	0.340998	-9.4166	-0.0167	4e4a9bf43eea2341a1f8dab785bfb9d1c8b6c1b8b538a820adde8d9b67b27b0c
+audio/sfx/_source/glitch__9.mp3	35151	false	44100	2	MPEG_LAYER_III	1.39	-5.4429	0.0063	6ad7ad3b346f03d2b2f5371b2eb010c7cc7a9b7dfecbe1193587c59f9d2807eb
+audio/sfx/_source/gore__1.mp3	50512	false	44100	2	MPEG_LAYER_III	1.749002	-0.3103	-0.0291	9b5c06d08adab2e851ceb618aa23fb30d281826a4ad81c29b85257201191cf89
+audio/sfx/_source/gore__2.mp3	20105	false	44100	2	MPEG_LAYER_III	0.77	-7.4879	-0.0479	0a2d726444cfa8761b6667a5f0294f3d5aea8b13d5fe92e25db624be108c575d
+audio/sfx/_source/gore__5.mp3	11689	false	44100	2	MPEG_LAYER_III	0.386145	-5.739	-0.1662	aff5d08626740bb90df7162700061142e3b8e2e312bc74703a4929979168c3e0
+audio/sfx/_source/gun_mech__0.mp3	15020	false	48000	2	MPEG_LAYER_III	0.571	-4.9563	-0.1571	486ddcbaeedc7919a59c18fb4614163ef672e2cd736caec06f422c17438dcd77
+audio/sfx/_source/gun_mech__3.mp3	8820	false	22050	2	MPEG_LAYER_III	0.525215	1.5717	0.0	2f3777c5837312d17112be394767571b98033de3cb535776b872ed3c8a86169e
+audio/sfx/_source/gun_mech__5.mp3	7566	false	44100	2	MPEG_LAYER_III	0.1578	-0.0581	1.5048	dd8a188fde154adab7c254abecc00069d0543d15e8e33fcfe1e8c79930464943
+audio/sfx/_source/gun_mech__7.mp3	5894	false	44100	2	MPEG_LAYER_III	0.11	-5.8213	1.9843	1800281d6406222edb678ff4425716d3e1e5a2a5b899cf14b5b38d3d3ca7e0cf
+audio/sfx/_source/gun_mech__9.mp3	9552	false	44100	2	MPEG_LAYER_III	0.278005	-0.4623	1.6857	2e879b1cfe8ad502dcf5024e33ba827cf522a8945f4aa40627d95c4cb099a589
+audio/sfx/_source/gun_reload__0.mp3	8684	false	48000	2	MPEG_LAYER_III	0.31	-3.244	-0.0807	981f439c89e3111c254e3c4186f33d733a2bc6fa1bc9cf30fa19bc59e378b64d
+audio/sfx/_source/gun_reload__2.mp3	29996	false	48000	2	MPEG_LAYER_III	1.196	-3.0995	-0.0818	0bed496883c9e46ee73b44a8379ec511163461e4dba13c253ed637b8c25f68df
+audio/sfx/_source/gun_reload__3.mp3	12140	false	48000	2	MPEG_LAYER_III	0.433	-9.7631	-0.0811	4d59f86ca7dff745f1cdb44389a5080474e59e63e0958e133d9f4f4c2bef6a22
+audio/sfx/_source/gun_reload__7.mp3	9836	false	48000	2	MPEG_LAYER_III	0.342	-3.8007	-0.0578	3343e7cecf7583dbae46b0f7bda6036c777733c36ee591a844273937d085fd9f
+audio/sfx/_source/gun_tail__1.mp3	42582	false	44100	2	MPEG_LAYER_III	1.750612	-7.0058	-0.0426	df081ff33866605bf39e3895584ee8b0a65e4da13c7d64fbb9e8ed3144ab6f8e
+audio/sfx/_source/gun_tail__2.mp3	25120	false	44100	2	MPEG_LAYER_III	0.967596	-7.9097	0.0099	9d1c03abf67bcb4beb336f6bf8f32774bf5a7d7ccdbcf1db585d19448ff180d1
+audio/sfx/_source/gun_tail__3.mp3	68379	false	44100	2	MPEG_LAYER_III	2.79	-0.8605	0.4122	0f2bab8487e930ac7176e8ab6b664bee8590317f0c6adfd6d8f7808b87c5ca33
+audio/sfx/_source/heal_absorb__0.mp3	12843	false	44100	2	MPEG_LAYER_III	0.85	-13.934	0.0	d40eee6abdc154b98898133358a7f8169a38d7271e4f5742f849e0970bdc972a
+audio/sfx/_source/heal_absorb__6.mp3	23213	false	44100	2	MPEG_LAYER_III	1.25	-2.2129	0.0006	5a5ef7b7b768ef5e7cc269826c357046cc1b19c47bfd160556d2bda9489a8b45
+audio/sfx/_source/heal_absorb__7.mp3	8108	false	48000	2	MPEG_LAYER_III	0.225	0.4939	-1.3744	3c145c687b12316e0462f47b7da31d7c4c11cf487697abe0b4f8a99dae860550
+audio/sfx/_source/kick_hit__1.mp3	5804	false	48000	2	MPEG_LAYER_III	0.512	-0.5681	0.9699	fee06cec389fc2685a779d12f16feed9e6bb7a8d64f06bf395e26eeb1cc1723b
+audio/sfx/_source/kick_hit__2.mp3	5516	false	48000	2	MPEG_LAYER_III	0.402	-0.6162	-0.7536	bbac2f51aac9ea1a42aff1380bf62b6b4cb342391206d9e80f8617f47db07265
+audio/sfx/_source/kill_confirm__2.mp3	8350	false	44100	1	MPEG_LAYER_III	0.256893	-6.1084		7f59272109fd9a30237f84b2ff57077216e93c4dc3deaa6e6a29889fe01dd5e2
+audio/sfx/_source/kill_confirm__5.mp3	22283	false	44100	1	MPEG_LAYER_III	0.897506	-4.7611		2c5e84e358b870bd53254ae63fda7595680ef0cc8ece575904b58f210808203a
+audio/sfx/_source/kill_confirm__7.mp3	8141	false	44100	1	MPEG_LAYER_III	0.24	-9.1541		6c4fb654b0271652004af04452cf96342f9fa582d91eb8989c8b5001043a09bd
+audio/sfx/_source/kill_confirm__9.mp3	11951	false	44100	2	MPEG_LAYER_III	0.411565	-1.0923	-0.0	ba094013c87a7ec7bb561f038ea0b0da880412ec874fee3dc07e6d28fb1f3fce
+audio/sfx/_source/land__0.mp3	5058	false	44100	1	MPEG_LAYER_III	0.131995	-6.9253		60b75b6c822093051cd87f866c61358fd76d4268157ec6bfb4a888144824bd0a
+audio/sfx/_source/laser_blade__0.mp3	25120	false	44100	1	MPEG_LAYER_III	0.988005	0.3746		de150630c8dc0d608da3558a0a4a7675eb4eff0e625a8379bc07faed095a7b80
+audio/sfx/_source/laser_blade__3.mp3	48944	false	44100	1	MPEG_LAYER_III	1.973991	0.1882		97bcad102d92af1049c065d73143199dc714bf1fd201906ac8e3b4ecff09a054
+audio/sfx/_source/low_boom__1.mp3	15967	false	44100	1	MPEG_LAYER_III	0.626961	-6.3009		383369ac030d1306ef2086ccabed438f060ce8f88942774cf0e2a382fc0d79ec
+audio/sfx/_source/low_boom__2.mp3	40167	false	44100	2	MPEG_LAYER_III	1.597007	-0.5139	3.2935	e1de6ef36ee44032cddcba3bcfba1d539a3cf60a72ebbb18fcdba04eb1f2689c
+audio/sfx/_source/low_boom__6.mp3	23468	false	48000	2	MPEG_LAYER_III	1.4	-0.5113	-0.107	e47fd0ad4990daf90109fac404787dd93eac6f47b573b2dacea98e3e89a6701e
+audio/sfx/_source/mag_eject__1.mp3	11564	false	48000	2	MPEG_LAYER_III	0.654	-4.265	0.0	0ed51e4d16a4c2894f82ffe1526f545ed281b1c23915a5a19943dc6c01649435
+audio/sfx/_source/mag_eject__5.mp3	3164	false	48000	2	MPEG_LAYER_III	0.264	-13.2291	0.0	b142ac2d9a580ad8c946151c8a28b440b37f5478d221e43ebbce6042b2b466f7
+audio/sfx/_source/mag_eject__8.mp3	10074	false	44100	1	MPEG_LAYER_III	0.246009	-13.9315		d3b0501f55d095f158f36c812ccbc460277009df264b7efc8a9043b613f3b450
+audio/sfx/_source/meat_chop__9.mp3	45182	false	44100	2	MPEG_LAYER_III	1.827007	-1.47	-0.2848	58ed9cebff62c8576682351c7975add922fcfc3f77e319895aca86039619ef3c
+audio/sfx/_source/pickup__0.mp3	16970	false	44100	2	MPEG_LAYER_III	0.646009	-6.7392	0.0176	c8dfaa2343085376e8ef0c2dbfb150e5934abeac5adcfa18f8fcc17915e3179d
+audio/sfx/_source/pickup__12.mp3	17639	false	44100	2	MPEG_LAYER_III	0.585692	0.1782	0.2819	415d21d5edddfe0d68299183f95b307aad4dc5bda7bd3d492b9ee6cacef5b9be
+audio/sfx/_source/pickup__13.mp3	22752	false	48000	2	MPEG_LAYER_III	0.844375	-2.452	0.0638	b69c2b5f0be88ee09248b5fe0fe7af7606f5692c5cc1dd1b6c2d256eaeeb48b6
+audio/sfx/_source/pickup__3.mp3	14298	false	44100	1	MPEG_LAYER_III	0.491406	-7.9901		392b6cf6fad69ded99ff67165cdbab01e6e7d0812bf2a7eaa9190c0fb5afb5e1
+audio/sfx/_source/pickup__6.mp3	35067	false	44100	2	MPEG_LAYER_III	1.286825	0.0109	0.5768	89bee33ba7b9a6e84ef446370a7f9d157ecb0071cf9fb752cd12e923f0db7745
+audio/sfx/_source/pistol_shot__0.mp3	50797	false	44100	2	MPEG_LAYER_III	2.021678	4.7705	0.23	d788583d9e83702fe9c2b177c4c1480c74fd2db858cf2e4b9ba178b631c2eea5
+audio/sfx/_source/pistol_shot__1.mp3	13208	false	44100	1	MPEG_LAYER_III	0.496009	-3.8464		3c1b08ba5bc302391cf5c2c723609599d504d905aca739c49fa553d018e8d366
+audio/sfx/_source/pistol_shot__3.mp3	26770	false	44100	2	MPEG_LAYER_III	1.0	-4.291	0.232	aa505a8afa01c4bfcb5df67b1604c6fa70c251e2925bcd9d05ef61077a6bc5b8
+audio/sfx/_source/pistol_shot__4.mp3	11954	false	44100	2	MPEG_LAYER_III	0.419025	-6.2057	0.27	838291196741c5f0b7a8b3bad6bffcabe770e5274f7230aba080e20d56481481
+audio/sfx/_source/pistol_shot__7.mp3	15404	false	48000	2	MPEG_LAYER_III	0.71	-1.4689	-0.0903	49243872263b16f4882718769e3bb5ea3fe924442f7d7f82b0a5362bcd1a2de2
+audio/sfx/_source/power_down__0.mp3	63936	false	48000	2	MPEG_LAYER_III	2.460187	-6.0054	-0.0681	a6555f93856bddad5a98059770d8d12bb260f32c34f2f24cabbe11fecc4ecb58
+audio/sfx/_source/power_down__2.mp3	70260	false	44100	2	MPEG_LAYER_III	2.853991	-0.7052	-0.3813	025e3ec682a01ed8ba07a9cc86e8353f6fe329511e02b30294c5efea098a6cba
+audio/sfx/_source/power_down__4.mp3	54432	false	48000	2	MPEG_LAYER_III	2.207458	-18.1899	-0.0177	798b7522670141afea8e698ae8f8b4d4d0587676c0154a3d0fcd74ae07b4cd5d
+audio/sfx/_source/power_up__8.mp3	38286	false	44100	2	MPEG_LAYER_III	1.516168	-0.5315	1.0825	5935dee0f5d1879e1eedaf268806803d146f3434efc8e538c3a7c531fce00d5a
+audio/sfx/_source/rifle_reload__0.mp3	27733	false	44100	2	MPEG_LAYER_III	1.322993	-1.066	0.0	83c4128e28e88abd50d11a21c9ee37da5edaa6ab1d0d072877f21457df9b365d
+audio/sfx/_source/rifle_reload__1.mp3	37032	false	44100	1	MPEG_LAYER_III	1.469002	-0.015		83533168a9b4efcf2f52009d51a89b98ff325d9821f55f7924f478ea83df43bb
+audio/sfx/_source/rifle_shot__0.mp3	36405	false	44100	1	MPEG_LAYER_III	1.438005	0.7769		23f12045ec52e0a6be5d1ab0ab787dc76287e9e93ebea6775b512499e2adfba6
+audio/sfx/_source/rifle_shot__1.mp3	21985	false	44100	2	MPEG_LAYER_III	0.86	-5.3046	-0.5623	80dbaaa38c85decb447a76a2aed0d78afd034b6fbfb0bac26072b807b34bb0f7
+audio/sfx/_source/rifle_shot__2.mp3	25747	false	44100	2	MPEG_LAYER_III	0.998005	-0.2825	0.0	4d9aada534472937cae8e0d11b776de7a8ec10df97d6be74bd9a7afce8624a50
+audio/sfx/_source/rifle_shot__6.mp3	39540	false	44100	1	MPEG_LAYER_III	1.591995	-0.3458		4d4468625e7af930698ca0cb93dc572de38efb70abdefc9cdd9cbc6b1074cc8a
+audio/sfx/_source/rifle_shot__8.mp3	10412	false	48000	2	MPEG_LAYER_III	0.362	-0.4959	-0.0541	3ac8e58579d594ae93f6285a4f5879215fb8dc5b10b061c1aebede3650a84a27
+audio/sfx/_source/servo_hiss__2.mp3	10646	false	44100	2	MPEG_LAYER_III	0.328299	-0.3943	0.0126	5dc85439a7ded62db086a877ea942414ffec28dc694d8aea725d6245e51ccbb6
+audio/sfx/_source/shatter__0.mp3	23066	false	44100	2	MPEG_LAYER_III	0.83415	-0.2552	-0.5374	ff00129e1cbcd694a07455adf3b9f30b8879f7fbd9bc517100004faa0245a7b1
+audio/sfx/_source/shell_load__0.mp3	14444	false	48000	2	MPEG_LAYER_III	0.54	-2.5542	-0.0659	f8d68754067c2678f67043fb249e30528b4f299fccc0e0d6dda4de6a8f7c4815
+audio/sfx/_source/shotgun_pump__0.mp3	28079	false	44100	1	MPEG_LAYER_III	1.173129	0.0682		0aef4ca45a1536ecd635c5c45efb8bc443acb46750655a86d895bd0e56d617bf
+audio/sfx/_source/shotgun_shot__0.mp3	45809	false	44100	2	MPEG_LAYER_III	1.830998	1.33	-0.5407	22b01e553b946daed44b681d0575a2a3d8f80f5dc63206860ebed72fdded276e
+audio/sfx/_source/shotgun_shot__1.mp3	10074	false	44100	2	MPEG_LAYER_III	0.2722	-1.9922	0.3267	96eddb5800c40aabaa34047b2553d9cede31da3560cc573df431ba9459131756
+audio/sfx/_source/shotgun_shot__3.mp3	32564	false	44100	2	MPEG_LAYER_III	1.129025	-1.9921	2.1433	084bab6df3377281685cad7eb951279f13105147941bfa1633b3e7df02df30e5
+audio/sfx/_source/shotgun_shot__5.mp3	41421	false	44100	2	MPEG_LAYER_III	1.659002	-6.0566	-0.5547	4ee0d9f663cdbb756d82191296c0b41c182f2da2fbf5b0ce23f407a852512392
+audio/sfx/_source/splatter__2.mp3	30136	false	44100	2	MPEG_LAYER_III	1.18	-0.515	-5.1809	70c986caa0ad54b340afd749c065e2971ee32c4396f397de14d024f935f30cc0
+audio/sfx/_source/splatter__5.mp3	16909	false	44100	2	MPEG_LAYER_III	0.562494	-3.2625	0.1007	0eceb58d5da0c6755c9f8581b061a2b5309444259f9da6d8ac71ea9edcaf2a8a
+audio/sfx/_source/stone_grind__0.mp3	11712	false	48000	1	MPEG_LAYER_III	0.390667	-1.3671		8e2201abb7b1af062f2c8f1c8f4a1c7de8d140d37ce1f4d2c3de7fff8c3df755
+audio/sfx/_source/stone_grind__1.mp3	92830	false	44100	2	MPEG_LAYER_III	3.803991	0.8776	-0.675	62092e2d47ceb43cb7f291bca3f39459d056f68a271bd94843681b7cbd591995
+audio/sfx/_source/stone_grind__3.mp3	13292	false	48000	1	MPEG_LAYER_III	0.502	-5.8832		e39573789f6f375494df873976a252b509e8b1bde400c9911ccce3154d838ba8
+audio/sfx/_source/swing__0.mp3	3440	false	11025	1	MPEG_LAYER_III	0.298413	-7.8851		b1cfddf014bf6f47e97e4cdc4b0cf946186eeee42e351f4a4f66dc74d28ede70
+audio/sfx/_source/swing__11.mp3	5791	false	44100	2	MPEG_LAYER_III	0.52	-4.2528	0.0	63d005ee0f924cddae24551447922e8b48012c6a455edfe319d8448814dc2009
+audio/sfx/_source/swing__2.mp3	6092	false	48000	1	MPEG_LAYER_III	0.153	-9.7067		bde33da3d054c9b30b606ed4cda47210c9f056f03d34b075551d1cca4e0da848
+audio/sfx/_source/swing__3.mp3	9504	false	48000	1	MPEG_LAYER_III	0.317688	-15.0456		6e135de9377f58c4448cee0301bbf4adea6c3fd0362c93e2a2b58c2919a9c7d8
+audio/sfx/_source/swing__6.mp3	9260	false	48000	1	MPEG_LAYER_III	0.319	-5.3976		d79347098335f87b6a7234ef5f291de268648820b3be9132f8c0d5569682d802
+audio/sfx/_source/swing__7.mp3	3500	false	48000	2	MPEG_LAYER_III	0.087	-36.5553	-0.0011	8b69d28631b49fcbe1d64e65ca786a0900f2bbdb4947a70f36aec1c6f5abc037
+audio/sfx/_source/swing__8.mp3	8064	false	48000	1	MPEG_LAYER_III	0.286667	-12.8828		076f4cc8586e575400d0e4ac2a0f06825fa33c837df09a6d0f134e1bdb9dd353
+audio/sfx/_source/tier2/player_breath_low.wav	679942	false	44100	1	PCM_16	7.708594	-1.0004		8dd33a9b8ea03ca975f2e528d27045b538139fad9625477fa6039c1360ed70fc
+audio/sfx/_source/tier2/player_death_vox.wav	420592	false	44100	1	PCM_16	4.768118	-1.0004		61918ef68a2e6a41a159ba469f6e80138bca657224bc2e207e2d5a2819dfcade
+audio/sfx/_source/tier2/player_hurt_vox_000.wav	80438	false	44100	1	PCM_16	0.911497	-1.0004		685a719509387c14f93cf8a77e809317b34b03bbe2d9f5e2872a86c658ef910f
+audio/sfx/_source/tier2/player_hurt_vox_001.wav	73814	false	44100	1	PCM_16	0.836395	-1.0004		8053bfec8767fdb828922a324fe738c536a8f7f25d32388823479cd5ae369d19
+audio/sfx/_source/tier2/player_hurt_vox_002.wav	69878	false	44100	1	PCM_16	0.791769	-1.0004		bd915a84a82eed6978948092f3d0d8816eb2fd4edefb5a7892fbf7a0825fee4e
+audio/sfx/_source/tier2/player_hurt_vox_003.wav	38390	false	44100	1	PCM_16	0.434762	-1.0004		c5ff0ed0cb112c6d65a1e975b8faa379c24609a7eb02a3a3ec125956a24384cf
+audio/sfx/_source/tier2/player_hurt_vox_004.wav	68570	false	44100	1	PCM_16	0.776939	-1.0004		f2b5233eeedf23e853d05aa3fe6f8a19b24b3af6c74d45ec1195d91dacd66ed4
+audio/sfx/_source/tier2/player_hurt_vox_005.wav	63412	false	44100	1	PCM_16	0.718458	-1.0004		2a435cc66ada140d28f05e5401d32c413752a0501d38046b552894b7e947319e
+audio/sfx/_source/tier2/player_hurt_vox_006.wav	58070	false	44100	1	PCM_16	0.657891	-1.0004		bd14a74e83bcf0d2ef429ff57a7bc2b05300ef268992eb794d0bd9426c6833ad
+audio/sfx/_source/tier2/player_hurt_vox_007.wav	68974	false	44100	1	PCM_16	0.781519	-1.0004		6562dcfdd6608629fa6ff39e065981f3f71636ca743f8f5b338b0d2fc9f79b61
+audio/sfx/_source/ui_click__14.mp3	10124	false	48000	2	MPEG_LAYER_III	0.456	-6.9135	-0.0	b1cbdae3d795683c8b977ba1e2c9b2620dc46ab9b8603de357a83dd69454f429
+audio/sfx/_source/ui_click__4.mp3	6092	false	48000	2	MPEG_LAYER_III	0.166	-0.4293	-0.1095	0e6ea11a6ad4d5905a7828ec2984e5b45799499b98b5acdb3687342ad4433459
+audio/sfx/_source/ui_click__6.mp3	4440	false	48000	2	MPEG_LAYER_III	0.160167	-2.2395	0.0	c16136d041adea48f0bf12a248d71abce000b382e58ada7f0bc14e475700d188
+audio/sfx/_source/ui_rank__7.mp3	37964	false	48000	2	MPEG_LAYER_III	1.827	1.1015	0.2089	7829e2b9d974aabb973b131a78bf0390392263ff4f1f440d686f722bfd1b8b7d
+audio/sfx/_source/ui_tally__1.mp3	4383	false	44100	2	MPEG_LAYER_III	0.142426	-24.2916	0.0	1c8bbfad265b7839108ee3490bd15f4b1c60200c02727a46987d4f863fea30ef
+audio/sfx/_source/ui_tally__8.mp3	1908	false	16000	1	MPEG_LAYER_III	0.05475	2.4337		55b93d0bb5d43f20878742be31023dafe5819d7a6805e80e725d4d8b5433ca72
+audio/sfx/_source/wet__0.mp3	14352	false	48000	2	MPEG_LAYER_III	0.444	0.0747	-1.3077	4380440345174cfc62c6161d11b61d7107d29fe3ae9443ba398fc0c1b6d0a2cd
+audio/sfx/ak74n/bolt_01.wav	73318	true	44100	1	PCM_16	0.830771	-1.0002		00d2e72695fbdf8079fd444dddf713c409d1c0aaf34eb76c33088e201d192341
+audio/sfx/ak74n/mag_in_01.wav	49668	true	44100	1	PCM_16	0.56263	-1.0002		7048a0d0ce97453c979c3b0c1e67c8aa1135458c6e74fdd2974e74f757a7a2f2
+audio/sfx/ak74n/mag_out_01.wav	54046	true	44100	1	PCM_16	0.612268	-1.0002		c8722bbf45174013ad6b6a92405da1ee632041c241bf684784f5ee94cbb89ff2
+audio/sfx/ak74n/mech_low_01.wav	21036	true	44100	1	PCM_16	0.238005	-1.0002		cc985c5d4a087f0472ee36528d7b5af63f19964119df540aad2bee5ce08bbfae
+audio/sfx/ak74n/mech_low_02.wav	21036	true	44100	1	PCM_16	0.238005	-1.0002		f4ec8e2066976a6906dd0d5e54832e9de42d736472a85dd4880aad62cb17413e
+audio/sfx/ak74n/shot_01.wav	23858	true	44100	1	PCM_16	0.27	-1.0002		4e42d1f97ca9a7cded2a0093a771c045575e9c484feed636209e21503b59913b
+audio/sfx/ak74n/shot_02.wav	23858	true	44100	1	PCM_16	0.27	-1.0002		a91de793f45656fd56fbdba4e10c2c71d9ea58c12d2933cdc500d1b798237b46
+audio/sfx/ak74n/shot_03.wav	23858	true	44100	1	PCM_16	0.27	-1.0002		6f8d0a990a04e6f63ff25707607f6a83b35fce438548cf248a2528232b2c2003
+audio/sfx/ak74n/shot_04.wav	23858	true	44100	1	PCM_16	0.27	-1.0002		e405d64897bbc40c838f2550137952db884d74fe716a72bf72634ef20c433986
+audio/sfx/ak74n/shot_05.wav	23858	true	44100	1	PCM_16	0.27	-1.0002		ac2fcc669c4cb98a8a761d6f358f0e46b15eb7737a9e6ca0303d734d2eb308be
+audio/sfx/ak74n/tail_01.wav	45732	true	44100	1	PCM_16	0.518005	-1.0002		e1532af3f628a00074b9a84c9c3400f5f085141d90fd6a86021ea2fcfadd29bf
+audio/sfx/ak74n/tail_02.wav	45732	true	44100	1	PCM_16	0.518005	-1.0002		167c69fa5b06590c840b94041eca20895248197e17e4c096eda59e306203d0c5
+audio/sfx/ak74n/tail_burst_01.wav	107648	true	44100	1	PCM_16	1.22	-1.0002		3b79d1abc46c483c3c5245ed96033caf05a8c77a078fabc535ba590b3cc86110
+audio/sfx/ak74n/tail_burst_02.wav	90008	true	44100	1	PCM_16	1.02	-1.0002		d70c0498c79787603aee354044f3f11f3cc27afb142842e62e6730edacacba57
+audio/sfx/arsenal/blast_big_01.wav	167624	true	44100	1	PCM_16	1.9	-0.9155		2e726b57f1492da2b6e4ea11466d189864b61625d94a83a3e7a65daa56f49c7f
+audio/sfx/arsenal/blast_big_02.wav	167624	true	44100	1	PCM_16	1.9	-0.9155		3babee266dcda957e38009ff08919db0723e2aaa5058280f8e7bd07d50aa64e6
+audio/sfx/arsenal/blast_big_03.wav	167624	true	44100	1	PCM_16	1.9	-0.9155		f35c1d46a200b1c9eba918e6a8c8ee374080c228769139151221134841c50c3f
+audio/sfx/arsenal/chaingun_shot_01.wav	9746	true	44100	1	PCM_16	0.11	-1.9387		c198550dd5af010b80d709366d805476b54244840920626267874265ebef6d53
+audio/sfx/arsenal/chaingun_shot_02.wav	9746	true	44100	1	PCM_16	0.11	-1.9387		22a448eaf776e24b1593e6db378b2cc336140546f6a588456e81bfb1bd32b8c8
+audio/sfx/arsenal/chaingun_shot_03.wav	9746	true	44100	1	PCM_16	0.11	-1.9387		db99f17c19141735574e4e0cb0d737b1945ba4120a1047b3de8c14136674884f
+audio/sfx/arsenal/chaingun_spin_down.wav	97064	true	44100	1	PCM_16	1.1	-3.0986		7514dc3dc9400a3f293557f6ca431c89fc4a1a4b8f3dc29ada85e5dc5e74f928
+audio/sfx/arsenal/chaingun_spin_loop.wav	44212	true	44100	1	PCM_16	0.5	-6.0211		0aefe286737f26cc41ee83b1727f5bd145fb8947e65be96ecdfd9184b7b845fe
+audio/sfx/arsenal/chaingun_spin_up.wav	75014	true	44100	1	PCM_16	0.85	-3.0986		db807f52a2e165d8b396ac2e3c0d24266c14a4e41534c96965860a714b877bd9
+audio/sfx/arsenal/dbs_shot_01.wav	88244	true	44100	1	PCM_16	1.0	-0.9155		3ccf036a33709b161a50ae25717a3582f4ad13c4f1062822cdecada755b8abf3
+audio/sfx/arsenal/dbs_shot_02.wav	88244	true	44100	1	PCM_16	1.0	-0.9155		fcbb27c2135dca1d9fff280e64574b48719ebdd041e03e5524987f454318f429
+audio/sfx/arsenal/dbs_shot_03.wav	88244	true	44100	1	PCM_16	1.0	-0.9155		1c944f865fd55a429174ae5839f9dccac45cd7a8f85eb9724b258bb92132fc72
+audio/sfx/arsenal/flow_max.wav	52082	true	44100	1	PCM_16	0.59	-3.0986		9a9ae54742b3ef710dbb89ebf6fa35cdf69e8dfcd99f32a369333d8a271d4a37
+audio/sfx/arsenal/flow_up.wav	43262	true	44100	1	PCM_16	0.49	-3.0986		bbefca18dab468ae967f3f390c86b57c31241e20fe1c94f52dea33f570ed1df8
+audio/sfx/arsenal/grenade_bounce_01.wav	14156	true	44100	1	PCM_16	0.16	-1.9387		43cd329a882faa290c35488d64e2af8873bcc66eb4ea8017ff258fe663a0aba8
+audio/sfx/arsenal/grenade_bounce_02.wav	14156	true	44100	1	PCM_16	0.16	-1.9387		17c68b436d0a7df86c518d7c54fdf882fedae1cf37801b4d3e9417d4e2a3a1f6
+audio/sfx/arsenal/grenade_bounce_03.wav	14156	true	44100	1	PCM_16	0.16	-1.9387		08e29e414d6596d77a39fb4ee43c7e60bb6d3453804e957af7aab3b06560e5d9
+audio/sfx/arsenal/grenade_shot_01.wav	39734	true	44100	1	PCM_16	0.45	-0.9155		35254c4cb0182b9a878c940d051af8a1672cc09a7d1df8610ac936ec29c917df
+audio/sfx/arsenal/grenade_shot_02.wav	39734	true	44100	1	PCM_16	0.45	-0.9155		89dc65a53425b7c915446211334897ef8b520ed3f2e5a3a229ef6f32739e861b
+audio/sfx/arsenal/grenade_shot_03.wav	39734	true	44100	1	PCM_16	0.45	-0.9155		99f77dfae7e1290ba41215a4e7234a9e8ce433b4670f84813ebf1c5e209528e4
+audio/sfx/arsenal/plasma_hit_01.wav	24740	true	44100	1	PCM_16	0.28	-1.4122		7504473997568e413108cf0d656b09df40f2275416361c3c98508cd8249a512e
+audio/sfx/arsenal/plasma_hit_02.wav	24740	true	44100	1	PCM_16	0.28	-1.4122		e9810c21739d8b22f0175d0e0680885bdbb4c5cae819da10a58ae108170d850e
+audio/sfx/arsenal/plasma_hit_03.wav	24740	true	44100	1	PCM_16	0.28	-1.4122		6b7108e7fd89bc44fbabf68f775312ccfe55331ad6dd0e748072f8b49e4e027f
+audio/sfx/arsenal/plasma_shot_01.wav	30032	true	44100	1	PCM_16	0.34	-1.4122		a5cf143d7766225ca8760deee804cb02ea6b5042f1997dac912474eea197ea07
+audio/sfx/arsenal/plasma_shot_02.wav	30032	true	44100	1	PCM_16	0.34	-1.4122		9987ce40e7fce7ba3eeda870773e7004dba2ac0dab2ab4cb9f0a999ff9cbbfde
+audio/sfx/arsenal/plasma_shot_03.wav	30032	true	44100	1	PCM_16	0.34	-1.4122		4533a9c61c7e1649a92011aae7aedd789df980f47897c95e5a23c46800f9aa36
+audio/sfx/arsenal/rail_shot_01.wav	105884	true	44100	1	PCM_16	1.2	-0.9155		afa5564a9f9e2e70f5a6bcd4cd2361c17c1194439eaf8a98a0012c7f85deccb6
+audio/sfx/arsenal/rail_shot_02.wav	105884	true	44100	1	PCM_16	1.2	-0.9155		fa7a109980702c1126b0b7b1fba316a7b49946c46e3d21c93e547554066eb8b0
+audio/sfx/arsenal/rail_shot_03.wav	105884	true	44100	1	PCM_16	1.2	-0.9155		cd19f1abe2b7e312e2601d3d770498aa9a22054ff672b8104f6f38783078b1a1
+audio/sfx/arsenal/revolver_shot_01.wav	66194	true	44100	1	PCM_16	0.75	-0.9155		b9847b75c93bf1643facae1325b5c9120e53e982399f43c80803ed8174572710
+audio/sfx/arsenal/revolver_shot_02.wav	66194	true	44100	1	PCM_16	0.75	-0.9155		3e6aacd2271f19e3b77f8b5e58873bf4dd0b6f094b4a9c226575e285b94cbba7
+audio/sfx/arsenal/revolver_shot_03.wav	66194	true	44100	1	PCM_16	0.75	-0.9155		d10745c494edcdaecd3c86b8217059436b97cd5386f40fe1a7d04b9e08b23b3f
+audio/sfx/arsenal/rocket_shot_01.wav	97064	true	44100	1	PCM_16	1.1	-0.9155		f3ea687ebe43c2d56ebf1eefdd6a72024383dabddd764ac2fe46bd0abf73be3d
+audio/sfx/arsenal/rocket_shot_02.wav	97064	true	44100	1	PCM_16	1.1	-0.9155		4ce6b6826a0e37e9a8b97f96452da10b91df3e0a319dce644a3a908b741b6984
+audio/sfx/arsenal/rocket_shot_03.wav	97064	true	44100	1	PCM_16	1.1	-0.9155		7eb4f8caaaa89fc68d17ff67f20adee173a011d15277590ed638b2d56d357323
+audio/sfx/arsenal/saw_bite_01.wav	26504	true	44100	1	PCM_16	0.3	-1.4122		e08899ea79bc5a2a9d7aad292bd646b1f858daa72e6cffadfbcbead5f3e53ef9
+audio/sfx/arsenal/saw_bite_02.wav	26504	true	44100	1	PCM_16	0.3	-1.4122		8669f9f6a4a41c42fa5f1d4e7c2afb075a287d72f4fddc79a36e5d31d6949b15
+audio/sfx/arsenal/saw_bite_03.wav	26504	true	44100	1	PCM_16	0.3	-1.4122		ae6f2a14282680a9579528da65a4bfbcbde68e1c1dfd5986e46cd77361c0ad76
+audio/sfx/arsenal/saw_cut_loop.wav	63616	true	44100	1	PCM_16	0.72	-3.0986		6a8b5d110151f2586865bd70fe150b1d450f29b8e4a5356a81eb397f3a204595
+audio/sfx/arsenal/saw_idle_loop.wav	63616	true	44100	1	PCM_16	0.72	-3.0986		993e5436ff6caac16449c1546717a735689501eb60609f970a151962ee7f41d1
+audio/sfx/arsenal/weapon_get.wav	44144	true	44100	1	PCM_16	0.5	-3.0986		5e2e0f3f868e804c52150c541168f5d9039d64008c18f94395f3ad230f8a846e
+audio/sfx/axe/hit_01.wav	39910	true	44100	1	PCM_16	0.451995	-1.0002		8724edf7da1b0383d687caeddd48c4438a249185b078fef0a0e5e0bcadc80602
+audio/sfx/axe/hit_02.wav	47652	true	44100	1	PCM_16	0.539773	-1.0002		4de610287168d165dba99cc068768aaaf5c0c783337d38233ec7b60f24e831eb
+audio/sfx/axe/hit_03.wav	39910	true	44100	1	PCM_16	0.451995	-1.0002		99ddc0376fbabd3826e410e65b024cbcffff5afa8369fe416c597e4f18bcb30b
+audio/sfx/axe/swing_01.wav	33414	true	44100	1	PCM_16	0.378345	-1.0002		669dab253a5f1bea94bb8665fd333187152613b3a1eb43c487d5c355c5563ee7
+audio/sfx/axe/swing_02.wav	50290	true	44100	1	PCM_16	0.569683	-1.0002		9d3c4ec36e9b7ed8999d54e474920952b2081091c3e7ae80b21d030a9c2d207c
+audio/sfx/axe/swing_03.wav	32828	true	44100	1	PCM_16	0.371701	-1.0002		fc8fe5a462ab0c01feb9dbd38f293d6b6f2a7a98d7546b6a8e6d7f0c5ac56579
+audio/sfx/explosion/power_box_01.wav	117788	true	44100	1	PCM_16	1.334966	-1.0002		8c63215ab60030537dc66aab7e735b18e50dd0ed39a56bfa99a33c744a47af8d
+audio/sfx/explosion/power_box_02.wav	119672	true	44100	1	PCM_16	1.356327	-1.0002		0d234274ce9341529f31f581e155f75f10fbf58a60cf0e28e36efd97325b6f39
+audio/sfx/glock17/mag_in_01.wav	25684	true	44100	1	PCM_16	0.290703	-1.0002		0f0dc36d22dd5ccd93f7c8a43b4aa3113241645bb2ee11716cc185f3d225e957
+audio/sfx/glock17/mag_out_01.wav	40188	true	44100	1	PCM_16	0.455147	-1.0002		71dd7b5a16a5d7336e09857d21645b7e225af4620e3ed8c53c9984730c95d6f4
+audio/sfx/glock17/mech_01.wav	13378	true	44100	1	PCM_16	0.151179	-1.0002		c6ae4ca92815388191ed78598891e0323fe9963b6a6838833afbffaec9f122a0
+audio/sfx/glock17/mech_02.wav	12212	true	44100	1	PCM_16	0.137959	-1.0002		7510b5a892c4fddc470adb0fbecd017d986fdc9669bb68406dd869a78194b226
+audio/sfx/glock17/mech_03.wav	17242	true	44100	1	PCM_16	0.194989	-1.0002		62ece6b6a7147b07483cfed329659875ca8a41f62d9b7330180cde238e9abcb2
+audio/sfx/glock17/mech_low_01.wav	23328	true	44100	1	PCM_16	0.263991	-1.0002		aa66c736ac9c636f0babe689b5ad9e3a8a0d6bdf3e6ff6fd43e1ace5a271d344
+audio/sfx/glock17/mech_low_02.wav	23328	true	44100	1	PCM_16	0.263991	-1.0002		44078713f2a68d3a4c489113250d969a74dfe51b1937bea807a4e220c330e592
+audio/sfx/glock17/shot_01.wav	28628	true	44100	1	PCM_16	0.324082	-1.0002		ed1884897b9770f59f81872b5be5782a3971207067aafa1533f33c0b838bc003
+audio/sfx/glock17/shot_02.wav	29444	true	44100	1	PCM_16	0.333333	-1.0002		850d27b9462e59eccc97820b9b44c96ca27553cbbc26cc62e6f04a90cea3f381
+audio/sfx/glock17/shot_03.wav	29800	true	44100	1	PCM_16	0.33737	-1.0002		21a98d02e112a803979853f4bcde32bdd42f07330fcbc671d0511ac360a0cea9
+audio/sfx/glock17/shot_04.wav	29758	true	44100	1	PCM_16	0.336893	-1.0002		557c8578138ee4a74a167cead43b2e994123d9d75f82a57785859560e3343079
+audio/sfx/glock17/slide_01.wav	43866	true	44100	1	PCM_16	0.496848	-1.0002		4533b199615560d234b247e062e6d2656ff6083b38963146fae1768f33cf6ec0
+audio/sfx/glock17/tail_01.wav	81188	true	44100	1	PCM_16	0.92	-1.0002		9b3bbdca4d01fc3a9834d458a2179222ded2bc35160ca94131b620f3fcac8636
+audio/sfx/glock17/tail_02.wav	76778	true	44100	1	PCM_16	0.87	-1.0002		26f27ec792a6c5b3b2a565859f8fa4f4362cd39dad9ea94e08f0535428bae3b7
+audio/sfx/glock17/tail_03.wav	67512	true	44100	1	PCM_16	0.764943	-1.0002		9b88b9cc15d538c48ee6dcbdfbb8658a19594dd731cc5cdc7200bf4aecad5873
+audio/sfx/gore/dismember_01.wav	37140	true	44100	1	PCM_16	0.42059	-1.0002		ba62d76d0a7d37bdadde65ea064f3b1f0d2e9a0d5e953536217836303401a60b
+audio/sfx/gore/dismember_02.wav	37140	true	44100	1	PCM_16	0.42059	-1.0002		58cd240a0f91a4c76e259c4f558ebe58de2125600c2ab6811e5466e4416e34e1
+audio/sfx/gore/dismember_03.wav	42630	true	44100	1	PCM_16	0.482834	-1.0002		ddecd22c29795c3ad78eb5b5f473cd40a003d570ffd353e126be1b6e83b88662
+audio/sfx/gore/gib_01.wav	110294	true	44100	1	PCM_16	1.25	-1.0002		52b06e0a7dd661a0f1dcc030af46b400eeb50bf823d5fd47d48307d196f4e26d
+audio/sfx/gore/gib_02.wav	110294	true	44100	1	PCM_16	1.25	-1.0002		3c1fd5a4ee991ee04fc65020a6e1e94afeb751bba09ec3f2f4ccf6a6e4cb9a93
+audio/sfx/gore/gib_03.wav	110294	true	44100	1	PCM_16	1.25	-1.0002		68312dd1d803545a92fed49c522ffb5acb01fde9ec4a6254a6c2d179ac73e171
+audio/sfx/impact/flesh_heavy_01.wav	41122	true	44100	1	PCM_16	0.465737	-1.0002		92cc745af261155a6530d0124df316f8fb6664fc6835fd7f0e195cb4c51e3cfe
+audio/sfx/impact/flesh_heavy_02.wav	45990	true	44100	1	PCM_16	0.52093	-1.0002		aed6b9566a83e6b855556795628d2f85a8028c2cff9b765f2a06381cb2cf436f
+audio/sfx/impact/flesh_heavy_03.wav	47088	true	44100	1	PCM_16	0.533379	-1.0002		6d6a3a74f1da74ea07964979aa2740632f4c221274982cf6730e36d673e6088a
+audio/sfx/impact/flesh_heavy_04.wav	44930	true	44100	1	PCM_16	0.508912	-1.0002		9db7bbd117ced2af8704c229e668e79515fbeb7ba870d9ca36003de092800424
+audio/sfx/impact/flesh_light_01.wav	15920	true	44100	1	PCM_16	0.18	-1.0002		2af2d612529603cff956408a1a65c3b86b9d1e3c9ea3a909b6103140b7406856
+audio/sfx/impact/flesh_light_02.wav	15920	true	44100	1	PCM_16	0.18	-1.0002		1a5010f17f5e10e5d02a7c2f3d4856f93c6213a40c7521cbc18a109b5b8e3048
+audio/sfx/impact/flesh_light_03.wav	14156	true	44100	1	PCM_16	0.16	-1.0002		1225ac61050f026765ad7c45ac213b8486afdf74ffb7bf372dc3dfd58df25a5d
+audio/sfx/impact/flesh_light_04.wav	15706	true	44100	1	PCM_16	0.177574	-1.0002		4e3e2ab6d5c71d524df4adab07dc8602c74c83eba81bbd30fa850ae0ef40047a
+audio/sfx/impact/kill_confirm_01.wav	49260	true	44100	1	PCM_16	0.558005	-1.0002		85193ebc0bcc333af018bfb8d93cc2a55fa3bf8721e39e96433e044e3c19914e
+audio/sfx/impact/kill_confirm_02.wav	49260	true	44100	1	PCM_16	0.558005	-1.0002		f59cbfde72ff3fa57b5b31655e0e6bdcd96d38470688aeb131915f3b5043ed7e
+audio/sfx/impact/kill_confirm_03.wav	47608	true	44100	1	PCM_16	0.539274	-1.0002		58759fd155cda366f3b5203114fa827c6a51a1d801e49eb234e57990b793682a
+audio/sfx/impact/kill_confirm_04.wav	49260	true	44100	1	PCM_16	0.558005	-1.0002		374c548ac475c3f1b78a18df9179f9b8b281f466fe84e98efa44c93d63a134f6
+audio/sfx/impact/kill_glitch_01.wav	39648	true	44100	1	PCM_16	0.449025	-1.0002		69560961b1cc3ca75730066e79d8f2a5a1c088ab76be6e1c4191745a578d39a7
+audio/sfx/impact/kill_glitch_02.wav	48554	true	44100	1	PCM_16	0.55	-1.0002		e1ca003eb369ea3376432d609468e9a624a8af6200cf6b7da5291b40dd199b6b
+audio/sfx/impact/kill_glitch_03.wav	35324	true	44100	1	PCM_16	0.4	-1.0002		3398356319ee013cf053b10b81040ec3c2d8d84b0fdded73c1f1f56fe0364cbf
+audio/sfx/impact/weakpoint_01.wav	32094	true	44100	1	PCM_16	0.363379	-1.0002		4e986ac4ed8c5faed05454f93eddd74cc0574fb4431133848e3705bb2292c09b
+audio/sfx/impact/weakpoint_02.wav	23846	true	44100	1	PCM_16	0.269864	-1.0002		14a3fa77191e56e3ba83aad40c5f44e30b898fe310f2e62fdf61fbf03fdbb9db
+audio/sfx/impact/weakpoint_03.wav	30158	true	44100	1	PCM_16	0.341429	-1.0002		c7010bc01b59d47cac00e1c6e297d2b860ab59a7600ba3f8839e1d958406753c
+audio/sfx/kick/hit_01.wav	42758	true	44100	1	PCM_16	0.484286	-1.0002		492b36eb4c1ae0963450ddc7915cd777d1a9fab8331486c73c9e06432dbc0141
+audio/sfx/kick/hit_02.wav	35934	true	44100	1	PCM_16	0.406916	-1.0002		bd8d90fc786650745b7f394700ca903175c8b748631d1813cc08a7c6e5bc2f42
+audio/sfx/kick/swing_01.wav	15878	true	44100	1	PCM_16	0.179524	-1.0002		62536b72977f3b2e274dafeb39f12050160dda3966d511520bd5cc45a11e2921
+audio/sfx/kick/swing_02.wav	26504	true	44100	1	PCM_16	0.3	-1.0002		48b67dcae1033673de31b4870726423528defc916e7a94a19cf5f8c8460ee916
+audio/sfx/laser_axe/deploy_01.wav	119114	true	44100	1	PCM_16	1.35	-1.0002		33fc17afec9eae1835189487e60a2aff8a92573b3ef0a42ccd00aca3ccb54ac7
+audio/sfx/laser_axe/hit_01.wav	51626	true	44100	1	PCM_16	0.58483	-1.0002		f93ee48e2f9207192a5d0427908acd0522964b49e5020f635682ad4b61ff0f4c
+audio/sfx/laser_axe/hit_02.wav	46150	true	44100	1	PCM_16	0.522744	-1.0002		0361f3866d0255e072c0e4b6695c2ab091398e8cdcc47e2affbf99f5b1fbcca8
+audio/sfx/laser_axe/hit_03.wav	46002	true	44100	1	PCM_16	0.521066	-1.0002		2404bf016f7ce2c418323725f0640fcd2baf60b6921cb4c8475bfc31b0b9d8a0
+audio/sfx/laser_axe/swing_01.wav	56580	true	44100	1	PCM_16	0.640998	-1.0002		f8e06879348354bfb771bee09740a8e4f07c61c02ce7c9860a7a856f5df50a88
+audio/sfx/laser_axe/swing_02.wav	56576	true	44100	1	PCM_16	0.640952	-1.0002		fda8d555a375264d34c6ec62753904415cb5fd87f20f894018e3307145d68f10
+audio/sfx/laser_axe/swing_03.wav	56624	true	44100	1	PCM_16	0.641497	-1.0002		fefcc093f8ce41c20da11024e4a1926769066b9dc0dc5b2fb8fe69ad83cf89fa
+audio/sfx/mp133/pump_01.wav	52964	true	44100	1	PCM_16	0.6	-1.0002		eca1278664c54a581fb6a5e91f281c4ea93ac8e6a67f433b1732bd8f938063e0
+audio/sfx/mp133/pump_02.wav	52964	true	44100	1	PCM_16	0.6	-1.0002		df88b59f0fce92baf3f2d23444affbbad3959b5b248916890fb72589ad4d918b
+audio/sfx/mp133/shell_in_01.wav	45812	true	44100	1	PCM_16	0.518912	-1.0002		d41ee4dfc5a9000a352d67954a2ed0047e46446130fc8919dbf34f8ada8f847d
+audio/sfx/mp133/shell_in_02.wav	46350	true	44100	1	PCM_16	0.525011	-1.0002		e01225b62825593d78a20c223ab3e06c9347a372ec572a937d6492204854530c
+audio/sfx/mp133/shell_in_03.wav	38920	true	44100	1	PCM_16	0.440771	-1.0002		44e1d6783b4434d2b86f7445d081a0e21eb938da3548ffc283e3ee0e4cba0f26
+audio/sfx/mp133/shot_01.wav	48554	true	44100	1	PCM_16	0.55	-1.0002		1a1b3c24ca749e8eaba104e857002d72b87a84109a51ec4ffa095f234d1b97e9
+audio/sfx/mp133/shot_02.wav	48554	true	44100	1	PCM_16	0.55	-1.0002		644cd8117fc98ec6a1110728e160b1bfa6e6d3a23840d5d73db5e83abb65772b
+audio/sfx/mp133/shot_03.wav	48554	true	44100	1	PCM_16	0.55	-1.0002		6e0273341c9414f238df9fbd7c9fa574d5ab3eda4583034e733f9217f84fe863
+audio/sfx/mp133/tail_01.wav	90008	true	44100	1	PCM_16	1.02	-1.0002		830f5f03c67417ee559a5ec65d9f844259575c8780b6b58c1cfcca94b4e905eb
+audio/sfx/mp133/tail_02.wav	90008	true	44100	1	PCM_16	1.02	-1.0002		591c1644228aba47f0530cd12193f8cdc75f75e4634a3d0a18cf383cc1883f66
+audio/sfx/overclock/end_01.wav	149984	true	44100	1	PCM_16	1.7	-1.0002		4ed21a2e94931b88b7134d6463f25062cd7b2d3a76d6952d5e877ee037a81db6
+audio/sfx/overclock/start_01.wav	178208	true	44100	1	PCM_16	2.02	-1.0002		ba494aab9efafbc80037b19e3d8a8b3df2c6c3b4379d9196ac125365895efc6c
+audio/sfx/player/breath_low_01.wav	359454	true	44100	1	PCM_16	4.074943	-1.0002		3d1c754ba30d154e11f5ef0f479a07f979627ac74dfc58da2f66754df2f94a0e
+audio/sfx/player/breath_low_02.wav	316758	true	44100	1	PCM_16	3.590862	-1.0002		d10bdc410c0d7841980cdf185ba1f901aa92321680522b6583860395a4e0a806
+audio/sfx/player/death_01.wav	231804	true	44100	1	PCM_16	2.627664	-1.0002		cb11a2ef94293f7a254311edb68e4c89590043827b354beaeb7ff3f834a2925e
+audio/sfx/player/death_02.wav	233774	true	44100	1	PCM_16	2.65	-1.0002		f40c640e9ee60b900e7408e725826273a9f0e6332d19b64e239826e3c85acee9
+audio/sfx/player/heal_absorb_01.wav	81810	true	44100	1	PCM_16	0.927052	-1.0002		8dad7c743bda2798779bd1aea9f4e19dc2a5a96ff2c004cf0f831a97e06bb5fc
+audio/sfx/player/heal_absorb_02.wav	77942	true	44100	1	PCM_16	0.883197	-1.0002		fdaad609c81c93ee350ead0db6ecc99ff4a419c06c64ac53193f40150330a651
+audio/sfx/player/heal_absorb_03.wav	73784	true	44100	1	PCM_16	0.836054	-1.0002		b72e0072eb239192a205cfc98c3208e72f8bb9d8523cfe0c7d299efbc5e844a8
+audio/sfx/player/hurt_01.wav	76208	true	44100	1	PCM_16	0.863537	-1.0002		c0226888cc400e28bd6da8c7d667e37017dcfa3d5ceb168dcdc962b93ebdcbbe
+audio/sfx/player/hurt_02.wav	68052	true	44100	1	PCM_16	0.771066	-1.0002		9f3b91e865f6fdc52e7559c571ad686891c52e9cc2d313c09411c2ad8e92095a
+audio/sfx/player/hurt_03.wav	66118	true	44100	1	PCM_16	0.749138	-1.0002		56a2bf22b1977b48c477548f61887a646bea5ab65fb9dd31ac9df3b62ea3ae3d
+audio/sfx/player/pickup_ammo_01.wav	64570	true	44100	1	PCM_16	0.731587	-1.0002		e2dd887084e70fafe25d5160076bbad2a9008d1af127e4e809537b4f974cbc98
+audio/sfx/player/pickup_ammo_02.wav	59302	true	44100	1	PCM_16	0.671859	-1.0002		d935bc828c6b51e2a560b63ef00d669bc8a3a1de1d03619a279f8fb6cb86494c
+audio/sfx/player/pickup_health_01.wav	43386	true	44100	1	PCM_16	0.491406	-1.0002		47d2d43347e05b7f65243e2a3d00f7f5f911688d51c0919fdf797567bda885fa
+audio/sfx/player/pickup_health_02.wav	40934	true	44100	1	PCM_16	0.463605	-1.0002		ccfddbe733ba89b1fcc1dd071a39fce61f3a4dc0665c71f455240c09664b63ec
+audio/sfx/player/pickup_token_01.wav	116188	true	44100	1	PCM_16	1.316825	-1.0002		923c3c3d6f4cda7e12bff2d3d472b16062d9a1120ce67b4668943b66960aae67
+audio/sfx/player/pickup_token_02.wav	109764	true	44100	1	PCM_16	1.243991	-1.0002		2d452406d945e0954125e1bbf772971f96fd7016217dc1dd489dc0a3fde7786f
+audio/sfx/player/pickup_treasure_01.wav	81574	true	44100	1	PCM_16	0.924376	-1.0002		469649935e080e18d4fa192483f52bcc5a07440dbbe6f58ed60519438a44d464
+audio/sfx/player/pickup_treasure_02.wav	85494	true	44100	1	PCM_16	0.968821	-1.0002		3f319a8968fa6f641c6254535a6a3e363b36611bd30de03a8dabdfd03b4483eb
+audio/sfx/ui/back_01.wav	15692	true	44100	1	PCM_16	0.177415	-1.0002		ec69f9f526021b61358a7f1ca8264527ab72a2b5ad38ffc101fa9250297f9f10
+audio/sfx/ui/confirm_01.wav	40262	true	44100	1	PCM_16	0.455986	-1.0002		e6b61998a0a5db40785bb328030886080c267895409d0041a44a8fd779c612ca
+audio/sfx/ui/move_01.wav	11962	true	44100	1	PCM_16	0.135125	-1.0002		15eb50ae8632815c245a9fd0cb0c1c290c7c1ed3d17a97bd0228742e7189f262
+audio/sfx/ui/rank_01.wav	161022	true	44100	1	PCM_16	1.825147	-1.0002		bdf45a2117f7d069c1f3c37adbf15443fa696a9d2a846711db6d85a24486d478
+audio/sfx/ui/tally_01.wav	4874	true	44100	1	PCM_16	0.054762	-1.0002		e4008432c14c8cd74bdba98b302234988570dd2485a2573bc8c4c2df8fb42ae8
+audio/sfx/weapons/dry_01.wav	7818	true	44100	1	PCM_16	0.088141	-1.0002		0fbdc1529d4edd6f8aef80912d42f261a3e398bc43c2d6e13ff8a17b12257a4d
+audio/sfx/weapons/switch_01.wav	17120	true	44100	1	PCM_16	0.193605	-1.0002		6f0e1d8de32f79d2254a7238057f4ccb6e6520dc9a5c20bfdee3e4385f1c93a9
+audio/sfx/weapons/switch_02.wav	27690	true	44100	1	PCM_16	0.313447	-1.0002		f5bebc8e7843c393880d8c7516af1bd910a738538e26c30238c7ec01d6b4b00c
+audio/sfx/world/door_close_01.wav	58764	true	44100	1	PCM_16	0.66576	-1.0002		5f3164d794dfcc9ee1c3fff0dddac9adce901fe331b9a70ff53432977633d24c
+audio/sfx/world/door_close_02.wav	58772	true	44100	1	PCM_16	0.66585	-1.0002		7fb450cdbfa5f9e22467bcff7ad37cafd51bc2a826fd2f3b1c74e498d743ddae
+audio/sfx/world/door_locked_01.wav	39360	true	44100	1	PCM_16	0.44576	-1.0002		b672b6844534d48274496622fc51cccea40442c3ee1659c7f29f33f731b70f1e
+audio/sfx/world/door_locked_02.wav	39374	true	44100	1	PCM_16	0.445918	-1.0002		2edf6e5997bf442f96b1176f2554909147ec9b39b433686b93ca5ed214ac234f
+audio/sfx/world/door_open_01.wav	83834	true	44100	1	PCM_16	0.95	-1.0002		65daedbb4481d0b395a610e6499790040050601d7f59c3dc95861c2d8643e341
+audio/sfx/world/door_open_02.wav	141164	true	44100	1	PCM_16	1.6	-1.0002		5f52e6cb22a5b94beacf062fe12ae4e144c7dd6907d30546d36bf0932efe3de9
+audio/sfx/world/elevator_01.wav	163214	true	44100	1	PCM_16	1.85	-1.0002		1cb60376edd643bfcd1895af3c8720ef67fe6cd53a0c19f16276192e03c913f4
+audio/sfx/world/footstep_floor_01.wav	7982	true	44100	1	PCM_16	0.09	-1.0002		a4aa1b6d83be12c44511ceaac12f720ae55e22a87003814458c46fefd659f579
+audio/sfx/world/footstep_floor_02.wav	15486	true	44100	1	PCM_16	0.175079	-1.0002		34fa4dde3258443711e593395e981bd5cc362529be7dc9bee13742bce19fd766
+audio/sfx/world/footstep_floor_03.wav	22104	true	44100	1	PCM_16	0.250113	-1.0002		a0d0d4e293d9f6e33ecff0ec3fd542eb10b1eb35da10e37efbc737938ede869b
+audio/sfx/world/footstep_floor_04.wav	34326	true	44100	1	PCM_16	0.388685	-1.0002		de08f9637ed874c558cc0e5efbfd0a15eb2e60f1baa7fe4c27ea2e557b5c9916
+audio/sfx/world/footstep_metal_01.wav	28268	true	44100	1	PCM_16	0.32	-1.0002		5869b5338c71c785bf034cde7175ceb1851a15410bffd6d60d7d10161a25336e
+audio/sfx/world/footstep_metal_02.wav	28268	true	44100	1	PCM_16	0.32	-1.0002		32f57af8a3286879e2bc1f8968936525429bdc0577cc2b789fd1182b12fabbac
+audio/sfx/world/footstep_metal_03.wav	28268	true	44100	1	PCM_16	0.32	-1.0002		6d26161e4cb7647e6de968d01374859c140a2972ea9089b94e4b97f8e8dd2fa0
+audio/sfx/world/footstep_metal_04.wav	28268	true	44100	1	PCM_16	0.32	-1.0002		0741ac44dea3c2d40a4b883d6b416c279b5b514e6a58ba980cf948e345fc9cb7
+audio/sfx/world/land_01.wav	40388	true	44100	1	PCM_16	0.457415	-1.0002		5fc4fc58d07624dd33b6e06dce16757c226746bc9656f63e9bb182c21478f29b
+audio/sfx/world/land_02.wav	34766	true	44100	1	PCM_16	0.393673	-1.0002		a57a5c6e5eb0071905bbfe039308053d923aa397046639f0692038c68996f39e
+audio/sfx/world/secret_wall_01.wav	216134	true	44100	1	PCM_16	2.45	-1.0002		f900f31dbbc813e5510e1d5e26bbb1b864a52476a4c48f38b1754b0f4003a508
+audio/sfx/world/secret_wall_02.wav	216134	true	44100	1	PCM_16	2.45	-1.0002		5508fe4914dbc47beaa4e8ed2f0a5c4e8818c3c1f1c31024f465d1a468304f7b
+audio/squad/ambience/amb_dataport.ogg	918799	true	44100	2	VORBIS	64.0	-0.6013	0.6779	e16aec224489f790e391c061d500367c973c20b2beefe4c109d7bc37497eb9dd
+audio/squad/ambience/amb_garden.ogg	953976	true	44100	2	VORBIS	64.0	-1.6088	1.2339	63a2df8f6d2689480dce81c5872d3590482d5699f3591a4830d028aebeb8b810
+audio/squad/ambience/amb_junkyard.ogg	937340	true	44100	2	VORBIS	64.0	-0.4766	2.0816	bdaf042b9770f7d27683b634b5db00faa089b4c0b9708230ca57d22ed5e71ad4
+audio/squad/ambience/amb_neon_city.ogg	906599	true	44100	2	VORBIS	64.0	-1.0551	3.7133	92435f5bf44ece83e0ef37078cf4954a23b7159de35af09a480745b117c932af
+audio/squad/music/ending.ogg	478088	true	44100	2	VORBIS	30.77	-0.9028	-0.472	beb597ce13ce5d77e5b88dc61157ad7a9446c9930688e36313dc48a6e8adc681
+audio/squad/music/fail.ogg	65151	true	44100	2	VORBIS	5.2	-0.7643	0.0002	662ab9c23261be7480a39224de59b92539c389427fc501924e0639f8f75be750
+audio/squad/music/final.ogg	431037	true	44100	2	VORBIS	27.452109	-0.8024	-0.0058	42f0d81c492970400f8f96f85eff05e20542b98845c126e3fde1240d1f613fc9
+audio/squad/music/final_overclock.ogg	431086	true	44100	2	VORBIS	27.452109	-0.9341	0.0534	5737ed1f3859668fd08867acaed125c559bda52289b3233c19abca3b0c343f94
+audio/squad/music/guardian.ogg	402072	true	44100	2	VORBIS	32.0	-0.4611	0.105	c470842cb419992ddfafc707765ba0a2650572a8a21a7e2c0aa55e11823493e8
+audio/squad/music/guardian_overclock.ogg	396063	true	44100	2	VORBIS	32.0	0.6284	-0.1358	499384b07619d12c34b6598f8502e6eaa7dc70137da0378baf13b9e48208a673
+audio/squad/music/m1_charge.ogg	398720	true	44100	2	VORBIS	32.0	-0.3208	-0.4788	4b83437f267e9f70cf48473ba25cf7e3c06c39a82f0f18eb3832bf40e443100e
+audio/squad/music/m1_combat.ogg	446423	true	44100	2	VORBIS	32.0	-1.3638	0.1425	04e7ea871876e08848a23a5f867050102ebcbdb05e73cc500da0f041e900c2ef
+audio/squad/music/m1_explore.ogg	361855	true	44100	2	VORBIS	32.0	-1.4682	0.1492	3bd2f84da1a9e7126973d46b3285fc73080a55b27f22c19d4194e98efaae4567
+audio/squad/music/m1_overclock.ogg	415588	true	44100	2	VORBIS	32.0	0.2143	0.0043	49380edddcd67832736e087882e685cba054aeac0452b9f42b34f180ca1e7a85
+audio/squad/music/m2_charge.ogg	359059	true	44100	2	VORBIS	26.181814	-0.5322	-0.474	42c3d2f695163d9a86d64b1eaf285bfbd375c023e2889e9fcc9516e36500836a
+audio/squad/music/m2_combat.ogg	417420	true	44100	2	VORBIS	26.181814	-0.2296	0.3368	672ea08262e7982c1389320dd6bdd6def46594abd3c5e3b8ded7f36989e7bf20
+audio/squad/music/m2_explore.ogg	316357	true	44100	2	VORBIS	26.181814	-1.3123	0.25	fcece8bf15744b7b3a464283fb66a56d05415db19330e5c4a921b59cea187ecd
+audio/squad/music/m2_overclock.ogg	383277	true	44100	2	VORBIS	26.181814	0.6351	-1.1916	b01d10b34d9f403e7675a15268c8ceb7695760656987047aaf2e890974adc894
+audio/squad/music/m3_charge.ogg	293443	true	44100	2	VORBIS	32.0	0.0682	-0.4829	bbe347e87a446df998a83a0cf7b9ece43b4f13cbd196ae30abc2a00c72d556b8
+audio/squad/music/m3_combat.ogg	410252	true	44100	2	VORBIS	32.0	-0.4514	1.5334	165b9fad8fd9a18a26b83be0c6c7f583a3eecc092cf863d6dfbd1271206017c5
+audio/squad/music/m3_explore.ogg	307698	true	44100	2	VORBIS	32.0	-0.1866	1.5321	d800a8abeeed07339a908592824cd2d43ad28503ccdfc9a7d97b3ab127363b64
+audio/squad/music/m3_overclock.ogg	424696	true	44100	2	VORBIS	32.0	-0.433	0.527	c3dfb5c84fc9d593325bc18b4d5e0190ea6af9e88e18d1668ef9b808970138ea
+audio/squad/music/m4_charge.ogg	271941	true	44100	2	VORBIS	22.384036	-0.0983	-0.4772	dd1a9a84e69ac6d4c186cb217bb25646a8a5925cae81d433df7c3ad347fbdfaa
+audio/squad/music/m4_combat.ogg	302630	true	44100	2	VORBIS	22.384036	0.2586	-0.0511	dbf35ae9fe15800bb9b31a809b5bde6ced3527900de5267c701e0a9766d9e33b
+audio/squad/music/m4_explore.ogg	242429	true	44100	2	VORBIS	22.384036	-0.5352	-0.1191	052a267f795abd7c3151fad44ae7d5ef797fbea4d31a1cd8b17dc3f2bed8e14d
+audio/squad/music/m4_overclock.ogg	255338	true	44100	2	VORBIS	22.384036	1.1095	-0.3838	c967977a5f193e43b74bd12f6c22152c5650d744ab4abf1ed9abac230807c325
+audio/squad/music/menu.ogg	431808	true	44100	2	VORBIS	27.494943	-1.0331	0.1842	5d4847fe1d627de98c96cf7bae2415ffc754ef239ba9d5426bc5ead7f8318d28
+audio/squad/sfx/admin_bolt_01.wav	30308	true	44100	1	PCM_16	0.343129	-1.1211		8a6796f228e20d1f5c8140c3cefb00b1a568f864c6bbc2696038bdc1c27f9b89
+audio/squad/sfx/admin_bolt_02.wav	34090	true	44100	1	PCM_16	0.386009	-1.0004		3ced31562999a2ac8863a29215672e6869afc4ff90d430d70c2f88fb8b0fd38a
+audio/squad/sfx/admin_hurt_01.wav	35954	true	44100	1	PCM_16	0.407143	-1.0004		61dc7a17b4aee06535ecf1842a9ed7a03756b621b62f0d57523e0db034a3dbb2
+audio/squad/sfx/admin_hurt_02.wav	26644	true	44100	1	PCM_16	0.301587	-1.0004		0d87ae1ef6eab6e36e24df2a4a8ff28ae66b2261567483ff5060a12e14441fa3
+audio/squad/sfx/admin_link_01.wav	88248	true	44100	1	PCM_16	1.000045	-1.0004		0bef85af5b6fb1abcbe8d9e7d00b91e071e897d3fb45ec11b07805c2e50d687f
+audio/squad/sfx/admin_link_02.wav	104924	true	44100	1	PCM_16	1.189116	-1.0004		5bbbddc124046d7f44e87a9cee80edadeacef13a1bc1d9489fcd86e9f33d9838
+audio/squad/sfx/admin_spawn_01.wav	138448	true	44100	1	PCM_16	1.569206	-1.0004		e88d59f98f39ea87811810c17c3a65798a170bdffd11c5d876aaf55786e6bd99
+audio/squad/sfx/admin_spawn_02.wav	168564	true	44100	1	PCM_16	1.910658	-1.0004		78eada25672302fd5786fb3fe6d471fbf04597c6ba34b24c06e65882169ebb2a
+audio/squad/sfx/boss_death_01.wav	207464	true	44100	1	PCM_16	2.351701	-1.0004		570a955d536324e0b8c16989372c73c15ededc264553f44c19c067c799a8611f
+audio/squad/sfx/boss_death_02.wav	207052	true	44100	1	PCM_16	2.347029	-1.0004		5d10f59002456dc5d607f0ad7002c9a676742ce1c97f1e80ce23b9c36cbc0f12
+audio/squad/sfx/boss_laser_01.wav	190508	true	44100	1	PCM_16	2.159456	-1.0004		4feacab43586061c4cd193b12adff75ac7a380d81c7d9c4f62092ff7cfeec388
+audio/squad/sfx/boss_laser_02.wav	124688	true	44100	1	PCM_16	1.413197	-1.0004		f4bfbc51c58e782bcbdf7161f245c467bc8bfef3142019f7b282d6a6db9e648a
+audio/squad/sfx/boss_laser_03.wav	115506	true	44100	1	PCM_16	1.309093	-1.0004		0c8afcdadf57d5c62000bd7065b48abce8b534398dc52b59c1d71775a1d07174
+audio/squad/sfx/boss_roar_algorithm_01.wav	81514	true	44100	1	PCM_16	0.923696	-1.0004		82700b83e08e51ec878f39c81c23db8412551bab850fdd0a9084ed5d5d961a0a
+audio/squad/sfx/boss_roar_algorithm_02.wav	121230	true	44100	1	PCM_16	1.373991	-1.0004		d213e0b2c7c3706019cf72fdd4bad70e73963513dd4bd76505fc464a057b8e20
+audio/squad/sfx/boss_roar_algorithm_03.wav	71832	true	44100	1	PCM_16	0.813923	-1.0004		bec5e206c2257af764693444dce08637351b4beefa3d88d7239c7a1816bcd442
+audio/squad/sfx/boss_roar_algorithm_04.wav	164412	true	44100	1	PCM_16	1.863583	-1.0004		383a75c6bca73dd08324dd1c4a46dcad5551b95a0fdb6b750acd11cfad4ca95d
+audio/squad/sfx/boss_roar_trending_01.wav	406204	true	44100	1	PCM_16	4.604989	-1.0004		14f5b72a76924f6304a7ec10a535d1518d389d20c5da064c115956ef48ddc5ab
+audio/squad/sfx/boss_roar_trending_02.wav	417786	true	44100	1	PCM_16	4.736304	-1.0004		d457549842a92bbf0fe310d03358d0762f45d3ac64081e4a55b062d0eed985d6
+audio/squad/sfx/boss_slam_01.wav	225836	true	44100	1	PCM_16	2.56	-1.0004		e961d89b03dbacdcc1d5ce5f46cc62f66fa3ea5d8283bfc57fec3753fa64ba53
+audio/squad/sfx/boss_slam_02.wav	219248	true	44100	1	PCM_16	2.485306	-1.0004		c9d118313a1cbcd8fde05c85be7cabb27caf87c19315dc05534461ad0cd0c33f
+audio/squad/sfx/boss_summon_01.wav	100944	true	44100	1	PCM_16	1.143991	-1.0004		2bebc78bc9b43c87bb62febae4889e73ea47434211baa6fb419754a6a2c67afc
+audio/squad/sfx/boss_summon_02.wav	150688	true	44100	1	PCM_16	1.707982	-1.0004		e763df9435c0d8c6694a4e3d9c2333dc65ad61bb4b620e49fecb59c699ec082c
+audio/squad/sfx/boss_tentacle_01.wav	31708	true	44100	1	PCM_16	0.359002	-1.0004		18e73bc4ae5c38fd01d2d346bd86aa78f8e2504028d8338c487cae9d94b84e0f
+audio/squad/sfx/boss_tentacle_02.wav	30278	true	44100	1	PCM_16	0.342789	-1.0004		ab8099b1be1d0b526e3f4fa7b26b68a6c28e9629aa2e1cb13ea641a143bf8363
+audio/squad/sfx/boss_windup_01.wav	106770	true	44100	1	PCM_16	1.210045	-1.0004		96a21956a6566b3d13a05f01ce84bbd25dc2fd33bfa64c3a729706eb42228095
+audio/squad/sfx/boss_windup_02.wav	106874	true	44100	1	PCM_16	1.211224	-1.0004		1dad027f486f3be42275463e1567f65e3c50b88c182f121878ff110ba77db616
+audio/squad/sfx/chest_green_01.wav	208352	true	44100	1	PCM_16	2.361769	-1.0004		c4774c0fee6e670cfdc7219156ee98c8b5a0abf28066ef7d7552ca9641a37c40
+audio/squad/sfx/chest_lid_01.wav	55714	true	44100	1	PCM_16	0.631179	-1.0004		ea44ad2a7a738263410c18510946f04a8fc45ae3401306fa988a06862c2255cc
+audio/squad/sfx/chest_lid_02.wav	49682	true	44100	1	PCM_16	0.562789	-1.0004		bb1abe167cfb663c1353d883d7478cec1584739b9b4fe656cf5e619910b10672
+audio/squad/sfx/chest_red_01.wav	209696	true	44100	1	PCM_16	2.377007	-1.0004		af4611faa77b254f0e6c36eab57da403644a5d490ec0108f4da689a4817494a0
+audio/squad/sfx/chest_red_02.wav	172124	true	44100	1	PCM_16	1.95102	-1.0004		9b7a6f32abe0fd944c1d58ee7292da2571f3f9f36c837958ff949eaf127cf799
+audio/squad/sfx/chest_white_01.wav	109616	true	44100	1	PCM_16	1.242313	-1.0004		36e50b01c23aee0a6746fcfa8bc06a61d9f11e583698984fb7e1f82b9ce0c182
+audio/squad/sfx/coin_01.wav	43386	true	44100	1	PCM_16	0.491406	-1.0004		a92813652c75b6ea2674c0297d28e756ee88bfe28f48182abb5084ec17b234b6
+audio/squad/sfx/coin_02.wav	50198	true	44100	1	PCM_16	0.568639	-2.6112		840d1412eaba5c48d46468d268f61eee3bec16bf639c3f52b9f1838931c4fcac
+audio/squad/sfx/coin_03.wav	42002	true	44100	1	PCM_16	0.475714	-1.2469		01aabc15864559d102f6568ee410705d88cc2b4e345662e7c9565c0e8946da4e
+audio/squad/sfx/colossus_charge_01.wav	141022	true	44100	1	PCM_16	1.59839	-1.0004		4e4f44cee1511098e417bb5c8e732b2069e55d463580d6854aa78ae1067279d2
+audio/squad/sfx/colossus_charge_02.wav	149398	true	44100	1	PCM_16	1.693356	-1.0004		b3436b3b12e968f79612e57783160d6eca2a919aabf01b08fccf63362fab5034
+audio/squad/sfx/colossus_slam_01.wav	225738	true	44100	1	PCM_16	2.558889	-1.0004		2e2762bcbecbb425c675994d4636f43c4d308455448efb883d934636c19c66d1
+audio/squad/sfx/colossus_slam_02.wav	253046	true	44100	1	PCM_16	2.868503	-1.0004		c1e28511224e062ed52cc1ad48819ac63c3835baee9c390316378c9dd2e4b730
+audio/squad/sfx/daemon_orbital_call_01.wav	48468	true	44100	1	PCM_16	0.549025	-1.0004		2919cbd22341c3de4632614a8c1124e642a5f1d9982a2b2a1f49738d10f29781
+audio/squad/sfx/daemon_orbital_call_02.wav	27628	true	44100	1	PCM_16	0.312744	-1.0004		59f5bbb647f8be627bbadfecb8f9328299fc7605801b09bb99b1854b4d3014ea
+audio/squad/sfx/daemon_orbital_incoming_01.wav	105048	true	44100	1	PCM_16	1.190522	-1.0004		b1ad08179b7fd4bb56af462d8a70f19b130a01d3e1e5e2ad651058e692f294e1
+audio/squad/sfx/daemon_orbital_incoming_02.wav	146616	true	44100	1	PCM_16	1.661814	-1.0004		d45941f9febe6e5e97e58d4eb3d9f93358627beb8a355ecfae343d4b26b30153
+audio/squad/sfx/daemon_turret_deploy_01.wav	37612	true	44100	1	PCM_16	0.425941	-1.0004		a828c11ecb4c84b2f96ca0d42e31bdc97a7a50ce6fb2a192ae54dee65414928f
+audio/squad/sfx/daemon_turret_deploy_02.wav	145772	true	44100	1	PCM_16	1.652245	-1.0004		6f7ecf566cf29ef4b6a02f513dbd2f0c1110af26dad5521409edd102255681e9
+audio/squad/sfx/daemon_turret_deploy_03.wav	75984	true	44100	1	PCM_16	0.860998	-1.0004		e62d215c5302108bc5e946299b2988df8c2ef05d43910dbb54c0b9fe9df8cbc8
+audio/squad/sfx/daemon_wall_01.wav	58344	true	44100	1	PCM_16	0.660998	-1.0004		dcfbb0c9b19f46853bc8e47cd815f72f58aac14649db5ceb65daee687bdc4484
+audio/squad/sfx/daemon_wall_02.wav	66604	true	44100	1	PCM_16	0.754649	-1.0004		a400ad91b3232f6132b4a00f2137375ed69b4550cab0f1d5cff17b75a95350d5
+audio/squad/sfx/daemon_wall_03.wav	61430	true	44100	1	PCM_16	0.695986	-1.0004		5ebadc81e57f4fc50bba8d1c2cb8d0c9dbee90c2dc9805620b0dfbb74f05e4a8
+audio/squad/sfx/drop_in_01.wav	104312	true	44100	1	PCM_16	1.182177	-1.0004		4546e91fb5ae6a925cf44fd09e837f3d7d714c40541f52e9450bef63a2475f70
+audio/squad/sfx/drop_in_02.wav	90986	true	44100	1	PCM_16	1.031088	-1.0004		1056e6e8c30dccff2330c9bea2f3aa70665e50fe496d8038edd476e34cc06c61
+audio/squad/sfx/falling_whistle_01.wav	105048	true	44100	1	PCM_16	1.190522	-1.0004		b1ad08179b7fd4bb56af462d8a70f19b130a01d3e1e5e2ad651058e692f294e1
+audio/squad/sfx/falling_whistle_02.wav	117894	true	44100	1	PCM_16	1.336168	-1.0004		d0de2cdb4085f1686bfb6d6efa21cf687a396ab99429a69e1a14d9e9982c39d6
+audio/squad/sfx/flyer_shot_01.wav	51148	true	44100	1	PCM_16	0.57941	-1.0004		2dfbe4287687a8a200c87c5e6a4069ec630a2aaceed74001368f67681efcebfa
+audio/squad/sfx/flyer_shot_02.wav	58206	true	44100	1	PCM_16	0.659433	-1.0004		fd168b2a7a88bfacdb401ca9caa94149ecf4dec4ff495734f9fbd5fd207f25d0
+audio/squad/sfx/flyer_shot_03.wav	30308	true	44100	1	PCM_16	0.343129	-1.1211		8a6796f228e20d1f5c8140c3cefb00b1a568f864c6bbc2696038bdc1c27f9b89
+audio/squad/sfx/flyer_spawn_01.wav	23252	true	44100	1	PCM_16	0.263129	-1.0004		58a39dcfc7b3b5fd7d7772f373e1f0ea4b68f41f8d4e570419bdb763dae4fb65
+audio/squad/sfx/flyer_spawn_02.wav	31324	true	44100	1	PCM_16	0.354649	-1.0004		e8bc97750e5196815dc102d927e2e4d08e76f3f748d0bf2f20e769d25cf221a5
+audio/squad/sfx/flyer_windup_01.wav	116262	true	44100	1	PCM_16	1.317664	-1.0004		99a036f0fa2e9fd02c49ee37566994e0f3cb2f9ba1906c0a664a01eb7a5fd3a6
+audio/squad/sfx/flyer_windup_02.wav	67166	true	44100	1	PCM_16	0.76102	-1.0004		1236b01786266a11b9a7ec349d7d4e60d74236f48b04593ea7d4e01f6d7e665b
+audio/squad/sfx/hero_downed_01.wav	84612	true	44100	1	PCM_16	0.958821	-1.0004		d92a65adf3c3b5722cb9f3a1fa310a76ba757fd1fb5e340df217c41daa7eab1d
+audio/squad/sfx/hero_downed_02.wav	114648	true	44100	1	PCM_16	1.299365	-1.0004		6cd8221804112f8a5665621b239f10588063b3d3566d0c9a24bd342deed62b64
+audio/squad/sfx/hero_downed_03.wav	109248	true	44100	1	PCM_16	1.238141	-1.0004		1f50b52c574dad14c87195ca76f6f89c8725b74edd3f8aaa30a6597c0c79636a
+audio/squad/sfx/hero_revived_01.wav	139128	true	44100	1	PCM_16	1.576916	-1.0004		c41d36be26978032d436ff906c67b9cb83b860ca15cf876e0f94966058ff41df
+audio/squad/sfx/hero_revived_02.wav	176444	true	44100	1	PCM_16	2.0	-3.8721		f8329ea7d5afe637a5087892a9274c69a14809bfd36bf4740fdeef22f908732d
+audio/squad/sfx/hit_bullet_01.wav	25712	true	44100	1	PCM_16	0.29102	-1.0004		13b246cba1a4725e50c289cc337d93959f144d9f5cee9a8a3d7f8853c4983cd6
+audio/squad/sfx/hit_bullet_02.wav	47418	true	44100	1	PCM_16	0.53712	-1.0004		12ae67d48ab4b7d53b4f9b9ebbb54364c13ae3af3d5dc442bd31fa67d9d5796d
+audio/squad/sfx/hit_bullet_03.wav	21632	true	44100	1	PCM_16	0.244762	-1.0004		e1f2ff346170135613b2e9da34a82563745d7e1734bd3dc960231c2b38b2fd71
+audio/squad/sfx/imp_bite_01.wav	14596	true	44100	1	PCM_16	0.164989	-1.0004		1aaef0eff9c850e90144e72203bb54fb438d2caab535dce4c03a7749f3d55aa5
+audio/squad/sfx/imp_bite_02.wav	16444	true	44100	1	PCM_16	0.185941	-1.0004		08a117ea3a0556c4fcc83d38c184550e806bb4321d13d9f593792e7210226cf4
+audio/squad/sfx/imp_bite_03.wav	15932	true	44100	1	PCM_16	0.180136	-1.0004		a24b598778cb66c63fe4bd713eebe736ddf8059f61d2c8da8fb003af8c531e3f
+audio/squad/sfx/imp_bite_04.wav	9042	true	44100	1	PCM_16	0.102018	-1.0004		ec9d6719cb9ccb89e015069410cb80fe8404e80e0ca75aef0a68e59552037ec8
+audio/squad/sfx/large_death_01.wav	400470	true	44100	1	PCM_16	4.539977	-1.0004		ea3c63e774c2ad5f348f5b2a14a4925672eb16a9fb57da7aac92db43dd0d1939
+audio/squad/sfx/large_death_02.wav	436706	true	44100	1	PCM_16	4.950816	-1.0004		12a814d7cd41a44f8c3cda01dc506d50853f0e6db3dbbfd8edc39a70811b878b
+audio/squad/sfx/level_up_01.wav	98034	true	44100	1	PCM_16	1.110998	-1.0004		20f19fd6d5f637c4ce6a82554b1dfeb2b2cabf69c78d143135d78ca88dd203d3
+audio/squad/sfx/level_up_02.wav	175828	true	44100	1	PCM_16	1.993016	-1.0004		c925428772b163c7d58d59a41a49ce969f0c0aa8b0405dc8c40d43226cac23ea
+audio/squad/sfx/level_up_03.wav	187382	true	44100	1	PCM_16	2.124014	-1.0004		1b6f66668d3f9c27b7dc3ba44cf3709492674e885320fb412116b178e812d046
+audio/squad/sfx/medium_death_01.wav	39648	true	44100	1	PCM_16	0.449025	-1.0004		4bfab7237359ce776aac9d444a7a0da38e6aefa06b38b8f499aab2aff87b51c3
+audio/squad/sfx/medium_death_02.wav	48554	true	44100	1	PCM_16	0.55	-1.0004		34241befa414ff2c437f1cb6c89513606414cfd33b1c6d573da4d7694ff0c6c9
+audio/squad/sfx/medium_death_03.wav	35324	true	44100	1	PCM_16	0.4	-1.0004		deb88223492f5bc660e8d303d6e4384b76778600fbd35be245e22c70854fb76b
+audio/squad/sfx/patch_bolt_01.wav	117174	true	44100	1	PCM_16	1.328005	-1.0004		33adf2e4c06161d5153c4f2ae162551905bdfa31cdd6336bd5838c3cd40cb2db
+audio/squad/sfx/patch_bolt_02.wav	89478	true	44100	1	PCM_16	1.013991	-1.0004		e2f5579065c28b9530c102880f5da5ca8c7b0ffe463d6a0a827c85f8bc99299f
+audio/squad/sfx/patch_bolt_03.wav	114704	true	44100	1	PCM_16	1.3	-1.0004		0d782766be6497ea27171b76e121058392c64ef648dcbb1a9abc5d7eb0b67b9f
+audio/squad/sfx/patch_bolt_04.wav	95554	true	44100	1	PCM_16	1.08288	-1.0004		e71d42907d85b6b8effc23873071c49ff625aaddab16c9205d53dff589d79923
+audio/squad/sfx/patch_descent_01.wav	340584	true	44100	1	PCM_16	3.860998	-1.0004		b859f6a31770ba5f7b69c21718b5c016ea7b80c92eb81c7d67210580f69351b3
+audio/squad/sfx/patch_descent_02.wav	299562	true	44100	1	PCM_16	3.395896	-1.0004		96067a6e5b4fdc36a398faaf0085229487b54e3395b43055490e0f26ce9c430f
+audio/squad/sfx/patch_form_hammer_01.wav	88248	true	44100	1	PCM_16	1.000045	-1.0004		0bef85af5b6fb1abcbe8d9e7d00b91e071e897d3fb45ec11b07805c2e50d687f
+audio/squad/sfx/patch_form_spell_01.wav	171780	true	44100	1	PCM_16	1.94712	-1.0004		07bcf3d6305ff85ea1503ac87087de4f7c69ad2775d72d630da41cdf20ae4fec
+audio/squad/sfx/patch_hammer_heavy_01.wav	39724	true	44100	1	PCM_16	0.449887	-1.0004		4a3a01d38632ebb5373a2ea40b4cee68235f73a98ded2260ea472fe33a338d92
+audio/squad/sfx/patch_hammer_heavy_02.wav	59790	true	44100	1	PCM_16	0.677392	-1.0004		f6dbd1282dbfb92fda87abe8267063e0e2d3f28c91d129516fd44f498a89377c
+audio/squad/sfx/patch_judgment_mark_01.wav	178774	true	44100	1	PCM_16	2.026417	-1.0004		d51a24828c120a53b150d110b269fd7db827b791d1ad14578c2a03c4d07fe085
+audio/squad/sfx/patch_judgment_mark_02.wav	200584	true	44100	1	PCM_16	2.273696	-1.0004		747d5ec58ceee6a675513b5bc3ac1524ad689d9f10b6b8fbba7aaa0b50827769
+audio/squad/sfx/patch_judgment_strike_01.wav	105884	true	44100	1	PCM_16	1.2	-1.0004		22000fd2ba5925c77b689d696a49e5140d661c86dbe4da27fc61f96177f28de9
+audio/squad/sfx/patch_judgment_strike_02.wav	105884	true	44100	1	PCM_16	1.2	-1.0004		6dc6c7227a49aec36383d5a172ab7521f09419e91b2bc9bf238754f7cc27f2f3
+audio/squad/sfx/patch_leap_01.wav	120656	true	44100	1	PCM_16	1.367483	-1.0004		4cb10532e200b9c495a8d190ccf5b99492fcf52a5906642be8c7b1303d7c0435
+audio/squad/sfx/patch_leap_02.wav	83300	true	44100	1	PCM_16	0.943946	-1.0004		2aa17c3e847dba21d64035d2aaba2a7b4f5f779185ffeb6ffea8931e093a1716
+audio/squad/sfx/patch_leap_03.wav	13926	true	44100	1	PCM_16	0.157392	-1.0004		055ba595394e9a3064d166054e0127b8cf9f3ee012c022e92ead3719368f7fa2
+audio/squad/sfx/root_charge_01.wav	104914	true	44100	1	PCM_16	1.189002	-1.0004		c3195529dd9034f1a1487dd6495923ae50d65604be6fc7f46e3d75a590709432
+audio/squad/sfx/root_charge_02.wav	14248	true	44100	1	PCM_16	0.161043	-1.0004		2a3ee65101ffa9730425b5592fc8b1f0d44f28757028e5b467b79e48738ef6e5
+audio/squad/sfx/root_charge_03.wav	93534	true	44100	1	PCM_16	1.059977	-1.0004		fb58b3ad020be5e8ab9ba8908f80a9b9d67788afd2a7788e6bf8551b16e58d21
+audio/squad/sfx/root_firewall_01.wav	169418	true	44100	1	PCM_16	1.92034	-1.0004		5f4640f3493aa4147cd402855fa93d7bf9654c5aa8aa4774eab7c3b3cb72558b
+audio/squad/sfx/root_firewall_02.wav	88248	true	44100	1	PCM_16	1.000045	-1.0004		0bef85af5b6fb1abcbe8d9e7d00b91e071e897d3fb45ec11b07805c2e50d687f
+audio/squad/sfx/root_slam_impact_01.wav	184982	true	44100	1	PCM_16	2.096803	-1.0004		2a762576f524c0b90ba98a8fee9bd26028a371e52c4a8e2bd2972aa430dc3b12
+audio/squad/sfx/root_slam_impact_02.wav	185178	true	44100	1	PCM_16	2.099025	-1.0004		d847c08f18a3fd10a906ad30d988e6d5502dba03de4890798da042cf57b39adb
+audio/squad/sfx/root_slam_rise_01.wav	106770	true	44100	1	PCM_16	1.210045	-1.0004		96a21956a6566b3d13a05f01ce84bbd25dc2fd33bfa64c3a729706eb42228095
+audio/squad/sfx/root_slam_rise_02.wav	146482	true	44100	1	PCM_16	1.660295	-1.0004		34fc8606167aa6fcd8edccd7859816d6bab3700b5153d2bc95cbc01124ad51f7
+audio/squad/sfx/root_slash_heavy_01.wav	70416	true	44100	1	PCM_16	0.797868	-1.0004		aa5a838237ab768ab5456f49957a597a66cb5193a7626c28c0a4af38252e1901
+audio/squad/sfx/root_slash_heavy_02.wav	70418	true	44100	1	PCM_16	0.797891	-1.0004		9b8778fa08f0457130bb9ec09ef3a711d84ab414975ec0a3149a307d7c94facd
+audio/squad/sfx/small_death_01.wav	15226	true	44100	1	PCM_16	0.172132	-1.0004		2c2501e24761e7acad9ffe90aa4d9b2d3384e03bf0b8c4eb0c009cbf09b1c6bc
+audio/squad/sfx/small_death_02.wav	13142	true	44100	1	PCM_16	0.148503	-1.0004		1b1823f029adbc0896b02ec37f8d81c63cb9a7bd47077c970b12a05a0e34594c
+audio/squad/sfx/small_death_03.wav	14982	true	44100	1	PCM_16	0.169365	-1.0004		0ab6227d8bdae7375693e71b4db9c87f1e53a749365a4e1cda6265920c072a88
+audio/squad/sfx/small_death_04.wav	13810	true	44100	1	PCM_16	0.156077	-1.0004		44661a7ce002118c7ee42043774ca6d1a421f21aeaf61fb469d5b83188f7c16c
+audio/squad/sfx/small_hurt_01.wav	28556	true	44100	1	PCM_16	0.323265	-1.0004		ac951533e1868475f2ed0f1b56fdf84ef9f5a0bdbc44e945708ca669c3c3bc41
+audio/squad/sfx/small_hurt_02.wav	21164	true	44100	1	PCM_16	0.239456	-1.0004		940c6af0d7d4ce1b87b546230542820f1ac828a92d83d8cb5718741af81f239b
+audio/squad/sfx/small_hurt_03.wav	24024	true	44100	1	PCM_16	0.271882	-1.0004		442519964063e6f47fb847f12a584ced4f6160993c2b6b0cf9bb8655fa99c8de
+audio/squad/sfx/spot_data_01.wav	1826756	true	44100	1	PCM_16	20.71102	-1.0004		288e8a03d6f3ee9675c6295fe8cca16888d76a0cdbd66ed80dbc0851d64901ad
+audio/squad/sfx/spot_page_01.wav	58566	true	44100	1	PCM_16	0.663515	-1.0004		4f59561878837523b1c60e8f49e73d601bd603f4d9e060e30261303f88c968f5
+audio/squad/sfx/spot_page_02.wav	51366	true	44100	1	PCM_16	0.581882	-1.0004		8896ac032354d48262902794ca4619570a617098fb904e9d682622a49b7a2737
+audio/squad/sfx/spot_page_03.wav	48290	true	44100	1	PCM_16	0.547007	-1.0004		195c8172943d2a03b00181d779d7875c18073c9f596970a55536ffa9e9147fe6
+audio/squad/sfx/spot_thunder_01.wav	560732	true	44100	1	PCM_16	6.357007	-1.0004		5a76217632873f479648c501b3bfbbd376758b152d50d2624de2a7eb9fe0daf8
+audio/squad/sfx/spot_thunder_02.wav	666738	true	44100	1	PCM_16	7.558889	-1.0004		4bd8672c4de4cd833ba7f673a6efc8bc490aed7ffa3950a83cd77eea02376f95
+audio/squad/sfx/sudo_blink_01.wav	20854	true	44100	1	PCM_16	0.235941	-1.0004		d1b7beb87ee18a246d8ee27c618395cc51263bb9eba00078ddabca3ff6c372bb
+audio/squad/sfx/sudo_blink_02.wav	39118	true	44100	1	PCM_16	0.443016	-1.0004		030a1699b048282f723d7aebee49ef0bb7a71486c1c66f8fc436c68e1d789fef
+audio/squad/sfx/sudo_bolt_01.wav	11214	true	44100	1	PCM_16	0.126644	-1.0004		6720ae5ee7ef2768ab3b3f0c23181f506226b94441bafd23369c94612855ebd4
+audio/squad/sfx/sudo_bolt_02.wav	13000	true	44100	1	PCM_16	0.146893	-1.0004		2eb1da4df22f3782516ffcacef931a9df4e7c1d87b42648eaeee92533245078e
+audio/squad/sfx/sudo_bolt_03.wav	14566	true	44100	1	PCM_16	0.164649	-1.0004		81bee0498df7406be01566f9c4e36546aa3f3682992a6546bc113cacbdc2ec2f
+audio/squad/sfx/sudo_bolt_charged_01.wav	49612	true	44100	1	PCM_16	0.561995	-1.0004		aceb1551647a4db59838f32aa749b09917d64338524b2b9414bf5e5df11def1d
+audio/squad/sfx/sudo_bolt_charged_02.wav	55676	true	44100	1	PCM_16	0.630748	-1.0004		5df503fa6fa2cd6a16eb7bbd44e41688614810b486b25dcb585533e3a6aa052b
+audio/squad/sfx/sudo_charge_01.wav	106874	true	44100	1	PCM_16	1.211224	-1.0004		1dad027f486f3be42275463e1567f65e3c50b88c182f121878ff110ba77db616
+audio/squad/sfx/sudo_charge_02.wav	67166	true	44100	1	PCM_16	0.76102	-1.0004		1236b01786266a11b9a7ec349d7d4e60d74236f48b04593ea7d4e01f6d7e665b
+audio/squad/sfx/sudo_kunai_01.wav	26364	true	44100	1	PCM_16	0.298413	-1.0004		8e1c14a7eb7e9d017cbb7d79b1b902fa3b361e4f32df1d7af11d01d757f2c62d
+audio/squad/sfx/sudo_kunai_02.wav	25008	true	44100	1	PCM_16	0.283039	-1.0004		795fbe01f784842ef68c2cefdbd407bfa9a73f4c52a7919ee6dde68c8d910225
+audio/squad/sfx/sudo_kunai_03.wav	28660	true	44100	1	PCM_16	0.324444	-1.0004		510766e4fe5bb45379b6e950c3338791dc4c2ffe3aee806b3c6664535a5ef3f2
+audio/squad/sfx/sudo_mark_01.wav	48468	true	44100	1	PCM_16	0.549025	-1.0004		2919cbd22341c3de4632614a8c1124e642a5f1d9982a2b2a1f49738d10f29781
+audio/squad/sfx/sudo_mark_02.wav	44862	true	44100	1	PCM_16	0.508141	-1.0004		dd30d188cf0ca82790f7ebe46db3a39968f7652d9f9d31c2ad5bd8feaafd4004
+audio/squad/sfx/sudo_mark_volley_01.wav	49612	true	44100	1	PCM_16	0.561995	-1.0004		cb2ba678fdfe86c0d30c39f2ffb2b786840ed61a98d5bd2b20cfd730c3a2d1df
+audio/squad/sfx/sudo_mark_volley_02.wav	44224	true	44100	1	PCM_16	0.500907	-1.0004		7e867f362e283f09d537ca25986642ef51fb19b0dace662017366b4a5212ba79
+audio/squad/sfx/sudo_trap_01.wav	96136	true	44100	1	PCM_16	1.089478	-1.0004		7dfe847aad88837652c6b8b5daca4c554247df95d4d91af9e00963b90b730a14
+audio/squad/sfx/sudo_trap_02.wav	33204	true	44100	1	PCM_16	0.375964	-1.0004		3ed4b15ffb40603c907d5321cab1993d2c497e151c135f36386060112751662e
+audio/squad/sfx/sudo_trap_snap_01.wav	44144	true	44100	1	PCM_16	0.5	-1.0004		cb1dd34889d8c0ce2ed0ecbc3a989eeff038f19e3efdb08f8f36e858078c6d59
+audio/squad/sfx/sudo_trap_snap_02.wav	44144	true	44100	1	PCM_16	0.5	-1.0004		52d93326a33a63ee31699eac528bd46b8cca4bfe67b8db7d80c23f3bd0064439
+audio/squad/sfx/teleporter_activate_01.wav	232734	true	44100	1	PCM_16	2.638209	-1.0004		60fe6df0640b9abab8b7a9cd2c62dc099e1d561cb24b7911de4feebd84fd1f21
+audio/squad/sfx/teleporter_activate_02.wav	88244	true	44100	1	PCM_16	1.0	-1.0664		a3debb3102994eb32637036ad2def7f7a03c2659ad5d0499317c214148248a5f
+audio/squad/sfx/teleporter_charged_01.wav	322780	true	44100	1	PCM_16	3.659138	-1.0004		eeace49625dcef57c0574e7ecfe453e339f986fdadd8d5b855ebd1af484262ed
+audio/squad/sfx/teleporter_charged_02.wav	202456	true	44100	1	PCM_16	2.294921	-1.0004		5327616383ae564f6e8ba870574b41959dcee5bade830e196a4fee011b883029
+audio/squad/sfx/threat_up_01.wav	139928	true	44100	1	PCM_16	1.585986	-1.0004		53f4c6baddd947e1ea245a09b48df3637515fe068220ca5a06744ad2161bc0c8
+audio/squad/sfx/threat_up_02.wav	139354	true	44100	1	PCM_16	1.579478	-1.0004		2e6b3d1ff1acfb251541982e7f8c495c520e945bdccfabe455d5a23d582c359a
+audio/squad/sfx/tile_alarm_01.wav	63252	true	44100	1	PCM_16	0.716644	-1.2252		6075dabb9bea97a15111344c39cd431f5f996a03a1a29ca04bfff96a14f58b16
+audio/squad/sfx/tile_alarm_02.wav	65402	true	44100	1	PCM_16	0.74102	-1.0004		5880d52f728d44432e82cd6c00e0dd22e2386542da1ad0beeb35ecb82414a163
+audio/squad/sfx/upgrade_gained_01.wav	150688	true	44100	1	PCM_16	1.707982	-1.0004		e763df9435c0d8c6694a4e3d9c2333dc65ad61bb4b620e49fecb59c699ec082c
+audio/squad/sfx/upgrade_gained_02.wav	171780	true	44100	1	PCM_16	1.94712	-1.0004		07bcf3d6305ff85ea1503ac87087de4f7c69ad2775d72d630da41cdf20ae4fec
+audio/squad/sfx_loops/daemon_spin_loop.wav	35392	true	44100	1	PCM_16	0.4	-1.0004		bd3f5267fd1ae58bf67f6b08377353eab83bca01737a16e5de09ffd561103d10
+audio/squad/sfx_loops/teleporter_charge_loop.wav	949028	true	44100	1	PCM_16	10.758685	-1.0004		40bd8fe35523f6aa9a478a63584d643f61a6639aaa1b5f088f4535c9f3f2e63b
+audio/v2/enemies/bloater/hurt_01.wav	123522	true	44100	1	PCM_16	1.399977	-1.0004		23a45b8c99babbc5a91f90956e296f103d723d9486a2cd2dc198193954ed9193
+audio/v2/enemies/bloater/swell_01.wav	211494	true	44100	1	PCM_16	2.397392	-1.0004		3c1d8a82d1f81db56370c15da43ef4740cfb939878901e2bba13ef747201c61d
+audio/v2/enemies/bloater/swell_02.wav	223364	true	44100	1	PCM_16	2.531973	-1.0004		284f217cd977c55b064877ba4188c485fd5dc23ed872efe255b1b1ad878845ad
+audio/v2/enemies/brute/death_01.wav	298326	true	44100	1	PCM_16	3.381882	-1.0004		77e8d40dc6cd8d92446e7960714602092c4f86b870128d147dd574216ce9f4a1
+audio/v2/enemies/brute/death_02.wav	258128	true	44100	1	PCM_16	2.926122	-1.0004		6bd871ed0edb87d1521550243a7240b75d0242dd5c3a086adae789a2577fe9fc
+audio/v2/enemies/brute/heavy_step_01.wav	68556	true	44100	1	PCM_16	0.77678	-1.0004		5f848d3029b87a9ab318c18aa601c62151aecf424f2862aa50f327ff164f9004
+audio/v2/enemies/brute/hurt_01.wav	95296	true	44100	1	PCM_16	1.079955	-1.0004		c14d4e93229ae5a2bc39d3511bc811bee154d675996efadd3a877b5087842fd5
+audio/v2/enemies/brute/roar_01.wav	168802	true	44100	1	PCM_16	1.913356	-1.0004		1c59c25ff942aa94a4a4fc223bf8324d4ad6ee1f14e5dba69275445a8f6bf496
+audio/v2/enemies/brute/roar_02.wav	247990	true	44100	1	PCM_16	2.811179	-1.0004		15414cb2ce3c363b48bf391714cbd9d858bb2409b538c279bcd6af90832b9872
+audio/v2/enemies/brute/windup_01.wav	151154	true	44100	1	PCM_16	1.713265	-1.0004		a4a18d57014d6c124d415cca5374dcc05225f97f99d79b24724457dbc21803de
+audio/v2/enemies/brute/windup_02.wav	130184	true	44100	1	PCM_16	1.47551	-1.0004		eadd164a5a57969e8d26ab08b5d8e1b5455b7a36e8af7c7ee92a6a7d67d38439
+audio/v2/enemies/spitter/death_01.wav	237496	true	44100	1	PCM_16	2.6922	-1.0004		e2d5c817474089a586ca740bbed314e933f231e4c0d59ed8a18d52c1202c343a
+audio/v2/enemies/spitter/death_02.wav	102808	true	44100	1	PCM_16	1.165125	-1.0004		f578613d5decbec341217ef83aa8dee67e354922b359a339c127ae836304a1f8
+audio/v2/enemies/spitter/hurt_01.wav	105884	true	44100	1	PCM_16	1.2	-1.0004		7bb7d20fae2894f740399749e341802d4d356f429d11f788f1d0b324c683950e
+audio/v2/enemies/spitter/windup_01.wav	115064	true	44100	1	PCM_16	1.304082	-1.0004		5d9ee4dfe01775b2815df58e8f63c8c13e59b01b8d278789acd1e592764bfae6
+audio/v2/enemies/spitter/windup_02.wav	135640	true	44100	1	PCM_16	1.53737	-1.0004		c8577ee5aa654bd38f170dac09d32b29ed4738381df5089d928ee94fdb942578
+audio/v2/enemies/winged/alert_01.wav	228202	true	44100	1	PCM_16	2.586825	-1.0004		3549a147a007ac13658e5a581b73afd0959e7de609e5cf676f87f7bd2a2685ea
+audio/v2/enemies/winged/alert_02.wav	227986	true	44100	1	PCM_16	2.584376	-1.0004		19794eeb01e9c26357c4a5beaecd7f29d783a11469bbca245af8617c581fb023
+audio/v2/enemies/winged/death_01.wav	132816	true	44100	1	PCM_16	1.505351	-1.0004		a1e42b1566ab2d4540858e76697cccfcfffffa4a8ce60c58393d753c1a33d546
+audio/v2/enemies/winged/death_02.wav	193764	true	44100	1	PCM_16	2.196372	-1.0004		15f9c8901ee71d1e6283eb174a2d42417c1af99cd69a33426ebed5d76607edd1
+audio/v2/enemies/winged/dive_01.wav	125418	true	44100	1	PCM_16	1.421474	-1.0004		b1476f393ef0c61a0e55f44d5bb523a6dbb12107a7e408b9fc493adfc9e9a11c
+audio/v2/enemies/winged/dive_02.wav	116850	true	44100	1	PCM_16	1.324331	-1.0004		55282f42cac96ad31bf71ede1e4ced5454e3584ea80dd3f7e64b231533ae3cfb
+audio/v2/enemies/winged/grounded_01.wav	92750	true	44100	1	PCM_16	1.051088	-1.0004		dfffc40e427362ac6861c111eae72caa7991776e5f882ec67e69a6f77fe1f336
+audio/v2/enemies/witch/cast_01.wav	44740	true	44100	1	PCM_16	0.506757	-1.0004		47d873b7c6d2eb501e153ab1838c2ca3a893f735b7f66d5db812b1fff5a3a090
+audio/v2/enemies/witch/cast_02.wav	117174	true	44100	1	PCM_16	1.328005	-1.0004		a87c7b990b9f00a1e8bfe8a2607401e7c617045e41eca0635439ad92f0efaaab
+audio/v2/enemies/witch/dissolve_01.wav	149822	true	44100	1	PCM_16	1.698163	-1.0004		8730f62f818c8a5982b9cb519a215321d0de5d21519f4d22b4b438750ed4cc46
+audio/v2/enemies/witch/hurt_01.wav	106444	true	44100	1	PCM_16	1.206349	-1.0004		4bb3ea96060af967fa5c851bb27b9bea4e92132bc88699079d6a6e3ab6fd7991
+audio/v2/enemies/witch/kneel_01.wav	69932	true	44100	1	PCM_16	0.792381	-1.0004		b333ad484b43ffa35afbfa7c6153fc43f77e31493e1f4b7e6bcc7dbe31070272
+audio/v2/enemies/witch/nova_01.wav	229388	true	44100	1	PCM_16	2.600272	-1.0004		ab1bf661aaa42f57d2a24fbaee040f977b422f629fdf20c21e1724996bee72b0
+audio/v2/enemies/witch/scream_01.wav	315512	true	44100	1	PCM_16	3.576735	-1.0004		131268a4b8ec9071f0750b79380559ce4fcaacad9a6d8ae127b6c515e20c3a1d
+audio/v2/enemies/witch/scream_02.wav	185064	true	44100	1	PCM_16	2.097732	-1.0004		fc908745727e2deb22ac02f06d04ed9a9c4c061284f6ec96465a45a4257a0639
+audio/v2/enemies/witch/teleport_01.wav	120656	true	44100	1	PCM_16	1.367483	-1.0004		9159d0244b2767e430121c9ca615291042d9f53e3fff6bad123db656286976f8
+audio/v2/enemies/xeno/alert_01.wav	129874	true	44100	1	PCM_16	1.471995	-1.0004		9f189b720242040a988c115f6bc94eaa714d9f0721ce6675e38aee88feda893f
+audio/v2/enemies/xeno/alert_02.wav	93680	true	44100	1	PCM_16	1.061633	-1.0004		8a753698676335c339ad4f479d79dc5a0b85b4bbc92a85faa021ce8a277ae9d3
+audio/v2/enemies/xeno/death_01.wav	220684	true	44100	1	PCM_16	2.501587	-1.0004		960e9406fb20e892a0552dcc6e01fdc4521071defd97dd666801a8dcc21facd6
+audio/v2/enemies/xeno/death_02.wav	244850	true	44100	1	PCM_16	2.775578	-1.0004		f2d300a17cc43edded3b748bdd8066aa3df2ac52492de4948d2ac054a4425772
+audio/v2/enemies/xeno/death_03.wav	224046	true	44100	1	PCM_16	2.539705	-1.0004		377af2f44dcf1911217506102f07165ee56cec643dc2b23807684b8a3a852806
+audio/v2/enemies/xeno/hurt_01.wav	47142	true	44100	1	PCM_16	0.533991	-1.0004		03dcd3079d138d8b96b5e1578a8727f4c49b436453cdc77ebc21320afe1d34d7
+audio/v2/enemies/xeno/hurt_02.wav	39544	true	44100	1	PCM_16	0.447846	-1.0004		e55e30fd0ec127b511525007507db15949c12b3b7362e93eebc971b76debc12f
+audio/v2/enemies/xeno/idle_01.wav	249580	true	44100	1	PCM_16	2.829206	-1.0004		7a4ca56710b960e86b3e2a09598d519f02e20768c13c91ac1f0686433bbaba72
+audio/v2/enemies/xeno/windup_01.wav	114176	true	44100	1	PCM_16	1.294014	-1.0004		59c7c430dc63db6704aa92a629e1fd536317f784da45d64262b36068833dbc25
+audio/v2/enemies/xeno/windup_02.wav	120054	true	44100	1	PCM_16	1.360658	-1.0004		33ad4dc8fc1da73ae90a3b63887eda161c872874258537aeb60872483378345f
+audio/v2/music/v2_combat.ogg	392817	true	44100	1	VORBIS	42.666689	-0.9839		60e05a506710277450c4ce7a677c80b7606e01b26902c8e6c6a577257d735dc7
+audio/v2/music/v2_explore.ogg	483211	true	44100	1	VORBIS	53.333288	-0.9914		6d8a0c5b6c0b5c9e383ed6ee2ec0f8815594816891e46e7e0097e4923aeb5aca
+audio/v2/music/v2_menu.ogg	376438	true	44100	1	VORBIS	48.0	-1.0275		a855b44f9d82f1a44ca5d305629a3ced27fe92fe91a0b9375b7b4dc60876376e
+audio/v2/music/v2_witch_boss.ogg	411397	true	44100	1	VORBIS	48.0	-1.2215		b69553b5a80ad734a4debcee4a811abbc21613cd0bbc6480b1e909b0183255c0
+audio/voice/root/chuckle_01.wav	155514	true	44100	1	PCM_16	1.762698	-1.0002		08dabf25faf7d5d44780c2c911d36b3355acb7aeafed861f4805f988f612aa3b
+audio/voice/root/chuckle_02.wav	120876	true	44100	1	PCM_16	1.369977	-1.0002		cd055b92be8541f740cbf50bc3c765cb7f0f309f24f880369f6fac71350583cf
+audio/voice/root/chuckle_03.wav	106764	true	44100	1	PCM_16	1.209977	-1.0002		33d22712d14b92bf783103ec93c02a1a430e6c976b3660be35e8b0dd860e6b3d
+audio/voice/root/chuckle_04.wav	122472	true	44100	1	PCM_16	1.388073	-1.0002		c1cbb9a220442629dfd80b5135e5ef8e0486d772809c7e692d72ee09f61bde77
+audio/voice/root/chuckle_05.wav	96180	true	44100	1	PCM_16	1.089977	-1.0002		feb80272f896f48a1062f4dbee3af22cc92c9dd7d1d0875b92ec9598f3ab85fd
+audio/voice/root/death_01.wav	194626	true	44100	1	PCM_16	2.206145	-1.0002		cf404815c9cc17ce495a225637836f02d2d48e4af8e49f03c6edbd61d607d7f8
+audio/voice/root/death_02.wav	189260	true	44100	1	PCM_16	2.145306	-1.0002		c2f45f9781c94a9f577ebe06c4a2915db09b1b7c337d872a285a17b25585497c
+audio/voice/root/death_03.wav	183310	true	44100	1	PCM_16	2.077846	-1.0002		441d1b1783dc3d14487694ef9224d84afe9dd788f23c8a39185c3c66a64e62f1
+audio/voice/root/death_04.wav	191436	true	44100	1	PCM_16	2.169977	-1.0002		ff4c0213b88393fffd24853e9fe83a9270c727220c8d0009755b98fa4d1e9811
+audio/voice/root/hum_01.wav	51822	true	44100	1	PCM_16	0.587052	-1.0002		aaf0c75cb21d35d10755b38ae90df1bd7135a820ffef0fadad2372b58ee71432
+audio/voice/root/hum_02.wav	46602	true	44100	1	PCM_16	0.527868	-1.0002		3bebd8a4b7c0286d443bed525660b2e81aa5ce8f47616a180cb83c4e62903a92
+audio/voice/root/hum_03.wav	42250	true	44100	1	PCM_16	0.478526	-1.0002		1e9f340ec06bf19116d275d1bd1236bdae7e7fab929174b58658033274788527
+audio/voice/root/hum_04.wav	48538	true	44100	1	PCM_16	0.549819	-1.0002		910eec35c2775b62a7666fef89c01a8ebe848a9db3d17b90cc2b1f83ca81e424
+audio/voice/root/hum_05.wav	51816	true	44100	1	PCM_16	0.586984	-1.0002		1fcfe3e80fa783c42ff34c9d059f3c7e0b036594f5f65b07cf9af5b807d0b7ec
+audio/voice/root/hum_06.wav	43836	true	44100	1	PCM_16	0.496508	-1.0002		fb8d332eb7d5a6539cac5d8160752e1232081f23db07b9df03c8c2bcc71d2c39
+audio/voice/root/hurt_01.wav	77812	true	44100	1	PCM_16	0.881723	-1.0002		608fddd3e8329bc148fc0296c1ab9dc63bb4457744af6a1cdc521a154426fa35
+audio/voice/root/hurt_02.wav	80304	true	44100	1	PCM_16	0.909977	-1.0002		5ecae3569ee8f9132cc130585dfb61b3e553a8c3e9b03e1ffce6f1ccb0d953e9
+audio/voice/root/hurt_03.wav	78540	true	44100	1	PCM_16	0.889977	-1.0002		fb12a14f435911a23fc078e444c80d19b1efed8ac3cb564cac38c8fd50623cc1
+audio/voice/root/hurt_04.wav	69720	true	44100	1	PCM_16	0.789977	-1.0002		62d8e443136d80ae71a3c1cf6361fe4f154f62f22612cd300c4d9a567ee706f0
+audio/voice/root/hurt_05.wav	85370	true	44100	1	PCM_16	0.967415	-1.0002		dcf074ec6e1e67df29a7ad7aceaeae51a90ad9274450ca10382e9018762518e6
+audio/voice/root/hurt_06.wav	77794	true	44100	1	PCM_16	0.881519	-1.0002		4e5f623855c7099f064fbf639f62cd6cf232edfa3e178fbe4706c17738f820f3
+audio/voice/root/shout_01.wav	74304	true	44100	1	PCM_16	0.84195	-1.0002		568fc12d8262ae2b555ec88503bf8e4df0c866364483eb173384cb2d4148cc72
+audio/voice/root/shout_02.wav	73746	true	44100	1	PCM_16	0.835624	-1.0002		06673bf77e3dbfe7762440e9ee5b189dc7aeaaf4901bb5457ab2dd2b2f907f8b
+audio/voice/root/shout_03.wav	78752	true	44100	1	PCM_16	0.892381	-1.0002		4f09ea3bb1a46732fb8d6d620f28c17c9ff5642941bf30df66da6033ca9f22e7
+audio/voice/root/shout_04.wav	75860	true	44100	1	PCM_16	0.859592	-1.0002		0e36725d24b0d1e19e3301921dc86ef0f741c3d1deafa0d824e3c97f1df44fe4
+audio/voice/root/shout_05.wav	84636	true	44100	1	PCM_16	0.959093	-1.0002		adf537e137d868d45d31f7e06a1ea4c1756929a8e0906bbf744be4eed738d8c8
+audio/voice/root/shout_06.wav	89186	true	44100	1	PCM_16	1.01068	-1.0002		3348b3385f796857532642deb1d83055217eac1fd5d0f28db3dce35cfa977970
+audio/voice/root/tease_01.wav	60296	true	44100	1	PCM_16	0.683129	-1.0002		90bb457c59b5d2c757abbc3d29282f6206775e666910466d2b431675f5e88d26
+audio/voice/root/tease_02.wav	71732	true	44100	1	PCM_16	0.812789	-1.0002		1316e32f9d6cbd5e20435c2585be3e7bec8e06bb68d5c9bebbf8aec7b9566c13
+audio/voice/root/tease_03.wav	78306	true	44100	1	PCM_16	0.887324	-1.0002		e098ab17666829848128477252b065845f00ce3a1ea9bf181b6f0db65772dad5
+audio/voice/root/tease_04.wav	79144	true	44100	1	PCM_16	0.896825	-1.0002		fa83c9d439b15f70f1d7bc8833c05e024b84ece8ffd29add999dc98ea318ee03
+audio/voice/root/tease_05.wav	77126	true	44100	1	PCM_16	0.873946	-1.0002		042eef9b2dfb459fcc615c26abb334e1331f6176f85a84958febfe644d43548e
+audio/voice/root/tease_06.wav	70152	true	44100	1	PCM_16	0.794875	-1.0002		b63953d9e3a70780ee0246cd610b36b00b8afd1600e94c70107d02a76aad6ed1
+audio/voice/sudo/death_01.wav	198478	true	44100	1	PCM_16	2.249819	-1.0002		c08f74a717830db876c9a4b4d5a80a3d1f78b632cb8c289e2b5b673b17269c55
+audio/voice/sudo/death_02.wav	176542	true	44100	1	PCM_16	2.001111	-1.0002		3c0f8fb47da8a3a213f33778cd3c0c5930895d40081250109a7299f88f5dc6a8
+audio/voice/sudo/death_03.wav	101146	true	44100	1	PCM_16	1.146281	-1.0002		2956e12e60b5e35c5627e065c4b37b651ef16171b742d2210d5b1657761f4722
+audio/voice/sudo/death_04.wav	69382	true	44100	1	PCM_16	0.786145	-1.0002		c4bb3fa4e2a65b800517b769b7d03d6f899bca0fb8c995e753e28f6fb3ab6106
+audio/voice/sudo/death_05.wav	79038	true	44100	1	PCM_16	0.895624	-1.0002		4d256c9e7fa30bd7c448a154720f826fadd6f17bd79546ccd5bd3c63aaeb2a11
+audio/voice/sudo/death_06.wav	71226	true	44100	1	PCM_16	0.807052	-1.0002		999900fcf3fa2f285ea1d5411fad16e8f14f88198323f4ff085752dd7011823b
+audio/voice/sudo/hurt_01.wav	94416	true	44100	1	PCM_16	1.069977	-1.0002		1689885f8e936317fb98b80c18679f8a386363dba2cef5afeacadfcc016b0629
+audio/voice/sudo/hurt_02.wav	71484	true	44100	1	PCM_16	0.809977	-1.0002		90cbf9543f1d74b17a8ecb4fec3b0f631bf8f2c1cb37bebe8cba8d73590d36a8
+audio/voice/sudo/hurt_03.wav	78540	true	44100	1	PCM_16	0.889977	-1.0002		969c19fbf35de0f09c9a16381a40a10a237409522ad4d34d5f9bd436ad6b8103
+audio/voice/sudo/hurt_04.wav	64366	true	44100	1	PCM_16	0.729274	-1.0002		1bbc3193529fa0518977583e680fc81350085a0224f7eb961745adba9cbf965f
+audio/voice/sudo/hurt_05.wav	76630	true	44100	1	PCM_16	0.868322	-1.0002		e67b0041377e8bbdd854df2c9022c266c4340aaf59a42aad2a84870ab475b6e1
+audio/voice/sudo/hurt_06.wav	78258	true	44100	1	PCM_16	0.88678	-1.0002		50cd3ea8d8462d497d878a268c1ded22f41158a41db1f832c585edb49210544f
+audio/voice/sudo/hurt_07.wav	76776	true	44100	1	PCM_16	0.869977	-1.0002		5417e7c4119c056f4061ade6303eb183a42a7e90c9f9f05d32ceaefd0eacea5d
+audio/voice/sudo/hurt_08.wav	71484	true	44100	1	PCM_16	0.809977	-1.0002		89fa25ab5b0fb11a05ed911d90eceeaae4adb6391fb21590298b0cf94e1c38a2
+audio/voice/sudo/laugh_01.wav	175560	true	44100	1	PCM_16	1.989977	-1.0002		7d29ae596c390e9d99f24967991b4f802e15211ed97fec11dfba76ae43f21676
+audio/voice/sudo/laugh_02.wav	138472	true	44100	1	PCM_16	1.569478	-1.0002		18b1c3d6b0a47fecc3d389ee5c70264183554989ff938b8b32d185a5500c6586
+audio/voice/sudo/laugh_03.wav	191412	true	44100	1	PCM_16	2.169705	-1.0002		b6ad2918df1e5f530d7a40a677e2cdba64e8f968334b5d808b30481bcd4364ef
+audio/voice/sudo/laugh_04.wav	142948	true	44100	1	PCM_16	1.620227	-1.0002		c484abd3ac899716d3b834607f23fa1b33c5a1f764f9b3c8e65ed8ddead898d4
+audio/voice/sudo/scoff_01.wav	62438	true	44100	1	PCM_16	0.707415	-1.0002		4afdb9b7c6999d71bb3d0366bb17c2bc69d3511b8f938c196239a029f196b1dc
+audio/voice/sudo/scoff_02.wav	48552	true	44100	1	PCM_16	0.549977	-1.0002		6c747ed35c48ef3e96553d09d3ce887edc9f792c893ed5400438ade3d47ac7c3
+audio/voice/sudo/scoff_03.wav	54250	true	44100	1	PCM_16	0.61458	-1.0002		a5301643c5c5cfe5ca52f240716e9218bf2a8eabd5d23f362f6a9c2112afe32d
+audio/voice/sudo/scoff_04.wav	71432	true	44100	1	PCM_16	0.809388	-1.0002		3c1366f5a5f10ccb59fdf970a900ecf524a61b49515db6c235e406b8a1f671ae
+audio/voice/sudo/scoff_05.wav	60764	true	44100	1	PCM_16	0.688435	-1.0002		b0de4ec3923ac0b72ebc58edc8b9d8d8d607ff3f4215e3295ee1a197997f5efd
+audio/voice/sudo/scoff_06.wav	44042	true	44100	1	PCM_16	0.498844	-1.0002		184c94c99b3cc395f8fc45c92924ef175b7e28b158e782e2f350544f983bf18a
+audio/voice/sudo/scoff_07.wav	71610	true	44100	1	PCM_16	0.811406	-1.0002		33b5545b512b355a7fc34f1888e49b0fb83a6a0fee4577c96a818e2975705fb9
+audio/voice/sudo/shout_01.wav	72228	true	44100	1	PCM_16	0.818413	-1.0002		a758fbf1df95467f32d572891a33b76ce7a5a6c63da8826240875419acb32bf7
+audio/voice/sudo/shout_02.wav	67784	true	44100	1	PCM_16	0.768027	-1.0002		5ccb16f4fa94fd0fe9463158851414df7ce6772aee51c4677dc6bf30d77d36a1
+audio/voice/sudo/shout_03.wav	74888	true	44100	1	PCM_16	0.848571	-1.0002		09850a1e9cfa16646a37ba5b94d83200238cc77081c36b5ee3c2fde97cfbb4b3
+audio/voice/sudo/shout_04.wav	71008	true	44100	1	PCM_16	0.80458	-1.0002		1efa70f579f1d1ee30038933db2003fc9ab3c132f6cca90a57bad0fd38154b28
+audio/voice/sudo/shout_05.wav	65650	true	44100	1	PCM_16	0.743832	-1.0002		917d36aed5c664336a77a3a405c8c8da0c219af3ddc5959d95a1ebfdbe58b150
+audio/voice/sudo/shout_06.wav	52756	true	44100	1	PCM_16	0.597642	-1.0002		656457ee3bfbf203e795889039ec251ad5a8529a323ab077a86588cd4be0b39e
+audio/voice/sudo/shout_07.wav	52028	true	44100	1	PCM_16	0.589388	-1.0002		cddfb492efd3af5e91d6ca0398b25ac44d012acc2e6deb94d66a18def8ea60e5
+audio/voice/sudo/tease_01.wav	179530	true	44100	1	PCM_16	2.034989	-1.0002		86c20c18740b6f926fcd3ccbf488c6d86610c63a35163a71fcfb09466c1bd401
+audio/voice/sudo/tease_02.wav	178882	true	44100	1	PCM_16	2.027642	-1.0002		9cbd88845d344867a2005c9b5d9db58efeb3d1e2e76b5f4d6a296621d9e368ea
+audio/voice/sudo/tease_03.wav	182348	true	44100	1	PCM_16	2.066939	-1.0002		7262a5a90fc745be6ea0463ef1c9a836888fda088ed749c1a9731db9fb6211e2
+audio/voice/sudo/tease_04.wav	138516	true	44100	1	PCM_16	1.569977	-1.0002		aa9d7fe0bd902caac3100310dfb3d21579e7406be7151a75dc6474f5ed7da614
+audio/voice/sudo/tease_05.wav	44836	true	44100	1	PCM_16	0.507846	-1.0002		11bd5bb20f8e90c5e564b41c2e04ec4dc521e9c67a9a09b2f9a347da7ebf8c2a

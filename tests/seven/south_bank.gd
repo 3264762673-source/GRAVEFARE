@@ -10,8 +10,12 @@ func _play() -> void:
 	var u := Util.new(self)
 	await u.enter_main(false)
 	var game: Node = u.game_root()
-	while game.boot_loading():
-		await process_frame
+	if DisplayServer.get_name() == "headless":
+		# Staged boot waits for frame_post_draw, unavailable in the dummy renderer.
+		game.open_main_menu()
+	else:
+		while game.boot_loading():
+			await process_frame
 	game.touch.force_visible = false
 	await game.start_induction(1)
 	var film: Node = game.level.get_node("Orders")

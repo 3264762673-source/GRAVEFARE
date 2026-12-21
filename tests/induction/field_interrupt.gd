@@ -16,6 +16,7 @@ func _run() -> void:
 	for via: StringName in [&"resume", &"restart", &"menu", &"first"]:
 		await _interrupt_shot(via)
 	await _interrupt_lunge()
+	await _retire_target()
 	game.open_main_menu()
 	await u.frames(5)
 	u.finish("FIELD_INTERRUPT_RESULT")
@@ -71,7 +72,7 @@ func _interrupt_shot(via: StringName) -> void:
 	var subject: Node3D = _place()
 	await u.frames(5)
 	u.check(pad._execute and player.weapons.fire_execution_target() == subject, "offered " + via)
-	_press(&"fire")
+	_press(&"melee")
 	await u.frames(2)
 	var stage: Node3D = player._execution_stage
 	u.check(is_instance_valid(stage), "shot started " + via)
@@ -143,7 +144,7 @@ func _interrupt_lunge() -> void:
 	var before: int = _finishes
 	var kills: int = _kills
 	u.check(player.weapons.fire_execution_target() == foe, "nearby light creature")
-	_press(&"fire")
+	_press(&"melee")
 	for tick: int in 100:
 		await process_frame
 		if player.head.position.z < -0.22:
@@ -158,6 +159,25 @@ func _interrupt_lunge() -> void:
 	u.check(is_zero_approx(player._execution_head_offset), "no leftover offset")
 	u.check(player.view_model.is_visible_in_tree() and not player.locked, "ready after lunge")
 	_verify_execution_dimming(false, &"lunge")
+
+
+func _retire_target() -> void:
+	await _stage()
+	var foe: Node3D = mission._spawn_enemy(player.global_position + Vector3.FORWARD * 1.9, &"xeno", &"gallery", false)
+	_face(foe.aim_point())
+	foe.stagger_for(6.0)
+	player.armor = 40.0
+	await u.frames(5)
+	var kills := _kills
+	var finishes := _finishes
+	_press(&"melee")
+	await u.frames(4)
+	u.check(player.locked and player.execution_target == foe, "lock before target retirement")
+	foe.queue_free()
+	await u.frames(60)
+	u.check(not player.locked and not player.invulnerable and _finishes == finishes + 1, "retired target releases lock once")
+	u.check(_kills == kills and player.armor == 40.0, "missing target grants no kill or armour")
+	u.check(is_zero_approx(player.head.position.z), "retired target restores the lens")
 
 
 func _next_play() -> void:

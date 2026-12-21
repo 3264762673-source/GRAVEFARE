@@ -126,11 +126,9 @@ func _on_defence_result(result: StringName, _attacker: Node3D) -> void:
 
 
 func close_attacker(reach: float) -> bool:
-	for foe: Node in enemies.get_children():
-		if foe is Node3D and _live(foe) and player.global_position.distance_squared_to(foe.global_position) < reach * reach:
-			if not player.camera.is_position_behind(foe.global_position + Vector3.UP):
-				return true
-	return false
+	# Keep the lesson's narrower entry radius, but never advertise a swing
+	# through cover, outside its arc or while the weapon is unavailable.
+	return player.weapons.field_melee_in_reach(reach)
 
 
 func scope_available() -> bool:

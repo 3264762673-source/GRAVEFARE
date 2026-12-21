@@ -1141,14 +1141,9 @@ func start_swing(data: WeaponData) -> void:
 		player.apply_melee_camera_kick(data)
 
 
-## D40-MAGNET (docs/design_v2.md §19): Space Marine 2-style chainsword magnetism, V2 only (the
-## player's defence is on). When no enemy is inside the swing arc but a live, visible one stands
-## just outside it (arc .. v2.magnet.angle degrees, within v2.magnet.range metres), the swing turns
-## toward it (at most v2.magnet.max_turn degrees) and lunges up to v2.magnet.lunge metres over the
-## first v2.magnet.time seconds, so the normal arc resolve at hit_time then catches it. Damage, the
-## arc and the cooldown are untouched; finishers never come through here.
-## Returns the chosen enemy (null when none).
-func field_melee_in_reach() -> bool:
+## HUD and lesson use the same unobstructed sweep. The lesson may also
+## restrict entry distance to avoid flicker near the edge of the swing.
+func field_melee_in_reach(max_distance: float = INF) -> bool:
 	if not player.field_mode or busy() or calibrating or _melee_cooldown > 0.0 or player.defence_holds_attack(true):
 		return false
 	var data := quick_melee_weapon()
@@ -1159,6 +1154,8 @@ func field_melee_in_reach() -> bool:
 	for node in get_tree().get_nodes_in_group(&"enemy"):
 		var enemy := node as Node3D
 		if enemy == null or enemy.is_queued_for_deletion() or not enemy.call(&"is_hittable"):
+			continue
+		if player.global_position.distance_squared_to(enemy.global_position) > max_distance * max_distance:
 			continue
 		var point: Vector3 = enemy.call(&"aim_point")
 		if _inside_sweep(point - eye, forward, data) and _line_clear(eye, point, enemy):
@@ -1174,6 +1171,13 @@ func _inside_sweep(to: Vector3, forward: Vector3, data: WeaponData) -> bool:
 			and rad_to_deg(facing.normalized().angle_to(flat.normalized())) <= data.melee_arc_degrees)
 
 
+## D40-MAGNET (docs/design_v2.md §19): Space Marine 2-style chainsword magnetism, V2 only (the
+## player's defence is on). When no enemy is inside the swing arc but a live, visible one stands
+## just outside it (arc .. v2.magnet.angle degrees, within v2.magnet.range metres), the swing turns
+## toward it (at most v2.magnet.max_turn degrees) and lunges up to v2.magnet.lunge metres over the
+## first v2.magnet.time seconds, so the normal arc resolve at hit_time then catches it. Damage, the
+## arc and the cooldown are untouched; finishers never come through here.
+## Returns the chosen enemy (null when none).
 func _try_magnet(data: WeaponData) -> Node3D:
 	if not player.defence_enabled or data.kind != WeaponData.Kind.MELEE or data.melee_arc_degrees <= 0.0:
 		return null

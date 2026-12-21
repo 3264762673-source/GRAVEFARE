@@ -88,6 +88,7 @@ var _last_action: StringName
 var _touch_hint: bool = false
 var _scoped_once: bool = false
 var _close_range := false
+var _lesson_melee_key: String = ""
 var _confirmed: Array[StringName] = []
 var _result: StringName
 var _result_left: float = 0.0
@@ -643,6 +644,10 @@ func _update_guide(force: bool = false) -> void:
 		current = &"move"
 	if current in [&"reload", &"fire"]:
 		current = _gallery_action(current)
+	if current == &"melee" and not _touch_hint:
+		var binding: String = _game.hud.melee_key()
+		force = force or binding != _lesson_melee_key
+		_lesson_melee_key = binding
 	if current == _last_action and not force:
 		return
 	_last_action = current
@@ -676,6 +681,9 @@ func _update_guide(force: bool = false) -> void:
 		var row: Array = LINES[line]
 		var prefix: String = "field.%d." % line
 		%Hint.text = i18n.text(prefix + "touch", row[2], {}) if _touch_hint else i18n.text(prefix + "desk", row[3], {})
+		if current == &"melee" and not _touch_hint:
+			# Both translations use a standalone F, including the second key in Chinese.
+			%Hint.text = (" " + %Hint.text + " ").replace(" F ", " " + _lesson_melee_key + " ").strip_edges()
 	_fit_guide()
 
 

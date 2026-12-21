@@ -5,13 +5,19 @@ extends RefCounted
 
 const PITCH := 0.9075712 # 52 degrees
 const MOVING: Array[NodePath] = [
-	^"Belfry/Bridge", ^"Machines/LiftCar", ^"Machines/LastRamp", ^"Bridge/Leaf",
+	^"Belfry/Bridge", ^"Machines/MaintDeck", ^"Machines/LiftCar", ^"Machines/LastRamp", ^"Bridge/Leaf",
 ]
 const OMIT: Array[String] = [
 	"roof", "ceil", "lintel", "head_", "_top_", "wall_top", "wallw_top",
 	"walls_top", "recesstop", "doortop", "a3high", "a1high", "bound",
 ]
 
+const CAST := {
+	"Ballast": ^"Track/Bed/Ballast", "Sleepers": ^"Track/Bed/Sleepers", "Rails": ^"Track/Bed/Rails",
+	"Mound": ^"Generated/Navigation/Geometry/Platform/Mound",
+}
+var car: MultiMeshInstance3D
+var _casts: Array[MeshInstance3D] = []
 var _source: NavigationMesh
 var _decks: Array[Transform3D] = []
 var _types := PackedFloat32Array()
@@ -26,12 +32,14 @@ var _yaw := INF
 var _origin := Vector3.INF
 var _zoom := 1.0
 var _horizontal := Transform2D.IDENTITY
+var _last_height := INF
 var _raised := 0.0
 var _next := 0.0
 
 
 func bind(screen: SubViewport) -> void:
 	_screen = screen
+	car = screen.get_node("Car")
 	_model = screen.get_node("Section")
 	_camera = screen.get_node("Survey")
 	_instances = MultiMesh.new()
@@ -103,10 +111,26 @@ func sync(region: NavigationRegion3D) -> void:
 			continue
 		var sloped := absf(shape.global_basis.y.normalized().y) < 0.995
 		var flat := dimensions.y <= 0.68 and minf(dimensions.x, dimensions.z) > 0.78
-		var deck := flat or "platform" in label or "floor" in label or "deck" in label or "galleryblock" in label
+		var deck := (host.get_parent().is_in_group(&"scene_ground") or flat or "platform" in label
+				or "floor" in label or "deck" in label or "galleryblock" in label)
 		var role := 0.0 if deck else (0.52 if dimensions.y < 2.7 else 1.0)
-		_append(shape, 0.22 if sloped else role)
+		if sloped and deck:
+			role = 0.22
+		elif deck and ("deck" in label or "landing" in label or "catwalk" in label):
+			role = 0.08
+		_append(shape, role)
 	var level := region.get_node(^"../..")
+	# Borrow only the authored meshes. This includes the dead-end spurs,
+	# bridge gap and the convex departure platform missed by the box pass.
+	_casts.clear()
+	for key: String in CAST:
+		var copy: MeshInstance3D = _screen.get_node(NodePath(key))
+		var original := level.get_node_or_null(CAST[key]) as MeshInstance3D
+		copy.mesh = original.mesh if original != null else null
+		if original != null:
+			copy.transform = original.global_transform
+			_casts.append(copy)
+	car.fit(level.get_node_or_null(^"Track/Cart"), _instances.mesh)
 	for path: NodePath in MOVING:
 		var part := level.get_node_or_null(path)
 		if part == null:
@@ -114,7 +138,7 @@ func sync(region: NavigationRegion3D) -> void:
 		for shape: CollisionShape3D in part.find_children("*", "CollisionShape3D", true, false):
 			if shape.shape is BoxShape3D:
 				_moving[_decks.size()] = shape
-				_append(shape, 0.18 if shape.shape.size.x > 0.6 else 0.5)
+				_append(shape, 0.15 if minf(shape.shape.size.x, shape.shape.size.z) > 0.6 else 0.5)
 	_instances.instance_count = _decks.size()
 	for i in _decks.size():
 		_instances.set_instance_transform(i, _decks[i])
@@ -135,7 +159,7 @@ func _append(shape: CollisionShape3D, role: float) -> void:
 
 
 func _animate() -> bool:
-	var dirty := false
+	var dirty: bool = car.sync_pose()
 	for i: int in _moving:
 		var shape := _moving[i]
 		var pose := _pose(shape) if is_instance_valid(shape) and not shape.disabled else Transform3D(Basis.IDENTITY, Vector3(4096.0, 0.0, 4096.0))
@@ -172,7 +196,11 @@ func follow(actor: Node3D, extent: Vector2, center: Vector2, reach: float, dt: f
 	_camera.size = extent.y / _zoom
 	var offset := (center.y - extent.y * 0.5) / _zoom
 	_camera.transform = Transform3D(tilt, feet + tilt.z * 68.0 + tilt.y * offset)
-	_model.material_override.set_shader_parameter(&"floor_y", feet.y)
+	if resized or _last_height != feet.y:
+		_last_height = feet.y
+		_model.material_override.set_shader_parameter(&"floor_y", feet.y)
+		for part: MeshInstance3D in _casts:
+			part.material_override.set_shader_parameter(&"floor_y", feet.y)
 	# KEEP_HEIGHT. The texture is stretched into the exact safe area.
 	var x_ratio := extent.aspect() / Vector2(_screen.size).aspect()
 	_horizontal = Transform2D(yaw, Vector2.ZERO).scaled(Vector2(_zoom * x_ratio, _zoom * sin(PITCH)))

@@ -165,7 +165,7 @@ func _process(delta: float) -> void:
 	var fighting := actor.intent.aim or actor.intent.fire
 	var alpha := 0.72 if fighting and _signal < 0.1 and _finger < 0 else 1.0
 	modulate.a = move_toward(modulate.a, alpha, dt * 2.8)
-	var stop: Node3D = _lights.stops[0]
+	var stop: Node3D = _lights.live_stop(0)
 	var pin := stop.global_position if is_instance_valid(stop) else Vector3.INF
 	_center = (size * Vector2(0.5, 0.58)).round()
 	var changed: bool = _floor.follow(actor, size, _center, forward_metres, dt, _touch)
@@ -188,7 +188,7 @@ func _draw() -> void:
 	var origin: Vector3 = _floor._origin
 	_cutaway(player)
 	for slot: int in [1, 0]:
-		var stop: Node3D = _lights.stops[slot]
+		var stop: Node3D = _lights.live_stop(slot)
 		_pins[slot] = Vector2.INF
 		_clipped[slot] = false
 		if is_instance_valid(stop):
@@ -200,7 +200,8 @@ func _draw() -> void:
 	else:
 		for slot in 2:
 			if _pins[slot].is_finite():
-				_pin(slot, _lights.stops[slot], origin)
+				_pin(slot, _lights.live_stop(slot), origin)
+	_car_bearing()
 	_arrow()
 	if _legend > 0.0 and not _focus.guiding():
 		_caption()
@@ -272,6 +273,9 @@ func _trail(slot: int, stop: Node3D) -> void:
 				points.append(pin)
 				edge = true
 				break
+			if stop == _floor.car.source and i == path.size() - 1:
+				# Leave the roof and the open boarding deck unobscured.
+				point = point.move_toward(points[-1], _floor._zoom * 1.65)
 			points.append(point)
 		draw_polyline(points, Color("000d16df"), 6.7 if not side else 4.2, true)
 		if side:
@@ -287,6 +291,8 @@ func _trail(slot: int, stop: Node3D) -> void:
 
 
 func _pin(slot: int, stop: Node3D, origin: Vector3) -> void:
+	if stop == _floor.car.source and not _clipped[slot]:
+		return
 	var pin := _pins[slot]
 	var edge := _clipped[slot]
 	var foe := stop.has_method(&"is_alive")
@@ -309,7 +315,9 @@ func _pin(slot: int, stop: Node3D, origin: Vector3) -> void:
 				tip - dir * 5.0 + dir.orthogonal() * 6.0])
 		draw_polyline(tick, INK, 5.5, true)
 		draw_polyline(tick, ink, 2.8, true)
-	if foe:
+	if stop == _floor.car.source:
+		_car_icon(pin, Color("ff7257") if stop.is_disabled() else GOLD)
+	elif foe:
 		draw_circle(pin, 7.0, INK, true, -1, true)
 		draw_circle(pin, 5.0, FOE, true, -1, true)
 	elif _lights.hold:
@@ -342,6 +350,62 @@ func _clip(area: Rect2, start: Vector2, end: Vector2) -> Vector2:
 		var limit := area.end[axis] if d[axis] > 0.0 else area.position[axis]
 		t = minf(t, (limit - start[axis]) / d[axis])
 	return start + d * maxf(t, 0.0)
+
+
+func _car_icon(mark: Vector2, ink: Color) -> void:
+	draw_circle(mark, 9, INK)
+	draw_rect(Rect2(mark - Vector2(5, 6), Vector2(10, 10)), ink, false, 1.8)
+	draw_line(mark + Vector2(-4, 0), mark + Vector2(4, 0), ink, 1.8)
+	for x: float in [-3.0, 3.0]:
+		draw_circle(mark + Vector2(x, 5), 1.5, ink)
+
+
+# Keep the switch exactly where its path leaves the frame. Offset only the
+# secondary car symbol along that edge, including when both switches merge.
+func _car_mark(area: Rect2, at: Vector2) -> Vector2:
+	var mark := _clip(area, _center, at)
+	var vertical := is_equal_approx(mark.x, area.position.x) or is_equal_approx(mark.x, area.end.x)
+	var tangent := Vector2.DOWN if vertical else Vector2.RIGHT
+	var merged := _merged()
+	for offset: float in [0.0, -24.0, 24.0, -48.0, 48.0]:
+		var candidate := mark + tangent * offset
+		if not area.grow(0.5).has_point(candidate):
+			continue
+		if merged:
+			if candidate.distance_to(_pins[0].lerp(_pins[1], 0.5)) >= 22.0:
+				return candidate
+		elif candidate.distance_to(_pins[0]) >= 21.0 and candidate.distance_to(_pins[1]) >= 21.0:
+			return candidate
+	return mark
+
+
+func _car_bearing() -> void:
+	var car := _floor.car
+	if not car.visible or not is_instance_valid(car.source):
+		return
+	var area := Rect2(Vector2.ZERO, size).grow(-13.0)
+	var at := _project(car.position)
+	var disabled: bool = car.source.is_disabled()
+	var ink := Color("ff7257") if disabled else GOLD
+	if not area.has_point(at):
+		# A switch or a guard can own the objective while the van waits.
+		# Keep the normal route pin if it is already pointing at the car.
+		if _lights.live_stop(0) == car.source or not car.source.has_node("LetterBox"):
+			return
+		_car_icon(_car_mark(area, at), ink)
+		return
+	var nose := _project(car.transform * Vector3(0, 1.1, -3.65))
+	var dir := at.direction_to(_project(car.position - car.basis.z))
+	var tip := nose + dir * 5.0
+	if disabled:
+		draw_circle(at, 7.5, INK)
+		draw_line(at - Vector2(4, 0), at + Vector2(4, 0), ink, 2.8)
+		draw_line(at - Vector2(0, 4), at + Vector2(0, 4), ink, 2.8)
+	elif area.has_point(tip) and tip.distance_to(_center) > 14.0:
+		var bar := dir.orthogonal() * 5.0
+		var arrow := PackedVector2Array([tip - dir * 4.0 - bar, tip, tip - dir * 4.0 + bar])
+		draw_polyline(arrow, INK, 4.5, true)
+		draw_polyline(arrow, ink, 2.3, true)
 
 
 func _arrow() -> void:

@@ -2,6 +2,9 @@
 
 [ext_resource type="Shader" path="res://game/greyline/wayfinding/section_ink.gdshader" id="relief"]
 
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="steel"]
+[ext_resource type="Script" path="res://game/greyline/wayfinding/survey_cart.gd" id="car"]
+
 [sub_resource type="Environment" id="Steel"]
 background_mode = 1
 background_color = Color(0.022, 0.05, 0.078, 1)
@@ -13,6 +16,31 @@ reflected_light_source = 1
 [sub_resource type="ShaderMaterial" id="Matte"]
 resource_local_to_scene = true
 shader = ExtResource("relief")
+shader_parameter/plate = ExtResource("steel")
+
+[sub_resource type="ShaderMaterial" id="Ballast"]
+resource_local_to_scene = true
+shader = ExtResource("relief")
+shader_parameter/plate = ExtResource("steel")
+shader_parameter/cast_kind = 1
+
+[sub_resource type="ShaderMaterial" id="Sleepers"]
+resource_local_to_scene = true
+shader = ExtResource("relief")
+shader_parameter/plate = ExtResource("steel")
+shader_parameter/cast_kind = 2
+
+[sub_resource type="ShaderMaterial" id="Rails"]
+resource_local_to_scene = true
+shader = ExtResource("relief")
+shader_parameter/plate = ExtResource("steel")
+shader_parameter/cast_kind = 3
+
+[sub_resource type="ShaderMaterial" id="Mound"]
+resource_local_to_scene = true
+shader = ExtResource("relief")
+shader_parameter/plate = ExtResource("steel")
+shader_parameter/cast_kind = 4
 
 [node name="SectionView" type="SubViewport"]
 own_world_3d = true
@@ -26,6 +54,28 @@ render_target_update_mode = 0
 [node name="Section" type="MultiMeshInstance3D" parent="."]
 cast_shadow = 0
 material_override = SubResource("Matte")
+
+[node name="Ballast" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("Ballast")
+
+[node name="Sleepers" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("Sleepers")
+
+[node name="Rails" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("Rails")
+
+[node name="Mound" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+material_override = SubResource("Mound")
+
+[node name="Car" type="MultiMeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+material_override = SubResource("Matte")
+script = ExtResource("car")
 
 [node name="Survey" type="Camera3D" parent="."]
 environment = SubResource("Steel")

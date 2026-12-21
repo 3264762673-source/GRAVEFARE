@@ -20,6 +20,7 @@ signal zeal_active_changed(active: bool)
 const V2Tuning = preload("res://game/v2/v2_tuning.gd")
 ## Third-person finisher stage (D40-ELITE). Used for `cinematic` targets when the file exists.
 const FINISHER_STAGE_PATH := "res://game/v2/finisher/FinisherStage.tscn"
+const FIELD_GLORY_CONTACT: float = 0.53
 const FIELD_STAGE_PATH: String = "res://game/induction/FieldCloseup.tscn"
 const SPARK_SCENE_PATH := "res://game/v2/combat/DefenceSpark.tscn"
 
@@ -153,8 +154,7 @@ var _slowmo_scale: float = 1.0
 var _execution_total: float = 0.6
 var _execution_pitch: float = 0.0
 var _execution_stage: Node
-var _glory_settling: bool = false
-var _execution_hit_left: float = -1.0
+var _glory_contact_done: bool = false
 var _execution_head_offset: float = 0.0
 var _push_left: float = 0.0
 var _push_velocity: Vector3 = Vector3.ZERO
@@ -1125,7 +1125,7 @@ func _reset_defence() -> void:
 	_dodge_left = 0.0
 	_dodge_cooldown_left = 0.0
 	_push_left = 0.0
-	_glory_settling = false
+	_glory_contact_done = false
 	execution_kind = &"none"
 	if _execution_stage != null and is_instance_valid(_execution_stage):
 		_execution_stage.queue_free()
@@ -1244,7 +1244,7 @@ func _begin_finisher(target: Node3D, kind: StringName, seconds: float) -> void:
 	execution_kind = kind
 	_execution_total = seconds
 	_execution_left = seconds
-	_execution_hit_left = -1.0
+	_glory_contact_done = false
 	velocity = Vector3.ZERO
 	intent.clear()
 	target.call(&"begin_execution", self)
@@ -1299,6 +1299,18 @@ func _update_execution(delta: float) -> void:
 		if execution_kind == &"glory":
 			_update_glory_camera(delta)
 	_execution_left -= delta
+	# Contact follows the hand arc. Keep the original protection, camera
+	# recovery and mission locks until the end of the full performance.
+	if field_mode and execution_kind == &"glory" and not _glory_contact_done:
+		if _execution_left <= _execution_total * (1.0 - FIELD_GLORY_CONTACT):
+			_glory_contact_done = true
+			var victim := execution_target
+			if is_instance_valid(victim) and not victim.is_queued_for_deletion() and victim.call(&"is_alive"):
+				var resolved := _resolve_execution(victim, &"glory")
+				if resolved and locked and execution_target == victim:
+					add_armor(_tuned(&"v2.finisher.small_armor", 25.0))
+			if not locked:
+				return
 	if _execution_left > 0.0:
 		return
 	_finish_execution()
@@ -1341,33 +1353,44 @@ func _finish_execution() -> void:
 		head.rotation.x = pitch
 		_execution_head_offset = 0.0
 	execution_changed.emit(false)
-	if target != null and is_instance_valid(target):
-		# D40-M5 non-lethal execution (boss phase finishers): a target whose
-		# execution_is_lethal() returns false is not killed; it is told the execution ended and
-		# the execution zeal is granted here (no kill reaches on_hit_dealt).
-		var lethal := not target.has_method(&"execution_is_lethal") or bool(target.call(&"execution_is_lethal"))
-		if lethal:
-			var info := HitInfo.new()
-			info.attacker = self
-			info.target = target
-			info.position = target.call(&"aim_point")
-			info.direction = (info.position - eye_position()).normalized()
-			info.normal = -info.direction
-			info.weapon_id = &"axe" if kind == &"none" else &"chainsword"
-			info.is_melee = true
-			info.distance = global_position.distance_to(target.global_position)
-			info.region = &"torso"
-			info.damage = 9999.0
-			CombatRules.resolve(info, true, overclock_on)
-		else:
-			if zeal_enabled:
-				add_zeal(_tuned(&"v2.armor.zeal_per_execution", 40.0))
-			if target.has_method(&"on_execution_finished"):
-				target.call(&"on_execution_finished", self)
+	var early_contact := kind == &"glory" and _glory_contact_done
+	if is_instance_valid(target):
+		if not early_contact:
+			_resolve_execution(target, kind)
 		CombatEvents.execution_finished.emit(target)
+	elif early_contact:
+		# Release attack tokens even if the actor retired during recovery.
+		CombatEvents.execution_finished.emit(null)
 	if kind == &"glory":
-		add_armor(_tuned(&"v2.finisher.small_armor", 25.0))
+		if not early_contact:
+			add_armor(_tuned(&"v2.finisher.small_armor", 25.0))
 		_shove_enemies(_tuned(&"v2.finisher.shove_radius", 4.0), 2.0, 0.5)
 	elif kind == &"cinematic":
 		add_armor(_tuned(&"v2.finisher.elite_armor", 100.0))
 		_shove_enemies(_tuned(&"v2.finisher.elite_shove_radius", 4.0), 3.0, 0.6)
+
+
+func _resolve_execution(target: Node3D, kind: StringName) -> bool:
+	# D40-M5 non-lethal execution (boss phase finishers): a target whose
+	# execution_is_lethal() returns false is not killed; it is told the execution ended and
+	# the execution zeal is granted here (no kill reaches on_hit_dealt).
+	var lethal := not target.has_method(&"execution_is_lethal") or bool(target.call(&"execution_is_lethal"))
+	if lethal:
+		var info := HitInfo.new()
+		info.attacker = self
+		info.target = target
+		info.position = target.call(&"aim_point")
+		info.direction = (info.position - eye_position()).normalized()
+		info.normal = -info.direction
+		info.weapon_id = &"axe" if kind == &"none" else &"chainsword"
+		info.is_melee = true
+		info.distance = global_position.distance_to(target.global_position)
+		info.region = &"torso"
+		info.damage = 9999.0
+		return CombatRules.resolve(info, true, overclock_on).killed
+	else:
+		if zeal_enabled:
+			add_zeal(_tuned(&"v2.armor.zeal_per_execution", 40.0))
+		if target.has_method(&"on_execution_finished"):
+			target.call(&"on_execution_finished", self)
+		return true

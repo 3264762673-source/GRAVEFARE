@@ -59,6 +59,14 @@ func _process(delta: float) -> void:
 	show()
 
 
+# Between physics ticks a checkpoint can retire a target while the old
+# plan is still on screen. Validate before assigning a typed node reference.
+func live_stop(slot: int) -> Node3D:
+	if not is_instance_valid(stops[slot]) or stops[slot].is_queued_for_deletion():
+		return null
+	return stops[slot]
+
+
 # Shared by the live floor lamps and the optional pause map.
 func waypoints(step: StringName, target: Node3D) -> Array[Node3D]:
 	if step == &"d54_m2_valves" and target == null:

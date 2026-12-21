@@ -122,11 +122,24 @@ func _melee_lesson(film: Node) -> void:
 		u.check(hint.is_visible_in_tree() and (hint.text.contains("Melee") or hint.text.contains("近战")), "phone names melee")
 	else:
 		u.check(reticle.is_visible_in_tree() and reticle.text.contains("F") and not hint.is_visible_in_tree(), "one contextual F prompt")
+		var saved := InputMap.action_get_events(&"melee")
+		var binding := InputEventKey.new()
+		binding.physical_keycode = KEY_V
+		InputMap.action_erase_events(&"melee")
+		InputMap.action_add_event(&"melee", binding)
+		await u.frames(3)
+		u.check(reticle.text.contains("[V]") and hint.text.begins_with("V ") and not hint.text.ends_with(" F"), "live melee rebind updates both hints")
+		InputMap.action_erase_events(&"melee")
+		for event in saved:
+			InputMap.action_add_event(&"melee", event)
 	if rendered and OS.get_cmdline_user_args().has("staging"):
 		await u.screenshot("close_approach")
 	foe.global_position = start + straight * 2.7
 	await u.frames(3)
 	u.check(guide.visible, "melee hint does not flicker at boundary")
+	foe.global_position = start + straight.rotated(Vector3.UP, deg_to_rad(78.0)) * 2.1
+	await u.frames(4)
+	u.check(not guide.visible, "no melee lesson outside the sweep")
 	foe.global_position = start + straight * 3.75
 	await u.frames(3)
 	u.check(not guide.visible, "melee hint retires out of range")

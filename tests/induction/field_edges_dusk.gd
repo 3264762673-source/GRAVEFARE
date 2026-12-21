@@ -293,6 +293,7 @@ func _cover() -> void:
 			"wounded target is close"
 	)
 	u.check(not hit.is_empty() and hit.collider is StaticBody3D, "pier interrupts the eye ray")
+	u.check(not mission.close_attacker(2.5), "no melee lesson through the pier")
 	u.check(
 			not pad._execute and _weapons.fire_execution_target() == null,
 			"no offer through the wall"

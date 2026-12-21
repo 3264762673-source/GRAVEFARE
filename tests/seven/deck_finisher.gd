@@ -1,5 +1,5 @@
 extends "res://tests/seven/keeper.gd"
-## Exercise the field fire button on the stationary rear deck. Boarding
+## Exercise the field melee button on the stationary rear deck. Boarding
 ## must require the full vulnerable hold, even when a takedown spans it.
 
 
@@ -49,7 +49,7 @@ func _boarding() -> void:
 	var armed: int = pins.visible_instance_count
 	u.check(armed == 5 and not mission.departed, "one catch left")
 	var rounds: int = player.weapons.rounds()
-	_press(&"fire")
+	_press(&"melee")
 	for tick in 8:
 		if player.locked:
 			break

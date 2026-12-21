@@ -10,7 +10,7 @@
 
 [ext_resource type="Script" path="res://game/induction/tideline.gd" id="shore"]
 [ext_resource type="AudioStream" path="res://audio/seven_impact/body.wav" id="body"]
-[ext_resource type="AudioStream" path="res://audio/sfx/player/breath_low_01.wav" id="breath"]
+[ext_resource type="AudioStream" path="res://audio/last_train/seven_wake.wav" id="breath"]
 
 [ext_resource type="AudioStream" path="res://audio/seven_impact/footstep_floor_01.wav" id="foot"]
 

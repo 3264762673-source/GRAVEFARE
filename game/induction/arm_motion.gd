@@ -662,7 +662,7 @@ func _finish_arc(t: float) -> void:
 	# Keep movement in the cuff on held poses, including high refresh draws.
 	var raise: float = smoothstep(0.06, 0.29, t)
 	var draw: float = smoothstep(0.15, 0.34, t) - smoothstep(0.34, 0.48, t)
-	var strike: float = smoothstep(0.36, 0.53, t)
+	var strike: float = smoothstep(0.36, FpsPlayer.FIELD_GLORY_CONTACT, t)
 	var press: float = smoothstep(0.50, 0.56, t) - smoothstep(0.56, 0.64, t)
 	var drive: float = smoothstep(0.58, 0.72, t)
 	var exit: float = smoothstep(0.71, 0.97, t)

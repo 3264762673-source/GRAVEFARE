@@ -1270,7 +1270,7 @@ func _observe_melee(info: HitInfo) -> void:
 		_melee_taught = true
 
 
-func _melee_key() -> String:
+func melee_key() -> String:
 	for event in InputMap.action_get_events(&"melee"):
 		if event is InputEventKey:
 			var key: Key = event.keycode if event.keycode else event.physical_keycode
@@ -1292,7 +1292,7 @@ func _update_prompt() -> void:
 			execute = true
 			_field_confirmable = offer.get_instance_id()
 			text = i18n.text("field.execute", "Tap Melee to finish", {}) if _touch_mode else i18n.text(
-					"prompt.execute", "[F] Execute", {}).replace("[F]", "[" + _melee_key() + "]")
+					"prompt.execute", "[F] Execute", {}).replace("[F]", "[" + melee_key() + "]")
 		elif not field_mode and player.has_method(&"find_execution_target") and player.call(&"find_execution_target") != null:
 			text = i18n.text("prompt.execute", "[F] Execute", {})
 		else:
@@ -1314,7 +1314,7 @@ func _update_prompt() -> void:
 			teach = Time.get_ticks_msec() < _melee_hint_until
 			_melee_taught = not teach
 			if teach and not _touch_mode:
-				text = "[" + _melee_key() + "] " + i18n.text("touch.melee", "Melee", {})
+				text = "[" + melee_key() + "] " + i18n.text("touch.melee", "Melee", {})
 	_field_execute_folded = false
 	if field_mode and _touch_mode and _field_pad != null:
 		_field_pad.call(&"present_execution_offer", execute)
