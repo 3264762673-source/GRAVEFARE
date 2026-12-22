@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode cull_back, specular_schlick_ggx;
+#include "res://assets/client/greyline/armory/patina.gdshaderinc"
 
 uniform vec4 blue_steel : source_color = vec4(0.17, 0.26, 0.33, 1.0);
 uniform vec4 bronze : source_color = vec4(0.47, 0.31, 0.21, 1.0);
@@ -47,4 +48,12 @@ void fragment() {
 	vec3 steel_light = metal * (0.045 + 0.20 * sheen + rim * rim * 0.20);
 	float energy = 0.075 + (0.31 + 0.44 * gem) * charge + 0.27 * crest + pulse;
 	EMISSION = mix(steel_light, crystal_light * facets * energy, lit);
+	// The two original orbital meshes have no UV2. Keep their facet
+	// animation while the contact-coded case uses the gauntlet finish.
+	if (UV2.x > 0.5) {
+		ironworks(COLOR, UV, UV2, VERTEX, VIEW, NORMAL, ALBEDO, METALLIC, ROUGHNESS, SPECULAR, EMISSION);
+		if (abs(UV2.x - 6.) < .1) {
+			EMISSION *= .21 + .62 * charge + .49 * pulse;
+		}
+	}
 }

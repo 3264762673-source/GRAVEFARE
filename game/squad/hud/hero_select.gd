@@ -29,8 +29,8 @@ var teammates: Array[StringName] = [&"patch", &"daemon"]
 
 
 func _ready() -> void:
-	_title.text = i18n.text("squad.select.title", "Choose your cleaner", {})
-	_start.text = i18n.text("squad.select.start", "Start cleanup", {})
+	_title.text = GameText.text("squad.select.title", "Choose your cleaner", {})
+	_start.text = GameText.text("squad.select.start", "Start cleanup", {})
 	_load_missing_portraits()
 	_start.pressed.connect(_on_start)
 	for i in _mate_buttons.size():
@@ -41,7 +41,7 @@ func _ready() -> void:
 	for i in DIFFICULTIES.size():
 		var b: Button = _difficulty_row.get_child(i) as Button
 		b.pressed.connect(select_difficulty.bind(DIFFICULTIES[i]))
-	i18n.language_changed.connect(_refresh)
+	GameText.language_changed.connect(_refresh)
 	select_hero(selected)
 	_start.grab_focus.call_deferred()
 
@@ -107,23 +107,23 @@ static func hero_name(id: StringName, data: Resource) -> String:
 static func class_name_of(id: StringName) -> String:
 	match id:
 		&"root":
-			return i18n.text("squad.class.root", "Firewall warrior", {})
+			return GameText.text("squad.class.root", "Firewall warrior", {})
 		&"sudo":
-			return i18n.text("squad.class.sudo", "Agile hunter", {})
+			return GameText.text("squad.class.sudo", "Agile hunter", {})
 		&"daemon":
-			return i18n.text("squad.class.daemon", "Heavy gunner", {})
+			return GameText.text("squad.class.daemon", "Heavy gunner", {})
 		&"patch":
-			return i18n.text("squad.class.patch", "Battle medic", {})
+			return GameText.text("squad.class.patch", "Battle medic", {})
 	return ""
 
 
 static func difficulty_name(id: StringName) -> String:
 	match id:
 		&"casual":
-			return i18n.text("squad.difficulty.casual", "Casual", {})
+			return GameText.text("squad.difficulty.casual", "Casual", {})
 		&"hardcore":
-			return i18n.text("squad.difficulty.hardcore", "Hardcore", {})
-	return i18n.text("squad.difficulty.standard", "Standard", {})
+			return GameText.text("squad.difficulty.hardcore", "Hardcore", {})
+	return GameText.text("squad.difficulty.standard", "Standard", {})
 
 
 func _refresh(_lang: String = "") -> void:
@@ -149,5 +149,5 @@ func _refresh(_lang: String = "") -> void:
 		b.button_pressed = DIFFICULTIES[i] == difficulty
 	for i in _mate_buttons.size():
 		var mate: StringName = teammates[i]
-		_mate_buttons[i].text = i18n.text("squad.select.mate", "Teammate {index}: {name} (AI)", {"index": i + 1, "name": hero_name(mate, hero_data.get(mate) as Resource)})
-	_detail.text = i18n.text("squad.select.detail", "{name} · {klass} · Difficulty: {difficulty}", {"name": hero_name(selected, hero_data.get(selected) as Resource), "klass": class_name_of(selected), "difficulty": difficulty_name(difficulty)})
+		_mate_buttons[i].text = GameText.text("squad.select.mate", "Teammate {index}: {name} (AI)", {"index": i + 1, "name": hero_name(mate, hero_data.get(mate) as Resource)})
+	_detail.text = GameText.text("squad.select.detail", "{name} · {klass} · Difficulty: {difficulty}", {"name": hero_name(selected, hero_data.get(selected) as Resource), "klass": class_name_of(selected), "difficulty": difficulty_name(difficulty)})

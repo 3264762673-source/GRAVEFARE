@@ -29,6 +29,8 @@ func _run() -> void:
 	game.level.get_node("Orders").skip()
 	player.set_input_owner(&"script")
 	await u.frames(32)
+	for path: NodePath in [^"ViewFill", ^"ViewRim"]:
+		u.check(not player.camera.get_node(path).visible, "Field camera light disabled " + str(path))
 	var model: Node3D = player.view_model.weapon_model
 	var relief: MeshInstance3D = model.get_node_or_null("Wing") as MeshInstance3D
 	u.check(is_instance_valid(relief), "winged relief installed on held prop")
@@ -80,9 +82,14 @@ func _run() -> void:
 	u.check(not is_instance_valid(relief), "released with previous model")
 	game.start_campaign_mission(0)
 	await u.frames(28)
+	for path: NodePath in [^"ViewFill", ^"ViewRim"]:
+		u.check(player.camera.get_node(path).visible, "campaign light restored " + str(path))
 	u.check(not player.view_model.weapon_model.has_node("Wing"), "campaign unchanged")
 	game.open_main_menu()
 	await u.frames(5)
+	if AudioServer.get_driver_name() == "Dummy":
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish(RESULT)
 
 

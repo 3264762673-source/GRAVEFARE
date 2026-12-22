@@ -86,31 +86,31 @@ func present(stats: Dictionary, elapsed: String, extras: PackedStringArray) -> v
 	$Passenger.set_station(terminus)
 	$Morning.set_station(terminus)
 	_sky.set_shader_parameter(&"quay", dawn if terminus else storm)
-	forward.text = i18n.text("through.next", "Chapter {n}", {"n": chapter + 1})
+	forward.text = GameText.text("through.next", "Chapter {n}", {"n": chapter + 1})
 	retry.focus_neighbor_left = NodePath() if terminus else retry.get_path_to(forward)
 	%Mission.text = GreyLine.badge(chapter)
-	%Progress.text = i18n.text("station.count", "{stop} / {total}", {"stop": chapter, "total": GreyLine.IDS.size()})
+	%Progress.text = GameText.text("station.count", "{stop} / {total}", {"stop": chapter, "total": GreyLine.IDS.size()})
 	var titles: Array[String] = ["Train clear of Lowbank", "Detour via South Yard", "Dispatch power restored", "Eastgate clearance secured", "All 48 aboard"]
-	%Title.text = i18n.text("through.win.%d" % chapter, titles[chapter - 1], {})
+	%Title.text = GameText.text("through.win.%d" % chapter, titles[chapter - 1], {})
 	_transcript(chapter)
 	_fit_heading()
 	fill_scores(%Stats, stats, elapsed)
 	%Extras.text = " · ".join(extras)
 	%Extras.visible = not extras.is_empty()
-	retry.text = i18n.text("v2.campaign.replay", "Replay mission", {})
-	menu.text = i18n.text("v2.end.menu", "Main menu", {})
+	retry.text = GameText.text("v2.campaign.replay", "Replay mission", {})
+	menu.text = GameText.text("v2.end.menu", "Main menu", {})
 
 
 ## Use the same six measures for the platform report and the rescue card.
 static func fill_scores(grid: GridContainer, stats: Dictionary, elapsed: String) -> void:
-	_set_stat(grid, "Time", i18n.text("field.report.time", "Time", {}), elapsed)
-	_set_stat(grid, "Kills", i18n.text("field.report.kills", "Kills", {}), str(int(stats.get("kills", 0))))
-	_set_stat(grid, "Melee", i18n.text("field.report.melee", "Melee kills", {}), str(int(stats.get("melee_kills", 0))))
+	_set_stat(grid, "Time", GameText.text("field.report.time", "Time", {}), elapsed)
+	_set_stat(grid, "Kills", GameText.text("field.report.kills", "Kills", {}), str(int(stats.get("kills", 0))))
+	_set_stat(grid, "Melee", GameText.text("field.report.melee", "Melee kills", {}), str(int(stats.get("melee_kills", 0))))
 	var damage: int = roundi(float(stats.get("damage_taken", 0.0)))
 	var armor: int = roundi(float(stats.get("armor_gained", 0.0)))
-	_set_stat(grid, "Damage", i18n.text("field.report.damage", "Damage taken", {}), str(damage))
-	_set_stat(grid, "Armor", i18n.text("field.report.armor", "Armour gained", {}), str(armor))
-	_set_stat(grid, "Peak", i18n.text("field.report.peak", "Peak enemies", {}), str(int(stats.get("peak_alive", 0))))
+	_set_stat(grid, "Damage", GameText.text("field.report.damage", "Damage taken", {}), str(damage))
+	_set_stat(grid, "Armor", GameText.text("field.report.armor", "Armour gained", {}), str(armor))
+	_set_stat(grid, "Peak", GameText.text("field.report.peak", "Peak enemies", {}), str(int(stats.get("peak_alive", 0))))
 
 
 static func _set_stat(grid: GridContainer, key: String, caption: String, value: String) -> void:

@@ -40,7 +40,7 @@ func _ready() -> void:
 	$Dial/Column/Opacity/Less.pressed.connect(_adjust.bind(0.0, -0.05))
 	$Dial/Column/Opacity/More.pressed.connect(_adjust.bind(0.0, 0.05))
 	resized.connect(_arrange, CONNECT_DEFERRED)
-	i18n.language_changed.connect(_translate)
+	GameText.language_changed.connect(_translate)
 	get_parent().visibility_changed.connect(_check_parent)
 	visibility_changed.connect(func() -> void: set_process(is_visible_in_tree()))
 	set_process(false)
@@ -86,12 +86,16 @@ func _arrange() -> void:
 		return
 	_dragging = -1
 	_safe = _pad._compute_safe_insets()
+	_grip.panel_sizes = _pad._grip.panel_sizes.duplicate()
 	_grip.configure(size, _safe, _draft)
 	_portrait = _pad.is_portrait()
 	var area: Rect2 = _grip.safe
 	_header.position = area.position + Vector2(24, 18)
 	_header.size = Vector2(area.size.x - 48.0, 84.0)
-	_dial.position = area.position + Vector2(24, 132)
+	_dial.position = Vector2(area.get_center().x, area.end.y - 100.0)
+	var zoom := maxf(0.1, (area.size.y - 222.0) / area.size.y)
+	$Faces.scale = Vector2.ONE * zoom
+	$Faces.position = area.get_center() * (1.0 - zoom) + Vector2.DOWN * 4.0
 	_dial.visible = not _portrait
 	$Faces.visible = not _portrait
 	$Header/Trace.visible = not _portrait
@@ -104,18 +108,18 @@ func _arrange() -> void:
 func _translate() -> void:
 	if not is_visible_in_tree() or _pad == null:
 		return
-	$Header/Intro/Title.text = i18n.text("field.grip.layout", "Touch layout", {})
+	$Header/Intro/Title.text = GameText.text("field.grip.layout", "Touch layout", {})
 	if _portrait:
-		$Header/Intro/Help.text = i18n.text("field.grip.turn", "Turn your phone sideways", {})
+		$Header/Intro/Help.text = GameText.text("field.grip.turn", "Turn your phone sideways", {})
 	elif not _settings.can_save:
 		var temporary: String = "Layout saved for this session only."
-		$Header/Intro/Help.text = i18n.text("field.grip.local", temporary, {})
+		$Header/Intro/Help.text = GameText.text("field.grip.local", temporary, {})
 	else:
-		$Header/Intro/Help.text = i18n.text("field.grip.help", "Drag any button to move it.", {})
-	$Header/Trace.text = i18n.text("field.grip.trace", "Show thumbs", {})
-	$Header/Reset.text = i18n.text("field.grip.reset", "Reset", {})
-	$Header/Cancel.text = i18n.text("field.grip.cancel", "Cancel", {})
-	$Header/Apply.text = i18n.text("field.grip.apply", "Apply", {})
+		$Header/Intro/Help.text = GameText.text("field.grip.help", "Drag controls, objective or minimap.", {})
+	$Header/Trace.text = GameText.text("field.grip.trace", "Show thumbs", {})
+	$Header/Reset.text = GameText.text("field.grip.reset", "Reset", {})
+	$Header/Cancel.text = GameText.text("field.grip.cancel", "Cancel", {})
+	$Header/Apply.text = GameText.text("field.grip.apply", "Apply", {})
 	for action: StringName in Grip.SLOTS:
 		_update_face(action)
 	_values()
@@ -124,30 +128,36 @@ func _translate() -> void:
 func _name_for(action: StringName) -> String:
 	match action:
 		Grip.STICK:
-			return i18n.text("field.grip.stick", "Move", {})
-		&"fire":
-			return i18n.text("touch.fire", "Fire", {})
+			return GameText.text("field.grip.stick", "Move", {})
+		&"quest":
+			return GameText.text("field.grip.quest", "Objective", {})
+		&"minimap":
+			return GameText.text("field.grip.minimap", "Minimap", {})
+		&"fire_left", &"fire":
+			if action == &"fire_left":
+				return GameText.text("field.grip.left", "Left fire", {})
+			return GameText.text("field.grip.right", "Right fire", {})
 		&"swap":
-			return i18n.text("touch.swap", "Swap", {})
+			return GameText.text("touch.swap", "Swap", {})
 		&"dodge":
-			return i18n.text("field.dash", "Dash", {})
+			return GameText.text("field.dash", "Dash", {})
 		_:
 			return _pad._button_label(action, _pad._spec(action, true))
 
 
 func _update_face(action: StringName) -> void:
-	if action == Grip.STICK:
+	if not _faces.has(action):
 		return
 	var face: Button = _faces[action]
 	var spec: Array = _pad._spec(action, true)
 	var diameter: float = _grip.radii[action] * 2.0
 	face.setup(
 			spec[2],
-			_name_for(action),
+			GameText.text("touch.fire", "Fire", {}) if action in _pad.TRIGGERS else _name_for(action),
 			diameter,
 			_pad._icon_px(diameter),
 			_pad._font_px(diameter),
-			action == &"fire"
+			action in _pad.TRIGGERS
 	)
 	face.size = Vector2.ONE * diameter
 	face.position = _grip.centers[action] - face.size * 0.5
@@ -160,12 +170,14 @@ func _values() -> void:
 	$Dial/Column/Action.text = _name_for(_selected)
 	var diameter: Label = $Dial/Column/Size/Value
 	var opacity: Label = $Dial/Column/Opacity/Value
-	diameter.text = i18n.text("field.grip.size", "Size {value}%", { "value": scale_pct })
-	opacity.text = i18n.text("field.grip.opacity", "Opacity {value}%", { "value": alpha_pct })
+	diameter.text = GameText.text("field.grip.size", "Size {value}%", { "value": scale_pct })
+	opacity.text = GameText.text("field.grip.opacity", "Opacity {value}%", { "value": alpha_pct })
 	$Dial/Column/Size/Less.disabled = scale_pct <= roundi(100.0 * Grip.MIN_SCALE)
 	$Dial/Column/Size/More.disabled = scale_pct >= roundi(100.0 * Grip.MAX_SCALE)
 	$Dial/Column/Opacity/Less.disabled = alpha_pct <= roundi(100.0 * Grip.MIN_ALPHA)
 	$Dial/Column/Opacity/More.disabled = alpha_pct >= 100
+	_dial.reset_size()
+	_dial.position.x = _grip.safe.get_center().x - _dial.size.x * 0.5
 	queue_redraw()
 
 
@@ -182,7 +194,7 @@ func _edit(point: Vector2, factor: float, alpha: float) -> void:
 	if factor != 0.0 or alpha != 0.0:
 		_update_face(_selected)
 		_values()
-	elif _selected != Grip.STICK:
+	elif _faces.has(_selected):
 		var face: Button = _faces[_selected]
 		face.position = _grip.centers[_selected] - face.size * 0.5
 	queue_redraw()
@@ -221,14 +233,13 @@ func _input(event: InputEvent) -> void:
 
 func _press(id: int, position_on_screen: Vector2, down: bool) -> void:
 	if down and _dragging == -1:
-		var at: Vector2 = get_global_transform_with_canvas().affine_inverse() * position_on_screen
-		for action: StringName in _grip.centers:
-			if at.distance_to(_grip.centers[action]) <= _grip.radii[action]:
-				_selected = action
-				_dragging = id
-				_offset = _grip.centers[action] - at
-				_values()
-				break
+		var at: Vector2 = $Faces.get_global_transform_with_canvas().affine_inverse() * position_on_screen
+		var action := _grip.pick(at, _grip.centers.keys())
+		if action != &"":
+			_selected = action
+			_dragging = id
+			_offset = _grip.centers[action] - at
+			_values()
 	if id == _dragging:
 		if not down:
 			_dragging = -1
@@ -238,7 +249,7 @@ func _press(id: int, position_on_screen: Vector2, down: bool) -> void:
 func _drag(id: int, position_on_screen: Vector2) -> void:
 	if id != _dragging:
 		return
-	var at: Vector2 = get_global_transform_with_canvas().affine_inverse() * position_on_screen
+	var at: Vector2 = $Faces.get_global_transform_with_canvas().affine_inverse() * position_on_screen
 	_edit(at + _offset, 0.0, 0.0)
 	get_viewport().set_input_as_handled()
 
@@ -246,23 +257,31 @@ func _drag(id: int, position_on_screen: Vector2) -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color("081116"))
 	var area: Rect2 = _grip.safe
-	draw_rect(area, Color("101e25"))
 	if _portrait or _pad == null:
 		return
+	draw_set_transform($Faces.position, 0.0, $Faces.scale)
+	draw_rect(area, Color("101e25"))
+	draw_rect(area, Color(COOL, 0.44), false, 2.0)
 	var guide := Color(COOL, 0.09)
-	for x: int in range(1, 16):
-		var line: float = area.position.x + area.size.x * float(x) / 16.0
-		draw_line(Vector2(line, area.position.y + 114), Vector2(line, area.end.y), guide, 1.0)
-	for row: int in range(1, 8):
-		var y: float = lerpf(area.position.y + 114, area.end.y, float(row) / 8.0)
+	for x in range(1, 16):
+		var line := area.position.x + area.size.x * x / 16.0
+		draw_line(Vector2(line, area.position.y), Vector2(line, area.end.y), guide, 1.0)
+	for row in range(1, 8):
+		var y := area.position.y + area.size.y * row / 8.0
 		draw_line(Vector2(area.position.x, y), Vector2(area.end.x, y), guide, 1.0)
-	draw_rect(Rect2(area.position, Vector2(area.size.x, 114.0)), Color("1e313a"))
-	draw_line(
-			area.position + Vector2(0, 114),
-			Vector2(area.end.x, area.position.y + 114),
-			Color(COOL, 0.6),
-			1.5
-	)
+	for panel: StringName in Grip.PANELS:
+		var bounds := _grip.rect(panel)
+		var tint := Color(COOL, _grip.alphas[panel])
+		draw_rect(bounds, Color("183440", tint.a))
+		draw_rect(bounds, tint, false, 2.0)
+		draw_string(get_theme_font("font", "Label"), bounds.position + Vector2(0, bounds.size.y * 0.5 + 9),
+				_name_for(panel), HORIZONTAL_ALIGNMENT_CENTER, bounds.size.x, 26, tint)
+		if panel == _selected:
+			draw_rect(bounds.grow(6), GOLD, false, 3.0)
+	var pause := Vector2(area.end.x - 52, area.position.y + 112)
+	draw_arc(pause, 30, 0, TAU, 48, COOL, 2.0, true)
+	for x in [-6, 6]:
+		draw_line(pause + Vector2(x, -11), pause + Vector2(x, 11), COOL, 5)
 	var focus: Vector2 = size * 0.5
 	draw_arc(focus, size.y * 0.09, 0.0, TAU, 80, Color(COOL, 0.27), 2.0, true)
 	for n: int in 4:
@@ -276,7 +295,8 @@ func _draw() -> void:
 	draw_circle(at, radius * 0.36, Color(COOL, alpha * 0.84))
 	var selected: Vector2 = _grip.centers[_selected]
 	var ring: float = _grip.radii[_selected] + 9.0
-	draw_arc(selected, ring, 0.0, TAU, 72, GOLD, 3.0, true)
+	if _selected not in Grip.PANELS:
+		draw_arc(selected, ring, 0.0, TAU, 72, GOLD, 3.0, true)
 	if _grip.trace:
 		draw_rect(area.grow(-1.0), COOL, false, 2.0)
 		for action: StringName in [Grip.STICK, _selected]:

@@ -33,7 +33,7 @@ var _name_label: Label
 
 func _ready() -> void:
 	_name_label = get_node_or_null(^"Name") as Label
-	i18n.language_changed.connect(_refresh_name)
+	GameText.language_changed.connect(_refresh_name)
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_process(false)

@@ -1,5 +1,15 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/NightPass.tscn" id="rack_glock17"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/Rivet.tscn" id="rack_ak74n"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/LongHaul.tscn" id="rack_mp133"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/SixOClock.tscn" id="rack_revolver"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/Crossing.tscn" id="rack_dbs"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/Arc.tscn" id="rack_plasma"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/FarBeacon.tscn" id="rack_rail"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/Drifter.tscn" id="rack_rocket"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/Semaphore.tscn" id="rack_grenade"]
+[ext_resource type="PackedScene" path="res://effects/grey_drip/PipeLeak.tscn" id="pipe_leak"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/breakage/Concourse.tscn" id="ruin"]
 [ext_resource type="PackedScene" path="res://game/greyline/paving/Breaker.tscn" id="slag"]
 [ext_resource type="PackedScene" path="res://game/greyline/air/Suspension.tscn" id="air_volume"]
@@ -675,6 +685,33 @@ light_energy = 1.26
 [node name="BalconyWash" parent="Belfry/M1Lights" index="2"]
 light_energy = 1.03
 
+[node name="Pickup_glock17" parent="Arsenal" index="0"]
+weapon_scene = ExtResource("rack_glock17")
+
+[node name="Pickup_ak74n" parent="Arsenal" index="2"]
+weapon_scene = ExtResource("rack_ak74n")
+
+[node name="Pickup_mp133" parent="Arsenal" index="3"]
+weapon_scene = ExtResource("rack_mp133")
+
+[node name="Pickup_revolver" parent="Arsenal" index="4"]
+weapon_scene = ExtResource("rack_revolver")
+
+[node name="Pickup_dbs" parent="Arsenal" index="5"]
+weapon_scene = ExtResource("rack_dbs")
+
+[node name="Pickup_plasma" parent="Arsenal" index="6"]
+weapon_scene = ExtResource("rack_plasma")
+
+[node name="Pickup_rail" parent="Arsenal" index="7"]
+weapon_scene = ExtResource("rack_rail")
+
+[node name="Pickup_rocket" parent="Arsenal" index="8"]
+weapon_scene = ExtResource("rack_rocket")
+
+[node name="Pickup_grenade" parent="Arsenal" index="9"]
+weapon_scene = ExtResource("rack_grenade")
+
 [node name="Glow" parent="Arsenal/Pickup_glock17/Pad" index="2"]
 distance_fade_begin = 8.75
 
@@ -776,6 +813,14 @@ entrance_lamps = Array[NodePath]([NodePath("../Generated/Lights/Light_8_5/Chapte
 process_mode = 3
 
 [node name="Ruin" parent="." instance=ExtResource("ruin")]
+
+[node name="NorthFaceLeak" parent="." instance=ExtResource("pipe_leak")]
+outlet = NodePath("../Ruin/NorthFace")
+reflection = Color(0.595, 0.736, 0.817, 1)
+
+[node name="WestArcadeLeak" parent="." instance=ExtResource("pipe_leak")]
+outlet = NodePath("../Ruin/WestArcade")
+reflection = Color(0.595, 0.736, 0.817, 1)
 
 [node name="Spall" type="Node3D" parent="."]
 

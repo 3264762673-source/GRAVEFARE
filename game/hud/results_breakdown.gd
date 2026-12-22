@@ -34,14 +34,14 @@ static func branch_for(results: Dictionary) -> StringName:
 static func advice_text(results: Dictionary) -> String:
 	match branch_for(results):
 		&"kills":
-			return i18n.text("results.advice.kills", "Tip: next run, clear an area when you hear gunfire before moving on.", {})
+			return GameText.text("results.advice.kills", "Tip: next run, clear an area when you hear gunfire before moving on.", {})
 		&"secrets":
-			return i18n.text("results.advice.secrets", "Tip: you missed the secret room. Hug the walls and look for breakable fake walls.", {})
+			return GameText.text("results.advice.secrets", "Tip: you missed the secret room. Hug the walls and look for breakable fake walls.", {})
 		&"treasure":
-			return i18n.text("results.advice.treasure", "Tip: treasure missed. Sweep the corners again once the enemies are down.", {})
+			return GameText.text("results.advice.treasure", "Tip: treasure missed. Sweep the corners again once the enemies are down.", {})
 		&"time":
-			return i18n.text("results.advice.time", "Tip: your route wandered. Head straight for the exit, then double back to collect.", {})
-	return i18n.text("results.advice.clean", "Tip: nearly everything collected on this floor — keep this pace.", {})
+			return GameText.text("results.advice.time", "Tip: your route wandered. Head straight for the exit, then double back to collect.", {})
+	return GameText.text("results.advice.clean", "Tip: nearly everything collected on this floor — keep this pace.", {})
 
 
 func present(results: Dictionary) -> void:
@@ -50,7 +50,7 @@ func present(results: Dictionary) -> void:
 	var treasure := float(results.get("treasure_ratio", 1.0))
 	var collection := (kill + secret + treasure) / 3.0
 	var time_factor := float(results.get("time_factor", 1.0))
-	_weights.text = i18n.text(
+	_weights.text = GameText.text(
 			"results.weights",
 			"Collection {collection}% (weight 75%) · time factor {time}% (weight 25%)",
 			{
@@ -60,7 +60,7 @@ func present(results: Dictionary) -> void:
 	)
 	var total := int(results.get("score", 0))
 	var bonus := int(results.get("time_bonus", 0))
-	_score.text = i18n.text(
+	_score.text = GameText.text(
 			"results.score_split",
 			"Base {base} + time bonus {bonus} = total {total}",
 			{

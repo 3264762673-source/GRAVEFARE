@@ -38,6 +38,7 @@ func _run() -> void:
 			if not game.boot_loading():
 				break
 			await process_frame
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	root.size = Vector2i(844, 390)
 	game.touch.force_visible = true
 	game.touch.safe_insets_override = Vector4(68, 0, 68, 24)
@@ -81,74 +82,99 @@ func _end() -> void:
 	game.open_main_menu()
 	for frame in 8:
 		await process_frame
+	if AudioServer.get_driver_name() == "Dummy" and not OS.get_cmdline_user_args().has("film_audio=on"):
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("DAWN_ROUTE_RESULT")
 
 
 func _order(number: int) -> void:
+	if number == 53:
+		await _last_seat()
+		return
+	for tick in 120:
+		if mission.step == number and film.index == number:
+			break
+		await physics_frame
+	u.check(mission.step == number and film.index == number, "field order %d" % number)
+	visits.append(number)
+	var clock: float = mission.stats.time
+	var opening: float = mission.bridge.progress()
+	var control := true
+	player.set_input_owner(&"script")
+	player.invulnerable = true
+	intent.clear()
+	for tick in 10:
+		await physics_frame
+		if film.active or paused or root.get_camera_3d() != player.camera:
+			control = false
+	u.check(control and game.touch.field_mode and game.touch.visible, "live control %d" % number)
+	u.check(not film.transmission.current_key().is_empty() and mission.stats.time > clock,
+			"radio and gameplay run together %d" % number)
+	if number == 51:
+		u.check(level.get_node("DepartureClock/Windows").multimesh.visible_instance_count > 1,
+				"the register turns on the driver's cue")
+	if number == 52:
+		u.check(mission.bridge.progress() > opening, "bridge moves during the tower call")
+	u.check(completions == 0 and not mission.finished_run, "no credit before the final cut")
+	await _shot("order_%d" % number)
+
+
+func _last_seat() -> void:
 	for frame in 220:
 		if film.active and not film.preparing and film.elapsed > 0.34:
 			break
 		await process_frame
-	u.check(film.active and film.index == number and paused, "order %d blocks play" % number)
+	u.check(film.active and film.index == 53 and paused, "final roll call holds play")
 	if not film.active:
 		return
-	visits.append(number)
-	var clock: float = mission.stats["time"]
+	visits.append(53)
+	var clock: float = mission.stats.time
 	var at: float = mission.cart.progress_m
 	var opening: float = mission.bridge.progress()
-	await u.frames(5)
-	u.check(clock == mission.stats["time"] and at == mission.cart.progress_m
-			and opening == mission.bridge.progress(), "simulation frozen during %d" % number)
-	if number == 51:
-		u.check(level.get_node("DepartureClock/Windows").multimesh.visible_instance_count > 1,
-				"the register turns on the driver's cue")
-	u.check(completions == 0 and not mission.finished_run, "no credit before the final cut")
-	await _shot("order_%d" % number)
-	if number == 53 and not wing:
-		# Follow the next-line control to the reply. The gallery responds
-		# to the actual voice clock while the cart and the hold remain still.
-		var south: MultiMesh = level.get_node("DepartureRoad/Passage/SouthGlass").multimesh
-		var window: ShaderMaterial = level.get_node("DepartureRoad/Passage/SouthGlass").material_override
-		var light: OmniLight3D = level.get_node("DepartureRoad/LastPane")
+	u.check(not game.touch.visible and root.get_camera_3d() != player.camera, "coach owns the view")
+	u.check(completions == 0 and not mission.finished_run, "credit held until the reply")
+	await _shot("order_53")
+	if wing:
+		film.skip()
+	else:
+		# The last seat is a continuous take. Follow the actual clock so a
+		# revised line length cannot cause a false early or late light.
 		var road: Node3D = level.get_node("DepartureRoad")
-		u.check(is_equal_approx(road.answer_seconds, 10.2)
-				and is_equal_approx(road.answer_seconds + road.light_seconds, 10.82),
-				"the reply and the light share the final word")
-		film._advance_line()
-		await u.frames(6)
-		await _shot("knock")
-		film._advance_line()
-		await u.frames(5)
-		u.check(south.visible_instance_count == 23 and is_zero_approx(light.light_energy)
-				and is_zero_approx(float(window.get_shader_parameter(&"answer"))), "vacancy until the reply")
-		var lit_at: float = -1.0
-		var rising: bool = false
-		for tick in 200:
-			if south.visible_instance_count == 24:
+		var south: MultiMesh = road.get_node("Passage/SouthGlass").multimesh
+		var window: ShaderMaterial = road.get_node("Passage/SouthGlass").material_override
+		var light: OmniLight3D = road.get_node("LastPane")
+		var lit_at := -1.0
+		var bright_at := -1.0
+		var rising := false
+		var waiting := true
+		var response := false
+		for tick in 2400:
+			await process_frame
+			if not film.active:
+				break
+			var amount: float = window.get_shader_parameter(&"answer")
+			if film.elapsed < road.answer_seconds:
+				waiting = waiting and south.visible_instance_count == 23
+				waiting = waiting and is_zero_approx(light.light_energy) and is_zero_approx(amount)
+			elif south.visible_instance_count == 24:
 				if lit_at < 0.0:
 					lit_at = film.elapsed
-				var amount: float = window.get_shader_parameter(&"answer")
+					response = film._beat != null and film._beat.id == "fortyeight"
 				if amount > 0.0 and amount < 1.0:
 					rising = rising or is_equal_approx(amount * 1.5, light.light_energy)
-				elif is_equal_approx(amount, 1.0):
-					break
-			await physics_frame
-		u.check(lit_at >= 10.19 and lit_at < 10.45 and rising, "pane and spill rise together")
-		u.check(south.visible_instance_count == 24 and completions == 0 and film.elapsed >= 10.81
-				and film.elapsed < 11.08 and is_equal_approx(light.light_energy, 1.5), "charged during the reply")
-		u.data["pane_light"] = [lit_at, film.elapsed]
-		await _shot("present")
-		film._advance_line()
-		await u.frames(16)
-		await _shot("spring")
-		u.check(clock == mission.stats["time"] and at == mission.cart.progress_m, "final gallery only")
-	film.skip()
+				if is_equal_approx(amount, 1.0) and bright_at < 0.0:
+					bright_at = film.elapsed
+					u.check(completions == 0 and is_equal_approx(light.light_energy, 1.5), "reply before report")
+					await _shot("present")
+		u.check(waiting and response and rising, "last pane and light rise on the reply")
+		u.check(absf(lit_at - road.answer_seconds) < .1
+				and absf(bright_at - road.answer_seconds - road.light_seconds) < .1, "pane timing")
+		u.data["pane_light"] = [lit_at, bright_at]
 	await u.frames(5)
-	if number < 53:
-		u.check(not film.active and not paused and game.touch.field_mode, "skip returns to field")
-		player.set_input_owner(&"script")
-		player.invulnerable = true
-		intent.clear()
+	u.check(clock == mission.stats.time and at == mission.cart.progress_m
+			and opening == mission.bridge.progress(), "simulation held through final handoff")
+	u.check(not film.active and root.get_camera_3d() == player.camera, "last seat releases its camera")
 
 
 func _cross() -> void:

@@ -52,6 +52,14 @@ const VIEWS := {
 }
 
 
+func _views_to_capture() -> Dictionary:
+	return VIEWS
+
+
+func _result_marker() -> String:
+	return "DERELICT_RESULT"
+
+
 func _run() -> void:
 	u = Util.new(self)
 	await u.enter_main(false)
@@ -72,7 +80,8 @@ func _run() -> void:
 	u.data["viewport"] = str(root.size)
 	await load("res://tests/seven/night_ticket.gd").open(game)
 	var chapters := _arg("chapters", "12345")
-	for chapter: int in VIEWS:
+	var views := _views_to_capture()
+	for chapter: int in views:
 		if not str(chapter) in chapters:
 			continue
 		await game.start_induction(chapter)
@@ -95,6 +104,14 @@ func _run() -> void:
 		player.set_physics_process(false)
 		mission = level.get_node("Mission")
 		mission.set_physics_process(false)
+		# Loading advances by rendered frames. A fixed number of physics
+		# ticks can leave part of the station hidden on the first approach.
+		var stage := level.get_node("LoadStager")
+		for draw in 240:
+			if stage.call(&"is_done"):
+				break
+			await process_frame
+		u.check(stage.call(&"is_done"), "fully staged chapter %d" % chapter)
 		u.check(game.graphics.tier == requested, "capture tier %d" % chapter)
 		var ruin := level.get_node("Ruin") as Node3D
 		_check_scenery(ruin, chapter)
@@ -103,8 +120,8 @@ func _run() -> void:
 		if chapter in [3, 5]:
 			_check_rail(ruin, chapter)
 		await _record("%d_entry" % chapter)
-		for view: String in VIEWS[chapter]:
-			var pose: Array = VIEWS[chapter][view]
+		for view: String in views[chapter]:
+			var pose: Array = views[chapter][view]
 			player.global_position = pose[0]
 			player.rotation.y = pose[1]
 			player.pitch = pose[2]
@@ -118,10 +135,18 @@ func _run() -> void:
 			u.check(scatter.is_visible_in_tree() == (tier != &"low"), "loose debris %d %s" % [chapter, tier])
 			u.check(ruin.is_visible_in_tree(), "structural damage %d %s" % [chapter, tier])
 		game.graphics.apply(saved)
+		# A fixed-step survey can finish before Dummy consumes the radio
+		# onset. Explicitly end the call while the source is still in the
+		# tree and let the mixer retire it before the return to the menu.
+		if DisplayServer.get_name() == "headless" and AudioServer.get_driver_name() == "Dummy":
+			level.get_node("Orders/HudLayer/Transmission").call(&"clear_call")
+			await preload("res://tests/induction/film_audio.gd").release_mix(self)
 		game.open_main_menu()
 		await u.frames(6)
+	if AudioServer.get_driver_name() == "Dummy":
+		game.queue_free()
 	await preload("res://tests/induction/film_audio.gd").release_mix(self)
-	u.finish("DERELICT_RESULT")
+	u.finish(_result_marker())
 
 
 func _check_scenery(ruin: Node3D, chapter: int) -> void:
@@ -194,6 +219,25 @@ func _check_rail(ruin: Node3D, chapter: int) -> void:
 	u.data["rail_samples_%d" % chapter] = samples + 1
 
 
+func _check_footing(tag: String) -> void:
+	# A stationary camera may be inside a wall even if the image looks
+	# plausible. Test the real player's capsule against the static map.
+	# Allow 8 cm above a slope or stair tread for the frozen pose.
+	var space := player.get_world_3d().direct_space_state
+	var body: CollisionShape3D = player.get_node("Collision")
+	var probe := PhysicsShapeQueryParameters3D.new()
+	probe.shape = body.shape
+	probe.transform = body.global_transform.translated(Vector3.UP * .08)
+	probe.collision_mask = 1
+	probe.exclude = [player.get_rid()]
+	var feet: Vector3 = player.global_position
+	var ray := PhysicsRayQueryParameters3D.create(
+			feet + Vector3.UP * .4, feet + Vector3.DOWN * .16, 1, probe.exclude)
+	var floor_hit := space.intersect_ray(ray)
+	u.check(not floor_hit.is_empty() and absf(feet.y - floor_hit.position.y) < .085
+			and space.intersect_shape(probe, 1).is_empty(), "standing room " + tag)
+
+
 func _record(tag: String) -> void:
 	var pose: Transform3D = player.global_transform
 	var pitch: float = player.pitch
@@ -201,6 +245,8 @@ func _record(tag: String) -> void:
 	u.check(root.get_camera_3d() == player.camera, "gameplay camera " + tag)
 	u.check(pose.is_equal_approx(player.global_transform) and is_equal_approx(pitch, player.pitch),
 			"stationary view " + tag)
+	if not tag.ends_with("_entry"):
+		_check_footing(tag)
 	if DisplayServer.get_name() == "headless":
 		return
 	await RenderingServer.frame_post_draw

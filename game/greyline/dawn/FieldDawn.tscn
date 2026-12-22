@@ -1,5 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/Switchgear.tscn" id="rack_chaingun"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/Crossing.tscn" id="rack_dbs"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/Drifter.tscn" id="rack_rocket"]
+[ext_resource type="PackedScene" path="res://effects/grey_drip/PipeLeak.tscn" id="pipe_leak"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/rigging/Descent.tres" id="bay_Descent"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/rigging/Caisson.tres" id="bay_Caisson"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/rigging/Coffer.tres" id="bay_Coffer"]
 [ext_resource type="Material" path="res://assets/client/greyline/breakage/Limewash.tres" id="limewash"]
 [ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="mill_scale"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/breakage/Viaduct.tscn" id="ruin"]
@@ -276,6 +283,18 @@ material_override = SubResource("PressedSteel")
 [node name="GateTower_6" parent="Generated/Navigation/Geometry/Walls" index="12"]
 material_override = SubResource("PressedSteel")
 
+[node name="OverlookBlock" parent="Generated/Navigation/Geometry/Overlook" index="0"]
+material_override = ExtResource("bay_Caisson")
+
+[node name="LandingBlock" parent="Generated/Navigation/Geometry/Overlook" index="4"]
+material_override = ExtResource("bay_Caisson")
+
+[node name="WingRampRail" parent="Generated/Navigation/Geometry/Overlook" index="24"]
+material_override = ExtResource("bay_Coffer")
+
+[node name="YardRampRailW" parent="Generated/Navigation/Geometry/Overlook" index="25"]
+material_override = ExtResource("bay_Coffer")
+
 [node name="OverlookTop" parent="Generated/Navigation/Geometry/Overlook" index="1"]
 material_override = ExtResource("51_sky")
 
@@ -286,10 +305,10 @@ material_override = ExtResource("51_sky")
 material_override = ExtResource("51_sky")
 
 [node name="YardRamp" parent="Generated/Navigation/Geometry/Overlook" index="22"]
-material_override = ExtResource("51_sky")
+material_override = ExtResource("bay_Descent")
 
 [node name="WingRamp" parent="Generated/Navigation/Geometry/Overlook" index="23"]
-material_override = ExtResource("51_sky")
+material_override = ExtResource("bay_Descent")
 
 [node name="WingBlock" parent="Generated/Navigation/Geometry/Overlook" index="2"]
 material_override = ExtResource("limewash")
@@ -735,6 +754,15 @@ position = Vector3(-230, -90, 210)
 
 [node name="Orders" parent="." instance=ExtResource("3_orders")]
 
+[node name="Pickup_chaingun" parent="Pickups" index="10"]
+weapon_scene = ExtResource("rack_chaingun")
+
+[node name="Pickup_dbs" parent="Pickups" index="11"]
+weapon_scene = ExtResource("rack_dbs")
+
+[node name="Pickup_rocket" parent="Pickups" index="12"]
+weapon_scene = ExtResource("rack_rocket")
+
 [node name="FieldHit" parent="." instance=ExtResource("4_hit")]
 
 [node name="FieldWarning" parent="." instance=ExtResource("10_warning")]
@@ -752,6 +780,14 @@ enemy_root = NodePath("../Encounters")
 [node name="FieldScore" parent="." instance=ExtResource("8_score")]
 
 [node name="Ruin" parent="." instance=ExtResource("ruin")]
+
+[node name="WestRisersLeak" parent="." instance=ExtResource("pipe_leak")]
+outlet = NodePath("../Ruin/WestRisers")
+reflection = Color(0.841, 0.726, 0.598, 1)
+
+[node name="EastRisersLeak" parent="." instance=ExtResource("pipe_leak")]
+outlet = NodePath("../Ruin/EastRisers")
+reflection = Color(0.841, 0.726, 0.598, 1)
 
 [node name="Spall" type="Node3D" parent="."]
 

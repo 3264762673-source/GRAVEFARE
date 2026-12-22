@@ -1,5 +1,13 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/Switchgear.tscn" id="rack_chaingun"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/Crossing.tscn" id="rack_dbs"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/Drifter.tscn" id="rack_rocket"]
+[ext_resource type="PackedScene" path="res://effects/grey_drip/PipeLeak.tscn" id="pipe_leak"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/rigging/Apron.tres" id="bay_Apron"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/rigging/Floor.tres" id="bay_Floor"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/rigging/Caisson.tres" id="bay_Caisson"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/rigging/Coffer.tres" id="bay_Coffer"]
 [ext_resource type="Material" path="res://assets/client/greyline/breakage/Limewash.tres" id="limewash"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/breakage/Dispatch.tscn" id="ruin"]
 [ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="mill_scale"]
@@ -308,6 +316,33 @@ mesh = ExtResource("59_crate130")
 [node name="Crate_4" parent="Generated/Navigation/Geometry/Shed" index="21"]
 material_override = ExtResource("56_crate")
 mesh = ExtResource("58_crate100")
+
+[node name="HighDeck" parent="Generated/Navigation/Geometry/Platforms" index="0"]
+material_override = ExtResource("bay_Caisson")
+
+[node name="HighDeckTop" parent="Generated/Navigation/Geometry/Platforms" index="1"]
+material_override = ExtResource("bay_Floor")
+
+[node name="HighRamp" parent="Generated/Navigation/Geometry/Platforms" index="2"]
+material_override = ExtResource("bay_Apron")
+
+[node name="HighRailW" parent="Generated/Navigation/Geometry/Platforms" index="3"]
+material_override = ExtResource("bay_Coffer")
+
+[node name="HighRailN" parent="Generated/Navigation/Geometry/Platforms" index="4"]
+material_override = ExtResource("bay_Coffer")
+
+[node name="Dock" parent="Generated/Navigation/Geometry/Platforms" index="8"]
+material_override = ExtResource("bay_Caisson")
+
+[node name="DockTop" parent="Generated/Navigation/Geometry/Platforms" index="9"]
+material_override = ExtResource("bay_Floor")
+
+[node name="DockRamp" parent="Generated/Navigation/Geometry/Platforms" index="10"]
+material_override = ExtResource("bay_Apron")
+
+[node name="DockBumper" parent="Generated/Navigation/Geometry/Platforms" index="11"]
+material_override = ExtResource("bay_Coffer")
 
 [node name="HighSand" parent="Generated/Navigation/Geometry/Platforms" index="7"]
 material_override = ExtResource("61_sack")
@@ -1034,6 +1069,15 @@ scene_paths = PackedStringArray("res://game/induction/creatures/FieldXeno.tscn",
 [node name="Orders" parent="." instance=ExtResource("3_orders")]
 script = ExtResource("field_mail")
 
+[node name="Pickup_chaingun" parent="Pickups" index="10"]
+weapon_scene = ExtResource("rack_chaingun")
+
+[node name="Pickup_dbs" parent="Pickups" index="11"]
+weapon_scene = ExtResource("rack_dbs")
+
+[node name="Pickup_rocket" parent="Pickups" index="12"]
+weapon_scene = ExtResource("rack_rocket")
+
 [node name="FieldHit" parent="." instance=ExtResource("4_hit")]
 
 [node name="FieldWarning" parent="." instance=ExtResource("9_warning")]
@@ -1049,6 +1093,17 @@ enemy_root = NodePath("../Encounters")
 enemy_root = NodePath("../Encounters")
 
 [node name="Ruin" parent="." instance=ExtResource("ruin")]
+
+[node name="EastMainLeak" parent="." instance=ExtResource("pipe_leak")]
+outlet = NodePath("../Ruin/EastMain")
+reflection = Color(0.526, 0.712, 0.854, 1)
+
+[node name="ClippedFlangeLeak" parent="." instance=ExtResource("pipe_leak")]
+outlet = NodePath("../Ruin/ClippedFlange")
+reflection = Color(0.526, 0.712, 0.854, 1)
+
+[node name="ShedLeak" parent="." instance=ExtResource("pipe_leak")]
+outlet = NodePath("../Ruin/ShearedDrain")
 
 [node name="Spall" type="Node3D" parent="."]
 

@@ -1054,6 +1054,78 @@ REQUIRED += (
     "ui/ui_style.gd",
 )
 
+# Static damage, elevated works and water from the five live Field scenes.
+# Pin names here so a missing mesh on another workstation fails the audit.
+REQUIRED += tuple(
+    f"assets/client/greyline/breakage/{name}"
+    for name in (
+        "Boiler.tscn", "BoilerMarks.tres", "Burst.tres", "Concourse.tscn", "ConcourseMarks.tres",
+        "Dispatch.tscn", "DispatchMarks.tres", "Extractor.tres", "Flue.tres", "Gallery.tres",
+        "Grille.tres", "Leads.tres", "Limewash.tres", "Monitor.tres", "Offcuts.tres",
+        "Records.tscn", "RecordsMarks.tres", "Rim.tres", "Runner.tres", "Scale.res", "Scars.tres",
+        "ServiceFloor.tres", "ShortFile.tres", "Shutter.tres", "Skid.tres", "Spall.tres",
+        "Spill.tres", "Stack.tres", "Trays.tres", "Viaduct.tscn", "ViaductMarks.tres",
+        "Weather.tres", "age.gdshaderinc", "flue.gdshader", "limewash.gdshader", "runner.gdshader",
+        "scars.gdshader", "wreckage.gdshader",
+    )
+)
+REQUIRED += tuple(
+    f"assets/client/greyline/rigging/{name}"
+    for name in (
+        "Apron.tres", "BrakeCheek.tres", "Caisson.tres", "Coffer.tres", "CrabBridge.tres",
+        "Descent.tres", "DockCheek.tres", "Floor.tres", "Headshunt.tres", "Hoist.tres",
+        "LandingWall.tres", "MailDock.tres", "ReturnWell.tres", "Runway.tres", "ServiceCheek.tres",
+        "Siding.tres", "Tanker.tres", "TowerCheek.tres", "TransferBay.tscn", "Underpass.tscn",
+        "Waterline.tres", "quay.gdshader", "tread.gdshader", "waterline.gdshader",
+    )
+)
+REQUIRED += (
+    "effects/grey_drip/PipeLeak.tscn",
+    "effects/grey_drip/pipe_leak.gd",
+    "effects/grey_drip/seep.gdshader",
+    "game/greyline/air/Suspension.tscn",
+    "game/greyline/air/suspension.gdshader",
+    "game/greyline/paving/Breaker.tres",
+    "game/greyline/paving/Breaker.tscn",
+    "game/greyline/paving/breaker.gdshader",
+    "game/greyline/paving/scale.gdshaderinc",
+)
+
+REQUIRED += (
+    "game/induction/filigree/engraver.gd",
+    "game/induction/filigree/lockwork.gd",
+    "game/induction/optic/StarDial.tscn",
+    "game/induction/optic/StarDial.gd",
+    "game/induction/optic/StarDial.gdshader",
+    "assets/models/FieldAstral/Orrery.obj",
+    "assets/models/FieldAstral/Sapphire.obj",
+)
+# The gauntlet selects an assembly by ID. Check each part, including the
+# two separate shells and the lighter, single-surface models on the pads.
+ARMORY = {
+    "Arc": "House GlowSpine Magazine Slide Rack",
+    "Crossing": "House Breech Slide ShellLeft ShellRight Rack",
+    "Drifter": "House Magazine Slide Rack",
+    "FarBeacon": "Reliquary Magazine Rack",
+    "Firebox": "House Barrels HeatStrip Magazine",
+    "LastLight": "House ChargingHandle HeatStrip Magazine Wing",
+    "LongHaul": "House Pump Rack",
+    "NightPass": "House Magazine Slide Rack",
+    "Rivet": "House ChargingHandle Magazine Rack",
+    "Semaphore": "House Cylinder Yoke Slide Rack",
+    "SixOClock": "House Cylinder Yoke Slide Rack",
+    "Switchgear": "House Barrels HeatStrip Magazine Rack",
+}
+REQUIRED += tuple(
+    f"assets/client/greyline/armory/{name}"
+    for name in (
+        "Badges.res", "Carriage.tres", "Display.tres", "carriage.gdshader", "patina.gdshaderinc",
+        *(f"{gun}.tscn" for gun in ARMORY if gun != "FarBeacon"),
+        *(f"Rack/{gun}.tscn" for gun, parts in ARMORY.items() if "Rack" in parts.split()),
+        *(f"{gun}/{piece}.tres" for gun, parts in ARMORY.items() for piece in parts.split()),
+    )
+)
+
 # tools/optimize_export_fonts.py rewrites the Web copy's TTF references before
 # import. Require the converted names even if a stale TTF survives in that PCK.
 WEB_REQUIRED = tuple(

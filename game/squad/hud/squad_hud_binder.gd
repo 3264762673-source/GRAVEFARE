@@ -134,8 +134,8 @@ func _fill(entry: Dictionary) -> void:
 	if run_state != null and is_instance_valid(run_state):
 		var seconds: int = int(float(run_state.get(&"elapsed")))
 		timer = "%02d:%02d" % [seconds / 60, seconds % 60]
-		threat = i18n.text("squad.hud.threat", "Threat: {tier}", {"tier": threat_name(int(run_state.call(&"threat_tier")))})
-		coins = i18n.text("squad.hud.coins", "Data coins {coins} · Lv {level}", {"coins": int(run_state.get(&"coins")), "level": int(run_state.get(&"level"))})
+		threat = GameText.text("squad.hud.threat", "Threat: {tier}", {"tier": threat_name(int(run_state.call(&"threat_tier")))})
+		coins = GameText.text("squad.hud.coins", "Data coins {coins} · Lv {level}", {"coins": int(run_state.get(&"coins")), "level": int(run_state.get(&"level"))})
 
 	texts[&"timer"] = timer
 	texts[&"threat"] = threat
@@ -144,7 +144,7 @@ func _fill(entry: Dictionary) -> void:
 	_set_label(nodes, &"timer", timer)
 	_set_label(nodes, &"threat", threat)
 	_set_label(nodes, &"objective", texts[&"objective"])
-	_set_label(nodes, &"objective_title", i18n.text("squad.hud.objective_title", "Objective", {}))
+	_set_label(nodes, &"objective_title", GameText.text("squad.hud.objective_title", "Objective", {}))
 	_set_label(nodes, &"resources", "%s\n%s" % [coins, upgrades_text()])
 	_set_label(nodes, &"currency", coins)
 	texts[&"resources"] = "%s\n%s" % [coins, upgrades_text()]
@@ -170,12 +170,12 @@ func _fill_art(nodes: Dictionary) -> void:
 				PackedStringArray([threat_name(0), threat_name(1), threat_name(2), threat_name(3)]))
 			# D36-READ: 「威胁」 caption so the tiers are not mistaken for the chosen difficulty.
 			if gauge.has_method(&"set_caption"):
-				gauge.call(&"set_caption", i18n.text("squad.hud.threat_label", "Threat↑", {}))
+				gauge.call(&"set_caption", GameText.text("squad.hud.threat_label", "Threat↑", {}))
 		_set_label(nodes, &"run_difficulty", difficulty_text(StringName(str(run_state.get(&"difficulty")))))
 		_set_label(nodes, &"res_coins", str(int(run_state.get(&"coins"))))
-		_set_label(nodes, &"res_level", i18n.text("squad.hud.level_chip", "Lv {level}", {"level": int(run_state.get(&"level"))}))
+		_set_label(nodes, &"res_level", GameText.text("squad.hud.level_chip", "Lv {level}", {"level": int(run_state.get(&"level"))}))
 		_set_label(nodes, &"res_upgrades", str(upgrade_count()))
-	_set_label(nodes, &"run_tag", i18n.text("squad.hud.run_tag", "RUN", {}))
+	_set_label(nodes, &"run_tag", GameText.text("squad.hud.run_tag", "RUN", {}))
 	_set_label(nodes, &"objective_main", objective.text())
 	var total: int = SquadObjectiveState.PANEL_STEPS.size()
 	var done: int = 0
@@ -195,7 +195,7 @@ func _fill_party(nodes: Dictionary) -> void:
 	for i in 3:
 		var hero: Node3D = heroes[i] if i < heroes.size() and is_instance_valid(heroes[i]) else null
 		_set_label(nodes, StringName("party_name_%d" % i), _hero_name_state(hero))
-		_set_label(nodes, StringName("party_bot_%d" % i), i18n.text("squad.hud.bot_mark", "[AI] ", {}) if hero != null and bool(hero.get(&"is_bot")) else "")
+		_set_label(nodes, StringName("party_bot_%d" % i), GameText.text("squad.hud.bot_mark", "[AI] ", {}) if hero != null and bool(hero.get(&"is_bot")) else "")
 		_set_value(nodes, StringName("party_hp_%d" % i), _health_pct(hero))
 		_set_value(nodes, StringName("party_shield_%d" % i), _shield_pct(hero))
 		# SQ-HUD2: party badge (optional field): AI teammates and, on mobile, the player's own row.
@@ -264,7 +264,7 @@ func _shield_pct(hero: Node) -> float:
 func _hero_line(hero: Node) -> String:
 	if hero == null or not is_instance_valid(hero):
 		return ""
-	var mark: String = i18n.text("squad.hud.bot_mark", "[AI] ", {}) if bool(hero.get(&"is_bot")) else ""
+	var mark: String = GameText.text("squad.hud.bot_mark", "[AI] ", {}) if bool(hero.get(&"is_bot")) else ""
 	return "%s%s" % [mark, _hero_name_state(hero)]
 
 
@@ -276,9 +276,9 @@ func _hero_name_state(hero: Node) -> String:
 	var name_text: String = String(data.call(&"display_text")) if data != null else String(hero.get(&"hero_id"))
 	var state: String = "%d%%" % int(round(_health_pct(hero)))
 	if bool(hero.call(&"is_downed")):
-		state = i18n.text("squad.hud.downed", "Down {seconds}s", {"seconds": int(ceil(float(hero.get(&"downed_left"))))})
+		state = GameText.text("squad.hud.downed", "Down {seconds}s", {"seconds": int(ceil(float(hero.get(&"downed_left"))))})
 	elif not bool(hero.call(&"is_alive")):
-		state = i18n.text("squad.hud.dead", "Dead", {})
+		state = GameText.text("squad.hud.dead", "Dead", {})
 	return "%s  %s" % [name_text, state]
 
 
@@ -306,7 +306,7 @@ func slot_text(index: int, id: StringName) -> String:
 
 ## Upgrade count summary ("强化 N"), from the run state's upgrade stacks.
 func upgrades_text() -> String:
-	return i18n.text("squad.hud.upgrades", "Upgrades {count}", {"count": upgrade_count()})
+	return GameText.text("squad.hud.upgrades", "Upgrades {count}", {"count": upgrade_count()})
 
 
 ## Total upgrade stacks of the run.
@@ -322,23 +322,23 @@ func upgrade_count() -> int:
 static func threat_name(tier: int) -> String:
 	match tier:
 		1:
-			return i18n.text("squad.threat.hard", "Hard", {})
+			return GameText.text("squad.threat.hard", "Hard", {})
 		2:
-			return i18n.text("squad.threat.nightmare", "Nightmare", {})
+			return GameText.text("squad.threat.nightmare", "Nightmare", {})
 		3:
-			return i18n.text("squad.threat.chaos", "Runaway", {})
-	return i18n.text("squad.threat.normal", "Normal", {})
+			return GameText.text("squad.threat.chaos", "Runaway", {})
+	return GameText.text("squad.threat.normal", "Normal", {})
 
 
 ## D36-READ: the run difficulty picked on the hero select screen (same names as there).
 static func difficulty_text(id: StringName) -> String:
-	var name: String = i18n.text("squad.difficulty.standard", "Standard", {})
+	var name: String = GameText.text("squad.difficulty.standard", "Standard", {})
 	match id:
 		&"casual":
-			name = i18n.text("squad.difficulty.casual", "Casual", {})
+			name = GameText.text("squad.difficulty.casual", "Casual", {})
 		&"hardcore":
-			name = i18n.text("squad.difficulty.hardcore", "Hardcore", {})
-	return i18n.text("squad.hud.run_difficulty", "Difficulty {name}", {"name": name})
+			name = GameText.text("squad.difficulty.hardcore", "Hardcore", {})
+	return GameText.text("squad.hud.run_difficulty", "Difficulty {name}", {"name": name})
 
 
 func objective_text() -> String:
@@ -364,7 +364,7 @@ func party_text() -> String:
 func status_text() -> String:
 	if player == null or not is_instance_valid(player):
 		return ""
-	return i18n.text("squad.hud.status", "HP {hp}/{max}  Shield {shield}  Burst {burst}%", {
+	return GameText.text("squad.hud.status", "HP {hp}/{max}  Shield {shield}  Burst {burst}%", {
 		"hp": int(float(player.get(&"health"))), "max": int(float(player.call(&"max_health"))),
 		"shield": int(float(player.get(&"shield"))), "burst": int(float(player.call(&"burst_value")))})
 
@@ -384,7 +384,7 @@ func skills_text() -> String:
 static func skill_key(slot: StringName) -> String:
 	match slot:
 		&"secondary":
-			return i18n.text("squad.key.secondary", "RMB", {})
+			return GameText.text("squad.key.secondary", "RMB", {})
 		&"mobility":
 			return "Shift"
 		&"utility":

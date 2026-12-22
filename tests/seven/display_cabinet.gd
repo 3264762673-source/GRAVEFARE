@@ -146,7 +146,10 @@ func _aisle(station: int) -> void:
 			picked = picked and batch.visible == (tier == &"low")
 		u.check(picked and not fittings.batches.is_empty(), "M%d tier %s" % [station, tier])
 	var counts: Array[int] = [13, 6, 9, 4, 9]
-	u.check(fittings.batches.size() == counts[station - 1], "M%d display groups" % station)
+	var baked: Array[int] = [9, 0, 3, 0, 3]
+	u.check(fittings.baked_displays == baked[station - 1], "M%d single-surface exhibits" % station)
+	u.check(fittings.batches.size() + fittings.baked_displays == counts[station - 1], "M%d display groups" % station)
+	_visits[station]["baked"] = fittings.baked_displays
 	player.camera.make_current()
 	game._set_gameplay_hud_visible(true)
 	rig.queue_free()

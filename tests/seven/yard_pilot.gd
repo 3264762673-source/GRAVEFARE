@@ -28,6 +28,8 @@ func _run() -> void:
 				break
 			await process_frame
 		u.check(not game.boot_loading(), "menu ready")
+	# Exercise the full phone frame on a desktop host, including the edges.
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	root.size = Vector2i(_arg("width", "844").to_int(), _arg("height", "390").to_int())
 	var touch: Control = game.touch
 	touch.force_visible = true
@@ -168,5 +170,15 @@ func _defend(enemies: Array[Node3D]) -> void:
 
 
 func _maybe_interact(lever: Node3D) -> void:
-	if lever.enabled and not lever.used:
-		super._maybe_interact(lever)
+	if not lever.enabled or lever.used or intent.melee or intent.dodge:
+		return
+	# The navigation pilot accumulates both turns. Opposite full-rate
+	# requests leave it facing neither the attacker nor the switch.
+	# Give a reachable switch one turn and keep fighting outside reach.
+	var prior_look: Vector2 = intent.look
+	intent.look = Vector2.ZERO
+	super._maybe_interact(lever)
+	if not intent.interact and intent.look.is_zero_approx():
+		intent.look = prior_look
+	else:
+		intent.fire = false

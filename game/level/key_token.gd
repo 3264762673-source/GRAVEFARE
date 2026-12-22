@@ -35,9 +35,9 @@ func aim_point() -> Vector3:
 static func color_label(id: StringName) -> String:
 	match id:
 		&"red":
-			return i18n.text("v2.key.red", "red", {})
+			return GameText.text("v2.key.red", "red", {})
 		&"blue":
-			return i18n.text("v2.key.blue", "blue", {})
+			return GameText.text("v2.key.blue", "blue", {})
 	return String(id)
 
 

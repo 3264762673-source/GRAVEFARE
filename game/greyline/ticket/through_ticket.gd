@@ -34,7 +34,7 @@ func _ready() -> void:
 	proceed.pressed.connect(_retry)
 	leave.pressed.connect(_back)
 	restart.pressed.connect(_select.bind(&"start"))
-	i18n.language_changed.connect(_refresh)
+	GameText.language_changed.connect(_refresh)
 	resized.connect(_layout)
 
 
@@ -178,47 +178,47 @@ func _layout() -> void:
 func _refresh() -> void:
 	if not visible:
 		return
-	layout_direction = LAYOUT_DIRECTION_RTL if i18n.language() == "ar" else LAYOUT_DIRECTION_LTR
+	layout_direction = LAYOUT_DIRECTION_RTL if GameText.language() == "ar" else LAYOUT_DIRECTION_LTR
 	%Route.text = Line.badge(_chapter)
 	if _choosing:
-		%Title.text = i18n.text("ticket.resume.title", "Foundry checkpoint", {})
-		%Detail.text = i18n.text("ticket.resume.location", "Both valves are shut. The train is waiting at the furnace.", {})
-		%State.text = i18n.text("ticket.resume.hint", "Continue at the checkpoint or play the free opening again.", {})
-		proceed.text = i18n.text("ticket.resume.here", "Continue at the furnace", {})
-		restart.text = i18n.text("ticket.resume.again", "Restart this chapter", {})
-		leave.text = i18n.text("ticket.back", "Go back", {})
+		%Title.text = GameText.text("ticket.resume.title", "Foundry checkpoint", {})
+		%Detail.text = GameText.text("ticket.resume.location", "Both valves are shut. The train is waiting at the furnace.", {})
+		%State.text = GameText.text("ticket.resume.hint", "Continue at the checkpoint or play the free opening again.", {})
+		proceed.text = GameText.text("ticket.resume.here", "Continue at the furnace", {})
+		restart.text = GameText.text("ticket.resume.again", "Restart this chapter", {})
+		leave.text = GameText.text("ticket.back", "Go back", {})
 		_lock(_guard > 0.0)
 		return
-	%Title.text = i18n.text("ticket.title", "Through ticket", {})
+	%Title.text = GameText.text("ticket.title", "Through ticket", {})
 	(
 			%Detail.text
-	) = i18n.text(
+	) = GameText.text(
 			"ticket.detail",
 			"The free ride ends at the furnace. Unlock the rest of Foundry and chapters 3–5.",
 			{}
 	)
-	%State.text = i18n.text("ticket.waiting", "Checking access with GameWave…", {})
+	%State.text = GameText.text("ticket.waiting", "Checking access with GameWave…", {})
 	if not waiting:
 		if policy.rehearsal():
-			%State.text = i18n.text("ticket.preview", "Offline preview. No charge.", {})
+			%State.text = GameText.text("ticket.preview", "Offline preview. No charge.", {})
 		elif _tried:
 			(
 					%State.text
-			) = i18n.text(
+			) = GameText.text(
 					"ticket.closed",
 					"Unlock the game in GameWave, then check access here.",
 					{}
 			)
 	if _chapter == 2 and not waiting:
-		%State.text += " " + i18n.text("ticket.held", "Both valves will stay closed.", {})
-	proceed.text = i18n.text("ticket.check", "Check access", {})
+		%State.text += " " + GameText.text("ticket.held", "Both valves will stay closed.", {})
+	proceed.text = GameText.text("ticket.check", "Check access", {})
 	if policy.rehearsal():
-		proceed.text = i18n.text("ticket.demo", "Continue preview", {})
+		proceed.text = GameText.text("ticket.demo", "Continue preview", {})
 	(
 			leave.text
 	) = (
-			i18n.text("ticket.menu", "Return to menu", {}) if _chapter == 2
-			else i18n.text("ticket.back", "Go back", {})
+			GameText.text("ticket.menu", "Return to menu", {}) if _chapter == 2
+			else GameText.text("ticket.back", "Go back", {})
 	)
 	_lock(waiting or _guard > 0.0)
 

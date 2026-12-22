@@ -24,6 +24,7 @@ var _presets: int = 0
 
 
 func _initialize() -> void:
+	_check_edges()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 1082
 	for size: Vector2 in SIZES:
@@ -59,6 +60,25 @@ func _initialize() -> void:
 	quit(0 if _failures == 0 else 1)
 
 
+func _check_edges() -> void:
+	var grip := Grip.new()
+	grip.configure(Vector2(1280, 720), Vector4.ZERO, {})
+	var side := grip.centers[&"fire_left"]
+	var pair := [&"fire_left", &"fire"]
+	_expect(grip.pick(side + Vector2(51, 51), pair) == &"", "square corner is not fire")
+	_expect(grip.pick(side + Vector2(70, 0), pair) == &"fire_left", "exact rim")
+	_expect(grip.pick(side + Vector2(71, 0), pair) == &"", "outside rim")
+	var diagonal := side + Vector2(101, 101)
+	_expect(grip._fits(&"fire", diagonal, 72.0), "overlapping boxes with clear circles")
+	var edge := side + Vector2(130, 0)
+	_expect(grip._fits(&"fire", edge, 72.0), "ten units of overlap")
+	_expect(not grip._fits(&"fire", edge - Vector2.RIGHT, 72.0), "reject deep overlap")
+	grip.configure_action(&"fire", edge, 1.0, 1.0)
+	_expect(grip.pick(edge - Vector2(62, 0), pair) == &"fire", "nearer trigger owns overlap")
+	var corner := grip.rect(&"quest").end
+	_expect(grip.separation(&"fire", corner + Vector2(42, 56), 72, &"quest") == 0, "round contact at panel corner")
+
+
 func _expect(passed: bool, context: String) -> void:
 	_checks += 1
 	if passed:
@@ -81,18 +101,21 @@ func _check(grip: Grip, view: Vector2, defaults: bool) -> void:
 	for action: StringName in grip.centers:
 		var at: Vector2 = grip.centers[action]
 		var r: float = grip.radii[action]
-		_expect(at.distance_to(pause_marker) >= r + 32.0 + Grip.GAP - 0.01, "pause " + action)
-		_expect(at.distance_to(p) >= r + grip.cancel_radius + Grip.GAP - 0.01, "cancel " + action)
-		_expect(grip.safe.grow(-r).grow(0.01).has_point(at), "cutout " + action)
-		_expect(at.distance_to(view * 0.5) >= r + 0.09 * view.y, "reticle " + action)
+		var box := grip.rect(action)
+		var panel := action in Grip.PANELS
+		var low := box.position if panel else at
+		var high := box.end if panel else at
+		var radius := 0.0 if panel else r
+		_expect(pause_marker.distance_to(pause_marker.clamp(low, high)) >= radius + 32.0 + Grip.GAP - 0.01, "pause " + action)
+		_expect(p.distance_to(p.clamp(low, high)) >= radius + grip.cancel_radius + Grip.GAP - 0.01, "cancel " + action)
+		_expect(grip.safe.grow(0.01).encloses(box), "cutout " + action)
+		var focus := view * 0.5
+		_expect(focus.distance_to(focus.clamp(low, high)) >= radius + 0.09 * view.y - 0.01, "reticle " + action)
 		_expect(grip.alphas[action] >= 0.349 and grip.alphas[action] <= 1.0, "opacity " + action)
-		if defaults:
+		if defaults and not panel:
 			_expect(r >= 48.0, "minimum radius " + action)
 		for other: StringName in grip.centers:
 			if other <= action:
 				continue
-			var min_distance: float = grip.radii[other] + r + Grip.GAP
-			_expect(
-					at.distance_to(grip.centers[other]) >= min_distance - 0.01,
-					"%s vs %s" % [action, other]
-			)
+			var minimum := 0.0 if defaults else -Grip.OVERLAP
+			_expect(grip.separation(action, at, r, other) >= minimum - 0.01, "%s vs %s" % [action, other])

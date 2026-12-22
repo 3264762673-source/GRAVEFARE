@@ -34,7 +34,7 @@ func show_card(new_tier: int, row: V2ArmorTier, delay: float = 0.0) -> void:
 	hide_card()
 	tier = new_tier
 	_badge.set(&"tier", new_tier)
-	_heading.text = i18n.text(
+	_heading.text = GameText.text(
 			"v2.armor.upgrade",
 			"Armour upgrade: Armour Tier {mark} {name}",
 			{ "mark": V2ArmorTiers.mark(new_tier), "name": row.display_name() }

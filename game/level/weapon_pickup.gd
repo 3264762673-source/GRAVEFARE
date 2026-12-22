@@ -58,7 +58,7 @@ func try_collect(player: FpsPlayer) -> bool:
 			shown = hud_script.call(&"field_caption" if player.field_mode else &"weapon_name", data)
 		else:
 			var names: Dictionary = hud_script.get_script_constant_map().get("FULL_NAMES", {})
-			shown = i18n.text("weapon.%s.name" % weapon_id, String(names.get(weapon_id, shown)), {})
+			shown = GameText.text("weapon.%s.name" % weapon_id, String(names.get(weapon_id, shown)), {})
 		GameState.notify(&"weapon.new", "New weapon · {name}", {"name": shown})
 	queue_free()
 	return true

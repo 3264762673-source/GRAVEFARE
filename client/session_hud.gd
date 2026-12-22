@@ -100,7 +100,7 @@ func _ready() -> void:
 	show_sync_health("UNKNOWN", null)
 	show_status("offline", false)
 	parameters.changed.connect(apply_game_config)
-	i18n.language_changed.connect(_refresh_text)
+	GameText.language_changed.connect(_refresh_text)
 	apply_game_config(null)
 
 func apply_game_config(_snapshot: GameConfigSnapshot) -> void:
@@ -123,21 +123,21 @@ func show_failure(code: String, active: bool) -> void:
 
 func show_count(count: int) -> void:
 	_online_count = count
-	_count.text = i18n.text("world.online", "Online in this session: {count}", {"count": count})
+	_count.text = GameText.text("world.online", "Online in this session: {count}", {"count": count})
 
 func show_progress(status: String, visits: int) -> void:
 	_progress_status = status
 	_visits = visits
 	var text: String
 	match status:
-		"offline": text = i18n.text("world.progress.offline", "Offline")
-		"loading": text = i18n.text("world.progress.loading", "Loading")
-		"loaded": text = i18n.text("world.progress.loaded", "Loaded")
-		"saved": text = i18n.text("world.progress.saved", "Saved")
-		"unknown": text = i18n.text("world.progress.unknown", "Save unconfirmed")
-		"local": text = i18n.text("world.progress.local", "Local only")
-		_: text = i18n.text("world.progress.unavailable", "Unavailable")
-	_progress.text = i18n.text("world.progress", "Progress: {status} | Visits: {visits}", {"status": text, "visits": visits})
+		"offline": text = GameText.text("world.progress.offline", "Offline")
+		"loading": text = GameText.text("world.progress.loading", "Loading")
+		"loaded": text = GameText.text("world.progress.loaded", "Loaded")
+		"saved": text = GameText.text("world.progress.saved", "Saved")
+		"unknown": text = GameText.text("world.progress.unknown", "Save unconfirmed")
+		"local": text = GameText.text("world.progress.local", "Local only")
+		_: text = GameText.text("world.progress.unavailable", "Unavailable")
+	_progress.text = GameText.text("world.progress", "Progress: {status} | Visits: {visits}", {"status": text, "visits": visits})
 
 func show_sync_health(state: String, details: SessionSyncHealth) -> void:
 	_sync_state = state
@@ -147,30 +147,30 @@ func show_sync_health(state: String, details: SessionSyncHealth) -> void:
 func _render_health() -> void:
 	var text: String
 	match _sync_state:
-		"HEALTHY": text = i18n.text("world.sync.healthy", "Healthy")
-		"STALLED": text = i18n.text("world.sync.stalled", "Stalled")
-		"PAUSED": text = i18n.text("world.sync.paused", "Paused")
-		"RECOVERING": text = i18n.text("world.sync.recovering", "Recovering")
-		_: text = i18n.text("world.sync.unknown", "Unknown")
+		"HEALTHY": text = GameText.text("world.sync.healthy", "Healthy")
+		"STALLED": text = GameText.text("world.sync.stalled", "Stalled")
+		"PAUSED": text = GameText.text("world.sync.paused", "Paused")
+		"RECOVERING": text = GameText.text("world.sync.recovering", "Recovering")
+		_: text = GameText.text("world.sync.unknown", "Unknown")
 	# Keep diagnostic codes unchanged; only game-authored descriptions are translated.
 	var suffix := " (%s)" % _sync_reason if not _sync_reason.is_empty() else ""
-	_health.text = i18n.text("world.sync", "Sync: {state}{reason}", {"state": text, "reason": suffix})
+	_health.text = GameText.text("world.sync", "Sync: {state}{reason}", {"state": text, "reason": suffix})
 
 func _render_status() -> void:
 	match _status_value:
-		"offline": _status.text = i18n.text("world.status.offline", "Offline")
-		"joining": _status.text = i18n.text("world.status.joining", "Joining...")
-		"ready": _status.text = i18n.text("world.status.ready", "Ready")
-		"leaving": _status.text = i18n.text("world.status.leaving", "Leaving...")
-		"failed": _status.text = i18n.text("world.status.failed", "Connection failed ({code}). Please try again.", {"code": _error_code})
+		"offline": _status.text = GameText.text("world.status.offline", "Offline")
+		"joining": _status.text = GameText.text("world.status.joining", "Joining...")
+		"ready": _status.text = GameText.text("world.status.ready", "Ready")
+		"leaving": _status.text = GameText.text("world.status.leaving", "Leaving...")
+		"failed": _status.text = GameText.text("world.status.failed", "Connection failed ({code}). Please try again.", {"code": _error_code})
 		_: _status.text = _status_value
 
 func _refresh_text() -> void:
-	_join.text = i18n.text("world.join", "Join")
-	_leave.text = i18n.text("world.leave", "Leave")
-	_settings.text = i18n.text("world.settings", "Settings")
+	_join.text = GameText.text("world.join", "Join")
+	_leave.text = GameText.text("world.leave", "Leave")
+	_settings.text = GameText.text("world.settings", "Settings")
 	# Owner-authored titles and player names are content, not translation keys.
-	_title.text = i18n.text("world.title", "Continuous multiplayer session") if _configured_title == "Continuous multiplayer session" else _configured_title
+	_title.text = GameText.text("world.title", "Continuous multiplayer session") if _configured_title == "Continuous multiplayer session" else _configured_title
 	_render_status()
 	show_count(_online_count)
 	show_progress(_progress_status, _visits)
@@ -198,7 +198,7 @@ func _notice(member: SessionMember, action: String) -> void:
 func _render_notices() -> void:
 	var lines: Array[String] = []
 	for notice: Notice in _notices:
-		var name_text := notice.player_name if not notice.player_name.is_empty() else i18n.text("world.player", "Player")
-		lines.append(i18n.text("world.notice.joined", "{name} joined", {"name": name_text}) if notice.action == "joined" else i18n.text("world.notice.left", "{name} left", {"name": name_text}))
+		var name_text := notice.player_name if not notice.player_name.is_empty() else GameText.text("world.player", "Player")
+		lines.append(GameText.text("world.notice.joined", "{name} joined", {"name": name_text}) if notice.action == "joined" else GameText.text("world.notice.left", "{name} left", {"name": name_text}))
 	# Plain Label text treats names as text, never as rich-text markup.
-	_board.text = i18n.text("world.notices", "Session notices") + ("\n" + "\n".join(lines) if not lines.is_empty() else "")
+	_board.text = GameText.text("world.notices", "Session notices") + ("\n" + "\n".join(lines) if not lines.is_empty() else "")

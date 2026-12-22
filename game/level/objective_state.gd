@@ -156,15 +156,15 @@ func _refresh_rift() -> bool:
 		if not arena.claimed:
 			new_step = &"rift_cache"
 			new_target = arena.get_node("RewardCache") as Node3D
-			new_text = i18n.text("objective.rift_cache", "Objective: claim the rift cache", {})
+			new_text = GameText.text("objective.rift_cache", "Objective: claim the rift cache", {})
 		elif treasure != null and not treasure.is_queued_for_deletion():
 			new_step = &"rift_treasure"
 			new_target = treasure
-			new_text = i18n.text("objective.rift_treasure", "Objective: collect the rift treasure", {})
+			new_text = GameText.text("objective.rift_treasure", "Objective: collect the rift treasure", {})
 		else:
 			new_step = &"rift_return"
 			new_target = arena.get_node("ReturnGate") as Node3D
-			new_text = i18n.text("objective.rift_return", "Objective: return to the mission", {})
+			new_text = GameText.text("objective.rift_return", "Objective: return to the mission", {})
 	else:
 		var alive: Array[Node3D] = []
 		for enemy in arena.live_enemies:
@@ -173,7 +173,7 @@ func _refresh_rift() -> bool:
 		new_target = _closest(alive)
 		if new_target == null:
 			new_target = arena.get_node("ReturnGate") as Node3D
-		new_text = i18n.text("objective.rift_wave", "Objective: rift wave {wave}/3 ({count} left)", {"wave": mini(arena.wave_index + 1, 3), "count": alive.size()})
+		new_text = GameText.text("objective.rift_wave", "Objective: rift wave {wave}/3 ({count} left)", {"wave": mini(arena.wave_index + 1, 3), "count": alive.size()})
 	if new_text != text or new_target != target or step_id != new_step:
 		step_id = new_step
 		text = new_text
@@ -230,10 +230,10 @@ func _refresh() -> void:
 	var new_text := ""
 	if not direction_text.is_empty():
 		params["direction"] = direction_text
-		new_text = i18n.text("objective.clear_direction",
+		new_text = GameText.text("objective.clear_direction",
 			"Objective: purge the brainless posters ({count} left · {direction})", params)
 	else:
-		new_text = i18n.text(String(step.key), String(step.text), params)
+		new_text = GameText.text(String(step.key), String(step.text), params)
 	if new_text != text or new_target != target:
 		text = new_text
 		target = new_target
@@ -284,7 +284,7 @@ func _clear_direction(enemy: Node3D) -> String:
 	elif angle < -22.5:
 		key = "direction.front_left"
 		text = "ahead left"
-	return i18n.text(key, text, {})
+	return GameText.text(key, text, {})
 
 
 ## The door closest to the player spawn: the first thing to open.

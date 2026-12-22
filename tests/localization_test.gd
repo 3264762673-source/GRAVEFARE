@@ -29,6 +29,7 @@ func _run() -> void:
 	# Test-only launch-language injection follows the SDK's own lifecycle fixture.
 	# Production game code only consumes the public language and change signal.
 	for language: String in ["en", "zh", "id", "fr", "es"]:
+		GameText.select("zh" if language == "zh" else "")
 		i18n._receive_language(language)
 		await process_frame
 		var expected: Array = {
@@ -78,7 +79,7 @@ func _run() -> void:
 	hud._configured_title = "Owner's original title"
 	i18n._receive_language("en")
 	check(hud._title.text == "Owner's original title", "owner content stays unchanged")
-	i18n._receive_language("de")
+	i18n._receive_language("fil")
 	check(hud._join.text == "Join" and hud._status.text.contains("Connection failed"), "untranslated language falls back to English")
 	hud.clear_notices()
 	check(hud._notices.is_empty() and not hud._board.text.contains("Alice"), "notice clear remains effective")

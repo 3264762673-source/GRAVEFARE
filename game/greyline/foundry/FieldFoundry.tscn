@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://effects/grey_drip/PipeLeak.tscn" id="pipe_leak"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/breakage/Boiler.tscn" id="ruin"]
 [ext_resource type="PackedScene" path="res://game/greyline/paving/Breaker.tscn" id="slag"]
 [ext_resource type="PackedScene" path="res://game/greyline/air/Suspension.tscn" id="air_volume"]
@@ -243,6 +244,14 @@ enemy_root = NodePath("../Encounters")
 enemy_root = NodePath("../Encounters")
 
 [node name="Ruin" parent="." instance=ExtResource("ruin")]
+
+[node name="BranchLeak" parent="." instance=ExtResource("pipe_leak")]
+outlet = NodePath("../Ruin/Branch")
+reflection = Color(0.855, 0.724, 0.57, 1)
+
+[node name="UpperMainLeak" parent="." instance=ExtResource("pipe_leak")]
+outlet = NodePath("../Ruin/UpperMain")
+reflection = Color(0.855, 0.724, 0.57, 1)
 
 [node name="Spall" type="Node3D" parent="."]
 

@@ -4,8 +4,8 @@ extends Label3D
 
 func _ready() -> void:
 	_refresh()
-	i18n.language_changed.connect(_refresh)
+	GameText.language_changed.connect(_refresh)
 
 
 func _refresh() -> void:
-	text = i18n.text("v2.train.target_label", "Training target", {})
+	text = GameText.text("v2.train.target_label", "Training target", {})

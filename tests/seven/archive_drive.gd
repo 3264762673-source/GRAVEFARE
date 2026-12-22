@@ -23,8 +23,7 @@ func _run() -> void:
 		_glass = _car.get_node(^"ArchiveCage/Glass").material_override
 		_examine()
 		await _positions()
-		game.open_main_menu()
-		await u.frames(6)
+	await _leave_registry()
 	u.finish("ARCHIVE_DRIVE_RESULT")
 
 

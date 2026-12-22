@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://effects/grey_drip/PipeLeak.tscn" id="pipe_leak"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/rigging/Waterline.tres" id="waterline"]
 [ext_resource type="Material" path="res://assets/client/greyline/breakage/Limewash.tres" id="limewash"]
 [ext_resource type="ShaderMaterial" path="res://assets/client/greyline/breakage/Runner.tres" id="runner"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/breakage/Records.tscn" id="ruin"]
@@ -111,6 +113,15 @@ material_override = ExtResource("51_sky")
 
 [node name="SideFloor" parent="Generated/Navigation/Structure/M_v2_wet_flagstone" index="2"]
 material_override = ExtResource("51_sky")
+
+[node name="SideWallN" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="21"]
+material_override = ExtResource("waterline")
+
+[node name="SideWallS" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="22"]
+material_override = ExtResource("waterline")
+
+[node name="SideWallW" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="23"]
+material_override = ExtResource("waterline")
 
 [node name="HallWallW" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="0"]
 material_override = ExtResource("limewash")
@@ -486,6 +497,10 @@ enemy_root = NodePath("../Encounters")
 enemy_root = NodePath("../Encounters")
 
 [node name="Ruin" parent="." instance=ExtResource("ruin")]
+
+[node name="SluiceLeak" parent="." instance=ExtResource("pipe_leak")]
+outlet = NodePath("../Ruin/Sluice")
+reflection = Color(0.5, 0.726, 0.761, 1)
 
 [node name="Spall" type="Node3D" parent="."]
 

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/client/greyline/rigging/waterline.gdshader" id="glaze"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="wear"]
+[ext_resource type="Texture2D" path="res://assets/v2_reliquary/library/brick/color.jpg" id="brick"]
+
+[resource]
+shader = ExtResource("glaze")
+shader_parameter/scale_map = ExtResource("wear")
+shader_parameter/brick = ExtResource("brick")
+shader_parameter/sill = -5.0

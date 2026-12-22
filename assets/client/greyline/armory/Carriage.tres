@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/client/greyline/armory/carriage.gdshader" id="finish"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="scale"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/armory/Badges.res" id="badge"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("finish")
+shader_parameter/mill_scale = ExtResource("scale")
+shader_parameter/emblems = ExtResource("badge")
+shader_parameter/hand_depth = 0.6
+shader_parameter/display_glint = 0.0

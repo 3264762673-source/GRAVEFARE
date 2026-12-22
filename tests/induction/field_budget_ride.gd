@@ -235,7 +235,7 @@ func _record_frame() -> void:
 		part = "title" if _watch_orders.preparing else "film"
 	if part == "play" and not u.data.has(prefix + "_displays"):
 		var batcher: Node = _current_map.get_node("FieldQuality/DisplayBatches")
-		var count: int = batcher.batches.size()
+		var count: int = batcher.batches.size() + batcher.baked_displays
 		u.data[prefix + "_displays"] = count
 		if _selection == &"low" and _use_displays:
 			_batch_checks += int(count == (13 if station else 6))

@@ -182,7 +182,7 @@ func objective_info() -> Dictionary:
 	var info: Dictionary
 	match id:
 		&"m3_escort":
-			info = _info(id, i18n.text("d54.m3.obj.escort", "Escort the transport", {}), cart)
+			info = _info(id, GameText.text("d54.m3.obj.escort", "Escort the transport", {}), cart)
 		&"m3_switch1":
 			var key := (
 					"d54.m3.obj.switch1_wait" if cart.waiting_at() == &"s1"
@@ -192,7 +192,7 @@ func objective_info() -> Dictionary:
 			if not lever_s1.enabled:
 				key = "d54.m3.obj.switch1_guards"
 				text = "Clear the xenos at the first switch"
-			info = _info(id, i18n.text(key, text, {}), lever_s1)
+			info = _info(id, GameText.text(key, text, {}), lever_s1)
 		&"m3_switch2":
 			var key := (
 					"d54.m3.obj.switch2_wait" if cart.waiting_at() == &"s2"
@@ -202,15 +202,15 @@ func objective_info() -> Dictionary:
 			if not lever_s2.enabled:
 				key = "d54.m3.obj.switch2_guards"
 				text = "Clear the guards at the second switch"
-			info = _info(id, i18n.text(key, text, {}), lever_s2)
+			info = _info(id, GameText.text(key, text, {}), lever_s2)
 		&"m3_repair":
-			info = _info(id, i18n.text("d54.m3.obj.repair", "The transport is down: clear nearby enemies", {}), cart)
+			info = _info(id, GameText.text("d54.m3.obj.repair", "The transport is down: clear nearby enemies", {}), cart)
 		&"m3_door":
-			info = _info(id, i18n.text("d54.m3.obj.door", "Follow the transport through the yard gate", {}), cart)
+			info = _info(id, GameText.text("d54.m3.obj.door", "Follow the transport through the yard gate", {}), cart)
 		&"m3_lift":
-			info = _info(id, i18n.text("d54.m3.obj.lift", "Enter the lift", {}), lift_stand)
+			info = _info(id, GameText.text("d54.m3.obj.lift", "Enter the lift", {}), lift_stand)
 		_:
-			return _info(&"done", i18n.text("d54.m3.obj.done", "Mission complete", {}), null)
+			return _info(&"done", GameText.text("d54.m3.obj.done", "Mission complete", {}), null)
 	info["progress"] = cart.progress_ratio()
 	info["secondary_progress"] = cart.health_ratio()
 	return info

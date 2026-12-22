@@ -84,7 +84,7 @@ func bind(game: Node) -> void:
 
 func _space() -> float:
 	var w := get_viewport_rect().size.x
-	if not _minimap.visible:
+	if not _minimap.visible or _minimap.position.y > 160.0 or _minimap.position.x < w * 0.5:
 		return w * 0.57
 	return minf(w * 0.57, maxf(288.0, (_minimap.position.x - w * 0.5 - 12.0) * 2.0))
 
@@ -112,7 +112,7 @@ func received_lines() -> PackedStringArray:
 		if part != null:
 			result.append(Story.transcript(part))
 		else:
-			result.append(i18n.text(key, CALLS[key], {}))
+			result.append(GameText.text(key, CALLS[key], {}))
 	return result
 
 
@@ -186,10 +186,10 @@ func _next() -> void:
 
 
 func _refresh_text() -> void:
-	_last_language = i18n.language()
+	_last_language = GameText.language()
 	_width = 0.0
 	if not _custom.is_empty():
-		text = i18n.text(_custom, CALLS[_custom], {})
+		text = GameText.text(_custom, CALLS[_custom], {})
 	else:
 		var part: Story.Beat = _lines.front()
 		text = Story.transcript(part)
@@ -238,7 +238,7 @@ func tick(delta: float, allowed: bool, safe_top: float) -> void:
 	visible = allowed
 	if not visible:
 		return
-	if _last_language != i18n.language():
+	if _last_language != GameText.language():
 		_refresh_text()
 	var age := _duration - _remaining
 	modulate.a = smoothstep(0.0, 0.13, age) * smoothstep(0.0, 0.15, _remaining)
@@ -259,7 +259,7 @@ func tick(delta: float, allowed: bool, safe_top: float) -> void:
 	if _width != get_viewport_rect().size.x or not is_equal_approx(_margin, _space()):
 		_fit()
 	var top := safe_top + 76.0
-	if is_instance_valid(_panel) and _panel.visible:
+	if is_instance_valid(_panel) and _panel.visible and _panel.position.y < top + 48.0:
 		top = maxf(top, _panel.get_global_rect().end.y + 8.0)
 	offset_top = top
 	offset_bottom = top + get_combined_minimum_size().y

@@ -127,7 +127,7 @@ func objective_info() -> Dictionary:
 		&"m5_plaza":
 			var info := _info(
 					id,
-					i18n.text(
+					GameText.text(
 							"v2.m5.obj.plaza",
 							"Clear the xenos at the tower foot ({count} left)",
 							{ "count": segment_alive(&"plaza") }
@@ -139,16 +139,16 @@ func objective_info() -> Dictionary:
 		&"m5_ramp":
 			var seg := maxi(segment, 1)
 			var goal := _waypoint("L%d" % mini(seg * 3, 9))
-			return _info(id, i18n.text("v2.m5.obj.ramp", "Climb the spiral ramp (segment {n}/3)", { "n": seg }), goal)
+			return _info(id, GameText.text("v2.m5.obj.ramp", "Climb the spiral ramp (segment {n}/3)", { "n": seg }), goal)
 		&"m5_boss":
 			var w_phase := int(witch.get(&"phase")) if _witch_alive() else 3
-			var text := i18n.text("v2.m5.obj.boss", "Defeat the xeno witch (phase {n}/3)", { "n": w_phase })
+			var text := GameText.text("v2.m5.obj.boss", "Defeat the xeno witch (phase {n}/3)", { "n": w_phase })
 			if _witch_alive() and bool(witch.call(&"is_executable")):
-				text = i18n.text("v2.m5.obj.execute", "She's kneeling — press F to execute (phase {n}/3)", { "n": w_phase })
+				text = GameText.text("v2.m5.obj.execute", "She's kneeling — press F to execute (phase {n}/3)", { "n": w_phase })
 			var info := _info(id, text, witch if _witch_alive() else arena_center)
 			info["progress"] = float(witch.call(&"total_health_ratio")) if _witch_alive() else 0.0
 			return info
-	return _info(&"done", i18n.text("v2.m5.obj.done", "The hive is destroyed — campaign complete", {}), null)
+	return _info(&"done", GameText.text("v2.m5.obj.done", "The hive is destroyed — campaign complete", {}), null)
 
 
 func _info(id: StringName, text: String, target: Node3D) -> Dictionary:

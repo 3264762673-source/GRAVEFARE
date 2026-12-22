@@ -41,7 +41,7 @@ func interact(actor: Node) -> bool:
 func interact_prompt() -> String:
 	if not armed or used:
 		return ""
-	return i18n.text("v2.train.prompt.gate", "Open the gate", {})
+	return GameText.text("v2.train.prompt.gate", "Open the gate", {})
 
 
 func aim_point() -> Vector3:

@@ -192,7 +192,7 @@ func _instrument_seal() -> void:
 		var q: Vector2 = origin + _hull.outline(true, t)
 		rim.append(p + Vector2(16, 0))
 		inner.append(p + Vector2(23, 0))
-		edge.append(q - Vector2(15, 0))
+		edge.append(Vector2(maxf(0.0, q.x - 15.0), q.y))
 		side.append(Vector2(-3, p.y))
 	_strip(side, edge, Color(GASKET, 0.77), Color(STEEL, 0.29))
 	_strip(edge, rim, Color(SLATE, 0.68), Color(GASKET, 0.32))

@@ -77,10 +77,10 @@ func interact_prompt() -> String:
 	if is_open:
 		return ""
 	if not is_locked():
-		return i18n.text("prompt.open_door", "Open door", {})
+		return GameText.text("prompt.open_door", "Open door", {})
 	if text_style == &"v2":
-		return i18n.text("v2.prompt.open_locked", "Open the {color} seal door", {"color": _key_label()})
-	return i18n.text("prompt.open_locked", "Open the {color} security door", {"color": _key_label()})
+		return GameText.text("v2.prompt.open_locked", "Open the {color} seal door", {"color": _key_label()})
+	return GameText.text("prompt.open_locked", "Open the {color} security door", {"color": _key_label()})
 
 
 func _key_label() -> String:

@@ -23,7 +23,7 @@ var _idle: float
 
 
 func _ready() -> void:
-	i18n.language_changed.connect(_translate)
+	GameText.language_changed.connect(_translate)
 	visibility_changed.connect(_reset)
 	resized.connect(_release)
 	_reset()
@@ -31,9 +31,9 @@ func _ready() -> void:
 
 func _translate() -> void:
 	if closer:
-		_caption.text = i18n.text("seven.turn.return", "Drag to turn  ·  Tap to reset", {})
+		_caption.text = GameText.text("seven.turn.return", "Drag to turn  ·  Tap to reset", {})
 	else:
-		_caption.text = i18n.text("seven.turn.focus", "Drag to turn  ·  Tap to zoom", {})
+		_caption.text = GameText.text("seven.turn.focus", "Drag to turn  ·  Tap to zoom", {})
 
 
 func _reset() -> void:

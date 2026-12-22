@@ -63,7 +63,7 @@ func bind(hud: Control, tab: Button, panel: Control, settings: Control) -> void:
 	get_parent().visibility_changed.connect(_sync_pause)
 	# The touch layer updates device insets on the same resize notification.
 	resized.connect(_arrange, CONNECT_DEFERRED)
-	i18n.language_changed.connect(_refresh)
+	GameText.language_changed.connect(_refresh)
 	$Sheet/Page/Header/Emblem.draw.connect(_emblem)
 	$Sheet/Page/Rule.draw.connect(_rule)
 	$Sheet/Page/Signature/Perforation.draw.connect(_perforation)
@@ -186,13 +186,13 @@ func _stack(centre: Vector2, width: float, height: float) -> void:
 
 
 func _refresh() -> void:
-	_entry.text = i18n.text("quest.title", "Mission map", {})
+	_entry.text = GameText.text("quest.title", "Mission map", {})
 	if not is_visible_in_tree():
 		return
 	# The text can flow in either direction. The sheet stays beside the menu.
 	(
 			_page.layout_direction
-	) = LAYOUT_DIRECTION_RTL if i18n.language() == "ar" else LAYOUT_DIRECTION_LTR
+	) = LAYOUT_DIRECTION_RTL if GameText.language() == "ar" else LAYOUT_DIRECTION_LTR
 	if not _sheet.visible:
 		return
 	var level: Node3D = _hud.objective.level
@@ -202,7 +202,7 @@ func _refresh() -> void:
 	_received = mission.orders.transmission.received_lines()
 	var chapter := GreyLine.IDS.find(level.level_id) + 1
 	_page.get_node("Header/Chapter").text = "%02d   /   %s" % [chapter, GreyLine.chapter_name(chapter).to_upper()]
-	_page.get_node("Signature/Author").text = i18n.text("quest.seven", "Seven's notes", {})
+	_page.get_node("Signature/Author").text = GameText.text("quest.seven", "Seven's notes", {})
 	# Re-evaluate the very same waypoint for a late language change during pause.
 	var info: Dictionary = mission.objective_info()
 	_page.get_node("Aim").text = info.text
@@ -233,7 +233,7 @@ func _turn_calls(direction: int) -> void:
 # a map always shows the route first. Reading never replays combat audio.
 func _render_calls() -> void:
 	var pages := ceili(float(_received.size()) / CALLS_PER_PAGE)
-	var title := i18n.text("quest.radio", "Radio log", {})
+	var title := GameText.text("quest.radio", "Radio log", {})
 	_reading = _reading and pages > 0
 	_radio.visible = pages > 0
 	_radio.text = _entry.text if _reading else title
@@ -250,8 +250,8 @@ func _render_calls() -> void:
 	_older = clampi(_older, 0, pages - 1)
 	_earlier.disabled = _older >= pages - 1
 	_later.disabled = _older == 0
-	_earlier.text = i18n.text("seven.earlier", "Previous", {})
-	_later.text = i18n.text("seven.later", "Next", {})
+	_earlier.text = GameText.text("seven.earlier", "Previous", {})
+	_later.text = GameText.text("seven.later", "Next", {})
 	_number.text = "%d / %d" % [pages - _older, pages]
 	# Group from the end so the most recent answer has its question above it.
 	var end := _received.size() - CALLS_PER_PAGE * _older
@@ -270,82 +270,82 @@ func _render_calls() -> void:
 
 
 func _mail_run(chapter: int, mission: Node) -> void:
-	var done: String = i18n.text("quest.done", "Done", {})
-	var waiting: String = i18n.text("quest.needed", "Pending", {})
+	var done: String = GameText.text("quest.done", "Done", {})
+	var waiting: String = GameText.text("quest.needed", "Pending", {})
 	var route: String
 	var note: String
 	match chapter:
 		3:
 			var west: bool = mission.s1_thrown
 			var east: bool = mission.s2_thrown
-			_first.describe(&"high", i18n.text("quest.west", "West switch", {}), done if west else waiting, west)
-			_second.describe(&"low", i18n.text("quest.east", "East switch", {}), done if east else waiting, east)
-			route = i18n.text("quest.yardpath", "Run ahead to set either switch, or stay near the cart to speed it up. Clear nearby enemies if it breaks down.", {})
+			_first.describe(&"high", GameText.text("quest.west", "West switch", {}), done if west else waiting, west)
+			_second.describe(&"low", GameText.text("quest.east", "East switch", {}), done if east else waiting, east)
+			route = GameText.text("quest.yardpath", "Run ahead to set either switch, or stay near the cart to speed it up. Clear nearby enemies if it breaks down.", {})
 			if west and east:
-				route = i18n.text("quest.yardlast", "Stay with the mail cart. The lift needs both the cart and its escort aboard.", {})
-			note = i18n.text("quest.yardnote", "Ellie's saving me the window seat. Better not keep her waiting.", {})
+				route = GameText.text("quest.yardlast", "Stay with the mail cart. The lift needs both the cart and its escort aboard.", {})
+			note = GameText.text("quest.yardnote", "Ellie's saving me the window seat. Better not keep her waiting.", {})
 		4:
 			var held: bool = mission.core_taken
 			var out: bool = mission.stage in [&"lever", &"open", &"won"]
 			var progress: String = "%d%%" % floori(100.0 * maxf(0, mission.extract_progress))
-			_first.describe(&"bell", i18n.text("quest.cylinder", "Clearance cylinder", {}), done if held else progress, held)
-			_second.describe(&"bridge", i18n.text("quest.freight", "Freight lift", {}), done if out else waiting, out)
-			route = i18n.text("quest.archivepath", "Follow the grate down. The brake on the lower floor cuts the rush, but the lift will take longer.", {})
+			_first.describe(&"bell", GameText.text("quest.cylinder", "Clearance cylinder", {}), done if held else progress, held)
+			_second.describe(&"bridge", GameText.text("quest.freight", "Freight lift", {}), done if out else waiting, out)
+			route = GameText.text("quest.archivepath", "Follow the grate down. The brake on the lower floor cuts the rush, but the lift will take longer.", {})
 			if mission.stage == &"lever":
-				route = i18n.text("quest.archivetop", "Pull the lever beside the grate. Wait for it to rise, then go back through the entry hall.", {})
+				route = GameText.text("quest.archivetop", "Pull the lever beside the grate. Wait for it to rise, then go back through the entry hall.", {})
 			elif out:
-				route = i18n.text("quest.archiveout", "The grate is up. Take the cylinder through the hall to the departure platform.", {})
+				route = GameText.text("quest.archiveout", "The grate is up. Take the cylinder through the hall to the departure platform.", {})
 			elif held:
-				route = i18n.text("quest.archivelast", "Guard the cylinder. Clear the lift and ride up.", {})
-			note = i18n.text("quest.dispatch", "Lowbank pickup and garrison recovery canceled. An hour later, they told us to hold ten more minutes.", {}) if held else i18n.text("quest.archivenote", "The freight line is live. Eastgate still needs manual clearance.", {})
+				route = GameText.text("quest.archivelast", "Guard the cylinder. Clear the lift and ride up.", {})
+			note = GameText.text("quest.dispatch", "Lowbank pickup and garrison recovery canceled. An hour later, they told us to hold ten more minutes.", {}) if held else GameText.text("quest.archivenote", "The freight line is live. Eastgate still needs manual clearance.", {})
 		5:
 			var playing: bool = mission.core_loaded
 			var lowered: bool = mission.bridge_down
-			_first.describe(&"bell", i18n.text("quest.cradle", "Clearance reader", {}), done if playing else waiting, playing)
-			_second.describe(&"bridge", i18n.text("quest.drawbridge", "Drawbridge", {}), done if lowered else waiting, lowered)
-			route = i18n.text("quest.dawnpath", "Take the yard to the reader. The west brake cuts off the flank and saves three seconds.", {})
+			_first.describe(&"bell", GameText.text("quest.cradle", "Clearance reader", {}), done if playing else waiting, playing)
+			_second.describe(&"bridge", GameText.text("quest.drawbridge", "Drawbridge", {}), done if lowered else waiting, lowered)
+			route = GameText.text("quest.dawnpath", "Take the yard to the reader. The west brake cuts off the flank and saves three seconds.", {})
 			if mission.departed:
-				route = i18n.text("quest.dawnride", "Stay aboard. We're almost across.", {})
+				route = GameText.text("quest.dawnride", "Stay aboard. We're almost across.", {})
 			elif mission.lever_pulled:
-				route = i18n.text("quest.dawnlast", "Once the bridge drops, stay on the rear deck until the train leaves.", {})
+				route = GameText.text("quest.dawnlast", "Once the bridge drops, stay on the rear deck until the train leaves.", {})
 			elif playing:
-				route = i18n.text("quest.dawnguard", "Clear the east guards. Use the tower lever and return to the rear deck.", {})
-			note = i18n.text("quest.dawnnote", "Nat parked the rear coach by the tower. I can see that broken window.", {})
+				route = GameText.text("quest.dawnguard", "Clear the east guards. Use the tower lever and return to the rear deck.", {})
+			note = GameText.text("quest.dawnnote", "Nat parked the rear coach by the tower. I can see that broken window.", {})
 	_page.get_node("Plan/Route").text = route
 	_page.get_node("Note").text = note
 
 
 func _belfry(mission: Node) -> void:
-	var bridge: String = i18n.text("quest.lever", "Lever needed", {})
+	var bridge: String = GameText.text("quest.lever", "Lever needed", {})
 	if mission.phase == &"bridge":
-		bridge = i18n.text("quest.rising", "Rising", {})
+		bridge = GameText.text("quest.rising", "Rising", {})
 	elif mission.bridge_down:
-		bridge = i18n.text("quest.linked", "Connected", {})
-	var relay: String = i18n.text("quest.idle", "Offline", {})
+		bridge = GameText.text("quest.linked", "Connected", {})
+	var relay: String = GameText.text("quest.idle", "Offline", {})
 	if mission.bell_rung:
-		relay = i18n.text("quest.rung", "Bell rung", {})
+		relay = GameText.text("quest.rung", "Bell rung", {})
 	elif mission.phase == &"hold":
 		relay = "%d%%" % floori(100.0 * mission.relay_progress)
-	_first.describe(&"bridge", i18n.text("quest.bridge", "Bridge", {}), bridge, mission.bridge_down)
-	_second.describe(&"bell", i18n.text("quest.bell", "Belfry relay", {}), relay, mission.bell_rung)
-	var route: String = i18n.text("quest.gallery", "The lever at the end of the gallery raises the bridge to the belfry.", {})
+	_first.describe(&"bridge", GameText.text("quest.bridge", "Bridge", {}), bridge, mission.bridge_down)
+	_second.describe(&"bell", GameText.text("quest.bell", "Belfry relay", {}), relay, mission.bell_rung)
+	var route: String = GameText.text("quest.gallery", "The lever at the end of the gallery raises the bridge to the belfry.", {})
 	match mission.phase:
 		&"bridge":
-			route = i18n.text("quest.wait", "The winch is running. Go back to the bridge and wait for it to level out.", {})
+			route = GameText.text("quest.wait", "The winch is running. Go back to the bridge and wait for it to level out.", {})
 		&"relay":
-			route = i18n.text("quest.cross", "The bridge is up. Clear the far bank to activate the relay.", {})
+			route = GameText.text("quest.cross", "The bridge is up. Clear the far bank to activate the relay.", {})
 		&"hold":
-			route = i18n.text("quest.hold", "Stay by the relay to keep it charging. Clear the last attackers to ring the bell.", {})
+			route = GameText.text("quest.hold", "Stay by the relay to keep it charging. Clear the last attackers to ring the bell.", {})
 		&"bell", &"clear":
-			route = i18n.text("quest.rear", "The bell rang and the train got out. Hold the south bank and clear the way back.", {})
+			route = GameText.text("quest.rear", "The bell rang and the train got out. Hold the south bank and clear the way back.", {})
 		&"exit":
-			route = i18n.text("quest.exit", "The south bank is clear. Take the belfry back door to the next station.", {})
+			route = GameText.text("quest.exit", "The south bank is clear. Take the belfry back door to the next station.", {})
 	_page.get_node("Plan/Route").text = route
-	var note: String = i18n.text("quest.oath", "Water covers the platform. I must ring the bell and get all 47 people out.", {})
+	var note: String = GameText.text("quest.oath", "Water covers the platform. I must ring the bell and get all 47 people out.", {})
 	if mission.bell_rung:
-		note = i18n.text("quest.cover", "Forty-seven through. My turn to move.", {})
+		note = GameText.text("quest.cover", "Forty-seven through. My turn to move.", {})
 	elif mission.step >= mission.Step.RELAY:
-		note = i18n.text("quest.window", "Seven held this line. Now it's me and forty-seven waiting on a bell.", {})
+		note = GameText.text("quest.window", "Seven held this line. Now it's me and forty-seven waiting on a bell.", {})
 	_page.get_node("Note").text = note
 
 
@@ -353,42 +353,42 @@ func _foundry(mission: Node) -> void:
 	for id: StringName in [&"high", &"low"]:
 		var shut: bool = id in mission.shut_order
 		var value: String = (
-				i18n.text("quest.closed", "Shut", {}) if shut
-				else i18n.text("quest.open", "Open", {})
+				GameText.text("quest.closed", "Shut", {}) if shut
+				else GameText.text("quest.open", "Open", {})
 		)
 		if id == mission.active_valve:
 			value = "%d%%" % floori(100.0 * mission.valves[id].progress)
 		# Match the two paths seen from the foundry entrance.
 		if id == &"low":
-			_first.describe(id, i18n.text("quest.low", "Low valve", {}), value, shut)
+			_first.describe(id, GameText.text("quest.low", "Low valve", {}), value, shut)
 		else:
-			_second.describe(id, i18n.text("quest.high", "High valve", {}), value, shut)
+			_second.describe(id, GameText.text("quest.high", "High valve", {}), value, shut)
 	# The route changes only when a moving deck or door is passable.
-	var route: String = i18n.text("quest.choice", "Either valve first. Low raises the deck. High clears the steam.", {})
+	var route: String = GameText.text("quest.choice", "Either valve first. Low raises the deck. High clears the steam.", {})
 	if mission.core_state == &"open":
-		route = i18n.text("quest.home", "Through the center door. Nat is at the platform.", {})
+		route = GameText.text("quest.home", "Through the center door. Nat is at the platform.", {})
 	elif mission.core_state == &"cooling":
 		(
 				route
 		) = (
-				i18n.text(
+				GameText.text(
 						"quest.door",
 						"The core has cooled. Wait for the central door to finish opening.",
 						{}
 				) if mission.core_door.is_moving()
-				else i18n.text("quest.cool", "Both lines are flowing. The central door will open when the core cools.", {})
+				else GameText.text("quest.cool", "Both lines are flowing. The central door will open when the core cools.", {})
 		)
 	elif &"high" in mission.shut_order:
-		route = i18n.text("quest.steam", "The high valve stopped the steam. Cross the lower floor to the pump room side door.", {})
+		route = GameText.text("quest.steam", "The high valve stopped the steam. Cross the lower floor to the pump room side door.", {})
 	elif &"low" in mission.shut_order:
 		(
 				route
 		) = (
-				i18n.text("quest.deck", "The low valve raised the deck. Climb it to the gantry and shut the high valve.", {}) if mission.deck.is_open()
-				else i18n.text("quest.lift", "The low valve is shut. Wait for the deck to reach the gallery.", {})
+				GameText.text("quest.deck", "The low valve raised the deck. Climb it to the gantry and shut the high valve.", {}) if mission.deck.is_open()
+				else GameText.text("quest.lift", "The low valve is shut. Wait for the deck to reach the gallery.", {})
 		)
 	_page.get_node("Plan/Route").text = route
-	_page.get_node("Note").text = i18n.text("quest.seat", "I counted 47. That kid counted me, too. Passenger 48 has a train to catch.", {})
+	_page.get_node("Note").text = GameText.text("quest.seat", "I counted 47. That kid counted me, too. Passenger 48 has a train to catch.", {})
 
 
 func _emblem() -> void:

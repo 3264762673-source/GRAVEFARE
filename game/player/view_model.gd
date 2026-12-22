@@ -140,6 +140,7 @@ var _drum_angle: float = 0.0
 ## Heat glow (0..1) on parts named HeatStrip / Core / GlowSpine: rises with firing, cools down.
 var _heat: float = 0.0
 var _heat_parts: Array[MeshInstance3D] = []
+var _fitted_pose: Callable
 ## Draw animation: -1 = idle, else seconds since the new weapon started rising into view.
 var _raise_t: float = -1.0
 var _raise_len: float = 0.3
@@ -290,13 +291,16 @@ func show_weapon(data: Resource) -> void:
 		_raise_weight = clampf(float(data.get("vm_kick_pitch_degrees")) / 8.0, 0.5, 1.8)
 	if data == _shown and is_instance_valid(weapon_model) and hands != null and hands.is_ancestor_of(weapon_model):
 		_reload_t = -1.0
+		_sample_fittings()
 		_play(StringName(data.get("idle_clip")), true)
 		return
 	if weapon_model != null:
 		weapon_model.queue_free()
 		weapon_model = null
 	_shown = null
+	_fitted_pose = Callable()
 	_slide = null
+	_pump = null
 	_mag = null
 	_barrels = null
 	_chain = null
@@ -309,8 +313,13 @@ func show_weapon(data: Resource) -> void:
 	var grip := hands.find_child("GripR", true, false) as Node3D
 	var model_scene: PackedScene = data.get("model_scene")
 	if grip != null and model_scene != null:
+		var fitter := grip.get_node_or_null(^"Engraver")
+		if fitter != null and fitter.has_method(&"fitted_model"):
+			model_scene = fitter.call(&"fitted_model", data.get("id"), model_scene)
 		weapon_model = model_scene.instantiate() as Node3D
 		grip.add_child(weapon_model)
+		if weapon_model.has_method(&"sample_fittings"):
+			_fitted_pose = Callable(weapon_model, &"sample_fittings")
 		var weapon_grip := weapon_model.get_node_or_null("Grip") as Node3D
 		weapon_model.transform = weapon_grip.transform.affine_inverse() if weapon_grip else Transform3D.IDENTITY
 		_apply_view_materials(weapon_model)
@@ -607,6 +616,7 @@ func reset_pose() -> void:
 	_boot_t = -1.0
 	_pump_t = -1.0
 	_reload_t = -1.0
+	_sample_fittings()
 	_calibrate_t = -1.0
 	_calibrate_pulse = 0.0
 	_spin = 0.0
@@ -661,6 +671,7 @@ func play_reload(length: float, empty: bool, data: Resource = null) -> void:
 
 func stop_reload() -> void:
 	_reload_t = -1.0
+	_sample_fittings()
 	if _mag != null:
 		_mag.position = _mag_rest
 	if _shown != null:
@@ -987,7 +998,7 @@ func _apply_weapon_fit() -> void:
 		return
 	var heavy := String(_shown.get("id")) == String(HEAVY_ID) \
 			or weapon_model.scene_file_path.contains(HEAVY_MODEL_HINT)
-	if not heavy:
+	if not heavy or weapon_model.has_node(^"Grip"):
 		return
 	var grip := weapon_model.get_parent() as Node3D
 	if grip == null:
@@ -1070,8 +1081,14 @@ func _defence_offsets(delta: float, player: CharacterBody3D) -> Array:
 	return [pos, rot]
 
 
+func _sample_fittings() -> void:
+	if _fitted_pose.is_valid():
+		_fitted_pose.call(_reload_t, _reload_len, _reload_empty, _heat)
+
+
 func _animate_arsenal(delta: float) -> void:
 	_heat = maxf(0.0, _heat - delta * (0.5 if _spin > 0.05 else 0.9))
+	_sample_fittings()
 	for part in _heat_parts:
 		if not is_instance_valid(part):
 			continue

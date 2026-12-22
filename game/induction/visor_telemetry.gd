@@ -54,7 +54,7 @@ func _draw() -> void:
 		var center := Vector2(_inset.x, _inset.y) + area * Vector2(0.5, 0.438)
 		draw_set_transform(center,0.,Vector2.ONE*zoom)
 		var fade := smoothstep(0.1,0.45,_time)*(1.-smoothstep(3.5,5.,_time))
-		_line(i18n.text("field.front","PORT CALDER   /   DAY 213   /   SOUTH BANK",{}),Vector2(0,-144),BRASS,fade,23)
+		_line(GameText.text("field.front","PORT CALDER   /   DAY 213   /   SOUTH BANK",{}),Vector2(0,-144),BRASS,fade,23)
 		return
 	var anchor := Vector2(size.x-_inset.z-356*zoom,_inset.y+area.y*.23)
 	draw_set_transform(anchor,0.,Vector2.ONE*zoom)
@@ -97,7 +97,7 @@ func _head(i: int, y: float, focus: float, ink: Color, fade: float) -> void:
 	_text(ROSTER[i],x+31,y+28,18,Color(PAPER,fade),151)
 	if focus > .5:
 		var failed := ink == ALERT
-		var label := i18n.text("visor.fail","LINK FAILED",{}) if failed else i18n.text("visor.try","CONNECTING",{})
+		var label := GameText.text("visor.fail","LINK FAILED",{}) if failed else GameText.text("visor.try","CONNECTING",{})
 		_text(label,x,y+47,15,Color(ink,fade),145)
 		var c := Vector2(262,y+36)
 		if failed:
@@ -118,7 +118,7 @@ func _roster() -> void:
 	var fade := smoothstep(SQUAD_ON,17.31,_time)*(1.-smoothstep(SQUAD_OFF-.4,SQUAD_OFF,_time))
 	var header := ALERT if _time >= Front.FAILURES.back() else BRASS
 	_plate(-36,33,header,fade)
-	_text(i18n.text("visor.squad","SQUAD COMMS",{}),15,-13,18,Color(header,fade),220)
+	_text(GameText.text("visor.squad","SQUAD COMMS",{}),15,-13,18,Color(header,fade),220)
 	for i in ROSTER.size():
 		var age: float = _time-Front.FAILURES[i]
 		var ink := ALERT if age>=0. else BRASS
@@ -136,23 +136,23 @@ func _channel() -> void:
 	var failed: bool = _time >= edges[2]
 	var sending: bool = _time < edges[1]
 	var ink := ALERT if failed else LINK if sending else BRASS
-	var channel := i18n.text("visor.command","COMMAND",{}) if command else i18n.text("visor.depot","MERCER DEPOT",{})
-	var status := i18n.text("visor.listen","NO RESPONSE",{})
+	var channel := GameText.text("visor.command","COMMAND",{}) if command else GameText.text("visor.depot","MERCER DEPOT",{})
+	var status := GameText.text("visor.listen","NO RESPONSE",{})
 	if sending:
-		status = i18n.text("visor.tx","TRANSMITTING",{})
+		status = GameText.text("visor.tx","TRANSMITTING",{})
 	elif not failed:
-		status = i18n.text("visor.rx","LISTENING",{})
+		status = GameText.text("visor.rx","LISTENING",{})
 	if call:
 		ink = LINK if _time >= 44.16 else BRASS
-		channel = i18n.text("visor.unknown","UNKNOWN SIGNAL",{}) if _time < IDENTIFY else i18n.text("visor.line","GREY LINE",{})
+		channel = GameText.text("visor.unknown","UNKNOWN SIGNAL",{}) if _time < IDENTIFY else GameText.text("visor.line","GREY LINE",{})
 		if _time < 43.92:
-			status = i18n.text("visor.incoming","INCOMING",{})
+			status = GameText.text("visor.incoming","INCOMING",{})
 		elif _time < 44.16:
-			status = i18n.text("visor.patch","OPENING CHANNEL",{})
+			status = GameText.text("visor.patch","OPENING CHANNEL",{})
 		elif _time < IDENTIFY:
-			status = i18n.text("visor.open","CONNECTED",{})
+			status = GameText.text("visor.open","CONNECTED",{})
 		else:
-			status = i18n.text("visor.driver","NAT SHAW  /  DRIVER",{})
+			status = GameText.text("visor.driver","NAT SHAW  /  DRIVER",{})
 	_plate(0,94,ink,fade)
 	for r in [9.,16.,23.]:
 		for a in [0.,PI]:
@@ -172,7 +172,7 @@ func _channel() -> void:
 		if _time > 54.74:
 			var alpha := smoothstep(54.74,54.92,_time)*(1.-smoothstep(55.84,56.0,_time))
 			_plate(98.,44.,LINK,alpha)
-			_text(i18n.text("field.reply","ELLIE   Nat! He tapped twice!",{}),12,127,18,Color(LINK,alpha),266)
+			_text(GameText.text("field.reply","ELLIE   Nat! He tapped twice!",{}),12,127,18,Color(LINK,alpha),266)
 
 
 func _line(copy: String, at: Vector2, tone: Color, fade: float, px: int) -> void:

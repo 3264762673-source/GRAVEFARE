@@ -19,8 +19,8 @@ const BADGES: Array[String] = [
 
 
 static func chapter_name(chapter: int) -> String:
-	return i18n.text("through.stop.%d" % chapter, NAMES[chapter - 1], {})
+	return GameText.text("through.stop.%d" % chapter, NAMES[chapter - 1], {})
 
 
 static func badge(chapter: int) -> String:
-	return i18n.text("through.badge.%d" % chapter, BADGES[chapter - 1], {})
+	return GameText.text("through.badge.%d" % chapter, BADGES[chapter - 1], {})

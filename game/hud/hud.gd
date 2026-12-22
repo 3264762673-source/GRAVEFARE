@@ -125,11 +125,8 @@ func _ready() -> void:
 	_style_status_bar()
 	readout_health_icon.texture = UiKit.icon("heart", 24, Color("#f5f3f4"))
 	readout_overclock_icon.texture = UiKit.icon("bolt", 24, Color("#f5f3f4"))
-	floor_caption.text = i18n.text("hud.floor", "Floor", {})
-	score_caption.text = i18n.text("hud.score", "Score", {})
-	health_caption.text = i18n.text("hud.health", "Health", {})
-	battery_caption.text = i18n.text("hud.overclock", "Overclock", {})
-	rotate_label.text = i18n.text("hud.rotate", "Please play in landscape", {})
+	GameText.language_changed.connect(_refresh_captions)
+	_refresh_captions()
 	badge.connect(&"activated", request_overclock)
 	bar_badge.connect(&"activated", request_overclock)
 	CombatEvents.player_damaged.connect(_on_player_damaged)
@@ -458,7 +455,7 @@ func _apply_chapter_palette(theme_res: Resource) -> void:
 	var bar := _layout == 1
 	var band: Color = UiKit.token("hud_badge_band_c2") if bar else UiKit.token("hud_badge_band_c1")
 	var strap: Color = UiKit.token("hud_badge_strap_c2") if bar else UiKit.token("hud_badge_strap_c1")
-	var access_text: String = i18n.text("hud.badge.sudo", "SUDO ACCESS", {}) if GameState.protagonist == &"sudo" else i18n.text("hud.badge.root", "ROOT ACCESS", {})
+	var access_text: String = GameText.text("hud.badge.sudo", "SUDO ACCESS", {}) if GameState.protagonist == &"sudo" else GameText.text("hud.badge.root", "ROOT ACCESS", {})
 	badge.call(&"apply_palette", strap, band, access_text)
 	bar_badge.call(&"apply_palette", UiKit.token("hud_badge_strap_c2"), UiKit.token("hud_badge_band_c2"), access_text)
 	objective_label.add_theme_color_override("font_color", number if bar else UiKit.token("scene_text"))
@@ -1291,21 +1288,21 @@ func _update_prompt() -> void:
 		if offer != null:
 			execute = true
 			_field_confirmable = offer.get_instance_id()
-			text = i18n.text("field.execute", "Tap Melee to finish", {}) if _touch_mode else i18n.text(
+			text = GameText.text("field.execute", "Tap Melee to finish", {}) if _touch_mode else GameText.text(
 					"prompt.execute", "[F] Execute", {}).replace("[F]", "[" + melee_key() + "]")
 		elif not field_mode and player.has_method(&"find_execution_target") and player.call(&"find_execution_target") != null:
-			text = i18n.text("prompt.execute", "[F] Execute", {})
+			text = GameText.text("prompt.execute", "[F] Execute", {})
 		else:
 			var target: Node = player.call(&"interact_target")
 			if target != null and not _interaction_taught(target):
 				var label: String = target.call(&"interact_prompt")
 				if not label.is_empty():
-					text = label if field_mode and _touch_mode else i18n.text("prompt.interact", "[E] {action}", {"action": label})
+					text = label if field_mode and _touch_mode else GameText.text("prompt.interact", "[E] {action}", {"action": label})
 	var teach := false
 	if field_mode and player.alive and not player.locked:
 		var desktop := player.get_node_or_null(^"DesktopInput")
 		if not _touch_mode and desktop != null and desktop.call(&"needs_capture"):
-			text = "点击回到战斗" if i18n.language() == "zh" else i18n.text("squad.hud.click_to_look", "Click to resume", {})
+			text = GameText.text("squad.hud.resume", "Click to resume", {})
 			execute = false
 			_field_confirmable = 0
 		elif text.is_empty() and _arcs.is_empty() and not _melee_taught and player.weapons.field_melee_in_reach():
@@ -1314,7 +1311,7 @@ func _update_prompt() -> void:
 			teach = Time.get_ticks_msec() < _melee_hint_until
 			_melee_taught = not teach
 			if teach and not _touch_mode:
-				text = "[" + melee_key() + "] " + i18n.text("touch.melee", "Melee", {})
+				text = "[" + melee_key() + "] " + GameText.text("touch.melee", "Melee", {})
 	_field_execute_folded = false
 	if field_mode and _touch_mode and _field_pad != null:
 		_field_pad.call(&"present_execution_offer", execute)
@@ -1505,3 +1502,11 @@ func _draw_damage_arcs() -> void:
 		var angle := atan2(local.x, -local.z) - PI * 0.5
 		var alpha := clampf(float(arc.left) / damage_arc_time, 0.0, 1.0)
 		damage_layer.draw_arc(center, radius, angle - 0.35, angle + 0.35, 24, Color(1, 0.08, 0.1, 0.85 * alpha), 10.0, true)
+
+
+func _refresh_captions() -> void:
+	floor_caption.text = GameText.text("hud.floor", "Floor", {})
+	score_caption.text = GameText.text("hud.score", "Score", {})
+	health_caption.text = GameText.text("hud.health", "Health", {})
+	battery_caption.text = GameText.text("hud.overclock", "Overclock", {})
+	rotate_label.text = GameText.text("hud.rotate", "Please play in landscape", {})

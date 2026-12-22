@@ -227,38 +227,38 @@ func objective_info() -> Dictionary:
 		return info
 	if phase == &"approach":
 		if not gallery_entered:
-			info.text = i18n.text("field.first_path", "Raise the bridge · Left passage", {})
+			info.text = GameText.text("field.first_path", "Raise the bridge · Left passage", {})
 		elif not _gallery_clear():
 			var wave := 3 if spawned_segments.has(&"gallery3") else (2 if spawned_segments.has(&"gallery2") else 1)
-			info.text = i18n.text("field.gallery_dead", "Clear a path to the winch · Wave {count}/3", {"count": wave})
+			info.text = GameText.text("field.gallery_dead", "Clear a path to the winch · Wave {count}/3", {"count": wave})
 			# Lead through the passage until the fight itself is the obstacle.
 			# The base mission supplies the nearest living gallery enemy.
 			var left := _left(&"gallery") + _left(&"gallery2") + _left(&"gallery3")
 			if wave == 3 and left == 1 and info.target != lever:
-				info.text = i18n.text("field.last_bug", "Clear the last bug to unlock the winch", {})
+				info.text = GameText.text("field.last_bug", "Clear the last bug to unlock the winch", {})
 			elif player.global_position.distance_to(lever.global_position) < 3.0:
-				info.text = i18n.text("field.locked", "Winch locked · Clear the gallery", {})
+				info.text = GameText.text("field.locked", "Winch locked · Clear the gallery", {})
 			else:
 				info.target = lever
 	elif phase in [&"bell", &"clear"]:
 		# Don't point back to the bell after the signal has been sent.
-		info.text = i18n.text("field.south", "Cover the train on the south bank", {})
+		info.text = GameText.text("field.south", "Cover the train on the south bank", {})
 		if phase == &"bell":
 			info.target = _nearest_of([], waypoints.get_node("BankCenter") as Node3D)
 	elif info.id == &"d54_m1_return":
-		info.text = i18n.text("field.resume", "Return to the relay to resume charging", {})
+		info.text = GameText.text("field.resume", "Return to the relay to resume charging", {})
 	elif info.id == &"d54_m1_hold":
 		if relay_progress >= 1.0:
-			info.text = i18n.text("field.relay_clear", "Relay charged · Clear the altar", {})
+			info.text = GameText.text("field.relay_clear", "Relay charged · Clear the altar", {})
 		else:
-			info.text = i18n.text("field.hold", "Hold the relay to clear the train", {})
+			info.text = GameText.text("field.hold", "Hold the relay to clear the train", {})
 	elif phase == &"exit" and not back_door.call(&"is_open"):
-		info.text = i18n.text("field.opening", "Gate opening. Move to the exit", {})
+		info.text = GameText.text("field.opening", "Gate opening. Move to the exit", {})
 	elif phase == &"relay" and _north_clear():
-		info.text = i18n.text("field.console", "Start the relay to clear the train", {})
+		info.text = GameText.text("field.console", "Start the relay to clear the train", {})
 	elif _returning and (phase == &"bridge" or phase == &"relay"):
-		info.text = i18n.text("field.return", "Backtrack to the footbridge", {})
+		info.text = GameText.text("field.return", "Backtrack to the footbridge", {})
 		info.target = waypoints.get_node("GalleryMouth")
 	elif phase == &"bridge":
-		info.text = i18n.text("field.rising", "The bridge is rising", {})
+		info.text = GameText.text("field.rising", "The bridge is rising", {})
 	return info

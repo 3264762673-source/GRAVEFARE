@@ -53,4 +53,4 @@ func _finish() -> void:
 func prompt_text() -> String:
 	if state != State.READY:
 		return ""
-	return i18n.text("squad.prompt.combat_shrine", "Activate shrine · clear a wave for a green upgrade", {})
+	return GameText.text("squad.prompt.combat_shrine", "Activate shrine · clear a wave for a green upgrade", {})

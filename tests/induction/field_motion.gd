@@ -10,6 +10,7 @@ var gait_states: Dictionary = {}
 var _cuff_error: float = 0.0
 var _bad_basis: int = 0
 var _sampled_bones: int = 0
+var _execution_rebound: bool
 
 
 func _run() -> void:
@@ -100,7 +101,8 @@ func _run() -> void:
 	await u.screenshot("latch")
 	await u.frames(40)
 	u.check(player.weapons.rounds() > 0 and not player.weapons.reloading, "automatic reload completes")
-	intent.weapon_cycle = 1
+	# Sprinting can collect Night Pass on the way to the practice lane.
+	u.check(player.weapons.select_weapon_id(&"rail"), "draw the scoped rifle")
 	await u.frames(10)
 	await u.screenshot("draw")
 	await u.frames(20)
@@ -142,7 +144,7 @@ func _run() -> void:
 	intent.clear()
 	await u.frames(80)
 	u.check(not glass.visible and glass._contact == 0.0, "unscoping clears light")
-	intent.weapon_cycle = 1
+	u.check(player.weapons.select_weapon_id(&"chainsword"), "draw the cutter")
 	await u.frames(28)
 	await u.screenshot("melee")
 	intent.fire = true
@@ -162,7 +164,7 @@ func _run() -> void:
 	victim.stagger_for(5.0)
 	await u.frames(6)
 	u.check(player.weapons.fire_execution_target() == victim, "finisher opportunity")
-	intent.fire_pressed = true
+	intent.melee = true
 	await u.frames(5)
 	await u.screenshot("seize")
 	await u.frames(10)
@@ -176,9 +178,10 @@ func _run() -> void:
 	process_frame.disconnect(_observe)
 	rig.skeleton_updated.disconnect(_observe_rig)
 	for name: StringName in [&"ready", &"burst", &"release", &"seat", &"regrip", &"draw", &"brace", &"settle",
-			&"focus", &"precision", &"windup", &"cut", &"recover", &"seize", &"execute", &"clamp", &"withdraw", &"rebound", &"flinch",
+			&"focus", &"precision", &"windup", &"cut", &"recover", &"seize", &"execute", &"clamp", &"withdraw", &"flinch",
 			&"latch", &"backhand", &"raise", &"lower", &"gather"]:
 		u.check(states.has(name), "visible action %s" % name)
+	u.check(_execution_rebound, "visible rebound during execution contact")
 	for name: StringName in [&"idle", &"launch", &"sprint", &"brake", &"strafe", &"dash", &"plant",
 			&"turn", &"walk", &"backpedal", &"pivot", &"evade"]:
 		u.check(gait_states.has(name), "visible gait %s" % name)
@@ -192,12 +195,17 @@ func _run() -> void:
 	await u.frames(10)
 	u.check(not is_instance_valid(motion), "field animation controller released")
 	u.check(view.hands.is_ancestor_of(view.weapon_model), "campaign hands own their model")
+	if AudioServer.get_driver_name() == "Dummy":
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("FIELD_MOTION_RESULT")
 
 
 func _observe() -> void:
 	var pose: Dictionary = motion.motion_state()
 	var action: StringName = pose.action
+	if player.locked and motion._rebound and pose.contact > 0.0:
+		_execution_rebound = true
 	var gait: StringName = pose.gait
 	states[action] = int(states.get(action, 0)) + 1
 	gait_states[gait] = int(gait_states.get(gait, 0)) + 1

@@ -3,6 +3,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/RecordsMarks.tres" id="marks"]
 [ext_resource type="ShaderMaterial" path="res://assets/client/greyline/breakage/Scars.tres" id="scar"]
 [ext_resource type="ShaderMaterial" path="res://assets/client/greyline/breakage/Weather.tres" id="Weather"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/rigging/ReturnWell.tres" id="ReturnWell"]
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Burst.tres" id="Burst"]
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Gallery.tres" id="Gallery"]
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Grille.tres" id="Grille"]
@@ -117,6 +118,15 @@ scale = Vector3(1.54, 0.96, 1)
 cast_shadow = 0
 gi_mode = 0
 mesh = ExtResource("Leads")
+material_override = ExtResource("Weather")
+
+[node name="ReturnWell" type="MeshInstance3D" parent="."]
+position = Vector3(-13, -5, 0)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 23.0
+visibility_range_end_margin = 1.0
+mesh = ExtResource("ReturnWell")
 material_override = ExtResource("Weather")
 
 [node name="Sluice" type="MeshInstance3D" parent="."]

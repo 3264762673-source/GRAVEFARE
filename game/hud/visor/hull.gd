@@ -4,8 +4,8 @@ extends Control
 
 const Ink = preload("res://game/hud/visor/visor_ink.gd")
 const Meter = preload("res://game/greyline/dials/meter.gd")
-const SWEEP := deg_to_rad(40.0)
-const START := PI - SWEEP * 0.5
+const DEFAULT_ARC := deg_to_rad(40.0)
+const TOUCH_ARC := deg_to_rad(10.0)
 const CELLS := Meter.PLATE_CELLS
 const JOINT := 0.0085
 const SHIELD := Color("83e4f8")
@@ -19,6 +19,11 @@ const MASK_RADIUS := 54.0
 @onready var _hud: Control = $"../.."
 var _alarm := false
 var _center := Vector2.ZERO
+var _sweep := DEFAULT_ARC
+var _start: float:
+	get:
+		return PI - _sweep * 0.5
+var _readout_offset := 0.0
 var _radius := 0.0
 var _spacing := 60.0
 
@@ -30,8 +35,10 @@ var _film_life := 1.0
 
 func film_place(span: Vector2) -> void:
 	_film = true
+	_sweep = DEFAULT_ARC
+	_readout_offset = 0.0
 	_spacing = 42.0
-	_radius = 194.0 / sin(SWEEP * 0.5)
+	_radius = 194.0 / sin(_sweep * 0.5)
 	_center = Vector2(_radius + 18.0, 208.0)
 	position = Vector2(20.0,span.y*.5-208.0)
 	size = Vector2(138.0,452.0)
@@ -49,21 +56,24 @@ func film_damage(at: float) -> void:
 func place(insets: Vector4, touch: bool) -> void:
 	var space: Vector2 = _hud.size
 	var mid := space.y * 0.5
-	_spacing = 52.0 if touch else 60.0
-	var left := insets.x + (35.0 if touch else 45.0)
+	_spacing = 44.0 if touch else 60.0
+	_sweep = TOUCH_ARC if touch else DEFAULT_ARC
+	# Let the rail hug the safe edge while keeping three digits inside it.
+	var left := insets.x + (8.0 if touch else 45.0)
+	_readout_offset = maxf(0.0, insets.x + _spacing * 0.5 + 4.0 - left)
 	# Keep the instrument height independent of the bend. Both ends stay
 	# equally far from the reticle even when only one inset is occupied.
 	var height := touch_height if touch else desktop_height
 	var room := mid - maxf(insets.y, insets.w) - 102.0
 	var half_height := minf(height * 0.5, maxf(62.0, room))
-	_radius = half_height / sin(SWEEP * 0.5)
+	_radius = half_height / sin(_sweep * 0.5)
 	var c := Vector2(left + _radius, mid)
-	var tip := c + Vector2.from_angle(START) * _radius
+	var tip := c + Vector2.from_angle(_start) * _radius
 	position = Vector2(left - 12.0, mid - half_height - 12.0)
 	size = Vector2(tip.x - left + _spacing + 24.0, half_height * 2.0 + 58.0)
 	_center = c - position
 	# One column per rail. Keep the underlying meter controls for the
-	# campaign bindings, but centre each number on the matching curve.
+	# campaign bindings, with enough space for the outer number.
 	var box: BoxContainer = _hud._vitals_box
 	for label: Label in [_hud._armor_label, _hud._health_label]:
 		label.custom_minimum_size.x = _spacing - 1.0
@@ -73,7 +83,7 @@ func place(insets: Vector4, touch: bool) -> void:
 	box.add_theme_constant_override(&"separation", 0)
 	var height_px := box.get_combined_minimum_size().y
 	box.size = Vector2(2.0 * _spacing, height_px)
-	box.position = Vector2(left - _spacing * 0.5, mid - height_px * 0.5 - 1.0).round()
+	box.position = Vector2(left + _readout_offset - _spacing * 0.5, mid - height_px * 0.5 - 1.0).round()
 	get_node(^"../Canopy").queue_redraw()
 	for i in 2:
 		_hud._gauges[i].queue_redraw()
@@ -94,7 +104,7 @@ func readout(plate: bool) -> Rect2:
 
 func outline(plate: bool, fraction: float) -> Vector2:
 	var r := _radius if plate else _radius - _spacing
-	return _center + Vector2.from_angle(START + SWEEP * fraction) * r
+	return _center + Vector2.from_angle(_start + _sweep * fraction) * r
 
 
 func crest(plate: bool) -> Vector2:
@@ -104,7 +114,7 @@ func crest(plate: bool) -> Vector2:
 
 
 func live_length() -> float:
-	return _radius * SWEEP
+	return _radius * _sweep
 
 
 func _mask(y: float) -> float:
@@ -135,25 +145,25 @@ func _draw() -> void:
 		_arc(self, _center, r, 0.0, 1.0, width + 1.0, Color(c, 0.13))
 		var start := outline(plate, 0.0)
 		var end := outline(plate, 1.0)
-		var cap := Vector2.from_angle(START + SWEEP) * (width * 0.5 + 2.0)
+		var cap := Vector2.from_angle(_start + _sweep) * (width * 0.5 + 2.0)
 		draw_line(end - cap, end + cap, Color(c, 0.96), 2.3, true)
-		var foot := Vector2.from_angle(START) * cap.length()
+		var foot := Vector2.from_angle(_start) * cap.length()
 		draw_line(start - foot, start + foot, Color(c, 0.96), 2.3, true)
 	# One short divider makes the two independent readings unambiguous.
-	var split := _center - Vector2(_radius - _spacing * 0.5, 0)
+	var split := _center - Vector2(_radius - _spacing * 0.5 - _readout_offset, 0)
 	draw_line(split + Vector2(-2, 8), split + Vector2(2, -8), Color("badfe88c"), 1.6, true)
 	for i in 21:
 		var f := i / 20.0
 		if i == 10:
 			continue
-		var ray := Vector2.from_angle(START + SWEEP * f)
+		var ray := Vector2.from_angle(_start + _sweep * f)
 		var point := _center + ray * (_radius - 9.0)
 		var fade := _mask(point.y - _center.y)
 		var length := 7.0 if i % 5 == 0 else 3.0
 		var ink := Color("c4f1fecc") if i % 5 == 0 else Color("99c8dc88")
 		draw_line(point, point - ray * length, Color(Ink.INK, 0.42 * fade), 3.2, true)
 		draw_line(point, point - ray * length, Color(ink, ink.a * fade), 1.6, true)
-	var ray := Vector2.from_angle(START + SWEEP * 0.30)
+	var ray := Vector2.from_angle(_start + _sweep * 0.30)
 	var notch := outline(false, 0.30) - ray * 6.0
 	var offset := ray.orthogonal() * 4.0
 	draw_colored_polygon(PackedVector2Array([notch, notch - ray * 6.0 + offset, notch - ray * 6.0 - offset]),
@@ -166,7 +176,7 @@ func _arc(canvas: Control, center: Vector2, radius: float, a: float, b: float, w
 	# Keep the full angular range for health, damage tails and armour
 	# recovery. Fade only the portion of each stroke behind the digits.
 	if b <= 0.32 or a >= 0.68:
-		canvas.draw_arc(center, radius, START + a * SWEEP, START + b * SWEEP,
+		canvas.draw_arc(center, radius, _start + a * _sweep, _start + b * _sweep,
 				maxi(3, ceili((b - a) * 48.0)), ink, width, true)
 		return
 	var steps := maxi(2, ceili((b - a) * 64.0))
@@ -174,7 +184,7 @@ func _arc(canvas: Control, center: Vector2, radius: float, a: float, b: float, w
 	var colors := PackedColorArray()
 	for i in steps + 1:
 		var t := lerpf(a, b, float(i) / steps)
-		var offset := Vector2.from_angle(START + SWEEP * t) * radius
+		var offset := Vector2.from_angle(_start + _sweep * t) * radius
 		path.append(center + offset)
 		colors.append(Color(ink, ink.a * _mask(offset.y)))
 	canvas.draw_polyline_colors(path, colors, width, true)
@@ -205,7 +215,7 @@ func paint(canvas: Control) -> void:
 	if shield and canvas.ratio == 0.0:
 		for i in CELLS:
 			var fraction := (float(i) + 0.5) / CELLS
-			var angle := START + SWEEP * fraction
+			var angle := _start + _sweep * fraction
 			var point := center + Vector2.from_angle(angle) * radius
 			var slash := Vector2.from_angle(angle + 0.47) * 5.0
 			canvas.draw_line(point - slash, point + slash, Color("fa8775"), 2.5, true)
@@ -228,7 +238,7 @@ func fracture(layer: Control, amount: float) -> void:
 		var f := float(i) / CELLS
 		if is_equal_approx(f, 0.5):
 			continue
-		var ray := Vector2.from_angle(START + SWEEP * f)
+		var ray := Vector2.from_angle(_start + _sweep * f)
 		var side := ray.orthogonal() * amount * 4.0
 		var a := center + ray * _radius
 		var split := PackedVector2Array([a + ray * 9.0, a + side, a - side - ray * 3.0, a - ray * 8.0])

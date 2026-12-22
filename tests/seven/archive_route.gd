@@ -13,6 +13,7 @@ var _marks: Node3D
 var _reserve: bool
 var _recover: bool
 var _steps: Array[int] = []
+var _breach_units: Array[StringName] = []
 var _wins: int = 0
 var _last_shot: String
 
@@ -38,13 +39,24 @@ func _run() -> void:
 	u.data["beats"] = _steps
 	u.data["completed"] = _wins
 	u.data["last"] = _last_shot
+	await _leave_registry()
 	u.finish(RESULT)
+
+
+func _leave_registry() -> void:
+	# Fixed-step runs finish before the last rail and radio buffers drain.
+	game.open_main_menu()
+	await u.frames(6)
+	if AudioServer.get_driver_name() == "Dummy" and not OS.get_cmdline_user_args().has("film_audio=on"):
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 
 
 func _enter_registry() -> void:
 	await preload("res://tests/induction/film_audio.gd").enter(self, u)
 	game = u.game_root()
 	menus = game.menus
+	game.settings.can_save = false
 	if DisplayServer.get_name() == "headless":
 		game.open_main_menu()
 	else:
@@ -52,6 +64,7 @@ func _enter_registry() -> void:
 			if not game.boot_loading():
 				break
 			await process_frame
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	root.size = Vector2i(_arg("width", "844").to_int(), _arg("height", "390").to_int())
 	game.touch.force_visible = true
 	game.touch.safe_insets_override = Vector4(68, 0, 68, 24)
@@ -70,10 +83,11 @@ func _enter_registry() -> void:
 	intent = player.intent
 	mission = level.get_node("Mission")
 	mission.completed.connect(_report)
+	mission.encounters.child_entered_tree.connect(_entered_shaft)
 	_orders = level.get_node("Orders")
 	_marks = level.get_node("ArchiveMarks")
 	for part: String in [
-		"FieldSound", "FieldScore", "FieldQuality", "FieldWarning", "FieldDash",
+		"FieldSound", "Machines/LiftCar/RegistryDrive", "FieldQuality", "FieldWarning", "FieldDash",
 		"FieldHit", "FieldShards", "GreyBlast"
 	]:
 		u.check(level.has_node(part), "field service %s" % part)
@@ -90,41 +104,44 @@ func _report(data: Dictionary) -> void:
 	u.data["stats"] = data.duplicate()
 
 
+func _entered_shaft(actor: Node) -> void:
+	if actor.get_meta(&"segment", &"") == &"side":
+		_breach_units.append(actor.get_meta(&"kind"))
+
+
 func _beat(which: int) -> void:
-	for frame in 600:
-		if _orders.active and not _orders.preparing and _orders.elapsed > 0.25:
+	# All four orders play on the radio. In particular the last call
+	# begins when the lift goes up, while the evacuation is still locked.
+	for tick in 240:
+		if mission.step == which and _orders.index == which:
 			break
-		await process_frame
-	u.check(_orders.active and mission.step == which and paused, "staging %d" % which)
-	u.check(_wins == 0, "report still held during %d" % which)
-	if not _orders.active:
+		await physics_frame
+	u.check(mission.step == which and _orders.index == which, "live order %d" % which)
+	u.check(_wins == 0 and not _orders.active and not paused, "no cut or report %d" % which)
+	if not u.failures.is_empty():
 		return
-	_steps.append(mission.step)
+	_steps.append(which)
+	player.invulnerable = true
+	player.set_input_owner(&"script")
 	var clock: float = mission._clock
-	var hold: float = mission.extract_progress
 	var car: float = mission.lift.progress()
-	var ramp: float = mission.last_ramp.progress()
-	await u.frames(6)
-	u.check(is_equal_approx(clock, mission._clock), "mission clock held for %d" % which)
-	u.check(is_equal_approx(hold, mission.extract_progress), "copy held for %d" % which)
-	u.check(is_equal_approx(car, mission.lift.progress()), "car held for %d" % which)
-	u.check(is_equal_approx(ramp, mission.last_ramp.progress()), "ramp held for %d" % which)
-	if which == 42:
-		u.check(_marks.get_node("Playback").visible and not mission.carried.visible, "one prop")
+	var channel: Node = _orders.get_node("HudLayer/Transmission")
+	u.check(not channel.current_key().is_empty(), "call received %d" % which)
+	var held := true
+	for tick in 1800:
+		await physics_frame
+		if _orders.active or paused or root.get_camera_3d() != player.camera:
+			held = false
+			break
+		if tick >= 7 and (_arg("watch", "off") != "on" or channel.current_key().is_empty()):
+			break
+	u.check(held and mission._clock > clock and player.alive, "live camera and clock %d" % which)
+	if _arg("watch", "off") == "on":
+		u.check(channel.current_key().is_empty(), "call completed %d" % which)
+	if which == 43:
+		u.check(mission.lift.progress() < car and player.global_position.y > -5.04, "riding during call")
 	if _arg("shots", "off") == "on":
 		await u.screenshot("order_%d" % which)
-	if _arg("watch", "off") != "on":
-		_orders.skip()
-	for frame in 3600:
-		if not _orders.active:
-			break
-		await process_frame
-	await u.frames(3)
-	u.check(not _orders.active and not _marks.get_node("Playback").visible, "release %d" % which)
-	if which != 43:
-		u.check(not paused and player.alive, "control restored after %d" % which)
-		player.invulnerable = true
-		player.set_input_owner(&"script")
 
 
 func _go(to: Vector3, order: int = -1) -> void:
@@ -133,7 +150,7 @@ func _go(to: Vector3, order: int = -1) -> void:
 	for frame in 480:
 		var d: Vector3 = to - player.global_position
 		d.y = 0.0
-		if d.length() < 0.31 or _orders.active:
+		if d.length() < 0.31 or _orders.active or _wins > 0:
 			break
 		player.rotation.y = atan2(-d.x, -d.z)
 		intent.move = Vector2(0, 1)
@@ -144,7 +161,7 @@ func _go(to: Vector3, order: int = -1) -> void:
 	await u.frames(3)
 	var arrived: bool = player.global_position.distance_to(to) < 0.84 and not _orders.active
 	if order != -1:
-		arrived = _orders.active and mission.step == order
+		arrived = not _orders.active and mission.step == order and (arrived or _wins == 1)
 	u.check(arrived, "walk to %s, actual %s, stage %s" % [to, player.global_position, mission.stage])
 
 
@@ -212,7 +229,8 @@ func _lower_gallery() -> void:
 	await _go(mission._route[6].global_position)
 	if not u.failures.is_empty():
 		return
-	u.check(mission.objective_info().target == mission.brake, "optional brake announced")
+	u.check(mission.route_branch() == mission.brake and mission.objective_info().target == mission.core,
+			"brake shown alongside the main route")
 	await _go(Vector3(-7.52, -5, -2.68))
 	await _look("shutters", mission.brake.aim_point())
 	if _reserve:
@@ -255,7 +273,7 @@ func _record() -> void:
 	if not u.failures.is_empty():
 		return
 	for frame in 540:
-		if _orders.active:
+		if mission.core_taken:
 			break
 		if frame % 12 == 0:
 			_kill_all()
@@ -263,13 +281,27 @@ func _record() -> void:
 	await _beat(42)
 	u.check(mission.core_taken and mission.carried.visible, "actual portable cylinder")
 	u.check(lights.visible_instance_count == 47 and not mission.ramp_link.enabled, "all 47 copied")
-	u.check(mission._segment_alive(&"side") == (0 if _reserve else 3), "side rush choice")
+	await _check_breach("side rush choice")
 	u.check(is_equal_approx(mission.lift_down_seconds, 15.0 if _reserve else 9.5), "lift speed")
 	await _look("return", Vector3(0, -2.7, 10.5))
 	if _recover:
+		_breach_units.clear()
 		await _retry(&"core", 42)
 		u.check(mission.core_taken and mission.brake.used == _reserve, "saved brake and voices")
-		u.check(mission._segment_alive(&"side") == (0 if _reserve else 3), "restored side rush")
+		await _check_breach("restored side rush")
+
+
+func _check_breach(label: String) -> void:
+	# Watch the actual arrivals. A bloater can already have detonated
+	# by the end of the long radio check. Queued enemies have not arrived.
+	var window: float = mission.cue_lead + 2.0 * mission.spawn_stagger
+	await u.frames(ceili(window * Engine.physics_ticks_per_second) + 6)
+	var expected: Array[StringName] = []
+	if not _reserve:
+		expected.assign([&"xeno", &"xeno", &"bloater"])
+	u.data[label] = {"arrived": _breach_units.duplicate(), "remaining": mission._segment_alive(&"side")}
+	u.check(_breach_units == expected, label)
+	u.check(mission.side_door.is_open() != _reserve, "return well access " + label)
 
 
 func _ride() -> void:
@@ -292,6 +324,7 @@ func _ride() -> void:
 	u.check(mission.stage == &"lift_up", "boarding sends deck up")
 	if not u.failures.is_empty():
 		return
+	await _beat(43)
 	for frame in 540:
 		if mission.stage == &"lever":
 			break
@@ -299,12 +332,12 @@ func _ride() -> void:
 	u.check(mission.lever.enabled and player.global_position.y > -0.35, "lift carries player")
 	_kill_all()
 	if _recover:
-		await _retry(&"top", 42)
+		await _retry(&"top", 43)
 	await _look("platform_gate", mission.lever.aim_point())
 	await _use(mission.lever)
 	u.check(mission.lever.used and mission.grate.is_moving(), "lever drives grate")
 	if _recover:
-		await _retry(&"top", 42)
+		await _retry(&"top", 43)
 	for frame in 180:
 		if mission.stage == &"open":
 			break
@@ -317,7 +350,6 @@ func _platform() -> void:
 	await _go(mission.evac.global_position, 43)
 	if not u.failures.is_empty():
 		return
-	await _beat(43)
 	u.check(_steps == [40, 41, 42, 43], "ordered, unique story beats")
 	u.check(_wins == 1 and mission.stage == &"won", "one report after final handoff")
 	u.check(game.last_results.get("won", false), "chapter report reached")

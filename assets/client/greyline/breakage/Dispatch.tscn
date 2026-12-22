@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/client/greyline/rigging/TransferBay.tscn" id="bay"]
+
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/ServiceFloor.tres" id="ServiceFloor"]
 
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/DispatchMarks.tres" id="marks"]
@@ -16,6 +18,8 @@
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Spill.tres" id="Spill"]
 
 [node name="Ruin" type="Node3D"]
+
+[node name="TransferBay" parent="." instance=ExtResource("bay")]
 
 [node name="RippedGlass" type="MeshInstance3D" parent="."]
 position = Vector3(-15.15, 4.91, 56.04)
@@ -173,7 +177,7 @@ material_override = ExtResource("Weather")
 [node name="Scatter" type="Node3D" parent="."]
 
 [node name="Pallet" type="MeshInstance3D" parent="Scatter"]
-position = Vector3(-14.46, 0, 56.46)
+position = Vector3(-15.02, 0, 56.46)
 rotation = Vector3(0, -0.08, 0)
 scale = Vector3(1.16, 1.16, 1.16)
 cast_shadow = 0
@@ -184,8 +188,8 @@ mesh = ExtResource("Skid")
 material_override = ExtResource("Weather")
 
 [node name="Drain" type="MeshInstance3D" parent="Scatter"]
-position = Vector3(-13.83, 0, 57.77)
-rotation = Vector3(0, 0.14, 0)
+position = Vector3(-16.24, 0, 57.54)
+rotation = Vector3(0, 0.419, 0)
 scale = Vector3(0.94, 0.94, 0.94)
 cast_shadow = 0
 gi_mode = 0

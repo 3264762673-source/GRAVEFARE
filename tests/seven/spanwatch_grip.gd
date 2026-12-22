@@ -98,7 +98,13 @@ func _contact_roles() -> void:
 	var edge := Vector2(0, -118)
 	_tap(0, left, true)
 	_drag(0, left + edge, edge)
+	var side := _point(&"fire_left")
+	u.check(side.y < left.y and is_equal_approx(side.x, left.x), "left trigger above movement")
+	_tap(1, side, true)
+	u.check(intent.fire and pad._stick_index == 0, "left trigger while moving")
 	_tap(2, fire, true)
+	_tap(1, side, false, true)
+	u.check(intent.fire and intent.fire_pressed, "cancel only one of two triggers")
 	_drag(2, blade, blade - fire)
 	u.check(
 			intent.fire and intent.look.length() > 0.1 and not intent.melee,
@@ -282,14 +288,27 @@ func _layout_menu() -> void:
 	await _click(_page.get_node("Dial/Column/Opacity/Less"))
 	await _click(_page.get_node("Header/Trace"))
 	var motion := Vector2(24, -12)
-	_tap(4, at, true)
-	_drag(4, at + motion, motion)
-	_tap(4, at + motion, false)
+	var screen: Vector2 = _page.get_node("Faces").get_global_transform_with_canvas() * at
+	_tap(4, screen, true)
+	_drag(4, screen + motion, motion)
+	_tap(4, screen + motion, false)
 	await u.frames(2)
 	await u.screenshot("edited")
 	var new_center: Vector2 = _page._grip.centers[&"fire"]
 	u.check(new_center.distance_to(at) > 2.0, "touch repositions the selected action")
 	u.check(_page._grip.trace and game.is_paused(), "preview can draw both thumbs while paused")
+	var targets := {}
+	for key: StringName in [&"quest", &"minimap"]:
+		var transform: Transform2D = _page.get_node("Faces").get_global_transform_with_canvas()
+		var origin_at: Vector2 = _page._grip.centers[key]
+		var from := transform * origin_at
+		var delta := Vector2(36, 18) if key == &"quest" else Vector2(-48, 0)
+		_tap(5, from, true)
+		_drag(5, from + delta, delta)
+		_tap(5, from + delta, false)
+		await _click(_page.get_node("Dial/Column/Size/Less"))
+		targets[key] = _page._grip.rect(key)
+		u.check(_page._selected == key and targets[key].get_center().distance_to(origin_at) > 10, "drag " + key)
 	u.check(_options.touch_layout.is_empty(), "draft isolated until Apply")
 	await _click(_page.get_node("Header/Apply"))
 	u.check(not _page.visible and settings.settings_open(), "return to existing settings")
@@ -297,6 +316,10 @@ func _layout_menu() -> void:
 	game.resume()
 	await u.frames(4)
 	u.check(pad._grip.trace, "thumb trace saved")
+	for key: StringName in targets:
+		var item: Control = game.v2_hud._quest_tab if key == &"quest" else film.get_node("HudLayer/Minimap")
+		var actual := item.get_global_rect()
+		u.check(actual.position.distance_to(targets[key].position) < 1.0 and actual.size.distance_to(targets[key].size) < 1.0, "live frame matches editor " + key)
 	u.check(_point(&"fire").distance_to(new_center) < 1.0, "saved position stable")
 	u.check(absf(pad.button(&"fire").modulate.a - 0.95) < 0.01, "stored opacity")
 	u.check(absf(pad._grip.scale_for(&"fire") - 0.95) < 0.01, "stored size")

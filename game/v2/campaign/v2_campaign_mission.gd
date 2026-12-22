@@ -16,7 +16,7 @@ extends Resource
 
 ## Localised mission name.
 func display_name() -> String:
-	return i18n.text(name_key, name_default, {}) if not name_key.is_empty() else name_default
+	return GameText.text(name_key, name_default, {}) if not name_key.is_empty() else name_default
 
 
 ## True when the mission scene exists in this build (M2 / M3 may still be in production).

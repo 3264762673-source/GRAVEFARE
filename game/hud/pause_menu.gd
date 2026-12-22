@@ -46,7 +46,7 @@ func _ready() -> void:
 	_settings_page.root.visibility_changed.connect(_settings_toggled)
 	resized.connect(_clear_contact)
 	resized.connect(_layout_station, CONNECT_DEFERRED)
-	i18n.language_changed.connect(_refresh_text)
+	GameText.language_changed.connect(_refresh_text)
 	_refresh_text()
 
 
@@ -189,6 +189,16 @@ func _build_settings() -> void:
 	var list := UiKit.vbox(_scroll, 10)
 	_rows = list
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_captions[&"language"] = UiKit.label(list, "", "")
+	var picker := OptionButton.new()
+	picker.fit_to_longest_item = false
+	picker.focus_mode = Control.FOCUS_ALL
+	for code: String in GameText.OPTIONS:
+		picker.add_item(GameText.OPTIONS[code])
+		picker.set_item_metadata(picker.item_count - 1, code)
+	picker.item_selected.connect(func(index: int) -> void: GameText.select(picker.get_item_metadata(index)))
+	list.add_child(picker)
+	_controls[&"language"] = picker
 	for bus in GameSettings.BUSES:
 		_controls[bus] = _slider(list, bus, 0.0, 1.0, 0.05, func(v: float) -> void: settings.set_volume(bus, v))
 	_controls[&"mouse_sensitivity"] = _slider(list, &"mouse_sensitivity", 0.1, 3.0, 0.05, func(v: float) -> void: settings.set_value(&"mouse_sensitivity", v))
@@ -420,12 +430,12 @@ func _readout(value: float, key: StringName) -> void:
 func _switch_text(enabled: bool, key: StringName) -> void:
 	if not _station:
 		return
-	var state: String = i18n.text("station.on", "On", {}) if enabled else i18n.text("station.off", "Off", {})
-	var label: String = i18n.text("station.auto", "Easy fire", {})
+	var state: String = GameText.text("station.on", "On", {}) if enabled else GameText.text("station.off", "Off", {})
+	var label: String = GameText.text("station.auto", "Easy fire", {})
 	if key == &"impact_detail":
-		label = i18n.text("field.grip.detail", "Extra impact and scan effects", {})
+		label = GameText.text("field.grip.detail", "Extra impact and scan effects", {})
 	elif key == &"vibration":
-		label = i18n.text("field.grip.vibration", "Phone vibration", {})
+		label = GameText.text("field.grip.vibration", "Phone vibration", {})
 	_controls[key].text = "%s   ·   %s" % [label, state]
 
 
@@ -445,40 +455,44 @@ func _open_layout() -> void:
 
 ## Refresh the open controls in place. Keep slider values, keyboard focus and the journal intact.
 func _refresh_text() -> void:
-	_captions[&"pause"].text = i18n.text("pause.title", "Paused", {})
-	_buttons[&"resume"].text = i18n.text("pause.resume", "Resume", {})
-	_buttons[&"restart"].text = i18n.text("pause.restart", "Restart map", {})
-	_buttons[&"settings"].text = i18n.text("pause.settings", "Settings", {})
-	_buttons[&"menu"].text = i18n.text("pause.menu", "Main menu", {})
-	_captions[&"settings"].text = i18n.text("settings.title", "Settings", {})
-	_captions[&"Master"].text = i18n.text("settings.bus.master", "Master volume", {})
-	_captions[&"Music"].text = i18n.text("settings.bus.music", "Music", {})
-	_captions[&"SFX"].text = i18n.text("settings.bus.sfx", "Sound effects", {})
-	_captions[&"Ambience"].text = i18n.text("settings.bus.ambience", "Ambience", {})
-	_captions[&"Voice"].text = i18n.text("settings.bus.voice", "Voice", {})
-	_captions[&"mouse_sensitivity"].text = i18n.text("settings.mouse", "Mouse sensitivity", {})
-	_captions[&"touch_sensitivity"].text = i18n.text("settings.touch", "Touch sensitivity", {})
-	_controls[&"touch_layout"].text = i18n.text("field.grip.layout", "Touch layout", {})
-	_captions[&"camera_strength"].text = i18n.text("settings.camera", "Camera feedback strength", {})
-	_captions[&"flash_strength"].text = i18n.text("field.grip.flash", "Flash intensity", {})
-	_controls[&"vibration"].text = i18n.text("field.grip.vibration", "Phone vibration", {})
-	_controls[&"impact_detail"].text = i18n.text("field.grip.detail", "Extra impact and scan effects", {})
-	_captions[&"fov"].text = i18n.text("settings.fov", "Field of view (vertical)", {})
+	_captions[&"language"].text = GameText.text("settings.language", "Language")
+	var picker: OptionButton = _controls[&"language"]
+	picker.set_item_text(0, GameText.text("settings.follow", GameText.OPTIONS[""]))
+	picker.select(GameText.OPTIONS.keys().find(GameText.preference))
+	_captions[&"pause"].text = GameText.text("pause.title", "Paused", {})
+	_buttons[&"resume"].text = GameText.text("pause.resume", "Resume", {})
+	_buttons[&"restart"].text = GameText.text("pause.restart", "Restart map", {})
+	_buttons[&"settings"].text = GameText.text("pause.settings", "Settings", {})
+	_buttons[&"menu"].text = GameText.text("pause.menu", "Main menu", {})
+	_captions[&"settings"].text = GameText.text("settings.title", "Settings", {})
+	_captions[&"Master"].text = GameText.text("settings.bus.master", "Master volume", {})
+	_captions[&"Music"].text = GameText.text("settings.bus.music", "Music", {})
+	_captions[&"SFX"].text = GameText.text("settings.bus.sfx", "Sound effects", {})
+	_captions[&"Ambience"].text = GameText.text("settings.bus.ambience", "Ambience", {})
+	_captions[&"Voice"].text = GameText.text("settings.bus.voice", "Voice", {})
+	_captions[&"mouse_sensitivity"].text = GameText.text("settings.mouse", "Mouse sensitivity", {})
+	_captions[&"touch_sensitivity"].text = GameText.text("settings.touch", "Touch sensitivity", {})
+	_controls[&"touch_layout"].text = GameText.text("field.grip.layout", "Touch layout", {})
+	_captions[&"camera_strength"].text = GameText.text("settings.camera", "Camera feedback strength", {})
+	_captions[&"flash_strength"].text = GameText.text("field.grip.flash", "Flash intensity", {})
+	_controls[&"vibration"].text = GameText.text("field.grip.vibration", "Phone vibration", {})
+	_controls[&"impact_detail"].text = GameText.text("field.grip.detail", "Extra impact and scan effects", {})
+	_captions[&"fov"].text = GameText.text("settings.fov", "Field of view (vertical)", {})
 	_refresh_fov_label((_controls[&"fov"] as HSlider).value)
-	_captions[&"quality"].text = i18n.text("settings.quality", "Graphics quality", {})
+	_captions[&"quality"].text = GameText.text("settings.quality", "Graphics quality", {})
 	var quality: OptionButton = _controls[&"quality"] as OptionButton
 	var tiers: Dictionary[StringName, String] = {
-		&"auto": i18n.text("settings.quality.auto", "Auto", {}),
-		&"high": i18n.text("settings.quality.high", "High", {}),
-		&"medium": i18n.text("settings.quality.medium", "Medium", {}),
-		&"low": i18n.text("settings.quality.low", "Low", {}),
+		&"auto": GameText.text("settings.quality.auto", "Auto", {}),
+		&"high": GameText.text("settings.quality.high", "High", {}),
+		&"medium": GameText.text("settings.quality.medium", "Medium", {}),
+		&"low": GameText.text("settings.quality.low", "Low", {}),
 	}
 	for index: int in GameSettings.QUALITY_LEVELS.size():
 		quality.set_item_text(index, tiers[GameSettings.QUALITY_LEVELS[index]])
-	(_controls[&"easy_fire"] as CheckButton).text = i18n.text("settings.easy_fire", "Easy fire (auto-fire while the crosshair is on an enemy)", {})
-	_buttons[&"back"].text = i18n.text("settings.back", "Back", {})
+	(_controls[&"easy_fire"] as CheckButton).text = GameText.text("settings.easy_fire", "Easy fire (auto-fire while the crosshair is on an enemy)", {})
+	_buttons[&"back"].text = GameText.text("settings.back", "Back", {})
 	if _station:
-		_buttons[&"restart"].text = i18n.text("station.restart", "Restart chapter", {})
+		_buttons[&"restart"].text = GameText.text("station.restart", "Restart chapter", {})
 		_refresh_meters()
 		_layout_station.call_deferred()
 
@@ -512,7 +526,7 @@ func _refresh_fov_label(vertical: float) -> void:
 	if _fov_label == null:
 		return
 	var horizontal := rad_to_deg(2.0 * atan(tan(deg_to_rad(vertical) * 0.5) * 16.0 / 9.0))
-	_fov_label.text = i18n.text("settings.fov_value", "{v}° (16:9 horizontal {h}°)", {"v": roundi(vertical), "h": roundi(horizontal)})
+	_fov_label.text = GameText.text("settings.fov_value", "{v}° (16:9 horizontal {h}°)", {"v": roundi(vertical), "h": roundi(horizontal)})
 
 
 func _sync_controls() -> void:

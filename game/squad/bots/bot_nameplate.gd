@@ -12,19 +12,19 @@ func _ready() -> void:
 	if hero == null and get_parent() is SquadHero:
 		hero = get_parent() as SquadHero
 	position = Vector3(0.0, height, 0.0)
-	i18n.language_changed.connect(refresh)
+	GameText.language_changed.connect(refresh)
 	refresh()
 
 
 func _exit_tree() -> void:
-	if i18n.language_changed.is_connected(refresh):
-		i18n.language_changed.disconnect(refresh)
+	if GameText.language_changed.is_connected(refresh):
+		GameText.language_changed.disconnect(refresh)
 
 
 func refresh() -> void:
 	var hero_name: String = ""
 	if hero != null and hero.data != null:
 		hero_name = hero.data.display_text()
-	text = i18n.text("squad.bot.nameplate", "◆ {name}（AI）", {"name": hero_name})
+	text = GameText.text("squad.bot.nameplate", "◆ {name}（AI）", {"name": hero_name})
 	if hero != null and hero.data != null:
 		modulate = hero.data.color.lerp(Color.WHITE, 0.45)

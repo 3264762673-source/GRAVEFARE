@@ -74,6 +74,10 @@ func _glass(item: Node, signal_base: bool) -> void:
 			old.hide()
 			old.get_parent().add_child(meridian.instantiate())
 	for part: MeshInstance3D in anchor.find_children("*", "MeshInstance3D", true, false):
+		# Already baked in the armory. Keep the enamel and the signalling
+		# rim in all halls, including after the low quality pass.
+		if part.has_meta(&"railway_exhibit"):
+			continue
 		var box: BoxMesh = part.mesh as BoxMesh
 		if box != null and die != null:
 			part.mesh = _casting(box.size, part.get_active_material(0) as StandardMaterial3D)

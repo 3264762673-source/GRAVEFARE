@@ -50,4 +50,4 @@ func _refresh_inventory() -> void:
 		label.text = str(level) if level > 0 else ""
 		(
 				label.tooltip_text
-		) = i18n.text(StringName("occult.%s.name" % id), String(OCCULT_NAMES.get(id, OccultSystem.display_name(id))), {})
+		) = GameText.text(StringName("occult.%s.name" % id), String(OCCULT_NAMES.get(id, OccultSystem.display_name(id))), {})

@@ -144,48 +144,48 @@ func _process(delta: float) -> void:
 
 func objective_info() -> Dictionary:
 	if finished_run:
-		return _info(&"done", i18n.text("d55.m7.obj.done", "Arsenal clear", {}), null)
+		return _info(&"done", GameText.text("d55.m7.obj.done", "Arsenal clear", {}), null)
 	if not power_disabled:
 		if _power_wave_started and not _power_wave_cleared:
 			return _info(
 					&"power",
-					i18n.text(
+					GameText.text(
 							"d55.m7.obj.clear_power",
 							"Clear the power room · {count} left",
 							{ "count": _alive_in_wave(&"power") + _power_pending_spawns }
 					),
 					power_relay
 			)
-		return _info(&"power", i18n.text("d55.m7.obj.power", "Cut power to the relay in the left wing", {}), power_relay)
+		return _info(&"power", GameText.text("d55.m7.obj.power", "Cut power to the relay in the left wing", {}), power_relay)
 	if not key_carried:
 		if _key_wave_started and not _key_wave_cleared:
 			return _info(
 					&"key",
-					i18n.text(
+					GameText.text(
 							"d55.m7.obj.clear_key",
 							"Clear the key room · {count} left",
 							{ "count": _alive_in_wave(&"key") + _key_pending_spawns }
 					),
 					armory_key
 			)
-		return _info(&"key", i18n.text("d55.m7.obj.key", "Retrieve the arsenal key from the right wing", {}), armory_key)
+		return _info(&"key", GameText.text("d55.m7.obj.key", "Retrieve the arsenal key from the right wing", {}), armory_key)
 	if not central_door_open:
 		return _info(
 				&"central_door",
-				i18n.text("d55.m7.obj.central_door", "Return to the hub and open the central gate", {}),
+				GameText.text("d55.m7.obj.central_door", "Return to the hub and open the central gate", {}),
 				central_panel
 		)
 	if _final_wave_started and not _final_wave_cleared:
 		return _info(
 				&"exit",
-				i18n.text(
+				GameText.text(
 						"d55.m7.obj.clear_final",
 						"Clear the exit corridor · {count} left",
 						{ "count": _alive_in_wave(&"final") + _final_pending_spawns }
 				),
 				exit_node
 		)
-	return _info(&"exit", i18n.text("d55.m7.obj.exit", "Follow the central corridor to the exit", {}), exit_node)
+	return _info(&"exit", GameText.text("d55.m7.obj.exit", "Follow the central corridor to the exit", {}), exit_node)
 
 
 func _info(id: StringName, text: String, target: Node3D) -> Dictionary:
@@ -327,7 +327,7 @@ func _begin_wave(id: StringName) -> void:
 			power_trigger.set_deferred(&"monitoring", false)
 			GameState.notify(
 					&"d55.m7.wave_power",
-					i18n.text("d55.m7.wave.power", "Power room sealed! Xenos incoming!", {}),
+					GameText.text("d55.m7.wave.power", "Power room sealed! Xenos incoming!", {}),
 					{}
 			)
 		&"key":
@@ -338,7 +338,7 @@ func _begin_wave(id: StringName) -> void:
 			key_trigger.set_deferred(&"monitoring", false)
 			GameState.notify(
 					&"d55.m7.wave_key",
-					i18n.text("d55.m7.wave.key", "Ambush! Clear the room to reach the key.", {}),
+					GameText.text("d55.m7.wave.key", "Ambush! Clear the room to reach the key.", {}),
 					{}
 			)
 		&"final":
@@ -348,7 +348,7 @@ func _begin_wave(id: StringName) -> void:
 			final_trigger.set_deferred(&"monitoring", false)
 			GameState.notify(
 					&"d55.m7.wave_final",
-					i18n.text("d55.m7.wave.final", "Guards are blocking the exit!", {}),
+					GameText.text("d55.m7.wave.final", "Guards are blocking the exit!", {}),
 					{}
 			)
 		_:
@@ -460,7 +460,7 @@ func _update_wave_completions() -> void:
 		power_relay.set_enabled(true)
 		GameState.notify(
 				&"d55.m7.power_clear",
-				i18n.text("d55.m7.wave.power_clear", "Power room clear. Relay unlocked.", {}),
+				GameText.text("d55.m7.wave.power_clear", "Power room clear. Relay unlocked.", {}),
 				{}
 		)
 	if (
@@ -473,7 +473,7 @@ func _update_wave_completions() -> void:
 		armory_key.set_enabled(true)
 		GameState.notify(
 				&"d55.m7.key_clear",
-				i18n.text("d55.m7.wave.key_clear", "Room clear. Pick up the key.", {}),
+				GameText.text("d55.m7.wave.key_clear", "Room clear. Pick up the key.", {}),
 				{}
 		)
 	if (
@@ -485,7 +485,7 @@ func _update_wave_completions() -> void:
 		_final_wave_cleared = true
 		GameState.notify(
 				&"d55.m7.final_clear",
-				i18n.text("d55.m7.wave.final_clear", "Corridor clear. Head for the exit.", {}),
+				GameText.text("d55.m7.wave.final_clear", "Corridor clear. Head for the exit.", {}),
 				{}
 		)
 	_refresh_door_access()

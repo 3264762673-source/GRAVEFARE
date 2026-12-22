@@ -31,7 +31,7 @@ func _ready() -> void:
 	%Undo.pressed.connect(_erase)
 	%Sync.pressed.connect(_sync)
 	%Merge.pressed.connect(_accept)
-	i18n.language_changed.connect(_refresh)
+	GameText.language_changed.connect(_refresh)
 	resized.connect(_fit)
 
 
@@ -131,28 +131,28 @@ func _accept() -> void:
 func _goal(chapter: int, mark: int) -> String:
 	match chapter:
 		1:
-			return i18n.text("log.steady", "Take 60 damage or less.", {})
+			return GameText.text("log.steady", "Take 60 damage or less.", {})
 		2:
 			if mark == 1:
-				return i18n.text("log.low", "Now start with the lower valve.", {})
+				return GameText.text("log.low", "Now start with the lower valve.", {})
 			if mark == 2:
-				return i18n.text("log.high", "Now start with the upper valve.", {})
-			return i18n.text("log.valves", "Win with both valve orders.", {})
+				return GameText.text("log.high", "Now start with the upper valve.", {})
+			return GameText.text("log.valves", "Win with both valve orders.", {})
 		3:
-			return i18n.text("log.escort", "Keep the mail cart operational.", {})
+			return GameText.text("log.escort", "Keep the mail cart operational.", {})
 		4:
 			if mark == 1:
-				return i18n.text("log.express", "Now take the express lift.", {})
+				return GameText.text("log.express", "Now take the express lift.", {})
 			if mark == 2:
-				return i18n.text("log.brake", "Now secure the shutter.", {})
-			return i18n.text("log.lift", "Finish both lift routes.", {})
-	return i18n.text("log.ride", "Take the gallery and stay aboard.", {})
+				return GameText.text("log.brake", "Now secure the shutter.", {})
+			return GameText.text("log.lift", "Finish both lift routes.", {})
+	return GameText.text("log.ride", "Take the gallery and stay aboard.", {})
 
 
 func _refresh() -> void:
 	if not visible or profile == null:
 		return
-	layout_direction = LAYOUT_DIRECTION_RTL if i18n.language() == "ar" else LAYOUT_DIRECTION_LTR
+	layout_direction = LAYOUT_DIRECTION_RTL if GameText.language() == "ar" else LAYOUT_DIRECTION_LTR
 	var cleared: int = 0
 	var honors: int = 0
 	for chapter: int in range(1, 6):
@@ -163,39 +163,39 @@ func _refresh() -> void:
 		row.get_node("Head/Stop").text = "%02d   %s" % [chapter, Line.chapter_name(chapter)]
 		row.get_node("Goal").text = _goal(chapter, mark)
 		var rank: Label = row.get_node("Head/Rank")
-		rank.text = i18n.text("log.gold", "GOLD", {}) if mark == 3 else (
-				i18n.text("log.clear", "CLEAR", {}) if mark else "—")
+		rank.text = GameText.text("log.gold", "GOLD", {}) if mark == 3 else (
+				GameText.text("log.clear", "CLEAR", {}) if mark else "—")
 		rank.modulate = Color("ffd17d") if mark == 3 else Color("94dad0") if mark else Color("74898a")
-	%Title.text = i18n.text("log.progress", "Cleared {wins}/5   ·   Gold {gold}/5", {"wins": cleared, "gold": honors})
-	%CodeTitle.text = i18n.text("log.own", "YOUR TRANSFER CODE", {})
+	%Title.text = GameText.text("log.progress", "Cleared {wins}/5   ·   Gold {gold}/5", {"wins": cleared, "gold": honors})
+	%CodeTitle.text = GameText.text("log.own", "YOUR TRANSFER CODE", {})
 	var code: String = Book.encode(profile.route_stamps, profile.furnace_first)
 	%Code.text = code.left(3) + "  " + code.right(4)
 	%Entry.text = "  ".join(_digits.rpad(7, "_").split(""))
-	%Merge.text = i18n.text("log.merge", "Merge", {})
-	%Undo.text = i18n.text("log.erase", "Erase", {})
-	%Back.text = i18n.text("log.back", "Back", {})
-	%Sync.text = i18n.text("log.sync", "Sync", {})
+	%Merge.text = GameText.text("log.merge", "Merge", {})
+	%Undo.text = GameText.text("log.erase", "Erase", {})
+	%Back.text = GameText.text("log.back", "Back", {})
+	%Sync.text = GameText.text("log.sync", "Sync", {})
 	%Sync.disabled = _syncing or not _digits.is_empty()
 	for key: Button in %Pad.get_children():
 		key.disabled = _syncing
 	%Merge.disabled = _syncing or _digits.length() != 7
 	%Undo.disabled = _digits.is_empty()
-	var hint: String = i18n.text("log.hint", "Sync your route with your account, or enter a code from another device. Access is checked separately.", {})
+	var hint: String = GameText.text("log.hint", "Sync your route with your account, or enter a code from another device. Access is checked separately.", {})
 	if _syncing:
-		hint = i18n.text("log.wait", "Syncing your route…", {})
+		hint = GameText.text("log.wait", "Syncing your route…", {})
 	elif _cloud_result:
 		match _result:
-			OK: hint = i18n.text("log.synced", "Route synced. Use Sync on your other device with the same account.", {})
-			ERR_BUSY: hint = i18n.text("log.pending", "Sync unconfirmed. Tap Sync again to check the save.", {})
-			ERR_INVALID_DATA: hint = i18n.text("log.newer", "Incompatible route data. No account changes were made.", {})
-			ERR_UNAVAILABLE: hint = i18n.text("log.offline", "Account sync unavailable. Enter a code from your other device instead.", {})
-			_: hint = i18n.text("log.disk", "Could not save the synced route on this device.", {})
+			OK: hint = GameText.text("log.synced", "Route synced. Use Sync on your other device with the same account.", {})
+			ERR_BUSY: hint = GameText.text("log.pending", "Sync unconfirmed. Tap Sync again to check the save.", {})
+			ERR_INVALID_DATA: hint = GameText.text("log.newer", "Incompatible route data. No account changes were made.", {})
+			ERR_UNAVAILABLE: hint = GameText.text("log.offline", "Account sync unavailable. Enter a code from your other device instead.", {})
+			_: hint = GameText.text("log.disk", "Could not save the synced route on this device.", {})
 	elif _merged:
-		hint = i18n.text("log.success", "Progress merged. Your local Foundry save takes priority.", {})
+		hint = GameText.text("log.success", "Progress merged. Your local Foundry save takes priority.", {})
 	elif _result == ERR_INVALID_DATA:
-		hint = i18n.text("log.invalid", "Check all seven digits. Your progress is unchanged.", {})
+		hint = GameText.text("log.invalid", "Check all seven digits. Your progress is unchanged.", {})
 	elif _result != OK:
-		hint = i18n.text("log.failed", "Could not save on this device. Your progress is unchanged.", {})
+		hint = GameText.text("log.failed", "Could not save on this device. Your progress is unchanged.", {})
 	%Hint.text = hint
 	%Hint.modulate = Color("ffae88") if _result != OK else Color("dcebe8")
 	_fit.call_deferred()

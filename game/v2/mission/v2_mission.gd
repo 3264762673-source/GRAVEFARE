@@ -253,18 +253,18 @@ func objective_info() -> Dictionary:
 	match phase:
 		&"approach":
 			if player != null and relay.in_reach(player):
-				return {"id": &"v2_relay", "text": i18n.text("v2.obj.relay_press", "Press E to restart the relay", {}), "target": relay, "progress": -1.0}
-			return {"id": &"v2_relay", "text": i18n.text("v2.d43.obj.relay", "The relay is on the altar.", {}), "target": relay, "progress": -1.0}
+				return {"id": &"v2_relay", "text": GameText.text("v2.obj.relay_press", "Press E to restart the relay", {}), "target": relay, "progress": -1.0}
+			return {"id": &"v2_relay", "text": GameText.text("v2.d43.obj.relay", "The relay is on the altar.", {}), "target": relay, "progress": -1.0}
 		&"defend":
 			if relay_progress >= 1.0:
-				return {"id": &"v2_hold", "text": i18n.text("v2.d47.clear_gate", "Clear the area to open the gate · {count} left", {"count": alive_count()}), "target": evac, "progress": 1.0}
+				return {"id": &"v2_hold", "text": GameText.text("v2.d47.clear_gate", "Clear the area to open the gate · {count} left", {"count": alive_count()}), "target": evac, "progress": 1.0}
 			if relay_paused:
-				return {"id": &"v2_return", "text": i18n.text("v2.d43.obj.return", "Get back to the relay.", {}), "target": relay, "progress": relay_progress}
-			return {"id": &"v2_hold", "text": i18n.text("v2.obj.hold", "Hold the relay", {}), "target": relay, "progress": relay_progress}
+				return {"id": &"v2_return", "text": GameText.text("v2.d43.obj.return", "Get back to the relay.", {}), "target": relay, "progress": relay_progress}
+			return {"id": &"v2_hold", "text": GameText.text("v2.obj.hold", "Hold the relay", {}), "target": relay, "progress": relay_progress}
 		&"evac":
-			return {"id": &"v2_evac", "text": i18n.text("v2.d43.obj.evac", "Head to the evac door.", {}), "target": evac, "progress": -1.0}
+			return {"id": &"v2_evac", "text": GameText.text("v2.d43.obj.evac", "Head to the evac door.", {}), "target": evac, "progress": -1.0}
 		&"done":
-			return {"id": &"done", "text": i18n.text("v2.obj.done", "Mission complete", {}), "target": null, "progress": -1.0}
+			return {"id": &"done", "text": GameText.text("v2.obj.done", "Mission complete", {}), "target": null, "progress": -1.0}
 	return {"id": &"v2_idle", "text": "", "target": null, "progress": -1.0}
 
 

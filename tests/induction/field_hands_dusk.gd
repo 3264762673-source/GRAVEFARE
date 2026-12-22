@@ -25,6 +25,7 @@ var _previous: Vector3
 var _max_step: float
 var _bad_pose: int = 0
 var _left_leads: bool
+var _execution_rebound: bool
 
 
 func _run() -> void:
@@ -99,12 +100,16 @@ func _run() -> void:
 	print("FIELD_HANDS ", JSON.stringify(u.data))
 	game.open_main_menu()
 	await u.frames(6)
+	if AudioServer.get_driver_name() == "Dummy":
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("FIELD_HANDS_DUSK_RESULT")
 
 
 func _begin(label: String) -> void:
 	_label = label
 	_states.clear()
+	_execution_rebound = false
 	_peak = 0.0
 	_curl = 0.0
 	_nearest_z = -INF
@@ -188,13 +193,14 @@ func _execute(id: StringName) -> void:
 	var shots: int = _shots
 	var finishes: int = _finishes
 	u.check(player.weapons.fire_execution_target() == victim, _label + " offered")
-	intent.fire_pressed = true
+	intent.melee = true
 	await u.frames(90)
 	u.check(
 			_samples > 12
-			and _states.has_all([&"seize", &"execute", &"clamp", &"withdraw", &"rebound"]),
+			and _states.has_all([&"seize", &"execute", &"clamp", &"withdraw"]),
 			_label + " choreography"
 	)
+	u.check(_execution_rebound, _label + " visible recoil at hand contact")
 	u.check(_nearest_z < -0.085, _label + " both wrists stay in front of the near plane")
 	u.check(_start_z - _reach_z > 0.11, _label + " striking hand reaches forward")
 	u.check(_elbow_margin > 0.05, _label + " elbow clears the frame at full extension")
@@ -242,6 +248,9 @@ func _sample() -> void:
 			_first_pose_matches += _pending
 		_pending = 0
 	if player.locked and player.execution_kind == &"glory":
+		# Contact now lands during the locked arc, before the withdrawal.
+		if _motion._rebound and pose.contact > 0.0:
+			_execution_rebound = true
 		var to_camera: Transform3D = (
 				player.camera.global_transform.affine_inverse()
 				* _rig.global_transform

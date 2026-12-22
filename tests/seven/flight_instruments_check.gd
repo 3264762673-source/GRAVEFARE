@@ -38,6 +38,14 @@ func _run() -> void:
 func _check_arcs() -> void:
 	var dial: Control = panel._dial
 	var height: float = panel.size.y
+	# The touch visor uses a shallower arc and moves the pair of labels
+	# inboard together. Measure the sagittal depth against the actual span.
+	var touch: bool = panel._field_touch
+	var arc := deg_to_rad(10.0 if touch else 40.0)
+	var ratio := 0.5 * tan(arc * 0.25)
+	var safe_left: float = panel.global_position.x + pad.safe_insets().x
+	var outer: float = dial.global_position.x + dial.outline(true, 0.5).x
+	var offset := maxf(0.0, safe_left + 26.0 - outer) if touch else 0.0
 	for plate: bool in [true, false]:
 		var bottom: Vector2 = dial.global_position + dial.outline(plate, 0.0)
 		var top: Vector2 = dial.global_position + dial.outline(plate, 1.0)
@@ -46,11 +54,13 @@ func _check_arcs() -> void:
 		var span := bottom.y - top.y
 		u.check(absf(top.x - bottom.x) < 0.1 and absf(top.y + bottom.y - height) < 0.1, "symmetric ends")
 		u.check(middle.x < top.x and absf(middle.y - height * 0.5) < 0.1, "left midline")
-		u.check(bend > 0.08 * span and bend < 0.10 * span, "moderate bow")
+		u.check(span > 0.0 and absf(bend - ratio * span) < 0.5, "arc follows input layout")
 		var label: Label = panel._armor_label if plate else panel._health_label
 		var row := label.get_global_rect()
 		var center: Vector2 = dial.global_position + dial.outline(plate, 0.5)
-		u.check(center.distance_to(row.get_center()) < 3.0, "number on rail centre")
+		u.check((center + Vector2.RIGHT * offset).distance_to(row.get_center()) < 3.0, "rail number placement")
+		if touch:
+			u.check(row.position.x >= safe_left, "all digits clear the safe edge")
 		u.check(dial.outline(plate, 0.499).distance_to(dial.outline(plate, 0.501)) < 2.0, "continuous rail")
 		u.check(dial._mask(0.0) < dial._mask(28.0) and dial._mask(28.0) < dial._mask(60.0), "soft mask")
 		var icon: Vector2 = dial.global_position + dial.crest(plate)

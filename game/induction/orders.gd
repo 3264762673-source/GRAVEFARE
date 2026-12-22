@@ -101,7 +101,7 @@ var _battle: Node3D
 
 
 func _ready() -> void:
-	i18n.language_changed.connect(_refresh)
+	GameText.language_changed.connect(_refresh)
 	get_viewport().size_changed.connect(_refresh)
 	# The middle three chapters mount only the field channel. No actor,
 	# alternate camera, movie audio or scenery is loaded for a radio call.
@@ -343,14 +343,14 @@ func _refresh() -> void:
 		return
 	var mobile: bool = _touch.call(&"_touch_enabled")
 	_touch_hint = mobile
-	$HudLayer/Turn/Label.text = i18n.text("field.rotate", "Rotate to landscape to play", {})
+	$HudLayer/Turn/Label.text = GameText.text("field.rotate", "Rotate to landscape to play", {})
 	var inset: Vector4 = _touch.safe_insets()
 	if active:
-		_caption.layout_direction = Control.LAYOUT_DIRECTION_RTL if i18n.language() == "ar" else Control.LAYOUT_DIRECTION_LTR
+		_caption.layout_direction = Control.LAYOUT_DIRECTION_RTL if GameText.language() == "ar" else Control.LAYOUT_DIRECTION_LTR
 		_refresh_caption()
 		if _beat != null and _beat.id == "call":
 			_call_caption(_beat,elapsed,false)
-		$HudLayer/Film/Skip.text = i18n.text("field.skip", "Skip scene", {}) if mobile else i18n.text("field.key", "T   Skip", {})
+		$HudLayer/Film/Skip.text = GameText.text("field.skip", "Skip scene", {}) if mobile else GameText.text("field.key", "T   Skip", {})
 		$HudLayer/Film/Skip.offset_right = -42.0 - inset.z
 		$HudLayer/Film/Skip.offset_left = -224.0 - inset.z
 		$HudLayer/Film/Skip.offset_top = 33.0 + inset.y
@@ -631,7 +631,7 @@ func _allow_guidance() -> bool:
 
 func _update_guide(force: bool = false) -> void:
 	if _result != &"":
-		%Hint.text = i18n.text("field.confirm." + String(_result), CONFIRMATIONS[_result], {})
+		%Hint.text = GameText.text("field.confirm." + String(_result), CONFIRMATIONS[_result], {})
 		%Hint.modulate = Color.WHITE
 		_guide.point_to(&"", _result)
 		_fit_guide()
@@ -667,28 +667,28 @@ func _update_guide(force: bool = false) -> void:
 	_guide.point_to(highlighted)
 	if current == &"interact" and _touch_hint and _touch.is_visible_in_tree():
 		var button: Button = _touch.button(&"interact")
-		%Hint.text = i18n.text("field.tap_action", "Tap {button}", {"button": button.label_text})
+		%Hint.text = GameText.text("field.tap_action", "Tap {button}", {"button": button.label_text})
 	elif current == &"advance":
-		%Hint.text = i18n.text("field.cross_back", "Avoid acid and clear the bridge", {})
+		%Hint.text = GameText.text("field.cross_back", "Avoid acid and clear the bridge", {})
 	elif current == &"use_ranged":
-		%Hint.text = i18n.text("field.use_ranged", "Switch to a loaded weapon", {})
+		%Hint.text = GameText.text("field.use_ranged", "Switch to a loaded weapon", {})
 	elif current == &"refilling":
-		%Hint.text = i18n.text("field.refilling", "Reloading. Watch the passage", {})
+		%Hint.text = GameText.text("field.refilling", "Reloading. Watch the passage", {})
 	elif current == &"ready":
-		%Hint.text = i18n.text("field.loaded", "Ready for the next wave", {})
+		%Hint.text = GameText.text("field.loaded", "Ready for the next wave", {})
 	elif current == &"cycle":
-		%Hint.text = i18n.text("field.cross_swap", "Cycle to Sniper", {})
+		%Hint.text = GameText.text("field.cross_swap", "Cycle to Sniper", {})
 	elif current == &"aim" and _touch_hint:
-		%Hint.text = i18n.text("field.scoped", "Hold Aim and drag to track", {})
+		%Hint.text = GameText.text("field.scoped", "Hold Aim and drag to track", {})
 	elif current != ACTIONS[index] and current == &"move":
-		%Hint.text = i18n.text("field.ready", "Face the marked device", {})
+		%Hint.text = GameText.text("field.ready", "Face the marked device", {})
 	elif current != ACTIONS[index] and current == &"fire":
-		%Hint.text = i18n.text("field.next", "Watch the flanks", {})
+		%Hint.text = GameText.text("field.next", "Watch the flanks", {})
 	else:
 		var line: int = 2 if current == &"melee" else index
 		var row: Array = LINES[line]
 		var prefix: String = "field.%d." % line
-		%Hint.text = i18n.text(prefix + "touch", row[2], {}) if _touch_hint else i18n.text(prefix + "desk", row[3], {})
+		%Hint.text = GameText.text(prefix + "touch", row[2], {}) if _touch_hint else GameText.text(prefix + "desk", row[3], {})
 		if current == &"melee" and not _touch_hint:
 			# Both translations use a standalone F, including the second key in Chinese.
 			%Hint.text = (" " + %Hint.text + " ").replace(" F ", " " + _lesson_melee_key + " ").strip_edges()
@@ -752,15 +752,15 @@ func _exit_tree() -> void:
 func _refresh_caption() -> void:
 	if _story.sequences.has(index):
 		var current: Story.Beat = _beat if _beat != null else _story.sequences[index][0]
-		_caption.get_node("Index").text = i18n.text("train." + String(current.role), Story.LABELS[current.role], {})
-		_caption.get_node("Name").text = i18n.text("train.title.%d" % index, Story.HEADINGS[index], {})
-		_caption.get_node("Line").text = i18n.text("train.line." + current.id, current.line, {})
+		_caption.get_node("Index").text = GameText.text("train." + String(current.role), Story.LABELS[current.role], {})
+		_caption.get_node("Name").text = GameText.text("train.title.%d" % index, Story.HEADINGS[index], {})
+		_caption.get_node("Line").text = GameText.text("train.line." + current.id, current.line, {})
 		return
 	var prefix: String = "field.%d." % index
 	var row: Array = LINES[index]
-	_caption.get_node("Index").text = i18n.text("field.index", "BELFRY    /    FIELD ORDER   {n}", {"n": "%02d" % (index + 1)})
-	_caption.get_node("Name").text = i18n.text(prefix + "title", row[0], {})
-	_caption.get_node("Line").text = i18n.text(prefix + "line", row[1], {})
+	_caption.get_node("Index").text = GameText.text("field.index", "BELFRY    /    FIELD ORDER   {n}", {"n": "%02d" % (index + 1)})
+	_caption.get_node("Name").text = GameText.text(prefix + "title", row[0], {})
+	_caption.get_node("Line").text = GameText.text(prefix + "line", row[1], {})
 
 
 func _update_forge_guide(force: bool) -> void:
@@ -775,9 +775,9 @@ func _update_forge_guide(force: bool) -> void:
 		_guide.point_to(&"move" if move_back else &"")
 		%Hint.modulate = Color.WHITE
 		if move_back:
-			%Hint.text = i18n.text("lesson.valve.return", "Return to the valve to keep it turning", {})
+			%Hint.text = GameText.text("lesson.valve.return", "Return to the valve to keep it turning", {})
 		else:
-			%Hint.text = i18n.text("lesson.valve.hold", "Stay by the valve. No need to hold Use", {})
+			%Hint.text = GameText.text("lesson.valve.hold", "Stay by the valve. No need to hold Use", {})
 		_fit_guide()
 		return
 	var nearby: bool = index < 23 and _touch.visible and _touch.button(&"interact").visible
@@ -788,9 +788,9 @@ func _update_forge_guide(force: bool) -> void:
 	_guide.point_to(action)
 	%Hint.modulate = Color.WHITE
 	if nearby:
-		%Hint.text = i18n.text("train.operate", "Tap Use at a valve and stay near it", {}) if _touch_hint else i18n.text("train.operate_key", "Press E at a valve and stay near it", {})
+		%Hint.text = GameText.text("train.operate", "Tap Use at a valve and stay near it", {}) if _touch_hint else GameText.text("train.operate_key", "Press E at a valve and stay near it", {})
 	else:
-		%Hint.text = i18n.text("train.hint.%d" % index, Story.HINTS[index], {})
+		%Hint.text = GameText.text("train.hint.%d" % index, Story.HINTS[index], {})
 	_fit_guide()
 
 
@@ -829,7 +829,9 @@ func _sample_timeline(at: float, sound: bool = true) -> void:
 			clear = 1.65
 		_caption.modulate.a = smoothstep(0.0, 0.13, time) * smoothstep(clear, clear + 0.16, part.duration - time)
 		if part.id == "vitals":
-			_caption.modulate.a *= smoothstep(Story.FINN_DELAY-.10,Story.FINN_DELAY+.12,time) * (1.-smoothstep(Story.FINN_DELAY+2.30,Story.FINN_DELAY+2.58,time))
+			var speech := Story.FINN_DELAY + Story.FINN_FIRST_WORD
+			var tail := Story.FINN_DELAY + part.stream.get_length()
+			_caption.modulate.a *= smoothstep(speech - 0.10, speech + 0.12, time) * (1.0 - smoothstep(tail, tail + 0.28, time))
 		elif part.id in ["link","lost"]:
 			var finish := part.stream.get_length()+.18
 			_caption.modulate.a *= 1.-smoothstep(finish,finish+.24,time)
@@ -846,11 +848,11 @@ func _sample_timeline(at: float, sound: bool = true) -> void:
 # Delay both histories and the speaker credit until the second sentence.
 func _call_caption(part: Story.Beat, at: float, sound: bool) -> void:
 	var known: bool = at >= _visor.IDENTIFY
-	var line := i18n.text("train.line.call",part.line,{})
+	var line := GameText.text("train.line.call",part.line,{})
 	var cut := line.find("。" if line.contains("。") else ".")+1
 	if cut > 0 and cut < line.length():
 		_caption.get_node("Line").text = line.substr(cut).strip_edges() if known else line.left(cut)
-	_caption.get_node("Index").text = i18n.text("train.driver",Story.LABELS[part.role],{}) if known else i18n.text("visor.unknown","UNKNOWN SIGNAL",{})
+	_caption.get_node("Index").text = GameText.text("train.driver",Story.LABELS[part.role],{}) if known else GameText.text("visor.unknown","UNKNOWN SIGNAL",{})
 	if sound and known and not _identified:
 		_identified = true
 		transmission.remember(part)

@@ -47,19 +47,19 @@ func _ready() -> void:
 	$"../Transmission".radio_opened.connect(_ping)
 	visibility_changed.connect(_release)
 	get_viewport().size_changed.connect(_release)
-	i18n.language_changed.connect(_localize)
+	GameText.language_changed.connect(_localize)
 	_localize()
 
 
 func _localize() -> void:
 	if _touch:
-		_hint = i18n.text("field.minimap_hold", "Hold to face route", {})
+		_hint = GameText.text("field.minimap_hold", "Hold to face route", {})
 	else:
 		var keys := InputMap.action_get_events(&"field_focus")
 		var key := ""
 		if not keys.is_empty() and keys[0] is InputEventKey:
 			key = OS.get_keycode_string(keys[0].physical_keycode if keys[0].physical_keycode else keys[0].keycode)
-		_hint = i18n.text("field.minimap_key", "{key}  Face route", {"key": key})
+		_hint = GameText.text("field.minimap_key", "{key}  Face route", {"key": key})
 
 
 func _ping() -> void:
@@ -125,8 +125,14 @@ func _layout() -> void:
 		_touch = mobile
 		_localize()
 		_release()
-	# Keep the right column free for pause. The editable thumb tray starts
-	# at y=128 relative to this same safe-area origin.
+	if _touch and _orders._touch.field_mode:
+		var grip: RefCounted = _orders._touch._grip
+		var bounds: Rect2 = grip.rect(&"minimap")
+		position = bounds.position
+		size = bounds.size
+		modulate.a = grip.alphas[&"minimap"]
+		return
+	modulate.a = 1.0
 	var right := view.x - insets.z - (98.0 if _touch else 26.0)
 	var extent := touch_size if _touch else desktop_size
 	var zone: Control = _orders._game.v2_hud.get_node("ObjectiveZone")

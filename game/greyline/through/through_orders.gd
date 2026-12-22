@@ -45,9 +45,9 @@ func _update_forge_guide(force: bool) -> void:
 	%Hint.modulate = Color.WHITE
 	match _extra:
 		&"shutter":
-			%Hint.text = i18n.text("archive.choice", "Optional · Seal flank, lift takes 6s longer", {})
+			%Hint.text = GameText.text("archive.choice", "Optional · Seal flank, lift takes 6s longer", {})
 		&"gate":
-			%Hint.text = i18n.text("mail.route.gate", "Wait for the striped gate to drop", {})
+			%Hint.text = GameText.text("mail.route.gate", "Wait for the striped gate to drop", {})
 		&"board":
-			%Hint.text = i18n.text("mail.route.board", "Leave the swarm behind. You can board now.", {})
+			%Hint.text = GameText.text("mail.route.board", "Leave the swarm behind. You can board now.", {})
 	_fit_guide()

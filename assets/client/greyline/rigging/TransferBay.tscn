@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/breakage/Weather.tres" id="Weather"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/rigging/Siding.tres" id="Siding"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/rigging/Tanker.tres" id="Tanker"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/rigging/MailDock.tres" id="MailDock"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/rigging/DockCheek.tres" id="DockCheek"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/rigging/Headshunt.tres" id="Headshunt"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/rigging/ServiceCheek.tres" id="ServiceCheek"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/rigging/Runway.tres" id="Runway"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/rigging/CrabBridge.tres" id="CrabBridge"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/rigging/Hoist.tres" id="Hoist"]
+
+[node name="TransferBay" type="Node3D"]
+
+[node name="Siding" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -7.15)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Siding")
+material_override = ExtResource("Weather")
+
+[node name="Tanker" type="MeshInstance3D" parent="."]
+position = Vector3(-10.722, 6.49, -6.954)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Tanker")
+material_override = ExtResource("Weather")
+
+[node name="MailDock" type="MeshInstance3D" parent="."]
+position = Vector3(6.5, 0, 49.5)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("MailDock")
+material_override = ExtResource("Weather")
+
+[node name="DockCheek" type="MeshInstance3D" parent="."]
+position = Vector3(6.5, 0, 59)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("DockCheek")
+material_override = ExtResource("Weather")
+
+[node name="Headshunt" type="MeshInstance3D" parent="."]
+position = Vector3(11, 0, 29.5)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Headshunt")
+material_override = ExtResource("Weather")
+
+[node name="ServiceCheek" type="MeshInstance3D" parent="."]
+position = Vector3(11, 0, 41.5)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("ServiceCheek")
+material_override = ExtResource("Weather")
+
+[node name="Runway" type="MeshInstance3D" parent="."]
+position = Vector3(3, 11.15, 36)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Runway")
+material_override = ExtResource("Weather")
+
+[node name="CrabBridge" type="MeshInstance3D" parent="."]
+position = Vector3(3, 11.15, 36)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("CrabBridge")
+material_override = ExtResource("Weather")
+
+[node name="Hoist" type="MeshInstance3D" parent="."]
+position = Vector3(3.68, 11.15, 36)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Hoist")
+material_override = ExtResource("Weather")

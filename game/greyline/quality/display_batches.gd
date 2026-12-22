@@ -18,6 +18,9 @@ const VALVE := "res://game/v2/foundry/FoundryValve.tscn"
 
 var sources: Array[MeshInstance3D] = []
 var batches: Array[MeshInstance3D] = []
+## Single draws already welded in the asset. They stay visible on every
+## tier and must never participate in the source/batch visibility swap.
+var baked_displays: int = 0
 var _built: bool = false
 
 
@@ -92,6 +95,11 @@ func _merge(holder: Node3D, projection: Material = null) -> void:
 	if holder == null:
 		return
 	var parts: Array[Node] = holder.find_children("*", "MeshInstance3D", true, false)
+	if parts.size() == 1:
+		var display := parts.front() as MeshInstance3D
+		if display.has_meta(&"railway_exhibit") and display.mesh != null and display.mesh.get_surface_count() == 1:
+			baked_displays += 1
+		return
 	if parts.size() < 2 or not holder.find_children("*", "AnimationPlayer", true, false).is_empty():
 		return
 	var first: MeshInstance3D = parts.front()

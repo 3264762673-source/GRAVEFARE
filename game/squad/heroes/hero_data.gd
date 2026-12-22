@@ -66,7 +66,7 @@ extends Resource
 
 ## Player-visible hero name in the current language.
 func display_text() -> String:
-	return i18n.text(name_key, display_name) if name_key != "" else display_name
+	return GameText.text(name_key, display_name) if name_key != "" else display_name
 
 
 func skill_id(slot: StringName) -> StringName:

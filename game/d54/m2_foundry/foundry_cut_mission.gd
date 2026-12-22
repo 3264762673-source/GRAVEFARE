@@ -176,14 +176,14 @@ func objective_info() -> Dictionary:
 		&"d54_m2_valves":
 			return _info(
 					id,
-					i18n.text("d54.m2.obj.valves", "Shut a coolant valve: high (gantry) or low (pump house)", {}),
+					GameText.text("d54.m2.obj.valves", "Shut a coolant valve: high (gantry) or low (pump house)", {}),
 					nearest_open_valve()
 			)
 		&"d54_m2_valve":
 			var valve: D54CoolantValve = valves[active_valve] as D54CoolantValve
 			var percent := int(floor(valve.progress * 100.0))
 			var valve_name: String = valve.localized_name()
-			var text: String = i18n.text(
+			var text: String = GameText.text(
 					"d54.m2.obj.valve",
 					"Turning the {name} ({percent}%)",
 					{ "name": valve_name, "percent": percent }
@@ -191,7 +191,7 @@ func objective_info() -> Dictionary:
 			if valve.paused:
 				(
 						text
-				) = i18n.text(
+				) = GameText.text(
 						"d54.m2.obj.valve_paused",
 						"Get back to the {name}! ({percent}%)",
 						{ "name": valve_name, "percent": percent }
@@ -209,12 +209,12 @@ func objective_info() -> Dictionary:
 					"Shut the low valve: the steam is off, cross the lower floor to the pump house" if other == valves[&"low"]
 					else "Shut the high valve: the deck is down, climb onto the gantry from the side"
 			)
-			return _info(id, i18n.text(key, fallback, {}), second_route_target())
+			return _info(id, GameText.text(key, fallback, {}), second_route_target())
 		&"d54_m2_core":
-			return _info(id, i18n.text("d54.m2.obj.core", "Coolant is flowing into the core…", {}), core_door)
+			return _info(id, GameText.text("d54.m2.obj.core", "Coolant is flowing into the core…", {}), core_door)
 		&"d54_m2_exit":
-			return _info(id, i18n.text("d54.m2.obj.exit", "Enter the core service door", {}), exit_zone)
-	return _info(&"done", i18n.text("d54.m2.obj.done", "Mission complete", {}), null)
+			return _info(id, GameText.text("d54.m2.obj.exit", "Enter the core service door", {}), exit_zone)
+	return _info(&"done", GameText.text("d54.m2.obj.done", "Mission complete", {}), null)
 
 
 func _info(id: StringName, text: String, target: Node3D) -> Dictionary:

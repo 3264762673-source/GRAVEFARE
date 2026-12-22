@@ -98,6 +98,7 @@ var _quest_tab: Button
 const QUEST_MARK_GUTTER: float = 50.0
 const QUEST_LOG_GUTTER: float = 64.0
 var _field_blade: bool = false
+var _touch_grip: RefCounted
 var _field_insets: Vector4 = Vector4.ZERO
 var _mag_ticks: int = 0
 var _mag_fill: int = 0
@@ -148,13 +149,13 @@ func _ready() -> void:
 	GameState.keys_changed.connect(_refresh_keys)
 	_refresh_keys()
 	# D40-WEBFIX: Web receives the host language after startup; rerender write-once text in place.
-	i18n.language_changed.connect(_on_language_changed)
+	GameText.language_changed.connect(_on_language_changed)
 	visible = false
 
 
 func _exit_tree() -> void:
-	if i18n.language_changed.is_connected(_on_language_changed):
-		i18n.language_changed.disconnect(_on_language_changed)
+	if GameText.language_changed.is_connected(_on_language_changed):
+		GameText.language_changed.disconnect(_on_language_changed)
 
 
 ## Text built once in _build() / _refresh_keys(); per-frame labels (vitals, weapon, objective)
@@ -241,7 +242,7 @@ func _build() -> void:
 	left.offset_top = -136.0
 	left.offset_bottom = -64.0
 	left.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	var armor_row := _vital_row(left, i18n.text("v2.hud.armor", "Armour", {}), ARMOR_COLOR)
+	var armor_row := _vital_row(left, GameText.text("v2.hud.armor", "Armour", {}), ARMOR_COLOR)
 	_armor_label = armor_row[0]
 	_armor_fill = armor_row[1]
 	# D-40b: badge between the armour caption and its bar; zeal gauge right under the bar.
@@ -252,7 +253,7 @@ func _build() -> void:
 	_zeal_bar = ZealBarScene.instantiate() as Control
 	_zeal_bar.visible = false
 	left.add_child(_zeal_bar)
-	var health_row := _vital_row(left, i18n.text("v2.hud.health", "Health", {}), HEALTH_COLOR)
+	var health_row := _vital_row(left, GameText.text("v2.hud.health", "Health", {}), HEALTH_COLOR)
 	_health_label = health_row[0]
 	_health_fill = health_row[1]
 	# Keep the health bar aligned with the armour bar after the badge.
@@ -331,7 +332,8 @@ func _zone() -> Panel:
 ## the project's canvas_items + expand stretch (a 1558x720 canvas), so these authored bands already
 ## fit; a genuinely short (<520 logical) canvas gets the compact bands instead (legend hidden,
 ## vitals/ammo drop into the freed strip). d43_ui_check gates all rects in physical pixels too.
-func set_field_insets(insets: Vector4) -> void:
+func set_field_insets(insets: Vector4, grip: RefCounted = null) -> void:
+	_touch_grip = grip
 	_field_insets = insets
 	if _field_mode:
 		_apply_layout()
@@ -432,6 +434,10 @@ func _draw_mission_plate() -> void:
 func _draw_dial_crests() -> void:
 	if not _field_mode:
 		return
+	# Keep the marks readable over moving scenery and the live stick.
+	if _field_touch:
+		for plate: bool in [true, false]:
+			_dial.draw_circle(_dial.crest(plate), 16.0, Color("061421f5"), true, -1.0, true)
 	_draw_shield(_dial, _dial.crest(true))
 	var at: Vector2 = _dial.crest(false)
 	var color := Ink.ALERT if player != null and player.health <= player.balance.max_health * 0.3 else Ink.LIGHT
@@ -645,7 +651,7 @@ func _place_dial() -> void:
 
 
 func _control_line() -> String:
-	return i18n.text("v2.hud.controls3", "LMB fire · R reload · F Rift-Toothed Chainblade/execute · Q block (tap on blue to parry) · Space dodge (red) · 1–6 weapons · E interact", {})
+	return GameText.text("v2.hud.controls3", "LMB fire · R reload · F Rift-Toothed Chainblade/execute · Q block (tap on blue to parry) · Space dodge (red) · 1–6 weapons · E interact", {})
 
 
 func _apply_control_hint() -> void:
@@ -761,7 +767,7 @@ func show_streak(count: int) -> void:
 
 
 func _refresh_streak() -> void:
-	_streak_label.text = i18n.text("v2.hud.streak", "Streak ×{count}", {"count": _streak_count})
+	_streak_label.text = GameText.text("v2.hud.streak", "Streak ×{count}", {"count": _streak_count})
 
 
 func _hide_streak() -> void:
@@ -810,13 +816,13 @@ func _process(delta: float) -> void:
 		_display_tier = player.armor_tier
 		_dial.queue_redraw()
 		_ammo_label.queue_redraw()
-	var armour: String = i18n.text("v2.hud.armor_value", "Armour {value}", {"value": ceili(player.armor)})
+	var armour: String = GameText.text("v2.hud.armor_value", "Armour {value}", {"value": ceili(player.armor)})
 	_armor_label.text = str(ceili(player.armor)) if _field_mode else armour
 	_armor_label.accessibility_name = armour + " " + V2ArmorTiers.roman(_display_tier) if _field_mode else armour
 	_armor_fill.anchor_right = clampf(player.armor / armor_max, 0.0, 1.0)
 	_armor_fill.color = ARMOR_COLOR.lerp(Color.WHITE, _armor_flash / 0.5)
 	var health_max := maxf(player.balance.max_health, 1.0)
-	var life: String = i18n.text("v2.hud.health_value", "Health {value}", {"value": ceili(player.health)})
+	var life: String = GameText.text("v2.hud.health_value", "Health {value}", {"value": ceili(player.health)})
 	_health_label.text = str(ceili(player.health)) if _field_mode else life
 	_health_label.accessibility_name = life
 	_health_fill.anchor_right = clampf(player.health / health_max, 0.0, 1.0)
@@ -833,8 +839,8 @@ func _process(delta: float) -> void:
 				_ammo_label.add_theme_font_size_override("font_size", 21)
 			else:
 				_ammo_label.add_theme_font_size_override("font_size", 35)
-		_ammo_label.text = i18n.text("field.armor_on_kill", "Armour on kill", {}) if blade else "%d / %d" % [mag, reserve]
-		var reload_text := i18n.text("v2.hud.reloading", " · reloading", {}) if weapons.reloading else ""
+		_ammo_label.text = GameText.text("field.armor_on_kill", "Armour on kill", {}) if blade else "%d / %d" % [mag, reserve]
+		var reload_text := GameText.text("v2.hud.reloading", " · reloading", {}) if weapons.reloading else ""
 		# D-39: the held weapon's own name (melee weapons show their name; ammo stays on the gun).
 		var shown: WeaponData = weapons.current if weapons.current != null else gun
 		var caption: String
@@ -842,7 +848,7 @@ func _process(delta: float) -> void:
 			caption = field_caption(shown, weapons.reloading)
 			reload_text = ""
 			if not blade and mag == 0 and reserve == 0 and not weapons.reloading:
-				caption += " · " + i18n.text("touch.swap", "Swap", {})
+				caption += " · " + GameText.text("touch.swap", "Swap", {})
 			_update_field_magazine(weapons, shown, mag, reserve)
 		else:
 			caption = weapon_name(shown)
@@ -1018,7 +1024,7 @@ func _refresh_keys() -> void:
 		icon.color = Color(0.3, 0.55, 1.0) if color == &"blue" else Color(1.0, 0.22, 0.16)
 		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		chip.add_child(icon)
-		var text := i18n.text("v2.hud.key_blue", "Blue key", {}) if color == &"blue" else i18n.text("v2.hud.key_red", "Red key", {})
+		var text := GameText.text("v2.hud.key_blue", "Blue key", {}) if color == &"blue" else GameText.text("v2.hud.key_red", "Red key", {})
 		var label := UiKit.label(chip, text, "HudCaption")
 		label.add_theme_color_override("font_color", TEXT_COLOR)
 		label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
@@ -1043,16 +1049,16 @@ static func field_caption(data: WeaponData, compact: bool = false) -> String:
 	if data == null:
 		return ""
 	if data.sniper_scope:
-		return i18n.text("field.sniper", "Far Beacon", {})
+		return GameText.text("field.sniper", "Far Beacon", {})
 	match data.id:
 		&"bolter":
-			return i18n.text("field.last_light", "Last Light", {})
+			return GameText.text("field.last_light", "Last Light", {})
 		&"chainsword":
-			return i18n.text("field.cutter", "Track Cutter", {})
+			return GameText.text("field.cutter", "Track Cutter", {})
 		&"glock17":
-			return i18n.text("field.night_pass", "Night Pass", {})
+			return GameText.text("field.night_pass", "Night Pass", {})
 		&"ak74n":
-			return i18n.text("field.swap.ak74n", "Rivet", {})
+			return GameText.text("field.swap.ak74n", "Rivet", {})
 	return weapon_short_name(data) if compact else weapon_name(data)
 
 
@@ -1060,14 +1066,14 @@ static func field_caption(data: WeaponData, compact: bool = false) -> String:
 static func weapon_name(data: WeaponData) -> String:
 	if data == null:
 		return ""
-	return i18n.text("weapon.%s.name" % String(data.id), String(FULL_NAMES.get(data.id, data.display_name)), {})
+	return GameText.text("weapon.%s.name" % String(data.id), String(FULL_NAMES.get(data.id, data.display_name)), {})
 
 
 ## Localized short name for the weapon list (weapon.<id>.short).
 static func weapon_short_name(data: WeaponData) -> String:
 	if data == null:
 		return ""
-	return i18n.text("weapon.%s.short" % String(data.id), String(SHORT_NAMES.get(data.id, data.display_name)), {})
+	return GameText.text("weapon.%s.short" % String(data.id), String(SHORT_NAMES.get(data.id, data.display_name)), {})
 
 
 ## Weapon ids shown in the weapon list, in reading order (slot rows top to bottom), and the
@@ -1097,7 +1103,7 @@ func _refresh_weapon_list(weapons: WeaponSystem) -> void:
 	if _weapon_list == null:
 		return
 	var held_id: String = String(weapons.current.id) if weapons.current != null else ""
-	var key := held_id + "|" + i18n.language()
+	var key := held_id + "|" + GameText.language()
 	for data in weapons.owned:
 		key += ":" + String(data.id)
 	if key == _weapon_list_key:
@@ -1166,7 +1172,7 @@ func _place_weapon_list() -> void:
 	_fit_zone(_objective_zone, _objective_box, 12.0 if _field_mode else 10.0)
 	if _field_mode and _keeper != null and _keeper.visible:
 		# Match the radio's actual wrapped height, including a safe-area change.
-		var header_end := _objective_zone.get_rect().end.y
+		var header_end := minf(_objective_zone.get_rect().end.y, _field_insets.y + 140.0)
 		if not is_instance_valid(_field_radio):
 			var level: Node = get_node(^"../..").get(&"level")
 			if level != null:
@@ -1184,6 +1190,28 @@ func _fit_zone(zone: Panel, content: Control, pad: float) -> void:
 	if zone == null or content == null:
 		return
 	var quest: bool = _field_mode and zone == _objective_zone
+	if zone == _objective_zone:
+		var custom := quest and _touch_grip != null
+		var factor: float = _touch_grip.scale_for(&"quest") if custom else 1.0
+		var opacity: float = _touch_grip.alphas[&"quest"] if custom else 1.0
+		for item: Control in [zone, content]:
+			item.scale = Vector2.ONE * factor
+			item.modulate.a = opacity
+		if custom:
+			var gutter := Vector2(QUEST_MARK_GUTTER + pad, pad)
+			var extent := content.size + Vector2(QUEST_MARK_GUTTER + QUEST_LOG_GUTTER, 0) + Vector2.ONE * 2 * pad
+			_touch_grip.measure_quest(extent)
+			var origin: Vector2 = _touch_grip.rect(&"quest").position
+			content.position = origin + gutter * factor
+			zone.position = origin
+			zone.size = extent
+			if _quest_tab != null:
+				_quest_tab.scale = zone.scale
+				_quest_tab.modulate.a = opacity
+			return
+		if _quest_tab != null:
+			_quest_tab.scale = Vector2.ONE
+			_quest_tab.modulate.a = 1.0
 	zone.offset_left = content.position.x - pad - (QUEST_MARK_GUTTER if quest else 0.0)
 	zone.offset_top = content.position.y - pad
 	zone.offset_right = content.position.x + content.size.x + pad + (QUEST_LOG_GUTTER if quest else 0.0)

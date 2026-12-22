@@ -186,11 +186,11 @@ func objective_info() -> Dictionary:
 	var info := _info(id, "", null)
 	match id:
 		&"m4_hub":
-			info = _info(id, i18n.text("v2.m4.obj.hub", "Enter the foundry cloister", {}), landmark)
+			info = _info(id, GameText.text("v2.m4.obj.hub", "Enter the foundry cloister", {}), landmark)
 		&"m4_valves":
 			info = _info(
 					id,
-					i18n.text(
+					GameText.text(
 							"v2.m4.obj.valves",
 							"Open the three forge valves ({count}/3)",
 							{ "count": opened_order.size() }
@@ -200,12 +200,12 @@ func objective_info() -> Dictionary:
 		&"m4_valve":
 			info = _valve_info(id)
 		&"m4_lift":
-			info = _info(id, i18n.text("v2.m4.obj.lift", "Board the central forge lift", {}), lift)
+			info = _info(id, GameText.text("v2.m4.obj.lift", "Board the central forge lift", {}), lift)
 		&"m4_hold":
 			var left := (1.0 - hold_ratio) * _hold_seconds()
 			info = _info(
 					id,
-					i18n.text(
+					GameText.text(
 							"v2.m4.obj.hold",
 							"Stand on the platform and hold it ({time})",
 							{ "time": clock_text(left) }
@@ -217,15 +217,15 @@ func objective_info() -> Dictionary:
 			info["progress"] = -1.0 if blink_off else hold_ratio
 			info["on_lift"] = _on_lift
 		&"m4_evac":
-			info = _info(id, i18n.text("v2.m4.obj.evac", "Evacuate! Step into the evac beam", {}), evac)
+			info = _info(id, GameText.text("v2.m4.obj.evac", "Evacuate! Step into the evac beam", {}), evac)
 		_:
-			info = _info(&"done", i18n.text("v2.m4.obj.done", "Mission complete", {}), null)
+			info = _info(&"done", GameText.text("v2.m4.obj.done", "Mission complete", {}), null)
 	return info
 
 
 func _valve_info(id: StringName) -> Dictionary:
 	var valve := valves[active_valve] as FoundryValve
-	var text: String = i18n.text(
+	var text: String = GameText.text(
 			"v2.m4.obj.valve",
 			"Turn the {name} valve ({percent}%)",
 			{ "name": valve.display_name, "percent": int(floor(valve.progress * 100.0)) }
@@ -233,7 +233,7 @@ func _valve_info(id: StringName) -> Dictionary:
 	if valve.paused:
 		(
 				text
-		) = i18n.text(
+		) = GameText.text(
 				"v2.m4.obj.valve_paused",
 				"Get back to the {name} valve! ({percent}%)",
 				{ "name": valve.display_name, "percent": int(floor(valve.progress * 100.0)) }

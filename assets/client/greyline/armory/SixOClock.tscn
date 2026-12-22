@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/client/greyline/armory/Carriage.tres" id="paint"]
+[ext_resource type="Script" path="res://game/induction/filigree/lockwork.gd" id="lock"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/SixOClock/House.tres" id="House"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/SixOClock/Slide.tres" id="Slide"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/SixOClock/Cylinder.tres" id="Cylinder"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/SixOClock/Yoke.tres" id="Yoke"]
+
+[node name="SixOClock" type="Node3D"]
+script = ExtResource("lock")
+
+[node name="Grip" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+gizmo_extents = 0.012
+
+[node name="Muzzle" type="Marker3D" parent="."]
+position = Vector3(0, 0.062, -0.34)
+gizmo_extents = 0.012
+
+[node name="ShellEject" type="Marker3D" parent="."]
+position = Vector3(0.02, 0.04, -0.06)
+gizmo_extents = 0.012
+
+[node name="Support" type="Marker3D" parent="."]
+position = Vector3(-0.014, -0.03, -0.02)
+gizmo_extents = 0.012
+
+[node name="SightMount" type="Marker3D" parent="."]
+position = Vector3(0, 0.095, -0.008)
+gizmo_extents = 0.012
+
+[node name="GripOrigin" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+gizmo_extents = 0.012
+
+[node name="MuzzlePoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.062, -0.34)
+gizmo_extents = 0.012
+
+[node name="EjectPoint" type="Marker3D" parent="."]
+position = Vector3(0.02, 0.04, -0.06)
+gizmo_extents = 0.012
+
+[node name="LeftHandGrip" type="Marker3D" parent="."]
+position = Vector3(-0.014, -0.03, -0.02)
+gizmo_extents = 0.012
+
+[node name="House" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("House")
+material_override = ExtResource("paint")
+
+[node name="Slide" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.074, 0.024)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("Slide")
+material_override = ExtResource("paint")
+
+[node name="Cylinder" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.04, -0.06)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("Cylinder")
+material_override = ExtResource("paint")
+
+[node name="Yoke" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.001, -0.104)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("Yoke")
+material_override = ExtResource("paint")

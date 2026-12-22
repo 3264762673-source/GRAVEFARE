@@ -51,4 +51,4 @@ func interact(_hero: Node3D) -> bool:
 func prompt_text() -> String:
 	if uses_left == 0:
 		return ""
-	return i18n.text("squad.prompt.chance", "Try your luck ({price} data coins · {uses} left)", {"price": price(), "uses": uses_left})
+	return GameText.text("squad.prompt.chance", "Try your luck ({price} data coins · {uses} left)", {"price": price(), "uses": uses_left})

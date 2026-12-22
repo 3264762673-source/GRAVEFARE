@@ -89,7 +89,8 @@ func _bind() -> void:
 			_inherited.append(source)
 			_names.append(pickup.name)
 	u.check(_names.size() == 15, "ten display bases and five vessels")
-	var count: int = level.get_node("FieldQuality/DisplayBatches").batches.size()
+	var batcher := level.get_node("FieldQuality/DisplayBatches")
+	var count: int = batcher.batches.size() + batcher.baked_displays
 	u.check(count == (13 if game.graphics.tier == &"low" else 0), "original batching")
 	u.data["batches"] = count
 	u.data["counts"] = _counts

@@ -58,14 +58,14 @@ func mvp_hero() -> StringName:
 ## One-line suggestion for the failure screen, from where and how the run ended.
 func advice(phase: StringName, map_index: int, upgrade_count: int) -> String:
 	if killer_id == &"colossus" or killer_id == &"trending":
-		return i18n.text("squad.advice.circle", "Step out of red circles. Heavy enemies hit hard.", {})
+		return GameText.text("squad.advice.circle", "Step out of red circles. Heavy enemies hit hard.", {})
 	if phase == SquadObjectiveState.STEP_CHARGE or phase == SquadObjectiveState.STEP_GUARDIAN:
 		if upgrade_count < map_index * 4:
-			return i18n.text("squad.advice.chests", "Open chests before activating the teleporter. Twice as many enemies appear as it charges.", {})
-		return i18n.text("squad.advice.burst", "Save Overclock for the guardian. Revive downed teammates quickly.", {})
+			return GameText.text("squad.advice.chests", "Open chests before activating the teleporter. Twice as many enemies appear as it charges.", {})
+		return GameText.text("squad.advice.burst", "Save Overclock for the guardian. Revive downed teammates quickly.", {})
 	if upgrade_count > map_index * 10:
-		return i18n.text("squad.advice.speed", "Enemies grow stronger over time. Activate the teleporter once you have enough upgrades.", {})
-	return i18n.text("squad.advice.revive", "Stay close so teammates can revive you. Supply stations restore 40% HP.", {})
+		return GameText.text("squad.advice.speed", "Enemies grow stronger over time. Activate the teleporter once you have enough upgrades.", {})
+	return GameText.text("squad.advice.revive", "Stay close so teammates can revive you. Supply stations restore 40% HP.", {})
 
 
 func _on_hit_landed(info: HitInfo) -> void:
@@ -84,7 +84,7 @@ func _on_hero_damaged(hero: Node3D, _amount: float, from_position: Vector3) -> v
 	var def: Resource = attacker.get(&"def") as Resource
 	if def != null:
 		id = StringName(str(def.get(&"id")))
-		name_text = i18n.text(str(def.get(&"name_key")), str(def.get(&"name_default")), {})
+		name_text = GameText.text(str(def.get(&"name_key")), str(def.get(&"name_default")), {})
 	elif attacker.get(&"size_class") == &"boss":
 		id = &"boss"
 	_last_attacker[hero.get_instance_id()] = [id, name_text]

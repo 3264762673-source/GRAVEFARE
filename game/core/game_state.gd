@@ -133,7 +133,7 @@ func mark_hint(hint: StringName) -> void:
 
 ## Show a localized notice. `params` fills {placeholders} in the text.
 func notify(key: StringName, default_text: String, params: Dictionary) -> void:
-	notice.emit(key, i18n.text(String(key), default_text, params))
+	notice.emit(key, GameText.text(String(key), default_text, params))
 
 
 func snapshot() -> Dictionary:

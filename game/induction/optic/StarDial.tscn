@@ -2,20 +2,47 @@
 
 [ext_resource type="Script" path="res://game/induction/optic/StarDial.gd" id="1_script"]
 [ext_resource type="Shader" path="res://game/induction/optic/StarDial.gdshader" id="2_shader"]
-[ext_resource type="ArrayMesh" path="res://assets/models/FieldAstral/Reliquary.obj" id="3_case"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/FarBeacon/Reliquary.tres" id="3_case"]
 [ext_resource type="ArrayMesh" path="res://assets/models/FieldAstral/Orrery.obj" id="4_orbit"]
 [ext_resource type="ArrayMesh" path="res://assets/models/FieldAstral/Sapphire.obj" id="5_jewel"]
-[ext_resource type="ArrayMesh" path="res://assets/models/FieldAstral/Casket.obj" id="6_cell"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/FarBeacon/Magazine.tres" id="6_cell"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="mill"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/armory/Badges.res" id="badges"]
 
 [sub_resource type="ShaderMaterial" id="AstralEnamel"]
 resource_local_to_scene = true
 shader = ExtResource("2_shader")
+shader_parameter/mill_scale = ExtResource("mill")
+shader_parameter/emblems = ExtResource("badges")
 
 [node name="StarDial" type="Node3D"]
 script = ExtResource("1_script")
 
 [node name="Grip" type="Marker3D" parent="."]
 gizmo_extents = 0.03
+
+[node name="GripOrigin" type="Marker3D" parent="."]
+gizmo_extents = 0.012
+
+[node name="MuzzlePoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.085, -0.78)
+gizmo_extents = 0.012
+
+[node name="LeftHandGrip" type="Marker3D" parent="."]
+position = Vector3(-0.012, 0, -0.3)
+gizmo_extents = 0.012
+
+[node name="SightMount" type="Marker3D" parent="."]
+position = Vector3(0, 0.181, -0.116)
+gizmo_extents = 0.012
+
+[node name="EjectPoint" type="Marker3D" parent="."]
+position = Vector3(0.03, 0.08, -0.1)
+gizmo_extents = 0.012
+
+[node name="MagWell" type="Marker3D" parent="."]
+position = Vector3(0, -0.03, -0.12)
+gizmo_extents = 0.012
 
 [node name="Support" type="Marker3D" parent="."]
 position = Vector3(-0.012, 0, -0.3)

@@ -215,4 +215,4 @@ func objective_info() -> Dictionary:
 		2: target = _marker("Rejoin")
 		3, 4, 5: target = level.get_node("Organs/N%d" % (step - 2))
 		7: target = _marker("Evac")
-	return {"id": phase, "text": i18n.text("d55.m9.obj." + String(phase), LABELS[step]), "target": target, "progress": -1.0}
+	return {"id": phase, "text": GameText.text("d55.m9.obj." + String(phase), LABELS[step]), "target": target, "progress": -1.0}

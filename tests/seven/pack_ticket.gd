@@ -61,6 +61,7 @@ func _inventory() -> void:
 		return
 	var names: PackedStringArray = FileAccess.get_file_as_string(path).split("\n", false)
 	var voices: Dictionary = {}
+	var listed_voices := 0
 	for item: String in names:
 		var resource: String = "res://" + item
 		if resource.ends_with(".json"):
@@ -68,11 +69,14 @@ func _inventory() -> void:
 		else:
 			u.check(ResourceLoader.exists(resource), "resource " + item)
 		if item.begins_with("audio/rail_english/"):
+			listed_voices += 1
 			var stream: AudioStream = load(resource) as AudioStream
 			u.check(stream != null and stream.get_length() > 0.0, "recorded line " + item)
 			if stream != null:
 				voices[item.get_file().get_basename()] = stream.get_length()
-	u.check(voices.size() == 64, "complete English cast")
+	# The inventory includes the four additional South Bank calls.
+	# Require at least that full set and a distinct recording for every entry.
+	u.check(listed_voices >= 68 and voices.size() == listed_voices, "complete English cast")
 	u.data["resources"] = names.size()
 	u.data["voices"] = voices
 

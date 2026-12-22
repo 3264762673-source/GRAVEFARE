@@ -794,6 +794,19 @@ func _fold_arm(arm: int, wrist: int, carry: Transform3D, hinge: Basis) -> void:
 	_rig.set_bone_pose_rotation(wrist, (sleeve.transposed() * palm.basis).get_rotation_quaternion())
 
 
+func _seat_rotary(heavy: bool) -> void:
+	# The rear drive is wide. Keep the barrel cluster in view by bringing
+	# both hands forward together and turning them about the right wrist.
+	var to_rig := _reference_to_rig().basis
+	var axes := to_rig.orthonormalized()
+	var turn := axes * Basis(Vector3.UP, 0.083) * axes.transposed()
+	var pivot: Vector3 = _rig.get_bone_pose(_right) * _rig.get_bone_pose_position(_right_wrist)
+	var travel := Vector3(0.063, 0.007 if heavy else 0.024, -0.053)
+	var carry := Transform3D(turn, pivot + to_rig * travel - turn * pivot)
+	_fold_arm(_right, _right_wrist, carry, Basis.IDENTITY)
+	_fold_arm(_left, _wrist, carry, Basis.IDENTITY)
+
+
 func _report_pose(dt: float, scope: float) -> void:
 	_report_age += dt
 	# The parent spring is still gaining depth as the heavy wrist peaks.
@@ -908,13 +921,28 @@ func _process_modification_with_delta(delta: float) -> void:
 	var pivot: Vector3 = upper * palm.origin
 	var correction := Basis(Vector3.RIGHT, _elbow)
 	var forearm: Basis = correction * upper.basis
-	_rig.set_bone_pose_position(_left, pivot - forearm * palm.origin + _left_offset + impact_push)
+	# Both straight stocks sit lower in the palm than a pistol grip. Lift
+	# the firing wrist so the glove cups the underside of the wooden rest.
+	if _weapons.current != null and _weapons.current.id in [&"mp133", &"dbs"]:
+		var lift := 0.043 if _weapons.current.id == &"mp133" else 0.034
+		var shift := _reference_to_rig().basis * (Vector3.UP * lift)
+		_rig.set_bone_pose_position(_right, _rig.get_bone_pose_position(_right) + shift)
+	# Follow the visible pump rather than starting a second stroke timer.
+	var pull := Vector3.ZERO
+	if _weapons.current != null and _weapons.current.id == &"mp133":
+		var carriage: Node3D = _player.view_model._pump
+		if is_instance_valid(carriage):
+			var travel: Vector3 = carriage.position - _player.view_model._pump_rest
+			pull = _rig.global_basis.inverse() * carriage.global_basis * travel
+	_rig.set_bone_pose_position(_left, pivot - forearm * palm.origin + _left_offset + impact_push + pull)
 	_rig.set_bone_pose_rotation(_left, forearm.get_rotation_quaternion())
 	_rig.set_bone_pose_rotation(_wrist, (forearm.transposed() * upper.basis * palm.basis).get_rotation_quaternion())
 	_rig.set_bone_pose_rotation(_right, _rig.get_bone_pose_rotation(_right) * Quaternion.from_euler(_kick + impact_twist))
 	_rig.set_bone_pose_rotation(_fingers, _rig.get_bone_pose_rotation(_fingers) * Quaternion(Vector3.RIGHT, _hand))
 	var clutch: float = _squeeze + 0.1 * _contact + 0.18 * _confirmation
 	_rig.set_bone_pose_rotation(_grip, _rig.get_bone_pose_rotation(_grip) * Quaternion(Vector3.RIGHT, clutch))
+	if _weapons.current != null and _weapons.current.id in [&"chaingun", &"heavy_minigun"]:
+		_seat_rotary(_weapons.current.id == &"heavy_minigun")
 	if _player.locked and _player.execution_kind == &"glory":
 		_finish_arc(1.0 - _player._execution_left / maxf(_player._execution_total, 0.01))
 	elif _weapons.swinging and _weapons.current != null and _weapons.current.id == &"chainsword":

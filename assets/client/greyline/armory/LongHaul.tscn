@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/client/greyline/armory/Carriage.tres" id="paint"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/LongHaul/House.tres" id="House"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/LongHaul/Pump.tres" id="Pump"]
+
+[node name="LongHaul" type="Node3D"]
+
+[node name="Grip" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+gizmo_extents = 0.012
+
+[node name="Muzzle" type="Marker3D" parent="."]
+position = Vector3(0, 0.012, -0.766)
+gizmo_extents = 0.012
+
+[node name="ShellEject" type="Marker3D" parent="."]
+position = Vector3(0.02, 0.018, -0.145)
+gizmo_extents = 0.012
+
+[node name="Support" type="Marker3D" parent="."]
+position = Vector3(-0.012, -0.038, -0.43)
+gizmo_extents = 0.012
+
+[node name="SightMount" type="Marker3D" parent="."]
+position = Vector3(0, 0.07, -0.094)
+gizmo_extents = 0.012
+
+[node name="GripOrigin" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+gizmo_extents = 0.012
+
+[node name="MuzzlePoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.012, -0.766)
+gizmo_extents = 0.012
+
+[node name="EjectPoint" type="Marker3D" parent="."]
+position = Vector3(0.02, 0.018, -0.145)
+gizmo_extents = 0.012
+
+[node name="LeftHandGrip" type="Marker3D" parent="."]
+position = Vector3(-0.012, -0.038, -0.43)
+gizmo_extents = 0.012
+
+[node name="House" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("House")
+material_override = ExtResource("paint")
+
+[node name="Pump" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.017, -0.43)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("Pump")
+material_override = ExtResource("paint")

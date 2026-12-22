@@ -137,9 +137,9 @@ func _set_objective(step: StringName, target: Node3D) -> void:
 func prompt_text() -> String:
 	match state:
 		State.IDLE:
-			return i18n.text("squad.prompt.teleporter", "Activate teleporter", {})
+			return GameText.text("squad.prompt.teleporter", "Activate teleporter", {})
 		State.READY:
-			return i18n.text("squad.prompt.teleport", "Teleport to the next map", {})
+			return GameText.text("squad.prompt.teleport", "Teleport to the next map", {})
 	return ""
 
 

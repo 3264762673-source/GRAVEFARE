@@ -103,9 +103,9 @@ mesh = ExtResource("Shutter")
 material_override = ExtResource("Weather")
 
 [node name="UpperMain" type="MeshInstance3D" parent="."]
-position = Vector3(39.95, 8.65, 22)
+position = Vector3(39.81, 8.96, 19.72)
 rotation = Vector3(0, -1.5708, 0)
-scale = Vector3(1.07, 1.07, 1.07)
+scale = Vector3(0.91, 0.91, 0.91)
 cast_shadow = 0
 gi_mode = 0
 mesh = ExtResource("Burst")
@@ -183,8 +183,8 @@ mesh = ExtResource("Skid")
 material_override = ExtResource("Weather")
 
 [node name="BurstMain" type="MeshInstance3D" parent="Scatter"]
-position = Vector3(25.6, 0, 35.56)
-rotation = Vector3(0, -0.17, 0)
+position = Vector3(25.46, 0, 36.83)
+rotation = Vector3(0, 0.25, 0)
 cast_shadow = 0
 gi_mode = 0
 visibility_range_end = 33.0

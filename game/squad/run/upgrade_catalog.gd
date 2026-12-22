@@ -79,11 +79,11 @@ static func ids_of(rarity_value: int) -> Array[StringName]:
 
 
 static func display_name(id: StringName) -> String:
-	return i18n.text("upgrade.%s.name" % id, String(NAMES.get(id, String(id))), {})
+	return GameText.text("upgrade.%s.name" % id, String(NAMES.get(id, String(id))), {})
 
 
 static func description(id: StringName) -> String:
-	return i18n.text("upgrade.%s.desc" % id, String(DESCS.get(id, "")), {})
+	return GameText.text("upgrade.%s.desc" % id, String(DESCS.get(id, "")), {})
 
 
 static func _n(stacks: Dictionary, id: StringName) -> int:

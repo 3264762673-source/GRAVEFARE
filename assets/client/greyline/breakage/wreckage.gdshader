@@ -33,6 +33,10 @@ void vertex() {
 	if (kind == 13.) pigment = vec4(.125,.112,.104,.04);
 	if (kind == 14.) pigment = vec4(.62,.607,.532,.78);
 	if (kind == 15.) pigment = vec4(.60,.34,.17,.64);
+	if (kind == 16.) pigment = vec4(.89,.451,.085,.36);
+	if (kind == 17.) pigment = vec4(.132,.138,.152,.025);
+	if (kind == 18.) pigment = vec4(.97,.627,.29,.02);
+	if (kind == 19.) pigment = vec4(.738,.688,.541,.205);
 	float top = max(0., dot(n, vec3(-.335,.86,.385)));
 	skylight = mix(vec3(.157,.146,.136), vec3(.37,.465,.52), top);
 }
@@ -76,5 +80,8 @@ void fragment() {
 	}
 	if (kind > 6.5 && kind < 7.5) {
 		EMISSION = vec3(.77,.866,.76) * (1.18 - .73 * weather);
+	}
+	if (kind > 17.5 && kind < 18.5) {
+		EMISSION = vec3(.96,.483,.143) * (.61 + .54 * tooth);
 	}
 }

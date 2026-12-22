@@ -2,16 +2,14 @@ extends "res://tests/induction/field_phone.gd"
 ## Both point orders, actual touch packets and real cart travel. This fixture
 ## moves the escort between test marks, uses invulnerability and resolves
 ## attackers via CombatRules. It never advances the cart, calls a lever or
-## completes the mission directly. Pass "east" to reverse, "full" to watch
-## each order, "record" for stills. Use a fresh isolated HOME and CHECK_OUT.
+## completes the mission directly. Pass "east" to reverse, "full" to follow
+## live calls, "record" for stills. Use a fresh isolated HOME and CHECK_OUT.
 
 var _van: Node3D
 var _west: Node3D
 var _east: Node3D
 var _receipts: Array[int] = []
 var _wins: int = 0
-var _arrival_m: float = 0.0
-var _arrival_time: float = 0.0
 var _east_first: bool = false
 var _watch_full: bool = false
 var _record: bool = false
@@ -36,6 +34,9 @@ func _run() -> void:
 	if is_instance_valid(game):
 		game.open_main_menu()
 		await u.frames(4)
+		if AudioServer.get_driver_name() == "Dummy" and not args.has("film_audio=on"):
+			game.queue_free()
+			await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("YARD_ROUTE_RESULT")
 
 
@@ -51,6 +52,7 @@ func _open_yard() -> bool:
 				break
 			await process_frame
 		u.check(not game.boot_loading(), "boot settled")
+	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	root.size = Vector2i(_arg("width", "844").to_int(), _arg("height", "390").to_int())
 	pad = game.touch
 	pad.force_visible = true
@@ -73,8 +75,7 @@ func _open_yard() -> bool:
 	mission.completed.connect(func(_result: Dictionary) -> void: _wins += 1)
 	u.check(game.is_field_level() and mission.stats.mission_id == level.level_id, "field rules and stats")
 	u.check(game.campaign_index < 0, "no campaign write")
-	if not await _order(30):
-		return false
+	player.invulnerable = true
 	for frame in 90:
 		if level.get_node("LoadStager").is_done():
 			break
@@ -85,47 +86,53 @@ func _open_yard() -> bool:
 	u.check(level.get_node("Register/Body").is_visible_in_tree(), "register visible")
 	u.check(_west != _east and not _west.enabled and not _east.enabled, "guards lock both points")
 	u.check(_van.has_stop(&"s1") and _van.has_stop(&"s2"), "two scheduled stops")
-	player.invulnerable = true
 	if _record:
 		await u.screenshot("entry")
-	return true
+	# Inspect the initial guard locks before the extended call fixture
+	# starts removing attackers. Radio time is live combat time.
+	return await _order(30)
 
 
 func _order(id: int) -> bool:
-	for frame in 240:
-		if film.active:
+	# The yard has live radio orders. No sequence takes the camera and
+	# delivery happens only when the player joins the cart in the lift.
+	var kept_control := true
+	for tick in 240:
+		if film.active or (id != 33 and paused):
+			kept_control = false
 			break
-		await process_frame
-	u.check(film.active and mission.step == id and film.index == id, "order %d active" % id)
-	if not film.active:
+		if mission.step == id and film.index == id:
+			break
+		await physics_frame
+	var received: bool = mission.step == id and film.index == id
+	u.check(kept_control and received, "live yard order %d" % id)
+	if not kept_control or not received:
 		return false
 	_receipts.append(id)
-	film.finished.connect(_release_receipt, CONNECT_ONE_SHOT)
-	var at: float = _van.progress_m
+	if id == 33:
+		u.check(_van.at_end() and _wins == 1, "delivery owns the result")
+		return true
 	var clock: float = mission.stats.time
-	u.check(paused and _wins == 0, "staged before result %d" % id)
-	var captured: bool = false
-	for frame in 4800:
-		await process_frame
-		if not film.active:
+	var at: float = _van.progress_m
+	var channel: Node = film.get_node("HudLayer/Transmission")
+	u.check(not channel.current_key().is_empty(), "radio received %d" % id)
+	for tick in 1800:
+		await physics_frame
+		if film.active or paused or root.get_camera_3d() != player.camera:
+			kept_control = false
 			break
-		if _record and not captured and not film.preparing and film.elapsed > 0.65:
-			await u.screenshot("order_%d" % id)
-			captured = true
-		if not _watch_full and (not _record or captured):
-			film.skip()
-	u.check(not film.active, "order %d returned" % id)
-	u.check(absf(at - _arrival_m) < 0.0001, "car held during order %d" % id)
-	u.check(absf(clock - _arrival_time) < 0.0001, "clock held during order %d" % id)
-	if id != 33:
-		await u.frames(4)
-		u.check(not paused and pad.visible and pad.field_mode and player.camera.current, "touch handoff %d" % id)
-	return not film.active
-
-
-func _release_receipt() -> void:
-	_arrival_m = _van.progress_m
-	_arrival_time = mission.stats.time
+		if tick >= 7 and (not _watch_full or channel.current_key().is_empty()):
+			break
+		if _watch_full:
+			_clear_yard()
+	u.check(kept_control and pad.visible and pad.field_mode, "touch retained %d" % id)
+	u.check(_wins == 0 and mission.stats.time > clock and _van.progress_m >= at,
+			"live clock and forward travel %d" % id)
+	if _watch_full:
+		u.check(channel.current_key().is_empty(), "call completed %d" % id)
+	if _record:
+		await u.screenshot("order_%d" % id)
+	return kept_control
 
 
 func _yard_route() -> void:

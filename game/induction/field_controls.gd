@@ -29,7 +29,8 @@ const Grip := preload("res://game/induction/touch/grip.gd")
 const Overlay := preload("res://game/induction/touch/thumb_overlay.gd")
 const SLOTS := Grip.SLOTS
 const REFERENCE_WIDTH: float = 1280.0
-const LOOK_ACTIONS: Array[StringName] = [&"fire", &"melee", &"aim", &"throw"]
+const TRIGGERS := [&"fire", &"fire_left"]
+const LOOK_ACTIONS: Array[StringName] = [&"fire", &"fire_left", &"melee", &"aim", &"throw"]
 const PAN_THRESHOLD := 10.0
 # A tap in the invisible margin of a utility key still works. A stroke
 # starting there is a camera gesture, even after crossing another key.
@@ -103,6 +104,7 @@ var _preview: StringName = &""
 
 func _ready() -> void:
 	_classic_radius = stick_radius
+	_add_button(&"fire_left")
 	var relay: Control = preload("res://game/induction/touch/RelayControls.tscn").instantiate()
 	add_child(relay)
 	_buttons[&"throw"] = relay.get_node("ThrowButton")
@@ -116,7 +118,7 @@ func _ready() -> void:
 	CombatEvents.melee_swung.connect(_begin_contact)
 	CombatEvents.reload_started.connect(_refresh_reload.unbind(2))
 	CombatEvents.reload_finished.connect(_refresh_reload.unbind(1))
-	i18n.language_changed.connect(_refresh_labels)
+	GameText.language_changed.connect(_refresh_labels)
 
 
 func set_capsule_ready(on: bool, cooldown_left: float = 0.0, recharge_seconds: float = 5.0) -> void:
@@ -183,7 +185,7 @@ func _spec(action: StringName, mobile: bool) -> Array:
 	if action == &"throw":
 		data = [Vector2.ZERO, 112.0, "wpn_grenade", "Scan"]
 	else:
-		data = super(action, mobile)
+		data = super(&"fire" if action == &"fire_left" else action, mobile)
 	if field_mode and _grip.centers.has(action):
 		data[0] = _grip.centers[action] - _grip.safe.end
 		data[1] = _grip.radii[action] * 2.0
@@ -204,17 +206,19 @@ func _resting_stick_center() -> Vector2:
 
 
 func _button_label(action: StringName, spec: Array) -> String:
+	if action == &"fire_left":
+		action = &"fire"
 	if action == &"throw":
-		return i18n.text("field.grip.throw", "Scan", {})
+		return GameText.text("field.grip.throw", "Scan", {})
 	if field_mode:
 		if action == &"dodge":
-			return i18n.text("field.dash", "Dash", {})
+			return GameText.text("field.dash", "Dash", {})
 		if action == &"swap" and SWAP_NAMES.has(_preview):
-			return i18n.text("touch.swap", "Swap", {})
+			return GameText.text("touch.swap", "Swap", {})
 		if action == &"melee" and _execute:
-			return i18n.text("field.execute_button", "Execute", {})
+			return GameText.text("field.execute_button", "Execute", {})
 		if action == &"fire" and _blade:
-			return i18n.text("field.swing_button", "Slash", {})
+			return GameText.text("field.swing_button", "Slash", {})
 	return super(action, spec)
 
 
@@ -269,7 +273,7 @@ func _finish_changed(active: bool) -> void:
 		_show_execution(false)
 	# Leave gesture ownership and the pause control alone. The relay and
 	# interaction controls already follow their own availability checks.
-	for action: StringName in [&"fire", &"melee", &"aim", &"swap", &"dodge"]:
+	for action: StringName in [&"fire", &"fire_left", &"melee", &"aim", &"swap", &"dodge"]:
 		button(action).call(&"set_dimmed", active)
 	_refresh_reload()
 
@@ -316,15 +320,16 @@ func _show_execution(available: bool) -> void:
 
 
 func _refresh_primary() -> void:
-	var fire: Button = button(&"fire")
-	var spec: Array = _spec(&"fire", true)
-	var diameter: float = spec[1]
-	fire.call(&"setup", "wpn_axe" if _blade else "fire", _button_label(&"fire", spec),
-			diameter, _icon_px(diameter), _font_px(diameter), true)
-	fire.call(&"set_accent", Color("ffbd6d"))
+	for trigger: StringName in TRIGGERS:
+		var face := button(trigger)
+		var data := _spec(trigger, true)
+		var span: float = data[1]
+		face.call(&"setup", "wpn_axe" if _blade else "fire", _button_label(trigger, data),
+				span, _icon_px(span), _font_px(span), true)
+		face.call(&"set_accent", Color("ffbd6d"))
 	var melee: Button = button(&"melee")
-	spec = _spec(&"melee", true)
-	diameter = spec[1]
+	var spec := _spec(&"melee", true)
+	var diameter: float = spec[1]
 	melee.call(&"setup", "wpn_chainsaw" if _execute else "wpn_axe", _button_label(&"melee", spec),
 			diameter, _icon_px(diameter), _font_px(diameter), false)
 	melee.call(&"set_field_status", &"execute" if _execute else &"")
@@ -368,6 +373,7 @@ func refresh_layout() -> void:
 		# Field contacts are handled by index. A mouse event emulated from
 		# an already consumed tap must never generate another action.
 		face.mouse_filter = MOUSE_FILTER_IGNORE if field_mode else MOUSE_FILTER_STOP
+	button(&"fire_left").visible = field_mode
 	button(&"throw").visible = field_mode
 	button(&"throw").disabled = not _capsule_ready
 	if field_mode:
@@ -379,15 +385,16 @@ func refresh_layout() -> void:
 		var clearance: float = INF
 		for action: StringName in SLOTS:
 			var b: Button = button(action)
-			b.call(&"set_accent", Color("ffbd6d") if action in [&"fire", &"melee"] else Color("c7e0eb"))
+			b.call(&"set_accent", Color("ffbd6d") if action in [&"fire", &"fire_left", &"melee"] else Color("c7e0eb"))
 			var bounds: Rect2 = b.get_global_rect()
-			cluster = cluster.merge(bounds)
-			clearance = minf(clearance, center.distance_to(center.clamp(bounds.position, bounds.end)))
+			if bounds.get_center().x > center.x:
+				cluster = cluster.merge(bounds)
+			clearance = minf(clearance, center.distance_to(bounds.get_center()) - b.circle_radius())
 		button(&"swap").call(&"set_accent", Color("c1f4fc"))
 		button(&"interact").hide()
 		button(&"block").hide()
 		_sync_weapon_controls()
-		get_node("../V2Hud").set_field_insets(safe_insets())
+		get_node("../V2Hud").set_field_insets(safe_insets(), _grip if _touch_enabled() else null)
 		get_node("../Hud").set_field_marker_clearance(cluster, _resting_stick_center(), stick_radius, safe_insets(), clearance)
 	else:
 		button(&"aim").show()
@@ -434,7 +441,8 @@ func _end_press(finger: int, cancelled: bool = true) -> void:
 		_overlay.update_preview(false, false)
 		capsule_hold.emit(false, abort)
 	elif player.input_owner == &"touch":
-		_on_button(action, false)
+		if action not in TRIGGERS or not _firing():
+			_on_button(&"fire" if action in TRIGGERS else action, false)
 	if _grip.trace:
 		_overlay.queue_redraw()
 
@@ -480,7 +488,9 @@ func _cancel_press(finger: int) -> void:
 		return
 	_pending_edges.erase(action)
 	match action:
-		&"fire": player.intent.fire_pressed = false
+		&"fire", &"fire_left":
+			if not _pending_edges.has(&"fire") and not _pending_edges.has(&"fire_left"):
+				player.intent.fire_pressed = false
 		&"melee": player.intent.melee = false
 		&"dodge": player.intent.dodge = false
 		&"reload": player.intent.reload = false
@@ -566,20 +576,25 @@ func _press_field_button(action: StringName, finger: int, point: Vector2) -> voi
 		return
 	if not _pending_edges.has(action):
 		_pending_edges[action] = finger
-	_on_button(action, true)
+	_on_button(&"fire" if action in TRIGGERS else action, true)
 
 
-## Allow a thumb to land on the rim of a fast combat action. Each side
-## borrows at most a quarter of the layout gap, leaving the middle free
-## for camera strokes. Only a fresh down event can claim this allowance.
-func _field_contact(action: StringName, face: Button, point: Vector2) -> bool:
-	if action != &"fire" and action != &"melee" and action != &"dodge":
-		return _circle_contains(face, point)
-	if not face.visible:
-		return false
-	var rect: Rect2 = face.get_global_rect()
-	var reach: float = minf(rect.size.x, rect.size.y) * 0.5 + Grip.GAP * 0.25
-	return point.distance_squared_to(rect.get_center()) <= reach * reach
+func _firing() -> bool:
+	return _fingers.find_key(&"fire") != null or _fingers.find_key(&"fire_left") != null
+
+
+func _over_button(point: Vector2) -> bool:
+	if field_mode:
+		return _field_target(point) not in [&"", Grip.STICK]
+	return super(point)
+
+
+func _field_target(point: Vector2) -> StringName:
+	var candidates: Array[StringName] = [Grip.STICK]
+	for action: StringName in SLOTS:
+		if button(action).visible:
+			candidates.append(action)
+	return _grip.pick(point, candidates)
 
 
 ## A touch laptop may return to the keyboard at any time. Ownership
@@ -712,11 +727,9 @@ func _input(event: InputEvent) -> void:
 				return
 			_contacts[event.index] = point
 			_pulse_armed = true
-			for action: StringName in SLOTS:
-				var b: Button = button(action)
-				if not _field_contact(action, b, point):
-					continue
-				_start_button_contact(action, b, event.index, point)
+			var target := _field_target(point)
+			if target != &"" and target != Grip.STICK:
+				_start_button_contact(target, button(target), event.index, point)
 				get_viewport().set_input_as_handled()
 				return
 			if point.x >= size.x * 0.5 and _look_index >= 0 and _next_look_index < 0 and event.index != _look_index:
@@ -821,14 +834,15 @@ func _physics_process(delta: float) -> void:
 		_rim_taps.clear()
 		_release_action(&"aim")
 		_release_action(&"fire")
+		_release_action(&"fire_left")
 		_release_action(&"throw")
 		player.intent.clear()
 		return
 	# Manual contact owns the hold even when aim assistance loses its target.
 	if not easy_fire:
 		_easy_firing = false
-		player.intent.fire = _fingers.find_key(&"fire") != null
-	elif _fingers.find_key(&"fire") != null:
+		player.intent.fire = _firing()
+	elif _firing():
 		player.intent.fire = true
 	# A manual adjustment wins even on the first pixel. Keep a scoped
 	# correction in place after the turning thumb lifts, until the next hold.

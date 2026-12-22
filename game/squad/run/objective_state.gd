@@ -118,23 +118,23 @@ func text() -> String:
 static func text_for(for_step: StringName, ratio: float = 0.0) -> String:
 	match for_step:
 		STEP_LANDING:
-			return i18n.text("squad.objective.landing", "Dropping in…", {})
+			return GameText.text("squad.objective.landing", "Dropping in…", {})
 		STEP_FIND:
-			return i18n.text("squad.objective.find", "Find the teleporter", {})
+			return GameText.text("squad.objective.find", "Find the teleporter", {})
 		STEP_CHARGE:
-			return i18n.text("squad.objective.charge", "Defend the teleporter · {percent}%", {"percent": int(floor(ratio * 100.0))})
+			return GameText.text("squad.objective.charge", "Defend the teleporter · {percent}%", {"percent": int(floor(ratio * 100.0))})
 		STEP_GUARDIAN:
-			return i18n.text("squad.objective.guardian", "Defeat the guardian", {})
+			return GameText.text("squad.objective.guardian", "Defeat the guardian", {})
 		STEP_ENTER:
-			return i18n.text("squad.objective.enter", "Enter the teleporter", {})
+			return GameText.text("squad.objective.enter", "Enter the teleporter", {})
 		STEP_REVIVE:
-			return i18n.text("squad.objective.revive", "Revive a teammate", {})
+			return GameText.text("squad.objective.revive", "Revive a teammate", {})
 		STEP_ALGORITHM:
-			return i18n.text("squad.objective.algorithm", "Defeat the Algorithm", {})
+			return GameText.text("squad.objective.algorithm", "Defeat the Algorithm", {})
 		STEP_VICTORY:
-			return i18n.text("squad.objective.victory", "Cleanup complete", {})
+			return GameText.text("squad.objective.victory", "Cleanup complete", {})
 		STEP_FAILED:
-			return i18n.text("squad.objective.failed", "Squad wiped out", {})
+			return GameText.text("squad.objective.failed", "Squad wiped out", {})
 	return ""
 
 
@@ -142,11 +142,11 @@ static func text_for(for_step: StringName, ratio: float = 0.0) -> String:
 static func panel_text(for_step: StringName) -> String:
 	match for_step:
 		STEP_FIND:
-			return i18n.text("squad.objective.panel_find", "Find the teleporter", {})
+			return GameText.text("squad.objective.panel_find", "Find the teleporter", {})
 		STEP_CHARGE:
-			return i18n.text("squad.objective.panel_charge", "Activate and defend", {})
+			return GameText.text("squad.objective.panel_charge", "Activate and defend", {})
 		STEP_GUARDIAN:
-			return i18n.text("squad.objective.panel_guardian", "Defeat the guardian", {})
+			return GameText.text("squad.objective.panel_guardian", "Defeat the guardian", {})
 	return text_for(for_step)
 
 

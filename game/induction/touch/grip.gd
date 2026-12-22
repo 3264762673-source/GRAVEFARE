@@ -1,9 +1,10 @@
 extends RefCounted
 ## Layout in safe-area fractions. The 720-unit canvas covers a 360-point
-## short edge. A fresh combat press can use a quarter of the gap beyond the rim.
+## short edge.
 
 ## Reference fractions and tap diameters. Actual coordinates follow the safe area.
 const SLOTS := {
+	&"fire_left": [Vector2(0.16, 0.36), 144.0],
 	&"fire": [Vector2(1070, 482) / Vector2(1280, 720), 144.0],
 	&"melee": [Vector2(1216, 498) / Vector2(1280, 720), 112.0],
 	&"throw": [Vector2(1216, 216) / Vector2(1280, 720), 112.0],
@@ -13,6 +14,9 @@ const SLOTS := {
 	&"aim": [Vector2(1070, 312) / Vector2(1280, 720), 112.0],
 	&"interact": [Vector2(940, 312) / Vector2(1280, 720), 112.0],
 }
+const PANELS := [&"quest", &"minimap"]
+const OVERLAP := 10.0
+var panel_sizes := {&"quest": Vector2(472, 84), &"minimap": Vector2(186, 112)}
 const GAP: float = 16.0
 const STICK := &"stick"
 const MIN_ALPHA: float = 0.35
@@ -36,6 +40,8 @@ var _view: Vector2
 
 
 func _radius(action: StringName) -> float:
+	if action in PANELS:
+		return panel_sizes[action].y * 0.5
 	return STICK_DIAMETER * 0.5 if action == STICK else float(SLOTS[action][1]) * 0.5
 
 
@@ -50,7 +56,10 @@ func _positions(r: float, extra: float) -> Dictionary[StringName, Vector2]:
 	var top := tray.position.y + r
 	var base := maxf(top + 2.0 * pitch + extra, safe.end.y - 238.0)
 	return {
-		STICK: safe.position + safe.size * STICK_REST,
+		STICK: Vector2(safe.position.x + safe.size.x * STICK_REST.x, safe.end.y - 202.0),
+		&"fire_left": safe.position + safe.size * SLOTS[&"fire_left"][0],
+		&"quest": safe.position + Vector2(24, 14) + panel_sizes[&"quest"] * 0.5,
+		&"minimap": Vector2(safe.end.x - 102, safe.position.y + 8) + Vector2(-93, 56),
 		&"fire": Vector2(middle, base),
 		&"melee": Vector2(outer, base + extra),
 		&"throw": Vector2(outer, top + 32.0),
@@ -70,13 +79,14 @@ func configure(view: Vector2, insets: Vector4, saved: Dictionary) -> void:
 	)
 	tray = Rect2(view.x * 0.5 + 118.0, safe.position.y + TRAY_TOP, 0.0, 0.0)
 	tray.end = safe.end - Vector2(8.0, TRAY_BOTTOM)
+	panel_sizes[&"quest"].x = clampf(view.x * 0.5 - insets.x - 162.0, 376.0, 472.0)
 	var defaults := _positions(56.0, 16.0)
 	centers.clear()
 	radii.clear()
 	alphas.clear()
 	var tracing: Variant = saved.get("trace", false)
 	trace = tracing if tracing is bool else false
-	for action: StringName in [STICK] + SLOTS.keys():
+	for action: StringName in PANELS + [STICK] + SLOTS.keys():
 		var entry: Variant = saved.get(String(action))
 		var target: Vector2 = defaults[action]
 		var factor: float = 1.0
@@ -88,75 +98,125 @@ func configure(view: Vector2, insets: Vector4, saved: Dictionary) -> void:
 		var r: float = _radius(action) * factor
 		var center: Vector2 = _nearest(action, target, r)
 		if not center.is_finite():
-			# A narrow cutout or several enlarged controls can exhaust the
-			# irregular gaps. Repack all eight in a predictable thumb arc.
-			_pack(saved)
-			break
+			center = target.clamp(safe.position, safe.end)
 		radii[action] = r
 		centers[action] = center
 	_set_cancel()
 
 
-func _pack(saved: Dictionary) -> void:
-	# Fit the same columns if a custom layout cannot be placed. The outer
-	# row needs 32 extra pixels below Pause. Fire adds 16 to its radius.
-	var available := minf(tray.size.x, tray.size.y)
-	var small := clampf(floorf((available - 2.0 * GAP - 32.0) / 6.0), 16.0, 56.0)
-	var positions := _positions(small, 16.0)
-	for action: StringName in SLOTS:
-		var entry: Variant = saved.get(String(action))
-		alphas[action] = clampf(entry.w, MIN_ALPHA, 1.0) if entry is Vector4 and entry.is_finite() else 1.0
-		centers[action] = positions[action]
-		radii[action] = small + (16.0 if action == &"fire" else 0.0)
+# The objective can wrap after a language or mission change. Keep its
+# upper corner stable and refit the frame without moving active controls.
+func measure_quest(extent: Vector2) -> void:
+	var key := &"quest"
+	if extent.is_equal_approx(panel_sizes[key]):
+		return
+	var factor := scale_for(key)
+	var origin := rect(key).position
+	panel_sizes[key] = extent
+	radii[key] = _radius(key) * factor
+	centers.erase(key)
+	var target := origin + extent * factor * 0.5
+	var point := _nearest(key, target, radii[key])
+	centers[key] = point if point.is_finite() else target
+	_set_cancel()
+
+
+func _extent(action: StringName, r: float) -> Vector2:
+	if action in PANELS:
+		return panel_sizes[action] * (r / panel_sizes[action].y)
+	return Vector2.ONE * r
+
+
+func rect(action: StringName) -> Rect2:
+	var half := _extent(action, radii[action])
+	return Rect2(centers[action] - half, half * 2.0)
+
+
+func _rim(action: StringName, r: float) -> float:
+	return r - 2.0 if SLOTS.has(action) else r
+
+
+# Signed edge distance. A circle against a panel uses its nearest point,
+# including the rounded path traced by the circle around each corner.
+func separation(action: StringName, at: Vector2, r: float, other: StringName) -> float:
+	var delta := (at - centers[other]).abs()
+	var reach := 0.0
+	if action in PANELS:
+		delta -= _extent(action, r)
+	else:
+		reach += _rim(action, r)
+	if other in PANELS:
+		delta -= _extent(other, radii[other])
+	else:
+		reach += _rim(other, radii[other])
+	return delta.max(Vector2.ZERO).length() + minf(0.0, maxf(delta.x, delta.y)) - reach
+
+
+func pick(point: Vector2, candidates: Array) -> StringName:
+	var best := &""
+	var score := INF
+	for action: StringName in candidates:
+		var relative := (point - centers[action]).abs()
+		var distance := relative.length() / _rim(action, radii[action])
+		if action in PANELS:
+			var ratio := relative / _extent(action, radii[action])
+			distance = maxf(ratio.x, ratio.y)
+		if distance <= 1.0 and distance < score:
+			best = action
+			score = distance
+	return best
 
 
 func _fits(action: StringName, at: Vector2, r: float) -> bool:
+	var half := _extent(action, r) if action in PANELS else Vector2.ZERO
+	var radius := 0.0 if action in PANELS else r
 	var pause := Vector2(safe.end.x - 52.0, safe.position.y + 112.0)
-	if at.distance_to(pause) < 32.0 + GAP + r:
+	if pause.distance_to(pause.clamp(at - half, at + half)) < 32.0 + radius + GAP:
+		return false
+	var focus := _view * 0.5
+	if focus.distance_to(focus.clamp(at - half, at + half)) < _view.y * 0.09 + radius:
 		return false
 	for other: StringName in centers:
-		if action == other or other == STICK:
+		if action == other:
 			continue
-		var gap: float = r + radii[other] + GAP
-		if at.distance_squared_to(centers[other]) < gap * gap:
+		var limit := GAP + 2.0 if action == &"cancel" else -OVERLAP
+		if separation(action, at, r, other) < limit:
 			return false
 	return true
 
 
 func _nearest(action: StringName, requested: Vector2, r: float) -> Vector2:
+	var half := _extent(action, r)
+	var low := safe.position + half
+	var high := safe.end - half
 	if action == STICK:
-		var low: Vector2 = safe.position + Vector2(r + 8.0, maxf(350.0 + r, safe.size.y * 0.54))
-		var high := Vector2(_view.x * 0.5 - r - 118.0, safe.end.y - r - 144.0)
-		return requested.clamp(low.min(high), high)
-	var bounds: Rect2 = tray.grow(-r)
-	if not bounds.has_area():
-		return Vector2.INF
-	var wanted: Vector2 = requested.clamp(bounds.position, bounds.end)
-	# Left of the ammo plate there is more room above the lesson strip.
-	if wanted.x + r < safe.end.x - 334.0:
-		wanted.y = clampf(requested.y, bounds.position.y, safe.end.y - r - 88.0)
+		high.x = _view.x * 0.5 - r
+	var wanted := requested.clamp(low.min(high), high)
 	if _fits(action, wanted, r):
 		return wanted
-	# Find the closest open point along a neighbouring circle.
-	# This runs only on a layout change or a drag in the paused editor.
-	var best: Vector2 = Vector2.INF
-	var distance: float = INF
-	for other: StringName in centers:
-		if action == other or other == STICK:
-			continue
-		var pivot: Vector2 = centers[other]
-		var reach: float = r + radii[other] + GAP + 0.05
-		for i: int in 36:
-			var point: Vector2 = pivot + Vector2.from_angle(TAU * float(i) / 36.0) * reach
-			var d: float = point.distance_squared_to(wanted)
-			if d < distance and bounds.has_point(point) and _fits(action, point, r):
-				best = point
-				distance = d
-	return best
+	# During a drag stop at the boundary instead of jumping across a neighbour.
+	if centers.has(action):
+		var start := centers[action].clamp(low.min(high), high)
+		if not _fits(action, start, r):
+			return Vector2.INF
+		for step in 12:
+			var mid := start.lerp(wanted, 0.5)
+			if _fits(action, mid, r):
+				start = mid
+			else:
+				wanted = mid
+		return start
+	# Only loading an incompatible saved layout needs a wider search.
+	for step in range(1, 81):
+		for i in 32:
+			var pos := wanted + Vector2.from_angle(TAU * i / 32.0) * (step * 12.0)
+			if pos == pos.clamp(low.min(high), high) and _fits(action, pos, r):
+				return pos
+	return Vector2.INF
 
 
 func _set_cancel() -> void:
-	# Prefer a vertical gesture. All eight circles stay reserved even if
+	# Prefer a vertical gesture. All action circles stay reserved even if
 	# the scope or interaction currently has no offer.
 	var relay: Vector2 = centers[&"throw"]
 	var reach: float = radii[&"throw"] + cancel_radius + GAP + 0.1
@@ -177,7 +237,7 @@ func _set_cancel() -> void:
 			return
 	# A custom layout may consume the right half. The left edge of the
 	# clear band still works without taking the movement contact.
-	cancel_center = Vector2(_view.x * 0.5 - 166.0, safe.position.y + 192.0)
+	cancel_center = _nearest(&"cancel", relay, cancel_radius)
 
 
 func _cancel_fits(point: Vector2) -> bool:

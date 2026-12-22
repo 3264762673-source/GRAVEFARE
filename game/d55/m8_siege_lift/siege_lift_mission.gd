@@ -229,7 +229,7 @@ func objective_info() -> Dictionary:
 	if phase == &"ascent" and _dock_contested:
 		return {
 			"id": phase,
-			"text": i18n.text("d55.m8.obj.contested", "Clear the platforms and deck to unlock the upper winch"),
+			"text": GameText.text("d55.m8.obj.contested", "Clear the platforms and deck to unlock the upper winch"),
 			"target": _nearest_live_enemy() if _nearest_live_enemy() != null else _lift,
 			"progress": progress,
 		}
@@ -279,7 +279,7 @@ func objective_info() -> Dictionary:
 			progress = 1.0
 	return {
 		"id": phase,
-		"text": i18n.text(key, fallback, {}),
+		"text": GameText.text(key, fallback, {}),
 		"target": target,
 		"progress": progress,
 	}

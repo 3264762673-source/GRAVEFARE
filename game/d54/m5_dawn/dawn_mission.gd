@@ -172,24 +172,24 @@ func objective_info() -> Dictionary:
 	var info: Dictionary
 	match id:
 		&"m5_core":
-			info = _info(id, i18n.text("d54.m5.obj.core", "Load the core onto the transport (rear)", {}), socket)
+			info = _info(id, GameText.text("d54.m5.obj.core", "Load the core onto the transport (rear)", {}), socket)
 		&"m5_lever":
 			if lever.enabled:
-				info = _info(id, i18n.text("d54.m5.obj.lever", "Pull the bridge lever to lower the drawbridge", {}), lever)
+				info = _info(id, GameText.text("d54.m5.obj.lever", "Pull the bridge lever to lower the drawbridge", {}), lever)
 			else:
-				info = _info(id, i18n.text("d54.m5.obj.lever_guards", "Clear the xenos at the bridge lever", {}), lever)
+				info = _info(id, GameText.text("d54.m5.obj.lever_guards", "Clear the xenos at the bridge lever", {}), lever)
 		&"m5_bridge":
-			info = _info(id, i18n.text("d54.m5.obj.bridge", "The drawbridge is lowering: guard the transport", {}), leaf)
+			info = _info(id, GameText.text("d54.m5.obj.bridge", "The drawbridge is lowering: guard the transport", {}), leaf)
 			info["progress"] = bridge.progress()
 		&"m5_board":
-			info = _info(id, i18n.text("d54.m5.obj.board", "Board the rear of the transport to evacuate", {}), cart)
+			info = _info(id, GameText.text("d54.m5.obj.board", "Board the rear of the transport to evacuate", {}), cart)
 			if board_time > 0.0:
 				info["progress"] = clampf(board_time / board_hold, 0.0, 1.0)
 		&"m5_ride":
-			info = _info(id, i18n.text("d54.m5.obj.ride", "Evacuating: stay aboard", {}), exit_marker)
+			info = _info(id, GameText.text("d54.m5.obj.ride", "Evacuating: stay aboard", {}), exit_marker)
 			info["progress"] = ride_ratio()
 		_:
-			return _info(&"done", i18n.text("d54.m5.obj.done", "Evacuation complete", {}), null)
+			return _info(&"done", GameText.text("d54.m5.obj.done", "Evacuation complete", {}), null)
 	return info
 
 

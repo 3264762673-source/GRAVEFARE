@@ -24,7 +24,7 @@ func interact(actor: Node) -> bool:
 
 
 func interact_prompt() -> String:
-	return i18n.text("rift.open_cache", "Open occult cache", {})
+	return GameText.text("rift.open_cache", "Open occult cache", {})
 
 
 func mark_opened() -> void:

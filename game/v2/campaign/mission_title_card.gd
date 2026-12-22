@@ -22,7 +22,7 @@ func _ready() -> void:
 
 ## Show "任务 <number> · <name>" for `duration` seconds.
 func show_card(number: int, mission_name: String) -> void:
-	_number.text = i18n.text("v2.campaign.card_number", "Mission {n}", { "n": number })
+	_number.text = GameText.text("v2.campaign.card_number", "Mission {n}", { "n": number })
 	_name.text = mission_name
 	if _tween != null:
 		_tween.kill()

@@ -186,46 +186,46 @@ func objective_info() -> Dictionary:
 			var left := _seal_left(seal_id)
 			var info := _info(
 					id,
-					i18n.text("d54.m4.obj.clear", "Clear the attackers to open the gate ({count} left)", { "count": left }),
+					GameText.text("d54.m4.obj.clear", "Clear the attackers to open the gate ({count} left)", { "count": left }),
 					seals[seal_id]
 			)
 			return info
 		&"d54_m4_descend":
 			return _info(
 					id,
-					i18n.text("d54.m4.obj.descend", "Take the ring ramps down the well and seize the core", {}),
+					GameText.text("d54.m4.obj.descend", "Take the ring ramps down the well and seize the core", {}),
 					_next_waypoint()
 			)
 		&"d54_m4_core":
-			return _info(id, i18n.text("d54.m4.obj.core", "Take the core at the bottom (E)", {}), core)
+			return _info(id, GameText.text("d54.m4.obj.core", "Take the core at the bottom (E)", {}), core)
 		&"d54_m4_extract":
 			var pc := int(floor(extract_progress * 100.0))
 			var key := "d54.m4.obj.extract_paused" if extract_paused else "d54.m4.obj.extract"
 			var fallback := "Get back to the core! ({percent}%)" if extract_paused else "The core is coming loose: hold the plinth ({percent}%)"
-			var ei := _info(id, i18n.text(key, fallback, { "percent": pc }), core)
+			var ei := _info(id, GameText.text(key, fallback, { "percent": pc }), core)
 			ei["progress"] = extract_progress
 			return ei
 		&"d54_m4_brute":
 			var brute := _lift_brute()
-			return _info(id, i18n.text("d54.m4.obj.brute", "Break through to the lift: kill the brute", {}), brute if brute != null else lift)
+			return _info(id, GameText.text("d54.m4.obj.brute", "Break through to the lift: kill the brute", {}), brute if brute != null else lift)
 		&"d54_m4_power":
 			var percent := int(floor(float(lift.call(&"progress")) * 100.0))
 			var info := _info(
 					id,
-					i18n.text("d54.m4.obj.power", "Power's on, the cargo lift is coming down ({percent}%): hold the floor", { "percent": percent }),
+					GameText.text("d54.m4.obj.power", "Power's on, the cargo lift is coming down ({percent}%): hold the floor", { "percent": percent }),
 					lift
 			)
 			info["progress"] = float(lift.call(&"progress"))
 			return info
 		&"d54_m4_lift":
-			return _info(id, i18n.text("d54.m4.obj.lift", "Board the cargo lift below the grate", {}), lift)
+			return _info(id, GameText.text("d54.m4.obj.lift", "Board the cargo lift below the grate", {}), lift)
 		&"d54_m4_ride":
-			return _info(id, i18n.text("d54.m4.obj.ride", "The lift is rising: hold on!", {}), lift)
+			return _info(id, GameText.text("d54.m4.obj.ride", "The lift is rising: hold on!", {}), lift)
 		&"d54_m4_lever":
-			return _info(id, i18n.text("d54.m4.obj.lever", "Pull the lever to open the grate (E)", {}), lever)
+			return _info(id, GameText.text("d54.m4.obj.lever", "Pull the lever to open the grate (E)", {}), lever)
 		&"d54_m4_evac":
-			return _info(id, i18n.text("d54.m4.obj.evac", "Carry the core back to the entry hall", {}), evac)
-	return _info(&"done", i18n.text("d54.m4.obj.done", "Mission complete", {}), null)
+			return _info(id, GameText.text("d54.m4.obj.evac", "Carry the core back to the entry hall", {}), evac)
+	return _info(&"done", GameText.text("d54.m4.obj.done", "Mission complete", {}), null)
 
 
 func _info(id: StringName, text: String, target: Node3D) -> Dictionary:
@@ -566,7 +566,7 @@ func _set_carry(on: bool) -> void:
 	carried.visible = on
 	core_hud.visible = on
 	if on:
-		(core_hud.get_node("Badge") as Label).text = "◆ " + i18n.text("d54.m4.hud.core", "Core", {})
+		(core_hud.get_node("Badge") as Label).text = "◆ " + GameText.text("d54.m4.hud.core", "Core", {})
 
 
 func _apply_power(on: bool) -> void:

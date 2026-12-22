@@ -201,13 +201,13 @@ func objective_info() -> Dictionary:
 	var id := current_step()
 	match id:
 		&"m3_climb":
-			return _info(id, i18n.text("v2.m3.obj.climb", "Climb the wall", {}), wall_top)
+			return _info(id, GameText.text("v2.m3.obj.climb", "Climb the wall", {}), wall_top)
 		&"m3_wall":
-			return _info(id, i18n.text("v2.m3.obj.wall", "Push along the wall to the battery plaza", {}), plaza_gate)
+			return _info(id, GameText.text("v2.m3.obj.wall", "Push along the wall to the battery plaza", {}), plaza_gate)
 		&"m3_plaza":
 			var info := _info(
 					id,
-					i18n.text(
+					GameText.text(
 							"v2.m3.obj.plaza",
 							"Clear the battery plaza (wave {wave}/{waves} · {count} left)",
 							{
@@ -221,11 +221,11 @@ func objective_info() -> Dictionary:
 			info["progress"] = _plaza_progress()
 			return info
 		&"m3_terminal_start":
-			return _info(id, i18n.text("v2.m3.obj.terminal_start", "Start the battery data terminal (E)", {}), terminal)
+			return _info(id, GameText.text("v2.m3.obj.terminal_start", "Start the battery data terminal (E)", {}), terminal)
 		&"m3_terminal":
 			var info := _info(
 					id,
-					i18n.text(
+					GameText.text(
 							"v2.m3.obj.terminal",
 							"Hold the terminal (upload {percent}%)",
 							{ "percent": int(floor(upload * 100.0)) }
@@ -236,14 +236,14 @@ func objective_info() -> Dictionary:
 			info["secondary_progress"] = terminal.health_ratio()
 			return info
 		&"m3_gun":
-			return _info(id, i18n.text("v2.m3.obj.gun", "The battery fires!", {}), gun)
+			return _info(id, GameText.text("v2.m3.obj.gun", "The battery fires!", {}), gun)
 		&"m3_boss":
 			var target: Node3D = boss if _boss_alive() else breach_point
-			return _info(id, i18n.text("v2.m3.obj.boss", "Defeat the boss that broke in", {}), target)
+			return _info(id, GameText.text("v2.m3.obj.boss", "Defeat the boss that broke in", {}), target)
 		&"m3_hold":
 			var info := _info(
 					id,
-					i18n.text(
+					GameText.text(
 							"v2.m3.obj.hold",
 							"Hold until evac ({time})",
 							{ "time": clock_text(hold_left) }
@@ -253,8 +253,8 @@ func objective_info() -> Dictionary:
 			info["progress"] = clampf(1.0 - hold_left / maxf(hold_seconds, 0.01), 0.0, 1.0)
 			return info
 		&"m3_evac":
-			return _info(id, i18n.text("v2.m3.obj.evac", "Enter the evac zone", {}), evac)
-	return _info(&"done", i18n.text("v2.m3.obj.done", "Mission complete", {}), null)
+			return _info(id, GameText.text("v2.m3.obj.evac", "Enter the evac zone", {}), evac)
+	return _info(&"done", GameText.text("v2.m3.obj.done", "Mission complete", {}), null)
 
 
 func _info(id: StringName, text: String, target: Node3D) -> Dictionary:
@@ -463,7 +463,7 @@ func _on_terminal_destroyed() -> void:
 	terminal_failed = true
 	stats["terminal_health"] = 0.0
 	stats["time"] = _clock
-	stats["fail_reason"] = i18n.text("v2.m3.fail.terminal", "Terminal destroyed", {})
+	stats["fail_reason"] = GameText.text("v2.m3.fail.terminal", "Terminal destroyed", {})
 	_set_phase(&"failed")
 	failed.emit(stats.duplicate())
 

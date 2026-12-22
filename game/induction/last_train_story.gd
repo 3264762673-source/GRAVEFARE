@@ -20,7 +20,9 @@ class Beat:
 		line = subtitle
 		stream = english
 
-const FINN_DELAY := 4.30
+# The first part of the pickup is a breath, before Seven speaks.
+const FINN_DELAY := 2.68
+const FINN_FIRST_WORD := 1.39
 const LABELS: Dictionary[StringName, String] = {
 	&"driver": "NAT SHAW / DRIVER",
 	&"seven": "SEVEN / JACK WARD",
@@ -129,8 +131,8 @@ var sequences: Dictionary[int, Array] = {
 
 
 static func transcript(part: Beat) -> String:
-	var role: String = i18n.text("train." + String(part.role), LABELS[part.role], {})
-	return role.split(" / ")[0].split(" · ")[0] + "    " + i18n.text("train.line." + part.id, part.line, {})
+	var role: String = GameText.text("train." + String(part.role), LABELS[part.role], {})
+	return role.split(" / ")[0].split(" · ")[0] + "    " + GameText.text("train.line." + part.id, part.line, {})
 
 
 func length_of(order: int) -> float:

@@ -200,7 +200,7 @@ func _build_main() -> void:
 	var title_row := UiKit.hbox(body, 12)
 	var title := UiKit.label(
 			title_row,
-			i18n.text("menu.title", "BRAINROT.EXE", {}),
+			GameText.text("menu.title", "BRAINROT.EXE", {}),
 			"Display",
 			HORIZONTAL_ALIGNMENT_CENTER
 	)
@@ -209,7 +209,7 @@ func _build_main() -> void:
 	# whole panel still fits a 720-unit-high view (desktop and 844x390 phone landscape).
 	_squad_button = UiKit.button(
 			title_row,
-			i18n.text("menu.squad", "Hero Squad", {}),
+			GameText.text("menu.squad", "Hero Squad", {}),
 			"PrimaryButton",
 			start_squad
 	)
@@ -218,7 +218,7 @@ func _build_main() -> void:
 			_tutorial_button
 	) = UiKit.button(
 			title_row,
-			i18n.text("menu.tutorial", "Tutorial", {}),
+			GameText.text("menu.tutorial", "Tutorial", {}),
 			"SmallButton",
 			_start_tutorial
 	)
@@ -228,7 +228,7 @@ func _build_main() -> void:
 	classic_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var classic_label := UiKit.label(
 			classic_row,
-			i18n.text("menu.classic", "Classic Mode", {}),
+			GameText.text("menu.classic", "Classic Mode", {}),
 			"Caption",
 			HORIZONTAL_ALIGNMENT_CENTER
 	)
@@ -236,7 +236,7 @@ func _build_main() -> void:
 	classic_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	UiKit.label(
 			classic_row,
-			i18n.text("menu.choose_hero", "Choose your purge program", {}),
+			GameText.text("menu.choose_hero", "Choose your purge program", {}),
 			"Title",
 			HORIZONTAL_ALIGNMENT_CENTER
 	)
@@ -266,7 +266,7 @@ func _build_main() -> void:
 	map_header.alignment = BoxContainer.ALIGNMENT_CENTER
 	UiKit.label(
 			map_header,
-			i18n.text("menu.choose_map", "Choose a map", {}),
+			GameText.text("menu.choose_map", "Choose a map", {}),
 			"Title",
 			HORIZONTAL_ALIGNMENT_CENTER
 	)
@@ -274,7 +274,7 @@ func _build_main() -> void:
 	# also carry an enter glyph so the click target reads as a start action, not a tab.
 	_map_start_hint = UiKit.label(
 			map_header,
-			i18n.text("menu.map_start_hint", "Tap a chapter card to start", {}),
+			GameText.text("menu.map_start_hint", "Tap a chapter card to start", {}),
 			"Accent",
 			HORIZONTAL_ALIGNMENT_CENTER
 	)
@@ -292,7 +292,7 @@ func _build_main() -> void:
 		grid.add_child(b)
 		b.call(&"setup", m)
 		b.disabled = not bool(m.enabled)
-		b.tooltip_text = i18n.text("menu.map_start_tip", "Click to start", {})
+		b.tooltip_text = GameText.text("menu.map_start_tip", "Click to start", {})
 		b.pressed.connect(_start_map.bind(String(m.path)))
 		_map_buttons[String(m.id)] = b
 		_map_cards[String(m.id)] = b
@@ -324,7 +324,7 @@ func start_squad() -> void:
 		if _squad_button.disabled:
 			return
 		_squad_button.disabled = true
-		_squad_button.text = i18n.text("menu.squad_loading", "Loading…", {})
+		_squad_button.text = GameText.text("menu.squad_loading", "Loading…", {})
 	await (load(SQUAD_ENTRY_PATH) as Script).call(&"enter_async", self)
 
 
@@ -350,7 +350,7 @@ func _choose_hero(id: StringName) -> void:
 		button.add_theme_stylebox_override("normal", style)
 		var mark := _protagonist_marks[key] as Label
 		if mark != null:
-			mark.text = i18n.text("menu.selected", "✓ Selected", {}) if selected else ""
+			mark.text = GameText.text("menu.selected", "✓ Selected", {}) if selected else ""
 
 
 ## Test/menu helper: make one protagonist the visible selection.
@@ -404,7 +404,7 @@ func map_card_title(id: String) -> String:
 func map_title(level_id: String) -> String:
 	for m in maps:
 		if String(m.get("id", "")) == level_id:
-			return i18n.text("classic." + level_id + ".title", String(m.get("title", level_id)))
+			return GameText.text("classic." + level_id + ".title", String(m.get("title", level_id)))
 	return level_id
 
 
@@ -459,7 +459,7 @@ func _build_death() -> void:
 			_death_title
 	) = UiKit.label(
 			body,
-			i18n.text("death.title", "Connection lost: you were purged", {}),
+			GameText.text("death.title", "Connection lost: you were purged", {}),
 			"Display",
 			HORIZONTAL_ALIGNMENT_CENTER
 	)
@@ -476,13 +476,13 @@ func _build_death() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	var retry := UiKit.button(
 			row,
-			i18n.text("death.retry", "Reconnect (restart map)", {}),
+			GameText.text("death.retry", "Reconnect (restart map)", {}),
 			"PrimaryButton",
 			func() -> void: restart_requested.emit()
 	)
 	UiKit.button(
 			row,
-			i18n.text("death.menu", "Main menu", {}),
+			GameText.text("death.menu", "Main menu", {}),
 			"",
 			func() -> void: menu_requested.emit()
 	)
@@ -493,26 +493,26 @@ func _build_death() -> void:
 func show_death(killer: Resource, stats: Dictionary) -> void:
 	var killer_name: String = (
 			enemy_text(killer, "name", "display_name") if killer != null
-			else i18n.text("death.unknown", "Unknown source", {})
+			else GameText.text("death.unknown", "Unknown source", {})
 	)
-	_death_killer.text = i18n.text("death.killer", "Killed by: {name}", { "name": killer_name })
+	_death_killer.text = GameText.text("death.killer", "Killed by: {name}", { "name": killer_name })
 	(
 			_death_rule.text
-	) = i18n.text(
+	) = GameText.text(
 			"death.rule",
 			"Its rule: {rule}",
 			{ "rule": enemy_text(killer, "rule", "killer_rule") if killer != null else "—" }
 	)
 	(
 			_death_advice.text
-	) = i18n.text(
+	) = GameText.text(
 			"death.advice",
 			"Next time: {advice}",
 			{ "advice": enemy_text(killer, "advice", "killer_advice") if killer != null else "—" }
 	)
 	(
 			_death_stats.text
-	) = i18n.text(
+	) = GameText.text(
 			"death.stats",
 			"Kills {kills}/{total} · time {time}",
 			{
@@ -749,14 +749,14 @@ func _build_v2_end() -> void:
 	_v2_end_checkpoint.name = "V2Checkpoint"
 	_v2_end_retry = UiKit.button(
 			row,
-			i18n.text("v2.end.retry", "Try again (same seed)", {}),
+			GameText.text("v2.end.retry", "Try again (same seed)", {}),
 			"",
 			func() -> void: restart_requested.emit()
 	)
 	_v2_end_retry.name = "V2Retry"
 	_v2_end_menu = UiKit.button(
 			row,
-			i18n.text("v2.end.menu", "Main menu", {}),
+			GameText.text("v2.end.menu", "Main menu", {}),
 			"",
 			func() -> void: menu_requested.emit()
 	)
@@ -778,7 +778,7 @@ func _build_v2_end() -> void:
 	body.minimum_size_changed.connect(_fit_failure, CONNECT_DEFERRED)
 	get_viewport().size_changed.connect(_apply_v2_end_layout)
 	_apply_v2_end_layout()
-	i18n.language_changed.connect(func() -> void:
+	GameText.language_changed.connect(func() -> void:
 		if (_v2_end.root as Control).visible:
 			if _field_end != null and _field_end.visible:
 				_refresh_field_end(_v2_end_data.stats)
@@ -797,9 +797,9 @@ func _refresh_field_end(stats: Dictionary) -> void:
 func _v2_result_extras(stats: Dictionary) -> PackedStringArray:
 	var extras: PackedStringArray = []
 	if stats.has("secrets_total"):
-		extras.append(i18n.text("v2.campaign.secrets", "Secrets {found}/{total}", {"found": int(stats.get("secrets_found", 0)), "total": int(stats.get("secrets_total", 0))}))
+		extras.append(GameText.text("v2.campaign.secrets", "Secrets {found}/{total}", {"found": int(stats.get("secrets_found", 0)), "total": int(stats.get("secrets_total", 0))}))
 	if stats.has("finishers"):
-		extras.append(i18n.text("v2.campaign.finishers", "Executions {n}", {"n": int(stats.get("finishers", 0))}))
+		extras.append(GameText.text("v2.campaign.finishers", "Executions {n}", {"n": int(stats.get("finishers", 0))}))
 	return extras
 
 
@@ -814,7 +814,7 @@ static func enemy_text(data: Resource, part: String, field: String) -> String:
 	if data == null:
 		return ""
 	var id := String(data.get("id"))
-	return i18n.text("enemy.%s.%s" % [id, part], String(data.get(field)), {})
+	return GameText.text("enemy.%s.%s" % [id, part], String(data.get(field)), {})
 
 
 ## Localized name of the enemy whose attack killed the marine (V2 end screen); the raw id when no
@@ -837,24 +837,24 @@ func _field_failure(data: Dictionary) -> void:
 	if data.kind == &"failed":
 		var reason: String = String(data.get("reason", ""))
 		if reason.is_empty():
-			reason = i18n.text("v2.campaign.fail_default", "Objective destroyed", {})
-		_v2_end_title.text = i18n.text("v2.campaign.failed", "Mission failed: {reason}", {"reason": reason})
+			reason = GameText.text("v2.campaign.fail_default", "Objective destroyed", {})
+		_v2_end_title.text = GameText.text("v2.campaign.failed", "Mission failed: {reason}", {"reason": reason})
 	else:
-		_v2_end_title.text = i18n.text("station.loss", "Armour breached", {})
+		_v2_end_title.text = GameText.text("station.loss", "Armour breached", {})
 		var id: StringName = StringName(String(data.get("killer", &"")))
 		if id == &"d54_steam":
-			lines.append(i18n.text("station.steam", "Scalding steam", {}))
+			lines.append(GameText.text("station.steam", "Scalding steam", {}))
 		elif id in [&"xeno", &"xeno_brute", &"xeno_brute_boss", &"xeno_spitter", &"xeno_bloater"]:
-			lines.append(i18n.text("v2.end.killer", "Killed by: {name}", {"name": _enemy_name_for(id)}))
+			lines.append(GameText.text("v2.end.killer", "Killed by: {name}", {"name": _enemy_name_for(id)}))
 		advice.append(_field_retry_hint(id))
 	_v2_end_body.text = "  ·  ".join(lines)
 	_v2_end_rating.text = "\n".join(advice)
 	_v2_end_rating.visible = not advice.is_empty()
 	_v2_end_next.hide()
-	_v2_end_checkpoint.text = i18n.text("station.retry", "Retry checkpoint", {})
+	_v2_end_checkpoint.text = GameText.text("station.retry", "Retry checkpoint", {})
 	_v2_end_checkpoint.visible = checkpoint
-	_v2_end_retry.text = i18n.text("station.restart", "Restart chapter", {})
-	_v2_end_menu.text = i18n.text("v2.end.menu", "Main menu", {})
+	_v2_end_retry.text = GameText.text("station.restart", "Restart chapter", {})
+	_v2_end_menu.text = GameText.text("v2.end.menu", "Main menu", {})
 	PressSkin.fit(_v2_end_retry, not checkpoint, true, 8.0)
 	FieldReport.fill_scores(_v2_end_table, stats, _format_time(float(stats.get("time", 0.0))))
 	_fit_failure()
@@ -865,16 +865,16 @@ func _field_failure(data: Dictionary) -> void:
 func _field_retry_hint(id: StringName) -> String:
 	match id:
 		&"d54_steam":
-			return i18n.text("rail.steam", "Avoid the steam. Take the west tunnel.", {})
+			return GameText.text("rail.steam", "Avoid the steam. Take the west tunnel.", {})
 		&"xeno_bloater":
-			return i18n.text("station.retry.bloater", "Dash away when the sacs swell.", {})
+			return GameText.text("station.retry.bloater", "Dash away when the sacs swell.", {})
 		&"xeno_spitter":
-			return i18n.text("station.retry.spitter", "Sidestep when its gills open. Avoid the acid pools.", {})
+			return GameText.text("station.retry.spitter", "Sidestep when its gills open. Avoid the acid pools.", {})
 		&"xeno_brute", &"xeno_brute_boss":
-			return i18n.text("station.retry.brute", "Dash sideways when the charge line appears.", {})
+			return GameText.text("station.retry.brute", "Dash sideways when the charge line appears.", {})
 	if _field_touch_hint():
-		return i18n.text("field.retry", "Tap Melee at close range. Melee kills restore armour.", {})
-	return i18n.text("station.retry.keyboard", "Press F at close range. Melee kills restore armour.", {})
+		return GameText.text("field.retry", "Tap Melee at close range. Melee kills restore armour.", {})
+	return GameText.text("station.retry.keyboard", "Press F at close range. Melee kills restore armour.", {})
 
 
 func _present_loss(field: bool) -> void:
@@ -1005,60 +1005,60 @@ func show_v2_result(data: Dictionary) -> void:
 	var mission_name: String = String(data.get("mission_name", ""))
 	match kind:
 		&"campaign":
-			_v2_end_title.text = i18n.text("v2.campaign.complete", "Campaign complete", {})
+			_v2_end_title.text = GameText.text("v2.campaign.complete", "Campaign complete", {})
 		&"won":
 			if in_campaign:
-				_v2_end_title.text = i18n.text("v2.campaign.won", "Mission complete: {name}", {"name": mission_name})
+				_v2_end_title.text = GameText.text("v2.campaign.won", "Mission complete: {name}", {"name": mission_name})
 			else:
-				_v2_end_title.text = i18n.text("v2.end.win", "Mission complete: evacuated", {})
+				_v2_end_title.text = GameText.text("v2.end.win", "Mission complete: evacuated", {})
 		&"failed":
 			var reason: String = String(data.get("reason", ""))
 			if reason.is_empty():
-				reason = i18n.text("v2.campaign.fail_default", "Objective destroyed", {})
-			_v2_end_title.text = i18n.text("v2.campaign.failed", "Mission failed: {reason}", {"reason": reason})
+				reason = GameText.text("v2.campaign.fail_default", "Objective destroyed", {})
+			_v2_end_title.text = GameText.text("v2.campaign.failed", "Mission failed: {reason}", {"reason": reason})
 		_:
-			_v2_end_title.text = i18n.text("v2.end.dead", "Killed: power armour failed", {})
+			_v2_end_title.text = GameText.text("v2.end.dead", "Killed: power armour failed", {})
 	_v2_end_title.add_theme_color_override("font_color", Color(0.75, 0.95, 1.0) if won else UiKit.color("danger"))
 	var lines: PackedStringArray = []
 	if won and in_campaign:
-		lines.append(i18n.text("v2.campaign.evacuated", "Mission {n} · {name} · evacuated", {"n": int(data.get("mission_number", 1)), "name": mission_name}))
+		lines.append(GameText.text("v2.campaign.evacuated", "Mission {n} · {name} · evacuated", {"n": int(data.get("mission_number", 1)), "name": mission_name}))
 	if won and int(data.get("unlocked_tier", 0)) > 1:
-		lines.append(i18n.text("v2.armor.unlocked", "Unlocked: Armour Tier {mark} {name}", {"mark": V2ArmorTiers.mark(int(data.get("unlocked_tier", 0))), "name": String(data.get("unlocked_tier_name", ""))}))
+		lines.append(GameText.text("v2.armor.unlocked", "Unlocked: Armour Tier {mark} {name}", {"mark": V2ArmorTiers.mark(int(data.get("unlocked_tier", 0))), "name": String(data.get("unlocked_tier_name", ""))}))
 	if kind == &"dead":
 		var killer_id: StringName = StringName(String(data.get("killer", &"")))
-		var killer_name := i18n.text("v2.end.xeno", "Xeno", {}) if killer_id == &"xeno" or killer_id == &"" else _enemy_name_for(killer_id)
-		lines.append(i18n.text("v2.end.killer", "Killed by: {name}", {"name": killer_name}))
-		lines.append(i18n.text("v2.end.advice", "Tip: don't get surrounded — when they're close, press F to sweep the front rank with the Rift-Toothed Chainblade; melee kills restore armour.", {}))
-	var time_line := i18n.text("v2.end.time", "Time {time}", {"time": _format_time(float(stats.get("time", 0.0)))})
+		var killer_name := GameText.text("v2.end.xeno", "Xeno", {}) if killer_id == &"xeno" or killer_id == &"" else _enemy_name_for(killer_id)
+		lines.append(GameText.text("v2.end.killer", "Killed by: {name}", {"name": killer_name}))
+		lines.append(GameText.text("v2.end.advice", "Tip: don't get surrounded — when they're close, press F to sweep the front rank with the Rift-Toothed Chainblade; melee kills restore armour.", {}))
+	var time_line := GameText.text("v2.end.time", "Time {time}", {"time": _format_time(float(stats.get("time", 0.0)))})
 	if won and bool(data.get("new_best", false)):
-		time_line += i18n.text("v2.campaign.new_best", " (new record)", {})
+		time_line += GameText.text("v2.campaign.new_best", " (new record)", {})
 	elif won and float(data.get("best", -1.0)) > 0.0:
-		time_line += i18n.text("v2.campaign.best_suffix", " (best {time})", {"time": _format_time(float(data.get("best", 0.0)))})
+		time_line += GameText.text("v2.campaign.best_suffix", " (best {time})", {"time": _format_time(float(data.get("best", 0.0)))})
 	lines.append(time_line)
-	lines.append(i18n.text("v2.end.kills", "Kills {kills} (melee {melee})", {"kills": int(stats.get("kills", 0)), "melee": int(stats.get("melee_kills", 0))}))
-	lines.append(i18n.text("v2.end.damage", "Damage taken {damage} · armour restored {armor}", {"damage": roundi(float(stats.get("damage_taken", 0.0))), "armor": roundi(float(stats.get("armor_gained", 0.0)))}))
+	lines.append(GameText.text("v2.end.kills", "Kills {kills} (melee {melee})", {"kills": int(stats.get("kills", 0)), "melee": int(stats.get("melee_kills", 0))}))
+	lines.append(GameText.text("v2.end.damage", "Damage taken {damage} · armour restored {armor}", {"damage": roundi(float(stats.get("damage_taken", 0.0))), "armor": roundi(float(stats.get("armor_gained", 0.0)))}))
 	var extras: PackedStringArray = _v2_result_extras(stats)
 	if not extras.is_empty():
 		lines.append(" · ".join(extras))
-	lines.append(i18n.text("v2.end.peak", "Most enemies at once {peak} · seed {seed}", {"peak": int(stats.get("peak_alive", 0)), "seed": int(stats.get("seed", 0))}))
+	lines.append(GameText.text("v2.end.peak", "Most enemies at once {peak} · seed {seed}", {"peak": int(stats.get("peak_alive", 0)), "seed": int(stats.get("seed", 0))}))
 	_v2_end_body.text = "\n".join(lines)
 	_fill_campaign_table(data.get("campaign", {}) if kind == &"campaign" else {})
 	var rating: String = String(data.get("rating", ""))
 	_v2_end_rating.visible = won and not rating.is_empty()
-	_v2_end_rating.text = i18n.text("v2.campaign.rating", "Rating {grade}", {"grade": rating})
+	_v2_end_rating.text = GameText.text("v2.campaign.rating", "Rating {grade}", {"grade": rating})
 	# Buttons: won -> 下一关 (primary) / 重玩本关 / 主菜单; campaign -> 主菜单 / 重玩本关;
 	# dead / failed -> 从检查点继续 (when the mission has one) / 重新开始本关 / 主菜单.
-	_v2_end_next.text = i18n.text("v2.campaign.next", "Next mission", {})
+	_v2_end_next.text = GameText.text("v2.campaign.next", "Next mission", {})
 	_v2_end_next.visible = kind == &"won" and in_campaign and bool(data.get("has_next", false))
-	_v2_end_checkpoint.text = i18n.text("v2.campaign.checkpoint", "Continue from checkpoint", {})
+	_v2_end_checkpoint.text = GameText.text("v2.campaign.checkpoint", "Continue from checkpoint", {})
 	_v2_end_checkpoint.visible = not won and bool(data.get("has_checkpoint", false))
 	if not in_campaign:
-		_v2_end_retry.text = i18n.text("v2.end.retry", "Try again (same seed)", {})
+		_v2_end_retry.text = GameText.text("v2.end.retry", "Try again (same seed)", {})
 	elif won:
-		_v2_end_retry.text = i18n.text("v2.campaign.replay", "Replay mission", {})
+		_v2_end_retry.text = GameText.text("v2.campaign.replay", "Replay mission", {})
 	else:
-		_v2_end_retry.text = i18n.text("v2.campaign.restart", "Restart mission", {})
-	_v2_end_menu.text = i18n.text("v2.end.menu", "Main menu", {})
+		_v2_end_retry.text = GameText.text("v2.campaign.restart", "Restart mission", {})
+	_v2_end_menu.text = GameText.text("v2.end.menu", "Main menu", {})
 	var focus: Button = _v2_end_retry
 	if _v2_end_next.visible:
 		focus = _v2_end_next
@@ -1111,13 +1111,13 @@ func _fill_campaign_table(summary: Dictionary) -> void:
 	if rows.is_empty():
 		return
 	for row: Dictionary in rows:
-		UiKit.label(_v2_end_table, i18n.text("v2.campaign.table_row", "Mission {n} · {name}", {"n": int(row.get("number", 0)), "name": String(row.get("name", ""))}), "Title")
+		UiKit.label(_v2_end_table, GameText.text("v2.campaign.table_row", "Mission {n} · {name}", {"n": int(row.get("number", 0)), "name": String(row.get("name", ""))}), "Title")
 		var played: bool = bool(row.get("played", false))
 		UiKit.label(_v2_end_table, _format_time(float(row.get("time", 0.0))) if played else "—", "", HORIZONTAL_ALIGNMENT_RIGHT)
-		UiKit.label(_v2_end_table, i18n.text("v2.campaign.table_kills", "Kills {n}", {"n": int(row.get("kills", 0))}) if played else "—", "", HORIZONTAL_ALIGNMENT_RIGHT)
-	UiKit.label(_v2_end_table, i18n.text("v2.campaign.total", "Total", {}), "Accent")
+		UiKit.label(_v2_end_table, GameText.text("v2.campaign.table_kills", "Kills {n}", {"n": int(row.get("kills", 0))}) if played else "—", "", HORIZONTAL_ALIGNMENT_RIGHT)
+	UiKit.label(_v2_end_table, GameText.text("v2.campaign.total", "Total", {}), "Accent")
 	UiKit.label(_v2_end_table, _format_time(float(summary.get("time", 0.0))), "Accent", HORIZONTAL_ALIGNMENT_RIGHT)
-	UiKit.label(_v2_end_table, i18n.text("v2.campaign.table_kills", "Kills {n}", {"n": int(summary.get("kills", 0))}), "Accent", HORIZONTAL_ALIGNMENT_RIGHT)
+	UiKit.label(_v2_end_table, GameText.text("v2.campaign.table_kills", "Kills {n}", {"n": int(summary.get("kills", 0))}), "Accent", HORIZONTAL_ALIGNMENT_RIGHT)
 
 
 ## Buttons of the V2 end screen by role: next, checkpoint, retry, menu (checks).
@@ -1192,7 +1192,7 @@ func _build_results() -> void:
 	var body: VBoxContainer = _results.body
 	UiKit.label(
 			body,
-			i18n.text("results.title", "Floor cleared", {}),
+			GameText.text("results.title", "Floor cleared", {}),
 			"Display",
 			HORIZONTAL_ALIGNMENT_CENTER
 	)
@@ -1209,7 +1209,7 @@ func _build_results() -> void:
 		["time", "Time"],
 		["score", "Score"],
 	]:
-		UiKit.label(grid, i18n.text("results.%s" % row[0], row[1], {}), "Title")
+		UiKit.label(grid, GameText.text("results.%s" % row[0], row[1], {}), "Title")
 		_results_lines[row[0]] = UiKit.label(grid, "", "Number", HORIZONTAL_ALIGNMENT_RIGHT)
 	_breakdown = ResultsBreakdownScene.instantiate() as VBoxContainer
 	body.add_child(_breakdown)
@@ -1220,19 +1220,19 @@ func _build_results() -> void:
 			_results_next
 	) = UiKit.button(
 			row,
-			i18n.text("results.next", "Next map", {}),
+			GameText.text("results.next", "Next map", {}),
 			"PrimaryButton",
 			_on_results_primary
 	)
 	UiKit.button(
 			row,
-			i18n.text("results.retry", "Replay map", {}),
+			GameText.text("results.retry", "Replay map", {}),
 			"",
 			func() -> void: restart_requested.emit()
 	)
 	UiKit.button(
 			row,
-			i18n.text("results.menu", "Main menu", {}),
+			GameText.text("results.menu", "Main menu", {}),
 			"",
 			func() -> void: menu_requested.emit()
 	)
@@ -1277,15 +1277,15 @@ func show_results(results: Dictionary, stats: Dictionary) -> void:
 	(_results_lines.score as Label).text = str(int(results.score))
 	(
 			_results_rating.text
-	) = i18n.text("results.rating", "Rating {rating}", { "rating": String(results.rating) })
+	) = GameText.text("results.rating", "Rating {rating}", { "rating": String(results.rating) })
 	_breakdown.call(&"present", results)
 	var has_next := bool(results.get("has_next", false))
 	_results_final = bool(results.get("is_final", false))
 	(
 			_results_next.text
 	) = (
-			i18n.text("results.ending", "View ending", {}) if _results_final
-			else i18n.text("results.next", "Next map", {})
+			GameText.text("results.ending", "View ending", {}) if _results_final
+			else GameText.text("results.next", "Next map", {})
 	)
 	_results_next.visible = has_next or _results_final
 	(
@@ -1346,7 +1346,7 @@ func _build_ending() -> void:
 			_ending_menu
 	) = UiKit.button(
 			row,
-			i18n.text("ending.menu", "Main menu", {}),
+			GameText.text("ending.menu", "Main menu", {}),
 			"PrimaryButton",
 			func() -> void: menu_requested.emit()
 	)
@@ -1354,7 +1354,7 @@ func _build_ending() -> void:
 			_ending_retry
 	) = UiKit.button(
 			row,
-			i18n.text("ending.retry", "Replay the finale", {}),
+			GameText.text("ending.retry", "Replay the finale", {}),
 			"",
 			func() -> void: restart_requested.emit()
 	)
@@ -1366,9 +1366,9 @@ func show_ending(data: Dictionary) -> void:
 	var chapters: int = int(data.get("chapters", 0))
 	var chapters_total: int = int(data.get("chapters_total", 4))
 	var hero: String = String(data.get("protagonist", ""))
-	_ending_title.text = i18n.text("ending.title", "Connection cut · cyberspace falls silent", {})
-	_ending_subtitle.text = i18n.text("ending.subtitle", "The last brainless posters stopped refreshing. You logged out of the purge.", {})
-	_ending_chapters.text = i18n.text(
+	_ending_title.text = GameText.text("ending.title", "Connection cut · cyberspace falls silent", {})
+	_ending_subtitle.text = GameText.text("ending.subtitle", "The last brainless posters stopped refreshing. You logged out of the purge.", {})
+	_ending_chapters.text = GameText.text(
 			"ending.chapters",
 			"Progress {chapters}/{total} · operator {hero}",
 			{
@@ -1377,7 +1377,7 @@ func show_ending(data: Dictionary) -> void:
 				"hero": hero,
 			}
 	)
-	_ending_stats.text = i18n.text(
+	_ending_stats.text = GameText.text(
 			"ending.stats",
 			"Kills {kills} · secrets {secrets} · treasure {treasure} · score {score} · time {time}",
 			{
@@ -1388,7 +1388,7 @@ func show_ending(data: Dictionary) -> void:
 				"time": _format_time(float(data.get("time", 0.0))),
 			}
 	)
-	_ending_note.text = i18n.text("ending.note", "This isn't a victory speech. Just, for once, the feed lost a few mouths with no brains behind them.", {})
+	_ending_note.text = GameText.text("ending.note", "This isn't a victory speech. Just, for once, the feed lost a few mouths with no brains behind them.", {})
 	_ending_ledger.call(&"present", data.get("chapters_detail", []))
 	(_main.root as Control).hide()
 	(_death.root as Control).hide()

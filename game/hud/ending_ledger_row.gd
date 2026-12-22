@@ -10,7 +10,7 @@ extends HBoxContainer
 func present(entry: Dictionary) -> void:
 	_name.text = String(entry.get("title", String(entry.get("level_id", ""))))
 	_rating.text = String(entry.get("rating", "—"))
-	_stats.text = i18n.text(
+	_stats.text = GameText.text(
 			"ending.ledger_row",
 		"Kills {kills} · secrets {secrets} · treasure {treasure} · score {score} · {time}",
 			{

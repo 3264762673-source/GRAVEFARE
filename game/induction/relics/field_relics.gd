@@ -38,5 +38,7 @@ func _dress(container: Node, mount: NodePath, prop: PackedScene, pedestal: bool)
 			var mount_point: Node3D = holder.get_node_or_null("WeaponAnchor") as Node3D
 			if mount_point != null and projection != null:
 				for model: MeshInstance3D in mount_point.find_children("*", "MeshInstance3D", true, false):
-					model.material_override = projection
+					# Fitted display meshes have their own enamel and edge glow.
+					if not model.has_meta(&"railway_exhibit"):
+						model.material_override = projection
 					model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

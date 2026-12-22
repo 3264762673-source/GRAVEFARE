@@ -21,8 +21,7 @@ func _run() -> void:
 		await _platform()
 	u.data["orders"] = _steps
 	u.data["complete"] = _wins
-	game.open_main_menu()
-	await u.frames(4)
+	await _leave_registry()
 	u.finish("DOCK_SILL_RESULT")
 
 

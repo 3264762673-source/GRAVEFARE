@@ -49,7 +49,7 @@ func _ready() -> void:
 	menu_area.resized.connect(_snap_banner)
 	(back_button.get_parent().get_parent() as Container).sort_children.connect(_snap_banner)
 	visibility_changed.connect(_snap_banner)
-	i18n.language_changed.connect(refresh_text)
+	GameText.language_changed.connect(refresh_text)
 	refresh_text()
 	get_viewport().size_changed.connect(_apply_responsive_layout)
 	_apply_responsive_layout()
@@ -121,9 +121,9 @@ func set_entries(entries: Array[Dictionary]) -> void:
 
 
 func refresh_text() -> void:
-	_title.text = i18n.text("v2.campaign.select_title", "Mission select", {})
-	_subtitle.text = i18n.text("v2.campaign.select_subtitle", "MISSION SELECT", {})
-	back_button.text = i18n.text("v2.campaign.back", "Back", {})
+	_title.text = GameText.text("v2.campaign.select_title", "Mission select", {})
+	_subtitle.text = GameText.text("v2.campaign.select_subtitle", "MISSION SELECT", {})
+	back_button.text = GameText.text("v2.campaign.back", "Back", {})
 	var playable: Array[Button] = []
 	for i in _rows.size():
 		var row: Button = _rows[i]
@@ -134,7 +134,7 @@ func refresh_text() -> void:
 			continue
 		var entry: Dictionary = _entries[i]
 		var ok := bool(entry.get("available", false)) and bool(entry.get("unlocked", false))
-		row.text = i18n.text(
+		row.text = GameText.text(
 				"v2.campaign.select_row",
 				"{n} · {name}",
 				{ "n": int(entry.get("number", i + 1)), "name": String(entry.get("name", "")) }
@@ -142,19 +142,19 @@ func refresh_text() -> void:
 		row.disabled = not ok
 		row.focus_mode = Control.FOCUS_ALL if ok else Control.FOCUS_NONE
 		if not bool(entry.get("available", false)):
-			info.text = i18n.text("v2.campaign.in_production", "In production", {})
+			info.text = GameText.text("v2.campaign.in_production", "In production", {})
 		elif not bool(entry.get("unlocked", false)):
-			info.text = i18n.text("v2.campaign.locked", "Clear the previous mission to unlock", {})
+			info.text = GameText.text("v2.campaign.locked", "Clear the previous mission to unlock", {})
 		elif float(entry.get("best", -1.0)) > 0.0:
 			(
 					info.text
-			) = i18n.text(
+			) = GameText.text(
 					"v2.campaign.best",
 					"Best {time}",
 					{ "time": format_time(float(entry.get("best", 0.0))) }
 			)
 		else:
-			info.text = i18n.text("v2.campaign.not_cleared", "Not cleared", {})
+			info.text = GameText.text("v2.campaign.not_cleared", "Not cleared", {})
 		if ok:
 			playable.append(row)
 	playable.append(back_button)

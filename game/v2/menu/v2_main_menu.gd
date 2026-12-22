@@ -92,7 +92,7 @@ func _ready() -> void:
 	(start_button.get_parent().get_parent() as Container).sort_children.connect(_snap_banner)
 	visibility_changed.connect(_snap_banner)
 	visibility_changed.connect(_apply_responsive_layout, CONNECT_DEFERRED)
-	i18n.language_changed.connect(refresh_text)
+	GameText.language_changed.connect(refresh_text)
 	refresh_text()
 	set_training_recommended(training_recommended)
 	get_viewport().size_changed.connect(_apply_responsive_layout)
@@ -198,28 +198,28 @@ func set_training_recommended(on: bool) -> void:
 
 
 func refresh_text() -> void:
-	induction_button.text = i18n.text("train.menu.one", "01   Belfry", {})
-	foundry_button.text = i18n.text("train.menu.two", "02   Foundry", {})
+	induction_button.text = GameText.text("train.menu.one", "01   Belfry", {})
+	foundry_button.text = GameText.text("train.menu.two", "02   Foundry", {})
 	if _furnace_bookmark:
-		foundry_button.text = i18n.text("ticket.pickup", "02   Foundry  ·  Resume", {})
+		foundry_button.text = GameText.text("ticket.pickup", "02   Foundry  ·  Resume", {})
 	for index in range(2, 5):
 		buttons()[index].text = "%02d   %s" % [index + 1, Line.chapter_name(index + 1)]
-	_title.text = i18n.text("rail.edition", "LAST TRAIN OUT", {})
-	_subtitle.text = i18n.text("rail.oath", "LAST TRAIN   /   GREY LINE", {})
+	_title.text = GameText.text("rail.edition", "LAST TRAIN OUT", {})
+	_subtitle.text = GameText.text("rail.oath", "LAST TRAIN   /   GREY LINE", {})
 	if continue_name.is_empty():
-		start_button.text = i18n.text("train.menu.legacy", "Original campaign", {})
+		start_button.text = GameText.text("train.menu.legacy", "Original campaign", {})
 	else:
-		start_button.text = i18n.text("v2.campaign.continue", "Continue campaign · {name}", {"name": continue_name})
-	select_button.text = i18n.text("v2.campaign.select", "Mission select", {})
-	training_button.text = i18n.text("v2.menu.training", "Recruit Training", {})
-	%LogButton.text = i18n.text("log.open", "Route log", {})
-	settings_button.text = i18n.text("v2.menu.settings", "Settings", {})
-	_tag_label.text = i18n.text("rail.first", "Start here", {})
+		start_button.text = GameText.text("v2.campaign.continue", "Continue campaign · {name}", {"name": continue_name})
+	select_button.text = GameText.text("v2.campaign.select", "Mission select", {})
+	training_button.text = GameText.text("v2.menu.training", "Recruit Training", {})
+	%LogButton.text = GameText.text("log.open", "Route log", {})
+	settings_button.text = GameText.text("v2.menu.settings", "Settings", {})
+	_tag_label.text = GameText.text("rail.first", "Start here", {})
 	_fit_recommendation.call_deferred()
 	# Footer: [Enter] confirm · [↑][↓] select; the key caps keep the key names untranslated.
-	_keys_confirm.text = i18n.text("v2.menu.keys_confirm", "Confirm", {})
-	_keys_select.text = i18n.text("v2.menu.keys_select", "Select", {})
-	_version.text = i18n.text(
+	_keys_confirm.text = GameText.text("v2.menu.keys_confirm", "Confirm", {})
+	_keys_select.text = GameText.text("v2.menu.keys_select", "Select", {})
+	_version.text = GameText.text(
 			"v2.menu.version",
 			"v{version}",
 			{"version": str(ProjectSettings.get_setting("application/config/version", "0.0.0"))}

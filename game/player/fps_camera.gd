@@ -7,7 +7,15 @@ extends Camera3D
 ## 95 degrees horizontal at 16:9. GameSettings `[video] fov` overrides it at runtime (55-80).
 @export var base_fov: float = 63.0
 const Pulse = preload("res://game/seven/impact/camera_pulse.gd")
-var field_mode: bool = false
+var field_mode: bool = false:
+	set(enabled):
+		field_mode = enabled
+		# Field hands and weapons take their light from the level. The same
+		# camera is reused when switching back to the other campaigns.
+		for path: NodePath in [^"ViewFill", ^"ViewRim"]:
+			var lamp := get_node_or_null(path) as OmniLight3D
+			if lamp != null:
+				lamp.visible = not enabled
 var field_pulse: Pulse = Pulse.new()
 var _prior_rate: float = 1.0
 ## The vertical FOV the weapons' aim FOV, the sprint boost and the view-model poses were authored

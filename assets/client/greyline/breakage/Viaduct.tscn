@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/client/greyline/rigging/Underpass.tscn" id="bay"]
+
 [ext_resource type="QuadMesh" path="res://assets/client/greyline/breakage/Flue.tres" id="plume"]
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/ViaductMarks.tres" id="marks"]
 [ext_resource type="ShaderMaterial" path="res://assets/client/greyline/breakage/Scars.tres" id="scar"]
@@ -18,6 +20,8 @@
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Stack.tres" id="Stack"]
 
 [node name="Ruin" type="Node3D"]
+
+[node name="Underpass" parent="." instance=ExtResource("bay")]
 
 [node name="EastWorks" type="MeshInstance3D" parent="."]
 position = Vector3(16.31, -1, -34.71)

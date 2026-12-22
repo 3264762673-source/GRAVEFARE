@@ -48,13 +48,13 @@ func bind(hud: Control, zone: Control) -> void:
 	_zone.visibility_changed.connect(_align)
 	_zone.item_rect_changed.connect(_align)
 	hud.get_node("../../ObjectiveState").changed.connect(_on_objective_changed)
-	i18n.language_changed.connect(_refresh)
+	GameText.language_changed.connect(_refresh)
 	_refresh()
 	hud.get_node("../../MenuLayer/PauseMenu").bind_quest(hud, self)
 
 
 func _refresh() -> void:
-	$Title.text = i18n.text("quest.tab", "Map", {})
+	$Title.text = GameText.text("quest.tab", "Map", {})
 
 
 func set_field(on: bool) -> void:
@@ -154,7 +154,7 @@ func _input(event: InputEvent) -> void:
 			queue_redraw()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventScreenTouch:
-		var hit: bool = get_global_rect().grow_individual(0, 6, 0, 12).has_point(event.position)
+		var hit: bool = get_global_rect().has_point(event.position)
 		if event.pressed and not event.canceled and hit:
 			if _finger < 0:
 				_finger = event.index

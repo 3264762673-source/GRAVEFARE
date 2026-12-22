@@ -24,6 +24,8 @@ const TOKENS := {
 	"font_fallback": [
 		"res://assets/fonts/noto-serif-sc/font.ttf",
 		"res://assets/fonts/noto-sans-sc/font.ttf",
+		"res://assets/fonts/notosansthai/font.ttf",
+		"res://assets/fonts/notosanskr/font.ttf",
 	],
 
 	# 文字：text* 用在面板上，scene_* 用在直接浮于 3D 画面上的文字

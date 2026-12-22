@@ -58,7 +58,7 @@ func interact(actor: Node) -> bool:
 func interact_prompt() -> String:
 	if not armed or started:
 		return ""
-	return i18n.text("v2.m3.prompt.terminal", "Start data upload", {})
+	return GameText.text("v2.m3.prompt.terminal", "Start data upload", {})
 
 
 func aim_point() -> Vector3:

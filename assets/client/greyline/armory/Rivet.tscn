@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/client/greyline/armory/Carriage.tres" id="paint"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/Rivet/House.tres" id="House"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/Rivet/ChargingHandle.tres" id="ChargingHandle"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/Rivet/Magazine.tres" id="Magazine"]
+
+[node name="Rivet" type="Node3D"]
+
+[node name="Grip" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+gizmo_extents = 0.012
+
+[node name="Muzzle" type="Marker3D" parent="."]
+position = Vector3(0, 0.09, -0.663)
+gizmo_extents = 0.012
+
+[node name="ShellEject" type="Marker3D" parent="."]
+position = Vector3(0.02, 0.088, -0.084)
+gizmo_extents = 0.012
+
+[node name="Support" type="Marker3D" parent="."]
+position = Vector3(-0.012, 0.05, -0.319)
+gizmo_extents = 0.012
+
+[node name="SightMount" type="Marker3D" parent="."]
+position = Vector3(0, 0.141, -0.197)
+gizmo_extents = 0.012
+
+[node name="GripOrigin" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+gizmo_extents = 0.012
+
+[node name="MuzzlePoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.09, -0.663)
+gizmo_extents = 0.012
+
+[node name="EjectPoint" type="Marker3D" parent="."]
+position = Vector3(0.02, 0.088, -0.084)
+gizmo_extents = 0.012
+
+[node name="LeftHandGrip" type="Marker3D" parent="."]
+position = Vector3(-0.012, 0.05, -0.319)
+gizmo_extents = 0.012
+
+[node name="MagWell" type="Marker3D" parent="."]
+position = Vector3(0, 0.052, -0.124)
+gizmo_extents = 0.012
+
+[node name="House" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("House")
+material_override = ExtResource("paint")
+
+[node name="ChargingHandle" type="MeshInstance3D" parent="."]
+position = Vector3(0.019, 0.088, -0.134)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("ChargingHandle")
+material_override = ExtResource("paint")
+
+[node name="Magazine" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.052, -0.124)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("Magazine")
+material_override = ExtResource("paint")

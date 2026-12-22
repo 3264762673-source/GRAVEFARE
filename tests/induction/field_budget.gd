@@ -216,7 +216,8 @@ func _record_chapter() -> void:
 			await _record(piece, &"low")
 		if _chapter == 1:
 			var stand: Area3D = level.get_node("Arsenal/Pickup_glock17")
-			var display: MeshInstance3D = stand.find_child("DisplayBatch", true, false)
+			var display := stand.get_node("Pad/WeaponAnchor/NightPass/Exhibit") as MeshInstance3D
+			u.check(display.is_visible_in_tree() and display.mesh.get_surface_count() == 1, "baked sidearm visible")
 			u.check(stand.monitoring and not stand.get_node("Shape").disabled, "stand still live")
 			u.check(is_instance_valid(display) and stand.try_collect(player), "original collection")
 			await process_frame
@@ -370,7 +371,8 @@ func _validate_batches() -> void:
 			if expected[key][index].distance_to(actual[key][index]) > 0.0002:
 				correct = false
 				break
-	var models: int = _batcher.batches.size()
+	var models: int = _batcher.batches.size() + _batcher.baked_displays
+	u.check(_batcher.baked_displays == (9 if _chapter == 1 else 0), "single-surface exhibits")
 	var parts: int = _batcher.sources.size()
 	u.data["displays_%d" % _chapter] = { "sources": parts, "models": models }
 	u.check(models == (13 if _chapter == 1 else 6), "expected static displays")

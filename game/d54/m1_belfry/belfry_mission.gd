@@ -208,48 +208,48 @@ func objective_info() -> Dictionary:
 	match phase:
 		&"approach":
 			if not gallery_entered:
-				return _info(&"d54_m1_gallery", i18n.text("d54.m1.obj.gallery", "Take the left service gallery", {}), waypoints.get_node("GalleryMouth"))
+				return _info(&"d54_m1_gallery", GameText.text("d54.m1.obj.gallery", "Take the left service gallery", {}), waypoints.get_node("GalleryMouth"))
 			if not _gallery_clear():
 				return _info(
 						&"d54_m1_gallery_fight",
-						i18n.text("d54.m1.obj.gallery_fight", "Clear the xenos in the gallery ({count} left)", {"count": _left(&"gallery") + _left(&"gallery2") + _left(&"gallery3")}),
+						GameText.text("d54.m1.obj.gallery_fight", "Clear the xenos in the gallery ({count} left)", {"count": _left(&"gallery") + _left(&"gallery2") + _left(&"gallery3")}),
 						_nearest_of([&"gallery", &"gallery2", &"gallery3"], lever)
 				)
-			return _info(&"d54_m1_lever", i18n.text("d54.m1.obj.lever", "Pull the bridge lever", {}), lever)
+			return _info(&"d54_m1_lever", GameText.text("d54.m1.obj.lever", "Pull the bridge lever", {}), lever)
 		&"bridge":
-			return _info(&"d54_m1_bridge", i18n.text("d54.m1.obj.bridge", "The bridge is lowering", {}), bridge)
+			return _info(&"d54_m1_bridge", GameText.text("d54.m1.obj.bridge", "The bridge is lowering", {}), bridge)
 		&"relay":
 			if not _north_clear():
 				return _info(
 						&"d54_m1_cross",
-						i18n.text("d54.m1.obj.cross", "Cross and clear the bridgehead ({count} left)", {"count": _north_left()}),
+						GameText.text("d54.m1.obj.cross", "Cross and clear the bridgehead ({count} left)", {"count": _north_left()}),
 						_nearest_of([&"rim", &"bridgehead", &"gallery_wake"], relay)
 				)
 			if player != null and relay.call(&"in_reach", player):
-				return _info(&"d54_m1_relay", i18n.text("d54.m1.obj.relay_press", "Press E to start the relay", {}), relay)
-			return _info(&"d54_m1_relay", i18n.text("d54.m1.obj.relay", "Cross and start the relay on the altar", {}), relay)
+				return _info(&"d54_m1_relay", GameText.text("d54.m1.obj.relay_press", "Press E to start the relay", {}), relay)
+			return _info(&"d54_m1_relay", GameText.text("d54.m1.obj.relay", "Cross and start the relay on the altar", {}), relay)
 		&"hold":
 			if relay_progress >= 1.0:
 				return _info(
 						&"d54_m1_hold",
-						i18n.text("d54.m1.obj.hold_clear", "Relay ready: clear the altar ({count} left)", {"count": _left(&"hold")}),
+						GameText.text("d54.m1.obj.hold_clear", "Relay ready: clear the altar ({count} left)", {"count": _left(&"hold")}),
 						_nearest_of([&"hold"], relay), 1.0
 				)
 			if relay_paused:
-				return _info(&"d54_m1_return", i18n.text("d54.m1.obj.return", "Return to the relay", {}), relay, relay_progress)
-			return _info(&"d54_m1_hold", i18n.text("d54.m1.obj.hold", "Hold the relay", {}), relay, relay_progress)
+				return _info(&"d54_m1_return", GameText.text("d54.m1.obj.return", "Return to the relay", {}), relay, relay_progress)
+			return _info(&"d54_m1_hold", GameText.text("d54.m1.obj.hold", "Hold the relay", {}), relay, relay_progress)
 		&"bell":
-			return _info(&"d54_m1_bell", i18n.text("d54.m1.obj.bell", "The bell rings", {}), bell)
+			return _info(&"d54_m1_bell", GameText.text("d54.m1.obj.bell", "The bell rings", {}), bell)
 		&"clear":
 			return _info(
 					&"d54_m1_clear",
-					i18n.text("d54.m1.obj.clear", "Clear the far bank ({count} left)", {"count": alive_count() + _queued_count()}),
+					GameText.text("d54.m1.obj.clear", "Clear the far bank ({count} left)", {"count": alive_count() + _queued_count()}),
 					_nearest_of([], waypoints.get_node("BankCenter") as Node3D)
 			)
 		&"exit":
-			return _info(&"d54_m1_exit", i18n.text("d54.m1.obj.exit", "Enter the belfry back door", {}), back_door)
+			return _info(&"d54_m1_exit", GameText.text("d54.m1.obj.exit", "Enter the belfry back door", {}), back_door)
 		&"done":
-			return {"id": &"done", "text": i18n.text("v2.obj.done", "Mission complete", {}), "target": null, "progress": -1.0}
+			return {"id": &"done", "text": GameText.text("v2.obj.done", "Mission complete", {}), "target": null, "progress": -1.0}
 	return {"id": &"d54_m1_idle", "text": "", "target": null, "progress": -1.0}
 
 

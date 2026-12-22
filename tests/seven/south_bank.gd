@@ -117,7 +117,9 @@ func _play() -> void:
 		u.check(start+.11-row[0] >= .70 and row[1]-line_end >= .45, "hold key around speech %d" % i)
 		u.check(row[2]-row[1] >= .75 and sequence[4+i].cue == &"", "listen before timeout %d" % i)
 		start += sequence[4+i].duration
-	for wait_time: float in [16.4,23.5,25.7,28.9,41.5,43.5]:
+	film._sample_timeline(18.1, false)
+	u.check(film._caption.modulate.a > 0.95, "caption follows the first audible Finn")
+	for wait_time: float in [16.4,17.1,23.5,25.7,28.9,41.5,43.5]:
 		film._sample_timeline(wait_time,false)
 		u.check(is_zero_approx(film._caption.modulate.a), "clear subtitles in silence at %.1f" % wait_time)
 	var sea: AudioStreamPlayer = beach.get_node("ShoreAir")

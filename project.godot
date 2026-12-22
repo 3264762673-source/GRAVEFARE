@@ -735,6 +735,10 @@ sq_interact={
 
 pointing/scroll_as_pan=true
 
+[internationalization]
+
+locale/include_text_server_data=true
+
 [layer_names]
 
 3d_physics/layer_1="world"

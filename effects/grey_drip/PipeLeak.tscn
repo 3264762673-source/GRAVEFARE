@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/grey_drip/pipe_leak.gd" id="driver"]
+[ext_resource type="Shader" path="res://effects/grey_drip/seep.gdshader" id="water"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="film"]
+
+[sub_resource type="QuadMesh" id="drop"]
+size = Vector2(2, 2)
+
+[sub_resource type="MultiMesh" id="stream"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("drop")
+
+[sub_resource type="ShaderMaterial" id="spray"]
+resource_local_to_scene = true
+render_priority = -62
+shader = ExtResource("water")
+shader_parameter/grain = ExtResource("film")
+
+[node name="PipeLeak" type="MultiMeshInstance3D"]
+visible = false
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 27.0
+visibility_range_end_margin = 2.0
+material_override = SubResource("spray")
+multimesh = SubResource("stream")
+script = ExtResource("driver")

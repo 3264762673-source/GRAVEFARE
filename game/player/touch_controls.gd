@@ -148,7 +148,7 @@ func _add_button(action: StringName) -> void:
 	button.focus_mode = Control.FOCUS_NONE
 	button.call(&"setup", String(spec[2]), _button_label(action, spec),
 		float(spec[1]), _icon_px(float(spec[1])), _font_px(float(spec[1])),
-		action == &"fire", action == &"overclock" or action == &"swap")
+		action in [&"fire", &"fire_left"], action == &"overclock" or action == &"swap")
 	button.button_down.connect(_on_button.bind(action, true))
 	button.button_up.connect(_on_button.bind(action, false))
 	add_child(button)
@@ -181,8 +181,8 @@ func _spec(action: StringName, mobile: bool) -> Array:
 
 func _button_label(action: StringName, spec: Array) -> String:
 	if DEFENCE_SLOTS.has(action):
-		return i18n.text("v2.defence.touch_%s" % action, String(spec[3]), {})
-	return i18n.text("touch.%s" % action, String(spec[3]), {})
+		return GameText.text("v2.defence.touch_%s" % action, String(spec[3]), {})
+	return GameText.text("touch.%s" % action, String(spec[3]), {})
 
 
 func _defence_mode() -> bool:
@@ -250,7 +250,7 @@ func _apply_button_visual(action: StringName, spec: Array, mobile: bool, accent:
 		return
 	var size: float = spec[1]
 	button.call(&"setup", String(spec[2]), _button_label(action, spec),
-		size, _icon_px(size), _font_px(size), action == &"fire",
+		size, _icon_px(size), _font_px(size), action in [&"fire", &"fire_left"],
 		action == &"overclock" or action == &"swap")
 	if DEFENCE_SLOTS.has(action):
 		button.set(&"icon_texture", DefenceIcons.texture("shield" if action == &"block" else "dodge", int(round(_icon_px(size)))))

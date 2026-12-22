@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/client/greyline/armory/Carriage.tres" id="paint"]
+[ext_resource type="Script" path="res://game/induction/filigree/lockwork.gd" id="lock"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/LastLight/House.tres" id="House"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/LastLight/Wing.tres" id="Wing"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/LastLight/ChargingHandle.tres" id="ChargingHandle"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/LastLight/Magazine.tres" id="Magazine"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/armory/LastLight/HeatStrip.tres" id="HeatStrip"]
+
+[node name="LastLight" type="Node3D"]
+script = ExtResource("lock")
+
+[node name="Grip" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+gizmo_extents = 0.012
+
+[node name="Muzzle" type="Marker3D" parent="."]
+position = Vector3(0, 0.1097, -0.5593)
+gizmo_extents = 0.012
+
+[node name="ShellEject" type="Marker3D" parent="."]
+position = Vector3(0.0509, 0.1253, -0.1449)
+gizmo_extents = 0.012
+
+[node name="Support" type="Marker3D" parent="."]
+position = Vector3(0, 0.047, -0.3721)
+gizmo_extents = 0.012
+
+[node name="SightMount" type="Marker3D" parent="."]
+position = Vector3(0, 0.169, -0.069)
+gizmo_extents = 0.012
+
+[node name="GripOrigin" type="Marker3D" parent="."]
+position = Vector3(0, 0, 0)
+gizmo_extents = 0.012
+
+[node name="MuzzlePoint" type="Marker3D" parent="."]
+position = Vector3(0, 0.1097, -0.5593)
+gizmo_extents = 0.012
+
+[node name="EjectPoint" type="Marker3D" parent="."]
+position = Vector3(0.0509, 0.1253, -0.1449)
+gizmo_extents = 0.012
+
+[node name="LeftHandGrip" type="Marker3D" parent="."]
+position = Vector3(0, 0.047, -0.3721)
+gizmo_extents = 0.012
+
+[node name="MagWell" type="Marker3D" parent="."]
+position = Vector3(0, -0.0235, -0.2115)
+gizmo_extents = 0.012
+
+[node name="House" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("House")
+material_override = ExtResource("paint")
+
+[node name="Wing" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("Wing")
+material_override = ExtResource("paint")
+
+[node name="ChargingHandle" type="MeshInstance3D" parent="."]
+position = Vector3(0.047, 0.1488, -0.1057)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("ChargingHandle")
+material_override = ExtResource("paint")
+
+[node name="Magazine" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.0235, -0.2115)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("Magazine")
+material_override = ExtResource("paint")
+
+[node name="HeatStrip" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+layers = 2
+cast_shadow = 0
+mesh = ExtResource("HeatStrip")
+material_override = ExtResource("paint")
