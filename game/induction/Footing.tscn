@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" path="res://game/induction/footing.gd" id="1_feet"]
 [ext_resource type="Shader" path="res://game/induction/footing.gdshader" id="2_shader"]
-[ext_resource type="AudioStream" path="res://audio/sfx/world/footstep_metal_01.wav" id="3_left"]
-[ext_resource type="AudioStream" path="res://audio/sfx/world/footstep_metal_04.wav" id="4_right"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel0.wav" id="3_left"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel1.wav" id="4_right"]
 
 [sub_resource type="ShaderMaterial" id="FootShadows"]
 resource_local_to_scene = true

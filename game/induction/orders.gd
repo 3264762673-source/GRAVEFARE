@@ -191,6 +191,11 @@ func _front_frame(clock: float, sound: bool) -> void:
 			eye.y -= fall*1.2
 			eye.z += 1.1*fall
 			tilt = fall*0.96*roll
+			if clock >= Front.HELMET:
+				var travel: Vector3 = _battle.helmet_travel(clock,strength)
+				eye += travel
+				yaw += atan2(travel.x,5.8+travel.z)
+				tilt += .012*strength*cos(_battle.stride(clock))*(1.-fall)
 			_camera.fov = 72.0+fall*9.0*strength
 			black = maxf(1.0-smoothstep(0.0,0.32,clock), smoothstep(Front.HIT+0.12,Front.HIT+0.86,clock))
 		else:

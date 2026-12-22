@@ -16,17 +16,19 @@ func _run() -> void:
 	await _enter_phone()
 	var director: Node = game.get_node("AudioDirector")
 	u.check(not director._inert, "real voice pool enabled")
-	var families: Dictionary[StringName, String] = {
-		&"dbs_shot": "hammer", &"chaingun_shot": "mill", &"rail_shot": "spire",
-		&"explosion": "vault", &"blast_big": "cascade",
+	var families := {
+		&"dbs_shot": ["rifle0", "rifle1", "rifle2"],
+		&"chaingun_shot": ["rifle1", "rifle2", "rifle0"],
+		&"rail_shot": ["heavy"],
 	}
-	u.check(director.field_takes.size() == families.size(), "all field overrides on the audio scene")
 	for id: StringName in families:
 		var group: Array = director.field_takes.get(id, [])
-		u.check(group.size() == (2 if id == &"explosion" else 3), "variant count " + id)
+		u.check(group.size() == families[id].size(), "variant count " + id)
 		for i: int in group.size():
-			var file: String = "res://audio/seven_impact/%s_%02d.wav" % [families[id], i + 1]
+			var file: String = "res://audio/field_takes/%s.wav" % families[id][i]
 			u.check(group[i] is AudioStreamWAV and group[i].resource_path == file, file)
+	for id: StringName in [&"explosion", &"blast_big"]:
+		u.check(not director.field_takes.has(id), "no synthetic blast " + id)
 	director._rng.seed = 8183
 	mission.set_physics_process(false)
 	mission.set_process(false)
@@ -94,7 +96,7 @@ func _store(clip: String) -> void:
 	for frame: Vector2 in frames:
 		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
 	print("MASS_TAKE ", clip, " count=", _count, " peak=", peak)
-	u.check(peak < 0.001 if clip == "muted" else (peak > 0.03 and peak < 1.0), "level " + clip)
+	u.check(peak < 0.001 if clip in ["muted", "blast"] else (peak > 0.03 and peak < 1.0), "level " + clip)
 	var file: FileAccess = FileAccess.open(u.out_dir.path_join(clip + ".f32"), FileAccess.WRITE)
 	file.store_buffer(frames.to_byte_array())
 	file.close()

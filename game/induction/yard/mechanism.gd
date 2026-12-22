@@ -80,7 +80,8 @@ func _excite(direction: Vector2, force: float) -> void:
 	_delay = recovery
 	_resting = false
 	_surface.set_shader_parameter(&"force", direction)
-	_audio.play()
+	if _audio.stream != null:
+		_audio.play()
 	_send()
 
 

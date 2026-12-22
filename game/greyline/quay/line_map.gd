@@ -82,6 +82,9 @@ func _draw() -> void:
 		draw_circle(stop, 2.6, brass, true, -1, true)
 	if active:
 		var here: Vector2 = Vector2(start.x, _lamp_y)
+		# Warm backlight around the moving station lamp.
+		for radius in [29.0, 23.0, 17.0]:
+			draw_circle(here, radius, Color("ffae3615"), true, -1, true)
 		_socket(here, 20.0, brass)
 		draw_line(here - outwards * 19.0, here - outwards * 39.0, brass, 2.0, true)
 		if lamp != null:

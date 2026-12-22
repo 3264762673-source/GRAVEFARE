@@ -172,6 +172,7 @@ func _build() -> void:
 	# D43-UI: zones are added before their content so the dark glass reads as a backdrop.
 	_objective_zone = _zone()
 	_objective_zone.name = "ObjectiveZone"
+	_objective_zone.draw.connect(_draw_mission_plate)
 	_vitals_zone = _zone()
 	_vitals_zone.name = "VitalsZone"
 	_ammo_zone = _zone()
@@ -339,7 +340,7 @@ func set_field_insets(insets: Vector4) -> void:
 func _fit_field_objective() -> void:
 	if _field_mode:
 		# A wrapped line can shrink again after rotation or an objective change.
-		_objective_box.offset_bottom = _objective_box.offset_top + _objective_box.get_combined_minimum_size().y
+		_objective_box.offset_bottom = _objective_box.offset_top + maxf(36.0, _objective_box.get_combined_minimum_size().y)
 
 
 # Install only in the campaign. The shared HUD keeps its original controls
@@ -403,6 +404,29 @@ func _fit_gauges(on: bool) -> void:
 	_vitals_box.add_theme_constant_override("separation", -3 if on else 8)
 	_objective_box.add_theme_constant_override("separation", 3 if on else 6)
 	_objective_label.add_theme_constant_override("outline_size", 3 if on else 6)
+
+
+func _draw_mission_plate() -> void:
+	if not _field_mode:
+		return
+	var plate := _objective_zone
+	var w := plate.size.x
+	var h := plate.size.y
+	if w < 140.0 or h < 20.0:
+		return
+	var rim := PackedVector2Array([Vector2(12, 0), Vector2(w - 5, 0), Vector2(w, 5),
+			Vector2(w, h - 12), Vector2(w - 12, h), Vector2(5, h), Vector2(0, h - 5), Vector2(0, 12)])
+	var glass := Color("132d40e8")
+	var base := Color("040f1dde")
+	plate.draw_polygon(rim, PackedColorArray([glass, glass, glass, base, base, base, base, glass]))
+	rim.append(rim[0])
+	plate.draw_polyline(rim, Color(Ink.INK, 0.88), 4.0, true)
+	plate.draw_polyline(rim, Color(Ink.ICE, 0.62), 1.4, true)
+	plate.draw_line(Vector2(52, 9), Vector2(52, h - 9), Color(Ink.ICE, 0.37), 1.2)
+	plate.draw_line(Vector2(13, 2), Vector2(49, 2), Ink.ICE, 2.0)
+	for j in 3:
+		var tip := Vector2(w - 23 - j * 6, h - 4)
+		plate.draw_line(tip, tip + Vector2(3, -5), Color(Ink.ICE, 0.65), 2.0, true)
 
 
 func _draw_dial_crests() -> void:
@@ -491,6 +515,8 @@ func set_field_mode(on: bool) -> void:
 	if _plate_overlay != null:
 		_plate_overlay.queue_redraw()
 	_field_mode = on
+	_objective_box.set_anchors_preset(Control.PRESET_TOP_LEFT if on else Control.PRESET_CENTER_TOP)
+	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if on else HORIZONTAL_ALIGNMENT_CENTER
 	_field_radio = null
 	if on and _keeper == null:
 		_keeper = preload("res://game/hud/visor/Keeper.tscn").instantiate()
@@ -592,17 +618,15 @@ func _apply_layout() -> void:
 	# Grow with the content (key chips add a row); the zone follows the measured rect.
 	_objective_box.offset_bottom = 16.0
 	if _field_mode:
-		# Reserve mirrored notice margins before wrapping long objective translations.
-		var half: float = clampf(size.x * 0.5 - 235.0 - maxf(_field_insets.x, _field_insets.z), 176.0, 350.0)
-		var px := 20 if half < 260.0 else 22
-		var line := Ink.BODY.get_string_size(_objective_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
-		# Keep the label and log target close to their ink instead of capturing
-		# the entire top band. Never truncate a longer quest translation.
-		half = minf(half, maxf(188.0, ceilf((line.x + QUEST_MARK_GUTTER + QUEST_LOG_GUTTER + 28.0) * 0.5)))
-		_objective_box.offset_left = -half + QUEST_MARK_GUTTER
-		_objective_box.offset_right = half - QUEST_LOG_GUTTER
+		# A stable left rail preserves the journal target when the wave count changes.
+		var edge := _field_insets.x + 24.0
+		var width := clampf(size.x * 0.5 - edge - 138.0, 376.0, 472.0)
+		var px := 20 if width < 440.0 else 21
+		_objective_box.offset_left = edge + QUEST_MARK_GUTTER + 12.0
+		_objective_box.offset_right = edge + width - QUEST_LOG_GUTTER - 12.0
 		_objective_label.add_theme_font_size_override("font_size", px)
-		_objective_box.position.y += _field_insets.y
+		_objective_box.offset_top = _field_insets.y + 26.0
+		_objective_box.offset_bottom = _objective_box.offset_top + maxf(36.0, _objective_box.get_combined_minimum_size().y)
 		_vitals_box.position.x += _field_insets.x
 		_ammo_box.position.y -= _field_insets.w
 		_vitals_box.position.y -= _field_insets.w
@@ -1139,7 +1163,7 @@ func _place_weapon_list() -> void:
 	if not is_equal_approx(_weapon_list.offset_bottom, bottom) or not is_equal_approx(_weapon_list.offset_top, bottom - wanted):
 		_weapon_list.offset_bottom = bottom
 		_weapon_list.offset_top = bottom - wanted
-	_fit_zone(_objective_zone, _objective_box, 8.0 if _field_mode else 10.0)
+	_fit_zone(_objective_zone, _objective_box, 12.0 if _field_mode else 10.0)
 	if _field_mode and _keeper != null and _keeper.visible:
 		# Match the radio's actual wrapped height, including a safe-area change.
 		var header_end := _objective_zone.get_rect().end.y

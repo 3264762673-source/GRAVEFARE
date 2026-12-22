@@ -4,6 +4,10 @@ extends Label
 signal radio_opened
 
 const Story = preload("res://game/induction/last_train_story.gd")
+const BELFRY_HINTS := {
+	"field.winch": preload("res://audio/rail_english/field.winch.wav"),
+	"field.signal_lost": preload("res://audio/rail_english/field.signal_lost.wav"),
+}
 const CALLS := {
 	"field.winch": "NAT SHAW   Pull the winch lever at the end of the passage.",
 	"field.signal_lost": "NAT SHAW   Signal's fading! Back to the relay, Seven.",
@@ -45,7 +49,8 @@ var _lines: Array = []
 var _remaining := 0.0
 var _custom := ""
 var _speaker: AudioStreamPlayer
-var _voice_pending := false
+var _pending_clip: AudioStream
+var _voice_at := 0.10
 var _duration := 0.0
 var _last_language := ""
 var _panel: Control
@@ -119,7 +124,7 @@ func clear_call() -> void:
 	_lines.clear()
 	_custom = ""
 	_remaining = 0.0
-	_voice_pending = false
+	_pending_clip = null
 	if is_instance_valid(_speaker):
 		_speaker.stop()
 		_speaker.stream_paused = false
@@ -145,6 +150,11 @@ func message(key: String, seconds: float, contact: AudioStreamPlayer = null) -> 
 		# The first 2.5 seconds of the prologue take are Ellie's wait.
 		_speaker = contact
 		_speaker.play(2.5)
+	elif BELFRY_HINTS.has(key):
+		_speaker = $"../../Dialogue"
+		_pending_clip = BELFRY_HINTS[key]
+		_voice_at = 0.28
+		seconds = maxf(seconds, _voice_at + _pending_clip.get_length() + 0.25)
 	_duration = seconds
 	_remaining = seconds
 	_last_language = ""
@@ -165,7 +175,13 @@ func _next() -> void:
 	_duration = part.duration
 	_remaining = _duration
 	_record_pending = true
-	_voice_pending = part.stream != null
+	_pending_clip = part.stream
+	# Give the key time to settle. Seven needs a beat to answer the headcount.
+	_voice_at = 0.10
+	if part.id in ["howmany", "winch", "arrival", "rear", "count", "correction"]:
+		_voice_at = 0.29
+	elif part.id in ["alone", "terminus"]:
+		_voice_at = 0.49
 	_refresh_text()
 
 
@@ -236,9 +252,9 @@ func tick(delta: float, allowed: bool, safe_top: float) -> void:
 			remember(_lines.front())
 		else:
 			_received[_custom] = null
-	if _voice_pending and age >= 0.10:
-		_voice_pending = false
-		_speaker.stream = _lines.front().stream
+	if _pending_clip != null and age >= _voice_at:
+		_speaker.stream = _pending_clip
+		_pending_clip = null
 		_speaker.play()
 	if _width != get_viewport_rect().size.x or not is_equal_approx(_margin, _space()):
 		_fit()

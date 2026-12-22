@@ -356,7 +356,8 @@ func _kick(direction: Vector3, degrees: float) -> void:
 ## to the existing library cue for that id (never silent) and is counted for checks.
 func play_d48_cue(id: StringName, at: Vector3 = Vector3.ZERO, volume_db: float = 0.0,
 		pitch: float = 1.0, tag: String = "") -> bool:
-	if not _active():
+	var actor := _player() as FpsPlayer
+	if (actor != null and actor.field_mode) or not _active():
 		d48_skipped += 1
 		return false
 	var stream: AudioStream = _d48_stream(id)

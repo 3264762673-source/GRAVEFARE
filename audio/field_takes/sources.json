@@ -1,0 +1,243 @@
+{
+  "rifle0": {
+    "source": "audio/sfx/_source/rifle_shot__1.mp3",
+    "title": "Rifle Gun Shot 01.wav",
+    "author": "LilMati",
+    "sha256": "80dbaaa38c85decb447a76a2aed0d78afd034b6fbfb0bac26072b807b34bb0f7",
+    "license_reported": "CC0-1.0",
+    "start": 0.01,
+    "seconds": 0.64
+  },
+  "step0": {
+    "source": "audio/sfx/_source/footstep_floor__6.mp3",
+    "title": "footstep03.wav",
+    "author": "pepingrillin",
+    "sha256": "bfcd867f11e15e9faa6984731644b9f7c93c0e2fd1abb60db7efc9a0d977ed23",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.08299319727891157
+  },
+  "steel0": {
+    "source": "audio/sfx/_source/footstep_metal__0.mp3",
+    "title": "metalfootstep03.wav",
+    "author": "pepingrillin",
+    "sha256": "dfad5eef700b1f5b76d17b9cd1ba5e47ea492a310999720884662e87992885a0",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.49675736961451245
+  },
+  "rifle1": {
+    "source": "audio/sfx/_source/rifle_shot__2.mp3",
+    "title": "Rifle Gun Shot 02.wav",
+    "author": "LilMati",
+    "sha256": "4d9aada534472937cae8e0d11b776de7a8ec10df97d6be74bd9a7afce8624a50",
+    "license_reported": "CC0-1.0",
+    "start": 0.008,
+    "seconds": 0.64
+  },
+  "step1": {
+    "source": "audio/sfx/_source/footstep_floor__7.mp3",
+    "title": "footstep02.wav",
+    "author": "pepingrillin",
+    "sha256": "df56300c613a7df61a6eea8e9bf0e6dfef8d471e6f11744dfde56173fa47b087",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.19399092970521542
+  },
+  "steel1": {
+    "source": "audio/sfx/_source/footstep_metal__2.mp3",
+    "title": "metalfootstep04.wav",
+    "author": "pepingrillin",
+    "sha256": "2390c2702bd4475a298273a59379e3182873fc072cacece86282e7a638b48412",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.5795691609977325
+  },
+  "rifle2": {
+    "source": "audio/sfx/_source/shotgun_shot__5.mp3",
+    "title": "Shotgun Shot 01.wav",
+    "author": "LilMati",
+    "sha256": "4ee0d9f663cdbb756d82191296c0b41c182f2da2fbf5b0ce23f407a852512392",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.64
+  },
+  "step2": {
+    "source": "audio/sfx/_source/footstep_floor__8.mp3",
+    "title": "footstep01.wav",
+    "author": "pepingrillin",
+    "sha256": "ff674de2d232c44e66aee890c3427d3abbf25dd9ba1fafd528745c7a5f6fd17e",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.3972108843537415
+  },
+  "steel2": {
+    "source": "audio/sfx/_source/footstep_metal__3.mp3",
+    "title": "metalfootstep05.wav",
+    "author": "pepingrillin",
+    "sha256": "1cc9665162acda1c87264357f46c888f6fc429ab32bfc994bc2ae97ca642d55d",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.38850340136054423
+  },
+  "pistol": {
+    "source": "audio/sfx/_source/pistol_shot__0.mp3",
+    "title": "Pistol Shot",
+    "author": "Kodack",
+    "sha256": "d788583d9e83702fe9c2b177c4c1480c74fd2db858cf2e4b9ba178b631c2eea5",
+    "license_reported": "CC0-1.0",
+    "start": 0.025,
+    "seconds": 0.65
+  },
+  "heavy": {
+    "source": "audio/sfx/_source/shotgun_shot__0.mp3",
+    "title": "Shotgun Shot 03.wav",
+    "author": "LilMati",
+    "sha256": "22b01e553b946daed44b681d0575a2a3d8f80f5dc63206860ebed72fdded276e",
+    "license_reported": "CC0-1.0",
+    "start": 0,
+    "seconds": 0.84
+  },
+  "bolt": {
+    "source": "audio/sfx/_source/rifle_reload__0.mp3",
+    "title": "22 bolt action rifle cycle",
+    "author": "Metrolynn",
+    "sha256": "83c4128e28e88abd50d11a21c9ee37da5edaa6ab1d0d072877f21457df9b365d",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.6
+  },
+  "seat": {
+    "source": "audio/sfx/_source/gun_mech__3.mp3",
+    "title": "Pistol_loading_sound.wav",
+    "author": "BBBBilly",
+    "sha256": "2f3777c5837312d17112be394767571b98033de3cb535776b872ed3c8a86169e",
+    "license_reported": "CC0-1.0",
+    "start": 0,
+    "seconds": 0.42
+  },
+  "mag": {
+    "source": "audio/sfx/_source/gun_reload__0.mp3",
+    "title": "Pistol (magazine reload only)",
+    "author": "bolkmar",
+    "sha256": "981f439c89e3111c254e3c4186f33d733a2bc6fa1bc9cf30fa19bc59e378b64d",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.31
+  },
+  "dry": {
+    "source": "audio/sfx/_source/dry_fire__0.mp3",
+    "title": "Weapon, Dryfire",
+    "author": "LilMati",
+    "sha256": "c17c054869257e7b5ac8ce2ca9d67dd085d3dfcc4c7754821a3ff29caa58ab51",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.08900226757369614
+  },
+  "swing": {
+    "source": "audio/sfx/_source/swing__8.mp3",
+    "title": "MXL993_Yarstick_Swoosh_4.wav",
+    "author": "Wdfourtee",
+    "sha256": "076f4cc8586e575400d0e4ac2a0f06825fa33c837df09a6d0f134e1bdb9dd353",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.2866666666666667
+  },
+  "debris": {
+    "source": "audio/sfx/_source/debris__3.mp3",
+    "title": "Falling Box of Objects - 11.wav",
+    "author": "SpaceJoe",
+    "sha256": "1545195ed4fc23d557c110349e21ced3f1ffe57492da366d3e865e24674b942d",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.6770068027210885
+  },
+  "stone": {
+    "source": "audio/sfx/_source/stone_grind__0.mp3",
+    "title": "Stone Sliding",
+    "author": "qubodup",
+    "sha256": "8e2201abb7b1af062f2c8f1c8f4a1c7de8d140d37ce1f4d2c3de7fff8c3df755",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.39068027210884354
+  },
+  "latch": {
+    "source": "audio/sfx/_source/door_slide__3.mp3",
+    "title": "locked door",
+    "author": "Leszek_Szary",
+    "sha256": "fbdb617a3e24858472678b2b85fa83111a592d67f1d28494e7a4b21cae421214",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.4780045351473923
+  },
+  "fabric": {
+    "source": "audio/sfx/_source/mag_eject__5.mp3",
+    "title": "PS2_Case_Manual_Remove_02",
+    "author": "stirfydotwad",
+    "sha256": "b142ac2d9a580ad8c946151c8a28b440b37f5478d221e43ebbce6042b2b466f7",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.2640136054421769
+  },
+  "body0": {
+    "source": "audio/sfx/_source/flesh_hit__0.mp3",
+    "title": "bodyimpact2.wav",
+    "author": "pepingrillin",
+    "sha256": "a589f0ed3714f0246805d79481ffff7d75b1647faea6d4b8572672ab2d6eb398",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.2234920634920635
+  },
+  "body1": {
+    "source": "audio/sfx/_source/flesh_hit__1.mp3",
+    "title": "bodyimpact1.wav",
+    "author": "pepingrillin",
+    "sha256": "6fa0d4a35235678c84581297b565682eb01627167e409f802b63e80310f6170e",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.2234920634920635
+  },
+  "ground": {
+    "source": "audio/sfx/_source/land__0.mp3",
+    "title": "hitground3.ogg",
+    "author": "pepingrillin",
+    "sha256": "60b75b6c822093051cd87f866c61358fd76d4268157ec6bfb4a888144824bd0a",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.1319954648526077
+  },
+  "clank": {
+    "source": "audio/ambience/_source/slam_metal.mp3",
+    "title": "TankDoorCrashBones.wav",
+    "author": "T.42",
+    "sha256": "8a9d10cd6499180b5552a4fc1fecfb234fb924aac1cd1b764e911a3a953e6328",
+    "license_reported": "CC0-1.0",
+    "start": 0,
+    "seconds": 0.52
+  },
+  "key": {
+    "source": "audio/ambience/_source/key_a.mp3",
+    "title": "keyboard.wav",
+    "author": "noverinvrdeveloper",
+    "sha256": "7ad860d14f23184ed4a9fd74d30bba8ae4f57995b3addaacfea67bcb762a040c",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.12770975056689343
+  },
+  "wood": {
+    "source": "audio/sfx/_source/blade_chop__3.mp3",
+    "title": "HitWood",
+    "author": "NoisyRedFox",
+    "sha256": "d4ba34d21c7d104ae2caab07d085459a13a655f8bb8bc66c280ca2eb466730ff",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.10086167800453515
+  },
+  "reply": {
+    "source": "wood.wav",
+    "contacts": [
+      2.58,
+      3.59
+    ]
+  }
+}

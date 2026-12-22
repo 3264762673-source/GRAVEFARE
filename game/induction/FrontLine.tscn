@@ -5,17 +5,17 @@
 [ext_resource type="PackedScene" path="res://assets/models/V2-BRUTE/V2-BRUTE.tscn" id="3_lead"]
 [ext_resource type="PackedScene" path="res://assets/models/V2-XENO/V2-XENO.tscn" id="4_pack"]
 [ext_resource type="PackedScene" path="res://assets/models/V2-BOLTER/V2-BOLTER.tscn" id="5_weapon"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/hammer_01.wav" id="6_fire"]
-[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/blast_big_01.wav" id="7_sweep"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/rifle0.wav" id="6_fire"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/clank.wav" id="7_sweep"]
 
 [ext_resource type="AudioStream" path="res://audio/last_train/shore_pack.ogg" id="shore_pack"]
 [ext_resource type="AudioStream" path="res://audio/last_train/shore_comms.ogg" id="shore_comms"]
 [ext_resource type="AudioStream" path="res://audio/last_train/shore_air.ogg" id="shore_air"]
 [ext_resource type="Script" path="res://game/induction/tideline.gd" id="shore"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/body.wav" id="body"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/body0.wav" id="body"]
 [ext_resource type="AudioStream" path="res://audio/last_train/seven_wake.wav" id="breath"]
 
-[ext_resource type="AudioStream" path="res://audio/seven_impact/footstep_floor_01.wav" id="foot"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/step1.wav" id="foot"]
 
 [ext_resource type="Script" path="res://game/induction/coast_works.gd" id="coast"]
 [ext_resource type="Script" path="res://game/induction/calder_port.gd" id="city"]

@@ -21,7 +21,7 @@ D = 63.8
 N = round(D*R)
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--picture", type=Path, required=True)
-parser.add_argument("--name", default="SouthBank-v13")
+parser.add_argument("--name", default="SouthBank-v14")
 parser.add_argument("--bake-game", action="store_true", help="Write the offline film layers before Godot import")
 parser.add_argument("--bake-comms", action="store_true")
 args = parser.parse_args()
@@ -30,7 +30,7 @@ out.mkdir(parents=True, exist_ok=True)
 front = Path("game/induction/front_line.gd").read_text()
 story = Path("game/induction/last_train_story.gd").read_text()
 tracks = {k: np.zeros((N, 2), dtype=np.float32) for k in
-          "Dialogue Wake Rifle Mechanism Reflections Squad Impacts Foley Radio Knocks Atmosphere Music Creatures Breakers Harbour Comms".split()}
+          "Dialogue Wake Rifle Mechanism Reflections Squad Impacts Foley Radio Knocks Music Creatures Strides Harbour Comms".split()}
 sources = {}
 events = []
 clock = np.arange(N)/R
@@ -98,34 +98,45 @@ for key, seconds, file in lines:
     cursor += float(seconds)
 assert abs(cursor-D)<.001
 cue("Wake",13.8,"last_train/seven_wake.wav",-8)
-for t,key in [(3,"radio"),(44.1,"radio"),(56,"radio"),(59.6,"reply")]:
-    cue("Radio",t,"last_train/"+key+".wav",-23)
-cue("Knocks",51.1,"last_train/knock.wav",-9)
-tracks["Knocks"] *= envelope([(51.1,-10),(53.51,-10),(53.65,0)])[:,None]
-cue("Foley",47.3,"last_train/train.wav",-23,.25)
+# Only cuts of the archived sample bank. Leave unsupported effects empty.
+def field(bus, t, take_id, db, *args):
+    cue(bus,t,"field_takes/"+take_id+".wav",db,*args)
+
+
+for t in (3,44.1,56,59.6):
+    field("Radio",t,"key",-26,.22)
+field("Knocks",51.1,"reply",-10)
 for i,t in enumerate(times("BOOTS")):
-    cue("Foley",t,"seven_impact/footstep_floor_01.wav",-17,(-1)**i*.08,.92+.068*(i%3))
+    field("Foley",t,f"step{i%3}",-17,(-1)**i*.08,.92+.068*(i%3))
+
+
+def constant(name):
+    return float(re.search(r"const "+name+r" := ([0-9.]+)",front)[1])
+
+
+# The front-line actor plants on precisely this clock. Anticipate the peak
+# of each sole and soften the decelerating lateral steps before impact.
+for i,t in enumerate(np.arange(constant("FIRST_STEP"),constant("HIT")-.22,constant("CADENCE"))):
+    gain = -30 if t<3.12 else -21 if t<5.53 else -18.5
+    if t>10.8:
+        gain -= 5
+    field("Strides",t-(.032,.03,.072)[i%3],f"step{i%3}",gain,(-1)**i*.14,.91+.038*(i%4))
+    if i%2==0:
+        field("Strides",t+.025,"fabric",gain-9,.05,.94+.013*(i%3))
 shots = times("BURSTS")
 for i,t in enumerate(shots):
-    lead = i==0 or t-shots[i-1]>.3
-    last = i+1==len(shots) or shots[i+1]-t>.3
     far = t<3.12
-    inside = t>=5.53
-    gain = -8 if far else (-2 if not inside else 0)
-    j = (0,1,2,1,0,2)[i%6]
-    pitch = (1.25 if lead else 1.32)*(1,.991,1.008)[j]
+    lead = i==0 or t-shots[i-1]>.3
+    j=(0,1,2,1,0,2)[i%6]
+    gain = -8 if far else -2 if t<5.53 else 0
     pan = -.13 if far else .045
-    cue("Rifle",t,f"seven_impact/hammer_0{j+1}.wav",gain+(-9 if lead else -11),pan,pitch,46,2900 if far else 7600)
-    cue("Rifle",t,f"sfx/ak74n/shot_0{i%5+1}.wav",gain+(-9 if lead else -10),pan,.94+.025*j,240,2700 if far else 9800,.145)
-    cue("Rifle",t,"sfx/_source/rifle_shot__0.mp3",gain-13,pan,1.14+.025*j,140,3300 if far else 8600,.29)
-    if lead:
-        tail = ("tail_01","tail_burst_02","tail_02","tail_burst_01")[i%4]
-        cue("Reflections",t,f"sfx/ak74n/{tail}.wav",gain-21,(-1)**i*.32,.8,160,4100)
-        if not far:
-            cue("Mechanism",t,"field_sfx/detent.wav",gain-16,.12,1.26)
-    if last and not far:
-        cue("Mechanism",t+.102,"field_sfx/cab_return.wav",gain-16,.12,1.46)
-    cue("Reflections",t+.068+.006*j,f"sfx/ak74n/shot_0{i%5+1}.wav",gain-26,(-1)**i*.66,.84,220,2100,.19)
+    field("Rifle",t,"rifle"+str(j),gain+(-5 if lead else -7),pan,.94+.021*j,46,3100 if far else 9800)
+    field("Reflections",t+.08+.006*j,"rifle"+str(j),gain-21,(-1)**i*.66,.86,220,2100,.38)
+    if not far and lead:
+        field("Mechanism",t+.067,"dry",gain-19,.14,1.05)
+    if not far and (i+1==len(shots) or shots[i+1]-t>.3):
+        field("Mechanism",t+.102,"seat",gain-21,.12,1.25)
+
 for lane,down in enumerate(times("DOWN")):
     period=.69+.031*lane
     for base in np.arange(-lane*.19,down,period):
@@ -134,24 +145,19 @@ for lane,down in enumerate(times("DOWN")):
             if not 0<t<min(down-.26,12.24):
                 continue
             pan=(.24,-.6,.6,-.35,.38,-.67)[lane]*(-1 if t<3.12 else 1)
-            db=(-22 if t<3.12 else -25 if t<5.53 else -29)-k*1.4
-            pitch=.78+.063*lane
-            cue("Squad",t,f"seven_impact/hammer_0{(lane+k)%3+1}.wav",db,pan,pitch,125,2200)
-            cue("Squad",t,f"sfx/_source/rifle_shot__{1+lane%2}.mp3",db-1,pan,pitch,180,3600,.31)
+            db=(-21 if t<3.12 else -24 if t<5.53 else -28)-k*1.4
+            field("Squad",t,f"rifle{(lane+k)%3}",db,pan,.78+.063*lane,125,3200,.42)
 for i,t in enumerate([.57,2.39,4.03,6.44,9.13]):
-    side=(-1)**(i+1)*(.43 if t>3.12 else -.43)
-    cue("Impacts",t,"sfx/arsenal/blast_big_01.wav",-16,side,.78,70,3500)
-    cue("Impacts",t,f"seven_impact/vault_0{1+i%2}.wav",-12,side,.87+.04*i,38,2200)
+    field("Impacts",t,"debris",-17,(-1)**i*.48,.78+.03*i)
 for i,t in enumerate(times("IMPACTS")):
-    cue("Impacts",t,"seven_impact/body.wav",-14,.16*(-1)**i,.95+.035*(i%3))
-cue("Impacts",10.96,"field_sfx/sweep.wav",-15,-.4,.77)
-cue("Impacts",11.91,"sfx/arsenal/blast_big_01.wav",-8,0,1,48,4800)
-cue("Impacts",11.91,"seven_impact/shell.wav",-12,0,.85,90,3800)
-cue("Impacts",11.91,"seven_impact/vault_01.wav",-10,0,1.12,35,900,.58)
-cue("Impacts",12.63,"seven_impact/body.wav",-11,.09,.78)
-cue("Foley",12.67,"field_sfx/scuff.wav",-19,.17,.81)
+    field("Impacts",t,f"body{i%2}",-16,(-1)**i*.21,.93+.045*(i%3))
+field("Impacts",10.96,"swing",-14,-.4,.72)
+field("Impacts",11.91,"clank",-6,.1,.78)
+field("Impacts",11.92,"body0",-9,.04,.75)
+field("Impacts",12.63,"ground",-9,.09,.78)
+field("Foley",12.67,"stone",-19,.17,.81)
 for bus in ("Rifle","Squad","Impacts","Reflections","Mechanism"):
-    tracks[bus]*=duck[:,None]
+    tracks[bus] *= duck[:,None]*envelope([(12.04,0),(12.29,-65)])[:,None] if bus!="Impacts" else duck[:,None]
 
 # The two supplied stereo recordings stay outside the shipped Godot assets.
 edits = []
@@ -178,116 +184,22 @@ tracks["Music"] *= envelope(lift)[:,None]
 edits[-1]["intro_gain_db"] = lift
 for second in range(1,int(D)-1):
     assert np.std(tracks["Music"][second*R:(second+1)*R]) > .001, second
-# Left and right are listener-relative after each camera cut.
-for t,name,db,pan,pitch,length in [
-    (.26,"xeno/alert_02",-16,-.47,.83,.94),
-    (1.55,"xeno/hurt_02",-14,.36,.82,.49),
-    (1.87,"brute/roar_01",-13,.23,1.07,1.5),
-    (2.79,"spitter/windup_01",-19,-.59,.89,.95),
-    (3.73,"xeno/windup_02",-15,-.33,1.23,.84),
-    (4.34,"xeno/hurt_02",-17,-.32,1.08,.4),
-    (5.29,"bloater/swell_01",-20,.48,.89,1.12),
-    (5.95,"brute/heavy_step_01",-15,-.2,1.08,.45),
-    (6.18,"brute/windup_01",-9.5,.42,1.17,.82),
-    (6.79,"xeno/hurt_02",-15,.35,.78,.48),
-    (7.42,"brute/heavy_step_01",-17,-.2,.96,.5),
-    (8.41,"brute/roar_01",-10.5,-.31,1.08,1.55),
-    (8.79,"xeno/windup_01",-16,.54,1.21,.79),
-    (9.54,"xeno/hurt_02",-13,.19,.89,.44),
-    (9.87,"brute/heavy_step_01",-13,-.17,1.05,.51),
-    (10.12,"brute/roar_02",-6.8,-.11,1.12,1.68),
-    (10.72,"brute/heavy_step_01",-12,-.06,.9,.52),
-    (11.16,"brute/windup_02",-11,.02,1.18,.79),
-]:
-    cue("Creatures",t,"v2/enemies/"+name+".wav",db,pan,pitch,62,6600,length)
-tracks["Creatures"] *= duck[:,None]
+# The only creature accents here are physical footfalls and landings.
+for i,t in enumerate([1.65,3.49,4.35,6.82,8.54,9.56,10.65]):
+    field("Creatures",t+.12,"ground",-21,(-1)**i*.51,.71+.04*(i%4))
+for i,t in enumerate([6.27,6.91,7.54,8.09,8.61,9.11,9.63,10.05,10.48,10.84]):
+    field("Creatures",t,"steel"+str(i%3),-26+i*.7,-.35+.025*i,.68+.025*(i%3))
+for t,take_id in [(2.44,"debris"),(5.65,"fabric"),(8.3,"stone"),(12.78,"clank"),
+                  (14.57,"fabric"),(24.14,"fabric"),(55.71,"fabric"),(57.48,"stone")]:
+    field("Harbour",t,take_id,-25,.12,.89)
+for bus in ("Creatures","Harbour","Strides"):
+    tracks[bus] *= duck[:,None]
 
-# Staggered swash, receding foam and wind under the gameplay flood samples.
-rng = np.random.default_rng(713)
-def air(seconds,low,high):
-    x = filt(rng.standard_normal((round(seconds*R),2)),[low,high],"bandpass")
-    return x / np.std(x)
-
-def wash(t,seconds,pan,db,attack,range_hz):
-    wave = air(seconds,*range_hz)
-    z = np.arange(len(wave))/R
-    env = np.sin(np.minimum(1,z/attack)*np.pi*.5)**2 * np.exp(-3*z/seconds)
-    env *= np.minimum(1,(seconds-z)/.09)
-    off = round(t*R)
-    frames = min(len(z),N-off)
-    tracks["Breakers"][off:off+frames] += wave[:frames]*env[:frames,None]*10**(db/20)*np.sqrt([1-pan,1+pan])
-
-for i,t in enumerate([0,2.65,5.53,8.32,10.98,14.37,17.68,21.17,25.26,28.48,31.18,34.44,37.4,40.59,43.66,46.81,49.5,52.73,55.69,58.61]):
-    pan = (-1)**i*.42
-    wash(t,3.7,pan,-31.8,.6,(63,480))
-    wash(t+.28,3.28,-pan,-37,.45,(640,4600))
-    cue("Atmosphere",t,"last_train/flood.wav",-26,pan,.63+.09*(i%4),66,2800)
-for t,pan in [(.67,-.48),(1.4,.39),(2.34,-.31),(3.92,-.59),(5.32,.15),(6.14,.49),
-              (6.59,.42),(7.48,-.49),(8.99,-.31),(9.34,.43),(10.27,-.24),(11.05,.16)]:
-    wash(t,.47,pan,-28,.013,(120,1750))
-    wash(t+.028,.37,pan,-33,.025,(2200,7300))
-wind = air(D,145,840)*(.007+.004*np.sin(clock[:,None]*1.71))
-tracks["Breakers"] += wind
-for t,path,gain,pan,pitch in [
-    (2.44,"field_sfx/copper",-21,-.58,.77),(4.11,"field_sfx/scuff",-20,.11,1.09),
-    (5.65,"field_sfx/ratchet",-22,.52,.79),(6.56,"field_sfx/fracture",-20,.58,.81),
-    (8.3,"seven_foley/webbing",-19,-.13,.86),(9.62,"field_sfx/scuff",-18,-.22,.87),
-    (12.78,"field_sfx/copper",-21,.32,.63),(14.57,"seven_foley/webbing",-23,.1,.82),
-    (17.42,"last_train/distant",-20,-.54,.76),(19.03,"seven_foley/touch",-24,.13,.8),
-    (24.14,"seven_foley/curl",-32,.18,.78),
-    (25.26,"field_cuts/bearing",-26,.46,.69),(29.55,"field_cuts/clasp",-22,.3,.74),
-    (35.71,"seven_foley/webbing",-19,.08,.9),(36.38,"field_sfx/scuff",-20,-.16,.91),
-    (37.48,"last_train/distant",-19,-.21,.95),(39.48,"field_cuts/arc",-22,-.14,.79),
-]:
-    t += 20 if t>=25 else 0
-    cue("Harbour",t,path+".wav",gain,pan,pitch,80,5400)
-shore = envelope([(0,0),(3,-1),(5.5,-3),(11.90,-2),(12.2,-26),(13.73,-27),(15.1,0),(18,1),(22,-4),(24.3,-10),(26,-11),(29,-9),(37,-10),(40,-14),(43.7,-14),(45,-1),(51,-4),(53.42,-12),(55.1,-12),(55.65,0),(58,-1),(59.72,-80),(60,-110)])
-for bus in ("Breakers","Atmosphere"):
-    tracks[bus] *= (duck*shore)[:,None]
-tracks["Harbour"] *= duck[:,None]
-for bus in ["Squad","Mechanism","Reflections","Rifle"]:
-    tracks[bus] *= envelope([(12.04,0),(12.29,-65)])[:,None]
-
-
-def pulse(t, hz, end, seconds, level):
-    u = np.arange(round(seconds*R))/R
-    phase = 2*np.pi*(hz*u+(end-hz)*u*u/(2*seconds))
-    sig = (np.sin(phase)+.14*np.sin(phase*2.02))*np.sin(np.pi*u/seconds)**1.4
-    a = round(t*R)
-    tracks["Comms"][a:a+len(u)] += sig[:,None]*10**(level/20)*np.array([.71,1.06])
-    events.append([t,"Comms",f"tone {hz}-{end}Hz {seconds}s",level,.36,1])
-
-
-pulse(12.02,1230,178,.21,-23)
-pulse(16.88,358,358,.066,-34)
-def warning(at, level, length):
-    # A short guarded receiver alarm. Two fixed carriers avoid a cartoon pitch slide.
-    u = np.arange(round(length*R))/R
-    gate = np.minimum(1,u/.007)*np.minimum(1,(length-u)/.028)
-    sig = (.72*np.sin(2*np.pi*716*u)+.28*np.sin(2*np.pi*735*u)
-           +.21*np.sin(2*np.pi*1432*u)+.36*np.sin(2*np.pi*358*u)+.09*np.sin(2*np.pi*2148*u))
-    a = round(at*R)
-    tracks["Comms"][a:a+len(u)] += (gate*sig)[:,None]*10**(level/20)*np.array([.82,1.04])
-    events.append([at,"Comms",f"receiver alarm {length}s",level,.23,1])
-
-
-for i,t in enumerate(times("FAILURES")):
-    level = -24 if i==5 else -28 if t<20.2 else -26.5
-    warning(t,level,.102)
-    warning(t+.15,level-1,.215 if i==5 else .105)
-# Momentary switch, open carrier, spring return and squelch close.
+# No synthesized warning, ringing, squelch or carrier. Keep the physical key.
 for press,release,timeout in json.loads(re.search(r"const PTT := (.+)",front)[1]):
-    cue("Comms",press,"field_sfx/detent.wav",-19,.15,.83,140,5200,.115)
-    cue("Comms",press+.038,"last_train/radio.wav",-27,.24,.93,350,3300,.18)
-    carrier = air(release-press,480,3600)
-    ramp = np.minimum(1,np.minimum(np.arange(len(carrier)),np.arange(len(carrier))[::-1])/960)
-    a = round(press*R)
-    tracks["Comms"][a:a+len(carrier)] += carrier*ramp[:,None]*.006
-    cue("Comms",release,"field_sfx/detent.wav",-22,.15,1.28,160,5900,.099)
-    cue("Comms",release+.026,"last_train/radio.wav",-25,.26,.78,360,4200,.18)
-for t,hz in [(43.71,540),(43.88,810),(44.09,1080)]:
-    pulse(t,hz-32,hz,.13,-25)
-    pulse(t+.07,hz,hz,.18,-35)
+    field("Comms",press,"key",-18,.15,.86)
+    field("Comms",release,"dry",-20,.15,1.22)
+field("Comms",43.71,"key",-23,.24,1.07)
 if args.bake_game or args.bake_comms:
     layers = [("shore_comms",tracks["Comms"],44.6)]
     if args.bake_game:
@@ -295,7 +207,7 @@ if args.bake_game or args.bake_comms:
         score = tracks["Music"]*10**(.4)
         layers += [("shore_score",score,D),
                    ("shore_pack",tracks["Creatures"],12.1),
-                              ("shore_air",tracks["Breakers"]+tracks["Atmosphere"]+tracks["Harbour"],60.4)]
+                              ("shore_air",tracks["Strides"]+tracks["Harbour"],60.4)]
     for name,clip,seconds in layers:
         clip = clip[:round(seconds*R)].copy()
         clip[:960] *= np.linspace(0,1,960)[:,None]

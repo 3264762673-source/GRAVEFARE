@@ -67,6 +67,11 @@ var _menu_muted: bool = false
 var _menus: Node
 
 
+func _field_audio() -> bool:
+	var director := get_node_or_null("../..") as AudioDirector
+	return director != null and director._field_player(false) != null
+
+
 func _ready() -> void:
 	add_to_group(GROUP)
 	_rng.randomize()
@@ -100,6 +105,9 @@ func _ready() -> void:
 
 ## Starts (or keeps) the bed and spot set of `chapter_index` (1-based).
 func set_chapter(chapter_index: int, force: bool = false) -> void:
+	if _field_audio():
+		stop_all()
+		return
 	if chapter_index <= 0:
 		chapter_index = _state_chapter()
 	if chapter_index == chapter and not force and _active_bed.playing:
@@ -191,7 +199,7 @@ func _apply_menu_mute() -> void:
 
 
 func _play_spot(family: AmbienceSound) -> Vector3:
-	if _menu_muted:
+	if _menu_muted or _field_audio():
 		return Vector3.INF
 	var stream: AudioStream = family.pick(_rng)
 	if stream == null:

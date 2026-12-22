@@ -5,10 +5,10 @@
 [ext_resource type="Script" path="res://game/greyline/dawn/repeat.gd" id="repeat"]
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/CoachStep.tres" id="step_mesh"]
 [ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="step_steel"]
-[ext_resource type="AudioStream" path="res://audio/field_sfx/detent.wav" id="fx_detent"]
-[ext_resource type="AudioStream" path="res://audio/field_sfx/ratchet.wav" id="fx_ratchet"]
-[ext_resource type="AudioStream" path="res://audio/field_sfx/fracture.wav" id="fx_fracture"]
-[ext_resource type="AudioStream" path="res://audio/field_sfx/unclamp.wav" id="fx_unclamp"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/key.wav" id="fx_detent"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/bolt.wav" id="fx_ratchet"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/clank.wav" id="fx_fracture"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="fx_unclamp"]
 
 [sub_resource type="StandardMaterial3D" id="Coal"]
 albedo_color = Color(0.118, 0.16, 0.212, 1)

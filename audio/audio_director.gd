@@ -154,6 +154,9 @@ func play_ui(cue_name: StringName) -> void:
 ## Returns the started player, or null when dropped (rate limit, unknown cue, inert).
 func play_cue(id: StringName, at: Vector3 = Vector3.ZERO, volume_offset_db: float = 0.0,
 		pitch_scale: float = 1.0) -> Node:
+	# Field playback is opt-in. Never fall through to arcade confirmations.
+	if _field_player(false) != null and not field_takes.has(id):
+		return null
 	var cue: SfxCue = _cues.get(id) as SfxCue
 	if cue == null:
 		push_warning("AudioDirector: unknown cue %s" % id)
@@ -719,6 +722,10 @@ func _on_flow_changed(archetype: StringName, stacks: int) -> void:
 
 ## Chainsaw idle follows the held weapon; cut and spin loops follow the weapon-system events.
 func _update_loops() -> void:
+	if _field_player(false) != null:
+		for id: StringName in _loops.keys():
+			_set_loop(id, false)
+		return
 	if _arsenal_connected == null or not is_instance_valid(_arsenal_connected):
 		return
 	var holding_saw: bool = _arsenal_connected.current != null and _arsenal_connected.current.id == &"chainsaw"
@@ -740,6 +747,8 @@ func _update_loops() -> void:
 
 
 func _set_loop(id: StringName, wanted: bool) -> void:
+	if wanted and _field_player(false) != null:
+		return
 	var cue: SfxCue = _cues.get(id) as SfxCue
 	if cue == null or cue.streams.is_empty() or _inert:
 		return

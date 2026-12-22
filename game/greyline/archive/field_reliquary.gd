@@ -199,7 +199,7 @@ func _on_core_engaged() -> void:
 	extract_paused = false
 	route_index = _route.size() - 1
 	brake.set_enabled(false)
-	_play_event("res://audio/sfx/world/door_locked_02.wav", core.global_position)
+	_play_event("res://audio/field_takes/latch.wav", core.global_position)
 	_fire(&"extract", func() -> void:
 		_wave(&"pit", {&"xeno": 2}, [0, 1])
 		_wave(&"feed", {&"spitter": 1}, [3], 1.7)
@@ -221,7 +221,7 @@ func _on_core_taken() -> void:
 	_stage_t = 0.0
 	last_ramp.move_to_open(ramp_seconds)
 	ramp_link.enabled = false
-	_play_event("res://audio/sfx/world/door_close_02.wav", core.global_position)
+	_play_event("res://audio/field_takes/clank.wav", core.global_position)
 	_save_checkpoint(&"core", "Checkpoints/CP_core")
 	_power_wave()
 	_set_phase(&"escape")
@@ -235,7 +235,7 @@ func _power_wave() -> void:
 			_wave(&"feed", {&"xeno": 2}, [1, 0], 8.0)
 		else:
 			side_door.move_to_open(door_seconds)
-			_play_event("res://audio/sfx/world/door_open_02.wav", side_door.global_position)
+			_play_event("res://audio/field_takes/latch.wav", side_door.global_position)
 			_wave(&"side", {&"xeno": 2, &"bloater": 1}, [0, 1, 2])
 			_wave(&"feed", {&"xeno": 1, &"spitter": 1}, [2, 3], 3.4)
 			_wave(&"feed", {&"xeno": 2}, [1, 0], 5.8)

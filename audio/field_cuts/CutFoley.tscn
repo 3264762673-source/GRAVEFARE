@@ -1,12 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://audio/field_cuts/cut_foley.gd" id="1_director"]
-[ext_resource type="AudioStream" path="res://audio/field_cuts/bearing.wav" id="2_bearing"]
-[ext_resource type="AudioStream" path="res://audio/field_cuts/clasp.wav" id="3_clasp"]
-[ext_resource type="AudioStream" path="res://audio/field_cuts/arc.wav" id="4_arc"]
-[ext_resource type="AudioStream" path="res://audio/field_cuts/drum.wav" id="5_drum"]
-[ext_resource type="AudioStream" path="res://audio/field_cuts/relay.wav" id="6_relay"]
-[ext_resource type="AudioStream" path="res://audio/field_cuts/vent.wav" id="7_vent"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/stone.wav" id="2_bearing"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="3_clasp"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/swing.wav" id="4_arc"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/wood.wav" id="5_drum"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/key.wav" id="6_relay"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/fabric.wav" id="7_vent"]
 
 [node name="CutFoley" type="AudioStreamPlayer"]
 stream = ExtResource("2_bearing")

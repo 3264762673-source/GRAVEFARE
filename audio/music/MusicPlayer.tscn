@@ -1,4 +1,4 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=35 format=3]
 
 [ext_resource type="Script" path="res://audio/music/music_player.gd" id="1_player"]
 [ext_resource type="Script" path="res://audio/music/music_track.gd" id="2_track"]
@@ -16,6 +16,14 @@
 [ext_resource type="AudioStream" path="res://audio/v2/music/v2_combat.ogg" id="14_v2c"]
 [ext_resource type="AudioStream" path="res://audio/v2/music/v2_menu.ogg" id="15_v2menu"]
 [ext_resource type="AudioStream" path="res://audio/v2/music/v2_witch_boss.ogg" id="16_v2boss"]
+
+[ext_resource type="AudioStream" path="res://audio/music/belfry_235332.ogg" id="belfry_score"]
+
+[sub_resource type="Resource" id="Track_belfry"]
+script = ExtResource("2_track")
+id = &"belfry_235332"
+stream = ExtResource("belfry_score")
+bpm = 0.0
 
 [sub_resource type="Resource" id="Track_c1_explore"]
 script = ExtResource("2_track")
@@ -200,6 +208,7 @@ volume_db = -1.0
 
 [node name="MusicPlayer" type="Node"]
 script = ExtResource("1_player")
+belfry_combat = SubResource("Track_belfry")
 chapters = Array[ExtResource("3_set")]([SubResource("Set_c1"), SubResource("Set_c2"), SubResource("Set_c3"), SubResource("Set_c4")])
 menu_track = SubResource("Track_menu")
 victory_track = SubResource("Track_victory")

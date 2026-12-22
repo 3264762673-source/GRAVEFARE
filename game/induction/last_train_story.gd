@@ -88,22 +88,22 @@ var sequences: Dictionary[int, Array] = {
 		Beat.new("promise", 4.2, &"radio", &"seven", &"reply", "Seven here. I'm alive. I'm heading to the station.", preload("res://audio/rail_english/prologue/promise.wav")),
 	],
 	1: [
-		Beat.new("howmany", 2.8, &"radio", &"driver", &"radio", "Seven, how many of you are left?", null),
-		Beat.new("alone", 2.0, &"radio", &"seven", &"reply", "Just me.", null),
+		Beat.new("howmany", 3.5, &"radio", &"driver", &"radio", "Seven, how many of you are left?", preload("res://audio/rail_english/howmany.wav")),
+		Beat.new("alone", 2.2, &"radio", &"seven", &"reply", "Just me.", preload("res://audio/rail_english/alone.wav")),
 	],
 	5: [
-		Beat.new("winch", 3.3, &"radio", &"seven", &"reply", "Nat, when you hear that bell, go.", null),
+		Beat.new("winch", 3.9, &"radio", &"seven", &"reply", "Nat, when you hear that bell, go.", preload("res://audio/rail_english/winch.wav")),
 	],
 	7: [
-		Beat.new("arrival", 2.7, &"radio", &"driver", &"radio", "I see you, Seven! Hit the relay under the bell.", null),
+		Beat.new("arrival", 3.3, &"radio", &"driver", &"radio", "I see you, Seven! Hit the relay under the bell.", preload("res://audio/rail_english/arrival.wav")),
 	],
 	9: [
-		Beat.new("rear", 3.3, &"radio", &"seven", &"reply", "I'll hold the south bank. Don't wait for me.", preload("res://audio/rail_english/rear.wav")),
+		Beat.new("rear", 3.8, &"radio", &"seven", &"reply", "I'll hold the south bank. Don't wait for me.", preload("res://audio/rail_english/rear.wav")),
 	],
 	12: [
-		Beat.new("count", 5.1, &"train", &"driver", &"distant", "Seven, we're out of the tunnel. All forty-seven safe.", preload("res://audio/rail_english/count.wav")),
+		Beat.new("count", 5.5, &"train", &"driver", &"distant", "Seven, we're out of the tunnel. All forty-seven safe.", preload("res://audio/rail_english/count.wav")),
 		Beat.new("correction", 4.3, &"radio", &"child", &"radio", "Forty-eight! You forgot to count Seven.", preload("res://audio/rail_english/correction.wav")),
-		Beat.new("terminus", 2.6, &"original", &"seven", &"reply", "Where's the next stop?", null),
+		Beat.new("terminus", 2.9, &"original", &"seven", &"reply", "Where's the next stop?", preload("res://audio/rail_english/terminus.wav")),
 	],
 	20: [
 		Beat.new("dark", 3.6, &"radio", &"driver", &"distant", "Mercer Works. That furnace is about to blow.", null),

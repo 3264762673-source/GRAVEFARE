@@ -159,15 +159,15 @@ func _survey_take(label: StringName, point: Vector3, count: int, damage_order: i
 	if damage_order == 2:
 		_hurt(_left, 24.0)
 	u.check(_survey_pulses == 1 and _survey_found == count, "resolved targets " + label)
-	u.check(_survey_vault == 1 and _survey_fragments == 1, "one layered pulse " + label)
+	u.check(_survey_vault == 0 and _survey_fragments == 0, "no blast on scan " + label)
 	u.check(player.health == hp, "no health loss " + label)
 	u.check(player.armor == (initial_armour if damage_order == 0 else 0.0), "armour " + label)
 	var reply: AudioStreamPlayer3D = _sound.answer
 	var expected: bool = not silent and label != &"nodetail"
 	u.check(reply.playing == expected, "reply eligibility " + label)
 	if expected:
-		var sample: String = "answer" if count > 0 else "unanswered"
-		var asset: String = "res://audio/seven_impact/" + sample + ".wav"
+		var sample: String = "latch" if count > 0 else "key"
+		var asset: String = "res://audio/field_takes/" + sample + ".wav"
 		u.check(
 				reply.stream.resource_path == asset,
 				"choose the cue from the actual count " + label
@@ -192,9 +192,9 @@ func _survey_take(label: StringName, point: Vector3, count: int, damage_order: i
 	var peak: float = 0.0
 	for frame: Vector2 in frames:
 		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
-	# This capture is upstream of the Master fader. When Master is muted
-	# only the ordinary pulse may remain here, exactly as in nodetail.
-	u.check(peak == 0.0 if sfx_muted else (peak > 0.01 and peak < 1.0), "level " + label)
+	# Without a receiver click or a concurrent hit, the pulse is silent.
+	var quiet := sfx_muted or (not expected and damage_order == 0)
+	u.check(peak < 0.001 if quiet else (peak > 0.01 and peak < 1.0), "level " + label)
 	take["frames"] = n
 	take["peak"] = peak
 	_survey_records[label] = take

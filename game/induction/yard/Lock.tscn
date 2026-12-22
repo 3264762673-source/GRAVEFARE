@@ -4,7 +4,7 @@
 [ext_resource type="ArrayMesh" path="res://game/induction/yard/Lock.res" id="2_metal"]
 [ext_resource type="Shader" path="res://game/induction/yard/yard.gdshader" id="3_move"]
 [ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="4_iron"]
-[ext_resource type="AudioStream" path="res://audio/field_cuts/drum.wav" id="5_sound"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="5_sound"]
 
 [sub_resource type="ShaderMaterial" id="Finish"]
 resource_local_to_scene = true

@@ -8,13 +8,11 @@ const KEY := Color("07101b")
 const STEP := 13.0
 @export var cinematic: bool = false
 @onready var _hud: Control = $".."
-@onready var _notice: Control = null if cinematic else _hud.get_node(^"../Hud").notice_card
 @onready var _glass: Control = $Canopy
 var _pitch := 0.0
 var _bearing := 0
 var _charge := 1.0
 var _sight := 0.0
-var _dark := false
 var _activity := -1.0
 var _view := Vector2.ZERO
 var _inset := Vector4.ZERO
@@ -50,15 +48,13 @@ func sample(player: FpsPlayer, touch: bool, safe: Vector4) -> void:
 	var bearing := posmod(roundi(-rad_to_deg(player.global_rotation.y)), 360)
 	var charge := snappedf(1.0 - player.dodge_cooldown_fraction(), 0.02)
 	var lens := snappedf(player.camera.aim_amount(), 0.04)
-	var dark := _notice.is_visible_in_tree()
 	if (_pitch == pitch and _bearing == bearing and _charge == charge and _sight == lens
-			and _dark == dark and _compact == touch and _view == size and safe == _inset):
+			and _compact == touch and _view == size and safe == _inset):
 		return
 	_pitch = pitch
 	_bearing = bearing
 	_charge = charge
 	_sight = lens
-	_dark = dark
 	_compact = touch
 	_view = size
 	_inset = safe
@@ -91,16 +87,18 @@ func _draw() -> void:
 		var zero := PackedVector2Array([origin - Vector2(0, 4.5), origin + Vector2(8 * dir, 0), origin + Vector2(0, 4.5)])
 		draw_colored_polygon(zero, Color(Ink.LIGHT, 0.88))
 		draw_line(origin + Vector2(11 * dir, 0), origin + Vector2(31 * dir, 0), Color(COLD, 0.73), 2.0, true)
-	if not _dark and size.x > 980.0:
+	if size.x > 980.0:
 		_heading()
 	if not cinematic:
 		_boost()
 
 
 func _heading() -> void:
-	var at := Vector2(maxf(178.0, _inset.x + 127.0), _inset.y + 64.0)
-	if not cinematic and at.x + 104.0 > _hud._objective_zone.position.x - 18.0:
-		return
+	var at := Vector2(roundf(size.x * 0.5), _inset.y + 41.0)
+	var cursor := at + Vector2(0, -16)
+	draw_colored_polygon(PackedVector2Array([cursor, cursor + Vector2(-5, -6),
+			cursor + Vector2(5, -6)]), Ink.AMBER)
+	draw_line(at + Vector2(-23, 15), at + Vector2(23, 15), Color(Ink.ICE, 0.76), 1.5)
 	# No invented status strings. The scale is the actual world heading.
 	for i in range(-6, 7):
 		var tick := floori(_bearing / 5.0) + i
@@ -112,7 +110,7 @@ func _heading() -> void:
 		draw_line(base, base + direction, Color(COLD, 0.70), 1.8, true)
 	for direction in [-1.0, 1.0]:
 		draw_line(at + Vector2(direction * 35.0, 4), at + Vector2(direction * 99.0, 9), Color(COLD, 0.51), 1.4, true)
-	Ink.caption(self, Ink.FIGURES, "%03d°" % _bearing, at, 20, Color(Ink.LIGHT, 0.91), 3)
+	Ink.caption(self, Ink.FIGURES, "%03d°" % _bearing, at, 22, Ink.LIGHT, 4)
 
 
 func _boost() -> void:

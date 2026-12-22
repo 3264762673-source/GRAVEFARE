@@ -1,5 +1,5 @@
 extends Node
-## One crack bus voice, two transient pairs and one gated breath. Playback
+## One crack bus voice and two transient pairs. Playback
 ## uses settled player state and a source near the corresponding ear.
 
 const RELAY_RECOVERY_DB_PER_SECOND: float = 75.0  # 6 dB over 80 ms.
@@ -10,6 +10,7 @@ const RELAY_RECOVERY_DB_PER_SECOND: float = 75.0  # 6 dB over 80 ms.
 @export var unanswered: AudioStream
 
 var breaks: int
+## Cue opportunities only. No breath or reserve recording is assigned.
 var breaths: int
 var warnings: int
 # Count real contacts even when the corresponding onset is already playing.
@@ -139,7 +140,7 @@ func _impact(_amount: float, source: Vector3, _id: StringName) -> void:
 		bodies.play(position, source, -9.0 if _priority_left > 0.0 else -3.0, contact_window)
 		if _air_left <= 0.0 and wearer.health > 0.0:
 			breaths += 1
-			breath.play()
+			# No fabricated low-health breath.
 			_air_left = 0.51
 	set_physics_process(true)
 
@@ -150,7 +151,7 @@ func _health(hp: float, capacity: float) -> void:
 	var low: bool = hp > 0.0 and hp <= 0.30 * capacity
 	if low and not _low and not _muted and settings.impact_detail:
 		warnings += 1
-		reserve.play()
+		# Keep the visual warning only.
 	elif not low:
 		reserve.stop()
 	_low = low

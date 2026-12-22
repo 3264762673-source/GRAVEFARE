@@ -245,7 +245,7 @@ func _on_kill(enemy: Node3D, info: HitInfo) -> void:
 	if now < _next_armour:
 		return
 	_next_armour = now + roundi(armour_interval * 1000.0)
-	_armour.play()
+	# The armour award remains visual. No second sound on a melee kill.
 	accent.emit(&"armour", 1.0, Vector3.ZERO)
 	set_process(true)
 

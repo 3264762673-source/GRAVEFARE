@@ -40,7 +40,20 @@ func _play() -> void:
 	u.check(film._battle._casts.size() == 82 and film._battle._guards.size() == 14, "full squad and swarm")
 	u.check(film._battle.get_node("Ward").visible and lens.global_position.y > film._battle.global_position.y+4.0, "wide shot shows Seven")
 	u.check(lens.environment == film._battle.night, "night lighting isolated on film camera")
+	var run_start: Vector3 = film._battle.get_node("Ward").position
 	film._sample_timeline(4.28, false)
+	var moving: Vector3 = film._battle.get_node("Ward").position
+	u.check(run_start.z - moving.z > 6., "Seven closes distance while firing")
+	u.check(film._battle.route(7.54).x - film._battle.route(10.02).x > 3., "helmet crosses firing lanes")
+	u.check(film._battle.route(film._battle.HIT).is_zero_approx(), "strike mark preserved")
+	var director: Node = game.get_node("AudioDirector")
+	for key: StringName in director.field_takes:
+		var takes: Array = director.field_takes[key]
+		u.check(not takes.is_empty(), "field samples " + key)
+		for stream: AudioStream in takes:
+			u.check(stream.resource_path.begins_with("res://audio/field_takes/"), "catalog sample " + key)
+	for key: StringName in [&"kill_confirm", &"kill_glitch", &"streak_10", &"blast_big"]:
+		u.check(not director.field_takes.has(key) and director.play_cue(key) == null, "silent " + key)
 	u.check(film._battle.get_node("Ward").visible and lens.fov == 61.0, "over shoulder")
 	film._sample_timeline(5.54, false)
 	u.check(not film._battle.get_node("Ward").visible and lens.fov == 72.0, "helmet cut")
@@ -81,6 +94,10 @@ func _play() -> void:
 	film._sample_timeline(15.15,false)
 	u.check(cockpit.visible and cockpit.get_node("Hull")._alarm, "visor restarts in critical state")
 	u.check(beach.FAILURES.size() == 6 and beach.FAILURES[5] < 29.4, "all six calls before report")
+	var layers: MusicPlayer = game.get_node("AudioDirector/MusicSlot/MusicPlayer")
+	u.check(layers.combat_track_id() == &"belfry_235332", "dedicated first chapter battle song")
+	var song := layers.get_node("Combat").stream as AudioStreamOggVorbis
+	u.check(song != null and song.loop and absf(song.get_length()-178.1)<.05, "battle loop excludes silent padding")
 	var opening: AudioStreamPlayer = game.level.get_node("FieldScore")
 	u.check(absf(opening.stream.get_length()-film._duration)<.015, "opening score follows the longer wait")
 	var sequence: Array = film._story.sequences[0]
@@ -133,6 +150,7 @@ func _play() -> void:
 	u.check(credit.text==incoming and line.text==greeting, "seek restores unknown caller")
 	film._finish()
 	u.check(not sea.playing and not calls.playing and not comms.playing, "stop on exit")
+	_check_belfry_radio(film, u)
 	game.open_main_menu()
 	await u.frames(3)
 	u.finish("SOUTH_BANK_RESULT")
@@ -191,3 +209,20 @@ func _preview(film: Node, u: RefCounted) -> void:
 			await process_frame
 		u.check(FileAccess.file_exists(dest),"preview output")
 	skip.show()
+
+func _check_belfry_radio(film: Node, u: RefCounted) -> void:
+	var channel: Node = film.transmission
+	var voice: AudioStreamPlayer = film.get_node("Dialogue")
+	for key: String in ["field.winch", "field.signal_lost"]:
+		channel.message(key, 2.8)
+		for frame in 4:
+			channel.tick(0.05, true, 0.0)
+		u.check(not voice.playing, key + " switch before voice")
+		for frame in 4:
+			channel.tick(0.05, true, 0.0)
+		u.check(voice.playing and voice.stream.resource_path.ends_with("/" + key + ".wav"), key + " prompt")
+		u.check(channel._duration > voice.stream.get_length() + .48, key + " full tail")
+		channel.tick(.05, false, 0.0)
+		u.check(voice.stream_paused, key + " pause")
+		channel.clear_call()
+		u.check(not voice.playing and not voice.stream_paused, key + " cancel")

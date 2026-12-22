@@ -1,4 +1,4 @@
-[gd_scene load_steps=21 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://audio/audio_director.gd" id="1_dir"]
 [ext_resource type="Resource" path="res://audio/sfx/SfxLibrary.tres" id="2_lib"]
@@ -6,30 +6,62 @@
 [ext_resource type="PackedScene" path="res://audio/ambience/AmbiencePlayer.tscn" id="4_ambience"]
 [ext_resource type="PackedScene" path="res://audio/enemies/EnemyVoices.tscn" id="5_enemy_voices"]
 [ext_resource type="PackedScene" path="res://audio/voice/VoicePlayer.tscn" id="6_voice"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/hammer_01.wav" id="7_hammer_01"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/hammer_02.wav" id="8_hammer_02"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/hammer_03.wav" id="9_hammer_03"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/mill_01.wav" id="10_mill_01"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/mill_02.wav" id="11_mill_02"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/mill_03.wav" id="12_mill_03"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/spire_01.wav" id="13_spire_01"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/spire_02.wav" id="14_spire_02"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/spire_03.wav" id="15_spire_03"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/vault_01.wav" id="16_vault_01"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/vault_02.wav" id="17_vault_02"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/cascade_01.wav" id="18_cascade_01"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/cascade_02.wav" id="19_cascade_02"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/cascade_03.wav" id="20_cascade_03"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/body0.wav" id="field_body0"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/body1.wav" id="field_body1"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/bolt.wav" id="field_bolt"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/dry.wav" id="field_dry"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/fabric.wav" id="field_fabric"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/ground.wav" id="field_ground"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/heavy.wav" id="field_heavy"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="field_latch"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/mag.wav" id="field_mag"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/pistol.wav" id="field_pistol"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/rifle0.wav" id="field_rifle0"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/rifle1.wav" id="field_rifle1"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/rifle2.wav" id="field_rifle2"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/seat.wav" id="field_seat"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel0.wav" id="field_steel0"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel1.wav" id="field_steel1"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel2.wav" id="field_steel2"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/step0.wav" id="field_step0"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/step1.wav" id="field_step1"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/step2.wav" id="field_step2"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/swing.wav" id="field_swing"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/wood.wav" id="field_wood"]
 
 [node name="AudioDirector" type="Node"]
 script = ExtResource("1_dir")
 library = ExtResource("2_lib")
 field_takes = Dictionary[StringName, Array]({
-&"dbs_shot": [ExtResource("7_hammer_01"), ExtResource("8_hammer_02"), ExtResource("9_hammer_03")],
-&"chaingun_shot": [ExtResource("10_mill_01"), ExtResource("11_mill_02"), ExtResource("12_mill_03")],
-&"rail_shot": [ExtResource("13_spire_01"), ExtResource("14_spire_02"), ExtResource("15_spire_03")],
-&"explosion": [ExtResource("16_vault_01"), ExtResource("17_vault_02")],
-&"blast_big": [ExtResource("18_cascade_01"), ExtResource("19_cascade_02"), ExtResource("20_cascade_03")]
+&"dbs_shot": [ExtResource("field_rifle0"), ExtResource("field_rifle1"), ExtResource("field_rifle2")],
+&"chaingun_shot": [ExtResource("field_rifle1"), ExtResource("field_rifle2"), ExtResource("field_rifle0")],
+&"rail_shot": [ExtResource("field_heavy")],
+&"ak_shot": [ExtResource("field_rifle0"), ExtResource("field_rifle1")],
+&"glock_shot": [ExtResource("field_pistol")],
+&"mp133_shot": [ExtResource("field_heavy")],
+&"revolver_shot": [ExtResource("field_pistol")],
+&"ak_bolt": [ExtResource("field_bolt")],
+&"ak_mag_out": [ExtResource("field_mag")],
+&"ak_mag_in": [ExtResource("field_seat")],
+&"dry_fire": [ExtResource("field_dry")],
+&"weapon_switch": [ExtResource("field_fabric")],
+&"axe_swing": [ExtResource("field_swing")],
+&"laseraxe_swing": [ExtResource("field_swing")],
+&"kick_swing": [ExtResource("field_swing")],
+&"kick_hit": [ExtResource("field_body1")],
+&"melee_crack": [ExtResource("field_wood")],
+&"hit_flesh_light": [ExtResource("field_body0"), ExtResource("field_body1")],
+&"hit_flesh_heavy": [ExtResource("field_body1"), ExtResource("field_body0")],
+&"axe_hit": [ExtResource("field_body0")],
+&"laseraxe_hit": [ExtResource("field_body1")],
+&"door_locked": [ExtResource("field_latch")],
+&"door_open": [ExtResource("field_latch")],
+&"door_close": [ExtResource("field_latch")],
+&"footstep_floor": [ExtResource("field_step0"), ExtResource("field_step1"), ExtResource("field_step2")],
+&"footstep_metal": [ExtResource("field_steel0"), ExtResource("field_steel1"), ExtResource("field_steel2")],
+&"land": [ExtResource("field_ground")],
+&"pickup_ammo": [ExtResource("field_mag")],
+&"weapon_get": [ExtResource("field_seat")]
 })
 
 [node name="MusicSlot" type="Node" parent="."]

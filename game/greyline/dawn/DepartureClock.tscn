@@ -3,9 +3,9 @@
 [ext_resource type="Script" path="res://game/greyline/dawn/departure_clock.gd" id="code"]
 [ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron"]
 [ext_resource type="Script" path="res://game/greyline/dawn/repeat.gd" id="repeat"]
-[ext_resource type="AudioStream" path="res://audio/field_sfx/lift.wav" id="fx_lift"]
-[ext_resource type="AudioStream" path="res://audio/field_sfx/copper.wav" id="fx_copper"]
-[ext_resource type="AudioStream" path="res://audio/field_sfx/ratchet.wav" id="fx_ratchet"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/stone.wav" id="fx_lift"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel1.wav" id="fx_copper"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/bolt.wav" id="fx_ratchet"]
 
 [sub_resource type="StandardMaterial3D" id="Coal"]
 albedo_color = Color(0.118, 0.16, 0.212, 1)

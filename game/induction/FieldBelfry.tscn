@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="bridge_latch"]
 [ext_resource type="Resource" path="res://game/greyline/through/BelfryTheme.tres" id="greyline_theme"]
 [ext_resource type="PackedScene" path="res://game/d54/m1_belfry/D54Belfry.tscn" id="1_map"]
 [ext_resource type="PackedScene" path="res://game/v2/foundry/FoundryPrewarm.tscn" id="20_proof"]
@@ -597,6 +598,9 @@ mesh = ExtResource("HoistLens")
 omni_range = 1.38
 omni_attenuation = 0.58
 
+[node name="Clunk" parent="Belfry/BridgeLever" index="8"]
+stream = ExtResource("bridge_latch")
+
 [node name="Bell" parent="Belfry" index="6"]
 position = Vector3(30, 8.52, 8)
 swing_period = 3.25
@@ -705,6 +709,7 @@ scale = Vector3(2.45, 2.45, 2.45)
 position = Vector3(0, -4.01, 1.2)
 
 [node name="Toll" parent="Belfry/Bell" index="2"]
+stream = null
 volume_db = -5.0
 
 [node name="LoadStager" parent="." index="13"]

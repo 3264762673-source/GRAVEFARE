@@ -14,6 +14,7 @@ REQUIRED = (
     "game/v2/menu/fare_plate.gd",
     "audio/last_train/knock.wav",
     "audio/last_train/seven_wake.wav",
+    "audio/music/belfry_235332.ogg",
     "audio/last_train/shore_pack.ogg",
     "audio/last_train/shore_comms.ogg",
     "game/induction/RelayHeads.res",
@@ -137,6 +138,7 @@ After the mission, drag Seven to turn the armour or tap for a close look."""
 REQUIRED += tuple(
     f"audio/rail_english/{key}.wav"
     for key in (
+        "howmany", "alone", "field.winch", "field.signal_lost",
         "call", "flood", "promise", "route", "asking", "rising", "winch", "arrival",
         "passenger", "window", "listen", "escape", "rear", "count", "correction",
         "terminus", "dark", "heat", "two", "asks", "vent", "down", "steel", "above",

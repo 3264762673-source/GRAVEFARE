@@ -22,7 +22,7 @@ func cue(kind: StringName) -> void:
 	# continue underneath a reply, even across a line with no new cue.
 	_players[&"knock"].stop()
 	_players[&"fare"].stop()
-	if _players.has(kind):
+	if kind in [&"radio",&"reply",&"knock",&"gate"]:
 		_players[kind].play()
 
 

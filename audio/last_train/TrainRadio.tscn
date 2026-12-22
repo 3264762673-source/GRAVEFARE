@@ -1,13 +1,13 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://audio/last_train/train_radio.gd" id="1_director"]
-[ext_resource type="AudioStream" path="res://audio/last_train/radio.wav" id="2_radio"]
-[ext_resource type="AudioStream" path="res://audio/last_train/reply.wav" id="3_reply"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/key.wav" id="2_radio"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/dry.wav" id="3_reply"]
 [ext_resource type="AudioStream" path="res://audio/last_train/flood.wav" id="4_flood"]
-[ext_resource type="AudioStream" path="res://audio/last_train/gate.wav" id="5_gate"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="5_gate"]
 [ext_resource type="AudioStream" path="res://audio/last_train/train.wav" id="6_train"]
 [ext_resource type="AudioStream" path="res://audio/last_train/distant.wav" id="7_distant"]
-[ext_resource type="AudioStream" path="res://audio/last_train/knock.wav" id="8_knock"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/reply.wav" id="8_knock"]
 [ext_resource type="AudioStream" path="res://audio/last_train/fare.wav" id="9_fare"]
 
 [node name="TrainRadio" type="Node"]

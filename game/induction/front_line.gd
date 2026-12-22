@@ -55,15 +55,85 @@ var _cinders: Array[MeshInstance3D] = []
 var _hands: Array = []
 
 
+# The first ten metres are a running approach. The remaining strides cut
+# laterally behind the squad, returning to the blade mark at contact.
+const CADENCE := 0.31
+const FIRST_STEP := 0.14
+
+
+func route(t: float) -> Vector3:
+	if t < HELMET:
+		var lane := -3.72-.53*sin(t*1.07)
+		return Vector3(lerpf(lane,-1.55,smoothstep(3.1,HELMET,t)),0.,.72+(HELMET-t)*2.13)
+	var x := -1.55
+	x += 3.18*smoothstep(HELMET,7.54,t)-3.06*smoothstep(7.54,10.02,t)
+	var z := .72-1.37*sin((t-HELMET)*1.29)
+	return Vector3(x,0,z)*(1.-smoothstep(10.02,HIT-.08,t))
+
+
+func stride(t: float) -> float:
+	return PI*(t-FIRST_STEP)/CADENCE
+
+
+func helmet_travel(t: float, strength: float) -> Vector3:
+	var phase := stride(t)
+	var motion := strength*(1.-smoothstep(10.92,HIT,t))
+	return route(t)+motion*Vector3(.048*cos(phase),-.043*sin(2.*phase)-.08,.024*sin(phase))
+
+
 func crane(t: float) -> Transform3D:
 	var u := t / 3.12
 	var eye := Vector3(11.0-12.8*u,7.8-3.45*u,-26.5+10.4*u)
 	var aim := Vector3(0.0,1.49,-2.3)
 	if t >= 3.12:
 		u = (t-3.12)/(HELMET-3.12)
-		eye = Vector3(-1.32+0.47*u,2.24-0.27*u,2.38-1.17*u)
-		aim = Vector3(-2.71,1.31,-4.9)
+		var close := smoothstep(.18,1.,u)
+		eye = route(t-.10)+Vector3(-1.66+.84*close,1.51+.52*close,3.55-2.53*close)
+		eye.y += .028*sin(stride(t)*2.)
+		aim = route(t)+Vector3(-.08-.28*close,1.05+.39*close,-1.27)
 	return Transform3D(Basis.looking_at(aim-eye,Vector3.UP),eye)
+
+
+# Sample the marine's own skeleton, then lock each planted ankle to a beach
+# coordinate. The airborne boot folds behind before passing the planted one.
+func _run_pose(t: float, target: Vector3, kick: float) -> float:
+	_stance.seek(fposmod(t*.71,_stance.current_animation_length),true)
+	var origin := route(t)
+	var heading := (route(t+.04)-route(t-.04)).normalized()
+	var phase := stride(t)
+	var yaw := atan2(-heading.x,-heading.z)
+	var aim := atan2(origin.x-target.x,origin.z-target.z)
+	_ward.position = origin
+	_ward.rotation = Vector3(0.,yaw,0.)
+	var hips := _rig.find_bone(&"Hips")
+	var to_rig := _rig.global_transform.affine_inverse()*global_transform
+	var dip := .067*sin(2.*phase)+.11*sin(PI*smoothstep(3.35,4.38,t))
+	var center := origin+_ward.basis*Vector3(.048*cos(phase),1.11-dip,.025)
+	var correction := to_rig*center-_rig.get_bone_global_pose(hips).origin
+	_rig.set_bone_pose_position(hips,_rig.get_bone_pose_position(hips)+correction)
+	_rig.set_bone_pose_rotation(hips,(_rig.get_bone_rest(hips).basis.get_rotation_quaternion()*Quaternion(Vector3.UP,.12*cos(phase))).normalized())
+	for side in 2:
+		var leg: RefCounted = _hands[side+3]
+		var cycle := fposmod((t-FIRST_STEP)/CADENCE-side,2.)
+		var plant := t-cycle*CADENCE
+		var swing := clampf((cycle-.71)/1.29,0.,1.)
+		var reach := plant+.35*CADENCE+2.*CADENCE*smoothstep(0.,1.,swing)
+		var axis := (route(reach+.01)-route(reach-.01)).normalized()
+		var across := axis.cross(Vector3.UP)
+		var sole := route(reach)+across*(.17 if side==0 else -.17)
+		var lift := sin(PI*swing)
+		sole += Vector3.UP*(.241+.32*lift)-axis*.17*lift
+		var bend := to_rig.basis*(axis+across*(.09 if side==0 else -.09))
+		leg.solve(_rig,to_rig*sole,bend.normalized()*100.,1.)
+		var ankle: int = leg.end
+		var foot := _rig.get_bone_global_rest(ankle).basis.orthonormalized()
+		var parent := _rig.get_bone_global_pose(leg.hinge).basis.orthonormalized()
+		var pitch := -.76*lift*(1.-swing)
+		_rig.set_bone_pose_rotation(ankle,(parent.inverse()*Basis(Vector3.RIGHT,pitch)*foot).get_rotation_quaternion())
+	var twist := wrapf(aim-yaw,-PI,PI)
+	_turn_bone(_rig,&"Spine",Vector3(.19-.07*kick,twist*.63,.074*sin(phase)))
+	_turn_bone(_rig,&"Head",Vector3(-.13,twist*.32,0.))
+	return dip
 
 
 # One shared finish per species. Keep the imported rig and gameplay skins untouched.
@@ -444,16 +514,17 @@ func _weapon(t: float, camera: Transform3D, age: float, target: Vector3, punch: 
 	var lift := smoothstep(56.8,58.75,t)*(1.0-smoothstep(58.81,59.64,t))
 	gun.visible = drop < 1.0 or lift > 0.0
 	var at := camera * Vector3(0.18,-0.29-0.48*drop*(1.0-lift),-0.24+0.05*punch)
+	if t >= HELMET and t < HIT:
+		var phase := stride(t)
+		var weight := (1.-smoothstep(10.92,HIT,t))*(1.-.55*punch)
+		at += camera.basis*Vector3(.045*cos(phase),.029*sin(phase*2.-.6),.027*sin(phase))*weight
 	var aim := Basis.looking_at(target-at,Vector3.UP) if t < HIT else camera.basis
 	gun.transform = Transform3D(aim.rotated(camera.basis.x,punch*0.055),at)
 	_ward.visible = t < HELMET
 	if _ward.visible:
-		_stance.seek(fposmod(t*0.71,_stance.current_animation_length),true)
-		_ward.rotation.y = atan2(-target.x,-target.z)*0.76
-		_ward.rotation.x = -0.045+0.027*punch
-		_ward.position = Vector3.ZERO
-		var depth := _advance(_ward,_hands,6,t,punch)
-		at = _ward.transform * Vector3(-0.16,1.49+0.018*sin(t*4.)-depth,-0.79+0.08*punch)
+		var depth := _run_pose(t,target,punch)
+		var face := Basis.looking_at((target-_ward.position)*Vector3(1,0,1),Vector3.UP)
+		at = _ward.position+face*Vector3(-.12+.042*cos(stride(t)),1.43-depth,-.79+.08*punch)
 		aim = Basis.looking_at(target-at,Vector3.UP).rotated(_ward.basis.x,punch*0.063)
 		gun.transform = Transform3D(aim.scaled(Vector3.ONE*1.32),at)
 		_fit_stock(gun,_hands)

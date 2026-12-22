@@ -146,6 +146,11 @@ var _inert: bool = false
 var _connected: bool = false
 
 
+func _field_audio() -> bool:
+	var director := get_node_or_null("../..") as AudioDirector
+	return director != null and director._field_player(false) != null
+
+
 func _ready() -> void:
 	add_to_group(GROUP)
 	_rng.randomize()
@@ -192,6 +197,8 @@ static func kind_of(enemy: Object) -> StringName:
 
 ## Plays `family` of `kind` at the enemy (follows it while alive). Returns the voice or null.
 func play_for(enemy: Node3D, kind: StringName, family_id: StringName, urgent: bool = false) -> AudioStreamPlayer3D:
+	if _field_audio() and family_id != &"heavy_step":
+		return null
 	var family: AmbienceSound = (_families.get(kind, {}) as Dictionary).get(family_id) as AmbienceSound
 	if family == null or enemy == null or not is_instance_valid(enemy):
 		return null
@@ -230,7 +237,7 @@ func play_for(enemy: Node3D, kind: StringName, family_id: StringName, urgent: bo
 	# A new voice from the same enemy replaces its idle chatter.
 	_stop_enemy_idle(eid, player)
 	player.global_position = at
-	player.stream = family.pick(_rng)
+	player.stream = preload("res://audio/field_takes/ground.wav") if _field_audio() else family.pick(_rng)
 	player.volume_db = family.volume_db + master_volume_db
 	player.max_db = family.volume_db + master_volume_db + 1.0
 	player.pitch_scale = family.random_pitch(_rng)
@@ -243,6 +250,8 @@ func play_for(enemy: Node3D, kind: StringName, family_id: StringName, urgent: bo
 
 ## Looping flight buzz that follows `projectile` until it is freed or `max_time` passes.
 func start_bolt_loop(projectile: Node3D, max_time: float = 6.0) -> void:
+	if _field_audio():
+		return
 	if projectile == null or bolt_loop == null:
 		return
 	_add_bolt({"node": weakref(projectile), "pos": projectile.global_position, "vel": Vector3.ZERO, "left": max_time})

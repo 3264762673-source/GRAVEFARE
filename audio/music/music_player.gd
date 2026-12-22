@@ -38,6 +38,8 @@ const BOSS_IDLE_STATES: Array[StringName] = [&"idle", &"dead", &"dying"]
 
 ## Chapter sets, indexed by chapter number - 1 (chapter 1 = index 0).
 @export var chapters: Array[MusicSet]
+@export var belfry_combat: MusicTrack
+var _belfry := false
 @export var menu_track: MusicTrack
 @export var victory_track: MusicTrack
 @export var death_track: MusicTrack
@@ -386,6 +388,7 @@ func _disconnect_events() -> void:
 
 
 func _on_level_started(_level_id: StringName, chapter: int) -> void:
+	_belfry = _level_id == &"field_belfry" and belfry_combat != null
 	_engaged.clear()
 	_calm_left = -1.0
 	_overclock = false
@@ -564,11 +567,8 @@ func _refresh_combat_stream() -> void:
 
 
 func _combat_stream() -> AudioStream:
-	if _boss_active() and v2_boss_track != null:
-		return v2_boss_track.stream
-	if _set != null and _set.combat != null:
-		return _set.combat.stream
-	return null
+	var track := _track_for(Layer.COMBAT)
+	return track.stream if track != null else null
 
 
 func _chapter_set(chapter: int) -> MusicSet:
@@ -739,6 +739,14 @@ func _ensure_sync_pair(previous: int) -> void:
 		return
 	var explore_track: MusicTrack = _set.explore if _set != null else null
 	var combat_track: MusicTrack = _track_for(Layer.COMBAT)
+	# The standalone belfry song has no common grid with exploration.
+	# Keep its first bar for combat instead of running through the opening film.
+	if _belfry and combat_track == belfry_combat:
+		if not explore_on:
+			_start_voice(_explore, explore_track, 0.0)
+		if _layer == Layer.COMBAT and not combat_on:
+			_start_voice(_combat, combat_track, 0.0)
+		return
 	if explore_on and not combat_on and _boss_active():
 		# The boss loop has its own tempo: start it from the top instead of following.
 		_start_voice(_combat, combat_track, 0.0)
@@ -894,7 +902,9 @@ func _apply_duck(voice: AudioStreamPlayer) -> void:
 		voice.volume_db = -80.0
 	else:
 		var film: float = 0.0 if voice == _menu_voice or voice == _stinger else _film_gain_db
-		voice.volume_db = clampf(base_db + _duck_db + film, -80.0, 12.0)
+		# The supplied combat master already leaves space for gunfire.
+		var dip := 0.0 if _belfry and voice == _combat else _duck_db
+		voice.volume_db = clampf(base_db + dip + film, -80.0, 12.0)
 
 
 func _target_db(layer: int) -> float:
@@ -912,6 +922,8 @@ func _track_for(layer: int) -> MusicTrack:
 		Layer.COMBAT:
 			if _boss_active() and v2_boss_track != null:
 				return v2_boss_track
+			if _belfry:
+				return belfry_combat
 			return _set.combat if _set != null else null
 		Layer.OVERCLOCK:
 			return _set.overclock if _set != null else null

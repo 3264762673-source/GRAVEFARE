@@ -22,6 +22,10 @@ func _run() -> void:
 	await u.frames(4)
 	await u.screenshot("route")
 	var zone: Rect2 = game.v2_hud.get_node("ObjectiveZone").get_global_rect()
+	u.check(zone.size.x > zone.size.y * 3.0, "wide visor mission panel")
+	u.check(zone.position.x < pad.size.x * 0.2, "objective follows the left safe edge")
+	if pad.size.x > 980.0:
+		u.check(zone.end.x < pad.size.x * 0.5 - 104.0, "centre bearing stays clear")
 	u.check(_tab.get_global_rect() == zone, "objective is the existing hit area")
 	var caption: Label = game.v2_hud._objective_label
 	var ink: Rect2 = caption.get_global_rect().grow(caption.get_theme_constant("outline_size"))

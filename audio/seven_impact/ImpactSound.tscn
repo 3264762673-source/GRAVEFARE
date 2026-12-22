@@ -1,16 +1,14 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://audio/seven_impact/impact_sound.gd" id="1_driver"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/shell.wav" id="2_shell"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/body.wav" id="3_body"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/crack.wav" id="4_crack"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/air.wav" id="5_air"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/reserve.wav" id="6_reserve"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/send.wav" id="7_send"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/ring.wav" id="8_ring"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/slab.wav" id="9_slab"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/answer.wav" id="10_answer"]
-[ext_resource type="AudioStream" path="res://audio/seven_impact/unanswered.wav" id="11_empty"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel0.wav" id="2_shell"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/body1.wav" id="3_body"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/clank.wav" id="4_crack"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/swing.wav" id="7_send"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel1.wav" id="8_ring"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/ground.wav" id="9_slab"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="10_answer"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/key.wav" id="11_empty"]
 
 [node name="ImpactSound" type="Node"]
 script = ExtResource("1_driver")
@@ -61,12 +59,10 @@ max_distance = 6.0
 panning_strength = 1.15
 
 [node name="Breath" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("5_air")
 bus = &"Impacts"
 volume_db = -11.0
 
 [node name="Reserve" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("6_reserve")
 bus = &"Impacts"
 volume_db = -12.0
 
