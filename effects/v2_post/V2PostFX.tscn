@@ -41,6 +41,25 @@ noise = SubResource("FastNoiseLite_grain")
 
 [node name="V2PostFX" type="Node"]
 script = ExtResource("1_v2post")
+station_haze = Color(0.205, 0.318, 0.363, 1)
+station_density = 0.007
+station_white = 1.93
+station_contrast_reduction = 0.009
+station_saturation = 0.86
+foundry_haze = Color(0.197, 0.234, 0.258, 1)
+foundry_density = 0.008
+foundry_white = 1.72
+foundry_contrast_reduction = 0.013
+foundry_saturation = 0.88
+through_white = 1.82
+yard_scatter = 2.8
+yard_contrast_reduction = 0.007
+yard_saturation = 0.84
+registry_scatter = 3.6
+registry_contrast_reduction = 0.061
+registry_saturation = 0.88
+dawn_scatter = 0.43
+dawn_saturation = 0.88
 
 [node name="GradeLayer" type="CanvasLayer" parent="."]
 layer = -1

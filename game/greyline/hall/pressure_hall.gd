@@ -3,6 +3,7 @@ extends Node3D
 ## parked for this scene's lifetime. Its colliders, tags and navmesh stay live.
 
 @export var machine_path: NodePath = ^"../Machines"
+@export var air_path: NodePath = ^"../Suspension"
 @export var cladding: ShaderMaterial
 ## Depth of the ram shoe in the underside of the structural plate, in metres.
 @export_range(0.0, 0.03, 0.001) var shoe_seat: float = 0.014
@@ -23,6 +24,7 @@ var _retired: Array[MeshInstance3D] = []
 var _clock: float = 0.0
 var _fan: float = 0.0
 var _source_materials: Dictionary[MeshInstance3D, Material] = {}
+var _air: ShaderMaterial
 var _heat: float = -1.0
 var _cheap: bool = false
 var _room: Dictionary[MeshInstance3D, AABB] = {}
@@ -41,6 +43,10 @@ func _ready() -> void:
 	if _mission == null or _machines == null:
 		set_process(false)
 		return
+	# Resolve the actual per-instance material after child scenes are localized.
+	var air_mesh := get_node_or_null(air_path) as MeshInstance3D
+	if air_mesh != null:
+		_air = air_mesh.material_override as ShaderMaterial
 	_door = _machines.get_node("CoreDoor")
 	_deck = _machines.get_node("MaintDeck")
 	var plate: MeshInstance3D = _deck.get_node("Plate")
@@ -116,6 +122,8 @@ func _process(delta: float) -> void:
 		quench = smoothstep(0.0, _mission.core_cool_seconds, _mission._core_t)
 	if _heat != quench:
 		_heat = quench
+		if _air != null:
+			_air.set_shader_parameter(&"quench", quench)
 		_cast.set_shader_parameter(&"quench", quench)
 		_ram_alloy.set_shader_parameter(&"quench", quench)
 		if cladding != null:

@@ -1,0 +1,12 @@
+[gd_resource type="QuadMesh" format=3]
+
+[ext_resource type="Shader" path="res://assets/client/greyline/breakage/flue.gdshader" id="smoke"]
+[ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="swirl"]
+
+[sub_resource type="ShaderMaterial" id="drift"]
+shader = ExtResource("smoke")
+shader_parameter/drift = ExtResource("swirl")
+
+[resource]
+material = SubResource("drift")
+size = Vector2(24, 23)

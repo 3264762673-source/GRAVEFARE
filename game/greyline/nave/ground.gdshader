@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
+#include "res://assets/client/greyline/breakage/age.gdshaderinc"
 #include "res://game/greyline/paving/hemisphere.gdshaderinc"
 #include "res://game/greyline/nave/daybreak.gdshaderinc"
 
@@ -232,6 +233,22 @@ void fragment(){
 		}
 		sun *= 1.17 * max(n.y, 0.0);
 	}
+	vec2 mill_plane = plane == 1 ? vec2(abs(n.x)>abs(n.z)?p.z:p.x,p.y) : p.xz;
+	vec4 wear = weather_at(mill_plane);
+	if (plane == 1) {
+		base = mix(base, weeping_wall(base,wear,p.y), .82);
+	} else {
+		base = mix(base, eroded_paving(base,wear,wet,1.-ao), .86);
+		float broken = max(wear.z, smoothstep(.53,.91, wear.x)*.76);
+		rough = mix(rough, .93, broken);
+		reflected *= 1.-.68*broken;
+		reflect_glass *= 1.-.78*broken;
+	}
+	// Wind-packed ochre chalk settles at the tide line and on dry flags.
+	float dust = smoothstep(.56, .79, .67 * leach + .42 * speckle + .17 * grainy);
+	dust *= (1.0 - cloth) * (1.0 - wet) * (plane == 1 ? 1.0 - smoothstep(0.6, 2.8, p.y) : 0.74);
+	base = mix(base, vec3(.32,.195,.102), dust * .52);
+	rough = mix(rough, .94, dust);
 	NORMAL_MAP=detail;
 	ALBEDO=base*ao;
 	ROUGHNESS=rough;

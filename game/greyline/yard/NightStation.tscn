@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="mill_scale"]
 [ext_resource type="ArrayMesh" path="res://game/greyline/yard/FreightCity.tres" id="1_city"]
 [ext_resource type="ArrayMesh" path="res://game/greyline/yard/PowerArch.tres" id="2_arch"]
 [ext_resource type="ArrayMesh" path="res://game/greyline/yard/SortingOffice.tres" id="3_office"]
@@ -16,6 +17,7 @@
 
 [sub_resource type="ShaderMaterial" id="Patina"]
 shader = ExtResource("6_forge")
+shader_parameter/scale_map = ExtResource("mill_scale")
 shader_parameter/tooth = ExtResource("8_scuff")
 
 [sub_resource type="ShaderMaterial" id="LampAir"]

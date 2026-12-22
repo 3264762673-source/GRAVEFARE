@@ -1,6 +1,9 @@
 shader_type spatial;
 render_mode cull_back, depth_draw_opaque, diffuse_lambert, specular_schlick_ggx;
 
+#include "res://assets/client/greyline/breakage/age.gdshaderinc"
+#include "res://game/greyline/paving/scale.gdshaderinc"
+
 #include "res://game/greyline/hall/kiln_light.gdshaderinc"
 
 // UV2 contains short-range visibility baked against the assembled casting
@@ -76,6 +79,16 @@ void fragment(){
 	}
 	base*=mix(.76,1.,smoothstep(1.5,1.68,p.y));
 	base=mix(base,vec3(.76,.71,.62),salt*.71);
+
+	// Broken coatings catch on corners, streak below joints and leave
+	// press markings, glass, confirmation lamps and moving needles readable.
+	vec2 panel = abs(n.y) > .67 ? p.xz : vec2(abs(n.x) > abs(n.z) ? p.z : p.x, p.y);
+	vec4 coat = texture(scale_map, panel * vec2(.41, .25));
+	float burn = smoothstep(.41,.69,.46*coat.r+.33*coat.g+.21*coat.a);
+	float scab = code <= 2.0 ? burn : 0.0;
+	base = mix(base, vec3(.341,.153,.081)*(.46+.78*rough), scab*.68);
+	base *= 1.0 - .23*scab;
+	gloss *= 1.0 - .74*scab;
 
 	// Daylight strips on curved metal. Their projection follows the eye.
 	vec3 R = reflect(-v,n);
@@ -268,7 +281,8 @@ void fragment(){
 		}
 	}
 	ALBEDO=base*.41*ao;
-	METALLIC=.22*gloss;
-	ROUGHNESS=clamp(rough*.54+.21,.21,.92);
+	NORMAL = pitted(VERTEX, NORMAL, (rough + streak) * 0.0018);
+	METALLIC = 0.51 * gloss * (1.0 - 0.8 * patina);
+	ROUGHNESS=clamp(rough*.54+.19+patina*.23+scab*.17,.21,.92);
 	EMISSION=ambient*.76+sheen+air;
 }

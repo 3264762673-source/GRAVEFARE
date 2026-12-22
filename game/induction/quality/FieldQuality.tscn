@@ -8,7 +8,7 @@
 [node name="FieldQuality" type="Node"]
 script = ExtResource("1_budget")
 high_only = Array[NodePath]([NodePath("../Gallery/BalconyTrim")])
-medium_and_up = Array[NodePath]([NodePath("../Gallery/Threshold"), NodePath("../Gallery/Amber"), NodePath("../Sanctum/RelayWash"), NodePath("../GlassHall/Lightwell")])
+medium_and_up = Array[NodePath]([NodePath("../Gallery/Threshold"), NodePath("../Gallery/Amber"), NodePath("../Sanctum/RelayWash"), NodePath("../GlassHall/Lightwell"), NodePath("../Ruin/Scatter"), NodePath("../Spall"), NodePath("../Suspension")])
 scenery = Array[NodePath]([NodePath("../Generated/Lights"), NodePath("../V2Lights"), NodePath("../Belfry/M1Lights")])
 fade_ends = Dictionary[String, float]({"BalconyWash": 13.0, "Candle_*": 12.0, "ChapterGlow": 18.5, "PierWash_*": 16.0, "PitGlow_*": 12.0, "Window_*": 16.0})
 

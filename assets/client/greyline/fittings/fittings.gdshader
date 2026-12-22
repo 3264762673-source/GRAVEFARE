@@ -1,6 +1,8 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
+#include "res://game/greyline/paving/scale.gdshaderinc"
+
 // Baked iron profiles. UV.x chooses the casting finish, UV.y shades its
 // recesses. Keep grime stationary across joints at any viewing distance.
 uniform sampler2D tooth : filter_linear_mipmap, repeat_enable;
@@ -58,16 +60,19 @@ void vertex() {
 }
 
 void fragment() {
-	// The single iron sample supplies both roughness variation and the
+	// Iron samples at two scales supply roughness variation and the
 	// oxide mask. Rust has a much weaker blue channel than bare steel.
 	vec3 iron = texture(tooth, scuff).rgb;
 	float wear = clamp(iron.r * 2.12 + iron.g * 0.82 - 0.18, 0.0, 1.0);
 	float patina = smoothstep(0.033, 0.194, iron.r - iron.b);
+	float runoff = texture(tooth, scuff * vec2(2.14, 0.28)).r;
+	float rust = smoothstep(0.42, 0.72, patina * 0.46 + runoff + iron.r * 0.23);
+	NORMAL = pitted(VERTEX, NORMAL, 0.004 * iron.g - 0.002 * rust);
 	float grazing = 1.0 - max(0.0, dot(NORMAL, VIEW));
 	vec3 reflected = vec3(0.087, 0.134, 0.161) * grazing * grazing * (0.3 + coat.w);
-	vec3 finish = mix(coat.rgb, vec3(0.312, 0.161, 0.113), 0.26 * patina);
+	vec3 finish = mix(coat.rgb, vec3(0.312, 0.161, 0.113), 0.25 * patina + 0.62 * rust);
 	ALBEDO = finish * (0.61 + 0.46 * wear) * exposure;
-	METALLIC = coat.w * (1.0 - 0.24 * patina);
-	ROUGHNESS = clamp(0.51 + 0.23 * wear + 0.11 * patina - 0.448 * coat.w, 0.27, 0.84);
-	EMISSION = (bounce + reflected) * (0.61 + 0.55 * wear) * exposure;
+	METALLIC = coat.w * (1.0 - 0.24 * patina + 0.67 * rust);
+	ROUGHNESS = clamp(0.51 + 0.23 * wear + 0.11 * patina + 0.34 * rust - 0.448 * coat.w, 0.27, 0.84);
+	EMISSION = (bounce + reflected * (1.0 - rust * 0.78)) * (0.61 + 0.55 * wear) * exposure;
 }

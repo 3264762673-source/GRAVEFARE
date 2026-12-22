@@ -1,5 +1,10 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://assets/client/greyline/breakage/Boiler.tscn" id="ruin"]
+[ext_resource type="PackedScene" path="res://game/greyline/paving/Breaker.tscn" id="slag"]
+[ext_resource type="PackedScene" path="res://game/greyline/air/Suspension.tscn" id="air_volume"]
+[ext_resource type="Shader" path="res://game/greyline/air/suspension.gdshader" id="air_shader"]
+[ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="air_drift"]
 [ext_resource type="Resource" path="res://game/greyline/through/FoundryTheme.tres" id="greyline_theme"]
 [ext_resource type="PackedScene" path="res://game/d54/m2_foundry/D54Foundry.tscn" id="1_map"]
 [ext_resource type="Script" path="res://game/greyline/foundry/field_foundry.gd" id="2_mission"]
@@ -29,6 +34,19 @@
 [ext_resource type="PackedScene" path="res://game/greyline/foundry/WorksIron.tscn" id="works_iron"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/PressureTrimUpper.tscn" id="upper_trim"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/PressureTrimLower.tscn" id="lower_trim"]
+
+[sub_resource type="ShaderMaterial" id="Air"]
+resource_local_to_scene = true
+render_priority = -40
+shader = ExtResource("air_shader")
+shader_parameter/drift = ExtResource("air_drift")
+shader_parameter/ash = Color(0.514, 0.333, 0.282, 1)
+shader_parameter/spill = Color(1.0, 0.6, 0.318, 1)
+shader_parameter/source = Vector3(19, 3, 33)
+shader_parameter/radius = Vector3(6, 8, 5)
+shader_parameter/lean = Vector2(0.1, 0)
+shader_parameter/density = 0.016
+shader_parameter/strength = 0.17
 
 [sub_resource type="Environment" id="FoundryLight"]
 background_mode = 1
@@ -224,9 +242,36 @@ enemy_root = NodePath("../Encounters")
 [node name="FieldSound" parent="." instance=ExtResource("24_ear")]
 enemy_root = NodePath("../Encounters")
 
+[node name="Ruin" parent="." instance=ExtResource("ruin")]
+
+[node name="Spall" type="Node3D" parent="."]
+
+[node name="Cast0" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(12.98, 0, 41)
+rotation = Vector3(0, 1.46, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="Cast1" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(25, 0, 34)
+rotation = Vector3(0, 1.72, 0)
+scale = Vector3(1.25, 1.25, 1.25)
+
+[node name="Cast2" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(8.9, 0, 34)
+rotation = Vector3(0, 1.32, 0)
+scale = Vector3(0.92, 0.92, 0.92)
+
+[node name="Cast3" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(25, 0, 17.5)
+rotation = Vector3(0, 1.43, 0)
+scale = Vector3(0.78, 0.78, 0.78)
+
+[node name="Suspension" parent="." instance=ExtResource("air_volume")]
+material_override = SubResource("Air")
+
 [node name="FieldQuality" parent="." instance=ExtResource("8_quality")]
 high_only = Array[NodePath]([])
-medium_and_up = Array[NodePath]([])
+medium_and_up = Array[NodePath]([NodePath("../Ruin/Scatter"), NodePath("../Spall"), NodePath("../Suspension")])
 
 [node name="SteamVeil" parent="." instance=ExtResource("10_steam")]
 

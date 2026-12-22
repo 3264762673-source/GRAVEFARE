@@ -3,6 +3,7 @@ shader_type spatial;
 // at their surveyed scale on both floors of the shaft.
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
+#include "res://assets/client/greyline/breakage/age.gdshaderinc"
 #include "res://game/greyline/paving/hemisphere.gdshaderinc"
 
 uniform sampler2D surface_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -65,6 +66,13 @@ void fragment() {
 	// Joints (high roughness, low albedo) hold water slightly before the slab faces.
 	float wet = smoothstep(wet_threshold - wet_softness, wet_threshold + wet_softness, mask + (rough - 0.6) * 0.15);
 	float sky = station_light(world_pos.xz);
+	vec4 wear = weather_at(world_pos.xz);
+	base = eroded_paving(base, wear, wet, 1.-sky);
+	wet *= 1.0 - .84*max(wear.z, smoothstep(.52,.94,wear.x));
+	float silt = smoothstep(.42, .66, rough * .43 + texture(wet_mask, world_pos.zx * .23).r * .48);
+	silt *= (1.0 - wet) * (1.0 - 0.6 * sky);
+	base = mix(base, vec3(.33,.195,.09), silt * .61);
+	rough = mix(rough, .94, silt);
 	ALBEDO = base * mix(1.0, wet_darken, wet) * sky;
 	ROUGHNESS = mix(rough, wet_roughness, wet);
 	SPECULAR = specular_amount * mix(0.54, 1.0, sky);

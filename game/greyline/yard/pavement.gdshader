@@ -1,11 +1,12 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
+#include "res://assets/client/greyline/breakage/age.gdshaderinc"
 #include "res://game/greyline/paving/hemisphere.gdshaderinc"
 // Wet, worn sorting lanes. The three colour bands share the same concrete
 // and the grit in its low spots. No reflection viewport or depth sampler.
-uniform sampler2D aggregate : source_color, filter_linear_mipmap, repeat_enable;
-uniform sampler2D pores : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D aggregate : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D pores : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D runoff : filter_linear_mipmap, repeat_enable;
 varying vec3 world;
 
@@ -19,7 +20,8 @@ void fragment() {
 	vec3 stone = texture(aggregate, tile).rgb;
 	vec2 grit = texture(pores, tile).rg - 0.5;
 	float age = texture(runoff, p * vec2(.041, .079)).r;
-	float wet = smoothstep(.41, .69, age - 0.48 * grit.x);
+	vec4 wear = weather_at(p);
+	float wet = smoothstep(.39, .71, age - .48*grit.x + .27*(wear.x-.5)) * (1.-.8*wear.z);
 	// Saw cuts and old ochre lines run around the three straight sections.
 	vec2 grid = abs(fract(p / vec2(3.0, 5.0)) - 0.5) * vec2(3.0, 5.0);
 	vec2 footprint = max(fwidth(p), vec2(.002));
@@ -31,17 +33,20 @@ void fragment() {
 	float stripe = 1.0 - smoothstep(.046, .089, edge);
 	float dash = (1.0 - smoothstep(.039, .081, abs(edge - .228))) * step(.61, fract(p.y * .54));
 	float distance_gain = 1.0 - smoothstep(16.0, 47.0, length(VERTEX));
-	float paint = max(stripe, dash) * distance_gain * smoothstep(.19, .44, age + .18 * grit.y);
+	float paint = smoothstep(.15,.57,wear.x+.33*grit.x) * max(stripe, dash) * distance_gain * smoothstep(.19, .44, age + .18 * grit.y);
 	vec3 dry = vec3(.39, .408, .45) * stone;
 	vec3 damp = vec3(.17, .213, .252) * stone;
+	float mud = smoothstep(.27,.79, .72*wear.y + .28*age + grit.x*.49);
+	dry = mix(dry, stone * vec3(.54,.31,.17), mud * .82);
 	vec3 ground = mix(dry, damp, wet);
 	ground = mix(ground, vec3(.65, .427, .154), paint * (.65 + grit.y));
 	float sky = station_light(p);
+	ground = eroded_paving(ground, wear, wet, 1.-sky);
 	// Only soften the toe in cavities already shadowed by the freight.
 	float sheltered = max(0.0, .73 - sky);
 	sky += .66 * sheltered * sheltered;
 	ALBEDO = ground * sky * mix(1.0, .33 + .67 * joint, distance_gain);
-	ROUGHNESS = mix(.78, .18, wet) + .07 * grit.y;
+	ROUGHNESS = mix(.78 + .14 * mud, .16, wet) + .07 * grit.y;
 	SPECULAR = .51;
 	// Resolve small pits under close work lights but spare the long street.
 	vec3 lift = mat3(VIEW_MATRIX) * vec3(grit.x, 0.0, grit.y);

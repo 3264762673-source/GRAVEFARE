@@ -1,6 +1,9 @@
 shader_type spatial;
 render_mode cull_back, depth_draw_opaque, diffuse_lambert, specular_schlick_ggx;
 
+#include "res://assets/client/greyline/breakage/age.gdshaderinc"
+#include "res://game/greyline/paving/scale.gdshaderinc"
+
 #include "res://game/greyline/paving/hemisphere.gdshaderinc"
 #include "res://game/greyline/hall/kiln_light.gdshaderinc"
 
@@ -112,7 +115,17 @@ void fragment(){
 
 	// Reflect only in water that is physically in front of the firebox.
 	vec3 ray=reflect(-v,n);
-	float wet=floor_plate?melt:0.;
+	vec4 wear = weather_at(uv);
+	float wet = floor_plate ? melt * (.4+.6*wear.x) * (1.0-.73*wear.z) : 0.;
+	if (floor_plate) {
+		base = eroded_paving(base, wear, wet, 1.-trail);
+	} else {
+		vec3 aged = weeping_wall(base, wear, p.y);
+		// In the two low service rooms the contact bake already darkens
+		// both sides of the water line. Keep some of the original iron.
+		bool service = !hall || (p.x < 9.62 && p.z < 14.62 && p.y < 4.57);
+		base = mix(base, aged, service ? .71 : 1.);
+	}
 	vec3 cast_light=vec3(.66,.824,1.08)*overhead;
 	vec3 shine=vec3(0.);
 	vec3 air=vec3(0.);
@@ -178,9 +191,19 @@ void fragment(){
 	float shade=mix(.26,1.,trail);
 	if(!floor_plate) shade*=.89+.21*sat(1.-abs(n.x));
 	else if(abs(p.y)<.13) shade*=station_light(world.xz);
+	// Diffuse return from the cool wet floor, strongest on the lower
+	// plaster. Leave the contact line and the deep cracks occluded.
+	if (abs(n.y) < .35) {
+		float pump = (1.-smoothstep(9.,10.,p.x))*(1.-smoothstep(14.,15.,p.z));
+		float lane = 1.-smoothstep(-.3,.25,p.x);
+		float spill = max(pump, lane)*smoothstep(.0,.38,p.y)*(1.-smoothstep(1.4,3.4,p.y));
+		air += vec3(.031,.054,.078)*spill*(.34+.51*wear.w+.26*wear.x)*(1.-.79*wear.z);
+	}
 	ALBEDO=base*((floor_plate?.69:.41)-.23*wet)*shade;
-	METALLIC=floor_plate?.26:.075;
-	ROUGHNESS=clamp(.38+rough*.5-wet*.59,.105,.94);
+	float oxide_mask = max(age, wear.x*.8) * (1.0 - wet);
+	NORMAL = pitted(VERTEX, NORMAL, (rough + scale * 0.5 - wear.z * 2.4 + wear.w) * 0.002 * (1.0 - wet * 0.83));
+	METALLIC = (floor_plate ? 0.46 : 0.12) * (1.0 - oxide_mask * 0.89);
+	ROUGHNESS=clamp(.37+rough*.5-wet*.59+oxide_mask*.19,.105,.94);
 	SPECULAR=.45;
 	EMISSION=shade*(base*(1.-wet*.35)*(cast_light*window_light+vec3(dry_lift))+.003+shine*wet*reflection_power)+air;
 }

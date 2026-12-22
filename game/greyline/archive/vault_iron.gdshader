@@ -1,13 +1,18 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
+#include "res://assets/client/greyline/breakage/age.gdshaderinc"
 // One batch holds dark iron, enamel, brass wire and illuminated inlay. Face
 // wear narrows to the end of the bar, never wider than a projected pixel.
 varying vec4 finish;
 varying float age;
+varying vec2 face;
 
 void vertex() {
 	finish = INSTANCE_CUSTOM;
+	vec3 p = (MODEL_MATRIX * vec4(VERTEX, 1.)).xyz;
+	vec3 n = abs(MODEL_NORMAL_MATRIX * NORMAL);
+	face = n.y > .65 ? p.xz : vec2(n.x > n.z ? p.z : p.x, p.y);
 	age = fract(float(INSTANCE_ID) * 0.38197);
 }
 
@@ -18,8 +23,10 @@ void fragment() {
 	float seam = max(wear.x, wear.y);
 	float tarnish = 0.91 + 0.06 * sin(11.0 * UV.x + age * 12.0 + 2.8 * sin(39.0 * UV.y));
 	tarnish += 0.050 * sin(UV.y * 57.0 + UV.x * 14.0 + age * 17.0);
-	ALBEDO = finish.rgb * (tarnish + 0.24 * seam);
-	METALLIC = 0.52 + 0.16 * age;
-	ROUGHNESS = 0.54 - 0.18 * age - 0.11 * seam;
+	vec4 corrosion = texture(scale_map, face * .31);
+	float rot = smoothstep(.45,.74,.61*corrosion.r + .39*corrosion.g) * (1.-.6*seam);
+	ALBEDO = mix(finish.rgb,vec3(.32,.159,.087),.72*rot) * (tarnish + 0.24 * seam);
+	METALLIC = (.52 + .16 * age) * (1.-.84*rot);
+	ROUGHNESS = .54 - .18 * age - .11 * seam + .31*rot;
 	EMISSION = finish.rgb * (finish.a * 1.42 + seam * 0.051);
 }

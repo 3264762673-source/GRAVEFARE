@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[sub_resource type="QuadMesh" id="Lens"]
+size = Vector2(2, 2)
+
+[node name="Suspension" type="MeshInstance3D"]
+mesh = SubResource("Lens")
+cast_shadow = 0
+ignore_occlusion_culling = true
+extra_cull_margin = 512.0
+gi_mode = 0

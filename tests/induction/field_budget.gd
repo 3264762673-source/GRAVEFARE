@@ -109,6 +109,7 @@ func _run() -> void:
 	RenderingServer.viewport_set_measure_render_time(_vp, false)
 	u.check(not _views.is_empty(), "sampled at least one sightline")
 	u.data["views"] = _views
+	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish(RESULT)
 
 
@@ -131,18 +132,21 @@ func _enter_map() -> void:
 	mission = level.get_node("Mission")
 	player = game.player
 	var film: Node = level.get_node("Orders")
+	var stage: Node = level.get_node("LoadStager")
 	for tick: int in 240:
 		if not cold.has("scene_ms") and _count(Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME) > 0:
 			cold["scene_ms"] = _since(start)
 			cold["scene_calls"] = _count(Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 			cold["scene_lights"] = _lights_in_view(root.get_camera_3d())[0]
-		if not film.active:
+		# Direct camera entry can precede the final geometry batch.
+		if not film.active and stage.is_done():
 			break
 		await process_frame
-		film.skip()
+		if film.active:
+			film.skip()
 	await RenderingServer.frame_post_draw
 	u.check(not film.blocks_play(), "reached gameplay")
-	u.check(level.get_node("LoadStager").is_done(), "scene completely visible")
+	u.check(stage.is_done(), "scene completely visible")
 	cold["ready_ms"] = _since(start)
 	cold["ready_calls"] = _count(Viewport.RENDER_INFO_DRAW_CALLS_IN_FRAME)
 	cold["ready_lights"] = _lights_in_view(player.camera)[0]
@@ -181,7 +185,7 @@ func _record_chapter() -> void:
 					"open bridge with live warning"
 			)
 		elif label == "door":
-			_open()
+			await _open()
 		var view: Array = SIGHTS[label]
 		_lens.look_at_from_position(view[0], view[1], Vector3.UP)
 		_lens.fov = view[2]
@@ -226,17 +230,30 @@ func _record_chapter() -> void:
 
 
 func _open() -> void:
-	# Match the film's paused movers so the rendered transform follows
-	# the mission's clock even though the simulation is frozen here.
-	for part: AnimatableBody3D in [mission.deck, mission.core_door]:
-		part.sync_to_physics = false
+	# As in field_grade, let the actual admission and physics ticks
+	# complete the quench and door travel before freezing the view.
 	for id: StringName in [&"low", &"high"]:
 		mission.valves[id].mark_open()
 		mission._apply_valve_effect(id, true)
+	player.invulnerable = true
 	mission._start_core()
-	mission._advance_machines(mission._film_time + mission.core_cool_seconds + 0.1)
-	mission._advance_machines(mission._film_time + mission.door_seconds + 0.1)
+	for tick in 180:
+		await process_frame
+		if mission.core_state == &"cooling":
+			break
+	u.check(mission.core_state == &"cooling", "cooling admitted")
+	if mission.core_state != &"cooling":
+		return
+	_lens.make_current()
+	game._set_gameplay_hud_visible(false)
+	game._set_gameplay_blocked(true)
 	var door: AnimatableBody3D = mission.core_door
+	paused = false
+	for tick in 600:
+		await physics_frame
+		if door.is_open():
+			break
+	paused = true
 	u.check(
 			mission.core_state == &"open"
 			and door.global_transform.is_equal_approx(door.open_global_transform()),

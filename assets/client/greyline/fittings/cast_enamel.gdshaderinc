@@ -14,6 +14,8 @@ varying float edge;
 varying float lamp;
 #ifdef MAIL_CAB
 varying vec3 pane;
+uniform sampler2D scale_map : filter_linear_mipmap, repeat_enable;
+varying vec3 chassis;
 #endif
 
 void vertex() {
@@ -28,6 +30,7 @@ void vertex() {
 	// coordinates follow the rebased and vertically scaled cab casting.
 	pane = vec3((abs(VERTEX.x) - 0.547) * 2.20,
 				(VERTEX.y * 0.931579 - 0.407) * 3.34, (m > 6.5 && m < 7.5) ? 1.0 : 0.0);
+	chassis = VERTEX;
 #endif
 	alloy = vec4(0.047, 0.054, 0.065, 0.16);
 	lamp = 0.0;
@@ -102,6 +105,17 @@ void fragment() {
 	float rough = clamp(0.53 - 0.28 * metal + 0.13 * moss - 0.1 * contrast + 0.15 * soften, 0.24, 0.84);
 	vec2 scratch = ridges * clarity * (0.12 + 0.20 * wear) * (1.0 - lamp);
 #ifdef MAIL_CAB
+	// Gravity streaks follow the cab through every switch. The carriage
+	// windows and state lenses keep their original reflection and signal.
+	vec2 carriage = vec2(chassis.x + .81 * chassis.z, chassis.y + .08 * chassis.z);
+	vec4 run = texture(scale_map, carriage * vec2(.54, .34));
+	float apron = 1.0 - smoothstep(-.78, .19, chassis.y);
+	float flake = smoothstep(.54, .71, .45 * run.r + .36 * run.g + .19 * run.a + .13 * apron);
+	flake *= (1.0 - lamp) * (1.0 - pane.z);
+	paint = mix(paint, vec3(.36, .159, .078) * (.47 + .88 * run.a), flake * .8);
+	paint *= 1.0 - .42 * apron * run.g;
+	metal *= 1.0 - .76 * flake;
+	rough = mix(rough, .89, .78 * flake);
 	scratch *= 1.0 - pane.z;
 #endif
 	NORMAL = normalize(NORMAL + TANGENT * scratch.x + BINORMAL * scratch.y);

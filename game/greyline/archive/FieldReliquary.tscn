@@ -1,5 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://assets/client/greyline/breakage/Limewash.tres" id="limewash"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/breakage/Runner.tres" id="runner"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/breakage/Records.tscn" id="ruin"]
+[ext_resource type="PackedScene" path="res://game/greyline/paving/Breaker.tscn" id="slag"]
+[ext_resource type="PackedScene" path="res://game/greyline/air/Suspension.tscn" id="air_volume"]
+[ext_resource type="Shader" path="res://game/greyline/air/suspension.gdshader" id="air_shader"]
+[ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="air_drift"]
 [ext_resource type="Resource" path="res://game/greyline/through/TheRegistryTheme.tres" id="greyline_theme"]
 [ext_resource type="PackedScene" path="res://game/greyline/archive/LandingGate.tscn" id="16_gate"]
 
@@ -58,6 +65,18 @@ roughness = 0.21
 emission_enabled = true
 emission_energy_multiplier = 0.67
 
+[sub_resource type="ShaderMaterial" id="Air"]
+render_priority = -40
+shader = ExtResource("air_shader")
+shader_parameter/drift = ExtResource("air_drift")
+shader_parameter/ash = Color(0.275, 0.392, 0.475, 1)
+shader_parameter/spill = Color(0.525, 0.78, 0.871, 1)
+shader_parameter/source = Vector3(0, 5, 22)
+shader_parameter/radius = Vector3(2.6, 10, 3)
+shader_parameter/lean = Vector2(0.44, -0.2)
+shader_parameter/density = 0.013
+shader_parameter/strength = 0.125
+
 [sub_resource type="Environment" id="NightGlass"]
 background_mode = 1
 background_color = Color(0.014, 0.019, 0.024, 1)
@@ -93,11 +112,68 @@ material_override = ExtResource("51_sky")
 [node name="SideFloor" parent="Generated/Navigation/Structure/M_v2_wet_flagstone" index="2"]
 material_override = ExtResource("51_sky")
 
+[node name="HallWallW" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="0"]
+material_override = ExtResource("limewash")
+
+[node name="HallWallE" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="1"]
+material_override = ExtResource("limewash")
+
+[node name="HallWallS_W" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="2"]
+material_override = ExtResource("limewash")
+
+[node name="HallWallS_E" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="3"]
+material_override = ExtResource("limewash")
+
+[node name="HallWallS_Top" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="4"]
+material_override = ExtResource("limewash")
+
+[node name="WindowBack" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="5"]
+material_override = ExtResource("limewash")
+
+[node name="MassW" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="6"]
+material_override = ExtResource("limewash")
+
+[node name="MassA3Low" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="7"]
+material_override = ExtResource("limewash")
+
+[node name="MassA3High" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="8"]
+material_override = ExtResource("limewash")
+
+[node name="MassMidW" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="9"]
+material_override = ExtResource("limewash")
+
+[node name="MassRecessTop" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="10"]
+material_override = ExtResource("limewash")
+
+[node name="MassMidE" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="11"]
+material_override = ExtResource("limewash")
+
+[node name="MassDoorLow" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="12"]
+material_override = ExtResource("limewash")
+
+[node name="MassDoorTop" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="13"]
+material_override = ExtResource("limewash")
+
+[node name="MassE" parent="Generated/Navigation/Structure/M_v2_ashlar_wall" index="14"]
+material_override = ExtResource("limewash")
+
+[node name="HallRamp" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="0"]
+material_override = ExtResource("51_sky")
+
+[node name="HallLanding" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="1"]
+material_override = ExtResource("51_sky")
+
+[node name="DoorFloor" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="2"]
+material_override = ExtResource("51_sky")
+
 [node name="Model" parent="Landmark/Statue" index="0"]
 visible = false
 
 [node name="ArchiveReader" parent="Landmark/Statue" instance=ExtResource("15_reader")]
 rotation = Vector3(0, 3.1415927, 0)
+
+[node name="Carpet" parent="Landmark" index="8"]
+material_override = ExtResource("runner")
 
 [node name="RelicCore" parent="Machines" index="0" groups=["residue_exempt"]]
 script = ExtResource("9_spindle")
@@ -409,9 +485,36 @@ enemy_root = NodePath("../Encounters")
 [node name="FieldSound" parent="." instance=ExtResource("24_ear")]
 enemy_root = NodePath("../Encounters")
 
+[node name="Ruin" parent="." instance=ExtResource("ruin")]
+
+[node name="Spall" type="Node3D" parent="."]
+
+[node name="Cast0" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(-6.41, 0, 19)
+rotation = Vector3(0, 1.52, 0)
+scale = Vector3(0.82, 0.82, 0.82)
+
+[node name="Cast1" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(6.48, 0, 17.5)
+rotation = Vector3(0, 1.72, 0)
+scale = Vector3(1.15, 1.15, 1.15)
+
+[node name="Cast2" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(3.8, 0, 26.49)
+rotation = Vector3(0, -0.08, 0)
+scale = Vector3(0.94, 0.94, 0.94)
+
+[node name="Cast3" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(-2.63, 0, 13.6)
+rotation = Vector3(0, 0.17, 0)
+scale = Vector3(0.73, 0.73, 0.73)
+
+[node name="Suspension" parent="." instance=ExtResource("air_volume")]
+material_override = SubResource("Air")
+
 [node name="FieldQuality" parent="." instance=ExtResource("8_quality")]
 high_only = Array[NodePath]([NodePath("../ArchiveVault/Filigree"), NodePath("../ArchiveMarks/WallFiles/Handles"), NodePath("../ArchiveMarks/Selector/Studs")])
-medium_and_up = Array[NodePath]([NodePath("../ArchiveVault/Index"), NodePath("../ArchiveVault/Reserve"), NodePath("../ArchiveMarks/WallFiles/Trays"), NodePath("../ArchiveMarks/Selector/Relief"), NodePath("../Lights/OutsideWindow")])
+medium_and_up = Array[NodePath]([NodePath("../Ruin/Scatter"), NodePath("../Spall"), NodePath("../Suspension"), NodePath("../ArchiveVault/Index"), NodePath("../ArchiveVault/Reserve"), NodePath("../ArchiveMarks/WallFiles/Trays"), NodePath("../ArchiveMarks/Selector/Relief"), NodePath("../Lights/OutsideWindow")])
 scenery = Array[NodePath]([NodePath("../Lights"), NodePath("../Machines"), NodePath("../ArchiveVault")])
 fade_ends = Dictionary[String, float]({"*": 14.0, "A*Lamp": 10.0, "Power_*": 12.0, "LampLight": 10.0, "Lamp": 12.0})
 

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="mill_scale"]
 [ext_resource type="Shader" path="res://game/greyline/archive/vault_iron.gdshader" id="1_iron"]
 [ext_resource type="Shader" path="res://game/greyline/archive/wick.gdshader" id="2_flame"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/RegistryIron.tscn" id="3_fittings"]
@@ -11,6 +12,7 @@
 
 [sub_resource type="ShaderMaterial" id="BrushedIron"]
 shader = ExtResource("1_iron")
+shader_parameter/scale_map = ExtResource("mill_scale")
 
 [sub_resource type="ShaderMaterial" id="Burners"]
 resource_local_to_scene = true

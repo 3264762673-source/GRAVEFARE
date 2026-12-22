@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
+#include "res://assets/client/greyline/breakage/age.gdshaderinc"
 // Riveted retaining slabs and the worn track bed. Project on the dominant
 // face once, hiding the original stock geometry's repeating rock pattern.
 uniform sampler2D iron : repeat_enable, filter_linear_mipmap;
@@ -31,9 +32,11 @@ void fragment() {
 	base = mix(base, 0.73, deck);
 	vec3 enamel = mix(vec3(0.041, 0.078, 0.096), vec3(0.16, 0.123, 0.086), salt);
 	enamel *= (0.53 + 0.91 * grain + 0.17 * plate) * base;
+	vec4 wear = weather_at(surface);
+	enamel = mix(enamel,weeping_wall(enamel,wear,height),.62);
 	ALBEDO = mix(enamel, vec3(0.017, 0.022, 0.024), lip * 0.73);
-	METALLIC = 0.37 - 0.21 * deck;
-	ROUGHNESS = clamp(0.49 + salt * 0.21 + deck * 0.19 + 0.07 * lip, 0.38, 0.94);
+	METALLIC = (.37 - .21 * deck) * (1.0 - .76*wear.y);
+	ROUGHNESS = clamp(0.49 + salt * 0.21 + .17 * wear.x + deck * 0.19 + 0.07 * lip, 0.38, 0.94);
 	SPECULAR = 0.27 - deck * 0.13;
 	EMISSION = enamel * (0.17 + 0.09 * (1.0 - salt));
 }

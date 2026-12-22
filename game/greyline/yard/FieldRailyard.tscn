@@ -1,5 +1,11 @@
 [gd_scene format=3]
 
+[ext_resource type="Material" path="res://assets/client/greyline/breakage/Limewash.tres" id="limewash"]
+[ext_resource type="PackedScene" path="res://assets/client/greyline/breakage/Dispatch.tscn" id="ruin"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="mill_scale"]
+[ext_resource type="PackedScene" path="res://game/greyline/paving/Breaker.tscn" id="slag"]
+[ext_resource type="PackedScene" path="res://game/greyline/air/Suspension.tscn" id="air_volume"]
+[ext_resource type="Shader" path="res://game/greyline/air/suspension.gdshader" id="air_shader"]
 [ext_resource type="Resource" path="res://game/greyline/through/MailYardTheme.tres" id="greyline_theme"]
 [ext_resource type="PackedScene" path="res://game/d54/m3_railyard/D54Railyard.tscn" id="1_map"]
 [ext_resource type="Script" path="res://game/greyline/yard/yard_mission.gd" id="2_mission"]
@@ -151,6 +157,7 @@ emission_energy_multiplier = 0.67
 
 [sub_resource type="ShaderMaterial" id="Runoff"]
 shader = ExtResource("28_stone")
+shader_parameter/scale_map = ExtResource("mill_scale")
 shader_parameter/station_cover = ExtResource("50_sky")
 shader_parameter/station_rect = Vector4(-30, -44, 60, 124)
 shader_parameter/station_shade = 0.74
@@ -162,12 +169,24 @@ shader_parameter/runoff = ExtResource("26_noise")
 sky_material = ExtResource("24_sky")
 process_mode = 3
 
+[sub_resource type="ShaderMaterial" id="Air"]
+render_priority = -40
+shader = ExtResource("air_shader")
+shader_parameter/drift = ExtResource("26_noise")
+shader_parameter/ash = Color(0.357, 0.506, 0.565, 1)
+shader_parameter/spill = Color(1.0, 0.702, 0.412, 1)
+shader_parameter/source = Vector3(1, 4, 59)
+shader_parameter/radius = Vector3(2.6, 10, 2.5)
+shader_parameter/lean = Vector2(-0.48, 0.2)
+shader_parameter/density = 0.014
+shader_parameter/strength = 0.165
+
 [sub_resource type="Environment" id="SaltAir"]
 background_mode = 2
 sky = SubResource("Sky")
 ambient_light_source = 2
 ambient_light_color = Color(0.264, 0.337, 0.386, 1)
-ambient_light_energy = 0.9
+ambient_light_energy = 0.77
 reflected_light_source = 2
 tonemap_mode = 2
 tonemap_exposure = 1.07
@@ -199,9 +218,76 @@ material_override = SubResource("Runoff")
 [node name="W_a" parent="Generated/Navigation/Geometry/Walls" index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30.5, 3, 30)
 mesh = SubResource("WestRetainingWall")
+material_override = ExtResource("limewash")
 
 [node name="Shape" parent="Generated/Navigation/Geometry/Walls/W_a/Collision" index="0"]
 shape = SubResource("WestRetainingStop")
+
+[node name="WestWall" parent="Generated/Navigation/Geometry/Shed" index="0"]
+material_override = ExtResource("limewash")
+
+[node name="EastWall_a" parent="Generated/Navigation/Geometry/Shed" index="1"]
+material_override = ExtResource("limewash")
+
+[node name="EastWall_b" parent="Generated/Navigation/Geometry/Shed" index="2"]
+material_override = ExtResource("limewash")
+
+[node name="EastWall_c" parent="Generated/Navigation/Geometry/Shed" index="3"]
+material_override = ExtResource("limewash")
+
+[node name="Sill_38" parent="Generated/Navigation/Geometry/Shed" index="4"]
+material_override = ExtResource("limewash")
+
+[node name="Head_38" parent="Generated/Navigation/Geometry/Shed" index="5"]
+material_override = ExtResource("limewash")
+
+[node name="Sill_47" parent="Generated/Navigation/Geometry/Shed" index="6"]
+material_override = ExtResource("limewash")
+
+[node name="Head_47" parent="Generated/Navigation/Geometry/Shed" index="7"]
+material_override = ExtResource("limewash")
+
+[node name="End_w_32" parent="Generated/Navigation/Geometry/Shed" index="8"]
+material_override = ExtResource("limewash")
+
+[node name="End_e_32" parent="Generated/Navigation/Geometry/Shed" index="9"]
+material_override = ExtResource("limewash")
+
+[node name="End_top_32" parent="Generated/Navigation/Geometry/Shed" index="10"]
+material_override = ExtResource("limewash")
+
+[node name="End_w_56" parent="Generated/Navigation/Geometry/Shed" index="11"]
+material_override = ExtResource("limewash")
+
+[node name="End_e_56" parent="Generated/Navigation/Geometry/Shed" index="12"]
+material_override = ExtResource("limewash")
+
+[node name="End_top_56" parent="Generated/Navigation/Geometry/Shed" index="13"]
+material_override = ExtResource("limewash")
+
+[node name="W_b" parent="Generated/Navigation/Geometry/Walls" index="1"]
+material_override = ExtResource("limewash")
+
+[node name="E_a" parent="Generated/Navigation/Geometry/Walls" index="5"]
+material_override = ExtResource("limewash")
+
+[node name="E_b" parent="Generated/Navigation/Geometry/Walls" index="6"]
+material_override = ExtResource("limewash")
+
+[node name="E_c" parent="Generated/Navigation/Geometry/Walls" index="7"]
+material_override = ExtResource("limewash")
+
+[node name="S" parent="Generated/Navigation/Geometry/Walls" index="14"]
+material_override = ExtResource("limewash")
+
+[node name="N_w" parent="Generated/Navigation/Geometry/Walls" index="15"]
+material_override = ExtResource("limewash")
+
+[node name="N_e1" parent="Generated/Navigation/Geometry/Walls" index="19"]
+material_override = ExtResource("limewash")
+
+[node name="N_e2" parent="Generated/Navigation/Geometry/Walls" index="20"]
+material_override = ExtResource("limewash")
 
 [node name="Crate_0" parent="Generated/Navigation/Geometry/Shed" index="17"]
 material_override = ExtResource("56_crate")
@@ -742,7 +828,7 @@ repair_delay = 1.36
 repair_seconds = 2.38
 beacon_moving = Color(0.36, 0.91, 0.97, 1)
 beacon_waiting = Color(1, 0.66, 0.27, 1)
-beacon_repairing = Color(0.54, 0.78, 1, 1)
+beacon_repairing = Color(0.386, 0.631, 1, 1)
 
 [node name="Coffin" parent="Track/Cart" index="13"]
 visible = false
@@ -807,8 +893,10 @@ position = Vector3(0, 1.64, 1.1)
 material_override = ExtResource("31_dust")
 
 [node name="Moon" parent="Lights" index="0"]
-light_color = Color(0.67, 0.785, 0.89, 1)
-light_energy = 0.61
+shadow_blur = 1.7
+shadow_normal_bias = 1.55
+light_color = Color(0.62, 0.794, 0.945, 1)
+light_energy = 0.76
 directional_shadow_max_distance = 53.0
 
 [node name="Work_0" parent="Lights" index="11"]
@@ -960,9 +1048,51 @@ enemy_root = NodePath("../Encounters")
 [node name="FieldSound" parent="." instance=ExtResource("10_sound")]
 enemy_root = NodePath("../Encounters")
 
+[node name="Ruin" parent="." instance=ExtResource("ruin")]
+
+[node name="Spall" type="Node3D" parent="."]
+
+[node name="Cast0" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(-4.15, 0, 53)
+rotation = Vector3(0, 1.55, 0)
+scale = Vector3(1.2, 1.2, 1.2)
+
+[node name="Cast1" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(-7.38, 0, 56.8)
+rotation = Vector3(0, -0.21, 0)
+scale = Vector3(1.32, 1.32, 1.32)
+
+[node name="Cast2" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(11.56, 0, 53.69)
+rotation = Vector3(0, 0.22, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+
+[node name="Cast3" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(14, 0, 64.14)
+rotation = Vector3(0, 3.31, 0)
+scale = Vector3(1.1, 1.1, 1.1)
+
+[node name="Cast4" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(-4.15, 0, 35)
+rotation = Vector3(0, 1.36, 0)
+scale = Vector3(0.88, 0.88, 0.88)
+
+[node name="Cast5" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(-2.03, 0, 72.4)
+rotation = Vector3(0, 1.27, 0)
+scale = Vector3(0.79, 0.79, 0.79)
+
+[node name="Cast6" parent="Spall" instance=ExtResource("slag")]
+position = Vector3(4.08, 0, -13)
+rotation = Vector3(0, 0.52, 0)
+scale = Vector3(1.05, 1.05, 1.05)
+
+[node name="Suspension" parent="." instance=ExtResource("air_volume")]
+material_override = SubResource("Air")
+
 [node name="FieldQuality" parent="." instance=ExtResource("8_quality")]
 high_only = Array[NodePath]([])
-medium_and_up = Array[NodePath]([NodePath("../Register/Pool")])
+medium_and_up = Array[NodePath]([NodePath("../Ruin/Scatter"), NodePath("../Spall"), NodePath("../Suspension"), NodePath("../Register/Pool")])
 scenery = Array[NodePath]([NodePath("../Lights")])
 fade_ends = Dictionary[String, float]({"Light": 16.5, "Work_*": 14.0, "Lift_*": 15.0})
 

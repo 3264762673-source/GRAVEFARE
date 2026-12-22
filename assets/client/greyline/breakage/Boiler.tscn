@@ -1,0 +1,337 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/ServiceFloor.tres" id="ServiceFloor"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Extractor.tres" id="Extractor"]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/BoilerMarks.tres" id="marks"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/breakage/Scars.tres" id="scar"]
+[ext_resource type="ShaderMaterial" path="res://assets/client/greyline/breakage/Weather.tres" id="Weather"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Burst.tres" id="Burst"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Gallery.tres" id="Gallery"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Leads.tres" id="Leads"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Offcuts.tres" id="Offcuts"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Shutter.tres" id="Shutter"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Skid.tres" id="Skid"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Spall.tres" id="Spall"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/breakage/Spill.tres" id="Spill"]
+
+[node name="Ruin" type="Node3D"]
+
+[node name="TornHoist" type="MeshInstance3D" parent="."]
+position = Vector3(12.17, 7.84, 41.18)
+rotation = Vector3(0, 0.29, 0)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Gallery")
+material_override = ExtResource("Weather")
+
+[node name="Busbars" type="MeshInstance3D" parent="."]
+position = Vector3(8.05, 7.84, 34.49)
+scale = Vector3(2.44, 0.91, 1)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Leads")
+material_override = ExtResource("Weather")
+
+[node name="Branch" type="MeshInstance3D" parent="."]
+position = Vector3(26.03, 3.78, 34.61)
+scale = Vector3(1.1, 1.1, 1.1)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Burst")
+material_override = ExtResource("Weather")
+
+[node name="EastGrille" type="MeshInstance3D" parent="."]
+position = Vector3(31.96, 0.79, 29.08)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Shutter")
+material_override = ExtResource("Weather")
+
+[node name="CatwalkReturn" type="MeshInstance3D" parent="."]
+position = Vector3(31.89, 5.29, 28.43)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.81, 0.81, 0.81)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Gallery")
+material_override = ExtResource("Weather")
+
+[node name="EastFeed" type="MeshInstance3D" parent="."]
+position = Vector3(25.39, 8.75, 17.5)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(2.26, 0.71, 1)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Leads")
+material_override = ExtResource("Weather")
+
+[node name="Grating" type="MeshInstance3D" parent="."]
+position = Vector3(8.27, 4.1, 34.67)
+scale = Vector3(0.76, 0.76, 0.76)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Burst")
+material_override = ExtResource("Weather")
+
+[node name="ServiceDoor" type="MeshInstance3D" parent="."]
+position = Vector3(5.44, 1.01, 14.55)
+scale = Vector3(1.07, 1.07, 1.07)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Shutter")
+material_override = ExtResource("Weather")
+
+[node name="PipeSplit" type="MeshInstance3D" parent="."]
+position = Vector3(-6.01, 2.91, 27.5)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(0.59, 0.548, 0.59)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Burst")
+material_override = ExtResource("Weather")
+
+[node name="BlindVent" type="MeshInstance3D" parent="."]
+position = Vector3(-1.02, 0.42, 15.22)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.96, 0.54, 0.68)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Shutter")
+material_override = ExtResource("Weather")
+
+[node name="UpperMain" type="MeshInstance3D" parent="."]
+position = Vector3(39.95, 8.65, 22)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.07, 1.07, 1.07)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Burst")
+material_override = ExtResource("Weather")
+
+[node name="UpperSash" type="MeshInstance3D" parent="."]
+position = Vector3(39.91, 5.91, 32)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.21, 1.21, 1.21)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Shutter")
+material_override = ExtResource("Weather")
+
+[node name="KilnLead" type="MeshInstance3D" parent="."]
+position = Vector3(21.33, 9.8, 17.23)
+rotation = Vector3(0, 0.02, 0)
+scale = Vector3(0.63, 0.78, 1)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Leads")
+material_override = ExtResource("Weather")
+
+[node name="SeizedImpeller" type="MeshInstance3D" parent="."]
+position = Vector3(0.043, 2.16, 47.99)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(1.10, 1.10, 1.10)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Extractor")
+material_override = ExtResource("Weather")
+
+[node name="IntakeHousing" type="MeshInstance3D" parent="."]
+position = Vector3(31.829, 2.45, 36.87)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(0.716, 0.716, 0.716)
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("Extractor")
+material_override = ExtResource("Weather")
+
+[node name="Scatter" type="Node3D" parent="."]
+
+[node name="CoilEnds" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(15.59, 2, 45.25)
+rotation = Vector3(0, 0.11, 0)
+scale = Vector3(0.68, 0.68, 0.68)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Offcuts")
+material_override = ExtResource("Weather")
+
+[node name="ShiftSheets" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(21.37, 2, 46.15)
+rotation = Vector3(0, -0.24, 0)
+scale = Vector3(0.68, 0.68, 0.68)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Spill")
+material_override = ExtResource("Weather")
+
+[node name="SouthPallet" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(12.77, 0, 41.21)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(0.79, 0.79, 0.79)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Skid")
+material_override = ExtResource("Weather")
+
+[node name="BurstMain" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(25.6, 0, 35.56)
+rotation = Vector3(0, -0.17, 0)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Offcuts")
+material_override = ExtResource("Weather")
+
+[node name="EastFoot" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(31.55, 0, 28.36)
+rotation = Vector3(0, -1.5708, 0)
+scale = Vector3(1.3, 1.3, 1.3)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Spall")
+material_override = ExtResource("Weather")
+
+[node name="Intake" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(0.09, 0, 35.91)
+rotation = Vector3(0, 1.5708, 0)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Skid")
+material_override = ExtResource("Weather")
+
+[node name="PumpFoot" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(7.45, 0, 15.22)
+scale = Vector3(1.09, 1.09, 1.09)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Spall")
+material_override = ExtResource("Weather")
+
+[node name="Channel" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(-5.07, 0, 28.02)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(0.8, 0.8, 0.8)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Offcuts")
+material_override = ExtResource("Weather")
+
+[node name="BlindSill" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(-1.41, 0, 15.43)
+rotation = Vector3(0, -1.48, 0)
+scale = Vector3(0.84, 0.61, 0.58)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 26.0
+visibility_range_end_margin = 2.0
+mesh = ExtResource("Spall")
+material_override = ExtResource("Weather")
+
+[node name="PumpBase" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(0.36, 0, 6.44)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(0.79, 0.79, 0.79)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Spall")
+material_override = ExtResource("Weather")
+
+[node name="UpperRack" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(37.45, 5, 30.75)
+scale = Vector3(0.87, 0.87, 0.87)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Skid")
+material_override = ExtResource("Weather")
+
+[node name="RampCast" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(32.74, 5, 40.94)
+rotation = Vector3(0, 1.5708, 0)
+scale = Vector3(0.69, 0.69, 0.69)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Offcuts")
+material_override = ExtResource("Weather")
+
+[node name="Manifest" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(35.77, 5, 33.14)
+rotation = Vector3(0, 0.46, 0)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Spill")
+material_override = ExtResource("Weather")
+
+[node name="Grate" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(13.25, 0, 17.98)
+rotation = Vector3(0, -0.42, 0)
+scale = Vector3(0.83, 0.83, 0.83)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Offcuts")
+material_override = ExtResource("Weather")
+
+[node name="Pier" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(6.31, 0, 22.06)
+scale = Vector3(1.1, 1.1, 1.1)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 33.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("Spall")
+material_override = ExtResource("Weather")
+
+[node name="FailedGrate" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(15.69, 0, 36.46)
+rotation = Vector3(0, -0.35, 0)
+scale = Vector3(1.18, 1.18, 1.18)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 30.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("ServiceFloor")
+material_override = ExtResource("Weather")
+
+[node name="PumpLine" type="MeshInstance3D" parent="Scatter"]
+position = Vector3(-4.3, 0, 6.35)
+rotation = Vector3(0, 2.64, 0)
+scale = Vector3(0.69, 0.69, 0.69)
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 30.0
+visibility_range_end_margin = 3.0
+mesh = ExtResource("ServiceFloor")
+material_override = ExtResource("Weather")
+
+[node name="Residue" type="MeshInstance3D" parent="Scatter"]
+cast_shadow = 0
+gi_mode = 0
+mesh = ExtResource("marks")
+material_override = ExtResource("scar")

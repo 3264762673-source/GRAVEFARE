@@ -50,6 +50,7 @@ func _run() -> void:
 		u.check(game.settings.campaign_unlocked == unlock, "campaign progress untouched")
 	game.open_main_menu()
 	await u.frames(5)
+	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("YARD_PILOT_RESULT")
 
 

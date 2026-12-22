@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="mill_scale"]
 [ext_resource type="ArrayMesh" path="res://game/greyline/nave/Ribs.res" id="1_roof"]
 [ext_resource type="ArrayMesh" path="res://game/greyline/nave/East.res" id="2_east"]
 [ext_resource type="ArrayMesh" path="res://game/greyline/nave/West.res" id="3_west"]
@@ -34,6 +35,7 @@ shader_parameter/glint = Color(0.283, 0.523, 0.58, 1)
 
 [sub_resource type="ShaderMaterial" id="Lancet"]
 shader = ExtResource("18_pane")
+shader_parameter/scale_map = ExtResource("mill_scale")
 shader_parameter/lower_bay = true
 shader_parameter/tracery = ExtResource("19_glass")
 shader_parameter/wear = ExtResource("16_current")

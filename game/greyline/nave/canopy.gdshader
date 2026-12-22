@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
 
+#include "res://assets/client/greyline/breakage/age.gdshaderinc"
 #include "res://game/greyline/nave/daybreak.gdshaderinc"
 
 uniform sampler2D wear : repeat_enable, filter_linear_mipmap;
@@ -180,6 +181,14 @@ void fragment() {
 		vec3 glass = mix(vec3(.215,.37,.47), vec3(.45,.38,.28), smoothstep(.12,.57,pane.r - pane.b));
 		float frost = .77 + .12 * stain + .11 * grain;
 		col = mix(iron, glass * frost, smoothstep(.053,.31,value)) + vec3(.095,.12,.13) * glint;
+	}
+	// Old smoke catches on the glass and dries into streaks along the ribs.
+	vec4 soot = texture(scale_map, tex*.51);
+	float blister = smoothstep(.43,.75,.56*soot.r+.34*soot.g+.10*soot.a);
+	if (lower_bay || (id>1.5 && id<4.5)) {
+		col *= 1.0 - .46*blister - .43*soot.b;
+	} else if (id < 5.5) {
+		col = mix(col, vec3(.253,.119,.062)*(.35+soot.a), .72*blister);
 	}
 	ALBEDO=mix(col,horizon,haze*(id>5.5?.18:.37));
 }

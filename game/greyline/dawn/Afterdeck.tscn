@@ -1,11 +1,13 @@
 [gd_scene format=3]
 
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="mill_scale"]
 [ext_resource type="Shader" path="res://game/greyline/dawn/castwork.gdshader" id="cast"]
 [ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/SpanCar.tscn" id="car"]
 
 [sub_resource type="ShaderMaterial" id="Weather"]
 shader = ExtResource("cast")
+shader_parameter/scale_map = ExtResource("mill_scale")
 shader_parameter/grain = ExtResource("iron")
 
 [sub_resource type="BoxMesh" id="Cast"]

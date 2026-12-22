@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/client/greyline/breakage/limewash.gdshader" id="plaster"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="wear"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_ashlar_albedo.png" id="brick"]
+
+[resource]
+shader = ExtResource("plaster")
+shader_parameter/scale_map = ExtResource("wear")
+shader_parameter/brick = ExtResource("brick")

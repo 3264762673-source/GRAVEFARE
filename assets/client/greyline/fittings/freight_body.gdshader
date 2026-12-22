@@ -1,6 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
+#include "res://assets/client/greyline/breakage/age.gdshaderinc"
 // Oxide red is outbound. Slate blue is returning to the sorting yard.
 // Both finishes use the existing yard's rivet, pitting and roughness maps.
 uniform sampler2D plate : filter_linear_mipmap, repeat_enable;
@@ -58,8 +59,11 @@ void fragment() {
 	float crisp = 1.0 - smoothstep(0.006, 0.048, length(fwidth(mill)));
 	float scratch_depth = clamp((flakes.g - 0.271) * 2.15 - (pit - 0.51) * 0.55, -0.33, 0.372);
 	float oxide = smoothstep(0.042, 0.167, flakes.r - flakes.b + (drips.r - drips.g) * 0.58);
+	vec4 decay = texture(scale_map, mill*.44);
+	float bleed = smoothstep(.46,.73,.55*decay.g + .37*decay.r + .15*wear.w + .08*decay.a);
+	oxide = max(oxide, bleed);
 	float exposed = smoothstep(0.219, 0.367, scratch_depth + 0.064 * wear.y);
-	vec3 pigment = mix(finish.rgb, vec3(0.325, 0.139, 0.076), oxide * 0.377);
+	vec3 pigment = mix(finish.rgb, vec3(0.325, 0.139, 0.076), oxide * 0.68);
 	pigment = mix(pigment, vec3(0.527, 0.492, 0.445), exposed * 0.383 * crisp);
 	pigment *= (0.936 + 0.47 * scratch_depth + 0.23 * wear.y) * (0.93 + 0.31 * drips.b);
 	pigment *= 1.0 - (0.106 + 0.18 * (1.0 - drips.g)) * wear.w;
@@ -78,7 +82,7 @@ void fragment() {
 	vec3 bounce = mix(vec3(0.196, 0.174, 0.144), vec3(0.219, 0.309, 0.388), wear.z);
 	NORMAL = n;
 	ALBEDO = pigment * wear.x;
-	ROUGHNESS = clamp(0.592 + 0.211 * pit - 0.33 * finish.a + 0.102 * oxide - 0.13 * wear.y, 0.292, 0.839);
-	METALLIC = finish.a * (1.0 - oxide * 0.305);
-	EMISSION = (glint + pigment * (bounce + 0.101 * wear.y)) * wear.x;
+	ROUGHNESS = clamp(0.592 + 0.211 * pit - 0.33 * finish.a + 0.245 * oxide - 0.13 * wear.y, 0.292, 0.839);
+	METALLIC = finish.a * (1.0 - oxide * 0.81);
+	EMISSION = (glint * (1.-.66*oxide) + pigment * (bounce + 0.101 * wear.y)) * wear.x;
 }
