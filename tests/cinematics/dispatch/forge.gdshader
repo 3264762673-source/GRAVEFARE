@@ -6,7 +6,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 uniform sampler2D scale_map : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 steel : source_color = vec3(0.59, 0.639, 0.667);
 uniform vec3 milled : source_color = vec3(0.806, 0.818, 0.802);
-uniform vec3 red_lead : source_color = vec3(0.536, 0.166, 0.096);
+uniform vec3 red_lead : source_color = vec3(0.472, 0.162, 0.104);
 uniform vec3 bronze : source_color = vec3(0.756, 0.492, 0.239);
 uniform vec3 clasp : source_color = vec3(0.142, 0.286, 0.297);
 uniform vec3 leather : source_color = vec3(0.192, 0.132, 0.092);
@@ -50,7 +50,7 @@ void fragment() {
     vec3 bare = mix(steel, milled, smoothstep(0.55, 1.0, rub));
     vec3 stock = mix(steel * vec3(0.75, 0.80, 0.84), steel, smoothstep(0.32, 0.95, rub));
     float metal = 0.87;
-    float rough = 0.49;
+    float rough = 0.53;
     float spec = 0.48;
     float depth = 0.000057;
     if (part == 1 || part == 8) {
@@ -88,6 +88,13 @@ void fragment() {
         spec = 0.84;
         depth = 0.0;
         wear = 0.0;
+    }
+    // The bent shoulder is cold-forged and peened. Its broad face
+    // should never flare as brightly as a machined edge.
+    if (part == 0 && UV.y > 0.21 && UV.y < 0.25 && abs(UV.x) < 0.019) {
+        stock *= 0.76;
+        rough = 0.63;
+        wear *= 0.16;
     }
     float profile = mix(depth * (0.6 * chips + pits + 0.8 * scale),
                         0.000017 * brush - 0.000031, wear);

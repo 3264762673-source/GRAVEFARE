@@ -20,6 +20,24 @@ const HEAVY: Array[Vector3] = [
 	Vector3(44, 60, 31),
 ]
 const FAN: Array[float] = [-4.7, -1.0, 2.0, 5.0]
+const CARRIED_SCALE := 0.64
+const GRIP_LAG: Array[float] = [0.093, 0.048, 0.0, 0.112, 0.133]
+# Yaw, followed by three anatomically separate phalange angles.
+const HOLD: Array[Vector4] = [
+	Vector4(0, 9, 27, 13),
+	Vector4(0, 9, 21, 14),
+	Vector4(-0.5, 13, 29, 16),
+	Vector4(-2.1, 22, 35, 23),
+	Vector4(-17, 4, 25, 23),
+]
+const PRESS: Array[Vector4] = [
+	Vector4(0, 15, 32.53, 19),
+	Vector4(0, 13.18, 27, 19),
+	Vector4(-0.5, 15.55, 34, 19),
+	Vector4(-1.68, 23, 36, 24),
+	Vector4(-16.4, 4, 26, 23),
+]
+const GRIP_VERTICES := [231, 3454, 4444, 1773, 2433, 3101]
 
 @export var steel_clay: Material
 @export var glove_clay: Material
@@ -28,7 +46,8 @@ const FAN: Array[float] = [-4.7, -1.0, 2.0, 5.0]
 @export_range(0.018, 0.08, 0.001) var first_gap := 0.038
 
 var _paint: Dictionary[MeshInstance3D, Material] = {}
-var _original: Transform3D
+var _held: bool = false
+var _reading: bool = false
 var _state: String = "D04"
 var _view: String = "beauty"
 var _arrival: Vector3
@@ -54,7 +73,6 @@ var _base: Transform3D
 
 
 func _ready() -> void:
-	_original = drum.transform
 	_base = wrist.transform
 
 	for part: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
@@ -171,7 +189,15 @@ func _trace(t: float) -> void:
 	aim = aim.lerp(Vector3(-0.249, -0.442, 0.406), reach)
 	var distance := 0.945 - walk * 0.475 + descend * 0.269 + reach * 0.313
 	var yaw := 23.0 - 19.0 * walk - 14.0 * ease - 10.0 * reach
-	_eye(aim, distance, yaw, 15.0 - 3.0 * walk + 7.0 * descend + 2.0 * ease)
+	# The lower deck begins with a sightline across the same brass crown.
+	# By the jam, the close-up trajectory is unaltered.
+	var intro := 1.0 - smoothstep(-0.035, 1.205, t)
+	var rise := 15.0 - 3.0 * walk + 7.0 * descend + 2.0 * ease
+	aim += Vector3(0.056, -0.064, 0.031) * intro
+	distance += 0.575 * intro
+	yaw = lerpf(yaw, -4.0, intro)
+	rise = lerpf(rise, -10.5, intro)
+	_eye(aim, distance, yaw, rise)
 
 
 func review_mode(view: String, clay: bool, residue: bool = true, rim: bool = true) -> void:
@@ -185,6 +211,16 @@ func review_mode(view: String, clay: bool, residue: bool = true, rim: bool = tru
 			piece.material_override = tool_clay
 		else:
 			piece.material_override = steel_clay
+	if _state == "D06":
+		$ArchiveDrive.visible = false
+		$Coupling.visible = false
+		spanner.visible = false
+		$Case.visible = view not in ["hand", "cylinder"]
+		wrist.visible = _held and view not in ["cylinder", "body"]
+		drum.visible = _held and view not in ["hand", "body"]
+		$Journal/Backlight.visible = rim
+		sample(_elapsed)
+		return
 	var isolated := view in ["tool", "rear", "edge"]
 	var solo := view in ["hand", "tool_layer", "body", "cylinder", "fx"]
 	$ArchiveDrive.visible = not isolated and (not solo or view == "body")
@@ -201,7 +237,127 @@ func review_mode(view: String, clay: bool, residue: bool = true, rim: bool = tru
 	sample(_elapsed)
 
 
+# The caller supplies a possession observation. The local object is never
+# awarded and the actual game journal is never opened by this proposal.
+func enter_study(has_cylinder: bool) -> void:
+	_state = "D06"
+	_held = has_cylinder
+	_reading = false
+	_elapsed = 0.0
+	lens.fov = rad_to_deg(2.0 * atan(FILM.y / (2.0 * 65.0)))
+	var anchor: Transform3D = $Held.transform
+	(
+			drum.transform
+	) = (
+			anchor
+			* Transform3D(
+					Basis.IDENTITY.scaled(Vector3.ONE * CARRIED_SCALE),
+					Vector3.DOWN * 0.417 * CARRIED_SCALE
+			)
+	)
+	(
+			wrist.transform
+	) = anchor * Transform3D(Basis(Vector3.BACK, -8.0 * RAD), Vector3(-0.09418, 0.04255, 0.0))
+	$Fixtures.visible = false
+	$Journal.visible = true
+	review_mode("beauty", false)
+
+
+func open_journal() -> bool:
+	if not _held or _state != "D06" or _reading:
+		return false
+	_reading = true
+	sample(0.0)
+	return true
+
+
+func close_journal() -> void:
+	_reading = false
+	if _state == "D06":
+		sample(0.0)
+
+
+func is_reading() -> bool:
+	return _reading and _held and _state == "D06"
+
+
+func _grip(t: float) -> void:
+	for digit: int in 5:
+		var lag: float = GRIP_LAG[digit]
+		var take := smoothstep(0.0, 0.77 + lag, t) * 0.048
+		var load_up := smoothstep(0.69 + lag, 2.60 + lag, t) * 0.952
+		var ease := smoothstep(2.69 + lag, 4.24 + lag, t) * 0.56
+		var pressure := clampf(take + load_up - ease, 0.0, 1.0)
+		var a: Vector4 = HOLD[digit].lerp(PRESS[digit], pressure) * RAD
+		var j := 1 + 3 * digit
+		var first := Quaternion(Vector3.UP, a.x) * Quaternion(Vector3.BACK, -a.y)
+		if digit == 4:
+			first *= Quaternion(Vector3.RIGHT, 32.0 * RAD)
+		palm.set_bone_pose_rotation(j, first)
+		palm.set_bone_pose_rotation(j + 1, Quaternion(Vector3.BACK, -a.z))
+		palm.set_bone_pose_rotation(j + 2, Quaternion(Vector3.BACK, -a.w))
+
+
+func _reading_eye() -> void:
+	var top: Vector3 = $Held.position
+	match _view:
+		"front", "wide":
+			_eye(top + Vector3(0.0, -0.18, 0.0), 2.26, 0.0, 0.0)
+		"side":
+			_eye(top + Vector3(0.0, -0.18, 0.0), 2.26, 84.0, 4.0)
+		"contact":
+			_eye(top + Vector3(0.0, -0.003, 0.0), 0.54, 68.0, 13.0)
+		"reverse":
+			_eye(top + Vector3(0.0, -0.003, 0.0), 0.575, 174.0, 9.0)
+		_:
+			_eye(top + Vector3(0.103, -0.003, 0.0), 0.916, 21.0, 9.5)
+
+
+func grip_snapshot(full: bool = false) -> Dictionary:
+	_bones()
+	var local: Transform3D = $Held.global_transform.affine_inverse()
+	var probes: Array[Vector3] = []
+	for i: int in GRIP_VERTICES:
+		probes.append(local * _point(i))
+	var result := { "time_s": _elapsed, "probes": probes }
+	if not full:
+		return result
+	# Conservative envelopes of the carried dodecagonal key, the rounded
+	# live seal and the two tapered shoulders in the key's local metres.
+	var minimum := INF
+	for i: int in _points.size():
+		var p := local * _point(i)
+		var r := Vector2(p.x, p.z).length()
+		var a := maxf(absf(p.x), absf(p.z))
+		var b := minf(absf(p.x), absf(p.z))
+		var plane := maxf(0.965925826 * a + 0.258819045 * b, 0.707106781 * (a + b))
+		var key := maxf(
+				p.y,
+				maxf(
+						-0.04736 - p.y,
+						(plane - (0.03584 - p.y * (13.0 / 74.0)) * 0.965925826) / 1.0143
+				)
+		)
+		var seal := Vector2(r - 0.06912, p.y + 0.03648).length() - 0.0064
+		var cap := maxf(
+				p.y + 0.03488,
+				maxf(-0.05856 - p.y, (r - 0.11776 + (p.y + 0.03488) * (32.0 / 37.0)) * 0.756)
+		)
+		var hub := maxf(
+				p.y + 0.05632,
+				maxf(-0.08448 - p.y, (r - 0.144 + (p.y + 0.05632) * (51.0 / 44.0)) * 0.653)
+		)
+		minimum = minf(minimum, minf(minf(key, seal), minf(cap, hub)))
+	result["clearance_mm"] = minimum * 1000.0
+	return result
+
+
 func sample(time_s: float) -> void:
+	if _state == "D06":
+		_elapsed = clampf(time_s, 0.0, 4.2) if is_reading() else 0.0
+		_grip(_elapsed)
+		_reading_eye()
+		return
 	_elapsed = clampf(time_s, -8.0 / FPS, 3.3 + 8.0 / FPS)
 	var t := _elapsed
 	_reach(t)
