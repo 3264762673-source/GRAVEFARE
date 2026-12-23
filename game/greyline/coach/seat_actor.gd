@@ -7,8 +7,9 @@ const CONTACT := 1.2
 const LOW := 1.4
 const SETTLED := 1.7
 const FLOOR_Y := -0.001
-# Lowest rear seam of the original ReachBody over the forward leather panel.
-const SEAM := 4313
+# Original ReachBody indices for the rear seam, knuckle, and the three
+# corners of its support triangle on the right knee. No generated markers.
+const CONTACTS := [4313, 16497, 11433, 18906, 18905]
 
 @onready var _rig: Skeleton3D = $Marine/Model/Armature/Skeleton3D
 @onready var _body: MeshInstance3D = $Marine/Model/Armature/Skeleton3D/char1
@@ -18,15 +19,21 @@ const SEAM := 4313
 @onready var _pennant: Node3D = $Marine/Model/Armature/Skeleton3D/Plate/Pennant
 @onready var _signal: Node3D = $Marine/Model/Armature/Skeleton3D/Answer
 @onready var _fingers: Node3D = $Marine/Model/Armature/Skeleton3D/HandAct
+@onready var _glove: Skeleton3D = _fingers.get_node("Wrist/Fingers")
+@onready var _fare: MeshInstance3D = _fingers.get_node("Wrist/Fare")
 @onready var _key: OmniLight3D = $Key
 @onready var _rim: OmniLight3D = $Rim
 
 
 var _left: Limbs.Chain
 var _right: Limbs.Chain
+var _palm: Limbs.Chain
+var _wrist: int
+var _elbow: int
 var _hips: int
 var _chest: int
 var _neck: int
+var _arm: int
 var _time: float
 var _coach: Node3D
 var _seated_mesh: ArrayMesh
@@ -41,8 +48,12 @@ func _ready() -> void:
 	_hips = _rig.find_bone(&"Hips")
 	_chest = _rig.find_bone(&"Spine02")
 	_neck = _rig.find_bone(&"neck")
+	_arm = _rig.find_bone(&"LeftArm")
 	_left = Limbs.Chain.new(_rig, &"LeftFoot")
 	_right = Limbs.Chain.new(_rig, &"RightFoot")
+	_palm = Limbs.Chain.new(_rig, &"RightHand")
+	_wrist = _rig.find_bone(&"LeftHand")
+	_elbow = _rig.get_bone_parent(_wrist)
 	_walking_mesh = _fingers.reach_body
 	_ride.modification_processed.connect(_support)
 
@@ -81,6 +92,7 @@ func sample(camera: Camera3D, coach: Node3D, seconds: float, progress: float) ->
 	_fingers.frame(&"home", sit)
 	_signal.frame(&"home", sit)
 	coach.pass_fare(_fingers, &"home", sit)
+	_hold_edge()
 	var narrow := 1.0 - smoothstep(1.20, 1.88, camera.get_viewport().get_visible_rect().size.aspect())
 	camera.rotate_object_local(Vector3.UP, -0.124 * narrow)
 	camera.fov += 4.0 * narrow
@@ -108,13 +120,14 @@ func _plant_treads() -> ArrayMesh:
 	for b: int in skin.get_bind_count():
 		var key: StringName = skin.get_bind_name(b)
 		slots[key if key else _rig.get_bone_name(skin.get_bind_bone(b))] = b
-	for j: int in 4:
-		var slot: int = SEAM * 4 + j
-		var bind: int = bones[slot]
-		var key: StringName = skin.get_bind_name(bind)
-		_joint.append(_rig.find_bone(key) if key else skin.get_bind_bone(bind))
-		_point.append(skin.get_bind_pose(bind) * points[SEAM])
-		_weight.append(weights[slot])
+	for id: int in CONTACTS:
+		for j: int in 4:
+			var slot: int = id * 4 + j
+			var bind: int = bones[slot]
+			var key: StringName = skin.get_bind_name(bind)
+			_joint.append(_rig.find_bone(key) if key else skin.get_bind_bone(bind))
+			_point.append(skin.get_bind_pose(bind) * points[id])
+			_weight.append(weights[slot])
 	for i: int in points.size():
 		var v: Vector3 = points[i]
 		if v.y >= 0.145:
@@ -170,10 +183,7 @@ func _support() -> void:
 		_plant(_right, -1.0, unit)
 		if pass_index == 2:
 			break
-		var seam := Vector3.ZERO
-		for i: int in _joint.size():
-			seam += (_rig.get_bone_global_pose(_joint[i]) * _point[i]) * _weight[i]
-		seam = mount * seam
+		var seam: Vector3 = mount * _contact(0)
 		# The front panel runs from the crown at 466.5 mm down by 5 mm
 		# over 201.6 mm of leather. Both vertices follow the same load.
 		var leather: float = 0.4665 - (seam.z - 0.391) * 0.005 / 0.2016
@@ -181,20 +191,54 @@ func _support() -> void:
 		_rig.set_bone_global_pose(_hips, anchor)
 
 
+	# Pin the other knuckle to the actual moving knee, leaving the hand
+	# rotation from Ride intact. One correction accounts for the small
+	# residual forearm influence on the edge of the gauntlet.
+	var rest: Vector3 = 0.40 * _contact(2) + 0.45 * _contact(3) + 0.15 * _contact(4)
+	var palm: Transform3D = _rig.get_bone_global_pose(_palm.end)
+	for pass_index: int in 2:
+		palm.origin += rest - _contact(1)
+		_palm.plant(_rig, palm)
+
+
+func _contact(id: int) -> Vector3:
+	var p := Vector3.ZERO
+	for i: int in range(id * 4, id * 4 + 4):
+		if _weight[i] > 0.0:
+			p += (_rig.get_bone_global_pose(_joint[i]) * _point[i]) * _weight[i]
+	return p
+
+
 # Keep the outlets off the backrest. The lower spine gives under their
-# weight 80 ms later than the hips, without steering the neck or visor.
+# weight after the hips land, without steering the neck or visor.
 func _brace() -> void:
-	var pitch: float = 0.253 + 0.019 * smoothstep(0.23, 0.94, _time)
-	pitch -= 0.032 * smoothstep(CONTACT, LOW + 0.08, _time)
-	pitch += 0.013 * smoothstep(LOW + 0.08, SETTLED, _time)
+	var pitch: float = 0.272 + 0.019 * smoothstep(0.23, 0.94, _time)
+	pitch -= 0.051 * smoothstep(LOW - 0.055, LOW + 0.105, _time)
+	pitch += 0.013 * smoothstep(LOW + 0.105, SETTLED, _time)
 	var torso: Transform3D = _rig.get_bone_global_pose(_chest)
 	var axis: Vector3 = (_rig.global_basis.inverse() * Vector3.RIGHT).normalized()
 	var head: Basis = _rig.get_bone_global_pose(_neck).basis
+	var arm: Basis = _rig.get_bone_global_pose(_arm).basis
 	torso.basis = Basis(axis, pitch) * torso.basis
 	_rig.set_bone_global_pose(_chest, torso)
 	var gaze: Transform3D = _rig.get_bone_global_pose(_neck)
 	gaze.basis = head
 	_rig.set_bone_global_pose(_neck, gaze)
+	# Keep the forearm on its original arc, clear of the rising knee.
+	var shoulder: Transform3D = _rig.get_bone_global_pose(_arm)
+	shoulder.basis = arm
+	_rig.set_bone_global_pose(_arm, shoulder)
+	# Settle the ticket outside the knee in the existing wrist-lowering
+	# interval. Roll mainly about the elbow-to-wrist axis.
+	var lower: float = smoothstep(0.37, 0.64, _time / 6.0)
+	var elbow: Transform3D = _rig.get_bone_global_pose(_elbow)
+	var fore: Vector3 = elbow.origin.direction_to(_rig.get_bone_global_pose(_wrist).origin)
+	elbow.basis = Basis(fore, deg_to_rad(-25.0) * lower) * elbow.basis
+	_rig.set_bone_global_pose(_elbow, elbow)
+	var wrist: Transform3D = _rig.get_bone_global_pose(_wrist)
+	var roll: Vector3 = (_rig.global_basis.inverse() * Vector3.BACK).normalized()
+	wrist.basis = Basis(roll, deg_to_rad(-14.0) * lower) * wrist.basis
+	_rig.set_bone_global_pose(_wrist, wrist)
 
 
 func _plant(chain: Limbs.Chain, side: float, unit: float) -> void:
@@ -208,3 +252,28 @@ func _plant(chain: Limbs.Chain, side: float, unit: float) -> void:
 	var toe: int = _rig.find_bone(&"LeftToeBase" if side > 0.0 else &"RightToeBase")
 	_rig.set_bone_pose_position(toe, _rig.get_bone_rest(toe).origin)
 	_rig.set_bone_pose_rotation(toe, _rig.get_bone_rest(toe).basis.get_rotation_quaternion())
+
+
+# Only the two digits carrying the ticket are fixed in the palm. The other
+# fingers still follow the home gesture. Both padded tips grip the outer
+# edge throughout the wrist turn, clear of the stamped face and knee.
+func _hold_edge() -> void:
+	var index := Quaternion(Vector3.RIGHT, deg_to_rad(-41.620))
+	index *= Quaternion(Vector3.UP, deg_to_rad(-27.219))
+	_glove.set_bone_pose_rotation(1, index * Quaternion(Vector3.FORWARD, deg_to_rad(79.933)))
+	_glove.set_bone_pose_rotation(2, Quaternion(Vector3.FORWARD, deg_to_rad(35.060)))
+	_glove.set_bone_pose_rotation(3, Quaternion(Vector3.FORWARD, deg_to_rad(19.056)))
+	var thumb := Quaternion(Vector3.UP, deg_to_rad(-20.608))
+	thumb *= Quaternion(Vector3.FORWARD, deg_to_rad(21.607))
+	_glove.set_bone_pose_rotation(13, thumb * Quaternion(Vector3.RIGHT, deg_to_rad(35.577)))
+	_glove.set_bone_pose_rotation(14, Quaternion(Vector3.FORWARD, deg_to_rad(22.286)))
+	_glove.set_bone_pose_rotation(15, Quaternion(Vector3.FORWARD, deg_to_rad(12.581)))
+	var grip := Basis(
+			Vector3(-0.39037, 0.89859, -0.20036),
+			Vector3(0.59440, 0.41218, 0.69051),
+			Vector3(0.70307, 0.15046, -0.69502)
+	).orthonormalized()
+	var palm: Transform3D = _glove.get_bone_global_pose(0)
+	var size: float = (_glove.transform.affine_inverse() * _fare.transform).basis.x.length()
+	var edge := Transform3D(grip.scaled(Vector3.ONE * size), Vector3(12.82004, -12.94593, 10.67445))
+	_fare.transform = _glove.transform * palm * edge
