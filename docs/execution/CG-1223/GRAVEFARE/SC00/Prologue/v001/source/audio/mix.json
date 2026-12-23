@@ -1,0 +1,413 @@
+{
+  "sequence": 0,
+  "scope": "Continuous unpaused editorial reconstruction from project bindings",
+  "absolute_clock": "Milliseconds from event 0, 48 samples per millisecond, out exclusive",
+  "format": "48 kHz stereo PCM24, signed integer nearest rounding, no master limiter",
+  "timeline_frames": 1914,
+  "samples_per_channel": 3062400,
+  "sum_once": [
+    "music",
+    "environment",
+    "radio",
+    "pack",
+    "weapons",
+    "squad",
+    "impacts",
+    "breath",
+    "armor",
+    "boots",
+    "mechanics",
+    "knocks",
+    "dialogue_wet"
+  ],
+  "bypass": "Replace dialogue_wet with dialogue_dry. Mute both mixes.",
+  "raw_backup": "source/audio/dialogue_as_supplied_48k.wav contains only SRC, clock placement and duplication.",
+  "source_speed": "Unchanged mono 44100 via Kaiser beta 9 polyphase 160/147. No pitch change on voices.",
+  "one_shots": "events.csv lists physical trigger crossings, original source, trim, pitch and pan.",
+  "pan_law": "Per-channel square root of 1 minus pan on L and 1 plus pan on R.",
+  "pitch": "Project SFX pitch via Kaiser beta 9 polyphase 1000 over rounded pitch times 1000.",
+  "capacity": "Shots 3, Volley 4. Stolen tails close over 144 samples using a squared cosine.",
+  "volley": "First cycle pulse only. Silent preparation consumes clock zero. No duplicate tracer sounds.",
+  "layers": {
+    "music": {
+      "path": "audio/last_train/shore_score.ogg",
+      "play_ms": 0,
+      "source_in_ms": 0,
+      "end_ms": 63800,
+      "fader_ms_db": [
+        [
+          0,
+          -9.5
+        ],
+        [
+          9000,
+          -10
+        ],
+        [
+          10960,
+          -6
+        ],
+        [
+          11910,
+          -10.5
+        ],
+        [
+          13400,
+          -12
+        ],
+        [
+          16500,
+          -11.5
+        ],
+        [
+          20220,
+          -12.5
+        ],
+        [
+          25320,
+          -16
+        ],
+        [
+          28200,
+          -14
+        ],
+        [
+          29800,
+          -12
+        ],
+        [
+          33400,
+          -12
+        ],
+        [
+          34500,
+          -14
+        ],
+        [
+          36600,
+          -14
+        ],
+        [
+          38200,
+          -11.5
+        ],
+        [
+          40000,
+          -11.5
+        ],
+        [
+          41500,
+          -14
+        ],
+        [
+          43710,
+          -14
+        ],
+        [
+          44750,
+          -10
+        ],
+        [
+          50100,
+          -9
+        ],
+        [
+          51000,
+          -5.25
+        ],
+        [
+          56000,
+          -5.25
+        ],
+        [
+          56800,
+          -9.5
+        ],
+        [
+          58600,
+          -9.5
+        ],
+        [
+          61200,
+          -8
+        ],
+        [
+          63800,
+          -7
+        ]
+      ]
+    },
+    "environment": {
+      "path": "audio/last_train/shore_air.ogg",
+      "play_ms": 0,
+      "source_in_ms": 0,
+      "end_ms": 60400,
+      "fader_ms_db": [
+        [
+          0,
+          5
+        ],
+        [
+          3100,
+          7
+        ],
+        [
+          5560,
+          7
+        ],
+        [
+          11100,
+          6
+        ],
+        [
+          12500,
+          15
+        ],
+        [
+          13400,
+          15
+        ],
+        [
+          14600,
+          6
+        ],
+        [
+          24200,
+          6
+        ],
+        [
+          51000,
+          4.25
+        ],
+        [
+          56000,
+          4.25
+        ],
+        [
+          57000,
+          6
+        ],
+        [
+          60400,
+          6
+        ]
+      ]
+    },
+    "radio": {
+      "path": "audio/last_train/shore_comms.ogg",
+      "play_ms": 0,
+      "source_in_ms": 0,
+      "end_ms": 44600,
+      "fader_ms_db": [
+        [
+          0,
+          9
+        ],
+        [
+          28400,
+          9
+        ],
+        [
+          30000,
+          9
+        ],
+        [
+          34200,
+          10
+        ],
+        [
+          36370,
+          12.5
+        ],
+        [
+          40200,
+          10
+        ],
+        [
+          42600,
+          10
+        ],
+        [
+          43600,
+          14
+        ],
+        [
+          44600,
+          14
+        ]
+      ]
+    },
+    "pack": {
+      "path": "audio/last_train/shore_pack.ogg",
+      "play_ms": 0,
+      "source_in_ms": 0,
+      "end_ms": 12100,
+      "fader_ms_db": [
+        [
+          0,
+          2
+        ],
+        [
+          5100,
+          3
+        ],
+        [
+          8700,
+          4
+        ],
+        [
+          10960,
+          6
+        ],
+        [
+          12100,
+          6
+        ]
+      ]
+    }
+  },
+  "faders": "Interpolate linearly in dB between knots and hold end values.",
+  "weapons_and_squad_release_ms_db": [
+    [
+      11910,
+      0
+    ],
+    [
+      12020,
+      -8
+    ],
+    [
+      12240,
+      -22
+    ],
+    [
+      12600,
+      -30
+    ]
+  ],
+  "external_edge_tapers_samples": 96,
+  "p15": "Reuse existing printed dry and wet at 51.100. Full beds continue through both isolated shot tapers.",
+  "receiver": {
+    "band_hz_2pole": [
+      95,
+      8100
+    ],
+    "resonance_hz_q_db": [
+      630,
+      1.1,
+      1.2
+    ],
+    "reflection_lowpass_hz": 4000,
+    "reflection_ms_db_L_R": [
+      [
+        [
+          6.75,
+          -27
+        ],
+        [
+          14.5,
+          -32
+        ]
+      ],
+      [
+        [
+          8.0,
+          -27
+        ],
+        [
+          16.25,
+          -32
+        ]
+      ]
+    ],
+    "filter_tail_ms": 42,
+    "common_voice_guard_dbfs": -2.35,
+    "minimum_filter_samples_origin": [
+      481,
+      72
+    ],
+    "smoothing_samples": 239,
+    "match": "RMS before the common gain guard. P15 retains its original A/B matching."
+  },
+  "dialogue": {
+    "contact": {
+      "gain_db": 1.2,
+      "wet_match_db": -0.575,
+      "common_guard_min_db": 0.0,
+      "receiver": "helmet"
+    },
+    "command": {
+      "gain_db": 1.2,
+      "wet_match_db": -0.3902,
+      "common_guard_min_db": -5.003,
+      "receiver": "helmet"
+    },
+    "hit": {
+      "gain_db": 1.2,
+      "wet_match_db": -0.4241,
+      "common_guard_min_db": -2.0389,
+      "receiver": "helmet"
+    },
+    "vitals": {
+      "gain_db": 3.5,
+      "wet_match_db": 0.2209,
+      "common_guard_min_db": -0.2834,
+      "receiver": "helmet"
+    },
+    "link": {
+      "gain_db": -1,
+      "wet_match_db": 0.0,
+      "common_guard_min_db": 0.0,
+      "receiver": "direct"
+    },
+    "lost": {
+      "gain_db": -1.15,
+      "wet_match_db": 0.0,
+      "common_guard_min_db": 0.0,
+      "receiver": "direct"
+    },
+    "call": {
+      "gain_db": 0.9,
+      "wet_match_db": -0.4915,
+      "common_guard_min_db": -1.1037,
+      "receiver": "helmet"
+    },
+    "flood": {
+      "gain_db": 1.8,
+      "wet_match_db": -0.4872,
+      "common_guard_min_db": -2.9477,
+      "receiver": "helmet"
+    },
+    "knockback": {
+      "direct_reference": "SC00/P15/v001/source/audio/mix.json"
+    },
+    "route": {
+      "gain_db": 1.2,
+      "wet_match_db": -0.5201,
+      "common_guard_min_db": -0.1661,
+      "receiver": "helmet"
+    },
+    "promise": {
+      "gain_db": -0.5,
+      "wet_match_db": -0.1447,
+      "common_guard_min_db": -3.3555,
+      "receiver": "helmet"
+    }
+  },
+  "activity": "Source RMS at least -50 dBFS in full 10 ms windows. Join gaps up to 50 ms.",
+  "bed_activity": "Decoded, untrimmed layer RMS at least -60 dBFS, 10 ms windows joined across gaps up to 90 ms.",
+  "radio": "ShoreComms contains both PTT pairs and the incoming key. Rail/Radio and Rail/Reply are separate players.",
+  "radio_visual_cue_ms": 43660,
+  "radio_baked_edit_ms": 43710,
+  "radio_first_active_window_ms": 43720,
+  "caption_name": "The visual identity changes at 45.700. The second English sentence starts at 45.833 for reading time.",
+  "timing_limits": "Acoustic windows and peaks are not phonetic or inhalation labels.",
+  "review": [
+    "Controller triggers, screen prompts, transients and source maxima are different clocks.",
+    "The score is the complete game edit. Retain the original onset of every bed.",
+    "ShoreAir includes a second impact at 12.780. No new impact or extra radio timeout.",
+    "No continuous surf or radio hiss is bound to this edit. Check the quiet waits by ear.",
+    "No unbound pickup, generated sound, gameplay bus capture, frame handles or UI.",
+    "Review Still and the wood-to-metal impression on a phone and headphones."
+  ]
+}

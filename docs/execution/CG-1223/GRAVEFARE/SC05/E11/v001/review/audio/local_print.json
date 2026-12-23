@@ -1,0 +1,85 @@
+{
+  "scope": "E11 v001 offline reference. Timeline budget only. No video or runtime.",
+  "assets": {
+    "CG-TRACKS-E11": {
+      "status": "delivered",
+      "final_path": "docs/execution/CG-1223/GRAVEFARE/SC05/E11/v001/master/stems/mix.wav",
+      "sha256": "bbab3b6046faf4810dc07c964eb1f692cfb44d52f2ac02b7a5ab6ae8e4c35005",
+      "recipe": "source/audio/mix.json",
+      "objective_check": {
+        "ok": true,
+        "profile": "timed film edit with source and SRT checks",
+        "audio_cli_status": 1,
+        "audio_cli_mono_check": {
+          "duration_s": 1.9,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak_dbfs": -2.47,
+          "rms_dbfs": -27.12,
+          "crest_db": 24.65,
+          "clipped_samples": 0,
+          "dc_offset": -2e-05,
+          "head_silence_s": 0.08,
+          "tail_silence_s": 0.713,
+          "zero_crossings_per_s": 261,
+          "loop_seam_jump": 0.0,
+          "loop_seam_ratio": 0.0,
+          "warnings": [
+            "silence before the sound starts (late trigger feel)"
+          ],
+          "ok": false
+        },
+        "manual_qc_sha256": "1376c0b5a5fbca0933e25832a8949af95babee28bdd66eba29b5e02457cd74e2",
+        "audio_srt": {
+          "master/stems/mix.wav": {
+            "failures": [],
+            "review": [],
+            "subtitles": [
+              {
+                "file": "E11.en.srt",
+                "bytes": 43,
+                "sha256": "a55527ec80cdb40a1a5f8407ef49da9b3d6f569ab0ba8baf84f84bebb3c5e17d",
+                "cues": 1,
+                "end_ms": 1900
+              }
+            ],
+            "audio": {
+              "index": 0,
+              "codec_name": "pcm_s24le",
+              "codec_type": "audio",
+              "sample_rate": "48000",
+              "channels": 2,
+              "bits_per_sample": 24,
+              "time_base": "1/48000",
+              "duration_ts": 91200
+            },
+            "timeline": {
+              "start_s": 0,
+              "reference_frames": 57,
+              "fps": 30
+            },
+            "sync": {
+              "start_delta_ms": 0.0,
+              "end_delta_ms": -0.0,
+              "decoded_audio_seconds": 1.9
+            }
+          }
+        }
+      },
+      "output_license": {
+        "status": "unknown"
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run"
+    }
+  },
+  "delivery_sha256": {
+    "master/stems/knocks.wav": "dabadb3cdfb7fdb3031c4ea6d10be3f08e84de6fafe65028e8ac18dffc80fd4d",
+    "master/stems/mix.wav": "bbab3b6046faf4810dc07c964eb1f692cfb44d52f2ac02b7a5ab6ae8e4c35005",
+    "master/subtitles/E11.en.srt": "a55527ec80cdb40a1a5f8407ef49da9b3d6f569ab0ba8baf84f84bebb3c5e17d",
+    "review/audio/signals.json": "04cbcd8eff81c83e11b4bf000c94aef4641467ca5abaeee96ea5f525d809f530",
+    "review/audio/waveform.png": "cfd517fe3057136ffafd15a627548fc3a8a5ad095f083c9c389e477e1f6a10d5",
+    "source/audio/inputs.json": "e8eb0d61babb93ecb0ede1c772387083032bebe7d45a58de9145e0044f6511ac",
+    "source/audio/mix.json": "219a10d0c5f04b81e5537e05c676a58f4ec93dda0969e497b17f48f822bc8f85"
+  }
+}

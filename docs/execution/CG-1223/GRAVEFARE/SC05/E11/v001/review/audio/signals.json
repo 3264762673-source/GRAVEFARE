@@ -1,0 +1,105 @@
+{
+  "rate_hz": 48000,
+  "format": "stereo PCM24",
+  "reconstruction_max_error_lsb": 0,
+  "frame_origin": "zero-based sample per channel",
+  "tracks": {
+    "master/stems/knocks.wav": {
+      "samples_per_channel": 91200,
+      "meter": {
+        "lufs": -24.12,
+        "dbtp": -4.98,
+        "lra_lu": 0.0,
+        "threshold_lufs": -34.12
+      },
+      "L_R": [
+        {
+          "dc": -1.2737e-05,
+          "peak_dbfs": -5.2229,
+          "peak_sample": 52608,
+          "rms_dbfs": -29.8681,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            3834,
+            57143
+          ]
+        },
+        {
+          "dc": -1.2737e-05,
+          "peak_dbfs": -5.2229,
+          "peak_sample": 52608,
+          "rms_dbfs": -29.8681,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            3834,
+            57143
+          ]
+        }
+      ]
+    },
+    "master/stems/mix.wav": {
+      "samples_per_channel": 91200,
+      "meter": {
+        "lufs": -21.39,
+        "dbtp": -2.23,
+        "lra_lu": 0.0,
+        "threshold_lufs": -31.39
+      },
+      "L_R": [
+        {
+          "dc": -1.748e-05,
+          "peak_dbfs": -2.4729,
+          "peak_sample": 52608,
+          "rms_dbfs": -27.1181,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            3834,
+            57143
+          ]
+        },
+        {
+          "dc": -1.748e-05,
+          "peak_dbfs": -2.4729,
+          "peak_sample": 52608,
+          "rms_dbfs": -27.1181,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            3834,
+            57143
+          ]
+        }
+      ]
+    }
+  },
+  "window_ms": 10,
+  "threshold_relative_to_peak": 0.02,
+  "anchors_ms": [
+    80,
+    1090
+  ],
+  "anchors_samples": [
+    3840,
+    52320
+  ],
+  "peaks_samples": [
+    4128,
+    52608
+  ],
+  "spacing_samples": 48480,
+  "same_as_p15_max_error_lsb": 0,
+  "dual_mono_max_error_lsb": 0,
+  "caption_cps": 5.4945,
+  "one_shot_warning": "The standalone SFX test flags the required 80 ms lead. Retain it for E11 sync."
+}
