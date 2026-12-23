@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/seven/harness/HandRig.tscn" id="glove"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldGauntlet/bracer.obj" id="sleeve"]
+[ext_resource type="Shader" path="res://game/seven/alloy/armour.gdshader" id="armour"]
+
+[sub_resource type="ShaderMaterial" id="Enamel"]
+shader = ExtResource("armour")
+shader_parameter/mask_source = 0
+shader_parameter/near_depth = false
+shader_parameter/alloy_paint = Color(0.171, 0.195, 0.203, 1)
+shader_parameter/alloy_steel = Color(0.365, 0.345, 0.328, 1)
+shader_parameter/alloy_copper = Color(0.487, 0.318, 0.195, 1)
+shader_parameter/wear_gain = 1.48
+shader_parameter/steel_roughness = 0.394
+shader_parameter/copper_roughness = 0.53
+
+[sub_resource type="ShaderMaterial" id="Seal"]
+shader = ExtResource("armour")
+shader_parameter/mask_source = 2
+shader_parameter/near_depth = false
+
+[sub_resource type="CylinderMesh" id="Joint"]
+top_radius = 0.052
+bottom_radius = 0.059
+height = 0.132
+radial_segments = 16
+
+[node name="Wrist" type="Node3D"]
+
+
+[node name="Sleeve" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -0.82, 0, 0.82, 0, 0.82, 0, 0, -0.274, 0.001, 0.0)
+mesh = ExtResource("sleeve")
+material_override = SubResource("Enamel")
+
+
+[node name="Cuff" type="MeshInstance3D" parent="."]
+position = Vector3(-0.039, 0, 0)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("Joint")
+material_override = SubResource("Seal")
+
+[node name="Palm" parent="." instance=ExtResource("glove")]
+transform = Transform3D(0.01,0,0,0,0.01,0,0,0,0.01,0,0,0)
