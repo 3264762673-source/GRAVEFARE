@@ -35,7 +35,7 @@ func _ready() -> void:
 		var item := node as MeshInstance3D
 		if motion.is_ancestor_of(item):
 			item.layers = 64
-		if item != $Pane and item != $Camera/Lens:
+		if item != $Pane and item != $Camera/Lens and item != $Dust:
 			binding[item] = item.material_override
 	$Bag/Shoulder.pose(Vector3(0.0092, 0.068, 0.221), 0.0, 0.0, 0.0, 0.0)
 	camera.cull_mask = 511
@@ -44,7 +44,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	_apply(minf(stop, clock + delta))
+	var next := clock + delta
+	# Avoid spending an extra frame on a floating point remainder.
+	_apply(stop if next >= stop - 0.000000001 else next)
 	if clock >= stop:
 		set_process(false)
 
@@ -133,6 +135,9 @@ func _glass() -> void:
 	) = SubViewport.UPDATE_ALWAYS if showing else SubViewport.UPDATE_DISABLED
 	if not showing:
 		return
+	var film := Vector2i(get_viewport().get_visible_rect().size)
+	if mirror.size != film:
+		mirror.size = film
 	var silver: Camera3D = $Mirror/Silver
 	var at := camera.position
 	at.z = 2.0 * $Pane.position.z - at.z

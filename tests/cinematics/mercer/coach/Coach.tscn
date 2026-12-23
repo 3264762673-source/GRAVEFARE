@@ -35,15 +35,31 @@
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/CoolingSaddles.tres" id="CoolingSaddles"]
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ClinkerRise.tres" id="ClinkerRise"]
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/FreightBody.tres" id="FreightBody"]
-[ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="Steel"]
-[ext_resource type="Material" path="res://assets/client/greyline/fittings/FreightOxide.tres" id="Oxide"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/coach/post.gdshader" id="Paint"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/coach/patina.gdshader" id="Freight"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="scale"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="pits"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="scratch"]
 [ext_resource type="PackedScene" path="res://game/greyline/air/Suspension.tscn" id="Volume"]
 [ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="Ash"]
 [ext_resource type="Shader" path="res://tests/cinematics/mercer/coach/cinders.gdshader" id="Cinder"]
-[ext_resource type="Shader" path="res://assets/client/greyline/fittings/clinker.gdshader" id="Brick"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/coach/soot.gdshader" id="Brick"]
 [ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_ashlar_albedo.png" id="Masonry"]
 
 [ext_resource type="Shader" path="res://tests/cinematics/mercer/coach/panelling.gdshader" id="Deck"]
+
+[sub_resource type="ShaderMaterial" id="Steel"]
+shader = ExtResource("Paint")
+shader_parameter/surface_texture = ExtResource("iron")
+shader_parameter/knurl = ExtResource("pits")
+
+[sub_resource type="ShaderMaterial" id="Oxide"]
+shader = ExtResource("Freight")
+shader_parameter/surface_texture = ExtResource("iron")
+shader_parameter/scale_map = ExtResource("scale")
+shader_parameter/cut = ExtResource("pits")
+shader_parameter/rough = ExtResource("scratch")
+shader_parameter/enamel = Color(0.471, 0.119, 0.091, 1)
 
 [sub_resource type="ShaderMaterial" id="Oiled"]
 resource_local_to_scene = true
@@ -53,7 +69,7 @@ shader_parameter/pitting = ExtResource("pit")
 
 [sub_resource type="ShaderMaterial" id="Silhouette"]
 shader = ExtResource("Brick")
-shader_parameter/ashlar = ExtResource("Masonry")
+shader_parameter/surface_texture = ExtResource("Masonry")
 shader_parameter/sunward = Vector3(0.0, -0.3, -0.83)
 shader_parameter/wake = 0.19
 
@@ -360,7 +376,7 @@ position = Vector3(0,0,0)
 rotation = Vector3(0,0,0)
 layers = 256
 mesh = ExtResource("MailRails")
-material_override = ExtResource("Steel")
+material_override = SubResource("Steel")
 cast_shadow = 0
 
 [node name="MailTies" type="MeshInstance3D" parent="Plant/Yard" groups=["scene_surface"]]
@@ -376,8 +392,8 @@ position = Vector3(2.748,-0.872,-1.57)
 rotation = Vector3(0.136,-1.486,0.046)
 layers = 256
 mesh = ExtResource("LeafRail")
-material_override = ExtResource("Steel")
-cast_shadow = 0
+material_override = SubResource("Steel")
+cast_shadow = 1
 
 
 [node name="Block" type="Node3D" parent="Plant"]
@@ -389,47 +405,47 @@ position = Vector3(0,0.594,0)
 rotation = Vector3(1.57079633, 0, 0)
 layers = 256
 mesh = ExtResource("Barrier")
-material_override = ExtResource("Steel")
-cast_shadow = 0
+material_override = SubResource("Steel")
+cast_shadow = 1
 
 [node name="Cap" type="MeshInstance3D" parent="Plant/Block" groups=["scene_surface"]]
 position = Vector3(0,1.055,0)
 rotation = Vector3(1.57079633, 0, 0)
 layers = 256
 mesh = ExtResource("Barrier")
-material_override = ExtResource("Steel")
-cast_shadow = 0
+material_override = SubResource("Steel")
+cast_shadow = 1
 
 [node name="End" type="MeshInstance3D" parent="Plant/Block" groups=["scene_surface"]]
 position = Vector3(0,-0.551,-1.526)
 rotation = Vector3(0, 0, 0)
 layers = 256
 mesh = ExtResource("Barrier")
-material_override = ExtResource("Steel")
-cast_shadow = 0
+material_override = SubResource("Steel")
+cast_shadow = 1
 
 [node name="Centre" type="MeshInstance3D" parent="Plant/Block" groups=["scene_surface"]]
 position = Vector3(0,-0.551,0.048)
 rotation = Vector3(0, 0, 0)
 layers = 256
 mesh = ExtResource("Barrier")
-material_override = ExtResource("Steel")
-cast_shadow = 0
+material_override = SubResource("Steel")
+cast_shadow = 1
 
 [node name="Coach" type="MeshInstance3D" parent="Plant/Block" groups=["scene_surface"]]
 position = Vector3(0,-0.551,1.526)
 rotation = Vector3(0, 0, 0)
 layers = 256
 mesh = ExtResource("Barrier")
-material_override = ExtResource("Steel")
-cast_shadow = 0
+material_override = SubResource("Steel")
+cast_shadow = 1
 
 [node name="Arch" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
 position = Vector3(8.1,-0.897,-1.713)
 rotation = Vector3(0,-1.571,0)
 layers = 256
 mesh = ExtResource("YardPortHead")
-material_override = ExtResource("Steel")
+material_override = SubResource("Steel")
 cast_shadow = 0
 
 [node name="Seal" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
@@ -437,7 +453,7 @@ position = Vector3(8.04,0.812,-1.713)
 rotation = Vector3(0,-1.571,0)
 layers = 256
 mesh = ExtResource("YardPortLeaf")
-material_override = ExtResource("Steel")
+material_override = SubResource("Steel")
 cast_shadow = 0
 
 [node name="Reservoir" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
@@ -445,7 +461,7 @@ position = Vector3(0.16,-0.741,-6.1)
 rotation = Vector3(0,0.144,0)
 layers = 256
 mesh = ExtResource("CoolingSaddles")
-material_override = ExtResource("Steel")
+material_override = SubResource("Steel")
 cast_shadow = 0
 
 [node name="Tanks" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
@@ -453,7 +469,7 @@ position = Vector3(-3.68,-0.742,-7.71)
 rotation = Vector3(0,0.523,0)
 layers = 256
 mesh = ExtResource("CoolingSaddles")
-material_override = ExtResource("Steel")
+material_override = SubResource("Steel")
 cast_shadow = 0
 
 [node name="Columns" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
@@ -469,7 +485,7 @@ position = Vector3(9.41,0.415,-7.95)
 rotation = Vector3(0,0.877,0)
 layers = 256
 mesh = ExtResource("FreightBody")
-material_override = ExtResource("Oxide")
+material_override = SubResource("Oxide")
 cast_shadow = 0
 
 [node name="Sweeper" type="OmniLight3D" parent="Plant"]

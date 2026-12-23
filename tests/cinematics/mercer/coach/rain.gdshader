@@ -95,5 +95,8 @@ void fragment(){
     col+=vec3(.159,.25,.311)*(gleam+.37*fault);
     ALBEDO=proof?vec3(.34):col;
 	ALPHA=clamp(.34+veil_in+(outside?.033*silver:0.)+gleam*.62+fault*.36+fog+wetness*.046+run*.21*tail+wet.x*.39+wet.y*.26+wet.z*.66+rim*.11+lamp*.064,0.,.96);
-    if (dry_pass) ALPHA=.08+gleam*.62;
+    if (dry_pass) {
+        ALBEDO=proof ? vec3(.34) : vec3(.032,.059,.086);
+        ALPHA=.08+gleam*.62;
+    }
 }

@@ -48,12 +48,12 @@ func _run() -> void:
 	gate.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(gate)
 	study = load(STAGE).instantiate()
-	study.set("autoplay", false)
+	study.set("autoplay", mode == "live")
 	actor = study.get_node("Crossing")
 	var map: Dictionary = study.get_script().get_script_constant_map()
 	var options: Dictionary = map["INSERTS"]
 	var views: Dictionary = map["VIEWS"]
-	if not options.has(shot) or not (views.has(mode) or mode == "geometry"):
+	if not options.has(shot) or not (views.has(mode) or mode in ["geometry", "live"]):
 		u.check(false, "Only the assigned camera studies and known views")
 		study.free()
 		gate.free()
@@ -63,6 +63,10 @@ func _run() -> void:
 	if frames.is_empty():
 		frames = PackedInt32Array(range(count))
 	study.set("shot", shot)
+	# Let the engine settle its startup jitter correction before timing the scene.
+	if mode == "live":
+		for beat: int in 8:
+			await process_frame
 	gate.add_child(study)
 	_prepare()
 	(
@@ -75,6 +79,11 @@ func _run() -> void:
 		"fps": 30,
 		"view": mode,
 	}
+	if mode == "live":
+		await _watch(count)
+		gate.free()
+		u.finish("CG_COACH_RESULT")
+		return
 	var samples: Array = []
 	var location := u.out_dir.path_join(mode)
 	if mode != "geometry":
@@ -99,6 +108,8 @@ func _run() -> void:
 	u.data["samples"] = samples
 	if mode == "geometry" and frames.size() == count:
 		_ground(samples)
+		if shot == "F10":
+			_aperture()
 	if mode == "geometry":
 		var edges: Array = [_pose(0.0), _pose(count / 30.0)]
 		u.data["edges"] = edges
@@ -279,3 +290,104 @@ func _ground(samples: Array) -> void:
 			planted = true
 	u.data["drift_m"] = drift
 	u.check(drift < 0.001, "Stationary tread in the support intervals")
+
+
+# Exercise the real scene clock once, then compare its rest against a fresh seek.
+func _watch(count: int) -> void:
+	var before: float = study.get("clock")
+	var advances: int = 0
+	var expected: float = study.get_process_delta_time()
+	var span := float(count) / 30.0
+	var peak: float = 0.0
+	u.check(study.is_processing() and before == 0.0, "Autoplay at zero")
+	for index: int in count + 6:
+		await process_frame
+		var now: float = study.get("clock")
+		u.check(now >= before and now <= span, "Forward playback in bounds")
+		u.check(absf(now - minf(span, before + expected)) < 0.000001, "Delivered frame delta")
+		expected = study.get_process_delta_time()
+		if now > before:
+			advances += 1
+			peak = maxf(peak, now - before)
+		before = now
+		if not study.is_processing():
+			break
+	u.check(absf(before - span) < 0.000001 and not study.is_processing(), "Natural stop")
+	u.check(peak <= 0.03334 and advances == count, "Thirty Hz")
+	var head: Transform3D = actor.get("head_anchor")
+	var weapon: Node3D = actor.get_node("SevenGun")
+	var camera: Camera3D = study.get_node("Camera")
+	var shoulder: Transform3D = weapon.global_transform
+	var lens: Transform3D = camera.global_transform
+	await process_frame
+	u.check(before == study.get("clock"), "Last pose holds")
+	study.call("sample", 0.0)
+	var end_pose := _pose(span)
+	_probe(end_pose)
+	u.check(head.is_equal_approx(actor.get("head_anchor")), "Head seek")
+	u.check(shoulder.is_equal_approx(weapon.global_transform), "Stock seek")
+	u.check(lens.is_equal_approx(camera.global_transform), "Camera seek")
+	u.data["clock"] = { "increments": advances, "peak_s": peak, "rest_s": before, "last": end_pose }
+
+
+func _aperture() -> void:
+	study.call("sample", 0.5 / 30.0)
+	var camera: Camera3D = study.get_node("Camera")
+	var reflection: Camera3D = study.get_node("Mirror/Silver")
+	u.check(reflection.get_viewport().size == gate.size, "Native reflection")
+	var head: Transform3D = actor.get("head_anchor")
+	var point := head.origin + Vector3.UP * 0.12
+	var virtual := point
+	virtual.z = 2.0 * study.get_node("Pane").position.z - point.z
+	var face := camera.unproject_position(virtual) / Vector2(gate.size)
+	var other := reflection.unproject_position(point) / Vector2(reflection.get_viewport().size)
+	var diff := Vector2(1.0 - other.x, other.y).distance_to(face)
+	u.check(diff < 0.00001 and Rect2(0, 0, 1, 1).has_point(face), "Visor reflection in glass")
+	u.data["image"] = { "mirror_error": diff, "position": [face.x, face.y] }
+	var sets: Dictionary = {}
+	for label: String in ["Seat0", "Bay0", "Saloon"]:
+		var piece: MeshInstance3D = study.get_node(label)
+		sets[label] = piece.global_transform * piece.mesh.get_faces()
+	var beams: Dictionary = {}
+	var from := camera.global_position
+	var samples := { "cushion": Vector3(0.29, 0.458, 0.38), "emblem": Vector3(0.29, 0.82, 0.196) }
+	for key: String in samples:
+		var uv := camera.unproject_position(samples[key]) / Vector2(gate.size)
+		beams[key] = _intersect(sets, from, samples[key], uv)
+	for uv: Vector2 in [Vector2(0.47, 0.751), Vector2(0.65, 0.64), Vector2(0.43, 0.41)]:
+		var ray := camera.project_ray_normal(uv * Vector2(gate.size))
+		beams[str(uv)] = _intersect(sets, from, from + 6.0 * ray, uv)
+	u.data["obstructions"] = beams
+	var feet: Dictionary = {}
+	for id: String in ["End", "Centre", "Coach"]:
+		var leg: MeshInstance3D = study.get_node("Plant/Block/" + id)
+		var bounds := leg.global_transform * leg.get_aabb()
+		var bottom := bounds.position.y
+		var top := bounds.end.y
+		u.check(bottom < -0.896 and top > 0.14, "Buried support at " + id)
+		feet[id] = [bottom, top]
+	u.data["post_heights_m"] = feet
+
+
+func _intersect(sets: Dictionary, origin: Vector3, target: Vector3, uv: Vector2) -> Dictionary:
+	var closest := origin.distance_to(target)
+	var winner := "open"
+	var front := target
+	for label: String in sets:
+		var faces: PackedVector3Array = sets[label]
+		for k: int in range(0, faces.size(), 3):
+			var hit: Variant = Geometry3D.segment_intersects_triangle(
+					origin,
+					target,
+					faces[k],
+					faces[k + 1],
+					faces[k + 2]
+			)
+			if hit == null:
+				continue
+			var gap := origin.distance_to(hit)
+			if gap < closest:
+				closest = gap
+				winner = label
+				front = hit
+	return { "xy": [uv.x, uv.y], "first": winner, "surface_m": _v(front), "intended_m": _v(target) }
