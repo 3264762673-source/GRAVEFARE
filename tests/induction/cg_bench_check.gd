@@ -1,7 +1,8 @@
 extends "res://tests/induction/cg_reel.gd"
 ## Private set only. opt_in=1 samples all 501 frame centres without rendering.
 ## A rendered check with shots=0,36,42,51,277 instead saves the requested
-## views in the isolated check output. Neither mode loads a game or a profile.
+## views in the isolated check output. Use shot_ms=1700,2380,2570 for
+## exact gesture instants. Neither mode loads a game or a profile.
 
 const KEY_TIMES := [
 	0,
@@ -11,9 +12,20 @@ const KEY_TIMES := [
 	1201,
 	1400,
 	1480,
+	1699,
 	1700,
+	1701,
+	1860,
+	1910,
+	2000,
+	2090,
+	2180,
 	2220,
+	2270,
+	3056,
+	3399,
 	3400,
+	3401,
 	3840,
 	4700,
 	6950,
@@ -34,7 +46,7 @@ const KEY_TIMES := [
 ]
 const PADS := [16582, 16452, 16445, 16466, 16495]
 const PLATES := [8906, 10122, 9806, 9527, 9300]
-const BENCH_VIEWS := ["front", "side", "near", "track", "right"]
+const BENCH_VIEWS := ["front", "side", "near", "track", "right", "oblique"]
 const OTHER_NORMAL := Vector3(-0.83703, 0.15675, -0.52423)
 const SEAM := 4313
 const RESULT := "CG_BENCH_RESULT"
@@ -101,7 +113,7 @@ func _run() -> void:
 	_sample(0.0)
 	await u.frames(4)
 	u.check(is_equal_approx(film._duration, 16.7) and game == null, "Isolated authored duration")
-	if _arg("shots", "").is_empty():
+	if _arg("shots", "").is_empty() and _arg("shot_ms", "").is_empty():
 		_prepare()
 		rig.skeleton_updated.connect(_observe)
 		await _validate()
@@ -130,7 +142,7 @@ func _prepare() -> void:
 	var original: Array = actor._walking_mesh.surface_get_arrays(0)
 	u.check(body_skin.positions == original[Mesh.ARRAY_VERTEX], "Original body vertices")
 	u.check(body_skin.indices == original[Mesh.ARRAY_INDEX], "Original body faces")
-	u.check(body_skin.slots.size() == 38 and free_gear.slots.size() == 38, "Both skins have finger joints")
+	u.check(body_skin.slots.size() == 38 and free_gear.slots.size() == 38, "Finger joints")
 	u.check(
 			leather.resource_local_to_scene and leather.get_shader_parameter(&"motion") == 3,
 			"Local pad material"
@@ -198,6 +210,8 @@ func _prepare() -> void:
 		fingers.append(1 if bone >= 13 else (-1 if bone in [1, 2, 3] else 0))
 	grip_vertices.resize(fingers.size())
 	u.data["geometry"] = {
+		"right_skin_vertices": right_glove.size(),
+		"right_fitting_vertices": right_plates.size(),
 		"sole_vertices": soles.size(),
 		"support_vertices": [supports.x, supports.y],
 		"seat_vertices": seat_scan.size(),
@@ -277,6 +291,37 @@ func _knee(prefix: String) -> float:
 	return rad_to_deg((_joint(prefix + "UpLeg") - knee).angle_to(_joint(prefix + "Foot") - knee))
 
 
+func _binding_check(opened: Surface, closed: Surface) -> void:
+	u.check(
+			opened.positions == closed.positions and opened.indices == closed.indices
+			and opened.source.surface_get_material(0) == closed.source.surface_get_material(0),
+			"Unchanged surface, topology and material"
+	)
+	var changed: int = 0
+	var untouched: bool = true
+	var valid: bool = closed.slots.size() == 24 and closed.slots[15] == rig.find_bone(&"RightHand")
+	for i: int in closed.positions.size():
+		var k: int = i * 4
+		if closed.bones[k] != 15:
+			for j: int in range(k, k + 4):
+				if closed.bones[j] != opened.bones[j] or closed.weights[j] != opened.weights[j]:
+					untouched = false
+			continue
+		if opened.bones[k] >= 24 or opened.bones[k + 2] >= 24:
+			changed += 1
+		var total: float = 0.0
+		for j: int in range(k, k + 4):
+			var slot: int = opened.bones[j]
+			if slot == 15 or slot >= 24:
+				total += opened.weights[j]
+			elif opened.bones[j] != closed.bones[j] or opened.weights[j] != closed.weights[j]:
+				valid = false
+		if absf(total - closed.weights[k]) > 0.00004:
+			valid = false
+	u.check(untouched and valid and changed > 0, "Only the right wrist share moves to the digits")
+	u.data.geometry["remapped_glove" if opened == free_skin else "remapped_fittings"] = changed
+
+
 func _observe() -> void:
 	# Modifier poses are restored after skinning. Sample inside the final
 	# skeleton signal, including the actual weight on each side of a seam.
@@ -290,6 +335,12 @@ func _observe() -> void:
 			rest_gear = Surface.new(gear)
 			var original: Array = actor._walking_mesh.surface_get_arrays(0)
 			u.check(supported_skin.bones == original[Mesh.ARRAY_BONES], "Original bone assignments")
+			u.check(
+					body.mesh == actor._seated_mesh and gear.mesh == actor._fingers.reach_fittings,
+					"Restored original knee-support surfaces"
+			)
+			_binding_check(free_skin, supported_skin)
+			_binding_check(free_gear, rest_gear)
 		body_skin = supported_skin
 	else:
 		body_skin = free_skin
@@ -569,6 +620,13 @@ func _validate() -> void:
 			_range(key, row[key])
 		if t < 3.4:
 			_range("withdrawal_mm", row.brace_mm)
+			for key: String in [
+				"free_ticket_mm", "free_ticket_dx", "free_left", "free_right", "free_top",
+				"free_bottom", "wrist_flex", "elbow_angle"
+			]:
+				_range(key, row[key])
+			if t < 1.7:
+				_range("free_opening", row.free_bottom)
 		else:
 			_range("brace_mm", row.brace_mm)
 		if t < 1.2:
@@ -616,7 +674,8 @@ func _validate() -> void:
 		return
 	for ms: int in KEY_TIMES:
 		instants[ms] = await _measure_set(ms * 0.001)
-	for ms: int in [16700, 9380, 3400, 1480, 1200, 520, 0]:
+	for i: int in range(KEY_TIMES.size() - 1, -1, -1):
+		var ms: int = KEY_TIMES[i]
 		var copy_row: Dictionary = await _measure_set(ms * 0.001)
 		for key: String in copy_row:
 			_range("reverse_delta", absf(copy_row[key] - instants[ms][key]))
@@ -665,7 +724,118 @@ func _checks() -> void:
 	u.check(u.data.frames.nod_count == 1, "One answer")
 	u.check(u.data.frames.peak_pitch in range(277, 283), "Lowest visor during hold")
 
+	_free_motion()
 	_check_clock()
+
+
+func _free_motion() -> void:
+	var chest: Dictionary = instants[1700]
+	var relaxed: Dictionary = instants[1860]
+	var home: Dictionary = instants[3400]
+	u.check(
+			absf(chest.wrist_chest_mm) < 50 and chest.brace_mm > 400
+			and chest.tip1_y > chest.wrist_y + 0.14 and chest.back_z < -0.60,
+			"Open acknowledgement at chest height on the original clock"
+	)
+	u.check(
+			relaxed.wrist_flex < chest.wrist_flex - 2.0
+			and absf(relaxed.wrist_y - chest.wrist_y) < 0.01,
+			"Release the wrist before lowering the arm"
+	)
+	var tracks: Array[String] = ["wrist", "elbow"]
+	var half_pad: Array[int] = []
+	var half_plate: Array[int] = []
+	for digit: int in PADS.size():
+		var pad: String = "pad_mm%d" % digit
+		var shell: String = "plate_mm%d" % digit
+		var fit: String = "fit_mm%d" % digit
+		tracks.append("tip%d" % digit)
+		tracks.append("plate%d" % digit)
+		u.check(
+				chest[pad] > (15.0 if digit == 0 else 50.0)
+				and chest[shell] > (7.0 if digit == 0 else 20.0)
+				and absf(relaxed[pad] - chest[pad]) < 0.01
+				and absf(relaxed[shell] - chest[shell]) < 0.01,
+				"Wrist leads the visible finger and fitting %d" % digit
+		)
+		var pad_frame: int = -1
+		var plate_frame: int = -1
+		for frame: int in range(51, 103):
+			var row: Dictionary = observations[frame]
+			var prev: Dictionary = observations[frame - 1]
+			if pad_frame < 0 and row[pad] <= chest[pad] * 0.5:
+				pad_frame = frame
+			if plate_frame < 0 and row[shell] <= chest[shell] * 0.5:
+				plate_frame = frame
+			_range("reopening_mm", maxf(row[pad] - prev[pad], row[shell] - prev[shell]))
+			_range("fit_drift_mm", absf(row[fit] - chest[fit]))
+		u.check(
+				pad_frame > 57 and abs(pad_frame - plate_frame) <= 1
+				and (digit == 0 or (pad_frame > half_pad[-1] and plate_frame > half_plate[-1])),
+				"Ordered pad and plate closure %d" % digit
+		)
+		u.check(
+				instants[3056][pad] < 0.01 and instants[3056][shell] < 0.01
+				and home[pad] == 0 and home[shell] == 0,
+				"Folded before support %d" % digit
+		)
+		half_pad.append(pad_frame)
+		half_plate.append(plate_frame)
+	for frame: int in range(1, 104):
+		var row: Dictionary = observations[frame]
+		var prev: Dictionary = observations[frame - 1]
+		var step: float = 0.0
+		var acceleration: float = 0.0
+		for name: String in tracks:
+			var delta: Vector3 = _read_vector(row, name) - _read_vector(prev, name)
+			step = maxf(step, delta.length())
+			if frame >= 2:
+				var before: Vector3 = _read_vector(observations[frame - 2], name)
+				var old_delta: Vector3 = _read_vector(prev, name) - before
+				acceleration = maxf(acceleration, delta.distance_to(old_delta))
+		_range("gesture_step_mm", 1000.0 * step)
+		_range("gesture_accel_mm", 1000.0 * acceleration)
+		for basis: String in ["palm", "back"]:
+			var angle: float = _read_vector(prev, basis).angle_to(_read_vector(row, basis))
+			_range("palm_step_deg", rad_to_deg(angle))
+		if frame >= 52 and frame <= 102:
+			_range("rise_mm", (row.wrist_y - prev.wrist_y) * 1000.0)
+			_range("return_mm", row.brace_mm - prev.brace_mm)
+	for ms: int in [1700, 3400]:
+		for name: String in tracks:
+			var before: Vector3 = _read_vector(instants[ms - 1], name)
+			var mark: Vector3 = _read_vector(instants[ms], name)
+			var after: Vector3 = _read_vector(instants[ms + 1], name)
+			var step: float = maxf(before.distance_to(mark), mark.distance_to(after))
+			_range("boundary_step_mm", 1000.0 * step)
+	u.check(extrema.reopening_mm[1] < 0.01, "Single monotonic finger closure")
+	u.check(extrema.fit_drift_mm[1] < 2.0, "Pads and their joint plates move together")
+	u.check(extrema.rise_mm[1] <= 0.0 and extrema.return_mm[1] < 0.0, "One withdrawal")
+	u.check(
+			extrema.gesture_step_mm[1] < 30.0 and extrema.gesture_accel_mm[1] < 5.0
+			and extrema.palm_step_deg[1] < 4.0 and extrema.boundary_step_mm[1] < 0.5,
+			"Continuous elbow, wrist, pads and plates through both handoffs"
+	)
+	u.check(
+			extrema.free_ticket_mm[0] > 70.0 and extrema.free_ticket_dx[0] > 0.025
+			and extrema.free_left[0] > 0 and extrema.free_top[0] > 0
+			and extrema.free_bottom[1] < 0.90 and extrema.free_opening[1] < 0.80,
+			"Glove reads to the left of the ticket, with space below the opening"
+	)
+	u.check(
+			extrema.wrist_flex[1] < 52 and extrema.elbow_angle[0] > 50
+			and extrema.elbow_angle[1] < 130,
+			"Forearm and wrist remain in anatomical range"
+	)
+	u.data["acknowledgement"] = {
+		"wrist_height_m": chest.wrist_y,
+		"wrist_chest_mm": chest.wrist_chest_mm,
+		"raised_deg": chest.wrist_flex,
+		"relaxed_deg": relaxed.wrist_flex,
+		"pad_half_frames": half_pad,
+		"plate_half_frames": half_plate,
+		"support_mm": home.brace_mm,
+	}
 
 
 func _check_clock() -> void:
@@ -761,6 +931,11 @@ func _recover() -> void:
 			not actor.visible and body.mesh == actor._fingers.ORIGINAL_BODY and not fare.visible,
 			"Restored actor and hand"
 	)
+	u.check(
+			gear.mesh == actor._fingers.ORIGINAL_GEAR and gear.skin == rest_gear.skin
+			and body.skin == supported_skin.skin,
+			"Skip during gesture restores both skins"
+	)
 	u.check(is_zero_approx(leather.get_shader_parameter(&"rider_depth")), "Reset leather")
 	for tag: StringName in [&"reserved", &"window", &"seat", &"tunnel"]:
 		coach.frame(lens, tag, 0.0)
@@ -773,6 +948,9 @@ func _recover() -> void:
 	actor.begin()
 	var again: Dictionary = await _measure_set(1.4)
 	u.check(absf(again.seam_mm - instants[1400].seam_mm) < 0.05, "Restart contact")
+	u.check(absf(again.pad_mm1 - instants[1400].pad_mm1) < 0.01, "Restart raised hand")
+	var jump: Dictionary = await _measure_set(9.38)
+	u.check(jump.brace_mm < 0.5 and jump.pad_mm1 == 0.0, "Direct seek into original support")
 
 
 func _aim_free_hand() -> void:
@@ -783,10 +961,14 @@ func _aim_free_hand() -> void:
 
 func _inspect() -> void:
 	u.check(DisplayServer.get_name() != "headless", "Private stills require rendered mode")
-	for token: String in _arg("shots", "").split(","):
+	var exact: bool = not _arg("shot_ms", "").is_empty()
+	u.check(not exact or _arg("shots", "").is_empty(), "One time unit per still check")
+	var key: String = "shot_ms" if exact else "shots"
+	for token: String in _arg(key, "").split(","):
 		var frame: int = token.to_int()
 		u.check(
-				token.is_valid_int() and frame >= 0 and frame < 501 and not samples.has(frame),
+				token.is_valid_int() and frame >= 0 and frame < (16701 if exact else 501)
+				and not samples.has(frame),
 				"Unique film frame"
 		)
 		samples.append(frame)
@@ -798,12 +980,15 @@ func _inspect() -> void:
 	rig.skeleton_updated.connect(_aim_free_hand)
 	for frame: int in samples:
 		await process_frame
-		_sample((frame + 0.5) / FPS)
+		_sample(frame * 0.001 if exact else (frame + 0.5) / FPS)
 		await RenderingServer.frame_post_draw
 		for shot: String in BENCH_VIEWS:
 			_sync_camera(lens)
-			if shot == "right":
-				copy.global_position = right_focus + coach.global_basis * Vector3(-0.13, 0.031, 0.56)
+			if shot == "right" or shot == "oblique":
+				var position := Vector3(-0.13, 0.031, 0.56)
+				if shot == "oblique":
+					position = Vector3(-0.393, 0.072, 0.421)
+				copy.global_position = right_focus + coach.global_basis * position
 				copy.look_at(right_focus, Vector3.UP)
 				copy.set_perspective(36.0, 0.01, 4.0)
 			elif shot == "near":
@@ -822,13 +1007,14 @@ func _inspect() -> void:
 			gate.render_target_update_mode = SubViewport.UPDATE_ONCE
 			await RenderingServer.frame_post_draw
 			var photo: Image = gate.get_texture().get_image()
-			var name: String = "%s_%03d.png" % [shot, frame]
+			var pattern: String = "%s_%05dms.png" if exact else "%s_%03d.png"
+			var name: String = pattern % [shot, frame]
 			u.check(
 					photo.get_size() == gate.size
 					and photo.save_png(u.out_dir.path_join(name)) == OK,
 					name
 			)
-	u.data["shots"] = samples
+	u.data[key] = samples
 	u.data["views"] = BENCH_VIEWS
 	gate.queue_free()
 
