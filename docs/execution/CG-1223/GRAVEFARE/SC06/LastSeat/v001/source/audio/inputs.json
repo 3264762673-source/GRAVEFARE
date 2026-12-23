@@ -16,6 +16,9 @@
     "audio/seven_foley/Signals.tscn": "642e127b589856a088603086ed184b048066a1c4108bd9f78cf038c5990808dd",
     "audio/seven_foley/cushion.wav": "e7e3ec253e41d44ab6db6d8a1a5055d82f7954ce3eada26c1c25a65b6458bfb7",
     "audio/seven_foley/signals.gd": "8d214feda7fffa1616ef17309649155d1672f6439d0b019dcc8b61876b038133",
+    "audio/sfx/_source/door_slide__3.mp3": "fbdb617a3e24858472678b2b85fa83111a592d67f1d28494e7a4b21cae421214",
+    "audio/sfx/_source/dry_fire__0.mp3": "c17c054869257e7b5ac8ce2ca9d67dd085d3dfcc4c7754821a3ff29caa58ab51",
+    "audio/sfx/_source/mag_eject__5.mp3": "b142ac2d9a580ad8c946151c8a28b440b37f5478d221e43ebbce6042b2b466f7",
     "docs/execution/CG-1223/v001/02-casting.csv": "479886f3b05cd1f9c99bc826c3b36390ec69d4f332a7858dcba376582579e0c6",
     "docs/execution/CG-1223/v001/audition.md": "d368b53fe48994a93086edf2ba4f8cdbfeb1045df51ab94faab99542ba04572e",
     "docs/execution/CG-1223/v001/direction.md": "f85a888c44edab5e0efa7aaea6376b4f1050c56a941aac787a24c848be7ccc66",
@@ -26,7 +29,7 @@
     "tools/cg_sound/audit.py": "ec8131cc38ca86f9a5ac4942dbb1bd868928451de49712fc090f061974035eca",
     "tools/cg_sound/last_ride.py": "249e46d489e486e9a257fdc4d7dddddb16ec9e66c7fff2247d491a94af9ee721",
     "tools/cg_sound/mix.py": "a3849ad8ad9315510077ea2a5e9f7a3de215656955dbfa92143b405ed96c26c3",
-    "tools/cg_sound/ride.py": "85114941d0df19fa124ee952e8bc1de1a69bf278977e0b64bea3f201f14cba63",
+    "tools/cg_sound/ride.py": "2b67295fe8c33f77434566e561364bfadbad5dbe9ce1be096bd1566e9b417f8a",
     "tools/cg_sound/turnover.py": "b96e89f7f2913ae5f88f9a15157615454622b1b55e3b4c402cf32575a74bf94a",
     "tools/field/last_train_audio.py": "ee316b4b62252ebca7332b710e7c7c021573a3885dbeafc1a559a47987e8ff69",
     "tools/seven/mail_score.py": "3160ce354a69fa28abb6080a83f5e889d1420f5056a245de7d702a208e783134"

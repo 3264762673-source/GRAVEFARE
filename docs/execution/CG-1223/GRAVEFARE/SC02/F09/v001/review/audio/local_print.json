@@ -1,0 +1,122 @@
+{
+  "scope": "F09 v001 private timing reference. Picture and listening review pending.",
+  "assets": {
+    "CG-FOLEY-F09": {
+      "status": "delivered",
+      "final_path": "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/master/stems/mix.wav",
+      "sha256": "44908694b2c14a595e00969fa9c5738b85a38b8d9091b92509aa8e5bb22ea515",
+      "recipe": "source/audio/mix.json",
+      "objective_check": {
+        "ok": true,
+        "profile": "offline edit with source, length and PCM checks",
+        "audio_cli_status": 0,
+        "audio_cli_mono_check": {
+          "duration_s": 4.1,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak_dbfs": -2.56,
+          "rms_dbfs": -19.58,
+          "crest_db": 17.01,
+          "clipped_samples": 0,
+          "dc_offset": -3e-05,
+          "head_silence_s": 0.002,
+          "tail_silence_s": 0.001,
+          "zero_crossings_per_s": 1778,
+          "loop_seam_jump": 0.0,
+          "loop_seam_ratio": 0.0,
+          "warnings": [],
+          "ok": true
+        },
+        "manual_qc_sha256": "1376c0b5a5fbca0933e25832a8949af95babee28bdd66eba29b5e02457cd74e2",
+        "audio_srt": {
+          "master/stems/mix.wav": {
+            "failures": [],
+            "review": [],
+            "subtitles": [
+              {
+                "file": "F09.en.srt",
+                "bytes": 74,
+                "sha256": "61cc2f1b4413d10ac5a946d9cbbd90076ba0333e683a644cda7f9f0d76cd99a7",
+                "cues": 1,
+                "end_ms": 2880
+              }
+            ],
+            "audio": {
+              "index": 0,
+              "codec_name": "pcm_s24le",
+              "codec_type": "audio",
+              "sample_rate": "48000",
+              "channels": 2,
+              "bits_per_sample": 24,
+              "time_base": "1/48000",
+              "duration_ts": 196800
+            },
+            "timeline": {
+              "start_s": 0,
+              "reference_frames": 123,
+              "fps": 30
+            },
+            "sync": {
+              "start_delta_ms": 0.0,
+              "end_delta_ms": 0.0,
+              "decoded_audio_seconds": 4.1
+            }
+          },
+          "review/audio/mix_bypass.wav": {
+            "failures": [],
+            "review": [],
+            "subtitles": [
+              {
+                "file": "F09.en.srt",
+                "bytes": 74,
+                "sha256": "61cc2f1b4413d10ac5a946d9cbbd90076ba0333e683a644cda7f9f0d76cd99a7",
+                "cues": 1,
+                "end_ms": 2880
+              }
+            ],
+            "audio": {
+              "index": 0,
+              "codec_name": "pcm_s24le",
+              "codec_type": "audio",
+              "sample_rate": "48000",
+              "channels": 2,
+              "bits_per_sample": 24,
+              "time_base": "1/48000",
+              "duration_ts": 196800
+            },
+            "timeline": {
+              "start_s": 0,
+              "reference_frames": 123,
+              "fps": 30
+            },
+            "sync": {
+              "start_delta_ms": 0.0,
+              "end_delta_ms": 0.0,
+              "decoded_audio_seconds": 4.1
+            }
+          }
+        }
+      },
+      "output_license": {
+        "status": "unknown"
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run"
+    }
+  },
+  "delivery_sha256": {
+    "master/stems/cloth.wav": "d2641ad6ed59cb1361db72a814ad52ebac06c3190b40b142db083eb4b25f0276",
+    "master/stems/dialogue_dry.wav": "a4b1abcf40c4703d766179810906384976e03bc6235e150a073e0f62bfb219e0",
+    "master/stems/dialogue_wet.wav": "877b95e86b86510bc290ccb60e0c19e695df3c5645c3d9c895912930ce826cf4",
+    "master/stems/mix.wav": "44908694b2c14a595e00969fa9c5738b85a38b8d9091b92509aa8e5bb22ea515",
+    "master/stems/room.wav": "083a167f98c6e0f89a7482f1e03580aebcb4fbb7b9e5828085155a1380cc12a9",
+    "master/stems/strap.wav": "1e22e247189a79aee4bf58ff73c84e2f2632377c2dad3465cb9afa88d8be952a",
+    "master/stems/wheels.wav": "17ca0478e5a3ed2cf9825062441581502c97cedc408a48a79f9633901272ab42",
+    "master/subtitles/F09.en.srt": "61cc2f1b4413d10ac5a946d9cbbd90076ba0333e683a644cda7f9f0d76cd99a7",
+    "review/audio/mix_bypass.wav": "e94f2eaee25e7d4325a9f06106e6e523a3bf49e0392747d3871b50131ba659da",
+    "review/audio/signals.json": "7b50b299d8a377f0af043958889cf6dcbaac574ffb96851ca0fc2a66009408c8",
+    "source/audio/dialogue_as_supplied_48k.wav": "b40aa1d59594e908dff4575c025b8195ab60123b2577b4888bd53ba59e993850",
+    "source/audio/inputs.json": "e217088192ff34f6e6ad153aab46a8e603068bb44abe1428e1ff4b4aa93a55d7",
+    "source/audio/mix.json": "58746158ef93dd9d6e5b0404417f126735bb924a2accbd96b6d092f2e194b8a5"
+  }
+}

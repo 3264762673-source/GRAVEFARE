@@ -54,7 +54,7 @@ def linked(planes: dict[str, np.ndarray], trim_db: float) -> tuple[dict, dict]:
     minimum = ndimage.minimum_filter1d(reduction, 481, mode="nearest", origin=72)
     smooth = ndimage.uniform_filter1d(minimum, 239, mode="nearest")
     fader = smooth[:, None] * gain(trim_db)
-    pcm = {name: pcm24(block * fader) for name, block in planes.items()}
+    pcm = {name: np.ascontiguousarray(pcm24(block * fader)) for name, block in planes.items()}
     return pcm, {"trim_db": trim_db, "max_reduction_db": -db(smooth.min()),
                  "fraction_reduced": round(float(np.mean(smooth < .999)), 5),
                  "linked_ab_ceiling_dbfs": -2.15, "lookahead_delay_samples": 0}
@@ -66,7 +66,7 @@ def wheels(pkg: Ride, origin_ms: int = 0) -> tuple[np.ndarray, np.ndarray]:
     require(len(train) == 134400, "Railway master length")
     pkg.inputs.update(digest(["tools/field/last_train_audio.py"]))
     # The second horn is over by 1.499 s. Keep three pairs (1.790, 2.065, 2.310 s)
-    # and avoid the next one at 2.530. Compensate the source's baked fade by ear position.
+    # and avoid the next one at 2.530. Partly counter the baked end fade.
     period = 750 * 48
     cross = 75 * 48
     cell = train[1600*48:1600*48 + period + cross].copy()
@@ -104,6 +104,11 @@ class Ride(Package):
         if path.startswith("audio/rail_english/"):
             require(path in self.inputs and self.inputs[path] == sha(ROOT / path),
                     "Speech must already have passed binding and casting review")
+        if path.startswith(TAKES):
+            book = TAKES + "sources.json"
+            item = json.loads((ROOT/book).read_bytes())[Path(path).stem]
+            require(sha(ROOT/item["source"]) == item["sha256"], f"Changed archive {path}")
+            self.inputs.update(digest([book, item["source"]]))
         self.inputs[path] = sha(ROOT / path)
         if path.endswith(".ogg"):
             pcm = ffmpeg(["-v", "error", "-i", str(ROOT/path), "-ar", str(RATE), "-ac", "2",
@@ -148,15 +153,23 @@ class Ride(Package):
                 if first_ms <= int(r["in_ms"]) < first_ms + self.length//48], "Incorrect local edit")
         subtitles = []
         dry = self.blank()
-        for i, (key, local_in, local_out, text) in enumerate(lines, 1):
+        for key, local_in, local_out, text in lines:
             row = ledger[key]
             a, b = int(row["in_ms"])-first_ms, int(row["out_ms"])-first_ms
-            require(a <= local_in < local_out <= b <= self.length//48 and
-                    " ".join(text.splitlines()) == row["en"] and
-                    len(text.replace("\n", ""))*1000 <= (local_out-local_in)*17, f"SRT {key}")
-            subtitles.append(f"{i}\n{clock(local_in)} --> {clock(local_out)}\n{text}\n")
+            blocks = [(local_in, local_out, text)] if isinstance(text, str) else text
+            require(a <= local_in < local_out <= b <= self.length//48
+                    and blocks[0][0] == local_in and blocks[-1][1] == local_out
+                    and " ".join(" ".join(s.splitlines()) for _, _, s in blocks) == row["en"],
+                    f"SRT {key}")
+            for start_ms, stop_ms, words in blocks:
+                require(local_in <= start_ms < stop_ms <= local_out
+                        and len(words.splitlines()) <= 2 and max(map(len, words.splitlines())) <= 42
+                        and len(words.replace("\n", ""))*1000 <= (stop_ms-start_ms)*17, f"Reading time {key}")
+                subtitles.append(f"{len(subtitles)+1}\n{clock(start_ms)} --> {clock(stop_ms)}\n{words}\n")
             record = {"cue": key, "speaker": row["speaker"], "line_start": a*48,
                       "line_end_exclusive": b*48, "caption_ms": [local_in, local_out]}
+            if len(blocks) > 1:
+                record["subtitle_segments_ms"] = [[s, e] for s, e, _ in blocks]
             if key in bound:
                 self.approved(row, "bound")
                 lead = 110 if seq == 53 else 100
@@ -231,9 +244,19 @@ class Ride(Package):
         mono = json.loads(process.stdout)
         require(mono["analysis_status"] == "completed" and mono["sha256"] == sha(path),
                 "Incomplete mono analysis")
-        if not mono["ok"] or process.returncode:
-            require(self.name == "D06" and not np.any(decode24(path, self.length)),
-                    f"Check mono analysis {mono}")
+        if self.name == "D06":
+            measured = mono["analysis"]
+            require(not mono["ok"] and process.returncode == 1
+                    and measured["duration_s"] == measured["head_silence_s"] == measured["tail_silence_s"] == 4.2
+                    and measured["peak_dbfs"] == measured["rms_dbfs"] == float("-inf")
+                    and measured["warnings"] == ["very quiet (peak below -30 dBFS)",
+                        "silence before the sound starts (late trigger feel)"]
+                    and not np.any(decode24(path, self.length)), "Investigate the reading track")
+            # Preserve the analyser result while keeping the receipt valid RFC 8259 JSON.
+            measured["peak_dbfs"] = measured["rms_dbfs"] = "-Infinity"
+            details["one_shot_warnings"] = "Required 4.2 s digital silence. Reject any nonzero PCM."
+        else:
+            require(mono["ok"] and process.returncode == 0, f"Check mono analysis {mono}")
         self.document("source/audio/inputs.json", {
             "project_files_sha256": dict(sorted(self.inputs.items())), "manual_shots_sha256": self.tables,
             "scope": "Existing local project use. Internal editorial review only. No new rights granted."})

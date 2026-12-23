@@ -129,7 +129,7 @@
     "review/audio/mix_bypass.wav": "8a0c7590f007c0b92bc41e8f1802eac7cf213063c180616d34263653e1b678bc",
     "review/audio/signals.json": "3e0b1ab9920bf13395cd6669b7268424b8f495f6f8fcc09f08ee6bb63bd01887",
     "source/audio/dialogue_as_supplied_48k.wav": "a2b16c45681d4e81894f17c49c951412e14b2de2e875ee0e15fef9a3c2e9ec21",
-    "source/audio/inputs.json": "37d4d91016cc6d3eca25565fd818c1096debd1101adc4f8ae813b3169ea385db",
+    "source/audio/inputs.json": "da9c4b61077b8014bc828a8e286a1c70233979a02564ae931ad816f10cef7a5e",
     "source/audio/mix.json": "ca72e40d994ff3bb08919cba36918b428883ba7d5caf8f76229b98f1269dcadf"
   }
 }

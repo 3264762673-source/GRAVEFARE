@@ -1,0 +1,162 @@
+{
+  "format": "stereo PCM24 48 kHz",
+  "reconstruction_max_error_lsb": 0,
+  "tracks": {
+    "master/stems/room.wav": {
+      "samples_per_channel": 192000,
+      "meter": {
+        "lufs": -31.5,
+        "dbtp": -22.29,
+        "lra_lu": 0.2,
+        "threshold_lufs": -41.5
+      },
+      "L_R": [
+        {
+          "dc": -3.5596e-05,
+          "peak_dbfs": -22.2863,
+          "peak_sample": 9706,
+          "rms_dbfs": -32.917,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            1,
+            191998
+          ]
+        },
+        {
+          "dc": -3.5596e-05,
+          "peak_dbfs": -22.2863,
+          "peak_sample": 9706,
+          "rms_dbfs": -32.917,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            1,
+            191998
+          ]
+        }
+      ]
+    },
+    "master/stems/wheels.wav": {
+      "samples_per_channel": 192000,
+      "meter": {
+        "lufs": -28.53,
+        "dbtp": -18.54,
+        "lra_lu": 0.2,
+        "threshold_lufs": -38.53
+      },
+      "L_R": [
+        {
+          "dc": 5.8e-07,
+          "peak_dbfs": -18.5381,
+          "peak_sample": 9733,
+          "rms_dbfs": -29.3222,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            1,
+            191998
+          ]
+        },
+        {
+          "dc": 4.19e-07,
+          "peak_dbfs": -21.338,
+          "peak_sample": 9733,
+          "rms_dbfs": -32.1222,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            1,
+            191998
+          ]
+        }
+      ]
+    },
+    "master/stems/boots.wav": {
+      "samples_per_channel": 192000,
+      "meter": {
+        "lufs": -32.37,
+        "dbtp": -14.48,
+        "lra_lu": 2.8,
+        "threshold_lufs": -42.67
+      },
+      "L_R": [
+        {
+          "dc": -6.5e-07,
+          "peak_dbfs": -14.488,
+          "peak_sample": 157881,
+          "rms_dbfs": -39.1936,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            80312,
+            172240
+          ]
+        },
+        {
+          "dc": -6.5e-07,
+          "peak_dbfs": -14.488,
+          "peak_sample": 157881,
+          "rms_dbfs": -39.1936,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            80312,
+            172240
+          ]
+        }
+      ]
+    },
+    "master/stems/mix.wav": {
+      "samples_per_channel": 192000,
+      "meter": {
+        "lufs": -28.32,
+        "dbtp": -13.34,
+        "lra_lu": 0.3,
+        "threshold_lufs": -38.32
+      },
+      "L_R": [
+        {
+          "dc": -3.5666e-05,
+          "peak_dbfs": -13.3475,
+          "peak_sample": 127302,
+          "rms_dbfs": -29.5266,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            1,
+            191998
+          ]
+        },
+        {
+          "dc": -3.5827e-05,
+          "peak_dbfs": -13.8613,
+          "peak_sample": 127302,
+          "rms_dbfs": -31.2592,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            1,
+            191998
+          ]
+        }
+      ]
+    }
+  }
+}

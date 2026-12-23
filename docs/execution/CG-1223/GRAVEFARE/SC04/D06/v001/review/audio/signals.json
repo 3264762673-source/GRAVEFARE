@@ -1,0 +1,17 @@
+{
+  "format": "stereo PCM24 48 kHz",
+  "reconstruction_max_error_lsb": 0,
+  "tracks": {
+    "master/stems/mix.wav": {
+      "samples_per_channel": 201600,
+      "nonzero_samples": 0,
+      "meter": {
+        "lufs": null,
+        "dbtp": null,
+        "reason": "Full digital silence."
+      }
+    }
+  },
+  "all_zero_bytes": 1209600,
+  "one_shot_warnings": "Required 4.2 s digital silence. Reject any nonzero PCM."
+}

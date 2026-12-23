@@ -1,0 +1,42 @@
+{
+  "name": "D04",
+  "fps": 30,
+  "frames": 99,
+  "sample_rate_hz": 48000,
+  "origin": "Local zero. Per-channel boundaries, half-open intervals.",
+  "samples": 158400,
+  "dialogue": [],
+  "spots": [
+    {
+      "stem": "glove",
+      "source": "audio/seven_foley/curl.wav",
+      "start": 145440,
+      "end_exclusive": 157968,
+      "peak": 148285,
+      "gain_db": -5.5,
+      "purpose": "One archival finger creak on the approach. No tool or metal impact."
+    }
+  ],
+  "picture": {
+    "revision": "a852a237",
+    "file": "docs/execution/CG-ARCHIVE/result.md",
+    "sha256": "8a98facfdfd44b3ea7138c7cff752f2c79852d0888c1192463c19666532a3673"
+  },
+  "room": {
+    "source": "audio/ambience/_source/c1_tunnel.mp3",
+    "author": "LilMati",
+    "license_reported": "CC0-1.0",
+    "start_sample_48k": 384000,
+    "rms_dbfs": -34,
+    "lowpass_hz": 495,
+    "role": "Existing project ambience excerpt for a still space. No running motor."
+  },
+  "glove": "Archive curl used as soft glove friction. No separate live trigger.",
+  "fader": {
+    "trim_db": 0.0,
+    "max_reduction_db": -0.0,
+    "fraction_reduced": 0.0,
+    "linked_ab_ceiling_dbfs": -2.15,
+    "lookahead_delay_samples": 0
+  }
+}

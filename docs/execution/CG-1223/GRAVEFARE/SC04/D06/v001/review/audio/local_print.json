@@ -1,0 +1,75 @@
+{
+  "scope": "D06 v001 private timing reference. Picture and listening review pending.",
+  "assets": {
+    "CG-FOLEY-D06": {
+      "status": "delivered",
+      "final_path": "docs/execution/CG-1223/GRAVEFARE/SC04/D06/v001/master/stems/mix.wav",
+      "sha256": "f380ccd913a1adca85f76869ccc7e436a9ff71f5517101fec18ec916b33caa5a",
+      "recipe": "source/audio/mix.json",
+      "objective_check": {
+        "ok": true,
+        "profile": "offline edit with source, length and PCM checks",
+        "audio_cli_status": 1,
+        "audio_cli_mono_check": {
+          "duration_s": 4.2,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak_dbfs": "-Infinity",
+          "rms_dbfs": "-Infinity",
+          "crest_db": null,
+          "clipped_samples": 0,
+          "dc_offset": 0.0,
+          "head_silence_s": 4.2,
+          "tail_silence_s": 4.2,
+          "zero_crossings_per_s": 0,
+          "loop_seam_jump": 0.0,
+          "loop_seam_ratio": 0.0,
+          "warnings": [
+            "very quiet (peak below -30 dBFS)",
+            "silence before the sound starts (late trigger feel)"
+          ],
+          "ok": false
+        },
+        "manual_qc_sha256": "1376c0b5a5fbca0933e25832a8949af95babee28bdd66eba29b5e02457cd74e2",
+        "audio_srt": {
+          "master/stems/mix.wav": {
+            "failures": [],
+            "review": [],
+            "subtitles": [],
+            "audio": {
+              "index": 0,
+              "codec_name": "pcm_s24le",
+              "codec_type": "audio",
+              "sample_rate": "48000",
+              "channels": 2,
+              "bits_per_sample": 24,
+              "time_base": "1/48000",
+              "duration_ts": 201600
+            },
+            "timeline": {
+              "start_s": 0,
+              "reference_frames": 126,
+              "fps": 30
+            },
+            "sync": {
+              "start_delta_ms": 0.0,
+              "end_delta_ms": -0.0,
+              "decoded_audio_seconds": 4.2
+            }
+          }
+        }
+      },
+      "output_license": {
+        "status": "unknown"
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run"
+    }
+  },
+  "delivery_sha256": {
+    "master/stems/mix.wav": "f380ccd913a1adca85f76869ccc7e436a9ff71f5517101fec18ec916b33caa5a",
+    "review/audio/signals.json": "dcd5092dd863599129d76f502e9d9befc68162712ef3e65b6fe7770fa11cdbb3",
+    "source/audio/inputs.json": "9d3fc276d694e3118a9083bf9c0cf525f230ce8f26f1331a30fb202a1a029556",
+    "source/audio/mix.json": "469728340ad901da798b539eb18899bf467735b126e20e51016dedb2b56e6491"
+  }
+}
