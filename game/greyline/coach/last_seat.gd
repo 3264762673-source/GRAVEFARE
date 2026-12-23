@@ -149,6 +149,8 @@ func frame(lens: Camera3D, view: StringName, t: float) -> void:
 	_silver.set_shader_parameter(&"glance", smoothstep(0.24, 0.82, u))
 	if cab_time <= 0.0:
 		_stub.show()
+	if not seated:
+		load_cushion(0.0)
 	_lift(cab_time)
 	var mount: Transform3D = global_transform.affine_inverse()
 	for layer: ShaderMaterial in [_cab, _strap, _paper, _leather, _hinges, _drops, _arrival]:
@@ -180,6 +182,11 @@ func _spring(time: float, frequency: float, decay: float) -> float:
 	if time <= 0.0:
 		return 0.0
 	return sin(time * frequency) * exp(-time * decay)
+
+
+# This scene-local material is unique to the original double bench.
+func load_cushion(depth: float) -> void:
+	_leather.set_shader_parameter(&"rider_depth", depth)
 
 
 func _lift(seconds: float) -> void:

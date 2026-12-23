@@ -8,6 +8,7 @@ uniform float sun;
 uniform float buzz;
 uniform float echo;
 uniform float pressure;
+uniform float rider_depth = 0.;
 uniform vec4 fare_shadow = vec4(-10.,-10.,0.,0.);
 uniform float swing;
 uniform float flutter;
@@ -43,6 +44,11 @@ void vertex(){
 	if (motion==3){
 		float falloff=max(0.,1.-length((pos.xz-vec2(.292,.377))*vec2(3.6,4.6)));
 		pt.y-=pressure*max(0.,falloff)*.02;
+		// The right leather pad travels on its original two supports.
+		// Leave the adjacent place, metal frame and backrest untouched.
+		if (UV2.y==4. && pos.x>0. && pos.y<.47 && pos.z>.27){
+			pt.y-=rider_depth*smoothstep(.35,.45,pos.y);
+		}
 	}
 	if (motion==4){
 		// Recessed hinges move with the coach. Only the handle below swings.
@@ -169,6 +175,8 @@ void fragment(){
 	if (id==4.){
 		float shade_bag=1.-smoothstep(.07,.235,length((p.xz-vec2(.29,.4))*vec2(.81,1.33)));
 		body*=1.-pressure*.81*shade_bag;
+		float pad_load=1.-smoothstep(.14,.31,length((p.xz-vec2(.315,.512))*vec2(.93,1.25)));
+		body*=1.-smoothstep(0.,.022,rider_depth)*.55*pad_load*(1.-smoothstep(.45,.49,p.y));
 		// Needle channels and press-formed ribs in the leather.
 		float dist=abs(grain.x)-.293;
 		float rib=abs(fract(dist*12.25+.5)-.5);
