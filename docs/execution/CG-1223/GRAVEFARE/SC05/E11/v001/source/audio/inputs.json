@@ -1,0 +1,21 @@
+{
+  "project_files_sha256": {
+    "assets/fonts/noto-sans-sc/font.ttf": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+    "audio/field_takes/reply.wav": "fd49d01a16008dd414dd78c6d868fd7ad97f84ff70a72728774009e135e8090f",
+    "audio/field_takes/sources.json": "f3ce9f7028d9c212a2e0cd36ce2ffc2376cc2ea7834fcf0dcd10271c049ab75a",
+    "audio/last_train/TrainRadio.tscn": "e441a8f37a8904936a87fc31fe116e6c2891cdd7fb7f85c3b5c2b403ecbf9e82",
+    "audio/sfx/_source/blade_chop__3.mp3": "d4ba34d21c7d104ae2caab07d085459a13a655f8bb8bc66c280ca2eb466730ff",
+    "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/master/stems/knocks.wav": "7633e4075ddb356719deb61963ce6b0bb94c19713c84fbea14884313c71290a4",
+    "docs/execution/CG-1223/v001/02-casting.csv": "479886f3b05cd1f9c99bc826c3b36390ec69d4f332a7858dcba376582579e0c6",
+    "docs/execution/CG-1223/v001/audition.md": "d368b53fe48994a93086edf2ba4f8cdbfeb1045df51ab94faab99542ba04572e",
+    "docs/execution/CG-1223/v001/recording-pickups.csv": "cf1e03fe8f5392d21257724ec436d562866cfe1f380e9a5a9a8afa650d06b51c",
+    "game/greyline/dawn/field_dawn.gd": "e033fc135bfb1093d34fa0bf18136e563ed87813aacc72821beb8b82b31bbd1e",
+    "game/induction/field_transmission.gd": "c37a1738eb77d164c3f35620985f03228447546056704233faf71932579712f2",
+    "tools/seven/field_recordings.py": "eaef68fc127ecb164e8f1e8c965692433460f7c92e4e65fc7b27dd3b686d94b2"
+  },
+  "manual_shots_sha256": {
+    "cues.csv": "2964d22a564642f1ae581cdf6a2468469f4957d774d6aad80ee82b5ff41d8620",
+    "markers.csv": "12dba88ae00d923100a66b6be20784180432500b737e4742ea24e3eb45b8f00a"
+  },
+  "scope": "Existing project use, offline internal review only. No new rights granted."
+}

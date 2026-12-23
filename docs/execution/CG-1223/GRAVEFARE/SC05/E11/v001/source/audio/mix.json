@@ -1,0 +1,35 @@
+{
+  "cue": "field.taps",
+  "clock": "One guarded departure after boarding, no radio-open click.",
+  "source": "audio/field_takes/reply.wav",
+  "source_exclusive_samples_44100": [
+    110250,
+    194040
+  ],
+  "source_exclusive_ms": [
+    2500,
+    4400
+  ],
+  "omitted_silent_samples_44100": 4410,
+  "resampling": "Kaiser beta 9 polyphase 160/147, dual mono, PCM24 round to nearest",
+  "knocks_gain_db": 0,
+  "mix_gain_from_source_db": 2.75,
+  "playback": "Select mix or knocks once. Both contain the same effects cue.",
+  "no_additions": "No speech, click, music, visor, wheel or other movement sweetening.",
+  "scope": "Isolated timing insert. No permission check, boarding or play capture is asserted.",
+  "p15_reference": "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/master/stems/knocks.wav",
+  "p15_exclusive_samples_48000": [
+    120000,
+    211200
+  ],
+  "archive": {
+    "source": "audio/sfx/_source/blade_chop__3.mp3",
+    "title": "HitWood",
+    "author": "NoisyRedFox",
+    "sha256": "d4ba34d21c7d104ae2caab07d085459a13a655f8bb8bc66c280ca2eb466730ff",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.10086167800453515
+  },
+  "review": "Check the wooden source against the onscreen metal."
+}
