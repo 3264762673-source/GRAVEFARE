@@ -1,0 +1,234 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/cinematics/mercer/window/window.gd" id="window"]
+[ext_resource type="Script" path="res://tests/cinematics/mercer/window/ribbon.gd" id="ribbon"]
+[ext_resource type="Script" path="res://tests/cinematics/mercer/window/glove.gd" id="glove"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/window/finish.gdshader" id="finish"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/window/pane.gdshader" id="pane"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/window/lens.gdshader" id="lens"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Saloon.res" id="Saloon"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Bay.res" id="Bay"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Bench.res" id="Bench"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Satchel.res" id="Satchel"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Strap.res" id="Strap"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Reach.res" id="Reach"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Viaduct.res" id="Viaduct"]
+[ext_resource type="PackedScene" path="res://game/seven/helm/Head.tscn" id="Head"]
+[ext_resource type="PackedScene" path="res://game/seven/helm/Chest.tscn" id="Chest"]
+[ext_resource type="Texture2D" path="res://assets/v2_foundry/library/rock/roughness.jpg" id="pit"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_wet_mask.png" id="tide"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron"]
+
+[ext_resource type="PackedScene" path="res://assets/models/V2-MARINE/V2-MARINE.tscn" id="Ward"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldRegalia/performer.res" id="Suit"]
+[ext_resource type="Material" path="res://game/seven/helm/Porcelain.tres" id="Coat"]
+[ext_resource type="PackedScene" path="res://game/seven/helm/Gorget.tscn" id="Gorget"]
+[ext_resource type="Mesh" path="res://assets/models/FieldRegalia/Lantern.obj" id="Ridge"]
+[ext_resource type="Shader" path="res://game/induction/regalia.gdshader" id="Detail"]
+
+[sub_resource type="ShaderMaterial" id="Livery"]
+shader = ExtResource("Detail")
+shader_parameter/signal_energy = 0.54
+
+[sub_resource type="ProceduralSkyMaterial" id="Exterior"]
+sky_top_color = Color(0.035, 0.073, 0.099, 1)
+sky_horizon_color = Color(0.039, 0.055, 0.083, 1)
+ground_bottom_color = Color(0.025, 0.035, 0.043, 1)
+ground_horizon_color = Color(0.039, 0.055, 0.083, 1)
+sun_angle_max = 0.0
+
+[sub_resource type="Sky" id="Night"]
+sky_material = SubResource("Exterior")
+
+[sub_resource type="Environment" id="Interior"]
+background_mode = 2
+sky = SubResource("Night")
+ambient_light_source = 2
+ambient_light_color = Color(0.31, 0.44, 0.55, 1)
+ambient_light_energy = 0.44
+reflected_light_source = 2
+tonemap_mode = 2
+
+[sub_resource type="ShaderMaterial" id="Casting"]
+resource_local_to_scene = true
+shader = ExtResource("finish")
+shader_parameter/surface_texture = ExtResource("iron")
+shader_parameter/pitting = ExtResource("pit")
+
+[sub_resource type="ShaderMaterial" id="Padding"]
+resource_local_to_scene = true
+shader = ExtResource("finish")
+shader_parameter/surface_texture = ExtResource("iron")
+shader_parameter/pitting = ExtResource("pit")
+
+[sub_resource type="ShaderMaterial" id="Foundry"]
+resource_local_to_scene = true
+shader = ExtResource("finish")
+shader_parameter/surface_texture = ExtResource("iron")
+shader_parameter/pitting = ExtResource("pit")
+shader_parameter/yard = true
+
+[sub_resource type="ShaderMaterial" id="Film"]
+resource_local_to_scene = true
+render_priority = 4
+shader = ExtResource("pane")
+shader_parameter/surface_texture = ExtResource("tide")
+
+[sub_resource type="QuadMesh" id="Pane"]
+size = Vector2(4.8, 1.38)
+
+[sub_resource type="ShaderMaterial" id="Focus"]
+resource_local_to_scene = true
+render_priority = -100
+shader = ExtResource("lens")
+
+[sub_resource type="QuadMesh" id="Optic"]
+size = Vector2(2, 2)
+
+[node name="Window" type="Node3D"]
+script = ExtResource("window")
+
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("Interior")
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(-0.482, 1.026, 2.76)
+rotation = Vector3(-0.0701, -0.1171, 0)
+keep_aspect = 0
+fov = 39.59775
+near = 0.05
+far = 75.0
+current = true
+
+[node name="Lens" type="MeshInstance3D" parent="Camera"]
+position = Vector3(0, 0, -0.25)
+layers = 128
+mesh = SubResource("Optic")
+material_override = SubResource("Focus")
+cast_shadow = 0
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.83, -0.61, 0)
+light_color = Color(0.59, 0.76, 0.84, 1)
+light_energy = 0.48
+light_cull_mask = 31
+shadow_enabled = true
+shadow_blur = 1.6
+shadow_bias = 0.031
+directional_shadow_mode = 0
+directional_shadow_max_distance = 5.0
+
+[node name="Lamp" type="OmniLight3D" parent="."]
+position = Vector3(0.82, 1.31, 0.71)
+light_color = Color(1, 0.69, 0.38, 1)
+light_energy = 0.42
+light_cull_mask = 31
+omni_range = 1.82
+omni_attenuation = 1.41
+
+[node name="Skylight" type="OmniLight3D" parent="."]
+position = Vector3(-0.59, 1.02, 0.36)
+light_color = Color(0.28, 0.59, 0.76, 1)
+light_energy = 0.28
+omni_range = 1.75
+
+[node name="Saloon" type="MeshInstance3D" parent="." groups=["scene_ground","scene_surface"]]
+mesh = ExtResource("Saloon")
+material_override = SubResource("Casting")
+cast_shadow = 0
+
+[node name="Bay0" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("Bay")
+material_override = SubResource("Casting")
+
+[node name="Seat0" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(0, 0, 0)
+layers = 2
+mesh = ExtResource("Bench")
+material_override = SubResource("Padding")
+
+[node name="Bay1" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(-1.6, 0, 0)
+mesh = ExtResource("Bay")
+material_override = SubResource("Casting")
+
+[node name="Seat1" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(-1.6, 0, 0)
+layers = 1
+mesh = ExtResource("Bench")
+material_override = SubResource("Casting")
+
+[node name="Bay2" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(1.6, 0, 0)
+mesh = ExtResource("Bay")
+material_override = SubResource("Casting")
+
+[node name="Seat2" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(1.6, 0, 0)
+layers = 1
+mesh = ExtResource("Bench")
+material_override = SubResource("Casting")
+
+[node name="Bag" type="MeshInstance3D" parent="."]
+position = Vector3(0.29, 0.461435, 0.38)
+layers = 4
+mesh = ExtResource("Satchel")
+material_override = SubResource("Casting")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bag"]
+layers = 8
+mesh = ExtResource("Strap")
+material_override = SubResource("Casting")
+script = ExtResource("ribbon")
+
+[node name="Glove" type="MeshInstance3D" parent="Bag"]
+layers = 16
+mesh = ExtResource("Reach")
+material_override = SubResource("Casting")
+script = ExtResource("glove")
+
+[node name="Pane" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(0, 1.58, 0.014)
+layers = 32
+mesh = SubResource("Pane")
+material_override = SubResource("Film")
+cast_shadow = 0
+
+[node name="Viaduct" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(-0.731, -0.612, 0)
+mesh = ExtResource("Viaduct")
+material_override = SubResource("Foundry")
+cast_shadow = 0
+
+[node name="Ward" type="Node3D" parent="."]
+position = Vector3(0.003, -0.896, -0.72)
+rotation = Vector3(0, 2.986, 0)
+
+[node name="Head" parent="Ward" instance=ExtResource("Head")]
+transform = Transform3D(-0.0127435131, -0.0017360062, -0.0014363588, -0.0014363612, 0.0126152216, -0.0025034191, 0.0017360038, -0.0023057591, -0.0126152178, -0.0051872088, 1.9367905855, -0.0962160975)
+
+[node name="Chest" parent="Ward" instance=ExtResource("Chest")]
+transform = Transform3D(-0.012940703, -0.0000768398, -0.0000796344, -0.0000796344, 0.0129326843, 0.0004618543, 0.0000768398, 0.0004623275, -0.0129326861, -0.0017117953, 1.613068223, -0.107763119)
+
+[node name="Ridge" type="MeshInstance3D" parent="Ward/Head"]
+mesh = ExtResource("Ridge")
+material_override = SubResource("Livery")
+layers = 64
+cast_shadow = 0
+
+[node name="Marine" parent="Ward" instance=ExtResource("Ward")]
+
+[node name="char1" parent="Ward/Marine/Model/Armature/Skeleton3D" index="0"]
+mesh = ExtResource("Suit")
+surface_material_override/0 = ExtResource("Coat")
+cast_shadow = 0
+layers = 64
+
+[node name="Gorget" parent="Ward/Marine/Model/Armature/Skeleton3D" instance=ExtResource("Gorget")]
+
+[node name="AnimationPlayer" parent="Ward/Marine" index="1"]
+autoplay = &""
+
+[editable path="Ward/Marine"]
+[editable path="Ward/Marine/Model"]
