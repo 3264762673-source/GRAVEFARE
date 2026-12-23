@@ -145,11 +145,11 @@ shader_parameter/value = 0.58
 
 [sub_resource type="ShaderMaterial" id="Slate"]
 shader = ExtResource("bench")
-shader_parameter/value = 0.305
+shader_parameter/value = 0.235
 
 [sub_resource type="ShaderMaterial" id="Edge"]
 shader = ExtResource("bench")
-shader_parameter/value = 0.83
+shader_parameter/value = 0.525
 
 [sub_resource type="Environment" id="Bench"]
 background_mode = 1

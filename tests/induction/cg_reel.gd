@@ -251,6 +251,11 @@ func _capture(view: String) -> void:
 		await process_frame
 		_sample(clock)
 		_sync_camera(camera)
+		if view == "clay":
+			# Use the rig's inspection backdrop without changing the live eye.
+			var inspection: Camera3D = study.get_node("Side")
+			copy.cull_mask = inspection.cull_mask
+			copy.environment = inspection.environment
 		gate.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
 		var picture: Image = gate.get_texture().get_image()
