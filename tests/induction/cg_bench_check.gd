@@ -32,6 +32,9 @@ const KEY_TIMES := [
 	15300,
 	16700,
 ]
+const PADS := [16582, 16452, 16445, 16466, 16495]
+const PLATES := [8906, 10122, 9806, 9527, 9300]
+const BENCH_VIEWS := ["front", "side", "near", "track", "right"]
 const OTHER_NORMAL := Vector3(-0.83703, 0.15675, -0.52423)
 const SEAM := 4313
 const RESULT := "CG_BENCH_RESULT"
@@ -46,6 +49,13 @@ var leather: ShaderMaterial
 var base_act: SkeletonModifier3D
 var body_skin: Surface
 var glove_skin: Surface
+var free_skin: Surface
+var supported_skin: Surface
+var free_gear: Surface
+var rest_gear: Surface
+var right_glove := PackedInt32Array()
+var right_plates := PackedInt32Array()
+var gear: MeshInstance3D
 var floor_y: float
 var contact_plane: Plane
 var panel := PackedVector2Array()
@@ -61,6 +71,7 @@ var palm_limit: float = INF
 var lip: float
 var stamp: float
 var request: bool
+var right_focus: Vector3
 var measured: Dictionary
 var observations: Array[Dictionary] = []
 var instants: Dictionary = {}
@@ -104,12 +115,22 @@ func _run() -> void:
 
 func _prepare() -> void:
 	base_act = load("res://game/induction/acting.gd").new()
-	body_skin = Surface.new(body)
+	gear = rig.get_node("Harness/Fittings")
+	free_skin = Surface.new(body)
+	free_gear = Surface.new(gear)
+	body_skin = free_skin
+	for i: int in free_skin.positions.size():
+		if free_skin.bones[i * 4] >= 24 or free_skin.bones[i * 4] == 15:
+			right_glove.append(i)
+	for i: int in free_gear.positions.size():
+		if free_gear.bones[i * 4] >= 24 or free_gear.bones[i * 4] == 15:
+			right_plates.append(i)
+	u.check(right_glove.size() >= 545 and right_plates.size() > 1200, "Live right glove and armour")
 	glove_skin = Surface.new(hand.get_node("Glove"))
 	var original: Array = actor._walking_mesh.surface_get_arrays(0)
 	u.check(body_skin.positions == original[Mesh.ARRAY_VERTEX], "Original body vertices")
 	u.check(body_skin.indices == original[Mesh.ARRAY_INDEX], "Original body faces")
-	u.check(body_skin.bones == original[Mesh.ARRAY_BONES], "Original bone assignments")
+	u.check(body_skin.slots.size() == 38 and free_gear.slots.size() == 38, "Both skins have finger joints")
 	u.check(
 			leather.resource_local_to_scene and leather.get_shader_parameter(&"motion") == 3,
 			"Local pad material"
@@ -263,6 +284,15 @@ func _observe() -> void:
 		return
 	request = false
 	var mount: Transform3D = coach.global_transform.affine_inverse() * rig.global_transform
+	if film.elapsed >= 3.4:
+		if supported_skin == null:
+			supported_skin = Surface.new(body)
+			rest_gear = Surface.new(gear)
+			var original: Array = actor._walking_mesh.surface_get_arrays(0)
+			u.check(supported_skin.bones == original[Mesh.ARRAY_BONES], "Original bone assignments")
+		body_skin = supported_skin
+	else:
+		body_skin = free_skin
 	body_skin.refresh(mount)
 	var depth: float = leather.get_shader_parameter(&"rider_depth")
 	var gap: float = INF
@@ -348,6 +378,93 @@ func _observe() -> void:
 	}
 	measured.merge(_check_hand())
 	measured.merge(_project(mount))
+	_free_metrics(mount)
+
+
+# The original right glove has one skinning slot for the palm. Compare
+# each actual animated pad and fitting with the folded original at the
+# same wrist transform. Arm travel alone cannot satisfy these checks.
+func _free_metrics(mount: Transform3D) -> void:
+	var moving: bool = film.elapsed < 3.4
+	var current: Surface = free_gear if moving else rest_gear
+	u.check(
+			body.skin == body_skin.skin and gear.skin == current.skin
+			and body.mesh == body_skin.source and gear.mesh == current.source,
+			"Visible skin pair follows the clock"
+	)
+	var wrist: Vector3 = mount * _joint(&"RightHand")
+	var elbow: Vector3 = mount * _joint(&"RightForeArm")
+	var upper: Vector3 = mount * _joint(&"RightArm")
+	var forearm: Basis = body_skin.palette[14].basis.orthonormalized()
+	var palm: Basis = body_skin.palette[15].basis.orthonormalized()
+	var angle: float = forearm.get_rotation_quaternion().angle_to(palm.get_rotation_quaternion())
+	measured["wrist_flex"] = rad_to_deg(angle)
+	measured["wrist_chest_mm"] = (wrist.y - (mount * _joint(&"Spine")).y) * 1000.0
+	measured["elbow_angle"] = rad_to_deg((upper - elbow).angle_to(wrist - elbow))
+	_free_vector("wrist", wrist)
+	_free_vector("elbow", elbow)
+	_free_vector("palm", palm.x)
+	_free_vector("back", palm.y)
+	current.refresh(mount)
+	for i: int in PADS.size():
+		var pad: int = PADS[i]
+		var plate: int = PLATES[i]
+		var tip: Vector3 = body_skin.point(pad)
+		var shell: Vector3 = current.point(plate)
+		_free_vector("tip%d" % i, tip)
+		_free_vector("plate%d" % i, shell)
+		measured["pad_mm%d" % i] = tip.distance_to(body_skin.folded(pad)) * 1000.0
+		measured["plate_mm%d" % i] = shell.distance_to(current.folded(plate)) * 1000.0
+		measured["fit_mm%d" % i] = tip.distance_to(shell) * 1000.0
+	if film.elapsed > 3.4:
+		return
+	var to_lens: Transform3D = lens.global_transform.affine_inverse() * coach.global_transform
+	var tangent: float = tan(deg_to_rad(lens.fov) * 0.5)
+	var left: Transform3D = mount * rig.get_bone_global_pose(rig.find_bone(&"LeftHand"))
+	var token: Transform3D = left * fare.transform
+	var ticket: Transform3D = token.affine_inverse()
+	var clearance: float = INF
+	var far_right: float = 0.0
+	var far_left: float = 1.0
+	var base: float = 0.0
+	var top: float = 1.0
+	for side: int in 2:
+		var probe: Surface = body_skin if side == 0 else current
+		var region: PackedInt32Array = right_glove if side == 0 else right_plates
+		for id: int in region:
+			var world: Vector3 = probe.point(id)
+			var p: Vector3 = to_lens * world
+			var x: float = 0.5 - p.x * (9.0 / 16.0) / (2.0 * tangent * p.z)
+			var y: float = 0.5 + p.y / (2.0 * tangent * p.z)
+			far_left = minf(far_left, x)
+			far_right = maxf(far_right, x)
+			base = maxf(base, y)
+			top = minf(top, y)
+			var local: Vector3 = (ticket * world).abs() - Vector3(lip, 0.043, 0.0065)
+			clearance = minf(clearance, local.max(Vector3.ZERO).length_squared())
+	var token_left: float = 1.0
+	for x: float in [-lip, lip]:
+		for y: float in [-0.043, 0.043]:
+			var corner := Vector3(x, y, 0.0)
+			corner.z = _warp(corner)
+			var p: Vector3 = to_lens * token * corner
+			token_left = minf(token_left, 0.5 - p.x * (9.0 / 16.0) / (2.0 * tangent * p.z))
+	measured["free_ticket_mm"] = sqrt(clearance) * token.basis.x.length() * 1000.0
+	measured["free_ticket_dx"] = token_left - far_right
+	measured["free_bottom"] = base
+	measured["free_top"] = top
+	measured["free_left"] = far_left
+	measured["free_right"] = far_right
+
+
+func _free_vector(key: String, p: Vector3) -> void:
+	measured[key + "_x"] = p.x
+	measured[key + "_y"] = p.y
+	measured[key + "_z"] = p.z
+
+
+func _read_vector(row: Dictionary, key: String) -> Vector3:
+	return Vector3(row[key + "_x"], row[key + "_y"], row[key + "_z"])
 
 
 func _project(mount: Transform3D) -> Dictionary:
@@ -444,13 +561,16 @@ func _validate() -> void:
 			"other_mm",
 			"bag_pressure",
 			"knee_clearance_mm",
-			"brace_mm",
 			"reach",
 			"ticket_top",
 			"ticket_bottom",
 			"ticket_x",
 		]:
 			_range(key, row[key])
+		if t < 3.4:
+			_range("withdrawal_mm", row.brace_mm)
+		else:
+			_range("brace_mm", row.brace_mm)
 		if t < 1.2:
 			_range("unloaded_mm", row.seat_gap_mm)
 			_range("before_mm", row.depth_mm)
@@ -529,6 +649,8 @@ func _checks() -> void:
 	u.check(extrema.other_mm[0] > 0.0, "No palm or other finger through paper")
 	u.check(extrema.bag_pressure[1] == 0.0, "Satchel load has cleared")
 	u.check(extrema.reverse_delta[1] < 0.05, "Absolute reverse seeks")
+	u.check(instants[1700].brace_mm > 300.0, "Free hand already raised at the cut")
+	u.check(instants[3400].brace_mm < 0.5, "Free hand reaches its knee by 3.400 s")
 	u.check(extrema.brace_mm[1] < 0.5, "Other hand supported on actual knee")
 	u.check(extrema.reach[1] < 0.99, "No arm clamps at full extension")
 	u.check(extrema.knee_clearance_mm[0] > 0, "Ticket clear of raised knee guard")
@@ -653,6 +775,12 @@ func _recover() -> void:
 	u.check(absf(again.seam_mm - instants[1400].seam_mm) < 0.05, "Restart contact")
 
 
+func _aim_free_hand() -> void:
+	var wrist: Transform3D = rig.get_bone_global_pose(rig.find_bone(&"RightHand"))
+	var palm: Transform3D = rig.global_transform * wrist * body.skin.get_bind_pose(15)
+	right_focus = palm * Vector3(-0.803, 1.358, 0.08)
+
+
 func _inspect() -> void:
 	u.check(DisplayServer.get_name() != "headless", "Private stills require rendered mode")
 	for token: String in _arg("shots", "").split(","):
@@ -667,13 +795,18 @@ func _inspect() -> void:
 		return
 	_open_gate()
 	gate.size = Vector2i(1280, 720)
+	rig.skeleton_updated.connect(_aim_free_hand)
 	for frame: int in samples:
 		await process_frame
 		_sample((frame + 0.5) / FPS)
 		await RenderingServer.frame_post_draw
-		for shot: String in ["front", "side", "near", "track"]:
+		for shot: String in BENCH_VIEWS:
 			_sync_camera(lens)
-			if shot == "near":
+			if shot == "right":
+				copy.global_position = right_focus + coach.global_basis * Vector3(-0.13, 0.031, 0.56)
+				copy.look_at(right_focus, Vector3.UP)
+				copy.set_perspective(36.0, 0.01, 4.0)
+			elif shot == "near":
 				var point: Vector3 = fare.to_global(Vector3(0.068, 0.0, 0.0))
 				var normal: Vector3 = fare.global_basis.z.normalized()
 				var edge: Vector3 = fare.global_basis.x.normalized()
@@ -696,7 +829,7 @@ func _inspect() -> void:
 					name
 			)
 	u.data["shots"] = samples
-	u.data["views"] = ["front", "side", "near", "track"]
+	u.data["views"] = BENCH_VIEWS
 	gate.queue_free()
 
 
@@ -705,12 +838,14 @@ class Surface:
 	var indices: PackedInt32Array
 	var bones: PackedInt32Array
 	var weights: PackedFloat32Array
+	var source: ArrayMesh
 	var skeleton: Skeleton3D
 	var skin: Skin
 	var slots := PackedInt32Array()
 	var palette: Array[Transform3D] = []
 
 	func _init(mesh: MeshInstance3D) -> void:
+		source = mesh.mesh
 		skeleton = mesh.get_node(mesh.skeleton)
 		skin = mesh.skin
 		var arrays: Array = mesh.mesh.surface_get_arrays(0)
@@ -733,6 +868,14 @@ class Surface:
 			var k: int = i * 4 + j
 			if weights[k] > 0.0:
 				p += (palette[bones[k]] * positions[i]) * weights[k]
+		return p
+
+	func folded(i: int) -> Vector3:
+		var p := Vector3.ZERO
+		for k: int in range(i * 4, i * 4 + 4):
+			if weights[k] > 0.0:
+				var slot: int = bones[k] if bones[k] < 24 else 15
+				p += (palette[slot] * positions[i]) * weights[k]
 		return p
 
 	func dominant(i: int) -> int:
