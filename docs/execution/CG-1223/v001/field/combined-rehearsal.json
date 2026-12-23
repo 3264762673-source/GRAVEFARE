@@ -1,0 +1,1216 @@
+{
+  "commit": "9ed16847 with original local inputs",
+  "scope": "Private calibration. Source before CG-MARCH and the verified bell. Pre-existing route fixtures use local test controls including combat assistance and simulated policy outcomes. No commercial receipt, unassisted human run, actual phone metrics or film release. Audio crossings are first observed engine frames after sample positions, not measured speaker output. Legacy acting_tracks.gd referenced absent CLIPS and is explicitly a failure.",
+  "product": "Godot 4.7.2, Studio engine-cli, gl_compatibility",
+  "profile": "Isolated. HUD and language as in each command. No captured content is presented as a pass through a real gate.",
+  "runs": [
+    {
+      "key": "ci-reach",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/cg_reach_check.gd --label ci-reach --fps 30 --resolution 1280x720 --timeout 270 --headless",
+      "id": "20261223-163705-ci-reach-e338",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 7.51,
+      "marker": "CG_REACH_RESULT checks=54 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 0,
+      "data": {
+        "at_28.74": [
+          1,
+          [
+            0.239653155207634,
+            0.650996446609497
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "at_34.46": [
+          1,
+          [
+            0.238216996192932,
+            0.681703567504883
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "at_35.26": [
+          0,
+          [
+            0.236388772726059,
+            0.639667868614197
+          ],
+          [
+            -19.989013671875,
+            21.9879150390625,
+            -8.01849365234375
+          ]
+        ],
+        "at_36.37": [
+          1,
+          [
+            0.242610782384872,
+            0.631714403629303
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "at_40.52": [
+          1,
+          [
+            0.27327373623848,
+            0.616721451282501
+          ],
+          [
+            0.0152587890625,
+            -0.0152587890625,
+            0
+          ]
+        ],
+        "at_41.40": [
+          0,
+          [
+            0.269548803567886,
+            0.566763997077942
+          ],
+          [
+            -19.989013671875,
+            21.9955444335938,
+            -7.98797607421875
+          ]
+        ],
+        "at_43.66": [
+          0,
+          [
+            0.26929184794426,
+            0.564510345458984
+          ],
+          [
+            -20.01953125,
+            22.003173828125,
+            -8.00323486328125
+          ]
+        ],
+        "at_44.10": [
+          0,
+          [
+            0.271615922451019,
+            0.582435965538025
+          ],
+          [
+            -19.989013671875,
+            30.548095703125,
+            -8.00323486328125
+          ]
+        ],
+        "at_47.30": [
+          0,
+          [
+            0.270880907773972,
+            0.702297270298004
+          ],
+          [
+            148.37646484375,
+            5.157470703125,
+            19.8898315429688
+          ]
+        ],
+        "at_48.54": [
+          0,
+          [
+            0.215085655450821,
+            0.665769338607788
+          ],
+          [
+            148.345947265625,
+            5.1422119140625,
+            19.8898315429688
+          ]
+        ],
+        "at_49.50": [
+          0,
+          [
+            0.224358513951302,
+            0.659861445426941
+          ],
+          [
+            127.120971679688,
+            21.0418701171875,
+            -13.8092041015625
+          ]
+        ],
+        "elbow_drop_mm": 37.9104614257812,
+        "failures": [],
+        "passes": 54,
+        "scan": {
+          "cycles": 2,
+          "frames": 1111,
+          "max_pad_error_mm": 0.000121057610158459,
+          "max_pinch_gap_mm": 0.00444459915161129,
+          "min_body_mm": 8.47609865665436,
+          "min_hardware_gap_in_grasp_mm": 5.58201223611832,
+          "min_key_mm": -0.0000745058059692383,
+          "min_pinch_gap_mm": 0.00201570987701412,
+          "min_plate_mm": 8.67472589015961,
+          "step_at_s": 50.0833333333333,
+          "worst_body": "37.3500 1406 (0.030227, 0.040476, -0.044492)",
+          "worst_key": "36.7833 4464 (0.0, 0.037, 0.0)",
+          "worst_step_mm": 25.5857016891241
+        },
+        "shoulder_22.63": {
+          "edge_gap_m": 3.05853176116943,
+          "edge_index": 83031,
+          "edge_uv": [
+            0.384789645671844,
+            0.430299431085587
+          ],
+          "edge_world_m": [
+            159.166809082031,
+            -89.6620635986328,
+            148.832534790039
+          ],
+          "horizontal_gap_px_2560": 100.786056518555,
+          "joint_gap_m": 1.5454934835434,
+          "joint_uv": [
+            0.471566915512085,
+            0.317880511283875
+          ],
+          "joint_world_m": [
+            159.116180419922,
+            -89.1130294799805,
+            147.252410888672
+          ],
+          "nearest_vertex_m": 1.12863707542419,
+          "sleeve_end_world_m": [
+            160.239730834961,
+            -89.3937911987305,
+            145.64518737793
+          ],
+          "tip_uv": [
+            0.345420092344284,
+            0.43029573559761
+          ],
+          "tip_world_m": [
+            159.830932617188,
+            -89.1911239624023,
+            145.884353637695
+          ]
+        },
+        "shoulder_23.40": {
+          "edge_gap_m": 2.90653538703918,
+          "edge_index": 83868,
+          "edge_uv": [
+            0.359198033809662,
+            0.488228350877762
+          ],
+          "edge_world_m": [
+            159.305114746094,
+            -89.8648681640625,
+            148.638442993164
+          ],
+          "horizontal_gap_px_2560": 130.634155273438,
+          "joint_gap_m": 1.58344233036041,
+          "joint_uv": [
+            0.462140500545502,
+            0.317632496356964
+          ],
+          "joint_world_m": [
+            159.116180419922,
+            -89.1130294799805,
+            147.252410888672
+          ],
+          "nearest_vertex_m": 1.16693830490112,
+          "sleeve_end_world_m": [
+            160.26399230957,
+            -89.4317016601562,
+            145.664962768555
+          ],
+          "tip_uv": [
+            0.308169066905975,
+            0.488211691379547
+          ],
+          "tip_world_m": [
+            159.860870361328,
+            -89.2208480834961,
+            145.859176635742
+          ]
+        }
+      }
+    },
+    {
+      "key": "ci-knock",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/cg_knock_check.gd --label ci-knock --fps 30 --resolution 1280x720 --timeout 270",
+      "id": "20261223-163716-ci-knock-66a6",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 28.36,
+      "marker": "CG_KNOCK_RESULT checks=1467 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 51,
+      "data": {
+        "drift_finger_arm_mm": [
+          0.0116178352982388,
+          0.000705291029134969
+        ],
+        "failures": [],
+        "marks_gap_brace_mm_drops": {
+          "53.583": [
+            78.9989233016968,
+            57.96217918396,
+            0
+          ],
+          "53.586": [
+            79.0000110864639,
+            57.9613149166107,
+            0
+          ],
+          "53.679": [
+            1.67190283536911,
+            26.4469087123871,
+            0
+          ],
+          "53.680": [
+            0,
+            25.575265288353,
+            0
+          ],
+          "53.739": [
+            0,
+            25.575265288353,
+            6
+          ],
+          "53.910": [
+            29.8561602830887,
+            44.3554073572159,
+            0
+          ],
+          "54.555": [
+            82.8601717948914,
+            61.9211345911026,
+            0
+          ],
+          "54.689": [
+            1.22509151697159,
+            26.2425020337105,
+            0
+          ],
+          "54.690": [
+            0.00000745058059692383,
+            25.575265288353,
+            0
+          ],
+          "54.740": [
+            0.00000745058059692383,
+            25.575265288353,
+            6
+          ],
+          "55.377": [
+            0,
+            0,
+            0
+          ],
+          "55.405": [
+            0,
+            0,
+            0
+          ],
+          "55.751": [
+            11.2194418907166,
+            0,
+            0
+          ],
+          "56.335": [
+            11.2194418907166,
+            0,
+            0
+          ]
+        },
+        "max_camera_step_mm_degrees": [
+          15.167236328125,
+          0.497321921641937
+        ],
+        "min_all_other_mm": [
+          -0.0000298023223876953,
+          10.3552713990211
+        ],
+        "passes": 1467,
+        "plate_mm": [
+          589.999973773956,
+          23.0000000447035,
+          398.000001907349
+        ],
+        "projected_xy_gap_mm": [
+          [
+            0.471701055765152,
+            0.700143158435822,
+            0
+          ],
+          [
+            0.480619519948959,
+            0.704582631587982,
+            0.00000745058059692383
+          ]
+        ],
+        "samples": 1399,
+        "spray_high_low": [
+          6,
+          3
+        ],
+        "sprays": 2,
+        "strikes": [
+          53.68,
+          54.69
+        ]
+      }
+    },
+    {
+      "key": "ci-rail",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/seven/cg_rail_check.gd --label ci-rail --timeout 240 --headless",
+      "id": "20261223-163747-ci-rail-f6c5",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 12.69,
+      "marker": "CG_RAIL_RESULT checks=1237 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 0,
+      "data": {
+        "checkpoints": [
+          "core",
+          "bridge"
+        ],
+        "failures": [],
+        "fixture": "editor-only Dawn test, no entitlement or completion",
+        "lower_seconds": 7.78499999999979,
+        "passes": 1237,
+        "reports": 2,
+        "ride_1": [
+          7.88666666666669,
+          2,
+          1
+        ],
+        "ride_2": [
+          7.88666666666669,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "key": "ci-rail-h",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/seven/cg_rail_study.gd --label ci-rail-h --fps 30 --resolution 1280x720 --timeout 270 -- size=1280x720 views=beauty,side,front frames=0,1,2,3,4,18,31,32,33,34,35,47,53,56",
+      "id": "20261223-163803-ci-rail-h-9b6e",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 14.68,
+      "marker": "CG_RAIL_STUDY_RESULT checks=327 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 42,
+      "data": {
+        "failures": [],
+        "passes": 327,
+        "probe": {
+          "brace": 0.859066843986511,
+          "drift": 2.87109310738742,
+          "gap": -0.0000298023223876953,
+          "palm": 0.0340715050697327,
+          "rate": 240,
+          "span": 4.36988333240151,
+          "sprays": 2,
+          "touches": 2,
+          "travel": 5.054
+        },
+        "rendered": 42,
+        "size": [
+          1280,
+          720
+        ]
+      }
+    },
+    {
+      "key": "ci-return",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/cg_reel.gd --label ci-return --fps 30 --resolution 1280x720 --timeout 270 -- --language=en view=clean width=1280 frames=0,77,108,146 verify=return",
+      "id": "20261223-163821-ci-return-4e24",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 26.31,
+      "marker": "CG_REEL_RESULT checks=63 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 25,
+      "data": {
+        "capture": "$SNAP/.godot/checks/20261223-163821-ci-return-4e24",
+        "controls": {
+          "angle_error_deg": 0,
+          "exit": "return",
+          "eye_error_m": 0,
+          "first_motion_frame": 1,
+          "motion_m": 1.18111395835876
+        },
+        "event": 0,
+        "failures": [],
+        "frames_per_view": 4,
+        "passes": 63,
+        "views": [
+          "clean"
+        ]
+      }
+    },
+    {
+      "key": "ci-skip",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/cg_reel.gd --label ci-skip --fps 30 --resolution 1280x720 --timeout 270 -- --language=en view=clean width=1280 frames=0,77,108,146 verify=1",
+      "id": "20261223-163852-ci-skip-9fdd",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 21.98,
+      "marker": "CG_REEL_RESULT checks=33 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 5,
+      "data": {
+        "capture": "$SNAP/.godot/checks/20261223-163852-ci-skip-9fdd",
+        "controls": {
+          "exit": "skip",
+          "first_motion_frame": 1,
+          "held_s": 52.0666666666667,
+          "motion_m": 1.26110923290253,
+          "resumed_s": 52.1666666666667
+        },
+        "event": 0,
+        "failures": [],
+        "frames_per_view": 4,
+        "passes": 33,
+        "views": [
+          "clean"
+        ]
+      }
+    },
+    {
+      "key": "ci-looks",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/cg_reel.gd --label ci-looks --fps 30 --resolution 1280x720 --timeout 270 -- --language=en view=track width=1280 frames=0,14,30,47,65,78,90,93,94,99,112,128,135,145,154,160,163,165,166,168,186,210,248,282,322,328,350,357,360,364,379,414,462,622,704,862,1126,1299,1420,1489,1533,1610,1641,1642,1643,1680,1702,1740,1776,1790,1792,1800,1855,1902,1913",
+      "id": "20261223-163917-ci-looks-71b1",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 38.66,
+      "marker": "CG_REEL_RESULT checks=124 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 55,
+      "data": {
+        "capture": "$SNAP/.godot/checks/20261223-163917-ci-looks-71b1",
+        "event": 0,
+        "failures": [],
+        "frames_per_view": 55,
+        "passes": 124,
+        "views": [
+          "track"
+        ]
+      }
+    },
+    {
+      "key": "ci-acting",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/seven/acting_tracks.gd --label ci-acting --headless --timeout 300 -- --language=en --v2-seed=54 ",
+      "id": "20261223-165048-ci-acting-7c62",
+      "status": "error",
+      "project_changed": false,
+      "seconds": 9.09,
+      "marker": "No result marker",
+      "ok": false,
+      "error_count": 1,
+      "frames_or_screens": 0,
+      "diagnostic": [
+        "SCRIPT ERROR: Invalid access to property or key 'CLIPS' on a base object of type 'Node3D (orders.gd)'.",
+        "          at: _run (res://tests/seven/acting_tracks.gd:48)",
+        "              [0] _run (res://tests/seven/acting_tracks.gd:48)"
+      ]
+    },
+    {
+      "key": "ci-e-yard",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/seven/dawn_route.gd --label ci-e-yard --headless --timeout 300 -- --language=en --v2-seed=54 route=yard",
+      "id": "20261223-165116-ci-e-yard-6518",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 13.51,
+      "marker": "DAWN_ROUTE_RESULT checks=88 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 0,
+      "data": {
+        "ending": {
+          "alive_at_departure": 10,
+          "armor_gained": 0,
+          "belfry_hidden": true,
+          "bridge_fallen": true,
+          "core_at": 8.1,
+          "core_route": "yard",
+          "counterweight": false,
+          "damage_taken": 19998,
+          "depart_at": 35.1,
+          "kills": 12,
+          "lever_at": 18.4,
+          "melee_kills": 0,
+          "mission_id": "field_dawn",
+          "peak_alive": 10,
+          "rail_catches": 1,
+          "ride_holds": 1,
+          "seed": 54,
+          "time": 53.0683333333316
+        },
+        "failures": [],
+        "lower_seconds": 7.78499999999979,
+        "orders": [
+          50,
+          51,
+          52,
+          53
+        ],
+        "pane_light": [
+          8.5,
+          9.13333333333337
+        ],
+        "passes": 88,
+        "route": "yard",
+        "saves": [
+          "core",
+          "bridge"
+        ],
+        "walk_frames": 953
+      }
+    },
+    {
+      "key": "ci-e-wing",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/seven/dawn_route.gd --label ci-e-wing --headless --timeout 300 -- --language=en --v2-seed=54 route=wing",
+      "id": "20261223-165133-ci-e-wing-4bc8",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 13.65,
+      "marker": "DAWN_ROUTE_RESULT checks=90 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 0,
+      "data": {
+        "ending": {
+          "alive_at_departure": 10,
+          "armor_gained": 0,
+          "belfry_hidden": true,
+          "bridge_fallen": true,
+          "core_at": 17.7,
+          "core_route": "wing",
+          "counterweight": true,
+          "damage_taken": 19998,
+          "depart_at": 41.5,
+          "kills": 13,
+          "lever_at": 27.9,
+          "melee_kills": 0,
+          "mission_id": "field_dawn",
+          "peak_alive": 10,
+          "rail_catches": 1,
+          "ride_holds": 1,
+          "seed": 54,
+          "time": 59.3966666666646,
+          "visited_wing": true
+        },
+        "failures": [],
+        "lower_seconds": 4.61333333333276,
+        "orders": [
+          50,
+          51,
+          52,
+          53
+        ],
+        "passes": 90,
+        "route": "wing",
+        "saves": [
+          "core",
+          "bridge"
+        ],
+        "walk_frames": 1508
+      }
+    },
+    {
+      "key": "ci-railStory",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/field_rail_story.gd --label ci-railStory --headless --timeout 300 -- --language=en --v2-seed=54 phone",
+      "id": "20261223-165150-ci-railStory-ce45",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 15.64,
+      "marker": "FIELD_RAIL_STORY_RESULT checks=467 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 0,
+      "data": {
+        "failures": [],
+        "hero_frames": 0,
+        "lines": [
+          {
+            "duration": 3,
+            "framing": "[]",
+            "id": "contact",
+            "order": 0,
+            "speaker": "SIX / FINN WALSH",
+            "start": 0,
+            "subtitle": "Seven! On your left!",
+            "voice": 1.80349206349206
+          },
+          {
+            "duration": 4,
+            "framing": "[]",
+            "id": "command",
+            "order": 0,
+            "speaker": "COMMAND",
+            "start": 3,
+            "subtitle": "Seventh, hold ten more minutes. Convoy's still moving.",
+            "voice": 3.57920634920635
+          },
+          {
+            "duration": 6.8,
+            "framing": "[]",
+            "id": "hit",
+            "order": 0,
+            "speaker": "SEVEN / JACK WARD",
+            "start": 7,
+            "subtitle": "Copy. We can hold.",
+            "voice": 1.45226757369615
+          },
+          {
+            "duration": 15.6,
+            "framing": "[]",
+            "id": "vitals",
+            "order": 0,
+            "speaker": "SEVEN / JACK WARD",
+            "start": 13.8,
+            "subtitle": "Finn? Come in, Finn.",
+            "voice": 3.74
+          },
+          {
+            "duration": 7.6,
+            "framing": "[]",
+            "id": "link",
+            "order": 0,
+            "speaker": "SEVEN / JACK WARD",
+            "start": 29.4,
+            "subtitle": "South Bank. Six dead. Requesting pickup.",
+            "voice": 4.13
+          },
+          {
+            "duration": 7.1,
+            "framing": "[]",
+            "id": "lost",
+            "order": 0,
+            "speaker": "SEVEN / JACK WARD",
+            "start": 37,
+            "subtitle": "Mercer Depot, do you copy?",
+            "voice": 2.86
+          },
+          {
+            "duration": 3.2,
+            "framing": "[]",
+            "id": "call",
+            "order": 0,
+            "speaker": "NAT SHAW / DRIVER",
+            "start": 44.1,
+            "subtitle": "This is Natalie Shaw.",
+            "voice": 2.80362811791383
+          },
+          {
+            "duration": 3.8,
+            "framing": "[]",
+            "id": "flood",
+            "order": 0,
+            "speaker": "NAT SHAW / DRIVER",
+            "start": 47.3,
+            "subtitle": "We got a freight train running. Forty-seven of us aboard.",
+            "voice": 2.86775510204082
+          },
+          {
+            "duration": 4.9,
+            "framing": "[]",
+            "id": "knockback",
+            "order": 0,
+            "speaker": "ELLIE / REAR COACH",
+            "start": 51.1,
+            "subtitle": "Still alive? If you can't talk, tap twice.",
+            "voice": 2.37290249433107
+          },
+          {
+            "duration": 3.6,
+            "framing": "[]",
+            "id": "route",
+            "order": 0,
+            "speaker": "NAT SHAW / DRIVER",
+            "start": 56,
+            "subtitle": "Lowbank's flooding. We need a green light at the belfry.",
+            "voice": 3.26650793650794
+          },
+          {
+            "duration": 4.2,
+            "framing": "[]",
+            "id": "promise",
+            "order": 0,
+            "speaker": "SEVEN / JACK WARD",
+            "start": 59.6,
+            "subtitle": "Seven here. I'm alive. I'm heading to the station.",
+            "voice": 3.95047619047619
+          },
+          {
+            "duration": 3.4,
+            "framing": "[]",
+            "id": "lastcall",
+            "order": 53,
+            "speaker": "RAY / FITTER",
+            "start": 0,
+            "subtitle": "Sit down, Jack. I put two braces under it.",
+            "voice": 0
+          },
+          {
+            "duration": 3.6,
+            "framing": "[]",
+            "id": "answerme",
+            "order": 53,
+            "speaker": "NAT SHAW / DRIVER",
+            "start": 3.4,
+            "subtitle": "Forty-six. Forty-seven. Passenger forty-eight?",
+            "voice": 0
+          },
+          {
+            "duration": 4.3,
+            "framing": "[]",
+            "id": "fortyeight",
+            "order": 53,
+            "speaker": "SEVEN / JACK WARD",
+            "start": 7,
+            "subtitle": "Passenger forty-eight. Present.",
+            "voice": 2.93691666666667
+          },
+          {
+            "duration": 5.4,
+            "framing": "[]",
+            "id": "spring",
+            "order": 53,
+            "speaker": "ELLIE / REAR COACH",
+            "start": 11.3,
+            "subtitle": "Look. The sun's coming in through your window.",
+            "voice": 2.69154166666667
+          }
+        ],
+        "passes": 467
+      }
+    },
+    {
+      "key": "ci-y-west",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/seven/yard_route.gd --label ci-y-west --headless --timeout 300 -- --language=en --v2-seed=54 full",
+      "id": "20261223-165248-ci-y-west-aa6c",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 13.46,
+      "marker": "YARD_ROUTE_RESULT checks=83 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 0,
+      "data": {
+        "east_first": false,
+        "failures": [],
+        "full": true,
+        "orders": [
+          30,
+          31,
+          32,
+          33
+        ],
+        "passes": 83,
+        "spawns": {
+          "elite": 2,
+          "raider": 19,
+          "spitter": 3,
+          "xeno": 10
+        },
+        "stats": {
+          "armor_gained": 0,
+          "cart_disables": 1,
+          "cart_repairs": 1,
+          "damage_taken": 19998,
+          "express_m": 115.6,
+          "kills": 34,
+          "melee_kills": 0,
+          "mission_id": "field_railyard",
+          "peak_alive": 3,
+          "s1_at": 16.3,
+          "s1_cart_m": 34.1,
+          "s1_cart_waiting": true,
+          "s1_guards_alive": 0,
+          "s1_kills": 9,
+          "s2_at": 23.9,
+          "s2_cart_m": 34.2,
+          "s2_cart_waiting": false,
+          "s2_guards_alive": 0,
+          "s2_kills": 17,
+          "seed": 54,
+          "switch_order": [
+            "s1",
+            "s2"
+          ],
+          "time": 69.6016666666642,
+          "waited_at": [
+            "s1"
+          ]
+        }
+      }
+    },
+    {
+      "key": "ci-y-east",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/seven/yard_route.gd --label ci-y-east --headless --timeout 300 -- --language=en --v2-seed=54 east full",
+      "id": "20261223-165305-ci-y-east-ad5d",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 17.7,
+      "marker": "YARD_ROUTE_RESULT checks=79 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 0,
+      "data": {
+        "east_first": true,
+        "failures": [],
+        "full": true,
+        "orders": [
+          30,
+          31,
+          32,
+          33
+        ],
+        "passes": 79,
+        "spawns": {
+          "elite": 1,
+          "raider": 19,
+          "spitter": 4,
+          "xeno": 7
+        },
+        "stats": {
+          "armor_gained": 0,
+          "cart_disables": 0,
+          "cart_repairs": 0,
+          "damage_taken": 19998,
+          "express_m": 108.6,
+          "kills": 31,
+          "melee_kills": 0,
+          "mission_id": "field_railyard",
+          "peak_alive": 4,
+          "s1_at": 12,
+          "s1_cart_m": 16,
+          "s1_cart_waiting": false,
+          "s1_guards_alive": 0,
+          "s1_kills": 16,
+          "s2_at": 8.6,
+          "s2_cart_m": 15.9,
+          "s2_cart_waiting": false,
+          "s2_guards_alive": 0,
+          "s2_kills": 12,
+          "seed": 54,
+          "switch_order": [
+            "s2",
+            "s1"
+          ],
+          "time": 64.9749999999978,
+          "waited_at": []
+        }
+      }
+    },
+    {
+      "key": "ci-d-direct",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/seven/archive_route.gd --label ci-d-direct --headless --timeout 300 -- --language=en --v2-seed=54 route=express recover=off",
+      "id": "20261223-165349-ci-d-direct-509c",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 13.08,
+      "marker": "ARCHIVE_ROUTE_RESULT checks=95 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 0,
+      "data": {
+        "beats": [
+          40,
+          41,
+          42,
+          43
+        ],
+        "completed": 1,
+        "failures": [],
+        "last": "platform",
+        "lights_cylinder": [
+          12,
+          43
+        ],
+        "lights_entry": [
+          11,
+          32
+        ],
+        "lights_grate": [
+          23,
+          45
+        ],
+        "lights_keeper": [
+          22,
+          46
+        ],
+        "lights_platform": [
+          19,
+          47
+        ],
+        "lights_platform_gate": [
+          18,
+          44
+        ],
+        "lights_return": [
+          20,
+          47
+        ],
+        "lights_selector": [
+          22,
+          48
+        ],
+        "lights_shutters": [
+          9,
+          43
+        ],
+        "passes": 95,
+        "recover": false,
+        "reserve": false,
+        "side rush choice": {
+          "arrived": [
+            "xeno",
+            "xeno",
+            "bloater"
+          ],
+          "remaining": 3
+        },
+        "stats": {
+          "armor_gained": 0,
+          "damage_taken": 0,
+          "kills": 35,
+          "melee_kills": 0,
+          "mission_id": "field_reliquary",
+          "peak_alive": 3,
+          "seed": 54,
+          "time": 53.7549999999985
+        }
+      }
+    },
+    {
+      "key": "ci-d-reserve",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/seven/archive_route.gd --label ci-d-reserve --headless --timeout 300 -- --language=en --v2-seed=54 route=reserve recover=on",
+      "id": "20261223-165405-ci-d-reserve-8b6a",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 13.94,
+      "marker": "ARCHIVE_ROUTE_RESULT checks=138 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 0,
+      "data": {
+        "beats": [
+          40,
+          41,
+          42,
+          43
+        ],
+        "completed": 1,
+        "failures": [],
+        "last": "platform",
+        "lights_cylinder": [
+          12,
+          43
+        ],
+        "lights_entry": [
+          11,
+          32
+        ],
+        "lights_grate": [
+          23,
+          45
+        ],
+        "lights_keeper": [
+          24,
+          46
+        ],
+        "lights_platform": [
+          19,
+          46
+        ],
+        "lights_platform_gate": [
+          19,
+          44
+        ],
+        "lights_return": [
+          20,
+          44
+        ],
+        "lights_selector": [
+          22,
+          48
+        ],
+        "lights_shutters": [
+          9,
+          43
+        ],
+        "passes": 138,
+        "recover": true,
+        "reserve": true,
+        "restored side rush": {
+          "arrived": [],
+          "remaining": 0
+        },
+        "side rush choice": {
+          "arrived": [],
+          "remaining": 0
+        },
+        "stats": {
+          "armor_gained": 0,
+          "damage_taken": 39996,
+          "kills": 32,
+          "melee_kills": 0,
+          "mission_id": "field_reliquary",
+          "peak_alive": 3,
+          "seed": 54,
+          "time": 68.6449999999976
+        }
+      }
+    },
+    {
+      "key": "ci-audio-return",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/cg_track_audio.gd --label ci-audio-return --realtime --resolution 1280x720 --timeout 190 -- --language=en proof=return",
+      "id": "20261223-164539-ci-audio-return-3db1",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 81.04,
+      "marker": "CG_TRACK_AUDIO_RESULT checks=24 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 0,
+      "data": {
+        "crossings": [
+          {
+            "observed_s": 53.730598952381,
+            "onset_s": 2.58,
+            "source_s": 2.61514735221863
+          },
+          {
+            "observed_s": 54.8409052857143,
+            "onset_s": 3.59,
+            "source_s": 3.63682532310486
+          }
+        ],
+        "decoded_onsets_s": [
+          2.58598639455782,
+          3.59521541950113
+        ],
+        "end_s": 63.8015695079364,
+        "failures": [],
+        "finished": 1,
+        "held_s": 51.8937723333334,
+        "mix_rate": 44100,
+        "passes": 24,
+        "proof": "return",
+        "reply_sha256": "fd49d01a16008dd414dd78c6d868fd7ad97f84ff70a72728774009e135e8090f",
+        "resumed_s": 51.987574,
+        "starts": [
+          {
+            "anchor_s": 51.1,
+            "before_s": 51.0891193333334,
+            "observed_s": 51.1162026666667,
+            "position_s": 0.00290249427780509,
+            "process_frame": 2000,
+            "source": "res://audio/field_takes/reply.wav"
+          },
+          {
+            "anchor_s": 51.21,
+            "before_s": 51.203547,
+            "observed_s": 51.2306303333334,
+            "position_s": 0.0235147383064032,
+            "process_frame": 2004,
+            "source": "res://audio/rail_english/prologue/knockback.wav"
+          }
+        ],
+        "voice_sha256": "17e9ed5cc36ffeec693da250cfe544e28e88e873a451fd9adf7f497365eda7f5"
+      }
+    },
+    {
+      "key": "ci-audio-skip",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/cg_track_audio.gd --label ci-audio-skip --realtime --resolution 1280x720 --timeout 190 -- --language=en proof=skip",
+      "id": "20261223-164704-ci-audio-skip-55a4",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 68.69,
+      "marker": "CG_TRACK_AUDIO_RESULT checks=23 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 0,
+      "data": {
+        "crossings": [],
+        "decoded_onsets_s": [
+          2.58598639455782,
+          3.59521541950113
+        ],
+        "end_s": 52.3064800028861,
+        "failures": [],
+        "finished": 1,
+        "held_s": 51.9078246190477,
+        "mix_rate": 44100,
+        "passes": 23,
+        "proof": "skip",
+        "reply_sha256": "fd49d01a16008dd414dd78c6d868fd7ad97f84ff70a72728774009e135e8090f",
+        "resumed_s": 52.0007623362195,
+        "starts": [
+          {
+            "anchor_s": 51.1,
+            "before_s": 51.0851002857144,
+            "observed_s": 51.1184336190478,
+            "position_s": 0.00290249427780509,
+            "process_frame": 2085,
+            "source": "res://audio/field_takes/reply.wav"
+          },
+          {
+            "anchor_s": 51.21,
+            "before_s": 51.2083266190478,
+            "observed_s": 51.23054884127,
+            "position_s": 0.0234467126429081,
+            "process_frame": 2090,
+            "source": "res://audio/rail_english/prologue/knockback.wav"
+          }
+        ],
+        "voice_sha256": "17e9ed5cc36ffeec693da250cfe544e28e88e873a451fd9adf7f497365eda7f5"
+      }
+    },
+    {
+      "key": "ci-stage53",
+      "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/cg_reel.gd --label ci-stage53 --fps 30 --resolution 1280x720 --timeout 300 -- --language=en view=track event=53 width=1920 frames=0,7,16,22,29,37,46,50,51,60,78,99,102,141,164,207,210,235,266,277,281,288,297,331,347,361,376,411,432,459,480,497,500",
+      "id": "20261223-164828-ci-stage53-62fe",
+      "status": "passed",
+      "project_changed": false,
+      "seconds": 30.38,
+      "marker": "CG_REEL_RESULT checks=80 failures=0",
+      "ok": true,
+      "error_count": 0,
+      "frames_or_screens": 33,
+      "data": {
+        "capture": "$SNAP/.godot/checks/20261223-164828-ci-stage53-62fe",
+        "event": 53,
+        "failures": [],
+        "frames_per_view": 33,
+        "passes": 80,
+        "views": [
+          "track"
+        ]
+      }
+    }
+  ]
+}
