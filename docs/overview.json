@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T06:44:01Z",
+  "updatedAt": "2026-12-23T08:30:54Z",
   "stage": "production",
-  "stageLabel": "《冥票》剧情动画 · 首镜预演",
+  "stageLabel": "《冥票》剧情动画 · 南岸连续演出与实机复核",
   "works": [
     {
       "id": "cg-continuity",
@@ -21,21 +21,21 @@
     {
       "id": "cg-seat",
       "title": "归队回应与留座试剪",
-      "status": "planned",
+      "status": "in_progress",
       "note": "",
       "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
     },
     {
       "id": "cg-shots",
       "title": "南岸与终章连续演出",
-      "status": "planned",
+      "status": "in_progress",
       "note": "",
       "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
     },
     {
       "id": "cg-field",
       "title": "关卡取材和交还操作验证",
-      "status": "planned",
+      "status": "in_progress",
       "note": "",
       "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
     }
@@ -71,6 +71,46 @@
       "path": "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/qc/signoff.md",
       "note": "",
       "workId": "cg-knock",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-echo-notes",
+      "title": "列车扶手 · 双敲回应",
+      "path": "docs/execution/CG-1223/GRAVEFARE/SC05/E11/v001/qc/signoff.md",
+      "note": "",
+      "workId": "cg-seat",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-wheel-l",
+      "title": "先高后低 · 泵房止挡",
+      "path": "docs/execution/CG-1223/GRAVEFARE/SC02/F06L/v001/qc/signoff.md",
+      "note": "",
+      "workId": "cg-field",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-wheel-h",
+      "title": "先低后高 · 高架止挡",
+      "path": "docs/execution/CG-1223/GRAVEFARE/SC02/F06H/v001/qc/signoff.md",
+      "note": "",
+      "workId": "cg-field",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-audition",
+      "title": "对白与补录核对",
+      "path": "docs/execution/CG-1223/v001/audition.md",
+      "note": "",
+      "workId": "cg-continuity",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-south",
+      "title": "港口、海面与转身复核",
+      "path": "docs/execution/CG-SHORE/result.md",
+      "note": "",
+      "workId": "cg-shots",
       "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
     }
   ],

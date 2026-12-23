@@ -33,3 +33,9 @@ Start with the free trip from the Belfry to the Mercer pipe fork and separately 
 ## Technical reference plates
 
 CG-GEO owns only the isolated static calibration test in `tests/induction/cg_reference.gd` and its reference report. Attach each original component by its actual authored transform. Measure in metres and label +Y up and camera −Z forward explicitly. A controlled plate, a previous reference and a proposal must remain distinguishable. The actual scene determines the coordinates. No authored shot, actor, prop, access state or cinematic trigger may be added to solve missing geography. A detached set does not establish a visible route. Do not add a window to the foundry. Use this evidence to bound the director's optional inserts and later verification.
+
+## Belfry departure lights
+
+CG-BEACON is a local presentation effect, scoped to the original Belfry chapter. The winch is mechanical. It cannot operate the train signal. The driver observes the existing bell transition after a full relay and a cleared defence. No independent timer or visual state can release the player or train. The unfired signal shows red. The departure indication lights green with a legible mechanical or positional change, then receding light falls away. Match the actual bell and track space. Avoid an implied second train. A saved bridge must return red and a saved relay green, without re-running a transient. When a hidden scene returns, re-read the actual state.
+
+Read existing nodes and clocks. Never alter the mission, relay, lever, checkpoints, gameplay light budget, dialogue, gate, camera, bell audio or audio timeline. If the train itself cannot be seen, restrict the composition to signal light, warm reflected falloff and the existing geometry. Do not fabricate a visible moving train or place a traffic lamp over a railway on a different map. The operator and original bridge station must confirm what is visible.

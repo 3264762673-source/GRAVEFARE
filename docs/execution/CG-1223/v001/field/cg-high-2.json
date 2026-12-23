@@ -1,0 +1,160 @@
+{
+  "scope": "Local isolated fixture. No live account, entitlement receipt, purchase or platform acceptance.",
+  "commit": "033ac06d with local creator inputs",
+  "run_id": "20261223-162504-cg-high-2-8df6",
+  "engine": "4.7.2.stable.editor_host.custom_build",
+  "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/field_echo_route.gd --label cg-high-2 --realtime --resolution 1280x720 --timeout 240 -- --language=en --v2-seed=54 order=high_low",
+  "status": "passed",
+  "wall_seconds": 44.41,
+  "marker": "FIELD_ECHO_ROUTE_RESULT checks=167 failures=0",
+  "project_changed": false,
+  "errors": [],
+  "ok": true,
+  "result": {
+    "checkpoints": [
+      "m2_valve_high",
+      "m2_valve_low"
+    ],
+    "deaths": [
+      {
+        "pos": "(4.5, 0.0, 3.4)",
+        "resume": "V2Checkpoint",
+        "step": "d54_m2_valve",
+        "t": 11.9
+      },
+      {
+        "pos": "(4.5, 0.0, 3.4)",
+        "resume": "V2Checkpoint",
+        "step": "d54_m2_exit",
+        "t": 24.9
+      }
+    ],
+    "failures": [],
+    "gate_times": [
+      3.91666666666644,
+      5.93333333333299
+    ],
+    "machine_cues": [
+      "vent",
+      "quench",
+      "door"
+    ],
+    "machinery": [
+      {
+        "id": "high",
+        "pitch": 1.0900000333786,
+        "source": "(27.0, 6.9, 9.9)",
+        "time": 0
+      },
+      {
+        "id": "high",
+        "pitch": 1.13999998569489,
+        "source": "(27.0, 6.9, 9.9)",
+        "time": 0
+      },
+      {
+        "id": "high",
+        "pitch": 1.12000000476837,
+        "source": "(27.0, 6.9, 9.9)",
+        "time": 0
+      },
+      {
+        "id": "high",
+        "pitch": 1.16999995708466,
+        "source": "(27.0, 6.9, 9.9)",
+        "time": 0
+      },
+      {
+        "id": "high",
+        "pitch": 1.14999997615814,
+        "source": "(27.0, 6.9, 9.9)",
+        "time": 0
+      },
+      {
+        "id": "high",
+        "pitch": 1.20000004768372,
+        "source": "(27.0, 6.9, 9.9)",
+        "time": 0
+      },
+      {
+        "id": "vent",
+        "pitch": 1,
+        "source": "(16.0, 2.25, 27.5)",
+        "time": 0
+      },
+      {
+        "id": "low",
+        "pitch": 0.850000023841858,
+        "source": "(4.5, 1.9, 1.6)",
+        "time": 0
+      },
+      {
+        "id": "low",
+        "pitch": 0.850000023841858,
+        "source": "(4.5, 1.9, 1.6)",
+        "time": 0
+      },
+      {
+        "id": "low",
+        "pitch": 0.899999976158142,
+        "source": "(4.5, 1.9, 1.6)",
+        "time": 0
+      },
+      {
+        "id": "low",
+        "pitch": 0.879999995231628,
+        "source": "(4.5, 1.9, 1.6)",
+        "time": 0
+      },
+      {
+        "id": "low",
+        "pitch": 0.930000007152557,
+        "source": "(4.5, 1.9, 1.6)",
+        "time": 0
+      },
+      {
+        "id": "low",
+        "pitch": 0.910000026226044,
+        "source": "(4.5, 1.9, 1.6)",
+        "time": 0
+      },
+      {
+        "id": "low",
+        "pitch": 0.959999978542328,
+        "source": "(4.5, 1.9, 1.6)",
+        "time": 0
+      },
+      {
+        "id": "quench",
+        "pitch": 1,
+        "source": "(18.0, 3.0, 14.0)",
+        "time": 0
+      },
+      {
+        "id": "door",
+        "pitch": 1.24000000953674,
+        "source": "(18.0, 4.9, 17.2)",
+        "time": 0
+      }
+    ],
+    "orders": [
+      20,
+      21,
+      23,
+      24
+    ],
+    "passes": 167,
+    "stats": {
+      "armor_gained": 0,
+      "damage_taken": 19998,
+      "kills": 6,
+      "melee_kills": 0,
+      "mission_id": "field_foundry",
+      "peak_alive": 10,
+      "seed": 54,
+      "time": 25.9616666666665,
+      "valve_order": "high,low",
+      "valves_shut": 2
+    }
+  }
+}
