@@ -1,0 +1,97 @@
+{
+  "name": "F10",
+  "fps": 30,
+  "frames": 120,
+  "sample_rate_hz": 48000,
+  "origin": "Local zero. Per-channel boundaries, half-open intervals.",
+  "samples": 192000,
+  "dialogue": [
+    {
+      "cue": "ticket",
+      "speaker": "driver",
+      "line_start": 0,
+      "line_end_exclusive": 192000,
+      "caption_ms": [
+        0,
+        4000
+      ],
+      "subtitle_only": true
+    }
+  ],
+  "spots": [
+    {
+      "stem": "boots",
+      "source": "audio/field_takes/step1.wav",
+      "start": 80304,
+      "end_exclusive": 89616,
+      "peak": 82066,
+      "gain_db": -10.5,
+      "purpose": "Exterior contact right"
+    },
+    {
+      "stem": "boots",
+      "source": "audio/field_takes/step0.wav",
+      "start": 125424,
+      "end_exclusive": 129408,
+      "peak": 127375,
+      "gain_db": -10.5,
+      "purpose": "Exterior contact left"
+    },
+    {
+      "stem": "boots",
+      "source": "audio/field_takes/step2.wav",
+      "start": 153264,
+      "end_exclusive": 172331,
+      "peak": 157881,
+      "gain_db": -10.5,
+      "purpose": "Exterior contact right"
+    }
+  ],
+  "event": 24,
+  "event_origin_ms": 7800,
+  "event_cut_ms": [
+    0,
+    3700,
+    7800,
+    11800,
+    14800
+  ],
+  "radio": "One on-air click with the first line. Clip delay 100 ms where bound.",
+  "ride": {
+    "source": "audio/last_train/train.wav",
+    "source_start_ms": 1600,
+    "period_ms": 750,
+    "crossfade_ms": 75,
+    "edge_ms": 8,
+    "phase_ms": 7800,
+    "room_wheels_db": [
+      -11.0,
+      -13.5
+    ],
+    "automation_ms_db": [
+      [
+        0,
+        0
+      ]
+    ],
+    "use": "Offline wheel tail only. No inferred score or film effects."
+  },
+  "picture": {
+    "revision": "cb3e72b9",
+    "file": "tests/cinematics/mercer/coach/crossing.gd",
+    "sha256": "28fc9b318564478d83b4b0ac00c3c024ba9bfba2e3bf61d8025f13969bd354d7"
+  },
+  "first_supported_frame": [
+    50,
+    78,
+    96
+  ],
+  "step_source": "Original project floor impacts. Exterior, editorial and individually mutable.",
+  "fader": {
+    "trim_db": 0.0,
+    "max_reduction_db": -0.0,
+    "fraction_reduced": 0.0,
+    "linked_ab_ceiling_dbfs": -2.15,
+    "lookahead_delay_samples": 0
+  }
+}

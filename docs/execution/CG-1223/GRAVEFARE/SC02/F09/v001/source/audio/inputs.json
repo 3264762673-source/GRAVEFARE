@@ -1,0 +1,29 @@
+{
+  "project_files_sha256": {
+    "audio/field_takes/fabric.wav": "45e4673cbbc60a42cefff42354dba387eb5892106e00f28dee7a650378a981e5",
+    "audio/field_takes/sources.json": "f3ce9f7028d9c212a2e0cd36ce2ffc2376cc2ea7834fcf0dcd10271c049ab75a",
+    "audio/last_train/train.wav": "055c72c79db812cb89d4ed9929970874e8134a42a5b6793b5cd1fa53b9bb3de6",
+    "audio/rail_english/here.wav": "06b2f06f80272f1cd98b7b60a4ddbfab3021e2a9701ec734c7225060e4221444",
+    "audio/seven_foley/webbing.wav": "31a3093064ba4b2ac82ba9853dde7654c47b1b7b95b85966e83390e1a3f15a68",
+    "audio/sfx/_source/mag_eject__5.mp3": "b142ac2d9a580ad8c946151c8a28b440b37f5478d221e43ebbce6042b2b466f7",
+    "docs/execution/CG-1223/v001/02-casting.csv": "479886f3b05cd1f9c99bc826c3b36390ec69d4f332a7858dcba376582579e0c6",
+    "docs/execution/CG-1223/v001/audition.md": "d368b53fe48994a93086edf2ba4f8cdbfeb1045df51ab94faab99542ba04572e",
+    "docs/execution/CG-1223/v001/direction.md": "f85a888c44edab5e0efa7aaea6376b4f1050c56a941aac787a24c848be7ccc66",
+    "docs/execution/CG-1223/v001/recording-pickups.csv": "cf1e03fe8f5392d21257724ec436d562866cfe1f380e9a5a9a8afa650d06b51c",
+    "game/induction/FieldChannel.tscn": "5ff139e857146bff974d76e9a2c9e79a4a69561da778fd5c87e0e9cce44ab3a4",
+    "game/induction/field_transmission.gd": "c37a1738eb77d164c3f35620985f03228447546056704233faf71932579712f2",
+    "game/induction/last_train_story.gd": "d6d69146b84670d907f71e1e83031b182ec744e95b262ee143d6ba13363e1832",
+    "game/induction/orders.gd": "e0e4bcbe3ad245e374695bfa63de8c179bab456f140aea73f686da5f384d7430",
+    "tools/cg_sound/audit.py": "ec8131cc38ca86f9a5ac4942dbb1bd868928451de49712fc090f061974035eca",
+    "tools/cg_sound/mix.py": "a3849ad8ad9315510077ea2a5e9f7a3de215656955dbfa92143b405ed96c26c3",
+    "tools/cg_sound/ride.py": "2b67295fe8c33f77434566e561364bfadbad5dbe9ce1be096bd1566e9b417f8a",
+    "tools/cg_sound/ride_inserts.py": "a1b6f87f68151504f9dde599e9d228f1acb687200461251d5058672ca02172d5",
+    "tools/cg_sound/turnover.py": "b96e89f7f2913ae5f88f9a15157615454622b1b55e3b4c402cf32575a74bf94a",
+    "tools/field/last_train_audio.py": "ee316b4b62252ebca7332b710e7c7c021573a3885dbeafc1a559a47987e8ff69"
+  },
+  "manual_shots_sha256": {
+    "cues.csv": "2964d22a564642f1ae581cdf6a2468469f4957d774d6aad80ee82b5ff41d8620",
+    "markers.csv": "12dba88ae00d923100a66b6be20784180432500b737e4742ea24e3eb45b8f00a"
+  },
+  "scope": "Existing local project use. Internal editorial review only. No new rights granted."
+}

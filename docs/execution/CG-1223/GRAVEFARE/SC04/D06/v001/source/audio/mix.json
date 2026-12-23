@@ -1,0 +1,17 @@
+{
+  "name": "D06",
+  "fps": 30,
+  "frames": 126,
+  "sample_rate_hz": 48000,
+  "origin": "Local zero. Per-channel boundaries, half-open intervals.",
+  "samples": 201600,
+  "dialogue": [],
+  "spots": [],
+  "picture": {
+    "revision": "a852a237",
+    "file": "docs/execution/CG-ARCHIVE/result.md",
+    "sha256": "8a98facfdfd44b3ea7138c7cff752f2c79852d0888c1192463c19666532a3673"
+  },
+  "condition": "Cylinder held and journal explicitly opened. Close cancels at once.",
+  "purpose": "Silence only. No text, playback, timeout, actor, or automatic reveal."
+}

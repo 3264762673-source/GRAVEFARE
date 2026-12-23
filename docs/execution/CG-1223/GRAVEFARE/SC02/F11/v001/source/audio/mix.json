@@ -1,0 +1,97 @@
+{
+  "name": "F11",
+  "fps": 30,
+  "frames": 90,
+  "sample_rate_hz": 48000,
+  "origin": "Local zero. Per-channel boundaries, half-open intervals.",
+  "samples": 144000,
+  "dialogue": [
+    {
+      "cue": "late",
+      "speaker": "seven",
+      "line_start": 0,
+      "line_end_exclusive": 144000,
+      "caption_ms": [
+        0,
+        3000
+      ],
+      "subtitle_only": true
+    }
+  ],
+  "spots": [
+    {
+      "stem": "boots",
+      "source": "audio/field_takes/step2.wav",
+      "start": 78960,
+      "end_exclusive": 98027,
+      "peak": 83577,
+      "gain_db": -8.0,
+      "purpose": "Exterior contact right"
+    },
+    {
+      "stem": "boots",
+      "source": "audio/field_takes/step1.wav",
+      "start": 109776,
+      "end_exclusive": 119088,
+      "peak": 111538,
+      "gain_db": -8.95,
+      "purpose": "Exterior contact left"
+    },
+    {
+      "stem": "boots",
+      "source": "audio/field_takes/step0.wav",
+      "start": 135648,
+      "end_exclusive": 139632,
+      "peak": 137599,
+      "gain_db": -9.9,
+      "purpose": "Exterior contact right"
+    }
+  ],
+  "event": 24,
+  "event_origin_ms": 11800,
+  "event_cut_ms": [
+    0,
+    3700,
+    7800,
+    11800,
+    14800
+  ],
+  "radio": "One on-air click with the first line. Clip delay 100 ms where bound.",
+  "ride": {
+    "source": "audio/last_train/train.wav",
+    "source_start_ms": 1600,
+    "period_ms": 750,
+    "crossfade_ms": 75,
+    "edge_ms": 8,
+    "phase_ms": 11800,
+    "room_wheels_db": [
+      -11.0,
+      -13.5
+    ],
+    "automation_ms_db": [
+      [
+        0,
+        0
+      ]
+    ],
+    "use": "Offline wheel tail only. No inferred score or film effects."
+  },
+  "picture": {
+    "revision": "cb3e72b9",
+    "file": "tests/cinematics/mercer/coach/crossing.gd",
+    "sha256": "28fc9b318564478d83b4b0ac00c3c024ba9bfba2e3bf61d8025f13969bd354d7"
+  },
+  "first_supported_frame": [
+    49,
+    69,
+    85
+  ],
+  "step_source": "Original project floor impacts. Exterior, editorial and individually mutable.",
+  "fader": {
+    "trim_db": 0.0,
+    "max_reduction_db": -0.0,
+    "fraction_reduced": 0.0,
+    "linked_ab_ceiling_dbfs": -2.15,
+    "lookahead_delay_samples": 0
+  }
+}
