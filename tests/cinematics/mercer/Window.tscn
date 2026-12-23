@@ -85,8 +85,14 @@ shader = ExtResource("lens")
 [sub_resource type="QuadMesh" id="Optic"]
 size = Vector2(2, 2)
 
+[sub_resource type="StandardMaterial3D" id="Clay"]
+albedo_color = Color(0.51, 0.51, 0.51, 1)
+roughness = 0.82
+cull_mode = 2
+
 [node name="Window" type="Node3D"]
 script = ExtResource("window")
+proof = SubResource("Clay")
 
 [node name="Air" type="WorldEnvironment" parent="."]
 environment = SubResource("Interior")
@@ -107,7 +113,14 @@ mesh = SubResource("Optic")
 material_override = SubResource("Focus")
 cast_shadow = 0
 
+[node name="Inspection" type="DirectionalLight3D" parent="Camera"]
+visible = false
+layers = 127
+rotation = Vector3(-0.26, 0.22, 0)
+light_energy = 0.66
+
 [node name="Key" type="DirectionalLight3D" parent="."]
+layers = 127
 rotation = Vector3(-0.83, -0.61, 0)
 light_color = Color(0.59, 0.76, 0.84, 1)
 light_energy = 0.48
@@ -119,6 +132,7 @@ directional_shadow_mode = 0
 directional_shadow_max_distance = 5.0
 
 [node name="Lamp" type="OmniLight3D" parent="."]
+layers = 127
 position = Vector3(0.82, 1.31, 0.71)
 light_color = Color(1, 0.69, 0.38, 1)
 light_energy = 0.42
@@ -126,7 +140,17 @@ light_cull_mask = 31
 omni_range = 1.82
 omni_attenuation = 1.41
 
+[node name="Bounce" type="OmniLight3D" parent="."]
+layers = 127
+position = Vector3(0.015, 0.59, 0.8)
+light_color = Color(1, 0.69, 0.44, 1)
+light_cull_mask = 24
+light_energy = 0.31
+omni_range = 0.79
+omni_attenuation = 1.29
+
 [node name="Skylight" type="OmniLight3D" parent="."]
+layers = 127
 position = Vector3(-0.59, 1.02, 0.36)
 light_color = Color(0.28, 0.59, 0.76, 1)
 light_energy = 0.28

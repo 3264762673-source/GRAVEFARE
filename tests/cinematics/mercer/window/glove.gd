@@ -16,6 +16,7 @@ var vertices := PackedVector3Array()
 var directions := PackedVector3Array()
 var indices := PackedInt32Array()
 var tags := PackedInt32Array()
+var rings := PackedInt32Array()
 var tip := Vector3.ZERO
 var curl: float = 0.0
 var folded: float = 0.0
@@ -30,6 +31,18 @@ func _ready() -> void:
 	normals = directions.duplicate()
 	tags.resize(points.size())
 	tags.fill(-1)
+	rings.resize(points.size())
+	for slot in range(714, DIGITS):
+		tags[indices[slot]] = 6
+	for finger in 4:
+		var channel: int = DIGITS + SPAN * finger
+		for band in 11:
+			for k in 54:
+				var vi: int = indices[channel + band * 54 + k]
+				var side: int = 1 if k % 6 in [1, 4, 5] else 0
+				rings[vi] = band + side
+		for k in range(594, SPAN):
+			rings[indices[channel + k]] = 11
 	for slot in range(DIGITS, THUMB):
 		tags[indices[slot]] = floori(float(slot - DIGITS) / SPAN)
 	for slot in range(THUMB, CUFF):
@@ -46,13 +59,13 @@ func _digit(vi: int, digit: int, close: float) -> void:
 	var proximal := Vector3(0, y, 0.024)
 	var open := 1.0 - close
 	var little: float = 1.0 if digit == 0 else 0.0
-	var back := smoothstep(-0.003, 0.024, p.z) if p.y > y - 0.006 else 1.0
-	var front := smoothstep(-0.016, -0.004, -p.z) if p.y < -0.003 else 0.0
+	var back := smoothstep(0.0, 3.0, float(rings[vi]))
+	var front := smoothstep(7.0, 10.0, float(rings[vi]))
 	var middle := Basis(Vector3.RIGHT, (-0.30 - 0.88 * open - 0.50 * little) * back)
 	var end := Basis(Vector3.RIGHT, (-0.04 - 0.54 * open) * front)
 	var q := end * (p - distal) + distal
 	q = middle * (q - proximal) + proximal
-	q.y += 0.016 * little * smoothstep(-0.021, 0.015, p.z)
+	q.y += 0.016 * little * smoothstep(0.0, 2.0, float(rings[vi]))
 	q.x += open * 0.12 * float(digit - 2) * maxf(0.0, q.z)
 	points[vi] = q
 	normals[vi] = middle * end * directions[vi]
@@ -64,7 +77,7 @@ func _thumb(vi: int, close: float) -> void:
 	var weight := smoothstep(-0.019, 0.020, p.z)
 	var hinge := Basis(Vector3.RIGHT, weight * (-0.17 - 0.56 * (1.0 - close)))
 	hinge = Basis(Vector3.UP, weight * (0.12 + 0.26 * (1.0 - close))) * hinge
-	points[vi] = hinge * (p - pivot) + pivot
+	points[vi] = hinge * (p - pivot) + pivot + Vector3.UP * 0.020
 	normals[vi] = hinge * directions[vi]
 
 
@@ -76,7 +89,7 @@ func _sleeve(vi: int, advance: float, bend: float) -> void:
 	var core := distance * AXIS
 	var material := core + (p - core) * (1.0 + crease)
 	var rotation := Basis(Vector3.BACK, bend * weight) * Basis(Vector3.UP, -0.19 * weight)
-	points[vi] = WRIST + rotation * material
+	points[vi] = WRIST + rotation * material + Vector3.UP * 0.029
 	normals[vi] = rotation * directions[vi]
 
 
@@ -99,12 +112,19 @@ func _support() -> Vector3:
 
 
 func pose(time_s: float, anchor: Vector3, lip: float, lag: float) -> void:
-	var approach := smoothstep(0.20, 1.065, time_s)
+	var approach := smoothstep(0.20, 0.963, time_s)
 	curl = 0.975 * smoothstep(0.765, 1.13, time_s) + 0.025 * smoothstep(1.13, 1.30, time_s)
 	folded = 0.34 + 0.28 * approach - 0.23 * smoothstep(1.21, 1.82, time_s) + lag
 	for vi in vertices.size():
 		var tag := tags[vi]
-		if tag == 5:
+		if tag == 6:
+			var point := vertices[vi]
+			var run := smoothstep(0.014, 0.094, point.x)
+			var axis := lerpf(0.016, 0.012, run)
+			point.y = axis + lerpf(0.012, 0.028, run) + (point.y - axis) * lerpf(0.56, 0.93, run)
+			point.z -= (point.z + 0.011) * 0.23 * (1.0 - run)
+			points[vi] = point
+		elif tag == 5:
 			_sleeve(vi, time_s * 7.4 + lag * 4.0, folded)
 		elif tag == 4:
 			_thumb(vi, smoothstep(0.81, 1.30, time_s))
@@ -114,16 +134,17 @@ func pose(time_s: float, anchor: Vector3, lip: float, lag: float) -> void:
 			_digit(vi, tag, maxf(curl - delay, 0.0))
 	tip = _support()
 	var finger_y := lerpf(-0.016, maxf(tip.y, -0.022), smoothstep(0.965, 0.975, curl))
-	var palm := Vector3(0.0, finger_y + lip, CHANNEL)
+	# Three micrometres of clearance between the measured fingertip plane and
+	# the woven lip avoid z-fighting between two simultaneously loaded fingers.
+	var thread := (
+			0.00165
+			* smoothstep(1.081, 1.104, time_s)
+			* (1.0 - smoothstep(1.109, 1.13, time_s))
+	)
+	var palm := Vector3(0.0, finger_y + lip + thread + 0.000003, CHANNEL)
 	var hover := Vector3(0.728, 0.327, 0.413) * (1.0 - approach)
 	hover += Vector3(-0.098, 0.123, 0.073) * sin(PI * approach)
-	(
-			hover
-	) += (
-			Vector3(0, -0.026, -0.003)
-			* smoothstep(0.72, 0.965, time_s)
-			* (1.0 - smoothstep(0.965, 1.13, time_s))
-	)
+	hover += Vector3.UP * 0.052 * (1.0 - smoothstep(0.89, 1.122, time_s))
 	var wrist := (
 			Basis(Vector3.BACK, (1.0 - approach) * 0.20)
 			* Basis(Vector3.UP, -0.19 * (1.0 - approach))

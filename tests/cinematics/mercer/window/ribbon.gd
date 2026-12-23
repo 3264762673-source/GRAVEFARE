@@ -19,6 +19,7 @@ var original: Array
 var output := ArrayMesh.new()
 var lengths := Vector2.ZERO
 var arc_used := Vector2.ZERO
+var loaded: float = 0.0
 var hook := Vector3.ZERO
 
 
@@ -68,6 +69,31 @@ func _chain(left: bool, pull: float, swing: float, slack: float) -> PackedVector
 	low.y = minf(low.y, hook.y - 0.015)
 	low.z += 0.044 * sin(PI * pull) + swing * side
 	var lead := end + Vector3(side * 0.026, -0.010 - 0.019 * high, -0.010)
+	# When the load transfers from cushion to hand the free length
+	# rises over the pocket and closes above the bag mass.
+	(
+			cheek
+	) = cheek.lerp(
+			Vector3(side * (0.214 + 0.015 * slack), 0.267 - slack * 0.008, 0.028 + 0.013 * slack),
+			loaded
+	)
+	(
+			turn
+	) = turn.lerp(
+			Vector3(side * (0.187 + 0.023 * slack), 0.339 - 0.005 * slack, 0.046 + 0.018 * slack),
+			loaded
+	)
+	(
+			low
+	) = low.lerp(
+			Vector3(
+					side * (0.113 + 0.017 * slack),
+					0.427 - 0.012 * slack,
+					0.050 + 0.035 * slack + side * swing
+			),
+			loaded
+	)
+	lead = lead.lerp(end + Vector3(side * 0.024, -0.047, 0.004), loaded)
 	var controls := PackedVector3Array([start, cheek, turn, low, lead, end])
 	var path := PackedVector3Array([start])
 	for i in controls.size() - 1:
@@ -109,7 +135,8 @@ func _relax(left: bool, pull: float, swing: float) -> void:
 		neutral[row] = path[segment - 1].lerp(path[segment], w)
 
 
-func pose(anchor: Vector3, pull: float, curl: float, swing: float) -> void:
+func pose(anchor: Vector3, pull: float, curl: float, swing: float, load_phase: float) -> void:
+	loaded = load_phase
 	hook = anchor
 	for row in range(FIRST, LAST + 1):
 		neutral[row] = hook + Vector3.RIGHT * (arc[row] - arc[CENTER])

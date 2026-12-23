@@ -10,6 +10,7 @@ const LOCKS := {
 	"Strap": "252ff0b571ce7cef6e613fc453abebb6e63f25d7601e46e9dca2b316ae8df817",
 }
 const STAGE := "res://tests/cinematics/mercer/Window.tscn"
+var contact: RefCounted
 var study: Node3D
 var width: int = 2560
 var mode := "beauty"
@@ -42,8 +43,9 @@ func _run() -> void:
 	study = load(STAGE).instantiate()
 	study.set("autoplay", false)
 	gate.add_child(study)
+	contact = load("res://tests/cinematics/mercer/window/contact.gd").new(study)
 	var allowed: Dictionary = study.get_script().get_script_constant_map()["VIEWS"]
-	u.check(mode == "geometry" or allowed.has(mode), "Known review mode")
+	u.check(mode in ["geometry","isolations"] or allowed.has(mode), "Known review mode")
 	(
 			u.data["lens"]
 	) = {
@@ -55,9 +57,21 @@ func _run() -> void:
 	}
 	if mode == "geometry":
 		_geometry()
+	elif mode=="isolations":
+		var masks:Dictionary = {}
+		for layer:String in ["cloth","strap","bag","bench","pane","reflection","clay"]:
+			mode = layer
+			study.call("review_mode",mode)
+			await _capture()
+			masks[layer] = u.data["samples"]
+		u.data["isolation"] = masks
 	elif allowed.has(mode):
 		study.call("review_mode", mode)
 		await _capture()
+	if mode=="clay":
+		study.call("review_mode","beauty")
+		await process_frame
+		await RenderingServer.frame_post_draw
 	gate.free()
 	u.finish("CG_WINDOW_RESULT")
 
@@ -121,6 +135,7 @@ func _sample(t: float) -> Dictionary:
 	var eye := study.get_node("Ward/Head") as Node3D
 	return {
 		"clock": t,
+		"measurement": contact.call("measure"),
 		"cue_s": 3.70 + t,
 		"eye": _v(cam.position),
 		"fov": cam.fov,
@@ -142,9 +157,14 @@ func _geometry() -> void:
 	for t: float in [
 		0.0,
 		0.88,
+		0.935,
 		0.98,
+		1.04,
+		1.075,
 		1.1,
+		1.115,
 		1.12,
+		1.125,
 		1.13,
 		1.14,
 		1.20,
@@ -159,9 +179,11 @@ func _geometry() -> void:
 		1.52,
 		1.54,
 		1.58,
+		1.66,
 		1.69,
 		1.7,
 		1.82,
+		2.083333,
 		2.1,
 		2.3,
 		2.9,
@@ -171,6 +193,12 @@ func _geometry() -> void:
 	]:
 		samples.append(_sample(t))
 	u.data["samples"] = samples
+	_sweep()
+	_validate(samples)
+	u.check(
+			samples.size() > 20 and samples[-1].has("measurement"),
+			"Geometry measurements generated"
+	)
 	u.check(samples[0] == _sample(0.0), "Absolute seeking")
 
 
@@ -186,6 +214,7 @@ func _capture() -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var bitmap := gate.get_texture().get_image()
+		_probe_frame(row)
 		var dest := folder.path_join("%06d.png" % frame)
 		u.check(bitmap.get_size() == gate.size, "Native dimensions")
 		u.check(bitmap.save_png(dest) == OK, "Capture frame %d" % frame)
@@ -193,3 +222,96 @@ func _capture() -> void:
 		row["sha256"] = FileAccess.get_sha256(dest)
 		samples.append(row)
 	u.data["samples"] = samples
+
+
+func _sweep() -> void:
+	var ticks: Dictionary = {}
+	for i in 493:
+		ticks[roundi(float(i) * 1000000.0 / 120.0)] = true
+	for i in range(1020, 1140):
+		ticks[i * 1000] = true
+	var keys: Array = ticks.keys()
+	keys.sort()
+	var rows: Array = []
+	var bad: Array = []
+	var arm := Vector3.ONE * 10.0
+	var min_hem: float = 100.0
+	var max_gap: float = 0.0
+	var min_pad: float = 100.0
+	var peak_error: float = 0.0
+	for stamp: int in keys:
+		var t := float(stamp) * 0.000001
+		var row := _sample(t)
+		var m: Dictionary = row["measurement"]
+		if not m["surface_hits"].is_empty():
+			bad.append(t)
+		var g: Array = m["rail_gap"]
+		arm = arm.min(Vector3(g[0], g[1], g[2]))
+		min_hem = minf(min_hem, m["border"])
+		min_pad = minf(min_pad, m["seat_envelope"])
+		(
+				peak_error
+		) = maxf(peak_error, maxf(absf(row["arc_error_mm"][0]), absf(row["arc_error_mm"][1])))
+		if t >= 1.13:
+			max_gap = maxf(max_gap, m["tips"])
+		rows.append(row)
+	var f := FileAccess.open(u.out_dir.path_join("trajectory.json"), FileAccess.WRITE)
+	f.store_string(JSON.stringify(rows))
+	f.close()
+	(
+			u.data["sweep"]
+	) = {
+		"count": rows.size(),
+		"crossings": bad,
+		"rail": _v(arm),
+		"border": min_hem,
+		"tip_gap": max_gap,
+		"seat_gap": min_pad,
+		"strain_mm": peak_error,
+	}
+
+	u.check(bad.is_empty(), "No two-sided crossings outside original anchors")
+	u.check(arm.x > 0.0 and arm.y > 0.0 and arm.z > 0.0, "Conservative rail clearance throughout")
+	u.check(min_hem > 1.0, "Every open sleeve endpoint stays right of the 50 mm gate")
+	u.check(max_gap < 0.000010, "Fingertips support the strap after the hook")
+	u.check(min_pad > 0.0, "Glove and shoulder ribbon clear the loaded cushion")
+	u.check(peak_error < 3.0, "Each shoulder line within three millimetres of source")
+	u.check(rows.size() >= 493, "120 Hz sweep and millisecond contact probes")
+
+
+func _probe_frame(row: Dictionary) -> void:
+	var m: Dictionary = row["measurement"]
+	var pins: Array = m["pin_gap"]
+	u.check(m["surface_hits"].is_empty(), "No crossing at " + str(row["clock"]))
+	u.check(maxf(pins[0], pins[1]) < 0.000002, "Both original lugs pinned")
+	if float(row["clock"]) >= 1.13:
+		u.check(m["tips"] < 0.000010, "Sustained fingertip contact")
+	if mode == "beauty" or mode == "geometry":
+		u.check(m["border"] > 1.0, "No sleeve termination inside gate")
+	if float(row["clock"]) <= 1.69:
+		var support: Dictionary = m["pad"]
+		u.check(support["gap"] != null and absf(support["gap"]) < 0.00001, "Real satchel support")
+
+
+func _validate(samples: Array) -> void:
+	var first: Dictionary = samples[0]
+	var final: Dictionary = samples[-1]
+	var positions: Dictionary = {}
+	for row: Dictionary in samples:
+		positions[roundi(row["clock"] * 1000.0)] = row
+		_probe_frame(row)
+	u.check(absf(first["fov"] - rad_to_deg(2.0 * atan(0.36))) < 0.0001, "50 mm width gate")
+	u.check(absf(first["press"] - 0.012) < 0.000001, "12 mm load at entry")
+	u.check(positions[1075]["measurement"]["tips"] > 0.001, "Approach before load")
+	u.check(positions[1700]["measurement"]["pad"]["gap"] > 0.00006, "Bag separates after load")
+	u.check(positions[1820]["measurement"]["pad"]["gap"] > 0.012, "Confirmed lift")
+	u.check(positions[3600]["eye"] == final["eye"], "Stationary last half-second")
+	u.check(is_equal_approx(positions[3600]["focus"], final["focus"]), "Focus settled")
+	u.check(is_equal_approx(final["nod"], 1.0) and final["head"][2] < 0.0, "Nod remains outside")
+	u.check(final["focus"] > first["focus"], "Empty-seat rack")
+	u.check(absf(final["press"]) < 0.000001, "Cushion settles")
+	u.check(
+			(study.get_node("Pane") as Node3D).position == Vector3(0, 1.58, 0.014),
+			"Intact original pane"
+	)
+	u.check((study.get_node("Bay1") as Node3D).position.x < -1.59, "Bay1 remains a separate window")
