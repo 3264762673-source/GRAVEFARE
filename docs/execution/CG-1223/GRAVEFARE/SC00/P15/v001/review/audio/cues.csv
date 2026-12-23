@@ -1,0 +1,65 @@
+﻿cue_id,shot_ids,sequence,status,audition,path,window_ms,play_in_ms,seek_ms,source_ms_table,frames,rate_hz,channels,bits,sha256,source_ms_measured,end_ms_uninterrupted,overrun_ms,hypothetical_plus_110_overrun_ms,check
+contact,P01,0,bound,not_run,audio/rail_english/prologue/contact.wav,3000,110,0,1803,79534,44100,1,16,671e58b4765281ddb5ba6c3c0df58ebe8976f9840c4a9296c8b2ea383c751674,1803.492063,1913.492063,0.0,,fits
+command,P01 │ P02 │ P03,0,bound,not_run,audio/rail_english/prologue/command.wav,4000,3110,0,3579,157843,44100,1,16,ac686705dacd3b86dc628b62910cc12041b9c10d145b454c08ca66c663f7ea3f,3579.206349,6689.206349,0.0,,fits
+hit,P04 │ P05,0,bound,not_run,audio/rail_english/prologue/hit.wav,6800,7110,0,1452,64045,44100,1,16,9511bfaa5771c1a3b10b9ecaf11b5e6c880f5bdd15ae9c6b1f797c0ca4c83481,1452.267574,8562.267574,0.0,,fits
+vitals,P06 │ P07 │ P08,0,bound,not_run,audio/rail_english/prologue/vitals.wav,15600,16480,0,3740,164934,44100,1,16,6dade1239a5e25d286d4a180b4f8ab922cb074b2d63e7ff7740802925881ea0a,3740.0,20220.0,0.0,,fits
+link,P09 │ P10,0,bound,not_run,audio/rail_english/prologue/link.wav,7600,29510,0,4130,182133,44100,1,16,8f710c832545d1a646198962944d09a02f3ed1db8a3abd9660fbe4d65e3f95d5,4130.0,33640.0,0.0,,fits
+lost,P11 │ P12,0,bound,not_run,audio/rail_english/prologue/lost.wav,7100,37110,0,2860,126126,44100,1,16,ab1622baa9417a0024cdca2d12004887298614cc3ac28e1eb0b8adde446b1a67,2860.0,39970.0,0.0,,fits
+call,P13,0,bound,not_run,audio/rail_english/prologue/call.wav,3200,44210,0,2804,123640,44100,1,16,c4530ddaea9c728c6e0124c18e889c9606a2ef8dfa20fa4427dbfea91e7f4143,2803.628118,47013.628118,0.0,,fits
+flood,P14,0,bound,not_run,audio/rail_english/prologue/flood.wav,3800,47410,0,2868,126468,44100,1,16,b8d8a806fc9f79a999f52d52dbb4d512202f90a9a58e5f339bdc03e3f5c13ec0,2867.755102,50277.755102,0.0,,fits
+knockback,P15,0,bound,not_run,audio/rail_english/prologue/knockback.wav,4900,51210,0,2373,104645,44100,1,16,17e9ed5cc36ffeec693da250cfe544e28e88e873a451fd9adf7f497365eda7f5,2372.902494,53582.902494,0.0,,fits
+route,P16,0,bound,not_run,audio/rail_english/prologue/route.wav,3600,56110,0,3267,144053,44100,1,16,5b1440335cf8ad63648960b8faaefefdbb17a27eb1c646189ad480d1b5533d55,3266.507937,59376.507937,0.0,,fits
+promise,P16 │ P17,0,bound,not_run,audio/rail_english/prologue/promise.wav,4200,59710,0,3950,174216,44100,1,16,b2fd4ede29c1cb91bd08a9c47ecf8429b36b43785a3e31746cf6253163ea2ac5,3950.47619,63660.47619,0.0,,fits
+howmany,B01,1,bound,not_run,audio/rail_english/howmany.wav,3500,290,0,2840,68160,24000,1,16,215a9c7ee35e6aa9b9a74c893e5f0b3d7ba2940977ecb69ad64256549da967ea,2840.0,3130.0,0.0,,fits
+alone,B02,1,bound,not_run,audio/rail_english/alone.wav,2200,3990,0,1360,32640,24000,1,16,c2e2641efc757f14d3d79b3eab499f268c73c1b8bba419314d5e5c6de229b2b3,1360.0,5350.0,0.0,,fits
+winch,B04,5,bound,not_run,audio/rail_english/winch.wav,3900,290,0,3280,78720,24000,1,16,f4c3e774c9a04e3c9158609a9df6c52bd242194028c12508e7669c24ca6de9e0,3280.0,3570.0,0.0,,fits
+arrival,B05,7,bound,not_run,audio/rail_english/arrival.wav,3300,290,0,2690,64560,24000,1,16,47b736471bd409c4f93e801f96429706145d33b19e2ba270987a2965eb2e6232,2690.0,2980.0,0.0,,fits
+rear,B07,9,bound,not_run,audio/rail_english/rear.wav,3800,290,0,3070,73680,24000,1,16,4fd8192252727897123d9a7a543f8618abfed48b9bf9132d45b1ae2e748c591b,3070.0,3360.0,0.0,,fits
+count,B08,12,bound,not_run,audio/rail_english/count.wav,5500,290,0,4790,114960,24000,1,16,3b6ff012e5c85215401871917ddfd047b10c94046775059c5d6bff4dbad40a8a,4790.0,5080.0,0.0,,fits
+correction,B09,12,bound,not_run,audio/rail_english/correction.wav,4300,5790,0,3510,84240,24000,1,16,393d6547af35eb346166068cc8d70918e83e0bec665b1d065575b5d22894f277,3510.0,9300.0,0.0,,fits
+terminus,B10,12,bound,not_run,audio/rail_english/terminus.wav,2900,10290,0,2030,48720,24000,1,16,ca9fdfa49df02f8aa64b62c5cda32b1733bc6778871d27408d019f3d5342588f,2030.0,12320.0,0.0,,fits
+dark,F01,20,unbound_candidate,not_run,audio/rail_english/dark.wav,3600,,,3466,83180,24000,1,16,23d055df19fc055bf53e15946d2e5227e14231980dd290d65cae8eaea6f49368,3465.833333,,0.0,0.0,candidate_unheard
+heat,F02,20,unbound_candidate,not_run,audio/rail_english/heat.wav,3000,,,2894,69444,24000,1,16,9e05dfa64937c75d1d436c6a7b97907cb99d9635542aca7497ad0f5062b240bb,2893.5,,0.0,3.5,candidate_delay_risk
+two,F03,20,bound,not_run,audio/rail_english/two.wav,4500,6700,0,4030,96723,24000,1,16,338d7a7ad33941edff5966cdfa7116d4dcb1d55362afa6b0acaf570831045fd0,4030.125,10730.125,0.0,,fits
+vent,F04H,21,unbound_candidate,not_run,audio/rail_english/vent.wav,3200,,,2101,50418,24000,1,16,791d4600061f8781edca9bb31fbb5d920c7b7f1c37828ec50c646c6856c642cd,2100.75,,0.0,0.0,candidate_unheard
+above,F04L,22,unbound_candidate,not_run,audio/rail_english/above.wav,3300,,,3557,85371,24000,1,16,4b48085d2239521d577c696e897950475e7095f4b3e59b0efbe4dd7101d86f2c,3557.125,,257.125,367.125,candidate_too_long
+cool,F07,23,unbound_candidate,not_run,audio/rail_english/cool.wav,3200,,,3335,80049,24000,1,16,3145c0845b125df6c3978c6ac941780965217f8ad20fcfcb3a66d9c246379045,3335.375,,135.375,245.375,candidate_too_long
+returning,F08,24,unbound_candidate,not_run,audio/rail_english/returning.wav,3700,,,2838,68123,24000,1,16,772cbaf734d8ec9a5fcca4048d7c1c57b6492815d7cc7ae48b59c6514a6cf562,2838.458333,,0.0,0.0,candidate_unheard
+here,F09,24,bound,not_run,audio/rail_english/here.wav,4100,3800,0,2541,60994,24000,1,16,06b2f06f80272f1cd98b7b60a4ddbfab3021e2a9701ec734c7225060e4221444,2541.416667,6341.416667,0.0,,fits
+ticket,F10,24,unbound_candidate,not_run,audio/rail_english/ticket.wav,4000,,,3619,86844,24000,1,16,eee98469a6b0df4cb21d89f1dcf390f243a441cf9eb830838e1199946056615c,3618.5,,0.0,0.0,candidate_unheard
+late,F11,24,unbound_candidate,not_run,audio/rail_english/late.wav,3000,,,2666,63974,24000,1,16,866dc5ced34cf7d78e5dc7b54ac1c341a45f8ebdd1a341fc06e4d9a889507e29,2665.583333,,0.0,0.0,candidate_unheard
+hitch,Y01,30,unbound_candidate,not_run,audio/rail_english/hitch.wav,3700,,,2399,57567,24000,1,16,fe4e422b742f9200f3d4a88f4235b560216211034cedcc223fc6b3db063acef9,2398.625,,0.0,0.0,candidate_unheard
+points,Y02,30,unbound_candidate,not_run,audio/rail_english/points.wav,4000,,,3421,82099,24000,1,16,37833dd524fec35b22b4a705c9918791dc7ec47cdfaa7dcefdc36f595054486d,3420.791667,,0.0,0.0,candidate_unheard
+locked,Y03W,31,unbound_candidate,not_run,audio/rail_english/locked.wav,3100,,,2434,58418,24000,1,16,d51b4f1fffaace2ce8d898ee2891c604efe2603808a73a0a347ecc1f68ba4ad7,2434.083333,,0.0,0.0,candidate_unheard
+steady,Y05,32,unbound_candidate,not_run,audio/rail_english/steady.wav,3000,,,2760,66228,24000,1,16,7e981c9891b61bd62f7c18c26e8130e91f2c9cc8af9a794aecd85829522214de,2759.5,,0.0,0.0,candidate_unheard
+below,Y06,33,unbound_candidate,not_run,audio/rail_english/below.wav,3500,,,2977,71437,24000,1,16,6617a30ec670185da802d76305585d3e1f4caa39264d50e02ee1175d3d52b892,2976.541667,,0.0,0.0,candidate_unheard
+river,Y07,33,unbound_candidate,not_run,audio/rail_english/river.wav,2800,,,2647,63522,24000,1,16,7021dacaaa71e75c5f20786f19cc1c09c660941d3b7a56f336a2963007fede04,2646.75,,0.0,0.0,candidate_unheard
+weight,D01,40,unbound_candidate,not_run,audio/rail_english/weight.wav,3400,,,1961,47057,24000,1,16,acdea2b376aeaa7d8115283013b47b2e08ba9597ca6a55d73ff92d6eeb2a6d09,1960.708333,,0.0,0.0,candidate_unheard
+clerk,D02,40,unbound_candidate,not_run,audio/rail_english/clerk.wav,3500,,,2268,54442,24000,1,16,a836c827e5f4ffec47ac36d2096c2ba9ac37e794128fb24f5f77946aadadece2,2268.416667,,0.0,0.0,candidate_unheard
+drawer,D03,41,unbound_candidate,not_run,audio/rail_english/drawer.wav,3200,,,3603,86461,24000,1,16,ece1a4399037c9eee17bb3cc26c0d40d0f6fd66f07f886a96ac96d7978b95aad,3602.541667,,402.541667,512.541667,candidate_too_long
+glint,D05,42,unbound_candidate,not_run,audio/rail_english/glint.wav,3200,,,2594,62260,24000,1,16,e500ff0be0b33a30d0a6f627656033d64a88ca11465e3b8092e4bf0d5a17c19e,2594.166667,,0.0,0.0,candidate_unheard
+socket,D08,43,unbound_candidate,not_run,audio/rail_english/socket.wav,3300,,,2809,67404,24000,1,16,dc473f43b01c5ef3bcbd9abce846b8c04717f3beed8a6df1a3a7f05ffd0bc2bd,2808.5,,0.0,0.0,candidate_unheard
+wake,D09,43,unbound_candidate,not_run,audio/rail_english/wake.wav,3600,,,2961,71065,24000,1,16,15237605855bf56eb49c943a88a1f297b993d2d293c160994c944d4cc0b1c552,2961.041667,,0.0,0.0,candidate_unheard
+clock,E01,50,unbound_candidate,not_run,audio/rail_english/clock.wav,2650,,,2907,69762,24000,1,16,5aaa019a2715a55ccf6f446d50458d5684e22a3cebb79c9550117b8203aa3d8d,2906.75,,256.75,366.75,candidate_too_long
+mine,E02,50,unbound_candidate,not_run,audio/rail_english/mine.wav,3700,,,3116,74795,24000,1,16,22b18a7b716c65b1b914eaa03e75cfd01e44feffa6e67ff797313fa0d6819a25,3116.458333,,0.0,0.0,candidate_unheard
+waking,E03,51,unbound_candidate,not_run,audio/rail_english/waking.wav,2250,,,2707,64968,24000,1,16,4c74b1560c20cfb9916baff30fae5a54135e90e715fcbd46a7dbbe5fb156fbc4,2707.0,,457.0,567.0,candidate_too_long
+stand,E04,51,new_take,not_applicable,,2550,,,,,,,,,,,,,new_take
+refuse,E05,51,new_take,not_applicable,,2550,,,,,,,,,,,,,new_take
+left,E07,52,new_take,not_applicable,,1950,,,,,,,,,,,,,new_take
+return,E08,52,new_take,not_applicable,,2100,,,,,,,,,,,,,new_take
+lastcall,R01 │ R02,53,unbound_candidate,not_run,audio/rail_english/lastcall.wav,3400,,,2983,71582,24000,1,16,5421f62c10a9bcb981372aa05516a14b8043a298fc8611d04c6e981df2203c1a,2982.583333,,0.0,0.0,candidate_unheard
+answerme,R03,53,unbound_candidate,not_run,audio/rail_english/answerme.wav,3600,,,2330,55914,24000,1,16,ace2b234656016758d3dedd4e433899cc4fbc8b65eab7894e87895cc4d79cfed,2329.75,,0.0,0.0,candidate_unheard
+fortyeight,R04,53,bound,not_run,audio/rail_english/fortyeight.wav,4300,7110,0,2937,70486,24000,1,16,175f8bfe34d7505caeb1545a353a152978c02ec154b710a97e366d66700184a8,2936.916667,10046.916667,0.0,,fits
+spring,R05 │ R06,53,bound,not_run,audio/rail_english/spring.wav,5400,11410,0,2692,64597,24000,1,16,30348cd667f5594622c64cbeee003cdba775f289929cecd57def4f8afc056ebd,2691.541667,14101.541667,0.0,,fits
+field.winch,B03,field.winch,bound,not_run,audio/rail_english/field.winch.wav,3055,280,0,2525,60600,24000,1,16,dd2a4ee5f52f1b926279f047741741d36d4e56135e189380ebd0296bd1f4c576,2525.0,2805.0,0.0,,fits
+field.signal_lost,B06,field.signal_lost,bound,not_run,audio/rail_english/field.signal_lost.wav,3390,280,0,2860,68640,24000,1,16,da0c4ef0837a74b88f3e647679966491c38e491767ebc398746cb85ce26676d7,2860.0,3140.0,0.0,,fits
+field.switch_west,Y03E,field.switch_west,new_take,not_applicable,,3100,,,,,,,,,,,,,new_take
+field.cart_down,Y04,field.cart_down,new_take,not_applicable,,2800,,,,,,,,,,,,,new_take
+field.freight,D07,field.freight,new_take,not_applicable,,2800,,,,,,,,,,,,,new_take
+field.grate,D10,field.grate,new_take,not_applicable,,2800,,,,,,,,,,,,,new_take
+field.drop_span,E06,field.drop_span,new_take,not_applicable,,2800,,,,,,,,,,,,,new_take
+field.aboard,E10,field.aboard,new_take,not_applicable,,1800,,,,,,,,,,,,,new_take
+field.safe,E13,field.safe,new_take,not_applicable,,3600,,,,,,,,,,,,,new_take
+field.taps,E11,field.taps,fx,not_run,audio/field_takes/reply.wav,1900,0,2500,4500,198450,44100,1,16,fd49d01a16008dd414dd78c6d868fd7ad97f84ff70a72728774009e135e8090f,4500.0,2000.0,100.0,,silent_tail_outside_window
+field.reached,E12,field.reached,new_take,not_applicable,,2000,,,,,,,,,,,,,new_take
+quest.dispatch,D06,journal,text_only,not_applicable,,4200,,,,,,,,,,,,,text_only
