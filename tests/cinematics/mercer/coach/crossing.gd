@@ -7,6 +7,10 @@ const ARRIVE := Vector3(0.003, DECK, -0.72)
 const YAW := 2.986 - TAU
 const CADENCE := 0.514
 const SPACING := 0.391
+
+const OUT := -1.316
+const YARD := -0.77966865
+
 const STOPS := 6.0
 var hands: Array = []
 var pins: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO]
@@ -170,6 +174,116 @@ func _carry(yaw: float, angle: float) -> void:
 	$Ward/Model/Armature/Skeleton3D/Plate/Pennant.run(global_s, phase)
 
 
+func _anchor(at: Vector3, yaw: float, side: int) -> Vector3:
+	var offset := Vector3(0.171 if side == 0 else -0.171, 0.2426 if side == 0 else 0.2374, 0.0)
+	return at + Basis(Vector3.UP, yaw) * offset
+
+
+func _pivot(t: float) -> void:
+	var look := smoothstep(0.47, 2.68, t)
+	var turn := smoothstep(0.94, 3.46, t)
+	var release := smoothstep(0.18, 1.24, t)
+	var settle := smoothstep(2.23, 3.69, t)
+	var keep := 1.0 - release
+	var weight := Vector3(0.0, -0.018, -0.031) * keep
+	weight.y += 0.003 * sin((global_s - 3.7) * 2.85)
+	weight.x += 0.034 * sin(TAU * (turn - 0.03)) * sin(PI * turn)
+	weight.y -= 0.041 * sin(PI * turn) + 0.012 * sin(3.0 * PI * turn)
+	body_yaw = lerpf(YAW, OUT, turn)
+	head_yaw = lerpf(YAW, -1.15, look) + 0.16 * settle
+	pitch = -0.164 + 0.186 * release - 0.088 * settle
+	phase = 7.16 * PI + 0.21 * (global_s - 3.7) + turn * PI * 2.0
+	ward.rotation.y = body_yaw
+	ward.position = ARRIVE + Vector3.RIGHT * 0.006 * sin(4.1 * 1.87) * keep
+	_hips(weight)
+	for side: int in 2:
+		var a := YAW
+		var b := OUT
+		var rise := 1.516
+		var plant := 2.613
+		if side == 0:
+			if t < 2.02:
+				b = -2.194
+				rise = 1.011
+				plant = 1.673
+			else:
+				a = -2.194
+				rise = 2.424
+				plant = 3.193
+		var progress := clampf((t - rise) / (plant - rise), 0.0, 1.0)
+		_foot(
+				side,
+				_anchor(ARRIVE, a, side),
+				_anchor(ARRIVE, b, side),
+				lerpf(a, b, smoothstep(0.0, 1.0, progress)),
+				progress,
+				0.086
+		)
+	var twist: float = -0.445 * turn + 0.214 * sin(PI * turn)
+	_torso(twist)
+	_carry(body_yaw + twist + 1.492, -0.506 + 0.091 * turn)
+
+
+func _depart(t: float) -> void:
+	nod = sin(PI * smoothstep(0.122, 0.656, t))
+	raise = smoothstep(0.586, 1.118, t)
+	var take := smoothstep(0.954, 2.88, t)
+	var glance := smoothstep(0.99, 1.54, t) * (1.0 - smoothstep(1.692, 2.50, t))
+	var leave := smoothstep(1.96, 3.24, t)
+	var trail := smoothstep(1.113, 2.99, t)
+	var axis := Basis(Vector3.UP, YARD)
+	var final := ARRIVE - axis.z * 1.505
+	ward.position = ARRIVE.lerp(final, take)
+	body_yaw = lerpf(OUT, YARD, leave)
+	ward.rotation.y = body_yaw
+	phase = 7.16 * PI + 0.21 * (global_s - 3.7) + PI * 2.0 + 2.0 * PI * trail
+	var target := Vector3(0.29, 0.46, 0.39) - ward.position
+	var reverse := atan2(-target.x, -target.z)
+	if reverse > 0.0:
+		reverse -= TAU
+	head_yaw = lerpf(lerpf(-0.99, OUT - 0.6, smoothstep(0.0, 0.338, t)), YARD, leave)
+	head_yaw = lerpf(head_yaw, maxf(reverse, body_yaw - 1.864), glance)
+	pitch = -0.066 - 0.153 * nod - 0.171 * glance + 0.038 * leave
+	var weight := Vector3(0.0, 0.003 * sin((global_s - 3.7) * 2.85), 0.0)
+	weight.x += 0.048 * sin(PI * 3.0 * take) * sin(PI * take)
+	weight.y -= 0.051 * sin(PI * take) + 0.017 * sin(5.0 * PI * take)
+	_hips(weight)
+	for side: int in 2:
+		var first := ARRIVE
+		var last := ARRIVE.lerp(final, 0.943)
+		var a := OUT
+		var b := YARD
+		var start := 1.481
+		var end := 2.287
+		if side == 0:
+			if t < 1.84:
+				last = first.lerp(final, 0.428)
+				b = -1.11
+				start = 0.977
+				end = 1.645
+			else:
+				first = ARRIVE.lerp(final, 0.428)
+				last = final
+				a = -1.11
+				start = 2.045
+				end = 2.826
+		var progress := clampf((t - start) / (end - start), 0.0, 1.0)
+		_foot(
+				side,
+				_anchor(first, a, side),
+				_anchor(last, b, side),
+				lerpf(a, b, smoothstep(0.0, 1.0, progress)),
+				progress,
+				0.121
+		)
+	var twist: float = -0.445 - 0.204 * raise - 0.083 * glance - 0.039 * sin(take * TAU)
+	_torso(twist)
+	_carry(
+			body_yaw + twist + 1.492 - 0.295 * raise,
+			-0.415 + 0.289 * raise - 0.032 * sin(take * TAU)
+	)
+
+
 func sample(shot: String, t: float, seconds: float) -> void:
 	rig.reset_bone_poses()
 	global_s = seconds
@@ -177,3 +291,8 @@ func sample(shot: String, t: float, seconds: float) -> void:
 	raise = 0.0
 	if shot == "F08":
 		_walk(t)
+	else:
+		if shot == "F10":
+			_pivot(t)
+		else:
+			_depart(t)

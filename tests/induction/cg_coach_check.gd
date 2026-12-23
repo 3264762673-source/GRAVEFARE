@@ -9,7 +9,12 @@ const LOCKS := {
 	"Satchel": "96eecb5b8719e420f69ae120c41fbd1f0f2d3d102461ab66c860be40d7a340d5",
 	"Strap": "252ff0b571ce7cef6e613fc453abebb6e63f25d7601e46e9dca2b316ae8df817",
 }
+const March = preload("res://tests/induction/cg_march_check.gd")
 const STAGE := "res://tests/cinematics/mercer/coach/Coach.tscn"
+var body: March.SkinProbe
+var trim: March.SkinProbe
+var shoes: Array = [PackedInt32Array(), PackedInt32Array()]
+var barrel_shape := PackedVector3Array()
 var study: Node3D
 var actor: Node3D
 var shot := "F08"
@@ -59,6 +64,7 @@ func _run() -> void:
 		frames = PackedInt32Array(range(count))
 	study.set("shot", shot)
 	gate.add_child(study)
+	_prepare()
 	(
 			u.data["lens"]
 	) = {
@@ -80,6 +86,7 @@ func _run() -> void:
 			break
 		var row := _pose((frame + 0.5) / 30.0)
 		row["frame"] = frame
+		_probe(row)
 		if mode != "geometry":
 			await process_frame
 			await RenderingServer.frame_post_draw
@@ -90,6 +97,8 @@ func _run() -> void:
 			row["sha256"] = FileAccess.get_sha256(dest)
 		samples.append(row)
 	u.data["samples"] = samples
+	if mode == "geometry" and frames.size() == count:
+		_ground(samples)
 	if mode == "geometry":
 		var edges: Array = [_pose(0.0), _pose(count / 30.0)]
 		u.data["edges"] = edges
@@ -158,6 +167,115 @@ func _pose(t: float) -> Dictionary:
 		"wrists": reach,
 		"wrist_error": contact,
 		"muzzle": _v(barrel.global_position),
+		"soles": _shoes(),
+		"gun_z": _barrel(rifle),
+		"witness": _v(rifle.to_local(trim.at(192))),
+		"nod": actor.get("nod"),
+		"raise": actor.get("raise"),
 		"ribbon": _v(study.get_node("Binding").get("hem")[-1]),
 		"focus": study.get("focus"),
 	}
+
+
+func _prepare() -> void:
+	var rig: Skeleton3D = actor.get("rig")
+	body = March.SkinProbe.new(rig.get_node("char1"), rig)
+	trim = March.SkinProbe.new(rig.get_node("Gorget/Enamel"), rig)
+	for j: int in body.points.size():
+		var p: Vector3 = body.points[j]
+		if p.y < 0.006:
+			shoes[0 if p.x < 0.0 else 1].append(j)
+	var gun: Node3D = actor.get_node("SevenGun")
+	var model: MeshInstance3D = gun.get_node(
+			"Model"
+	).find_children("*", "MeshInstance3D", true, false)[0]
+	var points: PackedVector3Array = model.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	barrel_shape = (gun.global_transform.affine_inverse() * model.global_transform) * points
+	var origin: Vector3 = study.get_node("Plant/Yard/Spawn").global_position
+	var waypoint: Vector3 = study.get_node("Plant/Yard/Yard30").global_position
+	var direction := origin.direction_to(waypoint)
+	u.check(
+			origin.distance_to(Vector3(0.003, -0.896, -0.72)) < 0.00001,
+			"Spawn translated onto the standing mark"
+	)
+	(
+			u.data["route"]
+	) = {
+		"start": _v(origin),
+		"to": _v(waypoint),
+		"bearing": atan2(-direction.x, -direction.z),
+		"members": barrel_shape.size(),
+		"shoe_vertices": [shoes[0].size(), shoes[1].size()],
+	}
+
+
+func _shoes() -> Array:
+	body.evaluate(study)
+	trim.evaluate(study)
+	var positions: Array = []
+	for side: int in 2:
+		var low: float = INF
+		var center := Vector3.ZERO
+		for id: int in shoes[side]:
+			var p: Vector3 = body.at(id)
+			low = minf(low, p.y)
+			center += p
+		center /= float(shoes[side].size())
+		positions.append_array([low + 0.896, center.x, center.z])
+	return positions
+
+
+func _barrel(gun: Node3D) -> Array:
+	var points := gun.global_transform * barrel_shape
+	var high: float = -INF
+	var low: float = INF
+	for p: Vector3 in points:
+		high = maxf(high, p.z)
+		low = minf(low, p.y)
+	return [high, low]
+
+
+func _probe(row: Dictionary) -> void:
+	var f: float = study.get("lens")
+	u.check(
+			absf(float(row["fov"]) - rad_to_deg(2.0 * atan(18.0 / f))) < 0.0001,
+			"Authorised focal length"
+	)
+	u.check(float(row["wrist_error"].max()) < 0.00001, "Both original hand sockets")
+	u.check(float(row["ankle_error"].max()) < 0.00001, "Both ankle targets")
+	var pad: Array = row["witness"]
+	u.check(
+			absf(pad[0] + 0.0304) < 0.0002 and absf(pad[2] - 0.191 + 0.0165 * pad[1]) < 0.0002,
+			"Butt against actual gorget rim"
+	)
+	u.check(
+			row["gun_z"][0] < -0.08 and row["gun_z"][1] > -0.81,
+			"Rifle mesh clears the car and platform"
+	)
+	u.check(
+			(shot == "F10") == (row["camera"][2] < 0.014) or mode in ["fixed", "side"],
+			"Camera on the assigned side"
+	)
+	for side: int in 2:
+		var y: float = row["soles"][side * 3]
+		u.check(y > -0.001 and (row["lift"][side] > 0.0001 or y < 0.001), "Tread on the viaduct")
+
+
+func _ground(samples: Array) -> void:
+	var drift: float = 0.0
+	for side: int in 2:
+		var planted := false
+		var p := Vector2.ZERO
+		for row: Dictionary in samples:
+			var contact: Array = row["soles"]
+			if row["lift"][side] > 0.0001:
+				planted = false
+				continue
+			var q := Vector2(contact[3 * side + 1], contact[3 * side + 2])
+			if not planted:
+				p = q
+			else:
+				drift = maxf(drift, p.distance_to(q))
+			planted = true
+	u.data["drift_m"] = drift
+	u.check(drift < 0.001, "Stationary tread in the support intervals")

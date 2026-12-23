@@ -8,6 +8,7 @@ uniform vec2 shards[18];
 uniform bool dry_pass;
 uniform bool proof;
 uniform bool outside;
+uniform float silver = 1.;
 uniform sampler2D reflection : filter_linear,repeat_disable;
 
 float cut_edge(vec2 uv) {
@@ -80,18 +81,19 @@ void fragment(){
 	float tail=smoothstep(.08,.685,seed)*(.15+.85*wipe);
 	float bead=1.-smoothstep(.027,.064,length(vec2(x,row*1.14-.062)));
 	vec3 wet=fine*.56+large*.75+vec3(bead,run*.42,.62*run)*tail;
+	float veil_in=(!outside ? .147*smoothstep(-.934,-.561,uv.x) : 0.);
 	float fog=pow(abs(v.x),4.)*.077;
 	float rim=pow(clamp(dot(v,normalize(vec3(.304,.127,-1.))),0.,1.),60.);
-	float lamp=1.-smoothstep(.0,.033,abs(1.34-p.y-v.y*.373));
+	float lamp=.42-.42*smoothstep(.0,.033,abs(1.34-p.y-v.y*.373));
 	vec3 col=vec3(.032,.059,.086)+vec3(.28,.39,.43)*wet.y+wet.z*vec3(.65,.75,.78);
 	col+=vec3(.095,.25,.34)*run*tail+rim*vec3(.32,.045,.008);
 	col+=lamp*vec3(.51,.248,.075);
 	if (outside) {
         vec2 bend=vec2(wet.x-wet.z,wet.y)*.007;
-        col=mix(col,texture(reflection,vec2(1.-SCREEN_UV.x,SCREEN_UV.y)+bend).rgb,.79);
+        col=mix(col,texture(reflection,vec2(1.-SCREEN_UV.x,SCREEN_UV.y)+bend).rgb,.86*silver);
     }
-    col+=vec3(.46,.63,.68)*(gleam+.37*fault);
+    col+=vec3(.159,.25,.311)*(gleam+.37*fault);
     ALBEDO=proof?vec3(.34):col;
-	ALPHA=clamp(.34+gleam*.62+fault*.36+fog+wetness*.046+run*.21*tail+wet.x*.39+wet.y*.26+wet.z*.66+rim*.11+lamp*.064,0.,.96);
+	ALPHA=clamp(.34+veil_in+(outside?.033*silver:0.)+gleam*.62+fault*.36+fog+wetness*.046+run*.21*tail+wet.x*.39+wet.y*.26+wet.z*.66+rim*.11+lamp*.064,0.,.96);
     if (dry_pass) ALPHA=.08+gleam*.62;
 }
