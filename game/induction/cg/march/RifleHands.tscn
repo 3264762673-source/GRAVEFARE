@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/cg/march/rifle_hands.gd" id="motion"]
+[ext_resource type="PackedScene" path="res://game/seven/harness/HandRig.tscn" id="glove"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldGauntlet/bracer.obj" id="sleeve"]
+[ext_resource type="Shader" path="res://game/seven/alloy/armour.gdshader" id="armour"]
+[ext_resource type="Shader" path="res://game/induction/cg/salt.gdshader" id="wear"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_wet_mask.png" id="tide"]
+
+[sub_resource type="ShaderMaterial" id="Enamel"]
+shader = ExtResource("armour")
+shader_parameter/mask_source = 0
+shader_parameter/near_depth = false
+shader_parameter/alloy_paint = Color(0.171, 0.195, 0.203, 1)
+shader_parameter/alloy_steel = Color(0.365, 0.345, 0.328, 1)
+shader_parameter/alloy_copper = Color(0.487, 0.318, 0.195, 1)
+shader_parameter/wear_gain = 1.48
+shader_parameter/steel_roughness = 0.394
+shader_parameter/copper_roughness = 0.53
+
+[sub_resource type="ShaderMaterial" id="Film"]
+shader = ExtResource("wear")
+shader_parameter/water = ExtResource("tide")
+
+[sub_resource type="ShaderMaterial" id="FingerFilm"]
+shader = ExtResource("wear")
+shader_parameter/water = ExtResource("tide")
+shader_parameter/glove = true
+
+[sub_resource type="ShaderMaterial" id="Seal"]
+shader = ExtResource("armour")
+shader_parameter/mask_source = 2
+shader_parameter/near_depth = false
+
+[sub_resource type="CylinderMesh" id="Joint"]
+top_radius = 0.052
+bottom_radius = 0.059
+height = 0.132
+radial_segments = 16
+
+[node name="RifleHands" type="Node3D"]
+script = ExtResource("motion")
+finger_film = SubResource("FingerFilm")
+
+[node name="Support" parent="." instance=ExtResource("glove")]
+transform = Transform3D(0.01,0,0,0,0.01,0,0,0,0.01,0,0,0)
+
+[node name="SupportArm" type="Node3D" parent="."]
+
+[node name="Sleeve" type="MeshInstance3D" parent="SupportArm"]
+transform = Transform3D(0, 0, -0.82, 0, 0.82, 0, 0.82, 0, 0, -0.274, 0.001, 0.0)
+cast_shadow = 0
+mesh = ExtResource("sleeve")
+material_override = SubResource("Enamel")
+material_overlay = SubResource("Film")
+
+[node name="Cuff" type="MeshInstance3D" parent="SupportArm"]
+position = Vector3(-0.039, 0, 0)
+rotation = Vector3(0, 0, 1.570796)
+cast_shadow = 0
+mesh = SubResource("Joint")
+material_override = SubResource("Seal")
+
+[node name="Trigger" parent="." instance=ExtResource("glove")]
+transform = Transform3D(0.01,0,0,0,0.01,0,0,0,0.01,0,0,0)
+
+[node name="TriggerArm" type="Node3D" parent="."]
+
+[node name="Sleeve" type="MeshInstance3D" parent="TriggerArm"]
+transform = Transform3D(0, 0, -0.82, 0, 0.82, 0, 0.82, 0, 0, -0.274, 0.001, 0.0)
+cast_shadow = 0
+mesh = ExtResource("sleeve")
+material_override = SubResource("Enamel")
+material_overlay = SubResource("Film")
+
+[node name="Cuff" type="MeshInstance3D" parent="TriggerArm"]
+position = Vector3(-0.039, 0, 0)
+rotation = Vector3(0, 0, 1.570796)
+cast_shadow = 0
+mesh = SubResource("Joint")
+material_override = SubResource("Seal")
