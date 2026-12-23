@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/induction/front_line.gd" id="1_track"]
+[ext_resource type="PackedScene" path="res://game/induction/cg/march/Ward.tscn" id="ward"]
 [ext_resource type="PackedScene" path="res://game/induction/cg/KnockStudy.tscn" id="knock"]
 [ext_resource type="PackedScene" path="res://assets/models/V2-MARINE/V2-MARINE.tscn" id="2_finn"]
 [ext_resource type="PackedScene" path="res://assets/models/V2-BRUTE/V2-BRUTE.tscn" id="3_lead"]
@@ -244,7 +245,7 @@ light_energy = 0.0
 omni_range = 9.0
 
 
-[node name="Ward" parent="." instance=ExtResource("2_finn")]
+[node name="Ward" parent="." instance=ExtResource("ward")]
 
 [node name="KnockStudy" parent="." instance=ExtResource("knock")]
 visible = false

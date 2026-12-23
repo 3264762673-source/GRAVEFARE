@@ -98,6 +98,7 @@ func crane(t: float) -> Transform3D:
 # coordinate. The airborne boot folds behind before passing the planted one.
 func _run_pose(t: float, target: Vector3, kick: float) -> float:
 	_stance.seek(fposmod(t*.71,_stance.current_animation_length),true)
+	$Ward/Model/Armature/Skeleton3D/Plate/Pennant.seek(t)
 	var origin := route(t)
 	var heading := (route(t+.04)-route(t-.04)).normalized()
 	var phase := stride(t)
