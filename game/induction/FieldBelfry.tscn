@@ -769,7 +769,7 @@ position = Vector3(0, -4.01, 1.2)
 stream = null
 process_mode = 1
 position = Vector3(0, -2.99, 0)
-volume_db = -11.5
+volume_db = -7.5
 unit_size = 7.2
 
 [node name="LoadStager" parent="." index="13"]

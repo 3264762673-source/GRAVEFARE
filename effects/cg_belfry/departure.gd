@@ -4,19 +4,13 @@ extends Node3D
 ## The original bell remains the sole owner of the casting and its light.
 
 # First contact with Casting.res from the original rod's top hinge.
-const CONTACT_ANGLE := -0.463910
-const CONTACT_TIME := 0.466666667
+const CONTACT_ANGLE := -0.46389563
+const CONTACT_TIME := 0.30
 const PASSAGE_TIME := 3.28
 const PIVOT := Vector3(0.0, -0.5865, 0.0)
 
 @export var strike: AudioStream
 @export var mission_path: NodePath = ^"../Mission"
-
-@onready var _signal: ShaderMaterial = $Signal.material_override
-@onready var _pool: MeshInstance3D = $Wash
-@onready var _wash: ShaderMaterial = _pool.material_override
-@onready var _mission: D54BelfryMission = get_node_or_null(mission_path) as D54BelfryMission
-@onready var _quality: EffectsDirector = EffectsDirector.find(self)
 
 var _bell: D54BelfryBell
 var _rod: MeshInstance3D
@@ -28,6 +22,12 @@ var _cleared := false
 var _struck := false
 var _elapsed := 0.0
 var _gain := 0.0
+
+@onready var _signal: ShaderMaterial = $Signal.material_override
+@onready var _pool: MeshInstance3D = $Wash
+@onready var _wash: ShaderMaterial = _pool.material_override
+@onready var _mission: D54BelfryMission = get_node_or_null(mission_path) as D54BelfryMission
+@onready var _quality: EffectsDirector = EffectsDirector.find(self)
 
 
 func _ready() -> void:
@@ -44,6 +44,32 @@ func _ready() -> void:
 	visibility_changed.connect(_restore)
 	_toll.finished.connect(_release_sound)
 	_restore()
+
+
+func _process(delta: float) -> void:
+	_elapsed += delta
+	if _elapsed >= PASSAGE_TIME and _struck:
+		set_process(false)
+		_pose(0.0)
+		_wash.set_shader_parameter(&"passage", Vector2.ZERO)
+		return
+	if _elapsed < CONTACT_TIME - 0.00001:
+		var progress: float = _elapsed / CONTACT_TIME
+		_pose(CONTACT_ANGLE * progress * (0.72 + 0.28 * progress))
+	elif not _struck:
+		# Clamp even a long frame to the first touching pose. The inherited
+		# toll() was silent. Only this contact can attach and play the cue.
+		_pose(CONTACT_ANGLE)
+		_struck = true
+		_toll.stream = strike
+		_toll.play()
+	else:
+		var after: float = _elapsed - CONTACT_TIME
+		var recoil: float = exp(-1.55 * after) * cos(5.16 * after)
+		_pose(CONTACT_ANGLE * recoil * (1.0 - smoothstep(2.0, 2.75, after)))
+	_gain = minf(_gain, _permitted())
+	var tail: float = _gain * (1.0 - smoothstep(1.8, PASSAGE_TIME, _elapsed))
+	_wash.set_shader_parameter(&"passage", Vector2(_elapsed, tail))
 
 
 func _exit_tree() -> void:
@@ -90,32 +116,6 @@ func _permitted() -> float:
 	if settings == null:
 		return 0.0
 	return settings.flash_strength * (1.0 if _quality.quality_level == &"high" else 0.66)
-
-
-func _process(delta: float) -> void:
-	_elapsed += delta
-	if _elapsed >= PASSAGE_TIME and _struck:
-		set_process(false)
-		_pose(0.0)
-		_wash.set_shader_parameter(&"passage", Vector2.ZERO)
-		return
-	if _elapsed < CONTACT_TIME - 0.00001:
-		var progress: float = _elapsed / CONTACT_TIME
-		_pose(CONTACT_ANGLE * progress * (0.72 + 0.28 * progress))
-	elif not _struck:
-		# Clamp even a long frame to the first touching pose. The inherited
-		# toll() was silent. Only this contact can attach and play the cue.
-		_pose(CONTACT_ANGLE)
-		_struck = true
-		_toll.stream = strike
-		_toll.play()
-	else:
-		var after: float = _elapsed - CONTACT_TIME
-		var recoil: float = exp(-1.55 * after) * cos(5.16 * after)
-		_pose(CONTACT_ANGLE * recoil * (1.0 - smoothstep(2.0, 2.75, after)))
-	_gain = minf(_gain, _permitted())
-	var tail: float = _gain * (1.0 - smoothstep(1.8, PASSAGE_TIME, _elapsed))
-	_wash.set_shader_parameter(&"passage", Vector2(_elapsed, tail))
 
 
 func _pose(angle: float) -> void:

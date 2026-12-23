@@ -1,0 +1,676 @@
+{
+  "base": "9ed16847",
+  "runs": [
+    {
+      "attempt": "imp",
+      "command": "engine-cli check import --project . --timeout 240",
+      "status": "ok",
+      "wall_s": 44.29,
+      "errors": [],
+      "marker": []
+    },
+    {
+      "attempt": "baseline",
+      "command": "engine-cli check scripts --project . --timeout 240",
+      "status": "ok",
+      "wall_s": 20.54,
+      "project_changed": false,
+      "errors": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "marker": [],
+      "scripts": 1841
+    },
+    {
+      "attempt": "scan",
+      "command": "engine-cli check run --project . --headless --label cg-beacon-v001 --timeout 90 --script ./tmp/cg-beacon-v001/scan.gd",
+      "status": "no_result",
+      "run_id": "20261223-164246-cg-beacon-v001-8a1d",
+      "wall_s": 2.14,
+      "project_changed": false,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_MESH_RESULT OK"
+      ]
+    },
+    {
+      "attempt": "scan1",
+      "command": "engine-cli check run --project . --headless --label cg-beacon-v001 --timeout 90 --script ./tmp/cg-beacon-v001/scan.gd",
+      "status": "passed",
+      "run_id": "20261223-164335-cg-beacon-v001-47fc",
+      "wall_s": 2.44,
+      "project_changed": false,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_MESH_RESULT checks=4 failures=0"
+      ]
+    },
+    {
+      "attempt": "strike",
+      "command": "engine-cli check run --project . --headless --label cg-beacon-v001 --timeout 75 --script ./tmp/cg-beacon-v001/strike.gd",
+      "status": "passed",
+      "run_id": "20261223-164423-cg-beacon-v001-0a77",
+      "wall_s": 2.12,
+      "project_changed": false,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_STRIKE_RESULT { \"pivot\": -0.5865, \"ball_radius\": 0.343, \"bounds\": [P: (-2.25, -3.62, -2.25), S: (4.5, 3.895, 4.5)], \"triangles\": 4788, \"zero_gap\": 1.41164035337704, \"-1\": { \"angle\": -26.580078125, \"gap\": -0.00004556975139 }, \"1\": { \"angle\": 26.580078125, \"gap\": -0.00004556975139 } }"
+      ]
+    },
+    {
+      "attempt": "hot",
+      "command": "engine-cli check import --project . --timeout 150",
+      "status": "ok",
+      "wall_s": 6.51,
+      "errors": [],
+      "marker": []
+    },
+    {
+      "attempt": "hi",
+      "command": "engine-cli check import --project . --timeout 150",
+      "status": "ok",
+      "wall_s": 6.29,
+      "errors": [],
+      "marker": []
+    },
+    {
+      "attempt": "scr",
+      "command": "engine-cli check scripts --project . --timeout 180",
+      "status": "ok",
+      "wall_s": 20.41,
+      "project_changed": false,
+      "errors": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "marker": [],
+      "scripts": 1842
+    },
+    {
+      "attempt": "through",
+      "command": "engine-cli check run --project . --headless --label cg-beacon-v001 --timeout 180 --script ./tests/seven/cg_free_route.gd -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge",
+      "status": "passed",
+      "run_id": "20261223-164909-cg-beacon-v001-9011",
+      "wall_s": 15.26,
+      "project_changed": false,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_FREE_ROUTE_RESULT checks=73 failures=0"
+      ]
+    },
+    {
+      "attempt": "h1",
+      "command": "engine-cli check run --project . --headless --resolution 640x360 --fps 30 --label cg-beacon-v001 --timeout 260 --script ./tests/seven/cg_signal.gd -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge ",
+      "status": "passed",
+      "run_id": "20261223-165130-cg-beacon-v001-3187",
+      "wall_s": 14.45,
+      "project_changed": false,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_SIGNAL_RESULT contacts=1 samples=2551 failures=0",
+        "CG_FREE_ROUTE_RESULT checks=91 failures=0"
+      ]
+    },
+    {
+      "attempt": "h2",
+      "command": "engine-cli check run --project . --headless --resolution 640x360 --fps 30 --label cg-beacon-v001 --timeout 260 --script ./tests/seven/cg_signal.gd -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge restore=on",
+      "status": "error",
+      "run_id": "20261223-165221-cg-beacon-v001-d5df",
+      "wall_s": 18.59,
+      "project_changed": false,
+      "errors": [
+        {
+          "at": "res://tests/doom/check_util.gd:21",
+          "kind": "script",
+          "message": "CHECK FAILED: single contact without penetration"
+        },
+        {
+          "at": null,
+          "kind": "engine",
+          "message": "引擎以非零退出码 1 结束"
+        }
+      ],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 1,
+      "marker": [
+        "CG_SIGNAL_RESULT contacts=2 samples=2323 failures=1",
+        "CG_FREE_ROUTE_RESULT checks=101 failures=1"
+      ]
+    },
+    {
+      "attempt": "h3",
+      "command": "engine-cli check run --project . --headless --resolution 640x360 --fps 30 --label cg-beacon-v001 --timeout 260 --script ./tests/seven/cg_signal.gd -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge restore=on",
+      "status": "error",
+      "run_id": "20261223-165305-cg-beacon-v001-50e5",
+      "wall_s": 17.65,
+      "project_changed": false,
+      "errors": [
+        {
+          "at": "res://tests/doom/check_util.gd:21",
+          "kind": "script",
+          "message": "CHECK FAILED: one playback onset"
+        },
+        {
+          "at": null,
+          "kind": "engine",
+          "message": "引擎以非零退出码 1 结束"
+        }
+      ],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 1,
+      "marker": [
+        "CG_SIGNAL_RESULT contacts=1 samples=2323 failures=1",
+        "CG_FREE_ROUTE_RESULT checks=100 failures=1"
+      ]
+    },
+    {
+      "attempt": "g1",
+      "command": "engine-cli check run --project .  --resolution 640x360 --fps 30 --label cg-beacon-v001 --timeout 260 --script ./tests/seven/cg_signal.gd -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge shots=on film_audio=on mix=on",
+      "status": "passed",
+      "run_id": "20261223-165336-cg-beacon-v001-213b",
+      "wall_s": 59.54,
+      "project_changed": false,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_SIGNAL_RESULT contacts=1 samples=2551 failures=0",
+        "CG_FREE_ROUTE_RESULT checks=143 failures=0"
+      ]
+    },
+    {
+      "attempt": "g2",
+      "command": "engine-cli check run --project .  --resolution 640x360 --fps 30 --label cg-beacon-v001 --timeout 260 --script ./tests/seven/cg_signal.gd -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge shots=on flash=off film_audio=on",
+      "status": "passed",
+      "run_id": "20261223-165446-cg-beacon-v001-3a1c",
+      "wall_s": 50.14,
+      "project_changed": true,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_SIGNAL_RESULT contacts=1 samples=2551 failures=0",
+        "CG_FREE_ROUTE_RESULT checks=121 failures=0"
+      ]
+    },
+    {
+      "attempt": "strike2",
+      "command": "engine-cli check run --project . --headless --label cg-beacon-v001 --timeout 75 --script ./tmp/cg-beacon-v001/strike.gd",
+      "status": "passed",
+      "run_id": "20261223-165732-cg-beacon-v001-f64a",
+      "wall_s": 2.38,
+      "project_changed": false,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_STRIKE_RESULT { \"pivot\": -0.5865, \"ball_radius\": 0.343, \"bounds\": [P: (-2.25, -3.62, -2.25), S: (4.5, 3.895, 4.5)], \"triangles\": 4788, \"zero_gap\": 1.41164035337704, \"-1\": { \"angle\": -26.5792655944824, \"radians\": -0.46389569738577, \"gap\": -0.00000001609013, \"outer_radians\": -0.46389563080674, \"outer_gap\": 0.00000040748491 }, \"1\": { \"angle\": 26.5792655944824, \"radians\": 0.46389569738577, \"gap\": -0.00000001609013, \"outer_radians\": 0.46389563080674, \"outer_gap\": 0.00000040748491 } }"
+      ],
+      "measure": {
+        "1": {
+          "angle": 26.5792655944824,
+          "gap": -1.60901266199609e-08,
+          "outer_gap": 4.07484913478307e-07,
+          "outer_radians": 0.463895630806739,
+          "radians": 0.463895697385766
+        },
+        "-1": {
+          "angle": -26.5792655944824,
+          "gap": -1.60901266199609e-08,
+          "outer_gap": 4.07484913478307e-07,
+          "outer_radians": -0.463895630806739,
+          "radians": -0.463895697385766
+        },
+        "ball_radius": 0.343,
+        "bounds": "[P: (-2.25, -3.62, -2.25), S: (4.5, 3.895, 4.5)]",
+        "pivot": -0.5865,
+        "triangles": 4788,
+        "zero_gap": 1.41164035337704
+      }
+    },
+    {
+      "attempt": "restart",
+      "command": "engine-cli check run --project . --headless --resolution 640x360 --fps 30 --label cg-beacon-v001 --timeout 260 --script ./tests/seven/cg_signal.gd -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge restore=on restart=on",
+      "status": "error",
+      "run_id": "20261223-165643-cg-beacon-v001-8653",
+      "wall_s": 12.7,
+      "project_changed": false,
+      "errors": [
+        {
+          "at": "res://tests/doom/check_util.gd:21",
+          "kind": "script",
+          "message": "CHECK FAILED: no residual emission or playback at report"
+        },
+        {
+          "at": null,
+          "kind": "engine",
+          "message": "引擎以非零退出码 1 结束"
+        }
+      ],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 1,
+      "marker": [
+        "CG_SIGNAL_RESULT restart=1 strikes=1 failures=1",
+        "CG_FREE_ROUTE_RESULT checks=44 failures=1"
+      ]
+    },
+    {
+      "attempt": "restart2",
+      "command": "engine-cli check run --project . --headless --resolution 640x360 --fps 30 --label cg-beacon-v001 --timeout 260 --script ./tests/seven/cg_signal.gd -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge restore=on restart=on",
+      "status": "passed",
+      "run_id": "20261223-165742-cg-beacon-v001-511b",
+      "wall_s": 12.8,
+      "project_changed": false,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_SIGNAL_RESULT restart=1 strikes=1 failures=0",
+        "CG_FREE_ROUTE_RESULT checks=44 failures=0"
+      ]
+    },
+    {
+      "attempt": "him",
+      "command": "engine-cli check import --project . --timeout 150",
+      "status": "ok",
+      "wall_s": 6,
+      "errors": [],
+      "marker": []
+    },
+    {
+      "attempt": "hr",
+      "command": "engine-cli check run --project . --headless --resolution 640x360 --fps 30 --label cg-beacon-v001 --timeout 260 --script ./tests/seven/cg_signal.gd -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge restore=on restart=on",
+      "status": "passed",
+      "run_id": "20261223-165912-cg-beacon-v001-128f",
+      "wall_s": 13.13,
+      "project_changed": false,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_SIGNAL_RESULT restart=1 strikes=1 failures=0",
+        "CG_FREE_ROUTE_RESULT checks=44 failures=0"
+      ]
+    },
+    {
+      "attempt": "full",
+      "command": "engine-cli check run --project .  --resolution 640x360 --fps 30 --label cg-beacon-v001 --timeout 260 --script ./tests/seven/cg_signal.gd -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge shots=on film_audio=on mix=on",
+      "status": "passed",
+      "run_id": "20261223-165937-cg-beacon-v001-6451",
+      "wall_s": 55.73,
+      "project_changed": false,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_SIGNAL_RESULT contacts=1 samples=2551 failures=0",
+        "CG_FREE_ROUTE_RESULT checks=145 failures=0"
+      ]
+    },
+    {
+      "attempt": "low",
+      "command": "engine-cli check run --project .  --resolution 640x360 --fps 30 --label cg-beacon-v001 --timeout 260 --script ./tests/seven/cg_signal.gd -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge shots=on flash=off film_audio=on",
+      "status": "passed",
+      "run_id": "20261223-170036-cg-beacon-v001-2175",
+      "wall_s": 51.5,
+      "project_changed": false,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_SIGNAL_RESULT contacts=1 samples=2551 failures=0",
+        "CG_FREE_ROUTE_RESULT checks=122 failures=0"
+      ]
+    },
+    {
+      "attempt": "final_scripts",
+      "command": "engine-cli check scripts --project . --timeout 240",
+      "status": "ok",
+      "wall_s": 21.32,
+      "project_changed": false,
+      "errors": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "marker": [],
+      "scripts": 1844
+    },
+    {
+      "attempt": "lastrestore",
+      "command": "engine-cli check run --project . --headless --resolution 640x360 --fps 30 --label cg-beacon-v001 --timeout 260 --script ./tests/seven/cg_signal.gd -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge restore=on restart=on",
+      "status": "passed",
+      "run_id": "20261223-170224-cg-beacon-v001-79c5",
+      "wall_s": 12.5,
+      "project_changed": false,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_SIGNAL_RESULT restart=1 strikes=1 failures=0",
+        "CG_FREE_ROUTE_RESULT checks=44 failures=0"
+      ]
+    },
+    {
+      "attempt": "near",
+      "command": "engine-cli check run --project . --headless --realtime --label cg-beacon-v001 --timeout 90 --script ./tmp/cg-beacon-v001/near.gd",
+      "status": "passed_with_diagnostics",
+      "run_id": "20261223-170305-cg-beacon-v001-ac8d",
+      "wall_s": 12.44,
+      "project_changed": false,
+      "errors": [],
+      "exit": [
+        {
+          "at": "core/object/object.cpp:2536",
+          "kind": "cleanup",
+          "message": "1 ObjectDB instance was leaked at exit (run with `--verbose` for details)."
+        },
+        {
+          "at": null,
+          "kind": "cleanup",
+          "message": "1 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit."
+        }
+      ],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_NEAR_RESULT { \"distance_m\": 3.88000059127808, \"toll\": \"res://effects/cg_belfry/first_strike.wav\", \"volume\": -7.5, \"bus\": &\"SFX\", \"voice\": \"res://audio/rail_english/rear.wav\", \"voice_db\": -1.0, \"voice_bus\": &\"Voice\", \"driver\": \"Dummy\", \"voice_offset_ms\": 0.752, \"SFX_db\": -12.4838342666626, \"Voice_db\": -6.28313446044922, \"finished\": true, \"peak\": 0.77950042486191, \"master_db\": -2.16367287531082, \"frames\": 212992 }"
+      ]
+    },
+    {
+      "attempt": "near2",
+      "command": "engine-cli check run --project . --headless --realtime --label cg-beacon-v001 --timeout 90 --script ./tmp/cg-beacon-v001/near.gd",
+      "status": "error",
+      "run_id": "20261223-170345-cg-beacon-v001-cd4d",
+      "wall_s": 15.18,
+      "project_changed": false,
+      "errors": [
+        {
+          "at": "res://tmp/cg-beacon-v001/near.gd:20",
+          "kind": "script",
+          "message": "Missing authored node Belfry/Bell"
+        },
+        {
+          "at": "res://tmp/cg-beacon-v001/near.gd:20",
+          "kind": "script",
+          "message": "Missing authored node Belfry/Bell/Toll"
+        },
+        {
+          "at": "res://tmp/cg-beacon-v001/near.gd:20",
+          "kind": "script",
+          "message": "Missing authored node Dialogue"
+        },
+        {
+          "at": null,
+          "kind": "engine",
+          "message": "引擎以非零退出码 1 结束"
+        }
+      ],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 1,
+      "marker": [
+        "CG_NEAR_RESULT { \"distance_m\": 31.0921611785889, \"toll\": \"res://effects/cg_belfry/first_strike.wav\", \"volume\": 0.0, \"bus\": &\"Master\", \"voice\": \"res://audio/rail_english/rear.wav\", \"voice_db\": 0.0, \"voice_bus\": &\"Master\", \"driver\": \"Dummy\", \"voice_offset_ms\": 34.658, \"SFX_db\": -200.0, \"Voice_db\": -200.0, \"finished\": true, \"peak\": 0.76101315021515, \"master_db\": -2.37215677216985, \"frames\": 233472 }"
+      ]
+    },
+    {
+      "attempt": "near3",
+      "command": "engine-cli check run --project . --headless --realtime --label cg-beacon-v001 --timeout 90 --script ./tmp/cg-beacon-v001/near.gd",
+      "status": "passed",
+      "run_id": "20261223-170417-cg-beacon-v001-6886",
+      "wall_s": 14.92,
+      "project_changed": false,
+      "errors": [],
+      "exit": [],
+      "failed_imports": [],
+      "stale_imports": [],
+      "exit_code": 0,
+      "marker": [
+        "CG_NEAR_RESULT { \"distance_m\": 3.88000059127808, \"toll\": \"res://effects/cg_belfry/first_strike.wav\", \"volume\": -7.5, \"bus\": &\"SFX\", \"voice\": \"res://audio/rail_english/rear.wav\", \"voice_db\": -1.0, \"voice_bus\": &\"Voice\", \"driver\": \"Dummy\", \"voice_offset_ms\": 34.603, \"SFX_db\": -12.4838342666626, \"Voice_db\": -6.28313446044922, \"finished\": true, \"peak\": 0.77950042486191, \"master_db\": -2.16367287531082, \"frames\": 233472 }"
+      ]
+    }
+  ],
+  "photometry": {
+    "normal": {
+      "winch_red": {
+        "red": 46,
+        "green": 0,
+        "yr": 134,
+        "yg": null,
+        "peak": 133.2
+      },
+      "approach_red": {
+        "red": 288,
+        "green": 0,
+        "yr": 82.52,
+        "yg": null,
+        "peak": 229.6
+      },
+      "before": {
+        "red": 80,
+        "green": 0,
+        "yr": 129.1,
+        "yg": null,
+        "peak": 143.5
+      },
+      "green": {
+        "red": 0,
+        "green": 67,
+        "yr": null,
+        "yg": 139.42,
+        "peak": 187.1
+      },
+      "contact": {
+        "red": 0,
+        "green": 67,
+        "yr": null,
+        "yg": 139.42,
+        "peak": 187.8
+      },
+      "rail": {
+        "red": 283,
+        "green": 0,
+        "yr": 191.96,
+        "yg": null,
+        "peak": 161.9
+      },
+      "bridge": {
+        "red": 5,
+        "green": 0,
+        "yr": 229,
+        "yg": null,
+        "peak": 210.9
+      },
+      "objective": {
+        "red": 0,
+        "green": 0,
+        "yr": null,
+        "yg": null,
+        "peak": 247
+      }
+    },
+    "low": {
+      "winch_red": {
+        "red": 41,
+        "green": 0,
+        "yr": 134.76,
+        "yg": null,
+        "peak": 180
+      },
+      "approach_red": {
+        "red": 307,
+        "green": 0,
+        "yr": 82.29,
+        "yg": null,
+        "peak": 188.7
+      },
+      "before": {
+        "red": 82,
+        "green": 0,
+        "yr": 129.43,
+        "yg": null,
+        "peak": 139.1
+      },
+      "green": {
+        "red": 0,
+        "green": 66,
+        "yr": null,
+        "yg": 139.36,
+        "peak": 183.3
+      },
+      "contact": {
+        "red": 0,
+        "green": 66,
+        "yr": null,
+        "yg": 139.36,
+        "peak": 183.3
+      },
+      "rail": {
+        "red": 284,
+        "green": 0,
+        "yr": 191.97,
+        "yg": null,
+        "peak": 159.1
+      },
+      "bridge": {
+        "red": 9,
+        "green": 0,
+        "yr": 231.67,
+        "yg": null,
+        "peak": 213.3
+      },
+      "objective": {
+        "red": 0,
+        "green": 0,
+        "yr": null,
+        "yg": null,
+        "peak": 247
+      }
+    }
+  },
+  "sha256": {
+    "effects/cg_belfry/Departure.tscn": "cb08b3be53b83950d4daf34144f6e18f0a408add939014d8f7549246772b6af7",
+    "effects/cg_belfry/departure.gd": "9b2cb87e932904fa985af4ba797656bb62e89d710d81c39dee730c6a46ecbe18",
+    "effects/cg_belfry/departure.gd.uid": "89ad582694176062ed1a98429389e227246eceeb41dd1168a5387c57871d4b15",
+    "effects/cg_belfry/first_strike.wav": "28ce0ec766ec3f66c0ca330b6d34af5c752e6573c2a6f0b5f6702b1c84fafdd2",
+    "effects/cg_belfry/first_strike.wav.import": "0bcacc5a1ebc0a7d91c65fadb60300e0cf0de4b4d7cec4c96b272402aad77b02",
+    "effects/cg_belfry/lantern.gdshader": "41bd112b297863b68e6ac607527d4969f3b2254742d6d9ec9fa0c4d103bfa80b",
+    "effects/cg_belfry/lantern.gdshader.uid": "4b36c4720014b3353542e0cffbe0d82dc493781f34b7dff36668545cc2093316",
+    "effects/cg_belfry/wash.gdshader": "f15709fdd4e1fbcf838e07f75ad27451b155da981f60713e6a23a6dff560bf89",
+    "effects/cg_belfry/wash.gdshader.uid": "c00bdf06e44de8bbbf8537d2e5c5a6062f156852d3846d5dc997abd48eba9276",
+    "game/induction/FieldBelfry.tscn": "2a021710778ccab7b3fed2f00b690b3eac5d5fac57c405513b2b0d3f7afb7f6b",
+    "game/greyline/nave/Casting.res": "822b910ecaa8edb74dec6d069bd3247354fdc6f789af1aec4fed373b5d3d2c63",
+    "game/induction/yard/Lamp.res": "88a3114b36cb47af38871f18f3a07714b2426460c3367d37a5822e1d8f81ed34",
+    "game/induction/yard/Runoff.res": "7f87d5c36caf9f1af6462392a8c47aa9e3a2ec0f2983439c724b50605d40fd1e",
+    "assets/v2_hall/textures/v2_iron_roughness.png": "410458aa9501e1498888ee7a413406be26bbc1a4096e15eef01c12543ec2cbb6",
+    "game/d54/m1_belfry/audio/bell_toll.wav": "8e6b00e12be6bfc22bc2554199f68d602483e1cbaf36d0723ea4e941ebe49689",
+    "game/d54/m1_belfry/source/gen_bell_toll.py": "91cb9d986c49f0e52c8979db0ebbea05da96f0513fe8efa49cb1da99e2b800b0",
+    "audio/rail_english/rear.wav": "4fd8192252727897123d9a7a543f8618abfed48b9bf9132d45b1ae2e748c591b",
+    "tests/seven/cg_free_route.gd": "64247c88efe5293f4a8cd4c7c44bc27514170894022fd7bddc674fcedc3d7297",
+    "tests/seven/cg_signal.gd": "c67f0e6244c216c17ec7c559dad6824e20b4565e505a3c7f3eb2f8542a312bdf",
+    "tests/seven/cg_bell_contact.gd": "c57644c1387e627ddf8058dc6556ac31d9bf7a207c73cb414702f7244c7c3b3d",
+    "docs/execution/CG-BEACON/low/approach_red.png": "be5496f22525e4b941929769395a9da5f63d241bd1e2244bf104fb02464e4cd2",
+    "docs/execution/CG-BEACON/low/before.png": "c84ab2b4d1fff9f8394f02c36f904abdda380331b0814c16dcb7eb26b8c03ddb",
+    "docs/execution/CG-BEACON/low/contact.png": "113ef6a4bc64204c07b53b0562ab395dd24812794c7ee0ec325a9fb2c7f0bcdf",
+    "docs/execution/CG-BEACON/low/green.png": "7c9fd6fd0118345be22437e75345b3027c0434d890b2be756a616139236295a8",
+    "docs/execution/CG-BEACON/low/result.json": "2572c22dc34a970689d857f43aeabf22bbe461cf7e3fa8c150476ad85b236ec4",
+    "docs/execution/CG-BEACON/low/winch_red.png": "bbe537ceba00fa93f35b246e18ac6883b4ce20ca7eecb068608f4472cc10071a",
+    "docs/execution/CG-BEACON/near/near.wav": "47b956a36c005414a202d6f065592557e0a40efc04e605983df6155a951fe048",
+    "docs/execution/CG-BEACON/near/result.json": "31ec2e2cc54a45b398c9148232c528869bcc8060b5943305744b102e5cb64449",
+    "docs/execution/CG-BEACON/normal/B06_field.signal_lost.png": "9e5a780564077de603907eb37140f25321dd48f1e985ae3266d0b2625d527c20",
+    "docs/execution/CG-BEACON/normal/approach_red.png": "5e9b5de1cba9c0e586648284c20d405c2a1c633cdb83aeaa50a0274b839c6a61",
+    "docs/execution/CG-BEACON/normal/before.png": "65163d48227dd88f2245b23130a0b0052038f74a5f755862b4884281c4a7bce8",
+    "docs/execution/CG-BEACON/normal/contact.png": "86c1276bea818c08995d696bbd1dc1317e6250f0ec305956fee5ebf68c89722e",
+    "docs/execution/CG-BEACON/normal/contact_deck.png": "b0ff89b9c8a81ad9b88bc4ff248df02422951d39057ef02ce4245d762d7fc9c5",
+    "docs/execution/CG-BEACON/normal/contact_swing.png": "785561f740af9e3a46735461e7363eea722ef5525f4b3d43e054770f3b6adb63",
+    "docs/execution/CG-BEACON/normal/cross.png": "00652215d824b6c012b004740aec782da8e838ed4a09ba159ecac5152934cde5",
+    "docs/execution/CG-BEACON/normal/cross_deck.png": "342de395c0e5ed1e39249b61b620adfff9eb4b44fee3c3a908f97e80d9a91047",
+    "docs/execution/CG-BEACON/normal/gone.png": "8911ae7ecc9dd4f2fdc1e4515173890fad7aa670f447ab93bd243cfe96feb45d",
+    "docs/execution/CG-BEACON/normal/green.png": "c49e0d341eef4b1f5218ac4c729fc77af605b8fb7778a99b97b119ad025afb17",
+    "docs/execution/CG-BEACON/normal/green_lens.png": "25d12f3b106f696ce77842681224d13b4428d61d4f124dc3ea62a1359e00da61",
+    "docs/execution/CG-BEACON/normal/held_red_deck.png": "784ddf7fd8b84e723f03d2cea9f3c0e2d1adf6551799cbbae279af1c500738ef",
+    "docs/execution/CG-BEACON/normal/held_red_lens.png": "2fc11fa8586c8f3e6058958fcd3f0fec4894e8b6133dfa450e264ac36d858dad",
+    "docs/execution/CG-BEACON/normal/lead_swing.png": "a3f63eeb33ac0cb92f4e95175faedac0f8ba855fbbc68b56a064a25ff8d3d2cc",
+    "docs/execution/CG-BEACON/normal/live.wav": "bd648de50a139d6ef812a63d7b6ba48f0ded298a1d504d0d0f6048724f57595d",
+    "docs/execution/CG-BEACON/normal/recoil_swing.png": "ced502e5769b38a8ee14935fb4684812e55d54f4e17c0fd1ab65b92bddb88d1a",
+    "docs/execution/CG-BEACON/normal/result.json": "c768470de3415197d1308931ddb138dec767a6a6f2809b10696b34bb0bf7df04",
+    "docs/execution/CG-BEACON/normal/tail.png": "936b8b788ddddb995a598bd7b1236f00c0130f6b52ce9885447bc22189add8f5",
+    "docs/execution/CG-BEACON/normal/tail_deck.png": "52e1667268e856c47e31d77e1b5125c24d67030061850f417ed2f1da216fc829",
+    "docs/execution/CG-BEACON/normal/winch_red.png": "be8810121d81eebfb82cfc5fc3d2ac0a63e01272ec0522895384125ffea70f1d",
+    "docs/execution/CG-BEACON/restore/result.json": "5dbdd89044af0124d13e89b228859bb098da76f9df198b8196e14b3d4005c572",
+    "docs/execution/CG-BEACON/result.md": "2b74e513d2aea42911d66308e8a9c2f8b290ab77100305cffcdd8fcc47deff4b"
+  },
+  "final_code_checks": [
+    {
+      "complete": true,
+      "files": 1844,
+      "name": "discovery"
+    },
+    {
+      "complete": true,
+      "files": 3,
+      "name": "batch"
+    },
+    {
+      "complete": true,
+      "files": 3,
+      "name": "config"
+    },
+    {
+      "complete": true,
+      "files": 3,
+      "name": "fmt"
+    },
+    {
+      "complete": true,
+      "files": 3,
+      "name": "lint"
+    },
+    {
+      "complete": false,
+      "files": 0,
+      "name": "api"
+    }
+  ]
+}
