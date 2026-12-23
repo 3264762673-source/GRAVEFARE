@@ -10,6 +10,6 @@ CG-KNOCK owns `FrontLine/KnockStudy`, a Node3D instance of `res://game/induction
 
 CG-REEL uses these via dynamic calls in isolated checks, with the real orders controller as source. Render clean POV, clay POV and clay side/front without UI. Only copies get overlays. Report any interface change to both owners before implementing it.
 
-CG-SOUND keeps Rail/Knock at master zero and the bound child cue at 51.100 s. Work at 48000 Hz stereo, 235200 samples per channel. Deliver `master/stems/{dialogue_dry,dialogue_wet,knocks,mix}.wav`, `master/subtitles/P15.en.srt` and `review/waveform.png` under `docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001`. Runtime uses original game streams. CG-REEL accepts explicit review mix paths. No synthesized words, new knock sources or automatic candidate promotion.
+CG-SOUND keeps Rail/Knock at local zero (master 51.100 s) and the bound child voice at 51.210 s. Preserve 110 ms of in-game lead time. E11 seeks to file time 2.500 s on boarding. Work at 48000 Hz stereo, 235200 samples per channel. Deliver `master/stems/{dialogue_dry,dialogue_wet,knocks,mix}.wav`, `master/subtitles/P15.en.srt` and `review/waveform.png` under `docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001`. Runtime uses original game streams. CG-REEL accepts explicit review mix paths. No synthesized words, new knock sources or automatic candidate promotion.
 
 The lead integrates and inspects full-resolution footage, fixed side contacts, source timing, lifecycle and restored control. Numerical results do not sign off performance.
