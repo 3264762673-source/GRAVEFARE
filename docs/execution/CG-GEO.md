@@ -34,4 +34,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-GE
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-GEO/docs/execution/CG-GEO/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-GEO/result.md). Integrated d969fb1e in 31c8c187 on 2026-12-23. 188 checks. All 18 full-size original plates and the overview were matched byte for byte against the retained calibration source, including the separate grip and unchanged weapon. Distances and branch timings inform independent inserts only. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-GEO and the merged topic branch cg1223-geo. No creator checkout, other worktree or media history was cleaned.
