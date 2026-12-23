@@ -24,7 +24,11 @@ func seat(age: float, stage: Node3D, rig: Skeleton3D) -> void:
 		_arm = Limbs.Chain.new(rig, &"RightHand")
 	# Each solve starts from the just-sampled attack_sweep. Rotate the
 	# hooked tip to lead the wrist, preserving both links and the bind pose.
-	var to_eye := plane().affine_inverse() * stage.global_transform.affine_inverse() * rig.global_transform
+	var to_eye := (
+			plane().affine_inverse()
+			* stage.global_transform.affine_inverse()
+			* rig.global_transform
+	)
 	var hand: Transform3D = rig.get_bone_global_pose(_arm.end)
 	var tip: Vector3 = to_eye * (hand * TIP)
 	var target := tip
