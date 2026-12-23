@@ -1,0 +1,507 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/cinematics/mercer/coach/coach.gd" id="window"]
+[ext_resource type="Script" path="res://tests/cinematics/mercer/window/ribbon.gd" id="ribbon"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/window/finish.gdshader" id="finish"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/coach/rain.gdshader" id="pane"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/coach/optic.gdshader" id="lens"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Saloon.res" id="Saloon"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Bay.res" id="Bay"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Bench.res" id="Bench"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Satchel.res" id="Satchel"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Strap.res" id="Strap"]
+[ext_resource type="ArrayMesh" path="res://game/greyline/coach/Viaduct.res" id="Viaduct"]
+[ext_resource type="Texture2D" path="res://assets/v2_foundry/library/rock/roughness.jpg" id="pit"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_wet_mask.png" id="tide"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron"]
+
+
+[ext_resource type="PackedScene" path="res://game/induction/cg/march/Ward.tscn" id="Ward"]
+[ext_resource type="PackedScene" path="res://game/induction/cg/march/RifleHands.tscn" id="Hands"]
+[ext_resource type="PackedScene" path="res://assets/models/V2-BOLTER/V2-BOLTER.tscn" id="Weapon"]
+[ext_resource type="Script" path="res://tests/cinematics/mercer/coach/fracture.gd" id="Fracture"]
+[ext_resource type="Script" path="res://tests/cinematics/mercer/coach/crossing.gd" id="Motion"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ClinkerStacks.tres" id="Stacks"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/WorksRib.tres" id="Rib"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/coach/twill.gdshader" id="Weft"]
+
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/MailBed.tres" id="MailBed"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/MailTies.tres" id="MailTies"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/MailRails.tres" id="MailRails"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/LeafRail.tres" id="LeafRail"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/YardPortHead.tres" id="YardPortHead"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/YardPortLeaf.tres" id="YardPortLeaf"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/PointsPost.tres" id="Barrier"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/CoolingSaddles.tres" id="CoolingSaddles"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ClinkerRise.tres" id="ClinkerRise"]
+[ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/FreightBody.tres" id="FreightBody"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/coach/post.gdshader" id="Paint"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/coach/patina.gdshader" id="Freight"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="scale"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="pits"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="scratch"]
+[ext_resource type="PackedScene" path="res://game/greyline/air/Suspension.tscn" id="Volume"]
+[ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="Ash"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/coach/cinders.gdshader" id="Cinder"]
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/coach/soot.gdshader" id="Brick"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_ashlar_albedo.png" id="Masonry"]
+
+[ext_resource type="Shader" path="res://tests/cinematics/mercer/coach/panelling.gdshader" id="Deck"]
+
+[sub_resource type="ShaderMaterial" id="Steel"]
+shader = ExtResource("Paint")
+shader_parameter/surface_texture = ExtResource("iron")
+shader_parameter/knurl = ExtResource("pits")
+
+[sub_resource type="ShaderMaterial" id="Oxide"]
+shader = ExtResource("Freight")
+shader_parameter/surface_texture = ExtResource("iron")
+shader_parameter/scale_map = ExtResource("scale")
+shader_parameter/cut = ExtResource("pits")
+shader_parameter/rough = ExtResource("scratch")
+shader_parameter/enamel = Color(0.471, 0.119, 0.091, 1)
+
+[sub_resource type="ShaderMaterial" id="Oiled"]
+resource_local_to_scene = true
+shader = ExtResource("Deck")
+shader_parameter/surface_texture = ExtResource("iron")
+shader_parameter/pitting = ExtResource("pit")
+
+[sub_resource type="ShaderMaterial" id="Silhouette"]
+shader = ExtResource("Brick")
+shader_parameter/surface_texture = ExtResource("Masonry")
+shader_parameter/sunward = Vector3(0.0, -0.3, -0.83)
+shader_parameter/wake = 0.19
+
+[sub_resource type="ShaderMaterial" id="Steam"]
+resource_local_to_scene = true
+render_priority = -74
+shader = ExtResource("Cinder")
+shader_parameter/drift = ExtResource("Ash")
+shader_parameter/ash = Color(0.18,0.255,0.29,1)
+shader_parameter/spill = Color(0.37,0.339,0.31,1)
+shader_parameter/source = Vector3(6,0.5,-2.36)
+shader_parameter/radius = Vector3(2.1,1.55,1.48)
+shader_parameter/lean = Vector2(-0.37,0.08)
+shader_parameter/density = 0.014
+shader_parameter/strength = 0.23
+
+[sub_resource type="ShaderMaterial" id="Fray"]
+resource_local_to_scene = true
+shader = ExtResource("Weft")
+shader_parameter/surface_texture = ExtResource("iron")
+
+[sub_resource type="ProceduralSkyMaterial" id="Exterior"]
+sky_top_color = Color(0.035, 0.073, 0.099, 1)
+sky_horizon_color = Color(0.039, 0.055, 0.083, 1)
+ground_bottom_color = Color(0.025, 0.035, 0.043, 1)
+ground_horizon_color = Color(0.039, 0.055, 0.083, 1)
+sun_angle_max = 0.0
+
+[sub_resource type="Sky" id="Night"]
+sky_material = SubResource("Exterior")
+
+[sub_resource type="Environment" id="Interior"]
+background_mode = 2
+sky = SubResource("Night")
+ambient_light_source = 2
+ambient_light_color = Color(0.31, 0.44, 0.55, 1)
+ambient_light_energy = 0.44
+reflected_light_source = 2
+tonemap_mode = 2
+
+[sub_resource type="ShaderMaterial" id="Casting"]
+resource_local_to_scene = true
+shader = ExtResource("finish")
+shader_parameter/surface_texture = ExtResource("iron")
+shader_parameter/pitting = ExtResource("pit")
+
+[sub_resource type="ShaderMaterial" id="Padding"]
+resource_local_to_scene = true
+shader = ExtResource("finish")
+shader_parameter/surface_texture = ExtResource("iron")
+shader_parameter/pitting = ExtResource("pit")
+
+[sub_resource type="ShaderMaterial" id="Foundry"]
+resource_local_to_scene = true
+shader = ExtResource("finish")
+shader_parameter/surface_texture = ExtResource("iron")
+shader_parameter/pitting = ExtResource("pit")
+shader_parameter/yard = false
+
+[sub_resource type="ShaderMaterial" id="Film"]
+resource_local_to_scene = true
+render_priority = 4
+shader = ExtResource("pane")
+shader_parameter/surface_texture = ExtResource("tide")
+
+[sub_resource type="QuadMesh" id="Pane"]
+size = Vector2(4.8, 1.38)
+
+[sub_resource type="ShaderMaterial" id="Focus"]
+resource_local_to_scene = true
+render_priority = -100
+shader = ExtResource("lens")
+
+[sub_resource type="QuadMesh" id="Optic"]
+size = Vector2(2, 2)
+
+[sub_resource type="StandardMaterial3D" id="Clay"]
+albedo_color = Color(0.51, 0.51, 0.51, 1)
+roughness = 0.82
+cull_mode = 2
+
+[node name="Coach" type="Node3D"]
+script = ExtResource("window")
+proof = SubResource("Clay")
+
+[node name="Air" type="WorldEnvironment" parent="."]
+environment = SubResource("Interior")
+
+[node name="Camera" type="Camera3D" parent="."]
+position = Vector3(-1.76, 1.37, 1.69)
+rotation = Vector3(-0.109, 0.008, 0)
+keep_aspect = 0
+fov = 36.2437
+near = 0.05
+far = 75.0
+current = true
+
+[node name="Lens" type="MeshInstance3D" parent="Camera"]
+position = Vector3(0, 0, -0.25)
+layers = 128
+mesh = SubResource("Optic")
+material_override = SubResource("Focus")
+cast_shadow = 0
+
+[node name="Inspection" type="DirectionalLight3D" parent="Camera"]
+visible = false
+layers = 383
+rotation = Vector3(-0.26, 0.22, 0)
+light_energy = 0.66
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+layers = 383
+rotation = Vector3(-0.83, -0.61, 0)
+light_color = Color(0.59, 0.76, 0.84, 1)
+light_energy = 0.48
+light_cull_mask = 511
+shadow_enabled = true
+shadow_blur = 1.6
+shadow_bias = 0.031
+directional_shadow_mode = 0
+directional_shadow_max_distance = 7.0
+
+[node name="Lamp" type="OmniLight3D" parent="."]
+layers = 383
+position = Vector3(0.82, 1.31, 0.71)
+light_color = Color(1, 0.69, 0.38, 1)
+light_energy = 0.42
+light_cull_mask = 255
+omni_range = 1.82
+omni_attenuation = 1.41
+
+[node name="Bounce" type="OmniLight3D" parent="."]
+layers = 383
+position = Vector3(0.015, 0.59, 0.8)
+light_color = Color(1, 0.69, 0.44, 1)
+light_cull_mask = 24
+light_energy = 0.31
+omni_range = 0.79
+omni_attenuation = 1.29
+
+[node name="Skylight" type="OmniLight3D" parent="."]
+layers = 383
+position = Vector3(-0.59, 1.02, 0.36)
+light_color = Color(0.28, 0.59, 0.76, 1)
+light_energy = 0.28
+omni_range = 1.75
+
+[node name="Saloon" type="MeshInstance3D" parent="." groups=["scene_ground","scene_surface"]]
+mesh = ExtResource("Saloon")
+material_override = SubResource("Oiled")
+cast_shadow = 0
+
+[node name="Bay0" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(0, 0, 0)
+mesh = ExtResource("Bay")
+material_override = SubResource("Casting")
+
+[node name="Seat0" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(0, 0, 0)
+layers = 2
+mesh = ExtResource("Bench")
+material_override = SubResource("Padding")
+
+[node name="Bay1" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(-1.6, 0, 0)
+mesh = ExtResource("Bay")
+material_override = SubResource("Casting")
+
+[node name="Seat1" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(-1.6, 0, 0)
+layers = 1
+mesh = ExtResource("Bench")
+material_override = SubResource("Casting")
+
+[node name="Bay2" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(1.6, 0, 0)
+mesh = ExtResource("Bay")
+material_override = SubResource("Casting")
+
+[node name="Seat2" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(1.6, 0, 0)
+layers = 1
+mesh = ExtResource("Bench")
+material_override = SubResource("Casting")
+
+[node name="Bag" type="MeshInstance3D" parent="."]
+position = Vector3(0.29, 0.461435, 0.38)
+layers = 4
+mesh = ExtResource("Satchel")
+material_override = SubResource("Casting")
+
+[node name="Shoulder" type="MeshInstance3D" parent="Bag"]
+layers = 8
+mesh = ExtResource("Strap")
+material_override = SubResource("Casting")
+script = ExtResource("ribbon")
+
+[node name="Binding" type="MeshInstance3D" parent="."]
+layers = 16
+mesh = ExtResource("Strap")
+material_override = SubResource("Fray")
+script = ExtResource("Fracture")
+
+[node name="Pane" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(0, 1.58, 0.014)
+layers = 32
+mesh = SubResource("Pane")
+material_override = SubResource("Film")
+cast_shadow = 0
+
+[node name="Viaduct" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(-14.77, -0.866, 0)
+layers = 256
+mesh = ExtResource("Viaduct")
+material_override = SubResource("Foundry")
+cast_shadow = 0
+
+[node name="Plant" type="Node3D" parent="."]
+
+[node name="Stacks" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
+position = Vector3(-1.33,-1.7,-18)
+layers = 256
+mesh = ExtResource("Stacks")
+material_override = SubResource("Silhouette")
+cast_shadow = 0
+
+[node name="Gallery" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
+position = Vector3(-4.73,-0.98,-9.2)
+rotation = Vector3(0, 0.513, 0)
+layers = 256
+mesh = ExtResource("Rib")
+material_override = SubResource("Foundry")
+cast_shadow = 0
+
+[node name="Spill" type="OmniLight3D" parent="."]
+position = Vector3(-2.4, 1.64, 0.1)
+layers = 383
+light_color = Color(1, 0.632, 0.36, 1)
+light_energy = 0.218
+light_cull_mask = 95
+omni_range = 1.97
+omni_attenuation = 1.24
+
+[node name="Cold" type="OmniLight3D" parent="."]
+position = Vector3(-0.82, 2.17, -2.59)
+layers = 383
+light_color = Color(0.29, 0.57, 0.82, 1)
+light_energy = 0.94
+light_cull_mask = 320
+omni_range = 5.25
+omni_attenuation = 1.38
+
+[node name="Crossing" type="Node3D" parent="."]
+script = ExtResource("Motion")
+
+[node name="Ward" parent="Crossing" instance=ExtResource("Ward")]
+position = Vector3(-1.85, -0.896, -0.72)
+rotation = Vector3(0, -1.571, 0)
+
+[node name="SevenGun" parent="Crossing" instance=ExtResource("Weapon")]
+
+[node name="RifleHands" parent="Crossing/SevenGun" instance=ExtResource("Hands")]
+
+[node name="Mirror" type="SubViewport" parent="."]
+size = Vector2i(1280, 720)
+msaa_3d = 2
+render_target_update_mode = 0
+disable_3d = false
+
+[node name="Silver" type="Camera3D" parent="Mirror"]
+keep_aspect = 0
+near = 0.04
+far = 75.0
+cull_mask = 320
+current = true
+
+[node name="Dust" parent="." instance=ExtResource("Volume")]
+layers = 128
+material_override = SubResource("Steam")
+
+[node name="Yard" type="Node3D" parent="Plant"]
+position = Vector3(49.1774310,-0.896,-56.1224849)
+rotation = Vector3(0, -0.68, 0)
+
+[node name="Spawn" type="Marker3D" parent="Plant/Yard"]
+position = Vector3(-3.4,0,74)
+
+[node name="Yard30" type="Marker3D" parent="Plant/Yard"]
+position = Vector3(-2.8,0,68)
+
+[node name="CartAxis" type="Marker3D" parent="Plant/Yard"]
+position = Vector3(0,0.22,66)
+
+[node name="MailBed" type="MeshInstance3D" parent="Plant/Yard" groups=["scene_surface"]]
+position = Vector3(0,0,0)
+rotation = Vector3(0,0,0)
+layers = 256
+mesh = ExtResource("MailBed")
+material_override = SubResource("Casting")
+cast_shadow = 0
+
+[node name="MailRails" type="MeshInstance3D" parent="Plant/Yard" groups=["scene_surface"]]
+position = Vector3(0,0,0)
+rotation = Vector3(0,0,0)
+layers = 256
+mesh = ExtResource("MailRails")
+material_override = SubResource("Steel")
+cast_shadow = 0
+
+[node name="MailTies" type="MeshInstance3D" parent="Plant/Yard" groups=["scene_surface"]]
+position = Vector3(0,0,0)
+rotation = Vector3(0,0,0)
+layers = 256
+mesh = ExtResource("MailTies")
+material_override = SubResource("Casting")
+cast_shadow = 0
+
+[node name="Buckle" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
+position = Vector3(2.748,-0.872,-1.57)
+rotation = Vector3(0.136,-1.486,0.046)
+layers = 256
+mesh = ExtResource("LeafRail")
+material_override = SubResource("Steel")
+cast_shadow = 1
+
+
+[node name="Block" type="Node3D" parent="Plant"]
+position = Vector3(4.372, -0.896, -1.874)
+rotation = Vector3(0, 0.073, 0)
+
+[node name="Knee" type="MeshInstance3D" parent="Plant/Block" groups=["scene_surface"]]
+position = Vector3(0,0.594,0)
+rotation = Vector3(1.57079633, 0, 0)
+layers = 256
+mesh = ExtResource("Barrier")
+material_override = SubResource("Steel")
+cast_shadow = 1
+
+[node name="Cap" type="MeshInstance3D" parent="Plant/Block" groups=["scene_surface"]]
+position = Vector3(0,1.055,0)
+rotation = Vector3(1.57079633, 0, 0)
+layers = 256
+mesh = ExtResource("Barrier")
+material_override = SubResource("Steel")
+cast_shadow = 1
+
+[node name="End" type="MeshInstance3D" parent="Plant/Block" groups=["scene_surface"]]
+position = Vector3(0,-0.551,-1.526)
+rotation = Vector3(0, 0, 0)
+layers = 256
+mesh = ExtResource("Barrier")
+material_override = SubResource("Steel")
+cast_shadow = 1
+
+[node name="Centre" type="MeshInstance3D" parent="Plant/Block" groups=["scene_surface"]]
+position = Vector3(0,-0.551,0.048)
+rotation = Vector3(0, 0, 0)
+layers = 256
+mesh = ExtResource("Barrier")
+material_override = SubResource("Steel")
+cast_shadow = 1
+
+[node name="Coach" type="MeshInstance3D" parent="Plant/Block" groups=["scene_surface"]]
+position = Vector3(0,-0.551,1.526)
+rotation = Vector3(0, 0, 0)
+layers = 256
+mesh = ExtResource("Barrier")
+material_override = SubResource("Steel")
+cast_shadow = 1
+
+[node name="Arch" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
+position = Vector3(8.1,-0.897,-1.713)
+rotation = Vector3(0,-1.571,0)
+layers = 256
+mesh = ExtResource("YardPortHead")
+material_override = SubResource("Steel")
+cast_shadow = 0
+
+[node name="Seal" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
+position = Vector3(8.04,0.812,-1.713)
+rotation = Vector3(0,-1.571,0)
+layers = 256
+mesh = ExtResource("YardPortLeaf")
+material_override = SubResource("Steel")
+cast_shadow = 0
+
+[node name="Reservoir" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
+position = Vector3(0.16,-0.741,-6.1)
+rotation = Vector3(0,0.144,0)
+layers = 256
+mesh = ExtResource("CoolingSaddles")
+material_override = SubResource("Steel")
+cast_shadow = 0
+
+[node name="Tanks" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
+position = Vector3(-3.68,-0.742,-7.71)
+rotation = Vector3(0,0.523,0)
+layers = 256
+mesh = ExtResource("CoolingSaddles")
+material_override = SubResource("Steel")
+cast_shadow = 0
+
+[node name="Columns" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
+position = Vector3(12.45,-1,-53)
+rotation = Vector3(0,0.177,0)
+layers = 256
+mesh = ExtResource("ClinkerRise")
+material_override = SubResource("Silhouette")
+cast_shadow = 0
+
+[node name="Freight" type="MeshInstance3D" parent="Plant" groups=["scene_surface"]]
+position = Vector3(9.41,0.415,-7.95)
+rotation = Vector3(0,0.877,0)
+layers = 256
+mesh = ExtResource("FreightBody")
+material_override = SubResource("Oxide")
+cast_shadow = 0
+
+[node name="Sweeper" type="OmniLight3D" parent="Plant"]
+position = Vector3(4.88, 2.21, -3.94)
+layers = 511
+light_color = Color(0.42, 0.68, 0.91, 1)
+light_energy = 1.92
+light_cull_mask = 256
+omni_range = 7.6
+omni_attenuation = 1.39
+
+[node name="Smoulder" type="OmniLight3D" parent="Plant"]
+position = Vector3(6.16, 0.22, -2.34)
+layers = 511
+light_color = Color(0.82, 0.27, 0.14, 1)
+light_energy = 0.86
+light_cull_mask = 256
+omni_range = 3.46
+omni_attenuation = 1.38
