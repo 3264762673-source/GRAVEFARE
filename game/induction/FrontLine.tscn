@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://game/induction/front_line.gd" id="1_track"]
 [ext_resource type="PackedScene" path="res://game/induction/cg/march/Ward.tscn" id="ward"]
+[ext_resource type="PackedScene" path="res://game/induction/cg/march/RifleHands.tscn" id="hands"]
 [ext_resource type="PackedScene" path="res://game/induction/cg/KnockStudy.tscn" id="knock"]
 [ext_resource type="PackedScene" path="res://assets/models/V2-MARINE/V2-MARINE.tscn" id="2_finn"]
 [ext_resource type="PackedScene" path="res://assets/models/V2-BRUTE/V2-BRUTE.tscn" id="3_lead"]
@@ -197,6 +198,8 @@ bus = &"SFX"
 [node name="Hunter" parent="." instance=ExtResource("4_pack")]
 
 [node name="SevenGun" parent="." instance=ExtResource("5_weapon")]
+
+[node name="RifleHands" parent="SevenGun" instance=ExtResource("hands")]
 
 [node name="Spark" type="MeshInstance3D" parent="SevenGun"]
 position = Vector3(0, 0.11, -0.58)

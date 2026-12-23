@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://game/induction/cg/march/running_standard.gd" id="run"]
+
 [ext_resource type="PackedScene" path="res://assets/models/V2-MARINE/V2-MARINE.tscn" id="2_marine"]
 [ext_resource type="Shader" path="res://game/induction/regalia.gdshader" id="12_regalia"]
 [ext_resource type="Mesh" path="res://assets/models/FieldRegalia/Lantern.obj" id="13_lantern"]
@@ -39,6 +41,7 @@ material_override = SubResource("Livery")
 bone_name = "Spine01"
 
 [node name="Pennant" parent="Model/Armature/Skeleton3D/Plate" instance=ExtResource("16_pennant")]
+script = ExtResource("run")
 transform = Transform3D(77.2699051, -0.4588164, 0.4755031, 0.4755030, 77.2220535, -2.7577753, -0.4588166, 2.7605915, 77.2220459, -0.53429278, 22.93525019, -43.93415244)
 
 [node name="Belltower" type="MeshInstance3D" parent="Model/Armature/Skeleton3D/Plate"]

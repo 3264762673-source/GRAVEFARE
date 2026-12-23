@@ -82,23 +82,44 @@ func helmet_travel(t: float, strength: float) -> Vector3:
 
 
 func crane(t: float) -> Transform3D:
-	var u := t / 3.12
-	var eye := Vector3(11.0-12.8*u,7.8-3.45*u,-26.5+10.4*u)
-	var aim := Vector3(0.0,1.49,-2.3)
-	if t >= 3.12:
-		u = (t-3.12)/(HELMET-3.12)
-		var close := smoothstep(.18,1.,u)
-		eye = route(t-.10)+Vector3(-1.66+.84*close,1.51+.52*close,3.55-2.53*close)
-		eye.y += .028*sin(stride(t)*2.)
-		aim = route(t)+Vector3(-.08-.28*close,1.05+.39*close,-1.27)
-	return Transform3D(Basis.looking_at(aim-eye,Vector3.UP),eye)
+	var at := route(t)
+	var step := stride(t)
+	if t < 3.12:
+		# Cross the surf above the defenders, braking at the armour. The
+		# approaching shoulder masks the reversal on the original cut.
+		var u := t/3.12
+		var travel := u+u*u*(1.-u)
+		var eye := Vector3(11.,7.8,-26.5).lerp(at+Vector3(.73,1.916,-.765),travel)
+		eye.y += 1.43*sin(PI*u)*u
+		var subject := at+Vector3(.59,1.895,.04)
+		var aim := Vector3(0.,1.49,-2.3).lerp(subject,smoothstep(.08,.82,u))
+		return Transform3D(Basis.looking_at(aim-eye,Vector3.UP),eye)
+
+	# Ease out to read a complete step, skirt the pack on the open side
+	# and finish next to the visor, clear of both the brow and the muzzle.
+	var u := (t-3.12)/(HELMET-3.12)
+	var wide := (1.-pow(1.-clampf(u/.452,0.,1.),1.43))*(1.-smoothstep(.355,.876,u))
+	var crossing := smoothstep(.48,.895,u)
+	var visor := smoothstep(.812,.992,u)
+	var settle := smoothstep(.922,.992,u)
+	var eye := Vector3(-.795,1.891,.516).lerp(Vector3(-.692,1.663,-.635),crossing)
+	eye += wide*Vector3(-1.17,-.746,1.38)
+	eye.y -= .022*sin(2.*step)
+	eye.x = lerpf(eye.x,-.13880,visor)
+	eye.y = lerpf(eye.y,1.46431,settle)
+	eye.z = lerpf(eye.z,-.61458,settle)
+	var aim := Vector3(.38,-.026,-1.).lerp(Vector3(.485,-.091,-1.),wide)
+	aim = aim.lerp(Vector3(.486,-.25,-1.),crossing)
+	aim = aim.lerp(Vector3(-.33548,-.15941,-1.),visor)
+	aim.y -= .108*smoothstep(.73,.913,u)*(1.-smoothstep(.913,.992,u))
+	return Transform3D(Basis.looking_at(aim,Vector3.UP),at+eye)
 
 
 # Sample the marine's own skeleton, then lock each planted ankle to a beach
 # coordinate. The airborne boot folds behind before passing the planted one.
-func _run_pose(t: float, target: Vector3, kick: float) -> float:
+func _run_pose(t: float, target: Vector3, kick: float) -> void:
 	_stance.seek(fposmod(t*.71,_stance.current_animation_length),true)
-	$Ward/Model/Armature/Skeleton3D/Plate/Pennant.seek(t)
+	$Ward/Model/Armature/Skeleton3D/Plate/Pennant.run(t,stride(t))
 	var origin := route(t)
 	var heading := (route(t+.04)-route(t-.04)).normalized()
 	var phase := stride(t)
@@ -108,8 +129,10 @@ func _run_pose(t: float, target: Vector3, kick: float) -> float:
 	_ward.rotation = Vector3(0.,yaw,0.)
 	var hips := _rig.find_bone(&"Hips")
 	var to_rig := _rig.global_transform.affine_inverse()*global_transform
-	var dip := .067*sin(2.*phase)+.11*sin(PI*smoothstep(3.35,4.38,t))
-	var center := origin+_ward.basis*Vector3(.048*cos(phase),1.11-dip,.025)
+	var warning := smoothstep(1.02,1.33,t)*(1.-smoothstep(1.68,2.01,t))
+	var shoulder := smoothstep(1.28,1.63,t)*(1.-smoothstep(1.84,2.26,t))
+	var dip := .050*sin(2.*phase)+.11*sin(PI*smoothstep(3.35,4.38,t))+.043*shoulder
+	var center := origin+_ward.basis*Vector3(.054*cos(phase-.82),1.11-dip,.025)
 	var correction := to_rig*center-_rig.get_bone_global_pose(hips).origin
 	_rig.set_bone_pose_position(hips,_rig.get_bone_pose_position(hips)+correction)
 	_rig.set_bone_pose_rotation(hips,(_rig.get_bone_rest(hips).basis.get_rotation_quaternion()*Quaternion(Vector3.UP,.12*cos(phase))).normalized())
@@ -123,18 +146,30 @@ func _run_pose(t: float, target: Vector3, kick: float) -> float:
 		var across := axis.cross(Vector3.UP)
 		var sole := route(reach)+across*(.17 if side==0 else -.17)
 		var lift := sin(PI*swing)
-		sole += Vector3.UP*(.241+.32*lift)-axis*.17*lift
+		# The dry end of SouthSurf is 28 mm below the plane. The two boots
+		# have distinct bind-space ankle heights. Keep toes in that pose.
+		sole += Vector3.UP*((.2146 if side==0 else .2094)+.296*lift)-axis*.17*lift
 		var bend := to_rig.basis*(axis+across*(.09 if side==0 else -.09))
 		leg.solve(_rig,to_rig*sole,bend.normalized()*100.,1.)
 		var ankle: int = leg.end
 		var foot := _rig.get_bone_global_rest(ankle).basis.orthonormalized()
 		var parent := _rig.get_bone_global_pose(leg.hinge).basis.orthonormalized()
-		var pitch := -.76*lift*(1.-swing)
-		_rig.set_bone_pose_rotation(ankle,(parent.inverse()*Basis(Vector3.RIGHT,pitch)*foot).get_rotation_quaternion())
-	var twist := wrapf(aim-yaw,-PI,PI)
-	_turn_bone(_rig,&"Spine",Vector3(.19-.07*kick,twist*.63,.074*sin(phase)))
-	_turn_bone(_rig,&"Head",Vector3(-.13,twist*.32,0.))
-	return dip
+		var pitch := -.69*lift*(1.-swing)
+		var align := atan2(-axis.x,-axis.z)-yaw
+		foot = Basis(Vector3.UP,align)*Basis(Vector3.RIGHT,pitch)*foot
+		_rig.set_bone_pose_rotation(ankle,(parent.inverse()*foot).get_rotation_quaternion())
+		_rig.reset_bone_pose(_rig.find_bone(&"RightToeBase" if side==0 else &"LeftToeBase"))
+
+	# Lead the right shoulder with the left. Align the actual clavicle line
+	# from this clip sample before applying lag to the loaded upper spine.
+	var across: Vector3 = _rig.get_bone_global_pose(_hands[1].top).origin-_rig.get_bone_global_pose(_hands[2].top).origin
+	across = to_rig.basis.inverse()*across
+	var twist := wrapf(aim-atan2(-across.z,across.x)-.63,-PI,PI)
+	var lag := .061*cos(phase-.66)
+	_turn_bone(_rig,&"Spine01",Vector3(.07,.57*twist+lag,.048*sin(phase-.55)))
+	_turn_bone(_rig,&"Spine",Vector3(.083-.057*kick,.43*twist-.65*lag,.039*sin(phase)-.096*shoulder))
+	_turn_bone(_rig,&"LeftShoulder",Vector3(.022,-.482,0.))
+	_turn_bone(_rig,&"Head",Vector3(-.413,.52+.54*warning,-.035*warning))
 
 
 # One shared finish per species. Keep the imported rig and gameplay skins untouched.
@@ -182,6 +217,7 @@ func _ready() -> void:
 	_build_wings()
 	_stance.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_stance.play(&"stance")
+	$SevenGun/RifleHands.fit(_rig)
 	_hands = [_rig, Limbs.Chain.new(_rig,&"RightHand"), Limbs.Chain.new(_rig,&"LeftHand"),
 		Limbs.Chain.new(_rig,&"RightFoot"), Limbs.Chain.new(_rig,&"LeftFoot")]
 	_smoke.shader = preload("res://game/induction/surf_blast.gdshader")
@@ -524,15 +560,9 @@ func _weapon(t: float, camera: Transform3D, age: float, target: Vector3, punch: 
 	gun.transform = Transform3D(aim.rotated(camera.basis.x,punch*0.055),at)
 	_ward.visible = t < HELMET
 	if _ward.visible:
-		var depth := _run_pose(t,target,punch)
-		var face := Basis.looking_at((target-_ward.position)*Vector3(1,0,1),Vector3.UP)
-		at = _ward.position+face*Vector3(-.12+.042*cos(stride(t)),1.43-depth,-.79+.08*punch)
-		aim = Basis.looking_at(target-at,Vector3.UP).rotated(_ward.basis.x,punch*0.063)
-		gun.transform = Transform3D(aim.scaled(Vector3.ONE*1.32),at)
-		_fit_stock(gun,_hands)
-		for arm in 2:
-			var grip: Node3D = gun.get_node("Grip" if arm == 0 else "Support")
-			_hands[arm+1].solve(_rig,_rig.to_local(grip.global_position),Vector3(-32 if arm == 0 else 32,-29,-9),0.93)
+		_run_pose(t,target,punch)
+		$SevenGun/RifleHands.aim(gun,_rig,_hands,to_global(target),punch)
+	$SevenGun/RifleHands.perform(t,age,_ward.visible)
 	var mouth := to_local($SevenGun/Muzzle.global_position)
 	var hot := 1.0-smoothstep(0.014,0.079,age)
 	$Firelight.position = mouth
