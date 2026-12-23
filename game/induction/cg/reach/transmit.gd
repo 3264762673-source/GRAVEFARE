@@ -17,7 +17,7 @@ var stroke: float = 0.0
 
 
 func press(amount: float) -> void:
-	if is_equal_approx(stroke, amount):
+	if stroke == amount:
 		return
 	stroke = clampf(amount, 0.0, 1.0)
 	shoe.position.y = REST - stroke * TRAVEL

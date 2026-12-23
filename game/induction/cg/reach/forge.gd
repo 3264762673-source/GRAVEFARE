@@ -1,6 +1,6 @@
 extends SceneTree
 ## Offline die for Transmit.tscn. Call through an editor check, then copy
-## the three measured .res files from CHECK_OUT. All profiles are in mm.
+## the four measured .res files from CHECK_OUT. All profiles are in mm.
 ## A positive section is traversed clockwise from outside the casting.
 
 const DIE := 0
@@ -33,6 +33,8 @@ func _run() -> void:
 	_emit("Plunger")
 	_ribbon()
 	_emit("Webbing")
+	_keeper()
+	_emit("Keeper")
 	var file: FileAccess = FileAccess.open(
 			OS.get_environment("CHECK_OUT").path_join("result.json"),
 			FileAccess.WRITE
@@ -159,6 +161,38 @@ func _button() -> void:
 			BRASS
 	)
 	_solid([Vector4(46.5, 30, 8, -0.8), Vector4(45, 28.5, 7, 0)], CERAMIC)
+
+
+func _keeper() -> void:
+	# The shoulder web folds over the rearmost bar. Both rings retain
+	# the 29 x 4 web through a real 32 x 5 channel.
+	_origin = Transform3D(Basis(Vector3.BACK, -PI * 0.5), Vector3.ZERO)
+	_loop(
+			[
+				Vector4(10, 37, 3, 10),
+				Vector4(12, 39, 3.5, 11.3),
+				Vector4(12, 39, 3.5, 19.6),
+				Vector4(10.4, 37, 3, 20.8),
+				Vector4(6.5, 33, 2, 20.8),
+				Vector4(5, 32, 1.7, 19.9),
+				Vector4(5, 32, 1.7, 11.1),
+				Vector4(6.5, 33, 2, 10),
+			],
+			BRASS
+	)
+	_loop(
+			[
+				Vector4(10.5, 37, 3.5, 22.7),
+				Vector4(13, 41, 4.1, 24.4),
+				Vector4(13, 41, 4.1, 36.4),
+				Vector4(10, 37, 3, 37.6),
+				Vector4(6.6, 33.2, 2, 37.6),
+				Vector4(5, 32, 1.7, 36.5),
+				Vector4(5, 32, 1.7, 23.7),
+				Vector4(6.6, 33.2, 2.0, 22.7),
+			],
+			STEEL
+	)
 
 
 func _ribbon() -> void:

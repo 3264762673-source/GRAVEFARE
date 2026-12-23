@@ -4,6 +4,7 @@
 [ext_resource type="ArrayMesh" path="res://game/induction/cg/reach/Casing.res" id="housing"]
 [ext_resource type="ArrayMesh" path="res://game/induction/cg/reach/Plunger.res" id="plunger"]
 [ext_resource type="ArrayMesh" path="res://game/induction/cg/reach/Webbing.res" id="tape"]
+[ext_resource type="ArrayMesh" path="res://game/induction/cg/reach/Keeper.res" id="keeper"]
 [ext_resource type="Shader" path="res://game/induction/cg/reach/fitting.gdshader" id="casting"]
 [ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="scuff"]
 [ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_wet_mask.png" id="veil"]
@@ -20,6 +21,10 @@ shader = ExtResource("casting")
 shader_parameter/iron = ExtResource("scuff")
 shader_parameter/salt = ExtResource("veil")
 shader_parameter/ribbon = true
+shader_parameter/shoulder = true
+shader_parameter/bend = Vector3(0.054, 0, 0)
+shader_parameter/turn = Vector3(0.065, 0, 0)
+shader_parameter/socket = Vector3(0.078, 0, 0)
 
 [sub_resource type="ShaderMaterial" id="Rifle"]
 resource_local_to_scene = true
@@ -55,6 +60,12 @@ gizmo_extents = 0.004
 position = Vector3(-0.0555, 0.0064, 0)
 rotation_degrees = Vector3(0, 180, 0)
 gizmo_extents = 0.004
+
+[node name="Keeper" type="MeshInstance3D" parent="ChestGuide"]
+mesh = ExtResource("keeper")
+material_override = SubResource("Body")
+layers = 131072
+cast_shadow = 0
 
 [node name="Web" type="MeshInstance3D" parent="ChestGuide"]
 mesh = ExtResource("tape")
