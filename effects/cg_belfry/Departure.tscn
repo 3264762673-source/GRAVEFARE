@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/cg_belfry/departure.gd" id="driver"]
+[ext_resource type="ArrayMesh" path="res://game/induction/yard/Lamp.res" id="lantern"]
+[ext_resource type="ArrayMesh" path="res://game/induction/yard/Runoff.res" id="puddle"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="grain"]
+[ext_resource type="Shader" path="res://effects/cg_belfry/lantern.gdshader" id="glass"]
+[ext_resource type="Shader" path="res://effects/cg_belfry/wash.gdshader" id="wet"]
+[ext_resource type="AudioStream" path="res://effects/cg_belfry/first_strike.wav" id="toll"]
+
+[sub_resource type="ShaderMaterial" id="Signal"]
+resource_local_to_scene = true
+shader = ExtResource("glass")
+shader_parameter/wear = ExtResource("grain")
+shader_parameter/clearance = false
+
+[sub_resource type="ShaderMaterial" id="Reflection"]
+resource_local_to_scene = true
+shader = ExtResource("wet")
+shader_parameter/wear = ExtResource("grain")
+shader_parameter/clearance = false
+shader_parameter/passage = Vector2(0, 0)
+
+[node name="Departure" type="Node3D"]
+process_mode = 1
+script = ExtResource("driver")
+strike = ExtResource("toll")
+
+[node name="Signal" type="MeshInstance3D" parent="."]
+position = Vector3(31.8, 1.6, 27.2)
+rotation = Vector3(0, 0.24, 0)
+mesh = ExtResource("lantern")
+material_override = SubResource("Signal")
+cast_shadow = 0
+gi_mode = 0
+custom_aabb = AABB(-0.28, 0, -0.28, 0.56, 2.18, 0.56)
+visibility_range_end = 32.0
+
+[node name="Wash" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(30.4, -0.027, 25.35)
+scale = Vector3(0.632, 1, 1.58)
+mesh = ExtResource("puddle")
+material_override = SubResource("Reflection")
+cast_shadow = 0
+gi_mode = 0
+visibility_range_end = 22.0

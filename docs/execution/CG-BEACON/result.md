@@ -1,0 +1,9 @@
+# CG-BEACON • Belfry departure • B04–B08
+
+Base 9ed16847, Godot 4.7.2, gl_compatibility. Implementation and effects methods on the work card. The later B07 instruction permits one local clapper strike on the original casting and one anti-click derivative of the specified first-party WAV. Character-only animation tooling is inapplicable to rigid mesh articulation. No external assets, new lights, changes to rules, checkpoints, pacing, control, or the underlying mission and bell scripts.
+
+## Approach and recovery
+
+- The bridge pilot at B04 saw the winch's used lamp and no railway signal. At B07 the mission entered bell with the relay at 1 and the bell swinging. The old Toll source was null. These are separate controls. Keep the original switch feedback. The new indicator is a two-aspect window in the existing yard lamp on AbutmentSouth_318 at (31.8,1.60,27.2). It faces both banks and the west gallery. Upper red precedes clearance. Lower green remains after clearance. A small rippled reflection runs out across the horizontal raised tread, without any train mesh or extra light. The embedded vertex coating and the project's mipmapped v2_iron_roughness texture are read by local shader materials. Stable emissive glass remains available on low quality. Only transient glints depend on quality and flash settings.
+- The only driver is a phase change after the existing mission rings the bell. No external clock decides the release. Only a fresh swing initiates an impulse. Returning visibility and checkpoints recover steady state. The effect does not start the train, change an objective, or move the view.
+- Local art and technical scratch belongs to tmp/cg-beacon-v001. Engine checks use cg-beacon-v001 and private profiles. No stage publishes an independent movie. The integrated review stays with the lead. An AST preview on the isolated worktree was refused because the host is bound to the main root. All edits remain inside this worktree.

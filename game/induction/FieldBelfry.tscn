@@ -54,6 +54,7 @@
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/HoistLens.tres" id="HoistLens"]
 [ext_resource type="Material" path="res://assets/client/greyline/fittings/HoistAlloy.tres" id="HoistAlloy"]
 [ext_resource type="PackedScene" path="res://game/greyline/nave/BelfryIron.tscn" id="belfry_iron"]
+[ext_resource type="PackedScene" path="res://effects/cg_belfry/Departure.tscn" id="cg_belfry"]
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/BellBrake.tres" id="brake"]
 [ext_resource type="ShaderMaterial" path="res://assets/client/greyline/fittings/BellEnamel.tres" id="enamel"]
 [ext_resource type="ShaderMaterial" path="res://assets/client/greyline/fittings/Livery.tres" id="span_Livery"]
@@ -766,7 +767,10 @@ position = Vector3(0, -4.01, 1.2)
 
 [node name="Toll" parent="Belfry/Bell" index="2"]
 stream = null
-volume_db = -5.0
+process_mode = 1
+position = Vector3(0, -2.99, 0)
+volume_db = -11.5
+unit_size = 7.2
 
 [node name="LoadStager" parent="." index="13"]
 process_mode = 3
@@ -865,6 +869,8 @@ material_override = SubResource("Air")
 [node name="GlassHall" parent="." instance=ExtResource("15_glass")]
 
 [node name="BelfryIron" parent="." instance=ExtResource("belfry_iron")]
+
+[node name="Departure" parent="." instance=ExtResource("cg_belfry")]
 
 [node name="Forecourt" type="Node3D" parent="."]
 
