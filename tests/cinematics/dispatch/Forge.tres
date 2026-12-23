@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="grain"]
+[resource]
+albedo_texture = ExtResource("grain")
+roughness = 0.56
+metallic = 0.42
