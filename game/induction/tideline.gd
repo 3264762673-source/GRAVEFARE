@@ -1,23 +1,10 @@
 extends Node3D
 ## The tideline is evaluated in film time so pause and backward seek agree.
-const TIDE = preload("res://game/induction/south_surf.gdshader")
-var _tide := ShaderMaterial.new()
 var _shadows: Array[MeshInstance3D] = []
+@onready var _tide: ShaderMaterial = $Tideline.material_override as ShaderMaterial
 
 
 func _ready() -> void:
-	var plane := PlaneMesh.new()
-	plane.size = Vector2(320, 184)
-	plane.subdivide_depth = 368
-	plane.subdivide_width = 234
-	_tide.shader = TIDE
-	_tide.set_shader_parameter(&"dune",preload("res://assets/v2_bastion/library/sand/color.jpg"))
-	_tide.set_shader_parameter(&"dune_n",preload("res://assets/v2_bastion/library/sand/normal.jpg"))
-	_tide.set_shader_parameter(&"dune_r",preload("res://assets/v2_bastion/library/sand/roughness.jpg"))
-	_tide.set_shader_parameter(&"chop",preload("res://game/induction/ocean-normal.png"))
-	_tide.set_shader_parameter(&"shingle",preload("res://assets/v2_reliquary/library/riverbed/pebble-color.jpg"))
-	_tide.set_shader_parameter(&"shingle_n",preload("res://assets/v2_reliquary/library/riverbed/pebble-normal.jpg"))
-	_mesh(plane, _tide, Vector3(0,0,-9))
 	var steel := StandardMaterial3D.new()
 	steel.albedo_color = Color("473e37")
 	steel.metallic = 0.04

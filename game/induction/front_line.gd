@@ -731,11 +731,14 @@ var _wing_fire: Array[MeshInstance3D] = []
 var _wing_trace: Array[MeshInstance3D] = []
 var _fog: Array[ShaderMaterial] = []
 var _spray := MultiMesh.new()
+var _wake: MultiMeshInstance3D
 var _foam := ShaderMaterial.new()
 
 
 func _build_wings() -> void:
-	var wake := MultiMeshInstance3D.new()
+	_wake = MultiMeshInstance3D.new()
+	_wake.name = "BowWaves"
+	_wake.visible = false
 	var mesh := QuadMesh.new()
 	mesh.subdivide_width = 31
 	mesh.subdivide_depth = 2
@@ -744,10 +747,10 @@ func _build_wings() -> void:
 	_spray.transform_format = MultiMesh.TRANSFORM_3D
 	_spray.mesh = mesh
 	_spray.instance_count = 70
-	wake.multimesh = _spray
-	wake.custom_aabb = AABB(Vector3(-33,-2,-40),Vector3(66,5,40))
-	wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(wake)
+	_wake.multimesh = _spray
+	_wake.custom_aabb = AABB(Vector3(-33,-2,-40),Vector3(66,5,40))
+	_wake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_wake)
 	for i in 14:
 		var guard: Node3D = Marine.instantiate()
 		var gun: Node3D = Bolter.instantiate()
@@ -771,6 +774,8 @@ func _build_wings() -> void:
 			Limbs.Chain.new(rig,&"RightFoot"),Limbs.Chain.new(rig,&"LeftFoot")])
 	for i in 5:
 		var bank := MeshInstance3D.new()
+		bank.name = "SaltMist%d" % (i + 1)
+		bank.add_to_group(&"scene_surface_exempt")
 		var mat := ShaderMaterial.new()
 		mat.shader = preload("res://game/induction/salt_mist.gdshader")
 		mat.set_shader_parameter(&"drift",i*4.8)
@@ -799,6 +804,7 @@ func _wings(t: float) -> void:
 			_spray.set_instance_transform(count,Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*size),pos))
 			count += 1
 	_spray.visible_instance_count = count
+	_wake.visible = count > 0
 	for mat in _fog:
 		mat.set_shader_parameter(&"clock",t)
 	if t >= WAKE and _wings_settled:

@@ -1,5 +1,6 @@
 shader_type spatial;
 render_mode unshaded, fog_disabled;
+uniform sampler2D surface_texture : source_color,filter_linear_mipmap,repeat_enable;
 varying vec3 pos;
 varying vec3 face;
 varying float dist;
@@ -25,6 +26,9 @@ void fragment(){
 	float on=step(.55+zone*.24,seed);
 	float fog=smoothstep(24.,145.,dist);
 	vec3 base=mix(vec3(.028,.046,.088),vec3(.075,.126,.18),abs(face.x)+.2*step(.91,f.x));
+	vec2 masonry = abs(face.y) > .5 ? pos.xz : vec2(x,pos.y);
+	float course = dot(texture(surface_texture,masonry*.285).rgb,vec3(.25,.6,.15));
+	base *= .48 + .52 * clamp(course/(OUTPUT_IS_SRGB ? .387 : .124), .37, 1.82);
 	vec3 windows=mix(vec3(1.,.56,.18),vec3(.36,.74,.95),step(.71,zone))*(.23+.62*seed);
 	vec3 col=base+glass*(.034+on*windows*(1.-.53*fog));
 	col=mix(col,vec3(.165,.245,.354),fog*.78);

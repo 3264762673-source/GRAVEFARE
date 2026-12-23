@@ -3,7 +3,8 @@ extends Node3D
 ## campaign only Orders and RailDrama may direct the scene or set the camera.
 
 @export var view: PackedScene
-@export var contact_time: float = 53.680
+# Frame 1610 is centred 3.333 ms after contact at 53.680 s.
+@export var contact_time: float = 1610.5 / 30.0
 
 
 func _ready() -> void:

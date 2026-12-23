@@ -5,8 +5,8 @@
 [node name="Night" type="WorldEnvironment" parent="."]
 
 [node name="Visor" type="Camera3D" parent="."]
-position = Vector3(0, 0.59892525, 1.1)
-rotation = Vector3(-0.41307476, 0.04, 0.09)
+position = Vector3(0, 0.59890286, 1.1)
+rotation = Vector3(-0.41321826, 0.04, 0.09)
 cull_mask = 1048573
 current = true
 fov = 66.0

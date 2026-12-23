@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
 uniform float clock = 0.0;
 uniform float flash = 0.0;
-uniform sampler2D dune : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D surface_texture : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D dune_n : hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
 uniform sampler2D dune_r : filter_linear_mipmap,repeat_enable;
 uniform sampler2D chop : hint_normal,filter_linear_mipmap,repeat_enable;
@@ -46,7 +46,7 @@ void fragment(){
 	float ocean=smoothstep(-.09,.18,wash+fringe*.21);
 	float pool=smoothstep(.54,.78,drift*.59+grain*.41+.19*smoothstep(-10.,-2.,wash));
 	float wet=max(smoothstep(-4.7,-.08,wash),pool*.9);
-	vec3 grains=texture(dune,beach_uv).rgb;
+	vec3 grains=texture(surface_texture,beach_uv).rgb;
 	float dry_rough=texture(dune_r,beach_uv).r;
 	vec2 grit=texture(dune_n,beach_uv).rg*2.-1.;
 	vec2 rock_uv=g*.48+vec2(.047*drift);
