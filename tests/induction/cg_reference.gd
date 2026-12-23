@@ -2,7 +2,8 @@ extends SceneTree
 ## CG-GEO. Survey original sets in their own coordinate systems. Detached
 ## missions never enter the tree, receive input or write a save.
 ## engine-cli check run --project ... --script .../tests/induction/cg_reference.gd
-## --label cg-geo-v001 --headless
+## --label cg-geo-v001 --fps 30 --resolution 1280x720 -- width=2560
+## Use --headless in place of the display flags for coordinates alone.
 
 const CheckUtil = preload("res://tests/doom/check_util.gd")
 const SETS: Dictionary[String, String] = {
@@ -31,6 +32,7 @@ var lens: Camera3D
 var podium: Node3D
 var panel: Image
 var frames: Array[Dictionary] = []
+var extras: Array[Dictionary] = []
 
 
 func _initialize() -> void:
@@ -372,6 +374,8 @@ func _plates() -> void:
 	u.check(frames.size() == 16, "All 16 original reference views")
 	u.check(panel.save_png(u.out_dir.path_join("overview.png")) == OK, "Overview")
 	u.data["frames"] = frames
+	u.check(extras.size() == 2, "Two supplementary gun angles")
+	u.data["extra_views"] = extras
 	gate.free()
 	await process_frame
 
@@ -429,7 +433,14 @@ func _chart(d: float, h: float, ruler: float) -> Node3D:
 	return chart
 
 
-func _shoot(id: String, centre: Vector3, side: Vector3, height: float, ruler: float) -> void:
+func _shoot(
+		id: String,
+		centre: Vector3,
+		side: Vector3,
+		height: float,
+		ruler: float,
+		supplementary: bool = false
+) -> void:
 	var d := height * ASPECT / SCALE
 	lens.global_position = centre + side.normalized() * d
 	lens.look_at(centre)
@@ -450,7 +461,8 @@ func _shoot(id: String, centre: Vector3, side: Vector3, height: float, ruler: fl
 	var path := u.out_dir.path_join(id + ".png")
 	u.check(image.get_size() == gate.size and image.save_png(path) == OK, id + " full plate")
 	var slot := frames.size()
-	frames.append(
+	var catalog := extras if supplementary else frames
+	catalog.append(
 			{
 				"name": id,
 				"eye": _v(lens.global_position),
@@ -461,6 +473,9 @@ func _shoot(id: String, centre: Vector3, side: Vector3, height: float, ruler: fl
 				"sha256": FileAccess.get_sha256(path),
 			}
 	)
+	if supplementary:
+		chart.free()
+		return
 	image.convert(Image.FORMAT_RGB8)
 	image.resize(TILE.x, TILE.y, Image.INTERPOLATE_LANCZOS)
 	panel.blit_rect(
@@ -513,6 +528,30 @@ func _bank() -> void:
 							gun.global_basis * Vector3(-1, -0.28, -0.40),
 							1.18,
 							0.5
+					)
+			)
+			# Keep the underside of the actual two-handed pose and its isolated
+			# weapon separate from the main sixteen-frame review panel.
+			var midpoint := grip.global_position.lerp(support.global_position, 0.42)
+			(
+					await _shoot(
+							"SevenGun_below",
+							midpoint,
+							gun.global_basis * Vector3(0.62, -1.52, -1.0),
+							1.19,
+							0.5,
+							true
+					)
+			)
+			_only(shore, [prop])
+			(
+					await _shoot(
+							"SevenGun_only",
+							midpoint,
+							gun.global_basis * Vector3(1.0, 0.095, -0.07),
+							0.90,
+							0.5,
+							true
 					)
 			)
 	shore.call(&"sample", 53.680, false, Transform3D.IDENTITY)
