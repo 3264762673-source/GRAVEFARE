@@ -4,7 +4,10 @@
 [ext_resource type="PackedScene" path="res://game/seven/harness/HandRig.tscn" id="glove"]
 [ext_resource type="ArrayMesh" path="res://assets/models/FieldGauntlet/bracer.obj" id="sleeve"]
 [ext_resource type="Shader" path="res://game/seven/alloy/armour.gdshader" id="armour"]
-[ext_resource type="Shader" path="res://game/induction/contact_patch.gdshader" id="shade"]
+[ext_resource type="Shader" path="res://game/induction/cg/penumbra.gdshader" id="shade"]
+[ext_resource type="Shader" path="res://game/induction/cg/bench.gdshader" id="bench"]
+[ext_resource type="Shader" path="res://game/induction/cg/salt.gdshader" id="wear"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_wet_mask.png" id="tide"]
 [ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron"]
 [ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="relief"]
 
@@ -12,9 +15,21 @@
 shader = ExtResource("armour")
 shader_parameter/mask_source = 0
 shader_parameter/near_depth = false
-shader_parameter/alloy_paint = Color(0.145, 0.244, 0.259, 1)
-shader_parameter/alloy_steel = Color(0.401, 0.44, 0.466, 1)
-shader_parameter/alloy_copper = Color(0.529, 0.345, 0.215, 1)
+shader_parameter/alloy_paint = Color(0.171, 0.195, 0.203, 1)
+shader_parameter/alloy_steel = Color(0.365, 0.345, 0.328, 1)
+shader_parameter/alloy_copper = Color(0.487, 0.318, 0.195, 1)
+shader_parameter/wear_gain = 1.48
+shader_parameter/steel_roughness = 0.394
+shader_parameter/copper_roughness = 0.53
+
+[sub_resource type="ShaderMaterial" id="Film"]
+shader = ExtResource("wear")
+shader_parameter/water = ExtResource("tide")
+
+[sub_resource type="ShaderMaterial" id="FingerFilm"]
+shader = ExtResource("wear")
+shader_parameter/water = ExtResource("tide")
+shader_parameter/glove = true
 
 [sub_resource type="ShaderMaterial" id="Seal"]
 shader = ExtResource("armour")
@@ -37,6 +52,7 @@ normal_scale = 0.46
 normal_texture = ExtResource("relief")
 uv1_triplanar = true
 uv1_scale = Vector3(1.38, 1.38, 1.38)
+uv1_offset = Vector3(-0.07, 0.1, -0.071)
 
 [sub_resource type="StandardMaterial3D" id="Lip"]
 albedo_color = Color(0.43, 0.5, 0.56, 1)
@@ -86,10 +102,14 @@ radial_segments = 6
 rings = 0
 
 [sub_resource type="ShaderMaterial" id="Contact"]
+resource_local_to_scene = true
+shader = ExtResource("shade")
+
+[sub_resource type="ShaderMaterial" id="Palm"]
+resource_local_to_scene = true
 shader = ExtResource("shade")
 
 [sub_resource type="PlaneMesh" id="Patch"]
-material = SubResource("Contact")
 size = Vector2(0.06, 0.046)
 
 [sub_resource type="StandardMaterial3D" id="Water"]
@@ -104,8 +124,8 @@ emission_energy_multiplier = 0.72
 
 [sub_resource type="SphereMesh" id="Pearl"]
 material = SubResource("Water")
-radius = 0.00185
-height = 0.0037
+radius = 0.0021
+height = 0.0042
 radial_segments = 10
 rings = 5
 
@@ -114,13 +134,22 @@ resource_local_to_scene = true
 transform_format = 1
 mesh = SubResource("Pearl")
 
-[sub_resource type="StandardMaterial3D" id="Clay"]
-albedo_color = Color(0.6, 0.61, 0.63, 1)
-roughness = 0.79
+[sub_resource type="ShaderMaterial" id="Clay"]
+shader = ExtResource("bench")
+shader_parameter/value = 0.78
+shader_parameter/liner = true
 
-[sub_resource type="StandardMaterial3D" id="Slate"]
-albedo_color = Color(0.256, 0.267, 0.284, 1)
-roughness = 0.91
+[sub_resource type="ShaderMaterial" id="Ridge"]
+shader = ExtResource("bench")
+shader_parameter/value = 0.58
+
+[sub_resource type="ShaderMaterial" id="Slate"]
+shader = ExtResource("bench")
+shader_parameter/value = 0.305
+
+[sub_resource type="ShaderMaterial" id="Edge"]
+shader = ExtResource("bench")
+shader_parameter/value = 0.83
 
 [sub_resource type="Environment" id="Bench"]
 background_mode = 1
@@ -132,7 +161,10 @@ ambient_light_energy = 0.65
 [node name="KnockStudy" type="Node3D"]
 script = ExtResource("motion")
 glove_clay = SubResource("Clay")
+arm_clay = SubResource("Ridge")
 plate_clay = SubResource("Slate")
+rim_clay = SubResource("Edge")
+finger_film = SubResource("FingerFilm")
 
 [node name="Plate" type="Node3D" parent="."]
 
@@ -214,6 +246,7 @@ layers = 131072
 cast_shadow = 0
 mesh = ExtResource("sleeve")
 material_override = SubResource("Enamel")
+material_overlay = SubResource("Film")
 
 [node name="Cuff" type="MeshInstance3D" parent="Wrist"]
 position = Vector3(-0.039, 0, 0)
@@ -232,11 +265,13 @@ transform = Transform3D(0.01,0,0,0,0.01,0,0,0,0.01,0,0,0)
 layers = 131072
 cast_shadow = 0
 mesh = SubResource("Patch")
+material_override = SubResource("Contact")
 
 [node name="Shade" type="MeshInstance3D" parent="Impact"]
 layers = 131072
 cast_shadow = 0
 mesh = SubResource("Patch")
+material_override = SubResource("Palm")
 
 [node name="Drops" type="MultiMeshInstance3D" parent="Impact"]
 layers = 131072
@@ -248,8 +283,7 @@ projection = 1
 size = 0.328
 near = 0.02
 far = 2.1
-position = Vector3(-0.101, 0.16, 0.93)
-rotation_degrees = Vector3(-3, 0, 0)
+position = Vector3(-0.101, 0.11, 0.93)
 environment = SubResource("Bench")
 cull_mask = 131072
 current = false
@@ -259,8 +293,8 @@ projection = 1
 size = 0.328
 near = 0.02
 far = 2.1
-position = Vector3(0.9, 0.18, 0.05)
-rotation_degrees = Vector3(-4, 90, 0)
+position = Vector3(0.9, 0.11, 0.05)
+rotation_degrees = Vector3(0, 90, 0)
 environment = SubResource("Bench")
 cull_mask = 131072
 current = false

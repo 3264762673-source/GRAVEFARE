@@ -22,11 +22,11 @@ const RELAX: Array[Vector3] = [
 ]
 const FAN: Array[float] = [-5.0, -1.0, 2.0, 4.0]
 const VELOCITY: Array[Vector3] = [
-	Vector3(0.32, 0.78, 0.18),
+	Vector3(0.59, 0.72, 0.24),
 	Vector3(-0.26, 0.67, 0.35),
-	Vector3(0.41, 0.58, -0.21),
-	Vector3(0.09, 0.93, 0.38),
-	Vector3(0.45, 0.41, 0.07),
+	Vector3(0.61, 0.66, -0.18),
+	Vector3(0.16, 0.93, 0.38),
+	Vector3(0.48, 0.44, 0.38),
 	Vector3(-0.4, 0.5, -0.26),
 ]
 # Vertex on the curved steel lip at Index3. Both points have weight 1.
@@ -35,7 +35,10 @@ const PAD_VERTEX := 1432
 const BRACE_VERTEX := 656
 
 @export var glove_clay: Material
+@export var arm_clay: Material
 @export var plate_clay: Material
+@export var rim_clay: Material
+@export var finger_film: Material
 @export var contact_shadows: bool = true
 @export var water_drops: bool = true
 @export_range(0, 0.7, 0.01) var reaction_degrees: float = 0.37
@@ -57,17 +60,22 @@ var _phase: String = "off"
 var _impacts: bool = true
 var _budget: int = 6
 var _paint: Dictionary[MeshInstance3D, Material] = {}
+var _arm_film: Material
 var _points: PackedVector3Array
 var _indices: PackedInt32Array
 var _weights: PackedFloat32Array
 var _brace_points: PackedVector3Array
 var _cuff_points: PackedVector3Array
+var _hardware: Array[AABB] = []
+var _hardware_hit: bool
 
 
 func _ready() -> void:
 	_drops.instance_count = VELOCITY.size()
 	_drops.visible_instance_count = 0
 	_glove.layers = _sleeve.layers
+	_glove.material_overlay = finger_film
+	_arm_film = _sleeve.material_overlay
 	var raw: PackedVector3Array = _glove.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	_pad = _glove.skin.get_bind_pose(3) * raw[PAD_VERTEX]
 	var sleeve_points: PackedVector3Array = _sleeve.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
@@ -88,11 +96,19 @@ func _set_quality(_level: StringName, budget: float) -> void:
 
 
 func review_mode(clay: bool, impacts: bool) -> void:
+	_glove.material_overlay = null if clay else finger_film
+	_sleeve.material_overlay = null if clay else _arm_film
 	for piece: MeshInstance3D in _paint:
-		if clay:
-			piece.material_override = glove_clay if _wrist.is_ancestor_of(piece) else plate_clay
-		else:
+		if not clay:
 			piece.material_override = _paint[piece]
+		elif piece == _glove:
+			piece.material_override = glove_clay
+		elif piece == _sleeve:
+			piece.material_override = arm_clay
+		elif piece == $Plate/Face or piece == $Plate/Flange:
+			piece.material_override = rim_clay
+		else:
+			piece.material_override = plate_clay
 	_impacts = impacts
 	if _clock >= 0:
 		sample(_clock)
@@ -225,11 +241,11 @@ func _articulate(t: float, enter: float, depart: float, ready: float, settle: fl
 		_palm.set_bone_pose_rotation(i + 1, Quaternion(Vector3.BACK, -angles.y * DEG))
 		_palm.set_bone_pose_rotation(i + 2, Quaternion(Vector3.BACK, -angles.z * DEG))
 	var thumb: float = clampf(0.15 + 0.8 * enter + 0.63 * ready + 0.42 * settle, 0.0, 1.0)
-	var turn: Quaternion = Quaternion(Vector3.UP, (-51.0 - 6.0 * thumb) * DEG)
-	turn *= Quaternion(Vector3.BACK, (-1.0 + 3.0 * thumb) * DEG)
-	_palm.set_bone_pose_rotation(13, turn * Quaternion(Vector3.RIGHT, (51.0 - 7.0 * thumb) * DEG))
-	_palm.set_bone_pose_rotation(14, Quaternion(Vector3.BACK, (-15.0 + 4.0 * thumb) * DEG))
-	_palm.set_bone_pose_rotation(15, Quaternion(Vector3.BACK, (-12.0 + 4.0 * thumb) * DEG))
+	var turn: Quaternion = Quaternion(Vector3.UP, (-56.5 - 1.8 * thumb) * DEG)
+	turn *= Quaternion(Vector3.BACK, (47.0 - 9.0 * thumb) * DEG)
+	_palm.set_bone_pose_rotation(13, turn * Quaternion(Vector3.RIGHT, (72.0 - 4.0 * thumb) * DEG))
+	_palm.set_bone_pose_rotation(14, Quaternion(Vector3.BACK, (-21.0 - 2.0 * thumb) * DEG))
+	_palm.set_bone_pose_rotation(15, Quaternion(Vector3.BACK, (-26.0 - 4.0 * thumb) * DEG))
 
 
 func _impact(t: float, socket: Vector3, anchor: Vector3, lift: float, catch: float) -> void:
@@ -237,13 +253,16 @@ func _impact(t: float, socket: Vector3, anchor: Vector3, lift: float, catch: flo
 	if _patch.visible:
 		_patch.position = Vector3(anchor.x, 0.00055, anchor.z)
 		_patch.scale = Vector3(1.36, 1, 0.92) * (1.0 + lift * 10.0)
-		_patch.transparency = smoothstep(0.0001, 0.058, lift)
-	_shade.visible = contact_shadows and t < FREE
+		var fade: float = 1.0 - smoothstep(0.0001, 0.058, lift)
+		_patch.material_override.set_shader_parameter(&"density", 0.82 * fade)
+	_shade.visible = contact_shadows and socket.z < 0.122
 	if _shade.visible:
 		_shade.position = Vector3(socket.x - 0.016, 0.00037, socket.z + 0.012)
 		_shade.scale = Vector3(4.13 + 1.5 * catch, 1, 2.99)
 		_shade.rotation.y = 0.53
-		_shade.transparency = lerpf(0.17, 0.86, smoothstep(0.06, 0.15, socket.y))
+		var alpha: float = lerpf(0.66, 0.071, smoothstep(0.06, 0.166, socket.y))
+		alpha *= 1.0 - smoothstep(0.06, 0.122, socket.z)
+		_shade.material_override.set_shader_parameter(&"density", alpha)
 	var age: float = t - (SECOND if t >= SECOND else FIRST)
 	var count: int = 0
 	if water_drops and age > 0 and age < 0.2:
@@ -251,7 +270,7 @@ func _impact(t: float, socket: Vector3, anchor: Vector3, lift: float, catch: flo
 		for i: int in _budget:
 			var velocity: Vector3 = VELOCITY[i]
 			if t >= SECOND:
-				velocity = velocity.rotated(Vector3.UP, -0.54) * 0.95
+				velocity = velocity.rotated(Vector3.UP, -0.28) * 0.96
 			var offset: Vector3 = velocity * age + Vector3.DOWN * (4.905 * age * age)
 			if offset.y < 0.0:
 				continue
@@ -279,11 +298,17 @@ func contact_snapshot() -> Dictionary:
 		_weights = arrays[Mesh.ARRAY_WEIGHTS]
 		_brace_points = _sleeve.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 		_cuff_points = _cuff.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		for part: MeshInstance3D in $Plate.get_children():
+			var bounds: AABB = part.transform * part.mesh.get_aabb()
+			if bounds.end.y > 0.0001:
+				_hardware.append(bounds)
+	_hardware_hit = false
 	var transforms: Array[Transform3D] = []
 	var origin: Transform3D = _wrist.transform * _palm.transform
 	for i: int in _glove.skin.get_bind_count():
 		transforms.append(origin * _palm.get_bone_global_pose(i) * _glove.skin.get_bind_pose(i))
 	var low: Vector3 = Vector3(0, INF, 0)
+	var rest: float = INF
 	var vertex: int = -1
 	for i: int in _points.size():
 		var p: Vector3 = Vector3.ZERO
@@ -291,6 +316,10 @@ func contact_snapshot() -> Dictionary:
 			var j: int = i * 4 + k
 			if _weights[j] > 0.0:
 				p += (transforms[_indices[j]] * _points[i]) * _weights[j]
+		if p.y < 0.004:
+			_check_hardware(p)
+		if _indices[i * 4] != 3:
+			rest = minf(rest, p.y)
 		if p.y < low.y:
 			low = p
 			vertex = i
@@ -303,6 +332,8 @@ func contact_snapshot() -> Dictionary:
 		"phase": _phase,
 		"gap_mm": low.y * 1000.0,
 		"brace_mm": brace.y * 1000.0,
+		"other_mm": rest * 1000.0,
+		"hardware_overlap": _hardware_hit,
 		"contact_world": to_global(low),
 		"brace_world": to_global(brace),
 		"wrist_world": _wrist.global_position,
@@ -319,6 +350,14 @@ func _bottom(points: PackedVector3Array, xform: Transform3D) -> Vector3:
 	var low: Vector3 = Vector3(0, INF, 0)
 	for p: Vector3 in points:
 		var local: Vector3 = xform * p
+		if local.y < 0.004:
+			_check_hardware(local)
 		if local.y < low.y:
 			low = local
 	return low
+
+
+func _check_hardware(point: Vector3) -> void:
+	for bounds: AABB in _hardware:
+		if bounds.has_point(point):
+			_hardware_hit = true
