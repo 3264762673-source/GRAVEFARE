@@ -30,4 +30,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-PI
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-PILOT/docs/execution/CG-PILOT/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-PILOT/result.md). Integrated f23c2b5a in 62fb68b3 on 2026-12-23. Reviewed pursuit against bridge. The bridge view keeps Ellie's correction above the action. Local checks 89, 86, 32 rendered and 65 headless with intentional interruption. The original Toll stream is empty. Use live command and draw ranges from the actual take. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-PILOT and the merged topic branch cg1223-pilot. No creator checkout, other worktree or media history was cleaned.

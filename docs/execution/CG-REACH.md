@@ -36,4 +36,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-RE
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-REACH/docs/execution/CG-REACH/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-REACH/result.md). Integrated 35ac6a6b in d11bff45 on 2026-12-23. Reviewed the failed reach and switch at 22.63 s and 28.74 s and both versions of sling anchoring at 43.66 s, 47.30 s and 49.88 s. 1,111 draws, 54 checks, 2 × 9 rendered checks and a 1,467-check P15 repeat. All 1,399 source contact samples are identical. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-REACH and the merged topic branch cg1223-reach. No creator checkout, other worktree or media history was cleaned.
