@@ -11,6 +11,12 @@ REQUIRED = (
     "game/induction/FieldBelfry.tscn",
     "game/induction/FieldCloseup.tscn",
     "game/induction/Orders.tscn",
+    "game/induction/passage/SouthPassage.tscn",
+    "game/induction/passage/south_passage.gd",
+    "game/induction/passage/ironwork.gdshader",
+    "game/induction/passage/lantern.gdshader",
+    "game/induction/passage/masonry.gdshader",
+    "game/induction/passage/tread.gdshader",
     "game/v2/menu/fare_plate.gd",
     "audio/last_train/knock.wav",
     "audio/last_train/seven_wake.wav",
@@ -726,6 +732,7 @@ REQUIRED += (
     "game/feedback/v2_feel_director.gd",
     "game/game_root.gd",
     "game/greyline/archive/ArchiveCage.tscn",
+    "game/greyline/archive/ArchiveCylinder.tscn",
     "game/greyline/archive/ArchiveDrive.tscn",
     "game/greyline/archive/ArchiveMarks.tscn",
     "game/greyline/archive/ArchiveReader.tscn",
@@ -740,6 +747,7 @@ REQUIRED += (
     "game/greyline/archive/cylinder.gdshader",
     "game/greyline/archive/engraved_ring.gdshader",
     "game/greyline/archive/field_reliquary.gd",
+    "game/greyline/archive/iron_stock.gdshader",
     "game/greyline/archive/landing_gate.gd",
     "game/greyline/archive/lift_glass.gdshader",
     "game/greyline/archive/vault_iron.gdshader",
@@ -1089,6 +1097,7 @@ REQUIRED += (
     "game/greyline/paving/Breaker.tscn",
     "game/greyline/paving/breaker.gdshader",
     "game/greyline/paving/scale.gdshaderinc",
+    "game/greyline/paving/vault_masonry.gdshader",
 )
 
 REQUIRED += (

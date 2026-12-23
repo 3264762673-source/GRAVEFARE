@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
 #include "res://game/greyline/paving/scale.gdshaderinc"
+#include "res://assets/client/greyline/breakage/age.gdshaderinc"
 
 // Baked iron profiles. UV.x chooses the casting finish, UV.y shades its
 // recesses. Keep grime stationary across joints at any viewing distance.
@@ -9,6 +10,7 @@ uniform sampler2D tooth : filter_linear_mipmap, repeat_enable;
 uniform float skylight : hint_range(0.0, 1.0, 0.01) = 0.21;
 uniform float room_light : hint_range(0.0, 1.0, 0.01) = 0.12;
 uniform float track_return : hint_range(0.0, 1.0, 0.01) = 0.0;
+uniform bool archive_wear = false;
 varying vec2 scuff;
 varying vec4 coat;
 varying vec3 bounce;
@@ -75,4 +77,24 @@ void fragment() {
 	METALLIC = coat.w * (1.0 - 0.24 * patina + 0.67 * rust);
 	ROUGHNESS = clamp(0.51 + 0.23 * wear + 0.11 * patina + 0.34 * rust - 0.448 * coat.w, 0.27, 0.84);
 	EMISSION = (bounce + reflected * (1.0 - rust * 0.78)) * (0.61 + 0.55 * wear) * exposure;
+	if (archive_wear) {
+		// The guard's smoked inserts and brass braces are cast in the
+		// same batch. Carry runoff across both, and pit only the frame.
+		vec4 s = weather_at(scuff * 5.6);
+		float runoff_mark = smoothstep(.34, .78, .67 * s.y + .33 * s.x);
+		float bloom = smoothstep(.52, .82, .53 * s.x + .31 * s.w + .16 * s.y);
+		if (UV.x > 6.5) {
+			float film = .53 * runoff_mark + .29 * bloom;
+			ALBEDO = mix(ALBEDO, vec3(.19, .22, .2) * exposure, .58 * bloom);
+			ROUGHNESS = mix(ROUGHNESS, .8, film);
+			EMISSION *= 1. - film;
+		} else {
+			float oxide = smoothstep(.37, .69, .48 * s.x + .32 * s.w + .2 * runoff_mark + .19 * s.z);
+			vec3 patina_tint = UV.x > 4.5 ? vec3(.09, .205, .159) : vec3(.31, .117, .057);
+			ALBEDO = mix(ALBEDO, patina_tint * (.32 + .7 * s.w) * exposure, .8 * oxide);
+			METALLIC *= 1. - .78 * oxide;
+			ROUGHNESS = mix(ROUGHNESS, .86, oxide);
+			EMISSION *= 1. - .5 * oxide - .23 * runoff_mark;
+		}
+	}
 }

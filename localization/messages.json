@@ -27323,6 +27323,27 @@
         "nl": "Routeboek"
       }
     },
+    "field.passage": {
+      "translations": {
+        "zh": "沿通道直走，出门左转",
+        "en": "Go straight, then left into maintenance",
+        "zh-hant": "沿通道直走，出門左轉",
+        "id": "Lurus, lalu belok kiri ke lorong servis",
+        "ja": "通路を直進し、出口で左折",
+        "ko": "통로 끝에서 왼쪽으로 이동",
+        "de": "Geradeaus, am Ausgang links",
+        "fr": "Tout droit, puis à gauche à la sortie",
+        "es": "Sigue recto y gira a la izquierda al salir",
+        "pt": "Siga em frente e vire à esquerda na saída",
+        "ru": "Прямо, на выходе налево",
+        "it": "Prosegui dritto, poi a sinistra",
+        "pl": "Idź prosto, przy wyjściu w lewo",
+        "ro": "Mergi înainte, apoi la stânga",
+        "tr": "Düz git, çıkışta sola dön",
+        "th": "ตรงไปแล้วเลี้ยวซ้ายที่ทางออก",
+        "nl": "Rechtdoor en bij de uitgang links"
+      }
+    },
     "field.first_path": {
       "translations": {
         "zh": "走左侧维修廊，升起检修桥",
@@ -29526,6 +29547,279 @@
         "tr": "Devam etmek için tıkla",
         "th": "คลิกเพื่อเล่นต่อ",
         "nl": "Klik om te hervatten"
+      }
+    },
+    "echo.move": {
+      "translations": {
+        "en": "Seven, the blast threw off your gait. Take two steps for me.",
+        "zh": "七号，冲击让步态失准了。走两步，配合我校准。",
+        "zh-hant": "七號，衝擊讓步態失準了。走兩步，配合我校準。",
+        "id": "Tujuh, langkahmu terganggu oleh ledakan. Coba dua langkah.",
+        "ja": "七号、衝撃で歩行系にずれが出た。調整するから二歩歩いて。",
+        "ko": "7호, 충격으로 보행 장치가 틀어졌어. 두 걸음만 걸어 봐.",
+        "de": "Sieben, die Druckwelle hat deinen Gang verstellt. Geh zwei Schritte.",
+        "fr": "Sept, le choc a déréglé ta marche. Fais deux pas.",
+        "es": "Siete, la explosión alteró tu paso. Da dos pasos para calibrarlo.",
+        "pt": "Sete, a explosão afetou seus passos. Dê dois passos para calibrar.",
+        "ru": "Седьмой, удар сбил настройку шага. Сделай два шага.",
+        "it": "Sette, il colpo ha alterato il passo. Fai due passi per la taratura.",
+        "pl": "Siódemko, wybuch rozregulował chód. Zrób dwa kroki.",
+        "ro": "Șapte, șocul ți-a dereglat mersul. Fă doi pași pentru calibrare.",
+        "tr": "Yedi, darbe yürüyüş ayarını bozdu. İki adım at.",
+        "th": "หมายเลขเจ็ด แรงระเบิดทำให้ระบบเดินคลาดเคลื่อน ลองเดินสองก้าว",
+        "nl": "Zeven, de klap heeft je pas ontregeld. Zet twee stappen."
+      }
+    },
+    "echo.aim": {
+      "translations": {
+        "en": "Stride steady. Put your crosshair in the ring.",
+        "zh": "步态稳定。把准星移到光环中心。",
+        "zh-hant": "步態穩定。把準星移到光環中心。",
+        "id": "Langkah stabil. Arahkan bidikan ke tengah cincin.",
+        "ja": "歩行は安定。照準をリングの中心に合わせて。",
+        "ko": "보행 안정. 조준점을 고리 중앙에 맞춰.",
+        "de": "Gang stabil. Bring das Fadenkreuz in den Ring.",
+        "fr": "Marche stable. Place le viseur au centre du cercle.",
+        "es": "Paso estable. Centra la mira en el anillo.",
+        "pt": "Passo firme. Ponha a mira no centro do anel.",
+        "ru": "Шаг ровный. Совмести прицел с центром кольца.",
+        "it": "Passo stabile. Porta il mirino al centro del cerchio.",
+        "pl": "Chód stabilny. Wyceluj w środek pierścienia.",
+        "ro": "Mers stabil. Adu ținta în centrul inelului.",
+        "tr": "Adımlar dengeli. Nişangâhı halkanın ortasına getir.",
+        "th": "เดินได้มั่นคงแล้ว เล็งเป้าไปที่กลางวง",
+        "nl": "Je loopt stabiel. Richt op het midden van de ring."
+      }
+    },
+    "echo.swap": {
+      "translations": {
+        "en": "Sight aligned. Switch guns to check the harness.",
+        "zh": "准星已对齐。换把枪，检查武器挂架。",
+        "zh-hant": "準星已對齊。換把槍，檢查武器掛架。",
+        "id": "Bidikan pas. Ganti senjata untuk mengecek dudukan.",
+        "ja": "照準よし。銃を持ち替えてラックを確認して。",
+        "ko": "조준 보정 완료. 총을 바꿔 거치대를 확인해.",
+        "de": "Visier justiert. Wechsle die Waffe, um die Halterung zu prüfen.",
+        "fr": "Viseur réglé. Change d’arme pour tester le support.",
+        "es": "Mira alineada. Cambia de arma para probar el soporte.",
+        "pt": "Mira alinhada. Troque de arma para testar o suporte.",
+        "ru": "Прицел настроен. Смени оружие для проверки крепления.",
+        "it": "Mirino allineato. Cambia arma per verificare il supporto.",
+        "pl": "Celownik gotowy. Zmień broń, by sprawdzić uchwyt.",
+        "ro": "Ochire calibrată. Schimbă arma ca să verific suportul.",
+        "tr": "Nişangâh ayarlı. Askıyı denemek için silah değiştir.",
+        "th": "ศูนย์เล็งตรงแล้ว เปลี่ยนปืนเพื่อตรวจขอยึด",
+        "nl": "Vizier afgesteld. Wissel van wapen om de houder te testen."
+      }
+    },
+    "echo.vitals": {
+      "translations": {
+        "en": "Harness secure. Armour takes hits first. At zero health, you’re down.",
+        "zh": "挂架正常。装甲先承伤，生命归零就会倒下。",
+        "zh-hant": "掛架正常。裝甲先承傷，生命歸零就會倒下。",
+        "id": "Dudukan aman. Zirah menyerap serangan dulu. Jika nyawa nol, kau tumbang.",
+        "ja": "ラック正常。装甲が先にダメージを受ける。体力がゼロになると倒れる。",
+        "ko": "거치대 정상. 장갑부터 피해를 받아. 체력이 0이 되면 쓰러져.",
+        "de": "Halterung fest. Erst leidet die Rüstung. Bei null Leben fällst du.",
+        "fr": "Support stable. L’armure encaisse en premier. À zéro vie, tu tombes.",
+        "es": "Soporte firme. La armadura absorbe el daño primero. Sin salud, caes.",
+        "pt": "Suporte firme. A armadura absorve o dano primeiro. Sem vida, você cai.",
+        "ru": "Крепление цело. Сначала страдает броня. Здоровье на нуле — ты падаешь.",
+        "it": "Supporto stabile. Prima cede la corazza. A zero salute cadi.",
+        "pl": "Uchwyt sprawny. Pancerz przyjmuje ciosy pierwszy. Bez zdrowia padniesz.",
+        "ro": "Suport stabil. Armura preia prima loviturile. La zero viață cazi.",
+        "tr": "Askı sağlam. Önce zırh hasar alır. Canın sıfıra inerse düşersin.",
+        "th": "ขอยึดปกติ เกราะรับความเสียหายก่อน ถ้าพลังชีวิตหมดจะล้มลง",
+        "nl": "Houder vast. Pantser vangt eerst de klappen op. Zonder leven val je."
+      }
+    },
+    "echo.ready": {
+      "translations": {
+        "en": "Calibration complete. Turn left in the hall for the belfry.",
+        "zh": "校准完成。进大厅后左转，走维修廊去钟楼。",
+        "zh-hant": "校準完成。進大廳後左轉，走維修廊去鐘樓。",
+        "id": "Kalibrasi selesai. Belok kiri di aula menuju menara lonceng.",
+        "ja": "調整完了。ホールで左折して整備通路から鐘楼へ。",
+        "ko": "보정 완료. 홀에서 왼쪽 정비 통로로 가면 종탑이야.",
+        "de": "Kalibrierung fertig. In der Halle links zum Glockenturm.",
+        "fr": "Calibrage terminé. Dans le hall, tourne à gauche vers le clocher.",
+        "es": "Calibración lista. En el salón, gira a la izquierda al campanario.",
+        "pt": "Calibração feita. No salão, vire à esquerda para o campanário.",
+        "ru": "Калибровка завершена. В зале поверни налево к колокольне.",
+        "it": "Taratura completa. Nella sala gira a sinistra verso il campanile.",
+        "pl": "Kalibracja gotowa. W hali skręć w lewo do dzwonnicy.",
+        "ro": "Calibrare completă. În hol fă stânga spre clopotniță.",
+        "tr": "Ayar tamam. Salonda sola dön, çan kulesine git.",
+        "th": "ปรับเทียบเสร็จแล้ว พอเข้าห้องโถงให้เลี้ยวซ้ายไปหอระฆัง",
+        "nl": "Kalibratie klaar. Ga in de hal links naar de klokkentoren."
+      }
+    },
+    "echo.stick": {
+      "translations": {
+        "en": "Push left stick to move · Full tilt to sprint",
+        "zh": "轻推左摇杆移动，推满疾跑",
+        "zh-hant": "輕推左搖桿移動，推滿疾跑",
+        "id": "Dorong stik kiri",
+        "ja": "左スティックを倒す",
+        "ko": "왼쪽 스틱 밀기",
+        "de": "Linken Stick bewegen",
+        "fr": "Pousse le stick gauche",
+        "es": "Mueve la palanca izquierda",
+        "pt": "Mova o analógico esquerdo",
+        "ru": "Сдвинь левый стик",
+        "it": "Muovi la levetta sinistra",
+        "pl": "Wychyl lewy drążek",
+        "ro": "Mișcă maneta stângă",
+        "tr": "Sol çubuğu it",
+        "th": "ดันก้านซ้าย",
+        "nl": "Duw de linker stick"
+      }
+    },
+    "echo.walk": {
+      "translations": {
+        "en": "{keys}  Move",
+        "zh": "{keys}  移动",
+        "zh-hant": "{keys}  移動",
+        "id": "{keys}  Bergerak",
+        "ja": "{keys}  移動",
+        "ko": "{keys}  이동",
+        "de": "{keys}  Bewegen",
+        "fr": "{keys}  Marcher",
+        "es": "{keys}  Moverse",
+        "pt": "{keys}  Mover",
+        "ru": "{keys}  Движение",
+        "it": "{keys}  Muoviti",
+        "pl": "{keys}  Ruch",
+        "ro": "{keys}  Mișcare",
+        "tr": "{keys}  Hareket",
+        "th": "{keys}  เคลื่อนที่",
+        "nl": "{keys}  Bewegen"
+      }
+    },
+    "echo.drag": {
+      "translations": {
+        "en": "Drag on the right to aim",
+        "zh": "滑动右侧屏幕瞄准",
+        "zh-hant": "滑動右側螢幕瞄準",
+        "id": "Geser sisi kanan untuk membidik",
+        "ja": "画面右側をスライドして狙う",
+        "ko": "오른쪽 화면을 밀어 조준",
+        "de": "Rechts wischen zum Zielen",
+        "fr": "Glisse à droite pour viser",
+        "es": "Desliza a la derecha para apuntar",
+        "pt": "Arraste à direita para mirar",
+        "ru": "Веди пальцем справа для прицеливания",
+        "it": "Scorri a destra per mirare",
+        "pl": "Przesuń palcem po prawej, by celować",
+        "ro": "Glisează în dreapta pentru a ținti",
+        "tr": "Nişan için sağda sürükle",
+        "th": "ลากด้านขวาเพื่อเล็ง",
+        "nl": "Sleep rechts om te richten"
+      }
+    },
+    "echo.mouse": {
+      "translations": {
+        "en": "Move the mouse to aim",
+        "zh": "移动鼠标瞄准",
+        "zh-hant": "移動滑鼠瞄準",
+        "id": "Gerakkan mouse untuk membidik",
+        "ja": "マウスを動かして狙う",
+        "ko": "마우스를 움직여 조준",
+        "de": "Zum Zielen die Maus bewegen",
+        "fr": "Bouge la souris pour viser",
+        "es": "Mueve el ratón para apuntar",
+        "pt": "Mova o mouse para mirar",
+        "ru": "Наводись мышью",
+        "it": "Muovi il mouse per mirare",
+        "pl": "Celuj myszą",
+        "ro": "Țintește cu mouse-ul",
+        "tr": "Fareyle nişan al",
+        "th": "เลื่อนเมาส์เพื่อเล็ง",
+        "nl": "Richt met de muis"
+      }
+    },
+    "echo.tap": {
+      "translations": {
+        "en": "Tap Swap",
+        "zh": "点击切枪",
+        "zh-hant": "點擊切槍",
+        "id": "Ketuk Ganti",
+        "ja": "武器切替をタップ",
+        "ko": "무기 교체 누르기",
+        "de": "Auf Wechseln tippen",
+        "fr": "Touche Changer",
+        "es": "Toca Cambiar",
+        "pt": "Toque para trocar de arma",
+        "ru": "Нажми смену оружия",
+        "it": "Tocca il cambio arma",
+        "pl": "Dotknij zmiany broni",
+        "ro": "Atinge schimbarea armei",
+        "tr": "Silah değişimine dokun",
+        "th": "แตะเปลี่ยนปืน",
+        "nl": "Tik om te wisselen"
+      }
+    },
+    "echo.cycle": {
+      "translations": {
+        "en": "{key}  Switch guns",
+        "zh": "{key}  切换枪械",
+        "zh-hant": "{key}  切換槍械",
+        "id": "{key}  Ganti senjata",
+        "ja": "{key}  銃を切り替える",
+        "ko": "{key}  총기 교체",
+        "de": "{key}  Waffe wechseln",
+        "fr": "{key}  Changer d’arme",
+        "es": "{key}  Cambiar arma",
+        "pt": "{key}  Trocar de arma",
+        "ru": "{key}  Смена оружия",
+        "it": "{key}  Cambia arma",
+        "pl": "{key}  Zmień broń",
+        "ro": "{key}  Schimbă arma",
+        "tr": "{key}  Silah değiştir",
+        "th": "{key}  เปลี่ยนปืน",
+        "nl": "{key}  Wapen wisselen"
+      }
+    },
+    "echo.restore": {
+      "translations": {
+        "en": "Blue armour / white health · Melee kills repair armour",
+        "zh": "蓝色装甲 / 白色生命 · 近战击杀可恢复装甲",
+        "zh-hant": "藍色裝甲 / 白色生命 · 近戰擊殺可恢復裝甲",
+        "id": "Biru zirah / putih nyawa · Pulihkan zirah dengan kill jarak dekat",
+        "ja": "青は装甲 / 白は体力 · 近接攻撃で敵を倒すと装甲が回復",
+        "ko": "파랑 장갑 / 흰색 체력 · 근접 처치로 장갑 회복",
+        "de": "Blau Rüstung / Weiß Leben · Nahkampf-Kills reparieren die Rüstung",
+        "fr": "Bleu armure / blanc vie · Tuer en mêlée répare l’armure",
+        "es": "Azul armadura / blanco salud · Bajas cuerpo a cuerpo reparan armadura",
+        "pt": "Azul armadura / branco vida · Abates corpo a corpo recuperam armadura",
+        "ru": "Синий — броня / белый — здоровье · Убийства в ближнем бою чинят броню",
+        "it": "Blu corazza / bianco salute · Le uccisioni in mischia riparano la corazza",
+        "pl": "Błękit pancerz / biel życie · Zabicia wręcz odnawiają pancerz",
+        "ro": "Albastru armură / alb viață · Eliminările corp la corp refac armura",
+        "tr": "Mavi zırh / beyaz can · Yakın dövüşte öldürmek zırhı yeniler",
+        "th": "ฟ้า เกราะ / ขาว พลังชีวิต · สังหารระยะประชิดเพื่อฟื้นเกราะ",
+        "nl": "Blauw pantser / wit leven · Een melee-kill herstelt je pantser"
+      }
+    },
+    "echo.wheel": {
+      "translations": {
+        "en": "Mouse wheel",
+        "zh": "鼠标滚轮",
+        "zh-hant": "滑鼠滾輪",
+        "id": "Roda mouse",
+        "ja": "マウスホイール",
+        "ko": "마우스 휠",
+        "de": "Mausrad",
+        "fr": "Molette",
+        "es": "Rueda del ratón",
+        "pt": "Roda do mouse",
+        "ru": "Колесо мыши",
+        "it": "Rotellina",
+        "pl": "Kółko myszy",
+        "ro": "Rotița",
+        "tr": "Fare tekerleği",
+        "th": "ล้อเมาส์",
+        "nl": "Muiswiel"
       }
     }
   }

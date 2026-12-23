@@ -87,6 +87,8 @@ func _run() -> void:
 					"ongoing radio clock survives a finisher lock")
 			u.check(not film.get_node("Dialogue").stream_paused and not film._guide.visible,
 					"voice continues while the action hint is hidden")
+		if chapter > 1:
+			_check_field_audio(film, chapter)
 		if chapter == 1:
 			await _melee_lesson(film)
 		if chapter == 5:
@@ -382,3 +384,40 @@ func _sample(film: Node, idx: int) -> void:
 		film._sample_timeline(14.6, false)
 		await u.frames(2)
 		u.check(count_facing.dot(helm.global_basis.z.normalized()) < 0.965, "Seven turns from the roll call to the window")
+
+# Run the actual radio presenter for both route variants and task prompts.
+func _check_field_audio(film: Node, chapter: int) -> void:
+	var channel: Node = film.transmission
+	var voice: AudioStreamPlayer = film.get_node("Dialogue")
+	var prompts := {
+		2: [],
+		3: ["field.switch_west", "field.cart_down"],
+		4: ["field.freight", "field.grate"],
+		5: ["field.drop_span", "field.aboard", "field.reached", "field.safe"],
+	}
+	var keys: Array[String] = []
+	for order: int in film._story.sequences:
+		if order < chapter * 10 or order >= (chapter + 1) * 10 or order == 53:
+			continue
+		for beat in film._story.sequences[order]:
+			channel.transmit([beat], voice)
+			_check_field_take(channel, voice, beat.id)
+			keys.append(beat.id)
+	u.check(keys.size() == {2: 10, 3: 6, 4: 6, 5: 7}[chapter], "radio count %d" % chapter)
+	for key: String in prompts[chapter]:
+		channel.message(key, 1.8)
+		_check_field_take(channel, voice, key)
+
+
+func _check_field_take(channel: Node, voice: AudioStreamPlayer, key: String) -> void:
+	for i in 4:
+		channel.tick(0.05, true, 0.0)
+	u.check(not voice.playing, key + " key before speech")
+	for i in 4:
+		channel.tick(0.05, true, 0.0)
+	u.check(voice.playing and voice.stream.resource_path.ends_with("/" + key + ".wav"), key + " assigned voice")
+	u.check(channel._duration > channel._voice_at + voice.stream.get_length() + 0.22, key + " clear tail")
+	channel.tick(0.05, false, 0.0)
+	u.check(voice.stream_paused, key + " holds on map")
+	channel.clear_call()
+	u.check(not voice.playing and not voice.stream_paused, key + " clean release")

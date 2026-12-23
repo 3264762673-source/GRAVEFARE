@@ -46,8 +46,7 @@ func _run() -> void:
 			for locale: String in ["en", "zh", "en"]:
 				i18n._receive_language(locale)
 				_check(i18n.text(key, beat.line) == labels[locale], key + " caption")
-				if order in [1, 5, 7, 9, 12]:
-					_check(beat.stream != null, key + " voiced belfry dialogue")
+				_check(beat.stream != null, key + " voiced campaign dialogue")
 				if beat.stream == null:
 					continue
 				var folder := "rail_english/prologue" if order == 0 else "rail_english"
@@ -59,7 +58,7 @@ func _run() -> void:
 				_check(beat.stream.mix_rate == sample_rate and not beat.stream.stereo, key + " format")
 				_check(i18n.text(key, beat.line) == labels[locale], key + " caption")
 				var delay: float = Story.FINN_DELAY if beat.id == "vitals" else 0.11
-				if order in [1, 5, 7, 9, 12]:
+				if order != 0 and order != 53:
 					delay = 0.49 if beat.id in ["alone", "terminus"] else 0.29
 				# The South Bank mix reserves at least 130 ms before each cut.
 				var tail: float = 0.13 if order == 0 else 0.22

@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/seven/lesson/echo_panel.gd" id="panel"]
+[ext_resource type="Font" path="res://game/hud/visor/instrument.tres" id="face"]
+
+[sub_resource type="LabelSettings" id="Subtitle"]
+resource_local_to_scene = true
+font = ExtResource("face")
+font_size = 25
+font_color = Color(0.945, 0.984, 1, 1)
+outline_color = Color(0.008, 0.039, 0.071, 0.8)
+outline_size = 3
+line_spacing = -4.0
+
+[sub_resource type="LabelSettings" id="Prompt"]
+resource_local_to_scene = true
+font = ExtResource("face")
+font_size = 22
+font_color = Color(0.549, 0.918, 0.98, 1)
+outline_color = Color(0.008, 0.039, 0.071, 0.8)
+outline_size = 3
+line_spacing = -3.0
+
+[node name="EchoPanel" type="Control"]
+z_index = -1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("panel")
+
+[node name="Plate" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -332.0
+offset_right = 332.0
+offset_top = -218.0
+offset_bottom = -114.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Copy" type="VBoxContainer" parent="Plate"]
+layout_mode = 1
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 109.0
+offset_right = -23.0
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="Subtitle" type="Label" parent="Plate/Copy"]
+layout_mode = 2
+mouse_filter = 2
+label_settings = SubResource("Subtitle")
+autowrap_mode = 3
+
+[node name="Instruction" type="Label" parent="Plate/Copy"]
+layout_mode = 2
+mouse_filter = 2
+label_settings = SubResource("Prompt")

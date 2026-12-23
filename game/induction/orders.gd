@@ -60,6 +60,7 @@ var _stage: Node3D
 var _shade: TextureRect
 var _caption: Control
 @onready var _guide: Control = $HudLayer/Guidance
+@onready var _calibration: Control = get_node_or_null(^"HudLayer/Calibration")
 
 var _station: Node3D
 var _rail: Node
@@ -143,6 +144,7 @@ func enter_field(actor: FpsPlayer) -> void:
 
 
 func finish_field(next: int) -> void:
+	_end_calibration()
 	index = next
 	transmission.clear_call()
 	_guide.hide()
@@ -156,6 +158,7 @@ func call_in(next: int, append: bool = false) -> void:
 
 # Mission state is immediate. A radio call never gates a trigger.
 func live_order(next: int, alternative: String = "") -> void:
+	_end_calibration()
 	index = next
 	_result = &""
 	_result_left = 0.0
@@ -252,6 +255,7 @@ func play_order(next: int, actor: FpsPlayer) -> void:
 	if not opening and not ending:
 		push_error("Only the prologue and last seat have camera tracks.")
 		return
+	_end_calibration()
 	_threshold.hide()
 	approach_coach(0.0)
 	transmission.clear_call()
@@ -309,6 +313,7 @@ func play_order(next: int, actor: FpsPlayer) -> void:
 
 
 func restore(next: int) -> void:
+	_end_calibration()
 	$MissionFocus.reset()
 	_threshold.hide()
 	approach_coach(0.0)
@@ -425,6 +430,8 @@ func _process(delta: float) -> void:
 		else:
 			rotation_pause.emit(false)
 	if _rotation_hold or dialogue_held():
+		if _calibration != null:
+			_calibration.suspend()
 		transmission.hide()
 		_threshold.hide()
 		return
@@ -441,7 +448,13 @@ func _process(delta: float) -> void:
 		var show_hint: bool = live and not _player.locked
 		_threshold.visible = show_hint and _threshold.color.a > 0.0
 		transmission.tick(delta, live, _touch.safe_insets().y)
-		if index == 0 and _player.intent.move.length_squared() > 0.04 and not &"move" in _confirmed:
+		if _calibration != null and _calibration.cue != &"":
+			if index != 0 or not transmission.current_key().is_empty() or not _player.alive:
+				_end_calibration()
+			else:
+				_calibration.tick(delta, show_hint, _touch_hint)
+		elif (_calibration == null and index == 0
+				and _player.intent.move.length_squared() > 0.04 and not &"move" in _confirmed):
 			_confirmed.append(&"move")
 		if index == 10 and _game.level.get_node("Mission").phase == &"exit":
 			show_hint = false
@@ -605,6 +618,9 @@ func _gallery_action(action: StringName) -> StringName:
 func _allow_guidance() -> bool:
 	if _result != &"":
 		return true
+	if index == 0 and _calibration != null:
+		# Reuse the existing touch strip and its thumb-aware stick pointer.
+		return _touch_hint and _calibration.visible and _calibration.cue == &"move"
 	if index < 20:
 		var belfry: Node = $"../Mission"
 		if index in [1, 2, 3]:
@@ -670,7 +686,9 @@ func _update_guide(force: bool = false) -> void:
 	if evaded or current in _confirmed or current in [&"advance", &"refilling", &"ready"]:
 		highlighted = &""
 	_guide.point_to(highlighted)
-	if current == &"interact" and _touch_hint and _touch.is_visible_in_tree():
+	if index == 0 and _calibration != null and _touch_hint:
+		%Hint.text = _calibration.movement_instruction()
+	elif current == &"interact" and _touch_hint and _touch.is_visible_in_tree():
 		var button: Button = _touch.button(&"interact")
 		%Hint.text = GameText.text("field.tap_action", "Tap {button}", {"button": button.label_text})
 	elif current == &"advance":
@@ -738,6 +756,13 @@ func _finish() -> void:
 	_player.camera.make_current()
 	_stop_cues()
 	finished.emit()
+	if index == 0 and _calibration != null:
+		_calibration.begin(_player, _game)
+
+
+func _end_calibration() -> void:
+	if _calibration != null:
+		_calibration.cancel()
 
 
 func _restore_effects() -> void:

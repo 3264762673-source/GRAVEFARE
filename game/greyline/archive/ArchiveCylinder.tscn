@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://game/greyline/archive/VoiceCylinder.tscn" id="1_disc"]
+
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="mill_scale"]
+[ext_resource type="Shader" path="res://game/greyline/archive/iron_stock.gdshader" id="stock"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron_albedo"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="iron_normal"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="iron_roughness"]
+
+[sub_resource type="ShaderMaterial" id="Black"]
+shader = ExtResource("stock")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/plate = ExtResource("iron_albedo")
+shader_parameter/relief = ExtResource("iron_normal")
+shader_parameter/grain = ExtResource("iron_roughness")
+shader_parameter/coat = Color(0.18, 0.23, 0.25, 1)
+shader_parameter/metal = 0.51
+shader_parameter/rough = 0.31
+shader_parameter/frequency = 2.55
+shader_parameter/stock_edges = false
+
+[sub_resource type="ShaderMaterial" id="Brass"]
+shader = ExtResource("stock")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/plate = ExtResource("iron_albedo")
+shader_parameter/relief = ExtResource("iron_normal")
+shader_parameter/grain = ExtResource("iron_roughness")
+shader_parameter/coat = Color(0.86, 0.6, 0.32, 1)
+shader_parameter/metal = 0.76
+shader_parameter/rough = 0.29
+shader_parameter/frequency = 2.55
+shader_parameter/stock_edges = false
+shader_parameter/copper = true
+shader_parameter/enamel_light = Color(0.1632, 0.0912, 0.02928, 1)
+
+[node name="ArchiveCylinder" instance=ExtResource("1_disc")]
+
+[node name="HighRim" parent="." index="1"]
+material_override = SubResource("Brass")
+
+[node name="LowRim" parent="." index="2"]
+material_override = SubResource("Brass")
+
+[node name="Crown" parent="." index="3"]
+material_override = SubResource("Brass")
+
+[node name="CrownCap" parent="." index="4"]
+material_override = SubResource("Black")
+
+[node name="CrownLock" parent="." index="6"]
+material_override = SubResource("Brass")
+
+[node name="Base" parent="." index="7"]
+material_override = SubResource("Brass")
+
+[node name="BaseCap" parent="." index="8"]
+material_override = SubResource("Black")

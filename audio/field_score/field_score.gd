@@ -36,12 +36,12 @@ func _ready() -> void:
 func _start_song() -> void:
 	if _song.playing or (_menus != null and _menus.main_menu_visible()):
 		return
-	_song.play()
+	_song.start_layers()
 
 
 func stop_score(_event: Variant = null) -> void:
 	if _song != null:
-		_song.stop()
+		_song.stop_layers()
 	_clear()
 
 
@@ -111,7 +111,7 @@ func _on_cut() -> void:
 	stream = cue_for(_heard)
 	if stream != null:
 		if _song != null:
-			_song.stop()
+			_song.stop_layers()
 		play(_clock)
 	_on_rotation()
 	set_process(true)

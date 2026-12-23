@@ -206,7 +206,7 @@ func _draw() -> void:
 	# Two short arcs point to the actual touch target, leaving its glyph open.
 	var t := _age / PULSE_SECONDS
 	var radius := rect.size.x * 0.5 + lerpf(8.0, -2.0, smoothstep(0.0, 0.36, t))
-	var tint := Color(Ink.AMBER, 1.0 - smoothstep(0.26, 1.0, t))
+	var tint := Color(Ink.ICE if _opening_move else Ink.AMBER, 1.0 - smoothstep(0.26, 1.0, t))
 	var lines := Ink.Batch.new()
 	for a: float in [0.0, PI]:
 		lines.arc(rect.get_center(), radius, a - 0.64, a + 0.64, tint, 3.0)

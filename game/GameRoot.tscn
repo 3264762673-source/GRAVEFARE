@@ -1,5 +1,17 @@
-[gd_scene load_steps=33 format=3]
+[gd_scene load_steps=36 format=3]
 
+[ext_resource type="AudioStream" path="res://audio/greyline_music/yard_riff.ogg" id="yard_riff"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/dispatch_riff.ogg" id="dispatch_riff"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/bridge_riff.ogg" id="bridge_riff"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/yard_bass.ogg" id="yard_bass"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/dispatch_bass.ogg" id="dispatch_bass"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/bridge_bass.ogg" id="bridge_bass"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/yard_kit.ogg" id="yard_kit"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/dispatch_kit.ogg" id="dispatch_kit"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/bridge_kit.ogg" id="bridge_kit"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/mill_kit.ogg" id="mill_kit"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/mill_synth.ogg" id="mill_synth"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/mill_riff.ogg" id="mill_riff"]
 [ext_resource type="Script" path="res://audio/greyline_music/campaign_score.gd" id="score_script"]
 [ext_resource type="AudioStream" path="res://audio/greyline_music/menu.ogg" id="score_menu"]
 [ext_resource type="AudioStream" path="res://audio/greyline_music/foundry.ogg" id="score_foundry"]
@@ -70,10 +82,28 @@ bus = &"Music"
 playback_type = 1
 script = ExtResource("score_script")
 menu = ExtResource("score_menu")
+kits = Array[AudioStream]([ExtResource("mill_kit"), ExtResource("yard_kit"), ExtResource("dispatch_kit"), ExtResource("bridge_kit")])
+basses = Array[AudioStream]([ExtResource("mill_synth"), ExtResource("yard_bass"), ExtResource("dispatch_bass"), ExtResource("bridge_bass")])
+riffs = Array[AudioStream]([ExtResource("mill_riff"), ExtResource("yard_riff"), ExtResource("dispatch_riff"), ExtResource("bridge_riff")])
 chapters = Array[AudioStream]([ExtResource("score_foundry"), ExtResource("score_yard"), ExtResource("score_dispatch"), ExtResource("score_bridge")])
 clear = ExtResource("score_clear")
 death = ExtResource("score_death")
 home = ExtResource("score_home")
+
+[node name="Kit" type="AudioStreamPlayer" parent="CampaignScore"]
+volume_db = -80.0
+bus = &"Music"
+playback_type = 1
+
+[node name="Bass" type="AudioStreamPlayer" parent="CampaignScore"]
+volume_db = -80.0
+bus = &"Music"
+playback_type = 1
+
+[node name="Riff" type="AudioStreamPlayer" parent="CampaignScore"]
+volume_db = -80.0
+bus = &"Music"
+playback_type = 1
 
 [node name="AudioDirector" parent="." instance=ExtResource("7_audio")]
 process_mode = 1

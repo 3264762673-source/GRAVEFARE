@@ -108,24 +108,24 @@ var sequences: Dictionary[int, Array] = {
 		Beat.new("terminus", 2.9, &"original", &"seven", &"reply", "Where's the next stop?", preload("res://audio/rail_english/terminus.wav")),
 	],
 	20: [
-		Beat.new("dark", 3.6, &"radio", &"driver", &"distant", "Mercer Works. That furnace is about to blow.", null),
-		Beat.new("heat", 3.0, &"radio", &"ray", &"radio", "Jack, left pipe to the pumps. Right one goes up.", null),
+		Beat.new("dark", 3.6, &"radio", &"driver", &"distant", "Mercer Works. That furnace is about to blow.", preload("res://audio/rail_english/dark.wav")),
+		Beat.new("heat", 3.2, &"radio", &"ray", &"radio", "Jack, left pipe to the pumps. Right one goes up.", preload("res://audio/rail_english/heat.wav")),
 		Beat.new("two", 4.5, &"core", &"seven", &"", "One valve up top. One in the pump room. I'll close both.", preload("res://audio/rail_english/two.wav")),
 	],
 	21: [
-		Beat.new("vent", 3.2, &"radio", &"ray", &"flood", "Steam's clear. Back down the ramp, then across to the pumps.", null),
+		Beat.new("vent", 3.55, &"radio", &"ray", &"flood", "Steam's clear. Back down the ramp, then across to the pumps.", preload("res://audio/rail_english/vent.wav")),
 	],
 	22: [
-		Beat.new("above", 3.3, &"radio", &"ray", &"gate", "Jack, take the side door. I got the ramp up for you.", null),
+		Beat.new("above", 3.3, &"radio", &"ray", &"gate", "Jack, take the side door. I got the ramp up for you.", preload("res://audio/rail_english/above.wav")),
 	],
 	23: [
-		Beat.new("cool", 3.2, &"radio", &"ray", &"flood", "Water's flowing! Center door's opening, Jack.", null),
+		Beat.new("cool", 3.2, &"radio", &"ray", &"flood", "Water's flowing! Center door's opening, Jack.", preload("res://audio/rail_english/cool.wav")),
 	],
 	24: [
-		Beat.new("returning", 3.7, &"walk", &"dean", &"distant", "Dean Cole, rear coach. I can see you through this busted window.", null),
+		Beat.new("returning", 4.05, &"walk", &"dean", &"distant", "Dean Cole, rear coach. I can see you through this busted window.", preload("res://audio/rail_english/returning.wav")),
 		Beat.new("here", 4.1, &"window", &"child", &"fare", "Over here! By the window. I moved my bag.", preload("res://audio/rail_english/here.wav")),
-		Beat.new("ticket", 4.0, &"seat", &"driver", &"gate", "Main line's gone. We'll have to cut through South Yard.", null),
-		Beat.new("late", 3.0, &"radio", &"seven", &"reply", "Ellie, save that seat for me.", null),
+		Beat.new("ticket", 4.0, &"seat", &"driver", &"gate", "Main line's gone. We'll have to cut through South Yard.", preload("res://audio/rail_english/ticket.wav")),
+		Beat.new("late", 3.0, &"radio", &"seven", &"reply", "Ellie, save that seat for me.", preload("res://audio/rail_english/late.wav")),
 	],
 }
 

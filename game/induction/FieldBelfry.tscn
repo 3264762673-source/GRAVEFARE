@@ -1,5 +1,12 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://game/induction/passage/SouthPassage.tscn" id="passage"]
+[ext_resource type="Script" path="res://game/induction/passage/south_passage.gd" id="passage_nav"]
+
+[ext_resource type="Script" path="res://audio/greyline_music/layered_score.gd" id="layer_script"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/belfry_riff.ogg" id="belfry_riff"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/belfry_bass.ogg" id="belfry_bass"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/belfry_kit.ogg" id="belfry_kit"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/NightPass.tscn" id="rack_glock17"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/Rivet.tscn" id="rack_ak74n"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/armory/Rack/LongHaul.tscn" id="rack_mp133"]
@@ -29,7 +36,7 @@
 [ext_resource type="PackedScene" path="res://game/induction/quality/FieldQuality.tscn" id="8_quality"]
 [ext_resource type="PackedScene" path="res://audio/field_sfx/FieldSound.tscn" id="9_sfx"]
 [ext_resource type="AudioStream" path="res://audio/last_train/shore_score.ogg" id="shore_suno"]
-[ext_resource type="AudioStream" path="res://audio/music/belfry_235332.ogg" id="combat_suno"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/belfry.ogg" id="combat_base"]
 [ext_resource type="PackedScene" path="res://audio/field_score/FieldScore.tscn" id="10_score"]
 [ext_resource type="PackedScene" path="res://effects/field_dash/FieldDash.tscn" id="11_dash"]
 [ext_resource type="PackedScene" path="res://game/induction/relics/FieldRelics.tscn" id="12_relics"]
@@ -102,14 +109,25 @@ fog_density = 0.012
 
 [node name="FieldBelfry" instance=ExtResource("1_map")]
 level_id = &"field_belfry"
+map_rows = PackedStringArray("####################", "#########..#########", "#####.........######", "######........######", "#....#........######", "#....#.............#", "##...#........######", "##...#........######", "##............######", "##...#.#....#.######", "##...#........######", "##.....#....#.######", "##...#........######", "##............######", "######........######", "#########..#########", "#########..#########", "#########..#########", "#########..#########", "#########..#########", "#########.P#########", "####################")
 chapter = 1
 chapter_theme = ExtResource("greyline_theme")
 
 [node name="WorldEnvironment" parent="." index="0"]
 environment = SubResource("BelfryLight")
 
+[node name="Wall_9_17_1_0" parent="Generated/Navigation/Walls" index="102"]
+position = Vector3(28.5, 0, 63)
+
+[node name="Wall_10_17_1_0" parent="Generated/Navigation/Walls" index="103"]
+position = Vector3(31.5, 0, 63)
+
+[node name="SouthPassage" parent="Generated/Navigation" instance=ExtResource("passage")]
+script = ExtResource("passage_nav")
+
 [node name="PlayerSpawn" parent="Generated/Anchors" index="0"]
-rotation = Vector3(0, 0.93, 0)
+position = Vector3(30, 0, 60)
+metadata/cell = Vector2i(10, 20)
 
 [node name="Ceil_6_2" parent="Generated/Ceilings" index="3"]
 visible = false
@@ -806,7 +824,6 @@ hold_frames = 1
 scene_paths = PackedStringArray("res://game/induction/creatures/FieldXeno.tscn", "res://game/induction/creatures/FieldSpitter.tscn", "res://game/induction/creatures/FieldBloater.tscn", "res://game/induction/creatures/FieldElite.tscn", "res://game/v2/enemies/XenoAcid.tscn", "res://game/v2/enemies/XenoAcidPuddle.tscn", "res://game/v2/enemies/XenoCorpse.tscn", "res://game/v2/enemies/XenoSpitterCorpse.tscn", "res://game/v2/enemies/XenoBruteCorpse.tscn")
 
 [node name="Orders" parent="." instance=ExtResource("3_orders")]
-first_turn_degrees = -53.3
 entrance_lamps = Array[NodePath]([NodePath("../Generated/Lights/Light_8_5/ChapterGlow"), NodePath("../Generated/Lights/Light_5_2/ChapterGlow")])
 
 [node name="Gallery" parent="." instance=ExtResource("4_gallery")]
@@ -856,10 +873,30 @@ material_override = SubResource("Air")
 opening = ExtResource("shore_suno")
 
 [node name="CombatSong" type="AudioStreamPlayer" parent="FieldScore"]
-stream = ExtResource("combat_suno")
+stream = ExtResource("combat_base")
 volume_db = -10.0
 bus = &"Music"
 playback_type = 1
+script = ExtResource("layer_script")
+
+[node name="Kit" type="AudioStreamPlayer" parent="FieldScore/CombatSong"]
+stream = ExtResource("belfry_kit")
+volume_db = -80.0
+bus = &"Music"
+playback_type = 1
+
+[node name="Bass" type="AudioStreamPlayer" parent="FieldScore/CombatSong"]
+stream = ExtResource("belfry_bass")
+volume_db = -80.0
+bus = &"Music"
+playback_type = 1
+
+[node name="Riff" type="AudioStreamPlayer" parent="FieldScore/CombatSong"]
+stream = ExtResource("belfry_riff")
+volume_db = -80.0
+bus = &"Music"
+playback_type = 1
+
 
 [node name="FieldDash" parent="." instance=ExtResource("11_dash")]
 

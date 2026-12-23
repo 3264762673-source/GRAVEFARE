@@ -34,7 +34,7 @@
 [ext_resource type="Script" path="res://game/greyline/archive/voice_spindle.gd" id="9_spindle"]
 [ext_resource type="Script" path="res://game/greyline/archive/archive_switch.gd" id="10_lever"]
 [ext_resource type="PackedScene" path="res://game/d54/common/LeverSwitch.tscn" id="11_switch"]
-[ext_resource type="PackedScene" path="res://game/greyline/archive/VoiceCylinder.tscn" id="12_reel"]
+[ext_resource type="PackedScene" path="res://game/greyline/archive/ArchiveCylinder.tscn" id="12_reel"]
 [ext_resource type="PackedScene" path="res://game/greyline/archive/ArchiveMarks.tscn" id="13_well"]
 
 [ext_resource type="PackedScene" path="res://game/greyline/archive/ArchiveVault.tscn" id="14_vault"]
@@ -50,6 +50,90 @@
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/RegistrySlide.tres" id="stand_RegistrySlide"]
 [ext_resource type="ShaderMaterial" path="res://game/greyline/paving/RegisterStone.tres" id="51_sky"]
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/ReserveLeaf.tres" id="52_leaf"]
+
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="mill_scale"]
+[ext_resource type="Shader" path="res://game/greyline/archive/iron_stock.gdshader" id="stock"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron_albedo"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="iron_normal"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="iron_roughness"]
+[ext_resource type="Shader" path="res://game/greyline/paving/vault_masonry.gdshader" id="masonry"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_ashlar_albedo.png" id="ashlar_albedo"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_ashlar_normal.png" id="ashlar_normal"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_ashlar_roughness.png" id="ashlar_roughness"]
+[ext_resource type="Texture2D" path="res://assets/v2_reliquary/library/brick/color.jpg" id="brick_albedo"]
+[ext_resource type="Texture2D" path="res://assets/v2_reliquary/library/brick/normal.jpg" id="brick_normal"]
+[ext_resource type="Texture2D" path="res://assets/v2_reliquary/library/brick/roughness.jpg" id="brick_roughness"]
+
+[sub_resource type="ShaderMaterial" id="ShaftBrick"]
+shader = ExtResource("masonry")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/facing = ExtResource("brick_albedo")
+shader_parameter/relief = ExtResource("brick_normal")
+shader_parameter/grain = ExtResource("brick_roughness")
+shader_parameter/tint = Color(0.58, 0.53, 0.5, 1)
+shader_parameter/tiles_per_metre = 0.66667
+shader_parameter/overhead = false
+
+[sub_resource type="ShaderMaterial" id="Soot"]
+shader = ExtResource("masonry")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/facing = ExtResource("ashlar_albedo")
+shader_parameter/relief = ExtResource("ashlar_normal")
+shader_parameter/grain = ExtResource("ashlar_roughness")
+shader_parameter/tint = Color(0.436, 0.41, 0.39, 1)
+shader_parameter/tiles_per_metre = 0.66667
+shader_parameter/overhead = true
+
+[sub_resource type="ShaderMaterial" id="Sill"]
+shader = ExtResource("masonry")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/facing = ExtResource("ashlar_albedo")
+shader_parameter/relief = ExtResource("ashlar_normal")
+shader_parameter/grain = ExtResource("ashlar_roughness")
+shader_parameter/tint = Color(0.86, 0.79, 0.72, 1)
+shader_parameter/tiles_per_metre = 1.3333
+shader_parameter/overhead = false
+
+[sub_resource type="ShaderMaterial" id="Gunmetal"]
+shader = ExtResource("stock")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/plate = ExtResource("iron_albedo")
+shader_parameter/relief = ExtResource("iron_normal")
+shader_parameter/grain = ExtResource("iron_roughness")
+shader_parameter/coat = Color(0.27, 0.313, 0.35, 1)
+shader_parameter/vertical_slide = true
+
+[sub_resource type="ShaderMaterial" id="Crimson"]
+shader = ExtResource("stock")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/plate = ExtResource("iron_albedo")
+shader_parameter/relief = ExtResource("iron_normal")
+shader_parameter/grain = ExtResource("iron_roughness")
+shader_parameter/coat = Color(0.446, 0.079, 0.06, 1)
+shader_parameter/metal = 0.39
+shader_parameter/vertical_slide = true
+shader_parameter/frequency = 1.24
+
+[sub_resource type="ShaderMaterial" id="Tread"]
+shader = ExtResource("stock")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/plate = ExtResource("iron_albedo")
+shader_parameter/relief = ExtResource("iron_normal")
+shader_parameter/grain = ExtResource("iron_roughness")
+shader_parameter/coat = Color(0.313, 0.34, 0.365, 1)
+shader_parameter/metal = 0.58
+shader_parameter/walkway = true
+
+[sub_resource type="ShaderMaterial" id="Ramp"]
+shader = ExtResource("stock")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/plate = ExtResource("iron_albedo")
+shader_parameter/relief = ExtResource("iron_normal")
+shader_parameter/grain = ExtResource("iron_roughness")
+shader_parameter/coat = Color(0.313, 0.34, 0.365, 1)
+shader_parameter/metal = 0.58
+shader_parameter/walkway = true
+shader_parameter/crosswise = true
 
 [sub_resource type="StandardMaterial3D" id="ThrowGlassA"]
 resource_local_to_scene = true
@@ -177,6 +261,373 @@ material_override = ExtResource("51_sky")
 [node name="DoorFloor" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="2"]
 material_override = ExtResource("51_sky")
 
+[node name="HallRoof" parent="Generated/Navigation/Structure/M_v2_vault_stone" index="0"]
+material_override = SubResource("Soot")
+
+[node name="A4Roof" parent="Generated/Navigation/Structure/M_v2_vault_stone" index="1"]
+material_override = SubResource("Soot")
+
+[node name="A1Roof" parent="Generated/Navigation/Structure/M_v2_vault_stone" index="2"]
+material_override = SubResource("Soot")
+
+[node name="A2Roof" parent="Generated/Navigation/Structure/M_v2_vault_stone" index="3"]
+material_override = SubResource("Soot")
+
+[node name="WellRoof" parent="Generated/Navigation/Structure/M_v2_vault_stone" index="4"]
+material_override = SubResource("Soot")
+
+[node name="SideRoof" parent="Generated/Navigation/Structure/M_v2_vault_stone" index="5"]
+material_override = SubResource("Soot")
+
+[node name="A3Floor" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="3"]
+material_override = ExtResource("51_sky")
+
+[node name="A4Floor" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="4"]
+material_override = ExtResource("51_sky")
+
+[node name="A1Floor" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="5"]
+material_override = ExtResource("51_sky")
+
+[node name="A2Floor" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="6"]
+material_override = ExtResource("51_sky")
+
+[node name="P0" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="7"]
+material_override = ExtResource("51_sky")
+
+[node name="R1" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="8"]
+material_override = ExtResource("51_sky")
+
+[node name="P1" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="9"]
+material_override = ExtResource("51_sky")
+
+[node name="R2" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="10"]
+material_override = ExtResource("51_sky")
+
+[node name="P2_NW" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="11"]
+material_override = ExtResource("51_sky")
+
+[node name="P2_W" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="12"]
+material_override = ExtResource("51_sky")
+
+[node name="P2_S" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="13"]
+material_override = ExtResource("51_sky")
+
+[node name="R3" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="14"]
+material_override = ExtResource("51_sky")
+
+[node name="P3" parent="Generated/Navigation/Structure/M_v2_dais_stone" index="15"]
+material_override = ExtResource("51_sky")
+
+[node name="RailRamp" parent="Generated/Navigation/Structure/M_v2_iron_crimson" index="0"]
+material_override = SubResource("Crimson")
+
+[node name="RailLanding" parent="Generated/Navigation/Structure/M_v2_iron_crimson" index="1"]
+material_override = SubResource("Crimson")
+
+[node name="RailP0" parent="Generated/Navigation/Structure/M_v2_iron_crimson" index="2"]
+material_override = SubResource("Crimson")
+
+[node name="RailP0End" parent="Generated/Navigation/Structure/M_v2_iron_crimson" index="3"]
+material_override = SubResource("Crimson")
+
+[node name="RailR1" parent="Generated/Navigation/Structure/M_v2_iron_crimson" index="4"]
+material_override = SubResource("Crimson")
+
+[node name="RailR2" parent="Generated/Navigation/Structure/M_v2_iron_crimson" index="5"]
+material_override = SubResource("Crimson")
+
+[node name="RailP2W" parent="Generated/Navigation/Structure/M_v2_iron_crimson" index="6"]
+material_override = SubResource("Crimson")
+
+[node name="RailP2S" parent="Generated/Navigation/Structure/M_v2_iron_crimson" index="7"]
+material_override = SubResource("Crimson")
+
+[node name="RailRecess" parent="Generated/Navigation/Structure/M_v2_iron_crimson" index="8"]
+material_override = SubResource("Crimson")
+
+[node name="RailR3" parent="Generated/Navigation/Structure/M_v2_iron_crimson" index="9"]
+material_override = SubResource("Crimson")
+
+[node name="MassA3Back" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="0"]
+material_override = SubResource("ShaftBrick")
+
+[node name="WallE" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="1"]
+material_override = SubResource("ShaftBrick")
+
+[node name="WallN_W" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="2"]
+material_override = SubResource("ShaftBrick")
+
+[node name="WallN_E" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="3"]
+material_override = SubResource("ShaftBrick")
+
+[node name="WallN_A4Low" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="4"]
+material_override = SubResource("ShaftBrick")
+
+[node name="WallN_Mid" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="5"]
+material_override = SubResource("ShaftBrick")
+
+[node name="A4Back" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="6"]
+material_override = SubResource("ShaftBrick")
+
+[node name="A4SideW" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="7"]
+material_override = SubResource("ShaftBrick")
+
+[node name="A4SideE" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="8"]
+material_override = SubResource("ShaftBrick")
+
+[node name="WallN_A1High" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="9"]
+material_override = SubResource("ShaftBrick")
+
+[node name="A1Back" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="10"]
+material_override = SubResource("ShaftBrick")
+
+[node name="A1SideW" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="11"]
+material_override = SubResource("ShaftBrick")
+
+[node name="A1SideE" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="12"]
+material_override = SubResource("ShaftBrick")
+
+[node name="WallW_N" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="13"]
+material_override = SubResource("ShaftBrick")
+
+[node name="WallW_S" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="14"]
+material_override = SubResource("ShaftBrick")
+
+[node name="WallW_Mid" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="15"]
+material_override = SubResource("ShaftBrick")
+
+[node name="WallW_Top" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="16"]
+material_override = SubResource("ShaftBrick")
+
+[node name="A2Back" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="17"]
+material_override = SubResource("ShaftBrick")
+
+[node name="A2SideN" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="18"]
+material_override = SubResource("ShaftBrick")
+
+[node name="A2SideS" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="19"]
+material_override = SubResource("ShaftBrick")
+
+[node name="EastFill" parent="Generated/Navigation/Structure/M_v2r_crypt_brick" index="20"]
+material_override = SubResource("ShaftBrick")
+
+[node name="GateFrameW" parent="Generated/Navigation/Structure/M_v2_stone_trim" index="0"]
+material_override = SubResource("Sill")
+
+[node name="GateFrameE" parent="Generated/Navigation/Structure/M_v2_stone_trim" index="1"]
+material_override = SubResource("Sill")
+
+[node name="GateSill" parent="Generated/Navigation/Structure/M_v2_stone_trim" index="2"]
+material_override = SubResource("Sill")
+
+[node name="GateLintel" parent="Generated/Navigation/Structure/M_v2_stone_trim" index="3"]
+material_override = SubResource("Sill")
+
+[node name="RecessSill" parent="Generated/Navigation/Structure/M_v2_stone_trim" index="4"]
+material_override = SubResource("Sill")
+
+[node name="LeverCorbel" parent="Generated/Navigation/Structure/M_v2_stone_trim" index="5"]
+material_override = SubResource("Sill")
+
+[node name="LedgeE" parent="Generated/Navigation/Structure/M_v2_stone_trim" index="6"]
+material_override = SubResource("Sill")
+
+[node name="RecessPit" parent="Generated/Navigation/Structure/M_v2_iron" index="0"]
+material_override = SubResource("Gunmetal")
+
+[node name="Trim_5" parent="Generated/Navigation/Structure/M_v2_iron" index="1"]
+material_override = SubResource("Gunmetal")
+
+[node name="Trim_0" parent="Generated/Navigation/Structure/M_v2_iron" index="2"]
+material_override = SubResource("Gunmetal")
+
+[node name="StatueDais" parent="Landmark" index="2"]
+material_override = ExtResource("51_sky")
+
+[node name="Plinth" parent="Machines/RelicCore" index="1"]
+material_override = SubResource("Sill")
+
+[node name="Cap" parent="Machines/RelicCore" index="2"]
+material_override = SubResource("Gunmetal")
+
+[node name="Plate" parent="Machines/LastRamp" index="1"]
+material_override = SubResource("Ramp")
+
+[node name="Deck" parent="Machines/LiftCar" index="1"]
+material_override = SubResource("Tread")
+
+[node name="Beam_-1" parent="Machines/LiftCar" index="2"]
+material_override = SubResource("Crimson")
+
+[node name="Beam_1" parent="Machines/LiftCar" index="3"]
+material_override = SubResource("Crimson")
+
+[node name="Header" parent="Machines/LiftCar" index="4"]
+material_override = SubResource("Crimson")
+
+[node name="Bar_0" parent="Machines/Grate" index="1"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_1" parent="Machines/Grate" index="3"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_2" parent="Machines/Grate" index="5"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_3" parent="Machines/Grate" index="7"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_4" parent="Machines/Grate" index="9"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_5" parent="Machines/Grate" index="11"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_6" parent="Machines/Grate" index="13"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_7" parent="Machines/Grate" index="15"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_8" parent="Machines/Grate" index="17"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_9" parent="Machines/Grate" index="19"]
+material_override = SubResource("Gunmetal")
+
+[node name="Rod_0" parent="Machines/Grate" index="21"]
+material_override = SubResource("Gunmetal")
+
+[node name="Rod_1" parent="Machines/Grate" index="23"]
+material_override = SubResource("Gunmetal")
+
+[node name="Rod_2" parent="Machines/Grate" index="25"]
+material_override = SubResource("Gunmetal")
+
+[node name="Rod_3" parent="Machines/Grate" index="27"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bolt" parent="Machines/Grate" index="28"]
+material_override = SubResource("Crimson")
+
+[node name="Bar_0" parent="Machines/SealR2" index="1"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_1" parent="Machines/SealR2" index="3"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_2" parent="Machines/SealR2" index="5"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_3" parent="Machines/SealR2" index="7"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_4" parent="Machines/SealR2" index="9"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_5" parent="Machines/SealR2" index="11"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_6" parent="Machines/SealR2" index="13"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_7" parent="Machines/SealR2" index="15"]
+material_override = SubResource("Gunmetal")
+
+[node name="Rod_0" parent="Machines/SealR2" index="17"]
+material_override = SubResource("Crimson")
+
+[node name="Rod_1" parent="Machines/SealR2" index="19"]
+material_override = SubResource("Crimson")
+
+[node name="Rod_2" parent="Machines/SealR2" index="21"]
+material_override = SubResource("Crimson")
+
+[node name="Bar_0" parent="Machines/SealR3" index="1"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_1" parent="Machines/SealR3" index="3"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_2" parent="Machines/SealR3" index="5"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_3" parent="Machines/SealR3" index="7"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_4" parent="Machines/SealR3" index="9"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_5" parent="Machines/SealR3" index="11"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_6" parent="Machines/SealR3" index="13"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_7" parent="Machines/SealR3" index="15"]
+material_override = SubResource("Gunmetal")
+
+[node name="Rod_0" parent="Machines/SealR3" index="17"]
+material_override = SubResource("Crimson")
+
+[node name="Rod_1" parent="Machines/SealR3" index="19"]
+material_override = SubResource("Crimson")
+
+[node name="Rod_2" parent="Machines/SealR3" index="21"]
+material_override = SubResource("Crimson")
+
+[node name="Bar_0" parent="Machines/SealR4" index="1"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_1" parent="Machines/SealR4" index="3"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_2" parent="Machines/SealR4" index="5"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_3" parent="Machines/SealR4" index="7"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_4" parent="Machines/SealR4" index="9"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_5" parent="Machines/SealR4" index="11"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_6" parent="Machines/SealR4" index="13"]
+material_override = SubResource("Gunmetal")
+
+[node name="Bar_7" parent="Machines/SealR4" index="15"]
+material_override = SubResource("Gunmetal")
+
+[node name="Rod_0" parent="Machines/SealR4" index="17"]
+material_override = SubResource("Crimson")
+
+[node name="Rod_1" parent="Machines/SealR4" index="19"]
+material_override = SubResource("Crimson")
+
+[node name="Rod_2" parent="Machines/SealR4" index="21"]
+material_override = SubResource("Crimson")
+
+[node name="Mesh" parent="Landmark/Window" index="0"]
+surface_material_override/0 = ExtResource("limewash")
+surface_material_override/1 = SubResource("Sill")
+
+[node name="Mesh" parent="Landmark/Candelabrum_-1" index="0"]
+surface_material_override/0 = SubResource("Gunmetal")
+
+[node name="Mesh" parent="Landmark/Candles_-1" index="0"]
+surface_material_override/0 = SubResource("Gunmetal")
+
+[node name="Mesh" parent="Landmark/Candelabrum_1" index="0"]
+surface_material_override/0 = SubResource("Gunmetal")
+
+[node name="Mesh" parent="Landmark/Candles_1" index="0"]
+surface_material_override/0 = SubResource("Gunmetal")
+
+[node name="Mesh" parent="Landmark/Chandelier" index="0"]
+surface_material_override/0 = SubResource("Gunmetal")
+
 [node name="Model" parent="Landmark/Statue" index="0"]
 visible = false
 
@@ -209,9 +660,11 @@ omni_range = 4.45
 visible = false
 
 [node name="Rail_-1" parent="Machines/LiftCar" index="6" groups=["field_foreground", "scene_surface"]]
+material_override = SubResource("Crimson")
 metadata/roll_margin = 0.9
 
 [node name="Rail_1" parent="Machines/LiftCar" index="8" groups=["field_foreground", "scene_surface"]]
+material_override = SubResource("Crimson")
 metadata/roll_margin = 0.9
 
 [node name="Lamp" parent="Machines/LiftCar" index="9"]
@@ -537,3 +990,9 @@ fade_ends = Dictionary[String, float]({"*": 14.0, "A*Lamp": 10.0, "Power_*": 12.
 [editable path="Machines/Evac"]
 [editable path="Machines/GateLever"]
 [editable path="Machines/ShutterBrake"]
+[editable path="Landmark/Window"]
+[editable path="Landmark/Candelabrum_-1"]
+[editable path="Landmark/Candles_-1"]
+[editable path="Landmark/Candelabrum_1"]
+[editable path="Landmark/Candles_1"]
+[editable path="Landmark/Chandelier"]

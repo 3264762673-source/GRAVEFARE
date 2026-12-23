@@ -19,38 +19,81 @@
 [ext_resource type="Material" path="res://assets/client/greyline/fittings/Livery.tres" id="18_skin"]
 [ext_resource type="Material" path="res://assets/client/greyline/fittings/RegisterGlass.tres" id="19_lamp"]
 
+[ext_resource type="Texture2D" path="res://assets/client/greyline/breakage/Scale.res" id="mill_scale"]
+[ext_resource type="Shader" path="res://game/greyline/archive/iron_stock.gdshader" id="stock"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron_albedo"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="iron_normal"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_roughness.png" id="iron_roughness"]
+
 [sub_resource type="ShaderMaterial" id="Engraving"]
 resource_local_to_scene = true
 shader = ExtResource("2_ring")
 
-[sub_resource type="StandardMaterial3D" id="Oxide"]
-albedo_color = Color(0.185, 0.237, 0.259, 1)
-metallic = 0.36
-roughness = 0.47
+[sub_resource type="ShaderMaterial" id="Oxide"]
+shader = ExtResource("stock")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/plate = ExtResource("iron_albedo")
+shader_parameter/relief = ExtResource("iron_normal")
+shader_parameter/grain = ExtResource("iron_roughness")
+shader_parameter/coat = Color(0.185, 0.237, 0.259, 1)
+shader_parameter/metal = 0.36
+shader_parameter/rough = 0.47
+shader_parameter/frequency = 1.64
+shader_parameter/cabinets = true
 
-[sub_resource type="StandardMaterial3D" id="Enamel"]
-albedo_color = Color(0.245, 0.304, 0.327, 1)
-metallic = 0.34
-roughness = 0.36
-emission_enabled = true
-emission = Color(0.09, 0.147, 0.156, 1)
-emission_energy_multiplier = 0.33
+[sub_resource type="ShaderMaterial" id="Enamel"]
+shader = ExtResource("stock")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/plate = ExtResource("iron_albedo")
+shader_parameter/relief = ExtResource("iron_normal")
+shader_parameter/grain = ExtResource("iron_roughness")
+shader_parameter/coat = Color(0.245, 0.304, 0.327, 1)
+shader_parameter/metal = 0.34
+shader_parameter/rough = 0.36
+shader_parameter/frequency = 1.64
+shader_parameter/cabinets = true
+shader_parameter/enamel_light = Color(0.0297, 0.04851, 0.05148, 1)
 
-[sub_resource type="StandardMaterial3D" id="Bronze"]
-albedo_color = Color(0.783, 0.507, 0.247, 1)
-metallic = 0.71
-roughness = 0.38
-emission_enabled = true
-emission = Color(0.36, 0.181, 0.05, 1)
-emission_energy_multiplier = 0.45
+[sub_resource type="ShaderMaterial" id="Bronze"]
+shader = ExtResource("stock")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/plate = ExtResource("iron_albedo")
+shader_parameter/relief = ExtResource("iron_normal")
+shader_parameter/grain = ExtResource("iron_roughness")
+shader_parameter/coat = Color(0.783, 0.507, 0.247, 1)
+shader_parameter/metal = 0.71
+shader_parameter/rough = 0.38
+shader_parameter/frequency = 1.64
+shader_parameter/cabinets = true
+shader_parameter/copper = true
+shader_parameter/enamel_light = Color(0.162, 0.08145, 0.0225, 1)
 
-[sub_resource type="StandardMaterial3D" id="Brass"]
-albedo_color = Color(0.911, 0.671, 0.36, 1)
-metallic = 0.7
-roughness = 0.29
-emission_enabled = true
-emission = Color(0.56, 0.33, 0.141, 1)
-emission_energy_multiplier = 0.48
+[sub_resource type="ShaderMaterial" id="Interlock"]
+shader = ExtResource("stock")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/plate = ExtResource("iron_albedo")
+shader_parameter/relief = ExtResource("iron_normal")
+shader_parameter/grain = ExtResource("iron_roughness")
+shader_parameter/coat = Color(0.783, 0.507, 0.247, 1)
+shader_parameter/metal = 0.71
+shader_parameter/rough = 0.38
+shader_parameter/frequency = 1.64
+shader_parameter/copper = true
+shader_parameter/enamel_light = Color(0.162, 0.08145, 0.0225, 1)
+
+[sub_resource type="ShaderMaterial" id="Brass"]
+shader = ExtResource("stock")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/plate = ExtResource("iron_albedo")
+shader_parameter/relief = ExtResource("iron_normal")
+shader_parameter/grain = ExtResource("iron_roughness")
+shader_parameter/coat = Color(0.911, 0.671, 0.36, 1)
+shader_parameter/metal = 0.7
+shader_parameter/rough = 0.29
+shader_parameter/frequency = 1.64
+shader_parameter/cabinets = true
+shader_parameter/copper = true
+shader_parameter/enamel_light = Color(0.2688, 0.1584, 0.06768, 1)
 
 [sub_resource type="StandardMaterial3D" id="Amber"]
 albedo_color = Color(0.81, 0.49, 0.18, 1)
@@ -242,7 +285,7 @@ radial_segments = 16
 rings = 1
 
 [sub_resource type="BoxMesh" id="Bar"]
-material = SubResource("Bronze")
+material = SubResource("Interlock")
 size = Vector3(0.118, 0.218, 1.81)
 
 [sub_resource type="BoxMesh" id="Catch"]

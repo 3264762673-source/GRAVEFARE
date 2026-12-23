@@ -162,7 +162,11 @@ func _nave() -> void:
 	hall.set_window_enabled(true)
 	u.check(_hands.window_active and _relay.window_active, "both apertures reopened")
 	var start: Vector3 = player.global_position
-	u.check(start.distance_to(Vector3(28.5, 0, 43.5)) < 0.15, "field spawn")
+	u.check(start.distance_to(Vector3(30, 0, 60)) < 0.15, "field spawn")
+	# Reach the same comparison station from the new rear passage on foot.
+	await _walk_to(Vector3(28.5, 0, 43.5), 0.25)
+	await u.frames(12)
+	u.check(player.global_position.distance_to(Vector3(28.5, 0, 43.5)) < 0.65, "hall entrance")
 	_face(Vector3(28.5, 1.6, 18.0))
 	await _record("door", [_hands])
 	await _advance()

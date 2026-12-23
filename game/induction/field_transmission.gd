@@ -4,9 +4,17 @@ extends Label
 signal radio_opened
 
 const Story = preload("res://game/induction/last_train_story.gd")
-const BELFRY_HINTS := {
+const FIELD_CALLS := {
 	"field.winch": preload("res://audio/rail_english/field.winch.wav"),
 	"field.signal_lost": preload("res://audio/rail_english/field.signal_lost.wav"),
+	"field.switch_west": preload("res://audio/rail_english/field.switch_west.wav"),
+	"field.cart_down": preload("res://audio/rail_english/field.cart_down.wav"),
+	"field.freight": preload("res://audio/rail_english/field.freight.wav"),
+	"field.grate": preload("res://audio/rail_english/field.grate.wav"),
+	"field.drop_span": preload("res://audio/rail_english/field.drop_span.wav"),
+	"field.aboard": preload("res://audio/rail_english/field.aboard.wav"),
+	"field.safe": preload("res://audio/rail_english/field.safe.wav"),
+	"field.reached": preload("res://audio/rail_english/field.reached.wav"),
 }
 const CALLS := {
 	"field.winch": "NAT SHAW   Pull the winch lever at the end of the passage.",
@@ -150,9 +158,9 @@ func message(key: String, seconds: float, contact: AudioStreamPlayer = null) -> 
 		# The first 2.5 seconds of the prologue take are Ellie's wait.
 		_speaker = contact
 		_speaker.play(2.5)
-	elif BELFRY_HINTS.has(key):
+	elif FIELD_CALLS.has(key):
 		_speaker = $"../../Dialogue"
-		_pending_clip = BELFRY_HINTS[key]
+		_pending_clip = FIELD_CALLS[key]
 		_voice_at = 0.28
 		seconds = maxf(seconds, _voice_at + _pending_clip.get_length() + 0.25)
 	_duration = seconds
@@ -176,10 +184,8 @@ func _next() -> void:
 	_record_pending = true
 	_pending_clip = part.stream
 	# Give the key time to settle. Seven needs a beat to answer the headcount.
-	_voice_at = 0.10
-	if part.id in ["howmany", "winch", "arrival", "rear", "count", "correction"]:
-		_voice_at = 0.29
-	elif part.id in ["alone", "terminus"]:
+	_voice_at = 0.29
+	if part.id in ["alone", "terminus"]:
 		_voice_at = 0.49
 	_refresh_text()
 

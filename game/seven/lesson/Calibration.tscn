@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/seven/lesson/calibration.gd" id="logic"]
+[ext_resource type="PackedScene" path="res://game/seven/lesson/EchoPanel.tscn" id="display"]
+
+[node name="Calibration" type="Control"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("logic")
+
+[node name="Panel" parent="." instance=ExtResource("display")]
+layout_mode = 1
+
+[node name="Voice" type="AudioStreamPlayer" parent="."]
+bus = &"Voice"

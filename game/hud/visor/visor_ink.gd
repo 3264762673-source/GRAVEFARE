@@ -1,5 +1,6 @@
 extends RefCounted
-## Strokes get a dark keyline for bright backgrounds. No backing surfaces.
+## Strokes get a dark keyline for bright backgrounds. The mission and
+## ECHO receiver use the same tinted glass behind their text.
 ## Distances use the project's 720-high UI coordinates.
 
 const Batch = preload("res://game/hud/visor/stroke_batch.gd")
@@ -11,6 +12,29 @@ const AMBER := Color("ffbc66")
 const ALERT := Color("ff6856")
 const INK := Color("06121e")
 const SHADE := Color("020a12c9")
+
+
+static func glass_plate(canvas: Control, box: Rect2, divider: float = 0.0) -> void:
+	var w := box.size.x
+	var h := box.size.y
+	if w < 48.0 or h < 20.0:
+		return
+	var at := box.position
+	var rim := PackedVector2Array([at + Vector2(12, 0), at + Vector2(w - 5, 0),
+			at + Vector2(w, 5), at + Vector2(w, h - 12), at + Vector2(w - 12, h),
+			at + Vector2(5, h), at + Vector2(0, h - 5), at + Vector2(0, 12)])
+	var glass := Color("132d40e8")
+	var base := Color("040f1dde")
+	canvas.draw_polygon(rim, PackedColorArray([glass, glass, glass, base, base, base, base, glass]))
+	rim.append(rim[0])
+	canvas.draw_polyline(rim, Color(INK, 0.88), 4.0, true)
+	canvas.draw_polyline(rim, Color(ICE, 0.62), 1.4, true)
+	if divider > 0.0:
+		canvas.draw_line(at + Vector2(divider, 9), at + Vector2(divider, h - 9), Color(ICE, 0.37), 1.2)
+	canvas.draw_line(at + Vector2(13, 2), at + Vector2(49, 2), ICE, 2.0)
+	for j in 3:
+		var tip := at + Vector2(w - 23 - j * 6, h - 4)
+		canvas.draw_line(tip, tip + Vector2(3, -5), Color(ICE, 0.65), 2.0, true)
 
 
 # A small feathered shadow separates transient deltas from the lit rail.

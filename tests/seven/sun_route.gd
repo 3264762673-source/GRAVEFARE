@@ -8,6 +8,7 @@ const REFERENCES := preload("res://tests/seven/sun_reference.tscn")
 const CLAY := preload("res://tests/seven/sun_clay.gdshader")
 const WEST_CAMERAS := {
 	"door": [Vector3(30, 1.61, 49.3), Vector3(30, 1.74, 10), 74.0],
+	# Retain the original hall viewpoint for prior-image and reflection comparisons.
 	"spawn": [Vector3(28.5, 1.61, 43.5), Vector3(28.5, 1.61, 10), 74.0],
 	"return": [Vector3(30.6, 1.61, 39.5), Vector3(30, 1.75, 48.5), 69.0],
 	"window": [Vector3(28.6, 1.61, 37.9), Vector3(18.0, 7.76, 39.5), 64.0],
@@ -149,7 +150,7 @@ func _run() -> void:
 			break
 	await u.frames(4)
 	u.check(not _orders.active and game.player.camera.current, "actual field handoff")
-	u.check(_room.spawn_transform().origin.is_equal_approx(Vector3(28.5, 0, 43.5)), "fixed spawn")
+	u.check(_room.spawn_transform().origin.is_equal_approx(Vector3(30, 0, 60)), "fixed spawn")
 	if OS.get_cmdline_user_args().has("entry"):
 		await u.screenshot("live_entry")
 	game._set_gameplay_hud_visible(false)
@@ -561,12 +562,13 @@ func _restart() -> void:
 
 func _stride() -> void:
 	# The second run retains all installed post and view-model layers.
-	# Move around the box at the real spawn, then cross the light on foot.
+	# Walk the rear passage and cross the same light on foot.
 	var actor: Node3D = game.player
 	actor.set_input_owner(&"script")
 	var marks: Array[float] = [40.4, 37.6, 35.4, 33.45, 31.5]
 	var steps: Array[Dictionary] = []
-	for tick: int in 390:
+	var approach_ticks := ceili(16.5 * Engine.physics_ticks_per_second / actor.balance.walk_speed)
+	for tick: int in 390 + approach_ticks:
 		var x: float = actor.global_position.x
 		actor.intent.move = Vector2(clampf((30.14 - x) * 2.4, -1.0, 1.0), 0.4 if x < 29.68 else 1.0)
 		await physics_frame

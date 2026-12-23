@@ -1,5 +1,8 @@
-extends AudioStreamPlayer
-## One score per field chapter. The first chapter owns its own two players.
+extends "res://audio/greyline_music/layered_score.gd"
+## Chapter one starts its own layered score after the prologue.
+@export var kits: Array[AudioStream]
+@export var basses: Array[AudioStream]
+@export var riffs: Array[AudioStream]
 @export var menu: AudioStream
 @export var chapters: Array[AudioStream]
 @export var clear: AudioStream
@@ -11,10 +14,18 @@ var _finale := false
 
 
 func _select(next: AudioStream) -> void:
-	stop()
+	stop_layers()
 	stream = next
-	if stream != null:
+	if stream == null:
+		return
+	var index := chapters.find(next)
+	if index < 0:
 		play()
+		return
+	$Kit.stream = kits[index]
+	$Bass.stream = basses[index]
+	$Riff.stream = riffs[index]
+	start_layers()
 
 
 func show_menu() -> void:

@@ -14,6 +14,8 @@ signal window_changed(active: bool)
 			window_changed.emit(value)
 @export var paving: Material
 @export var masonry: Material
+@export var carved_trim: Material
+@export var vault_stone: Material
 @export var service_lane: Material
 @export var side_pane: Material
 @export var stand_enamel: Material
@@ -27,7 +29,9 @@ func _enter_tree() -> void:
 		if slab.scene_file_path.ends_with("V2Floor.tscn"):
 			slab.get_node("Mesh").set_surface_override_material(0, paving)
 	var castings: Dictionary[Mesh, Mesh] = {}
-	for pier: Node in hall.get_node("Walls").get_children():
+	var modules := hall.get_node("Walls").get_children()
+	modules.append_array(hall.get_node("../Ceilings").get_children())
+	for pier: Node in modules:
 		var mesh: MeshInstance3D = pier.get_node_or_null("Mesh") as MeshInstance3D
 		if mesh == null or mesh.mesh == null:
 			continue
@@ -41,6 +45,10 @@ func _enter_tree() -> void:
 				match old.resource_path.get_file():
 					"v2_ashlar_wall.tres":
 						finish = masonry
+					"v2_stone_trim.tres":
+						finish = carved_trim
+					"v2_vault_stone.tres":
+						finish = vault_stone
 					"v2_glass.tres":
 						finish = side_pane
 					_:

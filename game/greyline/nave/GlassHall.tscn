@@ -27,6 +27,30 @@
 [ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_glass_albedo.png" id="19_glass"]
 [ext_resource type="Shader" path="res://game/induction/relics/enamel.gdshader" id="20_dial"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/fittings/BridgeShoes.tscn" id="21_shoes"]
+[ext_resource type="Shader" path="res://game/greyline/paving/vault_masonry.gdshader" id="vault"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_ashlar_albedo.png" id="ashlar"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_ashlar_normal.png" id="relief"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_ashlar_roughness.png" id="grain"]
+
+[sub_resource type="ShaderMaterial" id="CarvedTrim"]
+shader = ExtResource("vault")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/facing = ExtResource("ashlar")
+shader_parameter/relief = ExtResource("relief")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/floor_y = 0.0
+shader_parameter/tint = Color(0.84, 0.79, 0.71, 1)
+shader_parameter/tiles_per_metre = 1.3333
+
+[sub_resource type="ShaderMaterial" id="VaultStone"]
+shader = ExtResource("vault")
+shader_parameter/scale_map = ExtResource("mill_scale")
+shader_parameter/facing = ExtResource("ashlar")
+shader_parameter/relief = ExtResource("relief")
+shader_parameter/grain = ExtResource("grain")
+shader_parameter/floor_y = 0.0
+shader_parameter/tint = Color(0.35, 0.32, 0.31, 1)
+shader_parameter/overhead = true
 
 [sub_resource type="ShaderMaterial" id="Patina"]
 shader = ExtResource("20_dial")
@@ -53,6 +77,8 @@ size = Vector2(24, 6)
 script = ExtResource("7_coat")
 paving = ExtResource("8_mat")
 masonry = ExtResource("9_mat")
+carved_trim = SubResource("CarvedTrim")
+vault_stone = SubResource("VaultStone")
 service_lane = ExtResource("10_mat")
 side_pane = SubResource("Lancet")
 stand_enamel = SubResource("Patina")

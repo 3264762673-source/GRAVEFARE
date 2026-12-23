@@ -227,7 +227,11 @@ func objective_info() -> Dictionary:
 		return info
 	if phase == &"approach":
 		if not gallery_entered:
-			info.text = GameText.text("field.first_path", "Raise the bridge · Left passage", {})
+			const PASSAGE_EXIT_Z := 45.0
+			if player.global_position.z > PASSAGE_EXIT_Z:
+				info.text = GameText.text("field.passage", "Go straight, then left into maintenance", {})
+			else:
+				info.text = GameText.text("field.first_path", "Raise the bridge · Left passage", {})
 		elif not _gallery_clear():
 			var wave := 3 if spawned_segments.has(&"gallery3") else (2 if spawned_segments.has(&"gallery2") else 1)
 			info.text = GameText.text("field.gallery_dead", "Clear a path to the winch · Wave {count}/3", {"count": wave})

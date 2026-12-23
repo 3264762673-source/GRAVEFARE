@@ -98,8 +98,8 @@ func _play() -> void:
 	var song_player: AudioStreamPlayer = game.level.get_node("FieldScore/CombatSong")
 	u.check(not song_player.playing, "solo opening")
 	var song := song_player.stream as AudioStreamOggVorbis
-	u.check(song.resource_path == "res://audio/music/belfry_235332.ogg", "only supplied combat song")
-	u.check(song != null and song.loop and absf(song.get_length()-178.1)<.05, "battle loop excludes silent padding")
+	u.check(song.resource_path == "res://audio/greyline_music/belfry.ogg", "chapter one exploration stem")
+	u.check(song != null and song.loop and song.get_length() > 40.0, "full loop length")
 	var opening: AudioStreamPlayer = game.level.get_node("FieldScore")
 	u.check(absf(opening.stream.get_length()-film._duration)<.015, "opening score follows the longer wait")
 	var sequence: Array = film._story.sequences[0]

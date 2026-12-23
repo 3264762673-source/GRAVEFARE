@@ -12,6 +12,11 @@ varying vec3 lighting;
 varying float recess;
 varying float edge;
 varying float lamp;
+#ifdef FIELD_LIVERY
+uniform sampler2D scale_map : filter_linear_mipmap, repeat_enable;
+uniform float field_wear : hint_range(0.0, 1.0, 0.01) = 0.0;
+varying vec3 scale_plane;
+#endif
 #ifdef MAIL_CAB
 varying vec3 pane;
 uniform sampler2D scale_map : filter_linear_mipmap, repeat_enable;
@@ -64,6 +69,17 @@ void vertex() {
 	recess = clamp(UV.y, 0.0, 1.0);
 	// The fractional overrun is authored only at exposed fillets.
 	edge = clamp((UV.y - 1.0) * 5.0, 0.0, 1.0);
+#ifdef FIELD_LIVERY
+	// Keep runoff vertical on upright panels and turn it along flat tops.
+	// Bare hardware tarnishes less than painted iron. Leave the gasket,
+	// glass, leather, ivory lettering and signal colours intact.
+	vec2 face = vec2(VERTEX.x + 0.83 * VERTEX.z, VERTEX.y + abs(NORMAL.y) * VERTEX.z);
+	float finish = m > 0.5 && m < 6.5 ? 0.68 : 0.0;
+	if ((m > 1.5 && m < 2.5) || (m > 7.5 && m < 8.5)) {
+		finish = 1.0;
+	}
+	scale_plane = vec3(face, finish * field_wear);
+#endif
 	scuff = vec2(VERTEX.x + 0.847 * VERTEX.z, VERTEX.y + 0.36 * VERTEX.x - 0.21 * VERTEX.z);
 	scuff = scuff * 0.88 + vec2(0.123, -0.183) * m;
 #ifdef DAWN_DRIVE
@@ -104,6 +120,22 @@ void fragment() {
 	float soften = min(1.0, dot(slope, slope));
 	float rough = clamp(0.53 - 0.28 * metal + 0.13 * moss - 0.1 * contrast + 0.15 * soften, 0.24, 0.84);
 	vec2 scratch = ridges * clarity * (0.12 + 0.20 * wear) * (1.0 - lamp);
+#ifdef FIELD_LIVERY
+	// Mip-filtered paint loss survives beyond the fine scratch fade.
+	if (field_wear > 0.0) {
+		vec4 crust = texture(scale_map, scale_plane.xy * 0.49 + vec2(0.13, 0.64));
+		vec4 stain = texture(scale_map, scale_plane.xy * vec2(0.193, 0.157));
+		float pitting = 0.54 * crust.r + 0.33 * stain.r + 0.13 * crust.a;
+		float drip = smoothstep(0.51, 0.78, stain.g + 0.22 * (crust.g - 0.5));
+		float oxide = scale_plane.z * smoothstep(0.52, 0.67, pitting + 0.08 * drip);
+		float rub = scale_plane.z * smoothstep(0.65, 0.77, pitting + 0.21 * edge + 0.09 * crust.b);
+		paint *= 1.0 + scale_plane.z * (0.48 * (stain.r - 0.5) - 0.36 * drip - 0.31 * crust.b);
+		paint = mix(paint, vec3(0.235, 0.097, 0.046) * (0.47 + crust.a), 0.78 * oxide);
+		paint = mix(paint, vec3(0.48, 0.45, 0.38) * (0.55 + crust.a), 0.82 * rub);
+		metal = mix(metal * (1.0 - 0.75 * oxide), 0.78, rub);
+		rough = mix(mix(rough, 0.89, oxide), 0.31, rub);
+	}
+#endif
 #ifdef MAIL_CAB
 	// Gravity streaks follow the cab through every switch. The carriage
 	// windows and state lenses keep their original reflection and signal.

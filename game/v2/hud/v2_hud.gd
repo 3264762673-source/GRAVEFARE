@@ -416,19 +416,7 @@ func _draw_mission_plate() -> void:
 	var h := plate.size.y
 	if w < 140.0 or h < 20.0:
 		return
-	var rim := PackedVector2Array([Vector2(12, 0), Vector2(w - 5, 0), Vector2(w, 5),
-			Vector2(w, h - 12), Vector2(w - 12, h), Vector2(5, h), Vector2(0, h - 5), Vector2(0, 12)])
-	var glass := Color("132d40e8")
-	var base := Color("040f1dde")
-	plate.draw_polygon(rim, PackedColorArray([glass, glass, glass, base, base, base, base, glass]))
-	rim.append(rim[0])
-	plate.draw_polyline(rim, Color(Ink.INK, 0.88), 4.0, true)
-	plate.draw_polyline(rim, Color(Ink.ICE, 0.62), 1.4, true)
-	plate.draw_line(Vector2(52, 9), Vector2(52, h - 9), Color(Ink.ICE, 0.37), 1.2)
-	plate.draw_line(Vector2(13, 2), Vector2(49, 2), Ink.ICE, 2.0)
-	for j in 3:
-		var tip := Vector2(w - 23 - j * 6, h - 4)
-		plate.draw_line(tip, tip + Vector2(3, -5), Color(Ink.ICE, 0.65), 2.0, true)
+	Ink.glass_plate(plate, Rect2(Vector2.ZERO, plate.size), 52.0)
 
 
 func _draw_dial_crests() -> void:
