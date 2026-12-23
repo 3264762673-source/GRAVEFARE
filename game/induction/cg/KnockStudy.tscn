@@ -1,0 +1,266 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/cg/knock_study.gd" id="motion"]
+[ext_resource type="PackedScene" path="res://game/seven/harness/HandRig.tscn" id="glove"]
+[ext_resource type="ArrayMesh" path="res://assets/models/FieldGauntlet/bracer.obj" id="sleeve"]
+[ext_resource type="Shader" path="res://game/seven/alloy/armour.gdshader" id="armour"]
+[ext_resource type="Shader" path="res://game/induction/contact_patch.gdshader" id="shade"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="relief"]
+
+[sub_resource type="ShaderMaterial" id="Enamel"]
+shader = ExtResource("armour")
+shader_parameter/mask_source = 0
+shader_parameter/near_depth = false
+shader_parameter/alloy_paint = Color(0.145, 0.244, 0.259, 1)
+shader_parameter/alloy_steel = Color(0.401, 0.44, 0.466, 1)
+shader_parameter/alloy_copper = Color(0.529, 0.345, 0.215, 1)
+
+[sub_resource type="ShaderMaterial" id="Seal"]
+shader = ExtResource("armour")
+shader_parameter/mask_source = 2
+shader_parameter/near_depth = false
+
+[sub_resource type="CylinderMesh" id="Joint"]
+top_radius = 0.052
+bottom_radius = 0.059
+height = 0.132
+radial_segments = 16
+
+[sub_resource type="StandardMaterial3D" id="Iron"]
+albedo_color = Color(0.64, 0.733, 0.81, 1)
+albedo_texture = ExtResource("iron")
+metallic = 0.62
+roughness = 0.36
+normal_enabled = true
+normal_scale = 0.46
+normal_texture = ExtResource("relief")
+uv1_triplanar = true
+uv1_scale = Vector3(1.38, 1.38, 1.38)
+
+[sub_resource type="StandardMaterial3D" id="Lip"]
+albedo_color = Color(0.43, 0.5, 0.56, 1)
+metallic = 0.78
+roughness = 0.31
+
+[sub_resource type="StandardMaterial3D" id="Channel"]
+albedo_color = Color(0.067, 0.081, 0.097, 1)
+metallic = 0.39
+roughness = 0.52
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+albedo_color = Color(0.64, 0.39, 0.17, 1)
+metallic = 0.76
+roughness = 0.37
+
+[sub_resource type="BoxMesh" id="Casing"]
+size = Vector3(0.778, 0.354, 0.391)
+material = SubResource("Channel")
+
+[sub_resource type="BoxMesh" id="Face"]
+size = Vector3(0.59, 0.023, 0.398)
+material = SubResource("Iron")
+
+[sub_resource type="BoxMesh" id="Flange"]
+size = Vector3(0.187, 0.023, 0.398)
+material = SubResource("Iron")
+
+[sub_resource type="BoxMesh" id="Trim"]
+size = Vector3(0.006, 0.009, 0.398)
+material = SubResource("Lip")
+
+[sub_resource type="BoxMesh" id="Rail"]
+size = Vector3(0.791, 0.014, 0.011)
+material = SubResource("Lip")
+
+[sub_resource type="BoxMesh" id="Band"]
+size = Vector3(0.788, 0.002, 0.007)
+material = SubResource("Brass")
+
+[sub_resource type="CylinderMesh" id="Bolt"]
+material = SubResource("Brass")
+top_radius = 0.007
+bottom_radius = 0.009
+height = 0.004
+radial_segments = 6
+rings = 0
+
+[sub_resource type="ShaderMaterial" id="Contact"]
+shader = ExtResource("shade")
+
+[sub_resource type="PlaneMesh" id="Patch"]
+material = SubResource("Contact")
+size = Vector2(0.06, 0.046)
+
+[sub_resource type="StandardMaterial3D" id="Water"]
+albedo_color = Color(0.41, 0.614, 0.722, 1)
+metallic = 0.54
+roughness = 0.17
+rim_enabled = true
+rim = 0.87
+emission_enabled = true
+emission = Color(0.094, 0.2, 0.256, 1)
+emission_energy_multiplier = 0.72
+
+[sub_resource type="SphereMesh" id="Pearl"]
+material = SubResource("Water")
+radius = 0.00185
+height = 0.0037
+radial_segments = 10
+rings = 5
+
+[sub_resource type="MultiMesh" id="Spray"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("Pearl")
+
+[sub_resource type="StandardMaterial3D" id="Clay"]
+albedo_color = Color(0.6, 0.61, 0.63, 1)
+roughness = 0.79
+
+[sub_resource type="StandardMaterial3D" id="Slate"]
+albedo_color = Color(0.256, 0.267, 0.284, 1)
+roughness = 0.91
+
+[sub_resource type="Environment" id="Bench"]
+background_mode = 1
+background_color = Color(0.095, 0.108, 0.122, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.63, 0.65, 0.68, 1)
+ambient_light_energy = 0.65
+
+[node name="KnockStudy" type="Node3D"]
+script = ExtResource("motion")
+glove_clay = SubResource("Clay")
+plate_clay = SubResource("Slate")
+
+[node name="Plate" type="Node3D" parent="."]
+
+[node name="Casing" type="MeshInstance3D" parent="Plate"]
+position = Vector3(-0.072, -0.2, 0)
+layers = 131072
+cast_shadow = 0
+mesh = SubResource("Casing")
+
+[node name="Face" type="MeshInstance3D" parent="Plate"]
+position = Vector3(-0.174, -0.0115, 0)
+layers = 131072
+cast_shadow = 0
+mesh = SubResource("Face")
+
+[node name="Flange" type="MeshInstance3D" parent="Plate"]
+position = Vector3(0.2235, -0.0118, 0)
+layers = 131072
+cast_shadow = 0
+mesh = SubResource("Flange")
+
+[node name="PolishedLip" type="MeshInstance3D" parent="Plate"]
+position = Vector3(0.121, -0.005, 0)
+rotation_degrees = Vector3(0, 0, -24)
+layers = 131072
+cast_shadow = 0
+mesh = SubResource("Trim")
+
+[node name="InnerLip" type="MeshInstance3D" parent="Plate"]
+position = Vector3(0.1301, -0.005, 0)
+rotation_degrees = Vector3(0, 0, 27)
+layers = 131072
+cast_shadow = 0
+mesh = SubResource("Trim")
+
+[node name="Heel" type="MeshInstance3D" parent="Plate"]
+position = Vector3(-0.076,-0.007,-0.204)
+layers = 131072
+cast_shadow = 0
+mesh = SubResource("Rail")
+
+[node name="Inlay" type="MeshInstance3D" parent="Plate"]
+position = Vector3(-0.076,0.0007,-0.178)
+layers = 131072
+cast_shadow = 0
+mesh = SubResource("Band")
+
+[node name="BoltL" type="MeshInstance3D" parent="Plate"]
+position = Vector3(-0.273,0.001,-0.146)
+layers = 131072
+cast_shadow = 0
+mesh = SubResource("Bolt")
+
+[node name="BoltR" type="MeshInstance3D" parent="Plate"]
+position = Vector3(0.096,0.001,-0.146)
+layers = 131072
+cast_shadow = 0
+mesh = SubResource("Bolt")
+
+[node name="BoltN" type="MeshInstance3D" parent="Plate"]
+position = Vector3(0.096,0.001,0.138)
+layers = 131072
+cast_shadow = 0
+mesh = SubResource("Bolt")
+
+[node name="First" type="Marker3D" parent="."]
+position = Vector3(0.062, 0, -0.021)
+
+[node name="Second" type="Marker3D" parent="."]
+position = Vector3(0.071, 0, -0.013)
+
+[node name="Wrist" type="Node3D" parent="."]
+position = Vector3(-0.03, 0.135, -0.003)
+rotation_degrees = Vector3(9,41,2)
+
+[node name="Sleeve" type="MeshInstance3D" parent="Wrist"]
+transform = Transform3D(0, 0, -0.82, 0, 0.82, 0, 0.82, 0, 0, -0.274, 0.001, 0.0)
+layers = 131072
+cast_shadow = 0
+mesh = ExtResource("sleeve")
+material_override = SubResource("Enamel")
+
+[node name="Cuff" type="MeshInstance3D" parent="Wrist"]
+position = Vector3(-0.039, 0, 0)
+rotation = Vector3(0, 0, 1.570796)
+layers = 131072
+cast_shadow = 0
+mesh = SubResource("Joint")
+material_override = SubResource("Seal")
+
+[node name="Palm" parent="Wrist" instance=ExtResource("glove")]
+transform = Transform3D(0.01,0,0,0,0.01,0,0,0,0.01,0,0,0)
+
+[node name="Impact" type="Node3D" parent="."]
+
+[node name="Contact" type="MeshInstance3D" parent="Impact"]
+layers = 131072
+cast_shadow = 0
+mesh = SubResource("Patch")
+
+[node name="Shade" type="MeshInstance3D" parent="Impact"]
+layers = 131072
+cast_shadow = 0
+mesh = SubResource("Patch")
+
+[node name="Drops" type="MultiMeshInstance3D" parent="Impact"]
+layers = 131072
+cast_shadow = 0
+multimesh = SubResource("Spray")
+
+[node name="Side" type="Camera3D" parent="."]
+projection = 1
+size = 0.328
+near = 0.02
+far = 2.1
+position = Vector3(-0.101, 0.16, 0.93)
+rotation_degrees = Vector3(-3, 0, 0)
+environment = SubResource("Bench")
+cull_mask = 131072
+current = false
+
+[node name="Front" type="Camera3D" parent="."]
+projection = 1
+size = 0.328
+near = 0.02
+far = 2.1
+position = Vector3(0.9, 0.18, 0.05)
+rotation_degrees = Vector3(-4, 90, 0)
+environment = SubResource("Bench")
+cull_mask = 131072
+current = false

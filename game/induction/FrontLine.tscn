@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/induction/front_line.gd" id="1_track"]
+[ext_resource type="PackedScene" path="res://game/induction/cg/KnockStudy.tscn" id="knock"]
 [ext_resource type="PackedScene" path="res://assets/models/V2-MARINE/V2-MARINE.tscn" id="2_finn"]
 [ext_resource type="PackedScene" path="res://assets/models/V2-BRUTE/V2-BRUTE.tscn" id="3_lead"]
 [ext_resource type="PackedScene" path="res://assets/models/V2-XENO/V2-XENO.tscn" id="4_pack"]
@@ -195,6 +196,10 @@ omni_range = 9.0
 
 
 [node name="Ward" parent="." instance=ExtResource("2_finn")]
+
+[node name="KnockStudy" parent="." instance=ExtResource("knock")]
+visible = false
+position = Vector3(-0.092, 0.338, 0.794)
 
 [node name="Port" type="Node3D" parent="."]
 script = ExtResource("city")

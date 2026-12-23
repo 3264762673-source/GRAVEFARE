@@ -236,6 +236,7 @@ func hold(on: bool) -> void:
 
 
 func stop() -> void:
+	$KnockStudy.reset()
 	_shore_time = -1.0
 	for layer in _shore_layers:
 		layer.stop()
@@ -552,6 +553,7 @@ func _weapon(t: float, camera: Transform3D, age: float, target: Vector3, punch: 
 
 func sample(seconds: float, sound: bool, camera: Transform3D) -> void:
 	show()
+	$KnockStudy.sample(seconds)
 	var age := 1.0
 	for shot: float in BURSTS:
 		if shot > seconds:
