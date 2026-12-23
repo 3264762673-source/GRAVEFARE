@@ -21,13 +21,40 @@
 [ext_resource type="Script" path="res://game/induction/coast_works.gd" id="coast"]
 [ext_resource type="Script" path="res://game/induction/calder_port.gd" id="city"]
 [ext_resource type="Shader" path="res://game/induction/calder_night.gdshader" id="sky"]
+[ext_resource type="Shader" path="res://game/induction/cg/shore/sea_sky.gdshader" id="open_sea"]
 
 [ext_resource type="PackedScene" path="res://game/seven/quay/Quay.tscn" id="walk"]
 [ext_resource type="ArrayMesh" path="res://game/induction/last_train/Vault.res" id="station"]
 [ext_resource type="Shader" path="res://game/induction/station_mouth.gdshader" id="enamel"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron"]
+[ext_resource type="Shader" path="res://game/induction/south_surf.gdshader" id="surf"]
+[ext_resource type="Texture2D" path="res://assets/v2_bastion/library/sand/color.jpg" id="sand"]
+[ext_resource type="Texture2D" path="res://assets/v2_bastion/library/sand/normal.jpg" id="ripple"]
+[ext_resource type="Texture2D" path="res://assets/v2_bastion/library/sand/roughness.jpg" id="grain"]
+[ext_resource type="Texture2D" path="res://game/induction/ocean-normal.png" id="chop"]
+[ext_resource type="Texture2D" path="res://assets/v2_reliquary/library/riverbed/pebble-color.jpg" id="shingle"]
+[ext_resource type="Texture2D" path="res://assets/v2_reliquary/library/riverbed/pebble-normal.jpg" id="pebbles"]
+[ext_resource type="Script" path="res://game/induction/cg/shore/contact_view.gd" id="view"]
+[ext_resource type="PackedScene" path="res://game/induction/cg/shore/ContactView.tscn" id="contact"]
 
 [sub_resource type="ShaderMaterial" id="StationIron"]
 shader = ExtResource("enamel")
+shader_parameter/surface_texture = ExtResource("iron")
+
+[sub_resource type="ShaderMaterial" id="SouthSurf"]
+resource_local_to_scene = true
+shader = ExtResource("surf")
+shader_parameter/surface_texture = ExtResource("sand")
+shader_parameter/dune_n = ExtResource("ripple")
+shader_parameter/dune_r = ExtResource("grain")
+shader_parameter/chop = ExtResource("chop")
+shader_parameter/shingle = ExtResource("shingle")
+shader_parameter/shingle_n = ExtResource("pebbles")
+
+[sub_resource type="PlaneMesh" id="Beach"]
+size = Vector2(320, 184)
+subdivide_depth = 368
+subdivide_width = 234
 
 [sub_resource type="ShaderMaterial" id="Dusk"]
 shader = ExtResource("sky")
@@ -37,7 +64,17 @@ radius = 134.0
 height = 268.0
 material = SubResource("Dusk")
 
+[sub_resource type="ShaderMaterial" id="SeaSky"]
+shader = ExtResource("open_sea")
+
+[sub_resource type="Sky" id="Calder"]
+radiance_size = 0
+sky_material = SubResource("SeaSky")
+
 [sub_resource type="Environment" id="Night"]
+background_mode = 2
+sky = SubResource("Calder")
+reflected_light_source = 1
 ambient_light_source = 2
 ambient_light_color = Color(0.54,0.65,0.83,1)
 ambient_light_energy = 0.83
@@ -67,9 +104,15 @@ material = SubResource("Burn")
 size = Vector3(0.013, 0.013, 1)
 
 [node name="FrontLine" type="Node3D"]
+position = Vector3(160, -90, 146.1)
+rotation = Vector3(0, 3.1415927, 0)
 visible = false
 script = ExtResource("1_track")
 night = SubResource("Night")
+
+[node name="Standalone" type="Node3D" parent="."]
+script = ExtResource("view")
+view = ExtResource("contact")
 
 [node name="Finn" parent="." instance=ExtResource("2_finn")]
 position = Vector3(0.95, 0, -3.1)
@@ -124,6 +167,12 @@ volume_db = -7.0
 
 [node name="Shore" type="Node3D" parent="."]
 script = ExtResource("shore")
+
+[node name="Tideline" type="MeshInstance3D" parent="Shore" groups=["scene_ground"]]
+position = Vector3(0, 0, -9)
+cast_shadow = 0
+mesh = SubResource("Beach")
+material_override = SubResource("SouthSurf")
 
 [node name="Impact" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("body")
@@ -205,7 +254,7 @@ position = Vector3(-0.092, 0.338, 0.794)
 script = ExtResource("city")
 rotation_degrees = Vector3(0,180,0)
 
-[node name="NightSky" type="MeshInstance3D" parent="."]
+[node name="NightSky" type="MeshInstance3D" parent="." groups=["scene_surface_exempt"]]
 cast_shadow = 0
 mesh = SubResource("Dome")
 
@@ -241,7 +290,7 @@ omni_range = 8.0
 [node name="Access" parent="Port" instance=ExtResource("walk")]
 position = Vector3(0, 0.18, -16)
 
-[node name="Station" type="MeshInstance3D" parent="Port"]
+[node name="Station" type="MeshInstance3D" parent="Port" groups=["scene_surface"]]
 position = Vector3(0, 0.15, -44.6)
 scale = Vector3(1, 1, 0.7)
 cast_shadow = 0

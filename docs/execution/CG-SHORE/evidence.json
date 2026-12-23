@@ -1,0 +1,456 @@
+{
+  "source": "08c36b48",
+  "scene": "res://game/induction/FrontLine.tscn",
+  "sdk": "1.5.12",
+  "engine": "4.7.2-stable (custom_build)",
+  "renderer": "gl_compatibility",
+  "import": {
+    "cold_s": 40.75,
+    "final_s": 6.21,
+    "errors": 0,
+    "scripts": 1829,
+    "failed": [],
+    "stale": []
+  },
+  "checks": {
+    "surface": {
+      "run": "20261223-161537-cg-shore-v001-b918",
+      "status": "passed",
+      "ok": true,
+      "errors": 0,
+      "diagnostics": 0,
+      "changed": false,
+      "duration_s": 4.6
+    },
+    "lookdev": {
+      "run": "20261223-161544-cg-shore-v001-58b0",
+      "status": "passed",
+      "ok": true,
+      "errors": 0,
+      "diagnostics": 0,
+      "changed": false,
+      "duration_s": 4.29
+    },
+    "standalone": {
+      "run": "20261223-161551-cg-shore-v001-7022",
+      "status": "passed",
+      "ok": true,
+      "errors": 0,
+      "diagnostics": 0,
+      "changed": false,
+      "duration_s": 5.65,
+      "marker": "CG_SHORE_RESULT failures=0"
+    },
+    "paired_comparison": {
+      "run": "20261223-161509-cg-shore-v001-cc11",
+      "status": "passed",
+      "ok": true,
+      "errors": 0,
+      "diagnostics": 0,
+      "changed": false,
+      "duration_s": 24.15,
+      "marker": "CG_REEL_RESULT checks=52 failures=0"
+    },
+    "campaign": {
+      "run": "20261223-161559-cg-shore-v001-9755",
+      "status": "passed",
+      "ok": true,
+      "errors": 0,
+      "diagnostics": 0,
+      "changed": false,
+      "duration_s": 25.12,
+      "marker": "CG_REEL_RESULT checks=63 failures=0"
+    }
+  },
+  "surface": {
+    "ground_nodes": 2,
+    "scene": "res://game/induction/FrontLine.tscn",
+    "surface_nodes": 3,
+    "slots": 5,
+    "background": {
+      "enclosed_interior": false,
+      "material_type": "ShaderMaterial",
+      "mode": "sky",
+      "scene": "res://game/induction/FrontLine.tscn",
+      "solid_background_approved": false
+    },
+    "solid_batches": {
+      "count": 4,
+      "scene": "res://game/induction/FrontLine.tscn",
+      "total_area_m2": 6.3
+    },
+    "exempt": [
+      "Port/Smoke1",
+      "Port/Smoke2",
+      "Port/Smoke3",
+      "Port/Smoke4",
+      "Port/Smoke5",
+      "Port/DialLights",
+      "Port/AviationLights",
+      "NightSky",
+      "SaltMist1",
+      "SaltMist2",
+      "SaltMist3",
+      "SaltMist4",
+      "SaltMist5"
+    ],
+    "multimesh_status": "checked",
+    "multimeshes": 18,
+    "multimesh_errors": [],
+    "uncovered_meshes": [],
+    "uncovered_multimesh": []
+  },
+  "lookdev": {
+    "frame": {
+      "blown_white_ratio": 0.008,
+      "crushed_black_ratio": 0.006,
+      "mean_luma": 0.302,
+      "samples": 4224
+    },
+    "materials": {
+      "distinct_standard_materials": 23,
+      "nearest_filter_materials": [],
+      "roughness_max": 0.85,
+      "roughness_min": 0.17
+    },
+    "warnings": [
+      {
+        "node": "Standalone/ContactView/Night",
+        "reason": "ambient_light_energy=0.83 (>0.65 with AMBIENT_SOURCE_COLOR) may flatten lit-vs-shadow contrast and erase structural depth",
+        "scene": "res://game/induction/FrontLine.tscn"
+      },
+      {
+        "node": ".",
+        "reason": "no DirectionalLight3D found; verify intentional indoor/local-light-only setup",
+        "scene": "res://game/induction/FrontLine.tscn"
+      }
+    ],
+    "msaa_3d": 2
+  },
+  "standalone": {
+    "brace_mm": 25.575265288353,
+    "contact_world": "(160.03, -89.662, 145.327)",
+    "eye": "(160.0, -89.4011, 145.0)",
+    "far": 4000,
+    "fov": 66,
+    "gap_mm": 0,
+    "hardware_overlap": false,
+    "mask": 1048573,
+    "near": 0.0399999991059303,
+    "phase": "contact_1",
+    "projection": [
+      0.471701055765152,
+      0.700143158435822
+    ],
+    "rotation": "(0.048118, 0.977361, 0.204013, -0.02878)",
+    "seconds": 53.6833333333333,
+    "exact_contact": {
+      "seconds": 53.68,
+      "gap_mm": 0,
+      "brace_mm": 25.575265288353,
+      "overlap": false,
+      "drops": 0
+    },
+    "redraw": {
+      "after_2_frames": {
+        "count": 44896,
+        "over7": 2375,
+        "max": 115,
+        "mae": 0.08207,
+        "bounds": [
+          0,
+          0,
+          1279,
+          619
+        ]
+      },
+      "after_14_frames": {
+        "count": 0,
+        "over7": 0,
+        "max": 0,
+        "mae": 0,
+        "bounds": []
+      }
+    },
+    "embedded": {
+      "camera": "/root/RailDrama/Defence/KnockStudy/Side",
+      "cameras": 2,
+      "rigs": 0,
+      "stage_environment": false,
+      "visible": false
+    },
+    "plate_switches": {
+      "south_bank": true,
+      "other": false,
+      "distinct": true,
+      "other_texture_unbound": true
+    },
+    "bow_waves_at_1_05": 57,
+    "rain_sheets": 448,
+    "spray_banks": 6
+  },
+  "campaign": {
+    "event": 0,
+    "controls": {
+      "angle_error_deg": 0,
+      "exit": "return",
+      "eye_error_m": 0,
+      "first_motion_frame": 1,
+      "motion_m": 1.18111395835876
+    },
+    "contact_columns": [
+      "master_frame",
+      "clock_s",
+      "phase",
+      "gap_mm",
+      "drops",
+      "overlap"
+    ],
+    "frames": [
+      [
+        1533,
+        51.11666666666667,
+        "listen",
+        47.10768163204193,
+        0,
+        false
+      ],
+      [
+        1610,
+        53.68333333333333,
+        "contact_1",
+        0,
+        6,
+        false
+      ],
+      [
+        1641,
+        54.71666666666667,
+        "contact_2",
+        0.000007450580596923828,
+        6,
+        false
+      ],
+      [
+        1679,
+        55.983333333333334,
+        "brace",
+        11.219441890716553,
+        0,
+        false
+      ]
+    ]
+  },
+  "comparisons": {
+    "measurement": "Mean absolute difference per 8-bit RGB component. Bounds are inclusive. The two passes seek the same film time. Includes renderer and resampling differences.",
+    "new_vs_original_sky": {
+      "old_sky_000031.png": {
+        "count": 1391,
+        "over7": 45,
+        "max": 32,
+        "mae": 0.00306,
+        "bounds": [
+          35,
+          214,
+          887,
+          537
+        ]
+      },
+      "old_sky_000106.png": {
+        "count": 23064,
+        "over7": 234,
+        "max": 93,
+        "mae": 0.02354,
+        "bounds": [
+          0,
+          0,
+          959,
+          384
+        ]
+      },
+      "old_sky_000249.png": {
+        "count": 55568,
+        "over7": 161,
+        "max": 95,
+        "mae": 0.05356,
+        "bounds": [
+          0,
+          0,
+          959,
+          539
+        ]
+      },
+      "old_sky_001610.png": {
+        "count": 138742,
+        "over7": 1979,
+        "max": 145,
+        "mae": 0.20517,
+        "bounds": [
+          0,
+          0,
+          959,
+          539
+        ]
+      },
+      "old_sky_001726.png": {
+        "count": 11999,
+        "over7": 231,
+        "max": 88,
+        "mae": 0.01734,
+        "bounds": [
+          0,
+          0,
+          644,
+          539
+        ]
+      },
+      "old_sky_001736.png": {
+        "count": 12486,
+        "over7": 401,
+        "max": 101,
+        "mae": 0.02291,
+        "bounds": [
+          0,
+          0,
+          702,
+          539
+        ]
+      },
+      "old_sky_001740.png": {
+        "count": 14127,
+        "over7": 460,
+        "max": 122,
+        "mae": 0.02761,
+        "bounds": [
+          0,
+          3,
+          695,
+          539
+        ]
+      },
+      "old_sky_001744.png": {
+        "count": 16084,
+        "over7": 306,
+        "max": 104,
+        "mae": 0.02689,
+        "bounds": [
+          0,
+          0,
+          740,
+          539
+        ]
+      },
+      "old_sky_001752.png": {
+        "count": 19549,
+        "over7": 3,
+        "max": 10,
+        "mae": 0.01711,
+        "bounds": [
+          0,
+          3,
+          862,
+          539
+        ]
+      },
+      "old_sky_001760.png": {
+        "count": 27060,
+        "over7": 7,
+        "max": 15,
+        "mae": 0.02376,
+        "bounds": [
+          548,
+          307,
+          917,
+          539
+        ]
+      },
+      "old_sky_001774.png": {
+        "count": 6658,
+        "over7": 0,
+        "max": 7,
+        "mae": 0.00589,
+        "bounds": [
+          548,
+          338,
+          678,
+          539
+        ]
+      },
+      "old_sky_001790.png": {
+        "count": 0,
+        "over7": 0,
+        "max": 0,
+        "mae": 0,
+        "bounds": []
+      },
+      "plain_plates_000031.png": {
+        "count": 2668,
+        "over7": 3,
+        "max": 11,
+        "mae": 0.00331,
+        "bounds": [
+          199,
+          205,
+          735,
+          496
+        ]
+      },
+      "plain_plates_001790.png": {
+        "count": 49704,
+        "over7": 3757,
+        "max": 40,
+        "mae": 0.19318,
+        "bounds": [
+          392,
+          204,
+          811,
+          420
+        ]
+      }
+    },
+    "moon_xy_527_88": {
+      "old": [
+        87,
+        143,
+        199
+      ],
+      "intermediate": [
+        105,
+        175,
+        244
+      ],
+      "final": [
+        87,
+        143,
+        199
+      ]
+    }
+  },
+  "frames_sha256": {
+    "standalone_m1610.png": "fa4928218ed891d1f64191db11be6899774691132649a1d28a7053819dad18e6",
+    "p15_m1610.png": "271bc72c6f4135828054f50263380781d21fa4471457fb5e0c9e0d5ee72c73ac",
+    "harbour_m0031.png": "3e76762a8befb48ca43cbd71135482bd724b19ed7c6cd5d61dc2451aa6658a5f",
+    "moon_m0106.png": "c625da76e43f6fa4584da8edd72b901482a6c736487fae4fb5d0e1f95ef98742",
+    "rain_m0249.png": "18480c43d13cd2d693f8af7e6e6f80cd095d7077fb7b48ec801969b98480319d",
+    "turn_m1740.png": "952291f86617625b1481bbda524178d5299f3001e80a3ea5181734faf89ae27d",
+    "approach_m1790.png": "463fbc1e017a1bba727804014b2ae3e8d341cf9844c9b4351a016090403a418c",
+    "plates_off_m1790.png": "fd189b32f5a682b1f7d8acc2d4113df8bf73197ec984c3d95cd2a1bc92397838"
+  },
+  "material_dependencies": {
+    "assets/v2_hall/textures/v2_iron_albedo.png": "828a1b215a5d81c5d4e8f2f4310b17bbf997eb2730f6fd1ed0b69af89ac052ce",
+    "assets/v2_hall/textures/v2_ashlar_albedo.png": "f3699849f152d04da19171589cd3ae253f91a05b5eea2365b5817927a9ff043d",
+    "assets/v2_bastion/library/sand/color.jpg": "120cda825f432d0066901f4b6bdca6f49d4f264e5005a7e4048260391d574185",
+    "assets/v2_bastion/library/sand/normal.jpg": "2da4138a7ce9a53b3ab78d6e65cc8c2367fcbff57d38b3e6e6f2bf8b2d19f086",
+    "assets/v2_bastion/library/sand/roughness.jpg": "3ed06c97faf8a1abad1a27d12d8ab79a14dc244602b68c010421e5676844a58a",
+    "assets/v2_reliquary/library/riverbed/pebble-color.jpg": "fee6e37afda0396857e0b7ae79fb7eaf3aa40eab71fba0cbb66d43f258f564a6",
+    "assets/v2_reliquary/library/riverbed/pebble-normal.jpg": "6e266f6cde5ed79b103533bd14bb4a29fbb5966c00782790bd5db41d12ab4e97",
+    "game/induction/ocean-normal.png": "adc44dd8d95d138990369989cad79a067797e220e5ead4cc1de4da33cbf55cb0",
+    "game/induction/calder_night.gdshader": "379b3da038b7d206187012b49e21460b159239622ccad1462c105bf6313521c5",
+    "game/induction/cg/shore/sea_sky.gdshader": "197a86ddc2e3ddc43d5f6566e9a40c69891dae0faa7c26e24ad7c40301bb7329",
+    "game/induction/cg/shore/calder_clouds.gdshaderinc": "0014b4ebcea02e6093f72d2a69ebb345341767964ae747019402e8ac520666fa",
+    "game/induction/south_surf.gdshader": "39c80f664a0fc5f3fdf5b7eacfb2fa5bf37fd360d6021be754e9a16c228fc701",
+    "game/induction/calder_windows.gdshader": "f8070cff0845051151f1d24fd298ed44067d850e75c21c2aabab89b882d11a90",
+    "game/induction/station_mouth.gdshader": "648d55f612a5d1f096c94aaddf55dcd7293f723a7d1b884926faea02c90b580a",
+    "game/seven/quay/channel_iron.gdshader": "f6284a3efe4a0bffbe12c1de091bc46867e349a1145e2bc32b047e0399411d9b"
+  }
+}

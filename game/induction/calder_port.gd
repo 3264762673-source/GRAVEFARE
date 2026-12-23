@@ -1,5 +1,8 @@
 extends Node3D
 ## Three staggered districts behind an open railway bridge.
+const PLATES: Texture2D = preload("res://assets/v2_hall/textures/v2_iron_albedo.png")
+const STONE: Texture2D = preload("res://assets/v2_hall/textures/v2_ashlar_albedo.png")
+
 var _blocks: Array[Transform3D] = []
 var _iron: Array[Transform3D] = []
 var _gold: Array[Transform3D] = []
@@ -11,8 +14,9 @@ func _box(batch: Array[Transform3D], at: Vector3, size: Vector3, angle: float = 
 	batch.append(Transform3D(Basis(Vector3.BACK,angle).scaled_local(size),at))
 
 
-func _batch(items: Array[Transform3D], tint: Color, windows: bool = false) -> void:
+func _batch(items: Array[Transform3D], label: StringName, tint: Color) -> void:
 	var group := MultiMeshInstance3D.new()
+	group.name = label
 	var m := MultiMesh.new()
 	m.transform_format = MultiMesh.TRANSFORM_3D
 	m.mesh = BoxMesh.new()
@@ -21,14 +25,24 @@ func _batch(items: Array[Transform3D], tint: Color, windows: bool = false) -> vo
 		m.set_instance_transform(i,items[i])
 	group.multimesh = m
 	group.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	if windows:
+	if label == &"Districts":
 		var facade := ShaderMaterial.new()
 		facade.shader = preload("res://game/induction/calder_windows.gdshader")
+		facade.set_shader_parameter(&"surface_texture", STONE)
 		group.material_override = facade
 	else:
 		var mat := StandardMaterial3D.new()
 		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		mat.albedo_color = tint
+		if label == &"Trusses":
+			mat.albedo_texture = PLATES
+			mat.uv1_triplanar = true
+			mat.uv1_world_triplanar = true
+			mat.uv1_scale = Vector3.ONE * 0.64
+			mat.albedo_color = tint / Color(0.2884, 0.2702, 0.2607)
+		else:
+			# Sub-pixel, self-lit harbour markers and clock graduations.
+			group.add_to_group(&"scene_surface_exempt")
 		group.material_override = mat
 	add_child(group)
 
@@ -36,6 +50,12 @@ func _batch(items: Array[Transform3D], tint: Color, windows: bool = false) -> vo
 func _ready() -> void:
 	# Suspension cables belong to the full bridge, not this short approach.
 	$Access/Suspension.hide()
+	var finish: ShaderMaterial = $Access/SolePlates.material_override as ShaderMaterial
+	finish.set_shader_parameter(&"surface_texture", PLATES)
+	finish.set_shader_parameter(&"shore_plates", true)
+	$Access/SolePlates.add_to_group(&"scene_ground")
+	$Access/Port.add_to_group(&"scene_surface")
+	$Access/Starboard.add_to_group(&"scene_surface")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7213
 	for layer in 3:
@@ -104,6 +124,8 @@ func _ready() -> void:
 	_box(_gold,center+Vector3(-.46,.16,.2),Vector3(1.,.19,.1),-.35)
 	for source: Vector3 in [Vector3(-45,0,-31),Vector3(-16,0,-53),Vector3(12,0,-49),Vector3(39,0,-35),Vector3(51,0,-17)]:
 		var plume := MeshInstance3D.new()
+		plume.name = "Smoke%d" % (_fires.size() + 1)
+		plume.add_to_group(&"scene_surface_exempt")
 		var smoke := ShaderMaterial.new()
 		smoke.shader = preload("res://game/induction/harbour_smoke.gdshader")
 		smoke.set_shader_parameter(&"seed",source.x)
@@ -117,10 +139,10 @@ func _ready() -> void:
 		plume.position = source + Vector3(-height*.11,height*.5+1.6,0)
 		plume.rotation.y = atan2(-source.x,-source.z)
 		add_child(plume)
-	_batch(_blocks,Color.WHITE,true)
-	_batch(_iron,Color("152338"))
-	_batch(_gold,Color(1.45,.75,.26))
-	_batch(_red,Color(4,.045,.015))
+	_batch(_blocks, &"Districts", Color.WHITE)
+	_batch(_iron, &"Trusses", Color("152338"))
+	_batch(_gold, &"DialLights", Color(1.45, 0.75, 0.26))
+	_batch(_red, &"AviationLights", Color(4, 0.045, 0.015))
 
 
 func frame(t: float) -> void:

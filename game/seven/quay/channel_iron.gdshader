@@ -7,6 +7,8 @@ uniform float morning : hint_range(0, 1) = 0.0;
 uniform float reply : hint_range(0, 1) = 0.5;
 uniform float seconds = 0.0;
 uniform vec3 source = vec3(1.77, 1.82, 1.012);
+uniform bool shore_plates = false;
+uniform sampler2D surface_texture : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
 varying vec3 local;
 varying vec3 world_normal;
 
@@ -59,6 +61,14 @@ void fragment() {
 	float brush = (patina(scored) - 0.5) * 0.84 * coverage;
 	float salt = smoothstep(0.73, 0.95, stain + 0.25 * brush);
 	vec3 paint = mix(COLOR.rgb, vec3(0.57, 0.27, 0.15), 0.42 * salt);
+	// Only the South Bank approach uses riveted plates. Keep the copper
+	// lens, pooled water, clock and reflections independent of the pigment.
+	if (shore_plates) {
+		vec3 face = abs(n);
+		vec2 plate = face.y > max(face.x, face.z) ? local.xz : (face.x > face.z ? local.zy : local.xy);
+		float finish = dot(texture(surface_texture, plate * 0.64).rgb, vec3(0.25, 0.60, 0.15));
+		paint *= 0.56 + 0.44 * clamp(finish / (OUTPUT_IS_SRGB ? 0.273 : 0.062), 0.32, 1.63);
+	}
 	float floor_tile = step(0.92, COLOR.a);
 	float wave = 0.0;
 	if (floor_tile > 0.0) {
