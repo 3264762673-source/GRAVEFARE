@@ -3,6 +3,7 @@ extends "res://tests/induction/field_through.gd"
 ## Only the menu clicks, prologue skip and ordinary player intent drive the game.
 ## Stops at the Mercer fork before either valve. Never enter a paid flow.
 ## -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge
+## Optional quality=high uses Settings. Omit it to observe normal Auto.
 
 const MARKER := "CG_FREE_ROUTE_RESULT"
 const MIX = preload("res://tests/induction/film_audio.gd")
@@ -43,6 +44,15 @@ var _voice_bus: int
 var _look_targets: Array[StringName] = []
 var _observed_bell: Dictionary = {}
 var _in_draw: bool
+var _tier: StringName
+var _scale: float
+var _quality: Dictionary = {
+	"samples": 0,
+	"min_scale": 0.0,
+	"max_scale": 0.0,
+	"changes": [],
+	"native": false,
+}
 
 
 func _initialize() -> void:
@@ -81,6 +91,7 @@ func _run() -> void:
 		quit(2)
 		return
 	_route = _arg("route", "through")
+	_quality["request"] = _arg("quality", "auto")
 	_listen = _arg("exit", "listen") == "listen"
 	_mouse = true
 	_screens = _rendered and _arg("shots", "off") == "on"
@@ -99,6 +110,7 @@ func _run() -> void:
 		"levels": _started,
 		"images": _illustrated,
 		"ranges": _ranges,
+		"quality": _quality,
 		"look_targets": _look_targets,
 		"bell": _observed_bell,
 		"sample_rate": int(AudioServer.get_mix_rate()),
@@ -107,10 +119,15 @@ func _run() -> void:
 			_route not in ["through", "direct"]
 			or _arg("exit", "listen") not in ["listen", "early"]
 			or u.data.post not in ["bridge", "pursuit"]
+			or _quality.request not in ["auto", "high"]
 	):
-		u.check(false, "route=through|direct, exit=listen|early, post=bridge|pursuit")
+		u.check(
+				false,
+				"route=through|direct, exit=listen|early, post=bridge|pursuit, quality=auto|high"
+		)
 	else:
 		await _play()
+		_check_quality()
 	_observing = false
 	_end_line("capture_end")
 	u.data["wall_ms"] = Time.get_ticks_msec() - _began_ms
@@ -139,6 +156,9 @@ func _play() -> void:
 	u.check(u.data.language == "en", "English captions")
 	u.check(menus.v2_menu_visible() and paused, "paused main menu")
 	u.check(game.settings.route_stamps == 0 and game.settings.furnace_first == &"", "fresh profile")
+	if _quality.request == "high":
+		game.settings.set_value(&"quality", &"high")
+		u.check(game.settings.quality == &"high" and game.graphics.tier == &"high", "High selected")
 	if not u.failures.is_empty():
 		return
 	var bus: Node = root.get_node("CombatEvents")
@@ -352,6 +372,37 @@ func _close_range(exclusive: int) -> void:
 		_ranges.back()["draw_out"] = exclusive
 
 
+func _sample_quality() -> void:
+	var scale: float = root.scaling_3d_scale
+	var tier: StringName = game.graphics.tier
+	if _quality.samples == 0 or _tier != tier or _scale != scale:
+		_quality.changes.append({ "draw": _draw_index, "tier": tier, "scale": scale })
+		_tier = tier
+		_scale = scale
+	_quality.min_scale = minf(_quality.min_scale, scale) if _quality.samples else scale
+	_quality.max_scale = maxf(_quality.max_scale, scale)
+	_quality.samples += 1
+
+
+func _check_quality() -> void:
+	var expected: int = 0
+	for span: Dictionary in _ranges:
+		expected += span.get("draw_out", span.draw_in) - span.draw_in
+	_quality.native = (
+			expected > 0
+			and _quality.samples == expected
+			and _quality.min_scale == 1.0
+			and _quality.max_scale == 1.0
+	)
+	if _rendered:
+		u.check(_quality.samples == expected and expected > 0, "sampled every live draw")
+		if _quality.request == "high":
+			u.check(
+					_quality.native and _tier == &"high" and _quality.changes.size() == 1,
+					"native High throughout"
+			)
+
+
 func _voice_finished() -> void:
 	if _cue != "" and _current_line.voice == _channel.stream.resource_path:
 		_current_line["finished_process"] = Engine.get_process_frames()
@@ -378,6 +429,8 @@ func _observe() -> void:
 					root.get_camera_3d() == player.camera and not game.desktop_input.blocked,
 					"live camera and input"
 			)
+	if now and _in_draw:
+		_sample_quality()
 	if orders.index != _last_order:
 		_last_order = orders.index
 		_mark("order")
