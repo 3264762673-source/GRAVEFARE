@@ -1,0 +1,104 @@
+{
+  "baseline": "6849d8f7e964f788ff432ab87289fbc7f4980e67",
+  "clock": "Milliseconds precede frames. Time and frame ranges include the start, exclude the end. A marker at the end belongs to the next boundary. Do not concatenate alternative, live, optional or reference shots.",
+  "fps": 30,
+  "shot": {
+    "id": "E11",
+    "section": "E",
+    "section_zh": "第五章 · 破晓",
+    "section_en": "Eastgate Bridge",
+    "title": "还是那两下",
+    "sequence": "field.taps",
+    "type": "gameplay_capture",
+    "layer": "实机取材与独立预演",
+    "clock": "interruptible_radio",
+    "clock_label": "通讯窗口",
+    "access": "after_access",
+    "trigger": "发车时第二次回应",
+    "condition": "真实登车保持完成，发车时只响一次双敲。",
+    "in_ms": 0,
+    "out_ms": 1900,
+    "duration_ms": 1900,
+    "frame_in": 0,
+    "frame_out_exclusive": 57,
+    "frame_count": 57,
+    "markers": [
+      {
+        "event_ms": 80,
+        "local_ms": 80,
+        "event_frame": 2,
+        "label": "第一击，10 毫秒波形窗"
+      },
+      {
+        "event_ms": 1090,
+        "local_ms": 1090,
+        "event_frame": 33,
+        "label": "第二击，10 毫秒波形窗"
+      }
+    ],
+    "cue_ids": [
+      "field.taps"
+    ],
+    "opening_frame": "真实登车判定完成，车体开始移动",
+    "performance": "七号用同一只手轻触车尾金属两次，第二下之后手掌贴稳。让车身加速带来一点向后惯性",
+    "closing_frame": "手臂稳住，轨面相对后移，七号仍在车上",
+    "camera": "只在实机可见范围取材。独立补演 65 mm 看指节，保留后方移动的轨道",
+    "lighting": "金属扶手反光从冷转暖，车灯不用闪烁",
+    "effects": "每次接触有极少水点，轨枕视差建立移动，不加第三道光脉冲",
+    "sound": "Rail/Knock 绑定 reply.wav，自 2.50 秒处播放。10 毫秒波形窗实测本段 0.08、1.09 秒两峰。末尾 100 毫秒静音可随 1.90 秒提示结束",
+    "acceptance": "field.taps 是效果，绝不申请人声。出发一次共两击，先验发车再响",
+    "asset_ids": [
+      "dawn",
+      "rail",
+      "taps",
+      "glove",
+      "brake",
+      "dawnref",
+      "marine",
+      "heada",
+      "herohead",
+      "radio"
+    ],
+    "paths": [
+      "game/greyline/dawn/FieldDawn.tscn",
+      "game/greyline/dawn/SeatRail.tscn",
+      "audio/field_takes/reply.wav",
+      "game/seven/harness/HandRig.tscn",
+      "game/greyline/dawn/field_dawn.gd",
+      "export/GRAVEFARE-20261222/Stills/09-Eastgate.jpg",
+      "assets/models/V2-MARINE/V2-MARINE.tscn",
+      "game/seven/helm/Head.tscn",
+      "export/GRAVEFARE-CG-01-02/models/helmet.png",
+      "game/induction/field_transmission.gd"
+    ],
+    "dispatch": "clean_plate_reference",
+    "prompt_zh": "《七号，归队》原创重甲科幻场景，16∶9 横屏。供独立预演的干净画面。不得用这条视频接管游戏操作。第五章 · 破晓，57 帧审片窗，事件内第 0.000 至 1.900 秒。保持主角七号的深青重甲、封闭头盔与青色横视窗。主观镜保持实际持枪侧，特写只露本镜需要的部位。起帧，真实登车判定完成，车体开始移动。七号用同一只手轻触车尾金属两次，第二下之后手掌贴稳。让车身加速带来一点向后惯性。落帧，手臂稳住，轨面相对后移，七号仍在车上。只在实机可见范围取材。独立补演 65 mm 看指节，保留后方移动的轨道。金属扶手反光从冷转暖，车灯不用闪烁。每次接触有极少水点，轨枕视差建立移动，不加第三道光脉冲。用真实关节、受力与物体视差，避免拉伸、滑步、镜像和装备变形。画面无字幕、无 UI、无水印，不合成台词。",
+    "prompt_en": "Last Train Out, Eastgate Bridge. Original industrial science fiction, landscape 16:9. Independent motion previsualization, never replace gameplay or claim to be a play capture. Reference window 0.000–1.900 s on the local cue clock. Keep Seven’s original heavy teal armor, sealed helmet and cyan visor. Respect weapon handedness and crop to the intended body area. Only after the real boarding hold, feel the train start beneath Seven. For an optional hand insert touch the same metal rail twice, near 0.08 and 1.09 seconds, then flatten the palm. Let track ties begin moving behind the hand. Exactly two contacts and no further pulse. Use articulated weight, stable contact and real parallax. No mirrored staging, morphing, baked captions, UI, logos, voice or music."
+  },
+  "cue": {
+    "cue_id": "field.taps",
+    "kind": "fx",
+    "sequence": "field.taps",
+    "speaker": "SEVEN",
+    "localization_key": "field.taps",
+    "en": "SEVEN   [Two taps]",
+    "zh": "七号　咚。咚。",
+    "in_ms": 0,
+    "out_ms": 1900,
+    "duration_ms": 1900,
+    "game_audio_status": "fx",
+    "bound_path": "audio/field_takes/reply.wav",
+    "candidate_for_audition": "",
+    "source_duration_ms": 4500,
+    "wav_sample_rate": 44100,
+    "channels": 1,
+    "bits": 16,
+    "play_in_ms": 0,
+    "file_seek_ms": 2500,
+    "source_path": "game/induction/field_transmission.gd",
+    "sha256": "fd49d01a16008dd414dd78c6d868fd7ad97f84ff70a72728774009e135e8090f",
+    "shot_ids": [
+      "E11"
+    ]
+  }
+}

@@ -38,4 +38,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-EC
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-ECHO/docs/execution/CG-ECHO/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-ECHO/result.md). Integrated 91dd7948 in 033ac06d on 2026-12-23. Motion, pictures and lifecycle reviewed. The render uses the real cart. No gameplay hold or cinematic camera was added. Worktree inputs matched 73 originals, 80 prior Git blobs and four generated UID files. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-ECHO and the merged topic branch cg1223-echo. No creator checkout, other worktree or media history was cleaned.

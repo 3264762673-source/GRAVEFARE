@@ -28,4 +28,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-CU
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-CUT/docs/execution/CG-CUT/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-CUT/result.md). Integrated 35784a5e in 79336962 on 2026-12-23. The merge adds only review tools. A real 30-frame opening, independent 3-frame re-read and a mission-free 3-frame ending check were reviewed. A hidden navigation mesh remains dormant on that isolated stage. All original mission bindings are unchanged during play. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-CUT and the merged topic branch cg1223-cut. No creator checkout, other worktree or media history was cleaned.
