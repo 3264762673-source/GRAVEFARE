@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Font" path="res://assets/fonts/notosanskr/font.ttf" id="fallback_kr"]
+[ext_resource type="Font" path="res://assets/fonts/notosansthai/font.ttf" id="fallback_th"]
 [ext_resource type="PackedScene" path="res://game/greyline/through/RouteBoard.tscn" id="10_log"]
 
 [ext_resource type="Texture2D" path="res://assets/client/greyline/controls/quay_reliquary.png" id="1_cast"]
@@ -85,6 +87,7 @@ corner_radius_bottom_left = 4
 
 [sub_resource type="FontVariation" id="TitleFont"]
 base_font = ExtResource("3_serif")
+fallbacks = Array[Font]([ExtResource("fallback_kr"), ExtResource("fallback_th")])
 variation_opentype = {
 2003265652: 900
 }
@@ -92,13 +95,14 @@ spacing_glyph = 2
 
 [sub_resource type="FontVariation" id="ItemFont"]
 base_font = ExtResource("3_serif")
+fallbacks = Array[Font]([ExtResource("fallback_kr"), ExtResource("fallback_th")])
 variation_opentype = {
 2003265652: 700
 }
 
 [sub_resource type="FontVariation" id="SubtitleFont"]
 base_font = ExtResource("5_latin")
-fallbacks = Array[Font]([ExtResource("3_serif")])
+fallbacks = Array[Font]([ExtResource("3_serif"), ExtResource("fallback_kr"), ExtResource("fallback_th")])
 variation_opentype = {
 2003265652: 600
 }
@@ -106,6 +110,7 @@ spacing_glyph = 3
 
 [sub_resource type="FontVariation" id="SmallFont"]
 base_font = ExtResource("4_sans")
+fallbacks = Array[Font]([ExtResource("fallback_kr"), ExtResource("fallback_th")])
 variation_opentype = {
 2003265652: 500
 }

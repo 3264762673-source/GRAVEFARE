@@ -177,11 +177,7 @@ def music_edit(number, start, offset, duration, rms_db, fade_in, fade_out):
 
 
 # Use one continuous music edit for both the PV and the in-game opening.
-music_edit(234849,0,0,D,-25.5,.005,.30)
-# Let the quiet first piano notes carry through the rifle bursts.
-lift = [(0,6),(10.9,6),(12.4,0)]
-tracks["Music"] *= envelope(lift)[:,None]
-edits[-1]["intro_gain_db"] = lift
+music_edit(234849,0,90,D,-25.5,.005,.30)
 for second in range(1,int(D)-1):
     assert np.std(tracks["Music"][second*R:(second+1)*R]) > .001, second
 # The only creature accents here are physical footfalls and landings.

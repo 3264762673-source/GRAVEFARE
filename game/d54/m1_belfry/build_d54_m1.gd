@@ -23,7 +23,7 @@ const DOOR_SCRIPT := "res://game/d54/m1_belfry/belfry_door.gd"
 const STAGER := "res://game/v2/bastion/load_stager.gd"
 const BELL_MESH := "res://game/d54/m1_belfry/meshes/bell_mesh.tres"
 const BELL_MAT := "res://game/d54/m1_belfry/materials/bell_bronze.tres"
-const BELL_SOUND := "res://game/d54/m1_belfry/audio/bell_toll.wav"
+
 const MAT_ASHLAR := "res://assets/v2_hall/materials/v2_ashlar_wall.tres"
 const MAT_TRIM := "res://assets/v2_hall/materials/v2_stone_trim.tres"
 const MAT_IRON := "res://assets/v2_hall/materials/v2_iron.tres"
@@ -376,7 +376,7 @@ static func _place_bell(level: Node3D, parent: Node3D) -> void:
 	_add(bell, light, level)
 	var toll := AudioStreamPlayer3D.new()
 	toll.name = "Toll"
-	toll.stream = load(BELL_SOUND)
+	# Leave the toll unassigned until a bell recording is available.
 	toll.bus = &"SFX"
 	toll.unit_size = 14.0
 	toll.max_distance = 90.0

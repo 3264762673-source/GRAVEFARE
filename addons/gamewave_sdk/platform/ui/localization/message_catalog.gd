@@ -1,7 +1,7 @@
 extends RefCounted
 ## A game-owned, bundled catalog. No network, UI traversal or code execution.
 
-const LANGUAGES := ["en", "id", "fil", "ja", "ko", "fr", "de", "es", "pt", "ru", "ar", "zh", "zh-TW"]
+const LANGUAGES := ["en", "id", "fil", "ja", "ko", "fr", "de", "es", "pt", "ru", "ar", "zh", "zh-TW", "zh-hant", "it", "nl", "pl", "ro", "th", "tr"]
 const CATEGORIES := ["zero", "one", "two", "few", "many", "other"]
 var source_language := ""
 var _messages: Dictionary = {}
@@ -51,6 +51,7 @@ func _translation(entry: Variant, language: String, key: String, original: Strin
 		_warn(key, "Invalid message: " + key)
 		return ""
 	var value: Variant = entry.translations.get(language)
+	if value == null and language == "zh-hant": value = entry.translations.get("zh-TW")
 	if value == null: return ""
 	if value is String:
 		if _valid_template(value) and _valid_template(original) and _names(value) == _names(original): return value

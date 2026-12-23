@@ -2,17 +2,13 @@ class_name SquadAudioDirector
 extends Node
 ## Squad-mode sound dispatcher (SQ-AUD). Subscribes to the SquadEvents and CombatEvents
 ## autoloads and plays cues from an SfxLibrary (audio/squad/SquadSfxLibrary.tres) through
-## pooled players on the project buses (Master > Music, SFX[Weapons, Impacts, Enemies, UI],
-## Ambience, Voice). Music and ambience are child components (SquadMusicPlayer,
-## SquadAmbiencePlayer) driven from here.
-##
 ## Presentation only: it reads signal arguments, HitInfo fields and public node properties
 ## (hero_id, def.id, size_class, kit.spin) and never writes gameplay state.
 ##
 ## Spatial: hero skills of every hero (player and AI teammates) play from the hero's
 ## position, so teammates' skills are heard with direction; world events play where they
 ## happen. Player-facing feedback (coins, chest reward, level up, threat tier) is flat.
-## Pause: world voices are pausable; UI cues and music keep playing while paused.
+## Pause: world voices are pausable; UI cues keep playing while paused.
 ## Hook-up: instance SquadAudioDirector.tscn under SquadRoot's Audio node.
 
 signal cue_played(cue_id: StringName, position: Vector3, positional: bool)
@@ -133,10 +129,6 @@ const AREA_IMPACT_CUES: Dictionary = {
 ## duration), within this playback-rate range.
 @export var windup_rate_min: float = 0.75
 @export var windup_rate_max: float = 1.5
-@export_group("Menu")
-## Play the menu theme when the director enters the tree (SquadRoot opens on hero select)
-## until the run starts. Other menus call music.play_menu().
-@export var menu_on_ready: bool = true
 @export_group("Upgrades")
 ## Script with a static rarity(id) -> 0 white / 1 green / 2 red (SQ-RUN UpgradeCatalog).
 @export_file("*.gd") var upgrade_catalog_path: String = "res://game/squad/run/upgrade_catalog.gd"
@@ -162,9 +154,6 @@ var _coin_chain: int = 0
 var _coin_last: float = -100.0
 var _time: float = 0.0
 var _area_frame: Dictionary = {}
-var _overclocked: Dictionary = {}
-var _engaged: Dictionary = {}
-var _calm_left: float = -1.0
 var _threat_tier: int = 0
 var _boss: Node3D
 ## Pending one-shots: [time, cue id, position].
@@ -172,17 +161,7 @@ var _scheduled: Array[Array] = []
 ## Last playback rate per cue (checks).
 var last_pitch: Dictionary = {}
 
-@onready var music: SquadMusicPlayer = get_node_or_null(^"Music") as SquadMusicPlayer
 @onready var ambience: SquadAmbiencePlayer = get_node_or_null(^"Ambience") as SquadAmbiencePlayer
-
-@export_group("Music state")
-## Seconds without an engaged enemy before combat music falls back to explore.
-@export_range(0.0, 20.0, 0.1) var calm_delay: float = 5.0
-## Engaged enemies farther than this from the listener are ignored.
-@export_range(0.0, 200.0, 1.0) var engage_radius: float = 45.0
-@export_range(0.0, 12.0, 0.1) var weapon_duck_db: float = 2.0
-@export_range(0.0, 18.0, 0.1) var explosion_duck_db: float = 6.0
-
 
 func _ready() -> void:
 	add_to_group(GROUP)
@@ -193,8 +172,6 @@ func _ready() -> void:
 	_build_pools()
 	_register_web_samples()
 	_connect_events()
-	if menu_on_ready and music != null:
-		music.play_menu.call_deferred()
 
 
 func _exit_tree() -> void:
@@ -288,15 +265,16 @@ func stop_all() -> void:
 func reset_state() -> void:
 	stop_all()
 	_coin_chain = 0
-	_overclocked.clear()
-	_engaged.clear()
-	_calm_left = -1.0
 	_boss = null
 
 
 ## Number of minigun spin loops currently running (checks).
 func minigun_loops() -> int:
-	return _minigun.size()
+	var running := 0
+	for entry: Dictionary in _minigun.values():
+		if entry.get("loop") != null:
+			running += 1
+	return running
 
 
 ## Current coin-chain step (checks).
@@ -304,17 +282,10 @@ func coin_chain_step() -> int:
 	return _coin_chain
 
 
-func engaged_count() -> int:
-	_prune_engaged()
-	return _engaged.size()
-
-
 ## Tests only: start real voices on the Dummy driver for this node and its components.
 func set_active_for_tests() -> void:
 	allow_dummy_driver = true
 	_inert = false
-	if music != null:
-		music.set_active_for_tests()
 	if ambience != null:
 		ambience.set_active_for_tests()
 
@@ -341,7 +312,6 @@ func _connect_events() -> void:
 		[squad, &"pickup_taken", _on_pickup_taken],
 		[combat, &"weapon_fired", _on_weapon_fired], [combat, &"hit_landed", _on_hit_landed],
 		[combat, &"enemy_killed", _on_enemy_killed], [combat, &"enemy_attack", _on_enemy_attack],
-		[combat, &"enemy_state_changed", _on_enemy_state_changed], [combat, &"explosion", _on_explosion],
 		[combat, &"enemy_cue", _on_enemy_cue], [combat, &"reload_started", _on_reload_started],
 		[combat, &"reload_finished", _on_reload_finished],
 	]
@@ -362,8 +332,6 @@ func _on_run_started(_hero_ids: Array[StringName], _difficulty: StringName) -> v
 
 func _on_map_started(index: int, _map_id: StringName) -> void:
 	reset_state()
-	if music != null:
-		music.play_map(index)
 	if ambience != null:
 		ambience.play_map(index)
 	play_cue(&"drop_in")
@@ -371,14 +339,10 @@ func _on_map_started(index: int, _map_id: StringName) -> void:
 
 func _on_run_failed(_stats: Dictionary) -> void:
 	stop_all()
-	if music != null:
-		music.play_stinger(&"fail")
 
 
 func _on_run_won(_stats: Dictionary) -> void:
 	stop_all()
-	if music != null:
-		music.play_stinger(&"ending")
 
 
 func _on_threat_changed(tier: int, _coeff: float) -> void:
@@ -416,21 +380,15 @@ func _on_level_up(_level: int) -> void:
 func _on_teleporter_activated(tp: Node3D) -> void:
 	play_cue(&"teleporter_activate", tp.global_position if is_instance_valid(tp) else Vector3.ZERO)
 	_start_charge_loop(tp)
-	if music != null:
-		music.set_charge(true)
 
 
 func _on_teleporter_charged(tp: Node3D) -> void:
 	stop_cue(&"teleporter_charge_loop")
 	play_cue(&"teleporter_charged", tp.global_position if is_instance_valid(tp) else Vector3.ZERO)
-	if music != null:
-		music.set_charge(false)
 
 
 func _on_boss_spawned(boss: Node3D) -> void:
 	_boss = boss
-	if music != null:
-		music.play_boss(_enemy_id(boss) == &"algorithm")
 
 
 func _on_boss_phase(boss: Node3D, _phase: int) -> void:
@@ -441,8 +399,6 @@ func _on_boss_phase(boss: Node3D, _phase: int) -> void:
 func _on_boss_defeated(boss: Node3D) -> void:
 	if boss == _boss:
 		_boss = null
-	if music != null and _enemy_id(boss) != &"algorithm":
-		music.end_boss()
 
 
 func _on_hero_downed(hero: Node3D) -> void:
@@ -499,18 +455,11 @@ func _on_primary(hero: Node3D, skill_id: StringName, at: Vector3) -> void:
 
 
 func _on_burst_started(hero: Node3D) -> void:
-	var first: bool = _overclocked.is_empty()
-	_overclocked[hero.get_instance_id() if hero != null else 0] = true
 	play_cue(&"overclock_start", _pos(hero))
-	if first and music != null:
-		music.set_overclock(true)
 
 
 func _on_burst_ended(hero: Node3D) -> void:
-	_overclocked.erase(hero.get_instance_id() if hero != null else 0)
 	play_cue(&"overclock_end", _pos(hero))
-	if _overclocked.is_empty() and music != null:
-		music.set_overclock(false)
 
 
 func _on_form_changed(hero: Node3D, form: StringName) -> void:
@@ -557,17 +506,6 @@ func _on_enemy_attack(enemy: Node3D, attack_id: StringName) -> void:
 	play_cue(id, _pos(enemy))
 
 
-func _on_enemy_state_changed(enemy: Node3D, state: StringName) -> void:
-	if enemy == null or not enemy.is_in_group(&"squad_enemy"):
-		return
-	var key: int = enemy.get_instance_id()
-	if state in [&"chase", &"windup", &"attack", &"recover", &"stagger"]:
-		_engaged[key] = weakref(enemy)
-	elif state in [&"idle", &"dead"]:
-		_engaged.erase(key)
-	_update_combat()
-
-
 func _on_enemy_cue(enemy: Node3D, cue_name: StringName) -> void:
 	if cue_name == &"trapped":
 		play_cue(&"sudo_trap_snap", _pos(enemy))
@@ -580,8 +518,6 @@ func _on_weapon_fired(weapon_id: StringName, muzzle: Transform3D) -> void:
 	if weapon_id == &"sudo_bolt_charged":
 		play_cue(&"sudo_charge", muzzle.origin, -6.0)
 	play_cue(id, muzzle.origin)
-	if music != null:
-		music.request_duck(weapon_duck_db)
 
 
 func _on_hit_landed(info: HitInfo) -> void:
@@ -617,13 +553,6 @@ func _on_enemy_killed(enemy: Node3D, info: HitInfo) -> void:
 	var table: Dictionary = ENEMY_CUES.get(_enemy_id(enemy), {})
 	play_cue(table.get(&"death", &"small_death"), pos)
 	play_cue(&"kill_confirm", Vector3.ZERO, -4.0)
-	_engaged.erase(enemy.get_instance_id())
-	_update_combat()
-
-
-func _on_explosion(position: Vector3, radius: float) -> void:
-	if music != null:
-		music.request_duck(explosion_duck_db)
 
 
 func _on_reload_started(weapon_id: StringName, _empty: bool) -> void:
@@ -650,13 +579,14 @@ func _minigun_tick(hero: Node3D, at: Vector3) -> void:
 	if entry.is_empty():
 		play_cue(&"daemon_spin_up", at)
 		var loop: AudioStreamPlayer3D = _make_loop_player(&"daemon_spin_loop")
-		entry = {"loop": loop, "hero": weakref(hero), "last": _time}
+		entry = {"at": at, "loop": loop, "hero": weakref(hero), "last": _time}
 		_minigun[key] = entry
-		cue_played.emit(&"daemon_spin_loop", at, true)
 		if loop != null:
+			cue_played.emit(&"daemon_spin_loop", at, true)
 			loop.global_position = at
 			if not _inert:
 				loop.play()
+	entry["at"] = at
 	entry["last"] = _time
 
 
@@ -665,7 +595,7 @@ func _stop_minigun(key: int, spin_down: bool) -> void:
 	if entry.is_empty():
 		return
 	var loop: AudioStreamPlayer3D = entry.get("loop") as AudioStreamPlayer3D
-	var at: Vector3 = loop.global_position if loop != null else Vector3.ZERO
+	var at: Vector3 = loop.global_position if loop != null else entry["at"]
 	if loop != null:
 		loop.queue_free()
 	_minigun.erase(key)
@@ -675,7 +605,7 @@ func _stop_minigun(key: int, spin_down: bool) -> void:
 
 func _start_charge_loop(tp: Node3D) -> void:
 	var c: SfxCue = _cues.get(&"teleporter_charge_loop") as SfxCue
-	if c == null:
+	if c == null or c.streams.is_empty():
 		return
 	cue_played.emit(&"teleporter_charge_loop", _pos(tp), true)
 	if _inert:
@@ -727,30 +657,6 @@ func _process(delta: float) -> void:
 			loop.global_position = hero.global_position + Vector3.UP
 		if hero == null or _time - float(entry["last"]) > minigun_release_s:
 			_stop_minigun(key, true)
-	if _calm_left >= 0.0:
-		_calm_left -= delta
-		if _calm_left < 0.0 and music != null and engaged_count() == 0:
-			music.set_combat(false)
-
-
-func _update_combat() -> void:
-	if music == null:
-		return
-	if engaged_count() > 0:
-		_calm_left = -1.0
-		music.set_combat(true)
-	elif music.is_combat() and _calm_left < 0.0:
-		_calm_left = calm_delay
-
-
-func _prune_engaged() -> void:
-	var listener: Vector3 = _listener_position()
-	for key: int in _engaged.keys():
-		var e: Node3D = (_engaged[key] as WeakRef).get_ref() as Node3D
-		if e == null or not is_instance_valid(e) or not e.is_inside_tree():
-			_engaged.erase(key)
-		elif engage_radius > 0.0 and e.global_position.distance_to(listener) > engage_radius:
-			_engaged.erase(key)
 
 
 # ------------------------------------------------------------------ helpers

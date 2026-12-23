@@ -3,12 +3,8 @@
 [ext_resource type="Script" path="res://audio/last_train/train_radio.gd" id="1_director"]
 [ext_resource type="AudioStream" path="res://audio/field_takes/key.wav" id="2_radio"]
 [ext_resource type="AudioStream" path="res://audio/field_takes/dry.wav" id="3_reply"]
-[ext_resource type="AudioStream" path="res://audio/last_train/flood.wav" id="4_flood"]
 [ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="5_gate"]
-[ext_resource type="AudioStream" path="res://audio/last_train/train.wav" id="6_train"]
-[ext_resource type="AudioStream" path="res://audio/last_train/distant.wav" id="7_distant"]
 [ext_resource type="AudioStream" path="res://audio/field_takes/reply.wav" id="8_knock"]
-[ext_resource type="AudioStream" path="res://audio/last_train/fare.wav" id="9_fare"]
 
 [node name="TrainRadio" type="Node"]
 process_mode = 3
@@ -27,7 +23,6 @@ bus = &"SFX"
 playback_type = 1
 
 [node name="Flood" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("4_flood")
 volume_db = -11.0
 bus = &"SFX"
 playback_type = 1
@@ -39,7 +34,6 @@ bus = &"SFX"
 playback_type = 1
 
 [node name="Fare" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("9_fare")
 volume_db = -12.0
 bus = &"SFX"
 playback_type = 1
@@ -51,13 +45,11 @@ bus = &"SFX"
 playback_type = 1
 
 [node name="Train" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("6_train")
 volume_db = -9.0
 bus = &"SFX"
 playback_type = 1
 
 [node name="Distant" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("7_distant")
 volume_db = -13.0
 bus = &"SFX"
 playback_type = 1

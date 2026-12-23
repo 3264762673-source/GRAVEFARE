@@ -61,11 +61,10 @@
 [ext_resource type="Script" path="res://game/d54/common/mover.gd" id="59_1kbvu"]
 [ext_resource type="PackedScene" path="res://game/d54/common/LeverSwitch.tscn" id="60_6oivh"]
 [ext_resource type="Script" path="res://game/d54/common/lever_switch.gd" id="61_q221k"]
-[ext_resource type="AudioStream" path="res://audio/sfx/world/door_locked_01.wav" id="62_vtrbn"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="62_vtrbn"]
 [ext_resource type="Script" path="res://game/d54/m1_belfry/belfry_bell.gd" id="63_kkm37"]
 [ext_resource type="Material" path="res://game/d54/m1_belfry/materials/bell_bronze.tres" id="64_g4t5e"]
 [ext_resource type="ArrayMesh" path="res://game/d54/m1_belfry/meshes/bell_mesh.tres" id="65_v3c5j"]
-[ext_resource type="AudioStream" path="res://game/d54/m1_belfry/audio/bell_toll.wav" id="66_mxwfl"]
 [ext_resource type="Script" path="res://game/d54/m1_belfry/belfry_door.gd" id="67_cc3jr"]
 [ext_resource type="PackedScene" path="res://game/level/PickupHealth.tscn" id="68_v0ro2"]
 [ext_resource type="Script" path="res://game/level/pickup.gd" id="69_ojndp"]
@@ -3488,7 +3487,6 @@ omni_range = 8.0
 
 [node name="Toll" type="AudioStreamPlayer3D" parent="Belfry/Bell" unique_id=523159817]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
-stream = ExtResource("66_mxwfl")
 volume_db = 2.0
 unit_size = 14.0
 max_distance = 90.0

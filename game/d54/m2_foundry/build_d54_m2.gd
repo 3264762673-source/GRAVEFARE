@@ -699,7 +699,7 @@ func _place_machines(level: Node3D) -> void:
 	cue.visible = false
 	var cue_sound := AudioStreamPlayer3D.new()
 	cue_sound.name = "CueSound"
-	cue_sound.stream = load("res://audio/sfx/world/door_open_01.wav")
+	cue_sound.stream = load("res://audio/field_takes/bolt.wav")
 	cue_sound.bus = &"SFX"
 	cue_sound.unit_size = 8.0
 	_add(m, cue_sound)

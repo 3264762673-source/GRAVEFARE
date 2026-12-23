@@ -52,13 +52,13 @@ var _speaker: AudioStreamPlayer
 var _pending_clip: AudioStream
 var _voice_at := 0.10
 var _duration := 0.0
-var _last_language := ""
 var _panel: Control
 var _width := 0.0
 
 
 func _ready() -> void:
 	hide()
+	GameText.language_changed.connect(_language_changed)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -157,7 +157,6 @@ func message(key: String, seconds: float, contact: AudioStreamPlayer = null) -> 
 		seconds = maxf(seconds, _voice_at + _pending_clip.get_length() + 0.25)
 	_duration = seconds
 	_remaining = seconds
-	_last_language = ""
 	_refresh_text()
 
 
@@ -185,8 +184,13 @@ func _next() -> void:
 	_refresh_text()
 
 
+func _language_changed() -> void:
+	if _remaining > 0.0 and (not _custom.is_empty() or not _lines.is_empty()):
+		_refresh_text()
+		_fit()
+
+
 func _refresh_text() -> void:
-	_last_language = GameText.language()
 	_width = 0.0
 	if not _custom.is_empty():
 		text = GameText.text(_custom, CALLS[_custom], {})
@@ -238,8 +242,6 @@ func tick(delta: float, allowed: bool, safe_top: float) -> void:
 	visible = allowed
 	if not visible:
 		return
-	if _last_language != GameText.language():
-		_refresh_text()
 	var age := _duration - _remaining
 	modulate.a = smoothstep(0.0, 0.13, age) * smoothstep(0.0, 0.15, _remaining)
 	if _record_pending and age >= 0.10:

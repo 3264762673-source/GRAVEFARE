@@ -79,7 +79,7 @@ var _belfry := false
 ## Duck the gameplay music briefly under weapon fire / explosions / executions. The
 ## first event of a burst sets the depth; repeated fire only extends the hold, so an
 ## automatic weapon cannot make the music pump.
-@export var duck_enabled: bool = true
+@export var duck_enabled: bool = false
 @export_range(0.0, 12.0, 0.1) var weapon_duck_db: float = 2.0
 @export_range(0.0, 18.0, 0.1) var explosion_duck_db: float = 6.0
 @export_range(0.0, 18.0, 0.1) var execution_duck_db: float = 5.0
@@ -403,6 +403,14 @@ func _on_level_started(_level_id: StringName, chapter: int) -> void:
 	var was_chapter: int = _chapter
 	var next_chapter: int = chapter if chapter > 0 else _game_state_chapter()
 	var next_set: MusicSet = v2_set if _v2_level else _chapter_set(next_chapter)
+	if _belfry:
+		# The film owns the opening. Do not start a silent legacy pair.
+		stop_music()
+		set_chapter(next_chapter)
+		_refresh_combat_stream()
+		_film_target_db = 0.0
+		_update_film_gain(0.0)
+		return
 	if _layer == Layer.EXPLORE and was_chapter == next_chapter and was_set == next_set and _explore.playing:
 		_refresh_combat_stream()
 		return
@@ -419,6 +427,26 @@ func _on_level_started(_level_id: StringName, chapter: int) -> void:
 		set_chapter(next_chapter)
 	_refresh_combat_stream()
 	_switch_now(Layer.EXPLORE)
+
+
+func start_belfry_song(from_checkpoint: bool = false) -> void:
+	if not _belfry or _menu_open or (not _level_active and not from_checkpoint):
+		return
+	_level_active = true
+	if _stinger.playing:
+		_fade(_stinger, -80.0, 0.3)
+	_switch_now(Layer.COMBAT)
+
+
+## The last camera track ends directly in results. Retire the gameplay pair
+## once instead of playing it under the finale and raising it again on exit.
+func enter_final_score() -> void:
+	_level_active = false
+	_calm_left = -1.0
+	_pending = Layer.NONE
+	_layer = Layer.NONE
+	for voice: AudioStreamPlayer in [_explore, _combat, _overclock_voice]:
+		_fade(voice, -80.0, 0.35)
 
 
 func _on_level_finished(_stats: Dictionary) -> void:
@@ -506,6 +534,8 @@ static func _is_frozen(node: Node) -> bool:
 
 ## The boss joins the fight: the combat voice switches to the boss loop (once per level).
 func _on_boss_engaged(enemy: Node3D) -> void:
+	if _belfry:
+		return
 	if v2_boss_track == null or v2_boss_track.stream == null or not _level_active:
 		return
 	if _boss_done or _boss_active():
@@ -577,6 +607,8 @@ func _chapter_set(chapter: int) -> MusicSet:
 
 
 func _on_overclock_started() -> void:
+	if _belfry:
+		return
 	_overclock = true
 	_request_duck(overclock_duck_db)
 	if _level_active:
@@ -584,6 +616,8 @@ func _on_overclock_started() -> void:
 
 
 func _on_overclock_ended() -> void:
+	if _belfry:
+		return
 	_overclock = false
 	_request_duck(overclock_duck_db * 0.5)
 	if _level_active:
@@ -606,6 +640,8 @@ func _on_execution_started(_enemy: Node3D) -> void:
 
 
 func _update_combat_state() -> void:
+	if _belfry:
+		return
 	if not _level_active or _overclock:
 		return
 	if engaged_count() > 0:
@@ -742,8 +778,6 @@ func _ensure_sync_pair(previous: int) -> void:
 	# The standalone belfry song has no common grid with exploration.
 	# Keep its first bar for combat instead of running through the opening film.
 	if _belfry and combat_track == belfry_combat:
-		if not explore_on:
-			_start_voice(_explore, explore_track, 0.0)
 		if _layer == Layer.COMBAT and not combat_on:
 			_start_voice(_combat, combat_track, 0.0)
 		return

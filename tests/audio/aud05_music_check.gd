@@ -1,6 +1,6 @@
 extends SceneTree
 ## AUD-05 music check: key/BPM/loop contracts, plugin loop results, scene mix trims, and
-## the new smooth music duck under weapon fire / explosion / execution / overclock.
+## steady music gain under weapon fire / explosion / execution / overclock.
 ## Rendered or headless check run with the Dummy audio driver; state and timing only.
 ##   engine-cli check run --project <game> --script <game>/tests/audio/aud05_music_check.gd --label AUD-05
 ## Prints AUD05_MUSIC_RESULT checks=N failures=M and writes $CHECK_OUT/result.json.
@@ -188,12 +188,12 @@ func _check_ducking() -> void:
 	_expect(_player.current_layer() == &"explore", "chapter 1 explore starts")
 	_expect(baseline > -40.0, "explore voice audible (%.1f dB)" % baseline)
 
-	# One shot: smooth short duck, then recovery.
+	# Single shot and sustained fire keep the same gain.
 	_emit(&"weapon_fired", [&"ak", Transform3D.IDENTITY])
 	await _seconds(0.12)
 	var after_shot: float = float(_player.voice_levels()[&"explore"])
-	_expect(_player.duck_depth_db() < -1.2, "weapon_fired ducks ~2 dB (%.2f)" % _player.duck_depth_db())
-	_expect(after_shot < baseline - 1.0, "shot lowers explore voice")
+	_expect(is_zero_approx(_player.duck_depth_db()), "weapon_fired preserves music gain")
+	_expect(is_equal_approx(after_shot, baseline), "shot preserves explore level")
 	await _seconds(1.8)
 	_expect(absf(_player.duck_depth_db()) < 0.05, "music recovers after shot (%.3f)" % _player.duck_depth_db())
 	_expect(absf(float(_player.voice_levels()[&"explore"]) - baseline) < 0.35, "voice level restored")
@@ -210,34 +210,34 @@ func _check_ducking() -> void:
 	for value: float in samples:
 		lo = minf(lo, value)
 		hi = maxf(hi, value)
-	_expect(lo < baseline - 1.0, "automatic fire holds music down")
+	_expect(is_equal_approx(lo, baseline), "automatic fire preserves gain")
 	_expect(hi - lo < 0.45, "automatic fire does not pump (range %.2f dB)" % (hi - lo))
 	_data["automatic_fire_range_db"] = snappedf(hi - lo, 0.01)
 	await _seconds(2.0)
 
-	# Explosion wins over the gunshot cooldown and ducks deeper.
+	# Explosion during gunfire.
 	_emit(&"weapon_fired", [&"ak", Transform3D.IDENTITY])
 	await _seconds(0.06)
 	_emit(&"explosion", [camera.global_position, 4.0])
 	await _seconds(0.18)
 	var explosion_depth: float = _player.duck_depth_db()
-	_expect(explosion_depth < -4.5, "explosion ducks deeper than fire (%.2f)" % explosion_depth)
+	_expect(is_zero_approx(explosion_depth), "explosion preserves music gain")
 	_data["explosion_depth_db"] = snappedf(explosion_depth, 0.01)
 	await _seconds(2.0)
 
-	# Execution is a strong duck too.
+	# Execution.
 	var enemy := Node3D.new()
 	holder.add_child(enemy)
 	_emit(&"execution_started", [enemy])
 	await _seconds(0.18)
-	_expect(_player.duck_depth_db() < -3.8, "execution ducks music (%.2f)" % _player.duck_depth_db())
+	_expect(is_zero_approx(_player.duck_depth_db()), "execution preserves music gain")
 	enemy.free()
 	await _seconds(2.0)
 
-	# Overclock start has a short impact duck, then the faster layer keeps playing.
+	# Overclock still switches layers.
 	_emit(&"overclock_started", [])
 	await _seconds(0.08)
-	_expect(_player.duck_depth_db() < -1.0, "overclock entry ducks music")
+	_expect(is_zero_approx(_player.duck_depth_db()), "overclock entry preserves music gain")
 	var t0: int = Time.get_ticks_msec()
 	while _player.current_layer() != &"overclock" and Time.get_ticks_msec() - t0 < 2500:
 		await process_frame

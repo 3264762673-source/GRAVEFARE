@@ -291,7 +291,7 @@ shadow_normal_bias = 0.75
 
 [node name="Comms" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("shore_comms")
-bus = &"Voice"
+bus = &"SFX"
 playback_type = 1
 
 [node name="PackCalls" type="AudioStreamPlayer" parent="."]

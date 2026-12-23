@@ -197,10 +197,8 @@ static func kind_of(enemy: Object) -> StringName:
 
 ## Plays `family` of `kind` at the enemy (follows it while alive). Returns the voice or null.
 func play_for(enemy: Node3D, kind: StringName, family_id: StringName, urgent: bool = false) -> AudioStreamPlayer3D:
-	if _field_audio() and family_id != &"heavy_step":
-		return null
 	var family: AmbienceSound = (_families.get(kind, {}) as Dictionary).get(family_id) as AmbienceSound
-	if family == null or enemy == null or not is_instance_valid(enemy):
+	if family == null or family.streams.is_empty() or enemy == null or not is_instance_valid(enemy):
 		return null
 	var now: int = Time.get_ticks_msec()
 	var key: String = "%s/%s" % [kind, family_id]
@@ -237,7 +235,7 @@ func play_for(enemy: Node3D, kind: StringName, family_id: StringName, urgent: bo
 	# A new voice from the same enemy replaces its idle chatter.
 	_stop_enemy_idle(eid, player)
 	player.global_position = at
-	player.stream = preload("res://audio/field_takes/ground.wav") if _field_audio() else family.pick(_rng)
+	player.stream = family.pick(_rng)
 	player.volume_db = family.volume_db + master_volume_db
 	player.max_db = family.volume_db + master_volume_db + 1.0
 	player.pitch_scale = family.random_pitch(_rng)
@@ -550,7 +548,7 @@ func _family_voices(kind: StringName, family_id: StringName) -> Array[AudioStrea
 
 
 func _add_bolt(bolt: Dictionary) -> void:
-	if _inert or bolt_loop == null:
+	if _inert or bolt_loop == null or bolt_loop.streams.is_empty():
 		return
 	var player: AudioStreamPlayer3D = _claim(true, false)
 	if player == null:

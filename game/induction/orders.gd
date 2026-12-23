@@ -3,6 +3,7 @@ extends Node3D
 ## Caption keys are stable across restarts and late language changes.
 
 signal finished()
+signal checkpoint_restored()
 signal rotation_pause(on: bool)
 signal opening_ready()
 signal dialogue_hold_changed()
@@ -316,6 +317,7 @@ func restore(next: int) -> void:
 	_beat = null
 	_clear_results()
 	_refresh()
+	checkpoint_restored.emit()
 
 
 func _clear_results() -> void:
@@ -433,9 +435,12 @@ func _process(delta: float) -> void:
 		_prepare_opening()
 		return
 	if not active:
-		var show_hint: bool = not get_tree().paused and _player.alive and _game.gameplay_hud_visible() and not _player.locked
+		# A finisher locks the hands, but the radio and its caption share
+		# an uninterrupted clock. Menus and map review still hold both.
+		var live: bool = not get_tree().paused and _player.alive and _game.gameplay_hud_visible()
+		var show_hint: bool = live and not _player.locked
 		_threshold.visible = show_hint and _threshold.color.a > 0.0
-		transmission.tick(delta, show_hint, _touch.safe_insets().y)
+		transmission.tick(delta, live, _touch.safe_insets().y)
 		if index == 0 and _player.intent.move.length_squared() > 0.04 and not &"move" in _confirmed:
 			_confirmed.append(&"move")
 		if index == 10 and _game.level.get_node("Mission").phase == &"exit":

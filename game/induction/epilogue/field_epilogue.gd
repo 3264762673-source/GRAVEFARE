@@ -84,7 +84,6 @@ func present(stats: Dictionary, elapsed: String, extras: PackedStringArray) -> v
 	_stamp.set_shader_parameter(&"impression", _impression if _terminus else 0.0)
 	forward.visible = not terminus
 	$Passenger.set_station(terminus)
-	$Morning.set_station(terminus)
 	_sky.set_shader_parameter(&"quay", dawn if terminus else storm)
 	forward.text = GameText.text("through.next", "Chapter {n}", {"n": chapter + 1})
 	retry.focus_neighbor_left = NodePath() if terminus else retry.get_path_to(forward)

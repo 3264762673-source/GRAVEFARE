@@ -1,293 +1,17 @@
-[gd_scene load_steps=71 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://audio/squad/squad_audio_director.gd" id="director"]
 [ext_resource type="Resource" path="res://audio/squad/SquadSfxLibrary.tres" id="library"]
-[ext_resource type="Script" path="res://audio/squad/squad_music_player.gd" id="music_player"]
 [ext_resource type="Script" path="res://audio/squad/squad_ambience_player.gd" id="ambience_player"]
-[ext_resource type="Script" path="res://audio/music/music_track.gd" id="track"]
-[ext_resource type="Script" path="res://audio/squad/squad_music_set.gd" id="set"]
 [ext_resource type="Script" path="res://audio/ambience/ambience_sound.gd" id="amb_sound"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m1_combat.ogg" id="a1"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m1_explore.ogg" id="a2"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m1_charge.ogg" id="a3"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m1_overclock.ogg" id="a4"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m2_combat.ogg" id="a5"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m2_explore.ogg" id="a6"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m2_charge.ogg" id="a7"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m2_overclock.ogg" id="a8"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m3_combat.ogg" id="a9"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m3_explore.ogg" id="a10"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m3_charge.ogg" id="a11"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m3_overclock.ogg" id="a12"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m4_combat.ogg" id="a13"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m4_explore.ogg" id="a14"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m4_charge.ogg" id="a15"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/m4_overclock.ogg" id="a16"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/menu.ogg" id="a17"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/guardian.ogg" id="a18"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/guardian_overclock.ogg" id="a19"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/final.ogg" id="a20"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/final_overclock.ogg" id="a21"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/ending.ogg" id="a22"]
-[ext_resource type="AudioStream" path="res://audio/squad/music/fail.ogg" id="a23"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/spot_data_01.wav" id="a24"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/spot_page_01.wav" id="a25"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/spot_page_02.wav" id="a26"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/spot_page_03.wav" id="a27"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/spot_thunder_01.wav" id="a28"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/spot_thunder_02.wav" id="a29"]
-[ext_resource type="AudioStream" path="res://audio/squad/ambience/amb_neon_city.ogg" id="a30"]
-[ext_resource type="AudioStream" path="res://audio/squad/ambience/amb_dataport.ogg" id="a31"]
-[ext_resource type="AudioStream" path="res://audio/squad/ambience/amb_garden.ogg" id="a32"]
-[ext_resource type="AudioStream" path="res://audio/squad/ambience/amb_junkyard.ogg" id="a33"]
 
-[sub_resource type="Resource" id="T_m1_combat"]
-script = ExtResource("track")
-id = &"m1_combat"
-stream = ExtResource("a1")
-bpm = 120
-beats_per_bar = 4
-volume_db = -4
-grid_offset = 0.1211
-
-[sub_resource type="Resource" id="T_m1_explore"]
-script = ExtResource("track")
-id = &"m1_explore"
-stream = ExtResource("a2")
-bpm = 120
-beats_per_bar = 4
-volume_db = -8
-grid_offset = 0.1211
-
-[sub_resource type="Resource" id="T_m1_charge"]
-script = ExtResource("track")
-id = &"m1_charge"
-stream = ExtResource("a3")
-bpm = 120
-beats_per_bar = 4
-volume_db = -10.7
-grid_offset = 0.1211
-
-[sub_resource type="Resource" id="T_m1_overclock"]
-script = ExtResource("track")
-id = &"m1_overclock"
-stream = ExtResource("a4")
-bpm = 120
-beats_per_bar = 4
-volume_db = -12.6
-grid_offset = 0.1211
-
-[sub_resource type="Resource" id="T_m2_combat"]
-script = ExtResource("track")
-id = &"m2_combat"
-stream = ExtResource("a5")
-bpm = 110
-beats_per_bar = 4
-volume_db = -5.2
-grid_offset = 0.0123
-
-[sub_resource type="Resource" id="T_m2_explore"]
-script = ExtResource("track")
-id = &"m2_explore"
-stream = ExtResource("a6")
-bpm = 110
-beats_per_bar = 4
-volume_db = -7.7
-grid_offset = 0.0123
-
-[sub_resource type="Resource" id="T_m2_charge"]
-script = ExtResource("track")
-id = &"m2_charge"
-stream = ExtResource("a7")
-bpm = 110
-beats_per_bar = 4
-volume_db = -10.6
-grid_offset = 0.0123
-
-[sub_resource type="Resource" id="T_m2_overclock"]
-script = ExtResource("track")
-id = &"m2_overclock"
-stream = ExtResource("a8")
-bpm = 110
-beats_per_bar = 4
-volume_db = -10.1
-grid_offset = 0.0123
-
-[sub_resource type="Resource" id="T_m3_combat"]
-script = ExtResource("track")
-id = &"m3_combat"
-stream = ExtResource("a9")
-bpm = 129.375
-beats_per_bar = 3
-volume_db = -4.1
-grid_offset = 31.8991
-
-[sub_resource type="Resource" id="T_m3_explore"]
-script = ExtResource("track")
-id = &"m3_explore"
-stream = ExtResource("a10")
-bpm = 129.375
-beats_per_bar = 3
-volume_db = -8
-grid_offset = 31.8991
-
-[sub_resource type="Resource" id="T_m3_charge"]
-script = ExtResource("track")
-id = &"m3_charge"
-stream = ExtResource("a11")
-bpm = 129.375
-beats_per_bar = 3
-volume_db = -10.8
-grid_offset = 31.8991
-
-[sub_resource type="Resource" id="T_m3_overclock"]
-script = ExtResource("track")
-id = &"m3_overclock"
-stream = ExtResource("a12")
-bpm = 129.375
-beats_per_bar = 3
-volume_db = -9.8
-grid_offset = 31.8991
-
-[sub_resource type="Resource" id="T_m4_combat"]
-script = ExtResource("track")
-id = &"m4_combat"
-stream = ExtResource("a13")
-bpm = 85.7754
-beats_per_bar = 4
-volume_db = -6.3
-grid_offset = 22.3561
-
-[sub_resource type="Resource" id="T_m4_explore"]
-script = ExtResource("track")
-id = &"m4_explore"
-stream = ExtResource("a14")
-bpm = 85.7754
-beats_per_bar = 4
-volume_db = -9.1
-grid_offset = 22.3561
-
-[sub_resource type="Resource" id="T_m4_charge"]
-script = ExtResource("track")
-id = &"m4_charge"
-stream = ExtResource("a15")
-bpm = 85.7754
-beats_per_bar = 4
-volume_db = -10.9
-grid_offset = 22.3561
-
-[sub_resource type="Resource" id="T_m4_overclock"]
-script = ExtResource("track")
-id = &"m4_overclock"
-stream = ExtResource("a16")
-bpm = 85.7754
-beats_per_bar = 4
-volume_db = -11.8
-grid_offset = 22.3561
-
-[sub_resource type="Resource" id="T_menu"]
-script = ExtResource("track")
-id = &"menu"
-stream = ExtResource("a17")
-bpm = 139.662
-beats_per_bar = 4
-volume_db = -8.3
-grid_offset = 0
-
-[sub_resource type="Resource" id="T_guardian"]
-script = ExtResource("track")
-id = &"guardian"
-stream = ExtResource("a18")
-bpm = 129.375
-beats_per_bar = 3
-volume_db = -4.8
-grid_offset = 0
-
-[sub_resource type="Resource" id="T_guardian_overclock"]
-script = ExtResource("track")
-id = &"guardian_overclock"
-stream = ExtResource("a19")
-bpm = 129.375
-beats_per_bar = 3
-volume_db = -10.2
-grid_offset = 0
-
-[sub_resource type="Resource" id="T_final"]
-script = ExtResource("track")
-id = &"final"
-stream = ExtResource("a20")
-bpm = 139.88
-beats_per_bar = 4
-volume_db = -5.9
-grid_offset = 0.021
-
-[sub_resource type="Resource" id="T_final_overclock"]
-script = ExtResource("track")
-id = &"final_overclock"
-stream = ExtResource("a21")
-bpm = 139.88
-beats_per_bar = 4
-volume_db = -15
-grid_offset = 0.021
-
-[sub_resource type="Resource" id="T_ending"]
-script = ExtResource("track")
-id = &"ending"
-stream = ExtResource("a22")
-bpm = 140.3965
-beats_per_bar = 4
-volume_db = -7.4
-grid_offset = 0
-
-[sub_resource type="Resource" id="T_fail"]
-script = ExtResource("track")
-id = &"fail"
-stream = ExtResource("a23")
-bpm = 0
-beats_per_bar = 4
-volume_db = -8.2
-grid_offset = 0
-
-[sub_resource type="Resource" id="Set_m1"]
-script = ExtResource("set")
-map_index = 1
-map_id = &"neon_city"
-explore = SubResource("T_m1_explore")
-combat = SubResource("T_m1_combat")
-charge = SubResource("T_m1_charge")
-overclock = SubResource("T_m1_overclock")
-
-[sub_resource type="Resource" id="Set_m2"]
-script = ExtResource("set")
-map_index = 2
-map_id = &"dataport"
-explore = SubResource("T_m2_explore")
-combat = SubResource("T_m2_combat")
-charge = SubResource("T_m2_charge")
-overclock = SubResource("T_m2_overclock")
-
-[sub_resource type="Resource" id="Set_m3"]
-script = ExtResource("set")
-map_index = 3
-map_id = &"garden"
-explore = SubResource("T_m3_explore")
-combat = SubResource("T_m3_combat")
-charge = SubResource("T_m3_charge")
-overclock = SubResource("T_m3_overclock")
-
-[sub_resource type="Resource" id="Set_m4"]
-script = ExtResource("set")
-map_index = 4
-map_id = &"junkyard"
-explore = SubResource("T_m4_explore")
-combat = SubResource("T_m4_combat")
-charge = SubResource("T_m4_charge")
-overclock = SubResource("T_m4_overclock")
+[ext_resource type="AudioStream" path="res://audio/field_takes/plant.wav" id="take_plant"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/fabric.wav" id="take_fabric"]
 
 [sub_resource type="Resource" id="Spot_data_stream"]
 script = ExtResource("amb_sound")
 id = &"data_stream"
-streams = Array[AudioStream]([ExtResource("a24")])
+streams = Array[AudioStream]([])
 volume_db = -16
 interval_min = 18
 interval_max = 35
@@ -297,7 +21,7 @@ distance_max = 25
 [sub_resource type="Resource" id="Spot_page_flip"]
 script = ExtResource("amb_sound")
 id = &"page_flip"
-streams = Array[AudioStream]([ExtResource("a25"), ExtResource("a26"), ExtResource("a27")])
+streams = Array[AudioStream]([ExtResource("take_fabric")])
 volume_db = -12
 interval_min = 9
 interval_max = 20
@@ -307,7 +31,7 @@ distance_max = 14
 [sub_resource type="Resource" id="Spot_thunder"]
 script = ExtResource("amb_sound")
 id = &"thunder"
-streams = Array[AudioStream]([ExtResource("a28"), ExtResource("a29")])
+streams = Array[AudioStream]([])
 volume_db = -10
 interval_min = 25
 interval_max = 50
@@ -318,48 +42,9 @@ distance_max = 60
 script = ExtResource("director")
 library = ExtResource("library")
 
-[node name="Music" type="Node" parent="."]
-script = ExtResource("music_player")
-maps = Array[ExtResource("set")]([SubResource("Set_m1"), SubResource("Set_m2"), SubResource("Set_m3"), SubResource("Set_m4")])
-menu_track = SubResource("T_menu")
-guardian_track = SubResource("T_guardian")
-guardian_overclock = SubResource("T_guardian_overclock")
-final_track = SubResource("T_final")
-final_overclock = SubResource("T_final_overclock")
-ending_track = SubResource("T_ending")
-fail_track = SubResource("T_fail")
-
-[node name="Explore" type="AudioStreamPlayer" parent="Music"]
-volume_db = -80.0
-bus = &"Music"
-
-[node name="Combat" type="AudioStreamPlayer" parent="Music"]
-volume_db = -80.0
-bus = &"Music"
-
-[node name="Charge" type="AudioStreamPlayer" parent="Music"]
-volume_db = -80.0
-bus = &"Music"
-
-[node name="Overclock" type="AudioStreamPlayer" parent="Music"]
-volume_db = -80.0
-bus = &"Music"
-
-[node name="Boss" type="AudioStreamPlayer" parent="Music"]
-volume_db = -80.0
-bus = &"Music"
-
-[node name="Menu" type="AudioStreamPlayer" parent="Music"]
-volume_db = -80.0
-bus = &"Music"
-
-[node name="Stinger" type="AudioStreamPlayer" parent="Music"]
-volume_db = -80.0
-bus = &"Music"
-
 [node name="Ambience" type="Node" parent="."]
 script = ExtResource("ambience_player")
-beds = Array[AudioStream]([ExtResource("a30"), ExtResource("a31"), ExtResource("a32"), ExtResource("a33")])
+beds = Array[AudioStream]([ExtResource("take_plant"), ExtResource("take_plant"), null, null])
 bed_volume_db = PackedFloat32Array(-22.9, -24.9, -23.9, -25.4)
 spots_map1 = Array[ExtResource("amb_sound")]([SubResource("Spot_data_stream")])
 spots_map3 = Array[ExtResource("amb_sound")]([SubResource("Spot_page_flip")])

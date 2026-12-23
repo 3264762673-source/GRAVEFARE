@@ -17,9 +17,11 @@ func _run() -> void:
 	var director: Node = game.get_node("AudioDirector")
 	u.check(not director._inert, "real voice pool enabled")
 	var families := {
-		&"dbs_shot": ["rifle0", "rifle1", "rifle2"],
-		&"chaingun_shot": ["rifle1", "rifle2", "rifle0"],
-		&"rail_shot": ["heavy"],
+		&"dbs_shot": ["rifle2", "heavy"],
+		&"chaingun_shot": ["rifle0", "rifle1"],
+		&"bolter_shot": ["carbine", "rifle0", "rifle1"],
+		&"heavy_minigun_shot": ["rifle1", "rifle0"],
+		&"rail_shot": ["marksman"],
 	}
 	for id: StringName in families:
 		var group: Array = director.field_takes.get(id, [])

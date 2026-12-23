@@ -7,7 +7,7 @@ const OPTIONS := {
 	"ja": "日本語", "ko": "한국어", "id": "Bahasa Indonesia", "de": "Deutsch",
 	"fr": "Français", "es": "Español", "pt": "Português (Brasil)", "ru": "Русский",
 	"it": "Italiano", "pl": "Polski", "ro": "Română", "tr": "Türkçe", "th": "ไทย",
-	"nl": "Nederlands", "zh-TW": "繁體中文",
+	"nl": "Nederlands", "zh-hant": "繁體中文",
 }
 const PREFS := "user://game_language.cfg"
 
@@ -33,6 +33,7 @@ static func _initialize() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(PREFS) == OK:
 		var saved: Variant = cfg.get_value("ui", "language", "")
+		if saved == "zh-TW": saved = "zh-hant"
 		if saved is String and OPTIONS.has(saved):
 			preference = saved
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://localization/messages.json"))
@@ -42,22 +43,15 @@ static func _initialize() -> void:
 			for code: String in entry.translations:
 				if not str(entry.translations[code]).strip_edges().is_empty():
 					_available[code] = true
+	# A native selection may arrive before the first scene or before the save loads.
+	var pending := i18n.selection()
+	if pending.is_empty():
+		i18n.select_language(preference)
+	else:
+		_store_selection(pending)
+	i18n.selection_changed.connect(_selection_changed)
 	i18n.language_changed.connect(_host_changed)
 	_active = _resolve()
-
-
-static func _host_language() -> String:
-	var code := i18n.language()
-	# The installed SDK rejects regional variants and newer codes before exposing them.
-	# Preserve native Studio previews without inspecting the private host context.
-	if code.is_empty() and not OS.has_feature("web"):
-		var args := OS.get_cmdline_user_args()
-		for index in args.size():
-			if args[index].begins_with("--language="):
-				code = args[index].trim_prefix("--language=")
-			elif args[index] == "--language" and index + 1 < args.size():
-				code = args[index + 1]
-	return code
 
 
 static func match_host(raw: String) -> String:
@@ -72,7 +66,7 @@ static func match_host(raw: String) -> String:
 
 
 static func _resolve() -> String:
-	var target := match_host(_host_language()) if preference.is_empty() else preference
+	var target := match_host(i18n.language()) if preference.is_empty() else preference
 	if not _available.has(target):
 		_warn_once("Missing language pack: " + target)
 		return "en"
@@ -80,7 +74,8 @@ static func _resolve() -> String:
 
 
 static func _host_changed() -> void:
-	if preference.is_empty():
+	# A selection can also fire the SDK language event. Refresh the game only once.
+	if preference.is_empty() and _active != _resolve():
 		_refresh()
 
 
@@ -91,13 +86,21 @@ static func _refresh() -> void:
 
 static func select(code: String) -> void:
 	_initialize()
-	if not OPTIONS.has(code):
-		return
+	if code == "zh-TW": code = "zh-hant"
+	if OPTIONS.has(code):
+		i18n.select_language(code)
+
+
+static func _store_selection(code: String) -> void:
+	preference = code
 	var cfg := ConfigFile.new()
 	cfg.set_value("ui", "language", code)
 	if cfg.save(PREFS) != OK:
 		push_warning("Cannot persist game language")
-	preference = code
+
+
+static func _selection_changed(code: String) -> void:
+	_store_selection(code)
 	_refresh()
 
 

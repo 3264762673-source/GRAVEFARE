@@ -12,7 +12,7 @@ extends SceneTree
 ##  - world / UI: coins with pitch chain, chest white / green / red, upgrade, node activate /
 ##    charge loop / charged, downed / revived, level up, threat tier, overclock on / off, drop-in;
 ##  - music state: map 1..4 sets, explore -> combat on engaged enemies (bar-quantised),
-##    charge / overclock add-layers, guardian and final boss music, ending / fail, ducking on
+##    charge / overclock add-layers, guardian and final boss music, ending / fail, stable gain on
 ##    weapon fire and explosions; ambience bed per map;
 ##  - negative cases: unknown skill / enemy ids and friendly targets play nothing.
 ## Rendered run (not --headless): the Dummy driver is used only with set_active_for_tests().
@@ -729,7 +729,7 @@ func _music_state() -> void:
 	squad.burst_ended.emit(other)
 	await frames(1)
 	u.check(not bool(music.call(&"is_overclock_layer_on")), "overclock layer off when nobody is overclocked")
-	# Ducking on weapon fire and explosions.
+	# Steady gain on weapon fire and explosions.
 	combat.weapon_fired.emit(&"daemon_rocket", Transform3D(Basis(), Vector3(0, 1, 0)))
 	await seconds(0.1)
 	var duck_shot: float = float(music.call(&"duck_depth_db"))
@@ -737,10 +737,10 @@ func _music_state() -> void:
 	combat.explosion.emit(Vector3(0, 0, -5), 4.0)
 	await seconds(0.1)
 	var duck_blast: float = float(music.call(&"duck_depth_db"))
-	u.check(duck_shot < -1.0, "music ducks under weapon fire (%.2f dB)" % duck_shot)
-	u.check(duck_blast < duck_shot - 1.0, "explosions duck deeper (%.2f dB)" % duck_blast)
+	u.check(is_zero_approx(duck_shot), "duck_shot stays at zero")
+	u.check(is_zero_approx(duck_blast), "duck_blast stays at zero")
 	await seconds(1.0)
-	u.check(float(music.call(&"duck_depth_db")) > -0.5, "duck releases")
+	u.check(float(music.call(&"duck_depth_db")) == 0.0, "gain remains steady")
 	# Guardian: boss music, then back to the map layers when defeated.
 	var g: Node3D = await spawn_enemy(&"trending", Vector3(0, 0, -30))
 	await frames(3)

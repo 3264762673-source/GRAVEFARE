@@ -1,9 +1,11 @@
 [gd_resource type="FontVariation" format=3]
 
+[ext_resource type="Font" path="res://assets/fonts/notosanskr/font.ttf" id="fallback_kr"]
+[ext_resource type="Font" path="res://assets/fonts/notosansthai/font.ttf" id="fallback_th"]
 [ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="1_serif"]
 [ext_resource type="FontVariation" path="res://assets/fonts/generated/ui_font_bold.tres" id="2_fallback"]
 
 [resource]
 base_font = ExtResource("1_serif")
 variation_opentype = {2003265652: 820}
-fallbacks = Array[Font]([ExtResource("2_fallback")])
+fallbacks = Array[Font]([ExtResource("2_fallback"), ExtResource("fallback_kr"), ExtResource("fallback_th")])

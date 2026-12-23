@@ -56,6 +56,45 @@ take('body1','flesh_hit__1',-4)
 take('ground','land__0',-4)
 take('clank','slam_metal',-10,0,.52)
 take('key','key_a',-6)
+# Catalog excerpts only. Separate short mechanisms from the main reports.
+take('carbine','rifle_shot__6',-4,.018,.77)
+take('marksman','rifle_shot__0',-5,0,1.24)
+take('sidearm','pistol_shot__3',-5,0,.71)
+take('pump','shotgun_pump__0',-8,.0,.85)
+take('shell','shell_load__0',-8,.032,.49)
+take('belt','gun_reload__7',-8,.015,.32)
+take('catch','gun_mech__5',-10,.046,.11)
+take('snap','key_c',-12,0,.14)
+take('shards','debris__0',-10,.035,.48)
+take('flight','whoosh_a',-9,.016,.46)
+take('dive','whoosh_b',-8,0,.52)
+take('wet','splatter__5',-10,.012,.40)
+take('jaw','bone_snap__8',-9,.016,.34)
+take('breath','moan_b',-14,0,.91,95,6500)
+take('snarl','moan_a',-11,.043,1.25,85,7900)
+take('brute','roar_b',-11,.045,1.45,65,6200)
+# Use two sections of a recorded compressor. Overlap the end with the
+# pre-roll so the next sample after the splice is contiguous in the source.
+for name,seconds,offset in [('winch',2,1),('plant',8,2)]:
+    source = 'c2_fridge_hum'
+    path = ROOT/'audio/ambience/_source'/ (source+'.mp3')
+    meta = amb[source]
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == meta['sha256']
+    assert meta['license_code'] == 'CC0-1.0'
+    x,rate = sf.read(path,always_2d=True)
+    rate_out = 32000
+    x = signal.resample_poly(x.mean(1),rate_out,rate)
+    x = signal.sosfilt(signal.butter(2,42,'highpass',fs=rate_out,output='sos'),x)
+    overlap = rate_out//4
+    first = offset*rate_out
+    loop = x[first:first+seconds*rate_out].copy()
+    fade = np.linspace(0,1,overlap)
+    loop[-overlap:] = loop[-overlap:]*(1-fade) + x[first-overlap:first]*fade
+    loop *= min(.135/np.std(loop), .8/max(abs(loop)))
+    sf.write(OUT/(name+'.wav'),loop,rate_out,subtype='PCM_16')
+    ledger[name] = dict(source=str(path.relative_to(ROOT)),title=meta['name'],author=meta['author'],
+                        sha256=meta['sha256'],license_reported=meta['license_code'],start=offset,seconds=seconds,
+                        overlap_seconds=.25)
 tap = take('wood','blade_chop__3',-5)
 knock = np.zeros(round(4.5*RATE))
 for t,gain in [(2.58,.85),(3.59,1)]:

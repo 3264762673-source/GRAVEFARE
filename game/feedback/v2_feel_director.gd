@@ -18,9 +18,10 @@ const FINAL_SLOWMO_SCALE: float = 0.2
 ## A last-enemy slow motion only makes sense after a real fight, not on the first lone prop.
 const FINAL_MIN_KILLS: int = 3
 
-## D48-AUDIO: three GameStudio catalog SFX (CC0-1.0) recalled for V2 feedback. They live outside
+## D48-AUDIO: physical contact clips (CC0-1.0) recalled for V2 feedback. They live outside
 ## the shared SfxLibrary, so this node owns small local voice pools and plays them directly.
-const D48_DIR: String = "res://audio/d48/final"
+const D48_DIR: String = "res://audio/field_takes"
+const CONTACTS := {&"execution_impact": "body1", &"mk2_core": "seat"}
 const D48_FALLBACKS: Dictionary = {
 	&"execution_impact": &"hit_flesh_heavy",
 	&"streak_10": &"kill_confirm",
@@ -109,7 +110,7 @@ func _ready() -> void:
 	CombatEvents.pickup_collected.connect(_on_pickup_collected)
 	CombatEvents.player_died.connect(func(_killer: StringName) -> void: reset())
 	CombatEvents.level_started.connect(func(_id: StringName, _ch: int) -> void: reset())
-	# D-50-PERF: prefetch the three D48 SFX streams once, off the first execution / streak /
+	# D-50-PERF: prefetch the contact streams once, off the first execution / streak /
 	# armour-core cue. `_d48_stream` only loads and caches; nothing is played here.
 	_warm_d48_streams.call_deferred()
 
@@ -351,13 +352,13 @@ func _kick(direction: Vector3, degrees: float) -> void:
 		feedback.call(&"kick", direction, degrees)
 
 
-## D48-AUDIO public entry: play one of the three recalled SFX from `d48_stream_dir`.
+## D48-AUDIO public entry: play a recorded contact from `d48_stream_dir`.
 ## Returns true only when the delivered stream was used. A missing/unloadable stream falls back
 ## to the existing library cue for that id (never silent) and is counted for checks.
 func play_d48_cue(id: StringName, at: Vector3 = Vector3.ZERO, volume_db: float = 0.0,
 		pitch: float = 1.0, tag: String = "") -> bool:
 	var actor := _player() as FpsPlayer
-	if (actor != null and actor.field_mode) or not _active():
+	if not CONTACTS.has(id) or (actor != null and actor.field_mode) or not _active():
 		d48_skipped += 1
 		return false
 	var stream: AudioStream = _d48_stream(id)
@@ -388,9 +389,9 @@ func play_d48_cue(id: StringName, at: Vector3 = Vector3.ZERO, volume_db: float =
 
 
 func _d48_stream(id: StringName) -> AudioStream:
-	if not D48_FALLBACKS.has(id):
+	if not CONTACTS.has(id):
 		return null
-	var path: String = d48_stream_dir.path_join(String(id) + ".wav")
+	var path: String = d48_stream_dir.path_join(String(CONTACTS[id]) + ".wav")
 	var cached: AudioStream = _d48_cache.get(path) as AudioStream
 	if cached != null:
 		return cached

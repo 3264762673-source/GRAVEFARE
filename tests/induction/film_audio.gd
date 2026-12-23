@@ -21,7 +21,7 @@ static func enter(tree: SceneTree, helper: RefCounted) -> void:
 		if feel != null:
 			feel.set("d48_audio_active", true)
 		print("FIELD_MOVIE_AUDIO nodes=", counts, " driver=", AudioServer.get_driver_name())
-		helper.check(counts >= 5 and feel != null, "movie mix includes action and ambience")
+		helper.check(counts >= 4 and feel != null and not sound.has_node("MusicSlot"), "movie mix includes action and ambience")
 
 
 static func _before_ready(node: Node) -> void:

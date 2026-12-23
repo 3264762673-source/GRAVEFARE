@@ -28,6 +28,8 @@
 [ext_resource type="PackedScene" path="res://effects/field_warning/FieldWarning.tscn" id="7_warning"]
 [ext_resource type="PackedScene" path="res://game/induction/quality/FieldQuality.tscn" id="8_quality"]
 [ext_resource type="PackedScene" path="res://audio/field_sfx/FieldSound.tscn" id="9_sfx"]
+[ext_resource type="AudioStream" path="res://audio/last_train/shore_score.ogg" id="shore_suno"]
+[ext_resource type="AudioStream" path="res://audio/music/belfry_235332.ogg" id="combat_suno"]
 [ext_resource type="PackedScene" path="res://audio/field_score/FieldScore.tscn" id="10_score"]
 [ext_resource type="PackedScene" path="res://effects/field_dash/FieldDash.tscn" id="11_dash"]
 [ext_resource type="PackedScene" path="res://game/induction/relics/FieldRelics.tscn" id="12_relics"]
@@ -851,6 +853,13 @@ material_override = SubResource("Air")
 [node name="FieldSound" parent="." instance=ExtResource("9_sfx")]
 
 [node name="FieldScore" parent="." instance=ExtResource("10_score")]
+opening = ExtResource("shore_suno")
+
+[node name="CombatSong" type="AudioStreamPlayer" parent="FieldScore"]
+stream = ExtResource("combat_suno")
+volume_db = -10.0
+bus = &"Music"
+playback_type = 1
 
 [node name="FieldDash" parent="." instance=ExtResource("11_dash")]
 

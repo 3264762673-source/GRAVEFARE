@@ -1,18 +1,12 @@
 class_name AmbiencePlayer
 extends Node
-## AUD-03 ambience: one looping bed per chapter on the Ambience bus, plus randomly
-## timed positional spot sounds (LED beeps, rack fans, CRT switches, power sparks,
-## distant garbled moans) placed around the listener.
+## Non-field rooms share a recorded machine bed. Empty spot families
+## reserve events that have no suitable recording. Field scenes own their
+## local Foley and do not use this bed.
 ##
 ## Drivers (read only): CombatEvents.level_started(level_id, chapter) and
 ## GameState.chapter_changed(chapter). Chapter 0 falls back to GameState.chapter.
 ## Presentation only: it never writes gameplay state.
-##
-## Mix: the bed files are mastered to about -12.6 / -8.5 LUFS integrated (see
-## audio/ambience/amb_manifest.json); `bed_volume_db` (-23) plus each chapter's trim
-## (0 / -4) put them near -35.5 LUFS, about 6 dB under the quietest music layer
-## (explore, about -29 LUFS after MusicPlayer.music_volume_db). Tune here, not in the
-## files.
 ##
 ## Pause: the BedA/BedB players are PROCESS_MODE_ALWAYS in the scene, so the bed
 ## keeps running under menus (a menu over a silent world sounds broken); spot

@@ -70,6 +70,28 @@ func _run() -> void:
 	for pair: Array in [["id","id"], ["zh-TW","en"], ["ja","ja"], ["fil","en"], ["fr","fr"]]:
 		i18n._receive_language(pair[0])
 		check(GameText.language() == pair[1] and picker.selected == 0, "follow " + pair[0])
+	# Exercise the same host-only entry point used by the native floating window.
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://manifest.json")).game
+	for code: String in manifest.supported_languages:
+		check(manifest.translations.has(code) and GameText.OPTIONS.has(code), "listed " + code)
+		check(i18n.set_language(code) and GameText.language() == code, "overlay " + code)
+		check(picker.get_item_metadata(picker.selected) == code, "picker follows " + code)
+		check(main.settings_button.text == messages["settings.title"].translations[code], "live menu " + code)
+	GameText.select("")
+	i18n._receive_language("zh")
+	check(GameText.language() == "en", "Chinese in follow mode")
+	check(i18n.set_language("zh") and GameText.language() == "zh", "explicit same-code Chinese")
+	check(i18n.set_language("zh-TW") and GameText.language() == "zh-hant", "traditional alias")
+	picker.item_selected.emit(GameText.OPTIONS.keys().find("ja"))
+	check(i18n.language() == "ja" and GameText.language() == "ja", "game wins")
+	i18n._receive_language("id")
+	check(i18n.language() == "ja", "passive context preserves manual language")
+	check(i18n.set_language("ko") and GameText.preference == "ko", "overlay wins")
+	check(saved.load(GameText.PREFS) == OK and saved.get_value("ui", "language") == "ko", "overlay persisted")
+	check(not i18n.set_language("not-a-language") and GameText.preference == "ko", "invalid overlay ignored")
+	GameText.select("")
+	check(GameText.language() == "id" and picker.selected == 0, "return to latest host")
+	i18n._receive_language("fr")
 	var labels: Dictionary = GameText._messages["world.join"].translations
 	var old: String = labels.fr
 	labels.fr = ""

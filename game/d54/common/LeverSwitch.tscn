@@ -4,7 +4,7 @@
 [ext_resource type="Material" path="res://assets/v2_hall/materials/v2_iron.tres" id="2_iron"]
 [ext_resource type="Material" path="res://assets/v2_hall/materials/v2_iron_crimson.tres" id="3_crimson"]
 [ext_resource type="Material" path="res://assets/v2_hall/materials/v2_stone_trim.tres" id="4_trim"]
-[ext_resource type="AudioStream" path="res://audio/sfx/world/door_locked_01.wav" id="5_clunk"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="5_clunk"]
 
 [sub_resource type="BoxShape3D" id="Shape_body"]
 size = Vector3(0.9, 1.5, 0.7)

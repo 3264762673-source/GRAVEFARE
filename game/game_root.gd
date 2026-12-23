@@ -483,6 +483,11 @@ func _boot_mark(step: StringName, since_usec: int) -> void:
 
 ## Main menu over a frozen world; gameplay input is blocked while it shows.
 func open_main_menu() -> void:
+	# The menu keeps the last level mounted as its backdrop.
+	if is_instance_valid(level):
+		var score := level.get_node_or_null("FieldScore")
+		if score != null:
+			score.call(&"stop_score")
 	_death_timer = -1.0
 	_paused_by_menu = false
 	pause_menu.call(&"close")

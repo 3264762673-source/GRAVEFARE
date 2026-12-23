@@ -5,7 +5,6 @@
 [ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="3_serif"]
 [ext_resource type="PackedScene" path="res://game/induction/epilogue/Stat.tscn" id="4_stat"]
 
-[ext_resource type="PackedScene" path="res://audio/seven_morning/Morning.tscn" id="seven_coda"]
 [ext_resource type="PackedScene" path="res://game/seven/arrival/Commute.tscn" id="7_guest"]
 
 [ext_resource type="Shader" path="res://game/seven/arrival/distance.gdshader" id="8_light"]
@@ -77,7 +76,6 @@ script = ExtResource("2_clock")
 title_x = 0.76
 radius_ratio = 0.196
 
-[node name="Morning" parent="." instance=ExtResource("seven_coda")]
 
 [node name="Passenger" parent="." instance=ExtResource("7_guest")]
 

@@ -2,7 +2,7 @@ extends SceneTree
 ## AUD-05 in-game music check: starts the real C1M1 through the menu, fires the real
 ## starting firearm, explodes a real power cabinet and starts a real execution / overclock.
 ## Verifies the MusicPlayer instance under AudioDirector/MusicSlot receives those events and
-## ducks; Dummy audio driver, so routing/timing only.
+## preserves gain; Dummy audio driver, so routing/timing only.
 ##   engine-cli check run --project <game> --script <game>/tests/audio/aud05_music_game_check.gd --label AUD-05
 ## Prints AUD05_MUSIC_GAME_RESULT checks=N failures=M.
 
@@ -61,7 +61,7 @@ func _run() -> void:
 	intent.set(&"fire", false)
 	await _wait_frames(8)
 	u.check(_weapon_fired > 0, "real weapon fired (%d)" % _weapon_fired)
-	u.check(float(music.call(&"duck_depth_db")) < -1.0, "weapon_fired ducked music (%.2f)" % float(music.call(&"duck_depth_db")))
+	u.check(is_zero_approx(float(music.call(&"duck_depth_db"))), "weapon_fired preserves gain")
 	await _wait_seconds(1.8)
 	u.check(absf(float(music.call(&"duck_depth_db"))) < 0.12, "music recovered after fire")
 
@@ -72,7 +72,7 @@ func _run() -> void:
 		(boxes[0] as Node).call(&"explode", player)
 		await _wait_frames(8)
 		u.check(_explosions > 0, "real power box emitted explosion")
-		u.check(float(music.call(&"duck_depth_db")) < -3.2, "explosion ducked music (%.2f)" % float(music.call(&"duck_depth_db")))
+		u.check(is_zero_approx(float(music.call(&"duck_depth_db"))), "explosion preserves gain")
 		await _wait_seconds(1.8)
 
 	# Real execution path (the test makes the enemy executable, then uses FpsPlayer).
@@ -84,7 +84,7 @@ func _run() -> void:
 		player.call(&"start_execution", enemy)
 		await _wait_frames(6)
 		u.check(bool(music.call(&"current_layer") != &"stinger"), "execution does not play death stinger")
-		u.check(float(music.call(&"duck_depth_db")) < -2.8, "execution ducked music (%.2f)" % float(music.call(&"duck_depth_db")))
+		u.check(is_zero_approx(float(music.call(&"duck_depth_db"))), "execution preserves gain")
 		await _wait_seconds(1.8)
 
 	# Real overclock entry.
@@ -93,7 +93,7 @@ func _run() -> void:
 	var started: bool = bool(player.call(&"start_overclock"))
 	u.check(started, "real overclock started")
 	await _wait_frames(4)
-	u.check(float(music.call(&"duck_depth_db")) < -0.8, "overclock entry ducked music")
+	u.check(is_zero_approx(float(music.call(&"duck_depth_db"))), "overclock entry preserves gain")
 	var t0: int = Time.get_ticks_msec()
 	while music.call(&"current_layer") != &"overclock" and Time.get_ticks_msec() - t0 < 2500:
 		await process_frame

@@ -31,7 +31,7 @@ script = ExtResource("focus")
 process_mode = 1
 stream = ExtResource("click")
 volume_db = -9.0
-bus = &"Voice"
+bus = &"SFX"
 
 [node name="Dialogue" type="AudioStreamPlayer" parent="."]
 bus = &"Voice"

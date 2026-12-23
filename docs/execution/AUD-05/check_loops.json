@@ -1,0 +1,80 @@
+{
+  "ok": true,
+  "directory": "tmp/mix23/loops",
+  "passed": 5,
+  "failed": 0,
+  "failed_names": [],
+  "loudness_spread": {
+    "db": 4.4,
+    "quietest": "c2_combat",
+    "loudest": "c1_explore"
+  },
+  "clips": {
+    "c1_combat": {
+      "ok": true,
+      "reasons": [],
+      "advisories": [],
+      "is_loop": true,
+      "channels": 1,
+      "rate": 44100,
+      "seconds": 24.0,
+      "peak": 0.891,
+      "rms_db": -14.7,
+      "noise_db": -14.2,
+      "presence_db": -22.7
+    },
+    "c1_explore": {
+      "ok": true,
+      "reasons": [],
+      "advisories": [],
+      "is_loop": true,
+      "channels": 1,
+      "rate": 44100,
+      "seconds": 64.0,
+      "peak": 0.891,
+      "rms_db": -12.7,
+      "noise_db": -14.5,
+      "presence_db": -20.8
+    },
+    "c1_overclock": {
+      "ok": true,
+      "reasons": [],
+      "advisories": [],
+      "is_loop": true,
+      "channels": 1,
+      "rate": 44100,
+      "seconds": 12.8,
+      "peak": 0.891,
+      "rms_db": -12.9,
+      "noise_db": -12.5,
+      "presence_db": -22.8
+    },
+    "c2_combat": {
+      "ok": true,
+      "reasons": [],
+      "advisories": [],
+      "is_loop": true,
+      "channels": 1,
+      "rate": 44100,
+      "seconds": 36.571,
+      "peak": 0.891,
+      "rms_db": -17.1,
+      "noise_db": -16.1,
+      "presence_db": -23.3
+    },
+    "c2_overclock": {
+      "ok": true,
+      "reasons": [],
+      "advisories": [],
+      "is_loop": true,
+      "channels": 1,
+      "rate": 44100,
+      "seconds": 13.714,
+      "peak": 0.891,
+      "rms_db": -14.4,
+      "noise_db": -14.5,
+      "presence_db": -22.1
+    }
+  },
+  "source": "Current audio/music Vorbis files decoded, stereo averaged, mono peak normalized to 0.891, whole-file smpl marker. Plugin process.audit, 44100 Hz, loops enabled."
+}

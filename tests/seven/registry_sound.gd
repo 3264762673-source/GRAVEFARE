@@ -41,7 +41,7 @@ func _sources() -> void:
 		var sample: AudioStreamWAV = node.stream
 		u.check(node.bus == &"SFX" and node.playback_type == 1, node.name + " uses SFX bus")
 		u.check(node.max_db <= -10.0 and node.max_distance < 26.0, node.name + " local and bounded")
-		u.check(not sample.stereo and sample.mix_rate == 32000, node.name + " mono source")
+		u.check(not sample.stereo and sample.mix_rate == (32000 if node == _loop else 44100), node.name + " mono source")
 		u.check(not node.playing, node.name + " quiet at entry")
 		if node != _loop:
 			u.check(sample.loop_mode == AudioStreamWAV.LOOP_DISABLED, node.name + " transient")

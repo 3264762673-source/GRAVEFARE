@@ -1,48 +1,25 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://audio/field_score/field_score.gd" id="1_score"]
-[ext_resource type="AudioStream" path="res://audio/last_train/shore_score.ogg" id="2_intro"]
-[ext_resource type="AudioStream" path="res://audio/field_score/relay.wav" id="3_hold"]
-[ext_resource type="AudioStream" path="res://audio/field_score/forty_eight.ogg" id="4_outro"]
 
-[ext_resource type="AudioStream" path="res://audio/field_score/winch.ogg" id="5_winch"]
-[ext_resource type="AudioStream" path="res://audio/field_score/reservation.ogg" id="7_reservation"]
-[ext_resource type="AudioStream" path="res://audio/field_score/departure.ogg" id="9_departure"]
-[ext_resource type="AudioStream" path="res://audio/field_score/blackout.ogg" id="20_blackout"]
-[ext_resource type="AudioStream" path="res://audio/field_score/downstairs.ogg" id="21_downstairs"]
-[ext_resource type="AudioStream" path="res://audio/field_score/gantry.ogg" id="22_gantry"]
-[ext_resource type="AudioStream" path="res://audio/field_score/current.ogg" id="23_current"]
-[ext_resource type="AudioStream" path="res://audio/field_score/last_seat.ogg" id="24_last_seat"]
 
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/dead_letters.ogg" id="30_dead_letters"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/points_locked.ogg" id="31_points_locked"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/blue_roof.ogg" id="32_blue_roof"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/river_lift.ogg" id="33_river_lift"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/night_shift.ogg" id="40_night_shift"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/undelivered.ogg" id="41_undelivered"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/mother.ogg" id="42_mother"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/player.ogg" id="43_player"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/windows.ogg" id="50_windows"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/east_tower.ogg" id="51_east_tower"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/ladder.ogg" id="52_ladder"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/present.ogg" id="53_present"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/breastplate.wav" id="fx_breastplate"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/buckle.wav" id="fx_buckle"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/coupler.wav" id="fx_coupler"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/drawer_stop.wav" id="fx_drawer_stop"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/escapement.wav" id="fx_escapement"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/freight_brake.wav" id="fx_freight_brake"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/glass_code.wav" id="fx_glass_code"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/glove.wav" id="fx_glove"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/handrail.wav" id="fx_handrail"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/locking_pawl.wav" id="fx_locking_pawl"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/pane_lamp.wav" id="fx_pane_lamp"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/paper.wav" id="fx_paper"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/retaining_pin.wav" id="fx_retaining_pin"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/sash.wav" id="fx_sash"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/shell_code.wav" id="fx_shell_code"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/stylus.wav" id="fx_stylus"]
-[ext_resource type="AudioStream" path="res://audio/field_score/mail/window.wav" id="fx_window"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/body1.wav" id="fx_breastplate"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/catch.wav" id="fx_buckle"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/clank.wav" id="fx_coupler"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="fx_drawer_stop"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/snap.wav" id="fx_escapement"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/stone.wav" id="fx_freight_brake"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/key.wav" id="fx_glass_code"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/fabric.wav" id="fx_glove"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel0.wav" id="fx_handrail"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/bolt.wav" id="fx_locking_pawl"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/dry.wav" id="fx_pane_lamp"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/fabric.wav" id="fx_paper"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/catch.wav" id="fx_retaining_pin"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/stone.wav" id="fx_sash"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/snap.wav" id="fx_shell_code"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/key.wav" id="fx_stylus"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="fx_window"]
 
 [node name="FieldScore" type="AudioStreamPlayer"]
 process_mode = 3
@@ -50,31 +27,6 @@ volume_db = -8.0
 playback_type = 1
 bus = &"Music"
 script = ExtResource("1_score")
-opening = ExtResource("2_intro")
-relay = ExtResource("3_hold")
-ending = ExtResource("4_outro")
-exchanges = {
-5: ExtResource("5_winch"),
-7: ExtResource("7_reservation"),
-9: ExtResource("9_departure"),
-20: ExtResource("20_blackout"),
-21: ExtResource("21_downstairs"),
-22: ExtResource("22_gantry"),
-23: ExtResource("23_current"),
-24: ExtResource("24_last_seat"),
-30: ExtResource("30_dead_letters"),
-31: ExtResource("31_points_locked"),
-32: ExtResource("32_blue_roof"),
-33: ExtResource("33_river_lift"),
-40: ExtResource("40_night_shift"),
-41: ExtResource("41_undelivered"),
-42: ExtResource("42_mother"),
-43: ExtResource("43_player"),
-50: ExtResource("50_windows"),
-51: ExtResource("51_east_tower"),
-52: ExtResource("52_ladder"),
-53: ExtResource("53_present")
-}
 contacts = {
 &"hitch": [[2.69, ExtResource("fx_coupler")]],
 &"mail": [[3.62, ExtResource("fx_paper")]],
@@ -91,10 +43,9 @@ contacts = {
 &"waking": [[2.87, ExtResource("fx_escapement")]],
 &"hear": [[2.74, ExtResource("fx_sash")]],
 &"boarding": [[2.67, ExtResource("fx_handrail")]],
-&"answerme": [[2.62, ExtResource("fx_glass_code")], [2.86, null], [3.16, null]],
+&"answerme": [[2.62, ExtResource("fx_glass_code")], [2.86, ExtResource("fx_glass_code")], [3.16, ExtResource("fx_glass_code")]],
 &"fortyeight": [[1.50, ExtResource("fx_pane_lamp")]]
 }
-director_path = NodePath("../../../AudioDirector/MusicSlot/MusicPlayer")
 
 [node name="Foley" type="AudioStreamPlayer" parent="."]
 volume_db = -10.5

@@ -1,234 +1,43 @@
-[gd_resource type="Resource" script_class="SfxLibrary" load_steps=326 format=3]
+[gd_resource type="Resource" script_class="SfxLibrary" format=3]
 
 [ext_resource type="Script" path="res://audio/sfx_library.gd" id="lib"]
 [ext_resource type="Script" path="res://audio/sfx_cue.gd" id="cue"]
-[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/swing_01.wav" id="s1"]
-[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/swing_02.wav" id="s2"]
-[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/swing_03.wav" id="s3"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/root_slash_heavy_01.wav" id="s4"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/root_slash_heavy_02.wav" id="s5"]
-[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/hit_01.wav" id="s6"]
-[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/hit_02.wav" id="s7"]
-[ext_resource type="AudioStream" path="res://audio/sfx/laser_axe/hit_03.wav" id="s8"]
-[ext_resource type="AudioStream" path="res://audio/sfx/mp133/shot_01.wav" id="s9"]
-[ext_resource type="AudioStream" path="res://audio/sfx/mp133/shot_02.wav" id="s10"]
-[ext_resource type="AudioStream" path="res://audio/sfx/mp133/shot_03.wav" id="s11"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/root_charge_01.wav" id="s12"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/root_charge_02.wav" id="s13"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/root_charge_03.wav" id="s14"]
-[ext_resource type="AudioStream" path="res://audio/sfx/kick/hit_01.wav" id="s15"]
-[ext_resource type="AudioStream" path="res://audio/sfx/kick/hit_02.wav" id="s16"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/root_firewall_01.wav" id="s17"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/root_firewall_02.wav" id="s18"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/root_slam_rise_01.wav" id="s19"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/root_slam_rise_02.wav" id="s20"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/root_slam_impact_01.wav" id="s21"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/root_slam_impact_02.wav" id="s22"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_bolt_01.wav" id="s23"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_bolt_02.wav" id="s24"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_bolt_03.wav" id="s25"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_bolt_charged_01.wav" id="s26"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_bolt_charged_02.wav" id="s27"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_charge_01.wav" id="s28"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_charge_02.wav" id="s29"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_kunai_01.wav" id="s30"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_kunai_02.wav" id="s31"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_kunai_03.wav" id="s32"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_blink_01.wav" id="s33"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_blink_02.wav" id="s34"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_trap_01.wav" id="s35"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_trap_02.wav" id="s36"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_trap_snap_01.wav" id="s37"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_trap_snap_02.wav" id="s38"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_mark_01.wav" id="s39"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_mark_02.wav" id="s40"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_mark_volley_01.wav" id="s41"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/sudo_mark_volley_02.wav" id="s42"]
-[ext_resource type="AudioStream" path="res://audio/sfx/glock17/mag_out_01.wav" id="s43"]
-[ext_resource type="AudioStream" path="res://audio/sfx/glock17/slide_01.wav" id="s44"]
-[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/chaingun_spin_up.wav" id="s45"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx_loops/daemon_spin_loop.wav" id="s46"]
-[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/chaingun_spin_down.wav" id="s47"]
-[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/chaingun_shot_01.wav" id="s48"]
-[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/chaingun_shot_02.wav" id="s49"]
-[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/chaingun_shot_03.wav" id="s50"]
-[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/rocket_shot_01.wav" id="s51"]
-[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/rocket_shot_02.wav" id="s52"]
-[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/rocket_shot_03.wav" id="s53"]
-[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/blast_big_01.wav" id="s54"]
-[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/blast_big_02.wav" id="s55"]
-[ext_resource type="AudioStream" path="res://audio/sfx/arsenal/blast_big_03.wav" id="s56"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/daemon_turret_deploy_01.wav" id="s57"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/daemon_turret_deploy_02.wav" id="s58"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/daemon_turret_deploy_03.wav" id="s59"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/daemon_wall_01.wav" id="s60"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/daemon_wall_02.wav" id="s61"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/daemon_wall_03.wav" id="s62"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/daemon_orbital_call_01.wav" id="s63"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/daemon_orbital_call_02.wav" id="s64"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/daemon_orbital_incoming_01.wav" id="s65"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/daemon_orbital_incoming_02.wav" id="s66"]
-[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/mag_out_01.wav" id="s67"]
-[ext_resource type="AudioStream" path="res://audio/sfx/ak74n/mag_in_01.wav" id="s68"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_bolt_01.wav" id="s69"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_bolt_02.wav" id="s70"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_bolt_03.wav" id="s71"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_bolt_04.wav" id="s72"]
-[ext_resource type="AudioStream" path="res://audio/sfx/axe/swing_01.wav" id="s73"]
-[ext_resource type="AudioStream" path="res://audio/sfx/axe/swing_02.wav" id="s74"]
-[ext_resource type="AudioStream" path="res://audio/sfx/axe/swing_03.wav" id="s75"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_hammer_heavy_01.wav" id="s76"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_hammer_heavy_02.wav" id="s77"]
-[ext_resource type="AudioStream" path="res://audio/sfx/axe/hit_01.wav" id="s78"]
-[ext_resource type="AudioStream" path="res://audio/sfx/axe/hit_02.wav" id="s79"]
-[ext_resource type="AudioStream" path="res://audio/sfx/axe/hit_03.wav" id="s80"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_judgment_mark_01.wav" id="s81"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_judgment_mark_02.wav" id="s82"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_judgment_strike_01.wav" id="s83"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_judgment_strike_02.wav" id="s84"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_leap_01.wav" id="s85"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_leap_02.wav" id="s86"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_leap_03.wav" id="s87"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_form_spell_01.wav" id="s88"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_form_hammer_01.wav" id="s89"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_descent_01.wav" id="s90"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/patch_descent_02.wav" id="s91"]
-[ext_resource type="AudioStream" path="res://audio/sfx/overclock/start_01.wav" id="s92"]
-[ext_resource type="AudioStream" path="res://audio/sfx/overclock/end_01.wav" id="s93"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/hit_bullet_01.wav" id="s94"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/hit_bullet_02.wav" id="s95"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/hit_bullet_03.wav" id="s96"]
-[ext_resource type="AudioStream" path="res://audio/sfx/impact/weakpoint_01.wav" id="s97"]
-[ext_resource type="AudioStream" path="res://audio/sfx/impact/weakpoint_02.wav" id="s98"]
-[ext_resource type="AudioStream" path="res://audio/sfx/impact/weakpoint_03.wav" id="s99"]
-[ext_resource type="AudioStream" path="res://audio/sfx/impact/kill_confirm_01.wav" id="s100"]
-[ext_resource type="AudioStream" path="res://audio/sfx/impact/kill_confirm_02.wav" id="s101"]
-[ext_resource type="AudioStream" path="res://audio/sfx/impact/kill_confirm_03.wav" id="s102"]
-[ext_resource type="AudioStream" path="res://audio/sfx/impact/kill_confirm_04.wav" id="s103"]
-[ext_resource type="AudioStream" path="res://audio/enemies/scroller/alert_01.wav" id="s104"]
-[ext_resource type="AudioStream" path="res://audio/enemies/scroller/alert_02.wav" id="s105"]
-[ext_resource type="AudioStream" path="res://audio/enemies/scroller/alert_03.wav" id="s106"]
-[ext_resource type="AudioStream" path="res://audio/enemies/scroller/windup_01.wav" id="s107"]
-[ext_resource type="AudioStream" path="res://audio/enemies/scroller/windup_02.wav" id="s108"]
-[ext_resource type="AudioStream" path="res://audio/enemies/scroller/windup_03.wav" id="s109"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/imp_bite_01.wav" id="s110"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/imp_bite_02.wav" id="s111"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/imp_bite_03.wav" id="s112"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/imp_bite_04.wav" id="s113"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/small_hurt_01.wav" id="s114"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/small_hurt_02.wav" id="s115"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/small_hurt_03.wav" id="s116"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/small_death_01.wav" id="s117"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/small_death_02.wav" id="s118"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/small_death_03.wav" id="s119"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/small_death_04.wav" id="s120"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/flyer_spawn_01.wav" id="s121"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/flyer_spawn_02.wav" id="s122"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/flyer_windup_01.wav" id="s123"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/flyer_windup_02.wav" id="s124"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/flyer_shot_01.wav" id="s125"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/flyer_shot_02.wav" id="s126"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/flyer_shot_03.wav" id="s127"]
-[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/angry_01.wav" id="s128"]
-[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/angry_02.wav" id="s129"]
-[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/angry_03.wav" id="s130"]
-[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/windup_01.wav" id="s131"]
-[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/windup_02.wav" id="s132"]
-[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/windup_03.wav" id="s133"]
-[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/bolt_fire_01.wav" id="s134"]
-[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/bolt_fire_02.wav" id="s135"]
-[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/bolt_fire_03.wav" id="s136"]
-[ext_resource type="AudioStream" path="res://audio/enemies/colossus/wall_impact_01.wav" id="s137"]
-[ext_resource type="AudioStream" path="res://audio/enemies/colossus/wall_impact_02.wav" id="s138"]
-[ext_resource type="AudioStream" path="res://audio/enemies/colossus/wall_impact_03.wav" id="s139"]
-[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/hurt_01.wav" id="s140"]
-[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/hurt_02.wav" id="s141"]
-[ext_resource type="AudioStream" path="res://audio/enemies/keyboard/hurt_03.wav" id="s142"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/medium_death_01.wav" id="s143"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/medium_death_02.wav" id="s144"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/medium_death_03.wav" id="s145"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/admin_spawn_01.wav" id="s146"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/admin_spawn_02.wav" id="s147"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/admin_link_01.wav" id="s148"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/admin_link_02.wav" id="s149"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/admin_bolt_01.wav" id="s150"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/admin_bolt_02.wav" id="s151"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/admin_hurt_01.wav" id="s152"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/admin_hurt_02.wav" id="s153"]
-[ext_resource type="AudioStream" path="res://audio/enemies/colossus/roar_01.wav" id="s154"]
-[ext_resource type="AudioStream" path="res://audio/enemies/colossus/roar_02.wav" id="s155"]
-[ext_resource type="AudioStream" path="res://audio/enemies/colossus/roar_03.wav" id="s156"]
-[ext_resource type="AudioStream" path="res://audio/enemies/colossus/roar_04.wav" id="s157"]
-[ext_resource type="AudioStream" path="res://audio/enemies/colossus/charge_windup_01.wav" id="s158"]
-[ext_resource type="AudioStream" path="res://audio/enemies/colossus/charge_windup_02.wav" id="s159"]
-[ext_resource type="AudioStream" path="res://audio/enemies/colossus/charge_windup_03.wav" id="s160"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/colossus_slam_01.wav" id="s161"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/colossus_slam_02.wav" id="s162"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/colossus_charge_01.wav" id="s163"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/colossus_charge_02.wav" id="s164"]
-[ext_resource type="AudioStream" path="res://audio/enemies/colossus/hurt_01.wav" id="s165"]
-[ext_resource type="AudioStream" path="res://audio/enemies/colossus/hurt_02.wav" id="s166"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/large_death_01.wav" id="s167"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/large_death_02.wav" id="s168"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_roar_trending_01.wav" id="s169"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_roar_trending_02.wav" id="s170"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_roar_algorithm_01.wav" id="s171"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_roar_algorithm_02.wav" id="s172"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_roar_algorithm_03.wav" id="s173"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_roar_algorithm_04.wav" id="s174"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_windup_01.wav" id="s175"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_windup_02.wav" id="s176"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_slam_01.wav" id="s177"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_slam_02.wav" id="s178"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_laser_01.wav" id="s179"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_laser_02.wav" id="s180"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_laser_03.wav" id="s181"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_summon_01.wav" id="s182"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_summon_02.wav" id="s183"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_tentacle_01.wav" id="s184"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_tentacle_02.wav" id="s185"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/tile_alarm_01.wav" id="s186"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/tile_alarm_02.wav" id="s187"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/falling_whistle_01.wav" id="s188"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/falling_whistle_02.wav" id="s189"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_death_01.wav" id="s190"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/boss_death_02.wav" id="s191"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/coin_01.wav" id="s192"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/coin_02.wav" id="s193"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/coin_03.wav" id="s194"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/chest_lid_01.wav" id="s195"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/chest_lid_02.wav" id="s196"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/chest_white_01.wav" id="s197"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/chest_green_01.wav" id="s198"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/chest_red_01.wav" id="s199"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/chest_red_02.wav" id="s200"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/upgrade_gained_01.wav" id="s201"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/upgrade_gained_02.wav" id="s202"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/teleporter_activate_01.wav" id="s203"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/teleporter_activate_02.wav" id="s204"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx_loops/teleporter_charge_loop.wav" id="s205"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/teleporter_charged_01.wav" id="s206"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/teleporter_charged_02.wav" id="s207"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/hero_downed_01.wav" id="s208"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/hero_downed_02.wav" id="s209"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/hero_downed_03.wav" id="s210"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/hero_revived_01.wav" id="s211"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/hero_revived_02.wav" id="s212"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/level_up_01.wav" id="s213"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/level_up_02.wav" id="s214"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/level_up_03.wav" id="s215"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/threat_up_01.wav" id="s216"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/threat_up_02.wav" id="s217"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/drop_in_01.wav" id="s218"]
-[ext_resource type="AudioStream" path="res://audio/squad/sfx/drop_in_02.wav" id="s219"]
-[ext_resource type="AudioStream" path="res://audio/sfx/ui/move_01.wav" id="s220"]
-[ext_resource type="AudioStream" path="res://audio/sfx/ui/confirm_01.wav" id="s221"]
-[ext_resource type="AudioStream" path="res://audio/sfx/ui/back_01.wav" id="s222"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/belt.wav" id="take_belt"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/body0.wav" id="take_body0"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/body1.wav" id="take_body1"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/bolt.wav" id="take_bolt"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/breath.wav" id="take_breath"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/brute.wav" id="take_brute"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/carbine.wav" id="take_carbine"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/catch.wav" id="take_catch"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/clank.wav" id="take_clank"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/debris.wav" id="take_debris"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/dive.wav" id="take_dive"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/dry.wav" id="take_dry"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/fabric.wav" id="take_fabric"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/flight.wav" id="take_flight"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/ground.wav" id="take_ground"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/jaw.wav" id="take_jaw"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="take_latch"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/mag.wav" id="take_mag"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/marksman.wav" id="take_marksman"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/rifle0.wav" id="take_rifle0"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/rifle1.wav" id="take_rifle1"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/seat.wav" id="take_seat"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/snap.wav" id="take_snap"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/snarl.wav" id="take_snarl"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel0.wav" id="take_steel0"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/steel1.wav" id="take_steel1"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/step0.wav" id="take_step0"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/step1.wav" id="take_step1"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/stone.wav" id="take_stone"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/swing.wav" id="take_swing"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/wet.wav" id="take_wet"]
 
 [sub_resource type="Resource" id="root_slash"]
 script = ExtResource("cue")
 id = &"root_slash"
-streams = Array[AudioStream]([ExtResource("s1"), ExtResource("s2"), ExtResource("s3")])
+streams = Array[AudioStream]([ExtResource("take_swing")])
 bus = &"Weapons"
 volume_db = -4
 pitch_semitones = 0.6
@@ -236,12 +45,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 7
-note = "skill_used primary root_slash (steps 1-2)"
+note = "Catalog Foley / root_slash"
 
 [sub_resource type="Resource" id="root_slash_heavy"]
 script = ExtResource("cue")
 id = &"root_slash_heavy"
-streams = Array[AudioStream]([ExtResource("s4"), ExtResource("s5")])
+streams = Array[AudioStream]([ExtResource("take_dive")])
 bus = &"Weapons"
 volume_db = -2
 pitch_semitones = 0.4
@@ -249,12 +58,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 8
-note = "skill_used primary root_slash (step 3)"
+note = "Catalog Foley / root_slash_heavy"
 
 [sub_resource type="Resource" id="root_slash_hit"]
 script = ExtResource("cue")
 id = &"root_slash_hit"
-streams = Array[AudioStream]([ExtResource("s6"), ExtResource("s7"), ExtResource("s8")])
+streams = Array[AudioStream]([ExtResource("take_body1"), ExtResource("take_body0")])
 bus = &"Impacts"
 volume_db = -4
 pitch_semitones = 0.6
@@ -262,12 +71,12 @@ positional = true
 max_voices = 4
 min_interval_ms = 30
 priority = 6
-note = "hit_landed root_slash"
+note = "Catalog Foley / root_slash_hit"
 
 [sub_resource type="Resource" id="root_cannon"]
 script = ExtResource("cue")
 id = &"root_cannon"
-streams = Array[AudioStream]([ExtResource("s9"), ExtResource("s10"), ExtResource("s11")])
+streams = Array[AudioStream]([ExtResource("take_marksman")])
 bus = &"Weapons"
 volume_db = -4
 pitch_semitones = 0.5
@@ -275,12 +84,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 8
-note = "weapon_fired root_cannon"
+note = "Catalog Foley / root_cannon"
 
 [sub_resource type="Resource" id="root_charge"]
 script = ExtResource("cue")
 id = &"root_charge"
-streams = Array[AudioStream]([ExtResource("s12"), ExtResource("s13"), ExtResource("s14")])
+streams = Array[AudioStream]([ExtResource("take_flight")])
 bus = &"Weapons"
 volume_db = -3
 pitch_semitones = 0.5
@@ -288,12 +97,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 7
-note = "skill_used mobility root_charge"
+note = "Catalog Foley / root_charge"
 
 [sub_resource type="Resource" id="root_charge_hit"]
 script = ExtResource("cue")
 id = &"root_charge_hit"
-streams = Array[AudioStream]([ExtResource("s15"), ExtResource("s16")])
+streams = Array[AudioStream]([ExtResource("take_clank")])
 bus = &"Impacts"
 volume_db = -3
 pitch_semitones = 0.8
@@ -301,12 +110,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 40
 priority = 6
-note = "hit_landed root_charge"
+note = "Catalog Foley / root_charge_hit"
 
 [sub_resource type="Resource" id="root_firewall"]
 script = ExtResource("cue")
 id = &"root_firewall"
-streams = Array[AudioStream]([ExtResource("s17"), ExtResource("s18")])
+streams = Array[AudioStream]([ExtResource("take_stone")])
 bus = &"Weapons"
 volume_db = -4
 pitch_semitones = 0.3
@@ -314,12 +123,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 7
-note = "skill_used utility root_firewall"
+note = "Catalog Foley / root_firewall"
 
 [sub_resource type="Resource" id="root_slam_rise"]
 script = ExtResource("cue")
 id = &"root_slam_rise"
-streams = Array[AudioStream]([ExtResource("s19"), ExtResource("s20")])
+streams = Array[AudioStream]([ExtResource("take_bolt")])
 bus = &"Weapons"
 volume_db = -4
 pitch_semitones = 0.2
@@ -327,12 +136,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 8
-note = "skill_used burst root_slam (leap)"
+note = "Catalog Foley / root_slam_rise"
 
 [sub_resource type="Resource" id="root_slam_impact"]
 script = ExtResource("cue")
 id = &"root_slam_impact"
-streams = Array[AudioStream]([ExtResource("s21"), ExtResource("s22")])
+streams = Array[AudioStream]([ExtResource("take_clank")])
 bus = &"Impacts"
 volume_db = -1
 pitch_semitones = 0.3
@@ -340,12 +149,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 9
-note = "hit_landed root_slam (first per frame)"
+note = "Catalog Foley / root_slam_impact"
 
 [sub_resource type="Resource" id="sudo_bolt"]
 script = ExtResource("cue")
 id = &"sudo_bolt"
-streams = Array[AudioStream]([ExtResource("s23"), ExtResource("s24"), ExtResource("s25")])
+streams = Array[AudioStream]([ExtResource("take_flight")])
 bus = &"Weapons"
 volume_db = -6
 pitch_semitones = 0.8
@@ -353,12 +162,12 @@ positional = true
 max_voices = 4
 min_interval_ms = 0
 priority = 6
-note = "weapon_fired sudo_bolt"
+note = "Catalog Foley / sudo_bolt"
 
 [sub_resource type="Resource" id="sudo_bolt_charged"]
 script = ExtResource("cue")
 id = &"sudo_bolt_charged"
-streams = Array[AudioStream]([ExtResource("s26"), ExtResource("s27")])
+streams = Array[AudioStream]([ExtResource("take_dive")])
 bus = &"Weapons"
 volume_db = -3
 pitch_semitones = 0.4
@@ -366,12 +175,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 8
-note = "weapon_fired sudo_bolt_charged"
+note = "Catalog Foley / sudo_bolt_charged"
 
 [sub_resource type="Resource" id="sudo_charge"]
 script = ExtResource("cue")
 id = &"sudo_charge"
-streams = Array[AudioStream]([ExtResource("s28"), ExtResource("s29")])
+streams = Array[AudioStream]([ExtResource("take_belt")])
 bus = &"Weapons"
 volume_db = -6
 pitch_semitones = 0.3
@@ -379,12 +188,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 6
-note = "weapon_fired sudo_bolt_charged (charge release layer)"
+note = "Catalog Foley / sudo_charge"
 
 [sub_resource type="Resource" id="sudo_kunai"]
 script = ExtResource("cue")
 id = &"sudo_kunai"
-streams = Array[AudioStream]([ExtResource("s30"), ExtResource("s31"), ExtResource("s32")])
+streams = Array[AudioStream]([ExtResource("take_flight")])
 bus = &"Weapons"
 volume_db = -5
 pitch_semitones = 0.6
@@ -392,12 +201,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 6
-note = "weapon_fired sudo_kunai"
+note = "Catalog Foley / sudo_kunai"
 
 [sub_resource type="Resource" id="sudo_blink"]
 script = ExtResource("cue")
 id = &"sudo_blink"
-streams = Array[AudioStream]([ExtResource("s33"), ExtResource("s34")])
+streams = Array[AudioStream]([ExtResource("take_dive")])
 bus = &"Weapons"
 volume_db = -4
 pitch_semitones = 0.4
@@ -405,12 +214,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 7
-note = "skill_used mobility sudo_blink"
+note = "Catalog Foley / sudo_blink"
 
 [sub_resource type="Resource" id="sudo_trap"]
 script = ExtResource("cue")
 id = &"sudo_trap"
-streams = Array[AudioStream]([ExtResource("s35"), ExtResource("s36")])
+streams = Array[AudioStream]([ExtResource("take_belt")])
 bus = &"Weapons"
 volume_db = -5
 pitch_semitones = 0.4
@@ -418,12 +227,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 6
-note = "skill_used utility sudo_trap"
+note = "Catalog Foley / sudo_trap"
 
 [sub_resource type="Resource" id="sudo_trap_snap"]
 script = ExtResource("cue")
 id = &"sudo_trap_snap"
-streams = Array[AudioStream]([ExtResource("s37"), ExtResource("s38")])
+streams = Array[AudioStream]([ExtResource("take_catch")])
 bus = &"Impacts"
 volume_db = -3
 pitch_semitones = 0.6
@@ -431,12 +240,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 7
-note = "enemy_cue trapped"
+note = "Catalog Foley / sudo_trap_snap"
 
 [sub_resource type="Resource" id="sudo_mark"]
 script = ExtResource("cue")
 id = &"sudo_mark"
-streams = Array[AudioStream]([ExtResource("s39"), ExtResource("s40")])
+streams = Array[AudioStream]([])
 bus = &"Weapons"
 volume_db = -5
 pitch_semitones = 0.2
@@ -444,12 +253,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 7
-note = "skill_used burst sudo_mark"
+note = "Reserved / no approved recording"
 
 [sub_resource type="Resource" id="sudo_mark_volley"]
 script = ExtResource("cue")
 id = &"sudo_mark_volley"
-streams = Array[AudioStream]([ExtResource("s41"), ExtResource("s42")])
+streams = Array[AudioStream]([ExtResource("take_dive")])
 bus = &"Weapons"
 volume_db = -4
 pitch_semitones = 0.5
@@ -457,12 +266,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 7
-note = "weapon_fired sudo_mark"
+note = "Catalog Foley / sudo_mark_volley"
 
 [sub_resource type="Resource" id="sudo_reload"]
 script = ExtResource("cue")
 id = &"sudo_reload"
-streams = Array[AudioStream]([ExtResource("s43")])
+streams = Array[AudioStream]([ExtResource("take_mag")])
 bus = &"Weapons"
 volume_db = -8
 pitch_semitones = 0.3
@@ -470,12 +279,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 4
-note = "reload_started sudo_bolt"
+note = "Catalog Foley / sudo_reload"
 
 [sub_resource type="Resource" id="sudo_reload_done"]
 script = ExtResource("cue")
 id = &"sudo_reload_done"
-streams = Array[AudioStream]([ExtResource("s44")])
+streams = Array[AudioStream]([ExtResource("take_seat")])
 bus = &"Weapons"
 volume_db = -8
 pitch_semitones = 0.3
@@ -483,12 +292,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 4
-note = "reload_finished sudo_bolt"
+note = "Catalog Foley / sudo_reload_done"
 
 [sub_resource type="Resource" id="daemon_spin_up"]
 script = ExtResource("cue")
 id = &"daemon_spin_up"
-streams = Array[AudioStream]([ExtResource("s45")])
+streams = Array[AudioStream]([ExtResource("take_belt")])
 bus = &"Weapons"
 volume_db = -5
 pitch_semitones = 0.2
@@ -496,12 +305,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 7
-note = "first minigun shot of a burst"
+note = "Catalog Foley / daemon_spin_up"
 
 [sub_resource type="Resource" id="daemon_spin_loop"]
 script = ExtResource("cue")
 id = &"daemon_spin_loop"
-streams = Array[AudioStream]([ExtResource("s46")])
+streams = Array[AudioStream]([])
 bus = &"Weapons"
 volume_db = -8
 pitch_semitones = 0
@@ -509,12 +318,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 7
-note = "while the minigun fires (seamless loop)"
+note = "Reserved / no approved recording"
 
 [sub_resource type="Resource" id="daemon_spin_down"]
 script = ExtResource("cue")
 id = &"daemon_spin_down"
-streams = Array[AudioStream]([ExtResource("s47")])
+streams = Array[AudioStream]([ExtResource("take_catch")])
 bus = &"Weapons"
 volume_db = -6
 pitch_semitones = 0.2
@@ -522,12 +331,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 6
-note = "minigun released"
+note = "Catalog Foley / daemon_spin_down"
 
 [sub_resource type="Resource" id="daemon_minigun_shot"]
 script = ExtResource("cue")
 id = &"daemon_minigun_shot"
-streams = Array[AudioStream]([ExtResource("s48"), ExtResource("s49"), ExtResource("s50")])
+streams = Array[AudioStream]([ExtResource("take_rifle1"), ExtResource("take_rifle0")])
 bus = &"Weapons"
 volume_db = -9
 pitch_semitones = 0.7
@@ -535,12 +344,12 @@ positional = true
 max_voices = 6
 min_interval_ms = 40
 priority = 6
-note = "weapon_fired daemon_minigun"
+note = "Catalog Foley / daemon_minigun_shot"
 
 [sub_resource type="Resource" id="daemon_rocket"]
 script = ExtResource("cue")
 id = &"daemon_rocket"
-streams = Array[AudioStream]([ExtResource("s51"), ExtResource("s52"), ExtResource("s53")])
+streams = Array[AudioStream]([ExtResource("take_flight")])
 bus = &"Weapons"
 volume_db = -3
 pitch_semitones = 0.5
@@ -548,12 +357,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 8
-note = "weapon_fired daemon_rocket"
+note = "Catalog Foley / daemon_rocket"
 
 [sub_resource type="Resource" id="rocket_blast"]
 script = ExtResource("cue")
 id = &"rocket_blast"
-streams = Array[AudioStream]([ExtResource("s54"), ExtResource("s55"), ExtResource("s56")])
+streams = Array[AudioStream]([])
 bus = &"Impacts"
 volume_db = -3
 pitch_semitones = 0.5
@@ -561,12 +370,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 9
-note = "hit_landed daemon_rocket (blast, first per frame)"
+note = "Reserved / no approved recording"
 
 [sub_resource type="Resource" id="daemon_turret_deploy"]
 script = ExtResource("cue")
 id = &"daemon_turret_deploy"
-streams = Array[AudioStream]([ExtResource("s57"), ExtResource("s58"), ExtResource("s59")])
+streams = Array[AudioStream]([ExtResource("take_bolt")])
 bus = &"Weapons"
 volume_db = -4
 pitch_semitones = 0.3
@@ -574,12 +383,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 7
-note = "skill_used mobility daemon_turret"
+note = "Catalog Foley / daemon_turret_deploy"
 
 [sub_resource type="Resource" id="daemon_turret_shot"]
 script = ExtResource("cue")
 id = &"daemon_turret_shot"
-streams = Array[AudioStream]([ExtResource("s48"), ExtResource("s49"), ExtResource("s50")])
+streams = Array[AudioStream]([ExtResource("take_carbine")])
 bus = &"Weapons"
 volume_db = -12
 pitch_semitones = 0.8
@@ -587,12 +396,12 @@ positional = true
 max_voices = 4
 min_interval_ms = 60
 priority = 4
-note = "weapon_fired daemon_turret"
+note = "Catalog Foley / daemon_turret_shot"
 
 [sub_resource type="Resource" id="daemon_wall"]
 script = ExtResource("cue")
 id = &"daemon_wall"
-streams = Array[AudioStream]([ExtResource("s60"), ExtResource("s61"), ExtResource("s62")])
+streams = Array[AudioStream]([ExtResource("take_stone")])
 bus = &"Weapons"
 volume_db = -3
 pitch_semitones = 0.3
@@ -600,12 +409,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 7
-note = "skill_used utility daemon_wall"
+note = "Catalog Foley / daemon_wall"
 
 [sub_resource type="Resource" id="daemon_orbital_call"]
 script = ExtResource("cue")
 id = &"daemon_orbital_call"
-streams = Array[AudioStream]([ExtResource("s63"), ExtResource("s64")])
+streams = Array[AudioStream]([])
 bus = &"Weapons"
 volume_db = -5
 pitch_semitones = 0
@@ -613,12 +422,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 7
-note = "skill_used burst daemon_orbital"
+note = "Reserved / no approved recording"
 
 [sub_resource type="Resource" id="daemon_orbital_incoming"]
 script = ExtResource("cue")
 id = &"daemon_orbital_incoming"
-streams = Array[AudioStream]([ExtResource("s65"), ExtResource("s66")])
+streams = Array[AudioStream]([ExtResource("take_flight")])
 bus = &"Weapons"
 volume_db = -6
 pitch_semitones = 0.4
@@ -626,12 +435,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 150
 priority = 6
-note = "scheduled after skill_used daemon_orbital (shell whistles)"
+note = "Catalog Foley / daemon_orbital_incoming"
 
 [sub_resource type="Resource" id="daemon_reload"]
 script = ExtResource("cue")
 id = &"daemon_reload"
-streams = Array[AudioStream]([ExtResource("s67")])
+streams = Array[AudioStream]([ExtResource("take_belt")])
 bus = &"Weapons"
 volume_db = -8
 pitch_semitones = 0.3
@@ -639,12 +448,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 4
-note = "reload_started daemon_minigun"
+note = "Catalog Foley / daemon_reload"
 
 [sub_resource type="Resource" id="daemon_reload_done"]
 script = ExtResource("cue")
 id = &"daemon_reload_done"
-streams = Array[AudioStream]([ExtResource("s68")])
+streams = Array[AudioStream]([ExtResource("take_seat")])
 bus = &"Weapons"
 volume_db = -8
 pitch_semitones = 0.3
@@ -652,12 +461,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 4
-note = "reload_finished daemon_minigun"
+note = "Catalog Foley / daemon_reload_done"
 
 [sub_resource type="Resource" id="patch_bolt"]
 script = ExtResource("cue")
 id = &"patch_bolt"
-streams = Array[AudioStream]([ExtResource("s69"), ExtResource("s70"), ExtResource("s71"), ExtResource("s72")])
+streams = Array[AudioStream]([ExtResource("take_flight")])
 bus = &"Weapons"
 volume_db = -6
 pitch_semitones = 0.6
@@ -665,12 +474,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 6
-note = "weapon_fired patch_bolt"
+note = "Catalog Foley / patch_bolt"
 
 [sub_resource type="Resource" id="patch_hammer"]
 script = ExtResource("cue")
 id = &"patch_hammer"
-streams = Array[AudioStream]([ExtResource("s73"), ExtResource("s74"), ExtResource("s75")])
+streams = Array[AudioStream]([ExtResource("take_swing")])
 bus = &"Weapons"
 volume_db = -4
 pitch_semitones = 0.6
@@ -678,12 +487,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 7
-note = "skill_used primary patch_hammer (steps 1-2)"
+note = "Catalog Foley / patch_hammer"
 
 [sub_resource type="Resource" id="patch_hammer_heavy"]
 script = ExtResource("cue")
 id = &"patch_hammer_heavy"
-streams = Array[AudioStream]([ExtResource("s76"), ExtResource("s77")])
+streams = Array[AudioStream]([ExtResource("take_dive")])
 bus = &"Weapons"
 volume_db = -2
 pitch_semitones = 0.4
@@ -691,12 +500,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 8
-note = "skill_used primary patch_hammer (step 3)"
+note = "Catalog Foley / patch_hammer_heavy"
 
 [sub_resource type="Resource" id="patch_hammer_hit"]
 script = ExtResource("cue")
 id = &"patch_hammer_hit"
-streams = Array[AudioStream]([ExtResource("s78"), ExtResource("s79"), ExtResource("s80")])
+streams = Array[AudioStream]([ExtResource("take_body1"), ExtResource("take_body0")])
 bus = &"Impacts"
 volume_db = -3
 pitch_semitones = 0.6
@@ -704,12 +513,12 @@ positional = true
 max_voices = 4
 min_interval_ms = 30
 priority = 6
-note = "hit_landed patch_hammer"
+note = "Catalog Foley / patch_hammer_hit"
 
 [sub_resource type="Resource" id="patch_judgment_mark"]
 script = ExtResource("cue")
 id = &"patch_judgment_mark"
-streams = Array[AudioStream]([ExtResource("s81"), ExtResource("s82")])
+streams = Array[AudioStream]([])
 bus = &"Weapons"
 volume_db = -5
 pitch_semitones = 0.2
@@ -717,12 +526,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 7
-note = "skill_used secondary patch_judgment"
+note = "Reserved / no approved recording"
 
 [sub_resource type="Resource" id="patch_judgment_strike"]
 script = ExtResource("cue")
 id = &"patch_judgment_strike"
-streams = Array[AudioStream]([ExtResource("s83"), ExtResource("s84")])
+streams = Array[AudioStream]([ExtResource("take_clank")])
 bus = &"Impacts"
 volume_db = -2
 pitch_semitones = 0.3
@@ -730,12 +539,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 8
-note = "hit_landed patch_judgment (first per frame)"
+note = "Catalog Foley / patch_judgment_strike"
 
 [sub_resource type="Resource" id="patch_leap"]
 script = ExtResource("cue")
 id = &"patch_leap"
-streams = Array[AudioStream]([ExtResource("s85"), ExtResource("s86"), ExtResource("s87")])
+streams = Array[AudioStream]([ExtResource("take_flight")])
 bus = &"Weapons"
 volume_db = -4
 pitch_semitones = 0.4
@@ -743,12 +552,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 7
-note = "skill_used mobility patch_leap"
+note = "Catalog Foley / patch_leap"
 
 [sub_resource type="Resource" id="patch_form_spell"]
 script = ExtResource("cue")
 id = &"patch_form_spell"
-streams = Array[AudioStream]([ExtResource("s88")])
+streams = Array[AudioStream]([ExtResource("take_fabric")])
 bus = &"Weapons"
 volume_db = -5
 pitch_semitones = 0.2
@@ -756,12 +565,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 6
-note = "form_changed spell"
+note = "Catalog Foley / patch_form_spell"
 
 [sub_resource type="Resource" id="patch_form_hammer"]
 script = ExtResource("cue")
 id = &"patch_form_hammer"
-streams = Array[AudioStream]([ExtResource("s89")])
+streams = Array[AudioStream]([ExtResource("take_seat")])
 bus = &"Weapons"
 volume_db = -5
 pitch_semitones = 0.2
@@ -769,12 +578,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 6
-note = "form_changed hammer"
+note = "Catalog Foley / patch_form_hammer"
 
 [sub_resource type="Resource" id="patch_descent"]
 script = ExtResource("cue")
 id = &"patch_descent"
-streams = Array[AudioStream]([ExtResource("s90"), ExtResource("s91")])
+streams = Array[AudioStream]([ExtResource("take_ground")])
 bus = &"Weapons"
 volume_db = -3
 pitch_semitones = 0
@@ -782,12 +591,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 9
-note = "skill_used burst patch_descent"
+note = "Catalog Foley / patch_descent"
 
 [sub_resource type="Resource" id="overclock_start"]
 script = ExtResource("cue")
 id = &"overclock_start"
-streams = Array[AudioStream]([ExtResource("s92")])
+streams = Array[AudioStream]([])
 bus = &"Weapons"
 volume_db = -3
 pitch_semitones = 0
@@ -795,12 +604,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 9
-note = "burst_started"
+note = "Reserved / no approved recording"
 
 [sub_resource type="Resource" id="overclock_end"]
 script = ExtResource("cue")
 id = &"overclock_end"
-streams = Array[AudioStream]([ExtResource("s93")])
+streams = Array[AudioStream]([])
 bus = &"Weapons"
 volume_db = -5
 pitch_semitones = 0
@@ -808,12 +617,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 7
-note = "burst_ended"
+note = "Reserved / no approved recording"
 
 [sub_resource type="Resource" id="hit_bullet"]
 script = ExtResource("cue")
 id = &"hit_bullet"
-streams = Array[AudioStream]([ExtResource("s94"), ExtResource("s95"), ExtResource("s96")])
+streams = Array[AudioStream]([ExtResource("take_body0"), ExtResource("take_body1")])
 bus = &"Impacts"
 volume_db = -8
 pitch_semitones = 1
@@ -821,12 +630,12 @@ positional = true
 max_voices = 6
 min_interval_ms = 25
 priority = 4
-note = "hit_landed (ranged skills)"
+note = "Catalog Foley / hit_bullet"
 
 [sub_resource type="Resource" id="hit_weakpoint"]
 script = ExtResource("cue")
 id = &"hit_weakpoint"
-streams = Array[AudioStream]([ExtResource("s97"), ExtResource("s98"), ExtResource("s99")])
+streams = Array[AudioStream]([ExtResource("take_jaw")])
 bus = &"Impacts"
 volume_db = -4
 pitch_semitones = 0.5
@@ -834,12 +643,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 40
 priority = 6
-note = "hit_landed is_weakpoint"
+note = "Catalog Foley / hit_weakpoint"
 
 [sub_resource type="Resource" id="kill_confirm"]
 script = ExtResource("cue")
 id = &"kill_confirm"
-streams = Array[AudioStream]([ExtResource("s100"), ExtResource("s101"), ExtResource("s102"), ExtResource("s103")])
+streams = Array[AudioStream]([])
 bus = &"Impacts"
 volume_db = -8
 pitch_semitones = 0.6
@@ -847,12 +656,12 @@ positional = false
 max_voices = 3
 min_interval_ms = 50
 priority = 5
-note = "enemy_killed (flat confirm)"
+note = "Reserved / no approved recording"
 
 [sub_resource type="Resource" id="imp_spawn"]
 script = ExtResource("cue")
 id = &"imp_spawn"
-streams = Array[AudioStream]([ExtResource("s104"), ExtResource("s105"), ExtResource("s106")])
+streams = Array[AudioStream]([ExtResource("take_step0"), ExtResource("take_step1")])
 bus = &"Enemies"
 volume_db = -10
 pitch_semitones = 1
@@ -860,12 +669,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 120
 priority = 3
-note = "enemy_spawned imp"
+note = "Catalog Foley / imp_spawn"
 
 [sub_resource type="Resource" id="imp_windup"]
 script = ExtResource("cue")
 id = &"imp_windup"
-streams = Array[AudioStream]([ExtResource("s107"), ExtResource("s108"), ExtResource("s109")])
+streams = Array[AudioStream]([ExtResource("take_breath")])
 bus = &"Enemies"
 volume_db = -6
 pitch_semitones = 0.8
@@ -873,12 +682,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 60
 priority = 6
-note = "telegraph imp_bite (0.5 s)"
+note = "Catalog Foley / imp_windup"
 
 [sub_resource type="Resource" id="imp_bite"]
 script = ExtResource("cue")
 id = &"imp_bite"
-streams = Array[AudioStream]([ExtResource("s110"), ExtResource("s111"), ExtResource("s112"), ExtResource("s113")])
+streams = Array[AudioStream]([ExtResource("take_jaw")])
 bus = &"Enemies"
 volume_db = -5
 pitch_semitones = 1
@@ -886,12 +695,12 @@ positional = true
 max_voices = 4
 min_interval_ms = 40
 priority = 6
-note = "enemy_attack imp_bite"
+note = "Catalog Foley / imp_bite"
 
 [sub_resource type="Resource" id="small_hurt"]
 script = ExtResource("cue")
 id = &"small_hurt"
-streams = Array[AudioStream]([ExtResource("s114"), ExtResource("s115"), ExtResource("s116")])
+streams = Array[AudioStream]([ExtResource("take_body0"), ExtResource("take_body1")])
 bus = &"Enemies"
 volume_db = -10
 pitch_semitones = 1.2
@@ -899,12 +708,12 @@ positional = true
 max_voices = 4
 min_interval_ms = 50
 priority = 3
-note = "hit_landed small enemy (not killed)"
+note = "Catalog Foley / small_hurt"
 
 [sub_resource type="Resource" id="small_death"]
 script = ExtResource("cue")
 id = &"small_death"
-streams = Array[AudioStream]([ExtResource("s117"), ExtResource("s118"), ExtResource("s119"), ExtResource("s120")])
+streams = Array[AudioStream]([ExtResource("take_ground")])
 bus = &"Enemies"
 volume_db = -4
 pitch_semitones = 1
@@ -912,12 +721,12 @@ positional = true
 max_voices = 5
 min_interval_ms = 30
 priority = 6
-note = "enemy_killed imp / flyer (cartoon shatter)"
+note = "Catalog Foley / small_death"
 
 [sub_resource type="Resource" id="flyer_spawn"]
 script = ExtResource("cue")
 id = &"flyer_spawn"
-streams = Array[AudioStream]([ExtResource("s121"), ExtResource("s122")])
+streams = Array[AudioStream]([ExtResource("take_flight")])
 bus = &"Enemies"
 volume_db = -8
 pitch_semitones = 0.8
@@ -925,12 +734,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 150
 priority = 3
-note = "enemy_spawned flyer"
+note = "Catalog Foley / flyer_spawn"
 
 [sub_resource type="Resource" id="flyer_windup"]
 script = ExtResource("cue")
 id = &"flyer_windup"
-streams = Array[AudioStream]([ExtResource("s123"), ExtResource("s124")])
+streams = Array[AudioStream]([ExtResource("take_dive")])
 bus = &"Enemies"
 volume_db = -6
 pitch_semitones = 0.4
@@ -938,12 +747,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 60
 priority = 6
-note = "telegraph flyer_orb (0.6 s)"
+note = "Catalog Foley / flyer_windup"
 
 [sub_resource type="Resource" id="flyer_shot"]
 script = ExtResource("cue")
 id = &"flyer_shot"
-streams = Array[AudioStream]([ExtResource("s125"), ExtResource("s126"), ExtResource("s127")])
+streams = Array[AudioStream]([ExtResource("take_flight")])
 bus = &"Enemies"
 volume_db = -6
 pitch_semitones = 0.6
@@ -951,12 +760,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 40
 priority = 6
-note = "enemy_attack flyer_orb"
+note = "Catalog Foley / flyer_shot"
 
 [sub_resource type="Resource" id="keyboard_spawn"]
 script = ExtResource("cue")
 id = &"keyboard_spawn"
-streams = Array[AudioStream]([ExtResource("s128"), ExtResource("s129"), ExtResource("s130")])
+streams = Array[AudioStream]([ExtResource("take_belt")])
 bus = &"Enemies"
 volume_db = -6
 pitch_semitones = 0.6
@@ -964,12 +773,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 200
 priority = 4
-note = "enemy_spawned keyboard"
+note = "Catalog Foley / keyboard_spawn"
 
 [sub_resource type="Resource" id="keyboard_windup"]
 script = ExtResource("cue")
 id = &"keyboard_windup"
-streams = Array[AudioStream]([ExtResource("s131"), ExtResource("s132"), ExtResource("s133")])
+streams = Array[AudioStream]([ExtResource("take_belt")])
 bus = &"Enemies"
 volume_db = -4
 pitch_semitones = 0.4
@@ -977,12 +786,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 60
 priority = 7
-note = "telegraph keyboard_* / admin_bolt (0.8 s)"
+note = "Catalog Foley / keyboard_windup"
 
 [sub_resource type="Resource" id="keyboard_laser"]
 script = ExtResource("cue")
 id = &"keyboard_laser"
-streams = Array[AudioStream]([ExtResource("s134"), ExtResource("s135"), ExtResource("s136")])
+streams = Array[AudioStream]([ExtResource("take_flight")])
 bus = &"Enemies"
 volume_db = -5
 pitch_semitones = 0.6
@@ -990,12 +799,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 40
 priority = 7
-note = "enemy_attack keyboard_laser"
+note = "Catalog Foley / keyboard_laser"
 
 [sub_resource type="Resource" id="keyboard_slam"]
 script = ExtResource("cue")
 id = &"keyboard_slam"
-streams = Array[AudioStream]([ExtResource("s137"), ExtResource("s138"), ExtResource("s139")])
+streams = Array[AudioStream]([ExtResource("take_clank")])
 bus = &"Enemies"
 volume_db = -3
 pitch_semitones = 0.5
@@ -1003,12 +812,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 7
-note = "enemy_attack keyboard_slam"
+note = "Catalog Foley / keyboard_slam"
 
 [sub_resource type="Resource" id="keyboard_hurt"]
 script = ExtResource("cue")
 id = &"keyboard_hurt"
-streams = Array[AudioStream]([ExtResource("s140"), ExtResource("s141"), ExtResource("s142")])
+streams = Array[AudioStream]([ExtResource("take_body1")])
 bus = &"Enemies"
 volume_db = -8
 pitch_semitones = 0.8
@@ -1016,12 +825,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 80
 priority = 4
-note = "hit_landed keyboard"
+note = "Catalog Foley / keyboard_hurt"
 
 [sub_resource type="Resource" id="medium_death"]
 script = ExtResource("cue")
 id = &"medium_death"
-streams = Array[AudioStream]([ExtResource("s143"), ExtResource("s144"), ExtResource("s145")])
+streams = Array[AudioStream]([ExtResource("take_ground")])
 bus = &"Enemies"
 volume_db = -3
 pitch_semitones = 0.6
@@ -1029,12 +838,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 7
-note = "enemy_killed keyboard / admin"
+note = "Catalog Foley / medium_death"
 
 [sub_resource type="Resource" id="admin_spawn"]
 script = ExtResource("cue")
 id = &"admin_spawn"
-streams = Array[AudioStream]([ExtResource("s146"), ExtResource("s147")])
+streams = Array[AudioStream]([ExtResource("take_steel0"), ExtResource("take_steel1")])
 bus = &"Enemies"
 volume_db = -6
 pitch_semitones = 0.3
@@ -1042,12 +851,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 200
 priority = 4
-note = "enemy_spawned admin"
+note = "Catalog Foley / admin_spawn"
 
 [sub_resource type="Resource" id="admin_link"]
 script = ExtResource("cue")
 id = &"admin_link"
-streams = Array[AudioStream]([ExtResource("s148"), ExtResource("s149")])
+streams = Array[AudioStream]([ExtResource("take_catch")])
 bus = &"Enemies"
 volume_db = -5
 pitch_semitones = 0.4
@@ -1055,12 +864,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 100
 priority = 5
-note = "telegraph admin_link"
+note = "Catalog Foley / admin_link"
 
 [sub_resource type="Resource" id="admin_bolt"]
 script = ExtResource("cue")
 id = &"admin_bolt"
-streams = Array[AudioStream]([ExtResource("s150"), ExtResource("s151")])
+streams = Array[AudioStream]([ExtResource("take_flight")])
 bus = &"Enemies"
 volume_db = -6
 pitch_semitones = 0.6
@@ -1068,12 +877,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 40
 priority = 6
-note = "enemy_attack admin_bolt"
+note = "Catalog Foley / admin_bolt"
 
 [sub_resource type="Resource" id="admin_hurt"]
 script = ExtResource("cue")
 id = &"admin_hurt"
-streams = Array[AudioStream]([ExtResource("s152"), ExtResource("s153")])
+streams = Array[AudioStream]([ExtResource("take_body1")])
 bus = &"Enemies"
 volume_db = -9
 pitch_semitones = 0.8
@@ -1081,12 +890,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 80
 priority = 4
-note = "hit_landed admin"
+note = "Catalog Foley / admin_hurt"
 
 [sub_resource type="Resource" id="colossus_spawn"]
 script = ExtResource("cue")
 id = &"colossus_spawn"
-streams = Array[AudioStream]([ExtResource("s154"), ExtResource("s155"), ExtResource("s156"), ExtResource("s157")])
+streams = Array[AudioStream]([ExtResource("take_ground")])
 bus = &"Enemies"
 volume_db = -2
 pitch_semitones = 0.3
@@ -1094,12 +903,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 8
-note = "enemy_spawned colossus"
+note = "Catalog Foley / colossus_spawn"
 
 [sub_resource type="Resource" id="colossus_windup"]
 script = ExtResource("cue")
 id = &"colossus_windup"
-streams = Array[AudioStream]([ExtResource("s158"), ExtResource("s159"), ExtResource("s160")])
+streams = Array[AudioStream]([ExtResource("take_snarl")])
 bus = &"Enemies"
 volume_db = -2
 pitch_semitones = 0.2
@@ -1107,12 +916,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 9
-note = "telegraph colossus_* (1.2 s)"
+note = "Catalog Foley / colossus_windup"
 
 [sub_resource type="Resource" id="colossus_slam"]
 script = ExtResource("cue")
 id = &"colossus_slam"
-streams = Array[AudioStream]([ExtResource("s161"), ExtResource("s162")])
+streams = Array[AudioStream]([ExtResource("take_clank")])
 bus = &"Enemies"
 volume_db = 0
 pitch_semitones = 0.3
@@ -1120,12 +929,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 9
-note = "enemy_attack colossus_slam"
+note = "Catalog Foley / colossus_slam"
 
 [sub_resource type="Resource" id="colossus_charge"]
 script = ExtResource("cue")
 id = &"colossus_charge"
-streams = Array[AudioStream]([ExtResource("s163"), ExtResource("s164")])
+streams = Array[AudioStream]([ExtResource("take_stone")])
 bus = &"Enemies"
 volume_db = -1
 pitch_semitones = 0.3
@@ -1133,12 +942,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 9
-note = "enemy_attack colossus_charge"
+note = "Catalog Foley / colossus_charge"
 
 [sub_resource type="Resource" id="colossus_hurt"]
 script = ExtResource("cue")
 id = &"colossus_hurt"
-streams = Array[AudioStream]([ExtResource("s165"), ExtResource("s166")])
+streams = Array[AudioStream]([ExtResource("take_body0"), ExtResource("take_body1")])
 bus = &"Enemies"
 volume_db = -6
 pitch_semitones = 0.5
@@ -1146,12 +955,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 150
 priority = 5
-note = "hit_landed colossus"
+note = "Catalog Foley / colossus_hurt"
 
 [sub_resource type="Resource" id="large_death"]
 script = ExtResource("cue")
 id = &"large_death"
-streams = Array[AudioStream]([ExtResource("s167"), ExtResource("s168")])
+streams = Array[AudioStream]([ExtResource("take_debris")])
 bus = &"Enemies"
 volume_db = 0
 pitch_semitones = 0.3
@@ -1159,12 +968,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 9
-note = "enemy_killed colossus"
+note = "Catalog Foley / large_death"
 
 [sub_resource type="Resource" id="boss_roar_trending"]
 script = ExtResource("cue")
 id = &"boss_roar_trending"
-streams = Array[AudioStream]([ExtResource("s169"), ExtResource("s170")])
+streams = Array[AudioStream]([ExtResource("take_brute")])
 bus = &"Enemies"
 volume_db = 0
 pitch_semitones = 0.2
@@ -1172,12 +981,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 10
-note = "enemy_spawned / boss_phase trending"
+note = "Catalog Foley / boss_roar_trending"
 
 [sub_resource type="Resource" id="boss_roar_algorithm"]
 script = ExtResource("cue")
 id = &"boss_roar_algorithm"
-streams = Array[AudioStream]([ExtResource("s171"), ExtResource("s172"), ExtResource("s173"), ExtResource("s174")])
+streams = Array[AudioStream]([ExtResource("take_snarl")])
 bus = &"Enemies"
 volume_db = 0
 pitch_semitones = 0.2
@@ -1185,12 +994,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 10
-note = "enemy_spawned / boss_phase algorithm"
+note = "Catalog Foley / boss_roar_algorithm"
 
 [sub_resource type="Resource" id="boss_windup"]
 script = ExtResource("cue")
 id = &"boss_windup"
-streams = Array[AudioStream]([ExtResource("s175"), ExtResource("s176")])
+streams = Array[AudioStream]([ExtResource("take_snarl")])
 bus = &"Enemies"
 volume_db = -2
 pitch_semitones = 0.3
@@ -1198,12 +1007,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 9
-note = "telegraph boss moves"
+note = "Catalog Foley / boss_windup"
 
 [sub_resource type="Resource" id="boss_slam"]
 script = ExtResource("cue")
 id = &"boss_slam"
-streams = Array[AudioStream]([ExtResource("s177"), ExtResource("s178")])
+streams = Array[AudioStream]([ExtResource("take_clank")])
 bus = &"Enemies"
 volume_db = 0
 pitch_semitones = 0.3
@@ -1211,12 +1020,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 60
 priority = 9
-note = "enemy_attack boss slam / rings / landing; hit_landed daemon_orbital"
+note = "Catalog Foley / boss_slam"
 
 [sub_resource type="Resource" id="boss_laser"]
 script = ExtResource("cue")
 id = &"boss_laser"
-streams = Array[AudioStream]([ExtResource("s179"), ExtResource("s180"), ExtResource("s181")])
+streams = Array[AudioStream]([ExtResource("take_dive")])
 bus = &"Enemies"
 volume_db = -2
 pitch_semitones = 0.3
@@ -1224,12 +1033,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 9
-note = "enemy_attack sweep / ring laser"
+note = "Catalog Foley / boss_laser"
 
 [sub_resource type="Resource" id="boss_missiles"]
 script = ExtResource("cue")
 id = &"boss_missiles"
-streams = Array[AudioStream]([ExtResource("s51"), ExtResource("s52"), ExtResource("s53")])
+streams = Array[AudioStream]([ExtResource("take_dive")])
 bus = &"Enemies"
 volume_db = -3
 pitch_semitones = 0.4
@@ -1237,12 +1046,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 8
-note = "enemy_attack trending_missiles"
+note = "Catalog Foley / boss_missiles"
 
 [sub_resource type="Resource" id="boss_summon"]
 script = ExtResource("cue")
 id = &"boss_summon"
-streams = Array[AudioStream]([ExtResource("s182"), ExtResource("s183")])
+streams = Array[AudioStream]([ExtResource("take_breath")])
 bus = &"Enemies"
 volume_db = -2
 pitch_semitones = 0.2
@@ -1250,12 +1059,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 8
-note = "enemy_attack *_summon"
+note = "Catalog Foley / boss_summon"
 
 [sub_resource type="Resource" id="boss_tentacle"]
 script = ExtResource("cue")
 id = &"boss_tentacle"
-streams = Array[AudioStream]([ExtResource("s184"), ExtResource("s185")])
+streams = Array[AudioStream]([ExtResource("take_wet")])
 bus = &"Enemies"
 volume_db = -2
 pitch_semitones = 0.5
@@ -1263,12 +1072,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 8
-note = "enemy_attack algorithm_tentacles"
+note = "Catalog Foley / boss_tentacle"
 
 [sub_resource type="Resource" id="tile_alarm"]
 script = ExtResource("cue")
 id = &"tile_alarm"
-streams = Array[AudioStream]([ExtResource("s186"), ExtResource("s187")])
+streams = Array[AudioStream]([])
 bus = &"Enemies"
 volume_db = -3
 pitch_semitones = 0
@@ -1276,12 +1085,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 100
 priority = 9
-note = "telegraph algorithm_tiles (1.5 s)"
+note = "Reserved / no approved recording"
 
 [sub_resource type="Resource" id="falling_whistle"]
 script = ExtResource("cue")
 id = &"falling_whistle"
-streams = Array[AudioStream]([ExtResource("s188"), ExtResource("s189")])
+streams = Array[AudioStream]([ExtResource("take_dive")])
 bus = &"Enemies"
 volume_db = -4
 pitch_semitones = 0.3
@@ -1289,12 +1098,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 8
-note = "telegraph trending_landing; algorithm_blocks"
+note = "Catalog Foley / falling_whistle"
 
 [sub_resource type="Resource" id="boss_hurt"]
 script = ExtResource("cue")
 id = &"boss_hurt"
-streams = Array[AudioStream]([ExtResource("s165"), ExtResource("s166")])
+streams = Array[AudioStream]([ExtResource("take_body0"), ExtResource("take_body1")])
 bus = &"Enemies"
 volume_db = -8
 pitch_semitones = 0.4
@@ -1302,12 +1111,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 250
 priority = 4
-note = "hit_landed boss"
+note = "Catalog Foley / boss_hurt"
 
 [sub_resource type="Resource" id="boss_death"]
 script = ExtResource("cue")
 id = &"boss_death"
-streams = Array[AudioStream]([ExtResource("s190"), ExtResource("s191")])
+streams = Array[AudioStream]([ExtResource("take_debris")])
 bus = &"Enemies"
 volume_db = 2
 pitch_semitones = 0
@@ -1315,12 +1124,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 10
-note = "enemy_killed boss"
+note = "Catalog Foley / boss_death"
 
 [sub_resource type="Resource" id="coin"]
 script = ExtResource("cue")
 id = &"coin"
-streams = Array[AudioStream]([ExtResource("s192"), ExtResource("s193"), ExtResource("s194")])
+streams = Array[AudioStream]([ExtResource("take_catch")])
 bus = &"UI"
 volume_db = -9
 pitch_semitones = 0
@@ -1328,12 +1137,12 @@ positional = false
 max_voices = 4
 min_interval_ms = 40
 priority = 5
-note = "coins_changed (+): pitch rises with the pickup chain"
+note = "Catalog Foley / coin"
 
 [sub_resource type="Resource" id="chest_lid"]
 script = ExtResource("cue")
 id = &"chest_lid"
-streams = Array[AudioStream]([ExtResource("s195"), ExtResource("s196")])
+streams = Array[AudioStream]([ExtResource("take_bolt")])
 bus = &"UI"
 volume_db = -6
 pitch_semitones = 0.4
@@ -1341,12 +1150,12 @@ positional = true
 max_voices = 2
 min_interval_ms = 0
 priority = 6
-note = "chest_opened (at the chest)"
+note = "Catalog Foley / chest_lid"
 
 [sub_resource type="Resource" id="chest_white"]
 script = ExtResource("cue")
 id = &"chest_white"
-streams = Array[AudioStream]([ExtResource("s197")])
+streams = Array[AudioStream]([ExtResource("take_latch")])
 bus = &"UI"
 volume_db = -8
 pitch_semitones = 0
@@ -1354,12 +1163,12 @@ positional = false
 max_voices = 1
 min_interval_ms = 0
 priority = 6
-note = "chest_opened, white upgrade"
+note = "Catalog Foley / chest_white"
 
 [sub_resource type="Resource" id="chest_green"]
 script = ExtResource("cue")
 id = &"chest_green"
-streams = Array[AudioStream]([ExtResource("s198")])
+streams = Array[AudioStream]([ExtResource("take_latch")])
 bus = &"UI"
 volume_db = -6
 pitch_semitones = 0
@@ -1367,12 +1176,12 @@ positional = false
 max_voices = 1
 min_interval_ms = 0
 priority = 7
-note = "chest_opened, green upgrade"
+note = "Catalog Foley / chest_green"
 
 [sub_resource type="Resource" id="chest_red"]
 script = ExtResource("cue")
 id = &"chest_red"
-streams = Array[AudioStream]([ExtResource("s199"), ExtResource("s200")])
+streams = Array[AudioStream]([ExtResource("take_latch")])
 bus = &"UI"
 volume_db = -4
 pitch_semitones = 0
@@ -1380,12 +1189,12 @@ positional = false
 max_voices = 1
 min_interval_ms = 0
 priority = 8
-note = "chest_opened, red upgrade"
+note = "Catalog Foley / chest_red"
 
 [sub_resource type="Resource" id="upgrade_gained"]
 script = ExtResource("cue")
 id = &"upgrade_gained"
-streams = Array[AudioStream]([ExtResource("s201"), ExtResource("s202")])
+streams = Array[AudioStream]([ExtResource("take_seat")])
 bus = &"UI"
 volume_db = -8
 pitch_semitones = 0.3
@@ -1393,12 +1202,12 @@ positional = false
 max_voices = 2
 min_interval_ms = 150
 priority = 5
-note = "upgrade_gained"
+note = "Catalog Foley / upgrade_gained"
 
 [sub_resource type="Resource" id="teleporter_activate"]
 script = ExtResource("cue")
 id = &"teleporter_activate"
-streams = Array[AudioStream]([ExtResource("s203"), ExtResource("s204")])
+streams = Array[AudioStream]([ExtResource("take_clank")])
 bus = &"UI"
 volume_db = -3
 pitch_semitones = 0
@@ -1406,12 +1215,12 @@ positional = true
 max_voices = 1
 min_interval_ms = 0
 priority = 9
-note = "teleporter_activated (at the node)"
+note = "Catalog Foley / teleporter_activate"
 
 [sub_resource type="Resource" id="teleporter_charge_loop"]
 script = ExtResource("cue")
 id = &"teleporter_charge_loop"
-streams = Array[AudioStream]([ExtResource("s205")])
+streams = Array[AudioStream]([])
 bus = &"UI"
 volume_db = -10
 pitch_semitones = 0
@@ -1419,12 +1228,12 @@ positional = true
 max_voices = 1
 min_interval_ms = 0
 priority = 8
-note = "teleporter_activated -> teleporter_charged (seamless loop)"
+note = "Reserved / no approved recording"
 
 [sub_resource type="Resource" id="teleporter_charged"]
 script = ExtResource("cue")
 id = &"teleporter_charged"
-streams = Array[AudioStream]([ExtResource("s206"), ExtResource("s207")])
+streams = Array[AudioStream]([ExtResource("take_seat")])
 bus = &"UI"
 volume_db = -3
 pitch_semitones = 0
@@ -1432,12 +1241,12 @@ positional = true
 max_voices = 1
 min_interval_ms = 0
 priority = 9
-note = "teleporter_charged"
+note = "Catalog Foley / teleporter_charged"
 
 [sub_resource type="Resource" id="hero_downed"]
 script = ExtResource("cue")
 id = &"hero_downed"
-streams = Array[AudioStream]([ExtResource("s208"), ExtResource("s209"), ExtResource("s210")])
+streams = Array[AudioStream]([ExtResource("take_ground")])
 bus = &"UI"
 volume_db = -4
 pitch_semitones = 0
@@ -1445,12 +1254,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 9
-note = "hero_downed (at the hero)"
+note = "Catalog Foley / hero_downed"
 
 [sub_resource type="Resource" id="hero_revived"]
 script = ExtResource("cue")
 id = &"hero_revived"
-streams = Array[AudioStream]([ExtResource("s211"), ExtResource("s212")])
+streams = Array[AudioStream]([ExtResource("take_seat")])
 bus = &"UI"
 volume_db = -5
 pitch_semitones = 0
@@ -1458,12 +1267,12 @@ positional = true
 max_voices = 3
 min_interval_ms = 0
 priority = 8
-note = "hero_revived (at the hero)"
+note = "Catalog Foley / hero_revived"
 
 [sub_resource type="Resource" id="level_up"]
 script = ExtResource("cue")
 id = &"level_up"
-streams = Array[AudioStream]([ExtResource("s213"), ExtResource("s214"), ExtResource("s215")])
+streams = Array[AudioStream]([])
 bus = &"UI"
 volume_db = -5
 pitch_semitones = 0
@@ -1471,12 +1280,12 @@ positional = false
 max_voices = 1
 min_interval_ms = 300
 priority = 7
-note = "level_up"
+note = "Reserved / no approved recording"
 
 [sub_resource type="Resource" id="threat_up"]
 script = ExtResource("cue")
 id = &"threat_up"
-streams = Array[AudioStream]([ExtResource("s216"), ExtResource("s217")])
+streams = Array[AudioStream]([])
 bus = &"UI"
 volume_db = -4
 pitch_semitones = 0
@@ -1484,12 +1293,12 @@ positional = false
 max_voices = 1
 min_interval_ms = 0
 priority = 8
-note = "threat_changed (tier rises)"
+note = "Reserved / no approved recording"
 
 [sub_resource type="Resource" id="drop_in"]
 script = ExtResource("cue")
 id = &"drop_in"
-streams = Array[AudioStream]([ExtResource("s218"), ExtResource("s219")])
+streams = Array[AudioStream]([ExtResource("take_ground")])
 bus = &"UI"
 volume_db = -5
 pitch_semitones = 0
@@ -1497,25 +1306,25 @@ positional = false
 max_voices = 1
 min_interval_ms = 500
 priority = 7
-note = "run_started / map_started (drop-in)"
+note = "Catalog Foley / drop_in"
 
 [sub_resource type="Resource" id="ui_move"]
 script = ExtResource("cue")
 id = &"ui_move"
-streams = Array[AudioStream]([ExtResource("s220")])
+streams = Array[AudioStream]([ExtResource("take_snap")])
 bus = &"UI"
 volume_db = -6
 pitch_semitones = 0.2
 positional = false
 max_voices = 2
-min_interval_ms = 30
+min_interval_ms = 80
 priority = 4
-note = "UI focus move (play_ui)"
+note = "Catalog Foley / ui_move"
 
 [sub_resource type="Resource" id="ui_confirm"]
 script = ExtResource("cue")
 id = &"ui_confirm"
-streams = Array[AudioStream]([ExtResource("s221")])
+streams = Array[AudioStream]([ExtResource("take_latch")])
 bus = &"UI"
 volume_db = -4
 pitch_semitones = 0
@@ -1523,12 +1332,12 @@ positional = false
 max_voices = 2
 min_interval_ms = 30
 priority = 5
-note = "UI confirm / click (play_ui)"
+note = "Catalog Foley / ui_confirm"
 
 [sub_resource type="Resource" id="ui_back"]
 script = ExtResource("cue")
 id = &"ui_back"
-streams = Array[AudioStream]([ExtResource("s222")])
+streams = Array[AudioStream]([ExtResource("take_dry")])
 bus = &"UI"
 volume_db = -5
 pitch_semitones = 0
@@ -1536,7 +1345,7 @@ positional = false
 max_voices = 2
 min_interval_ms = 30
 priority = 5
-note = "UI back (play_ui)"
+note = "Catalog Foley / ui_back"
 
 [resource]
 script = ExtResource("lib")

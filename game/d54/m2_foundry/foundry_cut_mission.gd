@@ -335,7 +335,7 @@ func _physics_process(delta: float) -> void:
 				and not bool(core_door.call(&"is_open"))
 		):
 			core_door.call(&"move_to_open", door_seconds)
-			_play_event("res://audio/sfx/world/door_open_02.wav", core_door.global_position)
+			_play_event("res://audio/field_takes/latch.wav", core_door.global_position)
 	_run_queue()
 
 
@@ -541,11 +541,11 @@ func _apply_valve_effect(id: StringName, animate: bool) -> void:
 	if id == &"high":
 		_set_steam(false)
 		if animate:
-			_play_event("res://audio/sfx/world/door_close_02.wav", steam_wall.global_position)
+			_play_event("res://audio/field_takes/clank.wav", steam_wall.global_position)
 	else:
 		if animate:
 			deck.call(&"move_to_open", deck_seconds)
-			_play_event("res://audio/sfx/world/elevator_01.wav", deck.global_position)
+			_play_event("res://audio/field_takes/stone.wav", deck.global_position)
 		else:
 			deck.call(&"snap_open")
 			_set_link("DeckLink", true)
@@ -580,7 +580,7 @@ func _start_core() -> void:
 	core_plume.emitting = true
 	for mesh in core_glow.find_children("*", "MeshInstance3D", true, false):
 		(mesh as MeshInstance3D).material_override = load(COLD_CORE)
-	_play_event("res://audio/sfx/world/door_close_01.wav", core_glow.global_position)
+	_play_event("res://audio/field_takes/clank.wav", core_glow.global_position)
 	GameState.notify(&"d54.m2.core", "Both coolant lines reach the core! The service door is opening", {})
 	_fire(&"core_wave", func() -> void: _wave(&"ground", { &"xeno": 3 }, [3, 4, 0]))
 	_set_phase(&"core")

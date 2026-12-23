@@ -8,6 +8,36 @@ volume_db = 3.0
 resource_name = "Effects trim"
 volume_db = -3.0
 
+[sub_resource type="AudioEffectHighShelfFilter" id="MusicPresence"]
+resource_name = "MusicPresence"
+cutoff_hz = 1550.0
+resonance = 0.5
+gain = 0.9522478
+
+[sub_resource type="AudioEffectLowShelfFilter" id="EffectsBody"]
+resource_name = "EffectsBody"
+cutoff_hz = 160.0
+resonance = 0.5
+gain = 1.0623069
+
+[sub_resource type="AudioEffectHighShelfFilter" id="EffectsPresence"]
+resource_name = "EffectsPresence"
+cutoff_hz = 1450.0
+resonance = 0.5
+gain = 0.8912509
+
+[sub_resource type="AudioEffectHighShelfFilter" id="EffectsTop"]
+resource_name = "EffectsTop"
+cutoff_hz = 6500.0
+resonance = 0.5
+gain = 0.9120108
+
+[sub_resource type="AudioEffectHighShelfFilter" id="RoomPresence"]
+resource_name = "RoomPresence"
+cutoff_hz = 1650.0
+resonance = 0.5
+gain = 0.9015711
+
 [resource]
 bus/1/name = &"Music"
 bus/1/solo = false
@@ -17,6 +47,8 @@ bus/1/volume_db = 0.0
 bus/1/send = &"Master"
 bus/1/effect/0/effect = SubResource("MusicTrim")
 bus/1/effect/0/enabled = true
+bus/1/effect/1/effect = SubResource("MusicPresence")
+bus/1/effect/1/enabled = true
 bus/2/name = &"SFX"
 bus/2/solo = false
 bus/2/mute = false
@@ -25,6 +57,12 @@ bus/2/volume_db = 0.0
 bus/2/send = &"Master"
 bus/2/effect/0/effect = SubResource("EffectsTrim")
 bus/2/effect/0/enabled = true
+bus/2/effect/1/effect = SubResource("EffectsBody")
+bus/2/effect/1/enabled = true
+bus/2/effect/2/effect = SubResource("EffectsPresence")
+bus/2/effect/2/enabled = true
+bus/2/effect/3/effect = SubResource("EffectsTop")
+bus/2/effect/3/enabled = true
 bus/3/name = &"Weapons"
 bus/3/solo = false
 bus/3/mute = false
@@ -55,6 +93,8 @@ bus/7/mute = false
 bus/7/bypass_fx = false
 bus/7/volume_db = 0.0
 bus/7/send = &"Master"
+bus/7/effect/0/effect = SubResource("RoomPresence")
+bus/7/effect/0/enabled = true
 bus/8/name = &"Voice"
 bus/8/solo = false
 bus/8/mute = false

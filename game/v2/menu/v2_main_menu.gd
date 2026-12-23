@@ -119,9 +119,15 @@ func _apply_responsive_layout() -> void:
 	var settings: Control = $SettingsRow
 	settings.scale = Vector2.ONE * unit
 	var right: float = screen.x - maxf(36.0 * unit, safe.z + 14.0 * unit)
-	settings.position = Vector2(right - SETTING_WIDTH * unit, safe.y + 26.0 * unit)
-	%LogButton.scale = Vector2.ONE * unit
-	%LogButton.position = settings.position - Vector2(242.0 * unit, 0)
+	# Leave the gear a clear lane on the left, including for longer Indonesian labels.
+	var gear_width := maxf(SETTING_WIDTH, settings_button.get_minimum_size().x + 42.0)
+	settings_button.custom_minimum_size.x = gear_width
+	settings.size.x = gear_width
+	settings.position = Vector2(right - gear_width * unit, safe.y + 26.0 * unit)
+	var log_button: Button = %LogButton
+	log_button.scale = Vector2.ONE * unit
+	log_button.size.x = maxf(228.0, log_button.get_minimum_size().x)
+	log_button.position = settings.position - Vector2((log_button.size.x + 14.0) * unit, 0)
 	var footer: Control = $Footer
 	footer.scale = Vector2.ONE * unit
 	footer.position = Vector2(indent + 36.0 * unit, screen.y - safe.w - 45.0 * unit)
@@ -174,7 +180,14 @@ func _fit_recommendation() -> void:
 	var width: float = induction_button.get_minimum_size().x
 	if recommend_tag.visible:
 		width += 18.0 + recommend_tag.get_combined_minimum_size().x
-	induction_button.custom_minimum_size.x = maxf(ROW_WIDTH, ceilf(width) + 56.0)
+	# Keep all five plates aligned. Reserve the lock stamp on the last three.
+	width = maxf(ROW_WIDTH, ceilf(width) + 56.0)
+	width = maxf(width, foundry_button.get_minimum_size().x + 8.0)
+	for row: Button in [yard_button, registry_button, dawn_button]:
+		width = maxf(width, row.get_minimum_size().x + 48.0)
+	for row: Button in [induction_button, foundry_button, yard_button, registry_button, dawn_button]:
+		row.custom_minimum_size.x = ceilf(width)
+	_apply_responsive_layout()
 	_snap_banner.call_deferred()
 
 

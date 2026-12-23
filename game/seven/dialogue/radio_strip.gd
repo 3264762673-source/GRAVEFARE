@@ -77,6 +77,9 @@ func _ready() -> void:
 		row.get_node("Flow/Speech").add_theme_font_override(&"font", UiKit.font("body"))
 	PressSkin.fit(_auto, true, true, 12)
 	PressSkin.fit(_log, false, true, 12)
+	# Use the same weighted fallback chain as the transcript, including Hangul.
+	_body.add_theme_font_override(&"font", UiKit.font("bold"))
+	_speaker.add_theme_font_override(&"font", UiKit.font("bold"))
 	_location.add_theme_font_override(&"font", UiKit.font("bold"))
 	_insert(_log, Dial.Glyph.BOOK, 33)
 	_insert(_eye, Dial.Glyph.EYE, 39)

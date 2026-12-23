@@ -224,6 +224,170 @@
     "start": 0.0,
     "seconds": 0.12770975056689343
   },
+  "carbine": {
+    "source": "audio/sfx/_source/rifle_shot__6.mp3",
+    "title": "campingrifle_fire.ogg",
+    "author": "pepingrillin",
+    "sha256": "4d4468625e7af930698ca0cb93dc572de38efb70abdefc9cdd9cbc6b1074cc8a",
+    "license_reported": "CC0-1.0",
+    "start": 0.018,
+    "seconds": 0.77
+  },
+  "marksman": {
+    "source": "audio/sfx/_source/rifle_shot__0.mp3",
+    "title": "FPS Sniper Shot",
+    "author": "qubodup",
+    "sha256": "23f12045ec52e0a6be5d1ab0ab787dc76287e9e93ebea6775b512499e2adfba6",
+    "license_reported": "CC0-1.0",
+    "start": 0,
+    "seconds": 1.24
+  },
+  "sidearm": {
+    "source": "audio/sfx/_source/pistol_shot__3.mp3",
+    "title": "Gun 4.wav",
+    "author": "malatestinic.com",
+    "sha256": "aa505a8afa01c4bfcb5df67b1604c6fa70c251e2925bcd9d05ef61077a6bc5b8",
+    "license_reported": "CC0-1.0",
+    "start": 0,
+    "seconds": 0.71
+  },
+  "pump": {
+    "source": "audio/sfx/_source/shotgun_pump__0.mp3",
+    "title": "shotgun.wav",
+    "author": "Marregheriti",
+    "sha256": "0aef4ca45a1536ecd635c5c45efb8bc443acb46750655a86d895bd0e56d617bf",
+    "license_reported": "CC0-1.0",
+    "start": 0.0,
+    "seconds": 0.85
+  },
+  "shell": {
+    "source": "audio/sfx/_source/shell_load__0.mp3",
+    "title": "Shotgun Magazine #2",
+    "author": "bolkmar",
+    "sha256": "f8d68754067c2678f67043fb249e30528b4f299fccc0e0d6dda4de6a8f7c4815",
+    "license_reported": "CC0-1.0",
+    "start": 0.032,
+    "seconds": 0.49
+  },
+  "belt": {
+    "source": "audio/sfx/_source/gun_reload__7.mp3",
+    "title": "Machine gun (ammo only)",
+    "author": "bolkmar",
+    "sha256": "3343e7cecf7583dbae46b0f7bda6036c777733c36ee591a844273937d085fd9f",
+    "license_reported": "CC0-1.0",
+    "start": 0.015,
+    "seconds": 0.32
+  },
+  "catch": {
+    "source": "audio/sfx/_source/gun_mech__5.mp3",
+    "title": "Weapon, Ready",
+    "author": "LilMati",
+    "sha256": "dd8a188fde154adab7c254abecc00069d0543d15e8e33fcfe1e8c79930464943",
+    "license_reported": "CC0-1.0",
+    "start": 0.046,
+    "seconds": 0.11
+  },
+  "snap": {
+    "source": "audio/ambience/_source/key_c.mp3",
+    "title": "GõChữCái",
+    "author": "SieuAmThanh",
+    "sha256": "c5f14788b7279967999bd2f0100d322bf7389c5fac445fc5bf8d972d2f437a06",
+    "license_reported": "CC0-1.0",
+    "start": 0,
+    "seconds": 0.14
+  },
+  "shards": {
+    "source": "audio/sfx/_source/debris__0.mp3",
+    "title": "Falling Box of Objects - 14.wav",
+    "author": "SpaceJoe",
+    "sha256": "96f5ae7962ba76c02475400e5c43f5007b63b90b7ac985e03d1b2b3d66f38774",
+    "license_reported": "CC0-1.0",
+    "start": 0.035,
+    "seconds": 0.48
+  },
+  "flight": {
+    "source": "audio/ambience/_source/whoosh_a.mp3",
+    "title": "Arrow Flying 2",
+    "author": "Ali_6868",
+    "sha256": "aaa8a79b8b6dcf8ed8e53da49708befb303695a1e92f66557b5b6e5d33f92368",
+    "license_reported": "CC0-1.0",
+    "start": 0.016,
+    "seconds": 0.46
+  },
+  "dive": {
+    "source": "audio/ambience/_source/whoosh_b.mp3",
+    "title": "Arrow Whoosh 1",
+    "author": "Ali_6868",
+    "sha256": "8008215c36e5db6bf3211e3fe589494e5a50a4834ad2c70fae16582b49ad4d88",
+    "license_reported": "CC0-1.0",
+    "start": 0,
+    "seconds": 0.52
+  },
+  "wet": {
+    "source": "audio/sfx/_source/splatter__5.mp3",
+    "title": "Cake or shit on your face-1!",
+    "author": "CAT-FOX_ALEX",
+    "sha256": "0eceb58d5da0c6755c9f8581b061a2b5309444259f9da6d8ac71ea9edcaf2a8a",
+    "license_reported": "CC0-1.0",
+    "start": 0.012,
+    "seconds": 0.4
+  },
+  "jaw": {
+    "source": "audio/sfx/_source/bone_snap__8.mp3",
+    "title": "chew 2",
+    "author": "rubberduckie",
+    "sha256": "4f30bc2e227dac873bddf27f824a55915c025ddeaaaec49cdcdf696c6fc4eaf6",
+    "license_reported": "CC0-1.0",
+    "start": 0.016,
+    "seconds": 0.34
+  },
+  "breath": {
+    "source": "audio/ambience/_source/moan_b.mp3",
+    "title": "Zombie 1",
+    "author": "Under7dude",
+    "sha256": "c67e7ca7cd7c29975e1595142dc34966bcecd0a71f23b89f1fa3d8f720dd4f52",
+    "license_reported": "CC0-1.0",
+    "start": 0,
+    "seconds": 0.91
+  },
+  "snarl": {
+    "source": "audio/ambience/_source/moan_a.mp3",
+    "title": "Zombie 2",
+    "author": "Under7dude",
+    "sha256": "84390d1d4991cba653e45b3acea039b60e89be3c911047afaedc5091779c1f5b",
+    "license_reported": "CC0-1.0",
+    "start": 0.043,
+    "seconds": 1.25
+  },
+  "brute": {
+    "source": "audio/ambience/_source/roar_b.mp3",
+    "title": "Defeated_Ogre.wav",
+    "author": "TomRonaldmusic",
+    "sha256": "01d9c9c7593368c79329ebd77b45345499590cf713c27de9856445558349ac0e",
+    "license_reported": "CC0-1.0",
+    "start": 0.045,
+    "seconds": 1.45
+  },
+  "winch": {
+    "source": "audio/ambience/_source/c2_fridge_hum.mp3",
+    "title": "Humming sound effect | from fridge",
+    "author": "Ironlink15",
+    "sha256": "07614c2d089c4ef8594bf39de31e230ee63e2b74846b1a62771511203684f9d9",
+    "license_reported": "CC0-1.0",
+    "start": 1,
+    "seconds": 2,
+    "overlap_seconds": 0.25
+  },
+  "plant": {
+    "source": "audio/ambience/_source/c2_fridge_hum.mp3",
+    "title": "Humming sound effect | from fridge",
+    "author": "Ironlink15",
+    "sha256": "07614c2d089c4ef8594bf39de31e230ee63e2b74846b1a62771511203684f9d9",
+    "license_reported": "CC0-1.0",
+    "start": 2,
+    "seconds": 8,
+    "overlap_seconds": 0.25
+  },
   "wood": {
     "source": "audio/sfx/_source/blade_chop__3.mp3",
     "title": "HitWood",

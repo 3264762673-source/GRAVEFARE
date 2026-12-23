@@ -322,7 +322,7 @@ func _set_seal(id: StringName, open: bool, animate: bool) -> void:
 	if open:
 		if animate:
 			seal.call(&"move_to_open", seal_seconds)
-			_play_event("res://audio/sfx/world/door_open_01.wav", seal.global_position)
+			_play_event("res://audio/field_takes/bolt.wav", seal.global_position)
 		else:
 			seal.call(&"snap_open")
 	else:
@@ -482,7 +482,7 @@ func _on_core_engaged() -> void:
 		return
 	extract_progress = 0.0
 	route_index = _route.size() - 1
-	_play_event("res://audio/sfx/world/door_locked_02.wav", core.global_position)
+	_play_event("res://audio/field_takes/catch.wav", core.global_position)
 	GameState.notify(&"d54.m4.extract", "The core is coming loose. Hold the plinth!", {})
 	_fire(&"extract", func() -> void:
 		_wave(&"pit", { &"xeno": 4 }, [0, 1])
@@ -501,7 +501,7 @@ func _on_core_taken() -> void:
 	_stage_t = 0.0
 	last_ramp.call(&"move_to_open", ramp_seconds)
 	ramp_link.enabled = false
-	_play_event("res://audio/sfx/world/door_close_02.wav", core.global_position)
+	_play_event("res://audio/field_takes/clank.wav", core.global_position)
 	GameState.notify(&"d54.m4.taken", "Core taken! Power's on, the way back retracts, the cargo lift starts", {})
 	_save_checkpoint(&"core", "Checkpoints/CP_core")
 	_power_wave()
@@ -513,7 +513,7 @@ func _power_wave() -> void:
 		fired[&"power_at"] = _clock
 		fired[&"power_last"] = _clock
 		side_door.call(&"move_to_open", door_seconds)
-		_play_event("res://audio/sfx/world/door_open_02.wav", side_door.global_position)
+		_play_event("res://audio/field_takes/latch.wav", side_door.global_position)
 		_wave(&"side", { &"xeno": 6 }, [0, 1, 2, 3])
 		_wave(&"air", { &"winged": 2 }, [0, 1], 2.5)
 	)
@@ -542,7 +542,7 @@ func _on_lever_pulled() -> void:
 	if stage != &"lever":
 		return
 	grate.call(&"move_to_open", grate_seconds)
-	_play_event("res://audio/sfx/world/door_open_02.wav", grate.global_position)
+	_play_event("res://audio/field_takes/latch.wav", grate.global_position)
 
 
 func _on_grate_finished() -> void:

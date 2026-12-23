@@ -11,8 +11,8 @@ extends Node
 ## tree), so they pause with the game; UI cues use a separate always-processing pool
 ## so menu sounds still play while paused.
 ##
-## Hook points for other audio components (AUD-02 music, AUD-03 ambience/voice):
-## put their scenes under the MusicSlot / AmbienceSlot / VoiceSlot child nodes of
+## Hook points for other audio components (AUD-03 ambience/voice):
+## put their scenes under the AmbienceSlot / VoiceSlot child nodes of
 ## AudioDirector.tscn (or call attach_component()). Find the director at runtime
 ## with get_tree().get_first_node_in_group(&"audio_director").
 
@@ -76,7 +76,6 @@ const GROUP: StringName = &"audio_director"
 ## stop_all() before quitting so the dummy driver has nothing left to leak).
 @export var allow_dummy_driver: bool = false
 
-@onready var music_slot: Node = get_node_or_null(^"MusicSlot")
 @onready var ambience_slot: Node = get_node_or_null(^"AmbienceSlot")
 @onready var voice_slot: Node = get_node_or_null(^"VoiceSlot")
 
@@ -230,10 +229,12 @@ func stop_all() -> void:
 			player.call(&"stop")
 
 
-## Parents another audio component (music player, ambience player, voice player)
-## under the matching slot: &"music", &"ambience" or &"voice".
+## Parents another audio component (ambience player, voice player)
+## under the matching slot: &"ambience" or &"voice".
 func attach_component(slot: StringName, component: Node) -> void:
-	var parent: Node = {&"music": music_slot, &"ambience": ambience_slot, &"voice": voice_slot}.get(slot, null)
+	if slot == &"music":
+		return
+	var parent: Node = {&"ambience": ambience_slot, &"voice": voice_slot}.get(slot, null)
 	if parent == null:
 		parent = self
 	if component.get_parent() != null:
@@ -352,9 +353,9 @@ func _on_weapon_fired(weapon_id: StringName, _muzzle: Transform3D) -> void:
 			# Leave the low tail on its first report, with shorter repeats.
 			var local: FpsPlayer = _field_player()
 			if local != null and local.weapons.burst_shots > 0:
-				play_cue(&"dbs_shot", Vector3.ZERO, -5.0, 1.32)
+				play_cue(&"bolter_shot", Vector3.ZERO, -5.0, 1.04)
 			else:
-				play_cue(&"dbs_shot", Vector3.ZERO, -3.0, 1.25)
+				play_cue(&"bolter_shot", Vector3.ZERO, -3.0, 1.0)
 				play_cue(&"ak_tail", Vector3.ZERO, 0.0, 0.8)
 		&"mp133":
 			play_cue(&"mp133_shot")
@@ -381,8 +382,8 @@ func _on_weapon_fired(weapon_id: StringName, _muzzle: Transform3D) -> void:
 		&"grenade":
 			play_cue(&"grenade_shot")
 		_:
-			if weapon_id == &"heavy_minigun" and _field_player(false) != null:
-				play_cue(&"chaingun_shot", Vector3.ZERO, -4.0, 0.92)
+			if weapon_id == &"heavy_minigun":
+				play_cue(&"heavy_minigun_shot", Vector3.ZERO, -4.0, 0.92)
 			elif _cues.has(StringName(String(weapon_id) + "_shot")):
 				play_cue(StringName(String(weapon_id) + "_shot"))
 
@@ -909,7 +910,7 @@ func _pick_variant(id: StringName, cue: SfxCue) -> AudioStream:
 		index = (index + 1 + _rng.randi_range(0, count - 2)) % count
 	# Use all three attacks before refilling. The first draw of every
 	# group still excludes the preceding tail. No extra voice or RNG call.
-	if field and count == 3 and id in [&"dbs_shot", &"chaingun_shot"]:
+	if field and count == 3 and id == &"bolter_shot":
 		var used: int = 0 if last < 0 else int(_field_drawn.get(id, 0))
 		for step in count:
 			if (used & (1 << index)) == 0:

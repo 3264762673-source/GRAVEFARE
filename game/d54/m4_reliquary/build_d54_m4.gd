@@ -581,7 +581,7 @@ func _place_machines(level: Node3D) -> void:
 		cue.visible = false
 		var cue_sound := AudioStreamPlayer3D.new()
 		cue_sound.name = "CueSound_%d" % i
-		cue_sound.stream = load("res://audio/sfx/world/door_open_01.wav")
+		cue_sound.stream = load("res://audio/field_takes/bolt.wav")
 		cue_sound.bus = &"SFX"
 		cue_sound.unit_size = 8.0
 		_add(m, cue_sound)
@@ -592,7 +592,7 @@ func _place_machines(level: Node3D) -> void:
 	_add(m, event)
 	var lift_sound := AudioStreamPlayer3D.new()
 	lift_sound.name = "LiftSound"
-	lift_sound.stream = load("res://audio/sfx/world/elevator_01.wav")
+	lift_sound.stream = load("res://audio/field_takes/stone.wav")
 	lift_sound.bus = &"SFX"
 	lift_sound.unit_size = 10.0
 	_add(car, lift_sound)

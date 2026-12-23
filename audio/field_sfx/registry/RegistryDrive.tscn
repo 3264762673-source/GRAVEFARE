@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://audio/field_sfx/registry/registry_drive.gd" id="1_drive"]
-[ext_resource type="AudioStream" path="res://audio/field_sfx/registry/drum.wav" id="2_drum"]
-[ext_resource type="AudioStream" path="res://audio/field_sfx/registry/dog.wav" id="3_dog"]
-[ext_resource type="AudioStream" path="res://audio/field_sfx/registry/berth.wav" id="4_berth"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/winch.wav" id="2_drum"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/catch.wav" id="3_dog"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/clank.wav" id="4_berth"]
 
 [node name="RegistryDrive" type="Node3D"]
 script = ExtResource("1_drive")

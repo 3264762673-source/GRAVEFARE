@@ -76,6 +76,17 @@ func _run() -> void:
 		if rendered:
 			await u.screenshot("entry_%d_48" % chapter)
 		await _inspect_chart(film, chapter)
+		if chapter == 2:
+			# Advance only the presentation clock with the hands locked.
+			var remaining: float = film.transmission._remaining
+			var previous: bool = game.player.locked
+			game.player.locked = true
+			film._process(0.04)
+			game.player.locked = previous
+			u.check(film.transmission.visible and film.transmission._remaining < remaining,
+					"ongoing radio clock survives a finisher lock")
+			u.check(not film.get_node("Dialogue").stream_paused and not film._guide.visible,
+					"voice continues while the action hint is hidden")
 		if chapter == 1:
 			await _melee_lesson(film)
 		if chapter == 5:

@@ -15,10 +15,6 @@ grow_vertical = 2
 expand = true
 mouse_filter = 2
 
-[node name="Audio" type="AudioStreamPlayer" parent="."]
-volume_db = -80.0
-bus = &"Music"
-
 [node name="Shade" type="ColorRect" parent="."]
 anchors_preset = 15
 anchor_right = 1.0

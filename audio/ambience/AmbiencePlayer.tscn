@@ -1,32 +1,16 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://audio/ambience/ambience_player.gd" id="1_ambience_pla"]
 [ext_resource type="Script" path="res://audio/ambience/ambience_sound.gd" id="2_ambience_sou"]
-[ext_resource type="AudioStream" path="res://audio/ambience/beds/c1_bed.ogg" id="3_c1_bed"]
-[ext_resource type="AudioStream" path="res://audio/ambience/beds/c2_bed.ogg" id="4_c2_bed"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/led_beep_01.wav" id="5_led_beep_01"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/led_beep_02.wav" id="6_led_beep_02"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/led_beep_03.wav" id="7_led_beep_03"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/led_beep_04.wav" id="8_led_beep_04"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/rack_fan_01.wav" id="9_rack_fan_01"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/rack_fan_02.wav" id="10_rack_fan_02"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/rack_fan_03.wav" id="11_rack_fan_03"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/power_spark_01.wav" id="12_power_spark_"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/power_spark_02.wav" id="13_power_spark_"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/power_spark_03.wav" id="14_power_spark_"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/power_spark_04.wav" id="15_power_spark_"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/far_moan_01.wav" id="16_far_moan_01"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/far_moan_02.wav" id="17_far_moan_02"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/far_moan_03.wav" id="18_far_moan_03"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/far_moan_04.wav" id="19_far_moan_04"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/crt_switch_01.wav" id="20_crt_switch_0"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/crt_switch_02.wav" id="21_crt_switch_0"]
-[ext_resource type="AudioStream" path="res://audio/ambience/spots/crt_switch_03.wav" id="22_crt_switch_0"]
+
+[ext_resource type="AudioStream" path="res://audio/field_takes/plant.wav" id="take_plant"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/breath.wav" id="take_breath"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/catch.wav" id="take_catch"]
 
 [sub_resource type="Resource" id="c1_led_beep"]
 script = ExtResource("2_ambience_sou")
 id = &"led_beep"
-streams = Array[AudioStream]([ExtResource("5_led_beep_01"), ExtResource("6_led_beep_02"), ExtResource("7_led_beep_03"), ExtResource("8_led_beep_04")])
+streams = Array[AudioStream]([])
 volume_db = -10.0
 pitch_semitones = 0.8
 interval_min = 7.0
@@ -38,7 +22,7 @@ note = "机柜 LED／设备蜂鸣"
 [sub_resource type="Resource" id="c1_rack_fan"]
 script = ExtResource("2_ambience_sou")
 id = &"rack_fan"
-streams = Array[AudioStream]([ExtResource("9_rack_fan_01"), ExtResource("10_rack_fan_02"), ExtResource("11_rack_fan_03")])
+streams = Array[AudioStream]([])
 volume_db = -12.0
 pitch_semitones = 0.8
 interval_min = 18.0
@@ -50,7 +34,7 @@ note = "机柜风扇加速与回落"
 [sub_resource type="Resource" id="c1_power_spark"]
 script = ExtResource("2_ambience_sou")
 id = &"power_spark"
-streams = Array[AudioStream]([ExtResource("12_power_spark_"), ExtResource("13_power_spark_"), ExtResource("14_power_spark_"), ExtResource("15_power_spark_")])
+streams = Array[AudioStream]([])
 volume_db = -6.0
 pitch_semitones = 0.8
 interval_min = 9.0
@@ -64,7 +48,7 @@ note = "电源柜电火花（只在附近有电源柜时，从电源柜位置发
 [sub_resource type="Resource" id="c1_far_moan"]
 script = ExtResource("2_ambience_sou")
 id = &"far_moan"
-streams = Array[AudioStream]([ExtResource("16_far_moan_01"), ExtResource("17_far_moan_02"), ExtResource("18_far_moan_03"), ExtResource("19_far_moan_04")])
+streams = Array[AudioStream]([ExtResource("take_breath")])
 volume_db = -9.0
 pitch_semitones = 0.8
 interval_min = 16.0
@@ -76,7 +60,7 @@ note = "远处的乱码电子呻吟"
 [sub_resource type="Resource" id="c2_led_beep"]
 script = ExtResource("2_ambience_sou")
 id = &"led_beep"
-streams = Array[AudioStream]([ExtResource("5_led_beep_01"), ExtResource("6_led_beep_02"), ExtResource("7_led_beep_03"), ExtResource("8_led_beep_04")])
+streams = Array[AudioStream]([])
 volume_db = -12.0
 pitch_semitones = 0.8
 interval_min = 9.0
@@ -88,7 +72,7 @@ note = "终端蜂鸣"
 [sub_resource type="Resource" id="c2_crt_switch"]
 script = ExtResource("2_ambience_sou")
 id = &"crt_switch"
-streams = Array[AudioStream]([ExtResource("20_crt_switch_0"), ExtResource("21_crt_switch_0"), ExtResource("22_crt_switch_0")])
+streams = Array[AudioStream]([ExtResource("take_catch")])
 volume_db = -9.0
 pitch_semitones = 0.8
 interval_min = 14.0
@@ -100,7 +84,7 @@ note = "CRT 开关／消磁"
 [sub_resource type="Resource" id="c2_power_spark"]
 script = ExtResource("2_ambience_sou")
 id = &"power_spark"
-streams = Array[AudioStream]([ExtResource("12_power_spark_"), ExtResource("13_power_spark_"), ExtResource("14_power_spark_"), ExtResource("15_power_spark_")])
+streams = Array[AudioStream]([])
 volume_db = -6.0
 pitch_semitones = 0.8
 interval_min = 9.0
@@ -114,7 +98,7 @@ note = "电源柜电火花（只在附近有电源柜时）"
 [sub_resource type="Resource" id="c2_far_moan"]
 script = ExtResource("2_ambience_sou")
 id = &"far_moan"
-streams = Array[AudioStream]([ExtResource("16_far_moan_01"), ExtResource("17_far_moan_02"), ExtResource("18_far_moan_03"), ExtResource("19_far_moan_04")])
+streams = Array[AudioStream]([ExtResource("take_breath")])
 volume_db = -9.0
 pitch_semitones = 0.8
 interval_min = 16.0
@@ -126,7 +110,7 @@ note = "远处的乱码电子呻吟"
 [node name="AmbiencePlayer" type="Node"]
 script = ExtResource("1_ambience_pla")
 bed_volume_db = -23.0
-chapter_beds = Array[AudioStream]([ExtResource("3_c1_bed"), ExtResource("4_c2_bed"), ExtResource("3_c1_bed"), ExtResource("4_c2_bed")])
+chapter_beds = Array[AudioStream]([ExtResource("take_plant"), ExtResource("take_plant"), ExtResource("take_plant"), ExtResource("take_plant")])
 chapter_bed_trim_db = PackedFloat32Array(0, -4, 0, -4)
 crossfade_s = 2.5
 chapter1_spots = Array[ExtResource("2_ambience_sou")]([SubResource("c1_led_beep"), SubResource("c1_rack_fan"), SubResource("c1_power_spark"), SubResource("c1_far_moan")])
