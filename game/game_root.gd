@@ -515,6 +515,7 @@ func open_main_menu() -> void:
 		menus.call(&"set_training_recommended", not settings.training_done)
 	_refresh_campaign_menu()
 	menus.call(&"open_main_menu")
+	$CampaignScore.show_menu()
 	# Compile the intro's first-use effects offscreen while the menu covers the screen.
 	var intro := level.get_node_or_null("IntroShot") if level != null else null
 	# During the staged boot the boot runs it itself, after the hall parts are drawn.
@@ -641,6 +642,7 @@ func start_induction(chapter: int = 1) -> void:
 				if furnace.gate_held:
 					menus.hide_all()
 					_mount_v2_post_fx()
+					$CampaignScore.enter(2)
 					furnace.resume_gate()
 					return
 		elif choice == &"start":
@@ -856,6 +858,9 @@ func start_level(scene: PackedScene, allow_tutorial: bool = true, first_wheel: S
 	hud.call(&"set_v2_mode", v2_mode)
 	v2_hud.visible = hud.visible and v2_mode
 	defence_indicator.visible = v2_hud.visible
+	$CampaignScore.enter(field_chapter())
+	if field_chapter() == 5:
+		level.get_node("Mission").connect(&"roll_call_started", $CampaignScore.roll_call)
 	CombatEvents.level_started.emit(level.level_id, level.chapter)
 	if v2_mode:
 		var mission: Node = level.get_node("Mission")
@@ -1172,6 +1177,7 @@ func _on_v2_completed(stats: Dictionary) -> void:
 	last_results = {"v2": true, "won": true}
 	objective.complete()
 	CombatEvents.level_finished.emit(GameState.snapshot())
+	$CampaignScore.result(true)
 	level_completed.emit(last_results)
 	_set_gameplay_blocked(true)
 	player.invulnerable = true
@@ -1213,6 +1219,9 @@ func _on_v2_failed(stats: Dictionary) -> void:
 		return
 	last_v2_stats = stats.duplicate()
 	last_results = {"v2": true, "won": false, "failed": true}
+	if field_chapter() == 1:
+		level.get_node("FieldScore").stop_score()
+	$CampaignScore.result(false)
 	_death_timer = -1.0
 	_set_gameplay_blocked(true)
 	player.invulnerable = true
@@ -1292,6 +1301,7 @@ func continue_from_checkpoint() -> void:
 			player.weapons.give_weapon(id)
 	player.set_armor_capacity(player.max_armor)
 	if mission.has_method(&"restore_checkpoint"):
+		$CampaignScore.enter(field_chapter())
 		mission.call(&"restore_checkpoint", player)
 	get_tree().paused = false
 	_set_gameplay_blocked(false)
@@ -1427,6 +1437,7 @@ func _on_player_died(killer_id: StringName) -> void:
 	# resume with stale progress. A restart of chapter 1 starts the tutorial from step 1.
 	if tutorial != null and tutorial.active:
 		tutorial.stop()
+	$CampaignScore.result(false)
 	player_died.emit(killer_id)
 
 

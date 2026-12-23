@@ -14,7 +14,9 @@ func _run() -> void:
 	game.open_main_menu()
 	await preload("res://tests/seven/night_ticket.gd").open(game)
 	await u.frames(4)
-	u.check(_playing().is_empty(), "silent menu backdrop")
+	var base := "res://audio/greyline_music/"
+	var score: AudioStreamPlayer = game.get_node("CampaignScore")
+	u.check(_playing() == [base + "menu.ogg"], "menu alone")
 	for chapter in [1, 3, 2, 4, 5]:
 		await game.start_induction(chapter)
 		await u.frames(4)
@@ -25,10 +27,28 @@ func _run() -> void:
 			await u.frames(3)
 			u.check(_playing() == ["res://audio/music/belfry_235332.ogg"], "song alone")
 		else:
-			u.check(_playing().is_empty(), "silent chapter %d" % chapter)
+			var track: String = ["foundry", "yard", "dispatch", "bridge"][chapter - 2]
+			u.check(_playing() == [base + track + ".ogg"], "only chapter %d" % chapter)
+			u.check(score.stream.loop and score.can_process(), "continuous song")
+			var handle := score.get_stream_playback()
+			paused = true
+			await u.frames(5)
+			u.check(score.get_stream_playback() == handle and score.volume_db == -10.0, "map preserves song")
+			paused = false
+			score.result(false)
+			u.check(_playing() == [base + "death.ogg"] and not score.stream.loop, "death once")
+			score.enter(chapter)
+			if chapter == 5:
+				game.level.get_node("Mission").roll_call_started.emit()
+				handle = score.get_stream_playback()
+				score.result(true)
+				u.check(score.get_stream_playback() == handle and _playing() == [base + "home.ogg"], "unbroken finale")
+			else:
+				score.result(true)
+				u.check(_playing() == [base + "clear.ogg"] and not score.stream.loop, "clear once")
 		game.open_main_menu()
 		await u.frames(4)
-		u.check(_playing().is_empty(), "no menu spill from %d" % chapter)
+		u.check(_playing() == [base + "menu.ogg"], "no menu spill from %d" % chapter)
 	var squad := preload("res://audio/squad/SquadAudioDirector.tscn").instantiate()
 	u.check(not squad.has_node("Music"), "no squad music")
 	squad.free()

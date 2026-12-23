@@ -3,6 +3,7 @@ extends "res://game/d54/m5_dawn/dawn_mission.gd"
 ## remain authoritative. Only the final roll call takes the camera.
 
 signal staging(active: bool)
+signal roll_call_started()
 
 enum Order { OVERLOOK = 50, VOICES, GATE, SUNRISE }
 
@@ -74,6 +75,7 @@ func _begin(next: int) -> void:
 		return
 	staging.emit(true)
 	orders.play_order(step, player)
+	roll_call_started.emit()
 	_road.roll_call(orders)
 
 

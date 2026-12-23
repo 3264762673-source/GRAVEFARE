@@ -1,5 +1,14 @@
-[gd_scene load_steps=24 format=3]
+[gd_scene load_steps=33 format=3]
 
+[ext_resource type="Script" path="res://audio/greyline_music/campaign_score.gd" id="score_script"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/menu.ogg" id="score_menu"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/foundry.ogg" id="score_foundry"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/yard.ogg" id="score_yard"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/dispatch.ogg" id="score_dispatch"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/bridge.ogg" id="score_bridge"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/clear.ogg" id="score_clear"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/death.ogg" id="score_death"]
+[ext_resource type="AudioStream" path="res://audio/greyline_music/home.ogg" id="score_home"]
 [ext_resource type="Script" path="res://game/game_root.gd" id="1_root"]
 [ext_resource type="PackedScene" path="res://game/player/Player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://game/enemies/attack_tokens.gd" id="3_tokens"]
@@ -53,6 +62,18 @@ process_mode = 1
 [node name="StrikeRack" parent="." instance=ExtResource("21_rack")]
 
 [node name="FieldEdge" parent="." instance=ExtResource("22_edge")]
+
+[node name="CampaignScore" type="AudioStreamPlayer" parent="."]
+process_mode = 3
+volume_db = -10.0
+bus = &"Music"
+playback_type = 1
+script = ExtResource("score_script")
+menu = ExtResource("score_menu")
+chapters = Array[AudioStream]([ExtResource("score_foundry"), ExtResource("score_yard"), ExtResource("score_dispatch"), ExtResource("score_bridge")])
+clear = ExtResource("score_clear")
+death = ExtResource("score_death")
+home = ExtResource("score_home")
 
 [node name="AudioDirector" parent="." instance=ExtResource("7_audio")]
 process_mode = 1
