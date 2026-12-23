@@ -29,7 +29,7 @@ def read_args(description: str) -> argparse.Namespace:
     parser.add_argument("--manual", type=Path, required=True, help="Read-only cg-1223 manual root")
     parser.add_argument("--audio-cli", type=Path, required=True)
     parser.add_argument("--print", dest="write", action="store_true",
-                        help="Write the versioned audio package. Default is read-only verification.")
+                        help="Write new WAVs and update reports. Default is read-only verification.")
     return parser.parse_args()
 
 
@@ -105,7 +105,7 @@ class Package:
 
     def put(self, name: str, data: bytes) -> None:
         path = self.root / name
-        if self.args.write:
+        if self.args.write and (not path.is_file() or path.read_bytes() != data):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(data)
         require(path.read_bytes() == data, f"Stale print {name}")
@@ -126,7 +126,7 @@ class Package:
         path = self.root / name
         require(samples.shape == (self.length, 2) and samples.dtype == np.int32
                 and np.max(np.abs(samples)) < SCALE, f"Invalid print {name}")
-        if self.args.write:
+        if self.args.write and not path.is_file():
             path.parent.mkdir(parents=True, exist_ok=True)
             raw = samples.astype("<i4", copy=False).view(np.uint8).reshape(-1, 4)[:, :3]
             with wave.open(str(path), "wb") as writer:
