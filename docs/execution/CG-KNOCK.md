@@ -34,4 +34,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-KN
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-KNOCK/docs/execution/CG-KNOCK/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-KNOCK/result.md). Integrated fb21729c in 19f21746 on 2026-12-23. The rendered 1,467-check pass includes 1,399 joint measurements. Reviewed key POV, side and front draws and the two event instants. All 76 apparent legacy binary changes were byte-identical to Git. Only generated UIDs and two import settings matching the main working copy remained. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-KNOCK and the merged topic branch cg1223-knock. No creator checkout, other worktree or media history was cleaned.

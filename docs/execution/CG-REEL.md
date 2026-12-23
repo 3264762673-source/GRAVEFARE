@@ -26,4 +26,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-RE
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-REEL/docs/execution/CG-REEL/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-REEL/result.md). Integrated feae5158 in bb08f697 on 2026-12-23. Checked the four added paths and trial outputs. Verified 56 raw legacy media blobs and two engine regenerations, matching the original checkout. The 46 remaining UID files came solely from the isolated import. Kept these out of the authoring tree. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-REEL and the merged topic branch cg1223-reel. No creator checkout, other worktree or media history was cleaned.

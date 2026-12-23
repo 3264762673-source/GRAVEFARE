@@ -30,4 +30,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-SO
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-SOUND/docs/execution/CG-SOUND/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-SOUND/result.md). Integrated a1277162 in 68ed63ef on 2026-12-23. The 35 apparent legacy changes matched their raw Git blobs. All session files were clear. Reviewed the 48 kHz audio manifest and the waveform, then monitored A/B and a mono fold via the tool chain. Dedicated speaker and headphone acceptance are outstanding. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-SOUND and the merged topic branch cg1223-sound. No creator checkout, other worktree or media history was cleaned.
