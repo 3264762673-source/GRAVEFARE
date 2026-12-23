@@ -24,6 +24,19 @@ The supplied B07 clock is not a timer to fire the change. The original _ring_bel
 
 Observe real game trigger, frame before/after, approach from both directions, absence before B07, overlap, checkpoint restore, restart, departure trail lifetime and cleanup. Include controlled renders of ordinary and reduced flash, close-up and actual camera evidence, genuine measurements and an explicit result marker. Leave the original pilot unmodified for the combined shoot. If the selected materials need official technical gates, use them. One draft + two fixes maximum per representative under the effects policy. Lead reviews integrated release before shooting continuous movie and card.
 
+## Change recorded 23 December
+
+The creator has now authorized one existing project bell sound after relay completion, synchronized to actual clapper contact. Use [the recorded decision](CG-1223/v001/direction.md). This supersedes the earlier prohibition on sound in this card only. CG-BEACON is the sole owner. Same paths plus an optional tests/seven/cg_bell_contact.gd and uid. World, inherited bell script, game clock and other audio stay unchanged. The actor workflow does not apply to the rigid pivot. Measure the actual bell cavity and a clapper radius. Deliver one strike with delayed rebound, sound and visible contact at the same instant. Show actual audibility at the correct moment without masking the rear communication. No repeated toll on restore or bounce.
+
+- game-audio-production 0.22.4 · local-default · b0d309288f45461e904c51234cbba3b2 · query audio · GATEWAY_NO_MATCH · persisted true
+  - Contract /Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-asset-production/0.22.4/references/skill-contracts/game-audio-production.md
+  - Full entry /Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-asset-production/0.22.4/skills/game-audio-production/SKILL.md
+  - Root /Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-asset-production/0.22.4/skills/game-audio-production · entry-and-references-regular-files SHA-256 1df13fb56edaba451c3dbae4acd326be3ea433283b2b0ccd99c5bc6acb106844
+- game-animation-production 1.9.1 · local-default · f40203027c8d45c7bbb47665b48c81b3 · query 3d, animation, 骨骼 · GATEWAY_NO_MATCH · persisted true
+  - Contract /Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-asset-production/0.22.4/references/skill-contracts/game-animation-production.md
+  - Full entry /Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-asset-production/0.22.4/skills/game-animation-production/SKILL.md
+  - Root /Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-asset-production/0.22.4/skills/game-animation-production · entry-and-references-regular-files SHA-256 a24613a9dafacdc3431a740840e884054a5ac466f2604cc0308666ef6c31c447
+
 ## Checks and limits
 
 Before authoring or running tests read /Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-development/0.55.9/references/skill-contracts/game-validation.md, use selected game-validation via /Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-development/0.55.9/scripts/skill_recall.py --project /Users/kl/Documents/类似doom --skill game-validation and read actual entry. Before any engine import run bash tools/install_webrtc_native.sh in your worktree. Absolute tgrep path to your worktree. Use Studio engine-cli, gl_compatibility, no Studio preview in worktree. Heavy renders exclusive, inform lead before using GPU. Runtime, scene or effects must show real use. Before returning assets read /Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-development/0.55.9/skills/game-3d-development/references/asset-task-contract.md §3. Use explicit types and English source comments.
