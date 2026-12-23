@@ -3,12 +3,9 @@
 [ext_resource type="PackedScene" path="res://game/induction/FilmTrack.tscn" id="film"]
 [ext_resource type="PackedScene" path="res://game/induction/quality/SurfaceProof.tscn" id="19_proof"]
 [ext_resource type="PackedScene" path="res://game/seven/director/RailDrama.tscn" id="seven_stage"]
-[ext_resource type="PackedScene" path="res://game/seven/lesson/Calibration.tscn" id="echo"]
 
 [node name="Orders" instance=ExtResource("film")]
 
 [node name="SurfaceProof" parent="Camera" instance=ExtResource("19_proof")]
 
 [node name="RailDrama" parent="." instance=ExtResource("seven_stage")]
-
-[node name="Calibration" parent="HudLayer" instance=ExtResource("echo")]

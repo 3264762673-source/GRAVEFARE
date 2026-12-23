@@ -10,6 +10,8 @@
 [ext_resource type="Font" path="res://game/greyline/dials/Engraved.tres" id="press_hint"]
 [ext_resource type="Script" path="res://game/induction/guidance.gd" id="9_guide"]
 [ext_resource type="PackedScene" path="res://game/induction/optic/FieldOptic.tscn" id="11_optic"]
+[ext_resource type="Script" path="res://game/seven/lesson/use_focus.gd" id="use_focus"]
+[ext_resource type="PackedScene" path="res://game/seven/lesson/Calibration.tscn" id="echo"]
 
 [sub_resource type="StyleBoxEmpty" id="GuideBar"]
 content_margin_left = 80.0
@@ -57,6 +59,16 @@ mouse_filter = 2
 script = ExtResource("map")
 
 [node name="SectionView" parent="HudLayer/Minimap" instance=ExtResource("survey")]
+
+[node name="Calibration" parent="HudLayer" instance=ExtResource("echo")]
+
+[node name="UseFocus" type="Control" parent="HudLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("use_focus")
 
 [node name="Guidance" type="Control" parent="HudLayer"]
 visible = false

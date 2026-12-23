@@ -182,7 +182,14 @@ REQUIRED += (
     "game/seven/harness/HandAct.tscn",
     "game/seven/harness/HandRig.tscn",
     "game/seven/helm/Head.tscn",
+    "game/seven/lesson/Calibration.tscn",
+    "game/seven/lesson/EchoPanel.tscn",
+    "game/seven/lesson/calibration.gd",
+    "game/seven/lesson/echo_copy.gd",
+    "game/seven/lesson/echo_panel.gd",
+    "game/seven/lesson/field_calls.gd",
     "game/seven/lesson/relay.gd",
+    "game/seven/lesson/use_focus.gd",
     "game/seven/performance/role_score.gd",
     "game/seven/quay/Quay.tscn",
     "game/seven/quest/QuestLog.tscn",
@@ -250,6 +257,13 @@ REQUIRED += (
 
 # Keep names explicit so deleting an asset cannot silently shrink the inventory.
 # The order follows the twelve radio sequences in through/mail_run.gd.
+ECHO_CALLS = (
+    "move", "aim", "swap", "vitals", "ready", "fire", "blade", "armor", "reload",
+    "lever", "scope", "dash", "valve", "valve_back", "heat", "escort", "catch_up",
+    "points", "archive", "extract", "guard", "socket", "board", "rejoin",
+)
+REQUIRED += tuple(f"audio/echo/en/{key}.wav" for key in ECHO_CALLS)
+
 MAIL_CALLS = (
     "hitch", "mail", "crayon", "points", "locked", "steady", "address", "below",
     "river", "weight", "clerk", "brass", "lastday", "drawer", "glint", "code",

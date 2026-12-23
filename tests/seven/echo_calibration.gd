@@ -63,16 +63,20 @@ func _run() -> void:
 			"all five cues observed in order")
 	game.open_main_menu()
 	await u.frames(3)
+	if AudioServer.get_driver_name() == "Dummy":
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("ECHO_CALIBRATION_RESULT")
 
 
 func _voice_path(id: StringName) -> String:
-	return "res://audio/echo/%s/%s.wav" % [u.data.language, id]
+	var local := "res://audio/echo/%s/%s.wav" % [u.data.language, id]
+	return local if ResourceLoader.exists(local) else "res://audio/echo/en/%s.wav" % id
 
 
 func _fixture_voices() -> void:
 	for id: StringName in [&"move", &"aim", &"swap", &"vitals", &"ready"]:
-		var path: String = _voice_path(id)
+		var path := "res://audio/echo/%s/%s.wav" % [u.data.language, id]
 		if ResourceLoader.exists(path) or FileAccess.file_exists(path):
 			continue
 		var sample := AudioStreamWAV.new()
@@ -112,6 +116,10 @@ func _chapter(natural: bool = false) -> bool:
 	else:
 		_key(KEY_T, true)
 		_key(KEY_T, false)
+	# A cold render can batch eight physics steps before Orders gets a
+	# single idle update. Observe the handoff on the HUD's own clock.
+	await process_frame
+	await process_frame
 	await u.frames(8)
 	if not is_instance_valid(film) or not film.is_inside_tree():
 		u.check(false, "opening removed during handoff")
@@ -152,9 +160,20 @@ func _record(id: StringName) -> void:
 	u.check(not paused and not player.locked and game.gameplay_hud_visible(), "live " + id)
 	u.data.cues.append(String(_lesson.cue))
 	var path: String = _voice_path(id)
-	if ResourceLoader.exists(path):
-		u.check(_voice.playing and _voice.stream.resource_path == path and _voice.bus == &"Voice",
-				"localized voice " + id)
+	u.check(_voice.playing and _voice.stream.resource_path == path and _voice.bus == &"Voice",
+			"localized voice " + id)
+	if id == &"move" and u.data.language == "zh" and path.ends_with("/en/move.wav"):
+		var copy: Script = load("res://localization/game_text.gd")
+		var before := _voice.get_stream_playback()
+		var caption: String = _lesson._line
+		copy.select("en")
+		await u.frames(2)
+		u.check(_lesson._line != caption and _voice.get_stream_playback() == before,
+				"switching to English keeps the fallback take in progress")
+		copy.select("zh")
+		await u.frames(2)
+		u.check(_lesson._line == caption and _voice.get_stream_playback() == before,
+				"restoring Chinese captions does not replay the voice")
 	await u.screenshot(String(id))
 	if DisplayServer.get_name() != "headless":
 		_check_plate(panel, id)
@@ -233,13 +252,15 @@ func _pause_and_resume() -> void:
 	else:
 		_key(KEY_ESCAPE, true)
 		_key(KEY_ESCAPE, false)
-	await u.frames(6)
+	await process_frame
+	await process_frame
 	u.check(paused and not _lesson.is_visible_in_tree(), "pause hides assistant")
 	u.check(not _voice.playing or _voice.stream_paused, "pause silences assistant")
 	if speaking != null:
 		u.check(_voice.stream_paused and _voice.stream == speaking, "hold current line")
 	game.resume()
-	await u.frames(6)
+	await process_frame
+	await process_frame
 	u.check(not paused and _lesson.cue == &"move" and _lesson.is_visible_in_tree(), "resume cue")
 	if speaking != null:
 		u.check(_voice.playing and not _voice.stream_paused and _voice.stream == speaking,

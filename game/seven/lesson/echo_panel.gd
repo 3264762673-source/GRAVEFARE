@@ -29,6 +29,8 @@ var _hint: Rect2
 var _highlight: Rect2
 var _key_width: float
 var _instruction: String
+var _prompt: Control
+var _prompt_box: Rect2
 
 
 func _ready() -> void:
@@ -38,21 +40,30 @@ func _ready() -> void:
 
 
 func present(id: StringName, line: String, instruction: String, step: int, age: float,
-		target: Vector2, touch: Control, vitals: Control, speaking: bool) -> void:
+		target: Vector2, touch: Control, vitals: Control, speaking: bool,
+		action: StringName = &"") -> void:
 	var mobile := is_instance_valid(touch) and touch.is_visible_in_tree()
 	var insets: Vector4 = touch.safe_insets() if is_instance_valid(touch) else Vector4.ZERO
 	var changed := id != _cue or step != _step or speaking != _speaking
 	var tick := int(age * FACE_RATE) != int(_age * FACE_RATE)
 	var hint := Rect2()
-	if id == &"move" and instruction.is_empty() and is_instance_valid(_guide) and _guide.is_visible_in_tree():
+	if step > 0 and id == &"move" and instruction.is_empty() and is_instance_valid(_guide) and _guide.is_visible_in_tree():
 		hint = _guide.get_global_rect()
-	var relayout := hint != _hint or id != _cue or _line.text != line or _instruction != instruction \
+	var prompt := Rect2()
+	if step == 0 and is_instance_valid(touch):
+		if not is_instance_valid(_prompt):
+			_prompt = touch.get_node_or_null(^"../Hud/PromptLabel")
+		if is_instance_valid(_prompt) and _prompt.is_visible_in_tree():
+			prompt = _prompt.get_global_rect()
+	var relayout := hint != _hint or prompt != _prompt_box or id != _cue or step != _step \
+			or _line.text != line or _instruction != instruction \
 			or _view != size or insets != _insets or mobile != _mobile
 	_age = age
 	_step = step
 	_cue = id
 	_speaking = speaking
 	if relayout:
+		_prompt_box = prompt
 		_hint = hint
 		_view = size
 		_insets = insets
@@ -66,7 +77,10 @@ func present(id: StringName, line: String, instruction: String, step: int, age: 
 	if tick or changed or relayout:
 		_plate.queue_redraw()
 	var mark := Rect2()
-	if id == &"vitals" and is_instance_valid(vitals) and vitals.is_visible_in_tree():
+	if step == 0:
+		if mobile and clear and action != &"":
+			mark = _live_button(touch, action)
+	elif id == &"vitals" and is_instance_valid(vitals) and vitals.is_visible_in_tree():
 		mark = vitals.get_global_rect()
 	elif mobile and id == &"move" and not held:
 		var r: float = touch.stick_radius * 0.66
@@ -77,10 +91,29 @@ func present(id: StringName, line: String, instruction: String, step: int, age: 
 		if button != null and button.is_visible_in_tree() and button.visual_state() == &"normal":
 			mark = button.get_global_rect()
 	if relayout or mark != _highlight or changed or (tick and mark.has_area()) \
-			or (id == &"aim" and (tick or _target != target)):
+			or (step > 0 and id == &"aim" and (tick or _target != target)):
 		_highlight = mark
 		_target = target
 		queue_redraw()
+
+
+# Highlight the current dial, including custom layouts. A held action, spent
+# cooldown or special presentation such as Execute owns its own rim feedback.
+func _live_button(touch: Control, action: StringName) -> Rect2:
+	var button: Button = touch.button(action)
+	if button == null or not button.is_visible_in_tree() or button.visual_state() != &"normal":
+		return Rect2()
+	var status: StringName = button._field_status
+	if status not in [&"", &"low", &"focused"] or (status == &"" and button._field_pulse > 0.0):
+		return Rect2()
+	var box := button.get_global_rect()
+	if not box.has_area() or box.intersects(_plate.get_rect()):
+		return Rect2()
+	# Drag-to-look and utility rim taps can cross a button without pressing it.
+	for finger: int in touch._contacts:
+		if box.grow(24.0).has_point(touch._contacts[finger]):
+			return Rect2()
+	return box
 
 
 func _fit(touch: Control, line: String, instruction: String) -> void:
@@ -88,6 +121,11 @@ func _fit(touch: Control, line: String, instruction: String) -> void:
 	# On phones the existing guidance strip still names the sprint gesture.
 	if _hint.has_area():
 		bottom = minf(bottom - 45.0, _hint.position.y - 6.0)
+	# Interaction prompts occupy the lane directly beneath the reticle. The
+	# upper lane clears both the heading and the crosshair during these calls.
+	var above := _prompt_box.has_area() and _prompt_box.end.y + 8.0 > bottom - _base_size.y - 18.0
+	if above:
+		bottom = size.y * 0.5 - 78.0
 	var left := _insets.x + 24.0
 	var right := size.x - _insets.z - 24.0
 	if _mobile:
@@ -102,7 +140,7 @@ func _fit(touch: Control, line: String, instruction: String) -> void:
 					left = maxf(left, box.end.x)
 				else:
 					right = minf(right, box.position.x)
-	var width := clampf(right - left, 550.0, _base_size.x)
+	var width := clampf(right - left, 380.0 if above else 550.0, _base_size.x)
 	var start := clampf((size.x - width) * 0.5, left, maxf(left, right - width))
 	var room := width - _copy.offset_left + _copy.offset_right
 	_line.text = line
@@ -113,7 +151,7 @@ func _fit(touch: Control, line: String, instruction: String) -> void:
 	var font := _key.label_settings.font
 	# The two vitals phrases are informational. Split at the editorial break
 	# before the legend becomes too small to read on a narrow display.
-	var split := _cue == &"vitals" and instruction.contains(" · ") \
+	var split := _step > 0 and _cue == &"vitals" and instruction.contains(" · ") \
 			and font.get_string_size(instruction, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x > room
 	_key.text = instruction.replace(" · ", "\n") if split else instruction
 	while true:
@@ -150,22 +188,47 @@ func _draw_receiver() -> void:
 	var face := Vector2(DIVIDER * 0.5, _plate.size.y * 0.5 - 18)
 	_lens(face)
 	Ink.caption(_plate, Ink.BODY, "ECHO", face + Vector2(0, 32), 19, Ink.LIGHT, 3)
+	if _step == 0:
+		_link_status(face + Vector2(0, 52))
+	else:
+		_calibration_ticks(face)
+	if _key.visible and (_step == 0 or _cue != &"vitals"):
+		_key_brackets()
+
+
+func _link_status(at: Vector2) -> void:
+	# An idle carrier stays flat. Only live voice opens the receive indicator.
+	_plate.draw_line(at - Vector2(27, 0), at + Vector2(27, 0), Color(Ink.ICE, 0.44), 1.6)
+	if not _speaking:
+		_plate.draw_circle(at, 3.0, Ink.ICE, true, -1, true)
+		return
+	for i: int in 7:
+		var x := float(i - 3)
+		var amplitude := 1.6 + (1.0 - absf(x) * 0.23) * (3.0 + 2.7 * sin(12.0 * _age + x * 1.8))
+		var center := at + Vector2(6 * x, 0)
+		var rise := Vector2(0, amplitude)
+		_plate.draw_line(center - rise, center + rise, Ink.ICE, 3.0, true)
+
+
+func _calibration_ticks(face: Vector2) -> void:
 	# Five discrete slanted cells follow the bevels of the visor frame.
 	for i: int in 5:
 		var color := Ink.LIGHT if i == _step - 1 else Ink.ICE
 		var tint := color if i < _step else Color(Ink.ICE, 0.26)
 		var foot := face + Vector2(12 * (i - 2) - 1.5, 57)
 		_plate.draw_line(foot, foot + Vector2(3, -9), tint, 7.0, true)
-	if _key.visible and _cue != &"vitals":
-		var center := _copy.position + _key.position + Vector2(0, _key.size.y * 0.5)
-		for i: int in 2:
-			var direction := 1.0 if i == 0 else -1.0
-			var start := center + Vector2(-10.0 if i == 0 else _key_width + 10.0, 0)
-			var tab := Vector2(5 * direction, 0)
-			var rise := Vector2(0, 11)
-			var marks := PackedVector2Array([start - rise + tab, start - rise,
-					start + rise, start + rise + tab])
-			_plate.draw_polyline(marks, Ink.ICE, 2.2, true)
+
+
+func _key_brackets() -> void:
+	var center := _copy.position + _key.position + Vector2(0, _key.size.y * 0.5)
+	for i: int in 2:
+		var direction := 1.0 if i == 0 else -1.0
+		var start := center + Vector2(-10.0 if i == 0 else _key_width + 10.0, 0)
+		var tab := Vector2(5 * direction, 0)
+		var rise := Vector2(0, 11)
+		var marks := PackedVector2Array([start - rise + tab, start - rise,
+				start + rise, start + rise + tab])
+		_plate.draw_polyline(marks, Ink.ICE, 2.2, true)
 
 
 func _lens(at: Vector2) -> void:
@@ -190,10 +253,10 @@ func _lens(at: Vector2) -> void:
 func _draw() -> void:
 	if _hint.has_area():
 		Ink.glass_plate(self, _hint.grow_individual(24, 1, 24, 1))
-	if _cue == &"aim":
+	if _step > 0 and _cue == &"aim":
 		_sight()
 	elif _highlight.has_area():
-		if _cue == &"vitals":
+		if _step > 0 and _cue == &"vitals":
 			_brackets()
 		else:
 			var center := _highlight.get_center()
@@ -202,7 +265,16 @@ func _draw() -> void:
 			_segments(center, radius, 0.48, Ink.ICE.lerp(Ink.LIGHT, wave * 0.55))
 			for side: int in [-1, 1]:
 				var axis := Vector2.RIGHT * side
-				_arrow(center + axis * (radius + 3 + 3 * wave), -axis)
+				var tip := center + axis * (radius + 3 + 3 * wave)
+				if _step == 0:
+					# Omit the outboard chevron on controls against a screen edge
+					# or the plate. Keep the segmented rim on the live dial.
+					var heel := center + axis * (_highlight.size.x * 0.5 + 27.0)
+					if heel.x < _insets.x or heel.x > size.x - _insets.z:
+						continue
+					if _plate.get_rect().grow(12.0).has_point(heel):
+						continue
+				_arrow(tip, -axis)
 
 
 func _segments(center: Vector2, radius: float, span: float, tint: Color) -> void:

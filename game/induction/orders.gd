@@ -8,18 +8,19 @@ signal rotation_pause(on: bool)
 signal opening_ready()
 signal dialogue_hold_changed()
 
+const EchoCopy = preload("res://game/seven/lesson/echo_copy.gd")
 const Story = preload("res://game/induction/last_train_story.gd")
 const Front = preload("res://game/induction/front_line.gd")
 const LINES := [
 	["Fall in", "The belfry is silent. Take the passage on the left.", "Push fully to run · Drag to look", "WASD to move, Shift to sprint"],
-	["First contact", "Movement in the gallery. Fire when the reticle turns red.", "Hold Fire and drag to aim", "Hold LMB to fire, move the mouse to track"],
-	["Break through", "Melee kills restore armour. Get close to finish a staggered foe.", "Tap Melee up close to strike or finish", "F · Melee or finish a staggered enemy"],
-	["Regroup", "An empty magazine reloads automatically. Top up early if needed.", "Auto reload on empty. Tap Reload to top up", "Auto reload on empty. R to top up"],
-	["The winch", "Gallery clear. Pull the lit lever on the balcony.", "Approach and tap Use", "Face the lever and press E"],
+	["First contact", "Movement in the gallery. Fire when the reticle turns red.", "Hold Fire and drag to aim", "Hold {key} to fire, move the mouse to track"],
+	["Break through", "Melee kills restore armour. Get close to finish a staggered foe.", "Tap Melee up close to strike or finish", "{key} · Melee or finish a staggered enemy"],
+	["Regroup", "An empty magazine reloads automatically. Top up early if needed.", "Auto reload on empty. Tap Reload to top up", "Auto reload on empty. {key} to top up"],
+	["The winch", "Gallery clear. Pull the lit lever on the balcony.", "Approach and tap Use", "Face the lever and press {key}"],
 	["Raise the span", "They heard the winch. Keep your way back clear.", "Strafe and tap Dash to evade", "Strafe and press Space to dash"],
-	["Cross over", "Check the far shore. Use the Far Beacon scope.", "Tap Sniper, then hold Aim", "5 to select Far Beacon, hold RMB to scope"],
-	["Reconnect", "Bridge secure. Start the relay beneath the bell.", "Face the relay and tap Use", "Press E at the relay"],
-	["Stand fast", "Stay near the relay. A brute is coming over the bridge.", "Dash sideways at the warning", "Strafe and press Space at the warning"],
+	["Cross over", "Check the far shore. Use the Far Beacon scope.", "Tap Sniper, then hold Aim", "{key} to select Far Beacon, hold {aim} to scope"],
+	["Reconnect", "Bridge secure. Start the relay beneath the bell.", "Face the relay and tap Use", "Press {key} at the relay"],
+	["Stand fast", "Stay near the relay. A brute is coming over the bridge.", "Dash sideways at the warning", "Strafe and press {key} at the warning"],
 	["Signal sent", "Signal sent. Listen for footsteps on the south bank.", "Turn back toward the bridge", "Turn back toward the bridge"],
 	["Last stand", "Keep the bloaters at bay. Clear the south bank.", "Keep your distance. Fire at the sacs", "Keep your distance. Fire at the sacs"],
 	["Withdraw", "Rear gate unlocked. Cross the belfry to evacuate.", "Follow the marker to the gate", "Follow the marker to the gate"],
@@ -91,7 +92,8 @@ var _last_action: StringName
 var _touch_hint: bool = false
 var _scoped_once: bool = false
 var _close_range := false
-var _lesson_melee_key: String = ""
+var _lesson_key := ""
+var _scope_key := ""
 var _confirmed: Array[StringName] = []
 var _result: StringName
 var _result_left: float = 0.0
@@ -340,6 +342,8 @@ func acknowledge(result: StringName) -> void:
 	if result in _confirmed or not CONFIRMATIONS.has(result):
 		return
 	_confirmed.append(result)
+	if _calibration != null:
+		_calibration.observe_result(result)
 	_result = result
 	_result_left = 1.15
 	_update_guide(true)
@@ -475,6 +479,8 @@ func _process(delta: float) -> void:
 					_update_guide(true)
 			else:
 				_update_guide()
+		if _calibration != null and index > 0:
+			_calibration.field_tick(delta, self, show_hint)
 		return
 	elapsed += minf(delta / maxf(Engine.time_scale, 0.001), 0.075)
 	var progress: float = clampf(elapsed / _duration, 0.0, 1.0)
@@ -673,10 +679,13 @@ func _update_guide(force: bool = false) -> void:
 		current = &"move"
 	if current in [&"reload", &"fire"]:
 		current = _gallery_action(current)
-	if current == &"melee" and not _touch_hint:
-		var binding: String = _game.hud.melee_key()
-		force = force or binding != _lesson_melee_key
-		_lesson_melee_key = binding
+	if not _touch_hint and current in [&"fire", &"melee", &"reload", &"interact", &"dodge", &"aim", &"swap"]:
+		var scope_lesson := index == 6 and current in [&"swap", &"aim"]
+		var binding := EchoCopy.binding(&"weapon_5" if scope_lesson else current)
+		var scope := EchoCopy.binding(&"aim") if scope_lesson else ""
+		force = force or binding != _lesson_key or scope != _scope_key
+		_lesson_key = binding
+		_scope_key = scope
 	if current == _last_action and not force:
 		return
 	_last_action = current
@@ -711,10 +720,10 @@ func _update_guide(force: bool = false) -> void:
 		var line: int = 2 if current == &"melee" else index
 		var row: Array = LINES[line]
 		var prefix: String = "field.%d." % line
-		%Hint.text = GameText.text(prefix + "touch", row[2], {}) if _touch_hint else GameText.text(prefix + "desk", row[3], {})
-		if current == &"melee" and not _touch_hint:
-			# Both translations use a standalone F, including the second key in Chinese.
-			%Hint.text = (" " + %Hint.text + " ").replace(" F ", " " + _lesson_melee_key + " ").strip_edges()
+		if _touch_hint:
+			%Hint.text = GameText.text(prefix + "touch", row[2], {})
+		else:
+			%Hint.text = GameText.text(prefix + "desk", row[3], {"key": _lesson_key, "aim": _scope_key})
 	_fit_guide()
 
 
@@ -763,6 +772,7 @@ func _finish() -> void:
 func _end_calibration() -> void:
 	if _calibration != null:
 		_calibration.cancel()
+		_calibration.stop_field()
 
 
 func _restore_effects() -> void:

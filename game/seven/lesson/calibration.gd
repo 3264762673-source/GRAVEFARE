@@ -1,6 +1,12 @@
 extends Control
-## A passive check on the first live walk. Orders owns the clock, camera handoff
-## and radio priority. This display only observes the player and weapon system.
+## Passive calibration and field calls. Orders owns the clock, camera handoff
+## and radio priority. The receiver never drives input or mission progress.
+
+const Calls = preload("res://game/seven/lesson/field_calls.gd")
+var _calls := Calls.new()
+var field_cue: StringName
+var _field_action: StringName
+var _field_hint: String
 
 const CUES: Array[StringName] = [&"move", &"aim", &"swap", &"vitals", &"ready"]
 const MIN_SECONDS: Array[float] = [0.75, 1.3, 1.3, 5.0, 3.0]
@@ -27,6 +33,7 @@ var _line: String
 var _instruction: String
 var _needs_voice := false
 
+@onready var _mission: Node = $"../../../Mission"
 @onready var _panel: Control = $Panel
 @onready var _voice: AudioStreamPlayer = $Voice
 @onready var _focus: Node = $"../../MissionFocus"
@@ -46,6 +53,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	cancel()
+	stop_field()
 	GameText.language_changed.disconnect(_language_changed)
 
 
@@ -72,9 +80,7 @@ func cancel() -> void:
 		return
 	hide()
 	cue = &""
-	_voice.stop()
-	_voice.stream_paused = false
-	_voice.stream = null
+	_stop_voice()
 	_player = null
 	_game = null
 
@@ -97,21 +103,27 @@ func movement_instruction() -> String:
 
 
 func _language_changed() -> void:
-	if cue == &"":
+	var id := cue if cue != &"" else field_cue
+	if id == &"":
+		return
+	_line = _copy.line(id)
+	if cue != &"":
+		_instruction = _copy.instruction(cue, _mobile)
+	# Switching subtitle languages can keep the same English performance.
+	# Do not rewind a held or already finished line in that case.
+	var path := "res://audio/echo/%s/%s.wav" % [GameText.language(), id]
+	if not ResourceLoader.exists(path):
+		path = "res://audio/echo/en/%s.wav" % id
+	if _voice.stream != null and _voice.stream.resource_path == path:
 		return
 	_voice.stop()
-	_needs_voice = true
-	_line = _copy.line(cue)
-	_instruction = _copy.instruction(cue, _mobile)
+	_voice.stream = load(path) as AudioStream if ResourceLoader.exists(path) else null
+	_needs_voice = _voice.stream != null
 
 
 func _speak() -> void:
 	_needs_voice = false
-	var path := "res://audio/echo/%s/%s.wav" % [GameText.language(), cue]
-	if ResourceLoader.exists(path):
-		_voice.stream = load(path) as AudioStream
-		if _voice.stream != null:
-			_voice.play()
+	_voice.play()
 
 
 func _start(step: int) -> void:
@@ -193,3 +205,77 @@ func tick(delta: float, live: bool, mobile: bool) -> void:
 	var instruction := "" if mobile and cue == &"move" else _instruction
 	_panel.present(cue, _line, instruction, _step + 1, _age, target, _game.touch,
 			_game.v2_hud._vitals_zone, _voice.playing)
+
+
+func _stop_voice() -> void:
+	_needs_voice = false
+	_voice.stop()
+	_voice.stream_paused = false
+	_voice.stream = null
+
+
+func observe_result(result: StringName) -> void:
+	_calls.observe_result(result)
+
+
+func stop_field() -> void:
+	_calls.interrupt()
+	_close_field()
+
+
+func _close_field() -> void:
+	if field_cue == &"":
+		return
+	field_cue = &""
+	hide()
+	_stop_voice()
+
+
+# Run after Orders has resolved the existing lesson for this frame. The
+# receiver borrows the action strip's slot only while a take is on screen.
+func field_tick(delta: float, orders: Node, live: bool) -> void:
+	var actor: FpsPlayer = orders._player
+	var game: Node = orders._game
+	if not actor.alive or not orders.transmission.current_key().is_empty() or actor.locked:
+		stop_field()
+		return
+	if not live or _focus.guiding() or game.desktop_input.blocked or game.touch._blocked() or not actor.camera.current:
+		suspend()
+		return
+	if game.hud._field_confirmable != 0:
+		stop_field()
+		return
+	var dt := minf(delta / maxf(Engine.time_scale, 0.001), 0.075)
+	var next := _calls.choose(orders, _mission, field_cue, dt)
+	if next != field_cue:
+		_close_field()
+		if next != &"":
+			field_cue = next
+			_age = 0.0
+			_language_changed()
+	if field_cue == &"":
+		return
+	_voice.stream_paused = false
+	_age += dt
+	if _age >= (2.25 if field_cue in Calls.SHORT else 4.0) and not _voice.playing and not _needs_voice:
+		_close_field()
+		return
+	var guide: Control = orders._guide
+	var action: StringName = guide.action if guide.visible and field_cue != &"armor" else &""
+	if action == &"move":
+		action = &""
+	# Desktop already prints the live key beneath the reticle at arm’s length.
+	if not orders._touch_hint and action in [&"melee", &"interact"] and game.hud.prompt_label.visible:
+		action = &""
+	var hint: String = orders.get_node(^"%Hint").text if action != &"" else ""
+	if not visible or _needs_voice or _field_action != action or _mobile != orders._touch_hint or _field_hint != hint:
+		_mobile = orders._touch_hint
+		_field_hint = hint
+		_field_action = action
+		_instruction = hint if _mobile or action == &"melee" else _copy.field_key(action)
+	if _needs_voice:
+		_speak()
+	guide.hide()
+	show()
+	_panel.present(field_cue, _line, _instruction, 0, _age, Vector2.ZERO, game.touch,
+			game.v2_hud._vitals_zone, _voice.playing, action)

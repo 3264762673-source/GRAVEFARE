@@ -14,6 +14,7 @@ const UiKit = preload("res://ui/ui_kit.gd")
 const Ink = preload("res://game/hud/visor/visor_ink.gd")
 const Waypoint = preload("res://game/hud/visor/waypoint.gd")
 const FieldBearing = preload("res://game/induction/field_bearing.gd")
+const EchoCopy = preload("res://game/seven/lesson/echo_copy.gd")
 const RouteTag = preload("res://game/greyline/wayfinding/route_tag.gd")
 
 ## Seconds a damage direction arc stays visible.
@@ -403,6 +404,7 @@ var field_mode: bool = false:
 			damage_layer.queue_redraw()
 		_field_ticket.reset()
 		_field_confirmable = 0
+		field_offer = null
 		field_mode = enabled
 		if is_node_ready():
 			_apply_v2_hidden()
@@ -421,6 +423,7 @@ var _field_execute_seen: bool = false
 var _melee_taught := false
 var _melee_hint_until := 0
 var _field_confirmable: int = 0
+var field_offer: Node
 var _field_execute_folded: bool = false
 var _classic_prompt: Rect2
 var _reload_accent: Color
@@ -1268,16 +1271,11 @@ func _observe_melee(info: HitInfo) -> void:
 
 
 func melee_key() -> String:
-	for event in InputMap.action_get_events(&"melee"):
-		if event is InputEventKey:
-			var key: Key = event.keycode if event.keycode else event.physical_keycode
-			return OS.get_keycode_string(key)
-		if event is InputEventMouseButton:
-			return event.as_text()
-	return ""
+	return EchoCopy.binding(&"melee")
 
 
 func _update_prompt() -> void:
+	field_offer = null
 	_field_confirmable = 0
 	var text := ""
 	var execute: bool = false
@@ -1297,11 +1295,16 @@ func _update_prompt() -> void:
 			if target != null and not _interaction_taught(target):
 				var label: String = target.call(&"interact_prompt")
 				if not label.is_empty():
-					text = label if field_mode and _touch_mode else GameText.text("prompt.interact", "[E] {action}", {"action": label})
+					if field_mode:
+						field_offer = target
+						text = label if _touch_mode else EchoCopy.use_prompt(label)
+					else:
+						text = GameText.text("prompt.interact", "[E] {action}", {"action": label})
 	var teach := false
 	if field_mode and player.alive and not player.locked:
 		var desktop := player.get_node_or_null(^"DesktopInput")
 		if not _touch_mode and desktop != null and desktop.call(&"needs_capture"):
+			field_offer = null
 			text = GameText.text("squad.hud.resume", "Click to resume", {})
 			execute = false
 			_field_confirmable = 0
@@ -1475,6 +1478,7 @@ func _interrupt_field() -> void:
 		damage_layer.queue_redraw()
 		hit_marker.dismiss()
 		_field_confirmable = 0
+		field_offer = null
 		field_interrupted.emit()
 
 

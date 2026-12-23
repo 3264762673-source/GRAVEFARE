@@ -129,6 +129,7 @@ static func keep_clear(hud: Control) -> Array[Rect2]:
 			var extent: Vector2 = axis.abs() * 34.0 + axis.orthogonal().abs() * 52.0
 			blocks.append(Rect2(mid + axis * radius - extent, 2.0 * extent))
 	var guide: Control
+	var receiver: Control
 	var radio: Control
 	var radar: Control
 	var keeper: Control = bars.get_node_or_null(^"KeeperBar")
@@ -138,6 +139,7 @@ static func keep_clear(hud: Control) -> Array[Rect2]:
 			keeper.reserve_sight(lens, blocks)
 	if is_instance_valid(level):
 		guide = level.get_node_or_null(^"Orders/HudLayer/Guidance/Bar")
+		receiver = level.get_node_or_null(^"Orders/HudLayer/Calibration/Panel/Plate")
 		radio = level.get_node_or_null(^"Orders/HudLayer/Transmission")
 		radar = level.get_node_or_null(^"Orders/HudLayer/Minimap")
 		var id: StringName = hud.objective.step_id
@@ -164,6 +166,7 @@ static func keep_clear(hud: Control) -> Array[Rect2]:
 		bars.get_node(^"VitalsZone"),
 		bars.get_node_or_null(^"FlightInstruments/Hull"),
 		guide,
+		receiver,
 		radio,
 		radar,
 		hud.prompt_label,
