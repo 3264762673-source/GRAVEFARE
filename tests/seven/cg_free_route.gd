@@ -2,7 +2,7 @@ extends "res://tests/induction/field_through.gd"
 ## Isolated real-play reference. Use a fresh engine-cli check or CHECK_OUT/home.
 ## Only the menu clicks, prologue skip and ordinary player intent drive the game.
 ## Stops at the Mercer fork before either valve. Never enter a paid flow.
-## -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen
+## -- --language=en --v2-seed=54 station_seed=5401 seed=5402 route=through exit=listen post=bridge
 
 const MARKER := "CG_FREE_ROUTE_RESULT"
 const MIX = preload("res://tests/induction/film_audio.gd")
@@ -87,6 +87,7 @@ func _run() -> void:
 	rng.seed = int(_arg("seed", "5402"))
 	u.data = {
 		"route": _route,
+		"post": _arg("post", "pursuit"),
 		"exit": _arg("exit", "listen"),
 		"rendered": _rendered,
 		"physics_hz": Engine.physics_ticks_per_second,
@@ -102,8 +103,12 @@ func _run() -> void:
 		"bell": _observed_bell,
 		"sample_rate": int(AudioServer.get_mix_rate()),
 	}
-	if _route not in ["through", "direct"] or _arg("exit", "listen") not in ["listen", "early"]:
-		u.check(false, "route=through|direct and exit=listen|early")
+	if (
+			_route not in ["through", "direct"]
+			or _arg("exit", "listen") not in ["listen", "early"]
+			or u.data.post not in ["bridge", "pursuit"]
+	):
+		u.check(false, "route=through|direct, exit=listen|early, post=bridge|pursuit")
 	else:
 		await _play()
 	_observing = false
@@ -187,6 +192,7 @@ func _station() -> bool:
 	first.objective = objective
 	first.rng.seed = u.data.station_seed
 	first.listen = _listen
+	first.guard_bridge = u.data.post == "bridge"
 	mission.completed.connect(first._on_pilot_completed)
 	mission.phase_changed.connect(first._on_pilot_phase)
 	mission.checkpoint_reached.connect(_belfry_save)
@@ -384,6 +390,15 @@ func _observe() -> void:
 	if _cue.is_empty():
 		return
 	_remaining = card._remaining
+	if (
+			_cue in ["count", "correction", "terminus"]
+			and not _current_line.has("mid")
+			and _remaining <= card._duration * 0.5
+	):
+		_current_line["mid"] = _draw_index
+		_mark("mid")
+		if _screens and u.data.post == "bridge":
+			_save_image(_cue + "_mid")
 	if _voice_bus >= 0:
 		var peak: float = AudioServer.get_bus_peak_volume_left_db(_voice_bus, 0)
 		if peak > _current_line.voice_bus_peak_db:
@@ -403,12 +418,42 @@ func _observe() -> void:
 	if card.is_visible_in_tree() and card.modulate.a >= 0.9 and not _current_line.has("visible"):
 		_current_line["visible"] = _draw_index
 		_current_line["text"] = card.text
+		if _cue in ["field.winch", "winch", "arrival", "field.signal_lost", "rear"]:
+			_current_line["fixtures"] = _belfry_fixtures()
 		_mark("visible")
 		if _screens:
-			var filename: String = "%s_%s.png" % [CARDS[_cue], _cue]
-			var frame: Image = root.get_texture().get_image()
-			u.check(frame.save_png(u.out_dir.path_join(filename)) == OK, "save " + filename)
-			_illustrated[_cue] = filename
+			_save_image(_cue)
+
+
+func _save_image(label: String) -> void:
+	var filename: String = "%s_%s.png" % [CARDS.get(_cue, "unknown"), label]
+	var frame: Image = root.get_texture().get_image()
+	u.check(frame.save_png(u.out_dir.path_join(filename)) == OK, "save " + filename)
+	_illustrated[label] = filename
+
+
+func _belfry_fixtures() -> Dictionary:
+	# Keep the lever status, returning direction sign, relay and tower
+	# separate. A lamp changing colour does not establish train clearance.
+	var lamp: OmniLight3D = mission.lever.get_node("LampLight")
+	var bell: OmniLight3D = mission.bell.get_node("BellLight")
+	var reader: MeshInstance3D = mission.relay.get_node("PressureReader")
+	var sign: ShaderMaterial = level.get_node("ReactiveYard/RouteFlip").material_override
+	var choir: ShaderMaterial = level.get_node("Sanctum/Choir").material_override
+	return {
+		"lever_used": mission.lever.used,
+		"lever_lamp": lamp.light_color.to_html(false),
+		"bridge_up": mission.bridge_down,
+		"route_reversed": sign.get_shader_parameter(&"reverse_signal"),
+		"relay": mission.relay.display_state(),
+		"reader_visible": reader.is_visible_in_tree(),
+		"relay_glow_visible": mission.relay.get_node("Glow").is_visible_in_tree(),
+		"bell_rung": mission.bell_rung,
+		"bell_lamp": bell.light_color.to_html(false),
+		"bell_lit": bell.is_visible_in_tree() and bell.light_energy > 0.0,
+		"choir": choir.get_shader_parameter(&"charge"),
+		"crown_visible": level.get_node("Sanctum/Crown").is_visible_in_tree(),
+	}
 
 
 func _start_line(key: String, card: Label) -> void:
@@ -533,6 +578,7 @@ class BelfryPilot extends "res://tests/induction/field_run.gd":
 	## The operator can let a situational request finish by waiting to pull
 	## the lever. To hear a fading signal, step out while covering the bank.
 	var listen: bool
+	var guard_bridge: bool
 	var lever_at := -1.0
 	var defence_at := -1.0
 
@@ -549,6 +595,14 @@ class BelfryPilot extends "res://tests/induction/field_run.gd":
 		super._maybe_interact(node)
 
 	func _goal() -> Vector3:
+		# Cover the south bank from the bridge until the radio goes quiet.
+		# Targeting, threat response and weapon maintenance stay with the pilot.
+		if (
+				guard_bridge
+				and mission.phase == &"clear"
+				and mission.orders.transmission.current_key() != ""
+		):
+			return mission.bridge.global_position + Vector3(0, 0, -1.4)
 		if listen and mission.phase == &"hold":
 			if defence_at < 0.0:
 				defence_at = _game_t
