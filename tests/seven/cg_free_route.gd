@@ -136,7 +136,15 @@ func _run() -> void:
 	if is_instance_valid(game):
 		game.queue_free()
 		await MIX.release_mix(self)
-	u.finish(MARKER)
+	u.finish(_result_marker())
+
+
+func _result_marker() -> String:
+	return MARKER
+
+
+func _card_id(key: String) -> String:
+	return CARDS.get(key, "?")
 
 
 func _play() -> void:
@@ -479,7 +487,11 @@ func _observe() -> void:
 
 
 func _save_image(label: String) -> void:
-	var filename: String = "%s_%s.png" % [CARDS.get(_cue, "unknown"), label]
+	_save_card(_card_id(_cue) if not _cue.is_empty() else "unknown", label)
+
+
+func _save_card(shot: String, label: String) -> void:
+	var filename: String = "%s_%s.png" % [shot, label]
 	var frame: Image = root.get_texture().get_image()
 	u.check(frame.save_png(u.out_dir.path_join(filename)) == OK, "save " + filename)
 	_illustrated[label] = filename
@@ -513,7 +525,7 @@ func _start_line(key: String, card: Label) -> void:
 	_cue = key
 	_current_line = {
 		"key": key,
-		"shot": CARDS.get(key, "?"),
+		"shot": _card_id(key),
 		"draw_in": _draw_index,
 		"process_in": Engine.get_process_frames(),
 		"window_s": card._duration,
