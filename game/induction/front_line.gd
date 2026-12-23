@@ -16,6 +16,8 @@ const FAILURES := [18.88,20.14,18.05,20.86,19.73,25.32]
 const IMPACTS := [1.65,3.49,4.35,6.82,8.54,9.56,10.65]
 # At 0.95 s the right blade crosses the visor on this rig.
 const SWEEP := HIT - 0.95
+const Sweep = preload("res://effects/cg_shore/sweep_contact.gd")
+var _blade := Sweep.new()
 
 @onready var _casts: Array[Node3D] = [$Finn, $Brute, $Left, $Middle, $Right, $Bell, $Hayes, $Flank, $Hunter, $Reed, $Price, $Mason]
 @onready var _brute: Skeleton3D = $Brute/Model/Armature/Skeleton3D
@@ -333,6 +335,7 @@ func _rush(seconds: float, punch: float) -> Vector3:
 		for bone in stride.size():
 			_brute.set_bone_pose(bone, stride[bone].interpolate_with(_brute.get_bone_pose(bone), weight))
 		_casts[1].rotation.y += 0.56 * lunge
+		_blade.seat(seconds - HIT, self, _brute)
 	return charge + Vector3(0.12, 1.58 + 0.04 * sin(seconds * 5.0), 0.11)
 
 
