@@ -11,6 +11,7 @@ func _ready() -> void:
 
 
 func restore() -> void:
+	$RailReply.reset()
 	for cue: AudioStreamPlayer3D in [$Joint, $Catch, $Drop, $Engage]:
 		cue.stop()
 	_filled = -1
@@ -32,6 +33,7 @@ func pose(loaded: bool, hold: float, running: bool) -> void:
 
 func depart() -> void:
 	$Engage.play()
+	$RailReply.depart()
 
 
 func contact(section: int) -> void:
