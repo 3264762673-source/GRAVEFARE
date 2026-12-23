@@ -1,0 +1,448 @@
+{
+  "status": "audited soundtrack unchanged",
+  "scope": "Private offline sound only. No runtime or picture approval.",
+  "head_at_start": "4b5d44ec0117525bf7099f63dd12bfa758ce0921",
+  "checker_sha256": "023f4dd08f86088c6df07b9efa7b82e5324dcdad46006656442c6a4ad4218ed5",
+  "original_tools_sha256": {
+    "audit": "ec8131cc38ca86f9a5ac4942dbb1bd868928451de49712fc090f061974035eca",
+    "mix": "a3849ad8ad9315510077ea2a5e9f7a3de215656955dbfa92143b405ed96c26c3",
+    "turnover": "b96e89f7f2913ae5f88f9a15157615454622b1b55e3b4c402cf32575a74bf94a",
+    "score_map": "6c4a1bc5a5b1453372d736faf2cc727ae382b72a197dbab818133cb962627685",
+    "eastgate": "c1ea23d4c336bf59db5ceed0adc30d7efd577c70069e978b5869fbd7cfe051fa",
+    "event_zero": "0e0ae69a9d82629abb6801fd44c605e15421b9b25914897257b3fea62295e09f",
+    "prologue": "15dcfab04ddb416bbafb57d760990044d9ab4cc2c13f079f0e391757318ff551",
+    "check_tracks": "1bd03e26688e7e7ea792f07f8dd3c41532387cee504f036b6ecc949c0ce45869"
+  },
+  "original_check_tracks": {
+    "exit": 1,
+    "stdout": "",
+    "last_error": "ValueError: Changed project source game/induction/FrontLine.tscn"
+  },
+  "snapshots": {
+    "P15": {
+      "frozen_receipt_sha256": "b2ce2d77f4fd7ac43598452fcf125053b620c3f6ff326ffac51b6763dfc0bd70",
+      "files": 17,
+      "verified_audio_sha256": {
+        "master/stems/dialogue_dry.wav": "2f570d78b6b8a8f9f6484f57d7c35a3b5d532c5d747b0f3b24847a15eb80f248",
+        "master/stems/dialogue_wet.wav": "1cf24e45171a51049909cffac0e8a6ae2ca0e7ecc1d47324b3c03b4f46796ebf",
+        "master/stems/environment.wav": "06d1158ec60f3db3648bbd22c6a871a7c5f83977c3cd5c0de678eaf731d826cd",
+        "master/stems/knocks.wav": "7633e4075ddb356719deb61963ce6b0bb94c19713c84fbea14884313c71290a4",
+        "master/stems/mix.wav": "b91517bfe7cf7a443f187f8bfd0f918046ffb72a6793a7f76a88d4a22a226326",
+        "master/stems/music.wav": "b03aee2995a8e94d577edab31966e2edc391f4391fa7828d3068d06d0c0b0914",
+        "review/audio/mix_bypass.wav": "4c25a062084540ff619832a483efa84db2dcad497382f0a8f051ee98fed27dac",
+        "source/audio/dialogue_as_supplied_48k.wav": "91aee7d29ba44580ea436e7c63afcfc556b49d7209d2b79ab39091491bcd5add"
+      },
+      "reference": "b739ba2f276b20d069f90620510df2bca0e9ff50",
+      "inputs": 15,
+      "different": {
+        "game/induction/FrontLine.tscn": {
+          "expected": "48e57003972c567155746bf6ba80f469a45530f2f52d54397e6aa7ead5b6813b",
+          "observed": "5347fb499747abae2d865a1a05cdde7717e0758a73d4a848404137949d31d7af",
+          "review": "Shore surfaces, environment, Ward and hand rig instances. Retain every stream and player block.",
+          "patch_sha256": "3888474f5c5c4d87d161eab72b41b54310eb61ad7b4141e86a54f8c72ef04775",
+          "removed": 3,
+          "added": 64,
+          "audio_projection_sha256": "822e47a8a06a7b7053d2a49605e62ebeec7ee95b92c91b08763c590e4e7f4d48"
+        },
+        "game/induction/front_line.gd": {
+          "expected": "b87a3783713bd5d277f950fb9fa0098c9347f2e472ba59da71b88c254b555c32",
+          "observed": "483dd21117801cc146baae4edec8287ecdd613b5aa3ddbb75d045650b9dfc4e2",
+          "review": "Crane, stance, rifle fit, spray visibility and hand pose after weapon placement.",
+          "patch_sha256": "99160f00bd743522bd82308880c4f8f78020c12e6024d4e61d7b974f81b2c6d6",
+          "removed": 48,
+          "added": 114,
+          "audio_projection_sha256": "65bd573b54280ad39502b5013a154c32b6e56ed6f00c7460360cf263cb6bbb79"
+        },
+        "game/induction/orders.gd": {
+          "expected": "8a20e7e16305eea04ba05bba48d91ed0f84345181533c60e7bee9ff541d53656",
+          "observed": "e0e4bcbe3ad245e374695bfa63de8c179bab456f140aea73f686da5f384d7430",
+          "review": "P15 camera rise, attention, response pitch and pose reset. Same speech, flow and film clock.",
+          "patch_sha256": "e020c7b8dd1bfbb5c6385dc810a3d7aabf842a72251448f75f18d3800ed669c0",
+          "removed": 5,
+          "added": 8,
+          "audio_projection_sha256": "e468764fa48d1f21bb209488d5dc8fa89c8f46cf6a8fe4b1f70a8ad83b781404"
+        }
+      },
+      "identical": {
+        "audio/field_score/FieldScore.tscn": "a2c894c4fa5c3c8065cdbd159fa1c2350b4aba7f2ebe12fd07188d74a4ae31ff",
+        "audio/field_score/field_score.gd": "927a4c716f153206a00d3a4b51a9f2d853490536e3288fdbfd2cfb15dd8e4463",
+        "audio/field_takes/reply.wav": "fd49d01a16008dd414dd78c6d868fd7ad97f84ff70a72728774009e135e8090f",
+        "audio/field_takes/sources.json": "f3ce9f7028d9c212a2e0cd36ce2ffc2376cc2ea7834fcf0dcd10271c049ab75a",
+        "audio/last_train/TrainRadio.tscn": "e441a8f37a8904936a87fc31fe116e6c2891cdd7fb7f85c3b5c2b403ecbf9e82",
+        "audio/last_train/shore_air.ogg": "a9261956b26102511ec804c15ab7127efeff1e51d43f0033cab85f92a359b5fe",
+        "audio/last_train/shore_score.ogg": "efe676952927086f469ac5b8cfcc94d5f8113ad5ae0e1506aca256c47ad5f446",
+        "audio/last_train/train_radio.gd": "a5edf99de882fd0cde018c23b22695f8ea4f60e4fefd6d6c2284db4d25ce8e12",
+        "audio/rail_english/prologue/knockback.wav": "17e9ed5cc36ffeec693da250cfe544e28e88e873a451fd9adf7f497365eda7f5",
+        "game/induction/FieldChannel.tscn": "5ff139e857146bff974d76e9a2c9e79a4a69561da778fd5c87e0e9cce44ab3a4",
+        "game/induction/field_transmission.gd": "c37a1738eb77d164c3f35620985f03228447546056704233faf71932579712f2",
+        "game/induction/last_train_story.gd": "d6d69146b84670d907f71e1e83031b182ec744e95b262ee143d6ba13363e1832"
+      }
+    },
+    "Prologue": {
+      "frozen_receipt_sha256": "0a574345afb294ac16511c43033b929cd03145492e3d132739072dc97599a0ef",
+      "files": 27,
+      "verified_audio_sha256": {
+        "master/stems/armor.wav": "b1b7265dbd8b4d3165444ba67069438f39e22356a56bfe58ad4c1e3d1f3f4664",
+        "master/stems/boots.wav": "8c1942b248d80ee4c8f6637595b7bcd47b7fc5d73b98fb48c3cfecc3d1671eb4",
+        "master/stems/breath.wav": "a44ec9c968154207736fb6dc6b5aa9d3d736a34ea3b72569bc933e0ccd9192d6",
+        "master/stems/dialogue_dry.wav": "eafee7bbbee71a474e9721b630daf7dbae8b72dfcb356ae9d4a10f06062b9e06",
+        "master/stems/dialogue_wet.wav": "1d875e036ce3605e65fe1f5afdebf6b1d7f598fc36aac54b6378fbb020326b54",
+        "master/stems/environment.wav": "6f9f7d87f46c3e778043981eb21ca1bcb345c6af208209c6d864be3a67be3138",
+        "master/stems/impacts.wav": "c3c53a7e0ddee627982e644fba9a83562711293e4bc926a54edcec22f671a7e4",
+        "master/stems/knocks.wav": "1db6ae8e5f6d867838664ff233a5d1cb601c0d7423c68880fe0ab6f0fe01ba0f",
+        "master/stems/mechanics.wav": "37761dd80bc538b78a0c87f71065b0881866a5bd1cc117f31766ddf474d7fcbb",
+        "master/stems/mix.wav": "e9db9b384231dd28199323879d802b896e19cdb7e8343b0a328bf808c9570539",
+        "master/stems/music.wav": "32ec7e0775aa2836bcae0ab22ad87e003cdbfd7207c732fd578aabbf18906495",
+        "master/stems/pack.wav": "dc00740e7f1faa0b27c64b59c6ff701f9ebadbc74ab42b8402be60be1e6b3bab",
+        "master/stems/radio.wav": "701b6977c804a33a4da2b1f3ce12de95a0c7ff8713cd757d407ae9a1c97f3fc9",
+        "master/stems/squad.wav": "c30a431d7c4ba8852a78d99b07a53356de2469417cc9437a26d3bad9e9871eeb",
+        "master/stems/weapons.wav": "af069f2346a91a0de1631ae481dd0c50fcabe19d5e37382571319003c5d0a2bd",
+        "review/audio/mix_bypass.wav": "4b61bfcbabaff24abfaf26bd6a0ce65b3625b9a1f83b987602e55fb18dc5bc53",
+        "source/audio/dialogue_as_supplied_48k.wav": "f37f4bd405cc1e96a3ba5062e29c7e4345370784bc1db181cd7d8280f7e67dd3"
+      },
+      "reference": "f7af91390599bf6957f941beb2ce57357afdee37",
+      "inputs": 83,
+      "different": {
+        "game/induction/FrontLine.tscn": {
+          "expected": "06780b3903ef3d18fb1085299466b6360dab1c2e37d32df5595c856a8fe200b5",
+          "observed": "5347fb499747abae2d865a1a05cdde7717e0758a73d4a848404137949d31d7af",
+          "review": "Shore surfaces, environment, Ward and hand rig instances. Retain every stream and player block.",
+          "patch_sha256": "c26523c889a7f80eef2b0a81b01ff0dc2308646796cfb0848e7b2603bf300112",
+          "removed": 3,
+          "added": 59,
+          "audio_projection_sha256": "822e47a8a06a7b7053d2a49605e62ebeec7ee95b92c91b08763c590e4e7f4d48"
+        },
+        "game/induction/front_line.gd": {
+          "expected": "f9683c7dce4f67da11854695fa3ade837ee18175041d22691e3a26249d728ab8",
+          "observed": "483dd21117801cc146baae4edec8287ecdd613b5aa3ddbb75d045650b9dfc4e2",
+          "review": "Crane, stance, rifle fit, spray visibility and hand pose after weapon placement.",
+          "patch_sha256": "b7529f02aed756036914c01fc400b13919938d01b848259ec5f97e6ecaecd14d",
+          "removed": 49,
+          "added": 113,
+          "audio_projection_sha256": "65bd573b54280ad39502b5013a154c32b6e56ed6f00c7460360cf263cb6bbb79"
+        },
+        "game/induction/visor_telemetry.gd": {
+          "expected": "52df34f9b337b25c6b932923766869e4dc762c7f8248bd39ab8145f357e8511f",
+          "observed": "2217260e7eefe75a059d3faf9c490747b3c218918ea67b4eba6003e7fd12ae43",
+          "review": "Only the fracture drawing changes. A projected nick at Front.HIT replaces the screen wash.",
+          "patch_sha256": "a2a8a4e4c93bf77fd818e56df52bf29361effea41ce851ce861ccf4ba35a7d84",
+          "removed": 22,
+          "added": 29,
+          "audio_projection_sha256": "858166596a3a4e366f8b30c6233183d3d1238de0357995093dfd5a418ba2bdfb"
+        }
+      },
+      "identical": {
+        "assets/fonts/noto-sans-sc/font.ttf": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+        "audio/ambience/_source/key_a.mp3": "7ad860d14f23184ed4a9fd74d30bba8ae4f57995b3addaacfea67bcb762a040c",
+        "audio/ambience/_source/slam_metal.mp3": "8a9d10cd6499180b5552a4fc1fecfb234fb924aac1cd1b764e911a3a953e6328",
+        "audio/field_score/FieldScore.tscn": "a2c894c4fa5c3c8065cdbd159fa1c2350b4aba7f2ebe12fd07188d74a4ae31ff",
+        "audio/field_score/field_score.gd": "927a4c716f153206a00d3a4b51a9f2d853490536e3288fdbfd2cfb15dd8e4463",
+        "audio/field_takes/body0.wav": "100adbbba376d9031f6065bfa53b91d5e100a1795aa87ebb441ac7393868c45a",
+        "audio/field_takes/clank.wav": "f9ffbffacd1b4199585fc5e7c5182d8c9fb9a4444c5d0e3bab5aaec2229ffc67",
+        "audio/field_takes/debris.wav": "62a18b44078a2c3885b66445f2c57872ee2a7976db05c8da34125b6af96a8bfa",
+        "audio/field_takes/dry.wav": "c4bb21414aedf7863abb0017f140e8bee46d46e9f3ebc8adc29096ce20697b30",
+        "audio/field_takes/fabric.wav": "45e4673cbbc60a42cefff42354dba387eb5892106e00f28dee7a650378a981e5",
+        "audio/field_takes/ground.wav": "787eb68479757b088a5472c5993284a9c2bb3c05a93aecc979f5c255218c3323",
+        "audio/field_takes/key.wav": "d2c5297223b29a4f1c37db4f9c6548348f63030fe6bdfd5d0da1a8d3e6ac4d7c",
+        "audio/field_takes/latch.wav": "72d280229713a401a27011c431263e09839010cf176ee89b37584b6c2fc3c3a3",
+        "audio/field_takes/reply.wav": "fd49d01a16008dd414dd78c6d868fd7ad97f84ff70a72728774009e135e8090f",
+        "audio/field_takes/rifle0.wav": "805f4d44c469821bbc3247c98d8530b9cebfe2b0d3ba0ac7ee3bfef641edc38f",
+        "audio/field_takes/sources.json": "f3ce9f7028d9c212a2e0cd36ce2ffc2376cc2ea7834fcf0dcd10271c049ab75a",
+        "audio/field_takes/steel0.wav": "49f8505d1a7818513d4d8c1ba6403f8477c1ba03091c66ac41ccd426faaf8412",
+        "audio/field_takes/steel1.wav": "da752ad2688c70ed44602b58f7329e182b28cabfc5dc73e6f398ad7c466a961a",
+        "audio/field_takes/steel2.wav": "d3d37a305c2f694fa4c84a6f8066ed8b7eebde7a654ade70ff3e6eba612096ef",
+        "audio/field_takes/step0.wav": "4a67affe9bb6b077c05e59317d7c41029065ba35cbfd01ec8d18e8eefbc20f39",
+        "audio/field_takes/step1.wav": "3adae9a9e1711389852a942aa9f673dc9c0310e95e6ac14f3d99c24561d40a1a",
+        "audio/field_takes/step2.wav": "3ca2c360e40a7a10c89eed1345b9e7e381b88971cac9b7a0204f23a57f1dbc79",
+        "audio/field_takes/stone.wav": "cb388fe4b43cee6ffaa8937db09ff9ef76ecf1eba7867b76444c11a6192f6e72",
+        "audio/field_takes/swing.wav": "96741f7a2e4e7bd38ad2abfd75e3716ca91eeef848cd5541a78eb14be6b58b64",
+        "audio/field_takes/wood.wav": "8de2dda8c2ed09d55d727a3f8f58fe6cf09781148988902824e2b3c7865af5c3",
+        "audio/last_train/TrainRadio.tscn": "e441a8f37a8904936a87fc31fe116e6c2891cdd7fb7f85c3b5c2b403ecbf9e82",
+        "audio/last_train/seven_wake.wav": "22a0fee1543b3f56ee48dacb762b39423864996c0ab845a8d999721985d4c178",
+        "audio/last_train/shore_air.ogg": "a9261956b26102511ec804c15ab7127efeff1e51d43f0033cab85f92a359b5fe",
+        "audio/last_train/shore_comms.ogg": "f8f48e46d992489a510b00cf48f58e4e9ad47acfb55ce7ce47109437acb366d9",
+        "audio/last_train/shore_pack.ogg": "9f5a69d7bc90396091cb83a3e6425a2e6700c42456829f4f4fcfd43a79a33264",
+        "audio/last_train/shore_score.ogg": "efe676952927086f469ac5b8cfcc94d5f8113ad5ae0e1506aca256c47ad5f446",
+        "audio/last_train/train_radio.gd": "a5edf99de882fd0cde018c23b22695f8ea4f60e4fefd6d6c2284db4d25ce8e12",
+        "audio/rail_english/prologue/call.wav": "c4530ddaea9c728c6e0124c18e889c9606a2ef8dfa20fa4427dbfea91e7f4143",
+        "audio/rail_english/prologue/command.wav": "ac686705dacd3b86dc628b62910cc12041b9c10d145b454c08ca66c663f7ea3f",
+        "audio/rail_english/prologue/contact.wav": "671e58b4765281ddb5ba6c3c0df58ebe8976f9840c4a9296c8b2ea383c751674",
+        "audio/rail_english/prologue/flood.wav": "b8d8a806fc9f79a999f52d52dbb4d512202f90a9a58e5f339bdc03e3f5c13ec0",
+        "audio/rail_english/prologue/hit.wav": "9511bfaa5771c1a3b10b9ecaf11b5e6c880f5bdd15ae9c6b1f797c0ca4c83481",
+        "audio/rail_english/prologue/knockback.wav": "17e9ed5cc36ffeec693da250cfe544e28e88e873a451fd9adf7f497365eda7f5",
+        "audio/rail_english/prologue/link.wav": "8f710c832545d1a646198962944d09a02f3ed1db8a3abd9660fbe4d65e3f95d5",
+        "audio/rail_english/prologue/lost.wav": "ab1622baa9417a0024cdca2d12004887298614cc3ac28e1eb0b8adde446b1a67",
+        "audio/rail_english/prologue/promise.wav": "b2fd4ede29c1cb91bd08a9c47ecf8429b36b43785a3e31746cf6253163ea2ac5",
+        "audio/rail_english/prologue/route.wav": "5b1440335cf8ad63648960b8faaefefdbb17a27eb1c646189ad480d1b5533d55",
+        "audio/rail_english/prologue/vitals.wav": "6dade1239a5e25d286d4a180b4f8ab922cb074b2d63e7ff7740802925881ea0a",
+        "audio/seven_foley/Signals.tscn": "642e127b589856a088603086ed184b048066a1c4108bd9f78cf038c5990808dd",
+        "audio/seven_foley/signals.gd": "8d214feda7fffa1616ef17309649155d1672f6439d0b019dcc8b61876b038133",
+        "audio/sfx/_source/blade_chop__3.mp3": "d4ba34d21c7d104ae2caab07d085459a13a655f8bb8bc66c280ca2eb466730ff",
+        "audio/sfx/_source/debris__3.mp3": "1545195ed4fc23d557c110349e21ced3f1ffe57492da366d3e865e24674b942d",
+        "audio/sfx/_source/door_slide__3.mp3": "fbdb617a3e24858472678b2b85fa83111a592d67f1d28494e7a4b21cae421214",
+        "audio/sfx/_source/dry_fire__0.mp3": "c17c054869257e7b5ac8ce2ca9d67dd085d3dfcc4c7754821a3ff29caa58ab51",
+        "audio/sfx/_source/flesh_hit__0.mp3": "a589f0ed3714f0246805d79481ffff7d75b1647faea6d4b8572672ab2d6eb398",
+        "audio/sfx/_source/footstep_floor__6.mp3": "bfcd867f11e15e9faa6984731644b9f7c93c0e2fd1abb60db7efc9a0d977ed23",
+        "audio/sfx/_source/footstep_floor__7.mp3": "df56300c613a7df61a6eea8e9bf0e6dfef8d471e6f11744dfde56173fa47b087",
+        "audio/sfx/_source/footstep_floor__8.mp3": "ff674de2d232c44e66aee890c3427d3abbf25dd9ba1fafd528745c7a5f6fd17e",
+        "audio/sfx/_source/footstep_metal__0.mp3": "dfad5eef700b1f5b76d17b9cd1ba5e47ea492a310999720884662e87992885a0",
+        "audio/sfx/_source/footstep_metal__2.mp3": "2390c2702bd4475a298273a59379e3182873fc072cacece86282e7a638b48412",
+        "audio/sfx/_source/footstep_metal__3.mp3": "1cc9665162acda1c87264357f46c888f6fc429ab32bfc994bc2ae97ca642d55d",
+        "audio/sfx/_source/land__0.mp3": "60b75b6c822093051cd87f866c61358fd76d4268157ec6bfb4a888144824bd0a",
+        "audio/sfx/_source/mag_eject__5.mp3": "b142ac2d9a580ad8c946151c8a28b440b37f5478d221e43ebbce6042b2b466f7",
+        "audio/sfx/_source/rifle_shot__1.mp3": "80dbaaa38c85decb447a76a2aed0d78afd034b6fbfb0bac26072b807b34bb0f7",
+        "audio/sfx/_source/stone_grind__0.mp3": "8e2201abb7b1af062f2c8f1c8f4a1c7de8d140d37ce1f4d2c3de7fff8c3df755",
+        "audio/sfx/_source/swing__8.mp3": "076f4cc8586e575400d0e4ac2a0f06825fa33c837df09a6d0f134e1bdb9dd353",
+        "default_bus_layout.tres": "1d8d1fc175c68c15863eaa9cd1c687b062bc67251032a23e15a46c016d71b516",
+        "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/master/stems/dialogue_dry.wav": "2f570d78b6b8a8f9f6484f57d7c35a3b5d532c5d747b0f3b24847a15eb80f248",
+        "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/master/stems/dialogue_wet.wav": "1cf24e45171a51049909cffac0e8a6ae2ca0e7ecc1d47324b3c03b4f46796ebf",
+        "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/master/stems/environment.wav": "06d1158ec60f3db3648bbd22c6a871a7c5f83977c3cd5c0de678eaf731d826cd",
+        "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/master/stems/knocks.wav": "7633e4075ddb356719deb61963ce6b0bb94c19713c84fbea14884313c71290a4",
+        "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/master/stems/mix.wav": "b91517bfe7cf7a443f187f8bfd0f918046ffb72a6793a7f76a88d4a22a226326",
+        "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/master/stems/music.wav": "b03aee2995a8e94d577edab31966e2edc391f4391fa7828d3068d06d0c0b0914",
+        "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/master/subtitles/P15.en.srt": "259b5f3252d2cf285c3af80310382203483e3ee5d1f560cedbc1be0aee99f2e2",
+        "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/source/audio/mix.json": "3fae93b594fcb0ce0234581e2d91e7cd1827841ba2577ffb41a9a7731a1d4750",
+        "docs/execution/CG-1223/v001/02-casting.csv": "479886f3b05cd1f9c99bc826c3b36390ec69d4f332a7858dcba376582579e0c6",
+        "docs/execution/CG-1223/v001/audition.md": "d368b53fe48994a93086edf2ba4f8cdbfeb1045df51ab94faab99542ba04572e",
+        "docs/execution/CG-1223/v001/recording-pickups.csv": "cf1e03fe8f5392d21257724ec436d562866cfe1f380e9a5a9a8afa650d06b51c",
+        "game/induction/FieldChannel.tscn": "5ff139e857146bff974d76e9a2c9e79a4a69561da778fd5c87e0e9cce44ab3a4",
+        "game/induction/FilmTrack.tscn": "2f7fdeda28ae0107273d602cde86dcdebf270f2ce59bda457db70c6e8f86edab",
+        "game/induction/last_train_story.gd": "d6d69146b84670d907f71e1e83031b182ec744e95b262ee143d6ba13363e1832",
+        "game/induction/orders.gd": "e0e4bcbe3ad245e374695bfa63de8c179bab456f140aea73f686da5f384d7430",
+        "tools/seven/field_recordings.py": "eaef68fc127ecb164e8f1e8c965692433460f7c92e4e65fc7b27dd3b686d94b2",
+        "tools/seven/score_sources/234849.mp3": "9d6b296b87ce66e1b696b986e86b21096983575a32bb7134653eb7a263ebdded",
+        "tools/seven/south_bank_mix.py": "6e0c1c0d29ec53b8b9ef8c280f9ab1391d0537a66535d5eec52736ab9cb5f928"
+      }
+    },
+    "E11": {
+      "frozen_receipt_sha256": "64eec85e5d42c930b9976773793b0c4327cd17d686525601e8a6ff2cd3361d97",
+      "files": 7,
+      "verified_audio_sha256": {
+        "master/stems/knocks.wav": "dabadb3cdfb7fdb3031c4ea6d10be3f08e84de6fafe65028e8ac18dffc80fd4d",
+        "master/stems/mix.wav": "bbab3b6046faf4810dc07c964eb1f692cfb44d52f2ac02b7a5ab6ae8e4c35005"
+      },
+      "reference": "f7af91390599bf6957f941beb2ce57357afdee37",
+      "inputs": 12,
+      "different": {},
+      "identical": {
+        "assets/fonts/noto-sans-sc/font.ttf": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+        "audio/field_takes/reply.wav": "fd49d01a16008dd414dd78c6d868fd7ad97f84ff70a72728774009e135e8090f",
+        "audio/field_takes/sources.json": "f3ce9f7028d9c212a2e0cd36ce2ffc2376cc2ea7834fcf0dcd10271c049ab75a",
+        "audio/last_train/TrainRadio.tscn": "e441a8f37a8904936a87fc31fe116e6c2891cdd7fb7f85c3b5c2b403ecbf9e82",
+        "audio/sfx/_source/blade_chop__3.mp3": "d4ba34d21c7d104ae2caab07d085459a13a655f8bb8bc66c280ca2eb466730ff",
+        "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/master/stems/knocks.wav": "7633e4075ddb356719deb61963ce6b0bb94c19713c84fbea14884313c71290a4",
+        "docs/execution/CG-1223/v001/02-casting.csv": "479886f3b05cd1f9c99bc826c3b36390ec69d4f332a7858dcba376582579e0c6",
+        "docs/execution/CG-1223/v001/audition.md": "d368b53fe48994a93086edf2ba4f8cdbfeb1045df51ab94faab99542ba04572e",
+        "docs/execution/CG-1223/v001/recording-pickups.csv": "cf1e03fe8f5392d21257724ec436d562866cfe1f380e9a5a9a8afa650d06b51c",
+        "game/greyline/dawn/field_dawn.gd": "e033fc135bfb1093d34fa0bf18136e563ed87813aacc72821beb8b82b31bbd1e",
+        "game/induction/field_transmission.gd": "c37a1738eb77d164c3f35620985f03228447546056704233faf71932579712f2",
+        "tools/seven/field_recordings.py": "eaef68fc127ecb164e8f1e8c965692433460f7c92e4e65fc7b27dd3b686d94b2"
+      }
+    }
+  },
+  "reviewed_revision": "4b5d44ec0117525bf7099f63dd12bfa758ce0921",
+  "strike": "IK runs from 122 ms before to 96 ms after HIT 11.910 s. The ImpactFX instance adds rendered light, steam, splash, tracers and chips. The camera scratch calls Front.HIT. All audio branches and triggers match.",
+  "reviewed_picture_dependencies": {
+    "game/induction/cg/KnockStudy.tscn": "8302d2c0690e812cffff359a36b72e6fcabbbfe76c161c1b540035324f611963",
+    "game/induction/cg/knock_study.gd": "30c97f7752bc2d9ac00726345be7fc4a7fc3a4859b51b82ea4876fdecf2f8af3",
+    "game/induction/cg/march/RifleHands.tscn": "fb0eb480fcbab6712dc0d1a05704b537a100e1584ed5c6c0cc2b3517b4193bdb",
+    "game/induction/cg/march/Ward.tscn": "d26d8d74b244cd1c9128554e5ee81cdfd5b586bb2be1e97f86e1e6afa5e59fb4",
+    "game/induction/cg/march/rifle_hands.gd": "65504349033cc5c4e5c481a14a8c0cd24a5081679f55181a22fb3b873c62cbfa",
+    "game/induction/cg/march/running_standard.gd": "9d4182799f460629c9e4edd792946a699c77730c172c106764168979b6e3b440",
+    "game/induction/cg/reach/Reach.tscn": "30dc4e583189edb42c54db2e1e32a4afd6f2171a04afee554261f88a7390ac47",
+    "game/induction/cg/reach/Transmit.tscn": "2fdbfa86fee675866bcf9649d7bf45ec7c84fa7eec12e0b262c27e21bfa4058c",
+    "game/induction/cg/reach/reach.gd": "d61be2f1f2c86e72de09f5c2fa0614131ba4d92ea73de61d8a870a22c4b81961",
+    "game/induction/cg/reach/transmit.gd": "8a1da285a66b8153ab981e2dfaba57e867232c3015e31c9a697498bb0154d4e4",
+    "game/induction/cg/shore/ContactView.tscn": "eb0dfbc78c6c5ec0ec8e455c5dab08385534feeb99c4e44a77fbbf68e9421f10",
+    "game/induction/cg/shore/contact_view.gd": "e2aa04648259f4f18f34cdf1a0c7aa98e85e3727648e55be95b424c2bdf7c56a",
+    "effects/cg_shore/Impact.tscn": "05ae034705f359fde224e64cff3c547f2a649911e33eff67e92a6739bd29334f",
+    "effects/cg_shore/crossfire.gd": "db1cf0929e9b96436f285fa447ce584fad3496f57f16e4131d48b49103fcecf8",
+    "effects/cg_shore/impact.gd": "58eba6961f9a39f8400ed1601e9e87831814645b8ce4c3c24942227f662a2216",
+    "effects/cg_shore/splinter.gdshader": "7b29c95826d587be26aa1043e2e3c9eec13dadd4b5864449aacccd71b2b3e882",
+    "effects/cg_shore/sweep_contact.gd": "d17d3fac687fed5cc82f1ce5026832b7159e163ad48e39a5165f8b488770c188"
+  },
+  "eastgate": "E11_SOUND stems_and_prints=2 samples_per_channel=91200 LUFS=-21.39 dBTP=-2.23 sha256=bbab3b6046faf4810dc07c964eb1f692cfb44d52f2ac02b7a5ab6ae8e4c35005 failures=0",
+  "p15_technical": {
+    "master/stems/mix.wav": {
+      "failures": [],
+      "review": [],
+      "subtitles": [
+        {
+          "file": "P15.en.srt",
+          "bytes": 75,
+          "sha256": "259b5f3252d2cf285c3af80310382203483e3ee5d1f560cedbc1be0aee99f2e2",
+          "cues": 1,
+          "end_ms": 2533
+        }
+      ],
+      "audio": {
+        "index": 0,
+        "codec_name": "pcm_s24le",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 2,
+        "bits_per_sample": 24,
+        "time_base": "1/48000",
+        "duration_ts": 235200
+      },
+      "timeline": {
+        "start_s": 0,
+        "reference_frames": 147,
+        "fps": 30
+      },
+      "sync": {
+        "start_delta_ms": 0.0,
+        "end_delta_ms": -0.0,
+        "decoded_audio_seconds": 4.9
+      },
+      "mix": {
+        "integrated_lufs": -16.03,
+        "true_peak_dbtp": -2.29,
+        "range_lu": 6.0
+      }
+    },
+    "review/audio/mix_bypass.wav": {
+      "failures": [],
+      "review": [],
+      "subtitles": [
+        {
+          "file": "P15.en.srt",
+          "bytes": 75,
+          "sha256": "259b5f3252d2cf285c3af80310382203483e3ee5d1f560cedbc1be0aee99f2e2",
+          "cues": 1,
+          "end_ms": 2533
+        }
+      ],
+      "audio": {
+        "index": 0,
+        "codec_name": "pcm_s24le",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 2,
+        "bits_per_sample": 24,
+        "time_base": "1/48000",
+        "duration_ts": 235200
+      },
+      "timeline": {
+        "start_s": 0,
+        "reference_frames": 147,
+        "fps": 30
+      },
+      "sync": {
+        "start_delta_ms": 0.0,
+        "end_delta_ms": -0.0,
+        "decoded_audio_seconds": 4.9
+      },
+      "mix": {
+        "integrated_lufs": -16.05,
+        "true_peak_dbtp": -2.36,
+        "range_lu": 5.6
+      }
+    }
+  },
+  "matched_knock_samples_per_channel": 91200,
+  "prologue_technical": {
+    "master/stems/mix.wav": {
+      "failures": [],
+      "review": [],
+      "subtitles": [
+        {
+          "file": "Prologue.en.srt",
+          "bytes": 922,
+          "sha256": "9fca0cd50f6d4dc3e90b4a097ea8e6450018509d523476873bde19646d6b0423",
+          "cues": 14,
+          "end_ms": 63667
+        }
+      ],
+      "audio": {
+        "index": 0,
+        "codec_name": "pcm_s24le",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 2,
+        "bits_per_sample": 24,
+        "time_base": "1/48000",
+        "duration_ts": 3062400
+      },
+      "timeline": {
+        "start_s": 0,
+        "reference_frames": 1914,
+        "fps": 30
+      },
+      "sync": {
+        "start_delta_ms": 0.0,
+        "end_delta_ms": 0.0,
+        "decoded_audio_seconds": 63.8
+      },
+      "mix": {
+        "integrated_lufs": -16.01,
+        "true_peak_dbtp": -2.28,
+        "range_lu": 13.2
+      }
+    },
+    "review/audio/mix_bypass.wav": {
+      "failures": [],
+      "review": [],
+      "subtitles": [
+        {
+          "file": "Prologue.en.srt",
+          "bytes": 922,
+          "sha256": "9fca0cd50f6d4dc3e90b4a097ea8e6450018509d523476873bde19646d6b0423",
+          "cues": 14,
+          "end_ms": 63667
+        }
+      ],
+      "audio": {
+        "index": 0,
+        "codec_name": "pcm_s24le",
+        "codec_type": "audio",
+        "sample_rate": "48000",
+        "channels": 2,
+        "bits_per_sample": 24,
+        "time_base": "1/48000",
+        "duration_ts": 3062400
+      },
+      "timeline": {
+        "start_s": 0,
+        "reference_frames": 1914,
+        "fps": 30
+      },
+      "sync": {
+        "start_delta_ms": 0.0,
+        "end_delta_ms": 0.0,
+        "decoded_audio_seconds": 63.8
+      },
+      "mix": {
+        "integrated_lufs": -15.97,
+        "true_peak_dbtp": -2.24,
+        "range_lu": 13.2
+      }
+    }
+  },
+  "rendered": {
+    "verified_stereo_24bit_tracks": 17,
+    "samples_per_channel_each": 3062400,
+    "maximum_integer_error": 0,
+    "dialogue_files": 11,
+    "events": 124,
+    "trigger_csv_sha256": "eda710a12e8909727fd0d58da2f84d57d2bf0148e7933aaf2c1daec8f24650fa",
+    "caption_sha256": "9fca0cd50f6d4dc3e90b4a097ea8e6450018509d523476873bde19646d6b0423",
+    "mix_sha256": "e9db9b384231dd28199323879d802b896e19cdb7e8343b0a328bf808c9570539",
+    "trigger_players": {
+      "Boots": 11,
+      "Breath": 1,
+      "Counterfire": 5,
+      "Crash": 1,
+      "Impact": 7,
+      "Rail/Gate": 1,
+      "Rail/Knock": 1,
+      "Rail/Radio": 2,
+      "Rail/Reply": 1,
+      "Shots": 33,
+      "Signals/FAN": 1,
+      "Signals/WEBBING": 1,
+      "Sweep": 1,
+      "Volley": 58
+    }
+  }
+}
