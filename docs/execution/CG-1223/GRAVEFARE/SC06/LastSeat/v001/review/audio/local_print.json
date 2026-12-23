@@ -1,0 +1,135 @@
+{
+  "scope": "LastSeat v001 private timing reference. Picture and listening review pending.",
+  "assets": {
+    "CG-FOLEY-LastSeat": {
+      "status": "delivered",
+      "final_path": "docs/execution/CG-1223/GRAVEFARE/SC06/LastSeat/v001/master/stems/mix.wav",
+      "sha256": "9a27de5b0205b26c57226ff5d9afb3d45716476216137bae66761800209dbd65",
+      "recipe": "source/audio/mix.json",
+      "objective_check": {
+        "ok": true,
+        "profile": "offline edit with source, length and PCM checks",
+        "audio_cli_status": 0,
+        "audio_cli_mono_check": {
+          "duration_s": 16.7,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak_dbfs": -2.16,
+          "rms_dbfs": -18.95,
+          "crest_db": 16.79,
+          "clipped_samples": 0,
+          "dc_offset": -2e-05,
+          "head_silence_s": 0.0,
+          "tail_silence_s": 0.044,
+          "zero_crossings_per_s": 1157,
+          "loop_seam_jump": 0.0,
+          "loop_seam_ratio": 0.0,
+          "warnings": [],
+          "ok": true
+        },
+        "manual_qc_sha256": "1376c0b5a5fbca0933e25832a8949af95babee28bdd66eba29b5e02457cd74e2",
+        "audio_srt": {
+          "master/stems/mix.wav": {
+            "failures": [],
+            "review": [],
+            "subtitles": [
+              {
+                "file": "LastSeat_offline.en.srt",
+                "bytes": 300,
+                "sha256": "cedb782a2fc8d3e7475ea69b3feacfcb22c144c3e616ad6c7e102c1a85b45d92",
+                "cues": 4,
+                "end_ms": 14330
+              }
+            ],
+            "audio": {
+              "index": 0,
+              "codec_name": "pcm_s24le",
+              "codec_type": "audio",
+              "sample_rate": "48000",
+              "channels": 2,
+              "bits_per_sample": 24,
+              "time_base": "1/48000",
+              "duration_ts": 801600
+            },
+            "timeline": {
+              "start_s": 0,
+              "reference_frames": 501,
+              "fps": 30
+            },
+            "sync": {
+              "start_delta_ms": 0.0,
+              "end_delta_ms": 0.0,
+              "decoded_audio_seconds": 16.7
+            },
+            "mix": {
+              "integrated_lufs": -16.05,
+              "true_peak_dbtp": -2.12,
+              "range_lu": 9.5
+            }
+          },
+          "review/audio/mix_bypass.wav": {
+            "failures": [],
+            "review": [],
+            "subtitles": [
+              {
+                "file": "LastSeat_offline.en.srt",
+                "bytes": 300,
+                "sha256": "cedb782a2fc8d3e7475ea69b3feacfcb22c144c3e616ad6c7e102c1a85b45d92",
+                "cues": 4,
+                "end_ms": 14330
+              }
+            ],
+            "audio": {
+              "index": 0,
+              "codec_name": "pcm_s24le",
+              "codec_type": "audio",
+              "sample_rate": "48000",
+              "channels": 2,
+              "bits_per_sample": 24,
+              "time_base": "1/48000",
+              "duration_ts": 801600
+            },
+            "timeline": {
+              "start_s": 0,
+              "reference_frames": 501,
+              "fps": 30
+            },
+            "sync": {
+              "start_delta_ms": 0.0,
+              "end_delta_ms": 0.0,
+              "decoded_audio_seconds": 16.7
+            },
+            "mix": {
+              "integrated_lufs": -16.39,
+              "true_peak_dbtp": -2.13,
+              "range_lu": 9.1
+            }
+          }
+        }
+      },
+      "output_license": {
+        "status": "unknown"
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run"
+    }
+  },
+  "delivery_sha256": {
+    "master/stems/armour.wav": "ea89ccd12a0483715eea506fe93c95a9e9d2d1d225aad3fb34587b67fa09f758",
+    "master/stems/chair.wav": "c54f3bdd8b7698bdd487324a7c777efb4dc9a5a30060d9a9c164788186982c9d",
+    "master/stems/dialogue_dry.wav": "e94e22cdc4cf810f4811ec67ea24640df4f34912d99d161fde8813dea98f64bd",
+    "master/stems/dialogue_wet.wav": "ef881427c600459566eba38c3f028d2ab7fd1ded834b824fa25b5c72d92fa4f2",
+    "master/stems/light.wav": "d1ea950a0c46ea3413ddf5f954080ea3aab5c9788587291b8f9c3b2c9eda838e",
+    "master/stems/mix.wav": "9a27de5b0205b26c57226ff5d9afb3d45716476216137bae66761800209dbd65",
+    "master/stems/reply.wav": "bbe1031975900f152599d8acb3f7158b57af7417b6004ab816194b5b1057dfa8",
+    "master/stems/room.wav": "ff8067be9f476b23f87cfc48dd35a7c9a2ddf53f545b69fde30f82e4af83c32d",
+    "master/stems/score.wav": "c7051850030e3afee212a02fcf6d1a06eb35555e39255bf6ebe37b32778b7ae1",
+    "master/stems/wheels.wav": "bf1769fed9aff611f90b284ae756c1a3568ca693b7ba32d85a9c972022730958",
+    "master/subtitles/LastSeat_offline.en.srt": "cedb782a2fc8d3e7475ea69b3feacfcb22c144c3e616ad6c7e102c1a85b45d92",
+    "review/audio/mix_bypass.wav": "8a0c7590f007c0b92bc41e8f1802eac7cf213063c180616d34263653e1b678bc",
+    "review/audio/signals.json": "3e0b1ab9920bf13395cd6669b7268424b8f495f6f8fcc09f08ee6bb63bd01887",
+    "source/audio/dialogue_as_supplied_48k.wav": "a2b16c45681d4e81894f17c49c951412e14b2de2e875ee0e15fef9a3c2e9ec21",
+    "source/audio/inputs.json": "37d4d91016cc6d3eca25565fd818c1096debd1101adc4f8ae813b3169ea385db",
+    "source/audio/mix.json": "ca72e40d994ff3bb08919cba36918b428883ba7d5caf8f76229b98f1269dcadf"
+  }
+}

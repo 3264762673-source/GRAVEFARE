@@ -1,0 +1,39 @@
+{
+  "project_files_sha256": {
+    "audio/field_score/FieldScore.tscn": "a2c894c4fa5c3c8065cdbd159fa1c2350b4aba7f2ebe12fd07188d74a4ae31ff",
+    "audio/field_score/field_score.gd": "927a4c716f153206a00d3a4b51a9f2d853490536e3288fdbfd2cfb15dd8e4463",
+    "audio/field_score/mail/pane_lamp.wav": "d1c25810ceda4c85761157055db2382ccb48fbc5273d1e75320364bd7fa8fb17",
+    "audio/field_score/mail/present.ogg": "bf64dbf2f2c527430f9fcd96bd3023a812b8cfa0d0c4b5d91c564cfe8e0981f4",
+    "audio/field_takes/dry.wav": "c4bb21414aedf7863abb0017f140e8bee46d46e9f3ebc8adc29096ce20697b30",
+    "audio/field_takes/fabric.wav": "45e4673cbbc60a42cefff42354dba387eb5892106e00f28dee7a650378a981e5",
+    "audio/field_takes/latch.wav": "72d280229713a401a27011c431263e09839010cf176ee89b37584b6c2fc3c3a3",
+    "audio/field_takes/sources.json": "f3ce9f7028d9c212a2e0cd36ce2ffc2376cc2ea7834fcf0dcd10271c049ab75a",
+    "audio/last_train/TrainRadio.tscn": "e441a8f37a8904936a87fc31fe116e6c2891cdd7fb7f85c3b5c2b403ecbf9e82",
+    "audio/last_train/train.wav": "055c72c79db812cb89d4ed9929970874e8134a42a5b6793b5cd1fa53b9bb3de6",
+    "audio/last_train/train_radio.gd": "a5edf99de882fd0cde018c23b22695f8ea4f60e4fefd6d6c2284db4d25ce8e12",
+    "audio/rail_english/fortyeight.wav": "175f8bfe34d7505caeb1545a353a152978c02ec154b710a97e366d66700184a8",
+    "audio/rail_english/spring.wav": "30348cd667f5594622c64cbeee003cdba775f289929cecd57def4f8afc056ebd",
+    "audio/seven_foley/Signals.tscn": "642e127b589856a088603086ed184b048066a1c4108bd9f78cf038c5990808dd",
+    "audio/seven_foley/cushion.wav": "e7e3ec253e41d44ab6db6d8a1a5055d82f7954ce3eada26c1c25a65b6458bfb7",
+    "audio/seven_foley/signals.gd": "8d214feda7fffa1616ef17309649155d1672f6439d0b019dcc8b61876b038133",
+    "docs/execution/CG-1223/v001/02-casting.csv": "479886f3b05cd1f9c99bc826c3b36390ec69d4f332a7858dcba376582579e0c6",
+    "docs/execution/CG-1223/v001/audition.md": "d368b53fe48994a93086edf2ba4f8cdbfeb1045df51ab94faab99542ba04572e",
+    "docs/execution/CG-1223/v001/direction.md": "f85a888c44edab5e0efa7aaea6376b4f1050c56a941aac787a24c848be7ccc66",
+    "docs/execution/CG-1223/v001/recording-pickups.csv": "cf1e03fe8f5392d21257724ec436d562866cfe1f380e9a5a9a8afa650d06b51c",
+    "game/greyline/dawn/departure_road.gd": "3dc5cb97104ae6c97410ca71e945a5f7ef4afb86388cc58c574796070c152289",
+    "game/greyline/through/mail_run.gd": "dc69814ef69c45c1f5613d0bda97370f2887229a1eee45db565ec5db8885fe0c",
+    "game/induction/orders.gd": "e0e4bcbe3ad245e374695bfa63de8c179bab456f140aea73f686da5f384d7430",
+    "tools/cg_sound/audit.py": "ec8131cc38ca86f9a5ac4942dbb1bd868928451de49712fc090f061974035eca",
+    "tools/cg_sound/last_ride.py": "249e46d489e486e9a257fdc4d7dddddb16ec9e66c7fff2247d491a94af9ee721",
+    "tools/cg_sound/mix.py": "a3849ad8ad9315510077ea2a5e9f7a3de215656955dbfa92143b405ed96c26c3",
+    "tools/cg_sound/ride.py": "85114941d0df19fa124ee952e8bc1de1a69bf278977e0b64bea3f201f14cba63",
+    "tools/cg_sound/turnover.py": "b96e89f7f2913ae5f88f9a15157615454622b1b55e3b4c402cf32575a74bf94a",
+    "tools/field/last_train_audio.py": "ee316b4b62252ebca7332b710e7c7c021573a3885dbeafc1a559a47987e8ff69",
+    "tools/seven/mail_score.py": "3160ce354a69fa28abb6080a83f5e889d1420f5056a245de7d702a208e783134"
+  },
+  "manual_shots_sha256": {
+    "cues.csv": "2964d22a564642f1ae581cdf6a2468469f4957d774d6aad80ee82b5ff41d8620",
+    "markers.csv": "12dba88ae00d923100a66b6be20784180432500b737e4742ea24e3eb45b8f00a"
+  },
+  "scope": "Existing local project use. Internal editorial review only. No new rights granted."
+}
