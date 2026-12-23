@@ -103,7 +103,7 @@ func _run() -> void:
 	vp.size = Vector2i(width, int(width * 9.0 / 16.0))
 	vp.scaling_3d_scale = 1.0
 	vp.msaa_3d = Viewport.MSAA_4X
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	root.add_child(vp)
 	stage = load(PATH).instantiate()
 	vp.add_child(stage)
@@ -142,13 +142,21 @@ func _run() -> void:
 	var actual := DisplayServer.get_name() != "headless" and permitted
 	u.data["rendered"] = actual
 	if actual:
+		vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		for view: String in views:
 			await _render(view)
 	if shot == "D06":
 		stage.close_journal()
 		u.check(not stage.is_reading(), "no residual reaction")
+	if not permitted and DisplayServer.get_name() != "headless":
+		# No shot is drawn. Allow the driver to settle queued uploads.
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
 	vp.queue_free()
 	await process_frame
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		await process_frame
 	u.finish(MARKER)
 
 
