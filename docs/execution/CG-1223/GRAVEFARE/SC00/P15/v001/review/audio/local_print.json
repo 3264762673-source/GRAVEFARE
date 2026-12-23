@@ -1,0 +1,155 @@
+{
+  "scope": "GRAVEFARE P15 v001 local WAV and SRT review only. No captured video or runtime.",
+  "assets": {
+    "CG-SOUND": {
+      "status": "delivered",
+      "final_path": "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/master/stems/mix.wav",
+      "sha256": "b91517bfe7cf7a443f187f8bfd0f918046ffb72a6793a7f76a88d4a22a226326",
+      "objective_check": {
+        "ok": true,
+        "manual_audio_and_srt": {
+          "mix": {
+            "failures": [],
+            "review": [],
+            "subtitles": [
+              {
+                "file": "P15.en.srt",
+                "bytes": 75,
+                "sha256": "259b5f3252d2cf285c3af80310382203483e3ee5d1f560cedbc1be0aee99f2e2",
+                "cues": 1,
+                "end_ms": 2533
+              }
+            ],
+            "audio": {
+              "index": 0,
+              "codec_name": "pcm_s24le",
+              "codec_type": "audio",
+              "sample_rate": "48000",
+              "channels": 2,
+              "bits_per_sample": 24,
+              "time_base": "1/48000",
+              "duration_ts": 235200
+            },
+            "timeline": {
+              "start_s": 0,
+              "reference_frames": 147,
+              "fps": 30
+            },
+            "sync": {
+              "start_delta_ms": 0.0,
+              "end_delta_ms": -0.0,
+              "decoded_audio_seconds": 4.9
+            },
+            "mix": {
+              "integrated_lufs": -16.03,
+              "true_peak_dbtp": -2.29,
+              "range_lu": 6.0
+            },
+            "subtitle_cps": 16.5811
+          },
+          "mix_bypass": {
+            "failures": [],
+            "review": [],
+            "subtitles": [
+              {
+                "file": "P15.en.srt",
+                "bytes": 75,
+                "sha256": "259b5f3252d2cf285c3af80310382203483e3ee5d1f560cedbc1be0aee99f2e2",
+                "cues": 1,
+                "end_ms": 2533
+              }
+            ],
+            "audio": {
+              "index": 0,
+              "codec_name": "pcm_s24le",
+              "codec_type": "audio",
+              "sample_rate": "48000",
+              "channels": 2,
+              "bits_per_sample": 24,
+              "time_base": "1/48000",
+              "duration_ts": 235200
+            },
+            "timeline": {
+              "start_s": 0,
+              "reference_frames": 147,
+              "fps": 30
+            },
+            "sync": {
+              "start_delta_ms": 0.0,
+              "end_delta_ms": -0.0,
+              "decoded_audio_seconds": 4.9
+            },
+            "mix": {
+              "integrated_lufs": -16.05,
+              "true_peak_dbtp": -2.36,
+              "range_lu": 5.6
+            },
+            "subtitle_cps": 16.5811
+          }
+        },
+        "manual_qc_sha256": "1376c0b5a5fbca0933e25832a8949af95babee28bdd66eba29b5e02457cd74e2",
+        "audio_cli_mono_check": {
+          "duration_s": 4.9,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak_dbfs": -2.49,
+          "rms_dbfs": -18.51,
+          "crest_db": 16.02,
+          "clipped_samples": 0,
+          "dc_offset": 4e-05,
+          "head_silence_s": 0.001,
+          "tail_silence_s": 0.001,
+          "zero_crossings_per_s": 2149,
+          "loop_seam_jump": 0.0,
+          "loop_seam_ratio": 0.0,
+          "warnings": [],
+          "ok": true
+        },
+        "first_220ms_mono_1000_7600hz_db_over_music": 17.0926,
+        "loudest_voice_10ms_window_start_ms": 52110,
+        "loudest_voice_10ms_rms_dbfs": -8.4569
+      },
+      "source": "existing project files, local print only",
+      "recipe": "source/audio/mix.json",
+      "input_sha256": {
+        "audio/field_takes/reply.wav": "fd49d01a16008dd414dd78c6d868fd7ad97f84ff70a72728774009e135e8090f",
+        "audio/rail_english/prologue/knockback.wav": "17e9ed5cc36ffeec693da250cfe544e28e88e873a451fd9adf7f497365eda7f5",
+        "audio/last_train/shore_air.ogg": "a9261956b26102511ec804c15ab7127efeff1e51d43f0033cab85f92a359b5fe",
+        "audio/last_train/shore_score.ogg": "efe676952927086f469ac5b8cfcc94d5f8113ad5ae0e1506aca256c47ad5f446"
+      },
+      "tap_ancestry": {
+        "source": "audio/sfx/_source/blade_chop__3.mp3",
+        "title": "HitWood",
+        "author": "NoisyRedFox",
+        "sha256": "d4ba34d21c7d104ae2caab07d085459a13a655f8bb8bc66c280ca2eb466730ff",
+        "license_reported": "CC0-1.0",
+        "start": 0.0,
+        "seconds": 0.10086167800453515
+      },
+      "output_license": {
+        "status": "unknown"
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run"
+    }
+  },
+  "delivery_sha256": {
+    "master/stems/dialogue_dry.wav": "2f570d78b6b8a8f9f6484f57d7c35a3b5d532c5d747b0f3b24847a15eb80f248",
+    "master/stems/dialogue_wet.wav": "1cf24e45171a51049909cffac0e8a6ae2ca0e7ecc1d47324b3c03b4f46796ebf",
+    "master/stems/environment.wav": "06d1158ec60f3db3648bbd22c6a871a7c5f83977c3cd5c0de678eaf731d826cd",
+    "master/stems/knocks.wav": "7633e4075ddb356719deb61963ce6b0bb94c19713c84fbea14884313c71290a4",
+    "master/stems/mix.wav": "b91517bfe7cf7a443f187f8bfd0f918046ffb72a6793a7f76a88d4a22a226326",
+    "master/stems/music.wav": "b03aee2995a8e94d577edab31966e2edc391f4391fa7828d3068d06d0c0b0914",
+    "master/subtitles/P15.en.srt": "259b5f3252d2cf285c3af80310382203483e3ee5d1f560cedbc1be0aee99f2e2",
+    "review/audio/cues.csv": "18f221bc300091517654bf0398aef0b1924ee9a5e97fcf9abb679e6c4694bd0e",
+    "review/audio/duration_exceptions.csv": "bc4422d2e56bad4d0ef6789d15b9c371e193e92b8f2dd27c9526bd6f1d838bb9",
+    "review/audio/level_check_01.json": "a079873dd2e429b7a5a3e5c6956dfb9f6f367d6041dbfe5c2e26eecb60dc7a2f",
+    "review/audio/mix_bypass.wav": "4c25a062084540ff619832a483efa84db2dcad497382f0a8f051ee98fed27dac",
+    "review/audio/signals.json": "8ddfa1f010482e6c32d8a57f4529d95a243beb7c70bdac8b4c3ec607ecc57ece",
+    "review/audio/timing.json": "f94c8f1f98d99162eca12c405da7e8271cbab1b75f979658fa276f817823c776",
+    "review/waveform.png": "8c7ae91e975cba43d097d369cb264368db3bf52b10612fc4d00a88e01d836d1e",
+    "source/audio/dialogue_as_supplied_48k.wav": "91aee7d29ba44580ea436e7c63afcfc556b49d7209d2b79ab39091491bcd5add",
+    "source/audio/inputs.json": "4f996e858cd822ef5f89ba503f4defd93f3ca35bc2387dd45cf420520a605815",
+    "source/audio/mix.json": "3fae93b594fcb0ce0234581e2d91e7cd1827841ba2577ffb41a9a7731a1d4750"
+  }
+}
