@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-23T06:44:01Z",
+  "stage": "production",
+  "stageLabel": "《冥票》剧情动画 · 首镜预演",
+  "works": [
+    {
+      "id": "cg-continuity",
+      "title": "五章剧情与原声核对",
+      "status": "in_progress",
+      "note": "",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-knock",
+      "title": "七号的两次敲击",
+      "status": "in_progress",
+      "note": "",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-seat",
+      "title": "归队回应与留座试剪",
+      "status": "planned",
+      "note": "",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-shots",
+      "title": "南岸与终章连续演出",
+      "status": "planned",
+      "note": "",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-field",
+      "title": "关卡取材和交还操作验证",
+      "status": "planned",
+      "note": "",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    }
+  ],
+  "docs": [
+    {
+      "id": "cg-plan",
+      "title": "制作顺序与验收",
+      "path": "docs/plan.md",
+      "note": "",
+      "workId": "cg-continuity",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-direct",
+      "title": "给七号留个座位",
+      "path": "docs/handoff/cg-1223/01-direction.md",
+      "note": "",
+      "workId": "cg-continuity",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-brief",
+      "title": "双敲首镜工作单",
+      "path": "docs/handoff/cg-1223/briefs/P15.md",
+      "note": "",
+      "workId": "cg-knock",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-review",
+      "title": "双敲逐帧审片记录",
+      "path": "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/qc/signoff.md",
+      "note": "",
+      "workId": "cg-knock",
+      "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    }
+  ],
+  "art": [],
+  "assets": [],
+  "scenes": []
+}
