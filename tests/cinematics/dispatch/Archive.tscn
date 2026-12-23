@@ -1,0 +1,172 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/cinematics/dispatch/archive.gd" id="study"]
+[ext_resource type="PackedScene" path="res://game/greyline/archive/ArchiveDrive.tscn" id="gear"]
+[ext_resource type="PackedScene" path="res://game/greyline/archive/VoiceCylinder.tscn" id="drum"]
+[ext_resource type="PackedScene" path="res://tests/cinematics/dispatch/Spanner.tscn" id="jaw"]
+[ext_resource type="PackedScene" path="res://tests/cinematics/dispatch/Coupling.tscn" id="link"]
+[ext_resource type="PackedScene" path="res://tests/cinematics/dispatch/WardHand.tscn" id="ward"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_normal.png" id="normal"]
+
+[sub_resource type="StandardMaterial3D" id="Case"]
+albedo_texture = ExtResource("iron")
+albedo_color = Color(0.26, 0.335, 0.39, 1)
+metallic = 0.21
+roughness = 0.76
+normal_enabled = true
+normal_texture = ExtResource("normal")
+normal_scale = 0.21
+uv1_scale = Vector3(4.5, 4.5, 1.0)
+
+[sub_resource type="BoxMesh" id="Back"]
+size = Vector3(5.7, 5.7, 0.1)
+material = SubResource("Case")
+
+[sub_resource type="ProceduralSkyMaterial" id="Overhead"]
+sky_top_color = Color(0.42, 0.506, 0.574, 1)
+sky_horizon_color = Color(0.33, 0.375, 0.4, 1)
+ground_horizon_color = Color(0.235, 0.24, 0.26, 1)
+ground_bottom_color = Color(0.097, 0.087, 0.084, 1)
+sun_angle_max = 1.0
+sun_curve = 0.0
+
+[sub_resource type="Sky" id="Bounce"]
+sky_material = SubResource("Overhead")
+
+[sub_resource type="Environment" id="LowerWell"]
+background_mode = 1
+background_color = Color(0.041,0.059,0.082,1)
+sky = SubResource("Bounce")
+ambient_light_source = 2
+ambient_light_color = Color(0.60,0.715,0.822,1)
+ambient_light_energy = 0.27
+ambient_light_sky_contribution = 0.0
+reflected_light_source = 2
+tonemap_mode = 2
+tonemap_exposure = 0.89
+tonemap_white = 2.1
+
+[sub_resource type="StandardMaterial3D" id="SteelClay"]
+albedo_color = Color(0.34, 0.37, 0.40, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="GloveClay"]
+albedo_color = Color(0.25, 0.28, 0.30, 1)
+roughness = 0.77
+
+[sub_resource type="StandardMaterial3D" id="ToolClay"]
+albedo_color = Color(0.52, 0.49, 0.44, 1)
+roughness = 0.71
+
+[node name="Dispatch" type="Node3D"]
+script = ExtResource("study")
+steel_clay = SubResource("SteelClay")
+glove_clay = SubResource("GloveClay")
+tool_clay = SubResource("ToolClay")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("LowerWell")
+
+[node name="Case" type="MeshInstance3D" parent="." groups=["scene_surface"]]
+position = Vector3(0.0,-0.24,-0.105)
+mesh = SubResource("Back")
+
+[node name="ArchiveDrive" parent="." instance=ExtResource("gear")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.239178421, -1.607847777, -0.048)
+script = null
+
+[node name="Coupling" parent="." instance=ExtResource("link")]
+
+[node name="Spanner" parent="." instance=ExtResource("jaw")]
+position = Vector3(-0.234614928, -0.170457723, 0.034)
+rotation_degrees = Vector3(0, 0, -54)
+
+[node name="Cylinder" parent="." instance=ExtResource("drum")]
+position = Vector3(0, -0.725, 0.382)
+
+[node name="Wrist" parent="." instance=ExtResource("ward")]
+position = Vector3(-0.43, -0.13, 0.181)
+rotation_degrees = Vector3(26,25,3)
+
+[node name="Fixtures" type="Node3D" parent="."]
+
+[node name="CageFill" type="DirectionalLight3D" parent="Fixtures"]
+rotation_degrees = Vector3(-33,-48,0)
+light_color = Color(0.665,0.795,0.929,1)
+light_energy = 0.24
+light_specular = 0.48
+shadow_enabled = true
+shadow_bias = 0.013
+shadow_normal_bias = 0.64
+shadow_blur = 1.3
+directional_shadow_mode = 0
+directional_shadow_max_distance = 3.4
+sky_mode = 1
+
+[node name="Bench" type="SpotLight3D" parent="Fixtures"]
+position = Vector3(0.455,0.316,0.460)
+rotation_degrees = Vector3(-30,49,0)
+light_color = Color(1.0,0.79,0.575,1)
+light_energy = 0.89
+spot_range = 1.55
+spot_attenuation = 0.96
+spot_angle = 34.0
+spot_angle_attenuation = 0.68
+shadow_enabled = true
+shadow_bias = 0.012
+shadow_normal_bias = 0.61
+shadow_blur = 1.3
+
+[node name="Rim" type="OmniLight3D" parent="Fixtures"]
+position = Vector3(-0.795,-0.052,0.384)
+light_color = Color(0.395,0.696,0.823,1)
+light_energy = 0.357
+light_specular = 0.93
+omni_range = 1.055
+omni_attenuation = 1.45
+
+[node name="Spindle" type="SpotLight3D" parent="Fixtures"]
+position = Vector3(-0.285,-0.113,0.869)
+rotation_degrees = Vector3(-41,-13,0)
+light_color = Color(1.0,0.720,0.445,1)
+light_energy = 0.335
+spot_range = 1.035
+spot_attenuation = 1.3
+spot_angle = 38.0
+spot_angle_attenuation = 1.15
+shadow_enabled = true
+shadow_bias = 0.011
+shadow_normal_bias = 0.71
+shadow_blur = 1.3
+
+[node name="Tooth" type="SpotLight3D" parent="Fixtures"]
+position = Vector3(-0.345,0.36,0.563)
+rotation_degrees = Vector3(-28.6,-31.5,0)
+light_color = Color(0.815,0.94,1.0,1)
+light_energy = 0.39
+light_specular = 0.91
+spot_range = 1.17
+spot_attenuation = 1.05
+spot_angle = 18.3
+spot_angle_attenuation = 1.29
+shadow_enabled = true
+shadow_bias = 0.014
+shadow_normal_bias = 0.53
+shadow_blur = 1.15
+
+[node name="Inspect" type="OmniLight3D" parent="Fixtures"]
+visible = false
+position = Vector3(-0.46,0.214,-0.51)
+light_color = Color(0.818,0.929,0.963,1)
+light_energy = 0.78
+omni_range = 1.6
+omni_attenuation = 1.02
+
+[node name="Lens" type="Camera3D" parent="."]
+position = Vector3(-0.013,0.063,0.786)
+rotation_degrees = Vector3(-14,15,0)
+current = true
+fov = 16.46069
+near = 0.025
+far = 5.5
