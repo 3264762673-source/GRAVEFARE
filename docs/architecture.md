@@ -65,3 +65,9 @@ CG-BENCH owns the contact on the existing passenger branch alone. Follow the ori
 ## Offline sound • private screenings
 
 CG-FOLEY owns deterministic mix, original sources, isolated effects stems, cue sheets, source checks and listening notes for the final ride and detached inserts. The old comparison log is immutable. Rebuild against the new protected visual inputs with current hashes and verify the original matched samples again. Conform P, E and B against locked picture separately when the edits are final. Keep every voice off the effect layers. No actor replacement or guess about an unbound line. Use mastered sound only on review copies. The application and actual field recording retain unmodified live dialogue.
+
+## Mercer • both actual approaches
+
+CG-APPROACH owns only the local acquisition fixture and authoring data. A first native 2560 × 1440 direct take, 570 draws, fell to 0.75 scale by draw 555 with Auto selected. Preserve that evidence. For a full native take select the game's ordinary High setting before entry, and measure every presented frame. Never force the resolution via the viewport or replace the default setting for ordinary players.
+
+Record the real approaches F04H–F05L and F04L–F05H as separate actions through the local test operator. No enemy removal, instant damage, invulnerability, movement snap, banked ticket, button fabrication or made-up profile. The second wheel must still be incomplete when that approach ends. The approved alternative of stopping immediately after a real F06 lock, before an access request, may only be used with proof that waiting, cooling and next events never start. The accepted F06 station timing study is independent. No gameplay chapter, camera, access check or saved state is changed.
