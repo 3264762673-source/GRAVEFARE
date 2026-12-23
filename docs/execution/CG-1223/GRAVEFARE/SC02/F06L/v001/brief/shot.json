@@ -1,0 +1,101 @@
+{
+  "id": "F06L",
+  "section": "F",
+  "section_zh": "第二章 · 炉心截流",
+  "section_en": "Mercer Works",
+  "title": "泵房止挡",
+  "sequence": "gateL",
+  "type": "engine_only",
+  "layer": "仅录实机",
+  "clock": "realtime_cue",
+  "clock_label": "实机首过",
+  "access": "before_access",
+  "trigger": "高先低后，第二阀完成到宿主前",
+  "condition": "仅首次完成 high → low，第二阀是低阀。读档、重试和宿主等待不占帧。",
+  "in_ms": 0,
+  "out_ms": 1360,
+  "duration_ms": 1360,
+  "frame_in": 0,
+  "frame_out_exclusive": 41,
+  "frame_count": 41,
+  "markers": [
+    {
+      "event_ms": 0,
+      "local_ms": 0,
+      "event_frame": 0,
+      "label": "阀门已记录"
+    },
+    {
+      "event_ms": 110,
+      "local_ms": 110,
+      "event_frame": 3,
+      "label": "蓄压取样末点"
+    },
+    {
+      "event_ms": 120,
+      "local_ms": 120,
+      "event_frame": 4,
+      "label": "止挡冲击"
+    },
+    {
+      "event_ms": 310,
+      "local_ms": 310,
+      "event_frame": 9,
+      "label": "冷色脉冲"
+    },
+    {
+      "event_ms": 740,
+      "local_ms": 740,
+      "event_frame": 22,
+      "label": "退雾取样"
+    },
+    {
+      "event_ms": 1360,
+      "local_ms": 1360,
+      "event_frame": 41,
+      "label": "清理偏移，转入平台判断"
+    }
+  ],
+  "cue_ids": [],
+  "opening_frame": "双阀已记录，最后一阀在泵房，保留玩家原来的镜头和枪口朝向",
+  "performance": "0 至 110 毫秒阀缘蓄压，120 毫秒止挡重击，310 毫秒第二股蒸汽，740 毫秒起冷雾回落。1360 毫秒清除镜头偏移",
+  "closing_frame": "炉仍热，门未开，机位回到原值。交还流程给游戏，画面不包含支付 UI",
+  "camera": "只录引擎机位。低阀与高阀的水平轻震方向相反，平移初相为正。禁止夺走瞄准方向",
+  "lighting": "暖炉与冷雾分层，泵房空间小，光晕不能淹没阀面。尊重低闪光",
+  "effects": "近层金属碎屑短弧，中层蒸汽脉冲，远层炉缝不熄灭。低档保留冲击读点",
+  "sound": "锁扣先到，120 毫秒金属重击，310 毫秒泄压与碎屑尾响，截止前收声。不给 cool 抢跑",
+  "acceptance": "首过一次。取消、重试、回读均不再播。未放行时冷却、门、后续波次、23 和 24 均不得开始",
+  "asset_ids": [
+    "works",
+    "valve",
+    "gauge",
+    "release",
+    "releasefx",
+    "releaseaudio",
+    "lowref",
+    "missionF",
+    "nearfoundry",
+    "pressurecode",
+    "radio",
+    "oldvalve",
+    "oldwheel"
+  ],
+  "paths": [
+    "game/greyline/foundry/FieldFoundry.tscn",
+    "game/v2/foundry/FoundryValve.tscn",
+    "game/seven/terminal/ValveReader.tscn",
+    "game/greyline/foundry/pressure_cue/Release.tscn",
+    "effects/foundry_surge/FoundrySurge.tscn",
+    "game/greyline/foundry/pressure_cue/release.gd",
+    "export/GRAVEFARE-CG-01-02/ref/low.jpg",
+    "game/greyline/foundry/field_foundry.gd",
+    "export/GRAVEFARE-20261222/Stills/04-Foundry.jpg",
+    "effects/foundry_surge/surge.gd",
+    "game/induction/field_transmission.gd",
+    "export/GRAVEFARE-CG-01-02/models/valve.png",
+    "export/GRAVEFARE-CG-01-02/models/wheel.png"
+  ],
+  "dispatch": "engine_capture_only",
+  "prompt_zh": "仅录实机，不能生成支付画面。高先低后，第二阀完成到宿主前。双阀已记录，最后一阀在泵房，保留玩家原来的镜头和枪口朝向。0 至 110 毫秒阀缘蓄压，120 毫秒止挡重击，310 毫秒第二股蒸汽，740 毫秒起冷雾回落。1360 毫秒清除镜头偏移。炉仍热，门未开，机位回到原值。交还流程给游戏，画面不包含支付 UI。只录引擎机位。低阀与高阀的水平轻震方向相反，平移初相为正。禁止夺走瞄准方向。近层金属碎屑短弧，中层蒸汽脉冲，远层炉缝不熄灭。低档保留冲击读点。检查原始时间，不以视频长度决定准入。",
+  "prompt_en": "Engine capture instruction only. Keep the player view at the second, lower valve. Hold pressure to 110 ms, strike at 120, send a second steam pulse at 310 and let mist fall from 740. Return camera offsets to their origin by 1360 ms. Keep the furnace hot, door closed and game view free of payment graphics. Preserve settings for reduced camera motion and flashes. This is a capture note, never a video generation request. No external UI, purchase action or simulated success."
+}

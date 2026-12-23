@@ -1,0 +1,14 @@
+id,source_class,description,path,sha256,shot_ids
+works,this_iteration,默瑟钢厂当前场景,game/greyline/foundry/FieldFoundry.tscn,d5079b81a37fe39f8191f185c2c92f42abd9d6d1b789f47c4cbe41eb4a991476,F01 │ F02 │ F03 │ F04H │ F04L │ F05L │ F05H │ F06L │ F06H │ F07 │ F08 │ F09 │ F10 │ F11
+lowref,prior_local_reference,旧低阀取景，需与本轮路线对帧,export/GRAVEFARE-CG-01-02/ref/low.jpg,b942dd55561c330ecea48377a292c6b4da8dcb46b782f91a0b2a2df491f81564,F02 │ F04L │ F05L │ F06L
+gauge,repository,阀门装表位置,game/seven/terminal/ValveReader.tscn,7e120c5f6027ea62890e41697177afb12e5f7ea24f8f674c2cf8b7840bde5a66,F03 │ F04H │ F04L │ F06L │ F06H
+valve,repository,阀体几何,game/v2/foundry/FoundryValve.tscn,e2a5baaa477ac9fbf17fbb05211d9f4f642c5240d2f36efbb3fc13fd71212bd6,F04H │ F04L │ F06L │ F06H
+release,this_iteration,本轮新增止挡声与微震编排，非原提交,game/greyline/foundry/pressure_cue/Release.tscn,2d21695e046fddd4ba57ac24f93edeefe1b85cf87aff7c0a3e33a3c9a1bced68,F06L │ F06H
+releasefx,this_iteration,本轮新增实时冲击，非离线素材,effects/foundry_surge/FoundrySurge.tscn,aa7a1da083d1016acf1e8f881991cdff986753a601dcb8a41b4d64fcdcca5b16,F06L │ F06H
+releaseaudio,this_iteration,本轮新增接触、镜头、声音同步,game/greyline/foundry/pressure_cue/release.gd,e6777eac50e550618b313d582186b12f7ff27b2ac6ee9edbeb3e3579331f25b4,F06L │ F06H
+oldvalve,prior_local_reference,阀体独立旧渲染，材质简化，拓扑以工程为准,export/GRAVEFARE-CG-01-02/models/valve.png,4392f205f84e1955f89213605a4fa3f05e109e554fdae396fef45799bb38883d,F04H │ F04L │ F06L │ F06H
+oldwheel,prior_local_reference,轮盘独立旧渲染，材质简化,export/GRAVEFARE-CG-01-02/models/wheel.png,4b4304487a67c274380e40791803a30d485336a2b641c8c36fe1e72e217fe442,F04H │ F04L │ F06L │ F06H
+nearfoundry,prior_local_reference,旧实录炉体纵深，付费效果以本地新版本为准,export/GRAVEFARE-20261222/Stills/04-Foundry.jpg,7451840c668dfe1f3c1e9a57f6262f54ba74e8d81fd0b51f9da0c7b5c4ad4113,F01 │ F02 │ F03 │ F04H │ F04L │ F05L │ F05H │ F06L │ F06H │ F07 │ F08 │ F09 │ F10 │ F11
+radio,repository,非镜头接管通讯与条件触发,game/induction/field_transmission.gd,c37a1738eb77d164c3f35620985f03228447546056704233faf71932579712f2,B01 │ B02 │ B03 │ B04 │ B05 │ B06 │ B07 │ B08 │ B09 │ B10 │ F01 │ F02 │ F03 │ F04H │ F04L │ F05L │ F05H │ F06L │ F06H │ F07 │ F08 │ F09 │ F10 │ F11 │ Y01 │ Y02 │ Y03W │ Y03E │ Y04 │ Y05 │ Y06 │ Y07 │ D01 │ D02 │ D03 │ D04 │ D05 │ D06 │ D07 │ D08 │ D09 │ D10 │ E01 │ E02 │ E03 │ E04 │ E05 │ E06 │ E07 │ E08 │ E09 │ E10 │ E11 │ E12 │ E13
+pressurecode,this_iteration,本轮新增实机时间轴,effects/foundry_surge/surge.gd,6ae41b5e31f09f7a9574735e57fd13862ac292ce2e508f4b08d6f5f9944cf23d,F06L │ F06H
+missionF,this_iteration,第二章门槛判断，只在实机核验,game/greyline/foundry/field_foundry.gd,424254d93831d14801c5ec21ee16ca0539609050f9a9d0952633cc6d0346be8a,F01 │ F02 │ F03 │ F04H │ F04L │ F05L │ F05H │ F06L │ F06H │ F07 │ F08 │ F09 │ F10 │ F11
