@@ -1,0 +1,67 @@
+{
+  "schema": "gravefare-cg-qc/1",
+  "profile": "review",
+  "kind": "shot",
+  "target": {
+    "min_size": [
+      1920,
+      1080
+    ],
+    "fps": 30,
+    "frames": 147
+  },
+  "tools": {
+    "ffmpeg": "ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "failures": [],
+  "review": [],
+  "subtitles": [],
+  "unchecked": [
+    "SRT sidecar not supplied"
+  ],
+  "art_approval": "human_review_required",
+  "source": {
+    "file": "P15_v001_clean.mp4",
+    "bytes": 13864458,
+    "sha256": "63b5dca362a48cd658a770af3b2e9a7e22123642245a6b7a09357309af32024e"
+  },
+  "format": {
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration": "4.900000",
+    "size": "13864458",
+    "bit_rate": "22635849"
+  },
+  "video": {
+    "index": 0,
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 2560,
+    "height": 1440,
+    "sample_aspect_ratio": "1:1",
+    "display_aspect_ratio": "16:9",
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "field_order": "progressive",
+    "r_frame_rate": "30/1",
+    "avg_frame_rate": "30/1",
+    "start_time": "0.000000",
+    "duration": "4.900000",
+    "bit_rate": "22631222",
+    "nb_frames": "147",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "timeline": {
+    "frames": 147,
+    "seconds": 4.9,
+    "start_s": 0.0,
+    "max_grid_error_ms": 0.0
+  },
+  "status": "TECHNICAL_PASS",
+  "exit_code": 0
+}
