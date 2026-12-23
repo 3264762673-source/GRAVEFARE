@@ -1,0 +1,14 @@
+{
+  "view": "empty",
+  "shot": "D06",
+  "run": "20261223-181037-d06-empty-v001-1102",
+  "status": "passed",
+  "checked": 13,
+  "errors": 0,
+  "project_changed": false,
+  "source_archive": "export/GRAVEFARE-CG-1223/production/D06/v001/empty",
+  "invocation": "engine-cli check run --project \"$PWD\" --script \"$PWD\"/tests/induction/cg_archive_check.gd --label d06-empty-v001 --fps 30 --resolution 1280x720 --timeout 480 -- --language=en shot=D06 reading=on held=off width=960 view=beauty frames=0,80",
+  "purpose": "Inspection only. Separate from the final optical pass.",
+  "count": 0,
+  "images": {}
+}

@@ -40,4 +40,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-CO
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-COACH/docs/execution/CG-COACH/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-COACH/result.md). Integrated 5259cab0 in a588bd9f on 2026-12-23. Material adapters remain local to the independent set. The real sill obscures the centre of the empty cushion from the external angle. The operator kept the two windows apart and the registered F09 unchanged. Grip registration correction already integrated at 1014f315. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-COACH and the merged topic branch cg1223-coach. No creator checkout, other worktree or media history was cleaned.

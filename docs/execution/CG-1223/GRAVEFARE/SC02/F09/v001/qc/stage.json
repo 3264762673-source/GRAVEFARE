@@ -1,0 +1,87 @@
+{
+  "revision": "3b70ec5d",
+  "image": "RGB sRGB 8-bit full range PNG",
+  "native_roles": "The shot is 123 frames. Additional passes are diagnostics of those same frame times.",
+  "runs": [
+    {
+      "view": "beauty",
+      "run": "20261223-173034-f09-beauty-v001-7b57",
+      "images": 123,
+      "checks": 770,
+      "errors": 0,
+      "project_changed": false,
+      "return_status": "passed",
+      "operator": "engine-cli check run --project \"$PWD\" --script \"$PWD\"/tests/induction/cg_window_check.gd --label f09-beauty-v001 --fps 30 --resolution 1280x720 --timeout 360 -- --language=en width=2560 view=beauty "
+    },
+    {
+      "view": "side",
+      "run": "20261223-173425-f09-side-v001-13ff",
+      "images": 123,
+      "checks": 647,
+      "errors": 0,
+      "project_changed": false,
+      "return_status": "passed",
+      "operator": "engine-cli check run --project \"$PWD\" --script \"$PWD\"/tests/induction/cg_window_check.gd --label f09-side-v001 --fps 30 --resolution 1280x720 --timeout 360 -- --language=en width=1920 view=side "
+    },
+    {
+      "view": "front",
+      "run": "20261223-173748-f09-front-v001-d4fa",
+      "images": 123,
+      "checks": 647,
+      "errors": 0,
+      "project_changed": false,
+      "return_status": "passed",
+      "operator": "engine-cli check run --project \"$PWD\" --script \"$PWD\"/tests/induction/cg_window_check.gd --label f09-front-v001 --fps 30 --resolution 1280x720 --timeout 360 -- --language=en width=1920 view=front "
+    },
+    {
+      "view": "clay",
+      "run": "20261223-173255-f09-clay-v001-26b3",
+      "images": 123,
+      "checks": 647,
+      "errors": 0,
+      "project_changed": false,
+      "return_status": "passed",
+      "operator": "engine-cli check run --project \"$PWD\" --script \"$PWD\"/tests/induction/cg_window_check.gd --label f09-clay-v001 --fps 30 --resolution 1280x720 --timeout 360 -- --language=en width=1920 view=clay "
+    },
+    {
+      "view": "hook",
+      "run": "20261223-173850-f09-hook-v001-6db9",
+      "images": 26,
+      "checks": 161,
+      "errors": 0,
+      "project_changed": false,
+      "return_status": "passed",
+      "operator": "engine-cli check run --project \"$PWD\" --script \"$PWD\"/tests/induction/cg_window_check.gd --label f09-hook-v001 --fps 30 --resolution 1280x720 --timeout 360 -- --language=en width=1920 view=hook frames=30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,48,49,50,51,52,53,62,74,87"
+    },
+    {
+      "view": "isolations",
+      "run": "20261223-174351-f09-isolations-layers-1017",
+      "images": 42,
+      "checks": 238,
+      "errors": 0,
+      "project_changed": false,
+      "return_status": "passed",
+      "operator": "engine-cli check run --project \"$PWD\" --script \"$PWD\"/tests/induction/cg_window_check.gd --label f09-isolations-layers --fps 30 --resolution 1280x720 --timeout 260 -- --language=en width=1920 view=isolations frames=0,34,51,62,86,122"
+    },
+    {
+      "view": "no_fx",
+      "run": "20261223-174446-f09-no_fx-layers-de5f",
+      "images": 6,
+      "checks": 46,
+      "errors": 0,
+      "project_changed": false,
+      "return_status": "passed",
+      "operator": "engine-cli check run --project \"$PWD\" --script \"$PWD\"/tests/induction/cg_window_check.gd --label f09-no_fx-layers --fps 30 --resolution 1280x720 --timeout 260 -- --language=en width=1920 view=no_fx frames=0,34,51,62,86,122"
+    },
+    {
+      "view": "fixed",
+      "run": "20261223-174459-f09-fixed-layers-90ea",
+      "images": 6,
+      "checks": 46,
+      "errors": 0,
+      "project_changed": false,
+      "return_status": "passed",
+      "operator": "engine-cli check run --project \"$PWD\" --script \"$PWD\"/tests/induction/cg_window_check.gd --label f09-fixed-layers --fps 30 --resolution 1280x720 --timeout 260 -- --language=en width=1920 view=fixed frames=0,34,51,62,86,122"
+    }
+  ]
+}
