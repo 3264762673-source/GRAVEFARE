@@ -1,0 +1,54 @@
+{
+  "source": "MercerEntry",
+  "measurement": "Compare each independent RGB engine image at 640 × 360 with seven decoded AVI frames around its expected frame. PSNR in RGB dB. Zero-based indices. Highest is closest. The AVI is Motion JPEG, so an exact pixel match is not expected.",
+  "rows": [
+    {
+      "shot": "F01",
+      "pic": "F01_dark.png",
+      "draw": 224,
+      "nearest_movie_frame": 224,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        19.83,
+        20.63,
+        22.63,
+        43.22,
+        22.53,
+        20.03,
+        19.16
+      ]
+    },
+    {
+      "shot": "F02",
+      "pic": "F02_heat.png",
+      "draw": 333,
+      "nearest_movie_frame": 333,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        17.13,
+        19.56,
+        30.94,
+        43.62,
+        30.22,
+        28.2,
+        27.46
+      ]
+    },
+    {
+      "shot": "F03",
+      "pic": "F03_two.png",
+      "draw": 424,
+      "nearest_movie_frame": 424,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        17.23,
+        17.17,
+        17.74,
+        43.16,
+        17.54,
+        17.08,
+        17.08
+      ]
+    }
+  ]
+}

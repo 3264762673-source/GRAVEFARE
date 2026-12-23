@@ -40,4 +40,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-WI
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-WINDOW/docs/execution/CG-WINDOW/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-WINDOW/result.md). Integrated 4fe69544 in 92303663 on 2026-12-23. The separate F09 picture landed at 3b70ec5d. Finger and webbing overlap was corrected before capture. The fourth pass keeps the actual gorget attached to the silhouette and the amber lamp away from white clipping. Technical close-ups still show the original faceted fingertips and stay separate. No carriage was added to the chapter. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-WINDOW and the merged topic branch cg1223-window. No creator checkout, other worktree or media history was cleaned.
