@@ -1,0 +1,317 @@
+{
+  "directA": {
+    "run_id": "20261223-171223-cg-approach-v001-4e26",
+    "status": "passed",
+    "duration_s": 10.32,
+    "headless": true,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_FREE_ROUTE_RESULT checks=30 failures=0",
+    "route": "direct",
+    "quality": {
+      "changes": [],
+      "max_scale": 0,
+      "min_scale": 0,
+      "native": false,
+      "request": "high",
+      "samples": 0
+    }
+  },
+  "throughA": {
+    "run_id": "20261223-171223-cg-approach-v001-a0c9",
+    "status": "passed",
+    "duration_s": 16.5,
+    "headless": true,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_FREE_ROUTE_RESULT checks=74 failures=0",
+    "route": "through",
+    "quality": {
+      "changes": [],
+      "max_scale": 0,
+      "min_scale": 0,
+      "native": false,
+      "request": "high",
+      "samples": 0
+    }
+  },
+  "highB": {
+    "run_id": "20261223-171531-cg-approach-v001-9e60",
+    "status": "passed",
+    "duration_s": 20.02,
+    "headless": true,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_APPROACH_RESULT checks=42 failures=0",
+    "route": "direct",
+    "order": "high_low",
+    "quality": {
+      "changes": [],
+      "max_scale": 0,
+      "min_scale": 0,
+      "native": false,
+      "request": "high",
+      "samples": 0
+    },
+    "elite_hits": 2
+  },
+  "lowB": {
+    "run_id": "20261223-171531-cg-approach-v001-dece",
+    "status": "passed",
+    "duration_s": 19.91,
+    "headless": true,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_APPROACH_RESULT checks=42 failures=0",
+    "route": "direct",
+    "order": "low_high",
+    "quality": {
+      "changes": [],
+      "max_scale": 0,
+      "min_scale": 0,
+      "native": false,
+      "request": "high",
+      "samples": 0
+    },
+    "elite_hits": 0
+  },
+  "highC": {
+    "run_id": "20261223-171631-cg-approach-v001-a298",
+    "status": "passed",
+    "duration_s": 17.4,
+    "headless": true,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_APPROACH_RESULT checks=44 failures=0",
+    "route": "direct",
+    "order": "high_low",
+    "quality": {
+      "changes": [],
+      "max_scale": 0,
+      "min_scale": 0,
+      "native": false,
+      "request": "high",
+      "samples": 0
+    },
+    "elite_hits": 14
+  },
+  "lowC": {
+    "run_id": "20261223-171631-cg-approach-v001-3905",
+    "status": "passed",
+    "duration_s": 17.65,
+    "headless": true,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_APPROACH_RESULT checks=44 failures=0",
+    "route": "direct",
+    "order": "low_high",
+    "quality": {
+      "changes": [],
+      "max_scale": 0,
+      "min_scale": 0,
+      "native": false,
+      "request": "high",
+      "samples": 0
+    },
+    "elite_hits": 18
+  },
+  "lowD": {
+    "run_id": "20261223-171852-cg-approach-v001-835c",
+    "status": "passed",
+    "duration_s": 11.89,
+    "headless": true,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_APPROACH_RESULT checks=44 failures=0",
+    "route": "direct",
+    "order": "low_high",
+    "quality": {
+      "changes": [],
+      "max_scale": 0,
+      "min_scale": 0,
+      "native": false,
+      "request": "high",
+      "samples": 0
+    },
+    "elite_hits": 15,
+    "first_pose": 2.06
+  },
+  "highE": {
+    "run_id": "20261223-171942-cg-approach-v001-78f6",
+    "status": "passed",
+    "duration_s": 12.03,
+    "headless": true,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_APPROACH_RESULT checks=47 failures=0",
+    "route": "direct",
+    "order": "high_low",
+    "quality": {
+      "changes": [],
+      "max_scale": 0,
+      "min_scale": 0,
+      "native": false,
+      "request": "high",
+      "samples": 0
+    },
+    "elite_hits": 10,
+    "first_pose": 1.94
+  },
+  "lowE": {
+    "run_id": "20261223-172002-cg-approach-v001-259e",
+    "status": "passed",
+    "duration_s": 10.68,
+    "headless": true,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_APPROACH_RESULT checks=47 failures=0",
+    "route": "direct",
+    "order": "low_high",
+    "quality": {
+      "changes": [],
+      "max_scale": 0,
+      "min_scale": 0,
+      "native": false,
+      "request": "high",
+      "samples": 0
+    },
+    "elite_hits": 15,
+    "first_pose": 2.06
+  },
+  "defaultE": {
+    "run_id": "20261223-172100-cg-approach-v001-5c11",
+    "status": "passed",
+    "duration_s": 8.71,
+    "headless": true,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_FREE_ROUTE_RESULT checks=29 failures=0",
+    "route": "direct",
+    "quality": {
+      "changes": [],
+      "max_scale": 0,
+      "min_scale": 0,
+      "native": false,
+      "request": "auto",
+      "samples": 0
+    }
+  },
+  "highR": {
+    "run_id": "20261223-172105-cg-approach-v001-677b",
+    "status": "passed",
+    "duration_s": 28.95,
+    "headless": false,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_APPROACH_RESULT checks=60 failures=0",
+    "route": "direct",
+    "order": "high_low",
+    "quality": {
+      "changes": [
+        {
+          "draw": 219,
+          "scale": 1,
+          "tier": "high"
+        }
+      ],
+      "max_scale": 1,
+      "min_scale": 1,
+      "native": true,
+      "request": "high",
+      "samples": 1138
+    },
+    "elite_hits": 10,
+    "first_pose": 1.94,
+    "files_sha256": {
+      "F01_dark.png": "003e0e5b11be33b852f8a48307af936df45d3d5f28f81c93306364a24466904c",
+      "F02_heat.png": "7c0e26e6939b30381b105903383f696dbc87ebd0defcfafa8cc307e201887e58",
+      "F03_two.png": "b547e69c3b592d39f96b3f5a873fdd8e5f29a98fb5a0f5d93716c4a78742614b",
+      "F04H_exit.png": "935e70561d29d37f04217ab6ff9c4429e108b9d848c730cc4e77b17757e8d2ec",
+      "F04H_floor.png": "4b194666d4ac3a9700d1882836c166b9a6269720efe759e9376e20553842273b",
+      "F04H_last_notch.png": "fcddc3f6d5c52f7c0970cc35a95cb4e8c3e686b976f1a9d33e7796adebf9e3a7",
+      "F04H_vent.png": "c1ccd423b2da7f9e8b9096426232b3f5c3a0e79ece850183fccf2ad53848ac51",
+      "F05L_burst.png": "795d49e13b334ec98c78f44eb93db738e58674e1b1fd5efa50f4b55b1a5ae2b5",
+      "F05L_guard.png": "2255e03c479baa3c82d87745b8c86cb179502dbdc5edd3df43ed8260d2fa5fd5",
+      "F05L_hit.png": "c8fea29dc5ac8358594fb37fd9fde57b490abc1c4d2d3f5cb90e86a052566481",
+      "F05L_in_reach.png": "a8cb128674e41c09c9ca863289798b62d827c6dfc7937789d9573aeeb95c5784",
+      "result.json": "fe65e01b5be428d2064602156d844d9114f0ec249fa1b9a5d0e7cc367e3cbafa"
+    }
+  },
+  "lowR": {
+    "run_id": "20261223-172138-cg-approach-v001-e3c3",
+    "status": "passed",
+    "duration_s": 30.46,
+    "headless": false,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_APPROACH_RESULT checks=60 failures=0",
+    "route": "direct",
+    "order": "low_high",
+    "quality": {
+      "changes": [
+        {
+          "draw": 219,
+          "scale": 1,
+          "tier": "high"
+        }
+      ],
+      "max_scale": 1,
+      "min_scale": 1,
+      "native": true,
+      "request": "high",
+      "samples": 1184
+    },
+    "elite_hits": 15,
+    "first_pose": 2.06,
+    "files_sha256": {
+      "F01_dark.png": "003e0e5b11be33b852f8a48307af936df45d3d5f28f81c93306364a24466904c",
+      "F02_heat.png": "7c0e26e6939b30381b105903383f696dbc87ebd0defcfafa8cc307e201887e58",
+      "F03_two.png": "b547e69c3b592d39f96b3f5a873fdd8e5f29a98fb5a0f5d93716c4a78742614b",
+      "F04L_above.png": "fe152388582d859fc78165ddd06b61d52c5e4f4f6076a41b8ec3dfd7e2e5b3b0",
+      "F04L_deck_ready.png": "caf7784dbb576ad1f22a8b23ebf442d8125cfbe09a907b7eabb9975dfddc701d",
+      "F04L_exit.png": "21b2ce0b1cbdff57e0a7e1492d90426df860b9d0c3fbfa1f35bf7d4f40fe486b",
+      "F04L_last_notch.png": "4f6ab65587df9254dc336a7a1c40ed06db0151a1481cb9f24efe4fc7b80d0a06",
+      "F05H_burst.png": "e5de8be7831e3bb2a06b6c8445f53ddd8a7e23059056d26b3bad3f06daed45d6",
+      "F05H_guard.png": "04f27bc9facd5295c444875d54f98e2ced043067442c7b17920529efdb72b1c5",
+      "F05H_hit.png": "dc15d711b4b065e44c712b478382e7bb79cc75bc557ed1cdf7ba2d1e61e150a3",
+      "F05H_in_reach.png": "bad17a3f08fd3d67ab2a92dffe415fb7c4b2dec9b53291c0c74e0f0627d6edcd",
+      "result.json": "16cd10a6e39e671bfb2eb158baecfd13eba2c7b5f31ab3a998d9b9a8c5403e01"
+    }
+  },
+  "throughF": {
+    "run_id": "20261223-172300-cg-approach-v001-33af",
+    "status": "passed",
+    "duration_s": 27.52,
+    "headless": true,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_FREE_ROUTE_RESULT checks=74 failures=0",
+    "route": "through",
+    "quality": {
+      "changes": [],
+      "max_scale": 0,
+      "min_scale": 0,
+      "native": false,
+      "request": "high",
+      "samples": 0
+    }
+  },
+  "directF": {
+    "run_id": "20261223-172333-cg-approach-v001-c6d5",
+    "status": "passed",
+    "duration_s": 15.6,
+    "headless": true,
+    "fps": 30,
+    "resolution": "640x360",
+    "marker": "CG_FREE_ROUTE_RESULT checks=30 failures=0",
+    "route": "direct",
+    "quality": {
+      "changes": [],
+      "max_scale": 0,
+      "min_scale": 0,
+      "native": false,
+      "request": "high",
+      "samples": 0
+    }
+  }
+}
