@@ -22,7 +22,6 @@ const CARDS := {
 	"two": "F03",
 }
 
-
 var _route: String
 var _listen: bool
 var _draw_index: int = -1
@@ -39,48 +38,11 @@ var _live := false
 var _shots_fired: int = 0
 var _illustrated: Dictionary = {}
 var _began_ms: int
-
-
-class BelfryPilot extends "res://tests/induction/field_run.gd":
-	## The operator can let a situational request finish by waiting to pull
-	## the lever. To hear a fading signal, step out while covering the bank.
-	var listen: bool
-	var lever_at := -1.0
-	var defence_at := -1.0
-
-	func _maybe_interact(node: Node3D) -> void:
-		if listen and node == mission.lever and node.enabled:
-			if lever_at < 0.0:
-				lever_at = _game_t
-			if _game_t - lever_at < 3.8:
-				if player.global_position.distance_to(node.global_position) < 3.0:
-					intent.look = Vector2.ZERO
-					intent.move = Vector2.ZERO
-					_aim_at(node.call(&"aim_point"), 1.0 / 60.0, false)
-				return
-		super._maybe_interact(node)
-
-	func _goal() -> Vector3:
-		if listen and mission.phase == &"hold":
-			if defence_at < 0.0:
-				defence_at = _game_t
-			if _game_t - defence_at < 6.2:
-				return RELAY_STAND + Vector3(0, 0, 10)
-		return super._goal()
-
-	func _pilot(dt: float) -> void:
-		if listen and mission.phase == &"exit" and mission.orders.transmission.current_key() != "":
-			intent.clear()
-			_aim_at(mission.back_door.global_position + Vector3.UP, dt, false)
-			return
-		super._pilot(dt)
-		intent.block = false
-		if intent.melee and player.weapons.fire_execution_target() != null:
-			intent.melee = false
-			intent.fire = true
-			intent.fire_pressed = true
-		if mission.step == 3 and not mission.spawned_segments.has(&"gallery3"):
-			intent.reload = true
+var _ranges: Array[Dictionary] = []
+var _voice_bus: int
+var _look_targets: Array[StringName] = []
+var _observed_bell: Dictionary = {}
+var _in_draw: bool
 
 
 func _initialize() -> void:
@@ -135,6 +97,10 @@ func _run() -> void:
 		"lines": _lines,
 		"levels": _started,
 		"images": _illustrated,
+		"ranges": _ranges,
+		"look_targets": _look_targets,
+		"bell": _observed_bell,
+		"sample_rate": int(AudioServer.get_mix_rate()),
 	}
 	if _route not in ["through", "direct"] or _arg("exit", "listen") not in ["listen", "early"]:
 		u.check(false, "route=through|direct and exit=listen|early")
@@ -173,6 +139,7 @@ func _play() -> void:
 	var bus: Node = root.get_node("CombatEvents")
 	bus.level_started.connect(_started_level)
 	bus.weapon_fired.connect(_shot_fired)
+	game.level_loaded.connect(_watch_level)
 	var menu: Control = menus.v2_main_menu()
 	_stage = "menu"
 	_mark("ready")
@@ -191,7 +158,6 @@ func _play() -> void:
 	if not await _wait_level(game.foundry_path):
 		return
 	await _enter(true)
-	_attach("mercer")
 	await _fork()
 	_detach("fork_stop")
 	var expected: Array = (
@@ -225,7 +191,7 @@ func _station() -> bool:
 	mission.phase_changed.connect(first._on_pilot_phase)
 	mission.checkpoint_reached.connect(_belfry_save)
 	player.set_input_owner(&"script")
-	_attach("belfry")
+	mission.bell.tolled.connect(_observe_bell)
 	var skipped := false
 	for tick: int in 18000:
 		await physics_frame
@@ -254,6 +220,7 @@ func _station() -> bool:
 	_detach("report")
 	u.check(skipped and won, "skip then survive and evacuate")
 	u.check(_shots_fired > 0 and mission.stats.kills > 0, "real combat")
+	u.check(_observed_bell.get("swinging", false), "relay started the bell motion")
 	u.check(_belfry_checkpoints == [&"bridge", &"relay"], "actual Belfry checkpoints")
 	return won
 
@@ -287,17 +254,28 @@ func _fork() -> void:
 		if player.locked:
 			continue
 		var aim := Vector3(20, 5, 23)
-		if key == "heat":
-			var low: bool = orders.transmission._remaining > 1.5
-			aim = exits[0 if low else 1].global_position + Vector3.UP
-		_aim_at(aim, dt, false)
+		var side: StringName = &""
+		var remaining: float = orders.transmission._remaining
+		if (key == "dark" and remaining < 0.60) or key == "heat":
+			var low: bool = key == "dark" or remaining > 1.85
+			var target: Node3D = exits[0 if low else 1]
+			side = target.name
+			aim = target.global_position + Vector3.UP
+		var aligned: bool = _aim_at(aim, dt, false)
+		# Ease the operator's turn across both pipe entrances. The live
+		# first-person camera retains its own head motion and projection.
+		intent.look = intent.look.limit_length(deg_to_rad(108.0) * dt)
+		if aligned and not side.is_empty() and not _look_targets.has(side):
+			_look_targets.append(side)
+			_mark("look " + String(side))
 		if (
 				(key == "dark" and player.position.z > 45.9)
-				or (key == "two" and player.position.z > 44.3)
+				or (key == "two" and aligned and player.position.z > 44.3)
 		):
 			intent.move = Vector2(0, 0.5)
 	intent.clear()
 	u.data["foundry"] = { "stats": mission.stats.duplicate(), "wheels": mission.shut_order.size() }
+	u.check(_look_targets == [&"TunnelSouth", &"GalleryRamp"], "looked left then right")
 	u.check(
 			tail > 20 and player.alive and arrival.distance_to(player.position) > 0.5,
 			"live walk through Mercer intro"
@@ -313,17 +291,42 @@ func _fork() -> void:
 	)
 
 
-func _attach(place: String) -> void:
-	_stage = place
+func _observe_bell() -> void:
+	var toll: AudioStreamPlayer3D = mission.bell.get_node("Toll")
+	_observed_bell.merge(
+			{
+				"stream": toll.stream.resource_path if toll.stream else "",
+				"playing": toll.playing,
+				"swinging": mission.bell.is_swinging(),
+				"relay": mission.relay_progress,
+				"physics": Engine.get_physics_frames(),
+			}
+	)
+	_mark("bell_motion")
+
+
+func _watch_level(loaded: Node) -> void:
+	# GameRoot emits this after mission start and before the first draw.
+	# Attach here so even an instant direct arrival includes the first call.
+	level = loaded
+	mission = level.get_node("Mission")
+	player = game.player
+	intent = player.intent
+	orders = level.get_node("Orders")
+	_stage = "mercer" if level.level_id == &"field_foundry" else "belfry"
 	_observing = true
 	_live = false
 	_last_order = -1
 	_channel = orders.get_node("Dialogue")
+	_voice_bus = AudioServer.get_bus_index(_channel.bus)
+	_channel.finished.connect(_voice_finished)
 	_stream = null
 	_mark("bound")
 
 
 func _detach(tag: String) -> void:
+	if _live:
+		_close_range(_draw_index + 1)
 	_end_line(tag)
 	_observing = false
 	_stage = tag
@@ -333,7 +336,19 @@ func _detach(tag: String) -> void:
 func _draw() -> void:
 	_draw_index += 1
 	if _observing:
+		_in_draw = true
 		_observe()
+		_in_draw = false
+
+
+func _close_range(exclusive: int) -> void:
+	if _rendered:
+		_ranges.back()["draw_out"] = exclusive
+
+
+func _voice_finished() -> void:
+	if _cue != "" and _current_line.voice == _channel.stream.resource_path:
+		_current_line["finished_process"] = Engine.get_process_frames()
 
 
 func _observe() -> void:
@@ -348,6 +363,10 @@ func _observe() -> void:
 	if _live != now:
 		_live = now
 		_mark("live" if now else "suspended")
+		if not now:
+			_close_range(_draw_index)
+		elif _rendered:
+			_ranges.append({ "stage": _stage, "draw_in": _draw_index })
 		if now:
 			u.check(
 					root.get_camera_3d() == player.camera and not game.desktop_input.blocked,
@@ -365,6 +384,10 @@ func _observe() -> void:
 	if _cue.is_empty():
 		return
 	_remaining = card._remaining
+	if _voice_bus >= 0:
+		var peak: float = AudioServer.get_bus_peak_volume_left_db(_voice_bus, 0)
+		if peak > _current_line.voice_bus_peak_db:
+			_current_line["voice_bus_peak_db"] = snappedf(peak, 0.01)
 	var playing: AudioStream = (
 			_channel.stream if _channel.playing and not _channel.stream_paused
 			else null
@@ -374,6 +397,7 @@ func _observe() -> void:
 		if playing != null:
 			_current_line["voice"] = playing.resource_path
 			_current_line["voice_draw"] = _draw_index
+			_current_line["voice_process"] = Engine.get_process_frames()
 			_current_line["voice_clock"] = snappedf(card._duration - _remaining, 0.001)
 			_mark("voice")
 	if card.is_visible_in_tree() and card.modulate.a >= 0.9 and not _current_line.has("visible"):
@@ -396,6 +420,8 @@ func _start_line(key: String, card: Label) -> void:
 		"process_in": Engine.get_process_frames(),
 		"window_s": card._duration,
 		"voice": "",
+		"voice_bus_peak_db": -200.0,
+		"voice_bus": _channel.bus,
 		"speaker": String(card._lines.front().role) if not card._lines.is_empty() else "NAT SHAW",
 	}
 	_lines.append(_current_line)
@@ -425,6 +451,7 @@ func _mark(event: String) -> void:
 		"event": event,
 		"stage": _stage,
 		"draw": _draw_index,
+		"post_draw": _in_draw,
 		"process": Engine.get_process_frames(),
 		"physics": Engine.get_physics_frames(),
 		"wall_ms": Time.get_ticks_msec() - _began_ms,
@@ -468,9 +495,14 @@ func _audit() -> void:
 		var key: String = line.key
 		u.check(CARDS.has(key) and not observed.has(key), "single known cue " + key)
 		observed.append(key)
+		if (
+				(_listen and key in ["count", "correction", "terminus"])
+				or key in ["dark", "heat", "two"]
+		):
+			u.check(not line.interrupted, "uninterrupted " + key)
 		if key in ["dark", "heat"]:
 			u.check(line.voice == "", "candidate remains silent " + key)
-		elif not line.interrupted:
+		elif not line.interrupted or not line.voice.is_empty():
 			u.check(
 					line.voice == "res://audio/rail_english/" + key + ".wav",
 					"matching voice " + key
@@ -495,3 +527,45 @@ func _audit() -> void:
 				observed.slice(-6, -3) == ["count", "correction", "terminus"],
 				"headcount to next stop"
 		)
+
+
+class BelfryPilot extends "res://tests/induction/field_run.gd":
+	## The operator can let a situational request finish by waiting to pull
+	## the lever. To hear a fading signal, step out while covering the bank.
+	var listen: bool
+	var lever_at := -1.0
+	var defence_at := -1.0
+
+	func _maybe_interact(node: Node3D) -> void:
+		if node == mission.lever and node.enabled:
+			if lever_at < 0.0:
+				lever_at = _game_t
+			if _game_t - lever_at < (3.8 if listen else 1.45):
+				if player.global_position.distance_to(node.global_position) < 3.0:
+					intent.look = Vector2.ZERO
+					intent.move = Vector2.ZERO
+					_aim_at(node.call(&"aim_point"), 1.0 / Engine.physics_ticks_per_second, false)
+				return
+		super._maybe_interact(node)
+
+	func _goal() -> Vector3:
+		if listen and mission.phase == &"hold":
+			if defence_at < 0.0:
+				defence_at = _game_t
+			if _game_t - defence_at < 6.2:
+				return RELAY_STAND + Vector3(0, 0, 10)
+		return super._goal()
+
+	func _pilot(dt: float) -> void:
+		if listen and mission.phase == &"exit" and mission.orders.transmission.current_key() != "":
+			intent.clear()
+			_aim_at(mission.back_door.global_position + Vector3.UP, dt, false)
+			return
+		super._pilot(dt)
+		intent.block = false
+		if intent.melee and player.weapons.fire_execution_target() != null:
+			intent.melee = false
+			intent.fire = true
+			intent.fire_pressed = true
+		if mission.step == 3 and not mission.spawned_segments.has(&"gallery3"):
+			intent.reload = true
