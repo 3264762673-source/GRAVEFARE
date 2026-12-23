@@ -1,5 +1,5 @@
 extends Node3D
-## Presentation only. A clamp on the ninth slot of the left rail. The same
+## Presentation only. A clamp on the last slot of the left rail. The same
 ## local coordinates serve both the moving carriage and the isolated insert.
 
 const FIRST := 0.080

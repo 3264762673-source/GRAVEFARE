@@ -162,7 +162,7 @@ instance_count = 7
 script = ExtResource("code")
 
 [node name="RailReply" parent="." instance=ExtResource("answer")]
-position = Vector3(-1.23, 1.7343, 2.593)
+position = Vector3(-1.23, 1.7343, 3.003)
 rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Block" type="MeshInstance3D" parent="."]
