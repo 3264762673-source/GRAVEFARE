@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/induction/front_line.gd" id="1_track"]
+[ext_resource type="PackedScene" path="res://effects/cg_shore/Impact.tscn" id="strike"]
 [ext_resource type="PackedScene" path="res://game/induction/cg/march/Ward.tscn" id="ward"]
 [ext_resource type="PackedScene" path="res://game/induction/cg/march/RifleHands.tscn" id="hands"]
 [ext_resource type="PackedScene" path="res://game/induction/cg/KnockStudy.tscn" id="knock"]
@@ -120,6 +121,8 @@ view = ExtResource("contact")
 position = Vector3(0.95, 0, -3.1)
 
 [node name="Brute" parent="." instance=ExtResource("3_lead")]
+
+[node name="ImpactFX" parent="." instance=ExtResource("strike")]
 
 [node name="Left" parent="." instance=ExtResource("4_pack")]
 

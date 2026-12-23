@@ -16,6 +16,9 @@ const FAILURES := [18.88,20.14,18.05,20.86,19.73,25.32]
 const IMPACTS := [1.65,3.49,4.35,6.82,8.54,9.56,10.65]
 # At 0.95 s the right blade crosses the visor on this rig.
 const SWEEP := HIT - 0.95
+const Sweep = preload("res://effects/cg_shore/sweep_contact.gd")
+const Volley = preload("res://effects/cg_shore/crossfire.gd")
+var _blade := Sweep.new()
 
 @onready var _casts: Array[Node3D] = [$Finn, $Brute, $Left, $Middle, $Right, $Bell, $Hayes, $Flank, $Hunter, $Reed, $Price, $Mason]
 @onready var _brute: Skeleton3D = $Brute/Model/Armature/Skeleton3D
@@ -273,6 +276,8 @@ func hold(on: bool) -> void:
 
 
 func stop() -> void:
+	$ImpactFX.clear()
+	$Firelight.light_energy = 0.0
 	$KnockStudy.reset()
 	_shore_time = -1.0
 	for layer in _shore_layers:
@@ -333,6 +338,7 @@ func _rush(seconds: float, punch: float) -> Vector3:
 		for bone in stride.size():
 			_brute.set_bone_pose(bone, stride[bone].interpolate_with(_brute.get_bone_pose(bone), weight))
 		_casts[1].rotation.y += 0.56 * lunge
+		_blade.seat(seconds - HIT, self, _brute)
 	return charge + Vector3(0.12, 1.58 + 0.04 * sin(seconds * 5.0), 0.11)
 
 
@@ -525,9 +531,11 @@ func _debris(t: float) -> void:
 			var slot: int = [2,3,5,7,7,8,8][i]
 			var origin := _casts[slot].position
 			base = Vector3(origin.x,1.14,origin.z+0.21)
+			if IMPACTS[i] >= HELMET:
+				base = Volley.CHIPS[roundi(IMPACTS[i]*1000.0)]
 	for i in _sparks.size():
 		var shard := _sparks[i]
-		shard.visible = age < 0.37
+		shard.visible = age < 0.37 and $ImpactFX.gain > 0.0 and (t < HELMET or $ImpactFX.detail)
 		if not shard.visible:
 			continue
 		var angle := 0.37+i*2.4
@@ -565,24 +573,40 @@ func _weapon(t: float, camera: Transform3D, age: float, target: Vector3, punch: 
 	$SevenGun/RifleHands.perform(t,age,_ward.visible)
 	var mouth := to_local($SevenGun/Muzzle.global_position)
 	var hot := 1.0-smoothstep(0.014,0.079,age)
+	var pov := t >= HELMET
+	var from := mouth
+	if pov:
+		var shot := roundi((t-age)*1000.0)
+		if age < 0.15:
+			target = Volley.TO[shot]
+			from = Volley.FROM[shot]
+		$ImpactFX.fire(mouth,hot,age,shot,t-HIT,_blade.plane())
+		hot *= $ImpactFX.gain
 	$Firelight.position = mouth
 	$Firelight.light_energy = 4.0*hot
-	$SevenGun/Spark.visible = hot > 0.0
+	$SevenGun/Spark.visible = hot > 0.0 and not pov
 	$SevenGun/Spark.scale = Vector3(.47,.47,1.8)*maxf(hot,0.01)
 	$Rifle/Flash.visible = false
-	$Trace.visible = age < 0.062
+	var flight := Volley.FLIGHT if pov else 0.062
+	$Trace.visible = age < flight and $ImpactFX.gain > 0.0
 	if $Trace.visible:
-		var beam := target-mouth
+		var beam := target-from
 		var basis := Basis.looking_at(beam,Vector3.UP)
-		basis.z *= beam.length()*0.36
-		$Trace.transform = Transform3D(basis,mouth+beam*lerpf(0.18,0.82,age/0.062))
-	$Fleck.visible = age >= 0.046 and age < 0.145
+		var half := minf(0.18,0.39/beam.length()) if pov else 0.18
+		basis.z *= beam.length()*2.0*half
+		basis.x *= $ImpactFX.gain
+		basis.y *= $ImpactFX.gain
+		$Trace.transform = Transform3D(basis,from+beam*lerpf(half,1.0-half,age/flight))
+	$Fleck.visible = not pov and age >= 0.046 and age < 0.145
 	if $Fleck.visible:
 		$Fleck.position = target + Vector3(.4,1.7,.4)*(age-0.05)
 	$Shore.frame(t,hot,_casts)
 
 
 func sample(seconds: float, sound: bool, camera: Transform3D) -> void:
+	$ImpactFX.clear()
+	$ImpactFX.configure(seconds >= HELMET)
+	$ImpactFX.rifle_spray(seconds)
 	show()
 	var age := 1.0
 	for shot: float in BURSTS:
@@ -706,8 +730,8 @@ func _line(seconds: float, sound: bool) -> void:
 		var beam := target-muzzle
 		var flash := _flashes[lane]
 		var tracer := _rounds[lane]
-		flash.visible = hot > 0.0
-		tracer.visible = firing and since < 0.079
+		flash.visible = hot > 0.0 and $ImpactFX.gain > 0.0
+		tracer.visible = firing and since < 0.079 and $ImpactFX.gain > 0.0
 		if flash.visible:
 			var aim := Basis.looking_at(beam,Vector3.UP)
 			flash.transform = Transform3D(aim.scaled(Vector3.ONE*(0.75+hot)),muzzle)
@@ -733,10 +757,13 @@ func _barrage(t: float, sound: bool) -> void:
 			if sound and _clock < hit.y and age < 0.12:
 				$Counterfire.play()
 	$BlastLight.position = at + Vector3.UP*1.7
-	$BlastLight.light_energy = 18.0*(1.0-smoothstep(0.04,0.53,age))
+	if t - age >= HELMET:
+		$ImpactFX.battery(at,age)
+	$BlastLight.light_energy = 18.0*(1.0-smoothstep(0.04,0.53,age))*$ImpactFX.gain
 	_plume.visible = age < 1.7
 	if _plume.visible:
-		_smoke.set_shader_parameter(&"age",age)
+		# Keep the plume but sample the unlit smoke when flashes are disabled.
+		_smoke.set_shader_parameter(&"age",lerpf(maxf(age,0.82),age,$ImpactFX.gain))
 		_plume.rotation.y = atan2(-at.x,-at.z)
 		var size := 1.0+4.8*smoothstep(0.0,0.32,age)+1.7*age
 		_plume.scale = Vector3(size,size,1.0)
@@ -745,7 +772,7 @@ func _barrage(t: float, sound: bool) -> void:
 		var chip := _cinders[i]
 		var v := Vector3(sin(i*2.4)*5.0,3.8+5.2*absf(cos(i*3.7)),cos(i*2.4)*5.0)
 		var pos := at + age*(v+Vector3.DOWN*age*8.0)
-		chip.visible = age < 0.91 and pos.y > 0.0
+		chip.visible = age < 0.91 and pos.y > 0.0 and $ImpactFX.gain > 0.0 and (t < HELMET or $ImpactFX.detail)
 		if chip.visible:
 			var axis := Basis.looking_at(v+Vector3.DOWN*age*16.0,Vector3.UP)
 			axis.z *= 0.36*(1.0-age)
@@ -866,8 +893,8 @@ func _wings(t: float) -> void:
 		for arm in 2:
 			var socket: Node3D = rifle.get_node("Grip" if arm == 0 else "Support")
 			parts[arm+1].solve(rig,rig.to_local(socket.global_position),Vector3(-32 if arm == 0 else 32,-29,-9),.93)
-		_wing_fire[i].visible = live
-		_wing_trace[i].visible = live
+		_wing_fire[i].visible = live and $ImpactFX.gain > 0.0
+		_wing_trace[i].visible = live and $ImpactFX.gain > 0.0
 		if live:
 			var start := rifle.transform*Vector3(0,.11,-.58)
 			_wing_fire[i].position = start
