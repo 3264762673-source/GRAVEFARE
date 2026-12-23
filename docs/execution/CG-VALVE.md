@@ -32,4 +32,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-VA
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-VALVE/docs/execution/CG-VALVE/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-VALVE/result.md). Integrated 17a5a4b8 in c34979c5 on 2026-12-23. Reviewed the five local runs and verified the standard capture clocks independently. All 73 isolated creator inputs still matched the initial copies. Verified 342 apparent legacy changes as byte-identical plus 10 generated UID records. Only the disposable checkout was removed. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-VALVE and the merged topic branch cg1223-valve. No creator checkout, other worktree or media history was cleaned.

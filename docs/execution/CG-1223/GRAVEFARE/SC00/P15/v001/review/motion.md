@@ -1,0 +1,12 @@
+# GRAVEFARE • P15 • dual knock • v001
+
+**Internal motion review. Creative sign-off open.** Use the silent first-person [clay](P15_v001_clay.mp4), fixed [side](P15_v001_side.mp4) and [front](P15_v001_front.mp4) angles. They show only the relevant original left forearm, 15 articulated finger joints and fixed cover. The fixed views isolate the end of the arm for contact diagnostics. Listen separately to [the two physical sounds](../master/stems/knocks.wav) and [the question plus reply](../master/stems/mix.wav). The [waveform](waveform.png) shows the exact audio instants. Use 1× first, then 0.25× in the viewer. Frame 0 is local. All three pictures are independent 1920×1080, Rec.709, 147 frames at 30 fps, without captions, HUD or sound. Handles remain outside the cut.
+
+- Watch Seven hover while listening. He starts to lift the knuckle at L049 and drives down after Ellie finishes the phrase. See the [pose sheet](P15_v001_clay_poses.png).
+- At L076 the index is 42.379 mm above the plate. Contact L077 at 53.680 s, unload L079, clearance 76.344 mm by L099.
+- At L107 the index is 7.995 mm above the plate. Contact L108 at 54.690 s. The visor-only reply at 54.740 s neither triggers a third impact nor interrupts decay. See the [contact windows](P15_v001_side_contacts.png).
+- The bracer reaches the plate at 55.377 s before the finger releases it. The planted arm carries Seven into P16. See the [boundary sheet](P15_v001_side_continuity.png).
+
+Continuous South Bank event 0, master [1533,1680), actual first-person projection 66°. Source freeze 6bd3278d with local creator inputs unchanged. Render check 20261223-152418-p15-grey-2082 reported 189 checks and no failures. Each camera sampled 163 frames including 8+8 handles, plus three exact instants. All three agree on gaps at each sample. Maximum measured index drift during contact was 0.01162 mm, supported bracer drift 0.00071 mm. See the 1,399-sample 240 Hz [contact data](../../../../../../CG-KNOCK/contacts.csv). Geometry covers the arm, contact surface and hardware only.
+
+The diagnostic side and front PNGs match the preceding draw at master 1611 and 1642 and during the planted hold 1674–1679, continuing through the eight tail handles. These are independent samples of the stationary rigid grip on a locked camera. No images were repeated editorially. All POV PNGs differ. The manual decoder found zero failures and zero flagged ranges for all three cuts. The three fixed-view holds remain subject to motion review. No hardware listening or director approval is implied.
