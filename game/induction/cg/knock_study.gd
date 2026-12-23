@@ -68,6 +68,8 @@ var _brace_points: PackedVector3Array
 var _cuff_points: PackedVector3Array
 var _hardware: Array[AABB] = []
 var _hardware_hit: bool
+var _reach: Node3D
+var _clay: bool
 
 
 func _ready() -> void:
@@ -91,7 +93,7 @@ func _ready() -> void:
 
 func _set_quality(_level: StringName, budget: float) -> void:
 	_budget = clampi(roundi(VELOCITY.size() * budget), 2, VELOCITY.size())
-	if _wrist.visible and _clock >= 0:
+	if _wrist.visible and _clock >= 0 and not (_reach and _reach.visible):
 		sample(_clock)
 
 
@@ -110,13 +112,18 @@ func review_mode(clay: bool, impacts: bool) -> void:
 		else:
 			piece.material_override = plate_clay
 	_impacts = impacts
-	if _clock >= 0:
+	_clay = clay
+	if _reach:
+		_reach.review_mode(clay)
+	if _clock >= 0 and not (_reach and _reach.visible):
 		sample(_clock)
 
 
 func reset() -> void:
 	if _clock < 0 and not visible:
 		return
+	if _reach and _reach.visible:
+		_reach.reset()
 	hide()
 	_wrist.hide()
 	$Impact.hide()
@@ -135,6 +142,30 @@ func pitch_response(seconds: float) -> float:
 			* smoothstep(0.0, 0.041, age)
 			* (1.0 - smoothstep(0.041, 0.206, age))
 	)
+
+
+## The earlier performance shares this glove. It has no runtime owner in
+## either the stand-alone P15 probe or the inherited rail-shot rig.
+func perform(t: float, eye: Transform3D, actor: Skeleton3D, gun: Marker3D) -> void:
+	if t < 13.8 or t >= 50.8:
+		if _reach and _reach.visible:
+			_reach.reset()
+		sample(t)
+		return
+	if not _reach:
+		_reach = load("res://game/induction/cg/reach/Reach.tscn").instantiate()
+		add_child(_reach)
+		_reach.review_mode(_clay)
+	# Blend into the actual plate approach, finishing before its handles.
+	if t >= 49.88:
+		sample(maxf(50.45, t))
+	_clock = t
+	_phase = "reach"
+	show()
+	_wrist.show()
+	$Impact.hide()
+	_drops.visible_instance_count = 0
+	_reach.pose(t, eye, actor, gun)
 
 
 func sample(t: float) -> void:

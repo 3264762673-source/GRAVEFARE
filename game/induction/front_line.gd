@@ -553,7 +553,6 @@ func _weapon(t: float, camera: Transform3D, age: float, target: Vector3, punch: 
 
 func sample(seconds: float, sound: bool, camera: Transform3D) -> void:
 	show()
-	$KnockStudy.sample(seconds)
 	var age := 1.0
 	for shot: float in BURSTS:
 		if shot > seconds:
@@ -571,6 +570,7 @@ func sample(seconds: float, sound: bool, camera: Transform3D) -> void:
 	$Port.frame(seconds)
 	_line(seconds,sound)
 	_weapon(seconds,camera,age,target,punch)
+	$KnockStudy.perform(seconds,camera,$Finn/Model/Armature/Skeleton3D,$SevenGun/Support)
 	_debris(seconds)
 	if not sound:
 		return

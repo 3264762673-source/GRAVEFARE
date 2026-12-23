@@ -1,0 +1,82 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/induction/cg/reach/transmit.gd" id="key"]
+[ext_resource type="ArrayMesh" path="res://game/induction/cg/reach/Casing.res" id="housing"]
+[ext_resource type="ArrayMesh" path="res://game/induction/cg/reach/Plunger.res" id="plunger"]
+[ext_resource type="ArrayMesh" path="res://game/induction/cg/reach/Webbing.res" id="tape"]
+[ext_resource type="ArrayMesh" path="res://game/induction/cg/reach/Keeper.res" id="keeper"]
+[ext_resource type="Shader" path="res://game/induction/cg/reach/fitting.gdshader" id="casting"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="scuff"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_wet_mask.png" id="veil"]
+
+[sub_resource type="ShaderMaterial" id="Body"]
+resource_local_to_scene = true
+shader = ExtResource("casting")
+shader_parameter/iron = ExtResource("scuff")
+shader_parameter/salt = ExtResource("veil")
+
+[sub_resource type="ShaderMaterial" id="Chest"]
+resource_local_to_scene = true
+shader = ExtResource("casting")
+shader_parameter/iron = ExtResource("scuff")
+shader_parameter/salt = ExtResource("veil")
+shader_parameter/ribbon = true
+shader_parameter/shoulder = true
+shader_parameter/bend = Vector3(0.054, 0, 0)
+shader_parameter/turn = Vector3(0.065, 0, 0)
+shader_parameter/socket = Vector3(0.078, 0, 0)
+
+[sub_resource type="ShaderMaterial" id="Rifle"]
+resource_local_to_scene = true
+shader = ExtResource("casting")
+shader_parameter/iron = ExtResource("scuff")
+shader_parameter/salt = ExtResource("veil")
+shader_parameter/ribbon = true
+
+[node name="Transmit" type="Node3D"]
+script = ExtResource("key")
+
+[node name="Housing" type="MeshInstance3D" parent="."]
+mesh = ExtResource("housing")
+material_override = SubResource("Body")
+layers = 131072
+cast_shadow = 0
+
+[node name="Push" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.048, 0)
+mesh = ExtResource("plunger")
+material_override = SubResource("Body")
+layers = 131072
+cast_shadow = 0
+
+[node name="InteractPoint" type="Marker3D" parent="Push"]
+gizmo_extents = 0.007
+
+[node name="SlingGuide" type="Marker3D" parent="."]
+position = Vector3(0.0555, 0.0064, 0)
+gizmo_extents = 0.004
+
+[node name="ChestGuide" type="Marker3D" parent="."]
+position = Vector3(-0.0555, 0.0064, 0)
+rotation_degrees = Vector3(0, 180, 0)
+gizmo_extents = 0.004
+
+[node name="Keeper" type="MeshInstance3D" parent="ChestGuide"]
+mesh = ExtResource("keeper")
+material_override = SubResource("Body")
+layers = 131072
+cast_shadow = 0
+
+[node name="Web" type="MeshInstance3D" parent="ChestGuide"]
+mesh = ExtResource("tape")
+material_override = SubResource("Chest")
+custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
+layers = 131072
+cast_shadow = 0
+
+[node name="Web" type="MeshInstance3D" parent="SlingGuide"]
+mesh = ExtResource("tape")
+material_override = SubResource("Rifle")
+custom_aabb = AABB(-1, -1, -1, 2, 2, 2)
+layers = 131072
+cast_shadow = 0
