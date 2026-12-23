@@ -1,0 +1,57 @@
+{
+  "sample_unit": "zero-based frame per channel",
+  "rate_hz": 44100,
+  "analysis": "10 ms windows, 2% of global peak for attacks, -50 dBFS RMS for speech activity",
+  "dialogue": {
+    "id": "knockback",
+    "cue_in_ms": 51100,
+    "play_in_ms": 51210,
+    "game_delay_ms": 110,
+    "physical_end_ms": 53582.902494,
+    "first_active_ms": 51240,
+    "last_active_end_exclusive_ms": 53540,
+    "gap_to_first_hit_ms": 97.097506
+  },
+  "contacts": [
+    {
+      "event_ms": 53680,
+      "local_ms": 2580,
+      "anchor_44100": 113778,
+      "anchor_48000": 123840,
+      "first_nonzero_44100": 113779,
+      "last_nonzero_44100": 118204,
+      "sample_peak_44100": 114042,
+      "sample_peak_event_ms": 53685.986395,
+      "sample_peak_dbfs": -6.412,
+      "frame_nearest_event": 1610,
+      "frame_containing_local": 77
+    },
+    {
+      "event_ms": 54690,
+      "local_ms": 3590,
+      "anchor_44100": 158319,
+      "anchor_48000": 172320,
+      "first_nonzero_44100": 158320,
+      "last_nonzero_44100": 162745,
+      "sample_peak_44100": 158583,
+      "sample_peak_event_ms": 54695.986395,
+      "sample_peak_dbfs": -5.0,
+      "frame_nearest_event": 1641,
+      "frame_containing_local": 107
+    }
+  ],
+  "spacing_ms": 1010,
+  "visor_only": {
+    "event_ms": 54740,
+    "new_audio_events": 0,
+    "original_second_decay_10ms_dbfs": -21.918
+  },
+  "e11_reference_only": {
+    "seek_ms": 2500,
+    "relative_ms": [
+      80,
+      1090
+    ],
+    "unused_silent_samples": 4410
+  }
+}
