@@ -45,4 +45,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-BE
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-BEACON/docs/execution/CG-BEACON/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-BEACON/result.md). Integrated d8406531 in 16148fc6 on 2026-12-23. Bridge display and close audio evidence reviewed separately. The actual light switches from the upper to the lower lens. The 145, 122 and 44 checks cover two tiers and restore. No continuous dialogue or device-sync approval follows from a fixed-step preview. Test the inherited bell and clapper together across a pause. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-BEACON and the merged topic branch cg1223-beacon. No creator checkout, other worktree or media history was cleaned.

@@ -632,7 +632,7 @@ stream = ExtResource("bridge_latch")
 [node name="Bell" parent="Belfry" index="6"]
 position = Vector3(30, 8.52, 8)
 swing_period = 3.25
-process_mode = 3
+process_mode = 1
 glow_energy = 0.22
 lit_energy = 1.8
 
