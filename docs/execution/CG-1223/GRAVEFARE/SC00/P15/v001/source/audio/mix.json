@@ -1,0 +1,85 @@
+{
+  "attempt": 2,
+  "parent_mix_sha256": "5852ce12a7a9dbb558dbaad5eafb81290f9964de1f7b699cee609db3e4b29fad",
+  "version": "GRAVEFARE/SC00/P15/v001",
+  "scope": "offline review, event 0",
+  "window_ms": [
+    51100,
+    56000
+  ],
+  "sample_rate": 48000,
+  "sample_count": 235200,
+  "voice": {
+    "file": "audio/rail_english/prologue/knockback.wav",
+    "play_at_local_ms": 110,
+    "dual_mono": true,
+    "source": "dialogue_as_supplied_48k.wav contains only SRC, placement and channel duplication",
+    "dry": "receiver bypass, common fader, level matched",
+    "wet": "HP 95 Hz, LP 8100 Hz (2-pole), +1.2 dB at 630 Hz Q1.1",
+    "reflections_low_pass_hz": 4000,
+    "reflections_ms_db_L_R": [
+      [
+        [
+          6.75,
+          -27
+        ],
+        [
+          14.5,
+          -32
+        ]
+      ],
+      [
+        [
+          8.0,
+          -27
+        ],
+        [
+          16.25,
+          -32
+        ]
+      ]
+    ],
+    "wet_match_db": -0.32,
+    "bypass_match_db": -0.61,
+    "gain_envelope": {
+      "initial_db": 4.0,
+      "taper_local_ms": [
+        340,
+        500
+      ],
+      "peak_guard_dbfs": -2.35,
+      "minimum_filter_samples": 481,
+      "filter_origin": 72,
+      "moving_average_samples": 239,
+      "min_db": -6.7071
+    }
+  },
+  "impacts": {
+    "file": "audio/field_takes/reply.wav",
+    "play_at_local_ms": 0,
+    "dual_mono": true,
+    "extra_visor_cue": false
+  },
+  "resampling": "mono 44100 to 48000 via Kaiser beta 9 polyphase 160/147, unaltered speed",
+  "beds": {
+    "music": "audio/last_train/shore_score.ogg",
+    "environment": "audio/last_train/shore_air.ogg",
+    "first_sample": 2452800,
+    "isolated_clip_edge_taper_samples": 384
+  },
+  "trim_db": {
+    "knocks": -1.5,
+    "music": -9.5,
+    "environment": 0.0
+  },
+  "master_gain_db": 4.25,
+  "master_limiter": false,
+  "sum": [
+    "dialogue_wet",
+    "knocks",
+    "music",
+    "environment"
+  ],
+  "bypass": "substitute dialogue_dry for dialogue_wet, leave mix muted",
+  "subtitle_sha256": "259b5f3252d2cf285c3af80310382203483e3ee5d1f560cedbc1be0aee99f2e2"
+}

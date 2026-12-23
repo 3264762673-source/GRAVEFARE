@@ -1,0 +1,343 @@
+{
+  "measurements": {
+    "dialogue_dry": {
+      "path": "master/stems/dialogue_dry.wav",
+      "sha256": "2f570d78b6b8a8f9f6484f57d7c35a3b5d532c5d747b0f3b24847a15eb80f248",
+      "format": "stereo PCM24",
+      "rate_hz": 48000,
+      "frames_per_channel": 235200,
+      "channels_L_R": [
+        {
+          "peak_dbfs": -2.6211,
+          "peak_frame": 56497,
+          "rms_dbfs": -20.1828,
+          "dc": -0.0003049955,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -200.0
+        },
+        {
+          "peak_dbfs": -2.6211,
+          "peak_frame": 56497,
+          "rms_dbfs": -20.1828,
+          "dc": -0.0003049955,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -200.0
+        }
+      ],
+      "meter": {
+        "lufs": -13.95,
+        "dbtp": -2.62,
+        "lra_lu": 8.9,
+        "threshold_lufs": -24.22
+      }
+    },
+    "dialogue_wet": {
+      "path": "master/stems/dialogue_wet.wav",
+      "sha256": "1cf24e45171a51049909cffac0e8a6ae2ca0e7ecc1d47324b3c03b4f46796ebf",
+      "format": "stereo PCM24",
+      "rate_hz": 48000,
+      "frames_per_channel": 235200,
+      "channels_L_R": [
+        {
+          "peak_dbfs": -2.5193,
+          "peak_frame": 56499,
+          "rms_dbfs": -19.8687,
+          "dc": 9.2617e-06,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -200.0
+        },
+        {
+          "peak_dbfs": -2.3799,
+          "peak_frame": 70925,
+          "rms_dbfs": -19.8433,
+          "dc": 9.4652e-06,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -200.0
+        }
+      ],
+      "meter": {
+        "lufs": -13.95,
+        "dbtp": -2.38,
+        "lra_lu": 10.0,
+        "threshold_lufs": -24.22
+      }
+    },
+    "knocks": {
+      "path": "master/stems/knocks.wav",
+      "sha256": "7633e4075ddb356719deb61963ce6b0bb94c19713c84fbea14884313c71290a4",
+      "format": "stereo PCM24",
+      "rate_hz": 48000,
+      "frames_per_channel": 235200,
+      "channels_L_R": [
+        {
+          "peak_dbfs": -2.4729,
+          "peak_frame": 172608,
+          "rms_dbfs": -31.2325,
+          "dc": -6.7781e-06,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -200.0
+        },
+        {
+          "peak_dbfs": -2.4729,
+          "peak_frame": 172608,
+          "rms_dbfs": -31.2325,
+          "dc": -6.7781e-06,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -200.0
+        }
+      ],
+      "meter": {
+        "lufs": -21.65,
+        "dbtp": -2.23,
+        "lra_lu": 3.7,
+        "threshold_lufs": -31.65
+      }
+    },
+    "music": {
+      "path": "master/stems/music.wav",
+      "sha256": "b03aee2995a8e94d577edab31966e2edc391f4391fa7828d3068d06d0c0b0914",
+      "format": "stereo PCM24",
+      "rate_hz": 48000,
+      "frames_per_channel": 235200,
+      "channels_L_R": [
+        {
+          "peak_dbfs": -9.6321,
+          "peak_frame": 16077,
+          "rms_dbfs": -23.437,
+          "dc": -2.97544e-05,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -27.4201
+        },
+        {
+          "peak_dbfs": -10.5442,
+          "peak_frame": 12413,
+          "rms_dbfs": -22.6487,
+          "dc": 0.000112805,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -24.7946
+        }
+      ],
+      "meter": {
+        "lufs": -21.61,
+        "dbtp": -9.63,
+        "lra_lu": 2.3,
+        "threshold_lufs": -31.61
+      }
+    },
+    "environment": {
+      "path": "master/stems/environment.wav",
+      "sha256": "06d1158ec60f3db3648bbd22c6a871a7c5f83977c3cd5c0de678eaf731d826cd",
+      "format": "stereo PCM24",
+      "rate_hz": 48000,
+      "frames_per_channel": 235200,
+      "channels_L_R": [
+        {
+          "peak_dbfs": -21.7135,
+          "peak_frame": 229449,
+          "rms_dbfs": -51.1034,
+          "dc": -1.237e-07,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -84.1431
+        },
+        {
+          "peak_dbfs": -20.7079,
+          "peak_frame": 229449,
+          "rms_dbfs": -50.0474,
+          "dc": -2.41e-07,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -82.6739
+        }
+      ],
+      "meter": {
+        "lufs": -35.24,
+        "dbtp": -20.09,
+        "lra_lu": 0.0,
+        "threshold_lufs": -46.23
+      }
+    },
+    "mix": {
+      "path": "master/stems/mix.wav",
+      "sha256": "b91517bfe7cf7a443f187f8bfd0f918046ffb72a6793a7f76a88d4a22a226326",
+      "format": "stereo PCM24",
+      "rate_hz": 48000,
+      "frames_per_channel": 235200,
+      "channels_L_R": [
+        {
+          "peak_dbfs": -2.35,
+          "peak_frame": 62739,
+          "rms_dbfs": -18.2135,
+          "dc": -2.73945e-05,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -27.4207
+        },
+        {
+          "peak_dbfs": -2.35,
+          "peak_frame": 49247,
+          "rms_dbfs": -17.9165,
+          "dc": 0.0001152511,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -24.7945
+        }
+      ],
+      "meter": {
+        "lufs": -16.03,
+        "dbtp": -2.29,
+        "lra_lu": 6.0,
+        "threshold_lufs": -26.03
+      }
+    },
+    "mix_bypass": {
+      "path": "review/audio/mix_bypass.wav",
+      "sha256": "4c25a062084540ff619832a483efa84db2dcad497382f0a8f051ee98fed27dac",
+      "format": "stereo PCM24",
+      "rate_hz": 48000,
+      "frames_per_channel": 235200,
+      "channels_L_R": [
+        {
+          "peak_dbfs": -2.6181,
+          "peak_frame": 172607,
+          "rms_dbfs": -18.4199,
+          "dc": -0.0003416517,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -27.4207
+        },
+        {
+          "peak_dbfs": -2.7063,
+          "peak_frame": 124128,
+          "rms_dbfs": -18.1754,
+          "dc": -0.0001992096,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -24.7945
+        }
+      ],
+      "meter": {
+        "lufs": -16.05,
+        "dbtp": -2.36,
+        "lra_lu": 5.6,
+        "threshold_lufs": -26.05
+      }
+    },
+    "as_supplied": {
+      "path": "source/audio/dialogue_as_supplied_48k.wav",
+      "sha256": "91aee7d29ba44580ea436e7c63afcfc556b49d7209d2b79ab39091491bcd5add",
+      "format": "stereo PCM24",
+      "rate_hz": 48000,
+      "frames_per_channel": 235200,
+      "channels_L_R": [
+        {
+          "peak_dbfs": -2.0236,
+          "peak_frame": 74321,
+          "rms_dbfs": -22.0242,
+          "dc": -0.0002275309,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -200.0
+        },
+        {
+          "peak_dbfs": -2.0236,
+          "peak_frame": 74321,
+          "rms_dbfs": -22.0242,
+          "dc": -0.0002275309,
+          "edge_samples": [
+            0,
+            0
+          ],
+          "full_scale_samples": 0,
+          "last_10ms_rms_dbfs": -200.0
+        }
+      ],
+      "meter": {
+        "lufs": -15.99,
+        "dbtp": -2.02,
+        "lra_lu": 8.3,
+        "threshold_lufs": -26.26
+      }
+    }
+  },
+  "ffmpeg_input_measurements_only": true,
+  "peak_unit": "dBFS per channel, dBTP aggregate from loudnorm",
+  "floor_dbfs": -200,
+  "mix_and_bypass_max_reconstruction_error_lsb": 0,
+  "knock_onsets_48000": [
+    123840,
+    172320
+  ],
+  "knock_peak_samples_48000": [
+    124128,
+    172608
+  ],
+  "spacing_samples": 48480,
+  "mono_300_4000hz_signal_over_bed_db": {
+    "speech": 12.0473,
+    "first_question": 7.9745,
+    "earliest_220ms": -2.0533,
+    "final_450ms": 11.7853,
+    "knocks": [
+      9.2585,
+      8.4433
+    ]
+  },
+  "voice_on_knocks": false,
+  "listening": "not_run",
+  "game_runtime": "not_run",
+  "output_license": "unknown"
+}
