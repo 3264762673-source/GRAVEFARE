@@ -444,13 +444,16 @@ func _validate() -> void:
 			"other_mm",
 			"bag_pressure",
 			"knee_clearance_mm",
-			"brace_mm",
 			"reach",
 			"ticket_top",
 			"ticket_bottom",
 			"ticket_x",
 		]:
 			_range(key, row[key])
+		if t < 3.4:
+			_range("withdrawal_mm", row.brace_mm)
+		else:
+			_range("brace_mm", row.brace_mm)
 		if t < 1.2:
 			_range("unloaded_mm", row.seat_gap_mm)
 			_range("before_mm", row.depth_mm)
@@ -529,6 +532,8 @@ func _checks() -> void:
 	u.check(extrema.other_mm[0] > 0.0, "No palm or other finger through paper")
 	u.check(extrema.bag_pressure[1] == 0.0, "Satchel load has cleared")
 	u.check(extrema.reverse_delta[1] < 0.05, "Absolute reverse seeks")
+	u.check(instants[1700].brace_mm > 300.0, "Free hand already raised at the cut")
+	u.check(instants[3400].brace_mm < 0.5, "Free hand reaches its knee by 3.400 s")
 	u.check(extrema.brace_mm[1] < 0.5, "Other hand supported on actual knee")
 	u.check(extrema.reach[1] < 0.99, "No arm clamps at full extension")
 	u.check(extrema.knee_clearance_mm[0] > 0, "Ticket clear of raised knee guard")
