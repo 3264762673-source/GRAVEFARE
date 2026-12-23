@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/dawn/cg/rail_study.gd" id="study"]
+[ext_resource type="PackedScene" path="res://game/greyline/dawn/SeatRail.tscn" id="rail"]
+[ext_resource type="PackedScene" path="res://game/greyline/dawn/Afterdeck.tscn" id="deck"]
+[ext_resource type="PackedScene" path="res://game/induction/cg/KnockStudy.tscn" id="hand"]
+[ext_resource type="Script" path="res://game/greyline/dawn/cg/rail_hand.gd" id="pose"]
+
+[node name="RailStudy" type="Node3D"]
+script = ExtResource("study")
+
+[node name="Cart" type="Node3D" parent="."]
+
+[node name="SeatRail" parent="Cart" instance=ExtResource("rail")]
+
+[node name="Afterdeck" parent="Cart" instance=ExtResource("deck")]
+
+[node name="Hand" parent="Cart" instance=ExtResource("hand")]
+script = ExtResource("pose")
+
+[node name="Lens" type="Camera3D" parent="Cart"]
+position = Vector3(-1.495, 2.143, 2.275)
+rotation_degrees = Vector3(-23.65, -157.95, 0)
+fov = 17.707
+near = 0.02
+far = 45.0
