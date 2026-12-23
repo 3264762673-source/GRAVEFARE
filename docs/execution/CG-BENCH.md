@@ -35,4 +35,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-BE
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-BENCH/docs/execution/CG-BENCH/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-BENCH/result.md). Integrated aa1b0b11 in 39785f07 on 2026-12-23. The actual seat and foot measurements passed 3,744 checks over all 501 samples. A 20-pose review checked four angles privately. Next verify the integrated continuous track separately. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-BENCH and the merged topic branch cg1223-bench. No creator checkout, other worktree or media history was cleaned.

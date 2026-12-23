@@ -1,0 +1,151 @@
+{
+  "early_run": "20261223-174717-cg-reference-v001-0d1f",
+  "final_run": "20261223-175202-cg-reference-fit-v001-c9eb",
+  "tests": 188,
+  "images": [
+    {
+      "name": "Ward_front.png",
+      "sha256_before": "0c1de4152ba84492aa264a6c988801ec59e628ba8a9c9d471c305269cc9c225d",
+      "sha256_delivered": "0c1de4152ba84492aa264a6c988801ec59e628ba8a9c9d471c305269cc9c225d",
+      "changed": false,
+      "ruler_m": 1.0,
+      "ruler_px": 529.41259765625
+    },
+    {
+      "name": "Ward_back.png",
+      "sha256_before": "48cc5500eb9fba0eba48885201a8318f648819bab719be65b1919ada8f98e2f3",
+      "sha256_delivered": "48cc5500eb9fba0eba48885201a8318f648819bab719be65b1919ada8f98e2f3",
+      "changed": false,
+      "ruler_m": 1.0,
+      "ruler_px": 529.41259765625
+    },
+    {
+      "name": "Ward_left.png",
+      "sha256_before": "afc395b88f5cee518f384615e46c2ae43c6f2608fa2175c7750e4e2c24136497",
+      "sha256_delivered": "afc395b88f5cee518f384615e46c2ae43c6f2608fa2175c7750e4e2c24136497",
+      "changed": false,
+      "ruler_m": 1.0,
+      "ruler_px": 529.41259765625
+    },
+    {
+      "name": "Ward_right.png",
+      "sha256_before": "085d0b259ac053be540a14d84172d4830ac9d779dac4aec83e2111a5ad7116f3",
+      "sha256_delivered": "085d0b259ac053be540a14d84172d4830ac9d779dac4aec83e2111a5ad7116f3",
+      "changed": false,
+      "ruler_m": 1.0,
+      "ruler_px": 529.41259765625
+    },
+    {
+      "name": "Ward_three_quarter.png",
+      "sha256_before": "e0168edf1f5131069a21d3c5d2801d959e6ab2a9ccd52fd6219e1335728e4380",
+      "sha256_delivered": "e0168edf1f5131069a21d3c5d2801d959e6ab2a9ccd52fd6219e1335728e4380",
+      "changed": false,
+      "ruler_m": 1.0,
+      "ruler_px": 529.410766601562
+    },
+    {
+      "name": "SevenGun_grip.png",
+      "sha256_before": "f8a1a002b7671c6af7ff8b8531f554284ad4ce0090e845577f00ef368fc100c2",
+      "sha256_delivered": "a82301fea5c5c7ab5914fd698dee67c78b88186adee536a1c3ee712396a1c580",
+      "changed": true,
+      "ruler_m": 0.5,
+      "ruler_px": 610.174072265625
+    },
+    {
+      "name": "Finn_front.png",
+      "sha256_before": "3e6b239b2daf2daf96b797127bda6c43271c0551c1e56257bdd95f1a92210e47",
+      "sha256_delivered": "3e6b239b2daf2daf96b797127bda6c43271c0551c1e56257bdd95f1a92210e47",
+      "changed": false,
+      "ruler_m": 1.0,
+      "ruler_px": 529.411499023438
+    },
+    {
+      "name": "KnockStudy_glove.png",
+      "sha256_before": "1a504a312e7ca0c1daecee9668b7861f2e14fabff633edfda46f76194d23996c",
+      "sha256_delivered": "1a504a312e7ca0c1daecee9668b7861f2e14fabff633edfda46f76194d23996c",
+      "changed": false,
+      "ruler_m": 0.2,
+      "ruler_px": 632.976440429688
+    },
+    {
+      "name": "Stage_helmet.png",
+      "sha256_before": "57af69373f6dbe9a779545259069af39c00e7aafd49fc1a22a9185848f2e2870",
+      "sha256_delivered": "57af69373f6dbe9a779545259069af39c00e7aafd49fc1a22a9185848f2e2870",
+      "changed": false,
+      "ruler_m": 0.2,
+      "ruler_px": 421.022827148438
+    },
+    {
+      "name": "LastSeat_Bag.png",
+      "sha256_before": "0f901b2c2d70a120016582726e527f93c54ef7ea854b3cbaa4cc26f2537bdbff",
+      "sha256_delivered": "0f901b2c2d70a120016582726e527f93c54ef7ea854b3cbaa4cc26f2537bdbff",
+      "changed": false,
+      "ruler_m": 0.2,
+      "ruler_px": 488.135650634766
+    },
+    {
+      "name": "LastSeat_Seat0.png",
+      "sha256_before": "23d23e92cd90703dcc5333b8f727ea4d457e4353b8495ed1f9c4af4980dcd2b8",
+      "sha256_delivered": "23d23e92cd90703dcc5333b8f727ea4d457e4353b8495ed1f9c4af4980dcd2b8",
+      "changed": false,
+      "ruler_m": 1.0,
+      "ruler_px": 959.999877929688
+    },
+    {
+      "name": "LastSeat_Bay0.png",
+      "sha256_before": "8167c9cc845f4e3b23bc885a59efa371ba44963a413c3ba3406d1a1c49491196",
+      "sha256_delivered": "8167c9cc845f4e3b23bc885a59efa371ba44963a413c3ba3406d1a1c49491196",
+      "changed": false,
+      "ruler_m": 1.0,
+      "ruler_px": 464.51611328125
+    },
+    {
+      "name": "LastSeat_RearLeft.png",
+      "sha256_before": "b37c07c08bd0c9b34667e0e22d1d18f7744d320ca3cd33db3150b2e6d7c304c6",
+      "sha256_delivered": "b37c07c08bd0c9b34667e0e22d1d18f7744d320ca3cd33db3150b2e6d7c304c6",
+      "changed": false,
+      "ruler_m": 1.0,
+      "ruler_px": 537.313354492188
+    },
+    {
+      "name": "Archive_Wheel.png",
+      "sha256_before": "d57b861c4426a4866b0bd47ace694e3ae8fab32bc95144defa2b9b6f5dcefbbb",
+      "sha256_delivered": "d57b861c4426a4866b0bd47ace694e3ae8fab32bc95144defa2b9b6f5dcefbbb",
+      "changed": false,
+      "ruler_m": 0.5,
+      "ruler_px": 572.255126953125
+    },
+    {
+      "name": "Archive_Pinion.png",
+      "sha256_before": "9535bd81e4f6184e5a50c6b74027c79ac0b5228ddde71cf6207044d05131f279",
+      "sha256_delivered": "9535bd81e4f6184e5a50c6b74027c79ac0b5228ddde71cf6207044d05131f279",
+      "changed": false,
+      "ruler_m": 0.2,
+      "ruler_px": 437.779296875
+    },
+    {
+      "name": "Archive_Cylinder.png",
+      "sha256_before": "4531aa0cd415bdf8dbeaf145d8703c27d5530ba626cadc759a1552b92416966d",
+      "sha256_delivered": "4531aa0cd415bdf8dbeaf145d8703c27d5530ba626cadc759a1552b92416966d",
+      "changed": false,
+      "ruler_m": 0.5,
+      "ruler_px": 654.545532226562
+    },
+    {
+      "name": "SevenGun_below.png",
+      "sha256_before": "43a0110dac01c13cabffe1544b8b58e9ef3952c10251775609de170be4181ddd",
+      "sha256_delivered": "43a0110dac01c13cabffe1544b8b58e9ef3952c10251775609de170be4181ddd",
+      "changed": false,
+      "ruler_m": 0.5,
+      "ruler_px": 605.038208007812
+    },
+    {
+      "name": "SevenGun_only.png",
+      "sha256_before": "c977362a76e7adae5b33a131f91ce37856a0c396907a5d48f197e7298f334cc8",
+      "sha256_delivered": "c977362a76e7adae5b33a131f91ce37856a0c396907a5d48f197e7298f334cc8",
+      "changed": false,
+      "ruler_m": 0.5,
+      "ruler_px": 799.991943359375
+    }
+  ]
+}
