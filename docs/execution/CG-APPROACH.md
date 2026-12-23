@@ -26,4 +26,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-AP
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-APPROACH/docs/execution/CG-APPROACH/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-APPROACH/result.md). Integrated 74361173 in 6e2cf498 on 2026-12-23. The live acquisition branch landed in bd5f0f42 and 96f2cd30. Both independent controls retained their own camera, active combat and first wheel order, with sixty rendered checks each. The unbound radio phrases remain on the game's own text layer. Full-size timings are stored in the lead's separate captures. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-APPROACH and the merged topic branch cg1223-approach. No creator checkout, other worktree or media history was cleaned.

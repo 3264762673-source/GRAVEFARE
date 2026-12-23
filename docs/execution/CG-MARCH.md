@@ -36,4 +36,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-MA
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-MARCH/docs/execution/CG-MARCH/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-MARCH/result.md). Integrated ee1210b7 in 83ae8385 on 2026-12-23. The live stage landed at 7f57f08d. The camera stays outside the visor, the stock reaches the right plate and the original 61° to 72° transition keeps the muzzle despite a change in apparent width. The 1,318 checks comprise 553, 54, 5 and 706. The P15 samples were unchanged. The light on the moving pennant tracks Firelight. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-MARCH and the merged topic branch cg1223-march. No creator checkout, other worktree or media history was cleaned.
