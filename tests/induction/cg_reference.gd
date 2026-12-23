@@ -401,11 +401,19 @@ func _sample(chart: Node3D, pos: Vector3, size: Vector3, paint: Color, metal: fl
 	chart.add_child(stamp)
 
 
-func _chart(d: float, h: float, ruler: float) -> Node3D:
+# Only the new left-hand grip view fills the right margin with the bracer
+# and the shoulder. Keep the physical targets in the exact focal plane
+# between the left ruler and muzzle. Preserve every other plate registration.
+func _patch_column(id: String) -> float:
+	return -0.56 if id == "SevenGun_grip" else 0.735
+
+
+func _chart(d: float, h: float, ruler: float, id: String) -> Node3D:
 	var chart := Node3D.new()
 	lens.add_child(chart)
 	chart.position.z = -d
 	var edge := h * 0.735
+	var reference := h * _patch_column(id)
 	_sample(chart, Vector3(-edge, 0, 0), Vector3(0.004 * h, ruler, 0.0002 * h), Color.WHITE)
 	for tick in 11:
 		var length := h * (0.048 if tick % 5 == 0 else 0.025)
@@ -418,14 +426,14 @@ func _chart(d: float, h: float, ruler: float) -> Node3D:
 	for k in 3:
 		_sample(
 				chart,
-				Vector3(edge, h * (0.24 - 0.065 * k), 0),
+				Vector3(reference, h * (0.24 - 0.065 * k), 0),
 				Vector3(h * 0.135, h * 0.065, h * 0.0002),
 				[Color.WHITE, Color("767676"), Color("121212")][k]
 		)
 	for n in 2:
 		_sample(
 				chart,
-				Vector3(edge, h * (0.008 - 0.155 * n), 0),
+				Vector3(reference, h * (0.008 - 0.155 * n), 0),
 				Vector3.ONE * h * 0.126,
 				Color("ededed") if n == 0 else Color("838383"),
 				1.0 if n == 0 else 0.0
@@ -444,7 +452,7 @@ func _shoot(
 	var d := height * ASPECT / SCALE
 	lens.global_position = centre + side.normalized() * d
 	lens.look_at(centre)
-	var chart := _chart(d, height, ruler)
+	var chart := _chart(d, height, ruler, id)
 	await process_frame
 	await RenderingServer.frame_post_draw
 	await process_frame
@@ -787,9 +795,10 @@ func _extents(bones: Skeleton3D, piece: MeshInstance3D) -> Dictionary:
 func _readback(id: String, pic: Image) -> void:
 	var h := pic.get_height()
 	var x := pic.get_width() * 0.5
-	var white := pic.get_pixel(roundi(x + h * 0.735), roundi(h * 0.26))
-	var grey := pic.get_pixel(roundi(x + h * 0.735), roundi(h * 0.325))
-	var black := pic.get_pixel(roundi(x + h * 0.735), roundi(h * 0.39))
+	var reference := roundi(x + h * _patch_column(id))
+	var white := pic.get_pixel(reference, roundi(h * 0.26))
+	var grey := pic.get_pixel(reference, roundi(h * 0.325))
+	var black := pic.get_pixel(reference, roundi(h * 0.39))
 	var rule := pic.get_pixel(roundi(x - h * 0.735), roundi(h * 0.5))
 	u.check(
 			white.get_luminance() > 0.95
