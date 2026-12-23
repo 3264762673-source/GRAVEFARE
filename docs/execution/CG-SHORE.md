@@ -30,4 +30,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-SH
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-SHORE/docs/execution/CG-SHORE/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-SHORE/result.md). Integrated c5b7f8b6 in f1613f6d on 2026-12-23. Reviewed M0106, M1610, M1740 and M1790 in the production pass. Both scene gates and 63 campaign checks passed. The finite port skyline is continuous, with the first and second knuckle gaps still at 0 and 0.00000745 mm. The 73 creator inputs and legacy dirt in the isolated worktree matched before removal. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-SHORE and the merged topic branch cg1223-shore. No creator checkout, other worktree or media history was cleaned.
