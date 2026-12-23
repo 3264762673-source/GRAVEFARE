@@ -3,6 +3,7 @@ extends Node3D
 ## A shift in the cabin light carries the final glance through the window.
 
 const Limbs = preload("res://game/seven/performance/limb_pose.gd")
+const FreeHand = preload("res://game/greyline/coach/passenger/free_hand.gd")
 const CONTACT := 1.2
 const LOW := 1.4
 const SETTLED := 1.7
@@ -29,6 +30,9 @@ const CONTACTS := [4313, 16497, 11433, 18906, 18905]
 var _left: Limbs.Chain
 var _right: Limbs.Chain
 var _palm: Limbs.Chain
+var _free: FreeHand = FreeHand.new()
+var _palm_bind: Basis
+var _palm_slot: int
 var _wrist: int
 var _elbow: int
 var _hips: int
@@ -63,6 +67,10 @@ func begin() -> void:
 	reset()
 	if _seated_mesh == null:
 		_seated_mesh = _plant_treads()
+		_free.setup(
+				_rig, _body, _rig.get_node("Harness/Fittings"),
+				_seated_mesh, _fingers.reach_fittings, _palm_slot
+		)
 	_fingers.reach_body = _seated_mesh
 	_pose.play(&"idle_look")
 	_pose.advance(0.0)
@@ -73,6 +81,7 @@ func reset() -> void:
 	hide()
 	_pose.stop()
 	_ride.pose(false, 0.0)
+	_free.release()
 	_fingers.reset()
 	_fingers.reach_body = _walking_mesh
 	if is_instance_valid(_coach):
@@ -94,6 +103,10 @@ func sample(camera: Camera3D, coach: Node3D, seconds: float, progress: float) ->
 	_signal.frame(&"home", sit)
 	coach.pass_fare(_fingers, &"home", sit)
 	_hold_edge()
+	if seconds < REST:
+		_free.pose(seconds)
+	else:
+		_free.release()
 	var narrow := 1.0 - smoothstep(1.20, 1.88, camera.get_viewport().get_visible_rect().size.aspect())
 	camera.rotate_object_local(Vector3.UP, -0.124 * narrow)
 	camera.fov += 4.0 * narrow
@@ -151,6 +164,8 @@ func _plant_treads() -> ArrayMesh:
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, data)
 	mesh.surface_set_material(0, _walking_mesh.surface_get_material(0))
+	_palm_slot = slots[&"RightHand"]
+	_palm_bind = skin.get_bind_pose(_palm_slot).basis.orthonormalized()
 	return mesh
 
 
@@ -191,7 +206,6 @@ func _support() -> void:
 		anchor.origin.y += (leather - depth + gap - seam.y) / unit
 		_rig.set_bone_global_pose(_hips, anchor)
 
-
 	# Resolve the original moving knee target even while the wrist is
 	# raised. Its complete pose is the endpoint of the withdrawal.
 	var rest: Vector3 = 0.40 * _contact(2) + 0.45 * _contact(3) + 0.15 * _contact(4)
@@ -211,27 +225,32 @@ func _withdraw(mount: Transform3D) -> void:
 	var fall: float = smoothstep(1.86, REST, _time)
 	# The opened palm is already up as the passenger comes into view.
 	# Carry the shoulder's descent, then swing outside the rising armour.
-	var raised := Vector3(-0.133, -0.121, 0.306)
+	var settle: float = 1.0 - smoothstep(0.18, SETTLED, _time)
+	var raised := Vector3(-0.173, -0.098, 0.288)
+	raised += Vector3(-0.007, 0.012, -0.013) * settle
 	var away := Vector3(-0.046, 0.014, 0.043) * (4.0 * fall * (1.0 - fall))
 	var goal: Vector3 = (shoulder + home.basis * raised).lerp(hand.origin, fall)
-	var pole: Vector3 = home.basis * Vector3(-0.132, -0.223, 0.018)
+	var pole: Vector3 = home.basis * Vector3(-0.157, -0.259, 0.008)
 	_palm.solve(_rig, goal + home.basis * away, pole, 1.0 - fall)
 	# Bind-space -X follows the knuckles. -Y is the inside of the palm.
-	var forward := Vector3(-0.326, -0.766, -0.554)
-	var back := Vector3(-0.377, 0.654, -0.656)
+	var forward := Vector3(0.025, -0.922, -0.388)
+	var back := Vector3(-0.210, 0.380, -0.904)
 	var palm := Basis(forward, back, forward.cross(back)).orthonormalized()
-	var bind: Basis = _body.skin.get_bind_pose(_joint[4]).basis.orthonormalized()
-	var held: Basis = home.basis.orthonormalized() * palm * bind.inverse()
+	palm = Basis(Vector3.RIGHT, -0.064 * settle) * palm
+	var held: Basis = home.basis.orthonormalized() * palm * _palm_bind.inverse()
 	var roll: float = 0.23 * relax + 0.77 * smoothstep(1.98, REST, _time)
 	var target: Basis = held.slerp(hand.basis, roll)
 	var forearm: Transform3D = _rig.get_bone_global_pose(_palm.hinge)
 	var axis: Vector3 = forearm.origin.direction_to(_rig.get_bone_global_pose(_palm.end).origin)
-	var thumb: Vector3 = bind.z
+	# Carry the turn through the forearm about its long axis, avoiding
+	# a counter-twist across the cuff as the palm rolls down.
+	var thumb: Vector3 = _palm_bind.z
 	var glove: Vector3 = (_rig.get_bone_global_pose(_palm.end).basis * thumb).slide(axis)
 	var turn: float = glove.signed_angle_to((target * thumb).slide(axis), axis)
 	forearm.basis = Basis(axis, turn * (1.0 - fall)) * forearm.basis
 	_rig.set_bone_global_pose(_palm.hinge, forearm)
-	_rig.set_bone_pose_rotation(_palm.end, (forearm.basis.inverse() * target).get_rotation_quaternion())
+	var hand_local: Basis = forearm.basis.inverse() * target
+	_rig.set_bone_pose_rotation(_palm.end, hand_local.get_rotation_quaternion())
 
 
 func _contact(id: int) -> Vector3:
