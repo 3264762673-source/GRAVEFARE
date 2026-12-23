@@ -43,4 +43,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-AR
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-ARCHIVE/docs/execution/CG-ARCHIVE/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-ARCHIVE/result.md). Integrated a852a237 in 27d986f3 on 2026-12-23. D04 shows one cylinder at the start and the original linkage stays jammed. D06 has two verified zero-output guards. Both remain separate studies under tests. See the reconstruction and hand limits in the card. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-ARCHIVE and the merged topic branch cg1223-archive. No creator checkout, other worktree or media history was cleaned.
