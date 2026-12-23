@@ -25,6 +25,8 @@
 [ext_resource type="PackedScene" path="res://game/seven/quay/Quay.tscn" id="walk"]
 [ext_resource type="ArrayMesh" path="res://game/induction/last_train/Vault.res" id="station"]
 [ext_resource type="Shader" path="res://game/induction/station_mouth.gdshader" id="enamel"]
+[ext_resource type="Script" path="res://game/induction/cg/shore/contact_view.gd" id="view"]
+[ext_resource type="PackedScene" path="res://game/induction/cg/shore/ContactView.tscn" id="contact"]
 
 [sub_resource type="ShaderMaterial" id="StationIron"]
 shader = ExtResource("enamel")
@@ -32,12 +34,14 @@ shader = ExtResource("enamel")
 [sub_resource type="ShaderMaterial" id="Dusk"]
 shader = ExtResource("sky")
 
-[sub_resource type="SphereMesh" id="Dome"]
-radius = 134.0
-height = 268.0
-material = SubResource("Dusk")
+[sub_resource type="Sky" id="Calder"]
+radiance_size = 0
+sky_material = SubResource("Dusk")
 
 [sub_resource type="Environment" id="Night"]
+background_mode = 2
+sky = SubResource("Calder")
+reflected_light_source = 1
 ambient_light_source = 2
 ambient_light_color = Color(0.54,0.65,0.83,1)
 ambient_light_energy = 0.83
@@ -67,9 +71,15 @@ material = SubResource("Burn")
 size = Vector3(0.013, 0.013, 1)
 
 [node name="FrontLine" type="Node3D"]
+position = Vector3(160, -90, 146.1)
+rotation = Vector3(0, 3.1415927, 0)
 visible = false
 script = ExtResource("1_track")
 night = SubResource("Night")
+
+[node name="Standalone" type="Node3D" parent="."]
+script = ExtResource("view")
+view = ExtResource("contact")
 
 [node name="Finn" parent="." instance=ExtResource("2_finn")]
 position = Vector3(0.95, 0, -3.1)
@@ -204,10 +214,6 @@ position = Vector3(-0.092, 0.338, 0.794)
 [node name="Port" type="Node3D" parent="."]
 script = ExtResource("city")
 rotation_degrees = Vector3(0,180,0)
-
-[node name="NightSky" type="MeshInstance3D" parent="."]
-cast_shadow = 0
-mesh = SubResource("Dome")
 
 [node name="Rim" type="SpotLight3D" parent="."]
 position = Vector3(5, 6.5, -9)
