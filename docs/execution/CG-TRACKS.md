@@ -34,4 +34,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-TR
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-TRACKS/docs/execution/CG-TRACKS/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-TRACKS/result.md). Integrated 5151b1f2 in eaa9b656 on 2026-12-23. The post-merge file check verified 7 E11 and 27 opening products against 12 and 83 inputs, plus 17 P15 checkpoints and 91,200 exact matching samples per channel. Human review remains open. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-TRACKS and the merged topic branch cg1223-tracks. No creator checkout, other worktree or media history was cleaned.

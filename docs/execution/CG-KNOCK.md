@@ -35,3 +35,7 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-KN
 ## Results
 
 See [worker evidence](CG-KNOCK/result.md). Integrated fb21729c in 19f21746 on 2026-12-23. The rendered 1,467-check pass includes 1,399 joint measurements. Reviewed key POV, side and front draws and the two event instants. All 76 apparent legacy binary changes were byte-identical to Git. Only generated UIDs and two import settings matching the main working copy remained. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-KNOCK and the merged topic branch cg1223-knock. No creator checkout, other worktree or media history was cleaned.
+
+## Continuation in the same rig
+
+The approved scope is the creator's new story and continuous prologue. The integration baseline 6bd3278d has two measured impacts. In earlier frames Finn recedes in the shot while there is still no visible reaching hand, no resisted switch or strap movement to explain the two unanswered calls. Keep the tap sequence intact. Continue in [CG-REACH](CG-REACH.md) with its own isolated paths and tests. Check an actual 16∶9 game view, right and left hand identity, automatic skip and the P15 pose/contact evidence. The new take remains under review.
