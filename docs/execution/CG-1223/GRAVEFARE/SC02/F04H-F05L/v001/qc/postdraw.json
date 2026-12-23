@@ -1,0 +1,182 @@
+{
+  "source": "F04H-F05L",
+  "measurement": "Compare each independent RGB engine image at 640 × 360 with seven decoded AVI frames around its expected frame. PSNR in RGB dB. Zero-based indices. Highest is closest. The AVI is Motion JPEG, so an exact pixel match is not expected.",
+  "rows": [
+    {
+      "shot": "F05L",
+      "pic": "F05L_burst.png",
+      "draw": 1270,
+      "nearest_movie_frame": 1270,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        16.57,
+        17.56,
+        18.61,
+        43.9,
+        18.85,
+        17.64,
+        16.97
+      ]
+    },
+    {
+      "shot": "F01",
+      "pic": "F01_dark.png",
+      "draw": 224,
+      "nearest_movie_frame": 224,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        19.83,
+        20.63,
+        22.63,
+        43.22,
+        22.53,
+        20.03,
+        19.16
+      ]
+    },
+    {
+      "shot": "F04H",
+      "pic": "F04H_exit.png",
+      "draw": 977,
+      "nearest_movie_frame": 977,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        18.02,
+        17.83,
+        19.27,
+        43.48,
+        19.8,
+        18.29,
+        16.62
+      ]
+    },
+    {
+      "shot": "F04H",
+      "pic": "F04H_floor.png",
+      "draw": 968,
+      "nearest_movie_frame": 968,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        16.27,
+        16.42,
+        17.07,
+        43.62,
+        16.05,
+        15.47,
+        15.16
+      ]
+    },
+    {
+      "shot": "F05L",
+      "pic": "F05L_guard.png",
+      "draw": 1246,
+      "nearest_movie_frame": 1246,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        14.84,
+        15.84,
+        15.73,
+        44.34,
+        15.84,
+        16.25,
+        17.21
+      ]
+    },
+    {
+      "shot": "F02",
+      "pic": "F02_heat.png",
+      "draw": 333,
+      "nearest_movie_frame": 333,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        17.13,
+        19.56,
+        30.94,
+        43.62,
+        30.22,
+        28.2,
+        27.46
+      ]
+    },
+    {
+      "shot": "F05L",
+      "pic": "F05L_hit.png",
+      "draw": 1247,
+      "nearest_movie_frame": 1247,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        14.93,
+        14.84,
+        15.84,
+        44.01,
+        15.72,
+        15.78,
+        16.2
+      ]
+    },
+    {
+      "shot": "F05L",
+      "pic": "F05L_in_reach.png",
+      "draw": 1356,
+      "nearest_movie_frame": 1356,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        15.89,
+        16,
+        17.42,
+        43.66,
+        15.09,
+        15.09,
+        15.09
+      ]
+    },
+    {
+      "shot": "F04H",
+      "pic": "F04H_last_notch.png",
+      "draw": 919,
+      "nearest_movie_frame": 919,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        25.36,
+        26.65,
+        28.75,
+        42.99,
+        28.96,
+        27.57,
+        27.22
+      ]
+    },
+    {
+      "shot": "F03",
+      "pic": "F03_two.png",
+      "draw": 424,
+      "nearest_movie_frame": 424,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        17.23,
+        17.17,
+        17.74,
+        43.16,
+        17.54,
+        17.08,
+        17.08
+      ]
+    },
+    {
+      "shot": "F04H",
+      "pic": "F04H_vent.png",
+      "draw": 933,
+      "nearest_movie_frame": 933,
+      "offset": 0,
+      "psnr_rgb_dB": [
+        12.92,
+        13.82,
+        14.36,
+        42.63,
+        14.1,
+        13.35,
+        13.53
+      ]
+    }
+  ]
+}

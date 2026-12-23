@@ -1,0 +1,45 @@
+{
+  "test": "Match original dry voice or struck bell to the actual unedited Movie Maker stereo waveform downmixed to mono at 48 kHz. Full cross-correlation peak near the observed draw, normalized correlation on aligned file, active head and tail 400 ms, and successive 250 ms windows. Activity uses 10 ms RMS above 4.5% of the strongest window or 0.001, whichever is greater. The observed draw is a stream observation, not perceived hardware output. A weak score can reflect masking.",
+  "samples": 2174400,
+  "rows": [
+    {
+      "shot": "F03",
+      "file": "audio/rail_english/two.wav",
+      "sha256": "338d7a7ad33941edff5966cdfa7116d4dcb1d55362afa6b0acaf570831045fd0",
+      "draw": 419,
+      "seen_draw": 424,
+      "last_draw_excl": 555,
+      "start_sample": 678566,
+      "source_samples": 193446,
+      "length_captured": 193446,
+      "start_frame": 424.1037,
+      "start_delay_ms": 170.12,
+      "activity_ms": [
+        30,
+        3710
+      ],
+      "file_tail_before_close_ms": 333.08,
+      "active_tail_before_close_ms": 653.21,
+      "overall": 0.9804,
+      "head": 0.9883,
+      "tail": 0.962,
+      "windows": [
+        0.9841,
+        0.9972,
+        0.9898,
+        0.9806,
+        0.5811,
+        0.9712,
+        0.998,
+        0.9793,
+        0.9748,
+        0.8538,
+        0.9826,
+        0.975,
+        0.9833,
+        0.981,
+        0.5545
+      ]
+    }
+  ]
+}
