@@ -58,6 +58,11 @@ func _exposure(row: Dictionary) -> void:
 	if event_id == 53:
 		var coach: Node3D = film.get_node("../RailSet")
 		row["rain_s"] = coach._drops.get_shader_parameter(&"clock")
+		for light_name: String in ["Key", "Rim"]:
+			var light: Light3D = film.get_node("Stage/" + light_name)
+			row[light_name + "_energy"] = light.light_energy
+			if not light.is_visible_in_tree() or light.light_energy <= 0.0:
+				u.check(false, "Inactive stage light " + light_name)
 	elif film.elapsed < 59.72:
 		var front: Node3D = film.get_node("RailDrama/Defence")
 		row["foam_s"] = front._foam.get_shader_parameter(&"clock")
@@ -82,8 +87,10 @@ func _capture(view: String) -> void:
 	var tick: int = Time.get_ticks_usec()
 	var first_draw: int = 0
 	var begun: int = 0
-	# Draw t=0 once to prime the gate. This draw is never a picture sample.
-	for frame: int in range(-1, end):
+	# The offline set starts directly on the first process tick, without the
+	# boot and title draws of the prologue. Prime it at t=0 before sampling.
+	var warmup: int = 8 if event_id == 53 else 1
+	for frame: int in range(-warmup, end):
 		await process_frame
 		var clock: float = maxf(0.0, (frame + 0.5) / FPS)
 		if frame == start:
@@ -93,11 +100,15 @@ func _capture(view: String) -> void:
 		gate.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
 		var draw: int = Engine.get_frames_drawn()
-		if frame == -1:
+		if frame < 0:
 			first_draw = draw + 1
 			continue
 		if draw != first_draw + frame or absf(root.get_process_delta_time() - 1.0 / FPS) > 0.00001:
-			u.check(false, "Discontinuous draw or missing --fps 30 at frame %d" % frame)
+			u.check(
+					false,
+					"Frame %d draw %d expected %d, delta %.7f (use --fps 30)"
+					% [frame, draw, first_draw + frame, root.get_process_delta_time()]
+			)
 			return
 		if frame < start - 1:
 			continue
@@ -158,6 +169,7 @@ func _capture(view: String) -> void:
 		"source_sha256": source,
 		"seed": 122315,
 		"preroll_frames": start,
+		"warmup_draws": warmup,
 		"first_draw": first_draw,
 		"previous": previous,
 		"samples": rows,

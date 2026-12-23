@@ -83,6 +83,7 @@ def check_row(row, n, event, first_draw):
             and row["mask"] > 0, f"Invalid camera at {n}")
     if event == 53:
         require(abs(row["rain_s"] - 14.6 - t) < .0001, f"Carriage clock at {n}")
+        require(row["Key_energy"] > 0 and row["Rim_energy"] > 0, f"Missing coach light at {n}")
     elif t < 59.72:
         require(max(abs(row[k] - t) for k in ("foam_s", "mist_s")) < .0001, f"Sea clock at {n}")
 
@@ -122,7 +123,8 @@ def read_check(path):
 
 def check_seam(a, b):
     keys = ("clock_s", "frame", "rgb_sha256", "alpha", "shutter_rgba", "eye_m", "rotation_xyzw",
-            "mask", "projection", "fov", "near_m", "far_m", "foam_s", "mist_s", "rain_s")
+            "mask", "projection", "fov", "near_m", "far_m", "foam_s", "mist_s", "rain_s",
+            "Key_energy", "Rim_energy")
     for key in keys:
         require(a.get(key) == b.get(key),
                 f"Pre-roll mismatch at frame {a['frame']} ({key}). Re-capture in one pass.")

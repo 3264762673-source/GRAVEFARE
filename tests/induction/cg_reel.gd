@@ -129,6 +129,12 @@ func _open_coach_set() -> void:
 	coach.position = Vector3(-230.0, -90.0, 210.0)
 	stage_fixture.add_child(coach)
 	film = load("res://game/greyline/through/ThroughOrders.tscn").instantiate()
+	# Field-only wayfinding binds ../../Mission on tree entry. Retain its
+	# hidden mesh for the original HUD references but do not run that script
+	# on this mission-free set. Both authored Stage lights remain intact.
+	var lane: MultiMeshInstance3D = film.get_node("RouteLights")
+	lane.set_script(null)
+	u.check(not lane.visible and lane.multimesh.instance_count == 0, "Inactive field navigation")
 	stage_fixture.add_child(film)
 	film.set_process(false)
 	film.index = 53
