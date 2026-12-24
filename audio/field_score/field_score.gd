@@ -56,7 +56,11 @@ func _process(_delta: float) -> void:
 		_follow_contact(_orders.elapsed)
 	# Ordinary frames advance by at most 75 ms. Only a deliberate timeline
 	# jump needs a seek. Never attenuate a cue to chase the device clock.
-	if _orders.elapsed - _clock > 0.1 and playing:
+	var resume := false
+	if _heard == 0:
+		const Front = preload("res://game/induction/front_line.gd")
+		resume = (_clock < Front.COVER_END and _orders.elapsed >= Front.COVER_END) or (_clock < Front.WAKE and _orders.elapsed >= Front.WAKE)
+	if playing and (resume or _orders.elapsed - _clock > 0.1):
 		seek(_orders.elapsed)
 	_clock = _orders.elapsed
 

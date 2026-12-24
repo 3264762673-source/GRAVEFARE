@@ -206,7 +206,7 @@ func _front_frame(clock: float, sound: bool) -> void:
 				yaw += atan2(travel.x,5.8+travel.z)
 				tilt += .012*strength*cos(_battle.stride(clock))*(1.-fall)
 			_camera.fov = 72.0+fall*9.0*strength
-			black = maxf(1.0-smoothstep(0.0,0.32,clock), smoothstep(Front.HIT+0.12,Front.HIT+0.86,clock))
+			black = maxf(1.0-smoothstep(0.0,0.32,clock), smoothstep(Front.HIT+0.12,Front.DARK,clock))
 		else:
 			# Wake looking at Finn. The first attempt to rise fails.
 			var wake := smoothstep(13.95,15.42,clock)
@@ -493,7 +493,8 @@ func _process(delta: float) -> void:
 		if _calibration != null and index > 0:
 			_calibration.field_tick(delta, self, show_hint)
 		return
-	elapsed += minf(delta / maxf(Engine.time_scale, 0.001), 0.075)
+	var step := minf(delta / maxf(Engine.time_scale, 0.001), 0.075)
+	elapsed = Front.advance(elapsed, step) if index == 0 else elapsed + step
 	var progress: float = clampf(elapsed / _duration, 0.0, 1.0)
 	_sample_timeline(elapsed)
 	if progress >= 1.0:

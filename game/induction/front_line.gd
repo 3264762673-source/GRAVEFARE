@@ -8,6 +8,30 @@ const BURSTS: Array[float] = [0.46,0.63,0.79,1.12,1.28,1.44,1.6,2.48,2.64,2.8,3.
 const HELMET := 5.53
 const HIT := 11.91
 const WAKE := 13.8
+const COVER_START := 1.3
+const COVER_END := 3.12
+const DARK := HIT + 0.86
+const DARK_RATE := (WAKE - DARK) / (5.5 - (13.95 - WAKE))
+var _trauma := AudioStreamPlayer.new()
+
+
+# Keep the authored animation, radio and visor marks in scene seconds.
+static func advance(t: float, dt: float) -> float:
+	for span: Vector3 in [Vector3(COVER_START,COVER_END,0.5), Vector3(DARK,WAKE,DARK_RATE)]:
+		if t < span.x:
+			if t + dt <= span.x:
+				return t + dt
+			dt -= span.x - t
+			t = span.x
+		if t < span.y:
+			var remaining := (span.y - t) / span.z
+			if dt <= remaining:
+				return t + dt * span.z
+			dt -= remaining
+			t = span.y
+	return t + dt
+
+
 # Finn and Hayes are still firing at the cut. They go silent behind the shutter.
 const DOWN := [12.93,4.35,13.02,3.12,5.54,8.54]
 # Physical press, release, timeout. The receiver and film mix share these edges.
@@ -85,6 +109,11 @@ func crane(t: float) -> Transform3D:
 	var u := t / 3.12
 	var eye := Vector3(11.0-12.8*u,7.8-3.45*u,-26.5+10.4*u)
 	var aim := Vector3(0.0,1.49,-2.3)
+	if t >= COVER_START and t < COVER_END:
+		# Track across Finn and Hayes from just behind their firing line.
+		u = (t-COVER_START)/(COVER_END-COVER_START)
+		eye = Vector3(0.1+1.65*u,1.68, -0.75)
+		aim = Vector3(2.85+0.55*u,1.26,-4.85)
 	if t >= 3.12:
 		u = (t-3.12)/(HELMET-3.12)
 		var close := smoothstep(.18,1.,u)
@@ -178,6 +207,9 @@ func _fit_carapace(actor: Node3D) -> void:
 
 
 func _ready() -> void:
+	_trauma.stream = preload("res://audio/last_train/trauma.res")
+	_trauma.bus = &"SFX"
+	add_child(_trauma)
 	_build_wings()
 	_stance.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_stance.play(&"stance")
@@ -229,6 +261,7 @@ func hold(on: bool) -> void:
 	$Volley.stream_paused = on
 	$Counterfire.stream_paused = on
 	_shots.stream_paused = on
+	_trauma.stream_paused = on
 	_crash.stream_paused = on
 	$Impact.stream_paused = on
 	$Breath.stream_paused = on
@@ -244,6 +277,7 @@ func stop() -> void:
 	$Counterfire.stop()
 	_clock = -1.0
 	_shots.stop()
+	_trauma.stop()
 	_crash.stop()
 	$Impact.stop()
 	$Breath.stop()
@@ -574,7 +608,10 @@ func sample(seconds: float, sound: bool, camera: Transform3D) -> void:
 		return
 	# These stereo takes follow the shot, including the reverse shore camera.
 	# A jump into the middle never replays the start of the assault.
-	if _shore_time < 0.0 or seconds < _shore_time or seconds-_shore_time > 0.45:
+	var cut := (_shore_time < COVER_END and seconds >= COVER_END) or (_shore_time < WAKE and seconds >= WAKE)
+	if _shore_time < DARK and seconds >= DARK and seconds < WAKE:
+		_trauma.play((seconds-DARK)/DARK_RATE)
+	if cut or _shore_time < 0.0 or seconds < _shore_time or seconds-_shore_time > 0.45:
 		for layer in _shore_layers:
 			if seconds < layer.stream.get_length():
 				layer.play(seconds)
