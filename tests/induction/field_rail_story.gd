@@ -106,6 +106,8 @@ func _run() -> void:
 	u.check(bad_frames.is_empty(), "visor framed " + str(bad_frames))
 	u.data["lines"] = lines
 	u.data["hero_frames"] = hero_frames
+	game.queue_free()
+	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("FIELD_RAIL_STORY_RESULT")
 
 

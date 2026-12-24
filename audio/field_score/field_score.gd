@@ -54,15 +54,21 @@ func _process(_delta: float) -> void:
 		return
 	if _heard >= 30 and _orders.elapsed > _clock:
 		_follow_contact(_orders.elapsed)
-	# Ordinary frames advance by at most 75 ms. Only a deliberate timeline
-	# jump needs a seek. Never attenuate a cue to chase the device clock.
-	var resume := false
-	if _heard == 0:
-		const Front = preload("res://game/induction/front_line.gd")
-		resume = (_clock < Front.COVER_END and _orders.elapsed >= Front.COVER_END) or (_clock < Front.WAKE and _orders.elapsed >= Front.WAKE)
-	if playing and (resume or _orders.elapsed - _clock > 0.1):
-		seek(_orders.elapsed)
+	# Slow motion belongs to the camera. Let the original take run across
+	# both speed changes. Only an explicit timeline jump needs a seek.
+	if playing and _orders.elapsed - _clock > 0.1:
+		seek(_score_time(_orders.elapsed))
 	_clock = _orders.elapsed
+
+
+# Invert Front.advance for a scrub without changing the pitch of the song.
+func _score_time(at: float) -> float:
+	if _heard != 0:
+		return at
+	const Front = preload("res://game/induction/front_line.gd")
+	var cover := clampf(at - Front.COVER_START, 0.0, Front.COVER_END - Front.COVER_START)
+	var dark := clampf(at - Front.DARK, 0.0, Front.WAKE - Front.DARK)
+	return at + cover + dark * (1.0 / Front.DARK_RATE - 1.0)
 
 
 func cue_for(index: int) -> AudioStream:
@@ -116,7 +122,7 @@ func _on_cut() -> void:
 	if stream != null:
 		if _song != null:
 			_song.stop_layers()
-		play(_clock)
+		play(_score_time(_clock))
 	_on_rotation()
 	set_process(true)
 

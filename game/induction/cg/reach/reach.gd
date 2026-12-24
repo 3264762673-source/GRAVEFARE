@@ -39,14 +39,18 @@ const PINCH_OFFSET := Vector3(0.105, -0.066, 0.04115)
 var _tip: Vector3
 var _pad: Vector3
 var _joint: int = -1
+@onready var _chest: MeshInstance3D = $Chest
 @onready var fitting: Fitting = $Transmit
 @onready var _cover: Node3D = get_parent()
 @onready var _wrist: Node3D = $"../Wrist"
 @onready var _palm: Skeleton3D = $"../Wrist/Palm"
+@onready var _sleeve: MeshInstance3D = $"../Wrist/Sleeve"
+@onready var _rest_sleeve: Transform3D = _sleeve.transform
 @onready var _glove: MeshInstance3D = $"../Wrist/Palm/Glove"
 
 
 func _ready() -> void:
+	_chest.material_override = fitting.body
 	var raw: PackedVector3Array = _glove.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	_tip = _glove.skin.get_bind_pose(3) * raw[TIP]
 	_pad = _glove.skin.get_bind_pose(15) * raw[PAD]
@@ -55,6 +59,7 @@ func _ready() -> void:
 func reset() -> void:
 	hide()
 	fitting.press(0.0)
+	_sleeve.transform = _rest_sleeve
 
 
 func review_mode(clay: bool) -> void:
@@ -73,7 +78,7 @@ func _span(start: float, top: float, release: float, end: float, t: float) -> fl
 	return smoothstep(start, top, t) * (1.0 - smoothstep(release, end, t))
 
 
-func pose(t: float, eye: Transform3D, actor: Skeleton3D, gun: Marker3D) -> void:
+func pose(t: float, eye: Transform3D, actor: Skeleton3D, _gun: Marker3D) -> void:
 	show()
 	if _joint < 0:
 		_joint = actor.find_bone(&"LeftArm")
@@ -90,10 +95,13 @@ func pose(t: float, eye: Transform3D, actor: Skeleton3D, gun: Marker3D) -> void:
 	var pressure: float = _span(28.59, 28.74, 34.46, 34.565, t)
 	pressure += _span(36.09, 36.37, 40.52, 40.673, t)
 	var grip: float = _span(46.69, 47.30, 49.02, 49.52, t)
-	var load: float = _span(47.3, 48.54, 49.02, 49.69, t)
 	var hook: float = _span(45.62, 47.3, 49.21, 50.23, t)
-	var close: float = smoothstep(26.24, 28.37, t)
+	var close: float = smoothstep(25.56, 28.37, t)
 	var handoff: float = smoothstep(49.88, 50.78, t)
+	# The close camera sees beyond the forearm on the chest insert.
+	# Carry the sleeve back to the left edge, keeping the wrist ring fixed.
+	var sleeve_tail := _span(25.32, 26.74, 46.52, 48.72, t)
+	_sleeve.transform = _rest_sleeve.scaled(Vector3(1.0 + 0.77 * sleeve_tail, 1.0, 1.0))
 	_digits(t, draw, contact, close, grip, hook, handoff)
 	var press_pad: Vector3 = (_palm.get_bone_global_pose(15) * _pad) * 0.01
 	var fingertip: Vector3 = (_palm.get_bone_global_pose(3) * _tip) * 0.01
@@ -110,10 +118,11 @@ func pose(t: float, eye: Transform3D, actor: Skeleton3D, gun: Marker3D) -> void:
 	var socket: Vector3 = base.lerp(body * (limit - aim * fingertip), draw)
 	var arm: Basis = _frame(37, 4, 9).slerp(body.basis * _frame(60, 27 + 10 * slip, 9), draw)
 	var palm: Basis = _frame(31, -8 + 5 * wake, 14).slerp(body.basis * aim, draw)
-	fitting.visible = t >= 25.32 and t < 50.7
+	fitting.visible = t >= 25.32 and t < 49.9
+	_chest.visible = fitting.visible
 	if t >= 25.32:
-		var relay: Transform3D = _relay(t, body, gun, answer, pressure, grip, load)
-		var release: float = smoothstep(49.08, 49.69, t)
+		var relay: Transform3D = _relay(body, pressure, grip)
+		var release: float = smoothstep(49.05, 49.88, t)
 		var depart: float = smoothstep(46.01, 47.30, t)
 		var gap: float = (1.0 - contact) * (0.022 + 0.018 * answer)
 		var push: Vector3 = fitting.shoe.position - _frame(8, -6, 12) * press_pad
@@ -127,7 +136,9 @@ func pose(t: float, eye: Transform3D, actor: Skeleton3D, gun: Marker3D) -> void:
 		lift = lift.lerp(Vector3(-0.274, 0.186, 0.035), smoothstep(49.81, 50.51, t))
 		var support: Vector3 = (relay * handle).lerp(lift, release)
 		socket = socket.lerp(support, close)
-		arm = arm.slerp(body.basis * _frame(26 + 12 * hook, 22 - 8 * hook, 14), close)
+		socket += body.basis * Vector3(-0.064, 0.09, -0.045) * _span(25.32, 26.80, 26.9, 28.29, t)
+		socket += body.basis * Vector3(-0.055, 0.018, -0.018) * _span(49.04, 49.40, 49.52, 49.97, t)
+		arm = arm.slerp(body.basis * _frame(6 + 2 * hook, -1 - 4 * hook, 22), close)
 		palm = palm.slerp(relay.basis * _frame(8, -6, 12), close)
 		arm = arm.slerp(_frame(48, 2, 9), release)
 		palm = palm.slerp(_frame(31, -5, 15), release)
@@ -139,44 +150,23 @@ func pose(t: float, eye: Transform3D, actor: Skeleton3D, gun: Marker3D) -> void:
 	_palm.basis = (arm.transposed() * palm).scaled(Vector3.ONE * 0.01)
 
 
-func _relay(
-		t: float,
-		body: Transform3D,
-		gun: Marker3D,
-		answer: float,
-		pressure: float,
-		grip: float,
-		load: float
-) -> Transform3D:
-	var raise: float = smoothstep(25.97, 28.34, t)
-	var lower: float = smoothstep(35.56, 40.42, t)
-	var hear: float = smoothstep(44.1, 46.35, t)
-	var stow: float = smoothstep(49.27, 50.38, t)
-	var breathe: float = 0.0028 * sin((t - 27.0) * 1.95)
-	var seated := Vector3(-0.207 + 0.019 * hear, -0.2 - 0.102 * lower + 0.112 * hear, -0.376)
-	seated.y += breathe - 0.004 * pressure - 0.012 * answer
-	seated += Vector3(-0.022, 0.028, 0.049) * load
-	var origin := Vector3(-0.237, -0.412, -0.096).lerp(seated, raise)
-	origin = origin.lerp(Vector3(-0.296, -0.239, 0.013), stow)
-	origin.y = maxf(origin.y, 0.115 - body.origin.y)
-	var orientation: Basis = _frame(8 - 7 * hear + 5 * load, -4.3 * load, 25 - 4 * lower + 4 * hear)
-	fitting.transform = body * Transform3D(orientation, origin)
+func _relay(body: Transform3D, pressure: float, grip: float) -> Transform3D:
+	# This local frame belongs to the sternum, never to the camera or wrist.
+	# The plunger travels back and down into the upper slope of the cuirass.
+	var up := Vector3(0.0, 0.68, 0.73).normalized()
+	var frame := Basis(up, Vector3.LEFT.cross(up), Vector3.LEFT)
+	var mount := body * Transform3D(frame, Vector3(-0.063, -0.32, -0.147))
+	_chest.transform = mount
+	fitting.transform = mount
 	fitting.press(pressure)
-	var strap: Transform3D = fitting.transform * fitting.lead.transform
-	# The lower continuation disappears below the frame on the existing
-	# Support ray, before it would meet the breaker or the camera near plane.
-	var support: Vector3 = to_local(gun.global_position)
-	var exit: Vector3 = body.origin.lerp(
-			support,
-			minf(0.5, (body.origin.y - 0.079) / (body.origin.y - support.y))
-	)
-	var end: Vector3 = strap.affine_inverse() * exit
-	fitting.web(fitting.sling, Vector3(0.088, 0, 0), end * 0.8 + Vector3(0.02, -0.022, 0), end)
+	var strap := fitting.transform * fitting.lead.transform
+	var top := strap.affine_inverse() * (mount * Vector3(0.239, -0.02, 0.071))
+	fitting.web(fitting.sling, Vector3(0.058, 0, 0), Vector3(0.134, 0.0, 0.017), top)
 	fitting.sling.set_shader_parameter(&"fold", FOLD)
 	fitting.sling.set_shader_parameter(&"grip", grip)
-	var chest: Transform3D = fitting.transform * fitting.tail.transform
-	var near: Vector3 = chest.affine_inverse() * (body * Vector3(-0.343, -0.155, 0.022))
-	fitting.web(fitting.chest, Vector3(0.083, 0, 0), near * 0.78 + Vector3(0.037, -0.008, 0), near)
+	var chest := fitting.transform * fitting.tail.transform
+	var waist := chest.affine_inverse() * (mount * Vector3(-0.250, -0.100, -0.005))
+	fitting.web(fitting.chest, Vector3(0.082, 0, 0), Vector3(0.138, -0.029, 0.0), waist)
 	return fitting.transform
 
 

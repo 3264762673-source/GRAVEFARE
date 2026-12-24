@@ -91,7 +91,6 @@ var _display_tier := 1
 var _enclosures: Dictionary[Panel, StyleBox] = {}
 var _gauge_settings: Node
 var _keeper: Control
-var _field_radio: Label
 var _quest_tab: Button
 # The log tab is wider than the station mark. Centre the words between
 # their inner edges while keeping the same total width and touch area.
@@ -511,7 +510,6 @@ func set_field_mode(on: bool) -> void:
 	_field_mode = on
 	_objective_box.set_anchors_preset(Control.PRESET_TOP_LEFT if on else Control.PRESET_CENTER_TOP)
 	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if on else HORIZONTAL_ALIGNMENT_CENTER
-	_field_radio = null
 	if on and _keeper == null:
 		_keeper = preload("res://game/hud/visor/Keeper.tscn").instantiate()
 		add_child(_keeper)
@@ -1159,14 +1157,8 @@ func _place_weapon_list() -> void:
 		_weapon_list.offset_top = bottom - wanted
 	_fit_zone(_objective_zone, _objective_box, 12.0 if _field_mode else 10.0)
 	if _field_mode and _keeper != null and _keeper.visible:
-		# Match the radio's actual wrapped height, including a safe-area change.
+		# Radio captions share the lower ECHO area. Only the objective occupies the header.
 		var header_end := minf(_objective_zone.get_rect().end.y, _field_insets.y + 140.0)
-		if not is_instance_valid(_field_radio):
-			var level: Node = get_node(^"../..").get(&"level")
-			if level != null:
-				_field_radio = level.get_node_or_null(^"Orders/HudLayer/Transmission") as Label
-		if is_instance_valid(_field_radio) and _field_radio.is_visible_in_tree():
-			header_end = maxf(header_end, _field_radio.get_global_rect().end.y)
 		_keeper.place_below(header_end)
 	_fit_zone(_vitals_zone, _vitals_box, 3.0 if has_dial() else 8.0)
 	_fit_zone(_ammo_zone, _ammo_box, 8.0)

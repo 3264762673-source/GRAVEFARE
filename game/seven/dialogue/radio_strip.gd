@@ -333,7 +333,7 @@ func _show_page() -> void:
 					"Flow/Speaker"
 			).text = (
 					"%02d   " % (key + 1)
-					+ GameText.text("train." + String(beat.role), Story.LABELS[beat.role], {})
+					+ Story.title(beat.role)
 			)
 			row.get_node("Flow/Speech").text = GameText.text("train.line." + beat.id, beat.line, {})
 			row.disabled = beat.stream == null

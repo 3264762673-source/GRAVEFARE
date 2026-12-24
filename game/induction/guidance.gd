@@ -124,6 +124,12 @@ func point_to(next: StringName, result: StringName = &"") -> void:
 	queue_redraw()
 
 
+# ECHO has its own font and width. Give it the full localized instruction
+# before this strip inserts a line break for its narrower readout.
+func instruction_text() -> String:
+	return _copy
+
+
 ## Leave the magazine and the interaction button free. Let the panel
 ## grow towards the playfield when an English instruction wraps to two lines.
 func fit_hint() -> void:

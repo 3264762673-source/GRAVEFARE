@@ -1,13 +1,15 @@
 extends Control
 ## Read-only receiver in the field lesson slot. Orders owns the cue clock.
-## The lower draw order keeps the touch guide text above its recessed backing.
+## Story and ECHO share the same clear area above the magazine.
 
 const Grip = preload("res://game/induction/touch/grip.gd")
 const Ink = preload("res://game/hud/visor/visor_ink.gd")
-const DIVIDER := 86.0
 const AIM_RADIUS := 32.0
 const MAGAZINE_GAP := 114.0
 const FACE_RATE := 24.0
+const CAPTION_HEIGHT := 112.0
+const EXTRA_SUBTITLE_ROW := 40.0
+const EXTRA_KEY_ROW := 32.0
 
 @onready var _plate: Control = $Plate
 @onready var _copy: VBoxContainer = $Plate/Copy
@@ -21,31 +23,38 @@ const FACE_RATE := 24.0
 var _cue: StringName
 var _step: int
 var _age: float
-var _speaking: bool
 var _view: Vector2
 var _insets: Vector4
 var _mobile: bool
 var _target: Vector2
 var _hint: Rect2
 var _highlight: Rect2
-var _key_width: float
 var _instruction: String
 var _prompt: Control
 var _prompt_box: Rect2
 
 
 func _ready() -> void:
-	_plate.draw.connect(_draw_receiver)
-	_key.item_rect_changed.connect(_plate.queue_redraw)
-	_plate.resized.connect(_plate.queue_redraw)
+	style_speaker($Plate/Copy/Speaker, Ink.ICE)
+
+
+static func style_speaker(label: Label, tint: Color) -> void:
+	label.add_theme_font_override("font", Ink.BODY)
+	label.add_theme_font_size_override("font_size", 21)
+	label.add_theme_color_override("font_color", tint)
+	label.add_theme_color_override("font_outline_color", Color(Ink.SHADE, 0.98))
+	label.add_theme_constant_override("outline_size", 6)
+	label.add_theme_color_override("font_shadow_color", Color(Ink.INK, 0.85))
+	label.add_theme_constant_override("shadow_offset_x", 0)
+	label.add_theme_constant_override("shadow_offset_y", 2)
 
 
 func present(id: StringName, line: String, instruction: String, step: int, age: float,
-		target: Vector2, touch: Control, vitals: Control, speaking: bool,
+		target: Vector2, touch: Control, vitals: Control, _speaking: bool,
 		action: StringName = &"") -> void:
 	var mobile := is_instance_valid(touch) and touch.is_visible_in_tree()
 	var insets: Vector4 = touch.safe_insets() if is_instance_valid(touch) else Vector4.ZERO
-	var changed := id != _cue or step != _step or speaking != _speaking
+	var changed := id != _cue or step != _step
 	var tick := int(age * FACE_RATE) != int(_age * FACE_RATE)
 	var hint := Rect2()
 	if step > 0 and id == &"move" and instruction.is_empty() and is_instance_valid(_guide) and _guide.is_visible_in_tree():
@@ -62,7 +71,6 @@ func present(id: StringName, line: String, instruction: String, step: int, age: 
 	_age = age
 	_step = step
 	_cue = id
-	_speaking = speaking
 	if relayout:
 		_prompt_box = prompt
 		_hint = hint
@@ -77,8 +85,6 @@ func present(id: StringName, line: String, instruction: String, step: int, age: 
 		clear = false
 	if _plate.visible != clear:
 		_plate.visible = clear
-	if tick or changed or relayout:
-		_plate.queue_redraw()
 	var mark := Rect2()
 	if step == 0:
 		if mobile and clear and action != &"":
@@ -119,36 +125,48 @@ func _live_button(touch: Control, action: StringName) -> Rect2:
 	return box
 
 
-func _fit(touch: Control, line: String, instruction: String) -> void:
-	var bottom := size.y - _insets.w - (Grip.LESSON_CLEARANCE if _mobile else MAGAZINE_GAP)
-	# On phones the existing guidance strip still names the sprint gesture.
-	if _hint.has_area():
-		bottom = minf(bottom - 45.0, _hint.position.y - 6.0)
-	# Interaction prompts occupy the lane directly beneath the reticle. The
-	# upper lane clears both the heading and the crosshair during these calls.
-	var above := _prompt_box.has_area() and _prompt_box.end.y + 8.0 > bottom - _base_size.y - 18.0
+# An active control or interaction prompt gets its own line. Reserve height
+# before selecting a width so a two-line translation also clears the dials.
+static func caption_area(view: Vector2, touch: Control, safe: Vector4, hint: Rect2, prompt: Rect2,
+		height: float = CAPTION_HEIGHT) -> Rect2:
+	var mobile := is_instance_valid(touch) and touch.is_visible_in_tree()
+	var bottom := view.y - safe.w - (Grip.LESSON_CLEARANCE if mobile else MAGAZINE_GAP)
+	if hint.has_area():
+		bottom = minf(bottom - 45.0, hint.position.y - 6.0)
+	var above := prompt.has_area() and prompt.end.y + 8.0 > bottom - height
 	if above:
-		bottom = size.y * 0.5 - 78.0
-	var left := _insets.x + 24.0
-	var right := size.x - _insets.z - 24.0
-	if _mobile:
+		bottom = view.y * 0.5 - 78.0
+	var left := safe.x + 24.0
+	var right := view.x - safe.z - 24.0
+	if mobile:
 		left = maxf(left, touch._resting_stick_center().x + touch.stick_radius + 10.0)
 		for slot: StringName in touch.SLOTS:
 			var button: Button = touch.button(slot)
 			if button == null or not button.is_visible_in_tree():
 				continue
 			var box := button.get_global_rect().grow(8.0)
-			if box.position.y < bottom and box.end.y > bottom - _plate.size.y:
-				if box.get_center().x < size.x * 0.5:
+			if box.position.y < bottom and box.end.y > bottom - height:
+				if box.get_center().x < view.x * 0.5:
 					left = maxf(left, box.end.x)
 				else:
 					right = minf(right, box.position.x)
-	var minimum := 380.0 if above else (490.0 if _mobile else 550.0)
-	var width := clampf(right - left, minimum, _base_size.x)
-	var start := clampf((size.x - width) * 0.5, left, maxf(left, right - width))
-	var room := width - _copy.offset_left + _copy.offset_right
+	var width := clampf(right - left, 300.0, 720.0)
+	var start := clampf((view.x - width) * 0.5, left, maxf(left, right - width))
+	return Rect2(Vector2(start, bottom - height).round(), Vector2(width, height))
+
+
+func _fit(touch: Control, line: String, instruction: String) -> void:
+	# Reserve the full possible height before wrapping. On compact phones
+	# the Fire button sits just above the one-line caption's right edge.
+	var reserve := _base_size.y
+	if not instruction.is_empty():
+		reserve += EXTRA_SUBTITLE_ROW
+		if _step > 0 and _cue == &"vitals":
+			reserve += EXTRA_KEY_ROW
+	var area := caption_area(size, touch, _insets, _hint, _prompt_box, reserve)
+	var room := area.size.x - _copy.offset_left + _copy.offset_right
 	_line.text = line
-	_line.label_settings.font_size = _subtitle_size(line, room - 3.0)
+	_line.label_settings.font_size = subtitle_size(line, room - 3.0, _line_size)
 	_instruction = instruction
 	_key.visible = not instruction.is_empty()
 	var px := _key_size
@@ -159,104 +177,35 @@ func _fit(touch: Control, line: String, instruction: String) -> void:
 			and font.get_string_size(instruction, HORIZONTAL_ALIGNMENT_LEFT, -1, 19).x > room
 	_key.text = instruction.replace(" · ", "\n") if split else instruction
 	while true:
-		_key_width = ceilf(font.get_multiline_string_size(
+		var key_width := ceilf(font.get_multiline_string_size(
 				_key.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
-		if _key_width <= room or px <= 15:
+		if key_width <= room or px <= 15:
 			break
 		px -= 1
 	_key.label_settings.font_size = px
-	var height := _base_size.y
 	var title := _line.label_settings
+	var height := _base_size.y
 	if _key.visible and title.font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, title.font_size).x > room:
-		height += 18.0
-	_plate.size = Vector2(width, height + (32.0 if split else 0.0))
-	_plate.position = Vector2(start, bottom - _plate.size.y).round()
+		height += EXTRA_SUBTITLE_ROW
+	_plate.size = Vector2(area.size.x, height + (EXTRA_KEY_ROW if split else 0.0))
+	_plate.position = Vector2(area.position.x, area.end.y - _plate.size.y).round()
 
 
 # Preserve a single line for short phrases. Keep long translations to two
 # rows above the action without scaling the whole panel or clipping words.
-func _subtitle_size(line: String, room: float) -> int:
-	var font := _line.label_settings.font
-	for px: int in range(_line_size, _line_size - 3, -1):
+static func subtitle_size(line: String, room: float, title_size: int = 25) -> int:
+	var font := Ink.BODY
+	for px: int in range(title_size, title_size - 3, -1):
 		if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x <= room:
 			return px
-	for px: int in range(_line_size - 2, 16, -1):
+	for px: int in range(title_size - 2, 16, -1):
 		var extent := font.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, room, px)
 		if extent.y <= font.get_height(px) * 2.0 + 1.0:
 			return px
 	return 16
 
 
-func _draw_receiver() -> void:
-	Ink.glass_plate(_plate, Rect2(Vector2.ZERO, _plate.size), DIVIDER)
-	var face := Vector2(DIVIDER * 0.5, _plate.size.y * 0.5 - 18)
-	_lens(face)
-	Ink.caption(_plate, Ink.BODY, "ECHO", face + Vector2(0, 32), 19, Ink.LIGHT, 3)
-	if _step == 0:
-		_link_status(face + Vector2(0, 52))
-	else:
-		_calibration_ticks(face)
-	if _key.visible and (_step == 0 or _cue != &"vitals"):
-		_key_brackets()
-
-
-func _link_status(at: Vector2) -> void:
-	# An idle carrier stays flat. Only live voice opens the receive indicator.
-	_plate.draw_line(at - Vector2(27, 0), at + Vector2(27, 0), Color(Ink.ICE, 0.44), 1.6)
-	if not _speaking:
-		_plate.draw_circle(at, 3.0, Ink.ICE, true, -1, true)
-		return
-	for i: int in 7:
-		var x := float(i - 3)
-		var amplitude := 1.6 + (1.0 - absf(x) * 0.23) * (3.0 + 2.7 * sin(12.0 * _age + x * 1.8))
-		var center := at + Vector2(6 * x, 0)
-		var rise := Vector2(0, amplitude)
-		_plate.draw_line(center - rise, center + rise, Ink.ICE, 3.0, true)
-
-
-func _calibration_ticks(face: Vector2) -> void:
-	# Five discrete slanted cells follow the bevels of the visor frame.
-	for i: int in 5:
-		var color := Ink.LIGHT if i == _step - 1 else Ink.ICE
-		var tint := color if i < _step else Color(Ink.ICE, 0.26)
-		var foot := face + Vector2(12 * (i - 2) - 1.5, 57)
-		_plate.draw_line(foot, foot + Vector2(3, -9), tint, 7.0, true)
-
-
-func _key_brackets() -> void:
-	var center := _copy.position + _key.position + Vector2(0, _key.size.y * 0.5)
-	for i: int in 2:
-		var direction := 1.0 if i == 0 else -1.0
-		var start := center + Vector2(-10.0 if i == 0 else _key_width + 10.0, 0)
-		var tab := Vector2(5 * direction, 0)
-		var rise := Vector2(0, 11)
-		var marks := PackedVector2Array([start - rise + tab, start - rise,
-				start + rise, start + rise + tab])
-		_plate.draw_polyline(marks, Ink.ICE, 2.2, true)
-
-
-func _lens(at: Vector2) -> void:
-	var phase := smoothstep(0.0, 0.45, _age) * PI * 0.2
-	var glass := Ink.ICE.lerp(Ink.LIGHT, 0.25 + 0.22 * sin(_age * 3.0))
-	_plate.draw_circle(at, 19, Ink.INK, true, -1, true)
-	for i: int in 3:
-		var a := i * TAU / 3.0 + phase
-		_plate.draw_arc(at, 21, a + 0.17, a + 1.92, 18, Ink.ICE, 2.5, true)
-	_plate.draw_circle(at, 16, Color(glass, 0.22), true, -1, true)
-	_plate.draw_circle(at, 13, Ink.LIGHT, false, 1.5, true)
-	var pupil := at + Vector2(2.0 * sin(_age * 1.6), 0.0)
-	_plate.draw_circle(pupil, 8, glass, true, -1, true)
-	_plate.draw_circle(pupil, 4, Ink.INK, true, -1, true)
-	_plate.draw_circle(pupil - Vector2(4, 4), 2.5, Ink.LIGHT, true, -1, true)
-	if _speaking:
-		for side: int in [-1, 1]:
-			var start := 0.0 if side > 0 else PI
-			_plate.draw_arc(at, 27, start - 0.45, start + 0.45, 8, glass, 2.5, true)
-
-
 func _draw() -> void:
-	if _hint.has_area():
-		Ink.glass_plate(self, _hint.grow_individual(24, 1, 24, 1))
 	if _step > 0 and _cue == &"aim":
 		_sight()
 	elif _highlight.has_area():

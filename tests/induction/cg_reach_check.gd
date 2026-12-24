@@ -18,9 +18,12 @@ var bones: PackedInt32Array
 var points: PackedVector3Array
 var weights: PackedFloat32Array
 var sleeve: PackedVector3Array
+var forearm: MeshInstance3D
+var rear_edge := -INF
 var cuff: PackedVector3Array
 var elbow: Vector3
 var probe: PackedVector3Array
+var min_yoke: float = INF
 var min_plate: float = INF
 var min_case: float = INF
 var min_key: float = INF
@@ -126,10 +129,11 @@ func _sweep() -> void:
 	weights = array[Mesh.ARRAY_WEIGHTS]
 	bones = array[Mesh.ARRAY_BONES]
 	probe.resize(points.size())
-	sleeve = _rigid(wrist.get_node("Sleeve"))
+	forearm = wrist.get_node("Sleeve")
+	sleeve = forearm.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	cuff = _rigid(wrist.get_node("Cuff"))
 	elbow = Vector3.ZERO
-	for item: Vector3 in sleeve:
+	for item: Vector3 in forearm.transform * sleeve:
 		if item.x < elbow.x:
 			elbow = item
 	elbow = Vector3(elbow.x, 0.0, 0.0)
@@ -337,6 +341,8 @@ func _measure() -> void:
 		"frames": frames,
 		"cycles": cycles,
 		"min_plate_mm": min_plate * 1000,
+		"min_yoke_mm": min_yoke * 1000,
+		"sleeve_end_max_u": rear_edge,
 		"worst_step_mm": worst_step * 1000,
 		"step_at_s": at,
 		"min_body_mm": min_case * 1000,
@@ -355,6 +361,8 @@ func _measure() -> void:
 	u.check(drop > 0.025 and slip.joint_gap_m > reach.joint_gap_m, "elbow slips after failed reach")
 	u.check(cycles == 2, "two pressure cycles at 30 fps")
 	u.check(min_plate > 0.0, "no penetration of the wet plate")
+	u.check(min_yoke >= 0.0, "clear of breastplate")
+	u.check(is_finite(rear_edge) and rear_edge < 0.02, "elbow stays behind left visor rim")
 	u.check(worst_step < 0.03, "continuous wrist path")
 	u.check(min_case >= -0.0001, "housing clearance")
 	u.check(min_key >= -0.0001, "cap clearance")
@@ -414,7 +422,11 @@ func _measure() -> void:
 			"seek returns the same pose"
 	)
 	film._game.settings.camera_strength = 0.0
-	for t: float in [22.63, 28.74, 36.37, 43.66, 47.3, 50.83]:
+	for t: float in [43.66, 47.3]:
+		_sample(t)
+		var cap := _screen(fitting.key.global_position)
+		u.check(cap.y > 0.95, "reduced motion returns to shore %.2f" % t)
+	for t: float in [22.63, 28.74, 36.37, 50.83]:
 		_sample(t)
 		var focus: Vector2 = _screen(_tip(1778 if t < 25.0 else 4464))
 		u.check(
@@ -447,7 +459,17 @@ func _scan(t: float) -> void:
 				p += (skin[bones[j]] * points[i]) * weights[j]
 		probe[i] = p
 		floor_y = minf(floor_y, p.y)
-	var shell: PackedVector3Array = wrist.transform * sleeve
+	var shell: PackedVector3Array = wrist.transform * forearm.transform * sleeve
+	# The open end of the arm must stay behind the left visor rim.
+	if t >= 27.0 and t < 46.5:
+		for i: int in sleeve.size():
+			if sleeve[i].z < -0.0001:
+				continue
+			var point := study.to_global(shell[i])
+			if not lens.is_position_behind(point):
+				var screen := _screen(point)
+				if screen.y > 0.0 and screen.y < 1.0:
+					rear_edge = maxf(rear_edge, screen.x)
 	var ring: PackedVector3Array = wrist.transform * cuff
 	for p: Vector3 in shell:
 		floor_y = minf(floor_y, p.y)
@@ -463,13 +485,22 @@ func _scan(t: float) -> void:
 		cap = _screen(fitting.key.global_position)
 		if fitting.stroke > 0.0:
 			press_error = maxf(press_error, thumb.length())
-			if cap.x < 0.15 or cap.x > 0.37 or cap.y < 0.42 or cap.y > 0.75:
-				u.check(false, "key in left frame %.3f" % t)
+			# The operator glances down only for the onset of each call.
+			if t <= 29.2 or (t >= 36.09 and t <= 36.72):
+				if cap.x < 0.15 or cap.x > 0.55 or cap.y < 0.35 or cap.y > 0.85:
+					u.check(false, "key in left frame during glance %.3f" % t)
+			elif t >= 31.0 and t < 34.0 and cap.y <= 1.0:
+				u.check(false, "eyes back on the beach %.3f" % t)
+		var rise: Vector3 = fitting.lead.global_position - fitting.tail.global_position
+		if rise.normalized().dot(Vector3.UP) < 0.60:
+			u.check(false, "web follows chest up to collar %.3f" % t)
 		var corners: AABB = fitting.transform * fitting.get_node("Housing").mesh.get_aabb()
 		floor_y = minf(floor_y, corners.position.y)
 		var hand: PackedVector3Array = plane * probe
 		hand.append_array(plane * shell)
 		hand.append_array(plane * ring)
+		var yoke: Node3D = study.get_node("Reach/Chest")
+		var mount := yoke.transform.affine_inverse() * fitting.transform
 		var pinch: bool = t >= 47.3 and t <= 49.02
 		var front: float = INF
 		var rear: float = INF
@@ -477,7 +508,16 @@ func _scan(t: float) -> void:
 		var local_key: float = INF
 		for i: int in hand.size():
 			var p: Vector3 = hand[i]
-			if absf(p.x) < 0.051 and absf(p.z) < 0.045:
+			var vest: Vector3 = mount * p
+			# Undo the two bends in forge.gd before testing the chest shell.
+			if vest.x > -0.26 and vest.x < 0.262 and absf(vest.z + 0.063) < 0.345:
+				var rib := maxf(0.0, absf(vest.z + 0.063) - 0.105)
+				var belly := minf(0.0, vest.x + 0.080)
+				var height := vest.y + rib * rib * 1.25 + belly * belly * 3.8
+				min_yoke = minf(min_yoke, absf(height + 0.028) - 0.028)
+			# The hand crosses the projection of the housing while reaching
+			# for Finn. The rear face is the measured y=0 mounting plane.
+			if p.y >= 0.0 and absf(p.x) < 0.051 and absf(p.z) < 0.045:
 				if absf(p.x) < 0.0225 and absf(p.z) < 0.01425:
 					local_key = minf(local_key, p.y - base.y)
 					if p.y - base.y < min_key:

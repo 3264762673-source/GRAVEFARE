@@ -8,6 +8,7 @@ const UiKit = preload("res://ui/ui_kit.gd")
 const GOLD := Color("ffd491")
 const Mark = preload("res://game/seven/insignia/spanwatch.gd")
 const GUTTER: float = 24.0
+const Story = preload("res://game/induction/last_train_story.gd")
 const CALLS_PER_PAGE := 3
 
 var _tab: Button
@@ -15,7 +16,7 @@ var _hud: Control
 var _panel: Control
 var _settings: Control
 var _last_safe := Vector4.ZERO
-var _received := PackedStringArray()
+var _received: Array[Story.Caption] = []
 var _reading := false
 var _map_height := 0.0
 var _older := 0
@@ -202,7 +203,7 @@ func _refresh() -> void:
 	if not is_instance_valid(level):
 		return
 	var mission: Node = level.get_node("Mission")
-	_received = mission.orders.transmission.received_lines()
+	_received = mission.orders.transmission.received_captions()
 	var chapter := GreyLine.IDS.find(level.level_id) + 1
 	_page.get_node("Header/Chapter").text = "%02d   /   %s" % [chapter, GreyLine.chapter_name(chapter).to_upper()]
 	_page.get_node("Signature/Author").text = GameText.text("quest.seven", "Seven's notes", {})
@@ -261,15 +262,14 @@ func _render_calls() -> void:
 	var start := maxi(0, end - CALLS_PER_PAGE)
 	_calls.clear()
 	for i in range(start, end):
-		var words := _received[i].replace("　", "   ").split("   ", false, 1)
+		var entry := _received[i]
 		if i > start:
 			_calls.newline()
 			_calls.newline()
-		if words.size() == 2:
-			_calls.push_color(GOLD)
-			_calls.add_text(words[0] + "   ")
-			_calls.pop()
-		_calls.add_text(words[-1].strip_edges())
+		_calls.push_color(GOLD)
+		_calls.add_text(entry.speaker + "   ")
+		_calls.pop()
+		_calls.add_text(entry.body)
 
 
 func _mail_run(chapter: int, mission: Node) -> void:

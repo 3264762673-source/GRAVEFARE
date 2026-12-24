@@ -44,6 +44,9 @@ func _run() -> void:
 	game.open_main_menu()
 	await u.frames(4)
 	u.check(is_instance_valid(_bar) and not _bar.is_visible_in_tree(), "no keeper in menu")
+	if AudioServer.get_driver_name() == "Dummy":
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("KEEPER_RESULT")
 
 
@@ -155,7 +158,9 @@ func _encounter(index: int) -> void:
 		u.check(not _bar.visible and _meter.ratio < 0.0, key + " empty hold expires")
 	elif index == 1:
 		guard.queue_free()
-		await u.frames(3)
+		# The guard leaves at frame end. The bar dismisses in its next _process.
+		await process_frame
+		await process_frame
 		u.check(not _bar.visible, "despawn clears without kill")
 	elif index == 2:
 		await _guard_markers(guard)

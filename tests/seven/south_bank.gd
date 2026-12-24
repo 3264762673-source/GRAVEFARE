@@ -101,7 +101,11 @@ func _play() -> void:
 	u.check(song.resource_path == "res://audio/greyline_music/belfry.ogg", "chapter one exploration stem")
 	u.check(song != null and song.loop and song.get_length() > 40.0, "full loop length")
 	var opening: AudioStreamPlayer = game.level.get_node("FieldScore")
-	u.check(absf(opening.stream.get_length()-film._duration)<.015, "opening score follows the longer wait")
+	var runtime: float = opening.call("_score_time", film._duration)
+	u.check(absf(opening.stream.get_length()-runtime)<.015, "one continuous score through the camera handoff")
+	for wall: float in [1.4, 4.94, 14.6, 17.0, 19.95, runtime]:
+		var scene_time: float = beach.advance(0.0, wall)
+		u.check(absf(float(opening.call("_score_time", scene_time))-wall)<.001, "music clock at %.2f" % wall)
 	var sequence: Array = film._story.sequences[0]
 	var finn_end: float = beach.WAKE + film._story.FINN_DELAY + sequence[3].stream.get_length()
 	u.check(beach.FAILURES[5] - finn_end >= 5., "leave time for Finn to answer")

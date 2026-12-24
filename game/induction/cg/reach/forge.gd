@@ -1,6 +1,6 @@
 extends SceneTree
 ## Offline die for Transmit.tscn. Call through an editor check, then copy
-## the four measured .res files from CHECK_OUT. All profiles are in mm.
+## the five measured .res files from CHECK_OUT. All profiles are in mm.
 ## A positive section is traversed clockwise from outside the casting.
 
 const DIE := 0
@@ -35,6 +35,8 @@ func _run() -> void:
 	_emit("Webbing")
 	_keeper()
 	_emit("Keeper")
+	_yoke()
+	_emit("Yoke")
 	var file: FileAccess = FileAccess.open(
 			OS.get_environment("CHECK_OUT").path_join("result.json"),
 			FileAccess.WRITE
@@ -193,6 +195,46 @@ func _keeper() -> void:
 			],
 			STEEL
 	)
+
+
+# Split breastplate with sloping pectorals. X points towards the neck,
+# Y out from the chest, Z towards the left shoulder. All sizes in mm.
+func _yoke() -> void:
+	_origin = Transform3D(Basis.IDENTITY, Vector3(1, 0, -63))
+	_solid([Vector4(511, 686, 140, -56), Vector4(521, 690, 144, -29), Vector4(506, 684, 145, -18)], SEAL)
+	for side: int in [-1, 1]:
+		var wing := -63.0 + 163.0 * side
+		_origin = Transform3D(Basis.IDENTITY, Vector3(65, 0, wing))
+		_solid([Vector4(310, 324, 71, -22), Vector4(306, 322, 65, -12), Vector4(298, 316, 64, -8)], STEEL)
+		_solid([Vector4(292, 310, 62, -8), Vector4(282, 303, 64, -0.8)], DIE)
+		for row: int in 2:
+			_origin = Transform3D(Basis.IDENTITY, Vector3(-124 - 89 * row, 0, wing))
+			_solid([Vector4(98, 306, 28, -22), Vector4(95, 303, 26, -9), Vector4(87, 294, 24, -2)], DIE)
+		var strap := -63.0 + 65.0 * side
+		_origin = Transform3D(Basis.IDENTITY, Vector3(0, 0, strap))
+		_solid([Vector4(448, 55, 22, -12), Vector4(444, 53, 21, -1), Vector4(438, 49, 19, 2)], SEAL)
+		if side < 0:
+			_solid([Vector4(434, 33, 16, 2), Vector4(432, 31, 15, 5)], WEB)
+			_solid([Vector4(35, 46, 6, 4), Vector4(31, 43, 5, 12)], STEEL)
+			_solid([Vector4(18, 30, 5, 12), Vector4(17, 28, 4, 13)], SEAL)
+		for stud: int in [-1, 1]:
+			_origin = Transform3D(Basis.IDENTITY, Vector3(39 * stud, 0, strap + side * 68))
+			_solid([Vector4(11, 11, 5, -1), Vector4(9, 9, 4, 2)], STEEL, 3)
+			_solid([Vector4(5, 2, 0.4, 2), Vector4(5, 2, 0.4, 2.1)], SEAL, 1)
+		_origin = Transform3D(Basis.IDENTITY, Vector3(0, 0, strap + side * 113))
+		_solid([Vector4(127, 59, 13, -1), Vector4(118, 48, 11, 4.5)], STEEL)
+		_solid([Vector4(116, 46, 10, 4.5), Vector4(113, 43, 9, 5.8)], DIE)
+		for j: int in 4:
+			_origin = Transform3D(Basis.IDENTITY, Vector3(-36 + j * 24, 0, strap + side * 113))
+			_solid([Vector4(8, 36, 3, 5.8), Vector4(5, 33, 2, 7.5)], SEAL, 2)
+	# Turn the shell down the torso and away around both ribs.
+	for i: int in _vertices.size():
+		var p: Vector3 = _vertices[i]
+		var rib := signf(p.z + 0.063) * maxf(0.0, absf(p.z + 0.063) - 0.105)
+		var belly := minf(0.0, p.x + 0.080)
+		_vertices[i].y -= rib * rib * 1.25 + belly * belly * 3.8
+		var n: Vector3 = _normals[i]
+		_normals[i] = Vector3(n.x + 7.6 * belly * n.y, n.y, n.z + 2.5 * rib * n.y).normalized()
 
 
 func _ribbon() -> void:

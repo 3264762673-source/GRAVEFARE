@@ -5,7 +5,16 @@
 [ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/font.ttf" id="1"]
 [ext_resource type="FontVariation" path="res://assets/fonts/generated/ui_font_bold.tres" id="2"]
 
+; The bundled Korean variable font defaults to Thin (100).
+[sub_resource type="FontVariation" id="korean"]
+base_font = ExtResource("fallback_kr")
+variation_opentype = {2003265652: 650}
+
+[sub_resource type="FontVariation" id="thai"]
+base_font = ExtResource("fallback_th")
+variation_opentype = {2003265652: 600}
+
 [resource]
 base_font = ExtResource("1")
 variation_opentype = {2003265652: 650}
-fallbacks = Array[Font]([ExtResource("2"), ExtResource("fallback_kr"), ExtResource("fallback_th")])
+fallbacks = Array[Font]([SubResource("korean"), SubResource("thai"), ExtResource("2")])

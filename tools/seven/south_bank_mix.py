@@ -20,15 +20,55 @@ R = 48000
 D = 63.8
 N = round(D*R)
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--picture", type=Path, required=True)
+parser.add_argument("--picture", type=Path)
+parser.add_argument("--bake-score", action="store_true", help="Update only the uninterrupted in-game opening cue")
 parser.add_argument("--name", default="SouthBank-v14")
 parser.add_argument("--bake-game", action="store_true", help="Write the offline film layers before Godot import")
 parser.add_argument("--bake-comms", action="store_true")
 args = parser.parse_args()
+if not args.bake_score and not args.picture:
+    parser.error("--picture is required unless using --bake-score")
 out = Path("export") / (args.name+"-audio")
 out.mkdir(parents=True, exist_ok=True)
 front = Path("game/induction/front_line.gd").read_text()
 story = Path("game/induction/last_train_story.gd").read_text()
+# The live camera holds cover and blackout in slow motion. The music stays
+# at source speed. Match Front.advance() without changing the 63.8 s PV.
+GAME_DURATION = D + (3.12 - 1.30) + (5.50 - (13.95 - (11.91 + 0.86)))
+MUSIC = Path("tools/seven/score_sources/234849.mp3")
+OFFSET, FADE_IN, FADE_OUT = 90, .005, .30
+
+
+def music_clip(duration):
+    x, rate = sf.read(MUSIC, start=round(OFFSET*R), frames=round(duration*R), always_2d=True)
+    assert rate == R and x.shape == (round(duration*R), 2)
+    # Keep the original gain reference when extending the tail for gameplay.
+    gain = min(-25.5-20*np.log10(x[:N].std()), 20*np.log10(.342/abs(x).max()))
+    t = np.arange(len(x))/R
+    ramp = np.minimum(np.minimum(t/FADE_IN, (duration-t)/FADE_OUT), 1.)
+    return (x*(np.sin(ramp*np.pi/2)**2*10**(gain/20))[:,None]).astype(np.float32), gain
+
+
+def write_layer(name, clip):
+    clip = clip.copy()
+    clip[:960] *= np.linspace(0,1,960)[:,None]
+    clip[-960:] *= np.linspace(1,0,960)[:,None]
+    assert abs(clip).max()<.9, (name,abs(clip).max())
+    temp = out/(name+".ogg")
+    subprocess.run(["ffmpeg","-v","error","-y","-f","f32le","-ar",str(R),"-ac","2",
+                    "-i","pipe:0","-c:a","libvorbis","-q:a","6",str(temp)],
+                   input=clip.astype("<f4").tobytes(),check=True)
+    assert sf.info(temp).frames == len(clip)
+    temp.replace(Path("audio/last_train")/temp.name)
+
+
+if args.bake_game or args.bake_score:
+    # FieldScore applies the matching -8 dB on playback.
+    write_layer("shore_score", music_clip(GAME_DURATION)[0]*10**(.4))
+    if args.bake_score:
+        raise SystemExit(0)
+
+
 tracks = {k: np.zeros((N, 2), dtype=np.float32) for k in
           "Dialogue Wake Rifle Mechanism Reflections Squad Impacts Foley Radio Knocks Music Creatures Strides Harbour Comms".split()}
 sources = {}
@@ -159,25 +199,12 @@ field("Foley",12.67,"stone",-19,.17,.81)
 for bus in ("Rifle","Squad","Impacts","Reflections","Mechanism"):
     tracks[bus] *= duck[:,None]*envelope([(12.04,0),(12.29,-65)])[:,None] if bus!="Impacts" else duck[:,None]
 
-# The two supplied stereo recordings stay outside the shipped Godot assets.
-edits = []
-def music_edit(number, start, offset, duration, rms_db, fade_in, fade_out):
-    path = Path("tools/seven/score_sources") / f"{number}.mp3"
-    sources[str(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
-    x, rate = sf.read(path, start=round(offset*R), frames=round(duration*R), always_2d=True)
-    assert rate == R and x.shape == (round(duration*R),2)
-    gain = min(rms_db-20*np.log10(x.std()),20*np.log10(.342/abs(x).max()))
-    t = np.arange(len(x))/R
-    ramp = np.minimum(np.minimum(t/fade_in,(duration-t)/fade_out),1.)
-    pos = round(start*R)
-    tracks["Music"][pos:pos+len(x)] += x*(np.sin(ramp*np.pi/2)**2*10**(gain/20))[:,None]
-    events.append([start,"Music",str(path),round(gain,3),0,1])
-    edits.append(dict(file=str(path),start=start,source_offset=offset,duration=duration,
-                      fade_in=fade_in,fade_out=fade_out))
-
-
-# Use one continuous music edit for both the PV and the in-game opening.
-music_edit(234849,0,90,D,-25.5,.005,.30)
+# The original short marketing edit retains its original timing.
+edits = [dict(file=str(MUSIC),start=0,source_offset=OFFSET,duration=D,
+              fade_in=FADE_IN,fade_out=FADE_OUT)]
+sources[str(MUSIC)] = hashlib.sha256(MUSIC.read_bytes()).hexdigest()
+tracks["Music"], gain = music_clip(D)
+events.append([0,"Music",str(MUSIC),round(gain,3),0,1])
 for second in range(1,int(D)-1):
     assert np.std(tracks["Music"][second*R:(second+1)*R]) > .001, second
 # The only creature accents here are physical footfalls and landings.
@@ -199,23 +226,10 @@ field("Comms",43.71,"key",-23,.24,1.07)
 if args.bake_game or args.bake_comms:
     layers = [("shore_comms",tracks["Comms"],44.6)]
     if args.bake_game:
-        # FieldScore trims by 8 dB. Let the last chord fall away before control returns.
-        score = tracks["Music"]*10**(.4)
-        layers += [("shore_score",score,D),
-                   ("shore_pack",tracks["Creatures"],12.1),
-                              ("shore_air",tracks["Strides"]+tracks["Harbour"],60.4)]
+        layers += [("shore_pack",tracks["Creatures"],12.1),
+                   ("shore_air",tracks["Strides"]+tracks["Harbour"],60.4)]
     for name,clip,seconds in layers:
-        clip = clip[:round(seconds*R)].copy()
-        clip[:960] *= np.linspace(0,1,960)[:,None]
-        clip[-960:] *= np.linspace(1,0,960)[:,None]
-        assert abs(clip).max()<.9, (name,abs(clip).max())
-        # Encode outside the project before replacing an existing film layer.
-        temp = out/(name+".ogg")
-        subprocess.run(["ffmpeg","-v","error","-y","-f","f32le","-ar",str(R),"-ac","2",
-                        "-i","pipe:0","-c:a","libvorbis","-q:a","6",str(temp)],
-                       input=clip.astype("<f4").tobytes(),check=True)
-        assert sf.info(temp).frames == len(clip)
-        temp.replace(Path("audio/last_train")/temp.name)
+        write_layer(name, clip[:round(seconds*R)])
 for x in tracks.values():
     x[:240]*=np.linspace(0,1,240)[:,None]
     x[-9600:]*=np.linspace(1,0,9600)[:,None]

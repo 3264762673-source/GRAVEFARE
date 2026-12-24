@@ -2,8 +2,14 @@
 
 [ext_resource type="Script" path="res://game/induction/cg/reach/reach.gd" id="action"]
 [ext_resource type="PackedScene" path="res://game/induction/cg/reach/Transmit.tscn" id="key"]
+[ext_resource type="ArrayMesh" path="res://game/induction/cg/reach/Yoke.res" id="shell"]
 
 [node name="Reach" type="Node3D"]
 script = ExtResource("action")
 
 [node name="Transmit" parent="." instance=ExtResource("key")]
+
+[node name="Chest" type="MeshInstance3D" parent="."]
+layers = 131072
+cast_shadow = 0
+mesh = ExtResource("shell")

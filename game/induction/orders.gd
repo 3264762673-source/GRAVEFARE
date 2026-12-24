@@ -231,7 +231,15 @@ func _front_frame(clock: float, sound: bool) -> void:
 			local = _battle.crane(clock)
 			_camera.fov = 53.0 if clock < 3.12 else 61.0
 		_camera.environment = _battle.night
-		_camera.global_transform = _battle.global_transform * local
+		# Lean over the chest radio without turning or lifting the torso with
+		# the eyes. The wrist and webbing stay in the original body frame.
+		var view := local
+		if clock > 26.40 and clock < 38.18:
+			var glance := smoothstep(26.40, 28.47, clock) * (1.0 - smoothstep(29.18, 30.94, clock))
+			glance += smoothstep(34.92, 36.15, clock) * (1.0 - smoothstep(36.69, 38.18, clock))
+			view.origin += Basis(Vector3.UP, yaw) * Vector3(0.0, -0.024, -0.082) * glance
+			view.basis = Basis.from_euler(Vector3(lerpf(pitch, -1.17, glance), yaw + 0.11 * glance, tilt))
+		_camera.global_transform = _battle.global_transform * view
 		_battle.sample(clock,sound,local)
 	else:
 		# A match on a running stride bridges the distance to the playable entrance.
@@ -819,7 +827,7 @@ func _exit_tree() -> void:
 func _refresh_caption() -> void:
 	if _story.sequences.has(index):
 		var current: Story.Beat = _beat if _beat != null else _story.sequences[index][0]
-		_caption.get_node("Index").text = GameText.text("train." + String(current.role), Story.LABELS[current.role], {})
+		_caption.get_node("Index").text = Story.title(current.role)
 		_caption.get_node("Name").text = GameText.text("train.title.%d" % index, Story.HEADINGS[index], {})
 		_caption.get_node("Line").text = GameText.text("train.line." + current.id, current.line, {})
 		return
@@ -855,7 +863,7 @@ func _update_forge_guide(force: bool) -> void:
 	_guide.point_to(action)
 	%Hint.modulate = Color.WHITE
 	if nearby:
-		%Hint.text = GameText.text("train.operate", "Tap Use at a valve and stay near it", {}) if _touch_hint else GameText.text("train.operate_key", "Press E at a valve and stay near it", {})
+		%Hint.text = GameText.text("train.operate", "Tap Use at a valve and stay near it", {}) if _touch_hint else GameText.text("train.operate_key", "Press {key} at a valve and stay near it", {"key": EchoCopy.binding(&"interact")})
 	else:
 		%Hint.text = GameText.text("train.hint.%d" % index, Story.HINTS[index], {})
 	_fit_guide()
@@ -919,7 +927,7 @@ func _call_caption(part: Story.Beat, at: float, sound: bool) -> void:
 	var cut := line.find("。" if line.contains("。") else ".")+1
 	if cut > 0 and cut < line.length():
 		_caption.get_node("Line").text = line.substr(cut).strip_edges() if known else line.left(cut)
-	_caption.get_node("Index").text = GameText.text("train.driver",Story.LABELS[part.role],{}) if known else GameText.text("visor.unknown","UNKNOWN SIGNAL",{})
+	_caption.get_node("Index").text = Story.title(part.role) if known else GameText.text("visor.unknown","UNKNOWN SIGNAL",{})
 	if sound and known and not _identified:
 		_identified = true
 		transmission.remember(part)

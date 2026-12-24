@@ -109,13 +109,18 @@ func _language_changed() -> void:
 	_line = _copy.line(id)
 	if cue != &"":
 		_instruction = _copy.instruction(cue, _mobile)
-	# Switching subtitle languages can keep the same English performance.
-	# Do not rewind a held or already finished line in that case.
+	else:
+		# Refresh the localized key on the next HUD tick, even if its binding
+		# and the action itself have not changed.
+		_field_action = &""
+
+
+# Pick a take once per cue. Language changes affect the current captions
+# immediately and the next voice, never a held or already finished take.
+func _prepare_voice(id: StringName) -> void:
 	var path := "res://audio/echo/%s/%s.wav" % [GameText.language(), id]
 	if not ResourceLoader.exists(path):
 		path = "res://audio/echo/en/%s.wav" % id
-	if _voice.stream != null and _voice.stream.resource_path == path:
-		return
 	_voice.stop()
 	_voice.stream = load(path) as AudioStream if ResourceLoader.exists(path) else null
 	_needs_voice = _voice.stream != null
@@ -131,6 +136,7 @@ func _start(step: int) -> void:
 	cue = CUES[step]
 	_age = 0.0
 	_language_changed()
+	_prepare_voice(cue)
 	if cue == &"aim":
 		_bearing = Vector3.ZERO
 
@@ -253,6 +259,7 @@ func field_tick(delta: float, orders: Node, live: bool) -> void:
 			field_cue = next
 			_age = 0.0
 			_language_changed()
+			_prepare_voice(field_cue)
 	if field_cue == &"":
 		return
 	_voice.stream_paused = false
@@ -267,7 +274,7 @@ func field_tick(delta: float, orders: Node, live: bool) -> void:
 	# Desktop already prints the live key beneath the reticle at arm’s length.
 	if not orders._touch_hint and action in [&"melee", &"interact"] and game.hud.prompt_label.visible:
 		action = &""
-	var hint: String = orders.get_node(^"%Hint").text if action != &"" else ""
+	var hint: String = guide.instruction_text() if action != &"" else ""
 	if not visible or _needs_voice or _field_action != action or _mobile != orders._touch_hint or _field_hint != hint:
 		_mobile = orders._touch_hint
 		_field_hint = hint

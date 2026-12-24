@@ -117,6 +117,9 @@ func _visit(chapter: int) -> void:
 		u.check(_lesson.cue == &"move" and _lesson.field_cue == &"", "opening lesson owns channel")
 		film.live_order(4)
 		_radio.message("field.winch", 2.8)
+		for tick in 10:
+			_tick()
+		await _check_transmission(chapter)
 		for tick in 200:
 			_tick()
 			if _radio.current_key().is_empty():
@@ -126,6 +129,9 @@ func _visit(chapter: int) -> void:
 	else:
 		u.check(not _radio.current_key().is_empty() and _lesson.field_cue == &"",
 				"arrival conversation takes priority %d" % chapter)
+		for tick in 10:
+			_tick()
+		await _check_transmission(chapter)
 		_radio.clear_call()
 	if _full and chapter == 2:
 		await _teleport(Vector3(4.5, 0, 3.4), mission.valves[&"low"].global_position + Vector3.UP)
@@ -224,6 +230,43 @@ func _visit(chapter: int) -> void:
 	_radio.clear_call()
 
 
+func _check_transmission(chapter: int) -> void:
+	await u.frames(3)
+	var who: Label = _radio.get_node("Speaker")
+	var area := _radio.get_global_rect()
+	var name_box := who.get_global_rect()
+	var tag := " chapter %d" % chapter
+	u.check(_radio.is_visible_in_tree() and not _lesson.visible and not _voice.playing
+			and not _radio.text.strip_edges().is_empty() and not who.text.strip_edges().is_empty()
+			and who.is_visible_in_tree(), "named story alone" + tag)
+	u.check(_radio.get_theme_stylebox("normal") is StyleBoxEmpty
+			and who.mouse_filter == Control.MOUSE_FILTER_IGNORE
+			and _radio.mouse_filter == Control.MOUSE_FILTER_IGNORE, "passive plain captions" + tag)
+	u.check(root.get_visible_rect().encloses(area) and area.encloses(name_box)
+			and _radio.get_visible_line_count() == _radio.get_line_count()
+			and area.position.y > root.get_visible_rect().get_center().y,
+			"speaker and dialogue in lower band" + tag + str(area) + str(name_box))
+	# The firing gesture suppresses the strip while the voice keeps playing.
+	var bar: Control = _guide.get_node("Bar")
+	var was_guiding := _guide.visible
+	var was_shown := bar.visible
+	_guide.show()
+	for shown: bool in [true, false]:
+		bar.visible = shown
+		_radio.tick(0.0, true, 0.0)
+		u.check(_radio.get_global_rect() == area and who.get_global_rect() == name_box,
+				"story remains still when action strip toggles" + tag)
+	_guide.visible = was_guiding
+	bar.visible = was_shown
+	if pad.is_visible_in_tree():
+		for slot: StringName in pad.SLOTS:
+			var button: Button = pad.button(slot)
+			if button != null and button.is_visible_in_tree():
+				u.check(not area.intersects(button.get_global_rect()), "radio clears " + slot + tag)
+	if DisplayServer.get_name() != "headless":
+		await u.screenshot("%d_transmission" % chapter)
+
+
 func _tick() -> void:
 	film._process(DT)
 	if _lesson.field_cue != &"" and _lesson.is_visible_in_tree():
@@ -247,6 +290,12 @@ func _show_field(chapter: int, id: StringName) -> bool:
 	var panel: Control = _lesson.get_node("Panel")
 	var subtitle: Label = panel.get_node("Plate/Copy/Subtitle")
 	var action: Label = panel.get_node("Plate/Copy/Instruction")
+	var who: Label = panel.get_node("Plate/Copy/Speaker")
+	var bounds: Rect2 = panel.get_node("Plate").get_global_rect()
+	u.check(who.text == "ECHO" and who.is_visible_in_tree() and not _radio.visible
+			and bounds.encloses(who.get_global_rect())
+			and who.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+			"named assistant alone " + id + str(bounds) + str(who.get_global_rect()))
 	u.check(_lesson.field_cue == id and _lesson.cue == &"" and not player.locked
 			and not paused and not game.desktop_input.blocked, "live assistant " + id)
 	u.check(subtitle.is_visible_in_tree() and not subtitle.text.strip_edges().is_empty(),
@@ -257,21 +306,20 @@ func _show_field(chapter: int, id: StringName) -> bool:
 	if DisplayServer.get_name() != "headless":
 		var shot: String = await u.screenshot("%d_%s" % [chapter, id])
 		u.check(FileAccess.file_exists(shot), "saved " + id)
-		var bounds: Rect2 = panel.get_node("Plate").get_global_rect()
-		u.check(root.get_visible_rect().encloses(bounds)
-				and not bounds.grow(16.0).has_point(root.get_visible_rect().get_center()),
-				"plate on screen and clear of reticle " + id)
-		for label: Label in [subtitle, action]:
-			if not label.is_visible_in_tree():
-				continue
-			u.check(not label.text.strip_edges().is_empty() and bounds.encloses(label.get_global_rect())
-					and label.get_line_count() == label.get_visible_line_count(),
-					"%s fits %s" % [label.name, id])
-		if pad.is_visible_in_tree():
-			for slot: StringName in pad.SLOTS:
-				var button: Button = pad.button(slot)
-				if button != null and button.is_visible_in_tree():
-					u.check(not bounds.intersects(button.get_global_rect()), "%s clear %s" % [slot, id])
+	u.check(root.get_visible_rect().encloses(bounds)
+			and not bounds.grow(16.0).has_point(root.get_visible_rect().get_center()),
+			"plate on screen and clear of reticle " + id)
+	for label: Label in [subtitle, action]:
+		if not label.is_visible_in_tree():
+			continue
+		u.check(not label.text.strip_edges().is_empty() and bounds.encloses(label.get_global_rect())
+				and label.get_line_count() == label.get_visible_line_count(),
+				"%s fits %s in %s (%s)" % [label.name, id, bounds, label.get_global_rect()])
+	if pad.is_visible_in_tree():
+		for slot: StringName in pad.SLOTS:
+			var button: Button = pad.button(slot)
+			if button != null and button.is_visible_in_tree():
+				u.check(not bounds.intersects(button.get_global_rect()), "%s clear %s" % [slot, id])
 	return true
 
 

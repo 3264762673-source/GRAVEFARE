@@ -130,9 +130,34 @@ var sequences: Dictionary[int, Array] = {
 }
 
 
+# Keep the two fields separate for both the HUD and the pause journal.
+# Only legacy text consumers need the combined one-line representation.
+class Caption:
+	var speaker: String
+	var body: String
+
+	func _init(name: String, line: String) -> void:
+		speaker = name
+		body = line
+
+	func joined() -> String:
+		return speaker + "    " + body
+
+
+static func title(role: StringName) -> String:
+	return GameText.text("train." + String(role), LABELS[role])
+
+
+static func short_name(role: StringName) -> String:
+	return title(role).get_slice(" / ", 0).get_slice(" · ", 0).strip_edges()
+
+
+static func caption(part: Beat) -> Caption:
+	return Caption.new(short_name(part.role), GameText.text("train.line." + part.id, part.line))
+
+
 static func transcript(part: Beat) -> String:
-	var role: String = GameText.text("train." + String(part.role), LABELS[part.role], {})
-	return role.split(" / ")[0].split(" · ")[0] + "    " + GameText.text("train.line." + part.id, part.line, {})
+	return caption(part).joined()
 
 
 func length_of(order: int) -> float:
