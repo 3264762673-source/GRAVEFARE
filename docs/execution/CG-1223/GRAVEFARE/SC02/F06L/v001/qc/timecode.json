@@ -1,0 +1,89 @@
+{
+  "schema": "gravefare-cg-qc/1",
+  "profile": "review",
+  "kind": "shot",
+  "target": {
+    "min_size": [
+      1920,
+      1080
+    ],
+    "fps": 30,
+    "frames": 41
+  },
+  "tools": {
+    "ffmpeg": "ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "failures": [],
+  "review": [],
+  "subtitles": [],
+  "unchecked": [
+    "SRT sidecar not supplied"
+  ],
+  "art_approval": "human_review_required",
+  "source": {
+    "file": "F06L_v001_timecode.mp4",
+    "bytes": 8230017,
+    "sha256": "1f57488441e6fdd7f7300f53ddae889e85f33baf1c3ffd67f64dcae07a48e364"
+  },
+  "format": {
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration": "1.366667",
+    "size": "8230017",
+    "bit_rate": "48175697"
+  },
+  "video": {
+    "index": 0,
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 2560,
+    "height": 1440,
+    "sample_aspect_ratio": "1:1",
+    "display_aspect_ratio": "16:9",
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "field_order": "progressive",
+    "r_frame_rate": "30/1",
+    "avg_frame_rate": "30/1",
+    "start_time": "0.000000",
+    "duration": "1.366667",
+    "bit_rate": "47896764",
+    "nb_frames": "41",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "audio": {
+    "index": 1,
+    "codec_name": "aac",
+    "codec_type": "audio",
+    "sample_rate": "48000",
+    "channels": 2,
+    "channel_layout": "stereo",
+    "r_frame_rate": "0/0",
+    "avg_frame_rate": "0/0",
+    "start_time": "0.000000",
+    "duration": "1.360000",
+    "bit_rate": "258891",
+    "nb_frames": "65",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "timeline": {
+    "frames": 41,
+    "seconds": 1.366667,
+    "start_s": 0.0,
+    "max_grid_error_ms": 0.0
+  },
+  "sync": {
+    "start_delta_ms": 0.0,
+    "end_delta_ms": -1.333,
+    "decoded_audio_seconds": 1.365333
+  },
+  "status": "TECHNICAL_PASS",
+  "exit_code": 0
+}

@@ -1,0 +1,80 @@
+{
+  "schema": "gravefare-cg-qc/1",
+  "profile": "review",
+  "kind": "shot",
+  "target": {
+    "min_size": [
+      1920,
+      1080
+    ],
+    "fps": 30,
+    "frames": 123
+  },
+  "tools": {
+    "ffmpeg": "ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "failures": [],
+  "review": [
+    {
+      "code": "freeze",
+      "start_s": 0.0,
+      "end_s": 0.5,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 3.533333,
+      "end_s": 4.1,
+      "tail": true
+    }
+  ],
+  "subtitles": [],
+  "unchecked": [
+    "SRT sidecar not supplied"
+  ],
+  "art_approval": "human_review_required",
+  "source": {
+    "file": "F09_v001_clay.mp4",
+    "bytes": 3779526,
+    "sha256": "b7f9e3bb985669d04a0c46e45568ea73e918b18acc9b8e44002d4b662f580d4c"
+  },
+  "format": {
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration": "4.100000",
+    "size": "3779526",
+    "bit_rate": "7374684"
+  },
+  "video": {
+    "index": 0,
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 1920,
+    "height": 1080,
+    "sample_aspect_ratio": "1:1",
+    "display_aspect_ratio": "16:9",
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "field_order": "progressive",
+    "r_frame_rate": "30/1",
+    "avg_frame_rate": "30/1",
+    "start_time": "0.000000",
+    "duration": "4.100000",
+    "bit_rate": "7369959",
+    "nb_frames": "123",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "timeline": {
+    "frames": 123,
+    "seconds": 4.1,
+    "start_s": 0.0,
+    "max_grid_error_ms": 0.0
+  },
+  "status": "REVIEW",
+  "exit_code": 0
+}

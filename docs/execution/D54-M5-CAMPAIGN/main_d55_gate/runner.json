@@ -1,0 +1,290 @@
+{
+ "completed_missions": [
+  1,
+  2,
+  3,
+  4,
+  5
+ ],
+ "fixture": {
+  "armor_tier": 1,
+  "unlocked": 1
+ },
+ "missions": {
+  "1": {
+   "completed": true,
+   "deaths": [
+    {
+     "killer": "xeno_spitter",
+     "resume": "V2Checkpoint",
+     "t": 70.4
+    }
+   ],
+   "end_kind": "won",
+   "game_time": 174.5,
+   "id": "d54_belfry",
+   "kills": 167,
+   "mission": 1,
+   "peak_alive": 16,
+   "rating": "B",
+   "time": 174.049166666697,
+   "wall_s": 131.0
+  },
+  "2": {
+   "completed": true,
+   "deaths": [],
+   "end_kind": "won",
+   "game_time": 40.9,
+   "id": "d54_foundry",
+   "kills": 31,
+   "mission": 2,
+   "peak_alive": 9,
+   "rating": "S",
+   "time": 40.8849999999989,
+   "wall_s": 21.8
+  },
+  "3": {
+   "completed": true,
+   "deaths": [],
+   "end_kind": "won",
+   "game_time": 157.6,
+   "id": "d54_railyard",
+   "kills": 29,
+   "mission": 3,
+   "peak_alive": 15,
+   "rating": "S",
+   "time": 157.845000000018,
+   "wall_s": 148.2
+  },
+  "4": {
+   "completed": true,
+   "deaths": [],
+   "end_kind": "won",
+   "game_time": 165.6,
+   "id": "d54_reliquary",
+   "kills": 114,
+   "mission": 4,
+   "peak_alive": 14,
+   "rating": "A",
+   "time": 165.765000000024,
+   "wall_s": 102.9
+  },
+  "5": {
+   "board_nav_trace": [
+    {
+     "approach_leg": 0,
+     "board_stage": 0,
+     "game_time": 35.2,
+     "is_aboard": false,
+     "move_input": "(0.839141, -0.543914)",
+     "position": "(10.2, 0.0, -19.9)",
+     "route": "wing",
+     "waypoint": "(10.0, 0.0, -8.5)"
+    },
+    {
+     "approach_leg": 0,
+     "board_stage": 0,
+     "game_time": 36.2,
+     "is_aboard": false,
+     "move_input": "(0.839141, -0.543914)",
+     "position": "(10.1, 0.0, -12.7)",
+     "route": "wing",
+     "waypoint": "(10.0, 0.0, -8.5)"
+    },
+    {
+     "approach_leg": 1,
+     "board_stage": 0,
+     "game_time": 37.2,
+     "is_aboard": false,
+     "move_input": "(0.596924, -0.802297)",
+     "position": "(9.8, 0.0, -5.2)",
+     "route": "wing",
+     "waypoint": "(9.5, 0.0, 0.65)"
+    },
+    {
+     "approach_leg": 2,
+     "board_stage": 0,
+     "game_time": 38.2,
+     "is_aboard": false,
+     "move_input": "(-0.985926, 0.167182)",
+     "position": "(7.6, 0.0, 0.2)",
+     "route": "wing",
+     "waypoint": "(-4.0, 0.0, 0.65)"
+    },
+    {
+     "approach_leg": 2,
+     "board_stage": 0,
+     "game_time": 39.2,
+     "is_aboard": false,
+     "move_input": "(-0.976308, -0.216385)",
+     "position": "(0.0, 0.1, 0.5)",
+     "route": "wing",
+     "waypoint": "(-4.0, 0.0, 0.65)"
+    },
+    {
+     "approach_leg": 2,
+     "board_stage": 1,
+     "game_time": 40.3,
+     "is_aboard": false,
+     "move_input": "(0.129438, 0.991587)",
+     "position": "(-0.3, 1.3, -2.5)",
+     "route": "wing",
+     "waypoint": "(0.6, 1.27, -4.2)"
+    },
+    {
+     "approach_leg": 2,
+     "board_stage": 3,
+     "game_time": 41.3,
+     "is_aboard": false,
+     "move_input": "(-0.521978, 0.852959)",
+     "position": "(-1.1, 1.3, -6.3)",
+     "route": "wing",
+     "waypoint": "(-0.9, 1.27, -7.299865)"
+    },
+    {
+     "approach_leg": 2,
+     "board_stage": 4,
+     "game_time": 42.3,
+     "is_aboard": true,
+     "move_input": "(0.0, 0.0)",
+     "position": "(-1.0, 1.3, -6.9)",
+     "route": "wing",
+     "waypoint": "(0.0, 1.27, -7.099865)"
+    },
+    {
+     "approach_leg": 2,
+     "board_stage": 4,
+     "game_time": 43.3,
+     "is_aboard": true,
+     "move_input": "(0.0, 0.0)",
+     "position": "(-1.0, 1.3, -6.9)",
+     "route": "wing",
+     "waypoint": "(0.0, 1.27, -7.099865)"
+    }
+   ],
+   "board_stage_final": -1,
+   "board_step_started_s": 35.2,
+   "board_trace": [
+    {
+     "game_time": 35.2,
+     "position": "(10.2, 0.0, -19.9)",
+     "stage": 0
+    },
+    {
+     "game_time": 39.6,
+     "position": "(-2.5, 0.0, 0.6)",
+     "stage": 1
+    },
+    {
+     "game_time": 40.3,
+     "position": "(-0.1, 1.3, -2.8)",
+     "stage": 2
+    },
+    {
+     "game_time": 40.8,
+     "position": "(-1.8, 1.3, -5.5)",
+     "stage": 3
+    },
+    {
+     "game_time": 41.4,
+     "position": "(-1.0, 1.3, -6.8)",
+     "stage": 4
+    }
+   ],
+   "campaign_text": "战役完成\n任务 5 · 黎明撤离 · 已撤离\n用时 1:22（新纪录）\n击杀 24（近战 0）\n受到伤害 0 · 回复护甲 0\n最高同屏敌人 11 · 种子 55\n评级 S\n任务 1 · 钟楼断讯\n2:54\n击杀 167\n任务 2 · 炉心截流\n0:40\n击杀 31\n任务 3 · 运棺铁轨\n2:37\n击杀 29\n任务 4 · 逆取圣芯\n2:45\n击杀 114\n任务 5 · 黎明撤离\n1:22\n击杀 24\n合计\n10:21\n击杀 365",
+   "completed": true,
+   "deaths": [],
+   "end_kind": "campaign",
+   "entry": {
+    "armor": 150.0,
+    "armor_tier": 5,
+    "health": 100.0,
+    "position": "(0.0, 4.0, 26.0)",
+    "step": "m5_core"
+   },
+   "game_time": 82.5,
+   "id": "d54_dawn",
+   "kills": 24,
+   "mission": 5,
+   "peak_alive": 11,
+   "pilot_route": "wing",
+   "pilot_route_argument_supplied": false,
+   "pilot_route_control": "seed_auto",
+   "pilot_route_requested": "auto",
+   "pilot_seed_actual": 5405,
+   "pilot_seed_control": "derived_from_segment",
+   "rating": "S",
+   "session_summary": {
+    "kills": 365,
+    "rows": [
+     {
+      "kills": 167,
+      "name": "钟楼断讯",
+      "number": 1,
+      "played": true,
+      "time": 174.049166666697
+     },
+     {
+      "kills": 31,
+      "name": "炉心截流",
+      "number": 2,
+      "played": true,
+      "time": 40.8849999999989
+     },
+     {
+      "kills": 29,
+      "name": "运棺铁轨",
+      "number": 3,
+      "played": true,
+      "time": 157.845000000018
+     },
+     {
+      "kills": 114,
+      "name": "逆取圣芯",
+      "number": 4,
+      "played": true,
+      "time": 165.765000000024
+     },
+     {
+      "kills": 24,
+      "name": "黎明撤离",
+      "number": 5,
+      "played": true,
+      "time": 82.7049999999966
+     }
+    ],
+    "time": 621.249166666734
+   },
+   "time": 82.7049999999966,
+   "wall_s": 66.7
+  }
+ },
+ "segment": {
+  "budget_s": 580.0,
+  "campaign_seed": 5400,
+  "from": 1,
+  "m5_pilot_seed_argument_supplied": false,
+  "m5_pilot_seed_expected": 5405,
+  "m5_route_argument_supplied": false,
+  "m5_route_requested": "auto",
+  "seed": 5400,
+  "to": 5
+ },
+ "segment_end": "campaign_complete",
+ "shot_m1_end": "/Users/kl/Documents/类似doom/.godot/checks/20261212-012700-D55-MAIN-FIVE-CONTINUOUS-6153/int_m1_end.png",
+ "shot_m1_entry": "/Users/kl/Documents/类似doom/.godot/checks/20261212-012700-D55-MAIN-FIVE-CONTINUOUS-6153/int_m1_entry.png",
+ "shot_m2_end": "/Users/kl/Documents/类似doom/.godot/checks/20261212-012700-D55-MAIN-FIVE-CONTINUOUS-6153/int_m2_end.png",
+ "shot_m2_entry": "/Users/kl/Documents/类似doom/.godot/checks/20261212-012700-D55-MAIN-FIVE-CONTINUOUS-6153/int_m2_entry.png",
+ "shot_m3_end": "/Users/kl/Documents/类似doom/.godot/checks/20261212-012700-D55-MAIN-FIVE-CONTINUOUS-6153/int_m3_end.png",
+ "shot_m3_entry": "/Users/kl/Documents/类似doom/.godot/checks/20261212-012700-D55-MAIN-FIVE-CONTINUOUS-6153/int_m3_entry.png",
+ "shot_m4_end": "/Users/kl/Documents/类似doom/.godot/checks/20261212-012700-D55-MAIN-FIVE-CONTINUOUS-6153/int_m4_end.png",
+ "shot_m4_entry": "/Users/kl/Documents/类似doom/.godot/checks/20261212-012700-D55-MAIN-FIVE-CONTINUOUS-6153/int_m4_entry.png",
+ "shot_m5_end": "/Users/kl/Documents/类似doom/.godot/checks/20261212-012700-D55-MAIN-FIVE-CONTINUOUS-6153/int_m5_end.png",
+ "shot_m5_entry": "/Users/kl/Documents/类似doom/.godot/checks/20261212-012700-D55-MAIN-FIVE-CONTINUOUS-6153/int_m5_entry.png",
+ "totals": {
+  "deaths": 1,
+  "kills": 365,
+  "time": 621.2
+ },
+ "wall_s": 499.6
+}

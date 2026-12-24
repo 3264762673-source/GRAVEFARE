@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/foundry/pressure_cue/release.gd" id="show"]
+[ext_resource type="PackedScene" path="res://effects/foundry_surge/FoundrySurge.tscn" id="jet"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/latch.wav" id="latch"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/clank.wav" id="clank"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/swing.wav" id="air"]
+[ext_resource type="AudioStream" path="res://audio/field_takes/debris.wav" id="chips"]
+
+[node name="PressureRelease" type="Node3D"]
+process_mode = 3
+script = ExtResource("show")
+
+[node name="FoundrySurge" parent="." instance=ExtResource("jet")]
+
+[node name="Detent" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("latch")
+volume_db = -10.0
+pitch_scale = 1.18
+bus = &"SFX"
+
+[node name="Anvil" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("clank")
+volume_db = -4.5
+pitch_scale = 0.67
+bus = &"Impacts"
+
+[node name="Bleed" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("air")
+volume_db = -6.0
+pitch_scale = 0.56
+bus = &"SFX"
+
+[node name="Scale" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("chips")
+volume_db = -11.0
+pitch_scale = 1.13
+bus = &"SFX"

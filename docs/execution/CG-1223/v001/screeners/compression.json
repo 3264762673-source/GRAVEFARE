@@ -1,0 +1,30 @@
+[
+  {
+    "out": "docs/execution/CG-1223/v001/screeners/Belfry_v001_screen.mp4",
+    "flags": "-threads 2 -i docs/execution/CG-1223/GRAVEFARE/SC01/Belfry/v001/review/Belfry_v001_play.mp4 -map 0:v -map 0:a -c:a copy -c:v libx264 -threads 3 -preset medium -b:v 3250k -maxrate 4160k -bufsize 4550k -pix_fmt yuv420p -r 30 -fps_mode cfr -video_track_timescale 30000 -color_range tv -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart docs/execution/CG-1223/v001/screeners/Belfry_v001_screen.mp4",
+    "sha": "ec753a02bb3f8b434b07afbe7c1ff80e40ab3bed6da5ffd47264da2384c57277",
+    "qc": "docs/execution/CG-1223/v001/screeners/qc/Belfry.json",
+    "aac_frames_sha256": "cccf68c0dc74131a82654b40e2bf7ba479d6250809ecf8252c5e522ea84a1dea"
+  },
+  {
+    "out": "docs/execution/CG-1223/v001/screeners/MercerEntry_v001_screen.mp4",
+    "flags": "-threads 2 -i docs/execution/CG-1223/GRAVEFARE/SC02/MercerEntry/v001/review/MercerEntry_v001_play.mp4 -map 0:v -map 0:a -c:a copy -c:v libx264 -threads 3 -preset medium -b:v 3310k -maxrate 4237k -bufsize 4634k -pix_fmt yuv420p -r 30 -fps_mode cfr -video_track_timescale 30000 -color_range tv -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart docs/execution/CG-1223/v001/screeners/MercerEntry_v001_screen.mp4",
+    "sha": "55200783aed10edf78bef218c672e63b5dc32404e99f2c89a545f2f428e63519",
+    "qc": "docs/execution/CG-1223/v001/screeners/qc/MercerEntry.json",
+    "aac_frames_sha256": "9835e4de8d4353ee5911faef5c987b13e9b4054ffb3d6b331931adb992ef0f97"
+  },
+  {
+    "out": "docs/execution/CG-1223/v001/screeners/F04H-F05L_v001_screen.mp4",
+    "flags": "-threads 2 -i docs/execution/CG-1223/GRAVEFARE/SC02/F04H-F05L/v001/review/F04H-F05L_v001_play.mp4 -map 0:v -map 0:a -c:a copy -c:v libx264 -threads 3 -preset medium -b:v 4200k -maxrate 5376k -bufsize 5880k -pix_fmt yuv420p -r 30 -fps_mode cfr -video_track_timescale 30000 -color_range tv -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart docs/execution/CG-1223/v001/screeners/F04H-F05L_v001_screen.mp4",
+    "sha": "da352b6e6b085b5975b1cb368b687334180c2791be0525945f096c7a5b12a58b",
+    "qc": "docs/execution/CG-1223/v001/screeners/qc/F04H-F05L.json",
+    "aac_frames_sha256": "34789a3a21d9892e1dbe66fc6543bfbef28c22d92250852b387927583e759c0b"
+  },
+  {
+    "out": "docs/execution/CG-1223/v001/screeners/F04L-F05H_v001_screen.mp4",
+    "flags": "-threads 2 -i docs/execution/CG-1223/GRAVEFARE/SC02/F04L-F05H/v001/review/F04L-F05H_v001_play.mp4 -map 0:v -map 0:a -c:a copy -c:v libx264 -threads 3 -preset medium -b:v 4200k -maxrate 5376k -bufsize 5880k -pix_fmt yuv420p -r 30 -fps_mode cfr -video_track_timescale 30000 -color_range tv -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart docs/execution/CG-1223/v001/screeners/F04L-F05H_v001_screen.mp4",
+    "sha": "c862912a0c37b681be50312082d10c127c1dde37e5d7ed82240a7ee3ee03eebc",
+    "qc": "docs/execution/CG-1223/v001/screeners/qc/F04L-F05H.json",
+    "aac_frames_sha256": "b3f1873f5f90dd22bc1433b6b76f4c5fcadce57b122311ce456047c6dbac3114"
+  }
+]

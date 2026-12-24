@@ -31312,6 +31312,111 @@
         "th": "กดเมาส์ขวาค้างเพื่อเล็ง",
         "nl": "Houd de rechtermuisknop ingedrukt om te richten"
       }
+    },
+    "ticket.plus": {
+      "translations": {
+        "en": "View GameWave Plus",
+        "zh": "查看 GameWave Plus",
+        "id": "Lihat GameWave Plus",
+        "ja": "GameWave Plus を見る",
+        "ko": "GameWave Plus 보기",
+        "fr": "Voir GameWave Plus",
+        "de": "GameWave Plus ansehen",
+        "es": "Ver GameWave Plus",
+        "pt": "Ver GameWave Plus",
+        "ru": "Открыть GameWave Plus",
+        "it": "Vedi GameWave Plus",
+        "pl": "Zobacz GameWave Plus",
+        "ro": "Vezi GameWave Plus",
+        "tr": "GameWave Plus’ı incele",
+        "th": "ดู GameWave Plus",
+        "nl": "Bekijk GameWave Plus",
+        "zh-hant": "查看 GameWave Plus"
+      }
+    },
+    "ticket.plus.open": {
+      "translations": {
+        "en": "Waiting for GameWave Plus…",
+        "zh": "正在等待 GameWave Plus…",
+        "id": "Menunggu GameWave Plus…",
+        "ja": "GameWave Plus の応答待ち…",
+        "ko": "GameWave Plus 응답 대기 중…",
+        "fr": "En attente de GameWave Plus…",
+        "de": "Warte auf GameWave Plus…",
+        "es": "Esperando a GameWave Plus…",
+        "pt": "Aguardando GameWave Plus…",
+        "ru": "Ожидание GameWave Plus…",
+        "it": "In attesa di GameWave Plus…",
+        "pl": "Oczekiwanie na GameWave Plus…",
+        "ro": "Se așteaptă GameWave Plus…",
+        "tr": "GameWave Plus bekleniyor…",
+        "th": "กำลังรอ GameWave Plus…",
+        "nl": "Wachten op GameWave Plus…",
+        "zh-hant": "正在等候 GameWave Plus…"
+      }
+    },
+    "ticket.plus.pending": {
+      "translations": {
+        "en": "Payment pending. Do not pay again. Check access later.",
+        "zh": "付款处理中，请勿重复支付。稍后再检查权限。",
+        "id": "Pembayaran diproses. Jangan bayar lagi. Cek akses nanti.",
+        "ja": "支払い処理中です。再度支払わず、後で利用権を確認してください。",
+        "ko": "결제 처리 중입니다. 다시 결제하지 마세요. 나중에 이용 권한을 확인하세요.",
+        "fr": "Paiement en cours. Ne payez pas à nouveau. Vérifiez l’accès plus tard.",
+        "de": "Zahlung ausstehend. Nicht erneut zahlen. Zugang später prüfen.",
+        "es": "Pago pendiente. No vuelvas a pagar. Comprueba el acceso más tarde.",
+        "pt": "Pagamento pendente. Não pague de novo. Confira o acesso depois.",
+        "ru": "Платёж в обработке. Не платите снова. Проверьте доступ позже.",
+        "it": "Pagamento in corso. Non pagare di nuovo. Verifica più tardi.",
+        "pl": "Płatność w toku. Nie płać ponownie. Sprawdź dostęp później.",
+        "ro": "Plată în curs. Nu plăti din nou. Verifică accesul mai târziu.",
+        "tr": "Ödeme beklemede. Tekrar ödeme yapma. Erişimi sonra kontrol et.",
+        "th": "กำลังดำเนินการชำระเงิน อย่าชำระซ้ำ โปรดตรวจสอบสิทธิ์ภายหลัง",
+        "nl": "Betaling in behandeling. Betaal niet opnieuw. Controleer je toegang later.",
+        "zh-hant": "付款處理中，請勿重複付款。稍後再確認權限。"
+      }
+    },
+    "ticket.plus.active": {
+      "translations": {
+        "en": "Plus is active. Game access is not confirmed yet.",
+        "zh": "Plus 已生效，游戏权限尚未确认。",
+        "id": "Plus aktif. Akses game belum dikonfirmasi.",
+        "ja": "Plus は有効です。ゲームの利用権は確認中です。",
+        "ko": "Plus가 활성화됐습니다. 게임 이용 권한은 아직 확인되지 않았습니다.",
+        "fr": "Plus est actif. L’accès au jeu reste à confirmer.",
+        "de": "Plus ist aktiv. Spielzugang noch nicht bestätigt.",
+        "es": "Plus está activo. El acceso al juego aún no se ha confirmado.",
+        "pt": "Plus ativo. Acesso ao jogo ainda não confirmado.",
+        "ru": "Plus активен. Доступ к игре пока не подтверждён.",
+        "it": "Plus è attivo. Accesso al gioco non ancora confermato.",
+        "pl": "Plus jest aktywny. Dostęp do gry niepotwierdzony.",
+        "ro": "Plus este activ. Accesul la joc nu e confirmat încă.",
+        "tr": "Plus etkin. Oyun erişimi henüz onaylanmadı.",
+        "th": "Plus ใช้งานได้แล้ว แต่ยังไม่ยืนยันสิทธิ์เข้าเล่นเกม",
+        "nl": "Plus is actief. Toegang tot het spel is nog niet bevestigd.",
+        "zh-hant": "Plus 已生效，遊戲權限尚未確認。"
+      }
+    },
+    "ticket.plus.off": {
+      "translations": {
+        "en": "Plus is unavailable. Check your game access in GameWave.",
+        "zh": "Plus 暂不可用，请在 GameWave 查看游戏权限。",
+        "id": "Plus tidak tersedia. Cek akses game di GameWave.",
+        "ja": "Plus を利用できません。GameWave でゲームの利用権をご確認ください。",
+        "ko": "Plus를 이용할 수 없습니다. GameWave에서 게임 이용 권한을 확인하세요.",
+        "fr": "Plus indisponible. Vérifiez l’accès au jeu dans GameWave.",
+        "de": "Plus nicht verfügbar. Spielzugang in GameWave prüfen.",
+        "es": "Plus no disponible. Comprueba el acceso al juego en GameWave.",
+        "pt": "Plus indisponível. Confira o acesso ao jogo no GameWave.",
+        "ru": "Plus недоступен. Проверьте доступ к игре в GameWave.",
+        "it": "Plus non disponibile. Verifica l’accesso al gioco su GameWave.",
+        "pl": "Plus niedostępny. Sprawdź dostęp do gry w GameWave.",
+        "ro": "Plus indisponibil. Verifică accesul la joc în GameWave.",
+        "tr": "Plus kullanılamıyor. Oyun erişimini GameWave’de kontrol et.",
+        "th": "Plus ไม่พร้อมใช้งาน ตรวจสอบสิทธิ์เข้าเล่นเกมใน GameWave",
+        "nl": "Plus niet beschikbaar. Controleer je toegang tot het spel in GameWave.",
+        "zh-hant": "Plus 暫時無法使用，請在 GameWave 查看遊戲權限。"
+      }
     }
   }
 }

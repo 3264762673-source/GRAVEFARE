@@ -1,0 +1,127 @@
+{
+  "view": "handles",
+  "shot": "D04",
+  "run": "20261223-181434-d04-handles-v001-77fc",
+  "status": "passed",
+  "checked": 35,
+  "errors": 0,
+  "project_changed": false,
+  "source_archive": "export/GRAVEFARE-CG-1223/production/D04/v001/handles",
+  "invocation": "engine-cli check run --project \"$PWD\" --script \"$PWD\"/tests/induction/cg_archive_check.gd --label d04-handles-v001 --fps 30 --resolution 1280x720 --timeout 480 -- --language=en shot=D04 width=2560 view=beauty frames=-8,-7,-6,-5,-4,-3,-2,-1,99,100,101,102,103,104,105,106",
+  "purpose": "Eight frames before and after only, excluded from the edit. Poses outside action are clamped to the endpoints.",
+  "count": 16,
+  "images": {
+    "beauty/-00001.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "518930d93994abcbf65458e9f087d16d1da7c817d5c46c130dd32c8906259bf6"
+    },
+    "beauty/-00002.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "c7d5485c6f341a1b1e560d985614a2d3a23fdf9404b0d307d98352b66ae368e9"
+    },
+    "beauty/-00003.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "ef7392ab92952d3006b61c46b3707046a988ffa051cba8551e7c78e18f6ea899"
+    },
+    "beauty/-00004.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "ce58ab6903a58bbe0aab136696436e76ed2eefd1bc28916d3bded05684c6a980"
+    },
+    "beauty/-00005.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "edf934185f70031e30cd76dd2b22a7ee6cd85a9dfe88b4cb90d21d5a2156d972"
+    },
+    "beauty/-00006.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "5cae17a453efcc1d3eae8dfc6d6f5260e53becd10e0cc1f1d05476e427212d4c"
+    },
+    "beauty/-00007.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "5cae17a453efcc1d3eae8dfc6d6f5260e53becd10e0cc1f1d05476e427212d4c"
+    },
+    "beauty/-00008.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "5cae17a453efcc1d3eae8dfc6d6f5260e53becd10e0cc1f1d05476e427212d4c"
+    },
+    "beauty/000099.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "5743136d889e355df381c54fc32c120b56479ca305bef3a345c9b45388dd1c7b"
+    },
+    "beauty/000100.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "643dc8727598481154d7c7fe17ad58e9505ff72e58d33165b399c5de6e2ad6fc"
+    },
+    "beauty/000101.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "8e249cf29b6b356e89c254c969cd850ed49c45a20302a6e98e6557dc80d16ec4"
+    },
+    "beauty/000102.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "555dfd66cf08ea7e453b6797075e41e54e2713dfa1dda48a79b13387b1d1fc30"
+    },
+    "beauty/000103.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "8eccf0345187cd8502dc497f8f2679dbd650cac0646cf9f991112f56c51acae8"
+    },
+    "beauty/000104.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "f937b85d1ff40def5602d37af31e7c641611bad7c7294298feb5c9f6f6d049f5"
+    },
+    "beauty/000105.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "886b94a650ee9019459f71612d10f3b7cdbc4dbc5edebe4ce911ade3302e09de"
+    },
+    "beauty/000106.png": {
+      "resolution": [
+        2560,
+        1440
+      ],
+      "sha256": "886b94a650ee9019459f71612d10f3b7cdbc4dbc5edebe4ce911ade3302e09de"
+    }
+  }
+}

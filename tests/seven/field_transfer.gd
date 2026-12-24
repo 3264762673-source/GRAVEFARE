@@ -5,6 +5,7 @@ extends "res://tests/seven/through_ticket.gd"
 ## Optional small=yes uses 640 x 360. Use from=3 for only the last three
 ## chapters or shots=on to capture each journal. No game state shortcuts.
 
+const Line = preload("res://game/greyline/through/grey_line.gd")
 const ROWS: Array = [
 	["bridge", "bell"],
 	["low", "high"],
@@ -84,12 +85,12 @@ func _run() -> void:
 			_station == 5 and menus.v2_menu_visible() and paused,
 			"menu restored after last chapter"
 	)
-	# The existing desktop editor preview deliberately never calls a Host.
-	if OS.has_feature("editor") and OS.is_debug_build():
-		u.data["access_mode"] = "editor preview, no live entitlement check"
-		u.check(_policy.calls.is_empty(), "offline editor preview")
-	else:
-		u.check(_policy.calls.size() == 6 - maxi(first, 3), "one isolated access check per paid entry")
+	# The fixture installs a local policy even in the editor. No Host is contacted.
+	u.data["access_mode"] = "isolated test policy"
+	var expected: Array[String] = []
+	for chapter: int in range(maxi(first, 3), 6):
+		expected.append(Line.chapter_name(chapter))
+	u.check(_policy.calls == expected, "one isolated access check per paid entry in order")
 	if AudioServer.get_driver_name() == "Dummy":
 		game.queue_free()
 		await preload("res://tests/induction/film_audio.gd").release_mix(self)

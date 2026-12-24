@@ -182,26 +182,33 @@ func _line(copy: String, at: Vector2, tone: Color, fade: float, px: int) -> void
 
 
 func _fracture() -> void:
-	# The same corner stays chipped after the blink. No full-screen flash.
-	var age := _time - 11.91
-	var close := 1.0 - smoothstep(0.47,0.91,age)
-	var open := smoothstep(14.1,15.6,_time)*(1.0-smoothstep(57.0,59.5,_time))
-	var fade := clampf(close + 0.45*open,0.0,1.0)
-	var anchor := size * Vector2(0.982,0.28)
-	var scale_xy := size.y / 720.0
-	draw_set_transform(anchor,0.0,Vector2.ONE*scale_xy)
-	for i in 7:
-		var ray := Vector2.from_angle(i*0.97+0.24*sin(i*3.7))
-		var side := ray.orthogonal()
-		var span := 65.0 + 32.0 * (i%4)
-		var path := PackedVector2Array([Vector2.ZERO,ray*16+side*3,ray*34-side*7,
-				ray*43-side*4,ray*span+side*4])
-		draw_polyline(path,Color(DARK,fade*0.78),2.6,true)
-		draw_polyline(path,Color(PAPER,fade*0.68),1.1,true)
-		draw_line(path[2],path[2]+ray*19-side*20,Color(PAPER,fade*0.58),1.0,true)
+	# A single grazing nick at the projected lens contact. The reference
+	# frame is level, just before the existing camera roll starts.
+	var age: float = _time - Front.HIT
+	var close: float = 1.0 - smoothstep(0.47, 0.86, age)
+	var open: float = smoothstep(14.1, 15.6, _time) * (1.0 - smoothstep(57.0, 59.5, _time))
+	var fade: float = close + 0.45 * open
+	if fade <= 0.0:
+		return
+	var tip: Vector3 = Front.Sweep.CONTACT
+	var offset: Vector2 = Vector2(tip.x, -tip.y) / (-2.0 * tip.z * tan(deg_to_rad(36.0)))
+	var anchor: Vector2 = size * 0.5 + offset * size.y
+	anchor.x = minf(anchor.x, size.x - size.y * 0.024)
+	draw_set_transform(anchor, 0.0, Vector2.ONE * (size.y / 720.0))
+	# Broken silver lip, with one dark wall inside the groove. Keep the
+	# descending hairlines clear of the two live callsigns and the reticle.
+	_scratch(PackedVector2Array([Vector2(-61,35),Vector2(-34,16),Vector2(-30,16),
+			Vector2(-15,6),Vector2(-13,7),Vector2.ZERO,Vector2(6,-1),
+			Vector2(22,-10),Vector2(56,-25)]), fade)
+	_scratch(PackedVector2Array([Vector2(-14,6),Vector2(-17,-4),Vector2(-15,-8),
+			Vector2(-20,-12),Vector2(-24,-29)]), fade * 0.64)
+	_scratch(PackedVector2Array([Vector2(5,-1),Vector2(13,9),Vector2(12,16),
+			Vector2(25,27),Vector2(30,44)]), fade * 0.72)
 	draw_set_transform(Vector2.ZERO)
-	if close > 0.0:
-		var red := Color(0.65,0.035,0.005,0.6*close)
-		var clear := Color(red,0.0)
-		draw_polygon(PackedVector2Array([Vector2.ZERO,Vector2(size.x,0),size,Vector2(0,size.y)]),
-				PackedColorArray([clear,red,red,clear]))
+
+
+func _scratch(line: PackedVector2Array, strength: float) -> void:
+	draw_polyline(line, Color(DARK, strength * 0.82), 2.2, true)
+	for i: int in line.size() - 1:
+		var glint: float = 0.38 if i % 3 == 0 else 0.76
+		draw_line(line[i] + Vector2.UP, line[i+1] + Vector2.UP, Color(PAPER, strength * glint), 0.93, true)

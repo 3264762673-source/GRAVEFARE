@@ -1,0 +1,582 @@
+{
+  "view": "layers",
+  "shot": "D06",
+  "run": "20261223-181042-d06-layers-v001-84b1",
+  "status": "passed",
+  "checked": 120,
+  "errors": 0,
+  "project_changed": false,
+  "source_archive": "export/GRAVEFARE-CG-1223/production/D06/v001/layers",
+  "invocation": "engine-cli check run --project \"$PWD\" --script \"$PWD\"/tests/induction/cg_archive_check.gd --label d06-layers-v001 --fps 30 --resolution 1280x720 --timeout 480 -- --language=en shot=D06 reading=on width=1920 view=front,side,clay,contact,reverse,no_rim,body,hand,cylinder frames=0,27,51,78,79,80,81,82,125",
+  "purpose": "Inspection only. Separate from the final optical pass.",
+  "count": 81,
+  "images": {
+    "body/000000.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "c86ba9b4b3434691bccaa771226a7aaf715c7dab7fe8d5464ab43ed38098a223"
+    },
+    "body/000027.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "c86ba9b4b3434691bccaa771226a7aaf715c7dab7fe8d5464ab43ed38098a223"
+    },
+    "body/000051.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "c86ba9b4b3434691bccaa771226a7aaf715c7dab7fe8d5464ab43ed38098a223"
+    },
+    "body/000078.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "c86ba9b4b3434691bccaa771226a7aaf715c7dab7fe8d5464ab43ed38098a223"
+    },
+    "body/000079.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "c86ba9b4b3434691bccaa771226a7aaf715c7dab7fe8d5464ab43ed38098a223"
+    },
+    "body/000080.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "c86ba9b4b3434691bccaa771226a7aaf715c7dab7fe8d5464ab43ed38098a223"
+    },
+    "body/000081.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "c86ba9b4b3434691bccaa771226a7aaf715c7dab7fe8d5464ab43ed38098a223"
+    },
+    "body/000082.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "c86ba9b4b3434691bccaa771226a7aaf715c7dab7fe8d5464ab43ed38098a223"
+    },
+    "body/000125.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "c86ba9b4b3434691bccaa771226a7aaf715c7dab7fe8d5464ab43ed38098a223"
+    },
+    "clay/000000.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "5685867c5103d8d73dd766ca83fc54bb00a1324b29c9bafe484893f8163132f2"
+    },
+    "clay/000027.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "f24bd0cc5d546e66d4d200e285999775c4f995042a8f777bbd1941fe76fa459f"
+    },
+    "clay/000051.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "d15a421e4dce43a02013a7d3bd78e95a3267349574d2d8a0abbc19ddbaeaf860"
+    },
+    "clay/000078.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "f26a9001fd2a64e78d20840cc04266540de2d32c2bc764db69c0c4fba2d4cd13"
+    },
+    "clay/000079.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "0da45d28a03b16082d50d9e26b684ace224f9b7235807dbb2d3b96c2e737f179"
+    },
+    "clay/000080.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "3982af4bb359401aa534e923ad118807237f912000f3a0db623b2bee0a66d9ca"
+    },
+    "clay/000081.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "ea14f3de269a79d9f71f97fcfb0ad605443f8e79c4e75ee2895d8d9e5e5416af"
+    },
+    "clay/000082.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "a6b2116c79fffa1faa7fb8c3173edfb28b31a5021ac607d7474ebb574a941dd4"
+    },
+    "clay/000125.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "9f76b1f62d921db5843c0658510f79225b2741879fe7ece65d89156692ad30dd"
+    },
+    "contact/000000.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "83cbbfc1dd61126b977ee04e10de3e0606d3c78eda2d0c59bda9b6eabbd5d606"
+    },
+    "contact/000027.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "03067fa32848a078c56ea3548a9cb45bbd8b399e6eac8694f9669ff84c9a86a8"
+    },
+    "contact/000051.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "4de11e9853b58ecd2f0c543dee2fb21a3b1edbd1cb9a6e1c227e915e41d3ada8"
+    },
+    "contact/000078.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "494e8f4c705552ac6777ff8f561011271f790da38da3935ae4d99fa89dd4e9b8"
+    },
+    "contact/000079.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "7e0efa7835ad83ab01a7f73a0ed5e8fa7a2645b288e2e3e32624c36c61735471"
+    },
+    "contact/000080.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "e7aadab0cd540359e90bf84be8c40a9ed11a4eae1d581ca8627850daaf612d5f"
+    },
+    "contact/000081.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "e95efbf2cd81c7a75616a41a283b5cc7fa25bfc3ad1d74e572a4c752e04826f8"
+    },
+    "contact/000082.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "b7374c623d092bcbf5ecd06efdd18b3a3b863332a9f950322afebe0b7502ba9a"
+    },
+    "contact/000125.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "ff5e5a5caa1d85ca1a867011eff28e9094d2b1ab473f01c9da9061a5bd4fda81"
+    },
+    "cylinder/000000.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "aeb7ab2ae6077f9a00a4073a34ffa50f1b7977a8cb7fb05cc770a73e5561aed2"
+    },
+    "cylinder/000027.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "aeb7ab2ae6077f9a00a4073a34ffa50f1b7977a8cb7fb05cc770a73e5561aed2"
+    },
+    "cylinder/000051.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "aeb7ab2ae6077f9a00a4073a34ffa50f1b7977a8cb7fb05cc770a73e5561aed2"
+    },
+    "cylinder/000078.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "aeb7ab2ae6077f9a00a4073a34ffa50f1b7977a8cb7fb05cc770a73e5561aed2"
+    },
+    "cylinder/000079.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "aeb7ab2ae6077f9a00a4073a34ffa50f1b7977a8cb7fb05cc770a73e5561aed2"
+    },
+    "cylinder/000080.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "aeb7ab2ae6077f9a00a4073a34ffa50f1b7977a8cb7fb05cc770a73e5561aed2"
+    },
+    "cylinder/000081.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "aeb7ab2ae6077f9a00a4073a34ffa50f1b7977a8cb7fb05cc770a73e5561aed2"
+    },
+    "cylinder/000082.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "aeb7ab2ae6077f9a00a4073a34ffa50f1b7977a8cb7fb05cc770a73e5561aed2"
+    },
+    "cylinder/000125.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "aeb7ab2ae6077f9a00a4073a34ffa50f1b7977a8cb7fb05cc770a73e5561aed2"
+    },
+    "front/000000.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "85684783fbcd496200c60be4d89185214202e94b1e10cc9e852c67c92138a522"
+    },
+    "front/000027.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "dc64213e730530bae6796130e7b99cc01d362ef7d0a22a112e1db1bf3bb56bf0"
+    },
+    "front/000051.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "951528a52037a6c5f4febfa30c767dbbd224b78dca8fac1927646c55e6dca1bf"
+    },
+    "front/000078.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "92686bab63080b58a9719297b62ff60e9c5b00e8b0ee21bd5d78af1d19f41318"
+    },
+    "front/000079.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "4863b6fbc8a0e7234dca10bb18e3b4431d548b911319ce681e7c25cda0e4b2e3"
+    },
+    "front/000080.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "58599d3ed7acd3a73d163495e8faed870cce957c8d11b3725c74df7038c7eb48"
+    },
+    "front/000081.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "442310202bea0776eb548d530e28473313e1b5e825af41e5d917319b73812c30"
+    },
+    "front/000082.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "c0249fc4c57b60d24d003d5de15eff929294feb72f502445d8495c975d9c8503"
+    },
+    "front/000125.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "384329bd7a8cbe2827604a9f4e7102a80d9dc449a047614b5378f7d5faee204a"
+    },
+    "hand/000000.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "d5be38ad8313b00ddb48551e5823b9f2cdc8f7bc7bf28619bc8415445143e0a6"
+    },
+    "hand/000027.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "5a57188826283dcfa7592373d1de7abdd02a626a52f5a17d01f8a3c8bec35600"
+    },
+    "hand/000051.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "dc9eceecad44e7bdb2a46db38ea731478a2e02827dfbc466169ef114206a58b2"
+    },
+    "hand/000078.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "426c804848b95178ace456fb59e1091c935b914334e25b5bd7ab104994f5dc57"
+    },
+    "hand/000079.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "59fe41b3528896504dca7d127e0f5f1e076807585f36c4f0f08b6714ad9dfb7d"
+    },
+    "hand/000080.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "83d0433b0b24fb076294eee64c9eea53f3cf738af374543707fc3b540763289c"
+    },
+    "hand/000081.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "ed4bec9f1875cb99226b838eaf739c6bc1a38a6bb37497cdf0c29492a13757e8"
+    },
+    "hand/000082.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "aba721d05469ae34d3d996fbc2c76548a2cc6e657308cee90a7be1a8ae41ba5c"
+    },
+    "hand/000125.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "12ca09d8aa4cdba4332efff93a4c3b60b1b86028cbdc7ce95cc6e659dfca192c"
+    },
+    "no_rim/000000.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "8c41533a6fcf859f175016444c711c16457272d4071dc1c80c92120cad56c225"
+    },
+    "no_rim/000027.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "536313e3ca34afc9ac77207017153ad7310029d84b0902c067c91eb3ca1b1d40"
+    },
+    "no_rim/000051.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "31df659eb823ff13468da74545963aa27117d346483f8d06556ba79141979878"
+    },
+    "no_rim/000078.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "7076a4fb5c2d16539dd5282a32bd78f0e6998607d47c40febd2bac81cc6fc778"
+    },
+    "no_rim/000079.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "09a57e52c1d7ef49ab20038a0ad6ad89bdf0f767ab43bb75471f59e56359b4fc"
+    },
+    "no_rim/000080.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "4e6db843b95bdf94a70d6c2dc29936bd7c533003df768f4a09082535e5e362b2"
+    },
+    "no_rim/000081.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "8533fedc38c4d30fd3c2e6b4ac5f1aa3d8a319f3aae55d6f8f548994c93fc9c7"
+    },
+    "no_rim/000082.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "7199766c62b89a6d0823945b2fc30aa5beb44fd22c832af5afa689a9b8fe2e25"
+    },
+    "no_rim/000125.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "e170dbee3a3403eae13de515f1c59502073968dc816a1162b2864907aabbf402"
+    },
+    "reverse/000000.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "f26acaf94d11c0074a4879c7dbb7fb79a6b020792a43f9b26ed241d48de2f8f1"
+    },
+    "reverse/000027.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "e6ee7fafb55a41e0c905a7736f2eee198ed8fd9db973d129d07816444cb19144"
+    },
+    "reverse/000051.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "2dbf24002cbb229ae87aab3bf7e983e3a0dcd3a1bc50c4a9431232c2fdf68e51"
+    },
+    "reverse/000078.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "5ec504f28acd3719fa29bb7bdd1d2e0b975beb79c7544aadbe6fa77c26fecf3d"
+    },
+    "reverse/000079.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "39b0836c6ebac0a354ebba40e1ee19f0a733ca3c3003c306d250c05883ee418c"
+    },
+    "reverse/000080.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "10fc75480a451491afeeff0fc7c38d416556d859851ee50d1d63f6b1249d71e9"
+    },
+    "reverse/000081.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "1ae121259d23b5508fc98dc299533b2f67214a2a0c674b2249655079f36fd583"
+    },
+    "reverse/000082.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "7a8b89d6125b9d43de91630d5e76d87f92b7f4c18c0b072fc085cbbea9a55bc7"
+    },
+    "reverse/000125.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "97c552155c8d6d9c243d38c153fbf03e8c4a3960bbd29f32e445ed9bd23709d6"
+    },
+    "side/000000.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "094e5c764a7550f3abed6e3edc42756e2b46dbc2b52acf7a9d0e39140cc4cf66"
+    },
+    "side/000027.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "97b90e7dcd74dc1faf8a9bc0c5042a982597fee8c00f90efeff4780890070541"
+    },
+    "side/000051.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "638f22367ec359819da324e59910b2df57a09244791f3d5b8e47952e42070b47"
+    },
+    "side/000078.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "1d3b489a6ff011f06fd15cb6401d33c5bd238dd394408d07428dd1b9abe3ccc6"
+    },
+    "side/000079.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "363f025ae7c5a34b6ebeea9ba23320fc4e09df8731382654841e7e5b7d2c3479"
+    },
+    "side/000080.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "bca0cc99279c98f5d78439e4ee00804fae797e9a759d4c58cacb2fb5ddfe2fb5"
+    },
+    "side/000081.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "d9ae415091dea2973e503d0bbeb3a6e6ca409149161e92c7e6559a85014de5b6"
+    },
+    "side/000082.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "628f4e1d3d80e582095ffded352491fb8dfc27641381e43b6419d2a8bf6f997c"
+    },
+    "side/000125.png": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "sha256": "4424e8767142ec58fe0c3d6d633c390b8375ba9ea4e49391add7f10ede2a0867"
+    }
+  }
+}

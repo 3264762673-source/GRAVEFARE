@@ -1,0 +1,286 @@
+{
+  "name": "LastSeat",
+  "fps": 30,
+  "frames": 501,
+  "sample_rate_hz": 48000,
+  "origin": "Local zero. Per-channel boundaries, half-open intervals.",
+  "samples": 801600,
+  "dialogue": [
+    {
+      "cue": "lastcall",
+      "speaker": "ray",
+      "line_start": 0,
+      "line_end_exclusive": 163200,
+      "caption_ms": [
+        0,
+        3400
+      ],
+      "subtitle_only": true
+    },
+    {
+      "cue": "answerme",
+      "speaker": "driver",
+      "line_start": 163200,
+      "line_end_exclusive": 336000,
+      "caption_ms": [
+        3400,
+        6950
+      ],
+      "subtitle_only": true
+    },
+    {
+      "cue": "fortyeight",
+      "speaker": "seven",
+      "line_start": 336000,
+      "line_end_exclusive": 542400,
+      "caption_ms": [
+        7000,
+        10200
+      ],
+      "native_samples_24k": 70486,
+      "start": 341280,
+      "end_exclusive": 482252,
+      "dialogue_gain_db": 0.1483,
+      "activity_10ms_dbfs_minus50": [
+        [
+          342720,
+          397440
+        ],
+        [
+          397920,
+          412800
+        ],
+        [
+          413760,
+          416640
+        ],
+        [
+          432000,
+          462720
+        ],
+        [
+          463680,
+          468960
+        ]
+      ]
+    },
+    {
+      "cue": "spring",
+      "speaker": "child",
+      "line_start": 542400,
+      "line_end_exclusive": 801600,
+      "caption_ms": [
+        11300,
+        14330
+      ],
+      "native_samples_24k": 64597,
+      "start": 547680,
+      "end_exclusive": 676874,
+      "dialogue_gain_db": -0.4162,
+      "activity_10ms_dbfs_minus50": [
+        [
+          548640,
+          549120
+        ],
+        [
+          549600,
+          565440
+        ],
+        [
+          566880,
+          570720
+        ],
+        [
+          576480,
+          601440
+        ],
+        [
+          602880,
+          671520
+        ]
+      ]
+    }
+  ],
+  "spots": [
+    {
+      "stem": "chair",
+      "source": "audio/field_takes/fabric.wav",
+      "start": 61056,
+      "end_exclusive": 73729,
+      "peak": 67799,
+      "gain_db": -2,
+      "purpose": "Live home cushion tick after contact"
+    },
+    {
+      "stem": "chair",
+      "source": "audio/seven_foley/cushion.wav",
+      "start": 61056,
+      "end_exclusive": 88128,
+      "peak": 68928,
+      "gain_db": -7.0,
+      "purpose": "Local archival spring under the live fabric. Same clock, independent editorial layer"
+    },
+    {
+      "stem": "armour",
+      "source": "audio/field_takes/fabric.wav",
+      "start": 174816,
+      "end_exclusive": 187489,
+      "peak": 181559,
+      "gain_db": -5.5,
+      "purpose": "Home palm release"
+    },
+    {
+      "stem": "armour",
+      "source": "audio/field_takes/latch.wav",
+      "start": 215424,
+      "end_exclusive": 238369,
+      "peak": 222063,
+      "gain_db": -13.0,
+      "purpose": "Home escapement"
+    },
+    {
+      "stem": "reply",
+      "source": "audio/field_takes/dry.wav",
+      "start": 336000,
+      "end_exclusive": 340273,
+      "peak": 336768,
+      "gain_db": -9,
+      "purpose": "Rail reply ends before first word"
+    },
+    {
+      "stem": "light",
+      "source": "audio/field_score/mail/pane_lamp.wav",
+      "start": 408000,
+      "end_exclusive": 434028,
+      "peak": 408145,
+      "gain_db": -14,
+      "purpose": "DepartureRoad lamp, 0.620 s rise"
+    }
+  ],
+  "score": {
+    "file": "audio/field_score/mail/present.ogg",
+    "start": 0,
+    "decoded_samples": 883200,
+    "gain_ms_db": [
+      [
+        0,
+        -4.5
+      ],
+      [
+        4150,
+        -4.5
+      ],
+      [
+        5900,
+        -8
+      ],
+      [
+        6780,
+        -13
+      ],
+      [
+        10070,
+        -13
+      ],
+      [
+        11000,
+        -9
+      ],
+      [
+        11500,
+        -11
+      ],
+      [
+        13970,
+        -11
+      ],
+      [
+        14970,
+        -4.5
+      ]
+    ],
+    "fade_ms": [
+      15300,
+      16700
+    ]
+  },
+  "ride": {
+    "source": "audio/last_train/train.wav",
+    "source_start_ms": 1600,
+    "cell_ms": 750,
+    "overlap_ms": 75,
+    "split_hz": 145,
+    "outer_lowpass_hz": 2850,
+    "outer_right_db": -2.8,
+    "room_wheels_rms_dbfs_before_rides": [
+      -36,
+      -32
+    ],
+    "gain_ms_db": [
+      [
+        0,
+        0
+      ],
+      [
+        5950,
+        0
+      ],
+      [
+        6920,
+        -4
+      ],
+      [
+        8700,
+        -5
+      ],
+      [
+        9050,
+        -8
+      ],
+      [
+        10080,
+        -8
+      ],
+      [
+        11000,
+        -3
+      ],
+      [
+        14000,
+        -3
+      ],
+      [
+        14950,
+        0
+      ]
+    ],
+    "origin": "Editorial wheel tail. The original train tag does not start a train player."
+  },
+  "perspective": "Light receiver on the two complete files only. One common dry/wet gain curve.",
+  "omitted": "No glass_code on answerme. Old 6.020 s glass phrase and two null markers excluded.",
+  "lamp_automation_ms_db": [
+    [
+      8500,
+      0
+    ],
+    [
+      8700,
+      -3
+    ],
+    [
+      8980,
+      -24
+    ]
+  ],
+  "fader": {
+    "trim_db": 3.15,
+    "max_reduction_db": 4.8245,
+    "fraction_reduced": 0.04362,
+    "linked_ab_ceiling_dbfs": -2.15,
+    "lookahead_delay_samples": 0
+  },
+  "mix_exclusions": [
+    "dialogue_dry"
+  ],
+  "bypass": "Substitute dialogue_dry for dialogue_wet. Keep identical bed and gain."
+}

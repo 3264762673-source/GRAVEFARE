@@ -15,6 +15,16 @@ func _metal(tint: Color, metal: float, rough: float) -> StandardMaterial3D:
 	return m
 
 
+func _fitting(tint: Color, metal: float, rough: float) -> StandardMaterial3D:
+	# The centre of a single sheet contains oxidation and scoring without
+	# plate joints across the small nuts, brass collars and ladder treads.
+	var finish: StandardMaterial3D = _metal(tint / Color(0.2991, 0.2564, 0.2293), metal, rough)
+	finish.albedo_texture = preload("res://assets/v2_hall/textures/v2_iron_albedo.png")
+	finish.uv1_offset = Vector3(0.0625, 0.0625, 0)
+	finish.uv1_scale = Vector3(0.375, 0.375, 1)
+	return finish
+
+
 func _ready() -> void:
 	var steel := _metal(Color("c0cbd2"),.64,.47)
 	steel.albedo_texture = preload("res://assets/v2_hall/textures/v2_iron_albedo.png")
@@ -52,8 +62,11 @@ func _ready() -> void:
 	red.emission_energy_multiplier = 2.6
 	var patch := ShaderMaterial.new()
 	patch.shader = preload("res://game/induction/contact_patch.gdshader")
-	_materials = [steel,_metal(Color("bd8245"),.7,.35),stone,coping,
-		_metal(Color("20232a"),.18,.76),lens,halo,_metal(Color("ca862e"),.34,.57),wall,red,patch]
+	_materials = [
+		steel, _fitting(Color("bd8245"), 0.7, 0.35), stone, coping,
+		_metal(Color("20232a"), 0.18, 0.76), lens, halo,
+		_fitting(Color("ca862e"), 0.34, 0.57), wall, red, patch
+	]
 	for side: float in [-1.,1.]:
 		for i in 7:
 			var pos := Vector3(side*(5.46+i*2.48),.56,-4.38-fmod(3.7*i,5.1))

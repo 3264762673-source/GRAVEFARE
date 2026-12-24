@@ -1,0 +1,8 @@
+﻿cue_id,shot_ids,sequence,status,audition,path,window_ms,play_in_ms,seek_ms,source_ms_table,frames,rate_hz,channels,bits,sha256,source_ms_measured,end_ms_uninterrupted,overrun_ms,hypothetical_plus_110_overrun_ms,check
+heat,F02,20,unbound_candidate,not_run,audio/rail_english/heat.wav,3000,,,2894,69444,24000,1,16,9e05dfa64937c75d1d436c6a7b97907cb99d9635542aca7497ad0f5062b240bb,2893.5,,0.0,3.5,candidate_delay_risk
+above,F04L,22,unbound_candidate,not_run,audio/rail_english/above.wav,3300,,,3557,85371,24000,1,16,4b48085d2239521d577c696e897950475e7095f4b3e59b0efbe4dd7101d86f2c,3557.125,,257.125,367.125,candidate_too_long
+cool,F07,23,unbound_candidate,not_run,audio/rail_english/cool.wav,3200,,,3335,80049,24000,1,16,3145c0845b125df6c3978c6ac941780965217f8ad20fcfcb3a66d9c246379045,3335.375,,135.375,245.375,candidate_too_long
+drawer,D03,41,unbound_candidate,not_run,audio/rail_english/drawer.wav,3200,,,3603,86461,24000,1,16,ece1a4399037c9eee17bb3cc26c0d40d0f6fd66f07f886a96ac96d7978b95aad,3602.541667,,402.541667,512.541667,candidate_too_long
+clock,E01,50,unbound_candidate,not_run,audio/rail_english/clock.wav,2650,,,2907,69762,24000,1,16,5aaa019a2715a55ccf6f446d50458d5684e22a3cebb79c9550117b8203aa3d8d,2906.75,,256.75,366.75,candidate_too_long
+waking,E03,51,unbound_candidate,not_run,audio/rail_english/waking.wav,2250,,,2707,64968,24000,1,16,4c74b1560c20cfb9916baff30fae5a54135e90e715fcbd46a7dbbe5fb156fbc4,2707.0,,457.0,567.0,candidate_too_long
+field.taps,E11,field.taps,fx,not_run,audio/field_takes/reply.wav,1900,0,2500,4500,198450,44100,1,16,fd49d01a16008dd414dd78c6d868fd7ad97f84ff70a72728774009e135e8090f,4500.0,2000.0,100.0,,silent_tail_outside_window

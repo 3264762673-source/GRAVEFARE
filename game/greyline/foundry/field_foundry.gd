@@ -22,6 +22,8 @@ var _exiting: bool = false
 var gate_held: bool = false
 var return_wheel: StringName = &""
 var _checking: bool = false
+var _release_due: bool = false
+var _at_station: bool = false
 
 @onready var orders: Node3D = $"../Orders"
 @onready var _route: Node3D = $"../Waypoints"
@@ -82,8 +84,8 @@ func _return_to_wheels() -> void:
 	fired[&"tunnel"] = true
 	_save_checkpoint(StringName("m2_valve_%s" % last), "Checkpoints/CP_%s" % last)
 	super.restore_checkpoint(player)
-	return_wheel = &""
 	_start_core()
+	return_wheel = &""
 
 
 func _localize_valves() -> void:
@@ -163,27 +165,44 @@ func _update_valve(delta: float) -> void:
 ## of cooling, the door mover, the final wave and the radio call. A declined
 ## request leaves this same scene paused behind the main menu.
 func _start_core() -> void:
-	if gate_held or core_state != &"hot":
+	if gate_held or core_state != &"hot" or shut_order.size() != 2:
 		return
 	gate_held = true
 	staging.emit(true)
-	if shut_order.size() == 2:
-		player.get_parent().settings.mark_furnace(shut_order[0])
+	_release_due = return_wheel == &""
+	player.get_parent().settings.mark_furnace(shut_order[0])
 	resume_gate.call_deferred()
+
+
+func blocking_entry() -> bool:
+	# A station tap can hide the menu before its request signal fires.
+	return gate_held and not _at_station
 
 
 func resume_gate() -> void:
 	if _checking or not gate_held or not is_inside_tree():
 		return
 	_checking = true
+	_at_station = false
 	var game: Node = player.get_parent()
 	game.get_node("AudioDirector").stop_combat_cues()
 	game.get_node("RelayCast/ImpactSound").stop_combat_cues()
+	# Spend this cue before yielding. A retry or cold bookmark restore must
+	# never replay the last wheel or delay a second access check.
+	if _release_due:
+		_release_due = false
+		var last: StringName = shut_order.back()
+		await $"../PressureRelease".play_once(
+				player, valves[last], core_door, last == &"high", game.settings
+		)
+		if not is_inside_tree() or not is_instance_valid(game) or game.level != level:
+			return
 	var allowed: bool = await game.ticket.request(2)
 	if not is_inside_tree() or game.level != level:
 		return
 	_checking = false
 	if not allowed:
+		_at_station = true
 		game.open_main_menu()
 		return
 	gate_held = false

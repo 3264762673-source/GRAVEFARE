@@ -210,16 +210,18 @@ func _front_frame(clock: float, sound: bool) -> void:
 		else:
 			# Wake looking at Finn. The first attempt to rise fails.
 			var wake := smoothstep(13.95,15.42,clock)
-			var rise := smoothstep(54.6,58.25,clock)
+			var rise: float = smoothstep(56.0,58.25,clock)
+			var attend: float = smoothstep(48.75,51.04,clock)*(1.0-smoothstep(55.71,57.22,clock))
 			var reach := smoothstep(18.7,23.4,clock)*(1.0-smoothstep(43.6,46.3,clock))
 			var listen := smoothstep(44.1,47.4,clock)
 			var swing := smoothstep(56.26,59.09,clock)
-			var answer := maxf(0.0,1.0-absf(clock-53.68)/0.12)+maxf(0.0,1.0-absf(clock-54.69)/0.12)
-			var breath := strength*0.016*sin(2.4*clock)
-			eye = Vector3(0.09*reach,0.38+wake*0.55+0.69*rise+breath, 1.1-0.23*reach)
+			var answer: float = _battle.get_node("KnockStudy").pitch_response(clock)
+			var breath: float = strength*lerpf(0.016,0.0028,attend)*sin(2.4*clock)
+			eye = Vector3(0.09*reach,0.38+wake*0.55+0.69*rise+breath-0.331*attend, 1.1-0.23*reach)
 			yaw = -0.21-0.26*reach+0.25*listen-2.93*swing
 			pitch = -0.12-0.095*reach-0.25*smoothstep(35.6,40.0,clock)+0.24*listen+breath
-			pitch += 0.08*rise+0.20*swing-0.26*smoothstep(59.13,59.71,clock)-0.023*strength*answer
+			pitch += 0.08*rise+0.20*swing-0.26*smoothstep(59.13,59.71,clock)
+			pitch -= 0.283*attend + strength*answer
 			tilt = (0.78-0.69*wake)*(1.0-rise)*roll + 0.067*sin(swing*PI)*roll
 			_camera.fov = 66.0-5.0*reach+6.0*rise
 			var blink := smoothstep(15.37,15.65,clock)*(1.0-smoothstep(15.68,16.25,clock))
@@ -234,6 +236,7 @@ func _front_frame(clock: float, sound: bool) -> void:
 	else:
 		# A match on a running stride bridges the distance to the playable entrance.
 		_camera.environment = _film_environment
+		_battle.get_node("KnockStudy").reset()
 		_battle.hide()
 		_drama.get_node("Quay").hide()
 		var run := clock-59.72

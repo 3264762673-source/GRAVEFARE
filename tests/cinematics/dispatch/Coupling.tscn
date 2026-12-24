@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://tests/cinematics/dispatch/Coupling.tres" id="link"]
+[ext_resource type="ArrayMesh" path="res://tests/cinematics/dispatch/Stop.tres" id="stop"]
+[ext_resource type="ArrayMesh" path="res://tests/cinematics/dispatch/Residue.tres" id="residue"]
+[ext_resource type="Material" path="res://tests/cinematics/dispatch/Forge.tres" id="forge"]
+
+[node name="Coupling" type="Node3D"]
+
+[node name="Tie" type="MeshInstance3D" parent="."]
+mesh = ExtResource("link")
+material_override = ExtResource("forge")
+
+[node name="Filings" type="MeshInstance3D" parent="."]
+mesh = ExtResource("residue")
+material_override = ExtResource("forge")
+
+[node name="Stop" type="MeshInstance3D" parent="."]
+position = Vector3(-0.234614928, -0.170457723, 0.034)
+rotation_degrees = Vector3(0, 0, -54)
+mesh = ExtResource("stop")
+material_override = ExtResource("forge")
+
+[node name="Spindle" type="Marker3D" parent="."]
+position = Vector3(0, -0.308, 0.382)

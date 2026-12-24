@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://tests/cinematics/dispatch/OffsetJaw.tres" id="jaw"]
+[ext_resource type="Material" path="res://tests/cinematics/dispatch/Forge.tres" id="forge"]
+
+[node name="Spanner" type="Node3D"]
+
+[node name="Forging" type="MeshInstance3D" parent="."]
+mesh = ExtResource("jaw")
+material_override = ExtResource("forge")
+
+[node name="Grip" type="Marker3D" parent="."]
+
+[node name="WorkTip" type="Marker3D" parent="."]
+position = Vector3(0, 0.29, -0.034)
+
+[node name="Toe" type="Marker3D" parent="."]
+position = Vector3(0, 0.2649, -0.034)
+
+[node name="Bearing" type="Marker3D" parent="."]
+position = Vector3(0, -0.112, 0)

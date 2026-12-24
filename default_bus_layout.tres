@@ -1,4 +1,4 @@
-[gd_resource type="AudioBusLayout" format=3]
+[gd_resource type="AudioBusLayout" format=3 uid="uid://c4br0wjy8y58k"]
 
 [sub_resource type="AudioEffectAmplify" id="MusicTrim"]
 resource_name = "Music trim"

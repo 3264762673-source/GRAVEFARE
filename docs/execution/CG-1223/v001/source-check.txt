@@ -1,0 +1,1 @@
+CG_SHOTBOOK_RESULT shots=78 cues=64 markers=73 refs=113 project_refs=86 optional_present=27 optional_missing=0 wav=51 reference_drift=0 failures=0

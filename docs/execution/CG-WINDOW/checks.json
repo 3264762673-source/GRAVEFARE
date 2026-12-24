@@ -1,0 +1,1177 @@
+{
+  "shot": "F09",
+  "purpose": "Internal shot-stage verification on GameStudio Godot 4.7.2, gl_compatibility. No gameplay or dialogue.",
+  "stage_revision": "22049149",
+  "source_sha256": {
+    "assets/models/FieldRegalia/Lantern.obj": "485ef804056d3251a33e5cdebf9267b158f75a46978d244b225510cfe7d98981",
+    "assets/models/FieldRegalia/Lantern.obj.import": "1d5fedc49cb6acee6651a965ede7ea9feec6307d4162961e559ef398fa45e9a7",
+    "assets/models/FieldRegalia/performer.res": "9a3c5110969efb9dd04238a8e9ca5a97d715d92b130565626b85cb583f21e260",
+    "assets/models/SeventhHelm/CollarSkin.res": "c63d46f1ec8fbaafd2d5b1412e47c72d2d2f093ac8362f3c1d4e95a76b058e6f",
+    "assets/models/Spanwatch/Bridge.res": "4ce7681352241d9894cea0cc3d57b5f3959a5cdd1a7efb0398e32067bdc61077",
+    "assets/models/Spanwatch/Gorget.res": "b1df63c054fb4e499c843987c73e3bd13d4a1eddcd8fb3a401fea62a8ae6f7cb",
+    "assets/models/Spanwatch/Head.res": "667ca8bc3e547a1b770c6c0ecfa56c28095c2fa29ff42b65d08bb5f6cc3ce0be",
+    "assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/V2-MARINE-HD--33a2ae8d.glb": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+    "assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/V2-MARINE-HD--33a2ae8d.glb.import": "3095947df8dada239a0fb8c66ff44531cf256ff1777d0aefcb508015e3f924b6",
+    "assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/V2-MARINE-HD--33a2ae8d_Material_0_baseColor.jpg": "55132ec152696a6a92d65a9b31f3ec44d6acda5fbdaf4f0aa1861ca918689125",
+    "assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/V2-MARINE-HD--33a2ae8d_Material_0_baseColor.jpg.import": "1fe6725dbdd0ec5f6e32899f99c9eff410197d7caf60feb0f0b300a76eb96a62",
+    "assets/models/V2-MARINE-HD/v2_marine_anims.tres": "41ec58d67c1e0b93d1632ff036655d66dae0ecdd817cf05516835d036a21ecb7",
+    "assets/models/V2-MARINE/V2-MARINE.tscn": "a306060ea4df3c541ee8dfa9fce0aadb26f9de8a6bebed4a712ef6c79eb80077",
+    "assets/v2_foundry/library/rock/roughness.jpg": "f37850f72994458994716d084683d80611528d1685264bde3071569e8ca53489",
+    "assets/v2_foundry/library/rock/roughness.jpg.import": "e73b401718d39c3144be7d8cf9cdafe77f8a10da61752849ccc82a3b58081c85",
+    "assets/v2_hall/textures/v2_iron_albedo.png": "828a1b215a5d81c5d4e8f2f4310b17bbf997eb2730f6fd1ed0b69af89ac052ce",
+    "assets/v2_hall/textures/v2_iron_albedo.png.import": "528f8261c6346c7ad6c4e86a9f23d5b43ed05496483b5319d20d957a9ec9014f",
+    "assets/v2_hall/textures/v2_wet_mask.png": "2ab23a8b04981f100ef096f3df19cf43839714a6ec6d9112c2e7d3435b1c4106",
+    "assets/v2_hall/textures/v2_wet_mask.png.import": "c795e5aa3208873f07c78d2b0f77e186f1789f068a08f0125087c65b26c4e112",
+    "effects/seven_contact/enamel.gdshader": "0820ef157f761b5e49fb80c849886a5203a1b3fde34011f0a0ab4c9c9a28591d",
+    "game/greyline/coach/Bay.res": "1c22098fc4bc00d70524b123af9403ec0e2757b2e9fb60b22b99df9dd1e83492",
+    "game/greyline/coach/Bench.res": "5ed4c949692d98b17b468b8e6a490be31e81f410ef5e95d1db94924402b8b97f",
+    "game/greyline/coach/LastSeat.tscn": "10a7b0f5e3f3774ccd094ba6b1c813eacc9ea930637dc68463752afed8250f90",
+    "game/greyline/coach/Reach.res": "a3a70278f13a2bf5ae38669e8d5aa1ce0869cd833477e685469cf56386eabf75",
+    "game/greyline/coach/Saloon.res": "cda0c7bcb53070c1afd02a9b8d612d5f2da0ac358b4c06d7379cd972499c3bac",
+    "game/greyline/coach/Satchel.res": "96eecb5b8719e420f69ae120c41fbd1f0f2d3d102461ab66c860be40d7a340d5",
+    "game/greyline/coach/Strap.res": "252ff0b571ce7cef6e613fc453abebb6e63f25d7601e46e9dca2b316ae8df817",
+    "game/greyline/coach/Viaduct.res": "251d866789069f26032fa8875bdac17c6f18d671332366d10b2e1617f460694e",
+    "game/greyline/coach/carriage.gdshader": "a9d6d1d7baf5bb9cc8b9bf0801c9e2033a58d978e527970fa34bf3036f54a2bb",
+    "game/greyline/coach/rain.gdshader": "ff65f7434189ae2ee60a1b80cb1740d8ab0a3e6c0085dbe0eceeee09e2f6fbf3",
+    "game/greyline/through/ThroughOrders.tscn": "c7138c3331a903e8dce7759027c5386371f86af0d93b5b005dda691e2ed2a7b8",
+    "game/induction/regalia.gdshader": "e546759cf92587dd07f8f99921a221cf0dbdd133cd8c76cf0f480e7909fb4340",
+    "game/seven/helm/Chest.tscn": "fa832dde52c19c6963dea4d1fa9cdd302b0d2862a4926370078f8192210b4816",
+    "game/seven/helm/Gorget.tscn": "9f95516a63c5b87416ae4b72415a9b856900690f6534842e9ab852c3b9dadfcb",
+    "game/seven/helm/Head.tscn": "8d07ad2c37d7c11d65ab35fbfa51772baedc5dd0a68f486097a75817347c806d",
+    "game/seven/helm/Porcelain.tres": "998a11a06bf0bea42d8c273a8130ec83aa1d5d6a3930de840ea840f43fa5924b",
+    "game/seven/helm/Signal.gdshader": "0cf6c9b9998ebd685dcbb38ce4d2927cd4b14e2176c6cb823a8ddb69f2169a42",
+    "game/seven/helm/Signal.tres": "6e7c1ebc07e850a8f28b71d7519b26615bf769127ab28d500b8c1dea97c7e948",
+    "tests/cinematics/mercer/Window.tscn": "92f4a7435dc6cf1efd3130efa5e6fe3c55dfec7611c2af70e521e4c510e986f2",
+    "tests/cinematics/mercer/window/contact.gd": "d3a5358cd4430edcf42eb25b1daed7a03d51e73b37fb7f82b049cfc1f6d26691",
+    "tests/cinematics/mercer/window/finish.gdshader": "edbbb61216fa28f19d776482d74c2963ab3bf7c5e6be612bdb6b3527db3dec79",
+    "tests/cinematics/mercer/window/glove.gd": "c6f4e1988445ac0530f4f6370806fb3a578e9dafcf01b9f1897aa201c8fadb73",
+    "tests/cinematics/mercer/window/lens.gdshader": "6f8d1ca5ea994bad676e6322d6e2ad4f5d8585f4c2548346afbe0a9d088b6e7c",
+    "tests/cinematics/mercer/window/pane.gdshader": "57d4a73346fc995a212cf5e38a66dd5528d0b9b430942783baf235d7ecf9507e",
+    "tests/cinematics/mercer/window/ribbon.gd": "04d2e9b0362599f7ec0d368e8f5d4801e5abb636c2ff989d78d9bd86192c14e5",
+    "tests/cinematics/mercer/window/window.gd": "4330a60a139b128957d78782b8a88b8b2f59c12f1ff175f405fced7f7064eed4",
+    "tests/doom/check_util.gd": "57433390704a58cd0db7d7f5ad8ee2e02733a7fb0e2f4ac85ecd934835626ed1",
+    "tests/induction/cg_window_check.gd": "3c73340b431e3fecca6edf66d3b340dd9bdf8cf636a8bb47d6ae8d339102d51d",
+    "tools/field/seat_build.py": "1b0efe126b502b36e3e946b04d3afb2d3688c9d3c53a3c3ee821d9bd0e5922a9"
+  },
+  "bind_from_through_orders": {
+    "Head": [
+      [
+        -0.0127435130998492,
+        -0.00173600623384118,
+        -0.0014363587833941
+      ],
+      [
+        -0.00143636122811586,
+        0.0126152215525508,
+        -0.0025034190621227
+      ],
+      [
+        0.00173600378911942,
+        -0.00230575911700726,
+        -0.0126152178272605
+      ],
+      [
+        -0.00518720876425505,
+        1.93679058551788,
+        -0.0962160974740982
+      ]
+    ],
+    "Spine01": [
+      [
+        -0.0129407029598951,
+        -0.0000768398313084617,
+        -0.0000796344174887054
+      ],
+      [
+        -0.0000796343738329597,
+        0.0129326842725277,
+        0.000461854273453355
+      ],
+      [
+        0.000076839845860377,
+        0.000462327501736581,
+        -0.0129326861351728
+      ],
+      [
+        -0.00171179533936083,
+        1.61306822299957,
+        -0.10776311904192
+      ]
+    ]
+  },
+  "sweep": {
+    "border": 1.0287317276001,
+    "count": 608,
+    "crossings": [],
+    "rail": [
+      0.0476130023598671,
+      0.0328501127660275,
+      0.0236143469810486
+    ],
+    "seat_gap": 0.00554551100730893,
+    "strain_mm": 2.42814421653748,
+    "tip_gap": 0.00000250756670720875
+  },
+  "units": "Time in seconds. Distances in metres except arc_error_mm and strain_mm. Border is measured as a multiple of gate width. Rail clearance is a conservative bound for body, glove and strap, in that order.",
+  "checks": [
+    {
+      "run": "20261223-172652-cg-window-v001-768e",
+      "status": "passed",
+      "project_changed": false,
+      "errors": 0,
+      "passes": 191,
+      "lens": {
+        "fps": 30,
+        "lens_mm": 50,
+        "sensor_mm": [
+          36,
+          20.25
+        ],
+        "size": [
+          1280,
+          720
+        ],
+        "view": "geometry"
+      },
+      "outputs": {}
+    },
+    {
+      "run": "20261223-172255-cg-window-v001-8660",
+      "status": "passed",
+      "project_changed": false,
+      "errors": 0,
+      "passes": 77,
+      "lens": {
+        "fps": 30,
+        "lens_mm": 50,
+        "sensor_mm": [
+          36,
+          20.25
+        ],
+        "size": [
+          1920,
+          1080
+        ],
+        "view": "beauty"
+      },
+      "outputs": {
+        "beauty/000000.png": "7019103fbc04a56dddf9c92e17d0e2ab261e33df21bc474935423f1e0b2c4dcc",
+        "beauty/000027.png": "c508879c68c915d75840effc036a476b664a01f36d249a26546157d8c6e988ea",
+        "beauty/000033.png": "467851ad0e44f8b1e679d67cae689e5fbfe1b7b9db7e9b495a764104868195c6",
+        "beauty/000034.png": "01ec88763ab2f07277ee6ed011843d83b3d4ff1e78f7735d904502e00da3e532",
+        "beauty/000045.png": "2d780b51a7321a9ebed8bc8c02bb6525dec8630935122c590c58bc0a10fd3f63",
+        "beauty/000051.png": "66fefa74d278fcc8ff907110f9b5451863eb1bbc816a4e49bcaeddc6219aa795",
+        "beauty/000062.png": "17bbb9c1d700a0fc24d7834fdb337e992c1fa1d12806b4a9e30a4b8ce61c757e",
+        "beauty/000073.png": "0fccc047a5accd5ce15caba06f3ec1847abeb18a8e0c0e64d1ef4826e0ec880f",
+        "beauty/000083.png": "9fcf23fc890449f9eb1e757bf7348f59c0b45851a89f7f42d88693679e854464",
+        "beauty/000122.png": "9ec300b6012e3b1af368f945cbe8346b953dae18566fcb330df2920ec035a9bb"
+      }
+    },
+    {
+      "run": "20261223-172244-cg-window-v001-3687",
+      "status": "passed",
+      "project_changed": false,
+      "errors": 0,
+      "passes": 53,
+      "lens": {
+        "fps": 30,
+        "lens_mm": 50,
+        "sensor_mm": [
+          36,
+          20.25
+        ],
+        "size": [
+          1280,
+          720
+        ],
+        "view": "hook"
+      },
+      "outputs": {
+        "hook/000031.png": "044a36f0fb506cca6dca3f1e640f195b9f4db16cd5994702e93ce7653c2635d4",
+        "hook/000033.png": "041500148cb37b9db4c2938e1cd3009345d8441fab3c431c9d5216151c26ac53",
+        "hook/000034.png": "406a3a2c3ce96ee0d63cd75b5e8f608a17124d91631100e310ffd228100445ad",
+        "hook/000038.png": "a138e63f28777c9803577022ceb99c8eeeadf16216dcc73e1ace25a832972d88",
+        "hook/000045.png": "8c737b208cb1c06e570dba82f78db64705492b370c444c6b138f7582e2f323d0",
+        "hook/000051.png": "94ffb49401991cb9f724831f2723b9d51fce62df78c048e95ec73b758e72207d",
+        "hook/000062.png": "3b07a2c2f4e585e17bc06b01ec73184bb6e60e1dbb3fd9f5dec1c2abe933c8ac"
+      }
+    },
+    {
+      "run": "20261223-172311-cg-window-v001-6f04",
+      "status": "passed",
+      "project_changed": false,
+      "errors": 0,
+      "passes": 41,
+      "lens": {
+        "fps": 30,
+        "lens_mm": 50,
+        "sensor_mm": [
+          36,
+          20.25
+        ],
+        "size": [
+          1280,
+          720
+        ],
+        "view": "side"
+      },
+      "outputs": {
+        "side/000027.png": "13a0ab7578aa55792e22057aa4e39e1d7ea7ca715e1e997f6c990d9aa8369f8d",
+        "side/000034.png": "ead2fbfb9b7cccbef4f971b123bdfe039a67d51e3a7bc074618c0069958d3151",
+        "side/000051.png": "a3aedbe0f277efec89c08f2c27802ef4d748cea7ce04670bd7e22720e3c225ee",
+        "side/000062.png": "5a399cf7f51bf22e47d813ccde2f319d80124ed4bbff82295b12a8acd446c00a",
+        "side/000073.png": "860a423eb81dcda83fc54d534faa171d5f8d3a690d4d9275efcef08fac9a1ff0"
+      }
+    },
+    {
+      "run": "20261223-172321-cg-window-v001-89a7",
+      "status": "passed",
+      "project_changed": false,
+      "errors": 0,
+      "passes": 41,
+      "lens": {
+        "fps": 30,
+        "lens_mm": 50,
+        "sensor_mm": [
+          36,
+          20.25
+        ],
+        "size": [
+          1280,
+          720
+        ],
+        "view": "front"
+      },
+      "outputs": {
+        "front/000027.png": "14989157a80707431d5368c448e190464c4456ce92d0bd675921c540cbd77229",
+        "front/000034.png": "7e0b43b1bf1636c6e532cf4a3714ab11557e412b433231f99177e51a19939348",
+        "front/000051.png": "8c048da27ac45378e77a7e6377c422081d8a7b57cdafcc6361a291bc06b6fbed",
+        "front/000062.png": "2baa8e2e7923588fb7ce7debcdfa54ddad4ae6f53251fde6e04c82a2ecaff73f",
+        "front/000073.png": "d583972a43f5c0b89fb629415eb9ec79f7b5de5083815f77c535e0118ed7a368"
+      }
+    },
+    {
+      "run": "20261223-172405-cg-window-v001-303c",
+      "status": "passed",
+      "project_changed": false,
+      "errors": 0,
+      "passes": 98,
+      "lens": {
+        "fps": 30,
+        "lens_mm": 50,
+        "sensor_mm": [
+          36,
+          20.25
+        ],
+        "size": [
+          1280,
+          720
+        ],
+        "view": "isolations"
+      },
+      "outputs": {
+        "bag/000034.png": "6704dc587a976fff876778b4a3f04adfb5add6a19203b0972e1649aa2e8d236a",
+        "bag/000062.png": "b9d1e13822d012286944f198a6dc43009415244b2d1504ba3ac23a188d2ccd47",
+        "bench/000034.png": "d64dbc9c58f3c9820185b76088f56826811f074caeabce2c766b5d4e8de0e6e6",
+        "bench/000062.png": "52c7b82d93dffa5acc0203afa0f1ab012e36756c8b83c84a5ee1d58d8721fd8c",
+        "clay/000034.png": "767706675999305a190c9662992d3b4d7a45ad7953453abdcb7ee77acd4f8117",
+        "clay/000062.png": "aaaaf7d303f8ac2202396d1dd69288d933bd5f7e6c3a30a25ac97c54bc31d508",
+        "cloth/000034.png": "7241158fcc8aa80c8728aaf5e141a58f448c1af5a95ed75745f9a8cf3926fb5c",
+        "cloth/000062.png": "9b716260eea5857a993fe7dddc153eeee0c9f0d8becf87b37a71436d6e5e23c3",
+        "pane/000034.png": "a42560f1ffb0aa819552bb29c95fc4d25e8ab9819b7622dc78d2c8b343391645",
+        "pane/000062.png": "d72e410568d8377f1b4334708c4bd8301c6cb59518a352879ba583fff6063bde",
+        "reflection/000034.png": "e66cf819c90887d24396032147baba1f1afaa89c3a6f376e27492be4f653022d",
+        "reflection/000062.png": "001cfa04e7bde05e20d2c15135d5e41f8fd6cb5a9332f2db3516b581971c8fde",
+        "strap/000034.png": "b371f7d33655ef5067fe22110a79772203367b5ae520bb4173f38f787b456712",
+        "strap/000062.png": "273dfbe90a61e368df93d97fbf692bf1b7d4ec5258390b7bd0823fd3133ed606"
+      }
+    },
+    {
+      "run": "20261223-172416-cg-window-v001-4781",
+      "status": "passed",
+      "project_changed": false,
+      "errors": 0,
+      "checked_surfaces": 9
+    },
+    {
+      "run": "20261223-172423-cg-window-v001-d341",
+      "status": "passed",
+      "project_changed": false,
+      "errors": 0,
+      "frame_luminance": {
+        "blown_white_ratio": 0,
+        "crushed_black_ratio": 0.06,
+        "mean_luma": 0.164,
+        "samples": 4224
+      },
+      "warnings": []
+    },
+    {
+      "run": "20261223-172438-cg-window-v001-b5dd",
+      "status": "passed",
+      "project_changed": false,
+      "errors": 0,
+      "passes": 34,
+      "lens": {
+        "fps": 30,
+        "lens_mm": 50,
+        "sensor_mm": [
+          36,
+          20.25
+        ],
+        "size": [
+          2560,
+          1440
+        ],
+        "view": "beauty"
+      },
+      "outputs": {
+        "beauty/000034.png": "3d0edae1bbb7158264ebae2be0bcb488f221e447608aeff907c7011316495837",
+        "beauty/000062.png": "801a7611682755028e5fe3e48605d03d37b526b74acec42f6a171e77f3abff07",
+        "beauty/000122.png": "b9c174396b93ff5a60137fb1f41f656c7267327efdb73c4a648b8d2f3713afd8"
+      }
+    }
+  ],
+  "key_samples": [
+    {
+      "arc_error_mm": [
+        -0.754415988922119,
+        -1.52173638343811
+      ],
+      "bag": [
+        0.28999999165535,
+        0.449434995651245,
+        0.379999995231628
+      ],
+      "clock": 0,
+      "cue_s": 3.7,
+      "curl": 0,
+      "eye": [
+        -0.48199999332428,
+        1.02600002288818,
+        2.75999999046326
+      ],
+      "focus": 2.30457782745361,
+      "fov": 39.5977516174316,
+      "head": [
+        -0.00678563537076116,
+        1.04079055786133,
+        -0.624142408370972
+      ],
+      "measurement": {
+        "border": 1.80136566162109,
+        "hand_low": 0.874731659889221,
+        "pad": {
+          "gap": -2.98023223876953e-8,
+          "top": 0.454500019550323
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.0579999983310699,
+          0.525927126407623,
+          0.0317564606666565
+        ],
+        "seat_envelope": 0.00661180830001828,
+        "strap_low": 0.473111808300018,
+        "surface_hits": {},
+        "tips": 0.878390930175781
+      },
+      "nod": 0,
+      "press": 0.012,
+      "strap": [
+        0.299199998378754,
+        0.517435014247894,
+        0.601000010967255
+      ],
+      "swing": 0,
+      "tip": []
+    },
+    {
+      "arc_error_mm": [
+        -0.754415988922119,
+        -1.52173638343811
+      ],
+      "bag": [
+        0.28999999165535,
+        0.449434995651245,
+        0.379999995231628
+      ],
+      "clock": 1.075,
+      "cue_s": 4.775,
+      "curl": 0.915256916792839,
+      "eye": [
+        -0.476532727479935,
+        1.02508878707886,
+        2.75412774085999
+      ],
+      "focus": 2.29738736152649,
+      "fov": 39.5977516174316,
+      "head": [
+        -0.00135572999715805,
+        1.04102385044098,
+        -0.624142408370972
+      ],
+      "measurement": {
+        "border": 1.02953863143921,
+        "hand_low": 0.493806600570679,
+        "pad": {
+          "gap": -2.98023223876953e-8,
+          "top": 0.454500019550323
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.0579999983310699,
+          0.0363453254103661,
+          0.0317564606666565
+        ],
+        "seat_envelope": 0.00661180830001828,
+        "strap_low": 0.473111808300018,
+        "surface_hits": {},
+        "tips": 0.00231569242477417
+      },
+      "nod": 0,
+      "press": 0.012,
+      "strap": [
+        0.299199998378754,
+        0.517435014247894,
+        0.601000010967255
+      ],
+      "swing": 0,
+      "tip": []
+    },
+    {
+      "arc_error_mm": [
+        -0.754415988922119,
+        -1.52173638343811
+      ],
+      "bag": [
+        0.28999999165535,
+        0.449434995651245,
+        0.379999995231628
+      ],
+      "clock": 1.12,
+      "cue_s": 4.82,
+      "curl": 0.972844567204004,
+      "eye": [
+        -0.475773066282272,
+        1.02496218681335,
+        2.7533118724823
+      ],
+      "focus": 2.29638862609863,
+      "fov": 39.5977516174316,
+      "head": [
+        -0.00158949755132198,
+        1.04063940048218,
+        -0.624142408370972
+      ],
+      "measurement": {
+        "border": 1.0300066947937,
+        "hand_low": 0.494202435016632,
+        "pad": {
+          "gap": -2.98023223876953e-8,
+          "top": 0.454500019550323
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.0579999983310699,
+          0.0357892736792564,
+          0.0317564606666565
+        ],
+        "seat_envelope": 0.00661180830001828,
+        "strap_low": 0.473111808300018,
+        "surface_hits": {},
+        "tips": 0.000560800671577454
+      },
+      "nod": 0,
+      "press": 0.012,
+      "strap": [
+        0.299199998378754,
+        0.517435014247894,
+        0.601000010967255
+      ],
+      "swing": 0,
+      "tip": [
+        0.286805212497711,
+        0.509791672229767,
+        0.60099995136261
+      ]
+    },
+    {
+      "arc_error_mm": [
+        -0.754415988922119,
+        -1.52173638343811
+      ],
+      "bag": [
+        0.28999999165535,
+        0.449434995651245,
+        0.379999995231628
+      ],
+      "clock": 1.13,
+      "cue_s": 4.83,
+      "curl": 0.975,
+      "eye": [
+        -0.475598901510239,
+        1.02493321895599,
+        2.75312471389771
+      ],
+      "focus": 2.29615950584412,
+      "fov": 39.5977516174316,
+      "head": [
+        -0.0016465038061142,
+        1.04055404663086,
+        -0.624142408370972
+      ],
+      "measurement": {
+        "border": 1.03011093139648,
+        "hand_low": 0.49519482254982,
+        "pad": {
+          "gap": -2.98023223876953e-8,
+          "top": 0.454500019550323
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.0579999983310699,
+          0.0356745161116123,
+          0.0317564606666565
+        ],
+        "seat_envelope": 0.00661180830001828,
+        "strap_low": 0.473111808300018,
+        "surface_hits": {},
+        "tips": 0.00000247256364673376
+      },
+      "nod": 0,
+      "press": 0.012,
+      "strap": [
+        0.299199998378754,
+        0.517435014247894,
+        0.601000010967255
+      ],
+      "swing": 0,
+      "tip": [
+        0.286812722682953,
+        0.510872006416321,
+        0.60099995136261
+      ]
+    },
+    {
+      "arc_error_mm": [
+        -0.553905963897705,
+        -1.17659568786621
+      ],
+      "bag": [
+        0.28999999165535,
+        0.449434995651245,
+        0.379999995231628
+      ],
+      "clock": 1.3,
+      "cue_s": 5,
+      "curl": 1,
+      "eye": [
+        -0.472365021705627,
+        1.02439415454865,
+        2.74965143203735
+      ],
+      "focus": 2.29190802574158,
+      "fov": 39.5977516174316,
+      "head": [
+        -0.00287193665280938,
+        1.03918838500977,
+        -0.624142408370972
+      ],
+      "measurement": {
+        "border": 1.03811941146851,
+        "hand_low": 0.494673907756805,
+        "pad": {
+          "gap": -2.98023223876953e-8,
+          "top": 0.454500019550323
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.0579999983310699,
+          0.0390785485506058,
+          0.0314992070198059
+        ],
+        "seat_envelope": 0.00594647145271299,
+        "strap_low": 0.472446471452713,
+        "surface_hits": {},
+        "tips": 0.00000192153232637793
+      },
+      "nod": 0,
+      "press": 0.012,
+      "strap": [
+        0.299199998378754,
+        0.51936137676239,
+        0.611771941184998
+      ],
+      "swing": 0,
+      "tip": [
+        0.279178589582443,
+        0.512798368930817,
+        0.611771941184998
+      ]
+    },
+    {
+      "arc_error_mm": [
+        -1.06364488601685,
+        -1.19540095329285
+      ],
+      "bag": [
+        0.28999999165535,
+        0.461434990167618,
+        0.379999995231628
+      ],
+      "clock": 1.69,
+      "cue_s": 5.39,
+      "curl": 1,
+      "eye": [
+        -0.463439524173737,
+        1.02290666103363,
+        2.74006462097168
+      ],
+      "focus": 2.28017950057983,
+      "fov": 39.5977516174316,
+      "head": [
+        -0.00689787324517965,
+        1.03780674934387,
+        -0.624142408370972
+      ],
+      "measurement": {
+        "border": 1.06367607116699,
+        "hand_low": 0.848430991172791,
+        "pad": {
+          "gap": -2.98023223876953e-8,
+          "top": 0.466500014066696
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.0579999983310699,
+          0.145919889211655,
+          0.0340940356254578
+        ],
+        "seat_envelope": 0.175863772630692,
+        "strap_low": 0.642363786697388,
+        "surface_hits": {},
+        "tips": 0.00000193811499048024
+      },
+      "nod": 0,
+      "press": 0,
+      "strap": [
+        0.298165142536163,
+        0.873118460178375,
+        0.556512117385864
+      ],
+      "swing": 0,
+      "tip": [
+        0.278143733739853,
+        0.866555511951447,
+        0.556512117385864
+      ]
+    },
+    {
+      "arc_error_mm": [
+        -0.877797603607178,
+        -1.03354454040527
+      ],
+      "bag": [
+        0.28999999165535,
+        0.461545646190643,
+        0.380199074745178
+      ],
+      "clock": 1.7,
+      "cue_s": 5.4,
+      "curl": 1,
+      "eye": [
+        -0.463191151618958,
+        1.02286517620087,
+        2.73979783058167
+      ],
+      "focus": 2.27985310554504,
+      "fov": 39.5977516174316,
+      "head": [
+        -0.00701002683490515,
+        1.03781688213348,
+        -0.624142408370972
+      ],
+      "measurement": {
+        "border": 1.06306562423706,
+        "hand_low": 0.855600357055664,
+        "pad": {
+          "gap": 0.0000922679901123047,
+          "top": 0.466518938541412
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.0579893589019775,
+          0.152545154094696,
+          0.0338203310966492
+        ],
+        "seat_envelope": 0.175946235656738,
+        "strap_low": 0.642465174198151,
+        "surface_hits": {},
+        "tips": 0.00000193816656246781
+      },
+      "nod": 0,
+      "press": -0.0000189369239016883,
+      "strap": [
+        0.297939628362656,
+        0.880288481712341,
+        0.553076326847076
+      ],
+      "swing": 0.00138851953694773,
+      "tip": [
+        0.277917891740799,
+        0.873726427555084,
+        0.55307674407959
+      ]
+    },
+    {
+      "arc_error_mm": [
+        -0.16215443611145,
+        -0.171869993209839
+      ],
+      "bag": [
+        0.2900170981884,
+        0.578163802623749,
+        0.590021371841431
+      ],
+      "clock": 2.083333,
+      "cue_s": 5.783333,
+      "curl": 1,
+      "eye": [
+        -0.453356683254242,
+        1.02122616767883,
+        2.72923493385315
+      ],
+      "focus": 2.27454090118408,
+      "fov": 39.5977516174316,
+      "head": [
+        -0.0108940452337265,
+        1.03977406024933,
+        -0.624142408370972
+      ],
+      "measurement": {
+        "border": 1.10928678512573,
+        "hand_low": 1.08477079868317,
+        "pad": {
+          "gap": null,
+          "top": 0.466500669717789
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.0487837754189968,
+          0.364259511232376,
+          0.0446330942213535
+        ],
+        "seat_envelope": 0.282131403684616,
+        "strap_low": 0.748632073402405,
+        "surface_hits": {},
+        "tips": 0.00000191266753245145
+      },
+      "nod": 0,
+      "press": -6.43159751301633e-7,
+      "strap": [
+        0.31894463300705,
+        1.11010122299194,
+        0.596451461315155
+      ],
+      "swing": -0.00671609990425209,
+      "tip": [
+        0.298605740070343,
+        1.10461366176605,
+        0.596832871437073
+      ]
+    },
+    {
+      "arc_error_mm": [
+        -0.151008367538452,
+        -0.173568725585938
+      ],
+      "bag": [
+        0.83912467956543,
+        0.678874552249908,
+        0.936411917209625
+      ],
+      "clock": 2.9,
+      "cue_s": 6.6,
+      "curl": 1,
+      "eye": [
+        -0.434577137231827,
+        1.01809620857239,
+        2.709064245224
+      ],
+      "focus": 2.41992402076721,
+      "fov": 39.5977516174316,
+      "head": [
+        -0.0114390188828111,
+        1.04314506053925,
+        -0.623469173908234
+      ],
+      "measurement": {
+        "border": 1.58877582550049,
+        "hand_low": 1.1870481967926,
+        "pad": {
+          "gap": null,
+          "top": 0.466500014066696
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.226379990577698,
+          0.562552809715271,
+          0.379072993993759
+        ],
+        "seat_envelope": 0.387418776750565,
+        "strap_low": 0.853918790817261,
+        "surface_hits": {},
+        "tips": 0.00000190973223652691
+      },
+      "nod": 0.0219824954203135,
+      "press": -3.3922122364759904e-9,
+      "strap": [
+        0.853319644927979,
+        1.21172940731049,
+        0.929174304008484
+      ],
+      "swing": -0.00281778856528536,
+      "tip": [
+        0.83375483751297,
+        1.20574116706848,
+        0.934203088283539
+      ]
+    },
+    {
+      "arc_error_mm": [
+        -0.168204307556152,
+        -0.171631574630737
+      ],
+      "bag": [
+        1.0064651966095,
+        0.668299913406372,
+        0.969999969005585
+      ],
+      "clock": 3.6,
+      "cue_s": 7.3,
+      "curl": 1,
+      "eye": [
+        -0.428000003099442,
+        1.01700007915497,
+        2.70199990272522
+      ],
+      "focus": 2.46479988098145,
+      "fov": 39.5977516174316,
+      "head": [
+        -0.00898618064820766,
+        1.02056622505188,
+        -0.593516886234283
+      ],
+      "measurement": {
+        "border": 1.69279022216797,
+        "hand_low": 1.17687666416168,
+        "pad": {
+          "gap": null,
+          "top": 0.466500014066696
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.332366108894348,
+          0.642062187194824,
+          0.450045675039291
+        ],
+        "seat_envelope": 0.383667379617691,
+        "strap_low": 0.850167393684387,
+        "surface_hits": {},
+        "tips": 0.00000190973130520433
+      },
+      "nod": 1,
+      "press": 1.78381245878764e-12,
+      "strap": [
+        0.999672830104828,
+        1.20149374008179,
+        0.977732419967651
+      ],
+      "swing": -0.000609094637885919,
+      "tip": [
+        0.980579972267151,
+        1.19459509849548,
+        0.983371913433075
+      ]
+    },
+    {
+      "arc_error_mm": [
+        -0.166445970535278,
+        -0.160843133926392
+      ],
+      "bag": [
+        1.00606989860535,
+        0.668414711952209,
+        0.969999969005585
+      ],
+      "clock": 4.1,
+      "cue_s": 7.8,
+      "curl": 1,
+      "eye": [
+        -0.428000003099442,
+        1.01700007915497,
+        2.70199990272522
+      ],
+      "focus": 2.46479988098145,
+      "fov": 39.5977516174316,
+      "head": [
+        -0.00569414999336004,
+        1.02047574520111,
+        -0.593516886234283
+      ],
+      "measurement": {
+        "border": 1.69009761810303,
+        "hand_low": 1.1770350933075,
+        "pad": {
+          "gap": null,
+          "top": 0.466500014066696
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.332087367773056,
+          0.642218291759491,
+          0.450161188840866
+        ],
+        "seat_envelope": 0.383930534124374,
+        "strap_low": 0.850430548191071,
+        "surface_hits": {},
+        "tips": 0.00000190973130520433
+      },
+      "nod": 1,
+      "press": -7.27940267827653e-15,
+      "strap": [
+        0.99977320432663,
+        1.20163524150848,
+        0.977859973907471
+      ],
+      "swing": -0.000366362776258705,
+      "tip": [
+        0.980680644512177,
+        1.19475317001343,
+        0.98352038860321
+      ]
+    }
+  ],
+  "native_samples": [
+    {
+      "arc_error_mm": [
+        -0.754415988922119,
+        -1.52173638343811
+      ],
+      "bag": [
+        0.28999999165535,
+        0.449434995651245,
+        0.379999995231628
+      ],
+      "clock": 1.15,
+      "cue_s": 4.85,
+      "curl": 0.975956645634032,
+      "eye": [
+        -0.475244909524918,
+        1.02487421035767,
+        2.75274443626404
+      ],
+      "focus": 2.29569387435913,
+      "fov": 39.5977516174316,
+      "frame": 34,
+      "head": [
+        -0.00176588539034128,
+        1.04038405418396,
+        -0.624142408370972
+      ],
+      "measurement": {
+        "border": 1.03025560379028,
+        "hand_low": 0.495156168937683,
+        "pad": {
+          "gap": -2.98023223876953e-8,
+          "top": 0.454500019550323
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.0579999983310699,
+          0.0354590676724911,
+          0.0317564606666565
+        ],
+        "seat_envelope": 0.00661180830001828,
+        "strap_low": 0.473111808300018,
+        "surface_hits": {},
+        "tips": 0.00000247891084291041
+      },
+      "nod": 0,
+      "press": 0.012,
+      "sha256": "3d0edae1bbb7158264ebae2be0bcb488f221e447608aeff907c7011316495837",
+      "strap": [
+        0.299199998378754,
+        0.517435014247894,
+        0.601000010967255
+      ],
+      "swing": 0,
+      "tip": [
+        0.286816030740738,
+        0.510872006416321,
+        0.60099995136261
+      ]
+    },
+    {
+      "arc_error_mm": [
+        -0.16215443611145,
+        -0.171869993209839
+      ],
+      "bag": [
+        0.2900170981884,
+        0.578163981437683,
+        0.590021669864655
+      ],
+      "clock": 2.08333333333333,
+      "cue_s": 5.78333333333333,
+      "curl": 1,
+      "eye": [
+        -0.45335665345192,
+        1.02122616767883,
+        2.72923493385315
+      ],
+      "focus": 2.27454090118408,
+      "fov": 39.5977516174316,
+      "frame": 62,
+      "head": [
+        -0.0108940480276942,
+        1.03977406024933,
+        -0.624142408370972
+      ],
+      "measurement": {
+        "border": 1.10928688049316,
+        "hand_low": 1.08477091789246,
+        "pad": {
+          "gap": null,
+          "top": 0.466500669717789
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.0487838089466095,
+          0.364259749650955,
+          0.0446331463754177
+        ],
+        "seat_envelope": 0.28213158249855,
+        "strap_low": 0.748632252216339,
+        "surface_hits": {},
+        "tips": 0.00000190976564772427
+      },
+      "nod": 0,
+      "press": -6.4349553815349e-7,
+      "sha256": "801a7611682755028e5fe3e48605d03d37b526b74acec42f6a171e77f3abff07",
+      "strap": [
+        0.318944662809372,
+        1.11010146141052,
+        0.596451759338379
+      ],
+      "swing": -0.00671608782841395,
+      "tip": [
+        0.298605799674988,
+        1.10461378097534,
+        0.596833109855652
+      ]
+    },
+    {
+      "arc_error_mm": [
+        -0.16099214553833,
+        -0.166803598403931
+      ],
+      "bag": [
+        1.00607061386108,
+        0.66841447353363,
+        0.969999969005585
+      ],
+      "clock": 4.08333333333333,
+      "cue_s": 7.78333333333333,
+      "curl": 1,
+      "eye": [
+        -0.428000003099442,
+        1.01700007915497,
+        2.70199990272522
+      ],
+      "focus": 2.46479988098145,
+      "fov": 39.5977516174316,
+      "frame": 122,
+      "head": [
+        -0.00573176890611649,
+        1.02038776874542,
+        -0.593516886234283
+      ],
+      "measurement": {
+        "border": 1.6901762008667,
+        "hand_low": 1.17702412605286,
+        "pad": {
+          "gap": null,
+          "top": 0.466500014066696
+        },
+        "pin_gap": [
+          0,
+          1.49011611938477e-8
+        ],
+        "rail_gap": [
+          0.332087874412537,
+          0.642131149768829,
+          0.450161159038544
+        ],
+        "seat_envelope": 0.383929997682571,
+        "strap_low": 0.850430011749268,
+        "surface_hits": {},
+        "tips": 0.00000191266648471355
+      },
+      "nod": 1,
+      "press": -8.206055988423981e-15,
+      "sha256": "b9c174396b93ff5a60137fb1f41f656c7267327efdb73c4a648b8d2f3713afd8",
+      "strap": [
+        0.999739229679108,
+        1.20162415504456,
+        0.977732539176941
+      ],
+      "swing": -0.000498899170107701,
+      "tip": [
+        0.980646669864655,
+        1.19474196434021,
+        0.983392834663391
+      ]
+    }
+  ]
+}

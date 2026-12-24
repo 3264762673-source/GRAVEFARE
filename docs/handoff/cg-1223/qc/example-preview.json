@@ -1,0 +1,223 @@
+{
+  "schema": "gravefare-cg-qc/1",
+  "profile": "master",
+  "kind": "film",
+  "target": {
+    "min_size": [
+      2560,
+      1440
+    ],
+    "fps": 30,
+    "frames": 1080
+  },
+  "tools": {
+    "ffmpeg": "ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "failures": [
+    {
+      "code": "loudness",
+      "found": -14.6,
+      "allowed": [
+        -17,
+        -15
+      ]
+    }
+  ],
+  "review": [
+    {
+      "code": "black_frames",
+      "start_frame": 1014,
+      "end_frame_exclusive": 1080,
+      "head": false,
+      "tail": true
+    },
+    {
+      "code": "freeze",
+      "start_s": 0.0,
+      "end_s": 2.0,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 2.4,
+      "end_s": 4.966667,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 5.0,
+      "end_s": 5.933333,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 5.933333,
+      "end_s": 9.8,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 9.933333,
+      "end_s": 11.6,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 11.6,
+      "end_s": 13.2,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 13.2,
+      "end_s": 14.766667,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 14.766667,
+      "end_s": 16.2,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 16.2,
+      "end_s": 17.733333,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 17.733333,
+      "end_s": 18.9,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 19.0,
+      "end_s": 22.233333,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 22.6,
+      "end_s": 25.133333,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 25.4,
+      "end_s": 26.766667,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 26.766667,
+      "end_s": 28.8,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 28.8,
+      "end_s": 30.933333,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 30.933333,
+      "end_s": 31.6,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 31.6,
+      "end_s": 33.8,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 33.8,
+      "end_s": 35.633333,
+      "tail": false
+    }
+  ],
+  "subtitles": [
+    {
+      "file": "ZH.srt",
+      "bytes": 534,
+      "sha256": "f67f7ab7d90e40c20cd8c601af2d8a900ad3b9b92791e1323576134aea856bb4",
+      "cues": 7,
+      "end_ms": 30930
+    }
+  ],
+  "unchecked": [],
+  "art_approval": "human_review_required",
+  "source": {
+    "file": "Preview-1440p.mp4",
+    "bytes": 13780468,
+    "sha256": "25ab3f06baaf6c3b05dd0fa072b872a63bb2227f5d0468c4b4b1e662592ac48e"
+  },
+  "format": {
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration": "36.000000",
+    "size": "13780468",
+    "bit_rate": "3062326"
+  },
+  "video": {
+    "index": 0,
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 2560,
+    "height": 1440,
+    "sample_aspect_ratio": "1:1",
+    "display_aspect_ratio": "16:9",
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "field_order": "progressive",
+    "r_frame_rate": "30/1",
+    "avg_frame_rate": "30/1",
+    "start_time": "0.000000",
+    "duration": "36.000000",
+    "bit_rate": "2797871",
+    "nb_frames": "1080",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "audio": {
+    "index": 1,
+    "codec_name": "aac",
+    "codec_type": "audio",
+    "sample_rate": "48000",
+    "channels": 2,
+    "channel_layout": "stereo",
+    "r_frame_rate": "0/0",
+    "avg_frame_rate": "0/0",
+    "start_time": "0.000000",
+    "duration": "36.000000",
+    "bit_rate": "255131",
+    "nb_frames": "1689",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "timeline": {
+    "frames": 1080,
+    "seconds": 36.0,
+    "start_s": 0.0,
+    "max_grid_error_ms": 0.0
+  },
+  "sync": {
+    "start_delta_ms": 0.0,
+    "end_delta_ms": 10.666,
+    "decoded_audio_seconds": 36.010667
+  },
+  "mix": {
+    "integrated_lufs": -14.6,
+    "true_peak_dbtp": -2.08,
+    "range_lu": 5.1
+  },
+  "status": "FAIL",
+  "exit_code": 1
+}

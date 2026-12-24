@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/dawn/cg/rail_reply.gd" id="reply"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="steel"]
+[ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_wet_mask.png" id="water"]
+[ext_resource type="Shader" path="res://game/greyline/dawn/cg/rail_finish.gdshader" id="finish"]
+
+[sub_resource type="ShaderMaterial" id="Metal"]
+resource_local_to_scene = true
+shader = ExtResource("finish")
+shader_parameter/grain = ExtResource("steel")
+shader_parameter/salt = ExtResource("water")
+
+[sub_resource type="BoxMesh" id="Cap"]
+size = Vector3(0.222, 0.011, 0.248)
+
+[sub_resource type="StandardMaterial3D" id="Band"]
+albedo_color = Color(0.48,0.27,0.126,1)
+roughness = 0.37
+metallic = 0.68
+
+[sub_resource type="BoxMesh" id="Edge"]
+material = SubResource("Band")
+size = Vector3(0.228, 0.006, 0.25)
+
+[sub_resource type="BoxMesh" id="Clip"]
+material = SubResource("Band")
+size = Vector3(0.025, 0.032, 0.246)
+
+[sub_resource type="StandardMaterial3D" id="Dew"]
+albedo_color = Color(0.555, 0.74, 0.81, 1)
+metallic = 0.47
+roughness = 0.17
+rim_enabled = true
+rim = 0.88
+emission_enabled = true
+emission = Color(0.17,0.23,0.30,1)
+emission_energy_multiplier = 0.56
+
+[sub_resource type="SphereMesh" id="Pearl"]
+material = SubResource("Dew")
+radius = 0.0013
+height = 0.0026
+radial_segments = 10
+rings = 4
+
+[sub_resource type="MultiMesh" id="Splash"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("Pearl")
+
+[node name="RailReply" type="Node3D"]
+script = ExtResource("reply")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0,-0.0055,0)
+cast_shadow = 0
+mesh = SubResource("Cap")
+material_override = SubResource("Metal")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+position = Vector3(0,-0.0138,0)
+cast_shadow = 0
+mesh = SubResource("Edge")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+position = Vector3(-0.064, -0.0321, 0)
+cast_shadow = 0
+mesh = SubResource("Clip")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+position = Vector3(0.064, -0.0321, 0)
+cast_shadow = 0
+mesh = SubResource("Clip")
+
+[node name="Contact" type="Marker3D" parent="."]
+position = Vector3(0.053, 0, 0.021)
+
+[node name="Water" type="MultiMeshInstance3D" parent="."]
+cast_shadow = 0
+multimesh = SubResource("Splash")

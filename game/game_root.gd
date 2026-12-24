@@ -496,6 +496,8 @@ func _boot_mark(step: StringName, since_usec: int) -> void:
 
 ## Main menu over a frozen world; gameplay input is blocked while it shows.
 func open_main_menu() -> void:
+	if _access_busy():
+		return
 	# The menu keeps the last level mounted as its backdrop.
 	if is_instance_valid(level):
 		var score := level.get_node_or_null("FieldScore")
@@ -560,6 +562,8 @@ func _refresh_campaign_menu() -> void:
 ## D-40 main-menu "Start mission" = continue the campaign: the furthest unlocked mission that
 ## exists in this build (first time: M1 with its intro shot).
 func start_campaign() -> void:
+	if _access_busy():
+		return
 	if campaign == null or campaign.count() == 0:
 		start_v2_mission()
 		return
@@ -569,6 +573,8 @@ func start_campaign() -> void:
 ## D-40: start campaign mission `index` (0-based) with the standard V2 kit. Locked or missing
 ## missions are refused. M1 plays the intro shot on the first entry of the session.
 func start_campaign_mission(index: int) -> void:
+	if _access_busy():
+		return
 	if campaign == null or not campaign.available(index) or index >= settings.campaign_unlocked:
 		push_warning("start_campaign_mission: mission %d is locked or not in this build" % index)
 		return
@@ -594,6 +600,8 @@ func start_campaign_mission(index: int) -> void:
 ## written); the hall checks (tests/d54/hall_*, tests/v2/d4x_*) still call it. Players reach the
 ## campaign through start_campaign / start_campaign_mission.
 func start_v2_mission() -> void:
+	if _access_busy():
+		return
 	_ledger.clear()
 	_force_tutorial = false
 	_death_timer = -1.0
@@ -612,6 +620,8 @@ func start_v2_mission() -> void:
 ## straight into the mission (docs/design_v2.md §13). Falls back to the mission while the
 ## training scene does not exist yet.
 func start_v2_training() -> void:
+	if _access_busy():
+		return
 	if not ResourceLoader.exists(v2_training_path):
 		start_v2_mission()
 		return
@@ -637,11 +647,44 @@ func field_chapter() -> int:
 	return [induction_path, foundry_path, mail_path, registry_path, dawn_path].find(level_path) + 1
 
 
+## The pressure release owns a brief paused interval before the ticket exists.
+## On cancellation a frozen Foundry may remain behind the station menu.
+func _held_furnace() -> bool:
+	if level_path != foundry_path or not is_instance_valid(level):
+		return false
+	var mission: Node = level.get_node_or_null("Mission")
+	return mission != null and mission.gate_held
+
+
+func _access_busy() -> bool:
+	return (ticket != null and ticket.visible) or (_held_furnace() and level.get_node("Mission").blocking_entry())
+
+
+func _allow_field(chapter: int) -> bool:
+	var live: bool = not get_tree().paused
+	var blocked: bool = desktop_input.blocked
+	var cursor: Input.MouseMode = Input.mouse_mode
+	var previous: GameLevel = level
+	var hud_was_visible: bool = gameplay_hud_visible()
+	if live:
+		_field_staging(true)
+	var allowed: bool = await ticket.request(chapter)
+	if not is_inside_tree() or previous != level:
+		return false
+	if live and not allowed and not menus.is_open():
+		get_tree().paused = false
+		_set_gameplay_blocked(blocked)
+		_set_gameplay_hud_visible(hud_was_visible)
+		if not OS.has_feature("web"):
+			Input.mouse_mode = cursor
+	return allowed
+
+
 func start_induction(chapter: int = 1) -> void:
 	var maps: Array[String] = [induction_path, foundry_path, mail_path, registry_path, dawn_path]
-	if chapter < 1 or chapter > maps.size() or ticket.visible:
+	if chapter < 1 or chapter > maps.size() or _access_busy():
 		return
-	if chapter > 2 and not await ticket.request(chapter):
+	if chapter > 2 and not await _allow_field(chapter):
 		return
 	var bookmark: StringName = &""
 	if chapter == 2 and settings.furnace_first != &"":
@@ -673,10 +716,12 @@ func start_induction(chapter: int = 1) -> void:
 	pause_menu.close()
 	menus.hide_all()
 	get_tree().paused = false
-	start_level(load(maps[chapter - 1]) as PackedScene, false, bookmark)
+	_mount_level(load(maps[chapter - 1]) as PackedScene, false, bookmark)
 
 
 func _field_staging(active: bool) -> void:
+	if not active and (_held_furnace() or (ticket != null and ticket.visible)):
+		return
 	_on_v2_training_staging(active)
 	get_tree().paused = active
 	if active:
@@ -687,6 +732,8 @@ func _field_staging(active: bool) -> void:
 
 ## D-38 main menu "Settings": the pause menu's settings page over the main menu.
 func open_menu_settings() -> void:
+	if _access_busy():
+		return
 	pause_menu.call(&"open_settings")
 
 
@@ -708,6 +755,12 @@ func _on_v2_training_staging(active: bool) -> void:
 
 
 func _on_start_requested(protagonist: StringName, path: String) -> void:
+	if _access_busy():
+		return
+	var chapter: int = [induction_path, foundry_path, mail_path, registry_path, dawn_path].find(path) + 1
+	if chapter > 0:
+		start_induction(chapter)
+		return
 	# D40-PACK: classic chapters are excluded from the V2 builds (design_v2.md §19).
 	if not ResourceLoader.exists(path):
 		push_warning("Classic level not in this build: %s" % path)
@@ -724,6 +777,8 @@ func _on_start_requested(protagonist: StringName, path: String) -> void:
 
 ## Main-menu tutorial entry: replay chapter 1 with the teaching card even after completion.
 func _on_tutorial_requested(protagonist: StringName) -> void:
+	if _access_busy():
+		return
 	if not ResourceLoader.exists(CLASSIC_TUTORIAL_PATH):
 		push_warning("Classic tutorial level not in this build")
 		return
@@ -740,7 +795,7 @@ func _on_tutorial_requested(protagonist: StringName) -> void:
 
 ## Restart the current map from its spawn with everything reset (design.md 玩家与单局).
 func restart_level() -> void:
-	if ticket.visible:
+	if _access_busy():
 		return
 	if field_chapter() >= 3:
 		await start_induction(field_chapter())
@@ -765,6 +820,16 @@ func _finish_first_draw() -> void:
 
 
 func start_level(scene: PackedScene, allow_tutorial: bool = true, first_wheel: StringName = &"") -> void:
+	if _access_busy():
+		return
+	var paid: int = [mail_path, registry_path, dawn_path].find(scene.resource_path)
+	if paid >= 0:
+		await start_induction(paid + 3)
+		return
+	_mount_level(scene, allow_tutorial, first_wheel)
+
+
+func _mount_level(scene: PackedScene, allow_tutorial: bool, first_wheel: StringName) -> void:
 	# D-47-VFX: drop the previous V2 post stack before any level change (restart / menu / classic).
 	_unmount_v2_post_fx()
 	# D-43: a level change during the M5 reveal must not leave a paused CG behind.
@@ -1053,7 +1118,7 @@ func mission_title_card() -> Control:
 
 ## True while the V2 intro shot owns the camera (checks and pause rules).
 func v2_intro_playing() -> bool:
-	if ticket != null and ticket.visible:
+	if _access_busy():
 		return true
 	if is_field_level() and level != null:
 		return level.get_node("Orders").blocks_play()
@@ -1178,7 +1243,7 @@ func _unmount_v2_post_fx() -> void:
 
 ## V2: the marine walked into the open evac door.
 func _on_v2_completed(stats: Dictionary) -> void:
-	if not player.alive or not last_results.is_empty():
+	if _held_furnace() or _access_busy() or not player.alive or not last_results.is_empty():
 		return
 	last_v2_stats = stats.duplicate()
 	var stop: int = field_chapter()
@@ -1294,6 +1359,8 @@ func campaign_summary() -> Dictionary:
 ## place with full health and armour (pickups of this mission kept, ammo topped up to the standard
 ## kit), then the mission moves him to its checkpoint and resets the encounters after it.
 func continue_from_checkpoint() -> void:
+	if _held_furnace() or _access_busy():
+		return
 	var mission: Node = level.get_node_or_null("Mission") if level != null else null
 	if mission == null or not mission.has_method(&"has_checkpoint") or not bool(mission.call(&"has_checkpoint")):
 		return
@@ -1522,7 +1589,7 @@ func pause() -> void:
 
 
 func resume() -> void:
-	if not _paused_by_menu:
+	if not _paused_by_menu or _held_furnace() or _access_busy():
 		return
 	_paused_by_menu = false
 	pause_menu.call(&"close")
@@ -1553,7 +1620,7 @@ func _apply_setting(key: StringName) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if ticket.visible:
+	if _access_busy():
 		return
 	if not event.is_action_pressed("pause") or menus.call(&"is_open"):
 		return

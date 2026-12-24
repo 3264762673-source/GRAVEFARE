@@ -1,0 +1,114 @@
+﻿id,source_class,description,path,sha256,shot_ids
+shore,repository,南岸实机，Ward、Finn 和持枪点,game/induction/FrontLine.tscn,48e57003972c567155746bf6ba80f469a45530f2f52d54397e6aa7ead5b6813b,P01 │ P02 │ P03 │ P04 │ P05 │ P06 │ P07 │ P08 │ P09 │ P10 │ P11 │ P12 │ P13 │ P14 │ P15 │ P16 │ P17
+brute,repository,序章近身挥刃外形,assets/models/V2-BRUTE/V2-BRUTE.tscn,be63acd3e2205d020945bb05c5a00d736df0c753c49c08209453ee5e984c9e81,P01 │ P04 │ P05
+xeno,repository,实战近敌，实录保留真实敌种,game/induction/creatures/FieldXeno.tscn,35efb912899820ded43c7df8ad9a76fe709139ca1f62b7299e44906f146bce80,P01 │ B01 │ B02 │ B06 │ E04
+quay,repository,海岸转入维修廊取景依据,game/seven/quay/Quay.tscn,7aeb1096861c61fc8026ec1ec7e3513be655270a9b62a85da14216c6d877a13c,P01 │ P16 │ P17
+coast,repository,海岸工事相对位置,game/induction/coast_works.gd,05d67025f1b764f16de17d72cf8809e263e691d1077dba8716bea795e9015891,P01
+rifle,repository,序章 SevenGun，战役改用当前装备,assets/models/V2-BOLTER/V2-BOLTER.tscn,16e4a032ea71d776762b2df5ef8523900f345460379c0ba666bba525fb6ff601,P02 │ P03 │ P04
+heada,repository,近景盔体与面罩结构,game/seven/helm/Head.tscn,8d07ad2c37d7c11d65ab35fbfa51772baedc5dd0a68f486097a75817347c806d,P01 │ P02 │ P03 │ P04 │ P05 │ P06 │ P07 │ P08 │ P09 │ P10 │ P11 │ P12 │ P13 │ P14 │ P15 │ P16 │ P17 │ B01 │ B02 │ B03 │ B04 │ B05 │ B06 │ B07 │ B08 │ B09 │ B10 │ F01 │ F02 │ F03 │ F04H │ F04L │ F05L │ F05H │ F07 │ F08 │ F09 │ F10 │ F11 │ Y01 │ Y02 │ Y03W │ Y03E │ Y04 │ Y05 │ Y06 │ Y07 │ D01 │ D02 │ D03 │ D04 │ D05 │ D06 │ D07 │ D08 │ D09 │ D10 │ E01 │ E02 │ E03 │ E04 │ E05 │ E06 │ E07 │ E08 │ E09 │ E10 │ E11 │ E12 │ E13 │ R01 │ R02 │ R03 │ R04 │ R05 │ R06
+six,repository,芬恩走位、肩带色、射击时刻和断线,game/induction/front_line.gd,b87a3783713bd5d277f950fb9fa0098c9347f2e472ba59da71b88c254b555c32,P01 │ P02 │ P03 │ P04 │ P05 │ P06 │ P07 │ P08 │ P09 │ P10 │ P11 │ P12 │ P13 │ P14 │ P15 │ P16 │ P17
+visor,repository,名单、民用频道、双敲时标,game/induction/visor_telemetry.gd,52df34f9b337b25c6b932923766869e4dc762c7f8248bd39ab8145f357e8511f,P03 │ P05 │ P06 │ P07 │ P08 │ P09 │ P10 │ P11 │ P12 │ P13 │ P14 │ P15 │ P16 │ P17
+pack,repository,滩头低位敌群,assets/models/V2-XENO/V2-XENO.tscn,8a57a167f1242bee70d2eefe7e3bec57c2ecd799ea9666cc2d5060e2696a12ad,P03
+splash,repository,近岸水面运动,game/induction/bow_wave.gdshader,8d8e8c0dddbeb43b3b61d0e964f9834ad4d8f22fc94f5a6c1a30bdeadbfe88d9,P04
+clank,repository,接触音材质参考，未声明每镜均已触发,audio/field_takes/clank.wav,f9ffbffacd1b4199585fc5e7c5182d8c9fb9a4444c5d0e3bab5aaec2229ffc67,P05
+wake,repository,苏醒呼吸底层，台词另见 vitals,audio/last_train/seven_wake.wav,22a0fee1543b3f56ee48dacb762b39423864996c0ab845a8d999721985d4c178,P06 │ P16
+glove,repository,手指分段及受力点,game/seven/harness/HandRig.tscn,019fb6626c472cd73c69eb822df7476f1f1dc5852d0d82cff9cca1f944fa3bb5,P07 │ P08 │ P09 │ P13 │ P14 │ P15 │ B04 │ B09 │ F03 │ Y07 │ D05 │ D09 │ E10 │ E11 │ R02 │ R04
+key,repository,对讲按键音色参考,audio/field_takes/key.wav,d2c5297223b29a4f1c37db4f9c6548348f63030fe6bdfd5d0da1a8d3e6ac4d7c,P09 │ P10 │ P11
+taps,repository,Rail/Knock 实际绑定，禁止用同名台词推断,audio/field_takes/reply.wav,fd49d01a16008dd414dd78c6d868fd7ad97f84ff70a72728774009e135e8090f,P15 │ E11
+belfry,repository,低岸站主场景,game/induction/FieldBelfry.tscn,1f8cd56022b1b1a278ccf6f6327355794b43c3e07e5183c82925913bb148c4af,P17 │ B01 │ B02 │ B03 │ B04 │ B05 │ B06 │ B07 │ B08 │ B09 │ B10
+last,repository,第一人称武器造型，取景按当时实装,assets/client/greyline/armory/LastLight.tscn,1a63f5c0a628a7fef7c8f8694ef3a0da020e7838842683cee14198242095c06a,P17 │ B01 │ B02
+ruin,repository,大厅破败和路面细节,assets/client/greyline/breakage/Concourse.tscn,cd48276ff9f2b043c664d7bdfb04b381a001c5b01483b360ec2ba044b73f32cd,B01
+hits,repository,实机战斗命中层,effects/field_hit/FieldHit.tscn,9e18d5ede0976f143c3d6fa1df82c804d0d01a03bd9882d0e179d7df67190cb7,B02 │ B06 │ E04
+casting,repository,钟体原始网格,game/greyline/nave/Casting.res,822b910ecaa8edb74dec6d069bd3247354fdc6f789af1aec4fed373b5d3d2c63,B03 │ B04
+winch,repository,维修廊和检修桥,game/induction/gallery/Gallery.tscn,71cefb9b88fa21809adec625c9736ac11a8366a30e89d5ac644bc76a45c535b2,B03 │ B04
+relay,repository,中继读取器,game/seven/terminal/RelayReader.tscn,2690ad0e924f1b039eefd15dcdc7f83668d188c26b5e5a335be863a265e3ba10,B05 │ B06 │ B07 │ B08
+brass,repository,中继金属面,assets/client/greyline/fittings/BellRelay.tres,f1026b48e314db2f214f8621c0cc7515ff523f55e9b0300818701ce8debca97f,B05
+bell,repository,钟楼结构金属,game/greyline/nave/BelfryIron.tscn,09a8d975d1f4be31710e9ff07d9eec47ebc47d78d52a44f590639dd797562893,B07
+trainref,prior_local_reference,旧审片取景，仅比对色温,export/GRAVEFARE-CG-01-02/ref/train.jpg,0f41dbfc3d9619862dc2f129096bfc8130371779693017c8fabaaf1bac764da3,B07 │ B08 │ B09 │ B10
+rearref,prior_local_reference,旧审片后车厢叙事索引，先核画面,export/GRAVEFARE-CG-01-02/ref/rear.jpg,2cb69a3b62a77c05db88c022195392ebbf6ab162e29d2402b92fcf280519ce7d,B08 │ F10 │ F11 │ E05
+worksref,prior_local_reference,旧审片厂房总览,export/GRAVEFARE-CG-01-02/ref/works.jpg,3e6dc307aa195030851ca86da3b6f67145acadbaeb946d1ec5a5fccbe18d2f68,B10 │ F01
+works,this_iteration,默瑟钢厂当前场景,game/greyline/foundry/FieldFoundry.tscn,d5079b81a37fe39f8191f185c2c92f42abd9d6d1b789f47c4cbe41eb4a991476,F01 │ F02 │ F03 │ F04H │ F04L │ F05L │ F05H │ F06L │ F06H │ F07 │ F08 │ F09 │ F10 │ F11
+heatmap,repository,炉体大厅,game/greyline/hall/PressureHall.tscn,1558921466bc25c9a67af979329fee8968a88f2aa07fd9279f66d0c1aee55ed7,F01
+trimlow,repository,泵房下层,assets/client/greyline/fittings/PressureTrimLower.tscn,86e0d04b293b144b51c0c4f64afaf69b411727e884fba495951df6aeb6466a2f,F02
+trimhigh,repository,高架上层,assets/client/greyline/fittings/PressureTrimUpper.tscn,1d0c52620110d6bb95d8cac43c469314d2895cbd62c4feb1ffcfbb164b4c7e75,F02
+highref,prior_local_reference,旧高阀取景，需与本轮路线对帧,export/GRAVEFARE-CG-01-02/ref/high.jpg,93c230e7a53ac5083e436edc029360b7bdeb6ccfd147534d17558d08f78d608e,F02 │ F04H │ F05H │ F06H
+lowref,prior_local_reference,旧低阀取景，需与本轮路线对帧,export/GRAVEFARE-CG-01-02/ref/low.jpg,b942dd55561c330ecea48377a292c6b4da8dcb46b782f91a0b2a2df491f81564,F02 │ F04L │ F05L │ F06L
+gauge,repository,阀门装表位置,game/seven/terminal/ValveReader.tscn,7e120c5f6027ea62890e41697177afb12e5f7ea24f8f674c2cf8b7840bde5a66,F03 │ F04H │ F04L │ F06L │ F06H
+dialref,prior_local_reference,原模型旧渲染 73% 预览，不能当当前进度,export/GRAVEFARE-CG-01-02/models/dial.png,a7782c634190fa35017f5e46c9a92d957ddd2b780257a8ad4843d00869a5c880,F03
+valve,repository,阀体几何,game/v2/foundry/FoundryValve.tscn,e2a5baaa477ac9fbf17fbb05211d9f4f642c5240d2f36efbb3fc13fd71212bd6,F04H │ F04L │ F06L │ F06H
+steam,repository,场景蒸汽遮挡,effects/grey_steam/SteamVeil.tscn,a6985901e3f078117e25ba3029bcef92f682ddce3da8d5ae1f397af2c5b823f5,F04H │ F07
+liftref,prior_local_reference,旧检修台机位，反向路线需另录,export/GRAVEFARE-CG-01-02/ref/lift.jpg,18ef5bc44923d2de55fa7060b51e261718faf97a7e3250f067f6734db728afbc,F04L
+guard,repository,实机重敌,game/induction/creatures/FieldElite.tscn,ffba62d8aeef67f41a5c218ecd2ff43fb60b94182d7f764beb0f4463933157b2,F05L │ F05H │ Y04 │ E04 │ E05
+guardref,prior_local_reference,旧精英取景，不能反转冒充另一入口,export/GRAVEFARE-CG-01-02/ref/guard.jpg,8ff106494dd2d2ee0e6e0fd2854169d880f2b5b6b51d6b7a732342686a9ac434,F05L │ F05H
+shots,repository,原枪响层举例，按当前装备核对实录,audio/field_takes/rifle0.wav,805f4d44c469821bbc3247c98d8530b9cebfe2b0d3ba0ac7ee3bfef641edc38f,F05L │ F05H
+release,this_iteration,本轮新增止挡声与微震编排，非原提交,game/greyline/foundry/pressure_cue/Release.tscn,2d21695e046fddd4ba57ac24f93edeefe1b85cf87aff7c0a3e33a3c9a1bced68,F06L │ F06H
+releasefx,this_iteration,本轮新增实时冲击，非离线素材,effects/foundry_surge/FoundrySurge.tscn,aa7a1da083d1016acf1e8f881991cdff986753a601dcb8a41b4d64fcdcca5b16,F06L │ F06H
+releaseaudio,this_iteration,本轮新增接触、镜头、声音同步,game/greyline/foundry/pressure_cue/release.gd,e6777eac50e550618b313d582186b12f7ff27b2ac6ee9edbeb3e3579331f25b4,F06L │ F06H
+openref,prior_local_reference,旧开门取景，准入通过后才可用,export/GRAVEFARE-CG-01-02/ref/open.jpg,029dafc31625892b698221b122f45bd3a00d6caa8cd9092e86ad27f12d7711af,F07
+coolingref,prior_local_reference,旧冷却取景，不得放到付费前,export/GRAVEFARE-CG-01-02/ref/cooling.jpg,bd23dd8d2ecfb1b5ee6c276caf003d7d1e57c6e13178cb5169460001533f2bec,F07
+coach,repository,车窗与座椅资产，独立补拍自行摆位,game/greyline/coach/LastSeat.tscn,10a7b0f5e3f3774ccd094ba6b1c813eacc9ea930637dc68463752afed8250f90,F08 │ F09 │ F10 │ F11 │ E12 │ E13 │ R01 │ R02 │ R03 │ R04 │ R05 │ R06
+exitref,prior_local_reference,旧出口索引，非交票特写,export/GRAVEFARE-CG-01-02/ref/exit.jpg,48b9396e1f033d627686a635964a34b97ac43c353634d73e1e1c366a3d711203,F08
+bag,repository,旧书包网格,game/greyline/coach/Satchel.res,96eecb5b8719e420f69ae120c41fbd1f0f2d3d102461ab66c860be40d7a340d5,F09
+strap,repository,书包肩带,game/greyline/coach/Strap.res,252ff0b571ce7cef6e613fc453abebb6e63f25d7601e46e9dca2b316ae8df817,F09
+bench,repository,座椅网格,game/greyline/coach/Bench.res,5ed4c949692d98b17b468b8e6a490be31e81f410ef5e95d1db94924402b8b97f,F09 │ R01 │ R05
+childref,prior_local_reference,旧艾莉通话索引，不证明已有挪包镜头,export/GRAVEFARE-CG-01-02/ref/child.jpg,4de2257e59ca0d863ca1b3026a232bd5cc7a8010e4398ef448ab753a16fcbc30,F09
+yard,repository,南货场主场景,game/greyline/yard/FieldRailyard.tscn,c0ff4d4529b307b8eb1bbe4e4d52c6f8f43de13b20f2a2716e430dcb0ad03bb1,Y01 │ Y02 │ Y03W │ Y03E │ Y04 │ Y05 │ Y06 │ Y07
+points,repository,道岔标柱,assets/client/greyline/fittings/PointsPost.tres,6f0f28a8099db624f85d67be13a1ec9ea345664ff70615868e86854e608256b6,Y01 │ Y03W │ Y03E │ Y06 │ Y07
+cart,repository,小邮车撞板与车头,assets/client/greyline/fittings/CartApron.tres,143c2962b8d5881888d4a74e692c93d569defdd4cd94a39ce4079bc02bb84010,Y01 │ Y02 │ Y04 │ Y05 │ Y06
+cartref,prior_local_reference,12 月 22 日邮车实机截帧,export/GRAVEFARE-20261222/Stills/06-Mail-Cart.jpg,524732dcb5ffd76d5e41b506b95fae56def576d84b95d4d56fcd139159a663b8,Y01 │ Y02 │ Y03W │ Y03E │ Y04 │ Y05 │ Y06 │ Y07
+cartgear,repository,车轮运行效果,effects/grey_contact/RunningGear.tscn,5358e962c959e8d7b322890015ed1170424d843fbc0d59a97b9fa0ddffde5b88,Y02 │ Y04 │ Y05
+throw,repository,扳道握柄,assets/client/greyline/fittings/ThrowGrip.tres,f798f455d3922a08ccb10fb78d109bdb18cebbf757b4ddb9213ffac375fd5698,Y03W │ Y03E │ Y07
+wreck,repository,货场破败结构,assets/client/greyline/breakage/Dispatch.tscn,8af0eee4a478fe36fd99b75c71ee922ab1f75ce55e9aebb945ec62a682d88e4f,Y05
+yardlight,repository,货棚照明,game/greyline/yard/ShedLamps.tscn,d5a5050f8b1ff80fa3de6ad68f2ecb933835fd48d11acef8a6e70783f633f6ff,Y06
+archive,repository,地下调度中心,game/greyline/archive/FieldReliquary.tscn,f2836356fd6577529a88c53ad0c8007a29b10edb1927cb54d548d6cc0fbaae78,D01 │ D02 │ D03 │ D04 │ D05 │ D06 │ D07 │ D08 │ D09 │ D10
+vault,repository,存筒室结构,game/greyline/archive/ArchiveVault.tscn,de3a8090f448fc318295fd75fa765d3eaa9b91261a42c7bda345940cd030a244,D01 │ D03
+dispatchref,prior_local_reference,12 月 22 日调度中心实机截帧,export/GRAVEFARE-20261222/Stills/07-Dispatch.jpg,bdaacbc92e35324e7ccfe65b9eed6c0c79d726b678bcdcbd527459af749f91f4,D01 │ D02 │ D03 │ D04 │ D05 │ D06 │ D07 │ D08 │ D09 │ D10
+spindle,repository,黄铜通行筒，非 48 号乘车票,game/greyline/archive/VoiceCylinder.tscn,beb03e1579a5578159ca376ce38c4d9bac0526e619e3d67bf1d59a2c9cad15e4,D02 │ D03 │ D04 │ D05 │ E03
+reader,repository,筒架与读取部件,game/greyline/archive/ArchiveReader.tscn,4a6cc097f2f6b9febef6d21e6125b7361457c7e6284e83b4e8228b86d4928361,D02 │ D04 │ D05 │ D06
+archiveiron,repository,调度中心机械细节,assets/client/greyline/fittings/RegistryIron.tscn,421490b2485f42f16c0ab27fac19a8bcfe8d0978e03c51c1a9c5ea63c7900035,D02
+grate,repository,货梯与层门对接参考，铁栅本体见主场景,game/greyline/archive/LandingGate.tscn,796be26300b0f5a57237ad9a01a8834d9de09fdbdf9a58c4d94a1c4658c6b4ad,D03 │ D07 │ D10
+drive,repository,传动结构，扳手须与成景另行核对,game/greyline/archive/ArchiveDrive.tscn,e85221948ebbade6287bf902fc4957461312fe8e1783f47d545e61c90afcde55,D04 │ D08 │ D10
+journal,repository,取筒后才有 quest.dispatch,game/seven/quest/quest_log.gd,d5feb7d729cc491b44a51fcf4701d685a9c71c3017f32b6885d865ed325c999e,D06
+lift,repository,货梯轿厢,game/greyline/archive/ArchiveCage.tscn,c1a5d9ae510bcdc510a42c3651d36524d7a1f7bdd28261f44d67a6ee9b5419b9,D07 │ D08 │ D09
+dawn,repository,东门桥及实际桥速、登车时间,game/greyline/dawn/FieldDawn.tscn,4c018e7f7fa041ac305a69e6def0791f5462c9fb4760aff8ce86f026ed5adadb,E01 │ E02 │ E03 │ E04 │ E05 │ E06 │ E07 │ E08 │ E09 │ E10 │ E11 │ E12 │ E13
+rail,repository,车尾扶栏,game/greyline/dawn/SeatRail.tscn,2d7e67300da0a0a1da33a628fedf716062e348334037141a5d79ca47c91b8f9c,E01 │ E05 │ E06 │ E07 │ E08 │ E10 │ E11 │ E12 │ E13 │ R06
+tower,repository,灯塔接收台所在建筑,game/greyline/dawn/SignalHouse.tscn,e29657828fae5606b7276b06be68bcecef1ca09ef013861090c86aedb81467c9,E01 │ E02 │ E03
+dawnref,prior_local_reference,12 月 22 日东门桥实机截帧,export/GRAVEFARE-20261222/Stills/09-Eastgate.jpg,bfe9678eb2da8703a260094f0ef4ffc8f32080f9727629f7a69909041da82da8,E01 │ E02 │ E03 │ E04 │ E05 │ E06 │ E07 │ E08 │ E09 │ E10 │ E11 │ E12 │ E13
+brake,repository,西廊配重触发与登车条件,game/greyline/dawn/field_dawn.gd,e033fc135bfb1093d34fa0bf18136e563ed87813aacc72821beb8b82b31bbd1e,E01 │ E02 │ E03 │ E04 │ E05 │ E06 │ E07 │ E08 │ E09 │ E10 │ E11 │ E12 │ E13
+pursuitref,prior_local_reference,12 月 22 日追击实机截帧,export/GRAVEFARE-20261222/Stills/10-Pursuit.jpg,34af11de532b0858692eb9569d08c79506025312ca9d900fd30853f3c7d04f79,E03 │ E04
+clock,repository,末班车时钟,game/greyline/dawn/DepartureClock.tscn,ee8fc2a583818443c74ad9569e36182e9c154d99a02a6a5967cf38d41ec7ec05,E06 │ E07
+lever,repository,拉杆交互主体,game/d54/common/LeverSwitch.tscn,078f941ecb3ee0cef3c89eea485a3680e18cad5a624db5128ecd7ba43e1ee67e,E06 │ E07
+road,repository,桥面通行路线,game/greyline/dawn/DepartureRoad.tscn,dea129f9fa28e98e0022f24a9accb24db69a69828440cb62a98b312c1aa1fd7b,E08 │ E09
+crossingref,prior_local_reference,12 月 22 日过桥实机截帧,export/GRAVEFARE-20261222/Stills/11-Crossing.jpg,0e602e4f17920827135f0d159ed093beb30ddc65c294d4074986f2b051274a1f,E08 │ E09 │ E13
+deck,repository,车尾甲板,game/greyline/dawn/Afterdeck.tscn,0bc16a79adac16da45d59106cf4e75f43f60150f16a94f6ba580650e3816f55e,E09 │ E10
+bruiser,repository,追击队形中的膨胀体,game/induction/creatures/FieldBloater.tscn,a65cef7ea23c44522c36e077c82ba0cd10dee6846392d2840bc99790566e2954,E09
+act,repository,终章角色姿势与点头曲线,game/induction/acting.gd,17b1154e76cb03c93c6514e91944b036e22cd1d3163f7123db6f532d6dc96b04,R01 │ R02 │ R03 │ R04 │ R05 │ R06
+hero,repository,终章坐姿、手指与转头驱动,game/greyline/coach/seat_actor.gd,f7cb221707ddf1bd6d05233138b68abc1415b5c23a5f1164d2b9212eececdc6e,R01 │ R02 │ R03 │ R04 │ R05 │ R06
+rollref,prior_local_reference,12 月 22 日窗边实录造型参考，含剧透,export/GRAVEFARE-20261222/Stills/12-Roll-Call.jpg,2236c6b6216f7fd6d85a2a4e861f84a9244d3d9aba1924ffe6d41d0adff9cad3,R01 │ R02 │ R03 │ R04 │ R05 │ R06
+fare,repository,终章扁平 48 号车票，不能替代平台权益,game/greyline/coach/Ticket.res,68dd798e67654c02384becee650269f26d1fd66c059419f26b4b267fc13d8177,R04
+sunrise,repository,窗光与连续摄影轨迹,game/greyline/coach/last_seat.gd,de1970effeb779b91140f0718f5d66f0e22a96ceba3b33ffbaed8fc54480fcd4,R05 │ R06
+marine,repository,Ward、Finn 共用的骨骼母体，区分实例与肩带,assets/models/V2-MARINE/V2-MARINE.tscn,a306060ea4df3c541ee8dfa9fce0aadb26f9de8a6bebed4a712ef6c79eb80077,P01 │ P02 │ P03 │ P04 │ P05 │ P06 │ P07 │ P08 │ P09 │ P10 │ P11 │ P12 │ P13 │ P14 │ P15 │ P16 │ P17 │ B01 │ B02 │ B03 │ B04 │ B05 │ B06 │ B07 │ B08 │ B09 │ B10 │ F01 │ F02 │ F03 │ F04H │ F04L │ F05L │ F05H │ F07 │ F08 │ F09 │ F10 │ F11 │ Y01 │ Y02 │ Y03W │ Y03E │ Y04 │ Y05 │ Y06 │ Y07 │ D01 │ D02 │ D03 │ D04 │ D05 │ D06 │ D07 │ D08 │ D09 │ D10 │ E01 │ E02 │ E03 │ E04 │ E05 │ E06 │ E07 │ E08 │ E09 │ E10 │ E11 │ E12 │ E13 │ R01 │ R02 │ R03 │ R04 │ R05 │ R06
+marineglb,repository,三维软件导入骨骼候选，校比例后换原材质,assets/models/V2-MARINE/V2-MARINE.glb,104fa2788ab3e7013d9e60e8108f5ee5e916b2e2ce52dc3aeecbc6ae8890e473,
+headmesh,repository,实际头盔网格,assets/models/Spanwatch/Head.res,667ca8bc3e547a1b770c6c0ecfa56c28095c2fa29ff42b65d08bb5f6cc3ce0be,
+herohead,prior_local_reference,独立渲染的头盔色形参考，离线包可缺,export/GRAVEFARE-CG-01-02/models/helmet.png,e5d18e4483603e0e195fe5ef976d90ac5a06c98c7b24eb4d9ddac7ab544c81fc,P01 │ P02 │ P03 │ P04 │ P05 │ P06 │ P07 │ P08 │ P09 │ P10 │ P11 │ P12 │ P13 │ P14 │ P15 │ P16 │ P17 │ B01 │ B02 │ B03 │ B04 │ B05 │ B06 │ B07 │ B08 │ B09 │ B10 │ F01 │ F02 │ F03 │ F04H │ F04L │ F05L │ F05H │ F07 │ F08 │ F09 │ F10 │ F11 │ Y01 │ Y02 │ Y03W │ Y03E │ Y04 │ Y05 │ Y06 │ Y07 │ D01 │ D02 │ D03 │ D04 │ D05 │ D06 │ D07 │ D08 │ D09 │ D10 │ E01 │ E02 │ E03 │ E04 │ E05 │ E06 │ E07 │ E08 │ E09 │ E10 │ E11 │ E12 │ E13 │ R01 │ R02 │ R03 │ R04 │ R05 │ R06
+profile,prior_local_reference,头盔侧面旧渲染，离线包可缺,export/GRAVEFARE-CG-01-02/models/profile.png,c030ef16e607adca948c6ccd94ec1e75886ca7bc0f92980a57c7f632d9a7c830,P01 │ P02 │ P03 │ P04 │ P05 │ P06 │ P07 │ P08 │ P09 │ P10 │ P11 │ P12 │ P13 │ P14 │ P15 │ P16 │ P17 │ R01 │ R02 │ R03 │ R04 │ R05 │ R06
+oldvalve,prior_local_reference,阀体独立旧渲染，材质简化，拓扑以工程为准,export/GRAVEFARE-CG-01-02/models/valve.png,4392f205f84e1955f89213605a4fa3f05e109e554fdae396fef45799bb38883d,F04H │ F04L │ F06L │ F06H
+oldwheel,prior_local_reference,轮盘独立旧渲染，材质简化,export/GRAVEFARE-CG-01-02/models/wheel.png,4b4304487a67c274380e40791803a30d485336a2b641c8c36fe1e72e217fe442,F04H │ F04L │ F06L │ F06H
+bellref,prior_local_reference,钟体独立旧渲染,export/GRAVEFARE-CG-01-02/models/casting.png,87d41a251a17587f0cec28d26fc3029d0a30f950a60515e24b4afb801ff15275,B03 │ B04
+oldshore,prior_local_reference,旧实录水面位置，序章时标以当前脚本为准,export/GRAVEFARE-20261222/Stills/02-South-Bank.jpg,61da85c225ede6928eae68c14756a66161518402e00251c609f091718799873f,P01 │ P02 │ P03 │ P04 │ P05 │ P06 │ P07 │ P08 │ P09 │ P10 │ P11 │ P12 │ P13 │ P14 │ P15 │ P16 │ P17
+belfryref,prior_local_reference,旧实录低岸站，武器与 UI 以当前游戏为准,export/GRAVEFARE-20261222/Stills/03-Belfry.jpg,90f882b625f3e8927cf379f12442277ff3947f82d52de2068979bf36a9462f8d,B01 │ B02 │ B03 │ B04 │ B05 │ B06 │ B07 │ B08 │ B09 │ B10
+nearfoundry,prior_local_reference,旧实录炉体纵深，付费效果以本地新版本为准,export/GRAVEFARE-20261222/Stills/04-Foundry.jpg,7451840c668dfe1f3c1e9a57f6262f54ba74e8d81fd0b51f9da0c7b5c4ad4113,F01 │ F02 │ F03 │ F04H │ F04L │ F05L │ F05H │ F06L │ F06H │ F07 │ F08 │ F09 │ F10 │ F11
+guide,repository,故事原始依据，环境拟案请二次确认,docs/handoff/七号归队-故事与环境叙事.md,090b6f524a579f3e6269372ddd4ecfbefa7b7ab562b7251cf1540418c432ae0a,
+wiring,repository,序章、终章与控制权切换,game/induction/orders.gd,8a20e7e16305eea04ba05bba48d91ed0f84345181533c60e7bee9ff541d53656,P01 │ P02 │ P03 │ P04 │ P05 │ P06 │ P07 │ P08 │ P09 │ P10 │ P11 │ P12 │ P13 │ P14 │ P15 │ P16 │ P17 │ R01 │ R02 │ R03 │ R04 │ R05 │ R06
+radio,repository,非镜头接管通讯与条件触发,game/induction/field_transmission.gd,c37a1738eb77d164c3f35620985f03228447546056704233faf71932579712f2,B01 │ B02 │ B03 │ B04 │ B05 │ B06 │ B07 │ B08 │ B09 │ B10 │ F01 │ F02 │ F03 │ F04H │ F04L │ F05L │ F05H │ F06L │ F06H │ F07 │ F08 │ F09 │ F10 │ F11 │ Y01 │ Y02 │ Y03W │ Y03E │ Y04 │ Y05 │ Y06 │ Y07 │ D01 │ D02 │ D03 │ D04 │ D05 │ D06 │ D07 │ D08 │ D09 │ D10 │ E01 │ E02 │ E03 │ E04 │ E05 │ E06 │ E07 │ E08 │ E09 │ E10 │ E11 │ E12 │ E13
+intro,repository,序章及首两章事件,game/induction/last_train_story.gd,d6d69146b84670d907f71e1e83031b182ec744e95b262ee143d6ba13363e1832,
+mail,repository,后三章与终章事件,game/greyline/through/mail_run.gd,dc69814ef69c45c1f5613d0bda97370f2887229a1eee45db565ec5db8885fe0c,
+pressurecode,this_iteration,本轮新增实机时间轴,effects/foundry_surge/surge.gd,6ae41b5e31f09f7a9574735e57fd13862ac292ce2e508f4b08d6f5f9944cf23d,F06L │ F06H
+missionB,repository,第一章任务时机,game/induction/field_mission.gd,f088c1fdacdba99e5341263643b85cc7679218fedd68fa636c56ac0647767d1e,B01 │ B02 │ B03 │ B04 │ B05 │ B06 │ B07 │ B08 │ B09 │ B10
+missionF,this_iteration,第二章门槛判断，只在实机核验,game/greyline/foundry/field_foundry.gd,424254d93831d14801c5ec21ee16ca0539609050f9a9d0952633cc6d0346be8a,F01 │ F02 │ F03 │ F04H │ F04L │ F05L │ F05H │ F06L │ F06H │ F07 │ F08 │ F09 │ F10 │ F11
+missionY,repository,货场道岔先后,game/greyline/yard/yard_mission.gd,0ae2569c71c9f108496f03ac484c65a5a3156cb71d0db8c9f63a68bc88f4bc65,Y01 │ Y02 │ Y03W │ Y03E │ Y04 │ Y05 │ Y06 │ Y07
+missionD,repository,调度站升降,game/greyline/archive/field_reliquary.gd,95ab53dd8b15c32b08a3298ea72a15345fb7030156efaa988962824ccd09ab5e,D01 │ D02 │ D03 │ D04 │ D05 │ D06 │ D07 │ D08 │ D09 │ D10
+score,repository,实际配乐选择器，声音须由后期核对,audio/field_score/FieldScore.tscn,a2c894c4fa5c3c8065cdbd159fa1c2350b4aba7f2ebe12fd07188d74a4ae31ff,
+herorig,repository,手势骨链与乘车票的关联,game/seven/harness/HandAct.tscn,995897a61e1c7b09176c85e3800471a9666afc29361b301f4bdd1d20510782c5,R01 │ R02 │ R03 │ R04 │ R05 │ R06
+fullrig,repository,近景英雄角色的盔、胸、肩与手部挂接参考,game/induction/FieldCloseup.tscn,4c01f590cf94e381b85b51163d97662eca91966ab667e194d3121875cd74ea96,R01 │ R02 │ R03 │ R04 │ R05 │ R06
+oldread,prior_local_reference,旧 36 秒静帧剪辑来历，历史取景索引,export/GRAVEFARE-CG-01-02/sources.txt,7e3da3059da3a6703858b141a04b047b5cb3158bc33fb178f14fa1d70f9fb317,

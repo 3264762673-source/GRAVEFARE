@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/foundry_surge/surge.gd" id="1_pulse"]
+[ext_resource type="Texture2D" path="res://effects/grey_steam/Swirl.res" id="2_noise"]
+[ext_resource type="Shader" path="res://effects/foundry_surge/bleed.gdshader" id="3_vent"]
+[ext_resource type="Shader" path="res://effects/foundry_surge/wake.gdshader" id="4_mist"]
+[ext_resource type="Shader" path="res://effects/foundry_surge/scale.gdshader" id="5_scale"]
+
+[sub_resource type="QuadMesh" id="Ribbon"]
+subdivide_width = 15
+
+[sub_resource type="QuadMesh" id="Particle"]
+
+[sub_resource type="MultiMesh" id="Jets"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("Ribbon")
+
+[sub_resource type="MultiMesh" id="Mist"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("Particle")
+
+[sub_resource type="MultiMesh" id="Chips"]
+resource_local_to_scene = true
+transform_format = 1
+mesh = SubResource("Particle")
+
+[sub_resource type="ShaderMaterial" id="Steam"]
+resource_local_to_scene = true
+shader = ExtResource("3_vent")
+shader_parameter/swirl = ExtResource("2_noise")
+
+[sub_resource type="ShaderMaterial" id="Condensate"]
+resource_local_to_scene = true
+render_priority = 1
+shader = ExtResource("4_mist")
+shader_parameter/swirl = ExtResource("2_noise")
+
+[sub_resource type="ShaderMaterial" id="Iron"]
+resource_local_to_scene = true
+render_priority = 2
+shader = ExtResource("5_scale")
+
+[node name="FoundrySurge" type="Node3D"]
+process_mode = 3
+process_priority = -1
+visible = false
+script = ExtResource("1_pulse")
+
+[node name="Bleed" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("Steam")
+cast_shadow = 0
+gi_mode = 0
+custom_aabb = AABB(-4, -1, -2, 8, 6, 5)
+multimesh = SubResource("Jets")
+
+[node name="Wake" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("Condensate")
+cast_shadow = 0
+gi_mode = 0
+custom_aabb = AABB(-8, -4, -8, 16, 12, 16)
+multimesh = SubResource("Mist")
+
+[node name="Scale" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("Iron")
+cast_shadow = 0
+gi_mode = 0
+custom_aabb = AABB(-8, -4, -8, 16, 12, 16)
+multimesh = SubResource("Chips")
+
+[node name="Bounce" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.38, 0.87)
+light_color = Color(1, 0.51, 0.18, 1)
+light_energy = 0.0
+light_specular = 0.82
+omni_range = 3.9
+omni_attenuation = 1.22
+distance_fade_enabled = true
+distance_fade_begin = 5.5
+distance_fade_length = 2.0

@@ -1,0 +1,100 @@
+{
+  "schema": "gravefare-cg-qc/1",
+  "profile": "master",
+  "kind": "film",
+  "target": {
+    "min_size": [
+      2560,
+      1440
+    ],
+    "fps": 30,
+    "frames": 147
+  },
+  "tools": {
+    "ffmpeg": "ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "failures": [],
+  "review": [],
+  "subtitles": [
+    {
+      "file": "P15.en.srt",
+      "bytes": 75,
+      "sha256": "259b5f3252d2cf285c3af80310382203483e3ee5d1f560cedbc1be0aee99f2e2",
+      "cues": 1,
+      "end_ms": 2533
+    }
+  ],
+  "unchecked": [],
+  "art_approval": "human_review_required",
+  "source": {
+    "file": "P15_v001_mix.mov",
+    "bytes": 29743408,
+    "sha256": "d63c90fcbdd963441eb1d3510d7c191c9c75487e791658b7ceb801e612a4221b"
+  },
+  "format": {
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration": "4.900000",
+    "size": "29743408",
+    "bit_rate": "48560666"
+  },
+  "video": {
+    "index": 0,
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 2560,
+    "height": 1440,
+    "sample_aspect_ratio": "1:1",
+    "display_aspect_ratio": "16:9",
+    "pix_fmt": "yuv444p10le",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "field_order": "progressive",
+    "r_frame_rate": "30/1",
+    "avg_frame_rate": "30/1",
+    "start_time": "0.000000",
+    "duration": "4.900000",
+    "bit_rate": "46249728",
+    "nb_frames": "147",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "audio": {
+    "index": 1,
+    "codec_name": "pcm_s24le",
+    "codec_type": "audio",
+    "sample_rate": "48000",
+    "channels": 2,
+    "channel_layout": "stereo",
+    "r_frame_rate": "0/0",
+    "avg_frame_rate": "0/0",
+    "start_time": "0.000000",
+    "duration": "4.900000",
+    "bit_rate": "2304000",
+    "nb_frames": "235200",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "timeline": {
+    "frames": 147,
+    "seconds": 4.9,
+    "start_s": 0.0,
+    "max_grid_error_ms": 0.0
+  },
+  "sync": {
+    "start_delta_ms": 0.0,
+    "end_delta_ms": -0.0,
+    "decoded_audio_seconds": 4.9
+  },
+  "mix": {
+    "integrated_lufs": -16.03,
+    "true_peak_dbtp": -2.29,
+    "range_lu": 6.0
+  },
+  "status": "TECHNICAL_PASS",
+  "exit_code": 0
+}

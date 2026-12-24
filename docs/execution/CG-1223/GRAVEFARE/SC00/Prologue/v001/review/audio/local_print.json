@@ -1,0 +1,146 @@
+{
+  "scope": "Prologue v001 offline reference. Timeline budget only. No video or runtime.",
+  "assets": {
+    "CG-TRACKS-Prologue": {
+      "status": "delivered",
+      "final_path": "docs/execution/CG-1223/GRAVEFARE/SC00/Prologue/v001/master/stems/mix.wav",
+      "sha256": "e9db9b384231dd28199323879d802b896e19cdb7e8343b0a328bf808c9570539",
+      "recipe": "source/audio/mix.json",
+      "objective_check": {
+        "ok": true,
+        "profile": "timed film edit with source and SRT checks",
+        "audio_cli_status": 0,
+        "audio_cli_mono_check": {
+          "duration_s": 63.8,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak_dbfs": -2.37,
+          "rms_dbfs": -20.48,
+          "crest_db": 18.12,
+          "clipped_samples": 0,
+          "dc_offset": -2e-05,
+          "head_silence_s": 0.0,
+          "tail_silence_s": 0.018,
+          "zero_crossings_per_s": 2032,
+          "loop_seam_jump": 0.0,
+          "loop_seam_ratio": 0.0,
+          "warnings": [],
+          "ok": true
+        },
+        "manual_qc_sha256": "1376c0b5a5fbca0933e25832a8949af95babee28bdd66eba29b5e02457cd74e2",
+        "audio_srt": {
+          "master/stems/mix.wav": {
+            "failures": [],
+            "review": [],
+            "subtitles": [
+              {
+                "file": "Prologue.en.srt",
+                "bytes": 922,
+                "sha256": "9fca0cd50f6d4dc3e90b4a097ea8e6450018509d523476873bde19646d6b0423",
+                "cues": 14,
+                "end_ms": 63667
+              }
+            ],
+            "audio": {
+              "index": 0,
+              "codec_name": "pcm_s24le",
+              "codec_type": "audio",
+              "sample_rate": "48000",
+              "channels": 2,
+              "bits_per_sample": 24,
+              "time_base": "1/48000",
+              "duration_ts": 3062400
+            },
+            "timeline": {
+              "start_s": 0,
+              "reference_frames": 1914,
+              "fps": 30
+            },
+            "sync": {
+              "start_delta_ms": 0.0,
+              "end_delta_ms": 0.0,
+              "decoded_audio_seconds": 63.8
+            },
+            "mix": {
+              "integrated_lufs": -16.01,
+              "true_peak_dbtp": -2.28,
+              "range_lu": 13.2
+            }
+          },
+          "review/audio/mix_bypass.wav": {
+            "failures": [],
+            "review": [],
+            "subtitles": [
+              {
+                "file": "Prologue.en.srt",
+                "bytes": 922,
+                "sha256": "9fca0cd50f6d4dc3e90b4a097ea8e6450018509d523476873bde19646d6b0423",
+                "cues": 14,
+                "end_ms": 63667
+              }
+            ],
+            "audio": {
+              "index": 0,
+              "codec_name": "pcm_s24le",
+              "codec_type": "audio",
+              "sample_rate": "48000",
+              "channels": 2,
+              "bits_per_sample": 24,
+              "time_base": "1/48000",
+              "duration_ts": 3062400
+            },
+            "timeline": {
+              "start_s": 0,
+              "reference_frames": 1914,
+              "fps": 30
+            },
+            "sync": {
+              "start_delta_ms": 0.0,
+              "end_delta_ms": 0.0,
+              "decoded_audio_seconds": 63.8
+            },
+            "mix": {
+              "integrated_lufs": -15.97,
+              "true_peak_dbtp": -2.24,
+              "range_lu": 13.2
+            }
+          }
+        }
+      },
+      "output_license": {
+        "status": "unknown"
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run"
+    }
+  },
+  "delivery_sha256": {
+    "master/stems/armor.wav": "b1b7265dbd8b4d3165444ba67069438f39e22356a56bfe58ad4c1e3d1f3f4664",
+    "master/stems/boots.wav": "8c1942b248d80ee4c8f6637595b7bcd47b7fc5d73b98fb48c3cfecc3d1671eb4",
+    "master/stems/breath.wav": "a44ec9c968154207736fb6dc6b5aa9d3d736a34ea3b72569bc933e0ccd9192d6",
+    "master/stems/dialogue_dry.wav": "eafee7bbbee71a474e9721b630daf7dbae8b72dfcb356ae9d4a10f06062b9e06",
+    "master/stems/dialogue_wet.wav": "1d875e036ce3605e65fe1f5afdebf6b1d7f598fc36aac54b6378fbb020326b54",
+    "master/stems/environment.wav": "6f9f7d87f46c3e778043981eb21ca1bcb345c6af208209c6d864be3a67be3138",
+    "master/stems/impacts.wav": "c3c53a7e0ddee627982e644fba9a83562711293e4bc926a54edcec22f671a7e4",
+    "master/stems/knocks.wav": "1db6ae8e5f6d867838664ff233a5d1cb601c0d7423c68880fe0ab6f0fe01ba0f",
+    "master/stems/mechanics.wav": "37761dd80bc538b78a0c87f71065b0881866a5bd1cc117f31766ddf474d7fcbb",
+    "master/stems/mix.wav": "e9db9b384231dd28199323879d802b896e19cdb7e8343b0a328bf808c9570539",
+    "master/stems/music.wav": "32ec7e0775aa2836bcae0ab22ad87e003cdbfd7207c732fd578aabbf18906495",
+    "master/stems/pack.wav": "dc00740e7f1faa0b27c64b59c6ff701f9ebadbc74ab42b8402be60be1e6b3bab",
+    "master/stems/radio.wav": "701b6977c804a33a4da2b1f3ce12de95a0c7ff8713cd757d407ae9a1c97f3fc9",
+    "master/stems/squad.wav": "c30a431d7c4ba8852a78d99b07a53356de2469417cc9437a26d3bad9e9871eeb",
+    "master/stems/weapons.wav": "af069f2346a91a0de1631ae481dd0c50fcabe19d5e37382571319003c5d0a2bd",
+    "master/subtitles/Prologue.en.srt": "9fca0cd50f6d4dc3e90b4a097ea8e6450018509d523476873bde19646d6b0423",
+    "review/audio/bed_activity.csv": "4fb6611ed1c3140ce23a778844fdd8bb3778f89b1124b1cae6cb2c5bedb49e1a",
+    "review/audio/caption_timing.csv": "10f3548abacfcad85e031afcb79cb522fc8033c16873bf37a65385d99b025ab2",
+    "review/audio/line_timing.csv": "ef9e77763ef2103148c0afde2838df1d24998e90022db4a816e53bd064ed5a90",
+    "review/audio/mix_bypass.wav": "4b61bfcbabaff24abfaf26bd6a0ce65b3625b9a1f83b987602e55fb18dc5bc53",
+    "review/audio/signals.json": "1a92f9feb2485639619bc54e503045e680c4690314fb7823dceeb4509f70e9f0",
+    "review/audio/waveform.png": "2d5e571364b60f5ebd01c8535afde82f8813c8399d9377bb955481cbc0ef1712",
+    "source/audio/archive.json": "7a31aa36a4de9b7f27f4b05896a6317fe459e2bd75a26d816b0fe9d4ede5c8fd",
+    "source/audio/dialogue_as_supplied_48k.wav": "f37f4bd405cc1e96a3ba5062e29c7e4345370784bc1db181cd7d8280f7e67dd3",
+    "source/audio/events.csv": "eda710a12e8909727fd0d58da2f84d57d2bf0148e7933aaf2c1daec8f24650fa",
+    "source/audio/inputs.json": "dab13b4414cfebb1efc03f6312ba73f175bcdbe590814b55588d91ccf895043f",
+    "source/audio/mix.json": "20251c6ffc1172a5b651cb51b360e20cbe2dbce58fe02f072c87ef703418b017"
+  }
+}

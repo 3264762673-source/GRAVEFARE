@@ -1,0 +1,95 @@
+{
+  "schema": "gravefare-cg-qc/1",
+  "profile": "review",
+  "kind": "shot",
+  "target": {
+    "min_size": [
+      1920,
+      1080
+    ],
+    "fps": 30,
+    "frames": 347
+  },
+  "tools": {
+    "ffmpeg": "ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "failures": [],
+  "review": [],
+  "subtitles": [
+    {
+      "file": "MercerEntry.en.srt",
+      "bytes": 249,
+      "sha256": "f2441511cb5bc1d9e436ba7ea803a58de18fb56b02024a81ffd20aff018f2e93",
+      "cues": 3,
+      "end_ms": 11200
+    }
+  ],
+  "unchecked": [],
+  "art_approval": "human_review_required",
+  "source": {
+    "file": "MercerEntry_v001_screen.mp4",
+    "bytes": 4661196,
+    "sha256": "55200783aed10edf78bef218c672e63b5dc32404e99f2c89a545f2f428e63519"
+  },
+  "format": {
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration": "11.566667",
+    "size": "4661196",
+    "bit_rate": "3223881"
+  },
+  "video": {
+    "index": 0,
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 1920,
+    "height": 1080,
+    "sample_aspect_ratio": "1:1",
+    "display_aspect_ratio": "16:9",
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "field_order": "progressive",
+    "r_frame_rate": "30/1",
+    "avg_frame_rate": "30/1",
+    "start_time": "0.000000",
+    "duration": "11.566667",
+    "bit_rate": "2958069",
+    "nb_frames": "347",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "audio": {
+    "index": 1,
+    "codec_name": "aac",
+    "codec_type": "audio",
+    "sample_rate": "48000",
+    "channels": 2,
+    "channel_layout": "stereo",
+    "r_frame_rate": "0/0",
+    "avg_frame_rate": "0/0",
+    "start_time": "0.000000",
+    "duration": "11.566000",
+    "bit_rate": "255884",
+    "nb_frames": "544",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "timeline": {
+    "frames": 347,
+    "seconds": 11.566667,
+    "start_s": 0.0,
+    "max_grid_error_ms": 0.0
+  },
+  "sync": {
+    "start_delta_ms": 0.0,
+    "end_delta_ms": 17.334,
+    "decoded_audio_seconds": 11.584
+  },
+  "status": "TECHNICAL_PASS",
+  "exit_code": 0
+}

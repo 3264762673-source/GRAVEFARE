@@ -1,0 +1,112 @@
+{
+  "baseline": "6849d8f7e964f788ff432ab87289fbc7f4980e67",
+  "clock": "Milliseconds precede frames. Time and frame ranges include the start, exclude the end. A marker at the end belongs to the next boundary. Do not concatenate alternative, live, optional or reference shots.",
+  "fps": 30,
+  "shot": {
+    "id": "P15",
+    "section": "P",
+    "section_zh": "序章 · 南岸防线",
+    "section_en": "South Bank",
+    "title": "两次敲击",
+    "sequence": "0",
+    "type": "continuous_film",
+    "layer": "连续演出分拍",
+    "clock": "fixed_film",
+    "clock_label": "连续演出",
+    "access": "free",
+    "trigger": "艾莉要求敲两下",
+    "condition": "连续轨道分拍，沿原时间轴采样。跳过时终止表演并归还控制。",
+    "in_ms": 51100,
+    "out_ms": 56000,
+    "duration_ms": 4900,
+    "frame_in": 1533,
+    "frame_out_exclusive": 1680,
+    "frame_count": 147,
+    "markers": [
+      {
+        "event_ms": 53680,
+        "local_ms": 2580,
+        "event_frame": 1610,
+        "label": "第一敲"
+      },
+      {
+        "event_ms": 54690,
+        "local_ms": 3590,
+        "event_frame": 1641,
+        "label": "第二敲"
+      },
+      {
+        "event_ms": 54740,
+        "local_ms": 3640,
+        "event_frame": 1642,
+        "label": "只有面罩回显"
+      }
+    ],
+    "cue_ids": [
+      "knockback"
+    ],
+    "opening_frame": "七号手套悬在金属护板上方",
+    "performance": "先听女孩把问题说完，53.68 秒落指并离板，54.69 秒第二次落指，再用前臂撑住。54.74 秒只出现视觉回显",
+    "closing_frame": "两次受力后手背压稳，身体刚开始升起",
+    "camera": "66° 主观，敲击仅带来很小的俯仰响应，禁止全屏推拉",
+    "lighting": "金属接缝高光随敲击移位，亮度稳定",
+    "effects": "两次接触各自有接触阴影和几滴水，回显由引擎独立绘制",
+    "sound": "knockback 与 reply.wav 互不代替。两击相隔 1.01 秒，不能增加第三击",
+    "acceptance": "数波形和指节接触均为两次，源时刻 53680、54690 ms，54.74 秒静音",
+    "asset_ids": [
+      "shore",
+      "visor",
+      "glove",
+      "taps",
+      "six",
+      "oldshore",
+      "marine",
+      "heada",
+      "herohead",
+      "profile",
+      "wiring"
+    ],
+    "paths": [
+      "game/induction/FrontLine.tscn",
+      "game/induction/visor_telemetry.gd",
+      "game/seven/harness/HandRig.tscn",
+      "audio/field_takes/reply.wav",
+      "game/induction/front_line.gd",
+      "export/GRAVEFARE-20261222/Stills/02-South-Bank.jpg",
+      "assets/models/V2-MARINE/V2-MARINE.tscn",
+      "game/seven/helm/Head.tscn",
+      "export/GRAVEFARE-CG-01-02/models/helmet.png",
+      "export/GRAVEFARE-CG-01-02/models/profile.png",
+      "game/induction/orders.gd"
+    ],
+    "dispatch": "clean_plate_reference",
+    "prompt_zh": "《七号，归队》原创重甲科幻场景，16∶9 横屏。连续镜头的动作参考，按原机位连续采样，禁止在分拍边界硬切。序章 · 南岸防线，147 帧审片窗，事件内第 51.100 至 56.000 秒。七号是南岸重甲守军，锁定 Ward 骨架、武器、盔甲轮廓和本镜左右关系。主观镜仅露实机能看到的部位。起帧，七号手套悬在金属护板上方。先听女孩把问题说完，53.68 秒落指并离板，54.69 秒第二次落指，再用前臂撑住。54.74 秒只出现视觉回显。落帧，两次受力后手背压稳，身体刚开始升起。66° 主观，敲击仅带来很小的俯仰响应，禁止全屏推拉。金属接缝高光随敲击移位，亮度稳定。两次接触各自有接触阴影和几滴水，回显由引擎独立绘制。用真实关节、受力与物体视差，避免拉伸、滑步、镜像和装备变形。画面无字幕、无 UI、无水印，不合成台词。",
+    "prompt_en": "Last Train Out, South Bank. Original industrial science fiction, landscape 16:9. For motion reference within a continuous take, maintain camera and pose continuity across beat boundaries. Reference window 51.100–56.000 s on the local cue clock. Match Seven to the supplied Ward rig, helmet and rifle references. Preserve handedness. In first person show only visible body parts. In a fixed visor view lift one armored knuckle over metal. Wait for the child’s question. Touch and release at local 2.58 seconds, then at 3.59 seconds, exactly two contacts. The forearm takes the weight after the second. Keep water displacement small and synchronized. Use articulated weight, stable contact and real parallax. No mirrored staging, morphing, baked captions, UI, logos, voice or music."
+  },
+  "cue": {
+    "cue_id": "knockback",
+    "kind": "story",
+    "sequence": "0",
+    "speaker": "child",
+    "localization_key": "train.line.knockback",
+    "en": "Still alive? If you can't talk, tap twice.",
+    "zh": "你还活着吗？说不了话就敲两下。",
+    "in_ms": 51100,
+    "out_ms": 56000,
+    "duration_ms": 4900,
+    "game_audio_status": "bound",
+    "bound_path": "audio/rail_english/prologue/knockback.wav",
+    "candidate_for_audition": "",
+    "source_duration_ms": 2373,
+    "wav_sample_rate": 44100,
+    "channels": 1,
+    "bits": 16,
+    "play_in_ms": 51210,
+    "file_seek_ms": 0,
+    "source_path": "game/induction/last_train_story.gd",
+    "sha256": "17e9ed5cc36ffeec693da250cfe544e28e88e873a451fd9adf7f497365eda7f5",
+    "shot_ids": [
+      "P15"
+    ]
+  }
+}

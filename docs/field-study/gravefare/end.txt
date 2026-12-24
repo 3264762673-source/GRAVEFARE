@@ -1,0 +1,31 @@
+@After|The animal at the crossing|过桥时，那头兽在哪里
+The red chain should tell a returning player which fight they have made for themselves. All three versions open the same route. Change the objective and the space available to fight in.|老玩家一看红链的位置，就该知道自己带来了哪场仗。三种结果都能过桥，改变的是打法和可用空间。
+#Reef   /   Water in I and release in III|贝床   /   一关回水，三关放卵
+The chain is curled round the nursery rail across the water. A full clutch goes still beneath the mother. In her absence, scavengers get into the bare winch pit. Two bellows rise in sequence beneath a pair of overhead limejacks. Vent the bladders or burst them to drop both nests. The east control comes free.|红链盘在对岸育苗栏上。整窝卵在母兽身下安静下来。它一走，食腐类进了空荡的绞盘井。两只风囊蠕虫先后浮到两窝灰盏螺下方。可以精准泄气，也能打爆气囊轰掉两个巢。打通东侧控制台。
+#Pen   /   Light in I and release in III|暂养箱   /   一关供灯，三关放卵
+The chain crosses the outer winch and jams it. The Sexton braces over the pen. Shoot the two exposed shackles between sweeping hooks. The pen drops into a sheltered channel and she follows it. Breaking the shell is optional. Place both shackles at shoulder height for phone aiming.|红链横在外卷扬上卡住齿轮。母兽伏在箱顶护卵。趁钩爪扫过的空当打断两枚卸扣。暂养箱落进避浪渠，母兽跟着它离开。无需击穿外壳。两枚卸扣都在肩高，方便手机瞄准。
+#Rack   /   Sling in III on either circuit|卸货架   /   三关选湿网，电路不限
+The Sexton climbs the rack. Read the missing hook, bait a charge through a red support, fire into the open gill seam or cut the exposed sling. A second impact breaks the rack loose even if a player runs dry. When the mother retreats or falls, the lever unlocks. No second health bar.|母兽爬上卸货架。看清断钩那一侧，诱它撞红支柱。趁鳃缝露出开火，或割断露出的吊网。即使没子弹，第二次撞击也会放倒货架。母兽撤走或倒下，拉杆解锁。不给第二条血。
+>Never spend the last shot on a compulsory lock. Release the pen catches by hand at close range. Thrown hooks, acid and the charge each have a distinct silhouette.|绝不能因为最后一发子弹打空就卡死。暂养箱的扣子近身也能手动开。钩扫、吐酸和冲撞各有独立剪影。
+
+@After|The second roll call|第二次点名|dawn
+“Forty-eight on the Grey Line. Six in the high dock. One death witnessed. Forty names still open.”|“灰线到站四十八人。高坞接收六人。确认一人遇难。四十人的名字，先留着。” 
+#The hearing|听证会
+Lan keeps the public line open through the correction. Rill orders the second bell held for the missing. Seven sets his gauntlet on the table and signs the repair statement with his bare hand. A clerk asks how long the forty search allowances should run. Lan answers, “Start with today.”|许岚一直开着公线，直到数字改完。里尔下令，失踪者没查清之前，第二声钟暂缓。七号把手甲搁上桌，赤手签下维修证词。书记员问那四十份搜救津贴要发到什么时候。许岚说，“先把今天的发了。”
+#Three months later|三个月后
+The station now pays boat crews to sound the cellars whenever the tide drops. Six fitters give evidence from quarantine. Families can keep their fare and still file a search claim. The hospital ship makes port. On the crate of spare seals coming off her deck is a stencil of a reef that no longer exists.|每逢退潮，车站就雇小艇沿街探听地下室。六名钳工在隔离坞作证。家属能保住车票，也能登记寻人。医疗船返港了。卸下来的备用密封件木箱上，还喷着一片已经消失的礁。
+#A job in spring|春天的活
+Seven stands on a narrow roof in his shirtsleeves. The sleeves are rolled badly. Kit puts a brush into his hand, thinks better of it and takes it back. The ladder slips an inch. Two metal hands catch it. They belong to the suit, kneeling empty at the eaves, its gauntlets locked round the stiles. Kit laughs for the first time all morning.|七号穿着衬衣站在窄屋顶上，袖子卷得乱七八糟。基特把刷子交给他，想了想，又拿了回去。梯子滑了一寸，被两只铁手托住。那副空甲跪在檐下，两只手甲早早扣死在梯梁上。基特这个早上头一回笑出了声。
+>Under the tiles a small thing knocks twice. Kit shifts her weight and waits. After a moment she goes on painting.|瓦底下有什么小东西敲了两下。基特挪了挪脚，等了一会儿。然后她接着刷漆。
+
+@Build|Playing in the hand|手掌里的战场
+The player should be able to explain a decision by pointing at the place it changed. Every quantity on this sheet is a prototype target.|玩家应当能直接指着场景中发生变化的地方，解释刚才的选择。本页数值均为原型目标。
+#The mobile rhythm|移动端节奏
+Target 41–51 minutes for a first uninterrupted run, including story. Allow 20–35 seconds of movement or observation between major fights. Give a first-time player at least 1.1 seconds of visible warning before a charge. Separate simultaneous melee strikes by at least 0.45 seconds. Flank from one unseen direction at a time.|首次连续通关目标 41–51 分钟，含过场。大交战之间留 20–35 秒移动或观察。第一次冲撞至少提前 1.1 秒给出可见预警。同时近战错开至少 0.45 秒。不可见方向一次只允许一路侧袭。
+#Where reinforcements come from|增援从哪里来
+For I–V budget 5 / 6 / 5 / 4 / 6 finite groups before departure. Each has a real berth, one trigger and a retreat point. Start the next group only after the visible threat has thinned below half the room cap. Never replenish a cleared nest on a backtrack. On the deck, stop spawning at launch.|五关发车前依次预留 5 / 6 / 5 / 4 / 6 个有限战斗组。每组有实际栖位、一次触发和退路。场面威胁低于本房上限一半才补下一组。折返不在清过的巢里刷新。车尾战发车即停刷。
+#The thumb has one job at a time|拇指一次只管一件事
+Preserve automatic reload, next-weapon preview, sniper-only zoom and dash. Fire becomes Execute beside a staggered target. Put testing, repair and the latch on the existing interaction control. Stabilise the horizon at the test lamp. A heavy kill may shake the weapon, never the direction of the signal.|保留空匣自动换弹、下一把武器预览、狙击独占开镜与冲刺。贴近虚弱敌人，开火键变处刑。试索、修车与解扣共用原交互位。看试灯时稳定地平线。重击可震枪身，不让信号方向漂移。
+#Checkpoints own the consequences|后果跟着本次旅程走
+Keep the five switches on the current run. Old saves use lamps, high, sling, shutter and direct if the choice is absent. Preserve an existing valve order or brake. Chapter select previews its defaults. Never infer one run’s history from a union of best results. The optional route code needs a version before carrying new fields.|五个选择按本次旅程存。旧档缺字段时采用工灯、高阀、湿网、封口、直行。已有阀序与制动记录优先。选关提前显示默认路线。不要用多次最佳成绩拼成单次历史。跨端路线码承载新字段前须先升版。
+>Silent, skipped, restarted and played in full must agree on the pilot lamp, the egg location, the lever state and the count. Keep the two scoreboards separate.|静音、跳过、重开和完整观看，试灯、卵位、拉杆和人数必须一致。乘客与工人两本账始终分开。

@@ -1,0 +1,98 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://effects/cg_shore/impact.gd" id="1"]
+[ext_resource type="Shader" path="res://effects/d54/shaders/d54_flash.gdshader" id="2"]
+[ext_resource type="Texture2D" path="res://effects/d54/textures/muzzle_front.png" id="3"]
+[ext_resource type="Texture2D" path="res://effects/d54/textures/impact_fx.png" id="4"]
+[ext_resource type="Shader" path="res://effects/cg_shore/splinter.gdshader" id="5"]
+
+[sub_resource type="QuadMesh" id="quad"]
+size = Vector2(1, 1)
+
+[sub_resource type="SphereMesh" id="drop"]
+radial_segments = 6
+rings = 2
+
+[sub_resource type="StandardMaterial3D" id="wet"]
+vertex_color_use_as_albedo = true
+roughness = 0.2
+
+[sub_resource type="StandardMaterial3D" id="ember"]
+vertex_color_use_as_albedo = true
+shading_mode = 0
+
+[sub_resource type="ShaderMaterial" id="Mouth"]
+resource_local_to_scene = true
+shader = ExtResource("2")
+shader_parameter/atlas = ExtResource("3")
+shader_parameter/tint = Color(1, 0.88, 0.72, 1)
+shader_parameter/z_clip_scale = 1.0
+
+[sub_resource type="ShaderMaterial" id="Glint"]
+resource_local_to_scene = true
+shader = ExtResource("5")
+shader_parameter/atlas = ExtResource("4")
+shader_parameter/tint = Color(1, 0.97, 0.9, 1)
+
+[sub_resource type="ShaderMaterial" id="Spent"]
+resource_local_to_scene = true
+shader = ExtResource("5")
+shader_parameter/atlas = ExtResource("4")
+shader_parameter/tint = Color(1, 0.77, 0.42, 1)
+
+[sub_resource type="MultiMesh" id="Mist"]
+resource_local_to_scene = true
+transform_format = 1
+use_colors = true
+mesh = SubResource("drop")
+
+[sub_resource type="MultiMesh" id="Ash"]
+resource_local_to_scene = true
+transform_format = 1
+use_colors = true
+mesh = SubResource("drop")
+
+[sub_resource type="MultiMesh" id="Slivers"]
+resource_local_to_scene = true
+transform_format = 1
+use_colors = true
+mesh = SubResource("drop")
+
+[node name="ImpactFX" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Mouth" type="MeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+visible = false
+cast_shadow = 0
+mesh = SubResource("quad")
+material_override = SubResource("Mouth")
+
+[node name="Glint" type="MeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+visible = false
+cast_shadow = 0
+mesh = SubResource("quad")
+material_override = SubResource("Glint")
+
+[node name="Spent" type="MeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+visible = false
+cast_shadow = 0
+mesh = SubResource("quad")
+material_override = SubResource("Spent")
+
+[node name="Mist" type="MultiMeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+visible = false
+cast_shadow = 0
+multimesh = SubResource("Mist")
+material_override = SubResource("wet")
+
+[node name="Ash" type="MultiMeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+visible = false
+cast_shadow = 0
+multimesh = SubResource("Ash")
+material_override = SubResource("wet")
+
+[node name="Slivers" type="MultiMeshInstance3D" parent="." groups=["scene_surface_exempt"]]
+visible = false
+cast_shadow = 0
+multimesh = SubResource("Slivers")
+material_override = SubResource("ember")

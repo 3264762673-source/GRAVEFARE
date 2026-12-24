@@ -1,0 +1,81 @@
+{
+  "scope": "Local test fixture only. This archive contains no receipts from the production service. The receipts array, if present, names local policy requests.",
+  "commit": "033ac06d with local creator inputs",
+  "run_id": "20261223-161513-ct-p-high-3dc8",
+  "engine": "4.7.2.stable.editor_host.custom_build",
+  "command": "engine-cli check run --project $SNAP --script $SNAP/tests/seven/pressure_drive.gd --label ct-p-high --headless --timeout 180 -- --language=en --v2-seed=54 order=high_low",
+  "status": "passed",
+  "marker": "PRESSURE_DRIVE_RESULT checks=133 failures=0",
+  "errors": [],
+  "project_changed": false,
+  "ok": true,
+  "result": {
+    "checkpoints": [
+      "m2_valve_high",
+      "m2_valve_low"
+    ],
+    "deaths": [
+      {
+        "pos": "(4.5, 0.0, 3.4)",
+        "resume": "V2Checkpoint",
+        "step": "d54_m2_valve",
+        "t": 11.8
+      },
+      {
+        "pos": "(4.5, 0.0, 3.4)",
+        "resume": "V2Checkpoint",
+        "step": "d54_m2_exit",
+        "t": 24.5
+      }
+    ],
+    "failures": [],
+    "gate_times": [
+      3.91166666666644,
+      5.92833333333299
+    ],
+    "initial": {
+      "height": 0.0199999995529652,
+      "rays": 33
+    },
+    "machine_cues": [
+      "vent",
+      "quench",
+      "door"
+    ],
+    "orders": [
+      20,
+      21,
+      23,
+      24
+    ],
+    "pairs": {},
+    "passes": 133,
+    "resumed_high": {
+      "height": 0.0199999995529652,
+      "rays": 33
+    },
+    "resumed_low": {
+      "height": 4.08990430831909,
+      "rays": 33
+    },
+    "stats": {
+      "armor_gained": 0,
+      "damage_taken": 19998,
+      "kills": 6,
+      "melee_kills": 0,
+      "mission_id": "field_foundry",
+      "peak_alive": 10,
+      "seed": 54,
+      "time": 25.6233333333331,
+      "valve_order": "high,low",
+      "valves_shut": 2
+    },
+    "tier": "medium",
+    "travel": {
+      "frames": 153,
+      "gap_before_mm": 506.21423125267,
+      "seat_error_mm": 0.00158095359802275
+    },
+    "viewport": "(844, 390)"
+  }
+}

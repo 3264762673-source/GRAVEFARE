@@ -1,0 +1,95 @@
+{
+  "schema": "gravefare-cg-qc/1",
+  "profile": "review",
+  "kind": "shot",
+  "target": {
+    "min_size": [
+      1920,
+      1080
+    ],
+    "fps": 30,
+    "frames": 791
+  },
+  "tools": {
+    "ffmpeg": "ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "failures": [],
+  "review": [],
+  "subtitles": [
+    {
+      "file": "F04H-F05L.en.srt",
+      "bytes": 93,
+      "sha256": "688f346076430c4058bc041971ae6f13e32c734084b05ac1d8b6478e2f9f168c",
+      "cues": 1,
+      "end_ms": 15300
+    }
+  ],
+  "unchecked": [],
+  "art_approval": "human_review_required",
+  "source": {
+    "file": "F04H-F05L_v001_timecode.mp4",
+    "bytes": 194545827,
+    "sha256": "a30630cefb1b602e8878cb849e3e02b12fd3883e3db3302ed7bea6ff97ca1eb9"
+  },
+  "format": {
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration": "26.366667",
+    "size": "194545827",
+    "bit_rate": "59027810"
+  },
+  "video": {
+    "index": 0,
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 1920,
+    "height": 1080,
+    "sample_aspect_ratio": "1:1",
+    "display_aspect_ratio": "16:9",
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "field_order": "progressive",
+    "r_frame_rate": "30/1",
+    "avg_frame_rate": "30/1",
+    "start_time": "0.000000",
+    "duration": "26.366667",
+    "bit_rate": "58759154",
+    "nb_frames": "791",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "audio": {
+    "index": 1,
+    "codec_name": "aac",
+    "codec_type": "audio",
+    "sample_rate": "48000",
+    "channels": 2,
+    "channel_layout": "stereo",
+    "r_frame_rate": "0/0",
+    "avg_frame_rate": "0/0",
+    "start_time": "0.000000",
+    "duration": "26.366000",
+    "bit_rate": "259393",
+    "nb_frames": "1237",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "timeline": {
+    "frames": 791,
+    "seconds": 26.366667,
+    "start_s": 0.0,
+    "max_grid_error_ms": 0.0
+  },
+  "sync": {
+    "start_delta_ms": 0.0,
+    "end_delta_ms": 1.334,
+    "decoded_audio_seconds": 26.368
+  },
+  "status": "TECHNICAL_PASS",
+  "exit_code": 0
+}

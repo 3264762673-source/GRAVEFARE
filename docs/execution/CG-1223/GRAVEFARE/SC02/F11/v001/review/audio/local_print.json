@@ -1,0 +1,84 @@
+{
+  "scope": "F11 v001 private timing reference. Picture and listening review pending.",
+  "assets": {
+    "CG-FOLEY-F11": {
+      "status": "delivered",
+      "final_path": "docs/execution/CG-1223/GRAVEFARE/SC02/F11/v001/master/stems/mix.wav",
+      "sha256": "0c5df7f2a35bd29861be5a7eeef9b3b653ab50f22bb1d516ed76baa8d58a479a",
+      "recipe": "source/audio/mix.json",
+      "objective_check": {
+        "ok": true,
+        "profile": "offline edit with source, length and PCM checks",
+        "audio_cli_status": 0,
+        "audio_cli_mono_check": {
+          "duration_s": 3.0,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak_dbfs": -11.91,
+          "rms_dbfs": -29.87,
+          "crest_db": 17.97,
+          "clipped_samples": 0,
+          "dc_offset": -4e-05,
+          "head_silence_s": 0.001,
+          "tail_silence_s": 0.001,
+          "zero_crossings_per_s": 695,
+          "loop_seam_jump": 0.0,
+          "loop_seam_ratio": 0.0,
+          "warnings": [],
+          "ok": true
+        },
+        "manual_qc_sha256": "1376c0b5a5fbca0933e25832a8949af95babee28bdd66eba29b5e02457cd74e2",
+        "audio_srt": {
+          "master/stems/mix.wav": {
+            "failures": [],
+            "review": [],
+            "subtitles": [
+              {
+                "file": "F11.en.srt",
+                "bytes": 62,
+                "sha256": "0efcbaeae1359f8bee0a39705108b027392592b2249b830432f5bd1e6d0cfa1b",
+                "cues": 1,
+                "end_ms": 3000
+              }
+            ],
+            "audio": {
+              "index": 0,
+              "codec_name": "pcm_s24le",
+              "codec_type": "audio",
+              "sample_rate": "48000",
+              "channels": 2,
+              "bits_per_sample": 24,
+              "time_base": "1/48000",
+              "duration_ts": 144000
+            },
+            "timeline": {
+              "start_s": 0,
+              "reference_frames": 90,
+              "fps": 30
+            },
+            "sync": {
+              "start_delta_ms": 0.0,
+              "end_delta_ms": 0.0,
+              "decoded_audio_seconds": 3.0
+            }
+          }
+        }
+      },
+      "output_license": {
+        "status": "unknown"
+      },
+      "listening_review": "not_run",
+      "runtime_check": "not_run"
+    }
+  },
+  "delivery_sha256": {
+    "master/stems/boots.wav": "423b108fc7dfd0fe17e0fe9f0b861eac314ffbebcfcf108bf72943c47308271a",
+    "master/stems/mix.wav": "0c5df7f2a35bd29861be5a7eeef9b3b653ab50f22bb1d516ed76baa8d58a479a",
+    "master/stems/room.wav": "de144e8f9f72737bc1866ea5ed65fdbd7f2c28be2b2f8447db0e86e45947c1c4",
+    "master/stems/wheels.wav": "36c9a719da8cbec41d28bb5432796baa5dd950852039d840f1ec35792a9062ec",
+    "master/subtitles/F11.en.srt": "0efcbaeae1359f8bee0a39705108b027392592b2249b830432f5bd1e6d0cfa1b",
+    "review/audio/signals.json": "be73457d5bfa5c93c81544c0ffbb0666db37bb62b9ad00f201e3d9fbb945d12d",
+    "source/audio/inputs.json": "f4cd1e3dde227b7c159e7698072ba56b3e2a6b89ca948de0232c081a496af2a4",
+    "source/audio/mix.json": "19c8df0292abfb1ec2d53873fce0c17ec4956f4bd466e6038aff118721cb7a76"
+  }
+}

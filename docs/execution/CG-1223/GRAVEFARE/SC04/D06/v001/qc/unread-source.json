@@ -1,0 +1,14 @@
+{
+  "view": "unread",
+  "shot": "D06",
+  "run": "20261223-181030-d06-unread-v001-5b59",
+  "status": "passed",
+  "checked": 13,
+  "errors": 0,
+  "project_changed": false,
+  "source_archive": "export/GRAVEFARE-CG-1223/production/D06/v001/unread",
+  "invocation": "engine-cli check run --project \"$PWD\" --script \"$PWD\"/tests/induction/cg_archive_check.gd --label d06-unread-v001 --fps 30 --resolution 1280x720 --timeout 480 -- --language=en shot=D06 reading=off width=960 view=beauty frames=0,80",
+  "purpose": "Inspection only. Separate from the final optical pass.",
+  "count": 0,
+  "images": {}
+}

@@ -1,0 +1,73 @@
+﻿chapter	order	id	seconds	speaker	en	zh	direction_en	direction_zh
+1	0	call	3.2	Lan	Seven. Listen under my cab.	七号，听我车头底下。		
+1	0	flood	4.5	Lan	Forty-seven aboard. Something’s knocking back.	四十七人上车了。底下有东西在回敲。		
+1	0	promise	4.5	Seven	Bolt the windows, Lan. Even if it sounds familiar.	许岚，锁好窗。听着再耳熟也别开。		
+1	0	route	2.9	Seven	Span’s out. Taking the gallery.	桥断了。我绕侧廊。		
+1	5	asking	2.4	Lan	Was that the gate?	是闸门吗？		
+1	5	rising	2.5	Lan	Water’s at the step.	水到踏板了。		
+1	5	winch	3.3	Seven	Just the winch. I’m crossing now.	是绞盘。我这就过桥。		
+1	7	arrival	2.4	Seven	Under the bell.	到钟下了。		
+1	7	passenger	3.7	Lan	A girl here wants your number.	有个小姑娘想知道你是几号。		
+1	7	window	3.9	Kit	You’re Seven? I’ve got a seat for you.	你是七号？我给你留了座。		
+1	9	listen	4.3	Seven	There. Take her out.	听见了吧。开车。		
+1	9	escape	4.7	Lan	We’re through! I’ve got the curve ahead.	出来了！前面就是大弯。		
+1	9	rear	3.3	Seven	Go on. I’ll hold this bank.	别停。这边我守着。		
+1	12	count	5.1	Lan	Clear of the tunnel. Forty-seven. That’s everyone.	过隧道了。四十七，人齐了。		
+1	12	correction	4.3	Kit	You missed one. He’s still outside.	你漏了一个。他还在外面呢。		
+1	12	terminus	3.7	Seven	Leave a light on for me, then.	那就给我留盏灯吧。		
+2	20	dark	4.8	Lan	End of the passenger line. Freight track’s gone dark.	客线到头了。货线的灯灭了。		
+2	20	heat	3.9	Seven	They kept the hatchery warm all winter.	他们让育苗池暖了整整一冬。		
+2	20	two	4.5	Seven	Two leaks. One above, one by the pumps.	两处漏点。上面一处，泵房一处。		
+2	20	asks	3.5	Kit	Are those little white things eggs?	那些白色的小东西是卵吗？		
+2	21	vent	3.1	Lan	Steam’s off. I see the pump room.	汽停了。我看得见泵房了。		
+2	21	down	3.8	Seven	High line first. Going down for the other.	高位先关了。我下去关另一只。		
+2	22	steel	3.2	Lan	The deck just lifted under me.	我脚下的板升起来了。		
+2	22	above	4.1	Seven	Low line first. That gives me a ramp.	低位先关了。这下有坡道了。		
+2	23	cool	3.9	Seven	Both sealed. Coolant’s moving again.	都封好了。冷却水通了。		
+2	23	stairs	3.7	Kit	Look! A little flag went up.	快看！有面小旗动了一下。		
+2	23	welcome	3.6	Lan	Middle door, Seven. Straight to me.	七号，走中门。朝我这儿来。		
+2	24	returning	4.2	Lan	Hold the doors. One keeper coming aboard.	车门先别关。还有个守桥人。		
+2	24	late	3.6	Seven	That’s a lot of room for one man.	给我一个人留这么宽？		
+2	24	here	4.1	Kit	I moved my bag. Mind the buckle.	书包我挪过了。小心那个扣子。		
+2	24	ticket	4.5	Lan	Forty-eight on the platform. Ready for the freight line.	站台四十八人到齐。准备上货线。		
+2	24	home	5.2	Seven	Wait. Something’s caught behind us.	等等。车尾挂上东西了。		
+3	30	hitch	4.0	Lan	Runaway mail cart. It’s fouling the points.	邮车溜下来了。压住了道岔。		
+3	30	mail	4.4	Seven	Every letter stamped LOST. The whole shift.	每封信都盖了遇难章。一整班人。		
+3	30	crayon	4.2	Kit	Find the blue roof. One corner’s missing.	找找那个蓝屋顶。缺了一角的。		
+3	30	points	4.2	Seven	Found it. Two switches to clear the cart.	找到了。得扳两副道岔才能挪车。		
+3	31	locked	3.5	Lan	One set locked. Turn the paper over.	一副到位。把那张纸翻过来。		
+3	31	steady	3.6	Seven	Nell drew this. Those are hoist fittings.	内尔画的。那是卷扬机的零件。		
+3	32	address	3.2	Kit	Mum draws on everything.	妈妈见什么纸都画。		
+3	32	below	3.8	Seven	The cart brake fits the rescue winch.	邮车的制动靴能装上救生卷扬。		
+3	33	river	4.4	Lan	They took ours for a hospital ship.	咱们那块调去修医疗船了。		
+3	33	weight	3.7	Seven	I’ll take this one down. Go ahead.	这块我送下去。你先走。		
+4	40	clerk	4.0	Lan	The clerks left the last shift on record.	登记员留了最后一班的录音。		
+4	40	brass	4.6	Seven	Voice in the middle. Cable load along the rim.	中间刻人声。外圈记钢索载重。		
+4	40	lastday	4.4	Kit	Mum took somebody’s place that night.	妈妈那天夜里替人顶了班。		
+4	41	drawer	4.2	Seven	Mine. I left her at that wheel.	替我。我把她留在了手轮旁。		
+4	41	glint	3.8	Lan	There. Her mark on the drum.	看。筒上有她的记号。		
+4	42	code	3.7	Seven	Hear that?	听见了吗？		
+4	42	latch	4.6	Kit	That’s Mum. Play it again. Please.	是妈妈。再放一遍，好吗？		
+4	42	takeit	3.7	Seven	It’s yesterday’s. Let’s ask them now.	这是昨天录的。现在咱们问一声。		
+4	43	socket	4.6	Lan	Six in the bell. Is the cable holding?	钟里六个人。索撑得住吗？		
+4	43	wake	4.2	Seven	It held. Rill needs to see this trace.	撑住了。得让里尔看这条刻线。		
+5	50	clock	4.8	Lan	One drop. That’s all the bridge has left.	桥只能再放一次了。		
+5	50	empty	3.7	Kit	Will it bring them up, too?	那他们也能上来吗？		
+5	50	mine	4.5	Seven	If the weight’s right. Let’s show him.	只要没超重。给他看看。		
+5	51	waking	4.4	Lan	Inside the red marks. He’s turned his key!	在两道红线以内。他转钥匙了！		
+5	51	hear	3.5	Seven	Open the public line. All of it.	接通公线。让全城都听见。		
+5	52	paint	4.2	Kit	Mum said we’d paint the roof in spring.	妈妈说，春天一起刷屋顶。		
+5	52	promiseback	4.4	Seven	I’ve got a ladder. I can bring it round.	我有把梯子。可以给你送去。		
+5	52	boarding	3.5	Lan	Bridge is dropping. Seven, get aboard!	落桥了。七号，上车！		
+5	53	lastcall	4.6	Lan	Six safe on the wall. I’m still one short.	高坞六人平安。车里还差一个。		
+5	53	answerme	4.1	Kit	Seven? Knock back.	七号？敲一下呀。		
+5	53	fortyeight	4.3	Seven	Passenger forty-eight. Present.	第四十八名乘客。到。		
+5	53	spring	5.4	Kit	You hold the ladder. I know which blue.	你扶梯子。我知道该用哪种蓝。		
+1	0	paper	4.5	Nell	Lamp’s yours. I’ll mind the wheel till you’re back.	灯归你。我替你守轮，等你回来。	Pre-title over gloved hands. Hide the stamp.	片名前只拍两只手，遮住签章。
+1	5	ration	4.8	Lan	One circuit. Feed the reeds or light the high walk.	只剩一路电。给芦床供水，还是给高廊开灯？	Play on entering the fuse bay before the winch.	绞盘前进入配电间时播放。
+2	20	requisition	4.8	Rill	I took the reef. The hospital ships had to sail.	拆礁是我的命令。医疗船得出港。	Read the requisition at the empty mounting.	看到空座上的调令时。
+3	32	raft	4.6	Kit	She stops when the eggs stop. Look at her.	卵一停，它也停了。快看它。	Show the two destinations before the fork.	分流前先让玩家看见两处落点。
+4	42	test	5.1	Rill	One test, keeper. You leave that flood door shut.	只准试一次索，守桥人。水门给我关紧了。	After the recorded knock. Free practice precedes the loaded lift.	录音结束后。空载可练，带载试抬一次。
+5	51	writ	4.5	Rill	Couple the bell. Put my name beside his.	接上救生钟。把我的名字签在他旁边。	Tower key turns. Follow with the stamp, no music.	塔钥匙转动后接盖章声，停音乐。
+5	53	witness	6.0	Fitter	Nell shut us in. I saw the pipe take her. I’m sorry, Kit.	内尔替我们关了舱。我亲眼看见管子把她砸死了。对不起，基特。	After boarding, before the roll call. Allow four seconds of room tone.	登车后、清点前。留四秒车厢底噪。
+5	53	record	5.0	Seven	One confirmed dead. Forty still missing. I signed the permit.	确认一人遇难。四十人仍失踪。许可是我签的。	Lay the permit against the punched ticket before lastcall.	清点前把维修单压在打孔车票旁。

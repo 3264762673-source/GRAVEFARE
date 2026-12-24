@@ -1,0 +1,128 @@
+{
+  "format": "stereo PCM24 48 kHz",
+  "reconstruction_max_error_lsb": 0,
+  "tracks": {
+    "master/stems/room.wav": {
+      "samples_per_channel": 158400,
+      "meter": {
+        "lufs": -35.3,
+        "dbtp": -22.0,
+        "lra_lu": 0.3,
+        "threshold_lufs": -45.3
+      },
+      "L_R": [
+        {
+          "dc": -8.8184e-05,
+          "peak_dbfs": -22.8477,
+          "peak_sample": 21748,
+          "rms_dbfs": -34.435,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            2,
+            158397
+          ]
+        },
+        {
+          "dc": 0.000191711,
+          "peak_dbfs": -22.0001,
+          "peak_sample": 35659,
+          "rms_dbfs": -33.6638,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            3,
+            158395
+          ]
+        }
+      ]
+    },
+    "master/stems/glove.wav": {
+      "samples_per_channel": 158400,
+      "meter": {
+        "lufs": -26.79,
+        "dbtp": -10.48,
+        "lra_lu": 2.4,
+        "threshold_lufs": -37.3
+      },
+      "L_R": [
+        {
+          "dc": -1.55e-06,
+          "peak_dbfs": -10.4905,
+          "peak_sample": 148285,
+          "rms_dbfs": -38.2041,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            145447,
+            157952
+          ]
+        },
+        {
+          "dc": -1.55e-06,
+          "peak_dbfs": -10.4905,
+          "peak_sample": 148285,
+          "rms_dbfs": -38.2041,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            145447,
+            157952
+          ]
+        }
+      ]
+    },
+    "master/stems/mix.wav": {
+      "samples_per_channel": 158400,
+      "meter": {
+        "lufs": -32.33,
+        "dbtp": -10.03,
+        "lra_lu": 4.6,
+        "threshold_lufs": -42.33
+      },
+      "L_R": [
+        {
+          "dc": -8.9735e-05,
+          "peak_dbfs": -10.5759,
+          "peak_sample": 148183,
+          "rms_dbfs": -32.902,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            2,
+            158397
+          ]
+        },
+        {
+          "dc": 0.00019016,
+          "peak_dbfs": -10.1156,
+          "peak_sample": 148050,
+          "rms_dbfs": -32.3172,
+          "edges_lsb": [
+            0,
+            0
+          ],
+          "nonzero_first_last": [
+            3,
+            158395
+          ]
+        }
+      ]
+    }
+  },
+  "measured_last_frame_gap_mm": 0.22,
+  "glove_first_last": [
+    145447,
+    157952
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "name": "F09",
+  "fps": 30,
+  "frames": 123,
+  "sample_rate_hz": 48000,
+  "origin": "Local zero. Per-channel boundaries, half-open intervals.",
+  "samples": 196800,
+  "dialogue": [
+    {
+      "cue": "here",
+      "speaker": "child",
+      "line_start": 0,
+      "line_end_exclusive": 196800,
+      "caption_ms": [
+        0,
+        2880
+      ],
+      "native_samples_24k": 60994,
+      "start": 4800,
+      "end_exclusive": 126788,
+      "dialogue_gain_db": -0.739,
+      "activity_10ms_dbfs_minus50": [
+        [
+          5760,
+          31680
+        ],
+        [
+          32160,
+          59520
+        ],
+        [
+          60000,
+          60960
+        ],
+        [
+          72960,
+          120960
+        ]
+      ]
+    }
+  ],
+  "spots": [
+    {
+      "stem": "cloth",
+      "source": "audio/field_takes/fabric.wav",
+      "start": 61440,
+      "end_exclusive": 74113,
+      "peak": 68183,
+      "gain_db": -8.0,
+      "purpose": "Tension after the silent hook"
+    },
+    {
+      "stem": "strap",
+      "source": "audio/seven_foley/webbing.wav",
+      "start": 81120,
+      "end_exclusive": 100656,
+      "peak": 88466,
+      "gain_db": -17.0,
+      "purpose": "Lift under load, well below the actor"
+    },
+    {
+      "stem": "cloth",
+      "source": "audio/field_takes/fabric.wav",
+      "start": 124800,
+      "end_exclusive": 137473,
+      "peak": 131543,
+      "gain_db": -7.0,
+      "purpose": "Loose cloth settles as the bag gathers"
+    }
+  ],
+  "event": 24,
+  "event_origin_ms": 3700,
+  "event_cut_ms": [
+    0,
+    3700,
+    7800,
+    11800,
+    14800
+  ],
+  "radio": "One on-air click with the first line. Clip delay 100 ms where bound.",
+  "ride": {
+    "source": "audio/last_train/train.wav",
+    "source_start_ms": 1600,
+    "period_ms": 750,
+    "crossfade_ms": 75,
+    "edge_ms": 8,
+    "phase_ms": 3700,
+    "room_wheels_db": [
+      -11.0,
+      -13.5
+    ],
+    "automation_ms_db": [
+      [
+        0,
+        -4
+      ],
+      [
+        2540,
+        -4
+      ],
+      [
+        2860,
+        0
+      ]
+    ],
+    "use": "Offline wheel tail only. No inferred score or film effects."
+  },
+  "picture": {
+    "revision": "22049149",
+    "file": "tests/cinematics/mercer/window/window.gd",
+    "sha256": "4330a60a139b128957d78782b8a88b8b2f59c12f1ff175f405fced7f7064eed4"
+  },
+  "anchors": {
+    "strap_hook": 54240,
+    "weight_shift": 61440,
+    "bag_lift": 81120,
+    "taut": 94560,
+    "cushion_free": 120000,
+    "hold_from": 172800
+  },
+  "fader": {
+    "trim_db": 0.0,
+    "max_reduction_db": -0.0,
+    "fraction_reduced": 0.0,
+    "linked_ab_ceiling_dbfs": -2.15,
+    "lookahead_delay_samples": 0
+  },
+  "mix_exclusions": [
+    "dialogue_dry"
+  ],
+  "bypass": "Substitute dialogue_dry for dialogue_wet. Keep identical bed and gain."
+}

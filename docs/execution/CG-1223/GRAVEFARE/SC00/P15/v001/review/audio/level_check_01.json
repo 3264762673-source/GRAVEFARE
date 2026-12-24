@@ -1,0 +1,86 @@
+{
+  "attempt": 1,
+  "scope": "Local level check without a dialogue peak envelope. No hardware audition.",
+  "origin": "P15 existing project tracks",
+  "mix_lufs": -20.29,
+  "mix_dbtp": -1.65,
+  "status": "rejected_low_loudness",
+  "recipe": {
+    "version": "GRAVEFARE/SC00/P15/v001",
+    "scope": "offline review, event 0",
+    "window_ms": [
+      51100,
+      56000
+    ],
+    "sample_rate": 48000,
+    "sample_count": 235200,
+    "voice": {
+      "file": "audio/rail_english/prologue/knockback.wav",
+      "play_at_local_ms": 110,
+      "dual_mono": true,
+      "dry": "as supplied, resampled and gain staged, original WAV retained in project",
+      "wet": "HP 95 Hz, LP 8100 Hz (2-pole), +1.2 dB at 630 Hz Q1.1",
+      "reflections_low_pass_hz": 4000,
+      "reflections_ms_db_L_R": [
+        [
+          [
+            6.75,
+            -27
+          ],
+          [
+            14.5,
+            -32
+          ]
+        ],
+        [
+          [
+            8.0,
+            -27
+          ],
+          [
+            16.25,
+            -32
+          ]
+        ]
+      ],
+      "wet_match_db": -0.32
+    },
+    "impacts": {
+      "file": "audio/field_takes/reply.wav",
+      "play_at_local_ms": 0,
+      "dual_mono": true,
+      "extra_visor_cue": false
+    },
+    "resampling": "mono 44100 to 48000 via Kaiser beta 9 polyphase 160/147, no rate change",
+    "beds": {
+      "music": "audio/last_train/shore_score.ogg",
+      "environment": "audio/last_train/shore_air.ogg",
+      "first_sample": 2452800,
+      "isolated_clip_edge_taper_samples": 384
+    },
+    "trim_db": {
+      "knocks": -1.0,
+      "music": -10.5,
+      "environment": 0.0
+    },
+    "master_gain_db": -1.26,
+    "limiter": false,
+    "sum": [
+      "dialogue_wet",
+      "knocks",
+      "music",
+      "environment"
+    ],
+    "bypass": "substitute dialogue_dry for dialogue_wet, leave mix muted",
+    "subtitle_sha256": "259b5f3252d2cf285c3af80310382203483e3ee5d1f560cedbc1be0aee99f2e2"
+  },
+  "sha256": {
+    "dialogue_dry.wav": "18fee60173ae036c5ed73a115c970012488002ebb9ecfae30924aa1240754ead",
+    "dialogue_wet.wav": "35e05f1f3aae7c3a1791e8502949534c1fd2746fe3334437447dbad95ac05c65",
+    "environment.wav": "630a806b7a34992fc98a007ab0c7db9d48cc6ff15507d7498f01e3aa082a82db",
+    "knocks.wav": "419f0f16db2054e34d3ff7d264fdf55b5456778f7775c8b4db6ff831832e6766",
+    "mix.wav": "5852ce12a7a9dbb558dbaad5eafb81290f9964de1f7b699cee609db3e4b29fad",
+    "music.wav": "a5021a738467f52b51481c0b759d230705f5225095b375c7c6ba9fabcd11d408",
+    "mix_bypass.wav": "1ae41b693fc8878de4a82f7fbe4f33ca2caf03f0b9fe013e1aef62b8553cb595"
+  }
+}

@@ -1,0 +1,16 @@
+extends Node
+## The single-player campaign needs no World server, admission barrier or peers.
+
+func _enter_tree() -> void:
+	preload("res://client/ui_fonts.gd").disable_theme_system_fallback(ThemeDB.get_project_theme())
+	GameText.language_changed.connect(_localize)
+	_localize()
+
+
+func _localize() -> void:
+	TranslationServer.set_locale(GameText.language())
+
+
+func _exit_tree() -> void:
+	if GameText.language_changed.is_connected(_localize):
+		GameText.language_changed.disconnect(_localize)

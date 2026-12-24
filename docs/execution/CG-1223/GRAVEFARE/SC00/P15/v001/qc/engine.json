@@ -1,0 +1,57 @@
+[
+  {
+    "run": "20261223-152329-p15-skip-b6a2",
+    "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/cg_reel.gd --label p15-skip --fps 30 --resolution 1280x720 --timeout 600 -- --language=en view=clean width=960 frames=0,77,108,146 verify=1",
+    "project": "6bd3278d with original local field inputs, snapshot p15-set",
+    "status": "passed",
+    "wall_seconds": 18.38,
+    "project_changed": false,
+    "errors": [],
+    "marker": "CG_REEL_RESULT checks=33 failures=0",
+    "ok": true
+  },
+  {
+    "run": "20261223-152350-p15-return-4a17",
+    "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/cg_reel.gd --label p15-return --fps 30 --resolution 1280x720 --timeout 600 -- --language=en view=clean width=960 frames=0,77,108,146 verify=return",
+    "project": "6bd3278d with original local field inputs, snapshot p15-set",
+    "status": "passed",
+    "wall_seconds": 24.57,
+    "project_changed": false,
+    "errors": [],
+    "marker": "CG_REEL_RESULT checks=63 failures=0",
+    "ok": true
+  },
+  {
+    "run": "20261223-152418-p15-grey-2082",
+    "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/cg_reel.gd --label p15-grey --fps 30 --resolution 1280x720 --timeout 600 -- --language=en view=clay,side,front width=2560 review_width=1920",
+    "project": "6bd3278d with original local field inputs, snapshot p15-set",
+    "status": "passed",
+    "wall_seconds": 71.86,
+    "project_changed": false,
+    "errors": [],
+    "marker": "CG_REEL_RESULT checks=189 failures=0",
+    "ok": true
+  },
+  {
+    "run": "20261223-152713-p15-colour-462e",
+    "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/cg_reel.gd --label p15-colour --fps 30 --resolution 1280x720 --timeout 600 -- --language=en view=clean width=2560 review_width=1920",
+    "project": "6bd3278d with original local field inputs, snapshot p15-set",
+    "status": "passed",
+    "wall_seconds": 255.27,
+    "project_changed": false,
+    "errors": [],
+    "marker": "CG_REEL_RESULT checks=177 failures=0",
+    "ok": true
+  },
+  {
+    "run": "20261223-153131-p15-plain-d05d",
+    "command": "engine-cli check run --project $SNAP --script $SNAP/tests/induction/cg_reel.gd --label p15-plain --fps 30 --resolution 1280x720 --timeout 600 -- --language=en view=plain width=2560 review_width=1920",
+    "project": "6bd3278d with original local field inputs, snapshot p15-set",
+    "status": "passed",
+    "wall_seconds": 255.35,
+    "project_changed": false,
+    "errors": [],
+    "marker": "CG_REEL_RESULT checks=177 failures=0",
+    "ok": true
+  }
+]

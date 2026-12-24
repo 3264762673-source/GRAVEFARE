@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/greyline/dawn/seat_rail.gd" id="code"]
+[ext_resource type="PackedScene" path="res://game/greyline/dawn/cg/RailReply.tscn" id="answer"]
 [ext_resource type="Texture2D" path="res://assets/v2_hall/textures/v2_iron_albedo.png" id="iron"]
 [ext_resource type="Script" path="res://game/greyline/dawn/repeat.gd" id="repeat"]
 [ext_resource type="ArrayMesh" path="res://assets/client/greyline/fittings/CoachStep.tres" id="step_mesh"]
@@ -159,6 +160,10 @@ instance_count = 7
 
 [node name="SeatRail" type="Node3D"]
 script = ExtResource("code")
+
+[node name="RailReply" parent="." instance=ExtResource("answer")]
+position = Vector3(-1.23, 1.7343, 3.003)
+rotation_degrees = Vector3(0, 180, 0)
 
 [node name="Block" type="MeshInstance3D" parent="."]
 mesh = SubResource("Cast0")
