@@ -1,0 +1,69 @@
+@Route1|Belfry|钟楼
+Get the train moving. Teach the player to distinguish a live signal from an echo.|让列车动起来。让玩家能区分真实信号和回声。
+!6–8 min  /  150 × 72 m  /  6 max  /  Ring the bell|6–8 分钟  /  150 × 72 米  /  同屏上限 6  /  敲响大钟
+=Coach,Gallery,Reeds,Lamps,Winch,Relay,Incline|车厢,侧廊,芦床,工灯,绞盘,中继机,斜井
+#The first 30 seconds|开场 30 秒
+Frame the broken deck and the left service walk together. Three feeding young repeat the torch call. Shoot the scrap skip loose to draw two, or go straight in. The first empty magazine reloads behind a waist-high stone ferry marker. Leave its right side open for a dash.|断桥与左廊同时入镜。三只进食的幼兽学敲击。打落废料斗能引开两只，也能正面打。第一匣在齐腰的石质渡标后打空并自动换弹。右侧留冲刺口。
+?Restore the reed bed|给芦床回水
+Spend the spare circuit on the nursery pump. A green tide mark rises. The next work bay is dark except for reflective pipe bands. A living bed will take the eggs in III.|备用电送育苗泵，绿色水尺上浮。下一关工区只剩管道反光条。第三关留下能接卵的活贝床。
++Light the gantry|点亮栈桥
+Keep the high walk bright. Mark the ranged nest through the grating before the player arrives in II. The stranded nursery will need a holding pen in III.|高廊通电。第二关玩家抵达前就能隔格栅看清远程巢。第三关滩床缺水，得借暂养箱。
+#The reversal|回程换打法
+Winch, cross, charge the relay. Two groups surface at the vibrating piles. Drop the second wave’s approach ramp early with a clean shot. On the return, the train has gone and the old cover has gone with it. Cut through the bell room to the incline.|开绞盘、过桥、充能。两队幼兽从震动的桥墩攀上来。瞄准支销可提前放倒第二队的坡板。折返时列车已驶离，原来的掩体也随之消失。穿钟室进斜井。
+>Save after the bridge latches and after the bell. Restore the circuit and relay state. A silent skip still shows three repeated ripples and 47 lit panes.|桥锁定、钟响后各存一次。恢复电路和中继状态。静音跳过仍看到三圈复现的水纹和 47 扇亮窗。
+
+@Route2|Foundry|铸造厂
+Seal both leaking bypasses. Put the first choice back into the player’s hands two chapters later.|封住两条泄漏旁路。两关之后，玩家还要用到第一次的选择。
+!8–10 min  /  118 × 92 m  /  10 max  /  Isolate both lines|8–10 分钟  /  118 × 92 米  /  同屏上限 10  /  隔离双管
+=Incline,Fork,High,Low,Core,Door,Platform|斜井,分流台,高阀,低阀,炉心,中门,站台
+#Look down before choosing|先让人看见楼下
+Stand on the divider with both valve stems in sight. The upper line has raised ribs, the lower one square bolts. Hookbills start from the gantry. Their shadows cross both routes. The rescue brake’s empty mounting holes face the exit.|在分流台一眼看见两根阀杆。高管有凸棱，低管带方钉。白钩鸟从栈桥惊起，影子扫过两条路。救生制动器空着的四个孔正对出口。
+?High first|先关高阀
+Fight along a narrow catwalk under two limejacks. Steam clears below. Drop through a service chute to flank the pump-room pack. The ribbed pilot lamp is first to wake.|在两只灰盏螺下方穿过窄桥。下层蒸汽散去，沿检修槽滑落，绕到泵房兽群侧面。凸棱试灯先亮。
++Low first|先关低阀
+Lead a bellows into a feeding pack. Closing the lower leak raises a sloped deck into the gantry. Cross behind a moving plate. The square pilot lamp is first to wake.|把风囊蠕虫引向进食的兽群。封住低位泄漏，斜板升至栈桥。借移动钢板掩护推进。方钉试灯先亮。
+#Let the machines finish|等机器走完
+Close the remaining valve. The return pump now has pressure to cool the furnace. Keep the centre walk blocked until its dogs retract. At the platform a single hammer blow at the rear coupling spoils the first quiet minute. Show a freight arrow beyond TERMINUS.|关掉另一阀，回水泵才有压冷却炉心。锁齿退尽前中门不可穿过。站台刚刚安静，车尾挂钩猛地一响。在“终点”牌外露出货线箭头。
+>Save the first wheel and each final latch. Keep any entitlement screen outside combat at this natural stop. A store transaction must never buy a fictional passenger’s life.|存首阀和最终锁位。若保留解锁提示，放在战斗外的停站间隙。付费与故事里任何一个人的存亡无关。
+
+@Route3|Mail Yard|邮运站场
+Free the freight junction and take the cart’s brake to the lift. The mother is chasing a piece of cargo.|清开货线道岔，护送邮车制动靴下井。母兽在追玩家带着的东西。
+!8–10 min  /  186 × 84 m  /  8 max  /  Clear both points|8–10 分钟  /  186 × 84 米  /  同屏上限 8  /  扳动两副道岔
+=Coupling,Cart,West,East,Axle,Raft,Lift|挂钩,邮车,西岔,东岔,车轴,分流,邮梯
+#Two switches, either order|两副道岔，先后不限
+Take the high post office walkway for a long shot at the east nest or keep within five metres to push the cart faster. A stopped cart cannot be destroyed. Clear the hooks and use the same repair prompt. Either first switch exposes the folded drawing. The second tips the axle.|上邮局高廊远射东巢，或贴近五米内让邮车加速。车停了也不会永久损毁。清掉钩爪，用同一交互键复位。任一首岔让折纸露出，第二岔让车轴倾斜。
+?Slide the eggs off|放下卵筏
+Defend the chute for eight seconds. With water from I, the raft floats back to the bed and the Sexton follows. On a dry bed the chute diverts into a damp pen beside the outer winch. The mother can still reach it.|守住滑槽八秒。第一关供过水，卵就漂回贝床，母兽随行。缺水时滑槽改送外卷扬旁的湿养箱，母兽仍能追到。
++Sling the eggs forward|挂上转运湿网
+Save the stop. The automatic overhead sling takes the raft to the tower’s unloading rack above the east lever. Red chain scrapes the wall in the direction of travel. Expect the mother at the bridge.|省去停留。架空湿网把卵送往东塔手柄上方的卸货架。红链顺着转运方向刮过外墙。母兽会在桥边等你。
+#A physical handoff|让交接有重量
+Pin the cart on the descending lift. Leave the spare shoe in place until the bottom. The passenger train rolls past overhead as the screen drops below the waterline. The only sound for three seconds is the wheel flange ringing through concrete.|在下降梯上固定邮车。到底前保留制动靴。画面沉到水线下，客车从头顶驶过。留三秒，只听轮缘隔着混凝土传来的震响。
+>Save both points, cart position and egg destination. Restore the mother at the recorded destination. Never replay a second egg release after death.|保存两岔、车位和卵筏落点。按记录恢复母兽位置。读档不再放第二窝卵。
+
+@Route4|The Registry|登记所
+Give the player a moment when firing at a sound would be a mistake. Earn one mechanical answer.|给玩家一次听见声响却不该开枪的时刻。亲手换来一次机械应答。
+!9–11 min  /  86 × 70 m  /  8 max  /  Test the bell|9–11 分钟  /  86 × 70 米  /  同屏上限 8  /  试抬救生钟
+=Mail lift,Test bay,Shutter,Express,Hoist,Grate,Tower|邮梯,试验台,封口,快梯,卷扬,格栅,塔台
+#Beneath the iron choir|铁廊下的独奏
+Pass the locked grate above the record room. Descend beside the old street signs. Chock the cart, slide its shoe onto the winch and clear the test bay. The playback needle catches Nell’s knock. All enemies fall quiet or remain behind glass until the trial ends.|从记录室上方的锁栅经过，沿旧路牌下行。楔车、装靴、清出试验台。拾音针碰出内尔的敲击。试验期间敌人全部退到玻璃外，暂停增援。
+?Seal the breach|封住缺口
+After the test, divert hydraulic pressure into the shutter. The lift takes fifteen seconds, with one low attack lane. A closed shutter keeps the east landing dry in V.|试验后给挡板供压。升梯用十五秒，只守一条低位通道。第五关东侧落点干燥。
++Ride express|快梯直上
+Keep pressure on the lift. Nine seconds, two exposed angles, one refill at the top. Water reaches the east landing in V. The dry overhead rail becomes a flanking path for skitters.|压力留给货梯。九秒、两个暴露方向、到顶补给一次。第五关东侧淹水，幼兽沿上方干轨包抄。
+#Hold and release|按住，松开
+Use the ribbed or square control that lit first in II. The matching pipe flashes again if needed. Release anywhere in the broad white band. A wrong tap resets only the needle. The pedal, count dial and weight line move separately. Take the drum, ride up and raise the return grate.|选择第二关先亮的凸棱或方钉。可重复亮起对应管道。在宽白区松手。按错只重置指针。踏板、人数盘、载荷线依次动作。取铜筒上梯，开回程格栅。
+>Save after the loaded test and at the top. Skipping can reveal the result of a completed test. It cannot perform the test.|试载完成和到顶后各存一次。跳过演出能看见已完成的试验结果，不能代做试验。
+
+@Route5|First Light|破晓
+Drop one bridge. Raise one sealed room. Get the keeper onto the train while there is still track under his feet.|放一座桥，提起一间水密舱。趁脚下还有铁轨，把守桥人送上车。
+!10–12 min  /  164 × 104 m  /  10 max  /  Board the train|10–12 分钟  /  164 × 104 米  /  同屏上限 10  /  登车
+=Lookout,Fork,West,Direct,Cradle,Lever,Deck|瞭望台,岔口,西翼,直行,筒座,手柄,后甲板
+#Make the entire problem visible|先看清全局
+From the tower balcony, frame the yellow brake, drum cradle and east lever around the train. A wet east landing moves two skitters to the overhead rail. Inserts at the clutch show the shoe and the mechanical trace meeting. Rill releases the safety catch.|塔台阳台望去，黄铜制动器、筒座和东塔手柄围绕列车。东面进水时，两只幼兽改上顶轨。联轴器特写同时给到制动靴和载荷刻线。里尔解除保险。
+?Prime the west counterweight|先走西翼释放配重
+Spend a fight on the narrow west service stair. Releasing the auxiliary brake before inserting the drum shortens the bridge drop to 4.6 seconds. Take the high sight line back.|在西面窄梯多打一场。安筒前解除辅助制动，落桥缩短到 4.6 秒。沿高处射界回到筒座。
++Go straight to the cradle|直取筒座
+Cross the exposed centre and load the drum immediately. Endure eight seconds of bridge travel behind moving ribs. The first rib rises before the last one covers the exit.|穿过开阔中庭直接装筒。借移动桥肋掩护，熬过八秒落桥。第一道桥肋先抬起，最后一道才挡到出口。
+#The final verb is board|最后一个动作是登车
+Clear the east winch of nesting animals. Pull the lever. The cage rises as the bridge drops. Cross to the rear deck and hold it for six seconds. Launch ends the assault even if enemies live. Recover a slip on the rail. Give the last seat to the person holding the controller.|清掉东塔卷扬上盘踞的兽群，拉下手柄。桥落笼升。上车尾甲板站稳六秒。即便还有活怪，发车即停止攻袭。失足由护栏接回。让手握控制器的人坐进最后一席。
+>Save at drum and lever. Do not double-count a rescue on restart. Hold the tally on screen for manual advance after the train clears the span.|安筒、拉杆后保存。重开不重复计人数。列车过桥后保留清点结果，等玩家自己翻页。

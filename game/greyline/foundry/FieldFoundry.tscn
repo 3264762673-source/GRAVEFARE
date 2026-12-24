@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://game/greyline/foundry/pressure_cue/Release.tscn" id="pressure"]
 [ext_resource type="PackedScene" path="res://effects/grey_drip/PipeLeak.tscn" id="pipe_leak"]
 [ext_resource type="PackedScene" path="res://assets/client/greyline/breakage/Boiler.tscn" id="ruin"]
 [ext_resource type="PackedScene" path="res://game/greyline/paving/Breaker.tscn" id="slag"]
@@ -239,6 +240,8 @@ enemy_root = NodePath("../Encounters")
 [node name="GreyBlast" parent="." instance=ExtResource("25_steamjet")]
 
 [node name="FieldShards" parent="." instance=ExtResource("6_shards")]
+
+[node name="PressureRelease" parent="." instance=ExtResource("pressure")]
 
 [node name="FieldSound" parent="." instance=ExtResource("24_ear")]
 enemy_root = NodePath("../Encounters")

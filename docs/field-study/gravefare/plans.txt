@@ -1,0 +1,39 @@
+@Map1|The missing cover|消失的掩体
+A bent route around a canal. Before ringing the bell, look back across the roof of the train. Pick the cover you will need when that roof pulls away.|绕水渠走一个折返。敲钟前隔着车顶回望南岸，先找好车开走以后能救命的那堵墙。
+#01–03   /   The blind corner|01–03   /   第一次转角
+From the carriage, frame three young at the piling and leave clear space to the left. Bend the gallery twice. The player sees the first hook on the wall before its owner. Keep a two-metre gap between the skip and the stone post for the dash lesson.|从客车看见桩边三只幼兽，左边留出净空。侧廊拐两次弯，墙上先露一只钩，再露出兽身。料斗与石柱间留两米冲刺口。
+#04–05   /   A line drawn across water|04–05   /   隔水拉开的火线
+The fuse box sits just short of the winch. An overhead nest can see the last twelve metres of bridge. Rest a tilted plate at the midpoint. At the relay the bridge piles judder in sequence, left before right. Hold a clear sight line to the exit arch.|绞盘前几步就是分电箱。高巢能看见桥面最后十二米。桥心留一块斜钢板。中继启动后桥桩先左后右震动。始终看得见出口拱门。
+>06   Cover the south bank from the crosswalk, then cut through the gate that used to be hidden by the coach. Never respawn the first feeding pack.|06   在联络廊掩护南岸，穿过原先被车遮住的门。开场吃蟹的那一群不会凭空重生。
+
+@Map2|Two floors, one furnace|上下两层，同一座炉
+Build a figure of eight around the cooling jacket. The two floors can see through each other. The player should always know where the other wheel is.|绕炉心夹套做一个立体的 8 字。两层隔着格栅互相看得见。玩家随时都能判断另一只阀在哪儿。
+#01–03   /   Divide the sight line|01–03   /   分割视线
+The ramp and catwalk share the same entrance. A player on the gantry can drop behind the low pack. Below, ribs at eight-metre intervals stop one spitter from dominating two floors. Each wheel can be reached only from its own floor.|坡道与栈桥共用入口。上层能跳到低处兽群背后。下层每隔八米一道支肋，挡住能横扫两层的酸液。阀门必须同层近身操作。
+#04–06   /   Spend pressure where it matters|04–06   /   压力花在哪里
+High first reveals a one-way chute in the steam. Low first raises a deck you can walk back down. Both routes pass the four empty bolt holes before the station. No reinforcements between the second latch and the child’s line about the flag.|先关高阀，蒸汽里露出单向滑槽。先关低阀，升起来的斜板能原路返回。两条路都经过空着的四个螺栓孔。第二阀锁死到孩子说出小旗动了之间不再刷怪。
+>For a missed drop, return by the maintenance stair at 01. A moving deck carries the player. No jump onto a half-open surface is compulsory.|滑落失败可从 01 检修梯折返。升板载人，不要求玩家跳上还没展开的表面。
+
+@Map3|The yard is a loom|交错的分拣场
+Three parallel rail beds. The cart takes the middle. The player can cut across the outside tracks twice, and always see where the cart has stopped.|三条平行轨床，邮车走中线。玩家可以两次横穿外轨，任何一侧都能看见邮车停在哪里。
+#01–04   /   Let the escort lead|01–04   /   允许护送者先走
+A long diagonal shot from the mail bridge opens the far points. A waist-high cage rides beside the cart for players who prefer to stay close. Send skitters over the near fence only after the first switch clicks. A stopped axle gives a steady amber flash.|邮桥能斜射远端道岔。贴车的玩家有随车移动的半高铁笼作掩体。第一声岔锁响过，近处才有幼兽翻栏。停车时车轴亮琥珀色慢闪。
+#05–06   /   Make the mother wait|05–06   /   让母兽等一下
+At the transfer rack the adult plants a foot on the barrier and stops when the cart stops. Give the egg raft one contraction in the same rhythm. The amber sling continues east above the yard. The nursery chute runs west beneath it. Both stay visible from the lever.|转运处，母兽一脚踏住护栏，跟着邮车停下。让卵筏以同样的节律收缩一次。琥珀吊网从站场上空向东，育苗槽从底下向西。拉杆位置能看清二者。
+>The nursery and pen share one chute. Paint its indicator before the player commits. The old pump decision stays legible at the new choice.|育苗床与暂养箱共用一条槽。先显出槽的去向，再让玩家动手。上次分电的后果必须看得见。
+
+@Map4|The street below the floor|地板下面的旧街
+Descend by a spiral service ramp. Return vertically through its centre. Use the same bakery sign at eye level on the way down and beneath the player’s boots on the way up.|沿盘旋的检修坡下行，从中央垂直返回。下行时面包铺的招牌与眼齐平，上行时它落到玩家靴底。
+#01–03   /   Silence has a boundary|01–03   /   安静有一道边界
+Send the cart down its final rail while the keeper follows the curve. The floor grate gives an early look at the cylinder. When the cart meets the buffer, lock both wheels, fit the brake shoe and clear the two nests outside the glass. A white rim means the test can begin.|邮车沿最后一段滑轨下行，守桥人绕坡跟进。隔地栅先看见铜筒。邮车抵住缓冲器后楔轮、装靴、清玻璃外两窝敌。仪表白边亮起才开始试验。
+#04–06   /   Go back through the ceiling|04–06   /   从天花板回去
+Seal the side breach or keep both pump feeds on the lift. From the rising cage, the dry shelf becomes a head-height firing lane. Give it a solid corner for the reload. Pull the top lever to open the return grate. Keep a recall pull below if the player falls.|封住侧缝，或者保留货梯双路供压。电梯上行时，原先的高台降成平视射界。给一个实心角落换弹。到顶拉杆开回程栅。跌落后下层保留召梯环。
+>Do not mirror the recording and test knobs. Use a stylus on the left, two shaped lamps on the right. A sound can repeat while the test needle remains still.|放音和试验不能做成对称旋钮。左边唱针，右边两盏异形灯。敲击可以重复，试验表针却纹丝不动。
+
+@Map5|The falling span|向下的桥
+The dry city is always to the right of the frame on the approach. Look left into the pit for the chain. Look right to see who made it out.|抵近时，干城始终在画面右边。往左看井下的红链，往右看谁活着出来。
+#01–04   /   A decision that closes|01–04   /   有截止点的选择
+West stairs buy time later. Keep their brake handle visible from the drum cradle. Insertion arms the east encounter and locks that handle. Show the latch retracting. Put a two-sided steel shield on the line between the rack and the lever to bait the mother’s charge.|绕西梯换取稍后的时间。筒座处看得见西翼制动柄。插筒开启东塔战斗并锁掉制动柄，给出锁舌回收的动作。在货架与拉杆之间放双面钢盾，供玩家诱导母兽冲锋。
+#05–06   /   One last safe turn|05–06   /   最后一个安全转角
+Keep the rescue dock above the crest on the far pier. Both the rising bell and the boarding ramp can be read from the lever. Give the rear deck two ribs, one ammunition tin and a short open lane. No arrivals behind the player after departure.|隔离坞在远墩浪峰之上。站在拉杆旁，救生钟的上升和登车坡的就位都尽收眼底。后甲板放两道支肋、一只弹药箱和一段短射道。发车后玩家背后不再进敌。
+>After the last turn, cut to the dock window before the carriage window. Six hands on thick glass. One small hand on thin glass.|过最后一个弯，先切隔离坞的窗，再切客车的窗。厚玻璃上六只手。薄玻璃上一只小手。

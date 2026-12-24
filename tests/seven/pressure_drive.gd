@@ -1,6 +1,6 @@
 extends "res://tests/induction/field_foundry_checkpoint.gd"
 ## Follow the actual low valve in either route. The checkpoint fixture
-## exercises player input, the three-second cut, both deaths and the exit.
+## exercises player input, the three-second lift, both deaths and the exit.
 
 var _hall: Node3D
 var _actuator: MeshInstance3D
@@ -15,6 +15,8 @@ var _alloy: ShaderMaterial
 var _rise_time: float
 var _pictures: bool
 var _camera: Camera3D
+var _concurrent_cooling: bool = false
+var _observed_cooling: bool = false
 
 
 func _result_marker() -> String:
@@ -155,6 +157,11 @@ func _turn(id: StringName, pause_test: bool) -> void:
 	await super._turn(id, pause_test)
 	if id != &"low":
 		return
+	# With the low wheel second, the lift and coolant now run at the
+	# same time. Start both observations at admission, never 3 s later.
+	if mission.shut_order.size() == 2:
+		_concurrent_cooling = true
+		_observe_cooling()
 	_rise_time = mission.stats.time
 	var frames: int = 0
 	var linked_early: bool = false
@@ -201,21 +208,36 @@ func _turn(id: StringName, pause_test: bool) -> void:
 	u.check(error < 0.00025 and worst_gap > 0.4, "shoe seated throughout old air gap")
 	u.check(absf(highest - 4.09) < 0.0002, "same final piston height")
 	u.check(
-			orders.active and paused and is_equal_approx(_rise_time, mission.stats.time),
-			"no gameplay drift"
+			not orders.active and not paused and mission.stats.time > _rise_time,
+			"live lift deployment"
 	)
 	(
 			u.data["travel"]
 	) = { "frames": frames, "gap_before_mm": worst_gap * 1000, "seat_error_mm": error * 1000 }
 
 
-func _first_cut(branch: int) -> void:
+func _observe_cooling() -> void:
+	await super._check_cooling()
+	_observed_cooling = true
+
+
+func _check_cooling() -> void:
+	if not _concurrent_cooling:
+		await super._check_cooling()
+		return
+	for frame in 670:
+		if _observed_cooling:
+			break
+		await physics_frame
+	u.check(_observed_cooling, "observed coolant while sampling the lift")
+
+
+func _check_first_call(branch: int) -> void:
 	if branch != 22:
-		await super._first_cut(branch)
+		await super._check_first_call(branch)
 		return
 	seen.append(branch)
-	u.check(orders.active and orders.index == branch and paused, "lift cut")
-	orders.skip()
+	u.check(not orders.active and orders.index == branch and not paused, "live lift call")
 	await u.frames(4)
 	await _terrain("deployed", true)
 

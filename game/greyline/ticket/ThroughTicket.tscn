@@ -4,6 +4,28 @@
 
 [ext_resource type="StyleBox" path="res://game/greyline/dials/StationPanel.tres" id="rim"]
 
+[ext_resource type="Texture2D" path="res://assets/client/seven/pressure.png" id="works"]
+[ext_resource type="Texture2D" path="res://assets/client/greyline/controls/quay_reliquary.png" id="brass"]
+
+[sub_resource type="AtlasTexture" id="Portico"]
+atlas = ExtResource("brass")
+region = Rect2(0, 0, 1536, 506)
+
+[sub_resource type="AtlasTexture" id="Plate"]
+atlas = ExtResource("works")
+region = Rect2(54, 2, 660, 814)
+filter_clip = true
+
+[sub_resource type="Gradient" id="Falloff"]
+offsets = PackedFloat32Array(0, 0.32, 0.64, 0.82, 1)
+colors = PackedColorArray(0.008, 0.025, 0.036, 0.1, 0.008, 0.025, 0.036, 0.13, 0.008, 0.023, 0.034, 0.68, 0.008, 0.019, 0.028, 0.98, 0.008, 0.019, 0.028, 1)
+
+[sub_resource type="GradientTexture2D" id="Shade"]
+gradient = SubResource("Falloff")
+width = 4
+height = 256
+fill_to = Vector2(0, 1)
+
 [node name="ThroughTicket" type="Control"]
 process_mode = 3
 visible = false
@@ -22,7 +44,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.013, 0.026, 0.039, 0.89)
+color = Color(0.013, 0.026, 0.039, 0.74)
 
 [node name="Inset" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -40,26 +62,85 @@ texture_filter = 4
 layout_mode = 2
 theme_override_styles/panel = ExtResource("rim")
 
-[node name="Ticket" type="VBoxContainer" parent="Inset/Center/Case"]
-custom_minimum_size = Vector2(610, 0)
+[node name="Columns" type="HBoxContainer" parent="Inset/Center/Case"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 34
 
-[node name="Route" type="Label" parent="Inset/Center/Case/Ticket"]
+[node name="Portrait" type="TextureRect" parent="Inset/Center/Case/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(334, 0)
+layout_mode = 2
+mouse_filter = 2
+texture = SubResource("Plate")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Fade" type="TextureRect" parent="Inset/Center/Case/Columns/Portrait"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Shade")
+expand_mode = 1
+
+[node name="Caption" type="VBoxContainer" parent="Inset/Center/Case/Columns/Portrait"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_right = -10.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="Seal" type="TextureRect" parent="Inset/Center/Case/Columns/Portrait/Caption"]
+custom_minimum_size = Vector2(182, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = SubResource("Portico")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Echo" type="Label" parent="Inset/Center/Case/Columns/Portrait/Caption"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.901, 0.719, 1)
+theme_override_colors/font_shadow_color = Color(0.01, 0.01, 0.01, 1)
+theme_override_font_sizes/font_size = 25
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Ticket" type="VBoxContainer" parent="Inset/Center/Case/Columns"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(556, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 7
+
+[node name="Route" type="Label" parent="Inset/Center/Case/Columns/Ticket"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.56, 0.82, 0.84, 1)
-theme_override_font_sizes/font_size = 23
+theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="Title" type="Label" parent="Inset/Center/Case/Ticket"]
+[node name="Title" type="Label" parent="Inset/Center/Case/Columns/Ticket"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.869, 0.63, 1)
-theme_override_font_sizes/font_size = 47
+theme_override_font_sizes/font_size = 41
 horizontal_alignment = 1
+autowrap_mode = 3
 
-[node name="Detail" type="Label" parent="Inset/Center/Case/Ticket"]
+[node name="Detail" type="Label" parent="Inset/Center/Case/Columns/Ticket"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 68)
 layout_mode = 2
@@ -67,9 +148,9 @@ theme_override_colors/font_color = Color(0.96, 0.94, 0.88, 1)
 theme_override_font_sizes/font_size = 26
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="State" type="Label" parent="Inset/Center/Case/Ticket"]
+[node name="State" type="Label" parent="Inset/Center/Case/Columns/Ticket"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 62)
 layout_mode = 2
@@ -77,22 +158,29 @@ theme_override_colors/font_color = Color(0.79, 0.84, 0.88, 1)
 theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 vertical_alignment = 1
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="Continue" type="Button" parent="Inset/Center/Case/Ticket"]
+[node name="Plus" type="Button" parent="Inset/Center/Case/Columns/Ticket"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 82)
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
+
+[node name="Continue" type="Button" parent="Inset/Center/Case/Columns/Ticket"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 86)
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
 
-[node name="Restart" type="Button" parent="Inset/Center/Case/Ticket"]
+[node name="Restart" type="Button" parent="Inset/Center/Case/Columns/Ticket"]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 82)
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 
-[node name="Leave" type="Button" parent="Inset/Center/Case/Ticket"]
+[node name="Leave" type="Button" parent="Inset/Center/Case/Columns/Ticket"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 82)
 layout_mode = 2

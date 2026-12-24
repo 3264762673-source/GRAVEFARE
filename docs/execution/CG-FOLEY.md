@@ -36,4 +36,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-FO
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-FOLEY/docs/execution/CG-FOLEY/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-FOLEY/result.md). Integrated e4dbc39b in ea62119b on 2026-12-23. All 38 new WAVs checked. The previous strict comparison and the superseded mid-change pass remain, with the corrected 27-file readback for the 4b5d44ec scene. Keep all R material private. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-FOLEY and the merged topic branch cg1223-foley. No creator checkout, other worktree or media history was cleaned.

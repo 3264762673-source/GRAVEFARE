@@ -30,4 +30,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-GR
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-GREET/docs/execution/CG-GREET/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-GREET/result.md). Integrated 49400c67 in b5045c76 on 2026-12-23. The 89818a9f integrated take passed 517 full-timeline checks. Starting at M102 all fields except pixel hashes match. Three frames have a combined seven RGB pixel differences of at most two code levels. Original positions and contact times are identical. The writer retained the 21 supplemental angles in private local storage. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-GREET and the merged topic branch cg1223-greet. No creator checkout, other worktree or media history was cleaned.

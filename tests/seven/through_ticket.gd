@@ -12,6 +12,8 @@ var _file: String
 var _cinema: Node
 var _draw: bool
 var _fresh: StringName
+var _impulses: int
+var _releases: int
 
 
 func _run() -> void:
@@ -145,11 +147,16 @@ func _reach_play(chapter: int) -> bool:
 		level = game.level
 		mission = level.get_node("Mission")
 		_cinema = level.get_node("Orders")
-		if _cinema.active and not _cinema.preparing and _cinema.elapsed >= 0.24:
-			_cinema.skip()
+		if not _cinema.active and not paused:
 			break
+		if _cinema.active and not _cinema.preparing and _cinema.elapsed >= 0.24 and _cinema._skip_age >= _cinema.skip_guard:
+			_cinema.skip()
 	await _draws(4)
 	var ok: bool = game.field_chapter() == chapter and not paused and not _panel.visible
+	if not ok:
+		print("TICKET_ENTRY expected=", chapter, " actual=", game.field_chapter(),
+				" paused=", paused, " ticket=", _panel.visible, " menu=", menus.is_open(),
+				" active=", _cinema.active if is_instance_valid(_cinema) else false)
 	u.check(ok, "entered chapter %d" % chapter)
 	return ok
 
@@ -171,10 +178,32 @@ func _gate() -> void:
 	if not await _reach_play(2):
 		return
 	u.check(_policy.calls.is_empty() and mission.shut_order == [_first], "first wheel remains free")
+	var release: Node = level.get_node("PressureRelease")
+	var camera: Camera3D = game.player.camera
+	var offset: Vector2 = Vector2(camera.h_offset, camera.v_offset)
+	release.strike.connect(func() -> void: _impulses += 1)
+	release.finished.connect(func() -> void: _releases += 1)
 	mission._shut_valve(_last)
 	mission._start_core()
+	await _draws(4)
+	u.check(_policy.calls.is_empty() and not _panel.visible, "pressure before policy")
+	u.check(game.v2_intro_playing() and game.desktop_input.blocked, "pressure locks controls")
+	u.check(mission.gate_held and paused and mission.core_state == &"hot", "pressure cannot admit")
+	var frozen: float = mission.stats.time
+	for i: int in 2:
+		game.pause()
+		game.resume()
+		game.continue_from_checkpoint()
+		game.restart_level()
+		game.start_induction(4)
+		mission.resume_gate()
+	await _draws(12)
+	u.check(paused and is_equal_approx(frozen, mission.stats.time), "no resume during release")
+	u.check(_policy.calls.is_empty() and game.level == level, "no route change during release")
 	if not await _wait_panel(false, true):
 		return
+	u.check(_impulses == 1 and _releases == 1, "one impact before check")
+	u.check(offset.is_equal_approx(Vector2(camera.h_offset, camera.v_offset)), "camera restored")
 	_fresh = mission.checkpoint_id
 	u.check(_fresh == StringName("m2_valve_%s" % _last), "second wheel saved before policy")
 	u.check(game.settings.furnace_first == _first, "save only a map position")
@@ -184,6 +213,7 @@ func _gate() -> void:
 	for i in 3:
 		_panel._retry()
 		_panel._back()
+		game.continue_from_checkpoint()
 		game.start_induction(4)
 		game.restart_level()
 		mission.resume_gate()
@@ -246,6 +276,7 @@ func _live_retry() -> void:
 	_tap(_panel.proceed)
 	if not await _wait_panel():
 		return
+	u.check(_impulses == 1 and _releases == 1, "never replay during retries")
 	u.check(_policy.calls.size() == 3 and mission.core_state == &"hot", "one manual retry")
 	_tap(_panel.leave)
 	await _draws(8)
@@ -280,6 +311,7 @@ func _restore() -> void:
 			mission.gate_held and not mission.steam_on and mission.core_state == &"hot",
 			"no policy saved"
 	)
+	u.check(not level.get_node("PressureRelease")._spent, "no pressure on cold restore")
 	u.check(mission.deck.is_open() and _policy.calls.size() == 4, "restored deck and fresh check")
 	var spot: Node3D = level.get_node("Checkpoints/CP_%s" % _last)
 	u.check(
@@ -293,14 +325,14 @@ func _restore() -> void:
 	_policy.answered.emit(true)
 	await _draws(4)
 	u.check(
-			mission.core_state == &"cooling" and _cinema.index == 23 and _cinema.active,
-			"access starts cooling film"
+			mission.core_state == &"cooling" and _cinema.index == 23 and not _cinema.active,
+			"access starts live cooling radio"
 	)
 	u.check(
 			_policy.calls.size() == 5 and not mission.gate_held and mission.fired.has(&"core_wave"),
 			"one cooling wave"
 	)
-	u.check(not _panel.visible and not game.gameplay_hud_visible(), "panel relinquished to film")
+	u.check(not _panel.visible and game.gameplay_hud_visible(), "live radio hands back controls")
 	if not await _reach_play(2):
 		return
 	u.check(game.player.camera.current and game.touch.visible, "playable return with active lens")
@@ -347,6 +379,13 @@ func _later() -> void:
 				menus.v2_menu_visible() and game.field_chapter() == 3,
 				"menu remains at prior chapter"
 		)
+	var requested: int = _policy.calls.size()
+	game._on_start_requested(&"root", game.dawn_path)
+	if not await _wait_panel():
+		return
+	u.check(_policy.calls.size() == requested + 1 and game.field_chapter() == 3, "legacy route guarded")
+	_tap(_panel.leave)
+	await _draws(5)
 	game.settings.mark_furnace(_first)
 	_tap(_menu.foundry_button)
 	if not await _wait_panel(true):

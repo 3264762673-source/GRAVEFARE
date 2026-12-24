@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRAVEFARE · The Forty-Eighth Seat</title>
+<style>
+:root{--paper:#f6f1e6;--ink:#153637;--green:#16615b;--dim:#536662;--gold:#e5bd7f;--rust:#8d472a;--line:#c9c8b8;--serif:Georgia,'Songti SC','STSong','Noto Serif CJK SC',serif;--sans:'Avenir Next','PingFang SC','Microsoft YaHei',Arial,sans-serif}
+*{box-sizing:border-box}body{background:#081c20;color:var(--ink);margin:0;font-family:var(--sans);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+button,select{font:inherit;cursor:pointer}button{color:inherit}a{color:inherit;text-decoration:none}
+nav{position:sticky;top:0;display:flex;align-items:center;gap:12px;z-index:3;background:#0d292cee;color:#f7ecd8;padding:12px max(12px,calc(50% - 410px));backdrop-filter:blur(15px);border-bottom:1px solid #a9885850}
+nav b{font:18px var(--serif);letter-spacing:3px;color:var(--gold)}nav select,nav button{border:1px solid #73918a70;border-radius:3px;padding:8px 10px;background:#112f32;font-size:14px}
+nav select{flex:1;min-width:90px}nav button:hover{background:#215250}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ce7c25;outline-offset:1px}
+#book{margin:auto;width:min(100%,820px)}.leaf{scroll-margin-top:83px;margin:22px auto;position:relative;background:var(--paper);padding:40px 53px 37px;display:flex;flex-direction:column;min-height:1090px;box-shadow:0 8px 25px #0005}
+.head,.foot{display:flex;align-items:center;justify-content:space-between;font:600 12px var(--sans);letter-spacing:1.9px;color:var(--green);text-transform:uppercase}
+.head{padding-bottom:14px;border-bottom:1.5px solid #246358}.foot{margin-top:auto;border-top:1px solid var(--line);padding-top:14px;letter-spacing:1.3px}.foot span:last-child{font:18px var(--serif)}
+.text{padding:0 0 25px}.tag{margin:25px 0 9px;color:var(--rust);font:650 12px var(--sans);letter-spacing:2px;text-transform:uppercase}
+h1,h2,p,h3{margin:0}h1,h2{font-family:var(--serif);font-weight:400;text-wrap:balance}h2{font-size:41px;letter-spacing:-1.4px;line-height:1.16}h3{font:650 18px/1.3 var(--sans);letter-spacing:.1px;color:var(--green);margin:22px 0 5px}
+p{font:18px/1.5 var(--serif);margin:10px 0 0;text-wrap:pretty}h3+p{margin-top:4px}.lead{font:italic 22px/1.38 var(--serif);color:#83502e;margin:13px 0 19px}
+.photo{display:block;width:100%;height:188px;object-fit:cover;object-position:50% 48%;margin:20px 0}
+.endnote{border-left:3px solid #b18449;padding:3px 0 3px 17px;color:#194f4c;font:600 15px/1.55 var(--sans);margin:23px 0 0}
+.cover{background:#0d292c;color:#f7f0d9;justify-content:flex-start}
+.cover .head,.cover .foot{color:var(--gold);border-color:#bb9c6b80}.cover .photo{margin:28px -53px 35px;width:calc(100% + 106px);height:399px;object-position:30% 50%}
+.cover h1{font-size:86px;letter-spacing:.01em;line-height:1.1}.cover .tag{color:var(--gold);letter-spacing:3.5px;margin-bottom:18px}
+.cover h2{font-size:34px;color:var(--gold);margin:12px 0 0;letter-spacing:0}
+.cover .lead{color:#f4ecd7;max-width:605px;margin:28px 0 40px;font:italic 24px/1.5 var(--serif)}
+.cover .foot{gap:15px}.cover .foot span:last-child{font:600 12px var(--sans)}
+.metric{font:600 14px/1.5 var(--sans);color:var(--green);border-top:1px solid var(--line);padding-top:10px;margin-top:14px;white-space:pre-wrap}
+.plan{background:#133335;margin:12px 0 17px;overflow:auto}.plan svg{display:block;width:100%;min-width:556px;font-family:var(--sans)}
+.routes p{font:16px/1.48 var(--sans)}.routes h3{margin-top:15px}.routes .lead{font:italic 20px/1.3 var(--serif);margin-bottom:12px}
+.pair{margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pair button{position:relative;display:block;text-align:left;vertical-align:top;padding:13px 16px;background:transparent;border:1px solid #a6b6ae;color:var(--ink)}
+.pair strong{font-size:17px;display:block;margin-bottom:5px;color:var(--green)}.pair button p{font-size:15px;line-height:1.45;margin:0}
+.pair button[aria-pressed=true]{border-color:#20655a;box-shadow:inset 0 -3px #20655a;background:#e0e9dd}
+.pair button:hover{background:#efe5cd}.pair button[aria-pressed=true] strong:after{content:"  ✓"}
+#recap{background:#163a3c;color:#fff1d9;margin:25px 0;padding:21px 24px}#recap h3{margin:0;color:var(--gold);font-size:20px}#recap p{font:16px/1.5 var(--sans)}
+.state{display:grid;grid-template-columns:180px 1fr 1fr;gap:12px;margin:9px 0;align-items:center}.state b{font-size:15px}.state button{padding:10px 6px;background:none;border:1px solid #b7b9a7;font-size:14px}.state [aria-pressed=true]{color:white;background:#1e5b54}
+.pathjump{display:block;color:#e8c07e;font-size:14px;margin-top:15px;text-decoration:underline}
+.gridindex{display:grid;gap:24px;grid-template-columns:1fr 1fr;margin:30px 0}.gridindex a{display:flex;align-items:baseline;border-bottom:1px solid var(--line);line-height:1.25;gap:10px;padding:10px 0;font-size:15px}
+.gridindex a i{color:#9a5b38;font:italic 17px Georgia}.gridindex a:hover{color:#a85223}
+.dtable{width:100%;border-collapse:collapse;text-align:left;color:var(--ink)}.dtable th{font:600 12px var(--sans);text-transform:uppercase;letter-spacing:1.2px;color:var(--green);padding-bottom:8px}
+.dtable td{padding:9px 8px 9px 0;border-top:1px solid #d3d1bf;vertical-align:top;font-size:14px;line-height:1.4}
+.dtable td:first-child{width:130px;color:#7c4625;font:600 13px/1.45 var(--sans)}.dtable td:nth-child(2){width:96px;font-weight:650}
+.dtable td:last-child{padding-right:0;font:17px/1.3 var(--serif)}
+.dtable td small{display:block;color:#48625f;font:500 13px/1.4 var(--sans);padding:3px 0 0}
+.dtable .dir td{padding-top:13px;padding-bottom:13px}
+body.zh h1{letter-spacing:4px}body.zh h2{font-size:38px;letter-spacing:1px;font-weight:600}
+body.zh .lead{font-style:normal;font-weight:500;font-size:21px;line-height:1.6}
+body.zh p:not(.lead){font:18px/1.74 var(--sans)}body.zh .routes p:not(.lead){font:16px/1.55 var(--sans)}
+body.zh .dtable td:last-child{font:16px/1.4 var(--sans)}
+body.zh .cover h1{font:72px Georgia}body.zh .cover h2{font-size:32px}body.zh .cover .lead{font-size:23px}
+@media screen and (max-width:720px){
+ nav{gap:6px;padding:10px 8px}nav b{display:none}.leaf{padding:25px 20px;min-height:0;scroll-margin-top:67px}.cover h1,body.zh .cover h1{font-size:clamp(33px,9.8vw,69px);letter-spacing:0}
+ .cover .photo{width:calc(100% + 40px);margin:25px -20px;height:44vw}.cover h2,body.zh .cover h2,h2,body.zh h2{font-size:28px}.head,.foot,.tag{font-size:10px;letter-spacing:.5px}
+ body.zh p:not(.lead),p{font-size:17px}.pair,.gridindex{display:block}.pair button{width:100%;margin-bottom:10px}.state{grid-template-columns:1fr 1fr;gap:6px}.state b{grid-column:span 2}
+ .dtable td:first-child{width:24%;font-size:11px;overflow-wrap:anywhere}.dtable td:nth-child(2){width:18%;font-size:12px}.dtable td:last-child,body.zh .dtable td:last-child{font-size:15px}.dtable th{letter-spacing:0;font-size:10px}
+ .cover .lead,body.zh .lead,.lead{font-size:19px}.cover .foot span:last-child{font-size:10px}.photo{height:155px}.gridindex a{padding:8px 0}
+}
+@page{size:820px 1150px;margin:0}
+@media print {
+ nav,.screen{display:none!important}
+ body{background:#fff}#book{margin:0;width:820px}.leaf{margin:0;width:820px;height:1150px;min-height:0;break-after:page;break-inside:avoid;box-shadow:none}
+ .leaf:last-child{break-after:auto}.head,.foot,.text{flex-shrink:0}
+ .pair button[aria-pressed=true],.pair button{background:none!important;box-shadow:none;border-color:#90a698}.pair button[aria-pressed=true] strong:after{content:''}
+ .plan{overflow:visible}.plan svg{min-width:0}
+}
+
+nav select{color:#fff8e4;color-scheme:dark}
+.pair button{display:flex;flex-direction:column;justify-content:flex-start}
+.tactical{background:#113135;padding:0}.legend{color:#f2e9d7;font-size:13px;line-height:1.5;display:flex;flex-wrap:wrap;gap:5px 22px;border-top:1px solid #426161;padding:9px 15px}
+.legend span:first-child{color:#ffcf75}.legend span:nth-child(2){color:#9df4e9}.legend span:nth-child(3){color:#ff937f}.legend span:last-child{margin-left:auto}
+.keys{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:space-between;font:600 14px/1.5 var(--sans)}.keys b{color:var(--rust);margin-right:3px}
+.map p,body.zh .map p:not(.lead){font:16px/1.55 var(--sans)}
+.map h3{margin-top:17px}.map .lead{font-size:20px}
+.gridindex a{padding:8px 0;font-size:14px}
+@media print{
+ .cues .dtable tr:not(.dir) td{padding-top:8.5px;padding-bottom:8.5px}
+ .cues .dtable tr:not(.dir) td:first-child{width:176px}
+ .cues .dtable tr:not(.dir) td:first-child small{display:inline;margin-left:9px}
+ .cues .dtable tr:not(.dir) td:nth-child(2){width:74px}
+ .state [aria-pressed=true]{outline:1px solid #19615a}
+ .gridindex a{padding:7.5px 0}
+}
+</style>
+<body>
+<nav><b>GRAVEFARE</b><select id="jump" aria-label="Contents"></select><button id="routebtn"></button><button id="lang"></button><button id="print">PDF</button></nav>
+<main id="book"></main>
+<script>
+const data=__BOOKDATA__;
+const $=id=>document.getElementById(id),pages=data.pages, langBtn=$('lang'), pad=n=>String(n).padStart(2,'0');
+let zh=0, path=[0,0,0,0,0], l=(a,b)=>zh?b:a;
+const text=v=>v[zh], pos=n=>n+1;
+const sec={Cover:['The Grey Line','灰线末班车'],Index:['Reader’s guide','导读'],Sound:['The living gulf','海湾生态'],Field:['Field guide','生物志'],Coast:['The Iron Littoral','铁岸同盟'],Witness:['The last shift','最后一班'],After:['Consequences','余波'],Build:['Design notes','关卡参数'],Script:['Recording script','录音台本'],Choices:['Route table','路线推演']};
+const labels=[['Belfry','钟楼'],['Foundry','铸造厂'],['Mail Yard','邮运站场'],['The Registry','登记所'],['First Light','破晓']];
+const names={Seven:['Seven','七号'],Kit:['Kit','基特'],Lan:['Lan','许岚'],Nell:['Nell','内尔'],Fitter:['Fitter','钳工'],Rill:['Rill','里尔']};
+__FLOORS__
+function heading(p){return p.t.startsWith('Map')?l('Tactical plan','战术平面')+' '+pad(p.n)+'  /  '+text(labels[p.n-1]):p.t.startsWith('Route')?l('Route','路线')+' '+pad(p.n)+'  /  '+text(labels[p.n-1]):p.t.startsWith('Act')?l('Chapter','第')+' '+pad(p.n)+l('',' 章')+'  /  '+text(labels[p.n-1]):text(sec[p.t])}
+function idx(p){return pages.indexOf(p)+1}
+function toc(){
+ let start=Math.ceil((pages.length-2)/2);
+ return '<div class="gridindex">'+[pages.slice(2,start+2),pages.slice(start+2)].map(ps=>'<div>'+ps.map(p=>'<a href="#p'+idx(p)+'"><i>'+pad(idx(p))+'</i>'+text(p.title)+'</a>').join('')+'</div>').join('')+'</div>'
+}
+const mappts=[
+ [[62,97],[188,97],[317,41],[317,151],[445,97],[565,97],[669,97]],
+ [[61,96],[175,96],[312,40],[312,151],[440,97],[558,97],[670,97]],
+ [[62,106],[176,106],[306,39],[306,159],[446,106],[559,106],[665,106]],
+ [[61,97],[181,97],[318,40],[318,151],[450,97],[555,97],[665,97]],
+ [[63,145],[184,145],[245,40],[355,145],[464,90],[574,90],[668,90]]
+];
+function plan(p){
+ const n=p.n,pts=mappts[n-1], choices=n===3?['W','E']:['A','B'];
+ const legs=n===2?[[0,1],[1,2],[1,3],[2,3],[2,4],[3,4],[4,5],[5,6]]:n===3?[[0,1],[1,2],[1,3],[2,3],[2,4],[3,4],[4,5],[5,6]]:[[0,1],[1,2],[1,3],[2,4],[3,4],[4,5],[5,6]];
+ let lines=legs.map(([a,b])=>{const [x,y]=pts[a],[X,Y]=pts[b],col=([a,b].includes(2)?'#ffcb78':[a,b].includes(3)?'#97dbd0':'#f8ebd2');
+ return '<path d="M'+x+','+y+' L'+X+','+Y+'" stroke="'+col+'" stroke-width="3" fill="none" '+(a===2&&b===3?'stroke-dasharray="5 3"':'')+'/>'}).join('');
+ let unit=pts.map(([x,y],i)=>{
+ let color=i===2?'#ffcb78':i===3?'#97dbd0':'#f8ebd2',w= Math.max(71,Math.min(110,p.place[zh][i].length*(zh?16:8)+14));
+ return '<g transform="translate('+x+' '+y+')"><rect x="'+(-w/2)+'" y="-16" width="'+w+'" height="32" rx="2" stroke="'+color+'" fill="#113033" stroke-width="1.4"/><text fill="'+color+'" text-anchor="middle" y="5" font-weight="600" font-size="14">'+p.place[zh][i]+'</text>'+(i===2||i===3?'<text fill="'+color+'" x="'+(-w/2)+'" text-anchor="start" y="-22" font-size="12" font-weight="bold">'+choices[i-2]+'</text>':'')+'</g>'}).join('');
+ return '<div class="plan"><svg role="img" aria-label="'+text(p.title)+'" viewBox="0 0 730 205" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="g'+n+'" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 22V0H22" fill="none" stroke="#345256" stroke-width="1"/></pattern></defs><path fill="url(#g'+n+')" d="M0 0h730v205H0z"/><text x="16" y="22" fill="#b7d5c9" font-size="11" letter-spacing="1.4">'+l("ENTRY   →","起点  →")+'</text><text x="715" text-anchor="end" y="190" fill="#b7d5c9" font-size="11" letter-spacing="1">'+l("→   EXIT","→  出口")+'</text>'+lines+unit+'</svg></div>'
+}
+function choices(p){const track=p.n-1;return '<div class="pair">'+p.ab.map((v,i)=>'<button type="button" data-step="'+track+'" data-val="'+i+'"><strong>'+['A','B'][i]+'　'+text(v.h)+'</strong><p>'+text(v.b)+'</p></button>').join('')+'</div>'}
+function table(p){
+ const lines=data.vo.filter(v=>p.n===6?v.extra:!v.extra&&v.chapter==p.n);
+ return '<table class="dtable"><thead><tr><th>'+l('Cue · seconds','段落 · 秒')+'</th><th>'+l('Voice','角色')+'</th><th>'+l('Line','对白')+'</th></tr></thead><tbody>'+lines.map(v=>'<tr class="'+(v.extra?'dir':'')+'"><td>'+pad(v.order)+'  /  '+v.id+'<small>'+v.seconds+' s</small></td><td>'+text(names[v.speaker])+'</td><td>'+text(v.line)+(v.extra?'<small>'+text(v.dir)+'</small>':'')+'</td></tr>').join('')+'</tbody></table>'
+}
+function runs(){
+ return pages.filter(p=>p.t.startsWith('Route')).map((p,i)=>'<div class="state"><b>'+pad(i+1)+'　'+text(labels[i])+'</b>'+p.ab.map((v,j)=>'<button data-step="'+i+'" data-val="'+j+'">'+text(v.h)+'</button>').join('')+'</div>').join('')+'<div id="recap" role="status"></div>'
+}
+function update(){
+ document.querySelectorAll('[data-step]').forEach(b=>b.setAttribute('aria-pressed',String(path[+b.dataset.step]===+b.dataset.val)));
+ const [a,b,c,d,e]=path;
+ const result=c?2:(a?1:0), key=path.map(x=>x?'B':'A').join('');
+ const fight=[
+ ['The clutch is safe in the reeds. Vent the bellows beneath the ranged nests.','卵筏已入芦床。在远程巢下方让风囊泄气。'],
+ ['The mother has jammed the winch. Break both shackles to drop the pen into the channel.','母兽卡住了卷扬。卸掉两枚扣件，让暂养箱落进避浪渠。'],
+ ['Bait the Sexton into breaking the rack or cut the sling. Do not stand between her and the eggs.','诱司钟母兽撞坏货架，或割断吊网。别站在母兽和卵之间。']];
+ $('recap').dataset.ending=String(result);
+ $('recap').innerHTML='<h3>'+key+'　/　'+[l('Reef','贝床'),l('Pen','暂养箱'),l('Rack','卸货架')][result]+'</h3><p>'+text(fight[result])+'</p><p>'+[a?l('Lit gantry','栈桥有灯'):l('Reflective pipes','管道反光'),b?l('Square pilot','方钉试灯'):l('Ribbed pilot','凸棱试灯'),d?l('Wet landing · 9 s lift','东岸积水 · 升梯 9 秒'):l('Dry landing · 15 s lift','东岸干燥 · 升梯 15 秒'),e?l('8 s drop','落桥 8 秒'):l('4.6 s drop','落桥 4.6 秒')].join('　/　')+'</p><a class="pathjump screen" href="#p'+idx(pages.find(x=>x.t==='Route5'))+'">'+l('View the bridge plan →','查看终关路线 →')+'</a>';
+}
+function leaf(p,i){
+ let n=i+1, body='', isCover=p.t==='Cover', route=p.t.startsWith('Route');
+ let pic=p.pic?'<img class="photo" alt="" src="'+data.art[p.pic]+'">':'';
+ if(isCover){body=pic+'<div class="tag">'+l('THE GREY LINE   /   LAST TRAIN','灰线   /   末班车')+'</div><h1>GRAVEFARE</h1><h2>'+l('','冥票 · ')+text(p.title)+'</h2><div class="lead">'+text(p.lead)+'</div>'}
+ else{
+ body='<div class="tag">'+heading(p)+'</div><h2>'+text(p.title)+'</h2><div class="lead">'+text(p.lead)+'</div>'+pic;
+ if(p.t==='Index')body+=toc();
+ if(p.t.startsWith('Map'))body+=floor(p);
+ if(route)body+='<div class="metric">'+text(p.metric)+'</div>'+plan(p);
+ if(p.t==='Choices')body+=runs();
+ if(p.t==='Script')body+=table(p);
+ for(let [sign,...txt] of p.blocks){
+ if(sign==='?')body+=choices(p);
+ else body+=sign==='#'?'<h3>'+text(txt)+'</h3>':sign==='>'?'<div class="endnote">'+text(txt)+'</div>':'<p>'+text(txt)+'</p>';
+ }}
+ return '<section id="p'+n+'" class="leaf '+(isCover?'cover':route?'routes':p.t.startsWith('Map')?'map':p.t==='Script'?'cues':'')+'"><div class="head"><span>GRAVEFARE　/　'+l('GREYPORT','灰港')+'</span><span>'+l('WORLD & CAMPAIGN','世界设定与战役设计')+'</span></div><div class="text">'+body+'</div><div class="foot"><span>'+(isCover?l('FIELD EDITION   /   FIVE CHAPTERS','五章战役   /   创作本'):l('The forty-eighth seat','冥票　/　第四十八个座位'))+'</span><span>'+(isCover?l('ENGLISH','简体中文'):pad(n)+'  /  '+pages.length)+'</span></div></section>'
+}
+function fit(){
+ for(const el of document.querySelectorAll('.leaf')){
+ let t=el.querySelector('.text');t.style.zoom=1;
+ if(matchMedia('print').matches){
+ const free=1150-40-37-el.querySelector('.head').offsetHeight-el.querySelector('.foot').offsetHeight-5;
+ for(let step=1;step<17&&t.getBoundingClientRect().height>free;step++)t.style.zoom=1-step*.01;
+ }
+ }}
+function draw(){
+ document.documentElement.lang=zh?'zh-CN':'en';document.body.className=zh?'zh':'en';
+ document.title=zh?'冥票 · 第四十八个座位':'GRAVEFARE · The Forty-Eighth Seat';
+ $('book').innerHTML=pages.map(leaf).join('');$('jump').innerHTML=pages.map((p,i)=>'<option value="'+(i+1)+'">'+pad(i+1)+'   '+text(p.title)+'</option>').join('');
+ $('routebtn').textContent=l('Walk routes','路线推演');langBtn.textContent=l('中文','English');update();fit()
+}
+function current(){return [...document.querySelectorAll('.leaf')].filter(e=>e.getBoundingClientRect().top<150).length||1}
+function go(n){let dest=$('p'+n);if(dest)dest.scrollIntoView({block:'start'});$('jump').value=String(n)}
+$('jump').onchange=e=>go(e.target.value);
+langBtn.onclick=()=>{let i=current();zh=1-zh;draw();go(i)};
+$('routebtn').onclick=()=>go(idx(pages.find(p=>p.t==='Choices')));
+$('book').onclick=e=>{let b=e.target.closest('[data-step]');if(!b)return;path[+b.dataset.step]=+b.dataset.val;update()};
+window.onscroll=()=>{$('jump').value=String(current())};$('print').onclick=()=>window.print();window.onbeforeprint=fit;window.onafterprint=()=>setTimeout(fit,80);
+draw();
+</script></body></html>

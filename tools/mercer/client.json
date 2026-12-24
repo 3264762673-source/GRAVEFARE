@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "is_free": false,
+  "supports_party": false,
+  "player_identity_protocol": "game-player-v1",
+  "engine": "godot",
+  "runtime_kind": "client_only",
+  "game": {
+    "key": "brainrot-exe",
+    "name": "GRAVEFARE",
+    "version": "0.1.0",
+    "description": "Escort the last train through five chapters of a flooded industrial city. The first chapter and the opening of the Foundry are free.",
+    "default_language": "en",
+    "supported_languages": [
+      "en",
+      "zh",
+      "id",
+      "ja",
+      "ko",
+      "de",
+      "fr",
+      "es",
+      "pt",
+      "ru",
+      "it",
+      "pl",
+      "zh-hant",
+      "nl",
+      "tr",
+      "th"
+    ],
+    "translations": {
+      "de": {
+        "description": "Begleite den letzten Zug in fünf Kapiteln durch eine überflutete Industriestadt. Kapitel 1 und der Anfang der Gießerei sind kostenlos.",
+        "name": "GRAVEFARE"
+      },
+      "en": {
+        "description": "Escort the last train through five chapters of a flooded industrial city. The first chapter and the opening of the Foundry are free.",
+        "name": "GRAVEFARE"
+      },
+      "es": {
+        "description": "Escolta el último tren por una ciudad industrial inundada en cinco capítulos. El capítulo 1 y el inicio de la Fundición son gratis.",
+        "name": "GRAVEFARE"
+      },
+      "fr": {
+        "description": "Escortez le dernier train à travers une ville industrielle inondée en cinq chapitres. Le chapitre 1 et le début de la Fonderie sont gratuits.",
+        "name": "GRAVEFARE"
+      },
+      "id": {
+        "description": "Kawal kereta terakhir melalui kota industri yang terendam banjir dalam lima bab. Bab pertama dan awal bab kedua dapat dimainkan gratis.",
+        "name": "GRAVEFARE"
+      },
+      "it": {
+        "description": "Scorta l’ultimo treno in cinque capitoli attraverso una città industriale allagata. Il capitolo 1 e l’inizio della Fonderia sono gratuiti.",
+        "name": "GRAVEFARE"
+      },
+      "ja": {
+        "description": "水没した工業都市で最終列車を護衛する全5章の物語。第1章と第2章「製鉄所」の序盤は無料で遊べます。",
+        "name": "GRAVEFARE"
+      },
+      "ko": {
+        "description": "물에 잠긴 공업 도시에서 다섯 장에 걸쳐 마지막 열차를 호위하세요. 1장과 2장 ‘제철소’의 초반부는 무료입니다.",
+        "name": "GRAVEFARE"
+      },
+      "pl": {
+        "description": "Eskortuj ostatni pociąg przez zalane miasto przemysłowe w pięciu rozdziałach. Pierwszy rozdział i początek Odlewni są bezpłatne.",
+        "name": "GRAVEFARE"
+      },
+      "pt": {
+        "description": "Escolte o último trem por uma cidade industrial inundada em cinco capítulos. O capítulo 1 e o início da Fundição são grátis.",
+        "name": "GRAVEFARE"
+      },
+      "ru": {
+        "description": "Проведите последний поезд через затопленный промышленный город. Всего пять глав. Первая глава и начало второй, «Литейная», бесплатны.",
+        "name": "GRAVEFARE"
+      },
+      "zh": {
+        "description": "穿过水淹的工业城，护送末班列车驶向东岸。共五章，第一章和第二章「炉心截流」的开头可免费体验。",
+        "name": "冥票"
+      },
+      "zh-hant": {
+        "description": "穿越水淹的工業城，護送末班列車前往東岸。共五章，第一章和第二章「爐心截流」的開頭可免費試玩。",
+        "name": "冥票"
+      },
+      "nl": {
+        "name": "GRAVEFARE",
+        "description": "Begeleid de laatste trein in vijf hoofdstukken door een overstroomde industriestad. Speel het eerste hoofdstuk en het begin van de staalfabriek gratis."
+      },
+      "tr": {
+        "name": "GRAVEFARE",
+        "description": "Sular altında kalan sanayi kentinde beş bölüm boyunca son trene eşlik et. İlk bölüm ve ikinci bölümün çelik fabrikasındaki açılışı ücretsiz."
+      },
+      "th": {
+        "name": "GRAVEFARE",
+        "description": "คุ้มกันรถไฟขบวนสุดท้ายผ่านเมืองอุตสาหกรรมที่ถูกน้ำท่วมตลอดห้าบท เล่นบทแรกและช่วงต้นของโรงถลุงในบทที่สองได้ฟรี"
+      }
+    },
+    "id": "g_c7deafff86c3"
+  },
+  "client": {
+    "runtime": "godot-web",
+    "entry": "client/index.html"
+  }
+}

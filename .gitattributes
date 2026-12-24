@@ -49,3 +49,4 @@
 *.pck.gz filter=lfs diff=lfs merge=lfs -text
 # <<< game-studio-lfs v1 <<<
 /addons/gamewave_sdk/** !filter !diff !merge -text
+docs/field-study/gravefare/GRAVEFARE.html filter=lfs diff=lfs merge=lfs -text

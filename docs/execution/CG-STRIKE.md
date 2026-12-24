@@ -36,4 +36,4 @@ Only write specified paths, your own uid files and worktree docs/execution/CG-ST
 
 ## Results
 
-See /Users/kl/Documents/类似doom/tmp/wt/CG-STRIKE/docs/execution/CG-STRIKE/result.md for worker evidence after integration. Main coordinator records review in the release-independent CG directory.
+See [worker evidence](CG-STRIKE/result.md). Integrated 48a1ceb0 in 819fc262 on 2026-12-23. The integrated 4b5d44ec retained the 11.910 s cue. The strike and both surface families were checked on the real skinned model and projected lens. The inspection glass reconstructs the helmet surface and has no gameplay collision. git worktree list and a negative directory check confirmed removal of this job's tmp/wt/CG-STRIKE and the merged topic branch cg1223-strike. No creator checkout, other worktree or media history was cleaned.

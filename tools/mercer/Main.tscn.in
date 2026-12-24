@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://client/entry.gd" id="entry"]
+[ext_resource type="PackedScene" path="res://game/GameRoot.tscn" id="campaign"]
+
+[node name="Main" type="Node"]
+script = ExtResource("entry")
+
+[node name="GameRoot" parent="." instance=ExtResource("campaign")]

@@ -1,0 +1,183 @@
+@Cover|The Forty-Eighth Seat|第四十八个座位|bell
+The first thing children learn in Greyport is how to swim. The second takes years. When the sea knocks, keep the door shut.|灰港的孩子先学会游泳。第二件事得学上好几年。海在敲门的时候，别开。
+
+@Sound|Where a city can take root|海退之后，城从哪里长出来|storm
+At low water you can walk three miles beyond Greyport and still be standing on somebody’s roof.|灰港退潮时，你朝海里走上五公里，脚底下可能还是别人家的屋顶。
+#The planet Nacre|珠母星
+Two moons pull a cold ocean into the same narrow gulf. Most days the water climbs nine metres up the piers and slips away again. Twice a year their pulls coincide with the melt from the inland ice. Brown fresh water skims over a wedge of salt. That buried wedge keeps moving inland long after the surface seems to have turned.|两颗月亮把冷海挤进一道窄湾。平日，码头的水线每天爬高九米，再一点点退下。每年有两次，大潮恰逢内陆冰原融水入海。褐色的淡水浮在上头，盐水像楔子一样顺着河底往里钻。水面看起来已经在退，底下的海还在往城里走。
+#A harbour built in section|纵着长的港口
+Ships need deep water. People need the basalt shelf on the east bank. Between them lie six kilometres of settling clay. Each time the port sinks, the railway lays another deck above the old one. Downstairs becomes a workshop, then a nursery for shellfish. The wall still says BREAD.|海船吃水深，人却得住在东岸的玄武岩台地上。两边隔着六公里不断下沉的软泥。港口每沉一层，铁路就在上头加铺一层桥面。楼下先是铺子，后来改成了养贝池。墙上还写着“现烤面包”。
+#The one sound that travels|传得最远的声音
+Wind eats a shout. Black water swallows a lamp. A blow on a loaded iron pile will reach a diver three streets away. People here knock a house call on the rain pipe before they try the handle. They borrowed the habit from something already living under the house.|风能吹散喊声，黑水能吞掉灯光。在承重铁桩上敲一下，隔三条街的潜水员都听得见。灰港人回家总先在落水管上敲家里的暗号，才去拧门把手。这习惯是跟屋底下的东西学的。
+>High bank • homes and dry docks. Middle decks • rail and furnaces. Tide floor • registry, locks and lost streets.|高岸住人，修船。中层行车，炼钢。潮底藏着登记所、闸室和失去的街道。
+
+@Sound|A winter on the flats|从一片滩涂过完一年
+A good bed can feed a street, quiet a storm and put a plate of armour on a soldier. It cannot do all three in the same year.|一片好滩能养活整条街，能挡住一场风暴，也能给士兵打一副甲。三件事不能在同一年做。
+#Thaw · the rust gardens|融冰季 · 锈园
+Fresh springs carry dissolved iron out of the rock. At the thin seam where they meet oxygen, orange microbial felt grows. In the light, glassreed roots trap that felt and the silt it binds. You can lift a square of shore like wet carpet. Small fish shelter in the clear upper stems.|泉水把铁从岩缝里带出来。水刚遇见氧气的薄层里，橘色菌毡铺开。浅水里的玻芦靠日光生长，须根兜住菌毡和淤泥。整片海岸能像湿地毯一样掀起一角。小鱼躲在透亮的芦秆之间。
+#Long light · the shell beds|长昼季 · 贝床
+Hinge mussels filter drifting cells and algae. Their mineral plates grow in overlapping leaves around a flexible seam. Dead shells break the waves. Their pockets hold water through the ebb. Reed crabs rasp the soft hinge, shedding flakes that feed the next bed of microbes.|铰贝滤食浮游菌和藻类，一层层矿质薄片绕着柔软的铰缝叠起来。死贝壳砌成消浪的礁，退潮后壳窝里还能留水。芦蟹刮食软铰，碎屑又养出下一层菌毡。
+#Black tide · the crowded roots|黑潮季 · 挤满了的芦根
+The crabs climb when dense salt water smothers the mud. Their hunters follow. Brooding animals carry eggs above the oxygen-poor water, fastening them under the last wet ledge. The yard’s warm drains now offer wet shelter all winter. For the first time, two broods are feeding on one shore.|浓盐水压住泥面，底下缺氧，芦蟹就往高处爬。猎食者紧随其后。抱卵的母兽把卵带出缺氧水层，黏在最高一道潮湿的石檐底下。如今站场暖沟整个冬天都不冻。海边头一回挤着两窝同年出生的幼兽。
+#Lean months · the return|枯季 · 归还
+White hookbills fish out stranded young. Brine moths strip carcasses. Their pale larvae glow where air reaches the rot. Lock crews follow those pinpricks to air pockets. A field full of lights usually means a hard winter for the fishermen.|白钩鸟啄走搁浅的幼兽，盐蛾在尸体里产卵。空气渗进腐肉的地方，淡白色幼虫就会发亮。闸工循着这点微光找气穴。遍地都是灯的年景，渔民的冬天往往很难过。
+>On the flood, follow the crabs uphill. On the ebb, follow the birds home. — Greyport tide primer|涨潮跟着蟹往上走，退潮跟着鸟回家。——灰港小学潮汐课本
+
+@Sound|What learned to knock|敲门声是怎么长出来的
+A mother drummed against the root. A scattered brood found her in the dark. Long before there was a door, there was an answer.|母兽在芦根上叩了一下，走散的幼兽在黑暗里找到了她。世上还没有门，就先有了应答。
+#A family of six-limbed shore hunters|长着六条腿的潮间带猎手
+Knellbacks once hunted in reed forests. Two forelimbs test the mud. Four rear legs can carry the body between pools for as long as the folded gills stay wet. A fan of hollow plates on the chest copies a short train of impacts through the ground. An adult that repeats its young’s call gathers more of them before the tide turns.|叩甲兽曾在芦林里捕食。前两肢试探淤泥，后四肢撑起身体。只要叠鳃还是湿的，它们就能在潮池间行走。胸前一扇空心甲片能把脚下刚传来的几下震动照着敲回去。善于回敲幼兽呼声的成兽，转潮前总能多找回几只。
+#What the sea can copy|海会学什么
+It can repeat a familiar rhythm a few seconds late, or send it round a bed in a chain. It cannot reproduce words, read a light or choose between two marked handles. A silent station may simply have run out of animals to pass the call on.|它能隔几秒复敲熟悉的节律，也能一只接一只地把声音沿着贝床传远。它说不出人话，看不懂信号灯，更不会从两根有标记的手柄里选一根。管线上忽然安静，也可能只是附近已经没有下一只兽替它传声。
+#The railway changed the hunt|铁路改变了捕猎的方式
+A wheel joint produces the stutter of crabs breaking shell. A pump makes the slow pulse of a brooding chest. The strongest of these signals comes from the wet iron underfoot. The bell overhead has a cork mounting. Ringing it is safe. Driving its relay through a flooded pier is what brings the pack.|列车碾过轨缝，听着像芦蟹在破壳。泵的低鸣，像抱卵兽的胸甲在起伏。湿铁最能传这种震动。头顶的大钟垫了软木，钟声本身很安全。引来兽群的是水下桥墩里的中继机。
+#A change measured in generations|两种速度的改变
+The plate fan took ages to evolve. Moving into the drains took one cold night. For eighty winters hatcheries have also bred the young that cling hardest to steel. Those escaped stock now dominate the inner harbour. Old fishers can tell them by the blunt tips of both hooks.|胸甲的结构演化了漫长岁月，搬进暖沟只花了一个寒夜。过去八十个冬天，育苗场还一直挑最能抓牢钢壁的幼兽留种。逃出去的养殖种如今占满内港。老渔民看一眼两只钝钩就知道。
+>Two short. One long. Kit can tell you who taught her that knock. She cannot tell you who just answered it.|两短，一长。基特知道是谁教她这样敲门。她不知道刚才应门的是谁。
+
+@Field|Four threats and a warning|四种威胁，一种预警
+Learn to read a feeding ground before you draw a weapon. The best scouts on this coast used to mend nets.|要拔枪，先看懂这片滩是谁在吃饭。海岸上最好的侦察兵，过去都补过渔网。
+#01   Skitter   /   juvenile knellback|01   跑潮仔   /   叩甲兽幼体
+Peels crabs off timber in groups. The hooks go flat a beat before a lunge. It tries the widest wet flank and backs off dry grating when a softer target passes. Show three at the first carcass. A moving skip can draw two away. Existing fast melee rig.|成群从木桩上剥蟹。扑击前，两只钩会先贴平。喜欢绕湿的那一侧，有软的猎物经过就会放弃干燥格栅。开场尸堆放三只，一辆滑过的废料斗能引开两只。沿用近战快怪骨架。
+#02   Limejack   /   reef snail|02   灰盏螺   /   礁生软体动物
+Etches holes in mussel hinges with sour saliva. On the wall its throat pales, then a low arc splashes across one lane. A hard knock dislodges it. Without the shell beds it would starve. Fire through the throat or take the overhead cover. Existing ranged slot.|用酸唾蚀开铰贝。爬墙时喉囊先发白，接着一道低弧酸液封住一条通路。震一下附着面，它会摔落。没了贝床它也会饿死。可射喉囊或从雨棚下穿过。沿用远程怪位。
+#03   Bellows   /   floating scavenger|03   风囊蠕虫   /   漂浮食腐类
+A gas bladder lifts it from the mud to floating carrion. In the hot works it vents in three white spurts. A careful shot through the loose valve bleeds it down. A puncture to the taut side bursts it across friend and foe. Existing explosive slot.|借气囊从泥底浮到腐肉旁。进了热厂房，它会连喷三口白气。打松弛的排气瓣能让它瘪下去。打绷紧的一侧，爆裂会波及人和兽。沿用自爆怪位。
+#04   The Sexton   /   a breeding female|04   司钟母兽   /   抱卵成体
+A missing left hook and a length of red mooring chain identify the same animal at three stations. It follows an egg raft snagged on the mail axle. Its shell locks head-on. A charge that misses exposes the wet seams. Return its clutch to a live bed and it may leave the train alone.|左钩残缺，背上挂着红色缆链。三站见到的都是同一只。它追的是卡在邮车轴上的卵筏。正面冲撞时甲叶闭合，撞空后侧腹会露出湿缝。把卵送回活着的贝床，它就有理由放过列车。
+>White hookbills rise before a rush. Give their shadows and the ripple in the drain the same lead time as the warning call.|白钩鸟先惊飞，兽群才冲上来。鸟影、排水沟的波纹和警叫要同时给出预警。
+
+@Coast|What the ships cost|一艘战舰要吃掉多少海岸|pumps
+The first settlers packed the joints of their pressure pipes with strips of mussel hinge. A hinge that could survive the tide could keep a hull tight in the cold between worlds.|第一批移民把铰贝的软铰裁成条，填实压力管的接缝。能熬过潮汐的软铰，也能在星际严寒里封住船壳的接缝。
+#The long bargain|几百年的交易
+The Iron Littoral is a chain of fortress ports on nineteen settled worlds. Its fleets defend the grain routes. Each port owes a part that the others cannot make in quantity. Nacre owes flexible seals and shell laminate. Miss a shipment of gaskets here and an island on another world goes hungry for a year.|铁岸同盟在十九个有人定居的世界筑起要塞港链。舰队护送粮船，各港交出一种别处难以量产的零件。珠母星交软铰密封件和层压甲。一枚垫圈没能上船，远方一座港口就可能得再等一年才有粮。
+#Why people breed a predator|为什么还要养吃人的东西
+Knellbacks keep crabs off the beds. Farmers hang steel frames over the water and collect cast plates after a moult. A soldier’s pauldrons may carry a whole season’s work. Lockhands wear boiled reed under the steel to stop their boots calling the animals back.|叩甲兽吃掉啃贝的芦蟹。养殖户往水里放钢架，等兽蜕甲再取壳。一副肩甲能花掉一家人一季的收成。闸工还得在靴底的钢板下塞进煮软的芦芯，免得自己把兽群招回来。
+#The siege beyond the sky|天外的围城
+Two dock worlds are under blockade. To keep the hospital ships moving, Greyport stripped its old breakwater reef for quick stock and diverted furnace water through the hatchery. The ships sailed. That winter the harbour lost its wave brake and raised a second brood.|两座船坞星遭到封锁。为了让医疗船及时出港，灰港拆了外滩老礁补货，又把铸造厂的热水引进育苗场。船按时开走了。这个冬天，港口失去了消浪礁，还多养出了一窝幼兽。
+>One order gets a hospital ship out of dry dock. The same order puts teeth in a railway station.|一张调令让一艘医疗船驶出干坞，也让一座车站长出了牙。
+
+@Coast|The second bell|第二声钟
+Once, six keepers went out on a broken span. The railway rang the all-clear when the train arrived. On the sixth morning one keeper came back with five names punched through a strip of tin.|有一回，六名守桥人上了断桥。火车一到站，铁路就敲了平安钟。第六天早上，一个人带着一条打出五个名字的锡皮走了回来。
+#The rite of leaving a place|留位礼
+At supper, a family lays a spoon across an empty bowl for anyone still on shift. At the docks the first bell counts the cargo. The second is rung by the last worker off the quay. In a city loud enough to break teeth, the silence between the bells has become sacred.|吃晚饭时，谁还没下工，家里就在他的空碗上横搁一把勺子。码头第一声钟点货，第二声由最后一个下工的人来敲。在这座吵得能把牙震碎的城市，两声钟之间的安静成了神圣的东西。
+#Spanwatch   /   the armoured order|守桥战团
+Families of the missing founded the Spanwatch. Its companies travel with siege bridges and shipyard guns. Recruits spend a year in salvage. Their first test in powered plate is to lift a child-sized dummy out of a pipe without breaking a single egg sewn into its coat.|失踪者的家属组建了守桥战团。各连带着攻城桥和船坞炮随舰出征。新兵先在打捞队干满一年，才有资格穿动力甲。第一次披甲考核要从管道里抱出一个穿着童衣的配重假人，衣襟里缝的鸡蛋一颗都不能碎。
+#What a suit remembers|铠甲记住什么
+A diver’s pressure collar became the gorget. A pile driver became the powered heel. A shuttered amber lamp sits in the gap between two uneven spans on the breast. Blue-black enamel hides salt burns. Each keeper keeps the lamp lit until the last person is counted. Seven wears a suit rebuilt for the ninth time.|潜水服的耐压领成了护颈，打桩锤成了动力靴跟。胸甲上两截高低不齐的桥之间，嵌着一盏有闸片的琥珀灯。青黑珐琅盖住盐蚀的斑点。人没点齐，灯就一直亮着。七号穿的那副甲已经翻修过九次。
+#Who can refuse a command|谁能拒绝命令
+Breakwater Command controls the water doors. The rail union holds the brake handles. The Spanwatch may demand one test of a rescue line before a crossing. No office holds all three powers. That division was written by the widows of the iron piers.|堤防署管水门，铁路工会管刹车。每次过桥前，守桥战团有权要求试一次救生索。三项权力从不在同一个人手上。这一条是铁桩码头的遗孀们写下的。
+>One light stays on till we’re all home.   /   Inscription inside the left gauntlet|人没回齐，留一盏灯。   /   左手甲内侧铭文
+
+@Coast|A day under armour|甲胄之下的一天
+From orbit, Greyport looks like an open hand. Five shipyards reach into the gulf. The guns on the knuckles fire once each dawn to burn the salt out of their throats.|从轨道望下去，灰港像一只张开的手。五座船坞伸进海湾。每天清晨，指节上的巨炮依次开火，烧净喉管里的盐。
+#Before shift   /   the broth market|上工以前   /   汤市
+Outside the pump chapels, net menders serve mussel broth in the cast ends of discarded shells. Every stall keeps a stick of blue glaze for children marking safe roofs on evacuation maps. A runner with a dry hem has money for the upper walk. A runner with bare feet has learned where the iron gets hot.|泵房礼堂外，补网人拿废贝壳的尖头当碗，卖一口热汤。每个摊子都备着蓝釉笔，供孩子在逃生图上标记能落脚的屋顶。裤脚干爽的信差有钱上高廊。赤脚跑的信差，记熟了哪几块铁板烫脚。
+#Noon   /   the fleet tithe|正午   /   舰队征课
+When a levy falls short, each yard has a choice. Surrender its winter seal stock or send a suit of armour with a trained wearer. The ward that raised Seven surrendered him at nineteen. His neighbours still put his boots on the roof at festival time to show the tax was paid. His mother has had them resoled twice.|征课不够，每座船坞得交出过冬用的密封件，或者交一套甲，连同一个会穿甲的人。养大七号的街区在他十九岁时交出了他。每逢过节，邻居还会把他的靴子放上屋顶，证明这笔税已经缴清。他母亲给那双靴子换了两次底。
+#Dusk   /   the dry procession|黄昏   /   干岸巡行
+The fleet sends home its damaged suits standing upright in the holds. At dusk the families of a company walk beside the empty armour as it is hauled to the furnace. A lit breast means the keeper has been found. A dark one means the family still owns a claim on the search boats. The pay clerks want every light lit by year’s end.|舰队把破甲直立着装在货舱里运回家。黄昏，整连的家属跟在空甲两边，陪它们一路走到炉边。胸灯点亮，表示已经找到过穿甲的人。胸灯没亮，家属就还有权申请搜救艇。薪俸处希望年底以前，所有灯都能亮起来。
+#Why the marshals need the union|署长为什么还得找工会
+The fleet can seize a locomotive. Only the drivers know which rails still carry a train after a winter under water. A little brass spoon hanging in a cab means the driver will wait for a keeper’s signal. Lan’s came from a kitchen that is now six metres below her wheels.|舰队可以征走车头。只有司机知道，泡过一个冬天，哪条轨还能过车。驾驶室挂着小铜勺，意思是这位司机愿等守桥人给信号。许岚那把勺子来自一间厨房。如今厨房在她车轮下方六米。
+>Spanwatch field custom keeps an open lamp burning. The lamps on the returned empty suits are lit by the clerks to close a file. The two rites are at war.|守桥人亮起胸灯，是因为还要找人。书记员点亮归还的空甲，是为了结案。两种仪式正面相撞。
+
+@Coast|The fare paid in advance|冥票
+A gravefare is a right to cross, bought with the risk of staying behind. The name began as an insult. You can still be fined for saying it in a ticket office.|有人留下来冒死，换另一个人过河。这张票俗称冥票。在售票厅里说出这两个字，到今天还得罚钱。
+#What the law promises|契约怎么兑现
+A tide crew signs on before the flood. Each worker names one person to ride. The clerk splits a punched brass ticket. One half goes to the nominee. The other stays on the worker’s cord. When the water doors shut, passage vests for good, even if the worker survives. Without that clause, families once fought rescuers on the docks.|涨潮班开工前，每人指定一名乘车人。书记员把冲好孔的铜票分成两半，乘客拿一半，另一半系在工人颈绳上。水门一合，车票就生效，工人活下来也不会失效。早年没有这条，家属曾在码头上拦过救援队。
+#Why a letter goes to the dead|信为什么要寄给死人
+Families leave letters in a return cart before boarding. The crew records a brief reply for each household on one brass drum during muster. After sealing, the office stamps every worker LOST for payroll and redirects the cart to the Registry. Paper is cheap. Keeping a search party on pay is expensive.|乘客上车前把信投入回邮车。工人点名时，每家在同一根铜筒上留一小段回话。封闸以后，薪俸处把整班人盖成“推定罹难”，回邮车改送登记所。纸很便宜，让搜救队继续领工钱很贵。
+#Three ways of counting|三本账
+Forty-seven lockhands signed. Forty-seven named riders boarded, including Kit. Lan drives from a separate cab. Seat 48 is the return place reserved by the union for the keeper working outside the train. A rescue cage on the other side of the wall has its own ledger. Nobody can fill a seat twice.|四十七名闸工签字，四十七位指定乘客上车，基特也在其中。许岚在独立驾驶室执勤。工会把第 48 席留给车外的守桥人。墙另一边的救生笼另记一本账。谁也不会被算两次。
+#Why the Registry stands in water|登记所为何修在水下
+Its lowest room was built at street level. It now sits inside the sealed foot of the bridge. The drum’s centre carries voices. Its soft outer rim records the load on the rescue cable. Both survive a blackout. The stylus touches the rim whenever a human tests the cable.|记录室建成那年就临街，如今却在桥脚的水密舱里。铜筒中段刻人声，外圈的软铜记救生索负荷。两者都不怕断电。每次有人试索，刻针就落在外圈上。
+>“If my father gets out, do I give back my half?”   “No, love. You show him where you sat.”|“爸爸要是出来了，我得把票还回去吗？”   “不用，孩子。你指给他看你坐在哪儿就好。”
+
+@Witness|Five people on one line|一条线上，五个人
+Every one of them is right about one danger. None of them can see the whole harbour.|他们各自看清了一种危险。没有谁看得见整座港。
+#Seven   /   keeper of the south span|七号   /   南桥守桥人
+He used to rivet hatch covers. His stamp cleared a bent outer linkage for one more tide, provided a hand stood by the wheel. He took the watch himself until an early evacuation order sent him to the bell. Nell relieved him. His first instinct is to pay the debt by dying on the job. He will have to live long enough to put his name on the report.|他曾是铆工。外舱门连杆弯了，他签过一次限用许可，只要有人守在手轮旁，就能再撑一潮。他原本亲自守轮，撤离令却把他调往钟楼。替他站过去的人叫内尔。他一心想用死还清这笔账，可要在事故报告上签名，他得先活下来。
+#Lan Xu   /   driver of the last train|许岚   /   末班车司机
+Lan grew up sleeping above a signalling shop. She can hear a cracked wheel from the cab. A train she once held for a late crew froze to the track with children inside. She will stop for a plan with a departure signal. She will never promise to wait forever.|许岚在信号修理铺楼上长大，坐在驾驶室里就能听出轮缘的裂口。她曾等一班晚归工人等到整列车冻在轨上，车里还有孩子。她肯为一个有发车信号的方案刹车，却绝不会再答应“等到你来”。
+#Kit Vale   /   seat 47|基特·维尔   /   47 席
+Kit paints roofs on the backs of old fare slips. Salt takes the numbers off a door long before it dulls blue kiln glaze. For a child who delivers lunches to the lockhands, a roof is an address. She notices how her mother changes a knock when both hands are full.|基特爱在旧票根背面画屋顶。盐雾能把门牌蚀光，却拿蓝釉瓦没什么办法。对一个天天给闸工送午饭的孩子，屋顶就是地址。她还知道妈妈拎着两手东西时，敲门声会少哪一下。
+#Nell Vale   /   fitter on relief|内尔·维尔   /   替班钳工
+Nell has one hour of training shift left to claim a pension. She wrote the emergency rigging instructions in pictures so crews from other worlds could read them. The last drawing shows a brake shoe that fits two machines. She drew it on whatever Kit handed her.|内尔还差一小时带徒工时就能领年金。她把应急挂索法画成连环图，好让外星港来的工人也能看懂。最后一幅画着一块能装到两台机器上的制动靴。基特递来什么纸，她就画在什么纸上。
+#Marshal Rill   /   keeper of the flood wall|里尔署长   /   堤防指挥官
+A false rescue call once drowned his ward when he opened a flood door. Now eighteen thousand sleep behind his wall. He signed the reef requisition. He will log his own name beside Seven’s if he can be shown a way to keep the wall shut.|他曾听信水下的呼救开过水门，淹掉了自己长大的街区。今晚，墙后睡着一万八千人。征用消浪礁的命令是他签的。只要看见一条不用开水门的救人路，他愿意把自己的名字签在七号旁边。
+
+@Witness|The night the line went down|潮水越过水尺的那一夜|pressure
+The bridge gets one fall. The tide will take the drive house before the flywheel can wind it up again.|桥只能落一次。飞轮还来不及重新蓄力，潮水就会淹没机房。
+#Six weeks before high water|六周前
+The last reef cutters take the winter ridge. Rill signs. The yard keeps its hottest nursery running to replace the loss. The new clutch settles under a mail siding. Seven signs a one-tide repair permit the afternoon before the workers go below.|采礁船拆掉最后一道冬礁。里尔签字。站场为了补产，彻夜开着最热的一座育苗池。新卵群黏在邮运支线下方。工人下井前的那个下午，七号签了一张只准用一潮的维修许可。
+#22.10   /   First seal|22.10   /   首次封闸
+The salt wedge slips past the river gauges. A surge knocks out the lower voice trunk. Forty-seven tickets mature. Six hands make it into the sealed rescue bell. Its outer wheel jams. Nell stays outside to turn it. The others hear the bolts slide home, then water over the roof. The sheared linkage is logged as a closed door. The driver knows only that the crew has gone quiet.|盐水楔越过了河面水尺。浪头打断下层话缆，四十七张票生效。六名工人进了密闭救生钟，外轮卡死，内尔留在外面扳轮。他们听见锁舌合拢，接着水漫过舱顶。断连杆的仪表只报了个“门已关”。司机只知道闸班失联。
+#04.40   /   The last crossing|04.40   /   最后一次过桥
+The surge floods the holding station. The train has to leave for the high bank. The old foundry is the last passenger stop. The only track beyond it is a freight spur to the dawn bridge. At 05.40, just as the sun comes up, the lower works will be flooded to spare the wall. The bridge must fall before then.|回涌淹上候车站。末班车必须开往高岸。铸造厂是客运终点，再往前只剩一条通向破晓桥的货线。五点四十分天亮时，整片下层工区就要进水泄压。桥得赶在那之前放下来。
+>Hold back the truth about the wheel. At first, show only a gloved hand passing a lamp and the edge of a permit.|玩家直到天亮才有资格知道那只手轮的真相。开场镜头只给一只戴手套的手和一张签了字的纸。
+
+@Witness|How to lift six people|怎样把六个人带上来
+Every longshoreman knows what happens when a bridge comes down. Somewhere, something heavy goes up.|每个码头工人都知道，一座桥落下的时候，必有一样重东西在别处升起来。
+#The old rescue gear|旧式救生机构
+As the bridge leaf falls it winds a separate hauling drum through a reduction gear. A toothed safety shoe keeps the rescue line from running backward. The shoe was removed to keep the hospital freight moving. The mail cart still has its matching part. Use the yard chocks before you remove it.|桥叶靠自重下落，经减速齿轮带动独立卷扬筒。带齿的止逆制动靴咬住救生索，防止倒转。原件被拆去抢修医疗船的货运线，邮车上还有一块同规格的。拆之前，得把邮车的轮子楔死。
+#The honest test|一次有效的试验
+The rescue bell has two spring pedals inside. A sealed pair of pilot lines runs to HIGH and LOW lamps in the Registry. The operator lights one, holds it for an interval of their choosing, then cuts it. Answer on the matching pedal for the same interval. Teeth on a pipe can never move the pedals inside a sealed bell. The rim records a small test lift under load.|救生钟内有两个弹簧踏板。两路密封先导管直通登记所的高、低位灯。试验员任选一灯，按自己决定的时长点亮再熄灭。钟里的人要踩住同侧踏板，灯灭就松。管外的兽牙碰不到舱里的踏板。试抬一小段，实际载重会刻在铜筒外圈。
+#What comes back up the shaft|带回地面的东西
+Only the first line isolated at the Foundry held pressure through a full gauge cycle. Use it for the test. A raised flag establishes life. The weight trace proves the bell can be lifted. Neither tells you who is inside. The occupants set a separate dial to SIX. Only a successful test lifts the dial and a hand-sized port level with the dry bay. Only at the tower can the marshal compare the trace with the safe band and unlock the coupling. The recorded voices have no authority over the machinery.|炉房里最先隔离的管线走完了完整的压力循环，只有它能用于试验。先导旗升起，证明有人。载荷线在安全区内，说明吊得动。这两件事都不告诉你里头是谁。另有一只机械数盘由舱内的人拨到“六”。只有试抬成功，盘面和手掌大的观察窗才会升到与试验台平齐。署长得在塔上比对载荷刻线，才能解除联轴器的锁。录音本身对机器没有控制权。
+#One motion, two arrivals|一次动作，两个落点
+The rescue bell rises into an isolated receiving dock above the water, outside the inhabited wall. The train crosses to the dry city. If the load is too high, a pin shears. The bridge falls and the bell stays below. The reserve brake and the proof test are what keep that pin intact tonight.|救生钟升进高于水面的隔离坞，坞在居民区墙外。列车过桥进干城。若载荷过大，安全销剪断。桥照落，钟留在底下。今晚，备用制动靴和试抬记录让这枚销子得以保全。
+>The rescue bell is a sealed room. The belfry bell is a signal. A child can tell the difference. Use a cabin icon and a strike icon.|救生钟是一间密闭舱，钟楼大钟发出信号。两者分别用舱体和钟锤作标识。
+
+@Act1|The bell under water|水下的第一声钟|bell
+At 04.40 a voice in Seven’s ear says there are forty-seven people on the train. The ink on his glove has the backwards shape of his signature.|四点四十分，耳机里有人说车上有四十七个人。七号手套上沾了油墨，倒着印出自己的签名。
+#An answer at the wrong end|不该有回音的地方
+Lan bangs the heel of a torch against her brake pipe. Two sharp blows, a drag of metal. Something under the platform answers. A little girl climbs onto the luggage rack and tries to work the window catch. Her mother has come for her.|许岚拿手电尾盖敲制动管。两声脆响，一声拖长的金属声。站台底下有东西应了。小女孩爬上行李架去扳窗扣。她以为妈妈来接她了。
+Seven puts one hand on a pile. Through the flooded grille the player sees a little animal flatten its hooks and ring the plates of its chest. The same call passes to another, then another. Seven closes his fist. Lan locks the windows.|七号把手按在铁桩上。玩家隔着进水的格栅，看见小兽压平双钩，振动胸前甲片。一只传给下一只，又传给下一只。七号握紧拳头，许岚锁上车窗。
+#Who stays on the bank|谁留在岸上
+He crosses the service gallery and must choose where the last circuit goes. Feed water back into the stranded reed bed, or keep the work lights on over the next station. He rings the evacuation bell. The train pulls clear before he does.|他绕过检修廊，得决定最后一路电送去哪里。给搁浅的芦床回水，或者让下一站的工灯继续亮着。他敲响撤离钟。列车先走了，他还在岸上。
+Kit makes Lan count again. She has kept the end seat for the man with the bridge on his chest. When the child asks what number to write on the slip, the keeper says seven. She folds the paper very carefully and writes forty-eight.|基特坚持要许岚再数一遍。她把最后一个座位留给了胸口有桥的人。她问该在票上写几号，守桥人回答，七号。她把纸工工整整地折好，写上四十八。
+>Cut on the paper crease to the seam in a steel door. Seven takes the maintenance incline. The train takes the long curve round the flooded basin.|沿纸的折痕切到钢门的接缝。七号走检修斜井，列车绕着进水的港池兜一个大弯。
+
+@Act2|The winter hatch|冬天孵出的东西|pressure
+The old sign still says TERMINUS. There is another track under the furnace. This one was built for ore.|旧站牌上还写着“终点”。炉底下另有一道轨，过去用来运矿。
+#A warm place to be born|一处温暖的产房
+There is a tide mark halfway up the furnace wall. Everything below it is furred with little white hooks. Seven finds a consignment stamp on the bare brake mount. The steel was taken for the same convoy that cost the port its reef. The stamp below it, on the hatch permit, is his own.|炉墙半腰有一道潮痕，线下密密麻麻全是白色小钩。七号在空着的制动座上看见一枚调拨章。拿走钢件的，正是耗掉老礁的那支船队。下面那张舱门限用单上，是他自己的章。
+The first isolation wheel sends the pressure elsewhere. The second seals the leak. Clean water moves through the cooling jacket again. In the hush a little pilot flag twitches. Lan marks it as a fault. Seven writes down which line moved first.|第一只隔离阀让压力改道，第二只封住泄漏。清水重新穿过炉心夹套。四周静下来，一面小小的先导旗抖了一下。许岚当成故障记下。七号记住的是哪一路先动。
+#The price of a seat|一个座位的代价
+He reaches the middle platform with a handful of shell dust. Kit lifts her bag so that he can sit. He makes it as far as the edge of the seat. A coupling slams at the back. The freight points will not clear while the mail car is on them.|他攥着一把甲壳粉末走到中央站台。基特挪开书包让他坐。他刚碰着椅沿，车尾传来一声猛烈的挂接响。邮车还压着货线道岔，列车过不去。
+Through the window he sees a broken red chain dragging behind a vast hooked shoulder. Something on the axle is beating in time with it. He sets his helmet on the seat for one second. Then he puts it back on.|隔着窗，一条断红链拖在一副巨大的钩肩后。车轴上有东西正跟着那条链子的节奏搏动。他把头盔在椅子上搁了一秒，又戴了回去。
+>Count forty-eight present at the platform. Keep the journey open. The player has seen what Seven might get to keep.|此处只报站台到齐四十八人。列车还没到家。让玩家先看一眼七号有可能保住的生活。
+
+@Act3|Return to sender|退回寄件人
+A clerk has stamped LOST across every destination. The ink is so fresh that it comes away on the metal thumb of Seven’s glove.|书记员在每一个收件人栏上都盖了“推定罹难”。油墨还没干，沾在七号手甲的金属拇指上。
+#The girl who knew the roofs|认得屋顶的女孩
+The cart rolled down when the points lost pressure. It carries all the letters from the train. Kit asks for the one with the blue roof. There are eleven blue roofs on the sheet. She tells Seven to find the one missing a corner. Her mother cut that tile to clear a rain pipe.|道岔失压，邮车顺坡滑下来，车里装着全车乘客的信。基特要找那张画着蓝屋顶的。纸上有十一座蓝屋顶。她让七号找缺了一角的那座。那块瓦是妈妈亲手割的，好给落水管让路。
+On the doorstep a stick figure carries a saucepan in each hand. No fingers left for knocking. A smudge on the drainpipe marks the toe of a boot.|门口有个小人，左右手各提着一口锅，腾不出指头敲门。落水管上的一团铅笔印，是她踢上去的靴尖。
+It is a child’s map of the ward. On the back Nell has drawn the mail brake twice, once beneath a cart and once beside the rescue hoist. Kit had folded the diagram inward to keep the good side clean. Seven lays the paper against the real bolt heads. All four fit.|这是孩子画的街区地图。背面，内尔把邮车制动靴画了两遍，一遍在车下，一遍在救生卷扬旁。基特把画着零件的一面折进去了，免得弄脏正面。七号把纸贴上真螺栓。四个孔全对得上。
+#Nothing is chasing the letters|它追的是什么
+Two routes cross a flooded sorting floor. At the second set of points the cart tips and a milky raft unfolds from the axle. The giant at the edge of the yard stops dead when it stops moving. Seven can slip the raft into a nursery drain or send it ahead on the overhead sling to clear the track.|两条路线交错穿过进水的分拣场。第二副道岔扳到位，邮车一斜，一团乳白色的卵筏从车轴下展开。它停下，站场边缘的巨兽也跟着停下。七号可以把卵筏拨进育苗沟，也可以把卵装进架空湿网送往前方，先把铁轨清出来。
+Lan brakes over the freight junction. The rail union gives her one crossing and no second attempt. Seven sends the cart down on the mail lift. This time he travels with the letters.|许岚把车停在货线汇合口。工会给她的过桥机会只有一回。七号把邮车送上邮运升降梯。这一次他跟信一起下去。
+Seven taps the pilot flag on the diagram. Lan remembers it moving. She takes the little brass spoon off its hook and hangs it on the brake. On the timetable she circles 05.32. That is when she will ask Rill to drop the bridge, with or without the bell. Eight minutes to clear the crossing. It is all she can risk.|七号点了点图纸上的先导旗。许岚记得它动过。她摘下小铜勺，挂上刹车柄，在时刻表上圈住五点三十二。到点无论救生钟挂上没有，她都得请里尔放桥。距工区泄洪只剩八分钟过桥。她最多只能赌到这里。
+>Lan takes the train to the tower siding. Cart, keeper and drawing descend together. The clock advances at story cuts. Pausing costs no lives.|许岚把车开到塔边待避线。邮车、七号和图纸一起下井。时钟随剧情节点推进，暂停不会害死人。
+
+@Act4|A hand on the other side|另一边有一只手
+In the Registry the dead are still on the payroll for the first six seconds of every recording. Then a clerk calls the next name.|在登记所里，每段录音的头六秒，死者还领着工资。六秒以后，书记员便念下一个人的名字。
+#A mother on the cylinder|铜筒里的母亲
+Seven chocks the cart. He slides its shoe into the empty housing until the teeth meet. He starts the recorder. The stylus hovers above a turning band of copper. As he reaches past it, a playback pin catches. Two short knocks. One long.|七号楔紧车轮，把制动靴滑入空座，直到齿口咬合。他启动记录器。刻针悬在转动的铜带上方。他伸手越过筒身时，碰着了一根拾音针。两短，一长。
+Kit says it was her mother. Seven looks at the groove going round under the needle and lets the knock come round a second time. He has to tell her when it was made. For a while the radio stays open and nobody speaks.|基特说那是妈妈。七号低头，看着刻针底下的纹路转过一整圈。敲门声又响了一次。他得告诉孩子那是什么时候录下的。电台一直通着，半晌没有人说话。
+#The answer the water cannot give|水给不出的回答
+Seven invokes the Spanwatch right to one test. The marshal yields. Seven selects the first line he isolated at the furnace. He holds its test lamp until the pressure steadies and lets go. A pedal inside the bell follows the lamp down. The cable takes the strain. A number turns behind the thick glass. Six. Kit asks him to read it again.|七号行使了守桥战团的试索权，署长让了步。七号选中炉房里最先隔离的那一路。他按住试灯，等压力稳住才松手。密舱里有人照着灯踩下踏板，又在灯灭时放开。钢索绷紧。厚玻璃后面的数盘翻出一个数字。六。基特让他再念一遍。
+Kit waits for one particular name. Seven looks at the small square of glass, then gives her the one thing he can promise. He keeps the test lamp on while she counts for herself.|基特等着听一个名字。七号望着那一小方玻璃，把试灯一直亮着，让她透过验货镜头自己看清那个数字。
+Seven removes the drum with the new load trace on its rim. He clips the signed permit to the strap in full view of the driver’s inspection lens. He takes the freight lift back up with both pieces of evidence.|七号取下铜筒，外缘还留着刚刻出的载荷线。他当着司机验货镜头的面，把那张签过字的许可夹到背带上。两份证据跟着他一起坐货梯上行。
+The fitter in the bell has scratched a date on the inside of the glass. It is still yesterday down there. Seven writes today’s date on the back of the drawing and holds it against the pane until a hand wipes the old one away.|舱里的钳工在起雾的玻璃上写了个日期。底下的人还活在昨天。七号在画纸背面写下今天的日期，举到窗前，直到一只手擦掉昨天。
+>Give the flag its own movement and hold the numeral after the knocks stop. A player with no sound must know that somebody answered.|敲击声停后，单独让先导旗升起，让数字停留。即使静音，玩家也要看懂有人回应了。
+
+@Act5|What comes up|桥落下时|dawn
+From the top of the wall you can see the entire evacuation route. It is shorter than the shadow of a single ship in the roadstead.|在墙顶能看清整条撤离路线。它还没有锚地里一艘战舰的影子长。
+#A public record|公开的记录
+Seven seats the drum in the dawn tower. It is 05.24. The trace runs between two red cuts. Rill turns his key. Lan patches the tower into the public line and gives the first three seconds to the sound of his seal striking the permit beside Seven’s. Every household hears who signed.|七号把铜筒装进破晓塔。五点二十四分。刻线从两道红痕之间穿过。里尔转动钥匙。许岚接上市内公线。头三秒，整座城听见署长在七号的签章旁又盖下一枚印。每一户都听见了签字人的名字。
+The last defence is fought across the winch house. Far below, a strip of red chain swings into view. What follows it depends on where the eggs went. At 05.31 Seven pulls the east lever. The span falls. Through the gap in its rising cables a sealed bell comes up, black as a tooth.|最后一场仗打穿了卷扬房。桥下，一截红链晃进视野。跟在链子后面的东西，取决于卵筏去了哪里。五点三十一分，七号拉下东塔手柄。桥叶下落。升起的钢缆之间，一只漆黑如牙的救生钟浮了上来。
+#The wheel|手轮
+Six hands press against the glass of the isolation dock. Through the dock phone a fitter gives his statement. Nell closed the wheel from outside. He saw the main break and kill her. Seven writes her name under WITNESSED and draws a straight line through the printed total of forty-seven dead.|隔离坞的玻璃上按着六只手。一位钳工通过坞内电话作证。内尔在舱外关紧了手轮。他亲眼看见管道爆裂时她倒下，确认了她的死。七号在“目击确认”下面写上她的名字，把印好的“死亡四十七人”一线划掉。
+Kit takes the drawing back. She rubs at the red stamp until the paper nearly tears. Then she moves her bag. For the first time since he joined the watch, Seven sits down before taking off his armour.|基特拿回画，拿手去擦红印，擦得纸几乎要破。然后，她挪开书包。自入团以来，七号头一回没脱甲就坐下了。
+>“Can you do a roof?”    “I’ve got a ladder.”    “You hold it, then. I know which blue.”|“你会修屋顶吗？”   “我有梯子。”   “那你扶着。我知道该用哪种蓝。”

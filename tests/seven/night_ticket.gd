@@ -25,3 +25,18 @@ func check(stage: String) -> bool:
 
 func rehearsal() -> bool:
 	return preview
+
+
+signal plus_answered(status: String)
+
+var plus_enabled: bool = false
+var dialogs: int = 0
+
+
+func offers_plus() -> bool:
+	return plus_enabled
+
+
+func request_plus() -> String:
+	dialogs += 1
+	return await plus_answered
