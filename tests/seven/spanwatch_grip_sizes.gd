@@ -32,6 +32,7 @@ func _initialize() -> void:
 			var grip := Grip.new()
 			grip.configure(size, inset, {})
 			_check(grip, size, true)
+			_check_preset(grip, size)
 			var edited: Dictionary = {}
 			for action: StringName in grip.centers:
 				edited[String(action)] = Vector4(
@@ -58,6 +59,28 @@ func _initialize() -> void:
 	print("GRIP_PROFILES total=%d" % _presets)
 	print("SPANWATCH_GRIP_SIZES_RESULT checks=%d failures=%d" % [_checks, _failures])
 	quit(0 if _failures == 0 else 1)
+
+
+func _check_preset(grip: Grip, view: Vector2) -> void:
+	var trigger := grip.centers[&"fire"]
+	var stick := grip.centers[Grip.STICK]
+	var left := grip.centers[&"fire_left"]
+	_expect(left.y < stick.y and is_equal_approx(left.x, stick.x), "left trigger above stick")
+	_expect(grip.centers[&"aim"].y < trigger.y and grip.centers[&"melee"].x > trigger.x,
+			"aim above fire and melee outside")
+	_expect(grip.centers[&"reload"].y > trigger.y and grip.centers[&"dodge"].x > trigger.x
+			and grip.centers[&"dodge"].y > trigger.y, "lower reload and dash")
+	_expect(grip.rect(&"swap").end.x <= view.x * 0.5 - 140.0
+			and grip.rect(&"throw").position.x >= view.x * 0.5 + 140.0, "magazine clear")
+	for key: StringName in [&"swap", &"throw"]:
+		_expect(grip.rect(key).position.y >= grip.safe.end.y - Grip.LESSON_CLEARANCE + 8.0,
+				"equipment below teaching strip " + key)
+	for key: StringName in Grip.SLOTS:
+		for other: StringName in Grip.SLOTS:
+			if key < other:
+				var distance := grip.centers[key].distance_to(grip.centers[other])
+				_expect(distance + 0.01 >= grip.radii[key] + grip.radii[other] + Grip.GAP,
+						"default gap %s %s" % [key, other])
 
 
 func _check_edges() -> void:

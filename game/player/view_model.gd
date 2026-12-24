@@ -62,6 +62,7 @@ static var _material_cache: Dictionary = {}
 
 var hands: Node3D
 var weapon_model: Node3D
+var _iron_sight: Node3D
 var _shown: Resource
 var anim: AnimationPlayer
 var _sway: Vector2 = Vector2.ZERO
@@ -297,6 +298,7 @@ func show_weapon(data: Resource) -> void:
 	if weapon_model != null:
 		weapon_model.queue_free()
 		weapon_model = null
+	_iron_sight = null
 	_shown = null
 	_fitted_pose = Callable()
 	_slide = null
@@ -318,6 +320,8 @@ func show_weapon(data: Resource) -> void:
 			model_scene = fitter.call(&"fitted_model", data.get("id"), model_scene)
 		weapon_model = model_scene.instantiate() as Node3D
 		grip.add_child(weapon_model)
+		if not data.get(&"sniper_scope"):
+			_iron_sight = weapon_model.get_node_or_null(^"SightMount") as Node3D
 		if weapon_model.has_method(&"sample_fittings"):
 			_fitted_pose = Callable(weapon_model, &"sample_fittings")
 		var weapon_grip := weapon_model.get_node_or_null("Grip") as Node3D
@@ -930,6 +934,8 @@ func _process(delta: float) -> void:
 	if player != null and player.get(&"field_mode") == true and _shown != null and not _is_melee(_shown):
 		var focus: float = get_parent().call(&"aim_amount")
 		rotation.x -= deg_to_rad(field_hip_lower_degrees) * (1.0 - focus) * (1.0 - _sprint_blend)
+		if focus > 0.0 and is_instance_valid(_iron_sight) and (not field_draw or intent.aim):
+			_align_iron_sight(focus, bob)
 	if _slide != null:
 		_slide_t = minf(_slide_t + slide_delta * 12.0, 1.0)
 		var back := sin(_slide_t * PI) * _slide_travel
@@ -937,6 +943,17 @@ func _process(delta: float) -> void:
 	_animate_arsenal(delta)
 	# D44-HEAVY: last word on the heavy minigun pose (overrides the D43 level-side fit).
 	_apply_weapon_fit()
+
+
+## Bring both arms and the receiver onto the sight line. The mount sits
+## below the sight posts. Leave room for them and the centre reticle.
+func _align_iron_sight(focus: float, bob: Vector3) -> void:
+	var mount := global_transform.affine_inverse() * _iron_sight.global_transform
+	var align := Quaternion((scale * mount.basis.z).normalized(), Vector3.BACK)
+	var anchor := align * (scale * mount.origin)
+	var shift := Vector3(-anchor.x, -anchor.y - 0.036 * scale.y, 0.0)
+	position += (shift - bob) * focus
+	quaternion *= Quaternion.IDENTITY.slerp(align, focus)
 
 
 ## Distance to world geometry straight ahead of the camera (layer 1, the player excluded): inside

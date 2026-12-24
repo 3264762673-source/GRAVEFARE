@@ -17,6 +17,9 @@ func _run() -> void:
 	await _interruption()
 	game.open_main_menu()
 	await u.frames(3)
+	if AudioServer.get_driver_name() == "Dummy":
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("FIELD_PHONE_RESULT")
 
 

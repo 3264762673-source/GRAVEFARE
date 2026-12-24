@@ -91,7 +91,7 @@ func _weapon_cycle() -> void:
 		u.check(previous != null and previous.id == order[(i + 2) % 3], "reverse preview %s" % order[i])
 		u.check(pad.button(&"swap").label_text in ["切枪", "Swap"], "swap action label %s" % order[i])
 		var aim: Button = pad.button(&"aim")
-		u.check(aim.visible == scoped and player.can_use_scope() == scoped, "scope eligibility %s" % order[i])
+		u.check(aim.visible == (data.id != &"chainsword") and player.can_use_scope() == scoped, "scope eligibility %s" % order[i])
 		if scoped:
 			data.sniper_scope = false
 			intent.aim = true
@@ -104,6 +104,11 @@ func _weapon_cycle() -> void:
 			u.check(intent.aim and player.camera.aim_amount() > 0.0, "touch opens scope")
 			u.check(film.get_node("HudLayer/FieldOptic").visible, "scope overlay opens")
 			await u.screenshot("rail_scope")
+		elif data.id == &"bolter":
+			_tap(2, aim.get_global_rect().get_center(), true)
+			await u.frames(18)
+			u.check(intent.aim and player.camera.aim_amount() > 0.0, "rifle sights")
+			u.check(not film.get_node("HudLayer/FieldOptic").visible, "no sniper mask on rifle")
 		else:
 			intent.aim = true
 			await u.frames(3)
@@ -112,7 +117,7 @@ func _weapon_cycle() -> void:
 		await u.frames(20)
 		u.check(weapons.current == preview and not intent.aim, "swap follows preview and releases aim")
 		u.check(not film.get_node("HudLayer/FieldOptic").visible, "scope overlay hidden after switch")
-		if scoped:
+		if data.id != &"chainsword":
 			_tap(2, aim.get_global_rect().get_center(), false)
 	u.check(weapons.current.id == &"bolter", "cycle returns to rifle")
 

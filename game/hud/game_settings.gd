@@ -19,6 +19,7 @@ const CAMPAIGN_MISSIONS := 5
 const ARMOR_TIERS := 5
 const BUSES: Array[StringName] = [&"Master", &"Music", &"SFX", &"Ambience", &"Voice"]
 const QUALITY_LEVELS: Array[StringName] = [&"auto", &"high", &"medium", &"low"]
+const GYRO_MODES: Array[StringName] = [&"off", &"ads", &"always"]
 const DEFAULT_FOV := 63.0
 const FOV_MIN := 55.0
 const FOV_MAX := 80.0
@@ -26,6 +27,10 @@ const FOV_MAX := 80.0
 var volume: Dictionary = {&"Master": 1.0, &"Music": 0.8, &"SFX": 1.0, &"Ambience": 0.8, &"Voice": 1.0}
 var mouse_sensitivity: float = 1.0
 var touch_sensitivity: float = 1.0
+var aim_toggle: bool = true
+var gyro_mode: StringName = &"off"
+var gyro_sensitivity: float = 1.0
+var gyro_invert_y: bool = false
 var camera_strength: float = 1.0
 var flash_strength: float = 1.0
 var impact_detail: bool = true
@@ -77,6 +82,7 @@ func load_settings() -> void:
 	var incoming := ConfigFile.new()
 	var err: Error = incoming.load(path)
 	if err != OK:
+		can_save = err == ERR_FILE_NOT_FOUND
 		_apply_all()
 		return
 	_file = incoming
@@ -88,6 +94,12 @@ func load_settings() -> void:
 		volume[bus] = clampf(float(_file.get_value("audio", String(bus), volume[bus])), 0.0, 1.0)
 	mouse_sensitivity = clampf(float(_file.get_value("input", "mouse_sensitivity", mouse_sensitivity)), 0.1, 3.0)
 	touch_sensitivity = clampf(float(_file.get_value("input", "touch_sensitivity", touch_sensitivity)), 0.1, 3.0)
+	var saved_aim: Variant = _file.get_value("input", "aim_toggle", true)
+	aim_toggle = saved_aim if saved_aim is bool else true
+	gyro_mode = _read_gyro_mode(_file.get_value("input", "gyro_mode", "off"))
+	gyro_sensitivity = _read_gyro_gain(_file.get_value("input", "gyro_sensitivity", 1.0))
+	var saved_invert: Variant = _file.get_value("input", "gyro_invert_y", false)
+	gyro_invert_y = saved_invert if saved_invert is bool else false
 	camera_strength = clampf(float(_file.get_value("feedback", "camera_strength", camera_strength)), 0.0, 1.0)
 	flash_strength = clampf(float(_file.get_value("feedback", "flash_strength", 1.0)), 0.0, 1.0)
 	impact_detail = bool(_file.get_value("feedback", "impact_detail", true))
@@ -110,6 +122,20 @@ func load_settings() -> void:
 	armor_tier = clampi(int(_file.get_value("progress", "armor_tier", 1)), 1, ARMOR_TIERS)
 	armor_tier_seen = clampi(int(_file.get_value("progress", "armor_tier_seen", 1)), 1, ARMOR_TIERS)
 	_apply_all()
+
+
+static func _read_gyro_mode(raw: Variant) -> StringName:
+	if raw is String or raw is StringName:
+		var mode := StringName(raw)
+		if GYRO_MODES.has(mode):
+			return mode
+	return &"off"
+
+
+static func _read_gyro_gain(raw: Variant) -> float:
+	if (raw is int or raw is float) and is_finite(float(raw)):
+		return clampf(float(raw), 0.1, 3.0)
+	return 1.0
 
 
 ## A stored FOV value clamped to 55-80; anything that is not a number reads as the default.
@@ -184,6 +210,10 @@ func save_settings() -> Error:
 		_file.set_value("audio", String(bus), volume[bus])
 	_file.set_value("input", "mouse_sensitivity", mouse_sensitivity)
 	_file.set_value("input", "touch_sensitivity", touch_sensitivity)
+	_file.set_value("input", "aim_toggle", aim_toggle)
+	_file.set_value("input", "gyro_mode", String(gyro_mode))
+	_file.set_value("input", "gyro_sensitivity", gyro_sensitivity)
+	_file.set_value("input", "gyro_invert_y", gyro_invert_y)
 	_file.set_value("input", "easy_fire", easy_fire)
 	_file.set_value("feedback", "camera_strength", camera_strength)
 	_file.set_value("feedback", "flash_strength", flash_strength)
@@ -262,6 +292,14 @@ func set_value(key: StringName, value: Variant) -> void:
 			mouse_sensitivity = clampf(float(value), 0.1, 3.0)
 		&"touch_sensitivity":
 			touch_sensitivity = clampf(float(value), 0.1, 3.0)
+		&"aim_toggle":
+			aim_toggle = bool(value)
+		&"gyro_mode":
+			gyro_mode = _read_gyro_mode(value)
+		&"gyro_sensitivity":
+			gyro_sensitivity = _read_gyro_gain(value)
+		&"gyro_invert_y":
+			gyro_invert_y = bool(value)
 		&"camera_strength":
 			camera_strength = clampf(float(value), 0.0, 1.0)
 		&"flash_strength":
@@ -301,6 +339,7 @@ func _apply_all() -> void:
 	for bus in BUSES:
 		_apply_volume(bus)
 	for key in [&"mouse_sensitivity", &"touch_sensitivity", &"camera_strength", &"flash_strength",
+			&"aim_toggle", &"gyro_mode", &"gyro_sensitivity", &"gyro_invert_y",
 			&"impact_detail", &"vibration", &"touch_layout", &"fov", &"quality", &"easy_fire"]:
 		changed.emit(key)
 

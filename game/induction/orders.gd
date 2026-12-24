@@ -41,6 +41,7 @@ const ACTIONS: Array[StringName] = [
 const GALLERY_DEPTHS: Array[float] = [1.4, 4.7, 8.0, 14.0, 23.0]
 const HALL_DEPTHS: Array[float] = [1.8, 5.0, 12.0, 17.0, 36.0]
 const TITLE_STEPS: int = 16
+const DODGE_HINT_SECONDS := 6.0
 @export_range(0.0, 0.5) var skip_guard: float = 0.18
 @export var prepare_opening: bool = true
 @export var prepare_damage_edge: bool = true
@@ -91,9 +92,11 @@ var _game: Node
 var _last_action: StringName
 var _touch_hint: bool = false
 var _scoped_once: bool = false
+var _dodge_hint_age := 0.0
 var _close_range := false
 var _lesson_key := ""
 var _scope_key := ""
+var _scope_toggle := false
 var _confirmed: Array[StringName] = []
 var _result: StringName
 var _result_left: float = 0.0
@@ -329,6 +332,7 @@ func restore(next: int) -> void:
 
 func _clear_results() -> void:
 	_confirmed.clear()
+	_dodge_hint_age = 0.0
 	_scoped_once = false
 	_close_range = false
 	_result = &""
@@ -479,6 +483,13 @@ func _process(delta: float) -> void:
 					_update_guide(true)
 			else:
 				_update_guide()
+		# ECHO borrows the strip while speaking. Both share one opportunity
+		# to teach the dodge, independent of an actual successful evasion.
+		if _guide.visible and _guide.action == &"dodge" and index == 8:
+			_dodge_hint_age += minf(delta / maxf(Engine.time_scale, 0.001), 0.075)
+			if _dodge_hint_age >= DODGE_HINT_SECONDS:
+				_guide.hide()
+				_guide.point_to(&"")
 		if _calibration != null and index > 0:
 			_calibration.field_tick(delta, self, show_hint)
 		return
@@ -641,7 +652,9 @@ func _allow_guidance() -> bool:
 		elif index == 6:
 			return belfry.scope_available() and not _scoped_once and not _player.weapons.reloading
 		elif index == 8:
-			return not (&"dodged" in _confirmed or &"perfect_dodge" in _confirmed)
+			return _dodge_hint_age < DODGE_HINT_SECONDS and not (
+					&"dodged" in _confirmed or &"perfect_dodge" in _confirmed
+			)
 		return index not in [5, 9, 11, 12] and index < ACTIONS.size() and not ACTIONS[index] in _confirmed
 	if index > 23:
 		return false
@@ -668,6 +681,8 @@ func _update_guide(force: bool = false) -> void:
 		return
 	var current: StringName = &"melee" if _close_range and index in [1, 2, 3] else ACTIONS[index]
 	if current == &"swap":
+		force = force or _scope_toggle != _player.aim_toggle
+		_scope_toggle = _player.aim_toggle
 		_scoped_once = _scoped_once or (_player.can_use_scope() and _player.intent.aim)
 		if _scoped_once:
 			current = &"advance"
@@ -710,6 +725,14 @@ func _update_guide(force: bool = false) -> void:
 		%Hint.text = GameText.text("field.loaded", "Ready for the next wave", {})
 	elif current == &"cycle":
 		%Hint.text = GameText.text("field.cross_swap", "Cycle to Sniper", {})
+	elif index == 6 and _scope_toggle and current in [&"swap", &"aim"]:
+		if not _touch_hint:
+			%Hint.text = GameText.text("field.tap_sniper_desk", "{key} for Far Beacon, {aim} to toggle scope",
+					{"key": _lesson_key, "aim": _scope_key})
+		elif current == &"aim":
+			%Hint.text = GameText.text("field.tap_scope", "Tap Aim and drag to track", {})
+		else:
+			%Hint.text = GameText.text("field.tap_sniper", "Switch to Far Beacon, then tap Aim", {})
 	elif current == &"aim" and _touch_hint:
 		%Hint.text = GameText.text("field.scoped", "Hold Aim and drag to track", {})
 	elif current != ACTIONS[index] and current == &"move":

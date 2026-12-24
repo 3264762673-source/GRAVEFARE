@@ -114,7 +114,7 @@ func _check_controls() -> void:
 	var refill: Button = pad.button(&"reload")
 	var scope: Button = pad.button(&"aim")
 	var swap: Button = pad.button(&"swap")
-	u.check(refill._field_status == &"idle" and not scope.visible, "full rifle and no scope")
+	u.check(refill._field_status == &"idle" and scope.visible and not player.can_use_scope(), "full rifle with iron sights")
 	_preview_is(swap, &"rail")
 	await u.screenshot("rifle")
 	weapons.magazine[gun.id] = 2

@@ -734,6 +734,7 @@ sq_interact={
 [input_devices]
 
 pointing/scroll_as_pan=true
+sensors/enable_gyroscope=true
 
 [internationalization]
 

@@ -11,6 +11,8 @@ func _run() -> void:
 		quit(2)
 		return
 	await _enter_phone()
+	game.settings.can_save = false
+	game.settings.set_value(&"aim_toggle", false)
 	mission.set_physics_process(false)
 	for enemy: Node in get_nodes_in_group(&"enemy"):
 		enemy.queue_free()
@@ -27,6 +29,9 @@ func _run() -> void:
 	await _scope_trim()
 	game.open_main_menu()
 	await u.frames(4)
+	if AudioServer.get_driver_name() == "Dummy":
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("SEVEN_FEEL_RESULT")
 
 

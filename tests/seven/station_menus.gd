@@ -1,6 +1,6 @@
 extends "res://tests/induction/field_phone.gd"
 ## Drive the station controls with touch events. A rendered run also records
-## the settings at both ends of the scroll and the two rescue-card layouts.
+## each settings section and the two rescue-card layouts.
 
 var _page: Control
 var _roll: ScrollContainer
@@ -9,10 +9,11 @@ var _catalog: Script
 
 
 func _run() -> void:
+	GameText.select(_arg("--language", "en"))
 	await _enter_phone()
 	_catalog = load("res://addons/gamewave_sdk/platform/ui/localization/i18n.gd")
 	_page = game.pause_menu
-	_roll = _page._settings_page.body.get_child(1)
+	_roll = _page._scroll
 	game.settings.path = u.out_dir.path_join("station-settings.cfg")
 	var previous: int = player.weapons.rounds()
 	game.pause()
@@ -37,6 +38,9 @@ func _run() -> void:
 	u.check(_page.settings_open() and _page._station, "entry settings use station art")
 	await _touch(_page._buttons[&"back"])
 	u.check(menus.v2_menu_visible() and not _page.is_open(), "back to the five stations")
+	if AudioServer.get_driver_name() == "Dummy":
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("STATION_MENUS_RESULT")
 
 
@@ -106,6 +110,7 @@ func _settings() -> void:
 	u.check(panel.get_theme_stylebox(&"panel") is StyleBoxTexture, "settings case")
 	u.check(_safe().encloses(panel.get_global_rect()), "settings inside cutouts")
 	u.check(meter.get_theme_icon(&"grabber") is AtlasTexture, "brass fastener")
+	await _touch(_page._tabs[&"audio"])
 	await _reveal(&"Master")
 	await _touch(meter)
 	u.check(absf(game.settings.volume[&"Master"] - 0.5) < 0.03, "touch reaches volume")
@@ -113,12 +118,30 @@ func _settings() -> void:
 	await u.screenshot("station_audio")
 	_strokes(meter)
 	meter.value = _audio_before
+	await _touch(_page._tabs[&"controls"])
 	await _reveal(&"touch_sensitivity")
 	var look: HSlider = _page._controls[&"touch_sensitivity"]
 	var initial: float = look.value
 	look.value = 1.65
 	u.check(_page._values[&"touch_sensitivity"].text == "1.65×", "sensitivity readout")
 	look.value = initial
+	# A long sensor note exercises scrolling even when all default rows fit.
+	var note: Label = _page._captions[&"native"]
+	var previous_note: Vector2 = note.custom_minimum_size
+	note.custom_minimum_size.y = _roll.size.y * 0.5
+	await _settle()
+	var start: Vector2 = look.get_global_rect().get_center()
+	var up: Vector2 = start + Vector2.UP * 85.0
+	var bar: VScrollBar = _roll.get_v_scroll_bar()
+	var available: float = bar.max_value - bar.page
+	_tap(3, start, true)
+	_drag(3, up, up - start)
+	_tap(3, up, false)
+	u.check(available > 0.0 and _roll.scroll_vertical >= minf(80, available - 1), "vertical stroke scrolls from the track")
+	u.check(is_equal_approx(look.value, initial), "vertical stroke leaves sensitivity alone")
+	note.custom_minimum_size = previous_note
+	_roll.scroll_vertical = 0
+	await _settle()
 	await _reveal(&"touch_layout")
 	await u.screenshot("station_touch")
 	await _touch(_page._controls[&"touch_layout"])
@@ -128,6 +151,7 @@ func _settings() -> void:
 		await _touch(editor.get_node("Header/Cancel"))
 	u.check(_page.settings_open(), "layout editor returns to settings")
 	for key: StringName in [&"impact_detail", &"vibration", &"easy_fire"]:
+		await _touch(_page._tabs[&"display" if key == &"impact_detail" else &"game"])
 		await _reveal(key)
 		var action: CheckButton = _page._controls[key]
 		var value: bool = game.settings.get(key)
@@ -144,6 +168,7 @@ func _settings() -> void:
 			await u.screenshot("station_feedback")
 		await _touch(action)
 		u.check(game.settings.get(key) == value, "tap restores " + key)
+	await _touch(_page._tabs[&"display"])
 	var lens: HSlider = _page._controls[&"fov"]
 	var angle: float = lens.value
 	lens.value = 70.0
@@ -155,8 +180,9 @@ func _settings() -> void:
 	await _settle()
 	u.check(_safe().encloses(panel.get_global_rect()), "rotated settings case")
 	u.check(_safe().encloses(_page._buttons[&"back"].get_global_rect()), "rotate with back")
-	for key: StringName in [&"fov", &"easy_fire", &"quality", &"touch_layout"]:
-		_target_height(_page._controls[key])
+	for pair: Array in [[&"display", &"fov"], [&"display", &"quality"], [&"game", &"easy_fire"], [&"controls", &"touch_layout"]]:
+		await _touch(_page._tabs[pair[0]])
+		_target_height(_page._controls[pair[1]])
 	_target_height(_page._buttons[&"back"])
 	await u.screenshot("station_rotated")
 	root.size = previous
@@ -180,12 +206,6 @@ func _strokes(meter: HSlider) -> void:
 	_page.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
 	_tap(3, end, false)
 	u.check(is_equal_approx(meter.value, 0.5), "interruption retires the contact")
-	_tap(3, start, true)
-	var up: Vector2 = start + Vector2.UP * 85.0
-	_drag(3, up, up - start)
-	_tap(3, up, false)
-	u.check(_roll.scroll_vertical >= 80, "vertical stroke scrolls from the track")
-	u.check(is_equal_approx(meter.value, 0.5), "vertical stroke leaves volume alone")
 
 
 func _rescue() -> void:
@@ -267,8 +287,12 @@ func _classic() -> void:
 			"classic action"
 	)
 	await _touch(_page._buttons[&"settings"])
-	u.check(not _page._values[&"Master"].visible, "classic meters")
-	u.check(_page._controls[&"Master"].custom_minimum_size == Vector2(280, 40), "classic slider")
+	u.check(_page._settings_page.panel.get_theme_stylebox(&"panel") is StyleBoxTexture, "shared case above classic pause")
+	u.check(_safe().encloses(_page._settings_page.panel.get_global_rect()), "classic settings within safe area")
+	await _touch(_page._tabs[&"audio"])
+	u.check(_page._values[&"Master"].is_visible_in_tree(), "shared meters above classic pause")
+	u.check(_page._controls[&"Master"].custom_minimum_size == Vector2(190, 88), "shared slider")
+	u.check(_page._controls[&"Master"].get_theme_icon(&"grabber") is AtlasTexture, "shared brass fastener")
 	await _touch(_page._buttons[&"back"])
 	await _touch(_page._buttons[&"resume"])
 	u.check(not paused and not _page.is_open(), "classic resume")

@@ -18,6 +18,8 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(u.out_dir)
 	await u.enter_main(false)
 	game = u.game_root()
+	game.settings.can_save = false
+	game.settings.set_value(&"aim_toggle", false)
 	menus = game.menus
 	if DisplayServer.get_name() == "headless":
 		game.open_main_menu()
@@ -62,6 +64,9 @@ func _run() -> void:
 	u.data["reload_starts_inside_finishers"] = _overlaps
 	u.data["finishers"] = _finishes
 	u.data["reload_finishes"] = _refills
+	if AudioServer.get_driver_name() == "Dummy":
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("FIELD_EDGES_DUSK_RESULT")
 
 

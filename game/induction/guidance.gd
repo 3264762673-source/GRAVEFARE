@@ -2,6 +2,7 @@ extends Control
 ## Orders owns the lesson. This overlay only reflects its current prompt and the
 ## real touch controls, sharing the Bar rectangle with the route marker.
 
+const Grip = preload("res://game/induction/touch/grip.gd")
 const Ink = preload("res://game/hud/visor/visor_ink.gd")
 const PULSE_SECONDS := 1.65
 const READOUT_GUTTER: float = 348.0
@@ -75,6 +76,8 @@ func _process(delta: float) -> void:
 			clear = false
 		if pilot.weapons.reloading or pilot.intent.fire or (pilot.intent.aim and pilot.can_use_scope()):
 			clear = false
+	if clear and touch.overlaps_relay_cancel(_bar.get_global_rect().grow(24.0)):
+		clear = false
 	if clear != _bar.visible:
 		_bar.visible = clear
 		queue_redraw()
@@ -129,7 +132,8 @@ func _fit_current() -> void:
 	var shift: float = (_safe.x - _safe.z) * 0.5
 	_bar.offset_left = roundf(shift - width * 0.5)
 	_bar.offset_right = _bar.offset_left + width
-	_bar.offset_bottom = -MAGAZINE_CLEARANCE - _safe.w
+	var gap := Grip.LESSON_CLEARANCE if touch.is_visible_in_tree() else MAGAZINE_CLEARANCE
+	_bar.offset_bottom = -gap - _safe.w
 	_bar.offset_top = _bar.offset_bottom - 39.0
 	_hint.self_modulate = Color("baffdf") if outcome != &"" else Ink.LIGHT
 	queue_redraw()

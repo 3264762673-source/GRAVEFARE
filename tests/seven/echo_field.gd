@@ -421,9 +421,39 @@ func _combat() -> void:
 		u.check("5" in hint and "{" not in hint, "scope uses slot and aim bindings")
 	film.live_order(8)
 	await _show_field(1, &"dash")
+	film.live_order(9)
+	_check_clear("relay complete during dodge call")
+	u.check(not _guide.visible and _guide.action != &"dodge", "next order retires the dodge strip")
+	_radio.clear_call()
+	film.restore(8)
+	for tick in 60:
+		_tick()
+	u.check(_guide.visible and _guide.action == &"dodge", "dodge hint before deadline")
+	paused = true
+	for tick in 160:
+		_tick()
+	paused = false
+	_tick()
+	u.check(_guide.visible and _guide.action == &"dodge", "pause preserves dodge opportunity")
+	for tick in 75:
+		_tick()
+	u.check(not _guide.visible and _guide.action == &"" and not _lesson.visible,
+			"ignored dodge expires without a lingering strip or pulse")
+	film._refresh()
+	for tick in 120:
+		_tick()
+	u.check(not _guide.visible and not _lesson.visible and film.index == 8
+			and not &"dodged" in film._confirmed and not &"perfect_dodge" in film._confirmed,
+			"refresh cannot revive a timed out dodge or complete the objective")
+	film.restore(8)
+	_tick()
 	film.acknowledge(&"dodged")
 	_tick()
 	_check_clear("dodge success")
+	u.check(_guide.visible and _guide.outcome == &"dodged", "dodge still confirms immediately")
+	for tick in 40:
+		_tick()
+	u.check(not _guide.visible and not _lesson.visible, "no reminder after a real dodge")
 
 
 func _use_device(chapter: int) -> void:

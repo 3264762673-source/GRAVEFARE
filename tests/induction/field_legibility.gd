@@ -1,6 +1,6 @@
 extends "res://tests/induction/field_actions.gd"
 ## Render at actual phone sizes with safe insets and through the normal menu entry.
-## A new --language= setting needs a fresh Godot process.
+## Select the game language explicitly in an isolated test profile.
 
 var _lang: String
 var _hud: Control
@@ -14,6 +14,9 @@ func _run() -> void:
 	if u.out_dir.is_empty():
 		u.out_dir = ProjectSettings.globalize_path("res://tmp/oath/legibility/" + _lang)
 	DirAccess.make_dir_recursive_absolute(u.out_dir)
+	if _lang in ["zh", "en"]:
+		GameText.select(_lang)
+		u.check(GameText.language() == _lang, "selected field language")
 	await u.enter_main(false)
 	game = u.game_root()
 	menus = game.menus
@@ -165,7 +168,7 @@ func _check_field_names() -> void:
 	mission.gallery_entered = true
 	mission._spawn_segment(&"gallery")
 	var count: int = mission._left(&"gallery")
-	var label: String = i18n.text("field.gallery_dead", "Clear a path to the winch · Wave {count}/3",
+	var label: String = GameText.text("field.gallery_dead", "Clear a path to the winch · Wave {count}/3",
 			{"count": 1})
 	var wave := "第 1/3 波" if _lang == "zh" else "Wave 1/3"
 	var info: Dictionary = mission.objective_info()
@@ -243,8 +246,12 @@ func _check_layout(key: String) -> void:
 	u.check(pad.button(&"swap")._preview != null and pad._preview == player.weapons.cycle_target().id,
 			key + " preview matches switch")
 	u.check(view.encloses(ammo) and view.encloses(vitals) and view.encloses(top), key + " inset zones")
-	u.check(top.size.y <= _hud._objective_box.get_combined_minimum_size().y + 21.0,
-			key + " objective panel shrinks after resize")
+	# The field frame pads both vertical edges by 12 units. Check the
+	# content and its frame separately so an oversized label cannot pass.
+	var target_height := maxf(36.0, _hud._objective_box.get_combined_minimum_size().y)
+	u.check(absf(_hud._objective_box.size.y - target_height) <= 1.0
+			and absf(top.size.y - target_height - 24.0) <= 1.0,
+			key + " objective panel fits content after resize")
 	u.check(not hint.intersects(vitals) and not hint.intersects(ammo), key + " hint clearance")
 	var closest := stick.clamp(vitals.position, vitals.end)
 	u.check(closest.distance_to(stick) >= pad.stick_radius + 6.0, key + " resting stick clearance")

@@ -45,6 +45,9 @@ func _run() -> void:
 	u.check(u.data.pads.size() == 24, "all physical pads accounted for")
 	game.open_main_menu()
 	await u.frames(4)
+	if AudioServer.get_driver_name() == "Dummy":
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("FIELD_ECONOMY_RECOVERY_RESULT")
 
 
@@ -160,8 +163,8 @@ func _cycle_all() -> void:
 				"live preview before leaving %s" % current.id
 		)
 		u.check(
-				pad.button(&"aim").visible == (current.id == &"rail"),
-				"scope eligibility %s" % current.id
+				pad.button(&"aim").visible == (current.kind == WeaponData.Kind.FIREARM),
+				"aim eligibility %s" % current.id
 		)
 		u.check(not seen.has(current.id), "cycle visits %s once" % current.id)
 		seen.append(current.id)

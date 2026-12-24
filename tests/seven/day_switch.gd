@@ -160,7 +160,7 @@ func _change(turn: int, follow: bool) -> void:
 			_receipts[initial].event == &"accept" and _receipts[initial].id == target,
 			"correct grip"
 	)
-	u.check(pad.button(&"aim").visible == (target == &"rail"), "only the dial has a scope")
+	u.check(pad.button(&"aim").visible == (target != &"chainsword") and player.can_use_scope() == (target == &"rail"), "gun sights and sniper optic")
 	if _pixels:
 		u.check(visible_at == 0, "visible silhouette on the first draw of " + target)
 		if is_equal_approx(root.get_process_delta_time(), 1.0 / 15.0):

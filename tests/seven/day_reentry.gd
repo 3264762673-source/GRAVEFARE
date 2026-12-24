@@ -247,7 +247,7 @@ func _check_return(gun: Resource, magazine: int, supply: int) -> void:
 			and pad._preview == player.weapons.cycle_target().id,
 			"equipment matches preview"
 	)
-	u.check(pad.button(&"aim").visible == swapped, "scope only after the switch")
+	u.check(pad.button(&"aim").visible and player.can_use_scope() == swapped, "only the sniper adds an optic")
 	var yaw: float = player.rotation.y
 	_tap(5, _free, true)
 	_swipe_at(5, _free, _batch, NUDGE)

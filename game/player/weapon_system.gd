@@ -1629,9 +1629,9 @@ func _equip(data: WeaponData, silent: bool) -> void:
 	if player.field_mode:
 		_field_empty_held = false
 		_auto_reload_left = -1.0
-		if not player.can_use_scope():
-			player.intent.aim = false
-			player.camera.call(&"set_aim", false, 70.0, 0.12)
+		# A new weapon always starts at the hip, even between two firearms.
+		player.intent.aim = false
+		player.camera.call(&"set_aim", false, 70.0, 0.12)
 	burst_shots = 0
 	spin = 0.0
 	_stop_cutting()

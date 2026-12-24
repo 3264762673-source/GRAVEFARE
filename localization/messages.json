@@ -22810,9 +22810,9 @@
     },
     "field.grip.detail": {
       "translations": {
-        "zh": "增强受击、扫描与命中音效",
+        "zh": "增强受击、扫描与命中反馈",
         "en": "Extra impact and scan effects",
-        "zh-hant": "增強受擊、掃描與命中音效",
+        "zh-hant": "增強受擊、掃描與命中回饋",
         "ja": "被弾・スキャン・命中の効果を強化",
         "ko": "피격 및 스캔 효과 강화",
         "id": "Efek benturan dan pemindaian",
@@ -30219,6 +30219,363 @@
         "tr": "Fare tekerleği",
         "th": "ล้อเมาส์",
         "nl": "Muiswiel"
+      }
+    },
+    "field.tap_scope": {
+      "translations": {
+        "en": "Tap Aim and drag to track",
+        "zh": "点开镜，拖动跟瞄",
+        "zh-hant": "點開鏡，拖動跟瞄",
+        "ja": "照準をタップし、ドラッグで追う",
+        "ko": "조준을 탭하고 드래그해 추적",
+        "id": "Ketuk Bidik, geser untuk mengikuti",
+        "de": "Zielen antippen und nachführen",
+        "fr": "Touchez Viser puis glissez pour suivre",
+        "es": "Toca Apuntar y arrastra para seguir",
+        "pt": "Toque em Mirar e arraste para seguir",
+        "ru": "Нажмите «Прицел» и ведите цель",
+        "it": "Tocca Mira e trascina per seguire",
+        "pl": "Dotknij celowania i przeciągnij",
+        "ro": "Atinge Țintire și trage pentru a urmări",
+        "tr": "Nişana dokun, sürükleyerek takip et",
+        "th": "แตะเล็งแล้วลากตามเป้าหมาย",
+        "nl": "Tik op Richten en sleep om te volgen"
+      }
+    },
+    "field.tap_sniper": {
+      "translations": {
+        "en": "Switch to Far Beacon, then tap Aim",
+        "zh": "切到远灯狙击，再点开镜",
+        "zh-hant": "切到遠燈狙擊，再點開鏡",
+        "ja": "遠灯狙撃銃に切り替え、照準をタップ",
+        "ko": "저격총으로 전환 후 조준 탭",
+        "id": "Ganti ke senapan runduk, lalu ketuk Bidik",
+        "de": "Zum Scharfschützengewehr wechseln und Zielen antippen",
+        "fr": "Passez au fusil de précision et touchez Viser",
+        "es": "Cambia al fusil de precisión y toca Apuntar",
+        "pt": "Troque para o rifle de precisão e toque em Mirar",
+        "ru": "Выберите снайперскую винтовку и нажмите «Прицел»",
+        "it": "Passa al fucile di precisione e tocca Mira",
+        "pl": "Wybierz karabin snajperski i dotknij celowania",
+        "ro": "Alege pușca cu lunetă și atinge Țintire",
+        "tr": "Keskin nişancı tüfeğine geç ve nişana dokun",
+        "th": "เปลี่ยนเป็นปืนซุ่มยิงแล้วแตะเล็ง",
+        "nl": "Kies het sluipschuttersgeweer en tik op Richten"
+      }
+    },
+    "field.tap_sniper_desk": {
+      "translations": {
+        "en": "{key} for Far Beacon, {aim} to toggle scope",
+        "zh": "按 {key} 切到远灯狙击，按 {aim} 切换开镜",
+        "zh-hant": "按 {key} 切到遠燈狙擊，按 {aim} 切換開鏡",
+        "ja": "{key} で遠灯狙撃銃、{aim} でスコープ切替",
+        "ko": "{key} 저격총 선택 · {aim} 조준 전환",
+        "id": "{key} pilih senapan runduk, {aim} alihkan bidikan",
+        "de": "{key} Scharfschützengewehr · {aim} Visier umschalten",
+        "fr": "{key} fusil de précision · {aim} activer ou quitter la visée",
+        "es": "{key} fusil de precisión · {aim} alternar mira",
+        "pt": "{key} rifle de precisão · {aim} alternar mira",
+        "ru": "{key} снайперская винтовка · {aim} вкл./выкл. прицел",
+        "it": "{key} fucile di precisione · {aim} attiva o disattiva il mirino",
+        "pl": "{key} karabin snajperski · {aim} przełącz celownik",
+        "ro": "{key} pușcă cu lunetă · {aim} comută luneta",
+        "tr": "{key} keskin nişancı tüfeği · {aim} dürbünü aç/kapat",
+        "th": "{key} เลือกปืนซุ่มยิง · {aim} เปิดหรือปิดกล้อง",
+        "nl": "{key} sluipschuttersgeweer · {aim} vizier aan/uit"
+      }
+    },
+    "settings.tab.display": {
+      "translations": {
+        "en": "Display",
+        "zh": "显示",
+        "zh-hant": "顯示",
+        "ja": "表示",
+        "ko": "화면",
+        "id": "Tampilan",
+        "de": "Anzeige",
+        "fr": "Affichage",
+        "es": "Pantalla",
+        "pt": "Tela",
+        "ru": "Экран",
+        "it": "Schermo",
+        "pl": "Obraz",
+        "ro": "Afișaj",
+        "tr": "Ekran",
+        "th": "จอภาพ",
+        "nl": "Beeld"
+      }
+    },
+    "settings.tab.game": {
+      "translations": {
+        "en": "Gameplay",
+        "zh": "游戏设置",
+        "zh-hant": "遊戲設定",
+        "ja": "ゲーム",
+        "ko": "게임",
+        "id": "Permainan",
+        "de": "Spiel",
+        "fr": "Jeu",
+        "es": "Juego",
+        "pt": "Jogo",
+        "ru": "Игра",
+        "it": "Gioco",
+        "pl": "Gra",
+        "ro": "Joc",
+        "tr": "Oyun",
+        "th": "การเล่น",
+        "nl": "Spel"
+      }
+    },
+    "settings.tab.controls": {
+      "translations": {
+        "en": "Controls",
+        "zh": "操控",
+        "zh-hant": "操控",
+        "ja": "操作",
+        "ko": "조작",
+        "id": "Kontrol",
+        "de": "Steuerung",
+        "fr": "Commandes",
+        "es": "Controles",
+        "pt": "Controles",
+        "ru": "Управление",
+        "it": "Comandi",
+        "pl": "Sterowanie",
+        "ro": "Comenzi",
+        "tr": "Kontroller",
+        "th": "ควบคุม",
+        "nl": "Besturing"
+      }
+    },
+    "settings.tab.audio": {
+      "translations": {
+        "en": "Audio",
+        "zh": "声音",
+        "zh-hant": "聲音",
+        "ja": "サウンド",
+        "ko": "소리",
+        "id": "Audio",
+        "de": "Ton",
+        "fr": "Son",
+        "es": "Sonido",
+        "pt": "Som",
+        "ru": "Звук",
+        "it": "Audio",
+        "pl": "Dźwięk",
+        "ro": "Sunet",
+        "tr": "Ses",
+        "th": "เสียง",
+        "nl": "Geluid"
+      }
+    },
+    "settings.tab.keys": {
+      "translations": {
+        "en": "Q / E   Switch tabs",
+        "zh": "Q / E   切换分页",
+        "zh-hant": "Q / E   切換分頁",
+        "ja": "Q / E   タブ切替",
+        "ko": "Q / E   탭 전환",
+        "id": "Q / E   Ganti tab",
+        "de": "Q / E   Reiter wechseln",
+        "fr": "Q / E   Changer d’onglet",
+        "es": "Q / E   Cambiar pestaña",
+        "pt": "Q / E   Mudar de aba",
+        "ru": "Q / E   Смена вкладки",
+        "it": "Q / E   Cambia scheda",
+        "pl": "Q / E   Zmień kartę",
+        "ro": "Q / E   Schimbă fila",
+        "tr": "Q / E   Sekme değiştir",
+        "th": "Q / E   เปลี่ยนแท็บ",
+        "nl": "Q / E   Van tab wisselen"
+      }
+    },
+    "settings.aim": {
+      "translations": {
+        "en": "Aim mode",
+        "zh": "瞄准方式",
+        "zh-hant": "瞄準方式",
+        "ja": "照準操作",
+        "ko": "조준 방식",
+        "id": "Mode bidik",
+        "de": "Zielmodus",
+        "fr": "Mode de visée",
+        "es": "Modo de apuntado",
+        "pt": "Modo de mira",
+        "ru": "Режим прицеливания",
+        "it": "Modalità di mira",
+        "pl": "Tryb celowania",
+        "ro": "Mod de țintire",
+        "tr": "Nişan modu",
+        "th": "โหมดเล็ง",
+        "nl": "Richtmodus"
+      }
+    },
+    "settings.aim.toggle": {
+      "translations": {
+        "en": "Toggle",
+        "zh": "点击切换",
+        "zh-hant": "點擊切換",
+        "ja": "切り替え",
+        "ko": "누르면 전환",
+        "id": "Ketuk untuk beralih",
+        "de": "Umschalten",
+        "fr": "Basculer",
+        "es": "Alternar",
+        "pt": "Alternar",
+        "ru": "Переключение",
+        "it": "Attiva/disattiva",
+        "pl": "Przełączaj",
+        "ro": "Comutare",
+        "tr": "Aç/kapat",
+        "th": "แตะสลับ",
+        "nl": "Wisselen"
+      }
+    },
+    "settings.aim.hold": {
+      "translations": {
+        "en": "Hold",
+        "zh": "按住瞄准",
+        "zh-hant": "按住瞄準",
+        "ja": "長押し",
+        "ko": "길게 누르기",
+        "id": "Tahan",
+        "de": "Halten",
+        "fr": "Maintenir",
+        "es": "Mantener",
+        "pt": "Segurar",
+        "ru": "Удержание",
+        "it": "Tieni premuto",
+        "pl": "Przytrzymaj",
+        "ro": "Ține apăsat",
+        "tr": "Basılı tut",
+        "th": "กดค้าง",
+        "nl": "Ingedrukt houden"
+      }
+    },
+    "settings.gyro": {
+      "translations": {
+        "en": "Phone gyroscope",
+        "zh": "手机陀螺仪",
+        "zh-hant": "手機陀螺儀",
+        "ja": "スマホのジャイロ",
+        "ko": "휴대폰 자이로",
+        "id": "Giroskop ponsel",
+        "de": "Handy-Gyroskop",
+        "fr": "Gyroscope du téléphone",
+        "es": "Giroscopio del móvil",
+        "pt": "Giroscópio do celular",
+        "ru": "Гироскоп телефона",
+        "it": "Giroscopio telefono",
+        "pl": "Żyroskop telefonu",
+        "ro": "Giroscop telefon",
+        "tr": "Telefon jiroskobu",
+        "th": "ไจโรสโคปมือถือ",
+        "nl": "Gyroscoop telefoon"
+      }
+    },
+    "settings.gyro.ads": {
+      "translations": {
+        "en": "When aiming",
+        "zh": "仅瞄准时",
+        "zh-hant": "僅瞄準時",
+        "ja": "照準時のみ",
+        "ko": "조준 시에만",
+        "id": "Saat membidik",
+        "de": "Beim Zielen",
+        "fr": "En visant",
+        "es": "Al apuntar",
+        "pt": "Ao mirar",
+        "ru": "При прицеливании",
+        "it": "In mira",
+        "pl": "Przy celowaniu",
+        "ro": "La țintire",
+        "tr": "Nişan alırken",
+        "th": "ขณะเล็ง",
+        "nl": "Bij richten"
+      }
+    },
+    "settings.gyro.always": {
+      "translations": {
+        "en": "Always on",
+        "zh": "始终开启",
+        "zh-hant": "始終開啟",
+        "ja": "常時オン",
+        "ko": "항상 켜기",
+        "id": "Selalu aktif",
+        "de": "Immer an",
+        "fr": "Toujours actif",
+        "es": "Siempre activo",
+        "pt": "Sempre ativo",
+        "ru": "Всегда включён",
+        "it": "Sempre attivo",
+        "pl": "Zawsze włączony",
+        "ro": "Mereu activ",
+        "tr": "Her zaman açık",
+        "th": "เปิดตลอด",
+        "nl": "Altijd aan"
+      }
+    },
+    "settings.gyro.sensitivity": {
+      "translations": {
+        "en": "Gyro sensitivity",
+        "zh": "陀螺仪灵敏度",
+        "zh-hant": "陀螺儀靈敏度",
+        "ja": "ジャイロ感度",
+        "ko": "자이로 감도",
+        "id": "Sensitivitas giroskop",
+        "de": "Gyro-Empfindlichkeit",
+        "fr": "Sensibilité du gyro",
+        "es": "Sensibilidad del giro",
+        "pt": "Sensibilidade do giroscópio",
+        "ru": "Чувствительность гироскопа",
+        "it": "Sensibilità giroscopio",
+        "pl": "Czułość żyroskopu",
+        "ro": "Sensibilitate giroscop",
+        "tr": "Jiroskop hassasiyeti",
+        "th": "ความไวไจโร",
+        "nl": "Gyrogevoeligheid"
+      }
+    },
+    "settings.gyro.invert": {
+      "translations": {
+        "en": "Invert gyro Y",
+        "zh": "反转陀螺仪纵轴",
+        "zh-hant": "反轉陀螺儀縱軸",
+        "ja": "ジャイロ上下反転",
+        "ko": "자이로 상하 반전",
+        "id": "Balik sumbu Y giroskop",
+        "de": "Gyro-Y umkehren",
+        "fr": "Inverser l’axe Y du gyro",
+        "es": "Invertir eje Y del giroscopio",
+        "pt": "Inverter eixo Y do giroscópio",
+        "ru": "Инверсия оси Y гироскопа",
+        "it": "Inverti asse Y giroscopio",
+        "pl": "Odwróć oś Y żyroskopu",
+        "ro": "Inversează axa Y a giroscopului",
+        "tr": "Jiroskop Y eksenini ters çevir",
+        "th": "กลับแกน Y ไจโร",
+        "nl": "Gyro Y-as omkeren"
+      }
+    },
+    "settings.gyro.native": {
+      "translations": {
+        "en": "Gyro requires a compatible phone app and sensor.",
+        "zh": "陀螺仪仅在支持该传感器的手机应用中生效。",
+        "zh-hant": "陀螺儀僅在支援該感測器的手機應用程式中生效。",
+        "ja": "対応するスマホアプリとジャイロセンサーが必要です。",
+        "ko": "호환되는 휴대폰 앱과 자이로 센서가 필요합니다.",
+        "id": "Giroskop memerlukan aplikasi ponsel dan sensor yang kompatibel.",
+        "de": "Das Gyroskop benötigt eine kompatible Handy-App und einen Sensor.",
+        "fr": "Le gyro nécessite une appli mobile et un capteur compatibles.",
+        "es": "Se necesitan una app móvil y un sensor compatibles.",
+        "pt": "Requer um aplicativo de celular e um sensor compatíveis.",
+        "ru": "Нужны совместимое мобильное приложение и гироскоп.",
+        "it": "Servono un’app mobile e un sensore compatibili.",
+        "pl": "Wymaga zgodnej aplikacji mobilnej i czujnika.",
+        "ro": "Necesită o aplicație mobilă și un senzor compatibil.",
+        "tr": "Uyumlu telefon uygulaması ve sensör gerekir.",
+        "th": "ต้องใช้แอปมือถือและเซ็นเซอร์ที่รองรับ",
+        "nl": "Een geschikte mobiele app en sensor zijn vereist."
       }
     }
   }

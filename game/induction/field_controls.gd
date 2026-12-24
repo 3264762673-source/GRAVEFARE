@@ -15,6 +15,9 @@ const LOOK_FULL: float = 0.92
 const LOOK_REST: float = 0.12
 const LOOK_CORNER_COS: float = 0.26 # About 75 degrees.
 const SPRINT_RELEASE: float = 0.90
+const GYRO_DEAD_ZONE := 0.012 # radians per second
+const GYRO_MAX_SPEED := 6.0
+var _gyro_focused := true
 
 
 class LookStroke:
@@ -236,8 +239,10 @@ func _refresh_labels() -> void:
 func _sync_weapon_controls(equipped: WeaponData = null) -> void:
 	if equipped != null:
 		_release_action(&"throw")
+		_release_action(&"aim")
+		_scope_adjusted = false
 	var scope: Button = button(&"aim")
-	scope.visible = player.can_use_scope()
+	scope.visible = player.can_aim()
 	if not scope.visible:
 		_release_action(&"aim")
 	var next: WeaponData = player.weapons.cycle_target()
@@ -428,8 +433,6 @@ func _end_press(finger: int, cancelled: bool = true) -> void:
 	if not _fingers.has(finger):
 		return
 	var action: StringName = _fingers[finger]
-	if action == &"aim":
-		_scope_adjusted = false
 	_fingers.erase(finger)
 	_utility_down.erase(finger)
 	_strokes.erase(finger)
@@ -441,10 +444,25 @@ func _end_press(finger: int, cancelled: bool = true) -> void:
 		_overlay.update_preview(false, false)
 		capsule_hold.emit(false, abort)
 	elif player.input_owner == &"touch":
-		if action not in TRIGGERS or not _firing():
+		if action == &"aim":
+			if cancelled:
+				player.intent.aim = false
+			else:
+				player.field_aim_edge(false)
+			if not player.intent.aim:
+				_scope_adjusted = false
+		elif action not in TRIGGERS or not _firing():
 			_on_button(&"fire" if action in TRIGGERS else action, false)
 	if _grip.trace:
 		_overlay.queue_redraw()
+
+
+## The cancel target takes precedence over optional coaching while aiming a Relay.
+func overlaps_relay_cancel(bounds: Rect2) -> bool:
+	if not field_mode or not _overlay.active:
+		return false
+	var at := _grip.cancel_center
+	return at.distance_to(at.clamp(bounds.position, bounds.end)) < _grip.cancel_radius + 8.0
 
 
 func _relay_zone(point: Vector2) -> void:
@@ -505,8 +523,12 @@ func _release_action(action: StringName) -> void:
 
 
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED]:
+		_gyro_focused = true
 	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT,
 			NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_PAUSED]:
+		if what != NOTIFICATION_PAUSED:
+			_gyro_focused = false
 		if field_mode and player != null:
 			_reset_controls()
 
@@ -571,6 +593,11 @@ func _press_field_button(action: StringName, finger: int, point: Vector2) -> voi
 	if action not in LOOK_ACTIONS:
 		_utility_down[finger] = point
 	button(action).call(&"set_held_visual", true)
+	if action == &"aim":
+		_take_control()
+		_scope_adjusted = false
+		player.field_aim_edge(true)
+		return
 	if action == &"throw":
 		_relay_press(point)
 		return
@@ -844,6 +871,9 @@ func _physics_process(delta: float) -> void:
 		player.intent.fire = _firing()
 	elif _firing():
 		player.intent.fire = true
+	if OS.has_feature("mobile") and _settings != null and _settings.gyro_mode != &"off":
+		var real_step: float = delta / maxf(Engine.time_scale, 0.001)
+		player.intent.look += gyro_delta(Input.get_gyroscope(), real_step)
 	# A manual adjustment wins even on the first pixel. Keep a scoped
 	# correction in place after the turning thumb lifts, until the next hold.
 	if not player.intent.look.is_zero_approx():
@@ -852,6 +882,24 @@ func _physics_process(delta: float) -> void:
 		return
 	elif player.intent.fire or player.intent.aim:
 		_assist(delta)
+
+
+## Native angular velocity is already expressed in display axes. Ignore
+## roll and use the same look path as a swipe, including per-gun ADS gain.
+func gyro_delta(rate: Vector3, delta: float) -> Vector2:
+	if not field_mode or _settings == null or _settings.gyro_mode == &"off" or not _gyro_focused:
+		return Vector2.ZERO
+	if player == null or player.input_owner != &"touch" or player.locked or not player.alive:
+		return Vector2.ZERO
+	if not is_visible_in_tree() or is_portrait() or get_tree().paused or _blocked() or not player.camera.current:
+		return Vector2.ZERO
+	if _settings.gyro_mode == &"ads" and not player.intent.aim:
+		return Vector2.ZERO
+	if not rate.is_finite() or not is_finite(delta) or delta <= 0.0:
+		return Vector2.ZERO
+	var turn := Vector2(-rate.y, rate.x if _settings.gyro_invert_y else -rate.x)
+	var gain := smoothstep(GYRO_DEAD_ZONE, GYRO_DEAD_ZONE * 3.0, turn.length())
+	return (turn * (_settings.gyro_sensitivity * gain)).limit_length(GYRO_MAX_SPEED) * minf(delta, 0.05)
 
 
 func _crosshair_on_enemy() -> bool:

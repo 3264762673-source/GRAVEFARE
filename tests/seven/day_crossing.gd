@@ -320,7 +320,7 @@ func _after_resume(prior: int, row: Dictionary) -> void:
 	)
 	u.check(
 			_pad._preview == gun.cycle_target().id
-			and _pad.button(&"aim").visible == player.can_use_scope(),
+			and _pad.button(&"aim").visible == player.can_aim(),
 			"first preview and aim"
 	)
 	u.check(

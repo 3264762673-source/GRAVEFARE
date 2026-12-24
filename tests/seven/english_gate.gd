@@ -25,6 +25,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	GameText.select("en")
 	u = Util.new(self)
 	if u.out_dir.is_empty():
 		u.out_dir = ProjectSettings.globalize_path("res://tmp/seven/english_gate/run")
@@ -142,21 +143,30 @@ func _chapter(chapter: int) -> void:
 	_tap(outline.get_child(3))
 	await u.frames(6)
 	u.check(game.pause_menu.settings_open(), prefix + "settings")
-	var scroll: ScrollContainer = game.pause_menu._settings_page.body.get_child(1)
-	scroll.scroll_vertical = 0
+	var pause: Control = game.pause_menu
+	var scroll: ScrollContainer = pause._scroll
+	_tap(pause._tabs[&"audio"])
 	await u.frames(3)
 	await _page(prefix + "settings", ["Master volume", "Music", "Back"])
-	# Anchor to the actual rows. Layout controls can change the total height.
-	scroll.ensure_control_visible(game.pause_menu._controls[&"touch_layout"])
+	_tap(pause._tabs[&"controls"])
 	await u.frames(3)
-	await _page(prefix + "sensitivity", ["Voice", "Touch sensitivity", "Touch layout"])
-	scroll.ensure_control_visible(game.pause_menu._controls[&"impact_detail"])
+	await _page(prefix + "sensitivity", ["Touch sensitivity", "Touch layout"])
+	scroll.ensure_control_visible(pause._controls[&"gyro_invert_y"])
 	await u.frames(3)
-	await _page(prefix + "feedback", ["Flash intensity", "Phone vibration", "Extra impact and scan effects"])
-	scroll.scroll_vertical = roundi(scroll.get_v_scroll_bar().max_value)
+	await _page(prefix + "gyro", ["Gyro sensitivity", "Invert gyro Y"])
+	_tap(pause._tabs[&"game"])
 	await u.frames(3)
-	await _page(prefix + "graphics", ["horizontal", "Graphics quality", "Easy fire"])
-	_tap(game.pause_menu._settings_page.body.get_child(-1))
+	await _page(prefix + "game", ["Aim mode", "Easy fire"])
+	scroll.ensure_control_visible(pause._controls[&"vibration"])
+	await u.frames(3)
+	await _page(prefix + "vibration", ["Phone vibration"])
+	_tap(pause._tabs[&"display"])
+	await u.frames(3)
+	await _page(prefix + "graphics", ["horizontal", "Graphics quality"])
+	scroll.ensure_control_visible(pause._controls[&"impact_detail"])
+	await u.frames(3)
+	await _page(prefix + "feedback", ["Flash intensity", "Extra impact and scan effects"])
+	_tap(pause._buttons[&"back"])
 	await u.frames(4)
 	_tap(outline.get_child(1))
 	await u.frames(6)

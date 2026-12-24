@@ -2,6 +2,7 @@ extends Control
 ## Read-only receiver in the field lesson slot. Orders owns the cue clock.
 ## The lower draw order keeps the touch guide text above its recessed backing.
 
+const Grip = preload("res://game/induction/touch/grip.gd")
 const Ink = preload("res://game/hud/visor/visor_ink.gd")
 const DIVIDER := 86.0
 const AIM_RADIUS := 32.0
@@ -72,6 +73,8 @@ func present(id: StringName, line: String, instruction: String, step: int, age: 
 	# A floating stick can begin anywhere on the left, including on the text.
 	var held: bool = mobile and touch._stick_index >= 0
 	var clear: bool = not held or not _plate.get_rect().grow(touch.stick_radius + 34.0).has_point(touch._stick_origin)
+	if mobile and touch.overlaps_relay_cancel(_plate.get_global_rect()):
+		clear = false
 	if _plate.visible != clear:
 		_plate.visible = clear
 	if tick or changed or relayout:
@@ -117,7 +120,7 @@ func _live_button(touch: Control, action: StringName) -> Rect2:
 
 
 func _fit(touch: Control, line: String, instruction: String) -> void:
-	var bottom := size.y - _insets.w - MAGAZINE_GAP
+	var bottom := size.y - _insets.w - (Grip.LESSON_CLEARANCE if _mobile else MAGAZINE_GAP)
 	# On phones the existing guidance strip still names the sprint gesture.
 	if _hint.has_area():
 		bottom = minf(bottom - 45.0, _hint.position.y - 6.0)
@@ -129,7 +132,7 @@ func _fit(touch: Control, line: String, instruction: String) -> void:
 	var left := _insets.x + 24.0
 	var right := size.x - _insets.z - 24.0
 	if _mobile:
-		left = maxf(left, touch._resting_stick_center().x + touch.stick_radius * 0.66 + 26.0)
+		left = maxf(left, touch._resting_stick_center().x + touch.stick_radius + 10.0)
 		for slot: StringName in touch.SLOTS:
 			var button: Button = touch.button(slot)
 			if button == null or not button.is_visible_in_tree():
@@ -140,7 +143,8 @@ func _fit(touch: Control, line: String, instruction: String) -> void:
 					left = maxf(left, box.end.x)
 				else:
 					right = minf(right, box.position.x)
-	var width := clampf(right - left, 380.0 if above else 550.0, _base_size.x)
+	var minimum := 380.0 if above else (490.0 if _mobile else 550.0)
+	var width := clampf(right - left, minimum, _base_size.x)
 	var start := clampf((size.x - width) * 0.5, left, maxf(left, right - width))
 	var room := width - _copy.offset_left + _copy.offset_right
 	_line.text = line

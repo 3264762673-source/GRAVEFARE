@@ -58,6 +58,11 @@ var overclock_enabled: bool = true
 var defence_enabled: bool = false
 ## Local lesson only. Keep movement, evasion and execution on the same player.
 var field_mode: bool = false
+var aim_toggle: bool = true:
+	set(value):
+		if aim_toggle != value and field_mode:
+			intent.aim = false
+		aim_toggle = value
 ## Optional stage scene override (checks); null loads FINISHER_STAGE_PATH when it exists.
 var finisher_stage_scene: PackedScene
 ## Kind of the running execution: &"none" (classic), &"glory" or &"cinematic".
@@ -260,7 +265,7 @@ func _proximity_target() -> Node:
 func _physics_process(delta: float) -> void:
 	if field_mode:
 		intent.block = false
-		if not can_use_scope():
+		if not can_aim() or locked or not alive:
 			intent.aim = false
 	if locked:
 		_update_execution(delta)
@@ -377,6 +382,24 @@ func _ground_velocity(horizontal: Vector3, target: Vector3, delta: float) -> Vec
 	return dir * along + side
 
 
+## A rifle can shoulder its iron sights without owning Far Beacon's optic.
+func can_aim() -> bool:
+	var held: WeaponData = weapons.current
+	return held != null and held.kind == WeaponData.Kind.FIREARM and (
+			not field_mode or held.id != &"rail" or held.sniper_scope)
+
+
+## The shared intent is the only latch. Ownership transfers, pauses and
+## executions already clear it, so an old press can never resume by itself.
+func field_aim_edge(pressed: bool) -> void:
+	if not alive or locked or not can_aim():
+		intent.aim = false
+	elif not aim_toggle:
+		intent.aim = pressed
+	elif pressed:
+		intent.aim = not intent.aim
+
+
 func can_use_scope() -> bool:
 	var held: WeaponData = weapons.current
 	return held != null and held.kind == WeaponData.Kind.FIREARM and (not field_mode or held.sniper_scope)
@@ -385,7 +408,7 @@ func can_use_scope() -> bool:
 ## Aim/sprint FOV targets and semantics; presentation only, gameplay already read the intent.
 func _update_view_state() -> void:
 	var data := weapons.current
-	var aim_active := intent.aim and alive and not locked and can_use_scope()
+	var aim_active := intent.aim and alive and not locked and can_aim()
 	var aim_fov: float = data.aim_fov_degrees if data != null else 70.0
 	var aim_time: float = data.aim_time if data != null else 0.18
 	camera.call(&"set_aim", aim_active, aim_fov, aim_time)

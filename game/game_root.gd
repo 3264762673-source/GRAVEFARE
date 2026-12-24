@@ -204,6 +204,7 @@ func _ready() -> void:
 	for key in [
 		&"mouse_sensitivity",
 		&"touch_sensitivity",
+		&"aim_toggle",
 		&"camera_strength",
 		&"quality",
 		&"easy_fire",
@@ -1529,6 +1530,8 @@ func _apply_setting(key: StringName) -> void:
 			desktop_input.set(&"mouse_sensitivity", 0.0024 * settings.mouse_sensitivity)
 		&"touch_sensitivity":
 			touch.set(&"look_sensitivity", 0.006 * settings.touch_sensitivity)
+		&"aim_toggle":
+			player.aim_toggle = settings.aim_toggle
 		&"camera_strength":
 			feedback.camera_strength = settings.camera_strength
 		&"quality":

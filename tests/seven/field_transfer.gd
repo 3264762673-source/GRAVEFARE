@@ -90,6 +90,9 @@ func _run() -> void:
 		u.check(_policy.calls.is_empty(), "offline editor preview")
 	else:
 		u.check(_policy.calls.size() == 6 - maxi(first, 3), "one isolated access check per paid entry")
+	if AudioServer.get_driver_name() == "Dummy":
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("FIELD_TRANSFER_RESULT")
 
 
@@ -146,7 +149,7 @@ func _screen(label: String, visible: bool) -> void:
 	else:
 		u.check(_pad._preview == player.weapons.cycle_target().id, "fresh swap preview " + key)
 		u.check(
-				_pad.button(&"aim").visible == player.can_use_scope(),
+				_pad.button(&"aim").visible == player.can_aim(),
 				"scope follows weapon " + key
 		)
 		u.check(

@@ -32,6 +32,9 @@ func _run() -> void:
 	_options.path = _original_path
 	game.open_main_menu()
 	await u.frames(3)
+	if AudioServer.get_driver_name() == "Dummy":
+		game.queue_free()
+		await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("SPANWATCH_GRIP_RESULT")
 
 
@@ -246,6 +249,7 @@ func _layout_menu() -> void:
 	game.pause()
 	var settings: Control = game.pause_menu
 	settings.open_settings()
+	settings.select_tab(&"controls")
 	await u.frames(4)
 	var launcher: Button = settings._controls[&"touch_layout"]
 	launcher.grab_focus()

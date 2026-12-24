@@ -14,6 +14,9 @@ const PressSkin = preload("res://game/greyline/dials/press_skin.gd")
 const StationPanel = preload("res://game/greyline/dials/StationPanel.tres")
 const UiKit = preload("res://ui/ui_kit.gd")
 
+const PAGES: Array[StringName] = [&"display", &"game", &"controls", &"audio"]
+const SWITCHES: Array[StringName] = [&"impact_detail", &"aim_toggle", &"easy_fire", &"vibration", &"gyro_invert_y"]
+
 var settings: GameSettings
 var _pause: Dictionary = {}
 var _settings_page: Dictionary = {}
@@ -23,6 +26,10 @@ var _buttons: Dictionary[StringName, Button] = {}
 var _fov_label: Label
 var _scroll: ScrollContainer
 var _rows: VBoxContainer
+var _tabs: Dictionary[StringName, Button] = {}
+var _pages: Dictionary[StringName, VBoxContainer] = {}
+var _selected_tab: StringName = &"display"
+var _rail: VBoxContainer
 var _station: bool = false
 var _meters: Theme
 var _values: Dictionary[StringName, Label] = {}
@@ -57,7 +64,7 @@ func _notification(what: int) -> void:
 
 func _settings_toggled() -> void:
 	_clear_contact()
-	set_process_input(_station and settings_open())
+	set_process_input(settings_open())
 	_layout_station.call_deferred()
 
 
@@ -68,12 +75,19 @@ func _input(event: InputEvent) -> void:
 	if not _settings_page.root.is_top():
 		_clear_contact()
 		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var code: Key = event.physical_keycode if event.physical_keycode != KEY_NONE else event.keycode
+		if code in [KEY_Q, KEY_E, KEY_PAGEUP, KEY_PAGEDOWN]:
+			var step := -1 if code in [KEY_Q, KEY_PAGEUP] else 1
+			select_tab(PAGES[posmod(PAGES.find(_selected_tab) + step, PAGES.size())])
+			get_viewport().set_input_as_handled()
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed and not event.canceled:
 			if not _scroll.get_global_rect().has_point(event.position):
 				return
 			for control: Control in _controls.values():
-				if control is HSlider and control.get_global_rect().has_point(event.position):
+				if control is HSlider and control.is_visible_in_tree() and control.get_global_rect().has_point(event.position):
 					if _meter == null:
 						_meter = control
 						_meter.add_theme_icon_override(&"grabber", _meter.get_theme_icon(&"grabber_highlight"))
@@ -164,6 +178,7 @@ func close() -> void:
 func open_settings() -> void:
 	_station_mode()
 	_sync_controls()
+	select_tab(&"display")
 	(_settings_page.root as Control).show()
 	_layout_station()
 	_layout_station.call_deferred()
@@ -182,71 +197,156 @@ func _build_pause() -> void:
 
 
 func _build_settings() -> void:
-	_settings_page = UiKit.modal(self, Color(0.0, 0.02, 0.04, 0.55), 640.0)
-	var body: VBoxContainer = _settings_page.body
-	_captions[&"settings"] = UiKit.label(body, "", "Title", HORIZONTAL_ALIGNMENT_CENTER)
-	_scroll = UiKit.scroll(body, 430.0)
-	var list := UiKit.vbox(_scroll, 10)
-	_rows = list
-	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_captions[&"language"] = UiKit.label(list, "", "")
-	var picker := OptionButton.new()
-	picker.fit_to_longest_item = false
-	picker.focus_mode = Control.FOCUS_ALL
+	_settings_page = UiKit.modal(self, Color(0.0, 0.02, 0.04, 0.62), 1080.0)
+	var deck := UiKit.hbox(_settings_page.body, 30)
+	_rail = UiKit.vbox(deck, 6)
+	_rail.custom_minimum_size.x = 244.0
+	_captions[&"settings"] = UiKit.label(_rail, "", "Title", HORIZONTAL_ALIGNMENT_CENTER)
+	_scroll = UiKit.scroll(deck, 530.0)
+	_scroll.size_flags_horizontal = SIZE_EXPAND_FILL
+	_scroll.scroll_deadzone = 14
+	_rows = UiKit.vbox(_scroll)
+	_rows.size_flags_horizontal = SIZE_EXPAND_FILL
+	_rows.size_flags_vertical = SIZE_EXPAND_FILL
+	var group := ButtonGroup.new()
+	for key: StringName in PAGES:
+		var tab := UiKit.button(_rail, "", "", select_tab.bind(key))
+		tab.toggle_mode = true
+		tab.button_group = group
+		tab.clip_text = true
+		_tabs[key] = tab
+		var page := UiKit.vbox(_rows, 8)
+		page.size_flags_vertical = SIZE_EXPAND_FILL
+		page.alignment = BoxContainer.ALIGNMENT_CENTER
+		_pages[key] = page
+	var footer := UiKit.vbox(_rail)
+	footer.size_flags_vertical = SIZE_EXPAND_FILL
+	_captions[&"tab_keys"] = UiKit.label(footer, "", "Caption", HORIZONTAL_ALIGNMENT_CENTER)
+	_captions[&"tab_keys"].size_flags_vertical = SIZE_EXPAND_FILL
+	_captions[&"tab_keys"].vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_captions[&"tab_keys"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_buttons[&"back"] = UiKit.button(_rail, "", "PrimaryButton", _settings_page.root.hide)
+	_settings_page.root.default_focus = _tabs[&"display"]
+	_settings_page.root.cancelled.connect(_settings_page.root.hide)
+
+	var display: VBoxContainer = _pages[&"display"]
+	_choice(display, &"quality", GameSettings.QUALITY_LEVELS)
+	_controls[&"fov"] = _slider(display, &"fov", GameSettings.FOV_MIN, GameSettings.FOV_MAX, 1.0, func(v: float) -> void:
+		settings.set_value(&"fov", v)
+		_refresh_fov_label(v))
+	_controls[&"flash_strength"] = _slider(display, &"flash_strength", 0.0, 1.0, 0.05, func(v: float) -> void: settings.set_value(&"flash_strength", v))
+	_switch(display, &"impact_detail")
+
+	var game: VBoxContainer = _pages[&"game"]
+	var picker := _picker(game, &"language")
 	for code: String in GameText.OPTIONS:
 		picker.add_item(GameText.OPTIONS[code])
 		picker.set_item_metadata(picker.item_count - 1, code)
 	picker.item_selected.connect(func(index: int) -> void: GameText.select(picker.get_item_metadata(index)))
-	list.add_child(picker)
-	_controls[&"language"] = picker
-	for bus in GameSettings.BUSES:
-		_controls[bus] = _slider(list, bus, 0.0, 1.0, 0.05, func(v: float) -> void: settings.set_volume(bus, v))
-	_controls[&"mouse_sensitivity"] = _slider(list, &"mouse_sensitivity", 0.1, 3.0, 0.05, func(v: float) -> void: settings.set_value(&"mouse_sensitivity", v))
-	_controls[&"touch_sensitivity"] = _slider(list, &"touch_sensitivity", 0.1, 3.0, 0.05, func(v: float) -> void: settings.set_value(&"touch_sensitivity", v))
-	_controls[&"touch_layout"] = UiKit.button(list, "", "", _open_layout)
+	_switch(game, &"aim_toggle")
+	_switch(game, &"easy_fire")
+	_controls[&"camera_strength"] = _slider(game, &"camera_strength", 0.0, 1.0, 0.05, func(v: float) -> void: settings.set_value(&"camera_strength", v))
+	_switch(game, &"vibration")
+
+	var controls: VBoxContainer = _pages[&"controls"]
+	_controls[&"touch_layout"] = UiKit.button(controls, "", "", _open_layout)
 	_controls[&"touch_layout"].hide()
-	_controls[&"camera_strength"] = _slider(list, &"camera_strength", 0.0, 1.0, 0.05, func(v: float) -> void: settings.set_value(&"camera_strength", v))
-	_controls[&"flash_strength"] = _slider(list, &"flash_strength", 0.0, 1.0, 0.05, func(v: float) -> void: settings.set_value(&"flash_strength", v))
-	var haptic := CheckButton.new()
-	haptic.focus_mode = Control.FOCUS_ALL
-	haptic.toggled.connect(func(on: bool) -> void: settings.set_value(&"vibration", on))
-	list.add_child(haptic)
-	_controls[&"vibration"] = haptic
-	var detail := CheckButton.new()
-	detail.focus_mode = Control.FOCUS_ALL
-	detail.toggled.connect(func(on: bool) -> void: settings.set_value(&"impact_detail", on))
-	list.add_child(detail)
-	_controls[&"impact_detail"] = detail
-	# D54-FEEL: vertical FOV 55-80 with the matching 16:9 horizontal value next to it.
-	_controls[&"fov"] = _slider(list, &"fov", GameSettings.FOV_MIN, GameSettings.FOV_MAX, 1.0, func(v: float) -> void:
-		settings.set_value(&"fov", v)
-		_refresh_fov_label(v))
-	_fov_label = UiKit.label((_controls[&"fov"] as HSlider).get_parent(), "", "")
-	_fov_label.custom_minimum_size.x = 150
-	var quality_row := UiKit.hbox(list, 12)
-	_captions[&"quality"] = UiKit.label(quality_row, "", "")
-	var quality := OptionButton.new()
-	quality.focus_mode = Control.FOCUS_ALL
-	quality.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for tier: StringName in GameSettings.QUALITY_LEVELS:
-		quality.add_item(String(tier))
-	quality.item_selected.connect(func(index: int) -> void: settings.set_value(&"quality", GameSettings.QUALITY_LEVELS[index]))
-	quality_row.add_child(quality)
-	_controls[&"quality"] = quality
-	var easy := CheckButton.new()
-	easy.focus_mode = Control.FOCUS_ALL
-	easy.toggled.connect(func(on: bool) -> void: settings.set_value(&"easy_fire", on))
-	list.add_child(easy)
-	_controls[&"easy_fire"] = easy
-	for key: StringName in [&"vibration", &"impact_detail", &"easy_fire"]:
-		_controls[key].toggled.connect(_switch_text.bind(key))
-	_buttons[&"back"] = UiKit.button(body, "", "PrimaryButton", func() -> void: (_settings_page.root as Control).hide())
-	(_settings_page.root as Control).set(&"default_focus", _buttons[&"back"])
-	(_settings_page.root as Control).connect(&"cancelled", func() -> void: (_settings_page.root as Control).hide())
+	_sensitivity(controls, &"mouse_sensitivity")
+	_sensitivity(controls, &"touch_sensitivity")
+	_choice(controls, &"gyro_mode", GameSettings.GYRO_MODES)
+	_captions[&"native"] = UiKit.label(controls, "", "Caption")
+	_captions[&"native"].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_sensitivity(controls, &"gyro_sensitivity")
+	_switch(controls, &"gyro_invert_y")
+
+	for bus: StringName in GameSettings.BUSES:
+		_controls[bus] = _slider(_pages[&"audio"], bus, 0.0, 1.0, 0.05, func(v: float) -> void: settings.set_volume(bus, v))
+	for control: Control in _controls.values():
+		control.mouse_filter = MOUSE_FILTER_PASS
+		if control is Button:
+			control.size_flags_horizontal = SIZE_EXPAND_FILL
+			control.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			PressSkin.fit(control, false, false, 4.0)
+	_style_settings()
+	select_tab(&"display")
 
 
-## Keep the original controls and settings bindings when switching missions.
-## The chapter selector opens this panel before a mission has been loaded.
+func select_tab(key: StringName) -> void:
+	if not _tabs.has(key):
+		return
+	_clear_contact()
+	_selected_tab = key
+	for name_key: StringName in PAGES:
+		_pages[name_key].visible = name_key == key
+	_tabs[key].button_pressed = true
+	_scroll.scroll_vertical = 0
+	if settings_open() and _settings_page.root.is_top():
+		_tabs[key].grab_focus()
+
+
+func _row(parent: Node, key: StringName) -> HBoxContainer:
+	var row := UiKit.hbox(parent, 16)
+	var strip := UiKit.vbox(row, 0)
+	strip.custom_minimum_size.x = 298.0
+	strip.alignment = BoxContainer.ALIGNMENT_CENTER
+	_captions[key] = UiKit.label(strip, "", "")
+	_captions[key].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if key == &"fov":
+		_fov_label = UiKit.label(strip, "", "Caption")
+		_fov_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return row
+
+
+func _picker(parent: Node, key: StringName) -> OptionButton:
+	var picker := OptionButton.new() # ui-kit: allow native selectable popup with keyboard support
+	picker.fit_to_longest_item = false
+	picker.focus_mode = Control.FOCUS_ALL
+	_row(parent, key).add_child(picker)
+	_controls[key] = picker
+	return picker
+
+
+func _choice(parent: Node, key: StringName, choices: Array[StringName]) -> void:
+	var picker := _picker(parent, key)
+	for choice: StringName in choices:
+		picker.add_item(String(choice))
+	picker.item_selected.connect(func(index: int) -> void: settings.set_value(key, choices[index]))
+
+
+func _switch(parent: Node, key: StringName) -> void:
+	var button := CheckButton.new() # ui-kit: allow native toggle semantics for assistive devices
+	button.focus_mode = Control.FOCUS_ALL
+	button.toggled.connect(func(on: bool) -> void: settings.set_value(key, on))
+	button.toggled.connect(_switch_text.bind(key))
+	_row(parent, key).add_child(button)
+	_controls[key] = button
+
+
+func _sensitivity(parent: Node, key: StringName) -> void:
+	_controls[key] = _slider(parent, key, 0.1, 3.0, 0.05, func(v: float) -> void: settings.set_value(key, v))
+
+
+## The shared settings page keeps its own skin even above a classic pause.
+func _style_settings() -> void:
+	_station_case(_settings_page.panel, _captions[&"settings"])
+	_settings_page.panel.theme = _meter_theme()
+	PressSkin.fit(_buttons[&"back"], false, true, 4.0)
+	for tab: Button in _tabs.values():
+		PressSkin.fit(tab, false, true, 4.0)
+		for state: StringName in [&"pressed", &"hover_pressed"]:
+			tab.add_theme_stylebox_override(state, PressSkin.face(2, true, 4.0))
+	_fov_label.add_theme_color_override(&"font_color", PressSkin.BRASS)
+
+
+func _station_case(panel: PanelContainer, title: Label) -> void:
+	panel.add_theme_stylebox_override(&"panel", StationPanel)
+	panel.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	panel.oversampling_with_scale = OVERSAMPLING_WITH_SCALE_ENABLED
+	title.add_theme_font_override(&"font", UiKit.font("bold"))
+	title.add_theme_color_override(&"font_color", PressSkin.BRASS)
+	title.add_theme_font_size_override(&"font_size", 36)
+
+
 func _station_mode() -> void:
 	var game: Node = get_node_or_null("../..")
 	var field: bool = game != null and game.has_method(&"is_field_level") and (
@@ -255,71 +355,31 @@ func _station_mode() -> void:
 	if _station == field:
 		return
 	_station = field
-	for modal: Dictionary in [_pause, _settings_page]:
-		var panel: PanelContainer = modal.panel
-		if field:
-			panel.add_theme_stylebox_override(&"panel", StationPanel)
-			panel.texture_filter = TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-			panel.oversampling_with_scale = OVERSAMPLING_WITH_SCALE_ENABLED
-		else:
-			panel.remove_theme_stylebox_override(&"panel")
-			panel.texture_filter = TEXTURE_FILTER_PARENT_NODE
-			panel.oversampling_with_scale = OVERSAMPLING_WITH_SCALE_PARENT_NODE
-			panel.scale = Vector2.ONE
-			panel.pivot_offset = Vector2.ZERO
-			UiKit.pin(panel, PRESET_CENTER)
-	for key: StringName in [&"pause", &"settings"]:
-		var title: Label = _captions[key]
-		if field:
-			title.add_theme_font_override(&"font", UiKit.font("bold"))
-			title.add_theme_color_override(&"font_color", PressSkin.BRASS)
-			title.add_theme_font_size_override(&"font_size", 36)
-		else:
-			title.remove_theme_font_override(&"font")
-			title.remove_theme_color_override(&"font_color")
-			title.remove_theme_font_size_override(&"font_size")
-	_pause.body.add_theme_constant_override(&"separation", 7 if field else 14)
-	_settings_page.body.add_theme_constant_override(&"separation", 10 if field else 14)
-	for key: StringName in _buttons:
-		var action: Button = _buttons[key]
-		_face(action, key in [&"back", &"resume"])
-	_buttons[&"back"].size_flags_horizontal = SIZE_SHRINK_CENTER if field else SIZE_FILL
-	_buttons[&"back"].custom_minimum_size.x = 456.0 if field else float(UiKit.token("touch_min"))
-	_settings_page.panel.theme = _meter_theme() if field else UiKit.surface_theme()
-	for key: StringName in _controls:
-		var control: Control = _controls[key]
-		if control is HSlider:
-			control.custom_minimum_size = Vector2(190, 88) if field else Vector2(280, 40)
-			_captions[key].custom_minimum_size.x = 332.0 if field and key != &"fov" else 200.0
-		elif control is Button:
-			_face(control, false)
-	for label: Label in _values.values():
-		label.visible = field
+	var panel: PanelContainer = _pause.panel
+	var title: Label = _captions[&"pause"]
 	if field:
-		_fov_label.add_theme_color_override(&"font_color", PressSkin.BRASS)
-		_fov_label.add_theme_font_size_override(&"font_size", 23)
+		_station_case(panel, title)
 	else:
-		_fov_label.remove_theme_color_override(&"font_color")
-		_fov_label.remove_theme_font_size_override(&"font_size")
-		_pause.panel.custom_minimum_size.x = 520.0
-		_settings_page.panel.custom_minimum_size.x = 640.0
-		_scroll.custom_minimum_size.y = 430.0
-		_rows.add_theme_constant_override(&"separation", 10)
+		panel.remove_theme_stylebox_override(&"panel")
+		panel.texture_filter = TEXTURE_FILTER_PARENT_NODE
+		panel.oversampling_with_scale = OVERSAMPLING_WITH_SCALE_PARENT_NODE
+		panel.custom_minimum_size.x = 520.0
+		UiKit.pin(panel, PRESET_CENTER)
+		title.remove_theme_font_override(&"font")
+		title.remove_theme_color_override(&"font_color")
+		title.remove_theme_font_size_override(&"font_size")
+	_pause.body.add_theme_constant_override(&"separation", 7 if field else 14)
+	for key: StringName in [&"resume", &"restart", &"settings", &"menu"]:
+		var action: Button = _buttons[key]
+		if field:
+			PressSkin.fit(action, key == &"resume", true, 4.0)
+		else:
+			PressSkin.reset(action)
+			action.custom_minimum_size.y = float(UiKit.token("touch_min"))
+			action.remove_theme_font_size_override(&"font_size")
+	if field:
+		_size_pause(1.0)
 	_refresh_text()
-
-
-func _face(button: Button, primary: bool) -> void:
-	if button is CheckButton or button is OptionButton:
-		button.alignment = HORIZONTAL_ALIGNMENT_CENTER if _station else HORIZONTAL_ALIGNMENT_LEFT
-	if _station:
-		var short: bool = button in _buttons.values()
-		PressSkin.fit(button, primary, short, 4.0)
-		button.custom_minimum_size.y = 88.0 if button is CheckButton or button is OptionButton else 96.0
-		button.add_theme_font_size_override(&"font_size", 25)
-	else:
-		PressSkin.reset(button)
-		button.custom_minimum_size.y = 0.0 if button is CheckButton or button is OptionButton else float(UiKit.token("touch_min"))
-		button.remove_theme_font_size_override(&"font_size")
 
 
 ## The transparent thumb and its lit cap have their own 48-pixel crops.
@@ -338,8 +398,20 @@ func _meter_theme() -> Theme:
 	_meters.set_stylebox(&"slider", &"HSlider", rail)
 	var lamp: StyleBoxTexture = PressSkin.face(2)
 	lamp.region_rect = Rect2(176, 413, 1258, 18)
+	# The strip is wider than every rail. Tile mode crops the first copy at
+	# the native slider fill edge so the lit brass never scales with value.
+	lamp.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
 	_meters.set_stylebox(&"grabber_area", &"HSlider", lamp)
 	_meters.set_stylebox(&"grabber_area_highlight", &"HSlider", lamp)
+	# Match the vertical lamp recesses on the station switches. The hit area
+	# includes the gap on the left, keeping the brass clear of nearby plates.
+	for state: StringName in [&"scroll", &"grabber", &"grabber_highlight", &"grabber_pressed"]:
+		var slot := PressSkin.face(2)
+		slot.region_rect = Rect2(105, 820 if state == &"scroll" else 443, 32, 108)
+		slot.content_margin_left = 12.0
+		slot.content_margin_right = 12.0
+		slot.expand_margin_left = -10.0
+		_meters.set_stylebox(state, &"VScrollBar", slot)
 	# The plate has its own pair of live lamps. Leave the native switch slot clear.
 	var blank: AtlasTexture = _detail(Rect2(0, 0, 1, 1))
 	_meters.set_icon(&"checked", &"CheckButton", blank)
@@ -360,22 +432,22 @@ func _detail(region: Rect2) -> AtlasTexture:
 
 
 func _layout_station() -> void:
-	if not _station:
+	if not settings_open() and not (_station and _pause.root.visible):
 		return
 	var pad: Control = get_node_or_null("../../HudLayer/TouchControls")
 	var safe: Vector4 = pad.safe_insets() if pad != null else Vector4.ZERO
 	var room: Vector2 = size - Vector2(safe.x + safe.z, safe.y + safe.w)
 	var portrait: bool = room.y > room.x
 	if not settings_open():
-		if _pause.root.visible:
-			_fit_pause(room, portrait)
+		_fit_pause(room, portrait)
 		return
 	var panel: PanelContainer = _settings_page.panel
-	var zoom: float = clampf((room.x - 32.0) / 970.0, 0.85, 1.3) if portrait else 1.0
+	_captions[&"tab_keys"].visible = not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+			or (pad != null and pad.force_visible))
+	var zoom := clampf((room.x - 32.0) / 1080.0, 0.2, 1.22 if portrait else 1.0)
 	_fit_controls(portrait)
-	panel.custom_minimum_size.x = minf(room.x / zoom - 30.0, 970.0)
-	var reserve: float = 308.0 if portrait else 256.0
-	_scroll.custom_minimum_size.y = clampf(room.y / zoom - reserve, 220.0, 1740.0 if portrait else 940.0)
+	panel.custom_minimum_size.x = 1080.0
+	_scroll.custom_minimum_size.y = minf(room.y / zoom - 104.0, 1040.0 if portrait else 590.0)
 	panel.pivot_offset = panel.get_combined_minimum_size() * 0.5
 	panel.scale = Vector2.ONE * zoom
 	UiKit.pin(panel, PRESET_CENTER, Vector2(safe.x - safe.z, safe.y - safe.w) * 0.5)
@@ -407,12 +479,23 @@ func _size_pause(zoom: float) -> void:
 ## Keep each rail's touch area as tall as the other controls on that screen.
 func _fit_controls(portrait: bool) -> void:
 	var size_px: int = 32 if portrait else 25
-	_rows.add_theme_constant_override(&"separation", 10 if portrait else 2)
+	var target := 148.0 if portrait else 88.0
+	for tab: Button in _tabs.values():
+		tab.custom_minimum_size.y = target
+		var px := size_px
+		var font := tab.get_theme_font(&"font")
+		while px > 18 and font.get_string_size(tab.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > _rail.custom_minimum_size.x - 64.0:
+			px -= 1
+		tab.add_theme_font_size_override(&"font_size", px)
+	for page: VBoxContainer in _pages.values():
+		page.add_theme_constant_override(&"separation", 16 if portrait else 10)
+	if not portrait:
+		_pages[&"controls"].add_theme_constant_override(&"separation", 3)
 	_meters.set_font_size(&"font_size", &"Label", 31 if portrait else int(UiKit.token("size_body")))
-	_buttons[&"back"].custom_minimum_size.y = 136.0 if portrait else 96.0
+	_buttons[&"back"].custom_minimum_size.y = target
 	_buttons[&"back"].add_theme_font_size_override(&"font_size", size_px)
 	for control: Control in _controls.values():
-		control.custom_minimum_size.y = 136.0 if portrait else 88.0
+		control.custom_minimum_size.y = target
 		if control is Button:
 			control.add_theme_font_size_override(&"font_size", size_px)
 	for label: Label in _values.values():
@@ -421,28 +504,24 @@ func _fit_controls(portrait: bool) -> void:
 
 
 func _readout(value: float, key: StringName) -> void:
-	if key in [&"mouse_sensitivity", &"touch_sensitivity"]:
+	if key in [&"mouse_sensitivity", &"touch_sensitivity", &"gyro_sensitivity"]:
 		_values[key].text = "%.2f×" % value
 	else:
 		_values[key].text = "%d%%" % roundi(value * 100.0)
 
 
 func _switch_text(enabled: bool, key: StringName) -> void:
-	if not _station:
-		return
 	var state: String = GameText.text("station.on", "On", {}) if enabled else GameText.text("station.off", "Off", {})
-	var label: String = GameText.text("station.auto", "Easy fire", {})
-	if key == &"impact_detail":
-		label = GameText.text("field.grip.detail", "Extra impact and scan effects", {})
-	elif key == &"vibration":
-		label = GameText.text("field.grip.vibration", "Phone vibration", {})
-	_controls[key].text = "%s   ·   %s" % [label, state]
+	if key == &"aim_toggle":
+		state = GameText.text("settings.aim.toggle", "Toggle", {}) if enabled else GameText.text("settings.aim.hold", "Hold", {})
+	_controls[key].text = state
+	_controls[key].accessibility_name = _captions[key].text + " · " + state
 
 
 func _refresh_meters() -> void:
 	for key: StringName in _values:
 		_readout(_controls[key].value, key)
-	for key: StringName in [&"vibration", &"impact_detail", &"easy_fire"]:
+	for key: StringName in SWITCHES:
 		_switch_text(_controls[key].button_pressed, key)
 
 
@@ -455,6 +534,20 @@ func _open_layout() -> void:
 
 ## Refresh the open controls in place. Keep slider values, keyboard focus and the journal intact.
 func _refresh_text() -> void:
+	_tabs[&"display"].text = GameText.text("settings.tab.display", "Display", {})
+	_tabs[&"game"].text = GameText.text("settings.tab.game", "Gameplay", {})
+	_tabs[&"controls"].text = GameText.text("settings.tab.controls", "Controls", {})
+	_tabs[&"audio"].text = GameText.text("settings.tab.audio", "Audio", {})
+	_captions[&"tab_keys"].text = GameText.text("settings.tab.keys", "Q / E   Switch tabs", {})
+	_captions[&"aim_toggle"].text = GameText.text("settings.aim", "Aim mode", {})
+	_captions[&"gyro_mode"].text = GameText.text("settings.gyro", "Phone gyroscope", {})
+	_captions[&"gyro_sensitivity"].text = GameText.text("settings.gyro.sensitivity", "Gyro sensitivity", {})
+	_captions[&"gyro_invert_y"].text = GameText.text("settings.gyro.invert", "Invert gyro Y", {})
+	_captions[&"native"].text = GameText.text("settings.gyro.native", "Gyro requires a compatible phone app and sensor.", {})
+	var gyro: OptionButton = _controls[&"gyro_mode"]
+	gyro.set_item_text(0, GameText.text("station.off", "Off", {}))
+	gyro.set_item_text(1, GameText.text("settings.gyro.ads", "When aiming", {}))
+	gyro.set_item_text(2, GameText.text("settings.gyro.always", "Always on", {}))
 	_captions[&"language"].text = GameText.text("settings.language", "Language")
 	var picker: OptionButton = _controls[&"language"]
 	picker.set_item_text(0, GameText.text("settings.follow", GameText.OPTIONS[""]))
@@ -475,8 +568,8 @@ func _refresh_text() -> void:
 	_controls[&"touch_layout"].text = GameText.text("field.grip.layout", "Touch layout", {})
 	_captions[&"camera_strength"].text = GameText.text("settings.camera", "Camera feedback strength", {})
 	_captions[&"flash_strength"].text = GameText.text("field.grip.flash", "Flash intensity", {})
-	_controls[&"vibration"].text = GameText.text("field.grip.vibration", "Phone vibration", {})
-	_controls[&"impact_detail"].text = GameText.text("field.grip.detail", "Extra impact and scan effects", {})
+	_captions[&"vibration"].text = GameText.text("field.grip.vibration", "Phone vibration", {})
+	_captions[&"impact_detail"].text = GameText.text("field.grip.detail", "Extra impact and scan effects", {})
 	_captions[&"fov"].text = GameText.text("settings.fov", "Field of view (vertical)", {})
 	_refresh_fov_label((_controls[&"fov"] as HSlider).value)
 	_captions[&"quality"].text = GameText.text("settings.quality", "Graphics quality", {})
@@ -489,25 +582,23 @@ func _refresh_text() -> void:
 	}
 	for index: int in GameSettings.QUALITY_LEVELS.size():
 		quality.set_item_text(index, tiers[GameSettings.QUALITY_LEVELS[index]])
-	(_controls[&"easy_fire"] as CheckButton).text = GameText.text("settings.easy_fire", "Easy fire (auto-fire while the crosshair is on an enemy)", {})
+	_captions[&"easy_fire"].text = GameText.text("station.auto", "Easy fire", {})
+	_refresh_meters()
 	_buttons[&"back"].text = GameText.text("settings.back", "Back", {})
 	if _station:
 		_buttons[&"restart"].text = GameText.text("station.restart", "Restart chapter", {})
-		_refresh_meters()
-		_layout_station.call_deferred()
+	_layout_station.call_deferred()
 
 
 func _slider(parent: Node, key: StringName, lo: float, hi: float, step: float, on_change: Callable) -> HSlider:
-	var row := UiKit.hbox(parent, 12)
-	_captions[key] = UiKit.label(row, "", "")
-	_captions[key].custom_minimum_size.x = 200
+	var row := _row(parent, key)
 	var slider := HSlider.new()
 	slider.min_value = lo
 	slider.max_value = hi
 	slider.step = step
 	slider.focus_mode = Control.FOCUS_ALL
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slider.custom_minimum_size = Vector2(280, 40)
+	slider.custom_minimum_size = Vector2(190, 88)
 	slider.value_changed.connect(on_change)
 	row.add_child(slider)
 	if key != &"fov":
@@ -515,7 +606,6 @@ func _slider(parent: Node, key: StringName, lo: float, hi: float, step: float, o
 		meter.custom_minimum_size.x = 112.0
 		meter.add_theme_color_override(&"font_color", PressSkin.BRASS)
 		meter.add_theme_font_size_override(&"font_size", 25)
-		meter.hide()
 		_values[key] = meter
 		slider.value_changed.connect(_readout.bind(key))
 	return slider
@@ -544,5 +634,8 @@ func _sync_controls() -> void:
 	_refresh_fov_label(settings.fov)
 	(_controls[&"quality"] as OptionButton).select(GameSettings.QUALITY_LEVELS.find(settings.quality))
 	(_controls[&"easy_fire"] as CheckButton).set_pressed_no_signal(settings.easy_fire)
-	if _station:
-		_refresh_meters()
+	(_controls[&"aim_toggle"] as CheckButton).set_pressed_no_signal(settings.aim_toggle)
+	(_controls[&"gyro_mode"] as OptionButton).select(GameSettings.GYRO_MODES.find(settings.gyro_mode))
+	(_controls[&"gyro_sensitivity"] as HSlider).set_value_no_signal(settings.gyro_sensitivity)
+	(_controls[&"gyro_invert_y"] as CheckButton).set_pressed_no_signal(settings.gyro_invert_y)
+	_refresh_meters()

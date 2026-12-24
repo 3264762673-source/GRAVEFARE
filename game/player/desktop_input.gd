@@ -82,6 +82,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("dodge"):
 			intent.dodge = true
 		return
+	if player.field_mode and event.is_action("aim"):
+		# Consume only eligible edges. Polling a held button would reopen
+		# the sight on resume or immediately after a weapon switch.
+		if event.is_action_pressed("aim") and _pointer_ready():
+			player.field_aim_edge(true)
+		elif event.is_action_released("aim"):
+			player.field_aim_edge(false)
+		return
 	if event.is_action_pressed("fire"):
 		if not _pointer_ready():
 			return
@@ -128,7 +136,10 @@ func _physics_process(_delta: float) -> void:
 	if not fire_held:
 		_fire_armed = true
 	intent.fire = _pointer_ready() and fire_held and _fire_armed
-	intent.aim = Input.is_action_pressed("aim") and (not player.field_mode or player.can_use_scope())
+	if not player.field_mode:
+		intent.aim = Input.is_action_pressed("aim")
+	elif not _pointer_ready() or (not player.aim_toggle and Input.is_action_just_released("aim")):
+		intent.aim = false
 
 
 func _defence() -> bool:

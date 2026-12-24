@@ -80,7 +80,7 @@ func _cycle() -> void:
 	for name: StringName in [&"bolter", &"rail", &"chainsword"]:
 		var preview: Resource = player.weapons.cycle_target()
 		u.check(player.weapons.current.id == name, "active equipment " + name)
-		u.check(pad.button(&"aim").visible == (name == &"rail"), "scope offer " + name)
+		u.check(pad.button(&"aim").visible == (name != &"chainsword"), "aim offer " + name)
 		u.check(pad._preview == preview.id and pad.button(&"swap")._preview != null, "next icon")
 		await _capture(String(name))
 		if name == &"rail":

@@ -34,6 +34,7 @@ func _run() -> void:
 	await u.frames(4)
 	game.pause()
 	game.pause_menu.open_settings()
+	game.pause_menu.select_tab(&"game")
 	var page: Control = game.pause_menu
 	var picker: OptionButton = page._controls[&"language"]
 	var hint: Label = film._guide._hint

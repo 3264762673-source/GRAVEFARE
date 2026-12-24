@@ -68,12 +68,19 @@ static func paint(b: Button, center: Vector2, radius: float) -> void:
 static func glyph(b: CanvasItem, lines: Batch, key: StringName, color: Color, primary: bool, preview: WeaponMark) -> void:
 	match key:
 		&"fire":
-			# Open trigger ring and central round. The scope uses a square sight.
-			for i in 4:
-				var a := i * PI * 0.5
-				lines.arc(Vector2.ZERO, 16, a + 0.18, a + 1.39, color, 3.1)
-				lines.rail(Vector2.from_angle(a) * 11.0, Vector2.from_angle(a) * 23.0, color, 3.0)
-			b.draw_circle(lines.origin, 4.0 * lines.scale, color, true, -1.0, true)
+			# Separate the projectile, case and rim even at the smallest thumb scale.
+			var tilt := Transform2D(PI * 0.25, Vector2.ONE * lines.scale, 0.0, lines.origin)
+			var tip := PackedVector2Array([Vector2(0, -28), Vector2(4, -22), Vector2(6, -15),
+					Vector2(6, -10), Vector2(-6, -10), Vector2(-6, -15), Vector2(-4, -22)])
+			var shell := PackedVector2Array([Vector2(-6, -7), Vector2(6, -7), Vector2(6, -4),
+					Vector2(9, 0), Vector2(9, 16), Vector2(-9, 16), Vector2(-9, 0), Vector2(-6, -4)])
+			for part: PackedVector2Array in [tip, shell]:
+				var path := tilt * part
+				path.append(path[0])
+				b.draw_polyline(path, Color(Batch.EDGE, color.a * 0.8), 2.0, true)
+				b.draw_colored_polygon(tilt * part, color)
+			var axis := Transform2D(PI * 0.25, Vector2.ZERO)
+			lines.rail(axis * Vector2(-9, 21), axis * Vector2(9, 21), color, 4.5)
 		&"aim":
 			for i in 4:
 				var rot := Transform2D(i * PI * 0.5, Vector2.ZERO)

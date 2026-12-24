@@ -1,19 +1,20 @@
 extends RefCounted
-## Layout in safe-area fractions. The 720-unit canvas covers a 360-point
-## short edge.
+## Saved positions are safe-area fractions. Presets use the 720-unit short edge.
 
-## Reference fractions and tap diameters. Actual coordinates follow the safe area.
+## Right-hand actions use offsets from the safe right edge. Negative Y
+## belongs to the lower thumb arc. The two loadout slots flank the magazine.
 const SLOTS := {
-	&"fire_left": [Vector2(0.16, 0.36), 144.0],
-	&"fire": [Vector2(1070, 482) / Vector2(1280, 720), 144.0],
-	&"melee": [Vector2(1216, 498) / Vector2(1280, 720), 112.0],
-	&"throw": [Vector2(1216, 216) / Vector2(1280, 720), 112.0],
-	&"dodge": [Vector2(1216, 344) / Vector2(1280, 720), 112.0],
-	&"reload": [Vector2(1070, 184) / Vector2(1280, 720), 112.0],
-	&"swap": [Vector2(940, 184) / Vector2(1280, 720), 112.0],
-	&"aim": [Vector2(1070, 312) / Vector2(1280, 720), 112.0],
-	&"interact": [Vector2(940, 312) / Vector2(1280, 720), 112.0],
+	&"fire_left": [Vector2(0.15, 0.39), 144.0],
+	&"fire": [Vector2(-214, -326), 144.0],
+	&"melee": [Vector2(-64, 350), 112.0],
+	&"throw": [Vector2(214, -64), 112.0],
+	&"dodge": [Vector2(-78, -174), 112.0],
+	&"reload": [Vector2(-216, -170), 112.0],
+	&"swap": [Vector2(-214, -64), 112.0],
+	&"aim": [Vector2(-88, 218), 112.0],
+	&"interact": [Vector2(-278, 192), 112.0],
 }
+const LESSON_CLEARANCE := 132.0
 const PANELS := [&"quest", &"minimap"]
 const OVERLAP := 10.0
 var panel_sizes := {&"quest": Vector2(472, 84), &"minimap": Vector2(186, 112)}
@@ -22,14 +23,12 @@ const STICK := &"stick"
 const MIN_ALPHA: float = 0.35
 const MAX_SCALE: float = 1.3
 const MIN_SCALE: float = 0.85
-const STICK_REST := Vector2(0.16, 0.74)
+const STICK_REST := Vector2(0.15, 0.74)
 const STICK_DIAMETER: float = 180.0
-# Both lower readouts start well below the lowest allowed touch.
-const TRAY_TOP: float = 128.0
+# Keep the Relay cancel gesture above the loadout.
 const TRAY_BOTTOM: float = 140.0
 
 var safe: Rect2
-var tray: Rect2
 var centers: Dictionary[StringName, Vector2] = {}
 var radii: Dictionary[StringName, float] = {}
 var alphas: Dictionary[StringName, float] = {}
@@ -45,30 +44,23 @@ func _radius(action: StringName) -> float:
 	return STICK_DIAMETER * 0.5 if action == STICK else float(SLOTS[action][1]) * 0.5
 
 
-# Two regular columns beside the scope. Pause occupies the upper right
-# corner, so the outer column starts one notch lower. Leave the space
-# below Use empty for unbroken horizontal tracking.
-func _positions(r: float, extra: float) -> Dictionary[StringName, Vector2]:
-	var pitch := r * 2.0 + GAP
-	var outer := tray.end.x - r
-	var middle := outer - pitch - extra - 2.0
-	var inner := maxf(tray.position.x + r, middle - pitch - 2.0)
-	var top := tray.position.y + r
-	var base := maxf(top + 2.0 * pitch + extra, safe.end.y - 238.0)
-	return {
+func _positions() -> Dictionary[StringName, Vector2]:
+	var positions: Dictionary[StringName, Vector2] = {
 		STICK: Vector2(safe.position.x + safe.size.x * STICK_REST.x, safe.end.y - 202.0),
 		&"fire_left": safe.position + safe.size * SLOTS[&"fire_left"][0],
 		&"quest": safe.position + Vector2(24, 14) + panel_sizes[&"quest"] * 0.5,
 		&"minimap": Vector2(safe.end.x - 102, safe.position.y + 8) + Vector2(-93, 56),
-		&"fire": Vector2(middle, base),
-		&"melee": Vector2(outer, base + extra),
-		&"throw": Vector2(outer, top + 32.0),
-		&"dodge": Vector2(outer, top + 32.0 + pitch),
-		&"swap": Vector2(inner, top),
-		&"reload": Vector2(middle, top),
-		&"aim": Vector2(middle, top + pitch),
-		&"interact": Vector2(inner, top + pitch),
 	}
+	for action: StringName in SLOTS:
+		if action == &"fire_left":
+			continue
+		var offset: Vector2 = SLOTS[action][0]
+		var loadout := action in [&"swap", &"throw"]
+		var x := _view.x * 0.5 if loadout else safe.end.x
+		var top := maxf(safe.position.y, safe.end.y - 720.0)
+		var y := safe.end.y if offset.y < 0.0 else top
+		positions[action] = Vector2(x, y) + offset
+	return positions
 
 
 func configure(view: Vector2, insets: Vector4, saved: Dictionary) -> void:
@@ -77,10 +69,8 @@ func configure(view: Vector2, insets: Vector4, saved: Dictionary) -> void:
 			Vector2(insets.x, insets.y),
 			(view - Vector2(insets.x + insets.z, insets.y + insets.w)).max(Vector2.ONE)
 	)
-	tray = Rect2(view.x * 0.5 + 118.0, safe.position.y + TRAY_TOP, 0.0, 0.0)
-	tray.end = safe.end - Vector2(8.0, TRAY_BOTTOM)
 	panel_sizes[&"quest"].x = clampf(view.x * 0.5 - insets.x - 162.0, 376.0, 472.0)
-	var defaults := _positions(56.0, 16.0)
+	var defaults := _positions()
 	centers.clear()
 	radii.clear()
 	alphas.clear()
