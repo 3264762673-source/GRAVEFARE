@@ -16,7 +16,7 @@ const VIEWPORTS: Array[Vector2i] = [
 var u: RefCounted
 var game: Node
 var menus: Control
-var en: bool
+var locale: String
 
 
 func _initialize() -> void:
@@ -25,9 +25,10 @@ func _initialize() -> void:
 
 func _run() -> void:
 	u = Util.new(self)
-	en = not OS.get_cmdline_user_args().has("--language=zh")
+	locale = GameText.language()
+	var catalog: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://localization/messages.json"))
 	if u.out_dir.is_empty():
-		u.out_dir = ProjectSettings.globalize_path("res://tmp/dusk/epilogue").path_join("en" if en else "zh")
+		u.out_dir = ProjectSettings.globalize_path("res://tmp/dusk/epilogue").path_join(locale)
 	DirAccess.make_dir_recursive_absolute(u.out_dir)
 	await u.enter_main(false)
 	game = u.game_root()
@@ -57,8 +58,8 @@ func _run() -> void:
 	if report.name != &"FieldEpilogue":
 		u.finish("FIELD_EPILOGUE_RESULT")
 		return
-	u.check(report.get_node("%Title").text == ("Train clear of Lowbank" if en else "末班车驶出低岸站"), "translated outcome")
-	u.check(report.get_node("%LastCall").text.contains("Forty-eight" if en else "四十八"), "Ellie counts Seven before he boards")
+	u.check(report.get_node("%Title").text == catalog.messages["through.win.1"].translations[locale], "translated outcome")
+	u.check(report.get_node("%LastCall").text.contains(catalog.messages["train.line.correction"].translations[locale]), "Ellie counts Seven before he boards")
 	u.check(report.get_node("%Progress").text == "1 / 5", "five stops on the line")
 	var report_text: String = menus.v2_end_text()
 	u.check(not report_text.contains("54") and not report_text.contains("Seed"), "no run seed on field report")
@@ -91,8 +92,7 @@ func _run() -> void:
 	await _layout(report, Vector2i(844, 390), "extras")
 	var menu: Button = menus.v2_end_button(&"menu")
 	menu.grab_focus()
-	var catalog: Script = load("res://addons/gamewave_sdk/platform/ui/localization/i18n.gd")
-	catalog.language_changed.emit()
+	GameText.language_changed.emit()
 	await u.frames(2)
 	u.check(menu.has_focus() and menus.v2_end_data().stats == extra_score, "refresh preserves focus and stats")
 	_tap(menu)
@@ -142,7 +142,7 @@ func _run() -> void:
 			break
 		await process_frame
 	u.check(is_equal_approx(float(stamp.get_shader_parameter(&"impression")), 1.0), "final ticket punched")
-	catalog.language_changed.emit()
+	GameText.language_changed.emit()
 	await u.frames(2)
 	u.check(report.get("_wind") == winding and is_equal_approx(float(stamp.get_shader_parameter(&"impression")), 1.0), "refresh keeps the punched ticket")
 	for viewport: Vector2i in VIEWPORTS:
@@ -198,8 +198,10 @@ func _layout(report: Control, viewport: Vector2i, suffix: String = "") -> void:
 		u.check(sheet.get_global_rect().grow(1.0).encloses(call_label.get_global_rect()), tag + " reply fits")
 		u.check(call_label.get_visible_line_count() == call_label.get_line_count(), tag + " all replies readable")
 	var ticket: ColorRect = report.get_node("%Ticket")
-	var gap: float = heading.size.x - heading.get_combined_minimum_size().x - ticket.size.x * ticket.scale.x
+	var gap: float = (ticket.get_global_rect().position.x - heading.get_global_rect().end.x) / sheet.get_global_transform().get_scale().x
 	u.check(ticket.is_visible_in_tree() and gap >= 11.9, tag + " ticket clears title")
+	u.check(heading.get_line_count() <= 2 and heading.get_line_count() == heading.get_visible_line_count(), tag + " full outcome")
+	u.check(sheet.get_global_rect().encloses(ticket.get_global_rect()), tag + " stamp within report")
 	u.check(ticket.mouse_filter == Control.MOUSE_FILTER_IGNORE, tag + " ticket cannot capture a tap")
 	var pixels: float = root.size.y / area.size.y
 	var target: float = minf(retry.get_global_rect().size.y, menu.get_global_rect().size.y) * pixels

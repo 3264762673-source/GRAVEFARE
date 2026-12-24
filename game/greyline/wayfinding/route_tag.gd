@@ -359,7 +359,17 @@ static func _direct(
 	elif state.dir.x > 0.35:
 		# The old touch-side clamp can land to the left of the reticle.
 		requested.x = maxf(requested.x, mid.x + 210.0)
-	var settled: Vector2 = place(hud.size, hud._field_safe, requested, occupied)
+	var gallery_turn: bool = (
+			kind == &"track" and hud.objective.step_id == &"d54_m1_gallery"
+			and not state.on_screen and state.dir.x < -0.35
+	)
+	var top_gap: float = 78.0
+	if gallery_turn and hud.is_touch_mode():
+		var ledge: Vector2 = _gallery_ledge(hud, requested, occupied)
+		if ledge.y < requested.y:
+			requested = ledge
+			top_gap = 0.0
+	var settled: Vector2 = place(hud.size, hud._field_safe, requested, occupied, 98.0, [], top_gap)
 	# A two-line streak can close the upper lane above the controls.
 	# Prefer a gap on the correct side instead of pointing through the sight.
 	if (
@@ -374,10 +384,7 @@ static func _direct(
 		var alternate: Vector2 = place(hud.size, half, requested, occupied)
 		if alternate.is_finite():
 			settled = alternate
-	if (
-			kind == &"track" and hud.objective.step_id == &"d54_m1_gallery"
-			and settled.x < mid.x and not state.on_screen and state.dir.x < -0.35
-	):
+	if gallery_turn and settled.x < mid.x:
 		return hud._field_ticket.pass_hall(hud, settled, occupied)
 	if kind != &"track" or not hud.is_touch_mode() or not state.on_screen:
 		return settled
@@ -396,6 +403,32 @@ static func _direct(
 	if side.x >= bank and side.distance_to(requested) < settled.distance_to(requested) + REACH:
 		return side
 	return settled
+
+
+## The keeper's visor can close the narrow gap above the resting stick
+## against the hull. Climb before that gap vanishes, even for a rear
+## bearing where there is no projected goal to track between frames.
+static func _gallery_ledge(hud: Control, wanted: Vector2, occupied: Array[Rect2]) -> Vector2:
+	var pad: Control = hud._field_pad
+	var hull: Control = hud.get_node_or_null(^"../V2Hud/FlightInstruments/Hull")
+	if pad == null or pad._stick_index >= 0 or hull == null or not hull.is_visible_in_tree():
+		return wanted
+	# Match keep_clear's panel margin and resting stick inset.
+	var rail: float = hull.get_global_rect().grow(5.0).grow(REACH).end.x
+	var deck: float = hud._field_stick.position.y + 38.0 - REACH
+	if wanted.x >= rail or wanted.y > deck:
+		return wanted
+	var ledge: Vector2 = wanted
+	for block: Rect2 in occupied:
+		var limits: Rect2 = block.grow(REACH)
+		if limits.end.x <= rail or limits.position.x >= rail + REACH or limits.end.y <= deck:
+			continue
+		var top: float = limits.position.y
+		if top < hud._field_safe.y + REACH or top >= wanted.y:
+			continue
+		var open: float = smoothstep(0.0, REACH, limits.position.x - rail)
+		ledge = Vector2(rail, minf(ledge.y, lerpf(top, wanted.y, open)))
+	return ledge
 
 
 static func _front_box(eye: Camera3D, item: MeshInstance3D) -> Rect2:

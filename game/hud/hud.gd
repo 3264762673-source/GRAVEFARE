@@ -155,7 +155,7 @@ func _ready() -> void:
 		_refresh_ammo()
 		_refresh_overclock())
 	CombatEvents.level_started.connect(_on_level_started)
-	GameState.notice.connect(_on_notice)
+	GameState.notice_requested.connect(_on_notice)
 	GameState.protagonist_changed.connect(func(_id: StringName) -> void: _load_portraits())
 	GameState.keys_changed.connect(_refresh_keys)
 	GameState.stats_changed.connect(_refresh_score)
@@ -870,7 +870,7 @@ func _on_player_healed(_amount: float, _source: StringName) -> void:
 	_health_trail_ratio = _health_ratio
 
 
-func _on_notice(key: StringName, text: String) -> void:
+func _on_notice(key: StringName, default_text: String, params: Dictionary) -> void:
 	# Field orders replace overlapping generic notices and keyboard-only hints.
 	if field_mode:
 		var topic: String = String(key)
@@ -884,7 +884,7 @@ func _on_notice(key: StringName, text: String) -> void:
 		if key in [&"yard.down", &"dawn.hold_hint"]:
 			# The cart and rear deck have a live objective with a progress bar.
 			return
-	notice_card.call(&"push", key, text)
+	notice_card.call(&"push", key, default_text, params)
 
 
 func _on_enemy_killed(_enemy: Node3D, info: HitInfo) -> void:
@@ -983,7 +983,11 @@ func _on_flow_changed(archetype: StringName, stacks: int) -> void:
 	if stacks == FlowSystem.MAX_STACKS:
 		GameState.notify(&"flow.max", "Chain maxed!", {})
 	else:
-		GameState.notify(StringName("flow.%s" % archetype), "连锁 ×{stacks}", {"stacks": stacks})
+		var labels: Dictionary = {
+			&"blood": "Blood chain ×{stacks}", &"marksman": "Marksman chain ×{stacks}",
+			&"barrage": "Barrage chain ×{stacks}", &"demolition": "Demolition chain ×{stacks}",
+		}
+		GameState.notify(StringName("flow.%s" % archetype), labels.get(archetype, "Chain ×{stacks}"), {"stacks": stacks})
 	_play_badge_bounce(3.0 + float(stacks))
 
 

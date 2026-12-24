@@ -52,13 +52,15 @@ func try_collect(player: FpsPlayer) -> bool:
 			if (entry as WeaponData).id == weapon_id:
 				data = entry
 				break
-		var hud_script: Script = load("res://game/v2/hud/v2_hud.gd")
-		var shown: String = String(weapon_id)
-		if data != null:
-			shown = hud_script.call(&"field_caption" if player.field_mode else &"weapon_name", data)
-		else:
-			var names: Dictionary = hud_script.get_script_constant_map().get("FULL_NAMES", {})
-			shown = GameText.text("weapon.%s.name" % weapon_id, String(names.get(weapon_id, shown)), {})
-		GameState.notify(&"weapon.new", "New weapon · {name}", {"name": shown})
+		var label: Callable = notice_name.bind(weapon_id, data, player.field_mode)
+		GameState.notify(&"weapon.new", "New weapon · {name}", {"name": label})
 	queue_free()
 	return true
+
+
+static func notice_name(id: StringName, data: WeaponData, field: bool) -> String:
+	var hud_script: Script = load("res://game/v2/hud/v2_hud.gd")
+	if data != null:
+		return hud_script.call(&"field_caption" if field else &"weapon_name", data)
+	var names: Dictionary = hud_script.get_script_constant_map().get("FULL_NAMES", {})
+	return GameText.text("weapon.%s.name" % id, String(names.get(id, id)), {})

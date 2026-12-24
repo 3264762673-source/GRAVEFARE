@@ -109,6 +109,17 @@ static func language() -> String:
 	return _active
 
 
+## Local notice arguments may bind a static label lookup to a weapon or key.
+## Retain that lookup for queued notices without retaining the pickup node.
+static func notice_text(key: StringName, source: String, params: Dictionary) -> String:
+	var values: Dictionary = params.duplicate()
+	for slot: Variant in values:
+		if values[slot] is Callable:
+			var label: Callable = values[slot]
+			values[slot] = label.call()
+	return text(String(key), source, values)
+
+
 static func text(key: String, default_text: String, params: Dictionary = {}) -> String:
 	_initialize()
 	var template := default_text

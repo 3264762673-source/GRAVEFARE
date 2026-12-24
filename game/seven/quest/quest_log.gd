@@ -134,9 +134,11 @@ func _show_page() -> void:
 func _arrange() -> void:
 	if not is_visible_in_tree():
 		return
-	var safe: Vector4 = _hud.get_node("../TouchControls").safe_insets()
+	var pad: Control = _hud.get_node("../TouchControls")
+	var safe: Vector4 = pad.safe_insets()
+	var portrait: bool = pad.is_portrait()
 	_last_safe = safe
-	var factor: float = 2.1 if size.y > size.x else 1.0
+	var factor: float = 2.1 if portrait and size.y > size.x else 1.0
 	_entry.pivot_offset = _entry.size * 0.5
 	_entry.scale = Vector2.ONE * factor
 	var top: float = safe.y + 8.0 + _entry.size.y * (factor - 1.0) * 0.5
@@ -145,11 +147,12 @@ func _arrange() -> void:
 		return
 	var width: float = size.x - safe.x - safe.z - 54.0
 	var centre := Vector2((safe.x - safe.z) * 0.5, (safe.y - safe.w) * 0.5)
-	if size.y > size.x:
+	if portrait:
 		_stack(centre, width, size.y - safe.y - safe.w)
 		return
 	_panel.oversampling_with_scale = _regular_sampling
-	var menu: float = clampf(width - GUTTER - 712.0, 346.0, 424.0)
+	var minimum: float = maxf(346.0, _panel.get_minimum_size().x)
+	var menu: float = clampf(width - GUTTER - 712.0, minimum, maxf(minimum, 424.0))
 	var book: float = minf(768.0, width - GUTTER - menu)
 	_panel.custom_minimum_size.x = menu
 	var height := _panel.get_combined_minimum_size().y

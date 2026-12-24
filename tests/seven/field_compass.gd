@@ -1,6 +1,6 @@
 extends "res://tests/induction/field_phone.gd"
 ## Use chapter=1 or chapter=2 with a fresh profile. Stage incoming damage
-## and enemy poses, then use real touch shots, executions and healing hints.
+## and enemy poses, then use real touch shots, executions and pickup notices.
 
 const Ticket = preload("res://game/greyline/wayfinding/route_tag.gd")
 const Ring = preload("res://game/induction/field_bearing.gd")
@@ -122,7 +122,9 @@ func _contact(side: String, rear: bool) -> void:
 
 func _offer(side: String) -> void:
 	var fire: Button = pad.button(&"fire")
-	var idle: String = fire.label_text
+	var melee: Button = pad.button(&"melee")
+	var firing: String = fire.label_text
+	var idle: String = melee.label_text
 	var mark: Vector3 = player.global_position + Vector3.FORWARD * 1.9
 	var actor: Node3D = mission._spawn_enemy(mark, &"xeno", &"gallery", false)
 	_face(actor.aim_point())
@@ -130,13 +132,16 @@ func _offer(side: String) -> void:
 	var move: Vector2 = pad._resting_stick_center()
 	_tap(4, move, true)
 	await u.frames(5)
-	var live: bool = player.find_execution_target() == actor and fire._field_status == &"execute"
-	u.check(live and fire.label_text != idle and _keeper.is_visible_in_tree(), side + " offer")
+	var live: bool = player.find_execution_target() == actor and melee._field_status == &"execute"
+	var finish: String = GameText.text("field.execute_button", "Finish", {})
+	u.check(live and melee.label_text == finish and _keeper.is_visible_in_tree(), side + " offer")
+	u.check(fire.label_text == firing and fire._field_status != &"execute", side + " Fire stays available")
 	if DisplayServer.get_name() != "headless" and live:
 		await RenderingServer.frame_post_draw
 		_check_wings(actor.get_node("TelegraphGlow/Marker"), side)
 	var rounds: int = player.weapons.rounds()
-	_press(&"fire")
+	var health: float = player.health
+	_press(&"melee")
 	await u.frames(3)
 	u.check(
 			player.execution_target == actor and player.weapons.rounds() == rounds,
@@ -148,7 +153,8 @@ func _offer(side: String) -> void:
 		if not player.locked and player.execution_target == null:
 			break
 	await u.frames(6)
-	u.check(not player.locked and fire.label_text == idle and not intent.fire, side + " restored")
+	u.check(not player.locked and fire.label_text == firing and melee.label_text == idle and not intent.fire, side + " restored")
+	u.check(player.health > health, side + " close execution heals damage")
 	if side == "left":
 		await _notice()
 
@@ -175,15 +181,19 @@ func _check_wings(marker: MeshInstance3D, side: String) -> void:
 	)
 
 
-## The first close execution heals real damage and grants a one-time hint.
+## Field orders suppress the generic close-kill hint. Exercise a permitted
+## pickup notice in that space on both sides of the camera cutout.
 func _notice() -> void:
 	var card: Control = _hud.notice_card
+	u.check(card.current_key() != &"hint.close_kill", "no duplicate healing prompt")
+	var state: Node = root.get_node("GameState")
+	state.notify(&"secret.found", "Secret found!", {})
 	for tick in 120:
 		await process_frame
-		if card.current_key() == &"hint.close_kill" and card._phase == 2:
+		if card.current_key() == &"secret.found" and card._phase == 2:
 			break
 	var ink: Label = card.get_node("Body/Text")
-	var expected: String = i18n.text("hint.close_kill", "Close kills restore health", {})
+	var expected: String = GameText.text("secret.found", "Secret found!", {})
 	var buttons: Array[Button] = [pad.pause_button()]
 	for key: StringName in pad.SLOTS:
 		buttons.append(pad.button(key))
@@ -203,7 +213,7 @@ func _notice() -> void:
 				and ink.get_visible_line_count() == ink.get_line_count()
 				and box.grow(1).encloses(ink.get_global_rect())
 				and pad._grip.safe.encloses(box),
-				side + " complete healing notice"
+				side + " complete pickup notice"
 		)
 		var hits: Array[StringName] = []
 		for button: Button in buttons:

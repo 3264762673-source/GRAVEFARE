@@ -25,5 +25,5 @@ lunge_enabled = false
 stagger_time = 0.35
 close_kill_heal = 0.0
 ammo_drop_chance = 0.0
-killer_rule = "The Assault Behemoth adds a red ground slam to the Armoured Xeno's moves: a red ring 4 m across the floor that can't be blocked while you stand in it."
+killer_rule = "The Assault Behemoth uses the Armoured Xeno's attacks plus a ground slam. You can't block it inside the red circle (4 m radius)."
 killer_advice = "When the red ground ring appears, press Space to dodge out of it at once; parry the blue third hit with Q, then press F to execute once it staggers."

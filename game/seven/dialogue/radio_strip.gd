@@ -62,6 +62,8 @@ func _ready() -> void:
 	_auto.pressed.connect(_toggle_playback)
 	_log.pressed.connect(_open_log)
 	_eye.pressed.connect(_set_clean.bind(true))
+	_eye.item_rect_changed.connect(queue_redraw)
+	_speaker.item_rect_changed.connect(queue_redraw)
 	_previous.pressed.connect(_turn.bind(-1))
 	_more.pressed.connect(_turn.bind(1))
 	_back.pressed.connect(close_log)

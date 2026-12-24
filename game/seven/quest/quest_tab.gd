@@ -6,7 +6,7 @@ const Meter = preload("res://game/greyline/dials/meter.gd")
 const GOLD := Color("ffd491")
 const TEAL := Color("86e7f4")
 const ENAMEL := Color("142b36")
-const DIVIDER: float = 66.0
+const DIVIDER: float = 92.0
 ## The return servo and brass spring in FieldSound's release clip.
 const BITE: float = 0.148
 const REBOUND: float = 0.201

@@ -8,6 +8,8 @@ signal keys_changed()
 signal chapter_changed(chapter: int)
 ## Short player-facing notices (secret found, access denied, tutorial hints). The HUD shows them.
 signal notice(key: StringName, text: String)
+## The HUD retains the template while a card is visible or queued.
+signal notice_requested(key: StringName, default_text: String, params: Dictionary)
 
 ## Per-protagonist presentation. Both share identical gameplay numbers (design.md D-07).
 const PROTAGONISTS: Dictionary = {
@@ -133,7 +135,8 @@ func mark_hint(hint: StringName) -> void:
 
 ## Show a localized notice. `params` fills {placeholders} in the text.
 func notify(key: StringName, default_text: String, params: Dictionary) -> void:
-	notice.emit(key, GameText.text(String(key), default_text, params))
+	notice_requested.emit(key, default_text, params)
+	notice.emit(key, GameText.notice_text(key, default_text, params))
 
 
 func snapshot() -> Dictionary:

@@ -154,6 +154,18 @@ const ARSENAL_CARRY: Dictionary = {
 	4: [&"revolver", &"chainsaw", &"dbs", &"chaingun", &"plasma", &"rail"],
 }
 
+func _enter_tree() -> void:
+	if not GameText.language_changed.is_connected(_set_window_title):
+		GameText.language_changed.connect(_set_window_title)
+	_set_window_title()
+
+
+## Keep the existing user directory and saves while updating the live title.
+func _set_window_title() -> void:
+	if is_inside_tree():
+		get_window().title = GameText.text("rail.window_title", "Last Train Out", {})
+
+
 func _ready() -> void:
 	var t_ready := Time.get_ticks_usec()
 	feedback.camera = player.camera

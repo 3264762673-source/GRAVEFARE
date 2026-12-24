@@ -22,7 +22,7 @@ func _run() -> void:
 		u.check(_visor.objective.step_id == &"d54_m1_gallery", "entrance destination")
 		await _crossing()
 		u.data["poses"] = _readings
-		u.data["language"] = i18n.language()
+		u.data["language"] = GameText.language()
 		u.data["tier"] = game.graphics.tier
 		game.open_main_menu()
 		await u.frames(4)

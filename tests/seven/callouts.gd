@@ -1,7 +1,7 @@
 extends "res://tests/induction/field_phone.gd"
 ## Replay five chapters of objective captions on the live field HUD during a
 ## streak. This isolates the layout from encounter and checkpoint timing.
-## Use --language=zh to run the native locale and eyes for rendered samples.
+## Use --preview-language=zh to run the native locale and eyes for rendered samples.
 
 const CAPTIONS: Dictionary = {
 	"d54.m1.obj.": "gallery lever cross relay hold_clear return hold bell clear exit",
@@ -57,9 +57,7 @@ func _run() -> void:
 			FileAccess.get_file_as_string("res://localization/messages.json")
 	)
 	_messages = database.messages
-	_locale = i18n.language()
-	if _locale.is_empty():
-		_locale = "en"
+	_locale = GameText.language()
 	_bars = game.v2_hud
 	_eyes = DisplayServer.get_name() != "headless" and "eyes" in OS.get_cmdline_user_args()
 	for view: Vector3i in VIEWS:

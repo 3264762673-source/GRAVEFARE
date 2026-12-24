@@ -62,6 +62,11 @@ REQUIRED = (
     "assets/fonts/generated/ui_font_bold.tres",
     "assets/fonts/generated/ui_font.tres",
     "assets/fonts/generated/NotoSans-400.woff2",
+    "assets/fonts/generated/NotoSansJP-400.woff2",
+    "assets/fonts/generated/NotoSansKR-400.woff2",
+    "assets/fonts/generated/NotoSansSC-400.woff2",
+    "assets/fonts/generated/NotoSansTC-400.woff2",
+    "localization/game_text.gd",
     "effects/field_warning/WingSeal.tres",
     "effects/grey_blast/GreyBlast.tscn",
     "effects/grey_steam/SteamVeil.tscn",
@@ -75,8 +80,8 @@ REQUIRED = (
 
 CHAPTERS = """GRAVEFARE   /   FIVE-CHAPTER OFFLINE PREVIEW
 
-Forty-seven passengers. Forty-eight seats. From behind the glass, a child
-knocks three times. Get the last train across the river before daybreak.
+Forty-seven people are on the last train out of Port Calder. On the radio,
+a child asks you to tap twice if you're still alive. She's saving you a seat.
 
 01   Belfry
 Take the service walk to the bridge lever and hold the relay by the bell.
@@ -85,17 +90,18 @@ Take the service walk to the bridge lever and hold the relay by the bell.
 Shut both valves in either order. The upper valve clears the steam below.
 The lower valve lifts the service deck. Follow the lit pipes to the furnace.
 
-03   Mail Yard
-Throw both switches, then escort the mail cart. Stay close to speed it up.
+03   South Yard
+Set both switches in either order. Escort the battery cart to the lift.
+Stay close to speed it up.
 If it stalls, keep enemies away while it repairs. Ride the lift together.
 
-04   The Registry
-Open the grate and hold the brass ring to record the voices. Seal the breach
-for a quieter, slower lift or take your chances with the faster ride.
+04   Central Dispatch
+Recover the cylinder with Eastgate clearance. Seal the breach for a quieter,
+slower lift or take your chances with the faster ride. Open the grate upstairs.
 
-05   First Light
-Carry the voices to the cradle and lower the bridge at the east tower.
-The counterweight on the gallery speeds up the bridge. Stay on the rear
+05   Eastgate Bridge
+Load the clearance cylinder into the reader. Clear the east guards and lower
+the bridge at the tower. The west brake saves three seconds. Stay on the rear
 deck to depart. You can leave the swarm behind.
 
 Route log
@@ -113,13 +119,13 @@ Entering chapters 3 to 5 also asks you to continue. This offline preview
 never charges you or grants a GameWave unlock. In the hosted edition,
 GameWave checks your access at these stops.
 
-All five chapters use English voices, including with Chinese subtitles.
+Recorded dialogue is in English. Some calls are text only.
 
 Touch in landscape
 Push the left stick fully to sprint. Drag on the right to look or track a target
-while firing. Dash to evade. At close range, Fire becomes Execute when a target
-is vulnerable. Release Fire first, then tap again. Melee kills restore armour.
-The switch button shows what comes next. Only Far Beacon has a scope.
+while firing. Dash to evade. When a nearby enemy staggers, tap the glowing
+Melee button to finish it. Fire still shoots. Melee kills restore armour.
+Tap Swap to change weapons. Only Far Beacon has a scope.
 Empty magazines reload automatically when reserve ammunition is available.
 Hold Scan to raise Seven's lamp. Slide to Cancel and release to keep it.
 Otherwise, let go to mark nearby creatures. The five-second charge starts
@@ -133,14 +139,23 @@ Switch off Extra impact and scan effects for the simpler mix and readout.
 
 Keyboard and mouse
 Move with WASD, sprint with Shift and dash with Space. Use E to interact.
-Fire or finish with the left mouse button. Use F for melee. Switch with the wheel.
-Press 5 for Far Beacon and hold the right mouse button to aim. Press R to reload
+Fire with the left mouse button. Use F for melee and finishing moves by default.
+Switch with the wheel.
+Press 5 for Far Beacon. Right click to aim (hold in Hold mode). Press R to reload
 early, hold and release G for the relay lamp, Esc to pause or T to skip a scene.
 
-During a call, toggle Auto to advance at your own pace. Open Log to replay a line.
+During the prologue, use Pause and Resume to control playback. Open Log to
+review previous lines and replay the ones with recorded audio.
 Tap the eye to hide the subtitles and tap anywhere to bring them back.
 Tap the objective strip during play for Seven's notes and the current route.
 After the mission, drag Seven to turn the armour or tap for a close look."""
+REQUIRED += tuple(
+    f"audio/rail_english/prologue/{key}.wav"
+    for key in (
+        "vitals", "contact", "hit", "lost", "command", "link", "call", "flood",
+        "knockback", "promise", "route",
+    )
+)
 REQUIRED += tuple(
     f"audio/rail_english/{key}.wav"
     for key in (

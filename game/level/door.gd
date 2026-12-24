@@ -65,9 +65,9 @@ func interact(actor: Node) -> bool:
 		if not keys.get(required_key, false):
 			access_denied.emit(required_key)
 			if text_style == &"v2":
-				GameState.notify(&"v2.door.denied", "Sealed: needs the {color} sigil", {"color": _key_label()})
+				GameState.notify(&"v2.door.denied", "Sealed: needs the {color} sigil", {"color": KeyToken.color_label.bind(required_key)})
 			else:
-				GameState.notify(&"door.denied", "Access denied: needs the {color} access token", {"color": _key_label()})
+				GameState.notify(&"door.denied", "Access denied: needs the {color} access token", {"color": KeyToken.color_label.bind(required_key)})
 			return true
 	open_door()
 	return true

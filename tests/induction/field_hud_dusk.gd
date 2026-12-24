@@ -11,7 +11,7 @@ var _language: String
 
 func _run() -> void:
 	u = Util.new(self)
-	_language = _arg("--language", "en")
+	_language = GameText.language()
 	if u.out_dir.is_empty():
 		u.out_dir = ProjectSettings.globalize_path("res://tmp/dusk/hud/" + _language)
 	DirAccess.make_dir_recursive_absolute(u.out_dir)
@@ -208,7 +208,7 @@ func _check_held_offer() -> void:
 	u.check(_shots == before and _executions == 0, "held fire does not confirm execution")
 	u.check(pad.button(&"melee")._field_status == &"execute" and fire._field_status == &"", "held finish face")
 	u.check(
-			_prompt.text == ("Tap Melee to finish" if _language == "en" else "点近战处决"),
+			_prompt.text == GameText.text("field.execute", "Tap Melee to finish"),
 			"held instruction in selected language"
 	)
 	_check_prompt("held")
@@ -217,7 +217,7 @@ func _check_held_offer() -> void:
 	await u.frames(5)
 	u.check(not pad.execution_needs_lift() and _executions == 0, "lift arms without executing")
 	u.check(
-			_prompt.text == ("Tap Melee to finish" if _language == "en" else "点近战处决"),
+			_prompt.text == GameText.text("field.execute", "Tap Melee to finish"),
 			"fresh tap instruction"
 	)
 	_check_prompt("offer")

@@ -156,7 +156,7 @@ func say(event: StringName, force: bool = false) -> VoiceLine:
 	return line
 
 
-## Subtitle for `line` in the current language (source text is the Chinese line).
+## Subtitle for `line` in the current language (source text is the English line).
 static func line_text(line: VoiceLine) -> String:
 	return GameText.text("voice." + String(line.id), line.text)
 

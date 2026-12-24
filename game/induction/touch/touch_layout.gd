@@ -123,6 +123,14 @@ func _translate() -> void:
 	for action: StringName in Grip.SLOTS:
 		_update_face(action)
 	_values()
+	_fit_header.call_deferred()
+
+
+func _fit_header() -> void:
+	if not is_visible_in_tree():
+		return
+	# A wider previous locale may have grown the container past the safe area.
+	_header.size = Vector2(_grip.safe.size.x - 48.0, 84.0)
 
 
 func _name_for(action: StringName) -> String:

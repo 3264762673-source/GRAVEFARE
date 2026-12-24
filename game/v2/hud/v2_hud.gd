@@ -96,7 +96,7 @@ var _quest_tab: Button
 # The log tab is wider than the station mark. Centre the words between
 # their inner edges while keeping the same total width and touch area.
 const QUEST_MARK_GUTTER: float = 50.0
-const QUEST_LOG_GUTTER: float = 64.0
+const QUEST_LOG_GUTTER: float = 92.0
 var _field_blade: bool = false
 var _touch_grip: RefCounted
 var _field_insets: Vector4 = Vector4.ZERO

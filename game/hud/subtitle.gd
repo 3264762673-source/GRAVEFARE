@@ -7,6 +7,8 @@ extends Label
 @export var fade_time: float = 0.35
 
 var _voice: Node
+var _speaker: StringName
+var _line: StringName
 var _left: float = 0.0
 
 
@@ -15,6 +17,7 @@ func _ready() -> void:
 	modulate = Color(1, 1, 1, 0)
 	set_process(true)
 	find_voice()
+	GameText.language_changed.connect(_refresh_language)
 
 
 ## Try to bind the voice node. Returns true when a line_started signal is available.
@@ -42,6 +45,7 @@ func current_text() -> String:
 func show_line(new_text: String) -> void:
 	if new_text.strip_edges().is_empty():
 		return
+	_line = &""
 	text = new_text
 	visible = true
 	modulate = Color(1, 1, 1, 1)
@@ -50,6 +54,13 @@ func show_line(new_text: String) -> void:
 
 func _on_line_started(_protagonist: StringName, _line_id: StringName, line_text: String) -> void:
 	show_line(line_text)
+	_speaker = _protagonist
+	_line = _line_id
+
+
+func _refresh_language() -> void:
+	if visible and _line != &"" and is_instance_valid(_voice) and _voice.has_method(&"text_for"):
+		text = _voice.text_for(_speaker, _line)
 
 
 func _process(delta: float) -> void:

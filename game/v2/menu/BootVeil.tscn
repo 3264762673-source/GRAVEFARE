@@ -1,5 +1,6 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
+[ext_resource type="Font" path="res://assets/fonts/generated/ui_font.tres" id="font_intl"]
 [ext_resource type="Script" path="res://game/v2/menu/boot_veil.gd" id="1_script"]
 [ext_resource type="FontFile" path="res://assets/fonts/noto-serif-sc/font.ttf" id="2_serif"]
 [ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/font.ttf" id="3_sans"]
@@ -22,6 +23,7 @@ fill_to = Vector2(1, 1)
 
 [sub_resource type="FontVariation" id="TitleFont"]
 base_font = ExtResource("2_serif")
+fallbacks = Array[Font]([ExtResource("font_intl")])
 variation_opentype = {
 2003265652: 900
 }
@@ -57,6 +59,7 @@ shader_parameter/bevel_texels = 1.0
 
 [sub_resource type="FontVariation" id="SmallFont"]
 base_font = ExtResource("3_sans")
+fallbacks = Array[Font]([ExtResource("font_intl")])
 variation_opentype = {
 2003265652: 500
 }

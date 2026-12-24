@@ -6,6 +6,7 @@ const Train = preload("res://game/induction/last_train_story.gd")
 
 var _hint: Label
 var _directions: Array[String] = []
+var _choice: String
 var _hold: String
 var _fork: int = 0
 var _legs: Array[int] = [0, 0]
@@ -21,9 +22,10 @@ func _result_marker() -> String:
 
 func _journey() -> void:
 	_hint = orders.get_node("%Hint")
+	_choice = GameText.text("rail.fork", "Shut valves · Low left, high right", {})
 	for id in range(20, 24):
-		_directions.append(i18n.text("train.hint.%d" % id, Train.HINTS[id], {}))
-	_hold = i18n.text("lesson.valve.hold", "Stay by the valve. No need to hold Use", {})
+		_directions.append(GameText.text("train.hint.%d" % id, Train.HINTS[id], {}))
+	_hold = GameText.text("lesson.valve.hold", "Stay by the valve. No need to hold Use", {})
 	process_frame.connect(_read_signs)
 	await super._journey()
 	process_frame.disconnect(_read_signs)
@@ -52,11 +54,13 @@ func _read_signs() -> void:
 	var text: String = _hint.text if _hint.is_visible_in_tree() else ""
 	var leg: int = mission.shut_order.size()
 	var guided: bool = objective.has_target()
-	if leg == 0 and not guided and text == _directions[0]:
+	# The route at the top carries both directions. The lower strip is
+	# reserved for valve input and no longer repeats the objective.
+	if leg == 0 and not guided and objective.text == _choice:
 		_fork += 1
 	if leg < 2 and guided:
 		_legs[leg] += 1
-		if text in _directions:
+		if text in _directions or objective.text == _choice:
 			_stale += 1
 	var wheel: StringName = mission.active_valve
 	if wheel != &"" and text == _hold:

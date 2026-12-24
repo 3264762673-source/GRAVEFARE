@@ -10,6 +10,7 @@ var game: Node
 var layers: Node
 var morning: AudioStreamPlayer
 var bus: int
+var messages: Dictionary
 
 
 func _initialize() -> void:
@@ -31,6 +32,11 @@ func _run() -> void:
 		if not game.boot_loading():
 			break
 		await process_frame
+	game.settings.can_save = false
+	messages = JSON.parse_string(FileAccess.get_file_as_string("res://localization/messages.json")).messages
+	u.data["language"] = GameText.language()
+	if OS.get_cmdline_user_args().has("--language=ja"):
+		u.check(GameText.language() == "ja", "Japanese launch")
 	layers = game.get_node(LAYERS)
 	layers.set_active_for_tests()
 	bus = AudioServer.get_bus_index(&"Music")
@@ -51,6 +57,17 @@ func _run() -> void:
 	await u.frames(3)
 	u.check(not morning.playing and not morning.is_processing(), "next stops the first loop")
 	await _win(&"field_foundry")
+	await _listen("night_walk", "foundry")
+	# The fifth report is the only terminus. Use the same test policy as dawn_route.
+	await load("res://tests/seven/night_ticket.gd").open(game)
+	await game.start_induction(5)
+	await u.frames(3)
+	u.check(not morning.playing and not morning.is_processing(), "change stops the Foundry loop")
+	u.check(game.field_chapter() == 5, "entered the last chapter")
+	if game.field_chapter() != 5:
+		u.finish("SEVEN_MORNING_RESULT")
+		return
+	await _win(&"field_dawn")
 	await _listen("window_seat")
 	_press(&"menu")
 	await u.frames(5)
@@ -58,6 +75,8 @@ func _run() -> void:
 	u.check(game.menus.main_menu_visible() and layers.is_playing_voice(&"menu"), "menu score")
 	u.check(game.settings.volume == settings, "preferences preserved")
 	u.check(is_equal_approx(level, AudioServer.get_bus_volume_db(bus)), "bus gain preserved")
+	for sample: String in ["night_walk", "foundry", "window_seat"]:
+		u.check(u.data.has(sample + "_verified"), "complete report checks for " + sample)
 	u.data["driver"] = AudioServer.get_driver_name()
 	u.data["rate"] = AudioServer.get_mix_rate()
 	layers.stop_music()
@@ -70,16 +89,30 @@ func _press(action: StringName) -> void:
 
 func _win(id: StringName) -> void:
 	var orders: Node = game.level.get_node("Orders")
-	for i: int in 600:
-		if not orders.preparing and orders.elapsed >= orders.skip_guard + 0.06:
-			break
-		await process_frame
-	orders.skip()
-	await u.frames(5)
 	var mission: Node = game.level.get_node("Mission")
-	u.check(not orders.active and not orders.get_node("Dialogue").playing, "skip closes the radio")
 	u.check(mission.stats.mission_id == id and game.player.alive, "entered " + id)
-	mission.completed.emit(mission.stats)
+	if id == &"field_foundry":
+		# Live calls have no film clock. Match the mission's radio cleanup at the exit.
+		u.check(not orders.active and orders.index == 20, "Foundry starts with live radio")
+		orders.finish_field(24)
+	else:
+		if id == &"field_dawn":
+			# Run the actual last film and let its finished signal complete the mission.
+			mission._finish()
+		for i: int in 600:
+			if not orders.preparing and orders.elapsed >= orders.skip_guard + 0.06:
+				break
+			await process_frame
+		var score := game.level.get_node_or_null("FieldScore") as AudioStreamPlayer
+		u.check(orders.active and orders.index == (53 if id == &"field_dawn" else 0), "film active")
+		u.check(score != null and score.playing, "film score active before skip")
+		orders.skip()
+	await u.frames(5)
+	u.check(not orders.active and not orders.get_node("Dialogue").playing, "radio closed")
+	if id == &"field_dawn":
+		u.check(mission.finished_run, "last film completed the mission")
+	else:
+		mission.completed.emit(mission.stats)
 	await u.frames(2)
 	var report: Control = game.menus.v2_end_panel()
 	morning = report.get_node_or_null("Morning")
@@ -91,7 +124,9 @@ func _win(id: StringName) -> void:
 		u.check(morning.max_polyphony == 1 and morning.volume_db <= -8.0, "one quiet voice")
 
 
-func _listen(cue: String) -> void:
+func _listen(cue: String, sample: String = "") -> void:
+	if sample.is_empty():
+		sample = cue
 	var music: AudioStreamOggVorbis = morning.stream as AudioStreamOggVorbis
 	u.check(music.resource_path.get_file() == cue + ".ogg", "variation " + cue)
 	u.check(music.loop and is_zero_approx(music.loop_offset), "loop enabled")
@@ -109,27 +144,52 @@ func _listen(cue: String) -> void:
 		for voice: StringName in [&"explore", &"combat", &"overclock", &"menu"]:
 			if layers.is_playing_voice(voice):
 				overlap = overlap or levels[voice] > -79.0
-				u.data[cue + "_silent_" + voice] = levels[voice]
+				u.data[sample + "_silent_" + voice] = levels[voice]
 		if morning.get_playback_position() > 0.16:
 			peak = maxf(peak, AudioServer.get_bus_peak_volume_left_db(bus, 0))
 		if morning.get_playback_position() > 1.2:
 			break
 	u.check(not overlap, "no competing score")
 	u.check(morning.playing and not morning.is_processing(), "mixer owns the loop")
-	u.check(not game.level.get_node("FieldScore").playing, "film score out")
+	var score := game.level.get_node_or_null("FieldScore") as AudioStreamPlayer
+	if game.field_chapter() == 2:
+		u.check(not game.level.has_node("FieldScore"), "Foundry is radio only")
+	else:
+		u.check(score != null and not score.playing, "film score out")
 	u.check(not game.level.get_node("Orders/Dialogue").playing, "radio out")
 	u.check(peak > -48.0 and peak < -6.0, "audible mix with headroom")
-	u.data[cue + "_peak_db"] = peak
+	u.data[sample + "_peak_db"] = peak
 	if not morning.playing:
 		return
 	var playback: AudioStreamPlayback = morning.get_stream_playback()
-	var catalog: Script = load("res://addons/gamewave_sdk/platform/ui/localization/i18n.gd")
-	catalog.language_changed.emit()
-	await u.frames(2)
-	u.check(morning.get_stream_playback() == playback, "language refresh keeps current playback")
-	await u.screenshot(cue)
+	var original: String = GameText.language()
+	var original_preview: String = GameText.preference
+	var alternate: String = "en" if original == "ja" else "ja"
+	_check_report(original)
+	for code: String in [alternate, original]:
+		var position: float = morning.get_playback_position()
+		GameText.select(original_preview if code == original else code)
+		await u.frames(2)
+		_check_report(code)
+		u.check(morning.playing and morning.get_stream_playback() == playback, "language refresh keeps current playback")
+		u.check(morning.get_playback_position() + 0.05 >= position, "language refresh preserves playhead")
+	await u.screenshot(sample)
 	_verify_loop(music)
 	await _mute_and_resume(playback)
+	u.data[sample + "_verified"] = [original, alternate, original]
+
+
+func _check_report(code: String) -> void:
+	var panel: Control = game.menus.v2_end_panel()
+	var chapter: int = game.field_chapter()
+	var forward: Button = panel.get_node("%Next")
+	u.check(GameText.language() == code and panel.is_visible_in_tree(), "report visible in " + code)
+	u.check(panel.get_node("%Title").text == messages["through.win.%d" % chapter].translations[code], "localized title " + code)
+	u.check(panel.get_node("%Mission").text == messages["through.badge.%d" % chapter].translations[code], "localized badge " + code)
+	u.check(forward.visible == (chapter != 5), "Next is hidden only at the terminus")
+	if chapter != 5:
+		var label: String = messages["through.next"].translations[code]
+		u.check(forward.text == label.format({"n": chapter + 1}), "localized next chapter " + code)
 
 
 func _mute_and_resume(playback: AudioStreamPlayback) -> void:

@@ -1,6 +1,6 @@
 extends SceneTree
 ## Exercise the live station menu with a fresh profile and a rendered viewport.
-## Run with --language=en or --language=zh and a private CHECK_OUT directory.
+## Run with --language=en or --preview-language=zh and a private CHECK_OUT directory.
 
 const Util = preload("res://tests/doom/check_util.gd")
 
