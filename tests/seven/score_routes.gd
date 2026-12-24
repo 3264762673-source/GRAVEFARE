@@ -10,19 +10,35 @@ func _run() -> void:
 	var u := Util.new(self)
 	await u.enter_main(false)
 	var game: Node = u.game_root()
+	var mobile := "android_audio_test" in OS.get_cmdline_user_args() or OS.has_feature("android")
+	if mobile:
+		for frame in 1800:
+			if not game._loading_audio_scene and (not game._booting or DisplayServer.get_name() == "headless"):
+				break
+			await process_frame
 	game.settings.can_save = false
-	game.open_main_menu()
+	await game.open_main_menu()
 	await preload("res://tests/seven/night_ticket.gd").open(game)
 	await u.frames(4)
 	var base := "res://audio/greyline_music/"
 	var score: AudioStreamPlayer = game.get_node("CampaignScore")
 	u.check(_playing() == [base + "menu.ogg"], "menu alone")
+	var menu_handle := score.get_stream_playback()
+	score.show_menu()
+	u.check(menu_handle == score.get_stream_playback(), "menu refresh preserves playback")
+	menu_handle = null
+	if mobile:
+		_check_stall(u, score)
 	for chapter in [1, 3, 2, 4, 5]:
 		await game.start_induction(chapter)
 		await u.frames(4)
 		u.check(game.level.chapter == chapter, "loaded chapter %d" % chapter)
 		if chapter == 1:
-			u.check(_playing() == ["res://audio/last_train/shore_score.ogg"], "opening alone")
+			var orders := game.level.get_node("Orders") as Node
+			if orders.get("preparing"):
+				await orders.opening_ready
+				await process_frame
+			u.check(_playing() == ["res://audio/last_train/shore_score.ogg"], "opening alone %s" % str(_playing()))
 			game.level.get_node("Orders")._finish()
 			await u.frames(3)
 		var player: AudioStreamPlayer = game.level.get_node("FieldScore/CombatSong") if chapter == 1 else score
@@ -36,6 +52,10 @@ func _run() -> void:
 		paused = false
 		var band := player.get_children()
 		u.check(band.size() == 3, "three combat stems")
+		if mobile:
+			u.check(not band[1].playing and not band[2].playing, "no redundant mobile decoders")
+			u.check(band[0].stream.resource_path == base + track + "_band.ogg", "matching premix")
+			band = [band[0]]
 		var handles := []
 		for part in band:
 			handles.append(part.get_stream_playback())
@@ -46,6 +66,8 @@ func _run() -> void:
 			player._process(0.08)
 		for i in band.size():
 			u.check(band[i].volume_db == -10.0 and handles[i] == band[i].get_stream_playback() and handle == player.get_stream_playback(), "combat adds layers without restart")
+		if mobile:
+			_check_stall(u, player)
 		foe.set("state", &"idle")
 		for tick in 76:
 			player._process(0.08)
@@ -64,13 +86,24 @@ func _run() -> void:
 			else:
 				score.result(true)
 				u.check(_playing() == [base + "clear.ogg"] and not score.stream.loop, "clear once")
-		game.open_main_menu()
+		await game.open_main_menu()
 		await u.frames(4)
 		u.check(_playing() == [base + "menu.ogg"], "no menu spill from %d" % chapter)
 	var squad := preload("res://audio/squad/SquadAudioDirector.tscn").instantiate()
 	u.check(not squad.has_node("Music"), "no squad music")
 	squad.free()
+	game.queue_free()
+	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("SCORE_ROUTES_RESULT")
+
+
+func _check_stall(u: RefCounted, player: AudioStreamPlayer) -> void:
+	# Stall only this test's main thread while the independent mixer runs.
+	var before := player.get_playback_position()
+	OS.delay_msec(250)
+	var advanced := player.get_playback_position() - before
+	print("Audio advance during 250ms main-thread stall: ", advanced)
+	u.check(advanced > 0.12, "audio advances during main-thread stall")
 
 
 func _playing() -> Array[String]:

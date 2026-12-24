@@ -12,6 +12,8 @@ extends Node
 
 var _pending: Array[Node3D] = []
 var _wait: int = 0
+var group_small_props := false
+const SMALL_SERIES := ["Item_", "Brazier_"]
 
 
 func _ready() -> void:
@@ -34,6 +36,10 @@ func is_done() -> bool:
 	return _pending.is_empty()
 
 
+func reveal_share() -> float:
+	return 1.0 - float(_pending.size()) / maxi(stages.size(), 1)
+
+
 func _process(_delta: float) -> void:
 	if _wait > 0:
 		_wait -= 1
@@ -46,3 +52,19 @@ func _process(_delta: float) -> void:
 	var node: Variant = _pending.pop_front()
 	if is_instance_valid(node):
 		node.visible = true
+		if not group_small_props:
+			return
+		# Only collect repeated small props from the same authored series.
+		# Leave weapon racks, machines and architecture on separate draws.
+		for prefix: String in SMALL_SERIES:
+			if not String(node.name).begins_with(prefix):
+				continue
+			for extra in 3:
+				if _pending.is_empty():
+					break
+				var next: Variant = _pending.front()
+				if not is_instance_valid(next) or next.get_parent() != node.get_parent() or not String(next.name).begins_with(prefix):
+					break
+				_pending.pop_front()
+				next.visible = true
+			break

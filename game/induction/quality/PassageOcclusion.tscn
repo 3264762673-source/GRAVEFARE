@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxOccluder3D" id="Side"]
+size = Vector3(0.3, 3.5, 11.9)
+
+[sub_resource type="BoxOccluder3D" id="Roof"]
+size = Vector3(6.6, 0.18, 11.9)
+
+[node name="PassageOcclusion" type="Node3D"]
+
+[node name="West" type="OccluderInstance3D" parent="."]
+position = Vector3(26.8, 1.8, 57)
+occluder = SubResource("Side")
+
+[node name="East" type="OccluderInstance3D" parent="."]
+position = Vector3(33.2, 1.8, 57)
+occluder = SubResource("Side")
+
+[node name="Top" type="OccluderInstance3D" parent="."]
+position = Vector3(30, 3.74, 57)
+occluder = SubResource("Roof")

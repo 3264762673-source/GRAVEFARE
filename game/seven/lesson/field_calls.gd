@@ -9,7 +9,7 @@ const DELAY: Dictionary[StringName, float] = {
 	&"lever": 2.5, &"scope": 0.65, &"dash": 0.55,
 	&"valve": 0.25, &"valve_back": 0.35, &"heat": 3.8,
 	&"escort": 2.6, &"catch_up": 0.8, &"points": 1.4,
-	&"archive": 2.7, &"extract": 0.45, &"guard": 0.8,
+	&"archive": 0.65, &"extract": 0.45, &"guard": 0.8,
 	&"socket": 3.0, &"board": 0.8, &"rejoin": 0.6,
 }
 const SHORT: Array[StringName] = [&"blade", &"armor", &"reload", &"dash"]
@@ -43,6 +43,11 @@ func choose(orders: Node, mission: Node, current: StringName, dt: float) -> Stri
 		return &""
 	if _armor and _heard.has(&"armor") and current != &"armor":
 		_armor = false
+	# The rail hint is only useful before the northwest turn. Once spoken,
+	# let it run through the descent, even if a shot or waypoint intervenes.
+	# Orders still gives a transmission or a new objective immediate priority.
+	if current == &"archive" and orders.index == 40 and mission.stage == &"descend" and not mission.grate_seen:
+		return current
 	var pick := _wanted(orders, mission)
 	if pick in [&"heat", &"archive", &"escort"] and (orders._player.intent.fire
 			or not orders._game.hud._arcs.is_empty() or orders._game.hud.prompt_label.visible):

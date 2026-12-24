@@ -49,7 +49,29 @@ func _ready() -> void:
 		return
 	_console = GameConsole.install(self)
 	if _single_player_mode():
-		_single_player = (load(single_player_scene_path) as PackedScene).instantiate()
+		var entry: Script = load("res://game/greyline/quality/mobile_entry.gd")
+		var scene: PackedScene
+		var cover: CanvasLayer
+		if entry.enabled() and DisplayServer.get_name() != "headless":
+			Engine.max_fps = 30
+			cover = load("res://game/v2/menu/BootVeil.tscn").instantiate()
+			add_child(cover)
+			await RenderingServer.frame_post_draw
+			if not is_inside_tree():
+				return
+			scene = await entry.read(get_tree(), single_player_scene_path, func(value: float) -> void:
+				if is_instance_valid(cover):
+					cover.set_progress(value * 0.45))
+			if not is_inside_tree():
+				return
+			cover.queue_free()
+		else:
+			scene = load(single_player_scene_path)
+		if scene == null:
+			push_error("Cannot load single-player scene " + single_player_scene_path)
+			get_tree().quit(1)
+			return
+		_single_player = scene.instantiate()
 		add_child(_single_player)
 		return
 	var bold := ThemeDB.get_project_theme().get_font("font", "Heading") as FontVariation

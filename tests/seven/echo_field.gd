@@ -155,6 +155,15 @@ func _visit(chapter: int) -> void:
 		var valve: Node = mission.valves[mission.active_valve]
 		valve.started = true
 		valve.set_state(0.4, true)
+	if chapter == 4:
+		# Arriving late at the turn must not start a stale descent call.
+		mission.route_index = 2
+		var late := false
+		for frame in 65:
+			_tick()
+			late = late or _lesson.field_cue != &""
+		u.check(not late, "skip late rail cue at northwest turn")
+		mission.route_index = 1
 	var id: StringName = EXPECTED[chapter]
 	if not await _show_field(chapter, id):
 		return
@@ -214,7 +223,21 @@ func _visit(chapter: int) -> void:
 			_check_clear("finish " + id)
 			_no_repeat(id)
 		4:
-			await _expire(id)
+			# Cross the old cut-off immediately after the call. Firing
+			# blocks a new request but must not cut one already on air.
+			mission.route_index = 2
+			player.intent.fire = true
+			for frame in 30:
+				_tick()
+			player.intent.fire = false
+			u.check(_lesson.field_cue == id and _lesson.visible, "rail call survives turn and fire")
+			if _arg("interrupt", "") == "grate":
+				mission.grate_seen = true
+				_tick()
+				_check_clear("grate reached")
+				_no_repeat(id)
+			else:
+				await _expire(id)
 			if _full:
 				mission.grate_seen = true
 				mission.extract_progress = 0.4

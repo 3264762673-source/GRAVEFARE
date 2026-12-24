@@ -6,6 +6,7 @@ signal finished()
 signal checkpoint_restored()
 signal rotation_pause(on: bool)
 signal opening_ready()
+signal preparation_progress(share: float)
 signal dialogue_hold_changed()
 
 const EchoCopy = preload("res://game/seven/lesson/echo_copy.gd")
@@ -87,6 +88,7 @@ var _player: FpsPlayer
 var _touch: Control
 var _duration: float
 var _suspended: Array[CanvasLayer] = []
+var _priming: Array[Node3D] = []
 var _hidden_fx: Node3D
 var _game: Node
 var _last_action: StringName
@@ -569,8 +571,19 @@ func _prime_entrance_lamps() -> void:
 			lamp.distance_fade_enabled = true
 
 
+## The three existing black frames used to submit the port, coast and
+## performers all at once. Restore every part before the first visible cut.
+func _restore_priming() -> void:
+	for item in _priming:
+		if is_instance_valid(item):
+			item.show()
+	_priming.clear()
+
+
 func _prepare_opening() -> void:
 	_lead_frame += 1
+	_restore_priming()
+	preparation_progress.emit(0.74 + 0.26 * float(_lead_frame) / TITLE_STEPS)
 	$HudLayer/Film/Shutter.color.a = 1.0
 	_radio.align_caption()
 	if prepare_damage_edge and _lead_frame == 4:
@@ -609,6 +622,16 @@ func _prepare_opening() -> void:
 		_restore_lens()
 		$Camera/SurfaceProof/Heavy.visible = _lead_frame == 13
 		_front_frame(0.0, false)
+		if _game._mobile_entry and _lead_frame < TITLE_STEPS - 1:
+			for part in _battle.get_children():
+				if not part is Node3D or part is Light3D or not part.visible:
+					continue
+				if part.name in [&"NightSky", &"Port"]:
+					continue
+				if _lead_frame == 14 and part.name in [&"SeaDefences", &"Shore"]:
+					continue
+				_priming.append(part)
+				part.hide()
 	else:
 		_restore_lens()
 		preparing = false
@@ -785,6 +808,7 @@ func _stop_cues() -> void:
 
 
 func _finish() -> void:
+	_restore_priming()
 	if _drama != null:
 		_drama.reset()
 		_camera.environment = _film_environment
@@ -821,6 +845,7 @@ func _restore_effects() -> void:
 
 
 func _exit_tree() -> void:
+	_restore_priming()
 	_restore_effects()
 
 

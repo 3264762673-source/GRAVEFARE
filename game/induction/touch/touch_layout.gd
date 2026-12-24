@@ -40,6 +40,7 @@ func _ready() -> void:
 	$Dial/Column/Opacity/Less.pressed.connect(_adjust.bind(0.0, -0.05))
 	$Dial/Column/Opacity/More.pressed.connect(_adjust.bind(0.0, 0.05))
 	resized.connect(_arrange, CONNECT_DEFERRED)
+	_header.resized.connect(_fit_preview)
 	GameText.language_changed.connect(_translate)
 	get_parent().visibility_changed.connect(_check_parent)
 	visibility_changed.connect(func() -> void: set_process(is_visible_in_tree()))
@@ -93,9 +94,7 @@ func _arrange() -> void:
 	_header.position = area.position + Vector2(24, 18)
 	_header.size = Vector2(area.size.x - 48.0, 84.0)
 	_dial.position = Vector2(area.get_center().x, area.end.y - 100.0)
-	var zoom := maxf(0.1, (area.size.y - 222.0) / area.size.y)
-	$Faces.scale = Vector2.ONE * zoom
-	$Faces.position = area.get_center() * (1.0 - zoom) + Vector2.DOWN * 4.0
+	_fit_preview()
 	_dial.visible = not _portrait
 	$Faces.visible = not _portrait
 	$Header/Trace.visible = not _portrait
@@ -131,6 +130,20 @@ func _fit_header() -> void:
 		return
 	# A wider previous locale may have grown the container past the safe area.
 	_header.size = Vector2(_grip.safe.size.x - 48.0, 84.0)
+
+
+## Wrapped instructions can grow the toolbar after a language change.
+## Keep the drawn preview and its hit transform between the two toolbars.
+func _fit_preview() -> void:
+	if _portrait or _pad == null or not is_visible_in_tree():
+		return
+	var area: Rect2 = _grip.safe
+	var top := _header.get_rect().end.y + 12.0
+	var bottom := _dial.position.y - 8.0
+	var zoom := maxf(0.1, (bottom - top) / area.size.y)
+	$Faces.scale = Vector2.ONE * zoom
+	$Faces.position = Vector2(area.get_center().x, (top + bottom) * 0.5) - area.get_center() * zoom
+	queue_redraw()
 
 
 func _name_for(action: StringName) -> String:

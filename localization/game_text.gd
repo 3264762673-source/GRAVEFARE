@@ -3,7 +3,7 @@ extends RefCounted
 ## Game-owned selection. An empty preference follows the host, even during fallback.
 
 const OPTIONS := {
-	"": "Use GameWave app language", "en": "English", "zh": "简体中文",
+	"": "Follow GameWave", "en": "English", "zh": "简体中文",
 	"ja": "日本語", "ko": "한국어", "id": "Bahasa Indonesia", "de": "Deutsch",
 	"fr": "Français", "es": "Español", "pt": "Português (Brasil)", "ru": "Русский",
 	"it": "Italiano", "pl": "Polski", "ro": "Română", "tr": "Türkçe", "th": "ไทย",

@@ -54,6 +54,9 @@ autostart = false
 [node name="World" type="Node3D" parent="." groups=["game_world"]]
 process_mode = 1
 
+[node name="QuayAnchor" type="Marker3D" parent="World"]
+position = Vector3(28.5, 0, 43.5)
+
 [node name="Player" parent="." instance=ExtResource("2_player")]
 process_mode = 1
 

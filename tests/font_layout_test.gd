@@ -27,6 +27,11 @@ func _run() -> void:
 	_expect(heading != regular, "标题必须使用独立字体资源")
 	_expect(_effective_weight(heading) >= 700, "标题必须为 700 字重")
 	_expect(_root_font(heading).resource_path.begins_with("res://assets/fonts/"), "标题必须使用随包字体")
+	for face: Font in [regular, heading]:
+		for fallback: Font in face.fallbacks:
+			var file: String = _root_font(fallback).resource_path
+			if file.contains("/notosanskr/") or file.contains("/notosansthai/"):
+				_expect(_effective_weight(fallback) == _effective_weight(face), "Fallback weight " + file)
 	var sources: Variant = heading.get_meta("remote_fonts", [])
 	var had_remote_sources: bool = heading.has_meta("remote_fonts")
 	if had_remote_sources:

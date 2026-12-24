@@ -178,6 +178,9 @@ func _ready() -> void:
 	CombatEvents.weapon_fired.connect(_on_weapon_fired)
 	player.died.connect(_on_player_died)
 	menus.start_requested.connect(_on_start_requested)
+	if _mobile_entry:
+		menus.station_anchor = $World/QuayAnchor
+		menus.field_selected.connect(_prefetch_field)
 	menus.induction_requested.connect(start_induction)
 	menus.foundry_requested.connect(start_induction.bind(2))
 	menus.through_requested.connect(start_induction)
@@ -247,6 +250,19 @@ var boot_steps: Array[Dictionary] = []
 @export var boot_prewarm_frames: int = 150
 var _boot_veil: Node
 var _booting: bool = false
+const MobileEntry = preload("res://game/greyline/quality/mobile_entry.gd")
+var _mobile_entry := MobileEntry.enabled()
+var _field_hands: PackedScene
+var _prefetching := false
+var _mobile_shapes: Array[MeshLibrary] = []
+var _field_cover: CanvasLayer
+var _read_share := 0.0
+var _prefetched: PackedScene
+var _mobile_audio := _mobile_entry or (OS.is_debug_build() and "android_audio_test" in OS.get_cmdline_user_args())
+var _loading_audio_scene := false
+var _media_loading := false
+var _mobile_band: AudioStream
+const MOBILE_BANDS := ["belfry", "foundry", "yard", "dispatch", "bridge"]
 ## [step, ms from request to drawn] per staged-boot frame (probe data).
 var boot_frames: Array = []
 
@@ -265,6 +281,8 @@ func _staged_boot() -> void:
 	_boot_veil.name = "BootVeil"
 	add_child(_boot_veil)
 	_booting = true
+	# Bound shader warm-up bursts while the menu track is running.
+	var batch_limit := mini(boot_max_batch, 3) if _mobile_audio else boot_max_batch
 	var backdrop: Node3D = menus.call(&"prepare_backdrop") if menus.has_method(&"prepare_backdrop") else null
 	if backdrop != null:
 		backdrop.set(&"staged_boot", true)
@@ -273,19 +291,25 @@ func _staged_boot() -> void:
 	_set_gameplay_hud_visible(false)
 	# First drawn frame: only the veil.
 	await RenderingServer.frame_post_draw
-	_boot_veil.call(&"set_progress", 0.1)
+	_boot_veil.call(&"set_progress", 0.45 if _mobile_entry else 0.1)
 	# Next frame: load and instantiate the hall, open the menu (the backdrop attaches deferred and
 	# hides its parts in activate()); hall parts are hidden before they can draw.
 	var t_level := Time.get_ticks_usec()
-	var scene := load(v2_level_path) as PackedScene
-	_boot_mark(&"hall_load", t_level)
-	t_level = Time.get_ticks_usec()
-	start_level(scene, false)
-	_boot_mark(&"menu_level", t_level)
-	var boot_level := level
-	var hall_parts := _hide_level_parts(boot_level)
+	# The station supplies its own camera, lighting and environment. The five
+	# field chapters never use the old campaign hall or its introductory shot.
+	var hall_parts: Array[Node3D] = []
+	if not _mobile_entry:
+		var scene := await _read_scene(v2_level_path)
+		_boot_mark(&"hall_load", t_level)
+		t_level = Time.get_ticks_usec()
+		start_level(scene, false)
+		_boot_mark(&"menu_level", t_level)
+		hall_parts = _hide_level_parts(level)
+	else:
+		_prefetch_hands()
+	var boot_level: Node = world if _mobile_entry else level
 	open_main_menu()
-	_boot_veil.call(&"set_progress", 0.2)
+	_boot_veil.call(&"set_progress", 0.5 if _mobile_entry else 0.2)
 	# The backdrop attaches deferred (menus._attach_backdrop) and hides its parts in activate().
 	if not await _boot_frame(boot_level, "attach"):
 		_boot_finish(backdrop, hall_parts)
@@ -296,10 +320,15 @@ func _staged_boot() -> void:
 			if not await _boot_frame(boot_level, "set:" + String(backdrop.get(&"last_revealed"))):
 				_boot_finish(backdrop, hall_parts)
 				return
-			_boot_veil.call(&"set_progress", 0.2 + 0.25 * float(backdrop.call(&"reveal_share")))
+			var share := float(backdrop.call(&"reveal_share"))
+			_boot_veil.call(&"set_progress", 0.5 + 0.5 * share if _mobile_entry else 0.2 + 0.25 * share)
 		if not await _boot_frame(boot_level):
 			_boot_finish(backdrop, hall_parts)
 			return
+	if _mobile_entry:
+		_boot_mark(&"station_ready", t_level)
+		_boot_finish(backdrop, hall_parts)
+		return
 	# Hall parts, drawn offscreen by HallWarm from the nave pose, in growing batches.
 	if backdrop != null:
 		backdrop.call(&"warm_hall", 0)
@@ -335,7 +364,7 @@ func _staged_boot() -> void:
 		if frame_ms > boot_slow_frame_ms:
 			batch = 1
 		elif frame_ms < boot_fast_frame_ms:
-			batch = mini(batch * 2, boot_max_batch)
+			batch = mini(batch * 2, batch_limit)
 		_boot_veil.call(&"set_progress", 0.45 + 0.3 * float(shown) / float(total))
 	# Intro camera pose for two frames, then stop the offscreen hall view.
 	if backdrop != null:
@@ -404,7 +433,7 @@ func _staged_boot() -> void:
 				_boot_finish(backdrop, hall_parts)
 				return
 			var pf_ms := float(Time.get_ticks_usec() - t_pf) / 1000.0
-			pw_batch = 1 if pf_ms > boot_slow_frame_ms * 0.5 else mini(pw_batch * 2, boot_max_batch)
+			pw_batch = 1 if pf_ms > boot_slow_frame_ms * 0.5 else mini(pw_batch * 2, batch_limit)
 			_boot_veil.call(&"set_progress", 0.75 + 0.25 * minf(float(i) / 60.0, 1.0))
 			if props.is_empty() and (view == null or view.render_target_update_mode == SubViewport.UPDATE_DISABLED):
 				break
@@ -420,7 +449,8 @@ func _boot_frame(boot_level: Node, what: String = "") -> bool:
 	var t := Time.get_ticks_usec()
 	await RenderingServer.frame_post_draw
 	boot_frames.append([what, snappedf(float(Time.get_ticks_usec() - t) / 1000.0, 0.1)])
-	return is_instance_valid(boot_level) and level == boot_level and bool(menus.call(&"v2_menu_visible"))
+	var current: Node = world if _mobile_entry and level == null else level
+	return is_instance_valid(boot_level) and current == boot_level and bool(menus.call(&"v2_menu_visible"))
 
 
 ## End of the staged boot (done or interrupted): everything hidden is shown again, the veil lifts.
@@ -506,9 +536,9 @@ func open_main_menu() -> void:
 	_death_timer = -1.0
 	_paused_by_menu = false
 	pause_menu.call(&"close")
-	if level == null:
+	if level == null and not _mobile_entry:
 		var t_level := Time.get_ticks_usec()
-		start_level(load(v2_level_path) as PackedScene, false)
+		start_level(await _read_scene(v2_level_path), false)
 		_boot_mark(&"menu_level", t_level)
 	get_tree().paused = true
 	_set_gameplay_blocked(true)
@@ -656,8 +686,93 @@ func _held_furnace() -> bool:
 	return mission != null and mission.gate_held
 
 
+## All five chapters use the same gauntlets. Start them behind the station,
+## then use the existing menu fade to read only the chosen free chapter.
+func _prefetch_hands() -> void:
+	_prefetching = true
+	_field_hands = await MobileEntry.read(get_tree(), induction_hands_path) as PackedScene
+	_prefetching = false
+
+
+func _prefetch_field(chapter: int) -> void:
+	if _prefetching or _access_busy() or chapter not in [1, 2]:
+		return
+	if chapter == 2 and settings.furnace_first != &"":
+		return
+	_prefetching = true
+	var path := induction_path if chapter == 1 else foundry_path
+	_read_share = 0.0
+	_prefetched = await MobileEntry.read(get_tree(), path, _field_progress) as PackedScene
+	_prefetching = false
+
+
+func _field_progress(value: float) -> void:
+	_read_share = maxf(_read_share, value)
+	if is_instance_valid(_field_cover):
+		_field_cover.set_progress(0.05 + 0.65 * _read_share)
+
+
+func _discard_cover(id: int) -> void:
+	if is_instance_valid(_field_cover) and _field_cover.get_instance_id() == id:
+		_close_field_cover()
+
+
+func _close_field_cover() -> void:
+	if not is_inside_tree():
+		return
+	if is_instance_valid(_field_cover):
+		_field_cover.queue_free()
+		_field_cover = null
+	menus.field_loading = false
+
+
+# Keep a single media worker occupied while the main thread stages the scene.
+# No gated chapter starts reading before its ticket has been accepted.
+func _read_field_media(chapter: int) -> void:
+	_media_loading = true
+	var band_path := "res://audio/greyline_music/%s_band.ogg" % MOBILE_BANDS[chapter - 1]
+	_mobile_band = await MobileEntry.read(get_tree(), band_path) as AudioStream
+	if _mobile_entry:
+		var next: Array[MeshLibrary] = []
+		for key: int in [0, chapter]:
+			var file := "res://assets/client/greyline/mobile/Distant%d.res" % key
+			var shapes := await MobileEntry.read(get_tree(), file) as MeshLibrary
+			if shapes != null:
+				next.append(shapes)
+		_mobile_shapes = next
+	_media_loading = false
+
+
+func _read_scene(path: String, chapter: int = 0) -> PackedScene:
+	var covered := chapter >= 3 or (_mobile_entry and chapter > 0)
+	if covered and boot_veil_scene != null and DisplayServer.get_name() != "headless":
+		menus.field_loading = true
+		_field_cover = boot_veil_scene.instantiate()
+		_field_cover.name = "FieldCover"
+		add_child(_field_cover)
+		_field_cover.get_node("Veil").mouse_filter = Control.MOUSE_FILTER_STOP
+		_field_progress(0.0)
+	if not _mobile_audio:
+		return load(path) as PackedScene
+	_loading_audio_scene = true
+	if chapter > 0:
+		_read_field_media(chapter)
+	while _prefetching:
+		await get_tree().process_frame
+	var scene := _prefetched
+	_prefetched = null
+	if scene == null or scene.resource_path != path:
+		scene = await MobileEntry.read(get_tree(), path, _field_progress) as PackedScene
+	while _media_loading:
+		await get_tree().process_frame
+	_field_progress(1.0)
+	_read_share = 0.0
+	_loading_audio_scene = false
+	return scene
+
+
 func _access_busy() -> bool:
-	return (ticket != null and ticket.visible) or (_held_furnace() and level.get_node("Mission").blocking_entry())
+	return _loading_audio_scene or is_instance_valid(_field_cover) or (ticket != null and ticket.visible) or (_held_furnace() and level.get_node("Mission").blocking_entry())
 
 
 func _allow_field(chapter: int) -> bool:
@@ -705,6 +820,12 @@ func start_induction(chapter: int = 1) -> void:
 			settings.mark_furnace(&"")
 		else:
 			return
+	var scene := await _read_scene(maps[chapter - 1], chapter)
+	if not is_inside_tree():
+		return
+	if scene == null:
+		_close_field_cover()
+		return
 	# A fast selection can land during the last 250 ms of the menu fade.
 	# Leave the boot tween to clean up, but never layer it over the lesson.
 	var fading_veil: CanvasLayer = get_node_or_null("BootVeil") as CanvasLayer
@@ -716,7 +837,53 @@ func start_induction(chapter: int = 1) -> void:
 	pause_menu.close()
 	menus.hide_all()
 	get_tree().paused = false
-	_mount_level(load(maps[chapter - 1]) as PackedScene, false, bookmark)
+	_mount_level(scene, false, bookmark)
+	if is_instance_valid(_field_cover):
+		var channel: Node = level.get_node("Orders")
+		if chapter == 1 and channel.preparing:
+			# Reuse the covered draws. No timer or additional readiness gate.
+			_field_cover.set_progress(0.74)
+			channel.preparation_progress.connect(_field_cover.set_progress)
+			channel.opening_ready.connect(_close_field_cover, CONNECT_ONE_SHOT)
+			channel.tree_exiting.connect(_discard_cover.bind(_field_cover.get_instance_id()), CONNECT_ONE_SHOT)
+		elif chapter >= 3 or (chapter == 2 and bookmark == &""):
+			await _finish_field_draws()
+		else:
+			_close_field_cover()
+
+
+# Both stage nodes run while paused. Wait for the actual submitted draw,
+# not a timer. Mission clocks, radio and controls stay at their starting state.
+func _finish_field_draws() -> void:
+	var target := level
+	var cover := _field_cover
+	target.tree_exiting.connect(_discard_cover.bind(cover.get_instance_id()), CONNECT_ONE_SHOT)
+	var stager: Node = target.get_node("LoadStager")
+	var warm: Node = target.get_node("RuntimeMonsterPrewarm" if field_chapter() == 5 else "MonsterPrewarm")
+	_field_staging(true)
+	stager.group_small_props = _mobile_entry
+	cover.set_progress(0.74)
+	# The yard and bridge expose many distant materials from spawn.
+	# Prime close surfaces first. Restore full depth before checking readiness.
+	var lens := player.camera
+	var depth := lens.far
+	var chapter := field_chapter()
+	if _mobile_entry and chapter != 4:
+		lens.far = minf(depth, 5.0 if chapter == 3 else 10.0)
+		await RenderingServer.frame_post_draw
+		if is_instance_valid(lens):
+			lens.far = depth
+	while true:
+		await RenderingServer.frame_post_draw
+		if not is_inside_tree() or not is_instance_valid(target) or level != target:
+			return
+		if not is_instance_valid(cover) or cover != _field_cover:
+			return
+		if stager.is_done() and not warm.is_processing():
+			break
+		cover.set_progress(0.74 + 0.25 * stager.reveal_share())
+	_close_field_cover()
+	_field_staging(false)
 
 
 func _field_staging(active: bool) -> void:
@@ -887,6 +1054,11 @@ func _mount_level(scene: PackedScene, allow_tutorial: bool, first_wheel: StringN
 		_mount_v2_post_fx()
 	world.add_child(level)
 	player.respawn(level.spawn_transform())
+	if field and _mobile_entry and level.has_node("FieldQuality"):
+		# Keep just the current pair for the immediate chapter 1/2 restart path.
+		level.get_node("FieldQuality").install_mobile_detail(_mobile_shapes)
+	elif not field:
+		_mobile_shapes.clear()
 	# D-50-PERF: presentation-only first-use warm (no gameplay nodes, no visible props). Deferred
 	# and staggered, so the level entry keeps the same gameplay state and no frame pays all loads.
 	if v2_mode:
@@ -936,6 +1108,11 @@ func _mount_level(scene: PackedScene, allow_tutorial: bool, first_wheel: StringN
 	hud.call(&"set_v2_mode", v2_mode)
 	v2_hud.visible = hud.visible and v2_mode
 	defence_indicator.visible = v2_hud.visible
+	if _mobile_audio:
+		$CampaignScore.mobile_band = _mobile_band
+		var first := level.get_node_or_null("FieldScore/CombatSong")
+		if first != null:
+			first.set("mobile_band", _mobile_band)
 	$CampaignScore.enter(field_chapter())
 	if field_chapter() == 5:
 		level.get_node("Mission").connect(&"roll_call_started", $CampaignScore.roll_call)
@@ -1165,7 +1342,7 @@ func _configure_mode() -> void:
 	# Hands: power-armour arms in V2, the chosen protagonist's hands in classic chapters.
 	var want_hands: PackedScene = v2_hands if v2_mode else load(String(GameState.protagonist_info().hand_scene)) as PackedScene
 	if player.field_mode:
-		want_hands = load(induction_hands_path) as PackedScene
+		want_hands = _field_hands if _field_hands != null else load(induction_hands_path) as PackedScene
 	var vm: Node = player.view_model
 	var current_hands: Node = vm.get(&"hands")
 	if want_hands != null and (current_hands == null or current_hands.scene_file_path != want_hands.resource_path):

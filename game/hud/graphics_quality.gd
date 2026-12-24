@@ -37,6 +37,7 @@ signal tier_changed(tier: StringName, automatic: bool)
 @export_range(0.0, 1.0, 0.05) var medium_particles: float = 0.6
 @export_range(0.0, 1.0, 0.05) var low_particles: float = 0.3
 
+const MobileEntry = preload("res://game/greyline/quality/mobile_entry.gd")
 const TIERS: Array[StringName] = [&"high", &"medium", &"low"]
 
 var tier: StringName = &"high"
@@ -51,6 +52,8 @@ var simulated_frame_ms: float = -1.0
 var _defaults_taken: bool = false
 var _default_msaa: int = 0
 var _default_scale: float = 1.0
+var _default_lod: float = 1.0
+var _android := MobileEntry.enabled()
 var _warmup_left: float = 0.0
 var _window_left: float = 0.0
 var _window_frames: int = 0
@@ -93,7 +96,7 @@ func apply(new_setting: StringName) -> StringName:
 
 ## Coarse start tier for "auto" (graphics-quality.md §3): phones start at medium, desktops high.
 static func initial_auto_tier() -> StringName:
-	var phone := OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+	var phone := MobileEntry.enabled() or OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 	return &"medium" if phone else &"high"
 
 
@@ -108,7 +111,11 @@ func _set_tier(next: StringName) -> void:
 		_defaults_taken = true
 		_default_msaa = viewport.msaa_3d
 		_default_scale = viewport.scaling_3d_scale
+		_default_lod = viewport.mesh_lod_threshold
 	tier = next
+	if _android:
+		# Only meshes with authored index levels change. Keep UI and camera range intact.
+		viewport.mesh_lod_threshold = maxf(_default_lod, _tier_value(1.0, 2.0, 3.0))
 	match tier:
 		&"high":
 			viewport.msaa_3d = _default_msaa
@@ -280,7 +287,8 @@ func _process(_delta: float) -> void:
 		_warmup_left -= seconds
 		return
 	_window_frames += 1
-	if frame_ms > budget_ms:
+	# A healthy Android frame at the 30 Hz cap takes 33.3 ms.
+	if frame_ms > (maxf(40.0, budget_ms) if _android else budget_ms):
 		_window_over += 1
 	_window_left -= seconds
 	if _window_left > 0.0:

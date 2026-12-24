@@ -1,6 +1,7 @@
 extends AudioStreamPlayer
 
 @onready var _band: Array[AudioStreamPlayer] = [$Kit, $Bass, $Riff]
+var mobile_band: AudioStream
 var _blend := 0.0
 var _hold := 0.0
 var _scan := 0.0
@@ -32,6 +33,8 @@ func _process(delta: float) -> void:
 		return
 	_blend = move_toward(_blend, target, dt / (0.55 if target > _blend else 1.8))
 	for part in _band:
+		if not part.playing:
+			continue
 		part.volume_db = maxf(-80.0, volume_db + linear_to_db(smoothstep(0.0, 1.0, _blend)))
 
 
@@ -47,8 +50,12 @@ func stop_layers() -> void:
 
 
 func start_layers() -> void:
-	# All four loops share frame count and launch frame. Combat only changes gains.
+	# The three combat stems always share a gain. Android decodes their sum.
+	var compact := mobile_band != null and mobile_band.resource_path == stream.resource_path.get_basename() + "_band.ogg"
+	if compact:
+		$Kit.stream = mobile_band
 	play()
 	for part in _band:
-		part.play()
+		if not compact or part == $Kit:
+			part.play()
 	set_process(true)

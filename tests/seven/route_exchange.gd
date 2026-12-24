@@ -117,6 +117,8 @@ func _run() -> void:
 	await u.frames(10)
 	u.check(not game.touch.is_portrait(), "landscape restored")
 	await _tap(board.get_node("%Back"))
+	game.queue_free()
+	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("ROUTE_EXCHANGE_RESULT")
 
 

@@ -88,4 +88,6 @@ func _run() -> void:
 			if screen.x == 845:
 				await u.screenshot(code + "_menu")
 	GameText.select("")
+	game.queue_free()
+	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("P0_LAYOUT_RESULT")

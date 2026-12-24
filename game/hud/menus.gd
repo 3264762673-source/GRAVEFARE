@@ -11,6 +11,7 @@ signal tutorial_requested(protagonist: StringName)
 signal ending_requested()
 ## V2 marine mission start (main menu "Start mission", V2 end-screen "Play again").
 signal mission_requested()
+signal field_selected(chapter: int)
 signal induction_requested()
 signal foundry_requested()
 signal through_requested(chapter: int)
@@ -120,6 +121,9 @@ var _v2_menu: Dictionary = {}
 var _v2_start: Button
 var _v2_menu_node: Control
 var _backdrop: Node3D
+## The initial Android station has its own anchor, without an active mission.
+var station_anchor: Node3D
+var field_loading := false
 var _v2_choosing: bool = false
 var _v2_end: Dictionary = {}
 var _v2_end_title: Label
@@ -627,12 +631,14 @@ func v2_menu_visible() -> bool:
 
 
 func _on_v2_choice(choice: StringName, index: int = -1) -> void:
-	if _v2_choosing:
+	if _v2_choosing or field_loading:
 		return
 	if choice == &"settings":
 		open_settings()
 		return
 	_v2_choosing = true
+	if choice in [&"induction", &"foundry"]:
+		field_selected.emit(1 if choice == &"induction" else 2)
 	var fade := _v2_menu_node.get_node(^"%Fade") as ColorRect
 	fade.color.a = 0.0
 	fade.show()
@@ -644,7 +650,8 @@ func _on_v2_choice(choice: StringName, index: int = -1) -> void:
 	if not v2_menu_visible():
 		return
 	if choice == &"induction":
-		hide_all()
+		if station_anchor == null:
+			hide_all()
 		induction_requested.emit()
 	elif choice == &"foundry":
 		# A stored crossing can present its own resume / replay choice.
@@ -679,6 +686,9 @@ func _attach_backdrop() -> void:
 	var anchor := level.get_node_or_null(^"IntroShot") as Node3D if level != null else null
 	if anchor == null and level != null:
 		anchor = level.get_node_or_null(^"QuayAnchor") as Node3D
+	if level == null and is_instance_valid(station_anchor):
+		anchor = station_anchor
+		level = anchor.get_parent()
 	var scrim := _v2_menu_node.get_node(^"%Scrim") as CanvasItem
 	scrim.visible = anchor == null
 	if anchor == null:
