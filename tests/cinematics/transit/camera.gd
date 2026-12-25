@@ -2,12 +2,61 @@ extends SceneTree
 ## Native aperture. Independent of the game root, timeline, HUD and input.
 ## Capture only from a disposable project created by capture.py.
 
-const TAKES := { "T12": "iron", "T23": "rail" }
+const TAKES := { "T12": "iron", "T23": "rail", "T34": "shaft" }
 const SHOT_FRAMES := 240
 const SHOTS := 3
-const SCOUT := [0, 8, 23, 46, 72, 105, 130, 154, 181, 186, 187, 190, 193, 198, 222, 239]
+const SCOUT := [
+	0,
+	8,
+	15,
+	16,
+	20,
+	23,
+	25,
+	26,
+	30,
+	34,
+	40,
+	46,
+	50,
+	58,
+	72,
+	88,
+	105,
+	120,
+	135,
+	154,
+	165,
+	181,
+	193,
+	207,
+	222,
+	239,
+]
 const CONTACTS := [0, 1, 2, 8, 15, 16, 17, 23, 30, 31]
-const KEEP := [0, 46, 105, 119, 120, 179, 180, 239]
+const KEEP := [
+	0,
+	15,
+	20,
+	25,
+	26,
+	30,
+	34,
+	40,
+	46,
+	58,
+	72,
+	105,
+	119,
+	120,
+	135,
+	165,
+	179,
+	180,
+	186,
+	195,
+	239,
+]
 const SIZE := Vector2i(854, 480)
 const SEED := 261226
 var folder: String

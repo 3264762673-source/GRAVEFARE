@@ -113,6 +113,21 @@ def inspect_camera(take):
                 raise ValueError("Contact outside tolerance " + str(value))
         if not person["muzzle_mm"] > 0:
             raise ValueError("Muzzle overlap")
+        if not 0 <= person.get("toe_mm", 0.) <= 10.:
+            raise ValueError("Push-off point outside tolerance")
+    if label == "T34":
+        with (frames / "toe.csv").open(newline="") as rows:
+            feet = list(csv.DictReader(rows))
+        if [int(row["f"]) for row in feet] != list(range(240)):
+            raise ValueError("Missing point observation")
+        if not (float(feet[16]["heel_y"]) > float(feet[15]["heel_y"]) and
+                float(feet[25]["heel_y"]) > .25 and float(feet[25]["toe_y"]) <= .01 and
+                float(feet[30]["toe_y"]) > .04):
+            raise ValueError("Incorrect heel and toe release")
+        if any(float(row["plant_error_mm"]) > 10. for row in feet[:26]):
+            raise ValueError("Toe slid during release")
+        if set(data["shot1"]["upper"]) != {"NightStation/SortingOffice"}:
+            raise ValueError("Expected an unobstructed sightline to the upper lamp")
     native = json.loads((take / (label + ".json")).read_text())
     if native["raw"]["equalPairs"] != 60:
         raise ValueError("Unmatched repeat")

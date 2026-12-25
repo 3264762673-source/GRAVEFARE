@@ -1,0 +1,277 @@
+{
+  "cameraLock": [
+    600,
+    719
+  ],
+  "decoded": [
+    {
+      "cuts": {
+        "239-240": {
+          "changed": 404856,
+          "mean": 21.92440964090554,
+          "peak": 187
+        },
+        "479-480": {
+          "changed": 406800,
+          "mean": 43.336021662763464,
+          "peak": 193
+        },
+        "599-600": {
+          "changed": 63926,
+          "mean": 0.17135782591725215,
+          "peak": 62
+        },
+        "659-660": {
+          "changed": 172737,
+          "mean": 0.48411397345823576,
+          "peak": 14
+        }
+      },
+      "durationSource": "compressed packet duration and PTS plus track end",
+      "emptyControlBuffers": 4,
+      "exactDurations": 720,
+      "exactPresentationTimes": 720,
+      "file": "T34.mp4",
+      "maxLoopMeanStep": 0.48411397345823576,
+      "maxMeanY": 85.3000756245121,
+      "minMeanY": 28.863424570647933,
+      "movingDecodedPhases": 60,
+      "peakCycleYChange": 34,
+      "raster": [
+        854,
+        480
+      ],
+      "rate": 30,
+      "samples": 720,
+      "timeSeconds": 24,
+      "tracks": 1,
+      "wraps": [
+        {
+          "changed": 9190,
+          "mean": 0.028207943013270884,
+          "peak": 15
+        },
+        {
+          "changed": 9190,
+          "mean": 0.028207943013270884,
+          "peak": 15
+        },
+        {
+          "changed": 9190,
+          "mean": 0.028207943013270884,
+          "peak": 15
+        }
+      ]
+    },
+    {
+      "cuts": {},
+      "durationSource": "compressed packet duration and PTS plus track end",
+      "emptyControlBuffers": 4,
+      "exactDurations": 60,
+      "exactPresentationTimes": 60,
+      "file": "T34_tail.mp4",
+      "maxLoopMeanStep": 0.453559231069477,
+      "maxMeanY": 29.929098360655736,
+      "minMeanY": 29.90319574551132,
+      "movingDecodedPhases": 60,
+      "peakCycleYChange": 39,
+      "raster": [
+        854,
+        480
+      ],
+      "rate": 30,
+      "samples": 60,
+      "timeSeconds": 2,
+      "tracks": 1,
+      "wraps": [
+        {
+          "changed": 218660,
+          "mean": 0.674451112412178,
+          "peak": 15
+        },
+        {
+          "changed": 218660,
+          "mean": 0.674451112412178,
+          "peak": 15
+        },
+        {
+          "changed": 218660,
+          "mean": 0.674451112412178,
+          "peak": 15
+        }
+      ]
+    }
+  ],
+  "engine": {
+    "checks": 1523,
+    "errors": [],
+    "frames": 720,
+    "seed": 261226,
+    "shot0": {
+      "fixed_clocks": [
+        "Pickups/Item_2/Model/Votive",
+        "Pickups/Item_4/Model/Votive",
+        "Pickups/Item_6/Model/Votive",
+        "Pickups/Item_9/Model/Votive",
+        "Pickups/Pickup_chaingun/Pad/WeaponAnchor/Switchgear/Exhibit",
+        "Pickups/Pickup_chaingun/Pad/Meridian",
+        "Pickups/Pickup_dbs/Pad/WeaponAnchor/Crossing/Exhibit",
+        "Pickups/Pickup_dbs/Pad/Meridian",
+        "Pickups/Pickup_rocket/Pad/WeaponAnchor/Drifter/Exhibit",
+        "Pickups/Pickup_rocket/Pad/Meridian",
+        "NightStation/Shafts",
+        "NightStation/SouthHall/Glazing",
+        "NightStation/ShedLamps/InboundBeam",
+        "NightStation/ShedLamps/SillBounce",
+        "NightStation/ShedLamps/NorthBeam",
+        "NightStation/ShedLamps/Bench/BenchBeam",
+        "Suspension",
+        "WorldEnvironment/Sky"
+      ],
+      "heel": "(-1.999612, 0.001461, 52.78833)",
+      "mm": 55.0,
+      "pale_corner": {
+        "Generated/Navigation/Geometry/YardPad": 2.744590997695923
+      },
+      "person": {
+        "heel_id": 11570,
+        "limits_mm": [
+          0.32892823219299316,
+          0.011445094969531056,
+          0.9311556816101074,
+          0.010721109807491302,
+          1.5678956508636475,
+          0.005827814340591431,
+          0.01707283966243267
+        ],
+        "muzzle_mm": 92.72088300072667,
+        "push_pin": "(-1.844023, 0.005084, 52.11016)",
+        "toe_id": 17654,
+        "toe_mm": 5.470637232065201
+      },
+      "ripple_start": 30,
+      "sole": "(-1.844023, 0.005084, 52.11016)",
+      "source": "res://game/greyline/yard/FieldRailyard.tscn",
+      "steel": {
+        "Generated/Navigation/Geometry/YardPad": 1.6435478925704956,
+        "Track/Bed/Ballast": 1.5108722448349,
+        "Track/Bed/Rails": 1.0478627681732178
+      }
+    },
+    "shot1": {
+      "cell": "(-8.0, 4.861, -43.719)",
+      "deck_y": 0.019999999552965164,
+      "envelope": {
+        "Generated/Navigation/Geometry/LiftRoom/CageBack": 17.304306030273438,
+        "NightStation/MailTerminal/Cage": 17.110633850097656
+      },
+      "fixed_clocks": [
+        "Pickups/Item_2/Model/Votive",
+        "Pickups/Item_4/Model/Votive",
+        "Pickups/Item_6/Model/Votive",
+        "Pickups/Item_9/Model/Votive",
+        "Pickups/Pickup_chaingun/Pad/WeaponAnchor/Switchgear/Exhibit",
+        "Pickups/Pickup_chaingun/Pad/Meridian",
+        "Pickups/Pickup_dbs/Pad/WeaponAnchor/Crossing/Exhibit",
+        "Pickups/Pickup_dbs/Pad/Meridian",
+        "Pickups/Pickup_rocket/Pad/WeaponAnchor/Drifter/Exhibit",
+        "Pickups/Pickup_rocket/Pad/Meridian",
+        "NightStation/Shafts",
+        "NightStation/SouthHall/Glazing",
+        "NightStation/ShedLamps/InboundBeam",
+        "NightStation/ShedLamps/SillBounce",
+        "NightStation/ShedLamps/NorthBeam",
+        "NightStation/ShedLamps/Bench/BenchBeam",
+        "Suspension",
+        "WorldEnvironment/Sky"
+      ],
+      "lamp_geometry": true,
+      "lens": {
+        "NightStation/SortingOffice": 3.298999786376953,
+        "Ruin/SouthExit": 2.368011474609375
+      },
+      "masked": [
+        "NightStation/MailTerminal/Returns",
+        "NightStation/MailTerminal/Cage"
+      ],
+      "mm": 35.0,
+      "origin": "(-2.9, 0.02, -51.0)",
+      "person": {
+        "limits_mm": [
+          0.32874010503292084,
+          0.0005148756940798194,
+          0.9265326857566833,
+          0.005055223125964403,
+          1.5675469636917114,
+          0.0057988520711660385,
+          0.0163554809987545
+        ],
+        "muzzle_mm": 92.72587906225027
+      },
+      "post": {
+        "Generated/Navigation/Geometry/Walls/N_dw": 3.1768269538879395,
+        "NightStation/MailTerminal/Returns": 2.935803174972534
+      },
+      "sole_centres": [
+        "(-2.658275, -50.93482)",
+        "(-3.163251, -51.16787)"
+      ],
+      "source": "res://game/greyline/yard/FieldRailyard.tscn",
+      "stopped": 227,
+      "upper": {
+        "NightStation/SortingOffice": 1.2891780138015747
+      }
+    },
+    "shot2": {
+      "cable": "(-9.659172, 5.186216, -0.331407)",
+      "copper_vertices": 424,
+      "fixed_clocks": [
+        "Pickups/Item_1/Model/Votive",
+        "Pickups/Item_5/Model/Votive",
+        "Pickups/Item_7/Model/Votive",
+        "Suspension"
+      ],
+      "locked": true,
+      "mm": 32.0,
+      "pin_vertices": 64,
+      "source": "res://game/greyline/archive/FieldReliquary.tscn"
+    },
+    "size": "(854, 480)"
+  },
+  "filmHashes": {
+    "T34.mp4": "7959dd28a62106679ed8cf616b97b359aa5a556f38a4d310a4a277dde3b74e05",
+    "T34_tail.mp4": "80a54bb75c6cce7add651122abfa4bcce519393d1e34dbe63a54799b52e172ad"
+  },
+  "id": "T34",
+  "raw": {
+    "changedArea": 1280,
+    "equalPairs": 60,
+    "livePhases": 60,
+    "maxCycleDifference": 0,
+    "maxRGBDifference": 77,
+    "motionBox": [
+      431,
+      134,
+      801,
+      199
+    ]
+  },
+  "rawHashes": {
+    "shot0.rgba": "9cb73cebc4f109f01660b8068eae5784053b20bb0b2810ebd2a3ce98fd5e26c3",
+    "shot1.rgba": "36ed36cbcfb74e1df1fdd6731f072ec2c8081a6993ddd1aa7fffdbffcad788c7",
+    "shot2.rgba": "177f5ade0dd64de00c405b50f7a6766b35c40eb71f642437892257041c3d32d3"
+  },
+  "run": "20261226-031235-transit-t34-a-film-d6b8",
+  "scriptHashes": {
+    "camera.gd": "9cd0d30d58912f275096e3cf50c83c25ab179ac6ecce3479c4117ab853f66a92",
+    "coach_set.gd": "4357557e98589457d99112a45b27a57e093651c3881fc1d087e0d5e4278fbe4f",
+    "contact.gd": "ac66343789e55a96adaf3ddd03af9e6e97c69abff27a1b89c863e4c2fb66534f",
+    "footing.gd": "023ad13fca41eadf52fb0c0417ef27ac8e8f2e634ebc36d1ba5be0cd9456ca66",
+    "iron.gd": "ae49410e14cc1f37ac439676399d3c2ae10a83d43e5f091eb70afeb6a0cea38a",
+    "rail.gd": "5fc110c3c81395eb2291065a7d1e34e08e08a11620981000f82097db6e1b8602",
+    "rig.gd": "f391f45aea79898bd751b8b30657bf639bbb888375627b4b3927ed8eb981aa1c",
+    "shaft.gd": "bcd4163676826da2576529e25bfc802482d78093ad9578a7f1f54e7f7c1a52f5",
+    "stride.gd": "aa69a5863618af60d4bce57f7aa8e7d8a32ae8ed7cfb7ca10bf7d557cf778b51",
+    "unit.gd": "9404174efcec4f1bca866a9d0f98600e488cf6498132424328adcd59a9c51768"
+  }
+}
