@@ -8,9 +8,10 @@ var _free: Vector2
 
 func _run() -> void:
 	await _enter_phone()
+	# Measure along the open spawn lane before the look tests turn toward a wall.
+	await _steady_motion()
 	await _angular_travel()
 	await _small_corrections()
-	await _steady_motion()
 	await _cancel_gesture()
 	await _handoff()
 	await _aim_and_fire()
@@ -133,22 +134,29 @@ func _small_corrections() -> void:
 func _steady_motion() -> void:
 	var origin := Vector2(180, 420)
 	var previous := Vector2.ZERO
-	var sprint: Array[bool] = []
+	var expected: float = player.balance.sprint_speed * 0.5
+	var speeds: Array[float] = []
 	_tap(0, origin, true)
-	for fraction: float in [0.93, 0.97, 0.94, 0.96, 0.93, 0.83, 0.97]:
-		var offset: Vector2 = Vector2.UP * pad.stick_radius * fraction
+	for axis: Vector2 in [Vector2.UP * 0.04, Vector2.UP * 0.12, Vector2.UP * 0.5,
+			Vector2.UP, Vector2(0.6, 0.8), Vector2.LEFT * 0.3, Vector2.DOWN]:
+		var offset: Vector2 = axis * pad.stick_radius
 		_drag(0, origin + offset, offset - previous)
-		await u.frames(1)
+		for tick in 18:
+			await physics_frame
 		previous = offset
-		sprint.append(intent.sprint)
-	u.data["sprint"] = sprint
-	u.check(sprint == [false, true, true, true, true, false, true], "stable sprint near outer ring")
+		var speed := Vector2(player.velocity.x, player.velocity.z).length()
+		speeds.append(speed)
+		var active: bool = axis.length() > pad.stick_deadzone
+		var direction := Vector2(axis.x, -axis.y).normalized() if active else Vector2.ZERO
+		u.check(not intent.sprint and intent.move.is_equal_approx(direction), "direction %s" % axis)
+		u.check(absf(speed - (expected if active else 0.0)) < 0.05, "fixed speed %s at %s" % [speed, axis])
+	u.data["stick_speeds"] = speeds
 	_tap(0, origin + previous, false)
 	_tap(0, origin, true)
 	var push: Vector2 = Vector2.UP * pad.stick_radius * 0.93
 	_drag(0, origin + push, push)
 	await u.frames(1)
-	u.check(intent.move.y > 0.5 and not intent.sprint, "new thumb starts at walk speed")
+	u.check(intent.move.y > 0.5 and not intent.sprint, "new thumb starts without sprint")
 	_tap(0, origin + push, false, true)
 	await u.frames(2)
 	u.check(not intent.sprint and intent.move.is_zero_approx(), "cancelled thumb stops movement")

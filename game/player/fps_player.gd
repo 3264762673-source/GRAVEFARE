@@ -298,7 +298,12 @@ func _physics_process(delta: float) -> void:
 		var move: Vector2 = intent.move.limit_length(1.0)
 		var basis_flat := Basis(Vector3.UP, rotation.y)
 		wish = basis_flat * Vector3(move.x, 0.0, -move.y)
-	var speed: float = balance.sprint_speed if intent.sprint and intent.move.y > 0.1 and not intent.aim else balance.walk_speed
+	var speed: float = balance.walk_speed
+	if input_owner == &"touch":
+		# Use the old full-forward speed as the reference in every direction.
+		speed = balance.sprint_speed * 0.5
+	elif intent.sprint and intent.move.y > 0.1 and not intent.aim:
+		speed = balance.sprint_speed
 	if intent.aim:
 		speed *= balance.aim_move_multiplier
 	if _block_active:

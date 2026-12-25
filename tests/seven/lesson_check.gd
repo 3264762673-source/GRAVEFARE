@@ -98,12 +98,12 @@ func _stage(index: int) -> void:
 func _belfry() -> void:
 	await _show("entry", &"move")
 	if pad.button(&"dodge").label_text == "冲刺":
-		u.check("疾跑" in _hint.text and "冲刺" not in _hint.text, "sprint distinct from Dash")
+		u.check("摇杆" in _hint.text and "疾跑" not in _hint.text, "direction-only stick hint")
 	var start: Vector2 = pad._resting_stick_center()
 	_tap(0, start, true)
 	_drag(0, start + Vector2.UP * 106, Vector2.UP * 106)
 	await u.frames(3)
-	u.check(intent.sprint and not _guide.pulse_target().has_area(), "active stick owns the thumb")
+	u.check(not intent.sprint and intent.move.y > 0.95 and not _guide.pulse_target().has_area(), "active stick owns the thumb")
 	_tap(0, start, false)
 	var edge: Vector2 = _hint.get_parent().get_global_rect().position + Vector2(20, 18)
 	_tap(0, edge, true)

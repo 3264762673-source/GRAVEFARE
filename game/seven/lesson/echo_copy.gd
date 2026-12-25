@@ -34,7 +34,7 @@ static func instruction(id: StringName, mobile: bool) -> String:
 	match id:
 		&"move":
 			if mobile:
-				return GameText.text("echo.stick", "Push left stick to move · Full tilt to sprint")
+				return GameText.text("echo.stick", "Use the left stick to move")
 			var keys := PackedStringArray()
 			for action: StringName in [&"move_forward", &"move_left", &"move_back", &"move_right"]:
 				var key := binding(action)

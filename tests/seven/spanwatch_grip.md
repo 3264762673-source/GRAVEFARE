@@ -26,7 +26,7 @@ The field chapters share one layout. Classic mode keeps the original positions, 
 | Main control | Lower right of the original grid | Right thumb trigger, 214 canvas units from the safe right edge and 326 above the safe bottom. The left trigger sits above the stick. Both have a diameter of 144 canvas units. |
 | Right side | Two utility rows above the trigger | Aim above the trigger, melee outside, dash below melee, reload below fire. Use appears above and inside the trigger when available. |
 | Equipment | Swap and Relay in the upper row | Swap left of the magazine and Relay right, each 214 units from screen centre and 64 above the safe bottom. Slide toward the cancel target during preview. The ECHO panel and hint strip yield to that target. |
-| Stick | Floating after press | Rest at 15% of safe width and 202 units above the bottom. Keep the floating origin and sprint hysteresis. |
+| Stick | Floating after press | Rest at 15% of safe width and 202 units above the bottom. Keep the floating origin. Beyond the deadzone, steer at half sprint speed. |
 | Safety | Reserved instrument area | Place mobile instructions 132 units above the safe bottom. Preserve the existing normalized save format, editor controls, cancel semantics and desktop layout. |
 | Vibration | One request per actual hit subject to a 94 or 155 ms delay | The first shot in a burst and the first contact of a sweep each make one request. Pick the [highest priority in this update](day_buzz.md), including physics and process events. Suppress further requests for 100 ms. Disabling vibration cancels pending feedback. A control reset requires a fresh press. |
 

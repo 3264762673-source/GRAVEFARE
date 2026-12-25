@@ -810,7 +810,11 @@ func _test_input() -> void:
 	await seconds(0.5)
 	v = hero.get(&"velocity")
 	r["touch_velocity"] = v
-	check(v.x > 6.0, "touch: stick right moves right")
+	var half_speed := float(hero.call(&"move_speed")) * 0.5
+	check(is_equal_approx(v.x, half_speed), "touch: full push moves right at half speed")
+	touch.call(&"set_move", Vector2(0.15, 0))
+	await frames(3)
+	check(is_equal_approx((hero.get(&"velocity") as Vector3).x, half_speed), "touch: light push keeps speed")
 	touch.call(&"set_move", Vector2.ZERO)
 	var yaw0: float = float(hero.get(&"view_yaw"))
 	touch.call(&"add_look", Vector2(100, 0))

@@ -13,7 +13,7 @@ const EchoCopy = preload("res://game/seven/lesson/echo_copy.gd")
 const Story = preload("res://game/induction/last_train_story.gd")
 const Front = preload("res://game/induction/front_line.gd")
 const LINES := [
-	["Fall in", "The belfry is silent. Take the passage on the left.", "Push fully to run · Drag to look", "WASD to move, Shift to sprint"],
+	["Fall in", "The belfry is silent. Take the passage on the left.", "Left stick to move · Drag on the right to look", "WASD to move, Shift to sprint"],
 	["First contact", "Movement in the gallery. Fire when the reticle turns red.", "Hold Fire and drag to aim", "Hold {key} to fire, move the mouse to track"],
 	["Break through", "Melee kills restore armour. Get close to finish a staggered foe.", "Tap Melee up close to strike or finish", "{key} · Melee or finish a staggered enemy"],
 	["Regroup", "An empty magazine reloads automatically. Top up early if needed.", "Auto reload on empty. Tap Reload to top up", "Auto reload on empty. {key} to top up"],

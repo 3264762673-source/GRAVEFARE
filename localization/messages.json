@@ -16024,22 +16024,22 @@
     },
     "field.0.touch": {
       "translations": {
-        "zh": "左手推满疾跑，右手滑动转向",
-        "en": "Push the stick all the way to run · Drag on the right to look",
-        "zh-hant": "左手推滿疾跑，右手滑動轉向",
-        "ja": "左スティックを倒し切って走る · 右側をドラッグして視点移動",
-        "ko": "끝까지 밀어 달리기 · 드래그로 시점 전환",
-        "id": "Dorong penuh untuk lari · Geser untuk melihat",
-        "de": "Ganz durchdrücken zum Rennen · Ziehen zum Umsehen",
-        "fr": "Poussez à fond pour courir · Glissez pour regarder",
-        "es": "Empuja a fondo para correr · Arrastra para mirar",
-        "pt": "Empurre até o fim para correr · Arraste para olhar",
-        "it": "Spingi a fondo per correre · Trascina per guardare",
-        "pl": "Wychyl do końca, by biec · Przeciągnij, by się rozejrzeć",
-        "ro": "Împinge la maximum pentru a alerga · Glisează pentru a privi",
-        "tr": "Koşmak için sonuna kadar it · Bakmak için sürükle",
-        "th": "ดันสุดเพื่อวิ่ง · ลากเพื่อมอง",
-        "nl": "Duw helemaal om te rennen · Sleep om rond te kijken"
+        "zh": "左摇杆控制方向，右手滑动转向",
+        "en": "Left stick to move · Drag on the right to look",
+        "zh-hant": "左搖桿控制方向，右手滑動轉向",
+        "ja": "左スティックで移動 · 右側をドラッグして視点移動",
+        "ko": "왼쪽 스틱으로 이동 · 오른쪽을 드래그해 시점 전환",
+        "id": "Stik kiri untuk bergerak · Geser di kanan untuk melihat",
+        "de": "Linker Stick zum Bewegen · Rechts ziehen zum Umsehen",
+        "fr": "Stick gauche pour bouger · Glissez à droite pour regarder",
+        "es": "Palanca izquierda para moverte · Arrastra a la derecha para mirar",
+        "pt": "Analógico esquerdo para mover · Arraste à direita para olhar",
+        "it": "Levetta sinistra per muoverti · Trascina a destra per guardarti intorno",
+        "pl": "Lewy drążek do ruchu · Przeciągnij po prawej, by się rozejrzeć",
+        "ro": "Mișcă maneta stângă · Glisează în dreapta pentru a privi",
+        "tr": "Sol çubukla hareket et · Bakmak için sağda sürükle",
+        "th": "ใช้ก้านซ้ายเพื่อเคลื่อนที่ · ลากด้านขวาเพื่อมอง",
+        "nl": "Beweeg met de linker stick · Sleep rechts om rond te kijken"
       }
     },
     "field.0.desk": {
@@ -28624,9 +28624,9 @@
     },
     "echo.stick": {
       "translations": {
-        "en": "Push left stick to move · Full tilt to sprint",
-        "zh": "轻推左摇杆移动，推满疾跑",
-        "zh-hant": "輕推左搖桿移動，推滿疾跑",
+        "en": "Use the left stick to move",
+        "zh": "左摇杆控制移动方向",
+        "zh-hant": "左搖桿控制移動方向",
         "id": "Dorong stik kiri",
         "ja": "左スティックを倒す",
         "ko": "왼쪽 스틱 밀기",

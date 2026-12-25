@@ -14,7 +14,6 @@ const LOOK_FINE: float = 0.46
 const LOOK_FULL: float = 0.92
 const LOOK_REST: float = 0.12
 const LOOK_CORNER_COS: float = 0.26 # About 75 degrees.
-const SPRINT_RELEASE: float = 0.90
 const GYRO_DEAD_ZONE := 0.012 # radians per second
 const GYRO_MAX_SPEED := 6.0
 var _gyro_focused := true
@@ -88,7 +87,6 @@ var _fingers: Dictionary[int, StringName] = {}
 var _strokes: Dictionary[int, LookStroke] = {}
 var _next_look_index: int = -1
 var _scope_adjusted: bool = false
-var _sprint_held: bool = false
 ## First down edge in the current physics tick. A normal release commits it
 ## (-1), even if the OS immediately reuses the same pointer index.
 var _pending_edges: Dictionary[StringName, int] = {}
@@ -418,7 +416,6 @@ func _reset_controls() -> void:
 	_strokes.clear()
 	_next_look_index = -1
 	_scope_adjusted = false
-	_sprint_held = false
 	for finger: int in _fingers.keys():
 		_end_press(finger)
 	_release_finger(_stick_index)
@@ -726,8 +723,6 @@ func _input(event: InputEvent) -> void:
 				# of motion made while the outgoing thumb still owned look.
 				_look_index = _next_look_index
 				_next_look_index = -1
-			if event.index == _stick_index:
-				_sprint_held = false
 			var stroke: LookStroke = _strokes.get(event.index)
 			if stroke != null:
 				# Normal lifts keep the turn. Cancellation can only undo this
@@ -850,10 +845,6 @@ func _physics_process(delta: float) -> void:
 	if not player.alive:
 		_reset_controls()
 		return
-	# Keep the normal 95% entry threshold. A few pixels of thumb wobble
-	# should not repeatedly switch between sprint and walk near the rim.
-	_sprint_held = player.intent.sprint or (_sprint_held and _stick_vec.length_squared() > SPRINT_RELEASE * SPRINT_RELEASE)
-	player.intent.sprint = _sprint_held
 	if player.locked:
 		# No utility tap from before the lock can be committed on release.
 		for finger: int in _rim_taps:

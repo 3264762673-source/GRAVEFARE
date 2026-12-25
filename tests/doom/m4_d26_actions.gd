@@ -42,12 +42,12 @@ func _run() -> void:
 	u.check(is_equal_approx(float(player.rotation.y), before_blocked), "blocked gameplay ignores immediate mouse motion")
 	game.call(&"_set_gameplay_blocked", false)
 
-	# Touch response is radial: deadzone, precise small movement and unchanged full-push magnitude.
+	# Touch response is radial: deadzone, constant strength beyond the deadzone.
 	touch.set(&"_stick_vec", Vector2(0.05, 0.0))
 	u.check((touch.call(&"shaped_stick") as Vector2).is_zero_approx(), "touch stick rejects sub-deadzone jitter")
 	touch.set(&"_stick_vec", Vector2(0.30, 0.0))
 	var shaped: Vector2 = touch.call(&"shaped_stick")
-	u.check(shaped.length() > 0.0 and shaped.length() < 0.30, "small stick movement has a finer response curve")
+	u.check(shaped.is_normalized(), "small stick movement gives a unit direction")
 	u.check(absf(shaped.normalized().x - 1.0) < 0.0001, "touch response preserves direction")
 	touch.set(&"_stick_vec", Vector2(0.0, 1.0))
 	u.check((touch.call(&"shaped_stick") as Vector2).is_equal_approx(Vector2(0.0, 1.0)), "full stick remains full magnitude")
