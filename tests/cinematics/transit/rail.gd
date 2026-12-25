@@ -17,8 +17,105 @@ func set_up(stage: Node3D, camera: Camera3D, part: int, folder: String) -> void:
 	elif part == 1:
 		load_coach("F10", 119, true)
 		_ash()
+		_exposed_steel()
 	else:
 		mount("yard")
+
+
+func _exposed_steel() -> void:
+	# The two ends at z 70 are the original worn railheads of MailRails.
+	# The crossing LeafRail and the pipe barrier share the same material,
+	# so isolate this casting before changing its reflected sky response.
+	var bars: MeshInstance3D = field.get_node("Plant/Yard/MailRails")
+	var silver := bars.material_override.duplicate() as ShaderMaterial
+	var finish: ShaderInclude = load(
+			"res://assets/client/greyline/fittings/cast_enamel.gdshaderinc"
+	)
+	var source := silver.shader.code
+	var include_line := '#include "res://assets/client/greyline/fittings/cast_enamel.gdshaderinc"'
+	var splice := "ALBEDO = paint * recess;"
+	var entry := "void vertex() {"
+	if (
+			not source.contains(include_line)
+			or not finish.code.contains(splice)
+			or not finish.code.contains(entry)
+	):
+		issues.append("Unknown original rail finish")
+		return
+	var tip := """
+	float end_lip=smoothstep(69.702,69.985,railpoint.z);
+	end_lip*=smoothstep(.175,.193,railpoint.y);
+	end_lip*=1.-smoothstep(.049,.057,abs(abs(railpoint.x)-.72));
+	float bounce=smoothstep(.06,.44,outside.y)*(.39+.17*clarity+.21*cold);
+	polish+=vec3(.42,.588,.723)*end_lip*bounce;
+	"""
+	var railshape := """
+	varying vec3 railpoint;
+	void vertex() {
+		railpoint = VERTEX;
+	"""
+	var adapted := finish.code.replace(entry, railshape).replace(splice, tip + splice)
+	var touched := Shader.new()
+	touched.code = source.replace(include_line, adapted)
+	silver.shader = touched
+	bars.material_override = silver
+	var caps: Array[String] = []
+	for x: float in [-0.72, 0.72]:
+		caps.append(str(bars.to_global(Vector3(x, 0.22, 70.0))))
+	marks["crowns"] = caps
+
+
+func _verify_crowns() -> void:
+	# Raycast the exposed top of both crowns against the visible Plant meshes.
+	# The depth-of-field lens and atmospheric pass are outside this geometry.
+	var plant: Node3D = field.get_node("Plant")
+	var bars: MeshInstance3D = plant.get_node("Yard/MailRails")
+	var camera := eye.global_position
+	var samples: Array[Dictionary] = []
+	for side: float in [-0.72, 0.72]:
+		var centre := bars.to_global(Vector3(side, 0.22, 69.962))
+		var pixel := eye.unproject_position(centre)
+		var end := camera + eye.project_ray_normal(pixel) * 8.0
+		var front := ""
+		var depth := INF
+		var local := Vector3.ZERO
+		for n: Node in plant.find_children("*", "MeshInstance3D", true, false):
+			var mesh := n as MeshInstance3D
+			if (
+					not mesh.is_visible_in_tree()
+					or not (mesh.layers & eye.cull_mask)
+					or mesh.mesh == null
+			):
+				continue
+			var a := mesh.to_local(camera)
+			var b := mesh.to_local(end)
+			if mesh.get_aabb().grow(0.002).intersects_segment(a, b) == null:
+				continue
+			var tris := mesh.mesh.get_faces()
+			for i: int in range(0, tris.size(), 3):
+				var hit: Variant = Geometry3D.segment_intersects_triangle(
+						a,
+						b,
+						tris[i],
+						tris[i + 1],
+						tris[i + 2]
+				)
+				if hit == null:
+					continue
+				var distance := mesh.to_global(hit).distance_to(camera)
+				if distance < depth:
+					front = str(field.get_path_to(mesh))
+					depth = distance
+					local = hit
+		if (
+				front != "Plant/Yard/MailRails"
+				or local.distance_to(Vector3(side, 0.22, 69.962)) > 0.001
+		):
+			issues.append("Occluded mail rail at " + str(pixel) + ": " + front + " " + str(local))
+		samples.append(
+				{ "pixel": str(pixel), "front": front, "metres": depth, "local": str(local) }
+		)
+	marks["exposed_F479"] = samples
 
 
 func _single_run() -> void:
@@ -174,6 +271,8 @@ func frame(f: int) -> void:
 		key = "cut"
 		measured = Vector3(4.47, 0.017, -2.705)
 		loop = slide
+		if f == 239:
+			_verify_crowns()
 	else:
 		if f <= 120 or marks.get("locked", false) == false:
 			var raise_by := 1.0 - pow(1.0 - minf(t / 4.0, 1.0), 2.16)

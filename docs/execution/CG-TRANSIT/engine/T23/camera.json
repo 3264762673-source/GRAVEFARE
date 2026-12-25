@@ -7,18 +7,18 @@
     {
       "cuts": {
         "239-240": {
-          "changed": 404416,
-          "mean": 25.11492974238876,
+          "changed": 404417,
+          "mean": 25.127790788446525,
           "peak": 196
         },
         "479-480": {
-          "changed": 406286,
-          "mean": 33.79626024590164,
+          "changed": 406350,
+          "mean": 33.94396955503513,
           "peak": 208
         },
         "599-600": {
-          "changed": 161623,
-          "mean": 0.46301717408274784,
+          "changed": 160836,
+          "mean": 0.46127781030444964,
           "peak": 58
         },
         "659-660": {
@@ -33,8 +33,8 @@
       "exactPresentationTimes": 720,
       "file": "T23.mp4",
       "maxLoopMeanStep": 0.5665520101483216,
-      "maxMeanY": 63.4113656323185,
-      "minMeanY": 43.22472921545668,
+      "maxMeanY": 63.555923106947695,
+      "minMeanY": 43.22430962138954,
       "movingDecodedPhases": 60,
       "peakCycleYChange": 48,
       "raster": [
@@ -103,7 +103,7 @@
     }
   ],
   "engine": {
-    "checks": 1484,
+    "checks": 1541,
     "errors": [],
     "frames": 720,
     "seed": 261226,
@@ -124,6 +124,24 @@
       "actor": false,
       "bag": false,
       "binding": "(0.0, 0.0, 0.0)",
+      "crowns": [
+        "(4.602066, -0.676, -2.14513)",
+        "(5.721771, -0.676, -1.239666)"
+      ],
+      "exposed_F479": [
+        {
+          "front": "Plant/Yard/MailRails",
+          "local": "(-0.720005, 0.22, 69.962)",
+          "metres": 3.927440881729126,
+          "pixel": "(393.3407, 297.5678)"
+        },
+        {
+          "front": "Plant/Yard/MailRails",
+          "local": "(0.719997, 0.22, 69.96201)",
+          "metres": 4.668846130371094,
+          "pixel": "(662.3721, 222.5499)"
+        }
+      ],
       "fixed_clocks": [],
       "mirror_enabled": false,
       "mm": 40.0,
@@ -167,10 +185,51 @@
     "size": "(854, 480)"
   },
   "filmHashes": {
-    "T23.mp4": "8e55c69dfdc8de7f1f7b660863c226eb636f1d97570722d160e3a75dac9a6e4c",
+    "T23.mp4": "bb4937bfa6d2eae0dca32bec6180816c7b64054bf86bc091d17b83e4e8933829",
     "T23_tail.mp4": "d46bd96419972cf8cec2686a81346ef1b1aef8e2dbdd9399577db97959332ef0"
   },
   "id": "T23",
+  "middleRevisionOf": "8e55c69dfdc8de7f1f7b660863c226eb636f1d97570722d160e3a75dac9a6e4c",
+  "railReplay": {
+    "approachDeltas": [
+      {
+        "frame": 528,
+        "maxChannelDelta": 6,
+        "pixels": 33
+      },
+      {
+        "frame": 576,
+        "maxChannelDelta": 17,
+        "pixels": 102
+      },
+      {
+        "frame": 584,
+        "maxChannelDelta": 2,
+        "pixels": 4
+      }
+    ],
+    "encoded60Hash": "ba6929c52c1a66d5983edd5b696d0b25597ddf418690c62c047db636ef929301",
+    "locked120Hash": "2543393439cc16edca4f7d5fa93f69e69626e129e0c1e8b0a5935139197d2f2a",
+    "metadataOffsets": [
+      50,
+      51,
+      54,
+      55,
+      166,
+      167,
+      170,
+      171,
+      302,
+      303,
+      306,
+      307,
+      1118,
+      1119
+    ],
+    "newTailHash": "dec316124f6a218c6afb3c12d7bfe8072a39e085c3356e74e0a35d0d70656f64",
+    "oldYardHash": "5b2c03817854d3a5afa2db35aed816fc98e838d3eafe83ed1e0322b69f3f668d",
+    "run": "20261226-042126-transit-t23-c-film-a832"
+  },
   "raw": {
     "changedArea": 5502,
     "equalPairs": 60,
@@ -186,17 +245,21 @@
   },
   "rawHashes": {
     "shot0.rgba": "c4488665ecf2bd8d2477188e6a2c028bca3b7019a2d85b42a3d36a69c2f8b668",
-    "shot1.rgba": "026b130081ae5786e205c47ca66ba5aaffa68bc0dd9731e7387c97a0d7bd5078",
-    "shot2.rgba": "5b2c03817854d3a5afa2db35aed816fc98e838d3eafe83ed1e0322b69f3f668d"
+    "shot1.rgba": "da0f9d43774735ba2d6923ba8589e52b23ee8a623b6ff8edacf74664be41040f",
+    "shot2.rgba": "d7d592cb6dc72edbcdef93d6267b7617234264066f77839331b03badd7a75d74"
   },
-  "run": "20261226-025529-transit-t23-a-film-4f0a",
+  "retainedTailFrom": "20261226-025529-transit-t23-a-film-4f0a",
+  "run": "20261226-042021-transit-t23-b-film-4962",
   "scriptHashes": {
-    "camera.gd": "abb39302070e2a7cd705858d5e909a036e30c9120fc1dca37de1532def8b14b0",
+    "camera.gd": "07ca5155a2ff9da0f561a67946c6e25f159a0654cb50b529b62f3c958560f687",
     "coach_set.gd": "4357557e98589457d99112a45b27a57e093651c3881fc1d087e0d5e4278fbe4f",
     "contact.gd": "ac66343789e55a96adaf3ddd03af9e6e97c69abff27a1b89c863e4c2fb66534f",
-    "iron.gd": "ae49410e14cc1f37ac439676399d3c2ae10a83d43e5f091eb70afeb6a0cea38a",
-    "rail.gd": "5fc110c3c81395eb2291065a7d1e34e08e08a11620981000f82097db6e1b8602",
+    "daybreak.gd": "39a6cbfbeabe48dbbed7647f4ece2e2cb8e7b10924db8aadf599c20a9a37dcd5",
+    "footing.gd": "023ad13fca41eadf52fb0c0417ef27ac8e8f2e634ebc36d1ba5be0cd9456ca66",
+    "iron.gd": "556ce03a52defd3469e0f00f5b9a45c63f9a2ca053ab81326ff0155c7f48fec6",
+    "rail.gd": "510d5b6b3c5e9b46c7fb9f86951adadf18edec4e470c6297092bf84e983dcaad",
     "rig.gd": "f391f45aea79898bd751b8b30657bf639bbb888375627b4b3927ed8eb981aa1c",
+    "shaft.gd": "81dcfdf297623afe3e9e3e514db382b9858cfea69b1572385fd01f3a64f1518c",
     "stride.gd": "aa69a5863618af60d4bce57f7aa8e7d8a32ae8ed7cfb7ca10bf7d557cf778b51",
     "unit.gd": "9404174efcec4f1bca866a9d0f98600e488cf6498132424328adcd59a9c51768"
   }

@@ -275,7 +275,92 @@ def clamp_replay(take, run, previous, report):
     )
 
 
-def archive(take, previous_sha=None, sky=False, clamp=None):
+def tail_slices(movie):
+    """Inspect the camera's own single-track AVC file, without editing the media."""
+    data = movie.read_bytes()
+    volatile = set()
+    for key in (b"mvhd", b"tkhd", b"mdhd"):
+        header = data.index(key) + 4
+        if data[header] != 0:
+            raise ValueError("Unexpected timestamp layout")
+        volatile.update(range(header + 4, header + 12))
+    pos = data.index(b"mdat")
+    if int.from_bytes(data[pos - 4:pos], "big") == 1:
+        pos += 8
+    pos += 4
+    slices = []
+    while pos < len(data):
+        length = int.from_bytes(data[pos:pos + 4], "big")
+        end = pos + 4 + length
+        if length < 2 or end > len(data):
+            raise ValueError("Invalid camera NAL")
+        kind = data[pos + 4] & 31
+        if kind == 6 and data[pos + 5] == 5:
+            # User data follows the SEI header and UUID.
+            volatile.update(range(pos + 23, end - 1))
+        elif kind == (5 if not slices else 1):
+            slices.append(data[pos:end])
+        else:
+            raise ValueError("Unexpected tail packet")
+        pos = end
+    if len(slices) != 60:
+        raise ValueError("Expected 60 coded tail pictures")
+    return data, volatile, b"".join(slices)
+
+
+def rail_replay(take, run, previous, report):
+    """Retain an old mail tail only if the new shot and old packets agree."""
+    match = re.fullmatch(r"\d+-\d+-transit-t23-([a-z])-film-[a-z0-9]+", run)
+    if not match or report["id"] != "T23" or previous["engine"]["shot2"] != report["engine"]["shot2"]:
+        raise ValueError("Expected the same T23 mail-car setup")
+    replay = WORK / ("engine-T23-" + match.group(1))
+    if take == replay or replay.is_symlink() or (replay / ".native-camera").read_text() != str(replay):
+        raise ValueError("Expected an independent T23 project")
+    receipt = json.loads((replay / "project/.godot/checks" / run / "result.json").read_text())
+    if not receipt["ok"] or receipt["data"] != report["engine"]:
+        raise ValueError("Independent mail camera receipt mismatch")
+    other = replay / "frames/film--1-independent"
+    current = take / "frames/film--1"
+    for name in ("lens.csv", "F480.png", "F600.png"):
+        if not sha(other / name) == sha(current / name) == sha(DOC / "T23" / name):
+            raise ValueError("Different mail camera or reference frame")
+    for part in ("shot0.rgba", "shot1.rgba"):
+        if sha(other / part) != report["rawHashes"][part]:
+            raise ValueError("Different coach or rail repeat")
+    stride = 854 * 480 * 4
+    motion = []
+    loop = hashlib.sha256()
+    with (other / "shot2.rgba").open("rb") as a, (current / "shot2.rgba").open("rb") as b:
+        for i in range(240):
+            x, y = a.read(stride), b.read(stride)
+            if len(x) != stride or len(y) != stride:
+                raise ValueError("Invalid sensor size")
+            if i >= 120:
+                if x != y:
+                    raise ValueError("Different locked mail cycle")
+                loop.update(x)
+            elif x != y:
+                changed = sum(u != v for u, v in zip(memoryview(x).cast("I"), memoryview(y).cast("I")))
+                peak = max(abs(u - v) for u, v in zip(x, y))
+                if changed > 102 or peak > 17 or len(motion) >= 3:
+                    raise ValueError("Mail approach exceeds the reviewed variation")
+                motion.append(dict(frame=i + 480, pixels=changed, maxChannelDelta=peak))
+    filename = "T23_tail.mp4"
+    old, vol, old_slices = tail_slices(DOC / filename)
+    new, extra, slices = tail_slices(take / filename)
+    if vol != extra or len(old) != len(new) or old_slices != slices:
+        raise ValueError("Different mail tail or stream shape")
+    offsets = [i for i, (u, v) in enumerate(zip(old, new)) if u != v]
+    if set(offsets) - vol or previous["decoded"][1] != report["decoded"][1]:
+        raise ValueError("Mail tail differences outside metadata")
+    report["railReplay"] = dict(
+        run=run, approachDeltas=motion, oldYardHash=previous["rawHashes"]["shot2.rgba"],
+        locked120Hash=loop.hexdigest(), encoded60Hash=hashlib.sha256(slices).hexdigest(),
+        metadataOffsets=offsets, newTailHash=report["filmHashes"][filename],
+    )
+
+
+def archive(take, previous_sha=None, sky=False, clamp=None, rail=None):
     """Retain only review media and traces. Keep all temporary frames local to this job."""
     verify(take)
     report = inspect_camera(take)
@@ -315,6 +400,9 @@ def archive(take, previous_sha=None, sky=False, clamp=None):
         if clamp:
             clamp_replay(take, clamp, previous, report)
             keep = ()
+        elif rail:
+            rail_replay(take, rail, previous, report)
+            keep = ("shot0.rgba",)
         for part in keep:
             if report["rawHashes"][part] != previous["rawHashes"][part]:
                 raise ValueError("Different protected insert " + part)
@@ -370,10 +458,12 @@ def main():
     revision = parser.add_mutually_exclusive_group()
     revision.add_argument("--revise-middle", metavar="PREVIOUS_MASTER_SHA256")
     revision.add_argument("--revise-light-sky", metavar="PREVIOUS_MASTER_SHA256")
-    parser.add_argument("--clamp-replay", metavar="OLD_SOURCE_CAMERA_RUN")
+    repeat = parser.add_mutually_exclusive_group()
+    repeat.add_argument("--clamp-replay", metavar="OLD_SOURCE_CAMERA_RUN")
+    repeat.add_argument("--rail-replay", metavar="INDEPENDENT_CAMERA_RUN")
     args = parser.parse_args()
-    if args.clamp_replay and not args.revise_middle:
-        parser.error("The clamp comparison needs the prior T12 master hash")
+    if (args.clamp_replay or args.rail_replay) and not args.revise_middle:
+        parser.error("A material comparison needs its prior master hash")
     if not re.fullmatch("T(12|23|34|45)-[a-z]", args.id):
         raise ValueError("Expected T12-a etc.")
     job = WORK / ("engine-" + args.id)
@@ -381,7 +471,7 @@ def main():
     if digest is not None:
         if args.action != "archive" or not re.fullmatch("[a-f0-9]{64}", digest):
             parser.error("A camera revision requires archive and the prior master SHA-256")
-        return archive(job, digest, args.revise_light_sky is not None, args.clamp_replay)
+        return archive(job, digest, args.revise_light_sky is not None, args.clamp_replay, args.rail_replay)
     actions[args.action](job)
 
 
