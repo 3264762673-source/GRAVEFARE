@@ -1,0 +1,176 @@
+{
+  "cameraLock": [
+    600,
+    719
+  ],
+  "decoded": [
+    {
+      "cuts": {
+        "239-240": {
+          "changed": 402522,
+          "mean": 22.9622487314598,
+          "peak": 195
+        },
+        "479-480": {
+          "changed": 406913,
+          "mean": 51.72010636221702,
+          "peak": 189
+        },
+        "599-600": {
+          "changed": 244438,
+          "mean": 0.7983996877439501,
+          "peak": 35
+        },
+        "659-660": {
+          "changed": 108655,
+          "mean": 0.3078405542544887,
+          "peak": 13
+        }
+      },
+      "durationSource": "compressed packet duration and PTS plus track end",
+      "emptyControlBuffers": 4,
+      "exactDurations": 720,
+      "exactPresentationTimes": 720,
+      "file": "T12.mp4",
+      "maxLoopMeanStep": 0.3078405542544887,
+      "maxMeanY": 93.73783421155348,
+      "minMeanY": 47.404010538641685,
+      "movingDecodedPhases": 60,
+      "peakCycleYChange": 27,
+      "raster": [
+        854,
+        480
+      ],
+      "rate": 30,
+      "samples": 720,
+      "timeSeconds": 24,
+      "tracks": 1,
+      "wraps": [
+        {
+          "changed": 60446,
+          "mean": 0.17747609289617486,
+          "peak": 13
+        },
+        {
+          "changed": 60446,
+          "mean": 0.17747609289617486,
+          "peak": 13
+        },
+        {
+          "changed": 60446,
+          "mean": 0.17747609289617486,
+          "peak": 13
+        }
+      ]
+    },
+    {
+      "cuts": {},
+      "durationSource": "compressed packet duration and PTS plus track end",
+      "emptyControlBuffers": 4,
+      "exactDurations": 60,
+      "exactPresentationTimes": 60,
+      "file": "T12_tail.mp4",
+      "maxLoopMeanStep": 0.42802010148321623,
+      "maxMeanY": 87.38255025370805,
+      "minMeanY": 87.35484728727556,
+      "movingDecodedPhases": 60,
+      "peakCycleYChange": 29,
+      "raster": [
+        854,
+        480
+      ],
+      "rate": 30,
+      "samples": 60,
+      "timeSeconds": 2,
+      "tracks": 1,
+      "wraps": [
+        {
+          "changed": 269088,
+          "mean": 0.9015490827478533,
+          "peak": 14
+        },
+        {
+          "changed": 269088,
+          "mean": 0.9015490827478533,
+          "peak": 14
+        },
+        {
+          "changed": 269088,
+          "mean": 0.9015490827478533,
+          "peak": 14
+        }
+      ]
+    }
+  ],
+  "engine": {
+    "checks": 1484,
+    "errors": [],
+    "frames": 720,
+    "seed": 261226,
+    "shot0": {
+      "mm": 35.0,
+      "person": {
+        "limits_mm": [
+          0.3253668546676636,
+          0.0024009373191802297,
+          0.9245264530181885,
+          0.0014844960533082485,
+          1.564513921737671,
+          0.0017950537148863077,
+          0.01483472902327776
+        ],
+        "muzzle_mm": 92.7284051368531
+      },
+      "source": "res://game/induction/last_train/LastTrain.tscn",
+      "train_z": 38.5,
+      "water_y": 0.2919999957084656
+    },
+    "shot1": {
+      "hot": "hot",
+      "lip": "(12.5, 2.98956, 7.692)",
+      "mm": 65.0,
+      "release": 427,
+      "source": "res://game/greyline/foundry/FieldFoundry.tscn",
+      "valves": 0
+    },
+    "shot2": {
+      "hot": "hot",
+      "mm": 40.0,
+      "source": "res://game/greyline/foundry/FieldFoundry.tscn",
+      "valves": 0
+    },
+    "size": "(854, 480)"
+  },
+  "filmHashes": {
+    "T12.mp4": "6eaef6df1a92c6956fa14e4f9f45531265420ad0ddb06532aeba244299973b64",
+    "T12_tail.mp4": "1b1abaa504be419bd2efdebe02d3f06b44c5894bf42e75a0b855768d38276298"
+  },
+  "id": "T12",
+  "raw": {
+    "changedArea": 30588,
+    "equalPairs": 60,
+    "livePhases": 60,
+    "maxCycleDifference": 0,
+    "maxRGBDifference": 42,
+    "motionBox": [
+      59,
+      0,
+      660,
+      388
+    ]
+  },
+  "rawHashes": {
+    "shot0.rgba": "2a183a5839c45cbd429348d4505e37fbc9f6e0e99591cc89b8fb60bd21604fed",
+    "shot1.rgba": "07759a6c6ee3b6ce49fc0ae7ffc9c417aa4082da32484df4caa2b3648d4b4e26",
+    "shot2.rgba": "1eb64a6781161a5b3e28d0bd7fdb7c0b1c7d8d28294a3152450662dfe019258b"
+  },
+  "run": "20261226-023624-transit-t12-c-film-9777",
+  "scriptHashes": {
+    "camera.gd": "abc3486c461f3e98d4ecc61bf8f99b216b198c4e6844e462f2a14b89a8944115",
+    "contact.gd": "ac66343789e55a96adaf3ddd03af9e6e97c69abff27a1b89c863e4c2fb66534f",
+    "iron.gd": "ae49410e14cc1f37ac439676399d3c2ae10a83d43e5f091eb70afeb6a0cea38a",
+    "rig.gd": "f391f45aea79898bd751b8b30657bf639bbb888375627b4b3927ed8eb981aa1c",
+    "stride.gd": "aa69a5863618af60d4bce57f7aa8e7d8a32ae8ed7cfb7ca10bf7d557cf778b51",
+    "unit.gd": "7b4f79ce03b189e684a4a99baa4c41515f5c15139a4f94634c91b00d6d799c49"
+  }
+}

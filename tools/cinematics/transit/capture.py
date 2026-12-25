@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Manage a single native camera check. No game or editor settings are edited."""
+from pathlib import Path
+import argparse
+import csv
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[3]
+WORK = ROOT / "tmp/checks/CG-TRANSIT-1226"
+DOC = ROOT / "docs/execution/CG-TRANSIT/engine"
+SRC = Path("tests/cinematics/transit")
+INCLUDE = """addons assets audio client cover.png cover.png.import default_bus_layout.tres
+editions effects examples/rooms export_presets.cfg game gamewave.lock.json localization
+manifest.json project.godot scenes server tests themes tools tuning ui web
+.godot/.gdignore .godot/imported .godot/editor .godot/extension_list.cfg
+.godot/global_script_class_cache.cfg .godot/scene_groups_cache.cfg
+.godot/uid_cache.bin tmp/.gdignore""".split()
+
+
+def sha(p):
+    hasher = hashlib.sha256()
+    with p.open("rb") as fp:
+        while block := fp.read(1048576):
+            hasher.update(block)
+    return hasher.hexdigest()
+
+
+def prepare(take):
+    if take.exists() or take.is_symlink():
+        raise FileExistsError(take)
+    if str(take) + "/" not in (DOC / "result.md").read_text():
+        raise RuntimeError("Register the exact work directory before starting.")
+    if not (ROOT / "tmp/.gdignore").is_file():
+        raise RuntimeError("Missing tmp guard")
+    take.mkdir(parents=True)
+    (take / ".native-camera").write_text(str(take))
+    for folder in ("project", "frames"):
+        (take / folder).mkdir()
+    project = take / "project"
+    for name in INCLUDE:
+        dst = project / name
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        subprocess.run(["cp", "-cpR", str(ROOT / name), str(dst)], check=True)
+    print("APFS native camera", project)
+    verify(take)
+
+
+def verify(take):
+    project = take / "project"
+    files = list((ROOT / SRC).glob("*.gd"))
+    for f in files:
+        other = project / f.relative_to(ROOT)
+        if other.is_symlink() or sha(other) != sha(f):
+            raise ValueError("Changed camera source " + str(f))
+    print(len(files), "camera scripts match")
+    for uid in (project / SRC).glob("*.gd.uid"):
+        target = ROOT / SRC / uid.name
+        if not target.exists():
+            target.write_bytes(uid.read_bytes())
+        if target.read_bytes() != uid.read_bytes():
+            raise RuntimeError("Different UID " + str(target))
+
+
+def sync(take):
+    project = take / "project"
+    if (take / ".native-camera").read_text() != str(take):
+        raise ValueError("Unknown project copy")
+    for f in (ROOT / SRC).glob("*.gd"):
+        shutil.copy2(f, project / f.relative_to(ROOT))
+    verify(take)
+
+
+def inspect_camera(take):
+    """Recheck the continuous camera and extract numbers without copying profile logs."""
+    label = take.name.split("-")[1]
+    checks = take / "project/.godot/checks"
+    films = list(checks.glob("*-transit-*-film-*/result.json"))
+    if len(films) != 1:
+        raise ValueError(films)
+    receipt = json.loads(films[0].read_text())
+    data = receipt["data"]
+    frames = take / "frames/film--1"
+    with (frames / "lens.csv").open(newline="") as rows:
+        poses = list(csv.DictReader(rows))
+    if not receipt["ok"] or data["frames"] != 720 or data["errors"]:
+        raise ValueError("Invalid camera receipt")
+    if [int(row["f"]) for row in poses] != list(range(720)):
+        raise ValueError("Missing or duplicated camera observation")
+    lenses = [str(data["shot%d" % i]["mm"]) for i in range(3)]
+    for i, pose in enumerate(poses):
+        if float(pose["mm"]) != float(lenses[i // 240]):
+            raise ValueError("Unexpected focal length " + str(i))
+        if i >= 600:
+            for key in ("x", "y", "z", "dx", "dy", "dz"):
+                if pose[key] != poses[600][key]:
+                    raise ValueError("Camera drift at frame " + str(i))
+    for i in range(600, 660):
+        if poses[i]["phase"] != poses[i + 60]["phase"]:
+            raise ValueError("Phase drift at frame " + str(i))
+    for shot in range(3):
+        person = data["shot%d" % shot].get("person")
+        if not person:
+            continue
+        for value, limit in zip(person["limits_mm"], [10, 10, 3, 3, 5, 5, 5], strict=True):
+            if not 0 <= value <= limit:
+                raise ValueError("Contact outside tolerance " + str(value))
+        if not person["muzzle_mm"] > 0:
+            raise ValueError("Muzzle overlap")
+    native = json.loads((take / (label + ".json")).read_text())
+    if native["raw"]["equalPairs"] != 60:
+        raise ValueError("Unmatched repeat")
+    for sample, expected in zip(native["decoded"], (720, 60), strict=True):
+        if sample["samples"] != expected or sample["exactDurations"] != expected:
+            raise ValueError("Unexpected sample count")
+    native.update({
+        "engine": data,
+        "run": films[0].parent.name,
+        "filmHashes": {m.name: sha(m) for m in take.glob(label + "*.mp4")},
+        "rawHashes": {m.name: sha(m) for m in frames.glob("*.rgba")},
+        "scriptHashes": {p.name: sha(p) for p in (take / "project" / SRC).glob("*.gd")},
+        "cameraLock": [600, 719],
+    })
+    print("TRANSIT_CAPTURE_CHECK", label, native["filmHashes"])
+    return native
+
+
+def archive(take):
+    """Retain only review media and traces. Keep all temporary frames local to this job."""
+    verify(take)
+    report = inspect_camera(take)
+    label = report["id"]
+    folder = DOC / label
+    inputs = {take / m: DOC / m for m in report["filmHashes"]}
+    frames = take / "frames/film--1"
+    inputs.update({p: folder / p.name for p in frames.glob("*.csv")})
+    for source, dst in inputs.items():
+        if dst.exists() and sha(source) != sha(dst):
+            raise ValueError("Different retained output " + str(dst))
+    folder.mkdir(exist_ok=True)
+    for source, dst in inputs.items():
+        if not dst.exists():
+            shutil.copyfile(source, dst)
+        if sha(source) != sha(dst):
+            raise ValueError(dst)
+    (folder / "camera.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
+
+
+def finish(take):
+    if take.is_symlink() or take.resolve().parent != WORK.resolve():
+        raise ValueError(take)
+    if (take / ".native-camera").read_text() != str(take):
+        raise ValueError("Unknown project copy")
+    for row in subprocess.check_output(["ps", "-axo", "pid=,command="], text=True).splitlines():
+        if str(take) in row and int(row.split()[0]) != os.getpid():
+            raise RuntimeError("Camera still in use " + row.split()[0])
+    shutil.rmtree(take)
+    if take.exists():
+        raise IOError(take)
+    print("Closed", take)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    actions = dict(prepare=prepare, verify=verify, finish=finish, sync=sync,
+                   inspect=inspect_camera, archive=archive)
+    parser.add_argument("action", choices=actions)
+    parser.add_argument("id")
+    args = parser.parse_args()
+    if not re.fullmatch("T(12|23|34|45)-[a-z]", args.id):
+        raise ValueError("Expected T12-a etc.")
+    job = WORK / ("engine-" + args.id)
+    actions[args.action](job)
+
+
+if __name__ == "__main__":
+    main()
