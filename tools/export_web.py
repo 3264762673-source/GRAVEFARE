@@ -9,6 +9,8 @@ from pathlib import Path
 import shutil
 import tempfile
 
+from field.mobile_shaders import prepare_mobile_shaders
+from field.mobile_template import configure_phone
 from build_release import prepare_scene_export, set_settings
 from optimize_export_fonts import optimize
 from godot_import import import_project, run_godot
@@ -92,7 +94,10 @@ def main():
     parser.add_argument("--godot", default=os.environ.get("GODOT_BIN", "godot"))
     parser.add_argument("--out", type=Path, default=root / "export/web")
     parser.add_argument("--debug", action="store_true", help="Export a debug build for explicit local fixtures")
+    parser.add_argument("--phone-template", type=Path, help="Local 4.8 Web single-thread release template")
     args = parser.parse_args()
+    if args.phone_template and args.debug:
+        parser.error("The phone template is release-only")
     output = args.out.resolve()
     if root.is_relative_to(output) or (output.is_relative_to(root)
             and (len(output.relative_to(root).parts) < 2
@@ -102,10 +107,13 @@ def main():
         with tempfile.TemporaryDirectory(prefix="gamewave-web-export-") as staging:
             project = Path(staging) / "project"
             shutil.copytree(root, project, ignore=shutil.ignore_patterns(
-                "tmp", ".git", ".godot", ".venv", "__pycache__", "export", "release"))
+                "tmp", ".git", ".godot", ".tools", "override.cfg", ".venv", "__pycache__", "export", "release"))
             prepare_scene_export(project)
+            if args.phone_template:
+                configure_phone(project, args.phone_template)
             configure_engine_template(project, args.debug)
             prepare_web_textures(project)
+            prepare_mobile_shaders(project)
             optimize(project)
             import_project(args.godot, project)
             result = Path(staging) / "client"

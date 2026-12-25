@@ -6,12 +6,16 @@ const FIT := "res://assets/client/greyline/fittings/"
 const RACK := "res://assets/client/greyline/armory/"
 const TARGET := "res://assets/client/greyline/mobile/"
 const SETS := [
-	["BridgeShoes", "nave/Ribs", "nave/Subway", "nave/TidePost"],
+	["BridgeShoes", "nave/Ribs", "nave/Subway", "nave/TidePost", "nave/Hangers", "nave/Stock",
+		"BellGovernors", "BellBrake", "BellRegister"],
 	["PressureTrimUpper", "PressureTrimLower", "CoolingSaddles", "hall/Kiln",
-		"hall/Clerestory", "hall/Branches", "hall/Valves", "hall/Piers", "hall/Catwalk", "hall/Skirt"],
-	["MailCoach", "MailGear", "Satchel", "MailRails"],
-	["ArchiveRack", "RegisterBay", "VoiceStand", "Ledger"],
-	["SpanCar", "PierLantern", "ClinkerRise", "ClockRow", "StationOrrery", "TractionDrum", "CoachStep"],
+		"hall/Clerestory", "hall/Branches", "hall/Valves", "hall/Piers", "hall/Catwalk", "hall/Skirt",
+		"hall/Pump", "hall/Tracks", "hall/Derricks", "hall/Gallery"],
+	["MailCoach", "MailGear", "Satchel", "MailRails", "PostOffice", "yard/SortingOffice"],
+	["ArchiveRack", "RegisterBay", "VoiceStand", "Ledger", "ArchiveCage", "WellGuides",
+		"Landing", "ArchiveWheel", "Winders"],
+	["SpanCar", "PierLantern", "ClinkerRise", "ClockRow", "StationOrrery", "TractionDrum", "CoachStep",
+		"BrakeCase", "SpanBay"],
 ]
 
 
@@ -27,13 +31,21 @@ func _initialize() -> void:
 					paths.append(file)
 		else:
 			for name: String in SETS[chapter - 1]:
-				paths.append("res://game/greyline/" + name + ".res" if "/" in name else FIT + name + ".tres")
+				if "/" in name:
+					var ext := ".tres" if name.begins_with("yard/") else ".res"
+					paths.append("res://game/greyline/" + name + ext)
+				else:
+					paths.append(FIT + name + ".tres")
 		for file in paths:
 			var source := load(file) as ArrayMesh
 			if not source or source.get_surface_count() != 1:
 				push_error(file)
 				quit(1)
 				return
+			# Never replace authored index levels with a single, heavier mesh.
+			var surfaces: Array = source.get("_surfaces")
+			if surfaces[0].has("lods"):
+				continue
 			var proxy := _reduce(source, 0.18 if chapter == 0 else 0.95)
 			if proxy == null:
 				continue

@@ -142,15 +142,30 @@ func _layout() -> void:
 	position = Vector2(right - extent.x, insets.y + (8.0 if _touch else 18.0)).round()
 
 
+func _sync_floor() -> void:
+	if not is_instance_valid(_region):
+		_region = _orders.get_node_or_null(^"../Generated/Navigation")
+	if _region != null:
+		_floor.sync(_region)
+
+
+# The cutaway has its own world without the mission lights. Submit its
+# actual floor behind the cover without activating the map or any controls.
+func prepare_floor(actor: FpsPlayer, mobile: bool) -> void:
+	_sync_floor()
+	if not is_instance_valid(_region):
+		return
+	var extent := touch_size if mobile else desktop_size
+	var center := (extent * Vector2(0.5, 0.58)).round()
+	_floor.follow(actor, extent, center, forward_metres, 0.0, mobile)
+
+
 func _process(delta: float) -> void:
 	visible = _open()
 	if not visible:
 		return
 	_layout()
-	if not is_instance_valid(_region):
-		_region = _orders.get_node_or_null(^"../Generated/Navigation")
-	if _region != null:
-		_floor.sync(_region)
+	_sync_floor()
 	var dt := minf(delta / maxf(Engine.time_scale, 0.001), 0.08)
 	_clock += dt
 	if _finger >= 0 and not _spent:

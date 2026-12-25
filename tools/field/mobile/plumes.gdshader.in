@@ -1,0 +1,40 @@
+// Each quadrant holds sixteen frames. Keep the same densities, curling
+// noise and radial falloff as the live station and boiler effects.
+uniform sampler2D swirl : filter_linear_mipmap, repeat_enable;
+
+void fragment() {
+	vec2 grid = UV*8.;
+	vec2 p = (fract(grid)*128.-4.)/60.-1.;
+	float frame = mod(floor(grid.x),4.) + 4.*mod(floor(grid.y),4.);
+	float phase = frame/16.;
+	bool jet = UV.x > .5;
+	if (UV.y < .5) {
+		float a = phase*TAU;
+		vec2 at = vec2(.613,.314)+p*(jet ? vec2(.11,.28) : vec2(.21));
+		at += vec2(.036*sin(a),-phase);
+		float curl = texture(swirl,at).r;
+		float detail = texture(swirl,at.yx*2.+vec2(.04*cos(a),curl*.11)).r;
+		float n = .68*curl+.32*detail;
+		float rim = 1.-smoothstep(.04,1.,dot(p,p));
+		float taper = abs(p.x)*(1.42-.78*p.y);
+		if (jet) { rim *= 1.-smoothstep(.18,.98,taper+n*.11); }
+		float billow = smoothstep(.17,.92,n+rim*.19);
+		float shading = .57+.58*n+.11*p.y+(jet?.14:0.);
+		COLOR = vec4(.64*shading, n, rim, rim*(.24+.76*billow));
+	} else {
+		vec2 eddy = p*.387+vec2(.32+.18*phase,.53-phase*.43);
+		float cell = texture(swirl,eddy).r;
+		float grain = texture(swirl,eddy.yx*2.45+vec2(cell*.19,phase*.091)).r;
+		float cloud = .64*cell+.36*grain;
+		float taper = jet ? mix(3.6,.92,p.y*.5+.5) : 1.;
+		vec2 drift = p+(vec2(cell,grain)-.5)*.74;
+		float edge = dot(drift*vec2(taper,1.),drift)+(.51-cloud)*2.68;
+		float body = smoothstep(.02,.72,.66-edge);
+		float rim = 1.-smoothstep(0.,.235,abs(.42-edge));
+		float feather = 1.-smoothstep(.52,1.,dot(p,p));
+		float cover = feather*(body*.79+rim*.21)*smoothstep(.04,.61,cloud+.04);
+		float fold = smoothstep(.24,.76,cloud+.24*(cell-grain));
+		float shade = (.48+cloud+.12*p.y)*(.58+.45*fold);
+		COLOR = vec4(shade*.625,body*(1.-fold)+.38*rim,rim,cover);
+	}
+}

@@ -1,0 +1,144 @@
+// Ahead-of-use linking for the single-thread Web template only.
+// The slot names a live Godot shader, never a GL handle exposed to a page.
+#include <emscripten.h>
+
+String field_source_name;
+
+namespace {
+struct FieldProgram {
+	uint32_t slot = 0;
+	uint32_t variant = 0;
+	uint32_t mask = 0;
+	GLuint program = 0;
+	GLuint vert = 0;
+	GLuint frag = 0;
+	bool complete = false;
+};
+
+struct FieldSource {
+	ShaderGLES3 *owner = nullptr;
+	void *version = nullptr;
+	int (*prepare)(FieldSource &, FieldProgram &, bool) = nullptr;
+};
+
+HashMap<uint32_t, FieldSource> field_objects;
+HashMap<void *, uint32_t> field_slots;
+LocalVector<FieldProgram> field_jobs;
+uint32_t field_serial = 0;
+
+EM_JS(int, field_enable, (), {
+	const gl = GL.currentContext && GL.currentContext.GLctx;
+	if (!gl || !gl.getExtension("KHR_parallel_shader_compile")) return 0;
+	const paths = Object.create(null);
+	globalThis["G2Programs"] = {
+		"paths": paths,
+		"slot": function(key) { return paths[key] || 0; },
+		"request": function(id, mode, flags, issue) {
+			return Module["_g2_field_program"](id, mode, flags, issue);
+		}
+	};
+	return 1;
+});
+
+EM_JS(void, field_tag, (const char *label, unsigned int id), {
+	globalThis["G2Programs"]["paths"][UTF8ToString(label)] = id;
+});
+
+// COMPLETION_STATUS_KHR is the only probe issued while a link is pending.
+EM_JS(int, field_check, (int id), {
+	const gl = GL.currentContext && GL.currentContext.GLctx;
+	const program = GL.programs[id];
+	if (!gl || !program || gl.isContextLost()) return -1;
+	if (!gl.getProgramParameter(program, 0x91B1)) return 0;
+	return gl.getProgramParameter(program, gl.LINK_STATUS) ? 1 : -1;
+});
+
+static void field_discard(const FieldProgram &p_item) {
+	if (p_item.vert) {
+		glDeleteShader(p_item.vert);
+	}
+	if (p_item.frag) {
+		glDeleteShader(p_item.frag);
+	}
+	glDeleteProgram(p_item.program);
+}
+
+static void field_remove(void *p_version) {
+	uint32_t *slot = field_slots.getptr(p_version);
+	if (!slot) {
+		return;
+	}
+	for (int i = int(field_jobs.size()) - 1; i >= 0; --i) {
+		if (field_jobs[i].slot == *slot) {
+			field_discard(field_jobs[i]);
+			field_jobs.remove_at_unordered(i);
+		}
+	}
+	field_objects.erase(*slot);
+	field_slots.erase(p_version);
+}
+
+static int field_match(uint32_t p_slot, uint32_t p_variant, uint64_t p_mask) {
+	for (uint32_t i = 0; i < field_jobs.size(); i++) {
+		const FieldProgram &entry = field_jobs[i];
+		if (entry.slot == p_slot && entry.variant == p_variant && entry.mask == p_mask) {
+			return i;
+		}
+	}
+	return -1;
+}
+
+static bool field_take(void *p_version, uint32_t p_variant, uint64_t p_mask, FieldProgram &r_entry) {
+	const uint32_t *slot = field_slots.getptr(p_version);
+	const int index = slot ? field_match(*slot, p_variant, p_mask) : -1;
+	if (index < 0) {
+		return false;
+	}
+	r_entry = field_jobs[index];
+	field_jobs.remove_at_unordered(index);
+	if (!r_entry.complete) {
+		// Actual use, outside the speculative queue. Match the stock draw contract.
+		GLint ok = GL_FALSE;
+		glGetProgramiv(r_entry.program, GL_LINK_STATUS, &ok);
+		if (!ok) {
+			field_discard(r_entry);
+			return false;
+		}
+	}
+	return true;
+}
+} // namespace
+
+// Return -1 for unavailable, 0 for idle, 1 for pending and 2 for linked.
+extern "C" EMSCRIPTEN_KEEPALIVE int g2_field_program(uint32_t p_slot, uint32_t p_mode, uint32_t p_mask, int p_issue) {
+	FieldSource *source = field_objects.getptr(p_slot);
+	if (!source) {
+		return -1;
+	}
+	const int index = field_match(p_slot, p_mode, p_mask);
+	if (index >= 0) {
+		FieldProgram &job = field_jobs[index];
+		if (!job.complete) {
+			const int state = field_check(job.program);
+			if (state < 0) {
+				field_discard(job);
+				field_jobs.remove_at_unordered(index);
+				return -1;
+			}
+			job.complete = state > 0;
+		}
+		return job.complete ? 2 : 1;
+	}
+	if (p_issue && field_jobs.size() >= 384) {
+		return -1;
+	}
+	FieldProgram job;
+	job.slot = p_slot;
+	job.variant = p_mode;
+	job.mask = p_mask;
+	const int state = source->prepare(*source, job, p_issue != 0);
+	if (state == 1) {
+		field_jobs.push_back(job);
+	}
+	return state;
+}

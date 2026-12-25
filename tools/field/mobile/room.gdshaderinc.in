@@ -1,0 +1,24 @@
+// Two 8 x 2 grids of light probes. RGB stores the original room return at
+// three times exposure. Alpha carries aperture visibility before the switch.
+uniform sampler2D room_slices : filter_linear, repeat_disable;
+uniform int alloy_region = 0;
+uniform bool relay_window = true;
+uniform int alloy_preview = 0;
+const vec3 RELAY_TO_WINDOW = vec3(-1.,.49,.52);
+const vec3 RELAY_SKY = vec3(.78,.89,1.);
+
+vec4 sample_room_slice(vec2 uv, float layer) {
+	vec2 cell = vec2(mod(layer,8.),floor(layer*.125));
+	return textureLod(room_slices,(cell+uv)*vec2(.125,.25),0.);
+}
+
+vec4 alloy_sample(vec3 p) {
+	if (alloy_region == 0) { return vec4(0.); }
+	vec2 plane = clamp((p.xz+vec2(8.,4.))/64.,vec2(.5/256.),vec2(255.5/256.));
+	float h = clamp(p.y*1.6,0.,15.);
+	float offset = float(alloy_region-1)*16.;
+	vec4 a = sample_room_slice(plane,offset+floor(h));
+	vec4 b = sample_room_slice(plane,offset+min(floor(h)+1.,15.));
+	vec4 light = mix(a,b,fract(h));
+	return vec4(light.rgb/3.,relay_window ? light.w : 0.);
+}

@@ -1,5 +1,5 @@
 extends RefCounted
-## Android single-player entry. The debug switch allows desktop probes to
+## Native and browser phone entry. The debug switch allows desktop probes to
 ## exercise the same content path without changing OS feature tags.
 
 # Reserve the rest of a 30 Hz frame for drawing and input while covered.
@@ -8,7 +8,13 @@ const DEPTH := 3
 
 
 static func enabled() -> bool:
-	return OS.has_feature("android") or (OS.is_debug_build() and "android_loading_test" in OS.get_cmdline_user_args())
+	return OS.has_feature("android") or OS.has_feature("ios") or OS.has_feature("web_android") \
+			or OS.has_feature("web_ios") or (OS.has_feature("web") and "--field-touch" in OS.get_cmdline_user_args()) \
+			or (OS.is_debug_build() and "android_loading_test" in OS.get_cmdline_user_args())
+
+
+static func serial() -> bool:
+	return OS.has_feature("web") or (OS.is_debug_build() and "serial_loading_test" in OS.get_cmdline_user_args())
 
 
 ## Do not call threaded_get while the worker is still loading. A caller owns
@@ -18,6 +24,9 @@ static func read(tree: SceneTree, path: String, progress: Callable = Callable())
 		return load(path)
 	if enabled() and path.ends_with(".tscn"):
 		return await _stage(tree, path, progress)
+	if serial():
+		await tree.process_frame
+		return load(path)
 	if ResourceLoader.load_threaded_request(path, "", false) != OK:
 		return load(path)
 	var fraction: Array = []
@@ -45,7 +54,7 @@ static func _collect(path: String, depth: int, seen: Dictionary, steps: Array[St
 			var child := dep.get_slice("::", dep.get_slice_count("::") - 1)
 			if child.begins_with("uid://"):
 				child = ResourceUID.uid_to_path(child)
-			if child.begins_with("res://") and child.get_extension() in ["tscn", "tres", "gd"]:
+			if child.begins_with("res://") and child.get_extension() in ["tscn", "tres", "res", "gd"]:
 				_collect(child, depth + 1, seen, steps, leaves)
 	steps.append(path)
 
@@ -64,7 +73,12 @@ static func _stage(tree: SceneTree, path: String, progress: Callable) -> Resourc
 	var leaves: Array[String] = []
 	_collect(path, 0, {}, steps, leaves)
 	var total := steps.size() + leaves.size()
-	if not leaves.is_empty():
+	if serial():
+		# The LAN template has no worker pool. Yield between reads, including
+		# the texture/mesh leaves that native clients process in parallel.
+		steps = leaves + steps
+		leaves.clear()
+	elif not leaves.is_empty():
 		held.resize(leaves.size())
 		var workers := clampi(OS.get_processor_count() - 2, 1, 3)
 		var group := WorkerThreadPool.add_group_task(_load_leaf.bind(leaves, held), leaves.size(), workers)
@@ -74,9 +88,10 @@ static func _stage(tree: SceneTree, path: String, progress: Callable) -> Resourc
 			await tree.process_frame
 		WorkerThreadPool.wait_for_group_task_completion(group)
 		since = Time.get_ticks_usec()
+	var budget := 8000 if serial() else STEP_USEC
 	for i in steps.size():
 		var item := steps[i]
-		if Time.get_ticks_usec() - since >= STEP_USEC:
+		if Time.get_ticks_usec() - since >= budget:
 			if progress.is_valid():
 				progress.call(float(i + leaves.size()) / total)
 			await tree.process_frame

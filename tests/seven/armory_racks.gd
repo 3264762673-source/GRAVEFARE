@@ -49,6 +49,10 @@ func _record(tag: String) -> void:
 		u.check(tris < 4200 and show.mesh.get_surface_count() == 1, "single light mesh " + label)
 		var angle: float = anchor.rotation.y
 		await u.frames(4)
+		# u.frames counts physics ticks. A slow draw can group all four
+		# before WeaponPickup._process gets its first idle update.
+		await process_frame
+		await process_frame
 		u.check(absf(angle_difference(anchor.rotation.y, angle)) > .01, "live rotation " + label)
 		u.check(pad.monitoring and not pad.get_node("Shape").disabled, "live trigger " + label)
 		if interactive:

@@ -173,6 +173,9 @@ func _ready() -> void:
 	touch.set(&"player", player)
 	_classic_loadout = player.weapons.loadout.duplicate()
 	_classic_start_slot = player.weapons.start_slot
+	if OS.has_feature("web"):
+		_web_programs = preload("res://game/greyline/quality/web_programs.gd").new()
+		add_child(_web_programs)
 	_classic_reserve = player.weapons.start_reserve.duplicate()
 	_classic_melee_tokens = int(tokens.capacity.get(&"melee", 2))
 	CombatEvents.weapon_fired.connect(_on_weapon_fired)
@@ -251,11 +254,13 @@ var boot_steps: Array[Dictionary] = []
 var _boot_veil: Node
 var _booting: bool = false
 const MobileEntry = preload("res://game/greyline/quality/mobile_entry.gd")
+const SurfaceWarm := preload("res://game/greyline/quality/SurfaceWarm.tscn")
 var _mobile_entry := MobileEntry.enabled()
 var _field_hands: PackedScene
 var _prefetching := false
 var _mobile_shapes: Array[MeshLibrary] = []
 var _field_cover: CanvasLayer
+var _web_programs: Node
 var _read_share := 0.0
 var _prefetched: PackedScene
 var _mobile_audio := _mobile_entry or (OS.is_debug_build() and "android_audio_test" in OS.get_cmdline_user_args())
@@ -466,6 +471,11 @@ func _boot_finish(backdrop: Node3D, hall_parts: Array[Node3D]) -> void:
 	if is_instance_valid(_boot_veil):
 		_boot_veil.call(&"hide_veil")
 	_boot_veil = null
+	if _web_programs != null and menus.v2_menu_visible():
+		_web_programs.menu()
+	# A quick chapter selection can interrupt warm-up. Never replace its score.
+	if $CampaignScore.web_audio and menus.call(&"v2_menu_visible"):
+		$CampaignScore.show_menu()
 
 
 ## Hall parts the staged boot reveals one by one: visible 3D children of the level, expanded two
@@ -560,7 +570,10 @@ func open_main_menu() -> void:
 		menus.call(&"set_training_recommended", not settings.training_done)
 	_refresh_campaign_menu()
 	menus.call(&"open_main_menu")
-	$CampaignScore.show_menu()
+	if _web_programs != null and not _booting:
+		_web_programs.menu()
+	if not (_booting and $CampaignScore.web_audio):
+		$CampaignScore.show_menu()
 	# Compile the intro's first-use effects offscreen while the menu covers the screen.
 	var intro := level.get_node_or_null("IntroShot") if level != null else null
 	# During the staged boot the boot runs it itself, after the hall parts are drawn.
@@ -695,6 +708,8 @@ func _prefetch_hands() -> void:
 
 
 func _prefetch_field(chapter: int) -> void:
+	if _web_programs != null and chapter in [1, 2, 3, 4, 5] and not _access_busy():
+		_web_programs.menu(chapter)
 	if _prefetching or _access_busy() or chapter not in [1, 2]:
 		return
 	if chapter == 2 and settings.furnace_first != &"":
@@ -721,6 +736,11 @@ func _close_field_cover() -> void:
 	if not is_inside_tree():
 		return
 	if is_instance_valid(_field_cover):
+		if _web_programs != null:
+			var film: Node = level.get_node_or_null("Orders") if field_chapter() == 1 and is_instance_valid(level) else null
+			_web_programs.reveal(film)
+		_field_cover.set_progress(1.0)
+		_field_cover.report_entry(field_chapter())
 		_field_cover.queue_free()
 		_field_cover = null
 	menus.field_loading = false
@@ -744,7 +764,7 @@ func _read_field_media(chapter: int) -> void:
 
 
 func _read_scene(path: String, chapter: int = 0) -> PackedScene:
-	var covered := chapter >= 3 or (_mobile_entry and chapter > 0)
+	var covered := chapter >= 3 or (chapter > 0 and (_mobile_entry or OS.has_feature("web")))
 	if covered and boot_veil_scene != null and DisplayServer.get_name() != "headless":
 		menus.field_loading = true
 		_field_cover = boot_veil_scene.instantiate()
@@ -752,8 +772,18 @@ func _read_scene(path: String, chapter: int = 0) -> PackedScene:
 		add_child(_field_cover)
 		_field_cover.get_node("Veil").mouse_filter = Control.MOUSE_FILTER_STOP
 		_field_progress(0.0)
+		if _web_programs != null:
+			_web_programs.cover(chapter, _field_cover)
+		# Present the cover before the first single-thread Web read.
+		if OS.has_feature("web"):
+			await RenderingServer.frame_post_draw
+			if not is_inside_tree():
+				return null
 	if not _mobile_audio:
-		return load(path) as PackedScene
+		var direct := load(path) as PackedScene
+		while _web_programs != null and _web_programs.covering():
+			await RenderingServer.frame_post_draw
+		return direct
 	_loading_audio_scene = true
 	if chapter > 0:
 		_read_field_media(chapter)
@@ -765,6 +795,8 @@ func _read_scene(path: String, chapter: int = 0) -> PackedScene:
 		scene = await MobileEntry.read(get_tree(), path, _field_progress) as PackedScene
 	while _media_loading:
 		await get_tree().process_frame
+	while _web_programs != null and _web_programs.covering():
+		await RenderingServer.frame_post_draw
 	_field_progress(1.0)
 	_read_share = 0.0
 	_loading_audio_scene = false
@@ -820,7 +852,11 @@ func start_induction(chapter: int = 1) -> void:
 			settings.mark_furnace(&"")
 		else:
 			return
-	var scene := await _read_scene(maps[chapter - 1], chapter)
+	await _enter_induction(maps[chapter - 1], chapter, bookmark)
+
+
+func _enter_induction(path: String, chapter: int, bookmark: StringName) -> void:
+	var scene := await _read_scene(path, chapter)
 	if not is_inside_tree():
 		return
 	if scene == null:
@@ -840,8 +876,9 @@ func start_induction(chapter: int = 1) -> void:
 	_mount_level(scene, false, bookmark)
 	if is_instance_valid(_field_cover):
 		var channel: Node = level.get_node("Orders")
+		if _mobile_entry or OS.has_feature("web"):
+			_prime_field_surfaces(level, channel)
 		if chapter == 1 and channel.preparing:
-			# Reuse the covered draws. No timer or additional readiness gate.
 			_field_cover.set_progress(0.74)
 			channel.preparation_progress.connect(_field_cover.set_progress)
 			channel.opening_ready.connect(_close_field_cover, CONNECT_ONE_SHOT)
@@ -849,7 +886,100 @@ func start_induction(chapter: int = 1) -> void:
 		elif chapter >= 3 or (chapter == 2 and bookmark == &""):
 			await _finish_field_draws()
 		else:
-			_close_field_cover()
+			# The foundry bookmark owns its ticket and input hold.
+			var saved := level
+			while is_instance_valid(saved) and level == saved and channel.waiting_for_surfaces:
+				await RenderingServer.frame_post_draw
+			if is_instance_valid(saved) and level == saved:
+				_close_field_cover()
+
+
+# These use vertex layouts and surface flags that the shared enamel quad
+# does not exercise. Only borrow meshes while covered. No equip, weapon
+# script, gameplay events, audio or damage during the preview.
+func prime_field_optic(lens: Camera3D) -> void:
+	_prime_hand_meshes(lens, induction_sniper, false)
+
+
+func prime_field_melee(lens: Camera3D) -> void:
+	_prime_hand_meshes(lens, player.weapons.quick_melee_weapon(), true)
+
+
+func _prime_hand_meshes(lens: Camera3D, weapon: WeaponData, melee: bool) -> void:
+	if not is_instance_valid(_field_cover) or not _field_cover.visible or not lens.current:
+		return
+	if weapon == null or weapon.model_scene == null:
+		return
+	var sample := weapon.model_scene.instantiate()
+	var proof := Node3D.new()
+	proof.name = &"BladeProof" if melee else &"OpticProof"
+	for original: MeshInstance3D in sample.find_children("*", "MeshInstance3D", true, false):
+		if original.mesh == null:
+			continue
+		var geometry := MeshInstance3D.new()
+		geometry.mesh = original.mesh
+		geometry.material_override = original.material_override
+		geometry.position = Vector3(0.0, 0.0, -0.72) - original.get_aabb().get_center()
+		geometry.layers = original.layers
+		geometry.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for surface in original.get_surface_override_material_count():
+			geometry.set_surface_override_material(surface, original.get_surface_override_material(surface))
+		proof.add_child(geometry)
+	sample.free()
+	if melee:
+		# Reuse the exact depth-scaled material copies used during a live swing.
+		player.view_model._apply_view_materials(proof)
+	lens.add_child(proof)
+	await RenderingServer.frame_post_draw
+	if is_instance_valid(proof):
+		proof.free()
+
+
+# The cover and first-use effects belong to one chapter, including on restart.
+func _prime_field_surfaces(target: Node, channel: Node) -> void:
+	var pass_view: SubViewport = SurfaceWarm.instantiate()
+	# Warm weapon geometry with the sample count used by the player camera.
+	pass_view.msaa_3d = get_viewport().msaa_3d
+	channel.waiting_for_surfaces = true
+	_field_cover.set_surface_progress(0.0)
+	target.add_child(pass_view)
+	await get_tree().process_frame
+	if not is_instance_valid(target) or level != target:
+		return
+	var map_view := channel.get_node_or_null(^"HudLayer/Minimap")
+	if map_view != null:
+		map_view.prepare_floor(player, hud.is_touch_mode())
+	# The live stager, enemy rehearsal and actual film cameras already
+	# draw the level. Only off-camera first-use effects need proxies.
+	if not channel.preparing:
+		prime_field_optic(player.camera)
+		await RenderingServer.frame_post_draw
+		if not is_instance_valid(target) or level != target:
+			return
+		prime_field_melee(player.camera)
+	pass_view.compact = true
+	pass_view.collect(player)
+	pass_view.collect($EffectsDirector)
+	var fitter := player.view_model.find_child("Engraver", true, false)
+	if fitter != null:
+		await fitter.prepare_models(pass_view)
+		if not is_instance_valid(target) or level != target:
+			return
+	pass_view.collect_cached()
+	await pass_view.run(_field_cover)
+	if not is_instance_valid(target) or level != target:
+		return
+	print("FIELD_WARM chapter=%d materials=%d draws=%d canvas=%d sky=%d resident=%d unsupported=%d" % [
+		field_chapter(), pass_view.variants, pass_view.draws, pass_view.canvas_draws,
+		pass_view.sky_draws, pass_view.cached, pass_view.pending])
+	pass_view.queue_free()
+	var stager := target.get_node("LoadStager")
+	var actors := target.get_node("RuntimeMonsterPrewarm" if field_chapter() == 5 else "MonsterPrewarm")
+	while _v2_warm_running or not stager.is_done() or actors.is_processing():
+		await RenderingServer.frame_post_draw
+		if not is_instance_valid(target) or level != target:
+			return
+	channel.waiting_for_surfaces = false
 
 
 # Both stage nodes run while paused. Wait for the actual submitted draw,
@@ -879,9 +1009,11 @@ func _finish_field_draws() -> void:
 			return
 		if not is_instance_valid(cover) or cover != _field_cover:
 			return
-		if stager.is_done() and not warm.is_processing():
+		if stager.is_done() and not warm.is_processing() and not target.get_node("Orders").waiting_for_surfaces:
 			break
 		cover.set_progress(0.74 + 0.25 * stager.reveal_share())
+	if $CampaignScore.web_audio:
+		$CampaignScore.enter(chapter)
 	_close_field_cover()
 	_field_staging(false)
 
@@ -964,8 +1096,14 @@ func _on_tutorial_requested(protagonist: StringName) -> void:
 func restart_level() -> void:
 	if _access_busy():
 		return
-	if field_chapter() >= 3:
-		await start_induction(field_chapter())
+	var current := field_chapter()
+	if current >= 3:
+		await start_induction(current)
+		return
+	if current > 0 and (_mobile_entry or OS.has_feature("web")):
+		_ledger.erase(level.chapter)
+		_field_staging(true)
+		await _enter_induction(level_path, current, &"")
 		return
 	_death_timer = -1.0
 	_paused_by_menu = false
@@ -1113,7 +1251,11 @@ func _mount_level(scene: PackedScene, allow_tutorial: bool, first_wheel: StringN
 		var first := level.get_node_or_null("FieldScore/CombatSong")
 		if first != null:
 			first.set("mobile_band", _mobile_band)
-	$CampaignScore.enter(field_chapter())
+	# On single-thread Web keep the browser-owned menu sample through
+	# covered draws. Start the synchronized chapter streams at handoff.
+	var defer_score: bool = $CampaignScore.web_audio and is_instance_valid(_field_cover) and field_chapter() >= 2 and first_wheel == &""
+	if not defer_score:
+		$CampaignScore.enter(field_chapter())
 	if field_chapter() == 5:
 		level.get_node("Mission").connect(&"roll_call_started", $CampaignScore.roll_call)
 	CombatEvents.level_started.emit(level.level_id, level.chapter)

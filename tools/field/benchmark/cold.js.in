@@ -1,0 +1,63 @@
+// Injected only by the loopback test server. This changes compiler inputs,
+// so its timings are a cold proxy, not measurements of a cleared OS cache.
+// Use one operand per launch and preserve within-session program reuse.
+(() => {
+    const gl = WebGL2RenderingContext.prototype;
+    const {createShader, shaderSource, linkProgram} = gl;
+    const stages = new WeakMap();
+    const salt = COLD_OPERAND;
+    const log = console.log;
+    const counts = {links: 0, vertex: 0, fragment: 0, empty: 0, skipped: 0};
+    console.info("BENCH_CACHE " + JSON.stringify({salt}));
+    console.log = function (...args) {
+        if (typeof args[0] === 'string' && /^(BENCH_(MENU|ENTRY|PLAY|SWING|RESULT)|FIELD_LOAD|WARM_RESULT)/.test(args[0])) {
+            console.info("BENCH_PROGRAMS " + JSON.stringify({...counts, at: args[0].split(" ")[0]}));
+        }
+        return log.apply(console, args);
+    };
+    gl.linkProgram = function (program) {
+        counts.links++;
+        return linkProgram.call(this, program);
+    };
+    if (salt === null) return;
+    gl.createShader = function (type) {
+        const shader = createShader.call(this, type);
+        if (shader) stages.set(shader, type);
+        return shader;
+    };
+    gl.shaderSource = function (shader, code) {
+        const entry = /\bvoid\s+main\s*\(\s*(?:void)?\s*\)/;
+        const output = /layout\s*\(\s*location\s*=\s*0\s*\)\s*out\s+(?:(?:high|medium|low)p\s+)?vec4\s+(\w+)\s*;/g;
+        let target;
+        if (!entry.test(code)) {
+            counts.skipped++;
+            return shaderSource.call(this, shader, code);
+        }
+        if (stages.get(shader) === gl.VERTEX_SHADER) {
+            counts.vertex++;
+            target = 'gl_Position';
+        } else if (!code.includes('#version 300 es') && code.includes('gl_FragColor')) {
+            counts.fragment++;
+            target = 'gl_FragColor';
+        } else if (code.match(output)) {
+            counts.fragment++;
+            code = code.replace(output, '$&\n#define G2_BENCH_OUTPUT $1\n');
+            target = 'G2_BENCH_OUTPUT';
+        } else if (/void\s+main\s*\(\s*\)\s*\{\s*\}/.test(code)) {
+            // Empty transform feedback fragments have no output. The
+            // corresponding vertex program already has a fresh operand.
+            counts.empty++;
+            return shaderSource.call(this, shader, code);
+        } else {
+            counts.skipped++;
+            return shaderSource.call(this, shader, code);
+        }
+        // WebGL initializes a new uniform to zero. A comment or changed
+        // variable name alone can disappear when ANGLE translates the GLSL.
+        code = code.replace(entry, 'void g2_bench_main()');
+        let delta = target + '.x += g2_bench_zero * ' + salt.toFixed(9) + ';';
+        if (target === 'G2_BENCH_OUTPUT') delta = '#ifdef G2_BENCH_OUTPUT\n' + delta + '\n#endif';
+        code += '\nuniform highp float g2_bench_zero;\nvoid main() {\ng2_bench_main();\n' + delta + '\n}\n';
+        return shaderSource.call(this, shader, code);
+    };
+})();

@@ -42,6 +42,17 @@ const ACTIONS: Array[StringName] = [
 const GALLERY_DEPTHS: Array[float] = [1.4, 4.7, 8.0, 14.0, 23.0]
 const HALL_DEPTHS: Array[float] = [1.8, 5.0, 12.0, 17.0, 36.0]
 const TITLE_STEPS: int = 16
+# Sample the real film layers, contact drops, helmet, chest and exit lens.
+# These seeks never advance the story, radio, playback or impact cursors.
+const FILM_DRAWS: Array[float] = [
+	0.61, 1.93, 3.17, 4.1,
+	# The first spent flash starts 46 ms after the muzzle flash.
+	5.56, 5.585, 6.51, 7.73, 11.95,
+	14.3, 25.38, 28.72, 51.6, 53.72, 53.76, 54.76,
+	# The quay behind the player only enters the return pan.
+	57.58, 57.66, 57.76, 58.12, 59.18, 59.8,
+]
+var waiting_for_surfaces := false
 const DODGE_HINT_SECONDS := 6.0
 @export_range(0.0, 0.5) var skip_guard: float = 0.18
 @export var prepare_opening: bool = true
@@ -581,9 +592,13 @@ func _restore_priming() -> void:
 
 
 func _prepare_opening() -> void:
+	var extra := FILM_DRAWS.size() if _game._mobile_entry or OS.has_feature("web") else 0
+	var last := TITLE_STEPS + extra
+	if _lead_frame == last - 1 and waiting_for_surfaces:
+		return
 	_lead_frame += 1
 	_restore_priming()
-	preparation_progress.emit(0.74 + 0.26 * float(_lead_frame) / TITLE_STEPS)
+	preparation_progress.emit(0.74 + 0.26 * float(_lead_frame) / last)
 	$HudLayer/Film/Shutter.color.a = 1.0
 	_radio.align_caption()
 	if prepare_damage_edge and _lead_frame == 4:
@@ -612,16 +627,24 @@ func _prepare_opening() -> void:
 		_camera.global_transform = _player.camera.global_transform
 		_camera.fov = _player.camera.fov
 		_camera.far = HALL_DEPTHS[_lead_frame - 7] if _lead_frame < 12 else _player.camera.far
+		if extra > 0 and _lead_frame == 9:
+			_game.prime_field_optic(_camera)
+		if extra > 0 and _lead_frame == 10:
+			_game.prime_field_melee(_camera)
 		# Show the gallery corner and impeller at their real light distances.
 		# The next draw copies the unmodified player pose again before reveal.
 		if _lead_frame == 11 and first_turn_degrees != 0.0:
 			_camera.rotate_object_local(Vector3.UP, deg_to_rad(first_turn_degrees))
 		if _lead_frame == 12 and not entrance_lamps.is_empty():
 			_prime_entrance_lamps()
-	elif _lead_frame < TITLE_STEPS:
+	elif _lead_frame < last:
 		_restore_lens()
 		$Camera/SurfaceProof/Heavy.visible = _lead_frame == 13
-		_front_frame(0.0, false)
+		var pose := _lead_frame - (TITLE_STEPS - 1)
+		if pose == extra and extra > 0:
+			_drama.reset()
+		_front_frame(FILM_DRAWS[pose] if pose >= 0 and pose < extra else 0.0, false)
+		$HudLayer/Film/Shutter.color.a = 1.0
 		if _game._mobile_entry and _lead_frame < TITLE_STEPS - 1:
 			for part in _battle.get_children():
 				if not part is Node3D or part is Light3D or not part.visible:

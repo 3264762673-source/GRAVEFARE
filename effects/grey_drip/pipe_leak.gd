@@ -36,6 +36,10 @@ func _ready() -> void:
 func _quality(tier: StringName, _budget: float) -> void:
 	_preset = tier
 	if not _bound:
+		# On Web, resolve the static landing while the loading cover is up.
+		# Only the one-off query can run during pause. Never advance water.
+		if OS.has_feature("web"):
+			process_mode = Node.PROCESS_MODE_ALWAYS if tier != &"low" else Node.PROCESS_MODE_PAUSABLE
 		set_physics_process(tier != &"low")
 		return
 	visible = tier != &"low"
@@ -47,6 +51,15 @@ func _quality(tier: StringName, _budget: float) -> void:
 
 func _physics_process(_delta: float) -> void:
 	set_physics_process(false)
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	_resolve_landing()
+	# A freshly entered world may not have registered its static floor yet.
+	# Retain the original first live tick as a fallback in that case.
+	if not _bound and get_tree().paused:
+		set_physics_process(true)
+
+
+func _resolve_landing() -> void:
 	var face := get_node_or_null(outlet) as MeshInstance3D
 	if face == null or not face.is_inside_tree():
 		return

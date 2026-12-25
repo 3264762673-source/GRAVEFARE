@@ -53,7 +53,7 @@ var _defaults_taken: bool = false
 var _default_msaa: int = 0
 var _default_scale: float = 1.0
 var _default_lod: float = 1.0
-var _android := MobileEntry.enabled()
+var _phone_entry := MobileEntry.enabled()
 var _warmup_left: float = 0.0
 var _window_left: float = 0.0
 var _window_frames: int = 0
@@ -113,9 +113,9 @@ func _set_tier(next: StringName) -> void:
 		_default_scale = viewport.scaling_3d_scale
 		_default_lod = viewport.mesh_lod_threshold
 	tier = next
-	if _android:
+	if _phone_entry:
 		# Only meshes with authored index levels change. Keep UI and camera range intact.
-		viewport.mesh_lod_threshold = maxf(_default_lod, _tier_value(1.0, 2.0, 3.0))
+		viewport.mesh_lod_threshold = maxf(_default_lod, _tier_value(1.0, 3.5, 5.0))
 	match tier:
 		&"high":
 			viewport.msaa_3d = _default_msaa
@@ -288,7 +288,7 @@ func _process(_delta: float) -> void:
 		return
 	_window_frames += 1
 	# A healthy Android frame at the 30 Hz cap takes 33.3 ms.
-	if frame_ms > (maxf(40.0, budget_ms) if _android else budget_ms):
+	if frame_ms > (maxf(40.0, budget_ms) if _phone_entry else budget_ms):
 		_window_over += 1
 	_window_left -= seconds
 	if _window_left > 0.0:

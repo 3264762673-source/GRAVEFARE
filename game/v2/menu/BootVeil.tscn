@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=22 format=3]
 
 [ext_resource type="Font" path="res://assets/fonts/generated/ui_font.tres" id="font_intl"]
 [ext_resource type="Script" path="res://game/v2/menu/boot_veil.gd" id="1_script"]
@@ -90,6 +90,30 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
+[sub_resource type="Gradient" id="ShaderGradient"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.68, 0.36, 0.16, 1, 0.99, 0.70, 0.36, 1, 1, 0.91, 0.63, 1)
+
+[sub_resource type="GradientTexture2D" id="ShaderStrip"]
+gradient = SubResource("ShaderGradient")
+width = 360
+height = 8
+
+[sub_resource type="Gradient" id="ShaderTrackGradient"]
+colors = PackedColorArray(0.14, 0.11, 0.085, 1, 0.19, 0.15, 0.12, 1)
+
+[sub_resource type="GradientTexture2D" id="ShaderTrack"]
+gradient = SubResource("ShaderTrackGradient")
+width = 360
+height = 8
+
+[sub_resource type="LabelSettings" id="ShaderCaption"]
+font = SubResource("SmallFont")
+font_size = 19
+font_color = Color(1, 0.88, 0.67, 1)
+shadow_color = Color(0, 0, 0, 0.9)
+shadow_offset = Vector2(1, 1)
+
 [node name="BootVeil" type="CanvasLayer"]
 process_mode = 3
 layer = 60
@@ -177,6 +201,7 @@ mouse_filter = 2
 theme_override_styles/background = SubResource("BarBack")
 theme_override_styles/fill = SubResource("BarFill")
 max_value = 1.0
+step = 0.001
 show_percentage = false
 
 [node name="Status" type="Label" parent="Veil/Center"]
@@ -186,3 +211,50 @@ layout_mode = 2
 text = "Contacting Greyport Station…"
 label_settings = SubResource("StatusSettings")
 horizontal_alignment = 1
+
+[node name="ShaderBlock" type="VBoxContainer" parent="Veil/Center"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="ShaderBar" type="TextureProgressBar" parent="Veil/Center/ShaderBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+step = 1.0
+texture_under = SubResource("ShaderTrack")
+texture_progress = SubResource("ShaderStrip")
+
+[node name="Legend" type="HBoxContainer" parent="Veil/Center/ShaderBlock"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="ShaderLabel" type="Label" parent="Veil/Center/ShaderBlock/Legend"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+label_settings = SubResource("ShaderCaption")
+
+[node name="ShaderCount" type="Label" parent="Veil/Center/ShaderBlock/Legend"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(98, 0)
+layout_mode = 2
+mouse_filter = 2
+label_settings = SubResource("StatusSettings")
+horizontal_alignment = 2
+text_direction = 1
+
+[node name="ShaderPercent" type="Label" parent="Veil/Center/ShaderBlock/Legend"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(64, 0)
+layout_mode = 2
+mouse_filter = 2
+label_settings = SubResource("StatusSettings")
+horizontal_alignment = 2
+text_direction = 1

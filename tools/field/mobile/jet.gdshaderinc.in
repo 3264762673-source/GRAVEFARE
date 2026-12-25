@@ -1,0 +1,15 @@
+// Top half loops between adjacent steam exposures. Bottom half follows
+// the one-shot pressure plume. Never blend the last burst back to ignition.
+uniform sampler2D jet_cards : filter_linear_mipmap, repeat_disable;
+
+vec4 jet_page(vec2 point, vec2 quadrant, float frame) {
+	vec2 cell = vec2(mod(frame,4.),floor(frame*.25));
+	vec2 uv = (clamp(point,vec2(-1.),vec2(1.))*60.+64.)/128.;
+	return textureLod(jet_cards,quadrant+(cell+uv)*.125,0.);
+}
+
+vec4 jet_pair(vec2 point, vec2 quadrant, float frame, bool looped) {
+	float first = floor(frame);
+	float next = looped ? mod(first+1.,16.) : min(first+1.,15.);
+	return mix(jet_page(point,quadrant,first),jet_page(point,quadrant,next),fract(frame));
+}

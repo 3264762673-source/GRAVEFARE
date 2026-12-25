@@ -58,14 +58,14 @@ func start_mission(new_player: FpsPlayer) -> void:
 	orders.rotation_pause.connect(staging.emit)
 	GameText.language_changed.connect(_localize_valves)
 	_localize_valves()
+	if DisplayServer.get_name() != "headless":
+		_prewarm_started = true
+		$"../MonsterPrewarm".begin()
 	if return_wheel in [&"low", &"high"]:
 		_return_to_wheels()
 		return
 	_begin(Step.ARRIVAL)
 	staging.emit(false)
-	if DisplayServer.get_name() != "headless":
-		_prewarm_started = true
-		$"../MonsterPrewarm".begin()
 
 
 ## Restore a position, never a ticket. A new game process has no previous
@@ -183,6 +183,12 @@ func resume_gate() -> void:
 	if _checking or not gate_held or not is_inside_tree():
 		return
 	_checking = true
+	# A cold restore schedules this check during mount. Keep the ticket
+	# and any admission result out of the covered shader pass.
+	while orders.waiting_for_surfaces:
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return
 	_at_station = false
 	var game: Node = player.get_parent()
 	game.get_node("AudioDirector").stop_combat_cues()

@@ -15970,16 +15970,16 @@
         "ja": "端末を横向きにしてプレイしてください",
         "ko": "화면을 가로로 돌리세요",
         "id": "Putar ponsel ke posisi mendatar",
-        "de": "Rotate zum Landschaft zu spielen",
-        "fr": "Router vers le paysage pour jouer",
-        "es": "Rotación al paisaje para jugar",
-        "pt": "Rotando para o cenário para jogar",
-        "it": "Rotazione al paesaggio per giocare",
-        "pl": "Zwiedzanie krajobrazu do gry",
-        "ro": "Rotați pe scenă pentru a juca",
-        "tr": "Oyun oynamak için manzara için dön",
-        "th": "รูตเตอร์ไปยังภูมิทัศน์ที่จะเล่น",
-        "nl": "Routen naar het landschap om te spelen"
+        "de": "Drehe dein Gerät ins Querformat.",
+        "fr": "Tournez votre appareil à l’horizontale.",
+        "es": "Gira el dispositivo para jugar en horizontal.",
+        "pt": "Gire o aparelho para jogar na horizontal.",
+        "it": "Ruota il dispositivo in orizzontale.",
+        "pl": "Obróć urządzenie do poziomu.",
+        "ro": "Rotește dispozitivul pe orizontală.",
+        "tr": "Oynamak için cihazı yatay konuma çevir.",
+        "th": "หมุนอุปกรณ์เป็นแนวนอนเพื่อเล่น",
+        "nl": "Draai je apparaat naar de liggende stand."
       }
     },
     "field.0.title": {
@@ -18720,6 +18720,46 @@
         "tr": "Son Tren   /   Gri Hat",
         "th": "รถไฟขบวนสุดท้าย   /   สายสีเทา",
         "nl": "De laatste trein   /   Grijze lijn"
+      }
+    },
+    "rail.shaders": {
+      "translations": {
+        "zh": "正在预编译着色器……",
+        "en": "Warming up shaders…",
+        "zh-hant": "正在預先編譯著色器……",
+        "ja": "シェーダーを事前コンパイル中…",
+        "ko": "셰이더 사전 컴파일 중…",
+        "id": "Menyiapkan shader…",
+        "de": "Shader werden vorkompiliert…",
+        "fr": "Précompilation des shaders…",
+        "es": "Precompilando shaders…",
+        "pt": "Pré-compilando shaders…",
+        "it": "Precompilazione degli shader…",
+        "pl": "Wstępna kompilacja shaderów…",
+        "ro": "Se precompilează shaderele…",
+        "tr": "Gölgelendiriciler önceden derleniyor…",
+        "th": "กำลังเตรียมเชดเดอร์…",
+        "nl": "Shaders worden voorbereid…"
+      }
+    },
+    "rail.shaders_ready": {
+      "translations": {
+        "zh": "着色器已就绪",
+        "en": "Shaders ready",
+        "zh-hant": "著色器已就緒",
+        "ja": "シェーダーの準備完了",
+        "ko": "셰이더 준비 완료",
+        "id": "Shader siap",
+        "de": "Shader bereit",
+        "fr": "Shaders prêts",
+        "es": "Sombreadores listos",
+        "pt": "Shaders prontos",
+        "it": "Shader pronti",
+        "pl": "Shadery gotowe",
+        "ro": "Shadere pregătite",
+        "tr": "Gölgelendiriciler hazır",
+        "th": "เชดเดอร์พร้อมแล้ว",
+        "nl": "Shaders gereed"
       }
     },
     "rail.loading": {
@@ -29760,6 +29800,26 @@
         "tr": "Yaklaşık {seconds} sn",
         "th": "ประมาณ {seconds} วินาที",
         "nl": "Circa {seconds} s"
+      }
+    },
+    "loading.fullscreen": {
+      "translations": {
+        "zh": "轻触进入全屏",
+        "en": "Tap for full screen",
+        "ja": "タップして全画面表示",
+        "ko": "탭하여 전체 화면으로 보기",
+        "id": "Ketuk untuk layar penuh",
+        "de": "Für Vollbild tippen",
+        "fr": "Touchez pour passer en plein écran",
+        "es": "Toca para ver en pantalla completa",
+        "pt": "Toque para abrir em tela cheia",
+        "it": "Tocca per lo schermo intero",
+        "pl": "Dotknij, aby włączyć pełny ekran",
+        "ro": "Atinge pentru ecran complet",
+        "tr": "Tam ekran için dokun",
+        "th": "แตะเพื่อเปิดเต็มหน้าจอ",
+        "nl": "Tik voor volledig scherm",
+        "zh-hant": "輕觸進入全螢幕"
       }
     },
     "loading.unknown": {
