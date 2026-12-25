@@ -1,0 +1,78 @@
+{
+  "source": "b7a9473eaf4a63ceb2e6632ff38164f7e2b46ef6",
+  "merge": [
+    "3ebca03a608f40e104b3dd44ead6121a14e28ef8",
+    "ba65c69ccf13f7f8d37fe55df290c4b9b0ebb322",
+    "1959ae6b267b0aa3748231c0ea38993fa42fcc79"
+  ],
+  "context": "Isolated Python tests on the integrated sources before COVER. The editor normalized project.godot to 4.7 and the two client presets explicitly include the chapter films. These are source checks and cannot certify a delivered PCK.",
+  "host": "Godot 4.7.2.stable.editor_host",
+  "inputChanges": {
+    "project": "6ff24276d4c625aa1ca1112d5cef5940d5e2d069a1b850d694f65d06bfc1dadd",
+    "export_presets": "1e3bd262dbc2929f3dcb5821b287b732d4959de165c1319d79f9817ea757b6b1"
+  },
+  "sdk": {
+    "world": "gamewave_sdk\tSDK_OK\t1.5.30",
+    "paid": "gamewave_sdk\tSDK_OK\t1.5.30"
+  },
+  "nativeMovieUIDs": {
+    "transit34.ogv.uid": "uid://cynghnk2bgysj",
+    "transit12.ogv.uid": "uid://db1rd82jwhnmo",
+    "transit34_tail.ogv.uid": "uid://oqocr5wt4an6",
+    "transit45_tail.ogv.uid": "uid://du3lsu5qe3lg6",
+    "transit45.ogv.uid": "uid://ckn5fgvw6qntk",
+    "after_two_taps.ogv.uid": "uid://dw5l3flhmxdqv",
+    "transit23_tail.ogv.uid": "uid://btsf3nlpcodby",
+    "transit12_tail.ogv.uid": "uid://dibrgyi514p5y",
+    "transit23.ogv.uid": "uid://n6gxume4q0l1"
+  },
+  "editor": {
+    "targeted": "OGV paths were rejected as not importable in isolation.",
+    "scan": "First full scan exceeded the tool timeout. A new session reported stopped. Nine UID files were written and verified. A second scan completed without restarting any preview manually.",
+    "recovered": true
+  },
+  "suites": [
+    {
+      "cmd": "tools/test_client_dependencies.py",
+      "exit": 0,
+      "count": 13,
+      "ok": true,
+      "observations": ".............\n----------------------------------------------------------------------\nRan 13 tests in 0.054s\n\nOK\n"
+    },
+    {
+      "cmd": "tools/test_benchmark_entry.py",
+      "exit": 0,
+      "count": 6,
+      "ok": true,
+      "observations": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.004s\n\nOK\n"
+    },
+    {
+      "cmd": "tests/seven/paid_source_test.py",
+      "exit": 0,
+      "count": 6,
+      "ok": true,
+      "observations": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.160s\n\nOK\n"
+    },
+    {
+      "cmd": "tests/seven/paid_delivery_test.py",
+      "exit": 0,
+      "count": 10,
+      "ok": true,
+      "observations": "..........\n----------------------------------------------------------------------\nRan 10 tests in 0.154s\n\nOK\n"
+    },
+    {
+      "cmd": "-m unittest tools.field.test_mobile_shaders",
+      "exit": 0,
+      "count": 8,
+      "ok": true,
+      "observations": "........Mobile materials: 10 files, 206 shaders -> 37 programs\n\n----------------------------------------------------------------------\nRan 8 tests in 0.498s\n\nOK\n"
+    },
+    {
+      "cmd": "tools/field/test_campaign_report.py",
+      "exit": 0,
+      "count": 9,
+      "ok": true,
+      "observations": ".........\n----------------------------------------------------------------------\nRan 9 tests in 0.007s\n\nOK\n"
+    }
+  ]
+}
