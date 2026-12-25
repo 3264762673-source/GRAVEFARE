@@ -19,3 +19,16 @@ The creator requests CG production and in-game integration following the [update
 | E | Review | Separate S01–S10, creative, input, comprehension and platform evidence. | [Acceptance](handoff/cg-1223/03-acceptance.md) |
 
 First delivery lives in [SC00/P15/v001](execution/CG-1223/GRAVEFARE/SC00/P15/v001/). The lead owns integration and cleanup. Each producer owns its card, import and render process until handoff. Root uses `tmp/cg-1223-v001/` for integration scratch and stops only its own sessions. Remove task worktrees after merging. Preserve user saves.
+
+## Startup upgrade execution and dependencies · 25 December 2026
+
+The owner approved the 1.5.30 migration and regression plan. Use d40271e0 as the read-only baseline, a separate SDK branch and disposable profiles. Keep the settings, stored progress, content, current checkpoint and existing modes intact. No account transaction, publication or push.
+
+| Workstream | Owner and scope | Acceptance and sequencing |
+| --- | --- | --- |
+| SDK, warmup, staged startup and integration | Lead owns the vendor lock, World and paid entry scenes and scripts, render scheduling, shared settings and integration | Retain existing staging. Adapt to the actual opening camera and backend. Compare step timings and first-use performance against an equivalent snapshot. |
+| Language compatibility and paid source preparation | Localization owner works on game localization, the project picker, its tests and paid generator only | Begin with the restored main catalog. Preserve the separate language contracts. Deliver static and fixture checks before the integrated candidate. |
+| Startup boundaries | Dependency owner owns source and pack checks and their negative controls | Work in parallel from public contracts. Check both entry modes, positive RPC evidence and server-only paths. Never hide a failing candidate. |
+| Device route | Measurement owner owns isolated test instruments for the campaign | Same source instrumentation and conditions for baseline and candidate. No changes to production behavior for measurement. |
+
+All owners may inspect or run lightweight static checks. The lead serializes heavy work. Run native preparation and private two-pass imports first. Collect the baseline, combine delivered checks and compile the candidate once per change set. Measure real-time rendered runs with no concurrent import, conversion, export, networking smoke or stress workload. Follow with entry, save, language and checkpoint fixtures, isolated network sessions one at a time, and checks on actual packs. Capture comparable wall times, successful outcomes and failures separately. Repeat affected checks after fixes. Keep hosted, physical-device and simulation evidence distinct.
