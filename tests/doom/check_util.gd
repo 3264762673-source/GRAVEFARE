@@ -21,19 +21,32 @@ func check(condition: bool, label: String) -> void:
 		push_error("CHECK FAILED: " + label)
 
 
-## Start the real entry scene (scenes/Main.tscn) as the current scene, like a normal launch.
+## Enter through the configured launch scene. Mobile attaches GameRoot after
+## the first loading draws and asynchronous resource reads, not at a fixed frame.
 ## With `through_menu` the main menu's real start path picks the protagonist and the first map
 ## (the same call the menu buttons make; it bypasses the click itself).
 func enter_main(through_menu: bool = true, protagonist: StringName = &"root") -> Node:
 	if DisplayServer.get_name() == "headless":
 		tree.root.size = Vector2i(1280, 720)
-	tree.change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
-	while tree.current_scene == null:
+	var entry: String = ProjectSettings.get_setting("application/run/main_scene")
+	var deadline: int = Time.get_ticks_msec() + 60000
+	if tree.change_scene_to_file(entry) != OK:
+		check(false, "could not open " + entry)
+		tree.quit(1)
+		return null
+	while tree.current_scene == null and Time.get_ticks_msec() < deadline:
 		await tree.process_frame
 	for i in 3:
 		await tree.process_frame
 	var game := game_root()
-	if through_menu and game != null:
+	while game == null and Time.get_ticks_msec() < deadline:
+		await tree.process_frame
+		game = game_root()
+	if game == null:
+		check(false, "campaign root missing after launch")
+		tree.quit(1)
+		return null
+	if through_menu:
 		var menus: Node = game.get_node("MenuLayer/Menus")
 		data["menu_shown_at_launch"] = bool(menus.call(&"main_menu_visible"))
 		menus.call(&"choose_and_start", protagonist)

@@ -115,6 +115,11 @@ func _run() -> void:
 		"size": str(root.size), "scale": root.scaling_3d_scale, "fps_cap": Engine.max_fps})
 	u.data["boot"] = game.boot_steps.duplicate(true)
 	u.check(game.menus.menu_backdrop() != null and paused, "station camera active")
+	if game._mobile_entry:
+		for path: String in [game.induction_path, game.foundry_path, game.mail_path, game.registry_path, game.dawn_path]:
+			u.check(not ResourceLoader.has_cached(path), "no chapter mounted or retained at the station: " + path)
+		if game.MobileEntry.serial() or OS.get_processor_count() < 4:
+			u.check(not game._belfry_data.reading and game._belfry_data.held.is_empty(), "no threaded station reads")
 	_menu = menus.v2_main_menu()
 	_policy = await load("res://tests/seven/night_ticket.gd").open(game)
 	var stops: Array[Button] = [_menu.induction_button, _menu.foundry_button, _menu.yard_button,
@@ -236,6 +241,7 @@ func _visit(button: Button, chapter: int) -> bool:
 	if not live:
 		return false
 	if game._mobile_entry:
+		u.check(not game._belfry_data.reading and game._belfry_data.held.is_empty(), "station references released %d" % chapter)
 		u.check(meter_valid and total > 0 and last_count == total, "progress and count agree %d" % chapter)
 		u.check(_blade_draws == 1 and game.find_child("BladeProof", true, false) == null,
 			"one covered blade draw, retired at handoff %d" % chapter)
@@ -314,16 +320,29 @@ func _capture_draw(label: String) -> void:
 func _check_detail(quality: Node) -> void:
 	var camera := root.get_camera_3d()
 	var saved := camera.global_transform
+	var requested := StringName(_arg("tier", "medium"))
+	var tier: StringName = game.graphics.tier
+	u.check(requested == &"auto" or tier == requested, "requested graphics tier " + String(requested))
+	u.check(quality._tier == tier, "field and graphics tiers agree " + String(tier))
+	# The high preset keeps the authored mesh at every distance. Only low
+	# and medium substitute the reduced mesh when leaving the dead band.
+	var should_reduce := tier != &"high"
+	var observed := 0
 	for pair in quality._details:
 		if not is_instance_valid(pair.node):
 			continue
+		observed += 1
 		var box: AABB = pair.node.global_transform * pair.near.get_aabb()
 		var material: Material = pair.node.material_override
 		camera.global_position = box.end + Vector3.RIGHT * 55.0
 		quality._refresh_detail()
-		u.check(pair.node.mesh == pair.far, "far " + pair.near.resource_path)
+		var expected: Mesh = pair.far if should_reduce else pair.near
+		u.check(pair.node.mesh == expected and pair.reduced == should_reduce, "far " + pair.near.resource_path)
+		u.check(pair.node.material_override == material, "far material " + pair.near.resource_path)
 		camera.global_position = box.get_center()
 		quality._refresh_detail()
-		u.check(pair.node.mesh == pair.near and pair.node.material_override == material, "close " + pair.near.resource_path)
+		u.check(pair.node.mesh == pair.near and not pair.reduced, "close " + pair.near.resource_path)
+		u.check(pair.node.material_override == material, "close material " + pair.near.resource_path)
 	camera.global_transform = saved
 	quality._refresh_detail()
+	u.check(observed > 0, "checked live detail pairs")

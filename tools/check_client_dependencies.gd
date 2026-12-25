@@ -80,6 +80,21 @@ func _has_session_hud(scene: Node) -> bool:
 	return false
 
 
+# Check the actual paths selected by GameRoot only after measuring startup.
+# A menu can load even when a nested scene refers to an excluded texture.
+func _check_chapters(root_node: Node) -> Array[String]:
+	var paths: Array[String] = []
+	for field: String in ["induction_path", "foundry_path", "mail_path", "registry_path", "dawn_path"]:
+		var path: String = str(root_node.get(field))
+		var packed: PackedScene = load(path) as PackedScene
+		var valid: bool = not paths.has(path) and packed != null and packed.can_instantiate()
+		_check(valid, "cannot load unique chapter " + field + " from " + path)
+		_observe("chapter-" + field)
+		if valid:
+			paths.append(path)
+	return paths
+
+
 func _run() -> void:
 	_check(not OS.has_feature("dedicated_server"), "expected a client build")
 	if _failures > 0:
@@ -138,6 +153,9 @@ func _run() -> void:
 		and progress.has_method("clear_progress")
 	)
 	_check(progress == null if paid else rpc_bound, "unexpected SessionProgress binding")
+	var chapters: Array[String] = []
+	if campaign_loaded and not session:
+		chapters = _check_chapters(game_root)
 	for path: String in _candidates:
 		_check(not _loaded.has(path), "client loaded server implementation " + path)
 	var receipt: Dictionary = {
@@ -146,6 +164,7 @@ func _run() -> void:
 		"entry": entry,
 		"route": route,
 		"frames": OBSERVATION_FRAMES,
+		"chapters": chapters,
 		"game_root": campaign_loaded,
 		"session_hud": session_loaded,
 		"world_entry": world_entry,

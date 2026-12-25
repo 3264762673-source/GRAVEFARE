@@ -162,11 +162,17 @@ def check_static_dependencies(project):
 
 def _valid_receipt(receipt, route):
     scripts = receipt["server_scripts"]
+    chapters = receipt["chapters"]
+    chapter_count = 0 if route == "session" else 5
     required = {"res://" + name for name in AUTHORITY}
     if route != "client_only":
         required.add("res://server/session_storage.gd")
     return (
-        type(receipt["checks"]) is int and receipt["checks"] == len(scripts) + 10
+        type(receipt["checks"]) is int and receipt["checks"] == len(scripts) + 10 + chapter_count
+        and isinstance(chapters, list) and len(chapters) == chapter_count
+        and all(isinstance(path, str) and path.startswith("res://game/") and path.endswith(".tscn")
+                for path in chapters)
+        and len(set(chapters)) == chapter_count
         and type(receipt["failures"]) is int and receipt["failures"] == 0
         and isinstance(receipt["entry"], str) and receipt["entry"].startswith(("res://", "uid://"))
         and receipt["route"] == route and receipt["frames"] == 8

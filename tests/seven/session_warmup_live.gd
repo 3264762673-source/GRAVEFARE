@@ -8,6 +8,8 @@ var _starts := 0
 var _ready_count := 0
 var _batches := 0
 var _at_start := 0
+var _during_session := 0
+var _start_frame := -1
 var _passes := 0
 var _errors: Array[String] = []
 
@@ -38,11 +40,18 @@ func _progress(done: int, total: int) -> void:
 	_expect(done > 0 and done <= total, "valid draw progress")
 	if RenderingServer.get_rendering_device() == null:
 		_expect(_entry.session == null and _starts == 0, "GLES completes draws before connection")
+	elif _batches > 1:
+		_during_session += 1
+		_expect(_starts == 1 and _entry.session != null, "session active during later batches")
+		_expect(Engine.get_process_frames() > _start_frame, "client can poll between batches")
+		if _ready_count == 0:
+			_expect(_entry.submit_input(_entry.neutral_input()) == ERR_UNAVAILABLE, "wait for admission")
 
 
 func _started(value: Variant) -> void:
 	_starts += 1
 	_at_start = _batches
+	_start_frame = Engine.get_process_frames()
 	_expect(value is GameSession and value == _entry.session, "actual session")
 	_expect(_entry.submit_input(_entry.neutral_input()) == ERR_UNAVAILABLE, "no input at start")
 	if value is GameSession:
@@ -68,6 +77,24 @@ func _attach_geometry() -> void:
 		material.clearcoat_enabled = (index & 8) != 0
 		box.material_override = material
 		_entry.add_child(box)
+	# RenderingDevice merges the twelve standard variants into one proxy.
+	# Exceed its first batch with distinct visible programs, so starting after
+	# batch one cannot pass by waiting until the entire queue is empty.
+	if RenderingServer.get_rendering_device() != null:
+		for index: int in range(30):
+			var shader := Shader.new()
+			shader.code = (
+					"shader_type spatial; render_mode unshaded; "
+					+ "void fragment() { ALBEDO = vec3(%.5f, 0.35, 0.65); }" % (index / 30.0)
+			)
+			var surface := ShaderMaterial.new()
+			surface.shader = shader
+			var tile := MeshInstance3D.new()
+			tile.mesh = QuadMesh.new()
+			tile.material_override = surface
+			tile.scale = Vector3.ONE * 0.25
+			tile.position = Vector3((index % 6 - 2.5) * 0.4, (floorf(index / 6.0) - 2.0) * 0.4, -3.0)
+			_entry.add_child(tile)
 
 
 func _run() -> void:
@@ -128,6 +155,7 @@ func _run() -> void:
 					receipt.parallel_session_mode == "rd_after_first_batch" and _at_start == 1,
 					"RenderingDevice first batch policy"
 			)
+			_expect(_during_session > 0 and _during_session == _batches - 1, "real multi-batch overlap")
 	_expect(_starts == 1 and _ready_count == 1, "one handoff and one admission")
 	_expect(not root.disable_3d, "viewport restored")
 	_expect(_entry.submit_input(_entry.neutral_input()) == OK, "ready accepts input")

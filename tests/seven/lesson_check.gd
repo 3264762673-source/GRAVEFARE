@@ -95,6 +95,12 @@ func _stage(index: int) -> void:
 	await u.frames(3)
 
 
+func _quiet(key: String) -> void:
+	await RenderingServer.frame_post_draw
+	u.check(not _hint.is_visible_in_tree() and not _guide.pulse_target().has_area(), key + " clears the strip and pulse")
+	await u.screenshot(key)
+
+
 func _belfry() -> void:
 	await _show("entry", &"move")
 	if pad.button(&"dodge").label_text == "冲刺":
@@ -134,7 +140,8 @@ func _belfry() -> void:
 	await _show("back", &"reload")
 	_press(&"reload")
 	await u.frames(8)
-	await _show("filling", &"")
+	u.check(player.weapons.reloading and _guide.action == &"", "a reload in progress owns its feedback")
+	await _quiet("filling")
 	for frame: int in 200:
 		if _guide.outcome != &"":
 			break
@@ -145,9 +152,15 @@ func _belfry() -> void:
 	film._refresh()
 	await u.frames(10)
 	u.check(_echoes == 1, "one cue, refresh stays silent")
+	var previous_phase: StringName = mission.phase
+	mission.phase = &"relay"
 	await _stage(6)
+	u.check(mission.scope_available(), "uncleared bridge offers scope practice")
 	await _show("swap", &"swap")
-	u.check(_hint.text.contains(pad.button(&"swap").label_text), "names the next item")
+	var upcoming: Resource = player.weapons.cycle_target()
+	var hud_script: Script = game.v2_hud.get_script()
+	var caption: String = hud_script.field_caption(upcoming)
+	u.check(upcoming.sniper_scope and not caption.is_empty() and _hint.text.replace("\n", " ").contains(caption), "names the next item")
 	_press(&"swap")
 	await u.frames(20)
 	await _show("scope", &"aim")
@@ -155,27 +168,36 @@ func _belfry() -> void:
 	var sight: Vector2 = _point(&"aim")
 	_tap(1, sight, true)
 	await u.frames(10)
-	u.check(intent.aim and _guide.action == &"", "scope lesson ends on hold")
+	u.check(intent.aim and film._scoped_once, "scope lesson ends on hold")
+	await _quiet("scoped")
 	_tap(1, sight, false)
 	_press(&"swap")
 	await u.frames(20)
+	mission.phase = previous_phase
 	await _stage(1)
 	await _show("blade", &"swap")
 	_press(&"swap")
 	await u.frames(20)
 	await _show("rifle", &"fire")
 	await _stage(2)
+	await _quiet("outside_reach")
+	var foe: Node3D = mission._spawn_enemy(player.global_position + Vector3.FORWARD * 1.9, &"xeno", &"test", false)
+	foe.set_physics_process(false)
+	_face(foe.aim_point())
+	await u.frames(3)
+	u.check(mission.close_attacker(2.5), "only a reachable melee target reveals the prompt")
 	await _show("strike", &"melee")
 	pad.safe_insets_override = Vector4(116, 10, 96, 48)
 	pad.refresh_layout()
 	await u.frames(6)
 	await _show("inset", &"melee")
+	foe.queue_free()
 	pad.safe_insets_override = Vector4(68, 0, 68, 24)
 	pad.refresh_layout()
 	await u.frames(5)
 	await _execution_button()
-	u.check(not player.locked and _guide.visible, "execution hands control back")
-	await _stage(5)
+	u.check(not player.locked and pad.visible and not game.desktop_input.blocked, "execution hands control back")
+	await _stage(8)
 	await _show("dash", &"dodge")
 	_press(&"dodge")
 	await u.frames(4)
@@ -187,8 +209,12 @@ func _belfry() -> void:
 	await u.frames(85)
 	u.check(_guide.outcome == &"" and _guide.action == &"", "no repeated dash request")
 	await _stage(4)
-	await _show("approach", &"move")
+	await _quiet("distant_lever")
 	mission.lever.set_enabled(true)
+	var away: Vector3 = LEVER_STAND - mission.lever.global_position
+	await _teleport(LEVER_STAND, LEVER_STAND + away)
+	u.check(player.interact_target() == null, "near the lever but facing away")
+	await _show("approach", &"move")
 	await _teleport(LEVER_STAND, mission.lever.aim_point())
 	await _show("lever", &"interact")
 	await _pulse_frames()
@@ -198,7 +224,9 @@ func _belfry() -> void:
 ## reference, so neither the dial's own rim nor the world counts as the cue.
 func _pulse_frames() -> void:
 	var frames: Array[Image] = [root.get_texture().get_image()]
-	for ticks: int in [24, 150, 50]:
+	# Sample the current contraction, late fade and settled reference.
+	var lifetime: int = roundi(_guide.PULSE_SECONDS * 60.0)
+	for ticks: int in [roundi(lifetime * 0.32), roundi(lifetime * 0.49), roundi(lifetime * 0.32)]:
 		await u.frames(ticks)
 		await RenderingServer.frame_post_draw
 		frames.append(root.get_texture().get_image())
@@ -216,10 +244,11 @@ func _ring(image: Image, clear: Image) -> Vector2:
 	var zone: Rect2 = pad.button(&"interact").get_global_rect()
 	var weight: float = 0.0
 	var moment: float = 0.0
-	for quadrant: int in 4:
-		for offset: float in [-0.20, -0.12, 0.12, 0.20]:
-			var ray := Vector2.from_angle(PI * (0.25 + quadrant * 0.5) + offset)
-			for radial: int in range(1, 16):
+	# The visor uses two horizontal arcs. The final radius rests inside the rim.
+	for side: int in 2:
+		for offset: float in [-0.48, -0.32, -0.16, 0.16, 0.32, 0.48]:
+			var ray := Vector2.from_angle(PI * side + offset)
+			for radial: int in range(-4, 14):
 				var at: Vector2 = zone.get_center() + ray * (zone.size.x * 0.5 + radial)
 				var point := Vector2i(at * scale)
 				var gain: float = maxf(0.0, image.get_pixelv(point).r - clear.get_pixelv(point).r)
@@ -229,7 +258,8 @@ func _ring(image: Image, clear: Image) -> Vector2:
 
 
 func _valve() -> void:
-	await _show("fork", &"")
+	u.check(mission.active_valve == &"", "no valve claimed during arrival")
+	await _quiet("fork")
 	var high: bool = _arg("valve", "low") == "high"
 	var key: StringName = &"high" if high else &"low"
 	var wheel: Node3D = mission.valves[key]

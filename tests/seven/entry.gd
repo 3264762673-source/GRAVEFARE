@@ -1,6 +1,6 @@
 extends SceneTree
-## Keep the complete opening, including the first reverse and the return to
-## input. Each invocation boots a single chapter from a fresh process.
+## Follow the full Belfry opening or the live Foundry call from a fresh process.
+## Record the actual transition to playable input on each route.
 
 const Util = preload("res://tests/doom/check_util.gd")
 const MARK: String = "SEVEN_ENTRY_RESULT"
@@ -30,12 +30,22 @@ func _run() -> void:
 	game.graphics.apply(tier)
 	await u.frames(32)
 	var t0: int = Time.get_ticks_usec()
-	game.start_induction(chapter)
+	await game.start_induction(chapter)
+	if chapter == 2:
+		await preload("res://tests/seven/foundry_handoff.gd").verify(self, game, u, t0)
+		game.open_main_menu()
+		await u.frames(6)
+		u.finish(MARK)
+		return
 	var last: int = Time.get_ticks_usec()
 	var entry: float = (last - t0) * 0.001
 	var live: Node = game.level.get_node("Orders")
 	var camera: Camera3D = live.get_node("Camera")
-	var actor: Node3D = live.get_node("Stage/Marine/Model/Armature/Skeleton3D/Helm")
+	var defence: Node3D = live.get_node("RailDrama/Defence")
+	var actor: Node3D = defence.get_node("Ward")
+	var third_person := 0
+	var helmet_view := 0
+	var handoff := 0
 	var cover: ColorRect = live.get_node("HudLayer/Film/Shutter")
 	var score: AudioStreamPlayer = game.level.get_node("FieldScore")
 	var voiced: Array[String] = []
@@ -62,8 +72,22 @@ func _run() -> void:
 				label = String(live._beat.id)
 				if label not in voiced:
 					voiced.append(label)
-				if not actor.is_visible_in_tree() or not camera.current:
+				# The opening starts over the shoulder, moves into the helmet,
+				# then hides the set as the lens reaches the playable platform.
+				if not camera.current:
 					missing += 1
+				if live.elapsed < defence.HELMET:
+					third_person += 1
+					if not actor.is_visible_in_tree():
+						missing += 1
+				elif live.elapsed < 59.72:
+					helmet_view += 1
+					if actor.is_visible_in_tree() or not defence.is_visible_in_tree():
+						missing += 1
+				else:
+					handoff += 1
+					if defence.is_visible_in_tree():
+						missing += 1
 		elif active:
 			label = "play"
 			if free < 0.0:
@@ -88,10 +112,11 @@ func _run() -> void:
 		if free > 0.0 and wall > free + 2.0:
 			break
 	var names: Array[String] = []
-	for part: RefCounted in live._story.sequences[0 if chapter == 1 else 20]:
+	for part: RefCounted in live._story.sequences[0]:
 		names.append(part.id)
 	u.check(voiced == names, "every opening line seen in order")
-	u.check(missing == 0, "performer and lens present throughout")
+	u.check(third_person > 0 and helmet_view > 0 and handoff > 0, "all three camera stages presented")
+	u.check(missing == 0, "performer visibility follows the current camera stage")
 	u.check(hidden == 0, "no stage change exposed")
 	u.check(free > lead and lead > 0.0, "continuous reveal and hand-off")
 	u.check(not paused and game.player.camera.current and game.player.alive, "player in control")
@@ -114,6 +139,8 @@ func _run() -> void:
 		"call_ms": snappedf(entry, 0.1),
 		"first_actor_ms": snappedf(lead, 0.1),
 		"first_play_ms": snappedf(free, 0.1),
+		"camera_frames": [third_person, helmet_view, handoff],
+		"missing_frames": missing,
 		"frames_p95_max": columns,
 	}
 	print("SEVEN_BOOT ", JSON.stringify(u.data["summary"]))

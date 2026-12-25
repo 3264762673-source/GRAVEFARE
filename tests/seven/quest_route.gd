@@ -67,6 +67,7 @@ func _page(tag: String) -> void:
 	var lift: Vector3 = mission.deck.position
 	var door: Vector3 = mission.core_door.position
 	var water: AudioStreamPlayer3D = level.get_node("FieldSound/Machines/Water")
+	var source: AudioStream = water.stream
 	var pressure := tag in ["rising", "cooling"]
 	if pressure:
 		u.check(water.playing and not water.stream_paused, "machine starts " + tag)
@@ -82,7 +83,7 @@ func _page(tag: String) -> void:
 			"real pause " + tag
 	)
 	if pressure:
-		u.check(water.stream_paused, "machine pauses with the map " + tag)
+		u.check(not water.can_process() and water.stream_paused, "machine pauses with the map " + tag)
 	var page: Node = plate.get_node("Page")
 	u.check(page.get_node("Aim").text == mission.objective_info().text, "same destination " + tag)
 	var rows: Node = page.get_node("Line/Stops")
@@ -113,7 +114,10 @@ func _page(tag: String) -> void:
 	await u.frames(2)
 	u.check(not paused and not plate.is_visible_in_tree(), "resume " + tag)
 	if pressure:
-		u.check(water.playing and not water.stream_paused, "machine resumes with the map " + tag)
+		u.check(
+				water.can_process() and water.playing and not water.stream_paused and water.stream == source,
+				"machine resumes the same sound after the map " + tag
+		)
 
 
 func _press_log(button: Button) -> void:
