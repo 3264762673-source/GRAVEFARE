@@ -119,7 +119,7 @@
           "gzipBytes": 6721839
         },
         {
-          "sourcePath": null,
+          "sourcePath": "res://.godot/imported/KilnDeck.png-688630acc8c2aa1aca75e1f1c6c9a133.etc2.ctex",
           "rawBytes": 5592484,
           "gzipBytes": 4600555
         },
@@ -129,7 +129,7 @@
           "gzipBytes": 4662331
         },
         {
-          "sourcePath": null,
+          "sourcePath": "res://icudt_godot.dat",
           "rawBytes": 4797472,
           "gzipBytes": 2828861
         },
@@ -144,7 +144,7 @@
           "gzipBytes": 4203034
         },
         {
-          "sourcePath": null,
+          "sourcePath": "res://assets/video/boss_cg_v2.ogv",
           "rawBytes": 3532200,
           "gzipBytes": 3511732
         }
@@ -291,7 +291,7 @@
           "gzipBytes": 4662331
         },
         {
-          "sourcePath": null,
+          "sourcePath": "res://icudt_godot.dat",
           "rawBytes": 4797472,
           "gzipBytes": 2828861
         },
@@ -306,12 +306,12 @@
           "gzipBytes": 4203034
         },
         {
-          "sourcePath": null,
+          "sourcePath": "res://assets/video/boss_cg_v2.ogv",
           "rawBytes": 3532200,
           "gzipBytes": 3511732
         },
         {
-          "sourcePath": null,
+          "sourcePath": "res://assets/video/intro_cg_v2.ogv",
           "rawBytes": 3511327,
           "gzipBytes": 3496849
         },
@@ -339,6 +339,360 @@
           "duplicateCount": 2
         }
       ]
+    }
+  },
+  "world": {
+    "method": "World campaign local reference, two original 1.5.30 builds from the same export group. Both pack hashes agree with docs/entry-1530-results.md. Use observed files and full hashes for comparisons. The two paid profile packs measured here have matching reported rounded sizes and different hash prefixes from the earlier table. No equivalence assumed.",
+    "reports": {
+      "web": {
+        "path": "export/GRAVEFARE-GameWave-1.5.30/world/client/index.pck",
+        "sha256": "1f7b60970797841446a4f6691f5538c7fbebcf98aa3a10ea3249f40e754ff3b8",
+        "snapshotId": "size-48917b3011fa499c9a640f92d3eccac0",
+        "pckBytes": 356980160,
+        "assetCount": 5470,
+        "totalRawBytes": 356439257,
+        "totalGzipBytes": 267426476,
+        "totalZstdBytes": 269855405,
+        "duplicateWasteBytes": 31471,
+        "budgetStatus": "fail",
+        "budgetViolations": [
+          {
+            "actualBytes": 356980160,
+            "code": "BOOTSTRAP_PCK_OVER_30MB",
+            "limitBytes": 30000000,
+            "message": "Primary PCK 356.98 MB (decimal) exceeds the 30 MB mandatory split-review line; evaluate resource pack splitting or asset reduction.",
+            "severity": "warn"
+          },
+          {
+            "actualBytes": 267426476,
+            "code": "WEB_WIRE_OVER_30MIB",
+            "limitBytes": 31457280,
+            "message": "Web wire transfer (gzip 255.04 MiB) exceeds 30 MiB release budget.",
+            "severity": "fail"
+          }
+        ],
+        "categories": [
+          {
+            "category": "texture",
+            "fileCount": 265,
+            "gzipBytes": 119477542,
+            "rawBytes": 151165395,
+            "sharePct": 42.40986143678332,
+            "zstdBytes": 121200602
+          },
+          {
+            "category": "mesh_and_scene",
+            "fileCount": 1298,
+            "gzipBytes": 39464121,
+            "rawBytes": 90468300,
+            "sharePct": 25.381126860557902,
+            "zstdBytes": 39846091
+          },
+          {
+            "category": "audio",
+            "fileCount": 692,
+            "gzipBytes": 53335043,
+            "rawBytes": 55830197,
+            "sharePct": 15.663313146228449,
+            "zstdBytes": 53633783
+          },
+          {
+            "category": "font",
+            "fileCount": 12,
+            "gzipBytes": 37413199,
+            "rawBytes": 37461825,
+            "sharePct": 10.510016577663327,
+            "zstdBytes": 37427827
+          },
+          {
+            "category": "video",
+            "fileCount": 2,
+            "gzipBytes": 7008581,
+            "rawBytes": 7043527,
+            "sharePct": 1.976080597654259,
+            "zstdBytes": 7043701
+          },
+          {
+            "category": "script",
+            "fileCount": 1073,
+            "gzipBytes": 6850923,
+            "rawBytes": 6867107,
+            "sharePct": 1.9265854883094429,
+            "zstdBytes": 6875926
+          },
+          {
+            "category": "other",
+            "fileCount": 33,
+            "gzipBytes": 2913542,
+            "rawBytes": 5029466,
+            "sharePct": 1.4110303231835095,
+            "zstdBytes": 2898028
+          },
+          {
+            "category": "data_and_config",
+            "fileCount": 2050,
+            "gzipBytes": 788450,
+            "rawBytes": 2025454,
+            "sharePct": 0.5682466115117056,
+            "zstdBytes": 740676
+          },
+          {
+            "category": "shader",
+            "fileCount": 45,
+            "gzipBytes": 175075,
+            "rawBytes": 547986,
+            "sharePct": 0.15373895810808516,
+            "zstdBytes": 188771
+          }
+        ],
+        "topAssets": [
+          {
+            "sourcePath": "res://.godot/imported/font.woff2-b6c926e5ae6aec419a01f5719ac64a41.fontdata",
+            "rawBytes": 11071054,
+            "gzipBytes": 11057153
+          },
+          {
+            "sourcePath": "res://.godot/imported/font.woff2-3eca3152a5f68fb18fd73708ff90f374.fontdata",
+            "rawBytes": 7809535,
+            "gzipBytes": 7799791
+          },
+          {
+            "sourcePath": "res://.godot/imported/KilnDeck.png-688630acc8c2aa1aca75e1f1c6c9a133.etc2.ctex",
+            "rawBytes": 5592484,
+            "gzipBytes": 4600555
+          },
+          {
+            "sourcePath": "res://assets/client/greyline/mobile/KilnDeck.png",
+            "rawBytes": 5592484,
+            "gzipBytes": 4662331
+          },
+          {
+            "sourcePath": "res://icudt_godot.dat",
+            "rawBytes": 4797472,
+            "gzipBytes": 2828861
+          },
+          {
+            "sourcePath": "res://assets/fonts/generated/NotoSansSC-400.woff2",
+            "rawBytes": 4208323,
+            "gzipBytes": 4203034
+          },
+          {
+            "sourcePath": "res://.godot/imported/font.woff2-30fdfc7c82a57e3db0c623b7e0f6e3f4.fontdata",
+            "rawBytes": 3922806,
+            "gzipBytes": 3917510
+          },
+          {
+            "sourcePath": "res://assets/video/boss_cg_v2.ogv",
+            "rawBytes": 3532200,
+            "gzipBytes": 3511732
+          },
+          {
+            "sourcePath": "res://assets/video/intro_cg_v2.ogv",
+            "rawBytes": 3511327,
+            "gzipBytes": 3496849
+          },
+          {
+            "sourcePath": "res://audio/music/belfry_235332.ogg",
+            "rawBytes": 2972234,
+            "gzipBytes": 2817134
+          },
+          {
+            "sourcePath": "res://assets/fonts/generated/NotoSansTC-400.woff2",
+            "rawBytes": 2921382,
+            "gzipBytes": 2917657
+          }
+        ],
+        "topDuplicates": [
+          {
+            "reclaimableBytes": 13161,
+            "duplicateCount": 4
+          },
+          {
+            "reclaimableBytes": 9476,
+            "duplicateCount": 2
+          },
+          {
+            "reclaimableBytes": 4446,
+            "duplicateCount": 2
+          },
+          {
+            "reclaimableBytes": 4388,
+            "duplicateCount": 2
+          }
+        ]
+      },
+      "desktop": {
+        "path": "export/GRAVEFARE-GameWave-1.5.30/world/client/native/macos-arm64/game.pck",
+        "sha256": "79d14ca0b9cd69b32b16fd98289fdc363c12b2580a4879d68c96280e5e13bd89",
+        "snapshotId": "size-8e76f66c906b422e916064ebe86c6eeb",
+        "pckBytes": 321062304,
+        "assetCount": 5556,
+        "totalRawBytes": 320517475,
+        "totalGzipBytes": 248093918,
+        "totalZstdBytes": 249978658,
+        "duplicateWasteBytes": 31471,
+        "budgetStatus": "warn",
+        "budgetViolations": [
+          {
+            "actualBytes": 321062304,
+            "code": "BOOTSTRAP_PCK_OVER_30MB",
+            "limitBytes": 30000000,
+            "message": "Primary PCK 321.06 MB (decimal) exceeds the 30 MB mandatory split-review line; evaluate resource pack splitting or asset reduction.",
+            "severity": "warn"
+          },
+          {
+            "actualBytes": 320517475,
+            "code": "DESKTOP_OVER_250MIB",
+            "limitBytes": 262144000,
+            "message": "Desktop bundle exceeds 250 MiB target.",
+            "severity": "warn"
+          }
+        ],
+        "categories": [
+          {
+            "category": "texture",
+            "fileCount": 184,
+            "gzipBytes": 82016159,
+            "rawBytes": 97147391,
+            "sharePct": 30.30954583677536,
+            "zstdBytes": 83133719
+          },
+          {
+            "category": "mesh_and_scene",
+            "fileCount": 1298,
+            "gzipBytes": 39456766,
+            "rawBytes": 90452933,
+            "sharePct": 28.22090527201364,
+            "zstdBytes": 39838271
+          },
+          {
+            "category": "audio",
+            "fileCount": 692,
+            "gzipBytes": 53335043,
+            "rawBytes": 55830197,
+            "sharePct": 17.418768508643716,
+            "zstdBytes": 53633783
+          },
+          {
+            "category": "font",
+            "fileCount": 12,
+            "gzipBytes": 55486872,
+            "rawBytes": 55597248,
+            "sharePct": 17.34608947608863,
+            "zstdBytes": 55562140
+          },
+          {
+            "category": "video",
+            "fileCount": 2,
+            "gzipBytes": 7008581,
+            "rawBytes": 7043527,
+            "sharePct": 2.1975485112005204,
+            "zstdBytes": 7043701
+          },
+          {
+            "category": "script",
+            "fileCount": 1072,
+            "gzipBytes": 6838724,
+            "rawBytes": 6854573,
+            "sharePct": 2.1385957193129643,
+            "zstdBytes": 6863503
+          },
+          {
+            "category": "other",
+            "fileCount": 33,
+            "gzipBytes": 2916570,
+            "rawBytes": 5038919,
+            "sharePct": 1.5721198976748458,
+            "zstdBytes": 2901239
+          },
+          {
+            "category": "data_and_config",
+            "fileCount": 2049,
+            "gzipBytes": 786831,
+            "rawBytes": 2016325,
+            "sharePct": 0.6290842644383119,
+            "zstdBytes": 739146
+          },
+          {
+            "category": "shader",
+            "fileCount": 214,
+            "gzipBytes": 248372,
+            "rawBytes": 536362,
+            "sharePct": 0.16734251385201385,
+            "zstdBytes": 263156
+          }
+        ],
+        "topAssets": [
+          {
+            "sourcePath": "res://assets/fonts/noto-serif-sc/font.ttf",
+            "rawBytes": 18596926,
+            "gzipBytes": 18552378
+          },
+          {
+            "sourcePath": "res://assets/fonts/noto-sans-sc/font.ttf",
+            "rawBytes": 13290644,
+            "gzipBytes": 13274278
+          },
+          {
+            "sourcePath": "res://assets/fonts/notosanskr/font.ttf",
+            "rawBytes": 6732809,
+            "gzipBytes": 6721839
+          },
+          {
+            "sourcePath": "res://assets/client/greyline/mobile/KilnDeck.png",
+            "rawBytes": 5592484,
+            "gzipBytes": 4662331
+          },
+          {
+            "sourcePath": "res://icudt_godot.dat",
+            "rawBytes": 4797472,
+            "gzipBytes": 2828861
+          },
+          {
+            "sourcePath": "res://assets/fonts/zcool-qingke-huangyou/font.ttf",
+            "rawBytes": 4472939,
+            "gzipBytes": 4452266
+          },
+          {
+            "sourcePath": "res://assets/fonts/generated/NotoSansSC-400.woff2",
+            "rawBytes": 4208323,
+            "gzipBytes": 4203034
+          },
+          {
+            "sourcePath": "res://assets/video/boss_cg_v2.ogv",
+            "rawBytes": 3532200,
+            "gzipBytes": 3511732
+          },
+          {
+            "sourcePath": "res://assets/video/intro_cg_v2.ogv",
+            "rawBytes": 3511327,
+            "gzipBytes": 3496849
+          },
+          {
+            "sourcePath": "res://audio/music/belfry_235332.ogg",
+            "rawBytes": 2972234,
+            "gzipBytes": 2817134
+          }
+        ],
+        "topDuplicates": [
+          {
+            "reclaimableBytes": 13161,
+            "duplicateCount": 4
+          },
+          {
+            "reclaimableBytes": 9476,
+            "duplicateCount": 2
+          },
+          {
+            "reclaimableBytes": 4446,
+            "duplicateCount": 2
+          },
+          {
+            "reclaimableBytes": 4388,
+            "duplicateCount": 2
+          }
+        ]
+      }
     }
   }
 }

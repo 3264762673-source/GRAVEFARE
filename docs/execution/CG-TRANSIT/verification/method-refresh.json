@@ -1,0 +1,59 @@
+[
+  {
+    "id": "game-implementation",
+    "selection_id": "253fcf45707a47e5b43bc7cf77d95e32",
+    "query": {
+      "gateway": "",
+      "capability": "game-implementation",
+      "keywords": []
+    },
+    "host_version": "0.57.11",
+    "source": "local-default",
+    "entry": "/Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-development/0.57.11/skills/game-implementation/SKILL.md",
+    "entry_sha256": "075a63d28ec5d055f857b62c1dfe4795f5271d6b84cb4b6326b556e68d965227",
+    "fingerprint": "8945d395cbda5d6d3af5d89327bb14d4464624dcfd220b5ebab0f6c2ddb6a5d0",
+    "persisted": true,
+    "fallback_reason": {
+      "code": "GATEWAY_NOT_CONFIGURED",
+      "message": "未配置 GAME_SKILLS_GATEWAY_URL 或 --gateway。"
+    }
+  },
+  {
+    "id": "game-validation",
+    "selection_id": "b2df34b2caff4b58b27c3b6858d228dd",
+    "query": {
+      "gateway": "",
+      "capability": "game-validation",
+      "keywords": []
+    },
+    "host_version": "0.57.11",
+    "source": "local-default",
+    "entry": "/Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-development/0.57.11/skills/game-validation/SKILL.md",
+    "entry_sha256": "0aaa8d2d0f0e9d8f8fab516908ab3cc5583ea5b31593380757e50b7fc0a27559",
+    "fingerprint": "ea1c60421623034c3b00a8c144b803faaad12b527cfabc0c5c9857985ab6a4bc",
+    "persisted": true,
+    "fallback_reason": {
+      "code": "GATEWAY_NOT_CONFIGURED",
+      "message": "未配置 GAME_SKILLS_GATEWAY_URL 或 --gateway。"
+    }
+  },
+  {
+    "id": "game-optimization",
+    "selection_id": "f81777ce53324376b49b6910241ba192",
+    "query": {
+      "gateway": "",
+      "capability": "game-optimization",
+      "keywords": []
+    },
+    "host_version": "0.57.11",
+    "source": "local-default",
+    "entry": "/Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-development/0.57.11/skills/game-optimization/SKILL.md",
+    "entry_sha256": "fe4b13aa05871980c57d84698924d314befbccedf6beb23f74da72bc70930ec3",
+    "fingerprint": "0b308789dd6d98463014ebed9066652056621ada549ed2c813b3cd6842b99ec4",
+    "persisted": true,
+    "fallback_reason": {
+      "code": "GATEWAY_NOT_CONFIGURED",
+      "message": "未配置 GAME_SKILLS_GATEWAY_URL 或 --gateway。"
+    }
+  }
+]

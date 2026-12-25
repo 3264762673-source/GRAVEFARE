@@ -1,0 +1,1708 @@
+{
+  "schema": 1,
+  "channel": "test",
+  "quality": {
+    "bad_lines": 0,
+    "duplicate_rows": 0,
+    "conflicts": 0,
+    "unclosed": 0,
+    "capped": 0,
+    "open_attempts": 0,
+    "launches": 2,
+    "missing_sequence": 0
+  },
+  "sdk_local": {
+    "admitted": 5,
+    "limited": 32,
+    "declined": 3
+  },
+  "chapters": [
+    {
+      "ready": 4,
+      "wins": 0,
+      "first_life_wins": 0,
+      "resolved": 4,
+      "open": 0,
+      "exits": 2,
+      "failed": 0,
+      "exits_after_gate_back": 0,
+      "restart": 2,
+      "continues": 0,
+      "deaths": 0,
+      "pass_observed": 0,
+      "pass_resolved": 0,
+      "first_life_rate": 0,
+      "open_rate": 0,
+      "ends": {
+        "restart": 2,
+        "menu": 2
+      },
+      "chapter": 1,
+      "requests": 4,
+      "cancelled": 0,
+      "mounted": 4,
+      "reused": 0,
+      "visible": 4,
+      "before_ready_end": 0,
+      "pending_request": 0,
+      "ready_from_request": 1,
+      "actions": 2,
+      "natural": {
+        "ready": 2,
+        "wins": 0,
+        "first_life_wins": 0,
+        "resolved": 2,
+        "open": 0,
+        "exits": 0,
+        "failed": 0,
+        "exits_after_gate_back": 0,
+        "restart": 2,
+        "continues": 0,
+        "deaths": 0,
+        "pass_observed": 0,
+        "pass_resolved": 0,
+        "first_life_rate": 0,
+        "open_rate": 0,
+        "ends": {
+          "restart": 2
+        }
+      },
+      "request_to_first_picture": {
+        "n": 4,
+        "p50_s": 0.5,
+        "p95_s": 7.7
+      },
+      "load_to_first_picture": {
+        "n": 4,
+        "p50_s": 0.5,
+        "p95_s": 7.7
+      },
+      "first_action": {
+        "n": 2,
+        "p50_s": 0.1,
+        "p95_s": 0.1
+      },
+      "request_to_ready": {
+        "n": 4,
+        "p50_s": 0.8,
+        "p95_s": 8.1
+      },
+      "load_to_ready": {
+        "n": 4,
+        "p50_s": 0.8,
+        "p95_s": 8.1
+      },
+      "request_to_visible": {
+        "n": 4,
+        "p50_s": 0.8,
+        "p95_s": 8.1
+      },
+      "by_source": {
+        "next": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "replay": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "restart": {
+          "ready": 2,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 2,
+          "open": 0,
+          "exits": 2,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 0,
+          "pass_resolved": 0,
+          "first_life_rate": 0,
+          "open_rate": 0,
+          "ends": {
+            "menu": 2
+          }
+        },
+        "restored": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "select": {
+          "ready": 2,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 2,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 2,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 0,
+          "pass_resolved": 0,
+          "first_life_rate": 0,
+          "open_rate": 0,
+          "ends": {
+            "restart": 2
+          }
+        }
+      },
+      "by_control": {
+        "touch": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "desktop": {
+          "ready": 4,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 4,
+          "open": 0,
+          "exits": 2,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 2,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 0,
+          "pass_resolved": 0,
+          "first_life_rate": 0,
+          "open_rate": 0,
+          "ends": {
+            "restart": 2,
+            "menu": 2
+          }
+        }
+      },
+      "by_assist": {
+        "True": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "False": {
+          "ready": 4,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 4,
+          "open": 0,
+          "exits": 2,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 2,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 0,
+          "pass_resolved": 0,
+          "first_life_rate": 0,
+          "open_rate": 0,
+          "ends": {
+            "restart": 2,
+            "menu": 2
+          }
+        }
+      },
+      "quality_setting": {
+        "auto": 4
+      },
+      "combat": {
+        "closed_samples": 4,
+        "totals": {
+          "shots": 2,
+          "frames": 83,
+          "hitches": 0,
+          "gaps": 0,
+          "hints": 0
+        },
+        "shots_by_weapon": {
+          "bolter": 2
+        },
+        "active": {
+          "n": 4,
+          "p50_s": 0,
+          "p95_s": 0.5
+        },
+        "route_counts": {
+          "armor_gained": 0
+        },
+        "routes": {},
+        "peak_enemies_max": 3,
+        "hitches_per_1000_frames": 0
+      },
+      "gate": {
+        "first_check_wait": {
+          "n": 0,
+          "p50_s": null,
+          "p95_s": null
+        },
+        "approval_per_check": null,
+        "back_per_panel": null
+      },
+      "objectives": {
+        "d54_m1_gallery": {
+          "visits": 4,
+          "reached": 4,
+          "restart": 2,
+          "exit": 2,
+          "dwell": {
+            "n": 4,
+            "p50_s": 0,
+            "p95_s": 0.5
+          },
+          "exit_rate": 0.5
+        }
+      },
+      "checkpoints": {},
+      "death_causes": {},
+      "death_areas": {},
+      "next_requested": 0,
+      "next_ready": 0,
+      "next_rate": null
+    },
+    {
+      "ready": 4,
+      "wins": 2,
+      "first_life_wins": 2,
+      "resolved": 4,
+      "open": 0,
+      "exits": 2,
+      "failed": 0,
+      "exits_after_gate_back": 2,
+      "restart": 0,
+      "continues": 2,
+      "deaths": 2,
+      "pass_observed": 0.5,
+      "pass_resolved": 0.5,
+      "first_life_rate": 0.5,
+      "open_rate": 0,
+      "ends": {
+        "menu": 2,
+        "win": 2
+      },
+      "chapter": 2,
+      "requests": 4,
+      "cancelled": 0,
+      "mounted": 3,
+      "reused": 1,
+      "visible": 4,
+      "before_ready_end": 0,
+      "pending_request": 0,
+      "ready_from_request": 1,
+      "actions": 0,
+      "natural": {
+        "ready": 2,
+        "wins": 0,
+        "first_life_wins": 0,
+        "resolved": 2,
+        "open": 0,
+        "exits": 2,
+        "failed": 0,
+        "exits_after_gate_back": 2,
+        "restart": 0,
+        "continues": 2,
+        "deaths": 2,
+        "pass_observed": 0,
+        "pass_resolved": 0,
+        "first_life_rate": 0,
+        "open_rate": 0,
+        "ends": {
+          "menu": 2
+        }
+      },
+      "request_to_first_picture": {
+        "n": 4,
+        "p50_s": 0.8,
+        "p95_s": 0.8
+      },
+      "load_to_first_picture": {
+        "n": 3,
+        "p50_s": 0.8,
+        "p95_s": 0.8
+      },
+      "first_action": {
+        "n": 0,
+        "p50_s": null,
+        "p95_s": null
+      },
+      "request_to_ready": {
+        "n": 4,
+        "p50_s": 0.8,
+        "p95_s": 0.8
+      },
+      "load_to_ready": {
+        "n": 3,
+        "p50_s": 0.8,
+        "p95_s": 0.8
+      },
+      "request_to_visible": {
+        "n": 4,
+        "p50_s": 0.8,
+        "p95_s": 0.8
+      },
+      "by_source": {
+        "next": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "replay": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "restart": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "restored": {
+          "ready": 2,
+          "wins": 2,
+          "first_life_wins": 2,
+          "resolved": 2,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 1,
+          "pass_resolved": 1,
+          "first_life_rate": 1,
+          "open_rate": 0,
+          "ends": {
+            "win": 2
+          }
+        },
+        "select": {
+          "ready": 2,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 2,
+          "open": 0,
+          "exits": 2,
+          "failed": 0,
+          "exits_after_gate_back": 2,
+          "restart": 0,
+          "continues": 2,
+          "deaths": 2,
+          "pass_observed": 0,
+          "pass_resolved": 0,
+          "first_life_rate": 0,
+          "open_rate": 0,
+          "ends": {
+            "menu": 2
+          }
+        }
+      },
+      "by_control": {
+        "touch": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "desktop": {
+          "ready": 4,
+          "wins": 2,
+          "first_life_wins": 2,
+          "resolved": 4,
+          "open": 0,
+          "exits": 2,
+          "failed": 0,
+          "exits_after_gate_back": 2,
+          "restart": 0,
+          "continues": 2,
+          "deaths": 2,
+          "pass_observed": 0.5,
+          "pass_resolved": 0.5,
+          "first_life_rate": 0.5,
+          "open_rate": 0,
+          "ends": {
+            "menu": 2,
+            "win": 2
+          }
+        }
+      },
+      "by_assist": {
+        "True": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "False": {
+          "ready": 4,
+          "wins": 2,
+          "first_life_wins": 2,
+          "resolved": 4,
+          "open": 0,
+          "exits": 2,
+          "failed": 0,
+          "exits_after_gate_back": 2,
+          "restart": 0,
+          "continues": 2,
+          "deaths": 2,
+          "pass_observed": 0.5,
+          "pass_resolved": 0.5,
+          "first_life_rate": 0.5,
+          "open_rate": 0,
+          "ends": {
+            "menu": 2,
+            "win": 2
+          }
+        }
+      },
+      "quality_setting": {
+        "auto": 4
+      },
+      "combat": {
+        "closed_samples": 4,
+        "totals": {
+          "damage": 1998,
+          "frames": 46,
+          "hitches": 4,
+          "gaps": 0,
+          "hints": 0
+        },
+        "shots_by_weapon": {},
+        "active": {
+          "n": 4,
+          "p50_s": 0,
+          "p95_s": 0.5
+        },
+        "route_counts": {
+          "armor_gained": 0
+        },
+        "routes": {
+          "valve_first_high": 1,
+          "valve_first_low": 1
+        },
+        "peak_enemies_max": 2,
+        "hitches_per_1000_frames": 86.9565
+      },
+      "gate": {
+        "present": 2,
+        "unresolved": 4,
+        "first_checks": 2,
+        "checks": 4,
+        "retry_checks": 2,
+        "back": 2,
+        "paired_backs": 2,
+        "preview": 2,
+        "first_check_wait": {
+          "n": 2,
+          "p50_s": 0,
+          "p95_s": 0
+        },
+        "approval_per_check": 0,
+        "back_per_panel": 1
+      },
+      "objectives": {
+        "d54_m2_valves": {
+          "visits": 2,
+          "reached": 2,
+          "dwell": {
+            "n": 2,
+            "p50_s": 0.2,
+            "p95_s": 0.2
+          },
+          "exit_rate": 0
+        },
+        "d54_m2_second": {
+          "visits": 2,
+          "reached": 2,
+          "exit": 2,
+          "deaths": 2,
+          "dwell": {
+            "n": 2,
+            "p50_s": 0.3,
+            "p95_s": 0.3
+          },
+          "exit_rate": 1
+        },
+        "d54_m2_core": {
+          "visits": 2,
+          "reached": 2,
+          "dwell": {
+            "n": 2,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "exit_rate": 0
+        }
+      },
+      "checkpoints": {
+        "m2_valve_high": {
+          "reached": 2,
+          "deaths": 1,
+          "continued": 1
+        },
+        "m2_valve_low": {
+          "reached": 2,
+          "deaths": 1,
+          "continued": 1
+        }
+      },
+      "death_causes": {
+        "d54_steam": 1,
+        "other": 1
+      },
+      "death_areas": {
+        "entry": 2
+      },
+      "next_requested": 2,
+      "next_ready": 2,
+      "next_rate": 1
+    },
+    {
+      "ready": 2,
+      "wins": 0,
+      "first_life_wins": 0,
+      "resolved": 2,
+      "open": 0,
+      "exits": 2,
+      "failed": 0,
+      "exits_after_gate_back": 0,
+      "restart": 0,
+      "continues": 0,
+      "deaths": 0,
+      "pass_observed": 0,
+      "pass_resolved": 0,
+      "first_life_rate": 0,
+      "open_rate": 0,
+      "ends": {
+        "menu": 2
+      },
+      "chapter": 3,
+      "requests": 4,
+      "cancelled": 2,
+      "mounted": 2,
+      "reused": 0,
+      "visible": 2,
+      "before_ready_end": 0,
+      "pending_request": 0,
+      "ready_from_request": 0.5,
+      "actions": 0,
+      "natural": {
+        "ready": 2,
+        "wins": 0,
+        "first_life_wins": 0,
+        "resolved": 2,
+        "open": 0,
+        "exits": 2,
+        "failed": 0,
+        "exits_after_gate_back": 0,
+        "restart": 0,
+        "continues": 0,
+        "deaths": 0,
+        "pass_observed": 0,
+        "pass_resolved": 0,
+        "first_life_rate": 0,
+        "open_rate": 0,
+        "ends": {
+          "menu": 2
+        }
+      },
+      "request_to_first_picture": {
+        "n": 2,
+        "p50_s": 5.1,
+        "p95_s": 5.2
+      },
+      "load_to_first_picture": {
+        "n": 2,
+        "p50_s": 5.1,
+        "p95_s": 5.2
+      },
+      "first_action": {
+        "n": 0,
+        "p50_s": null,
+        "p95_s": null
+      },
+      "request_to_ready": {
+        "n": 2,
+        "p50_s": 5.1,
+        "p95_s": 5.2
+      },
+      "load_to_ready": {
+        "n": 2,
+        "p50_s": 5.1,
+        "p95_s": 5.2
+      },
+      "request_to_visible": {
+        "n": 2,
+        "p50_s": 5.1,
+        "p95_s": 5.2
+      },
+      "by_source": {
+        "next": {
+          "ready": 2,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 2,
+          "open": 0,
+          "exits": 2,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 0,
+          "pass_resolved": 0,
+          "first_life_rate": 0,
+          "open_rate": 0,
+          "ends": {
+            "menu": 2
+          }
+        },
+        "replay": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "restart": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "restored": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "select": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        }
+      },
+      "by_control": {
+        "touch": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "desktop": {
+          "ready": 2,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 2,
+          "open": 0,
+          "exits": 2,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 0,
+          "pass_resolved": 0,
+          "first_life_rate": 0,
+          "open_rate": 0,
+          "ends": {
+            "menu": 2
+          }
+        }
+      },
+      "by_assist": {
+        "True": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "False": {
+          "ready": 2,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 2,
+          "open": 0,
+          "exits": 2,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 0,
+          "pass_resolved": 0,
+          "first_life_rate": 0,
+          "open_rate": 0,
+          "ends": {
+            "menu": 2
+          }
+        }
+      },
+      "quality_setting": {
+        "auto": 2
+      },
+      "combat": {
+        "closed_samples": 2,
+        "totals": {
+          "pickups": 4,
+          "ammo_taken": 56,
+          "frames": 18,
+          "hitches": 0,
+          "gaps": 0,
+          "hints": 0
+        },
+        "shots_by_weapon": {},
+        "active": {
+          "n": 2,
+          "p50_s": 0.1,
+          "p95_s": 0.1
+        },
+        "route_counts": {
+          "cart_down": 0,
+          "repairs": 0,
+          "armor_gained": 0
+        },
+        "routes": {
+          "switch_first_s1": 1,
+          "switch_first_s2": 1
+        },
+        "peak_enemies_max": 3,
+        "hitches_per_1000_frames": 0
+      },
+      "gate": {
+        "present": 2,
+        "unresolved": 2,
+        "first_checks": 2,
+        "checks": 2,
+        "back": 2,
+        "paired_backs": 2,
+        "preview": 2,
+        "first_check_wait": {
+          "n": 2,
+          "p50_s": 0,
+          "p95_s": 0
+        },
+        "approval_per_check": 0,
+        "back_per_panel": 1
+      },
+      "objectives": {
+        "m3_escort": {
+          "visits": 2,
+          "reached": 2,
+          "dwell": {
+            "n": 2,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "exit_rate": 0
+        },
+        "m3_door": {
+          "visits": 2,
+          "reached": 2,
+          "exit": 2,
+          "dwell": {
+            "n": 2,
+            "p50_s": 0.1,
+            "p95_s": 0.1
+          },
+          "exit_rate": 1
+        }
+      },
+      "checkpoints": {
+        "m3_s1": {
+          "reached": 2
+        },
+        "m3_s2": {
+          "reached": 2
+        }
+      },
+      "death_causes": {},
+      "death_areas": {},
+      "next_requested": 0,
+      "next_ready": 0,
+      "next_rate": null
+    },
+    {
+      "ready": 3,
+      "wins": 0,
+      "first_life_wins": 0,
+      "resolved": 3,
+      "open": 0,
+      "exits": 3,
+      "failed": 0,
+      "exits_after_gate_back": 0,
+      "restart": 0,
+      "continues": 0,
+      "deaths": 0,
+      "pass_observed": 0,
+      "pass_resolved": 0,
+      "first_life_rate": 0,
+      "open_rate": 0,
+      "ends": {
+        "menu": 3
+      },
+      "chapter": 4,
+      "requests": 3,
+      "cancelled": 0,
+      "mounted": 3,
+      "reused": 0,
+      "visible": 3,
+      "before_ready_end": 0,
+      "pending_request": 0,
+      "ready_from_request": 1,
+      "actions": 0,
+      "natural": {
+        "ready": 3,
+        "wins": 0,
+        "first_life_wins": 0,
+        "resolved": 3,
+        "open": 0,
+        "exits": 3,
+        "failed": 0,
+        "exits_after_gate_back": 0,
+        "restart": 0,
+        "continues": 0,
+        "deaths": 0,
+        "pass_observed": 0,
+        "pass_resolved": 0,
+        "first_life_rate": 0,
+        "open_rate": 0,
+        "ends": {
+          "menu": 3
+        }
+      },
+      "request_to_first_picture": {
+        "n": 3,
+        "p50_s": 2.2,
+        "p95_s": 2.2
+      },
+      "load_to_first_picture": {
+        "n": 3,
+        "p50_s": 2.2,
+        "p95_s": 2.2
+      },
+      "first_action": {
+        "n": 0,
+        "p50_s": null,
+        "p95_s": null
+      },
+      "request_to_ready": {
+        "n": 3,
+        "p50_s": 2.2,
+        "p95_s": 2.2
+      },
+      "load_to_ready": {
+        "n": 3,
+        "p50_s": 2.2,
+        "p95_s": 2.2
+      },
+      "request_to_visible": {
+        "n": 3,
+        "p50_s": 2.2,
+        "p95_s": 2.2
+      },
+      "by_source": {
+        "next": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "replay": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "restart": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "restored": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "select": {
+          "ready": 3,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 3,
+          "open": 0,
+          "exits": 3,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 0,
+          "pass_resolved": 0,
+          "first_life_rate": 0,
+          "open_rate": 0,
+          "ends": {
+            "menu": 3
+          }
+        }
+      },
+      "by_control": {
+        "touch": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "desktop": {
+          "ready": 3,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 3,
+          "open": 0,
+          "exits": 3,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 0,
+          "pass_resolved": 0,
+          "first_life_rate": 0,
+          "open_rate": 0,
+          "ends": {
+            "menu": 3
+          }
+        }
+      },
+      "by_assist": {
+        "True": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "False": {
+          "ready": 3,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 3,
+          "open": 0,
+          "exits": 3,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 0,
+          "pass_resolved": 0,
+          "first_life_rate": 0,
+          "open_rate": 0,
+          "ends": {
+            "menu": 3
+          }
+        }
+      },
+      "quality_setting": {
+        "auto": 3
+      },
+      "combat": {
+        "closed_samples": 3,
+        "totals": {
+          "frames": 16,
+          "hitches": 0,
+          "gaps": 0,
+          "hints": 0
+        },
+        "shots_by_weapon": {},
+        "active": {
+          "n": 3,
+          "p50_s": 0,
+          "p95_s": 0
+        },
+        "route_counts": {
+          "recoveries": 0,
+          "armor_gained": 0
+        },
+        "routes": {
+          "brake_false": 3
+        },
+        "peak_enemies_max": 1,
+        "hitches_per_1000_frames": 0
+      },
+      "gate": {
+        "preview": 3,
+        "first_check_wait": {
+          "n": 0,
+          "p50_s": null,
+          "p95_s": null
+        },
+        "approval_per_check": null,
+        "back_per_panel": null
+      },
+      "objectives": {
+        "d54_m4_descend": {
+          "visits": 3,
+          "reached": 3,
+          "exit": 3,
+          "dwell": {
+            "n": 3,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "exit_rate": 1
+        }
+      },
+      "checkpoints": {},
+      "death_causes": {},
+      "death_areas": {},
+      "next_requested": 0,
+      "next_ready": 0,
+      "next_rate": null
+    },
+    {
+      "ready": 2,
+      "wins": 2,
+      "first_life_wins": 2,
+      "resolved": 2,
+      "open": 0,
+      "exits": 0,
+      "failed": 0,
+      "exits_after_gate_back": 0,
+      "restart": 0,
+      "continues": 0,
+      "deaths": 0,
+      "pass_observed": 1,
+      "pass_resolved": 1,
+      "first_life_rate": 1,
+      "open_rate": 0,
+      "ends": {
+        "win": 2
+      },
+      "chapter": 5,
+      "requests": 2,
+      "cancelled": 0,
+      "mounted": 2,
+      "reused": 0,
+      "visible": 2,
+      "before_ready_end": 0,
+      "pending_request": 0,
+      "ready_from_request": 1,
+      "actions": 0,
+      "natural": {
+        "ready": 2,
+        "wins": 2,
+        "first_life_wins": 2,
+        "resolved": 2,
+        "open": 0,
+        "exits": 0,
+        "failed": 0,
+        "exits_after_gate_back": 0,
+        "restart": 0,
+        "continues": 0,
+        "deaths": 0,
+        "pass_observed": 1,
+        "pass_resolved": 1,
+        "first_life_rate": 1,
+        "open_rate": 0,
+        "ends": {
+          "win": 2
+        }
+      },
+      "request_to_first_picture": {
+        "n": 2,
+        "p50_s": 4.7,
+        "p95_s": 4.7
+      },
+      "load_to_first_picture": {
+        "n": 2,
+        "p50_s": 4.7,
+        "p95_s": 4.7
+      },
+      "first_action": {
+        "n": 0,
+        "p50_s": null,
+        "p95_s": null
+      },
+      "request_to_ready": {
+        "n": 2,
+        "p50_s": 4.7,
+        "p95_s": 4.7
+      },
+      "load_to_ready": {
+        "n": 2,
+        "p50_s": 4.7,
+        "p95_s": 4.7
+      },
+      "request_to_visible": {
+        "n": 2,
+        "p50_s": 4.7,
+        "p95_s": 4.7
+      },
+      "by_source": {
+        "next": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "replay": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "restart": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "restored": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "select": {
+          "ready": 2,
+          "wins": 2,
+          "first_life_wins": 2,
+          "resolved": 2,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 1,
+          "pass_resolved": 1,
+          "first_life_rate": 1,
+          "open_rate": 0,
+          "ends": {
+            "win": 2
+          }
+        }
+      },
+      "by_control": {
+        "touch": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "desktop": {
+          "ready": 2,
+          "wins": 2,
+          "first_life_wins": 2,
+          "resolved": 2,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 1,
+          "pass_resolved": 1,
+          "first_life_rate": 1,
+          "open_rate": 0,
+          "ends": {
+            "win": 2
+          }
+        }
+      },
+      "by_assist": {
+        "True": {
+          "ready": 0,
+          "wins": 0,
+          "first_life_wins": 0,
+          "resolved": 0,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": null,
+          "pass_resolved": null,
+          "first_life_rate": null,
+          "open_rate": null,
+          "ends": {}
+        },
+        "False": {
+          "ready": 2,
+          "wins": 2,
+          "first_life_wins": 2,
+          "resolved": 2,
+          "open": 0,
+          "exits": 0,
+          "failed": 0,
+          "exits_after_gate_back": 0,
+          "restart": 0,
+          "continues": 0,
+          "deaths": 0,
+          "pass_observed": 1,
+          "pass_resolved": 1,
+          "first_life_rate": 1,
+          "open_rate": 0,
+          "ends": {
+            "win": 2
+          }
+        }
+      },
+      "quality_setting": {
+        "auto": 2
+      },
+      "combat": {
+        "closed_samples": 2,
+        "totals": {
+          "frames": 8,
+          "hitches": 0,
+          "gaps": 0,
+          "hints": 0
+        },
+        "shots_by_weapon": {},
+        "active": {
+          "n": 2,
+          "p50_s": 0,
+          "p95_s": 0
+        },
+        "route_counts": {
+          "catches": 0,
+          "armor_gained": 0
+        },
+        "routes": {
+          "weight_false": 2
+        },
+        "peak_enemies_max": 0,
+        "hitches_per_1000_frames": 0
+      },
+      "gate": {
+        "preview": 2,
+        "first_check_wait": {
+          "n": 0,
+          "p50_s": null,
+          "p95_s": null
+        },
+        "approval_per_check": null,
+        "back_per_panel": null
+      },
+      "objectives": {
+        "m5_core": {
+          "visits": 2,
+          "reached": 2,
+          "dwell": {
+            "n": 2,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "exit_rate": 0
+        },
+        "roll_call": {
+          "reached": 2,
+          "dwell": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "exit_rate": 0
+        }
+      },
+      "checkpoints": {},
+      "death_causes": {},
+      "death_areas": {}
+    }
+  ],
+  "films": {
+    "opening": {
+      "starts": 4,
+      "visible": 4,
+      "skip": 4,
+      "skip_rate": 1,
+      "first_frame": {
+        "n": 4,
+        "p50_s": 0.4,
+        "p95_s": 4.6
+      },
+      "visible_duration": {
+        "n": 4,
+        "p50_s": 0.2,
+        "p95_s": 0.3
+      }
+    },
+    "ending": {
+      "starts": 2,
+      "visible": 2,
+      "skip": 2,
+      "skip_rate": 1,
+      "first_frame": {
+        "n": 2,
+        "p50_s": 0.2,
+        "p95_s": 0.2
+      },
+      "visible_duration": {
+        "n": 2,
+        "p50_s": 0.3,
+        "p95_s": 0.3
+      }
+    },
+    "replay": {
+      "starts": 2,
+      "visible": 2,
+      "skip": 2,
+      "skip_rate": 1,
+      "first_frame": {
+        "n": 2,
+        "p50_s": 0,
+        "p95_s": 0
+      },
+      "visible_duration": {
+        "n": 2,
+        "p50_s": 0.5,
+        "p95_s": 0.5
+      }
+    }
+  }
+}
