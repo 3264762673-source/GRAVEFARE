@@ -52,6 +52,7 @@ func _bind_progress() -> void:
 
 
 func _enter_campaign() -> void:
+	GameWave.set_play_state(GameWave.PlayState.WAITING)
 	parameters = GameParameters.watch(self)
 	_storage = WorldPersistence.new()
 	_bind_progress()
@@ -59,5 +60,6 @@ func _enter_campaign() -> void:
 	# where the public installer is a no-op.
 	if OS.has_feature("gamewave_console") or OS.has_feature("gamewave_internal_test"):
 		_console = load("res://addons/gamewave_sdk/console/game_console.gd").install(self)
+	load("res://game/greyline/analytics/campaign_metrics.gd").new().watch(self)
 	var entry := load("res://game/greyline/quality/mobile_entry.gd") as Script
 	_single_player = await entry.mount(self, single_player_scene_path)

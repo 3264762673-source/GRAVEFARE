@@ -299,6 +299,7 @@ func play_order(next: int, actor: FpsPlayer) -> void:
 	_clear_results()
 	active = true
 	elapsed = 0.0
+	_report_film("start")
 	_skip_age = 0.0
 	_duration = _story.length_of(next)
 	_line_end = _duration
@@ -434,6 +435,7 @@ func skip() -> void:
 		_radio.close_log()
 		return
 	if not preparing and not _rotation_hold and _skip_age >= skip_guard:
+		_report_film("skip")
 		_finish()
 
 
@@ -522,6 +524,7 @@ func _process(delta: float) -> void:
 	var progress: float = clampf(elapsed / _duration, 0.0, 1.0)
 	_sample_timeline(elapsed)
 	if progress >= 1.0:
+		_report_film("finish")
 		_finish()
 
 
@@ -867,7 +870,14 @@ func _restore_effects() -> void:
 	_suspended.clear()
 
 
+func _report_film(phase: String) -> void:
+	if is_instance_valid(_game) and is_instance_valid(_game.campaign_metrics):
+		_game.campaign_metrics.film("opening" if index == 0 else "ending", phase)
+
+
 func _exit_tree() -> void:
+	if active:
+		_report_film("close")
 	_restore_priming()
 	_restore_effects()
 

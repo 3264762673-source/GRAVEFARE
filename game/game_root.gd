@@ -145,6 +145,7 @@ var _hud_bound: bool = false
 var _death_timer: float = -1.0
 var _paused_by_menu: bool = false
 var _tutorial_hints: Node
+var campaign_metrics: Node
 
 
 ## Arsenal weapons a chapter start grants (the pads of every earlier chapter).
@@ -189,6 +190,11 @@ func _ready() -> void:
 	_classic_melee_tokens = int(tokens.capacity.get(&"melee", 2))
 	CombatEvents.weapon_fired.connect(_on_weapon_fired)
 	player.died.connect(_on_player_died)
+	if _station_entry:
+		campaign_metrics = get_parent().get_node_or_null("CampaignReview")
+		if campaign_metrics != null:
+			campaign_metrics.attach(self)
+			ticket.observer = campaign_metrics
 	menus.start_requested.connect(_on_start_requested)
 	if _station_entry:
 		menus.station_anchor = $World/QuayAnchor
@@ -551,6 +557,8 @@ func _boot_mark(step: StringName, since_usec: int) -> void:
 func open_main_menu() -> void:
 	if _access_busy():
 		return
+	if campaign_metrics != null:
+		campaign_metrics.menu()
 	if not _booting:
 		_entry_warmup.cancel()
 	# The menu keeps the last level mounted as its backdrop.
@@ -843,15 +851,21 @@ func _allow_field(chapter: int) -> bool:
 	return allowed
 
 
-func start_induction(chapter: int = 1) -> void:
+func start_induction(chapter: int = 1, source: String = "select") -> void:
 	var maps: Array[String] = [induction_path, foundry_path, mail_path, registry_path, dawn_path]
 	if chapter < 1 or chapter > maps.size() or _access_busy():
 		return
+	if campaign_metrics != null:
+		campaign_metrics.request(chapter, source)
 	if chapter > 2 and not await _allow_field(chapter):
+		if is_instance_valid(campaign_metrics):
+			campaign_metrics.cancel("blocked")
 		return
 	var bookmark: StringName = &""
 	if chapter == 2 and settings.furnace_first != &"":
 		var choice: StringName = await ticket.choose_foundry()
+		if is_instance_valid(campaign_metrics):
+			campaign_metrics.choosing(choice)
 		if choice == &"back":
 			return
 		if choice == &"return":
@@ -862,6 +876,8 @@ func start_induction(chapter: int = 1) -> void:
 					menus.hide_all()
 					_mount_v2_post_fx()
 					$CampaignScore.enter(2)
+					if campaign_metrics != null:
+						campaign_metrics.mounted(2, true)
 					furnace.resume_gate()
 					return
 		elif choice == &"start":
@@ -872,10 +888,14 @@ func start_induction(chapter: int = 1) -> void:
 
 
 func _enter_induction(path: String, chapter: int, bookmark: StringName) -> void:
+	if campaign_metrics != null:
+		campaign_metrics.loading()
 	var scene := await _read_scene(path, chapter)
 	if not is_inside_tree():
 		return
 	if scene == null:
+		if campaign_metrics != null:
+			campaign_metrics.cancel("load_error")
 		_close_field_cover()
 		return
 	# A fast selection can land during the last 250 ms of the menu fade.
@@ -1114,13 +1134,17 @@ func restart_level() -> void:
 		return
 	var current := field_chapter()
 	if current >= 3:
-		await start_induction(current)
+		await start_induction(current, "restart")
 		return
+	if current > 0 and campaign_metrics != null:
+		campaign_metrics.request(current, "restart")
 	if current > 0 and (_mobile_entry or OS.has_feature("web")):
 		_ledger.erase(level.chapter)
 		_field_staging(true)
 		await _enter_induction(level_path, current, &"")
 		return
+	if current > 0 and campaign_metrics != null:
+		campaign_metrics.loading()
 	_death_timer = -1.0
 	_paused_by_menu = false
 	pause_menu.call(&"close")
@@ -1151,6 +1175,8 @@ func start_level(scene: PackedScene, allow_tutorial: bool = true, first_wheel: S
 
 
 func _mount_level(scene: PackedScene, allow_tutorial: bool, first_wheel: StringName) -> void:
+	if campaign_metrics != null:
+		campaign_metrics.leave_map()
 	_entry_warmup.cancel()
 	# D-47-VFX: drop the previous V2 post stack before any level change (restart / menu / classic).
 	_unmount_v2_post_fx()
@@ -1208,6 +1234,8 @@ func _mount_level(scene: PackedScene, allow_tutorial: bool, first_wheel: StringN
 	if v2_mode:
 		_mount_v2_post_fx()
 	world.add_child(level)
+	if campaign_metrics != null:
+		campaign_metrics.mounted(field_chapter())
 	player.respawn(level.spawn_transform())
 	if field and (_station_entry or is_instance_valid(_field_cover)):
 		if _mobile_entry and is_instance_valid(_field_cover):
@@ -1601,6 +1629,8 @@ func _on_v2_completed(stats: Dictionary) -> void:
 	if level_path == foundry_path:
 		settings.mark_furnace(&"")
 	last_results = {"v2": true, "won": true}
+	if stop > 0 and campaign_metrics != null:
+		campaign_metrics.finish("win")
 	objective.complete()
 	CombatEvents.level_finished.emit(GameState.snapshot())
 	$CampaignScore.result(true)
@@ -1645,6 +1675,8 @@ func _on_v2_failed(stats: Dictionary) -> void:
 		return
 	last_v2_stats = stats.duplicate()
 	last_results = {"v2": true, "won": false, "failed": true}
+	if campaign_metrics != null:
+		campaign_metrics.finish("failed")
 	if field_chapter() == 1:
 		level.get_node("FieldScore").stop_score()
 	$CampaignScore.result(false)
@@ -1660,6 +1692,8 @@ func _on_v2_failed(stats: Dictionary) -> void:
 
 func _on_checkpoint_reached(id: StringName) -> void:
 	last_checkpoint = id
+	if campaign_metrics != null:
+		campaign_metrics.checkpoint(id)
 
 
 ## End-screen payload for menus.show_v2_result: kind (won / dead / failed / campaign), mission
@@ -1731,6 +1765,8 @@ func continue_from_checkpoint() -> void:
 	if mission.has_method(&"restore_checkpoint"):
 		$CampaignScore.enter(field_chapter())
 		mission.call(&"restore_checkpoint", player)
+		if campaign_metrics != null:
+			campaign_metrics.restored()
 	get_tree().paused = false
 	_set_gameplay_blocked(false)
 	_set_gameplay_hud_visible(true)
@@ -1743,7 +1779,7 @@ func next_level() -> void:
 	# A second release on the same button can arrive after start_level reset the results.
 	if is_field_level():
 		if field_chapter() < 5 and last_results.get("won", false):
-			start_induction(field_chapter() + 1)
+			start_induction(field_chapter() + 1, "next")
 		return
 	# D-40: in the campaign "下一关" starts the next mission that exists in this build.
 	if v2_mode and campaign_index >= 0:

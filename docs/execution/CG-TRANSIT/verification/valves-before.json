@@ -1,0 +1,141 @@
+{
+  "scope": "V03 pre-integration recovery baseline. Two 1280x720 rendered realtime invocations of tests/induction/field_echo_route.gd with film_audio=on and the recorded order. Editor night_ticket fixture, scripted moves to interaction points, forced lethal damage at two checkpoints, actual resume actions, lifted deck and machinery, audio sampled in the mixer. No purchase or speaker test. The telemetry design was in progress. Rerun at final integration.",
+  "scripts": 1918,
+  "hashes": {
+    "game/game_root.gd": "5de6ab4adf241e61e58556ba2c1de2fe789e2d762f11c739eae57ed0ce6e985d",
+    "game/greyline/foundry/field_foundry.gd": "1ac439adde372925d67cafe4a2e9b548b42efb4c4628ab940ebdc87997ef7e9a",
+    "game/greyline/ticket/through_ticket.gd": "9338e46cc337b4f8063b9f47d2cdb56f0e53a0e8be4611f0e858741b6bc675ca",
+    "tests/induction/field_echo_route.gd": "2a282496ea3608070b328b50f04a7f9373b36f88ff40eacd70af7fd3ac9b6a69",
+    "tests/induction/field_foundry_checkpoint.gd": "c8bc165414bae05e573a60975fb839c746c28e5f1a54962342d8c365f740fe43",
+    "tests/induction/field_foundry_run.gd": "56bf524608940b817df973974bb943d6d9344a943358cbade7e46b3162a4b111"
+  },
+  "runs": [
+    {
+      "order": "low_high",
+      "marker": "FIELD_ECHO_ROUTE_RESULT checks=181 failures=0",
+      "time": 45.87,
+      "run_id": "20261226-020911-br01low_high-c52c",
+      "engine_version": "4.7.2.stable.editor_host.custom_build",
+      "project_changed": false,
+      "errors": [],
+      "driver": "Dummy",
+      "warm_counts_ms_timeout": [
+        [
+          8,
+          8,
+          602.64,
+          false
+        ],
+        [
+          8,
+          8,
+          956.331,
+          false
+        ]
+      ],
+      "passed": 181,
+      "failures": [],
+      "checkpoints": [
+        "m2_valve_low",
+        "m2_valve_high"
+      ],
+      "deaths": [
+        {
+          "pos": "(27.0, 5.0, 11.6)",
+          "resume": "V2Checkpoint",
+          "step": "d54_m2_valve",
+          "t": 14.7
+        },
+        {
+          "pos": "(27.0, 5.0, 11.6)",
+          "resume": "V2Checkpoint",
+          "step": "d54_m2_exit",
+          "t": 28.7
+        }
+      ],
+      "machine_cues": [
+        "lift",
+        "deck",
+        "quench",
+        "door"
+      ],
+      "gate_times": [
+        3.91666666666644,
+        5.933333333333
+      ],
+      "orders": [
+        20,
+        22,
+        23,
+        24
+      ],
+      "voice": {
+        "live_peak": 0.501870274543762,
+        "tail_peak": 0
+      }
+    },
+    {
+      "order": "high_low",
+      "marker": "FIELD_ECHO_ROUTE_RESULT checks=175 failures=0",
+      "time": 43.16,
+      "run_id": "20261226-021001-br01high_low-b6a4",
+      "engine_version": "4.7.2.stable.editor_host.custom_build",
+      "project_changed": false,
+      "errors": [],
+      "driver": "Dummy",
+      "warm_counts_ms_timeout": [
+        [
+          8,
+          8,
+          591.007,
+          false
+        ],
+        [
+          8,
+          8,
+          982.581,
+          false
+        ]
+      ],
+      "passed": 175,
+      "failures": [],
+      "checkpoints": [
+        "m2_valve_high",
+        "m2_valve_low"
+      ],
+      "deaths": [
+        {
+          "pos": "(4.5, 0.0, 3.4)",
+          "resume": "V2Checkpoint",
+          "step": "d54_m2_valve",
+          "t": 13.2
+        },
+        {
+          "pos": "(4.5, 0.0, 3.4)",
+          "resume": "V2Checkpoint",
+          "step": "d54_m2_exit",
+          "t": 26.1
+        }
+      ],
+      "machine_cues": [
+        "vent",
+        "quench",
+        "door"
+      ],
+      "gate_times": [
+        3.91166666666644,
+        5.92833333333299
+      ],
+      "orders": [
+        20,
+        21,
+        23,
+        24
+      ],
+      "voice": {
+        "live_peak": 0.467945635318756,
+        "tail_peak": 0
+      }
+    }
+  ]
+}

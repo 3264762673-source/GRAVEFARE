@@ -114,6 +114,8 @@ func request() -> void:
 	var player: FpsPlayer = _orders._player
 	if not _can_read(player):
 		return
+	if _orders._game.campaign_metrics != null:
+		_orders._game.campaign_metrics.guidance()
 	_candidate = 0
 	_cooldown = 2.0
 	located.emit()

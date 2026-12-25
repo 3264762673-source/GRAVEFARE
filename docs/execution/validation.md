@@ -12,6 +12,16 @@ The second local return capture ran as 20261226-015159-report-focus-zh-c0f2 with
 
 Current focus is the presentation layer and return of control in existing GameWave scenes. The current manual supersedes older edits. It requires a separate audition and mute check. Preserve original creator edits and saves. Technical control tests, playback evidence, creative approval and store access are distinct.
 
+### METRICS integration review
+
+The lead checked all 17 documented source hashes, ran the nine report unit tests and reopened the two isolated test logs. The real-time service has no role in those tests. The rendered markers were 215 cold and 204 reused checks, all passed. Aggregation of both test launches gave 17 accepted requests, 15 playable starts, two automatic test deaths, two checkpoint continuations, four wins and two confirmed next starts. The two missing starts were denied. Aggregate quality counted no bad lines, duplicates, conflicts, gaps or open starts. The SDK admitted five local events, refused three on its test quota, and 32 were limited by the game. There was no uplink. The independent reviewer found and reproduced denominator errors with contradictory inputs. Pairing, order, cause and chapter tests now protect those cases. A local no-host digest cannot estimate production retention or purchases. Verify the next-controller handoff again with the new cover. See [report guide](CG-TRANSIT/analytics/review.md) and [implementation evidence](CG-TRANSIT/analytics/result.md).
+
+### V03 and client size baseline
+
+Both rendered [V03 rehearsal paths](CG-TRANSIT/verification/valves-before.json) passed at 1280×720 using the real-time clock. Low then high passed 181 checks. High then low passed 175. Both resumed from two forced deaths via the actual checkpoint button. The live radio and pause were sampled at the mixer. The low route emitted lift, deck, quench and door in order. The high route emitted vent, quench and door. The previous low-first failure did not reproduce. These scripted placements do not establish a clean player run, a real purchase or an audible hardware test. Repeat the paths after integrated changes. The owned valve-baseline-01 copy and processes have been removed.
+
+[Existing paid PCKs](CG-TRANSIT/verification/before.json) contain 379,490,116 bytes on Web and 325,431,064 bytes on Mac before this work. Desktop PCK exceeds the 250 MiB warning. The estimated Web transfer of 282,153,639 bytes exceeds the 30 MiB online delivery threshold. Both exceed the 60 MB online first-play target before adding the new media. Duplicate savings are only 31,471 bytes each, including licenses which must be retained. The largest classes are textures, meshes and scenes, audio, and fonts. Authoring and full local test copies remain distinct from approval to ship online. The 38,197,344 byte game replay alone compresses to 37,911,451 bytes at gzip level 6, beyond both individual deferred-pack caps (32 MiB raw and 8 MiB compressed). The original stereo timeline must remain continuous.
+
 ## Baseline evidence • 2026-12-23
 
 Source 6849d8f7 with local Mercer changes. Validation method game-validation 0.55.9 from local-default, 2569118c1e2e4520a423da3d972bc090, SHA-256 5a97bfaca2e40c1bf697ec8c9508dc6983a9fe6dcad2df34c967729a6a065b9f, query by capability only, persisted true, GATEWAY_NOT_CONFIGURED. Test Godot 4.7.2 editor_host, Compatibility, Apple M2, windowed isolated tests, editor preview initially stopped.
@@ -36,4 +46,4 @@ The provisional results above remain an account of the first run. Later, repeata
 
 ## Coverage limits
 
-No human sign-off, native device review, sandbox purchase, public release or previously approved packaged size claim follows from these local checks. Current evidence does not identify real member status. F07 through F11 require genuine game permission for gameplay. The optional standalone studies do not unlock content. The known low-first checkpoint issue in section V03 requires its own reproduction. Preserve distinct labels for previsualization and live gameplay.
+No human sign-off, native device review, sandbox purchase, public release or previously approved packaged size claim follows from these local checks. Current evidence does not identify real member status. F07 through F11 require genuine game permission for gameplay. The optional standalone studies do not unlock content. The V03 low-first recovery has a separate current baseline above. Check it again after the final changes. Preserve distinct labels for previsualization and live gameplay.

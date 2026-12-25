@@ -1,0 +1,344 @@
+{
+  "method": "GameStudio package size analyzer. Existing SDK 1.5.30 paid game packs before the optional replay or transitions. PCK only. Estimated compression. Separate engine and ancillary files are outside these numbers. Local delivery and platform transmission budgets are evaluated separately.",
+  "reports": {
+    "web": {
+      "path": "export/GRAVEFARE-GameWave-1.5.30/client_only/web/web/index.pck",
+      "sha256": "c3f256b2e739fabe032214a16e679ab3516565c4986f82e31cfa05a291302b8c",
+      "snapshotId": "size-942a48aeed454332886f0a0e8278a7b3",
+      "pckBytes": 379490116,
+      "assetCount": 5034,
+      "totalRawBytes": 378985585,
+      "totalGzipBytes": 282153639,
+      "totalZstdBytes": 284833054,
+      "duplicateWasteBytes": 31471,
+      "budgetStatus": "fail",
+      "budgetViolations": [
+        {
+          "actualBytes": 379490116,
+          "code": "BOOTSTRAP_PCK_OVER_30MB",
+          "limitBytes": 30000000,
+          "message": "Primary PCK 379.49 MB (decimal) exceeds the 30 MB mandatory split-review line; evaluate resource pack splitting or asset reduction.",
+          "severity": "warn"
+        },
+        {
+          "actualBytes": 282153639,
+          "code": "WEB_WIRE_OVER_30MIB",
+          "limitBytes": 31457280,
+          "message": "Web wire transfer (gzip 269.08 MiB) exceeds 30 MiB release budget.",
+          "severity": "fail"
+        }
+      ],
+      "categories": [
+        {
+          "category": "texture",
+          "fileCount": 265,
+          "gzipBytes": 119477542,
+          "rawBytes": 151165395,
+          "sharePct": 39.886845564324034,
+          "zstdBytes": 121200602
+        },
+        {
+          "category": "mesh_and_scene",
+          "fileCount": 1288,
+          "gzipBytes": 39462192,
+          "rawBytes": 90465605,
+          "sharePct": 23.87046066672958,
+          "zstdBytes": 39844238
+        },
+        {
+          "category": "audio",
+          "fileCount": 692,
+          "gzipBytes": 53335043,
+          "rawBytes": 55830197,
+          "sharePct": 14.731482992948136,
+          "zstdBytes": 53633783
+        },
+        {
+          "category": "font",
+          "fileCount": 12,
+          "gzipBytes": 55486872,
+          "rawBytes": 55597248,
+          "sharePct": 14.670016539019551,
+          "zstdBytes": 55562140
+        },
+        {
+          "category": "script",
+          "fileCount": 1060,
+          "gzipBytes": 3063962,
+          "rawBytes": 10058072,
+          "sharePct": 2.6539457958539505,
+          "zstdBytes": 3255389
+        },
+        {
+          "category": "video",
+          "fileCount": 2,
+          "gzipBytes": 7008581,
+          "rawBytes": 7043527,
+          "sharePct": 1.858521083328275,
+          "zstdBytes": 7043701
+        },
+        {
+          "category": "other",
+          "fileCount": 688,
+          "gzipBytes": 3476430,
+          "rawBytes": 6406649,
+          "sharePct": 1.6904730030826896,
+          "zstdBytes": 3470932
+        },
+        {
+          "category": "data_and_config",
+          "fileCount": 982,
+          "gzipBytes": 667942,
+          "rawBytes": 1870906,
+          "sharePct": 0.49366152013407055,
+          "zstdBytes": 633498
+        },
+        {
+          "category": "shader",
+          "fileCount": 45,
+          "gzipBytes": 175075,
+          "rawBytes": 547986,
+          "sharePct": 0.14459283457971098,
+          "zstdBytes": 188771
+        }
+      ],
+      "topAssets": [
+        {
+          "sourcePath": "res://assets/fonts/noto-serif-sc/font.ttf",
+          "rawBytes": 18596926,
+          "gzipBytes": 18552378
+        },
+        {
+          "sourcePath": "res://assets/fonts/noto-sans-sc/font.ttf",
+          "rawBytes": 13290644,
+          "gzipBytes": 13274278
+        },
+        {
+          "sourcePath": "res://assets/fonts/notosanskr/font.ttf",
+          "rawBytes": 6732809,
+          "gzipBytes": 6721839
+        },
+        {
+          "sourcePath": null,
+          "rawBytes": 5592484,
+          "gzipBytes": 4600555
+        },
+        {
+          "sourcePath": "res://assets/client/greyline/mobile/KilnDeck.png",
+          "rawBytes": 5592484,
+          "gzipBytes": 4662331
+        },
+        {
+          "sourcePath": null,
+          "rawBytes": 4797472,
+          "gzipBytes": 2828861
+        },
+        {
+          "sourcePath": "res://assets/fonts/zcool-qingke-huangyou/font.ttf",
+          "rawBytes": 4472939,
+          "gzipBytes": 4452266
+        },
+        {
+          "sourcePath": "res://assets/fonts/generated/NotoSansSC-400.woff2",
+          "rawBytes": 4208323,
+          "gzipBytes": 4203034
+        },
+        {
+          "sourcePath": null,
+          "rawBytes": 3532200,
+          "gzipBytes": 3511732
+        }
+      ],
+      "topDuplicates": [
+        {
+          "reclaimableBytes": 13161,
+          "duplicateCount": 4
+        },
+        {
+          "reclaimableBytes": 9476,
+          "duplicateCount": 2
+        },
+        {
+          "reclaimableBytes": 4446,
+          "duplicateCount": 2
+        },
+        {
+          "reclaimableBytes": 4388,
+          "duplicateCount": 2
+        }
+      ]
+    },
+    "desktop": {
+      "path": "export/GRAVEFARE-GameWave-1.5.30/client_only/macos-arm64/native/macos-arm64/game.pck",
+      "sha256": "8feb946eb055c994024611e82e9277c9934cc6842f6f79d47534cc9f2109b874",
+      "snapshotId": "size-5e767941ccba40e9ba5d095ecfd4c6ae",
+      "pckBytes": 325431064,
+      "assetCount": 5121,
+      "totalRawBytes": 324922394,
+      "totalGzipBytes": 244755891,
+      "totalZstdBytes": 246830481,
+      "duplicateWasteBytes": 31471,
+      "budgetStatus": "warn",
+      "budgetViolations": [
+        {
+          "actualBytes": 325431064,
+          "code": "BOOTSTRAP_PCK_OVER_30MB",
+          "limitBytes": 30000000,
+          "message": "Primary PCK 325.43 MB (decimal) exceeds the 30 MB mandatory split-review line; evaluate resource pack splitting or asset reduction.",
+          "severity": "warn"
+        },
+        {
+          "actualBytes": 324922394,
+          "code": "DESKTOP_OVER_250MIB",
+          "limitBytes": 262144000,
+          "message": "Desktop bundle exceeds 250 MiB target.",
+          "severity": "warn"
+        }
+      ],
+      "categories": [
+        {
+          "category": "texture",
+          "fileCount": 184,
+          "gzipBytes": 82016159,
+          "rawBytes": 97147391,
+          "sharePct": 29.898644351364712,
+          "zstdBytes": 83133719
+        },
+        {
+          "category": "mesh_and_scene",
+          "fileCount": 1288,
+          "gzipBytes": 39454842,
+          "rawBytes": 90450271,
+          "sharePct": 27.837499867737648,
+          "zstdBytes": 39836426
+        },
+        {
+          "category": "audio",
+          "fileCount": 692,
+          "gzipBytes": 53335043,
+          "rawBytes": 55830197,
+          "sharePct": 17.18262515325429,
+          "zstdBytes": 53633783
+        },
+        {
+          "category": "font",
+          "fileCount": 12,
+          "gzipBytes": 55486872,
+          "rawBytes": 55597248,
+          "sharePct": 17.110931418288146,
+          "zstdBytes": 55562140
+        },
+        {
+          "category": "script",
+          "fileCount": 1059,
+          "gzipBytes": 3060266,
+          "rawBytes": 10039519,
+          "sharePct": 3.0898205803567973,
+          "zstdBytes": 3251305
+        },
+        {
+          "category": "video",
+          "fileCount": 2,
+          "gzipBytes": 7008581,
+          "rawBytes": 7043527,
+          "sharePct": 2.1677567105454725,
+          "zstdBytes": 7043701
+        },
+        {
+          "category": "other",
+          "fileCount": 688,
+          "gzipBytes": 3479470,
+          "rawBytes": 6416114,
+          "sharePct": 1.974660447688318,
+          "zstdBytes": 3474259
+        },
+        {
+          "category": "data_and_config",
+          "fileCount": 982,
+          "gzipBytes": 666286,
+          "rawBytes": 1861765,
+          "sharePct": 0.5729875916154921,
+          "zstdBytes": 631992
+        },
+        {
+          "category": "shader",
+          "fileCount": 214,
+          "gzipBytes": 248372,
+          "rawBytes": 536362,
+          "sharePct": 0.16507387914912383,
+          "zstdBytes": 263156
+        }
+      ],
+      "topAssets": [
+        {
+          "sourcePath": "res://assets/fonts/noto-serif-sc/font.ttf",
+          "rawBytes": 18596926,
+          "gzipBytes": 18552378
+        },
+        {
+          "sourcePath": "res://assets/fonts/noto-sans-sc/font.ttf",
+          "rawBytes": 13290644,
+          "gzipBytes": 13274278
+        },
+        {
+          "sourcePath": "res://assets/fonts/notosanskr/font.ttf",
+          "rawBytes": 6732809,
+          "gzipBytes": 6721839
+        },
+        {
+          "sourcePath": "res://assets/client/greyline/mobile/KilnDeck.png",
+          "rawBytes": 5592484,
+          "gzipBytes": 4662331
+        },
+        {
+          "sourcePath": null,
+          "rawBytes": 4797472,
+          "gzipBytes": 2828861
+        },
+        {
+          "sourcePath": "res://assets/fonts/zcool-qingke-huangyou/font.ttf",
+          "rawBytes": 4472939,
+          "gzipBytes": 4452266
+        },
+        {
+          "sourcePath": "res://assets/fonts/generated/NotoSansSC-400.woff2",
+          "rawBytes": 4208323,
+          "gzipBytes": 4203034
+        },
+        {
+          "sourcePath": null,
+          "rawBytes": 3532200,
+          "gzipBytes": 3511732
+        },
+        {
+          "sourcePath": null,
+          "rawBytes": 3511327,
+          "gzipBytes": 3496849
+        },
+        {
+          "sourcePath": "res://audio/music/belfry_235332.ogg",
+          "rawBytes": 2972234,
+          "gzipBytes": 2817134
+        }
+      ],
+      "topDuplicates": [
+        {
+          "reclaimableBytes": 13161,
+          "duplicateCount": 4
+        },
+        {
+          "reclaimableBytes": 9476,
+          "duplicateCount": 2
+        },
+        {
+          "reclaimableBytes": 4446,
+          "duplicateCount": 2
+        },
+        {
+          "reclaimableBytes": 4388,
+          "duplicateCount": 2
+        }
+      ]
+    }
+  }
+}

@@ -82,6 +82,8 @@ func _process(_delta: float) -> void:
 			return
 		_ready_to_show = true
 		$Film.modulate.a = 1.0
+		if _embedded:
+			RenderingServer.frame_post_draw.connect(_first_visible, CONNECT_ONE_SHOT)
 	if time >= 2.5 and _hint.visible:
 		_hint.hide()
 	var ms: int = floori(time * 1000.0)
@@ -98,6 +100,8 @@ func _process(_delta: float) -> void:
 
 
 func _exit_tree() -> void:
+	if _running:
+		_observe("close")
 	i18n.language_changed.disconnect(_refresh)
 	_release()
 
@@ -140,6 +144,7 @@ func _start() -> void:
 	if _running or not is_visible_in_tree() or not is_top():
 		return
 	_running = true
+	_observe("start")
 	if not ResourceLoader.exists(MOVIE):
 		_finish(true)
 		return
@@ -191,17 +196,30 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventScreenTouch:
 		back = event.pressed and not event.canceled
 	if back:
-		_finish()
+		_finish(false, "skip")
 
 
 func _check_visibility() -> void:
 	if _running and not is_visible_in_tree():
-		_finish()
+		_finish(false, "close")
 
 
-func _finish(unavailable: bool = false) -> void:
+func _first_visible() -> void:
+	if _running and _ready_to_show and is_visible_in_tree():
+		_observe("first")
+
+
+func _observe(phase: String) -> void:
+	if _embedded:
+		var observer := get_tree().get_first_node_in_group(&"campaign_review")
+		if observer != null:
+			observer.film("replay", phase)
+
+
+func _finish(unavailable: bool = false, phase: String = "finish") -> void:
 	if not _running:
 		return
+	_observe("fail" if unavailable else phase)
 	_release()
 	if _embedded:
 		hide()

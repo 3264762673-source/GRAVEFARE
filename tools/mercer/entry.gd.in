@@ -2,12 +2,14 @@ extends Node
 ## The single-player campaign needs no World server, admission barrier or peers.
 
 func _enter_tree() -> void:
+	GameWave.set_play_state(GameWave.PlayState.WAITING)
 	preload("res://client/ui_fonts.gd").disable_theme_system_fallback(ThemeDB.get_project_theme())
 	GameText.language_changed.connect(_localize)
 	_localize()
 
 
 func _ready() -> void:
+	load("res://game/greyline/analytics/campaign_metrics.gd").new().watch(self)
 	var entry := load("res://game/greyline/quality/mobile_entry.gd") as Script
 	await entry.mount(self, "res://game/GameRoot.tscn")
 

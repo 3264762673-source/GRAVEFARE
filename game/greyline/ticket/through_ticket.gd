@@ -12,6 +12,8 @@ const PressSkin = preload("res://game/greyline/dials/press_skin.gd")
 const UiKit = preload("res://ui/ui_kit.gd")
 
 var policy: Policy = Policy.new()
+var observer: Node
+var _check_origin := "first"
 var waiting: bool
 var _chapter: int
 var _previous: Control
@@ -99,8 +101,13 @@ func request(chapter: int) -> bool:
 	if visible or chapter < 2 or chapter > Line.IDS.size():
 		return false
 	if policy.get_script() == Policy and EditorPreview.allowed():
+		if observer != null:
+			observer.gate(chapter, "preview")
 		return true
 	_present(chapter, false)
+	_check_origin = "first"
+	if observer != null:
+		observer.gate(chapter, "present")
 	if not policy.rehearsal():
 		var id: int = _serial
 		if await _access():
@@ -124,6 +131,8 @@ func _access() -> bool:
 	if not is_inside_tree() or id != _serial:
 		return false
 	_tried = true
+	if observer != null:
+		observer.gate(_chapter, "approved" if granted else "unresolved", _check_origin)
 	waiting = false
 	_guard = 0.22
 	if not granted:
@@ -148,6 +157,7 @@ func _open_plus() -> void:
 	_guard = 0.22
 	_plus_status = answer
 	if answer in ["success", "already_member"]:
+		_check_origin = "recheck"
 		# A Plus result by itself never moves a checkpoint. A new policy
 		# decision may still refuse the game, including after account change.
 		if await _access():
@@ -163,6 +173,7 @@ func _retry() -> void:
 	if _choosing:
 		_select(&"return")
 		return
+	_check_origin = "retry"
 	if await _access():
 		_close(true)
 		decided.emit(true)
@@ -174,6 +185,8 @@ func _back() -> void:
 	if _choosing:
 		_select(&"back")
 		return
+	if observer != null:
+		observer.gate(_chapter, "back", _check_origin)
 	_close(false)
 	decided.emit(false)
 

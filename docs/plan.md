@@ -14,6 +14,19 @@ The creator authorized passive measurement to locate avoidable campaign drop-off
 
 The approved 480p quote covers one attempt for each of twelve 8-second shots up to CNY 42.64, contingent on T12-A passing motion review. No rerolls or high-resolution jobs. T12-A returned a frontal sliding figure in place of the intended side walk. The remaining eleven submissions are held. No trial output is approved for the game. See [the trial log](execution/CG-TRANSIT.md#trial--first-480p-batch).
 
+The creator subsequently requested autonomous completion. Respect the explicit first-shot stop. There is no remaining authorization to generate more footage under this order. Track a native CG cut independently, with the same 12-shot plan and the original authored Godot environments and actor. Use a distinct edition label. Never represent the local work as passing the AI order. Do not include a rejected take or replace any required game scene with test footage.
+
+### Campaign verification matrix
+
+| Scope | Evidence required | Current evidence |
+| --- | --- | --- |
+| Rejected provider trial | Independent review, actual submission count, approval limit, no use in builds | [First-shot decision](execution/CG-TRANSIT/inspection/first-shot.md) |
+| Native interchapter films | Four full 24 s, 30 Hz native bridges in shot order, safe idle loops, matching shaders and individually verified runtime encodes | [ENGINE production card](execution/CG-TRANSIT.md#engine--native-continuity) |
+| Terminal replay | Original picture order, audio, subtitles, B09 hold and return, victory-only activation and UI restoration | [Rendered replay checks](execution/CG-TRANSIT/replay/result.md) |
+| Playable handoff | Real cover, parallel work, no gate bypass, no release or clock leak, final mission action, ending and restart. Repeat the two valve orders | [Before integration](execution/CG-TRANSIT/verification/valves-before.json) and [authoritative controls](architecture.md) |
+| Single-player observations | Evidence per eligible attempt. Known missing or conflicting events must stay visible. Keep real uptake claims separate from local admission | [Creator guide](execution/CG-TRANSIT/analytics/review.md) · [Integration evidence](execution/CG-TRANSIT/analytics/result.md) |
+| Mac and Web | Verify exact client-only sources, official SDK, actual packages and local smoke runs. Measure boot payload separately from local archives and any later deployment | [Pre-change PCKs](execution/CG-TRANSIT/verification/before.json) |
+
 ## CG review and optional replay • 26 December 2026
 
 The creator confirmed the existing pause and look back in B09 on 26 December and requested further independent screening. Retain the performance in the 849-frame cut at `d3746f25`, including the timing and direction of the head turn. The creator subsequently selected the same complete 849-frame film for optional playback from the fifth-chapter victory report. Keep the campaign ending separate, never play the study before the ending and preserve the original recording. No approval for new voice takes, recutting the master or changing other films. [Review scope](execution/CG-AFTER/review.md) · [First viewing](execution/CG-AFTER/first-view.md).
