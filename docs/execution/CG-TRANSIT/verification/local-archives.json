@@ -1,0 +1,2311 @@
+{
+  "scope": "Local, not hosted. Primary World releases, normal campaign, final fa7b376f recorder. No grant, account, live payment, publication or real-player data. PCK and package structural results are distinct from launch tests. Export inventory in world-release.json.",
+  "structural": {
+    "edition": "world",
+    "game_id": "g_b903c9a70c79",
+    "version": "0.1.0",
+    "sdk": "1.5.30",
+    "archives": [
+      {
+        "size_bytes": 338067422,
+        "sha256": "b6099fd56bea3389bef0a85cc487120a6ed8af75d0826c6cf8455d58194ac4ac",
+        "name": "Gravefare-Mac-arm64.zip",
+        "files": 28,
+        "crc": true,
+        "pck": {
+          "size_bytes": 384863964,
+          "sha256": "f2c2f7857c92b520365ac2dc2aaf187ecc9846af6cf592207664fd2607e93413",
+          "entries": 5578,
+          "required": 1284,
+          "voice_files": 91,
+          "approved_movie_files": 9
+        }
+      },
+      {
+        "size_bytes": 342843297,
+        "sha256": "d5e16dc91606392d548478c8fbc4bb87b3c553bd683e90a3049b075da8e0d1da",
+        "name": "Gravefare-Web.zip",
+        "files": 70,
+        "crc": true,
+        "pck": {
+          "size_bytes": 420781852,
+          "sha256": "41c35529ca5831c2a70aa49fe355a9efa0378a9b100d0a53d0bb298634a61d5e",
+          "entries": 5492,
+          "required": 1211,
+          "voice_files": 91,
+          "approved_movie_files": 9
+        }
+      }
+    ],
+    "licenses": 16,
+    "ad_hoc_verified": true,
+    "notarized": false,
+    "review_sha256": "7203ba91ca449caa894269104874e43d70979614414a45602666743034b8dbf1",
+    "icons": {
+      "Seven.icns": "a838b1530f3870e23f93c7fb50fb45d6c9b6ac3724d69ae4baca669af31480b7",
+      "index.icon.png": "924cb2273515c0449abbf3c300bc7d3456489e105c6af175c3c4e27ba00683c7",
+      "index.apple-touch-icon.png": "8325c8202e680634e50f309faa87de2eaaf72f8d9f29fd6890f1c42fe3911938"
+    },
+    "web_chunks": 40,
+    "verified_twice": true,
+    "ditto_extraction": {
+      "mac/Gravefare.app/Contents/MacOS/Gravefare": {
+        "mode": "0o755",
+        "bytes": 141,
+        "digest": "0a5c08954f5ec3900683a5ab6ece4d305ff411429ea16584893095d3400a7a94"
+      },
+      "mac/Gravefare.app/Contents/MacOS/godot-runtime": {
+        "mode": "0o755",
+        "bytes": 71296064,
+        "digest": "7303dc50f9d46ac9be7542626250cb934ccfcd3a433405df3445c67502dc070c"
+      },
+      "mac/Gravefare.app/Contents/Resources/game.pck": {
+        "mode": "0o644",
+        "bytes": 384863964,
+        "digest": "f2c2f7857c92b520365ac2dc2aaf187ecc9846af6cf592207664fd2607e93413"
+      },
+      "web/Gravefare-Web/Play Web.command": {
+        "mode": "0o755",
+        "bytes": 89,
+        "digest": "0339edc81d46c5bc55df4e1bdfbe4b48e85f1c2768e2521e8baa721d576a5997"
+      },
+      "web/Gravefare-Web/web_launcher.py": {
+        "mode": "0o644",
+        "bytes": 13783,
+        "digest": "3075ee3dfc097b3778f388e6e44244a37244cae4512af24ff6ba0445cf095c6a"
+      },
+      "web/Gravefare-Web/client/review.html": {
+        "mode": "0o644",
+        "bytes": 16077,
+        "digest": "7203ba91ca449caa894269104874e43d70979614414a45602666743034b8dbf1"
+      },
+      "web/Gravefare-Web/client/index.html": {
+        "mode": "0o644",
+        "bytes": 20377,
+        "digest": "e6d39f50122a915eda96690dfe1343f0f0f02990d00bceac54f19bd00cc4c2ec"
+      }
+    },
+    "arm64_only": true,
+    "strict_deep_codesign": true,
+    "plist_lint": true
+  },
+  "app": {
+    "method": "Shipped executable started from outside the unzipped directory in empty profiles, monitoring both runtime and PCK, Apple M2. Normal launch used 360 frames, opt-out used 150. Other runs use external test scripts with CHECK_OUT. No test driver in the game. The 'android' options exercise specific loader branches on Mac, not Android hardware. Dummy sound driver. The fixture activates the report synthetically. See final-campaign.json for an unbroken real-time editor campaign.",
+    "plain": {
+      "profiles": 1,
+      "files": 1,
+      "events": [
+        [
+          "launch",
+          "preview"
+        ],
+        [
+          "stop",
+          "preview"
+        ]
+      ],
+      "ms": 598.17,
+      "done": 8,
+      "total": 8,
+      "stage": "station",
+      "timed_out": false
+    },
+    "opted_out": {
+      "profiles": 1,
+      "files": 0,
+      "events": [],
+      "ms": 534.645,
+      "done": 8,
+      "total": 8,
+      "stage": "station",
+      "timed_out": false
+    },
+    "launch": {
+      "exit": 0,
+      "sec": 13.49,
+      "len": 1773,
+      "ok": true,
+      "backend": "gles3",
+      "cancelled": false,
+      "deferred_completed": 0,
+      "deferred_total": 0,
+      "first_batch_ms": 84.928,
+      "first_frame_yielded": true,
+      "must_warm_batches": 4,
+      "must_warm_completed": 8,
+      "must_warm_ms": 554.48,
+      "must_warm_total": 8,
+      "parallel_session_mode": "none",
+      "plan_build_ms": 1.073,
+      "plan_cache_hit": false,
+      "prefetch_completed": false,
+      "prefetch_started": false,
+      "rd_mali_adaptive": false,
+      "rendering_driver": "opengl3",
+      "rendering_method": "gl_compatibility",
+      "session_started": false,
+      "session_started_after_batch": -1,
+      "skipped_headless": false,
+      "stage": "station",
+      "tier": "high",
+      "timed_out": false,
+      "total_entry_ms": 598.17,
+      "warm_cache_hit": false,
+      "events": [
+        "launch",
+        "stop"
+      ],
+      "channel": "preview",
+      "atlas_matches_approved": "38495e60af4e9abefa6c69b02760c76c94b6bf3effac0d9215d20de43502243b",
+      "screens": {
+        "hold.png": "d5154d63439cf31e6c3221b3a577badac5604b289e79991d2de31d9c7a6cf945",
+        "glance.png": "e5ef3fc7e7d004ebc13e42968bbc639f1c796e87418887d405435bd0b3ff2805",
+        "terminal.png": "b2a097a2b1d757d4c60f227cbc06314e44e6a3f21898faf9075278770920e57a",
+        "restored.png": "f617184d27a611bf126eaa9bec33ef726d60213f92f7515f4b4c954dbcaab3b0",
+        "opening.png": "219d906ba37619393df112c282caac132f50d1efd4dbc7f791ba1fdefb7ee5fc"
+      }
+    },
+    "drivers": {
+      "drivers": {
+        "tests/seven/field_handoff.gd": {
+          "original": "cfd6736b57929f472c965d65c73b3d193dda4c945ec68d6e3d2502ebec149e3a",
+          "external": "91a38f5e9ff7c9c3eeaf42922d23efaad9cecd52651d9e6a24f89e6216ffe0c2"
+        },
+        "tests/induction/field_touch.gd": {
+          "original": "562761a8626f1705705ad5304d7b8faf81fe556f3e6494e8be7417c69be482e6",
+          "external": "75455a94bf5d9df4ecaa7c17a76f96cee165460a0a571886f049661c58dcfc73"
+        },
+        "tests/d54/m1_check.gd": {
+          "original": "bbe0aa933bef0d22eabf7ccb3729e0f1af2c84f9ea89fc57d46e776235dd972a",
+          "external": "b51b69739a1759cdbd5cc1bb1c042b6c0e850bdc8fca4e9f44916d4757878a83"
+        },
+        "tests/doom/check_util.gd": {
+          "original": "a806a09ddce529a447185688bf992660eebc77953b92ad7076f4ffbeb573ad98",
+          "external": "a806a09ddce529a447185688bf992660eebc77953b92ad7076f4ffbeb573ad98"
+        },
+        "tests/seven/startup_comparison.gd": {
+          "original": "f3e798d4492b1f4ca770c1b1b9dac2e175dabff836a7e516661be60a01a4d2c5",
+          "external": "f3e798d4492b1f4ca770c1b1b9dac2e175dabff836a7e516661be60a01a4d2c5"
+        },
+        "tests/seven/transit_decode.gd": {
+          "original": "2da46dbf271c1a1a8e599bd68f5a0852c4ff6400301858231638e0af0dda3c18",
+          "external": "b0de405ecdc3a2fe854046519ed203213bce4f30ff1049f045b47d6cada680d7"
+        },
+        "tests/seven/pack_ticket.gd": {
+          "original": "d1dd041bcee4ac5615e098f8c5730575e5bffc6664ecd7346766d78003b9d481",
+          "external": "ed843f2a43b4ba9eda983287be9be12509df9c58a845259a453e1e11138d3357"
+        },
+        "tests/seven/through_ticket.gd": {
+          "original": "595e4f4ced31cb334614c52f7622c5895bdc568819ade130bfaf92db09820c79",
+          "external": "f39b8a09bb171e507396e2edddc21c30b738502e28c8d66523e79d2fdd217353"
+        },
+        "tests/seven/night_ticket.gd": {
+          "original": "7ab921d364399bc419168e54ff722e4b49f9023bb3e72fb7947b0004812627d9",
+          "external": "9e545409cb50606db0ae1cd085312e07d37d8b1a540567a2d46bcf3415e7d873"
+        },
+        "tests/induction/film_audio.gd": {
+          "original": "d8fa0713232cc67f25c8b5b4388e77bf50c4cf4d114edc076ded7d56681cde29",
+          "external": "d8fa0713232cc67f25c8b5b4388e77bf50c4cf4d114edc076ded7d56681cde29"
+        },
+        "tests/seven/transit_replay.gd": {
+          "original": "49f3313ff12da101730b53a72b4de0c31c06ce49f63a087ef8debbcbf4628c8d",
+          "external": "d727c28cbd900a57f3fa9718fb25344b7351f8440505cdc2e9e6a3f1532ff4a4"
+        }
+      },
+      "paths": 29
+    },
+    "cases": {
+      "Handoff": {
+        "test": "field_handoff",
+        "driver": "shipped shell and arm64 runtime",
+        "args": "",
+        "opts": {
+          "fixed": 60,
+          "quit": 2400
+        },
+        "exit": 0,
+        "seconds": 15.67,
+        "errors": 0,
+        "warnings": [
+          "WARNING: Unsupported or empty host language: "
+        ],
+        "marker": "FIELD_HANDOFF_RESULT checks=51 failures=0",
+        "passes": 51,
+        "failures": [],
+        "ok": true,
+        "record": {
+          "choices": [
+            "induction",
+            "induction"
+          ],
+          "failures": [],
+          "passes": 51,
+          "travel": [
+            0.408335894346237,
+            0.408335894346237,
+            0.408334523439407,
+            0.408340454101562
+          ]
+        }
+      },
+      "Ticket": {
+        "test": "pack_ticket",
+        "driver": "shipped shell and arm64 runtime",
+        "args": "channel=host",
+        "opts": {
+          "fixed": 60,
+          "quit": 2500
+        },
+        "exit": 0,
+        "seconds": 5.08,
+        "errors": 0,
+        "warnings": [
+          "WARNING: Unsupported or empty host language: "
+        ],
+        "marker": "PACK_TICKET_RESULT checks=18 failures=0",
+        "passes": 18,
+        "failures": [],
+        "ok": true,
+        "record": {
+          "channel": "host",
+          "failures": [],
+          "passes": 18
+        }
+      },
+      "Film": {
+        "test": "transit_decode",
+        "driver": "shipped shell and arm64 runtime",
+        "args": "",
+        "opts": {
+          "fixed": 60,
+          "quit": 14000,
+          "res": "854x480"
+        },
+        "exit": 0,
+        "seconds": 20.01,
+        "errors": 0,
+        "warnings": [],
+        "marker": "TRANSIT_DECODE_RESULT checks=379 failures=0",
+        "passes": 379,
+        "failures": [],
+        "ok": true,
+        "record": {
+          "12_delta": {
+            "B": [
+              26.0124063994571,
+              239.519203430973
+            ],
+            "C": [
+              56.4805977802549,
+              222.198000079952
+            ],
+            "main": [
+              3.03821196323031,
+              35.3168097138405
+            ],
+            "main_to_tail": [
+              2.01136208860646,
+              33.5402074456215
+            ],
+            "still_main": [
+              0.123248392425328,
+              13.999999165535
+            ],
+            "still_tail": [
+              0.398910250451922,
+              11.2847978621721
+            ],
+            "tail": [
+              3.07877454801865,
+              35.1122134923935
+            ],
+            "wrap": [
+              2.01367398140203,
+              36.5980097651482
+            ]
+          },
+          "23_delta": {
+            "B": [
+              28.6451998360351,
+              232.287220358849
+            ],
+            "C": [
+              39.7143938074048,
+              232.364607006311
+            ],
+            "main": [
+              1.30404443984156,
+              54.6440090239048
+            ],
+            "main_to_tail": [
+              1.33407577849884,
+              23.2138055562973
+            ],
+            "still_main": [
+              0.0097479376266435,
+              9.99999940395355
+            ],
+            "still_tail": [
+              0,
+              0
+            ],
+            "tail": [
+              1.32590973623774,
+              56.2136135995388
+            ],
+            "wrap": [
+              1.2789892591467,
+              26.7151998728514
+            ]
+          },
+          "34_delta": {
+            "B": [
+              27.2980323905918,
+              205.134796947241
+            ],
+            "C": [
+              50.0648960840954,
+              226.750406362116
+            ],
+            "main": [
+              0.706467615025498,
+              41.56260676682
+            ],
+            "main_to_tail": [
+              1.06905187265011,
+              25.4247986152768
+            ],
+            "still_main": [
+              0.00228520947573097,
+              1.50259986170568
+            ],
+            "still_tail": [
+              0.00230996979767669,
+              1.71520020521712
+            ],
+            "tail": [
+              0.681060193946504,
+              40.624402910471
+            ],
+            "wrap": [
+              1.03495299669205,
+              25.2295954898
+            ]
+          },
+          "45_delta": {
+            "B": [
+              53.5088972152902,
+              227.343598231673
+            ],
+            "C": [
+              41.570646297976,
+              222.723401449621
+            ],
+            "main": [
+              0.5794750868221,
+              29.0998113155365
+            ],
+            "main_to_tail": [
+              0.946994851118682,
+              40.0364072620869
+            ],
+            "still_main": [
+              0.00459149401238219,
+              9.00000706315041
+            ],
+            "still_tail": [
+              0.522361347093811,
+              14.0000067651272
+            ],
+            "tail": [
+              1.04720980230377,
+              31.1744163930416
+            ],
+            "wrap": [
+              0.573003063252113,
+              30.3569966554642
+            ]
+          },
+          "wire_main_615": [
+            22.78,
+            20.36,
+            20.01,
+            18.95,
+            22.1,
+            33.53,
+            36.33,
+            24.49,
+            18.43,
+            19.06,
+            18.9,
+            23.72,
+            26.2,
+            20.13,
+            19.37,
+            19.62
+          ],
+          "wire_main_645": [
+            23.14,
+            20.64,
+            20.52,
+            19.63,
+            21.87,
+            29.1,
+            24.34,
+            20.14,
+            24.06,
+            30.27,
+            23.02,
+            24.29,
+            25.79,
+            20.51,
+            19.35,
+            19.81
+          ],
+          "wire_tail_15": [
+            22.8,
+            20.56,
+            20.39,
+            19.56,
+            21.75,
+            33.81,
+            36.15,
+            24.3,
+            18.48,
+            19.49,
+            19.1,
+            23.53,
+            26.36,
+            19.74,
+            18.64,
+            19.84
+          ],
+          "wire_tail_45": [
+            22.76,
+            20.52,
+            20.26,
+            19.74,
+            22.07,
+            28.99,
+            23.98,
+            20.02,
+            22.83,
+            29.47,
+            24.38,
+            24.16,
+            25.72,
+            19.8,
+            18.66,
+            19.81
+          ]
+        }
+      },
+      "Replay": {
+        "test": "transit_replay",
+        "driver": "shipped shell and arm64 runtime",
+        "args": "--fixture --phone --language=zh",
+        "opts": {
+          "limit": 60,
+          "res": "844x390",
+          "quit": 5600
+        },
+        "exit": 0,
+        "seconds": 42.62,
+        "errors": 0,
+        "warnings": [],
+        "marker": "TRANSIT_REPLAY_RESULT checks=163 failures=0",
+        "passes": 163,
+        "failures": [],
+        "ok": true,
+        "record": {
+          "audio": "Dummy",
+          "capture_times": {
+            "first": 0.0166666666666667,
+            "glance": 20.1147200000001,
+            "hold": 18.6147296666669,
+            "last": 28.264425333333
+          },
+          "changes": [
+            "1@16",
+            "0@3448",
+            "2@3815",
+            "0@6348",
+            "3@6381",
+            "0@8215",
+            "4@8998",
+            "0@10798",
+            "5@10915",
+            "0@12215",
+            "6@12798",
+            "0@15581",
+            "7@15764",
+            "0@17581",
+            "8@18298",
+            "0@19764",
+            "9@19898",
+            "0@21931",
+            "10@22314",
+            "0@25181",
+            "11@26481",
+            "0@28314"
+          ],
+          "elapsed_ms": 29655,
+          "failures": [],
+          "language": "zh",
+          "last_time": 29.5643463333329,
+          "localized_strings": 240,
+          "meter_clock": {
+            "18.6": 17.3685260770975,
+            "26.48": 24.7060317460317,
+            "27.49": 25.7277097505669,
+            "28.3": 26.4707482993197,
+            "29.4": 27.4924263038549,
+            "6.38": 5.94430839002268,
+            "7.39": 6.87310657596372
+          },
+          "meter_discarded": 0,
+          "meter_seconds": 27.585306122449,
+          "mix_rate": 44100,
+          "passes": 163,
+          "report": "灰线  05  /  东门桥\n48 人全部登车\n用时 0:00\n击杀 0\n近战击杀 0\n受到伤害 0\n恢复护甲 0\n最高同屏敌人 0\n5 / 5",
+          "resolution": "(844, 390)",
+          "tap_peaks_on_mix_clock": [
+            0.570654630661011,
+            0.633779287338257,
+            0.539308726787567,
+            0.636103093624115
+          ],
+          "voice_peak_db": -3.90731644630432,
+          "widest_replay": "de"
+        }
+      },
+      "Start": {
+        "test": "startup_comparison",
+        "driver": "shipped shell and arm64 runtime",
+        "args": "android_loading_test android_audio_test tier=medium strict_entry full_story",
+        "opts": {
+          "limit": 30,
+          "quit": 8500
+        },
+        "exit": 0,
+        "seconds": 84.52,
+        "errors": 0,
+        "warnings": [
+          "WARNING: Unsupported or empty host language: "
+        ],
+        "marker": "STARTUP_COMPARISON_RESULT checks=28 failures=0",
+        "passes": 28,
+        "failures": [],
+        "ok": true,
+        "record": {
+          "ammunition_spent": 1,
+          "android_route": true,
+          "audio_driver": "Dummy",
+          "boot": [
+            {
+              "at_ms": 3166.7,
+              "frame": 27,
+              "ms": 0,
+              "step": "enter_tree"
+            },
+            {
+              "at_ms": 3281.5,
+              "frame": 27,
+              "ms": 22.2,
+              "step": "menus_build"
+            },
+            {
+              "at_ms": 3297.9,
+              "frame": 27,
+              "ms": 4.5,
+              "step": "ready_wiring"
+            },
+            {
+              "at_ms": 3299.9,
+              "frame": 27,
+              "ms": 1.6,
+              "step": "backdrop_instantiate"
+            },
+            {
+              "at_ms": 3389.3,
+              "frame": 28,
+              "ms": 1.5,
+              "step": "backdrop_attach"
+            },
+            {
+              "at_ms": 3868.3,
+              "frame": 38,
+              "ms": 496.2,
+              "step": "station_ready"
+            }
+          ],
+          "cache_first_hit": {},
+          "durations_ms": {
+            "blast_to_draw": 21.19,
+            "chapter_to_control": 77923.151,
+            "chapter_to_movement": 77956.413,
+            "chapter_to_opening": 7961.807,
+            "chapter_to_story": 8214.859,
+            "fire_to_draw": 33.058,
+            "fire_to_event": 0.373,
+            "menu_to_accept": 26.491,
+            "move_to_draw": 32.942,
+            "story_to_control": 69708.292,
+            "windup_to_blast": 814.666
+          },
+          "enemy_in_frustum": true,
+          "engine": "4.7.2-stable (custom_build)",
+          "explosion": {
+            "damage": 40,
+            "kind": "scripted_bloater",
+            "radius": 3.5,
+            "slot_visible": true
+          },
+          "failures": [],
+          "first_content": "loading_curtain",
+          "first_enemy_kind": "xeno",
+          "first_map_rect": [
+            24,
+            14,
+            472,
+            93
+          ],
+          "frame_windows": {
+            "blast_draw": {
+              "draw_index": 2253,
+              "frames": 6,
+              "peak_including_trigger_ms": 38.071,
+              "trigger_frame_ms": 38.071
+            },
+            "control": {
+              "draw_index": 2210,
+              "frames": 6,
+              "peak_including_trigger_ms": 59.878,
+              "trigger_frame_ms": 59.878
+            },
+            "first_enemy": {
+              "draw_index": 2216,
+              "frames": 6,
+              "peak_including_trigger_ms": 35.302,
+              "trigger_frame_ms": 34.956
+            },
+            "menu_draw": {
+              "draw_index": 47,
+              "frames": 6,
+              "peak_including_trigger_ms": 53.214,
+              "trigger_frame_ms": 32.693
+            },
+            "shot_draw": {
+              "draw_index": 2212,
+              "frames": 6,
+              "peak_including_trigger_ms": 34.956,
+              "trigger_frame_ms": 33.235
+            }
+          },
+          "max_fps": 30,
+          "moved_m": 0.0202102661132812,
+          "muzzle": {
+            "primed": 2,
+            "serial_delta": 1,
+            "visible_on_shot_draw": true
+          },
+          "passes": 28,
+          "rendering_method": "gl_compatibility",
+          "requested_tier": "medium",
+          "route": "full_story",
+          "scale": 1,
+          "since_request_ms": {
+            "blast": 82498.405,
+            "blast_draw": 82519.595,
+            "chapter_mounted": 5031.583,
+            "chapter_tap": 3178.994,
+            "control": 81102.145,
+            "fire_input": 81135.584,
+            "first_content": 479.848,
+            "first_draw": 479.848,
+            "first_enemy": 81279.963,
+            "game_root": 2422.41,
+            "main": 486.011,
+            "menu_draw": 3152.752,
+            "move_input": 81102.465,
+            "moved": 81135.407,
+            "opening_ready": 11140.801,
+            "request": 0,
+            "shot": 81135.957,
+            "shot_draw": 81168.642,
+            "spawn_bloater": 81680.799,
+            "story_draw": 11393.853,
+            "tap_accepted": 3179.243,
+            "tap_returned": 3179.248,
+            "windup": 81683.739
+          },
+          "tier": "medium",
+          "viewport": "(1280, 720)",
+          "watched_scripts": 29,
+          "weapon": "bolter"
+        }
+      }
+    },
+    "total_assertions": 639
+  },
+  "browsers": {
+    "method": "Each independently extracted client launch uses the unmodified Play Web.command --no-browser --port 0 with a clean profile and Chrome on Apple M2, local network only. Desktop keyboard and mouse, narrow-screen simulated touch. No settings or storage writes by the harness. Release indicates the export channel. All downloads were requested by a real Read and Download gesture in a second same-origin tab while the game remained open. Each downloaded journal is expected to lack its launch-end row. Samples were analyzed locally and discarded. No off-origin requests observed. The 960 run saved the original first download, then selected Simplified Chinese through the existing UI and reloaded. The second read includes the same first 17 rows. No merged tally uses overlapping downloads. The two warnings concern missing host language and occlusion disabled in this engine.",
+    "live844": {
+      "touch": true,
+      "width": 844,
+      "height": 390,
+      "shell": "unpacked launcher",
+      "block": 0,
+      "err": {},
+      "warning": {
+        "WARNING: Unsupported or empty host language:": 1,
+        "at: push_warning (core/variant/variant_utility.cpp:1033)": 1,
+        "WARNING: Occlusion culling is disabled at build-time.": 1,
+        "at: _print_warning (./servers/rendering/renderer_scene_occlusion_cull.h:211)": 1
+      },
+      "log": {
+        "boot": 7.147,
+        "station": 16.621,
+        "load": 22.352,
+        "opening": 29.203,
+        "story": 37.478,
+        "play": 43.287,
+        "both": 48.454,
+        "walked": 49.088,
+        "pause": 49.752,
+        "map": 54.619,
+        "resume": 60.053,
+        "pause2": 60.719,
+        "returned": 62.622,
+        "review": 69.256
+      },
+      "clicks": [
+        [
+          21.464,
+          "tap",
+          137,
+          146
+        ],
+        [
+          41.991,
+          "tap",
+          774,
+          40
+        ],
+        [
+          47.339,
+          "Start",
+          [
+            [
+              126,
+              281
+            ]
+          ]
+        ],
+        [
+          47.509,
+          "Move",
+          [
+            [
+              126,
+              236
+            ]
+          ]
+        ],
+        [
+          47.707,
+          "Start",
+          [
+            [
+              126,
+              236
+            ],
+            [
+              729,
+              215
+            ]
+          ]
+        ],
+        [
+          48.454,
+          "End",
+          []
+        ],
+        [
+          49.088,
+          "tap",
+          813,
+          60
+        ],
+        [
+          53.953,
+          "tap",
+          422,
+          25
+        ],
+        [
+          59.344,
+          "tap",
+          636,
+          126
+        ],
+        [
+          60.053,
+          "tap",
+          815,
+          61
+        ],
+        [
+          60.719,
+          "tap",
+          416,
+          295
+        ]
+      ],
+      "browser": "159.0.8154.113",
+      "isolated": true,
+      "title": "Last Train Out",
+      "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "fullscreen_button": true,
+      "active": true,
+      "engine": "Godot Engine v4.7.2.stable.custom_build",
+      "renderer": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+      "warm": 27.558,
+      "beforeRead": [
+        "尚未读取。关闭此页即可放弃。",
+        "",
+        true
+      ],
+      "afterRead": [
+        "会话尚未闭合或记录有缺口，仅可下载有效行。 文件内通道 release",
+        "找到 1 份　有效 12 行　跳过 0 行　不可读 0 份　不完整 1 份　写满 0 份",
+        false
+      ],
+      "download": "gravefare-review.jsonl",
+      "afterSave": [
+        "已请求下载，请核对本机下载目录。本页数据已清空。",
+        "",
+        true
+      ],
+      "pointer_events": [],
+      "server_exit": 0,
+      "distinct_resources": 47,
+      "chunk_files": 40,
+      "http_status": [
+        200
+      ],
+      "manual_download": {
+        "bytes": 2376,
+        "lines": 12,
+        "channel": "release",
+        "quality": {
+          "bad_lines": 0,
+          "capped": 0,
+          "conflicts": 0,
+          "duplicate_rows": 0,
+          "launches": 1,
+          "missing_sequence": 0,
+          "open_attempts": 0,
+          "unclosed": 1
+        },
+        "counts": {
+          "actions": 1,
+          "continues": 0,
+          "ready": 1,
+          "resolved": 1,
+          "wins": 0,
+          "open": 0,
+          "exits": 1,
+          "ends": {
+            "menu": 1
+          },
+          "restart": 0
+        },
+        "local_summary": {
+          "admitted": 2
+        },
+        "events": [
+          "launch",
+          "request",
+          "load",
+          "mount",
+          "film",
+          "film",
+          "film",
+          "visible",
+          "ready",
+          "step",
+          "action",
+          "end"
+        ],
+        "known_outcomes": [
+          {
+            "event": "end",
+            "chapter": 1,
+            "reason": "menu",
+            "step": "d54_m1_gallery",
+            "source": "select",
+            "active": 77,
+            "combat": {
+              "shots": 6,
+              "hits": 2,
+              "kills": 1
+            },
+            "hitches": 0,
+            "gaps": 0,
+            "life": 1
+          }
+        ]
+      }
+    },
+    "live960": {
+      "touch": true,
+      "width": 960,
+      "height": 540,
+      "shell": "unpacked launcher",
+      "block": 0,
+      "err": {},
+      "warning": {
+        "WARNING: Unsupported or empty host language:": 1,
+        "at: push_warning (core/variant/variant_utility.cpp:1033)": 1,
+        "WARNING: Occlusion culling is disabled at build-time.": 1,
+        "at: _print_warning (./servers/rendering/renderer_scene_occlusion_cull.h:211)": 1
+      },
+      "log": {
+        "boot": 7.07,
+        "station": 16.311,
+        "load": 24.309,
+        "ready": 31.42,
+        "both": 37.802,
+        "walked": 38.502,
+        "pause": 39.203,
+        "map": 50.8,
+        "resume": 56.769,
+        "pause2": 57.567,
+        "restart": 58.573,
+        "shot2": 67.808,
+        "returned": 70.136,
+        "review": 77.121,
+        "settings": 86.52,
+        "lang": 92.752,
+        "settingzh": 98.554,
+        "stationzh": 99.556,
+        "reload": 114.176,
+        "reloaded": 123.549,
+        "reloadmenu": 132.525,
+        "gate": 133.789,
+        "checkgate": 142.956,
+        "backgate": 143.759,
+        "review2": 151.83
+      },
+      "clicks": [
+        [
+          23.454,
+          "tap",
+          169,
+          263
+        ],
+        [
+          36.569,
+          "Start",
+          [
+            [
+              142,
+              386
+            ]
+          ]
+        ],
+        [
+          36.74,
+          "Move",
+          [
+            [
+              138,
+              328
+            ]
+          ]
+        ],
+        [
+          36.936,
+          "Start",
+          [
+            [
+              138,
+              328
+            ],
+            [
+              793,
+              295
+            ]
+          ]
+        ],
+        [
+          37.802,
+          "End",
+          []
+        ],
+        [
+          38.502,
+          "tap",
+          922,
+          85
+        ],
+        [
+          50.118,
+          "tap",
+          479,
+          36
+        ],
+        [
+          56.032,
+          "tap",
+          778,
+          177
+        ],
+        [
+          56.769,
+          "tap",
+          921,
+          83
+        ],
+        [
+          57.567,
+          "tap",
+          482,
+          253
+        ],
+        [
+          66.678,
+          "Start",
+          [
+            [
+              803,
+              295
+            ]
+          ]
+        ],
+        [
+          67.103,
+          "End",
+          []
+        ],
+        [
+          67.808,
+          "tap",
+          921,
+          83
+        ],
+        [
+          68.346,
+          "tap",
+          480,
+          406
+        ],
+        [
+          85.728,
+          "tap",
+          838,
+          46
+        ],
+        [
+          91.61,
+          "tap",
+          202,
+          196
+        ],
+        [
+          91.991,
+          "tap",
+          760,
+          130
+        ],
+        [
+          97.646,
+          "tap",
+          610,
+          125
+        ],
+        [
+          98.554,
+          "tap",
+          202,
+          454
+        ],
+        [
+          132.525,
+          "tap",
+          183,
+          328
+        ],
+        [
+          141.612,
+          "tap",
+          608,
+          338
+        ],
+        [
+          142.956,
+          "tap",
+          607,
+          402
+        ]
+      ],
+      "browser": "159.0.8154.113",
+      "isolated": true,
+      "title": "Last Train Out",
+      "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "fullscreen_button": true,
+      "active": true,
+      "engine": "Godot Engine v4.7.2.stable.custom_build",
+      "renderer": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+      "warm": 58.002,
+      "beforeRead": [
+        "尚未读取。关闭此页即可放弃。",
+        "",
+        true
+      ],
+      "afterRead": [
+        "会话尚未闭合或记录有缺口，仅可下载有效行。 文件内通道 release",
+        "找到 1 份　有效 17 行　跳过 0 行　不可读 0 份　不完整 1 份　写满 0 份",
+        false
+      ],
+      "download": "gravefare-review.jsonl",
+      "afterSave": [
+        "已请求下载，请核对本机下载目录。本页数据已清空。",
+        "",
+        true
+      ],
+      "beforeReload": {
+        "err": {},
+        "count": 47,
+        "time": 107.546,
+        "pointer": []
+      },
+      "beforeRead2": [
+        "尚未读取。关闭此页即可放弃。",
+        "",
+        true
+      ],
+      "afterRead2": [
+        "会话尚未闭合或记录有缺口，仅可下载有效行。 文件内通道 release",
+        "找到 2 份　有效 24 行　跳过 0 行　不可读 0 份　不完整 2 份　写满 0 份",
+        false
+      ],
+      "afterSave2": [
+        "已请求下载，请核对本机下载目录。本页数据已清空。",
+        "",
+        true
+      ],
+      "pointer_events": [],
+      "server_exit": 0,
+      "distinct_resources": 47,
+      "chunk_files": 40,
+      "http_status": [
+        200
+      ],
+      "manual_download": {
+        "bytes": 3356,
+        "lines": 17,
+        "channel": "release",
+        "quality": {
+          "bad_lines": 0,
+          "capped": 0,
+          "conflicts": 0,
+          "duplicate_rows": 0,
+          "launches": 1,
+          "missing_sequence": 0,
+          "open_attempts": 0,
+          "unclosed": 1
+        },
+        "counts": {
+          "actions": 2,
+          "continues": 0,
+          "ready": 2,
+          "resolved": 2,
+          "wins": 0,
+          "open": 0,
+          "exits": 1,
+          "ends": {
+            "menu": 1,
+            "restart": 1
+          },
+          "restart": 1
+        },
+        "local_summary": {
+          "admitted": 4
+        },
+        "events": [
+          "launch",
+          "request",
+          "load",
+          "mount",
+          "visible",
+          "ready",
+          "step",
+          "action",
+          "request",
+          "load",
+          "end",
+          "mount",
+          "visible",
+          "ready",
+          "step",
+          "action",
+          "end"
+        ],
+        "chapters": [
+          {
+            "chapter": 2,
+            "requests": 2,
+            "actions": 2,
+            "ready": 2,
+            "resolved": 2,
+            "exits": 1,
+            "open": 0,
+            "restart": 1,
+            "wins": 0,
+            "ends": {
+              "menu": 1,
+              "restart": 1
+            }
+          }
+        ],
+        "known_outcomes": [
+          {
+            "event": "end",
+            "chapter": 2,
+            "reason": "restart",
+            "step": "d54_m2_valves",
+            "source": "select",
+            "active": 101,
+            "combat": {
+              "shots": 6
+            },
+            "hitches": 1,
+            "gaps": 0,
+            "life": 1
+          },
+          {
+            "event": "end",
+            "chapter": 2,
+            "reason": "menu",
+            "step": "d54_m2_valves",
+            "source": "restart",
+            "active": 95,
+            "combat": {
+              "shots": 3
+            },
+            "hitches": 0,
+            "gaps": 0,
+            "life": 1
+          }
+        ]
+      },
+      "afterReloadRead": {
+        "bytes": 4623,
+        "lines": 24,
+        "channel": "release",
+        "quality": {
+          "bad_lines": 0,
+          "capped": 0,
+          "conflicts": 0,
+          "duplicate_rows": 0,
+          "launches": 2,
+          "missing_sequence": 0,
+          "open_attempts": 0,
+          "unclosed": 2
+        },
+        "counts": {
+          "actions": 2,
+          "continues": 0,
+          "ready": 2,
+          "resolved": 2,
+          "wins": 0,
+          "open": 0,
+          "exits": 1,
+          "ends": {
+            "menu": 1,
+            "restart": 1
+          },
+          "restart": 1
+        },
+        "local_summary": {
+          "admitted": 6,
+          "limited": 1
+        },
+        "events": [
+          "launch",
+          "request",
+          "gate",
+          "gate",
+          "gate",
+          "gate",
+          "cancel",
+          "launch",
+          "request",
+          "load",
+          "mount",
+          "visible",
+          "ready",
+          "step",
+          "action",
+          "request",
+          "load",
+          "end",
+          "mount",
+          "visible",
+          "ready",
+          "step",
+          "action",
+          "end"
+        ],
+        "chapters": [
+          {
+            "chapter": 2,
+            "requests": 2,
+            "actions": 2,
+            "ready": 2,
+            "resolved": 2,
+            "exits": 1,
+            "open": 0,
+            "restart": 1,
+            "wins": 0,
+            "ends": {
+              "menu": 1,
+              "restart": 1
+            }
+          },
+          {
+            "chapter": 3,
+            "requests": 1,
+            "actions": 0,
+            "ready": 0,
+            "resolved": 0,
+            "exits": 0,
+            "open": 0,
+            "restart": 0,
+            "wins": 0,
+            "ends": {}
+          }
+        ],
+        "gates": {},
+        "third": {
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0,
+          "gate": {
+            "approval_per_check": 0,
+            "back": 1,
+            "back_per_panel": 1,
+            "checks": 2,
+            "first_check_wait": {
+              "n": 1,
+              "p50_s": 0,
+              "p95_s": 0
+            },
+            "first_checks": 1,
+            "paired_backs": 1,
+            "present": 1,
+            "retry_checks": 1,
+            "returned_before_ready": 1,
+            "unresolved": 2
+          }
+        },
+        "known_outcomes": [
+          {
+            "event": "end",
+            "chapter": 2,
+            "reason": "restart",
+            "step": "d54_m2_valves",
+            "source": "select",
+            "active": 101,
+            "combat": {
+              "shots": 6
+            },
+            "hitches": 1,
+            "gaps": 0,
+            "life": 1
+          },
+          {
+            "event": "end",
+            "chapter": 2,
+            "reason": "menu",
+            "step": "d54_m2_valves",
+            "source": "restart",
+            "active": 95,
+            "combat": {
+              "shots": 3
+            },
+            "hitches": 0,
+            "gaps": 0,
+            "life": 1
+          }
+        ],
+        "unchanged_rows_from_first_download": 17
+      }
+    },
+    "liveDesk": {
+      "touch": false,
+      "width": 1280,
+      "height": 720,
+      "shell": "unpacked launcher",
+      "block": 0,
+      "err": {},
+      "warning": {
+        "WARNING: Unsupported or empty host language:": 1,
+        "at: push_warning (core/variant/variant_utility.cpp:1033)": 1,
+        "WARNING: Occlusion culling is disabled at build-time.": 1,
+        "at: _print_warning (./servers/rendering/renderer_scene_occlusion_cull.h:211)": 1
+      },
+      "log": {
+        "boot": 5.281,
+        "station": 18.606,
+        "story": 35.455,
+        "play": 44.256,
+        "walked": 53.725,
+        "map": 54.584,
+        "reload": 65.154,
+        "pause": 65.999,
+        "attacked": 81.889,
+        "life": 90.648,
+        "died": 97.633,
+        "result": 104.899,
+        "restart": 113.402,
+        "moved2": 121.854,
+        "menu": 124.02,
+        "review": 131.836
+      },
+      "clicks": [
+        [
+          24.638,
+          "click",
+          223,
+          265
+        ],
+        [
+          42.986,
+          "T"
+        ],
+        [
+          52.527,
+          "W+primary"
+        ],
+        [
+          53.725,
+          "M"
+        ],
+        [
+          62.241,
+          "click",
+          1004,
+          235
+        ],
+        [
+          62.95,
+          "R"
+        ],
+        [
+          65.154,
+          "Escape"
+        ],
+        [
+          73.541,
+          "click",
+          645,
+          230
+        ],
+        [
+          73.995,
+          "Hold W"
+        ],
+        [
+          111.252,
+          "click",
+          415,
+          548
+        ],
+        [
+          120.039,
+          "T after death"
+        ],
+        [
+          121.076,
+          "A"
+        ],
+        [
+          122.488,
+          "click",
+          636,
+          544
+        ]
+      ],
+      "browser": "159.0.8154.113",
+      "isolated": true,
+      "title": "Last Train Out",
+      "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "fullscreen_button": false,
+      "active": true,
+      "engine": "Godot Engine v4.7.2.stable.custom_build",
+      "renderer": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+      "warm": 111.563,
+      "beforeRead": [
+        "尚未读取。关闭此页即可放弃。",
+        "",
+        true
+      ],
+      "afterRead": [
+        "会话尚未闭合或记录有缺口，仅可下载有效行。 文件内通道 release",
+        "找到 1 份　有效 24 行　跳过 0 行　不可读 0 份　不完整 1 份　写满 0 份",
+        false
+      ],
+      "download": "gravefare-review.jsonl",
+      "afterSave": [
+        "已请求下载，请核对本机下载目录。本页数据已清空。",
+        "",
+        true
+      ],
+      "pointer_events": [
+        [
+          39219,
+          true
+        ],
+        [
+          50058,
+          false
+        ],
+        [
+          58613,
+          true
+        ],
+        [
+          61430,
+          false
+        ],
+        [
+          69919,
+          true
+        ],
+        [
+          94670,
+          false
+        ],
+        [
+          116364,
+          true
+        ],
+        [
+          118127,
+          false
+        ]
+      ],
+      "server_exit": 0,
+      "distinct_resources": 47,
+      "chunk_files": 40,
+      "http_status": [
+        200
+      ],
+      "manual_download": {
+        "bytes": 5124,
+        "lines": 24,
+        "channel": "release",
+        "quality": {
+          "bad_lines": 0,
+          "capped": 0,
+          "conflicts": 0,
+          "duplicate_rows": 0,
+          "launches": 1,
+          "missing_sequence": 0,
+          "open_attempts": 0,
+          "unclosed": 1
+        },
+        "counts": {
+          "actions": 2,
+          "continues": 0,
+          "ready": 2,
+          "resolved": 2,
+          "wins": 0,
+          "open": 0,
+          "exits": 1,
+          "ends": {
+            "menu": 1,
+            "restart": 1
+          },
+          "restart": 1
+        },
+        "local_summary": {
+          "admitted": 4
+        },
+        "events": [
+          "launch",
+          "request",
+          "load",
+          "mount",
+          "film",
+          "film",
+          "film",
+          "visible",
+          "ready",
+          "step",
+          "action",
+          "death",
+          "request",
+          "load",
+          "end",
+          "mount",
+          "film",
+          "film",
+          "film",
+          "visible",
+          "ready",
+          "step",
+          "action",
+          "end"
+        ],
+        "chapters": [
+          {
+            "chapter": 1,
+            "requests": 2,
+            "actions": 2,
+            "ready": 2,
+            "resolved": 2,
+            "exits": 1,
+            "open": 0,
+            "restart": 1,
+            "wins": 0,
+            "ends": {
+              "menu": 1,
+              "restart": 1
+            }
+          }
+        ],
+        "known_outcomes": [
+          {
+            "event": "end",
+            "chapter": 1,
+            "reason": "restart",
+            "step": "d54_m1_gallery",
+            "source": "select",
+            "active": 372,
+            "combat": {
+              "shots": 4,
+              "hits": 1,
+              "kills": 1,
+              "reload_starts": 1,
+              "reloads": 1,
+              "damage": 200
+            },
+            "hitches": 0,
+            "gaps": 0,
+            "life": 1
+          },
+          {
+            "event": "end",
+            "chapter": 1,
+            "reason": "menu",
+            "step": "d54_m1_gallery",
+            "source": "restart",
+            "active": 17,
+            "combat": {},
+            "hitches": 0,
+            "gaps": 0,
+            "life": 1
+          }
+        ]
+      },
+      "death": {
+        "channel": "release",
+        "event": "death",
+        "chapter": 1,
+        "source": "select",
+        "active": 372,
+        "step": "d54_m1_gallery",
+        "checkpoint": "none",
+        "life": 1,
+        "hints": 0,
+        "deaths": 1,
+        "frames": 2228,
+        "hitches": 0,
+        "gaps": 0,
+        "combat": {
+          "shots": 4,
+          "hits": 1,
+          "kills": 1,
+          "reload_starts": 1,
+          "reloads": 1,
+          "damage": 200
+        },
+        "fire": {
+          "bolter": 4
+        },
+        "route": {
+          "peak_enemies": 3,
+          "armor_gained": 0
+        },
+        "cause": "xeno",
+        "area": "objective"
+      }
+    }
+  },
+  "evidence": {
+    "web-archive-play.png": [
+      484787,
+      "474ae0ab25a014ee81a1bd01be93081478161fe5ea79bd5b5f082d3642621c51"
+    ],
+    "web-archive-review.png": [
+      110225,
+      "391f8af9f65b1c0d13a1b7917d1fd418a467629eaa5893a83e9c779bd9aec06c"
+    ],
+    "web-archive-zh.png": [
+      690950,
+      "97f19996bfe01b0f83b7bfc04a5e02eec444c17887c07a79cbd44e2b93e4b917"
+    ],
+    "web-archive-sample.html": [
+      59231,
+      "62b625e78573f6307616191b33fa4cd9f902832152af9b2364366f5d775b557d"
+    ]
+  },
+  "extras": {
+    "archives": [
+      [
+        "Gravefare-Review-Tools.zip",
+        56540,
+        5,
+        "d632d87bf315d273573107866eb4adb61cbaf3c16ab5bb5779abe8b4e15d8359"
+      ],
+      [
+        "Gravefare-CG-Review.zip",
+        188672550,
+        11,
+        "1908398f898d7fe135d541a4c5d817360d9c0489c3fd9339241721c0b1755245"
+      ]
+    ],
+    "entries": {
+      "Gravefare-Review-Tools/Gravefare-Review-Tools/README.md": [
+        4473,
+        "4246dbfac69a67cb1648c2b198311ec049e79c704b99e85661d51c30f77fa432"
+      ],
+      "Gravefare-Review-Tools/Gravefare-Review-Tools/field-review.html": [
+        141498,
+        "e68b64ed6997f7e06b9a5e57c729e53b3ad4e9772aa52bc39bfc04e73940effd"
+      ],
+      "Gravefare-Review-Tools/Gravefare-Review-Tools/wait-and-retry.html": [
+        115240,
+        "be5c9a785d64c7ffc6014afcd8c906c6b1b59fab4afabf192bb67f02cce2b124"
+      ],
+      "Gravefare-Review-Tools/Gravefare-Review-Tools/tools/field/campaign_report.py": [
+        32817,
+        "0acf898c64a185b205248966122922198a622b413d8442fe4254fbc6ae1e580c"
+      ],
+      "Gravefare-Review-Tools/Gravefare-Review-Tools/tools/field/campaign_dashboard.py": [
+        36355,
+        "fef1c6d7998ab65c9f2529a4978f8a0289049cce20527c3bbd1712592cdefc9f"
+      ],
+      "Gravefare-CG-Review/ReadMe.txt": [
+        2234,
+        "b2512519a7656c811240d14ae5d2a26f324e466d85ad83bb43b758bc8685a8ae"
+      ],
+      "Gravefare-CG-Review/Chapters/T12.mp4": [
+        35956860,
+        "f97b5e7f404b8e6156212a5d8e860c7cc545bfcce61c17c3e4c2e85724b25270"
+      ],
+      "Gravefare-CG-Review/Chapters/T23.mp4": [
+        33958113,
+        "bb4937bfa6d2eae0dca32bec6180816c7b64054bf86bc091d17b83e4e8933829"
+      ],
+      "Gravefare-CG-Review/Chapters/T34.mp4": [
+        34113368,
+        "e7edcf15194e6b84a55aa67ea79d4d52376fe958b4e9c8d7b19e8618a9bdf1d3"
+      ],
+      "Gravefare-CG-Review/Chapters/T45.mp4": [
+        30829719,
+        "bcfa29378f21f0a059fe85340e7f189487b0ad480a3525b43b2b48f74a0f62f8"
+      ],
+      "Gravefare-CG-Review/Loops/T12_tail.mp4": [
+        1215485,
+        "1b1abaa504be419bd2efdebe02d3f06b44c5894bf42e75a0b855768d38276298"
+      ],
+      "Gravefare-CG-Review/Loops/T23_tail.mp4": [
+        417719,
+        "d46bd96419972cf8cec2686a81346ef1b1aef8e2dbdd9399577db97959332ef0"
+      ],
+      "Gravefare-CG-Review/Loops/T34_tail.mp4": [
+        420222,
+        "80a54bb75c6cce7add651122abfa4bcce519393d1e34dbe63a54799b52e172ad"
+      ],
+      "Gravefare-CG-Review/Loops/T45_tail.mp4": [
+        9230188,
+        "5e5e49e933faca872c6675f984f92aab3e295662f8e6cdd4a09f4e759bd918e5"
+      ],
+      "Gravefare-CG-Review/After-Victory/FirstView.html": [
+        26403,
+        "2232fda99416e2e454b8fc7bc1e4056293fb97445dcebdf4048ff018ce49b5d7"
+      ],
+      "Gravefare-CG-Review/After-Victory/AfterTwoTaps.mp4": [
+        42500973,
+        "e587dd6e23aeb639e6968c2fabcb39a49a4f394f94be0e6f2c5da79ca7136bfe"
+      ],
+      "Gravefare-Review-Tools/README.md": [
+        4721,
+        "2044bde8c853997412089eba07fa22ad0ea30c18cdd39cd7e09cbb23cc284ac8"
+      ],
+      "Gravefare-Review-Tools/field-review.html": [
+        141528,
+        "65eec220ff315cdeacd61c454e166fb71c5806978553c0bfc905d9e1841b845c"
+      ],
+      "Gravefare-Review-Tools/wait-and-retry.html": [
+        115240,
+        "1ee6539eb066555bba237139bed27cc4da5d617817b58776cb7035afff1c8017"
+      ],
+      "Gravefare-Review-Tools/tools/field/campaign_report.py": [
+        32817,
+        "0acf898c64a185b205248966122922198a622b413d8442fe4254fbc6ae1e580c"
+      ],
+      "Gravefare-Review-Tools/tools/field/campaign_dashboard.py": [
+        36373,
+        "64559145052e2cb7ad032bdd976f68204f3bbff3cf3e274384d53abeb5eb040a"
+      ]
+    },
+    "screening": {
+      "resolution": [
+        1920,
+        1080
+      ],
+      "duration": 28.3,
+      "frames": 849,
+      "dropped": 0,
+      "unmuted": true,
+      "ended": true,
+      "cues": [
+        0,
+        3779,
+        6346,
+        8981,
+        10880,
+        12781,
+        15714,
+        18280,
+        19879,
+        22280,
+        26445
+      ],
+      "b09": true,
+      "lang": "zh"
+    },
+    "browser": "159.0.8154.113",
+    "tables": [
+      [
+        "field-review",
+        [
+          [
+            1260,
+            1260,
+            0,
+            53,
+            1
+          ],
+          [
+            390,
+            390,
+            0,
+            53,
+            1
+          ]
+        ]
+      ],
+      [
+        "wait-and-retry",
+        [
+          [
+            1260,
+            1260,
+            0,
+            45,
+            1
+          ],
+          [
+            390,
+            390,
+            0,
+            45,
+            1
+          ]
+        ]
+      ],
+      [
+        "journey",
+        [
+          [
+            1260,
+            1260,
+            0,
+            29,
+            1
+          ],
+          [
+            390,
+            390,
+            0,
+            29,
+            1
+          ]
+        ]
+      ],
+      [
+        "recovery",
+        [
+          [
+            1260,
+            1260,
+            0,
+            26,
+            1
+          ],
+          [
+            390,
+            390,
+            0,
+            26,
+            1
+          ]
+        ]
+      ],
+      [
+        "websample",
+        [
+          [
+            1260,
+            1260,
+            0,
+            21,
+            1
+          ],
+          [
+            390,
+            390,
+            0,
+            21,
+            1
+          ]
+        ]
+      ],
+      [
+        "webkeys",
+        [
+          [
+            1260,
+            1260,
+            0,
+            21,
+            1
+          ],
+          [
+            390,
+            390,
+            0,
+            21,
+            1
+          ]
+        ]
+      ],
+      [
+        "nativeMenu",
+        [
+          [
+            1260,
+            1260,
+            0,
+            17,
+            1
+          ],
+          [
+            390,
+            390,
+            0,
+            17,
+            1
+          ]
+        ]
+      ]
+    ],
+    "columns": "Viewport width, document width, script count, table count, heading count",
+    "errors": [],
+    "blocked": 0,
+    "tool_tests": {
+      "tests": 20,
+      "duration_s": 0.14,
+      "ok": true
+    },
+    "reports": {
+      "webkeys": {
+        "sample": "webkeys",
+        "profiles": 1,
+        "files": 1,
+        "channel": "release",
+        "quality": {
+          "bad_lines": 0,
+          "capped": 0,
+          "conflicts": 0,
+          "duplicate_rows": 0,
+          "launches": 1,
+          "missing_sequence": 0,
+          "open_attempts": 0,
+          "unclosed": 1
+        },
+        "counts": [
+          {
+            "chapter": 1,
+            "requests": 2,
+            "actions": 2,
+            "ready": 2,
+            "wins": 0,
+            "exits": 1,
+            "resolved": 2,
+            "open": 0,
+            "restart": 1
+          },
+          {
+            "chapter": 2,
+            "requests": 0,
+            "actions": 0,
+            "ready": 0,
+            "wins": 0,
+            "exits": 0,
+            "resolved": 0,
+            "open": 0,
+            "restart": 0
+          },
+          {
+            "chapter": 3,
+            "requests": 0,
+            "actions": 0,
+            "ready": 0,
+            "wins": 0,
+            "exits": 0,
+            "resolved": 0,
+            "open": 0,
+            "restart": 0
+          },
+          {
+            "chapter": 4,
+            "requests": 0,
+            "actions": 0,
+            "ready": 0,
+            "wins": 0,
+            "exits": 0,
+            "resolved": 0,
+            "open": 0,
+            "restart": 0
+          },
+          {
+            "chapter": 5,
+            "requests": 0,
+            "actions": 0,
+            "ready": 0,
+            "wins": 0,
+            "exits": 0,
+            "resolved": 0,
+            "open": 0,
+            "restart": 0
+          }
+        ],
+        "csv_rows": 6,
+        "exports": {
+          "json": [
+            37464,
+            "ab43b9fb4256defef4ee0a6f1d48bf08721b85c72ea0aac52939952ac8bdfa1e"
+          ],
+          "csv": [
+            588,
+            "7f8775a756ed80ecd089da693a631a1f3a8552782c888b8e9e7c10080377e2e2"
+          ],
+          "html": [
+            57553,
+            "4a2606fefee011411c2feac155a285fd11aa8de5f6a1a0e80e1bf6dd1c9f8834"
+          ]
+        },
+        "protected": true,
+        "raw_launch_strings": 0
+      },
+      "websample": {
+        "sample": "websample",
+        "profiles": 3,
+        "files": 2,
+        "channel": "release",
+        "quality": {
+          "bad_lines": 0,
+          "capped": 0,
+          "conflicts": 0,
+          "duplicate_rows": 0,
+          "launches": 3,
+          "missing_sequence": 0,
+          "open_attempts": 0,
+          "unclosed": 3
+        },
+        "counts": [
+          {
+            "chapter": 1,
+            "requests": 1,
+            "actions": 1,
+            "ready": 1,
+            "wins": 0,
+            "exits": 1,
+            "resolved": 1,
+            "open": 0,
+            "restart": 0
+          },
+          {
+            "chapter": 2,
+            "requests": 2,
+            "actions": 2,
+            "ready": 2,
+            "wins": 0,
+            "exits": 1,
+            "resolved": 2,
+            "open": 0,
+            "restart": 1
+          },
+          {
+            "chapter": 3,
+            "requests": 1,
+            "actions": 0,
+            "ready": 0,
+            "wins": 0,
+            "exits": 0,
+            "resolved": 0,
+            "open": 0,
+            "restart": 0
+          },
+          {
+            "chapter": 4,
+            "requests": 0,
+            "actions": 0,
+            "ready": 0,
+            "wins": 0,
+            "exits": 0,
+            "resolved": 0,
+            "open": 0,
+            "restart": 0
+          },
+          {
+            "chapter": 5,
+            "requests": 0,
+            "actions": 0,
+            "ready": 0,
+            "wins": 0,
+            "exits": 0,
+            "resolved": 0,
+            "open": 0,
+            "restart": 0
+          }
+        ],
+        "csv_rows": 6,
+        "exports": {
+          "json": [
+            38165,
+            "4d148822c2a5e1f396c28857c3dde77e047bdf305969f05cc967fc8f6a71f6f7"
+          ],
+          "csv": [
+            607,
+            "a94bf4e78e2c71e589c84a41f64398799f3cb016dbfd168aa8bfd1497790fc55"
+          ],
+          "html": [
+            59231,
+            "62b625e78573f6307616191b33fa4cd9f902832152af9b2364366f5d775b557d"
+          ]
+        },
+        "protected": true,
+        "raw_launch_strings": 0
+      },
+      "nativeMenu": {
+        "sample": "nativeMenu",
+        "profiles": 1,
+        "files": 1,
+        "channel": "preview",
+        "quality": {
+          "bad_lines": 0,
+          "capped": 0,
+          "conflicts": 0,
+          "duplicate_rows": 0,
+          "launches": 1,
+          "missing_sequence": 0,
+          "open_attempts": 0,
+          "unclosed": 0
+        },
+        "counts": [
+          {
+            "chapter": 1,
+            "requests": 0,
+            "actions": 0,
+            "ready": 0,
+            "wins": 0,
+            "exits": 0,
+            "resolved": 0,
+            "open": 0,
+            "restart": 0
+          },
+          {
+            "chapter": 2,
+            "requests": 0,
+            "actions": 0,
+            "ready": 0,
+            "wins": 0,
+            "exits": 0,
+            "resolved": 0,
+            "open": 0,
+            "restart": 0
+          },
+          {
+            "chapter": 3,
+            "requests": 0,
+            "actions": 0,
+            "ready": 0,
+            "wins": 0,
+            "exits": 0,
+            "resolved": 0,
+            "open": 0,
+            "restart": 0
+          },
+          {
+            "chapter": 4,
+            "requests": 0,
+            "actions": 0,
+            "ready": 0,
+            "wins": 0,
+            "exits": 0,
+            "resolved": 0,
+            "open": 0,
+            "restart": 0
+          },
+          {
+            "chapter": 5,
+            "requests": 0,
+            "actions": 0,
+            "ready": 0,
+            "wins": 0,
+            "exits": 0,
+            "resolved": 0,
+            "open": 0,
+            "restart": 0
+          }
+        ],
+        "csv_rows": 6,
+        "exports": {
+          "json": [
+            36176,
+            "ad0e865d2c9d2d69ae088053e095a82725d45946d2fc2cc5fe9011ed3ea31bb5"
+          ],
+          "csv": [
+            569,
+            "c6857f8cd6fc2fa105449b49896bca993c3d8e909158a2e8904670a91d2fa2f2"
+          ],
+          "html": [
+            53933,
+            "d3f9bd4ece4d7f6b5df481513bf28df73020b4067a0d286ccd8c0db6df55891a"
+          ]
+        },
+        "protected": true,
+        "raw_launch_strings": 0
+      }
+    },
+    "scope": "The 11-entry viewing ZIP played its unmodified FirstView in real time with Simplified Chinese. Browser sound output was muted. An eval-based harness wait was blocked by the page CSP. Retested without that wait, retaining the original CSP. Five-entry tools ZIP on a separate path. Chrome tested the two standalone examples plus five reports from controlled play. The presentation-only report revision uses the live station names and cylinder. Rechecked all seven pages at both widths. Three fresh data sets were reprocessed from the real downloaded files and Mac launch record with byte-identical CSV/JSON to before. The other two, sourced from the editor tests, were re-rendered from their already anonymous JSON aggregates. All five HTMLs changed only by the expected text substitutions."
+  }
+}

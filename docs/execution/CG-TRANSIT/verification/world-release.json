@@ -1,0 +1,348 @@
+{
+  "scope": "Final standalone World release from fa7b376f. Ordinary, never the internal-test channel. The release builder runs its full source, client, console, address and server checks. The very long terminal stream was partially truncated. The builder returned 0 and emitted six client check markers and its completion marker. Independently repeated isolated client checks plus actual server smoke. The two repeated routes can warn about absent Host language. World checkpoint calls retain the existing tooling advisory. Only client_only is the formal paid route. No cloud release, server deployment, payment or Host sessions.",
+  "sdk": "gamewave_sdk\tSDK_OK\t1.5.30",
+  "preflight": {
+    "name": "world02",
+    "exit": 0,
+    "summary": [
+      "PlayState calls: client/launch.gd:62, game/greyline/analytics/campaign_metrics.gd:177",
+      "W_PACK_UNCONFIGURED project source assets total 658.8 MiB without gamewave-resource-packs.json; consider declarative Schema v2 packs to keep boot PCK under 60 MB"
+    ],
+    "packs": {
+      "exit": 0,
+      "not_configured": true
+    }
+  },
+  "commerce": {
+    "code": 0,
+    "warning": "C_CHECKPOINT_NON_CLIENT_ONLY"
+  },
+  "build": {
+    "code": 0,
+    "sec": 408.74,
+    "errors": 0,
+    "markers": [
+      "CLIENT_DEPENDENCY_STATIC_RESULT ",
+      "Exporting Web...",
+      "Web export complete",
+      "Preparing Web downloads...",
+      "Exporting Server Pack...",
+      "Checking server resources and isolated startup...",
+      "Exporting macOS ARM64...",
+      "Checking client startup dependencies from source and exported packs...",
+      "CLIENT_DEPENDENCY_STATIC_RESULT ",
+      "CLIENT_DEPENDENCY_RESULT ",
+      "CLIENT_DEPENDENCY_RESULT ",
+      "CLIENT_DEPENDENCY_RESULT ",
+      "CLIENT_DEPENDENCY_RESULT ",
+      "CLIENT_DEPENDENCY_RESULT ",
+      "CLIENT_DEPENDENCY_RESULT ",
+      "Built World g_b903c9a70c79 0.1.0",
+      "Build only; use gamewave publish after validation."
+    ],
+    "truncated": true,
+    "ok": true
+  },
+  "cliRoutes": [
+    {
+      "route": "campaign",
+      "checks": 44,
+      "failed": 0,
+      "chapters": 5,
+      "cached": 0
+    },
+    {
+      "route": "session",
+      "checks": 39,
+      "failed": 0,
+      "chapters": 0,
+      "cached": 0
+    },
+    {
+      "route": "campaign",
+      "checks": 44,
+      "failed": 0,
+      "chapters": 5,
+      "cached": 0
+    },
+    {
+      "route": "session",
+      "checks": 39,
+      "failed": 0,
+      "chapters": 0,
+      "cached": 0
+    },
+    {
+      "route": "campaign",
+      "checks": 44,
+      "failed": 0,
+      "chapters": 5,
+      "cached": 0
+    },
+    {
+      "route": "session",
+      "checks": 39,
+      "failed": 0,
+      "chapters": 0,
+      "cached": 0
+    }
+  ],
+  "rerun": {
+    "prep": {
+      "stage": "import",
+      "status": "ok",
+      "version": "4.7.2.stable.editor_host.custom_build",
+      "duration_s": 41.93,
+      "diagnostics": 0,
+      "errors": 0
+    },
+    "smoke": {
+      "key": "wserverFinal",
+      "exit": 0,
+      "seconds": 73.14,
+      "markers": [
+        "SESSION_SMOKE_RESULT passed "
+      ],
+      "checks": 16,
+      "warnings": 0,
+      "errors": 0,
+      "ok": true
+    },
+    "web": {
+      "key": "wclientwebFinal",
+      "exit": 0,
+      "seconds": 15.62,
+      "markers": [
+        "CLIENT_DEPENDENCY_RESULT ",
+        "CLIENT_DEPENDENCY_RESULT "
+      ],
+      "checks": 0,
+      "warnings": 2,
+      "errors": 0,
+      "ok": true,
+      "routes": [
+        {
+          "route": "campaign",
+          "checks": 44,
+          "chapters": 5,
+          "server_scripts": 29,
+          "cached": 0
+        },
+        {
+          "route": "session",
+          "checks": 39,
+          "chapters": 0,
+          "server_scripts": 29,
+          "cached": 0
+        }
+      ]
+    },
+    "desktop": {
+      "key": "wclientdesktopFinal",
+      "exit": 0,
+      "seconds": 13.71,
+      "markers": [
+        "CLIENT_DEPENDENCY_RESULT ",
+        "CLIENT_DEPENDENCY_RESULT "
+      ],
+      "checks": 0,
+      "warnings": 2,
+      "errors": 0,
+      "ok": true,
+      "routes": [
+        {
+          "route": "campaign",
+          "checks": 44,
+          "chapters": 5,
+          "server_scripts": 29,
+          "cached": 0
+        },
+        {
+          "route": "session",
+          "checks": 39,
+          "chapters": 0,
+          "server_scripts": 29,
+          "cached": 0
+        }
+      ]
+    }
+  },
+  "smoke": [
+    "PASS: server listener ready",
+    "PASS: first player ready without waiting for others",
+    "PASS: exported server has no source manifest/theme/UI fallback",
+    "PASS: late join is visible to both players",
+    "PASS: departure removes entity and decrements online count",
+    "PASS: same client can rejoin",
+    "PASS: authoritative names announce join, leave and rejoin exactly once",
+    "PASS: five players join without the old four-player game limit",
+    "PASS: concurrent processes use distinct application profiles",
+    "PASS: membership converges after an extra player disconnects",
+    "PASS: membership converges after an extra player disconnects",
+    "PASS: membership converges after an extra player disconnects",
+    "PASS: disconnect decrements count",
+    "PASS: empty runtime remains alive",
+    "PASS: new player joins the previously empty runtime",
+    "PASS: last player can leave through GameSession"
+  ],
+  "inputs": {
+    "project.godot": "6ff24276d4c625aa1ca1112d5cef5940d5e2d069a1b850d694f65d06bfc1dadd",
+    "gamewave.lock.json": "0de65aa7fc7720dffb7875f81dfed10dfc3bcb0ac7acdbb6b33eba68394143de",
+    "addons/gamewave_sdk/package.json": "3fc11a5822c840efe3f8a03a7da0733e4ff87217d70449d5671013177bbe3547",
+    "localization/messages.json": "afb3204a1e32d23cc1a42da43544dd62b303db145b7c705dfe5975186444cfb7",
+    "manifest.json": "832e8766c807396a4d27e52683e490609f2332de5c2d2fe835e1be28352e3d4c",
+    "export_presets.cfg": "1e3bd262dbc2929f3dcb5821b287b732d4959de165c1319d79f9817ea757b6b1",
+    "tools/build_release.py": "9e172b1525a3d7e0df608794d2aacec18301ce4150e702270989e05c3eeb9c5d",
+    "client/launch.gd": "0433085ac26fba573691303357fb15041bf19de6606f6a3b68cdfdf31751d3f0",
+    "tools/mercer/package_local.py": "8b40e76120b1713677f2523d1ca067b82b753a8fcd67dd5362f016245d8d96b9",
+    "game/greyline/analytics/campaign_metrics.gd": "5e1856bd822637cd52df7e5e8ba7cb3c93ecf3fdacbd91a85a9f8afa6a401119",
+    "game/greyline/analytics/campaign_output.gd": "dcb7268845b6c9faefe7764102ac60fb098054c23c28a4bee97c3c7af81d80e0",
+    "tools/field/local_review.html": "7203ba91ca449caa894269104874e43d70979614414a45602666743034b8dbf1",
+    "tests/seven/campaign_web_journal.gd": "cd8abba9bd5353d643d4648df4eecd498a2e6577fdefadd1dfbb861831b5a30a",
+    "tuning/gameplay.json": "9e6873d3657484a7570f45c972e5a764bc102d628030a834c87306c2e8e9b8a0"
+  },
+  "web": {
+    "pack_bytes": 420781852,
+    "compressed_bytes": 332706704,
+    "pack_sha256": "41c35529ca5831c2a70aa49fe355a9efa0378a9b100d0a53d0bb298634a61d5e",
+    "codec": "gzip"
+  },
+  "manifest": {
+    "bytes": 7357,
+    "sha256": "e2b8d668302f1a8135dda36fa2cc11c1b707a5b59f650b386cf71aef3064c321"
+  },
+  "chunks": 40,
+  "wasm": {
+    "bytes": 37713204,
+    "sha256": "636b24cb7c412e2c955103d9ed386bdd14e91699abf99653f52e255aba180670"
+  },
+  "server": {
+    "bytes": 169674484,
+    "sha256": "0240b8c4413004c3d88f570fe992e7d4b5a7c9645f9be55a6e12edc9eda3a9fc",
+    "entries": 5166,
+    "video": 0,
+    "diagnostics": 0
+  },
+  "webClient": {
+    "size_bytes": 420781852,
+    "sha256": "41c35529ca5831c2a70aa49fe355a9efa0378a9b100d0a53d0bb298634a61d5e",
+    "entries": 5492,
+    "required": 1211,
+    "voice_files": 91,
+    "approved_movie_files": 9,
+    "movies": {
+      "assets/client/greyline/cinema/after_two_taps.ogv": {
+        "sha256": "7167135ab48e1a26870335119e4cb1f2bd1cb76630d60339a50da1d7fb2035a1",
+        "bytes": 38197344
+      },
+      "assets/client/greyline/cinema/transit12.ogv": {
+        "sha256": "017c75663d193ddcb74cdd80412279ee85a6bfe56fbfca1ed9b399d58d8f3cde",
+        "bytes": 8605568
+      },
+      "assets/client/greyline/cinema/transit12_tail.ogv": {
+        "sha256": "0cb72ec33727627ce6103adad39170296ac02571825030b0d0c8979dccfd512a",
+        "bytes": 425002
+      },
+      "assets/client/greyline/cinema/transit23.ogv": {
+        "sha256": "3806445ace76afe3f0446f54ca4b2277ee7c3674213c121351dc4e03f2470608",
+        "bytes": 6080590
+      },
+      "assets/client/greyline/cinema/transit23_tail.ogv": {
+        "sha256": "0ff9b909997b7690218aa5b2e6cd65708ae3037dd56c56c0f4f0db4845350286",
+        "bytes": 235219
+      },
+      "assets/client/greyline/cinema/transit34.ogv": {
+        "sha256": "6917bd99726e86083ee6d6b3e1edffac22cdf93a55a59662582e0b2e43ef9d9d",
+        "bytes": 4552192
+      },
+      "assets/client/greyline/cinema/transit34_tail.ogv": {
+        "sha256": "d171eddd4f13fd736497c256f81745616ed0b59c31c266495dba1741a3f4c1eb",
+        "bytes": 177079
+      },
+      "assets/client/greyline/cinema/transit45.ogv": {
+        "sha256": "1823620a38280709fe4895c491c8c9d4838d5f8bd064e7848d1f207e98f27a47",
+        "bytes": 5238908
+      },
+      "assets/client/greyline/cinema/transit45_tail.ogv": {
+        "sha256": "df7035742ee9706573225707818308321184a55279047dc9a72a2f0a0bcf8975",
+        "bytes": 223318
+      },
+      "assets/video/boss_cg_v2.ogv": {
+        "sha256": "d193e6e3f06fafceadccb75eb34d13509ec744a9ad1e891600197a4293bfdddd",
+        "bytes": 3532200
+      },
+      "assets/video/intro_cg_v2.ogv": {
+        "sha256": "f0c17a4cca03820b1f93773ed1d054f96c9820b56dcab16af5f65b86364cfe3d",
+        "bytes": 3511327
+      }
+    },
+    "observers": [
+      "game/greyline/analytics/campaign_metrics.gd.remap",
+      "game/greyline/analytics/campaign_metrics.gdc"
+    ],
+    "path": "export/GRAVEFARE-CG-1.5.30/world/client/index.pck",
+    "bench_transit": 0,
+    "test_roots": 0
+  },
+  "nativeClient": {
+    "size_bytes": 384863964,
+    "sha256": "f2c2f7857c92b520365ac2dc2aaf187ecc9846af6cf592207664fd2607e93413",
+    "entries": 5578,
+    "required": 1284,
+    "voice_files": 91,
+    "approved_movie_files": 9,
+    "movies": {
+      "assets/client/greyline/cinema/after_two_taps.ogv": {
+        "sha256": "7167135ab48e1a26870335119e4cb1f2bd1cb76630d60339a50da1d7fb2035a1",
+        "bytes": 38197344
+      },
+      "assets/client/greyline/cinema/transit12.ogv": {
+        "sha256": "017c75663d193ddcb74cdd80412279ee85a6bfe56fbfca1ed9b399d58d8f3cde",
+        "bytes": 8605568
+      },
+      "assets/client/greyline/cinema/transit12_tail.ogv": {
+        "sha256": "0cb72ec33727627ce6103adad39170296ac02571825030b0d0c8979dccfd512a",
+        "bytes": 425002
+      },
+      "assets/client/greyline/cinema/transit23.ogv": {
+        "sha256": "3806445ace76afe3f0446f54ca4b2277ee7c3674213c121351dc4e03f2470608",
+        "bytes": 6080590
+      },
+      "assets/client/greyline/cinema/transit23_tail.ogv": {
+        "sha256": "0ff9b909997b7690218aa5b2e6cd65708ae3037dd56c56c0f4f0db4845350286",
+        "bytes": 235219
+      },
+      "assets/client/greyline/cinema/transit34.ogv": {
+        "sha256": "6917bd99726e86083ee6d6b3e1edffac22cdf93a55a59662582e0b2e43ef9d9d",
+        "bytes": 4552192
+      },
+      "assets/client/greyline/cinema/transit34_tail.ogv": {
+        "sha256": "d171eddd4f13fd736497c256f81745616ed0b59c31c266495dba1741a3f4c1eb",
+        "bytes": 177079
+      },
+      "assets/client/greyline/cinema/transit45.ogv": {
+        "sha256": "1823620a38280709fe4895c491c8c9d4838d5f8bd064e7848d1f207e98f27a47",
+        "bytes": 5238908
+      },
+      "assets/client/greyline/cinema/transit45_tail.ogv": {
+        "sha256": "df7035742ee9706573225707818308321184a55279047dc9a72a2f0a0bcf8975",
+        "bytes": 223318
+      },
+      "assets/video/boss_cg_v2.ogv": {
+        "sha256": "d193e6e3f06fafceadccb75eb34d13509ec744a9ad1e891600197a4293bfdddd",
+        "bytes": 3532200
+      },
+      "assets/video/intro_cg_v2.ogv": {
+        "sha256": "f0c17a4cca03820b1f93773ed1d054f96c9820b56dcab16af5f65b86364cfe3d",
+        "bytes": 3511327
+      }
+    },
+    "observers": [
+      "game/greyline/analytics/campaign_metrics.gd.remap",
+      "game/greyline/analytics/campaign_metrics.gdc"
+    ],
+    "path": "export/GRAVEFARE-CG-1.5.30/world/client/native/macos-arm64/game.pck",
+    "bench_transit": 0,
+    "test_roots": 0
+  }
+}

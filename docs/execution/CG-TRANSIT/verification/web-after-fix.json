@@ -1,0 +1,508 @@
+{
+  "scope": "Post-repair observer in the same Web diagnostic as web-projection.json, synthetic gameplay sequence only. This QA build does not go into a ZIP. The same verified test autoload and original and private project settings match the initial projection. Actual fullscreen tap. All 9 samples and real M1 to M2 handoff checked by the same probe, including first frame before mount, changing progress and focus release. Local profile only. Settings saves are disabled by the probe. 3.2 s after the result, the test read just the new disposable IndexedDB slot 0 through a read-only transaction. No raw identifiers or events retained besides chapter and event keys. The first chapter fixture ends before a playable denominator. The second has one genuine ready and its first objective, with no incidental settings write.",
+  "build": {
+    "ok": true,
+    "exit": 0,
+    "sec": 200.26,
+    "errors": 0,
+    "markers": [
+      "[  51% ] \u001b[90m\u001b[1mupdate_scripts_classes\u001b[22m | GlitchGlyphs\u001b[39m\u001b[0m",
+      "Web export complete: <scratch>/client"
+    ],
+    "truncated": true
+  },
+  "inputs": {
+    "original_settings_sha256": "6ff24276d4c625aa1ca1112d5cef5940d5e2d069a1b850d694f65d06bfc1dadd",
+    "autoload_source_sha256": "c6a419c684c4fd3ad0233decc865852c178925fd5947890c813c88be7958f332",
+    "journal_sha256": "dcb7268845b6c9faefe7764102ac60fb098054c23c28a4bee97c3c7af81d80e0",
+    "copy_settings_sha256": "42b5334de2ef6e3d2b9c0b329c932f3e67ccf9e3ff09905007fb0ef7fbce5ea0"
+  },
+  "wrapper": {
+    "exit": 0,
+    "sec": 49.22,
+    "len": 7081,
+    "ok": true
+  },
+  "files": {
+    "index.wasm": {
+      "sha256": "636b24cb7c412e2c955103d9ed386bdd14e91699abf99653f52e255aba180670",
+      "bytes": 37713204
+    },
+    "index.html": {
+      "sha256": "9ab11b6c8d09b02c0e3b57d3a05b227154289243e83b2fd3cf2b9db11ab1149b",
+      "bytes": 20296
+    },
+    "index.audio.worklet.js": {
+      "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
+      "bytes": 7298
+    },
+    "index.js": {
+      "sha256": "22f3372d7ff38227bf38636c55985e9d9149fd04a98cbe38f1ac77ffb011e3cc",
+      "bytes": 319088
+    },
+    "index.audio.position.worklet.js": {
+      "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
+      "bytes": 2973
+    },
+    "index.pck": {
+      "sha256": "0048ec053a5adc464b4fa34b3af1d6d5167a83189fd64ce19b8a1f375b71177a",
+      "bytes": 420793592
+    }
+  },
+  "errors": [],
+  "blocked": 0,
+  "status": {
+    "/": 200,
+    "index.png": 200,
+    "index.js": 200,
+    "index.wasm": 200,
+    "index.pck": 200,
+    "index.icon.png": 200
+  },
+  "markers": [
+    {
+      "elapsed_ms": 40375,
+      "failures": [],
+      "handoff": {
+        "advancing_draws": 39,
+        "caption": "Warmup 9 / 9",
+        "control": true,
+        "control_ms": 1775,
+        "count": 9,
+        "counter_changes_in_movie": 2,
+        "counter_done_ms": 1705,
+        "counter_matches_in_movie": 4,
+        "counter_valid": true,
+        "draws": 41,
+        "first_ms": 122,
+        "initial": 3,
+        "kind": "surfaces",
+        "last_ms": 1735,
+        "last_s": 1.5117,
+        "last_scene": "Loading 99%",
+        "last_shown": 9,
+        "mount_ms": 1122,
+        "movie_draws": 39,
+        "no_cover": true,
+        "no_focus": true,
+        "paused": true,
+        "peak_ms": 297,
+        "released": true,
+        "scene_changes_in_movie": 24,
+        "total": 9
+      },
+      "ok": true,
+      "probes": {
+        "after_two_taps": {
+          "draws": 92,
+          "elapsed_ms": 3088,
+          "frames": [
+            {
+              "ms": 83,
+              "peak": 255,
+              "pixels": 20736,
+              "s": 0.0333
+            },
+            {
+              "max_delta": 225.100006103516,
+              "mean_delta": 15.5139999389648,
+              "ms": 584,
+              "peak": 255,
+              "pixels": 20736,
+              "s": 0.5333
+            },
+            {
+              "max_delta": 227.070007324219,
+              "mean_delta": 24.3649997711182,
+              "ms": 1550,
+              "peak": 255,
+              "pixels": 20736,
+              "s": 1.5
+            },
+            {
+              "max_delta": 227.160003662109,
+              "mean_delta": 44.0169982910156,
+              "ms": 3087,
+              "peak": 255,
+              "pixels": 20736,
+              "s": 3.0333
+            }
+          ],
+          "max_delta": 227.160003662109,
+          "size": "(1920, 1080)"
+        },
+        "transit12": {
+          "draws": 91,
+          "elapsed_ms": 3032,
+          "frames": [
+            {
+              "ms": 65,
+              "peak": 235.23,
+              "pixels": 4128,
+              "s": 0.0333
+            },
+            {
+              "max_delta": 201.490005493164,
+              "mean_delta": 16.0639991760254,
+              "ms": 531,
+              "peak": 253.94,
+              "pixels": 4128,
+              "s": 0.5001
+            },
+            {
+              "max_delta": 212.559997558594,
+              "mean_delta": 18.4939994812012,
+              "ms": 1531,
+              "peak": 249.68,
+              "pixels": 4128,
+              "s": 1.5003
+            },
+            {
+              "max_delta": 233.289993286133,
+              "mean_delta": 22.6830005645752,
+              "ms": 3031,
+              "peak": 250.09,
+              "pixels": 4128,
+              "s": 3.0003
+            }
+          ],
+          "max_delta": 233.289993286133,
+          "size": "(854, 480)"
+        },
+        "transit12_tail": {
+          "draws": 46,
+          "elapsed_ms": 1539,
+          "frames": [
+            {
+              "ms": 72,
+              "peak": 235.81,
+              "pixels": 6254,
+              "s": 0.0333
+            },
+            {
+              "max_delta": 19.7800006866455,
+              "mean_delta": 2.41400003433228,
+              "ms": 539,
+              "peak": 235.03,
+              "pixels": 6254,
+              "s": 0.5012
+            },
+            {
+              "max_delta": 34.1800003051758,
+              "mean_delta": 3.07100009918213,
+              "ms": 1538,
+              "peak": 233.44,
+              "pixels": 6254,
+              "s": 1.5012
+            }
+          ],
+          "max_delta": 34.1800003051758,
+          "size": "(854, 480)"
+        },
+        "transit23": {
+          "draws": 92,
+          "elapsed_ms": 3073,
+          "frames": [
+            {
+              "ms": 72,
+              "peak": 141.53,
+              "pixels": 4128,
+              "s": 0.0333
+            },
+            {
+              "max_delta": 104.860000610352,
+              "mean_delta": 3.41599988937378,
+              "ms": 573,
+              "peak": 140.86,
+              "pixels": 4128,
+              "s": 0.5333
+            },
+            {
+              "max_delta": 168.919998168945,
+              "mean_delta": 10.6199998855591,
+              "ms": 1539,
+              "peak": 244.75,
+              "pixels": 4128,
+              "s": 1.5
+            },
+            {
+              "max_delta": 212.410003662109,
+              "mean_delta": 15.6619997024536,
+              "ms": 3073,
+              "peak": 245.33,
+              "pixels": 4128,
+              "s": 3.0333
+            }
+          ],
+          "max_delta": 212.410003662109,
+          "size": "(854, 480)"
+        },
+        "transit23_tail": {
+          "draws": 46,
+          "elapsed_ms": 1540,
+          "frames": [
+            {
+              "ms": 72,
+              "peak": 175.56,
+              "pixels": 6254,
+              "s": 0.0333
+            },
+            {
+              "max_delta": 51.6599998474121,
+              "mean_delta": 2.03900003433228,
+              "ms": 572,
+              "peak": 185.98,
+              "pixels": 6254,
+              "s": 0.5333
+            },
+            {
+              "max_delta": 53.2799987792969,
+              "mean_delta": 1.30900001525879,
+              "ms": 1539,
+              "peak": 177.76,
+              "pixels": 6254,
+              "s": 1.5
+            }
+          ],
+          "max_delta": 53.2799987792969,
+          "size": "(854, 480)"
+        },
+        "transit34": {
+          "draws": 92,
+          "elapsed_ms": 3072,
+          "frames": [
+            {
+              "ms": 73,
+              "peak": 247.55,
+              "pixels": 4128,
+              "s": 0.0333
+            },
+            {
+              "max_delta": 240.550003051758,
+              "mean_delta": 2.53200006484985,
+              "ms": 573,
+              "peak": 250.56,
+              "pixels": 4128,
+              "s": 0.5333
+            },
+            {
+              "max_delta": 246.130004882812,
+              "mean_delta": 4.78700017929077,
+              "ms": 1539,
+              "peak": 148.93,
+              "pixels": 4128,
+              "s": 1.5
+            },
+            {
+              "max_delta": 49.0699996948242,
+              "mean_delta": 0.833999991416931,
+              "ms": 3072,
+              "peak": 157.93,
+              "pixels": 4128,
+              "s": 3.0333
+            }
+          ],
+          "max_delta": 246.130004882812,
+          "size": "(854, 480)"
+        },
+        "transit34_tail": {
+          "draws": 46,
+          "elapsed_ms": 1539,
+          "frames": [
+            {
+              "ms": 72,
+              "peak": 158.15,
+              "pixels": 6254,
+              "row": 195,
+              "s": 0.0333
+            },
+            {
+              "max_delta": 31.7000007629395,
+              "mean_delta": 1.77499997615814,
+              "ms": 572,
+              "peak": 160.59,
+              "pixels": 6254,
+              "row": 194,
+              "s": 0.5333
+            },
+            {
+              "max_delta": 40.6199989318848,
+              "mean_delta": 0.704999983310699,
+              "ms": 1539,
+              "peak": 160.59,
+              "pixels": 6254,
+              "row": 197,
+              "s": 1.5
+            }
+          ],
+          "max_delta": 40.6199989318848,
+          "size": "(854, 480)"
+        },
+        "transit45": {
+          "draws": 92,
+          "elapsed_ms": 3074,
+          "frames": [
+            {
+              "ms": 74,
+              "peak": 253.09,
+              "pixels": 4128,
+              "s": 0.0333
+            },
+            {
+              "max_delta": 250.460006713867,
+              "mean_delta": 21.4190006256104,
+              "ms": 575,
+              "peak": 252.24,
+              "pixels": 4128,
+              "s": 0.5333
+            },
+            {
+              "max_delta": 247.660003662109,
+              "mean_delta": 18.4069995880127,
+              "ms": 1540,
+              "peak": 250.54,
+              "pixels": 4128,
+              "s": 1.5
+            },
+            {
+              "max_delta": 247.509994506836,
+              "mean_delta": 18.42799949646,
+              "ms": 3074,
+              "peak": 251.6,
+              "pixels": 4128,
+              "s": 3.0333
+            }
+          ],
+          "max_delta": 250.460006713867,
+          "size": "(854, 480)"
+        },
+        "transit45_tail": {
+          "draws": 46,
+          "elapsed_ms": 1539,
+          "frames": [
+            {
+              "ms": 72,
+              "peak": 246.19,
+              "pixels": 6254,
+              "s": 0.0333
+            },
+            {
+              "max_delta": 15.1599998474121,
+              "mean_delta": 0.716000020503998,
+              "ms": 571,
+              "peak": 246.26,
+              "pixels": 6254,
+              "s": 0.5333
+            },
+            {
+              "max_delta": 31.1700000762939,
+              "mean_delta": 1.02300000190735,
+              "ms": 1538,
+              "peak": 246.7,
+              "pixels": 6254,
+              "s": 1.5
+            }
+          ],
+          "max_delta": 31.1700000762939,
+          "size": "(854, 480)"
+        }
+      },
+      "viewport": "(1558.0, 720.0)"
+    }
+  ],
+  "warnings": 2,
+  "browser": "159.0.8154.113",
+  "isolated": true,
+  "title": "Last Train Out",
+  "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  "tap_complete": true,
+  "godot": "Godot Engine v4.7.2.stable.custom_build - https://godotengin",
+  "renderer": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+  "sdk_engine_warnings": [
+    "WARNING: Unsupported or empty host language:",
+    "WARNING: Occlusion culling is disabled at build-time."
+  ],
+  "warning_frames": [
+    "at: push_warning (core/variant/variant_utility.cpp:1033)",
+    "at: _print_warning (./servers/rendering/renderer_scene_occlusion_cull.h:211)"
+  ],
+  "warmed": true,
+  "live_store": {
+    "lines": 17,
+    "bytes": 3279,
+    "channel": "release",
+    "events": [
+      [
+        "launch",
+        0
+      ],
+      [
+        "request",
+        1
+      ],
+      [
+        "load",
+        1
+      ],
+      [
+        "mount",
+        1
+      ],
+      [
+        "film",
+        1
+      ],
+      [
+        "film",
+        1
+      ],
+      [
+        "film",
+        1
+      ],
+      [
+        "end",
+        1
+      ],
+      [
+        "request",
+        2
+      ],
+      [
+        "load",
+        2
+      ],
+      [
+        "film",
+        2
+      ],
+      [
+        "film",
+        2
+      ],
+      [
+        "mount",
+        2
+      ],
+      [
+        "film",
+        2
+      ],
+      [
+        "visible",
+        2
+      ],
+      [
+        "ready",
+        2
+      ],
+      [
+        "step",
+        2
+      ]
+    ],
+    "m2_ready": 1,
+    "contiguous": true
+  },
+  "elapsed_s": 48.769
+}

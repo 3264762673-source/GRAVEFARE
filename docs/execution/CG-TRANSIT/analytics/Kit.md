@@ -2,6 +2,8 @@
 
 先打开 `field-review.html`。左边的样本打完五章，重玩第一章后主动退出。右边的样本刻意安排了断点、重开和验票返回。两组测试分开显示。再看 `wait-and-retry.html`，能对照一段长等待和一次失败后重试。样本都由测试驱动，不能用来估算流失率。
 
+关卡名称与车站选关一致。第 3 章南货场看道岔和护送，第 4 章地下调度中心看提取通行记录和返回货梯，第 5 章东门桥看装入记录筒、放桥和登车。
+
 ## 换成自己的记录
 
 只读本人或获同意的测试数据。完整解压，终端切到含 `tools` 文件夹的目录。使用 Python 3.9 或更新版，无需装第三方库。游戏和报告工具可以分开使用。
@@ -12,7 +14,7 @@
 python3 -B tools/field/campaign_report.py "$HOME/Library/Application Support/Godot/app_userdata/脑腐清除计划 BRAINROT.EXE/field_review" --channel preview --format html --output mac-review.html
 ```
 
-**Web 本地版**　在游戏里退回车站，等浏览器保存完毕。保持启动器运行，在同一浏览器、同一用户配置下打开 `http://127.0.0.1:8128/review.html`。换过端口就沿用游戏启动器给出的端口。点「读取本机日志」，看清记录数和通道，再点「下载 JSONL」。把下载的文件放到解压后的工具目录，执行下面的命令。
+**Web 本地版**　在游戏里退回车站，等浏览器保存完毕。保持游戏和启动器运行，只开一个游戏标签，在同一浏览器、同一用户配置下另开一页访问 `http://127.0.0.1:8128/review.html`。换过端口就沿用游戏启动器给出的端口。点「读取本机日志」，看清记录数和通道，再点「下载 JSONL」。把下载的文件放到解压后的工具目录，执行下面的命令。
 
 ```sh
 python3 -B tools/field/campaign_report.py gravefare-review.jsonl --channel release --format html --output web-review.html

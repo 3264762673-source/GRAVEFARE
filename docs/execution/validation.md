@@ -120,6 +120,10 @@ In the first unmodified, freshly extracted 844×390 Web build, two simultaneous 
 
 The [recorder and browser fix](CG-TRANSIT/analytics/dashboard.md) in fa7b376f uses public file closure at the end of low-frequency Web records and verifies the persisted length and launch identity before appending. The corrected page still reads exactly eight game-specific keys, with no scans. The old observer remains covered by the same native tests. Reopening cannot guarantee coordination between separate tabs with independent virtual filesystems. Play in a single tab and open the recovery page separately. No raw journal or profile has been retained.
 
+### Post-repair projection
+
+A [fresh diagnostic export](CG-TRANSIT/verification/web-after-fix.json) with the fa7b376f recorder, unchanged probe and identical project settings used an empty 844×390 Chrome profile. The probe disabled game settings writes and reached chapter 2 without any manual preference or save operation. One read-only query of the predetermined journal after 3.2 s returned 3,279 bytes and 17 consecutive rows through the second chapter's actual ready and objective. The first chapter was deliberately ended by a fixture before its own ready, so no counting claim is made for it. All nine Theora streams sampled correctly. The first transit picture appeared at 122 ms, the mount at 1,122 ms and control at 1,775 ms. The peak interval was 297 ms. The 39 moving draws overlapped progress, the count ended at 9 of 9 and the controls returned without retaining focus. The temporary projection was retired. Only the extracted final-archive cases below exercise ordinary play and manual download.
+
 ## Baseline evidence • 2026-12-23
 
 Source 6849d8f7 with local Mercer changes. Validation method game-validation 0.55.9 from local-default, 2569118c1e2e4520a423da3d972bc090, SHA-256 5a97bfaca2e40c1bf697ec8c9508dc6983a9fe6dcad2df34c967729a6a065b9f, query by capability only, persisted true, GATEWAY_NOT_CONFIGURED. Test Godot 4.7.2 editor_host, Compatibility, Apple M2, windowed isolated tests, editor preview initially stopped.

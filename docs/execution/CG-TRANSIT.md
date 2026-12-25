@@ -298,3 +298,29 @@ Produce an official local World release from the unchanged SDK and campaign via 
 ### First World and ZIP qualification
 
 world-01 and wrap-lead-01 and all of their processes ended. Read the [defect and retirement record](validation.md#web-observation-regression-and-repair) alongside the case data. Only these just-built outputs were moved into the owned temporary directory after checking the exact contents, ZIP, manifest and PCK digests. The directory was then removed and verified absent. No creator data or existing release was changed. METRICS-WEB closed its own isolated job and the lead confirmed its absence. Main fa7b376f includes the journal close, actual Web key, CSP, test and page digest corrections. The replacement builds use new private directories and empty output folders.
+
+### Lead check · clean-paid-01
+
+Prepare the isolated stock client-only build from its exact SDK 1.5.30 cache. Import, compile and check client dependencies, campaign and language behavior without changing host selection or creating a receipt. Lead owns only `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/clean-paid-01/`. Wait for the foreground commands and any child engine or browser to exit, verify no owned process remains, retain necessary evidence and delete this single scratch directory immediately after the run. Isolated profile only. Preserve the creator’s running preview.
+
+### Lead check · paid-web-01
+
+Prepare the isolated stock client-only build from its exact SDK 1.5.30 cache. Make a fresh web source before any import, build with the managed GameWave CLI, retain the original output and check its actual PCK. Lead owns only `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/paid-web-01/`. Wait for the foreground commands and any child engine or browser to exit, verify no owned process remains, retain necessary evidence and delete this single scratch directory immediately after the run. Isolated profile only. Preserve the creator’s running preview.
+
+### Lead check · paid-arm-01
+
+Prepare the isolated stock client-only build from its exact SDK 1.5.30 cache. Make a fresh native source before any import, build with the managed GameWave CLI, retain the original output and check its actual PCK. Lead owns only `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/paid-arm-01/`. Wait for the foreground commands and any child engine or browser to exit, verify no owned process remains, retain necessary evidence and delete this single scratch directory immediately after the run. Isolated profile only. Preserve the creator’s running preview.
+
+### Final recorder coverage
+
+The repeat [diagnostic](CG-TRANSIT/verification/web-after-fix.json) used the same verified Web autoload only in web-projection-02. The new observer recorded the free second chapter even with no separate settings writes. The browser, server and task directory were retired. World-02 uses clean project settings and excludes this diagnostic. The final observer source, its negative file tests and 11 new film captions match the main project in their respective delivery profiles. The paid source set and its separate native and Web variants were staged independently with 1.5.30. The only settings differences in the compared project files are the required text-scene rule on both targets and the Web texture import variant. The existing Host localization and paid gate rules remain in force.
+
+### Lead check · wrap-lead-02
+
+Make a fresh icon set, check the final World clients with the corrected chart and recorder, verify ZIP and signature evidence and run the extracted app. Repeat on Web at both phone widths. Run the real package command on loopback only. Stop the isolated Playwright consoles via SystemExit or their 1100 s timeout. The guard closes the browser and joins the launcher. Preserve only evidence and the verified package pair outside this scratch tree. Lead owns only `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/wrap-lead-02/`. Wait for the foreground commands and any child engine or browser to exit, verify no owned process remains, retain necessary evidence and delete this single scratch directory immediately after the run. Isolated profile only. Preserve the creator’s running preview.
+
+### Verified full local archive routes
+
+The lead ran the final [journal and continuous campaign checks](CG-TRANSIT/verification/final-campaign.json) in world-02 on stable post-repair inputs. This included a replay, ordinary game intents with the editor ticket policy, two recovery cases and the real report tools. The [World release](CG-TRANSIT/verification/world-release.json) and its two clients passed their launch and dependency checks. All its temporary jobs ended and the source copy is gone.
+
+The lead tested the extracted, ad-hoc signed app and unpacked Web ZIP with unmodified launchers inside wrap-lead-02. Look in [archive checks](CG-TRANSIT/verification/local-archives.json) for the tested bytes. The temporary fixtures in its `zip-tests` subdirectory removed themselves before the run ended. The optional report and screening tools were extracted locally in `review-ZIP` under the same directory. The reports use station labels and cylinder terminology. The updated toolkit passed 20 tests. The extracted public reports agree with the anonymous summaries. No shared task, network service or game builder used the creator’s save files. All browser consoles and loopback services have closed. I retained only approved summary data and selected visual evidence. No process or scratch tree remains in wrap-lead-02. The separate clean-paid-01 verification also ended, with 1,203 scripts, the five-chapter client dependency check and 71 language checks on its isolated client-only profile. No processes remain there and its source copy was removed.

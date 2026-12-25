@@ -1,0 +1,1529 @@
+{
+  "scope": "fa7b376f with final Web recorder. Integrated isolated editor run using game intents with test-only NightTicket and script pilots, no hosted payment. Cold and warm exercises use isolated test observers and partial quota. These are test paths, not behavioral samples. Timing traces have a separate clock from the quantized local journals.",
+  "regressions": [
+    {
+      "task": "tools/test_client_dependencies.py",
+      "tests": 13,
+      "ok": true,
+      "seconds": 0.2
+    },
+    {
+      "task": "tools/test_benchmark_entry.py",
+      "tests": 6,
+      "ok": true,
+      "seconds": 0.1
+    },
+    {
+      "task": "tests/seven/paid_source_test.py",
+      "tests": 6,
+      "ok": true,
+      "seconds": 0.29
+    },
+    {
+      "task": "tests/seven/paid_delivery_test.py",
+      "tests": 10,
+      "ok": true,
+      "seconds": 0.37
+    },
+    {
+      "task": "-m unittest tools.field.test_mobile_shaders",
+      "tests": 8,
+      "ok": true,
+      "seconds": 0.65
+    },
+    {
+      "task": "tools/field/test_campaign_report.py",
+      "tests": 9,
+      "ok": true,
+      "seconds": 0.1
+    },
+    {
+      "task": "tools/field/test_campaign_dashboard.py",
+      "tests": 11,
+      "ok": true,
+      "seconds": 0.26,
+      "fixture": "The private export copy intentionally omits documentation. The first run there missed controlled.json and paired-journey.json. The identical test and tools ran from the project with the real documentation fixture in place. Separate fresh HOME."
+    },
+    {
+      "task": "tools/mercer/test_package_local.py",
+      "tests": 14,
+      "ok": true,
+      "seconds": 7.76,
+      "method": "Original module. Only the temporary WORK location changed to a dedicated new child under wrap-lead-02. Baseline archived inputs unchanged. Tests verified cleanup."
+    }
+  ],
+  "runs": {
+    "proofwarm": {
+      "bytes": 18523,
+      "rows": 89,
+      "chapters": [
+        {
+          "chapter": 1,
+          "requests": 2,
+          "ready": 2,
+          "actions": 1,
+          "resolved": 2,
+          "wins": 0,
+          "deaths": 0,
+          "exits": 1,
+          "restart": 1,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 0,
+          "ends": {
+            "menu": 1,
+            "restart": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0
+        },
+        {
+          "chapter": 2,
+          "requests": 2,
+          "ready": 2,
+          "actions": 0,
+          "resolved": 2,
+          "wins": 1,
+          "deaths": 1,
+          "exits": 1,
+          "restart": 0,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 0.5,
+          "ends": {
+            "menu": 1,
+            "win": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 1
+        },
+        {
+          "chapter": 3,
+          "requests": 2,
+          "ready": 1,
+          "actions": 0,
+          "resolved": 1,
+          "wins": 0,
+          "deaths": 0,
+          "exits": 1,
+          "restart": 0,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 0,
+          "ends": {
+            "menu": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0
+        },
+        {
+          "chapter": 4,
+          "requests": 1,
+          "ready": 1,
+          "actions": 0,
+          "resolved": 1,
+          "wins": 0,
+          "deaths": 0,
+          "exits": 1,
+          "restart": 0,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 0,
+          "ends": {
+            "menu": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0
+        },
+        {
+          "chapter": 5,
+          "requests": 1,
+          "ready": 1,
+          "actions": 0,
+          "resolved": 1,
+          "wins": 1,
+          "deaths": 0,
+          "exits": 0,
+          "restart": 0,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 1,
+          "ends": {
+            "win": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0
+        }
+      ],
+      "quality": {
+        "bad_lines": 0,
+        "capped": 0,
+        "conflicts": 0,
+        "duplicate_rows": 0,
+        "launches": 1,
+        "missing_sequence": 0,
+        "open_attempts": 0,
+        "unclosed": 0
+      },
+      "accounted": {
+        "requests": 8,
+        "ready": 7,
+        "actions": 1,
+        "resolved": 7,
+        "wins": 2,
+        "deaths": 1,
+        "exits": 4,
+        "restart": 1,
+        "open": 0
+      },
+      "transitions": {
+        "transit2": {
+          "after_picture": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "before_load": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "before_picture": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "counts": {
+            "attempts": 2,
+            "no_movie": 1,
+            "triggered": 0,
+            "warm_reuse": 1
+          },
+          "load_to_ready": {
+            "n": 0,
+            "over_30s": 0,
+            "p50_s": null,
+            "p95_s": null,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "request_to_ready": {
+            "n": 0,
+            "over_30s": 0,
+            "p50_s": null,
+            "p95_s": null,
+            "s20_to_30": 0
+          }
+        },
+        "transit3": {
+          "after_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_load": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "counts": {
+            "attempts": 2,
+            "finish": 1,
+            "no_movie": 1,
+            "paired": 1,
+            "triggered": 1
+          },
+          "load_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 4.8,
+            "p95_s": 4.8,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 1,
+            "p50_s": 4.8,
+            "p95_s": 4.8
+          },
+          "request_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 4.8,
+            "p95_s": 4.8,
+            "s20_to_30": 0
+          }
+        },
+        "transit4": {
+          "after_picture": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "before_load": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "before_picture": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "counts": {
+            "attempts": 1,
+            "no_movie": 1,
+            "triggered": 0
+          },
+          "load_to_ready": {
+            "n": 0,
+            "over_30s": 0,
+            "p50_s": null,
+            "p95_s": null,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "request_to_ready": {
+            "n": 0,
+            "over_30s": 0,
+            "p50_s": null,
+            "p95_s": null,
+            "s20_to_30": 0
+          }
+        },
+        "transit5": {
+          "after_picture": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "before_load": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "before_picture": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "counts": {
+            "attempts": 1,
+            "no_movie": 1,
+            "triggered": 0
+          },
+          "load_to_ready": {
+            "n": 0,
+            "over_30s": 0,
+            "p50_s": null,
+            "p95_s": null,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "request_to_ready": {
+            "n": 0,
+            "over_30s": 0,
+            "p50_s": null,
+            "p95_s": null,
+            "s20_to_30": 0
+          }
+        }
+      },
+      "sdk_local": {
+        "admitted": 1,
+        "declined": 3,
+        "limited": 15
+      },
+      "check": {
+        "script": "campaign_metrics",
+        "argv": "--resolution 1280x720 --realtime --timeout 220 -- --language=zh",
+        "run": "20261226-072726-proofwarm-f7d3",
+        "engine": "4.7.2.stable.editor_host.custom_build",
+        "status": "passed",
+        "exit": 0,
+        "changed": false,
+        "errors": 0,
+        "diagnostics": 0,
+        "stale": 0,
+        "headless": false,
+        "duration_s": 38.5,
+        "marker": "CAMPAIGN_METRICS_RESULT checks=212 failures=0",
+        "passes": 212,
+        "failures": 0,
+        "case": "warm",
+        "ok": true
+      }
+    },
+    "proofcold": {
+      "bytes": 20281,
+      "rows": 98,
+      "chapters": [
+        {
+          "chapter": 1,
+          "requests": 2,
+          "ready": 2,
+          "actions": 1,
+          "resolved": 2,
+          "wins": 0,
+          "deaths": 0,
+          "exits": 1,
+          "restart": 1,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 0,
+          "ends": {
+            "menu": 1,
+            "restart": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0
+        },
+        {
+          "chapter": 2,
+          "requests": 2,
+          "ready": 2,
+          "actions": 0,
+          "resolved": 2,
+          "wins": 1,
+          "deaths": 1,
+          "exits": 1,
+          "restart": 0,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 0.5,
+          "ends": {
+            "menu": 1,
+            "win": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 1
+        },
+        {
+          "chapter": 3,
+          "requests": 2,
+          "ready": 1,
+          "actions": 0,
+          "resolved": 1,
+          "wins": 0,
+          "deaths": 0,
+          "exits": 1,
+          "restart": 0,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 0,
+          "ends": {
+            "menu": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0
+        },
+        {
+          "chapter": 4,
+          "requests": 2,
+          "ready": 2,
+          "actions": 0,
+          "resolved": 2,
+          "wins": 0,
+          "deaths": 0,
+          "exits": 2,
+          "restart": 0,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 0,
+          "ends": {
+            "menu": 2
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0
+        },
+        {
+          "chapter": 5,
+          "requests": 1,
+          "ready": 1,
+          "actions": 0,
+          "resolved": 1,
+          "wins": 1,
+          "deaths": 0,
+          "exits": 0,
+          "restart": 0,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 1,
+          "ends": {
+            "win": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0
+        }
+      ],
+      "quality": {
+        "bad_lines": 0,
+        "capped": 0,
+        "conflicts": 0,
+        "duplicate_rows": 0,
+        "launches": 1,
+        "missing_sequence": 0,
+        "open_attempts": 0,
+        "unclosed": 0
+      },
+      "accounted": {
+        "requests": 9,
+        "ready": 8,
+        "actions": 1,
+        "resolved": 8,
+        "wins": 2,
+        "deaths": 1,
+        "exits": 5,
+        "restart": 1,
+        "open": 0
+      },
+      "transitions": {
+        "transit2": {
+          "after_picture": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "before_load": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "before_picture": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "counts": {
+            "attempts": 2,
+            "no_movie": 2,
+            "triggered": 0
+          },
+          "load_to_ready": {
+            "n": 0,
+            "over_30s": 0,
+            "p50_s": null,
+            "p95_s": null,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "request_to_ready": {
+            "n": 0,
+            "over_30s": 0,
+            "p50_s": null,
+            "p95_s": null,
+            "s20_to_30": 0
+          }
+        },
+        "transit3": {
+          "after_picture": {
+            "n": 1,
+            "p50_s": 0.1,
+            "p95_s": 0.1
+          },
+          "before_load": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "counts": {
+            "attempts": 2,
+            "finish": 1,
+            "no_movie": 1,
+            "paired": 1,
+            "triggered": 1
+          },
+          "load_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 4.7,
+            "p95_s": 4.7,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 1,
+            "p50_s": 4.6,
+            "p95_s": 4.6
+          },
+          "request_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 4.7,
+            "p95_s": 4.7,
+            "s20_to_30": 0
+          }
+        },
+        "transit4": {
+          "after_picture": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "before_load": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "before_picture": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "counts": {
+            "attempts": 2,
+            "no_movie": 2,
+            "triggered": 0
+          },
+          "load_to_ready": {
+            "n": 0,
+            "over_30s": 0,
+            "p50_s": null,
+            "p95_s": null,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "request_to_ready": {
+            "n": 0,
+            "over_30s": 0,
+            "p50_s": null,
+            "p95_s": null,
+            "s20_to_30": 0
+          }
+        },
+        "transit5": {
+          "after_picture": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "before_load": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "before_picture": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "counts": {
+            "attempts": 1,
+            "no_movie": 1,
+            "triggered": 0
+          },
+          "load_to_ready": {
+            "n": 0,
+            "over_30s": 0,
+            "p50_s": null,
+            "p95_s": null,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 0,
+            "p50_s": null,
+            "p95_s": null
+          },
+          "request_to_ready": {
+            "n": 0,
+            "over_30s": 0,
+            "p50_s": null,
+            "p95_s": null,
+            "s20_to_30": 0
+          }
+        }
+      },
+      "sdk_local": {
+        "admitted": 4,
+        "limited": 17
+      },
+      "check": {
+        "script": "campaign_metrics",
+        "argv": "--resolution 1280x720 --realtime --timeout 220 -- --language=zh cold",
+        "run": "20261226-072807-proofcold-49a1",
+        "engine": "4.7.2.stable.editor_host.custom_build",
+        "status": "passed",
+        "exit": 0,
+        "changed": false,
+        "errors": 0,
+        "diagnostics": 0,
+        "stale": 0,
+        "headless": false,
+        "duration_s": 40.11,
+        "marker": "CAMPAIGN_METRICS_RESULT checks=223 failures=0",
+        "passes": 223,
+        "failures": 0,
+        "case": "cold",
+        "ok": true
+      }
+    },
+    "proofcampaign": {
+      "bytes": 28047,
+      "rows": 132,
+      "chapters": [
+        {
+          "chapter": 1,
+          "requests": 2,
+          "ready": 2,
+          "actions": 2,
+          "resolved": 2,
+          "wins": 1,
+          "deaths": 0,
+          "exits": 1,
+          "restart": 0,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 0.5,
+          "ends": {
+            "menu": 1,
+            "win": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0
+        },
+        {
+          "chapter": 2,
+          "requests": 1,
+          "ready": 1,
+          "actions": 1,
+          "resolved": 1,
+          "wins": 1,
+          "deaths": 0,
+          "exits": 0,
+          "restart": 0,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 1,
+          "ends": {
+            "win": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0
+        },
+        {
+          "chapter": 3,
+          "requests": 1,
+          "ready": 1,
+          "actions": 1,
+          "resolved": 1,
+          "wins": 1,
+          "deaths": 0,
+          "exits": 0,
+          "restart": 0,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 1,
+          "ends": {
+            "win": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0
+        },
+        {
+          "chapter": 4,
+          "requests": 1,
+          "ready": 1,
+          "actions": 1,
+          "resolved": 1,
+          "wins": 1,
+          "deaths": 0,
+          "exits": 0,
+          "restart": 0,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 1,
+          "ends": {
+            "win": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0
+        },
+        {
+          "chapter": 5,
+          "requests": 1,
+          "ready": 1,
+          "actions": 1,
+          "resolved": 1,
+          "wins": 1,
+          "deaths": 0,
+          "exits": 0,
+          "restart": 0,
+          "open": 0,
+          "open_rate": 0,
+          "pass_observed": 1,
+          "ends": {
+            "win": 1
+          },
+          "before_ready_end": 0,
+          "exits_after_gate_back": 0
+        }
+      ],
+      "quality": {
+        "bad_lines": 0,
+        "capped": 0,
+        "conflicts": 0,
+        "duplicate_rows": 0,
+        "launches": 1,
+        "missing_sequence": 0,
+        "open_attempts": 0,
+        "unclosed": 0
+      },
+      "accounted": {
+        "requests": 6,
+        "ready": 6,
+        "actions": 6,
+        "resolved": 6,
+        "wins": 5,
+        "deaths": 0,
+        "exits": 1,
+        "restart": 0,
+        "open": 0
+      },
+      "transitions": {
+        "transit2": {
+          "after_picture": {
+            "n": 1,
+            "p50_s": 1.2,
+            "p95_s": 1.2
+          },
+          "before_load": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "counts": {
+            "attempts": 1,
+            "paired": 1,
+            "skip": 1,
+            "triggered": 1
+          },
+          "load_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 1.3,
+            "p95_s": 1.3,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 1,
+            "p50_s": 0.1,
+            "p95_s": 0.1
+          },
+          "request_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 1.3,
+            "p95_s": 1.3,
+            "s20_to_30": 0
+          }
+        },
+        "transit3": {
+          "after_picture": {
+            "n": 1,
+            "p50_s": 0.1,
+            "p95_s": 0.1
+          },
+          "before_load": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "counts": {
+            "attempts": 1,
+            "finish": 1,
+            "paired": 1,
+            "triggered": 1
+          },
+          "load_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 4.6,
+            "p95_s": 4.6,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 1,
+            "p50_s": 4.5,
+            "p95_s": 4.5
+          },
+          "request_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 4.6,
+            "p95_s": 4.6,
+            "s20_to_30": 0
+          }
+        },
+        "transit4": {
+          "after_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_load": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "counts": {
+            "attempts": 1,
+            "finish": 1,
+            "paired": 1,
+            "triggered": 1
+          },
+          "load_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 2.1,
+            "p95_s": 2.1,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 1,
+            "p50_s": 2.1,
+            "p95_s": 2.1
+          },
+          "request_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 2.1,
+            "p95_s": 2.1,
+            "s20_to_30": 0
+          }
+        },
+        "transit5": {
+          "after_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_load": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "counts": {
+            "attempts": 1,
+            "finish": 1,
+            "paired": 1,
+            "triggered": 1
+          },
+          "load_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 4.5,
+            "p95_s": 4.5,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 1,
+            "p50_s": 4.5,
+            "p95_s": 4.5
+          },
+          "request_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 4.5,
+            "p95_s": 4.5,
+            "s20_to_30": 0
+          }
+        }
+      },
+      "sdk_local": {
+        "off": 16
+      },
+      "check": {
+        "script": "transit_campaign",
+        "argv": "--resolution 640x360 --realtime --timeout 600 -- --language=en --v2-seed=54 verify_clock alternate",
+        "run": "20261226-073129-proofcampaign-1d40",
+        "engine": "4.7.2.stable.editor_host.custom_build",
+        "status": "passed",
+        "exit": 0,
+        "changed": false,
+        "errors": 0,
+        "diagnostics": 0,
+        "stale": 0,
+        "headless": false,
+        "duration_s": 366.17,
+        "marker": "TRANSIT_CAMPAIGN_RESULT checks=238 failures=0",
+        "passes": 238,
+        "failures": 0,
+        "case": "campaign",
+        "ok": true
+      },
+      "controls": {
+        "starts": [
+          "field_belfry",
+          "field_foundry",
+          "field_railyard",
+          "field_reliquary",
+          "field_dawn",
+          "field_belfry"
+        ],
+        "alternate": true,
+        "through_ms": 358991,
+        "opt_in_ms": 329486,
+        "replay_end_ms": 358905,
+        "wall_ms": 363704,
+        "gates": [
+          {
+            "chapter": 2,
+            "closed_ms": 127263,
+            "present_ms": 127262
+          },
+          {
+            "chapter": 3,
+            "closed_ms": 139035,
+            "present_ms": 139035
+          },
+          {
+            "chapter": 4,
+            "closed_ms": 205223,
+            "present_ms": 205222
+          },
+          {
+            "chapter": 5,
+            "closed_ms": 259587,
+            "present_ms": 259586
+          }
+        ],
+        "continuations": 4,
+        "restart": {
+          "action": "move",
+          "gate": [],
+          "ready": 1,
+          "reason": "menu",
+          "source": "replay",
+          "step": 1
+        },
+        "chapter_summary": {
+          "1": {
+            "action": "move",
+            "gate": [],
+            "ready": 1,
+            "reason": "win",
+            "source": "select",
+            "step": 12
+          },
+          "2": {
+            "action": "move",
+            "gate": [
+              "present",
+              "approved"
+            ],
+            "ready": 1,
+            "reason": "win",
+            "source": "next",
+            "step": 6
+          },
+          "3": {
+            "action": "move",
+            "gate": [
+              "present",
+              "approved"
+            ],
+            "ready": 1,
+            "reason": "win",
+            "source": "next",
+            "step": 5
+          },
+          "4": {
+            "action": "move",
+            "gate": [
+              "present",
+              "approved"
+            ],
+            "ready": 1,
+            "reason": "win",
+            "source": "next",
+            "step": 15
+          },
+          "5": {
+            "action": "move",
+            "gate": [
+              "present",
+              "approved"
+            ],
+            "ready": 1,
+            "reason": "win",
+            "source": "next",
+            "step": 5
+          }
+        },
+        "covers": [
+          {
+            "actors": 15,
+            "click_ms": 97795,
+            "closed_ms": 97902,
+            "counter": 0,
+            "cycle": 0,
+            "depth": 120,
+            "draws": 44,
+            "file": "transit12.ogv",
+            "final_draw_ms": 99169,
+            "first_ms": 97860,
+            "first_s": 0.00909090909090909,
+            "last_ms": 97902,
+            "last_s": 0.0649063333333345,
+            "long_draws": 0,
+            "long_loops": 0,
+            "mount_ms": 98248,
+            "moving": 5,
+            "peak_draw_ms": 331,
+            "peak_loop_ms": 332,
+            "progress_ms": 97912,
+            "release_ms": 99176,
+            "safe": true,
+            "scene_while_visible": 0.05,
+            "skip": true,
+            "skip_ms": 97895,
+            "surfaces": 0,
+            "to": 2
+          },
+          {
+            "actors": 15,
+            "click_ms": 139029,
+            "closed_ms": 143618,
+            "counter": 0,
+            "cycle": 0,
+            "depth": 120,
+            "draws": 143,
+            "file": "transit23.ogv",
+            "final_draw_ms": 143617,
+            "first_ms": 139069,
+            "first_s": 0.00909090909090909,
+            "last_ms": 143617,
+            "last_s": 3.94895433333333,
+            "long_draws": 0,
+            "long_loops": 0,
+            "mount_ms": 141468,
+            "moving": 141,
+            "peak_draw_ms": 327,
+            "peak_loop_ms": 328,
+            "release_ms": 143628,
+            "safe": true,
+            "scene_while_visible": 0.99,
+            "skip": false,
+            "surfaces": 0,
+            "to": 3
+          },
+          {
+            "actors": 15,
+            "click_ms": 205213,
+            "closed_ms": 207369,
+            "counter": 0,
+            "cycle": 0,
+            "depth": 120,
+            "draws": 82,
+            "file": "transit34.ogv",
+            "final_draw_ms": 207369,
+            "first_ms": 205264,
+            "first_s": 0.00909090909090909,
+            "last_ms": 207369,
+            "last_s": 1.83104475757576,
+            "long_draws": 0,
+            "long_loops": 0,
+            "mount_ms": 206418,
+            "moving": 80,
+            "peak_draw_ms": 351,
+            "peak_loop_ms": 351,
+            "release_ms": 207379,
+            "safe": true,
+            "scene_while_visible": 0.98375,
+            "skip": false,
+            "surfaces": 0,
+            "to": 4
+          },
+          {
+            "actors": 17,
+            "click_ms": 259580,
+            "closed_ms": 264105,
+            "counter": 0,
+            "cycle": 0,
+            "depth": 120,
+            "draws": 125,
+            "file": "transit45.ogv",
+            "final_draw_ms": 264105,
+            "first_ms": 259620,
+            "first_s": 0.00909090909090909,
+            "last_ms": 264105,
+            "last_s": 3.86920842424242,
+            "long_draws": 0,
+            "long_loops": 0,
+            "mount_ms": 261426,
+            "moving": 123,
+            "peak_draw_ms": 361,
+            "peak_loop_ms": 362,
+            "release_ms": 264116,
+            "safe": true,
+            "scene_while_visible": 0.983243243243243,
+            "skip": false,
+            "surfaces": 0,
+            "to": 5
+          }
+        ],
+        "captions": {
+          "b09": {
+            "glance": [
+              9,
+              20104,
+              20137
+            ],
+            "hold": [
+              8,
+              18605,
+              18627
+            ]
+          },
+          "clock_required": true,
+          "edges": [
+            [
+              1,
+              16,
+              59
+            ],
+            [
+              0,
+              3433,
+              3450
+            ],
+            [
+              2,
+              3800,
+              3823
+            ],
+            [
+              0,
+              6334,
+              6372
+            ],
+            [
+              3,
+              6388,
+              6418
+            ],
+            [
+              0,
+              8201,
+              8227
+            ],
+            [
+              4,
+              8990,
+              9011
+            ],
+            [
+              0,
+              10795,
+              10820
+            ],
+            [
+              5,
+              10903,
+              10929
+            ],
+            [
+              0,
+              12202,
+              12221
+            ],
+            [
+              6,
+              12796,
+              12820
+            ],
+            [
+              0,
+              15586,
+              15611
+            ],
+            [
+              7,
+              15758,
+              15786
+            ],
+            [
+              0,
+              17580,
+              17600
+            ],
+            [
+              8,
+              18297,
+              18320
+            ],
+            [
+              0,
+              19768,
+              19800
+            ],
+            [
+              9,
+              19891,
+              19911
+            ],
+            [
+              0,
+              21922,
+              21950
+            ],
+            [
+              10,
+              22306,
+              22334
+            ],
+            [
+              0,
+              25181,
+              25211
+            ],
+            [
+              11,
+              26480,
+              26500
+            ],
+            [
+              0,
+              28303,
+              28317
+            ]
+          ],
+          "last_ms": 29363,
+          "max_lag_ms": 16,
+          "peak_clock_gap_ms": 53,
+          "text_matches": true
+        }
+      }
+    }
+  },
+  "extractedToolkit": {
+    "campaign": {
+      "sample": "journey",
+      "profiles": 1,
+      "files": 1,
+      "channel": "test",
+      "quality": {
+        "bad_lines": 0,
+        "capped": 0,
+        "conflicts": 0,
+        "duplicate_rows": 0,
+        "launches": 1,
+        "missing_sequence": 0,
+        "open_attempts": 0,
+        "unclosed": 0
+      },
+      "counts": [
+        {
+          "chapter": 1,
+          "requests": 2,
+          "actions": 2,
+          "ready": 2,
+          "wins": 1,
+          "exits": 1,
+          "resolved": 2,
+          "open": 0,
+          "restart": 0
+        },
+        {
+          "chapter": 2,
+          "requests": 1,
+          "actions": 1,
+          "ready": 1,
+          "wins": 1,
+          "exits": 0,
+          "resolved": 1,
+          "open": 0,
+          "restart": 0
+        },
+        {
+          "chapter": 3,
+          "requests": 1,
+          "actions": 1,
+          "ready": 1,
+          "wins": 1,
+          "exits": 0,
+          "resolved": 1,
+          "open": 0,
+          "restart": 0
+        },
+        {
+          "chapter": 4,
+          "requests": 1,
+          "actions": 1,
+          "ready": 1,
+          "wins": 1,
+          "exits": 0,
+          "resolved": 1,
+          "open": 0,
+          "restart": 0
+        },
+        {
+          "chapter": 5,
+          "requests": 1,
+          "actions": 1,
+          "ready": 1,
+          "wins": 1,
+          "exits": 0,
+          "resolved": 1,
+          "open": 0,
+          "restart": 0
+        }
+      ],
+      "csv_rows": 6,
+      "exports": {
+        "json": [
+          49418,
+          "0501fc475af535c3527368793fa6b690e085615de2838b9518162fed045f33f6"
+        ],
+        "csv": [
+          656,
+          "679a9b8687b2882660b526c02c977d8c66da1699aaa526065211558ebf86767c"
+        ],
+        "html": [
+          83643,
+          "633bc3e7065cd5d144481ef24b28a5dd268e4c401d87c39b9d0daf0d66cca217"
+        ]
+      },
+      "protected": true,
+      "raw_launch_strings": 0
+    },
+    "recovery": {
+      "sample": "recovery",
+      "profiles": 2,
+      "files": 2,
+      "channel": "test",
+      "quality": {
+        "bad_lines": 0,
+        "capped": 0,
+        "conflicts": 0,
+        "duplicate_rows": 0,
+        "launches": 2,
+        "missing_sequence": 0,
+        "open_attempts": 0,
+        "unclosed": 0
+      },
+      "counts": [
+        {
+          "chapter": 1,
+          "requests": 4,
+          "actions": 2,
+          "ready": 4,
+          "wins": 0,
+          "exits": 2,
+          "resolved": 4,
+          "open": 0,
+          "restart": 2
+        },
+        {
+          "chapter": 2,
+          "requests": 4,
+          "actions": 0,
+          "ready": 4,
+          "wins": 2,
+          "exits": 2,
+          "resolved": 4,
+          "open": 0,
+          "restart": 0
+        },
+        {
+          "chapter": 3,
+          "requests": 4,
+          "actions": 0,
+          "ready": 2,
+          "wins": 0,
+          "exits": 2,
+          "resolved": 2,
+          "open": 0,
+          "restart": 0
+        },
+        {
+          "chapter": 4,
+          "requests": 3,
+          "actions": 0,
+          "ready": 3,
+          "wins": 0,
+          "exits": 3,
+          "resolved": 3,
+          "open": 0,
+          "restart": 0
+        },
+        {
+          "chapter": 5,
+          "requests": 2,
+          "actions": 0,
+          "ready": 2,
+          "wins": 2,
+          "exits": 0,
+          "resolved": 2,
+          "open": 0,
+          "restart": 0
+        }
+      ],
+      "csv_rows": 6,
+      "exports": {
+        "json": [
+          42658,
+          "8ad26ac898a5bf351793fec595dbaa892af55c556ab0a4f6b547dfd3eef71f6c"
+        ],
+        "csv": [
+          647,
+          "9710a70a00b90d859234bb93a1e6faadc249e5d919d5dbbc8286dfce0c8635d7"
+        ],
+        "html": [
+          69325,
+          "a1b2d448739cb96e1c150433be1c0abd4336f4f105c2abd0b32a6c1797840071"
+        ]
+      },
+      "protected": true,
+      "raw_launch_strings": 0
+    }
+  }
+}

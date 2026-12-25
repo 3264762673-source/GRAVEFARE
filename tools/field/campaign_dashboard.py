@@ -4,7 +4,7 @@ from html import escape
 from math import isfinite
 
 
-CHAPTERS = ("钟楼断讯", "炉心截流", "运棺铁轨", "逆取圣芯", "黎明撤离")
+CHAPTERS = ("钟楼断讯", "炉心截流", "南货场", "地下调度中心", "东门桥")
 CHANNELS = {"release": "发行构建 · 仅本地样本", "preview": "本机预览 · 非发行数据", "test": "隔离测试 · 非玩家数据"}
 OBJECTIVES = {
     "d54_m1_gallery": "进入维修廊", "d54_m1_gallery_fight": "清理维修廊",
@@ -15,16 +15,16 @@ OBJECTIVES = {
     "d54_m2_core": "冷却炉心", "d54_m2_exit": "进入检修门",
     "m3_escort": "护送运输车", "m3_switch1": "第一道岔", "m3_switch2": "第二道岔",
     "m3_repair": "修复运输车", "m3_door": "撞开大门", "m3_lift": "进入升降机",
-    "d54_m4_descend": "深入井底", "d54_m4_clear": "肃清来敌", "d54_m4_core": "取出圣芯",
+    "d54_m4_descend": "深入井底", "d54_m4_clear": "肃清来敌", "d54_m4_core": "提取通行记录",
     "d54_m4_extract": "守住基座", "d54_m4_power": "等候通电", "d54_m4_brute": "击倒重甲",
     "d54_m4_lift": "登上货梯", "d54_m4_ride": "货梯上行", "d54_m4_lever": "拉开格栅",
-    "d54_m4_evac": "返回入口", "m5_core": "送芯上车", "m5_lever": "拉下桥闸",
+    "d54_m4_evac": "返回入口", "m5_core": "装入通行记录筒", "m5_lever": "拉下桥闸",
     "m5_bridge": "保护运输车", "m5_board": "登车撤离", "m5_ride": "随车离开",
     "roll_call": "点名事件", "none": "未记录目标", "unknown": "未配到目标", "other": "其他目标",
 }
 CHECKPOINTS = {
     "bridge": "桥头", "relay": "中继", "m2_valve_high": "高阀", "m2_valve_low": "低阀",
-    "m3_s1": "第一道岔", "m3_s2": "第二道岔", "grate": "格栅", "core": "圣芯",
+    "m3_s1": "第一道岔", "m3_s2": "第二道岔", "grate": "格栅", "core": "记录筒",
     "top": "顶部", "none": "无断点", "unknown": "未知断点", "other": "其他断点",
 }
 AREAS = {
