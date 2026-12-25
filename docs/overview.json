@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T17:26:32Z",
+  "updatedAt": "2026-12-25T17:41:30Z",
   "stage": "production",
   "stageLabel": "《冥票》剧情动画 · 南岸连续演出与实机复核",
   "works": [
@@ -49,8 +49,15 @@
     {
       "id": "cg-transit",
       "title": "给七号留个座位 · 五章之间",
-      "status": "needs_decision",
-      "note": "两轮审查已核对 12 条分镜。首轮 480p 试制拟先验 T12-A。成本、精修、接入与整包另行核实。",
+      "status": "in_progress",
+      "note": "首镜实片退回，已停后续 11 镜。保留四段设计，检查真实加载及章节衔接。",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "campaign-review",
+      "title": "单机复盘 · 从能操作到下一关",
+      "status": "in_progress",
+      "note": "分别观测关卡、任务阶段、战斗、等待、核验和回看，分开报告本地证据和远端回收。",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }
   ],

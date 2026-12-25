@@ -1,0 +1,74 @@
+{
+  "job": "0cfc450720c745d89fb2f206183dc18f",
+  "sample_tables": [
+    {
+      "name": "takes/T12-A.mp4",
+      "bytes": 6384011,
+      "sha256": "f7f0ce90562f021eab7186949364a9787aef7257d1102205179b37a0bf5a98f1",
+      "streams": [
+        {
+          "type": "soun"
+        },
+        {
+          "type": "vide",
+          "frames": 196,
+          "timescale": 15360,
+          "stts": [
+            [
+              196,
+              640
+            ]
+          ],
+          "durationSeconds": 8.166666666666666,
+          "pts_unique": 196,
+          "max_error_ms": 0,
+          "sample_sha256": "75f0e83ef92ae013483b834e579a997bc00dba3bcc14ca49c7fc36617bf77beb"
+        }
+      ]
+    },
+    {
+      "name": "inspection/T12-A.silent.mp4",
+      "bytes": 6246924,
+      "sha256": "4000c447f2644fd67641d693a953fe490f4ddeee0315c987801970c07cd580cc",
+      "streams": [
+        {
+          "type": "vide",
+          "frames": 196,
+          "timescale": 15360,
+          "stts": [
+            [
+              196,
+              640
+            ]
+          ],
+          "durationSeconds": 8.166666666666666,
+          "pts_unique": 196,
+          "max_error_ms": 0,
+          "sample_sha256": "75f0e83ef92ae013483b834e579a997bc00dba3bcc14ca49c7fc36617bf77beb"
+        }
+      ]
+    }
+  ],
+  "video_samples_verified": "Per-track ISO BMFF stts, ctts if present, stsc/stco/stsz. SHA-256 of concatenated video samples in decode order. Presentation times normalized by earliest timestamp.",
+  "probe": {
+    "original": {
+      "video": 1,
+      "audio": 1
+    },
+    "trim": {
+      "video": 1,
+      "audio": 0
+    }
+  },
+  "tool_issues": [
+    "Studio FFmpeg 9.0.2 doctor exit 1, unavailable full filter set",
+    "audio.py --mute completed. Its decode window reported zero and unresolved. The comparison of compressed samples, independent track probe and offline browser decoder were necessary.",
+    "check.py --content missing blackdetect, no standard content score",
+    "look.py missing setpts, select, setparams, tile and drawtext. Contact sheets are read-only Chrome playback screenshots."
+  ],
+  "decision": "P1 hold S02/S04/S05",
+  "remaining_jobs": 0,
+  "submitted_total_quota": 1776500,
+  "estimated_yuan": 3.553,
+  "limit_yuan": 42.64
+}

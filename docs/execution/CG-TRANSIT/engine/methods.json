@@ -1,0 +1,72 @@
+[
+  {
+    "id": "game-animation-production",
+    "entry": "/Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-asset-production/0.26.0/skills/game-animation-production/SKILL.md",
+    "skill_root": "/Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-asset-production/0.26.0/skills/game-animation-production",
+    "source": "local-default",
+    "entry_sha256": "8670789d40f7794918ce825df08372293d7915c5755145ef173f269fd6b3d0d4",
+    "fingerprint": "17dfcaec22af4ec72e9f033702a94d063ee704fcb7eae8140ace35ad22eabb89",
+    "validation": {
+      "identity": "passed",
+      "fingerprint": "file-hashes-only",
+      "sdk_compliance": "not-checked",
+      "execution": "not-checked"
+    },
+    "version": "1.9.1",
+    "constraints_entry": "/Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-asset-production/0.26.0/references/skill-contracts/game-animation-production.md",
+    "fallback_reason": {
+      "code": "GATEWAY_NO_MATCH",
+      "message": "Gateway 没有匹配候选，使用内置同能力方法。"
+    },
+    "selection_id": "c5bcfe06339840e8899a901b4d4fefe1",
+    "capability": "game-animation-production",
+    "query": {
+      "gateway": "https://api.neon-arcade.ai/gateway/api/v1/skills",
+      "capability": "game-animation-production",
+      "keywords": [
+        "3d",
+        "animation",
+        "骨骼"
+      ]
+    },
+    "persisted": true,
+    "operation": {
+      "name": "lookup",
+      "status": "succeeded"
+    }
+  },
+  {
+    "id": "game-effects-production",
+    "entry": "/Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-asset-production/0.26.0/skills/game-effects-production/SKILL.md",
+    "skill_root": "/Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-asset-production/0.26.0/skills/game-effects-production",
+    "source": "local-default",
+    "entry_sha256": "ef204c7f22b2df2b450e919d6e3ec3e95db2e92030632fe3173a44b295bfece5",
+    "fingerprint": "dc19138dda1321bed064d7fce5510a6ced05f6f20d2336604c3decdac14a976f",
+    "validation": {
+      "identity": "passed",
+      "fingerprint": "file-hashes-only",
+      "sdk_compliance": "not-checked",
+      "execution": "not-checked"
+    },
+    "constraints_entry": "/Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-asset-production/0.26.0/references/skill-contracts/game-effects-production.md",
+    "fallback_reason": {
+      "code": "GATEWAY_NO_MATCH",
+      "message": "Gateway 没有匹配候选，使用内置同能力方法。"
+    },
+    "selection_id": "fb56646443214a2cbf304a98af4f05a2",
+    "capability": "game-effects-production",
+    "query": {
+      "gateway": "https://api.neon-arcade.ai/gateway/api/v1/skills",
+      "capability": "game-effects-production",
+      "keywords": [
+        "3d",
+        "vfx"
+      ]
+    },
+    "persisted": true,
+    "operation": {
+      "name": "lookup",
+      "status": "succeeded"
+    }
+  }
+]

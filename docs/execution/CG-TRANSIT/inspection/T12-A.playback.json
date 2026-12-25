@@ -1,0 +1,28 @@
+{
+  "source": "854x480",
+  "duration": 8.166667,
+  "speed": [
+    {
+      "rate": 1,
+      "seconds": 8.169199999809265,
+      "callbacks": 196,
+      "unique": 196,
+      "dropCounter": 0,
+      "missed": [],
+      "first": 0,
+      "last": 195,
+      "backwards": 0
+    },
+    {
+      "rate": 0.25,
+      "seconds": 32.67329999995231,
+      "callbacks": 196,
+      "unique": 196,
+      "dropCounter": 0,
+      "missed": [],
+      "first": 0,
+      "last": 195,
+      "backwards": 0
+    }
+  ]
+}
