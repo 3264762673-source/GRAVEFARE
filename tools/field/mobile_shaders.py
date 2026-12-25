@@ -132,6 +132,15 @@ def family(root, name, paths):
             layers[index] = re.sub(rf"\b{key}\b", alias, layers[index])
     if len(layers) == 1:
         return layers[0] + "\n", {}
+    # GLES allocates the full instance block per visible geometry, even when
+    # the per-instance branch is inactive. Enforce this after include expansion.
+    layouts = {
+        frozenset((match[1], match[2]) for match in UNIFORM.finditer(layer)
+                  if match[0].startswith("instance"))
+        for layer in layers
+    }
+    if len(layouts) != 1:
+        raise ValueError(f"Mixed instance uniform layouts in {name}. Split this shader family.")
     kinds = {re.search(r"shader_type\s+(\w+);", code)[1] for code in layers}
     if len(kinds) != 1:
         raise ValueError(paths)

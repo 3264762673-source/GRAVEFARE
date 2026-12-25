@@ -1,6 +1,6 @@
 extends SceneTree
-## Windowed chapter two. Compare the actual dialogue framing with and without
-## the machinery, preserving the performer, the lights and the caption.
+## Inspect the live Foundry radio over gameplay. Keep the pressure rig seek
+## check separate. Only a cinematic layout can run the original framing test.
 
 const Util = preload("res://tests/doom/check_util.gd")
 const WALK: String = "res://game/seven/furnace/PressureWalk.tscn"
@@ -34,15 +34,32 @@ func _run() -> void:
 	u.check(not game.boot_loading(), "boot")
 	game.touch.force_visible = true
 	game.touch.safe_insets_override = Vector4(68, 0, 68, 24)
-	game.start_induction(2)
+	var started_usec := Time.get_ticks_usec()
+	await game.start_induction(2)
 	shot = game.level.get_node("Orders")
+	if shot.scene_file_path == "res://game/induction/FieldChannel.tscn":
+		await preload("res://tests/seven/foundry_handoff.gd").verify(self, game, u, started_usec)
+		# This prop survives in the archive. It is not a cinematic in the live scene.
+		walk = (load(WALK) as PackedScene).instantiate()
+		walk.hide()
+		root.add_child(walk)
+		_check_seek()
+		walk.queue_free()
+		game.open_main_menu()
+		await u.frames(5)
+		u.finish("FURNACE_RENDER_RESULT")
+		return
 	for step: int in 180:
 		await process_frame
 		if shot.active and not shot.preparing:
 			break
 	u.check(shot.active and not shot.preparing, "chapter two opening")
 	shot.set_process(false)
-	var place: Node3D = shot.get_node("RailDrama/Quay")
+	var place: Node3D = shot.get_node_or_null("RailDrama/Quay")
+	if place == null:
+		u.check(false, "missing cinematic layout")
+		u.finish("FURNACE_RENDER_RESULT")
+		return
 	walk = place.get_node_or_null("PressureWalk") as Node3D
 	u.check(walk != null and walk.scene_file_path == WALK, "director installed pressure rig")
 	if not walk:

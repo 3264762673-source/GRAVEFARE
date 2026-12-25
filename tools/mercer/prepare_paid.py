@@ -162,7 +162,29 @@ def hosted_gate(path):
             raise ValueError(f"Required presentation missing: {asset}")
 
 
-def build(target, cli, cached=None):
+def prepare_export(target, export_target):
+    """Configure only a disposable client, using the World builder's engine workarounds."""
+    if export_target not in ("web", "native"):
+        raise ValueError("Choose a Web or native export")
+    target = target.resolve(strict=True)
+    scratch = (ROOT / "tmp").resolve()
+    if target == scratch or not target.is_relative_to(scratch):
+        raise ValueError("Export preparation requires a private generated project")
+    if json_file(target / "manifest.json").get("runtime_kind") != "client_only":
+        raise ValueError("Expected a generated client_only project")
+    sys.path.insert(0, str(HERE.parent))
+    try:
+        from build_release import prepare_scene_export
+        from export_web import prepare_mobile_shaders, prepare_web_textures
+    finally:
+        sys.path.pop(0)
+    if export_target == "web":
+        prepare_web_textures(target)
+        prepare_mobile_shaders(target)
+    prepare_scene_export(target)
+
+
+def build(target, cli, cached=None, export_target=None):
     target = target.resolve()
     if not target.is_relative_to((ROOT / "tmp").resolve()) or target == (ROOT / "tmp").resolve():
         raise ValueError("Use a new location under the project's tmp directory")
@@ -194,6 +216,8 @@ def build(target, cli, cached=None):
     write(target / "export_presets.cfg", presets)
     host_languages(target, listing)
     hosted_gate(target)
+    if export_target:
+        prepare_export(target, export_target)
     print("PAID_SOURCE_READY", SDK, listing["game"]["id"], target)
 
 
@@ -201,8 +225,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--sdk-cache", type=Path, help="Verified project pinned to SDK " + SDK)
+    parser.add_argument("--export-target", choices=("web", "native"),
+                        help="Prepare a private direct export before the first engine import")
     args = parser.parse_args()
-    build(args.out, os.environ.get("GAMEWAVE_CLI", "gamewave"), args.sdk_cache)
+    build(args.out, os.environ.get("GAMEWAVE_CLI", "gamewave"), args.sdk_cache, args.export_target)
 
 
 if __name__ == "__main__":

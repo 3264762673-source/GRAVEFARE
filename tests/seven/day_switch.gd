@@ -116,6 +116,8 @@ func _change(turn: int, follow: bool) -> void:
 	var initial: int = _receipts.size()
 	var rounds: int = _kit.magazine.get(target, 0)
 	var finger: bool = false
+	var held: bool = false
+	var cancelled: bool = not follow and not _pixels and target != &"chainsword"
 	var visible_at: int = -1
 	var draw: int = 0
 	var first_pose: int = _poses.size()
@@ -147,11 +149,27 @@ func _change(turn: int, follow: bool) -> void:
 			var stamp: Dictionary = await _silhouette(target, draw)
 			if visible_at < 0 and stamp.visible:
 				visible_at = draw
-		if follow and not finger and age >= 10:
+		if held and _receipts.size() >= initial + 3:
+			_tap(4, _point(&"fire"), false)
+			held = false
+		if (follow or cancelled) and not finger and age >= 10:
 			finger = true
-			_mark(&"press", target)
-			_press(&"fire")
+			# A field firearm clears queued shots on release. First try
+			# lifting during the draw, then hold through the first shot.
+			if cancelled:
+				_press(&"fire")
+			else:
+				_mark(&"press", target)
+				if target == &"chainsword":
+					_press(&"fire")
+				else:
+					held = true
+					_tap(4, _point(&"fire"), true)
 		draw += 1
+	if held:
+		_tap(4, _point(&"fire"), false)
+	if cancelled:
+		u.check(finger and _kit.rounds() == rounds and not player.intent.fire, "early release cancels the pending shot")
 	u.check(_accepted_step >= 0 and draw > 0, "switch event and rendered model")
 	u.check(_receipts.size() == initial + (3 if follow else 1), "no repeated receipts")
 	if _accepted_step < 0:

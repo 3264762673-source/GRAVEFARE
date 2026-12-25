@@ -36,6 +36,7 @@ func _run() -> void:
 		u.check(not hud.is_touch_mode() and not pad.visible, "ordinary desktop layout")
 		await _guide_check("desktop")
 		await _walk("desktop")
+		await _check_first_touch_mouse()
 		await _hand_back("phone", 5, false)
 		root.size = Vector2i(1024, 768)
 		await u.frames(9)
@@ -155,18 +156,40 @@ func _walk(tag: String) -> void:
 	u.check(not hud.is_touch_mode() and not pad.visible, tag + " desktop layout restored")
 
 
-func _emulated_click() -> void:
-	# A browser can deliver a mouse event immediately after finger lift.
-	# It is not a second input source or a fresh fire command.
-	var rounds: int = player.weapons.rounds()
+func _mouse_click(device: int) -> void:
 	for held: bool in [true, false]:
 		var event := InputEventMouseButton.new()
-		event.device = InputEvent.DEVICE_ID_EMULATION
+		event.device = device
 		event.position = root.get_visible_rect().size * 0.5
 		event.button_index = MOUSE_BUTTON_LEFT
 		event.pressed = held
 		root.push_input(event, true)
 		await u.frames(2)
+
+
+func _check_first_touch_mouse() -> void:
+	# On Web the mouse echo of the first finger can arrive while the desktop
+	# still owns input. Only a physical click may ask for pointer capture.
+	if DisplayServer.get_name() == "headless":
+		return
+	var original: Input.MouseMode = Input.mouse_mode
+	var rounds: int = player.weapons.rounds()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	await u.frames(2)
+	u.check(player.input_owner == &"desktop" and game.desktop_input.needs_capture(), "awaiting pointer")
+	await _mouse_click(InputEvent.DEVICE_ID_EMULATION)
+	u.check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE, "first touch cannot lock the pointer")
+	u.check(player.weapons.rounds() == rounds and not intent.fire, "first touch echo cannot shoot")
+	await _mouse_click(0)
+	u.check(Input.mouse_mode == Input.MOUSE_MODE_CAPTURED, "physical click still captures")
+	u.check(player.weapons.rounds() == rounds and not intent.fire, "capture click cannot shoot")
+	Input.mouse_mode = original
+
+
+func _emulated_click() -> void:
+	# A browser can also deliver a mouse event immediately after finger lift.
+	var rounds: int = player.weapons.rounds()
+	await _mouse_click(InputEvent.DEVICE_ID_EMULATION)
 	u.check(
 			player.input_owner == &"touch"
 			and hud.is_touch_mode()
