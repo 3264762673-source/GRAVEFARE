@@ -70,9 +70,7 @@ func _run() -> void:
 				headings += 1
 				_expect(font == heading, "标题必须使用可更新的粗体资源")
 			_expect(_effective_weight(font) >= 400, "控件字体必须至少为常规字重")
-			# SDK-owned chat and preferences still follow the SDK's own locale.
-			var sdk_widget: bool = client._settings_panel.is_ancestor_of(label) or client._chat_panel.is_ancestor_of(label)
-			_expect(label.is_layout_rtl() == (effective_host == "ar" and sdk_widget), "文本方向必须匹配生成语种")
+			_expect(not label.is_layout_rtl(), "The resolved Host locales in this fixture are LTR")
 		_expect(headings == 1, "必须有一个使用粗体主题的标题")
 		var buttons := client.find_children("*", "Button", true, false)
 		# The template HUD has join and leave; this project adds a settings button
@@ -90,10 +88,25 @@ func _run() -> void:
 			var second := actions.get_child(1) as Button
 			_expect(first != null and second != null, "操作按钮必须是同一容器的按钮")
 			if first != null and second != null:
-				_expect(first.global_position.x > second.global_position.x if locale == "ar" else first.global_position.x < second.global_position.x, "按钮顺序必须随文本方向切换")
+				_expect(first.global_position.x < second.global_position.x, "LTR action order")
 				for button: Button in [first, second]:
 					_expect(button.get_theme_font("font") == regular, "按钮必须使用随包常规字体")
 					_expect(Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(button.get_global_rect()), "按钮必须保持在视口内")
+		if host == "ar":
+			# As in the 1.5.30 template, exercise actual RTL layout separately
+			# from unsupported-language fallback. No fake SDK locale is needed.
+			TranslationServer.set_locale("ar")
+			await process_frame
+			await process_frame
+			var hud: Control = client._hud
+			_expect(hud._title.is_layout_rtl(), "RTL title")
+			var previous: Button = null
+			for action: Button in [hud._join, hud._leave, hud._settings]:
+				_expect(action.is_layout_rtl(), "RTL action")
+				_expect(root.get_visible_rect().encloses(action.get_global_rect()), "RTL bounds")
+				if previous != null:
+					_expect(previous.global_position.x > action.global_position.x, "RTL action order")
+				previous = action
 		scene.queue_free()
 		await process_frame
 	var local_heading := FontFile.new()

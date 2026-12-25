@@ -1,36 +1,65 @@
 # GRAVEFARE language selection
 
-The project uses a **local SDK 1.5.12 variant**. The base is commit
-`c019c96476f88de0ca9d489d556e579b9b29bd89`. Only the two localization
-scripts in the locked SDK differ from that release. The native overlay
-entry point follows the `i18n.set_language(code) -> bool` contract from
-1.5.24. Its stock implementation cannot distinguish choosing the current
-language from a passive update and cannot resume following the host.
+## Editable World
 
-- The native overlay calls `i18n.set_language`. The game picker calls
-  `GameText.select`. Both update the SDK selection. The last choice wins.
-- `i18n.selection_changed` reports explicit changes even if the host code
-  is unchanged. `GameText` saves that choice and refreshes game UI once.
-- Host context updates are retained during a manual override. Clearing
-  the selection immediately follows the latest context. Only automatic
-  Chinese maps to English. Studio's native `--language` pins the context.
-- The catalog and manifest use `zh-hant`. Existing `zh-TW` saves still load.
-  The local extension supports Romanian (`ro`), which the published
-  1.5.24 host list omits. Check whether each target app lists it.
+The World uses SDK 1.5.30 with a local compatibility extension. The two
+language extensions preserve the existing native overlay and 16-language
+editor controls, including Romanian. The independent typed reader fix applies
+to both editions. Review `tools/sdk_compat.py` before any SDK replacement.
+Run the version-matched SDK check after applying the compatibility step.
 
-## Upgrade and verification
+- `selection.gd` handles manual preferences. The native overlay calls the
+  host-only `i18n.set_language()` entry. The existing game picker calls
+  `GameText.select()`, which delegates to the editable selection policy.
+- An explicit choice wins over passive host updates, even when the code
+  matches the current host language. A choice received before startup
+  takes precedence over saved settings. Following the host again reveals
+  the latest valid context. Native `--language` pins the host context.
+- Automatic Chinese and unsupported game languages resolve to English.
+  A manual Chinese choice in this edition remains explicit. The current
+  Traditional Chinese code is `zh-hant`. A legacy `zh-TW` preference still
+  loads. Existing unreadable settings are preserved on disk.
 
-Keep these extensions or migrate to equivalent public events before
-replacing the SDK. A stock SDK update would remove `selection`,
-`select_language` and `selection_changed`. Verify the CLI lock after
-any upgrade. Run `g2-test game_language` and `g2-test seven/p0_languages`
-in fresh profiles. The latter also runs as a desktop Godot script with
-`CHECK_OUT` pointing to a screenshot directory.
+## Paid client
 
-Native acceptance still requires an invited app build without a language
-argument. Start with Chinese app language and no preference. Verify English,
-then explicitly choose Simplified Chinese in the overlay. Choose Japanese
-in settings, Korean in the overlay, and restart. Check Korean in both
-places. While manual, change app language to Indonesian and verify that
-returning to follow immediately displays Indonesian. Check the overlay
-list and the active subtitle, settings and chapter menu on every switch.
+`tools/mercer/prepare_paid.py` stages an independent client-only project under
+`tmp/`. It checks the 1.5.30 release and original upstream language scripts.
+Use an upstream 1.5.30 cache or a client-only cache made with the matching
+reader fix. An editable World cache with customized language APIs is rejected.
+
+The generator substitutes complete, Host-only modules for language selection
+and the local editor preview. The menu does not create a language picker,
+the client follows the Host, and opening the game cannot read or save the
+World's language preference. Automatic Chinese still uses the game's English
+fallback. The paid manifest and all catalog items have the same 15 codes.
+The transformer accepts either Traditional Chinese key and rejects conflicting
+values before writing. It leaves the editable source untouched.
+
+## Regression checks
+
+Run `python3 tests/seven/paid_source_test.py` to check the real catalog,
+both Traditional Chinese forms, mismatches and the separate checkpoint policy.
+The following runtime checks require the project's imported private copy,
+a fresh isolated profile for each invocation and a valid result marker.
+
+```sh
+"$GODOT_BIN" --headless --path "$WORLD" --script res://tests/game_language.gd
+"$GODOT_BIN" --headless --path "$WORLD" --script res://tests/game_language.gd -- legacy-preference
+"$GODOT_BIN" --headless --path "$WORLD" --script res://tests/game_language.gd -- early-overlay
+"$GODOT_BIN" --headless --path "$PAID" --script "$WORLD/tests/seven/paid_language.gd" -- isolated-profile
+```
+
+Check `GAME_LANGUAGE_RESULT` and `PAID_LANGUAGE_RESULT` for zero failures. Run
+the language and font commands in the root README, then the rendered
+`tests/seven/p0_languages.gd` and `tests/seven/settings_locales.gd` checks for
+the editable game. The paid check is external to the generated project and
+must not ship in its pack.
+
+Native acceptance requires an invited app build without a forced language.
+On the editable World, begin with a Chinese context and no saved preference.
+Verify English, then explicitly choose Simplified Chinese, Japanese in
+settings and Korean in the overlay. After restart verify Korean in both
+places. Change the context to Indonesian, return to following it and check
+subtitles, pause settings and chapter labels. On the paid client, switch via
+the host overlay and verify that no local selection or editor shortcut exists.
+Local probes cannot establish hosted permissions or purchase outcomes.
