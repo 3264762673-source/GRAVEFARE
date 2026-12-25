@@ -1,6 +1,7 @@
 {
   "client_only_directories": [
     "assets/client/",
+    "assets/fonts/",
     "themes/",
     "game/squad/maps/",
     "game/squad/heroes/",

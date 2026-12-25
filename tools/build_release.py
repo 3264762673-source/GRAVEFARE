@@ -15,8 +15,9 @@ import tempfile
 from urllib.parse import urlsplit
 
 from check_server_pack import check_server_pack
-from check_client_dependencies import check_client_dependencies
-from godot_import import import_project, run_godot
+from check_client_dependencies import check_client_dependencies, check_static_dependencies
+from check_test_isolation import check_test_isolation, strip_test_material
+from godot_import import copy_export_project, import_project, reject_symlink_path, run_godot
 
 
 def executable(value):
@@ -233,7 +234,8 @@ def export_server_pack(godot, project, target):
 
 def build(root, args):
     root = root.resolve()
-    output_arg = args.out or root / "release"
+    check_static_dependencies(root)
+    output_arg = reject_symlink_path(args.out or root / "release", "release output")
     output = output_arg.resolve()
     if output_arg.is_symlink() or root.is_relative_to(output):
         raise ValueError("Release output must not replace or contain the source project.")
@@ -268,8 +270,8 @@ def build(root, args):
     # No source edits, SDK upgrades, credential lookup or publishing commands.
     with tempfile.TemporaryDirectory(prefix="world-build-") as temporary:
         project, release = Path(temporary) / "project", Path(temporary) / "release"
-        ignored = shutil.ignore_patterns(".git", ".godot", ".venv", "__pycache__", ".pytest_cache", ".DS_Store", "tmp", "export", "release")
-        shutil.copytree(root, project, ignore=ignored)
+        copy_export_project(root, project, exclude_paths=(output,))
+        strip_test_material(project)
         internal_test = bool(getattr(args, "internal_test", False))
         configure_internal_console(project, internal_test)
         game["version"] = version
@@ -300,6 +302,7 @@ def build(root, args):
         check_console_build(project, release / "client/native/macos-arm64/game.pck", godot, internal_test)
         check_console_build(project, release / "server/server.pck", godot, False)
         for pack in [release / "client/index.pck", release / "client/native/macos-arm64/game.pck", release / "server/server.pck"]:
+            check_test_isolation(root, pack, godot)
             check_platform_config(project, pack, godot, base_url)
         (release / ".gdignore").touch()
         replace_release(release, output)
