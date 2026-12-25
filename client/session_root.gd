@@ -272,9 +272,9 @@ func gameplay_input_blocked() -> bool:
 		or (_console != null and _console.blocks_gameplay_input) \
 		or focus is LineEdit or focus is TextEdit
 
-## Extend this when the game adds attack, skill or interaction input fields.
+## Match Player._move_input(). Campaign-only actions stay in the local game.
 func neutral_input() -> Dictionary:
-	return {"move": Vector2.ZERO, "tutorial_skip": false, "capsule": false}
+	return {"move": Vector2.ZERO}
 
 func _open_settings() -> void:
 	_settings_panel.open()

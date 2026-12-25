@@ -59,6 +59,9 @@ func _run() -> void:
 	await process_frame
 	var scene: Node = load("res://scenes/Main.tscn").instantiate()
 	root.add_child(scene)
+	var player: Node = scene.player_scene.instantiate()
+	_check(scene.neutral_input() == player._move_input(), "Blocked input matches the World Player contract")
+	player.free()
 	scene.join()
 	var ready_events: Array[int] = []
 	scene.session.on_ready.connect(func(_context: GameSessionContext) -> void: ready_events.append(1))
