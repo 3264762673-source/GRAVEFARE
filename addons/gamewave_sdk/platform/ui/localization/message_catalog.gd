@@ -1,7 +1,7 @@
 extends RefCounted
 ## A game-owned, bundled catalog. No network, UI traversal or code execution.
 
-const LANGUAGES := ["en", "id", "fil", "zh", "zh-hant", "de", "es", "fr", "it", "nl", "pl", "pt", "ru", "ja", "ko", "tr", "th", "vi"]
+const LANGUAGES := ["en", "id", "fil", "zh", "zh-hant", "de", "es", "fr", "it", "nl", "pl", "pt", "ru", "ja", "ko", "tr", "th", "vi", "ro"]
 const CATEGORIES := ["zero", "one", "two", "few", "many", "other"]
 var source_language := ""
 var _messages: Dictionary = {}

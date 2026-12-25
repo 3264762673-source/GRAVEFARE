@@ -3,7 +3,7 @@
   "packages": {
     "gamewave_sdk": {
       "version": "1.5.30",
-      "commit": "c8ff5c52e71b0f8cf5db781611c327d14dd75311",
+      "commit": "8d6aae26c183561ae4f0265162959058c7ce78c2",
       "files": {
         "addons/gamewave_sdk/.templates/.gdignore": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
         "addons/gamewave_sdk/.templates/godot-client-only/.gamewave/template.json": "sha256:7773ff13f28b672e8cae19d32df2efb7e233f3d25251a6ef5a0796c48d23882d",
@@ -565,7 +565,7 @@
         "addons/gamewave_sdk/platform/core/lifecycle/network_region_selector.gd": "sha256:ada4b95b003894f6309c9a1529ac1f4728932cde0156a7fe6cbd24d627324540",
         "addons/gamewave_sdk/platform/core/lifecycle/server_startup.gd": "sha256:29740b9f22a79393a5acfda3f32c96208dc3ee09e72b85e2125d5e08ec959593",
         "addons/gamewave_sdk/platform/core/lifecycle/session_entry.gd": "sha256:ffb7c9d15f0d7bd4b1f7d2de78fc0f7007a689fe0726a6eb5b8232ea1186552f",
-        "addons/gamewave_sdk/platform/core/runtime/game_config_sync.gd": "sha256:225c1cd70b5c43f4fac54ce4a252a6b0222796178ea24f7913a12a3c38255825",
+        "addons/gamewave_sdk/platform/core/runtime/game_config_sync.gd": "sha256:eec4da9e7e72f5ac241b12be3a50f74c244ce3e8ad56123a27f5a81d4900db5e",
         "addons/gamewave_sdk/platform/core/runtime/online_runtime.gd": "sha256:59df1be1335680de926588fd6b94e5831467c79c4dc8a917f7cc72b876b619e5",
         "addons/gamewave_sdk/platform/core/runtime/online_runtime.gd.uid": "sha256:7f5d860e1394c8ae140b79c7550371a0d906fdc91453c1c338ac91a0cce9a547",
         "addons/gamewave_sdk/platform/core/sdk.gd": "sha256:1236b314b31d7c3efd60db2163ecd5efdc15fc62d0ce4a3c52f0f93f9f232cac",
@@ -700,8 +700,8 @@
         "addons/gamewave_sdk/platform/ui/lobby/lobby_screen.gd.uid": "sha256:ed489a1d7e7b03a48802a7a7ef754657b858100ec866307e816a71cf6fa7904d",
         "addons/gamewave_sdk/platform/ui/lobby/lobby_theme.gd": "sha256:7be76acfbc691dc37cea8c796bc98ba7b2f35395378d1005befce137519e776a",
         "addons/gamewave_sdk/platform/ui/lobby/lobby_theme.gd.uid": "sha256:c20413a13849cb293e5c3b23b551a00cad0a3abe4f7fe2ce39d0f6933dc9b486",
-        "addons/gamewave_sdk/platform/ui/localization/i18n.gd": "sha256:503e5c206f6f430cd4a5180afe3680a1015ed145727d907344baf59f38b232bb",
-        "addons/gamewave_sdk/platform/ui/localization/message_catalog.gd": "sha256:e986602ebebda85c2273ef6d4663e0c1324b4cc1289eaa9f7ba406a01e9be01e",
+        "addons/gamewave_sdk/platform/ui/localization/i18n.gd": "sha256:d91d6cb92bd4210b8eba4866538b499ce4569ed17deacab53a69f31f86321530",
+        "addons/gamewave_sdk/platform/ui/localization/message_catalog.gd": "sha256:51f0fde584769ef34af596a4f04d26d74976cb72bbcd7b28342d06a62da94120",
         "addons/gamewave_sdk/platform/ui/localization/sdk_messages.gd": "sha256:ed32062242e993d3b1264fb72449bd9d8f6f259c20e6c9a4e889f98793f90e80",
         "addons/gamewave_sdk/platform/ui/localization/sdk_messages.json": "sha256:6c9cf1bac052f826ba09f9186a7eb34e956e39b2571db19b65a460f220ade571",
         "addons/gamewave_sdk/platform/ui/localization/sdk_text.gd": "sha256:053df7dd017564c6b9a95e64cd3b14b79a261ba64c9ec6841a91655975d2f65a",
