@@ -79,12 +79,14 @@ def inspect_camera(take):
     """Recheck the continuous camera and extract numbers without copying profile logs."""
     label = take.name.split("-")[1]
     checks = take / "project/.godot/checks"
-    films = list(checks.glob("*-transit-*-film-*/result.json"))
+    frames = take / "frames/film--1"
+    start = (frames / "lens.csv").stat().st_mtime_ns
+    films = [p for p in checks.glob("*-transit-*-film-*/result.json")
+             if p.stat().st_mtime_ns >= start]
     if len(films) != 1:
         raise ValueError(films)
     receipt = json.loads(films[0].read_text())
     data = receipt["data"]
-    frames = take / "frames/film--1"
     with (frames / "lens.csv").open(newline="") as rows:
         poses = list(csv.DictReader(rows))
     if not receipt["ok"] or data["frames"] != 720 or data["errors"]:

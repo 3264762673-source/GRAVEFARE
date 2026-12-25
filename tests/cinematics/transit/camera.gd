@@ -2,7 +2,7 @@ extends SceneTree
 ## Native aperture. Independent of the game root, timeline, HUD and input.
 ## Capture only from a disposable project created by capture.py.
 
-const TAKES := { "T12": "iron" }
+const TAKES := { "T12": "iron", "T23": "rail" }
 const SHOT_FRAMES := 240
 const SHOTS := 3
 const SCOUT := [0, 8, 23, 46, 72, 105, 130, 154, 181, 186, 187, 190, 193, 198, 222, 239]

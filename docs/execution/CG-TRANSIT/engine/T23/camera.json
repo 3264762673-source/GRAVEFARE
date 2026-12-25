@@ -1,0 +1,203 @@
+{
+  "cameraLock": [
+    600,
+    719
+  ],
+  "decoded": [
+    {
+      "cuts": {
+        "239-240": {
+          "changed": 404416,
+          "mean": 25.11492974238876,
+          "peak": 196
+        },
+        "479-480": {
+          "changed": 406286,
+          "mean": 33.79626024590164,
+          "peak": 208
+        },
+        "599-600": {
+          "changed": 161623,
+          "mean": 0.46301717408274784,
+          "peak": 58
+        },
+        "659-660": {
+          "changed": 193152,
+          "mean": 0.5665520101483216,
+          "peak": 13
+        }
+      },
+      "durationSource": "compressed packet duration and PTS plus track end",
+      "emptyControlBuffers": 4,
+      "exactDurations": 720,
+      "exactPresentationTimes": 720,
+      "file": "T23.mp4",
+      "maxLoopMeanStep": 0.5665520101483216,
+      "maxMeanY": 63.4113656323185,
+      "minMeanY": 43.22472921545668,
+      "movingDecodedPhases": 60,
+      "peakCycleYChange": 48,
+      "raster": [
+        854,
+        480
+      ],
+      "rate": 30,
+      "samples": 720,
+      "timeSeconds": 24,
+      "tracks": 1,
+      "wraps": [
+        {
+          "changed": 9701,
+          "mean": 0.02886416861826698,
+          "peak": 9
+        },
+        {
+          "changed": 9701,
+          "mean": 0.02886416861826698,
+          "peak": 9
+        },
+        {
+          "changed": 9701,
+          "mean": 0.02886416861826698,
+          "peak": 9
+        }
+      ]
+    },
+    {
+      "cuts": {},
+      "durationSource": "compressed packet duration and PTS plus track end",
+      "emptyControlBuffers": 4,
+      "exactDurations": 60,
+      "exactPresentationTimes": 60,
+      "file": "T23_tail.mp4",
+      "maxLoopMeanStep": 0.47381196330991415,
+      "maxMeanY": 53.5288056206089,
+      "minMeanY": 53.502154078844654,
+      "movingDecodedPhases": 60,
+      "peakCycleYChange": 48,
+      "raster": [
+        854,
+        480
+      ],
+      "rate": 30,
+      "samples": 60,
+      "timeSeconds": 2,
+      "tracks": 1,
+      "wraps": [
+        {
+          "changed": 228602,
+          "mean": 0.7160201990632319,
+          "peak": 9
+        },
+        {
+          "changed": 228602,
+          "mean": 0.7160201990632319,
+          "peak": 9
+        },
+        {
+          "changed": 228602,
+          "mean": 0.7160201990632319,
+          "peak": 9
+        }
+      ]
+    }
+  ],
+  "engine": {
+    "checks": 1484,
+    "errors": [],
+    "frames": 720,
+    "seed": 261226,
+    "shot0": {
+      "actor": false,
+      "bag": false,
+      "binding": "(0.0, 0.0, 0.0)",
+      "fixed_clocks": [],
+      "intact": "Bay0",
+      "mirror_enabled": false,
+      "mm": 50.0,
+      "pane_origin": "(0.0, 1.58, 0.014)",
+      "sample": "F11 f89",
+      "seat": "[P: (-0.651, 0.0, 0.071433), S: (1.302, 0.98084, 0.562567)]",
+      "source": "res://tests/cinematics/mercer/coach/Coach.tscn"
+    },
+    "shot1": {
+      "actor": false,
+      "bag": false,
+      "binding": "(0.0, 0.0, 0.0)",
+      "fixed_clocks": [],
+      "mirror_enabled": false,
+      "mm": 40.0,
+      "pane_origin": "(0.0, 1.58, 0.014)",
+      "sample": "F10 f119",
+      "source": "res://tests/cinematics/mercer/coach/Coach.tscn"
+    },
+    "shot2": {
+      "LampL": "(-0.95, 1.658, 62.67766)",
+      "LampR": "(0.95, 1.658, 62.67766)",
+      "fixed_clocks": [
+        "Pickups/Item_2/Model/Votive",
+        "Pickups/Item_4/Model/Votive",
+        "Pickups/Item_6/Model/Votive",
+        "Pickups/Item_9/Model/Votive",
+        "Pickups/Pickup_chaingun/Pad/WeaponAnchor/Switchgear/Exhibit",
+        "Pickups/Pickup_chaingun/Pad/Meridian",
+        "Pickups/Pickup_dbs/Pad/WeaponAnchor/Crossing/Exhibit",
+        "Pickups/Pickup_dbs/Pad/Meridian",
+        "Pickups/Pickup_rocket/Pad/WeaponAnchor/Drifter/Exhibit",
+        "Pickups/Pickup_rocket/Pad/Meridian",
+        "NightStation/Shafts",
+        "NightStation/SouthHall/Glazing",
+        "NightStation/ShedLamps/InboundBeam",
+        "NightStation/ShedLamps/SillBounce",
+        "NightStation/ShedLamps/NorthBeam",
+        "NightStation/ShedLamps/Bench/BenchBeam",
+        "Suspension",
+        "WorldEnvironment/Sky"
+      ],
+      "locked": true,
+      "mail_progress_m": 4.0,
+      "mm": 28.0,
+      "source": "res://game/greyline/yard/FieldRailyard.tscn",
+      "speed_m_s": 0.0,
+      "switches": [
+        false,
+        false
+      ]
+    },
+    "size": "(854, 480)"
+  },
+  "filmHashes": {
+    "T23.mp4": "8e55c69dfdc8de7f1f7b660863c226eb636f1d97570722d160e3a75dac9a6e4c",
+    "T23_tail.mp4": "d46bd96419972cf8cec2686a81346ef1b1aef8e2dbdd9399577db97959332ef0"
+  },
+  "id": "T23",
+  "raw": {
+    "changedArea": 5502,
+    "equalPairs": 60,
+    "livePhases": 60,
+    "maxCycleDifference": 0,
+    "maxRGBDifference": 86,
+    "motionBox": [
+      217,
+      321,
+      456,
+      479
+    ]
+  },
+  "rawHashes": {
+    "shot0.rgba": "c4488665ecf2bd8d2477188e6a2c028bca3b7019a2d85b42a3d36a69c2f8b668",
+    "shot1.rgba": "026b130081ae5786e205c47ca66ba5aaffa68bc0dd9731e7387c97a0d7bd5078",
+    "shot2.rgba": "5b2c03817854d3a5afa2db35aed816fc98e838d3eafe83ed1e0322b69f3f668d"
+  },
+  "run": "20261226-025529-transit-t23-a-film-4f0a",
+  "scriptHashes": {
+    "camera.gd": "abb39302070e2a7cd705858d5e909a036e30c9120fc1dca37de1532def8b14b0",
+    "coach_set.gd": "4357557e98589457d99112a45b27a57e093651c3881fc1d087e0d5e4278fbe4f",
+    "contact.gd": "ac66343789e55a96adaf3ddd03af9e6e97c69abff27a1b89c863e4c2fb66534f",
+    "iron.gd": "ae49410e14cc1f37ac439676399d3c2ae10a83d43e5f091eb70afeb6a0cea38a",
+    "rail.gd": "5fc110c3c81395eb2291065a7d1e34e08e08a11620981000f82097db6e1b8602",
+    "rig.gd": "f391f45aea79898bd751b8b30657bf639bbb888375627b4b3927ed8eb981aa1c",
+    "stride.gd": "aa69a5863618af60d4bce57f7aa8e7d8a32ae8ed7cfb7ca10bf7d557cf778b51",
+    "unit.gd": "9404174efcec4f1bca866a9d0f98600e488cf6498132424328adcd59a9c51768"
+  }
+}

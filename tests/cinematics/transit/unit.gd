@@ -81,6 +81,39 @@ func fill(position: Vector3, rgb: Color, power: float, radius: float) -> OmniLig
 
 func settle() -> void:
 	hold()
+	# A disabled process tree does not stop the GPU's global TIME.
+	# Fix independent air and fixture clocks on private overrides only.
+	var exact := RegEx.create_from_string("\\bTIME\\b")
+	var frozen: Array[String] = []
+	for n: Node in field.find_children("*", "MeshInstance3D", true, false):
+		var item := n as MeshInstance3D
+		if not item.is_visible_in_tree():
+			continue
+		var material := item.material_override as ShaderMaterial
+		if material == null or material.shader == null or not material.shader.code.contains("TIME"):
+			continue
+		var shader := Shader.new()
+		shader.code = exact.sub(material.shader.code, "(1.25)", true)
+		var held: ShaderMaterial = material.duplicate()
+		held.resource_local_to_scene = true
+		held.shader = shader
+		item.material_override = held
+		frozen.append(str(field.get_path_to(item)))
+	var world := field.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if world and world.environment and world.environment.sky:
+		var source := world.environment.sky.sky_material as ShaderMaterial
+		if source and source.shader.code.contains("TIME"):
+			var sky := world.environment.sky.duplicate() as Sky
+			var clouds := source.duplicate() as ShaderMaterial
+			var light := Shader.new()
+			light.code = exact.sub(source.shader.code, "(1.25)", true)
+			clouds.shader = light
+			sky.sky_material = clouds
+			var dedicated := world.environment.duplicate() as Environment
+			dedicated.sky = sky
+			world.environment = dedicated
+			frozen.append("WorldEnvironment/Sky")
+	marks["fixed_clocks"] = frozen
 
 
 func frame(f: int) -> void:

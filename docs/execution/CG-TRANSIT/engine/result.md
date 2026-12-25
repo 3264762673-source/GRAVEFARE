@@ -38,6 +38,16 @@ Godot 20261226-023547-scripts-a86c compiled 1,918 scripts. The 20261226-023617-t
 - F240–479 • 65 mm on PressureHall/Branches. The [seep](T12/F420.png) starts on the surveyed lower lip at (12.5, 2.98956, 7.692). The first test had an opaque blue highlight. The final closed surface refracts the wall and catches the window edge. The bead separates after F427, rounds during its first 128 ms of flight, and accelerates down at 9.81 m/s². No repeated release.
 - F480–719 • 40 mm on the [original kiln](T12/F600.png), hot with zero closed valves. Only its private light clock moves after F600. All 60 phase pairs were byte-identical, all 60 adjacent steps differed, and at most 30,588 pixels differed from the phase origin. Maximum raw channel change 42/255. The master had 720 exact intervals, the tail had 60. The master F719→660 mean luma step was 0.1775/255, compared with 0.3078/255 at F659→660. The separately encoded tail's intra-frame restart has a larger 0.9015/255 mean step. The stored tail remains a review source for the lead's playback checks.
 
+## T23 • empty coach to mail vehicle
+
+[24 s master](T23.mp4) · [2 s reflection cycle](T23_tail.mp4) · [measurements and SHA-256](T23/camera.json) · [camera](T23/lens.csv)
+
+The source suite 20261226-025225-scripts-11db compiled 1,920 scripts. Subsequent local sky and camera lock adjustments were tested in the final rendered pass 20261226-025529-transit-t23-a-film-4f0a. It returned 1,484 checks, 720 frames, no errors or warnings. The isolated player and eye use the same settings described above, with `T23 film` and no character proof pass.
+
+- F0–239 • The 50 mm view starts with [both original winged headrests](T23/F000.png) in Seat0. It rises to [Bay0](T23/F239.png), where one descending drop reaches y 1.060 m. The F11 frame-89 dressing retains the glass coordinate system. The bag and Crossing are hidden, mirror updates are disabled and outside reflections are off.
+- F240–479 • The 40 mm view uses the original F10 frame-119 viaduct. Adjusting elevation and rightward travel revealed [both offset ends](T23/F479.png) on opposite sides of the lower bar. The camera stops before the last few cinders settle. The left-hand near rail rises to the right, matching [the first view of the mail track](T23/F480.png).
+- F480–719 • The 28 mm low view settles on [the separate vehicle](T23/F600.png). Speed was zero at the authored 4 m stop. Both switches remained unthrown. The lamps at (±0.95, 1.658, 62.67766) m were already lit. The first ground shader test had an invalid camera built-in inside a helper, repaired by passing the camera from the fragment. First cycle checks found independent sky movement and then two single-frame edge differences. After freezing the sky, isolating the other live material clocks and ceasing all camera writes after F600, the new continuous take matched 60/60 raw phase pairs with 60 distinct adjacent steps. The entire motion area lies on the wet lane within x 217–456, y 321–479. The peak decoded change from the start of the cycle is 48 luma counts. Master and tail have 720 and 60 exact intervals. The F719→660 mean luma step is 0.0289/255 in the master and 0.7160/255 across the separately encoded tail.
+
 ## Disposable checks
 
 LOWBANK owns each exact directory below, including its isolated home, APFS project copy and native camera buffers. Each invocation runs to a timed exit. Wait for the matching engine check and writer to finish before disposal. Stop a stalled owned process by its session ID. Never stop the creator preview. All work started at main 39422f6c. The shared checks root and output of other jobs are outside the cleanup scope.
@@ -45,3 +55,4 @@ LOWBANK owns each exact directory below, including its isolated home, APFS proje
 - `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/engine-T12-a/` • staging, compile and framing. Closed.
 - `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/engine-T12-b/` • station camera and clamp reflection. Closed.
 - `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/engine-T12-c/` • first continuous pass and support views. Closed.
+- `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/engine-T23-a/` • coach and mail vehicle staging and full capture. Closed.
