@@ -217,7 +217,65 @@ def inspect_camera(take):
     return native
 
 
-def archive(take, previous_sha=None, sky=False):
+def clamp_replay(take, run, previous, report):
+    """Validate the two unaffected views against a new exposure from the old sources.
+
+    The original T12 platform sensor did not repeat bitwise on this run. Require
+    an independent matching platform and the historical kiln AND clamp sensors.
+    The standard film, trace, previous-master and retained-tail checks still apply.
+    """
+    m = re.fullmatch(r"\d+-\d+-transit-t12-([a-z])-film-[a-z0-9]+", run)
+    if not m or report["id"] != "T12":
+        raise ValueError("Expected an isolated T12 comparison")
+    replay = WORK / ("engine-T12-" + m.group(1))
+    if take == replay or replay.is_symlink() or (replay / ".native-camera").read_text() != str(replay):
+        raise ValueError("Need an independent comparison")
+    project = replay / "project"
+    prior = replay / "frames/film--1"
+    current = take / "frames/film--1"
+    path = project / ".godot/checks" / run / "result.json"
+    receipt = json.loads(path.read_text())
+    if not receipt["ok"] or receipt["data"] != previous["engine"]:
+        raise ValueError("The replay did not reproduce the old 720-frame camera report")
+    for name, digest in previous["scriptHashes"].items():
+        if sha(project / SRC / name) != digest:
+            raise ValueError("Historical camera source changed " + name)
+    for name in ("lens.csv", "walk.csv", "F105.png", "F600.png"):
+        if not sha(prior / name) == sha(current / name) == sha(DOC / "T12" / name):
+            raise ValueError("Different platform, kiln or actor witness " + name)
+    raw = {name: sha(prior / name) for name in previous["rawHashes"]}
+    if raw["shot0.rgba"] != report["rawHashes"]["shot0.rgba"]:
+        raise ValueError("Different platform between the two material treatments")
+    for part in ("shot1.rgba", "shot2.rgba"):
+        if raw[part] != previous["rawHashes"][part]:
+            raise ValueError("Failed to reproduce the archived insert " + part)
+    stride = 854 * 480 * 4
+    deltas = []
+    with (prior / "shot2.rgba").open("rb") as a, (current / "shot2.rgba").open("rb") as b:
+        for i in range(240):
+            x, y = a.read(stride), b.read(stride)
+            if len(x) != stride or len(y) != stride or (i >= 120 and x != y):
+                raise ValueError("Different locked kiln or frame size")
+            if x == y:
+                continue
+            # At most one raster sample in a moving frame, never in the loop.
+            if len(deltas) == 3:
+                raise ValueError("Unexpected movement in the independent kiln")
+            at = next(j for j in range(stride) if x[j] != y[j]) // 4
+            pos = at * 4
+            if x[pos + 3:] != y[pos + 3:]:
+                raise ValueError("Kiln change extends beyond one RGB pixel")
+            old, new = list(x[pos:pos + 3]), list(y[pos:pos + 3])
+            if max(abs(u - v) for u, v in zip(old, new)) > 14:
+                raise ValueError("Kiln change exceeds the reviewed pixel difference")
+            deltas.append(dict(frame=i + 480, x=at % 854, y=at // 854, old=old, new=new))
+    report["clampReplay"] = dict(
+        run=run, oldSourceRawHashes=raw, archivedPlatformHash=previous["rawHashes"]["shot0.rgba"],
+        kilnDeltas=deltas, unchangedEndFrames=120,
+    )
+
+
+def archive(take, previous_sha=None, sky=False, clamp=None):
     """Retain only review media and traces. Keep all temporary frames local to this job."""
     verify(take)
     report = inspect_camera(take)
@@ -254,6 +312,9 @@ def archive(take, previous_sha=None, sky=False):
             if sha(p) != sha(folder / p.name):
                 raise ValueError("The camera or animation trace changed " + p.name)
         keep = ("shot1.rgba",) if sky else ("shot0.rgba", "shot2.rgba")
+        if clamp:
+            clamp_replay(take, clamp, previous, report)
+            keep = ()
         for part in keep:
             if report["rawHashes"][part] != previous["rawHashes"][part]:
                 raise ValueError("Different protected insert " + part)
@@ -309,7 +370,10 @@ def main():
     revision = parser.add_mutually_exclusive_group()
     revision.add_argument("--revise-middle", metavar="PREVIOUS_MASTER_SHA256")
     revision.add_argument("--revise-light-sky", metavar="PREVIOUS_MASTER_SHA256")
+    parser.add_argument("--clamp-replay", metavar="OLD_SOURCE_CAMERA_RUN")
     args = parser.parse_args()
+    if args.clamp_replay and not args.revise_middle:
+        parser.error("The clamp comparison needs the prior T12 master hash")
     if not re.fullmatch("T(12|23|34|45)-[a-z]", args.id):
         raise ValueError("Expected T12-a etc.")
     job = WORK / ("engine-" + args.id)
@@ -317,7 +381,7 @@ def main():
     if digest is not None:
         if args.action != "archive" or not re.fullmatch("[a-f0-9]{64}", digest):
             parser.error("A camera revision requires archive and the prior master SHA-256")
-        return archive(job, digest, args.revise_light_sky is not None)
+        return archive(job, digest, args.revise_light_sky is not None, args.clamp_replay)
     actions[args.action](job)
 
 

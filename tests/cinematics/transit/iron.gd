@@ -87,7 +87,28 @@ func _condensation() -> void:
 		vec3 d = VERTEX - center;
 		if (abs(d.z)<.042 && length(d.xy)>.38 && length(d.xy)<.42) VERTEX.y += tremor;
 	"""
-	ripple.code = source.replace("void vertex(){", vertex)
+	var kiln_return := "EMISSION=ambient*.76+sheen+air;"
+	if not source.contains(kiln_return) or not source.contains("void vertex(){"):
+		issues.append("Unexpected PressureHall branch shader")
+		return
+	marks["kiln_lip"] = str(RIM)
+	var bounced := """
+	// Reflected strip on the original cast lip only, masked to the
+	// front-facing part above the bead's neck and modulated by existing wear.
+	vec3 local_lip=p-center;
+	float lip_radius=length(local_lip.xy);
+	float lip_edge=smoothstep(.031,.037,local_lip.z)*(1.-smoothstep(.048,.053,local_lip.z));
+	lip_edge*=smoothstep(.363,.377,lip_radius)*(1.-smoothstep(.389,.403,lip_radius));
+	lip_edge*=smoothstep(-.382,-.343,local_lip.y);
+	float return_light=pow(sat(dot(n,normalize(v+normalize(from_kiln)))),16.)*(.79+.21*hot);
+	float polish=(.26+.55*streak+.32*rough)*(.57+.43*ao);
+	sheen+=furnace*vec3(.415,.491,.43)*lip_edge*return_light*polish;
+	"""
+	ripple.code = source.replace("void vertex(){", vertex).replace(
+			kiln_return,
+			bounced + kiln_return
+	)
+
 	iron.shader = ripple
 	iron.set_shader_parameter(&"center", RIM)
 	tube.material_override = iron
