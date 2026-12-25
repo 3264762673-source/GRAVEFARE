@@ -26,7 +26,8 @@ SERVER_TYPES = {"SessionServer", "GamePlayer", "GameConfigReader", "BizLog", "Se
 # Mask strings and comments without moving any offsets. Match resource
 # arguments in the original source only at executable call sites.
 QUOTED = re.compile(r"""#[^\n]*|(?P<quote>'''|\"\"\"|'|")(?:\\.|(?!\1).)*?\1""", re.S)
-LOAD = re.compile(r"""\b(extends|preload|load|load_threaded_request)\s*(?:\(\s*)?["']([^"'\n]+)["']""")
+LITERAL = re.compile(r"""\b(?:var|const)\s+(\w+)\s*(?::\s*(?:String(?:Name)?\s*)?)?=\s*&?["']([^"'\n]+)["']""")
+LOAD = re.compile(r"""\b(extends|preload|load|load_threaded_request)\b\s*(?:\(\s*)?(?:["']([^"'\n]+)["']|(\w+))""")
 RESOURCE = re.compile(r"""(?:path|uid)\s*=\s*["']([^"']+)["']""")
 CLASS = re.compile(r"(?m)^\s*class_name\s+(\w+)")
 
@@ -73,10 +74,11 @@ def _references_server(name, path, uids):
     return _authority(posixpath.normpath(posixpath.join(base, path.removeprefix("res://"))))
 
 
-def _inside_server_branch(code, line):
+def _inside_server_branch(code, line, offset):
     lines = code.splitlines()
     current = lines[line - 1]
-    if re.search(r"\bif\s+server_mode\s+else\b", current):
+    end = code.find("\n", offset)
+    if re.search(r"\bif\s+server_mode\s+else\b", code[offset:end if end != -1 else None]):
         return True
     indent = len(current) - len(current.lstrip())
     for previous in reversed(lines[:line - 1]):
@@ -108,16 +110,18 @@ def _script_issues(name, source, types, uids):
     # guarded authority validation is separate from the game's loading policy.
     if name.startswith(SDK):
         return
+    aliases = {m[1]: m[2] for m in LITERAL.finditer(source) if code[m.start()].strip()}
     for match in LOAD.finditer(source):
         if not code[match.start()].strip():  # quoted sample or comment
             continue
-        verb, path = match.groups()
-        if not _references_server(name, path, uids):
+        verb, value, alias = match.groups()
+        path = value or aliases.get(alias)
+        if not path or not _references_server(name, path, uids):
             continue
         line = source.count("\n", 0, match.start()) + 1
         # Only the shared entry may load authority implementations at runtime.
         # A server-mode guard never makes a preload or inheritance safe.
-        if name == "client/session_root.gd" and verb == "load" and _inside_server_branch(code, line):
+        if name == "client/session_root.gd" and verb == "load" and _inside_server_branch(code, line, match.start()):
             continue
         yield line, verb + " of server-only " + path
 
@@ -164,7 +168,7 @@ def _valid_receipt(receipt, route):
     return (
         type(receipt["checks"]) is int and receipt["checks"] == len(scripts) + 8
         and type(receipt["failures"]) is int and receipt["failures"] == 0
-        and isinstance(receipt["entry"], str) and bool(receipt["entry"])
+        and isinstance(receipt["entry"], str) and receipt["entry"].startswith(("res://", "uid://"))
         and receipt["route"] == route and receipt["frames"] == 8
         and receipt["game_root"] is (route != "session")
         and receipt["session_hud"] is (route == "session")
