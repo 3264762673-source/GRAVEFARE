@@ -1,0 +1,181 @@
+{
+  "target": {
+    "path": "/Users/kl/Documents/类似doom/docs/execution/CG-TRANSIT/cover/wide.png",
+    "sha256": "ad7265c44a9901012befdc5a3b4534a03e625738d1cce05c90c8059b0b16d049"
+  },
+  "shot": {
+    "path": "/Users/kl/Documents/类似doom/docs/execution/CG-TRANSIT/cover/mobile.png",
+    "sha256": "6ed97aed7bc5ddc5e657989dc1573580a049be826bf063cead11daba0bdeae22"
+  },
+  "mode": "region",
+  "round": 1,
+  "first_pass_passed": true,
+  "prompt_version": "ui-region-v1",
+  "reviewer": "main_agent",
+  "models": [],
+  "samples_per_region": 1,
+  "regions": [
+    {
+      "id": "preparation",
+      "samples": 1,
+      "crop": "/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/hud-cover-01/.godot/checks/region-evidence/compare_mobile_preparation.png",
+      "crop_sha256": "b647a40e99b0269822eb94ed2e6e634ad39f849f72e9e187e9b334e91c08ad2a",
+      "accepted": {},
+      "status": "ok",
+      "errors": [],
+      "matched": true,
+      "items": [
+        {
+          "dimension": "composition",
+          "target": "One status and one labelled count together on the left.",
+          "shot": "Both readouts share a single line within the inset. No crop or second panel.",
+          "fix": "Keep the existing left inset.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "surface",
+          "target": "The film remains visible through a dark flat fill.",
+          "shot": "The edge crosses into the letterbox and the moving water still shows through the rest of the fill.",
+          "fix": "Keep the letterbox clear of added decoration.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "frame",
+          "target": "A slim cyan base line with square ends.",
+          "shot": "The same line has slightly softer endpoints at this scale.",
+          "fix": "Use the same base rule in both layouts.",
+          "severity": 1,
+          "severities": [
+            1
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "color",
+          "target": "Cool dark plate, ivory percent and warm amber fraction.",
+          "shot": "The white and gold remain distinct even across the dark side strip.",
+          "fix": "Retain the independent caption colours.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "typography",
+          "target": "The two readings have a clear gap and a common baseline.",
+          "shot": "Both digit groups, the percent and the slash remain separate and vertically aligned.",
+          "fix": "Keep the responsive layout.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "icon",
+          "target": "No icon or separate icon box.",
+          "shot": "Only text is present.",
+          "fix": "Keep the text-only design.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        }
+      ]
+    },
+    {
+      "id": "skip",
+      "samples": 1,
+      "crop": "/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/hud-cover-01/.godot/checks/region-evidence/compare_mobile_skip.png",
+      "crop_sha256": "03b82473a527204b10b6a44bf7880642acf3945c2780416d987285bdcf936b26",
+      "accepted": {},
+      "status": "ok",
+      "errors": [],
+      "matched": true,
+      "items": [
+        {
+          "dimension": "composition",
+          "target": "One centred touch action on the right.",
+          "shot": "One centred action stays inside the safe boundary despite side bars.",
+          "fix": "Keep the right margin based on the device inset.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "surface",
+          "target": "Shallow transparent dark backing over lit red scenery.",
+          "shot": "Shallow dark backing across navy imagery and the end of the picture.",
+          "fix": "Keep the flat plate.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "frame",
+          "target": "Single thin cyan bottom line with no outer ring.",
+          "shot": "The bottom line spans the same width with subtle antialiasing on the ends.",
+          "fix": "Retain the same corner and rule dimensions.",
+          "severity": 1,
+          "severities": [
+            1
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "color",
+          "target": "Warm red scenery visible through the left part of the dark plate.",
+          "shot": "Near-black at the right edge because a pillarbox is underneath, while the text and rule retain their colours.",
+          "fix": "Keep the dark translucent fill.",
+          "severity": 1,
+          "severities": [
+            1
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "typography",
+          "target": "Four pale characters centred with even margins.",
+          "shot": "All four characters fit on one line with the same weight and baseline position.",
+          "fix": "Preserve current spacing.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "icon",
+          "target": "No icon or separate icon box.",
+          "shot": "Only text is present.",
+          "fix": "Keep the text-only design.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        }
+      ]
+    }
+  ],
+  "verdict": "pass",
+  "blocking": [],
+  "accepted": [],
+  "unstable": [],
+  "unmatched_regions": [],
+  "failed_regions": []
+}

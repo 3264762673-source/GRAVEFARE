@@ -1,0 +1,52 @@
+{
+  "regions": [
+    {
+      "id": "preparation",
+      "rect": [
+        0.025,
+        0.877778,
+        0.1625,
+        0.966667
+      ],
+      "shot_rect": [
+        0.078125,
+        0.844444,
+        0.323437,
+        0.936111
+      ],
+      "lines": [
+        [
+          0.055,
+          0.01,
+          0.055,
+          0.99
+        ]
+      ],
+      "structure": "One translucent panel with one pale load percentage. Include a contrasting amber warmup label and count only while the original preparation counter is visible. Use the original cyan base rule and safe-area inset."
+    },
+    {
+      "id": "skip",
+      "rect": [
+        0.880469,
+        0.877778,
+        0.975781,
+        0.966667
+      ],
+      "shot_rect": [
+        0.814063,
+        0.844444,
+        0.923438,
+        0.936111
+      ],
+      "lines": [
+        [
+          0.116,
+          0.01,
+          0.116,
+          0.99
+        ]
+      ],
+      "structure": "Low-profile black translucent skip plate, cyan base rule. Input-appropriate keyboard shortcut or touch caption, pale, aligned to the other plate, inside the right safe area."
+    }
+  ]
+}

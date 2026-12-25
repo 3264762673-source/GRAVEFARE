@@ -1,0 +1,239 @@
+{
+  "scope": "Main-agent check of the three final rendered routes and all twelve draw traces. Destination reached through original Next, prepared gameplay endpoints and a ticket double. In the separate full campaign test exercise the travel itself. No real purchase, device or hosted result.",
+  "units": "Times and draw gaps in milliseconds relative to the request. first is the first drawn picture. load is the mounted destination. ready is the final covered frame at full depth. released is the next open game input. motion counts positive stream time changes, with decoded pixels reviewed separately. Counters are actual confirmed surfaces from the phone loader on a desktop engine. A desktop route without that counter has no invented value.",
+  "crosschecks": "Stable rendered exit, markers, measured draw count, pause throughout, ordered times, first picture before mount, load progress during picture, actual motion, real readout when present, full 120 m far plane, completed map, all 15 or 17 actor draws, no outstanding surface on the last frame, movement greater than half a metre after release.",
+  "routes": [
+    {
+      "file": "../cover/game-12.csv",
+      "first": 75.947,
+      "load": 625.194,
+      "ready": 1699.646,
+      "released": 1710.995,
+      "peak": 334.576,
+      "p95": 153.152,
+      "motion": 35,
+      "meters": 1.492,
+      "counters": []
+    },
+    {
+      "file": "../cover/game-23.csv",
+      "first": 39.712,
+      "load": 2532.109,
+      "ready": 4820.446,
+      "released": 4831.1,
+      "peak": 348.565,
+      "p95": 187.375,
+      "motion": 115,
+      "meters": 1.492,
+      "counters": []
+    },
+    {
+      "file": "../cover/game-34.csv",
+      "first": 52.845,
+      "load": 1314.387,
+      "ready": 2386.435,
+      "released": 2396.592,
+      "peak": 358.92,
+      "p95": 71.19,
+      "motion": 79,
+      "meters": 1.492,
+      "counters": []
+    },
+    {
+      "file": "../cover/game-45.csv",
+      "first": 52.268,
+      "load": 1884.681,
+      "ready": 4663.763,
+      "released": 4675.068,
+      "peak": 350.693,
+      "p95": 160.971,
+      "motion": 104,
+      "meters": 1.492,
+      "counters": []
+    },
+    {
+      "file": "../cover/mobile-12.csv",
+      "first": 78.987,
+      "load": 602.09,
+      "ready": 1761.033,
+      "released": 1793.001,
+      "peak": 345.56,
+      "p95": 166.047,
+      "motion": 33,
+      "meters": 1.511,
+      "counters": [
+        "3/24",
+        "8/24",
+        "15/24",
+        "24/24"
+      ]
+    },
+    {
+      "file": "../cover/mobile-23.csv",
+      "first": 74.817,
+      "load": 2444.931,
+      "ready": 4682.353,
+      "released": 4704.085,
+      "peak": 337.435,
+      "p95": 216.372,
+      "motion": 71,
+      "meters": 1.511,
+      "counters": [
+        "3/27",
+        "8/27",
+        "10/27",
+        "14/27",
+        "20/27",
+        "26/27",
+        "27/27"
+      ]
+    },
+    {
+      "file": "../cover/mobile-34.csv",
+      "first": 81.294,
+      "load": 1290.257,
+      "ready": 2848.556,
+      "released": 2880.862,
+      "peak": 350.255,
+      "p95": 74.792,
+      "motion": 62,
+      "meters": 1.636,
+      "counters": [
+        "3/25",
+        "8/25",
+        "15/25",
+        "24/25",
+        "25/25"
+      ]
+    },
+    {
+      "file": "../cover/mobile-45.csv",
+      "first": 74.822,
+      "load": 1818.262,
+      "ready": 4419.982,
+      "released": 4449.366,
+      "peak": 351.279,
+      "p95": 182.324,
+      "motion": 66,
+      "meters": 1.636,
+      "counters": [
+        "3/27",
+        "8/27",
+        "15/27",
+        "24/27",
+        "25/27",
+        "26/27",
+        "27/27"
+      ]
+    },
+    {
+      "file": "../cover/wide-12.csv",
+      "first": 81.158,
+      "load": 599.506,
+      "ready": 1741.827,
+      "released": 1775.942,
+      "peak": 327.533,
+      "p95": 166.743,
+      "motion": 33,
+      "meters": 1.511,
+      "counters": [
+        "3/24",
+        "8/24",
+        "15/24",
+        "24/24"
+      ]
+    },
+    {
+      "file": "../cover/wide-23.csv",
+      "first": 75.009,
+      "load": 2466.743,
+      "ready": 4660.004,
+      "released": 4683.014,
+      "peak": 333.505,
+      "p95": 212.771,
+      "motion": 72,
+      "meters": 1.511,
+      "counters": [
+        "3/27",
+        "8/27",
+        "10/27",
+        "14/27",
+        "20/27",
+        "26/27",
+        "27/27"
+      ]
+    },
+    {
+      "file": "../cover/wide-34.csv",
+      "first": 74.934,
+      "load": 1245.874,
+      "ready": 2821.479,
+      "released": 2850.531,
+      "peak": 347.243,
+      "p95": 85.594,
+      "motion": 61,
+      "meters": 1.511,
+      "counters": [
+        "3/25",
+        "8/25",
+        "15/25",
+        "24/25",
+        "25/25"
+      ]
+    },
+    {
+      "file": "../cover/wide-45.csv",
+      "first": 80.316,
+      "load": 1811.813,
+      "ready": 4392.898,
+      "released": 4421.506,
+      "peak": 326.855,
+      "p95": 184.034,
+      "motion": 66,
+      "meters": 1.511,
+      "counters": [
+        "3/27",
+        "8/27",
+        "15/27",
+        "24/27",
+        "25/27",
+        "26/27",
+        "27/27"
+      ]
+    }
+  ],
+  "held": {
+    "file": "../cover/ambient.csv",
+    "fixture": "Artificial hold of the real stager. Three replacement streams, independently timed.",
+    "cycles": [
+      {
+        "cycle": 0,
+        "draws": 2642,
+        "first_ms": 69.878,
+        "last_ms": 24344.786
+      },
+      {
+        "cycle": 1,
+        "draws": 232,
+        "first_ms": 24362.415,
+        "last_ms": 26330.849
+      },
+      {
+        "cycle": 2,
+        "draws": 235,
+        "first_ms": 26347.77,
+        "last_ms": 28316.75
+      },
+      {
+        "cycle": 3,
+        "draws": 233,
+        "first_ms": 28331.568,
+        "last_ms": 30291.521
+      }
+    ],
+    "frames": 3403,
+    "paused_uninterrupted": true,
+    "last_full_draw_ms": 31285.123,
+    "progress_only_ms": 30306.143
+  }
+}

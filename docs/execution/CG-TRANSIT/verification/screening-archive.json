@@ -1,0 +1,18 @@
+{
+  "name": "Gravefare-CG-Review.zip",
+  "bytes": 188672550,
+  "sha256": "1908398f898d7fe135d541a4c5d817360d9c0489c3fd9339241721c0b1755245",
+  "inventory": {
+    "ReadMe.txt": "b2512519a7656c811240d14ae5d2a26f324e466d85ad83bb43b758bc8685a8ae",
+    "Chapters/T12.mp4": "f97b5e7f404b8e6156212a5d8e860c7cc545bfcce61c17c3e4c2e85724b25270",
+    "Chapters/T23.mp4": "bb4937bfa6d2eae0dca32bec6180816c7b64054bf86bc091d17b83e4e8933829",
+    "Chapters/T34.mp4": "e7edcf15194e6b84a55aa67ea79d4d52376fe958b4e9c8d7b19e8618a9bdf1d3",
+    "Chapters/T45.mp4": "bcfa29378f21f0a059fe85340e7f189487b0ad480a3525b43b2b48f74a0f62f8",
+    "Loops/T12_tail.mp4": "1b1abaa504be419bd2efdebe02d3f06b44c5894bf42e75a0b855768d38276298",
+    "Loops/T23_tail.mp4": "d46bd96419972cf8cec2686a81346ef1b1aef8e2dbdd9399577db97959332ef0",
+    "Loops/T34_tail.mp4": "80a54bb75c6cce7add651122abfa4bcce519393d1e34dbe63a54799b52e172ad",
+    "Loops/T45_tail.mp4": "5e5e49e933faca872c6675f984f92aab3e295662f8e6cdd4a09f4e759bd918e5",
+    "After-Victory/FirstView.html": "2232fda99416e2e454b8fc7bc1e4056293fb97445dcebdf4048ff018ce49b5d7",
+    "After-Victory/AfterTwoTaps.mp4": "e587dd6e23aeb639e6968c2fabcb39a49a4f394f94be0e6f2c5da79ca7136bfe"
+  }
+}

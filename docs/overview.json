@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T20:13:21Z",
+  "updatedAt": "2026-12-25T21:21:50Z",
   "stage": "production",
   "stageLabel": "《冥票》剧情动画 · 南岸连续演出与实机复核",
   "works": [
@@ -42,8 +42,8 @@
     {
       "id": "cg-after",
       "title": "两声之后 · 重甲表演与通关回看",
-      "status": "in_progress",
-      "note": "创作者选定第五章胜利后的可选回看。原版 849 帧和四次接触保留，核对字幕与操作。",
+      "status": "done",
+      "note": "第五章胜利后可选回看原版。七号的停顿和回望不变。",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     },
     {
@@ -212,6 +212,22 @@
       "note": "按章节查看 480p 无声母版、三维接触数值、时间戳和尾段。文件与游戏实测分开验收。",
       "workId": "cg-transit",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-transit-coverage",
+      "title": "四次交接 · 进度、跳过与恢复实测",
+      "path": "docs/execution/CG-TRANSIT/cover/result.md",
+      "note": "查看真实游戏截图、手机比例、失焦、循环和每一次恢复操作的证据。",
+      "workId": "cg-transit",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-screening-native",
+      "title": "原生放映本 · 四段完整短片",
+      "path": "docs/execution/CG-TRANSIT/engine/screening.md",
+      "note": "快速设备只播放真实等待时间。放映本可以完整看片。通关回看单独存放。",
+      "workId": "cg-transit",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }
   ],
   "art": [
@@ -325,6 +341,14 @@
       "path": "game/induction/epilogue/AfterTwoTaps.tscn",
       "note": "可独立检查的回看层。游戏内唯一入口在胜利报告上。",
       "workId": "cg-after",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-transit-game",
+      "title": "五章之间 · 通关后按下一章",
+      "path": "scenes/Launch.tscn",
+      "note": "保留原序章、结局、两阀和平台核验。相邻章节主动继续时播放四段原生 CG，随时跳过，准备好即进入。",
+      "workId": "cg-transit",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }
   ]

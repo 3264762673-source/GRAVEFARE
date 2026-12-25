@@ -1,5 +1,15 @@
 # CG-TRANSIT · interchapter canvas · 26 December 2026
 
+## Active scope on main
+
+This is a chronological record. The active work is the original local Godot CG edition of the five-chapter GameWave campaign. The creator chose a local Apple Silicon Mac client and a local Web client, with the license checks intact. Impose no new author review requests. Maintain the absolute stop on further paid generation after the first rejection. Keep those results separate in every handoff. Historical holds below apply at their stated stages. All user-approved and independently reviewed local material can proceed in scope.
+
+[Camera and movie acceptance](CG-TRANSIT/verification/review.json) · [Runtime intake](CG-TRANSIT/verification/intake.json) · [Archive inventory](CG-TRANSIT/verification/screening-archive.json).
+
+Current sequence for the integration lead is [cover and Web diagnostic](CG-TRANSIT/cover-task.md), [continuous campaign](CG-TRANSIT/journey-task.md), [offline creator review](CG-TRANSIT/debrief-task.md) and [local launchers](CG-TRANSIT/wrap-task.md). Each implementation owner works by separate handoff, in order. The lead runs the full project regressions, release tools, inspections, actual browser and application checks. Both the original World campaign and the generated paid source retain their official entry and SDK. No credential, paid trial, prototype, tool or journal belongs in a distribution. The optional off-game screening archive excludes all unapproved takes.
+
+## Initial canvas scope
+
 The creator supplied the FisherAI MCP connection, asked for AI transitions between all levels and proposed using them to cover the observed 20–30 s shader wait. The latest instruction is to create the canvas first. The owner is the lead. Use the creator-specified MCP configuration only at its documented address. Keep authentication outside project files and evidence. Record sanitized receipts, IDs and dispatch logs in [CG-TRANSIT](CG-TRANSIT/). The initial action is capability discovery and a private canvas. Do not send the existing films, models, recordings or other files. The subsequent authorization for reference stills is listed below. Paid work remains on hold. No video generation precedes the canvas.
 
 Preserve the original campaign’s five levels and their actual access conditions. Use four boundaries (I→II, II→III, III→IV and IV→V). The prologue and the separate ending stay outside the loop. Keep Seven's approved hesitation and look in their source cut. No cutscene, player, shader, SDK, gameplay parameter or level change is approved for runtime. Any timing target is a proposal until measured. Do not infer passage or a selected branch from a picture.
@@ -220,3 +230,11 @@ The creator-facing analytics output is a separate report and, for local Web veri
 ### Lead check · tools-01
 
 Check the combined source's test fixtures for dependency isolation, entry measurement, preparation of paid projects, delivered archive inventory, mobile rendering specialization and anonymous campaign counting. Run the existing Python units without the engine, in a private copy. Lead owns only `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/tools-01/`. Wait for the foreground commands and any child engine or browser to exit, verify no owned process remains, retain necessary evidence and delete this single scratch directory immediately after the run. Isolated profile only. Preserve the creator’s running preview.
+
+### Lead check · screening-pack-01
+
+Assemble only the approved local MP4s and loop samples, the original spoiler-marked retrospective, its offline first screening and readme. Check original hashes before assembly, archive inventory and contents afterwards, and preserve the archive under export/GRAVEFARE-Review. No project, purchase, credentials or rejected pilot. Lead owns only `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/screening-pack-01/`. Wait for the foreground commands and any child engine or browser to exit, verify no owned process remains, retain necessary evidence and delete this single scratch directory immediately after the run. Isolated profile only. Preserve the creator’s running preview.
+
+### Lead check · hud-cover-01
+
+Run the installed headless region comparison on the desktop keyboard panel, touch layout at 640 × 360 and touch layout at 844 × 390. Use the paired lower plates as defined under docs/art. The lead inspects both enlarged pairs, records one assessment per region and retains source images and reports only. Lead owns only `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/hud-cover-01/`. Wait for the foreground commands and any child engine or browser to exit, verify no owned process remains, retain necessary evidence and delete this single scratch directory immediately after the run. Isolated profile only. Preserve the creator’s running preview.

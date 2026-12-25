@@ -1,0 +1,181 @@
+{
+  "target": {
+    "path": "/Users/kl/Documents/类似doom/docs/execution/CG-TRANSIT/cover/game.png",
+    "sha256": "6a3ca243885a590c7a0036a7a815b5f50b0624d741512aeed8f5d9417887800e"
+  },
+  "shot": {
+    "path": "/Users/kl/Documents/类似doom/docs/execution/CG-TRANSIT/cover/wide.png",
+    "sha256": "ad7265c44a9901012befdc5a3b4534a03e625738d1cce05c90c8059b0b16d049"
+  },
+  "mode": "region",
+  "round": 1,
+  "first_pass_passed": true,
+  "prompt_version": "ui-region-v1",
+  "reviewer": "main_agent",
+  "models": [],
+  "samples_per_region": 1,
+  "regions": [
+    {
+      "id": "preparation",
+      "samples": 1,
+      "crop": "/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/hud-cover-01/.godot/checks/region-evidence/compare_wide_preparation.png",
+      "crop_sha256": "9f4c3e06c19afe9197b9dba3a48fbf89c702ea08671b2a6120fb9c6d5fd7ed40",
+      "accepted": {},
+      "status": "ok",
+      "errors": [],
+      "matched": true,
+      "items": [
+        {
+          "dimension": "composition",
+          "target": "One compact plate. The loading phrase and percentage occupy one line.",
+          "shot": "One continuous plate grows to fit the additional live warmup reading required for the phone path. The baseline stays shared.",
+          "fix": "Keep both counters in the same row while a second count exists.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "surface",
+          "target": "A flat translucent black-blue fill shows the rail reflections through it.",
+          "shot": "The same single translucent plane reveals colour behind it, with no extra upper shadow.",
+          "fix": "Retain the Rail fill.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "frame",
+          "target": "A thin cyan base rule and discreet upper corners.",
+          "shot": "The cyan line still spans the whole lower edge, including the extended warmup area.",
+          "fix": "Keep the shared bottom border.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "color",
+          "target": "Ivory status on a cool dark ground.",
+          "shot": "Ivory status and the specified amber count on the same cool surface.",
+          "fix": "Preserve the separate warmup colour.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "typography",
+          "target": "Centred pale letters with dark edges and comfortable breathing room.",
+          "shot": "The half-resolution characters soften under enlargement. Percent and slash still separate, both fields fit without overlap.",
+          "fix": "Retain the margins and dark edging. Check physical devices before reducing text size.",
+          "severity": 1,
+          "severities": [
+            1
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "icon",
+          "target": "No icon or separate icon box.",
+          "shot": "Only text is present.",
+          "fix": "Keep the text-only design.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        }
+      ]
+    },
+    {
+      "id": "skip",
+      "samples": 1,
+      "crop": "/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/hud-cover-01/.godot/checks/region-evidence/compare_wide_skip.png",
+      "crop_sha256": "b20494e8e3e566b1e3643ae11ebf3fde27634d26b73e22236c917cb23cb3c7f8",
+      "accepted": {},
+      "status": "ok",
+      "errors": [],
+      "matched": true,
+      "items": [
+        {
+          "dimension": "composition",
+          "target": "One shortcut and verb in a single right-hand rail plate.",
+          "shot": "A touch verb replaces the shortcut as specified. It remains a single centred group.",
+          "fix": "Keep controls appropriate to the active device.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "surface",
+          "target": "Dark translucent surface without bevels or an icon well.",
+          "shot": "The rail is equally flat, with a red light visible through the backing.",
+          "fix": "Keep the current transparency.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "frame",
+          "target": "Fine cyan lower border with minimal top radius.",
+          "shot": "The same slim border is present across the plate.",
+          "fix": "Keep the shared rail style.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "color",
+          "target": "A deep navy view behind the plate produces cool near-black.",
+          "shot": "The underlying red station upright warms part of the backing. The action still contrasts strongly.",
+          "fix": "Retain sufficient opacity over changing movie backgrounds.",
+          "severity": 1,
+          "severities": [
+            1
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "typography",
+          "target": "Pale medium-weight caption with shortcut separated by a space.",
+          "shot": "Touch label has the same ink and height ratio, with less stroke definition when enlarged from 640 pixels.",
+          "fix": "Retain the full touch caption and current size.",
+          "severity": 1,
+          "severities": [
+            1
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "icon",
+          "target": "No icon or separate icon box.",
+          "shot": "Only text is present.",
+          "fix": "Keep the text-only design.",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        }
+      ]
+    }
+  ],
+  "verdict": "pass",
+  "blocking": [],
+  "accepted": [],
+  "unstable": [],
+  "unmatched_regions": [],
+  "failed_regions": []
+}

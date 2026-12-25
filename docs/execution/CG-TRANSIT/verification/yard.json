@@ -1,0 +1,140 @@
+{
+  "scope": "Seven actual T23 (Foundry to South Yard) render traces measured in separate isolated Godot check launches with imported resources. Original graphics and final 120 m lens. Desktop with phone path flags is an emulation, never a device. Per-frame gaps include scene work and GL submission or sync. No chip compile, download, user population or physical display timings.",
+  "units": "Milliseconds except stream position in seconds, counts and booleans. First gap begins at click, last time is final covered draw. P50, P75, P90, P95, P99 and maximum are nearest-rank. Sum of intervals at least 100 ms includes the whole interval. Motion samples count time advances, not a visual assertion. Pixel motion has its own record.",
+  "decision": "Split close, full-depth and actor rendering for covered chapter three. Desktop longest gap reduced in both final traces. The count of 100+ ms intervals rose by two vs original full depth and the previous variant, with some P95 and accumulated long-frame cost. Phone path improved peak, P95 and accumulated intervals. No wait is inserted into an already ready chapter. Film can stall during a long frame. OS/driver cache history is unknown.",
+  "traces": [
+    {
+      "source": "../cover/yard-before.csv",
+      "covered_draws": 108,
+      "first_video_ms": 38.06,
+      "last_draw_ms": 4735.318,
+      "last_position_s": 3.81897,
+      "paused_throughout": true,
+      "percentiles_ms": [
+        14.368,
+        45.547,
+        95.952,
+        161.382,
+        239.271,
+        700.997
+      ],
+      "at_least_100ms": 10,
+      "long_frame_interval_sum_ms": 2200.279,
+      "time_advance_samples": 106
+    },
+    {
+      "source": "../cover/yard-depth.csv",
+      "covered_draws": 107,
+      "first_video_ms": 43.027,
+      "last_draw_ms": 4780.521,
+      "last_position_s": 3.903564,
+      "paused_throughout": true,
+      "percentiles_ms": [
+        15.238,
+        48.376,
+        98.203,
+        173.183,
+        316.12,
+        505.958
+      ],
+      "at_least_100ms": 10,
+      "long_frame_interval_sum_ms": 2193.163,
+      "time_advance_samples": 105
+    },
+    {
+      "source": "../cover/yard-actors.csv",
+      "covered_draws": 115,
+      "first_video_ms": 39.79,
+      "last_draw_ms": 4831.474,
+      "last_position_s": 3.998698,
+      "paused_throughout": true,
+      "percentiles_ms": [
+        14.059,
+        45.688,
+        96.906,
+        183.969,
+        343.835,
+        430.77
+      ],
+      "at_least_100ms": 10,
+      "long_frame_interval_sum_ms": 2179.142,
+      "time_advance_samples": 113
+    },
+    {
+      "source": "../cover/yard-split.csv",
+      "covered_draws": 113,
+      "first_video_ms": 51.397,
+      "last_draw_ms": 4861.478,
+      "last_position_s": 4.089729,
+      "paused_throughout": true,
+      "percentiles_ms": [
+        14.091,
+        47.81,
+        102.178,
+        194.219,
+        284.767,
+        358.693
+      ],
+      "at_least_100ms": 12,
+      "long_frame_interval_sum_ms": 2272.988,
+      "time_advance_samples": 111
+    },
+    {
+      "source": "../cover/yard-split-repeat.csv",
+      "covered_draws": 110,
+      "first_video_ms": 39.227,
+      "last_draw_ms": 4840.422,
+      "last_position_s": 4.077781,
+      "paused_throughout": true,
+      "percentiles_ms": [
+        14.217,
+        48.246,
+        101.218,
+        187.765,
+        289.845,
+        343.881
+      ],
+      "at_least_100ms": 12,
+      "long_frame_interval_sum_ms": 2262.857,
+      "time_advance_samples": 108
+    },
+    {
+      "source": "../cover/yard-mobile-actors.csv",
+      "covered_draws": 74,
+      "first_video_ms": 73.488,
+      "last_draw_ms": 5213.024,
+      "last_position_s": 4.027006,
+      "paused_throughout": true,
+      "percentiles_ms": [
+        35.056,
+        71.335,
+        150.293,
+        253.078,
+        527.985,
+        527.985
+      ],
+      "at_least_100ms": 10,
+      "long_frame_interval_sum_ms": 2495.916,
+      "time_advance_samples": 72
+    },
+    {
+      "source": "../cover/yard-mobile-split.csv",
+      "covered_draws": 74,
+      "first_video_ms": 76.783,
+      "last_draw_ms": 4706.072,
+      "last_position_s": 3.993695,
+      "paused_throughout": true,
+      "percentiles_ms": [
+        35.693,
+        66.626,
+        142.861,
+        216.713,
+        338,
+        338
+      ],
+      "at_least_100ms": 10,
+      "long_frame_interval_sum_ms": 2016.483,
+      "time_advance_samples": 72
+    }
+  ]
+}

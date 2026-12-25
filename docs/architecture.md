@@ -18,6 +18,14 @@ The approved video is client presentation only. Review images, transcripts, work
 
 Record scene and cut identifiers, displayed frames including first and last, shader and loader progress sampled during the picture, input availability, release and first live action, requested/granted access and actual gameplay status on all four pairs. Include a fast path, a slow path, decoder failure, skip under load, repeat activation, two M2 valve orders, restore, direct launch, pause and background, stale request, a clear denial, and the ordinary route through E11 and the ending. Use an isolated fixture for simulated access, identify it explicitly, and do not claim that a fixture, record or package proves live platform approval. Rerun the integrated campaign and smoke-test the delivered complete client versions after all media have passed. No publication or push.
 
+### Transit presentation contract
+
+The film appears at the native aspect with black space as needed. The scene sets the composition. Keep the actor, train and moving hand or prop clear. The small lower-left plate mirrors FieldCover's real load percentage. Show an additional amber localized warmup count only when the existing second counter has a measured value. A single counted unit is a confirmed preparation draw on stock templates or a Web program on supported builds. Both are distinct from clip position. The old exposed number pair was hard to distinguish from time. Display the unit explicitly in all fifteen campaign locales. Refresh it on changes to values, visibility and language.
+
+A compact lower-right action plate shares the dark film backing, pale label and cyan base rule. Keyboard indicates the T shortcut. A touch phone displays a natural localized skip action with no keyboard hint. Do not require tapping a small target. Contact on the unobstructed picture is sufficient. Keep both plates inside the device safe area. A rotation request remains above the letterboxed action with controls held. The original loading screen behind the film retains its own layout.
+
+No separate concept drawing for these two overlays was supplied. Apply the visible desktop implementation as the internal style reference in [the first comparison](art/game.regions.json). Compare the two touch presentations using [the second comparison](art/wide.regions.json) with the same count and language and distinct aspect ratios. Dynamic values, keyboard versus touch wording and device-specific insets are expected differences. No advance exceptions for clipping, changed style or lost information.
+
 ## Previous in-engine contracts
 
 Orders owns playback, cues, localization, pause, skip, camera handoff and completion. Game systems own combat, saves and access. No new gameplay parameters, clocks, save fields, network messages or entitlements. Preserve SDK 1.5.12 roles, game quality and camera-strength controls. Keep review media below the ignored docs tree outside game packs.
