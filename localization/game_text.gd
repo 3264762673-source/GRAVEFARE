@@ -1,15 +1,9 @@
 class_name GameText
 extends RefCounted
-## Game-owned selection. An empty preference follows the host, even during fallback.
-
-const OPTIONS := {
-	"": "Follow GameWave", "en": "English", "zh": "简体中文",
-	"ja": "日本語", "ko": "한국어", "id": "Bahasa Indonesia", "de": "Deutsch",
-	"fr": "Français", "es": "Español", "pt": "Português (Brasil)",
-	"it": "Italiano", "pl": "Polski", "ro": "Română", "tr": "Türkçe", "th": "ไทย",
-	"nl": "Nederlands", "zh-hant": "繁體中文",
-}
-const PREFS := "user://game_language.cfg"
+## Each edition provides its own selection policy. Empty follows the Host.
+const Selection = preload("res://localization/selection.gd")
+const OPTIONS := Selection.OPTIONS
+const PREFS := Selection.PREFS
 
 class Events extends RefCounted:
 	signal changed
@@ -17,7 +11,8 @@ class Events extends RefCounted:
 static var _events := Events.new()
 static var language_changed: Signal:
 	get: return _events.changed
-static var preference := ""
+static var preference: String:
+	get: return Selection.preference
 static var _active := "en"
 static var _ready := false
 static var _messages: Dictionary
@@ -30,36 +25,25 @@ static func _initialize() -> void:
 	if _ready:
 		return
 	_ready = true
-	var cfg := ConfigFile.new()
-	if cfg.load(PREFS) == OK:
-		var saved: Variant = cfg.get_value("ui", "language", "")
-		if saved == "zh-TW": saved = "zh-hant"
-		if saved is String and OPTIONS.has(saved):
-			preference = saved
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://localization/messages.json"))
 	if data is Dictionary and data.get("messages") is Dictionary:
 		_messages = data.messages
 		for entry: Dictionary in _messages.values():
 			for code: String in entry.translations:
-				if not str(entry.translations[code]).strip_edges().is_empty():
+				if not _available.has(code) and not str(entry.translations[code]).strip_edges().is_empty():
 					_available[code] = true
-	# A native selection may arrive before the first scene or before the save loads.
-	var pending := i18n.selection()
-	if pending.is_empty():
-		i18n.select_language(preference)
-	else:
-		_store_selection(pending)
-	i18n.selection_changed.connect(_selection_changed)
+	Selection.initialize(_refresh)
 	i18n.language_changed.connect(_host_changed)
 	_active = _resolve()
 
 
 static func match_host(raw: String) -> String:
+	_initialize()
 	var code := raw.strip_edges().to_lower().replace("_", "-")
 	var base := code.get_slice("-", 0)
 	if base == "zh":
 		return "en"
-	if not base.is_empty() and OPTIONS.has(base):
+	if not base.is_empty() and _available.has(base):
 		return base
 	_warn_once("Unsupported or empty host language: " + raw)
 	return "en"
@@ -86,22 +70,7 @@ static func _refresh() -> void:
 
 static func select(code: String) -> void:
 	_initialize()
-	if code == "zh-TW": code = "zh-hant"
-	if OPTIONS.has(code):
-		i18n.select_language(code)
-
-
-static func _store_selection(code: String) -> void:
-	preference = code
-	var cfg := ConfigFile.new()
-	cfg.set_value("ui", "language", code)
-	if cfg.save(PREFS) != OK:
-		push_warning("Cannot persist game language")
-
-
-static func _selection_changed(code: String) -> void:
-	_store_selection(code)
-	_refresh()
+	Selection.select(code)
 
 
 static func language() -> String:

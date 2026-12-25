@@ -1,0 +1,5 @@
+extends RefCounted
+## Every paid-client checkpoint requires a new Host decision, including editor runs.
+
+static func allowed() -> bool:
+	return false

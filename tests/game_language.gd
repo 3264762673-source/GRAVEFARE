@@ -26,6 +26,22 @@ func _run() -> void:
 		printerr("Use a clean test profile")
 		quit(2)
 		return
+	if args.has("legacy-preference") or args.has("early-overlay"):
+		var seed := ConfigFile.new()
+		seed.set_value("ui", "language", "zh-TW")
+		seed.set_value("future", "untouched", 17)
+		check(seed.save(GameText.PREFS) == OK, "seed language preference")
+		i18n._receive_language("id")
+		if args.has("early-overlay"):
+			check(i18n.set_language("ja"), "early overlay accepted")
+			check(GameText.language() == "ja" and GameText.preference == "ja", "early overlay wins")
+		else:
+			check(GameText.language() == "zh-hant" and GameText.preference == "zh-hant", "legacy preference")
+		GameText.select("")
+		check(GameText.language() == "id" and GameText.preference.is_empty(), "restore following")
+		check(seed.load(GameText.PREFS) == OK and seed.get_value("future", "untouched") == 17, "keep other fields")
+		_finish()
+		return
 	i18n._receive_language("id")
 	check(GameText.language() == "id" and GameText.preference == "", "initial host")
 	for raw: String in ["zh", "zh-TW", "zh_CN", "zh-Hant", "", "fil", "unknown"]:
@@ -42,7 +58,9 @@ func _run() -> void:
 	pause_menu.open_settings()
 	await process_frame
 	var picker: OptionButton = pause_menu._controls[&"language"]
-	check(picker.item_count == 18 and picker.selected == 0, "default picker")
+	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://manifest.json")).game
+	check(manifest.supported_languages.size() == 16 and not manifest.supported_languages.has("ru"), "World languages")
+	check(picker.item_count == manifest.supported_languages.size() + 1 and picker.selected == 0, "default picker")
 	var messages: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://localization/messages.json")).messages
 	for index in range(1, picker.item_count):
 		var code: String = picker.get_item_metadata(index)
@@ -71,7 +89,6 @@ func _run() -> void:
 		i18n._receive_language(pair[0])
 		check(GameText.language() == pair[1] and picker.selected == 0, "follow " + pair[0])
 	# Exercise the same host-only entry point used by the native floating window.
-	var manifest: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://manifest.json")).game
 	for code: String in manifest.supported_languages:
 		check(manifest.translations.has(code) and GameText.OPTIONS.has(code), "listed " + code)
 		check(i18n.set_language(code) and GameText.language() == code, "overlay " + code)
@@ -80,7 +97,13 @@ func _run() -> void:
 	GameText.select("")
 	i18n._receive_language("zh")
 	check(GameText.language() == "en", "Chinese in follow mode")
+	var changes: Array[int] = [0]
+	var update_counter := func() -> void: changes[0] += 1
+	GameText.language_changed.connect(update_counter)
 	check(i18n.set_language("zh") and GameText.language() == "zh", "explicit same-code Chinese")
+	check(changes[0] == 1, "same-code choice refreshes once")
+	check(i18n.set_language("zh") and changes[0] == 1, "duplicate choice does not refresh")
+	GameText.language_changed.disconnect(update_counter)
 	check(i18n.set_language("zh-TW") and GameText.language() == "zh-hant", "traditional alias")
 	picker.item_selected.emit(GameText.OPTIONS.keys().find("ja"))
 	check(i18n.language() == "ja" and GameText.language() == "ja", "game wins")
@@ -89,6 +112,7 @@ func _run() -> void:
 	check(i18n.set_language("ko") and GameText.preference == "ko", "overlay wins")
 	check(saved.load(GameText.PREFS) == OK and saved.get_value("ui", "language") == "ko", "overlay persisted")
 	check(not i18n.set_language("not-a-language") and GameText.preference == "ko", "invalid overlay ignored")
+	check(not i18n.set_language("") and GameText.preference == "ko", "empty overlay ignored")
 	GameText.select("")
 	check(GameText.language() == "id" and picker.selected == 0, "return to latest host")
 	i18n._receive_language("fr")

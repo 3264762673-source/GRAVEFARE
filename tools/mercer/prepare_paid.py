@@ -7,17 +7,25 @@ settings belong in the handoff. The Studio project remains an editable World.
 """
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-SDK = "1.5.24"
+SDK = "1.5.30"
+# These two files must be the published Host implementation, even when the
+# cache belongs to an editable World with an otherwise valid local SDK lock.
+HOST_FILES = {
+    "i18n.gd": "503e5c206f6f430cd4a5180afe3680a1015ed145727d907344baf59f38b232bb",
+    "message_catalog.gd": "e986602ebebda85c2273ef6d4663e0c1324b4cc1289eaa9f7ba406a01e9be01e",
+}
 CLIENT = "godot-client-only"
 SOURCES = ("assets", "audio", "effects", "game", "localization", "themes", "tuning", "ui", "web")
 IGNORE = shutil.ignore_patterns(".DS_Store", ".git", ".godot", ".import", "__pycache__", "*.pyc", "tmp", "export", "release")
@@ -36,12 +44,6 @@ def json_file(path):
 def write(path, value):
     body = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2) + "\n"
     path.write_text(body, encoding="utf-8")
-
-
-def between(text, left, right):
-    a = text.index(left)
-    b = text.index(right, a + len(left))
-    return text[:a] + text[b:]
 
 
 def section(contents, name):
@@ -65,6 +67,17 @@ def sdk_for(path, cli, cached):
     if json_file(bundled / "package.json")["version"] != SDK:
         raise SystemExit("Unexpected GameWave SDK version")
     subprocess.run([cli, "sdk", "check", "--project", path], check=True)
+    for filename, expected in HOST_FILES.items():
+        script = bundled / "platform/ui/localization" / filename
+        if hashlib.sha256(script.read_bytes()).hexdigest() != expected:
+            raise ValueError(f"Paid client requires stock Host localization: {filename}")
+    sync = bundled / "platform/core/runtime/game_config_sync.gd"
+    if "var _reader: GameConfigReader" in sync.read_text():
+        subprocess.run([sys.executable, str(ROOT / "tools/sdk_compat.py"), "--project", str(path),
+                        "--edition", "paid", "--cli", str(cli)], check=True)
+        subprocess.run([cli, "sdk", "check", "--project", path], check=True)
+    if not re.search(r"(?m)^var _reader: Node$", sync.read_text()):
+        raise ValueError("Unexpected SDK reader dependency in paid client")
     return bundled / ".templates" / CLIENT
 
 
@@ -80,8 +93,13 @@ def project_settings(template, listing):
     identity = listing["game"]
     initial = section(old, "application")
     previous = re.search('^config/name="(.*)"', initial, re.MULTILINE)[1]
-    app = section(new, "application").replace("Cloudline Courier", identity["name"])
-    app = re.sub('^config/version=.*', 'config/version="' + identity["version"] + '"', app, flags=re.MULTILINE)
+    app = section(new, "application")
+    for key in ("name", "version"):
+        value = json.dumps(identity[key], ensure_ascii=False)
+        app, count = re.subn(f"^config/{key}=.*", lambda _: f"config/{key}={value}",
+                             app, flags=re.MULTILINE)
+        if count != 1:
+            raise ValueError(f"Missing or duplicate template config/{key}")
     # Keep the historical desktop profile folder when the displayed name changes.
     app += '\nboot_splash/image="res://assets/gamewave-logo.png"'
     app += '\nconfig/use_custom_user_dir.macos=true\nconfig/use_custom_user_dir.windows=true'
@@ -99,42 +117,40 @@ def project_settings(template, listing):
 
 
 def host_languages(path, listing):
-    # The 1.5.24 Host exposes zh-hant and has no Romanian selector. Keep
-    # manual author previews including Romanian in the original checkout only.
     available = listing["game"]["supported_languages"]
+    if (len(available) != len(set(available)) or not {"en", "zh-hant"}.issubset(available)
+            or {"zh-TW", "ro", "ru"}.intersection(available)):
+        raise ValueError("Review the paid Host language list")
     source = path / "localization/messages.json"
     catalog = json_file(source)
     for key, item in catalog["messages"].items():
         tr = item["translations"]
-        tr["zh-hant"] = tr.pop("zh-TW")
+        legacy = tr.get("zh-TW")
+        canonical = tr.get("zh-hant")
+        if legacy and canonical and legacy != canonical:
+            raise ValueError(f"Conflicting Traditional Chinese translations: {key}")
+        tr["zh-hant"] = canonical or legacy
+        for code in available:
+            value = tr.get(code)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"Incomplete paid client translation: {key}/{code}")
         item["translations"] = {k: tr[k] for k in available}
-        if any(not str(value).strip() for value in item["translations"].values()):
-            raise ValueError(f"Incomplete paid client translation: {key}")
     write(source, catalog)
-    # Keep the company rule to auto-select English on Chinese or unknown
-    # Hosts. The Host alone supplies language changes in a paid build.
-    wrapper = path / "localization/game_text.gd"
-    code = wrapper.read_text()
-    code = between(code, "\tvar cfg := ConfigFile.new()", "\tvar data: Variant =")
-    code = between(code, "static func select(", "static func language()")
-    code = code.replace("## Game-owned selection. An empty preference follows the host, even during fallback.",
-                        "## The platform owns selection. Keep the English fallback policy.")
-    write(wrapper, code)
-    pause = path / "game/hud/pause_menu.gd"
-    code = between(pause.read_text(), '\t_captions[&"language"] = UiKit.label(', '\tfor bus in GameSettings.BUSES:')
-    code = between(code, '\t_captions[&"language"].text =', '\t_captions[&"pause"].text =')
-    write(pause, code)
+    # Keep all game UI intact. The Host policy exposes no editable options
+    # and never reads or writes the desktop preview's language preference.
+    shutil.copy2(HERE / "host_selection.gd.in", path / "localization/selection.gd")
 
 
 def hosted_gate(path):
-    # The editable World has a local rehearsal switch. Strip it from the
-    # source handoff too, even though exported packs have no editor feature.
+    # Both editions call the same checkpoint. The paid policy never grants
+    # an editor shortcut, including when run directly from the staged source.
     ticket = path / "game/greyline/ticket/through_ticket.gd"
-    source = between(ticket.read_text(), "\t# Keep the local editor preview.",
-                     "\t_present(chapter, false)")
-    if "GW_DEBUG_CHECKPOINT" in source or "if await _access():" not in source:
+    preview = ticket.parent / "editor_preview.gd"
+    shutil.copy2(HERE / "host_preview.gd.in", preview)
+    source = ticket.read_text()
+    if ("GW_DEBUG_CHECKPOINT" in source + preview.read_text() or "if await _access():" not in source
+            or "EditorPreview.allowed()" not in source or "return true" in preview.read_text()):
         raise ValueError("Paid source must use the Host only")
-    write(ticket, source)
     policy = (ticket.parent / "access_policy.gd").read_text()
     if "return await GameWave.reach_checkpoint()" not in policy or "GameCommerce." in policy:
         raise ValueError("The game must recheck host policy at every boundary")

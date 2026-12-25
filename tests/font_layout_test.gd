@@ -39,11 +39,15 @@ func _run() -> void:
 	var previous_locale := TranslationServer.get_locale()
 	var previous_setting: Variant = ProjectSettings.get_setting("gamewave/ui_locale", "en")
 	var previous_host_language: String = i18n.language()
-	for host: String in ["en", "ar", "ja", "ko"]:
-		var locale := "en" if host == "ar" else host
+	for host: String in ["en", "ar", "fil", "ja", "ko"]:
+		var locale := "en" if host in ["ar", "fil"] else host
 		ProjectSettings.set_setting("gamewave/ui_locale", locale)
 		# The entry follows the SDK host language, not ProjectSettings alone.
 		i18n._receive_language(host)
+		# 1.5.30 rejects ar and retains the last valid context. Filipino is
+		# valid for the SDK but deliberately falls back in this game's UI.
+		var effective_host := i18n.language()
+		_expect(effective_host == ("en" if host == "ar" else host), "SDK context " + host)
 		TranslationServer.set_locale("ja")
 		_root_font(regular).allow_system_fallback = true
 		var scene: Node = load("res://scenes/Main.tscn").instantiate()
@@ -68,7 +72,7 @@ func _run() -> void:
 			_expect(_effective_weight(font) >= 400, "控件字体必须至少为常规字重")
 			# SDK-owned chat and preferences still follow the SDK's own locale.
 			var sdk_widget: bool = client._settings_panel.is_ancestor_of(label) or client._chat_panel.is_ancestor_of(label)
-			_expect(label.is_layout_rtl() == (host == "ar" and sdk_widget), "文本方向必须匹配生成语种")
+			_expect(label.is_layout_rtl() == (effective_host == "ar" and sdk_widget), "文本方向必须匹配生成语种")
 		_expect(headings == 1, "必须有一个使用粗体主题的标题")
 		var buttons := client.find_children("*", "Button", true, false)
 		# The template HUD has join and leave; this project adds a settings button
