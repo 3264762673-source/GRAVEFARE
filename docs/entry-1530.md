@@ -1,5 +1,12 @@
 # GRAVEFARE entry and regression checks
 
+The [measured results](entry-1530-results.md) include timings, coverage and
+limits. Use the [440 main launch records](entry-1530.csv) to compare individual
+runs. The [mobile supplement](entry-1530-mobile-tiers.csv) contains another
+80 cold launches using low and high mobile packs. The desktop engine uses
+the mobile loading path for both studies. The [feedback records](entry-1530-mobile-feedback.csv)
+include those 80 launches and another 80 with reversed order.
+
 ## What loads on each path
 
 | Path | Owner | What to verify |
@@ -29,6 +36,16 @@ main thread. Serial Web loading yields between steps. Keep locked chapters,
 network calls, store requests and gameplay state changes out of prefetch.
 On reveal, check that the normal viewport scale, controls and game HUD have
 returned. Verify cold startup and repeated chapter changes independently.
+
+## Regular and internal channels
+
+Both campaign and World session entry check the console features before
+loading the optional SDK console. Verify the untagged Mac and Web packs on
+both routes. The console script should stay absent from the client cache
+and there should be no console node. Repeat on a private copy built with
+`--internal-test`. Check for a single console on each client and the absence
+of the internal tag on the server. Keep the internal packs out of deliveries.
+The SDK owns console access and the input block when the console is present.
 
 ## Reproduce the SDK state
 
@@ -205,8 +222,15 @@ python3 tools/benchmark_entry.py --before "$BEFORE" --after "$AFTER" \
 Every pair starts the versions in alternating order. Each version gets a new
 private user profile, then a repeat process using that profile. Twenty pairs
 produce 80 launches. Use an empty result directory. The optional `--resume`
-rechecks experiment identifiers and completed receipts. Preserve failed
-attempts for diagnosis. An incomplete observation is never silently replaced.
+rechecks experiment identifiers and completed receipts. Keep the window
+visible and record any change to its position. Save the manifest, partial
+CSV, process log and receipt hashes before resuming. Keep incomplete attempts
+outside the completed sample tree. If a fresh run timed out, also archive
+that isolated profile and restart it with a fresh one. If a repeat is
+interrupted, preserve both runs for that pair and the affected profile.
+Avoid treating a partially written profile as the original repeat baseline.
+Retain completed slow runs, report attempts separately and compare receipt
+hashes after the restart.
 Require `ENTRY_COMPARISON_COMPLETE 80`, final `samples.csv`, `summary.json`
 and a consistent engine, backend, tier and route. Compare medians and
 nearest-rank P95. Record the worst frame and any focus loss.
@@ -246,9 +270,16 @@ a shutdown timeout is an incomplete run.
 | --- | --- | --- |
 | `campaign_plan.gd` | `tier=medium` | Run uncapped under Compatibility and Mobile/Metal. Nine passes separate camera, chapter and tier changes. A cached plan and an accelerated pass are recorded separately. |
 | `startup_comparison.gd` | `android_loading_test android_audio_test tier=medium strict_entry full_story` | Let the opening finish. On the first playable draw, the map must fit the objective and leave the left stick free. Verify movement, a visible enemy, one spent round, a visible muzzle and a damaging blast. |
+| `field_handoff.gd` | No overrides, rendered desktop | Require `FIELD_HANDOFF_RESULT checks=51 failures=0`. First touch must keep the pointer free. A real mouse may take control, with no shot on capture. Repeat with a tablet viewport and on chapter reentry. |
 | `quest_route.gd` | `order=low_high` and `order=high_low` | Tap the journal as the lift rises and the core cools. The mechanism and its pressure sound must pause and resume together. |
 | `score_routes.gd` | `android_loading_test android_audio_test`, then no overrides | Verify all five chapters on the mobile path and the desktop path. The audio-only override deliberately mixes a desktop loader with the mobile audio path. |
 | `lesson_check.gd` | See the [touch rehearsal](../tests/seven/lesson.md) | Check reachable enemies, a held scope, each valve, gesture cancellation and actual button rectangles. |
+
+Repeat the first-touch check in a browser with the World Web pack. Start with
+a new profile, touch the first level button, then walk and fire simultaneously.
+Check the ammunition change, pause, map and resume at 960 × 540 and 844 × 390.
+Record pointer lock changes, failed asset requests and page errors. Cover
+physical phones and operating-system backgrounding in the host before release.
 
 The shared campaign test helper waits for the configured scene to attach
 `GameRoot` after asynchronous reads. It does not decide when input is ready.

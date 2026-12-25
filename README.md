@@ -30,6 +30,10 @@ Before the first editor import, run `bash tools/install_webrtc_native.sh`.
 Use `GREYLINE_EDITION=seven` for the five-chapter QA and packaging tools.
 The [1.5.30 entry and regression guide](docs/entry-1530.md) covers the
 campaign, World session, paid client, pack checks and paired startup timings.
+See the [measured before and after results](docs/entry-1530-results.md) and
+[440 benchmark launches](docs/entry-1530.csv), plus [80 low and high mobile
+pack launches](docs/entry-1530-mobile-tiers.csv) and their [reversed-order
+replication](docs/entry-1530-mobile-feedback.csv).
 The sections below describe the underlying World template and its build pipeline.
 
 ---
