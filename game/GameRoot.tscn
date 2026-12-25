@@ -1,4 +1,4 @@
-[gd_scene load_steps=36 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="AudioStream" path="res://audio/greyline_music/yard_riff.ogg" id="yard_riff"]
 [ext_resource type="AudioStream" path="res://audio/greyline_music/dispatch_riff.ogg" id="dispatch_riff"]
@@ -21,6 +21,7 @@
 [ext_resource type="AudioStream" path="res://audio/greyline_music/clear.ogg" id="score_clear"]
 [ext_resource type="AudioStream" path="res://audio/greyline_music/death.ogg" id="score_death"]
 [ext_resource type="AudioStream" path="res://audio/greyline_music/home.ogg" id="score_home"]
+[ext_resource type="Script" path="res://game/greyline/quality/campaign_warmup.gd" id="warm_entry"]
 [ext_resource type="Script" path="res://game/game_root.gd" id="1_root"]
 [ext_resource type="PackedScene" path="res://game/player/Player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://game/enemies/attack_tokens.gd" id="3_tokens"]
@@ -50,6 +51,10 @@
 process_mode = 3
 script = ExtResource("1_root")
 autostart = false
+
+[node name="EntryWarmup" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("warm_entry")
 
 [node name="World" type="Node3D" parent="." groups=["game_world"]]
 process_mode = 1

@@ -52,6 +52,7 @@ var simulated_frame_ms: float = -1.0
 var _defaults_taken: bool = false
 var _default_msaa: int = 0
 var _default_scale: float = 1.0
+var _covered_scale: float = 0.0
 var _default_lod: float = 1.0
 var _android := MobileEntry.enabled()
 var _warmup_left: float = 0.0
@@ -105,7 +106,27 @@ static func lower_tier(a: StringName, b: StringName) -> StringName:
 	return a if TIERS.find(a) >= TIERS.find(b) else b
 
 
+## The opaque campaign curtain covers 3D only. Keep the UI, MSAA, lights,
+## materials and animation poses intact, then restore the exact user's scale
+## before the first visible draw, even on a cancelled handoff.
+func set_covered_draws(covered: bool) -> void:
+	var viewport := get_viewport()
+	if viewport == null:
+		return
+	if covered and _covered_scale == 0.0:
+		_covered_scale = viewport.scaling_3d_scale
+		viewport.scaling_3d_scale = minf(_covered_scale, 0.5)
+	elif not covered and _covered_scale > 0.0:
+		viewport.scaling_3d_scale = _covered_scale
+		_covered_scale = 0.0
+
+
+func _exit_tree() -> void:
+	set_covered_draws(false)
+
+
 func _set_tier(next: StringName) -> void:
+	set_covered_draws(false)
 	var viewport := get_viewport()
 	if not _defaults_taken:
 		_defaults_taken = true

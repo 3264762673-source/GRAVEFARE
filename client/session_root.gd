@@ -1,44 +1,65 @@
-extends Node
+extends "res://client/launch.gd"
 
 ## Game code supplies its entity scene and consumes the public session lifecycle.
-@export var player_scene: PackedScene = preload("res://game/Player.tscn")
-## Single-player entry (docs/plan.md D-09). Loaded only by the client single-player branch, so
-## the dedicated server never parses client game content.
-@export_file("*.tscn") var single_player_scene_path: String = "res://game/GameRoot.tscn"
+@export var player_scene: PackedScene
+@export_file("*.tscn") var session_player_path: String = "res://game/Player.tscn"
+
+const _SHADER_WARMUP_SCRIPT := "res://addons/gamewave_sdk/assets/shader_warmup.gd"
 
 var session: GameSession
 var _chat_panel: GameChatPanel
 var _hud: Control
-var _storage: Node
 var _server: Node
-var parameters: GameParameters
 var _pending_config: GameConfigSnapshot
 var _settings_panel: SettingsPanel
-var _console: GameConsole
-var _single_player: Node
+var _shader_warmup: Node
+var _join_attempt := 0
+var _joining := false
+var _warmup_suspended_3d := false
+var _warmup_prev_disable_3d := false
+var _warmup_suspended_viewport: Viewport
+
 
 func _enter_tree() -> void:
-	if not (OS.has_feature("dedicated_server") or "--server" in OS.get_cmdline_user_args()):
-		load("res://client/ui_fonts.gd").disable_theme_system_fallback(ThemeDB.get_project_theme())
-	GameText.language_changed.connect(_apply_locale)
-	_apply_locale()
+	_prepare_locale()
 
-func _apply_locale() -> void:
-	var language := GameText.language()
-	TranslationServer.set_locale(language if not language.is_empty() else "en")
 
 func _ready() -> void:
-	parameters = GameParameters.watch(self)
-	# Both roles retain the same persistence RPC node and path. The game adapter
-	# and concrete authority are needed only by the dedicated-server branch.
 	var server_mode := OS.has_feature("dedicated_server") or "--server" in OS.get_cmdline_user_args()
-	_storage = load("res://server/session_storage.gd").new() if server_mode else WorldPersistence.new()
-	_storage.name = "SessionProgress"
-	add_child(_storage)
+	if not server_mode and _single_player_mode():
+		await _enter_campaign()
+		return
+	parameters = GameParameters.watch(self)
+	# Resolve one matching Player on both network roles.
+	if player_scene == null:
+		player_scene = load(session_player_path) as PackedScene
+		if player_scene == null or not player_scene.can_instantiate():
+			push_error("Cannot load the session player")
+			get_tree().quit(1)
+			return
+	if server_mode:
+		var storage_script := load("res://server/session_storage.gd") as Script
+		if storage_script == null or not storage_script.can_instantiate():
+			push_error("Cannot start the dedicated server without session storage")
+			get_tree().quit(1)
+			return
+		_storage = storage_script.new() as Node
+		if _storage == null:
+			push_error("Cannot create dedicated session storage")
+			get_tree().quit(1)
+			return
+	else:
+		_storage = WorldPersistence.new()
+	_bind_progress()
 	get_tree().auto_accept_quit = false
 	if server_mode:
 		parameters.changed.connect(_queue_config)
-		_server = load("res://addons/gamewave_sdk/session/session_server.gd").start(self, {"player_scene": player_scene, "world_state": _storage, "parameters": true, "preferences": true})
+		var authority := load("res://addons/gamewave_sdk/session/session_server.gd") as Script
+		if authority == null or not authority.can_instantiate() or not authority.has_method("start"):
+			push_error("Cannot load the dedicated session service")
+			get_tree().quit(1)
+			return
+		_server = authority.start(self, {"player_scene": player_scene, "world_state": _storage, "parameters": true, "preferences": true})
 		if _server == null:
 			get_tree().quit(1)
 			return
@@ -48,32 +69,6 @@ func _ready() -> void:
 			get_tree().quit(1))
 		return
 	_console = GameConsole.install(self)
-	if _single_player_mode():
-		var entry: Script = load("res://game/greyline/quality/mobile_entry.gd")
-		var scene: PackedScene
-		var cover: CanvasLayer
-		if entry.enabled() and DisplayServer.get_name() != "headless":
-			Engine.max_fps = 30
-			cover = load("res://game/v2/menu/BootVeil.tscn").instantiate()
-			add_child(cover)
-			await RenderingServer.frame_post_draw
-			if not is_inside_tree():
-				return
-			scene = await entry.read(get_tree(), single_player_scene_path, func(value: float) -> void:
-				if is_instance_valid(cover):
-					cover.set_progress(value * 0.45))
-			if not is_inside_tree():
-				return
-			cover.queue_free()
-		else:
-			scene = load(single_player_scene_path)
-		if scene == null:
-			push_error("Cannot load single-player scene " + single_player_scene_path)
-			get_tree().quit(1)
-			return
-		_single_player = scene.instantiate()
-		add_child(_single_player)
-		return
 	var bold := ThemeDB.get_project_theme().get_font("font", "Heading") as FontVariation
 	if bold != null and bold.has_meta("remote_fonts"):
 		var font_loader = load("res://client/dynamic_bold_font.gd").new()
@@ -96,6 +91,8 @@ func _ready() -> void:
 	_chat_panel = _hud.chat_panel
 	_storage.progress_changed.connect(_hud.show_progress)
 	if "--local-direct" in OS.get_cmdline_user_args():
+		if _needs_shader_warmup():
+			_suspend_3d_for_warmup()
 		join.call_deferred()
 
 ## The local single-player game runs when Main is the launched scene. The template session
@@ -121,21 +118,64 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(_server): _server.parameters_applied(revision)
 
 func join() -> void:
-	if session != null:
+	if session != null or _joining:
 		return
+	if not _needs_shader_warmup():
+		_restore_3d_after_warmup()
+		_start_session()
+		return
+	_join_attempt += 1
+	var attempt := _join_attempt
+	_joining = true
+	_suspend_3d_for_warmup()
+	_hud.show_status("joining", true)
+	var warmup := _ensure_shader_warmup()
+	if warmup == null:
+		_joining = false
+		_restore_3d_after_warmup()
+		_start_session()
+		return
+	var options: RefCounted = _build_shader_warmup_options(warmup)
+	var start_state := {"attempted": false}
+	options.set("start_session", func() -> GameSession:
+		if attempt != _join_attempt:
+			return null
+		start_state["attempted"] = true
+		return _start_session())
+	await warmup.call("coordinate_entry", options)
+	if attempt == _join_attempt:
+		_joining = false
+		_restore_3d_after_warmup()
+		if session == null and not bool(start_state["attempted"]) and is_instance_valid(_hud):
+			_hud.show_status("offline", false)
+
+func _start_session() -> GameSession:
+	if session != null:
+		return session
 	session = GameSession.start(self, {"player_scene": player_scene, "preferences": PlayerPreferences.acquire()})
 	if session == null:
+		_restore_3d_after_warmup()
+		if is_instance_valid(_shader_warmup):
+			_shader_warmup.call("cancel")
 		_hud.show_failure(GameSession.last_start_error(), false)
-		return
+		return null
+	var active := session.get_instance_id()
 	_chat_panel.bind(session.chat)
 	_hud.clear_notices()
 	session.on_ready.connect(func(_context: GameSessionContext) -> void:
+		if not is_instance_valid(session) or active != session.get_instance_id():
+			return
 		_hud.show_status("ready", true)
 		_hud.show_sync_health(session.sync_health(), session.sync_health_details())
 		_storage.request_progress())
 	session.on_failed.connect(func(error: SessionResult) -> void:
+		if not is_instance_valid(session) or active != session.get_instance_id():
+			return
 		_storage.clear_progress()
 		if error.code == "INACTIVITY_TIMEOUT":
+			_restore_3d_after_warmup()
+			if is_instance_valid(_shader_warmup):
+				_shader_warmup.call("cancel")
 			session = null
 			_chat_panel.bind(null)
 			_hud.show_status("offline", false)
@@ -143,19 +183,87 @@ func join() -> void:
 				_hud.show_failure(str(error.details.get("departure_code", "LEAVE_FAILED")), false)
 			return
 		push_warning(error.code + ": " + error.message())
+		if session.has_failure_notice():
+			return
 		_hud.show_failure(error.code, true))
 	session.online_count_changed.connect(_hud.show_count)
 	session.member_joined.connect(_hud.member_joined)
 	session.member_left.connect(_hud.member_left)
 	session.sync_health_changed.connect(_on_sync_health_changed)
 	_hud.show_status("joining", true)
+	return session
+
+## Override in 3D games to add spawn cameras, dynamic FX whitelists, or quality tiers.
+func _configure_shader_warmup(options: RefCounted) -> void:
+	options.set("scene_root", self)
+	options.set("cache_key", "gravefare-session-spawn-v1")
+	var camera := get_viewport().get_camera_3d()
+	if camera != null:
+		var cameras: Array[Camera3D] = [camera]
+		options.set("cameras", cameras)
+
+func _needs_shader_warmup() -> bool:
+	return _has_3d_scene_geometry(self)
+
+func _has_3d_scene_geometry(root: Node) -> bool:
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node == _shader_warmup:
+			continue
+		if node is Node3D and not (node as Node3D).visible:
+			continue
+		if node is GeometryInstance3D:
+			return true
+		for child: Node in node.get_children():
+			stack.append(child)
+	return false
+
+func _ensure_shader_warmup() -> Node:
+	if not is_instance_valid(_shader_warmup):
+		var warmup_script := load(_SHADER_WARMUP_SCRIPT) as Script
+		if warmup_script == null or not warmup_script.can_instantiate():
+			push_warning("3D entry preparation is unavailable")
+			return null
+		var instance: Node = warmup_script.new()
+		instance.name = "ShaderWarmup"
+		add_child(instance)
+		_shader_warmup = instance
+	return _shader_warmup
+
+func _build_shader_warmup_options(warmup: Node) -> RefCounted:
+	var warmup_script := warmup.get_script() as Script
+	var options_class: Variant = warmup_script.get("Options")
+	var options: RefCounted = options_class.new()
+	_configure_shader_warmup(options)
+	return options
+
+func _suspend_3d_for_warmup() -> void:
+	if _warmup_suspended_3d:
+		return
+	var vp := get_viewport()
+	if vp == null:
+		return
+	_warmup_suspended_viewport = vp
+	_warmup_prev_disable_3d = vp.disable_3d
+	_warmup_suspended_3d = true
+	vp.disable_3d = true
+
+func _restore_3d_after_warmup() -> void:
+	if not _warmup_suspended_3d:
+		return
+	_warmup_suspended_3d = false
+	var vp := _warmup_suspended_viewport
+	_warmup_suspended_viewport = null
+	if is_instance_valid(vp):
+		vp.disable_3d = _warmup_prev_disable_3d
 
 func _on_sync_health_changed(_previous: String, current: String, details: SessionSyncHealth) -> void:
 	_hud.show_sync_health(current, details)
 
 
 func submit_input(values: Dictionary) -> Error:
-	return session.set_input(neutral_input() if gameplay_input_blocked() else values) if session != null else ERR_UNAVAILABLE
+	return session.set_input(neutral_input() if gameplay_input_blocked() else values) if session != null and session.is_ready() else ERR_UNAVAILABLE
 
 ## Use the same gate in discrete gameplay callbacks added by the game.
 func gameplay_input_blocked() -> bool:
@@ -172,7 +280,15 @@ func _open_settings() -> void:
 	_settings_panel.open()
 
 func leave() -> void:
+	var was_joining := _joining
+	_join_attempt += 1
+	_joining = false
+	_restore_3d_after_warmup()
+	if is_instance_valid(_shader_warmup):
+		_shader_warmup.call("cancel")
 	if session == null:
+		if was_joining and _hud != null:
+			_hud.show_status("offline", false)
 		return
 	var retiring := session
 	_storage.clear_progress()
@@ -202,5 +318,10 @@ func _notification(what: int) -> void:
 		get_tree().quit()
 
 func _exit_tree() -> void:
+	_join_attempt += 1
+	_joining = false
+	_restore_3d_after_warmup()
+	if is_instance_valid(_shader_warmup):
+		_shader_warmup.call("cancel")
 	if is_instance_valid(session):
 		session.close()
