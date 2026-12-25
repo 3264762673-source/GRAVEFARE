@@ -36,6 +36,10 @@ func update_score(board: String, key: String, transform: Callable, options: Dict
 	var checked := _options(options)
 	if not checked.ok: return checked
 	return await update_entry(board, key, transform, checked.data, guard)
+func update_score_optimistic(board: String, key: String, transform: Callable, options: Dictionary, guard: Callable, optimistic_record: Dictionary) -> SdkDataResult:
+	var checked := _options(options)
+	if not checked.ok: return checked
+	return await update_entry_optimistic(board, key, transform, checked.data, guard, optimistic_record)
 func _write_attempt(board: String, key: String, request: Dictionary, kind: String, deadline: int, original_payload: String = "", guard: Callable = Callable(), visit_id: String = "") -> SdkDataResult:
 	if kind != "delete" and (not request.value is int or not SdkLeaderboardRecord.valid_score(request.value)): return Result.failure("INVALID_ARGUMENT", "Score must be a safe integer")
 	return await super._write_attempt(board, key, request, kind, deadline, original_payload, guard, visit_id)

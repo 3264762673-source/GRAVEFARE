@@ -14,10 +14,12 @@ const _MAX_SUPPORT_WITNESSES := 4
 const _FEATURE_PLANE_STEPS := 16
 const CONTACT_RECOVERY_STEPS := 3
 const TRACE_CLEARANCE_REFINEMENTS := 16
+const _MAX_CAPSULE_HULL_VERTICES := 128
 const _MAX_CONVEX_CONTACT_VERTICES := 32
 const _MAX_CONVEX_SEPARATION_VERTICES := 8
 # Supplementary geometry work is shared by every candidate/refinement in a trace.
-# Separation spends at most 1024 units, retaining 3072 for contact recovery.
+# Box separation spends at most 1024 units, retaining 3072 for contact recovery.
+# Capsule queries charge one unit per hull vertex, including repeated attempts.
 const _MAX_CONVEX_WORK := 4096
 const _CONVEX_CONTACT_RESERVE := 3072
 
@@ -156,6 +158,7 @@ func _move_3d(position: Vector3, velocity: Vector3, delta: float, hold_on_overla
 	if _space_3d == null or _shape_3d == null or not _body.is_valid() or not position.is_finite() or not velocity.is_finite() or not is_finite(delta) or delta <= 0.0:
 		_error("SYNC_PHYSICS_QUERY_FAILED")
 		return null
+	_convex_work_left = _MAX_CONVEX_WORK
 	var result := MotionResult3D.new()
 	result.position = position
 	result.velocity = velocity
@@ -556,6 +559,14 @@ func _motion_box_support_normal(endpoint: Vector3, accepted: Vector3, query: Phy
 		if not rid.is_valid() or rid in _excluded or shape_index < 0: continue
 		var shape := PhysicsServer3D.body_get_shape(rid, shape_index)
 		if not shape.is_valid(): continue
+		if PhysicsServer3D.shape_get_type(shape) == PhysicsServer3D.SHAPE_CONVEX_POLYGON:
+			var hull: Transform3D = PhysicsServer3D.body_get_state(rid, PhysicsServer3D.BODY_STATE_TRANSFORM) \
+				* PhysicsServer3D.body_get_shape_transform(rid, shape_index)
+			var side := _capsule_hull_side(shape, hull, _shape_3d, capsule_pose, MARGIN * 8.0)
+			if side != null and side.touches_axis and side.gap >= side.guard and side.gap <= MARGIN * 8.0 \
+					and side.gap + (endpoint - accepted).dot(side.normal) < -FRACTION_TOLERANCE:
+				return side.normal
+			continue
 		if PhysicsServer3D.shape_get_type(shape) != PhysicsServer3D.SHAPE_BOX: continue
 		var half: Variant = PhysicsServer3D.shape_get_data(shape)
 		if not half is Vector3 or not half.is_finite() or half.x <= 0.0 or half.y <= 0.0 or half.z <= 0.0: continue
@@ -590,6 +601,160 @@ func _motion_box_support_normal(endpoint: Vector3, accepted: Vector3, query: Phy
 		if local_normal != Vector3.ZERO:
 			return (box_pose.basis * local_normal).normalized()
 	return Vector3.ZERO
+
+
+# Internal support plane of a projected convex edge. A finite contact also
+# requires the edge to intersect the height interval of the capsule axis.
+class _HullSide:
+	var normal: Vector3
+	var point: Vector3
+	var touches_axis := false
+	var gap: float
+	var guard: float
+
+
+# Recover a finite point when the XZ outline dropped a peak or valley.
+# Native hull construction can move those vertices slightly behind the
+# supporting edge. Keep the original 3D positions when slicing its profile.
+func _capsule_face_point(heights: Dictionary[Vector2, Vector2], a: Vector2, b: Vector2,
+		closest: Vector2, span: Vector2, axis: Vector2, allowance: float) -> Vector3:
+	var direction := (b - a).normalized()
+	var length := a.distance_to(b)
+	var at := (closest - a).dot(direction)
+	if allowance <= 0.0 or at <= 0.0 or at >= length: return Vector3.INF
+	var profile: Dictionary[Vector2, Vector2] = {}
+	for p: Vector2 in heights:
+		var offset := p - a
+		var along := offset.dot(direction)
+		if p == a: along = 0.0
+		elif p == b: along = length
+		elif along <= 0.0 or along >= length or absf(offset.cross(direction)) > allowance:
+			continue
+		var interval := heights[p]
+		profile[Vector2(along, interval.x)] = p
+		profile[Vector2(along, interval.y)] = p
+	var outline := Geometry2D.convex_hull(PackedVector2Array(profile.keys()))
+	# Each crossing is a convex combination of real vertices. Join it to
+	# the original edge at the same station to intersect the capsule axis.
+	var base := span.y if span.y < axis.x else span.x
+	for i: int in outline.size() - 1:
+		var start := outline[i]
+		var end := outline[i + 1]
+		if start.x == end.x or at < minf(start.x, end.x) or at > maxf(start.x, end.x): continue
+		var t := (at - start.x) / (end.x - start.x)
+		var y := lerpf(start.y, end.y, t)
+		var low := maxf(minf(y, base), axis.x)
+		var high := minf(maxf(y, base), axis.y)
+		if low > high or y == base: continue
+		var height := (low + high) * 0.5
+		var xz := closest.lerp(profile[start].lerp(profile[end], t), (height - base) / (y - base))
+		if xz.distance_to(closest) <= allowance: return Vector3(xz.x, height, xz.y)
+	return Vector3.INF
+
+
+func _capsule_hull_side(source: RID, hull: Transform3D, shape: CapsuleShape3D,
+		pose: Transform3D, contact_limit: float = MARGIN) -> _HullSide:
+	if not _active or _convex_work_left <= 0 or not _upright_trace_basis(pose.basis) or not pose.is_finite() \
+			or not hull.is_finite() or is_zero_approx(hull.basis.determinant()): return null
+	var vertices: Variant = PhysicsServer3D.shape_get_data(source)
+	if not vertices is PackedVector3Array or vertices.size() < 4 or vertices.size() > _MAX_CAPSULE_HULL_VERTICES: return null
+	if not _spend_convex_work(vertices.size()): return null
+	# The silhouette gives a candidate side in O(n log n). Keep the vertical
+	# intervals of the original points so projection alone cannot invent a hit.
+	var heights: Dictionary[Vector2, Vector2] = {}
+	var projected := PackedVector2Array()
+	var scale := maxf(1.0, pose.origin.length() + hull.origin.length() + shape.radius)
+	for vertex: Vector3 in vertices:
+		var p := hull.basis * vertex
+		if not p.is_finite(): return null
+		scale = maxf(scale, (hull.basis.x * vertex.x).length()
+			+ (hull.basis.y * vertex.y).length() + (hull.basis.z * vertex.z).length())
+		var key := Vector2(p.x, p.z)
+		if heights.has(key):
+			var interval := heights[key]
+			heights[key] = Vector2(minf(interval.x, p.y), maxf(interval.y, p.y))
+		else:
+			projected.append(key)
+			heights[key] = Vector2(p.y, p.y)
+	if projected.size() < 3: return null
+	var polygon := Geometry2D.convex_hull(projected)
+	if polygon.size() < 4: return null
+	var center := pose.origin - hull.origin
+	var axis := Vector2(center.x, center.z)
+	var best := INF
+	var closest := Vector2.ZERO
+	var edge_index := 0
+	var span := Vector2.ZERO
+	for i: int in polygon.size() - 1:
+		var a := polygon[i]
+		var b := polygon[i + 1]
+		var edge := b - a
+		if edge.length_squared() <= 1.0e-12: continue
+		var t := clampf((axis - a).dot(edge) / edge.length_squared(), 0.0, 1.0)
+		var point := a.lerp(b, t)
+		var d := axis.distance_squared_to(point)
+		if d >= best: continue
+		best = d
+		closest = point
+		edge_index = i
+		span = heights[a].lerp(heights[b], t)
+	if not is_finite(best) or best <= 1.0e-12: return null
+	var side := _HullSide.new()
+	var n := (axis - closest).normalized()
+	if not n.is_normalized(): return null
+	side.normal = Vector3(n.x, 0, n.y)
+	side.guard = FRACTION_TOLERANCE + scale * 0.0000005
+	if not is_finite(side.guard) or side.guard > MARGIN: return null
+	# Check the actual maximum over ALL vertices, including those omitted by
+	# the 2D hull. The nearest edge must be on the outward support plane.
+	var support := -INF
+	for v: Vector2 in projected: support = maxf(support, v.dot(n))
+	if absf(support - closest.dot(n)) > side.guard: return null
+	# The upright tolerance allows tiny basis scale errors. Use the actual
+	# directional extent even for a nearly orthonormal transform.
+	var radius := shape.radius * (pose.basis.transposed() * side.normal).length()
+	side.gap = axis.dot(n) - support - radius
+	if not is_finite(side.gap): return null
+	var half := shape.height * 0.5 - shape.radius
+	var low := maxf(span.x, center.y - half)
+	var high := minf(span.y, center.y + half)
+	if low <= high:
+		side.point = hull.origin + Vector3(closest.x, (low + high) * 0.5, closest.y)
+		side.touches_axis = side.point.is_finite()
+	elif contact_limit > 0.0 and polygon.size() - 1 < projected.size():
+		# Spend only the remaining clearance. The support plane itself
+		# still controls separation and the upper bound on travel.
+		var allowance := minf(MARGIN, contact_limit - side.gap) - side.guard
+		var point := _capsule_face_point(heights, polygon[edge_index], polygon[edge_index + 1],
+			closest, span, Vector2(center.y - half, center.y + half), allowance)
+		side.point = hull.origin + point
+		side.touches_axis = side.point.is_finite()
+	return side
+
+
+func _capsule_hull_trace_contact(source: RID, hull: Transform3D, shape: CapsuleShape3D,
+		pose: Transform3D, motion: Vector3, fractions: PackedFloat32Array, initial_skin: bool) -> Dictionary:
+	var occupied := pose.translated(motion * fractions[1])
+	var side := _capsule_hull_side(source, hull, shape, occupied)
+	if side == null or not side.touches_axis or side.gap > MARGIN: return {}
+	if initial_skin and side.gap < -MARGIN: return {}
+	var safe := float(fractions[0])
+	if not initial_skin:
+		var approach := -motion.dot(side.normal)
+		if not is_finite(approach) or approach <= FRACTION_TOLERANCE: return {}
+		var start_gap := side.gap + (pose.origin - occupied.origin).dot(side.normal)
+		if not is_finite(start_gap) or start_gap <= side.guard: return {}
+		# Even a native safe fraction can lie inside. Check a finite
+		# feature at the actual crossing before accepting a deeper endpoint.
+		if side.gap < -MARGIN:
+			var crossing := pose.translated(motion * (start_gap / approach))
+			var witness := _capsule_hull_side(source, hull, shape, crossing)
+			if witness == null or not witness.touches_axis or absf(witness.gap) > witness.guard \
+					or witness.normal.dot(side.normal) < 1.0 - FRACTION_TOLERANCE: return {}
+			side.point = witness.point
+		# A certified plane can only shorten the original safe fraction.
+		safe = minf(safe, maxf(0.0, (start_gap - MARGIN - side.guard) / approach - FRACTION_TOLERANCE))
+	return {"normal": side.normal, "point": side.point, "safe_fraction": safe}
 
 
 func _capsule_box_support_gap(center: Vector3, axis: Vector3, half: Vector3, normal: Vector3) -> float:
@@ -1542,6 +1707,7 @@ func _trace_shape(from: Vector3, to: Vector3, shape: Shape3D, pose: Transform3D,
 		return null
 	var query := _prepare_shape_query(shape, pose)
 	if query == null: return null
+	_convex_work_left = _MAX_CONVEX_WORK
 	var result := PhysicsTrace3D.new()
 	result.end_position = to
 	var initial := _space_3d.intersect_shape(query, MAX_SWEEP_CONTACTS + 1)
@@ -1685,7 +1851,7 @@ func _capsule_start_contact(shape: CapsuleShape3D, pose: Transform3D, excluded: 
 func _capsule_separated_bodies(shape: CapsuleShape3D, pose: Transform3D,
 		motion: Vector3, excluded: Array[RID]) -> Array[RID]:
 	var separated: Array[RID] = []
-	# Deliberately narrow certificate: an upright capsule and finite boxes
+	# Deliberately narrow certificate: an upright capsule and finite boxes or convex hulls
 	# separated on a supporting axis for the WHOLE translation. Other geometry stays on
 	# the existing fail-closed path. Exact axis checks avoid tilted support loss.
 	if not _upright_trace_basis(pose.basis): return separated
@@ -1722,6 +1888,18 @@ func _capsule_separated_bodies(shape: CapsuleShape3D, pose: Transform3D,
 		for index: int in count:
 			var source := PhysicsServer3D.body_get_shape(rid, index)
 			var local := PhysicsServer3D.body_get_shape_transform(rid, index)
+			if PhysicsServer3D.shape_get_type(source) == PhysicsServer3D.SHAPE_CONVEX_POLYGON:
+				if body != Transform3D.IDENTITY and local.origin != Vector3.ZERO:
+					clear = false
+					break
+				var side := _capsule_hull_side(source, body * local, shape, pose, 0.0)
+				# A single support plane must clear both ends and every
+				# interpolated pose, including rounding along a diagonal.
+				if side == null or not (side.gap + minf(0.0, motion.dot(side.normal)) \
+						> side.guard + motion.length() * 0.0000005):
+					clear = false
+					break
+				continue
 			if PhysicsServer3D.shape_get_type(source) != PhysicsServer3D.SHAPE_BOX \
 					or not local.is_finite() or is_zero_approx(local.basis.determinant()):
 				clear = false
@@ -2280,11 +2458,15 @@ func _capsule_box_trace_contact(candidate: Dictionary, capsule: CapsuleShape3D,
 		pose: Transform3D, motion: Vector3, fractions: PackedFloat32Array, initial_skin: bool = false) -> Dictionary:
 	# Called only after an isolated cast reproduces the original fractions and
 	# occupancy, or native occupancy confirms the fixed initial contact skin.
-	# Recover a finite box-surface witness, never a guessed normal.
+	# Recover a finite surface witness, never a guessed normal.
 	if not _upright_trace_basis(pose.basis): return {}
 	var rid: RID = candidate.rid
 	var index: int = candidate.shape
 	var source := PhysicsServer3D.body_get_shape(rid, index)
+	if PhysicsServer3D.shape_get_type(source) == PhysicsServer3D.SHAPE_CONVEX_POLYGON:
+		var hull: Transform3D = PhysicsServer3D.body_get_state(rid, PhysicsServer3D.BODY_STATE_TRANSFORM) \
+			* PhysicsServer3D.body_get_shape_transform(rid, index)
+		return _capsule_hull_trace_contact(source, hull, capsule, pose, motion, fractions, initial_skin)
 	if PhysicsServer3D.shape_get_type(source) != PhysicsServer3D.SHAPE_BOX: return {}
 	var box: Transform3D = PhysicsServer3D.body_get_state(rid, PhysicsServer3D.BODY_STATE_TRANSFORM) \
 		* PhysicsServer3D.body_get_shape_transform(rid, index)

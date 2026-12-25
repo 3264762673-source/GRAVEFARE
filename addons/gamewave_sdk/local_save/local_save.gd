@@ -73,13 +73,16 @@ func flush() -> FlushResult:
 	if not _has_app_context():
 		return await _legacy_flush()
 	var result := FlushResult.new()
-	var host := Launch.host()
+	if Launch.is_unsupported_host():
+		result.error = Launch.unsupported_host_code()
+		return result
+	var host: Variant = Launch.host()
 	if not is_instance_valid(host) or not host.has_method("flush_save"):
 		result.error = "FIXED_SAVE_ADAPTER_UNAVAILABLE"
 		return result
 	var generation: Variant = Launch.context().get("generation")
 	var submitted_at := Time.get_ticks_usec()
-	var task: Object = host.call("flush_save") as Object
+	var task: Variant = host.call("flush_save")
 	var accepted_at := Time.get_ticks_usec()
 	result._submit_usec = accepted_at - submitted_at
 	if not is_instance_valid(task) or not task.has_method("is_completed") \
@@ -91,7 +94,7 @@ func flush() -> FlushResult:
 	result.error = "SAVE_RESULT_UNCONFIRMED"
 	var tree := Engine.get_main_loop() as SceneTree
 	var deadline := accepted_at + _TIMEOUT_USEC
-	while Launch.matches(host, generation) and Time.get_ticks_usec() < deadline:
+	while is_instance_valid(task) and Launch.matches(host, generation) and Time.get_ticks_usec() < deadline:
 		if task.call("is_completed"):
 			var receipt: Variant = task.call("get_result")
 			if Launch.matches(host, generation) and receipt is Dictionary \
@@ -102,7 +105,7 @@ func flush() -> FlushResult:
 		if tree == null or status().retiring:
 			break
 		await tree.process_frame
-	if not Launch.matches(host, generation) or not task.call("is_completed"):
+	if is_instance_valid(task) and (not Launch.matches(host, generation) or not task.call("is_completed")):
 		task.call("cancel")
 	result._wait_usec = Time.get_ticks_usec() - accepted_at
 	return result

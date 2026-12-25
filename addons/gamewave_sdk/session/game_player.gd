@@ -25,7 +25,13 @@
 class_name GamePlayer
 extends PlayerProfileSource
 
-const MapCheckpoints := preload("./map_checkpoints.gd")
+const _MAP_CHECKPOINTS_PATH := "res://addons/gamewave_sdk/session/map_checkpoints.gd"
+static var _map_checkpoints_script: GDScript
+## Internal lazy accessor for [code]map_checkpoints.gd[/code].
+static var MapCheckpoints: GDScript:
+	get: return _map_checkpoints()
+const _StorageJSON := preload("res://addons/gamewave_sdk/platform/contracts/storage/storage_json.gd")
+const _MAX_BOARD_METADATA_BYTES := 2048
 const WORLD_STORE_PREFIX := "world."
 
 ## Server-only account binding captured from a verified session player.
@@ -57,12 +63,14 @@ const WRITE_RATE_WARNING := 60
 const WRITE_RATE_WINDOW_MS := 60000
 
 class WriteSlot extends RefCounted:
+	var _key := ""
 	var busy := false
 	var queued := 0
 	var pending: SdkResult
 	var resolver: Callable
 	var operation_id := ""
 	var attempt_id := ""
+	var cached_record: Dictionary = {}
 
 ## Recent update calls for one account and store on this server. Kept apart from
 ## [code]WriteSlot[/code] so a reconnect or a new World Visit does not reset the count.
@@ -88,6 +96,9 @@ var _write_deadline := 0
 var _retirement_started := false
 # Ordinary departure does not collect a transfer's immutable receipt journal.
 var _departure_save_started := false
+# Admission closes before the execution deadline for already accepted updates.
+var _departure_sealed := false
+var _departure_write_error: SdkError
 var _late_save_warned := false
 var _entry_context: WorldEntryContext
 ## Detached copy of the World entry context this player joined with, or null.
@@ -99,7 +110,7 @@ var entry_context: WorldEntryContext:
 ## local rejoin. Resolve again after an await or another connection's lookup.
 var connection_id: int:
 	get:
-		var host: SessionServer = _host.get_ref() if _host != null else null
+		var host: Node = _host.get_ref() if _host != null else null
 		return _connection_id if host != null and host._player_data_current(self) else 0
 
 class ObservedWrite extends RefCounted:
@@ -111,6 +122,7 @@ class ObservedWrite extends RefCounted:
 
 var _observed_writes: Dictionary[String, ObservedWrite] = {}
 var _write_observers: Dictionary[String, Node] = {}
+var _owned_slots: Dictionary[String, WeakRef] = {}
 ## Stable exposed ID assigned by MPS for this game and player. Legacy mode uses
 ## the account ID; opaque mode uses a game-scoped alias. Never infer another game
 ## or account identity from it.
@@ -122,7 +134,7 @@ var display_name: String:
 	get: return _name
 
 func _check(writing := false) -> SdkResult:
-	var host: SessionServer = _host.get_ref() if _host != null else null
+	var host: Node = _host.get_ref() if _host != null else null
 	if host == null or not host._player_data_current(self):
 		return SdkResult.new(409, SdkError.new("PLAYER_DATA_RETIRED", "Player data belongs to a retired session"))
 	if _account.is_empty(): return SdkResult.new(403, SdkError.new("PLAYER_DATA_UNAVAILABLE", "The roster has no verified account binding"))
@@ -230,12 +242,15 @@ func get_board(name: String) -> Board:
 	return Board.new(self, name)
 
 func _service(kind: String) -> Node:
-	var host: SessionServer = _host.get_ref() if _host != null else null
+	var host: Node = _host.get_ref() if _host != null else null
 	return host.storage() if kind == "store" and host != null else host.leaderboards() if host != null else null
 
 func _slot(kind: String, name: String) -> WriteSlot:
-	var host: SessionServer = _host.get_ref()
-	return host._player_write_slot(JSON.stringify([_identity, _generation, _incarnation, kind, name, _account]))
+	var host: Node = _host.get_ref()
+	var slot_key := JSON.stringify([_identity, _generation, _incarnation, kind, name, _account])
+	var slot: WriteSlot = host._player_write_slot(slot_key)
+	_owned_slots[slot_key] = weakref(slot)
+	return slot
 
 func _write_permitted() -> bool:
 	return _check(true).ok
@@ -263,8 +278,35 @@ func _write_started(name: String, key: String, operation_id: String, attempt_id:
 	item.attempt_id = attempt_id
 	_observed_writes[identity] = item
 
+# Keep only the first failure and its diagnostic code, never the receipt payload.
+# A rejected operation remains failed even if its backend code is empty.
+func _record_departure_failure(code: String) -> void:
+	if (_departure_sealed or _departure_save_started) and _departure_write_error == null:
+		_departure_write_error = SdkError.new(code if not code.is_empty() else "PLAYER_SAVE_UNCONFIRMED")
+
+func _settle_expired_slot(kind: String, name: String, operation_id: String, attempt_id: String) -> void:
+	var host: Node = _host.get_ref() if _host != null else null
+	if host == null: return
+	var slot_key := JSON.stringify([_identity, _generation, _incarnation, kind, name, _account])
+	var slot: WriteSlot = host._player_slots.get(slot_key)
+	if slot == null or slot.busy or slot.pending == null: return
+	if slot.operation_id != operation_id or slot.attempt_id != attempt_id: return
+	_record_departure_failure("OPERATION_EXPIRED")
+	slot.pending = null
+	slot.resolver = Callable()
+	slot.operation_id = ""
+	slot.attempt_id = ""
+	slot.cached_record.clear()
+	_prune_slot(slot)
+
 func _write_observed(name: String, key: String, operation_id: String, attempt_id: String, result: SdkDataResult, kind: String) -> void:
 	if not _owns_key(kind, name, key): return
+	var expired: bool = not result.ok and result.error.code == "OPERATION_EXPIRED" \
+		and result.error.details.get("operation_id") == operation_id \
+		and result.error.details.get("attempt_id") == attempt_id \
+		and result.error.details.get("write_outcome") == "expired_unknown"
+	if expired:
+		_settle_expired_slot(kind, name, operation_id, attempt_id)
 	var identity := JSON.stringify([kind, name, operation_id])
 	var item: ObservedWrite = _observed_writes.get(identity)
 	if item == null or item.attempt_id != attempt_id: return
@@ -272,10 +314,21 @@ func _write_observed(name: String, key: String, operation_id: String, attempt_id
 	if receipt is Dictionary and receipt.get("operation_id") == operation_id and receipt.get("attempt_id") == attempt_id:
 		if result.ok and receipt.get("status") == "committed": item.outcome = "confirmed"
 		elif not result.ok and receipt.get("status") in ["rejected", "conflict"]: item.outcome = "failed"
-	elif not result.ok and result.error.code == "PLAYER_DATA_RETIRED":
-		# The guarded request was refused before its first dispatch. A replay of
-		# an already unknown operation returns OUTCOME_UNKNOWN instead.
+	elif not result.ok and (result.error.code == "PLAYER_DATA_RETIRED" or result.error.details.get("write_outcome") == "not_committed"):
+		# The service proved this attempt did not commit (e.g. pre-dispatch refusal,
+		# rate limit, or unavailable without any prior uncertain dispatch).
 		item.outcome = "failed"
+	elif expired:
+		# The confirmation window ended without a receipt: preserve departure
+		# failure and transfer unknown evidence, while freeing live capacity.
+		_record_departure_failure(result.error.code)
+		if not _retirement_started: _observed_writes.erase(identity)
+		return
+	# A raw account-key rejection can arrive while another slot is settling.
+	# A CAS conflict is intermediate and may still commit on its next attempt.
+	if not result.ok and item.outcome == "failed":
+		var retryable: bool = receipt is Dictionary and receipt.get("status") == "conflict" and result.error.code == "CONFLICT"
+		if not retryable: _record_departure_failure(result.error.code)
 	if item.outcome != "unknown" and not _retirement_started: _observed_writes.erase(identity)
 
 func _retirement_writes() -> Array[WorldTransferWrite]:
@@ -288,10 +341,24 @@ func _retirement_writes() -> Array[WorldTransferWrite]:
 		result.append(write)
 	return result
 
+func _prune_slot(slot: WriteSlot) -> void:
+	if not _retired or slot == null or slot._key.is_empty(): return
+	var host: Node = _host.get_ref() if _host != null else null
+	if host != null: host._prune_player_write_slot(slot._key)
+
 func _retire_data() -> void:
 	_invalidate_profile()
 	_retired = true
 	_write_deadline = Time.get_ticks_msec()
+	var host: Node = _host.get_ref() if _host != null else null
+	for slot_key: String in _owned_slots:
+		var ref: WeakRef = _owned_slots[slot_key]
+		var slot: WriteSlot = ref.get_ref() if ref != null else null
+		if slot != null:
+			slot.cached_record.clear()
+		if host != null:
+			host._prune_player_write_slot(slot_key)
+	_owned_slots.clear()
 	_set_online(false)
 
 func _disconnect_write_observers() -> void:
@@ -302,20 +369,77 @@ func _disconnect_write_observers() -> void:
 			if service.is_connected(pair[0], pair[1]): service.disconnect(pair[0], pair[1])
 	_write_observers.clear()
 
+static func _revision_at_least(candidate: String, existing: String) -> bool:
+	if existing.is_empty(): return true
+	if not candidate.is_valid_int() or not existing.is_valid_int(): return false
+	return int(candidate) >= int(existing)
+
+static func _store_cached_record(slot: WriteSlot, wire: Dictionary) -> void:
+	if wire.is_empty() or not wire.get("revision") is String:
+		return
+	var existing_rev := str(slot.cached_record.get("revision", ""))
+	if slot.cached_record.is_empty() or _revision_at_least(str(wire.revision), existing_rev):
+		slot.cached_record = wire.duplicate(true)
+
+func _cache_slot_record(slot: WriteSlot, wire: Dictionary) -> void:
+	if _retired or not _check().ok:
+		slot.cached_record.clear()
+		return
+	_store_cached_record(slot, wire)
+
+static func _wire_record(result: SdkResult) -> Dictionary:
+	if result is SdkStorageResult:
+		var storage_result := result as SdkStorageResult
+		if storage_result.record != null:
+			return storage_result.record.to_wire()
+	elif result is SdkLeaderboardResult:
+		var board_result := result as SdkLeaderboardResult
+		if board_result.record != null:
+			var raw: Dictionary = board_result.record.to_wire()
+			if str(raw.get("key", "")).is_empty(): raw.erase("key")
+			return raw
+	return {}
+
+static func _result_cancelled(result: SdkResult) -> bool:
+	if result is SdkStorageResult: return (result as SdkStorageResult).cancelled
+	if result is SdkLeaderboardResult: return (result as SdkLeaderboardResult).cancelled
+	return false
+
 func _confirm(slot: WriteSlot) -> SdkResult:
 	if slot.pending == null: return SdkResult.new()
-	if slot.operation_id.is_empty() or slot.attempt_id.is_empty(): return slot.pending.copy()
-	var result: Variant = await slot.resolver.call(slot.operation_id, slot.attempt_id)
-	if not result is SdkStorageResult and not result is SdkLeaderboardResult: return slot.pending.copy()
-	var terminal: bool = result.ok and result.record != null and result.operation_id == slot.operation_id and result.attempt_id == slot.attempt_id
+	if slot.operation_id.is_empty() or slot.attempt_id.is_empty() or not slot.resolver.is_valid(): return slot.pending.copy()
+	var op := slot.operation_id
+	var attempt := slot.attempt_id
+	var pending_snapshot := slot.pending.copy()
+	var result: Variant = await slot.resolver.call(op, attempt)
+	if not result is SdkStorageResult and not result is SdkLeaderboardResult: return pending_snapshot
+	var terminal: bool = result.ok and result.record != null and result.operation_id == op and result.attempt_id == attempt
+	var expired := false
 	if not result.ok:
 		var receipt: Variant = result.error.details.get("receipt")
-		terminal = receipt is Dictionary and receipt.get("status") in ["conflict", "rejected"] and receipt.get("operation_id") == slot.operation_id and receipt.get("attempt_id") == slot.attempt_id and receipt.get("error_code") == result.error.code
-	if terminal: slot.pending = null
-	return result.copy() if terminal else slot.pending.copy()
+		terminal = receipt is Dictionary and receipt.get("status") in ["conflict", "rejected"] and receipt.get("operation_id") == op and receipt.get("attempt_id") == attempt and receipt.get("error_code") == result.error.code
+		if not terminal and result.error.code == "OPERATION_EXPIRED" \
+				and result.error.details.get("operation_id") == op \
+				and result.error.details.get("attempt_id") == attempt \
+				and result.error.details.get("write_outcome") == "expired_unknown":
+			terminal = true
+			expired = true
+	if terminal:
+		if not result.ok:
+			_record_departure_failure(result.error.code)
+		slot.pending = null
+		slot.resolver = Callable()
+		slot.operation_id = ""
+		slot.attempt_id = ""
+		var wire := _wire_record(result) if result.ok else {}
+		if not wire.is_empty():
+			_cache_slot_record(slot, wire)
+		else:
+			slot.cached_record.clear()
+	return result.copy() if terminal else pending_snapshot
 
 func _write_rate(kind: String, name: String) -> WriteRate:
-	var host: SessionServer = _host.get_ref() if _host != null else null
+	var host: Node = _host.get_ref() if _host != null else null
 	return host._player_write_rate(JSON.stringify([_account, kind, name])) if host != null else null
 
 ## Warn once per minute when one account's store or board on this server receives
@@ -339,6 +463,8 @@ func _note_write_rate(kind: String, name: String) -> void:
 func _write(kind: String, name: String, action: Callable, resolver: Callable) -> SdkResult:
 	var checked := _check(true)
 	if not checked.ok: return checked
+	if _departure_sealed:
+		return SdkResult.new(409, SdkError.new("PLAYER_DATA_CLOSED", "Departure no longer accepts player updates"))
 	_note_departed_write()
 	_note_write_rate(kind, name)
 	var slot := _slot(kind, name)
@@ -349,22 +475,48 @@ func _write(kind: String, name: String, action: Callable, resolver: Callable) ->
 		checked = _check(true)
 		if not checked.ok:
 			slot.queued -= 1
+			_prune_slot(slot)
 			return checked
-		var host: SessionServer = _host.get_ref()
-		await host.get_tree().process_frame
+		var host: Node = _host.get_ref()
+		var tree := host.get_tree() if host != null else null
+		if tree == null:
+			slot.queued -= 1
+			_prune_slot(slot)
+			return SdkResult.new(409, SdkError.new("PLAYER_DATA_RETIRED", "Player data belongs to a retired session"))
+		await tree.process_frame
 	slot.queued -= 1
 	checked = _check(true)
-	if not checked.ok: return checked
+	if not checked.ok:
+		_prune_slot(slot)
+		return checked
 	slot.busy = true
+	var had_pending := slot.pending != null
 	var result := await _confirm(slot)
 	checked = _check(true)
-	if slot.pending == null and checked.ok:
+	var expired_pending := had_pending and not result.ok and result.error.code == "OPERATION_EXPIRED"
+	if slot.pending == null and checked.ok and not expired_pending:
 		var submitted: Variant = await action.call()
 		result = submitted if (kind == "store" and submitted is SdkStorageResult) or (kind == "board" and submitted is SdkLeaderboardResult) else SdkResult.new(0, SdkError.new("OUTCOME_UNKNOWN", "A player write requires a typed receipt"))
 	elif not checked.ok:
 		result = checked
+	elif not expired_pending:
+		# A previous unresolved update prevented this queued action from running.
+		# A later receipt for the previous action cannot confirm both.
+		_record_departure_failure("PLAYER_SAVE_UNCONFIRMED")
+	if not result.ok and result.error.code != "OUTCOME_UNKNOWN":
+		_record_departure_failure(result.error.code)
 	# Commit the slot before exposing callbacks, even when its owner retired.
-	if not result.ok and result.error.code == "OUTCOME_UNKNOWN":
+	# Both committed writes and verified cancelled reads return an authoritative
+	# record; refresh monotonically only while this Visit is still active.
+	if result.ok:
+		var wire := _wire_record(result)
+		if not wire.is_empty():
+			_cache_slot_record(slot, wire)
+		else:
+			slot.cached_record.clear()
+	else:
+		slot.cached_record.clear()
+	if slot.pending == null and not result.ok and result.error.code == "OUTCOME_UNKNOWN":
 		slot.pending = result.copy()
 		slot.resolver = resolver
 		var operation: Variant = result.error.details.get("operation_id")
@@ -372,14 +524,23 @@ func _write(kind: String, name: String, action: Callable, resolver: Callable) ->
 		slot.operation_id = operation if operation is String else ""
 		slot.attempt_id = attempt if attempt is String else ""
 	slot.busy = false
+	_prune_slot(slot)
 	checked = _check()
 	return result.copy() if checked.ok else checked
+
+static func _is_managed_server_runtime(runtime: Node) -> bool:
+	return is_instance_valid(runtime) and runtime.has_method("is_managed") and bool(runtime.call("is_managed"))
+
+static func _map_checkpoints() -> GDScript:
+	if _map_checkpoints_script == null:
+		_map_checkpoints_script = load(_MAP_CHECKPOINTS_PATH) as GDScript
+	return _map_checkpoints_script
 
 func _note_departed_write() -> void:
 	if _late_save_warned or _incarnation.is_empty(): return
 	var runtime: Node = _runtime.get_ref() if _runtime != null else null
-	if not runtime is PlatformServerRuntime or not runtime.is_managed(): return
-	if runtime.world_visit_state(_incarnation) not in ["CLOSED", "EXPIRED", ""]: return
+	if not _is_managed_server_runtime(runtime) or not runtime.has_method("world_visit_state"): return
+	if runtime.call("world_visit_state", _incarnation) not in ["CLOSED", "EXPIRED", ""]: return
 	_late_save_warned = true
 	push_warning("[session] Player save started after departure completed. Await final personal saves in SessionServer.start(save_player); a departure signal or timer is not a save barrier. The server still decides write authority.")
 
@@ -403,6 +564,8 @@ class Store extends RefCounted:
 		return _data._world_store_key() if _world else "user_" + _data._account
 	func _check(writing := false) -> SdkResult:
 		var checked := _data._check(writing)
+		if checked.ok and not _world and _name.begins_with(WORLD_STORE_PREFIX):
+			return SdkResult.new(400, SdkError.new("INVALID_ARGUMENT", "Store names starting with 'world.' are reserved; use get_world_store()"))
 		if checked.ok and _world and _data._world_store_key().is_empty():
 			return SdkResult.new(409, SdkError.new("WORLD_STATE_UNAVAILABLE", "A public managed World is required"))
 		return checked
@@ -421,7 +584,10 @@ class Store extends RefCounted:
 		var reply: Variant = await _data._service("store").read_entry(_name, _key(), _data._incarnation) if _world else await raw.get_entry(_key())
 		checked = _data._check()
 		if not checked.ok: return _error(checked)
-		return SdkStorageResult.from_data(reply) if reply is SdkDataResult else SdkStorageResult.failure_result("PLAYER_DATA_RESULT_INVALID", "Player read requires a Storage result", 502)
+		var typed := SdkStorageResult.from_data(reply) if reply is SdkDataResult else SdkStorageResult.failure_result("PLAYER_DATA_RESULT_INVALID", "Player read requires a Storage result", 502)
+		if typed.ok:
+			_data._cache_slot_record(_data._slot("store", _name), GamePlayer._wire_record(typed))
+		return typed
 	## Replace the record with the value [param transform] returns for the current
 	## [SdkStorageRecord]; returning [code]null[/code] cancels. The transform runs once and
 	## again after each confirmed conflict, at most three times in total, so it must be
@@ -437,7 +603,12 @@ class Store extends RefCounted:
 			var typed := SdkStorageRecord.from_wire(record)
 			return transform.call(typed) if typed != null else null
 		var service := _data._service("store")
-		var action := func() -> Variant: return SdkStorageResult.from_data(await service.update_entry(_name, _key(), convert, {"world_visit_id": _data._incarnation} if _world else {}, _data._write_permitted), true)
+		var action := func() -> Variant:
+			var opts: Dictionary = {"world_visit_id": _data._incarnation} if _world else {}
+			var slot := _data._slot("store", _name)
+			if not slot.cached_record.is_empty() and service.has_method("update_entry_optimistic"):
+				return SdkStorageResult.from_data(await service.update_entry_optimistic(_name, _key(), convert, opts, _data._write_permitted, slot.cached_record.duplicate(true)), true)
+			return SdkStorageResult.from_data(await service.update_entry(_name, _key(), convert, opts, _data._write_permitted), true)
 		var resolve := func(operation: String, attempt: String) -> Variant: return SdkStorageResult.from_data(await service.resolve_write(_name, _key(), operation, attempt, _data._write_permitted), true)
 		var result := await _data._write("store", _name, action, resolve)
 		return result.copy() if result is SdkStorageResult else _error(result)
@@ -456,6 +627,7 @@ class Store extends RefCounted:
 		slot.busy = true
 		var result := await _data._confirm(slot)
 		slot.busy = false
+		_data._prune_slot(slot)
 		checked = _data._check()
 		return result.copy() if checked.ok and result is SdkStorageResult else _error(checked if not checked.ok else result)
 
@@ -496,6 +668,8 @@ class Board extends RefCounted:
 		var result: Variant = await raw.get_entry("user_" + _data._account)
 		checked = _data._check()
 		if not checked.ok: return _error(checked)
+		if result is SdkLeaderboardResult and result.ok:
+			_data._cache_slot_record(_data._slot("board", _name), GamePlayer._wire_record(result))
 		return result.copy() if result is SdkLeaderboardResult else SdkLeaderboardResult.new(502, SdkError.new("PLAYER_DATA_RESULT_INVALID", "Player read requires a leaderboard result"))
 	## Write the integer score [param transform] returns for the current
 	## [SdkLeaderboardRecord]; returning [code]null[/code] cancels. The transform runs once
@@ -505,6 +679,12 @@ class Board extends RefCounted:
 		if not transform.is_valid(): return SdkLeaderboardResult.new(400, SdkError.new("INVALID_TRANSFORM", "Transform must be callable"))
 		for opt_key: Variant in options:
 			if opt_key != "metadata": return SdkLeaderboardResult.new(400, SdkError.new("INVALID_ARGUMENT", "Only metadata is supported"))
+		var has_metadata := options.has("metadata")
+		var metadata: Variant = null
+		if has_metadata and options.metadata != null:
+			var encoded := _StorageJSON.encode(options.metadata, _MAX_BOARD_METADATA_BYTES)
+			if not encoded.ok: return SdkLeaderboardResult.from_data(encoded)
+			metadata = SdkLeaderboardRecord._clone_metadata(options.metadata)
 		var checked := _data._check(true)
 		if not checked.ok: return _error(checked)
 		var raw := _raw()
@@ -513,8 +693,12 @@ class Board extends RefCounted:
 			return transform.call(SdkLeaderboardRecord.from_wire(record)) if _data._check(true).ok else null
 		var service := _data._service("board")
 		var write_options := {"display_name": _data._name}
-		if options.has("metadata"): write_options["metadata"] = options.metadata
-		var action := func() -> Variant: return SdkLeaderboardResult.from_data(await service.update_score(_name, "user_" + _data._account, convert, write_options, _data._write_permitted))
+		if has_metadata: write_options["metadata"] = metadata
+		var action := func() -> Variant:
+			var slot := _data._slot("board", _name)
+			if not slot.cached_record.is_empty() and service.has_method("update_score_optimistic"):
+				return SdkLeaderboardResult.from_data(await service.update_score_optimistic(_name, "user_" + _data._account, convert, write_options, _data._write_permitted, slot.cached_record.duplicate(true)))
+			return SdkLeaderboardResult.from_data(await service.update_score(_name, "user_" + _data._account, convert, write_options, _data._write_permitted))
 		var resolve := func(operation: String, attempt: String) -> Variant: return SdkLeaderboardResult.from_data(await service.resolve_write(_name, "user_" + _data._account, operation, attempt, _data._write_permitted))
 		var result := await _data._write("board", _name, action, resolve)
 		return result.copy() if result is SdkLeaderboardResult else _error(result)
@@ -532,6 +716,7 @@ class Board extends RefCounted:
 		slot.busy = true
 		var result := await _data._confirm(slot)
 		slot.busy = false
+		_data._prune_slot(slot)
 		checked = _data._check()
 		return result.copy() if checked.ok and result is SdkLeaderboardResult else _error(checked if not checked.ok else result)
 	## One page of the board's ranking, highest score first unless [param ascending].
@@ -551,6 +736,10 @@ class Board extends RefCounted:
 ## The backend validates this derived scope against the current assignment/Visit.
 func _world_store_key() -> String:
 	var runtime: Node = _runtime.get_ref() if _runtime != null else null
-	if not runtime is PlatformServerRuntime or not runtime.is_managed() or not str(runtime.game_session_id()).begins_with("world:") or _incarnation.is_empty(): return ""
+	if not _is_managed_server_runtime(runtime) or not runtime.has_method("game_session_id"): return ""
+	var session_id := str(runtime.call("game_session_id"))
+	if not session_id.begins_with("world:") or _incarnation.is_empty(): return ""
 	if _entry_context != null and _entry_context.kind == "room_run": return ""
-	return MapCheckpoints.player_key(MapCheckpoints.world_scope(_entry_context, str(runtime.game_session_id())), _account)
+	var checkpoints := _map_checkpoints()
+	if checkpoints == null: return ""
+	return str(checkpoints.call("player_key", checkpoints.call("world_scope", _entry_context, session_id), _account))

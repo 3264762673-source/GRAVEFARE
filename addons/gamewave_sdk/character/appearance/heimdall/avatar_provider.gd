@@ -5,10 +5,12 @@ extends CharacterSceneProvider
 
 ## Stock model ID for the default appearance.
 const MODEL_ID := "gw.avatar.default.v1"
-const _BUNDLED_MODEL_PATH := "res://addons/gamewave_sdk/character/appearance/heimdall/default_avatar.res"
-const _DEFAULT_ASSET_ROOT := "https://static-s3.neon-arcade.ai/heimdall/sdk/default-avatar/"
-const _DEFAULT_ASSET_SHA256 := "a7ff757e04f567cbf9e82e03f2d9176fc26576ee9d29c811ce6bfec8ea75060e"
-const _DEFAULT_BROTLI_SHA256 := "50f8a851467db283bd396699e2b1af0ceca5be72b4e3febde587e516b3e5c86d"
+const _DEFAULT_ASSET_URL := "https://static-s3.neon-arcade.ai/heimdall/test/official-avatars/2.mia11-test-20261209/0a9041813d0f85f7bbc9/01-base.glb"
+const _DEFAULT_ASSET_SHA256 := "0a9041813d0f85f7bbc9cc2cbbb607e75148ef08387874097acb21be5894d8c2"
+const _DEFAULT_BROTLI_URL := "https://static-s3.neon-arcade.ai/heimdall/test/official-avatars/2.brotli-test-20261214/12c5a580749a5a3818a1/01-base.glb.br"
+const _DEFAULT_BROTLI_SHA256 := "12c5a580749a5a3818a1f294a8f584300b064675c6642d48cea74708247f367e"
+const _DEFAULT_BROTLI_SIZE_BYTES := 4744673
+const _DEFAULT_DECODED_BYTES := 7132656
 const Parts := preload("res://addons/gamewave_sdk/platform/contracts/profile/avatar_parts.gd")
 const Locomotion := preload("res://addons/gamewave_sdk/character/appearance/heimdall/locomotion.gd")
 ## Authored walk speed in world units per second at normal playback.
@@ -49,10 +51,13 @@ class MotionFit extends RefCounted:
 
 	func bake() -> AnimationLibrary:
 		var result := gait.bake() if gait != null else null
+		var locomotion_valid := gait != null and result != null
 		if shared != null:
 			if result == null:
 				result = AnimationLibrary.new()
 			shared.fit_into(result)
+		if result != null:
+			result.set_meta(&"heimdall_locomotion_valid", locomotion_valid)
 		return result
 
 # Internal worker result shared only by identical imported geometry.
@@ -61,29 +66,27 @@ class FitJob extends RefCounted:
 	var done := false
 	var library: AnimationLibrary
 
-static var _bundled_project_gait: AnimationLibrary
 static var _fitted_motions: Dictionary[String, AnimationLibrary] = {}
 var _sdk_clips: Dictionary[String, String] = {}
 var _fitted_key := ""
+var _cache_fitted_motion := true
 var _rig_setup: RigSetup
 
 static func _download_description() -> CharacterDescription:
 	return CharacterDescription.from_wire({
 		"kind": "glb", "model_id": MODEL_ID,
 		"asset": {
-			"url": _DEFAULT_ASSET_ROOT + _DEFAULT_ASSET_SHA256 + ".glb",
+			"url": _DEFAULT_ASSET_URL,
 			"sha256": _DEFAULT_ASSET_SHA256, "format": "glb",
 			"brotli": {
-				"url": _DEFAULT_ASSET_ROOT + _DEFAULT_BROTLI_SHA256 + ".br",
-				"sha256": _DEFAULT_BROTLI_SHA256, "size_bytes": 8245381, "decoded_bytes": 14512636,
+				"url": _DEFAULT_BROTLI_URL,
+				"sha256": _DEFAULT_BROTLI_SHA256, "size_bytes": _DEFAULT_BROTLI_SIZE_BYTES, "decoded_bytes": _DEFAULT_DECODED_BYTES,
 			},
 		},
 	})
 
 ## Override to return a game-installed visual scene with an optional set of clips.
 func model_scene() -> PackedScene:
-	if get_script() == HeimdallAvatarProvider and ResourceLoader.exists(_BUNDLED_MODEL_PATH):
-		return load(_BUNDLED_MODEL_PATH) as PackedScene
 	return null
 
 ## Returns optional bone animations for [method model_scene]. Override with
@@ -114,33 +117,13 @@ func configure(parameters: Dictionary) -> Error:
 		return result
 	var default_extension: AnimationLibrary = _game_definition.motion_library if _game_definition != null else null
 	var overrides: Dictionary = _game_definition.glb_bindings.get(MODEL_ID, {}) if _game_definition != null else {}
-	if get_script() == HeimdallAvatarProvider:
-		# The bundled scene already contains fitted clips at gameplay scale.
-		var skeleton := _find_skeleton(_scene_root)
-		if skeleton == null or _player == null:
-			return ERR_INVALID_DATA
-		if _bundled_project_gait == null and Locomotion.CapturedGait.project_library() != null:
-			var gait := Locomotion.new()
-			if gait.capture(skeleton, _rig_placement(skeleton), _scene_root):
-				_bundled_project_gait = gait.bake(true)
-		_install_supplement(skeleton, _bundled_project_gait, default_extension)
-		_attach_sockets(skeleton)
-		_calibrated_gait = true
-		_bind_motions(overrides)
-		# These bundled clips were pre-baked by the SDK. A project capture can
-		# replace them while explicit game action bindings keep their priority.
-		if _bundled_project_gait != null:
-			for clip in _bundled_project_gait.get_animation_list():
-				var action := "gw:" + String(clip)
-				if not overrides.has(action) and (_game_definition == null or not _game_definition.motion_bindings.has(action)) and _sdk_clips.has(clip):
-					_animations[String(clip)] = _sdk_clips[clip]
-		return OK
 	var source := model_motion_library()
 	_configure_rig(source, default_extension, overrides, source != null and source == SharedMotions.stock())
 	return OK
 
-func _stage_downloaded(model: Node3D, description: CharacterDescription, definition: CharacterDefinition) -> void:
+func _stage_downloaded(model: Node3D, description: CharacterDescription, definition: CharacterDefinition, cache_fitted_motion := true) -> void:
 	_game_definition = definition
+	_cache_fitted_motion = cache_fitted_motion
 	if description.kind == "parts":
 		var geometry := []
 		for slot: String in Parts.SLOTS:
@@ -160,24 +143,40 @@ func _prepare_downloaded_rig() -> void:
 func _fit_downloaded_rig(queue: Node, wanted: Callable, priority: int) -> AnimationLibrary:
 	if _rig_setup == null:
 		return null
-	return await _fit_cached(queue, "official:" + _fitted_key, _capture_fit, wanted, priority)
+	return await _fit_cached(queue, "official:" + _fitted_key, _capture_fit, wanted, priority, _cache_fitted_motion)
 
-static func _fit_cached(queue: Node, key: String, capture: Callable, wanted: Callable, priority: int) -> AnimationLibrary:
+static func _fit_cached(queue: Node, key: String, capture: Callable, wanted: Callable, priority: int, cache_result := true) -> AnimationLibrary:
 	while wanted.is_valid() and wanted.call():
 		if _fitted_motions.has(key):
 			var cached := _fitted_motions[key]
 			_fitted_motions.erase(key)
 			_fitted_motions[key] = cached
 			return cached
-		var job := queue.motion_flights.get(key) as FitJob
-		if job == null:
+		if not is_instance_valid(queue) or queue._stopping:
+			return null
+		var job: FitJob
+		if cache_result:
+			job = queue.motion_flights.get(key) as FitJob
+			if job == null:
+				job = FitJob.new()
+				queue.motion_flights[key] = job
+				_bake_fit(queue, key, job, capture, wanted, priority, true)
+		else:
 			job = FitJob.new()
-			queue.motion_flights[key] = job
-			_bake_fit(queue, key, job, capture, wanted, priority)
+			_bake_fit(queue, key, job, capture, wanted, priority, false)
 		while not job.done and wanted.is_valid() and wanted.call():
-			await queue.get_tree().process_frame
+			if not is_instance_valid(queue) or queue._stopping:
+				break
+			var tree := queue.get_tree() if queue.is_inside_tree() else (Engine.get_main_loop() as SceneTree)
+			if tree == null:
+				break
+			await tree.process_frame
+			if not is_instance_valid(queue) or not queue.is_inside_tree() or queue._stopping:
+				break
 		if job.done and job.captured:
 			return job.library
+		if not is_instance_valid(queue) or not queue.is_inside_tree() or queue._stopping:
+			return null
 		# The first Character can leave before collecting the snapshot. A
 		# remaining Character can start its own capture on the next frame.
 	return null
@@ -194,28 +193,33 @@ static func capture_gameplay_motions(skeleton: Skeleton3D, placement: Transform3
 	if skeleton == null:
 		return fit
 	var stock := SharedMotions.stock()
-	if stock == null:
-		return fit
-	fit.shared = SharedMotions.new()
-	if not fit.shared.capture(skeleton, stock):
-		fit.shared = null
-		return fit
+	if stock != null:
+		var shared := SharedMotions.new()
+		if shared.capture(skeleton, stock):
+			fit.shared = shared
 	var gait := Locomotion.new()
 	if gait.capture(skeleton, placement, model):
 		fit.gait = gait
 	return fit
 
-static func _bake_fit(queue: Node, key: String, job: FitJob, capture: Callable, wanted: Callable, priority: int) -> void:
+static func _bake_fit(queue: Node, key: String, job: FitJob, capture: Callable, wanted: Callable, priority: int, cache_result := true) -> void:
 	var captured: MotionFit = await queue.on_frame(capture, wanted, priority)
 	if captured != null:
-		job.captured = true
-		if captured.gait != null or captured.shared != null:
-			job.library = await queue.in_background(captured.bake, queue.is_inside_tree, priority)
-		if _fitted_motions.size() >= 24:
-			_fitted_motions.erase(_fitted_motions.keys()[0])
-		_fitted_motions[key] = job.library
+		var queue_alive: bool = is_instance_valid(queue) and queue.is_inside_tree() and not bool(queue._stopping)
+		var needs_bake := captured.gait != null or captured.shared != null
+		if needs_bake:
+			if queue_alive:
+				job.library = await queue.in_background(captured.bake, func() -> bool: return is_instance_valid(queue) and queue.is_inside_tree() and not bool(queue._stopping), priority)
+			queue_alive = is_instance_valid(queue) and queue.is_inside_tree() and not bool(queue._stopping)
+		if queue_alive and (not needs_bake or job.library != null):
+			job.captured = true
+			if cache_result:
+				if _fitted_motions.size() >= 24:
+					_fitted_motions.erase(_fitted_motions.keys()[0])
+				_fitted_motions[key] = job.library
 	job.done = true
-	queue.motion_flights.erase(key)
+	if cache_result and is_instance_valid(queue) and queue.motion_flights.get(key) == job:
+		queue.motion_flights.erase(key)
 
 func _finish_downloaded_rig(description: CharacterDescription, fitted: AnimationLibrary) -> void:
 	# Packed scenes share embedded resources; loop modes belong to each player.

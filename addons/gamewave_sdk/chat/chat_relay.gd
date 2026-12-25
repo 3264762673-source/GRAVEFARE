@@ -8,7 +8,7 @@ const Fields := preload("../platform/contracts/common/wire_fields.gd")
 signal state_changed(ready: bool)
 ## Emitted with each validated frame received from the relay.
 signal frame_received(frame: Dictionary)
-var _runtime: PlatformServerRuntime
+var _runtime: Node
 var _socket: WebSocketPeer
 var _connection: RuntimeChatConnection
 var _context_generation := -1
@@ -21,7 +21,7 @@ var _deadline := 0
 var _retry_at := 0
 
 ## Binds the relay to [param runtime], which supplies the stream connection.
-func setup(runtime: PlatformServerRuntime) -> void:
+func setup(runtime: Node) -> void:
 	_runtime = runtime
 
 ## Sends [param frame] as JSON text; returns false if the relay is offline or the send failed.

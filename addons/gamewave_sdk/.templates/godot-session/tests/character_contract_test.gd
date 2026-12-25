@@ -23,7 +23,7 @@ func run() -> void:
 	assert(await appearance.load_description(CharacterDescription.default_avatar()) == OK)
 	appearance.play("gw:death")
 	await process_frame
-	assert(appearance._view._player.current_animation == "death")
+	assert(appearance._view._player.current_animation == appearance._view._animations["death"])
 	var raw := {"kind": "builtin", "model_id": "gw.block.v1", "parameters": {}}
 	assert(CharacterDescription.from_wire(raw) == null)
 	# No presentation nodes or downloads exist in authority-only instances.
@@ -33,7 +33,7 @@ func run() -> void:
 	var other:=Character.new(); root.add_child(other)
 	await other.load_description(CharacterDescription.default_avatar())
 	appearance.play("gw:wave_forward")
-	assert(other._view._player.current_animation=="idle")
+	assert(other._view._player.current_animation == other._view._animations["idle"])
 	var replacement := CharacterDescription.from_wire({"kind":"factory","model_id":"gw.tank.v1","parameters":{"body_color":"ff0000"}})
 	assert(await appearance.load_description(replacement)==OK)
 	assert(other._description.model_id == CharacterDescription.DEFAULT_MODEL_ID and other._description.parameters.is_empty())

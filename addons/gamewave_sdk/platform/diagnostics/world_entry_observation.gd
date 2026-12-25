@@ -30,7 +30,7 @@ class Context extends RefCounted:
 		for key: String in ["launch_attempt_id", "client_generation", "game_id", "client_release_id", "host_build"]:
 			if not raw.get(key) is String or not safe_id(raw[key]): return null
 		if raw.game_id != game_id or raw.client_release_id != release_id or raw.get("channel") not in ["public", "testing"] \
-				or raw.get("platform") not in ["web", "desktop"] or raw.get("kind") not in ["initial", "reconnect", "transfer"] \
+				or raw.get("platform") not in ["web", "desktop", "android", "ios"] or raw.get("kind") not in ["initial", "reconnect", "transfer"] \
 				or not Fields.unsigned(raw.get("deadline_ms"), 1) or raw.deadline_ms > 900000:
 			return null
 		var value := Context.new()

@@ -356,7 +356,7 @@ func _existing_host_context(message: Dictionary) -> Dictionary:
 		"region": str(context.get("region", "local")),
 		"connection_status_id": context.get("connection_status_id", ""),
 	}
-	for key in ["client_instance_id", "game_id", "release_id", "channel", "runtime_kind", "entry_source", "world_shard_id", "expected_runtime_epoch", "wake_if_dormant", "map_routing", "shard_policy", "game_session_id", "room_id", "network_region_id", "directory_version", "network_region_protocol_version"]:
+	for key in ["environment", "client_instance_id", "game_id", "release_id", "channel", "runtime_kind", "entry_source", "world_shard_id", "expected_runtime_epoch", "wake_if_dormant", "map_routing", "world_rejoin", "shard_policy", "game_session_id", "room_id", "network_region_id", "directory_version", "network_region_protocol_version"]:
 		if context.has(key): normalized[key] = context[key]
 	return normalized
 
@@ -474,6 +474,19 @@ func _accept_context(data: Dictionary, origin: String, standalone: bool) -> SdkD
 		selection = WorldEntryTarget.from_selection(data)
 		if selection == null or selection.game_id != project_game_id or not str(data.get("game_session_id", "")).is_empty():
 			return _reject("WORLD_SELECTION_INVALID", "Host selection requires game, release, shard and positive epoch without a session target", request_id, true)
+	if data.has("entry_source"):
+		if not data.entry_source is String or not (str(data.entry_source) in ["direct", "invite", "party", "unknown"]):
+			return _reject("WORLD_SELECTION_INVALID", "entry_source must be a known entry source", request_id, true)
+	if data.has("map_routing") and not data.map_routing is bool:
+		return _reject("WORLD_SELECTION_INVALID", "map_routing must be a boolean", request_id, true)
+	if data.has("world_rejoin") and not data.world_rejoin is bool:
+		return _reject("WORLD_SELECTION_INVALID", "world_rejoin must be a boolean", request_id, true)
+	if data.has("shard_policy"):
+		if not data.shard_policy is String or str(data.shard_policy).strip_edges().is_empty() or str(data.shard_policy).length() > 16:
+			return _reject("WORLD_SELECTION_INVALID", "shard_policy must be a non-empty string", request_id, true)
+	if data.has("network_region_id"):
+		if not data.network_region_id is String or data.network_region_id.is_empty() or data.network_region_id.length() > 64 or data.get("network_region_protocol_version") != 1 or not data.get("directory_version") is String or data.directory_version.is_empty() or data.directory_version.length() > 64:
+			return _reject("NETWORK_REGION_INVALID", "Invalid regional launch", request_id, true)
 
 	_used_nonces[nonce] = expires_at
 	# Optional correlation value belongs only to this host document, not to auth.
@@ -505,21 +518,21 @@ func _accept_context(data: Dictionary, origin: String, standalone: bool) -> SdkD
 		"launch_token": token,
 		"access_token": token,
 	}
+	if data.get("environment") is String and not data.environment.strip_edges().is_empty():
+		context["environment"] = data.environment.strip_edges().left(64)
+	if data.has("entry_source"):
+		context["entry_source"] = str(data.entry_source)
 	if selection != null:
 		context.merge(selection.to_wire(), true)
 	# Placement policy is independent of a named shard. Preserve it even when
 	# the host asks for idle placement without selecting an instance.
 	if data.has("map_routing"):
-		if not data.map_routing is bool:
-			return _reject("WORLD_SELECTION_INVALID", "map_routing must be a boolean", request_id, true)
 		context["map_routing"] = data.map_routing
+	if data.has("world_rejoin"):
+		context["world_rejoin"] = data.world_rejoin
 	if data.has("shard_policy"):
-		if not data.shard_policy is String or str(data.shard_policy).strip_edges().is_empty() or str(data.shard_policy).length() > 16:
-			return _reject("WORLD_SELECTION_INVALID", "shard_policy must be a non-empty string", request_id, true)
 		context["shard_policy"] = str(data.shard_policy)
 	if data.has("network_region_id"):
-		if not data.network_region_id is String or data.network_region_id.is_empty() or data.network_region_id.length() > 64 or data.get("network_region_protocol_version") != 1 or not data.get("directory_version") is String or data.directory_version.is_empty() or data.directory_version.length() > 64:
-			return _reject("NETWORK_REGION_INVALID", "Invalid regional launch", request_id, true)
 		context.merge({"network_region_id": data.network_region_id, "directory_version": data.directory_version, "network_region_protocol_version": 1})
 	_accepted_context = context.duplicate(true)
 	var emitted_context := context.duplicate(true)

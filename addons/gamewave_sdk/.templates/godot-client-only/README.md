@@ -20,8 +20,19 @@ Finishing writes the signed-in player's best time to
 **Leaderboard** opens the shared ranking from the title screen.
 **Next page** shows five more players. **Refresh** returns to the first page.
 
-Create the game with `gamewave init --template godot-client-only PATH` and
-run the main scene in Godot 4.7. The route is also playable offline. Cloud
+Create the game with Godot 4.7.2 and the GameWave CLI:
+
+```bash
+gamewave init --template godot-client-only /absolute/path/new-solo-game
+cd /absolute/path/new-solo-game
+gamewave sdk check
+```
+
+For SDK development, initialize with
+`gamewave init --template godot-client-only --local /absolute/path/godot-sdk /absolute/path/new-solo-game`.
+Import the project with Godot 4.7.2
+(`godot --headless --path . --editor --import --quit`) and run the main scene
+(`res://scenes/Main.tscn`). The route is also playable offline. Cloud
 saves and the leaderboard require a signed-in GameWave launch of a published
 release with `"runtime_kind": "client_only"` in its manifest.
 

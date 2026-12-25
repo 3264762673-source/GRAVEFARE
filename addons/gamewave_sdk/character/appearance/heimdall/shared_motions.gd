@@ -23,12 +23,38 @@ static func stock() -> AnimationLibrary:
 	# The lightweight wardrobe export intentionally omits gameplay actions.
 	return load(LIBRARY) as AnimationLibrary if ResourceLoader.exists(LIBRARY) else null
 
+static func topological_order(parents: PackedInt32Array) -> PackedInt32Array:
+	var count := parents.size()
+	var order := PackedInt32Array()
+	var state := PackedInt32Array()
+	state.resize(count)
+	for start in count:
+		if state[start] != 0:
+			continue
+		var chain := PackedInt32Array()
+		var current := start
+		while current >= 0 and current < count and state[current] == 0:
+			state[current] = 1
+			chain.append(current)
+			current = parents[current]
+		if current >= 0 and current < count and state[current] == 1:
+			return PackedInt32Array()
+		for k in range(chain.size() - 1, -1, -1):
+			var bone := chain[k]
+			state[bone] = 2
+			order.append(bone)
+	return order
+
 ## Mix embedded and fitted clips in the same standing coordinate system. Both
 ## sets of clips passed here are private to this visual, never cached originals.
 static func align_hip_origins(rig: Skeleton3D, fitted: AnimationLibrary, fitted_rig_path: NodePath, native_players: Array, native_idle: Animation) -> void:
 	if not fitted.has_animation(&"idle") or native_players.is_empty():
 		return
-	var hip := rig.find_bone(&"mixamorig_Hips")
+	var hip := -1
+	for candidate: StringName in [&"mixamorig_Hips", &"mixamorig:Hips", &"Hips"]:
+		hip = rig.find_bone(candidate)
+		if hip >= 0:
+			break
 	if hip < 0:
 		return
 	var bone := String(rig.get_bone_name(hip))
@@ -67,10 +93,13 @@ static func _shift_position_keys(clip: Animation, track: int, offset: Vector3) -
 
 static func _semantic(name: StringName) -> String:
 	# Godot imports glTF's mixamorig: namespace as mixamorig_.
+	# Also accept unprefixed standard humanoid bone names (e.g. Hips, LeftUpLeg).
 	var bone := String(name)
-	if bone.begins_with("mixamorig_") or bone.begins_with("mixamorig:"):
+	if bone.begins_with("mixamorig_"):
 		return bone.substr("mixamorig_".length()).to_lower()
-	return ""
+	if bone.begins_with("mixamorig:"):
+		return bone.substr("mixamorig:".length()).to_lower()
+	return bone.to_lower()
 
 static func _body_frame(points: Dictionary[String, Vector3]) -> Basis:
 	var feet := (points.leftfoot + points.rightfoot) * 0.5 as Vector3
@@ -87,15 +116,23 @@ func capture(rig: Skeleton3D, library: AnimationLibrary) -> bool:
 	var names: Dictionary[String, StringName] = {}
 	for name: StringName in parents:
 		names[_semantic(name)] = name
+	var bone_count := rig.get_bone_count()
+	var bone_parents := PackedInt32Array()
+	bone_parents.resize(bone_count)
+	for i in bone_count:
+		bone_parents[i] = rig.get_bone_parent(i)
+	var order := topological_order(bone_parents)
+	if order.size() != bone_count:
+		return false
 	var refs: Dictionary[int, StringName] = {}
 	var globals: Dictionary[StringName, Transform3D] = {}
 	var source_points: Dictionary[String, Vector3] = {}
 	var target_points: Dictionary[String, Vector3] = {}
-	for i in rig.get_bone_count():
+	for i: int in order:
 		var name: StringName = names.get(_semantic(rig.get_bone_name(i)), &"")
 		if name == &"":
 			continue
-		var p := rig.get_bone_parent(i)
+		var p := bone_parents[i]
 		if globals.has(name) or not rest.has(name) or (p >= 0 and not refs.has(p)) or parents[name] != refs.get(p, &""):
 			return false
 		var global_rest: Transform3D = rest[name] if p < 0 else globals[refs[p]] * rest[name]
@@ -120,7 +157,9 @@ func capture(rig: Skeleton3D, library: AnimationLibrary) -> bool:
 		return false
 	_align = (tf * sf.inverse()).get_rotation_quaternion()
 	_ratio = span / source_points.head.distance_to((source_points.leftfoot + source_points.rightfoot) * 0.5)
-	for i: int in refs:
+	for i: int in order:
+		if not refs.has(i):
+			continue
 		var name := refs[i]
 		var joint := Joint.new()
 		joint.name = rig.get_bone_name(i)
@@ -130,7 +169,7 @@ func capture(rig: Skeleton3D, library: AnimationLibrary) -> bool:
 		# Local animated rotation = parent rest-space conversion * source key *
 		# inverse child conversion. Both factors are constant for the whole clip.
 		joint.after = src.inverse() * _align.inverse() * dst
-		var p := rig.get_bone_parent(i)
+		var p := bone_parents[i]
 		joint.before = _align if p < 0 else _joints[refs[p]].after.inverse()
 		_joints[name] = joint
 	_hip_name = _joints[names.hips].name

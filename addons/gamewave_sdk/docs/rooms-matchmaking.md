@@ -51,9 +51,9 @@ The following snippets are separate server/client paths, with game-supplied
 PackedScenes. `COOP_GAME` extends RoomGame; `ARENA` is client map content.
 
 ```gdscript
-# Server
+# Server-only script (or load session_server.gd dynamically in a shared entry; see session.md)
 var rules := RoomRules.new("coop", COOP_GAME, 2, 4)
-var server := SessionServer.start(self, {"player_scene": PLAYER, "rooms": rules})
+var server: Node = load("res://addons/gamewave_sdk/session/session_server.gd").start(self, {"player_scene": PLAYER, "rooms": rules})
 ```
 
 ```gdscript
@@ -80,6 +80,11 @@ budget; games do not need another subscription loop. Observe `rooms.failed` and
 show its error if negotiation ends with `ROOMS_UNAVAILABLE`; do not enable room
 controls from transport readiness alone. This retry does not repeat gameplay
 commands or extend their deadlines.
+
+For a reserved seat, the server checks when the returning player joins the
+admitted roster. A return before the reconnect deadline keeps the seat even
+if the next room update runs late. A return at or after the deadline cannot
+restore an expired seat. Wait for room readiness again before enabling input.
 
 Room clients retain the existing default of advertising cross-World transfer.
 For rooms and maps that stay in the current server, explicitly opt out:
@@ -130,7 +135,7 @@ game's map/mode allowlist and value validation:
 
 ```gdscript
 func apply_room_settings(settings: Dictionary, expected_revision: int) -> RoomResult:
-    var player := server.player_for_peer(multiplayer.get_remote_sender_id())
+    var player: Variant = server.player_for_peer(multiplayer.get_remote_sender_id())
     if not valid_room_settings(settings):
         return RoomResult.failure("GAME_SETTINGS_INVALID", "Unsupported room settings")
     return server.rooms.update_data(player, settings, expected_revision)
@@ -173,6 +178,19 @@ alone does not create 5v5. Cancel after matching can return
 `MATCH_ALREADY_RESOLVED`; inspect authoritative Room state. A lost response
 (`ROOM_OUTCOME_UNKNOWN`) is not cancellation and must not trigger blind retries.
 
+The server starts the local queue deadline at enqueue. The default is 120
+seconds, configurable through `RoomRules.queue_seconds`. To distinguish outcomes
+on the client, connect to `session.matchmaking.ended` before enqueueing.
+It supplies the previous ticket ID and one of `MATCH_QUEUE_TIMEOUT`,
+`MATCH_QUEUE_CANCELLED`, `MATCH_QUEUE_DISCONNECTED`, `MATCH_QUEUE_CLOSED` or
+`MATCH_QUEUE_FAILED`. A disconnected player may miss the report. Only a
+matching, explicitly ended ticket produces the signal. Older servers still
+clear the ticket through `changed`. An empty ticket alone never proves timeout.
+A rejected enqueue without a ticket still returns its error in the command
+result. It does not emit `ended`. The SDK records an explicit rejection once
+before the first playable frame when lifecycle reporting is available. A
+missing or uncertain response never establishes a queue timeout. See [client observations](playtime.md).
+
 ## When you need more
 
 Keep the basic group flow above until it works. Then choose one extension:
@@ -199,6 +217,10 @@ assignment.
 
 A global ticket belongs to one queue and target map, including the default
 empty map. Repeating the same request reuses the ticket and its FIFO position.
+Within a subscription, identical retransmissions of a pending enqueue share
+its outcome. Reusing the command ID with different contents is rejected with
+`ROOM_COMMAND_EXPIRED`. After reconnect, a reply from an earlier subscription
+cannot complete a new command. Check the current ticket before enqueueing again.
 Changing either field returns `MATCHMAKING_CONFLICT` and keeps the original
 ticket active. To change maps, explicitly cancel the current ticket first.
 The server may still be releasing it when a new request arrives. On conflict,

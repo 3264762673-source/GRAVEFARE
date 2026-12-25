@@ -47,17 +47,26 @@ var _queued: Array[Pending] = []
 var _pumping := false
 var _selection_generation := 0
 var _closed := true
+var _close_reason := "HOST_UNAVAILABLE"
 var _local_departure := false
 
 func _init(host: Object) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_host = host
-	if not is_instance_valid(host) or not host.has_method("get_protocol") or host.get_protocol() != 2 or not host.has_method("get_launch_context"):
+	if not is_instance_valid(host): return
+	if not host.has_method("get_protocol") or host.get_protocol() != 2:
+		_close_reason = "HOST_PROTOCOL_UNSUPPORTED"
+		return
+	if not host.has_method("get_launch_context"):
+		_close_reason = "LAUNCH_CONTEXT_UNAVAILABLE"
 		return
 	_snapshot = HostBinding.read(host)
-	if _snapshot.is_empty(): return
+	if _snapshot.is_empty():
+		_close_reason = "INVALID_LAUNCH_CONTEXT"
+		return
 	_url = BASE_URL + "/v1/games/%s/multiplayer-profile?release_id=%s" % [_snapshot.game_id.uri_encode(), _snapshot.client_release_id.uri_encode()]
 	_closed = false
+	_close_reason = ""
 	if host.has_signal("message_received"): host.message_received.connect(_on_message)
 	if DataTransport.supported(host):
 		_data_transport = DataTransport.new()
@@ -256,10 +265,10 @@ func _finish_local_departure(world: String, epoch: int, wake: bool, deadline: in
 		await get_tree().process_frame
 	if _closed: return
 	if not _same_binding() or Time.get_ticks_msec() >= deadline or (not _session.is_empty() and _session != "world:" + world):
-		close()
+		_close("LOCAL_DEPARTURE")
 		return
 	await _rpc("world_command", {"operation": "world_leave", "world_shard_id": world, "expected_runtime_epoch": epoch, "wake_if_dormant": wake}, 15.0, "local-world-leave", true, {"deadline_msec": deadline})
-	close()
+	_close("LOCAL_DEPARTURE")
 
 func _rpc(action: String, payload: Dictionary, timeout: float, request_id: String, local_departure := false, options: Dictionary = {}) -> Dictionary:
 	if _closed or not is_inside_tree(): return _error("TRANSPORT_CLOSED")
@@ -268,7 +277,7 @@ func _rpc(action: String, payload: Dictionary, timeout: float, request_id: Strin
 		return _error("TRANSPORT_CLOSED")
 	if not is_finite(timeout) or timeout <= 0 or request_id.is_empty(): return _error("HOST_REQUEST_INVALID")
 	if not _same_binding():
-		close()
+		_close("HOST_BINDING_CHANGED")
 		return _error("HOST_BINDING_CHANGED")
 	if _queued.size() >= MAX_QUEUED_REQUESTS: return _error("HOST_BUSY")
 	var operation := Pending.new()
@@ -328,8 +337,10 @@ func _dispatch(operation: Pending) -> void:
 	elif action == "world_command" and _host.has_method("world_command"):
 		started = _host.world_command(payload.operation, payload.world_shard_id, payload.expected_runtime_epoch, payload.wake_if_dormant)
 	if started != OK:
+		# Completion can synchronously resume a waiter that calls close().
+		if _close_reason.is_empty(): _close_reason = "HOST_CHANNEL_UNAVAILABLE"
 		operation.complete(_error("HOST_CHANNEL_UNAVAILABLE"))
-		close()
+		_close("HOST_CHANNEL_UNAVAILABLE")
 
 func _cancel_queued() -> void:
 	var queued := _queued
@@ -354,10 +365,13 @@ static func _result(value: Dictionary) -> SdkDataResult:
 	if value.get("error") == "WORLD_LEAVE_UNCONFIRMED":
 		return SdkDataResult.failure("WORLD_LEAVE_UNCONFIRMED", "The host left locally without confirming server departure", 409,
 			{"local_left": true, "departure_confirmed": false, "outcome": "NOT_SENT"})
-	return SdkDataResult.success(value.data) if value.get("ok", false) else SdkDataResult.failure(str(value.get("error", "HOST_UNAVAILABLE")), "Controlled host request failed", 503 if value.get("error") == "CONTROL_RECOVERING" else 409)
+	if value.get("ok", false): return SdkDataResult.success(value.data)
+	var message := "Controlled host request failed"
+	if value.get("error") == "TRANSPORT_CLOSED": message += ": " + value.reason
+	return SdkDataResult.failure(str(value.get("error", "HOST_UNAVAILABLE")), message, 503 if value.get("error") == "CONTROL_RECOVERING" else 409)
 
 func _process(_delta: float) -> void:
-	if not _closed and not _same_binding(): close()
+	if not _closed and not _same_binding(): _close("HOST_BINDING_CHANGED")
 	for wire_id: String in _data_pending.keys():
 		var data_request: Pending = _data_pending.get(wire_id)
 		if data_request != null and Time.get_ticks_msec() >= data_request.deadline_msec:
@@ -380,8 +394,14 @@ func _same_binding() -> bool:
 
 func _on_message(message: Dictionary) -> void:
 	if _closed: return
-	if _pending == null or not _same_binding() or message.get("protocol") != 2 or message.get("type") != "response" or not message.get("ok") is bool:
-		close()
+	if _pending == null:
+		_close("UNEXPECTED_RESPONSE")
+		return
+	if not _same_binding():
+		_close("HOST_BINDING_CHANGED")
+		return
+	if message.get("protocol") != 2 or message.get("type") != "response" or not message.get("ok") is bool:
+		_close("INVALID_RESPONSE")
 		return
 	var operation := _pending
 	if operation.result.is_empty() and operation.cancelled.is_valid() and operation.cancelled.call():
@@ -389,7 +409,7 @@ func _on_message(message: Dictionary) -> void:
 	if _closed or _pending != operation: return
 	var expired := Time.get_ticks_msec() >= _pending.deadline_msec
 	if expired and _pending.action != "world_transfer_status":
-		close()
+		_close("REQUEST_TIMEOUT")
 		return
 	if message.ok != true:
 		if message.size() == 4 and message.get("error") == "transfer_conflict" and (_pending.action in ["world_transfer_status", "create_transfer_grant", "cancel_world_transfer"] or (_pending.action == "create_connection" and _supports_transfer())):
@@ -407,11 +427,11 @@ func _on_message(message: Dictionary) -> void:
 		if message.size() == 4 and message.get("error") == "control_recovering" and _pending.action in ["open_control", "world_command"]:
 			_complete_reply({"ok": false, "status_code": 503, "error": "CONTROL_RECOVERING"}, false)
 			return
-		close()
+		_close("HOST_REFUSED")
 		return
 	var data: Variant = message.get("data")
 	if not data is Dictionary or message.has("error"):
-		close()
+		_close("INVALID_RESPONSE_DATA")
 		return
 	var valid := false
 	match _pending.action:
@@ -436,7 +456,7 @@ func _on_message(message: Dictionary) -> void:
 			var world := WorldSnapshot.from_wire(data.get("world_snapshot"))
 			valid = data.size() == 1 and world != null and world.game_id == _snapshot.game_id and world.accepts_client(_snapshot.client_release_id)
 	if not valid:
-		close()
+		_close("INVALID_RESPONSE_DATA")
 		return
 	if _pending.action == "world_command":
 		if _pending.world_operation != "world_refresh" or _session != "world:" + str(data.world_snapshot.get("world_shard_id", "")) or _world_epoch != int(data.world_snapshot.get("runtime_epoch", 0)):
@@ -478,14 +498,21 @@ func cancel_request(request_id: String) -> void:
 	_drain_queue()
 
 func _cancel_pending() -> void:
-	if _pending.action != "world_transfer_status" or not _same_binding():
-		close()
+	if _pending.action != "world_transfer_status":
+		_close("REQUEST_TIMEOUT" if Time.get_ticks_msec() >= _pending.deadline_msec else "REQUEST_CANCELLED")
+		return
+	if not _same_binding():
+		_close("HOST_BINDING_CHANGED")
 		return
 	# The host protocol has no response ID. Complete the caller's read and keep
 	# its serial slot until the host replies. Pending.complete ignores that reply.
 	_pending.complete(_error("REQUEST_CANCELLED"))
 
 func close() -> void:
+	_close("EXPLICIT_CLOSE")
+
+func _close(reason: String) -> void:
+	if _close_reason.is_empty(): _close_reason = reason
 	var was_closed := _closed
 	_closed = true
 	if _data_transport != null: _data_transport.close()
@@ -506,7 +533,13 @@ func close() -> void:
 	if operation != null: operation.complete(_error("REQUEST_CANCELLED"))
 	if not was_closed: closed.emit()
 
-static func _error(code: String) -> Dictionary:
-	return {"ok": false, "status_code": 0, "error": code}
+func _error(code: String) -> Dictionary:
+	var result := {"ok": false, "status_code": 0, "error": code}
+	if code == "TRANSPORT_CLOSED":
+		if _closed: result.reason = _close_reason
+		elif not is_inside_tree(): result.reason = "OUTSIDE_TREE"
+		elif _local_departure: result.reason = "LOCAL_DEPARTURE"
+		else: result.reason = "WORLD_LEAVE_PENDING"
+	return result
 
-func _exit_tree() -> void: close()
+func _exit_tree() -> void: _close("TREE_EXIT")

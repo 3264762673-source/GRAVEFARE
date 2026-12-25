@@ -192,6 +192,9 @@ func _returned_from_platform(result: SdkDataResult) -> void:
 	_finish_leave(left)
 
 func _finish_leave(result: SdkResult) -> void:
+	var platform := get_node_or_null("/root/Platform") if is_inside_tree() else null
+	if platform != null and platform.has_method("_unregister_native_gameplay"):
+		platform.call("_unregister_native_gameplay", self)
 	var entry := _entry
 	_entry = null
 	if is_instance_valid(entry): entry.queue_free()
@@ -207,6 +210,9 @@ func _finish_leave(result: SdkResult) -> void:
 		return_completed.emit(result.copy())
 
 func _exit_tree() -> void:
+	var platform := get_node_or_null("/root/Platform")
+	if platform != null and platform.has_method("_unregister_native_gameplay"):
+		platform.call("_unregister_native_gameplay", self)
 	_closed = true
 	_generation += 1
 	if is_instance_valid(_match): _match.queue_free()

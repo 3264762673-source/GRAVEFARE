@@ -12,7 +12,9 @@ const CallbackGuard := preload("../simulation/simulation_callback_guard.gd")
 const Collision := preload("../simulation/simulation_collision.gd")
 const Buffer := preload("../interpolation/snapshot_interpolation/snapshot_buffer.gd")
 const Clock := preload("../interpolation/snapshot_interpolation/presentation_clock.gd")
+const OwnerGuard := preload("owner_prediction_guard.gd")
 const MAX_CURSOR := 9007199254740991
+const CHARACTER_REPAIR_INTERVAL_MS := 500
 const CollisionHistory := preload("../simulation/simulation_collision_history.gd")
 const AuthorityHistory := preload("../simulation/authority_history.gd")
 const _NO_MOTION_FIELDS: Array[StringName] = []
@@ -35,6 +37,8 @@ class View extends RefCounted:
 	var baseline: bool = false
 	var announced: bool = false
 	var reset_prediction: bool = false
+	var guard: OwnerGuard
+	var progress_ms := 0
 	# Entry/reset is fenced at its first baseline, not every later position.
 	var prediction_fence_tick: int = -1
 	var buffer: RefCounted
@@ -47,8 +51,11 @@ class Recovery extends RefCounted:
 	var minimum_tick: int
 	var last_sent_tick := -1000
 	var birth_requested_ms := -1
-	var birth_replay_ms := -1000
+	# One native replay per pending visibility period. State/installation repair
+	# retains ownership after that attempt, including across duplicate requests.
+	var birth_replay_ms := -1
 	var birth_replaying := false
+	var character_repair_ms := -1
 
 ## Internal coalesced application result; the channel owns transport ACK/retry.
 class StateInstallation extends RefCounted:
@@ -78,6 +85,7 @@ class StateObserver extends RefCounted:
 	var visit: int
 	var known_periods: Dictionary[String, int] = {}
 	var pending: Dictionary[String, Recovery] = {}
+	var recovery_cursor := 0
 
 class PublishedLifecycle extends RefCounted:
 	var periods: Dictionary[String, int] = {}
@@ -92,6 +100,8 @@ class PublishedLifecycle extends RefCounted:
 	# Frozen native-reliable metadata, replayed only within this publication scope.
 	var wire_parts: Array[Dictionary] = []
 	var replay_part: int = -1
+	var restart_from_revision: int = -1
+	var restart_view: String
 	var replay_after_ms: int = 0
 	# A current snapshot cannot replace unobserved permission retirements.
 	var replay_floor_revision: int = 0
@@ -101,6 +111,9 @@ class PublishedLifecycle extends RefCounted:
 
 class Lifecycle extends RefCounted:
 	var kinds: Dictionary[String, String] = {}
+	# First inventory still owed a baseline for each missing entity. A
+	# coalesced intermediate fence needs no other retained metadata.
+	var missing_from: Dictionary[String, int] = {}
 	var state_tick := -1
 	var revision: int = 0
 	var tick: int
@@ -173,6 +186,11 @@ var _last_action_resend_tick := -1
 var _action_results: Dictionary[String, Dictionary] = {}
 var _event_outbox: Dictionary[int, Array] = {}
 var _prediction: RefCounted
+var _guard_distance := 0.0
+var _guard_seconds := 0.0
+var _dual_stall_seconds := 0.0
+var _correction_distances := Vector3.ZERO
+var _turn_stop_smoothing := false
 var _lifecycle_pending: Array[Lifecycle] = []
 var _lifecycle_assembly: Lifecycle
 var _lifecycle_applied: Lifecycle
@@ -182,6 +200,14 @@ var _lifecycle_recovery_started_ms := -1
 var _lifecycle_recovery_polled_ms := 0
 var _lifecycle_recovery_elapsed_ms := 0
 var _lifecycle_recovery_target_revision := 0
+var _lifecycle_transport_paused := false
+var _lifecycle_transport_pause_ms := 0
+var _lifecycle_resume_credits: Dictionary[int, int] = {}
+var _lifecycle_timeout_emitted := false
+var _state_reject_counts: Dictionary[String, int] = {}
+# Ordered service millisecond -> highest new target first seen then. At most
+# one entry per millisecond of the finite recovery window, even under churn.
+var _lifecycle_deadlines: Dictionary[int, int] = {}
 var _lifecycle_request_sent_ms := -1000
 var _published_lifecycles: Dictionary[int, PublishedLifecycle] = {}
 var _collision_ready := false
@@ -246,6 +272,27 @@ func configure(runtime: Node, scene: PackedScene) -> Error:
 
 func start() -> Error:
 	_authority = _runtime.multiplayer.is_server()
+	if not _authority:
+		var distance: Variant = _runtime.session_options.get("prediction_guard_distance", 0.0)
+		if not (distance is int or distance is float) or not is_finite(float(distance)) or float(distance) < 0.0:
+			return ERR_INVALID_PARAMETER
+		_guard_distance = float(distance)
+		var seconds: Variant = _runtime.session_options.get("prediction_guard_seconds", 0.0)
+		var dual_seconds: Variant = _runtime.session_options.get("prediction_dual_stall_seconds", 0.0)
+		var bands: Variant = _runtime.session_options.get("prediction_correction_distances", Vector3.ZERO)
+		var durations := preload("owner_prediction_history.gd")
+		if not durations.valid(seconds) or not durations.valid(dual_seconds) or not OwnerGuard.valid_bands(bands):
+			return ERR_INVALID_PARAMETER
+		var smooth: Variant = _runtime.session_options.get("prediction_turn_stop_smoothing", false)
+		if not OwnerGuard.valid_turn_stop_smoothing(smooth, bands):
+			return ERR_INVALID_PARAMETER
+		_turn_stop_smoothing = smooth
+		_guard_seconds = float(seconds)
+		_dual_stall_seconds = float(dual_seconds)
+		_correction_distances = bands
+		var history: Variant = _runtime.session_options.get("prediction_history_seconds", 0.0)
+		if not preload("owner_prediction_history.gd").valid(history): return ERR_INVALID_PARAMETER
+		_clock_recovery._owner_history.configure(float(history))
 	var clock_error: Error = _clock_recovery.start(_runtime.get_tree())
 	if clock_error != OK: return clock_error
 	# Typed clients steer by the server's input arrival feedback, not by state age.
@@ -339,6 +386,12 @@ func stop(retain_replication := false) -> void:
 	_lifecycle_recovery_started_ms = -1
 	_lifecycle_recovery_polled_ms = 0
 	_lifecycle_recovery_elapsed_ms = 0
+	_lifecycle_transport_paused = false
+	_lifecycle_transport_pause_ms = 0
+	_lifecycle_resume_credits.clear()
+	_lifecycle_timeout_emitted = false
+	_state_reject_counts.clear()
+	_lifecycle_deadlines.clear()
 	_lifecycle_recovery_target_revision = 0
 	_lifecycle_request_sent_ms = -1000
 	_retired_entities.clear()
@@ -419,11 +472,21 @@ func make(payload: Dictionary) -> Node:
 
 
 func install(node: Node) -> void:
+	var entity := _make_record(node)
+	if entity == null: return
+	if collision.attach(entity) != OK:
+		node.queue_free()
+		_runtime._typed_fail("SYNC_MODEL_INVALID", "Entity collision configuration differs from its registered contract")
+		return
+	if _register_record(entity): _present_installed(entity)
+
+
+func _make_record(node: Node) -> SimulationEntity:
 	var payload: Dictionary = node.get_meta(&"_gamewave_typed_payload", {})
 	var binding := EntitySync.find_on(node)
-	if binding == null or binding.reference == null: return
+	if binding == null or binding.reference == null: return null
 	var key := binding.reference._key()
-	if _runtime._typed_entities.has(key): return
+	if _runtime._typed_entities.has(key): return null
 	var entity: SimulationEntity = _runtime._new_entity_record()
 	entity.reference = binding.reference
 	entity.model_kind = catalog.for_id(payload.kind)
@@ -434,19 +497,30 @@ func install(node: Node) -> void:
 	entity.spawn_tick = payload.tick
 	if entity.model_kind.controls_schema != null:
 		entity.controls = entity.model_kind.controls_schema.record_script.new()
-	if collision.attach(entity) != OK:
-		node.queue_free()
-		_runtime._typed_fail("SYNC_MODEL_INVALID", "Entity collision configuration differs from its registered contract")
-		return
+	return entity
+
+
+# Registration fixes the result. Presentation can invoke game code and must
+# wait until all operation receipts in the batch are immutable.
+func _register_record(entity: SimulationEntity, visible_with: EntityRef = null) -> bool:
+	var key := entity.reference._key()
+	if _runtime.multiplayer.is_server():
+		var position := entity.position_3d()
+		var relation: RefCounted = _runtime.map_relation(entity.map_name)
+		if relation == null or not relation.add_subject(entity.reference, Vector2(position.x, position.z),
+				entity.controller, visible_with):
+			collision.detach(entity)
+			entity.binding._retire()
+			entity.node.queue_free()
+			return false
 	_runtime._typed_entities[key] = entity
 	_retired_entities.erase(key)
-	var server: bool = _runtime.multiplayer.is_server()
 	if entity.controller > 0:
 		entity.peer_id = entity.controller
 		entity.generation = entity.reference.generation
 		_runtime._entities[entity.controller] = entity
 		if entity.controller == _runtime.multiplayer.get_unique_id():
-			_runtime.mine = node
+			_runtime.mine = entity.node
 			_clock_recovery.controlled_entity_changed(key)
 			entity.period = 0
 			_local_controls = null
@@ -458,16 +532,19 @@ func install(node: Node) -> void:
 			_input_last_sent_sequence = 0
 			_input_last_send_error = OK
 			_action_sequence = 0
-	if server:
-		var relation: RefCounted = _runtime.map_relation(entity.map_name)
-		var position := entity.position_3d()
-		relation.add_subject(entity.reference, Vector2(position.x, position.z), entity.controller)
-		binding._present(entity.state)
+	return true
+
+
+func _present_installed(entity: SimulationEntity) -> void:
+	var node := entity.node
+	if _runtime.multiplayer.is_server():
+		entity.binding._present(entity.state)
 		if not _entity_current(entity): return
 		if entity.controller > 0: _runtime._announce(entity)
 		if not _entity_current(entity): return
 		_notify_or_defer(func() -> void: _runtime.typed_entity_added.emit(entity.reference.copy(), node))
 	else:
+		var key := entity.reference._key()
 		_runtime._set_shown(node, false)
 		if not _entity_current(entity): return
 		var view := View.new(not channel._uses_state_sets(1))
@@ -498,10 +575,13 @@ func spawn(map_name: String, scene: PackedScene, state: SimState, reference: Ent
 	return node
 
 
-func _publish_spawn(node: Node, map_name: String, reference: EntityRef) -> void:
-	install(node)
+func _publish_spawn(node: Node, map_name: String, reference: EntityRef, installed := false) -> void:
+	if not installed: install(node)
 	var entity: SimulationEntity = _runtime._typed_entities.get(reference._key())
 	if not _entity_current(entity): return
+	if installed:
+		_present_installed(entity)
+		if not _entity_current(entity): return
 	var visibility: MultiplayerSynchronizer = node.get_node(_runtime.VISIBILITY_NODE)
 	var filter := may_see.bind(map_name, reference.copy())
 	visibility.add_visibility_filter(filter)
@@ -669,7 +749,7 @@ func native_values(state: SimState, schema: SimulationSchema = null) -> Dictiona
 	return values
 
 
-func spawn_operation(map_name: String, scene: PackedScene, state: SimState) -> EntityOperation:
+func spawn_operation(map_name: String, scene: PackedScene, state: SimState, visible_with: EntityRef = null) -> EntityOperation:
 	var operation := EntityOperation.create("spawn")
 	var kind := catalog.for_scene(scene)
 	var host: RefCounted = _runtime.map_host(map_name)
@@ -685,6 +765,11 @@ func spawn_operation(map_name: String, scene: PackedScene, state: SimState) -> E
 		return operation
 	var work := Transaction.Work.new()
 	work.kind = &"spawn"
+	if visible_with != null:
+		if not visible_with._valid():
+			operation._reject("SYNC_ENTITY_STALE", "Invalid visibility anchor")
+			return operation
+		work.visible_with = visible_with.copy()
 	work.target = reserve(map_name)
 	if work.target == null:
 		operation._reject("SYNC_IDENTITY_EXHAUSTED", "Entity identity allocation exhausted")
@@ -741,6 +826,7 @@ func receive(peer: int, kind: String, value: Dictionary) -> void:
 		elif kind == "state_set_request": _state_set_requested(peer, value)
 		elif kind == "state_installed": _state_installed(peer, value)
 		elif kind == "lifecycle_request": _lifecycle_requested(peer, value)
+		elif kind == "lifecycle_restart_request": _lifecycle_requested(peer, value, true)
 		elif kind == "baseline_request" and not channel._uses_state_sets(peer): _baseline_requested(peer, value)
 		elif kind == "event_receipt":
 			if value.size() == 2 and value.get("id") is String and value.get("retired") is bool and _event_outbox.has(peer):
@@ -767,6 +853,7 @@ func receive(peer: int, kind: String, value: Dictionary) -> void:
 			"input_timing": pass # Unscoped legacy feedback cannot steer the current Visit.
 			"action_result": _receive_action_result(value)
 			"lifecycle": _receive_lifecycle(value)
+			"lc_replay": _receive_lifecycle(value, true)
 			"lifecycle_progress": _receive_lifecycle_progress(value)
 			"event": _receive_event(value)
 			"event_retired": _receive_event_retirement(value)
@@ -1070,21 +1157,14 @@ func on_tick(delta: float, tick: int) -> void:
 				publication_guard.active = false
 				OS.remove_logger(publication_guard)
 				_staging_spawns = false
-				_committing = false
-				_notifications.clear()
-				for staged: Node in spawned.values():
-					if is_instance_valid(staged): staged.queue_free()
-				discard_prepared()
-				for resolution: Transaction.Resolution in commit.resolutions:
-					resolution.result = EntityResult.failed("SYNC_SPAWN_FAILED", "Entity publication failed", resolution.work.target)
-					if resolution.work.operation != null: resolution.work.operation._commit(resolution.result)
-				for resolution: Transaction.Resolution in commit.resolutions:
-					if resolution.work.operation != null: resolution.work.operation._notify()
-				_runtime._typed_fail("SYNC_SPAWN_FAILED", "Could not instantiate a validated entity scene")
+				_abort_staged_spawns(commit, spawned, "SYNC_SPAWN_FAILED")
 				return
 		publication_guard.active = false
 		OS.remove_logger(publication_guard)
 		_staging_spawns = false
+		if not _install_followers(commit, spawned):
+			_abort_staged_spawns(commit, spawned, "SYNC_MODEL_INVALID")
+			return
 	_authority_tick = commit.tick
 	for key: String in commit.states:
 		var entity: SimulationEntity = _runtime._typed_entities.get(key)
@@ -1107,7 +1187,9 @@ func on_tick(delta: float, tick: int) -> void:
 				entity.actions.erase(work.action)
 		if work.operation != null: work.operation._commit(resolution.result)
 	for work: Transaction.Work in commit.spawns:
-		_publish_spawn(spawned[work.target._key()], work.map_name, work.target)
+		var key := work.target._key()
+		if not spawned.has(key): continue
+		_publish_spawn(spawned[key], work.map_name, work.target, work.visible_with != null)
 		if not _owner_current():
 			_notify_commit(commit)
 			return
@@ -1163,6 +1245,41 @@ func on_tick(delta: float, tick: int) -> void:
 	_notify_commit(commit)
 
 
+func _install_followers(commit: Transaction.Commit, spawned: Dictionary[String, Node]) -> bool:
+	# Even a later sibling's scene-entry callback can retire an earlier anchor.
+	# Complete all fallible collision setup before registering any follower.
+	var staged: Dictionary[Transaction.Resolution, SimulationEntity] = {}
+	for resolution: Transaction.Resolution in commit.resolutions:
+		var work := resolution.work
+		if work.visible_with == null or not resolution.result.ok: continue
+		var node := spawned[work.target._key()]
+		var entity := _make_record(node) if is_instance_valid(node) and node.is_inside_tree() and not node.is_queued_for_deletion() else null
+		if entity == null or collision.attach(entity) != OK:
+			for prior: SimulationEntity in staged.values(): collision.detach(prior)
+			return false
+		staged[resolution] = entity
+	for resolution: Transaction.Resolution in staged:
+		var work := resolution.work
+		if _register_record(staged[resolution], work.visible_with): continue
+		spawned.erase(work.target._key())
+		resolution.result = EntityResult.failed("SYNC_ENTITY_STALE", "Visibility anchor retired during staging", work.target)
+	return true
+
+
+func _abort_staged_spawns(commit: Transaction.Commit, spawned: Dictionary[String, Node], code: String) -> void:
+	_committing = false
+	_notifications.clear()
+	for staged: Node in spawned.values():
+		if is_instance_valid(staged): staged.queue_free()
+	discard_prepared()
+	for resolution: Transaction.Resolution in commit.resolutions:
+		resolution.result = EntityResult.failed(code, "Entity publication failed", resolution.work.target)
+		if resolution.work.operation != null: resolution.work.operation._commit(resolution.result)
+	for resolution: Transaction.Resolution in commit.resolutions:
+		if resolution.work.operation != null: resolution.work.operation._notify()
+	if _owner_current(): _runtime._typed_fail(code, "Could not install a validated entity scene")
+
+
 func _notify_commit(commit: Transaction.Commit) -> void:
 	_committing = false
 	var notifications := _notifications
@@ -1187,11 +1304,15 @@ func _client_can_play() -> bool:
 
 func update_views() -> void:
 	if _stopped or not _runtime.multiplayer.is_server(): return
-	for host: RefCounted in _runtime._maps.hosts():
+	var hosts: Array = _runtime._maps.hosts()
+	for host: RefCounted in hosts:
 		var relation: RefCounted = host.relation
-		for key: String in _runtime._typed_entities:
-			var entity: SimulationEntity = _runtime._typed_entities[key]
-			if entity.map_name != host.name: continue
+		# Preserve host and callback order. Single-map worlds can iterate in place.
+		var entities: Dictionary[String, SimulationEntity] = _runtime._typed_entities
+		var keys: Variant = entities if hosts.size() == 1 else relation._registered_subject_keys()
+		for key: String in keys:
+			var entity: SimulationEntity = entities.get(key)
+			if entity == null or entity.map_name != host.name: continue
 			var position := entity.position_3d()
 			relation.move_subject_key(key, Vector2(position.x, position.z))
 		for change: Relation.SubjectChange in relation.update_subjects():
@@ -1204,6 +1325,23 @@ func update_views() -> void:
 			if not change.entered and _view_nonces.has(change.observer):
 				_view_nonces[change.observer].erase(change.reference._key())
 
+
+
+# Only capture is shared. Stop collecting once the entire world is covered.
+# Recipients still use their own ordered keys, periods and recovery state,
+# revalidated after capture and between sends.
+func _state_capture_keys(active_peers: PackedInt32Array) -> Array[String]:
+	var entities: Dictionary[String, SimulationEntity] = _runtime._typed_entities
+	var needed: Dictionary[String, int] = {}
+	for peer: int in active_peers:
+		var observer: StateObserver = _state_observers.get(peer)
+		var manifest: PublishedLifecycle = _published_lifecycles.get(peer)
+		if not _state_publication_current(peer, observer, manifest): continue
+		needed.merge(manifest.periods)
+		if needed.size() >= entities.size():
+			var keys := entities.keys()
+			if needed.has_all(keys): return keys
+	return needed.keys()
 
 
 # State records are immutable for one publication, including across recipients.
@@ -1230,7 +1368,7 @@ func _publish_state_sets(tick: int) -> void:
 			if controlled == null or timing_keys.has(controlled.controller): continue
 			timing_keys[controlled.controller] = key
 			header_bytes = maxi(header_bytes, 768 + INPUT_TIMING_HEADER_BYTES + key.to_utf8_buffer().size())
-	for key: String in _runtime._typed_entities.keys():
+	for key: String in _state_capture_keys(active_peers):
 		var entity: SimulationEntity = _runtime._typed_entities.get(key)
 		if entity == null: continue
 		var schema := entity.model_kind.state_schema
@@ -1242,7 +1380,10 @@ func _publish_state_sets(tick: int) -> void:
 		bounds[key] = _state_entry_byte_bound(key, size) + 48
 		if not schema._remote_grid.is_empty() and collision.can_project_remote_state(entity):
 			var projected := RemoteGrid.pack(fields, schema)
-			if not projected.is_empty() and var_to_bytes(projected).size() < var_to_bytes(fields).size():
+			if projected.is_empty(): continue
+			# A native upper bound is not the exact wire size.
+			var exact_size := var_to_bytes(fields).size() if schema._native_layout_bounded else size
+			if var_to_bytes(projected).size() < exact_size:
 				remote_records[key] = projected
 				controllers[key] = entity.controller
 	# Batch sharing includes visibility periods and recovery selection, not just keys.
@@ -1263,6 +1404,9 @@ func _publish_state_sets(tick: int) -> void:
 		var baseline_keys: Array[String] = []
 		var regular_keys: Array[String] = []
 		var birth_replays := 0
+		var repair_key := ""
+		var repair: Recovery
+		var now := Time.get_ticks_msec()
 		var divisor := MobileRate.FULL
 		var owner: SimulationEntity
 		if observer.mobile_rate != null:
@@ -1275,14 +1419,19 @@ func _publish_state_sets(tick: int) -> void:
 		for key: String in manifest.visible_keys:
 			if not records.has(key): continue
 			var recovery: Recovery = observer.pending.get(key)
-			if recovery != null and birth_replays < 2 and channel._uses_latest_recovery(peer) \
-					and observer.known_periods.get(key, -1) != recovery.period \
-					and _native_birth_due(recovery, Time.get_ticks_msec()):
+			if recovery != null and channel._uses_latest_recovery(peer) \
+					and observer.known_periods.get(key, -1) != recovery.period:
 				var entity: SimulationEntity = _runtime._typed_entities.get(key)
-				if entity != null and entity.controller == 0:
+				if entity != null and entity.controller == 0 and birth_replays < 2 and _native_birth_due(recovery, now):
 					birth_replays += 1
 					_replay_native_birth(peer, entity, observer, manifest, recovery)
 					if not _state_publication_current(peer, observer, manifest): break
+				elif _baseline_repair_eligible(entity, recovery) \
+						and tick >= recovery.minimum_tick and _character_repair_due(recovery, now) \
+						and (repair == null or recovery.character_repair_ms < repair.character_repair_ms):
+					# One overdue unconfirmed entity per observer and tick, least recently tried first.
+					repair_key = key
+					repair = recovery
 			# Select before batching, never thinning initial publication or repair.
 			if divisor > MobileRate.FULL and recovery == null and observer.known_periods.get(key, -1) == manifest.periods[key]:
 				var tier := MobileRate.tier_for(divisor, owner, _runtime._typed_entities.get(key), collision)
@@ -1293,8 +1442,16 @@ func _publish_state_sets(tick: int) -> void:
 			elif observer.known_periods.get(key, -1) != manifest.periods[key]: baseline_keys.append(key)
 			elif not channel._uses_latest_recovery(peer): regular_keys.append(key)
 		if not _state_publication_current(peer, observer, manifest): continue
+		var recovery_window := channel._recovery_batch_window(peer) if channel._uses_latest_recovery(peer) else 0
+		var rotated_baseline := recovery_window > 0 and baseline_keys.size() > recovery_window
+		var ordered_baselines: Array[String] = baseline_keys
+		if rotated_baseline:
+			var offset := observer.recovery_cursor % baseline_keys.size()
+			ordered_baselines = baseline_keys.slice(offset)
+			ordered_baselines.append_array(baseline_keys.slice(0, offset))
+		var recovery_staged := 0
 		for baseline: bool in [true, false]:
-			var keys := baseline_keys if baseline else regular_keys
+			var keys := ordered_baselines if baseline else regular_keys
 			if not keys.is_empty(): channel._observe_state(peer, "generated", tick, manifest.map_epoch)
 			var periods: Array[int] = []
 			for key: String in keys: periods.append(manifest.periods[key])
@@ -1348,6 +1505,11 @@ func _publish_state_sets(tick: int) -> void:
 				if carried != null: payload["input_timing"] = _input_timing_report(timing_key, carried)
 				var status := channel.send(peer, "state_set", payload, baseline)
 				if not _owner_current(): return
+				if baseline and rotated_baseline and status == OK:
+					recovery_staged += channel._take_recovery_staged()
+				# A newer ordinary batch would evict the reserved, unsubmitted
+				# Character baseline. Leave timing unconsumed and publish next tick.
+				if status == ERR_SKIP and not baseline: continue
 				if status == OK and carried != null:
 					_input_timing_carried += 1
 					timing_keys.erase(peer)
@@ -1361,6 +1523,37 @@ func _publish_state_sets(tick: int) -> void:
 						var key: String = entry[0]
 						observer.known_periods[key] = entry[1]
 						if observer.pending.get(key) == captured.get(key): observer.pending.erase(key)
+		if rotated_baseline and recovery_staged > 0 and not baseline_keys.is_empty():
+			observer.recovery_cursor = (observer.recovery_cursor + recovery_staged) % baseline_keys.size()
+		if repair != null and _state_publication_current(peer, observer, manifest) \
+				and observer.pending.get(repair_key) == repair and channel._uses_latest_recovery(peer) \
+				and channel._can_offer_character_repair(peer) \
+				and observer.known_periods.get(repair_key, -1) != repair.period:
+			var current: SimulationEntity = _runtime._typed_entities.get(repair_key)
+			if not _entity_current(current) or not _baseline_repair_eligible(current, repair): continue
+			# Coalesce the captured record, not a staged batch. A late pump can
+			# select the latest valid tick even after many ordinary publications.
+			channel._queue_character_offer(peer, _submit_character_repair.bind(peer, observer, manifest,
+				current, current.controller, repair, tick, records[repair_key], remote_records.get(repair_key, [])))
+
+
+func _submit_character_repair(peer: int, observer: StateObserver, manifest: PublishedLifecycle,
+		entity: SimulationEntity, controller: int, recovery: Recovery, tick: int, record: Array, projected: Array) -> void:
+	# A request, Visit, ownership or visibility change can race the next poll.
+	if not _state_publication_current(peer, observer, manifest) or not _entity_current(entity) \
+			or entity.controller != controller or not _baseline_repair_eligible(entity, recovery) \
+			or not channel._uses_latest_recovery(peer) or channel._publication_paused(peer): return
+	var key: String = record[0]
+	if observer.pending.get(key) != recovery or manifest.periods.get(key, -1) != recovery.period \
+			or observer.known_periods.get(key, -1) == recovery.period or tick < recovery.minimum_tick: return
+	var fields: Array = projected if not projected.is_empty() and entity.controller != peer and collision.can_project_remote_state(entity) else record[1]
+	var attempt := Time.get_ticks_msec()
+	if not _character_repair_due(recovery, attempt): return
+	recovery.character_repair_ms = attempt
+	# Even a refused optional copy consumes its interval, never the primary flight.
+	channel.send(peer, "state_set", {"tick": tick, "map_epoch": manifest.map_epoch,
+		"visit": manifest.visit, "revision": manifest.revision, "view": observer.nonce,
+		"baseline": true, "entries": [[key, recovery.period, fields, record[2], record[3], record[4]]]}, false)
 
 
 func _state_publication_current(peer: int, observer: StateObserver, manifest: PublishedLifecycle) -> bool:
@@ -1426,42 +1619,64 @@ func _state_set_requested(peer: int, value: Dictionary) -> void:
 		var entity: SimulationEntity = _runtime._typed_entities.get(key)
 		if entity == null or not relation.sees_subject(peer, entity.reference) or relation.subject_key_period(peer, key) != entry[1]: continue
 		var previous: Recovery = observer.pending.get(key)
-		if previous != null and previous.period == entry[1] and previous.minimum_tick >= entry[2]: continue
+		if previous != null and previous.period == entry[1]:
+			if previous.minimum_tick < entry[2]:
+				previous.minimum_tick = entry[2]
+			continue
 		var recovery := Recovery.new()
 		recovery.period = entry[1]; recovery.minimum_tick = entry[2]
 		recovery.birth_requested_ms = Time.get_ticks_msec()
-		if previous != null and previous.period == recovery.period:
-			recovery.birth_requested_ms = previous.birth_requested_ms
-			recovery.birth_replay_ms = previous.birth_replay_ms
 		observer.pending[key] = recovery
 
 
+static func _baseline_repair_eligible(entity: SimulationEntity, recovery: Recovery) -> bool:
+	if entity == null or entity.controller < 0: return false
+	# Server entities attempt their one-shot native birth repair first, then share
+	# the paced State-channel baseline fallback if primary recovery stays stalled.
+	# Remote Characters and unconfirmed controlled owners share this fallback;
+	# already-confirmed periods are excluded by observer.known_periods.
+	if entity.controller == 0:
+		return not recovery.birth_replaying and recovery.birth_replay_ms >= 0
+	return true
+
+
+static func _character_repair_due(recovery: Recovery, now: int) -> bool:
+	var since := maxi(recovery.birth_requested_ms, maxi(recovery.birth_replay_ms, recovery.character_repair_ms))
+	return recovery.birth_requested_ms >= 0 and now - since >= CHARACTER_REPAIR_INTERVAL_MS
+
+
 static func _native_birth_due(recovery: Recovery, now: int) -> bool:
-	return recovery.birth_requested_ms >= 0 and not recovery.birth_replaying \
-		and now - recovery.birth_requested_ms >= 500 and now - recovery.birth_replay_ms >= 500
+	return recovery.birth_requested_ms >= 0 and recovery.birth_replay_ms < 0 \
+		and not recovery.birth_replaying and now - recovery.birth_requested_ms >= 500
 
 
 func _replay_native_birth(peer: int, entity: SimulationEntity, observer: StateObserver,
 		manifest: PublishedLifecycle, recovery: Recovery) -> void:
 	var key := entity.reference._key()
 	if not _state_publication_current(peer, observer, manifest) or not _entity_current(entity) or entity.controller != 0 \
-			or observer.pending.get(key) != recovery or manifest.periods.get(key, -1) != recovery.period: return
+			or observer.pending.get(key) != recovery or manifest.periods.get(key, -1) != recovery.period \
+			or recovery.birth_replaying or recovery.birth_replay_ms >= 0 or not is_instance_valid(entity.node): return
 	var visibility: MultiplayerSynchronizer = entity.node.get_node_or_null(NodePath(_runtime.VISIBILITY_NODE))
 	if visibility == null: return
 	# Replay through Godot's own spawner, preserving its node/network identity.
 	# Do not reconstruct game scenes from untrusted State or replay gameplay.
 	recovery.birth_replaying = true
-	recovery.birth_replay_ms = Time.get_ticks_msec()
+	# A missing installation receipt does not establish a missing native Node.
+	# Repeating this reset would erase usable baselines and move the ACK floor
+	# ahead of delayed receipts forever. Keep one stable floor until installation.
 	recovery.minimum_tick = maxi(recovery.minimum_tick, _authority_tick + 1)
 	var tree := _runtime.get_tree()
 	visibility.update_visibility(peer)
-	if not _owner_current(): return
+	if not _owner_current():
+		recovery.birth_replaying = false
+		return
 	await tree.process_frame
 	recovery.birth_replaying = false
 	# A newer inventory in the same observer scope is allowed. Recompute
 	# canonical visibility rather than restoring the captured permission.
-	if not _native_birth_scope_current(peer, entity, observer) \
+	if not _owner_current() or not _native_birth_scope_current(peer, entity, observer) \
 			or not is_instance_valid(visibility): return
+	recovery.birth_replay_ms = Time.get_ticks_msec()
 	visibility.update_visibility(peer)
 
 
@@ -1479,7 +1694,7 @@ func _send_state_set_request() -> void:
 	var size := 512
 	for key: String in _state_recovering.keys():
 		var recovery := _state_recovering[key]
-		if not _retry_due(NetworkTime.tick, recovery.last_sent_tick, 6): continue
+		if recovery.last_sent_tick >= 0 and not _retry_due(NetworkTime.tick, recovery.last_sent_tick, 6): continue
 		var bound := key.to_utf8_buffer().size() * 2 + 96
 		if entries.size() >= 32 or size + bound > channel.MAX_PACKET_BYTES:
 			_send_recovery_request(entries)
@@ -1545,7 +1760,7 @@ func _retain_state_set(value: Dictionary) -> void:
 				if other != key: _forget_deferred_state(other)
 		if (previous == null and _deferred_states.size() >= DEFERRED_STATE_RECORDS) \
 			or _deferred_state_bytes - (previous.bytes if previous != null else 0) + size > DEFERRED_STATE_BYTES:
-			channel._observe_state(1, "rejected", value.tick, value.map_epoch, "deferred_capacity")
+			_observe_state_rejection(value.tick, value.map_epoch, "deferred_capacity")
 			continue
 		_forget_deferred_state(key)
 		var retained := DeferredState.new()
@@ -1575,10 +1790,16 @@ func _drain_deferred_states() -> void:
 					and manifest.visible[key] == retained.packet.entries[0][1] \
 					and (view == null or view.tick < retained.packet.tick):
 				_request_baseline(key)
-			channel._observe_state(1, "rejected", retained.packet.tick, retained.packet.map_epoch, "deferred_expired")
+			_observe_state_rejection(retained.packet.tick, retained.packet.map_epoch, "deferred_expired")
 			continue
 		_receive_state_set(retained.packet) # Revalidate scope, period, schema and freshness.
 	_draining_states = false
+
+
+func _observe_state_rejection(tick: int, map_epoch: int, reason: String) -> void:
+	if _state_reject_counts.has(reason) or _state_reject_counts.size() < 16:
+		_state_reject_counts[reason] = _state_reject_counts.get(reason, 0) + 1
+	if channel != null: channel._observe_state(1, "rejected", tick, map_epoch, reason)
 
 
 func _receive_state_set(value: Dictionary) -> void:
@@ -1590,10 +1811,10 @@ func _receive_state_set(value: Dictionary) -> void:
 		or not _uint(value.get("map_epoch")) or not _uint(value.get("visit")) \
 		or not _uint(value.get("revision")) or not value.get("baseline") is bool or not value.get("entries") is Array \
 		or value.entries.size() > 32:
-		if channel != null: channel._observe_state(1, "rejected", -1, -1, "invalid_state_set_header")
+		_observe_state_rejection(-1, -1, "invalid_state_set_header")
 		return
 	if not _state_scope_current(value):
-		channel._observe_state(1, "rejected", value.tick, value.map_epoch, "state_scope")
+		_observe_state_rejection(value.tick, value.map_epoch, "state_scope")
 		return
 	# The complete local manifest authorizes each period. A newer unrelated
 	# revision must not stall unchanged entities; new periods still fail below.
@@ -1601,7 +1822,7 @@ func _receive_state_set(value: Dictionary) -> void:
 	for entry: Variant in value.entries:
 		if not entry is Array or entry.size() != 6 or not entry[0] is String or not _uint(entry[1]) \
 				or not entry[2] is Array or not _uint(entry[3]) or not _uint(entry[4]) or not entry[5] is bool:
-			channel._observe_state(1, "rejected", value.tick, value.map_epoch, "invalid_state_entry")
+			_observe_state_rejection(value.tick, value.map_epoch, "invalid_state_entry")
 			return
 	# Scope and complete entry structure precede every feedback side effect.
 	# State can survive on its independent channel while native-reliable metadata
@@ -1615,34 +1836,34 @@ func _receive_state_set(value: Dictionary) -> void:
 		return
 	var manifest := _state_set_manifest
 	if not _state_set_current(value, manifest):
-		channel._observe_state(1, "rejected", value.tick, value.map_epoch, "manifest_scope")
+		_observe_state_rejection(value.tick, value.map_epoch, "manifest_scope")
 		return
 	for entry: Array in value.entries:
 		if not _state_set_current(value, manifest): return
 		var key: String = entry[0]
 		if manifest.visible.get(key, -1) != entry[1] or _retired_entities.has(key):
-			channel._observe_state(1, "rejected", value.tick, value.map_epoch, "visibility_or_period")
+			_observe_state_rejection(value.tick, value.map_epoch, "visibility_or_period")
 			continue
 		var entity: SimulationEntity = _runtime._typed_entities.get(key)
 		var view: View = _views.get(key)
 		if entity == null or view == null:
-			channel._observe_state(1, "rejected", value.tick, value.map_epoch, "entity_not_spawned")
+			_observe_state_rejection(value.tick, value.map_epoch, "entity_not_spawned")
 			continue
 		if manifest.kinds.get(key, "") != entity.model_kind.kind_id:
-			channel._observe_state(1, "rejected", value.tick, value.map_epoch, "kind_mismatch")
+			_observe_state_rejection(value.tick, value.map_epoch, "kind_mismatch")
 			continue
 		var period: int = entry[1]
 		var recovery: Recovery = _state_recovering.get(key)
 		if recovery != null and (period != recovery.period or int(value.tick) < recovery.minimum_tick):
-			channel._observe_state(1, "rejected", value.tick, value.map_epoch, "recovery_floor")
+			_observe_state_rejection(value.tick, value.map_epoch, "recovery_floor")
 			continue
 		# A full State may refresh an already installed generation/period after
 		# history loss, even while a reliable recovery reply is delayed. Initial
-		# or changed periods still require their first reliable baseline. Scope,
+		# or changed periods still require their first explicit baseline. Scope,
 		# current authorization and the pending freshness floor were checked above.
 		var installed := view.tick >= 0 and period == view.period
 		if period < view.period or (not value.baseline and not installed):
-			channel._observe_state(1, "rejected", value.tick, value.map_epoch, "initial_baseline_required")
+			_observe_state_rejection(value.tick, value.map_epoch, "initial_baseline_required")
 			continue
 		var fields: Array = entry[2]
 		if RemoteGrid.is_packed(fields):
@@ -1829,11 +2050,11 @@ func _apply_state(entity: SimulationEntity, view: View, period: int, tick: int,
 		map_epoch: int, deferred_lifecycle: bool) -> void:
 	var key := entity.reference._key()
 	if tick <= view.tick:
-		if channel != null: channel._observe_state(1, "rejected", tick, map_epoch, "nonadvancing_tick")
+		_observe_state_rejection(tick, map_epoch, "nonadvancing_tick")
 		return
 	var state := SimulationCodec._decode_network(fields, entity.model_kind.state_schema) as SimState
 	if state == null:
-		if channel != null: channel._observe_state(1, "rejected", tick, map_epoch, "state_schema")
+		_observe_state_rejection(tick, map_epoch, "state_schema")
 		_runtime._typed_fail("SYNC_SCHEMA_MISMATCH", "Authoritative State does not match the registered schema")
 		return
 	var first := not view.baseline or view.period != period
@@ -1842,11 +2063,15 @@ func _apply_state(entity: SimulationEntity, view: View, period: int, tick: int,
 	# separately admits strictly newer confirmed authority without granting replay.
 	var expired_owner := entity.controller == _runtime.multiplayer.get_unique_id() \
 		and view.announced and view.period == period \
-		and NetworkTime.tick - tick >= NetworkRollback.history_limit
+		and NetworkTime.tick - tick >= _clock_recovery.prediction_history_limit()
 	if first or discontinuity:
 		view.buffer.clear()
 		# A replacement permission period/reset owns a new display frontier.
-		if view.period != period or discontinuity: view.presented_tick = -1
+		if view.period != period or discontinuity:
+			view.presented_tick = -1
+			view.guard = null
+	if (_guard_seconds > 0.0 or _dual_stall_seconds > 0.0) and (view.period != period or tick > view.tick):
+		view.progress_ms = Time.get_ticks_msec()
 	view.period = period
 	view.tick = tick
 	view.state = state
@@ -1855,6 +2080,8 @@ func _apply_state(entity: SimulationEntity, view: View, period: int, tick: int,
 	view.control_ack = controls
 	view.action_ack = actions
 	view.baseline = not expired_owner
+	if view.baseline and _state_set_manifest != null:
+		_state_set_manifest.missing_from.erase(key)
 	if channel != null and entity.controller == _runtime.multiplayer.get_unique_id():
 		channel._observe_state(1, "applied", tick, map_epoch, "history_window" if expired_owner else "usable_state")
 	if entity.controller == _runtime.multiplayer.get_unique_id() and (first or discontinuity):
@@ -1884,7 +2111,10 @@ func _apply_state(entity: SimulationEntity, view: View, period: int, tick: int,
 		return
 	if not expired_owner and (first or (discontinuity and entity.controller == _runtime.multiplayer.get_unique_id())):
 		view.presented_tick = tick
-		entity.binding._present(state, true)
+		# On a same-period baseline refresh the regular render pass owns
+		# recovery. Do not flash bare authority before its first sample.
+		if view.guard == null or not view.guard.active():
+			entity.binding._present(state, true)
 		if not _entity_current(entity): return
 		if entity.controller != _runtime.multiplayer.get_unique_id(): _announce_view(entity, view)
 	if _stopped or not _runtime._typed_entities.has(entity.reference._key()): return
@@ -2047,6 +2277,12 @@ func leave_map(_map_name: String = "") -> void:
 	_lifecycle_recovery_started_ms = -1
 	_lifecycle_recovery_polled_ms = 0
 	_lifecycle_recovery_elapsed_ms = 0
+	_lifecycle_transport_paused = false
+	_lifecycle_transport_pause_ms = 0
+	_lifecycle_resume_credits.clear()
+	_lifecycle_timeout_emitted = false
+	_state_reject_counts.clear()
+	_lifecycle_deadlines.clear()
 	_lifecycle_recovery_target_revision = 0
 	_lifecycle_request_sent_ms = -1000
 	_authority_tick = -1
@@ -2078,6 +2314,13 @@ func _install_prediction_checkpoint(entity: SimulationEntity, view: View, reset:
 		if status != OK:
 			_runtime._typed_fail("SYNC_PREDICTION_INVALID", "Could not bind the existing prediction history")
 			return
+		_prediction._owner_history = _clock_recovery._owner_history
+		if (_guard_distance > 0.0 or _guard_seconds > 0.0 or _dual_stall_seconds > 0.0 or _correction_distances != Vector3.ZERO) \
+				and (view.state is MotionState2D or view.state is MotionState3D):
+			if view.guard == null:
+				view.guard = OwnerGuard.new(_guard_distance, _guard_seconds, _correction_distances,
+					_dual_stall_seconds, _turn_stop_smoothing)
+			_prediction.bind_presentation_guard(view.guard)
 		var observer := SessionMetrics.instance()
 		if observer != null: _prediction.metrics = observer.monitoring()._owner_motion
 	# 完整 S(tick) 覆盖过去动作的结果；只使未来动作执行计划变化的区间失效。
@@ -2183,6 +2426,8 @@ func _prediction_dependency_wait(entity: SimulationEntity, initial: SimState) ->
 	if not _entity_current(entity): return ERR_UNAVAILABLE
 	entity.binding._restore_state(initial)
 	_prediction_waiting_collision = true
+	var view: View = _views.get(entity.reference._key())
+	if view != null and view.guard != null: view.guard.reset()
 	if _prediction != null: _prediction.set_paused(true)
 	return ERR_BUSY
 
@@ -2389,8 +2634,21 @@ func process_frame(_delta: float = 0.0) -> void:
 				# History expiry prevents replay, not display of a newer complete
 				# confirmed State. Never rewind a completed prediction, authorize a
 				# new period, or expose an unannounced/incomplete Character.
-				if _local_entity() != entity or not view.announced or view.state == null or view.tick <= view.presented_tick \
-						or not _prediction_entry_ready(view): continue
+				if _local_entity() != entity or not view.announced or view.state == null or not _prediction_entry_ready(view):
+					continue
+				if view.tick <= view.presented_tick:
+					# Only a detached, already displayed pose may finish settling
+					# while the simulation waits for a complete new baseline.
+					if view.guard != null:
+						var held: Variant = view.guard.settle_waiting(view.state.position, elapsed)
+						if held != null:
+							var pose := entity.binding.presented_state()
+							if pose != null:
+								values = entity.binding._state_values(pose)
+								values[OwnerGuard.POSITION] = held
+								entity.binding._present_values(values, true)
+								if not _owner_current(): return
+					continue
 				values = entity.binding._state_values(view.state)
 			else:
 				values = entity.binding._state_values()
@@ -2398,6 +2656,8 @@ func process_frame(_delta: float = 0.0) -> void:
 					if not _prediction.interpolate_presentation(values, elapsed): continue
 					if not _prediction._paused:
 						presented_tick = _prediction._presentation_frontier if _prediction._presentation_pending else _prediction.predicted_tick()
+			if view.guard != null:
+				_guard_owner(view, values, elapsed, rtt, now)
 			view.presented_tick = presented_tick
 			entity.binding._present_values(values, true)
 			if not _owner_current(): return
@@ -2424,6 +2684,21 @@ func process_frame(_delta: float = 0.0) -> void:
 	_dispatch_events(cursor)
 	if _stopped: return
 	_expire_events(_authority_tick)
+
+
+# Only the detached owner motion sample is adjustable. Keep collision waits,
+# confirmed-only fallback and all input, action and simulation paths exact.
+func _guard_owner(view: View, values: Dictionary, elapsed: float, rtt: float, now_usec: int) -> void:
+	if not view.baseline or _prediction == null or not _prediction.has_baseline() or _prediction._paused or view.reset_prediction:
+		view.guard.reset()
+		return
+	var age := maxi(0, NetworkTime.tick - view.tick)
+	var now := int(now_usec / 1000)
+	view.guard.apply(values, view.state.position, age, NetworkTime.tickrate,
+		_clock_recovery.prediction_history_limit(), input_progress_age(now), rtt, elapsed,
+		_prediction.presentation_ready(), maxi(0, now - view.progress_ms)
+			if _guard_seconds > 0.0 or _dual_stall_seconds > 0.0 else 0,
+		view.tick, _prediction._completed_authority_tick)
 
 
 func _resolve_action(resolution: Transaction.Resolution) -> void:
@@ -2672,8 +2947,11 @@ const LIFECYCLE_MAX_PARTS := 128
 const LIFECYCLE_MAX_PENDING := 16
 const LIFECYCLE_RECOVERY_RETRY_MS := 500
 const LIFECYCLE_RECOVERY_TIMEOUT_MS := 5000
+const LIFECYCLE_POST_RESUME_GRACE_MS := 2500
+const LIFECYCLE_TRANSPORT_PAUSE_CAP_MS := 30000
 const LIFECYCLE_RECOVERY_FRAME_MS := 250
 const LIFECYCLE_REPLAY_PARTS_PER_TICK := 2
+const LIFECYCLE_TIMEOUT_DIAGNOSTIC_LIMIT := 8
 
 
 # Read the collision owner's live body index for each observer. Sending to a
@@ -2754,6 +3032,11 @@ func _publish_lifecycle(commit: Transaction.Commit) -> void:
 			_runtime.remove_player(peer, "SYNC_LIFECYCLE_OVERFLOW", "Map exceeds the negotiated lifecycle capacity")
 			if not _owner_current(): return
 			continue
+		# A changed publication can supersede a scheduled replay before its
+		# first send. Recheck the new floor and the original observer.
+		var observer: StateObserver = _state_observers.get(peer)
+		var restart := same_scope and previous.replay_part == 0 and previous.restart_from_revision >= replay_floor \
+			and observer != null and observer.nonce == previous.restart_view
 		var sent := true
 		var wire_parts: Array[Dictionary] = []
 		for part: int in parts:
@@ -2763,7 +3046,7 @@ func _publish_lifecycle(commit: Transaction.Commit) -> void:
 				"visit": visit, "visible": visible.slice(start, start + LIFECYCLE_PART_ENTRIES),
 				"retired": retired.slice(start, start + LIFECYCLE_PART_ENTRIES), "collision_ready": collision_ready}
 			wire_parts.append(packet.duplicate(true))
-			var status: int = channel.send(peer, "lifecycle", packet)
+			var status: int = channel.send(peer, "lc_replay" if restart and part == 0 else "lifecycle", packet)
 			if status != OK:
 				sent = false
 				_runtime.remove_player(peer, "SYNC_LIFECYCLE_FAILED", "Could not publish the committed lifecycle barrier")
@@ -2773,6 +3056,8 @@ func _publish_lifecycle(commit: Transaction.Commit) -> void:
 			var published := PublishedLifecycle.new()
 			published.visible_keys = visible_keys
 			for item: Array in visible: published.periods[item[0]] = item[1]
+			# String keys and integer periods form an immutable delivery scope.
+			published.periods.make_read_only()
 			published.revision = revision
 			published.relation_token = token
 			published.map_name = map_name
@@ -2786,7 +3071,7 @@ func _publish_lifecycle(commit: Transaction.Commit) -> void:
 			_published_lifecycles[peer] = published
 
 
-func _lifecycle_requested(peer: int, value: Dictionary) -> void:
+func _lifecycle_requested(peer: int, value: Dictionary, restart := false) -> void:
 	if not channel._uses_state_sets(peer) or value.size() != 4 \
 			or not value.get("view") is String or not Channel.Packets.valid_nonce(value.view) \
 			or not _uint(value.get("map_epoch")) or not _uint(value.get("visit")) \
@@ -2801,6 +3086,8 @@ func _lifecycle_requested(peer: int, value: Dictionary) -> void:
 	var now := Time.get_ticks_msec()
 	if manifest.replay_part >= 0 or now < manifest.replay_after_ms: return
 	manifest.replay_after_ms = now + LIFECYCLE_RECOVERY_RETRY_MS
+	manifest.restart_from_revision = int(value.revision) if restart else -1
+	manifest.restart_view = value.view if restart else ""
 	manifest.replay_part = 0
 
 
@@ -2813,8 +3100,10 @@ func _replay_lifecycle(peer: int, manifest: PublishedLifecycle) -> bool:
 			manifest.replay_part = -1
 			break
 		var packet: Dictionary = manifest.wire_parts[manifest.replay_part].duplicate(true)
+		var restart := manifest.replay_part == 0 and manifest.restart_from_revision >= manifest.replay_floor_revision \
+			and observer.nonce == manifest.restart_view
 		manifest.replay_part += 1
-		var status: int = channel.send(peer, "lifecycle", packet)
+		var status: int = channel.send(peer, "lc_replay" if restart else "lifecycle", packet)
 		if status != OK:
 			if _state_publication_current(peer, observer, manifest):
 				if status == ERR_BUSY:
@@ -2828,32 +3117,113 @@ func _replay_lifecycle(peer: int, manifest: PublishedLifecycle) -> bool:
 	return observer != null and _state_publication_current(peer, observer, manifest)
 
 
+func _lifecycle_now_ms() -> int:
+	return Time.get_ticks_msec()
+
+
+# Observations between polls sample the same bounded interval. Only the
+# recovery poll commits it, even when several inventories arrive together.
+func _lifecycle_service_ms(now: int) -> int:
+	if channel != null and (channel._publication_paused(1) or (channel._transport_recovering(1) and _lifecycle_transport_pause_ms < LIFECYCLE_TRANSPORT_PAUSE_CAP_MS)):
+		return _lifecycle_recovery_elapsed_ms
+	var anchor := _lifecycle_recovery_polled_ms
+	if _lifecycle_transport_paused and channel != null:
+		var bound_ms: int = channel._transport_route_bound_ms(1)
+		anchor = clampi(bound_ms, anchor, now) if bound_ms >= 0 else now
+	return _lifecycle_recovery_elapsed_ms + clampi(now - anchor, 0, LIFECYCLE_RECOVERY_FRAME_MS)
+
+
 func _note_lifecycle_gap(revision: int) -> void:
-	if _authority: return
+	if _authority or (not _lifecycle_deadlines.is_empty() and revision <= _lifecycle_recovery_target_revision): return
+	var now := _lifecycle_now_ms()
 	if _lifecycle_recovery_started_ms < 0:
-		_lifecycle_recovery_started_ms = Time.get_ticks_msec()
-		_lifecycle_recovery_polled_ms = _lifecycle_recovery_started_ms
+		_lifecycle_recovery_started_ms = now
+		_lifecycle_recovery_polled_ms = now
 		_lifecycle_recovery_elapsed_ms = 0
-	_lifecycle_recovery_target_revision = maxi(_lifecycle_recovery_target_revision, revision)
+		_lifecycle_transport_pause_ms = 0
+	var stamp := _lifecycle_service_ms(now)
+	if not _lifecycle_deadlines.is_empty():
+		stamp = maxi(stamp, int(_lifecycle_deadlines.keys().back()))
+	_lifecycle_deadlines[stamp] = revision
+	_lifecycle_recovery_target_revision = revision
+
+
+func _oldest_lifecycle_gap_ms() -> int:
+	for stamp: int in _lifecycle_deadlines: return stamp
+	return 0
+
+
+func _lifecycle_stamp_credit(stamp: int) -> int:
+	return _lifecycle_resume_credits.get(stamp, 0)
 
 
 func _recover_lifecycle() -> void:
 	if _authority or not _owner_current(): return
 	if _lifecycle_assembly != null: _note_lifecycle_gap(_lifecycle_assembly.revision)
-	if _lifecycle_recovery_started_ms < 0 or channel == null or channel._publication_paused(1): return
-	var now := Time.get_ticks_msec()
-	# A frozen frame cannot send requests or install replies. Charge bounded
-	# frame service, never renew the budget for packets, revisions or retries.
-	_lifecycle_recovery_elapsed_ms += clampi(now - _lifecycle_recovery_polled_ms, 0, LIFECYCLE_RECOVERY_FRAME_MS)
+	if _lifecycle_recovery_started_ms < 0 or channel == null: return
+	var now := _lifecycle_now_ms()
+	if channel._publication_paused(1):
+		_lifecycle_recovery_polled_ms = now
+		return
+	var transport_recovering := channel._transport_recovering(1)
+	if transport_recovering and _lifecycle_transport_pause_ms < LIFECYCLE_TRANSPORT_PAUSE_CAP_MS:
+		if _lifecycle_transport_paused:
+			_lifecycle_transport_pause_ms = mini(LIFECYCLE_TRANSPORT_PAUSE_CAP_MS,
+				_lifecycle_transport_pause_ms + clampi(now - _lifecycle_recovery_polled_ms, 0, LIFECYCLE_RECOVERY_FRAME_MS))
+		_lifecycle_transport_paused = true
+		_lifecycle_recovery_polled_ms = now
+		if _lifecycle_transport_pause_ms < LIFECYCLE_TRANSPORT_PAUSE_CAP_MS:
+			return
+	_retire_coalesced_waits()
+	var route_rebound := false
+	if _lifecycle_transport_paused:
+		_lifecycle_transport_paused = false
+		var bound_ms: int = channel._transport_route_bound_ms(1)
+		if not transport_recovering and bound_ms >= 0:
+			route_rebound = true
+			_lifecycle_transport_pause_ms = 0
+			_lifecycle_recovery_polled_ms = clampi(bound_ms, _lifecycle_recovery_polled_ms, now)
+			for stamp: int in _lifecycle_deadlines:
+				if _lifecycle_resume_credits.has(stamp): continue
+				var prior_age := maxi(0, _lifecycle_recovery_elapsed_ms - stamp)
+				var remaining := maxi(0, LIFECYCLE_RECOVERY_TIMEOUT_MS - prior_age)
+				if remaining < LIFECYCLE_POST_RESUME_GRACE_MS:
+					# One bounded post-resume service floor per gap so silence preceding
+					# UDP handoff cannot immediately expire before resumed replies arrive.
+					_lifecycle_resume_credits[stamp] = mini(prior_age, LIFECYCLE_POST_RESUME_GRACE_MS - remaining)
+		else:
+			_lifecycle_recovery_polled_ms = now
+	_lifecycle_recovery_elapsed_ms = _lifecycle_service_ms(now)
 	_lifecycle_recovery_polled_ms = now
-	var age := _lifecycle_recovery_elapsed_ms
+	if _lifecycle_deadlines.is_empty(): return
+	var oldest := _oldest_lifecycle_gap_ms()
+	var raw_age := maxi(0, _lifecycle_recovery_elapsed_ms - oldest)
+	var credit := _lifecycle_stamp_credit(oldest)
+	var age := maxi(0, raw_age - credit)
 	if age >= LIFECYCLE_RECOVERY_TIMEOUT_MS:
+		_emit_lifecycle_timeout_diagnostics(age, now)
 		_runtime._typed_fail("SYNC_LIFECYCLE_TIMEOUT", "Entity inventory or initial State could not be restored; re-enter the game")
 		return
-	if age < LIFECYCLE_RECOVERY_RETRY_MS or now - _lifecycle_request_sent_ms < LIFECYCLE_RECOVERY_RETRY_MS: return
-	if _state_set_manifest != null and _state_set_manifest.revision >= _lifecycle_recovery_target_revision \
-			and _lifecycle_assembly == null: return
 	if not channel._uses_state_sets(1): return
+	var manifest_missing := _lifecycle_assembly != null or _state_set_manifest == null \
+		or _state_set_manifest.revision < _lifecycle_recovery_target_revision
+	var sent_state_recovery := false
+	if route_rebound and not _state_recovering.is_empty():
+		for key: String in _state_recovering.keys():
+			var view: View = _views.get(key)
+			var rec: Recovery = _state_recovering[key]
+			if _retired_entities.has(key) or (view != null and view.baseline
+					and (view.period > rec.period or (view.period == rec.period and view.tick >= rec.minimum_tick))):
+				_state_recovering.erase(key)
+		if not _state_recovering.is_empty():
+			if _state_nonce.is_empty(): _state_nonce = Crypto.new().generate_random_bytes(16).hex_encode()
+			for recovery: Recovery in _state_recovering.values():
+				recovery.last_sent_tick = -1
+			_send_state_set_request()
+			sent_state_recovery = true
+			if not _owner_current(): return
+	if not manifest_missing: return
+	if not route_rebound and (raw_age < LIFECYCLE_RECOVERY_RETRY_MS or now - _lifecycle_request_sent_ms < LIFECYCLE_RECOVERY_RETRY_MS): return
 	if _state_nonce.is_empty(): _state_nonce = Crypto.new().generate_random_bytes(16).hex_encode()
 	_lifecycle_request_sent_ms = now
 	var nonce := _state_nonce
@@ -2861,12 +3231,16 @@ func _recover_lifecycle() -> void:
 	var visit: int = _runtime._transfer._epoch
 	# The original subscription can be lost with the first metadata. Register
 	# the same observer idempotently before asking it to replay that inventory.
-	_send_recovery_request([])
-	if not _owner_current() or _state_nonce != nonce or _runtime.current_map_epoch() != epoch \
-			or _runtime._transfer._epoch != visit: return
+	if not sent_state_recovery:
+		_send_recovery_request([])
+		if not _owner_current() or _state_nonce != nonce or _runtime.current_map_epoch() != epoch \
+				or _runtime._transfer._epoch != visit: return
 	# Backpressure can refuse a request. Retry within the original deadline,
 	# without treating local submission as a received or applied manifest.
-	channel.send(1, "lifecycle_request", {"view": nonce, "map_epoch": epoch,
+	# Opt in only for superseded prefixes. Older servers can still repair
+	# exact revisions. Only the authority knows about missed retirements.
+	var restart := _lifecycle_assembly != null and _lifecycle_recovery_target_revision > _lifecycle_assembly.revision
+	channel.send(1, "lifecycle_restart_request" if restart else "lifecycle_request", {"view": nonce, "map_epoch": epoch,
 		"visit": visit, "revision": _lifecycle_revision})
 
 
@@ -2900,7 +3274,8 @@ func _receive_lifecycle_progress(value: Dictionary) -> void:
 		_note_lifecycle_gap(int(value.revision))
 
 
-func _receive_lifecycle(value: Dictionary) -> void:
+func _receive_lifecycle(value: Dictionary, restart := false) -> void:
+	if restart and (value.get("part") != 0 or not channel._uses_state_sets(1)): return
 	if value.size() != 9 or not _uint(value.get("revision")) or value.revision < 1 \
 			or value.revision <= _lifecycle_revision or not _uint(value.get("tick")) or not _uint(value.get("map_epoch")) \
 			or int(value.map_epoch) != _runtime.current_map_epoch() \
@@ -2918,19 +3293,26 @@ func _receive_lifecycle(value: Dictionary) -> void:
 		if channel._uses_state_sets(1) and (not item[2] is String or catalog == null or catalog.for_id(item[2]) == null): return
 	for key: Variant in value.retired:
 		if not key is String or key.length() > 2300: return
-	if value.part == 0:
-		if _lifecycle_assembly != null or (not _lifecycle_pending.is_empty() and (value.tick <= _lifecycle_pending.back().tick \
-			or value.revision <= _lifecycle_pending.back().revision)): return
-		_lifecycle_assembly = Lifecycle.new()
-		_lifecycle_assembly.revision = int(value.revision)
-		_lifecycle_assembly.tick = int(value.tick)
-		_lifecycle_assembly.state_tick = int(value.tick)
-		_lifecycle_assembly.map_epoch = int(value.map_epoch)
-		_lifecycle_assembly.visit = int(value.visit)
-		_lifecycle_assembly.parts = int(value.parts)
-		_lifecycle_assembly.collision_ready = value.collision_ready
-		_note_lifecycle_gap(int(value.revision))
 	var frame := _lifecycle_assembly
+	if value.part == 0:
+		if not _lifecycle_pending.is_empty() and (value.tick <= _lifecycle_pending.back().tick \
+				or value.revision <= _lifecycle_pending.back().revision): return
+		if frame != null:
+			if value.tick <= frame.tick or value.revision <= frame.revision \
+					or value.map_epoch != frame.map_epoch or value.visit != frame.visit: return
+			if not restart:
+				_note_lifecycle_gap(int(value.revision))
+				return
+		# Validate a replacement in isolation. No partial inventory can grant
+		# readiness, retire a replica or discharge an outstanding deadline.
+		frame = Lifecycle.new()
+		frame.revision = int(value.revision)
+		frame.tick = int(value.tick)
+		frame.state_tick = int(value.tick)
+		frame.map_epoch = int(value.map_epoch)
+		frame.visit = int(value.visit)
+		frame.parts = int(value.parts)
+		frame.collision_ready = value.collision_ready
 	if frame == null or frame.tick != int(value.tick) or frame.revision != int(value.revision) \
 			or frame.map_epoch != int(value.map_epoch) or frame.visit != int(value.visit) or frame.next_part != int(value.part) \
 			or frame.parts != int(value.parts) or frame.collision_ready != value.collision_ready: return
@@ -2942,6 +3324,9 @@ func _receive_lifecycle(value: Dictionary) -> void:
 		if key in frame.retired: return
 		frame.retired.append(key)
 	frame.next_part += 1
+	if value.part == 0:
+		_lifecycle_assembly = frame
+		_note_lifecycle_gap(frame.revision)
 	if frame.next_part < frame.parts: return
 	_lifecycle_assembly = null
 	_authority_tick = maxi(_authority_tick, frame.tick)
@@ -2961,6 +3346,7 @@ func _receive_lifecycle(value: Dictionary) -> void:
 	if channel != null and channel._uses_state_sets(1):
 		# Complete metadata replaces admission membership independently of the frontier.
 		# Reliable event retirements precede it on this same ordered stream.
+		var previous := _state_set_manifest
 		_state_set_manifest = frame
 		# Keep the oldest finite permission fence and coalesce only newer ones.
 		# Continuous new replicas must not replace an unfinished oldest fence.
@@ -2971,10 +3357,38 @@ func _receive_lifecycle(value: Dictionary) -> void:
 		# Request the current set again rather than trusting an ordinary State.
 		for key: String in frame.visible:
 			var view: View = _views.get(key)
-			if view == null or not view.baseline or view.period != frame.visible[key]: _request_baseline(key)
+			if view == null or not view.baseline or view.period != frame.visible[key]:
+				# A replacement may cover an unknown prefix. Until this key is
+				# installed, retain the earliest possible missing revision.
+				frame.missing_from[key] = previous.missing_from.get(key, previous.revision + 1) if previous != null else 1
+				_request_baseline(key)
 	_lifecycle_pending.append(frame)
 	_advance_lifecycle()
 	_drain_deferred_states()
+
+
+func _retire_lifecycle_waits(through: int) -> void:
+	while not _lifecycle_deadlines.is_empty():
+		var stamp := _oldest_lifecycle_gap_ms()
+		if _lifecycle_deadlines[stamp] > through: break
+		_lifecycle_deadlines.erase(stamp)
+		_lifecycle_resume_credits.erase(stamp)
+
+
+func _retire_coalesced_waits() -> void:
+	var current := _state_set_manifest
+	if current == null or _lifecycle_pending.is_empty() or _lifecycle_deadlines.is_empty(): return
+	# Only retire timers below the oldest real permission fence. Never move
+	# the installed tick, collision barrier or gameplay readiness here.
+	var through := _lifecycle_pending[0].revision - 1
+	if _lifecycle_deadlines[_oldest_lifecycle_gap_ms()] > through: return
+	for key: String in current.missing_from:
+		if _retired_entities.has(key): continue
+		var view: View = _views.get(key)
+		if view == null or not view.baseline or view.period < current.visible[key]:
+			through = mini(through, current.missing_from[key] - 1)
+			if through <= _lifecycle_revision: return
+	_retire_lifecycle_waits(through)
 
 
 func _advance_lifecycle() -> void:
@@ -3001,13 +3415,163 @@ func _advance_lifecycle() -> void:
 		_lifecycle_applied = pending
 		_collision_ready = pending.collision_ready
 		_lifecycle_pending.pop_front()
+		_retire_lifecycle_waits(_lifecycle_revision)
 	if _lifecycle_assembly == null and _lifecycle_pending.is_empty() \
 			and _lifecycle_revision >= _lifecycle_recovery_target_revision:
 		_lifecycle_recovery_started_ms = -1
 		_lifecycle_recovery_polled_ms = 0
 		_lifecycle_recovery_elapsed_ms = 0
+		_lifecycle_transport_paused = false
+		_lifecycle_transport_pause_ms = 0
+		_lifecycle_resume_credits.clear()
+		_lifecycle_deadlines.clear()
 		_lifecycle_recovery_target_revision = 0
 	_resume_prediction()
+
+
+# Read-only bounded diagnostic snapshot emitted immediately before terminal
+# SYNC_LIFECYCLE_TIMEOUT. Never mutates simulation, transport or recovery state.
+func _lifecycle_timeout_diagnostics(age: int, now: int) -> Dictionary:
+	var local_peer := _runtime.multiplayer.get_unique_id() if _runtime.is_inside_tree() and _runtime.multiplayer != null and _runtime.multiplayer.has_multiplayer_peer() else 0
+	var clock: Node = _runtime.get_node_or_null("/root/NetworkTime") if _runtime.is_inside_tree() else null
+	var missing_entities: Array[Dictionary] = []
+	var missing_count := 0
+	var has_unspawned := false
+	var has_missing_baseline := false
+	var has_period_mismatch := false
+	if not _lifecycle_pending.is_empty():
+		var pending := _lifecycle_pending[0]
+		var current := _state_set_manifest
+		var newer_inventory := current != null and current.revision > pending.revision \
+			and current.map_epoch == pending.map_epoch and current.visit == pending.visit
+		for key: String in pending.visible:
+			if _retired_entities.has(key): continue
+			if newer_inventory and not current.visible.has(key): continue
+			var expected_period: int = pending.visible[key]
+			var entity: SimulationEntity = _runtime._typed_entities.get(key)
+			var view: View = _views.get(key)
+			if view != null and view.baseline and view.period >= expected_period: continue
+			missing_count += 1
+			if entity == null or view == null: has_unspawned = true
+			elif not view.baseline: has_missing_baseline = true
+			else: has_period_mismatch = true
+			if missing_entities.size() >= LIFECYCLE_TIMEOUT_DIAGNOSTIC_LIMIT: continue
+			var role := "unspawned"
+			if entity != null:
+				role = "server_entity" if entity.controller == 0 else ("local" if local_peer > 0 and entity.controller == local_peer else "remote_character")
+			var kind_id := str(pending.kinds.get(key, entity.model_kind.kind_id if entity != null and entity.model_kind != null else ""))
+			missing_entities.append({
+				"kind": kind_id.left(64),
+				"role": role,
+				"spawned": entity != null,
+				"has_view": view != null,
+				"view_baseline": view != null and view.baseline,
+				"view_period": view.period if view != null else -1,
+				"expected_period": expected_period,
+				"view_tick": view.tick if view != null else -1,
+				"recovering": _state_recovering.has(key),
+			})
+	var cause := "unknown"
+	if missing_count > 0:
+		if has_unspawned: cause = "entity_not_spawned"
+		elif has_missing_baseline: cause = "baseline_missing"
+		elif has_period_mismatch: cause = "period_mismatch"
+	elif _lifecycle_assembly != null: cause = "assembly_incomplete"
+	elif _state_set_manifest == null or _state_set_manifest.revision < _lifecycle_recovery_target_revision: cause = "manifest_missing"
+	var channel_valid := is_instance_valid(channel)
+	var delivery: SessionTransport = channel._delivery if channel_valid and is_instance_valid(channel._delivery) else null
+	var delivery_streams := {}
+	if delivery != null:
+		var reliable_obs := delivery._reliable.observation(1, now)
+		var window_obs := delivery._window.observation(1, now)
+		if reliable_obs.has("sdk.reliable") or delivery._reliable.policies.has("sdk.reliable"):
+			var rrow: Dictionary = reliable_obs.get("sdk.reliable", {})
+			delivery_streams["sdk.reliable"] = {
+				"active": not rrow.is_empty(),
+				"data_sent": int(rrow.get("data_sent", 0)),
+				"data_received": int(rrow.get("data_received", 0)),
+				"messages_received": int(rrow.get("messages_received", 0)),
+				"batches_submitted": int(rrow.get("batches_submitted", 0)),
+				"confirmed_sequence": int(rrow.get("confirmed_sequence", 0)),
+				"pending_batches": int(rrow.get("pending_batches", 0)),
+				"recovery_pending": bool(rrow.get("recovery_pending", false)),
+				"no_update_ms": rrow.get("no_update_ms"),
+			}
+		for stream: String in ["sdk.recovery", "sdk.state", "sdk.controls", "sdk.installation"]:
+			var configured := delivery._window._policies.has(stream)
+			if not window_obs.has(stream) and not configured: continue
+			var row: Dictionary = window_obs.get(stream, {})
+			var mode: int = int(delivery._window._policies[stream].mode) if configured else int(row.get("mode", -1))
+			var window_ack := mode == DeliveryPolicy.Mode.WINDOW_ACK
+			delivery_streams[stream] = {
+				"active": not row.is_empty(),
+				"data_sent": int(row.get("data_sent", 0)),
+				"data_received": int(row.get("data_received", 0)),
+				"messages_received": int(row.get("messages_received", 0)),
+				"batches_submitted": int(row.get("batches_submitted", 0)),
+				"batches_acked": int(row.get("batches_acked", 0)) if window_ack else null,
+				"expired_unconfirmed": int(row.get("expired_unconfirmed", 0)) if window_ack else null,
+				"pending_batches": int(row.get("pending_batches", 0)),
+				"duplicate_fragments": int(row.get("duplicate_fragments", 0)),
+				"stale_fragments": int(row.get("stale_fragments", 0)),
+				"no_update_ms": row.get("no_update_ms"),
+			}
+	var provider: Variant = _runtime.get("transfer_diagnostic_context")
+	var context: MapTransferDiagnosticContext = provider.call() if provider is Callable and provider.is_valid() else null
+	var record := context.to_wire() if context != null else {}
+	var applied_credit := _lifecycle_stamp_credit(_oldest_lifecycle_gap_ms()) if not _lifecycle_deadlines.is_empty() else 0
+	record.merge({
+		"event": "gamewave.sync_health",
+		"event_type": "sync_lifecycle_timeout",
+		"level": "WARN",
+		"log_level": "WARN",
+		"component": "sync",
+		"schema_version": 1,
+		"source_role": "client",
+		"timestamp_ms": int(Time.get_unix_time_from_system() * 1000.0),
+		"monotonic_ms": now,
+		"cause": cause,
+		"age_ms": age,
+		"elapsed_ms": _lifecycle_recovery_elapsed_ms,
+		"resume_credit_ms": applied_credit,
+		"resume_grace_used": applied_credit > 0,
+		"lifecycle_revision": _lifecycle_revision,
+		"target_revision": _lifecycle_recovery_target_revision,
+		"manifest_revision": _state_set_manifest.revision if _state_set_manifest != null else 0,
+		"pending_count": _lifecycle_pending.size(),
+		"assembly_revision": _lifecycle_assembly.revision if _lifecycle_assembly != null else 0,
+		"assembly_next_part": _lifecycle_assembly.next_part if _lifecycle_assembly != null else 0,
+		"assembly_parts": _lifecycle_assembly.parts if _lifecycle_assembly != null else 0,
+		"authority_tick": _authority_tick,
+		"lifecycle_tick": _lifecycle_tick,
+		"last_observed_state_tick": _last_observed_state_tick,
+		"local_tick": int(clock.tick) if clock != null else -1,
+		"map_name": str(_runtime.call("current_map")).left(160) if _runtime.has_method("current_map") else "",
+		"map_epoch": _runtime.current_map_epoch(),
+		"visit": _runtime._transfer._epoch if _runtime._transfer != null else -1,
+		"typed_ready": channel_valid and channel.is_ready(1),
+		"delivery_ready": delivery != null and delivery.is_ready(1),
+		"reliable_recovering": delivery != null and delivery._reliable_recovering(1),
+		"udp_recovering": channel_valid and channel._transport_recovering(1),
+		"state_recovering_count": _state_recovering.size(),
+		"deferred_count": _deferred_states.size(),
+		"retired_count": _retired_entities.size(),
+		"missing_count": missing_count,
+		"omitted_missing_count": maxi(0, missing_count - missing_entities.size()),
+		"missing_entities": missing_entities,
+		"state_reject_counts": _state_reject_counts.duplicate(),
+		"delivery_streams": delivery_streams,
+	})
+	return record
+
+
+func _emit_lifecycle_timeout_diagnostics(age: int, now: int) -> void:
+	if _lifecycle_timeout_emitted: return
+	_lifecycle_timeout_emitted = true
+	var record := _lifecycle_timeout_diagnostics(age, now)
+	preload("../monitoring/sdk_log.gd").event(GameWaveLog.Level.WARN, "sync", record)
+	var metrics := SessionMetrics.instance()
+	if metrics != null: metrics._submit_lifetime("gamewave.sync_health", record)
 
 
 ## The existing session watchdog combines downstream progress with this age.
@@ -3017,6 +3581,12 @@ func input_progress_age(now: int) -> int:
 	var own: View = _views.get(entity.reference._key()) if entity != null else null
 	if own == null or _local_controls == null or _input_first_send_ms == 0 or _control_sequence <= own.control_ack: return -1
 	return maxi(0, now - maxi(_input_first_send_ms, _input_progress_ms))
+
+func owner_dual_stall_held() -> bool:
+	var entity := _local_entity()
+	var own: View = _views.get(entity.reference._key()) if entity != null else null
+	return own != null and own.guard != null and own.guard.dual_stall_held()
+
 
 # Only sampled on a health transition, never serialized per input or frame.
 func _input_diagnostics() -> Dictionary:
@@ -3028,7 +3598,7 @@ func _input_diagnostics() -> Dictionary:
 		"owner_state_tick": own.tick if own != null else -1,
 		"lifecycle_tick": _lifecycle_tick,
 		"owner_state_age_ticks": NetworkTime.tick - own.tick if own != null and own.tick >= 0 else -1,
-		"history_limit_ticks": NetworkRollback.history_limit,
+		"history_limit_ticks": _clock_recovery.prediction_history_limit(),
 		"channel_ready": channel != null and channel.is_ready(1),
 		"has_baseline": own != null and own.baseline, "has_controls": _local_controls != null}
 	# The session record already carries authority_tick; add the local clock view.
@@ -3050,7 +3620,7 @@ func prediction_exhausted() -> bool:
 	var own: View = _views.get(entity.reference._key())
 	if own == null or not own.announced: return false
 	# Packet/ACK progress does not make an expired owner checkpoint usable.
-	return NetworkTime.tick - own.tick >= NetworkRollback.history_limit \
+	return NetworkTime.tick - own.tick >= _clock_recovery.prediction_history_limit() \
 		or (_prediction != null and _prediction_owner_ready() and _prediction.is_exhausted())
 
 

@@ -69,6 +69,29 @@ static func find(host: Node) -> Node:
 	return existing
 
 
+static func declares_position(scene: PackedScene) -> bool:
+	if scene == null:
+		return false
+	var probe := scene.instantiate()
+	if EntitySync.find_on(probe) != null:
+		probe.free()
+		# Use the same validated declaration as MoveSync; no game callback or
+		# presented Node position can stand in for canonical typed State.
+		var catalog := SimulationCatalog.load_packaged()
+		if catalog == null or not catalog.valid:
+			return false
+		var kind := catalog.for_scene(scene)
+		if kind == null or kind.state_schema == null:
+			return false
+		for field: SimulationField in kind.state_schema.fields:
+			if field.field_name == "position":
+				return field.variant_type in [TYPE_VECTOR2, TYPE_VECTOR3]
+		return false
+	var declared: bool = (probe is Node2D or probe is Node3D) and probe.has_method(&"_move_state") and "position" in probe.call(&"_move_state")
+	probe.free()
+	return declared
+
+
 static func valid_name(map_name: String) -> bool:
 	if _name_regex == null:
 		_name_regex = RegEx.create_from_string(_NAME_PATTERN)
@@ -78,8 +101,8 @@ static func valid_name(map_name: String) -> bool:
 ## Open a map on the server. `content` is the game's map scene; `main` takes
 ## none. `view_radius` enables AOI (INF: off). Returns null if the name is
 ## invalid or already open, or the radius is invalid.
-func open(map_name: String, content: Node = null, view_radius: float = INF) -> MapHost:
-	if not valid_name(map_name) or _hosts.has(map_name) or not RelationScript.valid_radius(view_radius):
+func open(map_name: String, content: Node = null, view_radius: float = INF, margin: float = 0.0) -> MapHost:
+	if not valid_name(map_name) or _hosts.has(map_name) or not RelationScript.valid_view(view_radius, margin):
 		return null
 	var node: Node
 	if map_name == MAIN:
@@ -93,7 +116,7 @@ func open(map_name: String, content: Node = null, view_radius: float = INF) -> M
 		node = viewport
 	_next_epoch += 1
 	var entry := _add(map_name, node, _next_epoch, content)
-	entry.relation = RelationScript.new(view_radius)
+	entry.relation = RelationScript.new(view_radius, margin)
 	return entry
 
 

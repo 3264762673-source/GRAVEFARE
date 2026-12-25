@@ -19,3 +19,6 @@ existing behavior.
 
 Optional [cooperative preparation and content readiness](docs/startup.md) share
 a frame budget and expose game-declared readiness without changing admission.
+For 3D scenes, optional [shader warmup and anti-409 entry coordination](docs/shader-warmup.md)
+adapts to Vulkan/Metal and GLES3/WebGL2, caches versioned warmup plans and schedules
+session startup safely alongside warmup.

@@ -25,7 +25,29 @@ func _enter_tree() -> void:
 	# elapsed-time ownership without replacing the vendor scheduler Autoload.
 	if get_parent() == get_tree().root and name == "NetworkTimeSynchronizer":
 		var time := get_tree().root.get_node_or_null("NetworkTime") as _NetworkTime
-		if time != null: time._clock = _MonotonicSteppingClock.new()
+		if time != null:
+			time._clock = _MonotonicSteppingClock.new()
+			_install_isolated_tickrate_adapter(time)
+
+
+func _install_isolated_tickrate_adapter(time: _NetworkTime) -> void:
+	if not preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")._is_isolated_desktop(): return
+	# Autoloads can all enter the tree before Netfox creates the handshake in _ready.
+	if not time.is_node_ready():
+		var install := _install_isolated_tickrate_adapter.bind(time)
+		if not time.ready.is_connected(install):
+			time.ready.connect(install, CONNECT_ONE_SHOT)
+		return
+	if not is_inside_tree() or time.get_parent() != get_tree().root: return
+	var handshake := time._tickrate_handshake
+	if not is_instance_valid(handshake):
+		push_error("NetworkTime is ready without a tickrate handshake")
+		return
+	var adapter: Script = load("res://addons/gamewave_sdk/move_sync/isolated_tickrate_handshake.gd")
+	if handshake.get_script() == adapter: return
+	var action: int = handshake.mismatch_action
+	handshake.set_script(adapter)
+	handshake.mismatch_action = action
 
 
 func start() -> void:

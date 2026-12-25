@@ -6,7 +6,7 @@ func slow(view: Character, d: CharacterDescription)->void:
 func run()->void:
 	var config: Dictionary=JSON.parse_string(FileAccess.get_file_as_string(OS.get_cmdline_user_args()[0]))
 	var d:=CharacterDescription.from_wire(config.robot)
-	var view:=Character.new();view.definition.allow_local_assets=true;root.add_child(view)
+	var view:=Character.new();view.definition.allow_local_assets=true;view.preview_mode=true;root.add_child(view)
 	view.definition.glb_bindings[d.model_id]={"gw:run":"Running"}
 	assert(await view.load_description(d)==OK)
 	assert(view._view is GWGlbAvatarView)
@@ -42,17 +42,14 @@ func run()->void:
 	previous_view=view._view.get_instance_id()
 	assert(await view.load_description(wrong)!=OK and view.last_error=="ASSET_INVALID")
 	assert(view._view.get_instance_id()==previous_view)
-	var first:=Character.new();first.definition.allow_local_assets=true;root.add_child(first)
+	var first:=Character.new();first.definition.allow_local_assets=true;first.preview_mode=true;root.add_child(first)
 	var loaded: Array[bool]=[]
 	first.loaded.connect(func(_value: CharacterDescription) -> void: loaded.append(true))
 	first.show_loading(false)
 	DirAccess.remove_absolute("user://character_cache/"+delayed.asset_sha256+".glb")
 	slow(first,delayed)
 	assert(first._view is CharacterLoadingView and loaded.is_empty())
-	var mesh := first._view.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	var stock_material := mesh.get_active_material(0) as BaseMaterial3D
-	assert(stock_material != null and stock_material.vertex_color_use_as_albedo)
-	assert(stock_material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+	assert(first._view.supports_motion("run"))
 	assert(first.socket("RightHand")==null)
 	first.play("gw:run",true)
 	await create_timer(.1).timeout
@@ -123,6 +120,7 @@ func run()->void:
 	# cancelling the original HTTP request. Late success replaces that fallback.
 	var gated := Character.new()
 	gated.definition.allow_local_assets = true
+	gated.preview_mode = true
 	gated.defer_entry_fallback = true
 	root.add_child(gated)
 	var gated_loaded: Array[bool] = []
@@ -142,6 +140,7 @@ func run()->void:
 	DirAccess.remove_absolute("user://character_cache/" + shared.asset_sha256 + ".glb")
 	var observer := Character.new()
 	observer.definition.allow_local_assets = true
+	observer.preview_mode = true
 	root.add_child(observer)
 	var observed: Array[bool] = []
 	observer.loaded.connect(func(_d: CharacterDescription) -> void: observed.append(true))

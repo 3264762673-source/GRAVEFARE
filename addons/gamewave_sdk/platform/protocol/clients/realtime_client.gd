@@ -7,6 +7,7 @@ const Fields := preload("res://addons/gamewave_sdk/platform/contracts/common/wir
 const DiagnosticCodes := preload("res://addons/gamewave_sdk/platform/contracts/connection/connection_diagnostic_codes.gd")
 const Pending := preload("res://addons/gamewave_sdk/platform/contracts/common/pending_request.gd")
 const OpenProbe := preload("res://addons/gamewave_sdk/platform/diagnostics/lobby_open_probe.gd")
+const LobbyCodec := preload("res://addons/gamewave_sdk/platform/protocol/codec/lobby_codec.gd")
 
 signal connected()
 signal disconnected()
@@ -27,6 +28,26 @@ const HEARTBEAT_INTERVAL_SECONDS := 15.0
 ## consumes it. The backlog is bounded and handed over exactly once, so a late
 ## subscriber does not lose the pairing it was about to answer.
 const RTC_EVENT_PREFIX := "rtc_"
+# Confirmed transient RFC 6455 close codes during handshake.
+# remote_close_code == -1 (no close frame received) is also transient unless
+# the controlled capability launch itself was retired: native WebSocketPeer
+# and older mobile hosts report -1 on pre-open TCP/TLS/upgrade drops.
+const _TRANSIENT_CLOSE_CODES := [1001, 1005, 1006, 1011, 1012, 1013, 1014]
+# Confirmed transient transport connect/receive/send errors. Local config or
+# authorization failures (such as ERR_INVALID_PARAMETER, ERR_UNAUTHORIZED, or
+# URL/subprotocol validation codes) stay terminal 400.
+const _TRANSIENT_CONNECT_CODES := [&"WEBSOCKET_CONNECT_FAILED", &"CONNECT_FAILED", &"WEBSOCKET_RECEIVE_FAILED"]
+const _TRANSIENT_TRANSPORT_ERRORS := [
+	FAILED,
+	ERR_UNAVAILABLE,
+	ERR_CANT_OPEN,
+	ERR_CANT_CREATE,
+	ERR_TIMEOUT,
+	ERR_CANT_CONNECT,
+	ERR_CANT_RESOLVE,
+	ERR_CONNECTION_ERROR,
+	ERR_BUSY,
+]
 
 var generation := 0
 var _rtc_backlog: Array[Dictionary] = []
@@ -81,6 +102,8 @@ var terminal_control_error: SdkDataResult
 const MAX_INFLIGHT_MUTATIONS := 16
 const IDLE_PROBE_INTERVAL_MSEC := 5000
 const IDLE_PROBE_TIMEOUT_SECONDS := 6.0
+const _POST_STALL_POLL_GAP_MSEC := 1000
+const _CONTROLLED_POST_STALL_GRACE_MSEC := 4000
 var _last_received_msec := 0
 const RECOVERABLE_COMMANDS := ["lobby_create", "lobby_join", "lobby_start", "match_play"]
 const COMMAND_RETENTION_MSEC := 24 * 60 * 60 * 1000
@@ -97,7 +120,11 @@ class CommandRequest extends "res://addons/gamewave_sdk/platform/contracts/commo
 	var client_id: String
 	var session_id: String
 	var created_msec: int
+	var sent_msec := 0
 	var deadline_msec := 0
+	var armed_deadline_msec := 0
+	var sent_poll_count := 0
+	var stall_grace_used := false
 	var diagnostic_generation := 0
 	var entry_observation: RefCounted
 	var recovery_result: SdkDataResult
@@ -173,6 +200,8 @@ func is_connected_to_service() -> bool:
 ## [code]WEBSOCKET_CONNECT_FAILED[/code] can require retrying on a compatible
 ## node when a first World command may already have committed.
 func connect_socket(timeout: int = 10, deadline_msec: int = 0) -> SdkDataResult:
+	if _owns_transport and Launch.is_unsupported_host():
+		return Result.failure(Launch.unsupported_host_code(), Launch.unsupported_host_message(), 400 if Launch.view() != null else 426)
 	if not is_instance_valid(_client):
 		return Result.failure("MULTIPLAYER_CLIENT_NOT_CONFIGURED", "Multiplayer HTTP client is not configured")
 	if _connected:
@@ -309,25 +338,39 @@ func _connect_with_ticket(socket_ticket: String, timeout: int, attempt: int, ope
 			query[entry_key] = entry
 			query["world_entry_init_version"] = "1"
 	var url: String = _client.websocket_url("/v1/ws", query) if gateway.is_empty() else _client.websocket_url("/v1/ws", query, gateway)
-	var transport_options := {"url": url, "connect_timeout": timeout, "max_receive_bytes": 1024 * 1024}
-	if observe_player_open and _owns_transport and Launch.view() != null:
-		transport_options["_controlled_realtime"] = true
+	var transport_options := {"url": url, "connect_timeout": timeout, "max_receive_bytes": 1024 * 1024, "_connect_deadline_msec": deadline_msec}
+	if observe_player_open and _owns_transport:
+		if Launch.is_unsupported_host():
+			_finish_connect(operation, Result.failure(Launch.unsupported_host_code(), Launch.unsupported_host_message(), 400 if Launch.view() != null else 426))
+			return
+		if Launch.is_configured():
+			transport_options["_controlled_realtime"] = true
 	if observe_player_open and _owns_transport and _client is PlatformClient:
 		var open_scope := {"session_id": _session_id}
 		if _client.pre_entry_diagnostics != null: open_scope.merge(_client.pre_entry_diagnostics.scope())
 		transport_options["_open_probe"] = OpenProbe.new(_client.get_tree(), open_scope, _client.entry_telemetry.get_ref() if _client.entry_telemetry != null else null)
+	var connect_started_msec := Time.get_ticks_msec()
 	var error: Error = _transport.connect_transport(transport_options)
 	if _transport != transport:
 		return
 	if error != OK:
-		_finish_connect(operation, Result.failure("WEBSOCKET_CONNECT_FAILED", "Unable to start lobby WebSocket connection"))
+		var failure_code: StringName = _transport.last_error_code if _transport is Transport and not _transport.last_error_code.is_empty() else &"WEBSOCKET_CONNECT_FAILED"
+		var launch_retired: bool = _transport is Transport and _transport._is_launch_retired()
+		_finish_connect(operation, Result.failure("WEBSOCKET_CONNECT_FAILED", "Unable to start lobby WebSocket connection", _handshake_failure_status(failure_code, error, -1, launch_retired)))
 		return
-	var deadline := Time.get_ticks_msec() + timeout * 1000
+	var deadline := connect_started_msec + timeout * 1000
 	if deadline_msec > 0:
 		deadline = mini(deadline, deadline_msec)
+	var connect_stall_grace_used := false
 	while operation.result == null and attempt == generation and _transport == transport:
 		var now := Time.get_ticks_msec()
-		if (deadline_msec <= 0 or now < deadline) and _hello_received and _transport.is_connected_to_transport():
+		if deadline_msec <= 0 and not connect_stall_grace_used and is_instance_valid(_transport) and _transport.has_method("_connect_grace_deadline_value"):
+			var transport_grace := int(_transport._connect_grace_deadline_value())
+			if transport_grace > 0:
+				connect_stall_grace_used = true
+				deadline = transport_grace
+		var enforce_deadline := deadline_msec > 0 or connect_stall_grace_used
+		if (not enforce_deadline or now < deadline) and _hello_received and _transport.is_connected_to_transport():
 			if _initial_world_requires_replay() and not _supports_staged_world_protocol():
 				_finish_connect(operation, Result.failure("WEBSOCKET_CONNECT_FAILED", "World entry recovery needs a compatible node", 503))
 				return
@@ -338,7 +381,18 @@ func _connect_with_ticket(socket_ticket: String, timeout: int, attempt: int, ope
 				_finish_connect(operation, Result.success({"status": "connected", "stream_epoch": _stream_epoch}))
 			return
 		if now >= deadline:
-			_finish_connect(operation, Result.failure("WEBSOCKET_CONNECT_TIMEOUT", "Lobby WebSocket connection timed out", 504 if deadline_msec > 0 else 0))
+			var launch_retired: bool = _transport is Transport and _transport._is_launch_retired()
+			if not launch_retired and deadline_msec <= 0 and _transport_is_controlled():
+				var stall_threshold := mini(_POST_STALL_POLL_GAP_MSEC, maxi(1, timeout * 1000))
+				var last_stall := _transport_last_stall_msec()
+				var recent_stall := last_stall >= 0 and last_stall >= connect_started_msec and now - last_stall < _CONTROLLED_POST_STALL_GRACE_MSEC
+				if not connect_stall_grace_used and (_transport_poll_gap_msec(now) >= stall_threshold or recent_stall or (_transport_poll_count() < 2 and now - connect_started_msec >= stall_threshold)):
+					connect_stall_grace_used = true
+					deadline = now + mini(_CONTROLLED_POST_STALL_GRACE_MSEC, maxi(1, timeout * 1000))
+					await _client.get_tree().process_frame
+					continue
+			var timeout_status := 400 if launch_retired else (504 if deadline_msec > 0 else 0)
+			_finish_connect(operation, Result.failure("WEBSOCKET_CONNECT_TIMEOUT", "Lobby WebSocket connection timed out", timeout_status))
 			return
 		await _client.get_tree().process_frame
 
@@ -366,7 +420,12 @@ func _issue_socket_ticket(attempt: int, deadline_msec: int) -> SdkDataResult:
 		"cancelled": func() -> bool: return attempt != generation}
 	)
 	if not result.ok:
-		return result
+		if attempt != generation:
+			return Result.failure("CONNECTION_CANCELLED", "World ticket request was retired", 409)
+		var relaunch := LobbyCodec.playtest_version_changed_result(result)
+		if relaunch.error != null and relaunch.error._requires_client_relaunch() and deadline_msec > 0 and Time.get_ticks_msec() >= deadline_msec:
+			return Result.failure("RECOVERY_DEADLINE_MISSED", "Socket ticket request exceeded its recovery window", 504)
+		return relaunch
 	var data: Variant = result.data
 	if not (data is Dictionary):
 		return Result.failure(
@@ -399,6 +458,9 @@ func _finish_connect(operation: RefCounted, result: SdkDataResult) -> void:
 	connection_finished.emit(result.copy())
 
 func close_socket(_code: int = 1000, reason: String = "client_close") -> SdkDataResult:
+	return _close_socket_with_status(reason, 409)
+
+func _close_socket_with_status(reason: String, status_code: int) -> SdkDataResult:
 	var cancelled := reason not in ["transport_failed", "remote_closed", "connection_failed", "heartbeat_failed"]
 	# Local failure releases unbind transport callbacks. Retire before publishing
 	# disconnection so the existing recovery owner cannot select this gateway.
@@ -428,7 +490,7 @@ func close_socket(_code: int = 1000, reason: String = "client_close") -> SdkData
 	var connection := _connecting
 	_connecting = null
 	_release_transport(reason)
-	var error := Result.failure("WEBSOCKET_CLOSED", "Lobby connection is closed", 409)
+	var error := Result.failure("WEBSOCKET_CLOSED", "Lobby connection is closed", status_code)
 	_retire_world_upgrade(error)
 	var requests := _pending.values()
 	_pending.clear()
@@ -687,7 +749,7 @@ func _fallback_initial_create(initial: InitialCreate, attempt: int) -> void:
 	var error: Error = _transport.send_text(JSON.stringify({"cid": initial.cid, "command_id": command.command_id, "stream_epoch": _stream_epoch, "lobby_create": command.payload}))
 	if error != OK:
 		# A previous handshake may have committed: send failure cannot prove NOT_SENT.
-		_complete_command(command, Result.failure("WEBSOCKET_SEND_FAILED", "Initial room fallback send failed"), false)
+		_complete_command(command, Result.failure("WEBSOCKET_SEND_FAILED", "Initial room fallback send failed", _send_failure_status(error)), false)
 
 func _settle_cancelled_initials() -> SdkDataResult:
 	if _settling_initial: return Result.failure("LOBBY_CONTROL_RECOVERING", "Initial cancellation settlement is already running", 409)
@@ -697,6 +759,7 @@ func _settle_cancelled_initials() -> SdkDataResult:
 			_settling_initial = true
 			var result := await _settle_cancelled_initial(original)
 			_settling_initial = false
+			if _is_terminal_transport_close(result): return result
 			if attempt != generation: return Result.failure("CONNECTION_CANCELLED", "Initial cancellation recovery was retired", 409)
 			if not result.ok: return result
 	return Result.success({})
@@ -720,6 +783,7 @@ func _settle_cancelled_initial(original: CommandRequest) -> SdkDataResult:
 		return Result.failure("COMMAND_SCOPE_CHANGED", "Cancelled initial command requires its original identity and retention window", 403)
 	if original.outcome != "COMMITTED":
 		var replayed := await _send_command_request(_copy_command_request(original))
+		if _is_terminal_transport_close(replayed): return replayed
 		if attempt != generation: return Result.failure("CONNECTION_CANCELLED", "Initial cancellation recovery was retired", 409)
 		if not replayed.ok:
 			# A rejection of this replay cannot settle the original uncertain send.
@@ -738,6 +802,7 @@ func _settle_cancelled_initial(original: CommandRequest) -> SdkDataResult:
 			original.cancel_join.payload = {"lobby_id": snapshot.id}
 			original.cancel_join.initial_cleanup = true
 		var joined := await _send_command_request(_copy_command_request(original.cancel_join))
+		if _is_terminal_transport_close(joined): return joined
 		if attempt != generation: return Result.failure("CONNECTION_CANCELLED", "Initial cancellation join was retired", 409)
 		if not joined.ok: return joined
 		var current: Variant = joined.data.get("lobby_snapshot")
@@ -749,6 +814,7 @@ func _settle_cancelled_initial(original: CommandRequest) -> SdkDataResult:
 		original.cancel_operation.command_id = "cancel-" + (original.command_id + ":" + str(int(current.revision))).sha256_text()
 		original.cancel_operation.payload = {"lobby_id": snapshot.id, "expected_revision": int(current.revision)}
 	var left := await _send_command_request(_copy_command_request(original.cancel_operation))
+	if _is_terminal_transport_close(left): return left
 	if attempt != generation: return Result.failure("CONNECTION_CANCELLED", "Initial cancellation leave was retired", 409)
 	if not left.ok:
 		if left.error.details.get("outcome") == "REJECTED":
@@ -759,7 +825,9 @@ func _settle_cancelled_initial(original: CommandRequest) -> SdkDataResult:
 	return Result.success({})
 
 ## Internal bounded command dispatch reports [code]MULTIPLAYER_REQUEST_TIMEOUT[/code]
-## when the budget expires before dispatch or before a response is accepted.
+## when the budget expires before dispatch or before a response is accepted, and
+## [code]WEBSOCKET_SEND_FAILED[/code] when writing a frame fails (503 for transient
+## transport errors, 400 for invalid parameters or retired capability launches).
 func send_command(op: String, payload: Dictionary, response_key: String, restoring: bool = false, timeout_seconds: float = -1.0, deadline_msec: int = 0, command_id: String = "", can_send: Callable = Callable()) -> SdkDataResult:
 	payload = payload.duplicate(true)
 	var sends_game_client_protocol := op in ["lobby_create", "lobby_join", "world_create", "world_enter", "world_join", "world_resume"]
@@ -769,7 +837,19 @@ func send_command(op: String, payload: Dictionary, response_key: String, restori
 	var enters_network_region := sends_game_client_protocol or op == "match_play"
 	if enters_network_region and _client.network_region != null and not restoring:
 		var owner_generation := generation
-		await _client.refresh_network_region()
+		if op == "world_enter" and deadline_msec > 0:
+			var cancelled := func() -> bool:
+				return generation != owner_generation or (can_send.is_valid() and not can_send.call())
+			if cancelled.call():
+				return Result.failure("CONNECTION_CANCELLED", "World entry lost ownership", 409, {"outcome": "NOT_SENT"})
+			if Time.get_ticks_msec() < deadline_msec:
+				await _client.refresh_network_region({"deadline_msec": deadline_msec, "cancelled": cancelled})
+			if cancelled.call():
+				return Result.failure("CONNECTION_CANCELLED", "World entry lost ownership", 409, {"outcome": "NOT_SENT"})
+			if Time.get_ticks_msec() >= deadline_msec:
+				return Result.failure("MULTIPLAYER_REQUEST_TIMEOUT", "World entry expired before dispatch", 504, {"outcome": "NOT_SENT"})
+		else:
+			await _client.refresh_network_region()
 		if generation != owner_generation: return Result.failure("CONNECTION_CANCELLED", "Entry generation changed", 409)
 	if can_send.is_valid() and not can_send.call():
 		return Result.failure("CONNECTION_CANCELLED", "Command owner changed before dispatch", 409, {"outcome": "NOT_SENT"})
@@ -814,6 +894,7 @@ func recover_unknown() -> SdkDataResult:
 			_settling_initial = true
 			var retired := await _settle_cancelled_initial(original)
 			_settling_initial = false
+			if _is_terminal_transport_close(retired): return retired
 			if attempt != generation: return Result.failure("CONNECTION_CANCELLED", "Initial cancellation recovery was retired", 409)
 			if not retired.ok: return retired
 			continue
@@ -829,6 +910,8 @@ func recover_unknown() -> SdkDataResult:
 		if attempt == generation and original.op == "match_play" and not result.ok \
 				and result.error.code == "NETWORK_REGION_DIRECTORY_EXPIRED" and result.error.details.get("outcome") == "REJECTED":
 			result = await _retry_match_play_with_region_proof(original, attempt, result)
+		if _is_terminal_transport_close(result):
+			return result
 		if attempt != generation:
 			return Result.failure("CONNECTION_CANCELLED", "Command recovery was cancelled", 409)
 		if not result.ok:
@@ -915,14 +998,32 @@ func _dispatch_command_request(operation: CommandRequest, timeout_seconds: float
 	_pending[cid] = operation
 	# Mark before send: synchronous fixture callbacks may acknowledge immediately.
 	operation.outcome = "UNKNOWN"
+	operation.sent_msec = Time.get_ticks_msec()
+	operation.sent_poll_count = _transport_poll_count()
+	operation.armed_deadline_msec = operation.deadline_msec
 	if operation.entry_observation != null: operation.entry_observation.probe.mark("command_send_called")
 	var envelope := {"cid": cid, "command_id": operation.command_id, "stream_epoch": _stream_epoch, operation.op: operation.payload}
 	var error: Error = _transport.send_text(JSON.stringify(envelope))
 	if error != OK:
 		operation.outcome = "NOT_SENT"
-		_complete_command(operation, Result.failure("WEBSOCKET_SEND_FAILED", "Lobby command send failed"), false)
+		_complete_command(operation, Result.failure("WEBSOCKET_SEND_FAILED", "Lobby command send failed", _send_failure_status(error)), false)
 	if operation.result == null:
 		_arm_request_timeout(cid)
+
+# Best effort on the original live socket only. Never acquire a new socket,
+# queue a replay, or extend the entry deadline waiting for this reply.
+func _cancel_world_reentry(request_id: String, owner: int) -> void:
+	if owner != generation or _closed or not _connected or mutations_paused or request_id.is_empty():
+		return
+	# A retry may already have reached the server. Its unknown outcome
+	# supersedes the earlier refusal, even on the same command key.
+	for request: CommandRequest in _pending.values():
+		if request.op == "world_enter" and request.result == null:
+			return
+	_sequence += 1
+	var cid := "%s-reentry-cancel-%d-%d" % [_command_prefix, generation, _sequence]
+	_transport.send_text(JSON.stringify({"cid": cid, "stream_epoch": _stream_epoch,
+		"world_entry_cancel": {"request_id": request_id}}))
 
 # A transfer has multiple replies under one command. Keep its private frames
 # out of the public message signal and let the session lifecycle own replay.
@@ -1064,6 +1165,9 @@ func _confirm_merged_world_upgrade(request: CommandRequest, hello: Dictionary, e
 	# window is known, the provisional legacy deadline must not reject READY.
 	if not _initial_world_entry.world_deadline_known:
 		request.deadline_msec = 0
+	else:
+		# Replayed STARTING can retain the same deadline and never re-arm it.
+		_arm_request_timeout(request.wire_cid)
 	if disposition != "fallback":
 		_initial_world_entry.upgrade_uncertain = true
 	return true
@@ -1195,31 +1299,88 @@ func _command_deadline(timeout_seconds: float) -> int:
 	var deadline := Time.get_ticks_msec() + maxi(1, int(timeout_seconds * 1000.0))
 	return mini(deadline, recovery_deadline_msec) if recovery_deadline_msec > 0 else deadline
 
-func _arm_request_timeout(cid: String) -> void:
+func _transport_is_controlled() -> bool:
+	return is_instance_valid(_transport) and _transport.has_method("_is_controlled_socket") and bool(_transport._is_controlled_socket())
+
+func _transport_poll_count() -> int:
+	return int(_transport._poll_count_value()) if is_instance_valid(_transport) and _transport.has_method("_poll_count_value") else 0
+
+func _transport_poll_gap_msec(now: int = -1) -> int:
+	return int(_transport._last_poll_gap_value(now)) if is_instance_valid(_transport) and _transport.has_method("_last_poll_gap_value") else 0
+
+func _transport_last_stall_msec() -> int:
+	return int(_transport._last_stall_msec_value()) if is_instance_valid(_transport) and _transport.has_method("_last_stall_msec_value") else -1
+
+func _arm_request_timeout(cid: String, target_deadline: int = -1) -> void:
 	var request: CommandRequest = _pending.get(cid)
 	if request == null or request.result != null:
 		return
-	var deadline := request.deadline_msec
+	var deadline := target_deadline if target_deadline > 0 else request.deadline_msec
+	request.armed_deadline_msec = deadline
 	var remaining := deadline - Time.get_ticks_msec()
 	_client.get_tree().create_timer(maxf(float(remaining) / 1000.0, 0.001), true, false, true).timeout.connect(
 		_on_request_timer.bind(cid, generation, deadline))
 
 func _on_request_timer(cid: String, socket_generation: int, deadline: int) -> void:
 	var request: CommandRequest = _pending.get(cid)
-	if generation == socket_generation and request != null and request.result == null and request.deadline_msec == deadline:
+	if generation == socket_generation and request != null and request.result == null and request.armed_deadline_msec == deadline:
 		_on_request_timeout(cid)
+
+func _effective_request_deadline(request: CommandRequest) -> int:
+	var target := request.armed_deadline_msec if request.armed_deadline_msec > 0 else request.deadline_msec
+	if request.stall_grace_used and recovery_deadline_msec > 0:
+		target = mini(target, recovery_deadline_msec)
+	return target
+
+func _is_ping_grace_expired(request: CommandRequest, now: int) -> bool:
+	if not request.stall_grace_used:
+		return false
+	var limit := _effective_request_deadline(request)
+	return limit > 0 and now >= limit
 
 func _on_request_timeout(cid: String) -> void:
 	if _pending.has(cid):
 		var request: CommandRequest = _pending[cid]
+		var now := Time.get_ticks_msec()
+		var target := _effective_request_deadline(request)
 		# SceneTreeTimer can debit work from before this command was sent.
 		# An early wake only re-arms the same absolute budget; it cannot fail
 		# the command or extend the parent recovery deadline.
-		if Time.get_ticks_msec() < request.deadline_msec:
-			_arm_request_timeout(cid)
+		if now < target:
+			_arm_request_timeout(cid, target)
 			return
-		_diagnose("heartbeat_timeout" if request.op == "ping" else "command_timeout", {"operation": _diagnostic_code(request.op, ["ping", "world_enter", "world_join", "world_refresh", "world_leave", "resync_request", "resume_request", "rtc_attach", "rtc_detach", "rtc_description", "rtc_candidate", "lobby_create", "lobby_join", "lobby_start"])})
-		_complete_command(_pending[cid], Result.failure("MULTIPLAYER_REQUEST_TIMEOUT", "Timed out waiting for lobby command response", 504, {"cid": cid}), false)
+		if _grant_controlled_ping_stall_grace(cid, request, now):
+			return
+		_expire_request(cid)
+
+func _grant_controlled_ping_stall_grace(cid: String, request: CommandRequest, now: int) -> bool:
+	# Controlled capability sockets pump inbound host frames asynchronously across
+	# IPC rather than inside poll(). After a main-thread stall, give a pending
+	# ping one bounded drain window so a buffered pong can arrive via normal
+	# _process() polling without relaxing non-ping or invalid-pong deadlines.
+	if request.op != "ping" or not _connected or _closed or request.stall_grace_used or not _transport_is_controlled():
+		return false
+	if recovery_deadline_msec > 0 and now >= recovery_deadline_msec:
+		return false
+	var last_stall := _transport_last_stall_msec()
+	var recent_stall := last_stall >= 0 and last_stall >= request.sent_msec and now - last_stall < _CONTROLLED_POST_STALL_GRACE_MSEC
+	if _transport_poll_gap_msec(now) < _POST_STALL_POLL_GAP_MSEC and not recent_stall and _transport_poll_count() - request.sent_poll_count >= 2:
+		return false
+	var grace := now + _CONTROLLED_POST_STALL_GRACE_MSEC
+	if recovery_deadline_msec > 0:
+		grace = mini(grace, recovery_deadline_msec)
+	if grace <= now:
+		return false
+	request.stall_grace_used = true
+	_arm_request_timeout(cid, grace)
+	return true
+
+func _expire_request(cid: String) -> void:
+	if not _pending.has(cid):
+		return
+	var request: CommandRequest = _pending[cid]
+	_diagnose("heartbeat_timeout" if request.op == "ping" else "command_timeout", {"operation": _diagnostic_code(request.op, ["ping", "world_enter", "world_join", "world_refresh", "world_leave", "resync_request", "resume_request", "rtc_attach", "rtc_detach", "rtc_description", "rtc_candidate", "lobby_create", "lobby_join", "lobby_start"])})
+	_complete_command(request, Result.failure("MULTIPLAYER_REQUEST_TIMEOUT", "Timed out waiting for lobby command response", 504, {"cid": cid}), false)
 
 func _on_message(packet: PackedByteArray, _is_text: bool) -> void:
 	var parsed: Variant = JSON.parse_string(packet.get_string_from_utf8())
@@ -1280,6 +1441,9 @@ func _on_message(packet: PackedByteArray, _is_text: bool) -> void:
 	if parsed.get("status") == "RESYNC_REQUIRED" and parsed.get("reason") == "stream_gap":
 		_diagnose("server_stream_gap")
 		recovery_required.emit()
+	# Consume the private reply after sequence accounting, even on rejection.
+	if str(parsed.get("cid", "")).begins_with(_command_prefix + "-reentry-cancel-"):
+		return
 	if parsed.has("world_transfer_connect_result") or (not _world_transfer_connect_cid.is_empty() and parsed.get("cid") == _world_transfer_connect_cid):
 		if parsed.get("cid") == _world_transfer_connect_cid:
 			world_transfer_connect_frame.emit(parsed)
@@ -1369,6 +1533,8 @@ func _adopt_world_entry_deadline(request: CommandRequest, remaining: Variant) ->
 	var deadline := Time.get_ticks_msec() + int(remaining) + WORLD_ENTRY_DELIVERY_GRACE_MSEC
 	if staged.world_deadline_known:
 		deadline = mini(staged.deadline_msec, deadline)
+		if request.deadline_msec > 0:
+			deadline = mini(request.deadline_msec, deadline)
 	staged.world_deadline_known = true
 	staged.deadline_msec = deadline
 	if request.deadline_msec != deadline:
@@ -1387,13 +1553,16 @@ func _deliver_command_response(parsed: Dictionary) -> void:
 	var request: CommandRequest = _pending[cid]
 	if request.result == null and request.op == "world_enter" and parsed.has("world_entry_remaining_ms"):
 		_adopt_world_entry_deadline(request, parsed.world_entry_remaining_ms)
+	var now := Time.get_ticks_msec()
+	var grace_expired := _is_ping_grace_expired(request, now)
 	# Transport provides no per-frame receive timestamps. While a ping CID is still
 	# pending on the active socket, a valid non-error pong arriving via normal
-	# _process() polling proves live bidirectional liveness even past deadline_msec.
-	var valid_late_pong := request.op == "ping" and _connected and not _closed \
+	# _process() polling proves live bidirectional liveness even past deadline_msec,
+	# unless a bounded post-stall grace window was granted and has already expired.
+	var valid_late_pong := not grace_expired and request.op == "ping" and _connected and not _closed \
 		and not parsed.has("error") and parsed.get("pong") is Dictionary
-	if not valid_late_pong and request.deadline_msec > 0 and Time.get_ticks_msec() >= request.deadline_msec:
-		_on_request_timeout(cid)
+	if grace_expired or (not valid_late_pong and request.deadline_msec > 0 and now >= request.deadline_msec):
+		_expire_request(cid)
 		return
 	if parsed.has("error"):
 		var error: Variant = parsed.error
@@ -1410,17 +1579,60 @@ func _deliver_command_response(parsed: Dictionary) -> void:
 		else:
 			_complete_command(request, Result.success(parsed), true)
 
+# On native WebSocketPeer, Godot's bundled wslay rewrites 1012/1013/1014 to
+# 1002 ("Protocol error") and does not expose the raw wire code, so that exact
+# native-only pair is bounded-retryable while controlled hosts and all other
+# 1002 closes remain terminal 400.
+static func _handshake_failure_status(code: StringName, error: Error, remote_close_code: int = -1, launch_retired: bool = false, native_ambiguous_proto_close: bool = false) -> int:
+	if launch_retired:
+		return 400
+	if code == &"WEBSOCKET_CONNECT_TIMEOUT":
+		return 504
+	if code == &"WEBSOCKET_CLOSED":
+		return 409 if remote_close_code == -1 or remote_close_code in _TRANSIENT_CLOSE_CODES or native_ambiguous_proto_close else 400
+	if code in _TRANSIENT_CONNECT_CODES and error in _TRANSIENT_TRANSPORT_ERRORS:
+		return 503
+	return 400
+
+static func _is_terminal_transport_close(result: SdkDataResult) -> bool:
+	return result != null and not result.ok and result.status_code == 400 \
+		and result.error != null and result.error.code == "WEBSOCKET_CLOSED"
+
+static func _post_connect_failure_status(code: StringName, error: Error, remote_close_code: int = -1, launch_retired: bool = false, native_ambiguous_proto_close: bool = false) -> int:
+	if launch_retired:
+		return 400
+	if code == &"WEBSOCKET_CLOSED":
+		return 409 if remote_close_code == -1 or remote_close_code == 1000 or remote_close_code in _TRANSIENT_CLOSE_CODES or native_ambiguous_proto_close else 400
+	if code == &"WEBSOCKET_RECEIVE_FAILED" and error in _TRANSIENT_TRANSPORT_ERRORS:
+		return 409
+	return 400
+
+func _send_failure_status(error: Error) -> int:
+	if _transport is Transport and _transport._is_launch_retired():
+		return 400
+	# Godot WSLPeer::_send returns ERR_OUT_OF_MEMORY when its outbound queue is
+	# full; single-packet size limits are enforced beforehand by _validate_send.
+	return 503 if error in _TRANSIENT_TRANSPORT_ERRORS or error == ERR_OUT_OF_MEMORY else 400
+
 func _on_failed(code: StringName, _error: Error) -> void:
 	_retire_lobby_gateway()
-	var details := {"transport_code": _diagnostic_code(str(code), ["WEBSOCKET_CONNECT_TIMEOUT", "WEBSOCKET_CLOSED", "WEBSOCKET_RECEIVE_FAILED", "CONNECT_FAILED"]), "transport_error": int(_error)}
+	var details := {"transport_code": _diagnostic_code(str(code), ["WEBSOCKET_CONNECT_TIMEOUT", "WEBSOCKET_CLOSED", "WEBSOCKET_CONNECT_FAILED", "WEBSOCKET_RECEIVE_FAILED", "CONNECT_FAILED"]), "transport_error": int(_error)}
+	var remote_close_code := -1
+	var launch_retired := false
+	var native_ambiguous_proto_close := false
 	if _transport is Transport:
-		details["remote_close_code"] = _transport.remote_close_code
+		remote_close_code = _transport.remote_close_code
+		launch_retired = _transport._is_launch_retired()
+		native_ambiguous_proto_close = _transport._is_native_ambiguous_proto_close()
+		details["remote_close_code"] = remote_close_code
 	_diagnose("transport_failed", details)
 	if _connecting != null:
 		var error_code := str(code) if code in [&"WEBSOCKET_CONNECT_TIMEOUT", &"WEBSOCKET_CLOSED"] else "WEBSOCKET_CONNECT_FAILED"
-		_finish_connect(_connecting, Result.failure(error_code, "Lobby connection failed: %s" % code))
+		var status_code := _handshake_failure_status(code, _error, remote_close_code, launch_retired, native_ambiguous_proto_close)
+		_finish_connect(_connecting, Result.failure(error_code, "Lobby connection failed: %s" % code, status_code))
 		return
-	close_socket(1000, "transport_failed")
+	var post_connect_status := _post_connect_failure_status(code, _error, remote_close_code, launch_retired, native_ambiguous_proto_close)
+	_close_socket_with_status("transport_failed", post_connect_status)
 
 func _on_disconnected(reason: String) -> void:
 	_retire_lobby_gateway()

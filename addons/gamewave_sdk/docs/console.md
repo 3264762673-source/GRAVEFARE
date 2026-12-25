@@ -311,6 +311,10 @@ do not reset sampling intervals.
   most two known streams; detail/raw at most four, with truncation/omission counts.
 - `net`: local composed-peer **inbound** queued packets/bytes, per-peer ENet RTT,
   RTT variance and protocol loss estimate accompany existing throughput counters.
+  In a managed World, these estimates follow the Player's confirmed connection
+  across network changes. While a replacement is pending, a Player without a
+  confirmed connection has no transport estimates. Missing values do not mean
+  zero latency or zero packet loss.
   RTT >=250 ms and estimated loss >=1% are evidence flags, not a root-cause
   classifier. Non-ENet transports can have unavailable native counters; never
   substitute zero. This inbound queue is not an ENet retransmission queue.

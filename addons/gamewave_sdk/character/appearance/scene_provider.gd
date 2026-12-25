@@ -35,7 +35,7 @@ func setup(entry: CharacterRegistration, parameters: Dictionary) -> Error:
 	# Avoid changing shared PackedScene animation resources across players.
 	if _player != null:
 		for library_name: StringName in _player.get_animation_library_list():
-			var library := _player.get_animation_library(library_name).duplicate(true) as AnimationLibrary
+			var library := _player.get_animation_library(library_name).duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as AnimationLibrary
 			_player.remove_animation_library(library_name)
 			_player.add_animation_library(library_name, library)
 	return OK

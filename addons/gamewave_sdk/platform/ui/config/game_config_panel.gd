@@ -18,11 +18,15 @@ var _player_ui: Node
 var _history_choices: OptionButton
 var _history_items: Array[GameConfigEditorState.History] = []
 
+func _enter_tree() -> void:
+	if not i18n.language_changed.is_connected(_refresh_language):
+		i18n.language_changed.connect(_refresh_language)
+	_refresh_language()
+
 func _ready() -> void:
 	_player_ui = PlayerInputRuntime.bind_player_input("ui", self, {"mode":&"config", "state":_input_state, "command":_input_command}) as Node
 	SdkText.bind_layout(self)
 	GameWaveTheme.apply(self)
-	i18n.language_changed.connect(_refresh_language)
 
 ## Attaches the panel to [param service] and follows its state, draft and visibility signals. Only an advanced standalone host without the platform widget needs this; ordinary game code uses [GameParameters].
 func bind(service: PlatformGameConfig) -> void:
@@ -105,21 +109,27 @@ func _on_state(state: GameConfigEditorState) -> void:
 		_build_fields(state.definition)
 		_on_draft(_service.draft())
 	_apply.disabled = _service.saving
-	SdkText.assign(_apply, "text", func() -> String: return SdkText.text("sdk.resolve_save", "Resolve save") if _service.has_pending_write() else SdkText.text("sdk.apply", "Apply"))
+	SdkText.assign(_apply, "text", func() -> String: return SdkText.text("sdk.resolve_save", "Resolve save") if _service != null and _service.has_pending_write() else SdkText.text("sdk.apply", "Apply"))
 	for control: Control in _controls.values():
 		if control is SpinBox: control.editable = not _service.saving and not _service.has_pending_write()
 		elif control is LineEdit: control.editable = not _service.saving and not _service.has_pending_write()
 		elif control is BaseButton: control.disabled = _service.saving or _service.has_pending_write()
+	var status_state := state.copy()
+	var status_runtime_id := _service.runtime_id
+	var status_runtime_epoch := _service.runtime_epoch
+	SdkText.assign(_status, "text", func() -> String: return _format_state_status(status_state, status_runtime_id, status_runtime_epoch))
+
+func _format_state_status(state: GameConfigEditorState, runtime_id: String, runtime_epoch: int) -> String:
 	var application: GameConfigEditorState.Application
 	for item: GameConfigEditorState.Application in state.applications:
-		if item.runtime_id == _service.runtime_id and item.runtime_epoch == _service.runtime_epoch: application = item
+		if item.runtime_id == runtime_id and item.runtime_epoch == runtime_epoch: application = item
 	var text := SdkText.text("sdk.saved_revision_s_contract_s", "Saved revision %s · Contract %s") % [state.snapshot.revision,state.definition.contract_version]
-	if _service.runtime_id.is_empty(): text += SdkText.text("sdk.next_game_startup_will_load_these_values", "\nNext game startup will load these values.")
+	if runtime_id.is_empty(): text += SdkText.text("sdk.next_game_startup_will_load_these_values", "\nNext game startup will load these values.")
 	elif application == null: text += SdkText.text("sdk.current_game_waiting_for_application_confirmation", "\nCurrent game: waiting for application confirmation.")
 	elif not application.error_code.is_empty(): text += SdkText.text("sdk.current_game_application_failed", "\nCurrent game: application failed.")
 	elif application.revision != state.snapshot.revision: text += SdkText.text("sdk.current_game_applied_revision_s_latest_pending", "\nCurrent game: applied revision %s, latest pending.") % application.revision
 	else: text += SdkText.text("sdk.current_game_last_reported_applied_revision_s", "\nCurrent game: last reported applied revision %s.") % application.revision
-	SdkText.assign(_status, "text", text)
+	return text
 
 func _build_fields(definition: GameConfigDefinition) -> void:
 	for child: Node in _fields.get_children(): child.queue_free()
@@ -193,7 +203,8 @@ func _save() -> void:
 	if not is_inside_tree() or _service != service or not service.state().can_edit: return
 	_apply.disabled = false
 	if not result.ok:
-		SdkText.assign(_status, "text", func() -> String: return SdkText.text("sdk.save_not_confirmed_s_s", "Save not confirmed: %s. %s") % [result.error.code,SdkText.text("sdk.resolve_the_same_save_before_editing", "Resolve the same save before editing.") if _service.has_pending_write() else SdkText.text("sdk.reload_before_applying_another_edit", "Reload before applying another edit.")])
+		var error_code := result.error.code
+		SdkText.assign(_status, "text", func() -> String: return SdkText.text("sdk.save_not_confirmed_s_s", "Save not confirmed: %s. %s") % [error_code, SdkText.text("sdk.resolve_the_same_save_before_editing", "Resolve the same save before editing.") if service.has_pending_write() else SdkText.text("sdk.reload_before_applying_another_edit", "Reload before applying another edit.")])
 
 func _reload() -> void:
 	await _service.reload()
@@ -237,6 +248,8 @@ func _input_command(_action: StringName, _value: int) -> void:
 	_service.close_editor()
 
 func _exit_tree() -> void:
+	if i18n.language_changed.is_connected(_refresh_language):
+		i18n.language_changed.disconnect(_refresh_language)
 	_detach()
 
 func _detach() -> void:
@@ -245,8 +258,7 @@ func _detach() -> void:
 		if _service.changed.is_connected(_on_state): _service.changed.disconnect(_on_state)
 		if _service.draft_changed.is_connected(_on_draft): _service.draft_changed.disconnect(_on_draft)
 		if _service.editor_visibility_changed.is_connected(_on_open): _service.editor_visibility_changed.disconnect(_on_open)
+		_service = null
 
 func _refresh_language() -> void:
-	if _service != null and _launcher != null:
-		_on_state(_service.state())
-		_refresh_history_text()
+	_refresh_history_text()

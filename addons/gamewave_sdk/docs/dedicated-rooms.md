@@ -33,11 +33,11 @@ retry the same run within its original budget without preparing the game twice.
 Separate server/client excerpts, using game-owned PackedScenes:
 
 ```gdscript
-# Server: the same release and startup code serve lobby and child.
+# Server-only script (or load session_server.gd dynamically in a shared entry; see session.md).
 var rules := RoomRules.new("coop", COOP_GAME, 2, 4)
 rules.execution = RoomRules.Execution.DEDICATED
 rules.duration_seconds = 900
-var server := SessionServer.start(self, {"player_scene": PLAYER, "rooms": rules})
+var server: Node = load("res://addons/gamewave_sdk/session/session_server.gd").start(self, {"player_scene": PLAYER, "rooms": rules})
 ```
 
 ```gdscript

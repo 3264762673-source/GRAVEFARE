@@ -406,7 +406,8 @@ frame can afford.
 - **Scans over many entities.** Avoid comparing every entity with every other one;
   use a spatial grid for game queries such as "enemies near this point". A map's
   finite `view_radius` ([Session reference](../session/README.md)) limits what each
-  player receives; `main` never has AOI. The server still simulates every entity,
+  player receives. For `main`, opt in with `main_view_radius` at server startup.
+  The server still simulates every entity,
   so this does not reduce the cost of game-side AI or searches.
 - **Saving.** Save at authoritative events
   ([Storage](storage.md#personal-save-lifecycle)); do not serialize the whole

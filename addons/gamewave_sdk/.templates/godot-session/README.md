@@ -160,6 +160,7 @@ Use the installed guide for each change:
 | Entry, verified Player, input, departure | [Session](addons/gamewave_sdk/docs/session.md) |
 | New composed 3D Players and game-owned Typed models | [First 3D game](addons/gamewave_sdk/docs/first-3d-game.md), [Typed simulation](addons/gamewave_sdk/docs/simulation.md) |
 | Default 2D scaffold and existing `_move_*` movement and inputs | [MoveSync](addons/gamewave_sdk/move_sync/README.md) |
+| Assess network stalls, choose turn-stop smoothing and test distance visibility | [Choose movement protection and visibility](addons/gamewave_sdk/docs/simulation-api.md#choose-movement-protection-and-visibility) |
 | EntitySync collision layers, masks and automatic prediction optimization | [Collision declarations](addons/gamewave_sdk/docs/simulation-collision.md#collision-declarations-and-automatic-prediction-optimization) |
 | NPCs, monsters and moving drops | [Server entities](addons/gamewave_sdk/docs/server-entities.md) |
 | Save schema and restore behavior | [World persistence](addons/gamewave_sdk/docs/world-persistence.md) |
@@ -204,10 +205,12 @@ uses manifest defaults and does not establish owner authorization.
 
 New game UI defaults to English (`en`), Simplified Chinese (`zh`) and Indonesian
 (`id`). The example also includes French and Spanish. Preview with
-`godot --path . -- --language=id`, substituting `en` or `zh` to compare. The host selects
-runtime language; preparing fonts does not translate text or add a language menu.
-Follow the installed [i18n guide](addons/gamewave_sdk/docs/i18n.md) for language
-codes, catalog rules and late language changes.
+`godot --path . -- --language=id`, substituting `en` or `zh` to compare. The
+platform host owns runtime language selection and in-game language switching;
+do not add an in-game language menu or Settings language option, and do not
+call `i18n.set_language()`. Preparing fonts does not translate text or add a
+language menu. Follow the installed [i18n guide](addons/gamewave_sdk/docs/i18n.md)
+for language codes, catalog rules and late language changes.
 
 Write English caller defaults and add translations to `localization/messages.json`.
 An omitted translation uses its caller default and does not block publication.
@@ -253,8 +256,16 @@ After import, verify all final translated text with system fallback disabled:
 ```bash
 "$GODOT_BIN" --headless --path . --script res://tools/check_fonts.gd -- --text-file /absolute/path/ui-text.txt
 "$GODOT_BIN" --headless --path . --script res://tests/localization_test.gd
-"$GODOT_BIN" --headless --path . --script res://tests/font_layout_test.gd
+for language in en zh id ar; do
+  echo "Checking font layout for $language"
+  result=$("$GODOT_BIN" --headless --path . --script res://tests/font_layout_test.gd -- --language="$language") || exit 1
+  printf '%s\n' "$result" | grep -Fx 'FONT_LAYOUT_TEST failures=0' || exit 1
+done
 ```
+
+The Arabic case expects an unsupported-language warning and verifies the SDK's
+English fallback. It then sets the Godot locale to Arabic for RTL layout checks
+only. It does not verify Arabic translations or glyph coverage.
 
 Also inspect the exported browser UI for glyphs, Arabic shaping and mixed text.
 Preserve character coverage for dynamic nicknames, room names and chat; do not
@@ -576,6 +587,7 @@ Run from the imported standalone project:
 "$GODOT_BIN" --headless --path . --script res://tests/hud_layout_test.gd
 "$GODOT_BIN" --headless --path . --script res://tests/character_registry_test.gd
 python3 tests/session_smoke.py --godot "$GODOT_BIN"
+"$GODOT_BIN" --headless --path . --script res://tests/connection_notice_test.gd -- --local-direct
 ```
 
 The registry check requires `CHARACTER_REGISTRY_PASS` and a clean engine log;

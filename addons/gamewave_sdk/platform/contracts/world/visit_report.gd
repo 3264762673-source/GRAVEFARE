@@ -11,7 +11,11 @@ var state: String = "PREPARING"
 static func from_wire(value: Variant) -> VisitReport:
 	if not value is Dictionary or not Fields.strings(value, ["visit_id", "state"], ["visit_id", "state"]) or value.state not in STATES or not Fields.unsigned(value.get("sequence")):
 		return null
-	return create(value.visit_id, int(value.sequence), value.state)
+	var report := create(value.visit_id, int(value.sequence), value.state)
+	var seat_until: Variant = value.get("room_seat_until_ms")
+	if Fields.unsigned(seat_until) and int(seat_until) > 0:
+		report.room_seat_until_ms = int(seat_until)
+	return report
 
 static func create(id: String, number: int, phase: String) -> VisitReport:
 	var report := VisitReport.new()

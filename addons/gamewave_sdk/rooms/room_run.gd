@@ -14,6 +14,7 @@ class Seat extends RefCounted:
 	var returned := false
 	var transferring := false
 	var departure_at := 0
+	var departure_grace_ms := 0
 	var reconnect_load_deadline := 0
 	var operation := 0
 	var early_return := false

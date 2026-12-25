@@ -28,6 +28,11 @@ class Binding extends RefCounted:
 			scope_parts.append(server_id)
 		return JSON.stringify(scope_parts)
 
+class PriceOwner extends RefCounted:
+	var auth_id: int
+	var user_id: String
+	var identity_generation: int
+
 class Refresh extends RefCounted:
 	signal completed
 	var result: Dictionary = {}
@@ -159,6 +164,10 @@ static func _resolve_async(source: WeakRef, runtime: Node, operation: Refresh, d
 			owner._install_native(fresh)
 			resolved = {"code": 0}
 		else: resolved = failure(-6, result.error.code if result != null and result.error != null else "NOT_SUPPORTED")
+	if resolved.code != 0:
+		resolved.stage = "binding" if resolved.error == "SESSION_RETIRED" else "auth"
+		if result != null and result.error != null:
+			_response_diagnostics(resolved, result)
 	owner._finish_resolution(operation, resolved)
 
 func _finish_resolution(operation: Refresh, result: Dictionary) -> void:
@@ -192,12 +201,53 @@ func request(operation: String, body: Dictionary, owner: Binding, context: Strin
 		"base_url": owner.base_url, "auth_token": fresh.token, "use_realtime_auth": false, "retry_realtime_auth": false,
 		"encoded_json": encoded.data.text, "headers": headers, "max_redirects": 0, "timeout_seconds": 15.0,
 		"deadline_msec": deadline, "cancelled": func() -> bool: return not current(owner)})
-	if not current(owner): return failure(-5, "SESSION_RETIRED")
+	var reply := _response(result, current(owner))
+	if operation in ["init", "products"]:
+		# Private per-response diagnostics, including HTTP 200 rejected by later validation.
+		_response_diagnostics(reply, result)
+	return reply
+
+static func _response_diagnostics(reply: Dictionary, result: SdkDataResult) -> void:
+	reply.response_trace_id = result._response_trace()
+	reply.response_status = result.status_code if result.ok else 0
+	if result.error != null:
+		reply.response_status = result.error._origin_http_status
+
+static func _response(result: SdkDataResult, active: bool) -> Dictionary:
+	if not active: return failure(-5, "SESSION_RETIRED")
 	if result.ok:
 		return {"code": 0, "data": result.data.duplicate(true)}
 	var symbol: String = str(result.data.get("error_code", result.error.code if result.error != null else "COMMERCE_FAILED"))
 	if RegEx.create_from_string("^[A-Z0-9_]{1,96}$").search(symbol) == null: symbol = "COMMERCE_FAILED"
 	return {"code": result.code if result.code > 0 else (-2 if result.status_code == 504 else -1), "error": symbol, "data": {"error_code": symbol}, "http_status": result.status_code}
+
+# Snapshot before validation or authentication can yield, even on the first read.
+func price_owner(bound: Binding) -> PriceOwner:
+	if _closed or _runtime == null: return null
+	var runtime: Node = _runtime.get_ref()
+	if not is_instance_valid(runtime) or not is_instance_valid(runtime.auth): return null
+	var uid: Variant = runtime.auth.principal.get("user_id")
+	if not uid is String or uid.is_empty(): return null
+	if bound != null and (bound.auth != runtime.auth or bound.user_id != uid): return null
+	var owner := PriceOwner.new()
+	owner.auth_id = runtime.auth.get_instance_id()
+	owner.user_id = uid
+	owner.identity_generation = runtime.identity_generation if "identity_generation" in runtime else -1
+	return owner
+
+func report_price_failure(owner: PriceOwner, code: int, reason: String, stage: String, status: int, trace: String) -> void:
+	# Run after returning to the game. A retired account must never report as its successor.
+	if owner == null: return
+	var current_owner := price_owner(null)
+	if current_owner == null or current_owner.auth_id != owner.auth_id or current_owner.user_id != owner.user_id or current_owner.identity_generation != owner.identity_generation: return
+	var runtime: Node = _runtime.get_ref()
+	if not is_instance_valid(runtime) or not "telemetry" in runtime: return
+	var sink: Object = runtime.telemetry
+	if not is_instance_valid(sink) or not sink.has_method("record_event"): return
+	var payload := {"code": code, "reason": reason, "stage": stage, "http_status": status}
+	if SdkError._valid_response_trace(trace):
+		payload.response_trace_id = trace
+	sink.record_event("commerce_products_failed", payload)
 
 func _exit_tree() -> void:
 	_closed = true

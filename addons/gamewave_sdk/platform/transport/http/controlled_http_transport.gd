@@ -8,7 +8,7 @@ extends Node
 const Launch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
 const Binding := preload("res://addons/gamewave_sdk/platform/contracts/common/controlled_host_binding.gd")
 const PLATFORM_BASE := "gw-player2://host"
-const PLATFORM_LIMIT := 262144 - 1024
+const PLATFORM_LIMIT := 524288
 const MAX_PENDING := 2
 const MAX_BODY := 65536
 const MAX_RESPONSE_HEADERS := 16384
@@ -19,9 +19,9 @@ const MAX_PRODUCTS_REQUEST_BODY := 32768
 class Pending extends RefCounted:
 	signal finished
 	var id: String
-	var stream: Object
+	var stream: Variant
 	var http: HTTPClient
-	var request_task: Object
+	var request_task: Variant
 	var structured := false
 	var deadline: int
 	var method: int
@@ -34,7 +34,7 @@ class Pending extends RefCounted:
 	var dispatched := false
 	var result: Dictionary = {}
 
-var _host: Object
+var _host: Variant
 var _base := ""
 var _authority := ""
 var _pending: Dictionary[String, Pending] = {}
@@ -45,7 +45,7 @@ var _scope := ""
 var _managed := false
 var _generation: Variant
 
-static func supported(host: Object) -> bool:
+static func supported(host: Variant) -> bool:
 	return is_instance_valid(host) and ((Launch.is_configured() and host == Launch.host() and host.has_method("create_https_stream")) or _legacy_supported(host))
 
 static func _legacy_supported(host: Object) -> bool:
@@ -55,22 +55,24 @@ func _uses_structured_requests() -> bool:
 	return OS.has_feature("web")
 
 func can_request(method: int, url: String, body: PackedByteArray) -> bool:
-	if (_scope == "commerce" or not _platform) and method == HTTPClient.METHOD_POST and url == _base + "/v1/commerce/products":
+	if (_scope == "commerce" or (not _platform and _scope.is_empty())) and method == HTTPClient.METHOD_POST and url == _base + "/v1/commerce/products":
 		return body.size() <= MAX_PRODUCTS_REQUEST_BODY
 	return body.size() <= _request_limit()
 
 func _request_limit() -> int:
 	if _managed and _scope == "telemetry": return 1048576
 	if _managed and _scope == "commerce": return MAX_REQUEST_BODY
-	if _platform and _uses_structured_requests(): return 262144
+	if not _managed and _scope == "player_data": return PLATFORM_LIMIT
+	if _platform and _uses_structured_requests(): return 524288
 	return PLATFORM_LIMIT if _platform else MAX_REQUEST_BODY
 
 func _response_limit() -> int:
 	if _managed and _scope in ["commerce", "telemetry"]: return MAX_BODY
-	if _platform and _uses_structured_requests(): return 262144
+	if not _managed and _scope == "player_data": return PLATFORM_LIMIT
+	if _platform and _uses_structured_requests(): return 524288
 	return PLATFORM_LIMIT if _platform else MAX_BODY
 
-func configure(host: Object, base_url: String, scope := "") -> void:
+func configure(host: Variant, base_url: String, scope := "") -> void:
 	_host = host
 	_scope = scope
 	_base = base_url.trim_suffix("/")
@@ -110,7 +112,7 @@ func request(method: int, url: String, headers: PackedStringArray, body: PackedB
 		var lower := header.to_lower()
 		if "\r" in header or "\n" in header or lower.begins_with("host:") or lower.begins_with("connection:") or lower.begins_with("transfer-encoding:") or lower.begins_with("content-length:") or lower.begins_with("upgrade:"): return _error("HTTP_REQUEST_INVALID")
 	if ("\r\n".join(framed_headers)).to_utf8_buffer().size() + 128 > MAX_REQUEST_HEADERS: return _error("HTTP_REQUEST_TOO_LARGE")
-	var stream: Variant = _host.create_https_stream(_scope) if not _scope.is_empty() else (_host.create_https_stream("platform") if _platform else _host.create_https_stream())
+	var stream: Variant = _host.create_https_stream(_scope) if _managed and not _scope.is_empty() else (_host.create_https_stream("platform") if _platform else _host.create_https_stream())
 	if not stream is Object or not is_instance_valid(stream): return _error("NATIVE_COMMERCE_HTTP_UNAVAILABLE")
 	var structured := _uses_structured_requests()
 	if not structured and stream.has_method("supports_structured_requests"):
@@ -145,7 +147,7 @@ func request(method: int, url: String, headers: PackedStringArray, body: PackedB
 		if not stream.has_method("request") or not stream.has_method("close"):
 			_finish(operation, _error("HTTP_REQUEST_UNAVAILABLE"))
 		else:
-			operation.request_task = stream.call("request", method, operation.path, operation.headers, body, minf(timeout, 15.0), request_id) as Object
+			operation.request_task = stream.call("request", method, operation.path, operation.headers, body, minf(timeout, 15.0), request_id)
 			if not _valid_task(operation.request_task):
 				_finish(operation, _error("HTTP_REQUEST_UNAVAILABLE"))
 			elif _pending.get(request_id) != operation:
@@ -177,8 +179,14 @@ func _step(operation: Pending) -> void:
 	if Time.get_ticks_msec() >= operation.deadline:
 		_finish(operation, _error("HTTP_TIMEOUT"))
 		return
-	if operation.request_task != null:
+	if operation.structured:
+		if not is_instance_valid(operation.request_task):
+			_finish(operation, _error("HTTP_STREAM_CLOSED"))
+			return
 		_step_structured(operation)
+		return
+	if not is_instance_valid(operation.stream):
+		_finish(operation, _error("HTTP_STREAM_CLOSED"))
 		return
 	var stream_error := _poll_stream(operation.stream)
 	var stream_status := _stream_status(operation.stream)
@@ -264,7 +272,7 @@ func _exit_tree() -> void: close()
 static func _error(symbol: String) -> Dictionary:
 	return {"ok": false, "status_code": 0, "error": symbol}
 
-static func _valid_task(task: Object) -> bool:
+static func _valid_task(task: Variant) -> bool:
 	return is_instance_valid(task) and task.has_method("is_completed") and task.has_method("get_result") and task.has_method("cancel")
 
 func _step_structured(operation: Pending) -> void:

@@ -15,13 +15,23 @@ class Pending extends RefCounted:
 
 var _pool: RefCounted
 var _requests: Dictionary[String, Pending] = {}
+var _max_connections := RuntimeHTTP.MAX_CONNECTIONS
 var _closed := false
 
 func adopt_idle_connection(source: RuntimeHTTP, url: String) -> bool:
 	return not _closed and _pool != null and _pool.adopt_idle_connection(source, url)
 
+func max_connections() -> int:
+	return _pool.max_connections() if _pool != null else _max_connections
+
+func set_max_connections(limit: int) -> void:
+	_max_connections = clampi(limit, RuntimeHTTP.MAX_CONNECTIONS, RuntimeHTTP.MAX_DYNAMIC_CONNECTIONS)
+	if _pool != null:
+		_pool.set_max_connections(_max_connections)
+
 func _ready() -> void:
 	_pool = RuntimeHTTP.new(get_tree(), RuntimeHTTP.IDLE_LIFETIME_MS)
+	_pool.set_max_connections(_max_connections)
 
 func request(method: int, url: String, headers: PackedStringArray, body: PackedByteArray, timeout: float, request_id: String, _max_redirects: int = 0, may_dispatch := Callable()) -> Dictionary:
 	if _closed or _pool == null:

@@ -87,7 +87,8 @@ The game registers its own durable-credit callback once after starting its
 server:
 
 ```gdscript
-var server := SessionServer.start(self, {"player_scene": player_scene})
+# Server-only script or dedicated-server branch (see session.md)
+var server: Node = load("res://addons/gamewave_sdk/session/session_server.gd").start(self, {"player_scene": player_scene})
 server.storage().configure_migration_rewards(_apply_confirmed_import)
 ```
 

@@ -22,7 +22,7 @@ class ContextReply extends RefCounted:
 	var elapsed_ms := 0
 
 var _service: RoomService
-var _runtime: PlatformServerRuntime
+var _runtime: Node
 var _context: RoomRunAssignment
 var _target: RoomRunAssignment
 var _launches: Dictionary[String, Launch] = {}
@@ -39,7 +39,7 @@ var _room_samples: Dictionary[String, int] = {}
 ## Binds the coordinator to [param service] and its platform runtime.
 func setup(service: RoomService) -> void:
 	_service = service
-	_runtime = service._server._runtime as PlatformServerRuntime
+	_runtime = service._server._runtime if SessionServer._is_server_runtime(service._server._runtime) else null
 	_runtime_generation = _runtime._context_generation if _runtime != null else 0
 
 func _current(generation: int) -> bool:
@@ -61,9 +61,9 @@ func _request(action: String, payload: Dictionary, run: RoomRun = null, last_ass
 			receipt["arrived_seats"] = arrived
 	if last_assignment != null and run != null and last_assignment.run_id == run.id:
 		receipt["run_state"] = last_assignment.state
-	var session_id := _runtime.game_session_id()
-	var result := await _runtime.room_run_request(action, payload)
-	receipt.merge(PlatformServerRuntime._room_run_http_fields(result))
+	var session_id: String = str(_runtime.game_session_id())
+	var result: SdkDataResult = await _runtime.room_run_request(action, payload)
+	receipt.merge(SessionServer._dep("res://addons/gamewave_sdk/platform/server/server_runtime.gd").call("_room_run_http_fields", result))
 	if action == "context" and result.ok:
 		var assignment := RoomRunAssignment.decode(result.data)
 		if assignment != null and session_id == "world:" + assignment.world_shard_id:
@@ -367,12 +367,12 @@ func return_player(run: RoomRun, seat: RoomRun.Seat, player: GamePlayer) -> Room
 func _return_player(run: RoomRun, seat: RoomRun.Seat, player: GamePlayer, generation: int) -> void:
 	if not _current(generation) or not _service._live(run): return
 	var peer := player.connection_id
-	var visit := _runtime.world_visit_id(peer)
+	var visit: String = str(_runtime.world_visit_id(peer))
 	if not _return_connection_current(player, peer, visit):
 		_return_busy.erase(seat.account)
 		return
-	var session := _runtime._world_session
-	var held := session._hold_room_return(peer, visit) if is_instance_valid(session) else null
+	var session: Variant = _runtime._world_session
+	var held: Variant = session._hold_room_return(peer, visit) if is_instance_valid(session) else null
 	if is_instance_valid(session) and held == null:
 		_return_busy.erase(seat.account)
 		return

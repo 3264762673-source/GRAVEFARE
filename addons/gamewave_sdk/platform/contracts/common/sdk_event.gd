@@ -15,6 +15,8 @@ static func public_context(context: Dictionary) -> Dictionary:
 		safe["wake_if_dormant"] = context.wake_if_dormant if context.wake_if_dormant is bool else null
 	if context.has("map_routing"):
 		safe["map_routing"] = context.map_routing if context.map_routing is bool else null
+	if context.has("world_rejoin"):
+		safe["world_rejoin"] = context.world_rejoin if context.world_rejoin is bool else null
 	if context.has("shard_policy"):
 		safe["shard_policy"] = str(context.shard_policy)
 	for key in ["network_region_id", "directory_version"]:

@@ -51,6 +51,15 @@ func _has_pending_coverage(peer: int, replacement_key: PackedByteArray) -> bool:
 	if not is_instance_valid(owner) or owner.is_queued_for_deletion(): return false
 	return owner._window.has_pending_coverage(peer, _key, replacement_key, Time.get_ticks_msec())
 
+## Internal recovery window capacity check; prevents staging another batch when sequence distance would evict an unexpired in-flight baseline.
+func _recovery_window_full(peer: int) -> bool:
+	var owner = _owner.get_ref() if _owner != null else null
+	if not is_instance_valid(owner) or owner.is_queued_for_deletion() or _policy == null: return false
+	return owner._window.recovery_window_full(peer, _key, Time.get_ticks_msec())
+
+func _batch_window() -> int:
+	return _policy.batch_window if _policy != null else 0
+
 func _snapshot_backlogged(peer: int) -> bool:
 	var owner = _owner.get_ref() if _owner != null else null
 	return is_instance_valid(owner) and not owner.is_queued_for_deletion() and owner._window.snapshot_backlogged(peer, _key)

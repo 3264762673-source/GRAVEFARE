@@ -49,19 +49,21 @@ an outside-write warning. Direct assignments to a player's declared movement
 data outside simulation still warn in debug builds. No game-side baseline reset
 or private SDK call is needed.
 
-In the project's server bootstrap and client session entry, pass the same kind
-registry together with the existing player scene:
+In the project's server bootstrap (`SessionServer.start`, loaded dynamically in
+a shared entry per [session.md](session.md#keep-client-startup-independent-of-server-implementations))
+and client session entry, pass the same kind registry together with the existing
+player scene:
 
 ```gdscript
 const KINDS := {&"slime": preload("res://game/slime.tscn")}
 
-# Server bootstrap
-var server := SessionServer.start(self, {
+# Server bootstrap (in a server-only script or the dedicated-server branch; see session.md)
+var server: Node = load("res://addons/gamewave_sdk/session/session_server.gd").start(self, {
     "player_scene": PLAYER_SCENE,
     "entity_scenes": KINDS,
 })
 server.listening.connect(func() -> void:
-    var id := server.spawn_entity("main", &"slime", {"position": Vector3(4, 0, 9)})
+    var id: int = server.spawn_entity("main", &"slime", {"position": Vector3(4, 0, 9)})
     if id == 0:
         push_error("Slime spawn was rejected"))
 

@@ -6,7 +6,7 @@ extends Node3D
 ## Height in units to which the model is fitted.
 const TARGET_HEIGHT := 3.0
 ## Maximum accepted file size in bytes.
-const MAX_FILE_BYTES := 32 * 1024 * 1024
+const MAX_FILE_BYTES := 64 * 1024 * 1024
 const ALIASES := {
 	"idle": ["idle", "standing", "stand"],
 	"walk": ["walk", "walking"], "run": ["run", "running"],
@@ -100,20 +100,130 @@ func _load_glb(path: String, verified_digest := "") -> Error:
 	facing.add_child(candidate)
 	_sanitize(candidate)
 	var boxes: Array[AABB] = []
-	if cached != null:
+	var has_cached_bounds := cached != null and _has_valid_bounds(cached.bounds)
+	var reliable_box := [true]
+	if has_cached_bounds:
 		boxes.append(cached.bounds)
 	else:
-		_collect_bounds(wrapper, Transform3D.IDENTITY, boxes)
+		_collect_bounds(wrapper, Transform3D.IDENTITY, boxes, 0, reliable_box)
 	if boxes.is_empty():
 		wrapper.free()
 		return _fail(ERR_INVALID_DATA, "The model has no renderable mesh.")
 	var bounds := boxes[0]
 	for box in boxes: bounds = bounds.merge(box)
-	if not bounds.position.is_finite() or not bounds.size.is_finite() or bounds.size.y < 0.001:
+	if not _has_valid_bounds(bounds):
 		wrapper.free()
 		return _fail(ERR_INVALID_DATA, "Invalid model bounds.")
+	var reliable_bounds: bool = has_cached_bounds or reliable_box[0]
 	if cached == null and not cache_key.is_empty():
-		_remember_model(cache_key, candidate, bounds, boxes.size(), file_bytes)
+		_remember_model(cache_key, candidate, bounds if reliable_bounds else AABB(), boxes.size() if reliable_bounds else 0, file_bytes)
+	elif cached != null and not has_cached_bounds and reliable_bounds:
+		cached.bounds = bounds
+		cached.meshes = boxes.size()
+	return _install_candidate(wrapper, facing, bounds, boxes.size(), cached if has_cached_bounds else null, path)
+
+func _load_prepared_scene(candidate: Node3D, path: String, cache_key := "", precomputed_bounds := AABB(), precomputed_meshes := 0) -> Error:
+	last_error = ""
+	if not is_instance_valid(candidate):
+		return _fail(ERR_INVALID_DATA, "The model has no 3D scene.")
+	var wrapper := Node3D.new()
+	var facing := Node3D.new()
+	wrapper.add_child(facing)
+	facing.add_child(candidate)
+	_sanitize(candidate)
+	var cached := _get_cached_model(cache_key) if not cache_key.is_empty() else null
+	var boxes: Array[AABB] = []
+	var has_cached_bounds := cached != null and _has_valid_bounds(cached.bounds)
+	var has_precomputed := not has_cached_bounds and _has_valid_bounds(precomputed_bounds) and precomputed_meshes > 0
+	var reliable_box := [true]
+	if has_cached_bounds:
+		boxes.append(cached.bounds)
+	elif has_precomputed:
+		boxes.append(precomputed_bounds)
+	else:
+		_collect_bounds(wrapper, Transform3D.IDENTITY, boxes, 0, reliable_box)
+	if boxes.is_empty():
+		wrapper.free()
+		return _fail(ERR_INVALID_DATA, "The model has no renderable mesh.")
+	var bounds := boxes[0]
+	for box in boxes: bounds = bounds.merge(box)
+	if not _has_valid_bounds(bounds):
+		wrapper.free()
+		return _fail(ERR_INVALID_DATA, "Invalid model bounds.")
+	var mesh_total := precomputed_meshes if has_precomputed else boxes.size()
+	var reliable_bounds: bool = has_cached_bounds or has_precomputed or reliable_box[0]
+	if cached != null and not has_cached_bounds and reliable_bounds:
+		cached.bounds = bounds
+		cached.meshes = mesh_total
+	return _install_candidate(wrapper, facing, bounds, mesh_total, cached if has_cached_bounds else null, path)
+
+static func _has_valid_bounds(bounds: AABB) -> bool:
+	return bounds.position.is_finite() and bounds.size.is_finite() and bounds.size.y >= 0.001
+
+static func _capture_bounds_work(candidate: Node3D) -> Dictionary:
+	var work := {"static_boxes": [] as Array[AABB], "skinned": [] as Array[Dictionary]}
+	if not is_instance_valid(candidate):
+		return work
+	_sanitize_static(candidate)
+	_collect_bounds_work(candidate, Transform3D.IDENTITY, work)
+	return work
+
+static func _collect_bounds_work(node: Node, parent_transform: Transform3D, work: Dictionary) -> void:
+	var combined := parent_transform
+	if node is Node3D: combined *= node.transform
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		var mesh_instance := node as MeshInstance3D
+		var skeleton := mesh_instance.get_node_or_null(mesh_instance.skeleton) as Skeleton3D
+		if mesh_instance.skin != null and skeleton != null:
+			var bind_transforms := _resolve_bind_transforms(mesh_instance, skeleton)
+			if not bind_transforms.is_empty():
+				var surfaces: Array[Dictionary] = []
+				for surface in mesh_instance.mesh.get_surface_count():
+					var arrays: Array = mesh_instance.mesh.surface_get_arrays(surface)
+					var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+					if vertices.is_empty() or arrays[Mesh.ARRAY_BONES] == null or arrays[Mesh.ARRAY_WEIGHTS] == null:
+						continue
+					surfaces.append({
+						"vertices": vertices,
+						"bones": arrays[Mesh.ARRAY_BONES] as PackedInt32Array,
+						"weights": arrays[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array,
+					})
+				if not surfaces.is_empty():
+					work.skinned.append({"bind_transforms": bind_transforms, "surfaces": surfaces})
+		else:
+			work.static_boxes.append(combined * mesh_instance.mesh.get_aabb())
+	for child in node.get_children():
+		_collect_bounds_work(child, combined, work)
+
+static func _compute_bounds_work(work: Dictionary) -> Dictionary:
+	var boxes: Array[AABB] = []
+	for box: AABB in work.get("static_boxes", []):
+		boxes.append(box)
+	for item: Dictionary in work.get("skinned", []):
+		var computed := _eval_skinned_surfaces(item.surfaces, item.bind_transforms, 0)
+		if computed.has_point:
+			boxes.append(computed.bounds)
+	if boxes.is_empty():
+		return {"ok": false, "bounds": AABB(), "meshes": 0}
+	var bounds := boxes[0]
+	for box in boxes:
+		bounds = bounds.merge(box)
+	if not _has_valid_bounds(bounds):
+		return {"ok": false, "bounds": AABB(), "meshes": 0}
+	return {"ok": true, "bounds": bounds, "meshes": boxes.size()}
+
+static func _sanitize_static(node: Node) -> void:
+	for child in node.get_children():
+		if child is Camera3D or child is Light3D:
+			node.remove_child(child)
+			child.free()
+		else:
+			if child is CollisionObject3D:
+				child.collision_layer = 0
+				child.collision_mask = 0
+			_sanitize_static(child)
+
+func _install_candidate(wrapper: Node3D, facing: Node3D, bounds: AABB, mesh_total: int, cached: CachedModel, path: String) -> Error:
 	var fit := TARGET_HEIGHT / bounds.size.y
 	facing.scale = Vector3.ONE * fit
 	facing.position = -Vector3(bounds.get_center().x, bounds.position.y, bounds.get_center().z) * fit
@@ -123,7 +233,7 @@ func _load_glb(path: String, verified_digest := "") -> Error:
 	_facing = facing
 	add_child(_model)
 	source_path = path
-	mesh_count = cached.meshes if cached != null else boxes.size()
+	mesh_count = cached.meshes if cached != null else mesh_total
 	fitted_bounds = AABB(Vector3(-bounds.size.x * fit / 2, 0, -bounds.size.z * fit / 2), bounds.size * fit)
 	_discover(_model)
 	var names := {}
@@ -142,6 +252,18 @@ func _load_glb(path: String, verified_digest := "") -> Error:
 				break
 	play_motion("idle")
 	return OK
+
+## Binds standard humanoid attachment sockets when the model exposes matching bones
+## without overriding any game-configured sockets already bound on this view.
+func attach_standard_humanoid_sockets() -> void:
+	for slot: String in HeimdallAvatarProvider._BONES:
+		if _sockets.has(slot):
+			continue
+		var bone_name: String = HeimdallAvatarProvider._BONES[slot]
+		if _bones.has("mixamorig_" + bone_name):
+			bind_socket(slot, "mixamorig_" + bone_name, Transform3D.IDENTITY)
+		elif _bones.has(bone_name):
+			bind_socket(slot, bone_name, Transform3D.IDENTITY)
 
 func _capture_shared_motions() -> HeimdallAvatarProvider.MotionFit:
 	var skeleton := HeimdallAvatarProvider._find_skeleton(_model)
@@ -200,9 +322,15 @@ static func _remember_model(key: String, model: Node, bounds: AABB, meshes: int,
 	entry.bounds = bounds
 	entry.meshes = meshes
 	entry.bytes = estimated
+	if _model_cache.has(key):
+		_cache_bytes -= _model_cache[key].bytes
+		_model_cache.erase(key)
+		_cache_order.erase(key)
 	while not _cache_order.is_empty() and (_cache_order.size() >= CACHE_ENTRIES or _cache_bytes + estimated > CACHE_BYTES):
 		var oldest: String = _cache_order.pop_front()
-		_cache_bytes -= _model_cache[oldest].bytes
+		var old_entry: CachedModel = _model_cache.get(oldest)
+		if old_entry != null:
+			_cache_bytes -= old_entry.bytes
 		_model_cache.erase(oldest)
 	_model_cache[key] = entry
 	_cache_order.append(key)
@@ -554,21 +682,18 @@ func _sanitize(node: Node) -> void:
 				child.collision_mask = 0
 			_sanitize(child)
 
-static func _collect_bounds(node: Node, parent_transform: Transform3D, boxes: Array[AABB], samples_per_surface := 0) -> void:
+static func _collect_bounds(node: Node, parent_transform: Transform3D, boxes: Array[AABB], samples_per_surface := 0, reliable_box: Array = []) -> void:
 	var combined := parent_transform
 	if node is Node3D: combined *= node.transform
 	if node is MeshInstance3D and node.mesh != null:
 		var skeleton := node.get_node_or_null(node.skeleton) as Skeleton3D
 		if node.skin != null and skeleton != null:
-			_collect_skinned_bounds(node, skeleton, boxes, samples_per_surface)
+			_collect_skinned_bounds(node, skeleton, boxes, samples_per_surface, reliable_box)
 		else:
 			boxes.append(combined * node.mesh.get_aabb())
-	for child in node.get_children(): _collect_bounds(child, combined, boxes, samples_per_surface)
+	for child in node.get_children(): _collect_bounds(child, combined, boxes, samples_per_surface, reliable_box)
 
-static func _collect_skinned_bounds(instance: MeshInstance3D, skeleton: Skeleton3D, boxes: Array[AABB], samples_per_surface: int) -> void:
-	# Skin binds map mesh vertices into bone space. A skinned mesh's node
-	# transform alone is not its rendered transform (e.g. centimetre rigs).
-	# Evaluate once, before animation starts, without requiring a renderer/tree.
+static func _resolve_bind_transforms(instance: MeshInstance3D, skeleton: Skeleton3D) -> Array[Transform3D]:
 	var skeleton_transform := Transform3D.IDENTITY
 	var ancestor: Node = skeleton
 	while ancestor != null:
@@ -579,35 +704,75 @@ static func _collect_skinned_bounds(instance: MeshInstance3D, skeleton: Skeleton
 		var bone := instance.skin.get_bind_bone(index)
 		var bone_name := instance.skin.get_bind_name(index)
 		if not bone_name.is_empty(): bone = skeleton.find_bone(bone_name)
-		if bone < 0 or bone >= skeleton.get_bone_count(): return
+		if bone < 0 or bone >= skeleton.get_bone_count(): return []
 		bind_transforms.append(skeleton_transform * skeleton.get_bone_global_pose(bone) * instance.skin.get_bind_pose(index))
+	return bind_transforms
+
+static func _eval_skinned_surfaces(surfaces: Array[Dictionary], bind_transforms: Array[Transform3D], samples_per_surface: int, phase_offset := 0) -> Dictionary:
 	var has_point := false
 	var bounds := AABB()
-	for surface in instance.mesh.get_surface_count():
-		var arrays := instance.mesh.surface_get_arrays(surface)
-		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var downsampled := false
+	var processed_vertices := 0
+	for item: Dictionary in surfaces:
+		var vertices: PackedVector3Array = item.vertices
 		if vertices.is_empty(): continue
-		if arrays[Mesh.ARRAY_BONES] == null or arrays[Mesh.ARRAY_WEIGHTS] == null: continue
-		var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
-		var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+		var bones: PackedInt32Array = item.bones
+		var weights: PackedFloat32Array = item.weights
 		var influence_count := bones.size() / vertices.size()
-		if influence_count not in [4, 8] or weights.size() != bones.size(): return
+		if influence_count not in [4, 8] or weights.size() != bones.size():
+			return {"has_point": false, "bounds": AABB(), "downsampled": false, "invalid": true, "processed_vertices": processed_vertices}
 		var stride := ceili(float(vertices.size()) / samples_per_surface) if samples_per_surface > 0 else 1
-		for vertex in range(0, vertices.size(), stride):
+		if stride > 1:
+			downsampled = true
+		var start := mini(phase_offset, stride - 1) if phase_offset > 0 and stride > 1 else 0
+		for vertex in range(start, vertices.size(), stride):
+			processed_vertices += 1
+			var raw_vertex := vertices[vertex]
 			var point := Vector3.ZERO
 			for influence in influence_count:
 				var offset := vertex * influence_count + influence
 				if weights[offset] <= 0.0: continue
 				var bind := bones[offset]
-				if bind < 0 or bind >= bind_transforms.size(): return
-				point += (bind_transforms[bind] * vertices[vertex]) * weights[offset]
-			if not point.is_finite(): return
+				if bind < 0 or bind >= bind_transforms.size():
+					return {"has_point": false, "bounds": AABB(), "downsampled": false, "invalid": true, "processed_vertices": processed_vertices}
+				point += (bind_transforms[bind] * raw_vertex) * weights[offset]
+			if not point.is_finite():
+				return {"has_point": false, "bounds": AABB(), "downsampled": false, "invalid": true, "processed_vertices": processed_vertices}
 			if not has_point:
 				bounds = AABB(point, Vector3.ZERO)
 				has_point = true
 			else:
 				bounds = bounds.expand(point)
-	if has_point: boxes.append(bounds)
+	return {"has_point": has_point, "bounds": bounds, "downsampled": downsampled, "invalid": false, "processed_vertices": processed_vertices}
+
+static func _collect_skinned_bounds(instance: MeshInstance3D, skeleton: Skeleton3D, boxes: Array[AABB], samples_per_surface: int, reliable_box: Array = []) -> void:
+	# Skin binds map mesh vertices into bone space. A skinned mesh's node
+	# transform alone is not its rendered transform (e.g. centimetre rigs).
+	# Evaluate once, before animation starts, without requiring a renderer/tree.
+	var bind_transforms := _resolve_bind_transforms(instance, skeleton)
+	if bind_transforms.is_empty():
+		return
+	var surfaces: Array[Dictionary] = []
+	for surface in instance.mesh.get_surface_count():
+		var arrays := instance.mesh.surface_get_arrays(surface)
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		if vertices.is_empty(): continue
+		if arrays[Mesh.ARRAY_BONES] == null or arrays[Mesh.ARRAY_WEIGHTS] == null: continue
+		surfaces.append({
+			"vertices": vertices,
+			"bones": arrays[Mesh.ARRAY_BONES] as PackedInt32Array,
+			"weights": arrays[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array,
+		})
+	if surfaces.is_empty():
+		return
+	var evaluated := _eval_skinned_surfaces(surfaces, bind_transforms, samples_per_surface)
+	if evaluated.invalid:
+		return
+	# Any downsampled preview estimate is never marked reliable for shared caching.
+	if evaluated.downsampled and not reliable_box.is_empty():
+		reliable_box[0] = false
+	if evaluated.has_point:
+		boxes.append(evaluated.bounds)
 
 func _fail(code: Error, message: String) -> Error:
 	last_error = message

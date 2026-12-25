@@ -198,6 +198,7 @@ var _frozen_for_close := false
 ## `start()` only queues `_facade_deferred_start`; the telemetry decision has to
 ## wait for that frame, and a cancelled start drops it together with the node.
 var session_options: Dictionary = {}
+var _startup_observers: Array[Callable] = []
 var _input_broadcast := true
 var _mode := ConfigScript.MODE_ROLLBACK
 var _snapshot: Node = null
@@ -288,6 +289,9 @@ func start(character: PackedScene) -> Error:
 		_discard()
 		return ERR_INVALID_PARAMETER
 	if multiplayer.is_server():
+		if not valid_main_view(character, session_options):
+			_discard()
+			return ERR_INVALID_PARAMETER
 		err = _prepare_admission_gate()
 		if err != OK:
 			_discard()
@@ -305,7 +309,9 @@ func start(character: PackedScene) -> Error:
 	_maps.bind(_make, _configure, _on_despawned)
 	# Clients mount maps when the server transfers them there (Transfer).
 	if multiplayer.is_server() and _maps.host(MapsScript.MAIN) == null:
-		if _maps.open(MapsScript.MAIN) == null:
+		var radius: Variant = session_options.get("main_view_radius", INF)
+		var margin: Variant = session_options.get("main_view_margin", 0.0)
+		if _maps.open(MapsScript.MAIN, null, float(radius), float(margin)) == null:
 			SdkLog.error("sync", "[move_sync] could not open the default map")
 			_maps.unbind()
 			_discard()
@@ -361,8 +367,7 @@ func start(character: PackedScene) -> Error:
 	# server start has no collector to hand them to and drops them the same way.
 	var telemetry_options := session_options
 	telemetry_options["_server_observer"] = multiplayer.is_server()
-	var delivery_reference: Variant = multiplayer.get_meta(SessionTransport.META, null)
-	telemetry_options["_transport_lifetime"] = delivery_reference.get_ref() if delivery_reference is WeakRef else null
+	telemetry_options["_transport_lifetime"] = _delivery_owner()
 	session_options = {}
 	# Both endpoints report bounded diagnostics. Servers use structured stdout;
 	# clients retain the existing authenticated telemetry sink.
@@ -410,6 +415,7 @@ func _facade_deferred_start(root: Node, character: PackedScene, generation: int)
 		return
 
 	if not is_inside_tree():
+		_observe_startup("runtime_mount_started")
 		root.add_child(self)
 	# add_child synchronously invokes child_entered_tree. Recheck ownership
 	# because an observer may stop this runtime before start is reached.
@@ -418,8 +424,10 @@ func _facade_deferred_start(root: Node, character: PackedScene, generation: int)
 	if not is_inside_tree() or get_parent() != root:
 		MoveSync._complete_pending_runtime(self, generation, ERR_CANT_CREATE)
 		return
+	_observe_startup("runtime_mounted")
+	_observe_startup("runtime_start_started")
 	var error := start(character)
-	MoveSync._complete_pending_runtime(self, generation, error)
+	MoveSync._complete_pending_runtime(self, generation, error, "runtime_start_failed")
 
 
 func _facade_is_started() -> bool:
@@ -465,9 +473,9 @@ func queue_action(value: SimAction) -> Error:
 
 
 ## @experimental: Opt-in typed simulation; use the established MoveSync API by default.
-func spawn(map_name: String, scene: PackedScene, state: SimState) -> EntityOperation:
+func spawn(map_name: String, scene: PackedScene, state: SimState, visible_with: EntityRef = null) -> EntityOperation:
 	if _typed != null and _started and not _frozen_for_close and multiplayer.is_server():
-		return _typed.spawn_operation(map_name, scene, state)
+		return _typed.spawn_operation(map_name, scene, state, visible_with)
 	var operation := EntityOperation.create("spawn")
 	operation._reject("SYNC_UNAVAILABLE", "Typed simulation is not active")
 	return operation
@@ -639,6 +647,7 @@ func _freeze_for_close() -> void:
 
 
 func _exit_tree() -> void:
+	_complete_startup("cancelled")
 	stop()
 
 
@@ -1325,6 +1334,12 @@ func begin_view(peer_id: int, generation: int, period: int, _tick: int, state: D
 
 # Internal implementation
 
+static func valid_main_view(scene: PackedScene, options: Dictionary) -> bool:
+	var radius: Variant = options.get("main_view_radius", INF)
+	return RelationScript.valid_view(radius, options.get("main_view_margin", 0.0)) \
+		and (is_inf(float(radius)) or MapsScript.declares_position(scene))
+
+
 ## Validate without changing runtime state. The facade rejects an invalid
 ## Character scene synchronously before creating its runtime nodes.
 static func validate_character(scene: PackedScene) -> Error:
@@ -1912,6 +1927,10 @@ func _input_progress_age(now: int) -> int:
 func _input_diagnostics() -> Dictionary:
 	if _typed != null: return _typed._input_diagnostics()
 	return _rollback_rpc.input_diagnostics() if is_instance_valid(_rollback_rpc) else {}
+
+func _owner_dual_stall_held() -> bool:
+	return _typed != null and _typed.owner_dual_stall_held()
+
 
 func _prediction_exhausted() -> bool:
 	return _typed.prediction_exhausted() if _typed != null else false
@@ -2612,6 +2631,32 @@ func despawn_entity(id: int) -> Error:
 	return OK
 
 
+# Pending callers share one bootstrap. Hold each listener only until that
+# generation settles, and detach before callbacks can stop or replace it.
+func _add_startup_observer(observer: Callable) -> void:
+	if observer.is_valid() and not _startup_observers.has(observer):
+		_startup_observers.append(observer)
+
+
+func _observe_startup(stage: String) -> void:
+	for observer: Callable in _startup_observers.duplicate():
+		if _startup_observers.is_empty(): break
+		if observer.is_valid(): observer.call(stage)
+
+
+func _complete_startup(reason: String, error: Error = OK, failure_stage := "") -> void:
+	var observers := _startup_observers
+	_startup_observers = []
+	for observer: Callable in observers:
+		if not observer.is_valid(): continue
+		if reason == "failed": observer.call(failure_stage, {"engine_error": error})
+		observer.call("completed", {"reason": reason, "engine_error": error})
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE: _complete_startup("cancelled")
+
+
 ## Internal low-frequency telemetry. Read live driver state on the main thread;
 ## never reuse a previous owner's clocks across retirement or map changes.
 func _monitoring_sync_clock() -> RefCounted:
@@ -2651,9 +2696,14 @@ func _monitoring_sync_clock() -> RefCounted:
 	clock.observed()
 	return clock
 
-# Passive delivery diagnostics share the same owner as State/Controls routing.
+# Standalone MoveSync can start without a session transport. Diagnostics must
+# neither create one nor keep it alive after the session retires.
+func _delivery_owner() -> SessionTransport:
+	if not multiplayer.has_meta(SessionTransport.META): return null
+	var reference: Variant = multiplayer.get_meta(SessionTransport.META)
+	return reference.get_ref() as SessionTransport if reference is WeakRef else null
+
 func _monitoring_delivery(include_details := true) -> Dictionary:
 	if _typed != null: return _typed.channel._delivery_observation(include_details)
-	var reference: Variant = multiplayer.get_meta(SessionTransport.META) if multiplayer.has_meta(SessionTransport.META) else null
-	var owner: Variant = reference.get_ref() if reference is WeakRef else null
+	var owner := _delivery_owner()
 	return owner._observation(include_details) if is_instance_valid(owner) else {"available": false}

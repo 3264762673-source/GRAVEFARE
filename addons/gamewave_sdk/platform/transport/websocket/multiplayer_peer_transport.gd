@@ -49,7 +49,10 @@ func connect_transport(options: Dictionary = {}) -> Error:
 		return ERR_CANT_CONNECT
 	peer_installed.emit(peer)
 	# A synchronous listener may close or replace this connection.
-	if _peer != peer or not is_instance_valid(_host) or api.multiplayer_peer != peer:
+	if _peer != peer or not is_instance_valid(_host):
+		return ERR_SKIP
+	if api.multiplayer_peer != peer:
+		disconnect_transport("peer_replaced")
 		return ERR_SKIP
 	return OK
 
@@ -80,9 +83,15 @@ func _on_connected_to_server() -> void:
 
 func _process(_delta: float) -> void:
 	if _connecting and Time.get_ticks_msec() >= _deadline_ms:
+		_connecting = false
+		set_process(false)
 		connection_failed.emit(&"WEBSOCKET_CONNECT_TIMEOUT", ERR_TIMEOUT)
 
 func _on_connection_failed() -> void:
+	if not _connecting:
+		return
+	_connecting = false
+	set_process(false)
 	connection_failed.emit(&"WEBSOCKET_CONNECT_FAILED", ERR_CANT_CONNECT)
 
 func _on_server_disconnected() -> void:

@@ -15,6 +15,17 @@ var details: Dictionary = {}
 var http_status: int = 0
 ## Optional machine-readable sub-reason from the wire error; empty when absent. Some codes put their reason in [member details] instead.
 var reason: String = ""
+# Set by the profile decoder only. Local copies retain the decision, while
+# wire errors, including diagnostics with the same field name, cannot set it.
+var _client_relaunch_confirmed := false
+# Internal failure metadata populated by SDK owners only. Local copies retain
+# these fields, while wire errors cannot forge or serialize them.
+var _failure_stage := ""
+var _origin_http_status := 0
+var _deadline_msec := 0
+var _transport_result := -1
+var _http_retry_after_ms := 0
+var _local_deadline_missed := false
 var _retryable := false
 var _has_retryable := false
 ## Whether the wire error marked the failure retryable. Absence reads as false but remains absent when copied or serialized. It does not authorize repeating a write whose outcome is unknown.
@@ -23,6 +34,9 @@ var retryable: bool:
 	set(value):
 		_retryable = value
 		_has_retryable = true
+
+static func _valid_response_trace(value: Variant) -> bool:
+	return value is String and value.length() <= 180 and RegEx.create_from_string("^trace_[a-zA-Z0-9_-]+\\z").search(value) != null
 
 ## Creates an error from [param error_code], [param error_message] and [param diagnostics] (detached copy stored in [member details]).
 func _init(error_code: String = "", error_message: String = "", diagnostics: Dictionary = {}) -> void:
@@ -51,10 +65,20 @@ func to_wire() -> Dictionary:
 	if _has_retryable: wire["retryable"] = retryable
 	return wire
 
+func _requires_client_relaunch() -> bool:
+	return _client_relaunch_confirmed and code == "CLIENT_RELAUNCH_REQUIRED"
+
 ## Returns a detached copy.
 func copy() -> SdkError:
 	var issue := SdkError.new(code, message, details)
 	issue.http_status = http_status
 	issue.reason = reason
+	issue._client_relaunch_confirmed = _client_relaunch_confirmed
+	issue._failure_stage = _failure_stage
+	issue._origin_http_status = _origin_http_status
+	issue._deadline_msec = _deadline_msec
+	issue._transport_result = _transport_result
+	issue._http_retry_after_ms = _http_retry_after_ms
+	issue._local_deadline_missed = _local_deadline_missed
 	if _has_retryable: issue.retryable = retryable
 	return issue

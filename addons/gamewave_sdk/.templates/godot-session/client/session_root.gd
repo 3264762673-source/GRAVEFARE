@@ -3,6 +3,8 @@ extends Node
 ## Game code supplies its entity scene and consumes the public session lifecycle.
 @export var player_scene: PackedScene = preload("res://game/Player.tscn")
 
+const _SHADER_WARMUP_SCRIPT := "res://addons/gamewave_sdk/assets/shader_warmup.gd"
+
 var session: GameSession
 var _chat_panel: GameChatPanel
 var _hud: Control
@@ -12,6 +14,12 @@ var parameters: GameParameters
 var _pending_config: GameConfigSnapshot
 var _settings_panel: SettingsPanel
 var _console: GameConsole
+var _shader_warmup: Node
+var _join_attempt := 0
+var _joining := false
+var _warmup_suspended_3d := false
+var _warmup_prev_disable_3d := false
+var _warmup_suspended_viewport: Viewport
 
 func _enter_tree() -> void:
 	if not (OS.has_feature("dedicated_server") or "--server" in OS.get_cmdline_user_args()):
@@ -66,6 +74,8 @@ func _ready() -> void:
 	_chat_panel = _hud.chat_panel
 	_storage.progress_changed.connect(_hud.show_progress)
 	if "--local-direct" in OS.get_cmdline_user_args():
+		if _needs_shader_warmup():
+			_suspend_3d_for_warmup()
 		join.call_deferred()
 
 func _queue_config(snapshot: GameConfigSnapshot) -> void:
@@ -82,12 +92,42 @@ func _process(_delta: float) -> void:
 	if is_instance_valid(_server): _server.parameters_applied(revision)
 
 func join() -> void:
-	if session != null:
+	if session != null or _joining:
 		return
+	if not _needs_shader_warmup():
+		_restore_3d_after_warmup()
+		_start_session()
+		return
+	_join_attempt += 1
+	var attempt := _join_attempt
+	_joining = true
+	_suspend_3d_for_warmup()
+	_hud.show_status("joining", true)
+	var warmup := _ensure_shader_warmup()
+	var options: RefCounted = _build_shader_warmup_options(warmup)
+	var start_state := {"attempted": false}
+	options.set("start_session", func() -> GameSession:
+		if attempt != _join_attempt:
+			return null
+		start_state["attempted"] = true
+		return _start_session())
+	await warmup.call("coordinate_entry", options)
+	if attempt == _join_attempt:
+		_joining = false
+		_restore_3d_after_warmup()
+		if session == null and not bool(start_state["attempted"]) and is_instance_valid(_hud):
+			_hud.show_status("offline", false)
+
+func _start_session() -> GameSession:
+	if session != null:
+		return session
 	session = GameSession.start(self, {"player_scene": player_scene, "preferences": PlayerPreferences.acquire()})
 	if session == null:
+		_restore_3d_after_warmup()
+		if is_instance_valid(_shader_warmup):
+			_shader_warmup.call("cancel")
 		_hud.show_failure(GameSession.last_start_error(), false)
-		return
+		return null
 	_chat_panel.bind(session.chat)
 	_hud.clear_notices()
 	session.on_ready.connect(func(_context: GameSessionContext) -> void:
@@ -97,6 +137,9 @@ func join() -> void:
 	session.on_failed.connect(func(error: SessionResult) -> void:
 		_storage.clear_progress()
 		if error.code == "INACTIVITY_TIMEOUT":
+			_restore_3d_after_warmup()
+			if is_instance_valid(_shader_warmup):
+				_shader_warmup.call("cancel")
 			session = null
 			_chat_panel.bind(null)
 			_hud.show_status("offline", false)
@@ -104,12 +147,72 @@ func join() -> void:
 				_hud.show_failure(str(error.details.get("departure_code", "LEAVE_FAILED")), false)
 			return
 		push_warning(error.code + ": " + error.message())
+		if session.has_failure_notice():
+			return
 		_hud.show_failure(error.code, true))
 	session.online_count_changed.connect(_hud.show_count)
 	session.member_joined.connect(_hud.member_joined)
 	session.member_left.connect(_hud.member_left)
 	session.sync_health_changed.connect(_on_sync_health_changed)
 	_hud.show_status("joining", true)
+	return session
+
+## Override in 3D games to add spawn cameras, dynamic FX whitelists, or quality tiers.
+func _configure_shader_warmup(options: RefCounted) -> void:
+	options.set("scene_root", self)
+
+func _needs_shader_warmup() -> bool:
+	return _has_3d_scene_geometry(self)
+
+func _has_3d_scene_geometry(root: Node) -> bool:
+	var stack: Array[Node] = [root]
+	while not stack.is_empty():
+		var node: Node = stack.pop_back()
+		if node == _shader_warmup:
+			continue
+		if node is Node3D and not (node as Node3D).visible:
+			continue
+		if node is GeometryInstance3D:
+			return true
+		for child: Node in node.get_children():
+			stack.append(child)
+	return false
+
+func _ensure_shader_warmup() -> Node:
+	if not is_instance_valid(_shader_warmup):
+		var warmup_script := load(_SHADER_WARMUP_SCRIPT) as Script
+		var instance: Node = warmup_script.new()
+		instance.name = "ShaderWarmup"
+		add_child(instance)
+		_shader_warmup = instance
+	return _shader_warmup
+
+func _build_shader_warmup_options(warmup: Node) -> RefCounted:
+	var warmup_script := warmup.get_script() as Script
+	var options_class: Variant = warmup_script.get("Options")
+	var options: RefCounted = options_class.new()
+	_configure_shader_warmup(options)
+	return options
+
+func _suspend_3d_for_warmup() -> void:
+	if _warmup_suspended_3d:
+		return
+	var vp := get_viewport()
+	if vp == null:
+		return
+	_warmup_suspended_viewport = vp
+	_warmup_prev_disable_3d = vp.disable_3d
+	_warmup_suspended_3d = true
+	vp.disable_3d = true
+
+func _restore_3d_after_warmup() -> void:
+	if not _warmup_suspended_3d:
+		return
+	_warmup_suspended_3d = false
+	var vp := _warmup_suspended_viewport
+	_warmup_suspended_viewport = null
+	if is_instance_valid(vp):
+		vp.disable_3d = _warmup_prev_disable_3d
 
 func _on_sync_health_changed(_previous: String, current: String, details: SessionSyncHealth) -> void:
 	_hud.show_sync_health(current, details)
@@ -133,7 +236,15 @@ func _open_settings() -> void:
 	_settings_panel.open()
 
 func leave() -> void:
+	var was_joining := _joining
+	_join_attempt += 1
+	_joining = false
+	_restore_3d_after_warmup()
+	if is_instance_valid(_shader_warmup):
+		_shader_warmup.call("cancel")
 	if session == null:
+		if was_joining and _hud != null:
+			_hud.show_status("offline", false)
 		return
 	var retiring := session
 	_storage.clear_progress()
@@ -163,5 +274,10 @@ func _notification(what: int) -> void:
 		get_tree().quit()
 
 func _exit_tree() -> void:
+	_join_attempt += 1
+	_joining = false
+	_restore_3d_after_warmup()
+	if is_instance_valid(_shader_warmup):
+		_shader_warmup.call("cancel")
 	if is_instance_valid(session):
 		session.close()

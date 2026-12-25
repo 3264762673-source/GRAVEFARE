@@ -6,13 +6,18 @@ const PANEL := Color(0.13, 0.14, 0.19, 0.74)
 const FIELD := Color(0.18, 0.19, 0.25, 0.72)
 const TEXT := Color("#f2f2ed")
 const MUTED := Color("#a3a5af")
-const ACID := Color("#45ff46")
+## Primary yellow accent aligned with the GameWave client and Web loader.
+const ACCENT := Color("#fff45e")
+## Legacy alias for the primary accent color.
+const ACID := ACCENT
 const CYAN := Color("#39d9ff")
 const VIOLET := Color("#a94cff")
 const LINE := Color(1.0, 1.0, 1.0, 0.14)
 
 const _DARK_DISABLED := Color(0.26, 0.27, 0.32, 0.82)
 const _TEXT_DISABLED := Color(0.55, 0.56, 0.61, 1.0)
+const _ACCENT_HOVER := Color("#fff785")
+const _ACCENT_PRESSED := Color("#ebe047")
 
 ## A fresh theme per widget; merging never changes a game's shared resources.
 static func apply(control: Control) -> void:
@@ -50,7 +55,7 @@ static func create_theme(overrides: Theme = null) -> Theme:
 	theme.set_color("font_color", "GameWaveCaption", MUTED)
 	theme.set_color("font_color", "GameWaveInfo", CYAN)
 	theme.set_color("font_color", "GameWaveError", VIOLET)
-	theme.set_color("accent", "GameWaveUI", ACID)
+	theme.set_color("accent", "GameWaveUI", ACCENT)
 	theme.set_color("info", "GameWaveUI", CYAN)
 	theme.set_color("muted", "GameWaveUI", MUTED)
 	for type_name: String in ["GameWaveBackdrop", "GameWaveOverlay"]:
@@ -65,17 +70,18 @@ static func create_theme(overrides: Theme = null) -> Theme:
 	theme.set_color("font_placeholder_color", "LineEdit", MUTED)
 	theme.set_color("font_uneditable_color", "LineEdit", _TEXT_DISABLED)
 	theme.set_stylebox("normal", "LineEdit", panel_style(FIELD, LINE, 12, 12))
-	theme.set_stylebox("focus", "LineEdit", panel_style(FIELD, ACID, 12, 12))
+	theme.set_stylebox("focus", "LineEdit", panel_style(FIELD, ACCENT, 12, 12))
 	theme.set_stylebox("read_only", "LineEdit", panel_style(_DARK_DISABLED, LINE, 12, 12))
 	theme.set_stylebox("normal", "RichTextLabel", panel_style(Color(0.08, 0.09, 0.12, 0.52), LINE, 16, 14))
-	theme.set_stylebox("focus", "RichTextLabel", panel_style(Color(0.08, 0.09, 0.12, 0.52), CYAN, 16, 14))
+	theme.set_stylebox("focus", "RichTextLabel", panel_style(Color(0.08, 0.09, 0.12, 0.52), ACCENT, 16, 14))
 	theme.set_stylebox("panel", "PanelContainer", panel_style())
+	theme.set_stylebox("focus", "ScrollContainer", _focus_style(12, 0))
 	theme.set_type_variation("GameWaveAvatar", "PanelContainer")
 	theme.set_stylebox("panel", "GameWaveAvatar", panel_style(FIELD, LINE, 10, 6))
 	theme.set_stylebox("panel", "PopupMenu", panel_style())
 	theme.set_color("font_color", "PopupMenu", TEXT)
 	theme.set_color("font_hover_color", "PopupMenu", TEXT)
-	theme.set_stylebox("hover", "PopupMenu", panel_style(FIELD, CYAN, 10, 8))
+	theme.set_stylebox("hover", "PopupMenu", panel_style(FIELD, ACCENT, 10, 8))
 	_register_item_list(theme)
 	_register_window(theme)
 	_register_button(theme, "Button", FIELD, LINE, TEXT)
@@ -84,13 +90,15 @@ static func create_theme(overrides: Theme = null) -> Theme:
 	theme.set_type_variation("DangerButton", "Button")
 	theme.set_type_variation("GameWaveChatTab", "QuietButton")
 	theme.set_type_variation("GameWaveChatLog", "RichTextLabel")
-	_register_button(theme, "AccentButton", ACID, ACID, INK)
+	_register_button(theme, "AccentButton", ACCENT, ACCENT, INK)
 	_register_button(theme, "QuietButton", Color(1.0, 1.0, 1.0, 0.08), LINE, TEXT)
 	_register_button(theme, "DangerButton", VIOLET, VIOLET, TEXT)
 	theme.set_stylebox("normal", "GameWaveChatLog", StyleBoxEmpty.new())
 	theme.set_stylebox("focus", "GameWaveChatLog", _focus_style(12, 4))
-	theme.set_stylebox("pressed", "GameWaveChatTab", panel_style(Color(ACID.r, ACID.g, ACID.b, 0.12), ACID, 10, 8))
-	theme.set_color("font_pressed_color", "GameWaveChatTab", ACID)
+	theme.set_stylebox("pressed", "GameWaveChatTab", panel_style(Color(ACCENT.r, ACCENT.g, ACCENT.b, 0.12), ACCENT, 10, 8))
+	theme.set_stylebox("hover_pressed", "GameWaveChatTab", panel_style(Color(ACCENT.r, ACCENT.g, ACCENT.b, 0.18), ACCENT, 10, 8))
+	theme.set_color("font_pressed_color", "GameWaveChatTab", ACCENT)
+	theme.set_color("font_hover_pressed_color", "GameWaveChatTab", ACCENT)
 	_register_button(theme, "OptionButton", FIELD, LINE, TEXT)
 	var track := panel_style(FIELD, LINE, 4, 0)
 	track.shadow_size = 0
@@ -98,7 +106,7 @@ static func create_theme(overrides: Theme = null) -> Theme:
 	track.content_margin_bottom = 3
 	theme.set_stylebox("slider", "HSlider", track)
 	var filled := track.duplicate() as StyleBoxFlat
-	filled.bg_color = CYAN
+	filled.bg_color = ACCENT
 	theme.set_stylebox("grabber_area", "HSlider", filled)
 	theme.set_stylebox("grabber_area_highlight", "HSlider", filled)
 	var project_theme := ThemeDB.get_project_theme()
@@ -125,20 +133,24 @@ static func panel_style(background: Color = PANEL, border: Color = LINE, radius:
 	return style
 
 static func _register_button(theme: Theme, type_name: String, background: Color, border: Color, font: Color) -> void:
+	var hover_bg := _ACCENT_HOVER if type_name == "AccentButton" else background.lightened(0.08)
+	var pressed_bg := _ACCENT_PRESSED if type_name == "AccentButton" else background.darkened(0.08)
 	theme.set_color("font_color", type_name, font)
 	theme.set_color("font_hover_color", type_name, font)
 	theme.set_color("font_pressed_color", type_name, font)
+	theme.set_color("font_hover_pressed_color", type_name, font)
 	theme.set_color("font_focus_color", type_name, font)
 	theme.set_color("font_disabled_color", type_name, _TEXT_DISABLED)
 	theme.set_stylebox("normal", type_name, panel_style(background, border, 14, 10))
-	theme.set_stylebox("hover", type_name, panel_style(background.lightened(0.08), ACID if type_name == "AccentButton" else CYAN, 14, 10))
-	theme.set_stylebox("pressed", type_name, panel_style(background.darkened(0.08), ACID, 14, 10))
+	theme.set_stylebox("hover", type_name, panel_style(hover_bg, ACCENT, 14, 10))
+	theme.set_stylebox("pressed", type_name, panel_style(pressed_bg, ACCENT, 14, 10))
+	theme.set_stylebox("hover_pressed", type_name, panel_style(pressed_bg.lightened(0.04), ACCENT, 14, 10))
 	theme.set_stylebox("focus", type_name, _focus_style(14, 10))
 	theme.set_stylebox("disabled", type_name, panel_style(_DARK_DISABLED, LINE, 14, 10))
 
 static func _register_item_list(theme: Theme) -> void:
-	var selected := Color(ACID.r, ACID.g, ACID.b, 0.20)
-	var hovered := Color(CYAN.r, CYAN.g, CYAN.b, 0.12)
+	var selected := Color(ACCENT.r, ACCENT.g, ACCENT.b, 0.20)
+	var hovered := Color(ACCENT.r, ACCENT.g, ACCENT.b, 0.12)
 	theme.set_color("font_color", "ItemList", TEXT)
 	theme.set_color("font_hovered_color", "ItemList", TEXT)
 	theme.set_color("font_selected_color", "ItemList", TEXT)
@@ -147,10 +159,10 @@ static func _register_item_list(theme: Theme) -> void:
 	theme.set_color("guide_color", "ItemList", Color.TRANSPARENT)
 	theme.set_stylebox("panel", "ItemList", panel_style(Color(0.08, 0.09, 0.12, 0.44), LINE, 16, 12))
 	theme.set_stylebox("focus", "ItemList", _focus_style(16, 4))
-	theme.set_stylebox("hovered", "ItemList", panel_style(hovered, CYAN, 10, 8))
-	theme.set_stylebox("selected", "ItemList", panel_style(selected, ACID, 10, 8))
-	theme.set_stylebox("selected_focus", "ItemList", panel_style(selected, ACID, 10, 8))
-	theme.set_stylebox("hovered_selected", "ItemList", panel_style(Color(ACID.r, ACID.g, ACID.b, 0.26), ACID, 10, 8))
+	theme.set_stylebox("hovered", "ItemList", panel_style(hovered, ACCENT, 10, 8))
+	theme.set_stylebox("selected", "ItemList", panel_style(selected, ACCENT, 10, 8))
+	theme.set_stylebox("selected_focus", "ItemList", panel_style(selected, ACCENT, 10, 8))
+	theme.set_stylebox("hovered_selected", "ItemList", panel_style(Color(ACCENT.r, ACCENT.g, ACCENT.b, 0.26), ACCENT, 10, 8))
 
 static func _register_window(theme: Theme) -> void:
 	var dialog_panel := panel_style(Color(0.10, 0.11, 0.15, 0.96), LINE, 20, 18)
@@ -166,7 +178,7 @@ static func _register_window(theme: Theme) -> void:
 	theme.set_color("font_color", "ConfirmationDialog", TEXT)
 
 static func _focus_style(radius: int, padding: int) -> StyleBoxFlat:
-	var style := panel_style(Color.TRANSPARENT, ACID, radius, padding)
+	var style := panel_style(Color.TRANSPARENT, ACCENT, radius, padding)
 	style.shadow_color = Color.TRANSPARENT
 	style.shadow_size = 0
 	return style

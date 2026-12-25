@@ -69,7 +69,7 @@ func setup(server: SessionServer) -> bool:
 	_channel.service = self
 	_server._runtime.roster_changed.connect(_roster_changed)
 	if _server.rooms != null: _server.rooms.membership_changed.connect(_refresh)
-	if server._runtime is PlatformServerRuntime and server._runtime.is_managed() and server._runtime.game_session_id().begins_with("world:"):
+	if SessionServer._is_server_runtime(server._runtime) and server._runtime.is_managed() and server._runtime.game_session_id().begins_with("world:"):
 		_relay = ChatRelay.new()
 		_relay.setup(server._runtime)
 		_relay.state_changed.connect(_relay_state)
@@ -393,7 +393,7 @@ func _relay_members() -> Array[Dictionary]:
 		var room := _target(sub.player, ChatScope.ROOM)
 		var run := _target(sub.player, ChatScope.RUN)
 		var map_id := _server.map_of(sub.player)
-		var visit := (_server._runtime as PlatformServerRuntime).world_visit_id(peer)
+		var visit: String = str(_server._runtime.call("world_visit_id", peer))
 		var stamp := JSON.stringify([sub.token, visit, map_id, room, run])
 		if sub.audience_stamp != stamp:
 			sub.audience_stamp = stamp

@@ -20,6 +20,7 @@ signal failed(result: RoomResult)
 
 class Pending extends RefCounted:
 	var result: RoomResult
+	var enqueue_epoch := -1
 
 ## Detached copy of the current room, or [code]null[/code].
 var current: RoomView:
@@ -43,6 +44,8 @@ var _revision := -1
 var _local_map := ""
 var _ready_run := ""
 var _playable := false
+var _playtime_team := 0
+var _ticket_epoch := 0
 var _loaded_run := ""
 var _returned := ""
 var _return_result: RoomResult
@@ -108,6 +111,7 @@ func deactivate() -> void:
 	_local_map = ""
 	_ready_run = ""
 	_playable = false
+	_playtime_team = 0
 	_loaded_run = ""
 	_return_result = null
 	_room = null
@@ -164,12 +168,33 @@ func _command(verb: String, data: Dictionary) -> RoomResult:
 	if _pending.size() >= 16: return RoomResult.failure("ROOM_BUSY", "Too many room commands are pending")
 	var id := "%032x" % (_serial + 1)
 	var pending := Pending.new()
+	if verb == "enqueue" and matchmaking.ticket_id.is_empty():
+		pending.enqueue_epoch = _ticket_epoch
+		_notify_playtime()
 	_pending[id] = pending
 	_send(id, _room.revision if _room != null else -1, verb, data)
 	while pending.result == null and _active and token == _token and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 	if _pending.get(id) == pending: _pending.erase(id)
 	return pending.result.copy() if pending.result != null else RoomResult.failure("ROOM_OUTCOME_UNKNOWN", "Refresh authoritative state before expressing a new intent")
+
+# Only the first response to a live enqueue can establish a direct rejection.
+# Once a ticket was observed, its explicit end owns the failure instead.
+func _receive_result(result: RoomResult, ticket: String) -> String:
+	if result == null: return ""
+	var pending: Pending = _pending.get(result.command_id)
+	if pending == null or pending.result != null: return ""
+	pending.result = result
+	if result.ok or pending.enqueue_epoch != _ticket_epoch or not ticket.is_empty() or not result.ticket_id.is_empty():
+		return ""
+	var code := result.error.code
+	if code in ["ROOM_OUTCOME_UNKNOWN", "OUTCOME_UNKNOWN", "ROOM_COMMAND_EXPIRED", "ROOMS_SUSPENDED", "MATCH_QUEUE_TIMEOUT"]:
+		return ""
+	return code
+
+func _notify_playtime(reason := "") -> void:
+	var session := get_parent() as GameSession
+	if session != null and session.rooms == self: session._room_playtime_changed(reason)
 
 ## Internal: called by [RoomChannel] with a server state payload for activation [param token].
 func accept(token: String, value: Dictionary) -> void:
@@ -196,6 +221,10 @@ func accept(token: String, value: Dictionary) -> void:
 	if not value.get("ticket") is String or not RoomWire.identifier(value.get("self")) or not value.get("playable") is bool: return
 	if run == null and _run != null and returned != null and returned.ok and _local_map != returned.return_map:
 		run = _run.copy() # Keep ENDING visible until local authoritative arrival.
+	var was_playable := can_input() and not _waiting_for_play()
+	var previous_run := _run.id if _run != null else ""
+	var previous_team := _playtime_team
+	var member_changed: bool = _member_id != value.self
 	_playable = value.playable
 	var room_changed := (_room.to_wire() if _room != null else {}) != (room.to_wire() if room != null else {})
 	var run_different := (_run.to_wire() if _run != null else {}) != (run.to_wire() if run != null else {})
@@ -204,10 +233,33 @@ func accept(token: String, value: Dictionary) -> void:
 	_revision = value.revision
 	_room = room
 	_run = run
-	if result != null and _pending.has(result.command_id): _pending[result.command_id].result = result
+	var rejection := _receive_result(result, value.ticket)
 	var revision := _revision
 	# Commit all views before reentrant observers; every later emission is fenced.
-	matchmaking._set_ticket(value.ticket)
+	var previous_ticket := matchmaking.ticket_id
+	var reason := ""
+	if value.ticket.is_empty() and not previous_ticket.is_empty() and value.get("ended_ticket") is String \
+			and value.ended_ticket == previous_ticket and value.get("queue_reason") is String \
+			and value.get("queue_reason") in ["MATCH_QUEUE_TIMEOUT", "MATCH_QUEUE_CANCELLED", "MATCH_QUEUE_DISCONNECTED", "MATCH_QUEUE_CLOSED", "MATCH_QUEUE_FAILED"]:
+		reason = value.queue_reason
+	if run_different or member_changed:
+		_playtime_team = 0
+		if run != null:
+			for member: RoomMember in run.members:
+				if member.id == _member_id:
+					_playtime_team = member.team
+					break
+	# Observe the committed state before changed handlers can reenter accept().
+	matchmaking._ticket = value.ticket
+	if previous_ticket != value.ticket and not value.ticket.is_empty(): _ticket_epoch += 1
+	var failure := reason if not reason.is_empty() else rejection
+	if not failure.is_empty() or previous_ticket != value.ticket or was_playable != (can_input() and not _waiting_for_play()) \
+			or previous_run != (run.id if run != null else "") or previous_team != _playtime_team:
+		_notify_playtime(failure)
+	if token != _token or revision != _revision: return
+	if previous_ticket != value.ticket: matchmaking.changed.emit(value.ticket)
+	if token != _token or revision != _revision: return
+	if not reason.is_empty(): matchmaking.ended.emit(previous_ticket, reason)
 	if token != _token or revision != _revision: return
 	if room_changed: changed.emit(current)
 	if token != _token or revision != _revision: return
@@ -247,6 +299,11 @@ func _maybe_ready() -> void:
 	if not _active or not _playable or _run == null or _run.phase != RoomRunView.Phase.RUNNING or _local_map != _run.map_id or _ready_run == _run.id: return
 	_ready_run = _run.id
 	run_ready.emit(current_run)
+
+# Lobby navigation and ready buttons can accept input during a queue.
+# A failed attempt invalidates only the in-flight draw in ClientPlaytime.
+func _waiting_for_play() -> bool:
+	return (matchmaking != null and not matchmaking.ticket_id.is_empty()) or (_room != null and _run == null)
 
 ## Returns true when gameplay input is allowed: the client is active and server-permitted, no return is pending, and any current run is running on the local run map. The parameter is unused.
 func can_input(_peer := 0) -> bool:

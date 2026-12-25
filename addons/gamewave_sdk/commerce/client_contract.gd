@@ -1,6 +1,7 @@
 extends RefCounted
 ## Internal business validation and detached projections for direct client HTTP.
 
+const Fields := preload("res://addons/gamewave_sdk/platform/contracts/common/wire_fields.gd")
 const MAX_SAFE_INTEGER := 9007199254740991
 const ORDER_FIELDS := ["platform_order_id", "purchase_attempt_id", "product_id", "product_version", "product_type", "server_id", "diamond_amount", "payment_attempt_seq", "payment_status", "delivery_status", "refund_status", "deliverable", "grant_items", "last_error_code", "refund_operation_id", "refunded_diamonds", "refunded_at", "entitlement_action", "cp_process_status", "cp_processed_at"]
 
@@ -71,5 +72,10 @@ static func refund(value: Dictionary) -> bool:
 	return reason is String and reason.to_utf8_buffer().size() <= 512 and reason.strip_edges() == reason and not "\n" in reason and not "\r" in reason and not 0 in reason.to_utf8_buffer() and (value.result != "failed" or not reason.is_empty())
 
 static func expiry(value: Variant) -> float:
-	if not value is String or not value.ends_with("Z"): return 0.0
+	if not value is String: return 0.0
+	# Older desktop hosts serialize UTC as +00:00. Keep whole-second expiry semantics.
+	if value.ends_with("+00:00"):
+		if Fields.timestamp_seconds(value) <= 0.0: return 0.0
+		value = value.trim_suffix("+00:00") + "Z"
+	if not value.ends_with("Z"): return 0.0
 	return float(Time.get_unix_time_from_datetime_string(value.trim_suffix("Z").get_slice(".", 0)))

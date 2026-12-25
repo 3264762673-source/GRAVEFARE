@@ -10,10 +10,113 @@ extends RefCounted
 ## never replace its failure with an unqualified entry into another World.
 ## NETWORK_REGION_DIRECTORY_FAILED permits retrying the authenticated lookup.
 ## NETWORK_REGION_DIRECTORY_STALE rejects a proof exhausted before selection.
+const LobbyCodec := preload("res://addons/gamewave_sdk/platform/protocol/codec/lobby_codec.gd")
+const RetryAfter := preload("res://addons/gamewave_sdk/platform/contracts/common/retry_after.gd")
 const Selection := preload("res://addons/gamewave_sdk/platform/contracts/common/network_region_selection.gd")
 const SdkLog := preload("res://addons/gamewave_sdk/monitoring/sdk_log.gd")
 const WebRTCProbe := preload("res://addons/gamewave_sdk/platform/core/lifecycle/native_region_probe.gd")
 const Fields := preload("res://addons/gamewave_sdk/platform/contracts/common/wire_fields.gd")
+const _UDP_STRAGGLER_GRACE_MSEC := 1500
+const _WEBRTC_STRAGGLER_GRACE_MSEC := 2000
+const _PROBE_CACHE_TTL_MSEC := 45000
+const _PROBE_CACHE_MAX_ENTRIES := 16
+const _LOCAL_SYNTHETIC_ERROR_CODES := [
+	"CLIENT_CLOSED", "REQUEST_CANCELLED", "AUTH_CANCELLED",
+	"RECOVERY_DEADLINE_MISSED", "TRANSPORT_CLOSED", "REQUEST_START_FAILED",
+]
+
+## Internal short-TTL observation cache entry for automatic region selection.
+## Never stores directory_token or reusable authorization proofs.
+class _ProbeCacheEntry extends RefCounted:
+	var client_id: int
+	var region_id: String
+	var version: String
+	var expires_msec: int
+	var expires_unix: float
+
+static var _probe_cache: Dictionary = {}
+static var _tracked_clients: Dictionary = {}
+
+## Internal helper that clears cached automatic probe observations for one client or all clients.
+static func clear_probe_cache(client: PlatformClient = null) -> void:
+	if client == null:
+		_probe_cache.clear()
+		_tracked_clients.clear()
+		return
+	_evict_client_cache(client.get_instance_id())
+
+static func _evict_client_cache(client_id: int) -> void:
+	for key: String in _probe_cache.keys():
+		var entry: _ProbeCacheEntry = _probe_cache.get(key)
+		if entry == null or entry.client_id == client_id or not is_instance_id_valid(entry.client_id):
+			_probe_cache.erase(key)
+
+static func _prune_probe_cache(now_msec: int, now_unix: float) -> void:
+	for key: String in _probe_cache.keys():
+		var entry: _ProbeCacheEntry = _probe_cache.get(key)
+		if entry == null or not is_instance_id_valid(entry.client_id) or now_msec >= entry.expires_msec or now_unix >= entry.expires_unix:
+			_probe_cache.erase(key)
+
+static func _probe_cache_key(client: PlatformClient, game_id: String, release_id: String, use_webrtc: bool, directory_version: String) -> String:
+	var auth_gen := int(client.realtime_auth_generation.call()) if client.realtime_auth_generation.is_valid() else -1
+	var identity_gen := str(client.telemetry_identity_generation.call()) if client.telemetry_identity_generation.is_valid() else ""
+	var origin := client.base_url.trim_suffix("/")
+	var transport := "webrtc" if use_webrtc else "udp"
+	return JSON.stringify([client.get_instance_id(), origin, auth_gen, identity_gen, game_id, release_id, transport, directory_version])
+
+static func _read_probe_cache(key: String, directory_version: String, proof_expires: int, ids: Array[String], endpoints: Array[Endpoint]) -> String:
+	var now_msec := Time.get_ticks_msec()
+	var now_unix := Time.get_unix_time_from_system()
+	_prune_probe_cache(now_msec, now_unix)
+	var entry: _ProbeCacheEntry = _probe_cache.get(key)
+	if entry == null: return ""
+	if entry.version != directory_version or now_msec >= proof_expires or entry.region_id not in ids:
+		_probe_cache.erase(key)
+		return ""
+	var has_endpoint := false
+	for endpoint in endpoints:
+		if endpoint.region == entry.region_id:
+			has_endpoint = true
+			break
+	if not has_endpoint:
+		_probe_cache.erase(key)
+		return ""
+	return entry.region_id
+
+static func _write_probe_cache(client: PlatformClient, key: String, directory_version: String, region_id: String, proof_expires: int) -> void:
+	var now_msec := Time.get_ticks_msec()
+	var now_unix := Time.get_unix_time_from_system()
+	_prune_probe_cache(now_msec, now_unix)
+	var expires_msec := mini(now_msec + _PROBE_CACHE_TTL_MSEC, proof_expires)
+	if expires_msec <= now_msec: return
+	if _probe_cache.size() >= _PROBE_CACHE_MAX_ENTRIES and not _probe_cache.has(key):
+		var oldest_key := ""
+		var oldest_expiry := 9223372036854775807
+		for existing_key: String in _probe_cache.keys():
+			var existing: _ProbeCacheEntry = _probe_cache[existing_key]
+			if existing.expires_msec < oldest_expiry:
+				oldest_expiry = existing.expires_msec
+				oldest_key = existing_key
+		if not oldest_key.is_empty():
+			_probe_cache.erase(oldest_key)
+	var client_id := client.get_instance_id()
+	var entry := _ProbeCacheEntry.new()
+	entry.client_id = client_id
+	entry.region_id = region_id
+	entry.version = directory_version
+	entry.expires_msec = expires_msec
+	entry.expires_unix = now_unix + float(expires_msec - now_msec) / 1000.0
+	_probe_cache[key] = entry
+	if client.is_inside_tree() and not _tracked_clients.has(client_id):
+		_tracked_clients[client_id] = true
+		client.tree_exiting.connect(func() -> void:
+			_tracked_clients.erase(client_id)
+			_evict_client_cache(client_id)
+		, CONNECT_ONE_SHOT)
+
+static func _is_terminal_probe_error(issue: SdkError, status_code: int) -> bool:
+	if issue == null: return false
+	return status_code in [401, 403] or issue.code == "NETWORK_REGION_DIRECTORY_INVALID"
 
 class Outcome extends SdkResult:
 	var selection: NetworkRegionSelection
@@ -31,7 +134,7 @@ class Endpoint extends RefCounted:
 	var score := INF
 	var webrtc: WebRTCProbe.Point
 
-func select(client: PlatformClient, game_id: String, release_id: String, context: Dictionary, cancelled: Callable, initial_profile: Variant = null, realtime_session_id: String = "") -> Outcome:
+func select(client: PlatformClient, game_id: String, release_id: String, context: Dictionary, cancelled: Callable, initial_profile: Variant = null, realtime_session_id: String = "", deadline_msec: int = 0) -> Outcome:
 	var required: bool
 	var source := "login"
 	var profile_data: Dictionary = {}
@@ -40,9 +143,24 @@ func select(client: PlatformClient, game_id: String, release_id: String, context
 		required = initial_profile.network_region_selection_required
 	else:
 		source = "profile_http"
-		var profile := await client.request(HTTPClient.METHOD_GET, "/v1/games/%s/multiplayer-profile?release_id=%s" % [game_id.uri_encode(), release_id.uri_encode()], null, {"cancelled": cancelled})
-		if cancelled.call(): return _failure("NETWORK_REGION_CANCELLED")
-		if not profile.ok: return Outcome.new(null, profile.error, profile.status_code)
+		var profile_requested_at := Time.get_ticks_msec()
+		var profile_deadline := profile_requested_at + int(client.request_timeout_seconds * 1000.0)
+		if deadline_msec > 0:
+			profile_deadline = mini(profile_deadline, deadline_msec)
+		var profile_options := {"cancelled": cancelled}
+		if deadline_msec > 0:
+			profile_options["deadline_msec"] = profile_deadline
+		var profile := await client.request(HTTPClient.METHOD_GET, "/v1/games/%s/multiplayer-profile?release_id=%s" % [game_id.uri_encode(), release_id.uri_encode()], null, profile_options)
+		if cancelled.call(): return _failure("NETWORK_REGION_CANCELLED", "network_region_profile")
+		if not profile.ok:
+			var profile_error := LobbyCodec.profile_result(profile).error.copy()
+			profile_error._failure_stage = "network_region_profile"
+			var profile_status := _observed_http_status(profile)
+			if profile_status > 0:
+				profile_error._origin_http_status = profile_status
+			if profile_error._deadline_msec <= 0:
+				profile_error._deadline_msec = profile_deadline
+			return Outcome.new(null, profile_error, profile.status_code)
 		profile_data = profile.data
 		required = profile_data.get("network_region_selection_required", false) == true
 	if cancelled.call(): return _failure("NETWORK_REGION_CANCELLED")
@@ -89,13 +207,30 @@ func select(client: PlatformClient, game_id: String, release_id: String, context
 			directory_source = "login"
 	if data.is_empty():
 		var requested_at := Time.get_ticks_msec()
-		var directory := await client.read_network_region_directory(game_id, release_id, {"cancelled": cancelled, "include_webrtc_probes": discover_webrtc})
-		if cancelled.call(): return _failure("NETWORK_REGION_CANCELLED")
+		var directory_deadline := requested_at + int(client.request_timeout_seconds * 1000.0)
+		if deadline_msec > 0:
+			directory_deadline = mini(directory_deadline, deadline_msec)
+		var directory_options := {"cancelled": cancelled, "include_webrtc_probes": discover_webrtc}
+		if deadline_msec > 0:
+			directory_options["deadline_msec"] = directory_deadline
+		var directory := await client.read_network_region_directory(game_id, release_id, directory_options)
+		if cancelled.call(): return _failure("NETWORK_REGION_CANCELLED", "network_region_directory")
+		var observed_status := _observed_http_status(directory)
 		# Old MPS compatibility is only allowed without an explicit regional launch.
-		if directory.status_code == 404: return _failure("NETWORK_REGION_PROTOCOL_UNSUPPORTED")
-		if not directory.ok and directory.error != null and directory.error.code == "RECOVERY_DEADLINE_MISSED":
-			return Outcome.new(null, directory.error, directory.status_code)
-		if not directory.ok: return _failure("NETWORK_REGION_DIRECTORY_FAILED")
+		if observed_status == 404:
+			return _directory_protocol_unsupported(directory, directory_deadline)
+		var local_deadline_missed := not directory.ok and directory.error != null \
+			and directory.error.code == "RECOVERY_DEADLINE_MISSED" \
+			and directory.error._origin_http_status <= 0 \
+			and (directory.error._local_deadline_missed or directory.status_code == 504)
+		if local_deadline_missed:
+			var timeout_error := directory.error.copy()
+			timeout_error._failure_stage = "network_region_directory"
+			if timeout_error._deadline_msec <= 0:
+				timeout_error._deadline_msec = directory_deadline
+			return Outcome.new(null, timeout_error, directory.status_code)
+		if not directory.ok:
+			return _directory_failure(game_id, release_id, directory, directory_deadline)
 		data = directory.data
 		proof_expires = requested_at + Selection._lifetime_msec(data)
 	SdkLog.event(SdkLog.Level.INFO, "entry", {"event": "world_region_directory_source", "game_id": game_id, "release_id": release_id, "source": directory_source})
@@ -158,33 +293,62 @@ func select(client: PlatformClient, game_id: String, release_id: String, context
 		return _failure("NETWORK_REGION_HOST_REQUIRED")
 	else:
 		if endpoints.is_empty(): return _failure("NETWORK_REGION_UNAVAILABLE")
-		# Control reads and measurements retain their independent deadlines.
-		var deadline := Time.get_ticks_msec() + (15000 if use_webrtc else 5000)
-		for endpoint in endpoints:
-			if use_webrtc:
-				endpoint.webrtc.run(client, game_id, release_id, data, deadline, cancelled)
-			else:
-				_probe_udp(endpoint, client.get_tree(), deadline, cancelled)
-		while not cancelled.call() and Time.get_ticks_msec() < deadline:
-			var complete := true
-			for endpoint in endpoints: complete = complete and (endpoint.webrtc.done if use_webrtc else endpoint.done)
-			if complete: break
-			await client.get_tree().process_frame
-		var best := INF
-		var probe_error: SdkError
-		var probe_status := 503
-		for endpoint in endpoints:
-			endpoint.udp.close()
-			if use_webrtc:
-				endpoint.webrtc.close()
-				if endpoint.webrtc.error != null:
-					probe_error = endpoint.webrtc.error
-					probe_status = endpoint.webrtc.status_code
-				endpoint.score = endpoint.webrtc.score
-			if endpoint.score < best or (endpoint.score == best and endpoint.score != INF and endpoint.region < selected):
-				best = endpoint.score
-				selected = endpoint.region
-		if probe_error != null and not cancelled.call(): return Outcome.new(null, probe_error, probe_status)
+		var cache_key := _probe_cache_key(client, game_id, release_id, use_webrtc, data.directory_version)
+		var cached_region := _read_probe_cache(cache_key, data.directory_version, proof_expires, ids, endpoints)
+		if not cached_region.is_empty():
+			selected = cached_region
+		else:
+			# Control reads and measurements retain their independent deadlines.
+			var deadline := Time.get_ticks_msec() + (15000 if use_webrtc else 5000)
+			var grace_deadline := deadline
+			var has_score := false
+			for endpoint in endpoints:
+				if use_webrtc:
+					endpoint.webrtc.run(client, game_id, release_id, data, deadline, cancelled)
+				else:
+					_probe_udp(endpoint, client.get_tree(), deadline, cancelled)
+			while not cancelled.call() and Time.get_ticks_msec() < grace_deadline:
+				var complete := true
+				for endpoint in endpoints:
+					var endpoint_done: bool = endpoint.webrtc.done if use_webrtc else endpoint.done
+					complete = complete and endpoint_done
+					if not has_score:
+						var current_score: float = endpoint.webrtc.score if use_webrtc else endpoint.score
+						if current_score < INF:
+							has_score = true
+							var grace_msec := _WEBRTC_STRAGGLER_GRACE_MSEC if use_webrtc else _UDP_STRAGGLER_GRACE_MSEC
+							grace_deadline = mini(deadline, Time.get_ticks_msec() + grace_msec)
+				if complete: break
+				await client.get_tree().process_frame
+			var best := INF
+			var terminal_error: SdkError
+			var terminal_status := 503
+			var probe_error: SdkError
+			var probe_status := 503
+			for endpoint in endpoints:
+				endpoint.done = true
+				endpoint.udp.close()
+				if use_webrtc:
+					endpoint.webrtc.close()
+					if endpoint.webrtc.error != null:
+						if _is_terminal_probe_error(endpoint.webrtc.error, endpoint.webrtc.status_code):
+							if terminal_error == null:
+								terminal_error = endpoint.webrtc.error
+								terminal_status = endpoint.webrtc.status_code
+						elif probe_error == null:
+							probe_error = endpoint.webrtc.error
+							probe_status = endpoint.webrtc.status_code
+					endpoint.score = endpoint.webrtc.score
+				if endpoint.score < best or (endpoint.score == best and endpoint.score != INF and endpoint.region < selected):
+					best = endpoint.score
+					selected = endpoint.region
+			if not cancelled.call():
+				if terminal_error != null:
+					return Outcome.new(null, terminal_error, terminal_status)
+				if selected.is_empty() and probe_error != null:
+					return Outcome.new(null, probe_error, probe_status)
+			if not cancelled.call() and not selected.is_empty() and best < INF and proof_expires > Time.get_ticks_msec():
+				_write_probe_cache(client, cache_key, data.directory_version, selected, proof_expires)
 	if cancelled.call(): return _failure("NETWORK_REGION_CANCELLED")
 	if selected.is_empty(): return _failure("NETWORK_REGION_UNAVAILABLE")
 	if proof_expires <= Time.get_ticks_msec(): return _failure("NETWORK_REGION_DIRECTORY_STALE")
@@ -206,20 +370,20 @@ static func _probe_udp(endpoint: Endpoint, tree: SceneTree, total: int, cancelle
 	var crypto := Crypto.new()
 	for sample in 3:
 		if sample == 2 and not endpoint.samples.is_empty(): break
-		if cancelled.call() or Time.get_ticks_msec() >= total: break
+		if endpoint.done or cancelled.call() or Time.get_ticks_msec() >= total: break
 		var challenge := crypto.generate_random_bytes(32)
 		if challenge.size() != 32: break
 		var start := Time.get_ticks_msec()
 		var deadline := mini(total, start + 1000)
 		if endpoint.udp.put_packet(challenge) != OK: continue
 		var received := false
-		while not cancelled.call() and Time.get_ticks_msec() < deadline:
+		while not endpoint.done and not cancelled.call() and Time.get_ticks_msec() < deadline:
 			for _packet in mini(endpoint.udp.get_available_packet_count(), 16):
 				if endpoint.udp.get_packet() == challenge:
 					received = true
 					break
 			if received:
-				if sample > 0 and not cancelled.call() and Time.get_ticks_msec() < deadline:
+				if sample > 0 and not endpoint.done and not cancelled.call() and Time.get_ticks_msec() < deadline:
 					endpoint.samples.append(float(Time.get_ticks_msec() - start))
 					endpoint.samples.sort()
 					endpoint.score = endpoint.samples[0]
@@ -228,5 +392,70 @@ static func _probe_udp(endpoint: Endpoint, tree: SceneTree, total: int, cancelle
 	endpoint.udp.close()
 	endpoint.done = true
 
-static func _failure(code: String) -> Outcome:
-	return Outcome.new(null, SdkError.new(code, "Regional entry unavailable; retry selection"))
+static func _observed_http_status(result: SdkResult) -> int:
+	if result == null: return 0
+	if result.error != null and result.error._origin_http_status > 0:
+		return result.error._origin_http_status
+	if result.error != null and result.error.code in _LOCAL_SYNTHETIC_ERROR_CODES:
+		return 0
+	if result.status_code > 0:
+		return result.status_code
+	if result.error != null and result.error.http_status > 0:
+		return result.error.http_status
+	return 0
+
+static func _directory_failure_kind(http_status: int, transport_result: int) -> String:
+	if http_status in [401, 403]: return "denied"
+	if http_status == 429: return "rate_limited"
+	if http_status >= 500: return "service_unavailable"
+	if http_status >= 400: return "client_error"
+	if transport_result > 0 or http_status <= 0: return "transport_error"
+	return "invalid_response"
+
+static func _directory_protocol_unsupported(directory: SdkDataResult, directory_deadline: int) -> Outcome:
+	var issue := SdkError.new("NETWORK_REGION_PROTOCOL_UNSUPPORTED", "Regional entry unavailable; retry selection")
+	issue._failure_stage = "network_region_directory"
+	issue._origin_http_status = 404
+	issue._deadline_msec = directory.error._deadline_msec if directory.error != null and directory.error._deadline_msec > 0 else directory_deadline
+	return Outcome.new(null, issue, 503)
+
+static func _directory_failure(game_id: String, release_id: String, directory: SdkDataResult, directory_deadline: int) -> Outcome:
+	var upstream_status := _observed_http_status(directory)
+	var retry_after_ms := RetryAfter.from_result(directory)
+	var details: Dictionary = {}
+	if retry_after_ms > 0:
+		details["retry_after_ms"] = retry_after_ms
+	var issue := SdkError.new("NETWORK_REGION_DIRECTORY_FAILED", "Regional entry unavailable; retry selection", details)
+	issue.http_status = upstream_status
+	issue._failure_stage = "network_region_directory"
+	issue._origin_http_status = upstream_status
+	issue._http_retry_after_ms = retry_after_ms
+	issue._deadline_msec = directory.error._deadline_msec if directory.error != null and directory.error._deadline_msec > 0 else directory_deadline
+	if directory.error != null:
+		if directory.error._transport_result >= 0:
+			issue._transport_result = directory.error._transport_result
+		elif directory.error.details.get("transport_result") is int:
+			issue._transport_result = int(directory.error.details.transport_result)
+	SdkLog.event(SdkLog.Level.WARN, "entry", {
+		"event": "world_region_directory_failed",
+		"game_id": game_id,
+		"release_id": release_id,
+		"stage": "network_region_directory",
+		"failure_kind": _directory_failure_kind(upstream_status, issue._transport_result),
+		"http_status": upstream_status,
+		"retry_after_ms": retry_after_ms,
+		"transport_result": issue._transport_result,
+	})
+	return Outcome.new(null, issue, upstream_status)
+
+static func _deadline_failure(deadline_msec: int, stage := "network_region_directory") -> Outcome:
+	var issue := SdkError.new("RECOVERY_DEADLINE_MISSED", "Regional selection budget expired")
+	issue._failure_stage = stage
+	issue._deadline_msec = deadline_msec
+	issue._local_deadline_missed = true
+	return Outcome.new(null, issue, 504)
+
+static func _failure(code: String, stage := "") -> Outcome:
+	var issue := SdkError.new(code, "Regional entry unavailable; retry selection")
+	issue._failure_stage = stage
+	return Outcome.new(null, issue)

@@ -57,6 +57,10 @@ class Subject extends RefCounted:
 	var reference: EntityRef
 	var position: Vector2
 	var controller_peer := 0
+	# Bind the exact registered Character, never the reusable controller id.
+	var anchor: WeakRef
+	var audience_revision := 0
+	var seen_revision := -1
 	var periods: Dictionary[int, int] = {}
 	var dirty := true
 
@@ -75,6 +79,7 @@ class SubjectChange extends RefCounted:
 
 
 var radius := INF
+var _entry_margin := 0.0
 
 var _slot_of: Dictionary[int, int] = {}
 var _peer_at := PackedInt64Array()
@@ -117,8 +122,9 @@ var _server_columns: Dictionary[int, ServerColumn] = {}
 var _server_views: Dictionary[int, Dictionary] = {}
 
 
-func _init(view_radius: float = INF) -> void:
+func _init(view_radius: float = INF, margin: float = 0.0) -> void:
 	radius = view_radius
+	_entry_margin = margin
 	_peer_at.resize(SLOTS)
 	_views.resize(SLOTS)
 	_watchers.resize(SLOTS)
@@ -139,6 +145,18 @@ static func valid_radius(value: Variant) -> bool:
 		return false
 	var number := float(value)
 	return not is_nan(number) and number > 0.0
+
+
+## The margin narrows entry only. No retained pair can exceed the configured radius.
+static func valid_view(value: Variant, margin: Variant) -> bool:
+	if not valid_radius(value) or not (margin is float or margin is int): return false
+	var width := float(margin)
+	return width == 0.0 or (is_finite(float(value)) and width > 0.0 and width < float(value))
+
+
+func _limit_squared(retained: bool) -> float:
+	var distance := radius if retained else radius - _entry_margin
+	return distance * distance
 
 
 func has_aoi() -> bool:
@@ -268,7 +286,6 @@ func set_interest(observer: int, entity: int, mode: int) -> bool:
 	elif mode == NEVER:
 		_never[o] |= bit
 	_dirty |= (1 << o) | bit
-	_subject_observers_dirty = true
 	return true
 
 
@@ -295,6 +312,7 @@ func update() -> Array[Change]:
 	_dirty = 0
 	var aoi := has_aoi()
 	var limit := radius * radius
+	var entry_limit := _limit_squared(false)
 	var forced_columns := _forced_columns()
 	# Dirty members already processed in this pass: both directions of a pair
 	# with one of them were settled then, and are read back instead.
@@ -323,15 +341,20 @@ func update() -> Array[Change]:
 				continue
 			var other: int = _BIT_INDEX[bit]
 			var near := not aoi
+			var retained_only := false
 			if aoi and has_position and (_position_mask & bit) != 0:
 				var da := _pos_a[other] - a
 				var db := _pos_b[other] - b
-				near = da * da + db * db <= limit
+				var squared := da * da + db * db
+				near = squared <= entry_limit
+				retained_only = not near and squared <= limit
 			# slot sees other
-			if (_entity_mask & bit) != 0 and ((always_row & bit) != 0 or ((never_row & bit) == 0 and near)):
+			var sees_other := near or (retained_only and (_views[slot] & bit) != 0)
+			if (_entity_mask & bit) != 0 and ((always_row & bit) != 0 or ((never_row & bit) == 0 and sees_other)):
 				row |= bit
 			# other sees slot
-			if has_entity and ((_always[other] & low) != 0 or ((_never[other] & low) == 0 and near)):
+			var sees_slot := near or (retained_only and (_watchers[slot] & bit) != 0)
+			if has_entity and ((_always[other] & low) != 0 or ((_never[other] & low) == 0 and sees_slot)):
 				column |= bit
 		# Forced pairs outside the square.
 		var outside := always_row & ~row & _entity_mask & ~low
@@ -411,7 +434,7 @@ func members() -> PackedInt32Array:
 ## Register one immutable scoped subject. Its controller, when present, must
 ## already be a member. Replacing an incarnation requires remove/add, not a
 ## mutation of a live subject's identity or controller.
-func add_subject(reference: EntityRef, position: Vector2, controller_peer: int = 0) -> bool:
+func add_subject(reference: EntityRef, position: Vector2, controller_peer: int = 0, visible_with: EntityRef = null) -> bool:
 	if reference == null or not reference._valid() or not position.is_finite() \
 			or controller_peer < 0 or (controller_peer > 0 and not is_member(controller_peer)):
 		return false
@@ -419,11 +442,22 @@ func add_subject(reference: EntityRef, position: Vector2, controller_peer: int =
 	if _subjects.has(key):
 		return false
 	var subject := Subject.new()
+	if visible_with != null:
+		var anchor := _subject(visible_with)
+		if controller_peer != 0 or anchor == null or anchor.controller_peer <= 0 or not is_member(anchor.controller_peer):
+			return false
+		subject.anchor = weakref(anchor)
 	subject.reference = reference.copy()
 	subject.position = position
 	subject.controller_peer = controller_peer
 	_subjects[key] = subject
 	return true
+
+
+# Snapshot only this map's registrations. A visibility callback on an earlier
+# map may have spawned or retired subjects before we visit this one.
+func _registered_subject_keys() -> Array[String]:
+	return _subjects.keys()
 
 
 func move_subject(reference: EntityRef, position: Vector2) -> bool:
@@ -440,7 +474,7 @@ func move_subject_key(key: String, position: Vector2) -> bool:
 		# With distance filtering disabled, motion cannot change a pair. Keep
 		# the position current; registration, membership and overrides still
 		# invalidate through their existing owners.
-		if has_aoi(): subject.dirty = true
+		if has_aoi() and subject.anchor == null: subject.dirty = true
 	return true
 
 
@@ -458,11 +492,12 @@ func remove_subject(reference: EntityRef) -> Array[SubjectChange]:
 		_subject_revisions[observer] = RefCounted.new()
 		changes.append(SubjectChange.new(observer, subject.reference, false, subject.periods[observer]))
 	subject.periods.clear()
+	subject.audience_revision += 1
 	return changes
 
 
-## Independent subject columns share the map's existing observer positions and
-## interest profile. Changes are computed once at the authority's tick boundary.
+## Run after update(). Characters project the committed member pairs into
+## independent periods. Unbound server entities use their own positions.
 func update_subjects() -> Array[SubjectChange]:
 	var changes := _subject_changes
 	_subject_changes = []
@@ -470,29 +505,42 @@ func update_subjects() -> Array[SubjectChange]:
 	observers.sort()
 	var keys := _subjects.keys()
 	keys.sort()
+	var followers: Array[Subject] = []
 	for key: String in keys:
 		var subject := _subjects[key]
+		if subject.anchor != null:
+			followers.append(subject)
+			continue
 		if not subject.dirty and not _subject_observers_dirty:
 			continue
 		subject.dirty = false
-		for observer: int in observers:
-			var visible := _subject_rule(observer, subject)
-			var had_view := subject.periods.has(observer)
-			if visible == had_view:
-				continue
-			_subject_revisions[observer] = RefCounted.new()
-			if visible:
-				var next_period := 0 if observer == subject.controller_peer else _next_period()
-				if next_period < 0:
-					continue
-				subject.periods[observer] = next_period
-				changes.append(SubjectChange.new(observer, subject.reference, true, next_period))
-			else:
-				var previous := subject.periods[observer]
-				subject.periods.erase(observer)
-				changes.append(SubjectChange.new(observer, subject.reference, false, previous))
+		_update_audience(subject, observers, changes)
+	# Resolve one level after all Characters, even when a follower sorts first.
+	for subject: Subject in followers:
+		var anchor := subject.anchor.get_ref() as Subject
+		var revision := anchor.audience_revision if anchor != null else -2
+		if revision == subject.seen_revision and not _subject_observers_dirty: continue
+		subject.seen_revision = revision
+		_update_audience(subject, observers, changes, anchor)
 	_subject_observers_dirty = false
 	return changes
+
+
+func _update_audience(subject: Subject, observers: PackedInt32Array, changes: Array[SubjectChange], anchor: Subject = null) -> void:
+	for observer: int in observers:
+		var visible := (anchor != null and anchor.periods.has(observer)) if subject.anchor != null else _subject_rule(observer, subject)
+		if visible == subject.periods.has(observer): continue
+		if visible:
+			var period := 0 if observer == subject.controller_peer else _next_period()
+			if period < 0: continue
+			subject.periods[observer] = period
+			changes.append(SubjectChange.new(observer, subject.reference, true, period))
+		else:
+			var previous := subject.periods[observer]
+			subject.periods.erase(observer)
+			changes.append(SubjectChange.new(observer, subject.reference, false, previous))
+		subject.audience_revision += 1
+		_subject_revisions[observer] = RefCounted.new()
 
 
 func sees_subject(observer: int, reference: EntityRef) -> bool:
@@ -584,27 +632,25 @@ func clear_subjects() -> Array[SubjectChange]:
 	return changes
 
 
+## The simulation snapshot can outlive membership until the end of a tick.
+func has_character(reference: EntityRef, peer: int) -> bool:
+	var subject := _subject(reference)
+	return peer > 0 and is_member(peer) and subject != null and subject.controller_peer == peer
+
+
 func _subject(reference: EntityRef) -> Subject:
 	return _subjects.get(reference._key()) if reference != null and reference._valid() else null
 
 
 func _subject_rule(observer: int, subject: Subject) -> bool:
-	if not is_member(observer):
-		return false
 	if subject.controller_peer > 0:
-		if not is_member(subject.controller_peer):
-			return false
-		if observer == subject.controller_peer:
-			return true
-		var mode := interest(observer, subject.controller_peer)
-		if mode == ALWAYS:
-			return true
-		if mode == NEVER:
-			return false
-	return _near_subject(observer, subject.position)
+		# The member pass already settled distance, retention and overrides.
+		# A callback may have queued different interest for the next boundary.
+		return sees(observer, subject.controller_peer)
+	return _near_subject(observer, subject.position, subject.periods.has(observer))
 
 
-func _near_subject(observer: int, position: Vector2) -> bool:
+func _near_subject(observer: int, position: Vector2, retained: bool = true) -> bool:
 	var slot: int = _slot_of.get(observer, -1)
 	if slot < 0:
 		return false
@@ -613,7 +659,7 @@ func _near_subject(observer: int, position: Vector2) -> bool:
 	if (_position_mask >> slot) & 1 == 0:
 		return false
 	var origin := Vector2(_pos_a[slot], _pos_b[slot])
-	return origin.is_finite() and origin.distance_squared_to(position) <= radius * radius
+	return origin.is_finite() and origin.distance_squared_to(position) <= _limit_squared(retained)
 
 
 func _retire_subject_member(peer: int) -> void:
@@ -690,7 +736,7 @@ func _rule(observer: int, entity: int) -> bool:
 		return false
 	var da := _pos_a[entity] - _pos_a[observer]
 	var db := _pos_b[entity] - _pos_b[observer]
-	return da * da + db * db <= radius * radius
+	return da * da + db * db <= _limit_squared((_views[observer] >> entity) & 1 == 1)
 
 
 ## Members inside the square of side 2*radius around `slot`, from the two orders.
@@ -737,6 +783,9 @@ func _set_pair(observer: int, entity: int, visible: bool) -> void:
 	var current := (_views[observer] >> entity) & 1 == 1
 	if current == visible:
 		return
+	# A callback can queue an override after update() and before update_subjects().
+	# Invalidate on the actual transition, not when the rule is requested.
+	_subject_observers_dirty = true
 	var index := observer * SLOTS + entity
 	if visible:
 		var value := 0
@@ -850,7 +899,7 @@ func _server_rule(observer: int, id: int) -> bool:
 	var forced: int = column.overrides.get(observer, DISTANCE)
 	if forced != DISTANCE: return forced == ALWAYS
 	if not has_aoi(): return true
-	return column.positioned and (_position_mask >> slot) & 1 == 1 and column.position.distance_squared_to(Vector2(_pos_a[slot], _pos_b[slot])) <= radius * radius
+	return column.positioned and (_position_mask >> slot) & 1 == 1 and column.position.distance_squared_to(Vector2(_pos_a[slot], _pos_b[slot])) <= _limit_squared(column.periods.has(observer))
 
 
 func _set_server_pair(observer: int, id: int, visible: bool) -> void:

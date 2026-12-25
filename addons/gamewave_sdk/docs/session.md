@@ -75,6 +75,48 @@ scripts. A top-level preload or type annotation in a shared script still parses
 that dependency, even when its method is called only on the server. Do not move
 the same unnecessary load to a later client callback.
 
+In multi-system games, apply the same boundary to shared scenes (`Main.tscn` and
+its subscenes) and shared autoloads:
+
+- **Do not statically attach server-only rule scripts in shared scenes**: Godot
+  parses and compiles every `[ext_resource]` script referenced by a scene when
+  clients load it, even if the node never runs on clients. Keep only client
+  nodes and minimal `@rpc` endpoints statically attached in shared scenes.
+- **Mount server-only systems dynamically on the server branch**: Keep
+  server-only rule scripts (scripts with no `@rpc` methods) as path entries and
+  instantiate them with `load()` inside the dedicated-server branch before
+  `SessionServer.start(...)`, symmetric to dynamically loading client-only UI
+  scenes on clients:
+
+```gdscript
+const SERVER_SYSTEMS := [
+    {"parent": "Systems/Combat", "script": "res://systems/combat/server/combat_server.gd"},
+    {"parent": "Systems/Economy", "script": "res://systems/economy/server/economy_server.gd"},
+]
+
+func _mount_server_systems() -> void:
+    for spec: Dictionary in SERVER_SYSTEMS:
+        var parent := get_node(spec.parent)
+        var script := load(spec.script) as Script
+        var node: Node = script.new()
+        node.name = "Server"
+        parent.add_child(node)
+```
+
+  Because dynamically mounted server nodes enter the tree during the entry
+  node's `_ready()`, their `_ready()` runs after static client/RPC children;
+  client and RPC `_ready()` methods must not assume sibling server nodes exist
+  at that point.
+- **Keep `@rpc` endpoints lightweight and path-matched**: Nodes that declare
+  `@rpc` methods must remain statically present on both client and server at
+  identical scene-tree paths. Keep those scripts thin and isolate heavy
+  authoritative rules, storage helpers and server-only utilities behind them in
+  server-only scripts.
+- **Keep shared autoloads and signal buses server-free**: Do not `preload()`
+  scripts under `server/`, reference server-only helper classes, or annotate
+  shared autoload properties/signals with `SessionServer` or `GamePlayer`. Place
+  shared wire contracts and constants in a shared folder imported by both roles.
+
 WorldPersistence keeps the same progress RPC node on both roles. The template
 installs the game's save adapter only on the server; the client retains progress
 requests, status signals and failure handling. Server binding still validates the
@@ -186,9 +228,11 @@ This caller omits saving: use the template's save-aware shutdown when adding
 
 Native window-close requests also reach the SDK's application lifecycle. It
 waits for the registered gameplay departure before shutting down platform
-services, sharing the pending `leave()` operation with this caller. Repeated
-notifications do not restart the twelve-second exit budget. A failed or timed-out
-departure stays unconfirmed; it is not recorded as a clean exit. Do not call
+services. If your close handler already called `leave()`, the SDK waits for
+that operation or uses its result if it already finished. Calling `close()`
+alone does not confirm departure. Repeated notifications do not restart
+the twelve-second exit budget. A failed or timed-out departure stays
+unconfirmed and the SDK records an unclean exit. Do not call
 `quit()` or remove the entry scene before the awaited result. Programmatic
 `get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)` follows
 the same ordering. A replaced gameplay owner retires the old exit request.
@@ -283,6 +327,10 @@ same rule. A short lifetime renews proportionally earlier; an expired proof neve
 becomes fresh just because a delayed response arrived. The platform still decides
 proof authorization and expiry. A proof exhausted before entry reports
 `NETWORK_REGION_DIRECTORY_STALE`; show the failure and allow the player to retry.
+Directory lookup failures keep `NETWORK_REGION_DIRECTORY_FAILED` (and `404` keeps
+`NETWORK_REGION_PROTOCOL_UNSUPPORTED`) while preserving the observed HTTP status
+and any `Retry-After` guidance for lifecycle retry decisions without exposing
+credentials, headers or response bodies.
 
 On Web, initial region selection waits while the game page is hidden. If the
 browser records a background interruption during selection, the SDK can repeat
@@ -345,14 +393,35 @@ and handle game-specific outcomes such as a full World separately.
   normal handling for these failures. Standalone Web exports with page access offer
   **Refresh page**. Hosted games keep **Re-enter game** and ask the player to
   refresh manually. Reaching gameplay resets the suggestion.
-- During a join request, a previous game still closing or an unavailable World
-  shows a specific suggestion to wait and try again. This applies on first
-  entry and re-entry, including Web. The player decides when to retry. The
-  notice does not imply that a save completed or select a different World.
+- After leaving a World, start the next session normally even if the idle
+  connection dropped. The SDK reconnects before entering. It restores any
+  shared Lobby subscriptions first. Games do not need a separate retry loop.
+- When the same client re-enters a World over the combined control connection,
+  the SDK can wait for the previous connection or save to finish. A reconnecting
+  banner stays visible during bounded retries. Waiting uses at most 30 seconds
+  within the remaining entry budget, including any region refresh. Leaving,
+  closing or changing identity stops the wait. When the player cancels or the
+  wait expires, the SDK asks a supporting server to release just this pending
+  reservation over the original connection. A disconnect or identity change
+  leaves cleanup to the server. Keep the normal `GameSession.start` call and
+  failure handler.
+- If the conflict persists—or a fresh pinned-shard entry receives a confirmed
+  server `409 JOIN_ATTEMPT_IN_PROGRESS` refusal—the SDK offers manual re-entry
+  and reports the original failure once. Other first-entry failures and
+  unavailable Worlds retain their normal guidance. The notice never confirms a
+  save or chooses another World.
 
-Restarting the scene retires the local session. It does not request or confirm
-departure or a save. If your game needs an acknowledgement, explicitly leave
-before changing scenes and check the result. Do not run a hidden retry loop.
+When the SDK's connection notice dialog reloads the main scene for a failed managed World
+session (either when the player clicks **Re-enter game** or during automatic
+foreground resume) and the entry still owns its un-departed World snapshot and
+control binding, the SDK performs one best-effort bounded departure request
+(`world_leave`) before reloading, using the same ownership, snapshot, and socket
+guards as explicit `leave()`. Automatic foreground resume re-verifies foreground
+and inactivity eligibility after departure completes before reloading. This does
+not guarantee or confirm departure or a save; if the departure fails or exceeds
+its budget, the SDK cancels any temporary departure socket and still reloads on
+manual re-entry. If your game needs an acknowledgement, explicitly leave before
+changing scenes and check the result. Do not run a hidden retry loop.
 If World control has already failed, call `await session.leave().wait_for_result()`
 on the original session. The SDK can reconnect once to request departure from
 that World. If a callback requests departure during control cleanup, the SDK
@@ -373,6 +442,48 @@ control socket is closed. A new session can therefore enter on the same page;
 games do not need to reload the page or reset SDK internals.
 The failure notice leaves the SDK ready for an explicit new entry, including
 when the old gameplay connection has already been retired.
+If gameplay disconnects first and only the World used control, a later
+control disconnect retires the old connection. An explicit restart obtains
+fresh connection material, even for a guest who cannot restore a Lobby.
+If a room, party, chat channel or unacknowledged command still needs control,
+the SDK reconnects to settle commands and restore subscriptions. During initial World entry with no
+Lobby subscriptions, the SDK checks the loaded game and client release before
+continuing. A real authorization refusal still reaches the game. Restoring
+Lobby subscriptions or outstanding commands requires server support and
+can return `LOBBY_RECOVERY_UNSUPPORTED` when that capability is absent.
+On a supported native World connection, a short network change can briefly
+pause movement. The SDK tries to restore the original session automatically
+while the server still holds the Player. Keep the current scene and continue
+using the same session. Recovery starts on an explicit disconnect or after
+about three seconds without a heartbeat reply. When a heartbeat goes
+unanswered, the SDK uses reliable delivery for the next scheduled check.
+If local processing stalled past that check, the SDK first probes the existing
+connection reliably for up to one additional second. A validated reply keeps
+the original route. An explicit disconnect or failed probe still starts
+replacement. UDP silence starts repair without ending the Player lifetime.
+Update both game packages if they predate reliable heartbeat replies. A server
+that already supports protected replies needs no update for the local-stall fix. Receiving
+game updates alone cannot confirm that your inputs still reach the server.
+If a new connection gets no
+response, the SDK retries after two seconds for each of the first two attempts,
+then after four seconds and finally every six seconds. These waits exclude the
+time to request a connection. There is no separate UDP recovery expiry. The
+session owns removal: the default 20-minute inactivity policy measures actual
+input, while explicit leave, removal, lost authority and server shutdown still
+end the Player lifetime. When authoritative admission disables inactivity
+removal, silence alone does not reclaim the Player; it can remain until another
+session event ends it. Reliable queues stay bounded and delivery/resource
+failures can still end the session. Pending reliable messages on a negotiated
+route have a five-minute receipt limit outside reported background pauses.
+The 30-second active service budget and queue limits still apply.
+This preserves logical identity across a
+one-minute pause when the session remains valid; the physical socket may need
+replacement. While the route cannot service reliable delivery, the SDK retains
+accepted messages in its bounded delivery queue and resumes submission after
+validated contact. Both client and server packages need this behavior. An older
+endpoint still applies its own 30-second limit. No new game call or setting is
+required. Handle terminal failure through the usual session flow.
+
 If gameplay disconnects while World control is reconnecting, the SDK reports
 the gameplay failure once. After closing the failed session, the next explicit
 `GameSession.start()` opens a fresh control connection on the same page before
@@ -424,6 +535,16 @@ session through the usual entry path rather than reviving the retired scope.
 and cannot confirm remote departure. A failed departure remains a failure even
 if the local game closes. See [Results and failures](results.md) for result types.
 
+When the session removes a player for inactivity or failed reliable delivery,
+or when the server's bounded reliable replay queue overflows while a negotiated
+World ENet route is still unreachable, the server closes and saves the old
+Visit as usual. For an active player outside Rooms, the server requests a
+temporary seat on the first closing report if MPS advertised a seat window.
+MPS controls the deadline and checks the next admission. This does not preserve
+a party or reopen the old Visit. Silence alone never requests a second seat.
+A live or recovered route, a received leave request or an explicit game removal
+skips this fallback. Rooms keeps its own seat rules.
+
 For native ENet, normal `leave()` uses an acknowledged, retransmitted disconnect.
 SDK delivery sends and pumps are frozen first. Input and frame-driven sync probes
 stop immediately; receive nodes remain mounted while the connection is closing.
@@ -442,7 +563,9 @@ did not finish its disconnect in time. Do not display that result as confirmed
 server departure. Transport completion alone is not a Runtime roster, World
 Visit or save receipt. Managed World departure still uses its authoritative
 `world_leave` result; a successful World result can confirm that departure even
-when transport closure timed out. A skipped World leave for a scope that was
+when transport closure timed out. Leaving during UDP recovery closes the
+unconfirmed connection immediately. Pending actions on that route may never
+arrive. Use the World result to check departure. A skipped World leave for a scope that was
 not entered cannot hide an unconfirmed transport result.
 Cancellation, `close()` and replacement keep
 their immediate local cleanup behavior.
@@ -468,7 +591,15 @@ warning with a **Keep playing** button. The warning and buttons support all
 13 SDK languages. Games do not need an inactivity timer or a retry button.
 
 Keyboard, mouse, touch, UI input and deliberate controller input count, including
-held controls while focused. Animation, network traffic, repeated `set_input()`
+held controls while focused when the Player reports them. Some desktop
+Players report only the initial press on an embedded window. A single
+uninterrupted hold then counts once. When a trusted Host advertises the optional
+`host.user_activity` v1 event topic (on `create_event_channel()` for native
+Players or via `GameWave.host_bridge()` `bridge.events.poll` on Web), genuine
+user interactions on Host-owned in-game overlays (such as native or browser chat
+and menu panels) also reset the inactivity deadline and clear the countdown
+warning while the game remains visible and unpaused, without granting canvas
+focus or reviving paused or expired sessions. Animation, network traffic, repeated `set_input()`
 calls and small controller drift do not. Timing starts at READY and continues
 through connection interruptions; input after expiry cannot revive that session.
 
@@ -481,40 +612,59 @@ use isolated SDK test fixtures, not game or release configuration.
 ### Switching away from a running game
 
 Keep the normal `GameSession.start()` and `SessionServer` setup. The SDK
-observes browser visibility and focus, desktop focus, and mobile pause and
-resume. With both ends updated, an admitted client reports transitions over
-its current connection. The server pauses routine synchronization for that
-Player, including typed State, periodic progress and transient effects.
-Simulation continues for everyone. Returning resumes current world updates
-and outstanding reliable delivery. Custom RPCs sent outside SDK delivery
-remain the game's responsibility.
+keeps synchronizing a visible game when the window or canvas loses focus.
+Remote Characters continue to move in split-screen and multi-window use.
+While unfocused, the game still receives updates at the ordinary rate, but
+those updates cannot extend the inactivity deadline or start a World retry.
 
-Desktop and Web resume when the window has focus and is no longer minimized.
+A hidden Web page, hidden or minimized standalone window, or OS suspension
+pauses routine synchronization over the current connection. The server
+stops typed State, periodic progress and transient effects for that Player.
+Simulation continues for everyone. Visibility alone restores world updates
+and outstanding reliable delivery, even before focus returns. Custom RPCs
+outside SDK delivery remain the game's responsibility.
+
+In the GameWave desktop Player, the host owns keyboard focus. The SDK uses
+application focus notifications even when the embedded Godot window never
+gets focus. A host that reports only blur on minimize keeps receiving updates
+until it reports suspension. An explicit pause requires a resume. No new
+host interface or game-side handler is required. Rebuild with the updated SDK.
+
+Input activity and automatic re-entry still require a focused window.
 Web also requires a visible page and focus on the game canvas. Web hosts
 can report the optional boolean `canvas_focused` in `environment.status` or
 `lifecycle.state`. This lets a fresh sample confirm return even if all focus
 events were lost. Older hosts need a focus-in event or an observed window
 focus transition after a canvas blur. A visibility or focus notification alone
-cannot resume delivery or spend the automatic re-entry attempt. If focus
+cannot renew activity or spend the automatic re-entry attempt. If focus
 changes before that attempt runs, the SDK waits for the next confirmed
 return. While away, the SDK checks again periodically and on meaningful
-input so a missed notification can recover. Managed Web hosts with the optional
+input so a missed notification can recover. Standalone desktop and Web check focus on input,
+on the warning dialog's Keep playing action and every 250 ms while playing, even if no blur event arrived. Standalone
+Web exports with multiple canvases require one identifiable Emscripten
+rendering surface. Ambiguous ownership blocks activity and automatic
+re-entry while visible games continue to receive updates. The SDK checks
+again on subsequent visible samples. Once the game canvas is identifiable
+and focused, input and eligible retries can resume without a page reload.
+Managed Web hosts with the optional
 `read_canvas_focus` capability can answer without changing subscriptions.
-Native mobile apps wait for OS resume even when frames or input continue.
+Native apps wait for OS resume even when frames or input continue. This also
+applies when a desktop session first binds during an OS pause.
 
 If a map transfer is in progress when the connection is suspended, its
 retry exclusion survives the loss of the synchronization runtime.
 
 After six seconds without frames the SDK clears stale controls before
-accepting new input. During the next second, a loss notification can be
+accepting new input. On standalone desktop and Web during the next second, a loss notification can be
 delayed or the window can still appear focused after a real second blur.
 The SDK submits genuine input immediately and checks the window and canvas
 again on the next frame, every 250 ms and once at or after one second from
 the ambiguous loss. A new press counts during this check, even immediately
 before another pause. A held button alone resumes counting only after focus
-remains stable. Confirmed loss or OS pause clears the hold.
+remains stable. Automatic re-entry also waits for that final confirmation
+within the existing retry window. Confirmed loss or OS pause clears the hold.
 
-If the player immediately switches away again, the SDK retries the resume,
+If the game becomes hidden again immediately, the SDK retries the resume,
 reports fresh input, then pauses the same connection. While frames continue,
 a failed submission stays pending. Six seconds without frames or a change
 of connection or Player clears it. The server still enforces its deadline.
@@ -542,7 +692,16 @@ The SDK leaves through the normal departure/save path. After local cleanup,
 it enables **Re-enter game** and reports non-retryable `INACTIVITY_TIMEOUT` through
 `on_failed`. Keep the existing terminal handler: stop game input, clear the
 session reference and update any game-owned state. Do not automatically join.
-No additional game-specific retry callback is required.
+Let the SDK handle reentry for this code. Keep game overlays below canvas
+layer 111. The expired dialog covers game retry screens and reports when the
+server has not confirmed departure. The earlier countdown leaves the game
+visible. An ordinary disconnect keeps its own retry action
+even if a late transport signal arrives after the idle deadline.
+
+If you call `leave()` during inactivity cleanup, cancelling the shared wait
+does not end cleanup or suppress the timeout notification. A later caller can
+wait for the remaining cleanup. Starting a replacement session invalidates
+any queued reentry click from the previous session.
 
 If a synchronous preferences callback destroys the game owner during departure,
 the destroyed session sends no terminal notification. The resident SDK dialog
@@ -591,6 +750,10 @@ Typed sessions and native rollback sessions (untyped MoveSync in rollback mode)
 measure input acknowledgement. Snapshot mode reports only `authority`. A map, room
 or World transfer reports PAUSED and starts a fresh window. A reported
 background pause also uses PAUSED, with `pause_reason` set to `background`.
+After a successful wake, health can report RECOVERING until authority advances
+or the shorter of one second and the configured stall threshold passes.
+The first advancing tick restores normal checks, including exhausted owner
+prediction. Losing focus while visible starts no such grace period.
 
 Native rollback input ACKs use a private WebRTC stream when both endpoints
 support it and confirm readiness. Otherwise they use the original unreliable

@@ -13,7 +13,9 @@ const Auth := preload("res://addons/gamewave_sdk/platform/server/storage_auth.gd
 const Http := preload("res://addons/gamewave_sdk/platform/transport/http/http_transport.gd")
 const NativeHttp := preload("res://addons/gamewave_sdk/platform/transport/http/storage_http_transport.gd")
 const ReadyAck := preload("res://addons/gamewave_sdk/platform/server/runtime_ready_ack.gd")
-const WINDOW_SECONDS := 604800
+const RetryAfter := preload("res://addons/gamewave_sdk/platform/contracts/common/retry_after.gd")
+const WINDOW_SECONDS := 86400
+const _SOFT_SIZE_WARN_WINDOW_MS := 60000
 const _CHECKPOINT_PAIR_ROUTE := "/storage/world-checkpoints?key="
 const _MAX_TERMINAL_OUTCOMES := 128
 const _MAX_PENDING_WRITES := 128
@@ -52,6 +54,7 @@ var _archived_failure: Dictionary = {}
 var _busy_keys: Dictionary = {}
 var _queued: Dictionary = {}
 var _pending: Dictionary = {}
+var _size_warned_at: Dictionary = {}
 var _close_deadline := 0
 var _configured := false
 var _managed_mode := false
@@ -73,6 +76,8 @@ func _init(shared_auth: Node = null, source: Node = null) -> void:
 		_configured = source._configured
 		_managed_mode = source._managed_mode
 		_unavailable_reason = source._unavailable_reason.copy() if source._unavailable_reason != null else null
+		if source._http is NativeHttp and _http is NativeHttp:
+			_http.set_max_connections(source._http.max_connections())
 
 ## Internal optional-capability journal. Shares the source credential owner, but
 ## owns its HTTP requests, replay material, capacity and close summary. It never
@@ -155,6 +160,10 @@ func _adopt_admission_connection(pool: RefCounted) -> bool:
 	return _managed_mode and _configured and not _closed and _http is NativeHttp \
 		and _http.adopt_idle_connection(pool, _auth.base_url)
 
+func sync_player_capacity(player_count: int) -> void:
+	if _http is NativeHttp:
+		_http.set_max_connections(NativeHttp.RuntimeHTTP.recommended_connections_for_players(player_count))
+
 func read_entry(store: String, key: String, visit_id: String = "") -> SdkDataResult:
 	var checked := _validate(store, key)
 	if not checked.ok: return checked
@@ -184,6 +193,8 @@ func _write_simple(store: String, key: String, value: Variant, deleting: bool, o
 	if not deleting and value == null: return Result.failure("INVALID_ARGUMENT", "Top-level null cannot be stored; use delete")
 	var encoded := Json.encode(value)
 	if not deleting and not encoded.ok: return encoded
+	if not deleting:
+		_warn_if_large_value(store, key, str(encoded.data.text).to_utf8_buffer().size())
 	var q := {"operation_id": _uuid(), "attempt_id": _uuid(), "attempt_index": 1}
 	if not deleting:
 		q["value"] = value
@@ -194,8 +205,12 @@ func _write_simple(store: String, key: String, value: Variant, deleting: bool, o
 func update_entry(store: String, key: String, transform: Callable, options: Dictionary = {}, guard: Callable = Callable()) -> SdkDataResult:
 	return await _update_entry(store, key, transform, options, guard)
 
+## Internal single-writer personal-store entry that supplies a cached record for attempt 1.
+func update_entry_optimistic(store: String, key: String, transform: Callable, options: Dictionary, guard: Callable, optimistic_record: Dictionary) -> SdkDataResult:
+	return await _update_entry(store, key, transform, options, guard, "", {}, optimistic_record)
+
 func _update_entry(store: String, key: String, transform: Callable, options: Dictionary, guard: Callable,
-		read_revision := "", value: Dictionary = {}) -> SdkDataResult:
+		read_revision := "", value: Dictionary = {}, optimistic_record: Dictionary = {}) -> SdkDataResult:
 	options = options.duplicate(true)
 	var checked := _validate(store, key, true)
 	if not checked.ok: return checked
@@ -209,10 +224,14 @@ func _update_entry(store: String, key: String, transform: Callable, options: Dic
 	_queued[slot] = waiting + 1
 	while _busy_keys.has(slot):
 		if _closed or Time.get_ticks_msec() >= deadline or (guard.is_valid() and not guard.call()):
-			_queued[slot] -= 1
+			_decrement_queued(slot)
 			return Result.failure("STORAGE_CLOSED" if _closed else "UNAVAILABLE", "Update queue deadline expired")
-		await get_tree().process_frame
-	_queued[slot] -= 1
+		var tree := get_tree()
+		if tree == null:
+			_decrement_queued(slot)
+			return Result.failure("CONNECTION_CANCELLED", "Storage service left the scene tree")
+		await tree.process_frame
+	_decrement_queued(slot)
 	if generation != _configuration_generation: return Result.failure("CONNECTION_CANCELLED", "Queued update belongs to a retired configuration")
 	_busy_keys[slot] = true
 	var diagnostic: RefCounted
@@ -221,7 +240,7 @@ func _update_entry(store: String, key: String, transform: Callable, options: Dic
 		diagnostic = EntryProbe.new("world_pending_checkpoint_storage", {"game_id": _auth.game_id, "visit_id": visit_id})
 	var result: SdkDataResult
 	if read_revision.is_empty():
-		result = await _update(store, key, transform, deadline, options, guard, diagnostic)
+		result = await _update(store, key, transform, deadline, options, guard, diagnostic, optimistic_record)
 	else:
 		result = await _write_checkpoint_revision(store, key, read_revision, value, visit_id, guard, deadline, diagnostic)
 	if diagnostic != null:
@@ -259,7 +278,7 @@ func _write_checkpoint_revision(store: String, key: String, revision: String, va
 	if diagnostic != null: diagnostic.mark("pending_cas_returned", {"request_index": 1, "http_status": result.status_code})
 	return result
 
-func _update(store: String, key: String, transform: Callable, deadline: int, options: Dictionary = {}, guard: Callable = Callable(), diagnostic: RefCounted = null) -> SdkDataResult:
+func _update(store: String, key: String, transform: Callable, deadline: int, options: Dictionary = {}, guard: Callable = Callable(), diagnostic: RefCounted = null, optimistic_record: Dictionary = {}) -> SdkDataResult:
 	var visit_id: String = options.get("world_visit_id", "")
 	options.erase("world_visit_id")
 	var generation := _configuration_generation
@@ -270,21 +289,41 @@ func _update(store: String, key: String, transform: Callable, deadline: int, opt
 		if guard.is_valid() and not guard.call(): return Result.failure("PLAYER_DATA_RETIRED", "Player write permission ended")
 		if _closed or (_write_deadline > 0 and Time.get_ticks_msec() >= _write_deadline): return Result.failure("STORAGE_CLOSED", "Storage rejects new update attempts after close")
 		if _remaining(deadline) <= 0: return Result.failure("UNAVAILABLE", "Update deadline expired before dispatch")
-		# Conflict receipts can be stale even on the first send of a CAS.
-		if diagnostic != null: diagnostic.mark("pending_write_reread_started", {"request_index": index})
-		var current := await _request(HTTPClient.METHOD_GET, _path(store, key), "", deadline, false, false, Callable(), visit_id)
-		if diagnostic != null: diagnostic.mark("pending_write_reread_returned", {"request_index": index, "http_status": current.status_code})
-		if not current.ok: return current
-		if not _record_valid(current.data): return Result.failure("UNAVAILABLE", "Storage Record is malformed")
-		var record: Dictionary = current.data
+		var record: Dictionary
+		var used_optimistic := false
+		if index == 1 and not optimistic_record.is_empty() and _record_valid(optimistic_record):
+			record = optimistic_record
+			used_optimistic = true
+		else:
+			# Conflict receipts can be stale even on the first send of a CAS.
+			if diagnostic != null: diagnostic.mark("pending_write_reread_started", {"request_index": index})
+			var current := await _request(HTTPClient.METHOD_GET, _path(store, key), "", deadline, false, false, Callable(), visit_id)
+			if diagnostic != null: diagnostic.mark("pending_write_reread_returned", {"request_index": index, "http_status": current.status_code})
+			if not current.ok: return current
+			if not _record_valid(current.data): return Result.failure("UNAVAILABLE", "Storage Record is malformed")
+			record = current.data
 		if guard.is_valid() and not guard.call(): return Result.failure("PLAYER_DATA_RETIRED", "Player write permission ended")
 		if _closed or (_write_deadline > 0 and Time.get_ticks_msec() >= _write_deadline): return Result.failure("STORAGE_CLOSED", "Storage rejects new update attempts after close")
 		if _remaining(deadline) <= 0: return Result.failure("UNAVAILABLE", "Update deadline expired before transform")
 		var value: Variant = transform.call(record.duplicate(true))
 		if generation != _configuration_generation: return Result.failure("CONNECTION_CANCELLED", "Transform replaced its Storage configuration")
+		if value == null and used_optimistic:
+			# Cancelling skips CAS verification, so verify against a live read before returning cancelled.
+			if diagnostic != null: diagnostic.mark("pending_write_reread_started", {"request_index": index})
+			var fresh := await _request(HTTPClient.METHOD_GET, _path(store, key), "", deadline, false, false, Callable(), visit_id)
+			if diagnostic != null: diagnostic.mark("pending_write_reread_returned", {"request_index": index, "http_status": fresh.status_code})
+			if not fresh.ok: return fresh
+			if not _record_valid(fresh.data): return Result.failure("UNAVAILABLE", "Storage Record is malformed")
+			record = fresh.data
+			if guard.is_valid() and not guard.call(): return Result.failure("PLAYER_DATA_RETIRED", "Player write permission ended")
+			if _closed or (_write_deadline > 0 and Time.get_ticks_msec() >= _write_deadline): return Result.failure("STORAGE_CLOSED", "Storage rejects new update attempts after close")
+			if _remaining(deadline) <= 0: return Result.failure("UNAVAILABLE", "Update deadline expired before transform")
+			value = transform.call(record.duplicate(true))
+			if generation != _configuration_generation: return Result.failure("CONNECTION_CANCELLED", "Transform replaced its Storage configuration")
 		if value == null: return Result.success({"cancelled": true, "record": record})
 		var encoded := Json.encode(value)
 		if not encoded.ok: return encoded
+		_warn_if_large_value(store, key, str(encoded.data.text).to_utf8_buffer().size())
 		var q := {"operation_id": op, "attempt_id": _uuid(), "attempt_index": index, "expected_revision": record.revision, "value": value}
 		q.merge(options)
 		if guard.is_valid() and not guard.call(): return Result.failure("PLAYER_DATA_RETIRED", "Player write permission ended")
@@ -295,13 +334,40 @@ func _update(store: String, key: String, transform: Callable, deadline: int, opt
 		last_conflict = result
 	return Result.failure("CONFLICT", "CAS exhausted three confirmed conflicts", 409, last_conflict.error.details.duplicate(true))
 
+func _decrement_queued(slot: String) -> void:
+	var remaining := int(_queued.get(slot, 0)) - 1
+	if remaining <= 0:
+		_queued.erase(slot)
+	else:
+		_queued[slot] = remaining
+
+func _expire_pending_write(write: Dictionary) -> SdkDataResult:
+	var op: String = write.operation_id
+	var attempt: String = write.attempt_id
+	var expired := Result.failure("OPERATION_EXPIRED", "Confirmation window has expired", 410, {"operation_id": op, "attempt_id": attempt, "write_outcome": "expired_unknown"})
+	_pending.erase(op)
+	_remember_outcome(write, expired)
+	write_observed.emit(write.store, write.key, op, attempt, expired.copy())
+	return expired
+
+func _prune_expired_pending() -> void:
+	var now := Time.get_unix_time_from_system()
+	for op: String in _pending.keys():
+		if _active.has(op): continue
+		var write: Dictionary = _pending[op]
+		if now >= float(write.get("expires_at", 0)):
+			_expire_pending_write(write)
+
 func _write_attempt(store: String, key: String, q: Dictionary, kind: String, deadline: int, original_payload: String = "", guard: Callable = Callable(), visit_id: String = "") -> SdkDataResult:
 	# Never evict an uncertain request to admit another mutation. A replay of
 	# that same operation still owns its original slot, bytes and Visit.
-	if not _pending.has(q.operation_id) and _pending.size() >= _MAX_PENDING_WRITES:
-		return Result.failure("CONCURRENCY_LIMITED", "Confirm pending writes before starting another operation", 429)
+	if not _pending.has(q.operation_id):
+		if _pending.size() >= _MAX_PENDING_WRITES:
+			_prune_expired_pending()
+		if _pending.size() >= _MAX_PENDING_WRITES:
+			return Result.failure("CONCURRENCY_LIMITED", "Confirm pending writes before starting another operation", 429)
 	# Keep original bytes and IDs for every transport retry and in-process replay.
-	var encoded := Json.encode(q, 131072) if original_payload.is_empty() else Result.success({"text": original_payload})
+	var encoded := Json.encode(q, Json.REQUEST_ENVELOPE_LIMIT_BYTES) if original_payload.is_empty() else Result.success({"text": original_payload})
 	if not encoded.ok: return encoded
 	var write := {"visit_id": visit_id, "scope_generation": _configuration_generation, "base_url": _auth.base_url, "game_id": _auth.game_id, "store": store, "key": key, "kind": kind, "payload": encoded.data.text, "request": q.duplicate(true), "operation_id": q.operation_id, "attempt_id": q.attempt_id, "expires_at": int(_id_seconds(q.operation_id) + WINDOW_SECONDS)}
 	_pending[q.operation_id] = write
@@ -317,14 +383,43 @@ func _write_attempt(store: String, key: String, q: Dictionary, kind: String, dea
 		var receipt: Variant = result.error.details.get("receipt")
 		if not receipt is Dictionary or receipt.get("status") != "conflict" or receipt.get("operation_id") != q.operation_id or receipt.get("attempt_id") != q.attempt_id or not _record_valid(receipt.get("record")):
 			result = _unknown(write, "RESULT_UNCONFIRMED")
-	elif result.error.code == "OUTCOME_UNKNOWN" or (not original_payload.is_empty() and result.error.code in ["STORAGE_CLOSED", "PLAYER_DATA_RETIRED", "CONNECTION_CANCELLED"]):
-		# Denying a replay before dispatch cannot resolve the original write.
+	elif not original_payload.is_empty():
+		# A replay of an already-unknown write can only settle on a matching
+		# terminal receipt; auth/fence/throttle/local rejections prove nothing
+		# about the earlier dispatch.
+		var receipt: Variant = result.error.details.get("receipt")
+		var matching_rejected: bool = receipt is Dictionary and receipt.get("status") == "rejected" \
+			and receipt.get("operation_id") == q.operation_id and receipt.get("attempt_id") == q.attempt_id
+		if not matching_rejected:
+			result = _unknown(write, "RESULT_UNCONFIRMED")
+	elif result.error.code == "OUTCOME_UNKNOWN":
 		result = _unknown(write, "RESULT_UNCONFIRMED")
 	_active.erase(q.operation_id)
 	if result.ok or result.error.code != "OUTCOME_UNKNOWN": _pending.erase(q.operation_id)
 	_remember_outcome(write, result)
-	write_observed.emit(store, key, q.operation_id, q.attempt_id, result.copy())
+	var observed := result.copy()
+	if not observed.ok and observed.error.code != "OUTCOME_UNKNOWN":
+		# Definite non-commit on a fresh write or matching conflict/rejected receipt.
+		observed.error.details["write_outcome"] = "not_committed"
+	write_observed.emit(store, key, q.operation_id, q.attempt_id, observed)
 	return result
+
+func _warn_if_large_value(store: String, key: String, actual_bytes: int) -> void:
+	if actual_bytes <= Json.SOFT_WARN_BYTES:
+		return
+	var slot := store + "\n" + key
+	var now := Time.get_ticks_msec()
+	var prev := int(_size_warned_at.get(slot, -1))
+	if prev >= 0 and now - prev < _SOFT_SIZE_WARN_WINDOW_MS:
+		return
+	for existing_slot: String in _size_warned_at.keys():
+		if now - int(_size_warned_at[existing_slot]) >= _SOFT_SIZE_WARN_WINDOW_MS:
+			_size_warned_at.erase(existing_slot)
+	_size_warned_at[slot] = now
+	push_warning(("[storage] Value for store \"%s\" key \"%s\" is %d bytes (soft limit %d bytes, hard limit %d bytes). "
+		+ "Keep hot saves compact or split static data into secondary stores.") % [
+		store, key, actual_bytes, Json.SOFT_WARN_BYTES, Json.VALUE_LIMIT_BYTES,
+	])
 
 # A caller may retire while another caller still needs the same Host acknowledgement.
 func _wait_for_runtime_ready(deadline: int, mutation: bool, guard: Callable) -> SdkDataResult:
@@ -341,7 +436,10 @@ func _wait_for_runtime_ready(deadline: int, mutation: bool, guard: Callable) -> 
 		return null
 	var limit := mini(deadline, _write_deadline) if mutation and _write_deadline > 0 else deadline
 	if _close_deadline > 0: limit = mini(limit, _close_deadline)
-	return await _ready_ack.wait(get_tree(), limit, interrupted)
+	var tree := get_tree()
+	if tree == null:
+		return Result.failure("CONNECTION_CANCELLED", "Storage service left the scene tree")
+	return await _ready_ack.wait(tree, limit, interrupted)
 
 func _mutation_dispatch_allowed(generation: int, deadline: int, guard: Callable) -> bool:
 	if not guard.is_null() and (not guard.is_valid() or not guard.call()): return false
@@ -360,6 +458,7 @@ func _request(method: int, path: String, body: String, deadline: int, mutation: 
 		if not verified.ok: return verified
 	var origin: String = _auth.base_url
 	var uncertain := false
+	var last_retryable_error: SdkDataResult = null
 	for retry: int in range(3):
 		if not _journal_current(mutation): return Result.failure("OUTCOME_UNKNOWN" if uncertain else "CONNECTION_CANCELLED", "Optional Storage source retired")
 		if mutation and guard.is_valid() and not guard.call():
@@ -395,11 +494,13 @@ func _request(method: int, path: String, body: String, deadline: int, mutation: 
 		if response.ok and method == HTTPClient.METHOD_GET and path.contains(_CHECKPOINT_PAIR_ROUTE) and int(response.status_code) in [404, 405]:
 			return Result.failure("STORAGE_CHECKPOINT_PAIR_UNAVAILABLE", "This replica does not serve checkpoint pairs", int(response.status_code))
 		if not response.ok:
-			uncertain = mutation
+			uncertain = uncertain or mutation
+			last_retryable_error = null
 		else:
 			var parsed: Variant = _parse_json(response.body.get_string_from_utf8())
 			if not parsed is Dictionary or not parsed.get("ok") is bool or (parsed.ok and not parsed.get("data") is Dictionary) or (not parsed.ok and (not parsed.get("error") is Dictionary or not parsed.error.get("code") is String)):
-				uncertain = mutation
+				uncertain = uncertain or mutation
+				last_retryable_error = null
 			else:
 				var namespace_headers := 0
 				for header: String in response.headers:
@@ -426,13 +527,36 @@ func _request(method: int, path: String, body: String, deadline: int, mutation: 
 						return Result.failure("OUTCOME_UNKNOWN" if mutation else "UNAVAILABLE", "Storage response is malformed")
 					if decoded.ok: _namespace_verified = true
 					return decoded
+				parsed["status_code"] = response.status_code
+				var retryable_decoded := Result.from_wire(parsed)
+				if not retryable_decoded.ok and retryable_decoded.error.code != "RESULT_INVALID":
+					last_retryable_error = retryable_decoded
+				else:
+					last_retryable_error = null
+					uncertain = uncertain or mutation
 		if retry == 2: break
-		var delay := 0.5 * pow(2.0, retry) + randf_range(0.0, 0.25)
-		if response.ok and int(response.status_code) == 429:
-			for header: String in response.headers:
-				if header.to_lower().begins_with("retry-after:"): delay = maxf(delay, float(header.get_slice(":", 1).strip_edges()))
-		if delay * 1000 >= _remaining(deadline, confirmation_only): break
-		await get_tree().create_timer(delay).timeout
+		var delay_ms := int(round((0.5 * pow(2.0, retry) + randf_range(0.0, 0.25)) * 1000.0))
+		if response.ok and int(response.status_code) in [429, 503]:
+			delay_ms = maxi(delay_ms, RetryAfter.from_headers(response.get("headers", [])))
+		if delay_ms >= _remaining(deadline, confirmation_only): break
+		var resume_at := Time.get_ticks_msec() + delay_ms
+		while Time.get_ticks_msec() < resume_at:
+			if generation != _configuration_generation or not _journal_current(mutation):
+				return Result.failure("OUTCOME_UNKNOWN" if uncertain else "CONNECTION_CANCELLED", "Storage configuration retired during retry backoff")
+			if mutation and not guard.is_null() and (not guard.is_valid() or not guard.call()):
+				return Result.failure("OUTCOME_UNKNOWN" if uncertain else "PLAYER_DATA_RETIRED", "Player write permission ended")
+			if mutation and _closed:
+				return Result.failure("OUTCOME_UNKNOWN", "Earlier write result remains unknown") if uncertain else Result.failure("STORAGE_CLOSED", "Storage closed during retry backoff")
+			if mutation and _write_deadline > 0:
+				deadline = mini(deadline, _write_deadline)
+			if _remaining(deadline, confirmation_only) <= 0:
+				break
+			var tree := get_tree()
+			if tree == null:
+				return Result.failure("OUTCOME_UNKNOWN" if uncertain else "CONNECTION_CANCELLED", "Storage service left the scene tree")
+			await tree.process_frame
+	if not uncertain and last_retryable_error != null:
+		return last_retryable_error
 	return Result.failure("OUTCOME_UNKNOWN" if mutation else "UNAVAILABLE", "Storage request deadline or retries exhausted")
 
 func _remaining(deadline: int, confirmation_only: bool = false) -> int:
@@ -465,9 +589,9 @@ func _resolve_write(store: String, key: String, op: String, attempt: String, exp
 		return Result.failure("OUTCOME_UNKNOWN", "No in-memory request; cross-process recovery is unsupported", 0, {"reason": "REPLAY_UNAVAILABLE", "operation_id": op, "attempt_id": attempt, "write_outcome": "unknown"})
 	if write.get("scope_generation") != _configuration_generation or write.attempt_id != attempt or write.store != store or write.key != key or write.game_id != _auth.game_id or write.base_url != _auth.base_url:
 		return Result.failure("INVALID_ARGUMENT", "Write identifiers do not match this request scope")
-	if Time.get_unix_time_from_system() >= write.expires_at:
-		return Result.failure("OPERATION_EXPIRED", "Confirmation window has expired", 410, {"operation_id": op, "attempt_id": attempt, "write_outcome": "expired_unknown"})
 	if _active.has(op): return _unknown(write, "REQUEST_IN_FLIGHT")
+	if Time.get_unix_time_from_system() >= write.expires_at:
+		return _expire_pending_write(write)
 	_active[op] = write
 	var deadline := mini(Time.get_ticks_msec() + 35000, confirmation_deadline) if confirmation_deadline > 0 else Time.get_ticks_msec() + 35000
 	var result := await _resolve_pending(write, deadline, explicit_confirmation, replay_guard)
@@ -549,8 +673,13 @@ func _append_summary(summary: Dictionary, category: String, item: Dictionary) ->
 func flush(timeout_ms: int = 20000) -> SdkDataResult:
 	var deadline := Time.get_ticks_msec() + clampi(timeout_ms, 1, 20000)
 	if _close_deadline > 0: deadline = mini(deadline, _close_deadline)
+	return await _flush_until(deadline)
+
+func _flush_until(deadline: int) -> SdkDataResult:
 	while (not _active.is_empty() or not _busy_keys.is_empty()) and Time.get_ticks_msec() < deadline:
-		await get_tree().process_frame
+		var tree := get_tree()
+		if tree == null: break
+		await tree.process_frame
 	var summary := {"confirmed": [], "failed": [], "unknown": [],
 		"confirmed_count": _archived_confirmed, "failed_count": _archived_failed, "unknown_count": 0}
 	if not _archived_failure.is_empty(): summary.failed.append(_archived_failure.duplicate(true))
@@ -579,8 +708,10 @@ func close(timeout_ms: int = 20000) -> SdkDataResult:
 		if not entry.result.ok and entry.result.error.code == "OUTCOME_UNKNOWN":
 			_resolve_write(entry.write.store, entry.write.key, entry.write.operation_id, entry.write.attempt_id, confirmation_only, Callable(), confirmation_deadline)
 			while _active.has(entry.write.operation_id) and Time.get_ticks_msec() < confirmation_deadline:
-				await get_tree().process_frame
-	return await flush(timeout_ms)
+				var tree := get_tree()
+				if tree == null: break
+				await tree.process_frame
+	return await _flush_until(confirmation_deadline)
 
 func _summary_item(write: Dictionary) -> Dictionary:
 	return {"visit_id": str(write.get("visit_id", "")), "store": write.store, "key": write.key, "operation_id": write.operation_id, "attempt_id": write.attempt_id, "expires_at": write.expires_at}

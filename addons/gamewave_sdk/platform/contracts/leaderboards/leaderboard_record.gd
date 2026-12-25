@@ -22,15 +22,22 @@ static func _clone_metadata(value: Variant) -> Variant:
 
 static func from_wire(raw: Dictionary) -> SdkLeaderboardRecord:
 	var record := SdkLeaderboardRecord.new()
-	record.key = raw.get("key", "")
-	record.found = raw.get("found", raw.has("key"))
-	record.value = int(raw.value) if raw.get("value") != null else 0
-	record.deleted = raw.get("deleted", false)
-	record.revision = raw.get("revision", "0")
-	record.has_display_name = raw.has("display_name")
-	record.display_name = raw.get("display_name", "")
-	record.has_metadata = raw.has("metadata")
-	record.metadata = _clone_metadata(raw.get("metadata", null))
+	var raw_key: Variant = raw.get("key")
+	record.key = raw_key if raw_key is String else ""
+	var raw_found: Variant = raw.get("found")
+	record.found = raw_found if raw_found is bool else raw.has("key")
+	var raw_value: Variant = raw.get("value")
+	record.value = int(raw_value) if valid_score(raw_value) else 0
+	var raw_deleted: Variant = raw.get("deleted")
+	record.deleted = raw_deleted if raw_deleted is bool else false
+	var raw_revision: Variant = raw.get("revision")
+	record.revision = raw_revision if raw_revision is String else "0"
+	var raw_display_name: Variant = raw.get("display_name")
+	record.has_display_name = raw_display_name is String
+	record.display_name = raw_display_name if raw_display_name is String else ""
+	var raw_metadata: Variant = raw.get("metadata", null)
+	record.has_metadata = raw.has("metadata") and raw_metadata != null
+	record.metadata = _clone_metadata(raw_metadata) if record.has_metadata else null
 	return record
 
 func copy() -> SdkLeaderboardRecord:

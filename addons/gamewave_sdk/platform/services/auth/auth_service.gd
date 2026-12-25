@@ -61,19 +61,76 @@ func _init(client: PlatformClient, telemetry: RefCounted = null) -> void:
 	_protocol = Protocol.new(client)
 	client_instance_id = _default_client_instance_id()
 
-## Player 2 owns credentials in the native host. Auth retains only canonical
-## public identity from the authenticated control hello, with normal generation guards.
+## Player 2 owns credentials in the native host. Auth retains validated
+## public identity from the host binding and authenticated control hello.
 var _controlled_host: Node
 var _controlled_telemetry: RefCounted
+var _controlled_host_close_callback: Callable
+var _controlled_client_instance_bound := false
+
+static func _decode_controlled_binding(adapter: Variant) -> Dictionary:
+	if not is_instance_valid(adapter) or not adapter.is_active() or not adapter.has_method("binding"):
+		return {}
+	var raw: Variant = adapter.binding()
+	if not raw is Dictionary or raw.is_empty():
+		return {}
+	var instance_id: Variant = raw.get("client_instance_id")
+	if not instance_id is String or instance_id.is_empty() or instance_id != instance_id.strip_edges():
+		return {}
+	var identity := PlayerIdentity.decode(raw)
+	if identity == null:
+		return {}
+	return {"identity": identity, "client_instance_id": instance_id}
+
+func _disconnect_controlled_host(adapter: Variant) -> void:
+	var callback := _controlled_host_close_callback
+	_controlled_host_close_callback = Callable()
+	if is_instance_valid(adapter) and adapter.has_signal("closed") and callback.is_valid() and adapter.closed.is_connected(callback):
+		adapter.closed.disconnect(callback)
+
+func _clear_controlled_identity() -> void:
+	realtime_session_id = ""
+	realtime_token_host_supplied = false
+	player_identity = null
+	principal = {}
+	if _controlled_client_instance_bound:
+		client_instance_id = _default_client_instance_id()
+		_controlled_client_instance_bound = false
+
+func _apply_controlled_binding(bound: Dictionary) -> void:
+	var decoded: PlayerIdentity.Record = bound.identity
+	var instance_id: String = bound.client_instance_id
+	player_identity = decoded
+	principal = decoded.fields().merged({"client_instance_id": instance_id})
+	client_instance_id = instance_id
+	_controlled_client_instance_bound = true
+
+func _retire_controlled_identity(adapter: Variant) -> void:
+	_disconnect_controlled_host(adapter)
+	_generation += 1
+	_initial_socket_ticket = null
+	_clear_controlled_identity()
+
+func _on_controlled_host_closed(adapter: Variant) -> void:
+	if not is_instance_valid(adapter) or adapter != _controlled_host:
+		return
+	_retire_controlled_identity(adapter)
 
 func bind_controlled_host(adapter: Node, telemetry_provider: RefCounted = null) -> void:
 	close()
 	_controlled_host = adapter
 	_controlled_telemetry = telemetry_provider
-	# Host telemetry uses the validated launch/account binding, including local
-	# games. Opening multiplayer control is not a prerequisite for observation.
-	if is_instance_valid(adapter) and adapter.is_active() and is_instance_valid(_telemetry) and is_instance_valid(_controlled_telemetry):
-		_telemetry.configure_separate_provider(_controlled_telemetry)
+	if is_instance_valid(adapter) and adapter.is_active():
+		if adapter.has_signal("closed"):
+			_controlled_host_close_callback = _on_controlled_host_closed.bind(adapter)
+			adapter.closed.connect(_controlled_host_close_callback)
+		var bound := _decode_controlled_binding(adapter)
+		if not bound.is_empty():
+			_apply_controlled_binding(bound)
+		# Host telemetry uses the validated launch/account binding, including local
+		# games. Opening multiplayer control is not a prerequisite for observation.
+		if is_instance_valid(_telemetry) and is_instance_valid(_controlled_telemetry):
+			_telemetry.configure_separate_provider(_controlled_telemetry)
 
 func has_controlled_host() -> bool:
 	return is_instance_valid(_controlled_host)
@@ -82,18 +139,30 @@ func has_controlled_session() -> bool:
 	return has_controlled_host() and _controlled_host.is_active() and not realtime_session_id.is_empty()
 
 func establish_controlled_identity(options: Dictionary = {}) -> SdkDataResult:
-	if not has_controlled_host(): return SdkResultScript.failure("HOST_CLOSED", "Controlled identity is unavailable", 409)
-	var owner := _generation
+	if not has_controlled_host():
+		if _controlled_client_instance_bound:
+			_retire_controlled_identity(_controlled_host)
+		return SdkResultScript.failure("HOST_CLOSED", "Controlled identity is unavailable", 409)
 	var adapter := _controlled_host
+	if not adapter.is_active():
+		_retire_controlled_identity(adapter)
+		return SdkResultScript.failure("HOST_CLOSED", "Controlled identity is unavailable", 409)
+	var owner := _generation
 	var result: SdkDataResult = await adapter.open_control() if options.is_empty() else await adapter.open_control(false, options)
 	if owner != _generation or adapter != _controlled_host:
 		return SdkResultScript.failure("AUTH_CANCELLED", "Controlled identity owner changed", 409)
 	if not result.ok: return result
-	var binding: Dictionary = adapter.binding()
-	if binding.is_empty(): return SdkResultScript.failure("HOST_CLOSED", "Controlled identity was revoked", 409)
-	player_identity = PlayerIdentity.decode(binding)
-	principal = player_identity.fields().merged({"client_instance_id": binding.client_instance_id})
-	client_instance_id = binding.client_instance_id
+	if not result.data is Dictionary or not result.data.get("realtime_session_id") is String or str(result.data.get("realtime_session_id", "")).is_empty():
+		return SdkResultScript.failure("AUTH_RESPONSE_INVALID", "Controlled session response is missing session id", 502)
+	var bound := _decode_controlled_binding(adapter)
+	if bound.is_empty():
+		_retire_controlled_identity(adapter)
+		return SdkResultScript.failure("HOST_CLOSED", "Controlled identity was revoked", 409)
+	var decoded: PlayerIdentity.Record = bound.identity
+	var instance_id: String = bound.client_instance_id
+	if player_identity != null and (not player_identity.same_binding(decoded) or instance_id != client_instance_id):
+		return SdkResultScript.failure("SESSION_BINDING_MISMATCH", "Controlled identity cannot change or downgrade in this session", 403)
+	_apply_controlled_binding(bound)
 	realtime_session_id = result.data.realtime_session_id
 	realtime_token_host_supplied = true
 	credential_revision += 1
@@ -102,6 +171,8 @@ func establish_controlled_identity(options: Dictionary = {}) -> SdkDataResult:
 	return SdkResultScript.success({"principal": principal.duplicate(true)})
 
 func exchange_heimdall_access_token(heimdall_access_token: String, options: Dictionary = {}) -> SdkDataResult:
+	if CapabilityLaunch.is_unsupported_host():
+		return SdkResultScript.failure(CapabilityLaunch.unsupported_host_code(), CapabilityLaunch.unsupported_host_message(), 400)
 	if CapabilityLaunch.view() != null or has_controlled_host() or (player_identity != null and player_identity.mode == "opaque"):
 		return SdkResultScript.failure("AUTH_HOST_OWNED", "Game identity requires its trusted host", 403)
 	if heimdall_access_token.strip_edges() == "":
@@ -131,6 +202,7 @@ func exchange_heimdall_access_token(heimdall_access_token: String, options: Dict
 
 ## The signed old token proves binding even after expiry; only the live upstream
 ## session authorizes renewal. Rotation does not change identity generation.
+## Returns [code]AUTH_RENEWAL_UNSUPPORTED[/code] when the backend cannot renew the original session.
 func renew_heimdall_access_token(token: String, options: Dictionary = {}) -> SdkDataResult:
 	if realtime_token_host_supplied:
 		return SdkResultScript.failure("AUTH_HOST_RENEWAL_REQUIRED", "Host owns session renewal", 401)
@@ -144,11 +216,19 @@ func renew_heimdall_access_token(token: String, options: Dictionary = {}) -> Sdk
 	var result: SdkDataResult = await _protocol.renew_identity(token, sid, instance, previous, options)
 	if owner != _generation or revision != credential_revision or (options.get("cancelled", Callable()).is_valid() and options.cancelled.call()) or (options.has("deadline_msec") and Time.get_ticks_msec() >= int(options.deadline_msec)):
 		return SdkResultScript.failure("AUTH_CANCELLED", "Renewal owner changed", 409)
+	var mapped: SdkDataResult
 	if result.status_code in [404, 405, 501]:
-		return SdkResultScript.failure("AUTH_RENEWAL_UNSUPPORTED", "Backend does not support original-session renewal", 501)
-	if not result.ok:
+		mapped = SdkResultScript.failure("AUTH_RENEWAL_UNSUPPORTED", "Backend does not support original-session renewal", 501)
+	elif not result.ok:
 		return result
-	return _publish_packet(result, true)
+	else:
+		mapped = _publish_packet(result, true)
+	if not mapped.ok:
+		# Keep the wire response separate from the mapped authentication error.
+		mapped.error._origin_http_status = result.status_code if result.ok else result.error._origin_http_status
+		var trace := result._response_trace()
+		if SdkError._valid_response_trace(trace): mapped._origin_trace_id = trace
+	return mapped
 
 func _publish_packet(result: SdkDataResult, renewal: bool, requested_at_msec: int = -1, requested_at_unix: float = 0.0) -> SdkDataResult:
 	var data: Dictionary = result.data
@@ -249,6 +329,8 @@ func has_game_scope(scope: String) -> bool:
 
 
 func configure_realtime_session(token: String, options: Dictionary = {}) -> SdkDataResult:
+	if CapabilityLaunch.is_unsupported_host():
+		return SdkResultScript.failure(CapabilityLaunch.unsupported_host_code(), CapabilityLaunch.unsupported_host_message(), 400)
 	if has_controlled_host():
 		return SdkResultScript.failure("AUTH_HOST_OWNED", "Controlled host owns authentication", 403)
 	var managed := _matches_capability_session(options)
@@ -375,7 +457,10 @@ func _parse_iso8601(stamp: String) -> float:
 
 
 func invalidate_realtime_session() -> void:
-	if is_instance_valid(_controlled_host): _controlled_host.close()
+	var controlled: Variant = _controlled_host
+	_disconnect_controlled_host(controlled)
+	if is_instance_valid(controlled) and controlled.has_method("close"):
+		controlled.close()
 	_generation += 1
 	_initial_socket_ticket = null
 	access_token = ""
@@ -385,6 +470,11 @@ func invalidate_realtime_session() -> void:
 	_game_scoped_session = false
 	player_identity = null
 	_granted_scopes.clear()
+	if is_instance_valid(controlled) or _controlled_client_instance_bound:
+		principal = {}
+	if _controlled_client_instance_bound:
+		client_instance_id = _default_client_instance_id()
+		_controlled_client_instance_bound = false
 	client_telemetry_ingest_token = ""
 	client_telemetry_ingest_token_host_supplied = false
 	_client.clear_realtime_access_token()
@@ -396,8 +486,11 @@ func invalidate_realtime_session() -> void:
 
 func close() -> void:
 	_controlled_telemetry = null
-	if is_instance_valid(_controlled_host): _controlled_host.close()
+	var controlled: Variant = _controlled_host
 	_controlled_host = null
+	_disconnect_controlled_host(controlled)
+	if is_instance_valid(controlled) and controlled.has_method("close"):
+		controlled.close()
 	_generation += 1
 	_initial_socket_ticket = null
 	access_token = ""
@@ -408,6 +501,9 @@ func close() -> void:
 	player_identity = null
 	_granted_scopes.clear()
 	principal = {}
+	if _controlled_client_instance_bound:
+		client_instance_id = _default_client_instance_id()
+		_controlled_client_instance_bound = false
 	client_telemetry_ingest_token = ""
 	client_telemetry_ingest_token_host_supplied = false
 	_client.clear_realtime_access_token()

@@ -1,7 +1,7 @@
 extends RefCounted
 ## A game-owned, bundled catalog. No network, UI traversal or code execution.
 
-const LANGUAGES := ["en", "id", "fil", "ja", "ko", "fr", "de", "es", "pt", "ru", "ar", "zh", "zh-TW", "zh-hant", "it", "nl", "pl", "ro", "th", "tr"]
+const LANGUAGES := ["en", "id", "fil", "zh", "zh-hant", "de", "es", "fr", "it", "nl", "pl", "pt", "ru", "ja", "ko", "tr", "th", "vi"]
 const CATEGORIES := ["zero", "one", "two", "few", "many", "other"]
 var source_language := ""
 var _messages: Dictionary = {}
@@ -51,7 +51,6 @@ func _translation(entry: Variant, language: String, key: String, original: Strin
 		_warn(key, "Invalid message: " + key)
 		return ""
 	var value: Variant = entry.translations.get(language)
-	if value == null and language == "zh-hant": value = entry.translations.get("zh-TW")
 	if value == null: return ""
 	if value is String:
 		if _valid_template(value) and _valid_template(original) and _names(value) == _names(original): return value
@@ -73,11 +72,11 @@ func _translation(entry: Variant, language: String, key: String, original: Strin
 ## CLDR 48 cardinal rules restricted to nonnegative integers (v=0, e=0).
 static func plural_category(language: String, count: int) -> String:
 	match language:
-		"en", "de": return "one" if count == 1 else "other"
+		"en", "de", "nl": return "one" if count == 1 else "other"
 		"fr", "pt":
 			if count == 0 or count == 1: return "one"
 			return "many" if count > 0 and count % 1000000 == 0 else "other"
-		"es":
+		"es", "it":
 			if count == 1: return "one"
 			return "many" if count > 0 and count % 1000000 == 0 else "other"
 		"ru":
@@ -86,14 +85,12 @@ static func plural_category(language: String, count: int) -> String:
 			if last == 1 and last_two != 11: return "one"
 			if last >= 2 and last <= 4 and (last_two < 12 or last_two > 14): return "few"
 			return "many"
-		"ar":
-			if count == 0: return "zero"
+		"pl":
 			if count == 1: return "one"
-			if count == 2: return "two"
+			var last := count % 10
 			var last_two := count % 100
-			if last_two >= 3 and last_two <= 10: return "few"
-			if last_two >= 11 and last_two <= 99: return "many"
-			return "other"
+			if last >= 2 and last <= 4 and (last_two < 12 or last_two > 14): return "few"
+			return "many"
 		"fil": return "other" if count % 10 in [4, 6, 9] else "one"
 		_: return "other"
 

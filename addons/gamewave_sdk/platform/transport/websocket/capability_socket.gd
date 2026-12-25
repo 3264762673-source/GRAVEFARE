@@ -4,15 +4,15 @@ extends RefCounted
 
 const Launch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
 
-var host: Object
+var host: Variant
 var generation: Variant
 
-func open(connection_ref: String) -> Object:
+func open(connection_ref: String) -> Variant:
 	host = Launch.host()
 	generation = Launch.context().get("generation")
 	if not is_instance_valid(host) or not host.has_method("create_websocket_peer"):
 		return null
-	var peer: Object = host.call("create_websocket_peer", "realtime", connection_ref) as Object
+	var peer: Variant = host.call("create_websocket_peer", "realtime", connection_ref)
 	if not is_instance_valid(peer):
 		return null
 	for method: StringName in [&"poll", &"get_ready_state", &"get_close_code", &"get_available_packet_count",

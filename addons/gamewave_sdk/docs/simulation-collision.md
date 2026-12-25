@@ -620,7 +620,7 @@ actual maps and movement implementation separately.
 
 `trace_3d` can recover a native capsule cast that reports a hit without a
 recoverable contact near a box floor. Recovery requires an upright capsule,
-finite box transforms and strict geometric separation from every box shape of a candidate body throughout
+finite transforms and strict geometric separation from every supported shape of a candidate body throughout
 the requested motion. It then retries the complete original sweep, so a later
 ceiling, wall or floor still blocks movement. An isolated matching cast with
 confirmed occupancy can also recover a missing contact from a finite box-surface
@@ -636,6 +636,18 @@ Tilted capsules and unsupported geometry cannot use the separation certificate.
 Unresolved contacts without a valid witness still fail explicitly with
 `SYNC_PHYSICS_CONTACT_INVALID`. Initial overlap still
 returns `start_solid`; recovery does not turn penetration into a clear trace.
+
+For upright capsules next to a convex polygon, the SDK can also recover a
+missing side contact on a finely segmented wall. It checks the supporting edge
+and the height of the actual feature before returning a contact. On uneven
+walls, an intermediate peak or dip counts only at the height reached by the
+side at the probe position, within the existing collision margin. A body can
+only be skipped if **every** attached shape (box or supported convex hull)
+stays separated for the entire sweep. A missed movement contact can use the
+same side normal at a checked free pose to slide along the wall. This fallback
+handles hulls of up to 128 vertices within a shared 4096-vertex budget per
+trace or motion pass. It does not infer top or bottom contacts from a silhouette.
+Use matching rebuilt client and server packages. Existing calls stay the same.
 
 ## Native capsule movement at distant coordinates
 

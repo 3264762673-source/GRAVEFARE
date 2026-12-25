@@ -2,6 +2,7 @@ extends RefCounted
 ## Builds the same motion set on the visual's rest skeleton at load time.
 
 const CapturedGait := preload("res://addons/gamewave_sdk/character/appearance/heimdall/captured_gait.gd")
+const SharedMotions := preload("res://addons/gamewave_sdk/character/appearance/heimdall/shared_motions.gd")
 
 const SHARED_GAIT_PATH := "res://addons/gamewave_sdk/character/appearance/heimdall/gait_actions.res"
 const WALKS_AT := 3.3
@@ -38,6 +39,7 @@ var _captured_gait: AnimationLibrary
 var _sole_surfaces: Array[SoleSurface] = []
 var _names: Array[StringName] = []
 var _parents := PackedInt32Array()
+var _order := PackedInt32Array()
 var _local_rest: Array[Transform3D] = []
 var _to_view: Transform3D
 var _bones: Dictionary[String, int] = {}
@@ -62,6 +64,8 @@ func capture(rig: Skeleton3D, to_view: Transform3D, model: Node3D) -> bool:
 	for name: String in REQUIRED:
 		var index := rig.find_bone("mixamorig_" + name)
 		if index < 0:
+			index = rig.find_bone("mixamorig:" + name)
+		if index < 0:
 			index = rig.find_bone(name)
 		if index < 0:
 			return false
@@ -74,6 +78,9 @@ func capture(rig: Skeleton3D, to_view: Transform3D, model: Node3D) -> bool:
 		_names.append(rig.get_bone_name(index))
 		_parents.append(rig.get_bone_parent(index))
 		_local_rest.append(rig.get_bone_rest(index))
+	_order = SharedMotions.topological_order(_parents)
+	if _order.size() != _parents.size():
+		return false
 	for names: Array in LIMBS:
 		var limb := Vector3i(_bones[names[0]], _bones[names[1]], _bones[names[2]])
 		if rig.get_bone_parent(limb.z) != limb.y or rig.get_bone_parent(limb.y) != limb.x:
@@ -185,7 +192,7 @@ func _capture_sole_surfaces(rig: Skeleton3D, model: Node3D) -> void:
 	var joint_sides := PackedInt32Array()
 	joint_sides.resize(_parents.size())
 	joint_sides.fill(-1)
-	for bone in _parents.size():
+	for bone: int in _order:
 		if bone == _limbs[0].x:
 			joint_sides[bone] = 0
 		elif bone == _limbs[1].x:
@@ -388,7 +395,7 @@ func _sample(name: String, phase: float, duration: float) -> Array[Transform3D]:
 
 	var pose: Array[Transform3D] = _rest.duplicate()
 	pose[hips] = Transform3D(Basis(Vector3.UP, yaw * 0.4) * _rest[hips].basis, hip_position + hip_shift)
-	for index in _names.size():
+	for index: int in _order:
 		var parent := _parents[index]
 		if index != hips and parent >= 0:
 			pose[index] = pose[parent] * _local_rest[index]
@@ -396,7 +403,7 @@ func _sample(name: String, phase: float, duration: float) -> Array[Transform3D]:
 			pose[index].basis = Basis(Vector3.RIGHT, lean) * Basis(Vector3.UP, -yaw) * pose[index].basis
 		elif index == _bones["Neck"]:
 			# Apply the neutral correction in the torso's frame so locomotion still turns and leans.
-			var parent_turn := pose[parent].basis * _rest[parent].basis.inverse()
+			var parent_turn := pose[parent].basis * _rest[parent].basis.inverse() if parent >= 0 else Basis.IDENTITY
 			pose[index].basis = parent_turn * _neck_level * _rest[index].basis
 		elif index == _bones["Head"]:
 			pose[index].basis = Basis(Vector3.UP, look + yaw * 0.35) * Basis(Vector3.RIGHT, -lean * 0.75) * pose[index].basis

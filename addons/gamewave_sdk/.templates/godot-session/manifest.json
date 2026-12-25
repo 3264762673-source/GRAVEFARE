@@ -40,7 +40,7 @@
     "supports_transfer": false
   },
   "client": {"runtime": "godot-web", "entry": "client/index.html"},
-  "server": {"runtime": "godot-headless", "pck": "server/server.pck", "protocol": "websocket", "port": 7654},
+  "server": {"runtime": "godot-headless", "control_mode": "host_proxy_v1", "pck": "server/server.pck", "protocol": "websocket", "port": 7654},
   "match": {
     "supports_solo": true, "supports_matchmaking": false,
     "min_players": 1, "max_players": 64, "mode": "continuous_session",

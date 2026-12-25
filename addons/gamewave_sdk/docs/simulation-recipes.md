@@ -81,8 +81,42 @@ does not send a second collision flag or a special late-join RPC.
 
 ## A map with a view radius
 
-The example's `main` map shows every entity. A finite view radius belongs to a
-separate map opened by the existing SessionServer. In server-side
+On the server, add the two optional settings to your existing startup call.
+For a typed companion spawned by the server, pass the current Character's
+EntityRef as the fourth argument. No distance loop or client-side hide list is needed.
+
+```gdscript
+@export var player_scene: PackedScene
+var server: SessionServer
+
+func _ready() -> void:
+    server = SessionServer.start(self, {
+        "player_scene": player_scene, "main_view_radius": 60.0, "main_view_margin": 5.0
+    })
+
+func spawn_pet(pet_scene: PackedScene, initial: SimState, character: EntityRef) -> EntityResult:
+    return await server.spawn("main", pet_scene, initial, character).wait_for_result()
+```
+
+Without a radius, the whole map stays visible. Use a positive radius and a
+finite margin from zero (default) to strictly below that radius. In this
+example a new pair enters at 55 units and stays visible through 60. Include
+camera reach and collision distances inside the entry range. Explicit
+interest overrides still take precedence. Map queries and Character replication
+use the same decision for each direction. Changing interest inside an entry
+or exit callback takes effect at the next map boundary. Invalid options or a finite radius
+without a declared Character position fail startup with `SESSION_SERVER_CONFIG_INVALID`.
+Keep the SDK-owned main map. Do not reopen it with `open_map()`.
+
+The optional anchor must identify a live Character on this map at commit.
+Check the returned result (a stale or non-Character anchor gives `SYNC_ENTITY_STALE`).
+Followers have separate view periods, remain server-controlled and share
+their Character's audience at the next visibility boundary. They stay hidden
+after its retirement. Despawn them and spawn replacements for a new Character.
+Omit the argument for independently visible entities. Visibility changes
+do not remove session members. Client nodes can arrive on different frames.
+
+For a separate map opened by the existing SessionServer, in server-side
 `examples/simulation/world_rules.gd`, retain the existing `server` field and add:
 
 ```gdscript

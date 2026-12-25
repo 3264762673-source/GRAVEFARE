@@ -25,6 +25,15 @@ const ADAPTIVE_ACK_MAX_MS := 25
 const ADAPTIVE_ACK_BYTES := 4096
 const SNAPSHOT_FLIGHTS := 3
 const SNAPSHOT_PROBE_MS := 180
+const ENET_PROBE_MS := 50
+# A quiet return path can hide successful delivery. Keep a bounded cadence
+# near 30 Hz briefly, only when independent traffic went quiet with the ACKs.
+const ENET_QUIET_PROBE_MS := 30
+const ENET_QUIET_SKEW_MS := 100
+const ENET_QUIET_GRACE_MS := 2000
+const ENET_QUIET_CREDIT := 128 * 1024
+const ENET_DRAIN_MS := 1500
+const ENET_DRAIN_PROBE_MS := 100
 
 func snapshot_backlogged(peer: int, key: String) -> bool:
 	if not _flows.has(peer) or not _peers.has(peer): return false
@@ -75,6 +84,14 @@ class Assembly extends RefCounted:
 
 class Stream extends RefCounted:
 	var last_snapshot_start := -SNAPSHOT_PROBE_MS
+	# Start of the current ENet feedback gap. A missing older ACK alone must
+	# not throttle a healthy stream with several flights per round trip.
+	var enet_progress_ms := -1
+	# Only a complete ACK can establish return-path history. A first send
+	# starts the timeout clock but does not qualify as a received ACK.
+	var enet_ack_ms := -1
+	var enet_drain_until := -1
+	var enet_fresh_ms := 0
 	var batches_started := 0
 	var retry_bytes := 0
 	var batches_staged := 0
@@ -134,8 +151,11 @@ class FeedbackCommit extends RefCounted:
 
 class Peer extends RefCounted:
 	var streams: Dictionary[String, Stream] = {}
+	var last_unreliable_ms := -1
+	var unreliable_resumed_ms := -1
 	var short_streams: Dictionary[String, int] = {}
 	var short_rotation := 0
+	var enet_short_due := false
 	var partial_pumping := false
 	var tokens := 2700.0
 	var updated: int
@@ -196,7 +216,7 @@ func _stream(peer: int, stream: String, now: int) -> Stream:
 	if not _peers[peer].streams.has(stream): _peers[peer].streams[stream] = Stream.new()
 	return _peers[peer].streams[stream]
 
-func send(peer: int, stream: String, bytes: PackedByteArray, now: int, replacement_key := PackedByteArray()) -> int:
+func send(peer: int, stream: String, bytes: PackedByteArray, now: int, replacement_key := PackedByteArray(), enet := false) -> int:
 	if not _policies.has(stream) or bytes.is_empty() or bytes.size() > _policies[stream]._wire_message_limit(): return -ERR_INVALID_PARAMETER
 	_prune_peer(_peers.get(peer), now)
 	var owner := _stream(peer, stream, now)
@@ -208,6 +228,9 @@ func send(peer: int, stream: String, bytes: PackedByteArray, now: int, replaceme
 	for previous: Batch in owner.outgoing:
 		if previous.sequence <= owner.next - policy.batch_window or (coalescing and previous.first_submitted < 0 and previous.replacement_key == replacement_key): projected -= previous.bytes.size() + previous.replacement_key.size()
 	if projected > MAX_PEER_BYTES: return -ERR_OUT_OF_MEMORY
+	var paced := (enet or flow != null) and policy._pace_latest_snapshots and coalescing
+	if enet and paced and owner.enet_progress_ms < 0:
+		owner.enet_progress_ms = now
 	# The pruned old window must be observed before this new batch becomes pending.
 	if flow != null: flow.offered(now, bytes.size(), _has_pending_window(_peers[peer]))
 	var batch := Batch.new(); batch.sequence = owner.next; batch.created = now; batch.bytes = bytes.duplicate()
@@ -221,7 +244,7 @@ func send(peer: int, stream: String, bytes: PackedByteArray, now: int, replaceme
 	var insertion := owner.outgoing.size()
 	for index: int in range(owner.outgoing.size() - 1, -1, -1):
 		var previous := owner.outgoing[index]
-		if flow != null and policy._pace_latest_snapshots and coalescing and previous.replacement_key == replacement_key:
+		if paced and previous.replacement_key == replacement_key:
 			previous.superseded = true
 		var replacing := coalescing and previous.first_submitted < 0 and previous.replacement_key == replacement_key
 		if previous.sequence <= batch.sequence - policy.batch_window or replacing:
@@ -252,6 +275,9 @@ func discard_outgoing(peer: int, stream: String) -> void:
 	if _peers.has(peer) and _peers[peer].streams.has(stream):
 		_peers[peer].streams[stream].cancelled += _peers[peer].streams[stream].outgoing.size()
 		_peers[peer].streams[stream].outgoing.clear()
+		_peers[peer].streams[stream].enet_progress_ms = -1
+		_peers[peer].streams[stream].enet_ack_ms = -1
+		_peers[peer].streams[stream].enet_drain_until = -1
 		_peers[peer].short_streams.erase(stream)
 
 func forget(peer: int) -> void:
@@ -309,7 +335,35 @@ func _has_pending_window(peer: Peer) -> bool:
 		if not stream.outgoing.is_empty() or not stream.flights.is_empty(): return true
 	return false
 
-func pump(peer_id: int, now: int, transmit: Callable, prioritize_short: bool = false) -> void:
+func _pause_snapshot_start(peer: Peer, stream: Stream, policy: DeliveryPolicy, now: int, webrtc: bool, limit: int) -> bool:
+	if stream.flights.size() < SNAPSHOT_FLIGHTS: return false
+	var elapsed := now - stream.last_snapshot_start
+	if webrtc: return elapsed < SNAPSHOT_PROBE_MS
+	if stream.enet_progress_ms < 0 or elapsed >= ENET_DRAIN_PROBE_MS: return false
+	if now < stream.enet_drain_until:
+		# A return-only outage can deliver old and fresh ACKs in one burst.
+		# Keep the ordinary interval while the return path settles.
+		var settling := peer.unreliable_resumed_ms >= 0 and now - peer.unreliable_resumed_ms < ENET_QUIET_SKEW_MS
+		return not settling or elapsed < ENET_PROBE_MS
+	if now - stream.enet_progress_ms < _retry_delay(peer, policy): return false
+	# After a long interruption the earliest receipts can refer to expired
+	# flights. Sustained return traffic without ACK progress is an earlier
+	# hint to leave room for queued State. It never releases credit.
+	if stream.enet_ack_ms >= 0 and peer.unreliable_resumed_ms > stream.enet_progress_ms \
+			and now - peer.unreliable_resumed_ms < ENET_DRAIN_MS \
+			and peer.last_unreliable_ms - peer.unreliable_resumed_ms >= ENET_QUIET_SKEW_MS \
+			and now - peer.last_unreliable_ms < ENET_QUIET_SKEW_MS: return true
+	if elapsed >= ENET_PROBE_MS: return false
+	# A continuing reverse stream, no prior signal, or rising credit pressure
+	# keeps the conservative interval. Silence never acknowledges a flight.
+	var quiet := stream.enet_ack_ms >= 0 and peer.last_unreliable_ms >= 0 \
+			and absi(peer.last_unreliable_ms - stream.enet_ack_ms) <= ENET_QUIET_SKEW_MS \
+			and now - peer.last_unreliable_ms >= ENET_QUIET_SKEW_MS \
+			and now - stream.enet_ack_ms < ENET_QUIET_GRACE_MS \
+			and peer.inflight_bytes < mini(ENET_QUIET_CREDIT, limit / 4)
+	return not quiet or elapsed < ENET_QUIET_PROBE_MS
+
+func pump(peer_id: int, now: int, transmit: Callable, prioritize_short: bool = false, enet := false) -> void:
 	_prune_peer(_peers.get(peer_id), now)
 	var peer: Peer = _peers.get(peer_id)
 	if peer == null: return
@@ -415,7 +469,11 @@ func pump(peer_id: int, now: int, transmit: Callable, prioritize_short: bool = f
 	if peer.partial_pumping: return
 	# Enter the opaque native queue with waiting short streams first. Native
 	# acceptance does not let the SDK reorder a bulk packet afterwards.
-	var priority_pending := prioritize_short and not peer.short_streams.is_empty()
+	var priority_pending := (enet or prioritize_short) and not peer.short_streams.is_empty()
+	# A spare packet slot alone cannot pay for a due repair. Only a shaped
+	# ENet peer with competing shorts needs this additional bounded pass.
+	var shaped_priority := enet and rate > 0 and priority_pending
+	if not shaped_priority: peer.enet_short_due = false
 	var defer_partial := priority_pending
 	var partial_count := 0
 	if not defer_partial:
@@ -425,6 +483,7 @@ func pump(peer_id: int, now: int, transmit: Callable, prioritize_short: bool = f
 	if partial_count < 0 or _peers.get(peer_id) != peer: return
 	# Fair pieces across streams; active batches finish before retrying older ones.
 	var keys := peer.streams.keys()
+	var reserve := _enet_window_reserve(peer_id, peer, keys, now, limit, rate) if shaped_priority else 0
 	var rotation := peer.rotation
 	# Controls may progress while data waits, without taking its next probe turn.
 	var waiting_rotation := -1
@@ -460,6 +519,9 @@ func pump(peer_id: int, now: int, transmit: Callable, prioritize_short: bool = f
 				peer.partial_pumping = false
 				if repaired < 0 or _peers.get(peer_id) != peer: return
 				accepted_packets += repaired
+				if repaired > 0 and reserve > 0:
+					peer.enet_short_due = true
+					reserve = 0
 				if accepted_packets >= 32: return
 				if peer.rotation != before_repair:
 					rotation = peer.rotation; waiting_rotation = -1
@@ -473,27 +535,7 @@ func pump(peer_id: int, now: int, transmit: Callable, prioritize_short: bool = f
 				peer.rotation = rotation if waiting_rotation < 0 else waiting_rotation
 			if blocked.has(key): continue
 			var stream := peer.streams[key]; var policy := _policies[key]
-			var selected: Batch
-			# A full credit window must still admit repair of already charged pieces.
-			# Otherwise a continuous producer can starve every missing fragment.
-			if peer.inflight_bytes + wire_limit(peer_id) > limit:
-				for batch: Batch in stream.outgoing:
-					if batch.admitted and _repair_ready(peer, batch, policy, now): selected = batch; break
-			for batch: Batch in stream.outgoing:
-				if selected == null and not batch.admitted and batch.cursor > 0: selected = batch; break
-			if selected == null:
-				# Fresh messages always outrank retransmissions.
-				for batch: Batch in stream.outgoing:
-					if flow != null and policy._pace_latest_snapshots and not batch.replacement_key.is_empty() \
-							and stream.flights.size() >= SNAPSHOT_FLIGHTS and now - stream.last_snapshot_start < SNAPSHOT_PROBE_MS:
-						continue
-					if not batch.admitted and (selected == null or batch.replacement_key.is_empty()):
-						# Typed replacements retain fair slots; opaque callers keep
-						# their existing newest-first pending-message selection.
-						selected = batch
-			if selected == null:
-				for batch: Batch in stream.outgoing:
-					if batch.admitted and not batch.superseded and _repair_ready(peer, batch, policy, now): selected = batch; break
+			var selected := _next_batch(peer, stream, policy, now, limit, wire_limit(peer_id), flow != null)
 			if selected == null: continue
 			# Keep the existing stream order. A pending short cannot move
 			# another, larger batch from the same stream into this pass.
@@ -506,13 +548,15 @@ func pump(peer_id: int, now: int, transmit: Callable, prioritize_short: bool = f
 				selected.repair_selective = now - selected.last_attempt < _retry_delay(peer, policy)
 				selected.repair_end = _highest_confirmed(selected) if selected.repair_selective else count
 			var end := selected.repair_end if selected.admitted else count
-			while selected.cursor < end and selected.confirmed_parts.has(selected.cursor): selected.cursor += 1
+			selected.cursor = _next_unconfirmed(selected, end)
 			if selected.cursor >= end:
 				selected.cursor = 0; selected.last_attempt = now; selected.repair_due = -1; selected.repair_end = -1
 				continue
 			var piece := selected.bytes.slice(selected.cursor * chunk, (selected.cursor + 1) * chunk)
 			var packet := var_to_bytes([0, key, selected.sequence, int(policy.mode), selected.cursor, count, selected.bytes.size(), piece])
 			if packet.size() > wire_limit(peer_id) or (rate > 0 and peer.tokens < packet.size()): continue
+			# The ordinary pass can revisit a short skipped in the priority pass.
+			if reserve > 0 and policy.mode == DeliveryPolicy.Mode.UNRELIABLE and peer.tokens < packet.size() + reserve: continue
 			var flight: Flight = stream.flights.get(selected.sequence)
 			var needs_credit := policy.mode == DeliveryPolicy.Mode.WINDOW_ACK and (flight == null or not flight.parts.has(selected.cursor))
 			if needs_credit and peer.inflight_bytes + packet.size() > limit: continue
@@ -550,7 +594,15 @@ func pump(peer_id: int, now: int, transmit: Callable, prioritize_short: bool = f
 			if selected.admitted:
 				stream.retry_sent += 1; stream.retry_bytes += packet.size()
 			if policy.mode == DeliveryPolicy.Mode.WINDOW_ACK:
+				if reserve > 0:
+					peer.enet_short_due = true
+					reserve = 0
 				if flight == null:
+					# Native busy time before the first acceptance is not an ACK gap.
+					if stream.enet_progress_ms >= 0 and stream.flights.is_empty():
+						stream.enet_progress_ms = now
+						stream.enet_drain_until = -1
+						if now - stream.enet_ack_ms > ENET_QUIET_SKEW_MS: stream.enet_ack_ms = -1
 					flight = Flight.new(); flight.created = now; flight.count = count; stream.flights[selected.sequence] = flight
 				if needs_credit:
 					flight.parts[selected.cursor] = packet.size(); peer.inflight_bytes += packet.size()
@@ -560,7 +612,7 @@ func pump(peer_id: int, now: int, transmit: Callable, prioritize_short: bool = f
 			if priority: priority_accepted += 1
 			if selected.first_submitted < 0:
 				selected.first_submitted = now; stream.batches_started += 1
-				if flow != null and policy._pace_latest_snapshots and not selected.replacement_key.is_empty():
+				if (flow != null or stream.enet_progress_ms >= 0) and policy._pace_latest_snapshots and not selected.replacement_key.is_empty():
 					stream.last_snapshot_start = now
 			if not selected.admitted and not selected.initial_sent.has(selected.cursor): selected.initial_sent[selected.cursor] = now
 			if selected.admitted:
@@ -576,6 +628,7 @@ func pump(peer_id: int, now: int, transmit: Callable, prioritize_short: bool = f
 				if policy.mode == DeliveryPolicy.Mode.UNRELIABLE:
 					stream.outgoing.erase(selected)
 					if selected.short_frame_bytes > 0:
+						peer.enet_short_due = false
 						var short_bytes := _stream_short_bytes(stream)
 						if short_bytes > 0:
 							peer.short_streams[key] = short_bytes
@@ -616,6 +669,100 @@ func _stream_short_bytes(stream: Stream) -> int:
 		largest = maxi(largest, batch.short_frame_bytes)
 	return largest
 
+# The byte shaper and the actual sender must agree on which piece is next.
+func _next_batch(peer: Peer, stream: Stream, policy: DeliveryPolicy, now: int, limit: int, wire: int, webrtc: bool) -> Batch:
+	# Repair of already charged pieces can progress even at full credit.
+	if peer.inflight_bytes + wire > limit:
+		for batch: Batch in stream.outgoing:
+			if batch.admitted and _repair_ready(peer, batch, policy, now): return batch
+	for batch: Batch in stream.outgoing:
+		if not batch.admitted and batch.cursor > 0: return batch
+	var paused := policy._pace_latest_snapshots and _pause_snapshot_start(peer, stream, policy, now, webrtc, limit)
+	var selected: Batch
+	for batch: Batch in stream.outgoing:
+		if paused and not batch.replacement_key.is_empty(): continue
+		# Typed replacements retain fair slots. Opaque messages use newest first.
+		if not batch.admitted and (selected == null or batch.replacement_key.is_empty()): selected = batch
+	if selected != null: return selected
+	for batch: Batch in stream.outgoing:
+		if batch.admitted and not batch.superseded and _repair_ready(peer, batch, policy, now): return batch
+	return null
+
+func _next_unconfirmed(batch: Batch, end: int) -> int:
+	var part := batch.cursor
+	while part < end and batch.confirmed_parts.has(part): part += 1
+	return part
+
+# Protect one actual window charge across both short-message passes. Look
+# ahead without advancing cursors, charging tokens or starting a retry.
+func _enet_window_reserve(peer_id: int, peer: Peer, keys: Array, now: int, limit: int, rate: int) -> int:
+	var wire := wire_limit(peer_id)
+	var ordinary := 0
+	for offset: int in keys.size():
+		var key: String = keys[(peer.rotation + offset) % keys.size()]
+		var policy := _policies[key]
+		if policy.mode != DeliveryPolicy.Mode.WINDOW_ACK: continue
+		var stream := peer.streams[key]
+		# Partial repairs run before ordinary rotation and already own credit.
+		if not peer.enet_short_due:
+			for pending: Batch in stream.outgoing:
+				if pending.admitted or pending.first_submitted < 0: continue
+				var partial: Flight = stream.flights.get(pending.sequence)
+				if partial == null: continue
+				_prepare_partial_repairs(peer, pending, partial, policy, now, limit, wire)
+				for part: int in pending.partial_repairs:
+					if not partial.parts.has(part): continue
+					var charge := partial.parts[part]
+					if _can_fund(peer, pending, policy, now, rate, charge): return charge
+					break
+		if ordinary > 0: continue
+		var batch := _next_batch(peer, stream, policy, now, limit, wire, false)
+		if batch == null or batch.first_submitted < 0: continue
+		# Give the short a turn after a protected send, except for the single
+		# initial continuation just unlocked by a successful partial repair.
+		if peer.enet_short_due:
+			if batch.admitted or not batch.retried: continue
+			if batch.initial_sent.get(batch.cursor - 1, now) > batch.partial_last_attempt: continue
+		if batch.admitted:
+			var flight: Flight = stream.flights.get(batch.sequence)
+			if flight == null: continue
+			var end := batch.repair_end
+			if end < 0:
+				end = _highest_confirmed(batch) if now - batch.last_attempt < _retry_delay(peer, policy) else flight.count
+			var part := _next_unconfirmed(batch, end)
+			if part < end: ordinary = flight.parts.get(part, 0)
+		else:
+			var chunk := piece_bytes(peer_id, key)
+			var remaining := mini(chunk, batch.bytes.size() - batch.cursor * chunk)
+			var cost := wire - wire % 4 - chunk + ceili(remaining / 4.0) * 4
+			if peer.inflight_bytes + cost <= limit: ordinary = cost
+		if ordinary > 0 and not _can_fund(peer, batch, policy, now, rate, ordinary): ordinary = 0
+	return ordinary
+
+# At expiry the batch is pruned before sending. Do not hold up short traffic
+# for a piece that even uninterrupted refill cannot pay for by the last ms.
+func _can_fund(peer: Peer, batch: Batch, policy: DeliveryPolicy, now: int, rate: int, charge: int) -> bool:
+	var remaining_ms := batch.created + policy.time_window_ms - now - 1
+	return peer.tokens + remaining_ms * rate / 1000.0 >= charge
+
+func _prepare_partial_repairs(peer: Peer, batch: Batch, flight: Flight, policy: DeliveryPolicy, now: int, limit: int, wire: int) -> void:
+	if not batch.partial_repairs.is_empty() or peer.inflight_bytes + wire <= limit: return
+	var delay := _retry_delay(peer, policy)
+	var evidence := batch.confirmed_parts.size() > batch.partial_evidence
+	var timeout := now - maxi(batch.first_submitted, batch.partial_last_attempt) >= delay
+	if not evidence and not timeout: return
+	var highest := -1
+	for part: int in batch.confirmed_parts: highest = maxi(highest, part)
+	for part: int in flight.parts:
+		if evidence and part >= highest: continue
+		# Timeout age belongs to this piece, not the older batch start.
+		if not evidence and now - batch.initial_sent[part] < delay: continue
+		if now - batch.partial_sent.get(part, -100000) < delay: continue
+		batch.partial_repairs.append(part)
+	batch.partial_repairs.sort(); batch.partial_repairs.reverse()
+	batch.partial_timeout = not evidence
+	batch.partial_evidence = batch.confirmed_parts.size()
+
 # Initial progress and repair have separate cursors. No new credit is charged;
 # partial repair never emits submitted or makes a full ACK admissible early.
 func _repair_partial_flight(peer_id: int, peer: Peer, now: int, limit: int, rate: int, transmit: Callable, packet_limit: int = 32) -> int:
@@ -631,23 +778,8 @@ func _repair_partial_flight(peer_id: int, peer: Peer, now: int, limit: int, rate
 			if batch.admitted or batch.first_submitted < 0: continue
 			var flight: Flight = stream.flights.get(batch.sequence)
 			if flight == null: continue
-			var delay := _retry_delay(peer, policy)
-			if batch.partial_repairs.is_empty():
-				if peer.inflight_bytes + wire_limit(peer_id) <= limit: continue
-				var evidence := batch.confirmed_parts.size() > batch.partial_evidence
-				var timeout := now - maxi(batch.first_submitted, batch.partial_last_attempt) >= delay
-				if not evidence and not timeout: continue
-				var highest := -1
-				for part: int in batch.confirmed_parts: highest = maxi(highest, part)
-				for part: int in flight.parts:
-					if evidence and part >= highest: continue
-					# Timeout age belongs to this piece, not the older batch start.
-					if not evidence and now - batch.initial_sent[part] < delay: continue
-					if now - batch.partial_sent.get(part, -100000) < delay: continue
-					batch.partial_repairs.append(part)
-				batch.partial_repairs.sort(); batch.partial_repairs.reverse()
-				batch.partial_timeout = not evidence
-				batch.partial_evidence = batch.confirmed_parts.size()
+			_prepare_partial_repairs(peer, batch, flight, policy, now, limit, wire_limit(peer_id))
+			if batch.partial_repairs.is_empty(): continue
 			var chunk := piece_bytes(peer_id, key)
 			var count := ceili(float(batch.bytes.size()) / chunk)
 			while not batch.partial_repairs.is_empty() and accepted < packet_limit:
@@ -735,6 +867,11 @@ func accept(peer_id: int, bytes: PackedByteArray, now: int) -> void:
 	for piece: PackedByteArray in assembly.pieces: result.append_array(piece)
 	stream.incoming.erase(sequence); stream.closed[sequence] = true
 	if policy.mode == DeliveryPolicy.Mode.WINDOW_ACK: stream.receipts[sequence] = now
+	if policy.mode == DeliveryPolicy.Mode.UNRELIABLE and sequence == stream.highest:
+		var peer := _peers[peer_id]
+		if peer.last_unreliable_ms >= 0 and now - peer.last_unreliable_ms >= 2 * ENET_QUIET_SKEW_MS:
+			peer.unreliable_resumed_ms = now
+		peer.last_unreliable_ms = now
 	stream.messages_received += 1
 	stream.last_message_bytes = result.size()
 	stream.last_received_ms = now
@@ -762,6 +899,21 @@ func _partial_feedback_ready(stream: Stream, assembly: Assembly, policy: Deliver
 		if now - since < _reorder_grace(stream, policy): return false
 	return true
 
+# Old complete ACKs release credit normally. After a gap, one very late
+# sample can indicate a draining queue. Freeze the pre-gap retry estimate
+# so the late samples themselves cannot qualify the path as fresh.
+func _enet_snapshot_ack(peer: Peer, stream: Stream, batch: Batch, policy: DeliveryPolicy, now: int) -> void:
+	if not batch.retried and batch.first_submitted >= 0:
+		var age := now - batch.first_submitted
+		if now < stream.enet_drain_until:
+			if age <= stream.enet_fresh_ms: stream.enet_drain_until = -1
+		elif stream.enet_ack_ms >= 0:
+			var retry := _retry_delay(peer, policy)
+			if now - stream.enet_ack_ms >= retry and age >= 2 * retry:
+				stream.enet_fresh_ms = retry
+				stream.enet_drain_until = now + ENET_DRAIN_MS
+	stream.enet_ack_ms = now
+
 func _accept_ack(peer_id: int, value: Array, now: int) -> void:
 	if value.size() != 2 or not value[1] is Array or value[1].size() > 32: return
 	# Validate the entire packet before mutating any stream.
@@ -777,6 +929,7 @@ func _accept_ack(peer_id: int, value: Array, now: int) -> void:
 		var flight: Flight = stream.flights.get(ack[1])
 		if flight != null:
 			if ack.size() == 2 and flight.admitted:
+				if stream.enet_progress_ms >= 0: stream.enet_progress_ms = now
 				for part: int in flight.parts:
 					peer.inflight_bytes -= flight.parts[part]
 				stream.flights.erase(ack[1])
@@ -791,6 +944,10 @@ func _accept_ack(peer_id: int, value: Array, now: int) -> void:
 			if batch.admitted and ack.size() == 2: stream.ack_entries_received += 1
 			if ack.size() == 2:
 				if batch.admitted:
+					# A late flight ACK after discard may settle credit, but only
+					# a current covered batch establishes the quiet-path signal.
+					if stream.enet_progress_ms >= 0 and not batch.replacement_key.is_empty():
+						_enet_snapshot_ack(peer, stream, batch, _policies[ack[0]], now)
 					if not batch.retried and batch.first_submitted >= 0:
 						var sample := float(maxi(1, now - batch.first_submitted))
 						stream.ack_rtt_samples += 1
@@ -980,4 +1137,16 @@ func has_pending_coverage(peer: int, key: String, coverage: PackedByteArray, now
 	if coverage.is_empty() or not _peers.has(peer) or not _peers[peer].streams.has(key): return false
 	for batch: Batch in _peers[peer].streams[key].outgoing:
 		if now - batch.created < _policies[key].time_window_ms and batch.replacement_key == coverage: return true
+	return false
+
+# Check whether staging another batch on `key` would evict any unexpired
+# in-flight batch by sequence distance (`previous.sequence <= next - batch_window`).
+func recovery_window_full(peer: int, key: String, now: int) -> bool:
+	if not _peers.has(peer) or not _peers[peer].streams.has(key) or not _policies.has(key): return false
+	var stream: Stream = _peers[peer].streams[key]
+	var policy: DeliveryPolicy = _policies[key]
+	var evict_through := stream.next - policy.batch_window
+	for batch: Batch in stream.outgoing:
+		if now - batch.created < policy.time_window_ms and batch.sequence <= evict_through:
+			return true
 	return false

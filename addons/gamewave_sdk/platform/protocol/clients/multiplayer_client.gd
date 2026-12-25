@@ -29,6 +29,10 @@ func exchange_identity(token: String, client_instance_id: String, options: Dicti
 	var request_options := {"auth_token": token, "use_realtime_auth": false}
 	if not OS.has_feature("web"):
 		request_options["timeout_seconds"] = maxf(_http.request_timeout_seconds, 12.0)
+	if int(options.get("deadline_msec", 0)) > 0:
+		request_options["deadline_msec"] = int(options.get("deadline_msec"))
+	if options.get("cancelled") is Callable:
+		request_options["cancelled"] = options.get("cancelled")
 	return await _http.request(HTTPClient.METHOD_POST, "/v1/realtime/sessions", payload, request_options)
 
 func renew_identity(token: String, session_id: String, client_instance_id: String, previous: String, options: Dictionary = {}) -> SdkDataResult:
@@ -57,6 +61,7 @@ func create_grant(session_id: String, client_instance_id: String, key: String, o
 		if options.has(field): payload[field] = options[field]
 	if session_id.begins_with("world:") and options.has("expected_runtime_epoch"):
 		payload["expected_runtime_epoch"] = options.expected_runtime_epoch
+		if options.has("_world_udp_resume"): payload["world_udp_resume"] = options._world_udp_resume
 	if bool(options.get("require_signaling_capability", false)):
 		payload["include_signaling_capability"] = true
 	var request_options := {"idempotency_key": key}
@@ -138,3 +143,6 @@ func match_result(session_id: String) -> SdkMatchResult:
 	var response: SdkDataResult = await game_session(session_id)
 	if not response.ok: return SdkMatchResult.new(null, response.status_code, response.error)
 	return preload("res://addons/gamewave_sdk/platform/protocol/codec/match_codec.gd").terminal(response.data, session_id)
+
+func account_info() -> SdkDataResult:
+	return await _http.request(HTTPClient.METHOD_GET, "/v1/me/account-info", null, {"max_redirects": 0})

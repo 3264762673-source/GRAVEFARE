@@ -7,6 +7,8 @@ var map_routing := false
 ## Authenticated predecessor identities of this account save. Resolver-only;
 ## never serialized into a caller-supplied selection or admission command.
 var upgrade_source_worlds: Array[String] = []
+# Internal marker set by read-only prefetch so formal entry runs save upgrade.
+var _player_upgrade_required := false
 ## Destination map for a map-routed transfer; when non-empty it is sent as [code]target_map_id[/code] in the transfer request.
 var target_map_id := ""
 ## Map the player is leaving, sent together with [member target_map_id].
@@ -50,6 +52,7 @@ func copy() -> WorldEntryTarget:
 	result.wake_if_dormant = wake_if_dormant
 	result.map_routing = map_routing
 	result.upgrade_source_worlds = upgrade_source_worlds.duplicate()
+	result._player_upgrade_required = _player_upgrade_required
 	result.target_map_id = target_map_id
 	result.source_map_id = source_map_id
 	result.data = data.duplicate(true)

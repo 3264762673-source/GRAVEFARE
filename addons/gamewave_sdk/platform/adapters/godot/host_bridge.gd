@@ -5,8 +5,11 @@ extends Node
 const Launch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
 const _WebHost := preload("res://addons/gamewave_sdk/platform/adapters/godot/web_host.gd")
 const _PlayerInput := preload("res://addons/gamewave_sdk/platform/adapters/godot/player_input_runtime.gd")
+const _Log := preload("res://addons/gamewave_sdk/monitoring/sdk_log.gd")
 const _LOCAL_PROVIDER := "res://.godot/gamewave/host_bridge/provider.gd"
 const _NETWORK := "telemetry.network"
+const _CONNECTION := "game.report_connection"
+const _RELAUNCH := "game.report_relaunch_required"
 const _EXTENSIONS := "extensions.host_api"
 const _HOST_EVENTS := "extensions.host_events"
 const _EVENT_POLL := "bridge.events.poll"
@@ -21,6 +24,9 @@ const _MAX_EXTENSION_RESPONSE_BYTES := 65536
 const _MAX_EXTENSION_EVENTS := 16
 const _MAX_EVENT_TOPICS := 16
 const _MAX_SUBSCRIPTIONS := 64
+const _SUBSCRIPTION_RETRY_MS := 100
+const _SUBSCRIPTION_MAX_RETRY_MS := 3000
+const _SUBSCRIPTION_RETRY_LIMIT := 6
 const _MAX_NOTIFICATIONS := 4
 const _MAX_NOTIFICATION_BYTES := 512
 const _STATUSES := ["eligible", "cancelled", "pending", "unavailable", "failed"]
@@ -55,6 +61,15 @@ class Subscription extends RefCounted:
 	var event_version: int
 	var handler: Callable
 
+## Internal native registration. The game ID survives replacing this native ID.
+class CapabilitySubscription extends RefCounted:
+	var subscription_id := ""
+	var sequence := 0
+	var retry_at_ms := -1
+	var retry_delay_ms := _SUBSCRIPTION_RETRY_MS
+	var retry_attempts := 0
+	var recovery_exhausted := false
+
 ## Game-side V1 major and compatible host minor, as a detached dictionary.
 var version: Dictionary:
 	get:
@@ -67,20 +82,24 @@ var capabilities: Dictionary:
 
 var _managed := false
 var _launch_generation: Variant
-var _channel: Object
-var _managed_tasks: Array[Object] = []
-var _managed_subscriptions: Dictionary = {}
+var _channel: Variant
+var _managed_tasks: Array = []
+var _managed_subscriptions: Dictionary[int, CapabilitySubscription] = {}
 var _managed_subscribing := false
+var _managed_snapshot_delivery := false
+var _managed_draining := false
 var _managed_startup_events: Array[Dictionary] = []
 var _managed_overflow := false
 var _minor := 0
 var _capabilities: Dictionary = {}
-var _native_host: Object
-var _purchase_tasks: Dictionary[String, Object] = {}
+var _web_host_events := false
+var _native_host: Variant
+var _purchase_tasks: Dictionary = {}
 var _web_call: Callable
 var _pending: Dictionary[String, Request] = {}
 var _event_catalog: Dictionary = {}
 var _event_catalog_query := 0
+var _event_catalog_applied_query := 0
 var _event_catalog_known := false
 var _event_catalog_refresh := false
 var _last_catalog_poll_ms := -3000
@@ -88,7 +107,12 @@ var _subscriptions: Dictionary[int, Subscription] = {}
 var _next_subscription_id := 1
 var _event_poll_in_flight := false
 var _last_event_poll_ms := -_EVENT_POLL_MS
-var _last_poll_ms := -1
+var _last_poll_ms := -_POLL_MS
+var _connection_sequence := 0
+var _relaunch_sequence := 0
+var _connection_pending: Array[String] = []
+var _connection_sending := false
+var _connection_version := -1
 var _connection_epoch := -1
 var _last_sample_ms := -1
 var _closed := false
@@ -125,10 +149,18 @@ func _ready() -> void:
 	if _managed:
 		if not _managed_operation_catalog().is_empty(): _capabilities[_EXTENSIONS] = 1
 		if not _managed_event_catalog().is_empty(): _capabilities[_HOST_EVENTS] = 1
+		if _web_call.is_valid() and (_launch_generation == null or Launch.matches(_native_host, _launch_generation)):
+			var web_raw: Variant = _web_call.call("bridge.capabilities", {})
+			if web_raw is Dictionary and _is_integer(web_raw.get("major"), 1, 1) \
+					and _is_integer(web_raw.get("minor"), 0, _MAX_SAFE_INTEGER) \
+					and web_raw.get("capabilities") is Dictionary \
+					and _is_integer(web_raw.capabilities.get(_HOST_EVENTS), 1, 1):
+				_web_host_events = true
+				_capabilities[_HOST_EVENTS] = 1
 		var network: Variant = Launch.context().get("event_topics", {}).get("network.observation")
 		if network is Dictionary and network.get("version") == 1 and network.get("direction") == "sdk_to_host":
 			_capabilities[_NETWORK] = 1
-		_channel = _native_host.call("create_event_channel") if is_instance_valid(_native_host) else null
+		_channel = _native_host.call("create_event_channel") if is_instance_valid(_native_host) and _native_host.has_method("create_event_channel") else null
 		if is_instance_valid(_channel): _channel.connect("event_received", _receive_capability_event)
 		return
 
@@ -146,7 +178,7 @@ func _ready() -> void:
 
 	_minor = int(raw.minor)
 	var advertised: Dictionary = raw.capabilities
-	var native_results := is_instance_valid(_native_host) and _native_host.has_signal(&"host_bridge_result")
+	var native_results: bool = is_instance_valid(_native_host) and _native_host.has_signal(&"host_bridge_result")
 	if _web_call.is_valid() or (native_results and _native_host.has_method(&"host_bridge_call")):
 		for capability: String in [_EXTENSIONS, _HOST_EVENTS, "commerce.product_item"]:
 			if _is_integer(advertised.get(capability), 1, 1):
@@ -195,7 +227,7 @@ func _call_purchase(request: Dictionary, full_item: bool, managed_web: bool = fa
 	return await call_host("commerce.purchase", request)
 
 func _cancel_purchase(request_id: String) -> void:
-	var task: Object = _purchase_tasks.get(request_id)
+	var task: Variant = _purchase_tasks.get(request_id)
 	if is_instance_valid(task):
 		task.call("cancel")
 	elif not _closed:
@@ -264,24 +296,40 @@ func list_host_operations() -> Dictionary:
 ## Queries the current host for independently published event versions.
 ## An unavailable catalog returns an empty dictionary.
 func list_host_events() -> Dictionary:
-	if _managed: return _managed_event_catalog()
+	if _managed:
+		if not (_web_call.is_valid() and _web_host_events):
+			return _managed_event_catalog()
+		if _closed or not Launch.matches(_native_host, _launch_generation):
+			return {}
+		_event_catalog_query += 1
+		var managed_query := _event_catalog_query
+		var web_catalog := await _list_extension_catalog(_HOST_EVENTS, "events", managed_query)
+		if _closed or not Launch.matches(_native_host, _launch_generation):
+			return {}
+		var merged := web_catalog.duplicate()
+		merged.merge(_managed_event_catalog(), true)
+		return merged
 	_event_catalog_query += 1
 	var query := _event_catalog_query
-	var catalog := await _list_extension_catalog(_HOST_EVENTS, "events", query)
-	if not _closed and query == _event_catalog_query:
-		_event_catalog = catalog.duplicate()
-	return catalog
+	return await _list_extension_catalog(_HOST_EVENTS, "events", query)
 
 ## Reserve a callback and discover supported events internally when needed.
 ## A positive ID may await discovery; unsupported events never receive callbacks.
 ## Returns zero on immediate refusal. Unsubscribe also cancels queued registration.
 func subscribe(event_name: String, handler: Callable, event_version: int = 1) -> int:
-	if _managed: return _subscribe_capability(event_name, handler, event_version)
+	if _managed:
+		if _managed_event_catalog().get(event_name) == event_version or not (_web_call.is_valid() and _web_host_events):
+			return _subscribe_capability(event_name, handler, event_version)
+		if not Launch.matches(_native_host, _launch_generation):
+			return 0
 	if _closed or not _capabilities.has(_HOST_EVENTS) or not _valid_name(event_name) or not _is_integer(event_version, 1, _MAX_OPERATION_VERSION) or not handler.is_valid() or (_event_catalog_known and _event_catalog.get(event_name) != event_version):
 		return 0
 	_notification_topics()
 	var topics: Dictionary = {}
-	for registered: Subscription in _subscriptions.values(): topics[registered.event_name] = registered.event_version
+	for id: int in _subscriptions:
+		if _managed_subscriptions.has(id): continue
+		var registered: Subscription = _subscriptions[id]
+		topics[registered.event_name] = registered.event_version
 	if _subscriptions.size() >= _MAX_SUBSCRIPTIONS:
 		return 0
 	if topics.has(event_name):
@@ -301,31 +349,54 @@ func subscribe(event_name: String, handler: Callable, event_version: int = 1) ->
 
 ## Stops a subscription immediately. Returns true when the ID was active.
 func unsubscribe(subscription_id: int) -> bool:
+	# Revoke before entering native code: unsubscribe may synchronously reenter.
+	var removed := _subscriptions.erase(subscription_id)
 	if _managed and _managed_subscriptions.has(subscription_id):
-		if is_instance_valid(_channel): _channel.call("unsubscribe", _managed_subscriptions[subscription_id].subscription_id)
+		var native_id := _managed_subscriptions[subscription_id].subscription_id
 		_managed_subscriptions.erase(subscription_id)
-	return _subscriptions.erase(subscription_id)
+		if not native_id.is_empty() and is_instance_valid(_channel): _channel.call("unsubscribe", native_id)
+	return removed
 
 func _list_extension_catalog(capability: String, field: String, query: int = 0) -> Dictionary:
 	if _closed or not _capabilities.has(capability):
 		return {}
-	var result: Dictionary = await _request("bridge.describe", {})
-	if result.status != "ok" or not result.data.get(field) is Dictionary:
+	if _managed and not Launch.matches(_native_host, _launch_generation):
 		return {}
-	if field == "events" and not _closed and query == _event_catalog_query: _event_catalog_known = true
-	var advertised: Dictionary = result.data[field]
+	var result: Dictionary = await _request("bridge.describe", {})
+	if _managed and not Launch.matches(_native_host, _launch_generation):
+		return {}
+	if result.status == "unavailable" and result.get("reason") == "UNSUPPORTED":
+		if field == "events" and not _closed and query > _event_catalog_applied_query:
+			_event_catalog_applied_query = query
+			_event_catalog = {}
+			_event_catalog_known = true
+		return {}
+	if result.status != "ok":
+		return {}
 	var catalog: Dictionary = {}
-	for name: Variant in advertised:
-		var version_number: Variant = advertised[name]
-		if name is String and _valid_name(name) and _is_integer(version_number, 1, _MAX_OPERATION_VERSION):
-			catalog[name] = int(version_number)
+	var raw_field: Variant = result.data.get(field)
+	if raw_field is Dictionary:
+		for name: Variant in raw_field:
+			var version_number: Variant = raw_field[name]
+			if name is String and _valid_name(name) and _is_integer(version_number, 1, _MAX_OPERATION_VERSION):
+				catalog[name] = int(version_number)
+	if field == "events" and not _closed and query > _event_catalog_applied_query:
+		_event_catalog_applied_query = query
+		_event_catalog = catalog.duplicate()
+		_event_catalog_known = true
 	return catalog
 
 ## Calls a versioned host extension with a JSON object. The result contains
 ## status and either data or a machine-readable reason. Use the live catalog
 ## to select a version supported by both the game and the host.
 func call_host(operation: String, arguments: Dictionary = {}, version_number: int = 1) -> Dictionary:
-	if _managed: return await _call_capability(operation, arguments, version_number)
+	if _managed:
+		# Only older Web bundles need the extension bridge. Never replay a dispatched dialog.
+		if operation != "commerce.open_plus_membership" or not _web_call.is_valid() or _managed_operation_catalog().has(operation):
+			return await _call_capability(operation, arguments, version_number)
+		if not Launch.matches(_native_host, _launch_generation): return _failure("unavailable", "HOST_CLOSED")
+		if version_number != 1: return _failure("unavailable", "UNSUPPORTED")
+		if not arguments.is_empty(): return _failure("failed", "INVALID_REQUEST")
 	if _closed:
 		return _failure("unavailable", "HOST_CLOSED")
 	if not _capabilities.has(_EXTENSIONS):
@@ -369,6 +440,76 @@ func _request(operation: String, payload: Dictionary) -> Variant:
 	set_process(true)
 	return await slot.completed
 
+# Re-entry may fail before READY. Use a separate optional notification so
+# existing connection consumers keep their exact v1 schema and ordering.
+func _report_relaunch_required(current: Callable) -> void:
+	if _closed or not current.is_valid() or not current.call(): return
+	if _managed:
+		if not Launch.matches(_native_host, _launch_generation): return
+		var topics: Variant = Launch.context().get("event_topics")
+		if topics is Dictionary and topics.has(_RELAUNCH):
+			var topic: Variant = topics[_RELAUNCH]
+			if topic is Dictionary and topic.get("direction") == "sdk_to_host" and _is_integer(topic.get("version"), 1, 1) \
+					and is_instance_valid(_channel) and _channel.has_method("notify"):
+				_relaunch_sequence += 1
+				_channel.call("notify", _RELAUNCH, {"sequence": _relaunch_sequence})
+			return
+		if not _web_call.is_valid(): return
+	elif not _capabilities.has(_EXTENSIONS): return
+	var reply: Dictionary = await _request("bridge.describe", {})
+	if _closed or not current.is_valid() or not current.call() or reply.get("status") != "ok": return
+	if _managed and not Launch.matches(_native_host, _launch_generation): return
+	var operations: Variant = reply.data.get("operations")
+	if not operations is Dictionary or not _is_integer(operations.get(_RELAUNCH), 1, 1): return
+	_relaunch_sequence += 1
+	await _request("bridge.invoke", {"operation": _RELAUNCH, "version": 1, "arguments": {"sequence": _relaunch_sequence}})
+
+# Versioned Host observation, not a gameplay command. No ticket, account,
+# endpoint or untrusted error text crosses this boundary.
+func _report_connection(state: String) -> void:
+	if _closed or state not in ["connected", "reconnecting", "disconnected", "left"]: return
+	if _managed:
+		if not Launch.matches(_native_host, _launch_generation): return
+		var topics: Variant = Launch.context().get("event_topics")
+		if topics is Dictionary and topics.has(_CONNECTION):
+			var topic: Variant = topics[_CONNECTION]
+			if topic is Dictionary and topic.get("direction") == "sdk_to_host" and _is_integer(topic.get("version"), 1, 1) \
+					and is_instance_valid(_channel) and _channel.has_method("notify"):
+				_connection_sequence += 1
+				_channel.call("notify", _CONNECTION, {"sequence": _connection_sequence, "state": state})
+			return
+		# Web's fixed import already supports private extension operations.
+		# Never fall back to deprecated Native methods on a capability launch.
+		if not _web_call.is_valid(): return
+	elif not _capabilities.has(_EXTENSIONS): return
+	if _connection_version == 0: return
+	if _connection_pending.size() == 4: _connection_pending.pop_front()
+	_connection_pending.append(state)
+	if _connection_sending: return
+	_connection_sending = true
+	await _send_connection()
+	_connection_sending = false
+
+# One request in flight and at most four recent transitions, including a
+# quick disconnect and rejoin while the initial discovery reply is pending.
+func _send_connection() -> void:
+	if _connection_version < 0:
+		var reply: Dictionary = await _request("bridge.describe", {})
+		if reply.get("status") != "ok":
+			_connection_pending.clear()
+			return
+		var operations: Variant = reply.data.get("operations")
+		if not operations is Dictionary or not _is_integer(operations.get(_CONNECTION), 1, 1):
+			_connection_version = 0
+			_connection_pending.clear()
+			return
+		_connection_version = 1
+	while _connection_version == 1 and not _closed and not _connection_pending.is_empty():
+		if _managed and not Launch.matches(_native_host, _launch_generation): return
+		_connection_sequence += 1
+		var snapshot := {"sequence": _connection_sequence, "state": _connection_pending.pop_front()}
+		await _request("bridge.invoke", {"operation": _CONNECTION, "version": 1, "arguments": snapshot})
+
 ## Offers the latest RTT for the active connection at most once per second.
 ## The sample uses connection_epoch, source, rtt_ms and sample_age_ms. Invalid,
 ## stale and unsupported samples are dropped without waiting for the host.
@@ -403,11 +544,24 @@ func _next_network_epoch() -> int:
 	return _connection_epoch + 1
 
 func _process(_delta: float) -> void:
-	if _managed and not _web_call.is_valid(): return
+	var now := Time.get_ticks_msec()
+	var has_retry := _managed and _has_capability_retry()
+	if _managed and not has_retry and (not _web_call.is_valid() or (_pending.is_empty() and _subscriptions.size() <= _managed_subscriptions.size())):
+		set_process(false)
+		return
+	if not has_retry and now - _last_poll_ms < _POLL_MS:
+		return
 	if _managed and _launch_generation != null and not Launch.matches(_native_host, _launch_generation):
 		_close()
 		return
-	var now := Time.get_ticks_msec()
+	if _managed:
+		var lifetime := weakref(self)
+		_retry_capability_subscriptions(now)
+		if lifetime.get_ref() == null: return
+		var has_web_subs_after_retry := _subscriptions.size() > _managed_subscriptions.size()
+		if not _web_call.is_valid() or (_pending.is_empty() and not has_web_subs_after_retry):
+			set_process(_has_capability_retry())
+			return
 	if now - _last_poll_ms < _POLL_MS:
 		return
 	_last_poll_ms = now
@@ -429,11 +583,13 @@ func _process(_delta: float) -> void:
 					_finish_reply(request_id, response.get("result"))
 				_:
 					_finish_reply(request_id, response)
-	if not _closed and not _managed:
-		if not _subscriptions.is_empty() and not _event_catalog_known and not _event_catalog_refresh and now - _last_catalog_poll_ms >= 3000:
+	var has_web_subs := _subscriptions.size() > _managed_subscriptions.size()
+	if not _closed and (not _managed or (_web_call.is_valid() and _web_host_events)):
+		if has_web_subs and not _event_catalog_known and not _event_catalog_refresh and now - _last_catalog_poll_ms >= 3000:
 			_refresh_event_catalog()
-		_poll_notifications(now)
-	if _pending.is_empty() and _subscriptions.is_empty():
+		if has_web_subs:
+			_poll_notifications(now)
+	if _pending.is_empty() and (not _has_capability_retry() and not has_web_subs if _managed else _subscriptions.is_empty()):
 		set_process(false)
 
 func _refresh_event_catalog() -> void:
@@ -445,6 +601,7 @@ func _refresh_event_catalog() -> void:
 func _notification_topics() -> Dictionary:
 	var topics: Dictionary = {}
 	for id: int in _subscriptions.keys():
+		if _managed_subscriptions.has(id): continue
 		var subscription: Subscription = _subscriptions[id]
 		if subscription.handler.is_valid():
 			if _event_catalog.get(subscription.event_name) == subscription.event_version:
@@ -454,7 +611,7 @@ func _notification_topics() -> Dictionary:
 	return topics
 
 func _poll_notifications(now: int) -> void:
-	if _subscriptions.is_empty() or _event_poll_in_flight or now - _last_event_poll_ms < _EVENT_POLL_MS:
+	if _subscriptions.size() <= _managed_subscriptions.size() or _event_poll_in_flight or now - _last_event_poll_ms < _EVENT_POLL_MS:
 		return
 	var topics := _notification_topics()
 	if topics.is_empty():
@@ -462,12 +619,13 @@ func _poll_notifications(now: int) -> void:
 	# A reply can only target subscriptions present when this request started.
 	var subscription_ids: Array[int] = []
 	for id: int in _subscriptions:
+		if _managed_subscriptions.has(id): continue
 		var registered: Subscription = _subscriptions[id]
 		if topics.get(registered.event_name) == registered.event_version: subscription_ids.append(id)
 	_event_poll_in_flight = true
 	_last_event_poll_ms = Time.get_ticks_msec()
 	var result: Dictionary = await _request(_EVENT_POLL, {"topics": topics})
-	if not _closed and result.status == "ok":
+	if not _closed and (not _managed or Launch.matches(_native_host, _launch_generation)) and result.status == "ok":
 		_deliver_notifications(result.data.get("notifications"), subscription_ids)
 	_event_poll_in_flight = false
 
@@ -480,6 +638,7 @@ func _deliver_notifications(notifications: Variant, subscription_ids: Array) -> 
 				or not notice.get("payload") is Dictionary or not _fits_json(notice, _MAX_NOTIFICATION_BYTES):
 			continue
 		for id: int in subscription_ids:
+			if _managed_subscriptions.has(id): continue
 			var subscription := _subscriptions.get(id) as Subscription
 			if subscription != null and subscription.handler.is_valid() \
 					and subscription.event_name == notice.name and subscription.event_version == int(notice.version) \
@@ -521,14 +680,21 @@ func _close() -> void:
 	if _closed:
 		return
 	_closed = true
-	for task: Object in _managed_tasks:
+	_connection_pending.clear()
+	for task: Variant in _managed_tasks:
 		if is_instance_valid(task): task.call("cancel")
 	_managed_tasks.clear()
 	_managed_subscriptions.clear()
+	_managed_startup_events.clear()
 	if is_instance_valid(_channel): _channel.call("close")
 	_channel = null
 	_capabilities.clear()
+	_web_host_events = false
 	_event_catalog.clear()
+	_event_catalog_applied_query = 0
+	_event_catalog_known = false
+	_event_catalog_refresh = false
+	_event_poll_in_flight = false
 	_subscriptions.clear()
 	set_process(false)
 	if is_instance_valid(_native_host) and _native_host.has_signal(&"host_bridge_result") \
@@ -614,36 +780,41 @@ static func _fits_json(value: Dictionary, byte_limit: int) -> bool:
 
 # Human interaction is bounded by caller/launch lifetime, not elapsed UI time.
 static func _awaits_commerce_ui(operation: String) -> bool:
-	return operation in ["commerce.purchase", "commerce.open_cashier", "play.check_access"]
+	return operation in ["commerce.purchase", "commerce.open_cashier", "commerce.open_plus_membership", "play.check_access"]
 
 # Public UI operation names resolve locally to their fixed capability factories.
 func _call_capability(operation: String, arguments: Dictionary, version_number: int) -> Dictionary:
 	if _closed or not Launch.matches(_native_host, _launch_generation): return _failure("unavailable", "HOST_CLOSED")
 	if version_number != 1 or _managed_operation_catalog().get(operation) != 1: return _failure("unavailable", "UNSUPPORTED")
 	if _managed_tasks.size() >= _MAX_PENDING: return _failure("failed", "HOST_BUSY")
-	var task: Object
+	var task: Variant = null
 	match operation:
 		"commerce.open_cashier":
 			if arguments.size() != 1 or not _is_integer(arguments.get("required_coins"), 0, _MAX_SAFE_INTEGER): return _failure("failed", "INVALID_REQUEST")
-			task = _native_host.call("commerce_open_cashier", arguments.required_coins) as Object
+			task = _native_host.call("commerce_open_cashier", arguments.required_coins)
 		"commerce.purchase":
 			if not _fits_json(arguments, _MAX_EXTENSION_REQUEST_BYTES) or not arguments.get("request_id") is String: return _failure("failed", "INVALID_REQUEST")
-			task = _native_host.call("commerce_purchase", arguments.duplicate(true)) as Object
+			task = _native_host.call("commerce_purchase", arguments.duplicate(true))
+		"commerce.open_plus_membership":
+			if not arguments.is_empty(): return _failure("failed", "INVALID_REQUEST")
+			task = _native_host.call("commerce_open_plus_membership")
 		"play.check_access":
 			if arguments != {"trigger": "checkpoint"}: return _failure("failed", "INVALID_REQUEST")
-			task = _native_host.call("play_check_access") as Object
+			task = _native_host.call("play_check_access")
 		_: return _failure("unavailable", "UNSUPPORTED")
 	if not is_instance_valid(task) or not task.has_method("is_completed") or not task.has_method("get_result") or not task.has_method("cancel"):
 		return _failure("failed", "HOST_ADAPTER_REPLY")
 	if operation == "commerce.purchase": _purchase_tasks[arguments.request_id] = task
 	_managed_tasks.append(task)
 	var deadline := 0 if _awaits_commerce_ui(operation) else Time.get_ticks_msec() + _CALL_TIMEOUT_MS
-	while not task.call("is_completed") and not _closed and is_inside_tree() and Launch.matches(_native_host, _launch_generation) and (deadline == 0 or Time.get_ticks_msec() < deadline):
+	while is_instance_valid(task) and not task.call("is_completed") and not _closed and is_inside_tree() and Launch.matches(_native_host, _launch_generation) and (deadline == 0 or Time.get_ticks_msec() < deadline):
 		await get_tree().process_frame
 	_managed_tasks.erase(task)
 	if operation == "commerce.purchase": _purchase_tasks.erase(arguments.request_id)
 	if _closed or not Launch.matches(_native_host, _launch_generation):
-		task.call("cancel")
+		if is_instance_valid(task): task.call("cancel")
+		return _failure("unavailable", "HOST_CLOSED")
+	if not is_instance_valid(task):
 		return _failure("unavailable", "HOST_CLOSED")
 	if not task.call("is_completed"):
 		task.call("cancel")
@@ -666,8 +837,15 @@ func _managed_event_catalog() -> Dictionary:
 func _subscribe_capability(topic: String, handler: Callable, event_version: int) -> int:
 	if not handler.is_valid() or _managed_event_catalog().get(topic) != event_version or _subscriptions.size() >= _MAX_SUBSCRIPTIONS or not is_instance_valid(_channel): return 0
 	if _managed_subscribing: return 0
+	var channel: Variant = _channel
+	var generation: Variant = _launch_generation
+	var lifetime := weakref(self)
 	var reply := _begin_capability_subscription(topic, event_version)
-	if not _valid_capability_subscription(reply, event_version):
+	if lifetime.get_ref() == null:
+		_release_capability_reply(channel, reply, event_version, generation)
+		return 0
+	if not _valid_capability_subscription(reply, event_version) or _closed or not Launch.matches(_native_host, _launch_generation):
+		_release_capability_reply(channel, reply, event_version, generation)
 		_drain_capability_startup()
 		return 0
 	var id := _next_subscription_id
@@ -677,31 +855,33 @@ func _subscribe_capability(topic: String, handler: Callable, event_version: int)
 	entry.event_version = event_version
 	entry.handler = handler
 	_subscriptions[id] = entry
-	_managed_subscriptions[id] = reply.duplicate(true)
+	var state := CapabilitySubscription.new()
+	state.subscription_id = reply.subscription_id
+	state.sequence = int(reply.sequence)
+	_managed_subscriptions[id] = state
 	_drain_capability_startup()
 	return id
 
 func _receive_capability_event(event: Dictionary) -> void:
-	if _closed or not Launch.matches(_native_host, _launch_generation) or event.get("generation") != _launch_generation or not event.get("payload") is Dictionary: return
-	if _managed_subscribing:
+	if _closed or _managed_overflow or is_queued_for_deletion() or not Launch.matches(_native_host, _launch_generation) or event.get("generation") != _launch_generation or not event.get("payload") is Dictionary: return
+	if _managed_subscribing or _managed_snapshot_delivery:
 		if _managed_startup_events.size() < 32: _managed_startup_events.append(event.duplicate(true))
 		else: _managed_overflow = true
 		return
+	var lifetime := weakref(self)
 	for id: int in _managed_subscriptions.keys():
-		var state: Dictionary = _managed_subscriptions.get(id, {})
-		if state.is_empty() or _closed or not is_instance_valid(_channel): continue
+		var state: CapabilitySubscription = _managed_subscriptions.get(id)
+		if state == null or state.subscription_id.is_empty() or _closed or not is_instance_valid(_channel): continue
 		var entry: Subscription = _subscriptions.get(id)
 		if entry == null or event.get("subscription_id") != state.subscription_id or event.get("topic") != entry.event_name or event.get("version") != entry.event_version or not _is_integer(event.get("sequence"), 0, _MAX_SAFE_INTEGER) or event.sequence <= state.sequence: continue
 		if event.sequence != state.sequence + 1:
-			_channel.call("unsubscribe", state.subscription_id)
-			var refreshed := _begin_capability_subscription(entry.event_name, entry.event_version)
-			if _valid_capability_subscription(refreshed, entry.event_version):
-				_managed_subscriptions[id] = refreshed
-				if entry.handler.is_valid(): entry.handler.call(refreshed.snapshot.duplicate(true))
-			_drain_capability_startup()
+			var retired := _detach_capability_subscription(entry, state)
+			_channel.call("unsubscribe", retired)
+			if lifetime.get_ref() == null: return
 			continue
 		state.sequence = event.sequence
 		if entry.handler.is_valid(): entry.handler.call(event.payload.duplicate(true))
+		if lifetime.get_ref() == null: return
 
 func _managed_operation_catalog() -> Dictionary:
 	var result := {}
@@ -709,34 +889,128 @@ func _managed_operation_catalog() -> Dictionary:
 	var advertised: Dictionary = Launch.context().get("capabilities", {})
 	for entry: Array in [["commerce.open_cashier", "commerce_open_cashier"], ["commerce.purchase", "commerce_purchase"], ["play.check_access", "play_check_access"]]:
 		if advertised.get(entry[1]) == 1: result[entry[0]] = 1
+	if advertised.get("commerce_open_plus_membership") == 1 and _native_host.has_method("commerce_open_plus_membership"):
+		result["commerce.open_plus_membership"] = 1
 	return result
 
 func _resnapshot_capability_subscriptions() -> void:
+	# The buffer is shared. Revoke every affected ID before the first native
+	# unsubscribe can synchronously emit an event for a different listener.
+	var retired: Array[String] = []
+	for id: int in _managed_subscriptions:
+		var state: CapabilitySubscription = _managed_subscriptions[id]
+		if not state.subscription_id.is_empty():
+			retired.append(_detach_capability_subscription(_subscriptions[id], state))
+	var lifetime := weakref(self)
+	for native_id: String in retired:
+		if _closed or not is_instance_valid(_channel): return
+		_channel.call("unsubscribe", native_id)
+		if lifetime.get_ref() == null: return
+
+func _capability_registration_current(id: int, entry: Subscription, state: CapabilitySubscription) -> bool:
+	return not _closed and not is_queued_for_deletion() and Launch.matches(_native_host, _launch_generation) and is_instance_valid(_channel) \
+		and _subscriptions.get(id) == entry and _managed_subscriptions.get(id) == state and entry.handler.is_valid()
+
+func _detach_capability_subscription(entry: Subscription, state: CapabilitySubscription) -> String:
+	var native_id := state.subscription_id
+	state.subscription_id = ""
+	if state.retry_attempts > 0:
+		# A gap or overflow during replacement consumes this attempt too.
+		_back_off_capability_retry(entry, state)
+	else:
+		state.retry_at_ms = Time.get_ticks_msec()
+		set_process(true)
+	return native_id
+
+func _has_capability_retry() -> bool:
+	for state: CapabilitySubscription in _managed_subscriptions.values():
+		if state.retry_at_ms >= 0: return true
+	return false
+
+func _retry_capability_subscriptions(now: int) -> void:
+	if _managed_subscribing or _managed_snapshot_delivery: return
+	# At most one native retry per process callback; each scan is bounded by 64.
 	for id: int in _managed_subscriptions.keys():
-		if _closed or not Launch.matches(_native_host, _launch_generation) or not is_instance_valid(_channel): return
+		var state: CapabilitySubscription = _managed_subscriptions.get(id)
 		var entry: Subscription = _subscriptions.get(id)
-		var state: Dictionary = _managed_subscriptions.get(id, {})
-		if entry == null or state.is_empty(): continue
-		_channel.call("unsubscribe", state.subscription_id)
-		var reply := _begin_capability_subscription(entry.event_name, entry.event_version)
-		if _valid_capability_subscription(reply, entry.event_version):
-			_managed_subscriptions[id] = reply.duplicate(true)
-			if entry.handler.is_valid(): entry.handler.call(reply.snapshot.duplicate(true))
-		_drain_capability_startup()
+		if state == null or state.retry_at_ms < 0 or now < state.retry_at_ms: continue
+		if entry == null or not entry.handler.is_valid():
+			unsubscribe(id)
+			continue
+		if _capability_registration_current(id, entry, state): _recover_capability_subscription(id, entry, state)
+		return
+
+func _recover_capability_subscription(id: int, entry: Subscription, state: CapabilitySubscription) -> void:
+	if _managed_subscribing or not _capability_registration_current(id, entry, state): return
+	var channel: Variant = _channel
+	var generation: Variant = _launch_generation
+	var lifetime := weakref(self)
+	state.retry_attempts += 1
+	var reply := _begin_capability_subscription(entry.event_name, entry.event_version)
+	if lifetime.get_ref() == null:
+		_release_capability_reply(channel, reply, entry.event_version, generation)
+		return
+	if not _capability_registration_current(id, entry, state) or not is_instance_valid(channel) or not is_instance_valid(_channel) or _channel != channel:
+		_release_capability_reply(channel, reply, entry.event_version, generation)
+	elif _valid_capability_subscription(reply, entry.event_version):
+		state.subscription_id = reply.subscription_id
+		state.sequence = int(reply.sequence)
+		state.retry_at_ms = -1
+		# A callback may unsubscribe, close, or receive another native event.
+		# Keep those events buffered until the fresh baseline has been delivered.
+		if not _managed_overflow:
+			_managed_snapshot_delivery = true
+			entry.handler.call(reply.snapshot.duplicate(true))
+			if lifetime.get_ref() == null or is_queued_for_deletion(): return
+			_managed_snapshot_delivery = false
+	else:
+		_back_off_capability_retry(entry, state)
+	if lifetime.get_ref() != null: _drain_capability_startup()
+	if not state.subscription_id.is_empty():
+		state.retry_attempts = 0
+		state.retry_delay_ms = _SUBSCRIPTION_RETRY_MS
+
+func _back_off_capability_retry(entry: Subscription, state: CapabilitySubscription) -> void:
+	if state.retry_attempts >= _SUBSCRIPTION_RETRY_LIMIT:
+		state.retry_at_ms = -1
+		state.recovery_exhausted = true
+		_Log.event(_Log.Level.WARN, "host", {"event": "gamewave.host_subscription_recovery",
+			"stage": "stopped", "reason": "retry_exhausted", "topic": entry.event_name,
+			"attempts": state.retry_attempts})
+	else:
+		state.retry_at_ms = Time.get_ticks_msec() + state.retry_delay_ms
+		state.retry_delay_ms = mini(state.retry_delay_ms * 2, _SUBSCRIPTION_MAX_RETRY_MS)
+
+static func _release_capability_reply(channel: Variant, reply: Dictionary, version_number: int, generation: Variant) -> void:
+	if is_instance_valid(channel) and _valid_capability_reply(reply, version_number, generation):
+		channel.call("unsubscribe", reply.subscription_id)
 
 func _begin_capability_subscription(topic: String, event_version: int) -> Dictionary:
 	_managed_subscribing = true
+	var lifetime := weakref(self)
 	var reply: Variant = _channel.call("subscribe", topic, event_version)
-	_managed_subscribing = false
+	if lifetime.get_ref() != null: _managed_subscribing = false
 	return reply if reply is Dictionary else {}
 
 func _valid_capability_subscription(reply: Dictionary, event_version: int) -> bool:
-	return reply.get("ok") == true and reply.get("generation") == _launch_generation and reply.get("version") == event_version and reply.get("subscription_id") is String and not reply.subscription_id.is_empty() and _is_integer(reply.get("sequence"), 0, _MAX_SAFE_INTEGER) and reply.get("snapshot") is Dictionary
+	return _valid_capability_reply(reply, event_version, _launch_generation)
+
+static func _valid_capability_reply(reply: Dictionary, event_version: int, generation: Variant) -> bool:
+	return reply.get("ok") == true and reply.get("generation") == generation and reply.get("version") == event_version and reply.get("subscription_id") is String and not reply.subscription_id.is_empty() and _is_integer(reply.get("sequence"), 0, _MAX_SAFE_INTEGER) and reply.get("snapshot") is Dictionary
 
 func _drain_capability_startup() -> void:
-	var early := _managed_startup_events.duplicate()
-	_managed_startup_events.clear()
-	for event: Dictionary in early: _receive_capability_event(event)
 	if _managed_overflow:
 		_managed_overflow = false
-		_resnapshot_capability_subscriptions.call_deferred()
+		_managed_startup_events.clear()
+		_resnapshot_capability_subscriptions()
+		return
+	if _managed_draining or _managed_snapshot_delivery: return
+	_managed_draining = true
+	var lifetime := weakref(self)
+	var early := _managed_startup_events.duplicate()
+	_managed_startup_events.clear()
+	for event: Dictionary in early:
+		_receive_capability_event(event)
+		if lifetime.get_ref() == null: return
+	_managed_draining = false
+	if not _managed_startup_events.is_empty() and not _closed: _drain_capability_startup.call_deferred()

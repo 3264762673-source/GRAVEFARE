@@ -28,9 +28,14 @@ static func from_wire(raw: Variant) -> SdkStorageRecord:
 	record.value = raw.value.duplicate(true) if raw.value is Dictionary or raw.value is Array else raw.value
 	return record
 
-## Returns a detached deep copy (re-validated through [method from_wire]; [code]null[/code] if this record is inconsistent).
+## Returns a detached deep copy with a deep-copied [member value].
 func copy() -> SdkStorageRecord:
-	return from_wire(to_wire())
+	var record := SdkStorageRecord.new()
+	record.found = found
+	record.deleted = deleted
+	record.revision = revision
+	record.value = value.duplicate(true) if value is Dictionary or value is Array else value
+	return record
 
 ## Serializes the record to a Dictionary with a deep-copied [member value].
 func to_wire() -> Dictionary:

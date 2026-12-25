@@ -109,6 +109,15 @@ func show_lifecycle_error(result: SdkResult) -> void:
 	_show_error(result)
 	_update_controls()
 
+func _enter_tree() -> void:
+	if not i18n.language_changed.is_connected(_on_language_changed):
+		i18n.language_changed.connect(_on_language_changed)
+	_on_language_changed()
+
+func _exit_tree() -> void:
+	if i18n.language_changed.is_connected(_on_language_changed):
+		i18n.language_changed.disconnect(_on_language_changed)
+
 func _ready() -> void:
 	SdkText.bind_layout(self)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -158,7 +167,10 @@ func show_game_over_actions(message: String = "Game ended") -> void:
 	if game_over_panel != null:
 		var title := game_over_panel.get_node_or_null("Layout/Title") as Label
 		if title != null:
-			SdkText.assign(title, "text", message)
+			if message == "Game ended":
+				SdkText.assign(title, "text", func() -> String: return SdkText.text("sdk.game_ended", "Game ended"))
+			else:
+				SdkText.assign(title, "text", message)
 		game_over_panel.show()
 	_layout_changed.call_deferred()
 
@@ -204,7 +216,7 @@ func create_room() -> SdkDataResult:
 	var name := room_name_input.text.strip_edges()
 	if name == "" or name.length() > 64:
 		var invalid := SdkResultScript.failure("INVALID_ARGUMENT", SdkText.text("sdk.enter_a_room_name_with_1_64_characters", "Enter a room name with 1-64 characters"))
-		_show_create_error(invalid)
+		_show_create_error(invalid, "", func() -> String: return SdkText.text("sdk.enter_a_room_name_with_1_64_characters", "Enter a room name with 1-64 characters"))
 		return invalid
 	_clear_create_error()
 	var result: SdkDataResult = await _invoke_lobby("create_room", [name, _lobby_options()])
@@ -218,7 +230,7 @@ func create_room() -> SdkDataResult:
 		# A room the service refuses for a reason it does not describe is almost
 		# always a capacity outside the published range, which is invisible to
 		# the host; say so, without replacing a service explanation.
-		_show_create_error(result, SdkText.text("sdk.a_capacity_outside_the_published_player_range_is_the_usual_cause", "a capacity outside the published player range is the usual cause"))
+		_show_create_error(result, func() -> String: return SdkText.text("sdk.a_capacity_outside_the_published_player_range_is_the_usual_cause", "a capacity outside the published player range is the usual cause"))
 	_update_controls()
 	return result
 
@@ -226,17 +238,17 @@ func join_selected_room() -> SdkDataResult:
 	var selected := room_list.get_selected_items()
 	if selected.is_empty():
 		var invalid := SdkResultScript.failure("ROOM_NOT_SELECTED", SdkText.text("sdk.select_a_room_first", "Select a room first"))
-		_show_error(invalid)
+		_show_error(invalid, "", func() -> String: return SdkText.text("sdk.select_a_room_first", "Select a room first"))
 		return invalid
 	var room: Variant = room_list.get_item_metadata(selected[0])
 	if not (room is Dictionary):
 		var invalid := SdkResultScript.failure("ROOM_NOT_SELECTED", SdkText.text("sdk.selected_room_data_is_invalid", "Selected room data is invalid"))
-		_show_error(invalid)
+		_show_error(invalid, "", func() -> String: return SdkText.text("sdk.selected_room_data_is_invalid", "Selected room data is invalid"))
 		return invalid
 	var room_id := str(room.get("room_id", ""))
 	if room_id == "":
 		var invalid := SdkResultScript.failure("ROOM_NOT_SELECTED", SdkText.text("sdk.selected_room_is_missing_room_id", "Selected room is missing room_id"))
-		_show_error(invalid)
+		_show_error(invalid, "", func() -> String: return SdkText.text("sdk.selected_room_is_missing_room_id", "Selected room is missing room_id"))
 		return invalid
 	var result: SdkDataResult = await _invoke_lobby("join_room", [room_id, _lobby_options()])
 	if result.ok:
@@ -305,8 +317,9 @@ func send_chat(content: String = "") -> SdkDataResult:
 		if chat_input.text.strip_edges() == text:
 			chat_input.clear()
 	else:
+		var error_renderer := _error_renderer(result.error)
 		_show_error(result)
-		chat_overlay.show_feedback(status_label.text, true)
+		chat_overlay._show_feedback_binding(error_renderer, true)
 	return result
 
 func _build_ui() -> void:
@@ -352,7 +365,7 @@ func _build_ui() -> void:
 	content.add_child(hero)
 	title_label = _label(_display_title, &"GameWaveTitle")
 	title_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	SdkText.assign(title_label, "tooltip_text", _display_title())
+	SdkText.assign(title_label, "tooltip_text", _display_title)
 	hero.add_child(title_label)
 	hero.add_child(_label(func() -> String: return SdkText.text("sdk.find_your_teammates_and_start_the_next_adventure", "Find your teammates and start the next adventure."), &"GameWaveMuted"))
 
@@ -739,8 +752,8 @@ func _hydrate_chat() -> void:
 	_switching_chat = true
 	_update_controls()
 	_clear_chat()
-	_set_chat_channel(SdkText.text("sdk.room_channel", "Room Channel") if _chat_tab == "room" else SdkText.text("sdk.world_channel", "World Channel"))
-	chat_overlay.show_feedback(SdkText.text("sdk.loading_channel", "Loading channel..."))
+	_set_chat_channel(_chat_tab)
+	chat_overlay._show_feedback_binding(func() -> String: return SdkText.text("sdk.loading_channel", "Loading channel..."))
 	var joined: SdkDataResult
 	if _chat_tab == "room":
 		if is_instance_valid(_chat) and _chat.has_method("set_room"):
@@ -753,7 +766,7 @@ func _hydrate_chat() -> void:
 	if not joined.ok:
 		_chat_retry = true
 		_switching_chat = false
-		chat_overlay.show_feedback(SdkText.text("sdk.channel_connection_failed_select_the_tab_to_retry", "Channel connection failed. Select the tab to retry"), true)
+		chat_overlay._show_feedback_binding(func() -> String: return SdkText.text("sdk.channel_connection_failed_select_the_tab_to_retry", "Channel connection failed. Select the tab to retry"), true)
 		_update_controls()
 		return
 	var history: SdkDataResult = await _invoke_chat("list_chat_history", [{}])
@@ -766,7 +779,10 @@ func _hydrate_chat() -> void:
 	for message in _chat_buffer:
 		_append_chat_message(message)
 	_chat_buffer.clear()
-	chat_overlay.show_feedback("" if history.ok else SdkText.text("sdk.history_is_temporarily_unavailable_select_the_tab_again_to_reload", "History is temporarily unavailable. Select the tab again to reload"), not history.ok)
+	if history.ok:
+		chat_overlay.show_feedback("", false)
+	else:
+		chat_overlay._show_feedback_binding(func() -> String: return SdkText.text("sdk.history_is_temporarily_unavailable_select_the_tab_again_to_reload", "History is temporarily unavailable. Select the tab again to reload"), true)
 	_chat_retry = not history.ok
 	_switching_chat = false
 	_chat_ready = true
@@ -781,19 +797,42 @@ func _on_rooms_changed(rooms: Array) -> void:
 	for room in rooms:
 		if not (room is Dictionary):
 			continue
-		var room_id := str(room.get("room_id", ""))
-		var room_name := str(room.get("name", room_id))
-		var count := int(room.get("size", 0))
-		var capacity := int(room.get("max_size", 0))
-		var phase := str(room.get("phase", "OPEN"))
-		var state := SdkText.text("sdk.in_game", "In Game") if phase in ["STARTING", "CONNECTABLE", "IN_GAME", "RUNNING"] else ("Full" if capacity > 0 and count >= capacity else "Waiting")
-		room_list.add_item("%s   ·   %d / %s players" % [room_name.left(15) + ("…" if room_name.length() > 15 else ""), count, str(capacity) if capacity > 0 else "—"], Ui.icon("users", get_theme_color("info", "GameWaveUI"), 30))
-		var index := room_list.item_count - 1
+		var index := room_list.add_item("", Ui.icon("users", get_theme_color("info", "GameWaveUI"), 30))
 		room_list.set_item_metadata(index, room.duplicate(true))
-		room_list.set_item_tooltip(index, room_name + " · " + state)
+		_render_room_label(index, room)
 	SdkText.assign(_room_count, "text", str(room_list.item_count))
 	_empty_rooms.visible = room_list.item_count == 0
 	_update_controls()
+
+func _on_language_changed() -> void:
+	_refresh_room_labels()
+
+func _refresh_room_labels() -> void:
+	if room_list == null:
+		return
+	for index in room_list.item_count:
+		var room: Variant = room_list.get_item_metadata(index)
+		if room is Dictionary:
+			_render_room_label(index, room)
+
+func _render_room_label(index: int, room: Dictionary) -> void:
+	var room_name := str(room.get("name", room.get("room_id", "")))
+	var count := int(room.get("size", 0))
+	var capacity := int(room.get("max_size", 0))
+	var phase := str(room.get("phase", "OPEN"))
+	var state: String
+	if phase in ["STARTING", "CONNECTABLE", "IN_GAME", "RUNNING"]:
+		state = SdkText.text("sdk.in_game", "In Game")
+	elif capacity > 0 and count >= capacity:
+		state = SdkText.text("sdk.room_full", "Full")
+	else:
+		state = SdkText.text("sdk.room_waiting", "Waiting")
+	room_list.set_item_text(index, SdkText.text("sdk.room_list_item", "{name}   ·   {players} / {capacity} players", {
+		"name": room_name.left(15) + ("…" if room_name.length() > 15 else ""),
+		"players": count,
+		"capacity": str(capacity) if capacity > 0 else "—",
+	}))
+	room_list.set_item_tooltip(index, room_name + " · " + state)
 
 func _on_room_changed(_room: Dictionary) -> void:
 	if _room.is_empty():
@@ -824,10 +863,18 @@ func _on_chat_history_reconciled() -> void:
 	for message in _chat.messages:
 		_append_chat_message(message)
 
+func _lobby_state_labels() -> Dictionary:
+	return {
+		"idle": SdkText.text("sdk.lobby_connected", "Lobby connected"),
+		"party": SdkText.text("sdk.joined_party", "Joined party"),
+		"room": SdkText.text("sdk.waiting_for_teammates_the_host_starts_the_game", "Waiting for teammates; the host starts the game"),
+		"starting": SdkText.text("sdk.waiting_for_game_service", "Waiting for game service"),
+		"connectable": SdkText.text("sdk.entering_game", "Entering game"),
+	}
+
 func _on_lobby_state_changed(state: String) -> void:
-	var labels := {"idle": SdkText.text("sdk.lobby_connected", "Lobby connected"), "party": SdkText.text("sdk.joined_party", "Joined party"), "room": SdkText.text("sdk.waiting_for_teammates_the_host_starts_the_game", "Waiting for teammates; the host starts the game"), "starting": SdkText.text("sdk.waiting_for_game_service", "Waiting for game service"), "connectable": SdkText.text("sdk.entering_game", "Entering game")}
-	if state in labels and not _transport_status:
-		_set_status(labels[state])
+	if state in _lobby_state_labels() and not _transport_status:
+		_set_status(func() -> String: return str(_lobby_state_labels().get(state, "")))
 	_update_controls()
 
 func _on_room_selected(index: int) -> void:
@@ -857,7 +904,7 @@ func _update_controls() -> void:
 	if not is_node_ready():
 		return
 	SdkText.assign(title_label, "text", _display_title)
-	SdkText.assign(title_label, "tooltip_text", title_label.text)
+	SdkText.assign(title_label, "tooltip_text", _display_title)
 	var has_room := _has_current_room()
 	var available := _lifecycle_ready and not _busy
 	var room: Dictionary = _lobby.current_room if has_room else {}
@@ -907,8 +954,11 @@ func _update_room_details() -> void:
 	if not joined:
 		return
 	var room: Dictionary = _lobby.current_room
-	SdkText.assign(room_detail_label, "text", func() -> String: return str(room.get("name", SdkText.text("sdk.my_room", "My Room"))))
-	SdkText.assign(room_detail_label, "tooltip_text", room_detail_label.text)
+	var has_room_name := room.has("name")
+	var room_name := str(room.get("name", ""))
+	var room_title := func() -> String: return room_name if has_room_name else SdkText.text("sdk.my_room", "My Room")
+	SdkText.assign(room_detail_label, "text", room_title)
+	SdkText.assign(room_detail_label, "tooltip_text", room_title)
 	var members: Array = room.get("members", [])
 	var host_id := str(room.get("host_user_id", ""))
 	var phase := str(room.get("phase", room.get("status", ""))).to_upper()
@@ -934,8 +984,8 @@ func _update_room_details() -> void:
 		initial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		avatar.add_child(initial)
 		var member_id := str(member.get("user_id", ""))
-		var suffix := SdkText.text("sdk.you_d38558", " (You)") if member_id == player_id else ""
-		var label := _label(name + suffix)
+		var is_self := member_id == player_id
+		var label := _label(func() -> String: return name + (SdkText.text("sdk.you_d38558", " (You)") if is_self else ""))
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		SdkText.assign(label, "tooltip_text", name)
@@ -1008,14 +1058,23 @@ func _set_chat_channel(value: String) -> void:
 	if chat_overlay != null:
 		chat_overlay.set_channel(value)
 
-func _show_error(result: SdkResult, hint: String = "") -> void:
-	_set_status(_error_text(result.error, hint))
+func _error_renderer(error: SdkError, hint: Variant = "") -> Callable:
+	var snapshot := error.copy() if error != null else SdkError.new("", "")
+	return func() -> String:
+		var resolved_hint := str(hint.call()) if hint is Callable else str(hint)
+		return _error_text(snapshot, resolved_hint)
+
+func _show_error(result: SdkResult, hint: Variant = "", message_renderer: Callable = Callable()) -> void:
+	var renderer := message_renderer if message_renderer.is_valid() else _error_renderer(result.error, hint)
+	_set_status(renderer)
 	status_label.theme_type_variation = &"GameWaveError"
 
-func _show_create_error(result: SdkResult, hint: String = "") -> void:
-	_show_error(result, hint)
+func _show_create_error(result: SdkResult, hint: Variant = "", message_renderer: Callable = Callable()) -> void:
+	var renderer := message_renderer if message_renderer.is_valid() else _error_renderer(result.error, hint)
+	_set_status(renderer)
+	status_label.theme_type_variation = &"GameWaveError"
 	_create_error_active = true
-	SdkText.assign(_dialog_hint, "text", status_label.text)
+	SdkText.assign(_dialog_hint, "text", renderer)
 	_dialog_hint.theme_type_variation = &"GameWaveError"
 
 func _clear_create_error() -> void:
@@ -1026,6 +1085,8 @@ func _clear_create_error() -> void:
 ## `hint` names the usual cause of one reason code for the caller that knows it.
 ## It never replaces the service's own prose and never hides the code.
 func _error_text(error: SdkError, hint: String = "") -> String:
+	if error == null:
+		return SdkText.text("sdk.operation_failed", "Operation failed")
 	if error.code == "WORLD_CONTROL_REENTER_REQUIRED":
 		return SdkText.text("sdk.world_control_reenter_required", "Game connection was interrupted. Please re-enter the game.")
 	var message := error.message.strip_edges()

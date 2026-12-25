@@ -324,8 +324,11 @@ aoi.publish(attacker, &"hit", {"damage": 12})     # outside the rollback loop
 
 `view_radius` in `open_map()` options turns on area of interest for that map: each member receives only the entities
 within that horizontal distance of its own entity (XZ in 3D, XY in 2D). Without it
-the radius is INF and every member sees every entity, as before; `main` never has
-AOI. A finite radius needs a `Vector2`/`Vector3` `position` field in the game's typed State (including
+the radius is INF and every member sees every entity. For the automatically
+opened `main`, set `main_view_radius` in `SessionServer.start()` instead.
+The optional `main_view_margin` narrows entry while retaining the radius
+as a hard distance limit. See [the server recipe](../docs/simulation-recipes.md#a-map-with-a-view-radius).
+A finite radius needs a `Vector2`/`Vector3` `position` field in the game's typed State (including
 `MotionState2D`/`MotionState3D`), or `position` in the legacy character's
 `_move_state()`. The generated typed catalog must be valid. Pick the
 radius from the camera range and the largest interaction distance; this AOI

@@ -1,16 +1,17 @@
 # Bounded byte reads and cleanup for the ResourceLease owned by one task result.
 extends RefCounted
 
-static func is_task(task: Object) -> bool:
+static func is_task(task: Variant) -> bool:
 	return is_instance_valid(task) and task.has_method("is_completed") and task.has_method("get_result") \
 		and task.has_method("cancel") and task.has_signal("completed")
 
-static func result(task: Object) -> Dictionary:
+static func result(task: Variant) -> Dictionary:
+	if not is_instance_valid(task): return {}
 	var value: Variant = task.call("get_result")
 	return value if value is Dictionary else {}
 
 static func lease_path(value: Dictionary) -> String:
-	var lease: Object = value.get("lease") as Object
+	var lease: Variant = value.get("lease")
 	if value.get("status") != "READY" or not is_instance_valid(lease) \
 			or not lease.has_method("get_path") or not lease.has_method("release"):
 		return ""
@@ -18,7 +19,7 @@ static func lease_path(value: Dictionary) -> String:
 	return path if path is String else ""
 
 static func read_and_release(value: Dictionary, limit: int) -> PackedByteArray:
-	var lease: Object = value.get("lease") as Object
+	var lease: Variant = value.get("lease")
 	if not is_instance_valid(lease) or not lease.has_method("release"):
 		return PackedByteArray()
 	var bytes := PackedByteArray()
@@ -37,11 +38,11 @@ static func read_and_release(value: Dictionary, limit: int) -> PackedByteArray:
 	return bytes
 
 static func release_result(value: Dictionary) -> void:
-	var lease: Object = value.get("lease") as Object
+	var lease: Variant = value.get("lease")
 	if is_instance_valid(lease) and lease.has_method("release"):
 		lease.call("release")
 
-static func cancel(task: Object) -> void:
+static func cancel(task: Variant) -> void:
 	if not is_task(task):
 		return
 	if task.call("is_completed"):

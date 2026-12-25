@@ -2,6 +2,54 @@ extends "res://addons/gamewave_sdk/platform/contracts/lobby/lobby_contract.gd"
 
 const Fields := preload("res://addons/gamewave_sdk/platform/contracts/common/wire_fields.gd")
 
+# Only profile reads, lobby_restore, and playtest socket-ticket rejections
+# carry these package-retirement proofs. An ordinary missing shard must still
+# be eligible for same-region placement.
+static func profile_result(result: SdkDataResult, lobby_restore := false) -> SdkDataResult:
+	# Both transports can fall back to a server message as the error code.
+	# Reserve this SDK decision for structured service responses below.
+	if result.error != null and result.error.code == "CLIENT_RELAUNCH_REQUIRED":
+		var invalid := result.copy()
+		invalid.error.code = "MULTIPLAYER_RESPONSE_INVALID"
+		return invalid
+	var playtest := playtest_version_changed_result(result, lobby_restore)
+	if playtest != result:
+		return playtest
+	if result.status_code != 404 or result.error == null or result.error.code != "NOT_FOUND":
+		return result
+	var context: Variant = result.error.details.get("context")
+	if not context is Dictionary: return result
+	var reason: Variant = context.get("reason") if lobby_restore else result.error.details.get("reason")
+	var resolution: Variant = context.get("resolution")
+	if not reason is String or reason != "NOT_FOUND" or not resolution is String or resolution != "CLIENT_RELAUNCH_REQUIRED":
+		return result
+	return _confirmed_relaunch_result(result)
+
+static func playtest_version_changed_result(result: SdkDataResult, lobby_restore := false) -> SdkDataResult:
+	if result.error != null and result.error.code == "CLIENT_RELAUNCH_REQUIRED":
+		var invalid := result.copy()
+		invalid.error.code = "MULTIPLAYER_RESPONSE_INVALID"
+		return invalid
+	if result.status_code != 409 or result.error == null or result.error.code != "PLAYTEST_VERSION_CHANGED":
+		return result
+	var reason: Variant = null
+	if lobby_restore:
+		var context: Variant = result.error.details.get("context")
+		if not context is Dictionary: return result
+		reason = context.get("reason")
+	else:
+		reason = result.error.details.get("reason")
+	if not reason is String or reason != "PLAYTEST_VERSION_CHANGED":
+		return result
+	return _confirmed_relaunch_result(result)
+
+static func _confirmed_relaunch_result(result: SdkDataResult) -> SdkDataResult:
+	var failure := result.copy()
+	failure.error.code = "CLIENT_RELAUNCH_REQUIRED"
+	failure.error.retryable = false
+	failure.error._client_relaunch_confirmed = true
+	return failure
+
 static func normalize_room(data: Dictionary) -> Dictionary:
 	var metadata: Variant = data.get("metadata", {})
 	if not (metadata is Dictionary):

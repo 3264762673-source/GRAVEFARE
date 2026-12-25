@@ -15,7 +15,7 @@ const GAME := preload("res://examples/rooms/CoopGame.tscn")
 @export var party_capacity := 4
 @export var dedicated_rooms := false
 var session: GameSession
-var server: SessionServer
+var server: Node
 var _chat_panel: GameChatPanel
 var _status: Label
 var _members: Label
@@ -42,7 +42,7 @@ func _ready() -> void:
 		if rules.global_matchmaking:
 			options["world_transfer_task_scope"] = "RUNTIME_LOCAL"
 			options["world_transfer_prepare"] = rules.close_player
-		server = SessionServer.start(self, options)
+		server = load("res://addons/gamewave_sdk/session/session_server.gd").start(self, options)
 		if server == null:
 			get_tree().quit(1)
 			return
@@ -172,16 +172,16 @@ func _physics_process(delta: float) -> void:
 func _portal_join() -> void:
 	# The SDK owns identity; the game checks its actor in an authoritative area.
 	for peer: int in multiplayer.get_peers():
-		var player := server.player_for_peer(peer)
+		var player: Variant = server.player_for_peer(peer)
 		if player == null: continue
-		var actor := server.character(player)
-		var inside := actor != null and server.map_of(player) == "main" and Rect2(650, 240, 180, 140).has_point(actor.position)
+		var actor: Node2D = server.character(player) as Node2D
+		var inside: bool = actor != null and server.map_of(player) == "main" and Rect2(650, 240, 180, 140).has_point(actor.position)
 		if inside and not _area_occupants.has(player.id):
 			if _area_room.is_empty():
-				var created := server.rooms.create(player, RoomSpec.new(mode, party_capacity))
+				var created: RoomResult = server.rooms.create(player, RoomSpec.new(mode, party_capacity))
 				if created.ok: _area_room = created.room.id
 			else:
-				var joined := server.rooms.join(player, _area_room)
+				var joined: RoomResult = server.rooms.join(player, _area_room)
 				if not joined.ok and joined.error.code == "ROOM_GONE": _area_room = ""
 		if inside: _area_occupants[player.id] = true
 		else: _area_occupants.erase(player.id)

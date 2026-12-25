@@ -63,6 +63,7 @@ static func is_enabled() -> bool:
 
 ## Lets an integrator register this setting in the project settings (optional; it only makes it appear in the editor).
 static func register_setting() -> void:
+	if _settings_read_only(): return
 	register_mobile_update_mode()
 	# The two settings are checked separately: with one shared early return, a project that already has enabled but not mode would
 	# never get mode registered, and the editor would not show the snapshot/rollback option.
@@ -88,11 +89,16 @@ static func register_setting() -> void:
 		ProjectSettings.add_property_info({"name": ADAPTIVE_INPUT_LEAD_SETTING, "type": TYPE_BOOL})
 
 
+static func _settings_read_only() -> bool:
+	return preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")._is_isolated_desktop()
+
+
 static func _mobile_default() -> String:
 	return "auto" if is_same(ProjectSettings.get_setting(LEGACY_MOBILE_SETTING, false), true) else "full"
 
 
 static func register_mobile_update_mode() -> void:
+	if _settings_read_only(): return
 	var initial := _mobile_default()
 	if not ProjectSettings.has_setting(MOBILE_UPDATE_SETTING):
 		ProjectSettings.set_setting(MOBILE_UPDATE_SETTING, initial)
@@ -121,7 +127,7 @@ static func _register_enabled() -> void:
 	ProjectSettings.add_property_info({
 		"name": SETTING,
 		"type": TYPE_BOOL,
-		"hint_string": "启用 netfox 预测回滚的移动同步。关闭时不接管 multiplayer peer。",
+		"hint_string": "Enable netfox rollback movement synchronization. Disabled mode does not attach the multiplayer peer.",
 	})
 
 

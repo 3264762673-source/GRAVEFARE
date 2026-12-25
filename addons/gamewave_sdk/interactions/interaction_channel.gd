@@ -6,7 +6,7 @@ const VERSION := 1
 const NODE_NAME := "GameWaveInteractions"
 static var _pending: InteractionChannel
 var service: InteractionAuthority
-var client: InteractionClient
+var client: Node
 
 static func ensure(host: Node) -> InteractionChannel:
 	if not is_instance_valid(host) or not host.is_inside_tree(): return null

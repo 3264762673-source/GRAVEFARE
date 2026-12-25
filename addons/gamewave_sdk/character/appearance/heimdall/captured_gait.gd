@@ -1,6 +1,7 @@
 extends RefCounted
 ## Retargets shared and project locomotion to the live visual's rest geometry.
 
+const SharedMotions := preload("res://addons/gamewave_sdk/character/appearance/heimdall/shared_motions.gd")
 const CLAVICLE_SWING_WEIGHT := 0.2
 const PATH := "res://gamewave_motions/locomotion.res"
 const MAIN_CHILD := {
@@ -57,10 +58,13 @@ static func fit(source_clip: Animation, labels: Array[StringName], parents: Pack
 	var hip_input := source_clip.find_track(^".:Hips", Animation.TYPE_POSITION_3D)
 	if hip_input < 0 or source_clip.track_get_key_count(hip_input) < 2:
 		return null
+	var order := SharedMotions.topological_order(parents)
+	if order.size() != labels.size():
+		return null
 	var names: Array[String] = []
 	var target := {}
 	for i in labels.size():
-		var name := String(labels[i]).trim_prefix("mixamorig_")
+		var name := String(labels[i]).trim_prefix("mixamorig_").trim_prefix("mixamorig:")
 		names.append(name)
 		target[name] = rest[i].origin
 	for name in ["Hips", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightFoot"]:
@@ -132,15 +136,22 @@ static func fit(source_clip: Animation, labels: Array[StringName], parents: Pack
 		var time := source_clip.track_get_key_time(hip_input, key)
 		var sample := time if key + 1 < source_clip.track_get_key_count(hip_input) else 0.0
 		var pose: Array[Transform3D] = []
+		pose.resize(names.size())
 		var corrections: Array[Basis] = []
+		corrections.resize(names.size())
+		corrections.fill(Basis.IDENTITY)
 		var motions: Array[Quaternion] = []
+		motions.resize(names.size())
+		motions.fill(Quaternion.IDENTITY)
 		for i in names.size():
+			if inputs[i] >= 0:
+				motions[i] = source_clip.rotation_track_interpolate(inputs[i], sample)
+		for i: int in order:
 			var parent := placement if parents[i] < 0 else pose[parents[i]]
 			var bone := parent * local_rest[i]
 			var adjustment := Basis.IDENTITY if parents[i] < 0 else corrections[parents[i]]
-			var motion := Quaternion.IDENTITY
+			var motion := motions[i]
 			if inputs[i] >= 0:
-				motion = source_clip.rotation_track_interpolate(inputs[i], sample)
 				if wrists.has(i):
 					var wrist: Dictionary = wrists[i]
 					var incoming: Vector3 = motions[wrist.forearm] * wrist.incoming
@@ -167,12 +178,11 @@ static func fit(source_clip: Animation, labels: Array[StringName], parents: Pack
 					# moving chest. The upper arm still follows its own world track.
 					orientation = bone.basis.orthonormalized().slerp(orientation, CLAVICLE_SWING_WEIGHT)
 				bone.basis = orientation * Basis.from_scale(rest[i].basis.get_scale())
-			corrections.append(adjustment)
-			motions.append(motion)
+			corrections[i] = adjustment
 			if i == hips:
 				bone.origin = rest[i].origin + source_clip.position_track_interpolate(hip_input, sample) * scale
 				hip_keys.append(parent.affine_inverse() * bone.origin)
-			pose.append(bone)
+			pose[i] = bone
 			var rotation := parent.basis.orthonormalized().inverse() * bone.basis.orthonormalized()
 			clip.rotation_track_insert_key(outputs[i], time * time_scale, rotation.get_rotation_quaternion())
 		for i in contacts:

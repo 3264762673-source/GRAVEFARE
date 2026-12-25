@@ -144,6 +144,7 @@ var _log_level := "warnings"
 var _watch_command := ""
 var _watch_text := ""
 var _watch_due_ms := 0
+var _registered_platform: WeakRef
 const _BUILTINS := ["info", "help", "clear", "log", "status", "session", "players", "room", "net", "sync", "perf", "build", "chat", "interaction"]
 
 ## Installs once below a stable client [param host]. Returns null unless the
@@ -195,6 +196,30 @@ static func _allowed() -> bool:
 	return (OS.has_feature(_FEATURE) or OS.has_feature(_PUBLIC_FEATURE)) and not OS.has_feature("dedicated_server") \
 		and "--server" not in OS.get_cmdline_user_args()
 
+func _console_platform_owner() -> Node:
+	if _access_check.is_valid():
+		var target := _access_check.get_object()
+		if target is Node and is_instance_valid(target) and target.has_method("_register_console"):
+			return target as Node
+	var parent := get_parent()
+	if is_instance_valid(parent) and parent.has_method("_register_console"):
+		return parent
+	if is_inside_tree():
+		var autoload := get_tree().root.get_node_or_null("Platform")
+		if is_instance_valid(autoload) and autoload.has_method("_register_console"):
+			return autoload
+	return null
+
+func _effective_access_check() -> Callable:
+	if _access_check.is_valid():
+		return _access_check
+	var owner: Node = _registered_platform.get_ref() if _registered_platform != null else null
+	if not is_instance_valid(owner):
+		owner = _console_platform_owner()
+	if is_instance_valid(owner) and owner.has_method("_console_access_allowed"):
+		return Callable(owner, "_console_access_allowed")
+	return Callable()
+
 func _ready() -> void:
 	if not _allowed():
 		queue_free()
@@ -204,10 +229,15 @@ func _ready() -> void:
 	process_priority = -100
 	_player_ui = PlayerInputRuntime.bind_player_input("ui", self, {"mode":&"console", "state":_input_state, "command":_input_command, "previous":_previous_input}) as Node
 	_previous_input = null
+	var owner := _console_platform_owner()
+	if is_instance_valid(owner):
+		_registered_platform = weakref(owner)
+		owner.call("_register_console", self, GameConsole._allowed)
 	_refresh_access()
 
 func _refresh_access() -> bool:
-	var granted: bool = _allowed() and _access_check.is_valid() and _access_check.call() == true and not is_queued_for_deletion()
+	var check := _effective_access_check()
+	var granted: bool = _allowed() and check.is_valid() and check.call() == true and not is_queued_for_deletion()
 	if not granted:
 		if _capture != null:
 			_capture.stop()
@@ -829,6 +859,10 @@ func _exit_tree() -> void:
 	_draft = ""
 	_lines.clear()
 	blocks_gameplay_input = false
+	var owner: Node = _registered_platform.get_ref() if _registered_platform != null else null
+	_registered_platform = null
+	if is_instance_valid(owner) and owner.has_method("_unregister_console"):
+		owner.call("_unregister_console", self)
 	if _current == self: _current = null
 
 func _dashboard(detailed: bool = false) -> String:

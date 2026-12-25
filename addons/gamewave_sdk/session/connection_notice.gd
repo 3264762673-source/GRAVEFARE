@@ -8,7 +8,8 @@ const RESUMABLE := [
 	"RELIABLE_ACK_TIMEOUT", "RELIABLE_RECOVERY_TIMEOUT",
 ]
 # Control loss can also mean authorization changed. Require an explicit choice.
-const INTERRUPTED := RESUMABLE + ["WORLD_CONTROL_REENTER_REQUIRED", "LOBBY_CONTROL_RECOVERING", "RECOVERY_DEADLINE_MISSED"]
+const INTERRUPTED := RESUMABLE + ["WORLD_CONTROL_REENTER_REQUIRED", "LOBBY_CONTROL_RECOVERING",
+	"RECOVERY_DEADLINE_MISSED", "SYNC_LIFECYCLE_TIMEOUT"]
 const RETRY_FAILURES := [
 	# Re-entry can fail obtaining a socket ticket before WebSocket opens.
 	"HTTP_REQUEST_FAILED", "HTTP_REQUEST_TIMEOUT", "SOCKET_TICKET_UNAVAILABLE",
@@ -28,6 +29,8 @@ var _panel: PanelContainer
 var _message: Label
 var _action: Button
 var _reload := Callable()
+var _exit := false
+var notice_theme: Theme
 
 static func take_retry(host: Node, session: GameSession) -> void:
 	var scene: Node = _retry_scene.get_ref() if _retry_scene != null else null
@@ -48,6 +51,7 @@ func _ready() -> void:
 	_center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_center)
 	GameWaveTheme.apply(_center)
+	if notice_theme != null: _center.theme.merge_with(notice_theme)
 	SdkText.bind_layout(_center)
 	_panel = PanelContainer.new()
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -71,6 +75,11 @@ func _resize() -> void:
 	_panel.custom_minimum_size.x = minf(440.0 if _cover.visible else 260.0, maxf(100.0, width - 32.0))
 
 func present(ended: bool, web_retry: bool, entry_failure := "") -> void:
+	var relaunch := entry_failure == "CLIENT_RELAUNCH_REQUIRED"
+	if relaunch: ended = true
+	# A Host owns package replacement. Until it takes over, offer ordinary exit
+	# instead of retrying the same retired package.
+	_exit = relaunch and not WebHost.standalone_page_reload().is_valid()
 	_cover.visible = ended
 	_action.visible = ended
 	_action.disabled = false
@@ -78,7 +87,14 @@ func present(ended: bool, web_retry: bool, entry_failure := "") -> void:
 	if not ended: _center.offset_top = 12.0
 	_resize()
 	_reload = Callable()
-	if not ended:
+	if relaunch:
+		if not _exit:
+			_refresh_hint(WebHost.standalone_page_reload())
+		else:
+			SdkText.assign(_message, "text", func() -> String:
+				return SdkText.text("sdk.connection.relaunch", "This game has been updated. Exit and reopen it to play."))
+			_bind_action()
+	elif not ended:
 		SdkText.assign(_message, "text", func() -> String:
 			return SdkText.text("sdk.connection.recovering", "Reconnecting…"))
 	elif entry_failure == "WORLD_VISIT_CLOSING":
@@ -100,6 +116,7 @@ func present(ended: bool, web_retry: bool, entry_failure := "") -> void:
 
 func _bind_action() -> void:
 	SdkText.assign(_action, "text", func() -> String:
+		if _exit: return SdkText.text("sdk.connection.exit", "Exit game")
 		if _reload.is_valid(): return SdkText.text("sdk.connection.refresh", "Refresh page")
 		return SdkText.text("sdk.inactivity.reenter", "Re-enter game"))
 
@@ -132,18 +149,19 @@ func _pressed() -> void:
 	_restart.call_deferred()
 
 func resume_world(policy: Policy) -> bool:
-	if not _owns_action() or _action.disabled or _reload.is_valid(): return false
+	if not _owns_action() or _action.disabled or _reload.is_valid() or _exit: return false
 	_action.disabled = true
 	_restart.call_deferred(policy)
 	return true
 
 func _restart(policy: Policy = null) -> void:
 	if not _owns_action() or not _action.disabled: return
-	if policy != null:
-		var channel: Node = get_parent()._inactivity
-		if channel.client != get_parent() or channel.policy != policy or not channel.consume_resume():
-			_action.disabled = false
-			return
+	if _exit:
+		GameWave.request_exit()
+		return
+	if policy != null and not get_parent()._consume_world_resume(policy):
+		_action.disabled = false
+		return
 	if _reload.is_valid():
 		_reload.call()
 		_action.disabled = false
@@ -152,11 +170,31 @@ func _restart(policy: Policy = null) -> void:
 	var path := str(ProjectSettings.get_setting("application/run/main_scene", ""))
 	var tree := get_tree()
 	var current := tree.current_scene
+	var can_reload := current != null and current.is_ancestor_of(get_parent()) and not path.is_empty() and ResourceLoader.exists(path, "PackedScene")
+	if can_reload and get_parent() is GameSession and get_parent()._needs_reenter_leave():
+		_restart_after_leave(weakref(self), weakref(get_parent()), policy, tree, weakref(current), path)
+		return
+	_finish_restart(policy, tree, current, path, can_reload, false)
+
+static func _restart_after_leave(notice_ref: WeakRef, session_ref: WeakRef, policy: Policy, tree: SceneTree, current_ref: WeakRef, path: String) -> void:
+	await GameSession._leave_before_reenter_static(session_ref)
+	var notice: Variant = notice_ref.get_ref()
+	var expected: Variant = current_ref.get_ref()
+	if not is_instance_valid(notice) or not is_instance_valid(expected):
+		return
+	notice._finish_restart(policy, tree, expected, path, true, true)
+
+func _finish_restart(policy: Policy, tree: SceneTree, current: Variant, path: String, can_reload: bool, recheck_resume: bool) -> void:
+	if not _owns_action() or not _action.disabled or (current != null and not is_instance_valid(current)) or tree.current_scene != current:
+		return
+	if recheck_resume and policy != null and get_parent() is GameSession and not get_parent()._world_resume_still_eligible(policy):
+		_action.disabled = false
+		return
 	var scene: Node
-	if current != null and current.is_ancestor_of(get_parent()) and not path.is_empty() and ResourceLoader.exists(path, "PackedScene"):
+	if can_reload:
 		var packed := load(path) as PackedScene
 		if packed != null and packed.can_instantiate(): scene = packed.instantiate()
-	if not _owns_action() or tree.current_scene != current:
+	if not _owns_action() or (current != null and not is_instance_valid(current)) or tree.current_scene != current:
 		if scene != null: scene.free()
 		return
 	if scene != null:

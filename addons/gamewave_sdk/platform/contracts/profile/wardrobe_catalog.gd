@@ -94,7 +94,10 @@ func _style(selections: Dictionary, prefer_s3: bool) -> Variant:
 				if id != "skin-tone-original":
 					style.skin_color = config.get("color")
 					var neutral := _asset("skin_tone", "skin-tone-original")
-					style.skin_reference = neutral.get("config", {}).get("color")
+					var neutral_config: Variant = neutral.get("config")
+					if not neutral_config is Dictionary:
+						return null
+					style.skin_reference = neutral_config.get("color")
 					style.skin_mask = _file(config.get("mask"), "png", prefer_s3)
 			"expression":
 				if config.get("supported_body", selections.get("body")) != selections.get("body"):
@@ -154,7 +157,98 @@ static func resolve_file(file: Variant, format: String, prefer_s3: bool, fixture
 				if Parts.valid_brotli(s3_brotli, s3_url):
 					result.url = s3_url
 					result.brotli = s3_brotli
-		return result
+			return result
+	var resolved_br: Variant = file.get("brotli")
+	if format == "glb" and resolved_br is Dictionary:
+		var brotli := {
+			"url": resolved_br.get("url"),
+			"sha256": resolved_br.get("sha256"),
+			"size_bytes": resolved_br.get("size_bytes"),
+			"decoded_bytes": resolved_br.get("decoded_bytes", file.get("size_bytes")),
+		}
+		if Parts.valid_brotli(brotli, url):
+			result.brotli = brotli
+			if use_s3:
+				var s3_brotli := brotli.duplicate()
+				s3_brotli.url = resolved_br.get("s3_url")
+				if Parts.valid_brotli(s3_brotli, s3_url):
+					result.url = s3_url
+					result.brotli = s3_brotli
+			return result
 	if use_s3:
 		result.url = s3_url
 	return result
+
+
+## Converts a server-resolved runtime appearance payload (Option B) into a CharacterDescription.
+static func describe_resolved(raw: Variant, prefer_s3 := true, fixture_origin := "", mirror_hosts := PackedStringArray()) -> CharacterDescription:
+	if not raw is Dictionary:
+		return null
+	var kind: Variant = raw.get("kind")
+	if not kind is String:
+		return null
+	match kind:
+		"default":
+			return CharacterDescription.default_avatar()
+		"glb":
+			var model_id: Variant = raw.get("model_id")
+			if not model_id is String or model_id.is_empty():
+				return null
+			var asset := resolve_file(raw.get("asset"), "glb", prefer_s3, fixture_origin, mirror_hosts)
+			if asset.is_empty():
+				return null
+			return CharacterDescription.from_wire({"kind": "glb", "model_id": model_id, "asset": asset})
+		"parts":
+			var raw_parts: Variant = raw.get("parts")
+			var raw_style: Variant = raw.get("style") if raw.has("style") else {}
+			if not raw_parts is Dictionary or not raw_style is Dictionary:
+				return null
+			var parts := {}
+			for slot: Variant in raw_parts:
+				if not slot is String:
+					return null
+				var entry: Variant = raw_parts[slot]
+				if not entry is Dictionary or not entry.get("meshes") is Array:
+					return null
+				var file := resolve_file(entry.get("asset"), "glb", prefer_s3, fixture_origin, mirror_hosts)
+				if file.is_empty():
+					return null
+				parts[slot] = {"asset": file, "meshes": entry.meshes}
+			var style := {}
+			for key: Variant in raw_style:
+				if not key is String:
+					return null
+				var val: Variant = raw_style[key]
+				match key:
+					"hair_reference":
+						var ref := resolve_file(val, "json", prefer_s3, fixture_origin, mirror_hosts)
+						if ref.is_empty():
+							return null
+						style[key] = ref
+					"skin_mask", "mouth_mask":
+						var mask := resolve_file(val, "png", prefer_s3, fixture_origin, mirror_hosts)
+						if mask.is_empty():
+							return null
+						style[key] = mask
+					"expression_texture":
+						var tex := resolve_file(val, "webp", prefer_s3, fixture_origin, mirror_hosts)
+						if tex.is_empty():
+							return null
+						style[key] = tex
+					"material_textures":
+						if not val is Dictionary:
+							return null
+						var textures := {}
+						for mat_name: Variant in val:
+							if not mat_name is String:
+								return null
+							var mat_tex := resolve_file(val[mat_name], "webp", prefer_s3, fixture_origin, mirror_hosts)
+							if mat_tex.is_empty():
+								return null
+							textures[mat_name] = mat_tex
+						style[key] = textures
+					_:
+						style[key] = val
+			return CharacterDescription.from_wire({"kind": "parts", "model_id": "gw.parts.v1", "parts": parts, "style": style})
+		_:
+			return null

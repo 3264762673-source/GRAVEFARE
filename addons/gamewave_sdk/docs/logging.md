@@ -143,7 +143,7 @@ their own settings.
 | Event | Observations and interpretation |
 | --- | --- |
 | `gamewave.webrtc_health` | Every 10 seconds, plus retirement: transport/peer incarnations, connection and channel state, queue depths, configured ICE policy and whether TURN was configured. Browser samples include ICE state, a bounded state-event history and asynchronous `getStats()` results. |
-| `gamewave.sync_health` | Every 10 seconds, plus stop: Snapshot submissions per recipient, included entity IDs, decoded-frame accept/reject counts, last ticks, generation/view rejection and application counts. A bounded add/remove history and registered-entity inventory include map, generation, announcement status, position and visibility flags. |
+| `gamewave.sync_health` | Every 10 seconds, plus stop (when `connection_diagnostics=true`): Snapshot submissions per recipient, included entity IDs, decoded-frame accept/reject counts, last ticks, generation/view rejection and application counts, plus a bounded add/remove history and registered-entity inventory. Before a terminal client `SYNC_LIFECYCLE_TIMEOUT`, the SDK also emits a single WARN `gamewave.sync_health` record (`event_type=sync_lifecycle_timeout`, retaining `level=WARN`/`log_level=WARN` in both local logs and client telemetry) carrying non-PII cause classification (`assembly_incomplete`, `manifest_missing`, `entity_not_spawned`, `baseline_missing`, `period_mismatch`), revision/tick frontier, UDP/reliable recovery flags, up to 8 unresolved entity summaries, bounded client state rejection counts and all 5 configured delivery stream counters (including `sdk.installation` send/ack/expire and `sdk.reliable` `confirmed_sequence`). |
 
 Browser selected-pair evidence follows the transport's `selectedCandidatePairId`;
 the record keeps candidate **types** and protocols, not IP addresses, candidate
@@ -276,21 +276,33 @@ own network contract, and counters describe SDK-initiated attempts.
 | Sustained upload credit | 4 KiB/second |
 | Initial upload credit | 4 KiB |
 | Maximum saved credit | 1 MiB + 1 KiB request allowance |
-| Preferred routine batch body | 1 KiB; a larger first event sends alone |
+| Preferred routine batch body | 1 KiB initially, up to 8 KiB for eligible backlog |
 | Preferred lifecycle/playtime batch body | 4 KiB, under the same credit and hard cap |
 | Maximum batch JSON body, including envelope/UTF-8 | 1 MiB |
 | Maximum normalized single-event payload (collector encoding) | 32 KiB |
 | Estimated request allowance charged per attempt | 1 KiB |
 | Pending envelope bytes, including in-flight events | 1 MiB |
-| Event lifetime from original admission | 30 seconds; actual performance incident evidence excludes gameplay-only suspension time |
-| Minimum time between attempts | 5 seconds |
+| Event lifetime from original admission | 30 seconds with the gameplay suspension exceptions below |
+| Minimum time between ordinary attempts | 5 seconds |
 
 These numbers account for the JSON body plus an estimated request allowance,
 not measured socket/TLS bytes or an operating-system bandwidth reservation.
 Credit starts at 4 KiB and replenishes at 4 KiB/second, up to the saved-credit
 cap. The hard cap does not immediately grant a 1 MiB startup burst. Routine
-batches prefer 1 KiB; a larger first event is sent alone after its full cost
-becomes available. A large event may expire before sufficient credit accumulates.
+batches start at 1 KiB. After a successful response within 200 ms with no
+rejections, the same destination may group up to 8 KiB for its next ordinary
+upload within 15 seconds. Attempts consume this opportunity. Provider changes
+clear it. An HTTP receipt applies only to the resolved host and path of that
+request. Changing the provider URL, shared client address or endpoint cannot
+carry the receipt over to a different destination. During observed gameplay, expansion also needs a fresh quiet sample
+(within two seconds, positive RTT below 150 ms, measured loss below 2%, measured
+outgoing traffic below 256 B/s, a measured empty queue and no known probe or simulation pressure).
+Congestion, health reports and retries retain small grouping. A larger first
+event can still travel alone after its full cost becomes available. Advanced
+telemetry configuration can set `target_batch_bytes` to 1024..8192 for backlog,
+subject to the hard body cap. Games need no change. Upgrade and rebuild clients
+for this behavior. An HTTP receipt does not guarantee that uplink bandwidth
+will remain available. A large event may expire before sufficient credit accumulates.
 Retries spend credit again; every request still charges the 1 KiB allowance.
 A browser/native HTTP request still shares the user's uplink with gameplay.
 The SDK cannot guarantee zero impact on an arbitrarily slow or congested link.
@@ -374,17 +386,53 @@ process CPU or frame time. Local native/browser stress comparisons establish
 their stated measured limits; they do not certify every device or custom adapter.
 
 With a rebuilt Web host and a compatible Client, normal platform exit keeps the
-iframe and telemetry channel alive while SDK shutdown samples the final duration,
-records departure and drains both destinations under one deadline. SDK cleanup
-has up to 12 seconds for negotiated Web exit, including paced final delivery.
-Ordinary shutdown gives final telemetry at most 250 milliseconds after game
-cleanup, within its remaining deadline. Joining an older flush cannot extend
-the caller-owned window. Telemetry failure alone does not mark
-completed game cleanup as unclean; undelivered final records may be lost. The
-host also preserves the existing final filesystem synchronization window.
+iframe and telemetry channel alive while the SDK samples the final duration
+and records departure. Negotiated Web exit allows up to 12 seconds for SDK
+cleanup. After game cleanup, both destinations share one final nonrenewable
+direct-upload allowance of up to 64 KiB, capped by the configured burst. This
+amount includes 1 KiB per attempt for request overhead. It lets queued reports
+(including direct control-plane entry diagnostics that do not traverse the host
+handoff bridge) send immediately during the usual five- or ten-second interval.
+Session reports get the first turn. Each request still requires the current
+identity, an available upload slot and an eligible destination. Authentication
+and server retry delays still apply.
+
+Both Web and native capability hosts can request this negotiated exit.
+After game cleanup, a recent successful receipt can let queued direct detail and
+health reports share bodies up to 32 KiB (bounded by `max_batch_bytes`),
+including retries. The target uses the observed body bytes and response time,
+aiming for approximately 2.5 seconds per request so healthy public-internet
+round-trip latency ramps quickly past 1 KiB while slow uplinks stay well below
+the five-second HTTP deadline. Unknown, failed or expired destinations retain
+the small preference. Each receipt is single-use, expires after fifteen seconds
+and belongs to its original provider and URL. This avoids spending the terminal
+allowance on many small requests without blindly enlarging uploads on a slow
+link. Session observations keep their separate FIFO batches. The 50-event limit,
+configured hard body cap, shared 64 KiB terminal allowance and per-attempt
+overhead still apply. Direct exit batches also ship any non-empty prefix
+prepared within the 2,000-microsecond frame budget instead of discarding and
+re-preparing the same large body. Event IDs, fields, authentication, server
+retry deadlines and actual upload receipts are unchanged. Ordinary uploads and
+cancellable window departure retain their existing grouping. Existing hosts need
+no new capability; games must be rebuilt with this SDK for the grouping change
+to take effect.
+It finishes when queued reports are settled. First attempts, uploads
+awaiting a receipt and retries after a temporary failure can use the
+time left in the original 12 seconds. Retry counts and delays still apply.
+Game cleanup uses part of the same time. Each retry uses the original event
+IDs and consumes upload credit. Without an active upload or a queued report,
+the SDK allows 250 milliseconds of idle waiting. Ordinary shutdown retains
+its 250 millisecond telemetry window. The host preserves the final filesystem
+synchronization window. Once the allowance runs out, remaining reports
+use ordinary spacing. If the collector rejects a batch with HTTP 400, 413
+or 422 during host exit, that batch consumes its allowance once. Later batches
+can still send within the remaining deadline. Authentication and destination
+failures keep their existing handling. Undelivered reports can be lost if the service
+stays unavailable or the deadline expires.
+Telemetry failure alone leaves completed game cleanup marked clean.
 Account replacement and forced retirement still fence the old channel immediately.
-Old hosts retain their existing exit behavior; an unresponsive SDK reaches the
-host's bounded fallback. Browser tab closure, process termination and network
+Old hosts retain their existing exit behavior. An unresponsive SDK reaches
+the host's bounded fallback. Browser tab closure, process termination and network
 failure can still lose the final observations. Games add no exit handshake.
 
 Gameplay collection starts with a two-second observation grace before starting
@@ -402,13 +450,17 @@ limits apply.
 
 No flush, retry or alternate telemetry destination bypasses this gate. During an observed session, ordinary error admission leaves room below the queue high-water mark for the pending health/incident report. A newly attached observer also sheds
 only queued excess errors to restore that headroom. Its candidates stay local and
-unconsumed. A queued report with actual incident records subtracts only the
-owner's monotonic gameplay suspension clock from its age; ordinary errors keep
-wall-clock expiry. Queue count/bytes, retry/auth policy and explicit close remain
+unconsumed. When local submission explicitly rejects an incident snapshot,
+the next eligible report can carry its worst samples again. This does not force
+a flush. Local observers may see both attempts. Queued performance incident
+records, the first playable frame and effective play intervals exclude gameplay
+upload suspension since admission from their age. The frame and intervals
+also expire after one hour of total elapsed time. Ordinary errors and other
+lifecycle actions keep wall-clock expiry. Queue count/bytes, retry/auth policy and explicit close remain
 authoritative. Suspension accrues no upload credit. Resume does not refund attempted bytes or
 create extra credit. Recovery summaries retain cumulative `gameplay_paused_ms`
 so an upload gap is distinguishable from no observation.
-Small events aggregate only to the 1 KiB target, while a single health/incident
+Active gameplay keeps the 1 KiB routine target, while a single health/incident
 event may use the configured hard body cap. The initial 4 KiB credit does not
 grant a full 1 MiB burst; a larger event waits for its complete byte cost.
 
@@ -428,8 +480,9 @@ free queue bytes for one configured bounded report before consuming its interval
 an oversized identity or payload can still be rejected and counted. The queue keeps the newest pending snapshot for the same
 game/release/session/observer; older retries and reordered older submissions cannot
 displace it. A health snapshot is selected ahead of bulk error records, but still
-spends the same credit. Expired observations are discarded before submission;
-network recovery and explicit flush cannot bypass byte pacing or replay the whole
+spends the same credit. Expired observations are discarded before submission. A deferred local warning
+summarizes expired event counts at most once per 30 seconds per owner. No event
+data is logged and the warning is excluded from error capture. Network recovery and explicit flush cannot bypass byte pacing or replay the whole
 backlog at once. Flush remains a deadline-bounded best-effort operation and may
 return a timeout with unsent diagnostics.
 
@@ -827,3 +880,23 @@ Collector before logging. It is excluded from the public run journal. New
 published games must include this SDK revision; an old game's SDK cannot acquire
 this behavior without rebuilding. Native hosts also need the optional external
 Player getter; no engine patch or runtime overlay is required.
+
+## Host durable exit telemetry handoff
+
+During negotiated `host_exit` after gameplay cleanup, save confirmation and
+server departure have finished, a compatible Web or Desktop Host may durably
+persist a validated telemetry batch to host-managed storage for background
+retry upload and acknowledge that persistence with `"handoff": "persisted"` in
+the normal batch receipt.
+
+When the SDK receives that receipt with `accepted > 0` during `host_exit`, it
+records host-persisted and direct server-uploaded counts separately
+(`handed_off_batches`, `handed_off_events`, `server_uploaded_batches`,
+`server_uploaded_events`) and drains remaining queued batches for that same
+destination locally in up to 56 KiB / 50-event batches (leaving headroom below
+desktop 64 KiB timing IPC framing limits) without waiting on gameplay network
+pacing or congestion throttling. The receipt is single-use, scoped to the active
+destination and provider generation, ignored during ordinary gameplay, and
+revoked on any failure, timeout, provider replacement or non-persisted response.
+Older Hosts and fallback paths that omit `"handoff": "persisted"` keep the
+unchanged direct upload allowance, pacing, retries and exit deadline.

@@ -13,7 +13,19 @@ const MAX_TEXTURE_EDGE := 4096
 const MAX_TEXTURE_PIXELS := 32 * 1024 * 1024
 const _WEB_READ_CHUNK_BYTES := 10 * 1024 * 1024
 const _MAX_ASSET_ATTEMPTS := 8
-const _MAX_GLB_VERTICES := 250000
+const _MAX_GLB_VERTICES := 500000
+const _CACHE_DIR := "user://character_cache"
+const _TMP_STALE_SECONDS := 600
+
+static var _disk_cache_max_bytes := 512 * 1024 * 1024
+static var _disk_cache_max_files := 256
+static var _tmp_stale_seconds := _TMP_STALE_SECONDS
+static var _cache_lock := Mutex.new()
+static var _cache_access: Dictionary[String, int] = {}
+static var _pinned_files: Dictionary[String, int] = {}
+static var _cache_tick := 0
+static var _disk_write_count := 0
+static var _startup_pruned := false
 
 enum CachePolicy { DEFAULT, RETRY_BROWSER_CONNECTION, BYPASS_BROWSER }
 
@@ -26,9 +38,18 @@ class Transfer extends RefCounted:
 	var consumers := 0
 	var done := false
 	var path := ""
+	var pinned_path := ""
 	var error := ""
 
+	func release_pin() -> void:
+		if pinned_path.is_empty():
+			return
+		var p := pinned_path
+		pinned_path = ""
+		CharacterAssetLoader._unpin_cache_file(p)
+
 var _flight: Transfer
+var _held_pin := ""
 signal _first_attempt_failed
 
 var _browser_cache_suspect := false
@@ -36,14 +57,14 @@ var _retry_transient := false
 var _priority := 0
 var _generation := 0
 var _request: HTTPRequest
-var _resource_task: Object
+var _resource_task: Variant
 ## Error code of the last failed [method fetch].
 var last_error := ""
 
 ## Cancels any in-flight download.
 func cancel() -> void:
 	_generation += 1
-	var task := _resource_task
+	var task: Variant = _resource_task
 	_resource_task = null
 	ResourceTask.cancel(task)
 	if _flight != null:
@@ -52,21 +73,50 @@ func cancel() -> void:
 		_request.cancel_request()
 		_request.queue_free()
 	_request = null
+	_set_held_pin("")
+
+func _set_held_pin(path: String) -> void:
+	if _held_pin == path:
+		return
+	var previous := _held_pin
+	_held_pin = ""
+	if not path.is_empty() and _is_cache_path(path):
+		_pin_cache_file(path)
+		_held_pin = path
+	if not previous.is_empty():
+		_unpin_cache_file(previous)
+
+func _release_held_pin() -> void:
+	_set_held_pin("")
 
 ## Returns the local cache path of the GLB for [param d], downloading and verifying it (size, GLB header, SHA-256, texture limits) if absent. Hosts must be in [member CharacterDefinition.allowed_asset_hosts] or be local when allowed. Returns an empty string on failure and sets [member last_error].
 func fetch(d: CharacterDescription, definition: CharacterDefinition) -> String:
 	return await _fetch_reference(d.asset_url, d.asset_sha256, "glb", definition, d._asset_brotli, d._has_catalog_assets())
+
+static func _validate_asset_url(url: String, definition: CharacterDefinition, catalog_asset: bool, debug_build: bool = OS.is_debug_build()) -> String:
+	if not url.begins_with("https://") and not url.begins_with("http://"):
+		return "ASSET_URL_REJECTED"
+	var host := url.split("://", true, 1)[-1].split("/", true, 1)[0].split("?", true, 1)[0]
+	if host.is_empty() or "@" in host or "#" in url:
+		return "ASSET_URL_REJECTED"
+	var local := Parts.is_local_authority(host)
+	var local_allowed := definition.allow_local_assets and debug_build
+	if url.begins_with("http://") and not (local and local_allowed):
+		return "ASSET_URL_REJECTED"
+	if local:
+		return "" if local_allowed else "ASSET_HOST_REJECTED"
+	if not (catalog_asset and url.begins_with("https://")) and host not in definition.allowed_asset_hosts:
+		return "ASSET_HOST_REJECTED"
+	return ""
 
 func _fetch_reference(url: String, digest: String, format: String, definition: CharacterDefinition, brotli: Dictionary = {}, catalog_asset := false) -> String:
 	cancel()
 	_browser_cache_suspect = false
 	last_error = ""
 	var generation := _generation
-	var host := url.split("://", true, 1)[-1].split("/", true, 1)[0]
-	if "@" in host or "#" in url: return _fail("ASSET_URL_REJECTED")
-	var local := host.begins_with("127.0.0.1:") or host.begins_with("localhost:")
-	if url.begins_with("http://") and not (definition.allow_local_assets and OS.is_debug_build() and local): return _fail("ASSET_URL_REJECTED")
-	if not local and not (catalog_asset and url.begins_with("https://")) and host not in definition.allowed_asset_hosts: return _fail("ASSET_HOST_REJECTED")
+	var url_error := _validate_asset_url(url, definition, catalog_asset)
+	if not url_error.is_empty():
+		return _fail(url_error)
 	var queue := Preparation.for_tree(get_tree())
 	var key := digest + "." + format
 	var managed := _uses_resource_capability()
@@ -112,6 +162,8 @@ static func _next_retry_delay(seconds: float) -> float:
 func _join_flight(queue: Node, key: String, url: String, digest: String, format: String, brotli: Dictionary, generation: int) -> String:
 	var source := get_script()
 	while _current(generation):
+		if not is_instance_valid(queue) or queue._stopping:
+			return ""
 		var flight := queue.flights.get(key) as Transfer
 		if flight == null or flight.consumers == 0:
 			flight = Transfer.new()
@@ -124,13 +176,20 @@ func _join_flight(queue: Node, key: String, url: String, digest: String, format:
 		_flight = flight
 		flight.consumers += 1
 		while _current(generation) and not flight.done:
+			if not is_instance_valid(queue) or queue._stopping:
+				break
 			await get_tree().process_frame
 		if not _current(generation):
 			return ""
+		var resolved_path := flight.path if flight.done else ""
+		if not resolved_path.is_empty():
+			_set_held_pin(resolved_path)
 		_release(flight)
-		if not flight.path.is_empty():
+		if not flight.done:
+			return ""
+		if not resolved_path.is_empty():
 			last_error = ""
-			return flight.path
+			return resolved_path
 		# A different mirror or transfer hint can still succeed. Each consumer
 		# authorizes its own URL before it can share a content-addressed result.
 		if flight.url == url and flight.brotli == brotli:
@@ -141,12 +200,16 @@ func _join_flight(queue: Node, key: String, url: String, digest: String, format:
 func _release(flight: Transfer) -> void:
 	_flight = null
 	flight.consumers -= 1
-	if flight.consumers == 0 and not flight.done and is_instance_valid(flight.runner):
-		flight.runner.cancel()
+	if flight.consumers <= 0:
+		if flight.done:
+			flight.release_pin()
+		elif is_instance_valid(flight.runner):
+			flight.runner.cancel()
 
 static func _queued_flight_wanted(queue: Node, key: String, flight: Transfer) -> bool:
 	if flight.consumers > 0:
 		return true
+	flight.release_pin()
 	if queue.flights.get(key) == flight:
 		queue.flights.erase(key)
 	return false
@@ -157,10 +220,14 @@ static func _run_flight(queue: Node, key: String, digest: String, format: String
 	runner._browser_cache_suspect = flight.browser_cache_suspect
 	queue.add_child(runner)
 	flight.path = await runner._fetch_verified(flight.url, digest, format, flight.brotli, queue, flight.priority)
+	if not flight.path.is_empty() and _is_cache_path(flight.path):
+		flight.pinned_path = flight.path
 	flight.browser_cache_suspect = runner._browser_cache_suspect
 	flight.error = runner.last_error
 	flight.done = true
-	if queue.flights.get(key) == flight:
+	if flight.consumers <= 0:
+		flight.release_pin()
+	if is_instance_valid(queue) and queue.flights.get(key) == flight:
 		queue.flights.erase(key)
 	runner.queue_free()
 
@@ -171,11 +238,16 @@ func _fetch_verified(url: String, digest: String, format: String, brotli: Dictio
 	var generation := _generation
 	var wanted := _current.bind(generation)
 	var limit := MAX_BYTES if format == "glb" else (128 * 1024 if format == "json" else 4 * 1024 * 1024)
-	var cache := "user://character_cache/" + digest + "." + format
-	if not _uses_resource_capability() and FileAccess.file_exists(cache):
-		var cached: Variant = await queue.in_background(_valid_cache.bind(cache, limit, digest, format), wanted, priority)
+	var cache := _CACHE_DIR + "/" + digest + "." + format
+	var managed := _uses_resource_capability()
+	if not managed and FileAccess.file_exists(cache):
+		var hit_pin := [false]
+		var cached: Variant = await queue.in_background(_valid_cache.bind(cache, limit, digest, format, hit_pin), wanted, priority)
+		if cached == true and _current(generation):
+			return cache
+		if hit_pin[0]:
+			_unpin_cache_file(cache)
 		if not _current(generation): return ""
-		if cached == true: return cache
 	var bytes := PackedByteArray()
 	var policy := CachePolicy.DEFAULT
 	if OS.has_feature("web"):
@@ -186,6 +258,7 @@ func _fetch_verified(url: String, digest: String, format: String, brotli: Dictio
 		if not last_error.is_empty(): return ""
 		var decoded: Variant = await queue.in_background(_decode.bind(packed, brotli, digest), wanted, priority)
 		if not _current(generation): return ""
+		if not decoded is PackedByteArray: return _fail("ASSET_INVALID")
 		bytes = decoded
 		if bytes.is_empty(): return _fail("ASSET_INVALID")
 	else:
@@ -196,16 +269,58 @@ func _fetch_verified(url: String, digest: String, format: String, brotli: Dictio
 		if not _current(generation): return ""
 		if valid != true: return _fail("ASSET_INVALID")
 	var temporary := "%s.%d.%d.tmp" % [cache, OS.get_process_id(), get_instance_id()]
-	var stored: Variant = await queue.in_background(_store.bind(bytes, temporary, cache), wanted, priority)
+	var store_pin := [false]
+	var stored: Variant = await queue.in_background(_store.bind(bytes, temporary, cache, digest, format, limit, managed, store_pin), wanted, priority)
+	if stored == true and _current(generation):
+		return cache
+	if store_pin[0]:
+		_unpin_cache_file(cache)
 	if not _current(generation): return ""
-	if stored != true: return _fail("ASSET_CACHE_UNAVAILABLE")
-	return cache
+	return _fail("ASSET_CACHE_UNAVAILABLE")
 
-static func _valid_cache(path: String, limit: int, digest: String, format: String) -> bool:
+static func _try_pin_existing(path: String) -> bool:
+	if not _is_cache_path(path):
+		return false
+	var file_name := path.get_file()
+	if file_name.is_empty():
+		return false
+	_cache_lock.lock()
+	if not FileAccess.file_exists(path):
+		_cache_lock.unlock()
+		return false
+	_pinned_files[file_name] = _pinned_files.get(file_name, 0) + 1
+	_cache_tick += 1
+	_cache_access[file_name] = _cache_tick
+	_cache_lock.unlock()
+	return true
+
+static func _valid_cache(path: String, limit: int, digest: String, format: String, pin_box: Variant = null) -> bool:
+	var should_pin: bool = pin_box is Array and not (pin_box as Array).is_empty()
+	var pinned := _try_pin_existing(path)
+	if _is_cache_path(path) and not pinned:
+		return false
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null or file.get_length() > limit:
+		if file != null:
+			file.close()
+		if pinned:
+			_unpin_cache_file(path, false)
 		return false
-	return _verify_reference(file.get_buffer(file.get_length()), digest, format)
+	var bytes := file.get_buffer(file.get_length())
+	file.close()
+	var ok := _verify_reference(bytes, digest, format)
+	if not ok:
+		if pinned:
+			_unpin_cache_file(path, false)
+		return false
+	if should_pin and pinned:
+		pin_box[0] = true
+	elif pinned:
+		_unpin_cache_file(path, false)
+	if not _startup_pruned:
+		_startup_pruned = true
+		_prune_disk_cache(path.get_base_dir(), path.get_file())
+	return true
 
 static func _decode(packed: PackedByteArray, brotli: Dictionary, digest: String) -> PackedByteArray:
 	if packed.size() == int(brotli.size_bytes) and _sha256(packed) == brotli.sha256:
@@ -214,35 +329,258 @@ static func _decode(packed: PackedByteArray, brotli: Dictionary, digest: String)
 			return decoded
 	return PackedByteArray()
 
-static func _store(bytes: PackedByteArray, temporary: String, path: String) -> bool:
-	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
+static func _touch_cache_entry(file_name: String) -> void:
+	_cache_lock.lock()
+	_cache_tick += 1
+	_cache_access[file_name] = _cache_tick
+	_cache_lock.unlock()
+
+static func _is_cache_path(path: String) -> bool:
+	return path.begins_with(_CACHE_DIR + "/") or path.begins_with(_CACHE_DIR + "_")
+
+static func _pin_cache_file(path: String) -> void:
+	if not _is_cache_path(path):
+		return
+	var file_name := path.get_file()
+	if file_name.is_empty():
+		return
+	_cache_lock.lock()
+	_pinned_files[file_name] = _pinned_files.get(file_name, 0) + 1
+	_cache_tick += 1
+	_cache_access[file_name] = _cache_tick
+	_cache_lock.unlock()
+
+static func _unpin_cache_file(path: String, prune := true) -> void:
+	if not _is_cache_path(path):
+		return
+	var file_name := path.get_file()
+	if file_name.is_empty():
+		return
+	var released := false
+	_cache_lock.lock()
+	var count: int = _pinned_files.get(file_name, 0)
+	if count <= 1:
+		if _pinned_files.has(file_name):
+			_pinned_files.erase(file_name)
+			released = true
+	else:
+		_pinned_files[file_name] = count - 1
+	_cache_lock.unlock()
+	if released and prune:
+		var dir_path := path.get_base_dir()
+		if not dir_path.is_empty() and DirAccess.dir_exists_absolute(dir_path):
+			_prune_disk_cache(dir_path)
+
+static func _store(bytes: PackedByteArray, temporary: String, path: String, digest := "", format := "", limit := MAX_BYTES, reuse_existing := false, pin_box: Variant = null) -> bool:
+	var dir_path := path.get_base_dir()
+	var file_name := path.get_file()
+	var should_pin: bool = pin_box is Array and not (pin_box as Array).is_empty()
+	DirAccess.make_dir_recursive_absolute(dir_path)
+	if reuse_existing and _try_pin_existing(path):
+		var existing := FileAccess.open(path, FileAccess.READ)
+		var existing_ok := false
+		if existing != null and existing.get_length() == bytes.size():
+			var existing_bytes := existing.get_buffer(existing.get_length())
+			existing.close()
+			existing_ok = digest.is_empty() or _verify_reference(existing_bytes, digest, format)
+		elif existing != null:
+			existing.close()
+		if existing_ok:
+			if should_pin:
+				pin_box[0] = true
+			else:
+				_unpin_cache_file(path, false)
+			_prune_disk_cache(dir_path, file_name)
+			return true
+		_unpin_cache_file(path, false)
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		return false
 	var written := file.store_buffer(bytes)
 	file.close()
-	if written and DirAccess.rename_absolute(temporary, path) == OK:
+	var renamed := false
+	if written:
+		# Publish the renamed file and register its first pin under the same lock
+		# so concurrent pruning cannot observe an unpinned committed file.
+		_cache_lock.lock()
+		renamed = DirAccess.rename_absolute(temporary, path) == OK
+		if renamed:
+			_disk_write_count += 1
+			_cache_tick += 1
+			_cache_access[file_name] = _cache_tick
+			if should_pin and _is_cache_path(path) and not file_name.is_empty():
+				_pinned_files[file_name] = _pinned_files.get(file_name, 0) + 1
+				pin_box[0] = true
+		_cache_lock.unlock()
+	if renamed:
+		_prune_disk_cache(dir_path, file_name)
 		return true
 	DirAccess.remove_absolute(temporary)
 	return false
 
+static func _prune_disk_cache(cache_dir: String, protected_file := "", now_override := -1) -> void:
+	_cache_lock.lock()
+	var dir := DirAccess.open(cache_dir)
+	if dir == null:
+		_cache_lock.unlock()
+		return
+	var now_sec := now_override if now_override >= 0 else int(Time.get_unix_time_from_system())
+	var stale_threshold := _tmp_stale_seconds
+	var entries: Array[Dictionary] = []
+	var total_bytes := 0
+	var max_bytes := _disk_cache_max_bytes
+	var max_files := _disk_cache_max_files
+	dir.list_dir_begin()
+	while true:
+		var name := dir.get_next()
+		if name.is_empty():
+			break
+		if dir.current_is_dir():
+			continue
+		var full := cache_dir.path_join(name)
+		if name.ends_with(".tmp"):
+			# Only reclaim temporary files past the conservative age threshold so active
+			# writers in this or another sharing process can still rename their commits.
+			var modified := FileAccess.get_modified_time(full)
+			if modified > 0 and now_sec - modified >= stale_threshold:
+				DirAccess.remove_absolute(full)
+			continue
+		var f := FileAccess.open(full, FileAccess.READ)
+		if f == null:
+			continue
+		var size := f.get_length()
+		f.close()
+		total_bytes += size
+		var access_tick: int = _cache_access.get(name, 0)
+		var modified_time := FileAccess.get_modified_time(full)
+		entries.append({
+			"name": name,
+			"path": full,
+			"size": size,
+			"has_tick": access_tick > 0,
+			"tick": access_tick,
+			"mtime": modified_time,
+		})
+	dir.list_dir_end()
+	if total_bytes > max_bytes or entries.size() > max_files:
+		entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			if a.has_tick != b.has_tick:
+				return not a.has_tick
+			if a.has_tick:
+				return a.tick < b.tick
+			if a.mtime != b.mtime:
+				return a.mtime < b.mtime
+			return String(a.name) < String(b.name)
+		)
+		var remaining := entries.size()
+		for entry: Dictionary in entries:
+			if total_bytes <= max_bytes and remaining <= max_files:
+				break
+			if entry.name == protected_file or _pinned_files.get(entry.name, 0) > 0:
+				continue
+			if DirAccess.remove_absolute(entry.path) == OK:
+				total_bytes -= int(entry.size)
+				remaining -= 1
+				_cache_access.erase(entry.name)
+	_cache_lock.unlock()
+
 # The inbox receiver survives a cancelled consumer so a late response still
 # retires the host's temporary file. Only the matching request owns that file.
 class DesktopAsset extends Node:
+	const ABANDON_CLEANUP_SECONDS := 60.0
+	static var _expired_by_host: Dictionary = {}
+
 	var id := Crypto.new().generate_random_bytes(16).hex_encode()
 	var limit: int
 	var done := false
 	var abandoned := false
 	var error := "ASSET_DOWNLOAD_FAILED"
 	var bytes := PackedByteArray()
+	var host: Object
+	var abandon_cleanup_seconds := ABANDON_CLEANUP_SECONDS
+	var _cleanup_scheduled := false
+
+	static func _retire_temp_file(message: Dictionary) -> void:
+		if message.get("ok") != true:
+			return
+		var data: Dictionary = message.get("data", {})
+		var path: String = data.get("path", "")
+		if path.is_absolute_path() and path.get_file().begins_with("avatar-") and path.ends_with(".bin"):
+			DirAccess.remove_absolute(path)
+
+	static func _register_expired(target_host: Object, request_id: String) -> void:
+		for stale_key in _expired_by_host.keys():
+			if (_expired_by_host[stale_key].host as WeakRef).get_ref() == null:
+				_expired_by_host.erase(stale_key)
+		if not is_instance_valid(target_host) or not target_host.has_signal("avatar_asset_received"):
+			return
+		var host_key := target_host.get_instance_id()
+		var entry: Dictionary = _expired_by_host.get(host_key, {})
+		if entry.is_empty():
+			var callback := _on_expired_host_message.bind(host_key)
+			entry = {"host": weakref(target_host), "ids": {}, "callback": callback}
+			_expired_by_host[host_key] = entry
+			target_host.connect("avatar_asset_received", callback)
+		entry.ids[request_id] = true
+
+	static func _on_expired_host_message(message: Dictionary, host_key: int) -> void:
+		var entry: Dictionary = _expired_by_host.get(host_key, {})
+		if entry.is_empty():
+			return
+		var request_id := str(message.get("request_id", ""))
+		var ids: Dictionary = entry.ids
+		if not ids.has(request_id):
+			return
+		ids.erase(request_id)
+		_retire_temp_file(message)
+		if ids.is_empty():
+			_disconnect_expired_host(host_key)
+
+	static func _disconnect_expired_host(host_key: int) -> void:
+		var entry: Dictionary = _expired_by_host.get(host_key, {})
+		if entry.is_empty():
+			return
+		_expired_by_host.erase(host_key)
+		var target_host: Object = (entry.host as WeakRef).get_ref()
+		var callback: Callable = entry.callback
+		if is_instance_valid(target_host) and target_host.has_signal("avatar_asset_received") and target_host.is_connected("avatar_asset_received", callback):
+			target_host.disconnect("avatar_asset_received", callback)
+
+	func _disconnect_host() -> void:
+		if is_instance_valid(host) and host.has_signal("avatar_asset_received") and host.is_connected("avatar_asset_received", receive):
+			host.disconnect("avatar_asset_received", receive)
+		host = null
+
+	func _exit_tree() -> void:
+		_disconnect_host()
 
 	func abandon() -> void:
+		if abandoned:
+			return
 		abandoned = true
-		if done: queue_free()
+		if done:
+			_disconnect_host()
+			queue_free()
+			return
+		if _cleanup_scheduled or not is_inside_tree():
+			return
+		_cleanup_scheduled = true
+		var timer := get_tree().create_timer(abandon_cleanup_seconds, true, false, true)
+		timer.timeout.connect(_on_abandon_timeout, CONNECT_ONE_SHOT)
+
+	func _on_abandon_timeout() -> void:
+		if done or is_queued_for_deletion():
+			return
+		done = true
+		var target_host := host
+		_disconnect_host()
+		_register_expired(target_host, id)
+		queue_free()
 
 	func receive(message: Dictionary) -> void:
 		if done or message.get("request_id") != id: return
 		done = true
+		_disconnect_host()
 		if message.get("ok") == true:
 			var data: Dictionary = message.get("data", {})
 			var path: String = data.get("path", "")
@@ -280,11 +618,15 @@ func _download_reference(url: String, digest: String, limit: int, timeout: float
 		return await _download(url, limit, timeout, generation, policy)
 	var reply := DesktopAsset.new()
 	reply.limit = limit
+	reply.host = host
 	Preparation.for_tree(get_tree()).add_child(reply)
 	tree_exiting.connect(reply.abandon, CONNECT_ONE_SHOT)
 	host.connect("avatar_asset_received", reply.receive)
 	var started: int = host.call("get_avatar_asset", url, digest, reply.id)
 	if started != OK:
+		if tree_exiting.is_connected(reply.abandon):
+			tree_exiting.disconnect(reply.abandon)
+		reply._disconnect_host()
 		reply.queue_free()
 		last_error = "ASSET_REQUEST_FAILED" if started == ERR_BUSY else "ASSET_REQUEST_REJECTED"
 		return PackedByteArray()
@@ -295,17 +637,19 @@ func _download_reference(url: String, digest: String, limit: int, timeout: float
 		reply.abandon()
 		last_error = "ASSET_DOWNLOAD_FAILED"
 		return PackedByteArray()
+	if tree_exiting.is_connected(reply.abandon):
+		tree_exiting.disconnect(reply.abandon)
 	last_error = reply.error
 	reply.queue_free()
 	return reply.bytes
 
 func _download_capability(url: String, digest: String, limit: int, timeout: float, generation: int) -> PackedByteArray:
-	var host := Launch.host()
+	var host: Variant = Launch.host()
 	if not is_instance_valid(host) or not host.has_method("get_cached_resource"):
 		last_error = "ASSET_REQUEST_REJECTED"
 		return PackedByteArray()
 	var launch_generation: Variant = Launch.context().get("generation")
-	var task: Object = host.call("get_cached_resource", {"kind": "immutable", "url": url, "sha256": digest}) as Object
+	var task: Variant = host.call("get_cached_resource", {"kind": "immutable", "url": url, "sha256": digest})
 	if not _current(generation) or not Launch.matches(host, launch_generation):
 		ResourceTask.cancel(task)
 		return PackedByteArray()
@@ -314,7 +658,7 @@ func _download_capability(url: String, digest: String, limit: int, timeout: floa
 		return PackedByteArray()
 	_resource_task = task
 	var deadline := Time.get_ticks_msec() + int(timeout * 1000)
-	while _current(generation) and Launch.matches(host, launch_generation) and Time.get_ticks_msec() < deadline:
+	while _current(generation) and is_instance_valid(task) and Launch.matches(host, launch_generation) and Time.get_ticks_msec() < deadline:
 		if task.call("is_completed"):
 			_resource_task = null
 			var result := ResourceTask.result(task)
@@ -327,7 +671,7 @@ func _download_capability(url: String, digest: String, limit: int, timeout: floa
 			last_error = "ASSET_HTTP_REJECTED" if error in ["not_authorized", "RESOURCE_NOT_AUTHORIZED"] else "ASSET_DOWNLOAD_FAILED"
 			return PackedByteArray()
 		await get_tree().process_frame
-	if _resource_task == task:
+	if is_same(_resource_task, task):
 		_resource_task = null
 		ResourceTask.cancel(task)
 		if _current(generation): last_error = "ASSET_DOWNLOAD_FAILED"
@@ -378,10 +722,13 @@ func _download(url: String, limit: int, timeout: float, generation: int, cache_p
 			request.cancel_request()
 			box.response = [HTTPRequest.RESULT_TIMEOUT, 0, [], PackedByteArray()]
 			break
-	if generation != _generation or not is_inside_tree(): return PackedByteArray()
+	if not _current(generation): return PackedByteArray()
 	request.queue_free()
 	_request = null
 	var response: Array = box.response
+	if response.size() < 4:
+		last_error = "ASSET_DOWNLOAD_FAILED"
+		return PackedByteArray()
 	if response[0] != HTTPRequest.RESULT_SUCCESS or response[1] != 200:
 		var status: int = response[1]
 		var elapsed_ms := Time.get_ticks_msec() - started
@@ -452,7 +799,7 @@ static func verify(bytes: PackedByteArray, digest: String, animation_only := fal
 	for skin: Variant in raw.get("skins",[]):
 		if not skin is Dictionary or not skin.get("joints") is Array or skin.joints.size()>256: return false
 	for accessor: Variant in raw.get("accessors",[]):
-		if not accessor is Dictionary or not _whole(accessor.get("count"),600000): return false
+		if not accessor is Dictionary or not _whole(accessor.get("count"),2000000): return false
 	var vertices:=0
 	for mesh: Variant in raw.get("meshes",[]):
 		if not mesh is Dictionary or not mesh.get("primitives") is Array or mesh.primitives.size()>128: return false

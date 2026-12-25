@@ -30,12 +30,28 @@ static func context() -> Dictionary:
 static func is_configured() -> bool:
 	return not _read().is_empty()
 
+# Only an advertised launch view opts into the capability ABI. A malformed
+# view must never fall back to a legacy bridge or unmanaged credentials.
+static func is_unsupported_host() -> bool:
+	return view() != null and not is_configured()
+
+static func unsupported_host_code() -> String:
+	return "HOST_ABI_INVALID" if is_unsupported_host() else ""
+
+static func unsupported_host_message() -> String:
+	return "The GameWave host launch view is invalid." if is_unsupported_host() else ""
+
+static func _is_isolated_desktop() -> bool:
+	if OS.has_feature("web") or OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios"):
+		return false
+	return _read().get("resource_pack_root") == "user://gamewave-resource-packs"
+
 static func host() -> Object:
 	if not is_configured() or not Engine.has_singleton("GameWaveHost"):
 		return null
 	return Engine.get_singleton("GameWaveHost")
 
-static func matches(expected_host: Object, generation: Variant) -> bool:
+static func matches(expected_host: Variant, generation: Variant) -> bool:
 	return generation != null and is_instance_valid(expected_host) and Engine.has_singleton("GameWaveHost") \
 		and Engine.get_singleton("GameWaveHost") == expected_host and _read().get("generation") == generation
 

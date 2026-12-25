@@ -80,6 +80,7 @@ class LeadBudget extends RefCounted:
 	var available := false
 
 var _time: _NetworkTime
+var _owner_history := preload("owner_prediction_history.gd").new()
 var _reference: _NetworkTimeSynchronizer
 var _tree: SceneTree
 var _authority_floor := -1
@@ -129,6 +130,11 @@ var _backlog_interval_tick := 0
 var _backlog_interval_frames := 0
 var _backlog_interval_peak := 0
 var _backlog_interval_longest := 0.0
+
+
+## Resolved at use time so tickrate negotiation also applies to the lead budget.
+func prediction_history_limit() -> int:
+	return _owner_history.limit(NetworkRollback.history_limit, _time.tickrate if _time != null else 0)
 
 
 func start(tree: SceneTree) -> Error:
@@ -345,7 +351,7 @@ func _realized_lead() -> float:
 func _input_upper() -> float:
 	var rtt_ticks := maxf(0.0, _reference.rtt) * _time.tickrate
 	return maxf(1.0, minf(float(SimulationEntity.MAX_INPUT_FUTURE_TICKS),
-		minf(float(INPUT_QUEUE_FRAMES), float(NetworkRollback.history_limit) - rtt_ticks)) - 1.0)
+		minf(float(INPUT_QUEUE_FRAMES), float(prediction_history_limit()) - rtt_ticks)) - 1.0)
 
 
 func _input_horizon() -> float:
@@ -382,7 +388,7 @@ func regulate_input_lead(frame_seconds: float) -> void:
 		high = maxf(high, sample.margin)
 		margins.append(sample.margin)
 	var admission := _input_upper() - 2.0 - high - _timing_growth * _input_horizon()
-	var history_room := float(NetworkRollback.history_limit) - 2.0 - _lead_budget.history_span
+	var history_room := float(prediction_history_limit()) - 2.0 - _lead_budget.history_span
 	var collision_room := float(CollisionHistory.MAX_EXTRAPOLATION_TICKS) - 2.0 - _lead_budget.collision_span
 	_lead_cap = 0.25 * rate
 	_lead_binding = "time"
@@ -414,7 +420,7 @@ func regulate_input_lead(frame_seconds: float) -> void:
 		_lead_safe_since = -1.0
 		var repaired := clampf(_lead_cap, 0.0, applied)
 		_timeline.input_lead = repaired / rate
-		var hard := _lead_budget.history_span > NetworkRollback.history_limit \
+		var hard := _lead_budget.history_span > prediction_history_limit() \
 			or _lead_budget.collision_span > CollisionHistory.MAX_EXTRAPOLATION_TICKS \
 			or admission_now >= _input_upper()
 		var reanchor := hard and not _lead_reanchored
@@ -608,7 +614,7 @@ func observe_input_timing(entity_key: String, sequence: int, margin: int, sent_s
 	# replay history: an own checkpoint is about margin + RTT old when it arrives.
 	var rtt_ticks := maxf(0.0, _reference.rtt) * rate
 	var upper := maxf(1.0, minf(float(SimulationEntity.MAX_INPUT_FUTURE_TICKS),
-		minf(float(INPUT_QUEUE_FRAMES), float(NetworkRollback.history_limit) - rtt_ticks)) - 1.0)
+		minf(float(INPUT_QUEUE_FRAMES), float(prediction_history_limit()) - rtt_ticks)) - 1.0)
 	var lower := 1.0 - float(INPUT_BEHIND_TICKS)
 	var horizon := maxf(0.0, _reference.rtt) + 2.0 * float(INPUT_FEEDBACK_TICKS) / rate
 	var predicted := float(margin) + _timing_growth * horizon

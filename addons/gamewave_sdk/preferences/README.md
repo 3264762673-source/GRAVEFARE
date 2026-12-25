@@ -11,7 +11,10 @@ An old session's delayed cleanup cannot clear its replacement's synchronization 
 
 Recommended for playable clients with audio or keyboard controls, including
 custom UIs. Follow [widget selection and shared styling](../docs/integration.md#optional-sdk-widgets)
-for optional scope, theme overrides and the brief delivery note.
+for optional scope, theme overrides and the brief delivery note. Do **not** add
+a language selector section to `SettingsPanel` or save a language preference in
+`PlayerPreferences`: runtime language selection and in-game language switching
+are owned by the GameWave platform host (see [local translations](../docs/i18n.md)).
 
 Installing the SDK does not create a settings entry. When replacing template UI,
 wire the chosen settings panel into the new UI or deliberately omit it.

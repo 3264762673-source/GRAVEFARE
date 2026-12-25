@@ -29,25 +29,56 @@ test the actual exported game on the supported Native and Web runtimes.
 ## Add an in-app shop
 
 Read [Commerce](commerce.md) before adding a shop. Use
-`GameCommerce.for_client(self)` for live products and SDK-owned HTTP purchase
-orchestration on Web and Native. The SDK owns private initialization, context
-renewal, its durable purchase intent and independent pending/refund scans. Host
-only confirms the exact payment and handles necessary recharge. The game sends
-only product/query/report business fields.
+`GameCommerce.for_client(self)` and keep calling `await commerce.purchase(product)`
+(`GameCommerce.purchase(product)`) on Web and Native. The trusted Host
+coordinates the complete financial purchase flow (`commerce.purchase` v1 on Web,
+`GameWaveHost.commerce_purchase` on Native): wallet precheck, purchase
+confirmation or coin recharge, verified credit, order creation, payment,
+reconciliation and success feedback. The SDK delegates checkout to the Host
+without SDK HTTP create/pay fallback, and owns private initialization, context
+renewal, scoped product/order queries (`getProducts`, `getOrder`),
+delivery/refund reports (`confirmOrderDelivery`, `confirmRefundProcessing`),
+and independent pending/refund scans (`delivery_pending`, `refund_pending`).
+The game sends only product, query and report business fields.
+
+Handle purchase outcomes distinctly without automatic repurchase:
+
+- Missing Host purchase capability fails explicitly with `NOT_SUPPORTED` (never
+  falling back to SDK HTTP order creation or a simulated mock paid order); a
+  concurrent checkout fails with `COMMERCE_BUSY` without transaction references.
+- Confirmed cancellation before order creation returns
+  `{code: 0, data: {purchase_result: "cancelled", product_id: ...}}` without
+  invented attempt or order IDs. When the Host confirms cancellation after
+  order creation with a matching `purchase_attempt_id` and valid
+  `platform_order_id`, the SDK preserves `code: 0`,
+  `purchase_result: "cancelled"`, and both IDs.
+- Unresolved outcomes after submission—such as disconnect, timeout, caller
+  retirement, cancellation whose final state cannot be confirmed, or an
+  ambiguous Host reply—may already have paid and return
+  `PURCHASE_OUTCOME_UNKNOWN`, retaining the invocation's `purchase_attempt_id`
+  (and a correlated `platform_order_id` only when confirmed on that attempt).
+- Malformed Host business replies after submission (such as invalid fields or a
+  mismatched `purchase_attempt_id`) return `INVALID_COMMERCE_REPLY` and retain
+  only the local `purchase_attempt_id` without untrusted order references.
+
+Each fresh explicit `purchase(product)` starts a new attempt rather than
+resuming an earlier SDK journal. Never repeat `purchase` automatically after an
+error, unknown outcome, or malformed reply: query the original attempt with
+`getOrder` and rely on `delivery_pending` and `platform_order_id` deduplication
+to prevent duplicate charges or grants.
 
 For client-only fulfillment, keep one `GameStorage.for_client()` personal
 store for the inventory. In one pure `update()` transform, change assets and save the order ID
 plus its original delivery report. Confirm the save before reporting delivery.
 On a repeated event or relogin, reuse that saved report and skip the asset grant.
-The SDK retains an uncertain attempt and payment sequence and queries them
-before resuming a later explicit purchase. The game may query a returned order/
-attempt ID, but must not repeat purchase automatically. Refund handlers apply and save the game's
-idempotent reconciliation before confirming processing.
+Refund handlers apply and save the game's idempotent reconciliation before
+calling `confirmRefundProcessing`.
 
 Put a release's publication catalog at `commerce/catalog.json` and reference it
 from `manifest.commerce.catalog_path`. The live shop reads platform products;
 only explicit `GameCommerce.for_mock()` rehearsal reads the bundled catalog.
-A missing Host returns an error and never a simulated paid order.
+A missing Host returns an error (such as `NOT_SUPPORTED` for `purchase`) and
+never a simulated paid order.
 
 ## Check play access at a checkpoint
 
@@ -69,16 +100,14 @@ and auth generation are rechecked after every wait. This policy is independent
 of purchase funds and never opens a cashier or makes membership a game-purchase
 prerequisite.
 
-> **Deprecation notice (`2026-12-22`)**: `GameClientSession` (`start`,
-> `get_player_store`, `get_player_board`, `reach_checkpoint`) is deprecated in
-> favor of `GameStorage.for_client()`, `GameLeaderboards.for_client()`,
-> and `GameWave.reach_checkpoint()`. `GameClientSession` remains functional
-> during a 10-day transition window and will be removed from new SDK source
-> packages after **`2026-12-22`**. Backend HTTP endpoints (`/v1/me/storage/*`
-> and `/v1/me/leaderboards/*`) remain permanently wire-compatible so already
-> published releases keep running without republishing (pre-cutover
-> `:client_only` isolated-namespace HMAC records/receipts are intentionally not
-> migrated across the unified `user_<player_id>` cutover).
+> **Legacy compatibility**: The legacy client-only session wrapper has been
+> removed from new SDK source packages in favor of `GameStorage.for_client()`,
+> `GameLeaderboards.for_client()`, and `GameWave.reach_checkpoint()`. Backend
+> HTTP endpoints (`/v1/me/storage/*` and `/v1/me/leaderboards/*`) remain
+> permanently wire-compatible so already published releases keep running
+> without republishing (pre-cutover `:client_only` isolated-namespace HMAC
+> records/receipts are intentionally not migrated across the unified
+> `user_<player_id>` cutover).
 
 ## Save progress
 
@@ -162,3 +191,30 @@ display name from the verified identity and isolates each game and channel.
 Player identity follows [the game-scoped contract](storage.md#game-scoped-player-identity).
 The trusted host supplies a scoped self identity and renews it without changing
 its mode or player ID. No account token fallback is permitted for opaque players.
+
+## Best practices for client-only saves and commerce
+
+- **Keep atomic state in one primary Store (256 KiB limit):** Store currencies,
+  consumable inventory, and commerce order IDs/delivery reports together in a
+  single Store so each `update()` commits them atomically. Keep hot saves under
+  **128 KiB** (`SdkStorageSize.SOFT_WARN_BYTES`) to avoid soft-size warnings and
+  slow weak-network writes; split large static or non-transactional data (codex,
+  lifetime stats) into secondary Stores.
+- **Flush critical mutations immediately and on focus loss:** Do not debounce
+  commerce fulfillment, gacha rolls, or stage-clear rewards—call `update()`
+  immediately. To reduce the browser tab-close window without relying on
+  `pagehide`, also flush pending non-critical state on
+  `NOTIFICATION_APPLICATION_FOCUS_OUT` / `NOTIFICATION_WM_WINDOW_FOCUS_OUT`.
+- **Handle multi-device takeover and transient errors explicitly:** The Host
+  enforces single-active-client ownership across Web and Desktop (`client_only`
+  included), and stale writes fail with `PLAYER_OWNER_FENCED` (409). On any
+  write failure, never overwrite newer cloud data blindly: call `resolve_write()`
+  for `OUTCOME_UNKNOWN`, retry with bounded backoff on
+  `AUTH_HOST_RENEWAL_TIMEOUT`, and prompt the player to refresh if `revision`
+  changed on another device.
+- **Understand the client-only security boundary:** In `client_only` mode,
+  gameplay logic, RNG, and storage payloads run on the player's machine (and on
+  Web can be inspected or modified in browser DevTools). Client-side encryption
+  or obfuscation cannot prevent offline save-scumming, memory editing, or
+  leaderboard spoofing; competitive or high-value authoritative economies require
+  server-backed execution.

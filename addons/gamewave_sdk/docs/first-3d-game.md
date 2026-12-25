@@ -10,8 +10,9 @@ It is deliberately not a finished game.
 Start in a project initialized with the existing `godot-session` template and
 this SDK version. Follow that template's README for Godot, import and local run
 commands. No backend, login or downloaded model is required for the movement
-example. It uses the template's autoloads and selects typed rollback prediction for this
-process; it does not modify your project's default main scene or saved settings.
+example. It uses the template's autoloads and the rollback project setting written
+by the setup tool. Exported clients read that configuration without changing
+project settings at runtime.
 
 ## Create an editable 3D starting point
 
@@ -27,7 +28,16 @@ typed rollback prediction and enables its catalog plugin. It preserves autoloads
 the original `project.godot` is saved at `.gamewave/first-3d-project.godot.bak`.
 Existing starter files or a previous backup cause a refusal without replacement.
 For an existing game, use `--copy-only` to inspect the copied scenes before
-choosing a different startup owner. The tool rejects assigned Match projects.
+choosing a different startup owner. Set the following in `project.godot` before
+importing and exporting both client and server builds:
+
+```ini
+[platform_sdk]
+move_sync/mode="rollback"
+```
+
+The ordinary setup command already writes this setting. The tool rejects assigned
+Match projects.
 
 Open `game/first_3d/Main.tscn` in the editor: the floor, light, environment, marker
 and camera-test wall are editable scene nodes. `Player.tscn` and the matching 3D

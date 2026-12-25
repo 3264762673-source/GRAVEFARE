@@ -29,13 +29,19 @@ static func parse(value: String) -> int:
 		if date[field] != normalized[field]: return 0
 	return maxi(0, int(ceil((timestamp - Time.get_unix_time_from_system()) * 1000.0)))
 
-static func from_result(result: SdkResult) -> int:
-	if result == null or result.error == null: return 0
-	var details := result.error.details
-	# WS failures carry the canonical delay inside error.context.
-	if details.get("context") is Dictionary: details = details.context
-	var value: Variant = details.get("retry_after_ms", 0)
+static func _decode_ms(value: Variant) -> int:
 	if value is int: return value if value >= 0 and value <= 9007199254740991 else 0
 	if value is float and is_finite(value) and value >= 0 and value <= 9007199254740991 and value == floor(value): return int(value)
 	if value is String and value.length() <= 11 and value.is_valid_int(): return maxi(0, int(value))
 	return 0
+
+static func from_result(result: SdkResult) -> int:
+	if result == null or result.error == null: return 0
+	var delay := maxi(0, result.error._http_retry_after_ms)
+	var details := result.error.details
+	delay = maxi(delay, _decode_ms(details.get("retry_after_ms", 0)))
+	# WS failures carry the canonical delay inside error.context without shadowing
+	# a stronger HTTP Retry-After header captured on the same response.
+	if details.get("context") is Dictionary:
+		delay = maxi(delay, _decode_ms(details.context.get("retry_after_ms", 0)))
+	return delay

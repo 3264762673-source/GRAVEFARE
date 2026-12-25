@@ -28,6 +28,8 @@ signal player_rejected(rejection)
 signal player_left(player)
 # Emitted before normal Visit save/closure for an unexpected transport departure.
 signal room_peer_lost(account: String, visit_id: String)
+signal room_seat_window_changed(window_ms: int)
+signal room_seat_deadline_confirmed(visit_id: String, until_ms: int)
 signal roster_changed(status)
 signal all_players_joined(status)
 signal context_loaded(context: Dictionary)
@@ -93,16 +95,25 @@ const LOCAL_EXPECTED_PLAYERS := 1
 ## wait bounded, then back off only this optional poll while leaving admission,
 ## World control and RTC processing independent.
 const CLIENT_REPLACEMENT_POLL_INTERVAL_SECONDS := 2.0
+const WORLD_REPLACEMENT_ACTIVE_SECONDS := 15.0
+const WORLD_REPLACEMENT_IDLE_SECONDS := 60.0
+const MATCH_REPLACEMENT_ACTIVE_SECONDS := 5.0
+const MATCH_REPLACEMENT_IDLE_SECONDS := 30.0
 const CLIENT_REPLACEMENT_REQUEST_TIMEOUT_SECONDS := 10.0
 const CLIENT_REPLACEMENT_MAX_BACKOFF_SECONDS := 30.0
 var _replacement_elapsed := 0.0
+var _replacement_settled := false
+var _replacement_requested := false
 var _replacement_poll_delay_seconds := CLIENT_REPLACEMENT_POLL_INTERVAL_SECONDS
 var _replacement_poll_timeouts := 0
 var _replacement_busy := false
 var _replacement_busy_generation := 0
 var _replacement_completed: Array[String] = []
 var _client_replacements: Dictionary[String, ClientReplacement] = {}
-var _retired_world_visits: Dictionary[String, bool] = {}
+# World polls are snapshots. Only requests already in flight can return an
+# earlier successful admission after its retirement disappears from a poll.
+var _retired_world_visits: Dictionary[String, int] = {}
+var _retired_through_generation := 0
 var _context_generation := 0
 var _world_finishing_emitted := false
 var _match_lifecycle: PlatformRuntimeMatch
@@ -200,6 +211,7 @@ func _init(protocol: Node = null, config: Resource = null) -> void:
 const WorldControl := preload("res://addons/gamewave_sdk/platform/server/world_control.gd")
 var _world_control: Node
 var _world_visits: Node
+var _rooms_manage_seats := false
 ## SDK-owned records sealed before a Visit closes (the map checkpoint):
 ## visit_id -> true when none of its writes is running or unresolved.
 var _visit_writes_seal: Callable
@@ -220,6 +232,7 @@ var _ready_ack: ReadyAck
 const Leaderboards := preload("res://addons/gamewave_sdk/platform/server/leaderboard_service.gd")
 var leaderboards: Node
 var storage: Node
+var _storage_player_capacity := 0
 
 func _ready() -> void:
 	world_drain_requested.connect(_on_world_drain_requested)
@@ -230,6 +243,27 @@ func _ready() -> void:
 	if not multiplayer.peer_disconnected.is_connected(_on_peer_disconnected):
 		multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	SdkLog.info("server", "PLATFORM_RUNTIME_SERVER_READY managed=%s admission_protocol=%s" % [managed, is_instance_valid(_protocol)])
+
+func _enable_udp_resume(backend: MultiplayerPeer, peer_id: int) -> void:
+	var expiry := _on_udp_unreachable_timeout.bind(peer_id, world_visit_id(peer_id), _context_generation)
+	backend.call("_enable_resume", peer_id, expiry)
+
+# Use only after the session owner validates its inactivity or delivery scope.
+# Game-supplied removal codes must not opt a Player into reentry.
+func _prepare_session_timeout(peer_id: int) -> void:
+	var composite := multiplayer.multiplayer_peer if multiplayer != null else null
+	if composite == null or not composite.has_method("_delivery_backend"): return
+	var backend: MultiplayerPeer = composite.call("_delivery_backend", peer_id)
+	if backend != null and backend.has_method("_prepare_session_timeout"):
+		backend.call("_prepare_session_timeout", peer_id)
+
+func _on_udp_unreachable_timeout(peer_id: int, visit_id: String, generation: int) -> void:
+	# Rooms owns its own eligibility checks, including intentional exclusions.
+	if _rooms_manage_seats or generation != _context_generation or _transport_retired or finished: return
+	if _disconnecting_peers.has(peer_id) or _world_frozen_peers.has(peer_id) or not _joined_players.has(peer_id): return
+	if _world_visits == null or _world_session == null or not _world_session.accepting(): return
+	if not visit_id.is_empty() and world_visit_id(peer_id) == visit_id:
+		_world_visits.hold_after_udp_timeout(visit_id)
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	if not _disconnecting_peers.has(peer_id):
@@ -245,9 +279,40 @@ func _hold_disconnected_room_seat(visit_id: String, until_ms: int) -> void:
 func _release_disconnected_room_seat(visit_id: String) -> void:
 	if _world_visits != null: _world_visits.release_room_seat(visit_id)
 
+func _room_seat_window_ms() -> int:
+	return _world_visits.room_seat_window_ms() if _world_visits != null else 0
+
+func _on_room_seat_window_changed(window_ms: int) -> void:
+	room_seat_window_changed.emit(window_ms)
+
+func _on_room_seat_deadline_confirmed(visit_id: String, until_ms: int) -> void:
+	room_seat_deadline_confirmed.emit(visit_id, until_ms)
+
+# The first report advertises the runtime protocol for this allocation.
+# Keep pending handoffs and Match receipts fast even after the last peer leaves.
+# Evaluate live counts (no roster copies) so admission shortens an idle wait.
+func _replacement_interval() -> float:
+	if not _replacement_settled or not _replacement_completed.is_empty():
+		return _replacement_poll_delay_seconds
+	if not _pending_join_peers.is_empty() or not _pending_admission_owners.is_empty() or not _world_preparing_players.is_empty():
+		return _replacement_poll_delay_seconds
+	var idle := _joined_players.is_empty()
+	var interval := MATCH_REPLACEMENT_IDLE_SECONDS if idle else MATCH_REPLACEMENT_ACTIVE_SECONDS
+	if game_session_id().begins_with("world:"):
+		interval = WORLD_REPLACEMENT_IDLE_SECONDS if idle else WORLD_REPLACEMENT_ACTIVE_SECONDS
+	# A timeout must never make an otherwise quiet server poll faster.
+	return maxf(interval, _replacement_poll_delay_seconds)
+
+# Coalesce a heartbeat batch and preserve a hint that races an earlier poll.
+# Start the read on the next tick outside the Visit report callback.
+func _on_remote_closing_observed() -> void:
+	_replacement_requested = true
+
 func _process(_delta: float) -> void:
 	_replacement_elapsed += _delta
-	if managed and ready_marked and not _transport_retired and not _replacement_busy and _replacement_elapsed >= _replacement_poll_delay_seconds:
+	if managed and ready_marked and not _transport_retired and not _replacement_busy and (_replacement_requested or _replacement_elapsed >= _replacement_interval()):
+		if _replacement_requested: _replacement_settled = false
+		_replacement_requested = false
 		_replacement_elapsed = 0.0
 		_poll_client_replacements()
 	_expire_match_wait()
@@ -298,6 +363,8 @@ func configure_from_args(args: PackedStringArray) -> Dictionary:
 		_ready_ack.retire()
 		_ready_ack = null
 	_context_generation += 1
+	_replacement_settled = false
+	_replacement_requested = false
 	_replacement_elapsed = 0.0
 	_replacement_poll_delay_seconds = CLIENT_REPLACEMENT_POLL_INTERVAL_SECONDS
 	_replacement_poll_timeouts = 0
@@ -378,6 +445,8 @@ func configure_from_args(args: PackedStringArray) -> Dictionary:
 			_ready_ack = ReadyAck.new(ack_path, context.runtime_id, context.runtime_epoch)
 			storage._ready_ack = _ready_ack
 		leaderboards.configure_managed(str(context.control_plane_url), game_context)
+		_storage_player_capacity = _initial_player_capacity(game_context)
+		_sync_storage_connection_capacity()
 		if game_context.has("match_drain_protocol_version"):
 			_match_close = MatchClose.new()
 			if not _match_close.configure(self, game_context):
@@ -387,6 +456,8 @@ func configure_from_args(args: PackedStringArray) -> Dictionary:
 	else:
 		for service: Node in [storage, leaderboards]:
 			service.configure_local_development(str(context.control_plane_url), str(_run_config.game_id) if _run_config != null else "", str(context.gamewave_cli_path))
+		_storage_player_capacity = 0
+		_sync_storage_connection_capacity()
 	_configure_world_control()
 	if game_config == null:
 		game_config = ConfigReader.new()
@@ -432,6 +503,9 @@ func retire_transport() -> void:
 	if _transport_retired:
 		return
 	_transport_retired = true
+	_retired_world_visits.clear()
+	_retired_through_generation = 0
+	_client_replacements.clear()
 	if managed and game_session_id().begins_with("world:"):
 		_limit_world_writes(Time.get_ticks_msec())
 	if _ready_ack != null:
@@ -450,8 +524,8 @@ func retire_transport() -> void:
 	_admission_generation += 1
 	_pending_join_peers.clear()
 	var players := joined_players()
-	_clear_joined_players()
 	_world_preparing_players.clear()
+	_clear_joined_players()
 	_world_frozen_peers.clear()
 	_all_players_joined_emitted = false
 	# All authoritative state is retired before observers can reenter.
@@ -544,6 +618,7 @@ func retire_world_player(peer_id: int, visit_id: String) -> bool:
 	if current:
 		_remove_joined_player(peer_id)
 		_world_preparing_players.erase(peer_id)
+		_sync_storage_connection_capacity()
 	if _world_transfer != null: _world_transfer.forget_arrival(peer_id, visit_id)
 	if _world_visits != null: _world_visits.retire_visit(visit_id)
 	if player != null: player_left.emit(player)
@@ -570,6 +645,7 @@ func _store_joined_player(peer_id: int, player: PlatformPlayer) -> void:
 	if not _account_peers.has(player.user_id): _account_peers[player.user_id] = []
 	var peers: Array = _account_peers[player.user_id]
 	if not peers.has(peer_id): peers.append(peer_id)
+	_sync_storage_connection_capacity()
 
 func _remove_joined_player(peer_id: int) -> void:
 	var previous: PlatformPlayer = _joined_players.get(peer_id)
@@ -578,11 +654,31 @@ func _remove_joined_player(peer_id: int) -> void:
 	var peers: Array = _account_peers.get(previous.user_id, [])
 	peers.erase(peer_id)
 	if peers.is_empty(): _account_peers.erase(previous.user_id)
+	_sync_storage_connection_capacity()
 
 func _clear_joined_players() -> void:
 	_admission_options.clear()
 	_joined_players.clear()
 	_account_peers.clear()
+	_sync_storage_connection_capacity()
+
+func _initial_player_capacity(game_context: Dictionary) -> int:
+	var cap := 0
+	var max_players: Variant = game_context.get("max_players", context.get("max_players", 0))
+	if max_players is int:
+		cap = maxi(cap, max_players)
+	elif max_players is float and is_finite(max_players):
+		cap = maxi(cap, int(max_players))
+	var roster: Variant = game_context.get("frozen_roster", [])
+	if roster is Array:
+		cap = maxi(cap, roster.size())
+	return cap
+
+func _sync_storage_connection_capacity() -> void:
+	var effective := maxi(_storage_player_capacity, _joined_players.size() + _world_preparing_players.size())
+	for service: Node in [storage, leaderboards]:
+		if is_instance_valid(service) and service.has_method("sync_player_capacity"):
+			service.sync_player_capacity(effective)
 
 ## Account lookup never scans or clones the full roster. Gameplay may skip
 ## frozen sockets; persistence still needs their admitted account/Visit binding.
@@ -689,14 +785,16 @@ func refresh_server_signaling_capability(timeout_seconds: float = 5.0) -> SdkDat
 	var request := {"runtime_id": binding.runtime_id, "runtime_generation": binding.provider_allocation_generation}
 	var generation := _context_generation
 	var deadline := Time.get_ticks_msec() + int(timeout_seconds * 1000)
-	var result := await _assignment_request("signaling-capabilities", request, "SERVER_SIGNALING", timeout_seconds)
+	var request_timeout := minf(WORLD_REQUEST_TIMEOUT_SECONDS, timeout_seconds) if timeout_seconds > 0.0 else WORLD_REQUEST_TIMEOUT_SECONDS
+	var result := await _assignment_request("signaling-capabilities", request, "SERVER_SIGNALING", request_timeout)
 	var current := _world_binding_context()
 	if generation != _context_generation or finished or _finish_pending or _transport_retired or current == null or current.to_wire() != binding.to_wire():
 		return _failure("RUNTIME_TRANSPORT_RETIRED", "runtime retired during signaling renewal")
 	if not result.ok:
 		if _world_control != null and binding.game_session_id.begins_with("world:"):
 			if result.error.http_status == 409 and result.error.reason == "RUNTIME_NOT_READY":
-				await _world_control._observe_listener_rejection(deadline)
+				var observation_deadline := mini(deadline, Time.get_ticks_msec() + int(WORLD_REQUEST_TIMEOUT_SECONDS * 1000))
+				await _world_control._observe_listener_rejection(observation_deadline)
 				current = _world_binding_context()
 				if generation != _context_generation or finished or _finish_pending or _transport_retired or current == null or current.to_wire() != binding.to_wire():
 					return _failure("RUNTIME_TRANSPORT_RETIRED", "runtime retired during control observation")
@@ -841,11 +939,13 @@ func _record_player_left(peer_id: int, departed_visit_id: String = "") -> Roster
 	if _world_session != null:
 		_world_session.depart(peer_id)
 	_pending_join_peers.erase(peer_id)
+	_prune_world_retirements()
 	_admission_options.erase(peer_id)
 	var player: Variant = _joined_players.get(peer_id, _world_preparing_players.get(peer_id))
 	_remove_joined_player(peer_id)
 	_world_preparing_players.erase(peer_id)
 	_world_frozen_peers.erase(peer_id)
+	_sync_storage_connection_capacity()
 	if player is PlatformPlayer:
 		if player._commerce_active and not game_session_id().begins_with("world:"):
 			_commerce_depart.call_deferred(player._commerce_session_id, player._commerce_connection_epoch)
@@ -905,6 +1005,21 @@ func _take_admission_option(peer_id: int, key: String) -> String:
 	if options.is_empty(): _admission_options.erase(peer_id)
 	return token
 
+func _authorize_udp_resume(peer_id: int, credential: String) -> int:
+	if _transport_retired or finished or not is_peer_admitted(peer_id) or _world_session == null or not _world_session.accepting(): return 0
+	var visit := world_visit_id(peer_id)
+	var player := _joined_players[peer_id] as PlatformPlayer
+	var ticket := _parse_ticket(credential)
+	if visit.is_empty() or world_visit_state(visit) != "ACTIVE" or ticket == null or not ticket.ticket_id.begins_with("resume_ticket_"): return 0
+	if ticket.user_id != player.user_id or ticket.client_instance_id != player.client_instance_id: return 0
+	var generation := _context_generation
+	var result := await admit_player(credential)
+	if not result.ok or generation != _context_generation or _transport_retired or finished or not is_peer_admitted(peer_id): return 0
+	if _joined_players.get(peer_id) != player or world_visit_id(peer_id) != visit or world_visit_state(visit) != "ACTIVE" or not _world_session.accepting(): return 0
+	var data: Dictionary = result.data
+	if data.get("visit_id") != visit or data.get("visit_state") != "ACTIVE" or data.get("connection_attempt_id") != ticket.connection_attempt_id or data.get("ticket_id") != ticket.ticket_id: return 0
+	return ticket.ticket_generation
+
 func _admit_managed_join(peer_id: int, credential: String, request_generation: int) -> void:
 	var diagnostic := EntryProbe.new("server_join", context)
 	diagnostic.bind({"peer_id": peer_id})
@@ -926,6 +1041,7 @@ func _admit_managed_join(peer_id: int, credential: String, request_generation: i
 	diagnostic.bind(admission.data)
 	diagnostic.mark("admission_returned", {"http_status": admission.status_code})
 	await _complete_managed_join(peer_id, request_generation, admission, started + 30000, diagnostic)
+	_prune_world_retirements()
 	diagnostic.finish("join_continuation_returned")
 	if is_instance_valid(owner):
 		owner.admission_finished(generation)
@@ -951,18 +1067,18 @@ func _complete_managed_join(peer_id: int, request_generation: int, admission: Sd
 			_pending_join_peers.erase(peer_id)
 			_reject_managed_peer(peer_id, _failure("INVALID_ADMISSION_RESPONSE", "Admission game identity is missing, invalid or unsupported"))
 		return
-	var replacement: ClientReplacement = _client_replacements.get(user_id)
-	var replaced := false
-	if replacement != null:
+	if current:
+		var rejection: SdkDataResult
 		if game_session_id().begins_with("world:"):
-			replaced = _retired_world_visits.has(str(data.get("visit_id", ""))) if replacement.retire_only else str(data.get("client_instance_id", "")) == replacement.old_client_instance_id
+			rejection = _world_admission_rejection(request_generation, user_id, str(data.get("client_instance_id", "")), str(data.get("visit_id", "")))
 		else:
-			replaced = replacement.retire_only or str(data.get("client_instance_id", "")) != replacement.client_instance_id
-	if replaced:
-		if current:
+			var replacement: ClientReplacement = _client_replacements.get(user_id)
+			if replacement != null and (replacement.retire_only or str(data.get("client_instance_id", "")) != replacement.client_instance_id):
+				rejection = SdkDataResult.failure("CLIENT_REPLACED", "Client ownership was replaced", 409)
+		if rejection != null:
 			_pending_join_peers.erase(peer_id)
-			_reject_managed_peer(peer_id, SdkDataResult.failure("CLIENT_REPLACED", "Client ownership was replaced", 409))
-		current = false
+			_reject_managed_peer(peer_id, rejection)
+			current = false
 	data = data.merged(exposed.fields(), true)
 	var player := PlatformPlayerScript.from_wire(data)
 	if WireFields.strings(data, ["player_session_id"], ["player_session_id"]) and WireFields.unsigned(data.get("connection_epoch"), 1):
@@ -1017,6 +1133,11 @@ func _complete_managed_join(peer_id: int, request_generation: int, admission: Sd
 		return
 	_pending_join_peers.erase(peer_id)
 	_store_joined_player(peer_id, player)
+	if not _take_admission_option(peer_id, "udp_resume_v1").is_empty() and not world_visit_id(peer_id).is_empty():
+		var composite := multiplayer.multiplayer_peer
+		if composite != null and composite.has_method("_delivery_backend"):
+			var backend: MultiplayerPeer = composite.call("_delivery_backend", peer_id)
+			if backend != null and backend.has_method("_enable_resume"): _enable_udp_resume(backend, peer_id)
 	player_joined.emit(player)
 	_publish_roster_status()
 	if diagnostic != null: diagnostic.mark("roster_published")
@@ -1035,6 +1156,7 @@ func _promote_direct_checkpoint(player: PlatformPlayer, visit_id: String, transf
 
 func _register_world_arrival(player: PlatformPlayer, entry: WorldEntryContext, visit_id: String, deadline: int) -> void:
 	_world_preparing_players[player.peer_id] = player
+	_sync_storage_connection_capacity()
 	_world_transfer.register_arrival(player.peer_id, entry, visit_id, deadline if deadline > 0 else Time.get_ticks_msec() + 30000)
 
 func _requires_transfer_arrival(entry: WorldEntryContext) -> bool:
@@ -1148,9 +1270,10 @@ func _retire_world_players() -> void:
 	# Commit every roster removal before emitting callbacks. Pending HTTP admits
 	# remain tracked by the World owner until their responses/cleanup finish.
 	_pending_join_peers.clear()
+	_prune_world_retirements()
 	var players := joined_players()
-	_clear_joined_players()
 	_world_preparing_players.clear()
+	_clear_joined_players()
 	_world_frozen_peers.clear()
 	for player: PlatformPlayer in players:
 		player_left.emit(player)
@@ -1248,6 +1371,10 @@ func admit_player(ticket_value: Variant) -> SdkDataResult:
 	var ticket := _parse_ticket(ticket_value)
 	if ticket == null:
 		return _failure("MALFORMED_TICKET", "join ticket is malformed")
+	# A normal pending join must never redeem a route replacement or run
+	# prepare_player for an already active Visit. Only the handoff owns it.
+	if ticket.ticket_id.begins_with("resume_ticket_") and not current.is_null():
+		return _failure("TICKET_REJECTED", "Transport ticket requires an active player")
 	if ticket.game_session_id != str(context.get("game_session_id", "")):
 		return _failure("WRONG_SESSION", "join ticket belongs to another game session")
 	var document := _read_game_context()
@@ -1564,6 +1691,9 @@ func register_world_visit(admission: Dictionary) -> SdkDataResult:
 		if binding == null:
 			return _failure("WORLD_VISIT_CONTEXT_INVALID", "runtime binding context does not match assignment")
 		_world_visits = WorldVisits.new()
+		_world_visits.remote_closing_observed.connect(_on_remote_closing_observed)
+		_world_visits.room_seat_window_changed.connect(_on_room_seat_window_changed)
+		_world_visits.room_seat_deadline_confirmed.connect(_on_room_seat_deadline_confirmed)
 		_world_visits.visit_state_changed.connect(_on_world_visit_state_changed)
 		_world_visits.visit_unavailable.connect(_on_world_visit_unavailable)
 		add_child(_world_visits)
@@ -1574,6 +1704,12 @@ func _on_world_visit_state_changed(visit_id: String, state: String) -> void:
 	world_visit_state_changed.emit(visit_id, state)
 
 func _on_world_visit_unavailable(visit_id: String, state: String) -> void:
+	if not _client_replacements.is_empty():
+		var player := world_visit_identity(visit_id)
+		if player != null:
+			var receipt: ClientReplacement = _client_replacements.get(player.user_id)
+			if receipt != null and receipt.old_visit_id == visit_id:
+				_client_replacements.erase(player.user_id)
 	if _world_session != null and state != "CLOSED":
 		_world_session.unavailable(visit_id, state)
 	world_visit_unavailable.emit(visit_id, state)
@@ -2416,6 +2552,42 @@ static func _room_run_http_fields(result: SdkDataResult) -> Dictionary:
 	if status is int and status >= 100 and status <= 599: fields["http_status"] = status
 	return fields
 
+func _world_admission_rejection(generation: int, user: String, client: String, visit: String) -> SdkDataResult:
+	var receipt: ClientReplacement = _client_replacements.get(user)
+	var replaced := receipt != null and (receipt.old_visit_id == visit if receipt.retire_only else receipt.old_client_instance_id == client)
+	if not replaced and not _retired_world_visits.is_empty():
+		replaced = generation <= _retired_world_visits.get("visit:" + visit, 0) \
+			or generation <= _retired_world_visits.get(JSON.stringify([user, client]), 0)
+	if replaced:
+		return SdkDataResult.failure("CLIENT_REPLACED", "Client ownership was replaced", 409)
+	if generation <= _retired_through_generation:
+		# Eviction cannot prove which user was replaced. Permit a fresh retry.
+		var uncertain := SdkDataResult.failure("ADMISSION_UNAVAILABLE", "Admission overlapped expired retirement history", 503)
+		uncertain.error.retryable = true
+		return uncertain
+	return null
+
+func _remember_world_retirement(receipt: ClientReplacement) -> void:
+	if _pending_join_peers.is_empty(): return
+	var key := "visit:" + receipt.old_visit_id if receipt.retire_only else JSON.stringify([receipt.user_id, receipt.old_client_instance_id])
+	# Refresh in insertion order. If an override stalls across an entire
+	# history window, fail closed only for requests that predate eviction.
+	_retired_world_visits.erase(key)
+	if _retired_world_visits.size() >= WorldVisits.MAX_CLOSED:
+		var oldest: String = _retired_world_visits.keys()[0]
+		_retired_through_generation = maxi(_retired_through_generation, _retired_world_visits[oldest])
+		_retired_world_visits.erase(oldest)
+	_retired_world_visits[key] = _admission_generation
+
+func _prune_world_retirements() -> void:
+	if _retired_world_visits.is_empty() and _retired_through_generation == 0: return
+	var first := _admission_generation + 1
+	for generation: int in _pending_join_peers.values():
+		first = mini(first, generation)
+	if first > _retired_through_generation: _retired_through_generation = 0
+	for key: String in _retired_world_visits.keys():
+		if _retired_world_visits[key] < first: _retired_world_visits.erase(key)
+
 ## Server-owned fencing also removes uncooperative clients. A new admission is
 ## allowed only after removal; World readiness additionally waits for CLOSED.
 func _poll_client_replacements() -> void:
@@ -2439,7 +2611,7 @@ func _poll_client_replacements() -> void:
 		SdkLog.event(SdkLog.Level.DEBUG, "server", {
 			"event": "client_replacement_poll_timeout",
 			"timeout_count": _replacement_poll_timeouts,
-			"next_poll_delay_seconds": _replacement_poll_delay_seconds,
+			"next_poll_delay_seconds": _replacement_interval(),
 		}, "CLIENT_REPLACEMENT_POLL_TIMEOUT ")
 	elif result.ok:
 		_replacement_poll_timeouts = 0
@@ -2450,20 +2622,36 @@ func _poll_client_replacements() -> void:
 	var roster_updated := false
 	var document := _read_game_context()
 	if not document.ok: return
+	var world := game_session_id().begins_with("world:")
+	var receipts: Array[ClientReplacement] = []
 	for raw: Variant in result.data.replacements:
-		var replacement := ClientReplacement.from_wire(raw, document.data.has("player_identity_protocol"))
-		if replacement == null: continue
-		if game_session_id().begins_with("world:") and replacement.retire_only and replacement.old_visit_id.is_empty(): continue
-		_client_replacements[replacement.user_id] = replacement
-		if replacement.retire_only and game_session_id().begins_with("world:"):
-			_retired_world_visits[replacement.old_visit_id] = true
+		var receipt := ClientReplacement.from_wire(raw, document.data.has("player_identity_protocol"))
+		if receipt == null or (world and receipt.retire_only and receipt.old_visit_id.is_empty()):
+			if not world: continue
+			_replacement_settled = false
+			return
+		receipts.append(receipt)
+	# Only a complete World snapshot supersedes the previous one. Match
+	# replacements still guard the frozen roster after acknowledgement.
+	if world:
+		_client_replacements.clear()
+		_prune_world_retirements()
+		for replacement: ClientReplacement in receipts:
+			_remember_world_retirement(replacement)
+			if world_visit_state(replacement.old_visit_id) in ["CLOSED", "EXPIRED"]: continue
+			_client_replacements[replacement.user_id] = replacement
+	_replacement_settled = true
+	for replacement: ClientReplacement in receipts:
+		if generation != _context_generation or _transport_retired: return
+		if replacement.status == "pending": _replacement_settled = false
+		if not world: _client_replacements[replacement.user_id] = replacement
 		if _world_session != null:
 			for peer_id: int in _world_session.peers_for_client(replacement.user_id, replacement.old_client_instance_id, replacement.old_visit_id if replacement.retire_only else ""):
 				remove_player(peer_id, "CLIENT_REPLACED", "Continued in another client")
 		else:
 			for player: PlatformPlayer in joined_players():
 				if player.user_id == replacement.user_id and (replacement.retire_only or player.client_instance_id != replacement.client_instance_id): remove_player(player.peer_id, "CLIENT_REPLACED", "Continued in another client")
-		if not game_session_id().begins_with("world:") and _pending_join_peers.is_empty():
+		if not world and _pending_join_peers.is_empty():
 			if replacement.retire_only:
 				for index in range(_expected_players.size() - 1, -1, -1):
 					if _expected_players[index].user_id == replacement.user_id:

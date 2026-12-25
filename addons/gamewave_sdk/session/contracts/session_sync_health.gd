@@ -16,6 +16,9 @@ var progress_age_ms := -1
 ## renews this age. -1 means that no applicable input watch is active.
 ## @experimental: Typed simulation diagnostic; legacy MoveSync behavior is unchanged.
 var input_progress_age_ms := -1
+## The opt-in owner display guard is holding because owner State and input ACK
+## both stopped advancing. The guard watches both streams for fresh progress.
+var owner_dual_stall_held := false
 ## Last health sample's cause while STALLED: authority, input, or
 ## authority_and_input. Empty for every other health state.
 ## @experimental: Typed simulation diagnostic; legacy MoveSync behavior is unchanged.

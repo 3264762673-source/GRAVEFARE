@@ -10,20 +10,158 @@
 class_name SessionServer
 extends Node
 
-const _NativeStorage := preload("res://addons/gamewave_sdk/platform/server/storage_service.gd")
-const HostProxySignaling := preload("res://addons/gamewave_sdk/transport/signaling/host_proxy_signaling_adapter.gd")
-const InactivityChannel := preload("./inactivity_channel.gd")
-const InactivityService := preload("./inactivity_service.gd")
+const _SERVER_RUNTIME_PATH := "res://addons/gamewave_sdk/platform/server/server_runtime.gd"
+const _STORAGE_SERVICE_PATH := "res://addons/gamewave_sdk/platform/server/storage_service.gd"
+const _LEADERBOARD_SERVICE_PATH := "res://addons/gamewave_sdk/platform/server/leaderboard_service.gd"
+const _WORLD_SESSION_PATH := "res://addons/gamewave_sdk/platform/server/world_session.gd"
+const _WORLD_PERSISTENCE_PATH := "res://addons/gamewave_sdk/session/world_persistence.gd"
+const _PLAYER_3D_PATH := "res://addons/gamewave_sdk/player/player_3d.gd"
+const _MULTI_TRANSPORT_PEER_PATH := "res://addons/gamewave_sdk/transport/multi_transport_peer.gd"
+const _SERVER_PERF_PATH := "res://addons/gamewave_sdk/monitoring/server_performance.gd"
+const _MOVE_SYNC_PATH := "res://addons/gamewave_sdk/move_sync/move_sync.gd"
+const _MAPS_PATH := "res://addons/gamewave_sdk/move_sync/move_sync_maps.gd"
+const _CODEC_PATH := "res://addons/gamewave_sdk/move_sync/move_sync_state_codec.gd"
+const _RELATION_PATH := "res://addons/gamewave_sdk/move_sync/move_sync_aoi_relation.gd"
+const _CHECKPOINTS_PATH := "res://addons/gamewave_sdk/session/map_checkpoints.gd"
+const _ENTRY_PROBE_PATH := "res://addons/gamewave_sdk/platform/diagnostics/entry_phase_probe.gd"
+const _MAIN_MAP := "main"
 
-const PreferencesChannel := preload("../preferences/preferences_channel.gd")
-const PreferencesService := preload("../preferences/preferences_service.gd")
+static var _deps: Dictionary[String, Resource] = {}
+static var _server_perf_script: Script
+static var _server_runtime_script: Script
+static var _storage_script: Script
+static var _leaderboards_script: Script
+static var _world_session_script: Script
+
+static func _dep(path: String) -> Resource:
+	var cached: Resource = _deps.get(path)
+	if cached == null:
+		cached = load(path)
+		if cached != null:
+			_deps[path] = cached
+	return cached
+
+static func _server_perf() -> Script:
+	if _server_perf_script == null:
+		_server_perf_script = load(_SERVER_PERF_PATH) as Script
+	return _server_perf_script
+
+static func _is_script(value: Variant, path: String) -> bool:
+	if not is_instance_valid(value):
+		return false
+	var script: Variant = (value as Object).get_script()
+	while script is Script:
+		if (script as Script).resource_path == path:
+			return script == _dep(path)
+		script = (script as Script).get_base_script()
+	return false
+
+static func _is_server_runtime(value: Variant) -> bool:
+	if not is_instance_valid(value):
+		return false
+	var script: Variant = (value as Object).get_script()
+	if _server_runtime_script != null and script == _server_runtime_script:
+		return true
+	while script is Script:
+		if (script as Script).resource_path == _SERVER_RUNTIME_PATH:
+			if _server_runtime_script == null:
+				_server_runtime_script = _dep(_SERVER_RUNTIME_PATH) as Script
+			return script == _server_runtime_script
+		script = (script as Script).get_base_script()
+	return false
+
+static func _is_exact_server_runtime(value: Variant) -> bool:
+	if not is_instance_valid(value):
+		return false
+	var script: Variant = (value as Object).get_script()
+	if _server_runtime_script != null:
+		return script == _server_runtime_script
+	if script is Script and (script as Script).resource_path == _SERVER_RUNTIME_PATH:
+		_server_runtime_script = _dep(_SERVER_RUNTIME_PATH) as Script
+		return script == _server_runtime_script
+	return false
+
+static func _is_exact_storage(value: Variant) -> bool:
+	if not is_instance_valid(value):
+		return false
+	var script: Variant = (value as Object).get_script()
+	if _storage_script != null:
+		return script == _storage_script
+	if script is Script and (script as Script).resource_path == _STORAGE_SERVICE_PATH:
+		_storage_script = _dep(_STORAGE_SERVICE_PATH) as Script
+		return script == _storage_script
+	return false
+
+static func _is_exact_leaderboards(value: Variant) -> bool:
+	if not is_instance_valid(value):
+		return false
+	var script: Variant = (value as Object).get_script()
+	if _leaderboards_script != null:
+		return script == _leaderboards_script
+	if script is Script and (script as Script).resource_path == _LEADERBOARD_SERVICE_PATH:
+		_leaderboards_script = _dep(_LEADERBOARD_SERVICE_PATH) as Script
+		return script == _leaderboards_script
+	return false
+
+static func _is_exact_world_session(value: Variant) -> bool:
+	if not is_instance_valid(value):
+		return false
+	var script: Variant = (value as Object).get_script()
+	if _world_session_script != null:
+		return script == _world_session_script
+	if script is Script and (script as Script).resource_path == _WORLD_SESSION_PATH:
+		_world_session_script = _dep(_WORLD_SESSION_PATH) as Script
+		return script == _world_session_script
+	return false
+
+## Internal lazy accessor for [code]host_proxy_signaling_adapter.gd[/code].
+static var HostProxySignaling: GDScript:
+	get: return _dep("res://addons/gamewave_sdk/transport/signaling/host_proxy_signaling_adapter.gd") as GDScript
+## Internal lazy accessor for [code]inactivity_channel.gd[/code].
+static var InactivityChannel: GDScript:
+	get: return _dep("res://addons/gamewave_sdk/session/inactivity_channel.gd") as GDScript
+## Internal lazy accessor for [code]inactivity_service.gd[/code].
+static var InactivityService: GDScript:
+	get: return _dep("res://addons/gamewave_sdk/session/inactivity_service.gd") as GDScript
+## Internal lazy accessor for [code]preferences_channel.gd[/code].
+static var PreferencesChannel: GDScript:
+	get: return _dep("res://addons/gamewave_sdk/preferences/preferences_channel.gd") as GDScript
+## Internal lazy accessor for [code]preferences_service.gd[/code].
+static var PreferencesService: GDScript:
+	get: return _dep("res://addons/gamewave_sdk/preferences/preferences_service.gd") as GDScript
+## Internal lazy accessor for [code]entry_phase_probe.gd[/code].
+static var EntryProbe: GDScript:
+	get: return _dep(_ENTRY_PROBE_PATH) as GDScript
+## Internal lazy accessor for [code]server_performance.gd[/code].
+static var ServerPerformance: GDScript:
+	get: return _server_perf() as GDScript
+## Internal lazy accessor for [code]multi_transport_server.gd[/code].
+static var Transport: GDScript:
+	get: return _dep("res://addons/gamewave_sdk/transport/multi_transport_server.gd") as GDScript
+## Internal lazy accessor for [code]runtime_signaling_adapter.gd[/code].
+static var Signaling: GDScript:
+	get: return _dep("res://addons/gamewave_sdk/transport/signaling/runtime_signaling_adapter.gd") as GDScript
+## Internal lazy accessor for [code]session_presence.gd[/code].
+static var Presence: GDScript:
+	get: return _dep("res://addons/gamewave_sdk/session/session_presence.gd") as GDScript
+## Internal lazy accessor for [code]move_sync_maps.gd[/code].
+static var Maps: GDScript:
+	get: return _dep(_MAPS_PATH) as GDScript
+## Internal lazy accessor for [code]move_sync_state_codec.gd[/code].
+static var Codec: GDScript:
+	get: return _dep(_CODEC_PATH) as GDScript
+## Internal lazy accessor for [code]map_checkpoints.gd[/code].
+static var Checkpoints: GDScript:
+	get: return _dep(_CHECKPOINTS_PATH) as GDScript
+## Internal lazy accessor for [code]move_sync_aoi_relation.gd[/code].
+static var Relation: GDScript:
+	get: return _dep(_RELATION_PATH) as GDScript
 
 var _preferences_enabled := false
 var _preferences_service: Node
+var _inactivity_service: Node
 
 const SdkLog := preload("res://addons/gamewave_sdk/monitoring/sdk_log.gd")
-const EntryProbe := preload("res://addons/gamewave_sdk/platform/diagnostics/entry_phase_probe.gd")
-const ServerPerformance := preload("res://addons/gamewave_sdk/monitoring/server_performance.gd")
 
 ## Emitted when the runtime reports that the assigned match has started, after the
 ## [code]match_game[/code] hook [code]start[/code] has been called. [param info] is a
@@ -66,14 +204,7 @@ var delivery: SessionDelivery:
 ## Shared transport message service. Register logical channels before sending.
 var transport: SessionTransport
 
-const Transport := preload("../transport/multi_transport_server.gd")
-const Signaling := preload("../transport/signaling/runtime_signaling_adapter.gd")
-const Presence := preload("./session_presence.gd")
 const Result := preload("./contracts/session_result.gd")
-const Maps := preload("../move_sync/move_sync_maps.gd")
-const Codec := preload("../move_sync/move_sync_state_codec.gd")
-const Checkpoints := preload("./map_checkpoints.gd")
-const Relation := preload("../move_sync/move_sync_aoi_relation.gd")
 
 static var _current: SessionServer:
 	get: return SessionServerOwner.current as SessionServer
@@ -95,7 +226,7 @@ var _completion_pending := false
 var _completion_outcome: MatchOutcome
 var _completion_reply: SdkDataResult
 var _game_stopped := false
-var _match_channel: MatchChannel
+var _match_channel: Node
 var _initializing_game := false
 var _preparation_done := false
 var _preparation_result: SessionResult
@@ -119,8 +250,11 @@ var lag_compensation: LagCompensationPolicy:
 		_lag_compensation = value
 var _lag_compensation: LagCompensationPolicy
 var _player_scene: PackedScene
-var _transport: MultiTransportServer
-var _presence: SessionPresence
+var _main_view_radius := INF
+var _main_view_margin := 0.0
+var _transport: Node
+var _signaling_adapter: RefCounted
+var _presence: Node
 var _sync: Node
 var _owns_runtime := false
 var _running := false
@@ -137,12 +271,12 @@ var _player_writes_open := true
 var _data_generation := 0
 var _roster_revision := 0
 var _players: Dictionary[String, GamePlayer] = {}
-var _world_state: WorldPersistence
+var _world_state: Node
 var _read_parameters := false
 var _data_scopes: Dictionary[String, String] = {}
 var _data_versioned_scopes := false
-var _data_storage: _NativeStorage
-var _data_leaderboards: _NativeStorage
+var _data_storage: Node
+var _data_leaderboards: Node
 var _data_storage_generation := -1
 var _data_leaderboards_generation := -1
 var _player_slots: Dictionary[String, GamePlayer.WriteSlot] = {}
@@ -165,7 +299,7 @@ var _room_creator_generation := -1
 var room_creator_id: String:
 	get:
 		if _current != self or _close_result != null: return ""
-		if _runtime is PlatformServerRuntime and (_runtime._context_generation != _room_creator_generation or _runtime.is_transport_retired()): return ""
+		if _is_server_runtime(_runtime) and (_runtime._context_generation != _room_creator_generation or _runtime.is_transport_retired()): return ""
 		return _room_creator_id
 var _world_context: GameSessionContext
 var _game_transfer_prepare: Callable
@@ -179,6 +313,8 @@ var _shared_save_pending := false
 var _shared_save_completion: SharedSaveCompletion
 
 const _PLAYER_SAVE_BUDGET_MS := 20000
+
+signal _player_save_tick()
 
 class PlayerSaveCompletion extends RefCounted:
 	var done := false
@@ -203,7 +339,7 @@ class PlayerCloseJob extends RefCounted:
 	var map_name := ""
 	var map_state: Dictionary = {}
 	var pending_room_return := false
-	var checkpoint_owner: Checkpoints.Owner
+	var checkpoint_owner: RefCounted
 
 var _player_close_jobs: Dictionary[String, PlayerCloseJob] = {}
 
@@ -219,6 +355,9 @@ var _player_close_jobs: Dictionary[String, PlayerCloseJob] = {}
 ## [code]preferences[/code] (bool, enable admitted-account settings Storage; default false),
 ## [code]world_state[/code] ([WorldPersistence]), [code]match_game[/code] ([MatchGame]),
 ## [code]rooms[/code] ([RoomRules]), [code]entry[/code] (map persistence hook),
+## [code]main_view_radius[/code] (positive distance for the default map, default INF),
+## [code]main_view_margin[/code] (nonnegative entry margin below the radius, default 0,
+## must be 0 for INF; distance enters at radius minus margin and exits beyond radius),
 ## [code]startup_timeout_seconds[/code] (default 25), [code]transfer_timeout_seconds[/code]
 ## (default 30), [code]checkpoint_deadline_seconds[/code] (default 60), and advanced
 ## [code]runtime[/code], [code]world_prepare[/code], [code]world_entry[/code],
@@ -242,6 +381,13 @@ static func start(host: Node, options: Dictionary = {}) -> SessionServer:
 	var server := SessionServer.new()
 	server.name = "GameSessionServer"
 	server._player_scene = options.get("player_scene")
+	var radius: Variant = options.get("main_view_radius", INF)
+	var margin: Variant = options.get("main_view_margin", 0.0)
+	if not _dep(_RELATION_PATH).call("valid_view", radius, margin):
+		server._config_issue = Result.failure("SESSION_SERVER_CONFIG_INVALID", "Invalid main view radius or margin")
+	else:
+		server._main_view_radius = float(radius)
+		server._main_view_margin = float(margin)
 	if not options.get("join_gate", Callable()) is Callable: server._config_issue = Result.failure("SESSION_JOIN_GATE_INVALID", "join_gate must be callable")
 	else: server._join_gate = options.get("join_gate", Callable())
 	if not options.get("room_settings", Callable()) is Callable:
@@ -285,7 +431,7 @@ static func start(host: Node, options: Dictionary = {}) -> SessionServer:
 	else:
 		server._read_parameters = parameters
 	var world_state: Variant = options.get("world_state")
-	if world_state != null and not world_state is WorldPersistence:
+	if world_state != null and not _is_script(world_state, _WORLD_PERSISTENCE_PATH):
 		server._config_issue = Result.failure("WORLD_STATE_CONFIG_INVALID", "world_state must be WorldPersistence")
 	else:
 		server._world_state = world_state
@@ -425,12 +571,12 @@ func _retire(result: SessionResult) -> void:
 	if _owns_runtime and is_instance_valid(_runtime):
 		_owns_runtime = false
 		_runtime.call("retire_transport")
-	if is_instance_valid(_sync) and MoveSync.instance() == _sync:
-		MoveSync.stop()
+	if is_instance_valid(_sync) and _dep(_MOVE_SYNC_PATH).call("instance") == _sync:
+		_dep(_MOVE_SYNC_PATH).call("stop")
 	_sync = null
 	if is_instance_valid(_checkpoints):
 		# Hand unresolved Visits to the runtime before the seal owner goes away.
-		if is_instance_valid(_runtime) and _runtime is PlatformServerRuntime:
+		if _is_server_runtime(_runtime):
 			_runtime._release_visit_writes_seal(_checkpoints.seal, _checkpoints.unresolved_visits())
 			_runtime._world_checkpoint_promote = Callable()
 		_checkpoints.queue_free()
@@ -439,9 +585,12 @@ func _retire(result: SessionResult) -> void:
 		_transport.stop("session_server_stop")
 		_transport.queue_free()
 	_transport = null
+	_signaling_adapter = null
 	if is_instance_valid(transport): transport._release(get_instance_id())
 	if _current == self:
 		_current = null
+	# Resume departing owners while the node still exists, even on free().
+	_player_save_tick.emit()
 	closed.emit(_close_result.copy())
 
 
@@ -487,14 +636,14 @@ func context() -> GameSessionContext:
 ## The line written to the server log has [code]event:"gamewave.custom_metric_v1"[/code], [code]schema_version:1[/code], [code]source:"godot"[/code], a unique [code]event_id[/code], the bound [code]game_id[/code] and [code]release_id[/code], [code]metric_id[/code], a UTC [code]ts[/code] and the [code]value[/code]. Publishing a declaration does not produce events. Errors: [code]CUSTOM_METRIC_SESSION_UNAVAILABLE[/code] (no current managed server session), [code]CUSTOM_METRIC_ID_INVALID[/code], [code]CUSTOM_METRIC_VALUE_INVALID[/code], [code]CUSTOM_METRIC_IDENTITY_UNAVAILABLE[/code] (verified release identity missing).
 func record_custom_metric(metric_id: String, value: Variant) -> SdkResult:
 	var identity := context()
-	var runtime := _runtime as PlatformServerRuntime
+	var runtime: Node = _runtime if _is_server_runtime(_runtime) else null
 	if identity == null or runtime == null or not runtime.is_managed() or runtime.is_transport_retired():
 		return SdkResult.new(409, SdkError.new("CUSTOM_METRIC_SESSION_UNAVAILABLE", "A current managed server session is required"))
 	if RegEx.create_from_string("^[a-z][a-z0-9_]{0,63}\\z").search(metric_id) == null:
 		return SdkResult.new(400, SdkError.new("CUSTOM_METRIC_ID_INVALID", "Metric ID must match the custom metric ID format"))
 	if value != null and (typeof(value) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(value)) or absf(float(value)) > 1.0e12):
 		return SdkResult.new(400, SdkError.new("CUSTOM_METRIC_VALUE_INVALID", "Metric value must be finite and within the supported numeric range"))
-	var binding := runtime._world_binding_context()
+	var binding: Variant = runtime._world_binding_context()
 	if not _context_owner_current(runtime) or runtime.is_transport_retired() or binding == null or not binding.is_complete() or \
 			binding.game_session_id != identity.session_id or binding.release_id.is_empty() or \
 			identity.game_id.to_utf8_buffer().size() > 128 or binding.release_id.to_utf8_buffer().size() > 128:
@@ -515,11 +664,11 @@ func record_custom_metric(metric_id: String, value: Variant) -> SdkResult:
 ## catalog handshake and print nothing.
 func _report_sync_schema() -> void:
 	var identity := context()
-	var runtime := _runtime as PlatformServerRuntime
+	var runtime: Node = _runtime if _is_server_runtime(_runtime) else null
 	if identity == null or runtime == null or not runtime.is_managed() or not is_instance_valid(_sync) \
 			or _sync.get("_typed") != null:
 		return
-	var binding := runtime._world_binding_context()
+	var binding: Variant = runtime._world_binding_context()
 	if binding == null or not binding.is_complete() or binding.release_id.is_empty() \
 			or identity.game_id.to_utf8_buffer().size() > 128 or binding.release_id.to_utf8_buffer().size() > 128:
 		return
@@ -544,6 +693,9 @@ func _start() -> void:
 			or not is_finite(_checkpoint_deadline) or _checkpoint_deadline <= 0.0:
 		_fail("SESSION_SERVER_CONFIG_INVALID", "A runtime, player scene and positive timeouts are required")
 		return
+	if is_finite(_main_view_radius) and not _dep(_MAPS_PATH).call("declares_position", _player_scene):
+		_fail("SESSION_SERVER_CONFIG_INVALID", "main_view_radius requires a Vector2 or Vector3 character position")
+		return
 	for method: String in ["is_managed", "joined_players", "is_peer_admitted", "remove_player", "mark_ready_from_transport", "transport_listener_config", "server_signaling_capability", "retire_transport", "is_transport_retired"]:
 		if not _runtime.has_method(method):
 			_fail("SESSION_RUNTIME_CONTRACT_INVALID", "Runtime is missing " + method)
@@ -555,7 +707,7 @@ func _start() -> void:
 		_fail("RUNTIME_TRANSPORT_RETIRED", "A retired runtime incarnation cannot serve another transport")
 		return
 	var peer := multiplayer.multiplayer_peer
-	if MoveSync.instance() != null or (peer != null and not peer is OfflineMultiplayerPeer):
+	if _dep(_MOVE_SYNC_PATH).call("instance") != null or (peer != null and not peer is OfflineMultiplayerPeer):
 		_fail("SESSION_SERVER_ALREADY_ACTIVE", "An existing gameplay assembly owns the engine peer or MoveSync")
 		return
 	if _room_settings.is_valid():
@@ -565,7 +717,7 @@ func _start() -> void:
 			_fail_result(configured)
 			return
 	if _world_prepare.is_valid():
-		if not _runtime is PlatformServerRuntime:
+		if not _is_server_runtime(_runtime):
 			_fail("WORLD_CONTEXT_UNAVAILABLE", "Map routing requires a managed World")
 			return
 		var assigned: SdkDataResult = await _runtime.world_runtime_context()
@@ -604,18 +756,18 @@ func _start() -> void:
 	if not chat.setup(self):
 		_fail("CHAT_RPC_PATH_OCCUPIED", "The SDK chat path is occupied")
 		return
-	var inactivity := InactivityChannel.ensure(self)
+	var inactivity: Node = _dep("res://addons/gamewave_sdk/session/inactivity_channel.gd").call("ensure", self)
 	if inactivity == null:
 		_fail("INACTIVITY_RPC_PATH_OCCUPIED", "The SDK inactivity path is occupied")
 		return
-	var inactivity_service := InactivityService.new()
-	add_child(inactivity_service)
-	inactivity_service.setup(self, inactivity, _runtime._enforces_inactivity_timeout if _runtime is PlatformServerRuntime else Callable())
-	if PreferencesChannel.ensure(self) == null:
+	_inactivity_service = _dep("res://addons/gamewave_sdk/session/inactivity_service.gd").new()
+	add_child(_inactivity_service)
+	_inactivity_service.setup(self, inactivity, _runtime._enforces_inactivity_timeout if _is_server_runtime(_runtime) else Callable())
+	if _dep("res://addons/gamewave_sdk/preferences/preferences_channel.gd").call("ensure", self) == null:
 		_fail("PREFERENCES_CONFIG_INVALID", "The SDK preferences path is occupied")
 		return
 	if _preferences_enabled:
-		_preferences_service = PreferencesService.new()
+		_preferences_service = _dep("res://addons/gamewave_sdk/preferences/preferences_service.gd").new()
 		add_child(_preferences_service)
 		if not _preferences_service.setup(self):
 			_fail("PREFERENCES_CONFIG_INVALID", "Another preferences owner is active")
@@ -629,7 +781,7 @@ func _start() -> void:
 		if not interactions.setup(self):
 			_fail("INTERACTION_CONFIG_INVALID", "Another interaction owner is active")
 			return
-	_presence = Presence.ensure(self)
+	_presence = _dep("res://addons/gamewave_sdk/session/session_presence.gd").call("ensure", self)
 	if _presence == null:
 		_fail("SESSION_PRESENCE_PATH_OCCUPIED", "The SDK presence RPC path is occupied")
 		return
@@ -643,7 +795,7 @@ func _start() -> void:
 		_fail("RUNTIME_TRANSPORT_RETIRED", "The runtime retired before session startup")
 		return
 	peer = multiplayer.multiplayer_peer
-	if MoveSync.instance() != null or (peer != null and not peer is OfflineMultiplayerPeer):
+	if _dep(_MOVE_SYNC_PATH).call("instance") != null or (peer != null and not peer is OfflineMultiplayerPeer):
 		_fail("SESSION_SERVER_ALREADY_ACTIVE", "An existing gameplay assembly owns the engine peer or MoveSync")
 		return
 	if _match_game != null:
@@ -662,7 +814,7 @@ func _start() -> void:
 		if not configured.ok:
 			_fail(configured.error.code, configured.error.message)
 			return
-		_match_channel = MatchChannel.ensure(self)
+		_match_channel = _dep("res://addons/gamewave_sdk/match/match_channel.gd").call("ensure", self)
 		if _match_channel == null:
 			_fail("MATCH_RPC_PATH_OCCUPIED", "The SDK match path is occupied")
 			return
@@ -699,12 +851,12 @@ func _start() -> void:
 		if not is_instance_valid(_runtime) or _runtime.call("is_transport_retired") or not is_instance_valid(_world_state) or not _world_state.is_inside_tree():
 			_fail("WORLD_STATE_RETIRED", "World persistence owner retired during startup")
 			return
-		var bound := _world_state._bind_server(self)
+		var bound: SdkResult = _world_state._bind_server(self)
 		if not bound.ok:
 			_fail(bound.error.code, bound.error.message)
 			return
 	if _player_save_bound:
-		if not _runtime is PlatformServerRuntime:
+		if not _is_server_runtime(_runtime):
 			_fail("PLAYER_SAVE_INVALID", "save_player requires the SDK World runtime")
 			return
 		if _runtime.is_managed():
@@ -719,7 +871,7 @@ func _start() -> void:
 	_runtime.connect("roster_changed", _runtime_roster_changed)
 	# Optional for legacy/custom runtimes. Assigned Matches retain their own close
 	# coordinator and delivery tail; only the managed World path uses this signal.
-	if _runtime is PlatformServerRuntime:
+	if _is_server_runtime(_runtime):
 		_runtime.connect("finishing", _runtime_finishing.bind(_runtime))
 		_runtime.world_quiescing.connect(_world_quiescing)
 		_runtime.world_control_unavailable.connect(_world_authority_lost.bind(_runtime))
@@ -742,6 +894,8 @@ func _start() -> void:
 			_fail(config.error.code, config.error.message)
 			return
 		listeners = config.data.listeners
+		if _is_server_runtime(_runtime) and _runtime.game_session_id().begins_with("world:"):
+			transport_options["enet"] = {"_authorize_udp": _runtime._authorize_udp_resume}
 		for listener: Dictionary in listeners:
 			if listener.get("capability") == "webrtc":
 				var capability: RefCounted = _runtime.call("server_signaling_capability")
@@ -752,7 +906,8 @@ func _start() -> void:
 				var assigned_world := _runtime.has_method("game_session_id") and str(_runtime.call("game_session_id")).begins_with("world:")
 				if not capability.data.has("proxy_bearer") and (_match_game != null or assigned_world) and _runtime.has_method("refresh_server_signaling_capability"):
 					capability.data["refresh_capability"] = _refresh_signaling_capability
-				var signaling: RefCounted = HostProxySignaling.new() if capability.data.has("proxy_bearer") else Signaling.new()
+				var signaling: RefCounted = _dep("res://addons/gamewave_sdk/transport/signaling/host_proxy_signaling_adapter.gd").new() if capability.data.has("proxy_bearer") else _dep("res://addons/gamewave_sdk/transport/signaling/runtime_signaling_adapter.gd").new()
+				_signaling_adapter = signaling
 				transport_options["webrtc"] = {"signaling_adapter": signaling,
 					"signaling_options": capability.data,
 					"ice_servers": capability.data.get("ice_servers", []),
@@ -768,7 +923,7 @@ func _start() -> void:
 			return
 		var preview_room := _string_argument("preview-room", "")
 		if not preview_room.is_empty():
-			var preview := preload("./local_preview.gd").new(preview_room)
+			var preview: Node = _dep("res://addons/gamewave_sdk/session/local_preview.gd").new(preview_room)
 			add_child(preview)
 			listening.connect(preview.ready_event)
 			closed.connect(preview.free.unbind(1), CONNECT_ONE_SHOT)
@@ -779,13 +934,15 @@ func _start() -> void:
 		if "--local-webrtc" in OS.get_cmdline_user_args():
 			listeners.append({"capability": "webrtc", "container_port": _argument("rtc-port", 7655)})
 			transport_options["webrtc"] = {
-				"signaling_adapter": preload("res://addons/gamewave_sdk/transport/signaling/flat_websocket_signaling_adapter.gd").new(),
+				"signaling_adapter": _dep("res://addons/gamewave_sdk/transport/signaling/flat_websocket_signaling_adapter.gd").new(),
 				"signaling_options": {"signaling_url": _string_argument("signaling-url", "ws://127.0.0.1:8765"), "room_id": _string_argument("room", "match-demo")},
 				"ice_servers": [],
 			}
 
-	if _runtime is PlatformServerRuntime: _runtime._game_join_gate = _join_gate
-	_transport = Transport.new()
+	if _is_server_runtime(_runtime):
+		_runtime._game_join_gate = _join_gate
+		_runtime._rooms_manage_seats = _room_rules != null
+	_transport = _dep("res://addons/gamewave_sdk/transport/multi_transport_server.gd").new()
 	_transport.peer_installed.connect(_peer_installed)
 	_transport.transport_failed.connect(_transport_failed)
 	_transport.transport_disconnected.connect(_transport_disconnected)
@@ -796,7 +953,7 @@ func _start() -> void:
 	add_child(transport)
 	if _current != self or not _running or not is_instance_valid(transport) or transport.is_queued_for_deletion():
 		return
-	var error := transport.start(listeners, self, {"attach_to_engine": true,
+	var error: Error = transport.start(listeners, self, {"attach_to_engine": true,
 		"engine_host": get_tree().root, "transport_options": transport_options})
 	if error != OK and _running:
 		_fail("TRANSPORT_START_FAILED", error_string(error))
@@ -805,20 +962,24 @@ func _start() -> void:
 func _peer_installed(_peer: MultiplayerPeer) -> void:
 	if not _running or _match_closing:
 		return
-	if MoveSync.instance() != null:
+	var move_sync := _dep(_MOVE_SYNC_PATH)
+	if move_sync.call("instance") != null:
 		_fail("SESSION_SYNC_ALREADY_ACTIVE", "Another owner already started MoveSync")
 		return
 	var sync_options := {"entity_scenes": _entity_scenes}
+	if is_finite(_main_view_radius):
+		sync_options["main_view_radius"] = _main_view_radius
+		sync_options["main_view_margin"] = _main_view_margin
 	if _runtime != null and _runtime.has_method("game_session_id"):
 		sync_options["diagnostic_tags"] = {"session_id": _runtime.game_session_id()}
 		var identity := context()
 		if identity != null:
 			sync_options["diagnostic_tags"].merge({"world_shard_id": identity.world_shard_id, "runtime_id": identity.runtime_id})
-		if _runtime is PlatformServerRuntime:
-			var binding := (_runtime as PlatformServerRuntime)._world_binding_context()
+		if _is_server_runtime(_runtime):
+			var binding: Variant = _runtime._world_binding_context()
 			if binding != null and binding.is_complete(): sync_options["diagnostic_tags"]["release_id"] = binding.release_id
 	if _lag_compensation != null: sync_options["lag_compensation"] = _lag_compensation
-	_sync = MoveSync.start(self, _player_scene, sync_options)
+	_sync = move_sync.call("start", self, _player_scene, sync_options)
 	if _sync == null:
 		_fail("SESSION_SERVER_SYNC_FAILED", "MoveSync could not start")
 		return
@@ -833,12 +994,12 @@ func _peer_installed(_peer: MultiplayerPeer) -> void:
 	# Set before the deferred runtime start, which already admits players.
 	_sync.transfer_timeout_seconds = _transfer_timeout
 	if _entry_hook.is_valid() or _world_entry_hook.is_valid():
-		_checkpoints = Checkpoints.new()
+		_checkpoints = _dep(_CHECKPOINTS_PATH).new()
 		_checkpoints.name = "MapCheckpoints"
 		add_child(_checkpoints)
 		_checkpoints.setup(_runtime, _checkpoint_deadline)
 		_sync.persistence = _checkpoints
-		if _runtime is PlatformServerRuntime:
+		if _is_server_runtime(_runtime):
 			_runtime._visit_writes_seal = _checkpoints.seal
 			_runtime._world_checkpoint_promote = _promote_world_transfer_checkpoint
 		_sync.entry_resolver = _resolve_entry
@@ -868,22 +1029,23 @@ func _transfer_log_context() -> MapTransferDiagnosticContext:
 ## positive number or INF fails (`open_map(): unknown option`,
 ## `open_map(): view_radius must be a positive number or INF`).
 func open_map(map_name: String, content: Node, options: Dictionary = {}) -> Error:
-	if _current != self or _close_result != null or content == null or content.get_parent() != null or map_name == Maps.MAIN \
-			or not Maps.valid_name(map_name) or not is_inside_tree():
+	var maps := _dep(_MAPS_PATH)
+	if _current != self or _close_result != null or content == null or content.get_parent() != null or map_name == _MAIN_MAP \
+			or not maps.call("valid_name", map_name) or not is_inside_tree():
 		return ERR_INVALID_PARAMETER
 	for key: Variant in options:
 		if key != "view_radius":
 			SdkLog.error("session", "[session_server] open_map(): unknown option \"%s\"" % str(key))
 			return ERR_INVALID_PARAMETER
 	var radius: Variant = options.get("view_radius", INF)
-	if not Relation.valid_radius(radius):
+	if not _dep(_RELATION_PATH).call("valid_radius", radius):
 		SdkLog.error("session", "[session_server] open_map(): view_radius must be a positive number or INF")
 		return ERR_INVALID_PARAMETER
-	if is_finite(float(radius)) and not _character_declares_position():
+	if is_finite(float(radius)) and not maps.call("declares_position", _player_scene):
 		SdkLog.error("session", "[session_server] open_map(): a finite view_radius needs a typed Vector2/Vector3 "
 			+ "State.position or \"position\" in the character's _move_state()")
 		return ERR_INVALID_PARAMETER
-	var registry: Node = Maps.ensure(self)
+	var registry: Node = maps.call("ensure", self)
 	if registry == null:
 		return ERR_CANT_CREATE
 	if registry.open(map_name, content, float(radius)) == null:
@@ -894,7 +1056,7 @@ func open_map(map_name: String, content: Node, options: Dictionary = {}) -> Erro
 ## The area of interest of an open map (`main` included), or null when the map
 ## is not open. The same object is returned for the same name.
 func map_aoi(map_name: String) -> MapAoi:
-	var registry: Node = Maps.find(self)
+	var registry: Node = _dep(_MAPS_PATH).call("find", self)
 	if registry == null or registry.host(map_name) == null:
 		return null
 	if not _aois.has(map_name):
@@ -902,40 +1064,16 @@ func map_aoi(map_name: String) -> MapAoi:
 	return _aois[map_name]
 
 
-func _character_declares_position() -> bool:
-	if _player_scene == null:
-		return false
-	var probe := _player_scene.instantiate()
-	if EntitySync.find_on(probe) != null:
-		probe.free()
-		# Use the same validated declaration as MoveSync; no game callback or
-		# presented Node position can stand in for canonical typed State.
-		var catalog := SimulationCatalog.load_packaged()
-		if catalog == null or not catalog.valid:
-			return false
-		var kind := catalog.for_scene(_player_scene)
-		if kind == null or kind.state_schema == null:
-			return false
-		for field: SimulationField in kind.state_schema.fields:
-			if field.field_name == "position":
-				return field.variant_type in [TYPE_VECTOR2, TYPE_VECTOR3]
-		return false
-	var declared: bool = probe.has_method(&"_move_state") and "position" in probe.call(&"_move_state")
-	probe.free()
-	return declared
-
-
 func _bind_character(peer_id: int, node: Node) -> void:
-	if is_instance_valid(interactions) and node is Node3D and not node.is_queued_for_deletion() and _runtime is PlatformServerRuntime:
+	if is_instance_valid(interactions) and node is Node3D and not node.is_queued_for_deletion() and _is_server_runtime(_runtime):
 		var generation: int = _sync.entity_generation(node)
 		if generation > 0:
 			var token: String = _runtime._take_admission_option(peer_id, "interactions")
 			if not token.is_empty(): interactions._prime(peer_id, token, generation)
-	var lifecycle := (node as Player3D)
-	if lifecycle != null and not node.is_queued_for_deletion():
+	if _is_script(node, _PLAYER_3D_PATH) and not node.is_queued_for_deletion():
 		var verified := player_for_peer(peer_id)
-		if verified != null and lifecycle._player == verified: return
-		lifecycle.bind_player(verified)
+		if verified != null and node.get("_player") == verified: return
+		node.call("bind_player", verified)
 
 func _refresh_signaling_capability(timeout_seconds: float) -> Dictionary:
 	if _current != self or _close_result != null or not is_instance_valid(_runtime) or _runtime.call("is_transport_retired"):
@@ -964,8 +1102,8 @@ func _on_entity_left_view(map_name: String, observer: int, entity: int) -> void:
 func close_map(map_name: String) -> Error:
 	if is_instance_valid(_sync) and bool(_sync.call(&"_facade_is_started")):
 		return _sync.close_map(map_name)
-	var registry: Node = Maps.find(self)
-	if map_name == Maps.MAIN or registry == null or registry.host(map_name) == null:
+	var registry: Node = _dep(_MAPS_PATH).call("find", self)
+	if map_name == _MAIN_MAP or registry == null or registry.host(map_name) == null:
 		return ERR_INVALID_PARAMETER
 	registry.remove(map_name)
 	return OK
@@ -1077,7 +1215,7 @@ func teleport_players(players: Array[GamePlayer], target: WorldEntryTarget = nul
 		operation.reject("WORLD_TRANSFER_GROUP_UNSUPPORTED", "World transfer v1 accepts exactly one player")
 		return operation
 	var player := players[0]
-	if player == null or not _player_data_current(player) or not player.online or _world_transfer_task_scope.is_empty() or not _runtime is PlatformServerRuntime:
+	if player == null or not _player_data_current(player) or not player.online or _world_transfer_task_scope.is_empty() or not _is_server_runtime(_runtime):
 		operation.reject("WORLD_TRANSFER_SOURCE_INVALID", "A current admitted player and transfer-enabled World assembly are required")
 		return operation
 	var peer_id := 0
@@ -1114,7 +1252,7 @@ func _capture_return_close(player: GamePlayer) -> PlayerCloseJob:
 
 func _adopt_room_transfer(player: GamePlayer, snapshot: WorldTransferSnapshot, elapsed_ms := 0, return_job: PlayerCloseJob = null) -> SessionOperation:
 	var operation := SessionOperation.create("room-transfer")
-	if player == null or not _player_data_current(player) or not _runtime is PlatformServerRuntime or _runtime._world_transfer == null:
+	if player == null or not _player_data_current(player) or not _is_server_runtime(_runtime) or _runtime._world_transfer == null:
 		operation.reject("ROOM_RUN_PLAYER_CHANGED", "The verified player is no longer current")
 		return operation
 	var peer := player.connection_id
@@ -1136,7 +1274,7 @@ func _adopt_room_transfer(player: GamePlayer, snapshot: WorldTransferSnapshot, e
 
 func _prepare_world_transfer(player: GamePlayer, peer_id: int, callback: Callable, context: WorldTransferCloseContext, return_job: PlayerCloseJob = null) -> WorldTransferRetirement:
 	var result := WorldTransferRetirement.new()
-	var runtime := _runtime as PlatformServerRuntime
+	var runtime: Node = _runtime if _is_server_runtime(_runtime) else null
 	var visit_id := player._incarnation
 	SdkLog.event(SdkLog.Level.INFO, "world", {"event": "world_player_exit", "stage": "transfer_prepare_started",
 		"visit_id": visit_id, "transfer_id": context.transfer_id, "monotonic_us": Time.get_ticks_usec()})
@@ -1224,7 +1362,7 @@ func _run_player_close(job: PlayerCloseJob) -> void:
 		if not job.save_result.ok:
 			job.result = job.save_result.copy()
 			return
-	if job.cleanup_result.ok and _runtime is PlatformServerRuntime and _runtime._world_session != null:
+	if job.cleanup_result.ok and _is_server_runtime(_runtime) and _runtime._world_session != null:
 		job.save_result = await _runtime._world_session.transfer_save(job.player._incarnation)
 		if job.retired or not _player_data_current(job.player) or job.context.is_cancelled(): return
 		if not job.save_result.ok:
@@ -1240,14 +1378,16 @@ func _resolve_player_writes(player: GamePlayer) -> void:
 			slot.busy = true
 			_confirm_player_slot.call_deferred(player, slot)
 
-func _confirm_player_slot(player: GamePlayer, slot: GamePlayer.WriteSlot) -> void:
+static func _confirm_player_slot(player: GamePlayer, slot: GamePlayer.WriteSlot) -> void:
 	await player._confirm(slot)
 	slot.busy = false
+	if player._retired:
+		player._prune_slot(slot)
 
 func _world_transfer_quiescence(visit_id: String) -> WorldTransferRetirement:
 	var result := WorldTransferRetirement.new()
 	var job: PlayerCloseJob = _player_close_jobs.get(visit_id)
-	if job == null or not job.retired or job.player._generation != _data_generation or not _runtime is PlatformServerRuntime or _runtime.is_transport_retired(): return result
+	if job == null or not job.retired or job.player._generation != _data_generation or not _is_server_runtime(_runtime) or _runtime.is_transport_retired(): return result
 	_resolve_player_writes(job.player)
 	var sealed: SdkDataResult = _runtime._world_visit_writes_confirmed(visit_id)
 	result.writes = job.player._retirement_writes()
@@ -1273,7 +1413,7 @@ func _promote_world_transfer_checkpoint(peer_id: int, visit_id: String, transfer
 
 func _world_transfer_retire_incoming(visit_id: String, context: WorldTransferCloseContext) -> WorldTransferRetirement:
 	var result := WorldTransferRetirement.new()
-	if not _runtime is PlatformServerRuntime: return result
+	if not _is_server_runtime(_runtime): return result
 	var identity: PlatformPlayer = _runtime.world_visit_identity(visit_id)
 	if identity == null: return result
 	var player := _world_player(identity, visit_id)
@@ -1297,7 +1437,44 @@ func _world_player(identity: PlatformPlayer, visit_id: String) -> GamePlayer:
 		player._write_deadline = _runtime.world_transfer_deadline(visit_id)
 	return _remember_player(player)
 
+# A frame signal on the tree outlives a freed server. Relay it only while a
+# save waits, sharing one connection across all departing players this frame.
+func _next_player_save_tick() -> Signal:
+	var tree := get_tree()
+	if not tree.process_frame.is_connected(_wake_player_saves):
+		tree.process_frame.connect(_wake_player_saves, CONNECT_ONE_SHOT)
+	return _player_save_tick
+
+func _wake_player_saves() -> void:
+	_player_save_tick.emit()
+
 func _save_departing_player(identity: PlatformPlayer, visit_id: String) -> SdkDataResult:
+	var started := Time.get_ticks_msec()
+	var completion := PlayerSaveCompletion.new()
+	var result := await _attempt_player_save(identity, visit_id, completion)
+	if not result.ok:
+		var player := completion.player
+		# Context retirement invalidates the registry before save waiters resume.
+		var counts_available := player != null and completion.generation == _data_generation
+		var record := {"event": "world_player_exit", "stage": "player_save_failed",
+			"visit_id": visit_id, "code": result.error.code, "elapsed_ms": Time.get_ticks_msec() - started,
+			"counts_available": counts_available}
+		# Validation can reject a stale Visit while a new Player owns the account.
+		# Only inspect the captured handle, never look up its replacement.
+		if counts_available:
+			var active := 0
+			var queued := 0
+			var pending := 0
+			for slot: GamePlayer.WriteSlot in _departure_slots(player):
+				active += int(slot.busy)
+				queued += slot.queued
+				pending += int(slot.pending != null)
+			record.merge({"busy": active, "queued": queued, "pending": pending, "observed": player._observed_writes.size(),
+				"write_error": player._departure_write_error.code if player._departure_write_error != null else ""})
+		SdkLog.event(SdkLog.Level.WARN, "world", record)
+	return result
+
+func _attempt_player_save(identity: PlatformPlayer, visit_id: String, completion: PlayerSaveCompletion) -> SdkDataResult:
 	if identity == null or identity.user_id.is_empty():
 		return SdkDataResult.failure("PLAYER_SAVE_INVALID", "A verified player is required")
 	if _close_result != null or not _running or _current != self or not is_instance_valid(_runtime) or _runtime.is_transport_retired():
@@ -1311,42 +1488,78 @@ func _save_departing_player(identity: PlatformPlayer, visit_id: String) -> SdkDa
 	if not _player_data_current(player):
 		return SdkDataResult.failure("PLAYER_DATA_RETIRED", "The save owner is retired")
 	player._departure_save_started = true
-	var completion := PlayerSaveCompletion.new()
 	completion.player = player
 	completion.runtime = _runtime
 	completion.generation = _data_generation
-	completion.deadline_msec = Time.get_ticks_msec() + _PLAYER_SAVE_BUDGET_MS
+	var started := Time.get_ticks_msec()
+	completion.deadline_msec = started + _PLAYER_SAVE_BUDGET_MS
 	if player._write_deadline > 0:
 		completion.deadline_msec = mini(completion.deadline_msec, player._write_deadline)
 	player._write_deadline = completion.deadline_msec
-	_run_world_player_save(completion)
+	_run_world_player_save(self, completion)
 	while not completion.done and _player_save_current(completion) and Time.get_ticks_msec() < completion.deadline_msec:
-		await get_tree().process_frame
-	# Seal this captured incarnation even on failure or timeout. A late callback
-	# cannot regain authority; another account or a fresh local handle stays open.
+		await _next_player_save_tick()
+	var result := await _finish_player_save(completion)
+	# Seal only the captured handle, including on timeout or owner replacement.
 	player._write_deadline = Time.get_ticks_msec()
+	return result
+
+# Snapshot once after admission closes. Slot keys include the account even for
+# local sessions, and a read preceding the first operation ID already owns a slot.
+func _departure_slots(player: GamePlayer, first_only := false) -> Array[GamePlayer.WriteSlot]:
+	var slots: Array[GamePlayer.WriteSlot] = []
+	var prefix := JSON.stringify([player._identity, player._generation, player._incarnation]).trim_suffix("]") + ","
+	var suffix := JSON.stringify(player._account) + "]"
+	for key: String in _player_slots:
+		if not key.begins_with(prefix) or not key.ends_with(suffix): continue
+		var slot := _player_slots[key]
+		if slot.busy or slot.queued > 0 or slot.pending != null:
+			slots.append(slot)
+			if first_only: break
+	return slots
+
+func _finish_player_save(completion: PlayerSaveCompletion) -> SdkDataResult:
+	var player := completion.player
+	if completion.done and completion.result.ok:
+		for slot: GamePlayer.WriteSlot in _departure_slots(player):
+			var resolving := false
+			while _player_save_current(completion) and Time.get_ticks_msec() < completion.deadline_msec:
+				if not slot.busy and slot.queued == 0:
+					if slot.pending == null: break
+					if resolving:
+						return SdkDataResult.failure("PLAYER_SAVE_UNCONFIRMED", "Original player write remains unknown")
+					# The resolver may outlive this save. Never await it past our
+					# deadline or submit another game transform to recover a receipt.
+					resolving = true
+					slot.busy = true
+					_confirm_player_slot(player, slot)
+					continue
+				await _next_player_save_tick()
+			if not _player_save_current(completion) or Time.get_ticks_msec() >= completion.deadline_msec: break
 	if not _player_save_current(completion):
 		return SdkDataResult.failure("PLAYER_DATA_RETIRED", "The save owner retired before confirmation")
-	if not completion.done:
+	if not completion.done or Time.get_ticks_msec() >= completion.deadline_msec:
 		return SdkDataResult.failure("OUTCOME_UNKNOWN", "Player save exceeded its close budget")
-	if completion.result.ok and _player_slots_busy(player):
-		return SdkDataResult.failure("PLAYER_SAVE_UNCONFIRMED", "Player save still has queued or unknown writes")
 	if completion.result.ok:
-		# Raw Store writes have observations but no player WriteSlot. Preserve
-		# their unknown receipts and the mainline terminal-pruning policy.
+		if player._departure_write_error != null:
+			return SdkDataResult.failure("PLAYER_SAVE_UNCONFIRMED", "An accepted player update failed")
+		# Raw Store observations have no player resolver. They cannot be
+		# acknowledged by an unrelated slot's successful receipt.
 		for write: GamePlayer.ObservedWrite in player._observed_writes.values():
 			if write.outcome == "unknown":
 				return SdkDataResult.failure("PLAYER_SAVE_UNCONFIRMED", "Player save still has unknown writes")
-	return SdkDataResult.new({}, completion.result.status_code, completion.result.error.copy() if completion.result.error != null else null)
+	return SdkDataResult.new({}, completion.result.status_code, completion.result.error)
 
 func _player_save_current(completion: PlayerSaveCompletion) -> bool:
 	return _running and _current == self and _close_result == null and completion.runtime == _runtime and is_instance_valid(_runtime) and completion.generation == _data_generation and _players.get(completion.player.id) == completion.player and _player_data_current(completion.player)
 
-func _run_world_player_save(completion: PlayerSaveCompletion) -> void:
-	var callback := _player_save
+static func _run_world_player_save(owner: SessionServer, completion: PlayerSaveCompletion) -> void:
+	var callback := owner._player_save
 	var result: Variant = await callback.call(completion.player) if callback.is_valid() else SdkResult.new(409, SdkError.new("PLAYER_SAVE_INVALID", "The player save callback owner was freed"))
-	if not _player_save_current(completion) or Time.get_ticks_msec() >= completion.deadline_msec: return
+	if not is_instance_valid(owner) or not owner._player_save_current(completion) or Time.get_ticks_msec() >= completion.deadline_msec: return
+	completion.player._departure_sealed = true
 	completion.result = result.copy() if result is SdkResult else SdkResult.new(502, SdkError.new("PLAYER_SAVE_RESULT_INVALID", "save_player must return SdkResult"))
+	if not completion.result.ok: completion.player._write_deadline = Time.get_ticks_msec()
 	completion.done = true
 
 func _save_local_player(identity: PlatformPlayer) -> void:
@@ -1369,35 +1582,26 @@ func _save_local_player(identity: PlatformPlayer) -> void:
 		SdkLog.warn("session", "Local player save was not confirmed: " + result.error.code)
 
 func _player_slots_busy(player: GamePlayer) -> bool:
-	for kind: String in ["store", "board"]:
-		for item: GamePlayer.ObservedWrite in player._observed_writes.values():
-			if item.kind != kind: continue
-			var slot := player._slot(kind, item.name)
-			if slot.busy or slot.queued > 0 or slot.pending != null: return true
-	# Include writes still reading their record/identity before an operation ID
-	# is issued. Such work cannot be omitted from retirement confirmation.
-	var prefix := JSON.stringify([player._identity, player._generation, player._incarnation]).trim_suffix("]") + ","
-	for key: String in _player_slots:
-		if key.begins_with(prefix) and key.ends_with(JSON.stringify(player._account) + "]") and (_player_slots[key].busy or _player_slots[key].queued > 0 or _player_slots[key].pending != null): return true
-	return false
+	return not _departure_slots(player, true).is_empty()
 
 
 static func _room_return_entry(context: WorldEntryContext, saved: MapEntry) -> bool:
 	return context != null and context.kind == "transfer" and saved != null \
-		and preload("res://addons/gamewave_sdk/rooms/room_wire.gd").identifier(context.data.get("room_run_return"))
+		and _dep("res://addons/gamewave_sdk/rooms/room_wire.gd").call("identifier", context.data.get("room_run_return"))
 
 # Entry with map persistence: reconcile, run game admission, select placement,
 # validate, and claim the record before spawning the Character.
 func _resolve_entry(peer_id: int) -> Dictionary:
-	var diagnostic := EntryProbe.new("world_map_entry", {"peer_id": peer_id})
-	if _runtime is PlatformServerRuntime:
+	var entry_probe := _dep(_ENTRY_PROBE_PATH)
+	var diagnostic: RefCounted = entry_probe.new("world_map_entry", {"peer_id": peer_id})
+	if _is_server_runtime(_runtime):
 		var observed: WorldEntryContext = _runtime.world_entry_context(peer_id)
 		diagnostic.bind({"game_session_id": _runtime.game_session_id(), "visit_id": _runtime.world_visit_id(peer_id),
 			"transfer_id": observed.transfer_id if observed != null else ""})
 	var types: Dictionary = _sync.state_types() if is_instance_valid(_sync) else {}
 	# Retain this owner across both Storage and optional control-plane awaits.
 	var pending_room_return := false
-	var checkpoint_owner: Checkpoints.Owner = _checkpoints._capture_owner(peer_id)
+	var checkpoint_owner: RefCounted = _checkpoints._capture_owner(peer_id)
 	diagnostic.mark("checkpoint_read_started")
 	var read: Dictionary = await _checkpoints.read(peer_id, types, diagnostic)
 	diagnostic.mark("checkpoint_read_returned")
@@ -1406,7 +1610,7 @@ func _resolve_entry(peer_id: int) -> Dictionary:
 		return {"refuse": "checkpoint_rejected"}
 	var record: Variant = read.get("record")
 	var sidecar: Variant = read.get("sidecar")
-	var entry_context: WorldEntryContext = _runtime.world_entry_context(peer_id) if _runtime is PlatformServerRuntime else null
+	var entry_context: WorldEntryContext = _runtime.world_entry_context(peer_id) if _is_server_runtime(_runtime) else null
 	var decision: Dictionary = _checkpoints._reconcile(record, sidecar, entry_context)
 	if entry_context != null and entry_context.checkpoint_handoff != null \
 			and entry_context.checkpoint_handoff.action == CheckpointHandoff.ACTION_DISCARD:
@@ -1453,7 +1657,7 @@ func _resolve_entry(peer_id: int) -> Dictionary:
 		saved_epoch = pending_record.transfer_epoch
 	var saved: MapEntry = MapEntry.new(saved_map, saved_state) if record != null else null
 	var chosen: Variant
-	if _world_entry_hook.is_valid() and _runtime is PlatformServerRuntime:
+	if _world_entry_hook.is_valid() and _is_server_runtime(_runtime):
 		var identity: PlatformPlayer = _runtime.world_player_identity(peer_id)
 		if identity == null:
 			diagnostic.finish("entry_identity_retired")
@@ -1475,7 +1679,7 @@ func _resolve_entry(peer_id: int) -> Dictionary:
 	# the game entry hook still loads/validates its own progress first.
 	if rooms != null and _room_return_entry(entry_context, saved):
 		chosen = MapEntry.new(saved.map_name, saved.state)
-	if _runtime is PlatformServerRuntime and not _entry_map_allowed(entry_context, chosen.map_name):
+	if _is_server_runtime(_runtime) and not _entry_map_allowed(entry_context, chosen.map_name):
 		diagnostic.finish("entry_map_not_assigned")
 		return {"refuse": "entry_map_not_assigned"}
 	var host: Variant = _sync.map_host(chosen.map_name) if is_instance_valid(_sync) else null
@@ -1496,19 +1700,19 @@ func _resolve_entry(peer_id: int) -> Dictionary:
 			diagnostic.finish("invalid_state")
 			return {"refuse": "invalid_state"}
 		entry_state = _sync._typed.native_values(value)
-	elif not Codec.validate(chosen.state, initial_types).is_empty():
+	elif not _dep(_CODEC_PATH).call("validate", chosen.state, initial_types).is_empty():
 		diagnostic.finish("invalid_state")
 		return {"refuse": "invalid_state"}
 	var epoch := saved_epoch if pending_prepared else saved_epoch + 1
 	diagnostic.finish("ok")
 	var pending_transfer_id := ""
 	var transfer_diagnostic: RefCounted
-	if _runtime is PlatformServerRuntime:
+	if _is_server_runtime(_runtime):
 		if entry_context != null and entry_context.checkpoint_protocol == 3 \
 				and entry_context.checkpoint_handoff != null \
 				and entry_context.checkpoint_handoff.action == CheckpointHandoff.ACTION_PREPARE:
 			pending_transfer_id = entry_context.checkpoint_handoff.transfer_id
-			transfer_diagnostic = EntryProbe.new("world_map_transfer_entry", {
+			transfer_diagnostic = entry_probe.new("world_map_transfer_entry", {
 				"game_session_id": _runtime.game_session_id(), "visit_id": checkpoint_owner.visit,
 				"transfer_id": pending_transfer_id, "transfer_epoch": epoch, "peer_id": peer_id})
 	return {"map": chosen.map_name, "state": entry_state, "epoch": epoch,
@@ -1529,7 +1733,7 @@ func _entry_map_allowed(context: WorldEntryContext, map_name: String) -> bool:
 func _runtime_finishing(document: Dictionary, runtime: Node) -> void:
 	# Listener readiness is not required: drain may arrive during owned bootstrap.
 	if _match_game != null or _current != self or not _running or not _owns_runtime \
-			or not is_instance_valid(runtime) or _runtime != runtime or not runtime is PlatformServerRuntime:
+			or not is_instance_valid(runtime) or _runtime != runtime or not _is_server_runtime(runtime):
 		return
 	if not runtime.finished or not runtime.is_managed() or not runtime.game_session_id().begins_with("world:"):
 		return
@@ -1538,7 +1742,7 @@ func _runtime_finishing(document: Dictionary, runtime: Node) -> void:
 			return
 	_retire(Result.success({}, runtime.game_session_id()))
 
-func _world_authority_lost(result: SdkDataResult, runtime: PlatformServerRuntime) -> void:
+func _world_authority_lost(result: SdkDataResult, runtime: Node) -> void:
 	if _current != self or _close_result != null or _match_game != null or _runtime != runtime:
 		return
 	if runtime.is_transport_retired() and runtime.is_managed() and runtime.game_session_id().begins_with("world:"):
@@ -1547,7 +1751,11 @@ func _world_authority_lost(result: SdkDataResult, runtime: PlatformServerRuntime
 
 func _world_quiescing() -> void:
 	if _current == self and _running and _close_result == null:
-		if is_instance_valid(_sync) and MoveSync.instance() == _sync:
+		if _signaling_adapter != null and _signaling_adapter.has_method("_disable_recovery"):
+			_signaling_adapter.call("_disable_recovery")
+		if _current != self or not _running or _close_result != null:
+			return
+		if is_instance_valid(_sync) and _dep(_MOVE_SYNC_PATH).call("instance") == _sync:
 			_sync.call("_freeze_for_close")
 		quiescing.emit()
 
@@ -1613,7 +1821,7 @@ func _transport_disconnected(kind: String, reason: String) -> void:
 
 
 func _world_owns_listener_shutdown() -> bool:
-	return _current == self and _owns_runtime and _match_game == null and is_instance_valid(_runtime) and _runtime is PlatformServerRuntime \
+	return _current == self and _owns_runtime and _match_game == null and _is_server_runtime(_runtime) \
 		and _runtime._world_session != null and _runtime._world_session._owns_listener_shutdown()
 
 
@@ -1639,7 +1847,7 @@ func _process(delta: float) -> void:
 		return
 	if _listening or _initializing_game:
 		return
-	var statuses := _transport.listener_status()
+	var statuses: Array = _transport.listener_status()
 	var ready := not statuses.is_empty() and _sync.is_inside_tree()
 	for status: Dictionary in statuses:
 		ready = ready and status.get("ready", false)
@@ -1866,7 +2074,7 @@ func _remember_player(data: GamePlayer) -> GamePlayer:
 		_local_player_incarnation += 1
 		data._incarnation = "local-save:%d" % _local_player_incarnation
 	var online := false
-	if _runtime is PlatformServerRuntime:
+	if _is_server_runtime(_runtime):
 		online = _runtime._admitted_peer_id(data._account) > 1
 	else:
 		for member: PlatformPlayer in _runtime.call("joined_players"):
@@ -1890,7 +2098,7 @@ func player(player_id: String) -> GamePlayer:
 	data._host = weakref(self)
 	data._runtime = weakref(_runtime) if is_instance_valid(_runtime) else null
 	data._generation = _data_generation
-	if info == null and is_instance_valid(_runtime) and _runtime is PlatformServerRuntime:
+	if info == null and _is_server_runtime(_runtime):
 		var peer: int = _runtime._admitted_peer_id(player_id)
 		var member: PlatformPlayer = _runtime.world_player_identity(peer) if peer > 1 else null
 		if member != null:
@@ -1946,8 +2154,8 @@ func players() -> Array[GamePlayer]:
 ## pending bytes; it does not establish delivery or an empty end-to-end path.
 func peer_send_buffered_bytes(peer_id: int) -> int:
 	if player_for_peer(peer_id) == null or not is_instance_valid(_transport): return -2
-	var peer := _transport.get_multiplayer_peer() as MultiTransportPeer
-	return peer._send_buffered_bytes(peer_id) if peer != null else -1
+	var peer: Variant = _transport.get_multiplayer_peer()
+	return int(peer.call("_send_buffered_bytes", peer_id)) if _is_script(peer, _MULTI_TRANSPORT_PEER_PATH) else -1
 
 
 ## Resolve an admitted connection to the existing verified Player. Peer IDs are
@@ -1971,7 +2179,7 @@ func player_for_peer(peer_id: int) -> GamePlayer:
 				break
 	if not account.is_empty():
 		var cached: GamePlayer = _players.get(account)
-		if _runtime is PlatformServerRuntime:
+		if _is_server_runtime(_runtime):
 			var visit: String = _runtime.world_visit_id(peer_id)
 			if not visit.is_empty():
 				if cached != null and cached._connection_id == peer_id and cached._incarnation == visit and _player_data_current(cached):
@@ -2018,12 +2226,12 @@ func _capture_data_scopes() -> void:
 		var stamp: Variant = service.get("scope_id") if service != null else ""
 		_data_scopes[kind] = stamp if stamp is String else ""
 	# Only concrete SDK services have the audited scope_id = instance:generation contract.
-	if _runtime.get_script() != PlatformServerRuntime: return
-	var runtime: PlatformServerRuntime = _runtime
-	var storage := runtime.storage
-	var boards := runtime.leaderboards
-	if storage != null and (not is_instance_valid(storage) or storage.get_script() != PlatformServerRuntime.Storage): return
-	if boards != null and (not is_instance_valid(boards) or boards.get_script() != PlatformServerRuntime.Leaderboards): return
+	if not _is_exact_server_runtime(_runtime): return
+	var runtime: Node = _runtime
+	var storage: Node = runtime.storage
+	var boards: Node = runtime.leaderboards
+	if storage != null and (not is_instance_valid(storage) or not _is_exact_storage(storage)): return
+	if boards != null and (not is_instance_valid(boards) or not _is_exact_leaderboards(boards)): return
 	if _data_scopes.get("storage", "") != (storage.scope_id if storage != null else ""): return
 	if _data_scopes.get("leaderboards", "") != (boards.scope_id if boards != null else ""): return
 	if storage != null and storage._configuration_generation < 0: return
@@ -2036,12 +2244,12 @@ func _capture_data_scopes() -> void:
 
 func _player_data_current(data: GamePlayer) -> bool:
 	if data._retired or not _running or _current != self or not is_inside_tree() or data._generation != _data_generation or data._runtime == null or data._runtime.get_ref() != _runtime or not is_instance_valid(_runtime): return false
-	if _data_versioned_scopes and _runtime.get_script() == PlatformServerRuntime:
-		var runtime: PlatformServerRuntime = _runtime
+	if _data_versioned_scopes and _is_exact_server_runtime(_runtime):
+		var runtime: Node = _runtime
 		if runtime._transport_retired: return false
 		if runtime.storage != _data_storage or runtime.leaderboards != _data_leaderboards: return false
-		if _data_storage_generation != -1 and (not is_instance_valid(_data_storage) or _data_storage.get_script() != PlatformServerRuntime.Storage or _data_storage._configuration_generation != _data_storage_generation): return false
-		if _data_leaderboards_generation != -1 and (not is_instance_valid(_data_leaderboards) or _data_leaderboards.get_script() != PlatformServerRuntime.Leaderboards or _data_leaderboards._configuration_generation != _data_leaderboards_generation): return false
+		if _data_storage_generation != -1 and (not is_instance_valid(_data_storage) or not _is_exact_storage(_data_storage) or _data_storage._configuration_generation != _data_storage_generation): return false
+		if _data_leaderboards_generation != -1 and (not is_instance_valid(_data_leaderboards) or not _is_exact_leaderboards(_data_leaderboards) or _data_leaderboards._configuration_generation != _data_leaderboards_generation): return false
 		# A continuous runtime has no Match snapshot or account-slot provider to consult.
 		if runtime._match_lifecycle == null:
 			return data._identity == "session" and not data._account.is_empty() and _match_game == null
@@ -2055,7 +2263,7 @@ func _player_data_current(data: GamePlayer) -> bool:
 
 func _world_incarnation_for(account: String) -> String:
 	if not is_instance_valid(_runtime) or not _runtime.has_method("world_visit_id"): return ""
-	if _runtime is PlatformServerRuntime:
+	if _is_server_runtime(_runtime):
 		var peer: int = _runtime._admitted_peer_id(account)
 		return _runtime.world_visit_id(peer) if peer > 1 else ""
 	for member: PlatformPlayer in _runtime.call("joined_players"):
@@ -2063,8 +2271,16 @@ func _world_incarnation_for(account: String) -> String:
 	return ""
 
 func _player_write_slot(key: String) -> GamePlayer.WriteSlot:
-	if not _player_slots.has(key): _player_slots[key] = GamePlayer.WriteSlot.new()
+	if not _player_slots.has(key):
+		var slot := GamePlayer.WriteSlot.new()
+		slot._key = key
+		_player_slots[key] = slot
 	return _player_slots[key]
+
+func _prune_player_write_slot(key: String) -> void:
+	var slot: GamePlayer.WriteSlot = _player_slots.get(key)
+	if slot != null and not slot.busy and slot.queued == 0 and slot.pending == null:
+		_player_slots.erase(key)
 
 ## Update-rate history per account and store; entries idle for a whole window are dropped.
 func _player_write_rate(key: String) -> GamePlayer.WriteRate:
@@ -2129,7 +2345,7 @@ func _run_game_save(operation: int, info: MatchInfo, outcome: MatchOutcome) -> v
 ## ([code]null[/code] cancels); it may run up to three times and must not await.
 ## Revision is a decimal string. [code]set_entry(key, null)[/code] returns
 ## [code]INVALID_ARGUMENT[/code]; use [code]delete[/code].
-## [br]Values are canonical JSON of at most 64 KiB UTF-8 ([code]VALUE_TOO_LARGE[/code]),
+## [br]Values are canonical JSON of at most 256 KiB UTF-8 ([code]VALUE_TOO_LARGE[/code]),
 ## integers within +-9007199254740991, finite floats, nesting depth at most 16, string
 ## object keys. Store names are 1 to 64 characters of [code]A-Z a-z 0-9 _ . -[/code];
 ## keys are 1 to 256 UTF-8 bytes without control characters.
@@ -2138,7 +2354,7 @@ func _run_game_save(operation: int, info: MatchInfo, outcome: MatchOutcome) -> v
 ## them. A process crash loses replay material ([code]REPLAY_UNAVAILABLE[/code]);
 ## [code]query_write[/code] can still inspect a receipt within current backend
 ## authority, without replay or clearing a pending gate. The
-## server idempotency window is seven days ([code]OPERATION_EXPIRED[/code]).
+## server idempotency window is 24 hours ([code]OPERATION_EXPIRED[/code]).
 ## [code]flush(timeout_ms = 20000)[/code] returns [code]confirmed[/code],
 ## [code]failed[/code] and [code]unknown[/code] lists; after [code]close()[/code] new
 ## writes return [code]STORAGE_CLOSED[/code].
@@ -2215,7 +2431,7 @@ func _freeze_match() -> void:
 	_stop_game()
 	if is_instance_valid(_runtime) and _runtime.has_method("freeze_match_admission"):
 		_runtime.call("freeze_match_admission")
-	if is_instance_valid(_sync) and MoveSync.instance() == _sync:
+	if is_instance_valid(_sync) and _dep(_MOVE_SYNC_PATH).call("instance") == _sync:
 		_sync.call("_freeze_for_close")
 
 
@@ -2264,8 +2480,12 @@ func set_movement_data(player: GamePlayer, values: Dictionary) -> Error:
 
 
 ## @experimental: Opt-in typed simulation; use the established MoveSync API by default.
-func spawn(map_name: String, scene: PackedScene, state: SimState) -> EntityOperation:
-	if is_instance_valid(_sync): return _sync.spawn(map_name, scene, state)
+## Pass a live same-map Character reference as [param visible_with] to share
+## its audience for this spawn's lifetime. This grants no control authority.
+func spawn(map_name: String, scene: PackedScene, state: SimState, visible_with: EntityRef = null) -> EntityOperation:
+	if is_instance_valid(_sync):
+		if visible_with == null: return _sync.spawn(map_name, scene, state)
+		return _sync.spawn(map_name, scene, state, visible_with)
 	return _unavailable_entity_operation("spawn")
 
 
@@ -2308,20 +2528,21 @@ func _on_simulation_failure(result: SessionResult, source: Node) -> void:
 ## Name of the map the verified [param player] is currently in, or an empty string
 ## when the player is offline, stale or has no admitted entity (for example during a transfer).
 func map_of(player: GamePlayer) -> String:
-	var started := ServerPerformance.begin()
+	var perf := _server_perf()
+	var started: int = perf.begin()
 	var peer := _player_peer(player)
 	var result: String = _sync.member_map(peer) if peer > 1 and is_instance_valid(_sync) else ""
-	ServerPerformance.elapsed(&"map_of_ms", started)
+	perf.elapsed(&"map_of_ms", started)
 	return result
 
 func _player_peer(player: GamePlayer) -> int:
 	if player == null or not player.online: return 0
 	# Reuse only the concrete callback-free SDK lookup. Unknown providers retain
 	# the original checked-getter fences, including a final check after lookup.
-	var native: bool = _data_versioned_scopes and get_script() == SessionServer and is_instance_valid(_runtime) and _runtime.get_script() == PlatformServerRuntime
+	var native: bool = _data_versioned_scopes and get_script() == SessionServer and _is_exact_server_runtime(_runtime)
 	if native:
-		var runtime: PlatformServerRuntime = _runtime
-		native = runtime._match_lifecycle == null and (runtime._world_session == null or (is_instance_valid(runtime._world_session) and runtime._world_session.get_script() == PlatformServerRuntime.WorldSession))
+		var runtime: Node = _runtime
+		native = runtime._match_lifecycle == null and (runtime._world_session == null or _is_exact_world_session(runtime._world_session))
 	if native:
 		var connection := player._connection_id
 		if player_for_peer(connection) == player: return connection
@@ -2329,7 +2550,7 @@ func _player_peer(player: GamePlayer) -> int:
 		if not _player_data_current(player): return 0
 		if player_for_peer(player.connection_id) == player: return player.connection_id
 	if not is_instance_valid(_runtime): return 0
-	if _runtime is PlatformServerRuntime:
+	if _is_server_runtime(_runtime):
 		var peer: int = _runtime._admitted_peer_id(player.id, true)
 		if peer > 1 and player_for_peer(peer) == player:
 			player._connection_id = peer
@@ -2409,32 +2630,35 @@ func remove_player(player: GamePlayer, code: String = "GAME_REMOVED", message: S
 func _on_delivery_failed(peer: int, _stream: String, code: StringName, scope: String, source: SessionTransport) -> void:
 	if _current != self or not _running or not is_instance_valid(source) or transport != source or not is_instance_valid(_runtime) or not source._failure_current(peer, scope): return
 	if _runtime.has_method("remove_player"):
+		if _is_server_runtime(_runtime): _runtime._prepare_session_timeout(peer)
 		_runtime.call("remove_player", peer, String(code), "Reliable delivery could not recover; re-enter the game")
 
 
 func _remove_inactive_player(player: GamePlayer, peer_id: int) -> void:
 	if player_for_peer(peer_id) != player or not is_instance_valid(_runtime): return
 	if _runtime.has_method("remove_player"):
+		if _is_server_runtime(_runtime): _runtime._prepare_session_timeout(peer_id)
 		_runtime.remove_player(peer_id, "INACTIVITY_TIMEOUT", "Player was inactive for the configured timeout")
 
 func _prepare_room_settings() -> SessionResult:
 	var runtime_owner := _runtime
-	var runtime_generation: int = runtime_owner._context_generation if runtime_owner is PlatformServerRuntime else -1
+	var runtime_generation: int = runtime_owner._context_generation if _is_server_runtime(runtime_owner) else -1
 	var owner_current := func() -> bool:
 		return _current == self and _close_result == null and is_instance_valid(runtime_owner) and _runtime == runtime_owner \
-			and (not runtime_owner is PlatformServerRuntime or runtime_owner._context_generation == runtime_generation and not runtime_owner.is_transport_retired())
+			and (not _is_server_runtime(runtime_owner) or runtime_owner._context_generation == runtime_generation and not runtime_owner.is_transport_retired())
 	_room_creator_id = ""
 	_room_creator_generation = runtime_generation
 	var requested: Dictionary = {}
 	var record: RefCounted
+	var room_data := _dep("res://addons/gamewave_sdk/platform/contracts/game_room/room_data.gd")
 	if _runtime.is_managed():
-		if not _runtime is PlatformServerRuntime: return Result.failure("GAME_ROOM_DATA_UNAVAILABLE", "Managed room settings require platform runtime support")
+		if not _is_server_runtime(_runtime): return Result.failure("GAME_ROOM_DATA_UNAVAILABLE", "Managed room settings require platform runtime support")
 		var response: SdkDataResult = await _runtime.room_data_read()
 		if not owner_current.call(): return Result.failure("GAME_ROOM_CANCELLED", "Server owner was retired")
 		if not response.ok: return Result.failure(response.error.code, response.error.message)
 		if response.data.get("room_data_protocol_version") != 1 or not response.data.has("room_data"): return Result.failure("GAME_ROOM_DATA_INVALID", "Invalid room configuration protocol")
 		if response.data.room_data != null:
-			record = preload("res://addons/gamewave_sdk/platform/contracts/game_room/room_data.gd").decode(response.data.room_data, true)
+			record = room_data.call("decode", response.data.room_data, true)
 			if record == null: return Result.failure("GAME_ROOM_DATA_INVALID", "Invalid requested room configuration")
 			_room_creator_id = record.creator_id
 			requested = (record.data if record.status == "CONFIRMED" else record.requested).duplicate(true)
@@ -2448,15 +2672,15 @@ func _prepare_room_settings() -> SessionResult:
 	if not completion.result is SdkDataResult: return Result.failure("GAME_ROOM_SETTINGS_INVALID", "room_settings must return SdkDataResult")
 	var prepared: SdkDataResult = completion.result
 	if not prepared.ok: return Result.failure(prepared.error.code, prepared.error.message)
-	var valid: SdkDataResult = preload("res://addons/gamewave_sdk/platform/contracts/game_room/room_data.gd").validate(prepared.data)
+	var valid: SdkDataResult = room_data.call("validate", prepared.data)
 	if not valid.ok: return Result.failure(valid.error.code, valid.error.message)
 	if record != null:
-		if record.status == "CONFIRMED" and not preload("res://addons/gamewave_sdk/platform/contracts/game_room/room_data.gd").same(prepared.data, record.data): return Result.failure("GAME_ROOM_DATA_IMMUTABLE", "A new runtime must apply the same confirmed settings")
+		if record.status == "CONFIRMED" and not room_data.call("same", prepared.data, record.data): return Result.failure("GAME_ROOM_DATA_IMMUTABLE", "A new runtime must apply the same confirmed settings")
 		var confirmed: SdkDataResult = await _runtime.room_data_confirm(record.revision, prepared.data)
 		if not owner_current.call(): return Result.failure("GAME_ROOM_CANCELLED", "Server owner was retired")
 		if not confirmed.ok: return Result.failure(confirmed.error.code, confirmed.error.message)
-		var accepted: RefCounted = preload("res://addons/gamewave_sdk/platform/contracts/game_room/room_data.gd").decode(confirmed.data)
-		if accepted == null or accepted.status != "CONFIRMED" or not preload("res://addons/gamewave_sdk/platform/contracts/game_room/room_data.gd").same(accepted.data, prepared.data): return Result.failure("GAME_ROOM_DATA_UNCONFIRMED", "Runtime configuration acknowledgement is invalid")
+		var accepted: RefCounted = room_data.call("decode", confirmed.data)
+		if accepted == null or accepted.status != "CONFIRMED" or not room_data.call("same", accepted.data, prepared.data): return Result.failure("GAME_ROOM_DATA_UNCONFIRMED", "Runtime configuration acknowledgement is invalid")
 		_room_data_record = confirmed.data.duplicate(true)
 	return Result.success()
 

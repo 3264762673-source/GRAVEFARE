@@ -5,9 +5,9 @@ loadout) and browse leaderboards before joining any room—with zero gameplay
 server occupancy—declare `storage.client_access` / `leaderboards.client_access`
 in `manifest.json` and call `GameStorage.for_client()` /
 `GameLeaderboards.for_client()`; see [Storage](storage.md) and
-[Leaderboards](leaderboards.md). (`GameRoomService.get_leaderboard` is
-deprecated and scheduled for removal from new SDK packages after `2026-12-22`,
-while its backend route remains permanently supported.)
+[Leaderboards](leaderboards.md). (The legacy room public-leaderboard wrapper
+has been removed from new SDK packages, while its backend route remains
+permanently supported for already published releases.)
 
 ## Server-verified creator identity
 

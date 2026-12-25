@@ -30,6 +30,7 @@ const SyncMetrics := preload("res://addons/gamewave_sdk/monitoring/sync_metrics.
 const PresentationMetrics := preload("res://addons/gamewave_sdk/monitoring/presentation_metrics.gd")
 const OwnerMotionMetrics := preload("owner_motion_metrics.gd")
 const BrowserFrameProbe := preload("res://addons/gamewave_sdk/platform/diagnostics/browser_frame_probe.gd")
+const Incidents := preload("performance_incidents.gd")
 const SnapshotProjection := preload("snapshot_projection.gd")
 
 ## Emitted for every event written (snapshots from [method report] and custom events from [method track]) after stdout output and before delivery to the sink. [param payload] is the event dictionary.
@@ -500,9 +501,11 @@ func _report(detailed: bool, full_details := true, automatic := false, final := 
 		var delivery: Dictionary = _sink.call("_monitoring_delivery_snapshot")
 		body["telemetry_delivery"] = delivery if full else SnapshotProjection.delivery(delivery)
 	var incident_now := Time.get_ticks_usec()
+	var offer: Incidents.Offer
 	if _performance._incidents._report_due(incident_now):
+		if is_instance_valid(_sink) and _sink.has_method("submit"): offer = Incidents.Offer.new()
 		var incident_budget := _REPORT_PAYLOAD_BYTES - _REPORT_RESERVED_BYTES - 32 - GameWavePerformanceWindow._json_size_upper(body)
-		var incidents := _performance._incidents._take_for_report(incident_now, incident_budget, GameWavePerformanceWindow._json_size_upper)
+		var incidents := _performance._incidents._take_for_report(incident_now, incident_budget, GameWavePerformanceWindow._json_size_upper, offer)
 		if not incidents.is_empty(): body["performance_incidents"] = incidents
 	if detailed:
 		var budget := _REPORT_PAYLOAD_BYTES - _REPORT_RESERVED_BYTES - 16 - GameWavePerformanceWindow._json_size_upper(body)
@@ -517,7 +520,9 @@ func _report(detailed: bool, full_details := true, automatic := false, final := 
 	payload["payload"] = body
 	# Observer/stdout aliases share the already constructed wire values.
 	for field: String in body: payload[field] = body[field]
-	_write_event(payload, true, automatic, final)
+	var admitted := _write_event(payload, true, automatic, final)
+	if not admitted and offer != null and offer.frame != null:
+		_performance._incidents._restore_offer(offer)
 	_prune_reported_disconnections()
 	return payload
 
@@ -630,7 +635,7 @@ func _emit(payload: Dictionary) -> bool:
 	return true
 
 
-func _write_event(payload: Dictionary, snapshot_report: bool = false, automatic := false, final := false) -> void:
+func _write_event(payload: Dictionary, snapshot_report: bool = false, automatic := false, final := false) -> bool:
 	var level := SdkLog.Level.TRACE if payload["event_name"] == SNAPSHOT_EVENT else \
 		SdkLog.Level.ERROR if payload["event_name"] == "gamewave.client_error" else SdkLog.Level.INFO
 	payload["level"] = SdkLog.level_name(level)
@@ -647,25 +652,29 @@ func _write_event(payload: Dictionary, snapshot_report: bool = false, automatic 
 		else:
 			SdkLog.event(level, "monitoring", output, "", true)
 	event_ready.emit(str(payload["event_name"]), payload)
-	_submit_to_sink(payload)
+	var admitted := _submit_to_sink(payload)
 	_emitted_events += 1
+	return admitted
 
 
-func _submit_to_sink(payload: Dictionary) -> void:
+func _submit_to_sink(payload: Dictionary) -> bool:
 	if not is_instance_valid(_sink):
-		return
+		return true
 	if _sink.has_method("submit"):
 		var result: Variant = _sink.call("submit", [payload.duplicate(true)])
-		if result is bool and not result:
+		# An OK call can still refuse its single input under the frame CPU
+		# budget. Filtered names and legacy sinks keep their existing semantics.
+		if (result is bool and not result) or (result is RefCounted and not result.ok) or \
+				(result is SdkDataResult and result.data.get("rejected", 0) == 1 and result.data.get("accepted", 0) == 0):
 			_sink_submit_failures += 1
-		elif result is RefCounted and not result.ok:
-			_sink_submit_failures += 1
-		return
+			return false
+		return true
 	if not _sink.has_method("record_event"):
-		return
+		return true
 	var legacy: Variant = _sink.call("record_event", str(payload.get("event_name", "")), payload.duplicate(true))
 	if legacy is bool and not legacy:
 		_sink_submit_failures += 1
+	return true
 
 
 func _safe_tags() -> Dictionary:

@@ -25,12 +25,25 @@ atomically; only an exact insufficient-funds response opens one Host cashier.
 Checkpoint policy is independent and never gates purchase.
 
 Read `addons/gamewave_sdk/docs/i18n.md` and use
-`i18n.text(key, default_text, params)` for player-facing text.
+`i18n.text(key, default_text, params)` with `res://localization/messages.json`
+for player-facing text. The platform host owns runtime language selection and
+in-game language switching: keep `res://localization/messages.json` languages
+aligned with `manifest.json`'s `game.supported_languages`, treat
+`i18n.language()` as read-only, refresh UI in place on the zero-argument
+`i18n.language_changed` signal (disconnecting on exit), and preview locally with
+`-- --language=<code>`. Do **not** add an in-game language switcher or Settings
+language option, do **not** call `i18n.set_language()` (host-only), and do
+**not** read `OS.get_locale()` or persist a local language preference.
 
 For requested trackpad camera controls, follow "Separate trackpad look and wheel
 zoom" in `addons/gamewave_sdk/docs/character-controls.md`. Opt in deliberately,
 use `PlayerCameraInput`, preserve GUI ownership and verify old-provider fallback.
 Do not identify devices by scroll delta size or add JavaScript input probes.
+
+For 3D games, use the SDK's `GameWaveShaderWarmup` (`addons/gamewave_sdk/assets/shader_warmup.gd`)
+and read `addons/gamewave_sdk/assets/docs/shader-warmup.md`. Do **not** copy a private
+`shader_warmup.gd` into game directories; keep using `GameWaveShaderWarmup` so
+`gamewave sdk upgrade` applies first-frame yield and GPU-adaptive warmup updates uniformly.
 
 ## Game player identity
 

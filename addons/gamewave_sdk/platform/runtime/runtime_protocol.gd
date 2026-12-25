@@ -38,7 +38,10 @@ func request_admission(display_name: String, credential: String) -> void:
 		return
 	SdkLog.debug("admission", "PLATFORM_RUNTIME_ADMISSION_REQUEST display_name_present=%s credential_present=%s" % [not display_name.is_empty(), not credential.is_empty()])
 	var options := {}
-	admission_preparing.emit(multiplayer.multiplayer_peer, options)
+	var peer := multiplayer.multiplayer_peer
+	admission_preparing.emit(peer, options)
+	if multiplayer.multiplayer_peer != peer: return
+	if peer.has_method("_install_candidate"): options["udp_resume_v1"] = true
 	if not options.is_empty() and (credential.is_empty() or credential.begins_with("{")):
 		var fields: Variant = {} if credential.is_empty() else JSON.parse_string(credential)
 		# Keep opaque legacy credentials intact. The existing RPCs remain the
@@ -58,6 +61,7 @@ static func admission_options(credential: String) -> Dictionary[String, String]:
 	var fields: Variant = JSON.parse_string(credential)
 	if not fields is Dictionary or not fields.get("sdk_admission") is Dictionary:
 		return result
+	if fields.sdk_admission.get("udp_resume_v1") == true: result["udp_resume_v1"] = "1"
 	for key: String in ["parameters", "interactions"]:
 		var token: Variant = fields.sdk_admission.get(key)
 		if token is String and token.length() == 32 and token.is_valid_hex_number(false):
