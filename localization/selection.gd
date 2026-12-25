@@ -3,11 +3,23 @@ extends RefCounted
 ## Paid source replaces this whole module with the host-only implementation.
 
 const OPTIONS := {
-	"": "Follow GameWave", "en": "English", "zh": "简体中文",
-	"ja": "日本語", "ko": "한국어", "id": "Bahasa Indonesia", "de": "Deutsch",
-	"fr": "Français", "es": "Español", "pt": "Português (Brasil)",
-	"it": "Italiano", "pl": "Polski", "ro": "Română", "tr": "Türkçe", "th": "ไทย",
-	"nl": "Nederlands", "zh-hant": "繁體中文",
+	"": "Follow GameWave",
+	"en": "English",
+	"zh": "简体中文",
+	"ja": "日本語",
+	"ko": "한국어",
+	"id": "Bahasa Indonesia",
+	"de": "Deutsch",
+	"fr": "Français",
+	"es": "Español",
+	"pt": "Português (Brasil)",
+	"it": "Italiano",
+	"pl": "Polski",
+	"ro": "Română",
+	"tr": "Türkçe",
+	"th": "ไทย",
+	"nl": "Nederlands",
+	"zh-hant": "繁體中文",
 }
 const PREFS := "user://game_language.cfg"
 static var preference: String = ""

@@ -5,6 +5,7 @@ extends SceneTree
 
 const MARKER: String = "SESSION_WARMUP_RESULT"
 
+
 # Keep all production join, cancellation and viewport handling. An attempted
 # handoff is a test failure, even if a real connection would have failed too.
 # No GameSession or transport double is constructed.
@@ -48,10 +49,13 @@ func _finish() -> void:
 		var file: FileAccess = FileAccess.open(out.path_join("result.json"), FileAccess.WRITE)
 		_check(file != null, "writable check output")
 		if file != null:
-			var data: Dictionary = {"checks": _checks, "failures": _errors, "batches": _batches}
-			file.store_string(JSON.stringify({"ok": _errors.is_empty(), "data": data}))
+			var data: Dictionary = { "checks": _checks, "failures": _errors, "batches": _batches }
+			file.store_string(JSON.stringify({ "ok": _errors.is_empty(), "data": data }))
 			file.close()
-	print("%s checks=%d failures=%d rendered_batches=%d" % [MARKER, _checks, _errors.size(), _batches.size()])
+	print(
+			"%s checks=%d failures=%d rendered_batches=%d"
+			% [MARKER, _checks, _errors.size(), _batches.size()]
+	)
 	quit(0 if _errors.is_empty() else 1)
 
 
@@ -98,8 +102,10 @@ func _check_idle(previous: bool) -> void:
 	_check(_entry.session == null and GameSession.instance() == null, "no late session")
 	_check(_entry.handoffs == 0 and _session_signals == 0, "no late session handoff")
 	var hud: Control = _entry._hud
-	_check(hud._status_value == "offline" and not hud._join.disabled and hud._leave.disabled,
-		"HUD returned to offline and permits retry")
+	_check(
+			hud._status_value == "offline" and not hud._join.disabled and hud._leave.disabled,
+			"HUD returned to offline and permits retry"
+	)
 
 
 func _draw_and_cancel(previous: bool, attempt: int) -> void:
@@ -112,24 +118,39 @@ func _draw_and_cancel(previous: bool, attempt: int) -> void:
 		_check(false, "3D join created a shader coordinator")
 		return
 	_check(_entry.configurations == attempt and _warmup.is_running(), "duplicate join ignored")
-	_check(_entry._hud._join.disabled and not _entry._hud._leave.disabled, "HUD offers cancellation")
-	_check(_entry.submit_input({"move": Vector2.ZERO}) == ERR_UNAVAILABLE, "no input before readiness")
+	_check(
+			_entry._hud._join.disabled and not _entry._hud._leave.disabled,
+			"HUD offers cancellation"
+	)
+	_check(
+			_entry.submit_input({ "move": Vector2.ZERO }) == ERR_UNAVAILABLE,
+			"no input before readiness"
+	)
 	var deadline: int = Time.get_ticks_msec() + 10000
 	while _batches.size() == before and _warmup.is_running() and Time.get_ticks_msec() < deadline:
 		await process_frame
-	_check(_batches.size() == before + 1 and Engine.get_frames_drawn() > drawn, "one real batch reached cancellation")
+	_check(
+			_batches.size() == before + 1 and Engine.get_frames_drawn() > drawn,
+			"one real batch reached cancellation"
+	)
 	if _warmup.is_running():
 		_entry.leave()
 	for _frame: int in 8:
 		await process_frame
 	_check_idle(previous)
-	_check(_warmup.find_children("*", "SubViewport", true, false).is_empty(), "temporary viewports retired")
+	_check(
+			_warmup.find_children("*", "SubViewport", true, false).is_empty(),
+			"temporary viewports retired"
+	)
 
 
 func _run() -> void:
 	_check(DisplayServer.get_name() != "headless", "rendered viewport required")
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	_check("--local-direct" not in args and "--server" not in args, "use standalone client arguments")
+	_check(
+			"--local-direct" not in args and "--server" not in args,
+			"use standalone client arguments"
+	)
 	_check(GameSession.instance() == null, "fresh process with no session")
 	if not _errors.is_empty():
 		_finish()
@@ -142,7 +163,9 @@ func _run() -> void:
 	# Like the template's own HUD tests, attach Main without making it the
 	# campaign's current_scene. Never request a hosted identity.
 	# Do not enqueue optional remote bold fonts in an offline test profile.
-	var heading: FontVariation = ThemeDB.get_project_theme().get_font("font", "Heading") as FontVariation
+	var heading: FontVariation = (
+			ThemeDB.get_project_theme().get_font("font", "Heading") as FontVariation
+	)
 	var remote: bool = heading != null and heading.has_meta("remote_fonts")
 	var fonts: Variant = heading.get_meta("remote_fonts") if remote else null
 	if remote:
@@ -169,17 +192,29 @@ func _run() -> void:
 		_check_idle(true)
 		root.disable_3d = false
 		_entry.join()
-		_check(_entry.configurations == 4 and _warmup.is_running() and root.disable_3d, "exit during entry")
+		_check(
+				_entry.configurations == 4 and _warmup.is_running() and root.disable_3d,
+				"exit during entry"
+		)
 	root.remove_child(main)
 	_check(not root.disable_3d, "tree exit restored the viewport")
 	if is_instance_valid(_warmup):
-		_check(not _warmup.is_running() and not _warmup.is_background_running(), "exit cancelled outstanding work")
+		_check(
+				not _warmup.is_running() and not _warmup.is_background_running(),
+				"exit cancelled outstanding work"
+		)
 	for _frame: int in 8:
 		await process_frame
-	_check(_entry.handoffs == 0 and _session_signals == 0 and _batches.size() == 2, "exit fenced late callbacks")
+	_check(
+			_entry.handoffs == 0 and _session_signals == 0 and _batches.size() == 2,
+			"exit fenced late callbacks"
+	)
 	main.free()
 	await process_frame
-	_check(not is_instance_valid(_warmup) and GameSession.instance() == null, "no retained coordinator or session")
+	_check(
+			not is_instance_valid(_warmup) and GameSession.instance() == null,
+			"no retained coordinator or session"
+	)
 	root.disable_3d = initial
 	auto_accept_quit = initial_quit
 	_finish()

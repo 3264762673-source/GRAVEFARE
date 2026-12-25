@@ -34,7 +34,10 @@ func _run() -> void:
 		return
 	var original: PackedByteArray = FileAccess.get_file_as_bytes(OLD_PREFS)
 	i18n._receive_language("id")
-	_check(GameText.language() == "id" and GameText.preference == "", "ignore old editable language")
+	_check(
+			GameText.language() == "id" and GameText.preference == "",
+			"ignore old editable language"
+	)
 	_check(GameText.OPTIONS.is_empty(), "Host owns selection")
 	GameText.select("ja")
 	_check(GameText.language() == "id", "no local override")
@@ -49,9 +52,17 @@ func _run() -> void:
 	menu.open_settings()
 	menu.select_tab(&"game")
 	await process_frame
-	_check(not menu._controls.has(&"language") and not menu._captions.has(&"language"), "no game language picker")
-	_check(menu._controls.has(&"aim_toggle") and menu._controls.has(&"quality"), "other settings retained")
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://localization/messages.json"))
+	_check(
+			not menu._controls.has(&"language") and not menu._captions.has(&"language"),
+			"no game language picker"
+	)
+	_check(
+			menu._controls.has(&"aim_toggle") and menu._controls.has(&"quality"),
+			"other settings retained"
+	)
+	var data: Dictionary = JSON.parse_string(
+			FileAccess.get_file_as_string("res://localization/messages.json")
+	)
 	var labels: Dictionary = data.messages["settings.title"].translations
 	_check(labels.size() == 15 and not labels.has("ru") and not labels.has("ro"), "paid locales")
 	for code: String in labels:
@@ -63,8 +74,14 @@ func _run() -> void:
 		_check(menu.settings_open() and menu._selected_tab == &"game", "retain active page " + code)
 	_check(i18n.set_language("zh-TW") and i18n.language() == "zh-hant", "legacy host alias")
 	_check(not i18n.set_language("ro") and i18n.language() == "zh-hant", "unsupported host code")
-	_check(GameText.preference == "" and FileAccess.get_file_as_bytes(OLD_PREFS) == original, "preserve editor file")
-	_check(DirAccess.remove_absolute(ProjectSettings.globalize_path(OLD_PREFS)) == OK, "remove temporary fixture")
+	_check(
+			GameText.preference == "" and FileAccess.get_file_as_bytes(OLD_PREFS) == original,
+			"preserve editor file"
+	)
+	_check(
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(OLD_PREFS)) == OK,
+			"remove temporary fixture"
+	)
 	menu.queue_free()
 	settings.free()
 	await process_frame

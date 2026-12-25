@@ -1,4 +1,6 @@
 extends SceneTree
+
+
 ## Launch each sample in a fresh process and isolated user directory with CHECK_OUT.
 ## Real-time rendered route, e.g. -- android_audio_test android_loading_test tier=medium
 ## Optional menu_only stops before chapter input. full_story plays the prologue uncut.
@@ -29,10 +31,11 @@ class Receipt:
 			return
 		data["passes"] = passes
 		data["failures"] = failures
-		file.store_string(JSON.stringify({"ok": failures.is_empty(), "data": data}))
+		file.store_string(JSON.stringify({ "ok": failures.is_empty(), "data": data }))
 		file.close()
 		print("%s checks=%d failures=%d" % [marker, passes + failures.size(), failures.size()])
 		tree.quit(0 if failures.is_empty() else 1)
+
 
 const MARK := "STARTUP_COMPARISON_RESULT"
 const LIMIT_MS := 90000
@@ -66,7 +69,10 @@ func _initialize() -> void:
 
 func _observe(label: String) -> void:
 	for path: String in _watch:
-		if not _cached.has(path) and (ResourceLoader.has_cached(path) or ResourceLoader.has_cached(path + "c")):
+		if (
+				not _cached.has(path)
+				and (ResourceLoader.has_cached(path) or ResourceLoader.has_cached(path + "c"))
+		):
 			_cached[path] = label
 
 
@@ -116,14 +122,24 @@ func _draw() -> void:
 			}
 	if _blast_count > 0:
 		_mark("blast_draw", now)
-	if _stamps.has("control") and not _stamps.has("first_enemy") and is_instance_valid(_chapter_enemies):
+	if (
+			_stamps.has("control")
+			and not _stamps.has("first_enemy")
+			and is_instance_valid(_chapter_enemies)
+	):
 		for node: Node3D in _chapter_enemies.get_children():
-			if node.has_meta(&"kind") and node.get_meta(&"segment", &"") != &"probe" and node.is_visible_in_tree():
+			if (
+					node.has_meta(&"kind")
+					and node.get_meta(&"segment", &"") != &"probe"
+					and node.is_visible_in_tree()
+			):
 				if not _game.player.camera.is_position_in_frustum(node.aim_point()):
 					continue
 				_mark("first_enemy", now)
 				_check.data["first_enemy_kind"] = String(node.get_meta(&"kind"))
-				_check.data["enemy_in_frustum"] = _game.player.camera.is_position_in_frustum(node.aim_point())
+				(
+						_check.data["enemy_in_frustum"]
+				) = _game.player.camera.is_position_in_frustum(node.aim_point())
 				break
 
 
@@ -137,7 +153,10 @@ func _run() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	_check.check(DisplayServer.get_name() != "headless", "a rendered viewport is required")
 	_check.check(not OS.get_cmdline_args().has("--fixed-fps"), "real time is required")
-	_check.check(not args.has("--session") and not args.has("--local-direct"), "single-player route")
+	_check.check(
+			not args.has("--session") and not args.has("--local-direct"),
+			"single-player route"
+	)
 	if not _check.failures.is_empty():
 		_check.finish(MARK)
 		return
@@ -166,7 +185,9 @@ func _run() -> void:
 	_start_us = Time.get_ticks_usec()
 	_mark("request", _start_us)
 	RenderingServer.frame_post_draw.connect(_draw)
-	var start_error := change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
+	var start_error := change_scene_to_file(
+			ProjectSettings.get_setting("application/run/main_scene")
+	)
 	_check.check(start_error == OK, "request normal entry scene")
 	if start_error == OK and await _open_menu():
 		if not quick and await _enter_chapter(uncut):
@@ -208,9 +229,18 @@ func _open_menu() -> bool:
 		_mark("menu_draw", _draws.back())
 		_observe("menu")
 		if _strict:
-			_check.check(not ResourceLoader.has_cached("res://game/Player.tscn"), "no dormant network Player")
-			_check.check(not ResourceLoader.has_cached("res://client/session_root.gd"), "no dormant session UI")
-			_check.check(not ResourceLoader.has_cached(_game.v2_level_path), "legacy level stayed unloaded")
+			_check.check(
+					not ResourceLoader.has_cached("res://game/Player.tscn"),
+					"no dormant network Player"
+			)
+			_check.check(
+					not ResourceLoader.has_cached("res://client/session_root.gd"),
+					"no dormant session UI"
+			)
+			_check.check(
+					not ResourceLoader.has_cached(_game.v2_level_path),
+					"legacy level stayed unloaded"
+			)
 			_check.check(_game.level == null, "station owns the campaign backdrop")
 		_check.check(_stamps.has("first_content"), "rendered loading curtain or menu")
 		_check.check(_game.menus.menu_backdrop() != null, "station present")
@@ -255,15 +285,28 @@ func _enter_chapter(uncut: bool) -> bool:
 		if orders.active and not orders.preparing and not _game.has_node("FieldCover"):
 			_mark("opening_ready", now)
 			var shutter: ColorRect = orders.get_node("HudLayer/Film/Shutter")
-			if orders._beat != null and shutter.color.a < 0.25 and orders.get_node("Camera").current:
+			if (
+					orders._beat != null
+					and shutter.color.a < 0.25
+					and orders.get_node("Camera").current
+			):
 				_mark("story_draw", now)
-			if not uncut and not _stamps.has("skip") and orders.elapsed > 0.25 and _stamps.has("story_draw"):
+			if (
+					not uncut
+					and not _stamps.has("skip")
+					and orders.elapsed > 0.25
+					and _stamps.has("story_draw")
+			):
 				_mark("skip")
 				orders.skip()
 			continue
 		if paused or _game.player.locked or not _game.gameplay_hud_visible():
 			continue
-		if not _game.touch.visible or not _game.player.camera.current or _game.desktop_input.blocked:
+		if (
+				not _game.touch.visible
+				or not _game.player.camera.current
+				or _game.desktop_input.blocked
+		):
 			continue
 		if _game.has_node("FieldCover") or _game.menus.field_loading:
 			continue
@@ -272,8 +315,14 @@ func _enter_chapter(uncut: bool) -> bool:
 		_check.check(_stamps.has("tap_accepted"), "chapter button accepted the touch")
 		_check.check(_stamps.has("story_draw"), "opening camera drew the first story beat")
 		_check.check(_stamps.has("skip") != uncut, "requested story route")
-		_check.check(_game.ticket._serial == _ticket_serial and not _game.ticket.visible, "chapter one stays free")
-		_check.check(is_equal_approx(root.scaling_3d_scale, float(_check.data["scale"])), "cover restores 3D resolution")
+		_check.check(
+				_game.ticket._serial == _ticket_serial and not _game.ticket.visible,
+				"chapter one stays free"
+		)
+		_check.check(
+				is_equal_approx(root.scaling_3d_scale, float(_check.data["scale"])),
+				"cover restores 3D resolution"
+		)
 		_observe("control")
 		return true
 	_check.check(false, "chapter handoff before timeout")
@@ -332,15 +381,28 @@ func _move_and_fire() -> bool:
 	deadline = Time.get_ticks_msec() + COMBAT_LIMIT_MS
 	while Time.get_ticks_msec() < deadline:
 		await RenderingServer.frame_post_draw
-		if _stamps.has("shot_draw") and _stamps.has("first_enemy") and Time.get_ticks_usec() - int(_stamps["shot_draw"]) >= 500000:
+		if (
+				_stamps.has("shot_draw")
+				and _stamps.has("first_enemy")
+				and Time.get_ticks_usec() - int(_stamps["shot_draw"]) >= 500000
+		):
 			break
 	var spent: int = before - int(player.weapons.rounds())
 	_check.data["ammunition_spent"] = spent
 	_check.data["weapon"] = String(_shot_id)
-	_check.check(_shot_count == 1 and spent == 1 and _stamps.has("shot_draw"), "one real shot and one round consumed")
+	_check.check(
+			_shot_count == 1 and spent == 1 and _stamps.has("shot_draw"),
+			"one real shot and one round consumed"
+	)
 	var muzzle: Dictionary = _check.data.get("muzzle", {})
-	_check.check(int(muzzle.get("serial_delta", -1)) == 1 and int(muzzle.get("primed", 0)) > 0, "one primed muzzle discharge")
-	_check.check(bool(muzzle.get("visible_on_shot_draw", false)), "muzzle is visible on the shot draw")
+	_check.check(
+			int(muzzle.get("serial_delta", -1)) == 1 and int(muzzle.get("primed", 0)) > 0,
+			"one primed muzzle discharge"
+	)
+	_check.check(
+			bool(muzzle.get("visible_on_shot_draw", false)),
+			"muzzle is visible on the shot draw"
+	)
 	_check.check(_stamps.has("first_enemy"), "mission spawned an enemy in the camera frustum")
 	return _stamps.has("shot_draw")
 
@@ -374,9 +436,22 @@ func _blast() -> void:
 		if slot.is_visible_in_tree() and slot.global_position.is_equal_approx(_blast_at):
 			visible_pool = true
 			break
-	_check.data["explosion"] = {"kind": "scripted_bloater", "damage": damage, "radius": _blast_radius, "slot_visible": visible_pool}
-	_check.check(is_equal_approx(_blast_radius, expected_radius) and damage > 0.0, "blast radius and gameplay damage")
-	_check.check(int(fx.stats().played) > fx_before and visible_pool, "matched explosion FX in the event frame")
+	(
+			_check.data["explosion"]
+	) = {
+		"kind": "scripted_bloater",
+		"damage": damage,
+		"radius": _blast_radius,
+		"slot_visible": visible_pool,
+	}
+	_check.check(
+			is_equal_approx(_blast_radius, expected_radius) and damage > 0.0,
+			"blast radius and gameplay damage"
+	)
+	_check.check(
+			int(fx.stats().played) > fx_before and visible_pool,
+			"matched explosion FX in the event frame"
+	)
 	while Time.get_ticks_usec() - int(_stamps["blast_draw"]) < 500000:
 		await RenderingServer.frame_post_draw
 
@@ -393,7 +468,10 @@ func _finish() -> void:
 	_check.data["watched_scripts"] = _watch.size()
 	_check.data["focus_changes"] = _focus_changes
 	if _strict:
-		_check.check(not _watch.is_empty() and _cached.is_empty(), "no observed server script through gameplay")
+		_check.check(
+				not _watch.is_empty() and _cached.is_empty(),
+				"no observed server script through gameplay"
+		)
 	var elapsed: Dictionary = {}
 	var totals: Dictionary = {}
 	for label: String in _stamps:
@@ -428,7 +506,14 @@ func _finish() -> void:
 		if center <= 0:
 			continue
 		var subset: Array[float] = gaps.slice(center - 1, center + 5)
-		windows[key] = {"draw_index": center, "trigger_frame_ms": gaps[center - 1], "peak_including_trigger_ms": subset.max(), "frames": subset.size()}
+		(
+				windows[key]
+		) = {
+			"draw_index": center,
+			"trigger_frame_ms": gaps[center - 1],
+			"peak_including_trigger_ms": subset.max(),
+			"frames": subset.size(),
+		}
 	_check.data["frame_windows"] = windows
 	if is_instance_valid(_game):
 		_check.data["boot"] = _game.boot_steps.duplicate(true)
@@ -439,5 +524,10 @@ func _finish() -> void:
 		await process_frame
 		while AudioServer.get_driver_name() == "Dummy" and Time.get_ticks_msec() < deadline:
 			await process_frame
-	print("STARTUP_COMPARISON_MS ", JSON.stringify({"engine_ms": totals, "durations_ms": durations, "frame_windows": windows}))
+	print(
+			"STARTUP_COMPARISON_MS ",
+			JSON.stringify(
+					{ "engine_ms": totals, "durations_ms": durations, "frame_windows": windows }
+			)
+	)
 	_check.finish(MARK)

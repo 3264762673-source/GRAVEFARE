@@ -13,7 +13,12 @@ var _single_player: Node
 
 func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
-	if OS.has_feature("dedicated_server") or "--server" in args or "--session" in args or "--local-direct" in args:
+	if (
+			OS.has_feature("dedicated_server")
+			or "--server" in args
+			or "--session" in args
+			or "--local-direct" in args
+	):
 		# Finish attaching this root before selecting the original World scene.
 		# Both network roles then use the exact same node paths as before.
 		_open_world.call_deferred()
