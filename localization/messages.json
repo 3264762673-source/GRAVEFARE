@@ -16,6 +16,7 @@
         "pt": "Duas batidas",
         "it": "Due colpi",
         "pl": "Dwa stuknięcia",
+        "ro": "După două bătăi",
         "tr": "İki tık sonra",
         "th": "หลังเคาะสองที",
         "nl": "Twee klopjes"
@@ -35,6 +36,7 @@
         "pt": "Preparação {count}",
         "it": "Preparazione {count}",
         "pl": "Przygotowanie {count}",
+        "ro": "Pregătire {count}",
         "tr": "Hazırlık {count}",
         "th": "เตรียมพร้อม {count}",
         "nl": "Voorbereiding {count}"
@@ -54,6 +56,7 @@
         "pt": "Ver Depois de duas batidas",
         "it": "Guarda Dopo due colpi",
         "pl": "Obejrzyj „Po dwóch stuknięciach”",
+        "ro": "Vezi „După două bătăi”",
         "tr": "İki Tık Sonra’yı izle",
         "th": "ชมเรื่อง หลังเคาะสองที",
         "nl": "Bekijk Na twee klopjes"
@@ -73,6 +76,7 @@
         "pt": "Toque, clique ou pressione Esc para voltar",
         "it": "Tocca, fai clic o premi Esc per tornare",
         "pl": "Dotknij, kliknij lub naciśnij Esc, by wrócić",
+        "ro": "Atinge ecranul, dă clic sau apasă Esc ca să revii",
         "tr": "Dönmek için dokun, tıkla veya Esc’ye bas",
         "th": "แตะ คลิก หรือกด Esc เพื่อกลับ",
         "nl": "Tik, klik of druk op Esc om terug te gaan"
@@ -92,6 +96,7 @@
         "pt": "Filme indisponível",
         "it": "Film non disponibile",
         "pl": "Film niedostępny",
+        "ro": "Film indisponibil",
         "tr": "Film kullanılamıyor",
         "th": "เล่นวิดีโอไม่ได้",
         "nl": "Film niet beschikbaar"
@@ -111,6 +116,7 @@
         "pt": "Conseguimos ligar um trem de carga.\nSomos 47 a bordo.",
         "it": "Abbiamo rimesso in moto un treno merci.\nSiamo in 47 a bordo.",
         "pl": "Uruchomiliśmy pociąg towarowy.\nJedzie nas 47.",
+        "ro": "Am pus în mișcare un marfar.\nSuntem 47 în tren.",
         "tr": "Bir yük trenini çalıştırdık.\nTrende 47 kişiyiz.",
         "th": "รถไฟสินค้าวิ่งได้แล้ว\nบนรถมีเรา 47 คน",
         "nl": "We hebben een goederentrein aan de praat gekregen.\nWe zijn met 47."
@@ -130,6 +136,7 @@
         "pt": "Ainda está vivo?\nSe não puder falar, bata duas vezes.",
         "it": "Sei vivo?\nSe non riesci a parlare, batti due colpi.",
         "pl": "Żyjesz?\nJeśli nie możesz mówić, stuknij dwa razy.",
+        "ro": "Mai trăiești?\nDacă nu poți vorbi, bate de două ori.",
         "tr": "Hayatta mısın?\nKonuşamıyorsan iki kez vur.",
         "th": "ยังอยู่ไหมคะ\nถ้าพูดไม่ได้ก็เคาะสองทีนะ",
         "nl": "Leef je nog?\nKlop twee keer als je niet kunt praten."
@@ -149,6 +156,7 @@
         "pt": "[Duas batidas]",
         "it": "[Due colpi]",
         "pl": "[Dwa stuknięcia]",
+        "ro": "[Două bătăi]",
         "tr": "[İki tık]",
         "th": "[เสียงเคาะสองที]",
         "nl": "[Twee klopjes]"
@@ -168,6 +176,7 @@
         "pt": "Vou defender a margem sul.",
         "it": "Tengo la riva sud.",
         "pl": "Utrzymam południowy brzeg.",
+        "ro": "Țin eu malul sudic.",
         "tr": "Güney yakasını ben tutarım.",
         "th": "ผมจะยันฝั่งใต้ไว้เอง",
         "nl": "Ik verdedig de zuidoever."
@@ -187,6 +196,7 @@
         "pt": "Não me esperem.",
         "it": "Non aspettatemi.",
         "pl": "Nie czekajcie na mnie.",
+        "ro": "Nu mă așteptați.",
         "tr": "Beni beklemeyin.",
         "th": "ไม่ต้องรอผม",
         "nl": "Wacht niet op mij."
@@ -206,6 +216,7 @@
         "pt": "Sete, saímos do túnel.",
         "it": "Sette, siamo fuori dal tunnel.",
         "pl": "Siódemko, wyjechaliśmy z tunelu.",
+        "ro": "Șapte, am ieșit din tunel.",
         "tr": "Yedi, tünelden çıktık.",
         "th": "หมายเลขเจ็ด เราพ้นอุโมงค์แล้ว",
         "nl": "Zeven, we zijn de tunnel uit."
@@ -225,6 +236,7 @@
         "pt": "Todos os 47 estão a salvo.",
         "it": "Tutti e 47 in salvo.",
         "pl": "Wszyscy cali. 47 osób.",
+        "ro": "Suntem toți 47 teferi.",
         "tr": "Hepimiz sağ salimiz. 47 kişi.",
         "th": "ทั้ง 47 คนปลอดภัย",
         "nl": "Alle 47 veilig."
@@ -244,6 +256,7 @@
         "pt": "48!",
         "it": "48!",
         "pl": "48!",
+        "ro": "48!",
         "tr": "48!",
         "th": "48 คนต่างหาก!",
         "nl": "48!"
@@ -263,6 +276,7 @@
         "pt": "Você esqueceu de contar o Sete!",
         "it": "Hai dimenticato di contare Sette!",
         "pl": "Zapomniałaś o Siódemce!",
+        "ro": "Ai uitat să-l numeri pe Șapte!",
         "tr": "Yedi’yi saymayı unuttun!",
         "th": "ลืมนับหมายเลขเจ็ดไปแล้ว!",
         "nl": "Je bent Zeven vergeten!"
@@ -282,6 +296,7 @@
         "pt": "Aqui! Na janela!\nTirei minha mochila do banco.",
         "it": "Qui! Al finestrino!\nHo spostato lo zaino.",
         "pl": "Tutaj! Przy oknie!\nPrzesunęłam plecak.",
+        "ro": "Aici! La geam!\nMi-am mutat ghiozdanul.",
         "tr": "Burada! Cam kenarında!\nÇantamı çektim.",
         "th": "ทางนี้ค่ะ! ตรงหน้าต่าง\nหนูย้ายกระเป๋าให้แล้ว",
         "nl": "Hier! Bij het raam!\nIk heb mijn tas opzijgezet."
@@ -301,6 +316,7 @@
         "pt": "[Duas batidas]",
         "it": "[Due colpi]",
         "pl": "[Dwa stuknięcia]",
+        "ro": "[Două bătăi]",
         "tr": "[İki tık]",
         "th": "[เสียงเคาะสองที]",
         "nl": "[Twee klopjes]"

@@ -1,0 +1,126 @@
+{
+  "source": "tests/seven/transit_cover.gd at 87659c59, final statuses in cover/routes.json and CSV trace cross-checks in verification/covered-routes.json",
+  "note": "released_at_ms records the first process loop with cover gone and pause lifted. The fixture writes the trace and two PNG files synchronously after that observation, ahead of the first unobstructed post-draw. First eligible input in the journal is measured separately at post-draw in integer tenths and includes that work. Do not report this diagnostic gap as extra player wait, smooth frames, render throughput or shader compilation time. For continuous campaign timing, defer image encoding and log writing until after the final return.",
+  "items": [
+    {
+      "view": "game",
+      "destination": 2,
+      "wait_after_request_tenths": 21,
+      "load_to_ready_tenths": 21,
+      "first_to_finish_tenths": 16,
+      "action_delta_ticks": 0,
+      "first_draw_at_ms": 75.947,
+      "released_at_ms": 1710.995
+    },
+    {
+      "view": "game",
+      "destination": 3,
+      "wait_after_request_tenths": 51,
+      "load_to_ready_tenths": 51,
+      "first_to_finish_tenths": 48,
+      "action_delta_ticks": 0,
+      "first_draw_at_ms": 39.712,
+      "released_at_ms": 4831.1
+    },
+    {
+      "view": "game",
+      "destination": 4,
+      "wait_after_request_tenths": 27,
+      "load_to_ready_tenths": 27,
+      "first_to_finish_tenths": 23,
+      "action_delta_ticks": 1,
+      "first_draw_at_ms": 52.845,
+      "released_at_ms": 2396.592
+    },
+    {
+      "view": "game",
+      "destination": 5,
+      "wait_after_request_tenths": 51,
+      "load_to_ready_tenths": 51,
+      "first_to_finish_tenths": 46,
+      "action_delta_ticks": 0,
+      "first_draw_at_ms": 52.268,
+      "released_at_ms": 4675.068
+    },
+    {
+      "view": "mobile",
+      "destination": 2,
+      "wait_after_request_tenths": 19,
+      "load_to_ready_tenths": 19,
+      "first_to_finish_tenths": 17,
+      "action_delta_ticks": 1,
+      "first_draw_at_ms": 78.987,
+      "released_at_ms": 1793.001
+    },
+    {
+      "view": "mobile",
+      "destination": 3,
+      "wait_after_request_tenths": 48,
+      "load_to_ready_tenths": 48,
+      "first_to_finish_tenths": 46,
+      "action_delta_ticks": 1,
+      "first_draw_at_ms": 74.817,
+      "released_at_ms": 4704.085
+    },
+    {
+      "view": "mobile",
+      "destination": 4,
+      "wait_after_request_tenths": 30,
+      "load_to_ready_tenths": 30,
+      "first_to_finish_tenths": 28,
+      "action_delta_ticks": 1,
+      "first_draw_at_ms": 81.294,
+      "released_at_ms": 2880.862
+    },
+    {
+      "view": "mobile",
+      "destination": 5,
+      "wait_after_request_tenths": 46,
+      "load_to_ready_tenths": 46,
+      "first_to_finish_tenths": 44,
+      "action_delta_ticks": 2,
+      "first_draw_at_ms": 74.822,
+      "released_at_ms": 4449.366
+    },
+    {
+      "view": "wide",
+      "destination": 2,
+      "wait_after_request_tenths": 19,
+      "load_to_ready_tenths": 19,
+      "first_to_finish_tenths": 17,
+      "action_delta_ticks": 1,
+      "first_draw_at_ms": 81.158,
+      "released_at_ms": 1775.942
+    },
+    {
+      "view": "wide",
+      "destination": 3,
+      "wait_after_request_tenths": 47,
+      "load_to_ready_tenths": 47,
+      "first_to_finish_tenths": 46,
+      "action_delta_ticks": 1,
+      "first_draw_at_ms": 75.009,
+      "released_at_ms": 4683.014
+    },
+    {
+      "view": "wide",
+      "destination": 4,
+      "wait_after_request_tenths": 29,
+      "load_to_ready_tenths": 29,
+      "first_to_finish_tenths": 28,
+      "action_delta_ticks": 1,
+      "first_draw_at_ms": 74.934,
+      "released_at_ms": 2850.531
+    },
+    {
+      "view": "wide",
+      "destination": 5,
+      "wait_after_request_tenths": 46,
+      "load_to_ready_tenths": 45,
+      "first_to_finish_tenths": 43,
+      "action_delta_ticks": 1,
+      "first_draw_at_ms": 80.316,
+      "released_at_ms": 4421.506
+    }
+  ]
+}
