@@ -47,6 +47,24 @@ class TimingTests(unittest.TestCase):
             pack.write_bytes(b"second")
             self.assertNotEqual(bench.pack_id(pack), before)
 
+    def test_covered_chapter_requires_real_draws_in_order(self):
+        station = "CAMPAIGN_WARMUP_RESULT {}"
+        field = "FIELD_WARM chapter=1 materials=46 draws=31 canvas=14 sky=1 resident=133 unsupported=0"
+        reveal = "FIELD_LOAD chapter=1 mount_ms=10 prepare_ms=20 reveal_ms=2 total_ms=32"
+        records = [{"stage": "station"}]
+        valid = "\n".join((station, field, reveal))
+        self.assertEqual(bench.mobile_warmup(valid, records)["cover_ms"]["total"], 32)
+        for log in (station, valid.replace(field, ""), valid.replace(reveal, ""),
+                    valid.replace("draws=31", "draws=0"), valid.replace("sky=1", "sky=0"),
+                    valid.replace("canvas=14", "canvas=0"), valid.replace("unsupported=0", "unsupported=1"),
+                    valid.replace("total_ms=32", "total_ms=35"), valid.replace("chapter=1", "chapter=2"),
+                    valid + "\n" + field, "\n".join((station, reveal, field))):
+            with self.subTest(log=log), self.assertRaises(ValueError):
+                bench.mobile_warmup(log, records)
+        for wrong in ([], records * 2, records + [{"stage": "chapter-1"}]):
+            with self.assertRaises(ValueError):
+                bench.mobile_warmup(valid, wrong)
+
     def test_no_success_without_marker(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

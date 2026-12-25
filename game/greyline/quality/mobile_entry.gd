@@ -21,9 +21,16 @@ const BELFRY_ANIMATIONS: Array[String] = [
 ]
 
 
+# Each read holds this bag until its requests have been joined. Retiring the
+# campaign or selecting another chapter drops only the consumer's reference.
+class BelfryData:
+	var reading: bool = false
+	var held: Array[Resource] = []
+
+
 static func _queue_animations(paths: Array[String]) -> Array[String]:
 	var pending: Array[String] = []
-	if OS.has_feature("web") or OS.get_processor_count() < 4:
+	if serial() or OS.get_processor_count() < 4:
 		return pending
 	for path: String in paths:
 		if ResourceLoader.has_cached(path) or not ResourceLoader.exists(path):
@@ -139,6 +146,29 @@ static func _collect(path: String, depth: int, seen: Dictionary, steps: Array[St
 # in a fixed array. Keep the references alive through scene construction.
 static func _load_leaf(index: int, paths: Array[String], data: Array[Resource]) -> void:
 	data[index] = load(paths[index])
+
+
+## The starting station can read the free Belfry's static meshes and animation
+## data during its camera reveal. Never thread a script, material graph or scene.
+## A caller selecting another chapter can drop the array without waiting for it.
+static func prepare_belfry_data(tree: SceneTree, path: String, data: BelfryData) -> void:
+	if serial() or OS.get_processor_count() < 4 or path != "res://game/induction/FieldBelfry.tscn":
+		return
+	data.reading = true
+	var pending := _queue_animations(BELFRY_ANIMATIONS)
+	var steps: Array[String] = []
+	var leaves: Array[String] = []
+	_collect(path, 0, {}, steps, leaves)
+	if not leaves.is_empty():
+		var loaded: Array[Resource] = []
+		loaded.resize(leaves.size())
+		var group := WorkerThreadPool.add_group_task(_load_leaf.bind(leaves, loaded), leaves.size(), 2)
+		while not WorkerThreadPool.is_group_task_completed(group):
+			await tree.process_frame
+		WorkerThreadPool.wait_for_group_task_completion(group)
+		data.held.append_array(loaded)
+	await _join_animations(tree, pending, data.held)
+	data.reading = false
 
 
 static func _stage(tree: SceneTree, path: String, progress: Callable) -> Resource:

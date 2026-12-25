@@ -115,6 +115,11 @@ func _run() -> void:
 		"size": str(root.size), "scale": root.scaling_3d_scale, "fps_cap": Engine.max_fps})
 	u.data["boot"] = game.boot_steps.duplicate(true)
 	u.check(game.menus.menu_backdrop() != null and paused, "station camera active")
+	if game._mobile_entry:
+		for path: String in [game.induction_path, game.foundry_path, game.mail_path, game.registry_path, game.dawn_path]:
+			u.check(not ResourceLoader.has_cached(path), "no chapter mounted or retained at the station: " + path)
+		if game.MobileEntry.serial() or OS.get_processor_count() < 4:
+			u.check(not game._belfry_data.reading and game._belfry_data.held.is_empty(), "no threaded station reads")
 	_menu = menus.v2_main_menu()
 	_policy = await load("res://tests/seven/night_ticket.gd").open(game)
 	var stops: Array[Button] = [_menu.induction_button, _menu.foundry_button, _menu.yard_button,
@@ -236,6 +241,7 @@ func _visit(button: Button, chapter: int) -> bool:
 	if not live:
 		return false
 	if game._mobile_entry:
+		u.check(not game._belfry_data.reading and game._belfry_data.held.is_empty(), "station references released %d" % chapter)
 		u.check(meter_valid and total > 0 and last_count == total, "progress and count agree %d" % chapter)
 		u.check(_blade_draws == 1 and game.find_child("BladeProof", true, false) == null,
 			"one covered blade draw, retired at handoff %d" % chapter)

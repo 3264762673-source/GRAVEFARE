@@ -27,6 +27,12 @@ import check_client_dependencies as gate
 PROBE = Path(__file__).resolve().parents[1] / "tests/seven/startup_comparison.gd"
 RESULT = re.compile(r"^STARTUP_COMPARISON_RESULT checks=(\d+) failures=0\s*$", re.M)
 WARMUP = "CAMPAIGN_WARMUP_RESULT "
+SURFACES = re.compile(
+    r"^FIELD_WARM chapter=(?P<chapter>\d+) materials=(?P<materials>\d+) draws=(?P<draws>\d+) "
+    r"canvas=(?P<canvas>\d+) sky=(?P<sky>\d+) resident=(?P<resident>\d+) unsupported=(?P<unsupported>\d+)$", re.M)
+HANDOFF = re.compile(
+    r"^FIELD_LOAD chapter=(?P<chapter>\d+) mount_ms=(?P<mount>\d+) prepare_ms=(?P<prepare>\d+) "
+    r"reveal_ms=(?P<reveal>\d+) total_ms=(?P<total>\d+)$", re.M)
 ERROR = re.compile(r"^\s*(?:(?:SHADER |SCRIPT )?ERROR:|STARTUP_CHECK_FAILED)", re.M)
 METRICS = (
     "first_content", "menu_draw", "tap_accepted", "chapter_to_control", "control", "moved",
@@ -83,6 +89,23 @@ def require(valid, message):
         raise ValueError(message)
 
 
+def mobile_warmup(log, summaries):
+    """The SDK owns the station. The chapter draws the real surfaces, including the HUD and sky."""
+    require([s["stage"] for s in summaries] == ["station"], "missing or duplicate station or chapter pass")
+    draws, handoffs = list(SURFACES.finditer(log)), list(HANDOFF.finditer(log))
+    require(len(draws) == len(handoffs) == 1, "missing or duplicate covered draw or reveal")
+    require(log.index(WARMUP) < draws[0].start() < handoffs[0].start(), "wrong warmup order")
+    surface, cover = [{k: int(v) for k, v in entry.groupdict().items()}
+                      for entry in (draws[0], handoffs[0])]
+    require(surface["chapter"] == cover["chapter"] == 1 and not surface["unsupported"],
+            "wrong chapter or unsupported shader mode")
+    require(all(surface[k] > 0 for k in ("materials", "draws", "canvas", "sky", "resident")),
+            "missing visible draw class")
+    require(cover["prepare"] > 0 and cover["total"] == cover["mount"] + cover["prepare"] + cover["reveal"],
+            "invalid chapter handoff times")
+    return {"chapter_surfaces": surface, "cover_ms": cover}
+
+
 def read_result(out, code, wall, context, watched):
     log = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", (out / "process.log").read_text(errors="replace"))
     markers = RESULT.findall(log)
@@ -102,7 +125,7 @@ def read_result(out, code, wall, context, watched):
     save_json(out / "warmup.json", summaries)
     if context["version"] == "after":
         require(not d["cache_first_hit"], "server dependency reached during play")
-        require([s["stage"] for s in summaries] == ["station", "chapter-1"], "missing warmup stages")
+        save_json(out / "chapter.json", mobile_warmup(log, summaries))
         for s in summaries:
             require(s["rendering_method"] == d["rendering_method"] and not s["skipped_headless"],
                     "unexpected warmup backend")
