@@ -1,0 +1,324 @@
+{
+  "source": "705bef50, 640×360, --language=en --v2-seed=54 verify_clock, real time, same test-only NightTicket and legitimate campaign intents as verification/journey. Analyst sample only. Normal user telemetry disabled. No payment, external activity or account.",
+  "method": "One uninterrupted launch. W with real desktop input first on each map. One live transit skip and three natural handoffs. Times from the chapter button on one monotonic clock. Checked physical-frame times against the independent attempt aggregates at decisecond precision. Active pilot duration, aim and scripted game performance are not human behavior. See analytics/paired-journey.json. All six screenshots were viewed at actual size during the run including the held weapon, the turn, progress on the empty seat, the 5/5 victory menu and the raised wagon route marker.",
+  "check": {
+    "label": "ledlive",
+    "run_id": "20261226-060030-ledlive-3037",
+    "engine": "4.7.2.stable.editor_host.custom_build",
+    "log_dir": "20261226-060030-ledlive-3037",
+    "renderer": "OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M2",
+    "duration_s": 370.32,
+    "script": "tests/seven/transit_campaign.gd",
+    "input": "--resolution 640x360 --realtime -- --language=en --v2-seed=54 verify_clock",
+    "headless": false,
+    "cli_exit": 0,
+    "exit": 0,
+    "project_changed": false,
+    "status": "passed",
+    "exit_diagnostics": 0,
+    "stale": 0,
+    "rendered_images": 6,
+    "errors": [],
+    "marker": "TRANSIT_CAMPAIGN_RESULT checks=240 failures=0",
+    "ok": true
+  },
+  "next": 4,
+  "journey_s": 370.32,
+  "coverage": [
+    {
+      "to": 2,
+      "exit": "skip",
+      "first_ms": 64,
+      "mount_ms": 510,
+      "end_ms": 116,
+      "release_ms": 1449,
+      "effective_ready_ms": 1466,
+      "first_action_ms": 1507,
+      "videodraws": 5,
+      "draws": 47,
+      "max_active_gap_ms": 335,
+      "sim_frozen": true
+    },
+    {
+      "to": 3,
+      "exit": "ready",
+      "first_ms": 39,
+      "mount_ms": 2357,
+      "end_ms": 4580,
+      "release_ms": 4593,
+      "effective_ready_ms": 4672,
+      "first_action_ms": 4702,
+      "videodraws": 132,
+      "draws": 134,
+      "max_active_gap_ms": 349,
+      "sim_frozen": true
+    },
+    {
+      "to": 4,
+      "exit": "ready",
+      "first_ms": 44,
+      "mount_ms": 1207,
+      "end_ms": 2174,
+      "release_ms": 2185,
+      "effective_ready_ms": 2224,
+      "first_action_ms": 2257,
+      "videodraws": 84,
+      "draws": 86,
+      "max_active_gap_ms": 356,
+      "sim_frozen": true
+    },
+    {
+      "to": 5,
+      "exit": "ready",
+      "first_ms": 39,
+      "mount_ms": 1777,
+      "end_ms": 4417,
+      "release_ms": 4428,
+      "effective_ready_ms": 4466,
+      "first_action_ms": 4500,
+      "videodraws": 115,
+      "draws": 117,
+      "max_active_gap_ms": 335,
+      "sim_frozen": true
+    }
+  ],
+  "chapters": [
+    {
+      "n": 1,
+      "steps": 12,
+      "checkpoints": [
+        "bridge",
+        "relay"
+      ],
+      "orders": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "alive": true,
+      "stamps": 1
+    },
+    {
+      "n": 2,
+      "steps": 6,
+      "checkpoints": [
+        "m2_valve_high",
+        "m2_valve_low"
+      ],
+      "orders": [
+        20,
+        21,
+        23
+      ],
+      "alive": true,
+      "stamps": 5
+    },
+    {
+      "n": 3,
+      "steps": 5,
+      "checkpoints": [
+        "m3_s1",
+        "m3_s2"
+      ],
+      "orders": [
+        30,
+        31,
+        32
+      ],
+      "alive": true,
+      "stamps": 53
+    },
+    {
+      "n": 4,
+      "steps": 15,
+      "checkpoints": [
+        "grate",
+        "core",
+        "top"
+      ],
+      "orders": [
+        40,
+        41,
+        42,
+        43
+      ],
+      "alive": true,
+      "stamps": 117
+    },
+    {
+      "n": 5,
+      "steps": 5,
+      "checkpoints": [
+        "core",
+        "bridge"
+      ],
+      "orders": [
+        50,
+        51,
+        52,
+        53
+      ],
+      "alive": true,
+      "stamps": 373
+    },
+    {
+      "n": 1,
+      "steps": 1,
+      "checkpoints": [],
+      "orders": [
+        0
+      ]
+    }
+  ],
+  "replay": {
+    "elapsed_ms": 29493,
+    "captions": {
+      "b09": {
+        "glance": [
+          9,
+          20105,
+          20134
+        ],
+        "hold": [
+          8,
+          18605,
+          18631
+        ]
+      },
+      "clock_required": true,
+      "edges": [
+        [
+          1,
+          16,
+          65
+        ],
+        [
+          0,
+          3436,
+          3465
+        ],
+        [
+          2,
+          3800,
+          3831
+        ],
+        [
+          0,
+          6336,
+          6369
+        ],
+        [
+          3,
+          6386,
+          6425
+        ],
+        [
+          0,
+          8207,
+          8241
+        ],
+        [
+          4,
+          8995,
+          9024
+        ],
+        [
+          0,
+          10795,
+          10825
+        ],
+        [
+          5,
+          10903,
+          10934
+        ],
+        [
+          0,
+          12203,
+          12234
+        ],
+        [
+          6,
+          12790,
+          12825
+        ],
+        [
+          0,
+          15580,
+          15608
+        ],
+        [
+          7,
+          15755,
+          15781
+        ],
+        [
+          0,
+          17580,
+          17608
+        ],
+        [
+          8,
+          18297,
+          18325
+        ],
+        [
+          0,
+          19763,
+          19791
+        ],
+        [
+          9,
+          19897,
+          19925
+        ],
+        [
+          0,
+          21922,
+          21947
+        ],
+        [
+          10,
+          22305,
+          22331
+        ],
+        [
+          0,
+          25180,
+          25208
+        ],
+        [
+          11,
+          26480,
+          26508
+        ],
+        [
+          0,
+          28302,
+          28330
+        ]
+      ],
+      "last_ms": 29426,
+      "max_lag_ms": 16,
+      "peak_clock_gap_ms": 58,
+      "text_matches": true
+    }
+  },
+  "restart": {
+    "action": "move",
+    "gate": [],
+    "ready": 1,
+    "reason": "menu",
+    "source": "replay",
+    "step": 1
+  }
+}

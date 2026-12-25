@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T21:21:50Z",
+  "updatedAt": "2026-12-25T22:02:43Z",
   "stage": "production",
-  "stageLabel": "《冥票》剧情动画 · 南岸连续演出与实机复核",
+  "stageLabel": "《冥票》· 关间放映、战役复盘与双端实测",
   "works": [
     {
       "id": "cg-continuity",
@@ -50,7 +50,7 @@
       "id": "cg-transit",
       "title": "给七号留个座位 · 五章之间",
       "status": "in_progress",
-      "note": "外部首镜退回后停单。按同一分镜用本项目实景拍摄四段独立 CG，验收后才用于加载。",
+      "note": "四段原生实景 CG 及尾片已接入。外部试片动作未过，按首镜即停约定暂停后续付费镜头。",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     },
     {
@@ -63,8 +63,8 @@
     {
       "id": "cg-local-bundles",
       "title": "《冥票》· Apple 芯片 Mac 与 Web 本地包",
-      "status": "planned",
-      "note": "沿用买断版 GameWave SDK 和核验。分别检查源工程、实际客户端与完整压缩包，不上传或发布。",
+      "status": "in_progress",
+      "note": "主线五章连续通过，保留平台买断版核验。分开检查授权、浏览器解码与本地完整包，不上传发布。",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }
   ],
@@ -226,6 +226,14 @@
       "title": "原生放映本 · 四段完整短片",
       "path": "docs/execution/CG-TRANSIT/engine/screening.md",
       "note": "快速设备只播放真实等待时间。放映本可以完整看片。通关回看单独存放。",
+      "workId": "cg-transit",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-transit-journey",
+      "title": "从车站到晨桥 · 两次五章实测",
+      "path": "docs/execution/CG-TRANSIT/verification/journey/result.md",
+      "note": "高阀与低阀两条路线、四次下一章，胜利后回望、字幕时点、返回与重开。验票只用本地测试。",
       "workId": "cg-transit",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }

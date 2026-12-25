@@ -252,3 +252,11 @@ The edited World uses the sanctioned existing 1.5.30 local extensions and its 16
 ### Lead loopback check · storage test path
 
 The unmodified local fixture did not report its initial progress in the Unicode profile under integrated-01. Recheck using the same authenticated loopback fixture under a private, short ASCII path. Only the symlink `/tmp/GRAVEFARE-local-29c92587-1226-storage` points to the actual single-use scratch root `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/integrated-01/tmp/homes/lafx2` inside the project. Lead owns it. Verify no pre-existing link or file, wait for the bounded session_smoke process group and confirm no owned processes remain, then unlink this exact alias in the same step. Remove its target with the integrated-01 copy after extracting only anonymous results. No account, SDK or gameplay change.
+
+### Lead check · review-check-01
+
+Independently open the test-only campaign aggregate with script execution disabled in desktop and phone-width browsers. Compare the fresh HTML report to the two independent runs and audit unintended network access. Lead owns only `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/review-check-01/`. Wait for the foreground commands and any child engine or browser to exit, verify no owned process remains, retain necessary evidence and delete this single scratch directory immediately after the run. Isolated profile only. Preserve the creator’s running preview.
+
+### Lead check · web-projection-01
+
+Decode and inspect all nine Theora textures and the first playable handoff in a QA-only Web export with TransitProjection. Preserve the launch scene and host policy, never ship this projection. Use only loopback requests and a new browser profile. Run the stock Web exporter after the complete preflight. Lead owns only `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/web-projection-01/`. Wait for the foreground commands and any child engine or browser to exit, verify no owned process remains, retain necessary evidence and delete this single scratch directory immediately after the run. Isolated profile only. Preserve the creator’s running preview.

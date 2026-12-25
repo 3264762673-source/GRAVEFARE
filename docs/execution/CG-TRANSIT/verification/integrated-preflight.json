@@ -1,0 +1,352 @@
+{
+  "build": "6ef304a9 through 705bef50",
+  "world_compatibility": "16 locales in the existing editable World, 15 in the hosted client-only edition. One isolated copy checked the runtime at 29c92587. After that copy's first suite exited, updated only its catalog from e1f4e7de to afb3204a (+16 existing World-only locale entries). No other source, test or package revision. The 15-language reduction is unchanged.",
+  "import": {
+    "stage": "import",
+    "status": "ok",
+    "version": "4.7.2.stable.editor_host.custom_build",
+    "duration_s": 13.06,
+    "diagnostics": 0,
+    "errors": 0,
+    "run_id": "20261226-054805-import-e703"
+  },
+  "compile": {
+    "stage": "scripts",
+    "status": "ok",
+    "version": "4.7.2.stable.editor_host.custom_build",
+    "duration_s": 21.09,
+    "changed": false,
+    "diagnostics": 0,
+    "errors": 0,
+    "failed": 0,
+    "failed_imports": 0,
+    "stale_imports": 0,
+    "scripts": 1937,
+    "run_id": "20261226-054823-scripts-94d8"
+  },
+  "world_sdk": "gamewave_sdk\tSDK_OK\t1.5.30",
+  "stock_sdk": "gamewave_sdk\tSDK_OK\t1.5.30",
+  "preflight": {
+    "name": "lcmain",
+    "exit": 0,
+    "summary": [
+      "PlayState calls: client/launch.gd:62, game/greyline/analytics/campaign_metrics.gd:177",
+      "W_PACK_UNCONFIGURED project source assets total 658.8 MiB without gamewave-resource-packs.json; consider declarative Schema v2 packs to keep boot PCK under 60 MB"
+    ],
+    "packs": {
+      "exit": 0,
+      "not_configured": true
+    }
+  },
+  "dependency": {
+    "key": "lact",
+    "exit": 0,
+    "seconds": 18.23,
+    "markers": [
+      "CLIENT_DEPENDENCY_RESULT ",
+      "CLIENT_DEPENDENCY_RESULT "
+    ],
+    "checks": 0,
+    "warnings": 2,
+    "errors": 0,
+    "ok": true,
+    "routes": [
+      {
+        "route": "campaign",
+        "checks": 44,
+        "chapters": 5,
+        "server_scripts": 29,
+        "cached": 0
+      },
+      {
+        "route": "session",
+        "checks": 39,
+        "chapters": 0,
+        "server_scripts": 29,
+        "cached": 0
+      }
+    ]
+  },
+  "suite": [
+    {
+      "script": "tests/entry_contract_test.gd",
+      "args": "",
+      "exit": 0,
+      "marker": "ENTRY_CONTRACT_RESULT failures=0 checks=13",
+      "flags": 2,
+      "time_s": 3.18,
+      "ok": true,
+      "expectedNegativeObservations": [
+        [
+          "session",
+          "gamewave.session_state",
+          "other",
+          "JOIN_REQUEST",
+          "FAILED"
+        ],
+        [
+          "session",
+          "gamewave.session_state",
+          "TIMEOUT",
+          "JOIN_REQUEST",
+          "FAILED"
+        ]
+      ],
+      "acceptance": "The broad word scan detected two tests that intentionally reject conflicting targets and inject the timeout result. Both exact FAILED states and the 13 pass markers required by tests/entry_contract_test.gd were checked. There was no engine, shader or script error."
+    },
+    {
+      "script": "tests/hud_layout_test.gd",
+      "args": "",
+      "exit": 0,
+      "marker": "HUD_LAYOUT_RESULT checks=63 failures=0",
+      "flags": 0,
+      "time_s": 5.46,
+      "ok": true
+    },
+    {
+      "script": "tests/storage_notices_test.gd",
+      "args": "",
+      "exit": 0,
+      "marker": "STORAGE_NOTICES_RESULT failures=0 checks=30",
+      "flags": 0,
+      "time_s": 3.57,
+      "ok": true
+    },
+    {
+      "script": "tests/game_config_test.gd",
+      "args": "",
+      "exit": 0,
+      "marker": "SESSION_GAME_CONFIG_RESULT failures=0 checks=18",
+      "flags": 0,
+      "time_s": 1.98,
+      "ok": true
+    },
+    {
+      "script": "tests/game_language.gd",
+      "args": "",
+      "exit": 0,
+      "marker": "GAME_LANGUAGE_RESULT checks=27253 failures=0",
+      "flags": 0,
+      "time_s": 2.48,
+      "ok": true
+    },
+    {
+      "script": "tests/game_language.gd",
+      "args": "legacy-preference",
+      "exit": 0,
+      "marker": "GAME_LANGUAGE_RESULT checks=4 failures=0",
+      "flags": 0,
+      "time_s": 1.97,
+      "ok": true
+    },
+    {
+      "script": "tests/game_language.gd",
+      "args": "early-overlay",
+      "exit": 0,
+      "marker": "GAME_LANGUAGE_RESULT checks=5 failures=0",
+      "flags": 0,
+      "time_s": 1.97,
+      "ok": true
+    },
+    {
+      "script": "tests/localization_test.gd",
+      "args": "",
+      "exit": 0,
+      "marker": "TEMPLATE_I18N_RESULT checks=103 failures=0",
+      "flags": 0,
+      "time_s": 2.46,
+      "ok": true
+    },
+    {
+      "script": "tests/font_layout_test.gd",
+      "args": "",
+      "exit": 0,
+      "marker": "FONT_LAYOUT_TEST failures=0",
+      "flags": 0,
+      "time_s": 2.46,
+      "ok": true
+    },
+    {
+      "script": "tools/check_fonts.gd",
+      "args": "--text-file [private catalog text]",
+      "exit": 0,
+      "marker": "FONT_CHECK missing=0 checked=702792",
+      "flags": 0,
+      "time_s": 1.48,
+      "ok": true
+    }
+  ],
+  "original_failure": {
+    "script": "tests/game_language.gd",
+    "args": "",
+    "exit": 1,
+    "marker": "GAME_LANGUAGE_RESULT checks=27253 failures=17",
+    "flags": 0,
+    "time_s": 2.56,
+    "ok": false,
+    "cause": "16 missing supplemental strings including one count replacement in the existing World compatibility column.",
+    "observed": [
+      "GAME_LANGUAGE_FAIL after.replay/ro",
+      "GAME_LANGUAGE_FAIL transit.warmup/ro",
+      "GAME_LANGUAGE_FAIL tokens transit.warmup/ro",
+      "GAME_LANGUAGE_FAIL after.watch/ro",
+      "GAME_LANGUAGE_FAIL after.return/ro",
+      "GAME_LANGUAGE_FAIL after.unavailable/ro",
+      "GAME_LANGUAGE_FAIL after.line.01/ro",
+      "GAME_LANGUAGE_FAIL after.line.02/ro",
+      "GAME_LANGUAGE_FAIL after.line.03/ro",
+      "GAME_LANGUAGE_FAIL after.line.04/ro",
+      "GAME_LANGUAGE_FAIL after.line.05/ro",
+      "GAME_LANGUAGE_FAIL after.line.06/ro",
+      "GAME_LANGUAGE_FAIL after.line.07/ro",
+      "GAME_LANGUAGE_FAIL after.line.08/ro",
+      "GAME_LANGUAGE_FAIL after.line.09/ro",
+      "GAME_LANGUAGE_FAIL after.line.10/ro",
+      "GAME_LANGUAGE_FAIL after.line.11/ro"
+    ]
+  },
+  "loopback": {
+    "plain": {
+      "key": "laen",
+      "exit": 0,
+      "seconds": 74.38,
+      "markers": [
+        "SESSION_SMOKE_RESULT passed "
+      ],
+      "checks": 16,
+      "warnings": 0,
+      "errors": 0,
+      "ok": true
+    },
+    "fixture": {
+      "key": "lafx2",
+      "exit": 0,
+      "seconds": 89.47,
+      "markers": [
+        "SESSION_SMOKE_RESULT passed "
+      ],
+      "checks": 26,
+      "warnings": 0,
+      "errors": 0,
+      "ok": true,
+      "observations": [
+        "server listener ready",
+        "first player ready without waiting for others",
+        "admitted client reads server configuration without owner authority",
+        "initial progress loaded",
+        "server watch pushes a complete hot revision and client HUD applies get_value",
+        "hot server parameter shortens the actual checkpoint interval",
+        "stored world coordinates restore through actual SDK HTTP and ENet",
+        "late join is visible to both players",
+        "late join receives the latest complete configuration",
+        "departure removes entity and decrements online count",
+        "same client can rejoin",
+        "reentry reads the current revision under a fresh activation",
+        "authoritative names announce join, leave and rejoin exactly once",
+        "stable account visit count survives leave and rejoin",
+        "five players join without the old four-player game limit",
+        "concurrent processes use distinct application profiles",
+        "membership converges after an extra player disconnects",
+        "membership converges after an extra player disconnects",
+        "membership converges after an extra player disconnects",
+        "disconnect decrements count",
+        "empty runtime remains alive",
+        "fresh client restores persisted account after reconnect",
+        "storage-enabled empty runtime remains alive",
+        "new player joins the previously empty runtime",
+        "last player can leave through GameSession",
+        "write requests per account stay within entry, departure and checkpoint bounds"
+      ]
+    },
+    "prior_try": {
+      "key": "lafx",
+      "exit": 1,
+      "seconds": 31.41,
+      "markers": [],
+      "checks": 3,
+      "warnings": 0,
+      "errors": 1,
+      "ok": false,
+      "observation": "Server listening, first client ready, config revision loaded, synthetic initial progress unavailable. Unicode conversion diagnostics for the two non-ASCII directory characters. The same command using an ASCII-only short temporary path for the test fixture passed. The independent profile was inside the same named project. No SDK or player code changed. No conclusion on exact cause. The test-only alias has been removed."
+    },
+    "clients": [
+      {
+        "key": "lawg",
+        "exit": 0,
+        "seconds": 7.87,
+        "markers": [
+          "SESSION_WARMUP_LIVE_RESULT checks=31 failures=0"
+        ],
+        "checks": 0,
+        "warnings": 0,
+        "errors": 0,
+        "ok": true,
+        "details": {
+          "backend": "gles3",
+          "cancelled": false,
+          "deferred_completed": 0,
+          "deferred_total": 0,
+          "first_batch_ms": 41.311,
+          "first_frame_yielded": true,
+          "must_warm_batches": 6,
+          "must_warm_completed": 12,
+          "must_warm_ms": 345.699,
+          "must_warm_total": 12,
+          "parallel_session_mode": "gles3_serial",
+          "plan_build_ms": 1.62,
+          "plan_cache_hit": false,
+          "prefetch_completed": false,
+          "prefetch_started": false,
+          "rd_mali_adaptive": false,
+          "rendering_driver": "opengl3",
+          "rendering_method": "gl_compatibility",
+          "session_started": true,
+          "session_started_after_batch": 6,
+          "skipped_headless": false,
+          "timed_out": false,
+          "total_entry_ms": 398.375,
+          "warm_cache_hit": false
+        }
+      },
+      {
+        "key": "lawm",
+        "exit": 0,
+        "seconds": 23.09,
+        "markers": [
+          "SESSION_WARMUP_LIVE_RESULT checks=25 failures=0"
+        ],
+        "checks": 0,
+        "warnings": 0,
+        "errors": 0,
+        "ok": true,
+        "details": {
+          "backend": "rd",
+          "cancelled": false,
+          "deferred_completed": 0,
+          "deferred_total": 0,
+          "first_batch_ms": 13459.098,
+          "first_frame_yielded": true,
+          "must_warm_batches": 2,
+          "must_warm_completed": 31,
+          "must_warm_ms": 14095.848,
+          "must_warm_total": 31,
+          "parallel_session_mode": "rd_after_first_batch",
+          "plan_build_ms": 1.602,
+          "plan_cache_hit": false,
+          "prefetch_completed": false,
+          "prefetch_started": false,
+          "rd_mali_adaptive": false,
+          "rendering_driver": "metal",
+          "rendering_method": "mobile",
+          "session_started": true,
+          "session_started_after_batch": 1,
+          "skipped_headless": false,
+          "timed_out": false,
+          "total_entry_ms": 15962.416,
+          "warm_cache_hit": true
+        }
+      }
+    ],
+    "scope": "Local opt-in World listener, SDK-only tests. The Metal stress scene is a fixture, not the renderer or the loading time of the shipped single-player game. The account store, configuration and ENet participants are controlled test fixtures."
+  }
+}

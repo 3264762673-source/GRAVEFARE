@@ -1,0 +1,552 @@
+[
+  {
+    "id": "20261226-055902-lecphone-bf55",
+    "host": "Apple M2 Compatibility, desktop renderer. Android test flags and Dummy audio. One diagnostic per mode. The serial flag simulates the serial read path. Independent menu selection here is distinct from a Next transition and an exported browser.",
+    "route": "threaded",
+    "marker": "MOBILE_LOADING_RESULT checks=134 failures=0",
+    "stable": true,
+    "steps": [
+      {
+        "name": "entry1",
+        "elapsed_ms": 9093.31,
+        "draws": 82,
+        "covered": 0,
+        "warm": {
+          "canvas": 14,
+          "geometry": 31,
+          "materials": 46,
+          "resident": 133,
+          "sky": 1
+        },
+        "menu_click_ms": 0.347,
+        "mount_draw_ms": 2377.34,
+        "draw": {
+          "p95_ms": 399.928,
+          "peak_ms": 659.067,
+          "over_500": [
+            {
+              "index": 35,
+              "ms": 604.292,
+              "since_series_start_ms": 2377.308
+            },
+            {
+              "index": 45,
+              "ms": 550.119,
+              "since_series_start_ms": 5259.894
+            },
+            {
+              "index": 47,
+              "ms": 659.067,
+              "since_series_start_ms": 6201.085
+            }
+          ]
+        },
+        "loop": {
+          "p95_ms": 399.669,
+          "peak_ms": 662.208,
+          "over_500": [
+            {
+              "index": 35,
+              "ms": 598.566,
+              "since_series_start_ms": 2377.61
+            },
+            {
+              "index": 45,
+              "ms": 550.087,
+              "since_series_start_ms": 5260.122
+            },
+            {
+              "index": 47,
+              "ms": 662.208,
+              "since_series_start_ms": 6204.423
+            }
+          ]
+        }
+      },
+      {
+        "name": "entry2",
+        "elapsed_ms": 1786.301,
+        "draws": 34,
+        "covered": 18,
+        "warm": {
+          "canvas": 14,
+          "geometry": 7,
+          "materials": 21,
+          "resident": 110,
+          "sky": 0
+        },
+        "menu_click_ms": 0.287,
+        "mount_draw_ms": 837.081,
+        "draw": {
+          "p95_ms": 170.119,
+          "peak_ms": 332.823,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 169.246,
+          "peak_ms": 333.009,
+          "over_500": []
+        }
+      },
+      {
+        "name": "entry3",
+        "elapsed_ms": 5086.064,
+        "draws": 84,
+        "covered": 21,
+        "warm": {
+          "canvas": 14,
+          "geometry": 9,
+          "materials": 24,
+          "resident": 118,
+          "sky": 1
+        },
+        "menu_click_ms": 0.172,
+        "mount_draw_ms": 3252.331,
+        "draw": {
+          "p95_ms": 214.149,
+          "peak_ms": 509.888,
+          "over_500": [
+            {
+              "index": 63,
+              "ms": 509.888,
+              "since_series_start_ms": 3252.297
+            }
+          ]
+        },
+        "loop": {
+          "p95_ms": 214.183,
+          "peak_ms": 510.087,
+          "over_500": [
+            {
+              "index": 63,
+              "ms": 510.087,
+              "since_series_start_ms": 3252.635
+            }
+          ]
+        }
+      },
+      {
+        "name": "entry4",
+        "elapsed_ms": 3271.87,
+        "draws": 75,
+        "covered": 35,
+        "warm": {
+          "canvas": 14,
+          "geometry": 8,
+          "materials": 22,
+          "resident": 112,
+          "sky": 0
+        },
+        "menu_click_ms": 0.084,
+        "mount_draw_ms": 1823.584,
+        "draw": {
+          "p95_ms": 87.37,
+          "peak_ms": 337.682,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 87.387,
+          "peak_ms": 338.873,
+          "over_500": []
+        }
+      },
+      {
+        "name": "entry5",
+        "elapsed_ms": 4904.329,
+        "draws": 81,
+        "covered": 28,
+        "warm": {
+          "canvas": 14,
+          "geometry": 8,
+          "materials": 24,
+          "resident": 128,
+          "sky": 2
+        },
+        "menu_click_ms": 0.245,
+        "mount_draw_ms": 2521.858,
+        "draw": {
+          "p95_ms": 161.382,
+          "peak_ms": 330.697,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 161.432,
+          "peak_ms": 332.754,
+          "over_500": []
+        }
+      },
+      {
+        "name": "menu",
+        "elapsed_ms": 4302.483,
+        "draws": 56,
+        "draw": {
+          "p95_ms": 457.159,
+          "peak_ms": 605.677,
+          "over_500": [
+            {
+              "index": 1,
+              "ms": 555.322,
+              "since_series_start_ms": 555.322
+            },
+            {
+              "index": 36,
+              "ms": 605.677,
+              "since_series_start_ms": 3495.601
+            }
+          ]
+        },
+        "loop": {
+          "p95_ms": 457.428,
+          "peak_ms": 671.136,
+          "over_500": [
+            {
+              "index": 2,
+              "ms": 524.503,
+              "since_series_start_ms": 560.565
+            },
+            {
+              "index": 37,
+              "ms": 671.136,
+              "since_series_start_ms": 3561.143
+            }
+          ]
+        }
+      },
+      {
+        "name": "play1",
+        "elapsed_ms": 970.633,
+        "draws": 30,
+        "draw": {
+          "p95_ms": 34.693,
+          "peak_ms": 35.505,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 34.585,
+          "peak_ms": 34.725,
+          "over_500": []
+        }
+      },
+      {
+        "name": "play2",
+        "elapsed_ms": 955.768,
+        "draws": 30,
+        "draw": {
+          "p95_ms": 36.07,
+          "peak_ms": 36.49,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 35.327,
+          "peak_ms": 35.547,
+          "over_500": []
+        }
+      },
+      {
+        "name": "play3",
+        "elapsed_ms": 982.512,
+        "draws": 30,
+        "draw": {
+          "p95_ms": 37.475,
+          "peak_ms": 38.415,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 34.811,
+          "peak_ms": 35.408,
+          "over_500": []
+        }
+      },
+      {
+        "name": "play4",
+        "elapsed_ms": 971.178,
+        "draws": 30,
+        "draw": {
+          "p95_ms": 34.805,
+          "peak_ms": 35.926,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 34.58,
+          "peak_ms": 35.806,
+          "over_500": []
+        }
+      },
+      {
+        "name": "play5",
+        "elapsed_ms": 977.183,
+        "draws": 30,
+        "draw": {
+          "p95_ms": 35.497,
+          "peak_ms": 58.173,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 34.817,
+          "peak_ms": 37.451,
+          "over_500": []
+        }
+      }
+    ]
+  },
+  {
+    "id": "20261226-055944-lecserial-77ee",
+    "host": "Apple M2 Compatibility, desktop renderer. Android test flags and Dummy audio. One diagnostic per mode. The serial flag simulates the serial read path. Independent menu selection here is distinct from a Next transition and an exported browser.",
+    "route": "serial",
+    "marker": "MOBILE_LOADING_RESULT checks=109 failures=0",
+    "stable": true,
+    "steps": [
+      {
+        "name": "entry2",
+        "elapsed_ms": 6924.497,
+        "draws": 90,
+        "covered": 23,
+        "warm": {
+          "canvas": 14,
+          "geometry": 33,
+          "materials": 47,
+          "resident": 104,
+          "sky": 0
+        },
+        "menu_click_ms": 0.149,
+        "mount_draw_ms": 3797.987,
+        "draw": {
+          "p95_ms": 280.677,
+          "peak_ms": 892.758,
+          "over_500": [
+            {
+              "index": 31,
+              "ms": 892.758,
+              "since_series_start_ms": 1927.279
+            },
+            {
+              "index": 67,
+              "ms": 697.298,
+              "since_series_start_ms": 3797.953
+            }
+          ]
+        },
+        "loop": {
+          "p95_ms": 282.839,
+          "peak_ms": 883.707,
+          "over_500": [
+            {
+              "index": 31,
+              "ms": 883.707,
+              "since_series_start_ms": 1927.395
+            },
+            {
+              "index": 67,
+              "ms": 681.188,
+              "since_series_start_ms": 3798.262
+            }
+          ]
+        }
+      },
+      {
+        "name": "entry3",
+        "elapsed_ms": 6240.828,
+        "draws": 104,
+        "covered": 21,
+        "warm": {
+          "canvas": 14,
+          "geometry": 9,
+          "materials": 24,
+          "resident": 112,
+          "sky": 1
+        },
+        "menu_click_ms": 0.198,
+        "mount_draw_ms": 4407.544,
+        "draw": {
+          "p95_ms": 145.496,
+          "peak_ms": 538.961,
+          "over_500": [
+            {
+              "index": 83,
+              "ms": 538.961,
+              "since_series_start_ms": 4407.508
+            }
+          ]
+        },
+        "loop": {
+          "p95_ms": 143.883,
+          "peak_ms": 539.186,
+          "over_500": [
+            {
+              "index": 83,
+              "ms": 539.186,
+              "since_series_start_ms": 4407.849
+            }
+          ]
+        }
+      },
+      {
+        "name": "entry4",
+        "elapsed_ms": 3858.773,
+        "draws": 91,
+        "covered": 35,
+        "warm": {
+          "canvas": 14,
+          "geometry": 8,
+          "materials": 22,
+          "resident": 106,
+          "sky": 0
+        },
+        "menu_click_ms": 0.117,
+        "mount_draw_ms": 2420.601,
+        "draw": {
+          "p95_ms": 91.237,
+          "peak_ms": 332.691,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 91.265,
+          "peak_ms": 333.972,
+          "over_500": []
+        }
+      },
+      {
+        "name": "entry5",
+        "elapsed_ms": 5903.311,
+        "draws": 112,
+        "covered": 28,
+        "warm": {
+          "canvas": 14,
+          "geometry": 8,
+          "materials": 24,
+          "resident": 122,
+          "sky": 2
+        },
+        "menu_click_ms": 0.256,
+        "mount_draw_ms": 3605.675,
+        "draw": {
+          "p95_ms": 149.423,
+          "peak_ms": 325.233,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 149.402,
+          "peak_ms": 325.404,
+          "over_500": []
+        }
+      },
+      {
+        "name": "menu",
+        "elapsed_ms": 5324.389,
+        "draws": 76,
+        "draw": {
+          "p95_ms": 547.694,
+          "peak_ms": 684.939,
+          "over_500": [
+            {
+              "index": 1,
+              "ms": 547.694,
+              "since_series_start_ms": 547.694
+            },
+            {
+              "index": 4,
+              "ms": 650.824,
+              "since_series_start_ms": 1293.43
+            },
+            {
+              "index": 41,
+              "ms": 684.939,
+              "since_series_start_ms": 3474.335
+            },
+            {
+              "index": 55,
+              "ms": 606.943,
+              "since_series_start_ms": 4524.637
+            }
+          ]
+        },
+        "loop": {
+          "p95_ms": 515.709,
+          "peak_ms": 684.937,
+          "over_500": [
+            {
+              "index": 2,
+              "ms": 515.709,
+              "since_series_start_ms": 553.045
+            },
+            {
+              "index": 5,
+              "ms": 638.515,
+              "since_series_start_ms": 1293.862
+            },
+            {
+              "index": 42,
+              "ms": 684.937,
+              "since_series_start_ms": 3474.434
+            },
+            {
+              "index": 56,
+              "ms": 631.961,
+              "since_series_start_ms": 4549.741
+            }
+          ]
+        }
+      },
+      {
+        "name": "play2",
+        "elapsed_ms": 948.475,
+        "draws": 30,
+        "draw": {
+          "p95_ms": 36.125,
+          "peak_ms": 36.313,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 35.592,
+          "peak_ms": 35.63,
+          "over_500": []
+        }
+      },
+      {
+        "name": "play3",
+        "elapsed_ms": 979.102,
+        "draws": 30,
+        "draw": {
+          "p95_ms": 36.417,
+          "peak_ms": 36.457,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 34.759,
+          "peak_ms": 34.933,
+          "over_500": []
+        }
+      },
+      {
+        "name": "play4",
+        "elapsed_ms": 976.655,
+        "draws": 30,
+        "draw": {
+          "p95_ms": 36.577,
+          "peak_ms": 36.914,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 35.167,
+          "peak_ms": 35.5,
+          "over_500": []
+        }
+      },
+      {
+        "name": "play5",
+        "elapsed_ms": 974.411,
+        "draws": 30,
+        "draw": {
+          "p95_ms": 35.681,
+          "peak_ms": 60.099,
+          "over_500": []
+        },
+        "loop": {
+          "p95_ms": 35.536,
+          "peak_ms": 38.582,
+          "over_500": []
+        }
+      }
+    ]
+  }
+]
