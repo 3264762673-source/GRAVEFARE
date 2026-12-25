@@ -1,0 +1,574 @@
+{
+  "description": "Approved native film intake, using asset production 0.26.0. All streams are silent standalone Theora, 30 samples per second. packet counts include empty packets which repeat the previous decoded picture. tail_buckets = bytes of compressed picture payload per ten samples in the last sixty samples. Browser callback and game playback reviews have separate evidence. This file proves source identity and container structure only.",
+  "totalBytes": 25537876,
+  "records": [
+    {
+      "id": "T12",
+      "source": "docs/execution/CG-TRANSIT/engine/T12.mp4",
+      "sourceSha": "f97b5e7f404b8e6156212a5d8e860c7cc545bfcce61c17c3e4c2e85724b25270",
+      "conversion": "asset_cli.py convert-video",
+      "track": {
+        "codec": "theora",
+        "profile": null,
+        "width": 854,
+        "height": 480,
+        "display_aspect": "427:240",
+        "sample_aspect_ratio": "1:1",
+        "fps": 30,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "0/0",
+        "variable_frame_rate_suspected": false,
+        "pix_fmt": "yuv420p",
+        "bit_depth": 8,
+        "hdr": false,
+        "hdr_signal": false,
+        "bt2020_or_hdr": false,
+        "hdr_format": null,
+        "dolby_vision": null,
+        "hdr10_static": null,
+        "color_space": null,
+        "color_primaries": null,
+        "color_transfer": null,
+        "color_range": null,
+        "rotation": 0,
+        "nb_frames": null,
+        "duration": 24,
+        "tagged_duration": null,
+        "start_time": 0,
+        "bitrate": null
+      },
+      "duration": 24,
+      "tracks": {
+        "video": 1,
+        "audio": 0
+      },
+      "ogg": {
+        "name": "assets/client/greyline/cinema/transit12.ogv",
+        "sha256": "017c75663d193ddcb74cdd80412279ee85a6bfe56fbfca1ed9b399d58d8f3cde",
+        "bytes": 8605568,
+        "streams": 1,
+        "fps": [
+          30,
+          1
+        ],
+        "dimensions": [
+          854,
+          480
+        ],
+        "data_packets": 720,
+        "final_position": 720,
+        "empty_packets": 3,
+        "keyframes": 60,
+        "page_discrepancies": 0,
+        "backwards": 0,
+        "pages": 205,
+        "empty_tail": 2,
+        "tail_buckets": [
+          83758,
+          83326,
+          83627,
+          83675,
+          83590,
+          2280
+        ]
+      }
+    },
+    {
+      "id": "T12_tail",
+      "source": "docs/execution/CG-TRANSIT/engine/T12_tail.mp4",
+      "sourceSha": "1b1abaa504be419bd2efdebe02d3f06b44c5894bf42e75a0b855768d38276298",
+      "conversion": "asset_cli.py convert-video",
+      "track": {
+        "codec": "theora",
+        "profile": null,
+        "width": 854,
+        "height": 480,
+        "display_aspect": "427:240",
+        "sample_aspect_ratio": "1:1",
+        "fps": 30,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "0/0",
+        "variable_frame_rate_suspected": false,
+        "pix_fmt": "yuv420p",
+        "bit_depth": 8,
+        "hdr": false,
+        "hdr_signal": false,
+        "bt2020_or_hdr": false,
+        "hdr_format": null,
+        "dolby_vision": null,
+        "hdr10_static": null,
+        "color_space": null,
+        "color_primaries": null,
+        "color_transfer": null,
+        "color_range": null,
+        "rotation": 0,
+        "nb_frames": null,
+        "duration": 2,
+        "tagged_duration": null,
+        "start_time": 0,
+        "bitrate": null
+      },
+      "duration": 2,
+      "tracks": {
+        "video": 1,
+        "audio": 0
+      },
+      "ogg": {
+        "name": "assets/client/greyline/cinema/transit12_tail.ogv",
+        "sha256": "0cb72ec33727627ce6103adad39170296ac02571825030b0d0c8979dccfd512a",
+        "bytes": 425002,
+        "streams": 1,
+        "fps": [
+          30,
+          1
+        ],
+        "dimensions": [
+          854,
+          480
+        ],
+        "data_packets": 60,
+        "final_position": 60,
+        "empty_packets": 0,
+        "keyframes": 5,
+        "page_discrepancies": 0,
+        "backwards": 0,
+        "pages": 17,
+        "empty_tail": 0,
+        "tail_buckets": [
+          82145,
+          83497,
+          83891,
+          83824,
+          83760,
+          2267
+        ]
+      }
+    },
+    {
+      "id": "T23",
+      "source": "docs/execution/CG-TRANSIT/engine/T23.mp4",
+      "sourceSha": "bb4937bfa6d2eae0dca32bec6180816c7b64054bf86bc091d17b83e4e8933829",
+      "conversion": "asset_cli.py convert-video",
+      "track": {
+        "codec": "theora",
+        "profile": null,
+        "width": 854,
+        "height": 480,
+        "display_aspect": "427:240",
+        "sample_aspect_ratio": "1:1",
+        "fps": 30,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "0/0",
+        "variable_frame_rate_suspected": false,
+        "pix_fmt": "yuv420p",
+        "bit_depth": 8,
+        "hdr": false,
+        "hdr_signal": false,
+        "bt2020_or_hdr": false,
+        "hdr_format": null,
+        "dolby_vision": null,
+        "hdr10_static": null,
+        "color_space": null,
+        "color_primaries": null,
+        "color_transfer": null,
+        "color_range": null,
+        "rotation": 0,
+        "nb_frames": null,
+        "duration": 24,
+        "tagged_duration": null,
+        "start_time": 0,
+        "bitrate": null
+      },
+      "duration": 24,
+      "tracks": {
+        "video": 1,
+        "audio": 0
+      },
+      "ogg": {
+        "name": "assets/client/greyline/cinema/transit23.ogv",
+        "sha256": "3806445ace76afe3f0446f54ca4b2277ee7c3674213c121351dc4e03f2470608",
+        "bytes": 6080590,
+        "streams": 1,
+        "fps": [
+          30,
+          1
+        ],
+        "dimensions": [
+          854,
+          480
+        ],
+        "data_packets": 720,
+        "final_position": 720,
+        "empty_packets": 13,
+        "keyframes": 60,
+        "page_discrepancies": 0,
+        "backwards": 0,
+        "pages": 154,
+        "empty_tail": 2,
+        "tail_buckets": [
+          45195,
+          45147,
+          45156,
+          45173,
+          45261,
+          490
+        ]
+      }
+    },
+    {
+      "id": "T23_tail",
+      "source": "docs/execution/CG-TRANSIT/engine/T23_tail.mp4",
+      "sourceSha": "d46bd96419972cf8cec2686a81346ef1b1aef8e2dbdd9399577db97959332ef0",
+      "conversion": "asset_cli.py convert-video",
+      "track": {
+        "codec": "theora",
+        "profile": null,
+        "width": 854,
+        "height": 480,
+        "display_aspect": "427:240",
+        "sample_aspect_ratio": "1:1",
+        "fps": 30,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "0/0",
+        "variable_frame_rate_suspected": false,
+        "pix_fmt": "yuv420p",
+        "bit_depth": 8,
+        "hdr": false,
+        "hdr_signal": false,
+        "bt2020_or_hdr": false,
+        "hdr_format": null,
+        "dolby_vision": null,
+        "hdr10_static": null,
+        "color_space": null,
+        "color_primaries": null,
+        "color_transfer": null,
+        "color_range": null,
+        "rotation": 0,
+        "nb_frames": null,
+        "duration": 2,
+        "tagged_duration": null,
+        "start_time": 0,
+        "bitrate": null
+      },
+      "duration": 2,
+      "tracks": {
+        "video": 1,
+        "audio": 0
+      },
+      "ogg": {
+        "name": "assets/client/greyline/cinema/transit23_tail.ogv",
+        "sha256": "0ff9b909997b7690218aa5b2e6cd65708ae3037dd56c56c0f4f0db4845350286",
+        "bytes": 235219,
+        "streams": 1,
+        "fps": [
+          30,
+          1
+        ],
+        "dimensions": [
+          854,
+          480
+        ],
+        "data_packets": 60,
+        "final_position": 60,
+        "empty_packets": 2,
+        "keyframes": 5,
+        "page_discrepancies": 0,
+        "backwards": 0,
+        "pages": 12,
+        "empty_tail": 2,
+        "tail_buckets": [
+          45007,
+          46170,
+          46310,
+          46192,
+          46310,
+          475
+        ]
+      }
+    },
+    {
+      "id": "T34",
+      "source": "docs/execution/CG-TRANSIT/engine/T34.mp4",
+      "sourceSha": "e7edcf15194e6b84a55aa67ea79d4d52376fe958b4e9c8d7b19e8618a9bdf1d3",
+      "conversion": "asset_cli.py convert-video",
+      "track": {
+        "codec": "theora",
+        "profile": null,
+        "width": 854,
+        "height": 480,
+        "display_aspect": "427:240",
+        "sample_aspect_ratio": "1:1",
+        "fps": 30,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "0/0",
+        "variable_frame_rate_suspected": false,
+        "pix_fmt": "yuv420p",
+        "bit_depth": 8,
+        "hdr": false,
+        "hdr_signal": false,
+        "bt2020_or_hdr": false,
+        "hdr_format": null,
+        "dolby_vision": null,
+        "hdr10_static": null,
+        "color_space": null,
+        "color_primaries": null,
+        "color_transfer": null,
+        "color_range": null,
+        "rotation": 0,
+        "nb_frames": null,
+        "duration": 24,
+        "tagged_duration": null,
+        "start_time": 0,
+        "bitrate": null
+      },
+      "duration": 24,
+      "tracks": {
+        "video": 1,
+        "audio": 0
+      },
+      "ogg": {
+        "name": "assets/client/greyline/cinema/transit34.ogv",
+        "sha256": "6917bd99726e86083ee6d6b3e1edffac22cdf93a55a59662582e0b2e43ef9d9d",
+        "bytes": 4552192,
+        "streams": 1,
+        "fps": [
+          30,
+          1
+        ],
+        "dimensions": [
+          854,
+          480
+        ],
+        "data_packets": 720,
+        "final_position": 720,
+        "empty_packets": 89,
+        "keyframes": 60,
+        "page_discrepancies": 0,
+        "backwards": 0,
+        "pages": 153,
+        "empty_tail": 11,
+        "tail_buckets": [
+          33753,
+          33421,
+          33662,
+          33694,
+          33476,
+          441
+        ]
+      }
+    },
+    {
+      "id": "T34_tail",
+      "source": "docs/execution/CG-TRANSIT/engine/T34_tail.mp4",
+      "sourceSha": "80a54bb75c6cce7add651122abfa4bcce519393d1e34dbe63a54799b52e172ad",
+      "conversion": "asset_cli.py convert-video",
+      "track": {
+        "codec": "theora",
+        "profile": null,
+        "width": 854,
+        "height": 480,
+        "display_aspect": "427:240",
+        "sample_aspect_ratio": "1:1",
+        "fps": 30,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "0/0",
+        "variable_frame_rate_suspected": false,
+        "pix_fmt": "yuv420p",
+        "bit_depth": 8,
+        "hdr": false,
+        "hdr_signal": false,
+        "bt2020_or_hdr": false,
+        "hdr_format": null,
+        "dolby_vision": null,
+        "hdr10_static": null,
+        "color_space": null,
+        "color_primaries": null,
+        "color_transfer": null,
+        "color_range": null,
+        "rotation": 0,
+        "nb_frames": null,
+        "duration": 2,
+        "tagged_duration": null,
+        "start_time": 0,
+        "bitrate": null
+      },
+      "duration": 2,
+      "tracks": {
+        "video": 1,
+        "audio": 0
+      },
+      "ogg": {
+        "name": "assets/client/greyline/cinema/transit34_tail.ogv",
+        "sha256": "d171eddd4f13fd736497c256f81745616ed0b59c31c266495dba1741a3f4c1eb",
+        "bytes": 177079,
+        "streams": 1,
+        "fps": [
+          30,
+          1
+        ],
+        "dimensions": [
+          854,
+          480
+        ],
+        "data_packets": 60,
+        "final_position": 60,
+        "empty_packets": 11,
+        "keyframes": 5,
+        "page_discrepancies": 0,
+        "backwards": 0,
+        "pages": 12,
+        "empty_tail": 11,
+        "tail_buckets": [
+          33634,
+          34458,
+          34692,
+          34774,
+          34546,
+          445
+        ]
+      }
+    },
+    {
+      "id": "T45",
+      "source": "docs/execution/CG-TRANSIT/engine/T45.mp4",
+      "sourceSha": "bcfa29378f21f0a059fe85340e7f189487b0ad480a3525b43b2b48f74a0f62f8",
+      "conversion": "asset_cli.py convert-video",
+      "track": {
+        "codec": "theora",
+        "profile": null,
+        "width": 854,
+        "height": 480,
+        "display_aspect": "427:240",
+        "sample_aspect_ratio": "1:1",
+        "fps": 30,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "0/0",
+        "variable_frame_rate_suspected": false,
+        "pix_fmt": "yuv420p",
+        "bit_depth": 8,
+        "hdr": false,
+        "hdr_signal": false,
+        "bt2020_or_hdr": false,
+        "hdr_format": null,
+        "dolby_vision": null,
+        "hdr10_static": null,
+        "color_space": null,
+        "color_primaries": null,
+        "color_transfer": null,
+        "color_range": null,
+        "rotation": 0,
+        "nb_frames": null,
+        "duration": 24,
+        "tagged_duration": null,
+        "start_time": 0,
+        "bitrate": null
+      },
+      "duration": 24,
+      "tracks": {
+        "video": 1,
+        "audio": 0
+      },
+      "ogg": {
+        "name": "assets/client/greyline/cinema/transit45.ogv",
+        "sha256": "1823620a38280709fe4895c491c8c9d4838d5f8bd064e7848d1f207e98f27a47",
+        "bytes": 5238908,
+        "streams": 1,
+        "fps": [
+          30,
+          1
+        ],
+        "dimensions": [
+          854,
+          480
+        ],
+        "data_packets": 720,
+        "final_position": 720,
+        "empty_packets": 17,
+        "keyframes": 60,
+        "page_discrepancies": 0,
+        "backwards": 0,
+        "pages": 157,
+        "empty_tail": 7,
+        "tail_buckets": [
+          43343,
+          43085,
+          43399,
+          43565,
+          43150,
+          657
+        ]
+      }
+    },
+    {
+      "id": "T45_tail",
+      "source": "docs/execution/CG-TRANSIT/engine/T45_tail.mp4",
+      "sourceSha": "5e5e49e933faca872c6675f984f92aab3e295662f8e6cdd4a09f4e759bd918e5",
+      "conversion": "asset_cli.py convert-video",
+      "track": {
+        "codec": "theora",
+        "profile": null,
+        "width": 854,
+        "height": 480,
+        "display_aspect": "427:240",
+        "sample_aspect_ratio": "1:1",
+        "fps": 30,
+        "r_frame_rate": "30/1",
+        "avg_frame_rate": "0/0",
+        "variable_frame_rate_suspected": false,
+        "pix_fmt": "yuv420p",
+        "bit_depth": 8,
+        "hdr": false,
+        "hdr_signal": false,
+        "bt2020_or_hdr": false,
+        "hdr_format": null,
+        "dolby_vision": null,
+        "hdr10_static": null,
+        "color_space": null,
+        "color_primaries": null,
+        "color_transfer": null,
+        "color_range": null,
+        "rotation": 0,
+        "nb_frames": null,
+        "duration": 2,
+        "tagged_duration": null,
+        "start_time": 0,
+        "bitrate": null
+      },
+      "duration": 2,
+      "tracks": {
+        "video": 1,
+        "audio": 0
+      },
+      "ogg": {
+        "name": "assets/client/greyline/cinema/transit45_tail.ogv",
+        "sha256": "df7035742ee9706573225707818308321184a55279047dc9a72a2f0a0bcf8975",
+        "bytes": 223318,
+        "streams": 1,
+        "fps": [
+          30,
+          1
+        ],
+        "dimensions": [
+          854,
+          480
+        ],
+        "data_packets": 60,
+        "final_position": 60,
+        "empty_packets": 5,
+        "keyframes": 5,
+        "page_discrepancies": 0,
+        "backwards": 0,
+        "pages": 12,
+        "empty_tail": 5,
+        "tail_buckets": [
+          43714,
+          43530,
+          43552,
+          43714,
+          43461,
+          640
+        ]
+      }
+    }
+  ]
+}

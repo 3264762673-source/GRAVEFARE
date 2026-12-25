@@ -25,7 +25,7 @@ The creator subsequently requested autonomous completion. Respect the explicit f
 | Scope | Evidence required | Current evidence |
 | --- | --- | --- |
 | Rejected provider trial | Independent review, actual submission count, approval limit, no use in builds | [First-shot decision](execution/CG-TRANSIT/inspection/first-shot.md) |
-| Native interchapter films | Four full 24 s, 30 Hz native bridges in shot order, safe idle loops, matching shaders and individually verified runtime encodes | [ENGINE production card](execution/CG-TRANSIT.md#engine--native-continuity) |
+| Native interchapter films | Four full 24 s, 30 Hz native bridges in shot order, safe idle loops, matching shaders and individually verified runtime encodes | [Screening index](execution/CG-TRANSIT/engine/screening.md) · [Film and loop review](execution/CG-TRANSIT/verification/review.json) · [Runtime media](execution/CG-TRANSIT/verification/intake.json) |
 | Terminal replay | Original picture order, audio, subtitles, B09 hold and return, victory-only activation and UI restoration | [Rendered replay checks](execution/CG-TRANSIT/replay/result.md) |
 | Playable handoff | Real cover, parallel work, no gate bypass, no release or clock leak, final mission action, ending and restart. Repeat the two valve orders | [Before integration](execution/CG-TRANSIT/verification/valves-before.json) and [authoritative controls](architecture.md) |
 | Single-player observations | Evidence per eligible attempt. Known missing or conflicting events must stay visible. Keep real uptake claims separate from local admission | [Creator guide](execution/CG-TRANSIT/analytics/review.md) · [Integration evidence](execution/CG-TRANSIT/analytics/result.md) |

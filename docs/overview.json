@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T18:13:45Z",
+  "updatedAt": "2026-12-25T20:13:21Z",
   "stage": "production",
   "stageLabel": "《冥票》剧情动画 · 南岸连续演出与实机复核",
   "works": [
@@ -204,6 +204,14 @@
       "note": "区分开局、整关重开、原地续命、退出和中断。按关卡、任务阶段及授权节点定位问题。",
       "workId": "campaign-review",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-transit-engine-log",
+      "title": "四段实景摄影 · 机位与运动记录",
+      "path": "docs/execution/CG-TRANSIT/engine/result.md",
+      "note": "按章节查看 480p 无声母版、三维接触数值、时间戳和尾段。文件与游戏实测分开验收。",
+      "workId": "cg-transit",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }
   ],
   "art": [
@@ -267,6 +275,46 @@
       "tag": "",
       "note": "保留 849 帧与七号听到“四十八个”时的停顿和回望。转换后的游戏版仅在第五章通关后由玩家选择回看。",
       "workId": "cg-after",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-transit-t12",
+      "title": "第1章 → 第2章 · 低岸站至熔炉",
+      "path": "docs/execution/CG-TRANSIT/engine/T12.mp4",
+      "kind": "video",
+      "tag": "",
+      "note": "七号从灯下走过，凝水落下，炉内热光留在最后两秒。原生 480p，24 秒，静音。",
+      "workId": "cg-transit",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-transit-t23",
+      "title": "第2章 → 第3章 · 空座至货场",
+      "path": "docs/execution/CG-TRANSIT/engine/T23.mp4",
+      "kind": "video",
+      "tag": "",
+      "note": "完整客窗的雨珠、两截断轨与停在暗轨上的小邮车。原生 480p，24 秒，静音。",
+      "workId": "cg-transit",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-transit-t45",
+      "title": "第4章 → 第5章 · 档案井至晨桥",
+      "path": "docs/execution/CG-TRANSIT/engine/T45.mp4",
+      "kind": "video",
+      "tag": "",
+      "note": "七号近景接旧窗护边，桥叶仍然竖起，钟下的薄雾轻动。原生 480p，24 秒，静音。",
+      "workId": "cg-transit",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-transit-t34",
+      "title": "第3章 → 第4章 · 货场至档案井",
+      "path": "docs/execution/CG-TRANSIT/engine/T34.mp4",
+      "kind": "video",
+      "tag": "",
+      "note": "七号靴尖离开浅水，货梯立柱遮住背影，钨灯接井壁悬线。原生 480p，24 秒，静音。",
+      "workId": "cg-transit",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }
   ],

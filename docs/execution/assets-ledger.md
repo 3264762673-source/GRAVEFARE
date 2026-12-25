@@ -7,7 +7,13 @@
 | After Two Taps | [Verified media](CG-TRANSIT/replay-media.json) and [controller](CG-TRANSIT/replay/result.md), 849 frames, 11 subtitle cues, stereo 48 kHz | Local chapter-five victory opt-in, `assets/client/greyline/cinema/after_two_taps.ogv`. Native story opening and ending unchanged. |
 | Transit reference | [Stage photography](CG-TRANSIT/plates/result.md), [storyboard](CG-TRANSIT/review.md) and [source registry](CG-TRANSIT/references.json) | Internal production, no runtime scene or new entitlement effect. |
 | T12-A | [Service job](CG-TRANSIT/takes/T12-A.json), original MP4 private, separate silent copy and [P1 inspection](CG-TRANSIT/inspection/first-shot.md) | Rejected. Paid generation stopped. No generated video or audio admitted into the game. |
-| In-engine local render | [Approved methods](CG-TRANSIT/engine/methods.json) | Pending local performance and independent review. Only project actors and sets. |
+| In-engine local render | [Screening](CG-TRANSIT/engine/screening.md), [methods](CG-TRANSIT/engine/methods.json), [production record](CG-TRANSIT/engine/result.md), [source and runtime versions](CG-TRANSIT/verification/intake.json) | All four full 24 s and 2 s pairs cleared the independent picture review. Runtime decoding and activation have separate checks. |
+| T12 · Platform walk, condensation and hot grate | [Native camera](CG-TRANSIT/engine/T12/camera.json) and [acceptance evidence](CG-TRANSIT/verification/review.json) · f97b5e7f404b and 1b1abaa504be | `transit12.ogv` and `transit12_tail.ogv` under the client cinema directory. |
+| T23 · Coach seats, snapped steel and mail cart | [Native camera](CG-TRANSIT/engine/T23/camera.json) and [acceptance evidence](CG-TRANSIT/verification/review.json) · bb4937bfa6d2 and d46bd9641997 | `transit23.ogv` and `transit23_tail.ogv` under the client cinema directory. |
+| T34 · Footfall, final lift and upper well | [Native camera](CG-TRANSIT/engine/T34/camera.json) and [acceptance evidence](CG-TRANSIT/verification/review.json) · e7edcf15194e and 80a54bb75c6c | `transit34.ogv` and `transit34_tail.ogv` under the client cinema directory. |
+| T45 · Helmet, broken edge and morning bridge | [Native camera](CG-TRANSIT/engine/T45/camera.json) and [acceptance evidence](CG-TRANSIT/verification/review.json) · bcfa29378f21 and 5e5e49e933fa | `transit45.ogv` and `transit45_tail.ogv` under the client cinema directory. |
+
+All four new pairs use only the project's existing actors, sets and materials. They were captured in engine. They are a separate local edition of the storyboard after the external trial was stopped. No scene simulation or character was commissioned externally for these versions. The only game media paths are under `assets/client/greyline/cinema/`. Keep masters, manifests, production tools, rejected previews and QA records out of the packs.
 
 [Production plan](../plan.md) · [Shot tracking](CG-1223/v001/01-shot-tracker.csv) · [Review log](validation.md)
 
