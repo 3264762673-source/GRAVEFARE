@@ -24,8 +24,7 @@ func fitted_model(id: StringName, original: PackedScene) -> PackedScene:
 	# Far Beacon keeps its animated StarDial scene and shared optical material.
 	if not FITTINGS.has(id):
 		return original
-	# Keep only designs actually drawn by this gauntlet. Repeated swaps
-	# reuse the immutable meshes while each instance owns its heat pulse.
+	# Repeated swaps reuse the immutable meshes while each instance owns its heat pulse.
 	if not _issued.has(id):
 		var model := load("res://assets/client/greyline/armory/%s.tscn" % FITTINGS[id]) as PackedScene
 		if model == null:
@@ -33,6 +32,20 @@ func fitted_model(id: StringName, original: PackedScene) -> PackedScene:
 			return original
 		_issued[id] = model
 	return _issued[id]
+
+
+## Load the first-person versions too. Racks use different meshes. Retain
+## the packed scenes on this grip across swaps and discard the sample nodes.
+func prepare_models(view: SubViewport) -> void:
+	for id: StringName in FITTINGS:
+		if not is_instance_valid(view) or not is_inside_tree():
+			return
+		var model := fitted_model(id, null)
+		if model != null:
+			var sample := model.instantiate()
+			view.collect(sample)
+			sample.free()
+		await get_tree().process_frame
 
 
 func _ready() -> void:

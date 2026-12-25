@@ -102,8 +102,8 @@ func _overlap() -> void:
 	await u.frames(2)
 	u.check(is_equal_approx(yaw - player.rotation.y, shift), "handoff has no queued jump")
 	u.check(
-			intent.sprint and not intent.fire and not intent.fire_pressed,
-			"other thumb keeps sprint"
+			not intent.sprint and intent.move.is_normalized() and not intent.fire and not intent.fire_pressed,
+			"other thumb keeps moving"
 	)
 	_tap(2, fire + trim, false)
 	for gate: String in ["cancel", "focus", "pause"]:

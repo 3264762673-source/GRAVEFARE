@@ -1,0 +1,19 @@
+// Test shell only. Keep the badge out of the touch hit test and the game HUD.
+(() => {
+    const log = console.log;
+    const run = Math.round(COLD_OPERAND * 8388608).toString(16).toUpperCase();
+    let timer, visit = 0;
+    console.log = function (...args) {
+        log.apply(console, args);
+        const line = typeof args[0] === "string" && args[0].match(/^FIELD_LOAD chapter=(\d+).*total_ms=(\d+)/);
+        if (!line || !document.body) return;
+        const badge = document.getElementById("field-cold-report") || document.createElement("div");
+        badge.id = "field-cold-report";
+        badge.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);top:max(7px,env(safe-area-inset-top));z-index:2147483600;pointer-events:none;background:#0a161ce8;color:#f9e8c8;border-left:3px solid #ffb765;font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.08em;padding:4px 8px;white-space:nowrap";
+        badge.textContent = (visit++ ? "NEXT" : "COLD") + " #" + run + "   /   CH " +
+            line[1].padStart(2, "0") + "    " + (Number(line[2]) / 1000).toFixed(2) + " s";
+        document.body.appendChild(badge);
+        clearTimeout(timer);
+        timer = setTimeout(() => badge.remove(), 5500);
+    };
+})();

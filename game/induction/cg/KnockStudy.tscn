@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://game/induction/cg/reach/Reach.tscn" id="chest"]
+
 [ext_resource type="Script" path="res://game/induction/cg/knock_study.gd" id="motion"]
 [ext_resource type="PackedScene" path="res://game/seven/harness/HandRig.tscn" id="glove"]
 [ext_resource type="ArrayMesh" path="res://assets/models/FieldGauntlet/bracer.obj" id="sleeve"]
@@ -258,6 +260,9 @@ material_override = SubResource("Seal")
 
 [node name="Palm" parent="Wrist" instance=ExtResource("glove")]
 transform = Transform3D(0.01,0,0,0,0.01,0,0,0,0.01,0,0,0)
+
+[node name="Reach" parent="." instance=ExtResource("chest")]
+visible = false
 
 [node name="Impact" type="Node3D" parent="."]
 

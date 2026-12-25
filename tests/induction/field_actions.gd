@@ -69,7 +69,7 @@ func _movement() -> void:
 	_tap(0, Vector2(220, 420), true)
 	_drag(0, Vector2(220, 300), Vector2(0, -120))
 	await u.frames(3)
-	u.check(intent.sprint and intent.move.y > 0.95, "full stick retains sprint")
+	u.check(not intent.sprint and intent.move.y > 0.95, "full stick does not sprint")
 	_tap(0, Vector2(220, 300), false)
 	intent.block = true
 	await u.frames(3)

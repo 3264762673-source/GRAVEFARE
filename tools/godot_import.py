@@ -12,6 +12,8 @@ import threading
 
 
 EXPORT_IGNORED = (
+    ".tools",
+    "override.cfg",
     ".gamewave",
     "tmp",
     ".git",

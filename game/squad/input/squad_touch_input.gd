@@ -41,7 +41,7 @@ func bind(target: SquadHero, cam: Node = null) -> void:
 
 ## Stick vector: x right, y forward, length <= 1.
 func set_move(v: Vector2) -> void:
-	_move = v.limit_length(1.0)
+	_move = v.normalized() * 0.5 if v.length() > 0.08 else Vector2.ZERO
 
 
 ## Look drag in screen pixels (x right, y down).

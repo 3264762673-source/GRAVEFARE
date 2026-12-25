@@ -1,0 +1,196 @@
+shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx;
+
+// The mobile export binds this once per material, before scene import.
+// The layer order matches mobile_programs.py. Keep authoring parameters
+// that are driven by the game, including lamp gain and gallery signals.
+uniform int field_layer = 0;
+uniform sampler2D works : filter_linear_mipmap, repeat_disable;
+uniform bool brick_face = false;
+uniform bool painted = false;
+uniform bool iron = false;
+uniform int finish = 0;
+uniform float floor_y = -5.;
+uniform bool overhead = false;
+uniform float tiles_per_metre = .66667;
+uniform vec3 tint : source_color = vec3(.63,.53,.46);
+uniform vec3 coat : source_color = vec3(.202,.249,.275);
+uniform vec3 enamel_light : source_color = vec3(0.);
+uniform float metal = .64;
+uniform float rough = .48;
+uniform float frequency = 1.;
+uniform bool walkway = false;
+uniform bool vertical_slide = false;
+uniform bool cabinets = false;
+uniform bool crosswise = false;
+uniform bool copper = false;
+uniform bool stock_edges = true;
+uniform bool archive_wear = false;
+uniform float lamp_gain = .82;
+uniform float sky_gain = .88;
+uniform float skylight = .21;
+uniform float room_light = .12;
+uniform float track_return = 0.;
+uniform vec3 inlay : source_color = vec3(1.,.68,.24);
+uniform float light_level = .8;
+
+const vec4 COATS[13] = {
+	vec4(.047,.054,.065,.16), vec4(.175,.190,.209,.67), vec4(.069,.208,.205,.45),
+	vec4(.456,.240,.136,.71), vec4(.496,.525,.570,.73), vec4(.750,.490,.252,.81),
+	vec4(.265,.413,.390,.38), vec4(.047,.137,.177,.64), vec4(.354,.077,.078,.43),
+	vec4(.235,.126,.087,.12), vec4(.76,.60,.38,.19), vec4(1.,.60,.24,.16), vec4(.43,.88,.91,.21)
+};
+varying vec4 pigment;
+varying vec3 glow;
+varying vec3 bounce;
+varying vec3 point;
+varying vec3 axis;
+varying vec3 scale_tile;
+
+void vertex() {
+	point = (MODEL_MATRIX * vec4(VERTEX,1.)).xyz;
+	axis = MODEL_NORMAL_MATRIX * NORMAL;
+	pigment = vec4(1.,1.,1.,0.);
+	glow = vec3(0.);
+	bounce = vec3(.116,.164,.213);
+	scale_tile = vec3(1.,1.,0.);
+	if (field_layer == 0) {
+		scale_tile = vec3(.57,.81,2.);
+		bounce = vec3(.088,.113,.125);
+	} else if (field_layer == 1 || field_layer == 2 || (field_layer == 9 && finish == 3)) {
+		// Casting codes and cavity data are welded into the original mesh.
+		point = VERTEX;
+		axis = NORMAL;
+		int m = clamp(int(UV.x+.5),0,12);
+		pigment = COATS[m];
+		pigment.rgb *= clamp(UV.y,.26,1.) + .46 * smoothstep(1.,1.2,UV.y);
+		if (field_layer == 1) {
+			vec3 normal_ws = normalize(MODEL_NORMAL_MATRIX*NORMAL);
+			float sky = max(0.,dot(normal_ws,vec3(-.394,.818,.418)));
+			float rail = max(0.,normal_ws.x)*(1.-smoothstep(2.9,4.3,MODEL_MATRIX[3].y));
+			bounce = vec3(.73,.867,.988)*(room_light+skylight*sky)+vec3(.57,.88,1.)*track_return*rail;
+			if (m==7) { glow = vec3(.057,.134,.156)*(.64+.36*sky); }
+		} else if (field_layer == 2) {
+			bounce *= sky_gain * 1.65;
+			if (m >= 11) { glow = COATS[m].rgb * lamp_gain; }
+		}
+	} else if (field_layer == 3) {
+		scale_tile = iron ? vec3(.734,.734,6.) : vec3(.42,.42,5.);
+		pigment = iron ? vec4(.15,.28,.29,.63) : vec4(.74,.81,.79,.08);
+		bounce = vec3(.209,.249,.298);
+	} else if (field_layer == 4) {
+		if (!cabinets) { point = VERTEX; axis = NORMAL; }
+		if (vertical_slide) { point.xz += MODEL_MATRIX[3].xz; }
+		pigment = vec4(coat,metal);
+		scale_tile = vec3(frequency,frequency,walkway ? 6. : 0.);
+		glow = enamel_light;
+		bounce = vec3(0.);
+	} else if (field_layer == 5) {
+		scale_tile = vec3(.3314,.575,6.);
+		pigment = vec4(.115,.137,.145,.32);
+		bounce = vec3(.21);
+	} else if (field_layer == 6) {
+		point = VERTEX;
+		axis = NORMAL;
+		scale_tile.xy = vec2(2.3);
+		pigment = vec4(COLOR.rgb,1.-COLOR.a);
+	} else if (field_layer == 7) {
+		pigment.rgb = tint;
+		scale_tile = vec3(tiles_per_metre,tiles_per_metre,brick_face ? 3. : 2.);
+		bounce = vec3(0.);
+	} else if (field_layer == 8 || (field_layer == 9 && finish == 4)) {
+		pigment = vec4(.029,.037,.042,.64);
+		if (UV.x>.2) { pigment.rgb = vec3(.52,.206,.059); }
+		if (UV.x>.4) { pigment.rgb = vec3(.95,.61,.25); }
+		if (UV.x>.6) {
+			vec3 signal_tint = field_layer == 8 ? inlay : vec3(1.,.5705,.1065);
+			pigment = vec4(signal_tint*.46,.08);
+			glow = signal_tint * (field_layer == 8 ? light_level : 1.36);
+		}
+	} else if (field_layer == 9) {
+		pigment = vec4(.18,.23,.26,.62);
+		if (finish == 1) { pigment = vec4(.38,.205,.125,.63); }
+		if (finish == 2) { pigment = vec4(.37,.089,.074,.30); }
+		if (finish == 5) { pigment = vec4(.23,.25,.25,.55); }
+	} else if (field_layer == 10) {
+		scale_tile = vec3(.66667,.66667,3.);
+		bounce = vec3(0.);
+	} else if (field_layer == 11) {
+		scale_tile = vec3(.33333,.33333,painted ? 4. : 1.);
+		bounce = vec3(0.);
+	}
+}
+
+void fragment() {
+	vec3 n = abs(axis);
+	vec2 face = n.y > max(n.x,n.z) ? point.xz : vec2(n.x>n.z?point.z:point.x,-point.y);
+	vec2 at = face * scale_tile.xy;
+	if (painted) { at = UV * vec2(.5,18.); }
+	// Take derivatives before wrapping. A sixteen pixel gutter still
+	// contributes a full texel at the last permitted mip level.
+	vec2 dx = dFdx(at), dy = dFdy(at);
+	float lod = clamp(.5 * log2(max(dot(dx,dx),dot(dy,dy))*230400.+.0001),0.,4.);
+	float tile = floor(scale_tile.z+.5);
+	vec2 sheet = (vec2(mod(tile,4.),floor(tile*.25))+.03125+fract(at)*.9375)*.25;
+	vec3 stone = textureLod(works,sheet,lod).rgb;
+	vec3 relief = textureLod(works,sheet+vec2(0.,.5),lod).rgb;
+	vec3 base = stone * pigment.rgb;
+	float gloss = relief.b;
+	float h = point.y;
+	float stain = smoothstep(.06,.25,stone.r-stone.b);
+	vec2 damage = .03125+.9375*fract(face*vec2(.0625,-.0625));
+	float loss_lod = max(0.,lod-3.);
+	if (field_layer == 0 || field_layer == 10) {
+		// Leave the paint stripe and salt tide in world space so adjacent
+		// wall segments share a single chipped paint line.
+		bool pump = field_layer == 10;
+		float line = pump ? 1.83 : 1.68;
+		vec3 glaze = pump ? mix(vec3(.085,.165,.173),vec3(.322,.31,.254),step(line,h))
+			: mix(vec3(.18,.31,.30),vec3(.56,.523,.436),step(line,h));
+		if (!pump) { glaze = mix(glaze,vec3(.78,.526,.19),1.-smoothstep(.036,.065,abs(h-line))); }
+		vec3 stains = textureLod(works,vec2(.75,.25)+damage*.25,loss_lod).rgb;
+		base = mix(glaze*(.56+stone.r),stone*(pump?vec3(.43,.33,.3):vec3(.82,.48,.38)),.19+.81*stains.r);
+		base = mix(base,vec3(.39,.34,.26)*(.53+stone.r),.48*stains.b);
+		base *= 1.-.39*stains.g;
+		gloss -= .13*stains.g;
+		float waterline = h-1.14+.24*(stone.r-.34)+.15*(relief.r-.5);
+		base *= .62+.38*smoothstep(-.15,.08,waterline);
+		base += vec3(.15,.13,.097)*(1.-smoothstep(.01,.10,abs(waterline)));
+		base *= 1.-.49*smoothstep(2.86,3.75,h+stone.r);
+	} else if (field_layer == 7 && !overhead) {
+		float tide = h-floor_y-.93+.16*(relief.r-.5);
+		base *= .79+.21*smoothstep(-.18,.18,tide);
+		base += vec3(.16,.14,.09)*(1.-smoothstep(.012,.078,abs(tide)));
+	} else if (tile == 0. || tile == 6.) {
+		// Keep the service paint and brass legible under the baked rust.
+		float patina = field_layer == 2 ? .22 : .45;
+		base = mix(pigment.rgb * (.48 + .61*stone),stone*vec3(.79,.59,.41),stain*patina);
+		if (field_layer == 9) {
+			float wash = .88+.12*smoothstep(1.04,1.25,h);
+			base *= wash;
+		}
+		if (field_layer == 4 || archive_wear) {
+			vec2 key = .03125+.9375*fract((face*vec2(1.,-1.)*1.83+vec2(.4,1.76))*.0625);
+			vec3 scar = textureLod(works,vec2(.75)+key*.25,loss_lod).rgb;
+			vec2 rim = min(UV,vec2(1.)-UV);
+			float edge = stock_edges && field_layer==4 ? 1.-smoothstep(0.,.052,min(rim.x,rim.y)) : 0.;
+			float travel = walkway ? 1.-smoothstep(.44,1.35,abs(crosswise ? point.z : point.x)) : 0.;
+			float rub = max(edge*(.33+.67*scar.g),travel*.75);
+			float loss = scar.r*(1.-.85*rub);
+			vec3 oxide = copper ? vec3(.126,.285,.237) : vec3(.431,.193,.082);
+			base = mix(base,copper ? vec3(.84,.61,.33) : vec3(.48,.512,.51),.56*rub);
+			base = mix(base,oxide*(.37+.86*scar.g),loss*.77)*(1.-.54*scar.b);
+			gloss = rough + .23*loss - .18*rub;
+			stain = max(stain,loss);
+		}
+	} else if (field_layer == 11 && !painted) {
+		base *= 1.-.33*smoothstep(1.47,2.72,abs(point.x-30.));
+	}
+	ALBEDO = base;
+	ROUGHNESS = clamp(gloss,.15,.97);
+	METALLIC = pigment.a*(1.-stain*.48);
+	SPECULAR = .34;
+	NORMAL_MAP = vec3(relief.rg,1.);
+	NORMAL_MAP_DEPTH = .55;
+	EMISSION = glow+base*bounce;
+}

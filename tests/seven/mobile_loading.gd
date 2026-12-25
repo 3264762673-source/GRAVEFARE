@@ -1,12 +1,44 @@
 extends "res://tests/seven/through_ticket.gd"
 ## Rendered, monotonic touch entry probe. Use --max-fps 30 --disable-vsync
 ## --resolution 1280x720 -- android_audio_test android_loading_test tier=medium. Dummy audio only.
+## Pass full_opening route=1 for uninterrupted film timing and serial_loading_test
+## to exercise the browser read path without a worker pool.
 ## Fresh process per run. Excludes screenshot readback from timed segments.
 
 var _last_draw: int
 var _last_loop: int
 var _draws_us: Array[int] = []
 var _loops_us: Array[int] = []
+var _optic_draws := 0
+var _blade_draws := 0
+
+
+func _track_optic() -> void:
+	var lens := root.get_camera_3d()
+	if lens == null:
+		return
+	var blade := lens.get_node_or_null(^"BladeProof")
+	if blade != null:
+		_blade_draws += 1
+		var plate := game.get_node_or_null(^"FieldCover") as CanvasLayer
+		u.check(plate != null and plate.visible and paused, "blade behind the chapter cover")
+		var valid := blade.get_child_count() >= 2
+		for part: MeshInstance3D in blade.get_children():
+			valid = valid and part.layers == 2 and part.mesh != null
+			for i in part.mesh.get_surface_count():
+				var metal := part.get_active_material(i) as BaseMaterial3D
+				if metal != null:
+					valid = valid and metal.use_z_clip_scale
+		u.check(valid and not game.player.weapons.swinging and game.player.weapons.current.id == &"bolter",
+			"first-person blade surfaces without an actual swing")
+	var proof := lens.get_node_or_null(^"OpticProof")
+	if proof == null:
+		return
+	_optic_draws += 1
+	var cover := game.get_node_or_null(^"FieldCover") as CanvasLayer
+	u.check(cover != null and cover.visible and paused, "scope behind the chapter cover")
+	u.check(proof.get_child_count() == 4 and game.player.weapons.current.id == &"bolter",
+		"scope geometry without a live switch")
 
 
 func _track_draw() -> void:
@@ -58,6 +90,7 @@ func _run() -> void:
 	DirAccess.make_dir_recursive_absolute(u.out_dir)
 	var start := _begin()
 	process_frame.connect(_track_loop)
+	RenderingServer.frame_pre_draw.connect(_track_optic)
 	RenderingServer.frame_post_draw.connect(_track_draw)
 	await u.enter_main(false)
 	while u.game_root() == null and Time.get_ticks_usec() - start < 60000000:
@@ -93,6 +126,7 @@ func _run() -> void:
 		var chapter := int(digit)
 		if not await _visit(stops[chapter - 1], chapter):
 			break
+	RenderingServer.frame_pre_draw.disconnect(_track_optic)
 	RenderingServer.frame_post_draw.disconnect(_track_draw)
 	process_frame.disconnect(_track_loop)
 	_menu = null
@@ -107,6 +141,8 @@ func _visit(button: Button, chapter: int) -> bool:
 	await process_frame
 	var original_scale: float = root.scaling_3d_scale
 	var start := _begin()
+	_optic_draws = 0
+	_blade_draws = 0
 	_tap(button)
 	var click := Time.get_ticks_usec() - start
 	var mounted := 0
@@ -115,14 +151,55 @@ func _visit(button: Button, chapter: int) -> bool:
 	var covered := 0
 	var safe := true
 	var sample := "shots" in OS.get_cmdline_user_args()
+	var full_opening := chapter == 1 and "full_opening" in OS.get_cmdline_user_args()
+	var last_pose := 0
+	var film_frames: Array[Vector2] = []
+	var station_pass := false
+	var drawn := 0
+	var reach_id := 0
+	var last_count := -1
+	var total := 0
+	var meter_valid := true
 	var staging: bool = chapter >= 3 or (chapter == 2 and game._mobile_entry)
-	while Time.get_ticks_usec() - start < 30000000:
+	var timeout := 150000000 if full_opening else 30000000
+	while Time.get_ticks_usec() - start < timeout:
 		await RenderingServer.frame_post_draw
+		var veil := game.get_node_or_null(^"FieldCover") as CanvasLayer
+		if veil != null:
+			var meter := veil.get_node(^"%ShaderBar") as TextureProgressBar
+			var status := veil.get_node(^"%Status") as Label
+			meter_valid = meter_valid and "%" in status.text
+			if meter.is_visible_in_tree():
+				var counter := veil.get_node(^"%ShaderCount") as Label
+				var percent := veil.get_node(^"%ShaderPercent") as Label
+				var count := int(meter.value)
+				if total == 0:
+					total = int(meter.max_value)
+				meter_valid = (meter_valid and total > 0 and meter.max_value == total
+					and count >= last_count and count <= total and counter.text == "%d / %d" % [count, total]
+					and counter.global_position.y >= meter.get_global_rect().end.y
+					and percent.text == "%d%%" % floori(count * 100.0 / total)
+					and percent.global_position.x >= counter.get_global_rect().end.x
+					and is_equal_approx(meter.ratio, float(count) / total))
+				last_count = count
 		if game.field_chapter() != chapter or game.menus.v2_menu_visible():
 			continue
 		if mounted == 0:
 			mounted = Time.get_ticks_usec() - start
 		var orders: Node = game.level.get_node("Orders")
+		var proof := game.level.get_node_or_null("SurfaceWarm") as SubViewport
+		if is_instance_valid(proof):
+			if not station_pass:
+				proof.tree_exiting.connect(_verify_pass.bind(proof, chapter), CONNECT_ONE_SHOT)
+				station_pass = true
+			drawn = maxi(drawn, proof.draws)
+			safe = safe and paused and game.has_node("FieldCover")
+			if chapter == 1:
+				var relay := orders.get_node("RailDrama/Defence/KnockStudy/Reach") as Node3D
+				if reach_id == 0:
+					reach_id = relay.get_instance_id()
+				safe = safe and reach_id == relay.get_instance_id() and orders.preparing
+				safe = safe and is_zero_approx(orders.elapsed) and not orders.get_node("Sweep").playing
 		if staging:
 			var stager: Node = game.level.get_node("LoadStager")
 			var warm: Node = game.level.get_node("RuntimeMonsterPrewarm" if chapter == 5 else "MonsterPrewarm")
@@ -137,11 +214,19 @@ func _visit(button: Button, chapter: int) -> bool:
 					_capture_draw("cover%d" % chapter)
 			else:
 				safe = safe and ready
-		if orders.active and not orders.preparing and orders.elapsed > 0.25 and not skipped:
-			primed = orders._priming.is_empty() and not game.has_node("FieldCover")
-			skipped = true
-			orders.skip()
-			continue
+		if orders.active and not orders.preparing:
+			if full_opening:
+				var now := Time.get_ticks_usec()
+				if last_pose == 0:
+					primed = orders._priming.is_empty() and not game.has_node("FieldCover")
+				else:
+					film_frames.append(Vector2(orders.elapsed, (now - last_pose) / 1000.0))
+				last_pose = now
+			elif orders.elapsed > 0.25 and not skipped:
+				primed = orders._priming.is_empty() and not game.has_node("FieldCover")
+				skipped = true
+				orders.skip()
+				continue
 		if not paused and game.gameplay_hud_visible() and not game.player.locked:
 			break
 	var live: bool = mounted > 0 and not paused and game.gameplay_hud_visible() and not game.player.locked
@@ -150,7 +235,29 @@ func _visit(button: Button, chapter: int) -> bool:
 		"skipped": skipped, "covered_draws": covered})
 	if not live:
 		return false
-	if chapter == 1:
+	if game._mobile_entry:
+		u.check(meter_valid and total > 0 and last_count == total, "progress and count agree %d" % chapter)
+		u.check(_blade_draws == 1 and game.find_child("BladeProof", true, false) == null,
+			"one covered blade draw, retired at handoff %d" % chapter)
+		u.check(_optic_draws == 1 and game.find_child("OpticProof", true, false) == null,
+			"one covered scope draw, retired at handoff %d" % chapter)
+		u.check(station_pass and drawn > 0 and safe, "covered material draws %d" % chapter)
+		var rehearsal: Node = game.level.get_node("RuntimeMonsterPrewarm" if chapter == 5 else "MonsterPrewarm")
+		var actor_view := rehearsal.get_node("View") as SubViewport
+		u.check(actor_view.msaa_3d == root.msaa_3d, "enemy sample count %d" % chapter)
+		u.check(not game.level.get_node("Orders").waiting_for_surfaces, "materials ready %d" % chapter)
+		var grip: Node = game.player.view_model.find_child("Engraver", true, false)
+		u.check(grip != null and grip._issued.size() == grip.FITTINGS.size(), "grip loaded %d" % chapter)
+		if chapter == 1:
+			var study := game.level.get_node("Orders/RailDrama/Defence/KnockStudy") as Node3D
+			u.check(study._reach.get_instance_id() == reach_id and not study.visible, "same radio hidden after handoff")
+	if full_opening:
+		u.check(primed and not skipped and not film_frames.is_empty() and film_frames.back().x > 60.0,
+				"opening through the passage")
+		# Write timings after the capture so console output does not affect the draw.
+		for frame in film_frames:
+			print("PV_DRAW ", snappedf(frame.x, 0.001), " ", roundi(frame.y * 1000.0))
+	elif chapter == 1:
 		u.check(primed and skipped, "all prologue groups restored before skip")
 	if staging:
 		u.check(safe and covered > 0, "opaque staging with frozen simulation %d" % chapter)
@@ -184,6 +291,18 @@ func _visit(button: Button, chapter: int) -> bool:
 	var warmup: Node = game.get_node("EntryWarmup")
 	u.check(not warmup.is_running() and not warmup.is_background_running(), "previous warmup retired %d" % chapter)
 	return true
+
+
+func _verify_pass(view: SubViewport, chapter: int) -> void:
+	u.check(view.msaa_3d == root.msaa_3d, "surface sample count %d" % chapter)
+	u.check(view.cached > 0 and view.pending == 0, "resident shader modes %d" % chapter)
+	u.check(view._remaining() == 0 and view.canvas_draws > 0, "HUD and post effects %d" % chapter)
+	if chapter in [1, 3, 5]:
+		u.check(view.sky_draws > 0, "sky submitted %d" % chapter)
+	u.data["warm%d" % chapter] = {
+		"resident": view.cached, "materials": view.variants,
+		"geometry": view.draws, "canvas": view.canvas_draws, "sky": view.sky_draws,
+	}
 
 
 func _capture_draw(label: String) -> void:

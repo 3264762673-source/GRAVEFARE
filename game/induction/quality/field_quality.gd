@@ -72,7 +72,7 @@ func _apply_tier(tier: StringName, _budget: float) -> void:
 ## or rigid fittings qualify. The instance, pivots and overrides stay intact.
 func install_mobile_detail(libraries: Array[MeshLibrary]) -> void:
 	var passage := get_node_or_null("../Generated/Navigation/SouthPassage")
-	if passage != null:
+	if passage != null and not OS.has_feature("web"):
 		_passage_view = get_viewport()
 		_old_culling = _passage_view.use_occlusion_culling
 		passage.add_child(PASSAGE.instantiate())
@@ -116,11 +116,13 @@ func _refresh_detail() -> void:
 			continue
 		var bounds: AABB = pair.node.global_transform * pair.near.get_aabb()
 		var closest := eye.clamp(bounds.position, bounds.end)
-		var radius := 24.0 if _tier == &"low" else 34.0
+		# Use the nearest surface so long platforms retain their silhouette
+		# when the player walks alongside. Leave a dead band at each edge.
+		var radius := 15.0 if _tier == &"low" else 21.0
 		if pair.rack:
-			radius -= 5.0
+			radius -= 4.0
 		if pair.reduced:
-			radius -= 10.0
+			radius -= 4.0
 		var far := _tier != &"high" and eye.distance_squared_to(closest) > radius * radius
 		if pair.reduced != far:
 			pair.node.mesh = pair.far if far else pair.near

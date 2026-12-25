@@ -1,0 +1,29 @@
+// Injected only in the automated loopback client. Reuse the same browser,
+// tab and origin so a second transfer is evidence of the response policy.
+(() => {
+    const log = console.log;
+    const visit = Number(sessionStorage.getItem("field_reload") || 0);
+    let badge;
+    console.log = function (...args) {
+        log.apply(console, args);
+        if (String(args[0]).startsWith("FIELD_LOAD")) {
+            badge = document.getElementById("field-cold-report")?.textContent;
+        }
+        if (args[0] !== "BENCH_RESULT ok") return;
+        setTimeout(async () => {
+            const files = performance.getEntriesByType("resource")
+                .filter(f => /\/index\.(pck|wasm|js)$/.test(f.name))
+                .map(f => [f.name.split("/").pop(), f.transferSize, f.decodedBodySize]);
+            const databases = await indexedDB.databases();
+            console.info("REFRESH_SAMPLE " + JSON.stringify({
+                visit, badge, files, databases: databases.length, mounts: GODOT_CONFIG.persistentPaths.length,
+            }));
+            if (!visit) {
+                sessionStorage.setItem("field_reload", "1");
+                location.reload();
+            } else {
+                console.info("REFRESH_DONE");
+            }
+        }, 50);
+    };
+})();

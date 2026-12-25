@@ -431,8 +431,13 @@ def _godot_data_root(platform=None, environ=None, home=None):
 
 
 def read_receipt(command, cwd):
+    env = os.environ.copy()
+    if sys.platform == "darwin":
+        # The local Godot launcher sets HOME from G2_GODOT_HOME. Both the
+        # launcher and the inspector must resolve user:// inside this run.
+        env["HOME"] = env["G2_GODOT_HOME"] = str(cwd)
     result = subprocess.run(command, cwd=cwd, capture_output=True, text=True,
-                            encoding="utf-8", errors="replace", timeout=90)
+                            encoding="utf-8", errors="replace", timeout=90, env=env)
     output = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", result.stdout + result.stderr)
     lines = [line.removeprefix(MARKER) for line in output.splitlines() if line.startswith(MARKER)]
     if result.returncode or len(lines) != 1 or re.search(r"(?m)^\s*(?:SCRIPT |SHADER )?ERROR:", output):
@@ -475,7 +480,7 @@ def check_test_isolation(project, pack, godot, require_project=True):
         # dependencies. The inspector's _init runs before their constructors,
         # isolating their saves and static initializers without starting main.
         # Keep the engine's own log out of the production user:// as well.
-        data_root = _godot_data_root()
+        data_root = _godot_data_root(home=root if sys.platform == "darwin" else None)
         namespace = "gamewave-pack-inspection/" + root.name
         user_root = data_root / namespace
         user_root.mkdir(parents=True, exist_ok=False)

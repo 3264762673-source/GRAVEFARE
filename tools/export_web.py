@@ -9,6 +9,8 @@ from pathlib import Path
 import shutil
 import tempfile
 
+from field.mobile_shaders import prepare_mobile_shaders
+from field.mobile_template import configure_phone
 from build_release import prepare_scene_export, set_settings
 from optimize_export_fonts import optimize
 from check_test_isolation import check_test_isolation, strip_test_material
@@ -93,7 +95,10 @@ def main():
     parser.add_argument("--godot", default=os.environ.get("GODOT_BIN", "godot"))
     parser.add_argument("--out", type=Path, default=root / "export/web")
     parser.add_argument("--debug", action="store_true", help="Export a debug build for explicit local fixtures")
+    parser.add_argument("--phone-template", type=Path, help="Local 4.8 Web single-thread release template")
     args = parser.parse_args()
+    if args.phone_template and args.debug:
+        parser.error("The phone template is release-only")
     try:
         output = reject_symlink_path(args.out, "the output directory")
     except ValueError as error:
@@ -126,8 +131,11 @@ def main():
                     and not (project / "addons/gamewave_sdk").is_dir()):
                 raise ValueError("Required SDK addons/gamewave_sdk is missing or excluded by .gdignore.")
             prepare_scene_export(project)
+            if args.phone_template:
+                configure_phone(project, args.phone_template)
             configure_engine_template(project, args.debug)
             prepare_web_textures(project)
+            prepare_mobile_shaders(project)
             optimize(project)
             import_project(args.godot, project)
             result = Path(staging) / "client"

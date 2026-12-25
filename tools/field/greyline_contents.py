@@ -8,10 +8,14 @@ REQUIRED = (
     "game/greyline/through/route_log.gd",
     "game/greyline/through/route_sync.gd",
     "game/greyline/through/RouteBoard.tscn",
+    "game/greyline/quality/SurfaceWarm.tscn",
+    "game/greyline/quality/surface_warm.gd",
+    "game/greyline/quality/web_programs.gd",
     "game/induction/FieldBelfry.tscn",
     "game/induction/FieldCloseup.tscn",
     "game/induction/Orders.tscn",
     "game/induction/passage/SouthPassage.tscn",
+    "assets/models/ENV-C4-DOORFRAME/ENV-C4-DOORFRAME_c4_hazard_albedo.png",
     "game/induction/passage/south_passage.gd",
     "game/induction/passage/ironwork.gdshader",
     "game/induction/passage/lantern.gdshader",
@@ -1173,9 +1177,14 @@ REQUIRED += tuple(
 
 # tools/optimize_export_fonts.py rewrites the Web copy's TTF references before
 # import. Require the converted names even if a stale TTF survives in that PCK.
+if __package__:
+    from .mobile_shaders import BAKED_TEXTURES, FAMILIES, PROGRAMS, path_for
+else:
+    from mobile_shaders import BAKED_TEXTURES, FAMILIES, PROGRAMS, path_for
+
 WEB_REQUIRED = tuple(
     name.removesuffix(".ttf") + ".woff2"
     if name.startswith("assets/fonts/") and name.endswith(".ttf")
     else name
-    for name in REQUIRED
-)
+    for name in REQUIRED if name not in PROGRAMS
+) + BAKED_TEXTURES + tuple(path_for(group) for group in FAMILIES) + ("game/greyline/quality/compile_catalog.gd",)

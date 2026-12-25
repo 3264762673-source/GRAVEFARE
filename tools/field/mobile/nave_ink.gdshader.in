@@ -1,0 +1,28 @@
+// An inset on each panel isolates the active texels at coarse resolutions.
+void fragment() {
+	vec2 cell = floor(UV*2.);
+	vec2 at = (fract(UV*2.)*512.-8.)/496.;
+	vec2 deck = at*vec2(56.,50.)+vec2(2.);
+	vec3 p = vec3(deck.x,0.,deck.y);
+	if (cell.y<.5 && cell.x<.5) {
+		vec2 piers = vec2(30.+abs(p.x-30.),31.5+abs(p.z-31.5));
+		float occlusion = .47+.53*pillar(piers,vec2(37.5,34.5),1.33);
+		occlusion *= .71+.29*smoothstep(.12,2.44,min(abs(p.x-18.),abs(p.x-42.)));
+		occlusion *= .69+.31*smoothstep(.04,1.62,abs(abs(p.z-24.)-3.));
+		float sun = relay_sun(p)*(.18+.82*relay_bars(relay_pane(p),.127));
+		COLOR = vec4(occlusion,relay_spill(p),sun,1.);
+	} else if (cell.y<.5) {
+		vec2 weave = vec2(at.x*2.,fract(at.y)*4.);
+		COLOR = vec4(twill(weave,.66,.45,.42,.008),1.);
+	} else if (cell.x<.5) {
+		// The game still projects the reflection ray every frame.
+		float window = pane(at*vec2(48.,10.)+vec2(2.,3.),.26);
+		float bulb = pendants(vec3(deck.x,4.7,deck.y),vec3(0.,1.,0.));
+		COLOR = vec4(window,bulb/1.16,0.,1.);
+	} else {
+		vec2 tile = fract(UV*vec2(2.,4.));
+		vec2 q = (tile*vec2(512.,256.)-8.)/vec2(496.,240.);
+		vec3 glass = bearing_glass(q*vec2(48.,12.)+vec2(2.,2.),.89,1.-step(.75,UV.y));
+		COLOR = vec4(glass,1.);
+	}
+}

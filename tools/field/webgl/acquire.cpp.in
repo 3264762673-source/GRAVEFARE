@@ -1,0 +1,11 @@
+#ifdef WEB_ENABLED
+	FieldProgram linked;
+	if (field_take(p_version, p_variant, p_specialization, linked)) {
+		spec.id = linked.program;
+		spec.vert_id = linked.vert;
+		spec.frag_id = linked.frag;
+		_get_uniform_locations(spec, p_version);
+		spec.ok = true;
+		return;
+	}
+#endif

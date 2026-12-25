@@ -1,0 +1,44 @@
+// Keep a full texel of isolation even at LOD 4. Project the floor in
+// world metres and the moving platform in its local deck coordinates.
+	bool ceiling = n.y < -.66;
+	vec2 axis = ceiling ? p.xz : (abs(n.x)>.62 ? p.zy : p.xy);
+	vec2 uv = floor_plate ? p.xz : axis;
+	if (floor_plate && abs(clearance.y-1.)>.001) { uv=local.xz; }
+	vec2 rect = (floor_plate || ceiling) ? (uv+vec2(7.,2.))/vec2(48.,56.) : (uv+vec2(8.,3.))/vec2(64.,24.);
+	vec2 dx = dFdx(rect), dy = dFdy(rect);
+	float lod = clamp(.5*log2(max(dot(dx,dx),dot(dy,dy))*984064.+.00001),0.,4.);
+	vec2 tile = (clamp(rect,vec2(0.),vec2(1.))*992.+16.)/2048.;
+	vec4 field = textureLod(kiln_deck, tile + vec2(0.,(floor_plate || ceiling) ? 0. : .5),lod);
+	float strip = 1.-smoothstep(.13,.39,abs(fract((p.z+p.x*.39+p.y*.39)*.125)-.5));
+	float overhead = hall ? .34+.5*strip+.19*smoothstep(.0,32.,p.x) : .433;
+	vec3 kiln = mix(vec3(1.,.37,.115),vec3(.34,.72,.97),quench);
+	vec3 base = field.rgb;
+	float rough = field.a;
+	float scale = rough;
+	float high = sat(.53+2.34*(texture(scour,uv*.67).r-.688));
+	float trail = smoothstep(.0,1.99,p.y);
+	float wet = 0.;
+	float oxide_mask = .6;
+	if (floor_plate) {
+		vec4 deck_data = textureLod(kiln_deck, tile+vec2(.5,0.),lod);
+		rough = mix(deck_data.r,high,.48);
+		base *= .88+.24*high;
+		scale = deck_data.g;
+		wet = field.a;
+		oxide_mask = deck_data.a;
+		trail = p.y < .18 ? deck_data.b : 1.;
+		if (p.x>32.) { trail=sat(min((p.x-32.)*1.3,40.-p.x)); }
+	} else {
+		if (ceiling) {
+			// Carry overhead flaking across both horizontal axes.
+			rough = .76;
+			vec4 scale_src = texture(scale_map,uv*.19);
+			float flake = smoothstep(.53,.73,scale_src.r+.17*(scale_src.a-.5));
+			base = mix(base*.35,vec3(.52,.44,.335)*(.5+.73*scale_src.a),.51*flake);
+		} else {
+			base *= .61+.27*strip;
+		}
+		if (p.x>=32.) { trail*=smoothstep(4.91,6.85,p.y); }
+		if (!hall) { trail*=1.-.81*smoothstep(2.65,3.67,p.y); }
+	}
+	vec3 ray=reflect(-v,n);

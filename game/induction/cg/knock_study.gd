@@ -68,7 +68,7 @@ var _brace_points: PackedVector3Array
 var _cuff_points: PackedVector3Array
 var _hardware: Array[AABB] = []
 var _hardware_hit: bool
-var _reach: Node3D
+@onready var _reach: Node3D = $Reach
 var _clay: bool
 
 
@@ -83,7 +83,7 @@ func _ready() -> void:
 	var sleeve_points: PackedVector3Array = _sleeve.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
 	_brace = Basis(Vector3.RIGHT, 9.0 * DEG) * (_sleeve.transform * sleeve_points[BRACE_VERTEX])
 	for piece: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		if not $Impact.is_ancestor_of(piece):
+		if not $Impact.is_ancestor_of(piece) and not _reach.is_ancestor_of(piece):
 			_paint[piece] = piece.material_override
 	var director: EffectsDirector = EffectsDirector.find(self)
 	if director:
@@ -144,18 +144,13 @@ func pitch_response(seconds: float) -> float:
 	)
 
 
-## The earlier performance shares this glove. It has no runtime owner in
-## either the stand-alone P15 probe or the inherited rail-shot rig.
+## The hand, chest radio and plate are mounted together before the first cut.
 func perform(t: float, eye: Transform3D, actor: Skeleton3D, gun: Marker3D) -> void:
 	if t < 13.8 or t >= 50.8:
 		if _reach and _reach.visible:
 			_reach.reset()
 		sample(t)
 		return
-	if not _reach:
-		_reach = load("res://game/induction/cg/reach/Reach.tscn").instantiate()
-		add_child(_reach)
-		_reach.review_mode(_clay)
 	# Blend into the actual plate approach, finishing before its handles.
 	if t >= 49.88:
 		sample(maxf(50.45, t))

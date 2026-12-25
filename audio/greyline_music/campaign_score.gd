@@ -9,12 +9,17 @@ extends "res://audio/greyline_music/layered_score.gd"
 @export var death: AudioStream
 @export var home: AudioStream
 
+var web_audio := OS.has_feature("web") or (OS.is_debug_build() and "web_audio_test" in OS.get_cmdline_user_args())
 var _chapter := 0
 var _finale := false
 
 
 func _select(next: AudioStream) -> void:
 	stop_layers()
+	# Keep the menu looping in Web Audio during blocking scene reads.
+	# Restore stream playback before starting synchronized chapter layers.
+	if web_audio:
+		playback_type = AudioServer.PLAYBACK_TYPE_SAMPLE if next == menu else AudioServer.PLAYBACK_TYPE_STREAM
 	stream = next
 	if stream == null:
 		return

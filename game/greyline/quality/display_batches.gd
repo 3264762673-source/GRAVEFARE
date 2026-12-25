@@ -1,7 +1,7 @@
 extends Node
 ## One local draw per opaque material on small static displays. Keep the
 ## animated holder, trigger, light pool and level's load stages independent.
-## Build only on first use of low quality. No work on subsequent frames.
+## Build once on low or the medium Web seating layout. No work on subsequent frames.
 
 const DISPLAY: PackedScene = preload("res://game/greyline/quality/DisplayBatch.tscn")
 const PEW := "res://game/v2/level/modules/V2Pew.tscn"
@@ -38,7 +38,8 @@ func _bind() -> void:
 
 
 func _apply_tier(tier: StringName, _budget: float) -> void:
-	var active: bool = enabled and tier == &"low"
+	var web_seats := OS.has_feature("web") and tier == &"medium" and not seats.is_empty()
+	var active: bool = enabled and (tier == &"low" or web_seats)
 	if active and not _built:
 		_build()
 		_built = true

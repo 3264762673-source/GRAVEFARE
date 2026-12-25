@@ -1,0 +1,51 @@
+#ifdef WEB_ENABLED
+	if (name == "SceneShaderGLES3" && (field_source_name.ends_with(".gdshader") || field_source_name.begins_with("generated://field/"))) {
+		static const bool parallel = field_enable() != 0;
+		if (parallel) {
+			uint32_t id = ++field_serial;
+			FieldSource &entry = field_objects[id];
+			entry.owner = this;
+			entry.version = version;
+			entry.prepare = [](FieldSource &source, FieldProgram &job, bool issue) -> int {
+				Version *v = static_cast<Version *>(source.version);
+				ShaderGLES3 *s = source.owner;
+				if (job.variant >= (uint32_t)s->variant_count || s->feedback_count) {
+					return -1;
+				}
+				if (!v->variants.is_empty()) {
+					Version::Specialization *current = v->variants[job.variant].getptr(job.mask);
+					if (current) {
+						return current->ok ? 2 : -1;
+					}
+				}
+				if (!issue) {
+					return 0;
+				}
+				job.program = glCreateProgram();
+				if (!job.program) {
+					return -1;
+				}
+				for (int i = 0; i < 2; i++) {
+					StringBuilder builder;
+					s->_build_variant_code(builder, job.variant, v, i ? STAGE_TYPE_FRAGMENT : STAGE_TYPE_VERTEX, job.mask);
+					CharString code = builder.as_string().utf8();
+					const char *text = code.ptr();
+					const GLint length = code.length();
+					GLuint &stage = i ? job.frag : job.vert;
+					stage = glCreateShader(i ? GL_FRAGMENT_SHADER : GL_VERTEX_SHADER);
+					if (!stage) {
+						field_discard(job);
+						return -1;
+					}
+					glShaderSource(stage, 1, &text, &length);
+					glCompileShader(stage);
+					glAttachShader(job.program, stage);
+				}
+				glLinkProgram(job.program);
+				return 1;
+			};
+			field_slots[version] = id;
+			field_tag(field_source_name.utf8().get_data(), id);
+		}
+	}
+#endif

@@ -11,17 +11,24 @@ func _run() -> void:
 	await u.enter_main(false)
 	var game: Node = u.game_root()
 	var mobile := "android_audio_test" in OS.get_cmdline_user_args() or OS.has_feature("android")
-	if mobile:
+	var web := "web_audio_test" in OS.get_cmdline_user_args() or OS.has_feature("web")
+	if mobile or web:
 		for frame in 1800:
 			if not game._loading_audio_scene and (not game._booting or DisplayServer.get_name() == "headless"):
 				break
+			if web:
+				u.check(not game.get_node("CampaignScore").playing, "quiet during Web boot")
 			await process_frame
+	if web:
+		u.check(not game._booting and game.get_node("CampaignScore").playing, "menu starts after warm-up")
 	game.settings.can_save = false
 	await game.open_main_menu()
 	await preload("res://tests/seven/night_ticket.gd").open(game)
 	await u.frames(4)
 	var base := "res://audio/greyline_music/"
 	var score: AudioStreamPlayer = game.get_node("CampaignScore")
+	if web:
+		u.check(score.playback_type == AudioServer.PLAYBACK_TYPE_SAMPLE, "browser owns menu playback")
 	u.check(_playing() == [base + "menu.ogg"], "menu alone")
 	var menu_handle := score.get_stream_playback()
 	score.show_menu()
@@ -32,6 +39,8 @@ func _run() -> void:
 	for chapter in [1, 3, 2, 4, 5]:
 		await game.start_induction(chapter)
 		await u.frames(4)
+		if web:
+			u.check(score.playback_type == AudioServer.PLAYBACK_TYPE_STREAM, "restore chapter streams")
 		u.check(game.level.chapter == chapter, "loaded chapter %d" % chapter)
 		if chapter == 1:
 			var orders := game.level.get_node("Orders") as Node
@@ -60,19 +69,52 @@ func _run() -> void:
 		for part in band:
 			handles.append(part.get_stream_playback())
 			u.check(part.playing and part.stream.loop and absf(part.stream.get_length() - player.stream.get_length()) < 0.001, "same loop length")
-		var foe: Node3D = game.level.get_node("Mission")._spawn_enemy(game.player.global_position + Vector3.RIGHT * 6, &"xeno", &"audio_probe", false)
+		var foe: Node3D = game.level.get_node("Mission")._spawn_enemy(game.player.global_position + Vector3.RIGHT * 1.5, &"xeno", &"audio_probe", false)
+		var camera := game.get_viewport().get_camera_3d() as Camera3D
+		foe.set("state", &"alert")
+		u.check(not player._threat(camera, foe), "alert alone stays calm")
 		foe.set("state", &"chase")
+		var near := foe.global_position
+		foe.global_position = camera.global_position + Vector3.RIGHT * 19
+		u.check(not player._threat(camera, foe), "outside music radius")
+		foe.global_position = near
+		u.check(player._threat(camera, foe), "nearby chase")
+
+		# Time the 0.8 s fade from a threat scan. The opening can leave up
+		# to 0.1 s on the scan clock, longer than the first synthetic step.
+		player._scan = 0.0
 		for tick in 10:
-			player._process(0.08)
+			player._physics_process(0.08)
 		for i in band.size():
 			u.check(band[i].volume_db == -10.0 and handles[i] == band[i].get_stream_playback() and handle == player.get_stream_playback(), "combat adds layers without restart")
 		if mobile:
 			_check_stall(u, player)
 		foe.set("state", &"idle")
-		for tick in 76:
-			player._process(0.08)
+		player._damaged(1.0, Vector3.ZERO, &"probe")
+		u.check(player._hold == 1.5, "hit refreshes hold")
+		for tick in 15:
+			player._physics_process(0.1)
+		u.check(player._blend > 0.999, "full mix through 1.5 seconds")
+		for tick in 9:
+			player._physics_process(0.1)
+		u.check(absf(player._blend - 0.5) < 0.001, "halfway through 1.8 second fade")
+		for tick in 9:
+			player._physics_process(0.1)
 		for i in band.size():
 			u.check(band[i].volume_db == -80.0 and handles[i] == band[i].get_stream_playback() and handle == player.get_stream_playback(), "calm releases only the band")
+		var wall := StaticBody3D.new()
+		var shape := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = Vector3(0.1, 3, 3)
+		shape.shape = box
+		wall.add_child(shape)
+		game.add_child(wall)
+		wall.global_position = camera.global_position.lerp(foe.aim_point(), 0.5)
+		await physics_frame
+		await physics_frame
+		foe.set("state", &"chase")
+		u.check(not player._threat(camera, foe), "wall blocks chase cue")
+		wall.queue_free()
 		foe.queue_free()
 		if chapter != 1:
 			score.result(false)

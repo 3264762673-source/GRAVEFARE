@@ -43,6 +43,9 @@ func _ready() -> void:
 
 
 func _collect(container: Node3D, allowed: Array, pools: Array[AABB]) -> void:
+	# The small Web renderer benefits from a 9 m cell. Keep pickup pools,
+	# facing, materials and storeys as hard boundaries in either layout.
+	var cell_size := 9.0 if OS.has_feature("web") else 3.0 * tiles_per_side
 	var cells: Dictionary = {}
 	for node: Node in container.get_children():
 		var tile: Node3D = node as Node3D
@@ -55,9 +58,9 @@ func _collect(container: Node3D, allowed: Array, pools: Array[AABB]) -> void:
 		if not _eligible(source, pools):
 			continue
 		var pose: Transform3D = tile.transform * source.transform
-		# Centre cells on the hall's 6 m grid. A partial cell stays local
+		# Centre cells on the local grid. A partial cell stays local
 		# instead of crossing the aisle to seek another matching tile.
-		var cell: Vector3i = Vector3i((pose.origin / (3.0 * tiles_per_side)).round())
+		var cell: Vector3i = Vector3i((pose.origin / cell_size).round())
 		# Keep opposing walls and different storeys separate. Wet stone uses a
 		# surface override on a one-surface plane, unlike the two-material vaults.
 		var key: Array = [

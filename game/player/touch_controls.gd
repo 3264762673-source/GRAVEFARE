@@ -1,6 +1,6 @@
 extends Control
-## Touch layer (design.md 镜头与操作, mobile-and-desktop.md): left half floating stick moves (push
-## to the edge = sprint), right half drag looks (screen_relative), right-hand button cluster:
+## Touch layer (design.md 镜头与操作, mobile-and-desktop.md): left half floating stick steers,
+## right half drag looks (screen_relative), right-hand button cluster:
 ## fire (large), aim, reload, melee, kick, jump, weapon swap, overclock (top), pause (top-right
 ## corner, clear of the platform menu at the top-left). The interact button appears only while an
 ## interactable is in reach. Buttons stay clear of the bottom-centre portrait; in chapter 2 the
@@ -15,7 +15,6 @@ signal pause_requested()
 @export var look_full_gain_pixels: float = 12.0
 @export var stick_radius: float = 90.0
 @export_range(0.0, 0.3) var stick_deadzone: float = 0.08
-@export_range(1.0, 2.0) var stick_precision_exponent: float = 1.28
 ## Force visible on desktop (for layout checks).
 @export var force_visible: bool = false
 ## Presentation gate owned by GameRoot. Layout refreshes must not undo a menu's hidden state.
@@ -79,7 +78,7 @@ const MOBILE_LAYOUT := {
 ## replace jump/kick and there is no overclock in V2 (player.overclock_enabled is false), so the
 ## dead overclock button is hidden and the free slot keeps interact in reach. Row 1 (lower):
 ## fire, aim, melee, swap. Row 2 (upper): reload, block, dodge, interact. The left thumb keeps
-## the floating stick + full-push sprint; the right half drags to look.
+## the floating direction stick; the right half drags to look.
 const V2_TOUCH_LAYOUT := {
 	&"fire": [Vector2(-150, -390), 152.0, "fire", "Fire"],
 	&"aim": [Vector2(-305, -400), 104.0, "aim", "Aim"],
@@ -502,14 +501,12 @@ func _resting_stick_center() -> Vector2:
 	return Vector2(120.0 + _safe.x, view.y - 240.0 - _safe.w)
 
 
-## Radial deadzone + response curve for precise small pushes. The visual stick and full-push
-## sprint threshold continue to use the physical position.
+## Keep the thumb's physical displacement for drawing only.
 func shaped_stick() -> Vector2:
 	var magnitude := _stick_vec.length()
 	if magnitude <= stick_deadzone or magnitude <= 0.0001:
 		return Vector2.ZERO
-	var scaled := clampf((magnitude - stick_deadzone) / maxf(1.0 - stick_deadzone, 0.01), 0.0, 1.0)
-	return _stick_vec / magnitude * pow(scaled, stick_precision_exponent)
+	return _stick_vec / magnitude
 
 
 func _physics_process(_delta: float) -> void:
@@ -537,7 +534,7 @@ func _physics_process(_delta: float) -> void:
 	var intent: Object = player.get("intent")
 	var shaped := shaped_stick()
 	intent.set(&"move", Vector2(shaped.x, -shaped.y))
-	intent.set(&"sprint", _stick_vec.length() > 0.95)
+	intent.set(&"sprint", false)
 	if easy_fire:
 		var on_enemy := _crosshair_on_enemy()
 		var fire_held := (_buttons[&"fire"] as Button).button_pressed

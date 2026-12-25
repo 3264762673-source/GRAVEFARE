@@ -192,7 +192,7 @@ def _valid_receipt(receipt, route):
 def run_checked(command, cwd, route):
     with tempfile.TemporaryDirectory(prefix="client-profile-") as home:
         env = os.environ.copy()
-        for key in ("HOME", "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
+        for key in ("HOME", "G2_GODOT_HOME", "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
             env[key] = home
         result = subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True, timeout=90)
     output = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", result.stdout + result.stderr)

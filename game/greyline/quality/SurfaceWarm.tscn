@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/quality/surface_warm.gd" id="warm"]
+
+[sub_resource type="QuadMesh" id="sample"]
+size = Vector2(0.001, 0.001)
+
+[node name="SurfaceWarm" type="SubViewport"]
+own_world_3d = true
+size = Vector2i(2, 2)
+render_target_update_mode = 0
+script = ExtResource("warm")
+sample_mesh = SubResource("sample")
+
+[node name="Camera" type="Camera3D" parent="."]
+projection = 1
+size = 0.001
+near = 0.05
+far = 4.0
+current = true
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+
+[node name="Local" type="OmniLight3D" parent="."]
+position = Vector3(0, 0, -0.75)
+omni_range = 0.5

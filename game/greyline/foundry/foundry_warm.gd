@@ -2,6 +2,8 @@ extends "res://game/v2/foundry/monster_prewarm.gd"
 ## Draw one surface family per frame under the chapter title. Disable this
 ## pass once the last draw is submitted, including during a long radio cut.
 
+const MobileEntry = preload("res://game/greyline/quality/mobile_entry.gd")
+
 @export var prime_distant_scout: bool = false
 @export var prime_distant_elite: bool = false
 @export var scout_outline: Material
@@ -9,6 +11,14 @@ extends "res://game/v2/foundry/monster_prewarm.gd"
 @export var distant_brass: ShaderMaterial
 ## Optional second position for the strike surface in offstage camera space.
 @export var distant_strike_sample: Vector3 = Vector3.ZERO
+
+
+func begin() -> void:
+	# A driver may build a separate pipeline for each sample count. The
+	# first live scout should use the same one as its offstage draw.
+	if OS.has_feature("web") or MobileEntry.enabled():
+		_view.msaa_3d = get_viewport().msaa_3d
+	super.begin()
 
 
 func _process(delta: float) -> void:
