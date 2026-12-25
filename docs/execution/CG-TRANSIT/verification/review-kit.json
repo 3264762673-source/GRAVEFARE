@@ -1,0 +1,19 @@
+{
+  "name": "Gravefare-Review-Tools.zip",
+  "bytes": 56389,
+  "sha256": "6db5810f518f413e530ee580c888b2a44f0a51f969ee9c0a1bff5f5bae92bcea",
+  "files": {
+    "README.md": "4246dbfac69a67cb1648c2b198311ec049e79c704b99e85661d51c30f77fa432",
+    "field-review.html": "e68b64ed6997f7e06b9a5e57c729e53b3ad4e9772aa52bc39bfc04e73940effd",
+    "wait-and-retry.html": "be5c9a785d64c7ffc6014afcd8c906c6b1b59fab4afabf192bb67f02cce2b124",
+    "tools/field/campaign_report.py": "0acf898c64a185b205248966122922198a622b413d8442fe4254fbc6ae1e580c",
+    "tools/field/campaign_dashboard.py": "fef1c6d7998ab65c9f2529a4978f8a0289049cce20527c3bbd1712592cdefc9f"
+  },
+  "validation": {
+    "tests": 20,
+    "archive": "CRC, five byte-identical files. No raw logs. No game assets. Unpacked arm64 Mac Python CLI, test channel, ordinary offline JSONL input and no third-party packages.",
+    "qaData": "lefcold",
+    "reports": "JSON equal to source computation. Fresh CSV and HTML written. Existing report reuse refused for both. A prior request for a retired QA journal was refused before the check. The earlier ledlive comparison was made against the actual journal while it existed.",
+    "browser": "Chrome 159, scripting off, no network. Both selected examples and read-back at widths 1366, 390 and 320. Unpacked fixture removed."
+  }
+}
