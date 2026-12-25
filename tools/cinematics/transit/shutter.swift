@@ -183,7 +183,46 @@ func readLuma(_ sample: CMSampleBuffer) throws -> [UInt8] {
     return y
 }
 
-func verify(_ url: URL, frames: Int) async throws -> [String: Any] {
+// Meter the raw sensor and the same decoded picture. Coordinates are
+// inclusive at both ends in a top-left-origin 854 x 480 frame. Convert
+// video-range Y' to full-range counts before comparing the two readings.
+let tests: [(String, ClosedRange<Int>, ClosedRange<Int>)] = [
+    ("shoulder", 615...713, 194...274),
+    ("collar", 560...614, 270...363),
+    ("forehead", 363...409, 155...204),
+    ("helmet", 248...444, 64...370),
+    ("background", 694...852, 0...127),
+    ("frame", 0...853, 0...479)
+]
+
+func measure(_ source: Data, _ y: [UInt8], _ frame: Int) -> String {
+    let results: [String] = source.withUnsafeBytes { memory in
+        let samples = memory.bindMemory(to: UInt8.self)
+        var row = [String(frame)]
+        for (_, xs, ys) in tests {
+            var red = 0, green = 0, blue = 0, video = 0
+            for py in ys {
+                for px in xs {
+                    let p = py * width + px
+                    let n = frame * bytes + 4 * p
+                    red += Int(samples[n])
+                    green += Int(samples[n + 1])
+                    blue += Int(samples[n + 2])
+                    video += Int(y[p])
+                }
+            }
+            let area = Double(xs.count * ys.count)
+            let raw = (0.2126 * Double(red) + 0.7152 * Double(green) + 0.0722 * Double(blue)) / area
+            let recovered = (Double(video) / area - 16.0) * 255.0 / 219.0
+            row.append(String(format: "%.4f", raw))
+            row.append(String(format: "%.4f", recovered))
+        }
+        return row
+    }
+    return results.joined(separator: ",") + "\n"
+}
+
+func verify(_ url: URL, frames: Int, watched: Data? = nil) async throws -> [String: Any] {
     let asset = AVURLAsset(url: url, options: [AVURLAssetPreferPreciseDurationAndTimingKey: true])
     let (tracks, duration) = try await asset.load(.tracks, .duration)
     try require(tracks.count == 1 && tracks[0].mediaType == .video, "one silent video track")
@@ -210,6 +249,7 @@ func verify(_ url: URL, frames: Int) async throws -> [String: Any] {
     reader.add(output)
     try require(reader.startReading(), "open for decode")
     var f = 0, moving = 0
+    var exposure = "f" + tests.map { ",\($0.0)_raw,\($0.0)_decoded" }.joined() + "\n"
     var markers = 0
     func packetSample() throws -> CMSampleBuffer? {
         while let packet = packets.copyNextSampleBuffer() {
@@ -236,6 +276,9 @@ func verify(_ url: URL, frames: Int) async throws -> [String: Any] {
         let packetDuration = CMSampleBufferGetDuration(packet)
         try require(packetDuration == instant(1), "packet duration \(f): \(packetDuration)")
         let y = try readLuma(sample)
+        if let original = watched, f < 240 {
+            exposure += measure(original, y, f)
+        }
         let mean = Double(y.reduce(0) { $0 + Int($1) }) / Double(pixels)
         levels.append(mean)
         if f > 0 {
@@ -250,6 +293,10 @@ func verify(_ url: URL, frames: Int) async throws -> [String: Any] {
     try require(try packetSample() == nil, "excess packets")
     try require(CMTimeSubtract(range.end, lastPTS) == instant(1), "last interval")
     try require(reader.status == .completed && f == frames, "decode count \(f)")
+    if watched != nil {
+        let path = url.deletingLastPathComponent().appendingPathComponent("exposure.csv")
+        try exposure.write(to: path, atomically: true, encoding: .utf8)
+    }
     var last = cycleLuma[cycle - 1]
     var wraps = [[String: Any]]()
     var diffPeak = 0
@@ -300,7 +347,8 @@ func operate(_ args: [String]) async throws {
             try require(!FileManager.default.fileExists(atPath: url.path), "refuse to overwrite recording")
             try record(input, url, (count - n)..<count)
         }
-        reports.append(try await verify(url, frames: n))
+        let watched = (n == count && label == "T45") ? input[0] : nil
+        reports.append(try await verify(url, frames: n, watched: watched))
     }
     let receipt: [String: Any] = ["id": label, "raw": scan, "decoded": reports]
     let data = try JSONSerialization.data(withJSONObject: receipt, options: [.prettyPrinted, .sortedKeys])

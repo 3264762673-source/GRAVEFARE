@@ -42,6 +42,7 @@ const SCOUT := [
 	239,
 ]
 const CONTACTS := [0, 1, 2, 8, 15, 16, 17, 23, 30, 31]
+const EXPOSURE := [8, 16, 181, 182, 183, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238]
 const KEEP := [
 	0,
 	15,
@@ -202,14 +203,23 @@ func _expose(shot: int) -> void:
 		)
 		if pic == null:
 			break
-		if mode != "film" or KEEP.has(frame):
+		var enamel := mode == "film" and label == "T45" and shot == 0
+		if mode != "film" or KEEP.has(frame) or (enamel and EXPOSURE.has(frame)):
 			_check(pic.save_png(folder.path_join("F%03d.png" % n)) == OK, "Write still %d" % n)
 		if film != null:
 			pic.convert(Image.FORMAT_RGBA8)
+			if enamel and frame in [8, 16]:
+				var saved := Image.load_from_file(folder.path_join("F%03d.png" % n))
+				saved.convert(Image.FORMAT_RGBA8)
+				_check(saved.get_data() == pic.get_data(), "Film and still match %d" % n)
 			film.store_buffer(pic.get_data())
 			_check(film.get_error() == OK, "Write frame %d" % n)
 		if unit.player != null:
 			unit.player.record(stage, n)
+		if enamel and frame in [8, 16]:
+			# Shoot the unmasked comparison and both orthogonal witnesses
+			# from this film exposure, before advancing the pose clock.
+			await _proof(unit, gate, lens, n)
 		var p: Vector3 = unit.measured
 		var dot := lens.unproject_position(p)
 		var x := lens.global_position

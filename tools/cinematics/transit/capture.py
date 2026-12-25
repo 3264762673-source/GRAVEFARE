@@ -141,6 +141,22 @@ def inspect_camera(take):
                     not seen.endswith(visible) or lift[key][hidden] >= lift[key][seen]):
                 raise ValueError("Unexpected surface " + key)
     if label == "T45":
+        with (take / "exposure.csv").open(newline="") as rows:
+            exposure = list(csv.DictReader(rows))
+        if [int(row["f"]) for row in exposure] != list(range(240)):
+            raise ValueError("Expected 240 paired exposure readings")
+        statistics = {}
+        for part in ("shoulder", "collar", "forehead", "helmet", "background", "frame"):
+            raw = [float(row[part + "_raw"]) for row in exposure]
+            decoded = [float(row[part + "_decoded"]) for row in exposure]
+            steps = [abs(a-b) for a, b in zip(decoded[1:], decoded)]
+            index = steps.index(max(steps))
+            diff = max(abs(a-b) for a, b in zip(raw, decoded))
+            statistics[part] = {"peakDecodedStep": round(steps[index], 4),
+                                "fromFrame": index, "maxEncodeDelta": round(diff, 4)}
+            if diff > 5. or (part in ("helmet", "frame") and max(steps) > 6.):
+                raise ValueError("Exposure discontinuity in " + part)
+        data["exposure"] = statistics
         with (frames / "crest.csv").open(newline="") as rows:
             path = list(csv.DictReader(rows))
         if [int(row["f"]) for row in path] != list(range(240)):
@@ -182,7 +198,7 @@ def inspect_camera(take):
     return native
 
 
-def archive(take, revise_middle=None):
+def archive(take, previous_sha=None, sky=False):
     """Retain only review media and traces. Keep all temporary frames local to this job."""
     verify(take)
     report = inspect_camera(take)
@@ -191,11 +207,15 @@ def archive(take, revise_middle=None):
     inputs = {take / m: DOC / m for m in report["filmHashes"]}
     frames = take / "frames/film--1"
     inputs.update({p: folder / p.name for p in frames.glob("*.csv")})
-    if revise_middle:
+    if label == "T45":
+        inputs[take / "exposure.csv"] = folder / "exposure.csv"
+    if previous_sha:
         previous = json.loads((folder / "camera.json").read_text())
         name = label + ".mp4"
-        if previous["filmHashes"][name] != revise_middle:
+        if previous["filmHashes"][name] != previous_sha:
             raise ValueError("Unexpected earlier master")
+        if sky and label != "T45":
+            raise ValueError("Only T45 has a separate helmet and dawn study")
         retained = [folder]
         for movie, digest in previous["filmHashes"].items():
             if sha(DOC / movie) != digest:
@@ -203,17 +223,24 @@ def archive(take, revise_middle=None):
             retained.append(DOC / movie)
         if subprocess.check_output(["git", "status", "--porcelain", "--", *retained], cwd=ROOT):
             raise ValueError("Commit the earlier take and retain local edits")
-        for part in ("shot0.rgba", "shot2.rgba"):
+        for p in frames.glob("*.csv"):
+            if sha(p) != sha(folder / p.name):
+                raise ValueError("The camera or animation trace changed " + p.name)
+        keep = ("shot1.rgba",) if sky else ("shot0.rgba", "shot2.rgba")
+        for part in keep:
             if report["rawHashes"][part] != previous["rawHashes"][part]:
-                raise ValueError("Different first or last insert " + part)
+                raise ValueError("Different protected insert " + part)
         for still in folder.glob("F???.png"):
-            if 240 <= int(still.stem[1:]) < 480:
+            if (240 <= int(still.stem[1:]) < 480) != sky:
                 inputs[frames / still.name] = still
-        report["middleRevisionOf"] = revise_middle
+        if sky:
+            for retained in ("front008.png", "side016.png", "full008.png"):
+                inputs[frames / retained] = folder / retained
+        report["lightRevisionOf" if sky else "middleRevisionOf"] = previous_sha
     for source, dst in inputs.items():
         if not source.is_file() or source.is_symlink() or dst.is_symlink():
             raise ValueError("Unverified capture " + str(source))
-        if dst.exists() and sha(source) != sha(dst) and not revise_middle:
+        if dst.exists() and sha(source) != sha(dst) and not previous_sha:
             raise ValueError("Different retained output " + str(dst))
     folder.mkdir(exist_ok=True)
     for source, dst in inputs.items():
@@ -244,15 +271,18 @@ def main():
                    inspect=inspect_camera, archive=archive)
     parser.add_argument("action", choices=actions)
     parser.add_argument("id")
-    parser.add_argument("--revise-middle", metavar="PREVIOUS_MASTER_SHA256")
+    revision = parser.add_mutually_exclusive_group()
+    revision.add_argument("--revise-middle", metavar="PREVIOUS_MASTER_SHA256")
+    revision.add_argument("--revise-light-sky", metavar="PREVIOUS_MASTER_SHA256")
     args = parser.parse_args()
     if not re.fullmatch("T(12|23|34|45)-[a-z]", args.id):
         raise ValueError("Expected T12-a etc.")
     job = WORK / ("engine-" + args.id)
-    if args.revise_middle is not None:
-        if args.action != "archive" or not re.fullmatch("[a-f0-9]{64}", args.revise_middle):
-            parser.error("A middle shot revision requires archive and the prior master SHA-256")
-        return archive(job, args.revise_middle)
+    digest = args.revise_middle if args.revise_middle is not None else args.revise_light_sky
+    if digest is not None:
+        if args.action != "archive" or not re.fullmatch("[a-f0-9]{64}", digest):
+            parser.error("A camera revision requires archive and the prior master SHA-256")
+        return archive(job, digest, args.revise_light_sky is not None)
     actions[args.action](job)
 
 

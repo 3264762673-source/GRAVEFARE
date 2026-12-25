@@ -52,15 +52,25 @@ func _approach() -> void:
 	enamel = hood.get_node("Enamel")
 	var to_world := Basis(Vector3.UP, ANGLE)
 	var right := to_world.x
+	for item: Node in player.ward.find_children("*", "GeometryInstance3D", true, false):
+		item.layers = 1 << 18
 	var along := -to_world.z
 	# Three stationary pools under the existing eaves. Keep the enamel
 	# finish and its own constant strip gain throughout the follow.
 	for s: float in [0.0, 2.85, 5.96]:
-		fill(START + along * s + Vector3.UP * 2.71 + right * 0.88, Color("7dc5ed"), 0.73, 2.54)
-		fill(START + along * s + Vector3.UP * 2.32 - right * 1.24, Color("f1a65f"), 0.64, 2.5)
-	fill(START + along * 6.78 + Vector3.UP * 2.32 + right * 0.2, Color("bbebff"), 0.82, 1.67)
+		_pool(START + along * s + Vector3.UP * 2.71 + right * 0.88, Color("7dc5ed"), 0.73, 2.54)
+		_pool(START + along * s + Vector3.UP * 2.32 - right * 1.24, Color("f1a65f"), 0.64, 2.5)
+	_pool(START + along * 6.78 + Vector3.UP * 2.32 + right * 0.2, Color("bbebff"), 0.82, 1.67)
 	marks["surface"] = enamel.material_override.resource_path
 	marks["path_start"] = str(START)
+
+
+func _pool(position: Vector3, tint: Color, power: float, range_m: float) -> void:
+	var lamp := fill(position, tint, power, range_m)
+	lamp.light_cull_mask = (1 << 18) | (1 << 19)
+	var warm := tint.r > tint.b
+	lamp.light_energy = power * (0.48 if warm else 0.84)
+	lamp.light_specular = 0.18 if warm else (0.16 if range_m < 2.0 else 0.35)
 
 
 func _window() -> void:
@@ -122,6 +132,22 @@ func settle() -> void:
 		)
 		var slab := upper.global_transform * upper.get_aabb()
 		marks["platform"] = str(slab)
+		var lamps: Dictionary = {}
+		for item: Node in field.find_children("*", "Light3D", true, false):
+			var stage_lamp := item as Light3D
+			stage_lamp.light_cull_mask = stage_lamp.light_cull_mask & ((1 << 18) - 1)
+			if stage_lamp is OmniLight3D and stage_lamp.is_visible_in_tree():
+				var d := Vector3(8.479, 7.0, 7.47).distance_to(stage_lamp.global_position)
+				if d < stage_lamp.omni_range + 2.0:
+					(
+							lamps[str(field.get_path_to(stage_lamp))]
+					) = [
+						d,
+						stage_lamp.omni_range,
+						stage_lamp.light_energy,
+						str(stage_lamp.light_color),
+					]
+		marks["field_lights"] = lamps
 		if absf(slab.end.y - START.y) > 0.003:
 			issues.append("Incorrect walking platform")
 		return
@@ -132,6 +158,23 @@ func settle() -> void:
 	):
 		issues.append("Expected the raised bridge before departure")
 	marks["upright"] = str(leaf)
+	if shot == 2:
+		# Keep the original sky, key direction and cubemap on the field. Pitch
+		# only the painted panorama up to clear the train on its viaduct.
+		var location: WorldEnvironment = field.get_node("WorldEnvironment")
+		var atmosphere := location.environment.duplicate() as Environment
+		var sky := atmosphere.sky.duplicate() as Sky
+		var paint := sky.sky_material.duplicate() as ShaderMaterial
+		var arm := Shader.new()
+		var map_line := "vec2(0.55 - azimuth / 3.60, 0.406 - asin("
+		if not paint.shader.code.contains(map_line):
+			issues.append("Unrecognised dawn map")
+		arm.code = paint.shader.code.replace(map_line, "vec2(0.607 - azimuth / 3.60, 0.255 - asin(")
+		paint.shader = arm
+		sky.sky_material = paint
+		atmosphere.sky = sky
+		location.environment = atmosphere
+		marks["sky_map_center"] = [0.607, 0.255]
 	var wind: ShaderMaterial = field.get_node("Suspension").material_override
 	var live_air := Shader.new()
 	(
