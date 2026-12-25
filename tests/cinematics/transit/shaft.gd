@@ -116,11 +116,64 @@ func _cage() -> void:
 	_survey(Vector3(-2.36, 1.55, -41.7), Vector3(-2.7, 3.45, -59.2), "envelope")
 	_survey(Vector3(-2.36, 1.55, -41.7), Vector3(-5.8, 1.8, -45.32), "post")
 	_survey(CELL_EYE, LAMP - Vector3.BACK * 0.04, "upper")
-	marks["masked"] = ["NightStation/MailTerminal/Returns", "NightStation/MailTerminal/Cage"]
+	# Only the private lift camera loses these surfaces. Leave the geometry
+	# in place for triangle probes. The field state and lift lamp never change.
+	(
+			marks["masked"]
+	) = ["NightStation/MailTerminal/Returns", "NightStation/MailTerminal/Cage", "Register/Body"]
+	for side: String in ["LeafW", "LeafE"]:
+		for part: String in ["Plank", "Band_6", "Band_20", "Band_34"]:
+			marks["masked"].append("YardDoor/" + side + "/" + part)
 	marks["stopped"] = 227
 	eye.set_cull_mask_value(20, false)
 	for node_path: String in marks["masked"]:
 		field.get_node(node_path).layers = 1 << 19
+
+
+func _occlusion(f: int) -> void:
+	# Check the old surface in front and the actual wall or ground beyond.
+	var path := "YardDoor/LeafW/"
+	var a := eye.global_position
+	var ratio := Vector2(eye.get_viewport().size) / Vector2(854.0, 480.0)
+	if f == 0:
+		var ray := eye.project_ray_normal(Vector2(468.52, 357.41) * ratio)
+		_before_after(f, "front", a + ray * 10.0)
+		var far_corner := eye.project_ray_normal(Vector2(572.0, 314.0) * ratio)
+		_before_after(f, "corner", a + far_corner * 10.0)
+	var ring: String = { 0: "Band_34", 45: "Band_20", 60: "Band_6" }.get(f, "")
+	if not ring.is_empty():
+		var band: MeshInstance3D = field.get_node(path + ring)
+		var center := band.to_global(band.get_aabb().get_center())
+		_before_after(f, ring, center)
+	if f == 80:
+		var leaf: MeshInstance3D = field.get_node(path + "Plank")
+		var box := leaf.get_aabb()
+		var point := leaf.to_global(
+				Vector3(box.end.x - 0.02, box.position.y + 0.02, box.get_center().z)
+		)
+		_before_after(f, "Plank", point)
+		var uv := Vector2(473.0, 250.0) * ratio
+		_before_after(f, "register", a + eye.project_ray_normal(uv) * 10.0)
+	if f in [58, 64]:
+		_before_after(f, "helmet", actor.joint(&"Head"))
+
+
+func _before_after(frame_id: int, site: String, point: Vector3) -> void:
+	var origin := eye.global_position
+	var label := "F%d_" % (frame_id + 240) + site
+	var uv := eye.unproject_position(point)
+	marks[label + "_pixel"] = str(uv)
+	_survey(origin, origin + origin.direction_to(point) * 40.0, label)
+	var best := INF
+	var front := ""
+	for hit: String in marks[label]:
+		var distance: float = marks[label][hit]
+		if not marks["masked"].has(hit) and distance < best:
+			front = hit
+			best = distance
+	marks[label + "_exposed"] = front
+	if site != "helmet" and front.is_empty():
+		issues.append("No original surface retained at " + label)
 
 
 func _contacts(deck: MeshInstance3D) -> void:
@@ -258,6 +311,8 @@ func frame(f: int) -> void:
 		).lerp(LAMP + Vector3(0.127, -0.094, 0.0), weight)
 		camera_at(eye_at, toward, 35.0)
 		actor.settle_deck(f)
+		if marks.has("masked") and f in [0, 45, 58, 60, 64, 80]:
+			_occlusion(f)
 		measured = actor.joint(&"Head") if t < 3.5 else LAMP
 		key = "visor" if t < 3.5 else "cell"
 		loop = pass_wall

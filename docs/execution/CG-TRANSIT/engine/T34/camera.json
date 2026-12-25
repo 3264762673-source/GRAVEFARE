@@ -7,13 +7,13 @@
     {
       "cuts": {
         "239-240": {
-          "changed": 404856,
-          "mean": 21.92440964090554,
+          "changed": 404949,
+          "mean": 19.952088212334115,
           "peak": 187
         },
         "479-480": {
-          "changed": 406800,
-          "mean": 43.336021662763464,
+          "changed": 406791,
+          "mean": 43.33590700624512,
           "peak": 193
         },
         "599-600": {
@@ -33,7 +33,7 @@
       "exactPresentationTimes": 720,
       "file": "T34.mp4",
       "maxLoopMeanStep": 0.48411397345823576,
-      "maxMeanY": 85.3000756245121,
+      "maxMeanY": 85.29863631928181,
       "minMeanY": 28.863424570647933,
       "movingDecodedPhases": 60,
       "peakCycleYChange": 34,
@@ -103,7 +103,7 @@
     }
   ],
   "engine": {
-    "checks": 1523,
+    "checks": 1541,
     "errors": [],
     "frames": 720,
     "seed": 261226,
@@ -159,6 +159,77 @@
       }
     },
     "shot1": {
+      "F240_Band_34": {
+        "Generated/Navigation/Geometry/LiftRoom/Floor": 7.073223114013672,
+        "Generated/Navigation/Geometry/LiftRoom/LiftDeck": 7.034785270690918,
+        "YardDoor/LeafW/Band_34": 6.288759231567383,
+        "YardDoor/LeafW/Plank": 6.304033279418945
+      },
+      "F240_Band_34_exposed": "Generated/Navigation/Geometry/LiftRoom/LiftDeck",
+      "F240_Band_34_pixel": "(468.1789, 367.1935)",
+      "F240_corner": {
+        "Generated/Navigation/Geometry/LiftRoom/Floor": 8.01533317565918,
+        "Generated/Navigation/Geometry/LiftRoom/LiftDeck": 7.971771717071533,
+        "YardDoor/LeafW/Plank": 7.040282249450684
+      },
+      "F240_corner_exposed": "Generated/Navigation/Geometry/LiftRoom/LiftDeck",
+      "F240_corner_pixel": "(572.0001, 314.0)",
+      "F240_front": {
+        "Generated/Navigation/Geometry/LiftRoom/Floor": 7.210141181945801,
+        "Generated/Navigation/Geometry/LiftRoom/LiftDeck": 7.170954704284668,
+        "YardDoor/LeafW/Band_34": 6.3736162185668945,
+        "YardDoor/LeafW/Plank": 6.408796787261963
+      },
+      "F240_front_exposed": "Generated/Navigation/Geometry/LiftRoom/LiftDeck",
+      "F240_front_pixel": "(468.52, 357.4101)",
+      "F285_Band_20": {
+        "Generated/Navigation/Geometry/LiftRoom/Floor": 6.535082817077637,
+        "Generated/Navigation/Geometry/LiftRoom/LiftDeck": 6.499695301055908,
+        "YardDoor/LeafW/Band_20": 5.967014789581299,
+        "YardDoor/LeafW/Plank": 5.998393535614014
+      },
+      "F285_Band_20_exposed": "Generated/Navigation/Geometry/LiftRoom/LiftDeck",
+      "F285_Band_20_pixel": "(502.7092, 410.9424)",
+      "F298_helmet": {
+        "Generated/Navigation/Geometry/LiftRoom/Floor": 17.28513526916504,
+        "Generated/Navigation/Geometry/Walls/N_dw": 2.291245222091675,
+        "NightStation/MailTerminal/Returns": 3.2948296070098877
+      },
+      "F298_helmet_exposed": "Generated/Navigation/Geometry/Walls/N_dw",
+      "F298_helmet_pixel": "(493.2136, 82.29077)",
+      "F300_Band_6": {
+        "Generated/Navigation/Geometry/LiftRoom/Floor": 6.126719951629639,
+        "Generated/Navigation/Geometry/LiftRoom/LiftDeck": 6.093855857849121,
+        "YardDoor/LeafW/Band_6": 5.757049083709717,
+        "YardDoor/LeafW/Plank": 5.787398815155029
+      },
+      "F300_Band_6_exposed": "Generated/Navigation/Geometry/LiftRoom/LiftDeck",
+      "F300_Band_6_pixel": "(562.4945, 458.6827)",
+      "F304_helmet": {
+        "Generated/Navigation/Geometry/LiftRoom/Floor": 17.882671356201172,
+        "Generated/Navigation/Geometry/Walls/N_dw": 2.667475461959839,
+        "NightStation/MailTerminal/Returns": 3.7545666694641113
+      },
+      "F304_helmet_exposed": "Generated/Navigation/Geometry/Walls/N_dw",
+      "F304_helmet_pixel": "(490.9395, 74.69068)",
+      "F320_Plank": {
+        "Generated/Navigation/Geometry/LiftRoom/Floor": 6.994355201721191,
+        "Generated/Navigation/Geometry/LiftRoom/LiftDeck": 6.957562446594238,
+        "Track/Bed/Ballast": 6.904216289520264,
+        "YardDoor/LeafW/Plank": 6.776276588439941
+      },
+      "F320_Plank_exposed": "Track/Bed/Ballast",
+      "F320_Plank_pixel": "(728.6469, 409.1714)",
+      "F320_register": {
+        "Generated/Navigation/Geometry/LiftRoom/Floor": 9.212592124938965,
+        "Generated/Navigation/Geometry/LiftRoom/LiftDeck": 9.164133071899414,
+        "Generated/Navigation/Geometry/Walls/N_dw": 3.6550309658050537,
+        "NightStation/MailTerminal/Returns": 4.823248863220215,
+        "Register/Body": 2.7917933464050293,
+        "YardDoor/LeafW/Plank": 8.340047836303711
+      },
+      "F320_register_exposed": "Generated/Navigation/Geometry/Walls/N_dw",
+      "F320_register_pixel": "(473.0, 250.0)",
       "cell": "(-8.0, 4.861, -43.719)",
       "deck_y": 0.019999999552965164,
       "envelope": {
@@ -192,7 +263,16 @@
       },
       "masked": [
         "NightStation/MailTerminal/Returns",
-        "NightStation/MailTerminal/Cage"
+        "NightStation/MailTerminal/Cage",
+        "Register/Body",
+        "YardDoor/LeafW/Plank",
+        "YardDoor/LeafW/Band_6",
+        "YardDoor/LeafW/Band_20",
+        "YardDoor/LeafW/Band_34",
+        "YardDoor/LeafE/Plank",
+        "YardDoor/LeafE/Band_6",
+        "YardDoor/LeafE/Band_20",
+        "YardDoor/LeafE/Band_34"
       ],
       "mm": 35.0,
       "origin": "(-2.9, 0.02, -51.0)",
@@ -239,10 +319,11 @@
     "size": "(854, 480)"
   },
   "filmHashes": {
-    "T34.mp4": "7959dd28a62106679ed8cf616b97b359aa5a556f38a4d310a4a277dde3b74e05",
+    "T34.mp4": "c5547b1c170d6bfe2455233a534279f34aea5030174f06cf16e62796fbe60f4e",
     "T34_tail.mp4": "80a54bb75c6cce7add651122abfa4bcce519393d1e34dbe63a54799b52e172ad"
   },
   "id": "T34",
+  "middleRevisionOf": "7959dd28a62106679ed8cf616b97b359aa5a556f38a4d310a4a277dde3b74e05",
   "raw": {
     "changedArea": 1280,
     "equalPairs": 60,
@@ -258,19 +339,20 @@
   },
   "rawHashes": {
     "shot0.rgba": "9cb73cebc4f109f01660b8068eae5784053b20bb0b2810ebd2a3ce98fd5e26c3",
-    "shot1.rgba": "36ed36cbcfb74e1df1fdd6731f072ec2c8081a6993ddd1aa7fffdbffcad788c7",
+    "shot1.rgba": "501817563af6805b13465c3202612e71dce0b102b59a8c6fd3bceb6217516301",
     "shot2.rgba": "177f5ade0dd64de00c405b50f7a6766b35c40eb71f642437892257041c3d32d3"
   },
-  "run": "20261226-031235-transit-t34-a-film-d6b8",
+  "run": "20261226-034352-transit-t34-b-film-57ee",
   "scriptHashes": {
-    "camera.gd": "9cd0d30d58912f275096e3cf50c83c25ab179ac6ecce3479c4117ab853f66a92",
+    "camera.gd": "b26124ac73d24b86e06a1a0d8c47075722596fb113c5e8415897e7693ec9349d",
     "coach_set.gd": "4357557e98589457d99112a45b27a57e093651c3881fc1d087e0d5e4278fbe4f",
     "contact.gd": "ac66343789e55a96adaf3ddd03af9e6e97c69abff27a1b89c863e4c2fb66534f",
+    "daybreak.gd": "590c1cee9374a4c319899d7b0c1aa580b4d7e7d9f4ad20b89d8c634207dd96ad",
     "footing.gd": "023ad13fca41eadf52fb0c0417ef27ac8e8f2e634ebc36d1ba5be0cd9456ca66",
     "iron.gd": "ae49410e14cc1f37ac439676399d3c2ae10a83d43e5f091eb70afeb6a0cea38a",
     "rail.gd": "5fc110c3c81395eb2291065a7d1e34e08e08a11620981000f82097db6e1b8602",
     "rig.gd": "f391f45aea79898bd751b8b30657bf639bbb888375627b4b3927ed8eb981aa1c",
-    "shaft.gd": "bcd4163676826da2576529e25bfc802482d78093ad9578a7f1f54e7f7c1a52f5",
+    "shaft.gd": "3db124b51604b91f7e6cdda0e992e414ebacb70050913df707fccb1a0c7056e1",
     "stride.gd": "aa69a5863618af60d4bce57f7aa8e7d8a32ae8ed7cfb7ca10bf7d557cf778b51",
     "unit.gd": "9404174efcec4f1bca866a9d0f98600e488cf6498132424328adcd59a9c51768"
   }

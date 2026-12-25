@@ -128,6 +128,18 @@ def inspect_camera(take):
             raise ValueError("Toe slid during release")
         if set(data["shot1"]["upper"]) != {"NightStation/SortingOffice"}:
             raise ValueError("Expected an unobstructed sightline to the upper lamp")
+        lift = data["shot1"]
+        for key, hidden, visible in [
+            ("F240_Band_34", "YardDoor/LeafW/Band_34", "LiftRoom/LiftDeck"),
+            ("F285_Band_20", "YardDoor/LeafW/Band_20", "LiftRoom/LiftDeck"),
+            ("F300_Band_6", "YardDoor/LeafW/Band_6", "LiftRoom/LiftDeck"),
+            ("F320_Plank", "YardDoor/LeafW/Plank", "Track/Bed/Ballast"),
+            ("F320_register", "Register/Body", "Walls/N_dw")
+        ]:
+            seen = lift[key + "_exposed"]
+            if (hidden not in lift["masked"] or seen in lift["masked"] or
+                    not seen.endswith(visible) or lift[key][hidden] >= lift[key][seen]):
+                raise ValueError("Unexpected surface " + key)
     if label == "T45":
         with (frames / "crest.csv").open(newline="") as rows:
             path = list(csv.DictReader(rows))
@@ -170,7 +182,7 @@ def inspect_camera(take):
     return native
 
 
-def archive(take):
+def archive(take, revise_middle=None):
     """Retain only review media and traces. Keep all temporary frames local to this job."""
     verify(take)
     report = inspect_camera(take)
@@ -179,12 +191,33 @@ def archive(take):
     inputs = {take / m: DOC / m for m in report["filmHashes"]}
     frames = take / "frames/film--1"
     inputs.update({p: folder / p.name for p in frames.glob("*.csv")})
+    if revise_middle:
+        previous = json.loads((folder / "camera.json").read_text())
+        name = label + ".mp4"
+        if previous["filmHashes"][name] != revise_middle:
+            raise ValueError("Unexpected earlier master")
+        retained = [folder]
+        for movie, digest in previous["filmHashes"].items():
+            if sha(DOC / movie) != digest:
+                raise ValueError("Existing review file changed: " + movie)
+            retained.append(DOC / movie)
+        if subprocess.check_output(["git", "status", "--porcelain", "--", *retained], cwd=ROOT):
+            raise ValueError("Commit the earlier take and retain local edits")
+        for part in ("shot0.rgba", "shot2.rgba"):
+            if report["rawHashes"][part] != previous["rawHashes"][part]:
+                raise ValueError("Different first or last insert " + part)
+        for still in folder.glob("F???.png"):
+            if 240 <= int(still.stem[1:]) < 480:
+                inputs[frames / still.name] = still
+        report["middleRevisionOf"] = revise_middle
     for source, dst in inputs.items():
-        if dst.exists() and sha(source) != sha(dst):
+        if not source.is_file() or source.is_symlink() or dst.is_symlink():
+            raise ValueError("Unverified capture " + str(source))
+        if dst.exists() and sha(source) != sha(dst) and not revise_middle:
             raise ValueError("Different retained output " + str(dst))
     folder.mkdir(exist_ok=True)
     for source, dst in inputs.items():
-        if not dst.exists():
+        if not dst.exists() or sha(source) != sha(dst):
             shutil.copyfile(source, dst)
         if sha(source) != sha(dst):
             raise ValueError(dst)
@@ -211,10 +244,15 @@ def main():
                    inspect=inspect_camera, archive=archive)
     parser.add_argument("action", choices=actions)
     parser.add_argument("id")
+    parser.add_argument("--revise-middle", metavar="PREVIOUS_MASTER_SHA256")
     args = parser.parse_args()
     if not re.fullmatch("T(12|23|34|45)-[a-z]", args.id):
         raise ValueError("Expected T12-a etc.")
     job = WORK / ("engine-" + args.id)
+    if args.revise_middle is not None:
+        if args.action != "archive" or not re.fullmatch("[a-f0-9]{64}", args.revise_middle):
+            parser.error("A middle shot revision requires archive and the prior master SHA-256")
+        return archive(job, args.revise_middle)
     actions[args.action](job)
 
 
