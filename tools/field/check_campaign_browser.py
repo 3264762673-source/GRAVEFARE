@@ -18,7 +18,7 @@ import campaign_report as review
 ORIGIN = "http://127.0.0.1:17420/"
 DB = "/userfs"
 STORE = "FILE_DATA"
-STEM = "/userfs/field_review/run"
+STEM = "/userfs/godot/app_userdata/脑腐清除计划 BRAINROT.EXE/field_review/run"
 ROOT = TOOLS.parents[1]
 
 
@@ -116,6 +116,7 @@ def local_page(browser):
     page.on("pageerror", lambda err: errors.append(str(err)))
     html = (TOOLS / "local_review.html").read_text()
     responses = {ORIGIN: html, ORIGIN + "frame": '<iframe src="/"></iframe>',
+                 "http://127.0.0.1:17421/frame": f'<iframe src="{ORIGIN}"></iframe>',
                  (TOOLS / "local_review.html").as_uri(): html}
 
     def handle(route):
@@ -159,7 +160,8 @@ def populate(page, kind, trail):
           const tx = db.transaction('FILE_DATA','readwrite');
           const store = tx.objectStore('FILE_DATA');
           const encoder = new TextEncoder();
-          const put = (i, contents) => store.put({contents,mode:33188},'/userfs/field_review/run'+i+'.jsonl');
+          const project = '/userfs/godot/app_userdata/脑腐清除计划 BRAINROT.EXE';
+          const put = (i, contents) => store.put({contents,mode:33188},project+'/field_review/run'+i+'.jsonl');
           const good = encoder.encode(trail+'\\n');
           if (kind === "bad" || kind === "partial") {
             put(0, "not a byte array");
@@ -180,7 +182,11 @@ def populate(page, kind, trail):
             put(0,good);
             put(7,good.buffer);
           }
+          if (kind === "first" || kind === "running") put(0,good);
           put(8,good);
+          // Neither the old guessed location nor a sibling project's files belong to this game.
+          store.put({contents:good},'/userfs/field_review/run0.jsonl');
+          store.put({contents:good},'/userfs/godot/app_userdata/Other/field_review/run0.jsonl');
           store.put({contents:good},'/userfs/unrelated');
           tx.onerror = () => reject("seed write");
           tx.oncomplete = () => { db.close(); resolve(); };
@@ -197,8 +203,10 @@ def read_click(page):
 
 def inspect_export(browser, folder, inspect):
     context, page, errors = local_page(browser)
-    page.goto(ORIGIN + "frame")
-    assert page.frame_locator("iframe").locator("#read").is_disabled() and not errors
+    for frame in (ORIGIN + "frame", "http://127.0.0.1:17421/frame"):
+        page.goto(frame)
+        assert page.frame_locator("iframe").locator("#read").is_disabled() and not errors
+        assert not page.frames[-1].evaluate("probes.length")
     page.goto(ORIGIN)
     read_click(page)
     assert page.evaluate("probes") == [["databases"]]
@@ -221,24 +229,35 @@ def inspect_export(browser, folder, inspect):
     trail = crossing("f", phase="skip")
     trail.rows[6].update(combat={"shots": 5, "hits": 7}, fire={"rail": 3},
                          route={"valve_first": "high", "weight": False})
-    source = trail.open("rb").getvalue().decode()
-    for kind in ("other", "empty", "bad", "partial", "good"):
+    running = Synthetic("4").ready()
+    running.rows[-1]["control"] = "touch"
+    running.add("action", action="attack", active=3).add("step", step="d54_m1_gallery", active=5).end("menu")
+    for kind in ("other", "empty", "bad", "partial", "first", "running", "good"):
         context, page, errors = local_page(browser)
         await_keys = [["databases"], ["open", DB]]
-        populate(page, kind, source)
+        sample = running if kind == "running" else trail
+        populate(page, kind, sample.open("rb").getvalue().decode())
+        if kind in ("first", "running"):
+            page.set_viewport_size({"width": 844, "height": 390})
+            page.goto(ORIGIN)
+            check_fit(page)
         assert page.evaluate("probes") == [] and page.is_disabled("#save")
         read_click(page)
         if kind != "other":
             await_keys += [["transaction", STORE, "readonly"]] + [["get", f"{STEM}{i}.jsonl"] for i in range(8)]
         assert page.evaluate("probes") == await_keys
-        assert trail.run not in page.inner_text("body") and not errors, errors
+        assert sample.run not in page.inner_text("body") and not errors, errors
         if kind in ("other", "empty", "bad"):
             assert page.is_disabled("#save")
             expected = {"other": "无法读取", "empty": "没有本游戏日志", "bad": "没有可导出"}
             assert expected[kind] in page.inner_text("#status")
         else:
             assert not page.is_disabled("#save")
-            if kind == "partial":
+            if kind == "first":
+                assert "找到 1 份" in page.inner_text("#summary")
+            if kind == "running":
+                assert "会话尚未闭合" in page.inner_text("#status") and "不完整 1 份" in page.inner_text("#summary")
+            elif kind == "partial":
                 assert "缺口" in page.inner_text("#status")
                 assert "跳过 8 行" in page.inner_text("#summary") and "不可读 2 份" in page.inner_text("#summary")
             else:
@@ -259,13 +278,18 @@ def inspect_export(browser, folder, inspect):
             dest = folder / f"{kind}.jsonl"
             download.save_as(dest)
             rows = [json.loads(line) for line in dest.read_text().splitlines()]
-            assert rows == trail.rows * (2 if kind == "good" else 1)
+            assert rows == sample.rows * (2 if kind == "good" else 1)
             assert all(review.valid(row) for row in rows)
             report = json.loads(command(dest, "--channel", "test", "--format", "json"))
-            assert report["chapters"][1]["ready"] == 1
+            if kind == "running":
+                assert report["quality"]["unclosed"] == 1 and report["quality"]["open_attempts"] == 0
+                assert report["chapters"][0]["ends"] == {"menu": 1}
+                assert report["chapters"][0]["by_control"]["touch"]["ready"] == 1
+            else:
+                assert report["chapters"][1]["ready"] == 1
+                assert report["transitions"]["transit2"]["counts"]["skip"] == 1
             assert report["quality"]["duplicate_rows"] == (10 if kind == "good" else 0)
-            assert report["transitions"]["transit2"]["counts"]["skip"] == 1
-            assert trail.run not in command(dest, "--channel", "test", "--format", "html")
+            assert sample.run not in command(dest, "--channel", "test", "--format", "html")
             assert page.is_disabled("#save") and not errors, errors
         context.close()
 
@@ -273,9 +297,10 @@ def inspect_export(browser, folder, inspect):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--inspect", action="store_true", help="Pause for local visual checks before cleanup")
-    parser.add_argument("--attempt", choices=("01", "02"), default="01")
+    parser.add_argument("--attempt", choices=("01", "02", "web-02"), default="01")
     args = parser.parse_args()
-    folder = ROOT / "tmp/checks/CG-TRANSIT-1226" / f"debrief-{args.attempt}"
+    name = "metrics-web-02" if args.attempt == "web-02" else f"debrief-{args.attempt}"
+    folder = ROOT / "tmp/checks/CG-TRANSIT-1226" / name
     assert (ROOT / "tmp/.gdignore").is_file() and folder == folder.resolve()
     folder.mkdir(parents=True)
     os.environ["TMPDIR"] = str(folder)

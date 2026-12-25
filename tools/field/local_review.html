@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-xHEZ6D+gxgwYjdKidH0PY6b4Uai8S2zS2tMFCwIi0yU='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ipfV2YSPmFfy10nn8mcOEcx7SYdoDHPdKvKm/gG/Upc='; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>冥票 / GRAVEFARE · 本地测试日志</title>
 <style>
@@ -167,7 +167,7 @@ async function readLogs() {
         tx.onabort = tx.onerror = fail;
         tx.oncomplete = () => resolve(result);
         for (let i = 0; i < 8; i++) {
-          const item = files.get("/userfs/field_review/run" + i + ".jsonl");
+          const item = files.get("/userfs/godot/app_userdata/脑腐清除计划 BRAINROT.EXE/field_review/run" + i + ".jsonl");
           item.onsuccess = () => inspectSlot(item.result,result);
         }
       } catch { fail(); }
@@ -218,7 +218,7 @@ read.addEventListener("click", async event => {
     pending = new Blob([result.lines.join("\n"),"\n"],{type:"application/x-ndjson"});
     clear.disabled = save.disabled = false;
     const issue = result.partial || result.full || result.bad || result.rejected;
-    statusLine.textContent = (issue ? "记录有缺口，仅可下载有效行。" : "已就绪，尚未保存。") +
+    statusLine.textContent = (issue ? "会话尚未闭合或记录有缺口，仅可下载有效行。" : "已就绪，尚未保存。") +
       " 文件内通道 " + [...result.channels].join("、");
   } catch (error) {
     statusLine.textContent = error.message === "missing" ? "未找到游戏数据库。请核对浏览器与本地游戏地址。"

@@ -96,12 +96,20 @@ empty CMS signature file. The next ZIP test also needed this exception.
 Only the fixed ad-hoc CodeSignature member accepts zero length.
 The focused repeat and full run passed.
 
+The METRICS-WEB follow-up changed the companion page and its pinned digest.
+The table below records the repaired sources. The focused
+`LocalDelivery.test_two_web_formats_and_read_only_review` passed with both
+synthetic transport layouts under the isolated metrics-web-02 directory.
+The previous 14-test result applies to the earlier packaging revision.
+The repaired helper looks up the exact application directory and warns
+about open sessions. See [browser and journal checks](../analytics/dashboard.md#web-storage-follow-up-on-54ae268f).
+
 | Source | SHA-256 |
 | --- | --- |
-| tools/mercer/package_local.py | `c09b8b5208eca206914a118d2f1ce158efec94d4d9754eb1423e286481484036` |
+| tools/mercer/package_local.py | `8b40e76120b1713677f2523d1ca067b82b753a8fcd67dd5362f016245d8d96b9` |
 | tools/mercer/test_package_local.py | `29916d368016082db203b706b40aeb537079eb309f47b5691dfeb8458186ca32` |
 | tools/mercer/web_launcher.py | `8c5955c60941aecd11a80c539d4213c97f2a5ba4b5f7f60dbcf6fe164a1f783d` |
-| tools/field/local_review.html | `bfbdaf1a2090f6baaa70fd20d42df063e0cc8a340ec34681f1fa03c7d6480770` |
+| tools/field/local_review.html | `7203ba91ca449caa894269104874e43d70979614414a45602666743034b8dbf1` |
 
 Actual exports, the final pair and playback remain with the lead. No live
 purchase, entitlement, account, hosted Web validation, upload or public

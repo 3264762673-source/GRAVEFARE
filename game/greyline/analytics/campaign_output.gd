@@ -18,6 +18,10 @@ var admitted: int = 0
 var declined: int = 0
 var limited: int = 0
 var _stream: FileAccess
+var _web := OS.has_feature("web")
+var _journal: String
+var _expected: int = 0
+var _first_line: PackedByteArray
 var _monitor: Node
 var _launch: String
 var _origin: int
@@ -63,22 +67,58 @@ func _open(folder: String) -> void:
 		var old := "run%d.jsonl" % (slot - 1)
 		if directory.file_exists(old) and directory.rename(old, "run%d.jsonl" % slot) != OK:
 			return
-	_stream = FileAccess.open(folder.path_join("run0.jsonl"), FileAccess.WRITE)
+	var path := folder.path_join("run0.jsonl")
+	_stream = FileAccess.open(path, FileAccess.WRITE)
 	if _stream != null:
 		# Independent entropy, never consume a draw from the game's RNG.
 		_launch = Crypto.new().generate_random_bytes(12).hex_encode()
+		if _web:
+			_journal = path
 
 
-func close() -> void:
+func _release_file() -> void:
 	if _stream != null:
 		_stream.close()
 		_stream = null
+
+
+func _stop_journal() -> void:
+	_journal = ""
+	_release_file()
+
+
+func close() -> void:
+	_stop_journal()
 	_monitor = null
+
+
+func _resume_journal() -> void:
+	# Reopen only the original file. A newer launch may have rotated run0
+	# since the last row. Equal file sizes alone do not identify it.
+	if _expected <= 0 or _expected > MAX_BYTES or not FileAccess.file_exists(_journal):
+		_stop_journal()
+		return
+	_stream = FileAccess.open(_journal, FileAccess.READ_WRITE)
+	if (
+			_stream == null
+			or _stream.get_length() != _expected
+			or _first_line.is_empty()
+			or _stream.get_buffer(_first_line.size()) != _first_line
+	):
+		_stop_journal()
+		return
+	_stream.seek_end()
+	if _stream.get_error() != OK or _stream.get_position() != _expected:
+		_stop_journal()
 
 
 func record(event: String, context: Dictionary, values: Dictionary = {}) -> void:
 	if _stream == null:
-		return
+		if _journal.is_empty():
+			return
+		_resume_journal()
+		if _stream == null:
+			return
 	var row := {
 		"version": 1,
 		"channel": channel,
@@ -92,7 +132,9 @@ func record(event: String, context: Dictionary, values: Dictionary = {}) -> void
 	var line := JSON.stringify(row, "", false)
 	# Reserve a final small row so a full journal is distinguishable from a
 	# broken export. All game-owned fields in this format are ASCII.
-	if _stream.get_position() + line.length() + 1 > MAX_BYTES - 256:
+	var start := _stream.get_position()
+	var capped := start + line.length() + 1 > MAX_BYTES - 256
+	if capped:
 		row = {
 			"version": 1,
 			"channel": channel,
@@ -101,18 +143,26 @@ func record(event: String, context: Dictionary, values: Dictionary = {}) -> void
 			"tick": row.tick,
 			"event": "limit",
 		}
-		_stream.store_line(JSON.stringify(row, "", false))
-		_stream.close()
-		_stream = null
-		written += 1
+		line = JSON.stringify(row, "", false)
+	var expected := start + line.length() + 1
+	if expected > MAX_BYTES:
+		_stop_journal()
 		return
 	_stream.store_line(line)
 	_stream.flush()
-	if _stream.get_error() != OK:
-		_stream.close()
-		_stream = null
+	if _stream.get_error() != OK or _stream.get_position() != expected:
+		_stop_journal()
 		return
 	written += 1
+	if capped or (_web and event == "stop"):
+		_stop_journal()
+	elif _web:
+		# Web persistence observes file closure. Leave no handle open
+		# between these infrequent records, even while the game is running.
+		if written == 1:
+			_first_line = (line + "\n").to_utf8_buffer()
+		_expected = expected
+		_release_file()
 
 
 ## Bounded, lossy samples. Reserve room for the SDK's own session snapshots.
