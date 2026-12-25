@@ -229,11 +229,18 @@ def analyze_attempt(key, rows, quality):
         quality["open_attempts"] += 1
     dead_lives = set()
     continued = set()
+    panel, returned = False, False
     steps = []
     previous = "none"
     for row in live:
         event = row["event"]
-        if event in {"death", "continue"}:
+        if event == "gate":
+            if row["result"] == "present":
+                panel = True
+            elif row["result"] in {"approved", "back"}:
+                returned |= panel and row["result"] == "back"
+                panel = False
+        elif event in {"death", "continue"}:
             seen = dead_lives if event == "death" else continued
             if row["life"] in seen:
                 quality["repeated_" + event] += 1
@@ -247,7 +254,7 @@ def analyze_attempt(key, rows, quality):
         quality["unmatched_continue"] += 1
     deaths = max(len(dead_lives), end.get("deaths", 0))
     return dict(key=key, rows=rows, events=events, chapter=rows[0]["chapter"],
-                request=request, ready=ready, end=end, live=live, deaths=deaths,
+                request=request, ready=ready, end=end, live=live, deaths=deaths, returned=returned,
                 continued=len(continued), steps=steps, reason=end.get("reason", "open"),
                 source=(ready or rows[-1])["source"], action=one(live, "action", quality))
 
@@ -261,9 +268,7 @@ def summarize(items):
     return {
         "ready": n, "wins": wins, "first_life_wins": first, "resolved": n - unknown,
         "open": unknown, "exits": exits, "failed": reasons["failed"],
-        "exits_after_gate_back": sum(item["reason"] == "menu" and any(
-            row["event"] == "gate" and row["result"] == "back" for row in item["rows"]
-        ) for item in items),
+        "exits_after_gate_back": sum(item["reason"] == "menu" and item["returned"] for item in items),
         "restart": reasons["restart"], "continues": sum(a["continued"] for a in items),
         "deaths": sum(a["deaths"] for a in items), "pass_observed": ratio(wins, n),
         "pass_resolved": ratio(wins, n - unknown), "first_life_rate": ratio(first, n),
@@ -361,11 +366,105 @@ def screenings(items, quality):
     return dict(by_kind)
 
 
+def transit_pair(item, movie):
+    """One destination attempt, one load and one projection. Never join medians.
+
+    All picture offsets below share the load origin. The request origin also
+    includes any time spent waiting for access or choosing a saved game.
+    """
+    events, rows = item["events"], item["rows"]
+    if events["reuse"]:
+        return "warm_reuse", {}
+    if not movie:
+        return "no_movie", {}
+    starts = [r for r in movie if r["phase"] == "start"]
+    pictures = [r for r in movie if r["phase"] == "first"]
+    ends = [r for r in movie if r["phase"] in {"finish", "skip", "close", "fail"}]
+    if any(len(group) > 1 for group in (starts, pictures, ends)) or any(
+            events[key] > 1 for key in ("request", "load", "ready", "visible")):
+        return "ambiguous", {}
+    if not starts or not ends or not item["request"] or not events["load"]:
+        return "incomplete", {}
+    request = item["request"]
+    load = next(r for r in rows if r["event"] == "load")
+    start, end, ready = starts[0], ends[0], item["ready"]
+    chain = [request, load, start, *pictures, end]
+    if ready:
+        chain.append(ready)
+    if any(a["seq"] >= b["seq"] for a, b in zip(chain, chain[1:])):
+        return "out_of_order", {}
+    reveal = next((r for r in rows if r["event"] == "visible"), ready)
+    if reveal and reveal is not ready:
+        chain.append(reveal)
+        chain.sort(key=lambda r: r["seq"])
+    for field in ("tick", "load", "wait", "elapsed"):
+        offsets = [r[field] for r in chain if field in r]
+        if any(a > b for a, b in zip(offsets, offsets[1:])):
+            return "out_of_order", {}
+    if not pictures:
+        if end["phase"] == "finish":
+            return "incomplete", {}
+        return ("before_draw_fail" if end["phase"] == "fail" else "before_draw_stop"), {}
+    if not ready:
+        return "incomplete", {}
+    first = pictures[0]
+    if not first["seq"] < reveal["seq"] <= ready["seq"]:
+        return "out_of_order", {}
+    # A recorded gameplay picture bounds the interval even if the terminal
+    # callback ran later. A mount alone says nothing about visibility.
+    last = reveal if reveal["seq"] < end["seq"] else end
+    if any("load" not in r for r in (first, last, end, ready)):
+        return "incomplete", {}
+    if any(r["wait"] < r["load"] for r in chain if "wait" in r and "load" in r):
+        return "out_of_order", {}
+    measures = {
+        "request_to_ready": ready["wait"],
+        "load_to_ready": ready["load"],
+        "before_picture": first["load"],
+        "picture_interval": last["load"] - first["load"],
+        "after_picture": ready["load"] - last["load"],
+    }
+    # Subtracting rounded offsets with different origins can add one tick.
+    if "wait" in load:
+        measures["before_load"] = load["wait"]
+    return end["phase"], measures
+
+
+def transitions(items):
+    result = {}
+    for chapter in range(2, 6):
+        name = f"transit{chapter}"
+        counts, samples = Counter(), defaultdict(list)
+        for item in items:
+            if item["chapter"] != chapter:
+                continue
+            movie = [r for r in item["rows"] if r["event"] == "film" and r["film"] == name]
+            counts["attempts"] += 1
+            counts["triggered"] += bool(movie)
+            category, measures = transit_pair(item, movie)
+            counts[category] += 1
+            if measures:
+                counts["paired"] += 1
+                for key, value in measures.items():
+                    samples[key].append(value)
+        stats = {}
+        for key in ("request_to_ready", "load_to_ready", "before_load",
+                    "before_picture", "picture_interval", "after_picture"):
+            values = samples[key]
+            stats[key] = timing(values)
+            if key.endswith("_to_ready"):
+                stats[key]["s20_to_30"] = sum(200 <= n <= 300 for n in values)
+                stats[key]["over_30s"] = sum(n > 300 for n in values)
+        result[name] = {"counts": dict(counts), **stats}
+    return result
+
+
 def gates(items, quality):
-    results = Counter()
+    results = Counter(returned_before_ready=0)
     decisions = []
     for item in items:
         pending = False
+        returned = False
         for row in item["rows"]:
             if row["event"] != "gate":
                 continue
@@ -380,6 +479,7 @@ def gates(items, quality):
                     quality["gate_without_panel"] += 1
                 elif result == "back":
                     results["paired_backs"] += 1
+                    returned = True
                 pending = False
             if result in {"approved", "unresolved"}:
                 results[row["origin"] + "_checks"] += 1
@@ -388,6 +488,8 @@ def gates(items, quality):
                     decisions.append(row["wait"])
         if pending:
             results["open_panels"] += 1
+        if returned and not item["ready"]:
+            results["returned_before_ready"] += 1
     results["first_check_wait"] = timing(decisions)
     results["approval_per_check"] = ratio(results["approved"], results["checks"])
     results["back_per_panel"] = ratio(results["paired_backs"], results["present"])
@@ -504,10 +606,17 @@ def report(paths, channel="release"):
     chapters = [chapter_report(chapter, items, quality) for chapter in CHAPTERS]
     films = screenings(items, quality)
     return {"schema": 1, "channel": channel, "quality": dict(quality), "sdk_local": dict(sdk),
-            "chapters": chapters, "films": films}
+            "chapters": chapters, "films": films, "transitions": transitions(items)}
 
 
 def display(data, style, target):
+    if style == "html":
+        if __package__:
+            from .campaign_dashboard import render
+        else:
+            from campaign_dashboard import render
+        print(render(data), file=target)
+        return
     if style == "json":
         json.dump(data, target, indent=2, sort_keys=True, ensure_ascii=False)
         print(file=target)
@@ -575,7 +684,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", nargs="+", type=Path, help="JSONL file or a field_review directory")
     parser.add_argument("--channel", choices=CHANNELS, default="release")
-    parser.add_argument("--format", choices=("table", "json", "csv"), default="table")
+    parser.add_argument("--format", choices=("table", "json", "csv", "html"), default="table")
     parser.add_argument("--output", type=Path, help="Create a new local report file without overwriting")
     args = parser.parse_args()
     files = []

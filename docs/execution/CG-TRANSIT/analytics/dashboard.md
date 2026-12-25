@@ -1,0 +1,53 @@
+# Local campaign debrief
+
+The [offline example](field-review.html) opens directly as a file. Both selections contain isolated scripted tests. The original [metric definitions](review.md) still apply. The example deliberately keeps the real-time route and the interruption exercise separate. Neither estimates player retention, paid conversion or real device performance.
+
+## Generate a report
+
+From the project root, point the tool at an explicitly chosen local JSONL file or a folder of consented campaign journals. Give each output a new name. The default channel is `release`. Select `preview` for the Studio arm64 debug template and `test` for automated checks. The Web helper shows the channels present in the file. A channel alone gives no evidence of a connected host.
+
+```sh
+python3 -B tools/field/campaign_report.py review-input --channel preview --format html --output my-review.html
+python3 -B tools/field/campaign_report.py gravefare-review.jsonl --channel test --format html --output my-web-test.html
+```
+
+The two Python files required for HTML are `campaign_report.py` and `campaign_dashboard.py` in the same folder. Existing table, JSON and CSV commands remain available. The HTML carries aggregate values only. It uses local system fonts, native controls and CSS. JavaScript may be disabled. Use Tab and the arrow keys for the two example scenarios, then Tab and Enter for section details.
+
+## Optional Web recovery
+
+Open the bundle's standalone `local_review.html` as a top-level tab in the same browser and exact loopback origin as the local Web build. Return to the station and allow storage to synchronize first. The first action reads logs into memory. A second action requests a local download named `gravefare-review.jsonl`. Closing or clearing the page discards the in-memory selection. Delete any downloaded copy separately. Avoid clearing site storage since it can contain saves.
+
+The helper requires its bundled inline script and IndexedDB database discovery. It checks for the existing `/userfs` database, aborts any upgrade race, and uses a single read-only transaction on `FILE_DATA`. It requests only the eight exact keys from `/userfs/field_review/run0.jsonl` through `run7.jsonl`. No directory traversal, store scan, game injection, automatic reading, upload or remote collector is involved. The report needs only the downloaded file. Mac recovery remains an explicitly supplied folder.
+
+A slot must hold a byte array or buffer of at most 512 KiB. The parser requires UTF-8, the game's ASCII field format, bounded lines, valid enumerations and a matching chapter. It exports only validated complete records. The launch nonce remains in the downloaded journal for deduplication and never appears in the report. Keep the helper's warning counts with partial recoveries. Dropped lines cannot all be inferred from the cleaned file. Missing sync, rollover, full slots, storage restrictions or disabled writing can lose observations. A missing log cannot establish an exit.
+
+## How to read the results
+
+- Each ready attempt contributes once. The resolved denominator removes unconfirmed endings. A restart ends the previous attempt and a new ready starts another. Continuing after a death keeps the same attempt. First-life wins require life one, no death and no continuation. Restored attempts start at the bookmark.
+- The natural group combines selection and direct continuation. Replays, restarts and restored entries are distinct. The first playable input owner determines the desktop or touch group. Mid-attempt changes and hardware type are unknown.
+- Objective reach is unique per attempt. Revisits count returns. The last confirmed objective provides the denominator for exits and unresolved attempts there. Missing pairings remain visible in quality diagnostics. Chapter two checks after the valves differ from chapter three through five entry checks. A paired ticket return before control is separate from returning to the menu after control. Legacy aggregates without that distinction display a dash.
+- Review local admission and throttling separately. GameWave 1.5.30 local acceptance cannot verify platform ingestion. The SDK event quota does not reduce local attempt counts. No runtime, admission or instrumentation changes accompany this tool.
+- The four additive JSON groups `transitions.transit2` through `transitions.transit5` pair a destination attempt by launch and ordinal, with one request, load, film start, first picture, terminal and playable event. Warm reuse, absent film, missing rows, duplicates, reversed order and pre-picture failures remain separate. Skip, finish, close and failure after the first picture have distinct counts. The gameplay picture can shorten the interval if it precedes the terminal. Mounting alone cannot.
+- The load event's request offset measures pre-load waiting, including possible access checks. The first picture, terminal or earlier reveal, and control use offsets from the same load start. Request-to-control and load-to-control come directly from ready. Each distribution uses nearest-rank P50 and P95 seconds, with sample size. Both totals count 20 through 30 seconds inclusive and strictly above 30 seconds separately. An observed zero is within one 0.1 second tick. A dash has no usable value. Medians across stages cannot be added. No interval isolates shader cost or proves uninterrupted playback.
+
+## Checks on main 705bef50 plus this tool
+
+```sh
+python3 -B -m unittest discover -s tools/field -p "test_campaign*.py"
+.venv/bin/python -B tools/field/check_campaign_browser.py --attempt 02
+```
+
+20 Python checks passed, including all nine original checks and deterministic comparison of the complete HTML with the two anonymous aggregates. One regression caught a finish missing its first picture classified as an early stop. It now stays incomplete. A separate regression checks direct pre-load offsets when subtracting rounded timings would add a tick.
+
+Playwright 1.64.1 with headless Chromium 159.0.8154.113 printed `FIELD_DASHBOARD_BROWSER_OK`. Disposable offline contexts used document fixtures fulfilled in memory and local files. No game, service, real profile or external network request was used. The check exercised channel filtering, malformed and duplicate rows, refusal to overwrite output, script-free keyboard navigation, both scenarios, and all ten detail sections per scenario. Widths covered 320, 390, 590, 768, 820, 900 and 1440 CSS pixels. The 1440 and 390 overview, 1280 timing view and 390 recovery view were inspected visually. The narrow-width probe excludes intentionally clipped accessibility headers and still checks the visible labeled cells. A CSP-incompatible wait in the harness was replaced by a native selector wait.
+
+Recovery checks covered denied frames and file origins, unsupported or denied storage, absent database, an upgrade race leaving no database, missing store, empty slots, invalid UTF-8, invalid and oversized entries, unknown and duplicate keys, partial writes, clearing and explicit download. The observed read transaction addressed exactly the eight keys. A partial file salvaged ten valid rows. Two equal ten-row copies downloaded together produced ten duplicate rows and one playable attempt in the CLI.
+
+| Independent QA input | Requests | Playable | Resolved | Wins | Next playable | Exits | Restarts | Open |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Real-time route](paired-journey.json) | 6 | 6 | 6 | 5 | 4 | 1 | 0 | 0 |
+| [Interruption exercise](controlled.json) | 17 | 15 | 15 | 4 | 2 | 9 | 2 | 0 |
+
+For the real-time route chapter one has 1/2 observed and 1/1 natural after a deliberate replay and return to the menu. Each of the four transitions has one paired observation. Load-to-control seconds were 1.4, 4.6, 2.2 and 4.4. After the picture they were 1.3, 0.1, 0.1 and 0.0. The first was skipped. The others reached finish. All four request-to-load readings were 0.0. The lead rechecked the aggregate against the isolated journal. The [older fixed-frame](../verification/journey/aggregate.json) and [older real-time](../verification/journey/aggregate-alternate.json) aggregates independently confirm the five wins, four direct continuations and replay distinction. Earlier aggregates lack paired offsets and remain unpaired.
+
+The source export presets exclude tools and docs. Actual package inspection, local ZIP integration, game smoke checks and any hosted behavior are outside this isolated tool check. The browser harness owns only `tmp/checks/CG-TRANSIT-1226/debrief-01/` or its retry `debrief-02/`. Both temporary locations and their browser processes were removed after inspection.

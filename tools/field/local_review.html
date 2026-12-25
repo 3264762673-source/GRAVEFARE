@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-xHEZ6D+gxgwYjdKidH0PY6b4Uai8S2zS2tMFCwIi0yU='; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>冥票 / GRAVEFARE · 本地测试日志</title>
+<style>
+:root{color-scheme:dark;--ink:#e7efe9;--muted:#b1c4c9;--brass:#e2ba79;--lamp:#6bd8bd;--edge:#34505b}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(155deg,#142e38,transparent 36rem),#08131a;
+font:16px/1.7 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);min-height:100vh}
+main{padding:clamp(24px,7vw,65px) clamp(18px,4vw,36px);margin:auto;max-width:810px;overflow-wrap:anywhere}
+header{font:600 16px/1.7 ui-monospace,monospace;letter-spacing:.14em;color:var(--brass);
+border-bottom:3px double #816b4d;padding-bottom:14px;margin-bottom:28px}
+header::before{content:"";display:inline-block;width:26px;height:5px;background:var(--lamp);margin:0 16px 3px 0;box-shadow:0 0 12px #65f6c577}
+h1{font-size:27px;letter-spacing:.04em;margin:0}h2{font-size:16px;color:var(--brass);margin:22px 0 5px}
+p{margin:6px 0;color:var(--muted)}section{margin:24px 0;padding:20px;background:#10232c;border:1px solid var(--edge);border-top:2px solid #559585}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{min-height:46px;padding:9px 14px;background:#164541;border:1px solid var(--lamp);color:var(--ink);font:600 15px system-ui;cursor:pointer}
+#save{border-color:var(--brass);background:#4f3d27}#clear{border-color:#57747d;background:transparent}
+button:not(:disabled):hover{filter:brightness(1.2)}button:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+#status{color:var(--lamp);font-size:17px;font-weight:600}#summary{font-size:14px;color:var(--ink)}
+footer{margin-top:25px;padding-top:16px;border-top:1px solid var(--edge);font-size:14px;color:var(--muted)}
+@media(max-width:490px){button{width:100%}section{padding:14px}body{font-size:15px}}
+</style>
+</head>
+<body>
+<main>
+<header>冥票 / GRAVEFARE</header>
+<h1>取回本地测试日志</h1>
+<p>仅在自己的设备上使用，处理自己或已获同意的测试记录。请先回到车站，等待游戏同步。用同一个浏览器、地址和端口，在独立标签页打开本页。</p>
+<section aria-label="读取与下载">
+<div role="status" aria-live="polite" aria-atomic="true">
+<div id="status">请启用本地脚本后操作。</div>
+<div id="summary"></div>
+</div>
+<nav aria-label="仅限本机的操作">
+<button type="button" id="read" disabled>01　读取本机日志</button>
+<button type="button" id="save" disabled>02　下载 JSONL</button>
+<button type="button" id="clear" disabled>清空本页</button>
+</nav>
+</section>
+<h2>只读这八个日志槽</h2>
+<p>仅访问 field_review 下的 run0.jsonl 至 run7.jsonl，每份最多 512 KiB。日志含章节、进度、战斗计数、时间、核验结果及用于去重的单次启动随机码。不读取存档或账户，不会上传。</p>
+<h2>留意缺口</h2>
+<p>旧记录会轮换，写满、未同步、关闭异常、隐私模式或关闭日志都可能造成缺失。坏行和不可读文件会跳过，请保留上方缺口计数。下载后用 campaign_report.py 选择对应通道生成离线报告。</p>
+<h2>由你决定保留什么</h2>
+<p>随时关闭或清空本页，原始记录不会变。下载会在本机另存一份，用完可从下载目录删除。无需分享文件。请勿为清除日志而清空整个站点，游戏存档可能一起丢失。</p>
+<footer lang="en">Local test recovery only. Read your own or consented logs on this game's loopback origin. Reading and downloading are separate choices. No upload. Close this tab to discard the copy in memory. Delete any downloaded copy when finished.</footer>
+</main>
+<script>"use strict";
+// The matching CLI allowlists are checked in test_campaign_dashboard.py.
+const schema = {"channels":["release","test","preview"],"events":["action","cancel","checkpoint","continue","death","end","film","gate","launch","limit","load","mount","ready","request","reuse","revive","roll_call","step","stop","visible"],"groups":{"combat":["ammo_taken","damage","dry","empty_reload","executions","healing","hits","kicks","kills","melee","pickups","reload_starts","reloads","shots","switches"],"fire":["ak74n","bolter","glock17","heavy_minigun","mp133","other","rail"],"route":["armor_gained","brake","cart_down","catches","departure_alive","path","peak_enemies","recoveries","repairs","switch_first","switches","valve_first","valves","weight"]},"numbers":["active","admitted","attempt","chapter","deaths","declined","elapsed","frames","gaps","hints","hitches","life","limited","load","prior","seq","tick","wait"],"other":["none","other","unknown"],"required":{"action":["action","active"],"cancel":["reason"],"checkpoint":["active","checkpoint"],"continue":["active","life"],"death":["active","area","cause","life","step"],"end":["active","deaths","life","reason","step"],"film":["elapsed","film","phase"],"gate":["origin","result","site"],"ready":["assist","control","load","quality","wait"],"step":["active","step"]},"terminals":["failed","menu","quit","replace","restart","win"],"tokens":{"action":["attack","guide","move"],"area":["bottom","core","deck","entry","gallery","grate_walk","ground_north","ground_south","hall","lift","low_pass","none","objective","other","pump","rim","ring_high","ring_low","ring_mid","tunnel","unknown"],"cause":["crush","d54_steam","explosion","fall","fire","hazard","lava","molten","none","other","scroller","steam","train","unknown","void","xeno","xeno_bloater","xeno_brute","xeno_brute_boss","xeno_spitter","xeno_winged","xeno_witch"],"checkpoint":["bridge","core","grate","m2_valve_high","m2_valve_low","m3_s1","m3_s2","none","other","relay","top","unknown"],"control":["desktop","touch"],"film":["ending","opening","replay","transit2","transit3","transit4","transit5"],"origin":["first","recheck","retry"],"path":["wing","yard"],"phase":["close","fail","finish","first","skip","start"],"quality":["auto","high","low","medium","other"],"reason":["back","blocked","failed","load_error","menu","quit","replace","restart","win"],"result":["approved","back","present","preview","unresolved"],"sdk":["admitted","declined","limited","off"],"site":["entry","wheels"],"source":["next","replay","restart","restored","select"],"step":["d54_m1_bell","d54_m1_bridge","d54_m1_clear","d54_m1_cross","d54_m1_exit","d54_m1_gallery","d54_m1_gallery_fight","d54_m1_hold","d54_m1_lever","d54_m1_relay","d54_m1_return","d54_m2_core","d54_m2_exit","d54_m2_second","d54_m2_valve","d54_m2_valves","d54_m4_brute","d54_m4_clear","d54_m4_core","d54_m4_descend","d54_m4_evac","d54_m4_extract","d54_m4_lever","d54_m4_lift","d54_m4_power","d54_m4_ride","m3_door","m3_escort","m3_lift","m3_repair","m3_switch1","m3_switch2","m5_board","m5_bridge","m5_core","m5_lever","m5_ride","none","other","unknown"],"switch_first":["s1","s2"],"valve_first":["high","low"]}};
+const prefix = ["d54_m1_","d54_m2_","m3_","d54_m4_","m5_"];
+const stops = [["bridge","relay"],["m2_valve_high","m2_valve_low"],["m3_s1","m3_s2"],["grate","core","top"],["core","bridge"]];
+const films = [["opening"],["transit2"],["transit3"],["transit4"],["transit5","ending","replay"]];
+const own = (object, k) => Object.prototype.hasOwnProperty.call(object,k);
+const natural = n => Number.isSafeInteger(n) && n >= 0;
+const record = obj => obj !== null && typeof obj === "object" && !Array.isArray(obj);
+
+function valid(row) {
+  if (!record(row) || row.version !== 1 || !schema.channels.includes(row.channel)
+      || typeof row.run !== "string" || !/^[a-f0-9]{24}$/.test(row.run)
+      || !schema.events.includes(row.event) || !(row.seq > 0) || !natural(row.tick)) return false;
+  const event = row.event;
+  if (!(schema.required[event] || []).every(key => own(row,key))) return false;
+  for (const [key,value] of Object.entries(row)) {
+    if (["run","channel","event","version"].includes(key)) continue;
+    if (own(schema.groups,key)) {
+      if (!record(value)) return false;
+      for (const [k,v] of Object.entries(value)) {
+        if (!schema.groups[key].includes(k)) return false;
+        if (own(schema.tokens,k)) {
+          if (!schema.tokens[k].includes(v)) return false;
+        } else if (["weight","brake"].includes(k)) {
+          if (typeof v !== "boolean") return false;
+        } else if (!natural(v)) return false;
+      }
+    } else if (own(schema.tokens,key)) {
+      if (!schema.tokens[key].includes(value)) return false;
+    } else if (key === "assist") {
+      if (typeof value !== "boolean") return false;
+    } else if (!schema.numbers.includes(key) || !natural(value)) return false;
+  }
+  if (["launch","stop","limit"].includes(event)) return !own(row,"attempt");
+  if (!(row.chapter >= 1 && row.chapter <= 5 && row.attempt >= 1) || !own(row,"source")) return false;
+  const index = row.chapter - 1;
+  if (row.step && !schema.other.includes(row.step) && !row.step.startsWith(prefix[index])) return false;
+  if (row.checkpoint && !schema.other.includes(row.checkpoint) && !stops[index].includes(row.checkpoint)) return false;
+  if (event === "film") return films[index].includes(row.film);
+  if (event === "end") return schema.terminals.includes(row.reason) && row.life > 0;
+  if (event === "cancel") return !schema.terminals.includes(row.reason);
+  if (event === "gate") return row.chapter >= 2 && (row.site === "wheels") === (row.chapter === 2);
+  return true;
+}
+
+function parseLine(bytes) {
+  // The game writes plain ASCII identifiers, whole numbers and booleans only.
+  // Reject duplicate keys and non-integer spellings before canonicalizing.
+  const text = new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(bytes);
+  if (text.includes("\\") || /[^\x09\x0d\x20-\x7e]/.test(text) ||
+      /[^0-9{}\t\r ,:]/.test(text.replace(/"[^"]*"|true|false/g,""))) return null;
+  const row = JSON.parse(text);
+  if (!valid(row)) return null;
+  const keys = Object.keys(row).length + Object.keys(schema.groups)
+    .reduce((n,k) => n + Object.keys(row[k] || {}).length,0);
+  return keys === (text.match(/":|"\s+:/g) || []).length ? row : null;
+}
+
+function inspectSlot(value, result) {
+  if (value === undefined) return;
+  result.slots++;
+  if (!record(value) || !(value.contents instanceof Uint8Array || value.contents instanceof ArrayBuffer)
+      || value.contents.byteLength > 512 * 1024 || !value.contents.byteLength
+      || (own(value,"mode") && (!natural(value.mode) || (value.mode & 0xf000) !== 0x8000))) {
+    result.rejected++;
+    return;
+  }
+  const bytes = value.contents instanceof Uint8Array ? value.contents : new Uint8Array(value.contents);
+  let seq = 0, run = null, channel = null, last = "", incomplete = bytes[bytes.length-1] !== 10;
+  for (let start = 0; start < bytes.length;) {
+    let end = bytes.indexOf(10,start);
+    if (end < 0) end = bytes.length;
+    let row = null;
+    if (end - start < 8192) {
+      try { row = parseLine(bytes.subarray(start,end)); } catch {}
+    }
+    start = end + 1;
+    if (!row || (run && (run !== row.run || channel !== row.channel))) {
+      result.bad++;
+      incomplete = true;
+      continue;
+    }
+    if (row.seq !== seq+1 || (!seq && row.event !== "launch") || last === "stop" || last === "limit") incomplete = true;
+    seq = row.seq;
+    run = row.run;
+    channel = row.channel;
+    last = row.event;
+    result.lines.push(JSON.stringify(row));
+    result.channels.add(channel);
+  }
+  if (last === "limit") result.full++;
+  if (incomplete || !["stop","limit"].includes(last)) result.partial++;
+}
+
+async function readLogs() {
+  const database = "/userfs", store = "FILE_DATA";
+  // No speculative open when the store is absent. A race must not create it.
+  if (!(await indexedDB.databases()).some(db => db.name === database)) {
+    throw new Error("missing");
+  }
+  return new Promise((resolve,reject) => {
+    const request = indexedDB.open(database);
+    let aborted = false;
+    const fail = () => { aborted = true; reject(new Error("storage")); };
+    request.onupgradeneeded = () => { request.transaction.abort(); fail(); };
+    request.onblocked = request.onerror = fail;
+    request.onsuccess = () => {
+      const db = request.result;
+      try {
+        if (aborted || !db.objectStoreNames.contains(store)) return fail();
+        const tx = db.transaction(store,"readonly");
+        const files = tx.objectStore(store);
+        const result = {lines:[],slots:0,bad:0,partial:0,rejected:0,full:0,channels:new Set()};
+        tx.onabort = tx.onerror = fail;
+        tx.oncomplete = () => resolve(result);
+        for (let i = 0; i < 8; i++) {
+          const item = files.get("/userfs/field_review/run" + i + ".jsonl");
+          item.onsuccess = () => inspectSlot(item.result,result);
+        }
+      } catch { fail(); }
+      finally { db.close(); }
+    };
+  });
+}
+
+const byId = key => document.getElementById(key);
+const read = byId("read"), save = byId("save"), clear = byId("clear");
+const statusLine = byId("status"), summary = byId("summary");
+let pending = null;
+function reset() {
+  pending = null;
+  clear.disabled = save.disabled = true;
+  summary.textContent = "";
+}
+function allowed() {
+  return window.self === window.top && ["http:","https:"].includes(location.protocol)
+    && ["127.0.0.1","[::1]","localhost"].includes(location.hostname);
+}
+if (!allowed()) {
+  statusLine.textContent = "已停用。请用本地游戏包的回环地址，单独打开此页。";
+} else {
+  try {
+    if (typeof indexedDB.databases !== "function" || typeof TextDecoder !== "function") throw new Error();
+    read.disabled = false;
+    statusLine.textContent = "尚未读取。关闭此页即可放弃。";
+  } catch {
+    statusLine.textContent = "当前浏览器没有可用的本地数据库查询能力。";
+  }
+}
+
+read.addEventListener("click", async event => {
+  if (!event.isTrusted || !allowed() || read.disabled) return;
+  read.disabled = true;
+  reset();
+  statusLine.textContent = "正在本机检查八个日志槽…";
+  try {
+    const result = await readLogs();
+    const n = result.lines.length;
+    summary.textContent = "找到 " + result.slots + " 份　有效 " + n + " 行　跳过 " + result.bad +
+      " 行　不可读 " + result.rejected + " 份　不完整 " + result.partial + " 份　写满 " + result.full + " 份";
+    if (!n) {
+      statusLine.textContent = result.slots ? "没有可导出的有效记录。" : "没有本游戏日志。请核对浏览器、地址和端口。";
+      return;
+    }
+    pending = new Blob([result.lines.join("\n"),"\n"],{type:"application/x-ndjson"});
+    clear.disabled = save.disabled = false;
+    const issue = result.partial || result.full || result.bad || result.rejected;
+    statusLine.textContent = (issue ? "记录有缺口，仅可下载有效行。" : "已就绪，尚未保存。") +
+      " 文件内通道 " + [...result.channels].join("、");
+  } catch (error) {
+    statusLine.textContent = error.message === "missing" ? "未找到游戏数据库。请核对浏览器与本地游戏地址。"
+      : "无法读取指定存储。请确认浏览器允许本地持久化，且游戏已完成同步。";
+  } finally { read.disabled = false; }
+});
+clear.addEventListener("click", () => {
+  reset();
+  statusLine.textContent = "本页数据已清空。原日志及已下载的文件保持原样。";
+});
+save.addEventListener("click", event => {
+  if (!event.isTrusted || !allowed() || !pending) return;
+  const url = URL.createObjectURL(pending);
+  const link = document.createElement("a");
+  link.download = "gravefare-review.jsonl";
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+  reset();
+  statusLine.textContent = "已请求下载，请核对本机下载目录。本页数据已清空。";
+});</script>
+</body>
+</html>
