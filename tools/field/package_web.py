@@ -58,7 +58,7 @@ will not start the game. The server accepts connections from this computer only.
 
 This Web edition uses English dialogue. To change the display language,
 replace en in the local URL's ?language=en with ja, id, ko, de, fr, es,
-pt-BR, ru, it or pl. Chinese and unknown codes select English.
+pt-BR, it or pl. Chinese and unknown codes select English.
 Browser saves belong to each origin. Use python3 web_launcher.py --port 8128
 to keep the same local address on subsequent launches.
 

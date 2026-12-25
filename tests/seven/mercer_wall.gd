@@ -128,7 +128,7 @@ func _layouts() -> void:
 				_panel._refresh()
 				await _draws(3)
 				_check_contents("%s %s %s" % [code, viewport, status])
-				if _draw and viewport.x == 844 and status == "" and code in ["en", "zh", "id", "ja", "ko", "de", "th", "pl", "ru"]:
+				if _draw and viewport.x == 844 and status == "" and code in ["en", "zh", "id", "ja", "ko", "de", "th", "pl"]:
 					await u.screenshot("offer_" + code)
 				count += 1
 			_panel._plus_status = ""

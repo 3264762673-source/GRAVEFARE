@@ -21,7 +21,6 @@
       "fr",
       "es",
       "pt",
-      "ru",
       "it",
       "pl",
       "zh-hant",
@@ -68,10 +67,6 @@
       },
       "pt": {
         "description": "Escolte o último trem por uma cidade industrial inundada em cinco capítulos. O capítulo 1 e o início da Fundição são grátis.",
-        "name": "GRAVEFARE"
-      },
-      "ru": {
-        "description": "Проведите последний поезд через затопленный промышленный город. Всего пять глав. Первая глава и начало второй, «Литейная», бесплатны.",
         "name": "GRAVEFARE"
       },
       "zh": {

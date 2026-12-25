@@ -59,7 +59,7 @@ func _run() -> void:
 			if pad.force_visible:
 				safe = safe.grow_individual(-68, 0, -68, -24)
 			u.check(safe.grow(1).encloses(page._settings_page.panel.get_global_rect()), tag + " panel")
-			if screen.x == 640 and code in ["de", "ru", "id", "fr", "en"]:
+			if screen.x == 640 and code in ["de", "id", "fr", "en"]:
 				await u.screenshot(tag)
 		if pad.force_visible:
 			page.select_tab(&"controls")
@@ -76,7 +76,7 @@ func _run() -> void:
 				var preview: Rect2 = editor.get_node("Faces").get_global_transform() * editor._grip.safe
 				u.check(not editor._header.get_global_rect().intersects(preview), tag + " unobstructed map")
 				u.check(not editor._dial.get_global_rect().intersects(preview), tag + " unobstructed actions")
-				if screen.x == 844 or code in ["de", "ru"]:
+				if screen.x == 844 or code in ["de"]:
 					await u.screenshot(tag)
 			editor.hide()
 	GameText.select("")

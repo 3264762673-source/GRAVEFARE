@@ -22,7 +22,6 @@
       "fr",
       "es",
       "pt",
-      "ru",
       "it",
       "pl",
       "ro",
@@ -67,10 +66,6 @@
       "pt": {
         "name": "GRAVEFARE",
         "description": "Escolte o último trem por uma cidade industrial inundada. Dos cinco capítulos, o primeiro e o início do segundo são grátis."
-      },
-      "ru": {
-        "name": "GRAVEFARE",
-        "description": "Проведите последний поезд через затопленный промышленный город. В игре пять глав. Первая глава и начало второй бесплатны."
       },
       "it": {
         "name": "GRAVEFARE",

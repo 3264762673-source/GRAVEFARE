@@ -26,7 +26,7 @@ func _run() -> void:
 	_catalog = JSON.parse_string(FileAccess.get_file_as_string("res://localization/messages.json")).messages
 	_lang = load("res://localization/game_text.gd")
 	var languages: Array = _lang.OPTIONS.keys().slice(1)
-	u.check(languages.size() == 17, "all game locales")
+	u.check(languages.size() == 16, "all game locales")
 	_check_switch(languages)
 	film._guide.hide()
 	var beats: Dictionary = film._story.sequences.duplicate()
