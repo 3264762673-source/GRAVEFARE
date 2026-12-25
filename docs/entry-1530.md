@@ -78,11 +78,44 @@ python3 tests/seven/session_warmup_live.py --project "$WORLD" --godot "$GODOT_BI
 ```
 
 On a supported Mac repeat the last command with `--method mobile --driver metal`.
-Check the session marker and one join per attempt. Exercise cancellation,
+Check the session marker and one join per attempt. The Metal case adds 30
+small, distinct test programs to force more than one batch. Require a start
+after the first batch and additional draws while that session is alive.
+Their compile time is specific to the test scene. Exercise cancellation,
 double taps and teardown in `tests/seven/session_warmup.gd`. The loopback tests
 cover admission, progress RPCs, store contention and reentry. A production
 HTTP 409, platform identity, public WebRTC and real purchases require separate
 hosted verification.
+
+### Two clients under packet loss
+
+Use the [multiplayer runner](../addons/gamewave_sdk/docs/multiplayer-testing.md).
+The game starts at a short-lived launch scene. Follow the active World scene
+after the router hands off. The original launch node may already be gone.
+Never load a server implementation to find the public authority child.
+
+The game has SDK extensions, so the catalog alone cannot reproduce the local
+lock. Set `SDK_WORKSPACE` to a disposable checkout of the commit in the World
+lock. Restore just the three documented extension files from the tested game
+revision there. In that disposable SDK workspace only, install the matching
+`gamewave_test_tools` through the CLI. Check that the official SDK and tools
+originate from the same 1.5.30 release. Verify every game lock hash before
+using the checkout as the local source. Keep the test tools out of the game.
+
+```sh
+gamewave sdk install gamewave_test_tools --version 1.5.30 --project "$SDK_WORKSPACE"
+for profile in clean bad-wifi; do
+  gamewave test --project "$WORLD" --sdk-local "$SDK_WORKSPACE" \
+    --case tests/seven/route_session.gd --network "$profile" --clients 2 \
+    --godot "$GODOT_BIN" --timeout 270 --output "$TEST_RESULTS/$profile"
+done
+```
+
+Require three independent role reports, no engine errors and an admitted
+roster of two on both clients and the server. Check readiness, neutral input,
+and the absence of the dedicated configuration reader on both clients. Verify
+the bad-Wi-Fi run has active impairment and nonzero packet counters. The clean
+run must have no impairment. Do not infer online admission from these runs.
 
 The dependency check scans the project, observes the first eight frames and
 loads all five chapter scenes from the active game paths. Keep all watched
@@ -144,6 +177,20 @@ A menu alone can hide a missing chapter resource. The old South Passage
 doorframe referenced a filtered file. Its replacement points to the
 byte-identical hazard texture already used by a packaged barricade.
 
+Test the paid Web build in the GameWave Web host. In a plain browser, the
+standard host profile in the 1.5.30 client-only template produced repeated
+JavaScript evaluation errors even though the title screen loaded. Keep the
+host profile intact and record that case separately. Verify a cancelled
+attempt, a retry, a confirmed host receipt and a restore in the test host
+before approving payments.
+
+Use the exact source root that produced the pack when repeating the isolation
+check. Keep the generated paid exports in distinct private copies. A concurrent
+snapshot taken while the generator writes under `tmp/` can carry duplicate
+import records for real production resources. Compare those records against
+the export source before rerunning the check on the same pack. Preserve both
+the check and the pack digest.
+
 ## Rendered comparison
 
 Use two immutable imported copies. For PCK runs supply both `--before-pack`
@@ -186,3 +233,23 @@ Repeat with `serial_loading_test`, `route=112`, `route=21` and the separate
 checkpoint order, restore, absent Host, quality reentry and settings. Require
 the expected result marker, successful JSON receipt and a clean engine log
 for each rendered test. Never infer success from exit code alone.
+
+## Regression checks for the first playable frame
+
+Set `CHECK_OUT` to a new absolute directory per run. Use private `HOME` and
+`G2_GODOT_HOME` directories. Run one rendered client at a time, with VSync
+disabled. Require the JSON receipt, the named marker with zero failures, a
+clean engine log and a normal process exit. A successful marker followed by
+a shutdown timeout is an incomplete run.
+
+| Script under `tests/seven/` | User arguments | What to inspect |
+| --- | --- | --- |
+| `campaign_plan.gd` | `tier=medium` | Run uncapped under Compatibility and Mobile/Metal. Nine passes separate camera, chapter and tier changes. A cached plan and an accelerated pass are recorded separately. |
+| `startup_comparison.gd` | `android_loading_test android_audio_test tier=medium strict_entry full_story` | Let the opening finish. On the first playable draw, the map must fit the objective and leave the left stick free. Verify movement, a visible enemy, one spent round, a visible muzzle and a damaging blast. |
+| `quest_route.gd` | `order=low_high` and `order=high_low` | Tap the journal as the lift rises and the core cools. The mechanism and its pressure sound must pause and resume together. |
+| `score_routes.gd` | `android_loading_test android_audio_test`, then no overrides | Verify all five chapters on the mobile path and the desktop path. The audio-only override deliberately mixes a desktop loader with the mobile audio path. |
+| `lesson_check.gd` | See the [touch rehearsal](../tests/seven/lesson.md) | Check reachable enemies, a held scope, each valve, gesture cancellation and actual button rectangles. |
+
+The shared campaign test helper waits for the configured scene to attach
+`GameRoot` after asynchronous reads. It does not decide when input is ready.
+Each caller must verify its own loading cover, story and camera state.
