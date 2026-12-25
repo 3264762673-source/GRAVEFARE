@@ -1,5 +1,23 @@
 # GRAVEFARE • Last Train Out
 
+## Interchapter production • 26 December 2026
+
+The creator requests delivery on local `main`. Work on this branch only. Preserve other branches and unpublished material. Complete and review the CG and four AI clips before their in-game use, then run the full campaign and verify a complete GameWave build before handoff. No remote publication. The creator selected [this FisherAI canvas](https://api.work-fisher.com/canvas/8c397bd15aa4419c82f4f54407e6d308) for work in progress. This assignment permits only project character pictures, HUD-free engine stills and prop references as uploads to that canvas. No project, full film, voice or secret may be uploaded. All other source restrictions remain in effect.
+
+[CG-TRANSIT](execution/CG-TRANSIT.md) covers character, story, storyboard, environment and prop continuity, one GPT author, a separate acceptance review and an explicit price and creative decision before a low-resolution trial. Refinement follows a separate review. [Shot plan](execution/CG-TRANSIT/design.json) and its PLATES technical reference pass use the project's native renderer. Keep the existing checkpoint and full playable controls authoritative. Endings, the cross-chapter study, approved in-engine events and four new transitions have different purposes. Do not use the study as an extra story beat. The loading objective is real overlap with the current preparation work. Keep the entrance responsive on fast and slow devices, with an exit at the approved film boundary once the game is ready. Measure after integration.
+
+## Private CG review • 26 December 2026
+
+The creator confirmed the existing pause and look back in B09 on 26 December and requested further independent screening. Retain the performance in the 849-frame cut at `d3746f25`, including the timing and direction of the head turn. The decision covers this acting beat only. Continue with the existing film, keep the ending separate and retain the hold on new recordings, listening approval, final cut and game insertion. [Review scope](execution/CG-AFTER/review.md) · [First viewing](execution/CG-AFTER/first-view.md).
+
+[Concept and characters](art/cg-after/) · [Seven-page board](execution/CG-AFTER/AfterTwoTaps.review.pdf) · [Performance](execution/CG-AFTER/ACT.md) · [Conform](execution/CG-AFTER/MIX.md) · [Local screening controls](execution/CG-AFTER/SCREEN.md).
+
+The creator requires concept, character, storyboard and animation in that order, with the weight and readability of high-end armoured science fiction as the benchmark. Review the [After Two Taps study](execution/CG-AFTER.md) against the [ten shot checks](handoff/cg-1223/03-acceptance.md). Keep every new take out of the playable build until the creator has seen it, material issues are cleared and the specific edit is confirmed. The 23 December integration request does not waive this hold. The existing scenes, access conditions and source armature remain authoritative.
+
+Use the [neutral first screening](execution/CG-AFTER/FirstView.html) with the original captions and 849-frame picture. Record unprompted accounts separately. Only afterwards open the [frame viewer](execution/CG-AFTER/Review.html), [shot review](execution/CG-AFTER/review.md) or [F09 subtitle comparison](execution/CG-AFTER/FirstView.html#compare). The proposed split at 23.800 s is a viewing option. The original English and Chinese tracks stay in place. [Second screening](execution/CG-AFTER/qc/second-view.md) covers the timing, small-screen projection, hand recoveries and mono fold.
+
+An optional 501-frame ending is restricted to a separate private viewing. The [original technical record](execution/CG-AFTER/qc/review.md) includes two reviewed holds, four contact positions, the voice gaps and browser checks. Approval requires the specific edit, the remaining performances and actual viewer and device evidence. Do not substitute this cross-chapter montage for an interactive campaign scene.
+
 ## Scope and recovery • 23 December 2026
 
 The creator requests CG production and in-game integration following the [updated story and manual](handoff/cg-1223/README.md). Authoring branch `codex/mercer-checkpoint-cg`, baseline `6849d8f7` plus the creator's local Mercer work. Preserve the original projects and all five chapters. The earlier store and size exception applies only to the separate identified single-player release candidate. No paid generation, external asset upload, real payment or release of this work in progress.

@@ -1,0 +1,75 @@
+{
+  "control_count": 14,
+  "cases": [
+    {
+      "case": "review_mix",
+      "exit": 0,
+      "status": "TECHNICAL_PASS"
+    },
+    {
+      "case": "master_mix",
+      "exit": 0,
+      "status": "TECHNICAL_PASS"
+    },
+    {
+      "case": "master_mute_shot",
+      "exit": 0,
+      "status": "TECHNICAL_PASS"
+    },
+    {
+      "case": "undersized_master",
+      "exit": 1,
+      "status": "FAIL"
+    },
+    {
+      "case": "mute_film",
+      "exit": 1,
+      "status": "FAIL"
+    },
+    {
+      "case": "bad_srt",
+      "exit": 1,
+      "status": "FAIL"
+    },
+    {
+      "case": "missing_srt",
+      "exit": 1,
+      "status": "FAIL"
+    },
+    {
+      "case": "wrong_budget",
+      "exit": 1,
+      "status": "FAIL"
+    },
+    {
+      "case": "broken_mix_and_rate",
+      "exit": 1,
+      "status": "FAIL"
+    },
+    {
+      "case": "silent_pcm",
+      "exit": 1,
+      "status": "FAIL"
+    },
+    {
+      "case": "shifted_timestamp",
+      "exit": 1,
+      "status": "FAIL"
+    },
+    {
+      "case": "manual_flags",
+      "exit": 3,
+      "status": "REVIEW"
+    },
+    {
+      "case": "broken_stream",
+      "exit": 1,
+      "status": "FAIL"
+    },
+    {
+      "case": "missing_tool",
+      "exit": 2,
+      "status": "BLOCKED"
+    }
+  ]
+}

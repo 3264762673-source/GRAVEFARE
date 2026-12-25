@@ -1,0 +1,222 @@
+{
+  "title": "Picture and sound sources for internal previsualization",
+  "basis": "The frame interval always excludes the right endpoint. Source windows are unretimed. New Lowbank coverage and per-stem SHA records are held in their own take logs.",
+  "media": [
+    {
+      "id": "P14–P15",
+      "path": "docs/execution/CG-1223/GRAVEFARE/SC00/Prologue/v001/master/Prologue_v001_mix.mov",
+      "size": 513944411,
+      "duration": 63.8,
+      "source_window_at_30": [
+        1419,
+        1680
+      ],
+      "destination_at_30": [
+        0,
+        261
+      ],
+      "stream": {
+        "video": {
+          "codec": "h264",
+          "profile": "High 4:4:4 Predictive",
+          "width": 2560,
+          "height": 1440,
+          "display_aspect": "16:9",
+          "sample_aspect_ratio": "1:1",
+          "fps": 30,
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "variable_frame_rate_suspected": false,
+          "pix_fmt": "yuv444p10le",
+          "bit_depth": 10,
+          "hdr": false,
+          "hdr_signal": false,
+          "bt2020_or_hdr": false,
+          "hdr_format": null,
+          "dolby_vision": null,
+          "hdr10_static": null,
+          "color_space": "bt709",
+          "color_primaries": "bt709",
+          "color_transfer": "bt709",
+          "color_range": "tv",
+          "rotation": 0,
+          "nb_frames": 1914,
+          "duration": 63.8,
+          "tagged_duration": null,
+          "start_time": 0,
+          "bitrate": 62135763
+        },
+        "audio": {
+          "codec": "pcm_s24le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "duration": 63.8
+        }
+      },
+      "sha256": "72eac0c1aa2bb98312e4bc123a97932342e11d74181af81898c429e91eec8377"
+    },
+    {
+      "id": "F09",
+      "path": "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/master/F09_v001_mix.mov",
+      "size": 9175379,
+      "duration": 4.1,
+      "source_window_at_30": [
+        0,
+        123
+      ],
+      "destination_at_30": [
+        669,
+        792
+      ],
+      "stream": {
+        "video": {
+          "codec": "h264",
+          "profile": "High 4:4:4 Predictive",
+          "width": 2560,
+          "height": 1440,
+          "display_aspect": "16:9",
+          "sample_aspect_ratio": "1:1",
+          "fps": 30,
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "variable_frame_rate_suspected": false,
+          "pix_fmt": "yuv444p10le",
+          "bit_depth": 10,
+          "hdr": false,
+          "hdr_signal": false,
+          "bt2020_or_hdr": false,
+          "hdr_format": null,
+          "dolby_vision": null,
+          "hdr10_static": null,
+          "color_space": "bt709",
+          "color_primaries": "bt709",
+          "color_transfer": "bt709",
+          "color_range": "tv",
+          "rotation": 0,
+          "nb_frames": 123,
+          "duration": 4.1,
+          "tagged_duration": null,
+          "start_time": 0,
+          "bitrate": 15591824
+        },
+        "audio": {
+          "codec": "pcm_s24le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "duration": 4.1
+        }
+      },
+      "sha256": "d6ddbf011e53527beb98b47a530795866064d5d5ba8849cac4c3a929c61f0d8e"
+    },
+    {
+      "id": "E11",
+      "path": "docs/execution/CG-1223/GRAVEFARE/SC05/E11/v001/master/E11_v001_mix.mov",
+      "size": 21098092,
+      "duration": 1.9,
+      "source_window_at_30": [
+        0,
+        57
+      ],
+      "destination_at_30": [
+        792,
+        849
+      ],
+      "stream": {
+        "video": {
+          "codec": "h264",
+          "profile": "High 4:4:4 Predictive",
+          "width": 2560,
+          "height": 1440,
+          "display_aspect": "16:9",
+          "sample_aspect_ratio": "1:1",
+          "fps": 30,
+          "r_frame_rate": "30/1",
+          "avg_frame_rate": "30/1",
+          "variable_frame_rate_suspected": false,
+          "pix_fmt": "yuv444p10le",
+          "bit_depth": 10,
+          "hdr": false,
+          "hdr_signal": false,
+          "bt2020_or_hdr": false,
+          "hdr_format": null,
+          "dolby_vision": null,
+          "hdr10_static": null,
+          "color_space": "bt709",
+          "color_primaries": "bt709",
+          "color_transfer": "bt709",
+          "color_range": "tv",
+          "rotation": 0,
+          "nb_frames": 57,
+          "duration": 1.9,
+          "tagged_duration": null,
+          "start_time": 0,
+          "bitrate": 86519271
+        },
+        "audio": {
+          "codec": "pcm_s24le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "duration": 1.9
+        }
+      },
+      "sha256": "d819131f72ea198f7193cec1792faf95a534eb14782e8aecbb83dd899da5a5fb"
+    },
+    {
+      "id": "R01–R06",
+      "path": "docs/execution/CG-1223/GRAVEFARE/SC06/LastSeat/v001/master/stems/mix.wav",
+      "size": 4809644,
+      "duration": 16.7,
+      "source_window_at_30": [
+        0,
+        501
+      ],
+      "destination_at_30": [
+        0,
+        501
+      ],
+      "stream": {
+        "video": null,
+        "audio": {
+          "codec": "pcm_s24le",
+          "sample_rate": 48000,
+          "channels": 2,
+          "duration": 16.7
+        }
+      },
+      "sha256": "9a27de5b0205b26c57226ff5d9afb3d45716476216137bae66761800209dbd65"
+    }
+  ],
+  "editorial_cuts": [
+    0,
+    114,
+    261,
+    375,
+    540,
+    669,
+    792,
+    849
+  ],
+  "separate_continuous_beats": [
+    0,
+    51,
+    102,
+    210,
+    339,
+    432,
+    501
+  ],
+  "missing_takes": [
+    {
+      "screening": "private/LastSeat",
+      "keys": [
+        "lastcall",
+        "answerme"
+      ],
+      "cues": [
+        1,
+        2
+      ],
+      "policy": "Text only. Do not use older conflicting performances."
+    }
+  ]
+}

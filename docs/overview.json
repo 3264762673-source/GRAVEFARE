@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T08:30:54Z",
+  "updatedAt": "2026-12-25T16:57:32Z",
   "stage": "production",
   "stageLabel": "《冥票》剧情动画 · 南岸连续演出与实机复核",
   "works": [
@@ -38,6 +38,20 @@
       "status": "in_progress",
       "note": "",
       "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-after",
+      "title": "两声之后 · 重甲表演与人物弧线",
+      "status": "in_progress",
+      "note": "七号保留 14 帧停顿和回望。主片、字幕对照和终章分开复看，游戏录音单独核对。",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-transit",
+      "title": "给七号留个座位 · 五章之间",
+      "status": "in_progress",
+      "note": "四段过场共 12 镜。先对照七号、本地场景、车厢道具与现有剧情，低清、精修、游戏接入与完整包分步核验。",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }
   ],
   "docs": [
@@ -112,9 +126,111 @@
       "note": "",
       "workId": "cg-shots",
       "ownerSessionId": "01a29886-b71b-7441-a74c-3d632a37b0a3"
+    },
+    {
+      "id": "cg-after-review",
+      "title": "两声之后 · 十项审片与待办",
+      "path": "docs/execution/CG-AFTER/review.md",
+      "note": "含首次放映、窗边字幕对照、十项审片和音源版本差异。",
+      "workId": "cg-after",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-after-story",
+      "title": "两声之后 · 人物与分镜册",
+      "path": "docs/execution/CG-AFTER/AfterTwoTaps.pdf",
+      "note": "",
+      "workId": "cg-after",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-after-player",
+      "title": "两声之后 · 本地放映",
+      "path": "docs/execution/CG-AFTER/Review.html",
+      "note": "先看主片，终章单独开启。点退出盲看后可按帧复核。",
+      "workId": "cg-after",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-after-first",
+      "title": "首次放映 · 看完再开题",
+      "path": "docs/execution/CG-AFTER/FirstView.html",
+      "note": "保留原字幕，导演的对照独立打开。",
+      "workId": "cg-after",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-transit-task",
+      "title": "四段过场 · 制作记录",
+      "path": "docs/execution/CG-TRANSIT.md",
+      "note": "五章出口、实际素材与审查分工。",
+      "workId": "cg-transit",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }
   ],
-  "art": [],
-  "assets": [],
+  "art": [
+    {
+      "id": "cg-after-concept",
+      "title": "两声之后 · 概念",
+      "path": "docs/art/cg-after/concept.png",
+      "group": "七号，归队",
+      "tag": "",
+      "note": "",
+      "workId": "cg-after",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-after-cast",
+      "title": "杰克·沃德 · 人物设定",
+      "path": "docs/art/cg-after/cast.png",
+      "group": "七号，归队",
+      "tag": "",
+      "note": "",
+      "workId": "cg-after",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-after-performance",
+      "title": "南岸钟楼 · 原帧与握枪动作",
+      "path": "docs/execution/CG-AFTER/Performance.png",
+      "group": "两声之后",
+      "tag": "",
+      "note": "按主片第 540 至 668 帧的表面距离绘制小指曲线。",
+      "workId": "cg-after",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    }
+  ],
+  "assets": [
+    {
+      "id": "cg-after-lastseat",
+      "title": "末座车厢 · 含剧透 · 独立预演",
+      "path": "docs/execution/CG-AFTER/private/LastSeat.mp4",
+      "kind": "video",
+      "tag": "",
+      "note": "16.700 秒连续机位。私映版前两句只有字幕，主分支已有台词匹配的录音，场内同步待验。",
+      "workId": "cg-after",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-after-lowbank",
+      "title": "南岸钟楼 · 撞钟、列车与回望",
+      "path": "docs/execution/CG-AFTER/lowbank/Lowbank_clean.mp4",
+      "kind": "video",
+      "tag": "",
+      "note": "13.600 秒静音，三镜同一表演。手指和枪托的接触点可在本地叠加查看。",
+      "workId": "cg-after",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-after-film",
+      "title": "两声之后 · 28.3 秒动画预演",
+      "path": "docs/execution/CG-AFTER/AfterTwoTaps.mp4",
+      "kind": "video",
+      "tag": "",
+      "note": "原速 849 帧，英中字幕。主片独立于终章，无游戏入口。",
+      "workId": "cg-after",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    }
+  ],
   "scenes": []
 }

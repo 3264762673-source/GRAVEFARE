@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+<defs>
+ <linearGradient id="mist" x2="0" y2="1"><stop stop-color="#151e26"/><stop offset=".71" stop-color="#425e61"/><stop offset="1" stop-color="#121c20"/></linearGradient>
+ <radialGradient id="warm"><stop stop-color="#f7ac51" stop-opacity=".52"/><stop offset="1" stop-color="#f7964c" stop-opacity="0"/></radialGradient>
+ <radialGradient id="signal"><stop stop-color="#57ffd2" stop-opacity=".48"/><stop offset="1" stop-color="#23dea3" stop-opacity="0"/></radialGradient>
+ <linearGradient id="edge" x2=".98" y2=".32"><stop stop-color="#bd8343"/><stop offset=".14" stop-color="#374d50"/><stop offset=".52" stop-color="#293b43"/><stop offset="1" stop-color="#101720"/></linearGradient>
+ <pattern id="rib" width="17" height="70" patternUnits="userSpaceOnUse"><path d="M2 0v70" stroke="#6e8e8c" stroke-width="2" opacity=".6"/></pattern>
+ <pattern id="cross" width="150" height="50" patternUnits="userSpaceOnUse"><path d="M0 0l75 50 75-50M0 0h150M0 50h150" fill="none" stroke="#0a141d" stroke-width="9"/></pattern>
+ <pattern id="rain" width="167" height="142" patternUnits="userSpaceOnUse"><path d="M32 0l-4 31m95 3-6 42m-40 9-3 24m51 6-2 14M5 111l-2 18" fill="none" stroke="#cce4e5" opacity=".34" stroke-width="1.3"/></pattern>
+ <pattern id="etch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M2 0v5" stroke="#e8dfc7" stroke-width=".5"/></pattern>
+ <g id="lamp" fill="#fcbb70"><path d="M-3-5h6v11h-6z"/><circle r="52" fill="url(#warm)"/></g>
+</defs>
+<rect width="960" height="540" fill="url(#mist)"/>
+<path d="M0 0H960V170Q536 55 225 240L0 301Z" fill="#192a34"/>
+<path d="M0 64Q374-50 724 84L838 120M0 99Q356-14 663 93M-18 379Q535-51 1091 268M57 382Q494-5 1066 279" fill="none" stroke="#0d1e26" stroke-width="19"/>
+<path d="M-25 375Q549-50 1080 256" fill="none" stroke="#92825e" stroke-width="3"/>
+<path fill="url(#rib)" d="M0 44H598V129L0 306Z"/><path fill="url(#cross)" d="M0 90L960 2V48L0 136Z"/>
+<path fill="#14222b" d="M0 223l78-39h88v36h51v-36h51v84h44v26h56v-91h65v76h49v31h65v80H0Z"/>
+<path fill="#203441" d="M0 283L112 254V276H181V355H209V288H253V198H284V348H310V304H453V336H594V404H0Z"/>
+<path d="M-6 321H250L349 371H0M239 303H322L419 361M406 306h211m-56-22H824" stroke="#739198" stroke-width="3" fill="none"/>
+<path d="M0 354L960 367V540H0Z" fill="#16262e"/>
+<path d="M0 374L402 359 0 430M0 457L412 362 169 540H21M323 540L423 362 503 540" fill="#3b4d50"/>
+<path d="M0 426L408 358 37 540M270 540L418 358 670 540M0 493L398 361" fill="none" stroke="#c8996e" stroke-width="5"/>
+<path d="M0 452L920 394M0 500L920 411M0 384L920 378M0 403L920 385" stroke="#080f15" stroke-width="12"/>
+<path d="M0 439L384 368M199 540L410 361" stroke="#a6ada0" stroke-width="3" fill="none"/>
+<circle cx="471" cy="337" r="230" fill="url(#warm)"/>
+<use href="#lamp" x="351" y="331"/><use href="#lamp" x="382" y="330"/><use href="#lamp" x="412" y="330"/><use href="#lamp" x="442" y="330"/>
+<path fill="#0c161d" d="M97 407V0h19v407H97m84-19V0h13v388z"/><path d="M105 18l82 76-82 86 82 85-82 86" stroke="#111f23" stroke-width="12" fill="none"/>
+<g transform="translate(216 39)"><path d="M-12 0V45h24V0" fill="#91846b"/>
+<path d="M-82 133Q-63 116-61 86Q-57 21 0 25Q57 21 61 86Q63 116 82 133L82 142H-82Z" fill="#3b3833" stroke="#be9160" stroke-width="4"/>
+<path d="M-81 127h162M-65 105H65M-53 59H52M-33 38L-42 82-56 122" fill="none" stroke="#cf9a61" stroke-width="4"/>
+<ellipse cy="142" rx="84" ry="11" fill="#151a1c" stroke="#bf8453" stroke-width="4"/><path d="M0 131l-11 36" stroke="#c9965d" stroke-width="9"/><circle cx="-12" cy="163" r="10" fill="#9d764e"/></g>
+<g transform="translate(106 254)">
+<path d="M-8 145V40h16v105m-29-105V-27l21-15 21 15v67z" fill="#101d21" stroke="#92704e" stroke-width="4"/>
+<path d="M-15-25H15V32H-15Z" fill="#83ffd4"/><path d="M0-25v57m-14-28h28" stroke="#154331" stroke-width="4"/><circle r="132" fill="url(#signal)"/></g>
+<path fill="#6aceb9" opacity=".75" d="M97 397h18l42 65h-26l-5 3H81L95 429l-7-6zm-28 81h99l-26 7H90zm-9 32h103l-53 9H43z"/>
+<path d="M0 0H960V540H0Z" fill="url(#rain)"/>
+</svg>

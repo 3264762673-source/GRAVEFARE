@@ -1,0 +1,237 @@
+{
+  "title": "S10 · Review materials and supplied sources",
+  "date": "2026-12-25",
+  "compiler": "GameStudio Agent, editorial review",
+  "permitted_scope_of_this_edit": "Internal project screening only. Keep the private ending separate. Further uses require approval by the creator and rights holders.",
+  "owner_of_clearance": "Project producer and actual rights holders. No performer or rights signatures were provided to this review.",
+  "limitations": "Selected visible and audible sources and existing records. This records file identity, not legal clearance or an exhaustive bill of materials. Render dependencies can include unused resources.",
+  "source_records": [
+    {
+      "record": "docs/execution/CG-AFTER/qc/inputs.json",
+      "record_sha256": "a87756fa07826118c19da2070f28ac6b52da44968fe639fe8abd2cf334bad3b9",
+      "entries": 4,
+      "mismatches": []
+    },
+    {
+      "record": "docs/execution/CG-AFTER/conform/levels.json",
+      "record_sha256": "c5b385a031d6f9fefc2ae33995fcb3876433d12cd6be906d0316ef62bcf98802",
+      "entries": 26,
+      "mismatches": []
+    },
+    {
+      "record": "docs/execution/CG-AFTER/private/v002/qc/LastSeat_offline_v002/manifest.json",
+      "record_sha256": "a82bcea4274622f07761266431ac802e26f230f18fdd1e6e9ac3c194449a27ef",
+      "entries": 205,
+      "mismatches": []
+    },
+    {
+      "record": "docs/execution/CG-1223/GRAVEFARE/SC06/LastSeat/v001/source/audio/inputs.json",
+      "record_sha256": "da9c4b61077b8014bc828a8e286a1c70233979a02564ae931ad816f10cef7a5e",
+      "entries": 33,
+      "mismatches": []
+    }
+  ],
+  "layout": {
+    "use": "Local concept, cast, storyboard and performance layouts. All linked illustrations are project files. The two vector layout drawings are excluded from the 3D animation.",
+    "linked_files_sha256": {
+      "docs/execution/CG-1223/GRAVEFARE/SC00/P15/v001/review/contacts/clean/L077_M1610.png": "7a117700121ae9f494d4d3ca70a507531ddb4d1e422cad652dd7b8b1f2fa32f1",
+      "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/review/frames/L034.png": "3d0edae1bbb7158264ebae2be0bcb488f221e447608aeff907c7011316495837",
+      "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/review/frames/L062.png": "801a7611682755028e5fe3e48605d03d37b526b74acec42f6a171e77f3abff07",
+      "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/review/frames/L122.png": "b9c174396b93ff5a60137fb1f41f656c7267327efdb73c4a648b8d2f3713afd8",
+      "docs/execution/CG-1223/GRAVEFARE/SC05/E11/v001/review/contacts/000033.png": "7574401e9a1a0823ceb56adba9f686cc3d61744e499bccf242cd2d1f17a9144d",
+      "docs/execution/CG-1223/v001/reference/v001/Finn_front.png": "3e6b239b2daf2daf96b797127bda6c43271c0551c1e56257bdd95f1a92210e47",
+      "docs/execution/CG-1223/v001/reference/v001/KnockStudy_glove.png": "1a504a312e7ca0c1daecee9668b7861f2e14fabff633edfda46f76194d23996c",
+      "docs/execution/CG-1223/v001/reference/v001/Ward_back.png": "48cc5500eb9fba0eba48885201a8318f648819bab719be65b1919ada8f98e2f3",
+      "docs/execution/CG-1223/v001/reference/v001/Ward_front.png": "0c1de4152ba84492aa264a6c988801ec59e628ba8a9c9d471c305269cc9c225d",
+      "docs/execution/CG-1223/v001/reference/v001/Ward_left.png": "afc395b88f5cee518f384615e46c2ae43c6f2608fa2175c7750e4e2c24136497",
+      "docs/execution/CG-AFTER/lowbank/frames/B008.png": "7471d407c37f7a0561e53fac5c99ebf1bbc77f3d0fdc4aef150d5096f6520911",
+      "docs/execution/CG-AFTER/lowbank/frames/B114.png": "0e9265b49679337779ee0117938d0ad053c54ecfea2bfd02bbefb016e0f789dd",
+      "docs/execution/CG-AFTER/lowbank/frames/B324.png": "49d820050b063500dbf577f63f83335e0e00c46066735ed69415c8aedc7c4449",
+      "docs/execution/CG-AFTER/plates.css": "625496dce97e0a9c3e70e1ef9495cf4145b4a0188e50258f9f45aa5488744959",
+      "docs/execution/CG-AFTER/platform.svg": "328bf1e83b71c09ba1aed33c209afbaca7c944cad680faeb8589bcd594e4bbce",
+      "docs/execution/CG-AFTER/ward.svg": "a494374822e2dcfb92909473406d2529474b57356a82389565e456de0603c224",
+      "docs/execution/CG-ECHO/beauty_056.png": "65841153a1fc019b936b85e7713c53df7d79639f782d5523b13411dd515798c4",
+      "docs/execution/CG-KNOCK/Side_077.png": "0da9ea4fac4af9e7cea59ea38c4dff91cd6bc329eec42a3487df26de22b6b159",
+      "docs/execution/CG-KNOCK/Side_099.png": "2b0d9e00fe13fc6c706f436d4208ca3d7c1e742108e7f28494b0df95910008a9",
+      "docs/execution/CG-KNOCK/Side_108.png": "ebcb4a2c70c738b4219610bf2e5548d6d1ebc6c3e01e2b026e9db1fb378115e4",
+      "docs/execution/CG-MARCH/after/Ward_Helmet.png": "37631b430eb1cf1ecce6cd15c12427904a4244c6df05c01749bee47249ef2c70",
+      "docs/execution/CG-MARCH/after/Ward_Support.png": "3fd9fbaa9ec0d73dcb985557ca2424b95e2c65e16adb23d31bfa11c9236f681c",
+      "docs/execution/CG-MARCH/after/Ward_Trigger.png": "4887712aa99f317bde196ba28c1dfb08d5d7107a1e457a68d6704396136442ab",
+      "docs/execution/CG-REACH/final_4730.png": "bf3029de2cc0b5db2946624af1c2e3702ba65666668450a9cbda12ea2c147ca0",
+      "docs/execution/CG-SHORE/harbour_m0031.png": "3e76762a8befb48ca43cbd71135482bd724b19ed7c6cd5d61dc2451aa6658a5f"
+    },
+    "fonts": [
+      {
+        "font": "assets/fonts/cormorant-garamond/font.ttf",
+        "sha256": "b20b7d9626dd956b2c5e558692ad328b1f19e3275e2782db4fa07670d83f35e0",
+        "notice": "Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)",
+        "terms": "SIL Open Font License 1.1",
+        "license_file": "assets/fonts/cormorant-garamond/licenses/OFL.txt"
+      },
+      {
+        "font": "assets/fonts/noto-serif-sc/font.ttf",
+        "sha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+        "notice": "Copyright 2012 Google Inc. All Rights Reserved.",
+        "terms": "SIL Open Font License 1.1",
+        "license_file": "assets/fonts/noto-serif-sc/licenses/OFL.txt"
+      },
+      {
+        "font": "assets/fonts/noto-sans-sc/font.ttf",
+        "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+        "notice": "Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'",
+        "terms": "SIL Open Font License 1.1",
+        "license_file": "assets/fonts/noto-sans-sc/licenses/OFL.txt"
+      }
+    ]
+  },
+  "performance": {
+    "use": "Existing game assets reused in a private offline camera study",
+    "selected_scenes_sha256": {
+      "game/induction/cg/march/Ward.tscn": "d26d8d74b244cd1c9128554e5ee81cdfd5b586bb2be1e97f86e1e6afa5e59fb4",
+      "game/induction/cg/march/RifleHands.tscn": "fb0eb480fcbab6712dc0d1a05704b537a100e1584ed5c6c0cc2b3517b4193bdb",
+      "game/seven/harness/HandRig.tscn": "019fb6626c472cd73c69eb822df7476f1f1dc5852d0d82cff9cca1f944fa3bb5",
+      "assets/models/V2-MARINE/V2-MARINE.tscn": "a306060ea4df3c541ee8dfa9fce0aadb26f9de8a6bebed4a712ef6c79eb80077",
+      "assets/models/V2-BOLTER/V2-BOLTER.tscn": "16e4a032ea71d776762b2df5ef8523900f345460379c0ba666bba525fb6ff601",
+      "game/induction/FieldBelfry.tscn": "b698891effdcb2fc57fd6399a88d3c9bf071f215291a17476fcb97fe8f58e40b",
+      "effects/cg_belfry/Departure.tscn": "cb08b3be53b83950d4daf34144f6e18f0a408add939014d8f7549246772b6af7",
+      "game/induction/last_train/LastTrain.tscn": "673c48150e124c5ecdc6e20175546310c081a2329d8552d609767d49c4c49201",
+      "game/greyline/coach/LastSeat.tscn": "10a7b0f5e3f3774ccd094ba6b1c813eacc9ea930637dc68463752afed8250f90"
+    },
+    "resolved_models": [
+      {
+        "wrapper": "assets/models/V2-MARINE/V2-MARINE.tscn",
+        "payload": "assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/V2-MARINE-HD--33a2ae8d.glb",
+        "sha256": "06d6ed53bce5a3f28c712fdd10cd883a58b580d35c1e6f421f5c889eb2a9f37d",
+        "metadata": "assets/models/V2-MARINE-HD/V2-MARINE-HD--33a2ae8d/asset-manifest.json",
+        "source": "generated",
+        "status": "validated",
+        "visual_review": "passed",
+        "lifecycle_state": "pending_review",
+        "adoption": "adopted"
+      },
+      {
+        "wrapper": "assets/models/V2-BOLTER/V2-BOLTER.tscn",
+        "payload": "assets/models/V2-BOLTER/V2-BOLTER.glb",
+        "sha256": "5404c6f235f6211ed9834035b50c9cda532d11dd7cb87340128dc660c433b330",
+        "metadata": "assets/models/V2-BOLTER/asset-manifest.json",
+        "source": "generated",
+        "status": "validated",
+        "visual_review": "passed",
+        "lifecycle_state": "pending_review",
+        "adoption": "no adoption field"
+      }
+    ],
+    "metadata_note": "The V2-MARINE wrapper loads the HD GLB. The old base manifest retains needs_review and an adopted D46 entry. The resolved GLB manifests show passed visual reviews and a pending lifecycle. These records are preserved. No new model approval was inferred.",
+    "older_manifest": "assets/models/V2-MARINE/asset-manifest.json"
+  },
+  "sound": {
+    "cast_log": "docs/execution/CG-1223/v001/02-casting.csv",
+    "cues": [
+      {
+        "cue": "flood",
+        "role": "driver",
+        "use": "main",
+        "supplied_recording": "audio/rail_english/prologue/flood.wav",
+        "clearance_as_recorded": "Not cleared for new uses"
+      },
+      {
+        "cue": "knockback",
+        "role": "child",
+        "use": "main",
+        "supplied_recording": "audio/rail_english/prologue/knockback.wav",
+        "clearance_as_recorded": "Not cleared for new uses"
+      },
+      {
+        "cue": "rear",
+        "role": "seven",
+        "use": "main",
+        "supplied_recording": "audio/rail_english/rear.wav",
+        "clearance_as_recorded": "Not cleared for new uses"
+      },
+      {
+        "cue": "count",
+        "role": "driver",
+        "use": "main",
+        "supplied_recording": "audio/rail_english/count.wav",
+        "clearance_as_recorded": "Not cleared for new uses"
+      },
+      {
+        "cue": "correction",
+        "role": "child",
+        "use": "main",
+        "supplied_recording": "audio/rail_english/correction.wav",
+        "clearance_as_recorded": "Not cleared for new uses"
+      },
+      {
+        "cue": "here",
+        "role": "child",
+        "use": "main",
+        "supplied_recording": "audio/rail_english/here.wav",
+        "clearance_as_recorded": "Not cleared for new uses"
+      },
+      {
+        "cue": "lastcall",
+        "role": "ray",
+        "use": "omitted recording, subtitle only",
+        "supplied_recording": null,
+        "clearance_as_recorded": "Not cleared for new uses"
+      },
+      {
+        "cue": "answerme",
+        "role": "driver",
+        "use": "omitted recording, subtitle only",
+        "supplied_recording": null,
+        "clearance_as_recorded": "Not cleared for new uses"
+      },
+      {
+        "cue": "fortyeight",
+        "role": "seven",
+        "use": "ending",
+        "supplied_recording": "audio/rail_english/fortyeight.wav",
+        "clearance_as_recorded": "Not cleared for new uses"
+      },
+      {
+        "cue": "spring",
+        "role": "child",
+        "use": "ending",
+        "supplied_recording": "audio/rail_english/spring.wav",
+        "clearance_as_recorded": "Not cleared for new uses"
+      }
+    ],
+    "main_mix": "The 26 inputs for conform include dry and wet dialogue to compare, existing stems, cues, the reply and the bell. See conform/result.md for actual levels and exclusions.",
+    "bell": "game/d54/m1_belfry/audio/bell_toll.wav",
+    "reply": {
+      "take": "audio/field_takes/reply.wav",
+      "record": "audio/field_takes/sources.json",
+      "source": {
+        "source": "wood.wav",
+        "contacts": [
+          2.58,
+          3.59
+        ]
+      },
+      "wood_source_as_listed": {
+        "source": "audio/sfx/_source/blade_chop__3.mp3",
+        "title": "HitWood",
+        "author": "NoisyRedFox",
+        "sha256": "d4ba34d21c7d104ae2caab07d085459a13a655f8bb8bc66c280ca2eb466730ff",
+        "license_reported": "CC0-1.0",
+        "start": 0,
+        "seconds": 0.10086167800453515
+      }
+    },
+    "ending_mix": "docs/execution/CG-1223/GRAVEFARE/SC06/LastSeat/v001/master/stems/mix.wav",
+    "ending_score": "audio/field_score/mail/present.ogg",
+    "ending_record": "docs/execution/CG-1223/GRAVEFARE/SC06/LastSeat/v001/source/audio/mix.json",
+    "ending_use": "The existing project mix supplies the score, voices and sounds as recorded. The two omitted takes use conflicting words.",
+    "next_clearance": "Confirm performer identities, consent and permitted uses for each retained or replacement voice, music and sound recording before distribution. Recheck changes against the master and cue list."
+  },
+  "review_files_sha256": {
+    "docs/execution/CG-AFTER/AfterTwoTaps.mp4": "e587dd6e23aeb639e6968c2fabcb39a49a4f394f94be0e6f2c5da79ca7136bfe",
+    "docs/execution/CG-AFTER/private/LastSeat.mp4": "1e88b4999d26ad9d2d5e730b3660a26eab967d81e3acb1d4b7e6d8dcdf7b7150",
+    "docs/execution/CG-AFTER/lowbank/Lowbank_clean.mp4": "84ea9308e84f410c2aa60af645a47026b5ac9c5d0bb92d76171396efdbf1f44f",
+    "docs/execution/CG-AFTER/Review.html": "a3a82fac0d602663526cc870354253bf3765ef44eaacd0fcacf09a6707ad84e4",
+    "docs/execution/CG-AFTER/AfterTwoTaps.review.pdf": "f0c73e1763243784fcd51a111b3ca4956b7935e38445ec054c116baba2f0dbfc",
+    "docs/execution/CG-AFTER/Performance.png": "7f65a654213586b6d1a1b9b90db5ef7d3aab88a059c0d9b0aedcb0440582af3e"
+  }
+}

@@ -1,0 +1,155 @@
+{
+  "source": "docs/execution/CG-AFTER/private/LastSeat.mp4",
+  "operator": "game-media-post, caption.py --mode mux and check.py --content, with the project QC toolchain (FFmpeg 7.1, Studio ffprobe 9.0.2).",
+  "mux": {
+    "verified": true,
+    "duration_s": 16.7,
+    "nb_frames": 501,
+    "notes": [
+      "an MPEG-4 container has no per-track title this tool can write back (English, 中文 would be dropped), so the tracks are reported with no title; .mkv keeps the names"
+    ],
+    "streams": [
+      {
+        "index": 0,
+        "codec": "mov_text",
+        "language": "eng",
+        "title": null,
+        "default": true
+      },
+      {
+        "index": 1,
+        "codec": "mov_text",
+        "language": "zho",
+        "title": null,
+        "default": false
+      }
+    ]
+  },
+  "analysis": {
+    "status": "completed",
+    "ok": true,
+    "failed": 0,
+    "warnings": 2,
+    "rows": [
+      {
+        "check": "duration",
+        "status": "PASS",
+        "value": "16.70s",
+        "expected": "<= 43200s"
+      },
+      {
+        "check": "aspect",
+        "status": "PASS",
+        "value": "16:9",
+        "expected": "16:9/9:16/1:1/4:3"
+      },
+      {
+        "check": "resolution",
+        "status": "PASS",
+        "value": "2560x1440",
+        "expected": "short side >= 720"
+      },
+      {
+        "check": "fps",
+        "status": "PASS",
+        "value": "30",
+        "expected": "<= 60"
+      },
+      {
+        "check": "vfr",
+        "status": "PASS",
+        "value": "constant",
+        "expected": "constant"
+      },
+      {
+        "check": "video codec",
+        "status": "PASS",
+        "value": "h264",
+        "expected": "h264/hevc/prores/av1/vp9"
+      },
+      {
+        "check": "colour",
+        "status": "PASS",
+        "value": "bt709/bt709",
+        "expected": "bt709/bt709 tagged (or HDR)"
+      },
+      {
+        "check": "file size",
+        "status": "PASS",
+        "value": "43.3 MB",
+        "expected": "<= 262144 MB"
+      },
+      {
+        "check": "audio",
+        "status": "PASS",
+        "value": "aac 2ch 48000Hz",
+        "expected": "present"
+      },
+      {
+        "check": "subtitles",
+        "status": "PASS",
+        "value": "2 (eng, zho)",
+        "expected": "every track tagged with its language"
+      },
+      {
+        "check": "loudness",
+        "status": "WARN",
+        "value": "-16.1 LUFS",
+        "expected": "-14 ± 2 LUFS"
+      },
+      {
+        "check": "true peak",
+        "status": "PASS",
+        "value": "-2.0 dBTP",
+        "expected": "<= -1 dBTP (+0.1 dB tolerance)"
+      },
+      {
+        "check": "black",
+        "status": "PASS",
+        "value": "0% black",
+        "expected": "<= 10% black"
+      },
+      {
+        "check": "frozen",
+        "status": "PASS",
+        "value": "longest 0.0s",
+        "expected": "<= 5.0s frozen"
+      },
+      {
+        "check": "first frame",
+        "status": "WARN",
+        "value": "luma 14, spread 1.4",
+        "expected": "spread >= 4 (not one flat colour)"
+      },
+      {
+        "check": "flashes",
+        "status": "PASS",
+        "value": "0",
+        "expected": "no single frame unlike both its neighbours"
+      },
+      {
+        "check": "frame timing",
+        "status": "PASS",
+        "value": "0 missing in 0 gaps (501 frames, usual step 33.3 ms)",
+        "expected": "one frame every usual step (the median), no gap and no repeated time"
+      },
+      {
+        "check": "silence",
+        "status": "PASS",
+        "value": "0% silent",
+        "expected": "<= 50% below -50 dBFS"
+      },
+      {
+        "check": "dropouts",
+        "status": "PASS",
+        "value": "0",
+        "expected": "no digital-silence gap under 1 s with sound on both sides"
+      }
+    ]
+  },
+  "contact_sheet": {
+    "path": "last-seat-look.png",
+    "status": "failed",
+    "note": "The post tool wrote the PNG but the Studio ffprobe executable did not recognize PNG during its output check. The PNG was opened separately with sips and by the reviewer. This is not a pass from look.py."
+  }
+}

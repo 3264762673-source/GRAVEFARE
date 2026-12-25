@@ -1,0 +1,107 @@
+{
+  "schema": "gravefare-cg-qc/1",
+  "profile": "master",
+  "kind": "film",
+  "target": {
+    "min_size": [
+      2560,
+      1440
+    ],
+    "fps": 30,
+    "frames": 501
+  },
+  "tools": {
+    "ffmpeg": "ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "failures": [],
+  "review": [],
+  "subtitles": [
+    {
+      "file": "LastSeat.en.srt",
+      "bytes": 300,
+      "sha256": "cedb782a2fc8d3e7475ea69b3feacfcb22c144c3e616ad6c7e102c1a85b45d92",
+      "cues": 4,
+      "end_ms": 14330
+    },
+    {
+      "file": "LastSeat.zh.srt",
+      "bytes": 305,
+      "sha256": "32c2bd0e2b95b86be000646504b3a86bffde041f0f20a8febef1e279f6830645",
+      "cues": 4,
+      "end_ms": 14330
+    }
+  ],
+  "unchecked": [],
+  "art_approval": "human_review_required",
+  "source": {
+    "file": "LastSeat.mp4",
+    "bytes": 45381287,
+    "sha256": "1e88b4999d26ad9d2d5e730b3660a26eab967d81e3acb1d4b7e6d8dcdf7b7150"
+  },
+  "format": {
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration": "16.700000",
+    "size": "45381287",
+    "bit_rate": "21739538"
+  },
+  "video": {
+    "index": 0,
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 2560,
+    "height": 1440,
+    "sample_aspect_ratio": "1:1",
+    "display_aspect_ratio": "16:9",
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "field_order": "progressive",
+    "r_frame_rate": "30/1",
+    "avg_frame_rate": "30/1",
+    "start_time": "0.000000",
+    "duration": "16.700000",
+    "bit_rate": "21480908",
+    "nb_frames": "501",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "audio": {
+    "index": 1,
+    "codec_name": "aac",
+    "codec_type": "audio",
+    "sample_rate": "48000",
+    "channels": 2,
+    "channel_layout": "stereo",
+    "r_frame_rate": "0/0",
+    "avg_frame_rate": "0/0",
+    "start_time": "0.000000",
+    "duration": "16.700000",
+    "bit_rate": "248091",
+    "nb_frames": "784",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "timeline": {
+    "frames": 501,
+    "seconds": 16.7,
+    "start_s": 0.0,
+    "max_grid_error_ms": 0.0
+  },
+  "sync": {
+    "start_delta_ms": 0.0,
+    "end_delta_ms": 4.0,
+    "decoded_audio_seconds": 16.704
+  },
+  "mix": {
+    "integrated_lufs": -16.07,
+    "true_peak_dbtp": -2.03,
+    "range_lu": 9.6
+  },
+  "status": "TECHNICAL_PASS",
+  "exit_code": 0
+}

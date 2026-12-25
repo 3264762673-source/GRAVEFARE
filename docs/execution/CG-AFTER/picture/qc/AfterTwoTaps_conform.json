@@ -1,0 +1,225 @@
+{
+  "scope": "PRIVATE STUDY",
+  "frames": 849,
+  "fps": 30,
+  "duration": 28.3,
+  "preset": "medium",
+  "review_crf": 15,
+  "audio": "Separate WAV only. Ignore every camera track.",
+  "inputs": [
+    {
+      "file": "Prologue_v001_mix.mov",
+      "sha256": "72eac0c1aa2bb98312e4bc123a97932342e11d74181af81898c429e91eec8377",
+      "format": "yuv444p10le",
+      "source": [
+        1419,
+        1680
+      ],
+      "output": [
+        0,
+        261
+      ]
+    },
+    {
+      "file": "Lowbank_clean.mp4",
+      "sha256": "84ea9308e84f410c2aa60af645a47026b5ac9c5d0bb92d76171396efdbf1f44f",
+      "format": "yuv420p",
+      "source": [
+        0,
+        408
+      ],
+      "output": [
+        261,
+        669
+      ]
+    },
+    {
+      "file": "F09_v001_mix.mov",
+      "sha256": "d6ddbf011e53527beb98b47a530795866064d5d5ba8849cac4c3a929c61f0d8e",
+      "format": "yuv444p10le",
+      "source": [
+        0,
+        123
+      ],
+      "output": [
+        669,
+        792
+      ]
+    },
+    {
+      "file": "E11_v001_mix.mov",
+      "sha256": "d819131f72ea198f7193cec1792faf95a534eb14782e8aecbb83dd899da5a5fb",
+      "format": "yuv444p10le",
+      "source": [
+        0,
+        57
+      ],
+      "output": [
+        792,
+        849
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "file": "AfterTwoTaps.mp4",
+      "sha256": "96133dbc0d768908e0c38c5c1046a233482ab36b706f35d5bd72d4b02a995b79",
+      "status": "REVIEW",
+      "review": [
+        {
+          "code": "freeze",
+          "start_s": 22.3,
+          "end_s": 22.8,
+          "tail": false
+        },
+        {
+          "code": "freeze",
+          "start_s": 25.9,
+          "end_s": 26.4,
+          "tail": false
+        }
+      ],
+      "bytes": 42498647,
+      "faststart": true,
+      "qc": "qc/AfterTwoTaps.json",
+      "taps": {
+        "decoded_samples": 1358848,
+        "peaks": [
+          306528,
+          355008,
+          1271328,
+          1319808
+        ],
+        "spacing_samples": [
+          48480,
+          48480
+        ],
+        "last_half_second_peak_dbfs": -200.0
+      },
+      "mix": {
+        "integrated_lufs": -16.01,
+        "true_peak_dbtp": -3.52,
+        "range_lu": 11.2
+      },
+      "sync": {
+        "start_delta_ms": 0.0,
+        "end_delta_ms": 9.333,
+        "decoded_audio_seconds": 28.309333
+      }
+    },
+    {
+      "file": "AfterTwoTaps_clean.mp4",
+      "sha256": "b0b69cf638d45beb26f146fa637f1cbc918f5365513a1e5a50750c5e915865d4",
+      "status": "REVIEW",
+      "review": [
+        {
+          "code": "freeze",
+          "start_s": 22.3,
+          "end_s": 22.8,
+          "tail": false
+        },
+        {
+          "code": "freeze",
+          "start_s": 25.9,
+          "end_s": 26.4,
+          "tail": false
+        }
+      ],
+      "bytes": 41720736,
+      "faststart": true,
+      "qc": "qc/AfterTwoTaps_clean.json",
+      "taps": null,
+      "mix": null,
+      "sync": null
+    },
+    {
+      "file": "AfterTwoTaps_master.mov",
+      "sha256": "10f88755ff8a22938477db4d44f17956131b7fd96923a43f80d8024dc3fc7ea4",
+      "status": "REVIEW",
+      "review": [
+        {
+          "code": "freeze",
+          "start_s": 22.3,
+          "end_s": 22.8,
+          "tail": false
+        }
+      ],
+      "bytes": 148793235,
+      "faststart": true,
+      "qc": "qc/AfterTwoTaps_master.json",
+      "taps": {
+        "decoded_samples": 1358400,
+        "peaks": [
+          306528,
+          355008,
+          1271328,
+          1319808
+        ],
+        "spacing_samples": [
+          48480,
+          48480
+        ],
+        "last_half_second_peak_dbfs": -200.0
+      },
+      "mix": {
+        "integrated_lufs": -16.0,
+        "true_peak_dbtp": -3.48,
+        "range_lu": 11.2
+      },
+      "sync": {
+        "start_delta_ms": 0.0,
+        "end_delta_ms": -0.0,
+        "decoded_audio_seconds": 28.3
+      }
+    },
+    {
+      "file": "AfterTwoTaps_timecode.mp4",
+      "sha256": "b2a8ac8fe45431e1bc3a972746036b92c474b2cc1f411b3673831bba70e02e5d",
+      "status": "REVIEW",
+      "review": [
+        {
+          "code": "freeze",
+          "start_s": 22.3,
+          "end_s": 22.8,
+          "tail": false
+        },
+        {
+          "code": "freeze",
+          "start_s": 25.9,
+          "end_s": 26.4,
+          "tail": false
+        }
+      ],
+      "bytes": 42750812,
+      "faststart": true,
+      "qc": "qc/AfterTwoTaps_timecode.json",
+      "taps": {
+        "decoded_samples": 1358848,
+        "peaks": [
+          306528,
+          355008,
+          1271328,
+          1319808
+        ],
+        "spacing_samples": [
+          48480,
+          48480
+        ],
+        "last_half_second_peak_dbfs": -200.0
+      },
+      "mix": {
+        "integrated_lufs": -16.01,
+        "true_peak_dbtp": -3.52,
+        "range_lu": 11.2
+      },
+      "sync": {
+        "start_delta_ms": 0.0,
+        "end_delta_ms": 9.333,
+        "decoded_audio_seconds": 28.309333
+      }
+    }
+  ],
+  "art_approval": "human_review_required",
+  "soundtrack_sha256": "8c9e44027a28eb2d0674c71d4f48bced7e8584c01bd8c3b6e1d544a2f114b167",
+  "status": "REVIEW"
+}

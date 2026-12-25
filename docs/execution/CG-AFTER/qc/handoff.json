@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-25",
+  "phase": "Private screening only",
+  "scope": "Review versions for creator feedback. No screen, media or player route has been added to the game.",
+  "studio": [
+    {
+      "id": "concept",
+      "entry": "两声之后 · 概念与色彩",
+      "version": "d9b0cd02-a774-4539-9e31-b005931aab54"
+    },
+    {
+      "id": "cast",
+      "entry": "七号 · 杰克·沃德的盔甲和持枪侧",
+      "version": "db46834e-fcda-4530-8df7-e70dbb5e2b0f"
+    },
+    {
+      "id": "story",
+      "entry": "《两声之后》· 七页人物与分镜册",
+      "version": "94eb8be4-23fd-4a32-9e43-d92e99ad45af"
+    },
+    {
+      "id": "performance",
+      "entry": "《两声之后》· 钟楼原帧与手部动作复核",
+      "version": "bd33f0ab-5657-4865-907e-04808bfabcea"
+    },
+    {
+      "id": "review",
+      "entry": "《两声之后》· 独立放映与十项审片记录",
+      "version": "0439a76e-4d87-4f5f-8546-007fb5a6845b"
+    },
+    {
+      "id": "film",
+      "entry": null,
+      "version": null,
+      "reason": "此文件格式暂不能作为正式资产交付"
+    },
+    {
+      "id": "lastseat",
+      "entry": null,
+      "version": null,
+      "reason": "此文件格式暂不能作为正式资产交付"
+    },
+    {
+      "id": "lowbank",
+      "entry": null,
+      "version": null,
+      "reason": "此文件格式暂不能作为正式资产交付"
+    }
+  ],
+  "clip_delivery": "Studio declined MP4 formal assets. The working files and their paths are recorded in the project overview. The separate review card is a Markdown document. An attempted bundle of document and media was declined because only formal assets accept dependencies. No MP4 was renamed or converted to bypass that restriction.",
+  "lowbank": "The operator and the main checkout each attempted the same formal asset key. Neither received a version ID.",
+  "runs": {
+    "preparation": {
+      "version": "1c224e1f",
+      "engine": "4.7.2.stable.editor_host.custom_build",
+      "main_changed": [
+        {
+          "id": "20261225-165310-scripts-2759",
+          "scripts": 1870,
+          "changed": true,
+          "errors": 0
+        },
+        {
+          "id": "20261225-170526-scripts-9269",
+          "scripts": 1870,
+          "changed": true,
+          "errors": 0
+        }
+      ],
+      "frozen": {
+        "id": "20261225-170936-scripts-c013",
+        "bootstrap_diagnostics": 12,
+        "strict_import_errors": 0,
+        "checked_scripts": 1870,
+        "failed_scripts": 0,
+        "stale_imports": 0,
+        "failed_imports": 0,
+        "changed": false
+      }
+    },
+    "contact_overlay": [
+      "Chrome 159.0.8154.113",
+      "Bell 1411.64 mm · Tip 39.012 mm · Stock 0.045 mm · Muzzle 1.363 m · Head -21.3°",
+      "LOWBANK_REVIEW B407 13.567 s []"
+    ],
+    "browser_assertions": [
+      "Chrome 159.0.8154.113",
+      "PASS desktop native tracks [0, 0] local URLs 3 contact frames [191, 222, 794, 825]",
+      "PASS both films, blind and review, EN/ZH, tap and arrows [(568, 320), (667, 375), (844, 390), (1024, 540), (320, 568)]",
+      "PASS touch native tracks [0, 0] local URLs 3 contact frames [191, 222, 794, 825]"
+    ],
+    "screen_units": "CSS pixels. Width and height, blind (0), review (1), full-screen (2), then picture, captions, controls as top and bottom pairs and document width.",
+    "before": [
+      "Chrome 159.0.8154.113",
+      "844 390 0 [[93, 532], [532, 606], [683, 727], 844]",
+      "844 390 1 [[93, 532], [532, 606], [683, 727], 844]",
+      "844 390 2 [[12, 218], [218, 267], [334, 378], 844]",
+      "667 375 0 [[93, 441], [441, 516], [593, 637], 667]",
+      "667 375 1 [[93, 441], [441, 516], [593, 637], 667]",
+      "667 375 2 [[12, 203], [203, 252], [319, 363], 667]",
+      "568 320 0 [[138, 444], [444, 524], [598, 696], 568]",
+      "568 320 1 [[138, 444], [444, 524], [599, 697], 568]",
+      "568 320 2 [[12, 148], [148, 197], [262, 308], 568]",
+      "320 568 0 [[138, 304], [304, 384], [460, 558], 320]",
+      "320 568 1 [[138, 304], [304, 384], [460, 558], 320]",
+      "320 568 2 [[12, 302], [302, 382], [458, 556], 320]",
+      "1024 540 0 [[93, 391], [391, 466], [543, 587], 1024]",
+      "1024 540 1 [[93, 391], [391, 466], [543, 587], 1024]",
+      "1024 540 2 [[12, 332], [332, 407], [484, 528], 1024]"
+    ],
+    "after": [
+      "Chrome 159.0.8154.113",
+      "844 390 0 [[62, 306], [306, 382], [194, 338], 844]",
+      "844 390 1 [[62, 306], [306, 382], [194, 338], 844]",
+      "844 390 2 [[4, 310], [310, 386], [168, 312], 844]",
+      "667 375 0 [[62, 291], [291, 367], [186, 330], 667]",
+      "667 375 1 [[62, 291], [291, 367], [186, 330], 667]",
+      "667 375 2 [[30, 269], [269, 345], [161, 305], 667]",
+      "568 320 0 [[62, 236], [236, 312], [159, 303], 568]",
+      "568 320 1 [[62, 236], [236, 312], [159, 303], 568]",
+      "568 320 2 [[30, 214], [214, 290], [133, 277], 568]",
+      "320 568 0 [[138, 304], [304, 384], [460, 558], 320]",
+      "320 568 1 [[138, 304], [304, 384], [460, 558], 320]",
+      "320 568 2 [[12, 302], [302, 382], [458, 556], 320]",
+      "1024 540 0 [[62, 445], [445, 521], [264, 408], 1024]",
+      "1024 540 1 [[62, 445], [445, 521], [264, 408], 1024]",
+      "1024 540 2 [[27, 437], [437, 513], [242, 386], 1024]"
+    ],
+    "playback_units": "Name, speed, then elapsed seconds, muted, rate, last UI frame, dropped frames, first presented frame, last presented frame, frame callbacks, unique callbacks, out-of-order callbacks.",
+    "desktop_before_short_screen_revision": [
+      "Chrome 159.0.8154.113",
+      "main 1 [28.3, True, 1, 848, 0, 0, 848, 849, 849, 0]",
+      "ending 1 [16.7, True, 1, 500, 0, 0, 500, 501, 501, 0]",
+      "main 0.25 [28.3, True, 0.25, 848, 0, 0, 848, 849, 849, 0]",
+      "ending 0.25 [16.7, True, 0.25, 500, 0, 0, 500, 501, 501, 0]",
+      "BROWSER_PLAYBACK_COMPLETE []"
+    ],
+    "landscape_844_by_390_after_revision": [
+      "Chrome 159.0.8154.113",
+      "main 1 [28.3, True, 1, 848, 0, 0, 848, 849, 849, 0]",
+      "ending 1 [16.7, True, 1, 500, 0, 0, 500, 501, 501, 0]",
+      "main 0.25 [28.3, True, 0.25, 848, 0, 0, 848, 849, 849, 0]",
+      "ending 0.25 [16.7, True, 0.25, 500, 0, 0, 500, 501, 501, 0]",
+      "BROWSER_PLAYBACK_COMPLETE []"
+    ],
+    "presented_samples": [
+      "Chrome 159.0.8154.113",
+      "C 70 presented",
+      "R 19 presented",
+      "BROWSER_FRAME_MARKS []"
+    ],
+    "quiet_comparison": [
+      "Chrome 159.0.8154.113",
+      "Q 81 presented",
+      "POST_SAMPLES []",
+      "657 697 unique 40 equal-to-previous [] shape (547, 972, 3) min-different 15470",
+      "669 684 unique 15 equal-to-previous [] shape (547, 972, 3) min-different 15470",
+      "764 805 unique 41 equal-to-previous [] shape (547, 972, 3) min-different 15907",
+      "777 792 unique 15 equal-to-previous [] shape (547, 972, 3) min-different 15907"
+    ],
+    "packet_comparison": "Before and after subtitle mux. Stream index to packet count and digest of the PTS, duration and packet data digest list. True means identical.",
+    "packet_digests": [
+      "AfterTwoTaps.mp4 {0: [849, '04c95919b73250b2f5a8670c1c6b2f6ec9a1999a88fd11e9c4eb8ebb4231b913'], 1: [1328, '00f28986acbff3621e40b8de8979620720693fe13af2f807140b523c9356894f']} True",
+      "private/LastSeat.mp4 {0: [501, '3acc1d22fbf29e6a5db38db616f35b73a8b360181be192679760f2541c4ca89e'], 1: [784, 'c2eb4476fd0bab5d5706bcd3b2c6ba0b3a075a2df7c6ff332f7a31a3af86c97c']} True"
+    ]
+  },
+  "pending": [
+    "Unprompted viewer feedback",
+    "Two opening performances in the separate ending",
+    "Cast identity and rights for distribution",
+    "Headphone and mono handset listening",
+    "Device brightness extremes",
+    "Creative approval before any in-game work",
+    "Runtime and access verification after a separately authorised integration"
+  ]
+}

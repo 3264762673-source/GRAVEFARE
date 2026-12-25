@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src file:; base-uri 'none'; form-action 'none'">
+<title>两声之后 · 独立预演</title>
+<style>@@STYLE@@</style>
+</head>
+<body class="blind">
+<main>
+  <header>
+    <div class="identity">
+      <svg class="mark" viewBox="0 0 70 40" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M26 12H4l14 13h8m18-13h22L52 25h-8M11 17h14m-9 4h9m20-4h14m-14 4h9M35 4l12 15-12 16-12-16Z"/>
+        <path d="M35 13l5 6-5 7-5-7Z" fill="currentColor"/>
+      </svg>
+      <div><span class="brand">GRAVEFARE</span><h1>两声之后<span>独立预演</span></h1></div>
+    </div>
+    <div class="switches">
+      <nav aria-label="选择影片">
+        <button id="main" aria-pressed="true">主片</button>
+        <button id="ending" aria-pressed="false">单独终章 <small>含剧透</small></button>
+      </nav>
+      <button id="blind" title="显示镜头名称和动作提示">退出盲看</button>
+    </div>
+  </header>
+  <div class="workspace">
+    <section id="deck" aria-label="放映画面">
+      <div id="picture"></div>
+      <div class="captions">
+        <div id="caption" lang="en"></div>
+        <small id="unvoiced" hidden>仅字幕，未配音</small>
+      </div>
+      <div id="message" role="status" hidden></div>
+      <div class="playback">
+        <div class="readout">
+          <span class="shotName"><b id="code"></b> <span id="name"></span></span>
+          <span class="digits"><span id="time"></span> <span id="duration"></span><span class="frame">帧 <b id="frame"></b> / <span id="last"></span></span></span>
+        </div>
+        <div class="timeline">
+          <div class="line" id="line" aria-hidden="true"></div>
+          <input id="scrub" type="range" aria-label="按帧定位" min="0" step="1" value="0">
+        </div>
+        <div class="controls">
+          <div class="transport">
+            <button id="play" aria-label="播放" title="播放或暂停">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M6 3L21 12 6 21Z"/></svg>
+              <span id="playText">播放</span>
+            </button>
+            <button id="prev" aria-label="上一帧" title="上一帧">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4H6V20H4ZM20 4L8 12 20 20Z"/></svg>
+            </button>
+            <button id="next" aria-label="下一帧" title="下一帧">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 4H20V20H18ZM4 4L16 12 4 20Z"/></svg>
+            </button>
+          </div>
+          <div class="rates" role="group" aria-label="播放速度">
+            <button id="normal" aria-pressed="true" aria-label="原速">1×</button>
+            <button id="slow" aria-pressed="false" aria-label="四分之一速">¼×</button>
+          </div>
+          <div class="options">
+            <button id="mute" aria-pressed="false" title="静音">静音</button>
+            <label>字幕
+              <select id="language" aria-label="字幕">
+                <option value="en" selected>英文</option>
+                <option value="zh">中文</option>
+                <option value="off">关闭</option>
+              </select>
+            </label>
+            <button id="fullscreen" title="全屏" aria-label="全屏">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v2H5v5H3ZM21 3v7h-2V5h-5V3ZM3 21v-7h2v5h5v2ZM21 21h-7v-2h5v-5h2Z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <aside>
+      <div class="chapter">
+        <h2 id="heading">镜头索引</h2><span id="runningTime"></span>
+      </div>
+      <div id="shots"></div>
+      <div id="points"></div>
+      <div id="intent"><span id="intentLabel"></span><p id="action"></p></div>
+    </aside>
+  </div>
+  <footer>
+    <span class="keys"><kbd>空格</kbd> 播放或暂停　<kbd>←</kbd> <kbd>→</kbd> 逐帧</span>
+    <button id="copy">复制当前时码</button>
+    <a href="AfterTwoTaps.review.pdf" target="_blank" rel="noopener">七页分镜册 <small>含剧透</small> ↗</a>
+  </footer>
+  <div class="copied" role="status"><span id="receipt"></span><input id="manual" aria-label="手动复制时码" readonly hidden></div>
+  <noscript>请在本地浏览器中允许此文档运行脚本，以便逐帧审看。</noscript>
+</main>
+<script id="media" type="application/json">@@DATA@@</script>
+<script>@@LOGIC@@</script>
+</body>
+</html>

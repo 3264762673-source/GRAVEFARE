@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lowbank · contact review</title>
+<style>
+:root{color-scheme:dark;background:#06111b;color:#ddedf0;font:15px/1.6 system-ui}
+body{max-width:1160px;margin:auto;padding:20px} h1{margin:0;color:#ffca88;font-weight:540}
+header,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#gate{position:relative;margin:15px 0 4px}video,canvas,img,input[type=range]{display:block;width:100%}
+video{aspect-ratio:16/9;background:#000}#dots{position:absolute;inset:0;pointer-events:none}
+button,label{border:1px solid #2e515f;background:#0c2331;color:inherit;border-radius:3px;font:inherit;padding:4px 11px;cursor:pointer}
+button:hover{background:#14546a}a{color:#9cdedf}input{accent-color:#ffc17a}
+output{font-variant-numeric:tabular-nums;color:#ffc17a}#curves{background:#10222e;margin-top:20px}
+p{color:#a0bbc8}.cold{color:#65e5ee}.warm{color:#ffc17a}
+</style>
+<header><h1>LOWBANK <small>· acting study</small></h1><output id="frame">B000</output></header>
+<div id="gate"><video muted playsinline preload="auto" src="Lowbank_clean.mp4"></video><canvas id="dots" width="2560" height="1440"></canvas></div>
+<input aria-label="Frame" id="seek" type="range" value="0" min="0" max="407">
+<nav>
+<button id="play">Play / pause</button><button id="normal">1×</button><button id="slow">¼×</button>
+<button id="prev">−1 frame</button><button id="next">+1 frame</button>
+<label><input id="probes" type="checkbox"> Surface points</label>
+<button data-n="8">Strike</button><button data-n="114">Departure</button><button data-n="279">Grip</button>
+<button data-n="292">Catch</button><button data-n="324">Yield</button><button data-n="349">Recover</button>
+</nav>
+<output id="numbers"></output>
+<canvas id="curves" width="1140" height="285"></canvas>
+<p>These charts use local shot frames. <span class="cold">Cyan</span> marks the helmet, pelvis, and 95th luminance percentile. <span class="warm">Amber</span> marks the shoulders, muzzle and mean luminance. The two white ticks mark cuts. Contact circles are projected from the mesh through the taking lens. They include occluded points. The amber circle tracks the left little finger, and the open white circle on the right hand marks the released index. The clapper marker tracks the centre of the ball.</p>
+<p>Single physical performance · 30 fps · silent · private previsualisation · no game entry. The video is clean. All measurements sit on an optional read-only layer. Use the left or right arrow to step.</p>
+<nav><a href="Lowbank_clean.mp4">Picture</a><a href="motion.json">Motion checks</a><a href="track.csv">Tracking</a><a href="surfaces.csv">Contact data</a><a href="photometry.csv">Light measurements</a><a href="qc.json">Technical report</a></nav>
+<script src="registration.js"></script>
+<script>
+const el=id=>document.getElementById(id), movie=document.querySelector("video"), seek=el("seek")
+const c=el("dots").getContext("2d"), graph=el("curves").getContext("2d")
+const cold="#65e5ee", warm="#ffc17a", white="#efefef"
+let frame=0
+function plot(){
+ graph.clearRect(0,0,1140,285)
+ const x=n=>150+n*2.38
+ for(const [i,label] of ["Angle, degrees","Stage, metres","Luma, 0–255"].entries()){
+  graph.fillStyle=white; graph.font="15px system-ui"; graph.fillText(label,10,36+i*94)
+ }
+ for(const [slot,row,color,lo,hi] of [[1,0,cold,-120,15],[2,0,warm,-120,15],[3,1,warm,1.15,1.6],[5,1,cold,1.15,1.6],[10,2,"#6d8395",0,200],[11,2,warm,0,200],[12,2,cold,0,200]]){
+  graph.lineWidth=2;graph.strokeStyle=color;graph.beginPath()
+  body.trace.forEach((p,n)=>graph.lineTo(x(n),row*94+88-(p[slot]-lo)*78/(hi-lo)))
+  graph.stroke()
+ }
+ for(const n of [114,279,frame]){graph.fillStyle=n===frame?warm:white;graph.fillRect(x(n),0,1.6,285)}
+}
+function draw(n){
+ frame=Math.max(0,Math.min(407,n));seek.value=frame
+ const p=body.trace[frame], pads=body.contact[frame]
+ el("frame").value="B"+String(frame).padStart(3,"0")+"    "+(frame/30).toFixed(3)+" s"
+ el("numbers").value="Bell "+(p[0]*1000).toFixed(2)+" mm  ·  Tip "+pads[4][2].toFixed(3)+" mm  ·  Stock "+pads[12][2].toFixed(3)+" mm  ·  Muzzle "+p[3].toFixed(3)+" m  ·  Head "+p[1].toFixed(1)+"°"
+ c.clearRect(0,0,2560,1440)
+ if(el("probes").checked){
+  const ring=(x,y,r,color)=>{c.strokeStyle=color;c.lineWidth=4;c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.stroke()}
+  if(frame<114)ring(p[8],p[9],19,warm)
+  pads.forEach(([x,y,gap],i)=>ring(x,y,i===4?17:10,i===4?warm:i===11?white:cold))
+ }
+ plot()
+}
+function jump(n){movie.pause();draw(n);movie.currentTime=(frame+.5)/30}
+function toggle(){if(movie.paused)movie.play();else movie.pause()}
+for(const node of document.querySelectorAll("[data-n]"))node.onclick=()=>jump(Number(node.dataset.n))
+el("prev").onclick=()=>jump(frame-1);el("next").onclick=()=>jump(frame+1)
+el("normal").onclick=()=>{movie.playbackRate=1;movie.play()}
+el("slow").onclick=()=>{movie.playbackRate=.25;movie.play()}
+el("play").onclick=movie.onclick=toggle
+el("probes").onchange=()=>draw(frame);seek.oninput=()=>jump(Number(seek.value))
+document.onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();jump(frame+(e.key==="ArrowLeft"?-1:1))}}
+function tick(){if(!movie.paused)draw(Math.floor(movie.currentTime*30));requestAnimationFrame(tick)}
+draw(0);tick()
+</script></html>

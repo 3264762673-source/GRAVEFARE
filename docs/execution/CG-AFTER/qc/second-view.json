@@ -1,0 +1,613 @@
+{
+  "date": "2026-12-26",
+  "source_revision": "d3746f25",
+  "scope": "Private review of the original studio files. The B09 pause and look are retained by the creator. No audience data or phone measurements.",
+  "hashes_sha256": {
+    "docs/execution/CG-AFTER/AfterTwoTaps.mp4": "e587dd6e23aeb639e6968c2fabcb39a49a4f394f94be0e6f2c5da79ca7136bfe",
+    "docs/execution/CG-AFTER/private/LastSeat.mp4": "1e88b4999d26ad9d2d5e730b3660a26eab967d81e3acb1d4b7e6d8dcdf7b7150",
+    "docs/execution/CG-AFTER/lowbank/Lowbank_clean.mp4": "84ea9308e84f410c2aa60af645a47026b5ac9c5d0bb92d76171396efdbf1f44f",
+    "docs/execution/CG-AFTER/Review.html": "a3a82fac0d602663526cc870354253bf3765ef44eaacd0fcacf09a6707ad84e4",
+    "docs/execution/CG-AFTER/AfterTwoTaps.review.pdf": "f0c73e1763243784fcd51a111b3ca4956b7935e38445ec054c116baba2f0dbfc",
+    "docs/execution/CG-AFTER/Performance.png": "7f65a654213586b6d1a1b9b90db5ef7d3aab88a059c0d9b0aedcb0440582af3e",
+    "docs/execution/CG-AFTER/conform/AfterTwoTaps.en.srt": "2bfc833550a22938a02b773e0da203f65bfd4e9a17f23482db619548afeb586a",
+    "docs/execution/CG-AFTER/conform/AfterTwoTaps.zh.srt": "f4cf290985af696daf6ad262043c808bc6a48e53324c5c51654170c39f7bd49f",
+    "docs/execution/CG-AFTER/private/LastSeat.en.srt": "cedb782a2fc8d3e7475ea69b3feacfcb22c144c3e616ad6c7e102c1a85b45d92",
+    "docs/execution/CG-AFTER/private/LastSeat.zh.srt": "32c2bd0e2b95b86be000646504b3a86bffde041f0f20a8febef1e279f6830645",
+    "docs/execution/CG-AFTER/lowbank/track.csv": "1a36204453a66894d220af8c443797fd2d087decb1a2b18a17cee1084fd680de",
+    "docs/execution/CG-AFTER/lowbank/surfaces.csv": "a76ab2deb000c67e92bfdf945914ffcf2f2c24d7d3d948291f2065b904ccb232",
+    "docs/execution/CG-AFTER/lowbank/motion.json": "514b27ac39095dc95aaf1ac971d2b02c018cd69fa66fff537c0917960e26c8bf",
+    "docs/execution/CG-AFTER/conform/levels.json": "c5b385a031d6f9fefc2ae33995fcb3876433d12cd6be906d0316ef62bcf98802",
+    "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/source/audio/mix.json": "58746158ef93dd9d6e5b0404417f126735bb924a2accbd96b6d092f2e194b8a5",
+    "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/master/stems/dialogue_wet.wav": "877b95e86b86510bc290ccb60e0c19e695df3c5645c3d9c895912930ce826cf4"
+  },
+  "known_mix_inputs_rechecked": 26,
+  "playback": {
+    "browser": "159.0.8154.113",
+    "file": "Review.html",
+    "offline": true,
+    "subtitle": "zh",
+    "frame_zero": 0,
+    "fps": 30,
+    "window_keys": {
+      "390": "390x844",
+      "568": "568x320",
+      "844": "844x390",
+      "FS": "844x390 fullscreen"
+    },
+    "rectangle": "CSS pixels x y width height",
+    "source": "window.requestVideoFrameCallback metadata matched on-screen counter at each listed seek",
+    "presentation": {
+      "390": {
+        "picture": [
+          12,
+          137.8,
+          366,
+          205.9
+        ],
+        "min_caption_top": 373.4,
+        "frames": [
+          585,
+          668,
+          721
+        ]
+      },
+      "568": {
+        "picture": [
+          10.7,
+          62,
+          309.3,
+          174
+        ],
+        "min_caption_top": 264.5,
+        "frames": [
+          191,
+          217,
+          222,
+          245,
+          548,
+          549,
+          553,
+          565,
+          585,
+          610,
+          640,
+          668,
+          703,
+          721,
+          731,
+          777,
+          794,
+          820,
+          825,
+          827,
+          837,
+          844,
+          848
+        ]
+      },
+      "844": {
+        "picture": [
+          57.4,
+          62,
+          433.8,
+          244
+        ],
+        "min_caption_top": 333.1,
+        "frames": [
+          552,
+          553,
+          566,
+          567,
+          585,
+          586,
+          588,
+          610,
+          628,
+          629,
+          668,
+          721,
+          777
+        ]
+      },
+      "FS": {
+        "picture": [
+          27.6,
+          4,
+          544,
+          306
+        ],
+        "min_caption_top": 337.1,
+        "frames": [
+          553,
+          585,
+          668,
+          721
+        ]
+      }
+    },
+    "files_requested": [
+      "AfterTwoTaps.mp4",
+      "Review.html"
+    ]
+  },
+  "hand": {
+    "pad": "support 3469",
+    "local_to_film_offset_frames": 261,
+    "stationary_driver_frames_inclusive": [
+      553,
+      566
+    ],
+    "next_motion_frame": 567,
+    "regrip_frame": 610,
+    "head_sweep_deg": -66.64229958,
+    "shoulder_span_deg": 1.07103736,
+    "projection_method": "Per-frame projective camera fit on 12 other 3D/2D pairs. Compare pad 3469 against its gun-local f540 and f553 coordinates projected through the same fit. Geometric projection does not establish visibility.",
+    "gate": [
+      2560,
+      1440
+    ],
+    "sample_count": 129,
+    "max_holdout_error_px": 0.00487,
+    "range_out_of_frame": [
+      629,
+      668
+    ],
+    "probe": [
+      {
+        "frame": 540,
+        "give": 0,
+        "gap_mm": 0.035,
+        "active_tip_px": [
+          1197.342,
+          836.49
+        ],
+        "rest_tip_px": [
+          1197.342,
+          836.49
+        ],
+        "from_rest_px": 0,
+        "from_catch_px": 23.065,
+        "omitted_tip_error_px": 0.00048
+      },
+      {
+        "frame": 553,
+        "give": 0.31,
+        "gap_mm": 10.731,
+        "active_tip_px": [
+          1190.261,
+          894.614
+        ],
+        "rest_tip_px": [
+          1212.039,
+          887.323
+        ],
+        "from_rest_px": 22.967,
+        "from_catch_px": 0.003,
+        "omitted_tip_error_px": 0.00251
+      },
+      {
+        "frame": 566,
+        "give": 0.31,
+        "gap_mm": 10.731,
+        "active_tip_px": [
+          1191.051,
+          893.318
+        ],
+        "rest_tip_px": [
+          1212.836,
+          886.035
+        ],
+        "from_rest_px": 22.97,
+        "from_catch_px": 0.001,
+        "omitted_tip_error_px": 0.00131
+      },
+      {
+        "frame": 567,
+        "give": 0.31165761,
+        "gap_mm": 10.791,
+        "active_tip_px": [
+          1191.097,
+          893.043
+        ],
+        "rest_tip_px": [
+          1212.989,
+          885.711
+        ],
+        "from_rest_px": 23.087,
+        "from_catch_px": 0.121,
+        "omitted_tip_error_px": 0.00223
+      },
+      {
+        "frame": 585,
+        "give": 1,
+        "gap_mm": 39.012,
+        "active_tip_px": [
+          1091.976,
+          915.178
+        ],
+        "rest_tip_px": [
+          1162.524,
+          876.479
+        ],
+        "from_rest_px": 80.466,
+        "from_catch_px": 57.929,
+        "omitted_tip_error_px": 0.00275
+      },
+      {
+        "frame": 586,
+        "give": 1,
+        "gap_mm": 39.014,
+        "active_tip_px": [
+          1085.914,
+          917.057
+        ],
+        "rest_tip_px": [
+          1156.614,
+          878.293
+        ],
+        "from_rest_px": 80.629,
+        "from_catch_px": 58.039,
+        "omitted_tip_error_px": 0.00165
+      },
+      {
+        "frame": 587,
+        "give": 1,
+        "gap_mm": 39.012,
+        "active_tip_px": [
+          1079.624,
+          919.438
+        ],
+        "rest_tip_px": [
+          1150.483,
+          880.593
+        ],
+        "from_rest_px": 80.808,
+        "from_catch_px": 58.155,
+        "omitted_tip_error_px": 0.00166
+      },
+      {
+        "frame": 588,
+        "give": 0.99854047,
+        "gap_mm": 38.952,
+        "active_tip_px": [
+          1073.222,
+          922.23
+        ],
+        "rest_tip_px": [
+          1144.173,
+          883.376
+        ],
+        "from_rest_px": 80.892,
+        "from_catch_px": 58.167,
+        "omitted_tip_error_px": 0.00097
+      },
+      {
+        "frame": 610,
+        "give": 0,
+        "gap_mm": 0.035,
+        "active_tip_px": [
+          968.943,
+          1092.573
+        ],
+        "rest_tip_px": [
+          968.947,
+          1092.573
+        ],
+        "from_rest_px": 0.003,
+        "from_catch_px": 26.52,
+        "omitted_tip_error_px": 0.00347
+      },
+      {
+        "frame": 628,
+        "give": 0,
+        "gap_mm": 0.035,
+        "active_tip_px": [
+          725.716,
+          1438.629
+        ],
+        "rest_tip_px": [
+          725.716,
+          1438.629
+        ],
+        "from_rest_px": 0,
+        "from_catch_px": 30.089,
+        "omitted_tip_error_px": 0.00035
+      },
+      {
+        "frame": 629,
+        "give": 0,
+        "gap_mm": 0.036,
+        "active_tip_px": [
+          710.646,
+          1458.929
+        ],
+        "rest_tip_px": [
+          710.651,
+          1458.929
+        ],
+        "from_rest_px": 0.005,
+        "from_catch_px": 30.239,
+        "omitted_tip_error_px": 0.0015
+      },
+      {
+        "frame": 640,
+        "give": 0,
+        "gap_mm": 0.036,
+        "active_tip_px": [
+          556.133,
+          1661.787
+        ],
+        "rest_tip_px": [
+          556.142,
+          1661.788
+        ],
+        "from_rest_px": 0.008,
+        "from_catch_px": 31.499,
+        "omitted_tip_error_px": 0.00222
+      },
+      {
+        "frame": 668,
+        "give": 0,
+        "gap_mm": 0.035,
+        "active_tip_px": [
+          417.683,
+          1826.021
+        ],
+        "rest_tip_px": [
+          417.684,
+          1826.021
+        ],
+        "from_rest_px": 0.001,
+        "from_catch_px": 32.3,
+        "omitted_tip_error_px": 0.00136
+      }
+    ],
+    "peak_displacement_frame": 588
+  },
+  "aac_mono": {
+    "decoder": "Chrome OfflineAudioContext.decodeAudioData, presentation length",
+    "mid_mix": "(left+right)/2",
+    "ref_rms": "sqrt(mean((left^2+right^2)/2))",
+    "windows": "[begin,end) seconds, measurements include the bed and effects",
+    "peak_index": "zero based per channel",
+    "rate": 48000,
+    "channels": 2,
+    "length": 1358400,
+    "contacts": [
+      {
+        "range": [
+          6.35,
+          6.48
+        ],
+        "peak": 306528,
+        "peak_dbfs": -5.15,
+        "mid_rms_dbfs": -20.4769,
+        "fold_delta_db": 0,
+        "correlation": 1
+      },
+      {
+        "range": [
+          7.36,
+          7.49
+        ],
+        "peak": 355008,
+        "peak_dbfs": -3.8105,
+        "mid_rms_dbfs": -19.1133,
+        "fold_delta_db": 0,
+        "correlation": 0.999998
+      },
+      {
+        "range": [
+          26.45,
+          26.58
+        ],
+        "peak": 1271328,
+        "peak_dbfs": -5.1324,
+        "mid_rms_dbfs": -20.5055,
+        "fold_delta_db": 0,
+        "correlation": 1
+      },
+      {
+        "range": [
+          27.46,
+          27.59
+        ],
+        "peak": 1319808,
+        "peak_dbfs": -3.7587,
+        "mid_rms_dbfs": -19.1653,
+        "fold_delta_db": 0,
+        "correlation": 1
+      }
+    ],
+    "speech": [
+      {
+        "range": [
+          0.11,
+          3.1
+        ],
+        "peak": 14276,
+        "peak_dbfs": -3.7434,
+        "mid_rms_dbfs": -20.7618,
+        "fold_delta_db": -0.005,
+        "correlation": 0.99772
+      },
+      {
+        "range": [
+          3.91,
+          6.3
+        ],
+        "peak": 238899,
+        "peak_dbfs": -3.7633,
+        "mid_rms_dbfs": -18.0092,
+        "fold_delta_db": -0.0066,
+        "correlation": 0.996982
+      },
+      {
+        "range": [
+          8.99,
+          12.18
+        ],
+        "peak": 436823,
+        "peak_dbfs": -3.733,
+        "mid_rms_dbfs": -18.7432,
+        "fold_delta_db": -0.0079,
+        "correlation": 0.996365
+      },
+      {
+        "range": [
+          12.79,
+          17.5
+        ],
+        "peak": 761133,
+        "peak_dbfs": -3.7158,
+        "mid_rms_dbfs": -19.1019,
+        "fold_delta_db": -0.0083,
+        "correlation": 0.996181
+      },
+      {
+        "range": [
+          18.29,
+          21.92
+        ],
+        "peak": 974187,
+        "peak_dbfs": -3.7441,
+        "mid_rms_dbfs": -19.5117,
+        "fold_delta_db": -0.0081,
+        "correlation": 0.996384
+      },
+      {
+        "range": [
+          22.4,
+          24.95
+        ],
+        "peak": 1078504,
+        "peak_dbfs": -3.8115,
+        "mid_rms_dbfs": -18.8978,
+        "fold_delta_db": -0.0085,
+        "correlation": 0.996078
+      }
+    ]
+  },
+  "correction": {
+    "wet_threshold_dbfs": -42,
+    "wet_first_sample": 881241,
+    "hand_lag_ms_from_frame_start": 74.146,
+    "original_caption_start_ms": 18290,
+    "display_first_frame": 549
+  },
+  "offer": {
+    "source_local_zero_ms": 22300,
+    "frame_inclusive": 669,
+    "end_frame_exclusive": 792,
+    "hook_ms": 23430,
+    "lift_ms": 23990,
+    "taut_ms": 24270,
+    "cushion_free_ms": 24800,
+    "dry_and_wet_gap_dbfs": -45,
+    "block_ms": 5,
+    "spoken_break_ms": [
+      23535,
+      23825
+    ],
+    "activity_10ms_resume_ms": 23820,
+    "cue10_ms": [
+      22300,
+      25180
+    ],
+    "proposed_only_split_ms": 23800,
+    "split_frame": 714,
+    "caption_free_tail_ms": 1220,
+    "english_cps": [
+      16.667,
+      10.87
+    ]
+  },
+  "paired_contacts": {
+    "opening_source": "docs/execution/CG-KNOCK/contacts.csv",
+    "opening_sha256": "b9624c9b52332d260b48719803e0e7d5a8555024a44766352add33c04d69a47c",
+    "reply_source": "docs/execution/CG-1223/GRAVEFARE/SC05/E11/v001/qc/centres.csv",
+    "reply_sha256": "7e7d8ff3e324d8629cd3f402e101e4b797e8c777a191d0814146b63d17ad06b3",
+    "method": "57 matched frame centres. Compare only index-to-target clearance between contacts. The opening brace and the reply heel are different contact points.",
+    "terminal_palm_frames": [
+      844,
+      845,
+      846,
+      847,
+      848
+    ],
+    "sample": [
+      {
+        "opening_frame": 191,
+        "opening_gap_mm": 0,
+        "opening_brace_mm": 25.5753,
+        "reply_frame": 794,
+        "reply_gap_mm": 0,
+        "reply_palm_heel_mm": 32.4927
+      },
+      {
+        "opening_frame": 222,
+        "opening_gap_mm": 0,
+        "opening_brace_mm": 25.5753,
+        "reply_frame": 825,
+        "reply_gap_mm": 0,
+        "reply_palm_heel_mm": 32.4927
+      },
+      {
+        "opening_frame": 224,
+        "opening_gap_mm": 0,
+        "opening_brace_mm": 25.5666,
+        "reply_frame": 827,
+        "reply_gap_mm": 0,
+        "reply_palm_heel_mm": 32.4927
+      },
+      {
+        "opening_frame": 234,
+        "opening_gap_mm": 0,
+        "opening_brace_mm": 9.9002,
+        "reply_frame": 837,
+        "reply_gap_mm": 0,
+        "reply_palm_heel_mm": 18.2245
+      },
+      {
+        "opening_frame": 238,
+        "opening_gap_mm": 0,
+        "opening_brace_mm": 2.4934,
+        "reply_frame": 841,
+        "reply_gap_mm": 0,
+        "reply_palm_heel_mm": 4.2664
+      },
+      {
+        "opening_frame": 240,
+        "opening_gap_mm": 0,
+        "opening_brace_mm": 0.5847,
+        "reply_frame": 843,
+        "reply_gap_mm": 0,
+        "reply_palm_heel_mm": 0.4123
+      },
+      {
+        "opening_frame": 241,
+        "opening_gap_mm": 0,
+        "opening_brace_mm": 0.1203,
+        "reply_frame": 844,
+        "reply_gap_mm": 0,
+        "reply_palm_heel_mm": 0.0341
+      },
+      {
+        "opening_frame": 245,
+        "opening_gap_mm": 1.4177,
+        "opening_brace_mm": 0,
+        "reply_frame": 848,
+        "reply_gap_mm": 0,
+        "reply_palm_heel_mm": 0.0341
+      }
+    ],
+    "apex_pair": {
+      "opening_frame": 217,
+      "opening_gap_mm": 82.7834,
+      "opening_brace_mm": 61.9186,
+      "reply_frame": 820,
+      "reply_gap_mm": 31.9341,
+      "reply_palm_heel_mm": 53.504
+    }
+  }
+}

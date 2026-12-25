@@ -1,0 +1,466 @@
+{
+  "frames": 849,
+  "rate_hz": 48000,
+  "samples_per_channel": 1358400,
+  "format": "PCM 24-bit stereo",
+  "end_silence_samples": 34056,
+  "dialogue_columns": [
+    "cue",
+    "file_start_ms",
+    "wet_first_sample_ge_-50dBFS",
+    "wet_end_exclusive_ge_-50dBFS",
+    "gap_ms",
+    "dry_rms_dBFS",
+    "wet_rms_dBFS",
+    "bed_rms_dBFS",
+    "wet_over_bed_mono_300_to_4000Hz_dB_floor_-200"
+  ],
+  "dialogue": [
+    [
+      "flood",
+      110,
+      6266,
+      139839,
+      130.542,
+      -20.44382,
+      -20.43933,
+      -200.0,
+      179.1912
+    ],
+    [
+      "knockback",
+      3910,
+      187705,
+      299775,
+      997.208,
+      -18.21532,
+      -17.88887,
+      -200.0,
+      180.04929
+    ],
+    [
+      "rear",
+      8990,
+      435193,
+      573678,
+      2821.208,
+      -19.34636,
+      -19.11588,
+      -26.09775,
+      12.0967
+    ],
+    [
+      "count",
+      12790,
+      616261,
+      836814,
+      887.146,
+      -19.25043,
+      -19.02879,
+      -38.84616,
+      26.34493
+    ],
+    [
+      "correction",
+      18290,
+      880260,
+      1037535,
+      905.125,
+      -19.07565,
+      -19.05657,
+      -49.92701,
+      47.62649
+    ],
+    [
+      "here",
+      22400,
+      1076329,
+      1191521,
+      808.208,
+      -19.00599,
+      -18.71463,
+      -35.29786,
+      18.62891
+    ]
+  ],
+  "tap_columns": [
+    "10ms_window_start",
+    "2pct_peak_onset",
+    "strongest_sample",
+    "picture_frame",
+    "onset_minus_frame_start_ms"
+  ],
+  "taps": [
+    [
+      306240,
+      306431,
+      306528,
+      191,
+      17.312
+    ],
+    [
+      354720,
+      354911,
+      355008,
+      222,
+      -6.021
+    ],
+    [
+      1271040,
+      1271231,
+      1271328,
+      794,
+      17.312
+    ],
+    [
+      1319520,
+      1319711,
+      1319808,
+      825,
+      -6.021
+    ]
+  ],
+  "peak_spacing_samples": [
+    48480,
+    48480
+  ],
+  "visor_7440ms": "P15 decay only. E11 matches the entire 1.82 s from first contact bit for bit.",
+  "pre_contact_80ms_peak_dbfs": -114.3914,
+  "correction": {
+    "play_sample": 877920,
+    "thresholds_dbfs": [
+      -42,
+      -20
+    ],
+    "first_dry_samples": [
+      881215,
+      886919
+    ],
+    "first_wet_samples": [
+      881241,
+      886920
+    ],
+    "hand_frame": 553,
+    "hand_local_frame": 292,
+    "hand_minus_wet_ms": [
+      74.146,
+      -44.167
+    ]
+  },
+  "bell": {
+    "sample": 430400,
+    "end_exclusive": 660800,
+    "first_sample_ge_-42dBFS": 430417,
+    "taper_samples": 96,
+    "trim_db": -11,
+    "rear_over_bell_rms_db_9070_9200ms": 10.44088,
+    "rear_over_bell_rms_db_full_cue": 7.51859
+  },
+  "trim_db": -1.25,
+  "max_voice_reduction_db": 4.01618,
+  "voice_trimmed_fraction": 0.01761,
+  "edge_steps": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "mean_dc_lr": [
+    -1.4842e-05,
+    -1.4904e-05
+  ],
+  "peak_dbfs": -3.7,
+  "stereo_rms_dbfs": -20.62907,
+  "mono_fold_rms_dbfs": -20.63696,
+  "failures": [],
+  "review": [],
+  "subtitles": [
+    {
+      "file": "AfterTwoTaps.en.srt",
+      "bytes": 668,
+      "sha256": "2bfc833550a22938a02b773e0da203f65bfd4e9a17f23482db619548afeb586a",
+      "cues": 11,
+      "end_ms": 28300
+    },
+    {
+      "file": "AfterTwoTaps.zh.srt",
+      "bytes": 692,
+      "sha256": "f4cf290985af696daf6ad262043c808bc6a48e53324c5c51654170c39f7bd49f",
+      "cues": 11,
+      "end_ms": 28300
+    }
+  ],
+  "timeline": {
+    "start_s": 0
+  },
+  "sync": {
+    "start_delta_ms": 0.0,
+    "end_delta_ms": -0.0,
+    "decoded_audio_seconds": 28.3
+  },
+  "mix": {
+    "integrated_lufs": -16.0,
+    "true_peak_dbtp": -3.48,
+    "range_lu": 11.2
+  },
+  "soundtrack_sha256": "8c9e44027a28eb2d0674c71d4f48bced7e8584c01bd8c3b6e1d544a2f114b167",
+  "inputs": {
+    "docs/handoff/cg-1223/shots/cues.csv": "2964d22a564642f1ae581cdf6a2468469f4957d774d6aad80ee82b5ff41d8620",
+    "docs/execution/CG-1223/v001/02-casting.csv": "479886f3b05cd1f9c99bc826c3b36390ec69d4f332a7858dcba376582579e0c6",
+    "audio/rail_english/prologue/flood.wav": "b8d8a806fc9f79a999f52d52dbb4d512202f90a9a58e5f339bdc03e3f5c13ec0",
+    "audio/rail_english/prologue/knockback.wav": "17e9ed5cc36ffeec693da250cfe544e28e88e873a451fd9adf7f497365eda7f5",
+    "audio/rail_english/rear.wav": "4fd8192252727897123d9a7a543f8618abfed48b9bf9132d45b1ae2e748c591b",
+    "audio/rail_english/count.wav": "3b6ff012e5c85215401871917ddfd047b10c94046775059c5d6bff4dbad40a8a",
+    "audio/rail_english/correction.wav": "393d6547af35eb346166068cc8d70918e83e0bec665b1d065575b5d22894f277",
+    "audio/rail_english/here.wav": "06b2f06f80272f1cd98b7b60a4ddbfab3021e2a9701ec734c7225060e4221444",
+    "audio/field_takes/reply.wav": "fd49d01a16008dd414dd78c6d868fd7ad97f84ff70a72728774009e135e8090f",
+    "docs/execution/CG-1223/GRAVEFARE/SC00/Prologue/v001/master/stems/dialogue_dry.wav": "eafee7bbbee71a474e9721b630daf7dbae8b72dfcb356ae9d4a10f06062b9e06",
+    "docs/execution/CG-1223/GRAVEFARE/SC00/Prologue/v001/master/stems/dialogue_wet.wav": "1d875e036ce3605e65fe1f5afdebf6b1d7f598fc36aac54b6378fbb020326b54",
+    "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/master/stems/dialogue_dry.wav": "a4b1abcf40c4703d766179810906384976e03bc6235e150a073e0f62bfb219e0",
+    "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/master/stems/dialogue_wet.wav": "877b95e86b86510bc290ccb60e0c19e695df3c5645c3d9c895912930ce826cf4",
+    "docs/execution/CG-1223/GRAVEFARE/SC00/Prologue/v001/master/stems/environment.wav": "6f9f7d87f46c3e778043981eb21ca1bcb345c6af208209c6d864be3a67be3138",
+    "docs/execution/CG-1223/GRAVEFARE/SC00/Prologue/v001/master/stems/knocks.wav": "1db6ae8e5f6d867838664ff233a5d1cb601c0d7423c68880fe0ab6f0fe01ba0f",
+    "docs/execution/CG-1223/GRAVEFARE/SC05/E11/v001/master/stems/mix.wav": "bbab3b6046faf4810dc07c964eb1f692cfb44d52f2ac02b7a5ab6ae8e4c35005",
+    "docs/execution/CG-1223/GRAVEFARE/SC05/E11/v001/master/stems/knocks.wav": "dabadb3cdfb7fdb3031c4ea6d10be3f08e84de6fafe65028e8ac18dffc80fd4d",
+    "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/master/stems/room.wav": "083a167f98c6e0f89a7482f1e03580aebcb4fbb7b9e5828085155a1380cc12a9",
+    "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/master/stems/wheels.wav": "17ca0478e5a3ed2cf9825062441581502c97cedc408a48a79f9633901272ab42",
+    "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/master/stems/cloth.wav": "d2641ad6ed59cb1361db72a814ad52ebac06c3190b40b142db083eb4b25f0276",
+    "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/master/stems/strap.wav": "1e22e247189a79aee4bf58ff73c84e2f2632377c2dad3465cb9afa88d8be952a",
+    "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/master/stems/mix.wav": "44908694b2c14a595e00969fa9c5738b85a38b8d9091b92509aa8e5bb22ea515",
+    "game/d54/m1_belfry/audio/bell_toll.wav": "8e6b00e12be6bfc22bc2554199f68d602483e1cbaf36d0723ea4e941ebe49689",
+    "docs/execution/CG-1223/GRAVEFARE/SC00/Prologue/v001/master/subtitles/Prologue.en.srt": "9fca0cd50f6d4dc3e90b4a097ea8e6450018509d523476873bde19646d6b0423",
+    "docs/execution/CG-1223/GRAVEFARE/SC02/F09/v001/master/subtitles/F09.en.srt": "61cc2f1b4413d10ac5a946d9cbbd90076ba0333e683a644cda7f9f0d76cd99a7",
+    "docs/execution/CG-1223/GRAVEFARE/SC05/E11/v001/master/subtitles/E11.en.srt": "a55527ec80cdb40a1a5f8407ef49da9b3d6f569ab0ba8baf84f84bebb3c5e17d"
+  },
+  "caption_columns": [
+    "locale",
+    "id",
+    "cue",
+    "start_ms",
+    "end_ms",
+    "lines",
+    "max_chars",
+    "cps"
+  ],
+  "captions": [
+    [
+      "en",
+      1,
+      "flood",
+      0,
+      3433,
+      2,
+      31,
+      16.604
+    ],
+    [
+      "en",
+      2,
+      "knockback",
+      3800,
+      6333,
+      2,
+      29,
+      16.581
+    ],
+    [
+      "en",
+      3,
+      "taps",
+      6380,
+      8200,
+      1,
+      10,
+      5.495
+    ],
+    [
+      "en",
+      4,
+      "rear",
+      8990,
+      10790,
+      1,
+      25,
+      13.889
+    ],
+    [
+      "en",
+      5,
+      "rear",
+      10900,
+      12200,
+      1,
+      18,
+      13.846
+    ],
+    [
+      "en",
+      6,
+      "count",
+      12790,
+      15580,
+      1,
+      31,
+      11.111
+    ],
+    [
+      "en",
+      7,
+      "count",
+      15750,
+      17580,
+      1,
+      21,
+      11.475
+    ],
+    [
+      "en",
+      8,
+      "correction",
+      18290,
+      19760,
+      1,
+      12,
+      8.163
+    ],
+    [
+      "en",
+      9,
+      "correction",
+      19890,
+      21920,
+      1,
+      26,
+      12.808
+    ],
+    [
+      "en",
+      10,
+      "here",
+      22300,
+      25180,
+      2,
+      25,
+      14.236
+    ],
+    [
+      "en",
+      11,
+      "taps",
+      26480,
+      28300,
+      1,
+      10,
+      5.495
+    ],
+    [
+      "zh",
+      1,
+      "flood",
+      0,
+      3433,
+      2,
+      14,
+      6.7
+    ],
+    [
+      "zh",
+      2,
+      "knockback",
+      3800,
+      6333,
+      1,
+      15,
+      5.922
+    ],
+    [
+      "zh",
+      3,
+      "taps",
+      6380,
+      8200,
+      1,
+      6,
+      3.297
+    ],
+    [
+      "zh",
+      4,
+      "rear",
+      8990,
+      10790,
+      1,
+      6,
+      3.333
+    ],
+    [
+      "zh",
+      5,
+      "rear",
+      10900,
+      12200,
+      1,
+      4,
+      3.077
+    ],
+    [
+      "zh",
+      6,
+      "count",
+      12790,
+      15580,
+      1,
+      10,
+      3.584
+    ],
+    [
+      "zh",
+      7,
+      "count",
+      15750,
+      17580,
+      1,
+      9,
+      4.918
+    ],
+    [
+      "zh",
+      8,
+      "correction",
+      18290,
+      19760,
+      1,
+      5,
+      3.401
+    ],
+    [
+      "zh",
+      9,
+      "correction",
+      19890,
+      21920,
+      1,
+      7,
+      3.448
+    ],
+    [
+      "zh",
+      10,
+      "here",
+      22300,
+      25180,
+      1,
+      17,
+      5.903
+    ],
+    [
+      "zh",
+      11,
+      "taps",
+      26480,
+      28300,
+      1,
+      6,
+      3.297
+    ]
+  ]
+}

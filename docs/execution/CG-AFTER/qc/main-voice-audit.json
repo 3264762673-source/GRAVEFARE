@@ -1,0 +1,271 @@
+{
+  "review_base": "7acd79d9ac5a2839618734d00e43b7dfe2bfeb9d",
+  "main": "e9c08ecd1ddece0dc246e14a90f9c6fe458a18ff",
+  "scope": "Source comparison only. Values are file offsets on the previous study timeline. The first six offsets use conform/levels.json. The final four assume an isolated 110 ms lead from each event 53 beat. No runtime synchronization claim.",
+  "records": [
+    {
+      "id": "flood",
+      "path": "audio/rail_english/prologue/flood.wav",
+      "at_ms": 110,
+      "end_ms": null,
+      "review_base": {
+        "sha256": "b8d8a806fc9f79a999f52d52dbb4d512202f90a9a58e5f339bdc03e3f5c13ec0",
+        "samples": 126468,
+        "rate": 44100,
+        "length_ms": 2867.755,
+        "onset_ms": 129.433,
+        "end_above_minus50_ms": 2913.288,
+        "peak": -2.03
+      },
+      "main": {
+        "sha256": "c1d1878a7a1f2b5d169f25a1c4630bd026acec090aa850ac98fefb20d7edfb45",
+        "samples": 126468,
+        "rate": 44100,
+        "length_ms": 2867.755,
+        "onset_ms": 129.433,
+        "end_above_minus50_ms": 2931.224,
+        "peak": -1.93
+      },
+      "same_length": true,
+      "correlation_at_zero": 0.9986
+    },
+    {
+      "id": "knockback",
+      "path": "audio/rail_english/prologue/knockback.wav",
+      "at_ms": 3910,
+      "end_ms": null,
+      "review_base": {
+        "sha256": "17e9ed5cc36ffeec693da250cfe544e28e88e873a451fd9adf7f497365eda7f5",
+        "samples": 104645,
+        "rate": 44100,
+        "length_ms": 2372.902,
+        "onset_ms": 3917.619,
+        "end_above_minus50_ms": 6240.363,
+        "peak": -2.04
+      },
+      "main": {
+        "sha256": "3b023e748154461cb1cec94a2c70107c807cdb9b0874dfda3ac8cf9d698497a8",
+        "samples": 104645,
+        "rate": 44100,
+        "length_ms": 2372.902,
+        "onset_ms": 3917.619,
+        "end_above_minus50_ms": 6239.864,
+        "peak": -2.59
+      },
+      "same_length": true,
+      "correlation_at_zero": 0.9975
+    },
+    {
+      "id": "rear",
+      "path": "audio/rail_english/rear.wav",
+      "at_ms": 8990,
+      "end_ms": null,
+      "review_base": {
+        "sha256": "4fd8192252727897123d9a7a543f8618abfed48b9bf9132d45b1ae2e748c591b",
+        "samples": 73680,
+        "rate": 24000,
+        "length_ms": 3070,
+        "onset_ms": 9066.5,
+        "end_above_minus50_ms": 11947.042,
+        "peak": -2.71
+      },
+      "main": {
+        "sha256": "f7f9ddac0b4f52044259c8a7c0b76454e5c1e8fa9e4755531722345c2f240e99",
+        "samples": 73680,
+        "rate": 24000,
+        "length_ms": 3070,
+        "onset_ms": 9066.5,
+        "end_above_minus50_ms": 11952.125,
+        "peak": -2.68
+      },
+      "same_length": true,
+      "correlation_at_zero": 0.9959
+    },
+    {
+      "id": "count",
+      "path": "audio/rail_english/count.wav",
+      "at_ms": 12790,
+      "end_ms": null,
+      "review_base": {
+        "sha256": "3b6ff012e5c85215401871917ddfd047b10c94046775059c5d6bff4dbad40a8a",
+        "samples": 114960,
+        "rate": 24000,
+        "length_ms": 4790,
+        "onset_ms": 12838.75,
+        "end_above_minus50_ms": 17428.167,
+        "peak": -3.16
+      },
+      "main": {
+        "sha256": "822b52441956b3f03e7bd0abf2813b725b197e4eb99f8cfc761ff87819dfa43f",
+        "samples": 114960,
+        "rate": 24000,
+        "length_ms": 4790,
+        "onset_ms": 12838.75,
+        "end_above_minus50_ms": 17428.167,
+        "peak": -1.93
+      },
+      "same_length": true,
+      "correlation_at_zero": 0.9922
+    },
+    {
+      "id": "correction",
+      "path": "audio/rail_english/correction.wav",
+      "at_ms": 18290,
+      "end_ms": null,
+      "review_base": {
+        "sha256": "393d6547af35eb346166068cc8d70918e83e0bec665b1d065575b5d22894f277",
+        "samples": 84240,
+        "rate": 24000,
+        "length_ms": 3510,
+        "onset_ms": 18338.708,
+        "end_above_minus50_ms": 21607.917,
+        "peak": -4.06
+      },
+      "main": {
+        "sha256": "e43cab3b7eaeadf5d75087be5117bffffd8c18cd84c8dd232636eb854afac73e",
+        "samples": 84240,
+        "rate": 24000,
+        "length_ms": 3510,
+        "onset_ms": 18338.708,
+        "end_above_minus50_ms": 21614.542,
+        "peak": -1.83
+      },
+      "same_length": true,
+      "correlation_at_zero": 0.9875
+    },
+    {
+      "id": "here",
+      "path": "audio/rail_english/here.wav",
+      "at_ms": 22400,
+      "end_ms": null,
+      "review_base": {
+        "sha256": "06b2f06f80272f1cd98b7b60a4ddbfab3021e2a9701ec734c7225060e4221444",
+        "samples": 60994,
+        "rate": 24000,
+        "length_ms": 2541.417,
+        "onset_ms": 22423.458,
+        "end_above_minus50_ms": 24827.375,
+        "peak": -1.94
+      },
+      "main": {
+        "sha256": "8c0d062e9189c5361b2f6f1c6653b0fc83092d45478b9304d132c89683428f37",
+        "samples": 74640,
+        "rate": 24000,
+        "length_ms": 3110,
+        "onset_ms": 22452.792,
+        "end_above_minus50_ms": 25428,
+        "peak": -4.31
+      },
+      "same_length": false,
+      "correlation_at_zero": null
+    },
+    {
+      "id": "lastcall",
+      "path": "audio/rail_english/lastcall.wav",
+      "at_ms": 110,
+      "end_ms": 3400,
+      "review_base": {
+        "sha256": "5421f62c10a9bcb981372aa05516a14b8043a298fc8611d04c6e981df2203c1a",
+        "samples": 71582,
+        "rate": 24000,
+        "length_ms": 2982.583,
+        "onset_ms": 127.833,
+        "end_above_minus50_ms": 3009.833,
+        "peak": -3.16
+      },
+      "main": {
+        "sha256": "56796fc83369a4bd3611ab562442607dc1385f91204feabf7a217699e88c1ce8",
+        "samples": 72281,
+        "rate": 24000,
+        "length_ms": 3011.708,
+        "onset_ms": 130.75,
+        "end_above_minus50_ms": 3075.542,
+        "peak": -2.89
+      },
+      "same_length": false,
+      "correlation_at_zero": null,
+      "gap_to_next_ms": 278.292
+    },
+    {
+      "id": "answerme",
+      "path": "audio/rail_english/answerme.wav",
+      "at_ms": 3510,
+      "end_ms": 7000,
+      "review_base": {
+        "sha256": "ace2b234656016758d3dedd4e433899cc4fbc8b65eab7894e87895cc4d79cfed",
+        "samples": 55914,
+        "rate": 24000,
+        "length_ms": 2329.75,
+        "onset_ms": 3523,
+        "end_above_minus50_ms": 5741.292,
+        "peak": -3.02
+      },
+      "main": {
+        "sha256": "89725f887c139effd97e2318ac4011091c282c9670c1f6a2700e0f1ed6ee5e48",
+        "samples": 77165,
+        "rate": 24000,
+        "length_ms": 3215.208,
+        "onset_ms": 3521.792,
+        "end_above_minus50_ms": 6669.5,
+        "peak": -4.79
+      },
+      "same_length": false,
+      "correlation_at_zero": null,
+      "gap_to_next_ms": 274.792
+    },
+    {
+      "id": "fortyeight",
+      "path": "audio/rail_english/fortyeight.wav",
+      "at_ms": 7110,
+      "end_ms": 11300,
+      "review_base": {
+        "sha256": "175f8bfe34d7505caeb1545a353a152978c02ec154b710a97e366d66700184a8",
+        "samples": 70486,
+        "rate": 24000,
+        "length_ms": 2936.917,
+        "onset_ms": 7137.75,
+        "end_above_minus50_ms": 9776.708,
+        "peak": -2.82
+      },
+      "main": {
+        "sha256": "858e0b5bb4e2eb869a9b0030daafc1e4004260ad3a67cf6eb2397415e78afb11",
+        "samples": 59520,
+        "rate": 24000,
+        "length_ms": 2480,
+        "onset_ms": 7212.75,
+        "end_above_minus50_ms": 9560.208,
+        "peak": -3.85
+      },
+      "same_length": false,
+      "correlation_at_zero": null,
+      "gap_to_next_ms": 1710
+    },
+    {
+      "id": "spring",
+      "path": "audio/rail_english/spring.wav",
+      "at_ms": 11410,
+      "end_ms": 16700,
+      "review_base": {
+        "sha256": "30348cd667f5594622c64cbeee003cdba775f289929cecd57def4f8afc056ebd",
+        "samples": 64597,
+        "rate": 24000,
+        "length_ms": 2691.542,
+        "onset_ms": 11427.583,
+        "end_above_minus50_ms": 14052.958,
+        "peak": -1.91
+      },
+      "main": {
+        "sha256": "8f325f7d14a6c34c31fc2b3a8f25399486ca8fe41807aabe588c00f35c8cd651",
+        "samples": 70320,
+        "rate": 24000,
+        "length_ms": 2930,
+        "onset_ms": 11453.292,
+        "end_above_minus50_ms": 14281.292,
+        "peak": -6.67
+      },
+      "same_length": false,
+      "correlation_at_zero": null,
+      "gap_to_next_ms": 2360
+    }
+  ]
+}

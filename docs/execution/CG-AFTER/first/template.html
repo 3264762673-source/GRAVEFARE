@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src file:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>独立放映</title>
+  <style>@@CSS@@</style>
+</head>
+<body>
+<main>
+  <section id="welcome">
+    <div class="motif" aria-hidden="true">
+      <svg viewBox="0 0 72 38" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M16 5H5v28h11m40 0h11V5H56"/>
+        <circle cx="26" cy="10" r="6"/><circle cx="40" cy="10" r="6"/>
+        <rect x="19" y="16" width="28" height="14" rx="2"/>
+        <path d="M47 21l7-4v12l-7-4M24 30v4m18-4v4M24 23h8"/>
+      </svg>
+    </div>
+    <h1>准备放映</h1>
+    <p>请打开声音。短片只播放一次。</p>
+    <div class="languages" role="group" aria-label="字幕">
+      <button data-lang="en" aria-pressed="true">英文字幕</button>
+      <button data-lang="zh" aria-pressed="false">中文字幕</button>
+      <button data-lang="off" aria-pressed="false">无字幕</button>
+    </div>
+    <button id="start" class="primary" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2L18 10 4 18Z"/></svg><span>正在载入影片</span></button>
+  </section>
+  <section id="stage" aria-label="放映" hidden>
+    <div class="screen">
+      <div id="projection"></div>
+      <div id="caption" lang="en"></div>
+    </div>
+    <div id="actions">
+      <button id="pause">暂停</button>
+      <span id="pauseStatus" role="status"></span>
+    </div>
+  </section>
+  <section id="issue" role="alert" hidden>
+    <h1>放映检查</h1>
+    <p id="reason"></p>
+    <button id="retry" class="primary">重新检查</button>
+  </section>
+  <section id="finished" hidden>
+    <h1>放映结束</h1>
+    <button id="host">主持人记录</button>
+  </section>
+  <section id="notes" hidden></section>
+  <noscript>请在本地浏览器中允许此文档运行脚本。</noscript>
+</main>
+<template id="responseForm">
+  <h1>首看记录</h1>
+  <p id="conditions"></p>
+  <p>请主持人逐字记录。内容只留在本页，请先复制再交给下一位。</p>
+  <div id="questions"></div>
+  <div class="row">
+    <button id="copy" class="primary">复制记录</button>
+    <button id="next">下一位</button>
+  </div>
+  <p id="receipt" role="status"></p>
+  <textarea id="manual" readonly hidden aria-label="手动复制记录" spellcheck="false" autocomplete="off"></textarea>
+  <dialog id="confirm" aria-labelledby="clearTitle">
+    <h2 id="clearTitle">清空本页记录？</h2>
+    <p id="warning"></p>
+    <div class="row">
+      <button id="cancel" autofocus>返回记录</button>
+      <button id="clear" class="primary">确认清空</button>
+    </div>
+  </dialog>
+</template>
+<template id="director">
+  <div>
+    <div class="kicker">导演审片　／　F09</div>
+    <h1>字幕节奏对照</h1>
+    <p>B 只调整分句时间，原片和正式字幕保持不变。</p>
+  </div>
+  <div class="languages" role="group" aria-label="字幕">
+    <button data-lang="en" aria-pressed="true">英文字幕</button>
+    <button data-lang="zh" aria-pressed="false">中文字幕</button>
+  </div>
+  <div class="row">
+    <button id="original" disabled>A　原字幕</button>
+    <button id="proposal" disabled>B　分句提议</button>
+  </div>
+  <span id="take" role="status">正在准备片段</span>
+</template>
+<script type="application/json" id="source">@@DATA@@</script>
+<script>@@JS@@</script>
+</body>
+</html>

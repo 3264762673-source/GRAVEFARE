@@ -1,0 +1,7 @@
+card,title,start,end_exclusive,with_handles_start,with_handles_end_exclusive
+R01,座椅承重,0,51,0,59
+R02,手停一下,51,102,43,110
+R03,数到四十七,102,210,94,218
+R04,到,210,339,202,347
+R05,让光找到他,339,432,331,440
+R06,第四十八名乘客,432,501,424,501

@@ -1,0 +1,226 @@
+{
+  "CAST-07-MASK": {
+    "key": "CAST-07-MASK",
+    "path": "docs/execution/CG-MARCH/after/Ward_Helmet.png",
+    "filename": "Ward_Helmet.png",
+    "sha256": "37631b430eb1cf1ecce6cd15c12427904a4244c6df05c01749bee47249ef2c70",
+    "size_bytes": 1413186,
+    "content_type": "image/png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "39d70a7f963947bf92b42724628b673c"
+  },
+  "CAST-07-RIGHT": {
+    "key": "CAST-07-RIGHT",
+    "path": "docs/execution/CG-1223/v001/reference/v001/Ward_right.png",
+    "filename": "Ward_right.png",
+    "sha256": "085d0b259ac053be540a14d84172d4830ac9d779dac4aec83e2111a5ad7116f3",
+    "size_bytes": 1055265,
+    "content_type": "image/png",
+    "dimensions": [
+      2560,
+      1440
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "ff712a68e3c24731a868c515572442c4"
+  },
+  "CAST-07-THREE": {
+    "key": "CAST-07-THREE",
+    "path": "docs/execution/CG-1223/v001/reference/v001/Ward_three_quarter.png",
+    "filename": "Ward_three_quarter.png",
+    "sha256": "e0168edf1f5131069a21d3c5d2801d959e6ab2a9ccd52fd6219e1335728e4380",
+    "size_bytes": 960713,
+    "content_type": "image/png",
+    "dimensions": [
+      2560,
+      1440
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "b06a5599d9f84d59a251d99fce6302c9"
+  },
+  "PROP-HELMET": {
+    "key": "PROP-HELMET",
+    "path": "docs/execution/CG-1223/v001/reference/v001/Stage_helmet.png",
+    "filename": "Stage_helmet.png",
+    "sha256": "57af69373f6dbe9a779545259069af39c00e7aafd49fc1a22a9185848f2e2870",
+    "size_bytes": 504793,
+    "content_type": "image/png",
+    "dimensions": [
+      2560,
+      1440
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "fef1ba25bbde41d69d4f434afaf5c9ab"
+  },
+  "PROP-WINDOW": {
+    "key": "PROP-WINDOW",
+    "path": "docs/execution/CG-1223/v001/reference/v001/LastSeat_Bay0.png",
+    "filename": "LastSeat_Bay0.png",
+    "sha256": "8167c9cc845f4e3b23bc885a59efa371ba44963a413c3ba3406d1a1c49491196",
+    "size_bytes": 649755,
+    "content_type": "image/png",
+    "dimensions": [
+      2560,
+      1440
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "89fc500504b449918dd9dd56a203abd2"
+  },
+  "PROP-SEAT": {
+    "key": "PROP-SEAT",
+    "path": "docs/execution/CG-1223/v001/reference/v001/LastSeat_Seat0.png",
+    "filename": "LastSeat_Seat0.png",
+    "sha256": "23d23e92cd90703dcc5333b8f727ea4d457e4353b8495ed1f9c4af4980dcd2b8",
+    "size_bytes": 1395106,
+    "content_type": "image/png",
+    "dimensions": [
+      2560,
+      1440
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "5b7d3ccc8c0b466f88c0f36f43898f27"
+  },
+  "PROP-BAG": {
+    "key": "PROP-BAG",
+    "path": "docs/execution/CG-1223/v001/reference/v001/LastSeat_Bag.png",
+    "filename": "LastSeat_Bag.png",
+    "sha256": "0f901b2c2d70a120016582726e527f93c54ef7ea854b3cbaa4cc26f2537bdbff",
+    "size_bytes": 1119283,
+    "content_type": "image/png",
+    "dimensions": [
+      2560,
+      1440
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "e16cd53eae2545b9bfbcb3755102e930"
+  },
+  "CAST-07-BACK": {
+    "key": "CAST-07-BACK",
+    "path": "docs/execution/CG-1223/v001/reference/v001/Ward_back.png",
+    "filename": "Ward_back.png",
+    "sha256": "48cc5500eb9fba0eba48885201a8318f648819bab719be65b1919ada8f98e2f3",
+    "size_bytes": 840736,
+    "content_type": "image/png",
+    "dimensions": [
+      2560,
+      1440
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "1488d617bcfb43b38bf2615090dc75f6"
+  },
+  "LOOK-B114": {
+    "key": "LOOK-B114",
+    "path": "docs/execution/CG-AFTER/lowbank/frames/B114.png",
+    "filename": "B114.png",
+    "sha256": "0e9265b49679337779ee0117938d0ad053c54ecfea2bfd02bbefb016e0f789dd",
+    "size_bytes": 2921662,
+    "content_type": "image/png",
+    "dimensions": [
+      2560,
+      1440
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "23b3ee8ca4934032ba1ef2f231d17baa"
+  },
+  "LOOK-B324": {
+    "key": "LOOK-B324",
+    "path": "docs/execution/CG-AFTER/lowbank/frames/B324.png",
+    "filename": "B324.png",
+    "sha256": "49d820050b063500dbf577f63f83335e0e00c46066735ed69415c8aedc7c4449",
+    "size_bytes": 2651825,
+    "content_type": "image/png",
+    "dimensions": [
+      2560,
+      1440
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "14fb2f7402c74bc79bd29005ffd3ebce"
+  },
+  "LOOK-B407": {
+    "key": "LOOK-B407",
+    "path": "docs/execution/CG-AFTER/lowbank/frames/B407.png",
+    "filename": "B407.png",
+    "sha256": "12207948f4b6053ea95fd7e5e7c36ee4c07896fcb5de53d47cb64498c620d7e5",
+    "size_bytes": 2640375,
+    "content_type": "image/png",
+    "dimensions": [
+      2560,
+      1440
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "498c7cbde9c2422fa1b6b91ccb06a10f"
+  },
+  "OBS-F08": {
+    "key": "OBS-F08",
+    "path": "docs/execution/CG-TRANSIT/coach/F08-Binding.png",
+    "filename": "F08-Binding.png",
+    "sha256": "fed015a013e7002274c8adce8e7624428023ca08b656e7c6b68354d6758786c5",
+    "size_bytes": 2247916,
+    "content_type": "image/png",
+    "dimensions": [
+      2560,
+      1440
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "aa68b38d3b094974b284750d40f9f3b4"
+  },
+  "TRACK-F10": {
+    "key": "TRACK-F10",
+    "path": "docs/execution/CG-TRANSIT/coach/F10-Rail.png",
+    "filename": "F10-Rail.png",
+    "sha256": "35ead9ad2ef9bb1ba90be3adbee6b1abe458890d844be0c09caa78bb3a2db94d",
+    "size_bytes": 3517674,
+    "content_type": "image/png",
+    "dimensions": [
+      2560,
+      1440
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "291390cb46594f2eacb119ce2bb036a9"
+  },
+  "SEAT-F11": {
+    "key": "SEAT-F11",
+    "path": "docs/execution/CG-TRANSIT/coach/F11-Backrest.png",
+    "filename": "F11-Backrest.png",
+    "sha256": "3ae07a2bb74852d3a3ac5fd5f87445aac49e6a29bbde8fab75fc97330cb813dd",
+    "size_bytes": 2701528,
+    "content_type": "image/png",
+    "dimensions": [
+      2560,
+      1440
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "07adda13b72d46acbf8723b671ed4a90"
+  }
+}

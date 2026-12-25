@@ -1,0 +1,57 @@
+{
+  "purpose": "Internal event 53 capture only. No game or customer controls.",
+  "project_commit": "5705f1a3d390cc3051e8d60f4b9003164cf1e720",
+  "rendered_camera": "Native 2560 × 1440, 30 fps, fixed sample centres. 8 warmup frames, no HUD. Original Stage and scene exposure.",
+  "preset": "gl_compatibility",
+  "engine": "4.7.2.stable.editor_host.custom_build",
+  "device": "OpenGL API 4.1 Metal - 90.5 - Compatibility - Using Device: Apple - Apple M2",
+  "command": "engine-cli check run --project <snapshot> --script <snapshot>/tests/induction/cg_track.gd --label cg-after-r53-raw --fps 30 --resolution 1280x720 --timeout 600 -- --language=en view=track event=53 width=2560 format=raw start=0 end=501",
+  "reference_clock": "(frame + 0.5) / 30",
+  "partial": {
+    "run": "20261225-161854-cg-after-r53-5fcc",
+    "status": "timeout",
+    "format": "png",
+    "duration": 600.05,
+    "first": 0,
+    "end_exclusive": 497,
+    "disposition": "Not a successful capture. Only used to compare the pixels of the same frames in the subsequent complete take."
+  },
+  "retake": {
+    "run": "20261225-162907-cg-after-r53-raw-6d0c",
+    "status": "passed",
+    "format": "raw",
+    "errors": [],
+    "exit_diagnostics": [],
+    "changed": false,
+    "marker": "CG_REEL_RESULT checks=517 failures=0",
+    "summary": {
+      "event": 53,
+      "failures": [],
+      "frames_per_view": 501,
+      "frames_s": 14.0913041127876,
+      "passes": 517,
+      "preroll_s": 0.442124,
+      "record_s": 35.553842,
+      "views": [
+        "track"
+      ]
+    },
+    "centres": 501,
+    "unique_rgb_hashes": 501,
+    "sources_verified": 205
+  },
+  "repeat": {
+    "method": "Compare the SHA-256 of each 2560x1440 PNG decoded as RGB24 with the corresponding hash in the raw capture, zero based.",
+    "matching": 497,
+    "nonmatching": [],
+    "not_compared": [
+      497,
+      498,
+      499,
+      500
+    ],
+    "first": "e1cf88cc2cade51e8e89f421b5e43b180ae0b938e18c926c60baa791d8b083ea",
+    "last": "421c309cf08198aab81ebf53d0a9eb017dd372806c0b5228b1fe3144e45aa888",
+    "scope": "Pixels only. Playback speed and viewer understanding require their own reviews."
+  }
+}

@@ -1,0 +1,272 @@
+{
+  "method": "Existing cg_bench_check with opt_in=1. Numeric scene test only.",
+  "baseline": "5705f1a3d390cc3051e8d60f4b9003164cf1e720",
+  "engine": "4.7.2.stable.editor_host.custom_build",
+  "run": "20261225-161832-cg-after-bench-fbe6",
+  "scope": "501 original centred samples plus calibrated instants. Isolation omits navigation, gameplay and access paths.",
+  "preflight": {
+    "changed": [
+      {
+        "run": "20261225-161229-scripts-d289",
+        "status": "ok",
+        "project_changed": true
+      },
+      {
+        "run": "20261225-161426-scripts-f2c5",
+        "status": "ok",
+        "project_changed": true
+      }
+    ],
+    "frozen": {
+      "run": "20261225-161757-scripts-f03f",
+      "status": "ok",
+      "scripts": 1866,
+      "project_changed": false,
+      "failed": [],
+      "errors": [],
+      "preliminary_import_diagnostics": 12,
+      "strict_import_status": "ok",
+      "strict_import_errors": [],
+      "diagnostics": "Initial theme dependencies were unavailable before the private font import. No diagnostics on strict import and compile."
+    }
+  },
+  "cli_status": "passed",
+  "project_changed": false,
+  "errors": [],
+  "exit_diagnostics": [],
+  "marker": "CG_BENCH_RESULT checks=4615 failures=0",
+  "trace_sha256": "e19389f88accaa16de56136f4e20ef6a46e6861c6bc6ad1bebd35e0ccca56094",
+  "measurements": {
+    "acknowledgement": {
+      "pad_half_frames": [
+        68,
+        72,
+        74,
+        77,
+        80
+      ],
+      "plate_half_frames": [
+        68,
+        71,
+        74,
+        76,
+        79
+      ],
+      "raised_deg": 42.4801054108004,
+      "relaxed_deg": 37.7708129214817,
+      "support_mm": 0.0102017420431366,
+      "wrist_chest_mm": 13.4071111679077,
+      "wrist_height_m": 1.10188972949982
+    },
+    "bounds": {
+      "bag_pressure": [
+        0,
+        0
+      ],
+      "before_mm": [
+        0,
+        0
+      ],
+      "boundary_step_mm": [
+        0.0136952048706007,
+        0.101293553598225
+      ],
+      "brace_mm": [
+        0.00225344115278858,
+        0.0398822485294659
+      ],
+      "contact_mm": [
+        -0.000372062024567993,
+        -0.000122584829925776
+      ],
+      "elbow_angle": [
+        67.3392858196409,
+        88.8757806878507
+      ],
+      "fit_drift_mm": [
+        0,
+        0.695709139108658
+      ],
+      "free_bottom": [
+        0.526077406898007,
+        0.87438803568722
+      ],
+      "free_left": [
+        0.393054348042886,
+        0.462657874573986
+      ],
+      "free_opening": [
+        0.526077406898007,
+        0.659728234584659
+      ],
+      "free_right": [
+        0.508873778358581,
+        0.5833575439051
+      ],
+      "free_ticket_dx": [
+        0.0527389796043676,
+        0.253553973768633
+      ],
+      "free_ticket_mm": [
+        119.482498245383,
+        423.621122174434
+      ],
+      "free_top": [
+        0.245807018028441,
+        0.664378578088305
+      ],
+      "gesture_accel_mm": [
+        0,
+        2.94405943714082
+      ],
+      "gesture_step_mm": [
+        0.27469772612676,
+        25.7528461515903
+      ],
+      "heel_high_mm": [
+        0.0272930483333766,
+        0.556883052922785
+      ],
+      "heel_low_mm": [
+        -0.23685593623668,
+        0.211336126085371
+      ],
+      "index_mm": [
+        0.508492044057805,
+        0.508600046676452
+      ],
+      "knee_clearance_mm": [
+        99.3087517296835,
+        412.629065269178
+      ],
+      "opening_bottom": [
+        0.572904215867727,
+        0.77280571382017
+      ],
+      "other_mm": [
+        18.1925318568581,
+        22.3201686621266
+      ],
+      "palm_step_deg": [
+        0.00000896779875143571,
+        2.98314808580948
+      ],
+      "reach": [
+        0.5836989675296,
+        0.795270323673651
+      ],
+      "reopening_mm": [
+        -5.71916252374649,
+        0.000610947608947754
+      ],
+      "reply_bottom": [
+        0.785757939919968,
+        0.8947799512392
+      ],
+      "return_mm": [
+        -23.5622823238373,
+        -0.0791935253801057
+      ],
+      "reverse_delta": [
+        0,
+        0
+      ],
+      "rise_mm": [
+        -8.963942527771,
+        -0.3662109375
+      ],
+      "settled_mm": [
+        16,
+        16
+      ],
+      "slide_mm": [
+        0,
+        0.000622290770024847
+      ],
+      "sole_high_mm": [
+        0.560071610379964,
+        1.00816763006151
+      ],
+      "supported_mm": [
+        -0.000372062024567993,
+        -0.000122584829925776
+      ],
+      "thumb_mm": [
+        0.420095408351612,
+        0.420165246303728
+      ],
+      "ticket_bottom": [
+        0.572904215867727,
+        0.964810707170201
+      ],
+      "ticket_top": [
+        0.452681317767279,
+        0.801131770353172
+      ],
+      "ticket_x": [
+        0.404072964794193,
+        0.831024465607809
+      ],
+      "unloaded_mm": [
+        3.83921258564616,
+        194.2681575351
+      ],
+      "withdrawal_mm": [
+        0.0887208370841108,
+        800.280809402466
+      ],
+      "wrist_flex": [
+        15.5446670225865,
+        43.6238342476974
+      ]
+    },
+    "failures": [],
+    "frames": {
+      "first_loaded": 36,
+      "head_low": 41,
+      "low": 42,
+      "nod_count": 1,
+      "pack_low": 43,
+      "peak_pitch": 277
+    },
+    "geometry": {
+      "floor_mm": -1.00000004749745,
+      "glove_vertices": 4485,
+      "outlet_vertices": 112,
+      "plane_mm": 466.500014066696,
+      "remapped_fittings": 1316,
+      "remapped_glove": 383,
+      "right_fitting_vertices": 1678,
+      "right_skin_vertices": 545,
+      "seat_vertices": 241,
+      "sole_vertices": 301,
+      "support_vertices": [
+        12,
+        12
+      ],
+      "ticket_vertices": 788
+    },
+    "passes": 4615,
+    "samples": 501,
+    "timing": {
+      "contact_s": 1.2,
+      "depth_mm": 23,
+      "hips_drop_mm": 194.532871246338,
+      "knee_contact_deg": [
+        95.6135983795282,
+        110.967453822367
+      ],
+      "knee_start_deg": [
+        127.857630545405,
+        146.898408441838
+      ],
+      "low_s": 1.4,
+      "settled_mm": 16,
+      "settled_s": 1.7,
+      "visor_hold_deg": [
+        24.4182480468875,
+        24.4152626237578
+      ]
+    }
+  }
+}

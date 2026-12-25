@@ -1,0 +1,120 @@
+{
+  "schema": "gravefare-cg-qc/1",
+  "profile": "review",
+  "kind": "film",
+  "target": {
+    "min_size": [
+      1920,
+      1080
+    ],
+    "fps": 30,
+    "frames": 849
+  },
+  "tools": {
+    "ffmpeg": "ffmpeg version 7.1 Copyright (c) 2000-2024 the FFmpeg developers",
+    "ffprobe": "ffprobe version 9.0.2 Copyright (c) 2007-2026 the FFmpeg developers"
+  },
+  "failures": [],
+  "review": [
+    {
+      "code": "freeze",
+      "start_s": 22.3,
+      "end_s": 22.8,
+      "tail": false
+    },
+    {
+      "code": "freeze",
+      "start_s": 25.9,
+      "end_s": 26.4,
+      "tail": false
+    }
+  ],
+  "subtitles": [
+    {
+      "file": "AfterTwoTaps.en.srt",
+      "bytes": 668,
+      "sha256": "2bfc833550a22938a02b773e0da203f65bfd4e9a17f23482db619548afeb586a",
+      "cues": 11,
+      "end_ms": 28300
+    },
+    {
+      "file": "AfterTwoTaps.zh.srt",
+      "bytes": 692,
+      "sha256": "f4cf290985af696daf6ad262043c808bc6a48e53324c5c51654170c39f7bd49f",
+      "cues": 11,
+      "end_ms": 28300
+    }
+  ],
+  "unchecked": [],
+  "art_approval": "human_review_required",
+  "source": {
+    "file": "AfterTwoTaps_timecode.mp4",
+    "bytes": 42750812,
+    "sha256": "b2a8ac8fe45431e1bc3a972746036b92c474b2cc1f411b3673831bba70e02e5d"
+  },
+  "format": {
+    "format_name": "mov,mp4,m4a,3gp,3g2,mj2",
+    "duration": "28.300000",
+    "size": "42750812",
+    "bit_rate": "12085035"
+  },
+  "video": {
+    "index": 0,
+    "codec_name": "h264",
+    "codec_type": "video",
+    "width": 1920,
+    "height": 1080,
+    "sample_aspect_ratio": "1:1",
+    "display_aspect_ratio": "16:9",
+    "pix_fmt": "yuv420p",
+    "color_range": "tv",
+    "color_space": "bt709",
+    "color_transfer": "bt709",
+    "color_primaries": "bt709",
+    "field_order": "progressive",
+    "r_frame_rate": "30/1",
+    "avg_frame_rate": "30/1",
+    "start_time": "0.000000",
+    "duration": "28.300000",
+    "bit_rate": "11861850",
+    "nb_frames": "849",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "audio": {
+    "index": 1,
+    "codec_name": "aac",
+    "codec_type": "audio",
+    "sample_rate": "48000",
+    "channels": 2,
+    "channel_layout": "stereo",
+    "r_frame_rate": "0/0",
+    "avg_frame_rate": "0/0",
+    "start_time": "0.000000",
+    "duration": "28.300000",
+    "bit_rate": "213814",
+    "nb_frames": "1328",
+    "disposition": {
+      "attached_pic": 0
+    }
+  },
+  "timeline": {
+    "frames": 849,
+    "seconds": 28.3,
+    "start_s": 0.0,
+    "max_grid_error_ms": 0.0
+  },
+  "sync": {
+    "start_delta_ms": 0.0,
+    "end_delta_ms": 9.333,
+    "decoded_audio_seconds": 28.309333
+  },
+  "mix": {
+    "integrated_lufs": -16.01,
+    "true_peak_dbtp": -3.52,
+    "range_lu": 11.2
+  },
+  "status": "REVIEW",
+  "exit_code": 3
+}
