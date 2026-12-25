@@ -7,3 +7,4 @@ docs/execution/**/*.mov filter=lfs diff=lfs merge=lfs -text
 docs/execution/**/*.avi filter=lfs diff=lfs merge=lfs -text
 docs/execution/**/*.mkv filter=lfs diff=lfs merge=lfs -text
 docs/field-study/gravefare/GRAVEFARE.html filter=lfs diff=lfs merge=lfs -text
+/addons/gamewave_sdk/** -text

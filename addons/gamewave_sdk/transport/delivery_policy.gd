@@ -31,7 +31,7 @@ enum Compression {
 var compression: Compression = Compression.INHERIT
 # Internal framing allowance on an engine-owned policy copy; not application capacity.
 var _message_framing_bytes := 0
-# Internal opt-in for independently usable, replaceable snapshots on WebRTC.
+# Internal opt-in for independently usable, replaceable snapshots.
 var _pace_latest_snapshots := false
 
 ## Delivery mode. WINDOW_ACK does not guarantee delivery after expiration.

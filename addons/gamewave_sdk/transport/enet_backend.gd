@@ -13,7 +13,7 @@ static func is_enet(peer: MultiplayerPeer) -> bool:
 		peer.get_meta(LEGACY_CONTROLLED_META, false) == true
 		or (peer.has_method("get_enet_transport_contract") and peer.call("get_enet_transport_contract") == CONTRACT)))
 
-static func create_with_grant(host: Object, connection_ref: Variant) -> MultiplayerPeer:
+static func create_with_grant(host: Variant, connection_ref: Variant) -> MultiplayerPeer:
 	if not is_instance_valid(host) or not host.has_method("create_enet_peer"):
 		return _unavailable(&"capability_factory", &"missing_factory")
 	if not connection_ref is String or connection_ref.is_empty():

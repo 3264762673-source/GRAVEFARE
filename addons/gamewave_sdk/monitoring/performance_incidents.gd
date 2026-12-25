@@ -38,6 +38,16 @@ class Incident extends RefCounted:
 		if tick >= 0: result["tick"] = tick
 		return result
 
+# Internal synchronous handoff. Keep the original two slots out of reach of
+# observer callbacks until the sink has made its local admission decision.
+class Offer extends RefCounted:
+	var frame: Incident
+	var tick: Incident
+	var hitches: int
+	var slow: int
+	var start: int
+	var last: int
+
 var _frame := Incident.new()
 var _tick := Incident.new()
 var _frame_costs: Dictionary[String, int] = {}
@@ -112,7 +122,7 @@ func _report_due(now: int) -> bool:
 	return (_frame.valid or _tick.valid) and (_last_report < 0 or now - _last_report >= REPORT_INTERVAL_US)
 
 
-func _take_for_report(now: int, budget: int, size_of: Callable) -> Dictionary:
+func _take_for_report(now: int, budget: int, size_of: Callable, offer: Offer = null) -> Dictionary:
 	if budget <= 0 or not _report_due(now): return {}
 	var result := _snapshot(now, REPORT_STAGE_LIMIT)
 	var limit := mini(budget, REPORT_BYTES) - 32 # Include the field name and object punctuation.
@@ -133,6 +143,23 @@ func _take_for_report(now: int, budget: int, size_of: Callable) -> Dictionary:
 		result.omitted_records += 1
 	# A header alone is not a delivered incident; keep candidates for later.
 	if result.records.is_empty(): return {}
-	_frame.valid = false; _tick.valid = false
+	if offer != null:
+		offer.frame = _frame; offer.tick = _tick
+		offer.hitches = _frame_hitches; offer.slow = _slow_ticks
+		offer.start = _window_start; offer.last = _last_report
+		_frame = Incident.new(); _tick = Incident.new()
+	else:
+		_frame.valid = false; _tick.valid = false
 	_frame_hitches = 0; _slow_ticks = 0; _window_start = now; _last_report = now
 	return result
+
+# Only an explicit local refusal rolls back. Merge samples from reentrant
+# observers without recording a second report or scheduling any retry here.
+func _restore_offer(offer: Offer) -> void:
+	_frame_hitches += offer.hitches; _slow_ticks += offer.slow
+	_window_start = offer.start; _last_report = offer.last
+	if _frame.valid:
+		offer.frame.retain(_frame.kind, _frame.tick, _frame.end_us, _frame.duration_us, _frame.budget_us, _frame.stages, _frame.untracked_stages)
+	if _tick.valid:
+		offer.tick.retain(_tick.kind, _tick.tick, _tick.end_us, _tick.duration_us, _tick.budget_us, _tick.stages, _tick.untracked_stages)
+	_frame = offer.frame; _tick = offer.tick

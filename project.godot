@@ -12,7 +12,8 @@ config_version=5
 
 config/name="脑腐清除计划 BRAINROT.EXE"
 config/version="0.1.5"
-run/main_scene="res://scenes/Main.tscn"
+run/main_scene="res://scenes/Launch.tscn"
+run/main_scene.dedicated_server="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.8")
 boot_splash/image="res://assets/gamewave-logo.png"
 

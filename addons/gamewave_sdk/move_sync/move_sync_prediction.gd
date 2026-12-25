@@ -34,6 +34,12 @@ var was_rebased: bool = false
 var metrics: OwnerMotionMetrics
 
 var _rollback: Node
+const DisplayGuard := preload("owner_prediction_guard.gd")
+const OwnerHistory := preload("owner_prediction_history.gd")
+var _owner_history: OwnerHistory
+var _display_guard: DisplayGuard
+var _history_limit: int:
+	get: return _owner_history.limit(_rollback.history_limit, _time.tickrate) if _owner_history != null else _rollback.history_limit
 var _time: Node
 var _adapter: WeakRef
 var _input: WeakRef
@@ -58,6 +64,7 @@ var _authority_tick: int = -1
 var _predicted_tick: int = -1
 var _requested_tick: int = -1
 var _sampled_timeline := false
+var _sampled_frontier := -1
 var _loop_from: int = -1
 var _loop_to: int = -1
 var _prepared_tick: int = -1
@@ -71,8 +78,12 @@ var _failed := false
 var _paused := false
 var _presentation_pending := false
 var _presentation_frontier := -1
+var _completed_authority_tick := -1
 var _presentation_started_tick := -1
 var _presentation_fraction := 0.0
+var _response_input_tick := -1
+var _response_bias := 0.0
+var _response_strength := 0.0
 # The shared interpolator retains the completed motion pair; this snapshot
 # retains exact discrete State while reconciliation replaces scratch history.
 var _interpolator: TickInterpolator
@@ -179,7 +190,7 @@ func install_checkpoint(tick: int, flat_state: Dictionary,
 		return ERR_INVALID_PARAMETER
 	if tick == _authority_tick and _baseline:
 		return ERR_ALREADY_EXISTS
-	var expired_history: bool = tick < int(_time.tick) - _rollback.history_limit
+	var expired_history: bool = tick < int(_time.tick) - _history_limit
 	var snapshot := _snapshot(flat_state, _state_paths)
 	if snapshot == null:
 		return ERR_INVALID_DATA
@@ -194,14 +205,12 @@ func install_checkpoint(tick: int, flat_state: Dictionary,
 			var current: Variant = flat_state[field]
 			if (previous is Vector2 and current is Vector2) or (previous is Vector3 and current is Vector3):
 				metrics.corrected(previous.distance_to(current))
-	was_rebased = expired_history or (_authority_tick >= 0 and tick - _authority_tick > _rollback.history_limit)
-	# Keep the completed display interval while this correction is scratch.
-	# Entry/reset and hard rebase stay immediate.
-	_presentation_pending = _baseline and not was_rebased
+	was_rebased = expired_history or (_authority_tick >= 0 and tick - _authority_tick > _history_limit)
 	if was_rebased:
 		if metrics != null: metrics.reset_owner()
 		_clear_presentation()
 		_inputs.clear()
+		_sampled_frontier = -1
 		_input_sequences.clear()
 		_requested_tick = tick
 	# 比较的是同一步完整冻结状态；输入退休后还要验证未来选择是否变化。
@@ -218,12 +227,16 @@ func install_checkpoint(tick: int, flat_state: Dictionary,
 		_authority_tick = tick
 		controls_ack = control_cursor
 		actions_ack = action_cursor
-		_presentation_pending = false
+		# A matching checkpoint can reuse a partial replay. It does not
+		# replace the interpolator's completed interval or end its wait.
 		if metrics != null: metrics.acknowledged(control_cursor)
 		_recorder.set_latest_state_tick(_predicted_tick)
 		_apply_state_history(_predicted_tick)
 		_trim(_predicted_tick)
 		return OK
+	# Keep the completed display interval while this correction is scratch.
+	# Entry/reset and hard rebase stay immediate.
+	_presentation_pending = _baseline and not was_rebased
 	_dirty_from = -1
 	_states.clear()
 	_states.set_snapshot(tick, snapshot)
@@ -271,15 +284,16 @@ func record_input(tick: int, values: Dictionary, sequence: int = -1) -> Error:
 func sample_input(tick: int, values: Dictionary, sequence: int) -> Error:
 	if not _current() or not _baseline: return ERR_UNCONFIGURED
 	if tick != int(_time.tick) or sequence <= controls_ack: return ERR_INVALID_PARAMETER
-	if tick - _authority_tick > _rollback.history_limit: return predict_to(tick + 1)
+	if tick - _authority_tick > _history_limit: return predict_to(tick + 1)
 	var sampled := maxi(tick, _authority_tick)
-	var limit := mini(tick + MAX_INPUT_FUTURE_TICKS, _authority_tick + _rollback.history_limit - 1)
+	var limit := mini(tick + MAX_INPUT_FUTURE_TICKS, _authority_tick + _history_limit - 1)
 	if sampled < _authority_tick or sampled > limit: return ERR_BUSY
 	var frozen := _snapshot(values, _input_paths)
 	if frozen == null: return ERR_INVALID_DATA
 	# Raw records remain pinned. Synthetic neutral samples have no sequence.
 	if _input_sequences.has(sampled) and not _inputs.get_snapshot(sampled) is SampledInput:
 		return ERR_BUSY
+	var changed_motion_input: bool = _display_guard != null and _display_guard.tiered() and not _selected_input(sampled).equals(frozen)
 	var superseded: Array[int] = []
 	for frame: int in _inputs.ticks():
 		if frame < sampled or not _inputs.get_snapshot(frame) is SampledInput: continue
@@ -292,6 +306,8 @@ func sample_input(tick: int, values: Dictionary, sequence: int) -> Error:
 	_inputs.set_snapshot(sampled, SampledInput.new(frozen.as_dictionary(), tick))
 	_input_sequences[sampled] = sequence
 	_invalidate_changed_inputs(sampled, selections)
+	if changed_motion_input: _response_input_tick = sampled
+	_sampled_frontier = sampled + 1
 	_sampled_timeline = true
 	_trim(maxi(sampled, _authority_tick))
 	return predict_to(sampled + 1)
@@ -303,7 +319,7 @@ func predict_to(tick: int) -> Error:
 		return ERR_UNCONFIGURED
 	if tick < _authority_tick:
 		return ERR_INVALID_PARAMETER
-	if tick - _authority_tick > _rollback.history_limit:
+	if tick - _authority_tick > _history_limit:
 		if _history_expired_at_ms < 0:
 			_history_expirations += 1
 			_history_expired_at_ms = Time.get_ticks_msec()
@@ -311,6 +327,7 @@ func predict_to(tick: int) -> Error:
 		_clear_presentation()
 		_states.clear()
 		_inputs.clear()
+		_sampled_frontier = -1
 		_input_sequences.clear()
 		last_error = ERR_TIMEOUT
 		if metrics != null:
@@ -337,8 +354,15 @@ func has_baseline() -> bool:
 func is_exhausted() -> bool:
 	if not has_baseline() or _paused or last_error != OK:
 		return false
-	var limit: int = _authority_tick + _rollback.history_limit
-	return _predicted_tick >= limit and maxi(_requested_tick, int(_time.tick) + 1) > limit
+	var limit: int = _authority_tick + _history_limit
+	return _predicted_tick >= limit and maxi(_requested_tick, int(_time.tick) + _future_input_ticks()) > limit
+
+
+func bind_presentation_guard(guard: DisplayGuard) -> void:
+	if _display_guard != null and _display_guard != guard: _display_guard.cancel_handoff()
+	_display_guard = guard
+	# Retain tick interpolation. Only one layer may smooth position errors.
+	if guard.tiered(): _interpolator.correction_properties.clear()
 
 
 ## Whether canonical scratch State is ready for direct publication.
@@ -362,8 +386,14 @@ func interpolate_presentation(values: Dictionary, delta: float = -1.0) -> bool:
 	if _presentation_started_tick < 0 or _motion_fields.is_empty(): return true
 	# A stalled frontier finishes once and holds. Repeated render frames or a
 	# correction of the same frontier must not restart an interpolation cycle.
-	_presentation_fraction = maxf(_presentation_fraction,
-		clampf(float(int(_time.tick) - _presentation_started_tick) + _time.tick_factor, 0.0, 1.0))
+	var fraction := clampf(float(int(_time.tick) - _presentation_started_tick) + _time.tick_factor, 0.0, 1.0)
+	if _future_input_ticks() == 0 and _presentation_frontier == _response_input_tick + 1 and delta >= 0.0:
+		if _response_bias < 0.0:
+			var frames := Engine.get_frames_per_second()
+			var seconds := maxf(delta, 1.0 / frames) if frames > 0 else delta
+			_response_bias = minf(0.5, seconds * _time.tickrate) * _response_strength
+		fraction += (1.0 - fraction) * _response_bias
+	_presentation_fraction = maxf(_presentation_fraction, fraction)
 	var weight := CorrectionSmoother.weight(delta, CORRECTION_RESPONSE_RATE) if delta >= 0.0 else -1.0
 	var sampled := _interpolator.sample_state(_presentation_fraction, weight)
 	for field: String in _motion_fields:
@@ -376,9 +406,15 @@ func interpolate_presentation(values: Dictionary, delta: float = -1.0) -> bool:
 
 
 func _clear_presentation() -> void:
+	if _display_guard != null: _display_guard.cancel_handoff()
+	_response_input_tick = -1
+	_response_bias = 0.0
+	_response_strength = 0.0
 	if _interpolator != null: _interpolator.clear_state()
+	if _display_guard != null: _display_guard.catchup_velocity = null
 	_presentation_after = null
 	_presentation_frontier = -1
+	_completed_authority_tick = -1
 	_presentation_started_tick = -1
 	_presentation_fraction = 0.0
 
@@ -410,18 +446,19 @@ func _before_loop() -> void:
 	if _paused or not _current() or not _baseline or _requested_tick < _authority_tick:
 		return
 	_check_incremental_dependencies()
-	if int(_time.tick) - _authority_tick > _rollback.history_limit:
+	if int(_time.tick) - _authority_tick > _history_limit:
 		predict_to(int(_time.tick))
 		return
 	# on_tick captures intent before NetworkTime increments its tick. The
-	# after_tick_loop scheduler sees the incremented clock. Keep one completed
-	# display interval ahead of that clock even when a checkpoint overtook the
-	# preceding capture; ACK timing must not alternate the endpoint's phase.
-	if _sampled_timeline: _requested_tick = maxi(_requested_tick, int(_time.tick) + 1)
+	# after_tick_loop scheduler sees the incremented clock. Tiered presentation
+	# stops at the captured interval; compatibility callers retain the extra
+	# completed interval even when authority overtakes the preceding capture.
+	if _sampled_timeline and _future_input_ticks() != 0:
+		_requested_tick = maxi(_requested_tick, int(_time.tick) + 1)
 	_loop_from = _authority_tick
-	_loop_to = mini(_requested_tick, _authority_tick + _rollback.history_limit)
+	_loop_to = mini(_requested_tick, _authority_tick + _history_limit)
 	# The frontier is S(t+1), after the interval whose input is sampled at t.
-	_loop_to = mini(_loop_to, int(_time.tick) + 1)
+	_loop_to = mini(_loop_to, _input_frontier())
 	if _incremental and _batch_history:
 		if _loop_to < _predicted_tick:
 			# 保留已计算的目标状态；多出的未来必须丢弃，以便后续使用新输入。
@@ -440,8 +477,15 @@ func _before_loop() -> void:
 
 ## 动作、新输入和依赖恢复共用最早失效边界，S(tick) 本身仍然有效。
 func invalidate_from(tick: int) -> void:
-	if not _baseline or tick >= _predicted_tick: return
+	if not _baseline: return
 	var start := maxi(tick, _authority_tick)
+	# S(start) stays valid, but a later displayed endpoint can include a
+	# rejected action. Neither prefix reuse nor a newer completion stamp
+	# can release the hold until a replacement interval is published.
+	if _display_guard != null and start < _presentation_frontier:
+		_presentation_pending = true
+		_completed_authority_tick = -1
+	if tick >= _predicted_tick: return
 	_dirty_from = start if _dirty_from < 0 else mini(_dirty_from, start)
 
 
@@ -568,7 +612,9 @@ func _after_loop() -> void:
 	if not _failed and _loop_from >= 0:
 		_dirty_from = _predicted_tick if _replay_budget_exhausted else -1
 	_apply_state_history(_predicted_tick)
-	if not _paused and (_failed or _predicted_tick >= maxi(_loop_to, mini(_requested_tick, _authority_tick + _rollback.history_limit))):
+	var requested := mini(_requested_tick, _authority_tick + _history_limit)
+	if _future_input_ticks() == 0: requested = mini(requested, _input_frontier())
+	if not _paused and (_failed or _predicted_tick >= maxi(_loop_to, requested)):
 		_presentation_pending = false
 	_trim(_predicted_tick)
 	_prepared_tick = -1
@@ -580,8 +626,24 @@ func _after_loop() -> void:
 	if not _paused and not _failed and (not _presentation_pending or publish_prefix):
 		var corrected_previous: _PropertySnapshot = _states.get_snapshot(_presentation_frontier) \
 			if _states.has(_presentation_frontier) else null
-		_presentation_after = _states.get_snapshot(_predicted_tick)
-		_interpolator.set_state_pair(_states.get_snapshot(_predicted_tick - 1), _presentation_after, corrected_previous)
+		var before := _states.get_snapshot(_predicted_tick - 1)
+		var after := _states.get_snapshot(_predicted_tick)
+		if _display_guard != null:
+			if _display_guard.tiered():
+				for field: String in _motion_fields:
+					if _motion_fields[field] == "position":
+						var path := _state_paths[field]
+						_record_guard_interval(path, before, after)
+						# Only a replacement at the same frontier measures error.
+						if _presentation_after != null and corrected_previous != null:
+							_display_guard.reconcile(_presentation_after.get_value(path), corrected_previous.get_value(path))
+						elif _presentation_after != null and _presentation_frontier < _authority_tick and after.has(path):
+							_display_guard.handoff()
+			if _display_guard.active(): corrected_previous = null
+		if _predicted_tick != _presentation_frontier: _prepare_input_response(before, after)
+		_completed_authority_tick = _authority_tick
+		_presentation_after = after
+		_interpolator.set_state_pair(before, _presentation_after, corrected_previous)
 		if _predicted_tick != _presentation_frontier:
 			_presentation_frontier = _predicted_tick
 			_presentation_started_tick = int(_time.tick)
@@ -596,14 +658,82 @@ func _after_loop() -> void:
 			float(Time.get_ticks_usec() - _replay_started_usec) / 1000.0, _hold_reason(), _time.tickrate)
 
 
+# Tiered owner presentation uses the last sampled interval. No unsampled input
+# can rewrite an interval that was already displayed. Other callers retain +1.
+func _future_input_ticks() -> int:
+	return 0 if _sampled_timeline and _display_guard != null and _display_guard.tiered() else 1
+
+
+# A clock tick cannot grant an interval whose Controls capture was skipped.
+# New authority remains a complete legal anchor even without fresh input.
+func _input_frontier() -> int:
+	return maxi(_authority_tick, mini(_sampled_frontier, int(_time.tick))) if _future_input_ticks() == 0 else int(_time.tick) + 1
+
+
+# Give a changed input one prompt response within its first completed interval.
+# Small steering changes receive proportionally less bias; steady motion keeps
+# ordinary interpolation. The render pass freezes one frame's bounded allowance.
+func _prepare_input_response(before: _PropertySnapshot, after: _PropertySnapshot) -> void:
+	_response_bias = 0.0
+	_response_strength = 0.0
+	if _future_input_ticks() != 0 or _predicted_tick != _response_input_tick + 1: return
+	for field: String in _motion_fields:
+		if _motion_fields[field] != "position": continue
+		var path := _state_paths[field]
+		if not before.has(path) or not after.has(path): continue
+		var step: Variant = after.get_value(path) - before.get_value(path)
+		if not (step is Vector2 or step is Vector3): continue
+		var previous: Variant = step * 0.0
+		if _presentation_after != null and _interpolator._state_from.has(path):
+			previous = _presentation_after.get_value(path) - _interpolator._state_from.get_value(path)
+		var length: float = maxf(step.length(), previous.length())
+		if length > 0.000001:
+			_response_strength = minf(1.0, (step - previous).length() / length)
+			_response_bias = -1.0 if _response_strength > 0.0 else 0.0
+		return
+
+
+func _record_guard_interval(path: String, before: _PropertySnapshot, after: _PropertySnapshot) -> void:
+	var position: Variant = after.get_value(path)
+	var displacement: Variant = position - before.get_value(path) if before.has(path) else null
+	var preceding_velocity: Variant = _display_guard.motion_velocity
+	_display_guard.moving_interval = displacement != null and not displacement.is_zero_approx()
+	_display_guard.motion_velocity = displacement * _time.tickrate if displacement != null else null
+	if not _display_guard.retains_velocity():
+		_display_guard.catchup_velocity = null
+		return
+	# A checkpoint with no replay step gives us a position but no new speed.
+	# Keep the last completed motion until another pair or a reset replaces it.
+	if displacement == null: return
+	if _display_guard.moving_interval:
+		_display_guard.catchup_velocity = _display_guard.motion_velocity
+		return
+	if _presentation_frontier <= 0 or _predicted_tick <= _presentation_frontier:
+		return
+	# The latest pair can be stationary after crossing a moving interval.
+	# Walk only the newly crossed prefix and the previous interpolation pair.
+	for tick: int in range(_predicted_tick - 2, _presentation_frontier - 2, -1):
+		var prior := _states.get_snapshot(tick)
+		if not prior.has(path):
+			# A normal checkpoint can replace replay history while keeping the previous display pair.
+			if _presentation_after != null and typeof(preceding_velocity) == typeof(position) \
+					and preceding_velocity.is_finite() and not preceding_velocity.is_zero_approx():
+				_display_guard.catchup_velocity = preceding_velocity
+			break
+		var crossed: Variant = position - prior.get_value(path)
+		if not crossed.is_zero_approx():
+			_display_guard.catchup_velocity = crossed * _time.tickrate
+			break
+
+
 # Passive telemetry: this stays live even when expiry prevents another replay.
 func _monitoring_health() -> Dictionary:
 	if not _current(): return {}
 	var used := maxi(0, maxi(int(_time.tick), _requested_tick) - _authority_tick) if _authority_tick >= 0 else -1
-	var remaining := maxi(0, _rollback.history_limit - used) if used >= 0 else -1
+	var remaining := maxi(0, _history_limit - used) if used >= 0 else -1
 	return {"reason": "history_expired" if _history_expired_at_ms >= 0 and not _baseline else _hold_reason(),
 		"baseline": _baseline, "paused": _paused,
-		"history_limit_ticks": _rollback.history_limit,
+		"history_limit_ticks": _history_limit,
 		"history_used_ticks": used if used >= 0 else null,
 		"history_remaining_ticks": remaining if remaining >= 0 else null,
 		"history_remaining_ms": 1000.0 * remaining / _time.tickrate if remaining >= 0 and _time.tickrate > 0 else null,
@@ -620,7 +750,7 @@ func _hold_reason() -> String:
 	if _replay_budget_exhausted: return "frame_budget"
 	if is_exhausted(): return "history_budget"
 	if _presentation_pending: return "awaiting_replay"
-	if _predicted_tick >= int(_time.tick) + 1: return "advancing"
+	if _predicted_tick >= int(_time.tick) + _future_input_ticks(): return "advancing"
 	return "no_requested_interval"
 
 
@@ -726,7 +856,7 @@ func _retire_acked_inputs(tick: int, cursor: int) -> void:
 
 
 func _trim(frontier: int) -> void:
-	var earliest := maxi(0, frontier - _rollback.history_limit)
+	var earliest := maxi(0, frontier - _history_limit)
 	_states.trim(earliest)
 	for tick: int in _inputs.ticks():
 		if tick < earliest:
@@ -772,6 +902,7 @@ static func _plain_value(value: Variant, depth: int = 0, budget: Array[int] = []
 
 
 func clear() -> void:
+	_owner_history = null
 	if metrics != null: metrics.reset_owner()
 	metrics = null
 	if is_instance_valid(_rollback):
@@ -788,7 +919,9 @@ func clear() -> void:
 	_dirty_from = -1
 	_paused = false
 	_presentation_pending = false
+	# The same View can outlive its predictor. Retire speed before detaching.
 	_clear_presentation()
+	_display_guard = null
 	_motion_fields.clear()
 	if _interpolator != null: _interpolator.free()
 	_interpolator = null
@@ -816,6 +949,7 @@ func clear() -> void:
 	_predicted_tick = -1
 	_requested_tick = -1
 	_sampled_timeline = false
+	_sampled_frontier = -1
 	_replay_budget_exhausted = false
 	_loop_from = -1
 	_loop_to = -1

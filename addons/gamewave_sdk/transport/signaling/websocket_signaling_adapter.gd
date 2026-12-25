@@ -13,7 +13,7 @@ const DEFAULT_HEARTBEAT_INTERVAL := 15.0
 const MAX_SIGNALING_PACKET_BYTES := 65536
 const MAX_MESSAGES_PER_POLL := 256
 
-var _websocket: Object
+var _websocket: Variant
 var _socket_binding: CapabilitySocket
 var _websocket_state := WebSocketPeer.STATE_CLOSED
 var _websocket_active := false
@@ -35,7 +35,10 @@ func _start_websocket(url: String, options: Dictionary, headers := PackedStringA
 	_websocket_messages_per_poll = clampi(int(options.get("max_messages_per_poll", MAX_MESSAGES_PER_POLL)), 1, 4096)
 	_entry_mark("websocket_connect_called")
 	var error: Error
-	if client and Launch.view() != null:
+	if client and Launch.is_unsupported_host():
+		last_error_code = StringName(Launch.unsupported_host_code())
+		return ERR_UNAVAILABLE
+	if client and Launch.is_configured():
 		_socket_binding = CapabilitySocket.new()
 		_websocket = _socket_binding.open(url) if headers.is_empty() else null
 		error = OK if _websocket != null else ERR_UNAUTHORIZED
@@ -59,14 +62,14 @@ func _start_websocket(url: String, options: Dictionary, headers := PackedStringA
 
 
 func _poll_websocket(delta: float) -> void:
-	if not _websocket_active or _websocket == null:
+	if not _websocket_active or typeof(_websocket) == TYPE_NIL:
 		return
-	if _socket_binding != null and not _socket_binding.is_current():
+	if not is_instance_valid(_websocket) or (_socket_binding != null and not _socket_binding.is_current()):
 		_fail_websocket(&"SIGNALING_CLOSED", ERR_CONNECTION_ERROR)
 		return
-	var socket := _websocket
+	var socket: Variant = _websocket
 	socket.poll()
-	if _websocket != socket:
+	if not is_instance_valid(_websocket) or _websocket != socket:
 		return
 	var current_state: int = socket.get_ready_state()
 	if current_state != _websocket_state:
@@ -75,7 +78,7 @@ func _poll_websocket(delta: float) -> void:
 			_entry_mark("websocket_open")
 			_websocket_elapsed = 0.0
 			var opened_error := _on_websocket_opened()
-			if _websocket != socket:
+			if not is_instance_valid(_websocket) or _websocket != socket:
 				return
 			if opened_error != OK and _websocket_active:
 				_fail_websocket(_adapter_error(&"SIGNALING_OPEN_FAILED"), opened_error)
@@ -94,7 +97,7 @@ func _poll_websocket(delta: float) -> void:
 	if current_state != WebSocketPeer.STATE_OPEN:
 		return
 	var drained := 0
-	while _websocket_active and _websocket == socket and socket.get_available_packet_count() > 0 and drained < _websocket_messages_per_poll:
+	while _websocket_active and is_instance_valid(_websocket) and _websocket == socket and socket.get_available_packet_count() > 0 and drained < _websocket_messages_per_poll:
 		var packet: PackedByteArray = socket.get_packet()
 		if not socket.was_string_packet() or packet.size() > _websocket_packet_limit:
 			_fail_websocket(&"INVALID_SIGNALING_PACKET", ERR_INVALID_DATA)
@@ -105,7 +108,7 @@ func _poll_websocket(delta: float) -> void:
 			return
 		var message_error := _on_websocket_message(message)
 		if message_error != OK:
-			if _websocket_active and _websocket == socket:
+			if _websocket_active and is_instance_valid(_websocket) and _websocket == socket:
 				_fail_websocket(_adapter_error(&"INVALID_SIGNALING_MESSAGE"), message_error)
 			return
 		drained += 1
@@ -130,10 +133,10 @@ func _on_websocket_closed(_close_code: int) -> bool:
 
 func _stop_websocket() -> void:
 	_websocket_active = false
-	var socket := _websocket
+	var socket: Variant = _websocket
 	_websocket = null
 	_socket_binding = null
-	if socket != null:
+	if is_instance_valid(socket):
 		socket.close()
 	_websocket_state = WebSocketPeer.STATE_CLOSED
 	_websocket_elapsed = 0.0
@@ -145,7 +148,7 @@ func _is_websocket_active() -> bool:
 
 
 func _is_websocket_open() -> bool:
-	return _websocket_active and _websocket != null and _websocket.get_ready_state() == WebSocketPeer.STATE_OPEN \
+	return _websocket_active and is_instance_valid(_websocket) and _websocket.get_ready_state() == WebSocketPeer.STATE_OPEN \
 		and (_socket_binding == null or _socket_binding.is_current())
 
 

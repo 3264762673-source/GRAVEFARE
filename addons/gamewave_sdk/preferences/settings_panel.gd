@@ -65,6 +65,17 @@ func _notification(what: int) -> void:
 			_custom_sections.free()
 
 
+func _enter_tree() -> void:
+	if not i18n.language_changed.is_connected(_update_status):
+		i18n.language_changed.connect(_update_status)
+	_update_status()
+
+
+func _exit_tree() -> void:
+	if i18n.language_changed.is_connected(_update_status):
+		i18n.language_changed.disconnect(_update_status)
+
+
 func _ready() -> void:
 	_player_ui = PlayerInputRuntime.bind_player_input("ui", self, {"mode":&"settings", "state":_input_state, "command":_input_command}) as Node
 	SdkText.bind_layout(self)
@@ -74,7 +85,6 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_build()
 	set_process(true)
-	i18n.language_changed.connect(_update_status)
 
 
 ## Sets the [PlayerPreferences] shown by the panel and rebuilds the rows. Pass null to unbind.
@@ -301,13 +311,13 @@ func _refresh() -> void:
 		for action: StringName in grouped:
 			_add_action(action)
 	if not remaining.is_empty() and not _action_groups.is_empty():
-		_add_group_title(SdkText.text("sdk.other_controls", "Other controls"))
+		_add_group_title(func() -> String: return SdkText.text("sdk.other_controls", "Other controls"))
 	for action: StringName in remaining:
 		_add_action(action)
 	_update_status()
 
 
-func _add_group_title(title: String) -> void:
+func _add_group_title(title: Variant) -> void:
 	var heading := Label.new()
 	SdkText.assign(heading, "text", title)
 	_rows.add_child(heading)

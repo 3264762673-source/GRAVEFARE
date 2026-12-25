@@ -14,6 +14,7 @@ signal action_unsupported(action: String)
 signal capabilities_changed(actions: PackedStringArray)
 signal _entry_presentation_changed
 signal _fallback_installed
+signal _rig_fallback_installed(description: CharacterDescription)
 ## Character-local anchor for the default Player3D nameplate. Custom scenes can adjust it to their model.
 @export var nameplate_offset := Vector3(0, 4.15, 0)
 ## [CharacterDefinition] that supplies providers, registrations, motions and asset rules.
@@ -24,9 +25,12 @@ var preview_mode := false
 var last_error := ""
 var _view: Node3D
 var _loader: CharacterAssetLoader
+var _fallback_loader: CharacterAssetLoader
 var _generation := 0
 var _first_load_failed := false
 var _parts_loader: PartsLoader
+var _parts_loader_view: Node3D
+var _pinned_assets: Array[String] = []
 var _prepared_model: Node3D
 var _entry_presentation_held := false
 var _preparation_priority := 0
@@ -60,13 +64,102 @@ func install_entry_fallback() -> void:
 	if not is_instance_valid(_view): show_loading()
 	capabilities_changed.emit(available_actions())
 
-## Shows the bundled opaque loading view unless a view is already installed.
+## Shows the CDN default loading view unless a view is already installed.
 ## The legacy opacity argument is ignored. The loading view supplies no equipment sockets.
 func show_loading(_translucent := true) -> void:
 	if is_instance_valid(_view): return
-	_replace(CharacterLoadingView.new())
+	var loading := CharacterLoadingView.new()
+	loading._game_definition = definition
+	loading._preparation_priority = _preparation_priority
+	_replace(loading)
 	play(_action, true)
 	set_speed(_speed)
+
+## Installs the CDN default humanoid avatar (with standard sockets and
+## actions), replacing any provisional loading view when a USER_PROFILE GLB fails
+## terminal rig compatibility checks.
+func install_default_fallback() -> bool:
+	if not is_inside_tree() or is_queued_for_deletion():
+		return false
+	_generation += 1
+	_discard_prepared()
+	if is_instance_valid(_loader):
+		_loader.cancel()
+	_cancel_fallback_loader()
+	_clear_parts_loader()
+	return await _install_default_fallback_for(_generation)
+
+func _install_default_fallback_for(generation: int) -> bool:
+	if is_instance_valid(_view) and _view is HeimdallAvatarProvider and not _view is CharacterLoadingView and _view.get_meta(&"gw_default_fallback", false) == true:
+		return true
+	if not _preparation_current(generation):
+		return false
+	var fallback_desc := HeimdallAvatarProvider._download_description()
+	if fallback_desc == null:
+		return false
+	_cancel_fallback_loader()
+	var fallback_loader := CharacterAssetLoader.new()
+	fallback_loader._priority = _preparation_priority
+	fallback_loader._retry_transient = false
+	_fallback_loader = fallback_loader
+	add_child(fallback_loader)
+	var path := await fallback_loader.fetch(fallback_desc, definition)
+	if _preparation_current(generation) and not path.is_empty():
+		_pin_asset(path)
+	if is_instance_valid(fallback_loader):
+		fallback_loader._release_held_pin()
+		fallback_loader.queue_free()
+	if _fallback_loader == fallback_loader:
+		_fallback_loader = null
+	if not _preparation_current(generation) or path.is_empty():
+		return false
+	var queue := Preparation.for_tree(get_tree())
+	var wanted := _preparation_current.bind(generation)
+	var scene := await PartsLoader._prepare_model(queue, path, true, fallback_desc.asset_sha256, wanted, _preparation_priority)
+	_unpin_asset(path)
+	if not _preparation_current(generation) or scene == null:
+		return false
+	var candidate := await _prepare_official(fallback_desc, generation, null, scene)
+	if not _preparation_current(generation) or candidate == null:
+		if candidate != null:
+			candidate.free()
+		return false
+	candidate.set_meta(&"gw_default_fallback", true)
+	_replace(candidate)
+	play(_action, true)
+	set_speed(_speed)
+	capabilities_changed.emit(available_actions())
+	return true
+
+func _pin_asset(path: String) -> void:
+	if path.is_empty():
+		return
+	CharacterAssetLoader._pin_cache_file(path)
+	_pinned_assets.append(path)
+
+func _unpin_asset(path: String) -> void:
+	var idx := _pinned_assets.find(path)
+	if idx >= 0:
+		_pinned_assets.remove_at(idx)
+		CharacterAssetLoader._unpin_cache_file(path)
+
+func _release_pinned_assets() -> void:
+	var paths := _pinned_assets.duplicate()
+	_pinned_assets.clear()
+	for path: String in paths:
+		CharacterAssetLoader._unpin_cache_file(path)
+
+func _cancel_fallback_loader() -> void:
+	if is_instance_valid(_fallback_loader):
+		_fallback_loader.cancel()
+		_fallback_loader.queue_free()
+	_fallback_loader = null
+
+func _clear_parts_loader() -> void:
+	if is_instance_valid(_parts_loader):
+		_parts_loader.queue_free()
+	_parts_loader = null
+	_parts_loader_view = null
 
 func _schedule_remote_loading(update_visibility: Callable) -> void:
 	if _loading_queued or not _needs_loading_view():
@@ -107,11 +200,10 @@ func load_description(value: CharacterDescription) -> Error:
 		add_child(_loader)
 		_loader._first_attempt_failed.connect(_use_first_failure_fallback)
 	_loader.cancel()
+	_cancel_fallback_loader()
 	_loader._priority = _preparation_priority
 	_loader._retry_transient = defer_entry_fallback and definition.appearance_source == CharacterDefinition.AppearanceSource.USER_PROFILE
-	if is_instance_valid(_parts_loader):
-		_parts_loader.queue_free()
-		_parts_loader = null
+	_clear_parts_loader()
 	if value == null or value.copy() == null: return _failed("DESCRIPTION_INVALID")
 	var requested := value.copy()
 	var d := requested.copy()
@@ -130,9 +222,7 @@ func load_description(value: CharacterDescription) -> Error:
 			provider_script = registration.provider_script if registration != null else definition.providers.get(d.model_id)
 			if provider_script == HeimdallAvatarProvider:
 				if not d.parameters.is_empty(): return _fallback("MODEL_PARAMETERS_INVALID")
-				if not ResourceLoader.exists(HeimdallAvatarProvider._BUNDLED_MODEL_PATH):
-					# Embedded viewers can explicitly omit the bundled model.
-					d = HeimdallAvatarProvider._download_description()
+				d = HeimdallAvatarProvider._download_description()
 	var candidate: Node3D
 	match d.kind:
 		"factory":
@@ -169,35 +259,95 @@ func load_description(value: CharacterDescription) -> Error:
 				if model != null:
 					model.free()
 				return ERR_SKIP
-			if model == null or not assembly.progressive:
-				assembly.queue_free()
-				_parts_loader = null
+			var is_progressive := assembly.progressive
+			var footwear_mounted := assembly.is_footwear_mounted()
+			if model == null or not is_progressive:
+				if is_instance_valid(assembly):
+					assembly.queue_free()
+				if _parts_loader == assembly:
+					_parts_loader = null
 			if model == null:
 				return _failed("PARTS_LOAD_FAILED")
-			candidate = await _prepare_official(d, generation, model)
+			var cache_fitted := not d.parts.has("footwear") or footwear_mounted
+			candidate = await _prepare_official(d, generation, model, null, cache_fitted)
+			if not _preparation_current(generation):
+				if candidate != null:
+					candidate.free()
+				return ERR_SKIP
+			if not is_instance_valid(_parts_loader):
+				_parts_loader = null
+			if candidate != null and is_progressive and is_instance_valid(assembly) and _parts_loader == assembly:
+				_parts_loader_view = candidate
 		"glb":
 			# Keep a previously loaded appearance until the new asset is ready.
 			# Fixed first loads wait without an unrelated provisional model.
 			if not defer_entry_fallback and definition.appearance_source != CharacterDefinition.AppearanceSource.FIXED:
 				show_loading(true)
 			var path := await _loader.fetch(d, definition)
-			if generation != _generation or not is_inside_tree(): return ERR_SKIP
+			if generation != _generation or not is_inside_tree():
+				if is_instance_valid(_loader):
+					_loader._release_held_pin()
+				return ERR_SKIP
 			if path.is_empty(): return _failed(_loader.last_error)
+			_pin_asset(path)
+			_loader._release_held_pin()
 			var queue := Preparation.for_tree(get_tree())
 			var wanted := _preparation_current.bind(generation)
 			if d.model_id == HeimdallAvatarProvider.MODEL_ID:
 				var scene := await PartsLoader._prepare_model(queue, path, true, d.asset_sha256, wanted, _preparation_priority)
+				_unpin_asset(path)
 				if not _preparation_current(generation): return ERR_SKIP
 				if scene != null:
 					candidate = await _prepare_official(d, generation, null, scene)
 			else:
-				candidate = await queue.on_frame(_prepare_glb.bind(path, d), wanted, _preparation_priority)
+				var prepared_scene: PackedScene = null
+				if OS.has_feature("threads") and not path.begins_with("res://") and not d.asset_sha256.is_empty():
+					prepared_scene = await PartsLoader._prepare_model(queue, path, true, d.asset_sha256, wanted, _preparation_priority)
+					if not _preparation_current(generation):
+						_unpin_asset(path)
+						return ERR_SKIP
+				if prepared_scene != null:
+					_unpin_asset(path)
+					var cache_key := "official:true:" + d.asset_sha256
+					var cached_model := GWGlbAvatarView._get_cached_model(cache_key)
+					if cached_model == null or not GWGlbAvatarView._has_valid_bounds(cached_model.bounds):
+						var staged_bounds_model: Node3D = await queue.on_frame(func() -> Node3D: return prepared_scene.instantiate() as Node3D, wanted, _preparation_priority) as Node3D
+						if not _preparation_current(generation):
+							if staged_bounds_model != null:
+								staged_bounds_model.free()
+							return ERR_SKIP
+						if staged_bounds_model != null:
+							_prepared_model = staged_bounds_model
+							var bounds_work := GWGlbAvatarView._capture_bounds_work(staged_bounds_model)
+							var computed: Variant = await queue.in_background(GWGlbAvatarView._compute_bounds_work.bind(bounds_work), wanted, _preparation_priority)
+							if not _preparation_current(generation):
+								return ERR_SKIP
+							if computed is Dictionary and computed.get("ok") == true:
+								if cached_model != null:
+									cached_model.bounds = computed.bounds
+									cached_model.meshes = int(computed.meshes)
+								candidate = await queue.on_frame(_install_prepared_glb_instance.bind(staged_bounds_model, path, cache_key, d, computed.bounds, int(computed.meshes)), wanted, _preparation_priority)
+								if _prepared_model == staged_bounds_model:
+									_discard_prepared()
+							else:
+								_discard_prepared()
+								candidate = null
+					else:
+						candidate = await queue.on_frame(_prepare_glb_scene.bind(prepared_scene, path, cache_key, d), wanted, _preparation_priority)
+				else:
+					candidate = await queue.on_frame(_prepare_glb.bind(path, d), wanted, _preparation_priority)
+					_unpin_asset(path)
 				if candidate != null and _preparation_current(generation):
 					var glb := candidate as GWGlbAvatarView
 					_prepared_model = glb
 					var motions := await HeimdallAvatarProvider._fit_cached(queue, "glb:" + d.asset_sha256, glb._capture_shared_motions, wanted, _preparation_priority)
 					if not _preparation_current(generation):
 						return ERR_SKIP
+					var requires_rig := definition.appearance_source == CharacterDefinition.AppearanceSource.USER_PROFILE and not preview_mode
+					if requires_rig and (HeimdallAvatarProvider._find_skeleton(glb._model) == null or motions == null or not motions.get_meta(&"heimdall_locomotion_valid", false) or not motions.has_animation(&"idle") or not motions.has_animation(&"walk")):
+						_prepared_model = null
+						glb.free()
+						return await _install_rig_fallback(requested, generation, "APPEARANCE_RIG_UNSUPPORTED")
 					glb._install_shared_motions(motions, definition.motion_library)
 					_bind_glb_motions(glb, d)
 					_prepared_model = null
@@ -219,6 +369,8 @@ func load_description(value: CharacterDescription) -> Error:
 	play(_action, true)
 	set_speed(_speed)
 	capabilities_changed.emit(available_actions())
+	if not _preparation_current(generation):
+		return ERR_SKIP
 	loaded.emit(requested.copy())
 	return OK
 
@@ -227,11 +379,66 @@ func _prepare_glb(path: String, d: CharacterDescription) -> Node3D:
 	if glb._load_glb(path, d.asset_sha256) != OK:
 		glb.free()
 		return null
+	return _configure_glb_sockets_and_placement(glb, d)
+
+func _prepare_glb_scene(scene: PackedScene, path: String, cache_key: String, d: CharacterDescription) -> Node3D:
+	var prepared := scene.instantiate() as Node3D if scene != null else null
+	if prepared == null:
+		return null
+	return _install_prepared_glb_instance(prepared, path, cache_key, d)
+
+func _install_prepared_glb_instance(prepared: Node3D, path: String, cache_key: String, d: CharacterDescription, precomputed_bounds := AABB(), precomputed_meshes := 0) -> Node3D:
+	if _prepared_model == prepared:
+		_prepared_model = null
+	if not is_instance_valid(prepared):
+		return null
+	var glb := GWGlbAvatarView.new()
+	if glb._load_prepared_scene(prepared, path, cache_key, precomputed_bounds, precomputed_meshes) != OK:
+		if is_instance_valid(prepared) and prepared.get_parent() == null:
+			prepared.free()
+		glb.free()
+		return null
+	return _configure_glb_sockets_and_placement(glb, d)
+
+func _configure_glb_sockets_and_placement(glb: GWGlbAvatarView, d: CharacterDescription) -> Node3D:
 	for slot: String in definition.glb_sockets.get(d.model_id, {}):
 		var binding: Dictionary = definition.glb_sockets[d.model_id][slot]
 		glb.bind_socket(slot, binding.bone, binding.get("transform", Transform3D.IDENTITY))
+	glb.attach_standard_humanoid_sockets()
 	_apply_placement(glb, d)
 	return glb
+
+func _install_rig_fallback(requested: CharacterDescription, generation: int, code: String) -> Error:
+	if await _install_default_fallback_for(generation):
+		if not _preparation_current(generation):
+			return ERR_SKIP
+		last_error = code
+		_rig_fallback_installed.emit(requested.copy())
+	else:
+		if not _preparation_current(generation):
+			return ERR_SKIP
+		last_error = code
+		if not is_instance_valid(_view):
+			if defer_entry_fallback:
+				_first_load_failed = true
+				install_entry_fallback()
+				if not _preparation_current(generation):
+					return ERR_SKIP
+				_fallback_installed.emit()
+				if not _preparation_current(generation):
+					return ERR_SKIP
+				_rig_fallback_installed.emit(requested.copy())
+			else:
+				show_loading()
+				if not _preparation_current(generation):
+					return ERR_SKIP
+				_rig_fallback_installed.emit(requested.copy())
+		elif _view is CharacterLoadingView:
+			_rig_fallback_installed.emit(requested.copy())
+	if not _preparation_current(generation):
+		return ERR_SKIP
+	failed.emit(code)
+	return ERR_UNAVAILABLE
 
 func _bind_glb_motions(glb: GWGlbAvatarView, d: CharacterDescription) -> void:
 	var mapping := {}
@@ -244,11 +451,11 @@ func _bind_glb_motions(glb: GWGlbAvatarView, d: CharacterDescription) -> void:
 		mapping[key.trim_prefix("gw:")] = overrides[key]
 	glb.set_motion_overrides(mapping)
 
-func _prepare_official(d: CharacterDescription, generation: int, model: Node3D, scene: PackedScene = null) -> Node3D:
+func _prepare_official(d: CharacterDescription, generation: int, model: Node3D, scene: PackedScene = null, cache_fitted_motion := true) -> Node3D:
 	_prepared_model = model
 	var queue := Preparation.for_tree(get_tree())
 	var wanted := _preparation_current.bind(generation)
-	var avatar: HeimdallAvatarProvider = await queue.on_frame(_stage_official.bind(d, model, scene), wanted, _preparation_priority)
+	var avatar: HeimdallAvatarProvider = await queue.on_frame(_stage_official.bind(d, model, scene, cache_fitted_motion), wanted, _preparation_priority)
 	if not _preparation_current(generation) or avatar == null:
 		return null
 	var fitted := await avatar._fit_downloaded_rig(queue, wanted, _preparation_priority)
@@ -256,14 +463,14 @@ func _prepare_official(d: CharacterDescription, generation: int, model: Node3D, 
 		return null
 	return await queue.on_frame(_finish_official.bind(d, avatar, fitted), wanted, _preparation_priority)
 
-func _stage_official(d: CharacterDescription, model: Node3D, scene: PackedScene) -> HeimdallAvatarProvider:
+func _stage_official(d: CharacterDescription, model: Node3D, scene: PackedScene, cache_fitted_motion := true) -> HeimdallAvatarProvider:
 	if scene != null:
 		model = scene.instantiate() as Node3D
 	if model == null:
 		return null
 	var avatar := HeimdallAvatarProvider.new()
 	_prepared_model = avatar
-	avatar._stage_downloaded(model, d, definition)
+	avatar._stage_downloaded(model, d, definition, cache_fitted_motion)
 	avatar._prepare_downloaded_rig()
 	return avatar
 
@@ -289,6 +496,8 @@ func _discard_prepared() -> void:
 	_entry_presentation_changed.emit()
 
 func _replace(candidate: Node3D) -> void:
+	if not candidate is CharacterLoadingView and candidate != _parts_loader_view:
+		_clear_parts_loader()
 	if is_instance_valid(_view):
 		remove_child(_view)
 		_view.queue_free()
@@ -310,6 +519,7 @@ func _use_first_failure_fallback(generation := -1) -> void:
 
 func _failed(code: String) -> Error:
 	last_error=code
+	_clear_parts_loader()
 	_use_first_failure_fallback()
 	if not is_instance_valid(_view) and not defer_entry_fallback: show_loading()
 	failed.emit(code)
@@ -340,6 +550,9 @@ func socket(slot: String) -> Node3D:
 func _exit_tree() -> void:
 	_generation += 1
 	if is_instance_valid(_loader): _loader.cancel()
+	_cancel_fallback_loader()
+	_clear_parts_loader()
+	_release_pinned_assets()
 	_discard_prepared()
 
 ## Returns the action IDs the current view can play.

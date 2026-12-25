@@ -51,6 +51,13 @@ func cancel_restore() -> void:
 ## returns RELEASE_BINDING_CHANGED before applying recovery state. RESYNC_REQUIRED
 ## retries the barrier when the stream or the Match play owner changes.
 func restore_control(room_id: String, party_id: String, session_id: String, channel_id: String, options: Dictionary) -> SdkDataResult:
+	# A World entry can lose control before admission. The server capability
+	# does not grant this principal permission to restore a Lobby.
+	var world_only: bool = options.get("_world_entry", false) and room_id.is_empty() \
+		and party_id.is_empty() and session_id.is_empty() and channel_id.is_empty()
+	# Even an empty World cannot replay outstanding receipts on a legacy socket.
+	if realtime.lobby_recovery_version != 1 and (not world_only or not realtime._recovery_commands.is_empty()):
+		return Result.failure("LOBBY_RECOVERY_UNSUPPORTED", "Server does not advertise native JSON Lobby recovery v1", 501)
 	var generation: int = realtime.generation
 	var gap := _gap_serial
 	var cancelled: Callable = options.cancelled
@@ -61,6 +68,10 @@ func restore_control(room_id: String, party_id: String, session_id: String, chan
 	_buffer_bytes = 0
 	_buffer_overflow = false
 	var recovered: SdkDataResult = await realtime.recover_unknown()
+	if cancelled.call():
+		return Result.failure("CONNECTION_CANCELLED", "Command recovery was cancelled", 409)
+	if realtime._is_terminal_transport_close(recovered):
+		return recovered
 	if generation != realtime.generation:
 		return Result.failure("CONNECTION_CANCELLED", "Command recovery was cancelled", 409)
 	if not recovered.ok:
@@ -74,7 +85,11 @@ func restore_control(room_id: String, party_id: String, session_id: String, chan
 					return Result.failure("RESYNC_RESPONSE_INVALID", "Recovered Match play room scope is invalid", 502)
 				if owns_match_play.is_valid() and not owns_match_play.call(response.match_play_id):
 					var settled := await _settle_cancelled_match_play(room, response.match_play_id, options)
-					if generation != realtime.generation or cancelled.call():
+					if cancelled.call():
+						return Result.failure("CONNECTION_CANCELLED", "Cancelled Match settlement was superseded", 409)
+					if realtime._is_terminal_transport_close(settled):
+						return settled
+					if generation != realtime.generation:
 						return Result.failure("CONNECTION_CANCELLED", "Cancelled Match settlement was superseded", 409)
 					if not settled.ok:
 						return settled
@@ -85,15 +100,21 @@ func restore_control(room_id: String, party_id: String, session_id: String, chan
 			session_id = str(room.game_session_id)
 		if response.get("lobby_started") is Dictionary:
 			session_id = str(response.lobby_started.get("game_session_id", response.lobby_started.get("id", session_id)))
-	var batch: bool = realtime.lobby_restore_version == 1
+	# A recovered command can attach a room or Match to the original request.
+	world_only = world_only and room_id.is_empty() and session_id.is_empty()
+	var batch: bool = not world_only and realtime.lobby_restore_version == 1
 	var frames: Array[Dictionary] = []
 	var deferred_channel := ""
 	if batch:
 		var result := await _request_lobby_restore(room_id, party_id, session_id, channel_id, options, frames)
+		if cancelled.call():
+			return Result.failure("CONNECTION_CANCELLED", "Control restoration was cancelled", 409)
+		if realtime._is_terminal_transport_close(result):
+			return result
 		if generation != realtime.generation:
 			return Result.failure("CONNECTION_CANCELLED", "Control restoration was cancelled", 409)
 		if not result.ok:
-			return result
+			return _profile_failure(result, options, true)
 		deferred_channel = str(result.data.lobby_restore_result.get("deferred_history_channel_id", ""))
 	var resources: Array[Dictionary] = []
 	for subscription in [["lobby_join", "lobby_id", room_id, "lobby"], ["party_join", "party_id", party_id, "party"], ["channel_join", "target", channel_id, "channel"]]:
@@ -104,6 +125,10 @@ func restore_control(room_id: String, party_id: String, session_id: String, chan
 			if subscription[3] == "channel":
 				payload["type"] = 1
 			var joined: SdkDataResult = await realtime.send_command(subscription[0], payload, "", true)
+			if cancelled.call():
+				return Result.failure("CONNECTION_CANCELLED", "Control subscriptions were cancelled", 409)
+			if realtime._is_terminal_transport_close(joined):
+				return joined
 			if generation != realtime.generation:
 				return Result.failure("CONNECTION_CANCELLED", "Control subscriptions were cancelled", 409)
 			if not joined.ok:
@@ -124,6 +149,10 @@ func restore_control(room_id: String, party_id: String, session_id: String, chan
 			envelope = frames[resource_index]
 		else:
 			var result: SdkDataResult = await realtime.send_command("resync_request", resource, "resync_response", true)
+			if cancelled.call():
+				return Result.failure("CONNECTION_CANCELLED", "Control snapshot was cancelled", 409)
+			if realtime._is_terminal_transport_close(result):
+				return result
 			if generation != realtime.generation:
 				return Result.failure("CONNECTION_CANCELLED", "Control snapshot was cancelled", 409)
 			if not result.ok:
@@ -168,10 +197,13 @@ func restore_control(room_id: String, party_id: String, session_id: String, chan
 			return profile
 		if profile.data.game_id != str(options.get("game_id")) or profile.data.release_id != _release_id(options):
 			return Result.failure("RELEASE_BINDING_CHANGED", "Recovery cannot switch the loaded game or release", 409)
-		var listed: SdkDataResult = await list_rooms(options)
-		if not listed.ok:
-			return listed
-		restored["rooms"] = listed.data.rooms
+		if world_only:
+			restored["world_only"] = true
+		else:
+			var listed: SdkDataResult = await list_rooms(options)
+			if not listed.ok:
+				return listed
+			restored["rooms"] = listed.data.rooms
 	if generation != realtime.generation:
 		return Result.failure("CONNECTION_CANCELLED", "Control reads were cancelled", 409)
 	if cancelled.call() or Time.get_ticks_msec() >= int(options.deadline_msec):
@@ -241,6 +273,14 @@ func _prefetch_world_entry(game_id: String, release_id: String, options: Diction
 		return WorldEntryResult.failure("WORLD_RELEASE_REQUIRED", "Initial World profile requires a fixed release", 409)
 	return await _resolve_world_entry(game_id, release_id, options, true)
 
+func _resolve_world_entry_guarded(game_id: String, release_id: String = "", deadline_msec: int = 0, cancelled: Callable = Callable()) -> SdkWorldEntryResult:
+	var options := {}
+	if deadline_msec > 0:
+		options["deadline_msec"] = deadline_msec
+	if cancelled.is_valid():
+		options["cancelled"] = cancelled
+	return await _resolve_world_entry(game_id, release_id, options, false)
+
 func _resolve_world_entry(game_id: String, release_id: String, options: Dictionary, initial_fixed_release: bool) -> SdkWorldEntryResult:
 	if game_id.strip_edges().is_empty():
 		return WorldEntryResult.failure("WORLD_GAME_ID_REQUIRED", "World entry requires a game ID")
@@ -250,18 +290,39 @@ func _resolve_world_entry(game_id: String, release_id: String, options: Dictiona
 		return WorldEntryResult.failure("MULTIPLAYER_CLIENT_NOT_CONFIGURED", "Multiplayer HTTP client is not configured")
 	var owner := _http
 	var generation: int = realtime.generation
+	var auth_generation := int(owner.realtime_auth_generation.call()) if owner.realtime_auth_generation.is_valid() else -1
+	var deadline_msec := int(options.get("deadline_msec", 0))
+	var caller_cancelled: Callable = options.get("cancelled", Callable())
+	var cancelled := func() -> bool:
+		if not _profile_request_current(owner, generation, initial_fixed_release):
+			return true
+		var auth_changed := auth_generation >= 0 and (not owner.realtime_auth_generation.is_valid() or int(owner.realtime_auth_generation.call()) != auth_generation)
+		return auth_changed or (caller_cancelled.is_valid() and caller_cancelled.call())
+	if cancelled.call():
+		return _world_cancelled()
+	if deadline_msec > 0 and Time.get_ticks_msec() >= deadline_msec:
+		return WorldEntryResult.failure("WORLD_PLACEMENT_TIMEOUT", "Placement did not bind before the deadline", 504)
 	var selection := await _select_published_release(game_id, release_id)
+	if cancelled.call():
+		return _world_cancelled()
+	if deadline_msec > 0 and Time.get_ticks_msec() >= deadline_msec:
+		return WorldEntryResult.failure("WORLD_PLACEMENT_TIMEOUT", "Placement did not bind before the deadline", 504)
 	if not selection.ok:
 		var issue := selection.error.copy()
 		issue.code = {"RELEASE_NOT_FOUND": "WORLD_RELEASE_NOT_FOUND", "RELEASE_AMBIGUOUS": "WORLD_RELEASE_AMBIGUOUS", "RELEASE_PROFILE_INVALID": "WORLD_PROFILE_INVALID"}.get(issue.code, issue.code)
 		return WorldEntryResult.new(null, selection.status_code, issue)
 	var selected_release := selection.id
 	var path := "/v1/games/%s/multiplayer-profile?release_id=%s" % [game_id.uri_encode(), selected_release.uri_encode()]
+	var read_options := options.duplicate()
+	read_options["cancelled"] = cancelled
 	var current := func() -> bool: return _profile_request_current(owner, generation, initial_fixed_release)
-	var profile: SdkDataResult = await _initial_world_read(owner, path, current, options)
-	var cancelled: Callable = options.get("cancelled", Callable())
-	if not _profile_request_current(owner, generation, initial_fixed_release) or (cancelled.is_valid() and cancelled.call()): return _world_cancelled()
-	if not profile.ok: return WorldEntryResult.new(null, profile.status_code, profile.error)
+	var profile: SdkDataResult = await _initial_world_read(owner, path, current, read_options)
+	if cancelled.call(): return _world_cancelled()
+	if deadline_msec > 0 and Time.get_ticks_msec() >= deadline_msec:
+		return WorldEntryResult.failure("WORLD_PLACEMENT_TIMEOUT", "Placement did not bind before the deadline", 504)
+	if not profile.ok:
+		var failure := _profile_failure(profile, options)
+		return WorldEntryResult.new(null, failure.status_code, failure.error)
 	var data := profile.data
 	if data.get("game_id") != game_id or data.get("release_id") != selected_release:
 		return WorldEntryResult.failure("WORLD_PROFILE_INVALID", "Profile does not identify the requested game and release", 502)
@@ -277,34 +338,94 @@ func _resolve_world_entry(game_id: String, release_id: String, options: Dictiona
 	for world: Variant in previous:
 		if not world is String or world.is_empty() or world.length() > 128: return WorldEntryResult.failure("WORLD_PROFILE_INVALID", "Account World identity is invalid", 502)
 		if world not in source_worlds: source_worlds.append(world)
+	var upgrade_required := false
 	if data.get("player_upgrade_required", false) == true:
 		if data.get("player_upgrade_protocol") != 1 or not data.get("default_world_shard_id") is String: return WorldEntryResult.failure("PLAYER_UPGRADE_UNSUPPORTED", "This client requires a supported save handoff", 409)
 		if data.default_world_shard_id not in source_worlds: source_worlds.append(data.default_world_shard_id)
-		var deadline := Time.get_ticks_msec() + 120000
-		while true:
-			if not _release_request_current(owner, generation): return _world_cancelled()
-			var upgraded: SdkDataResult = await owner.request(HTTPClient.METHOD_POST, "/v1/games/%s/player-world-upgrade" % game_id.uri_encode(), {"release_id": selected_release})
-			if not _release_request_current(owner, generation): return _world_cancelled()
+		if initial_fixed_release:
+			# Speculative prefetch stays strictly read-only; formal entry submits save upgrade.
+			upgrade_required = true
+		else:
+			var upgraded := await _advance_player_world_upgrade(owner, generation, game_id, selected_release, deadline_msec, caller_cancelled, auth_generation)
 			if not upgraded.ok: return WorldEntryResult.new(null, upgraded.status_code, upgraded.error)
-			var receipt := upgraded.data
-			if receipt.get("protocol_version") != 1 or receipt.get("game_id") != game_id or receipt.get("release_id") != selected_release or not receipt.get("world_shard_id") is String or receipt.world_shard_id.is_empty(): return WorldEntryResult.failure("PLAYER_UPGRADE_RESPONSE_INVALID", "Save handoff does not match this entry", 502)
-			if receipt.get("state") == "READY":
-				data = data.duplicate(true)
-				data.default_world_shard_id = receipt.world_shard_id
-				break
-			if receipt.get("state") != "SAVE_PENDING": return WorldEntryResult.failure("PLAYER_UPGRADE_RESPONSE_INVALID", "Unknown save handoff phase", 502)
-			if Time.get_ticks_msec() >= deadline: return WorldEntryResult.failure("PLAYER_UPGRADE_SAVE_PENDING", "Original progress is still being saved. Retry to continue this handoff.", 409)
-			await (Engine.get_main_loop() as SceneTree).create_timer(0.5, true, false, true).timeout
+			data = data.duplicate(true)
+			data.default_world_shard_id = str(upgraded.data.world_shard_id)
 	if data.has("default_world_shard_id"):
 		if not data.default_world_shard_id is String or data.default_world_shard_id.strip_edges().is_empty():
 			return WorldEntryResult.failure("WORLD_PROFILE_INVALID", "Persistent World identity is invalid", 502)
 		var target := EntryTarget.new(game_id, selected_release, data.default_world_shard_id)
 		target.upgrade_source_worlds = source_worlds.duplicate()
+		target._player_upgrade_required = upgrade_required
 		if data.get("world_map_routing", "") not in ["", "map"]:
 			return WorldEntryResult.failure("WORLD_PROFILE_INVALID", "Unknown World routing policy", 502)
 		target.map_routing = data.get("world_map_routing", "") == "map"
 		return WorldEntryResult.new(target, profile.status_code)
 	return WorldEntryResult.new(EntryTarget.legacy_default_for(game_id, selected_release), profile.status_code)
+
+func _complete_world_entry_upgrade(target: WorldEntryTarget, deadline_msec: int = 0, cancelled: Callable = Callable()) -> SdkWorldEntryResult:
+	if target == null or target.game_id.strip_edges().is_empty() or target.release_id.strip_edges().is_empty():
+		return WorldEntryResult.failure("WORLD_PROFILE_INVALID", "World save upgrade requires a resolved target", 502)
+	if not is_instance_valid(_http):
+		return WorldEntryResult.failure("MULTIPLAYER_CLIENT_NOT_CONFIGURED", "Multiplayer HTTP client is not configured")
+	var owner := _http
+	var generation: int = realtime.generation
+	var upgraded := await _advance_player_world_upgrade(owner, generation, target.game_id, target.release_id, deadline_msec, cancelled)
+	if not upgraded.ok:
+		return WorldEntryResult.new(null, upgraded.status_code, upgraded.error)
+	var upgraded_shard := str(upgraded.data.world_shard_id)
+	if upgraded_shard.strip_edges().is_empty():
+		return WorldEntryResult.failure("PLAYER_UPGRADE_RESPONSE_INVALID", "Save handoff does not match this entry", 502)
+	var completed := target.copy()
+	if not completed.world_shard_id.is_empty() and completed.world_shard_id not in completed.upgrade_source_worlds:
+		completed.upgrade_source_worlds.append(completed.world_shard_id)
+	completed.world_shard_id = upgraded_shard
+	completed._player_upgrade_required = false
+	return WorldEntryResult.new(completed, upgraded.status_code)
+
+func _advance_player_world_upgrade(owner: PlatformClient, generation: int, game_id: String, selected_release: String, deadline_msec: int = 0, extra_cancelled: Callable = Callable(), initial_auth_generation: int = -1) -> SdkDataResult:
+	var deadline := Time.get_ticks_msec() + 120000
+	if deadline_msec > 0:
+		deadline = mini(deadline, deadline_msec)
+	var auth_generation := initial_auth_generation
+	if auth_generation < 0 and owner.realtime_auth_generation.is_valid():
+		auth_generation = int(owner.realtime_auth_generation.call())
+	var cancelled := func() -> bool:
+		if not _release_request_current(owner, generation):
+			return true
+		var auth_changed := auth_generation >= 0 and (not owner.realtime_auth_generation.is_valid() or int(owner.realtime_auth_generation.call()) != auth_generation)
+		return auth_changed or (extra_cancelled.is_valid() and extra_cancelled.call())
+	while true:
+		if cancelled.call():
+			return Result.failure("CONNECTION_CANCELLED", "World target resolution was cancelled", 409)
+		if deadline_msec > 0 and Time.get_ticks_msec() >= deadline_msec:
+			return Result.failure("WORLD_PLACEMENT_TIMEOUT", "Placement did not bind before the deadline", 504)
+		var request_options := {"cancelled": cancelled}
+		if deadline_msec > 0:
+			request_options["deadline_msec"] = deadline_msec
+		var upgraded: SdkDataResult = await owner.request(HTTPClient.METHOD_POST, "/v1/games/%s/player-world-upgrade" % game_id.uri_encode(), {"release_id": selected_release}, request_options)
+		if cancelled.call():
+			return Result.failure("CONNECTION_CANCELLED", "World target resolution was cancelled", 409)
+		if deadline_msec > 0 and Time.get_ticks_msec() >= deadline_msec:
+			return Result.failure("WORLD_PLACEMENT_TIMEOUT", "Placement did not bind before the deadline", 504)
+		if not upgraded.ok:
+			return upgraded
+		var receipt: Variant = upgraded.data
+		if not receipt is Dictionary or receipt.get("protocol_version") != 1 or receipt.get("game_id") != game_id or receipt.get("release_id") != selected_release or not receipt.get("world_shard_id") is String or receipt.world_shard_id.strip_edges().is_empty():
+			return Result.failure("PLAYER_UPGRADE_RESPONSE_INVALID", "Save handoff does not match this entry", 502)
+		if receipt.get("state") == "READY":
+			return Result.success({"world_shard_id": receipt.world_shard_id}, upgraded.status_code)
+		if receipt.get("state") != "SAVE_PENDING":
+			return Result.failure("PLAYER_UPGRADE_RESPONSE_INVALID", "Unknown save handoff phase", 502)
+		var now := Time.get_ticks_msec()
+		if now >= deadline:
+			if deadline_msec > 0 and now >= deadline_msec:
+				return Result.failure("WORLD_PLACEMENT_TIMEOUT", "Placement did not bind before the deadline", 504)
+			return Result.failure("PLAYER_UPGRADE_SAVE_PENDING", "Original progress is still being saved. Retry to continue this handoff.", 409)
+		var wait_msec := mini(500, deadline - now)
+		if deadline_msec > 0 and now + wait_msec >= deadline_msec:
+			return Result.failure("WORLD_PLACEMENT_TIMEOUT", "Placement did not bind before the deadline", 504)
+		await (Engine.get_main_loop() as SceneTree).create_timer(float(wait_msec) / 1000.0, true, false, true).timeout
+	return Result.failure("PLAYER_UPGRADE_SAVE_PENDING", "Original progress is still being saved. Retry to continue this handoff.", 409)
 
 class ReleaseSelection extends SdkResult:
 	var id: String
@@ -407,21 +528,6 @@ func room(room_id: String) -> SdkDataResult:
 	var result: SdkDataResult = await _http.request(HTTPClient.METHOD_GET, "/v1/lobbies/%s" % room_id.uri_encode())
 	return _with_data(result, {"room": Codec.normalize_room(result.data)}) if result.ok else result
 
-func public_leaderboard(game_id: String, release_id: String, board: String, ascending: bool, limit: int) -> SdkDataResult:
-	if _http == null: return Result.failure("MULTIPLAYER_CLIENT_NOT_CONFIGURED", "Multiplayer HTTP client is not configured")
-	var path := "/v1/games/%s/public-leaderboards/%s?release_id=%s&ascending=%s&page_size=%d" % [game_id.uri_encode(),board.uri_encode(),release_id.uri_encode(),str(ascending).to_lower(),limit]
-	var result: SdkDataResult = await _http.request(HTTPClient.METHOD_GET,path)
-	if not result.ok:
-		return Result.failure("GAME_RANKINGS_UNSUPPORTED","The service does not support public runtime rankings",result.status_code) if result.status_code==404 else result
-	if not result.data.get("entries") is Array or result.data.entries.size()>limit or result.data.get("next_cursor") not in [null,""]:
-		return Result.failure("INVALID_RESPONSE","Malformed public ranking page",502)
-	var keys: Dictionary[String,bool] = {}
-	for row: Variant in result.data.entries:
-		if not row is Dictionary or not row.get("key") is String or row.key.is_empty() or row.key.length()>128 or keys.has(row.key) or not SdkLeaderboardRecord.valid_score(row.get("value")) or not row.get("display_name","") is String or str(row.get("display_name","")).to_utf8_buffer().size()>256:
-			return Result.failure("INVALID_RESPONSE","Malformed public ranking entry",502)
-		keys[row.key]=true
-	return result
-
 ## Read the published release's multiplayer contract and accepted player range.
 func multiplayer_profile(options: Dictionary, initial_fixed_release: bool = false) -> SdkDataResult:
 	if _http == null:
@@ -443,7 +549,12 @@ func multiplayer_profile(options: Dictionary, initial_fixed_release: bool = fals
 	if options.get("resolve_active_release", false) and not _profile_request_current(owner, generation, initial_fixed_release):
 		return Result.failure("CONNECTION_CANCELLED", "Room profile read was cancelled", 409)
 	if not result.ok:
-		return result
+		var failure := _profile_failure(result, options)
+		if failure.error._requires_client_relaunch():
+			var cancelled: Callable = options.get("cancelled", Callable())
+			if not _profile_request_current(owner, generation, initial_fixed_release) or (cancelled.is_valid() and cancelled.call()):
+				return Result.failure("CONNECTION_CANCELLED", "Room profile read was cancelled", 409)
+		return failure
 	var data: Variant = result.data
 	if not (data is Dictionary):
 		return Result.failure("MULTIPLAYER_RESPONSE_INVALID", "Server did not return a multiplayer profile", 502, {})
@@ -462,6 +573,15 @@ func multiplayer_profile(options: Dictionary, initial_fixed_release: bool = fals
 	for key: String in ["room_data_protocol_version", "player_room_protocol_version", "player_rooms_enabled"]:
 		if data.has(key): normalized[key] = data[key]
 	return _with_data(result, normalized)
+
+# A timed-out read cannot retire a package even if its reply won the
+# race with the transport timeout callback.
+func _profile_failure(result: SdkDataResult, options: Dictionary, lobby_restore := false) -> SdkDataResult:
+	var failure := Codec.profile_result(result, lobby_restore)
+	var deadline := int(options.get("deadline_msec", 0))
+	if failure.error._requires_client_relaunch() and deadline > 0 and Time.get_ticks_msec() >= deadline:
+		return Result.failure("RECOVERY_DEADLINE_MISSED", "Profile read exceeded its recovery window", 504)
+	return failure
 
 func _profile_request_current(owner: PlatformClient, generation: int, initial_fixed_release: bool) -> bool:
 	# Initial socket attempts intentionally change the socket generation while
@@ -527,7 +647,11 @@ func _settle_cancelled_match_play(room: Dictionary, command_id: String, options:
 	var read: SdkDataResult = await realtime.send_command("resync_request", {
 		"resource_type": "lobby", "resource_id": room.room_id,
 	}, "resync_response", true, -1.0, deadline)
-	if generation != realtime.generation or cancelled.call():
+	if cancelled.call():
+		return Result.failure("CONNECTION_CANCELLED", "Cancelled Match settlement was superseded", 409)
+	if realtime._is_terminal_transport_close(read):
+		return read
+	if generation != realtime.generation:
 		return Result.failure("CONNECTION_CANCELLED", "Cancelled Match settlement was superseded", 409)
 	if not read.ok:
 		return read

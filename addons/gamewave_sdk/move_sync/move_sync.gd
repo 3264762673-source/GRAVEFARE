@@ -188,8 +188,10 @@ static func start(host: Node, character: PackedScene, session_options: Dictionar
 		return null
 
 	var observer: Callable = session_options.get("_preparation_observer", Callable())
+	var startup_observer: Callable = session_options.get("_startup_observer", Callable())
 	session_options = session_options.duplicate(true)
 	session_options.erase("_preparation_observer")
+	session_options.erase("_startup_observer")
 	var script: Script = _runtime_script()
 	if observer.is_valid(): observer.call("runtime_script_ready")
 	if script == null:
@@ -210,9 +212,16 @@ static func start(host: Node, character: PackedScene, session_options: Dictionar
 	if not _peer_ready(host):
 		return null
 
+	if host.multiplayer.is_server() and not script.valid_main_view(character, session_options):
+		SdkLog.warn("sync", "[move_sync] main AOI requires valid distances and a spatial Character")
+		return null
+
 	var pending = _current_pending_runtime()
 	if pending != null:
 		# Repeating start in the same frame is idempotent: the character scene chosen by the first call and its startup continue to apply.
+		if startup_observer.is_valid():
+			pending._add_startup_observer(startup_observer)
+			startup_observer.call("runtime_reused", {"reason": "coalesced"})
 		return pending
 
 	var runtime := _find(host)
@@ -223,6 +232,7 @@ static func start(host: Node, character: PackedScene, session_options: Dictionar
 			runtime = null
 		elif runtime.has_method(&"_facade_is_started"):
 			if bool(runtime.call(&"_facade_is_started")):
+				if startup_observer.is_valid(): startup_observer.call("completed", {"reason": "already_started"})
 				return runtime
 			# A self-stop caused by transport disconnect keeps the runtime node, but its old child nodes may still be in
 			# queue_free. Restarting in place would produce wrong paths such as Characters2 / Spawner2.
@@ -232,9 +242,11 @@ static func start(host: Node, character: PackedScene, session_options: Dictionar
 			# Compatibility with a runtime that existed before the upgrade: the old script has no facade state query method.
 			_hand_over_session_options(runtime, session_options)
 			var err: int = runtime.start(character)
+			if startup_observer.is_valid(): startup_observer.call("completed", {"reason": "ok" if err == OK or err == ERR_ALREADY_IN_USE else "failed", "engine_error": err})
 			return runtime if err == OK or err == ERR_ALREADY_IN_USE else null
 
 	runtime = script.new()
+	runtime._add_startup_observer(startup_observer)
 	if observer.is_valid(): observer.call("runtime_created")
 	runtime.name = NODE_NAME
 	runtime.session_options = session_options.duplicate(true)
@@ -265,6 +277,7 @@ static func stop() -> void:
 	_pending_runtime = null
 	_pending_generation = 0
 	if pending != null and is_instance_valid(pending):
+		pending._complete_startup("cancelled")
 		pending.stop()
 		if not pending.is_queued_for_deletion():
 			pending.queue_free()
@@ -303,11 +316,15 @@ static func _is_pending_runtime(runtime: Node, generation: int) -> bool:
 		and generation == _lifecycle_generation
 
 
-static func _complete_pending_runtime(runtime: Node, generation: int, error: Error) -> void:
-	if not _is_pending_runtime(runtime, generation):
+static func _complete_pending_runtime(runtime: Node, generation: int, error: Error, failure_stage := "runtime_mount_failed") -> void:
+	# A failed start may already have queued this exact runtime for deletion.
+	# Match ownership directly so its real error wins over cancellation cleanup.
+	if _pending_runtime != runtime or generation != _pending_generation or generation != _lifecycle_generation:
 		return
 	_pending_runtime = null
 	_pending_generation = 0
+	if is_instance_valid(runtime):
+		runtime._complete_startup("ok" if error == OK or error == ERR_ALREADY_IN_USE else "failed", error, failure_stage)
 	if error != OK and error != ERR_ALREADY_IN_USE \
 			and is_instance_valid(runtime) and not runtime.is_queued_for_deletion():
 		runtime.queue_free()
@@ -320,6 +337,7 @@ static func _current_pending_runtime():
 	if not is_instance_valid(runtime) or runtime.is_queued_for_deletion():
 		_pending_runtime = null
 		_pending_generation = 0
+		if is_instance_valid(runtime): runtime._complete_startup("cancelled")
 		return null
 	return runtime
 

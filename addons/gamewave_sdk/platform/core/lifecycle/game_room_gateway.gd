@@ -135,12 +135,6 @@ func list_rooms(query: GameRoomQuery) -> GameRoomResult:
 		result.items.append(room)
 	return result
 
-func public_leaderboard(board: String, ascending: bool, limit: int) -> SdkLeaderboardResult:
-	if not current(): return SdkLeaderboardResult.new(409,SdkError.new("CONNECTION_CANCELLED","Ranking owner changed"))
-	var result: SdkDataResult=await _platform.online.provider.public_leaderboard(game_id,release_id,board,ascending,limit)
-	if not current(): return SdkLeaderboardResult.new(409,SdkError.new("CONNECTION_CANCELLED","Ranking owner changed"))
-	return SdkLeaderboardResult.from_data(result)
-
 func create_room(spec: GameRoomSpec, key: String) -> GameRoomResult:
 	if not current(): return cancelled()
 	if not spec.public:

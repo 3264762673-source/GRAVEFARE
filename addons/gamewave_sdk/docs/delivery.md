@@ -33,11 +33,18 @@ preceding profile and its original transport. Unused delivery MTU/compression
 settings do not participate in typed-channel startup validation while disabled. With the setting omitted or true, State and
 custom World streams share SessionTransport connection initialization. The selected
 mode is fixed by configuration: a slow handshake never selects the old path.
-State still validates its catalog/schema and connection identity. The client typed
-negotiation wait is 10 seconds from the same `MultiplayerPeer`'s first successful
-connection, or from setup if that peer is already connected. Expiry reports
-`SYNC_NEGOTIATION_TIMEOUT`; preconnection failure remains transport-owned. The
-server still starts its per-peer wait at `wait_for_peer`. Enabled/disabled or unsupported-profile peers fail explicitly.
+State still validates its catalog/schema and connection identity. The client starts its
+10-second negotiation wait on the first successful connection of that
+`MultiplayerPeer`, or at setup for an already connected peer. The server starts
+its own wait at `wait_for_peer`. A valid Delivery echo on the same link before
+the first deadline allows up to 20 seconds total on that side. At 10 seconds,
+a server still waiting for READY can repeat its validated WELCOME once.
+A full reliable queue returns `ERR_BUSY` without accepting the message.
+The server waits 500 ms before trying again within the same deadline.
+Retries never reset either clock. Disabled Delivery and missing confirmation
+receive no extra time. Refusal blocks entry immediately and uses only the
+remaining time in the current interval to deliver the error. Expiry reports `SYNC_NEGOTIATION_TIMEOUT`.
+Transport connection failures and incompatible profile errors remain separate.
 Rebuild and deploy matching client and server exports together.
 
 Custom World snapshots remain game-owned. When enabled, use only `send()` on
@@ -239,8 +246,15 @@ there is no additional public pump, poll owner or physical channel to integrate.
   original sequence instead of blocking all subsequent messages. The unchanged
   peer limits include retained originals (1 MiB and 256 messages). After selection
   each stream works on its first 32 messages. A longer prefix already sent during
-  fallback advances as receipts arrive. Repairs back off from 250 ms and use at most
-  two fragments per peer pump, within the existing 32-fragment total limit.
+  fallback advances as receipts arrive. Repairs back off up to 4000 ms from an
+  initial delay of at least 250 ms (adapted within 250–4000 ms from at most one
+  un-retransmitted cumulative receipt sample per ACK on delivery time, retaining
+  a backed-off floor across new messages until an unambiguous receipt arrives so
+  high-RTT links and path jumps converge without bursts or announced pauses
+  distorting pacing) and use at most two fragments per peer pump, within the
+  existing 32-fragment total limit. Client receive-gap expiry pauses while a
+  resumable World UDP route is probing or replacing its physical socket, and
+  receives one bounded 2500 ms post-resume floor per gap.
   Legacy fallback frees admission capacity on native acceptance without requiring
   SDK receipts or retries. Neither mode skips missing sequences, evicts required
   staging or turns a transport receipt into a World
@@ -312,7 +326,8 @@ into that trailing region. Tail loss may therefore take longer to recover than
 a positively observed middle gap, without blocking new batches.
 A sequence gap alone never requests repair: batch IDs are assigned in staging,
 and a skipped ID may belong to a batch that was never transmitted. An entirely
-lost batch is repaired by the existing sender timer until its window expires.
+lost batch remains eligible for repair until its window expires, subject to
+the typed State replacement rules below.
 Later batches do not shorten the grace of an observed incomplete assembly.
 Feedback timing includes ACK batching, endpoint scheduling and local queueing;
 it is not a pure network RTT measurement. Retransmitted batches are excluded from
@@ -432,7 +447,8 @@ output logs, not an additional telemetry upload route.
 Delivery readiness proves a scoped 72-byte unreliable hello exchange, not typed
 admission or gameplay readiness. Opt-in typed profile 9 uses a 32-byte probe in compact reliable HELLO/WELCOME
 messages. Disabled legacy profiles retain their 24,000-byte capacity probe. Typed
-negotiation deadline expiry reports `SYNC_NEGOTIATION_TIMEOUT`.
+negotiation deadline expiry reports `SYNC_NEGOTIATION_TIMEOUT`. The server
+identifies whether it still needed HELLO, Delivery confirmation or READY.
 `SYNC_PROTOCOL_UNSUPPORTED` denotes an unsupported-profile refusal or a failed
 confirmation send; inspect its stage and reason instead of assuming incompatible
 versions. Published older packages can still report deadline expiry under the
@@ -512,13 +528,18 @@ With repair selected, missing cumulative receipts back off retransmission from
 250 ms up to 4000 ms. Only an advancing receipt restores the initial interval;
 duplicate receipts do not. Each original has a 30-second receipt budget from
 its first complete native submission. On a live connection the session can
-pause delivery when the admitted Player reports going into the background.
+pause delivery when the admitted Player reports a hidden game or OS suspension.
+A visible window or canvas keeps receiving updates even when it loses focus.
 The separate [inactivity deadline](session.md) keeps running.
 
 If the application stops before it can report, the sender uses the existing
 two-second repair advertisements. After six seconds of silence, the remaining
 gap stops consuming the 30-second budget. An unconfirmed original still fails
-with `RELIABLE_ACK_TIMEOUT` after at most 90 seconds outside reported pauses.
+with `RELIABLE_ACK_TIMEOUT` after at most 90 seconds outside reported pauses,
+or five minutes on a World UDP route that negotiated automatic recovery.
+This limit starts at first submission. It does not extend the 30 seconds
+of active service or the bounded staging capacity. Both endpoints must
+use the updated SDK to protect pending messages in both directions.
 Repeated gaps, retries and late receipts cannot restart either limit. The same
 checks run before releasing an original, even before the first resumed frame.
 The receiver's separate gap budget is described below.
@@ -639,6 +660,64 @@ reset on retirement. The compact console is unchanged; `perf detail` shows the
 adaptive wait estimates for enabled streams. These are diagnostic observations,
 not guaranteed scheduling deadlines or network RTT measurements.
 
+
+## ENet typed State under delayed feedback
+
+Ordinary typed State uses the existing coverage key to coalesce pending
+snapshots. A newer snapshot with identical coverage also suppresses routine
+retries of an older completed submission. The original bytes still count
+against credit until acknowledgement or expiry. A full credit window retains
+its repair path. Initial fragments, required baselines, ordered messages and
+custom World snapshots keep their delivery semantics.
+
+Several snapshots can be in flight during a healthy round trip. With at
+least three outstanding snapshots and no complete ACK progress for the
+current retry interval, ENet normally spaces new starts by 50 ms. If
+complete ACKs and independent unreliable traffic stopped together, the
+return path may be impaired while the recipient can still receive State.
+For up to two seconds after the last covered ACK, spacing can shorten to
+30 ms while outstanding credit stays below both 128 KiB and one quarter
+of the connection limit. The sender cannot tell simultaneous loss and
+buffering apart from return-path loss during silence. The extra updates
+can therefore take longer to clear if the downlink is also backed up.
+
+When the return path recovers before State catches up, the sender can
+space new starts by 100 ms to let queued packets clear. This trades fewer
+updates during recovery for faster catch-up. Two signals can trigger it.
+
+- After at least 200 ms of silence, unreliable messages have resumed for
+  at least 100 ms while ACKs remain stalled. This requires prior State
+  feedback and recent return traffic. The hint lasts at most 1.5 seconds
+  from resumption and ends on complete ACK progress.
+- After a gap, a very late complete ACK can still cover old State. This
+  starts its own interval of up to 1.5 seconds. A fresh sample ends it
+  early. During the first 100 ms of a return burst the sender keeps the
+  ordinary 50 ms spacing so a brief rush of old ACKs can clear. The two
+  intervals can run consecutively.
+
+ACKs release credit as usual. Neither signal retracts packets already sent
+or guarantees a faster first update. Existing flight, credit, packet and
+per-pump limits apply.
+
+Within the window pump, ACKs keep their independent budget. Pending short
+unreliable messages (up to 512 framed bytes) get the first data turns before
+bulk traffic, leaving an ordinary turn in the 32-packet budget. The native
+reliable pump remains separate.
+
+With an explicit per-peer byte rate, a short may wait for one fragment of an
+already started batch. This covers initial progress after a partial ACK, even
+before any retry, and due repairs both before and after the initial submission
+finishes. The sender checks the actual fragment charge and available credit.
+It does not hold back shorts for a fragment that even uninterrupted refill
+cannot fund before expiry. When both fit, the short still goes first.
+
+After a protected send a waiting short gets priority over further repairs.
+A partial ACK can still protect the immediate continuation after a repair.
+Only successful data submissions spend tokens. The default has no fixed
+byte rate.
+
+Games keep their existing State and Controls
+calls. ENet requires no WebRTC provider setting or new wire negotiation.
 
 ## Optional WebRTC overload protection
 
@@ -820,3 +899,13 @@ When bilateral native receive repair is active, `receive_repair` identifies that
 branch and retry counters measure SDK original-fragment repairs. They do not
 measure hidden SCTP/ENet retries or physical packet loss. Cumulative byte receipts
 remain separate from gameplay acceptance and durable save confirmation.
+
+### Reliable delivery during World UDP route repair
+
+When an admitted World UDP route has no bound socket, awaits confirmation or
+has stopped receiving validated heartbeats, reliable delivery keeps accepted
+originals in its bounded queue. It waits to submit additional repair fragments
+until validated contact returns, instead of filling the UDP replay suffix
+with duplicates. Other peers continue independently. This does not change
+receipt deadlines or queue limits. Raw engine RPCs retain the transport's
+existing bounded reliable replay behavior. Games keep their existing calls.

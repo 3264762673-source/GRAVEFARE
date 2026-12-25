@@ -571,6 +571,8 @@ func _consume_connection_result_for_generation(result: SdkDataResult, generation
 func _on_lobby_connection_failed(result: SdkDataResult) -> void:
 	if _draining:
 		return
+	if entry_mode == "room_auto" and result.error != null and is_instance_valid(_platform) and _platform.has_method("_observe_match_failure"):
+		_platform.call("_observe_match_failure", null, result.error.code)
 	last_result = result
 	_set_state("failed")
 	connection_failed.emit(result.copy())

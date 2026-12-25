@@ -24,6 +24,7 @@ const SIGNALING_VERSION := "1"
 const SERVER_PEER_ID := 1
 const RECOVERY_WINDOW_MS := 30000
 const RECOVERY_RETRY_MS := 5000
+const _RECOVERY_REFRESH_BUDGET_SECONDS := 12.0
 
 ## Rejections that only mean "not yet": the session becomes connectable as soon
 ## as RuntimeReady lands, which is what the listener list this attach needs.
@@ -354,6 +355,12 @@ func _fail_websocket(code: StringName, error: Error) -> Error:
 	return super._fail_websocket(code, error)
 
 
+func _disable_recovery() -> void:
+	_refresh_capability = Callable()
+	if _recovery_deadline_ms > 0 and not _refresh_pending:
+		_terminal_recovery(&"SIGNALING_CLOSED", ERR_CONNECTION_ERROR)
+
+
 func _terminal_recovery(code: StringName, error: Error) -> void:
 	_recovery_deadline_ms = 0
 	_refresh_pending = false
@@ -362,8 +369,11 @@ func _terminal_recovery(code: StringName, error: Error) -> void:
 
 
 func _refresh_for_recovery(generation: int) -> void:
+	if not _refresh_capability.is_valid():
+		_terminal_recovery(&"SIGNALING_CLOSED", ERR_CONNECTION_ERROR)
+		return
 	_refresh_pending = true
-	var remaining := minf(5.0, float(_recovery_deadline_ms - _now_msec()) / 1000.0)
+	var remaining := minf(_RECOVERY_REFRESH_BUDGET_SECONDS, float(_recovery_deadline_ms - _now_msec()) / 1000.0)
 	if remaining <= 0.0:
 		_refresh_pending = false
 		_terminal_recovery(&"SIGNALING_RECOVERY_TIMEOUT", ERR_TIMEOUT)
@@ -372,6 +382,9 @@ func _refresh_for_recovery(generation: int) -> void:
 	if generation != _recovery_generation or _recovery_deadline_ms == 0:
 		return
 	_refresh_pending = false
+	if not _refresh_capability.is_valid():
+		_terminal_recovery(&"SIGNALING_CLOSED", ERR_CONNECTION_ERROR)
+		return
 	if _now_msec() >= _recovery_deadline_ms:
 		_terminal_recovery(&"SIGNALING_RECOVERY_TIMEOUT", ERR_TIMEOUT)
 		return

@@ -17,6 +17,9 @@ var code: int:
 		_has_code = true
 ## Optional backend trace identifier for support requests; empty when absent.
 var trace_id: String
+# Private fallback for unwrapped bodies and responses rejected before trace decoding.
+# Never serialized or read from nested business data.
+var _origin_trace_id := ""
 ## Optional result-level message from the wire; the failure text is [member SdkResult.error]'s [member SdkError.message].
 var message: String
 ## Optional result-level status text from the wire; empty when absent. [member SdkResult.status_code] is the numeric status.
@@ -95,11 +98,15 @@ func to_wire() -> Dictionary:
 	if not status.is_empty(): wire["status"] = status
 	return wire
 
+func _response_trace() -> String:
+	return trace_id if not trace_id.is_empty() else _origin_trace_id
+
 ## Returns a detached copy including its error.
 func copy() -> SdkDataResult:
 	var result := SdkDataResult.new(data, status_code, error)
 	if _has_code: result.code = code
 	result.trace_id = trace_id
+	result._origin_trace_id = _origin_trace_id
 	result.message = message
 	result.status = status
 	return result

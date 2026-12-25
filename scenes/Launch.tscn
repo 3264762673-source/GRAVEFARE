@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://client/launch.gd" id="entry"]
+
+[node name="Main" type="Node"]
+script = ExtResource("entry")

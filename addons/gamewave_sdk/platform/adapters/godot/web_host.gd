@@ -11,12 +11,45 @@ static func is_configured() -> bool:
 
 # Stock exports have no environment.status host. Read only their own page.
 # A missing answer from a managed host must remain unknown.
-static func standalone_page_in_foreground() -> bool:
-	if not OS.has_feature("web") or is_configured() or Engine.has_singleton("GameWaveHost"): return false
-	var document := JavaScriptBridge.get_interface("document")
-	if document == null or document.visibilityState != "visible" or not document.hasFocus(): return false
-	var active: Variant = document.activeElement
-	return active != null and active.tagName == "CANVAS"
+static var _standalone_canvas: JavaScriptObject
+
+# startGame can receive a canvas anywhere in the document. Only inspect
+# already initialized Emscripten surfaces. Calling getContext would create
+# a context on unrelated canvases. Ambiguous ownership cannot admit input.
+static func _select_standalone_canvas(canvases: Variant, count: int) -> Variant:
+	if count == 1: return canvases[0]
+	var selected: Variant = null
+	for index in count:
+		var canvas: Variant = canvases[index]
+		if canvas.GLctxObject == null: continue
+		if selected != null: return null
+		selected = canvas
+	return selected
+
+static func _standalone_document() -> JavaScriptObject:
+	if not OS.has_feature("web") or is_configured() or Engine.has_singleton("GameWaveHost"): return null
+	return JavaScriptBridge.get_interface("document")
+
+static func standalone_page_status() -> Dictionary:
+	var document := _standalone_document()
+	if document == null: return {}
+	if document.visibilityState != "visible": return {"visibility": document.visibilityState}
+	# A loading surface can disappear between samples. Keep only a resolved
+	# owner so a later focus change cannot hand input to another canvas.
+	if _standalone_canvas == null:
+		var canvases: JavaScriptObject = document.querySelectorAll("canvas")
+		_standalone_canvas = _select_standalone_canvas(canvases, int(canvases.length))
+	return {"visibility": "visible", "canvas_focused": document.hasFocus() and _standalone_canvas != null \
+		and _standalone_canvas.isSameNode(document.activeElement)}
+
+# A hidden tab may not get another animation frame. Retain the callback
+# until the resident endpoint leaves the tree, including across scene changes.
+static func watch_standalone_visibility(changed: Callable) -> Callable:
+	var document := _standalone_document()
+	if document == null: return Callable()
+	var listener := JavaScriptBridge.create_callback(func(_args: Array) -> void: changed.call())
+	document.addEventListener("visibilitychange", listener)
+	return func() -> void: document.removeEventListener("visibilitychange", listener)
 
 # Only a standalone export owns its page. Controlled hosts expose data
 # operations only; host.refresh renews credentials and cannot reload a page.

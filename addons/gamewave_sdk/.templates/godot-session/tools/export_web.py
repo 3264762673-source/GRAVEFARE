@@ -9,7 +9,7 @@ import shutil
 import tempfile
 
 from optimize_export_fonts import optimize
-from godot_import import import_project, run_godot
+from godot_import import copy_export_project, import_project, reject_symlink_path, run_godot
 
 
 def configure_engine_template(project, debug):
@@ -74,16 +74,36 @@ def main():
     parser.add_argument("--out", type=Path, default=root / "export/web")
     parser.add_argument("--debug", action="store_true", help="Export a debug build for explicit local fixtures")
     args = parser.parse_args()
-    output = args.out.resolve()
+    try:
+        output = reject_symlink_path(args.out, "the output directory")
+    except ValueError as error:
+        parser.error(str(error))
+    if output.exists() and not output.is_dir():
+        parser.error("the output path must be a directory")
     if root.is_relative_to(output) or (output.is_relative_to(root)
             and (len(output.relative_to(root).parts) < 2
                  or output.relative_to(root).parts[0] not in {"export", "release"})):
         parser.error("the output directory must be outside the project or in a subdirectory such as export/web or release/client")
+    ignore_marker = None
+    if output.is_relative_to(root):
+        try:
+            ignore_marker = reject_symlink_path(
+                root / output.relative_to(root).parts[0] / ".gdignore",
+                "the Godot ignore marker",
+            )
+        except ValueError as error:
+            parser.error(str(error))
+        if ignore_marker.exists() and not ignore_marker.is_file():
+            parser.error("the Godot ignore marker must be a regular file")
     try:
         with tempfile.TemporaryDirectory(prefix="gamewave-web-export-") as staging:
             project = Path(staging) / "project"
-            shutil.copytree(root, project, ignore=shutil.ignore_patterns(
-                "tmp", ".git", ".godot", ".venv", "__pycache__", "export", "release"))
+            copy_export_project(root, project, exclude_paths=(output,))
+            settings_file = project / "project.godot"
+            if (settings_file.is_file()
+                    and "res://addons/gamewave_sdk/" in settings_file.read_text(encoding="utf-8", errors="replace")
+                    and not (project / "addons/gamewave_sdk").is_dir()):
+                raise ValueError("Required SDK addons/gamewave_sdk is missing or excluded by .gdignore.")
             configure_engine_template(project, args.debug)
             optimize(project)
             import_project(args.godot, project)
@@ -94,10 +114,11 @@ def main():
                 artifact = result / ("index." + suffix)
                 if not artifact.is_file() or not artifact.stat().st_size:
                     raise RuntimeError(f"Missing export artifact: {artifact.name}")
+            output = reject_symlink_path(output, "the output directory")
             output.parent.mkdir(parents=True, exist_ok=True)
-            if output.is_relative_to(root):
+            if ignore_marker is not None:
                 # Keep the Godot ignore marker above the Web files so it is not published.
-                (root / output.relative_to(root).parts[0] / ".gdignore").touch()
+                reject_symlink_path(ignore_marker, "the Godot ignore marker").touch()
             if output.exists():
                 shutil.rmtree(output)
             shutil.move(str(result), output)

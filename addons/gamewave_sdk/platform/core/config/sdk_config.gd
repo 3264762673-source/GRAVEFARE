@@ -28,6 +28,8 @@ const TRANSPORT_KIND_BY_SCRIPT_SUFFIX := {
 @export var gamewave_cli_path := default_gamewave_cli_path()
 @export var mode := "multiplayer"
 @export var region := "local"
+## Optional telemetry label. Deployment environment is independent of matchmaking region.
+@export var environment := ""
 @export var entry_mode := "auto"
 @export var room_id := ""
 @export var game_session_id := ""
@@ -56,10 +58,13 @@ func _init() -> void:
 	var project_id := _read_project_game_id()
 	if OS.has_feature("web"):
 		const Launch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
-		var raw: Variant = Launch.context() if Launch.view() != null else _WebHost.call_json("host.snapshot", {})
-		var binding := _fixed_binding(project_id, raw)
-		_bound_game_id = binding.game_id
-		_binding_failure = binding.error_code
+		if Launch.is_unsupported_host():
+			_binding_failure = Launch.unsupported_host_code()
+		else:
+			var raw: Variant = Launch.context() if Launch.view() != null else _WebHost.call_json("host.snapshot", {})
+			var binding := _fixed_binding(project_id, raw)
+			_bound_game_id = binding.game_id
+			_binding_failure = binding.error_code
 	else:
 		_bound_game_id = project_id
 
@@ -73,7 +78,7 @@ static func default_gamewave_cli_path() -> String:
 static func from_project() -> Resource:
 	var config := load("res://addons/gamewave_sdk/platform/core/config/sdk_config.gd").new() as Resource
 	for key in [
-		"base_url", "telemetry_base_url", "login_connection_warmup", "lobby_gateway_base_url", "gamewave_cli_path", "mode", "region", "entry_mode", "room_id", "game_session_id",
+		"base_url", "telemetry_base_url", "login_connection_warmup", "lobby_gateway_base_url", "gamewave_cli_path", "mode", "region", "environment", "entry_mode", "room_id", "game_session_id",
 		"auto_connect_transport", "transport_connect_timeout",
 	]:
 		config.set(key, ProjectSettings.get_setting("platform_sdk/%s" % key, config.get(key)))
@@ -82,6 +87,8 @@ static func from_project() -> Resource:
 ## Validate launch input against the authoritative project binding.
 func validate_binding(context: Dictionary, options: Dictionary) -> SdkDataResult:
 	if not _binding_failure.is_empty():
+		if _binding_failure == "HOST_ABI_INVALID":
+			return _binding_error(_binding_failure, "The GameWave host launch view is invalid.")
 		return _binding_error(_binding_failure, "Trusted Web identity is unavailable or conflicts with the artifact")
 	if _bound_game_id == "":
 		return _binding_error("GAME_ID_NOT_BOUND", "Project setting platform_sdk/game_id is not configured")

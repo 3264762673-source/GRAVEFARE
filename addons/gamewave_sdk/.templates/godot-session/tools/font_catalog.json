@@ -14,8 +14,13 @@
     "zh_TW": "noto-sans-tc",
     "ja": "noto-sans-jp",
     "ko": "noto-sans-kr",
-    "ar": "noto-sans-arabic",
-    "fil": "noto-sans"
+    "fil": "noto-sans",
+    "it": "noto-sans",
+    "nl": "noto-sans",
+    "pl": "noto-sans",
+    "tr": "noto-sans",
+    "vi": "noto-sans",
+    "th": "noto-sans-thai"
   },
   "samples": {
     "en": "Start game · Settings · Score: 100 · Congratulations!",
@@ -29,8 +34,13 @@
     "zh_TW": "開始遊戲 · 設定 · 得分：100 · 恭喜獲勝！歡迎來到遊戲世界。",
     "ja": "ゲーム開始 · 設定 · スコア：100 · おめでとう！冒険の世界へようこそ。",
     "ko": "게임 시작 · 설정 · 점수: 100 · 축하합니다! 모험의 세계에 오신 것을 환영합니다.",
-    "ar": "اِبْدَأِ اللُّعْبَةَ · الإِعْدَادَاتُ · النَّتِيجَةُ: ١٠٠ · مَرْحَبًا بِكَ!",
-    "fil": "Simulan ang laro · Mga setting · Iskor: 100"
+    "fil": "Simulan ang laro · Mga setting · Iskor: 100",
+    "it": "Avvia gioco · Impostazioni · Punteggio: 100 · Congratulazioni! Città e perché.",
+    "nl": "Start game · Instellingen · Score: 100 · Gefeliciteerd! Coördinatie.",
+    "pl": "Rozpocznij grę · Ustawienia · Wynik: 100 · Gratulacje! Żółć i ąężź.",
+    "tr": "Oyunu başlat · Ayarlar · Puan: 100 · Tebrikler! Şehir, ağaç, öğrenci.",
+    "th": "เริ่มเกม · การตั้งค่า · คะแนน: 100 · ยินดีด้วย! ผจญภัยในโลกเกม",
+    "vi": "Bắt đầu trò chơi · Cài đặt · Điểm: 100 · Chúc mừng! Chào mừng đến với thế giới."
   },
   "fonts": {
     "noto-sans": {
@@ -128,24 +138,14 @@
       },
       "license_filename": "NotoSansKR-OFL.txt"
     },
-    "noto-sans-arabic": {
-      "family": "Noto Sans Arabic",
-      "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansArabic-400.woff2?sha256=5e86bf07311bac8b7d28b6e014c996a6de57d4b3341cc15656a1efa81c71c41d",
-      "sha256": "5e86bf07311bac8b7d28b6e014c996a6de57d4b3341cc15656a1efa81c71c41d",
-      "license_url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansArabic-OFL.txt",
-      "license_sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
-      "filename": "NotoSansArabic-400.woff2",
-      "bold": {
-        "filename": "NotoSansArabic-700.woff2",
-        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansArabic-700.woff2?sha256=125ccc01fe5e00c825fd9aa5290f649066e2cb6a4e03f30ffdf5f2e6d90b9bbc",
-        "sha256": "125ccc01fe5e00c825fd9aa5290f649066e2cb6a4e03f30ffdf5f2e6d90b9bbc"
-      },
-      "source": {
-        "filename": "NotoSansArabic.ttf",
-        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansArabic.ttf",
-        "sha256": "63111b5b2e074dd48cc67692e0a2726d86ee94c1c37fe8598257b7b4e87e869e"
-      },
-      "license_filename": "NotoSansArabic-OFL.txt"
+    "noto-sans-thai": {
+      "family": "Noto Sans Thai",
+      "url": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/notosansthai/NotoSansThai%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "5a1c559bb539583c8a1fd99d1c5b9491e5e14478c9cd2bd0970d5c3096cc9ef8",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/notosansthai/OFL.txt",
+      "license_sha256": "2e98fd23a52d253db8612cd5942c8f2ff4111b21d2367050fdca91d8ccc374a0",
+      "filename": "NotoSansThai.ttf",
+      "license_filename": "NotoSansThai-OFL.txt"
     }
   }
 }

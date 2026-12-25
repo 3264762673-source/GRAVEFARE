@@ -2,6 +2,74 @@
 class_name GameChatPanel
 extends PanelContainer
 
+const _SDK_ERROR_MESSAGES := {
+	"CHAT_OUTCOME_UNKNOWN": [
+		"sdk.chat_outcome_unknown",
+		"No receipt arrived; the message may already have been accepted",
+		[
+			"No receipt arrived; the message may already have been accepted",
+			"Observation retired; an accepted message may already have been sent",
+			"Audience changed; a previous message may already have been accepted",
+			"Runtime chat stopped",
+			"Chat binding retired; a message may already have been accepted",
+			"No chat acceptance receipt arrived",
+		],
+	],
+	"CHAT_INVALID": [
+		"sdk.chat_invalid",
+		"Choose a supported scope and 1 to 1024 UTF-8 bytes of text",
+		[
+			"Choose a supported scope and 1 to 1024 UTF-8 bytes of text",
+			"Text must contain 1 to 1024 UTF-8 bytes",
+			"Invalid scope or text",
+		],
+	],
+	"CHAT_UNAVAILABLE": [
+		"sdk.chat_unavailable",
+		"Chat is currently unavailable",
+		[
+			"Wait for the current session and chat capability",
+			"Chat capability is unavailable for this activation",
+			"The server is not serving chat",
+			"Cross-runtime chat is unavailable",
+		],
+	],
+	"CHAT_SCOPE_UNAVAILABLE": [
+		"sdk.this_chat_scope_is_unavailable",
+		"This chat scope is unavailable",
+		[
+			"The current player has no audience in this scope",
+			"The member has no audience in this scope",
+			"No current chat subscription",
+		],
+	],
+	"CHAT_BUSY": [
+		"sdk.chat_busy",
+		"Too many chat commands are pending",
+		["Too many chat commands are pending"],
+	],
+	"CHAT_RATE_LIMITED": [
+		"sdk.chat_rate_limited",
+		"At most five messages per second are allowed",
+		["At most five messages per second are allowed"],
+	],
+	"CHAT_SCOPE_CHANGED": [
+		"sdk.chat_scope_changed",
+		"The requested audience is no longer current",
+		["The requested audience is no longer current"],
+	],
+	"CHAT_NOT_ADMITTED": [
+		"sdk.chat_not_admitted",
+		"A current verified member is required",
+		["A current verified member is required", "The sender is no longer admitted"],
+	],
+	"CHAT_COMMAND_EXPIRED": [
+		"sdk.chat_command_expired",
+		"An old or conflicting command cannot execute again",
+		["An old or conflicting command cannot execute again"],
+	],
+}
+
 ## Scopes offered in the scope picker, in order. Set before the panel enters the tree; it is read once in [code]_ready[/code].
 var scopes: Array[int] = [ChatScope.WORLD, ChatScope.MAP, ChatScope.ROOM, ChatScope.RUN]
 var _chat: ChatClient
@@ -17,10 +85,14 @@ var _selected_once := false
 func _init() -> void:
 	custom_minimum_size.x = 320
 
+func _enter_tree() -> void:
+	if not i18n.language_changed.is_connected(_refresh_language):
+		i18n.language_changed.connect(_refresh_language)
+	_refresh_language()
+
 func _ready() -> void:
 	SdkText.bind_layout(self)
 	GameWaveTheme.apply(self)
-	i18n.language_changed.connect(_refresh)
 	var rows := VBoxContainer.new()
 	add_child(rows)
 	_choice = OptionButton.new()
@@ -76,6 +148,13 @@ func bind(chat: ChatClient) -> void:
 	if _input != null: _input.clear()
 	_refresh()
 
+func _refresh_language() -> void:
+	if _choice == null: return
+	for index in _choice.item_count:
+		var scope_id := _choice.get_item_id(index)
+		_choice.set_item_text(index, [SdkText.text("sdk.server", "Server"), SdkText.text("sdk.room", "Room"), SdkText.text("sdk.run", "Run"), SdkText.text("sdk.world", "World"), SdkText.text("sdk.map", "Map")][scope_id])
+	_render_log(_choice.get_selected_id())
+
 func _refresh() -> void:
 	if _choice == null: return
 	for index in _choice.item_count:
@@ -93,6 +172,10 @@ func _refresh() -> void:
 	_input.editable = available and not _sending
 	_send_button.disabled = not available or _sending
 	SdkText.assign(_hint, "text", func() -> String: return SdkText.text("sdk.sending", "Sending...") if _sending else ("" if available else SdkText.text("sdk.this_chat_scope_is_unavailable", "This chat scope is unavailable")))
+	_render_log(scope)
+
+func _render_log(scope: int) -> void:
+	if _log == null: return
 	_log.clear()
 	if is_instance_valid(_chat):
 		for message: ChatMessage in _chat.history(scope):
@@ -102,8 +185,22 @@ func _refresh() -> void:
 func _received(_message: ChatMessage) -> void:
 	_refresh()
 
+func _error_value(error: SdkError) -> Variant:
+	if error == null:
+		return ""
+	var code := error.code.strip_edges()
+	var message := error.message.strip_edges()
+	if _SDK_ERROR_MESSAGES.has(code):
+		var spec: Array = _SDK_ERROR_MESSAGES[code]
+		var known: Array = spec[2]
+		if message.is_empty() or message == code or message in known:
+			var key: String = spec[0]
+			var fallback: String = spec[1]
+			return func() -> String: return SdkText.text(key, fallback)
+	return error.message
+
 func _failed(result: ChatResult) -> void:
-	if _hint != null: SdkText.assign(_hint, "text", result.error.message)
+	if _hint != null: SdkText.assign(_hint, "text", _error_value(result.error))
 
 func _history_loaded(scope: int, result: ChatHistoryResult) -> void:
 	if _hint != null and _choice.get_selected_id() == scope and not result.ok:
@@ -131,7 +228,9 @@ func _submit(text: String) -> void:
 	_sending = false
 	if result.ok and _input.text == text: _input.clear()
 	_refresh()
-	if not result.ok: SdkText.assign(_hint, "text", result.error.message)
+	if not result.ok: SdkText.assign(_hint, "text", _error_value(result.error))
 
 func _exit_tree() -> void:
+	if i18n.language_changed.is_connected(_refresh_language):
+		i18n.language_changed.disconnect(_refresh_language)
 	bind(null)

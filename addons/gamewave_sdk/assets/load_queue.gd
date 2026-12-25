@@ -156,7 +156,10 @@ func _finish_job(job: Job, completed: bool) -> void:
 	else: discarded += 1
 
 ## Frees [param node] gradually, one leaf per job, at the lowest priority; a
-## [Node3D] is hidden first.
+## [Node3D] is hidden first. Keep [param node] in the [SceneTree] until freed.
+## Detached nodes fail the job's owner check. For detached cache entries, use
+## [method enqueue] with a retained [RefCounted] cache owner and free one
+## evicted root per callback.
 func retire(node: Node) -> void:
 	if not is_instance_valid(node): return
 	if node is Node3D: node.hide()

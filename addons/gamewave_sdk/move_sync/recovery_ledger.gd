@@ -2,9 +2,13 @@ extends RefCounted
 ## Internal proof of native submission for scoped baseline installation receipts.
 ## Contains identity/ticks only. Byte ownership, ACKs and retries belong to DeliveryWindow.
 
-## Internal submitted scope and watermark, without cached payloads.
+# Two independent windows of at most 256 batches. Losing old proof can
+# require another fresh baseline, but cannot authorize a gap in submissions.
+const MAX_SUBMISSIONS := 512
+
+## Exact submissions for one entity and scope, without cached payloads.
 class Sent extends RefCounted:
-	var submitted_tick := -1
+	var ticks: Dictionary[int, bool] = {}
 	var period: int
 	var view: String
 	var map_epoch: int
@@ -25,11 +29,13 @@ func mark_submitted(peer: int, key: String, period: int, tick: int, view: String
 		sent = Sent.new()
 		sent.period = period; sent.view = view; sent.map_epoch = map_epoch; sent.visit = visit
 		_peers[peer][key] = sent
-	sent.submitted_tick = maxi(sent.submitted_tick, tick)
+	if sent.ticks.has(tick): return
+	if sent.ticks.size() >= MAX_SUBMISSIONS: sent.ticks.erase(sent.ticks.keys()[0])
+	sent.ticks[tick] = true
 
 func was_sent(peer: int, key: String, period: int, tick: int, view: String, map_epoch: int, visit: int) -> bool:
 	var sent: Sent = _peers.get(peer, {}).get(key)
-	return sent != null and sent.period == period and tick <= sent.submitted_tick and sent.view == view and sent.map_epoch == map_epoch and sent.visit == visit
+	return sent != null and sent.period == period and sent.ticks.has(tick) and sent.view == view and sent.map_epoch == map_epoch and sent.visit == visit
 
 func installed(peer: int, key: String) -> void:
 	if _peers.has(peer): _peers[peer].erase(key)

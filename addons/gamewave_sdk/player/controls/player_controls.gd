@@ -119,7 +119,7 @@ func _binding_options(window: Window) -> Dictionary:
 func _ready() -> void:
 	# Run after Character presentation, so camera and body use the same frame.
 	process_priority = 100
-	yaw = deg_to_rad(config.initial_yaw_degrees)
+	yaw = wrapf(deg_to_rad(config.initial_yaw_degrees), -PI, PI)
 	pitch = deg_to_rad(config.pitch_degrees)
 	distance = config.distance
 	first_person = config._starts_in_first_person()
@@ -447,11 +447,11 @@ func _update_modern_camera(delta: float) -> void:
 	var fov := config.aim_fov if _aiming else (_first_fov if first_person else config.third_person_fov)
 	camera.fov = lerpf(camera.fov, fov, response)
 	if first_person or _view_distance < 0.5:
-		if _hidden_actor != _actor:
+		if _hidden_actor != _lifecycle:
 			_restore_appearance()
-			_hidden_actor = _actor
-			_previous_visibility = _actor._local_visual_visible
-		_actor.set_local_appearance_visible(false)
+			_hidden_actor = _lifecycle
+			if is_instance_valid(_lifecycle): _previous_visibility = _lifecycle._local_visual_visible
+		if is_instance_valid(_lifecycle): _lifecycle.set_local_appearance_visible(false)
 	else:
 		_restore_appearance()
 

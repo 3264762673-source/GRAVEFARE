@@ -29,13 +29,21 @@ var max_players := 4
 ##
 ## Must be positive.
 var prepare_seconds := 30.0
-## Longest seat reservation supported by the platform, in seconds.
-const MAX_RECONNECT_SECONDS := 120.0
-## Grace period for a disconnected member. Values above [constant MAX_RECONNECT_SECONDS] use that maximum. A room member offline longer is removed from
+## Default grace period for a disconnected member when MPS does not advertise a seat window, in seconds.
+const DEFAULT_RECONNECT_SECONDS := 120.0
+## Longest local seat reservation accepted from game rules without an MPS-advertised window, in seconds.
+const MAX_RECONNECT_SECONDS := 300.0
+var _reconnect_seconds := DEFAULT_RECONNECT_SECONDS
+var _reconnect_seconds_explicit := false
+## Grace period for a disconnected member. When MPS advertises a seat window, rules left at the default follow the MPS window; explicitly configured rules take the earlier of the local value and the MPS window. Without an MPS window, values above [constant MAX_RECONNECT_SECONDS] clamp to that maximum. A room member offline longer is removed from
 ## its room. Expiry releases this member only; remaining participants keep playing.
 ##
 ## Must be positive. After a reconnect the player gets a new connection without replacing participants or restarting the game; a late callback cannot restart a retired run.
-var reconnect_seconds := MAX_RECONNECT_SECONDS
+var reconnect_seconds: float:
+	get: return _reconnect_seconds
+	set(value):
+		_reconnect_seconds = value
+		_reconnect_seconds_explicit = true
 ## Maximum number of rooms in this runtime.
 ##
 ## Allowed range 1 to 128. Reaching it fails the command with [code]ROOM_CAPACITY[/code].
@@ -58,7 +66,7 @@ var matchmaking: RoomMatchRules
 var matchmaking_queues: Dictionary[String, RoomMatchRules] = {}
 ## Maximum time a matchmaking ticket waits before it is cancelled.
 ##
-## Default 120, at most 3600; set it before server start. The server owns expiry; polling or reconnecting does not renew it. An expired ticket is dropped without a failure result ([signal RoomMatchmaking.changed] with an empty ticket ID, as after a match or a cancel; on expiry no run starts and a queued Room is OPEN again); a member going offline cancels its group's ticket at once. At most 128 group tickets are queued ([code]MATCH_QUEUE_FULL[/code]); commands are rate-limited per admitted connection. The pool covers this Pod only.
+## Default 120, at most 3600; set it before server start. The server owns expiry; polling or reconnecting does not renew it. Expiry reopens a queued room and clears the ticket. Current clients also receive [signal RoomMatchmaking.ended] with [code]MATCH_QUEUE_TIMEOUT[/code] from servers reporting the reason. One member going offline cancels the group ticket. At most 128 group tickets are queued ([code]MATCH_QUEUE_FULL[/code]); commands are rate-limited per admitted connection. The pool covers this Pod only.
 var queue_seconds := 120.0
 
 ## Creates rules for [param mode_key] using [param scene] as the game scene and the given player range.

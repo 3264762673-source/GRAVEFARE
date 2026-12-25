@@ -6,9 +6,11 @@ const VERSION := 1
 const MAX_STARTUP_EVENTS := 32
 const SUBSCRIPTION_RETRY_MSEC := 500
 
-var _host: Object
+var _host: Variant
 var _generation: Variant
-var _channel: Object
+var _channel: Variant
+var _channel_id := 0
+var _channel_listener: Callable
 var _topic := ""
 var _subscription := ""
 var _sequence := -1
@@ -26,12 +28,16 @@ func current(require_fresh: bool = false) -> Dictionary:
 	var host := Launch.host()
 	var data := Launch.context()
 	var generation: Variant = data.get("generation")
-	if host != _host or generation != _generation:
+	var same_host: bool = (typeof(_host) == TYPE_NIL and host == null) or (is_instance_valid(_host) and host == _host)
+	if not same_host or generation != _generation:
 		close()
 		_host = host
 		_generation = generation
 		_snapshot = Launch.initial_state(_topic)
 		_needs_snapshot = true
+		_next_subscription_msec = 0
+	elif not _subscribing and _channel_id != 0 and not is_instance_valid(_channel):
+		close()
 		_next_subscription_msec = 0
 	if _needs_snapshot and not _subscribing and Time.get_ticks_msec() >= _next_subscription_msec \
 			and is_instance_valid(host) and host.has_method("create_event_channel"):
@@ -44,9 +50,12 @@ func request_snapshot() -> void:
 	_needs_snapshot = true
 
 func close() -> void:
-	var channel := _channel
+	var channel: Variant = _channel
+	var listener := _channel_listener
 	var subscription := _subscription
 	_channel = null
+	_channel_id = 0
+	_channel_listener = Callable()
 	_subscription = ""
 	_sequence = -1
 	_snapshot = {}
@@ -55,34 +64,47 @@ func close() -> void:
 	_needs_snapshot = true
 	if not is_instance_valid(channel):
 		return
-	if channel.is_connected("event_received", _on_event):
-		channel.disconnect("event_received", _on_event)
+	if listener.is_valid() and channel.is_connected("event_received", listener):
+		channel.disconnect("event_received", listener)
 	if not subscription.is_empty():
 		channel.call("unsubscribe", subscription)
 	channel.call("close")
 
 func _subscribe() -> void:
 	var old_snapshot := _snapshot
-	var host := _host
+	var host: Variant = _host
 	var generation: Variant = _generation
 	close()
 	_snapshot = old_snapshot
-	var channel: Object = host.call("create_event_channel") as Object
+	if not is_instance_valid(host) or not host.has_method("create_event_channel"):
+		return
+	var channel: Variant = host.call("create_event_channel")
 	_next_subscription_msec = Time.get_ticks_msec() + SUBSCRIPTION_RETRY_MSEC
 	if not is_instance_valid(channel) or not channel.has_signal("event_received") \
 			or not channel.has_method("subscribe") or not channel.has_method("unsubscribe") or not channel.has_method("close"):
+		if is_same(_host, host) and _generation == generation and not Launch.matches(host, generation):
+			close()
 		return
-	if not Launch.matches(host, generation) or _host != host or _generation != generation:
+	var same_binding: bool = is_same(_host, host) and _generation == generation
+	if not Launch.matches(host, generation) or not same_binding:
 		channel.call("close")
+		if same_binding:
+			close()
 		return
+	var channel_id: int = channel.get_instance_id()
 	_channel = channel
-	_channel.connect("event_received", _on_event)
+	_channel_id = channel_id
+	_channel_listener = _on_channel_event.bind(channel_id)
+	_channel.connect("event_received", _channel_listener)
 	_subscribing = true
 	_needs_snapshot = false
-	var reply: Variant = _channel.call("subscribe", _topic, VERSION)
-	if channel != _channel:
+	var reply: Variant = _call_subscribe(channel)
+	if _channel_id != channel_id:
 		return
 	_subscribing = false
+	if not is_instance_valid(channel):
+		close()
+		return
 	if not Launch.matches(host, generation):
 		close()
 		return
@@ -102,10 +124,18 @@ func _subscribe() -> void:
 	for event in pending:
 		_on_event(event)
 
+func _call_subscribe(channel: Variant) -> Variant:
+	return channel.call("subscribe", _topic, VERSION)
+
+func _on_channel_event(event: Dictionary, source_channel_id: int) -> void:
+	if source_channel_id == 0 or source_channel_id != _channel_id or not is_instance_valid(_channel):
+		return
+	_on_event(event)
+
 func _on_event(event: Dictionary) -> void:
 	if event.get("topic") != _topic or event.get("version") != VERSION or event.get("generation") != _generation:
 		return
-	if not Launch.matches(_host, _generation):
+	if not is_instance_valid(_channel) or not Launch.matches(_host, _generation):
 		return
 	if _subscribing:
 		if _startup_events.size() < MAX_STARTUP_EVENTS:

@@ -105,7 +105,10 @@ func light_count() -> int:
 
 
 func _process(delta: float) -> void:
-	_t += delta
+	# Keep the initial camera pose reproducible while hidden. Its frustum is
+	# part of the SDK plan fingerprint. Animate normally from the first reveal.
+	if not staged_boot:
+		_t += delta
 	if marine.visible and _idle.is_playing():
 		_sample_idle(_t)
 	_frame_camera()

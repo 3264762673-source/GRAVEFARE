@@ -114,22 +114,6 @@ func list(query: GameRoomQuery = null) -> GameRoomResult:
 	if not _gateway.current(): return _record_failure(_Gateway.cancelled())
 	return result.copy()
 
-## Read the top 1-100 entries of an explicitly public runtime board (name starts
-## with public.). No room, Visit or gameplay connection is created. Keys are
-## opaque aliases; this bounded top page does not expose a continuation cursor.
-## Requires the public-ranking backend route; old services return an error.
-## @deprecated: Declare [code]leaderboards.client_access[/code] in [code]manifest.json[/code] and use [code]GameLeaderboards.for_client().get_board(name).get_sorted()[/code] instead. Scheduled for removal from new SDK packages after 2026-12-22; backend public-ranking routes remain permanently supported for already published releases.
-func get_leaderboard(board: String, ascending: bool=false, limit: int=50) -> SdkLeaderboardResult:
-	if not board.begins_with("public.") or board=="public." or board.length()>64 or RegEx.create_from_string("^[A-Za-z0-9_.-]+$").search(board)==null or limit<1 or limit>100:
-		return SdkLeaderboardResult.new(400,SdkError.new("INVALID_ARGUMENT","Invalid public board or limit"))
-	var generation := _generation
-	var prepared := await _ensure_gateway()
-	if not _current(generation): return SdkLeaderboardResult.new(409,SdkError.new("CONNECTION_CANCELLED","Ranking owner changed"))
-	if not prepared.ok: return SdkLeaderboardResult.new(prepared.status_code,prepared.error.copy())
-	var result: SdkLeaderboardResult=await _gateway.public_leaderboard(board,ascending,limit)
-	if not _current(generation): return SdkLeaderboardResult.new(409,SdkError.new("CONNECTION_CANCELLED","Ranking owner changed"))
-	return result.copy() as SdkLeaderboardResult
-
 ## Creates AND joins the creator. Opt-in World player rooms persist public data.
 ## Private visibility and World name/capacity overrides remain unsupported.
 ## A World retry on this service reuses its creation key until confirmed leave.

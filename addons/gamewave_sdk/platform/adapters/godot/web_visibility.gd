@@ -1,9 +1,12 @@
 extends RefCounted
 
+enum Page { UNKNOWN, HIDDEN, VISIBLE, FOCUSED }
+
 ## Internal browser visibility observation; no network or gameplay ownership.
 class Snapshot extends RefCounted:
 	var hidden := false
 	var background_generation := -1
+	var observed_ms := Time.get_ticks_msec()
 	func interrupted_by(current: Snapshot) -> bool:
 		return current.hidden or (background_generation >= 0 and current.background_generation > background_generation)
 
@@ -12,26 +15,32 @@ const CapabilitySnapshot := preload("res://addons/gamewave_sdk/platform/contract
 static var _managed_lifecycle: RefCounted
 const _WebHost := preload("res://addons/gamewave_sdk/platform/adapters/godot/web_host.gd")
 
-static func environment_status(require_fresh: bool = false) -> Dictionary:
-	var host := Launch.view()
-	if host != null:
-		if require_fresh:
-			var context := Launch.context()
-			var capabilities: Variant = context.get("capabilities")
-			if capabilities is Dictionary and capabilities.get("read_canvas_focus") == 1:
-				return _read_canvas_focus(host, context.generation)
-		if _managed_lifecycle == null: _managed_lifecycle = CapabilitySnapshot.new("lifecycle.state")
-		return _managed_lifecycle.current(require_fresh)
+static func _lifecycle(refresh: bool) -> Dictionary:
+	if _managed_lifecycle == null: _managed_lifecycle = CapabilitySnapshot.new("lifecycle.state")
+	return _managed_lifecycle.current(refresh)
+
+static func environment_status() -> Dictionary:
+	if Launch.view() != null: return _lifecycle(false)
 	return _WebHost.call_json("environment.status", {}) if OS.has_feature("web") else {}
 
-# The synchronous focus read must neither drain lifecycle changes nor
-# resubscribe for every input. Only hosts without it use the old refresh.
-static func _read_canvas_focus(host: Object, generation: Variant) -> Dictionary:
+# Keep a legacy subscription on steady foreground samples. After a blur or
+# gap and at dispatch, only a fresh observation can confirm a return.
+static func _focus_status(host: Object, refresh_lifecycle: bool) -> Dictionary:
+	if host == null: return _WebHost.call_json("environment.status", {})
+	var context := Launch.context()
+	var capabilities: Variant = context.get("capabilities")
+	if not capabilities is Dictionary or capabilities.get("read_canvas_focus") != 1:
+		return _lifecycle(refresh_lifecycle)
+	var generation: Variant = context.generation
 	if not host.has_method("read_canvas_focus"): return {}
 	var sample: Variant = host.call("read_canvas_focus")
 	if not Launch.matches(host, generation) or not sample is Dictionary \
-			or sample.get("generation") != generation or not sample.get("canvas_focused") is bool:
+			or sample.get("generation") != generation:
 		return {}
+	# A direct capability must provide a boolean. Missing focus in an
+	# otherwise valid snapshot can still prove visibility, never ownership.
+	if not sample.get("canvas_focused") is bool:
+		return {"visibility": sample.get("visibility"), "canvas_focused": false}
 	return sample
 
 static func visibility() -> String:
@@ -39,16 +48,21 @@ static func visibility() -> String:
 	var value: Variant = environment_status().get("visibility")
 	return value if value is String and value in ["visible", "hidden"] else "unknown"
 
-static func page_in_foreground(blurred: bool) -> bool:
-	if Launch.view() == null and not _WebHost.is_configured():
-		return _WebHost.standalone_page_in_foreground()
-	# A cached positive snapshot may predate the blur, especially before
-	# the first resumed frame. Read both facts from one current host sample.
-	var status := environment_status(true)
-	if status.get("visibility") != "visible": return false
-	if not status.has("canvas_focused"): return not blurred
+static func page_state(blurred: bool, refresh_lifecycle := true) -> Page:
+	var host := Launch.view()
+	# Read visibility and canvas ownership together. A retired generation
+	# proves neither. Only older hosts can omit the canvas field.
+	var status := _WebHost.standalone_page_status() if host == null and not _WebHost.is_configured() \
+		else _focus_status(host, refresh_lifecycle)
+	if status.get("visibility") == "hidden": return Page.HIDDEN
+	if status.get("visibility") != "visible": return Page.UNKNOWN
+	if not status.has("canvas_focused"):
+		return Page.VISIBLE if blurred else Page.FOCUSED
 	var focused: Variant = status.canvas_focused
-	return focused is bool and focused
+	return Page.FOCUSED if focused is bool and focused else Page.VISIBLE
+
+static func page_in_foreground(blurred: bool, refresh_lifecycle := true) -> bool:
+	return page_state(blurred, refresh_lifecycle) == Page.FOCUSED
 
 func read() -> Snapshot:
 	return decode(environment_status())

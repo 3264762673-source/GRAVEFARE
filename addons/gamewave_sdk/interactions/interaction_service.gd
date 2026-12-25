@@ -184,11 +184,11 @@ static func _in_range(character: Node3D, target: InteractionTarget3D) -> bool:
 func _target_map(body: Node, id: int) -> String:
 	var sync := _sync()
 	if sync._typed == null: return sync.member_map(id)
-	var binding := EntitySync.find_on(body)
+	var binding: Node = SessionServer._dep("res://addons/gamewave_sdk/simulation/entity_sync.gd").call("find_on", body)
 	if binding == null: return ""
-	var reference := binding.reference
+	var reference: EntityRef = binding.reference
 	if reference == null: return ""
-	var entity: SimulationEntity = sync._typed_entities.get(reference._key())
+	var entity: Variant = sync._typed_entities.get(reference._key())
 	return entity.map_name if entity != null and entity.controller == 0 and entity.node == body else ""
 
 func _target_period(peer: int, body: Node, id: int) -> int:
@@ -197,7 +197,7 @@ func _target_period(peer: int, body: Node, id: int) -> int:
 	var map := _target_map(body, id)
 	if map.is_empty() or sync.member_map(peer) != map: return -1
 	var relation: RefCounted = sync.map_relation(map)
-	return relation.subject_period(peer, EntitySync.find_on(body).reference) if relation != null else -1
+	return relation.subject_period(peer, SessionServer._dep("res://addons/gamewave_sdk/simulation/entity_sync.gd").call("find_on", body).reference) if relation != null else -1
 
 func _scan_targets() -> void:
 	_targets.clear()
@@ -226,7 +226,7 @@ func _visible_targets(peer: int) -> PackedInt32Array:
 	var ids := PackedInt32Array()
 	if relation != null:
 		for key: String in relation.visible_subject_keys(peer):
-			var entity: SimulationEntity = sync._typed_entities.get(key)
+			var entity: Variant = sync._typed_entities.get(key)
 			if entity != null and entity.controller == 0: ids.append(entity.reference.id)
 	return ids
 

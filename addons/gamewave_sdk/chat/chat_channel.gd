@@ -9,7 +9,7 @@ static var _pending: ChatChannel
 ## Server-side [ChatService] bound to this endpoint, or [code]null[/code].
 var service: ChatAuthority
 ## Client-side [ChatClient] bound to this endpoint, or [code]null[/code].
-var client: ChatClient
+var client: Node
 
 ## Returns the shared channel under the scene root, creating it (deferred) if needed. Returns [code]null[/code] if [param host] is invalid or outside the tree.
 static func ensure(host: Node) -> ChatChannel:

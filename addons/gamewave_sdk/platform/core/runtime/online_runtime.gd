@@ -81,6 +81,24 @@ func resolve_world_entry(game_id: String, release_id: String = "") -> SdkWorldEn
 		return WorldEntryResult.failure("RESULT_INVALID", "World target resolution requires a typed result", 502)
 	return result.copy()
 
+func _resolve_world_entry_guarded(game_id: String, release_id: String = "", deadline_msec: int = 0, cancelled: Callable = Callable()) -> SdkWorldEntryResult:
+	var owner: Variant = provider
+	var generation := _provider_generation
+	if not is_instance_valid(owner) or not owner.has_method("resolve_world_entry"):
+		return WorldEntryResult.failure("ONLINE_PROVIDER_UNSUPPORTED", "Online provider does not support World target resolution", 501)
+	var request_cancelled := func() -> bool:
+		return owner != provider or generation != _provider_generation or (cancelled.is_valid() and cancelled.call())
+	var result: Variant
+	if owner.has_method("_resolve_world_entry_guarded"):
+		result = await owner._resolve_world_entry_guarded(game_id, release_id, deadline_msec, request_cancelled)
+	else:
+		result = await owner.resolve_world_entry(game_id, release_id)
+	if request_cancelled.call():
+		return WorldEntryResult.failure("CONNECTION_CANCELLED", "World target provider was replaced", 409)
+	if not result is SdkWorldEntryResult:
+		return WorldEntryResult.failure("RESULT_INVALID", "World target resolution requires a typed result", 502)
+	return result.copy()
+
 func _prefetch_world_entry(game_id: String, release_id: String, options: Dictionary) -> SdkWorldEntryResult:
 	var owner: Variant = provider
 	var generation := _provider_generation
@@ -91,6 +109,20 @@ func _prefetch_world_entry(game_id: String, release_id: String, options: Diction
 		return WorldEntryResult.failure("CONNECTION_CANCELLED", "World target provider was replaced", 409)
 	if not result is SdkWorldEntryResult:
 		return WorldEntryResult.failure("RESULT_INVALID", "World target resolution requires a typed result", 502)
+	return result.copy()
+
+func _complete_world_entry_upgrade(target: WorldEntryTarget, deadline_msec: int = 0, cancelled: Callable = Callable()) -> SdkWorldEntryResult:
+	var owner: Variant = provider
+	var generation := _provider_generation
+	if not is_instance_valid(owner) or not owner.has_method("_complete_world_entry_upgrade"):
+		return WorldEntryResult.failure("ONLINE_PROVIDER_UNSUPPORTED", "Online provider does not support World save upgrades", 501)
+	var request_cancelled := func() -> bool:
+		return owner != provider or generation != _provider_generation or (cancelled.is_valid() and cancelled.call())
+	var result: Variant = await owner._complete_world_entry_upgrade(target, deadline_msec, request_cancelled)
+	if request_cancelled.call():
+		return WorldEntryResult.failure("CONNECTION_CANCELLED", "World target provider was replaced", 409)
+	if not result is SdkWorldEntryResult:
+		return WorldEntryResult.failure("RESULT_INVALID", "World save upgrade requires a typed result", 502)
 	return result.copy()
 
 ## Binds the platform-owned lobby socket to signaling options without requiring

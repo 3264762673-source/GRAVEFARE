@@ -3,6 +3,7 @@ extends RefCounted
 ## Native runtime requests share a small set of HTTP/1.1 connections.
 ## This byte transport never retries a dispatched request or owns credentials.
 const MAX_CONNECTIONS := 4
+const MAX_DYNAMIC_CONNECTIONS := 32
 const IDLE_LIFETIME_MS := 30000
 const WARM_CHECK_MS := 250
 const WARM_RETRY_MS := 1000
@@ -55,6 +56,7 @@ var reuse_while_connecting := false
 
 var _tree: SceneTree
 var _connections: Array[Connection] = []
+var _max_connections := MAX_CONNECTIONS
 var _closed := false
 var _idle_lifetime_ms := 0
 var _url := RegEx.new()
@@ -74,11 +76,43 @@ func _advance() -> void:
 		if connection.busy: continue
 		if connection.spare_deadline_ms > 0:
 			_advance_spare(connection)
-		elif _idle_lifetime_ms > 0 and Time.get_ticks_msec() - connection.idle_since >= _idle_lifetime_ms:
+		elif _idle_lifetime_ms > 0 and connection.client.get_status() != HTTPClient.STATUS_DISCONNECTED and Time.get_ticks_msec() - connection.idle_since >= _idle_lifetime_ms:
 			connection.client.close()
+	_prune_excess_connections()
 	_advanced.emit()
 	if not _closed and not _warm_url.is_empty() and not _warm_pending and Time.get_ticks_msec() >= _warm_next_ms:
 		_refresh_preconnect()
+
+func _prune_excess_connections() -> void:
+	if _connections.size() <= _max_connections:
+		return
+	var idx := _connections.size() - 1
+	while idx >= 0 and _connections.size() > _max_connections:
+		var connection: Connection = _connections[idx]
+		if not connection.busy and connection.spare_deadline_ms == 0 and connection.client.get_status() == HTTPClient.STATUS_DISCONNECTED:
+			_connections.remove_at(idx)
+		idx -= 1
+	while _connections.size() > _max_connections:
+		var oldest_idx := -1
+		var oldest_idle := 0
+		for i: int in range(_connections.size()):
+			var connection: Connection = _connections[i]
+			if connection.busy or connection.spare_deadline_ms != 0:
+				continue
+			if oldest_idx < 0 or connection.idle_since < oldest_idle:
+				oldest_idx = i
+				oldest_idle = connection.idle_since
+		if oldest_idx < 0:
+			break
+		_connections[oldest_idx].client.close()
+		_connections.remove_at(oldest_idx)
+
+func _busy_connection_count() -> int:
+	var busy := 0
+	for connection: Connection in _connections:
+		if connection.busy:
+			busy += 1
+	return busy
 
 # Let an already-started handshake supply the next overlap. It carries no
 # HTTP bytes, owns no request and never reserves capacity against a caller.
@@ -93,14 +127,26 @@ func _advance_spare(connection: Connection) -> void:
 		connection.client.close()
 	connection.spare_deadline_ms = 0
 
+## Scales connection pool ceiling smoothly with server player count while keeping
+## small rooms at MAX_CONNECTIONS and bounding large worlds at MAX_DYNAMIC_CONNECTIONS.
+static func recommended_connections_for_players(player_count: int) -> int:
+	var count := maxi(player_count, 0)
+	if count <= MAX_CONNECTIONS:
+		return MAX_CONNECTIONS
+	return clampi(MAX_CONNECTIONS + ceili(float(count) / 3.0), MAX_CONNECTIONS, MAX_DYNAMIC_CONNECTIONS)
+
+func max_connections() -> int:
+	return _max_connections
+
+func set_max_connections(limit: int) -> void:
+	_max_connections = clampi(limit, MAX_CONNECTIONS, MAX_DYNAMIC_CONNECTIONS)
+	_prune_excess_connections()
+
 ## Admission falls back to its existing per-request path at capacity instead
 ## of adding a queue to the previously unbounded admission concurrency.
 func has_available_lane() -> bool:
 	if _closed or _tree == null: return false
-	if _connections.size() < MAX_CONNECTIONS: return true
-	for connection: Connection in _connections:
-		if not connection.busy: return true
-	return false
+	return _busy_connection_count() < _max_connections
 
 ## Select only an idle, live socket to the same authority. A speculative
 ## caller must not create a connection or queue behind another request.
@@ -126,7 +172,7 @@ func adopt_idle_connection(source: RefCounted, url: String) -> bool:
 	var parsed := _url.search(url)
 	if parsed == null or has_reusable_connection(url): return false
 	var replace := -1
-	if _connections.size() == MAX_CONNECTIONS:
+	if _connections.size() >= _max_connections:
 		for index: int in range(_connections.size()):
 			var candidate := _connections[index]
 			if not candidate.busy and candidate.client.get_status() == HTTPClient.STATUS_DISCONNECTED:
@@ -183,7 +229,7 @@ func _refresh_preconnect() -> void:
 				_warm_pending = false
 				return
 		if candidate.client.get_status() != HTTPClient.STATUS_CONNECTED: available = candidate
-	if available == null and _connections.size() < MAX_CONNECTIONS:
+	if available == null and _connections.size() < _max_connections:
 		available = Connection.new()
 		_connections.append(available)
 	if available == null:
@@ -251,22 +297,23 @@ func request(url: String, headers: PackedStringArray, payload: String, timeout_s
 	var origin := parsed.get_string(1) + "://" + parsed.get_string(2) + ":" + parsed.get_string(3)
 	var connection: Connection
 	while connection == null and not _closed and not _cancelled(cancelled) and Time.get_ticks_msec() < deadline:
-		# Prefer a ready socket, then a continuing handshake, then a free lane.
-		for candidate: Connection in _connections:
-			if candidate.busy or candidate.origin != origin: continue
-			if candidate.client.get_status() == HTTPClient.STATUS_CONNECTED:
-				connection = candidate
-				break
-			if connection == null and candidate.spare_deadline_ms > Time.get_ticks_msec():
-				connection = candidate
-		for candidate: Connection in _connections:
-			if connection != null: break
-			if not candidate.busy:
-				connection = candidate
-				break
-		if connection == null and _connections.size() < MAX_CONNECTIONS:
-			connection = Connection.new()
-			_connections.append(connection)
+		if _busy_connection_count() < _max_connections:
+			# Prefer a ready socket, then a continuing handshake, then a free lane.
+			for candidate: Connection in _connections:
+				if candidate.busy or candidate.origin != origin: continue
+				if candidate.client.get_status() == HTTPClient.STATUS_CONNECTED:
+					connection = candidate
+					break
+				if connection == null and candidate.spare_deadline_ms > Time.get_ticks_msec():
+					connection = candidate
+			for candidate: Connection in _connections:
+				if connection != null: break
+				if not candidate.busy:
+					connection = candidate
+					break
+			if connection == null and _connections.size() < _max_connections:
+				connection = Connection.new()
+				_connections.append(connection)
 		if connection == null: await _frame_wait(response)
 	response.queue_ms = Time.get_ticks_msec() - started
 	_observe(observer, "pool_acquired", {"queue_ms": response.queue_ms})
@@ -370,7 +417,8 @@ func request(url: String, headers: PackedStringArray, payload: String, timeout_s
 		var chunk := client.read_response_body_chunk()
 		response.body.append_array(chunk)
 		if client.get_status() != HTTPClient.STATUS_BODY: break
-		if not chunk.is_empty() or client.get_connection().get_available_bytes() > 0: continue
+		var conn := client.get_connection()
+		if not chunk.is_empty() or (conn != null and conn.get_available_bytes() > 0): continue
 		client.poll()
 		await _frame_wait(response)
 	response.received_body_bytes = response.body.size()

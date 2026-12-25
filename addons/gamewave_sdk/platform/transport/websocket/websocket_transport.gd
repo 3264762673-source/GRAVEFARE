@@ -27,6 +27,8 @@ const MAX_PACKETS_PER_POLL := 256
 var _max_receive_bytes := MAX_RELIABLE_PACKET_BYTES
 const REMOTE_PEER_ID := 1
 const DEFAULT_CONNECT_TIMEOUT := 10.0
+const _POST_STALL_POLL_GAP_MSEC := 1000
+const _CONTROLLED_CONNECT_STALL_GRACE_MSEC := 4000
 const CapabilitySocket := preload("res://addons/gamewave_sdk/platform/transport/websocket/capability_socket.gd")
 const OpenProbe := preload("res://addons/gamewave_sdk/platform/diagnostics/lobby_open_probe.gd")
 
@@ -48,11 +50,22 @@ var dropped_outbound := 0
 var dropped_inbound := 0
 var deferred_outbound := 0
 
-var _socket: Object
+var _socket: Variant
 var _capability_socket: CapabilitySocket
-var _elapsed := 0.0
 var _connect_timeout := DEFAULT_CONNECT_TIMEOUT
+var _connect_timeout_msec := int(DEFAULT_CONNECT_TIMEOUT * 1000.0)
+var _has_poll_timestamp := false
+var _last_poll_msec := 0
+var _last_poll_gap_msec := 0
+var _last_stall_msec := -1
+var _poll_count := 0
+var _connect_started_msec := 0
+var _connect_deadline_msec := 0
+var _connect_stall_grace_used := false
+var _connect_grace_deadline_msec := 0
 var _closing := false
+var _launch_retired := false
+var _native_ambiguous_proto_close := false
 var _deferred: Array[Dictionary] = []
 var _open_probe: RefCounted
 
@@ -69,6 +82,8 @@ func connect_transport(options: Dictionary = {}) -> Error:
 	_set_state(STATE_CONNECTING)
 	var error := _connect_transport(options)
 	if error != OK:
+		if _capability_socket != null and not _capability_socket.is_current():
+			_launch_retired = true
 		if last_error_code.is_empty():
 			last_error_code = &"CONNECT_FAILED"
 		last_error = error
@@ -97,10 +112,10 @@ func send_reliable(packet: PackedByteArray, peer_id: int = 0) -> Error:
 	var error := _validate_send(packet, peer_id, MAX_RELIABLE_PACKET_BYTES)
 	if error != OK:
 		return error
-	var socket := _socket
+	var socket: Variant = _socket
 	var decision: Variant = transmit_hook.call(packet, peer_id, DELIVERY_RELIABLE, CHANNEL_RELIABLE)
 	# Hooks may close or replace the connection, so old packets must not enter the new connection.
-	if _socket != socket:
+	if not is_instance_valid(_socket) or not is_same(_socket, socket):
 		return ERR_UNAVAILABLE
 	if decision is Dictionary:
 		var action := str(decision.get("action", "pass"))
@@ -191,7 +206,16 @@ func _connect_transport(options: Dictionary) -> Error:
 		_set_connect_error(&"INSECURE_WEBSOCKET_URL", ERR_UNAUTHORIZED)
 		return ERR_UNAUTHORIZED
 	_connect_timeout = clampf(float(options.get("connect_timeout", DEFAULT_CONNECT_TIMEOUT)), 0.05, 60.0)
-	_elapsed = 0.0
+	_connect_timeout_msec = maxi(1, int(round(_connect_timeout * 1000.0)))
+	_connect_started_msec = Time.get_ticks_msec()
+	_has_poll_timestamp = true
+	_last_poll_msec = _connect_started_msec
+	_last_poll_gap_msec = 0
+	_last_stall_msec = -1
+	_poll_count = 0
+	_connect_deadline_msec = maxi(0, int(options.get("_connect_deadline_msec", 0)))
+	_connect_stall_grace_used = false
+	_connect_grace_deadline_msec = 0
 	_max_receive_bytes = clampi(int(options.get("max_receive_bytes", MAX_RELIABLE_PACKET_BYTES)), MAX_RELIABLE_PACKET_BYTES, 1024 * 1024)
 	var protocols: Variant = options.get("subprotocols", [])
 	if not (protocols is Array or protocols is PackedStringArray):
@@ -241,46 +265,73 @@ func _send_message(packet: PackedByteArray, peer_id: int, mode: WebSocketPeer.Wr
 
 
 func _validate_send(packet: PackedByteArray, peer_id: int, max_bytes: int) -> Error:
-	if state != STATE_CONNECTED or _socket == null or (_capability_socket != null and not _capability_socket.is_current()):
+	if state != STATE_CONNECTED or not is_instance_valid(_socket) or (_capability_socket != null and not _capability_socket.is_current()):
 		return ERR_UNAVAILABLE
 	if peer_id not in [0, REMOTE_PEER_ID] or packet.is_empty() or packet.size() > mini(max_bytes, MAX_RELIABLE_PACKET_BYTES):
 		return ERR_INVALID_PARAMETER
 	return OK
 
 
-func _poll_transport(delta: float) -> void:
-	if _socket == null:
+func _poll_transport(_delta: float) -> void:
+	if typeof(_socket) == TYPE_NIL:
 		return
 	if _capability_socket != null and not _capability_socket.is_current():
+		_launch_retired = true
 		_fail_connection(&"WEBSOCKET_CLOSED", ERR_CONNECTION_ERROR)
 		return
-	var socket := _socket
-	_elapsed += delta
+	if not is_instance_valid(_socket):
+		_fail_connection(&"WEBSOCKET_CLOSED", ERR_CONNECTION_ERROR)
+		return
+	var socket: Variant = _socket
+	var now := Time.get_ticks_msec()
+	_last_poll_gap_msec = now - _last_poll_msec if _has_poll_timestamp else 0
+	_has_poll_timestamp = true
+	_last_poll_msec = now
+	if _last_poll_gap_msec >= _POST_STALL_POLL_GAP_MSEC:
+		_last_stall_msec = now
+	_poll_count += 1
 	if _open_probe != null: _open_probe.poll_started()
-	_socket.poll()
+	socket.poll()
 	if _open_probe != null: _open_probe.poll_finished()
-	if _socket != socket:
+	if not is_instance_valid(_socket) or _socket != socket:
 		return
 	var socket_state: int = socket.get_ready_state()
 	if socket_state == WebSocketPeer.STATE_CLOSED:
-		remote_close_code = _socket.get_close_code()
+		if _capability_socket != null and not _capability_socket.is_current():
+			_launch_retired = true
+		remote_close_code = socket.get_close_code()
+		# Godot's bundled wslay rewrites IANA 1012/1013/1014 close frames on native
+		# WebSocketPeer to code 1002 with hardcoded reason "Protocol error" without
+		# exposing the raw wire status code. Because native WebSocketPeer cannot
+		# distinguish that rewrite from a peer-sent 1002 with identical reason
+		# "Protocol error", latch this exact native-only pair as ambiguous
+		# bounded-retryable until the engine wslay layer accepts 1012/1013/1014.
+		# Controlled capability hosts keep 1002 strictly terminal; remote close
+		# text is compared locally and never stored or emitted.
+		_native_ambiguous_proto_close = _capability_socket == null and remote_close_code == 1002 \
+			and socket.has_method("get_close_reason") and str(socket.get_close_reason()) == "Protocol error"
 		_fail_connection(&"WEBSOCKET_CLOSED", ERR_CONNECTION_ERROR)
 		return
 	if state == STATE_CONNECTING:
+		if _connect_stall_grace_used and now >= _connect_grace_deadline_msec:
+			_fail_connection(&"WEBSOCKET_CONNECT_TIMEOUT", ERR_TIMEOUT)
+			return
 		if socket_state == WebSocketPeer.STATE_OPEN:
 			if _open_probe != null:
 				_open_probe.observed_open()
 				_open_probe = null
 			# WebSocket does not negotiate a player peer ID; 0 only means this connection provides no such identity.
 			_mark_connected(0)
-		elif _elapsed >= _connect_timeout:
+		elif now - _connect_started_msec >= _connect_timeout_msec:
+			if _grant_controlled_connect_stall_grace(now):
+				return
 			_fail_connection(&"WEBSOCKET_CONNECT_TIMEOUT", ERR_TIMEOUT)
 			return
-	if _socket != socket or socket_state != WebSocketPeer.STATE_OPEN:
+	if not is_instance_valid(_socket) or _socket != socket or socket_state != WebSocketPeer.STATE_OPEN:
 		return
 	_flush_deferred()
 	var drained := 0
-	while _socket == socket and socket.get_available_packet_count() > 0 and drained < MAX_PACKETS_PER_POLL:
+	while is_instance_valid(_socket) and _socket == socket and socket.get_available_packet_count() > 0 and drained < MAX_PACKETS_PER_POLL:
 		var packet: PackedByteArray = socket.get_packet()
 		var is_text: bool = socket.was_string_packet()
 		var error: Error = socket.get_packet_error() if socket.has_method("get_packet_error") else OK
@@ -293,7 +344,7 @@ func _poll_transport(delta: float) -> void:
 			continue
 		if receive_hook.is_valid():
 			var decision: Variant = receive_hook.call(packet, REMOTE_PEER_ID, DELIVERY_RELIABLE, CHANNEL_RELIABLE)
-			if _socket != socket:
+			if not is_instance_valid(_socket) or _socket != socket:
 				return
 			if decision is Dictionary:
 				if str(decision.get("action", "pass")) == "drop":
@@ -305,19 +356,79 @@ func _poll_transport(delta: float) -> void:
 			packet_rejected.emit(REMOTE_PEER_ID, &"INVALID_PACKET_SIZE")
 			continue
 		message_received.emit(packet, is_text)
-		if _socket != socket:
+		if not is_instance_valid(_socket) or _socket != socket:
 			return
 		packet_received.emit(packet, REMOTE_PEER_ID, DELIVERY_RELIABLE, CHANNEL_RELIABLE)
 
 
 func _close_transport() -> void:
-	var socket := _socket
+	var socket: Variant = _socket
 	_socket = null
 	_capability_socket = null
-	if socket != null:
+	if is_instance_valid(socket):
 		socket.close()
-	_elapsed = 0.0
+	_connect_timeout_msec = int(DEFAULT_CONNECT_TIMEOUT * 1000.0)
+	_has_poll_timestamp = false
+	_last_poll_msec = 0
+	_last_poll_gap_msec = 0
+	_last_stall_msec = -1
+	_poll_count = 0
+	_connect_started_msec = 0
+	_connect_deadline_msec = 0
+	_connect_stall_grace_used = false
+	_connect_grace_deadline_msec = 0
 	url = ""
+
+
+func _is_controlled_socket() -> bool:
+	return _capability_socket != null
+
+
+func _is_launch_retired() -> bool:
+	return _launch_retired or (_capability_socket != null and not _capability_socket.is_current())
+
+
+func _is_native_ambiguous_proto_close() -> bool:
+	return _native_ambiguous_proto_close
+
+
+func _poll_count_value() -> int:
+	return _poll_count
+
+
+func _last_poll_gap_value(now: int = -1) -> int:
+	var gap := _last_poll_gap_msec
+	if _has_poll_timestamp:
+		var current := now if now >= 0 else Time.get_ticks_msec()
+		gap = maxi(gap, current - _last_poll_msec)
+	return gap
+
+
+func _last_stall_msec_value() -> int:
+	return _last_stall_msec
+
+
+func _connect_grace_deadline_value() -> int:
+	return _connect_grace_deadline_msec if _connect_stall_grace_used else 0
+
+
+func _grant_controlled_connect_stall_grace(now: int) -> bool:
+	# Controlled capability sockets pump inbound host frames asynchronously across
+	# IPC rather than inside poll(). After a main-thread stall on an unbounded
+	# open, allow one bounded drain window so an already-opened host socket can be
+	# observed before declaring connect timeout.
+	if _capability_socket == null or _connect_deadline_msec > 0:
+		return false
+	if not _connect_stall_grace_used:
+		var stall_threshold := mini(_POST_STALL_POLL_GAP_MSEC, _connect_timeout_msec)
+		var recent_stall := _last_stall_msec >= 0 and _last_stall_msec >= _connect_started_msec and now - _last_stall_msec < _CONTROLLED_CONNECT_STALL_GRACE_MSEC
+		if _last_poll_gap_msec < stall_threshold and not recent_stall:
+			return false
+		_connect_stall_grace_used = true
+		var grace_ms := mini(_CONTROLLED_CONNECT_STALL_GRACE_MSEC, _connect_timeout_msec)
+		_connect_grace_deadline_msec = now + grace_ms
+		return true
+	return now < _connect_grace_deadline_msec
 
 
 func _exit_tree() -> void:
@@ -348,9 +459,9 @@ func _mark_connected(peer_id: int) -> void:
 	local_peer_id = peer_id
 	last_error_code = &""
 	last_error = OK
-	var socket := _socket
+	var socket: Variant = _socket
 	_set_state(STATE_CONNECTED)
-	if _socket == socket and state == STATE_CONNECTED:
+	if is_instance_valid(_socket) and _socket == socket and state == STATE_CONNECTED:
 		transport_connected.emit(local_peer_id)
 
 
@@ -363,6 +474,8 @@ func _fail_connection(code: StringName, error: Error) -> void:
 	if _closing or state in [STATE_FAILED, STATE_DISCONNECTED, STATE_IDLE]:
 		return
 	_closing = true
+	if _capability_socket != null and not _capability_socket.is_current():
+		_launch_retired = true
 	last_error_code = code
 	last_error = error
 	_close_runtime()
@@ -397,6 +510,8 @@ func _reset_for_connect() -> void:
 	last_error_code = &""
 	last_error = OK
 	remote_close_code = -1
+	_launch_retired = false
+	_native_ambiguous_proto_close = false
 
 
 func _close_runtime() -> void:

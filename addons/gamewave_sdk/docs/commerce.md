@@ -19,6 +19,19 @@ credentials, context IDs, Host catalogs, wallet data or platform toast methods.
 Generic `GameWaveHostBridge.subscribe()` discovers optional event support
 internally. A positive subscription ID may await discovery; unsubscribing or
 closing the Host fences callbacks even while discovery or polling is in flight.
+Capability-based Host sequence gaps immediately revoke the old native ID while
+retaining the game subscription ID. If the shared startup queue exceeds 32
+events, the bridge discards the incomplete batch and revokes all active native
+IDs before returning to the caller. Recovery attempts run on process callbacks,
+one per callback across the bounded registration set, with exponential backoff
+and a limit of six attempts. Overflow during replacement consumes an attempt.
+A successful replacement delivers its current
+snapshot once before queued events. After exhaustion, recovery stops and emits
+a `gamewave.host_subscription_recovery` warning with `retry_exhausted`; the
+logical ID remains cancellable. Unsubscribe, Host closure and launch replacement
+cancel pending recovery. Once recovery settles, managed Web polling continues
+only for pending requests. Recovery restores the current state on a best-effort
+basis and cannot replay missing events.
 This generic mechanism remains available for other Host capabilities; commerce
 recovery uses SDK HTTP exclusively, including when an older Host advertises commerce
 events. Connecting commerce signals does not discover or poll Host events.
@@ -368,7 +381,11 @@ keep their original identity and never dispatch another payment after ambiguity.
 Sequences are decimal int63 strings; exhaustion returns
 `PAYMENT_SEQUENCE_EXHAUSTED`. `COMMERCE_BUSY` rejects a concurrent checkout.
 `PURCHASE_STATE_UNCONFIRMED` blocks financial dispatch until Host persistence is
-confirmed. `SESSION_RETIRED` rejects a changed client identity.
+confirmed. `SESSION_RETIRED` rejects a changed client identity. A product read
+that loses its session also returns `SESSION_RETIRED`, including while waiting
+for a response. Discard the stale quotes. Once the new game session is ready,
+create a fresh client handle and request prices again. Never replay a purchase
+as part of a price refresh.
 
 `NOT_SUPPORTED` means the Host does not provide the purchase capability, including
 an older Web operation catalog or Native factory. No purchase was submitted;

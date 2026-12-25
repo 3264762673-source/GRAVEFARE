@@ -118,17 +118,13 @@ Follow three server-authority rules when configuring `storage.client_access`:
    both client and server, type the parameter as `player: RefCounted` to keep
    client bundles free of server scripts.
 
-## Deprecated APIs, SDK removal schedule and permanent backend compatibility
+## Removed legacy APIs and permanent backend compatibility
 
-- **`GameClientSession`** (`GameClientSession.start`, `get_player_store`,
-  `get_player_board`, `reach_checkpoint`) is **deprecated** in favor of
-  `GameStorage.for_client()`, `GameLeaderboards.for_client()` and
-  `GameWave.reach_checkpoint()`.
-- **SDK package removal date**: `GameClientSession` (along with
-  `GameRoomService.get_leaderboard`) remains functional during a **10-day
-  transition window** and will be removed from new SDK source packages after
-  **`2026-12-22`**. Migrate active source projects before upgrading to SDK
-  releases published after `2026-12-22`.
+- **Removed from new SDK source packages**: The legacy client-only session
+  wrapper and the legacy room public-leaderboard wrapper have been removed in
+  favor of `GameStorage.for_client()`, `GameLeaderboards.for_client()` and
+  `GameWave.reach_checkpoint()`. Migrate active source projects before
+  upgrading to this SDK release.
 - **Permanent backend compatibility**: Multiplayer Service permanently retains
   the `/v1/me/storage/stores/*`, `/v1/me/leaderboards/boards/*`, and
   `/v1/games/:game_id/public-leaderboards/:store` HTTP wire contracts so already
@@ -187,12 +183,15 @@ Player and shared Store calls, receipts, close and retry rules remain the same.
 
 ## Check save capacity before adding content
 
-Storage values have a **65,536-byte inclusive limit** after canonical JSON
-encoding in UTF-8. The SDK already rejects oversized candidates before sending
+Storage values have a **262,144-byte (256 KiB) inclusive limit** after canonical JSON
+encoding in UTF-8, and emit a rate-limited soft warning above **131,072 bytes (128 KiB)**
+so hot saves stay compact on slow connections. The SDK already rejects oversized candidates before sending
 their mutation. A failed `update` can still have read the current record before
 checking its transformed value. `VALUE_TOO_LARGE` includes `actual_bytes` and
 `limit_bytes` in `error.details`; this is a permanent rejection of that candidate,
-not an unknown write and not a reason to retry it unchanged.
+not an unknown write and not a reason to retry it unchanged. Keep records below
+64 KiB if an older client release built against the previous SDK limit is still
+live and reading the same store.
 
 Use `SdkStorageSize.measure(value)` for local capacity diagnostics, including
 Unicode, escaping and canonical number formatting. It performs no IO and needs
@@ -266,7 +265,14 @@ awaits `save_player`, saves optional `world_state`, confirms SDK record writes,
 and only then completes departure. Failed, unknown, malformed or unfinished
 results block successful departure/drain; the SDK does not blindly rerun game
 callbacks. Confirm unknown writes using their original receipts as described
-below. A successful callback seals its old handle against new late writes.
+below. When the callback succeeds, the SDK stops accepting new updates
+on that handle and waits for previously accepted Player Store and leaderboard
+updates, including queued updates, within the same save budget. A rejection
+during this wait blocks departure even if a later update succeeds. For a
+remaining unknown Player write, the SDK tries to confirm the original operation
+and attempt once without rerunning the transform. An unresolved result still
+blocks departure. The game must join any work that has yet to submit its update
+and check the results of its own saves before returning success.
 Other players and shared services remain available. Transfers use the same
 save obligation. The callback has at most 20 seconds, or an existing shorter
 transfer/write deadline. Timeout returns `OUTCOME_UNKNOWN` and seals the captured
@@ -281,6 +287,10 @@ existing transfer deadline). If it cannot settle, admission fails with retryable
 saving, and never enters as an unwritable player. Other accounts can still join.
 Retry entry after the original save has been confirmed; repeatedly reconnecting
 does not resolve an unknown write.
+If the replacement itself loses ownership while waiting, it closes without
+running your preparation or save callback. A later connection can enter with
+fresh authorization. If a delayed admission can no longer be verified, the
+SDK reports a retryable admission failure. Use the normal entry flow again.
 Existing simultaneous live connections retain their account CAS behavior.
 
 A backend `EXPIRED` response alone does not confirm saving. The SDK can release
@@ -409,7 +419,7 @@ the SDK guarantees and [Results and failures](results.md) for result fields.
 
 Server side. `OUTCOME_UNKNOWN` means the request may or may not have committed. The SDK
 keeps the original `operation_id`, `attempt_id` and request bytes in server memory (confirmable
-for seven days) and offers these guarantees (`platform/server/storage_service.gd`,
+for 24 hours) and offers these guarantees (`platform/server/storage_service.gd`,
 `session/game_player.gd`):
 
 - An explicit unknown response, including HTTP 503 after a Host loses its lease,
@@ -498,7 +508,7 @@ confirmed.
 | `OUTCOME_UNKNOWN` | `error.details`: `operation_id`, `attempt_id`, `reason`, `expires_at` (Unix seconds) and `write_outcome = "unknown"`. `reason` is `RESULT_UNCONFIRMED`, `PENDING_TIMEOUT`, `REQUEST_IN_FLIGHT`, `CONFIGURATION_RETIRED`, `PLAYER_DATA_RETIRED`, `TYPED_RESPONSE_INVALID` or `REPLAY_UNAVAILABLE` (the last has no `expires_at`) |
 | Committed (`ok`) | `result.operation_id`, `result.attempt_id` and `result.record`; `result.data` is the backend receipt `{status = "committed", operation_id, attempt_id, record}` |
 | Did not happen | `ok == false`, `error.code` is the receipt's `error_code` (for example `CONFLICT`), `error.details.receipt` = `{status = "conflict" or "rejected", operation_id, attempt_id, error_code, record}`. For `conflict`, `result.record` is the receipt's `record` (the SDK requires `record` only on a `conflict` receipt) |
-| `OPERATION_EXPIRED` | After seven days: `error.details` has `operation_id`, `attempt_id` and `write_outcome = "expired_unknown"` |
+| `OPERATION_EXPIRED` | After 24 hours: `error.details` has `operation_id`, `attempt_id` and `write_outcome = "expired_unknown"` |
 
 A Player Store `resolve_write()` that cannot reach a terminal receipt returns the **original**
 `OUTCOME_UNKNOWN` result of the pending write (the `reason` of that first failure), not a fresh
@@ -579,14 +589,14 @@ ownership to the originating runtime identity. A rejoin or Godot process restart
 with the same authorized origin can inspect retained receipts; rotated
 credentials, another World, or another epoch can return `FORBIDDEN`,
 `UNAUTHENTICATED` or a fencing error. Preserve that failure and use the supported
-operational recovery path. The existing seven-day retention/expiry rules apply.
+operational recovery path. The existing 24-hour retention/expiry rules apply.
 Unknown/absent receipts never authorize repeating a business operation. The
 backend may finalize a fenced pending receipt under its existing rules; the
 query does not change game records.
 
 ### Bounded reward receipts
 
-Do not keep one new string marker for every reward forever in a single 64 KiB
+Do not keep one new string marker for every reward forever in a single 256 KiB
 record. Do not delete old markers by age or keep only the latest N either:
 delayed duplicate delivery would then look like a new reward.
 
@@ -680,7 +690,7 @@ Limits:
 
 - For a short time the items are in neither record; the journal entry says where they are.
 - Every transfer leaves one small entry in each record for good. A record value is at most
-  64 KiB, so an entry of about 70 bytes allows on the order of 900 transfers per record. Bound
+  256 KiB, so an entry of about 70 bytes allows on the order of 3,600 transfers per record. Bound
   the number of transfers per record in your design, for example one chest record per chest
   with a limited lifetime, or use the sequence variant below. Do not delete or "prune" entries
   to save space: removing a journal entry or a receipt is exactly what lets a lost reply or a
@@ -732,7 +742,7 @@ Constraints, exactly:
 - **Size.** The source record gains `next_seq` and one `inflight` slot, a constant. The target
   record grows with the number of **distinct sources** that ever sent to it, one `applied` entry
   each (about 50 to 60 bytes with a 36-character ID), not with the number of transfers. It still
-  has the 64 KiB record limit, so a target with an unbounded number of distinct sources needs
+  has the 256 KiB record limit, so a target with an unbounded number of distinct sources needs
   a plan of its own.
 - **Never lower, delete or reuse the counters.** `next_seq` and `applied[source_id]` must only
   increase. If a game ever resets or deletes a source record while its `applied` entry survives,
@@ -815,11 +825,11 @@ substitute a new write while that request is still held (see
 ## Limits and result codes
 
 Server side, in the handler that calls Storage. A value is canonical JSON of at
-most 64 KiB UTF-8, nested at most 16 levels, with integers within
+most 256 KiB UTF-8 (soft warning above 128 KiB), nested at most 16 levels, with integers within
 +-9007199254740991. Store names are 1 to 64 characters of `A-Z a-z 0-9 _ . -`;
 keys are 1 to 256 UTF-8 bytes. Updates for one account and Store name (shared
 Store: one Store and key) queue at most 16 deep. A write whose outcome is unknown
-uses in-process `resolve_write()` for confirmation/replay within seven days.
+uses in-process `resolve_write()` for confirmation/replay within 24 hours.
 The independent `query_write()` can inspect retained receipts after memory loss
 when current backend authority permits it; it does not settle the local gate.
 
@@ -866,14 +876,14 @@ unknown outcomes continue to block a successful World drain.
 | --- | --- | --- |
 | `WORLD_PERSISTENCE_UNCONFIRMED` | A managed World close still has failed/unknown saves, or its summary cannot be verified | Confirm the existing writes; do not force a drained result |
 | `RUNTIME_RESULT_TOO_LARGE` | The managed exit result exceeds the unchanged 1 MiB UTF-8 limit | Reduce caller-supplied result data and retry finalization; no new result file was published |
-| `VALUE_TOO_LARGE` | The encoded value exceeds 64 KiB; `error.details.actual_bytes` and `limit_bytes` give the local encoded size and bound | Store less per key; split the data across keys. Do not retry the same oversized candidate |
+| `VALUE_TOO_LARGE` | The encoded value exceeds 256 KiB; `error.details.actual_bytes` and `limit_bytes` give the local encoded size and bound | Store less per key; split the data across keys. Do not retry the same oversized candidate |
 | `CONFLICT` | `update` lost the compare-and-set race three times in a row | Retry later, or reduce writers to that key |
 | `CONCURRENCY_LIMITED` | More than 16 updates queued for one key, or a player/service already has 128 unconfirmed write outcomes | Serialize the game's writes; confirm outstanding unknown writes first |
 | `OUTCOME_UNKNOWN` | A write may have committed; its `error.details` hold `operation_id`, `attempt_id` and `reason` | Call `resolve_write()` on the same handle. A Player Store refuses the next update until it is confirmed (and returns the earlier write's result: see [Tell the earlier unknown from your own request's unknown](#tell-the-earlier-unknown-from-your-own-requests-unknown)). Do not repeat the business write |
 | `NO_PENDING_WRITE` | Player Store `resolve_write()` with no unknown write | Nothing to confirm; read the record |
 | `REQUEST_IN_FLIGHT` | `resolve_write()` while that write is still running (a Player Store code; a shared Store reports it as the `reason` of `OUTCOME_UNKNOWN`) | Wait and call again |
 | `REPLAY_UNAVAILABLE` | `reason` of `OUTCOME_UNKNOWN`: the process no longer holds the request, for example after a restart or terminal cache eviction | Inspect an authorized retained receipt with `query_write`; it never replays. Otherwise read the record and reconcile using the original business marker. See [After an unknown write outcome](#after-an-unknown-write-outcome) |
-| `OPERATION_EXPIRED` | `resolve_write()` after the seven-day confirmation window | Read the record; the original write can no longer be confirmed |
+| `OPERATION_EXPIRED` | `resolve_write()` after the 24-hour confirmation window | Read the record; the original write can no longer be confirmed |
 | `PLAYER_DATA_RETIRED` | The `GamePlayer` handle belongs to a session, World Visit or server that ended (after `stop()`, too) | Resolve the player again with `player_for_peer()`. A pending unknown write of the old handle is not carried over: see [Which pending write does the player's handle see?](#which-pending-write-does-the-players-handle-see) |
 | `PLAYER_DATA_UNAVAILABLE` | The player has no verified account | Do not save for this player |
 | `PLAYER_OWNER_FENCED` | This server does not hold the player's save authority: the player is not admitted here (`details.reason = "seat_inactive"`), another client took over (`"not_current_client"`), another server still holds it, for example during a World transfer (`"held_elsewhere"`), or the account has no enabled owner because none of its entries used the `game-client-owner-v1` protocol (`"owner_unavailable"`). A definite failure: nothing was written | Do not retry from this server. For `seat_inactive`, `not_current_client` and `held_elsewhere`, resolve the player again with `player_for_peer()`; the server the player is on now saves for them. `owner_unavailable` does not clear by resolving again: the player must enter through an entry path that sends the protocol (the current SDK client entry does; older clients and legacy lobby/server creation routes do not), and the game must be on that client release |

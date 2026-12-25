@@ -8,6 +8,8 @@ extends Node
 signal received(peer: int, stream: String, bytes: PackedByteArray)
 ## Internal observation: every fragment of a batch was accepted by the native peer.
 signal _submitted(peer: int, stream: String, batch: int)
+## Internal scheduling boundary for producers with a coalesced, current offer.
+signal _before_window_pump(peer: int)
 ## Internal lifecycle boundary: observers finish before connection counters clear.
 signal _retiring
 ## Internal failure of one current peer's ordered reliable delivery.
@@ -39,11 +41,14 @@ const _RELIABLE_GRACE_MS := 500
 const NUMBER_HEADER := 9
 
 class Link extends RefCounted:
+	var enet := false
 	var receipts := PacketReceipts.new()
 	var traffic := preload("./traffic_rates.gd").new()
 	var local_nonce := Crypto.new().generate_random_bytes(16).hex_encode()
 	var remote_nonce := ""
-	var confirmed := false
+	var confirmed_ms := -1
+	var confirmed: bool:
+		get: return confirmed_ms >= 0
 	var next_hello := 0
 	var offered_budget := 0
 	var remote_budget := 0
@@ -214,7 +219,35 @@ func _retire() -> void:
 	_detach()
 	_channels.clear()
 
+func _world_udp_resume_enabled(peer: int) -> bool:
+	if _retired or _peer == null or _api == null or _api.multiplayer_peer != _peer or not _links.has(peer): return false
+	var backend := _peer._delivery_backend(peer) as MultiplayerPeer if _peer is MultiTransportPeer else _peer
+	return backend != null and backend.has_method("_world_udp_resume_enabled") and backend.call("_world_udp_resume_enabled", peer) == true
+
+func _transport_recovering(peer: int) -> bool:
+	if _retired or _departure_frozen or peer != 1: return false
+	var api: SceneMultiplayer = _api if _api != null else (_scope.get_ref() as SceneMultiplayer if _scope != null else null)
+	if api == null: return false
+	var current: MultiplayerPeer = _peer if _peer != null else api.multiplayer_peer
+	if current == null or api.multiplayer_peer != current: return false
+	var backend := current._delivery_backend(peer) as MultiplayerPeer if current is MultiTransportPeer else current
+	return backend != null and backend.has_method("_client_route_recovering") and backend.call("_client_route_recovering") == true
+
+func _transport_route_bound_ms(peer: int) -> int:
+	if _retired or _departure_frozen or peer != 1: return -1
+	var api: SceneMultiplayer = _api if _api != null else (_scope.get_ref() as SceneMultiplayer if _scope != null else null)
+	if api == null: return -1
+	var current: MultiplayerPeer = _peer if _peer != null else api.multiplayer_peer
+	if current == null or api.multiplayer_peer != current: return -1
+	var backend := current._delivery_backend(peer) as MultiplayerPeer if current is MultiTransportPeer else current
+	if backend != null and backend.has_method("_client_route_bound_ms"):
+		return int(backend.call("_client_route_bound_ms"))
+	return -1
+
 func _ready() -> void:
+	_reliable.world_udp_resume = _world_udp_resume_enabled
+	_reliable.transport_recovering = _transport_recovering
+	_reliable.transport_bound_at = _transport_route_bound_ms
 	_reliable.received.connect(_dispatch_received)
 	_reliable.failed.connect(_reliable_failed)
 	_window.received.connect(_dispatch_received)
@@ -328,6 +361,13 @@ func is_ready(peer: int) -> bool:
 		and _peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and peer in _api.get_peers() \
 		and _links.has(peer) and _links[peer].confirmed and _links[peer].delivery_failure.is_empty()
 
+# Only a timely echo on the current link counts, even when a late packet
+# arrives before the next process turn. Disconnect retires the link.
+func _confirmed_before(peer: int, deadline_ms: int) -> bool:
+	var link: Link = _links.get(peer)
+	return link != null and link.confirmed and link.confirmed_ms < deadline_ms \
+		and link.delivery_failure.is_empty() and _api != null and _peer != null and _peer == _api.multiplayer_peer
+
 ## Queue an owned payload copy. OK means staged, not delivered or installed.
 ## Window modes never wait for ACKs and may evict expired/old batches.
 ## RELIABLE uses bounded unsent staging, returns ERR_BUSY when full, and never evicts
@@ -354,7 +394,7 @@ func _send_batch(peer: int, stream: String, bytes: PackedByteArray, replacement_
 	if encoded.is_empty(): return -ERR_INVALID_PARAMETER
 	var backend: MultiplayerPeer = _peer._delivery_backend(peer) if _peer is MultiTransportPeer else _peer
 	if _webrtc_overload_protection and backend is WebRTCMultiplayerPeer: _window.enable_webrtc_flow(peer)
-	return _window.send(peer, stream, encoded, Time.get_ticks_msec(), replacement_key)
+	return _window.send(peer, stream, encoded, Time.get_ticks_msec(), replacement_key, _links[peer].enet)
 
 ## Internal, scoped to the current native peer. Never suspend disconnection,
 ## the handshake, application receipts or the server's inactivity deadline.
@@ -450,8 +490,12 @@ func _process(_delta: float) -> void:
 					_bridge.send(ack, id, MultiplayerPeer.TRANSFER_MODE_UNRELIABLE, 0)
 				if _links.get(id) != link or _retired or _departure_frozen or _api.multiplayer_peer != _peer: return
 			if _reliable.background(id): continue
-			var prioritize_short := _window.short_packet_waiting(id) and _native_queue_selected(id)
-			_window.pump(id, now, _transmit, prioritize_short)
+			_before_window_pump.emit(id)
+			if _retired or _departure_frozen or is_queued_for_deletion() or _links.get(id) != link \
+					or _api == null or _api.multiplayer_peer != _peer: return
+			if not link.delivery_failure.is_empty() or _reliable.background(id): continue
+			var native_priority := not link.enet and _window.short_packet_waiting(id) and _native_queue_selected(id)
+			_window.pump(id, Time.get_ticks_msec(), _transmit, native_priority, link.enet)
 			if _departure_frozen: return
 			if _links.get(id) == link and now >= link.receipts.next_report:
 				link.receipts.next_report = now + 1000
@@ -465,10 +509,14 @@ func _transmit_reliable(peer: int, bytes: PackedByteArray) -> Error:
 	if _api == null or _peer != _api.multiplayer_peer or not _links.has(peer) or peer not in _api.get_peers(): return ERR_UNAVAILABLE
 	var link := _links[peer]
 	var api := _api; var backend := _peer
+	var route := backend.call("_delivery_backend", peer) as MultiplayerPeer if backend.has_method("_delivery_backend") else backend
+	var available: bool = route == null or not route.has_method("_delivery_can_send") or route.call("_delivery_can_send", peer) == true
 	var selected := _native_queue_selected(peer)
 	var observed := _buffered_bytes(peer)
 	if _retired or _departure_frozen or _links.get(peer) != link or _api != api or _peer != backend: return ERR_UNAVAILABLE
 	if api != null and api.multiplayer_peer != backend: return ERR_UNAVAILABLE
+	# The Delivery owner retains the original until a route can service it.
+	if not available: return ERR_BUSY
 	var reserve := selected and _window.short_packet_waiting(peer)
 	var buffered := link.pending_for_submit(observed, Engine.get_process_frames(), reserve)
 	if buffered == -2: return ERR_UNAVAILABLE
@@ -579,7 +627,9 @@ func _receive(peer: int, bytes: PackedByteArray) -> void:
 		if target == link.local_nonce and not link.confirmed:
 			link.packet_budget = mini(link.offered_budget, budget)
 			if _window.set_wire_limit(peer, link.packet_budget - 70) != OK: return
-			link.confirmed = true
+			var backend: MultiplayerPeer = _peer._delivery_backend(peer) if _peer is MultiTransportPeer else _peer
+			link.enet = preload("enet_backend.gd").is_enet(backend)
+			link.confirmed_ms = Time.get_ticks_msec()
 			_trace(peer, "confirmed")
 		elif not link.confirmed:
 			_trace(peer, "wait_echo", "target_not_local_scope")
@@ -594,7 +644,7 @@ func _receive(peer: int, bytes: PackedByteArray) -> void:
 		if not link.reliable_repair: return
 		var receipt: Variant = bytes_to_var(bytes.slice(70))
 		if receipt is Array and receipt.size() == 2 and receipt[0] is String and receipt[1] is int:
-			_reliable.confirm(peer, receipt[0], receipt[1])
+			_reliable.confirm(peer, receipt[0], receipt[1], Time.get_ticks_msec())
 		return
 	var now := Time.get_ticks_msec()
 	if prefix == RECEIPTS:

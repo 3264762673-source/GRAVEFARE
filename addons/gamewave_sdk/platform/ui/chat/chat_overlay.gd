@@ -21,6 +21,7 @@ var _built := false
 var _composer_enabled := true
 var _sending := false
 var _message_count := 0
+var _messages: Array[Dictionary] = []
 var _empty_label: Label
 var _feedback_label: Label
 var _title_icon: TextureRect
@@ -28,6 +29,15 @@ var _close_button: Button
 
 func _init() -> void:
 	_build_ui()
+
+func _enter_tree() -> void:
+	if not i18n.language_changed.is_connected(_refresh_messages):
+		i18n.language_changed.connect(_refresh_messages)
+	_refresh_messages()
+
+func _exit_tree() -> void:
+	if i18n.language_changed.is_connected(_refresh_messages):
+		i18n.language_changed.disconnect(_refresh_messages)
 
 func _ready() -> void:
 	SdkText.bind_layout(self)
@@ -73,28 +83,62 @@ func show_feedback(text: String, is_error: bool = false) -> void:
 	_feedback_label.visible = value != ""
 	_feedback_label.theme_type_variation = &"GameWaveError" if is_error else &"GameWaveInfo"
 
+func _show_feedback_binding(renderer: Callable, is_error: bool = false) -> void:
+	if _feedback_label == null:
+		return
+	SdkText.assign(_feedback_label, "text", func() -> String:
+		var rendered := str(renderer.call()).strip_edges()
+		_feedback_label.visible = not rendered.is_empty()
+		return rendered)
+	_feedback_label.theme_type_variation = &"GameWaveError" if is_error else &"GameWaveInfo"
+
 func append_message(message: Dictionary) -> void:
 	if chat_log == null:
 		return
-	var text := _message_text(message.get("content", {}))
 	var sender_id := str(message.get("sender_id", message.get("user_id", message.get("player_id", ""))))
-	var sender := LobbyTheme.player_name({
-		"username": message.get("username", ""),
+	var record := {
 		"sender_id": sender_id,
-		"user_id": message.get("user_id", ""),
-		"player_id": message.get("player_id", ""),
-	})
-	var own := local_player_id != "" and sender_id == local_player_id
-	var prefix := _message_prefix(message, sender, own)
+		"sender": LobbyTheme.player_name({
+			"username": message.get("username", ""),
+			"sender_id": sender_id,
+			"user_id": message.get("user_id", ""),
+			"player_id": message.get("player_id", ""),
+		}),
+		"time": _message_time(message),
+		"text": _message_text(message.get("content", {})),
+	}
+	_messages.append(record)
 	if _message_count > 0:
 		chat_log.text += "\n\n"
-	var color := get_theme_color("info" if own else "muted", "GameWaveUI")
-	var caption_size := get_theme_font_size("font_size", "GameWaveCaption")
-	chat_log.text += "[font_size=%d][color=#%s]%s[/color][/font_size]\n%s" % [caption_size, color.to_html(false), _escape_text(prefix), _escape_text(text)]
+	chat_log.text += _format_message_block(record)
 	_message_count += 1
 	_update_empty_state()
 
+func _format_message_block(record: Dictionary) -> String:
+	var own := local_player_id != "" and str(record.sender_id) == local_player_id
+	var pieces: Array[String] = []
+	var time_text: String = record.time
+	if time_text != "":
+		pieces.append(time_text)
+	pieces.append((SdkText.text("sdk.you", "You · ") if own else "") + str(record.sender))
+	var prefix := "  ".join(pieces)
+	var color := get_theme_color("info" if own else "muted", "GameWaveUI")
+	var caption_size := get_theme_font_size("font_size", "GameWaveCaption")
+	return "[font_size=%d][color=#%s]%s[/color][/font_size]\n%s" % [caption_size, color.to_html(false), _escape_text(prefix), _escape_text(str(record.text))]
+
+func _refresh_messages() -> void:
+	if chat_log == null or _messages.is_empty():
+		return
+	var blocks := PackedStringArray()
+	blocks.resize(_messages.size())
+	for index in _messages.size():
+		blocks[index] = _format_message_block(_messages[index])
+	chat_log.text = "\n\n".join(blocks)
+	_message_count = _messages.size()
+	_update_empty_state()
+
 func clear_messages() -> void:
+	_messages.clear()
 	if chat_log != null:
 		SdkText.assign(chat_log, "text", "")
 	_message_count = 0
@@ -111,7 +155,7 @@ func _focus_composer_if_visible() -> void:
 
 func _display_channel(value: String) -> String:
 	match value:
-		"lobby", "Lobby", "Lobby Channel", "World":
+		"lobby", "Lobby", "Lobby Channel", "World", "World Channel":
 			return SdkText.text("sdk.world_channel", "World Channel")
 		"room", "Room", "Room Channel":
 			return SdkText.text("sdk.room_channel", "Room Channel")
@@ -294,7 +338,7 @@ func _try_submit(value: String) -> void:
 		return
 	var text := value.strip_edges()
 	if text == "":
-		show_feedback(SdkText.text("sdk.message_cannot_be_empty", "Message cannot be empty"), true)
+		_show_feedback_binding(func() -> String: return SdkText.text("sdk.message_cannot_be_empty", "Message cannot be empty"), true)
 		_apply_send_state()
 		return
 	show_feedback("")

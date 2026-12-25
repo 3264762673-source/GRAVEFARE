@@ -7,9 +7,11 @@ var _ports: Array[Node] = []
 var _bases: Array[String] = []
 
 func configure(platform_url: String, telemetry_url: String) -> void:
-	_add(platform_url, "platform")
-	if not telemetry_url.is_empty() and telemetry_url != platform_url:
-		_add(telemetry_url, "telemetry")
+	var normalized_platform := platform_url.trim_suffix("/")
+	var normalized_telemetry := telemetry_url.trim_suffix("/")
+	_add(normalized_platform, "platform")
+	if not normalized_telemetry.is_empty() and normalized_telemetry != normalized_platform:
+		_add(normalized_telemetry, "telemetry")
 
 func _add(base: String, scope: String) -> void:
 	var port := Port.new()

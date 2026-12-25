@@ -106,11 +106,12 @@ their saved values and restoration behavior.
 For actor restore/checkpoint behavior, provide one optional game-state adapter:
 
 ```gdscript
+# Dedicated-server branch (load adapter and session_server.gd dynamically in a shared entry; see session.md)
 var state := WorldPersistence.new()
 state.name = "SessionProgress" # Same RPC path on client and server.
-state.adapter = preload("res://game/progress_adapter.gd").new()
+state.adapter = load("res://game/progress_adapter.gd").new()
 add_child(state)
-var server := SessionServer.start(self, {
+var server: Node = load("res://addons/gamewave_sdk/session/session_server.gd").start(self, {
     "player_scene": PLAYER_SCENE, "world_state": state})
 ```
 

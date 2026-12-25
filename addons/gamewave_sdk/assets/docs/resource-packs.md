@@ -356,13 +356,22 @@ migrating to Schema v2 so local runs cleanly take the direct `load()` path.
   loader cancels pending work; already mounted content remains available.
 - Ordinary HTTP uses a 120-second total deadline and a separate 15-second
   no-byte-progress deadline, including the initial response wait. Web cache
-  downloads use the existing host default: 120 seconds per attempt for these
-  pack sizes, with a 15-second no-progress deadline on current hosts. Controlled
-  Native hosts own both download deadlines; the SDK waits at most 130 seconds
-  for their terminal reply. Older hosts retain their existing shorter limits.
-  `PackResult.timeout_kind` and `download_attempt` add optional diagnostics;
-  existing failure codes, `configure` options and `ensure` calls are unchanged.
-  Hosts that do not report those fields remain supported.
+  downloads use the host default of 120 seconds per attempt (up to three
+  attempts) for these pack sizes: current hosted Web runtimes apply a
+  30-second no-progress deadline across both response headers and body reads
+  with jittered retry backoff, whereas standalone CLI-prepared Web caches use
+  a 15-second no-progress deadline and earlier immutable hosted releases retain
+  their published limits (including 15-second header / 30-second body waits).
+  Controlled Native hosts own their download deadlines (120 seconds total,
+  15 seconds no-progress). Separate from a host's per-attempt download budget,
+  the SDK waits at most 130 seconds for a terminal reply on capability-host
+  pack requests (both Web and Native). Older hosts retain their existing
+  shorter limits. `PackResult.timeout_kind` and `download_attempt` add optional
+  diagnostics on ordinary HTTP and the earlier managed Web cache adapter;
+  capability-host pack requests return the failure code without populating
+  those two fields (hosted Web failure logs record the timeout phase). Existing
+  failure codes, `configure` options and `ensure` calls are unchanged, and
+  hosts that do not report those fields remain supported.
 - Godot cannot unmount a PCK. Changing scenes does not free all mounted pack data;
   measure memory on long journeys. Use a fresh page/process to change the catalog.
 - This changes client content delivery, not server maps, multiplayer entry or
@@ -390,8 +399,13 @@ bound release and owns downloads and cache reads. The SDK still checks the
 catalog hash, writes the verified PCK to runtime storage, checks for file
 conflicts and mounts it. The mounted PCK remains readable after the cache
 lease is released and after the loader exits. Controlled Native uses the
-launcher's private scratch directory for these images. They remain available
-through scene exit callbacks and are removed at launch teardown. The Native
+Host-selected virtual directory `user://gamewave-resource-packs` on isolated
+clients; earlier Hosts retain the launcher's private scratch directory. Games
+keep the same calls and do not select a mount directory. Images remain available
+through scene exit callbacks and are removed at launch teardown. A Host policy
+denial returns `resource_pack_policy`; transport failures retain
+`PACK_HOST_DOWNLOAD`. Treat a policy denial as terminal for that release, rather
+than retrying another download route. The Native
 runtime admits at most 4096 catalog entries and 2 GiB of mounted pack bytes,
 matching the controlled package size ceiling.
 
@@ -612,3 +626,28 @@ singleton. Each owner keeps at most 64 pending tickets; one process stage polls
 only those tickets. Identity/generation/nonce/epoch validation and detached replies
 remain required. Host retirement or pump teardown settles pending callers once
 and rejects reentry. Native pack inbox ownership is unchanged.
+
+## Failure telemetry
+
+Non-cancelled pack failures (including `configure()` catalog or option
+rejections before `ensure()`) emit a structured `WARN`-level
+`gamewave.client_error` telemetry record (`origin: "sdk"`,
+`error_type: "resource_pack"`, `component: "assets"`) over the existing
+independent telemetry route, alongside the existing local
+`GAMEWAVE_RESOURCE_PACK` stdout event. Normal active cancellations
+(`PACK_CANCELLED`) are not reported as failures.
+
+Each failure record carries low-cardinality, redacted fields without local paths
+or credentials: `pack_id` (validated catalog ID, `"unknown_pack"` for
+unregistered IDs, or empty for catalog-level configuration failures), `stage`
+(`config`, `cache_read`, `download`, `verify_decode`, `cache_write`, `mount`,
+`host`), `code`, `reason`, `timeout_kind`, `attempt`, `retry_count`,
+`cache_source`, `elapsed_ms`, `network_ms`, `network_bytes`, optional
+`http_status`, `play_session_id` (when a play session is active), and a compact
+`message` summary visible in `gamewave games logs`. Launch `game_id` and
+`release_id` are attached so Host proxies and the telemetry collector correlate
+failures with `launch_id` and `app_context.play_attempt_id`. Delivery uses a
+dedicated bounded diagnostic window (independent of `ERROR`-level error capture)
+and the SDK's telemetry queue, work, allowlist and upload budgets so retry
+storms cannot starve lifecycle, playtime or `ERROR` events, or trigger
+rejections on older collectors.

@@ -12,6 +12,20 @@ signaling. Browser platform requests can use the CLI's same-origin byte proxy;
 the normal SDK protocol still owns every remote API path and response decoder.
 Use matching project and SDK versions on client/server.
 
+## Client environment labels
+
+The optional `platform_sdk/environment` project setting supplies a deployment
+label for telemetry. An explicit launch environment, including one supplied
+by the Web bridge or a controlled native host, takes precedence. Region
+continues to describe matchmaking or placement only. Direct loopback and local
+development runs default to `local`. Hosted or remote games without an explicit
+label omit it instead of guessing from the region or a placeholder URL.
+Within the 16-tag limit, a deployment label and an anonymous observer ID
+take priority when present. Other accepted tags fill the remaining slots in
+merge order. Client errors keep the labels present at capture time.
+The label is observational and grants no access. Existing games need no code
+changes. Rebuild the client with the updated SDK to change its emitted tags.
+
 ## Host initialization
 
 This is a host/tooling contract, not ordinary gameplay code. The host privately

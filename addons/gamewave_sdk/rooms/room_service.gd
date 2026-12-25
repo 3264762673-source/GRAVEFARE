@@ -18,7 +18,10 @@ class Member extends RefCounted:
 	var online := true
 	var name := ""
 	var offline_at := 0
+	var offline_grace_ms := 0
 	var disconnected_visit := ""
+	var ended_ticket := ""
+	var queue_reason := ""
 	var team := 0
 
 ## Internal matchmaking group (a party queued together).
@@ -46,6 +49,7 @@ class State extends RefCounted:
 class Receipt extends RefCounted:
 	var fingerprint := ""
 	var result: RoomResult
+	var replay_requested := false
 
 ## Internal per-peer client subscription state.
 class Subscription extends RefCounted:
@@ -54,6 +58,7 @@ class Subscription extends RefCounted:
 	var account := ""
 	var serial := 0
 	var receipts: Dictionary[String, Receipt] = {}
+	var in_flight: Dictionary[String, Receipt] = {}
 	var window := 0
 	var requests := 0
 
@@ -109,6 +114,10 @@ var _max_runs := 0
 var _max_players := 0
 var _prepare_ms := 0
 var _grace_ms := 0
+var _configured_grace_ms := 0
+var _local_grace_ms := 0
+var _explicit_grace := false
+var _mps_seat_window_ms := 0
 var _sequence := 0
 var _connection_sequence := 0
 var _global_runtime: Node
@@ -134,6 +143,17 @@ var _queue_ms := 120000
 ## Configures the service from [param rules] and binds the shared [RoomChannel]. Returns false if the rules are [code]null[/code] or invalid, team dimensions are out of range, or the channel is unavailable or already has a service.
 func setup(server: SessionServer, rules: RoomRules) -> bool:
 	if rules == null or not rules.valid(): return false
+	if not is_instance_valid(server) or not is_instance_valid(server._runtime): return false
+	if rules.matchmaking != null:
+		var tc := rules.matchmaking.team_count
+		var ts := rules.matchmaking.team_size
+		if tc < 1 or ts < 1 or tc > 64 or ts > 64 or tc * ts > 64: return false
+	if rules.global_matchmaking:
+		for method: String in ["global_matchmaking_enqueue", "global_matchmaking_cancel", "global_matchmaking_ack"]:
+			if not server._runtime.has_method(method): return false
+		if not server._runtime.has_signal("global_match_assignments"): return false
+	var channel := RoomChannel.ensure(server)
+	if channel == null or is_instance_valid(channel.service): return false
 	_server = server
 	_rules = rules
 	_mode = rules.mode
@@ -149,19 +169,21 @@ func setup(server: SessionServer, rules: RoomRules) -> bool:
 	if _team_rules != null:
 		_team_count = _team_rules.team_count
 		_team_size = _team_rules.team_size
-		if _team_count < 1 or _team_size < 1 or _team_count > 64 or _team_size > 64 or _team_count * _team_size > 64: return false
 		_max_players = _team_count * _team_size
 	_prepare_ms = int(rules.prepare_seconds * 1000)
-	_grace_ms = int(minf(rules.reconnect_seconds, RoomRules.MAX_RECONNECT_SECONDS) * 1000)
-	_channel = RoomChannel.ensure(server)
-	if _channel == null or is_instance_valid(_channel.service): return false
+	_configured_grace_ms = int(minf(rules.reconnect_seconds, 3600.0) * 1000)
+	_local_grace_ms = int(minf(rules.reconnect_seconds, RoomRules.MAX_RECONNECT_SECONDS) * 1000)
+	_explicit_grace = rules._reconnect_seconds_explicit
+	_grace_ms = _local_grace_ms
+	_mps_seat_window_ms = 0
+	_channel = channel
 	_channel.service = self
 	_server._runtime.roster_changed.connect(_roster_changed)
 	if _server._runtime.has_signal("room_peer_lost"): _server._runtime.room_peer_lost.connect(_room_peer_lost)
+	if _server._runtime.has_signal("room_seat_window_changed"): _server._runtime.room_seat_window_changed.connect(_apply_room_seat_window)
+	if _server._runtime.has_signal("room_seat_deadline_confirmed"): _server._runtime.room_seat_deadline_confirmed.connect(_on_room_seat_deadline_confirmed)
+	if _server._runtime.has_method("_room_seat_window_ms"): _apply_room_seat_window(int(_server._runtime._room_seat_window_ms()))
 	if rules.global_matchmaking:
-		for method: String in ["global_matchmaking_enqueue", "global_matchmaking_cancel", "global_matchmaking_ack"]:
-			if not _server._runtime.has_method(method): return false
-		if not _server._runtime.has_signal("global_match_assignments"): return false
 		_global_runtime = _server._runtime
 		_global_runtime.global_match_assignments.connect(_global_assignments)
 	if rules.execution == RoomRules.Execution.DEDICATED:
@@ -175,10 +197,16 @@ func stop() -> void:
 	if _stopped: return
 	_stopped = true
 	for member: Member in _members.values(): _clear_room_hold(member)
-	if is_instance_valid(_server._runtime) and _server._runtime.has_signal("room_peer_lost") and _server._runtime.room_peer_lost.is_connected(_room_peer_lost):
-		_server._runtime.room_peer_lost.disconnect(_room_peer_lost)
-	if is_instance_valid(_server) and is_instance_valid(_server._runtime) and _server._runtime.roster_changed.is_connected(_roster_changed):
-		_server._runtime.roster_changed.disconnect(_roster_changed)
+	var runtime: Node = _server._runtime if is_instance_valid(_server) else null
+	if is_instance_valid(runtime):
+		if runtime.has_signal("room_peer_lost") and runtime.room_peer_lost.is_connected(_room_peer_lost):
+			runtime.room_peer_lost.disconnect(_room_peer_lost)
+		if runtime.has_signal("room_seat_window_changed") and runtime.room_seat_window_changed.is_connected(_apply_room_seat_window):
+			runtime.room_seat_window_changed.disconnect(_apply_room_seat_window)
+		if runtime.has_signal("room_seat_deadline_confirmed") and runtime.room_seat_deadline_confirmed.is_connected(_on_room_seat_deadline_confirmed):
+			runtime.room_seat_deadline_confirmed.disconnect(_on_room_seat_deadline_confirmed)
+		if runtime.has_signal("roster_changed") and runtime.roster_changed.is_connected(_roster_changed):
+			runtime.roster_changed.disconnect(_roster_changed)
 	if is_instance_valid(_global_runtime) and _global_runtime.global_match_assignments.is_connected(_global_assignments):
 		_global_runtime.global_match_assignments.disconnect(_global_assignments)
 	for ticket: GlobalTicket in _global_tickets.values():
@@ -240,7 +268,7 @@ func run_id_for(player: GamePlayer) -> String:
 	return ""
 
 func _draining() -> bool:
-	return _server._runtime is PlatformServerRuntime and _server._runtime.current_world_drain() != null
+	return SessionServer._is_server_runtime(_server._runtime) and _server._runtime.current_world_drain() != null
 
 func _peer(player: GamePlayer) -> int:
 	if player == null: return 0
@@ -256,61 +284,136 @@ func _seat_current(seat: RoomRun.Seat, peer: int) -> bool:
 	return seat.peer == peer and seat.connection_generation > 0 \
 		and seat.connection_generation == _connection_generation(peer)
 
+func _apply_room_seat_window(window_ms: int) -> void:
+	if window_ms <= 0:
+		_mps_seat_window_ms = 0
+		_grace_ms = _local_grace_ms
+		return
+	_mps_seat_window_ms = clampi(window_ms, 1000, 3600000)
+	_grace_ms = mini(_configured_grace_ms, _mps_seat_window_ms) if _explicit_grace else _mps_seat_window_ms
+
+func _on_room_seat_deadline_confirmed(visit_id: String, until_ms: int) -> void:
+	if visit_id.is_empty() or until_ms <= 0: return
+	var unix_now_ms := int(Time.get_unix_time_from_system() * 1000)
+	var remaining_ms := until_ms - unix_now_ms
+	var ticks_now := Time.get_ticks_msec()
+	for account: String in _members.keys():
+		var member: Member = _members.get(account)
+		if member == null or member.disconnected_visit != visit_id or member.offline_at <= 0: continue
+		if remaining_ms <= 0:
+			var before_revision := _revision
+			_expire_member(account)
+			if _revision != before_revision: _publish()
+			return
+		var auth_member_grace := maxi(1, maxi(0, ticks_now - member.offline_at) + remaining_ms)
+		if auth_member_grace < _member_grace_ms(member):
+			member.offline_grace_ms = auth_member_grace
+		var room := _room_of(account)
+		if room != null and room.run != null:
+			for seat: RoomRun.Seat in room.run._seats:
+				if seat.account != account or seat.released or seat.departure_at <= 0: continue
+				var auth_seat_grace := maxi(1, maxi(0, ticks_now - seat.departure_at) + remaining_ms)
+				if auth_seat_grace < _seat_grace_ms(seat):
+					seat.departure_grace_ms = auth_seat_grace
+				break
+		return
+
+func _expire_member(account: String) -> void:
+	var member: Member = _members.get(account)
+	if member == null: return
+	_clear_room_hold(member)
+	var expired_room := _room_of(account)
+	if expired_room != null and expired_room.run != null and _expires_seats(expired_room.run):
+		for seat: RoomRun.Seat in expired_room.run._seats:
+			if seat.account == account and not seat.released: _release_seat(expired_room.run, seat)
+	elif expired_room == null or expired_room.run == null:
+		_remove_member(account)
+	if _room_of(account) == null:
+		_members.erase(account)
+		_returns.erase(account)
+
+func _member_grace_ms(member: Member) -> int:
+	return member.offline_grace_ms if member.offline_grace_ms > 0 else _grace_ms
+
+func _seat_grace_ms(seat: RoomRun.Seat) -> int:
+	return seat.departure_grace_ms if seat.departure_grace_ms > 0 else _grace_ms
+
 func _room_peer_lost(account: String, visit_id: String) -> void:
+	if _stopped: return
 	var room := _room_of(account)
 	if room == null or room.run != null and (room.run._dedicated == "source" or room.run._view.phase >= RoomRunView.Phase.ENDING): return
 	var member := _members[account]
 	if visit_id.is_empty() or member.disconnected_visit == visit_id: return
 	var lost_at := Time.get_ticks_msec()
-	if not member.disconnected_visit.is_empty() and lost_at - member.offline_at >= _grace_ms: return
+	if not member.disconnected_visit.is_empty() and lost_at - member.offline_at >= _member_grace_ms(member): return
+	var grace_ms := _grace_ms
 	if room.run != null:
 		for seat: RoomRun.Seat in room.run._seats:
 			if seat.account != account: continue
 			if seat.released or seat.early_return: return
 			seat.departure_at = lost_at
+			seat.departure_grace_ms = grace_ms
 			break
 	# A replacement Visit can connect and disconnect between two room ticks.
 	_clear_room_hold(member)
 	member.disconnected_visit = visit_id
 	member.offline_at = lost_at
-	_server._runtime._hold_disconnected_room_seat(visit_id, int(Time.get_unix_time_from_system() * 1000) + _grace_ms)
+	member.offline_grace_ms = grace_ms
+	var runtime: Node = _server._runtime if is_instance_valid(_server) else null
+	if is_instance_valid(runtime) and runtime.has_method("_hold_disconnected_room_seat"):
+		runtime._hold_disconnected_room_seat(visit_id, int(Time.get_unix_time_from_system() * 1000) + grace_ms)
 
 func _clear_room_hold(member: Member) -> void:
 	if member.disconnected_visit.is_empty(): return
-	_server._runtime._release_disconnected_room_seat(member.disconnected_visit)
+	var runtime: Node = _server._runtime if is_instance_valid(_server) else null
+	if is_instance_valid(runtime) and runtime.has_method("_release_disconnected_room_seat"):
+		runtime._release_disconnected_room_seat(member.disconnected_visit)
 	member.disconnected_visit = ""
 
-func _roster_changed(status: RosterStatus) -> void:
+func _roster_changed(status: RosterStatus, now := Time.get_ticks_msec()) -> void:
 	# Retire immediately on admission departure, even when the same account/peer
 	# rejoins between room ticks. Tokens cannot keep an old connection alive.
-	var now := Time.get_ticks_msec()
+	var before_revision := _revision
+	var membership_updated := false
 	var admitted: Dictionary[int, String] = {}
 	var admitted_accounts: Dictionary[String, bool] = {}
 	for player: PlatformPlayer in status.joined_players:
 		admitted[player.peer_id] = player.user_id
 		admitted_accounts[player.user_id] = true
 		var member: Member = _members.get(player.user_id)
-		if member == null or member.disconnected_visit.is_empty() or now - member.offline_at >= _grace_ms: continue
-		var joined_visit: String = _server._runtime.world_visit_id(player.peer_id)
-		if joined_visit.is_empty() or joined_visit == member.disconnected_visit: continue
-		# Joined players have completed admission. Observe a timely return even if the next tick is past expiry.
+		if member == null or member.offline_at == 0: continue
+		if not member.disconnected_visit.is_empty():
+			var joined_visit: String = _server._runtime.world_visit_id(player.peer_id)
+			if joined_visit.is_empty() or joined_visit == member.disconnected_visit: continue
+		if now - member.offline_at >= _member_grace_ms(member):
+			_expire_member(player.user_id)
+			membership_updated = true
+			continue
+		# Admission time decides the return, even if the next room tick is late.
 		_clear_room_hold(member)
 		member.offline_at = 0
+		member.offline_grace_ms = 0
 		var room := _room_of(player.user_id)
+		if not member.online:
+			member.online = true
+			if room != null: _touch(room)
+			membership_updated = true
 		if room != null and room.run != null:
 			for seat: RoomRun.Seat in room.run._seats:
-				if seat.account == player.user_id: _seat_reconnected(room.run, seat, now)
+				if seat.account == player.user_id and not seat.released: _seat_reconnected(room.run, seat, now)
 	for account: String in _global_tickets.keys():
 		var ticket: GlobalTicket = _global_tickets.get(account)
 		# Source departure is part of an accepted World Transfer. Its operation
 		# owns the terminal ACK or cancellation and must survive this roster edge.
 		if not admitted_accounts.has(account) and (ticket == null or ticket.state != "TRANSFERRING"):
-			_cancel_for(account)
+			_cancel_for(account, "MATCH_QUEUE_DISCONNECTED")
 	for peer: int in _subscriptions.keys():
 		if admitted.get(peer, "") != _subscriptions[peer].account:
-			_cancel_for(_subscriptions[peer].account)
+			_cancel_for(_subscriptions[peer].account, "MATCH_QUEUE_DISCONNECTED")
 			_subscriptions.erase(peer)
 			_revision += 1
+	if membership_updated and _revision != before_revision:
+		_publish()
 	_accept_global_arrivals.call_deferred(status)
 
 func _refresh_seat(seat: RoomRun.Seat, player: GamePlayer) -> void:
@@ -608,7 +711,7 @@ func _begin_run(room: State, before: RoomView, execution: RoomRules.Execution) -
 		if _server._sync.get("_typed") != null:
 			invalid_state = _server._sync.checkpoint_state(origin.state).is_empty()
 		else:
-			invalid_state = not preload("res://addons/gamewave_sdk/move_sync/move_sync_state_codec.gd").validate(origin.state, _server._sync.initial_state_types()).is_empty()
+			invalid_state = not SessionServer._dep("res://addons/gamewave_sdk/move_sync/move_sync_state_codec.gd").call("validate", origin.state, _server._sync.initial_state_types()).is_empty()
 		if invalid_state:
 			return RoomResult.failure("ROOM_RETURN_ENTRY_INVALID", "Return entry must retain the origin map and valid Character state")
 		seat.origin_state = origin.state.duplicate(true)
@@ -628,7 +731,7 @@ func _begin_run(room: State, before: RoomView, execution: RoomRules.Execution) -
 	run._plan._data = room.data.duplicate(true)
 	var context := _server.context()
 	run._plan._game_id = context.game_id if context != null else ""
-	run._plan._release_id = str(_server._runtime.context.get("release_id", "")) if _server._runtime is PlatformServerRuntime else ""
+	run._plan._release_id = str(_server._runtime.context.get("release_id", "")) if SessionServer._is_server_runtime(_server._runtime) else ""
 	run._plan._deadline_ms = run._deadline
 	_runs[run.id] = run
 	if execution == RoomRules.Execution.DEDICATED:
@@ -658,7 +761,7 @@ func close(room_id: String) -> RoomResult:
 		_end(room.run, RoomOutcome.new("room_closed"), true)
 		return RoomResult.success()
 	for account: String in room.members.duplicate():
-		_cancel_for(account)
+		_cancel_for(account, "MATCH_QUEUE_CLOSED")
 		_remove_member(account)
 	_publish()
 	return RoomResult.success()
@@ -772,6 +875,7 @@ func _seat_reconnected(run: RoomRun, seat: RoomRun.Seat, now: int) -> void:
 	if run._dedicated.is_empty() and run._view.phase == RoomRunView.Phase.PREPARING:
 		seat.reconnect_load_deadline = now + _prepare_ms
 	seat.departure_at = 0
+	seat.departure_grace_ms = 0
 
 func _tick_run(run: RoomRun, now: int) -> void:
 	if not _live(run): return
@@ -785,11 +889,14 @@ func _tick_run(run: RoomRun, now: int) -> void:
 		for seat: RoomRun.Seat in run._seats:
 			if seat.released or seat.early_return: continue
 			var player := _server.player(seat.account)
-			if seat.departure_at > 0 and now - seat.departure_at >= _grace_ms and _expires_seats(run):
+			if seat.departure_at > 0 and now - seat.departure_at >= _seat_grace_ms(seat) and _expires_seats(run):
 				_release_seat(run, seat)
 				continue
-			if not _valid_player(player):
-				if seat.departure_at == 0: seat.departure_at = now
+			var member: Member = _members.get(seat.account)
+			if not _valid_player(player) or (member != null and not member.disconnected_visit.is_empty()):
+				if seat.departure_at == 0:
+					seat.departure_at = now
+					seat.departure_grace_ms = _grace_ms
 				all_ready = false
 				continue
 			_seat_reconnected(run, seat, now)
@@ -875,7 +982,7 @@ func _remove_member(account: String) -> void:
 		_members[account].ready = false
 		_members[account].team = 0
 
-func _cancel_for(account: String) -> void:
+func _cancel_for(account: String, reason := "MATCH_QUEUE_CANCELLED") -> void:
 	if _global_tickets.has(account):
 		var ticket: GlobalTicket = _global_tickets[account]
 		# An accepted transfer owns its terminal ACK or failure cancellation.
@@ -886,7 +993,11 @@ func _cancel_for(account: String) -> void:
 	var id: String = _queued[account]
 	var group: Group = _groups.get(id)
 	if group == null: return
-	for member: String in group.members: _queued.erase(member)
+	for member: String in group.members:
+		_queued.erase(member)
+		if _members.has(member):
+			_members[member].ended_ticket = id
+			_members[member].queue_reason = reason
 	_groups.erase(id)
 	_queue_revision += 1
 	if _rooms.has(group.room):
@@ -912,7 +1023,7 @@ static func _renew_global(account: String, ticket: GlobalTicket) -> void:
 		await _cancel_global(ticket)
 	elif ticket.state == "QUEUED" and not result.ok:
 		var rooms := ticket.current_rooms(account)
-		if rooms != null: rooms._cancel_for(account)
+		if rooms != null: rooms._cancel_for(account, "MATCH_QUEUE_FAILED")
 
 func _global_assignments(assignments: Array[GlobalMatchAssignment]) -> void:
 	if _stopped or not is_instance_valid(_global_runtime) or _server._runtime != _global_runtime: return
@@ -966,7 +1077,7 @@ static func _fail_global_assignment(account: String, ticket: GlobalTicket) -> vo
 	if rooms != null and ticket.source_valid():
 		rooms._global_assignment_states.erase(ticket.assignment_id)
 		rooms._global_tickets.erase(account)
-		rooms._cancel_for(account)
+		rooms._cancel_for(account, "MATCH_QUEUE_FAILED")
 
 func _accept_global_arrivals(status: RosterStatus) -> void:
 	if not _rules.global_matchmaking or _stopped: return
@@ -1040,7 +1151,10 @@ func _enqueue(player: GamePlayer, key: String) -> RoomResult:
 	group.deadline = Time.get_ticks_msec() + _queue_ms
 	_groups[group.id] = group
 	_queue_revision += 1
-	for account: String in group.members: _queued[account] = group.id
+	for account: String in group.members:
+		_queued[account] = group.id
+		_members[account].ended_ticket = ""
+		_members[account].queue_reason = ""
 	_revision += 1
 	var result := RoomResult.success()
 	result.ticket_id = group.id
@@ -1080,7 +1194,10 @@ func _enqueue_global(player: GamePlayer, key: String, target_map_id := "") -> Ro
 		await _cancel_global(ticket)
 		if _global_tickets.get(player.id) == ticket and ticket.state == "QUEUED":
 			_global_tickets.erase(player.id)
-			_cancel_for(player.id)
+			_cancel_for(player.id, "MATCH_QUEUE_FAILED")
+			# A replacement subscription may already have seen the pending ticket.
+			# Publish the rollback independently of the retired command's reply.
+			_publish()
 		result = RoomResult.failure(queued.error.code, queued.error.message) if not queued.ok else RoomResult.failure("ROOM_NOT_ADMITTED", "Player admission changed")
 	ticket.pending = false
 	ticket.settled.emit(result)
@@ -1271,38 +1388,35 @@ func _process(delta: float) -> void:
 	_clock += delta
 	if _clock < 0.05: return
 	_clock = 0.0
-	var now := Time.get_ticks_msec()
+	_tick(Time.get_ticks_msec())
+
+func _tick(now: int) -> void:
 	var before_revision := _revision
 	for account: String in _members.keys():
 		var member := _members[account]
 		var player := _server.player(account)
-		var online := _valid_player(player)
-		if member.offline_at > 0 and now - member.offline_at >= _grace_ms:
-			var expired_room := _room_of(account)
-			if expired_room != null and expired_room.run != null and _expires_seats(expired_room.run):
-				for seat: RoomRun.Seat in expired_room.run._seats:
-					if seat.account == account and not seat.released: _release_seat(expired_room.run, seat)
-			elif expired_room == null or expired_room.run == null:
-				_remove_member(account)
-			if _room_of(account) == null:
-				_members.erase(account)
-				_returns.erase(account)
+		# A cached online handle cannot confirm a replacement Visit.
+		var online := _valid_player(player) and member.disconnected_visit.is_empty()
+		if member.offline_at > 0 and now - member.offline_at >= _member_grace_ms(member):
+			_expire_member(account)
+			if not _members.has(account):
 				continue
-		if online and not member.disconnected_visit.is_empty():
-			_clear_room_hold(member)
-			member.offline_at = 0
 		if online != member.online:
 			member.online = online
 			if online:
 				member.offline_at = 0
-			elif member.offline_at == 0: member.offline_at = now
-			_cancel_for(account)
+				member.offline_grace_ms = 0
+			elif member.offline_at == 0:
+				member.offline_at = now
+				member.offline_grace_ms = _grace_ms
+			_cancel_for(account, "MATCH_QUEUE_DISCONNECTED")
 			var room := _room_of(account)
 			if room != null: _touch(room)
 			_publish()
 
 	for group: Group in _groups.values():
-		if _draining() or now >= group.deadline: _cancel_for(group.members[0])
+		if _draining(): _cancel_for(group.members[0], "MATCH_QUEUE_CLOSED")
+		elif now >= group.deadline: _cancel_for(group.members[0], "MATCH_QUEUE_TIMEOUT")
 	for account: String in _global_tickets.keys():
 		var ticket: GlobalTicket = _global_tickets.get(account)
 		if ticket != null and ticket.state == "QUEUED" and not ticket.renewing and now >= ticket.renew_at:
@@ -1313,7 +1427,7 @@ func _process(delta: float) -> void:
 	_try_start_global_rooms()
 	if _revision != before_revision: _publish()
 
-## Internal: handles one client command from [RoomChannel] (subscribe, list, create, join, leave, ready, start, enqueue, cancel, loaded) and publishes the reply. Enforces command serials, a rate limit and instance and revision checks.
+## Internal: handles one client command from [RoomChannel] (subscribe, list, create, join, leave, ready, start, enqueue, cancel, loaded) and publishes the reply. Enforces command serials (returning [code]ROOM_COMMAND_EXPIRED[/code] for stale or conflicting replays), a rate limit and instance and revision checks.
 func receive(peer: int, token: String, command_id: String, instance: String, revision: int, verb: String, data: Dictionary) -> void:
 	if _stopped or not _server._listening: return
 	var player := _server.player_for_peer(peer)
@@ -1351,12 +1465,19 @@ func receive(peer: int, token: String, command_id: String, instance: String, rev
 	if not serial is int or serial < 1 or serial > 1000000000 or command_id != "%032x" % serial: return
 	var fingerprint := JSON.stringify([verb, revision, data]).sha256_text()
 	if serial <= sub.serial:
+		var pending: Receipt = sub.in_flight.get(command_id)
+		if pending != null and pending.fingerprint == fingerprint:
+			# Coalesce retransmissions without retaining a coroutine per packet.
+			pending.replay_requested = true
+			return
 		var previous: Receipt = sub.receipts.get(command_id)
 		var result := previous.result.copy() if previous != null and previous.fingerprint == fingerprint else RoomResult.failure("ROOM_COMMAND_EXPIRED", "An old or conflicting command cannot execute again")
 		_send(peer, result, command_id)
 		return
 	sub.serial = serial
 	var room := _room_of(player.id)
+	var receipt := Receipt.new()
+	receipt.fingerprint = fingerprint
 	var result: RoomResult
 	if verb in ["ready", "start", "leave", "enqueue"] and room != null and revision != room.revision:
 		result = RoomResult.failure("ROOM_CHANGED", "Read the current room before expressing a new intent")
@@ -1387,7 +1508,15 @@ func receive(peer: int, token: String, command_id: String, instance: String, rev
 			"enqueue":
 				var queue_key: String = data.get("queue", "") if data.get("queue") is String else ""
 				var target_map_id: String = data.get("target_map_id", "") if data.get("target_map_id") is String else ""
-				result = await _enqueue_global(player, queue_key, target_map_id) if _rules.global_matchmaking else _enqueue(player, queue_key)
+				if not _rules.global_matchmaking:
+					result = _enqueue(player, queue_key)
+				elif sub.in_flight.size() >= 128:
+					result = RoomResult.failure("ROOM_BUSY", "Too many room commands are pending")
+				else:
+					sub.in_flight[command_id] = receipt
+					result = await _enqueue_global(player, queue_key, target_map_id)
+					sub.in_flight.erase(command_id)
+					if _stopped or _subscriptions.get(peer) != sub or _server.player_for_peer(peer) != player: return
 			"cancel":
 				var current_ticket: GlobalTicket = _global_tickets.get(player.id)
 				if (current_ticket != null and current_ticket.state != "QUEUED") or not data.get("ticket") is String or not _queued.has(player.id) or _queued[player.id] != data.ticket:
@@ -1403,13 +1532,13 @@ func receive(peer: int, token: String, command_id: String, instance: String, rev
 							seat.loaded = true
 							result = RoomResult.success()
 			_: result = RoomResult.failure("ROOM_COMMAND_INVALID", "Unknown room command")
-	var receipt := Receipt.new()
-	receipt.fingerprint = fingerprint
 	receipt.result = result.copy()
 	sub.receipts[command_id] = receipt
 	if sub.receipts.size() > 128: sub.receipts.erase(sub.receipts.keys()[0])
 	_revision += 1
 	_send(peer, result, command_id)
+	if receipt.replay_requested and not _stopped and _subscriptions.get(peer) == sub and _server.player_for_peer(peer) == player:
+		_send(peer, receipt.result, command_id)
 	_publish()
 
 func _send(peer: int, result: RoomResult = null, command_id := "") -> void:
@@ -1429,10 +1558,18 @@ func _send(peer: int, result: RoomResult = null, command_id := "") -> void:
 		result.command_id = command_id
 		result.revision = _revision
 	var returned: RoomResult = _returns.get(player.id)
-	_channel.publish(peer, sub.token, {"schema": 1, "instance": _instance, "revision": _revision,
+	var member: Member = _members.get(player.id)
+	if member == null:
+		_subscriptions.erase(peer)
+		return
+	var snapshot := {"schema": 1, "instance": _instance, "revision": _revision,
 		"room": _view(room).to_wire() if room != null else null, "run": run.to_wire() if run != null else null,
-		"playable": can_input(peer), "self": _members[player.id].id, "ticket": _queued.get(player.id, ""), "result": result.to_wire() if result != null else null,
-		"returned": returned.to_wire() if returned != null else null})
+		"playable": can_input(peer), "self": member.id, "ticket": _queued.get(player.id, ""), "result": result.to_wire() if result != null else null,
+		"returned": returned.to_wire() if returned != null else null}
+	if not member.ended_ticket.is_empty():
+		snapshot["ended_ticket"] = member.ended_ticket
+		snapshot["queue_reason"] = member.queue_reason
+	_channel.publish(peer, sub.token, snapshot)
 
 func _publish() -> void:
 	if _stopped: return

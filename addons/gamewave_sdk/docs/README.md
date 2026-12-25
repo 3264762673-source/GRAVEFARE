@@ -65,6 +65,7 @@ Symptoms without an error code, with the section that explains the cause:
 | New composed 3D Players and game-owned Typed models | [Typed simulation](simulation.md), [Character composition](character.md) |
 | Keep full delivery and test reduced rates on slower phones | [Mobile update modes](simulation.md#mobile-update-modes) |
 | Default 2D scaffold and existing `_move_*` movement and inputs | [MoveSync](../move_sync/README.md) |
+| Assess network stalls, local pullback and distance visibility | [Choose movement protection and visibility](simulation-api.md#choose-movement-protection-and-visibility) |
 | EntitySync collision layers, masks and automatic prediction optimization | [Collision declarations](simulation-collision.md#collision-declarations-and-automatic-prediction-optimization) |
 | Maps, portals and per-World progress | [Map shards](map-shards.md) |
 | In-server maps, area of interest and admitted members | [Session reference](../session/README.md) |
@@ -112,6 +113,7 @@ do not automatically migrate existing game scenes, models or synchronization mod
 | Typed simulation contracts, custom queries and authoritative hit history | [Simulation limits](simulation-advanced.md), [collision queries](simulation-collision.md), [hit history](simulation-hit-history.md) |
 | Download content on demand | [Resource packs](../assets/docs/resource-packs.md) |
 | Prepare visual chunks across frames | [Content preparation](../assets/docs/startup.md) |
+| Warm up 3D shaders and coordinate session entry | [Shader warmup](../assets/docs/shader-warmup.md) |
 | Upgrade from the old separate packages | [Single-package migration](package-migration.md) |
 | Choose the upgrade path: removed Character API or independent legacy MoveSync | [Movement synchronization update](movement-sync-update.md) |
 

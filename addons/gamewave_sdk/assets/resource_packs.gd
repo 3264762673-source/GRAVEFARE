@@ -168,6 +168,8 @@ class Pending extends RefCounted:
 	var generation: int
 	var began: int
 	var request_began: int
+	var stage := ""
+	var retry_base := 0
 	var network_ms := 0
 	var network_bytes := 0
 	var progress_at := 0
@@ -185,7 +187,7 @@ class Pending extends RefCounted:
 	var request: HTTPRequest
 	var body: PackedByteArray
 	var check_cache := false
-	var capability_task: Object
+	var capability_task: Variant
 	var capability_raw := false
 	var capability_raw_verified := false
 	var capability_cache: Dictionary
@@ -209,6 +211,7 @@ class NativePreparation extends RefCounted:
 	var valid_cache := false
 	var raw_body := false
 	var code := ""
+	var stage := ""
 	var verify_ms := 0
 	var write_ms := 0
 
@@ -235,12 +238,16 @@ class NativePreparation extends RefCounted:
 			DirAccess.remove_absolute(inbox_path)
 			if body.size() != entry.compressed_bytes:
 				code = "PACK_HOST_BYTES"
+				stage = "host"
 				return
 		if not leased_path.is_empty():
 			var leased := FileAccess.open(leased_path, FileAccess.READ)
 			var size := leased.get_length() if leased != null else 0
 			if size not in [entry.bytes, entry.compressed_bytes]:
+				var cache_info: Variant = capability_lease.get("cache")
+				var from_cache: bool = capability_lease.get("cache_hit") == true or (cache_info is Dictionary and cache_info.get("source") == "persistent")
 				code = "PACK_HOST_BYTES"
+				stage = "cache_read" if from_cache else "host"
 				return
 			body = leased.get_buffer(size)
 			leased.close()
@@ -249,23 +256,29 @@ class NativePreparation extends RefCounted:
 		if not raw_body:
 			if body.size() != entry.compressed_bytes or digest(body) != entry.compressed_sha256:
 				code = "PACK_DOWNLOAD_HASH"
+				stage = "verify_decode"
 				return
 			raw = body.decompress(entry.bytes, FileAccess.COMPRESSION_GZIP)
 		body = PackedByteArray()
 		if raw.size() != entry.bytes or raw.slice(0, 4).get_string_from_ascii() != "GDPC" or digest(raw) != entry.sha256:
 			code = "PACK_HASH"
+			stage = "verify_decode"
 			return
 		verify_ms = Time.get_ticks_msec() - began
 		var write_began := Time.get_ticks_msec()
 		if DirAccess.make_dir_recursive_absolute(cache_path.get_base_dir()) != OK:
 			code = "PACK_CACHE"
+			stage = "cache_write"
 			return
 		var file := FileAccess.open(temporary_path, FileAccess.WRITE)
 		if file == null:
 			code = "PACK_CACHE"
+			stage = "cache_write"
 			return
 		file.store_buffer(raw)
-		if file.get_error() != OK: code = "PACK_CACHE"
+		if file.get_error() != OK:
+			code = "PACK_CACHE"
+			stage = "cache_write"
 		file.close()
 		write_ms = Time.get_ticks_msec() - write_began
 
@@ -321,21 +334,35 @@ static var _cache_state := CapabilitySnapshot.new("resource.cache")
 var _web: WebCache
 var _web_requested := false
 var _cache_game_id := ""
-var _capability_host: Object
+var _capability_host: Variant
 var _capability_generation: Variant
 var _capability_mount_root := ""
-var _cache_clear_tasks: Array[Object] = []
+var _cache_clear_tasks: Array = []
 var _native_host: Object
 var _native_binding: Dictionary = {}
 var _native_pending: Dictionary[String, Pending] = {}
 # Download ownership survives observer cancellation until the host replies.
 # The host broadcasts replies to every loader, including unrelated owners.
 var _native_owned: Dictionary[String, bool] = {}
+var _pack_attempts: Dictionary[String, int] = {}
 
 ## Installs the pack catalog from [param manifest] ([code]schema_version[/code] 1, [code]codec[/code] [code]gzip[/code], a [code]packs[/code] array of entries with [code]id[/code], [code]file[/code], [code]sha256[/code], [code]compressed_sha256[/code], [code]bytes[/code], [code]compressed_bytes[/code] and [code]files[/code]) and downloads from [param base_url] ([code]https://[/code], or [code]http://127.0.0.1[/code] and [code]http://localhost[/code] for local tests; on Web an empty URL uses the [code]resource-packs/[/code] folder of the client). Pending requests of a previous catalog are cancelled with [code]PACK_CANCELLED[/code].
 ## [param options] may set [code]download_chunk_size[/code] (65536 to 1048576), [code]max_concurrent_downloads[/code] (1 to 4) and [code]cache_game_id[/code]. Returns [constant OK], [constant ERR_INVALID_PARAMETER] (bad options or URL, or node not in the tree), [constant ERR_INVALID_DATA] (bad manifest), [constant ERR_ALREADY_IN_USE] (a different catalog or hash is already mounted in this process), [constant ERR_UNAVAILABLE] (selected Web host or game identity unavailable) or [constant ERR_BUSY].
 ## The manifest is release content, not an authenticated platform API. Relative file names resolve below [param base_url]; never include player credentials.
 func configure(manifest: Dictionary, base_url: String = "", options: Dictionary = {}) -> Error:
+	if Launch.is_unsupported_host():
+		var code := Launch.unsupported_host_code()
+		var message := Launch.unsupported_host_message()
+		SdkLog.event(SdkLog.Level.ERROR, "assets", {"event": "gamewave.host_unsupported", "error_code": code, "message": message})
+		SdkLog.warn("assets", message)
+		_report_failure("", "config", code, "", 1, 0, "", 0, 0, -1)
+		return ERR_UNAVAILABLE
+	var err := _configure_catalog(manifest, base_url, options)
+	if err != OK:
+		_report_config_failure(err)
+	return err
+
+func _configure_catalog(manifest: Dictionary, base_url: String = "", options: Dictionary = {}) -> Error:
 	var context := Launch.context()
 	var managed := Launch.view() != null
 	var host := Launch.host()
@@ -446,9 +473,16 @@ func configure(manifest: Dictionary, base_url: String = "", options: Dictionary 
 	if generation != _generation: return ERR_BUSY
 	if managed and not Launch.matches(host, context.get("generation")): return ERR_UNAVAILABLE
 	if managed and not OS.has_feature("web"):
-		mount_root = _native_stage(get_tree(), context.generation)
+		if context.has("resource_pack_root") and not (OS.has_feature("mobile") or OS.has_feature("android") or OS.has_feature("ios")):
+			# Only the trusted Host may select the isolated virtual mount root.
+			if not context.resource_pack_root is String or context.resource_pack_root != "user://gamewave-resource-packs": return ERR_UNAVAILABLE
+			mount_root = context.resource_pack_root
+		else:
+			mount_root = _native_stage(get_tree(), context.generation)
 		if mount_root.is_empty(): return ERR_UNAVAILABLE
 	_entries = catalog.entries
+	if fingerprint != _fingerprint:
+		_pack_attempts.clear()
 	# Retain only the latest snapshot. Older owners keep their installed entries.
 	_validated_catalog = catalog
 	_download_chunk_size = chunk
@@ -477,8 +511,15 @@ static func _native_stage(tree: SceneTree, generation: Variant) -> String:
 	if key.length() != 32: return ""
 	var stage := scratch.path_join("gamewave-packs-" + key)
 	_native_stages[generation] = stage
-	tree.root.tree_exiting.connect(_remove_native_stage.bind(generation, stage), CONNECT_ONE_SHOT)
+	if not tree.root.tree_exiting.is_connected(_remove_native_stages):
+		tree.root.tree_exiting.connect(_remove_native_stages, CONNECT_ONE_SHOT)
 	return stage
+
+static func _remove_native_stages() -> void:
+	var stages := _native_stages.duplicate()
+	_native_stages.clear()
+	for generation: Variant in stages:
+		_remove_native_stage(generation, str(stages[generation]))
 
 static func _remove_native_stage(generation: Variant, stage: String) -> void:
 	_native_stages.erase(generation)
@@ -506,14 +547,25 @@ func is_mounted(id: String) -> bool:
 
 ## Downloads or reads from cache, verifies and mounts pack [param id]. Awaitable. Concurrent calls for the same id share one request. Returns a [PackResult]. Failure codes include [code]PACK_UNKNOWN[/code] (not configured or id not in the catalog), [code]PACK_CATALOG_CONFLICT[/code], [code]PACK_CANCELLED[/code], [code]PACK_HOST_RETIRED[/code] (the launch changed), [code]PACK_HTTP_<status>[/code], [code]PACK_TRANSPORT_<result>[/code], [code]PACK_DOWNLOAD_HASH[/code], [code]PACK_HASH[/code], [code]PACK_FILE_CONFLICT[/code], [code]PACK_MOUNT_BUDGET[/code] (managed Native runtime capacity) and [code]PACK_MOUNT[/code]. A failure of one download does not cancel unrelated packs.
 func ensure(id: String) -> PackResult:
-	if not _capability_mount_root.is_empty() and not _capability_current(): return _result("PACK_HOST_RETIRED")
+	if Launch.is_unsupported_host():
+		var host_code := Launch.unsupported_host_code()
+		_report_early_failure(id, "host", host_code)
+		return _result(host_code)
+	if not _capability_mount_root.is_empty() and not _capability_current():
+		_report_early_failure(id, "host", "PACK_HOST_RETIRED")
+		return _result("PACK_HOST_RETIRED")
 	if _web_requested and _web.is_retiring(): return _result("PACK_CANCELLED")
-	if not _accepting or not is_inside_tree() or not _entries.has(id): return _result("PACK_UNKNOWN")
-	if not _mounted.is_empty() and _catalog_hash != _fingerprint: return _result("PACK_CATALOG_CONFLICT")
+	if not _accepting or not is_inside_tree() or not _entries.has(id):
+		_report_early_failure(id, "config", "PACK_UNKNOWN")
+		return _result("PACK_UNKNOWN")
+	if not _mounted.is_empty() and _catalog_hash != _fingerprint:
+		_report_early_failure(id, "config", "PACK_CATALOG_CONFLICT")
+		return _result("PACK_CATALOG_CONFLICT")
 	if is_mounted(id): return _result("", true)
 	if _pending.has(id): return _copy_result(await _pending[id].completed)
 	var task := Pending.new()
 	task.entry = _entries[id]; task.generation = _generation; task.began = Time.get_ticks_msec()
+	task.retry_base = int(_pack_attempts.get(id, 0))
 	_pending[id] = task
 	_queue.append(task)
 	_pump.call_deferred()
@@ -528,7 +580,7 @@ func cancel_pending() -> void:
 	_generation += 1
 	var clears := _cache_clear_tasks.duplicate()
 	_cache_clear_tasks.clear()
-	for receipt: Object in clears:
+	for receipt: Variant in clears:
 		ResourceTask.cancel(receipt)
 	_native_pending.clear()
 	var active := _active.duplicate()
@@ -538,7 +590,7 @@ func cancel_pending() -> void:
 	var canceled := _pending.values()
 	_pending.clear()
 	for task: Pending in active:
-		var receipt := task.capability_task
+		var receipt: Variant = task.capability_task
 		task.capability_task = null
 		ResourceTask.cancel(receipt)
 		_release_pending_lease(task)
@@ -607,92 +659,111 @@ func _capability_current() -> bool:
 
 func _has_capability_tasks() -> bool:
 	for task: Pending in _active:
-		if is_instance_valid(task.capability_task):
+		if typeof(task.capability_task) != TYPE_NIL:
 			return true
 	return false
 
 func _start_capability(task: Pending) -> void:
+	task.network_bytes = -1
 	if not _capability_current():
+		task.stage = "host"
 		_finish(task, "PACK_HOST_RETIRED")
 		return
 	task.request_began = Time.get_ticks_msec()
-	task.network_bytes = -1
-	var receipt: Object = _capability_host.call("get_cached_resource", {"kind": "pack", "id": task.entry.id}) as Object
+	var receipt: Variant = _capability_host.call("get_cached_resource", {"kind": "pack", "id": task.entry.id})
 	if not _current(task) or not _capability_current():
 		ResourceTask.cancel(receipt)
-		if _current(task): _finish(task, "PACK_HOST_RETIRED")
+		if _current(task):
+			task.stage = "host"
+			_finish(task, "PACK_HOST_RETIRED")
 		return
 	if not ResourceTask.is_task(receipt):
+		task.stage = "host"
 		_finish(task, "PACK_HOST_UNAVAILABLE")
 		return
 	task.capability_task = receipt
 
 func _poll_capability_tasks() -> void:
 	for task: Pending in _active.duplicate():
-		var receipt := task.capability_task
-		if not _current(task) or not is_instance_valid(receipt):
+		var receipt: Variant = task.capability_task
+		if not _current(task) or typeof(receipt) == TYPE_NIL:
+			continue
+		if not is_instance_valid(receipt):
+			task.capability_task = null
+			task.stage = "host"
+			_finish(task, "PACK_HOST_RETIRED" if not _capability_current() else "PACK_HOST_UNAVAILABLE")
 			continue
 		var bound := _capability_current()
 		if not bound or Time.get_ticks_msec() - task.request_began >= NATIVE_RESPONSE_TIMEOUT_MS:
 			task.capability_task = null
 			ResourceTask.cancel(receipt)
-			if bound: task.timeout_kind = "host_response"
+			task.stage = "host"
+			if bound:
+				task.timeout_kind = "host_response"
+				task.network_ms = Time.get_ticks_msec() - task.request_began
 			_finish(task, "PACK_HOST_TIMEOUT" if bound else "PACK_HOST_RETIRED")
 			continue
 		if not receipt.call("is_completed"):
 			continue
 		task.capability_task = null
 		var result := ResourceTask.result(receipt)
-		if result.get("status") != "READY":
+		if not _current(task):
 			ResourceTask.release_result(result)
-			_finish(task, str(result.get("error", "PACK_HOST_UNAVAILABLE" if result.get("status") == "UNAVAILABLE" else "PACK_HOST_DOWNLOAD")))
+			continue
+		if not _capability_current():
+			ResourceTask.release_result(result)
+			task.stage = "host"
+			_finish(task, "PACK_HOST_RETIRED")
+			continue
+		if result.get("status") != "READY":
+			_apply_capability_diagnostics(task, result, true)
+			var fail_code := _nonempty_error_code(result.get("error"), "PACK_HOST_UNAVAILABLE" if result.get("status") == "UNAVAILABLE" else "PACK_HOST_DOWNLOAD")
+			var default_stage := "cache_read" if task.cache_source in ["browser", "native_raw"] else "host"
+			task.stage = _stage_for_code(_sanitize_error_code(fail_code), default_stage)
+			ResourceTask.release_result(result)
+			_finish(task, fail_code)
 			continue
 		var path := ResourceTask.lease_path(result) if not OS.has_feature("web") else ""
 		if not path.is_empty():
 			task.leased_path = path
 			task.capability_lease = result
+			if not _current(task):
+				_release_pending_lease(task)
+				continue
+			if not _capability_current():
+				task.stage = "host"
+				_finish(task, "PACK_HOST_RETIRED")
+				continue
+			_apply_capability_diagnostics(task, result, false)
 		else:
 			var body := ResourceTask.read_and_release(result, maxi(task.entry.bytes, task.entry.compressed_bytes))
 			if not _current(task): continue
+			if not _capability_current():
+				task.stage = "host"
+				_finish(task, "PACK_HOST_RETIRED")
+				continue
+			_apply_capability_diagnostics(task, result, false)
 			task.capability_raw = body.size() == task.entry.bytes and body.slice(0, 4).get_string_from_ascii() == "GDPC"
 			var raw_verified_claim: bool = OS.has_feature("web") and result.get("body_format") == "sdk_pack_raw_v1"
 			if raw_verified_claim:
 				if not task.capability_raw or not WireFields.unsigned(result.get("raw_bytes")) or int(result.get("raw_bytes", -1)) != task.entry.bytes:
+					task.stage = "cache_read" if task.cache_source in ["browser", "native_raw"] else "host"
 					_finish(task, "PACK_HOST_BYTES")
 					continue
 				if not result.get("raw_sha256") is String or result.raw_sha256 != task.entry.sha256:
+					task.stage = "verify_decode"
 					_finish(task, "PACK_HASH")
 					continue
 				task.capability_raw_verified = true
 			elif not task.capability_raw and body.size() != task.entry.compressed_bytes:
+				task.stage = "cache_read" if task.cache_source in ["browser", "native_raw"] else "host"
 				_finish(task, "PACK_HOST_BYTES")
 				continue
 			task.body = body
-		if not _current(task):
-			_release_pending_lease(task)
-			continue
-		if not _capability_current():
-			_finish(task, "PACK_HOST_RETIRED")
-			continue
-		if result.get("cache_hit") == true:
-			task.cache_source = "native_raw"
-			task.network_bytes = 0
-		if WireFields.unsigned(result.get("network_bytes")):
-			task.network_bytes = int(result.network_bytes)
-		var reporting: Variant = result.get("cache")
-		if reporting is Dictionary:
-			task.capability_cache = reporting.duplicate(true)
-			var source: Variant = reporting.get("source")
-			if source == "persistent":
-				task.cache_source = "browser" if OS.has_feature("web") else "native_raw"
-				task.network_bytes = 0
-			var timings: Variant = reporting.get("timings")
-			if timings is Dictionary:
-				task.cache_query_ms = int(timings.get("cache_query_ms", 0))
-				task.network_bytes = int(timings.get("network_bytes", task.network_bytes))
-				task.network_ms = int(timings.get("download_ms", 0))
-				if task.capability_raw_verified:
-					task.verify_decode_ms = int(timings.get("verify_decode_ms", 0))
+		if task.capability_raw_verified:
+			var reporting: Variant = result.get("cache")
+			if reporting is Dictionary and reporting.get("timings") is Dictionary:
+				task.verify_decode_ms = int(reporting.timings.get("verify_decode_ms", 0))
 		_ready.append(task)
 
 func _start_web(task: Pending, adapter: WebCache) -> void:
@@ -706,13 +777,20 @@ func _start_web(task: Pending, adapter: WebCache) -> void:
 
 func _on_web_response(response: Dictionary, task: Pending, adapter: WebCache) -> void:
 	if not _current(task): return
-	var timings: Dictionary = response.get("timings", {})
+	var raw_timings: Variant = response.get("timings")
+	var timings: Dictionary = raw_timings if raw_timings is Dictionary else {}
 	task.network_ms = int(timings.get("download_ms", 0))
 	task.network_bytes = int(timings.get("network_bytes", 0))
 	task.timeout_kind = str(timings.get("timeout_kind", ""))
 	task.download_attempt = int(timings.get("attempt", 0))
 	if response.get("kind") != "bytes_ready":
-		_finish(task, str(response.get("error", "PACK_ADAPTER")))
+		if response.get("source") == "persistent" or response.get("cache_hit") == true:
+			task.cache_source = "browser"
+		var web_code := _nonempty_error_code(response.get("error"), "PACK_ADAPTER")
+		task.stage = _stage_for_code(_sanitize_error_code(web_code), "cache_read" if task.cache_source == "browser" else "host")
+		if task.network_ms <= 0 and task.request_began > 0 and task.cache_source != "browser":
+			task.network_ms = maxi(0, Time.get_ticks_msec() - task.request_began)
+		_finish(task, web_code)
 		return
 	task.browser = response
 	task.cache_source = "browser" if response.get("source") == "persistent" else "network"
@@ -721,6 +799,7 @@ func _on_web_response(response: Dictionary, task: Pending, adapter: WebCache) ->
 	task.body = adapter.take_bytes(str(response.get("body_ref", "")))
 	var raw: bool = response.get("body_format") == "sdk_pack_raw_v1"
 	if task.body.size() != (task.entry.bytes if raw else task.entry.compressed_bytes) or (raw and (response.get("raw_sha256") != task.entry.sha256 or response.get("raw_bytes") != task.entry.bytes or task.body.slice(0, 4).get_string_from_ascii() != "GDPC")):
+		task.stage = "cache_read" if task.cache_source == "browser" else "host"
 		_finish(task, "PACK_ADAPTER_BYTES")
 		return
 	if raw: task.verify_decode_ms = int(timings.get("verify_decode_ms", 0))
@@ -742,7 +821,9 @@ func _start_request(task: Pending) -> void:
 	task.progress_at = task.request_began
 	task.download_attempt = 1
 	var error := task.request.request(_base_url + task.entry.file)
-	if error != OK: _finish(task, "PACK_REQUEST")
+	if error != OK:
+		task.stage = "download"
+		_finish(task, "PACK_REQUEST")
 	else: set_process(true)
 
 # Resource replies have their own typed signal and IDs, so downloads cannot
@@ -765,6 +846,7 @@ func _same_native_binding() -> bool:
 
 func _start_native(task: Pending) -> void:
 	if not _same_native_binding():
+		task.stage = "host"
 		_finish(task, "PACK_HOST_RETIRED")
 		return
 	task.native_request = Crypto.new().generate_random_bytes(16).hex_encode()
@@ -776,6 +858,7 @@ func _start_native(task: Pending) -> void:
 	if started != OK:
 		_native_owned.erase(task.native_request)
 		_native_pending.erase(task.native_request)
+		task.stage = "host"
 		_finish(task, "PACK_HOST_BUSY" if started == ERR_BUSY else "PACK_HOST_UNAVAILABLE")
 	set_process(not _native_pending.is_empty() or _has_capability_tasks() or _has_http_requests() or not _ready.is_empty())
 
@@ -795,11 +878,19 @@ func _on_native_response(message: Dictionary) -> void:
 	if task == null or not _current(task):
 		if inbox_path: DirAccess.remove_absolute(path)
 		return
-	if not _same_native_binding() or message.get("protocol") != 2 or message.get("type") != "resource_pack_response" or message.get("ok") != true:
+	var same_binding := _same_native_binding()
+	var valid_envelope: bool = same_binding and message.get("protocol") == 2 and message.get("type") == "resource_pack_response"
+	if not valid_envelope or message.get("ok") != true:
 		if inbox_path: DirAccess.remove_absolute(path)
-		_finish(task, "PACK_HOST_DOWNLOAD" if _same_native_binding() else "PACK_HOST_RETIRED")
+		if valid_envelope:
+			_apply_native_failure_diagnostics(task, data)
+		var denied: bool = valid_envelope and message.get("error") == "resource_pack_policy"
+		var native_code := ("resource_pack_policy" if denied else "PACK_HOST_DOWNLOAD") if same_binding else "PACK_HOST_RETIRED"
+		task.stage = "download" if native_code == "PACK_HOST_DOWNLOAD" else "host"
+		_finish(task, native_code)
 		return
 	if not inbox_path:
+		task.stage = "host"
 		_finish(task, "PACK_HOST_BYTES")
 		return
 	task.inbox_path = path
@@ -819,10 +910,12 @@ func _on_response(transport: int, status: int, _headers: PackedStringArray, body
 	task.network_bytes = maxi(task.network_bytes, body.size())
 	task.network_ms = Time.get_ticks_msec() - task.request_began
 	if transport != HTTPRequest.RESULT_SUCCESS:
+		task.stage = "download"
 		if transport == HTTPRequest.RESULT_TIMEOUT: task.timeout_kind = "total"
 		_finish(task, "PACK_TRANSPORT_%d" % transport)
 		return
 	if status != 200:
+		task.stage = "download"
 		_finish(task, "PACK_HTTP_%d" % status)
 		return
 	task.network_ms = Time.get_ticks_msec() - task.request_began
@@ -847,6 +940,7 @@ func _poll_http_requests() -> void:
 			task.progress_at = now
 		var total_expired := now - task.request_began >= DOWNLOAD_TIMEOUT_MS
 		if total_expired or now - task.progress_at >= DOWNLOAD_IDLE_TIMEOUT_MS:
+			task.stage = "download"
 			task.timeout_kind = "total" if total_expired else "idle"
 			task.network_ms = now - task.request_began
 			task.request.cancel_request()
@@ -861,6 +955,7 @@ func _process(_delta: float) -> void:
 	for task: Pending in _native_pending.values():
 		if not _same_native_binding() or Time.get_ticks_msec() - task.request_began >= NATIVE_RESPONSE_TIMEOUT_MS:
 			_native_pending.erase(task.native_request)
+			task.stage = "host"
 			if _same_native_binding(): task.timeout_kind = "host_response"
 			task.network_ms = Time.get_ticks_msec() - task.request_began
 			_finish(task, "PACK_HOST_TIMEOUT" if _same_native_binding() else "PACK_HOST_RETIRED")
@@ -872,6 +967,7 @@ func _process(_delta: float) -> void:
 			or (_native_host != null and not _same_native_binding()):
 		if not task.inbox_path.is_empty(): DirAccess.remove_absolute(task.inbox_path)
 		if not task.prepared_cache and not task.prepared_path.is_empty(): DirAccess.remove_absolute(task.prepared_path)
+		task.stage = "host"
 		_finish(task, "PACK_HOST_RETIRED")
 		return
 	if not OS.has_feature("web"):
@@ -891,7 +987,9 @@ func _process(_delta: float) -> void:
 			task.cache_source = "native_raw"
 			_mount(task, path, true)
 		else:
-			DirAccess.remove_absolute(path)
+			_report_corrupt_cache(task)
+			if not _mounted.values().has(task.entry.sha256):
+				DirAccess.remove_absolute(path)
 			_start_request(task)
 	elif task.capability_raw:
 		var content := task.body
@@ -904,6 +1002,7 @@ func _process(_delta: float) -> void:
 				task.verify_decode_ms = Time.get_ticks_msec() - began
 				_write_and_mount(task, content)
 			else:
+				task.stage = "verify_decode"
 				_finish(task, "PACK_HASH")
 	elif task.browser.get("body_format") == "sdk_pack_raw_v1":
 		var content := task.body
@@ -945,16 +1044,29 @@ static func _collect_native_preparation(tree: SceneTree, owner_ref: WeakRef, tas
 	var owner: GameWaveResourcePacks = owner_ref.get_ref()
 	if owner == null or not owner._current(task) or not job.code.is_empty():
 		if not job.check_cache: DirAccess.remove_absolute(job.temporary_path)
-		if owner != null and owner._current(task): owner._finish(task, job.code)
+		if owner != null and owner._current(task):
+			task.verify_decode_ms = job.verify_ms
+			task.file_write_ms = job.write_ms
+			task.stage = job.stage
+			owner._finish(task, job.code)
 		return
 	if (not owner._capability_mount_root.is_empty() and not owner._capability_current()) \
 			or (owner._native_host != null and not owner._same_native_binding()):
 		if not job.check_cache: DirAccess.remove_absolute(job.temporary_path)
+		task.stage = "host"
 		owner._finish(task, "PACK_HOST_RETIRED")
 		return
 	task.verify_decode_ms = job.verify_ms
 	task.file_write_ms = job.write_ms
 	if job.check_cache and not job.valid_cache:
+		owner._report_corrupt_cache(task)
+		if not _mounted.values().has(task.entry.sha256) and FileAccess.file_exists(job.cache_path):
+			var current := FileAccess.open(job.cache_path, FileAccess.READ)
+			if current != null:
+				var current_size := current.get_length()
+				current.close()
+				if current_size != task.entry.bytes or FileAccess.get_sha256(job.cache_path) != task.entry.sha256:
+					DirAccess.remove_absolute(job.cache_path)
 		owner._start_request(task)
 		return
 	task.prepared_cache = job.check_cache
@@ -976,6 +1088,7 @@ func _commit_native(task: Pending) -> void:
 				return
 			if _mounted_bytes + task.entry.bytes > _MAX_NATIVE_MOUNT_BYTES:
 				DirAccess.remove_absolute(path)
+				task.stage = "mount"
 				_finish(task, "PACK_MOUNT_BUDGET")
 				return
 		var directory := _capability_mount_root if not _capability_mount_root.is_empty() else CACHE
@@ -984,6 +1097,7 @@ func _commit_native(task: Pending) -> void:
 			DirAccess.remove_absolute(path)
 		elif DirAccess.rename_absolute(path, final_path) != OK:
 			DirAccess.remove_absolute(path)
+			task.stage = "cache_write"
 			_finish(task, "PACK_CACHE")
 			return
 		path = final_path
@@ -995,10 +1109,12 @@ func _verify_and_mount(task: Pending) -> void:
 	var body := task.body
 	task.body = PackedByteArray()
 	if body.size() != entry.compressed_bytes or _hash(body) != entry.compressed_sha256:
+		task.stage = "verify_decode"
 		_finish(task, "PACK_DOWNLOAD_HASH")
 		return
 	var content := body.decompress(entry.bytes, FileAccess.COMPRESSION_GZIP)
 	if content.size() != entry.bytes or content.slice(0, 4).get_string_from_ascii() != "GDPC" or _hash(content) != entry.sha256:
+		task.stage = "verify_decode"
 		_finish(task, "PACK_HASH")
 		return
 	task.verify_decode_ms = Time.get_ticks_msec() - decode_began
@@ -1012,11 +1128,13 @@ func _write_and_mount(task: Pending, content: PackedByteArray) -> void:
 	if not _capability_mount_root.is_empty(): directory = _capability_mount_root
 	var write_code := "PACK_RUNTIME_WRITE" if _web_requested or not _capability_mount_root.is_empty() else "PACK_CACHE"
 	if DirAccess.make_dir_recursive_absolute(directory) != OK:
+		task.stage = "cache_write"
 		_finish(task, write_code)
 		return
 	var path := directory.path_join(entry.sha256 + ".pck")
 	var file := FileAccess.open(path + ".tmp", FileAccess.WRITE)
 	if file == null:
+		task.stage = "cache_write"
 		_finish(task, write_code)
 		return
 	file.store_buffer(content)
@@ -1024,6 +1142,7 @@ func _write_and_mount(task: Pending, content: PackedByteArray) -> void:
 	file.close()
 	if write_error != OK or DirAccess.rename_absolute(path + ".tmp", path) != OK:
 		DirAccess.remove_absolute(path + ".tmp")
+		task.stage = "cache_write"
 		_finish(task, write_code)
 		return
 	task.file_write_ms = Time.get_ticks_msec() - write_began
@@ -1033,6 +1152,7 @@ func _mount(task: Pending, path: String, cached: bool, discard_if_rejected := fa
 	if not _current(task): return
 	# Another owner may have pinned a different catalog while HTTP was in flight.
 	if not _mounted.is_empty() and _catalog_hash != _fingerprint:
+		task.stage = "mount"
 		_reject_mount(task, path, "PACK_CATALOG_CONFLICT", discard_if_rejected)
 		return
 	if _mounted.get(task.entry.id, "") == task.entry.sha256:
@@ -1041,10 +1161,12 @@ func _mount(task: Pending, path: String, cached: bool, discard_if_rejected := fa
 		return
 	for virtual_path in task.entry.files:
 		if FileAccess.file_exists(virtual_path):
+			task.stage = "mount"
 			_reject_mount(task, path, "PACK_FILE_CONFLICT", discard_if_rejected)
 			return
 	var mount_began := Time.get_ticks_msec()
 	if not ProjectSettings.load_resource_pack(path, false):
+		task.stage = "mount"
 		_reject_mount(task, path, "PACK_MOUNT", discard_if_rejected)
 		return
 	task.mount_ms = Time.get_ticks_msec() - mount_began
@@ -1097,6 +1219,17 @@ func _finish(task: Pending, code: String, cached := false) -> void:
 	task.runtime_completed = true
 	result.elapsed_ms = Time.get_ticks_msec() - task.began
 	task.runtime_result = _copy_result(result)
+	if result.ok:
+		_pack_attempts.erase(task.entry.id)
+	elif code != "PACK_CANCELLED":
+		var total_attempt := task.retry_base + maxi(1, task.download_attempt)
+		_pack_attempts[task.entry.id] = total_attempt
+		var stage := task.stage if not task.stage.is_empty() else _stage_for_code(_sanitize_error_code(code), "host")
+		var report_source := result.cache_source
+		if stage in ["host", "config"] and report_source not in ["browser", "native_raw"]:
+			report_source = ""
+		_report_failure(task.entry.id, stage, code, result.timeout_kind, total_attempt, total_attempt - 1,
+			report_source, result.elapsed_ms, result.network_ms, result.network_bytes)
 	task.completed.emit(result)
 	pack_finished.emit(task.entry.id, _copy_result(result))
 	SdkLog.event(SdkLog.Level.INFO if result.ok else SdkLog.Level.WARN, "assets", {"id": task.entry.id, "ok": result.ok, "code": code, "cached": cached, "elapsed_ms": result.elapsed_ms, "bytes": task.entry.bytes, "network_bytes":task.network_bytes, "timeout_kind":task.timeout_kind, "attempt":task.download_attempt, "cache_source":result.cache_source, "runtime_status":result.runtime_status, "persistence":result.persistence, "cache_query_ms":task.cache_query_ms, "network_ms": task.network_ms, "verify_decode_ms": task.verify_decode_ms, "file_write_ms":task.file_write_ms, "mount_ms": task.mount_ms}, "GAMEWAVE_RESOURCE_PACK ")
@@ -1106,6 +1239,271 @@ func _finish(task: Pending, code: String, cached := false) -> void:
 		_pump.call_deferred()
 		if result.ok and not task.capability_cache.is_empty() and OS.has_feature("web"):
 			_emit_capability_settled.call_deferred(task.generation, task.entry.id, _copy_result(task.runtime_result))
+
+func _apply_capability_diagnostics(task: Pending, result: Dictionary, is_failure: bool) -> void:
+	var from_cache := false
+	if result.get("cache_hit") == true:
+		from_cache = true
+		task.cache_source = "browser" if OS.has_feature("web") else "native_raw"
+		if not is_failure:
+			task.network_bytes = 0
+	if WireFields.unsigned(result.get("network_bytes")):
+		task.network_bytes = int(result.network_bytes)
+	var timings: Variant = result.get("timings")
+	var reporting: Variant = result.get("cache")
+	if reporting is Dictionary:
+		if not is_failure:
+			task.capability_cache = reporting.duplicate(true)
+		if reporting.get("source") == "persistent":
+			from_cache = true
+			task.cache_source = "browser" if OS.has_feature("web") else "native_raw"
+			if not is_failure:
+				task.network_bytes = 0
+		if not timings is Dictionary:
+			timings = reporting.get("timings")
+	if timings is Dictionary:
+		if WireFields.unsigned(timings.get("cache_query_ms")):
+			task.cache_query_ms = int(timings.cache_query_ms)
+		if WireFields.unsigned(timings.get("download_ms")):
+			task.network_ms = int(timings.download_ms)
+		if WireFields.unsigned(timings.get("network_bytes")):
+			task.network_bytes = int(timings.network_bytes)
+		if WireFields.unsigned(timings.get("attempt")):
+			task.download_attempt = int(timings.attempt)
+		var kind := _sanitize_timeout_kind(str(timings.get("timeout_kind", "")))
+		if not kind.is_empty():
+			task.timeout_kind = kind
+	if is_failure and not from_cache and task.network_ms <= 0 and task.request_began > 0:
+		task.network_ms = maxi(0, Time.get_ticks_msec() - task.request_began)
+
+func _apply_native_failure_diagnostics(task: Pending, data: Variant) -> void:
+	if data is Dictionary:
+		if WireFields.unsigned(data.get("network_bytes")):
+			task.network_bytes = int(data.network_bytes)
+		if WireFields.unsigned(data.get("download_ms")):
+			task.network_ms = int(data.download_ms)
+		if WireFields.unsigned(data.get("attempt")):
+			task.download_attempt = int(data.attempt)
+		var kind := _sanitize_timeout_kind(str(data.get("timeout_kind", "")))
+		if not kind.is_empty():
+			task.timeout_kind = kind
+	if task.network_ms <= 0 and task.request_began > 0:
+		task.network_ms = maxi(0, Time.get_ticks_msec() - task.request_began)
+
+func _report_config_failure(err: Error) -> void:
+	var code := "PACK_CONFIG_ERROR"
+	match err:
+		ERR_INVALID_DATA:
+			code = "PACK_CONFIG_INVALID"
+		ERR_INVALID_PARAMETER:
+			code = "PACK_CONFIG_PARAM"
+		ERR_ALREADY_IN_USE:
+			code = "PACK_CATALOG_CONFLICT"
+		ERR_UNAVAILABLE:
+			code = "PACK_HOST_UNAVAILABLE"
+		ERR_BUSY:
+			code = "PACK_HOST_BUSY"
+	_report_failure("", "config", code, "", 1, 0, "", 0, 0, -1)
+
+func _report_early_failure(pack_id: String, stage: String, code: String) -> void:
+	if code == "PACK_CANCELLED":
+		return
+	var safe_id := "unknown_pack"
+	var attempt := 1
+	if _entries.has(pack_id):
+		safe_id = _entries[pack_id].id
+		attempt = int(_pack_attempts.get(pack_id, 0)) + 1
+		_pack_attempts[pack_id] = attempt
+	_report_failure(safe_id, stage, code, "", attempt, attempt - 1, "", 0, 0, -1)
+
+func _report_corrupt_cache(task: Pending) -> void:
+	var attempt := task.retry_base + 1
+	var elapsed_ms := maxi(0, Time.get_ticks_msec() - task.began)
+	_report_failure(task.entry.id, "cache_read", "PACK_HASH", "", attempt, task.retry_base,
+		"native_raw", elapsed_ms, 0, 0, "cache_corrupt")
+
+func _report_failure(pack_id: String, stage: String, code: String, timeout_kind: String,
+		attempt: int, retry_count: int, cache_source: String, elapsed_ms: int,
+		network_ms: int, network_bytes: int, reason_override: String = "") -> void:
+	if code == "PACK_CANCELLED":
+		return
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return
+	var runtime := tree.root.get_node_or_null("Platform")
+	if not is_instance_valid(runtime) or not runtime.has_method("_report_resource_pack_failure"):
+		return
+	var safe_id := _sanitize_pack_id(pack_id)
+	var safe_stage := stage if stage in ["config", "cache_read", "download", "verify_decode", "cache_write", "mount", "host"] else "host"
+	var safe_code := _sanitize_error_code(code)
+	var safe_timeout := _sanitize_timeout_kind(timeout_kind)
+	var safe_source := cache_source if cache_source in ["network", "browser", "native_raw", "mounted"] else ""
+	var safe_attempt := maxi(1, attempt)
+	var safe_retry := maxi(0, retry_count)
+	var safe_elapsed := maxi(0, elapsed_ms)
+	var safe_network_ms := maxi(0, network_ms)
+	var safe_network_bytes := maxi(-1, network_bytes)
+	var reason := reason_override if not reason_override.is_empty() else (safe_timeout if not safe_timeout.is_empty() else safe_code)
+	var details := {
+		"pack_id": safe_id,
+		"stage": safe_stage,
+		"code": safe_code,
+		"reason": reason,
+		"timeout_kind": safe_timeout,
+		"attempt": safe_attempt,
+		"retry_count": safe_retry,
+		"cache_source": safe_source,
+		"elapsed_ms": safe_elapsed,
+		"network_ms": safe_network_ms,
+		"network_bytes": safe_network_bytes,
+	}
+	var http_status := _http_status_from_code(safe_code)
+	if http_status > 0:
+		details["http_status"] = http_status
+	var parts := PackedStringArray([
+		"resource_pack failed",
+	])
+	if not safe_id.is_empty():
+		parts.append("pack_id=%s" % safe_id)
+	parts.append("stage=%s" % safe_stage)
+	parts.append("code=%s" % safe_code)
+	if not safe_timeout.is_empty():
+		parts.append("timeout_kind=%s" % safe_timeout)
+	elif not reason_override.is_empty():
+		parts.append("reason=%s" % reason_override)
+	parts.append("attempt=%d" % safe_attempt)
+	parts.append("retry_count=%d" % safe_retry)
+	if not safe_source.is_empty():
+		parts.append("cache_source=%s" % safe_source)
+	parts.append("elapsed_ms=%d" % safe_elapsed)
+	parts.append("network_ms=%d" % safe_network_ms)
+	parts.append("network_bytes=%d" % safe_network_bytes)
+	runtime.call("_report_resource_pack_failure", {
+		"message": " ".join(parts),
+		"details": details,
+	})
+
+static func _stage_for_code(code: String, fallback: String) -> String:
+	var upper := code.to_upper()
+	if upper in ["PACK_UNKNOWN", "PACK_CONFIG_INVALID", "PACK_CONFIG_PARAM", "PACK_CONFIG_ERROR"]:
+		return "config"
+	if upper in ["PACK_MOUNT", "PACK_FILE_CONFLICT", "PACK_MOUNT_BUDGET", "PACK_CATALOG_CONFLICT"]:
+		return "mount"
+	if upper in ["PACK_DOWNLOAD_HASH", "PACK_HASH", "DOWNLOAD_HASH_MISMATCH", "DOWNLOAD_SIZE_MISMATCH"]:
+		return "verify_decode"
+	if upper in ["PACK_CACHE", "PACK_RUNTIME_WRITE", "CACHE_WRITE_FAILED", "CACHE_QUOTA_EXCEEDED"]:
+		return "cache_write"
+	if upper.begins_with("PACK_HTTP_") or upper.begins_with("PACK_TRANSPORT_") or upper == "PACK_REQUEST" \
+			or upper == "PACK_HOST_DOWNLOAD" or upper.begins_with("DOWNLOAD_") or upper.begins_with("NETWORK_"):
+		return "download"
+	if upper.begins_with("CACHE_"):
+		return "cache_read"
+	return fallback
+
+static func _sanitize_pack_id(raw_id: String) -> String:
+	if raw_id.is_empty():
+		return ""
+	var safe := RegEx.create_from_string("^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,95}\\z")
+	if safe != null and safe.search(raw_id) != null:
+		return raw_id
+	return "invalid_pack_id"
+
+static func _nonempty_error_code(raw: Variant, fallback: String) -> String:
+	if raw is String:
+		var trimmed: String = raw.strip_edges()
+		if not trimmed.is_empty():
+			return trimmed
+	return fallback
+
+const _KNOWN_TELEMETRY_ERROR_CODES := {
+	"PACK_UNKNOWN": "PACK_UNKNOWN",
+	"PACK_CONFIG_INVALID": "PACK_CONFIG_INVALID",
+	"PACK_CONFIG_PARAM": "PACK_CONFIG_PARAM",
+	"PACK_CONFIG_ERROR": "PACK_CONFIG_ERROR",
+	"PACK_CATALOG_CONFLICT": "PACK_CATALOG_CONFLICT",
+	"PACK_FILE_CONFLICT": "PACK_FILE_CONFLICT",
+	"PACK_MOUNT": "PACK_MOUNT",
+	"PACK_MOUNT_BUDGET": "PACK_MOUNT_BUDGET",
+	"PACK_DOWNLOAD_HASH": "PACK_DOWNLOAD_HASH",
+	"PACK_HASH": "PACK_HASH",
+	"PACK_CACHE": "PACK_CACHE",
+	"PACK_RUNTIME_WRITE": "PACK_RUNTIME_WRITE",
+	"PACK_REQUEST": "PACK_REQUEST",
+	"PACK_ADAPTER": "PACK_ADAPTER",
+	"PACK_ADAPTER_BYTES": "PACK_ADAPTER_BYTES",
+	"PACK_HOST_RETIRED": "PACK_HOST_RETIRED",
+	"PACK_HOST_UNAVAILABLE": "PACK_HOST_UNAVAILABLE",
+	"PACK_HOST_BUSY": "PACK_HOST_BUSY",
+	"PACK_HOST_TIMEOUT": "PACK_HOST_TIMEOUT",
+	"PACK_HOST_DOWNLOAD": "PACK_HOST_DOWNLOAD",
+	"PACK_HOST_BYTES": "PACK_HOST_BYTES",
+	"PACK_HOST_ERROR": "PACK_HOST_ERROR",
+	"RESOURCE_PACK_POLICY": "resource_pack_policy",
+	"ADAPTER_UNAVAILABLE": "ADAPTER_UNAVAILABLE",
+	"ADAPTER_BUSY": "ADAPTER_BUSY",
+	"ADAPTER_REPLY_MISMATCH": "ADAPTER_REPLY_MISMATCH",
+	"ADAPTER_SEQUENCE": "ADAPTER_SEQUENCE",
+	"ABI_MISMATCH": "ABI_MISMATCH",
+	"INSTANCE_RETIRED": "INSTANCE_RETIRED",
+	"DOWNLOAD_TIMEOUT": "DOWNLOAD_TIMEOUT",
+	"DOWNLOAD_FAILED": "DOWNLOAD_FAILED",
+	"DOWNLOAD_NETWORK": "DOWNLOAD_NETWORK",
+	"DOWNLOAD_ABORTED": "DOWNLOAD_ABORTED",
+	"DOWNLOAD_SIZE_MISMATCH": "DOWNLOAD_SIZE_MISMATCH",
+	"DOWNLOAD_HASH_MISMATCH": "DOWNLOAD_HASH_MISMATCH",
+	"NETWORK_ERROR": "NETWORK_ERROR",
+	"NETWORK_OFFLINE": "NETWORK_OFFLINE",
+	"CACHE_BUSY": "CACHE_BUSY",
+	"CACHE_CORRUPT": "CACHE_CORRUPT",
+	"CACHE_UNAVAILABLE": "CACHE_UNAVAILABLE",
+	"CACHE_QUOTA_EXCEEDED": "CACHE_QUOTA_EXCEEDED",
+	"CACHE_READ_FAILED": "CACHE_READ_FAILED",
+	"CACHE_WRITE_FAILED": "CACHE_WRITE_FAILED",
+	"CACHE_RECEIPT_UNAVAILABLE": "CACHE_RECEIPT_UNAVAILABLE",
+	"CACHE_RESULT_UNCONFIRMED": "CACHE_RESULT_UNCONFIRMED",
+	"HOST_UNSUPPORTED": "HOST_UNSUPPORTED",
+	"HOST_ABI_INVALID": "HOST_ABI_INVALID",
+	"HOST_UNAVAILABLE": "HOST_UNAVAILABLE",
+	"HOST_BUSY": "HOST_BUSY",
+	"HOST_TIMEOUT": "HOST_TIMEOUT",
+	"UNAVAILABLE": "UNAVAILABLE",
+	"TIMEOUT": "TIMEOUT",
+	"POLICY_DENIED": "POLICY_DENIED",
+}
+
+static func _sanitize_error_code(raw_code: String) -> String:
+	var upper := raw_code.strip_edges().to_upper()
+	if _KNOWN_TELEMETRY_ERROR_CODES.has(upper):
+		return _KNOWN_TELEMETRY_ERROR_CODES[upper]
+	var http_digits := ""
+	if upper.begins_with("PACK_HTTP_"):
+		http_digits = upper.trim_prefix("PACK_HTTP_")
+	elif upper.begins_with("HTTP_"):
+		http_digits = upper.trim_prefix("HTTP_")
+	if not http_digits.is_empty():
+		var http_re := RegEx.create_from_string("^[1-5][0-9]{2}\\z")
+		if http_re != null and http_re.search(http_digits) != null:
+			return "PACK_HTTP_" + http_digits
+	if upper.begins_with("PACK_TRANSPORT_"):
+		var code_digits := upper.trim_prefix("PACK_TRANSPORT_")
+		var transport_re := RegEx.create_from_string("^[0-9]{1,2}\\z")
+		if transport_re != null and transport_re.search(code_digits) != null:
+			var value := int(code_digits)
+			if value >= 0 and value <= 20:
+				return "PACK_TRANSPORT_%d" % value
+	return "PACK_HOST_ERROR"
+
+static func _sanitize_timeout_kind(raw_kind: String) -> String:
+	return raw_kind if raw_kind in ["idle", "total", "host_response"] else ""
+
+static func _http_status_from_code(code: String) -> int:
+	if not code.begins_with("PACK_HTTP_"):
+		return 0
+	var suffix := code.trim_prefix("PACK_HTTP_")
+	if not suffix.is_valid_int():
+		return 0
+	var status := int(suffix)
+	return status if status >= 100 and status <= 599 else 0
 
 static func _apply_cache_receipt(outcome: PackResult, cache: Dictionary) -> void:
 	var persistence: Variant = cache.get("persistence")
@@ -1238,9 +1636,9 @@ func _clear_capability_cache() -> CacheClearResult:
 		return result
 	result.request_id = Crypto.new().generate_random_bytes(16).hex_encode()
 	result.storage_instance_id = stats.storage_instance_id
-	var task: Object = _capability_host.call("get_cached_resource", {"kind": "cache_clear",
+	var task: Variant = _capability_host.call("get_cached_resource", {"kind": "cache_clear",
 		"request_id": result.request_id, "storage_instance_id": stats.storage_instance_id,
-		"expected_epoch": stats.cache_epoch}) as Object
+		"expected_epoch": stats.cache_epoch})
 	if not ResourceTask.is_task(task):
 		result.error = "ADAPTER_REPLY_MISMATCH"
 		return result
@@ -1251,7 +1649,7 @@ func _clear_capability_cache() -> CacheClearResult:
 	_cache_clear_tasks.append(task)
 	var deadline := Time.get_ticks_msec() + 30000
 	var tree := get_tree()
-	while generation == _generation and is_inside_tree() and _capability_current() and Time.get_ticks_msec() < deadline:
+	while generation == _generation and is_inside_tree() and _capability_current() and is_instance_valid(task) and Time.get_ticks_msec() < deadline:
 		if task.call("is_completed"):
 			var row := ResourceTask.result(task)
 			if generation != _generation or not _capability_current(): break
@@ -1266,7 +1664,7 @@ func _clear_capability_cache() -> CacheClearResult:
 	_cache_clear_tasks.erase(task)
 	if generation != _generation or not is_inside_tree() or not _capability_current():
 		result.error = "INSTANCE_RETIRED"
-	elif not task.call("is_completed"):
+	elif not is_instance_valid(task) or not task.call("is_completed"):
 		result.error = "CACHE_RESULT_UNCONFIRMED"
 	if owns_task: ResourceTask.cancel(task)
 	return result

@@ -17,8 +17,14 @@ const MAX_PACKETS_PER_TRANSPORT := 256
 const MAX_QUEUED_PACKETS := 4096
 const MAX_QUEUED_BYTES := 8 * 1024 * 1024
 
+class BackendBinding extends RefCounted:
+	var connected: Callable
+	var disconnected: Callable
+	var setup_revision := 0
+	var setup_depth := 0
+
 var _transports: Dictionary = {}
-var _bindings: Dictionary = {}
+var _bindings: Dictionary[String, BackendBinding] = {}
 var _routes: Dictionary = {}
 var _epochs: Dictionary = {}
 var _next_epoch := 0
@@ -26,7 +32,19 @@ var _announced: Dictionary = {}
 var _membership: Array[Dictionary] = []
 var _event_hold := 0
 var _dispatching := false
-var _packets: Array[Dictionary] = []
+
+class QueuedPacket extends RefCounted:
+	var peer: int
+	var channel: int
+	var mode: MultiplayerPeer.TransferMode
+	var enet_fragment: bool
+	var enqueued_us: int
+	var data: PackedByteArray
+
+# Ring capacity follows peak occupancy, not cumulative traffic.
+var _packets: Array[QueuedPacket] = []
+var _packet_head := 0
+var _packet_count := 0
 var _queued_bytes := 0
 var _target := 0
 var _channel := 0
@@ -42,11 +60,12 @@ func add_transport(kind: String, peer: MultiplayerPeer) -> Error:
 		return ERR_INVALID_PARAMETER
 	_transports[kind] = peer
 	if (peer is ENetMultiplayerPeer or peer.has_method("_enet_pop_counters")) and peer.is_server_relay_supported(): _traffic[kind] = Traffic.new()
-	var connected := _on_connected.bind(kind, peer)
-	var disconnected := _on_disconnected.bind(kind, peer)
-	_bindings[kind] = [connected, disconnected]
-	peer.peer_connected.connect(connected)
-	peer.peer_disconnected.connect(disconnected)
+	var binding := BackendBinding.new()
+	binding.connected = _on_connected.bind(kind, peer)
+	binding.disconnected = _on_disconnected.bind(kind, peer)
+	_bindings[kind] = binding
+	peer.peer_connected.connect(binding.connected)
+	peer.peer_disconnected.connect(binding.disconnected)
 	peer.refuse_new_connections = _refuse
 	return OK
 
@@ -55,9 +74,9 @@ func remove_transport(kind: String) -> void:
 	var peer: MultiplayerPeer = _transports.get(kind)
 	if peer == null:
 		return
-	var bindings: Array = _bindings[kind]
-	peer.peer_connected.disconnect(bindings[0])
-	peer.peer_disconnected.disconnect(bindings[1])
+	var binding := _bindings[kind]
+	peer.peer_connected.disconnect(binding.connected)
+	peer.peer_disconnected.disconnect(binding.disconnected)
 	_transports.erase(kind)
 	_traffic.erase(kind)
 	_bindings.erase(kind)
@@ -78,11 +97,13 @@ func _delivery_backend(id: int) -> MultiplayerPeer:
 
 
 func _send_buffered_bytes(id: int) -> int:
-	var backend: MultiplayerPeer = _transports.get(transport_for_peer(id))
-	if _closed or backend == null or backend.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED: return -2
+	var epoch: int = _epochs.get(id, 0)
+	var backend := _delivery_backend(id)
+	if backend == null or backend.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED: return -2
 	var rtc := backend as WebRTCMultiplayerPeer
-	if rtc == null: return -1
-	return preload("./webrtc_channel_peer.gd")._send_buffered_bytes(rtc, id)
+	var amount := -1 if rtc == null else preload("./webrtc_channel_peer.gd")._send_buffered_bytes(rtc, id)
+	# A provider callback can retire or replace this connection during sampling.
+	return amount if _epochs.get(id, 0) == epoch else -2
 
 
 ## Returns the sorted ids of connected remote peers, optionally only those of [param kind].
@@ -141,11 +162,33 @@ func _dispatch_membership() -> void:
 			peer_disconnected.emit(id)
 	_dispatching = false
 
+func _grow_packet_ring() -> void:
+	# The ring is full. Linearize a wrapped FIFO before changing its modulus.
+	if _packet_head != 0:
+		var ordered := _packets.slice(_packet_head)
+		ordered.append_array(_packets.slice(0, _packet_head))
+		_packets = ordered
+		_packet_head = 0
+	_packets.resize(clampi(_packet_count * 2, 1, MAX_QUEUED_PACKETS))
+
 func _discard_packets(id: int) -> void:
-	for index in range(_packets.size() - 1, -1, -1):
-		if int(_packets[index]["peer"]) == id:
-			_queued_bytes -= (_packets[index]["data"] as PackedByteArray).size()
-			_packets.remove_at(index)
+	# Compact in FIFO order, including across wrap. Swap into earlier holes
+	# to keep each reusable slot unique and release only the departing peer.
+	var kept := 0
+	for offset in _packet_count:
+		var index := (_packet_head + offset) % _packets.size()
+		var packet := _packets[index]
+		if packet.peer == id:
+			_queued_bytes -= packet.data.size()
+			packet.data = PackedByteArray()
+			continue
+		if kept != offset:
+			var target := (_packet_head + kept) % _packets.size()
+			_packets[index] = _packets[target]
+			_packets[target] = packet
+		kept += 1
+	_packet_count = kept
+	if kept == 0: _packet_head = 0
 
 func _is_server() -> bool:
 	return true
@@ -165,27 +208,30 @@ func _get_max_packet_size() -> int:
 	return 65535
 
 func _get_available_packet_count() -> int:
-	return _packets.size()
+	return _packet_count
 
 func _get_packet_peer() -> int:
-	return int(_packets[0]["peer"]) if not _packets.is_empty() else 0
+	return _packets[_packet_head].peer if _packet_count else 0
 
 func _get_packet_channel() -> int:
-	return int(_packets[0]["channel"]) if not _packets.is_empty() else 0
+	return _packets[_packet_head].channel if _packet_count else 0
 
 func _get_packet_mode() -> MultiplayerPeer.TransferMode:
-	return _packets[0]["mode"] if not _packets.is_empty() else MultiplayerPeer.TRANSFER_MODE_RELIABLE
+	return _packets[_packet_head].mode if _packet_count else MultiplayerPeer.TRANSFER_MODE_RELIABLE
 
 func _enet_is_unreliable_fragment() -> bool:
-	return not _packets.is_empty() and bool(_packets[0].get("enet_unreliable_fragment", false))
+	return _packet_count > 0 and _packets[_packet_head].enet_fragment
 
 func _get_packet_script() -> PackedByteArray:
-	if _packets.is_empty():
+	if _packet_count == 0:
 		return PackedByteArray()
-	var packet: Dictionary = _packets.pop_front()
-	ServerPerf.elapsed(&"composite_queue_wait_ms", int(packet.get("perf_enqueued_us", 0)))
-	var data: PackedByteArray = packet["data"]
+	var packet := _packets[_packet_head]
+	var data := packet.data
+	packet.data = PackedByteArray()
+	_packet_count -= 1
+	_packet_head = (_packet_head + 1) % _packets.size() if _packet_count else 0
 	_queued_bytes -= data.size()
+	ServerPerf.elapsed(&"composite_queue_wait_ms", packet.enqueued_us)
 	return data
 
 func _set_target_peer(id: int) -> void:
@@ -208,30 +254,56 @@ func _put_packet_script(data: PackedByteArray) -> Error:
 		return ERR_UNCONFIGURED
 	if data.is_empty() or data.size() > _get_max_packet_size() or _channel < 0:
 		return ERR_INVALID_PARAMETER
-	if _target > 0 and not _routes.has(_target):
+	# Earlier recipients can trigger a nested send or a same-id reconnect.
+	# A route created after this point cannot be an original recipient.
+	var target := _target
+	var channel := _channel
+	var mode := _mode
+	var last_epoch := _next_epoch
+	if target > 0 and not _routes.has(target):
 		return ERR_INVALID_PARAMETER
 	var result := OK
 	# A positive target already passed route validation. Broadcast and exclusion
 	# preserve the complete ordered roster; directed sends need only one route.
 	var recipients: Array[int] = []
-	if _target > 0: recipients.append(_target)
+	if target > 0: recipients.append(target)
 	else: recipients = connected_peer_ids()
 	for id: int in recipients:
-		if (_target > 0 and id != _target) or (_target < 0 and id == -_target):
+		if target < 0 and id == -target:
 			continue
-		var peer: MultiplayerPeer = _transports.get(_routes[id])
-		if peer == null:
-			continue
-		if not _can_send(peer, id):
+		var epoch: int = _epochs.get(id, 0)
+		if epoch == 0 or epoch > last_epoch:
 			result = ERR_CONNECTION_ERROR
 			continue
-		peer.set_target_peer(id)
-		peer.transfer_channel = _channel
-		peer.transfer_mode = _mode
-		var error := peer.put_packet(data)
+		var error := _send_to(id, epoch, data, channel, mode)
 		if error != OK:
 			result = error
 	return result
+
+func _send_to(id: int, epoch: int, data: PackedByteArray, channel: int, mode: MultiplayerPeer.TransferMode) -> Error:
+	var kind: String = _routes[id]
+	var peer: MultiplayerPeer = _transports[kind]
+	var binding := _bindings[kind]
+	# The backend shares its target, channel and mode across all recipients.
+	# Allow one nested setup. If it overwrites these fields, prepare again
+	# once before handing off any bytes. Never retry put_packet itself.
+	if binding.setup_depth >= 2: return ERR_BUSY
+	for _attempt in 2:
+		binding.setup_depth += 1
+		if _closed or not _can_send(peer, id) or _epochs.get(id, 0) != epoch:
+			binding.setup_depth -= 1
+			return ERR_CONNECTION_ERROR
+		binding.setup_revision += 1
+		var revision := binding.setup_revision
+		peer.set_target_peer(id)
+		peer.transfer_channel = channel
+		peer.transfer_mode = mode
+		binding.setup_depth -= 1
+		if _epochs.get(id, 0) != epoch:
+			return ERR_CONNECTION_ERROR
+		if revision == binding.setup_revision:
+			return peer.put_packet(data)
+	return ERR_BUSY
 
 func _can_send(peer: MultiplayerPeer, id: int) -> bool:
 	if peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED: return false
@@ -280,7 +352,7 @@ func _poll() -> void:
 		var count := 0
 		while not _closed and _transports.get(kind) == peer \
 				and peer.get_available_packet_count() > 0 and count < MAX_PACKETS_PER_TRANSPORT \
-				and _packets.size() < MAX_QUEUED_PACKETS \
+				and _packet_count < MAX_QUEUED_PACKETS \
 				and _queued_bytes <= MAX_QUEUED_BYTES - _get_max_packet_size():
 			var id := peer.get_packet_peer()
 			var channel := peer.get_packet_channel()
@@ -291,9 +363,19 @@ func _poll() -> void:
 			if _routes.get(id, "") != kind or data.is_empty() or data.size() > _get_max_packet_size():
 				continue
 			# No raw-protocol validation here: channel 0 and all RPC modes are valid.
-			var packet := {"peer": id, "channel": channel, "mode": mode, "data": data, "perf_enqueued_us": ServerPerf.begin()}
-			if enet_fragment: packet["enet_unreliable_fragment"] = true
-			_packets.append(packet)
+			if _packet_count == _packets.size(): _grow_packet_ring()
+			var tail := (_packet_head + _packet_count) % _packets.size()
+			var packet := _packets[tail]
+			if packet == null:
+				packet = QueuedPacket.new()
+				_packets[tail] = packet
+			packet.peer = id
+			packet.channel = channel
+			packet.mode = mode
+			packet.enet_fragment = enet_fragment
+			packet.data = data
+			packet.enqueued_us = ServerPerf.begin()
+			_packet_count += 1
 			_queued_bytes += data.size()
 		if perf_poll > 0 and not _closed and _transports.get(kind) == peer:
 			pending += peer.get_available_packet_count()
@@ -303,7 +385,7 @@ func _poll() -> void:
 	ServerPerf.elapsed(&"transport_poll_ms", perf_poll)
 	ServerPerf.sample(&"packets_drained", drained)
 	ServerPerf.sample(&"native_pending_packets", pending)
-	ServerPerf.sample(&"composite_queued_packets", _packets.size())
+	ServerPerf.sample(&"composite_queued_packets", _packet_count)
 	ServerPerf.sample(&"transport_cap_hits", cap_hits)
 
 func _disconnect_peer(id: int, force: bool) -> void:
@@ -335,9 +417,9 @@ func _close() -> void:
 	_closed = true
 	for kind: String in _transports.keys():
 		var peer: MultiplayerPeer = _transports[kind]
-		var bindings: Array = _bindings[kind]
-		peer.peer_connected.disconnect(bindings[0])
-		peer.peer_disconnected.disconnect(bindings[1])
+		var binding := _bindings[kind]
+		peer.peer_connected.disconnect(binding.connected)
+		peer.peer_disconnected.disconnect(binding.disconnected)
 		peer.close()
 	_transports.clear()
 	_traffic.clear()
@@ -347,6 +429,8 @@ func _close() -> void:
 	_announced.clear()
 	_membership.clear()
 	_packets.clear()
+	_packet_head = 0
+	_packet_count = 0
 	_queued_bytes = 0
 
 
@@ -362,7 +446,7 @@ func _lag_transport_summary(limit := 4) -> Dictionary:
 		if source != null: traffic[kind + "_udp"] = _traffic[kind].snapshot(source.host if source is ENetMultiplayerPeer else source)
 	return {"coverage": "aggregate_only", "transport": "mixed", "traffic": traffic,
 		"peer_details_omitted": true, "omitted_transports": maxi(0, _traffic.size() - traffic.size()),
-		"queued_packets": _packets.size(), "queued_bytes": _queued_bytes}
+		"queued_packets": _packet_count, "queued_bytes": _queued_bytes}
 
 
 func _lag_transport_snapshot() -> Dictionary:
@@ -380,7 +464,10 @@ func _lag_transport_snapshot() -> Dictionary:
 			value["coverage"] = "enet"
 		elif native_views.has(kind):
 			var view: Dictionary = native_views[kind]
-			value.merge(view.get("peers", {}).get(str(id), {}))
+			var link: Dictionary = view.get("peers", {}).get(str(id), {})
+			# The composite owns the transport and epoch. The backend owns coverage.
+			value["coverage"] = link.get("coverage", value.coverage)
+			value.merge(link)
 		elif source is WebRTCMultiplayerPeer and source.has_peer(id):
 			value.merge(SessionMetrics._webrtc_link_snapshot(source.get_peer(id).get("connection"), source.get_unique_id() == 1))
 		peers[str(id)] = value

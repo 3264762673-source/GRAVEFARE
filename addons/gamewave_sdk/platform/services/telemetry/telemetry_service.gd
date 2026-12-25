@@ -30,6 +30,27 @@ class KeyInfo extends RefCounted:
 		sensitive = blocked
 		encoded_bytes = size
 
+## Internal single-use evidence from one successful request to the same provider.
+class ExitBatchReceipt extends RefCounted:
+	var destination: String
+	var valid_until_ms: int
+	var target_bytes: int
+	func _init(url: String, received: int, body_bytes: int, elapsed_ms: int) -> void:
+		destination = url
+		valid_until_ms = received + 15000
+		# Aim below half the five-second HTTP deadline so healthy public-internet
+		# RTTs ramp quickly past 1 KiB while slow uplinks (e.g. 1000 B/s) stay
+		# safely within the request timeout.
+		target_bytes = clampi(int(float(body_bytes) * 2500.0 / float(maxi(1, elapsed_ms))), 1024, 32768)
+
+## Internal single-use durable persistence evidence from the host during exit.
+class ExitHandoffReceipt extends RefCounted:
+	var destination: String
+	var valid_until_ms: int
+	func _init(url: String, received: int) -> void:
+		destination = url
+		valid_until_ms = received + 15000
+
 const MAX_CACHED_KEYS := 128
 var _key_info: Dictionary[String, KeyInfo] = {}
 
@@ -56,10 +77,19 @@ const MAX_EVENT_PAYLOAD_BYTES := 32768
 const PREFERRED_BATCH_BYTES := 1024
 ## Sparse session observations share one small body without bypassing upload credit.
 const SESSION_BATCH_BYTES := 4096
-## Internal names eligible for the bounded session reserve.
-const SESSION_EVENT_NAMES := ["gamewave.playtime", "gamewave.client_lifecycle"]
+## Independently negotiated contiguous playtime segments.
+const EFFECTIVE_EVENT := "gamewave.effective_playtime"
+## Maximum time since original admission, including repeated gameplay upload pauses.
+const _PLAYTIME_RESIDENCE_MS := 60 * 60 * 1000
+## Final SDK failures and post-frame errors require a capable independent route.
+const START_RESULT := "common_app_gamestart_status"
+## A single SDK-owned failure after the playable draw.
+const GAMEPLAY_ERROR := "common_app_gameplay_error"
+const _RUNTIME_EVENTS := [START_RESULT, GAMEPLAY_ERROR]
+## Session-scoped records share the account fence regardless of priority.
+const SESSION_EVENT_NAMES := ["gamewave.playtime", "gamewave.client_lifecycle", EFFECTIVE_EVENT] + _RUNTIME_EVENTS
 ## Internal records protected from bulk-log admission shortcuts.
-const PRIORITY_EVENT_NAMES := ["gamewave.playtime", "gamewave.client_lifecycle", "gamewave.monitoring_snapshot"]
+const PRIORITY_EVENT_NAMES := SESSION_EVENT_NAMES + ["gamewave.monitoring_snapshot"]
 const HEALTH_QUEUE_RESERVE_BYTES := 4096
 const MAX_STRING_LENGTH := 512
 const MAX_PAYLOAD_DEPTH := 6
@@ -117,6 +147,19 @@ var _separate_in_flight_events := 0
 var _auth_random := RandomNumberGenerator.new()
 var _auth_failures := 0
 var _separate_auth_failures := 0
+# A successful receipt may relax grouping on this route only, never pacing.
+const _FAST_RECEIPT_MS := 200
+const _FAST_RECEIPT_VALID_MS := 15000
+var _fast_until_ms := 0
+var _separate_fast_until_ms := 0
+var _fast_destination := ""
+var _separate_fast_destination := ""
+var _exit_receipt: ExitBatchReceipt
+var _separate_exit_receipt: ExitBatchReceipt
+var _exit_handoff: ExitHandoffReceipt
+var _separate_exit_handoff: ExitHandoffReceipt
+var _next_expiry_warning_ms := 0
+var _reported_expiries := 0
 var _provider_generation := 0
 var _separate_provider_generation := 0
 var _provider: Variant
@@ -124,8 +167,37 @@ var _separate_provider: Variant
 var _requests := Requests.new()
 var _client: PlatformClient
 var _lifecycle_route_supported: Callable
+var _session_route_supported: Callable
+var _runtime_channel_provider: Callable
+var _play_session_validator: Callable
+var _launch_channel := "public"
+var _channel_generation := 0
 var _events: RefCounted
 var _flush_operation: RefCounted
+
+## Internal binding retained only for Web observations recovered after CPU
+## refusal. Direct admissions still follow compatible provider replacements.
+class ObservationRoute extends RefCounted:
+	# A context callback can end retries during normalization. This gate
+	# affects only new admissions, never delivery of an accepted prefix.
+	var admission_open := true
+	var service: int
+	var provider: int
+	var channel: int
+	var identity: int
+	var destination: String
+	func _init(telemetry: PlatformTelemetry) -> void:
+		service = telemetry.get_instance_id()
+		provider = telemetry._separate_provider_generation
+		channel = telemetry._channel_generation
+		identity = telemetry._entry_identity_generation
+		destination = telemetry._http_destination(telemetry._separate_provider)
+	func current(telemetry: PlatformTelemetry) -> bool:
+		return service == telemetry.get_instance_id() and not telemetry._closed \
+			and provider == telemetry._separate_provider_generation \
+			and channel == telemetry._channel_generation and identity == telemetry._entry_identity_generation \
+			and destination == telemetry._http_destination(telemetry._separate_provider)
+
 ## Internal immutable event, one current-format encoding and original admission accounting.
 class QueueEntry extends RefCounted:
 	var event: Dictionary
@@ -135,13 +207,19 @@ class QueueEntry extends RefCounted:
 	var runtime_metadata: bool
 	var session_event: bool
 	var health_event: bool
+	var playtime_evidence: bool
 	var incidents_checked: bool
 	var has_incidents: bool
 	var size: int
 	var admitted_ms: int
 	var attempts: int
-	var incident_pause_ms: int
+	var admitted_pause_ms: int
 	var playtime_owner: String
+	var channel_generation := -1
+	var entry_context_generation := -1
+	var captured_subject := ""
+	var play_session_id := ""
+	var recovery: ObservationRoute
 	func _init(value: Dictionary, encoded_size: int, now: int, encoded := "", mobile := false, metadata := false) -> void:
 		event = value
 		encoded_json = encoded if not encoded.is_empty() else EnvelopeCodec.encode_event(value, mobile, metadata)
@@ -149,8 +227,11 @@ class QueueEntry extends RefCounted:
 		mobile_log = mobile
 		runtime_metadata = metadata
 		var name: Variant = value.get("event_name", "")
-		session_event = name in ["gamewave.playtime", "gamewave.client_lifecycle"]
+		session_event = PlatformTelemetry._uses_session_reserve(value)
 		health_event = name == "gamewave.monitoring_snapshot"
+		var payload: Variant = value.get("payload")
+		playtime_evidence = name == EFFECTIVE_EVENT or (name == "gamewave.client_lifecycle" \
+			and payload is Dictionary and payload.get("action") is String and payload.action == "first_playable_frame")
 		size = encoded_size
 		admitted_ms = now
 
@@ -160,6 +241,22 @@ class QueueReplacement extends RefCounted:
 	var bytes: int
 	var stale: bool
 	var eviction: bool
+
+## Internal legacy emit entry carrying channel, identity and play-session fencing.
+class LegacyEntry extends RefCounted:
+	var event: Dictionary
+	var channel_generation := -1
+	var entry_context_generation := -1
+	var playtime_owner := ""
+	var captured_subject := ""
+	var play_session_id := ""
+	func _init(value: Dictionary, channel := -1, entry_gen := -1, owner := "", subject := "", play_session := "") -> void:
+		event = value
+		channel_generation = channel
+		entry_context_generation = entry_gen
+		playtime_owner = owner
+		captured_subject = subject
+		play_session_id = play_session
 
 ## Internal shared traversal allowance for one payload, not per nested container.
 class SanitizeBudget extends RefCounted:
@@ -244,7 +341,7 @@ var _primary_wake_revision := 0
 var _separate_wake_revision := 0
 var _closed_generation := 0
 var _queue: Array[QueueEntry] = []
-var _legacy_queue: Array[Dictionary] = []
+var _legacy_queue: Array[LegacyEntry] = []
 ## Second upload destination for `separate_host_event_names`. Retries and
 ## authentication remain route-local; live requests share one bounded upload lease.
 var _separate_queue: Array[QueueEntry] = []
@@ -263,16 +360,33 @@ var _event_sequence := 0
 var _event_id_middle := "-%d-" % get_instance_id()
 var _prefer_separate := false
 var _session_batches := 0
+var _exit_uploads_held := false
+var _host_exiting := false
 var _primary_blocked_ms := 0
 var _separate_blocked_ms := 0
+var _primary_waiting_for_credit := false
+var _separate_waiting_for_credit := false
 var _context: Dictionary = {}
 var _context_provider: Callable
 const EntryContextSnapshot := preload("res://addons/gamewave_sdk/platform/protocol/codec/entry_context_codec.gd")
+
+# Internal. During reauthentication the bound launch still owns queued reports.
+# Hold at most one filtered observation for the incoming credential separately.
+class PendingApp:
+	var fields := {}
+	var game := ""
+	var release := ""
+
+var _pending_app: PendingApp
 var _entry_context: EntryContextSnapshot.Snapshot
+var _runtime_app := {}
 var _entry_context_subject := ""
 var _entry_context_game := ""
 var _entry_context_release := ""
 var _entry_context_retired := false
+var _entry_context_generation := 0
+var _entry_identity_generation := -1
+var _retired_proof_digest := ""
 # Admission observations have one owner: the service that increments them.
 var _cpu_preparation_rejected_events := 0
 var _ordinary_cpu_refused_events := 0
@@ -290,28 +404,66 @@ var _stats := {
 	"filtered": 0,
 	"sent": 0,
 	"failed": 0,
+	"handed_off_batches": 0,
+	"handed_off_events": 0,
+	"server_uploaded_batches": 0,
+	"server_uploaded_events": 0,
 }
 
-# Keep the proof outside public event/run-state contexts. Host refreshes without
-# this optional metadata preserve the original launch snapshot.
-func _receive_entry_context(context: Dictionary) -> void:
-	if _entry_context_retired or _entry_context != null:
+# A trip through testing also invalidates public work that has not yet retried.
+func _observe_launch_channel(channel: String) -> void:
+	if channel == _launch_channel: return
+	_launch_channel = channel
+	_channel_generation += 1
+	_clear_entry_context()
+
+func _retired_proof(snapshot: EntryContextSnapshot.Snapshot) -> bool:
+	return snapshot != null and not _retired_proof_digest.is_empty() and snapshot.proof.sha256_text() == _retired_proof_digest
+
+# Keep the proof outside public event/run-state contexts. Only the current
+# lifecycle delivery can complete a snapshot after replacing credentials.
+func _receive_entry_context(context: Dictionary, identity_generation := -1) -> void:
+	if identity_generation != _entry_identity_generation: return
+	if context.has("channel"): _observe_launch_channel(str(context.channel))
+	if _entry_context_retired and identity_generation < 0: return
+	if _pending_app == null and _entry_context != null and (not _runtime_app.is_empty() or not context.has("app_context")): return
+	var next := EntryContextSnapshot.parse(context.get("entry_context"))
+	if _retired_proof(next): return
+	var app := EntryContextSnapshot.runtime_app(context.get("app_context"))
+	if next == null and app.is_empty(): return
+	var game := str(context.get("game_id", ""))
+	var release := str(context.get("release_id", ""))
+	if _pending_app != null:
+		if next == null:
+			if _pending_app.fields.is_empty():
+				_pending_app.fields = app
+				_pending_app.game = game
+				_pending_app.release = release
+			return
+		if _entry_context != null and next.proof == _entry_context.proof: return
+		# A distinct proof can arrive before the replacement authenticates.
+		_activate_replacement("")
+	_entry_context_retired = false
+	var subject := str(_current_context().get("player_id", ""))
+	# Launch and first identity can deliver the two snapshots in either order.
+	# A refresh may fill a missing half but cannot rebind a frozen launch.
+	var same := not game.is_empty() and not release.is_empty() and _entry_context_game == game \
+		and _entry_context_release == release and (_entry_context_subject.is_empty() or _entry_context_subject == subject)
+	if _entry_context != null:
+		if same and (not context.has("entry_context") or (next != null and next.to_wire() == _entry_context.to_wire())):
+			_runtime_app = app
 		return
-	var raw: Variant = context.get("entry_context")
-	if raw == null:
-		return
-	var next := EntryContextSnapshot.parse(raw)
-	if next == null:
-		return
+	if not _runtime_app.is_empty() and next == null: return
+	if not same or _runtime_app.is_empty(): _runtime_app = app
 	_entry_context = next
-	_entry_context_subject = str(_current_context().get("player_id", ""))
-	_entry_context_game = str(context.get("game_id", ""))
-	_entry_context_release = str(context.get("release_id", ""))
+	_entry_context_subject = subject
+	_entry_context_game = game
+	_entry_context_release = release
 
 # Observe the live owner independently of event production. Captured error
 # scopes may arrive late and must not select or retire the current owner.
 func _update_entry_context_subject() -> void:
-	if _entry_context == null:
+	if _entry_context == null and _runtime_app.is_empty():
 		return
 	var subject := str(_current_context().get("player_id", ""))
 	if subject.is_empty():
@@ -319,39 +471,67 @@ func _update_entry_context_subject() -> void:
 	if _entry_context_subject.is_empty():
 		_entry_context_subject = subject
 	elif subject != _entry_context_subject:
-		_entry_context = null
-		_entry_context_retired = true
+		_activate_replacement(subject)
+	elif _pending_app != null:
+		# A token refresh keeps the original launch and may fill a missing half.
+		if _runtime_app.is_empty() and not _pending_app.game.is_empty() and not _pending_app.release.is_empty() \
+				and _pending_app.game == _entry_context_game and _pending_app.release == _entry_context_release:
+			_runtime_app = _pending_app.fields
+		_pending_app = null
 
-# Before a first successful authentication, a replacement credential cannot
-# establish that an older source belongs to the same account.
-func _retire_unbound_entry_context() -> void:
-	if _entry_context != null and _entry_context_subject.is_empty():
-		_entry_context = null
-		_entry_context_retired = true
+func _activate_replacement(subject: String) -> void:
+	var pending := _pending_app
+	_clear_entry_context()
+	_entry_context_retired = pending == null or pending.fields.is_empty()
+	if _entry_context_retired: return
+	_runtime_app = pending.fields
+	_entry_context_game = pending.game
+	_entry_context_release = pending.release
+	_entry_context_subject = subject
+
+# The new credential may repeat the old launch envelope. Keep only a digest
+# of the retired proof, never the credential or a history of prior accounts.
+func _clear_entry_context() -> void:
+	_pending_app = null
+	if _entry_context != null: _retired_proof_digest = _entry_context.proof.sha256_text()
+	_entry_context = null
+	_runtime_app = {}
+	_entry_context_subject = ""
+	_entry_context_generation += 1
 
 
 # Only a new lifecycle identity delivery may install a replacement source.
 # Ordinary host refreshes still cannot overwrite the frozen snapshot.
 # Initial delivery and recovery after credential loss preserve an unchanged
 # source, but must still accept a different valid snapshot.
-func _replace_entry_context_identity(context: Dictionary, retire_unbound := true) -> void:
+func _replace_entry_context_identity(context: Dictionary, retire_unbound := true, identity_generation := -1) -> void:
+	if identity_generation < _entry_identity_generation: return
+	_entry_identity_generation = identity_generation
+	_pending_app = null
+	if context.has("channel"): _observe_launch_channel(str(context.channel))
 	var next := EntryContextSnapshot.parse(context.get("entry_context"))
-	if next == null or (_entry_context != null and next.to_wire() == _entry_context.to_wire()):
-		if retire_unbound:
-			_retire_unbound_entry_context()
+	if next == null or _retired_proof(next) or (_entry_context != null and next.proof == _entry_context.proof):
+		if not _entry_context_subject.is_empty():
+			_pending_app = PendingApp.new()
+		elif retire_unbound:
+			var had_entry := _entry_context != null or not _runtime_app.is_empty()
+			_clear_entry_context()
+			if had_entry:
+				_entry_context_retired = true
 		return
-	_entry_context = null
-	_entry_context_subject = ""
+	if retire_unbound or _entry_context != null: _clear_entry_context()
 	_entry_context_retired = false
-	_receive_entry_context(context)
+	_receive_entry_context(context, identity_generation)
 
 
 func _has_retired_entry_context(event: Dictionary) -> bool:
-	return event.has("entry_context") and (_entry_context == null or event.entry_context != _entry_context.to_wire())
+	if event.has("entry_context") and (_entry_context == null or event.entry_context != _entry_context.to_wire()):
+		return true
+	return event.has("app_context") and (_runtime_app.is_empty() or event.app_context != _runtime_app)
 
 
 func _entry_context_waits_for_identity(event: Dictionary) -> bool:
-	return event.has("entry_context") and str(_current_context().get("player_id", "")) != _entry_context_subject
+	return (event.has("entry_context") or event.has("app_context")) and str(_current_context().get("player_id", "")) != _entry_context_subject
 
 
 func _init(client: PlatformClient = null) -> void:
@@ -363,7 +543,7 @@ func _init(client: PlatformClient = null) -> void:
 func start_client_error_capture(host: Node) -> void:
 	if _closed or is_instance_valid(_client_errors): return
 	if separate_host_event_names.is_empty():
-		separate_host_event_names = ["gamewave.monitoring_snapshot", "gamewave.client_error", "gamewave.playtime", "gamewave.client_lifecycle"]
+		separate_host_event_names = ["gamewave.monitoring_snapshot", "gamewave.client_error"] + SESSION_EVENT_NAMES
 	_client_errors = ClientErrorReporter.new()
 	_client_errors.name = "ClientErrorReporter"
 	host.add_child(_client_errors)
@@ -376,7 +556,15 @@ func configure_provider(provider: Variant) -> void:
 	var operation := _flush_operation
 	_flush_operation = null
 	var changed: bool = _provider != provider
-	if changed: _provider_generation += 1
+	if changed:
+		_provider_generation += 1
+		_fast_until_ms = 0
+		_fast_destination = ""
+		_exit_receipt = null
+		_exit_handoff = null
+		if not _legacy_queue.is_empty():
+			_stat_dropped += _legacy_queue.size()
+			_legacy_queue.clear()
 	_provider = provider
 	var generation := _provider_generation
 	_invalidate_drain(false)
@@ -396,6 +584,14 @@ func configure_separate_provider(provider: Variant) -> void:
 	_flush_operation = null
 	if _separate_provider != provider:
 		_separate_provider_generation += 1
+		# Only queued entries can be retired here. The physical request
+		# keeps its lease and accounting until its own completion.
+		for i in range(_separate_queue.size() - 1, -1, -1):
+			if _retire_stale_observation(_separate_queue[i]): _separate_queue.remove_at(i)
+		_separate_fast_until_ms = 0
+		_separate_fast_destination = ""
+		_separate_exit_receipt = null
+		_separate_exit_handoff = null
 	_separate_provider = provider
 	var generation := _separate_provider_generation
 	_invalidate_drain(true)
@@ -434,6 +630,25 @@ func set_context(context: Dictionary) -> void:
 	_context = context.duplicate(true)
 	_update_entry_context_subject()
 	_refresh_client_error_scope()
+
+
+# Internal only. Even launches without either identifier have an owner.
+func _entry_observation_generation() -> Vector2i:
+	return Vector2i(_entry_identity_generation, _channel_generation)
+
+
+# Detached scalar attribution for passive entry spans. Never returns proof,
+# credentials, principal data, or a synthetic replacement launch identifier.
+func _entry_observation_ids() -> Dictionary:
+	var ids := {}
+	if _entry_context_retired: return ids
+	if _entry_context != null:
+		if EntryContextSnapshot.identifier(_entry_context.launch_id): ids["launch_id"] = _entry_context.launch_id
+		var attempt: Variant = _entry_context.payload.get("play_attempt_id")
+		if EntryContextSnapshot.identifier(attempt): ids["play_attempt_id"] = attempt
+	if not ids.has("play_attempt_id") and EntryContextSnapshot.identifier(_runtime_app.get("play_attempt_id")):
+		ids["play_attempt_id"] = _runtime_app.play_attempt_id
+	return ids
 
 
 func configure_context_provider(provider: Callable) -> void:
@@ -536,14 +751,36 @@ func drain_events(clear: bool = true) -> Array:
 
 ## Capture records already own their scope, including meaningful empty IDs.
 ## This internal path shares all queue, filter, routing and retry behavior.
-func _submit_client_errors(records: Array[ClientErrorCapture.Record]) -> void:
+func _submit_client_errors(records: Array[ClientErrorCapture.Record], defer_errors_on_budget := false) -> Array[ClientErrorCapture.Record]:
+	var deferred_errors: Array[ClientErrorCapture.Record] = []
 	for index in records.size():
-		if _work.remaining() == 0:
-			_cpu_preparation_rejected_events += records.size() - index
-			_stat_dropped += records.size() - index
-			break
 		var record: ClientErrorCapture.Record = records[index]
-		_submit(record.to_wire(), record.scope)
+		if _work.remaining() == 0:
+			for rem_idx in range(index, records.size()):
+				var remaining_record: ClientErrorCapture.Record = records[rem_idx]
+				if defer_errors_on_budget and remaining_record.level == "ERROR":
+					deferred_errors.append(remaining_record)
+				else:
+					_cpu_preparation_rejected_events += 1
+					_stat_dropped += 1
+			break
+		var cpu_before := _cpu_rejected_events
+		var res := _submit(record.to_wire(), record.scope)
+		if defer_errors_on_budget and record.level == "ERROR" \
+				and int(res.data.get("accepted", 0)) == 0 \
+				and int(res.data.get("filtered", 0)) == 0 \
+				and _cpu_rejected_events > cpu_before:
+			deferred_errors.append(record)
+	return deferred_errors
+
+
+func _has_client_error_work_budget() -> bool:
+	return _work.remaining() > 0
+
+
+func _has_deferred_client_errors() -> bool:
+	return not _closed and is_instance_valid(_client_errors) and _can_deliver_client_error() \
+		and is_event_name_allowed(ClientErrorCapture.EVENT) and _client_errors.has_pending_errors()
 
 
 func _client_error_scope() -> ClientErrorCapture.Scope:
@@ -561,13 +798,123 @@ func _refresh_client_error_scope() -> void:
 		_client_errors.update_scope(_client_error_scope())
 
 
+func _record_client_diagnostic(origin: String, kind: String, message: String, level: String = "ERROR",
+		component: String = "", details: Dictionary = {}, scope_override: ClientErrorCapture.Scope = null) -> void:
+	if _closed:
+		return
+	var scope := _capture_diagnostic_scope(scope_override, details)
+	if is_instance_valid(_client_errors):
+		var admitted: bool = _client_errors.capture.observe_structured(origin, kind, message, level, component, details, scope)
+		if admitted and _can_deliver_client_error() and _has_client_error_work_budget():
+			_client_errors.drain()
+		elif admitted and _can_deliver_client_error():
+			_client_errors._next_drain_ms = 0
+		return
+	if not _can_deliver_client_error():
+		return
+	_submit(ClientErrorCapture.build_structured_wire(origin, kind, message, level, component, details), scope)
+
+
+func _refresh_launch_channel() -> void:
+	if _runtime_channel_provider.is_valid():
+		var channel := str(_runtime_channel_provider.call())
+		if not channel.is_empty():
+			_observe_launch_channel(channel)
+
+
+func _supports_legacy_provider() -> bool:
+	return is_instance_valid(_provider) and not _supports_batch_provider() and _provider.has_method("emit")
+
+
+func _can_deliver_client_error() -> bool:
+	return _supports_batch_provider() or _routes_separately(ClientErrorCapture.EVENT) or _supports_legacy_provider()
+
+
+func _capture_diagnostic_scope(scope_override: ClientErrorCapture.Scope, details: Dictionary) -> ClientErrorCapture.Scope:
+	_refresh_launch_channel()
+	_update_entry_context_subject()
+	var scope := _client_error_scope() if scope_override == null else scope_override.copy()
+	scope.provenance_tracked = true
+	scope.channel_generation = _channel_generation
+	scope.entry_context_generation = _entry_context_generation
+	scope.entry_identity_generation = _entry_identity_generation
+	var live_subject := str(_current_context().get("player_id", ""))
+	scope.entry_subject = _entry_context_subject if not _entry_context_subject.is_empty() else live_subject
+	scope.account_bound = not scope.entry_subject.is_empty()
+	var raw_play_session: Variant = details.get("play_session_id", "")
+	if raw_play_session is String and not raw_play_session.strip_edges().is_empty():
+		scope.play_session_id = raw_play_session.strip_edges()
+		scope.playtime_owner = _playtime_owner()
+	return scope
+
+
+func _play_session_still_valid(session_id: String, game_id: String, release_id: String) -> bool:
+	if session_id.is_empty():
+		return true
+	if _play_session_validator.is_valid():
+		return bool(_play_session_validator.call(session_id, game_id, release_id))
+	var ctx := _current_context()
+	var live_game := str(ctx.get("game_id", ""))
+	if not live_game.is_empty() and not game_id.is_empty() and live_game != game_id:
+		return false
+	var live_release := str(ctx.get("release_id", ""))
+	if live_release.is_empty():
+		live_release = _entry_context_release
+	if not live_release.is_empty() and not release_id.is_empty() and live_release != release_id:
+		return false
+	return true
+
+
+func _diagnostic_provenance_retired(scope: ClientErrorCapture.Scope) -> bool:
+	if scope == null or not scope.provenance_tracked:
+		return false
+	_refresh_launch_channel()
+	_update_entry_context_subject()
+	if scope.channel_generation >= 0 and scope.channel_generation != _channel_generation:
+		return true
+	if scope.entry_context_generation >= 0 and scope.entry_context_generation != _entry_context_generation:
+		return true
+	var live_subject := str(_current_context().get("player_id", ""))
+	if scope.account_bound:
+		if not live_subject.is_empty() and live_subject != scope.entry_subject:
+			return true
+		if not _entry_context_subject.is_empty() and _entry_context_subject != scope.entry_subject:
+			return true
+	elif _pending_app != null \
+			or (scope.entry_identity_generation >= 0 and _entry_identity_generation != scope.entry_identity_generation):
+		return true
+	if not scope.play_session_id.is_empty():
+		if scope.playtime_owner.is_empty() or _playtime_owner() != scope.playtime_owner:
+			return true
+		if not _play_session_still_valid(scope.play_session_id, scope.game_id, scope.release_id):
+			return true
+	return false
+
+
+func _queued_entry_status(event: Dictionary, channel_gen: int, entry_gen: int, entry_owner: String,
+		captured_subject: String, play_session: String, current_playtime_owner: String) -> String:
+	var live_subject := str(_current_context().get("player_id", ""))
+	if (channel_gen >= 0 and channel_gen != _channel_generation) \
+			or (entry_gen >= 0 and entry_gen != _entry_context_generation) \
+			or (not entry_owner.is_empty() and entry_owner != current_playtime_owner) \
+			or (not captured_subject.is_empty() and not live_subject.is_empty() and live_subject != captured_subject) \
+			or (not captured_subject.is_empty() and not _entry_context_subject.is_empty() and _entry_context_subject != captured_subject) \
+			or (not play_session.is_empty() and not _play_session_still_valid(play_session, str(event.get("game_id", "")), str(event.get("release_id", "")))) \
+			or _has_retired_entry_context(event):
+		return "drop"
+	if _entry_context_waits_for_identity(event) \
+			or (not captured_subject.is_empty() and live_subject != captured_subject):
+		return "wait"
+	return "send"
+
+
 func submit(events: Variant) -> SdkDataResult:
 	# Only a current-frame refusal may skip the generic admission path.
 	# Recheck capacity, priority, closure and provider validity on every call.
 	if events is Dictionary:
 		var raw: Dictionary = events
 		var raw_name: Variant = raw.get("event_name", "")
-		if raw_name in PRIORITY_EVENT_NAMES or _is_health_event_name(raw_name): return _submit(events)
+		if raw_name in PRIORITY_EVENT_NAMES or _is_health_event_name(raw_name) or _is_terminal_sync_timeout(raw): return _submit(events)
 		# Legacy name/type aliases must reach event classification before any
 		# ordinary forecast refusal; canonical single logs retain the fast path.
 		if raw_name == "" and not raw.has("event_name"): return _submit(events)
@@ -584,7 +931,18 @@ func submit(events: Variant) -> SdkDataResult:
 	return _submit(events)
 
 
-func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null, single_emit_counted := false) -> SdkDataResult:
+# Ordinary play intervals use the same queue and allowance as other detail.
+# Only the final interval joins the existing session FIFO.
+static func _uses_session_reserve(event: Dictionary) -> bool:
+	var name: Variant = event.get("event_name", "")
+	if name == GAMEPLAY_ERROR: return false
+	if name != EFFECTIVE_EVENT: return name in SESSION_EVENT_NAMES
+	var payload: Variant = event.get("payload")
+	return payload is Dictionary and payload.get("reason") is String and payload.reason == "stopped"
+
+
+func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
+		single_emit_counted := false, recovery: ObservationRoute = null) -> SdkDataResult:
 	var admission_started := Time.get_ticks_usec()
 	if _closed:
 		return Result.failure("TELEMETRY_CLOSED", "Telemetry is closed", 409)
@@ -593,7 +951,7 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null, s
 		return Result.failure("TELEMETRY_UNSUPPORTED", "This multiplayer-service does not provide the client Telemetry endpoint", 501, {"events": count})
 	_work.time_remaining()
 	var spent_before := _work.used_usec()
-	var single_health: bool = events is Dictionary and _is_health_event_name(events.get("event_name", events.get("type", events.get("name", ""))))
+	var single_health: bool = events is Dictionary and (_is_health_event_name(events.get("event_name", events.get("type", events.get("name", "")))) or _is_terminal_sync_timeout(events))
 	# Passive log storms commonly arrive one event at a time. Refuse those
 	# without allocating a batch plan, scanning queues or normalizing payloads.
 	if events is Dictionary and not single_health and not PRIORITY_EVENT_NAMES.has(events.get("event_name", "")):
@@ -634,11 +992,15 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null, s
 		# The server rejects batches carrying event names outside its allow-list
 		# (400 event_name_not_allowed). Dropping them here keeps the rest of the
 		# pipeline clean instead of burning retries on a permanent rejection.
-		if not is_event_name_allowed(str(raw_name)):
+		if not is_event_name_allowed(str(raw_name)) or (str(raw_name).strip_edges() == EFFECTIVE_EVENT and not _accepts_effective_playtime()):
 			filtered += 1
 			continue
-		var session_event: bool = SESSION_EVENT_NAMES.has(event.get("event_name", ""))
-		var health_event: bool = _is_health_event_name(raw_name)
+		var name := str(raw_name).strip_edges()
+		if name in _RUNTIME_EVENTS and (not _routes_separately(name) or not _supports_session_capability("client_runtime_events")):
+			filtered += 1
+			continue
+		var session_event := _uses_session_reserve(event)
+		var health_event: bool = _is_health_event_name(raw_name) or _is_terminal_sync_timeout(event)
 		if not session_event and not health_event and _budget.pending_events + _legacy_queue.size() >= max_queue_events:
 			_budget.counters.overflow_events += 1
 			_stat_dropped += 1
@@ -654,6 +1016,10 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null, s
 		if not session_event and not health_event:
 			preparation_usec = _work.preparation_limit(available_usec)
 		_admission_deadline_usec = event_started + preparation_usec
+		if captured_scope != null and _diagnostic_provenance_retired(captured_scope):
+			_stat_dropped += 1
+			rejected += 1
+			continue
 		var normalized := _normalize_event(event, captured_scope)
 		if single_emit_counted: _work.charge(Time.get_ticks_usec() - event_started)
 		else: _work.finish(event_started, session_event)
@@ -664,21 +1030,52 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null, s
 			_cpu_preparation_rejected_events += 1
 			rejected += 1
 			continue
-		if normalized.event_name in ["gamewave.playtime", "gamewave.client_lifecycle"] and _playtime_owner().is_empty():
+		# Bind diagnostics to the account without changing their routing or priority.
+		var needs_owner: bool = normalized.event_name in SESSION_EVENT_NAMES or normalized.event_name == "commerce_products_failed"
+		var owner := _playtime_owner() if needs_owner else ""
+		if needs_owner and owner.is_empty():
 			rejected += 1
 			continue
 		var routed_separately := _routes_separately(str(normalized.get("event_name", "")))
+		if recovery != null and not routed_separately:
+			filtered += 1
+			continue
+		if normalized.event_name in _RUNTIME_EVENTS and (not routed_separately or not _has_runtime_attempt(normalized)):
+			filtered += 1
+			continue
 		if not routed_separately and not is_instance_valid(_provider):
 			rejected += 1
 			continue
+		var tracked_provenance := captured_scope != null and captured_scope.provenance_tracked
+		var payload_play_session := ""
+		var normalized_payload: Variant = normalized.get("payload")
+		if normalized_payload is Dictionary and normalized_payload.get("play_session_id") is String:
+			payload_play_session = str(normalized_payload.get("play_session_id", "")).strip_edges()
+		var effective_play_session := captured_scope.play_session_id if tracked_provenance and not captured_scope.play_session_id.is_empty() else (
+			payload_play_session if normalized.event_name == ClientErrorCapture.EVENT else "")
+		var effective_subject := captured_scope.entry_subject if tracked_provenance else (
+			str(_current_context().get("player_id", "")) if not effective_play_session.is_empty() else "")
+		var effective_owner := owner
+		if effective_owner.is_empty():
+			if tracked_provenance and not captured_scope.playtime_owner.is_empty():
+				effective_owner = captured_scope.playtime_owner
+			elif not effective_play_session.is_empty():
+				effective_owner = _playtime_owner()
+		var effective_channel := captured_scope.channel_generation if tracked_provenance else (
+			_channel_generation if (normalized.event_name in _RUNTIME_EVENTS or normalized.has("app_context") or not effective_play_session.is_empty()) else -1)
+		var effective_entry_gen := captured_scope.entry_context_generation if tracked_provenance else (
+			_entry_context_generation if (normalized.has("entry_context") or normalized.has("app_context") or not effective_play_session.is_empty()) else -1)
 		if not routed_separately and not _supports_batch_provider():
+			if not _supports_legacy_provider():
+				rejected += 1
+				continue
 			# Explicit legacy adapters retain their own emit/flush contract. The
 			# SDK HTTP providers always use the bounded batch path below.
 			if _budget.pending_events + _legacy_queue.size() >= max_queue_events:
 				rejected += 1
 				_stat_dropped += 1
 			else:
-				_legacy_queue.append(normalized)
+				_legacy_queue.append(LegacyEntry.new(normalized, effective_channel, effective_entry_gen, effective_owner, effective_subject, effective_play_session))
 				accepted += 1
 			continue
 		var encoding_started := Time.get_ticks_usec()
@@ -724,7 +1121,7 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null, s
 			continue
 		var replacement: QueueReplacement
 		if normalized.event_name == "gamewave.monitoring_snapshot": replacement = _snapshot_replacement(normalized)
-		elif normalized.event_name in SESSION_EVENT_NAMES: replacement = _session_replacement(size)
+		elif _uses_session_reserve(normalized): replacement = _session_replacement(size)
 		if replacement != null and replacement.stale:
 			_budget.counters.coalesced_events += 1
 			_stat_dropped += 1
@@ -737,6 +1134,9 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null, s
 			_stat_dropped += 1
 			rejected += 1
 			continue
+		if recovery != null and (not recovery.admission_open or not recovery.current(self)):
+			filtered += 1
+			continue
 		if not _budget.admit(size, replacement_bytes, replacement_count):
 			_stat_dropped += 1
 			rejected += 1
@@ -745,8 +1145,13 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null, s
 		# commit. A refusal above leaves both routes and their old report intact.
 		if replacement != null: _commit_queue_replacement(replacement, false)
 		var queued := QueueEntry.new(normalized, size, now, encoded_json, mobile_log, runtime_metadata)
-		if normalized.event_name in ["gamewave.playtime", "gamewave.client_lifecycle"]: queued.playtime_owner = _playtime_owner()
-		queued.incident_pause_ms = _budget.paused_ms(now)
+		queued.recovery = recovery
+		queued.playtime_owner = effective_owner
+		queued.channel_generation = effective_channel
+		queued.entry_context_generation = effective_entry_gen
+		queued.captured_subject = effective_subject
+		queued.play_session_id = effective_play_session
+		queued.admitted_pause_ms = _budget.paused_ms(now)
 		if routed_separately: _separate_queue.append(queued)
 		else: _queue.append(queued)
 		if normalized.event_name == "gamewave.monitoring_snapshot": _budget.monitor_admitted(now)
@@ -762,7 +1167,7 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null, s
 		# an existing wake; replacement and close still invalidate its revision.
 		_schedule_drain()
 		_schedule_separate_drain()
-	elif accepted > 0:
+	if accepted > 0 and not _legacy_queue.is_empty() and _supports_legacy_provider():
 		_drain_legacy_deferred.call_deferred()
 	# These counts are newly computed scalars, not caller-owned data requiring
 	# a second map and deep copy through the general result factory.
@@ -782,6 +1187,37 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null, s
 	_work.charge_scope(admission_started, spent_before)
 	return result
 
+
+# Host providers advertising this capability attach the signed launch themselves.
+# A direct HTTP route cannot fill in a missing proof after admission.
+func _has_runtime_attempt(event: Dictionary) -> bool:
+	if not event.has("entry_context"): return not _uses_separate_http()
+	# Keep signed IDs authoritative. Only an absent or empty ID permits the
+	# ordinary observation frozen with this event, including on retry.
+	var attempt: Variant = event.entry_context.payload.get("play_attempt_id", "")
+	if attempt is String and attempt.is_empty():
+		attempt = event.get("app_context", {}).get("play_attempt_id")
+	return EntryContextSnapshot.identifier(attempt)
+
+
+func _accepts_effective_playtime() -> bool:
+	if not _routes_separately(EFFECTIVE_EVENT) or not is_event_name_allowed(EFFECTIVE_EVENT): return false
+	return _supports_session_capability("effective_playtime")
+
+
+func _supports_session_capability(capability: String) -> bool:
+	var generation := _separate_provider_generation
+	var supported := false
+	if _separate_provider.has_method("get_lifecycle_context"):
+		var metadata: Variant = _separate_provider.get_lifecycle_context()
+		supported = metadata is Dictionary and metadata.get(capability) == true
+	elif _session_route_supported.is_valid():
+		supported = _session_route_supported.call(_separate_provider, capability)
+	if capability == "client_runtime_events":
+		if not _runtime_channel_provider.is_valid(): return false
+		_observe_launch_channel(_runtime_channel_provider.call())
+		if _launch_channel != "public": return false
+	return supported and not _closed and generation == _separate_provider_generation
 
 ## True when this event name uploads to the separate telemetry host instead of
 ## the control plane. A separate destination has to exist and declare the name.
@@ -816,7 +1252,7 @@ func flush(timeout_seconds: float = -1.0) -> SdkDataResult:
 	if not is_instance_valid(_provider) and not _supports_separate_batch_provider():
 		return Result.failure("TELEMETRY_UNSUPPORTED", "This multiplayer-service does not provide the client Telemetry endpoint", 501)
 	if not _supports_batch_provider() and not _supports_separate_batch_provider():
-		return await _flush_legacy_provider()
+		return await _flush_legacy_provider(timeout_seconds)
 	var operation := _flush_operation
 	if operation == null:
 		operation = Pending.new()
@@ -877,6 +1313,10 @@ func close() -> void:
 	_requests.cancel()
 	_provider = null
 	_separate_provider = null
+	_exit_receipt = null
+	_separate_exit_receipt = null
+	_exit_handoff = null
+	_separate_exit_handoff = null
 	_queue.clear()
 	_in_flight_events = 0
 	_separate_in_flight_events = 0
@@ -894,7 +1334,11 @@ func close() -> void:
 	_key_info.clear()
 
 
-func _flush_legacy_provider() -> SdkDataResult:
+func _flush_legacy_provider(timeout_seconds: float = -1.0) -> SdkDataResult:
+	var effective_timeout := timeout_seconds if timeout_seconds >= 0.0 else default_flush_timeout_seconds
+	var timeout_ms := int(ceil(maxf(effective_timeout, 0.0) * 1000.0))
+	var strict_deadline := timeout_ms > 0
+	var deadline_ms := Time.get_ticks_msec() + timeout_ms
 	_start_legacy_queue()
 	if not _legacy_queue.is_empty():
 		return Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry is waiting for its source identity", 408, {"queued": _legacy_queue.size()})
@@ -902,7 +1346,7 @@ func _flush_legacy_provider() -> SdkDataResult:
 	if operation == null:
 		operation = Pending.new()
 		_flush_operation = operation
-		_run_legacy_flush(operation)
+		_run_legacy_flush(operation, deadline_ms, strict_deadline)
 	if (operation.result == null):
 		await operation.finished
 	if _flush_operation == operation:
@@ -911,40 +1355,204 @@ func _flush_legacy_provider() -> SdkDataResult:
 
 
 func _drain_legacy_deferred() -> void:
-	if _closed or _supports_batch_provider():
+	if _closed or not _supports_legacy_provider():
 		return
 	_start_legacy_queue()
 
 
 func _start_legacy_queue() -> void:
+	if _closed or not _supports_legacy_provider():
+		return
+	_refresh_launch_channel()
 	_update_entry_context_subject()
+	var current_playtime_owner := _playtime_owner()
 	for _index in _legacy_queue.size():
 		if _closed or _legacy_queue.is_empty(): break
-		var event: Dictionary = _legacy_queue.pop_front()
-		if _has_retired_entry_context(event):
+		var entry: LegacyEntry = _legacy_queue.pop_front()
+		if not is_event_name_allowed(str(entry.event.get("event_name", ""))):
+			_stats.filtered += 1
+			continue
+		var status := _queued_entry_status(entry.event, entry.channel_generation, entry.entry_context_generation,
+			entry.playtime_owner, entry.captured_subject, entry.play_session_id, current_playtime_owner)
+		if status == "drop":
 			_stat_dropped += 1
-		elif _entry_context_waits_for_identity(event):
-			_legacy_queue.append(event)
+		elif status == "wait":
+			_legacy_queue.append(entry)
 		else:
-			_send_legacy_event(event)
+			_send_legacy_event(entry.event)
 
 
 func _send_legacy_event(event: Dictionary) -> void:
 	_requests.invoke_from(_provider, "emit", [str(event.get("event_name", "")), event.duplicate(true)])
 
 
-func _run_legacy_flush(operation: RefCounted) -> void:
-	if not await _requests.wait_pending() or _closed or operation.result != null:
-		operation.complete(Result.failure("CONNECTION_CANCELLED", "Telemetry flush was cancelled", 409))
+func _legacy_provider_active(require_emit: bool) -> bool:
+	return _supports_legacy_provider() if require_emit else (is_instance_valid(_provider) and not _supports_batch_provider())
+
+
+func _deadline_reached(deadline_ms: int, strict_deadline: bool) -> bool:
+	var now := Time.get_ticks_msec()
+	return now >= deadline_ms if strict_deadline else now > deadline_ms
+
+
+func _await_legacy_requests_until(operation: RefCounted, deadline_ms: int, require_emit := true, strict_deadline := true) -> SdkDataResult:
+	if require_emit:
+		_start_legacy_queue()
+		if not _legacy_queue.is_empty():
+			return Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry is waiting for its source identity", 408, {"queued": _legacy_queue.size()})
+	if _deadline_reached(deadline_ms, strict_deadline):
+		return Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry flush timed out", 408, _flush_result("timeout"))
+	var leg := Pending.new()
+	var provider_gen := _provider_generation
+	_run_legacy_flush_into(leg, operation, provider_gen, require_emit, deadline_ms, strict_deadline)
+	while leg.result == null and operation.result == null and not _closed and _legacy_provider_active(require_emit) and provider_gen == _provider_generation:
+		if Time.get_ticks_msec() >= deadline_ms:
+			leg.complete(Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry flush timed out", 408, _flush_result("timeout")))
+			break
+		var main_loop := Engine.get_main_loop()
+		if main_loop is SceneTree:
+			await main_loop.process_frame
+		else:
+			leg.complete(Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry flush timed out", 408, _flush_result("timeout")))
+			break
+	if operation.result != null:
+		return operation.result
+	if _closed or not _legacy_provider_active(require_emit) or provider_gen != _provider_generation:
+		return Result.failure("CONNECTION_CANCELLED", "Telemetry flush was cancelled", 409)
+	return leg.result
+
+
+func _run_legacy_flush_into(leg: RefCounted, operation: RefCounted, provider_gen: int, require_emit: bool,
+		deadline_ms: int, strict_deadline: bool) -> void:
+	var had_pending := not _requests._pending.is_empty()
+	var waited := await _requests.wait_pending()
+	if not waited or _closed or operation.result != null or leg.result != null \
+			or not _legacy_provider_active(require_emit) or provider_gen != _provider_generation:
+		leg.complete(Result.failure("CONNECTION_CANCELLED", "Telemetry flush was cancelled", 409))
+		return
+	if _deadline_reached(deadline_ms, strict_deadline or had_pending):
+		leg.complete(Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry flush timed out", 408, _flush_result("timeout")))
 		return
 	if not _provider.has_method("flush"):
-		operation.complete(Result.success({"status": "completed"}))
+		leg.complete(Result.success({"status": "completed"}))
 		return
-	operation.complete(await _requests.invoke_from(_provider, "flush"))
+	var flush_res := await _requests.invoke_from(_provider, "flush")
+	if _closed or operation.result != null or leg.result != null \
+			or not _legacy_provider_active(require_emit) or provider_gen != _provider_generation:
+		return
+	if _deadline_reached(deadline_ms, strict_deadline):
+		leg.complete(Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry flush timed out", 408, _flush_result("timeout")))
+		return
+	leg.complete(flush_res)
+
+
+func _run_legacy_flush(operation: RefCounted, deadline_ms: int, strict_deadline := true) -> void:
+	while operation.result == null and not _closed and _has_deferred_client_errors():
+		if _has_client_error_work_budget():
+			_client_errors.drain()
+			_start_legacy_queue()
+			if not _legacy_queue.is_empty():
+				operation.complete(Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry is waiting for its source identity", 408, {"queued": _legacy_queue.size()}))
+				return
+			if not _has_deferred_client_errors():
+				break
+		if Time.get_ticks_msec() >= deadline_ms:
+			operation.complete(Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry flush timed out", 408, _flush_result("timeout")))
+			return
+		var main_loop := Engine.get_main_loop()
+		if not (main_loop is SceneTree):
+			operation.complete(Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry flush timed out", 408, _flush_result("timeout")))
+			return
+		await main_loop.process_frame
+	if operation.result != null:
+		return
+	if _supports_legacy_provider():
+		_start_legacy_queue()
+		if not _legacy_queue.is_empty():
+			operation.complete(Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry is waiting for its source identity", 408, {"queued": _legacy_queue.size()}))
+			return
+	var result := await _await_legacy_requests_until(operation, deadline_ms, false, strict_deadline)
+	if operation.result == null:
+		operation.complete(result)
 
 
 func _drain_until_empty(operation: RefCounted, timeout_seconds: float) -> void:
-	operation.complete(await _drain_routes_until_empty(operation, timeout_seconds if timeout_seconds >= 0.0 else default_flush_timeout_seconds))
+	var result := await _run_drain_until_empty(operation, timeout_seconds)
+	if not _closed:
+		if not _queue.is_empty():
+			_schedule_drain()
+		if not _separate_queue.is_empty():
+			_schedule_separate_drain()
+	if operation.result == null:
+		operation.complete(result if result != null else Result.failure("TELEMETRY_CLOSED", "Telemetry is closed", 409))
+
+
+func _run_drain_until_empty(operation: RefCounted, timeout_seconds: float) -> SdkDataResult:
+	var effective_timeout := timeout_seconds if timeout_seconds >= 0.0 else default_flush_timeout_seconds
+	var timeout_ms := int(ceil(maxf(effective_timeout, 0.0) * 1000.0))
+	var strict_deadline := timeout_ms > 0
+	var deadline_ms := Time.get_ticks_msec() + timeout_ms
+	var result: SdkDataResult
+	while operation.result == null and not _closed:
+		if _has_deferred_client_errors() and not _has_client_error_work_budget() and Time.get_ticks_msec() < deadline_ms:
+			var wait_loop := Engine.get_main_loop()
+			if wait_loop is SceneTree:
+				_invalidate_drain(false)
+				_invalidate_drain(true)
+				await wait_loop.process_frame
+				continue
+		if is_instance_valid(_client_errors) and _has_client_error_work_budget():
+			var had_pending_errors: bool = bool(_client_errors.has_pending_errors())
+			_client_errors.drain()
+			if had_pending_errors and (_work.time_remaining() == 0 or _has_deferred_client_errors()) and Time.get_ticks_msec() < deadline_ms:
+				var drain_loop := Engine.get_main_loop()
+				if drain_loop is SceneTree:
+					_invalidate_drain(false)
+					_invalidate_drain(true)
+					await drain_loop.process_frame
+					continue
+		if not _legacy_queue.is_empty() and _supports_legacy_provider():
+			_start_legacy_queue()
+		if (not _queue.is_empty() or not _separate_queue.is_empty() or _budget.busy) and _deadline_reached(deadline_ms, strict_deadline):
+			return Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry flush timed out", 408, _flush_result("timeout"))
+		var remaining := maxf(0.0, float(deadline_ms - Time.get_ticks_msec()) / 1000.0)
+		result = await _drain_routes_until_empty(operation, remaining)
+		if operation.result != null:
+			return operation.result
+		if result != null and result.ok and not _closed and _supports_legacy_provider():
+			var legacy_flushed := false
+			while operation.result == null and not _closed and _supports_legacy_provider():
+				var legacy_result := await _await_legacy_requests_until(operation, deadline_ms, true, strict_deadline)
+				if operation.result != null:
+					return operation.result
+				if not legacy_result.ok:
+					return legacy_result
+				legacy_flushed = true
+				if not _queue.is_empty() or not _separate_queue.is_empty() or _budget.busy:
+					if _deadline_reached(deadline_ms, strict_deadline):
+						return Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry flush timed out", 408, _flush_result("timeout"))
+					var batch_remaining := maxf(0.0, float(deadline_ms - Time.get_ticks_msec()) / 1000.0)
+					result = await _drain_routes_until_empty(operation, batch_remaining)
+					if operation.result != null:
+						return operation.result
+					if not result.ok:
+						return result
+					legacy_flushed = false
+				if _legacy_queue.is_empty():
+					break
+				if _deadline_reached(deadline_ms, strict_deadline):
+					return Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry flush timed out", 408, _flush_result("timeout"))
+			if legacy_flushed and operation.result == null and not _closed:
+				result = Result.success(_flush_result("completed"))
+		if result == null or not result.ok or not _has_deferred_client_errors():
+			break
+		if Time.get_ticks_msec() >= deadline_ms:
+			return Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry flush timed out", 408, _flush_result("timeout"))
+		var main_loop := Engine.get_main_loop()
+		if not (main_loop is SceneTree):
+			return Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry flush timed out", 408, _flush_result("timeout"))
+		await main_loop.process_frame
+	return result
 
 
 ## Drains every configured destination within the deadline. Returns the first
@@ -952,6 +1560,7 @@ func _drain_until_empty(operation: RefCounted, timeout_seconds: float) -> void:
 func _drain_routes_until_empty(operation: RefCounted, timeout_seconds: float) -> SdkDataResult:
 	var deadline_ms := Time.get_ticks_msec() + int(maxf(timeout_seconds, 0.0) * 1000.0)
 	var first_failure: SdkDataResult
+	var rejected_body: SdkDataResult
 	var failed_routes: Array[bool] = []
 	# Request cancellation may resume this coroutine synchronously, before
 	# configure installs its new provider or close clears the remaining queue.
@@ -960,13 +1569,14 @@ func _drain_routes_until_empty(operation: RefCounted, timeout_seconds: float) ->
 			break
 		# A shared wait cannot be resolved by choosing a different destination.
 		# Yield before route selection, which can inspect the whole backlog.
-		if _budget.busy or _budget.minimum_pacing_wait_ms(Time.get_ticks_msec()) > 0:
+		var loop_now := Time.get_ticks_msec()
+		if _exit_uploads_held or _budget.busy or (_budget.minimum_pacing_wait_ms(loop_now) > 0 and not _has_ready_exit_handoff(loop_now)):
 			var draining_loop := Engine.get_main_loop()
 			if draining_loop is SceneTree:
 				await draining_loop.process_frame
 				continue
 			break
-		var separate := _select_route(Time.get_ticks_msec())
+		var separate := _select_route(loop_now)
 		if failed_routes.has(separate): separate = not separate
 		var wake_now := Time.get_ticks_msec()
 		if wake_now < _route_wake_ms(separate, wake_now):
@@ -978,6 +1588,13 @@ func _drain_routes_until_empty(operation: RefCounted, timeout_seconds: float) ->
 		var result: SdkDataResult = await _drain_batch(separate, false)
 		if not result.ok:
 			if not _is_retryable(result) or result.error.code == "TELEMETRY_UNSUPPORTED":
+				# A rejected body already spent its credit and was removed.
+				# Keep other first attempts eligible on exit. A short joined
+				# flush must still report timeout if it leaves work behind.
+				if _host_exiting and result.status_code in [400, 413, 422] and not _is_auth_pending(result) \
+						and result.error.code not in ["TELEMETRY_UNSUPPORTED", "TELEMETRY_REDIRECT_REJECTED"]:
+					if rejected_body == null: rejected_body = result
+					continue
 				if first_failure == null: first_failure = result
 				failed_routes.append(separate)
 	if operation.result != null:
@@ -986,6 +1603,7 @@ func _drain_routes_until_empty(operation: RefCounted, timeout_seconds: float) ->
 		return Result.failure("TELEMETRY_CLOSED", "Telemetry is closed", 409)
 	if first_failure != null: return first_failure
 	if _queue.is_empty() and _separate_queue.is_empty() and not _budget.busy:
+		if rejected_body != null: return rejected_body
 		return Result.success(_flush_result("completed"))
 	return Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Telemetry flush timed out", 408, _flush_result("timeout"))
 
@@ -1002,9 +1620,27 @@ func _route_next_drain_ms(separate: bool) -> int:
 	return _separate_next_drain_ms if separate else _next_drain_ms
 
 
+func _has_exit_handoff(separate: bool, now: int) -> bool:
+	if not _host_exiting or _closed: return false
+	var receipt := _separate_exit_handoff if separate else _exit_handoff
+	if receipt == null or now >= receipt.valid_until_ms: return false
+	var provider: Variant = _separate_provider if separate else _provider
+	return is_instance_valid(provider) and receipt.destination == _http_destination(provider)
+
+
+func _has_ready_exit_handoff(now: int) -> bool:
+	for separate: bool in [true, false]:
+		if _has_exit_handoff(separate, now) and not _route_queue(separate).is_empty() \
+				and (_supports_separate_batch_provider() if separate else _supports_batch_provider()) \
+				and now >= _route_next_drain_ms(separate):
+			return true
+	return false
+
+
 func _route_wake_ms(separate: bool, now: int) -> int:
 	# Derive an effective wake without rewriting the destination's auth or
 	# retry deadline. The upload policy remains the sole shared pacing owner.
+	if _has_exit_handoff(separate, now): return _route_next_drain_ms(separate)
 	return maxi(_route_next_drain_ms(separate), now + _budget.minimum_pacing_wait_ms(now))
 
 
@@ -1030,8 +1666,40 @@ func _invalidate_drain(separate: bool) -> void:
 		_drain_scheduled = false
 
 
+# Called only after game shutdown. Replace ordinary scheduled wakes with
+# the explicit flush, retaining identity, auth and server retry deadlines.
+func _begin_host_exit() -> void:
+	if _closed or _host_exiting: return
+	_host_exiting = true
+	_budget.begin_host_exit(Time.get_ticks_msec())
+	_invalidate_drain(false)
+	_invalidate_drain(true)
+	_set_next_drain(false, 0 if _primary_waiting_for_credit else _primary_blocked_ms, true)
+	_set_next_drain(true, 0 if _separate_waiting_for_credit else _separate_blocked_ms, true)
+	_session_batches = 0
+
+
+# Admission charges this count until release, including while a batch is
+# in flight or waiting for another attempt. Both destinations share it.
+func _has_pending_uploads() -> bool:
+	return not _closed and _budget.pending_events > 0
+
+
+# Window departure can span frames. Keep the next upload available until
+# the exit records are queued or the close is cancelled. Leave in-flight work alone.
+func _hold_exit_uploads(hold: bool) -> void:
+	if _exit_uploads_held == hold: return
+	_exit_uploads_held = hold
+	if hold:
+		_invalidate_drain(false)
+		_invalidate_drain(true)
+	else:
+		_schedule_drain()
+		_schedule_separate_drain()
+
+
 func _arm_drain(separate: bool, deadline_ms: int) -> void:
-	if _closed: return
+	if _closed or _exit_uploads_held or _host_exiting: return
 	var main_loop := Engine.get_main_loop()
 	if not main_loop is SceneTree: return
 	if separate: _separate_scheduled = true
@@ -1079,13 +1747,21 @@ func _drain_deferred() -> void:
 		else: _schedule_drain()
 
 
+# Match PlatformClient._dispatch. An HTTP provider can change address without
+# changing identity. Other providers retain their object-generation boundary.
+func _http_destination(provider: Variant) -> String:
+	if provider is PlaywaveTelemetryClient and is_instance_valid(provider):
+		return provider._target_url().trim_suffix("/") + provider.endpoint
+	return ""
+
+
 func _drain_batch(separate := false, choose_route := true, force_session := false) -> SdkDataResult:
 	if _closed: return Result.failure("TELEMETRY_CLOSED", "Telemetry is closed", 409)
 	if _budget.busy or _route_draining(separate): return Result.success(_flush_result("draining"))
 	var gate_started := Time.get_ticks_usec()
 	var now := Time.get_ticks_msec()
 	var remaining := _work.time_remaining()
-	var minimum_wait := _budget.minimum_pacing_wait_ms(now)
+	var minimum_wait := 0 if _has_ready_exit_handoff(now) else _budget.minimum_pacing_wait_ms(now)
 	if minimum_wait > 0:
 		# The scheduler/flush combine this floor with the route's deadline.
 		# An earlier auth deadline still retains its exact original value.
@@ -1100,25 +1776,32 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 	var preparation_deadline := preparation_started + _work.time_remaining(session_only)
 	_prune_for_work(now, preparation_deadline)
 	if choose_route: separate = _select_route(now, separate, session_only)
-	if now < _route_next_drain_ms(separate): return Result.failure("TELEMETRY_RETRY_PENDING", "Telemetry retry is cooling down", 429, {"retry_at_ms": _route_next_drain_ms(separate)})
+	if now < _route_next_drain_ms(separate):
+		_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
+		return Result.failure("TELEMETRY_RETRY_PENDING", "Telemetry retry is cooling down", 429, {"retry_at_ms": _route_next_drain_ms(separate)})
+	var handoff_active := _has_exit_handoff(separate, now)
 	if _budget.gameplay_paused(now):
 		_budget.counters.paused_upload_attempts += 1
 		_set_next_drain(separate, maxi(_route_next_drain_ms(separate), now + _budget.GAMEPLAY_POLL_MS))
+		_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
 		return Result.success(_flush_result("paused"))
 	# If even the framing and request allowance are unfunded, no record can
 	# send. Recheck at most one second later so changed queues/policy can
 	# still expose a smaller eligible batch. No authorization is cached.
-	var minimum_body_wait := _budget.wait_ms(EnvelopeCodec.BATCH_ENVELOPE_BYTES, now)
+	var minimum_body_wait := 0 if handoff_active else _budget.wait_ms(EnvelopeCodec.BATCH_ENVELOPE_BYTES, now)
 	if minimum_body_wait > 0:
 		var deadline := now + mini(minimum_body_wait, 1000)
-		if separate: _separate_next_drain_ms = maxi(_separate_next_drain_ms, deadline)
-		else: _next_drain_ms = maxi(_next_drain_ms, deadline)
+		_set_next_drain(separate, maxi(_route_next_drain_ms(separate), deadline), _host_exiting, true)
 		_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
 		return Result.success(_flush_result("paced"))
+	_refresh_launch_channel()
 	_update_entry_context_subject()
 	var queue := _route_queue(separate)
-	if queue.is_empty(): return Result.success(_flush_result("empty"))
+	if queue.is_empty():
+		_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
+		return Result.success(_flush_result("empty"))
 	if not (_supports_separate_batch_provider() if separate else _supports_batch_provider()):
+		_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
 		return Result.failure("TELEMETRY_UNSUPPORTED", "Telemetry destination is unavailable", 501)
 	var batch_entries: Array[QueueEntry] = []
 	var encoded_parts := PackedStringArray()
@@ -1139,8 +1822,16 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 	for entry: QueueEntry in queue:
 		if session_only: break
 		if entry.health_event: candidates.append(entry)
+	# Give delayed intervals the next ordinary detail turn. Keep health,
+	# session FIFO, exit reserves and the small routine batch target intact.
+	var paused_ms := _budget.paused_ms(now)
+	if not session_only and paused_ms > 0:
+		for entry: QueueEntry in queue:
+			if not entry.session_event and entry.playtime_evidence and paused_ms > entry.admitted_pause_ms:
+				candidates.append(entry)
 	for entry: QueueEntry in queue:
 		if session_only: break
+		if entry.playtime_evidence and paused_ms > entry.admitted_pause_ms: continue
 		if not entry.health_event and not entry.session_event: candidates.append(entry)
 	if not session_first:
 		for entry: QueueEntry in queue:
@@ -1149,19 +1840,76 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 		_work.charge(Time.get_ticks_usec() - preparation_started, true)
 		_set_next_drain(separate, maxi(_route_next_drain_ms(separate), now + 50))
 		return Result.success(_flush_result("cpu_budget"))
+	var provider: Variant = _separate_provider if separate else _provider
+	var provider_generation := _separate_provider_generation if separate else _provider_generation
+	var destination := _http_destination(provider)
+	var fast_until := _separate_fast_until_ms if separate else _fast_until_ms
+	if destination != (_separate_fast_destination if separate else _fast_destination): fast_until = 0
+	var routine_target := _budget.routine_target(now, fast_until)
+	var exit_target := _budget.target_batch_bytes
+	var exit_receipt := _separate_exit_receipt if separate else _exit_receipt
+	if exit_receipt != null and exit_receipt.destination == destination and now < exit_receipt.valid_until_ms:
+		exit_target = mini(exit_receipt.target_bytes, _budget.HOST_EXIT_DIRECT_TARGET_BYTES)
 	var current_playtime_owner := _playtime_owner()
+	if _closed or (separate and provider_generation != _separate_provider_generation):
+		_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
+		return Result.failure("CONNECTION_CANCELLED", "Telemetry provider changed", 409)
 	var check_lifecycle := separate and not _lifecycle_route_supported.is_null()
 	var allow_lifecycle := true
+	var check_runtime := true
+	var allow_runtime := false
+	var check_effective := true
+	var allow_effective := false
+	var scanned := 0
 	for entry: QueueEntry in candidates:
 		if Time.get_ticks_usec() >= preparation_deadline:
-			_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
-			return await _retry_session_preparation(separate, choose_route, session_only, now)
+			if (handoff_active or _host_exiting) and not batch_entries.is_empty():
+				break
+			if not ((handoff_active or _host_exiting) and scanned == 0):
+				_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
+				return await _retry_session_preparation(separate, choose_route, session_only, now)
+		scanned += 1
+		if _retire_stale_observation(entry):
+			queue.erase(entry)
+			continue
 		# A new arrival may share a frame with an earlier sweep. Recheck the
 		# selected record's lifetime/identity before it can enter a live batch.
 		if (not entry.playtime_owner.is_empty() and entry.playtime_owner != current_playtime_owner) or _entry_age_ms(entry, now) >= _budget.max_age_ms:
 			queue.erase(entry)
 			_drop_entry(entry, "expired_events")
 			continue
+		if entry.event.event_name in _RUNTIME_EVENTS:
+			if check_runtime:
+				check_runtime = false
+				var generation_before := _separate_provider_generation
+				allow_runtime = separate and _supports_separate_batch_provider() and _supports_session_capability("client_runtime_events")
+				if _closed or generation_before != _separate_provider_generation:
+					_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
+					return Result.failure("CONNECTION_CANCELLED", "Telemetry provider changed", 409)
+			if not allow_runtime or not _routes_separately(entry.event.event_name) or not is_event_name_allowed(entry.event.event_name) or not _has_runtime_attempt(entry.event):
+				queue.erase(entry)
+				_budget.release(entry.size)
+				_stats.filtered += 1
+				continue
+		if entry.channel_generation >= 0 and entry.channel_generation != _channel_generation:
+			queue.erase(entry)
+			_budget.release(entry.size)
+			_stats.filtered += 1
+			continue
+		# A replacement destination can support lifecycle without supporting spans.
+		if entry.event.event_name == EFFECTIVE_EVENT:
+			if check_effective:
+				check_effective = false
+				var generation_before := _separate_provider_generation
+				allow_effective = _accepts_effective_playtime()
+				if _closed or generation_before != _separate_provider_generation:
+					_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
+					return Result.failure("CONNECTION_CANCELLED", "Telemetry provider changed", 409)
+			if not allow_effective:
+				queue.erase(entry)
+				_budget.release(entry.size)
+				_stats.filtered += 1
+				continue
 		# An incompatible pending event would reject the entire host batch.
 		# Consult the observer at most once per batch, only for lifecycle work.
 		if entry.session_event and entry.event.event_name == "gamewave.client_lifecycle":
@@ -1177,12 +1925,20 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 				_budget.release(entry.size)
 				_stats.filtered += 1
 				continue
-		if _has_retired_entry_context(entry.event):
+		if not is_event_name_allowed(entry.event.event_name):
+			queue.erase(entry)
+			_budget.release(entry.size)
+			_stats.filtered += 1
+			continue
+		var provenance_status := _queued_entry_status(entry.event, entry.channel_generation,
+			entry.entry_context_generation, entry.playtime_owner, entry.captured_subject,
+			entry.play_session_id, current_playtime_owner)
+		if provenance_status == "drop":
 			queue.erase(entry)
 			_budget.release(entry.size)
 			_stat_dropped += 1
 			continue
-		if _entry_context_waits_for_identity(entry.event):
+		if provenance_status == "wait":
 			waiting_for_identity = true
 			continue
 		# Provider replacement can change the wire size through JSON string escaping.
@@ -1201,9 +1957,21 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 		# Aggregate small records only up to the soft target. One legitimate
 		# health/incident event may use the existing hard cap without being lost.
 		var session_batch := _is_session_entry(entry) if batch_entries.is_empty() else _is_session_entry(batch_entries[0])
-		var target := maxi(_budget.target_batch_bytes, SESSION_BATCH_BYTES) if session_batch else _budget.target_batch_bytes
+		var target := maxi(_budget.target_batch_bytes, SESSION_BATCH_BYTES) if session_batch else routine_target
+		# Once gameplay cleanup has completed, pack queued detail under the
+		# existing terminal allowance instead of spending it on request overhead.
+		# When the host confirms durable spool persistence, drain remaining
+		# batches locally up to the handoff target without network pacing waits.
+		# Session FIFO, hard caps and retry deadlines still apply.
+		if handoff_active:
+			target = mini(_budget.max_batch_bytes, _budget.HOST_EXIT_HANDOFF_TARGET_BYTES)
+		elif _host_exiting and not session_batch:
+			target = mini(maxi(routine_target, exit_target), _budget.max_batch_bytes)
+		# Active gameplay keeps health reports and retries in small bodies.
+		elif not session_batch and (entry.health_event or entry.attempts > 0 or retry or (not batch_entries.is_empty() and batch_entries[0].health_event)):
+			target = _budget.target_batch_bytes
 		if not batch_entries.is_empty() and (_is_session_entry(entry) != session_batch or body_bytes + addition > mini(target, _budget.max_batch_bytes)): break
-		if _budget.wait_ms(body_bytes + addition, now) > 0:
+		if not handoff_active and _budget.wait_ms(body_bytes + addition, now) > 0:
 			waiting_for_credit = true
 			continue
 		batch_entries.append(entry)
@@ -1211,8 +1979,8 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 		body_bytes += addition
 		retry = retry or entry.attempts > 0
 	if batch_entries.is_empty():
+		_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
 		if not allow_lifecycle:
-			_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
 			if queue.is_empty(): return Result.success(_flush_result("filtered"))
 		if waiting_for_identity:
 			_set_next_drain(separate, now + 1000, true)
@@ -1220,30 +1988,51 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 		if waiting_for_credit:
 			# Re-evaluate bounded credit waits when the queue changes. An unfunded
 			# large event must not pin small reports behind a multi-minute timer.
-			_set_next_drain(separate, now + 1000, _budget.pacing_wait_ms(now) == 0)
+			_set_next_drain(separate, now + 1000, _host_exiting or _budget.pacing_wait_ms(now) == 0, true)
 		return Result.success(_flush_result("paced" if waiting_for_credit else "oversize"))
-	var wait := _budget.wait_ms(body_bytes, now)
+	var wait := 0 if handoff_active else _budget.wait_ms(body_bytes, now)
 	if wait > 0:
+		_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
 		_set_next_drain(separate, maxi(_route_next_drain_ms(separate), now + mini(wait, 1000)))
 		return Result.success(_flush_result("paced"))
 	var batch: Array[Dictionary] = []
-	for entry: QueueEntry in batch_entries:
-		batch.append(entry.event.duplicate(true))
+	for index in batch_entries.size():
+		if (handoff_active or _host_exiting) and not batch.is_empty() and Time.get_ticks_usec() >= preparation_deadline:
+			batch_entries.resize(index)
+			encoded_parts.resize(index)
+			body_bytes = EnvelopeCodec.BATCH_ENVELOPE_BYTES
+			retry = false
+			for part_index in batch_entries.size():
+				body_bytes += batch_entries[part_index].encoded_bytes + (EnvelopeCodec.EVENT_SEPARATOR_BYTES if part_index > 0 else 0)
+				retry = retry or batch_entries[part_index].attempts > 0
+			break
+		batch.append(batch_entries[index].event.duplicate(true))
 	var encoded_batch := EnvelopeCodec.encode_batch(encoded_parts)
 	_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
-	if _work.time_remaining(session_only) == 0:
+	if not handoff_active and not _host_exiting and _work.time_remaining(session_only) == 0:
 		return await _retry_session_preparation(separate, choose_route, session_only, now)
-	if not _budget.begin(body_bytes, retry, now): return Result.success(_flush_result("draining"))
+	# Reentrant identity and lifecycle observers can also change the route
+	# during preparation. Leave the queue and lease intact for a fresh plan.
+	if _closed or provider_generation != (_separate_provider_generation if separate else _provider_generation) or destination != _http_destination(provider):
+		return Result.failure("CONNECTION_CANCELLED", "Telemetry destination changed", 409)
+	var lease_started := _budget.begin_handoff(body_bytes, retry) if handoff_active else _budget.begin(body_bytes, retry, now)
+	if not lease_started: return Result.success(_flush_result("draining"))
 	_prefer_separate = not separate
 	_session_batches = mini(2, _session_batches + 1) if _is_session_entry(batch_entries[0]) else 0
 	_set_route_draining(separate, true)
 	for entry: QueueEntry in batch_entries:
 		queue.erase(entry)
 	var generation := _closed_generation
-	var provider_generation := _separate_provider_generation if separate else _provider_generation
 	# Provider replacement cancels logical service operations, not an HTTP body
 	# already being sent. Keep the shared lease until the actual call returns.
-	var provider: Variant = _separate_provider if separate else _provider
+	# Consume the hint on attempt. A failed, rejected or superseded request
+	# cannot grant a follow-up burst, even if old upload credit remains.
+	if separate: _separate_fast_until_ms = 0
+	else: _fast_until_ms = 0
+	if separate: _separate_exit_receipt = null
+	else: _exit_receipt = null
+	if separate: _separate_exit_handoff = null
+	else: _exit_handoff = null
 	if separate: _separate_in_flight_events = batch_entries.size()
 	else: _in_flight_events = batch_entries.size()
 	var result: SdkDataResult = Result.normalize(await provider.call("submit_encoded_batch", batch, encoded_batch) if provider.has_method("submit_encoded_batch") else await provider.call("submit_batch", batch))
@@ -1257,7 +2046,35 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 		_requeue(batch_entries, separate)
 		result = Result.failure("CONNECTION_CANCELLED", "Telemetry provider changed", 409)
 	elif result.ok:
-		_stats.accepted += int(result.data.get("accepted", batch.size()))
+		var received := Time.get_ticks_msec()
+		var accepted_count := maxi(0, int(result.data.get("accepted", batch.size())))
+		var duplicates_count := maxi(0, int(result.data.get("duplicates", 0)))
+		var handoff_marker := _host_exiting and str(result.data.get("handoff", "")) == "persisted"
+		var host_persisted := handoff_marker and accepted_count > 0
+		if host_persisted:
+			if destination == _http_destination(provider):
+				var handoff_receipt := ExitHandoffReceipt.new(destination, received)
+				if separate: _separate_exit_handoff = handoff_receipt
+				else: _exit_handoff = handoff_receipt
+			_budget.record_handoff(accepted_count)
+			_stats.handed_off_batches += 1
+			_stats.handed_off_events += accepted_count
+		elif not handoff_marker:
+			if accepted_count > 0 or duplicates_count > 0:
+				_stats.server_uploaded_batches += 1
+				_stats.server_uploaded_events += accepted_count
+			if (accepted_count > 0 or duplicates_count > 0) and int(result.data.get("rejected", 0)) == 0 and destination == _http_destination(provider):
+				var receipt := ExitBatchReceipt.new(destination, received, body_bytes, received - now)
+				if separate: _separate_exit_receipt = receipt
+				else: _exit_receipt = receipt
+				if received - now <= _FAST_RECEIPT_MS:
+					if separate:
+						_separate_fast_destination = destination
+						_separate_fast_until_ms = received + _FAST_RECEIPT_VALID_MS
+					else:
+						_fast_destination = destination
+						_fast_until_ms = received + _FAST_RECEIPT_VALID_MS
+		_stats.accepted += accepted_count
 		_stats.rejected += int(result.data.get("rejected", 0))
 		_stats.duplicates += int(result.data.get("duplicates", 0))
 		_stats.sent += batch.size()
@@ -1343,12 +2160,23 @@ func _select_route(now: int, fallback := false, session_only := false) -> bool:
 		if _queue.is_empty(): return true
 		if _separate_queue.is_empty(): return false
 		return _separate_next_drain_ms < _next_drain_ms
+	if _budget.minimum_pacing_wait_ms(now) > 0 or _budget.wait_ms(EnvelopeCodec.BATCH_ENVELOPE_BYTES, now) > 0:
+		for separate: bool in routes:
+			if _has_exit_handoff(separate, now) and now >= _route_next_drain_ms(separate):
+				return separate
 	for separate: bool in routes:
 		for entry: QueueEntry in _route_queue(separate):
 			if session_only and _is_session_entry(entry): return separate
 			if (_session_batches < 2 and _is_session_entry(entry)) or (_session_batches >= 2 and not _is_session_entry(entry)):
 				return separate
 	return routes[0] if not routes.is_empty() else fallback
+
+
+func _retire_stale_observation(entry: QueueEntry) -> bool:
+	if entry.recovery == null or entry.recovery.current(self): return false
+	_budget.release(entry.size)
+	_stats.filtered += 1
+	return true
 
 
 func _requeue(entries: Array[QueueEntry], separate: bool) -> void:
@@ -1358,6 +2186,7 @@ func _requeue(entries: Array[QueueEntry], separate: bool) -> void:
 	var now := Time.get_ticks_msec()
 	for index in range(entries.size() - 1, -1, -1):
 		var entry := entries[index]
+		if _retire_stale_observation(entry): continue
 		if _entry_age_ms(entry, now) >= _budget.max_age_ms:
 			_drop_entry(entry, "expired_events")
 		elif _coalesce_snapshot(entry.event, true): queue.push_front(entry)
@@ -1387,11 +2216,13 @@ func _set_route_draining(separate: bool, value: bool) -> void:
 	else: _draining = value
 
 
-func _set_next_drain(separate: bool, value: int, blocked := false) -> void:
+func _set_next_drain(separate: bool, value: int, blocked := false, waiting_for_credit := false) -> void:
 	if separate:
+		_separate_waiting_for_credit = waiting_for_credit
 		_separate_next_drain_ms = value
 		_separate_blocked_ms = value if blocked else 0
 	else:
+		_primary_waiting_for_credit = waiting_for_credit
 		_next_drain_ms = value
 		_primary_blocked_ms = value if blocked else 0
 
@@ -1400,6 +2231,18 @@ func _drop_entry(entry: QueueEntry, reason: String) -> void:
 	_budget.release(entry.size)
 	_budget.counters[reason] += 1
 	_stat_dropped += 1
+	if reason == "expired_events" and Time.get_ticks_msec() >= _next_expiry_warning_ms:
+		_next_expiry_warning_ms = Time.get_ticks_msec() + 30000
+		_warn_expired.call_deferred()
+
+
+func _warn_expired() -> void:
+	if _closed: return
+	var total := int(_budget.counters.expired_events)
+	var delta := total - _reported_expiries
+	_reported_expiries = total
+	preload("res://addons/gamewave_sdk/monitoring/sdk_log.gd").warn("telemetry",
+		"Expired %d queued events since last warning (total %d, pending %d)" % [delta, total, _budget.pending_events])
 
 
 func _enforce_queue_bounds() -> void:
@@ -1419,12 +2262,17 @@ func _enforce_queue_bounds() -> void:
 
 
 func _entry_age_ms(entry: QueueEntry, now: int) -> int:
+	if entry.playtime_evidence:
+		# Subtract only suspension since this admission, including on retry.
+		# Capping the deduction keeps the next prune deadline within one hour.
+		var paused := maxi(0, _budget.paused_ms(now) - entry.admitted_pause_ms)
+		return maxi(0, now - entry.admitted_ms - mini(paused, _PLAYTIME_RESIDENCE_MS - _budget.max_age_ms))
 	# The admitted payload is detached and immutable. Cache only its shape,
 	# never the live pause clock, identity, expiry or provider eligibility.
 	if not entry.incidents_checked:
 		entry.has_incidents = _has_performance_incidents(entry.event)
 		entry.incidents_checked = true
-	var suspended := maxi(0, _budget.paused_ms(now) - entry.incident_pause_ms) if entry.has_incidents else 0
+	var suspended := maxi(0, _budget.paused_ms(now) - entry.admitted_pause_ms) if entry.has_incidents else 0
 	return maxi(0, now - entry.admitted_ms - suspended)
 
 
@@ -1870,6 +2718,12 @@ func _is_health_event_name(value: Variant) -> bool:
 	return name.length() >= "gamewave.monitoring_snapshot".length() and name.length() <= 256 and name.strip_edges() == "gamewave.monitoring_snapshot"
 
 
+static func _is_terminal_sync_timeout(event: Dictionary) -> bool:
+	if event.get("event_name", "") != "gamewave.sync_health": return false
+	var payload: Variant = event.get("payload")
+	return payload is Dictionary and payload.get("event_type") == "sync_lifecycle_timeout"
+
+
 func _on_event(event: Dictionary) -> void:
 	if _closed: return
 	var name: Variant = event.get("type", "")
@@ -1970,14 +2824,25 @@ func _normalize_event(raw: Dictionary, captured_scope: ClientErrorCapture.Scope 
 	}
 	if _entry_context == null and not _entry_context_retired and context.has("entry_context"):
 		_receive_entry_context(context)
+	_refresh_launch_channel()
 	_update_entry_context_subject()
 	var entry_snapshot: EntryContextSnapshot.Snapshot = _entry_context
-	if entry_snapshot != null:
+	if entry_snapshot != null or not _runtime_app.is_empty():
 		var subject := str(_current_context().get("player_id", ""))
-		if subject == _entry_context_subject \
+		var provenance_ok := true
+		if captured_scope != null and captured_scope.provenance_tracked:
+			provenance_ok = captured_scope.channel_generation == _channel_generation \
+				and captured_scope.entry_context_generation == _entry_context_generation
+			if captured_scope.account_bound:
+				subject = captured_scope.entry_subject
+		if provenance_ok and subject == _entry_context_subject \
 				and (_entry_context_game.is_empty() or event.game_id == _entry_context_game) \
 				and (_entry_context_release.is_empty() or event.release_id == _entry_context_release):
-			event["entry_context"] = entry_snapshot.to_wire()
+			if entry_snapshot != null: event["entry_context"] = entry_snapshot.to_wire()
+			var tracked_client_error := event_name == ClientErrorCapture.EVENT \
+				and captured_scope != null and captured_scope.provenance_tracked
+			if not _runtime_app.is_empty() and (event_name in SESSION_EVENT_NAMES or tracked_client_error):
+				event["app_context"] = _runtime_app.duplicate()
 	return event
 
 
@@ -2045,11 +2910,16 @@ func _merge_tags(raw: Dictionary, context: Dictionary) -> Dictionary:
 
 func _sanitize_tags(values: Dictionary) -> Dictionary:
 	var result := {}
-	# Preserve the anonymous observer label inside the existing 16-tag budget.
+	# Caller tags can fill all 16 slots before the host label is merged.
+	# Both normal events and frozen error scopes need these labels first.
 	if values.has("client_instance_id"):
 		var observer: Variant = values["client_instance_id"]
 		if observer is String or observer is StringName or observer is int or observer is float or observer is bool:
 			result["client_instance_id"] = str(observer).substr(0, MAX_STRING_LENGTH)
+	var environment: Variant = values.get("environment")
+	if environment is String or environment is StringName:
+		var label := str(environment).substr(0, MAX_STRING_LENGTH)
+		if not label.strip_edges().is_empty(): result["environment"] = label
 	var visited := 0
 	for key in values:
 		visited += 1
@@ -2057,7 +2927,7 @@ func _sanitize_tags(values: Dictionary) -> Dictionary:
 		if result.size() >= 16:
 			break
 		var name := str(key).substr(0, 64)
-		if name == "client_instance_id":
+		if name == "client_instance_id" or (name == "environment" and result.has(name)):
 			continue
 		if _key_info_for(name).sensitive:
 			continue

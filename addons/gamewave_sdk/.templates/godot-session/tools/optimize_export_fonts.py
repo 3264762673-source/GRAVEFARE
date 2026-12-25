@@ -7,7 +7,7 @@ import sys
 
 
 TEXT_SUFFIXES = {".gd", ".tres", ".tscn", ".godot"}
-SOURCE_ONLY = {"tmp", ".git", ".godot", ".venv", "tools", "tests", "dev", "docs", "export", "release"}
+SOURCE_ONLY = {".gamewave", "tmp", ".git", ".godot", ".venv", "tools", "tests", "dev", "docs", "export", "release"}
 
 
 def optimize(project):
@@ -48,7 +48,7 @@ def optimize(project):
             raise ValueError(f"Target font already exists; refusing to overwrite: {target}")
         resource_path = "res://" + source.relative_to(project).as_posix()
         direct_use = any(path != ui and resource_path in text for path, text in resources.items())
-        with TTFont(source) as font:
+        with TTFont(source, recalcTimestamp=False) as font:
             characters = set(font.getBestCmap() or {})
             if "fvar" in font and source.parent == ui.parent and regular_ui and not custom_variations and not direct_use:
                 axes = {axis.axisTag: 400 if axis.axisTag == "wght" else axis.defaultValue for axis in font["fvar"].axes}

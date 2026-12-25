@@ -11,6 +11,10 @@ A game has two running parts: a client for each player and an authoritative
 server that decides game outcomes. GameWave can host the server and provide
 platform identity, entry, persistent data and owner controls. The SDK connects
 those services to your game; it does not create your map, combat or objectives.
+For single-player games without a gameplay server, choose the registered
+`godot-client-only` template (`"runtime_kind": "client_only"`) and follow
+[Client-only games](client-only.md) for personal cloud saves, shared integer
+leaderboards, checkpoints and in-app commerce.
 
 | You supply | The SDK handles |
 | --- | --- |
@@ -19,10 +23,12 @@ those services to your game; it does not create your map, combat or objectives.
 | Save schema and when game values change | Storage requests and supported persistence lifecycle |
 | A bound game and correctly built client/server release | Managed platform entry and departure |
 
-For a fixed release, normal World entry may read its target metadata while the
-initial lobby connection opens, after authentication and regional selection.
-The SDK reuses this read once, validates the same target and waits for the lobby
-before entering the World. Cancellation or identity, release or region changes
+For a fixed release, both default and placement (`idle`/`fixed`) World entry may
+read target metadata while the initial lobby connection opens, after
+authentication and regional selection. The speculative read stays read-only;
+the SDK reuses it once, validates the same target, waits for the lobby and
+leaves any required save-upgrade handoff to formal entry. Cancellation or
+identity, release, region, directory-version or provider-generation changes
 discard the speculative result; a failed read retains the normal demand path.
 Games need no additional calls, and this does not mark gameplay ready earlier.
 
@@ -59,23 +65,34 @@ not grant access.
 
 ## 1. Choose the starting point
 
-Use the World template, `godot-session`, the only registered scaffold, for new
-games. For an existing game, initialize a separate World project as the reference
-for its required settings, dependencies and tools.
+Two templates are registered in the SDK template catalog:
 
-Local groups and repeated rounds within an ongoing World still use
-`godot-session`; add [rooms and matchmaking](rooms-matchmaking.md) later.
-The session template is a neutral scaffold: its default player has no movement,
-map, camera or objective. A successful connection is its first milestone.
+- **`godot-session`** (default): the multiplayer World template for ongoing
+  multiplayer games with an authoritative server. Local groups and repeated
+  rounds within an ongoing World also use `godot-session`; add
+  [rooms and matchmaking](rooms-matchmaking.md) later. The session template is
+  a neutral scaffold: its default player has no movement, map, camera or
+  objective. A successful connection is its first milestone.
+- **`godot-client-only`**: the single-player client-only template
+  (`"runtime_kind": "client_only"`) for Web and desktop games without a
+  gameplay server. It connects to personal cloud saves and shared integer
+  leaderboards; see [Client-only games](client-only.md).
 
-Use the installed CLI's `gamewave init --help` to initialize the selected template.
+For an existing game, initialize a separate project from the matching registered
+template as the reference for its required settings, dependencies and tools.
+
+Use the installed CLI's `gamewave init --help` (or `gamewave template list`) to
+initialize the selected template (`gamewave init <path>` for the default
+`godot-session`, or `gamewave init --template godot-client-only <path>`).
 Use the generated project's README for its supported Godot version, imports,
 autoloads and run commands. Keep `gamewave.lock.json` with the project so the
-client, server and documentation use the intended SDK version.
+client, optional server and documentation use the intended SDK version.
 
-Before exporting, follow [Client and server resources](server-resources.md) to
-keep presentation assets in clients and preserve authoritative dependencies in
-the server. The template's release builder checks the actual server pack.
+Before exporting a multiplayer `godot-session` project, follow
+[Client and server resources](server-resources.md) to keep presentation assets
+in clients and preserve authoritative dependencies in the server. The template's
+release checks validate the actual server pack (`godot-client-only` has no
+Server target).
 
 ## 2. Establish the project and platform binding
 
@@ -106,6 +123,12 @@ Host APIs ship with the installed Web or desktop application and the local CLI.
 Their available operations change with that application or CLI release. Calling
 an operation never downloads Host code, and games need no Host module, channel
 selection or setup.
+
+Use the same game entry point on legacy and capability hosts. The SDK
+selects the capability session when the host advertises a valid launch view.
+A malformed view fails initialization with `HOST_ABI_INVALID`. Only hosts
+without a launch view use the older Native or Web adapters. A retired
+capability session cannot turn into a direct network connection.
 
 A compatible builder or CLI checks the `capabilities` array in
 `res://addons/gamewave_sdk/package.json`. This SDK declares `pinned-input-v1`
@@ -145,34 +168,53 @@ unmanaged editor runs omit the operations they cannot serve. Use
 
 The two typed Host business operations are independent:
 
-- `confirm_purchase(product_id, required_coins)` privately checks the Host wallet.
-  A debt-free balance covering the quote requires explicit user confirmation;
-  insufficient funds continue without opening UI. Its `eligible` result permits
-  an attempt and never proves payment. Games normally use `GameCommerce.purchase`.
 - `open_cashier(required_coins)` requests the application-owned coin funding UI
   with a nonnegative safe integer minimum. Its `eligible` result means the Host
   rechecked the actual wallet; it is never game payment authorization or a grant.
 - `check_play_access()` sends only `{trigger: "checkpoint"}` and returns the
   current platform play-policy result without opening UI. Client-only games
   normally call `await GameWave.reach_checkpoint()` (which adds `/root/Platform`
-  and `auth.generation` fencing around `check_play_access()`; deprecated
-  `GameClientSession.reach_checkpoint` remains available only until
-  `2026-12-22`).
+  and `auth.generation` fencing around `check_play_access()`).
 
-All three return `status` and optional `reason`. Statuses are `eligible`, `cancelled`,
+Both return `status` and optional `reason`. Statuses are `eligible`, `cancelled`,
 `pending`, `unavailable` and `failed`. Unexpected fields and obsolete ad completion
 or payment material are rejected. The former entitlement and Host wallet helpers
 are removed; there is no compatibility fallback.
 
-`GameCommerce.purchase(quote)` first performs Host preflight. Cancellation or
-failure prevents order creation; an eligible result permits creating and paying
-the original order through SDK HTTP. Only its exact current payment response with `INSUFFICIENT_FUNDS` permits
-one cashier and one subsequent payment sequence. The Host and Native Player must support the confirmation operation; missing
-capabilities fail before creating an order. A cancelled cashier requests order cancellation
-and reconciles the original attempt; only the actual server terminal result clears
-its intent. Games do not repeat these steps, call checkpoint policy as a purchase
-prerequisite, or receive account credentials. There is no game wallet-query API.
-See [commerce](commerce.md) and
+Games keep calling `await commerce.purchase(product)` (`GameCommerce.purchase(product)`).
+The SDK delegates the complete financial purchase flow to the trusted Host
+(`commerce.purchase` v1 on Web, `GameWaveHost.commerce_purchase` on Native),
+which owns wallet precheck, purchase confirmation or coin recharge, verified
+credit, order creation, payment, reconciliation and success feedback. The SDK
+never falls back to SDK HTTP order creation or payment; it owns scoped product
+and order queries (`getProducts`, `getOrder`), delivery and refund reports
+(`confirmOrderDelivery`, `confirmRefundProcessing`), and independent pending
+scans (`delivery_pending`, `refund_pending`). Games grant items idempotently by
+`platform_order_id` and confirm delivery only after durable persistence, and
+reconcile refunds idempotently before confirming processing.
+
+Missing Host purchase capability fails explicitly with `NOT_SUPPORTED` without
+submitting an order or falling back to mock or SDK HTTP payment; concurrent
+checkouts fail with `COMMERCE_BUSY` without transaction references. Cancelling
+before order creation returns
+`{code: 0, data: {purchase_result: "cancelled", product_id: ...}}` without
+attempt or order IDs. When the Host confirms cancellation after order creation
+with a matching `purchase_attempt_id` and valid `platform_order_id`, the SDK
+preserves `code: 0`, `purchase_result: "cancelled"`, and both IDs. Only when
+an outcome cannot be confirmed after submission (such as disconnect, timeout,
+caller retirement, an unresolved cancellation, or an ambiguous Host reply)
+does the SDK return `PURCHASE_OUTCOME_UNKNOWN`, retaining the invocation's
+`purchase_attempt_id` (and a correlated `platform_order_id` only when
+confirmed on that attempt). A malformed Host business reply after submission
+(for example, an invalid payload or mismatched `purchase_attempt_id`) returns
+`INVALID_COMMERCE_REPLY` and retains only the local `purchase_attempt_id`
+without untrusted order references. Do not automatically retry `purchase`
+after an error, unknown outcome, or malformed reply: query the original
+attempt with `getOrder`, keep `delivery_pending` connected, and deduplicate
+grants by `platform_order_id` so no duplicate purchase, debit or grant occurs.
+Games do not orchestrate checkout steps, call checkpoint policy as a purchase
+prerequisite, or receive account credentials. There is no game wallet-query
+API. See [commerce](commerce.md) and
 [client-only checkpoints](client-only.md#check-play-access-at-a-checkpoint).
 
 A closed instance completes outstanding calls with `unavailable` and reason
@@ -397,6 +439,17 @@ Existing published clients need an SDK upgrade and
 re-export to receive this behavior; changing the host alone cannot remove an
 old game's polling.
 
+The game server checks for replacements independently. After the initial
+capability report, a populated World checks every 15 seconds and a populated
+Match every 5 seconds. Empty servers use 60 and 30 seconds respectively.
+Admission, pending handoffs and outstanding Match acknowledgements normally
+use a two-second interval. Timeouts can extend these waits. A World heartbeat
+that reports an unexpected close prompts an earlier check. Only a verified
+replacement can trigger removal through this path. World handoff still waits
+for the normal save and close confirmation. Games keep their existing
+`SessionServer.start(...)` call and need a rebuilt server package to use
+these intervals. Existing clients and servers can keep their own schedules.
+
 ### Player departure during WebRTC negotiation
 
 A player leaving or switching Worlds can invalidate an in-flight negotiation.
@@ -432,11 +485,81 @@ Returning to the foreground after this terminal failure does not restart the
 retired session. Keep the game's existing re-entry action: it creates a new
 GameSession and calls `start()`. Ordinary live-session recovery remains SDK-owned.
 
+When you reopen a game, the previous World connection may still be active
+or finishing its save. For default World entry, `start()` can wait for that
+connection to close even in a new process. The SDK retries the same request
+only after the service confirms the conflict. It waits up to 30 seconds
+from the first conflict, within the original entry deadline. Keep one
+`start()` call pending and let the player cancel it as usual.
+
 Desktop owns recovery for controlled native games and needs a new App. Web games
 need this SDK and a re-export. A frozen older native SDK may still close its own
 adapter when a read exceeds its original RPC deadline; updating Desktop does not
 remove that old caller behavior. Local/browser recovery evidence is separate
 from hosted gameplay and account synchronization acceptance.
+
+### When the loaded game needs an update
+
+If the service confirms that the loaded public or playtest release can no longer enter,
+`GameSession.on_failed` reports `CLIENT_RELAUNCH_REQUIRED` with
+`retryable = false`. The SDK shows an update notice. The player can exit and
+open the game again, or refresh a standalone Web page. Loading a new package
+requires the Host to resolve an authorized launch and finish normal departure.
+
+Keep the usual `GameSession.start()` call. The default update card offers
+**Exit game** through `GameWave.request_exit()` on native/embedded hosts, or
+**Refresh page** on a standalone Web page. It remains actionable while an older
+Host has no automatic relaunch capability. The Host may still replace the game
+through its advertised relaunch capability; the SDK does not retry the old package.
+A new session
+in the same launch for this player and package will fail locally. Ordinary
+missing rooms and unmarked errors keep their existing recovery behavior.
+
+### Style or replace connection notices
+
+The default SDK UI covers connection recovery, interrupted sessions, previous
+World departure, unavailable Worlds and required client updates. Other failures
+(for example a full room or an initial connection refusal) still reach the game's
+failure UI. All failures retain their original `on_failed` signal and diagnostics.
+Use the public ownership query instead of copying an internal error-code list:
+
+```gdscript
+session = GameSession.start(self, {
+    "player_scene": player_scene,
+    "connection_notice_theme": ThemeDB.get_project_theme(),
+})
+session.on_failed.connect(func(error: SessionResult) -> void:
+    if session.has_failure_notice():
+        return
+    show_game_failure(error)) # Game-owned panel for failures without SDK UI.
+```
+
+`connection_notice_theme` merges a Godot `Theme` over SDK defaults for the
+connection banner/card and its Label, PanelContainer and Button controls. The
+SDK does not mutate your resource. It does not style the separate mandatory
+inactivity dialog. Invalid themes or non-boolean suppression options make
+`start()` return null; inspect `GameSession.last_start_error()`.
+
+For a game that owns all connection banners and failure panels, pass
+`"suppress_connection_notice": true` instead. This hides connection notices,
+including update notices, and disables their terminal scene-reentry actions
+(including foreground scene reentry). Automatic recovery of a live transport is
+unchanged. The game owns terminal retry/exit presentation. On
+`CLIENT_RELAUNCH_REQUIRED`, hide Rejoin and bind Exit to `GameWave.request_exit()`;
+creating another GameSession cannot load a new package. On embedded Web, retain
+the Host's exit controls; a standalone Web page can be refreshed by the player.
+
+The mandatory inactivity warning/departure/dialog remain SDK-owned under this
+option. `has_failure_notice()` includes that terminal dialog after leave cleanup;
+still clear your session/game state on `INACTIVITY_TIMEOUT` as described in the
+[Session guide](session.md#inactivity-departure). The query describes currently
+visible terminal UI, is already settled when `on_failed` runs, and becomes false
+when that presentation is closed or superseded.
+
+`GameWave.request_exit()` dispatches the ordinary window-close notification.
+Keep an existing awaited game close handler; the SDK joins its departure and
+bounded saving before shutdown. Do not add an immediate quit handler or use
+`close()` as a save receipt. Native return/relaunch remains the Host's responsibility.
 
 ## 3. Wire your game through the public entries
 
@@ -449,6 +572,11 @@ In an initialized `godot-session` project, these are **project-relative paths**:
 | `client/session_hud.gd` | Player-facing status, population and optional controls |
 | `game/player_progress.gd` and `game/progress_adapter.gd` | Your save schema and player restoration, if needed |
 | `manifest.json` | Publishing engine, game identity, World/maps and optional declared capabilities |
+
+In an initialized `godot-client-only` project, author single-player gameplay in
+`scenes/Main.tscn` and `scenes/main.gd`, keep `"runtime_kind": "client_only"`
+in `manifest.json`, and follow [Client-only games](client-only.md) for cloud
+saves, leaderboards, checkpoints and commerce.
 
 **New project:** keep the template's lifecycle wiring and replace its placeholder
 content. Use the [Session guide](session.md) to understand its calls. Add input
@@ -497,10 +625,61 @@ Zero means no pending bytes on the observed path; it does not confirm delivery
 or an empty end-to-end path. A value of -1 means no counter is supported (for
 example ENet); retain the game's normal pacing instead of assuming an empty
 queue. A value of -2 means the connection is unadmitted, disconnected, not ready,
-or a supported query is unavailable. Defer the snapshot; this result alone does
-not establish a disconnect. Keep reliable gameplay events on their normal
+or a supported query is unavailable. This includes a connection replaced during
+the query, even if the peer ID stays the same. Defer the snapshot and resolve
+the current player before the next send. A -2 alone does not establish a
+disconnect. Keep reliable gameplay events on their normal
 delivery path. See the [delivery guide](delivery.md) for the optional
 provider's installation boundary.
+
+### Read the signed-in player's account status
+
+After game login, call this from the game client. It reads the current player's
+game session directly from MPS without a Host operation or a user ID argument.
+
+```gdscript
+var result := await GameWave.get_account_info()
+if result.status == "ok":
+    var account: Dictionary = result.data
+    print(account.is_plus_member, account.checkin.checked_in_today, account.checkin.streak_days)
+```
+
+The two flags are booleans. The integer streak follows the platform check-in
+screen, including today's preview before check-in. This read never checks the
+player in. A missing or changed session, unsupported transport (including
+controlled native profiles), or failed request returns `{"status": "unavailable"}`
+without data. Keep the state unknown in that case. Use these values for display,
+and authorize rewards on the server.
+
+### Open the Plus subscription dialog
+
+Call this from a player gesture after login. The Host checks the signed-in
+account and opens the existing monthly/yearly Plus dialog only if needed.
+No check-in query, checkpoint, user ID, SKU or platform token is required.
+
+```gdscript
+var result := await GameWave.open_plus_subscription_dialog()
+match result.status:
+    "already_member", "success":
+        refresh_member_ui()
+    "pending":
+        show_payment_pending()
+    "cancelled":
+        return
+    "country_not_supported":
+        show_plus_region_unsupported()
+    "failed", "unavailable":
+        show_membership_unavailable()
+```
+
+An active trial also returns `already_member`. `success` requires verified
+membership after purchase or restore. `cancelled` means the player backed out,
+`failed` a confirmed failure. `pending` includes an in-progress request or
+unresolved payment. `country_not_supported` means Plus subscriptions are
+unavailable for the account's billing country. Do not automatically retry
+payment. A changed session,
+unsupported Host or failed initial status read returns `unavailable`.
+Authorize valuable rewards on the server.
 
 ## 4. Verify the local integration
 
@@ -508,7 +687,10 @@ Import the project, then use the generated README's **Local wiring check** to ru
 one server and two native clients. For `godot-session`, the direct-mode launch
 arguments are `--server --local-direct --port=7654` for the server and
 `--local-direct --port=7654` for each client. These are passed after Godot's `--`.
-Use the Godot executable supplied by your environment.
+Use the Godot executable supplied by your environment. For `godot-client-only`,
+import the project and run its main scene directly in Godot for offline
+gameplay verification; cloud saves and leaderboards require a signed-in
+GameWave launch of a published `client_only` release.
 
 For browser testing, use a CLI that runs `gamewave dev` with Builder's controlled
 Web runtime. The local host supplies the existing host-session contract and owns
@@ -517,7 +699,7 @@ local `ws` signaling for a trusted HTTP loopback client origin. HTTPS and unknow
 controlled client origins continue to require `wss`. A browser's secure-context
 flag alone does not identify HTTPS because HTTP loopback is also a secure context.
 
-Success means:
+For `godot-session` (multiplayer), success means:
 
 1. The server reports listening, both clients become ready, and both show two
    admitted players. The default placeholder need not be visible or move.
@@ -530,7 +712,16 @@ Success means:
 5. If player settings are included, verify the entry is reachable, edits survive
    restart, and all gameplay input stays neutral while the panel blocks input.
 
-Do not use this result as proof of browser or hosted behavior. Add capabilities
+For `godot-client-only` (single-player), local offline success means:
+
+1. `gamewave sdk check` passes and Godot imports the project cleanly without
+   script or resource errors.
+2. Running the main scene (`res://scenes/Main.tscn`) starts and plays offline
+   without a server; without a signed-in GameWave Host session, cloud save and
+   leaderboard calls fail closed gracefully instead of blocking gameplay.
+
+Do not use either local result as proof of browser or hosted behavior (including
+hosted cloud saves or leaderboards for `godot-client-only`). Add capabilities
 one at a time so a connection issue can be separated from a game-rule issue.
 
 For a local game connection with real remote identity and platform APIs, use the
@@ -582,7 +773,7 @@ panel already supplied by the template or entry.
 
 | When useful | Widget | Integration |
 | --- | --- | --- |
-| Audio or keyboard controls | `SettingsPanel` | Bind `PlayerPreferences`, add a reachable entry, and optionally group actions or add game-owned sections; see [player settings](../preferences/README.md). |
+| Audio or keyboard controls | `SettingsPanel` | Bind `PlayerPreferences`, add a reachable entry, and optionally group actions or add game-owned sections (never a language switcher—the platform host owns runtime language switching; see [local translations](i18n.md)); see [player settings](../preferences/README.md). |
 | Local diagnostics in exported clients | `GameConsole` | Current-game owner, maintainer or editor access is required in both builds; custom commands also require an internal build. See [client console](console.md). |
 | GameSession multiplayer where text communication fits | `GameChatPanel` | Bind the existing `session.chat` and offer only the intended scopes; see [runtime chat](runtime-chat.md#use-the-sdk-panel). Solo games can omit it. |
 | Managed assigned-Match entry and countdown | `MatchWaitingScreen` | `MatchEntry.show_waiting_screen` defaults to `true`; keep it or set it to `false` for a custom screen driven by `entry.status` and `entry.changed`. Cancel awaits `entry.leave()` and checks `result.ok`. |
@@ -731,17 +922,43 @@ and bytes without HTTP/1.1 stream envelopes. Older Native Hosts retain HTTPClien
 over their controlled stream. The SDK selects the available path before sending;
 a failed structured request is never replayed through the legacy stream.
 Native and Web Hosts provide the fixed HTTP/WebSocket factories, authorized cache leases, independent input
-bindings, versioned events, save persistence and two platform UI factories. Native
+bindings, versioned events, save persistence and platform UI factories. Native
 also retains its existing ENet binary channel. Existing WebRTC stays in the SDK.
 Host-owned credentials remain private, including their existing fixed WebSocket
 message fields; there is no new ticket or auth exchange for a game to implement.
 
 `GameWave.host_bridge()` keeps its public operation names as SDK-local mappings
-to `commerce_open_cashier` and `play_check_access`. Its catalogs list only granted
+to `commerce_open_cashier`, `commerce_open_plus_membership`, `commerce_purchase`
+and `play_check_access` on Native. Its catalogs list only granted
 capabilities and event topics; unsupported extensions return `unavailable`.
 Ordinary games cannot acquire the separately injected trusted preview port.
 Standalone, server and historical Host integrations retain their existing paths.
 Local contract tests do not establish hosted payment, deployment or OS acceptance.
+
+### Automatic gameplay connection reports
+
+A normal client still calls `GameSession.start()` and handles the session as
+usual. No Host calls or telemetry settings are required in the game. On a
+compatible launch, the SDK automatically reports the first playable connection,
+network recovery, reconnection, terminal disconnection and intentional exit.
+A control-only outage, normal World transfer or failure before first readiness
+does not report a gameplay disconnect. Host diagnostics do not control admission,
+saving, retry, or the in-game re-entry button.
+
+The optional Host operation `game.report_connection` v1 receives only a positive,
+launch-scoped `sequence` and a `state` of `connected`, `reconnecting`,
+`disconnected` or `left`. A successful rejoin reports `connected` again.
+Capability Hosts grant an outbound event topic. Web Hosts with the private
+extension bridge can advertise the operation in their catalog. Older Hosts omit
+the method and existing diagnostics keep working. Rebuild the game with this
+SDK to enable the reports. A missing report (including a stopped process)
+does not prove connectivity.
+
+A Host may also advertise `game.report_relaunch_required` v1 as an outbound
+topic or private Web operation. The payload contains only a positive
+`sequence`. This separate notice can arrive before the first ready session.
+It asks the Host to recheck the current launch. It grants no access or save
+confirmation. Existing Hosts can omit the capability.
 
 ### Platform menu in Web games
 
@@ -820,3 +1037,21 @@ return `MALFORMED_TICKET` before an admission request is sent.
 Player IDs are MPS-assigned values scoped to the game. Follow
 [game-scoped identity](storage.md#game-scoped-player-identity) for legacy/opaque
 compatibility, rebuilding hosts and Storage keys; games add no identity wiring.
+
+### Isolated desktop transport
+
+The isolated Native Host owns the admitted UDP gameplay connection. The SDK
+preserves the existing Native `udp,webrtc` declaration and forwards explicit
+`supported_transports` in the caller's original order. Web keeps `webrtc`.
+Launch metadata does not replace that declaration or reject a previously valid
+entry option. Games using the default World integration add no call or setting.
+
+A capability declaration does not install a transport backend. The existing
+desktop Host provides UDP and has no WebRTC peer factory; a WebRTC-only desktop
+game still needs an approved runtime implementation. This SDK update does not
+add that backend, load an unapproved extension, change OS network permissions,
+or retry a selected connection with another transport.
+
+Android and iOS retain their existing transport defaults, WebRTC-only requests,
+mutable runtime settings and resource staging, even if launch metadata contains
+a desktop resource root.

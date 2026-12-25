@@ -139,6 +139,7 @@ func _run() -> void:
 func _visit(button: Button, chapter: int) -> bool:
 	u.check(button.is_visible_in_tree() and paused, "chapter button %d" % chapter)
 	await process_frame
+	var original_scale: float = root.scaling_3d_scale
 	var start := _begin()
 	_optic_draws = 0
 	_blade_draws = 0
@@ -264,6 +265,8 @@ func _visit(button: Button, chapter: int) -> bool:
 		if sample:
 			_capture_draw("first%d" % chapter)
 	u.check(not game.has_node("FieldCover") and not menus.field_loading, "uncovered input")
+	u.check(is_equal_approx(original_scale, root.scaling_3d_scale), "full resolution at handoff %d" % chapter)
+	u.check(game.graphics._covered_scale == 0.0, "no covered resolution leaked %d" % chapter)
 	start = _begin()
 	for frame in 30:
 		await RenderingServer.frame_post_draw
@@ -284,6 +287,9 @@ func _visit(button: Button, chapter: int) -> bool:
 	await process_frame
 	game.open_main_menu()
 	await _draws(12)
+	u.check(paused and game.menus.v2_menu_visible(), "station reopened %d" % chapter)
+	var warmup: Node = game.get_node("EntryWarmup")
+	u.check(not warmup.is_running() and not warmup.is_background_running(), "previous warmup retired %d" % chapter)
 	return true
 
 

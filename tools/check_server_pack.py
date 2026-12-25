@@ -59,7 +59,7 @@ func _run() -> void:
         push_error("Server Pack must use dedicated_server with no client project theme")
         quit(1)
         return
-    var packed := load(ProjectSettings.get_setting("application/run/main_scene")) as PackedScene
+    var packed := load(ProjectSettings.get_setting_with_override("application/run/main_scene")) as PackedScene
     if packed == null:
         push_error("Server main scene failed to load")
         quit(1)

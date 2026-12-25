@@ -30,6 +30,9 @@ for explicit local rehearsal.
 - Keep `is_free` and `supports_party` as explicit top-level booleans in
   `manifest.json`. Review this template's free/party-enabled defaults before
   publishing; follow [the release requirements](addons/gamewave_sdk/docs/integration.md#5-complete-the-hosted-connection).
+- `manifest.json` defaults `server.control_mode` to `"host_proxy_v1"` so World
+  servers reuse Runtime Host's pooled control-plane connection. Keep this
+  default unless explicitly diagnosing direct control mode.
 
 ## World persistence policy
 
@@ -73,6 +76,12 @@ for explicit local rehearsal.
   project main scene and follows normal startup. On `INACTIVITY_TIMEOUT`, clear
   the session reference and game-owned state without auto-rejoining. Use the
   guide for client/server upgrades; former inactivity project settings are ignored.
+- Before showing game-owned failure UI, call `session.has_failure_notice()` in
+  `on_failed` to avoid stacking it over SDK UI. Keep the template's inactivity
+  cleanup first. Read [connection notices](addons/gamewave_sdk/docs/integration.md#style-or-replace-connection-notices)
+  to style SDK connection UI or explicitly take it over. For
+  `CLIENT_RELAUNCH_REQUIRED`, offer Exit through `GameWave.request_exit()` and
+  hide Rejoin; another session cannot replace the loaded package.
 - Synchronized objects: the game Player owns its model and EntitySync. Character is
   optional appearance/animation; `GamePlayer` is the server identity handle.
   Existing session/persistence "character"/"actor" parameters name the player entity. NPCs, monsters, bots and
@@ -127,6 +136,20 @@ for explicit local rehearsal.
 
 ### Bound client presentation
 
+- Before tuning real-time movement or distance visibility, use the installed
+  [movement and AOI decision guide](addons/gamewave_sdk/docs/simulation-api.md#choose-movement-protection-and-visibility).
+  Check the public options available in this SDK. Compare defaults, individual
+  options and combinations in the game. Keep protection off and full main-map
+  visibility without a verified benefit. Do not add a second prediction
+  smoother or change global rollback settings to tune one Character.
+- Choose `prediction_turn_stop_smoothing` at client session start using the
+  installed guide above. It requires correction bands only. Do not enable a
+  time or distance limit just to smooth turns. Hold existing limits constant
+  in both runs. Leave it off unless a same-route comparison shows
+  less pullback after turning and stopping. Try it for walking and social
+  games. For precise aiming, racing or frequent reversals, prioritize prompt
+  alignment. Check rapid restarts, camera follow and collision feedback.
+  Record the decision and evidence. Preserve unrelated options on upgrades.
 - Keep the default shared network clock and recommend `full` for release.
   Use reduced [mobile update modes](addons/gamewave_sdk/docs/simulation.md#mobile-update-modes)
   only in comparison builds until tests on target phones confirm better frame
@@ -221,6 +244,13 @@ inherit the SDK adapter explicitly; installation preserves their registration.
   branch. Preserve that branch, public APIs, role/generation checks, RPCs, rules,
   logs and failure handling. Do not defer unused server work to later client play.
   Keep shared typed contracts and the matching persistence RPC node on both roles.
+- Never statically attach server-only rule scripts (scripts without `@rpc`) onto
+  nodes inside `Main.tscn` or shared subscenes, and keep shared autoloads and
+  signal buses free of `server/` preloads, server-only helper classes, and
+  `SessionServer` / `GamePlayer` type annotations. Keep only client nodes and
+  lightweight `@rpc` endpoints statically mounted in shared scenes; mount
+  server-only system scripts dynamically with `load()` inside the dedicated-server
+  branch before starting `SessionServer`.
 - After import, run `python3 tools/check_client_dependencies.py --godot "$GODOT_BIN"`
   after entry/autoload/player changes. `gamewave build local --targets` runs this
   gate on source and actual exported client packs. Do not bypass it or remove
@@ -300,6 +330,16 @@ inherit the SDK adapter explicitly; installation preserves their registration.
   Config editor. Do not add a parameters button, editor panel or ownership query
   to the game HUD; only declare, watch, apply and acknowledge gameplay values.
 - Downloaded content: use [resource packs](addons/gamewave_sdk/assets/docs/resource-packs.md).
+- 3D shader warmup: use the SDK's `GameWaveShaderWarmup` (`addons/gamewave_sdk/assets/shader_warmup.gd`)
+  and read [shader warmup](addons/gamewave_sdk/assets/docs/shader-warmup.md).
+  `client/session_root.gd` already wires `GameWaveShaderWarmup` lazily on the client
+  branch when 3D geometry is present (zero startup overhead for 2D scenes and dedicated
+  servers), yielding one frame before Batch 1 so opening UI presents before cold shader
+  compilation and automatically adapting cold-compile batch sizes on ARM Mali
+  RenderingDevice GPUs and GLES3. Customize cameras, dynamic FX whitelists, or quality
+  tiers in `_configure_shader_warmup()`. Do **not** copy a private `shader_warmup.gd`
+  into game directories or fork SDK warmup orchestration; keep using
+  `GameWaveShaderWarmup` so `gamewave sdk upgrade` applies warmup updates uniformly.
 - Server exports: follow [client and server resources](addons/gamewave_sdk/docs/server-resources.md).
   Keep pure presentation in `assets/client/`, fonts in `assets/fonts/`, and UI
   themes in `themes/`; preserve gameplay, collision and navigation resources.
@@ -341,9 +381,16 @@ inherit the SDK adapter explicitly; installation preserves their registration.
   uses its caller default and may ship. The Chinese font locale is `zh_CN`.
 - Use `i18n.text(key, default_text, params)` and one game-owned
   `res://localization/messages.json` catalog (or its single project override).
-  Translate dynamic status/results/errors as well as labels. The developer supplies
-  translations; do not add automatic UI capture or remote translation services.
-  Preserve one source default per key; leave logs, names and user content unchanged.
+  Translate dynamic status/results/errors as well as labels. The platform host
+  owns runtime language selection and in-game switching (native overlays read
+  the game catalog and `manifest.json`'s `game.supported_languages`, so keep
+  their language codes aligned). Do **not** add an in-game language switcher or
+  Settings language option, do **not** call `i18n.set_language()` (host-only),
+  and do **not** read `OS.get_locale()` or persist a local language preference.
+  The developer supplies translations; do not add automatic UI capture or remote
+  translation services. Preserve one source default per key; leave logs, names
+  and user content unchanged. Preview languages locally with
+  `-- --language=<code>`.
 - Inspect project/system fonts yourself, verify glyphs and redistribution licenses,
   then follow the README's local or catalog workflow. Copy licensed local files;
   use the pinned catalog when local candidates are unsuitable. Download only

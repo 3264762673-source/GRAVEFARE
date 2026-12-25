@@ -86,6 +86,267 @@ transitions are unchanged; a changed stall cause alone does not emit another
 need no new call or signal subscription, and keep any game-specific combat-state
 freshness policy separate from the SDK's streams.
 
+### Choose movement protection and visibility
+
+Keep the default settings until a comparison with your game shows a benefit.
+The prediction options below are off by default. The main map starts
+with full visibility. Treat local prediction and server visibility as separate
+decisions. A game may need either, both or neither.
+
+1. **Identify the symptom.** Skip these controls for offline play and board
+   games without real-time movement. For online games, distinguish local
+   pullback after an outage from excessive traffic caused by distant entities.
+   Check the installed SDK guides and public signatures after each upgrade.
+   Use only supported options. Leave unsupported features off.
+2. **Check the local Character.** The display controls require a predicted
+   typed Character using the standard 2D or 3D motion state. Measure normal and
+   peak speed in world units per second, Character width, typical correction
+   distance and tolerable time without confirmation. Start with one option
+   in the existing [client startup call](#limit-free-prediction-time-or-tune-position-corrections).
+   Keep the SDK in charge of smoothing and the shared rollback settings.
+3. **Check the camera and population.** Measure how many entities fall outside
+   every required view. Consider server area of interest (AOI) for crowded maps
+   with a following camera. Keep full visibility for a small arena, a free
+   spectator camera or global targeting unless all needed entities stay visible.
+
+| Game | First comparison | What could go wrong |
+| --- | --- | --- |
+| Social world | Limit drift relative to walking speed. Test AOI with pets in sparse and crowded areas. | A doorway can hide an interaction or leave a pet alone. |
+| Party game | Compare a time limit with a distance limit across stops, boosts and reversals. | An early hold can obscure the start of a dash. |
+| Competitive shooter | Check aim, hit timing and small corrections separately. Include distant threats and projectiles. | A smooth picture can disagree with collision or obscure a hit. |
+| Fast vehicle | Size the distance limit for peak speed and braking distance. Include chase camera reach and fast approaches. | A walking-scale limit can freeze the car early or cause a large forward jump. |
+
+**Select the smallest effective change.** For excessive drift, try
+`prediction_guard_distance`. Speed times tolerable unconfirmed seconds gives
+a starting distance. For a slow Character that keeps moving too long, try
+`prediction_guard_seconds`. With both enabled the first applicable limit wins.
+For visible corrections of the same simulated tick, try
+`prediction_correction_distances`. A third threshold below routine errors
+causes frequent snaps. Extend [owner history](#extend-the-local-prediction-window)
+with `prediction_history_seconds` only when stalls exhaust it and the device
+can afford the extra replay. The numbers below illustrate one scale.
+
+**Decide whether to smooth stops after a turn.** Keep
+`prediction_turn_stop_smoothing` off for existing games unless a test shows a
+benefit. Try it for a walking or social game when an abrupt turn followed by
+a stop pulls the local Character back under burst loss. Prefer the default
+for aimed combat, precise platforming, racing or frequent reversals where
+immediate alignment matters. Choose by observed movement and interaction
+needs, even in a mixed-genre game. This option does not address a forward
+jump on reconnect or a correction during continuous movement.
+
+On the client, edit the existing `GameSession.start` call in
+`client/session_root.gd` or the game's equivalent. Preserve the game's
+other options. For example, a walking game using metres can compare these
+settings with the last line omitted:
+
+```gdscript
+session = GameSession.start(self, {
+    "player_scene": player_scene,
+    "preferences": PlayerPreferences.acquire(),
+    "prediction_correction_distances": Vector3(0.01, 0.10, 8.0),
+    "prediction_turn_stop_smoothing": true,
+})
+```
+
+Use the game's tested distances. The switch defaults to `false` and requires
+nonzero correction bands when enabled. The example sets no stall deadline
+or distance limit. Keep any existing limits unchanged for the comparison.
+Turn smoothing alone cannot hold the Character during a long outage or
+limit forward catch-up. Choose those protections separately.
+A non-boolean value or missing bands for `true` make startup return `null` with
+`GameSession.last_start_error()` equal to
+`INVALID_PREDICTION_TURN_STOP_SMOOTHING`. Correct the options before retrying.
+The choice is fixed at client session start and affects only local Typed
+motion. It leaves inputs, collision, server simulation and remote views alone.
+
+Compare the same route with the switch off and on. Include a quick restart
+after 100–300 ms, a reversal, a doorway and contact with a wall. Check the
+Character and camera separately. Keep it enabled only when pullback improves
+and the extra time to align, restart travel and hit feedback remain acceptable.
+Record that decision with the measurements. Do not add a second game smoother.
+
+**Choose a visibility rule on the server.** Follow the installed
+[map radius recipe](simulation-recipes.md#a-map-with-a-view-radius).
+If it only covers separately opened maps, leave the main map unchanged.
+Use main-map options and companion binding only when that recipe and the
+installed `SessionServer` support them. For boundary flicker, test a small
+entry margin. The radius minus the margin must still cover the camera,
+interactions, collisions and entities approaching between updates. Bind a
+pet to its current same-map Character at spawn. Check the result and rebind
+on replacement. Do not hide players independently on a client or treat
+leaving view as leaving the session.
+
+**Verify on target devices.** Compare defaults, each candidate alone and the
+combination on the same route and build. Repeat clean play, uplink loss,
+downlink loss and two-way outages. Include abrupt stops, turns, walls, doors,
+teleports and map changes. Record maximum pullback, largest single-frame
+forward jump, first visible response, time to full recovery, replay work and
+frame times. A downlink outage can leave the server moving ahead. Check
+collision and hit results against authority and clear old offsets through
+the SDK discontinuity and map lifecycle. For AOI, compare downstream bytes
+with filtering off, partial coverage and full coverage. Verify both directions
+of boundary crossings, companion visibility, targeting and interactions.
+Keep defaults if gains are unclear or correctness regresses.
+
+### Limit local movement during a stall
+
+For a typed Character using the standard 2D or 3D motion state, pass
+`"prediction_guard_distance": 3.0` in the options to `GameSession.start`
+on the client. Choose a finite distance in your game's world units. Zero
+(the default) disables the guard. Start around half a second of movement.
+
+When the owner's own State or an outstanding input ACK stops progressing,
+the guard limits how far the local presented position can move from its
+last confirmation. The threshold is the larger of 350 ms and two RTTs,
+capped at half the configured rollback history. If already farther away,
+the excess fades over 180 ms to avoid an abrupt pullback on entry.
+After progress returns below half the threshold, corrections within twice
+the allowance blend out over 180 ms. Larger moves, teleports and new views
+apply directly. Controls, simulation, velocity and collision stay unchanged.
+
+During downlink-only loss the server may keep moving. A short allowance
+can leave the picture behind and require a forward correction on recovery.
+Check both directions of loss before enabling this for your movement speed.
+This setting leaves the project rollback history and remote interpolation intact.
+
+### Limit free prediction time or tune position corrections
+
+Set only the options needed by this game. They default to zero or false (off).
+For example, on the client:
+
+```gdscript
+var session := GameSession.start(self, {
+    "prediction_guard_seconds": 0.5,
+    "prediction_guard_distance": 3.0,
+    "prediction_correction_distances": Vector3(0.3, 1.0, 3.0),
+    "prediction_history_seconds": 3.2,
+})
+```
+
+With a positive finite time limit, a stale owner State or a pending input
+without ACK progress holds the last displayed position on the first render
+at the deadline, even at low speed. Each timer measures time since progress.
+A fixed lead over advancing server ticks does not consume the time limit.
+With both limits an outstanding input
+can hit the distance limit first. The time limit never expires rollback
+history or stops sending controls. Restoration waits for an eligible
+replay sample. A checkpoint matching unfinished replay work cannot release
+the old display interval. If the server rejects a predicted action, an earlier
+matching checkpoint cannot release a held position that still includes the
+action. Long downlink gaps can still require a forward correction.
+
+Optionally set `prediction_dual_stall_seconds` to hold the typed owner's
+display earlier when both its State and outstanding input ACK have stopped
+advancing. For example, 0.10 seconds is three ticks in a 30 Hz game. A delayed
+State or ACK alone cannot enter this early hold. A single late message does
+not release it while the other stream is still stalled. An absent input
+watch counts as refreshed for recovery. The existing completed-pose gate
+still applies. `GameSession.sync_health_details().owner_dual_stall_held`
+reports this hold so a game can choose its normal neutral input.
+Compare recovery as well as hold time before enabling a shorter duration.
+
+The optional Vector3 contains three strictly increasing positive world
+distances, independent of the scene axes. Pick them for your game's scale.
+The position smoother compares the old and recomputed results at the same
+completed tick. Ordinary lead over an older server position is not an error.
+With this option, local presentation uses the last interval whose input has
+already been sampled. Advancing the local clock while a Controls capture is
+skipped does not grant another predicted interval; a newer authoritative
+checkpoint remains a valid complete anchor. Fresh capture resumes prediction.
+Changing Controls cannot rewrite a displayed interval
+by replacing its assumed future input. To keep a prompt response, only the
+first completed interval after a changed input receives a bounded interpolation
+bias. Its allowance uses one observed display frame, capped at half the
+interval, and scales with the change in actual motion. Small steering changes
+receive less bias; steady motion keeps ordinary interpolation. Sampling remains
+monotone and never passes the completed endpoint. The input send clock, model
+step duration and server input policy are unchanged. Frame stalls, missing
+authority and collision waits can still delay the response.
+If a new authority checkpoint passes the last displayed tick, there may be no
+same-tick replacement to compare. The next completed interval then bridges its
+backward and sideways position difference from the last shown pose, using one
+bounded frame of that interval's motion. If physics publishes more than once
+before rendering, the bridge uses the latest completed pair's motion, not a
+vector saved by the first publication. Its correction allowance excludes old
+forward catch-up distance; forward catch-up keeps its existing pacing.
+This one-shot view transition does not change prediction error measurements,
+Controls or canonical State. It uses the existing correction budget without
+extending an active deadline. Dependency waits, reset and hard rebase discard
+unpublished transitions; held recovery and an already active release keep
+their existing release policy and remaining budget.
+
+During ordinary movement the correction uses at most half the distance
+the character would have moved in that frame. Repeating a moving sample
+consumes nothing. Up to the first distance, the full allowance is available.
+Larger errors decay exponentially under the same limit. The time constant
+varies smoothly with the direction of the displayed offset relative to
+motion. It is 30 ms when directly ahead, 100 ms when sideways and 200 ms
+when directly behind. Movement can take longer to settle at low speeds.
+If the character stops with a residual from motion, its correction normally
+uses up to 240 ms of rest. With `prediction_turn_stop_smoothing` enabled,
+a turn can leave the display both ahead of the target and off to one side.
+When both components exceed the second distance, the initial correction
+can run at quarter speed.
+That phase grows linearly from zero at 100 ms round trip to a maximum of
+240 ms at a round trip of 240 ms or more. This gives
+late checkpoints time to arrive and reduces visible pullback. A permanent
+error can therefore take up to 420 ms of rest to correct. Straight stops,
+small errors and recovery from a hold keep their normal timing.
+
+With this option enabled, a rapid restart can leave very little time for
+the next turn correction.
+If the timer would pull the display back in one large step, the stationary
+view can spread that step across the remaining motion tail. Resuming movement
+hands the unshown part to the ordinary moving correction. Hard alignment and
+a new hold take precedence.
+
+With correction bands and a positive `prediction_guard_seconds` or
+`prediction_dual_stall_seconds`, forward travel keeps the last completed
+movement's speed budget across stationary updates. A late correction cannot release all
+remaining forward distance in the timer's last frame. Visible catch-up can
+therefore finish after the correction timer; it remains bounded by elapsed
+frame time. Reset, dependency pause, hard alignment and entering a hold retire
+the old movement budget. This works with turn smoothing on or off.
+
+The first correction can also arrive just after a stop. During the 240 ms
+after the last rendered moving sample, that correction can use the remaining
+motion tail when it is longer than its ordinary rest budget. Repeated samples
+do not renew this window. New corrections cannot refill the current budget. Hard
+corrections and recovery from a hold keep their existing behavior.
+
+For corrections starting at rest or on release from a hold, the budget
+falls from 240 ms to 100 ms between the first two distances and stays at
+100 ms through the third distance. New corrections combine with the remaining
+offset without extending a running deadline. Budgets are sampled at render
+boundaries. Above the third distance the position always aligns directly.
+The bands replace default position correction and keep tick interpolation.
+With a positive time guard and correction bands enabled, the local display
+also paces forward motion when clock recovery advances extra ticks in a
+render frame. When the newest completed interval is stationary, motion
+from a crossed completed interval can still set that frame's budget.
+Unshown distance finishes on later frames. Controls, the
+simulation clock and remote interpolation keep their existing cadence.
+Mark teleports and safety-critical relocations as
+discontinuities. A new view or collision dependency wait drops the offset.
+
+### Extend the local prediction window
+
+Independently, pass `"prediction_history_seconds": 3.2` to the client startup
+call. With no explicit Netfox limit, the typed owner retains at least the
+native 64 ticks and rounds the duration up at the negotiated tick rate.
+At 20 Hz this keeps 64 ticks, at 30 Hz it keeps 96, and at 60 Hz the
+extension stops at 120 ticks to match the collision history horizon.
+Zero or omission preserves the native window. An explicit
+`netfox/rollback/history_limit` always wins, even if set to 64 or above 120.
+The option accepts finite nonnegative values. It never changes server
+history, global rollback settings or other synchronizers.
+
+More history costs memory and may require more replay work. Replay still
+yields between steps after the existing 8 ms budget. A single game step can
+overrun it. The collision dependency checks and the input lease still apply.
+Measure your actual movement model before choosing a longer window.
+
 With automatic monitoring enabled (the default), entering STALLED and recovering
 to HEALTHY enqueue `gamewave.sync_stalled` and `gamewave.sync_recovered` through
 the existing telemetry sink. No game callback is required. Records include health

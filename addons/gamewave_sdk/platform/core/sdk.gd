@@ -6,6 +6,23 @@ const RuntimeProtocol := preload("res://addons/gamewave_sdk/platform/runtime/run
 const ConfigSync := preload("res://addons/gamewave_sdk/platform/core/runtime/game_config_sync.gd")
 
 var _config_sync: PlatformGameConfigSync
+# Scene replacement creates a new GameSession under the same loaded package.
+# The platform owns this latch, scoped to that launch and player.
+class ClientLaunch extends RefCounted:
+	var game: String
+	var release: String
+	var generation: Variant
+	var player: String
+	var instance: String
+
+	func matches(other: ClientLaunch, allow_login := false) -> bool:
+		if other == null or game != other.game or release != other.release or not is_same(generation, other.generation):
+			return false
+		# GameSession can register before the initial identity exchange.
+		return (allow_login and player.is_empty()) or (player == other.player and instance == other.instance)
+
+var _entry_launch: ClientLaunch
+var _relaunch_binding: ClientLaunch
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -60,11 +77,13 @@ func configure(url: String, telemetry_url: String = "") -> void:
 		game_config._bind_values(null)
 	if is_instance_valid(_config_sync): _config_sync.clear()
 	_initialized = null
+	_unsupported_host_error = null
 	_identity_provider = Callable()
 	_transport_retry = false
 	_authenticated = false
 	if is_instance_valid(_playtime):
 		_playtime.finish()
+		_playtime._end_admission_retry()
 		_playtime.queue_free()
 		_playtime = null
 	if is_instance_valid(game):
@@ -83,6 +102,7 @@ func configure(url: String, telemetry_url: String = "") -> void:
 		client.queue_free()
 	base_url = url.trim_suffix("/")
 	Bootstrap.assemble(self, base_url, telemetry_url)
+	if _lifecycle_initialized: _sync_telemetry_environment()
 
 func configure_online_provider(provider: Variant, take_ownership: bool = false) -> Variant:
 	if _shutdown_started:
@@ -106,15 +126,119 @@ func configure_online_provider(provider: Variant, take_ownership: bool = false) 
 
 # Internal host adapter boundary; ordinary games use GameSession or MatchEntry.
 func _register_native_gameplay(owner: Node, status: Callable, leave: Callable, priority: int) -> void:
+	if priority == 0:
+		_entry_launch = _client_launch_binding()
 	if is_instance_valid(_config_sync) and priority == 0 and owner.has_signal("on_authenticated") and owner.has_signal("on_ready"):
 		_config_sync._bind_gameplay(owner)
 	if is_instance_valid(application) and is_instance_valid(application.native_bridge):
 		application.native_bridge.register_gameplay(owner, status, leave, priority)
-	elif is_instance_valid(application) and priority == 0:
-		application.register_web_gameplay(owner, leave)
+	elif is_instance_valid(application):
+		application.register_gameplay(owner, leave, priority)
 	if is_instance_valid(application) and priority == 0 and application.has_method("observe_entry_gameplay"):
 		application.observe_entry_gameplay(owner)
 	if is_instance_valid(_playtime) and priority == 0: _playtime.observe_gameplay(owner)
 
-func _observe_client_lifecycle(owner: Node, previous: String, state: String, reason: String) -> void:
+func _unregister_native_gameplay(owner: Node) -> void:
+	if is_instance_valid(application):
+		application.unregister_gameplay(owner)
+
+func _observe_room_playtime(owner: Node, reason: String) -> void:
+	if is_instance_valid(_playtime): _playtime.observe_room_state(owner, reason)
+
+func _observe_match_failure(owner: Node, reason: String, current_match := false) -> void:
+	if is_instance_valid(_playtime): _playtime.observe_match_failure(owner, reason, false, current_match)
+
+func _set_client_play_state(state: int) -> void:
+	if is_instance_valid(_playtime): _playtime.set_play_state(state)
+
+func _report_resource_pack_failure(failure: Dictionary) -> void:
+	if _is_server_process() or _shutdown_started or not is_instance_valid(telemetry) or telemetry._closed:
+		return
+	var message := str(failure.get("message", ""))
+	if message.is_empty():
+		return
+	var raw_details: Variant = failure.get("details")
+	var details: Dictionary = raw_details.duplicate() if raw_details is Dictionary else {}
+	var playtime_ctx: Dictionary = application._playtime_context() if is_instance_valid(application) and application.has_method("_playtime_context") else {}
+	var host_binding: Dictionary = application.controlled_host.binding() if is_instance_valid(application) and is_instance_valid(application.controlled_host) else {}
+	var base_ctx: Dictionary = telemetry._current_context()
+	var game_id := _first_nonempty_text([
+		playtime_ctx.get("game_id"),
+		host_binding.get("game_id"),
+		launch_context.get("game_id"),
+		_game_options.get("game_id"),
+		base_ctx.get("game_id"),
+		sdk_config.game_id if sdk_config != null else "",
+		ProjectSettings.get_setting("platform_sdk/game_id", ""),
+	])
+	var release_id := _first_nonempty_text([
+		playtime_ctx.get("release_id"),
+		playtime_ctx.get("client_release_id"),
+		host_binding.get("client_release_id"),
+		launch_context.get("release_id"),
+		launch_context.get("client_release_id"),
+		_game_options.get("release_id"),
+		game.release_id if is_instance_valid(game) else "",
+		base_ctx.get("release_id"),
+		ProjectSettings.get_setting("platform_sdk/release_id", ""),
+	])
+	if is_instance_valid(_playtime) and _playtime.has_method("_current_play_session_id"):
+		var play_session_id: String = _playtime.call("_current_play_session_id")
+		var session_valid := not play_session_id.is_empty()
+		if session_valid and _playtime.has_method("_play_session_matches_live_binding"):
+			session_valid = bool(_playtime.call("_play_session_matches_live_binding", play_session_id, game_id, release_id))
+		if session_valid:
+			details["play_session_id"] = play_session_id
+			message += " play_session_id=%s" % play_session_id
+	var scope := PlatformTelemetry.ClientErrorCapture.Scope.new({
+		"game_id": game_id,
+		"session_id": telemetry._session_id({}, base_ctx),
+		"release_id": release_id,
+		"tags": telemetry._sanitize_tags(telemetry._merge_tags({}, base_ctx)),
+	})
+	telemetry._record_client_diagnostic("sdk", "resource_pack", message, "WARN", "assets", details, scope)
+
+static func _first_nonempty_text(candidates: Array) -> String:
+	for candidate: Variant in candidates:
+		if candidate is String and not candidate.strip_edges().is_empty():
+			return candidate.strip_edges()
+	return ""
+
+func _client_launch_binding() -> ClientLaunch:
+	var release := str(launch_context.get("release_id", launch_context.get("client_release_id", "")))
+	if release.is_empty() or release == "local" or _shutdown_started or _client_replaced \
+			or _changing_identity or _client_conflict or not is_instance_valid(auth):
+		return null
+	var binding := ClientLaunch.new()
+	binding.game = sdk_config.game_id
+	binding.release = release
+	binding.generation = Application.CapabilityLaunch.context().get("generation")
+	binding.player = auth.principal.get("user_id", "")
+	binding.instance = auth.client_instance_id
+	return binding
+
+func _client_relaunch_required() -> bool:
+	if _relaunch_binding == null: return false
+	if _relaunch_binding.matches(_client_launch_binding()): return true
+	_relaunch_binding = null
+	return false
+
+func _report_client_relaunch(binding: ClientLaunch) -> void:
+	var bridge := await GameWave.host_bridge()
+	if is_instance_valid(bridge) and is_inside_tree() and binding == _relaunch_binding:
+		bridge._report_relaunch_required(func() -> bool:
+			return is_inside_tree() and binding == _relaunch_binding and binding.matches(_client_launch_binding()))
+
+func _observe_client_lifecycle(owner: Node, previous: String, state: String, reason: String, confirmed_relaunch := false) -> void:
+	if _entry_launch != null and (state == "READY" or (state == "FAILED" and confirmed_relaunch and reason == "CLIENT_RELAUNCH_REQUIRED")) \
+			and is_instance_valid(application) and not owner.is_queued_for_deletion():
+		var session_owner: Node = application._session_gameplay_owner()
+		var binding := _client_launch_binding()
+		if session_owner == owner and _entry_launch.matches(binding, true):
+			_entry_launch = binding
+			if state == "FAILED" and (_relaunch_binding == null or not _relaunch_binding.matches(binding)):
+				_relaunch_binding = binding
+				_report_client_relaunch(binding)
+	if is_instance_valid(application) and application.has_method("observe_gameplay_connection"):
+		application.observe_gameplay_connection(owner, state, reason)
 	if is_instance_valid(_playtime): _playtime.observe_gameplay_state(owner, previous, state, reason)

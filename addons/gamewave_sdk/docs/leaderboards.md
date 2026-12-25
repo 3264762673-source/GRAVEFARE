@@ -62,51 +62,19 @@ so disconnected players with `peer_id == 0` are still settled). Returned
 are cryptographically aliased/sealed per game and channel so raw account keys
 are never exposed to clients.
 
-## Deprecated ranking APIs (`2026-12-22` SDK removal schedule)
+## Removed legacy ranking APIs and permanent backend compatibility
 
-`GameRoomService.get_leaderboard` (together with
+The legacy room public-leaderboard wrapper (together with
 `features.public_runtime_leaderboards` and mandatory `public.` board prefixes)
-and `GameClientSession.get_player_board` are **deprecated** in favor of
-`GameLeaderboards.for_client()` + `leaderboards.client_access`. Both
-deprecated classes/methods remain functional during a **10-day transition
-window** and will be removed from new SDK source packages after
-**`2026-12-22`**. Backend routes (`/v1/games/:game_id/public-leaderboards/:store`
-and `/v1/me/leaderboards/boards/*`) remain permanently wire-compatible so
-already published games continue working without republishing (pre-cutover
-`:client_only` isolated-namespace HMAC records/receipts are intentionally not
-migrated across the unified `user_<player_id>` cutover).
-
-### Legacy public runtime rankings (`@deprecated`)
-
-Historical projects using `GameRoomService.get_leaderboard("public.kills", false, 50)`
-with `features.public_runtime_leaderboards: true` remain supported on existing
-SDK builds until `2026-12-22`, and permanently on the backend:
-
-```gdscript
-var rooms := GameRoomService.open(self, {"player_scene": PLAYER_SCENE})
-var page: SdkLeaderboardResult = await rooms.get_leaderboard("public.kills", false, 50)
-if not page.ok:
-    show_ranking_error(page.error.code)
-    return
-for entry: SdkLeaderboardRecord in page.entries:
-    show_ranking_row(entry.display_name, entry.value)
-```
-
-`PLAYER_SCENE` and the two display functions belong to the game. This call
-authenticates game control but creates no room, Visit, transport or gameplay
-session. Reuse the same service while playing. The backend selects the bound
-release's runtime Storage namespace and public/testing channel; clients cannot
-override either. Results contain opaque game/channel aliases rather than account
-keys. Top pages are limited to 1-100 entries and expose no continuation cursor or
-global-rank guarantee. Refresh from the top for new results.
-
-Requires the backend public-ranking route; an older service returns
-`GAME_RANKINGS_UNSUPPORTED`, not a successful empty page. Identity replacement,
-service retirement or control-scope replacement rejects late completions. Reads
-never grant write access. Submit authoritative game results through the normal
-server APIs below. Period names and scoring rules belong to the game.
-`MULTIPLAYER_CLIENT_NOT_CONFIGURED` reports an unavailable control HTTP client;
-keep that error visible and let control initialization complete before retrying.
+and the legacy client-only session board wrapper have been removed from new SDK
+source packages in favor of `GameLeaderboards.for_client()` +
+`leaderboards.client_access`. Backend routes
+(`/v1/games/:game_id/public-leaderboards/:store` and
+`/v1/me/leaderboards/boards/*`) remain permanently wire-compatible so already
+published games built on older SDKs continue working without code changes or
+republishing (pre-cutover `:client_only` isolated-namespace HMAC
+records/receipts are intentionally not migrated across the unified
+`user_<player_id>` cutover).
 
 ## Submit results from the server
 

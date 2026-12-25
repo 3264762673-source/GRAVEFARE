@@ -2,6 +2,9 @@ extends Node
 
 signal visit_unavailable(visit_id: String, state: String)
 signal visit_state_changed(visit_id: String, state: String)
+signal remote_closing_observed()
+signal room_seat_window_changed(window_ms: int)
+signal room_seat_deadline_confirmed(visit_id: String, until_ms: int)
 
 const MAX_ACTIVE := 64
 const MAX_CLOSED := 128
@@ -12,6 +15,7 @@ var _visits: Dictionary[String, WorldVisit] = {}
 var _room_seats: Dictionary[String, int] = {}
 var _released_seats: Dictionary[String, bool] = {}
 var _seat_reports_supported := false
+var _room_seat_window_ms := 0
 var _busy: bool = false
 var _elapsed: float = 0.0
 var _generation: int = 0
@@ -28,6 +32,7 @@ func configure(request: Callable, binding: RuntimeBinding) -> void:
 	_room_seats.clear()
 	_released_seats.clear()
 	_seat_reports_supported = false
+	_room_seat_window_ms = 0
 	_activation_deadlines.clear()
 	_retired_visits.clear()
 	_authority_rejected = false
@@ -90,12 +95,23 @@ func transition(visit_id: String, state: String, deadline_ms: int = 0) -> SdkDat
 			return _error("WORLD_VISIT_STATE_CONFLICT")
 	return _error("WORLD_VISIT_STATE_CONFLICT")
 
+# This seat expires at MPS. It has no local Rooms owner to release it.
+func hold_after_udp_timeout(id: String) -> void:
+	if not _seat_reports_supported or _room_seat_window_ms <= 0: return
+	var visit: WorldVisit = _visits.get(id)
+	if visit == null or visit.state != "ACTIVE" or visit.desired != "ACTIVE": return
+	if visit.disconnect_seat_until_ms == 0:
+		visit.disconnect_seat_until_ms = int(Time.get_unix_time_from_system() * 1000) + _room_seat_window_ms
+
 func hold_room_seat(id: String, until_ms: int) -> void:
 	if visit_state(id) == "ACTIVE" and not _room_seats.has(id):
 		_room_seats[id] = until_ms
 
 func release_room_seat(id: String) -> void:
 	if _room_seats.erase(id): _released_seats[id] = true
+
+func room_seat_window_ms() -> int:
+	return _room_seat_window_ms
 
 func flush() -> SdkDataResult:
 	var ids: Array = []
@@ -141,7 +157,7 @@ func _send(ids: Array, deadline_ms: int = 0) -> SdkDataResult:
 		var visit: WorldVisit = _visits[visit_id]
 		if visit.pending == null:
 			visit.pending = VisitReport.create(visit_id, visit.sequence + 1, visit.desired)
-			if visit.desired == "CLOSING": visit.pending.room_seat_until_ms = _room_seats.get(visit_id, 0)
+			if visit.desired == "CLOSING": visit.pending.room_seat_until_ms = _room_seats.get(visit_id, visit.disconnect_seat_until_ms)
 		reports.append(visit.pending.to_wire())
 	var payload: Dictionary = _binding.to_wire()
 	payload["reports"] = reports
@@ -177,8 +193,19 @@ func _send(ids: Array, deadline_ms: int = 0) -> SdkDataResult:
 	if observed.size() != reports.size():
 		return _error("WORLD_VISIT_RESPONSE_INVALID")
 	_seat_reports_supported = data.get("room_seats_supported", false) == true
+	if not data.has("room_seat_window_ms"):
+		if _room_seat_window_ms != 0:
+			_room_seat_window_ms = 0
+			room_seat_window_changed.emit(0)
+	else:
+		var advertised_window := _parse_room_seat_window_ms(data.get("room_seat_window_ms"))
+		if advertised_window > 0 and advertised_window != _room_seat_window_ms:
+			_room_seat_window_ms = advertised_window
+			room_seat_window_changed.emit(_room_seat_window_ms)
 	for id: String in released: _released_seats.erase(id)
 	var transitions: Array[VisitReport] = []
+	var confirmed_deadlines: Array[VisitReport] = []
+	var remote_closing := false
 	for visit_id: String in ids:
 		var visit: WorldVisit = _visits[visit_id]
 		if _retired_visits.has(visit_id):
@@ -186,6 +213,8 @@ func _send(ids: Array, deadline_ms: int = 0) -> SdkDataResult:
 			continue
 		if visit.state != observed[visit_id].state:
 			transitions.append(observed[visit_id])
+		if observed[visit_id].room_seat_until_ms > 0:
+			confirmed_deadlines.append(observed[visit_id])
 		visit.sequence = observed[visit_id].sequence
 		visit.state = observed[visit_id].state
 		visit.pending = null
@@ -194,8 +223,14 @@ func _send(ids: Array, deadline_ms: int = 0) -> SdkDataResult:
 		if visit.state in ["CLOSED", "EXPIRED"]:
 			visit.desired = visit.state
 		elif visit.state == "CLOSING" and visit.desired in ["PREPARING", "ACTIVE"]:
+			remote_closing = true
 			visit.desired = "CLOSING"
+	# A server-initiated close is a hint, never authority to remove a peer.
+	# Local departures already requested CLOSING and need no extra lookup.
+	if remote_closing: remote_closing_observed.emit()
 	# Apply the entire response before consumers react to a confirmed transition.
+	for confirmed: VisitReport in confirmed_deadlines:
+		room_seat_deadline_confirmed.emit(confirmed.visit_id, confirmed.room_seat_until_ms)
 	for changed: VisitReport in transitions:
 		visit_state_changed.emit(changed.visit_id, changed.state)
 		if changed.state in ["CLOSED", "EXPIRED"]:
@@ -218,6 +253,17 @@ func _reject_authority() -> void:
 	for visit_id: String in invalidated:
 		visit_state_changed.emit(visit_id, "EXPIRED")
 		visit_unavailable.emit(visit_id, "EXPIRED")
+
+func _parse_room_seat_window_ms(raw: Variant) -> int:
+	if typeof(raw) == TYPE_INT:
+		var value := int(raw)
+		return clampi(value, 1000, 3600000) if value > 0 else 0
+	if typeof(raw) == TYPE_FLOAT:
+		var value := float(raw)
+		if not is_finite(value) or value <= 0.0 or floor(value) != value:
+			return 0
+		return int(clampf(value, 1000.0, 3600000.0))
+	return 0
 
 func _error(code: String) -> SdkDataResult:
 	return SdkDataResult.from_wire({"ok": false, "error": {"code": code, "message": code}})

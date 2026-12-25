@@ -279,6 +279,9 @@ func _terminal() -> bool:
 	return _closed or _state in [State.FINISHED, State.CANCELLED, State.FAILED, State.LEFT]
 func _fail(issue: SdkError) -> void:
 	if _closed or _terminal(): return
+	if _current == self and is_inside_tree() and is_instance_valid(_platform) and _platform.has_method("_observe_match_failure"):
+		# Only the current handle can report a failure before GameSession exists.
+		_platform.call("_observe_match_failure", _session, issue.code, true)
 	_close_session()
 	_unbind_channel()
 	_state = State.FAILED

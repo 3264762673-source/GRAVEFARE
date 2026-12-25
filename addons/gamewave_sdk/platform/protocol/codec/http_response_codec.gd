@@ -4,7 +4,7 @@ static func normalize_response(parsed: Dictionary, response_code: int) -> SdkDat
 	if parsed.has("code"):
 		var service_code: Variant = parsed.code
 		var result := {
-			"ok": response_code >= 200 and response_code < 300 and service_code == 0,
+			"ok": response_code >= 200 and response_code < 300 and (service_code is int or service_code is float) and service_code == 0,
 			"status_code": response_code,
 			"code": service_code,
 			"trace_id": parsed.get("trace_id", ""),

@@ -15,6 +15,7 @@ class EntryPrefetch extends RefCounted:
 	var game_id: String
 	var release_id: String
 	var generation: int
+	var provider_generation := -1
 	var source: RefCounted
 	var owner: WeakRef
 	var current: Callable
@@ -68,6 +69,7 @@ func _prepare_entry_prefetch(game_id: String, release_id: String, current: Calla
 	pending.game_id = game_id
 	pending.release_id = release_id
 	pending.generation = _generation
+	pending.provider_generation = _current_provider_generation(_provider)
 	pending.source = _provider
 	pending.owner = weakref(self)
 	pending.current = current
@@ -95,17 +97,61 @@ func _finish_entry_prefetch(pending: EntryPrefetch, accept: bool) -> void:
 func _retire_entry_prefetch(pending: EntryPrefetch) -> void:
 	if pending != null: pending.retired = true
 
-func _resolve_entry(game_id: String, release_id: String, pending: EntryPrefetch, generation: int) -> SdkWorldEntryResult:
+static func _current_provider_generation(source: RefCounted) -> int:
+	if source == null: return -1
+	var value: Variant = source.get("_provider_generation")
+	return int(value) if value is int else -1
+
+func _take_entry_prefetch(game_id: String, requested_release: String) -> EntryPrefetch:
+	# Transfer a matching one-shot read into this demand operation before
+	# advancing ownership. Every other retained read is retired normally.
+	var prefetch := _entry_prefetch
+	if prefetch == null or not prefetch.accepted or prefetch.is_cancelled() \
+			or prefetch.provider_generation != _current_provider_generation(_provider) \
+			or prefetch.game_id != game_id or prefetch.release_id != requested_release:
+		return null
+	_entry_prefetch = null
+	return prefetch
+
+func _resolve_entry(game_id: String, release_id: String, pending: EntryPrefetch, generation: int, deadline_msec: int = 0) -> SdkWorldEntryResult:
 	if pending != null:
 		while pending.result == null and not pending.is_cancelled():
+			if deadline_msec > 0 and Time.get_ticks_msec() >= deadline_msec:
+				_retire_entry_prefetch(pending)
+				return SdkWorldEntryResult.failure("WORLD_PLACEMENT_TIMEOUT", "Placement did not bind before the deadline", 504)
 			await (Engine.get_main_loop() as SceneTree).process_frame
 		var result := pending.result
 		var current := not pending.is_cancelled()
+		var same_provider_generation := pending.provider_generation == _current_provider_generation(_provider)
 		_retire_entry_prefetch(pending)
 		if generation != _generation: return SdkWorldEntryResult.failure("WORLD_REQUEST_CANCELLED", "World target resolution was cancelled", 409)
 		if not current: return SdkWorldEntryResult.failure("WORLD_REQUEST_CANCELLED", "Initial World profile owner changed", 409)
-		if result != null and result.ok: return result.copy()
+		if deadline_msec > 0 and Time.get_ticks_msec() >= deadline_msec:
+			return SdkWorldEntryResult.failure("WORLD_PLACEMENT_TIMEOUT", "Placement did not bind before the deadline", 504)
+		if result != null and result.ok and same_provider_generation: return result.copy()
+	if deadline_msec > 0 and Time.get_ticks_msec() >= deadline_msec:
+		return SdkWorldEntryResult.failure("WORLD_PLACEMENT_TIMEOUT", "Placement did not bind before the deadline", 504)
+	if _provider != null and _provider.has_method("_resolve_world_entry_guarded"):
+		var cancelled := func() -> bool: return generation != _generation
+		var fallback: SdkWorldEntryResult = await _provider._resolve_world_entry_guarded(game_id, release_id, deadline_msec, cancelled)
+		if generation != _generation:
+			return SdkWorldEntryResult.failure("WORLD_REQUEST_CANCELLED", "World target resolution was cancelled", 409)
+		return fallback
 	return await _provider.resolve_world_entry(game_id, release_id)
+
+func _complete_entry_upgrade(target: WorldEntryTarget, generation: int, deadline_msec: int = 0, scope_current: Callable = Callable()) -> SdkWorldEntryResult:
+	if _provider != null and _provider.has_method("_complete_world_entry_upgrade"):
+		# Formal entry submits save upgrade once without repeating the read-only
+		# profile GET; failures never fall back to resolve_world_entry.
+		var cancelled := func() -> bool:
+			return generation != _generation or (scope_current.is_valid() and not scope_current.call())
+		var upgraded: SdkWorldEntryResult = await _provider._complete_world_entry_upgrade(target, deadline_msec, cancelled)
+		if generation != _generation:
+			return SdkWorldEntryResult.failure("WORLD_REQUEST_CANCELLED", "World target resolution was cancelled", 409)
+		if scope_current.is_valid() and not scope_current.call():
+			return SdkWorldEntryResult.failure("WORLD_REQUEST_CANCELLED", "Initial World profile owner changed", 409)
+		return upgraded
+	return await _provider.resolve_world_entry(target.game_id, target.release_id)
 
 func context_generation() -> int:
 	return _generation
@@ -155,14 +201,8 @@ func enter_game(game_id: String, options: Dictionary = {}) -> SdkWorldResult:
 	if epoch > 0 and requested_release.strip_edges().is_empty():
 		return _error("WORLD_ARGUMENT_INVALID", "Selected servers require an explicit release", 400)
 	var explicit_shard: String = options.get("world_shard_id", "").strip_edges()
-	# Transfer a matching one-shot read into this demand operation before
-	# advancing ownership. Every other retained read is retired normally.
-	var prefetch := _entry_prefetch
-	if prefetch == null or not prefetch.accepted or prefetch.is_cancelled() \
-			or prefetch.game_id != game_id or prefetch.release_id != requested_release:
-		prefetch = null
-	else:
-		_entry_prefetch = null
+	var prefetch := _take_entry_prefetch(game_id, requested_release)
+	var scope_current := prefetch.current if prefetch != null else Callable()
 	cancel_pending()
 	var generation := _generation
 	if prefetch != null: prefetch.generation = generation
@@ -173,12 +213,24 @@ func enter_game(game_id: String, options: Dictionary = {}) -> SdkWorldResult:
 		world_error.emit(resolved.copy())
 		return SdkWorldResult.new(null, resolved.status_code, resolved.error)
 	var target: WorldEntryTarget = resolved.data.copy() if resolved.data != null else null
-	if target == null or target.game_id != game_id or target.world_shard_id.is_empty() or target.release_id.is_empty():
+	if target == null or target.game_id != game_id or target.world_shard_id.strip_edges().is_empty() or target.release_id.is_empty():
 		return _error("WORLD_RESPONSE_INVALID", "Resolved World target does not match the game", 502)
 	if not requested_release.is_empty() and target.release_id != requested_release:
 		return _error("WORLD_RESPONSE_INVALID", "Resolved World target does not match the requested release", 502)
 	if options.get("map_routing", false) and not target.map_routing:
 		return _error("WORLD_MAP_ROUTING_UNSUPPORTED", "Selected World requires map routing", 422)
+	if target._player_upgrade_required:
+		resolved = await _complete_entry_upgrade(target, generation, 0, scope_current)
+		if generation != _generation:
+			return _cancelled_world()
+		if not resolved.ok:
+			world_error.emit(resolved.copy())
+			return SdkWorldResult.new(null, resolved.status_code, resolved.error)
+		target = resolved.data.copy() if resolved.data != null else null
+		if target == null or target.game_id != game_id or target.world_shard_id.strip_edges().is_empty() or target.release_id.is_empty():
+			return _error("WORLD_RESPONSE_INVALID", "Resolved World target does not match the game", 502)
+		if not requested_release.is_empty() and target.release_id != requested_release:
+			return _error("WORLD_RESPONSE_INVALID", "Resolved World target does not match the requested release", 502)
 	if not explicit_shard.is_empty() and explicit_shard in target.upgrade_source_worlds and explicit_shard != target.world_shard_id:
 		epoch = 0
 		wake = false
@@ -200,7 +252,7 @@ func enter_game(game_id: String, options: Dictionary = {}) -> SdkWorldResult:
 ## bound membership. Map-routed Worlds support idle placement only: the platform
 ## resolves the player's map group before it reserves a seat.
 func enter_placement(game_id: String, options: Dictionary = {}) -> SdkWorldResult:
-	if _provider == null or not _provider.has_method("send_world_command"):
+	if _provider == null or not _provider.has_method("send_world_command") or not _provider.has_method("resolve_world_entry"):
 		return _error("ONLINE_PROVIDER_UNSUPPORTED", "Provider does not support World placement", 501)
 	if not _provider_supports_response_key(_provider):
 		return _error("ONLINE_PROVIDER_UNSUPPORTED", "Provider does not support placement response shapes", 501)
@@ -219,19 +271,43 @@ func enter_placement(game_id: String, options: Dictionary = {}) -> SdkWorldResul
 		request_id = "enter-%d-%s" % [Time.get_ticks_usec(), str(randi()).sha256_text().substr(0, 16)]
 	if not _valid_request_id(request_id):
 		return _error("WORLD_ARGUMENT_INVALID", "client_request_id is invalid", 400)
+	var deadline_msec := Time.get_ticks_msec() + maxi(int(options.get("timeout_msec", 300000)), 1000)
+	var prefetch := _take_entry_prefetch(game_id, requested_release)
+	var scope_current := prefetch.current if prefetch != null else Callable()
 	cancel_pending()
 	var generation := _generation
-	var resolved: SdkWorldEntryResult = await _provider.resolve_world_entry(game_id, requested_release)
+	if prefetch != null: prefetch.generation = generation
+	var resolved: SdkWorldEntryResult = await _resolve_entry(game_id, requested_release, prefetch, generation, deadline_msec)
 	if generation != _generation:
 		return _cancelled_world()
+	if Time.get_ticks_msec() >= deadline_msec:
+		return _placement_timeout()
 	if not resolved.ok:
 		world_error.emit(resolved.copy())
 		return SdkWorldResult.new(null, resolved.status_code, resolved.error)
 	var target: WorldEntryTarget = resolved.data.copy() if resolved.data != null else null
 	if target == null or target.game_id != game_id or target.release_id.is_empty():
 		return _error("WORLD_RESPONSE_INVALID", "Resolved World target does not match the game", 502)
+	if not requested_release.is_empty() and target.release_id != requested_release:
+		return _error("WORLD_RESPONSE_INVALID", "Resolved World target does not match the requested release", 502)
 	if target.map_routing and policy == "fixed":
 		return _error("WORLD_PLACEMENT_MAP_ROUTING_UNSUPPORTED", "Fixed placement does not support map-routed Worlds", 422)
+	if target._player_upgrade_required:
+		resolved = await _complete_entry_upgrade(target, generation, deadline_msec, scope_current)
+		if generation != _generation:
+			return _cancelled_world()
+		if Time.get_ticks_msec() >= deadline_msec:
+			return _placement_timeout()
+		if not resolved.ok:
+			world_error.emit(resolved.copy())
+			return SdkWorldResult.new(null, resolved.status_code, resolved.error)
+		target = resolved.data.copy() if resolved.data != null else null
+		if target == null or target.game_id != game_id or target.world_shard_id.strip_edges().is_empty() or target.release_id.is_empty():
+			return _error("WORLD_RESPONSE_INVALID", "Resolved World target does not match the game", 502)
+		if not requested_release.is_empty() and target.release_id != requested_release:
+			return _error("WORLD_RESPONSE_INVALID", "Resolved World target does not match the requested release", 502)
+		if target.map_routing and policy == "fixed":
+			return _error("WORLD_PLACEMENT_MAP_ROUTING_UNSUPPORTED", "Fixed placement does not support map-routed Worlds", 422)
 	var payload := {
 		"game_id": target.game_id, "release_id": target.release_id,
 		"shard_policy": policy, "client_request_id": request_id,
@@ -241,11 +317,12 @@ func enter_placement(game_id: String, options: Dictionary = {}) -> SdkWorldResul
 		# the shard remains mandatory. Idle sends neither target to the server.
 		payload["world_id"] = explicit_world if not explicit_world.is_empty() else target.game_id
 		payload["world_shard_id"] = explicit_shard
-	var deadline_msec := Time.get_ticks_msec() + maxi(int(options.get("timeout_msec", 300000)), 1000)
-	while true:
+	while Time.get_ticks_msec() < deadline_msec:
 		var result: SdkDataResult = await _provider.send_world_command("world_enter", payload, "")
 		if generation != _generation:
 			return _cancelled_world()
+		if Time.get_ticks_msec() >= deadline_msec:
+			return _placement_timeout()
 		if not result.ok:
 			world_error.emit(result.copy())
 			return SdkWorldResult.new(null, result.status_code, result.error)
@@ -253,30 +330,39 @@ func enter_placement(game_id: String, options: Dictionary = {}) -> SdkWorldResul
 		if not data is Dictionary:
 			return _error("WORLD_RESPONSE_INVALID", "World response is not a dictionary", 502)
 		if data.has("world_snapshot"):
-			# The selected replica is not the logical World id, so identity is
-			# validated against the resolved game/release instead of the target.
-			var accepted := _accept(result, null)
-			if not accepted.ok:
-				return accepted
-			if accepted.data == null or accepted.data.game_id != target.game_id or accepted.data.release_id != target.release_id:
-				_snapshot = null
+			# Idle placement delegates shard selection to MPS. Fixed placement
+			# must match the requested shard before any observer can see it.
+			var snapshot := WorldSnapshot.from_wire(data.world_snapshot)
+			if snapshot == null or snapshot.game_id != target.game_id or snapshot.release_id != target.release_id \
+					or (policy == "fixed" and snapshot.world_shard_id != explicit_shard):
 				return _error("WORLD_RESPONSE_INVALID", "Placed World does not match the resolved target", 502)
-			return accepted
+			if Time.get_ticks_msec() >= deadline_msec:
+				return _placement_timeout()
+			return _publish_snapshot(snapshot, result.status_code)
 		if not data.has("world_placement"):
 			return _error("WORLD_RESPONSE_INVALID", "World response has no snapshot or placement receipt", 502)
 		var receipt := WorldPlacementReceipt.from_wire(data.world_placement)
-		if receipt == null or receipt.client_request_id != request_id:
+		if receipt == null or receipt.client_request_id != request_id \
+					or (not receipt.shard_policy.is_empty() and receipt.shard_policy != policy) \
+					or (policy == "fixed" and not receipt.world_shard_id.is_empty() and receipt.world_shard_id != explicit_shard):
 			return _error("WORLD_RESPONSE_INVALID", "Placement receipt does not match the request", 502)
-		placement_changed.emit(receipt)
-		if receipt.terminal():
-			var code := receipt.error_code if not receipt.error_code.is_empty() else "WORLD_PLACEMENT_FAILED"
-			return _error(code, "Placement ended in %s" % receipt.state, 409)
+		var terminal := receipt.terminal()
+		var state := receipt.state
+		var code := receipt.error_code if not receipt.error_code.is_empty() else "WORLD_PLACEMENT_FAILED"
 		var wait_msec := maxi(receipt.retry_after_ms, 100)
-		if Time.get_ticks_msec() + wait_msec > deadline_msec:
-			return _error("WORLD_PLACEMENT_TIMEOUT", "Placement did not bind before the deadline", 504)
+		placement_changed.emit(receipt)
+		if generation != _generation:
+			return _cancelled_world()
+		if terminal:
+			return _error(code, "Placement ended in %s" % state, 409)
+		if Time.get_ticks_msec() + wait_msec >= deadline_msec:
+			return _placement_timeout()
 		await _wait_msec(wait_msec)
 		if generation != _generation:
 			return _cancelled_world()
+	return _placement_timeout()
+
+func _placement_timeout() -> SdkWorldResult:
 	return _error("WORLD_PLACEMENT_TIMEOUT", "Placement did not bind before the deadline", 504)
 
 ## Request ids are bounded and restricted so a retry can never smuggle a wire
@@ -461,13 +547,16 @@ func _accept(result: SdkDataResult, target: WorldEntryTarget = null) -> SdkWorld
 		var mismatch := SdkWorldResult.failure("WORLD_CLIENT_RELEASE_MISMATCH", "The client and World versions differ. Refresh after the World has been updated.", 409, {"action":"refresh_after_world_update", "client_release_id":target.release_id, "runtime_release_id":snapshot.release_id})
 		world_error.emit(mismatch.copy())
 		return mismatch
+	return _publish_snapshot(snapshot, result.status_code)
+
+func _publish_snapshot(snapshot: WorldSnapshot, status_code: int) -> SdkWorldResult:
 	var generation := _generation
 	_snapshot = snapshot
 	snapshot_changed.emit(snapshot.copy())
 	# Signal observers can leave, replace the provider or start another entry.
 	if generation != _generation:
 		return _cancelled_world()
-	return SdkWorldResult.new(snapshot, result.status_code)
+	return SdkWorldResult.new(snapshot, status_code)
 
 func _error(code: String, message: String, status: int) -> SdkWorldResult:
 	var result := SdkWorldResult.failure(code, message, status)

@@ -1,0 +1,15 @@
+extends RefCounted
+## Language belongs to the Host. There is no local selection or preference file.
+
+const OPTIONS := {}
+const PREFS := ""
+static var preference: String:
+	get: return ""
+
+
+static func initialize(_refresh: Callable) -> void:
+	pass
+
+
+static func select(_code: String) -> void:
+	pass

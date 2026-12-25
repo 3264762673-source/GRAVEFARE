@@ -760,13 +760,20 @@ semantics, reliable lifecycle progress, packet formats or game integration.
 
 ### Typed negotiation waiting
 
-The typed receiver installs before transport connection. Its fixed ten-second
-welcome wait starts on the first successful connection, or at setup if the same
-peer is already connected. Repeated notifications do not renew it. Transport
-connection failure keeps its existing timeout. Post-connect admission/preparation
-counts toward the ten seconds; expiry reports `SYNC_NEGOTIATION_TIMEOUT`. Explicit
-incompatibility keeps its existing refusal. Message schemas and admission gates
-are unchanged. Published frozen packages retain their embedded SDK behavior.
+The typed receiver installs before transport connection. The client's ten-second
+wait starts on the first successful connection, or at setup if the same peer is
+already connected. This includes post-connect preparation. The server starts at
+`wait_for_peer`. Each side allows one more ten-second interval only if shared
+Delivery confirmed the current link before its initial deadline and negotiation
+has not been refused by then. A later refusal blocks entry immediately and
+retains the existing deadline for sending the error. The client keeps sending
+HELLO until WELCOME. During recovery the server can queue one repeat of
+a validated WELCOME to recover READY. If staging is busy it can try again
+after 500 ms. Duplicate HELLOs cannot bypass that delay.
+Retries never renew the deadline or grant entry. Expiry reports
+`SYNC_NEGOTIATION_TIMEOUT`. Transport timeouts, explicit incompatibility errors,
+message schemas and admission gates are unchanged. Published packages retain
+their embedded SDK behavior.
 
 
 ### Clock probes during connection departure

@@ -11,10 +11,6 @@ var population: Label
 var save_status: Label
 var save_text := "offline"
 
-func _enter_tree() -> void:
-	# Scoped to this example process. Existing games configure both builds explicitly.
-	ProjectSettings.set_setting("platform_sdk/move_sync/mode", "rollback")
-
 func _ready() -> void:
 	get_tree().auto_accept_quit = false
 	var server_mode := OS.has_feature("dedicated_server") or "--server" in OS.get_cmdline_user_args()

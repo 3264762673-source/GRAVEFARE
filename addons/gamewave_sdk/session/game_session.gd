@@ -16,11 +16,17 @@ extends Node
 const ConnectionNotice := preload("./connection_notice.gd")
 var _connection_notice: ConnectionNotice
 var _notice_retry := false
+var _waiting_for_previous_visit := false
 var _retry_policy: ConnectionNotice.Policy
 
 const InactivityChannel := preload("./inactivity_channel.gd")
 var _inactivity: Node
 var _inactivity_leaving := false
+var _inactivity_waiter: SessionOperation
+const _RESUME_WINDOW_MS := 10000
+# A retry belongs to this session. Zero waits for foreground, a positive
+# deadline covers a late disconnect, and -1 means no attempt is available.
+var _resume_until := -1
 
 ## Seconds until inactivity departure; zero clears the warning. SDK also displays a localized notice.
 signal inactivity_warning(seconds_left: int)
@@ -144,6 +150,7 @@ const INTEGRATION_SIGNALS := {
 	"returned_to_lobby": "_on_platform_returned_to_lobby",
 	"transport_state_changed": "_on_platform_transport_state",
 	"_world_control_recovery_changed": "_on_world_control_recovery_changed",
+	"_world_rejoin_waiting": "_on_world_rejoin_waiting",
 	"world_transfer_changed": "_on_platform_world_transfer_changed",
 	"startup_retrying": "_on_platform_startup_retrying",
 }
@@ -198,6 +205,27 @@ var _entity_scenes: Dictionary = {}
 var _player_scene: PackedScene
 var _playable_frame_input_allowed: Callable
 var _sync: Node
+# A character callback can reach READY inside runtime.start(). Preserve the
+# actual bootstrap result whichever milestone arrives first.
+class _SyncStartupProbe extends _EntryProbe:
+	var _initialized := false
+	var _frame_unavailable := false
+
+	func observe_runtime(stage: String, values: Dictionary = {}) -> void:
+		if stage != "completed":
+			mark(stage, values)
+		elif values.get("reason") in ["failed", "cancelled"]:
+			finish(values.reason, values)
+		else:
+			mark("runtime_started", values)
+			_initialized = true
+			if _frame_unavailable: finish("frame_unavailable")
+
+	func frame_unavailable() -> void:
+		_frame_unavailable = true
+		if _initialized: finish("frame_unavailable")
+
+var _sync_startup_probe: _SyncStartupProbe
 var _typed_pending: Dictionary[String, EntitySync] = {}
 class TypedAnnouncement extends RefCounted:
 	var reference: EntityRef
@@ -227,6 +255,7 @@ var _startup_settled := false
 var _start_watchdog: SceneTreeTimer = null
 var _start_operation: SessionOperation = null
 var _leave_operation: SessionOperation = null
+var _reporting_simulation_failure := false
 ## Connection facts come from the plan and integration boundary.
 var _connect_plan: RefCounted
 var _connect_status := ""
@@ -256,12 +285,20 @@ var rooms: RoomClient
 var matchmaking: RoomMatchmaking
 var _sync_health_interval_seconds := DEFAULT_SYNC_HEALTH_INTERVAL_SECONDS
 var _sync_stall_seconds := DEFAULT_SYNC_STALL_SECONDS
+var _prediction_guard_distance := 0.0
+var _prediction_guard_seconds := 0.0
+var _prediction_dual_stall_seconds := 0.0
+var _prediction_correction_distances := Vector3.ZERO
+var _prediction_turn_stop_smoothing := false
+var _prediction_history_seconds := 0.0
 var _sync_health_next_ms := 0
 var _sync_health_state := SYNC_HEALTH_UNKNOWN
 var _sync_health_pause_reason := ""
 var _sync_health_stall_reason := ""
 var _sync_last_authority_tick := -1
 var _sync_last_progress_ms := 0
+var _sync_resume_until_ms := -1
+var _sync_udp_recovering := false
 
 
 ## Reuse the current session only for the same host and effective configuration.
@@ -272,7 +309,9 @@ var _sync_last_progress_ms := 0
 ## [param options] keys:
 ## [code]player_scene[/code] ([PackedScene], required): the player's Character scene, the
 ## same scene the server uses. [code]supported_transports[/code]: capabilities, default native
-## [code]udp,webrtc[/code], Web [code]webrtc[/code]. [code]start_timeout[/code]: total seconds
+## [code]udp,webrtc[/code], Web [code]webrtc[/code]. Explicit capability declarations
+## retain their order; the selected runtime must provide the requested transport.
+## [code]start_timeout[/code]: total seconds
 ## through READY; a managed World defaults to 150 ([constant DEFAULT_WORLD_START_TIMEOUT]),
 ## Match or injected entry to 30 ([constant DEFAULT_START_TIMEOUT]); an explicit value
 ## overrides, nonpositive disables. [code]grace_seconds[/code]: recovery window after READY
@@ -280,9 +319,25 @@ var _sync_last_progress_ms := 0
 ## [code]entity_scenes[/code]: Dictionary of entity kind to [PackedScene] for server entities (an invalid
 ## value makes this call return null). [code]sync_health_interval_seconds[/code] (default 0.25) and
 ## [code]sync_stall_seconds[/code] (default 3.0) tune [method sync_health].
+## [code]prediction_guard_distance[/code] optionally bounds stale owner
+## presentation in world units. Zero preserves normal typed prediction.
+## [code]prediction_guard_seconds[/code] limits free motion without progress.
+## [code]prediction_dual_stall_seconds[/code] optionally holds presentation
+## sooner when both owner State and outstanding input ACK stop progressing.
+## [code]prediction_correction_distances[/code] sets ascending small, medium
+## and hard position thresholds in world units ([Vector3], zero disables).
+## [code]prediction_turn_stop_smoothing[/code] ([bool], default false) reduces
+## pullback after a turn at the cost of slower visual alignment. Requires
+## nonzero correction distances. Time and distance limits are optional.
+## [code]prediction_history_seconds[/code] extends typed owner history by
+## duration, up to 120 ticks. An explicit Netfox history setting wins.
 ## [code]preferences[/code] ([PlayerPreferences], optional): synchronize the loaded
 ## local settings with the admitted account after READY. The server must enable
 ## [code]preferences: true[/code]; unavailable Storage never blocks gameplay.
+## [code]connection_notice_theme[/code] ([Theme], optional): style SDK connection notices.
+## [code]suppress_connection_notice[/code] ([bool], default false): the game owns connection
+## failure/recovery UI and terminal scene reentry. Live transport recovery and mandatory
+## inactivity UI remain SDK-owned. Use [method has_failure_notice] in failure handlers.
 ## Do not pass World shard IDs, session IDs or credentials from game code.
 static func start(host: Node, options: Dictionary = {}) -> GameSession:
 	_last_start_error = ""
@@ -294,6 +349,37 @@ static func start(host: Node, options: Dictionary = {}) -> GameSession:
 	if integration == null:
 		integration = host.get_node_or_null(^"PlatformGameIntegration")
 	var effective := options.duplicate(true)
+	if not options.get("suppress_connection_notice", false) is bool:
+		_last_start_error = "INVALID_SUPPRESS_CONNECTION_NOTICE"
+		return null
+	var notice_theme: Variant = options.get("connection_notice_theme")
+	if notice_theme != null and not notice_theme is Theme:
+		_last_start_error = "INVALID_CONNECTION_NOTICE_THEME"
+		return null
+	var guard: Variant = options.get("prediction_guard_distance", 0.0)
+	if not (guard is int or guard is float) or not is_finite(float(guard)) or float(guard) < 0.0:
+		_last_start_error = "INVALID_PREDICTION_GUARD_DISTANCE"
+		return null
+	var seconds: Variant = options.get("prediction_guard_seconds", 0.0)
+	if not preload("../move_sync/owner_prediction_history.gd").valid(seconds):
+		_last_start_error = "INVALID_PREDICTION_GUARD_SECONDS"
+		return null
+	var dual_seconds: Variant = options.get("prediction_dual_stall_seconds", 0.0)
+	if not preload("../move_sync/owner_prediction_history.gd").valid(dual_seconds):
+		_last_start_error = "INVALID_PREDICTION_DUAL_STALL_SECONDS"
+		return null
+	var bands: Variant = options.get("prediction_correction_distances", Vector3.ZERO)
+	if not preload("../move_sync/owner_prediction_guard.gd").valid_bands(bands):
+		_last_start_error = "INVALID_PREDICTION_CORRECTION_DISTANCES"
+		return null
+	var smooth: Variant = options.get("prediction_turn_stop_smoothing", false)
+	if not preload("../move_sync/owner_prediction_guard.gd").valid_turn_stop_smoothing(smooth, bands):
+		_last_start_error = "INVALID_PREDICTION_TURN_STOP_SMOOTHING"
+		return null
+	var history: Variant = options.get("prediction_history_seconds", 0.0)
+	if not preload("../move_sync/owner_prediction_history.gd").valid(history):
+		_last_start_error = "INVALID_PREDICTION_HISTORY_SECONDS"
+		return null
 	if options.has("room_scenes") and not options.has("world_transfer"):
 		effective["world_transfer"] = true
 	if integration == null:
@@ -315,6 +401,12 @@ static func start(host: Node, options: Dictionary = {}) -> GameSession:
 	session._owns_integration = integration == null
 	session._config = config
 	session._entry_options = effective
+	session._prediction_guard_distance = float(guard)
+	session._prediction_guard_seconds = float(seconds)
+	session._prediction_dual_stall_seconds = float(dual_seconds)
+	session._prediction_correction_distances = bands
+	session._prediction_turn_stop_smoothing = smooth
+	session._prediction_history_seconds = float(history)
 	session._player_scene = options.get("player_scene")
 	if not options.get("entity_scenes", {}) is Dictionary:
 		session.free()
@@ -426,6 +518,14 @@ func _create_entry() -> void:
 	elif platform.has_method("create_session_entry"):
 		var options := _entry_options.duplicate(true)
 		options.erase("preferences")
+		options.erase("connection_notice_theme")
+		options.erase("suppress_connection_notice")
+		options.erase("prediction_guard_distance")
+		options.erase("prediction_guard_seconds")
+		options.erase("prediction_dual_stall_seconds")
+		options.erase("prediction_correction_distances")
+		options.erase("prediction_turn_stop_smoothing")
+		options.erase("prediction_history_seconds")
 		options["_world_gameplay_snapshots_fresh"] = _world_gameplay_snapshots_fresh
 		if not options.has("supported_transports"):
 			options["supported_transports"] = ["webrtc"] if OS.has_feature("web") else ["udp", "webrtc"]
@@ -673,14 +773,38 @@ func error() -> SessionResult:
 		str(_error.get("message", "")), bool(_error.get("retryable", false)), details)
 
 
+## True when this session's terminal failure currently has SDK-owned UI. Call from
+## [signal on_failed] before showing a custom panel; diagnostic signals are never suppressed.
+## Includes the mandatory inactivity dialog, even after its ordinary leave cleanup.
+func has_failure_notice() -> bool:
+	if _state == STATE_FAILED and is_instance_valid(_connection_notice) and _connection_notice.visible:
+		return true
+	return is_instance_valid(_inactivity) and _inactivity.client == self \
+		and _inactivity._notice == "expired" and is_instance_valid(_inactivity._notice_layer) \
+		and _inactivity._notice_layer.visible
+
+
 ## True when [method state] is [constant STATE_READY].
 func is_ready() -> bool:
 	return _state == STATE_READY
 
 
+func _playtime_instance() -> String:
+	return rooms._run.id if rooms != null and rooms._run != null else _ready_session_id
+
+func _playtime_team() -> int:
+	return rooms._playtime_team if rooms != null and rooms._run != null else 0
+
+func _room_playtime_changed(reason: String) -> void:
+	if _current != self or _closed or not is_inside_tree() or not is_ready(): return
+	var platform := get_node_or_null("/root/Platform")
+	if platform != null and platform.has_method("_observe_room_playtime"):
+		platform.call("_observe_room_playtime", self, reason)
+
 # Passive evidence only. Never synthesize input, advance admission or allocate a
 # Character for a session that doesn't use one. Recheck the same target at draw end.
 func _playable_frame_target() -> Node:
+	if rooms != null and rooms._waiting_for_play(): return null
 	if _current != self or _closed or not is_ready() or _stopping_sync or _recovering \
 			or not is_inside_tree() or is_queued_for_deletion() or not _sync_pause_reason().is_empty():
 		return null
@@ -722,11 +846,13 @@ func sync_health_details() -> SessionSyncHealth:
 			and is_instance_valid(_sync):
 		if _sync.has_method("_input_progress_age"):
 			details.input_progress_age_ms = int(_sync.call("_input_progress_age", now))
+		if _prediction_dual_stall_seconds > 0.0 and _sync.has_method("_owner_dual_stall_held"):
+			details.owner_dual_stall_held = bool(_sync.call("_owner_dual_stall_held"))
 		if _sync.has_method("_prediction_exhausted"):
 			details.prediction_exhausted = bool(_sync.call("_prediction_exhausted"))
 	details.stall_seconds = _sync_stall_seconds
 	details.ready = is_ready()
-	details.recovering = not is_terminal() and (_recovering or (is_instance_valid(transport) and transport._reliable_recovering(1)))
+	details.recovering = not is_terminal() and (_recovering or (is_instance_valid(transport) and (transport._reliable_recovering(1) or transport._transport_recovering(1))))
 	details.pause_reason = _sync_health_pause_reason if details.state == SYNC_HEALTH_PAUSED else ""
 	return details
 
@@ -787,17 +913,36 @@ func leave() -> SessionOperation:
 	if _closed:
 		operation.reject("INVALID_STATE", "session is closed")
 		return operation
+	# Retiring the peer can synchronously call leave(). Reserve the handle now,
+	# but keep FAILED and its epoch intact until the original error is delivered.
+	if _reporting_simulation_failure:
+		if _leave_operation == null: _leave_operation = operation
+		return _leave_operation
 	if _state == STATE_LEAVING or _state == STATE_IDLE:
 		# Concurrent leave calls share the same pending operation.
 		if _leave_operation != null and not _leave_operation.is_done():
+			# Inactivity owns the cleanup receipt. Public callers may cancel
+			# their shared wait without cancelling the terminal notification.
+			if _inactivity_leaving:
+				if _inactivity_waiter != null:
+					if not _inactivity_waiter.is_done(): return _inactivity_waiter
+					_leave_operation.completed.disconnect(_inactivity_waiter.complete)
+				_inactivity_waiter = operation
+				operation.accepted = true
+				_leave_operation.completed.connect(operation.complete, CONNECT_ONE_SHOT)
+				return operation
 			return _leave_operation
 		operation.accepted = true
 		operation.complete(SessionResult.success())
 		return operation
+	return _begin_leave(operation)
+
+
+func _begin_leave(operation: SessionOperation) -> SessionOperation:
+	_leave_operation = operation
 	_readiness_epoch += 1
 	_recovering = false
 	_transition(STATE_LEAVING)
-	_leave_operation = operation
 	_settle_startup()
 	_deactivate_presence()
 	var lifetime := weakref(self)
@@ -812,8 +957,12 @@ func leave() -> SessionOperation:
 	return operation
 
 
+func _can_leave_for_inactivity() -> bool:
+	return not _inactivity_leaving and not _closed and _state in [STATE_READY, STATE_SUSPENDED]
+
+
 func _leave_for_inactivity() -> void:
-	if _inactivity_leaving or _closed or _state not in [STATE_READY, STATE_SUSPENDED]: return
+	if not _can_leave_for_inactivity(): return
 	_inactivity_leaving = true
 	var lifetime := weakref(self)
 	var operation := leave()
@@ -829,7 +978,7 @@ func _inactivity_left(result: SessionResult) -> void:
 	_failed_emitted = true
 	_error = {"code": "INACTIVITY_TIMEOUT", "message": "Disconnected due to inactivity",
 		"details": {"departure_confirmed": result.ok, "departure_code": result.code}}
-	if is_instance_valid(_inactivity): _inactivity.departure_finished(self)
+	if is_instance_valid(_inactivity): _inactivity.departure_finished(self, result.ok)
 	on_failed.emit(error())
 
 
@@ -852,8 +1001,11 @@ func _leave_async(operation: SessionOperation) -> void:
 	# SDK-created entries are single-use. Release them and the singleton before
 	# completing leave, so callers may immediately start a new session.
 	if _owns_integration:
+		# Keep close() from cancelling this leave, then retain its result for
+		# the deferred window callback until this single-use session is freed.
 		_leave_operation = null
 		close()
+		_leave_operation = operation
 		queue_free()
 	else:
 		_complete_start(SessionResult.failure("CANCELLED", "The session left before gameplay readiness"))
@@ -939,6 +1091,10 @@ func _start_async() -> void:
 	await get_tree().process_frame
 	if _closed or is_terminal():
 		return
+	var runtime := get_node_or_null("/root/Platform")
+	if is_instance_valid(runtime) and runtime.has_method("_client_relaunch_required") and runtime._client_relaunch_required():
+		_fail_from({"code": "CLIENT_RELAUNCH_REQUIRED", "retryable": false}, true)
+		return
 	if _owns_integration:
 		_create_entry()
 	if _closed or is_terminal():
@@ -970,7 +1126,7 @@ func _start_async() -> void:
 		_fail_from({"error": {"code": "RESULT_INVALID", "message": "Invalid session entry result"}})
 		return
 	if not result.ok:
-		_fail_from({"error": _entry_error(result)})
+		_on_platform_result_failed(result)
 
 
 func _prepare_character_visual(epoch: int) -> void:
@@ -1169,11 +1325,15 @@ func _on_platform_startup_retrying(attempt: int, max_attempts: int, reason: Stri
 	if _closed or is_terminal() or _state == STATE_READY: return
 	startup_retrying.emit(attempt, max_attempts, reason)
 
+func _world_transfer_suspends_gameplay() -> bool:
+	return _world_transfer_state in ["RECOVERING_ROOM_RUN", "CLOSING_SOURCE", "CONNECTING_TARGET", "RETURNING_SOURCE"]
+
+
 func _on_platform_world_transfer_changed(state: String, reason: String) -> void:
 	if _closed or is_terminal(): return
 	var changed := state != _world_transfer_state
 	_world_transfer_state = state
-	if changed and state in ["RECOVERING_ROOM_RUN", "CLOSING_SOURCE", "CONNECTING_TARGET", "RETURNING_SOURCE"]:
+	if changed and _world_transfer_suspends_gameplay():
 		_readiness_epoch += 1
 		_connection_started = false
 		_world_ready = false
@@ -1195,19 +1355,17 @@ func _on_platform_world_transfer_changed(state: String, reason: String) -> void:
 
 
 func _on_platform_result_failed(value: RefCounted) -> void:
-	_fail_from({"error": _entry_error(value)})
-
-
-func _entry_error(value: RefCounted) -> Dictionary:
 	if value is SessionResult:
-		return {"code": value.code, "message": value.message(),
-			"retryable": value.retryable, "details": value.details.duplicate(true)}
-	if _is_contract(value, "SdkDataResult") and value.error != null:
-		# HTTP envelopes can carry the status on the result only.
+		_fail_from({"code": value.code, "message": value.message(),
+			"retryable": value.retryable, "details": value.details.duplicate(true)})
+	elif _is_contract(value, "SdkDataResult") and value.error != null:
+		# HTTP envelopes can carry the status on the result only. Keep the
+		# decoder's local decision separate from the public error dictionary.
 		var issue: Dictionary = value.error.to_wire()
 		if not issue.has("http_status"): issue.http_status = value.status_code
-		return issue
-	return {"code": "RESULT_INVALID", "message": "Session entry failed without a valid error"}
+		_fail_from({"error": issue}, value.error._requires_client_relaunch())
+	else:
+		_fail_from({"code": "RESULT_INVALID", "message": "Session entry failed without a valid error"})
 
 
 func _on_platform_failed(value: RefCounted) -> void:
@@ -1229,16 +1387,63 @@ func _on_world_control_recovery_changed(active: bool) -> void:
 	if _state == STATE_READY:
 		_show_connection_notice(active)
 
+func _on_world_rejoin_waiting() -> void:
+	if not _closed and _state == STATE_JOIN_REQUEST:
+		_waiting_for_previous_visit = true
+		_show_connection_notice(true)
+
 func _entry_notice_code(code: String) -> String:
 	# Use a structured conflict reason for display only. Never relabel the
 	# failure reported to the game or infer a retry from arbitrary diagnostics.
+	var details: Variant = _error.get("details", {})
+	var detail_reason := str(details.get("reason", "")) if details is Dictionary else ""
+	var http_reason := false
 	if code in ["CONFLICT", "HTTP_ERROR"] and _error.get("http_status") == 409:
-		code = str(_error.get("reason", ""))
+		var top_reason := str(_error.get("reason", ""))
+		code = top_reason if not top_reason.is_empty() else detail_reason
+		http_reason = code == "JOIN_ATTEMPT_IN_PROGRESS"
 	elif code == "COMMAND_OUTCOME_UNKNOWN" and _notice_retry:
 		return code
+	if code == "JOIN_ATTEMPT_IN_PROGRESS" and _error.get("http_status") == 409:
+		if details is Dictionary:
+			var context: Variant = details.get("context")
+			if details.get("outcome") == "REJECTED" and (_waiting_for_previous_visit \
+					or (context is Dictionary and context.get("reason") == "JOIN_ATTEMPT_IN_PROGRESS")):
+				return "WORLD_VISIT_CLOSING"
+			if detail_reason == "JOIN_ATTEMPT_IN_PROGRESS" or http_reason:
+				return "WORLD_VISIT_CLOSING"
+		elif http_reason:
+			return "WORLD_VISIT_CLOSING"
 	return code if code in ["WORLD_VISIT_CLOSING", "WORLD_NOT_JOINABLE"] else ""
 
+func _needs_reenter_leave() -> bool:
+	if _closed or _state != STATE_FAILED or not _owns_integration:
+		return false
+	return is_instance_valid(_integration) and _integration.has_method("_needs_reenter_leave") \
+		and bool(_integration._needs_reenter_leave())
+
+static func _leave_before_reenter_static(session_ref: WeakRef) -> void:
+	var session: GameSession = session_ref.get_ref()
+	if not is_instance_valid(session) or not session._needs_reenter_leave() \
+			or not session._integration.has_method("_leave_before_reenter"):
+		return
+	var integration: Node = session._integration
+	var still_reentering := func() -> bool:
+		var s: GameSession = session_ref.get_ref()
+		return is_instance_valid(s) and not s._closed and s._state == STATE_FAILED \
+			and is_instance_valid(s._connection_notice) and s._connection_notice._owns_action() \
+			and s._connection_notice._action.disabled
+	await integration._leave_before_reenter(still_reentering)
+
+func _world_resume_still_eligible(policy: ConnectionNotice.Policy) -> bool:
+	if _closed or _state != STATE_FAILED or not is_instance_valid(_inactivity) \
+			or _inactivity.client != self or _inactivity.policy != policy \
+			or not _inactivity.confirm_foreground() or not _can_resume_world():
+		return false
+	return not policy.expired and not policy.due(Time.get_ticks_msec())
+
 func _show_connection_notice(active: bool, ended := false, entry_failure := "") -> void:
+	if _entry_options.get("suppress_connection_notice", false): active = false
 	if not active:
 		if is_instance_valid(_connection_notice):
 			_connection_notice.hide()
@@ -1250,6 +1455,7 @@ func _show_connection_notice(active: bool, ended := false, entry_failure := "") 
 	if not is_instance_valid(_connection_notice):
 		_connection_notice = ConnectionNotice.new()
 		_connection_notice.name = "ConnectionNotice"
+		_connection_notice.notice_theme = _entry_options.get("connection_notice_theme")
 		add_child(_connection_notice)
 	_connection_notice.present(ended, _notice_retry and OS.has_feature("web"), entry_failure)
 
@@ -1262,14 +1468,45 @@ func _can_resume_world() -> bool:
 		and _world_transfer_state.is_empty() and not _map_transferring()
 
 
-func _retry_after_background() -> bool:
-	if _current != self or _closed or _state != STATE_FAILED or not _can_resume_world(): return false
+func _world_focus_changed(away: bool, missed: bool, now: int) -> void:
+	if missed or (away and is_ready()):
+		if not _can_resume_world():
+			_resume_until = -1
+			return
+	elif _resume_until < 0:
+		return
+	_resume_until = 0 if away else now + _RESUME_WINDOW_MS
+
+
+func _poll_world_resume(now: int) -> void:
+	if _resume_until <= 0: return
+	if now > _resume_until and not _recovering:
+		_resume_until = -1
+	elif _state == STATE_FAILED and not _queue_world_resume(now):
+		_resume_until = -1
+
+
+func _queue_world_resume(now: int) -> bool:
+	if _current != self or _closed or not _can_resume_world(): return false
 	if str(_error.get("code", "")) not in ConnectionNotice.RESUMABLE: return false
-	return is_instance_valid(_connection_notice) and _connection_notice.resume_world(_inactivity.policy)
+	var policy: ConnectionNotice.Policy = _inactivity.policy
+	if policy.expired or policy.due(now): return false
+	# Keep the existing deadline without disabling the manual action.
+	if _inactivity.verifying_focus(): return true
+	return is_instance_valid(_connection_notice) and _connection_notice.resume_world(policy)
+
+
+func _consume_world_resume(policy: ConnectionNotice.Policy) -> bool:
+	if _resume_until <= 0 or not is_instance_valid(_inactivity) or _inactivity.client != self \
+			or _inactivity.policy != policy or not _inactivity.confirm_foreground(): return false
+	var now := Time.get_ticks_msec()
+	var in_window := now <= _resume_until or _recovering
+	_resume_until = -1
+	return in_window and _can_resume_world() and not policy.expired and not policy.due(now)
 
 
 func _on_platform_transport_state(value: String) -> void:
-	if is_instance_valid(_inactivity) and _inactivity.expire_if_due(): return
+	if is_instance_valid(_inactivity) and _inactivity.client == self and _inactivity.expire_if_due(): return
 	if not _closed and not is_terminal() and value == "restarting_initial_transport" and _state != STATE_READY and not _connection_started:
 		_connected_peer = null
 		_stop_sync()
@@ -1294,6 +1531,16 @@ func _process(_delta: float) -> void:
 			"message": "the session did not resume within the grace window"}})
 
 
+# A successful wake can fall between health samples. Capture the current
+# frontier at submission so a pre-pause tick cannot satisfy the first update.
+func _publication_resumed(now: int) -> void:
+	if not is_ready() or not is_instance_valid(_sync) or not _sync.has_method("authority_tick"): return
+	_sync_last_authority_tick = maxi(_sync_last_authority_tick, int(_sync.call("authority_tick")))
+	_sync_last_progress_ms = now
+	_sync_resume_until_ms = now + mini(1000, int(_sync_stall_seconds * 1000.0))
+	if _sync.has_method("_reset_input_health"): _sync.call("_reset_input_health", now)
+
+
 func _refresh_sync_health(now: int) -> void:
 	# Terminal and pre-READY states always report UNKNOWN, even if a stale world
 	# transfer marker or an early runtime transfer is still observable.
@@ -1302,7 +1549,7 @@ func _refresh_sync_health(now: int) -> void:
 		return
 	# A World transfer intentionally suspends the session. Only this explicit
 	# SUSPENDED state is a PAUSED health state before READY.
-	if _state == STATE_SUSPENDED and _world_transfer_state in ["RECOVERING_ROOM_RUN", "CLOSING_SOURCE", "CONNECTING_TARGET", "RETURNING_SOURCE"]:
+	if _state == STATE_SUSPENDED and _world_transfer_suspends_gameplay():
 		_set_sync_health(SYNC_HEALTH_PAUSED, "world_transfer")
 		_sync_last_progress_ms = now
 		return
@@ -1311,13 +1558,30 @@ func _refresh_sync_health(now: int) -> void:
 		return
 	var pause_reason := _sync_pause_reason()
 	if not pause_reason.is_empty():
+		_sync_resume_until_ms = -1
+		_sync_udp_recovering = false
 		if is_instance_valid(_sync) and _sync.has_method("_reset_input_health"): _sync.call("_reset_input_health", now)
 		_set_sync_health(SYNC_HEALTH_PAUSED, pause_reason)
 		_sync_last_progress_ms = now
 		return
-	if _sync_health_state == SYNC_HEALTH_PAUSED:
+	if _sync_health_state == SYNC_HEALTH_PAUSED and _sync_resume_until_ms < 0:
 		# A legitimate pause does not consume the next stall window.
 		_sync_last_progress_ms = now
+	if is_instance_valid(transport) and transport._transport_recovering(1):
+		_sync_udp_recovering = true
+		_set_sync_health(SYNC_HEALTH_RECOVERING, "")
+		_sync_last_progress_ms = now
+		_sync_resume_until_ms = now + mini(1000, int(_sync_stall_seconds * 1000.0))
+		if is_instance_valid(_sync):
+			if _sync.has_method("authority_tick"):
+				_sync_last_authority_tick = maxi(_sync_last_authority_tick, int(_sync.call("authority_tick")))
+			if _sync.has_method("_reset_input_health"): _sync.call("_reset_input_health", now)
+		return
+	if _sync_udp_recovering:
+		_sync_udp_recovering = false
+		if is_instance_valid(transport) and transport.has_method("_transport_route_bound_ms") and transport._transport_route_bound_ms(1) < 0:
+			_sync_resume_until_ms = -1
+			_sync_last_progress_ms = maxi(1, now - int(_sync_stall_seconds * 1000.0))
 	if is_instance_valid(transport) and transport._reliable_recovering(1):
 		_set_sync_health(SYNC_HEALTH_RECOVERING, "")
 		return
@@ -1325,6 +1589,10 @@ func _refresh_sync_health(now: int) -> void:
 		_set_sync_health(SYNC_HEALTH_UNKNOWN, "")
 		return
 	var authority_tick := int(_sync.call("authority_tick"))
+	if now < _sync_resume_until_ms and authority_tick <= _sync_last_authority_tick:
+		_set_sync_health(SYNC_HEALTH_RECOVERING, "")
+		return
+	_sync_resume_until_ms = -1
 	if authority_tick > _sync_last_authority_tick:
 		_sync_last_authority_tick = authority_tick
 		_sync_last_progress_ms = now
@@ -1353,7 +1621,7 @@ func _sync_pause_reason() -> String:
 		return ""
 	if _map_transferring():
 		return "map_transfer"
-	if _world_transfer_state in ["RECOVERING_ROOM_RUN", "CLOSING_SOURCE", "CONNECTING_TARGET", "RETURNING_SOURCE"]:
+	if _world_transfer_suspends_gameplay():
 		return "world_transfer"
 	if rooms != null and not rooms.can_input():
 		return "rooms_not_ready"
@@ -1404,22 +1672,48 @@ func _start_sync() -> void:
 	if _monitoring_requested != null:
 		telemetry_options["monitoring"] = _monitoring_requested
 	telemetry_options["entity_scenes"] = _entity_scenes
+	if _prediction_guard_distance > 0.0:
+		telemetry_options["prediction_guard_distance"] = _prediction_guard_distance
+	if _prediction_guard_seconds > 0.0:
+		telemetry_options["prediction_guard_seconds"] = _prediction_guard_seconds
+	if _prediction_dual_stall_seconds > 0.0:
+		telemetry_options["prediction_dual_stall_seconds"] = _prediction_dual_stall_seconds
+	if _prediction_correction_distances != Vector3.ZERO:
+		telemetry_options["prediction_correction_distances"] = _prediction_correction_distances
+	if _prediction_turn_stop_smoothing:
+		telemetry_options["prediction_turn_stop_smoothing"] = true
+	if _prediction_history_seconds > 0.0:
+		telemetry_options["prediction_history_seconds"] = _prediction_history_seconds
 	var diagnostic_context := context()
 	if diagnostic_context != null:
 		telemetry_options["diagnostic_tags"] = {"game_id": diagnostic_context.game_id,
 			"session_id": diagnostic_context.session_id, "world_shard_id": diagnostic_context.world_shard_id,
 			"runtime_id": diagnostic_context.runtime_id}
 	var platform := _host.get_node_or_null("/root/Platform")
-	var probe := _EntryProbe.new("client_sync_prepare", {"game_session_id": str(_entry_options.get("session_id", ""))}, platform.get("telemetry") if platform != null else null)
-	telemetry_options["_preparation_observer"] = probe.mark
+	var scope := {"game_session_id": str(_entry_options.get("session_id", ""))}
+	var telemetry: Object = platform.get("telemetry") if platform != null else null
+	var probe := _EntryProbe.new("client_sync_prepare", scope, telemetry)
+	# The first draw belongs to the play scope, not each runtime generation.
+	# Recovery still measures preparation, but cannot wait for a second draw.
+	var playtime: Node = platform.get("_playtime") if platform != null else null
+	var startup: _SyncStartupProbe
+	if not (is_instance_valid(playtime) and playtime._first_playable_frame_observed()):
+		startup = _SyncStartupProbe.new("client_sync_startup", scope, telemetry)
+		telemetry_options["_startup_observer"] = startup.observe_runtime
+	_sync_startup_probe = startup
+	telemetry_options["_preparation_observer"] = func(stage: String) -> void:
+		probe.mark(stage)
+		if startup != null: startup.mark(stage)
 	_sync = MoveSync.start(_host, _player_scene, telemetry_options)
 	probe.finish("ok" if _sync != null else "failed", {} if _sync != null else {"error_code": "MOVE_SYNC_START_FAILED"})
 	# MoveSync.start() only queues the runtime; the telemetry decision travels with
 	# that pending runtime so it survives the deferred bootstrap, and a cancelled
 	# start drops it with the node.
 	if _sync == null:
+		if startup != null: startup.finish("failed", {"error_code": "MOVE_SYNC_START_FAILED"})
 		_fail_from({"error": {"code": "MOVE_SYNC_START_FAILED", "message": "MoveSync refused to start"}})
 		return
+	if startup != null: startup.mark("runtime_accepted")
 	# MoveSync installs before entity replay. _flush_members publishes gameplay
 	# membership only after READY.
 	_sync.transfer_diagnostic_context = _transfer_log_context
@@ -1438,6 +1732,14 @@ func _start_sync() -> void:
 	_sync.event_received.connect(_on_simulation_event.bind(_sync))
 	_sync.simulation_failed.connect(_on_simulation_failed.bind(_sync))
 	_sync.typed_client_ready = is_ready
+
+
+# Called only by the existing current-owner, post-draw eligibility observer.
+# It records evidence without granting readiness or changing the frame policy.
+func _observe_first_playable_frame() -> void:
+	if _closed or not is_ready() or _sync_startup_probe == null: return
+	_sync_startup_probe.mark("first_playable_frame")
+	_sync_startup_probe.finish("ok")
 
 
 func _on_sync_schema_failed(issue: SdkError, source: Node) -> void:
@@ -1488,8 +1790,18 @@ func _on_simulation_event(event: SimEvent, source: Node) -> void:
 
 
 func _on_simulation_failed(result: SessionResult, source: Node) -> void:
-	if source == _sync and not _closed:
-		_fail_from({"error": {"code": result.code, "message": result.message()}})
+	if not is_instance_valid(source) or source != _sync or _closed or is_terminal(): return
+	# Freeze clears the map epoch. A completed transfer also leaves its last
+	# outcome visible. The entry checks the live transfer and Visit ownership.
+	var depart := _current == self and _owns_integration and not _world_transfer_suspends_gameplay() \
+		and _context_session_id(_context).begins_with("world:")
+	var lifetime := weakref(self)
+	_reporting_simulation_failure = depart
+	_fail_from({"error": {"code": result.code, "message": result.message()}}, false, depart)
+	if lifetime.get_ref() == null: return
+	_reporting_simulation_failure = false
+	if depart and not _closed and _leave_operation != null:
+		_begin_leave(_leave_operation)
 
 
 func _on_transfer_started(transfer: MapTransfer, source: Node) -> void:
@@ -1561,6 +1873,9 @@ func _transfer_log_context() -> MapTransferDiagnosticContext:
 
 
 func _stop_sync() -> void:
+	var startup := _sync_startup_probe
+	_sync_startup_probe = null
+	if startup != null: startup.finish("cancelled")
 	if is_instance_valid(_preferences_sync): _preferences_sync.deactivate()
 	if interactions != null: interactions.deactivate()
 	if chat != null: chat.deactivate()
@@ -1617,6 +1932,8 @@ func _pause_sync_for_departure() -> void:
 func _on_character_added(player_id: int, character: Node, source: Node) -> void:
 	if source != _sync or _closed or is_terminal():
 		return
+	if _sync_startup_probe != null and is_instance_valid(_host) and player_id == _host.multiplayer.get_unique_id():
+		_sync_startup_probe.mark("local_character_spawned", {"peer_id": player_id})
 	if _state == STATE_READY and not _stopping_sync:
 		if _announced.has(player_id):
 			return
@@ -1663,18 +1980,26 @@ func _input_is_valid(values: Dictionary) -> bool:
 	return true
 
 
-func _fail_from(value: Dictionary) -> void:
+func _fail_from(value: Dictionary, confirmed_relaunch := false, simulation_departure := false) -> void:
 	if _closed or _failed_emitted:
 		return
 	_error = value.get("error", value) if value is Dictionary else {"code": "UNKNOWN"}
 	if not _error.has("code"):
 		_error = {"code": str(_error) if not _error.is_empty() else "UNKNOWN"}
+	if not confirmed_relaunch and _error.code == "CLIENT_RELAUNCH_REQUIRED":
+		_error = _error.duplicate()
+		_error.code = "MULTIPLAYER_RESPONSE_INVALID"
 	_failed_emitted = true
-	_transition(STATE_FAILED)
+	_transition(STATE_FAILED, confirmed_relaunch)
 	_settle_startup()
 	var epoch := _readiness_epoch
 	_deactivate_presence()
-	_cancel_entry()
+	# A local simulation failure ends this World even when UDP cannot deliver
+	# the disconnect. Submit departure before notifying a game that may restart.
+	if simulation_departure and is_instance_valid(_integration) and _integration.has_method("_leave_after_simulation_failure"):
+		_integration._leave_after_simulation_failure()
+	else:
+		_cancel_entry()
 	_stop_sync()
 	if _closed or _state != STATE_FAILED or epoch != _readiness_epoch:
 		return
@@ -1709,11 +2034,13 @@ func _reset_for_next_operation() -> void:
 	_world_transfer_state = ""
 
 
-func _transition(next: String) -> void:
-	# Suspension can release the only runtime that knows about a map
-	# transfer. Revoke before callbacks or teardown can hide that fact.
-	if next == STATE_SUSPENDED and is_instance_valid(_inactivity) and _inactivity.client == self and not _can_resume_world():
-		_inactivity.cancel_resume()
+func _transition(next: String, confirmed_relaunch := false) -> void:
+	# Revoke before callbacks and teardown can erase the transfer owner.
+	if next in [STATE_LEAVING, STATE_CLOSED, STATE_IDLE] \
+			or (next == STATE_FAILED and _error.get("code") == "CLIENT_RELAUNCH_REQUIRED") \
+			or (next in [STATE_SUSPENDED, STATE_FAILED] and not _can_resume_world()):
+		_resume_until = -1
+		if is_instance_valid(_inactivity) and _inactivity.client == self: _inactivity.reset_gap()
 	if _state == next:
 		# A normal transfer can take over an existing network suspension.
 		if next == STATE_SUSPENDED:
@@ -1721,10 +2048,22 @@ func _transition(next: String) -> void:
 		return
 	var previous := _state
 	_state = next
+	var startup := _sync_startup_probe
+	if startup != null:
+		if next == STATE_READY: startup.mark("sdk_ready")
+		elif next == STATE_FAILED: startup.finish("failed", {"error_code": str(_error.get("code", ""))})
+	if next == STATE_JOIN_REQUEST:
+		_waiting_for_previous_visit = false
+	if next == STATE_READY and is_instance_valid(_inactivity) and _inactivity.client == self:
+		_inactivity.session_ready()
 	var platform := get_node_or_null("/root/Platform") if is_inside_tree() else null
 	if platform != null and platform.has_method("_observe_client_lifecycle"):
 		var observation_reason := ("network" if _recovering else "transfer") if next == STATE_SUSPENDED else str(_error.get("code", ""))
-		platform.call("_observe_client_lifecycle", self, previous, next, observation_reason)
+		platform.call("_observe_client_lifecycle", self, previous, next, observation_reason, confirmed_relaunch)
+	if next == STATE_READY and startup != null and startup == _sync_startup_probe and _state == STATE_READY:
+		var playtime: Node = platform.get("_playtime") if is_instance_valid(platform) else null
+		if not is_instance_valid(playtime) or not playtime._watching_first_playable_frame(self):
+			startup.frame_unavailable()
 	var level := SdkLog.Level.ERROR if next == STATE_FAILED else \
 		SdkLog.Level.WARN if next == STATE_SUSPENDED else \
 		SdkLog.Level.INFO if next in [STATE_READY, STATE_LEAVING, STATE_CLOSED] else SdkLog.Level.DEBUG
@@ -1739,22 +2078,26 @@ func _transition(next: String) -> void:
 		var interrupted := failure in ConnectionNotice.INTERRUPTED \
 			or (_notice_retry and failure in ConnectionNotice.RETRY_FAILURES)
 		var entry_failure := _entry_notice_code(failure) if previous == STATE_JOIN_REQUEST else ""
+		if failure == "CLIENT_RELAUNCH_REQUIRED":
+			entry_failure = failure
 		_show_connection_notice(interrupted or not entry_failure.is_empty(), true, entry_failure)
 	elif next == STATE_SUSPENDED:
 		_show_connection_notice(_recovering or _world_transfer_state == "RECOVERING_ROOM_RUN")
 	elif next in [STATE_READY, STATE_LEAVING, STATE_CLOSED, STATE_IDLE]:
 		_notice_retry = false
 		_show_connection_notice(false)
+	elif previous == STATE_JOIN_REQUEST:
+		_show_connection_notice(false)
 	if next == STATE_READY:
 		_sync_last_authority_tick = -1
+		_sync_resume_until_ms = -1
+		_sync_udp_recovering = false
 		_sync_last_progress_ms = Time.get_ticks_msec()
 		_sync_health_next_ms = 0
 	elif previous == STATE_READY:
+		_sync_udp_recovering = false
 		_sync_health_next_ms = 0
 	if next in [STATE_FAILED, STATE_LEAVING, STATE_CLOSED, STATE_IDLE]:
-		# Snapshot eligibility before teardown clears the map and World transfer owners.
-		if is_instance_valid(_inactivity) and _inactivity.client == self and (next != STATE_FAILED or not _can_resume_world()):
-			_inactivity.cancel_resume()
 		_world_transfer_state = ""
 	if rooms != null and next != STATE_READY: rooms.deactivate()
 	if chat != null and next != STATE_READY: chat.deactivate()
@@ -1766,7 +2109,10 @@ func _native_status() -> String:
 	return "running" if is_ready() else ("failed" if _state == STATE_FAILED else "connecting")
 
 func _native_leave() -> SdkResult:
-	var result: SessionResult = await leave().wait_for_result()
+	# Borrowed integrations can start another visit on the same session.
+	var reuse := _owns_integration and _closed and _leave_operation != null
+	var operation := _leave_operation if reuse else leave()
+	var result: SessionResult = await operation.wait_for_result()
 	if result == null: return SdkResult.new(0, SdkError.new("OUTCOME_UNKNOWN", "Departure did not return a result"))
 	return SdkResult.new() if result.ok else SdkResult.new(409, SdkError.new(result.code, result.message()))
 

@@ -25,7 +25,10 @@ func _process(_delta: float) -> void:
 		_next_drain_ms = now + 250
 		drain()
 
-func drain() -> void:
+func has_pending_errors() -> bool:
+	return not _stopped and capture.has_pending_errors()
+
+func drain(stopping := false) -> void:
 	if _stopped: return
 	var sink: RefCounted = _sink.get_ref() if _sink != null else null
 	if sink != null: sink._refresh_client_error_scope()
@@ -33,17 +36,25 @@ func drain() -> void:
 		var scope := Capture.Scope.new(record["context"])
 		capture.observe("browser", str(record["kind"]), str(record["message"]), str(record["file"]), "", int(record["line"]), scope)
 	# A controlled host can be the only destination. Keep records buffered
-	# until a batch route can actually accept this event name.
-	if sink == null or not (sink._supports_batch_provider() or sink._routes_separately(Capture.EVENT)): return
+	# until an allowed batch or legacy route can actually accept this event name.
+	if sink == null or not sink._can_deliver_client_error(): return
+	if not stopping and not sink._has_client_error_work_budget():
+		_next_drain_ms = 0
+		return
 	var records := capture.take()
 	if records.is_empty(): return
 	capture.submitting(true)
-	sink._submit_client_errors(records)
+	var deferred_errors: Array[Capture.Record] = sink._submit_client_errors(records, not stopping)
 	capture.submitting(false)
+	if not deferred_errors.is_empty():
+		capture.requeue_errors(deferred_errors)
+		_next_drain_ms = 0
+	elif not stopping and capture.has_pending_errors():
+		_next_drain_ms = 0
 
 func stop() -> void:
 	if _stopped: return
-	drain()
+	drain(true)
 	_stopped = true
 	set_process(false)
 	capture.stop()

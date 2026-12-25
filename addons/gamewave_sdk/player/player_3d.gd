@@ -36,7 +36,8 @@ signal respawned()
 @export var entry_requires_scene_ready := false
 ## Server elapsed time before entry can proceed with a missing appearance.
 @export_range(0.1, 120.0) var appearance_timeout_seconds := 40.0
-## Server deadline for the complete entry, including scene readiness and fallback.
+## Server time allowed for complete entry, excluding reported background intervals.
+## The appearance fallback and inactivity deadlines continue independently.
 @export_range(1.0, 180.0) var entry_timeout_seconds := 60.0
 
 ## Current appearance description. The server sets it with [method set_appearance]; clients receive it from the server baseline.
@@ -175,6 +176,7 @@ func _ready() -> void:
 		_appearance._fallback_installed.connect(_update_entry_visibility)
 		_appearance.visible = false
 		_appearance.loaded.connect(_appearance_ready)
+		_appearance._rig_fallback_installed.connect(_on_rig_fallback_installed)
 		_appearance.failed.connect(func(code: String) -> void: appearance_failed.emit(code))
 		_appearance.capabilities_changed.connect(func(actions: PackedStringArray) -> void: appearance_actions_changed.emit(actions))
 		_appearance.action_unsupported.connect(func(action: String) -> void: action_unsupported.emit(action))
@@ -293,6 +295,8 @@ func _load_profile(refresh: bool) -> void:
 	if definition.appearance_source != CharacterDefinition.AppearanceSource.USER_PROFILE: return
 	if not result.ok:
 		profile_status="unavailable"
+		if is_instance_valid(_entry):
+			_entry.fallback_allowed = true
 		_replication.publish()
 		profile_unavailable.emit(result.error.copy())
 		return
@@ -470,11 +474,34 @@ func _seek_action() -> void:
 	var sync:=MoveSync.instance()
 	if sync!=null and (dead or action_duration>0):
 		_appearance.seek(maxf(0,(sync.presentation_tick()-action_start_tick)/network_tickrate()))
+func _matches_expected_appearance(value: CharacterDescription) -> bool:
+	if value == null:
+		return false
+	var key := CharacterEntry.appearance_key(value)
+	if is_instance_valid(_appearance) and _appearance._description != null:
+		if key != CharacterEntry.appearance_key(_appearance._description):
+			return false
+	if _appearance_requested:
+		return description != null and key == CharacterEntry.appearance_key(description)
+	return true
+
 func _appearance_ready(value: CharacterDescription) -> void:
+	if not _active_entity() or not _matches_expected_appearance(value):
+		return
 	_entry.loaded(value)
 	_remember_appearance(value)
 	_seek_action()
 	appearance_loaded.emit(value)
+
+func _on_rig_fallback_installed(value: CharacterDescription) -> void:
+	if not _active_entity():
+		return
+	if value != null:
+		if not _matches_expected_appearance(value):
+			return
+		_entry.loaded(value)
+		_seek_action()
+	_update_entry_visibility()
 
 func _uses_profile_appearance() -> bool:
 	return definition.appearance_source == CharacterDefinition.AppearanceSource.USER_PROFILE and definition.appearance_override.is_empty()

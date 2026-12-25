@@ -1,7 +1,7 @@
 extends RefCounted
 ## Internal. Validation for the parts appearance sent through CharacterChannel.
 
-const MAX_GLB_BYTES := 20 * 1024 * 1024
+const MAX_GLB_BYTES := 64 * 1024 * 1024
 const SLOTS := ["body", "hair", "top", "bottom", "footwear", "accessory"]
 const STYLE_KEYS := ["hair_color", "skin_color", "skin_mask", "mouth_strength", "mouth_mask", "weights", "hair_reference", "skin_reference", "expression_texture", "material_textures"]
 
@@ -76,6 +76,13 @@ static func valid_asset(raw: Variant, format: String) -> bool:
 	if raw.has("brotli"):
 		return format == "glb" and valid_brotli(raw.brotli, url)
 	return true
+
+
+static func is_local_authority(authority: String) -> bool:
+	var lower := authority.to_lower()
+	return lower == "127.0.0.1" or lower.begins_with("127.0.0.1:") \
+		or lower == "localhost" or lower.begins_with("localhost:") \
+		or lower == "[::1]" or lower.begins_with("[::1]:")
 
 
 static func valid_brotli(raw: Variant, original_url: String) -> bool:

@@ -13,6 +13,7 @@ const BACKLOG_PROGRESS_INTERVAL_MS := 150
 # watermarks while its receipts are missing, independent of render frame rate.
 const EVENT_PROGRESS_TICKS := 6
 const NEGOTIATION_MS := 10000
+const HELLO_INTERVAL_MS := 500
 # This fixed revision describes the limits, codec and delivery guarantees, not
 # an SDK/game/release equality gate. Any profile change requires negotiation.
 # Keep the legacy lead6 token: newer authorities accept a superset (300 ticks),
@@ -34,15 +35,29 @@ class LifecycleProgress extends RefCounted:
 	var tick: int
 	var sending := false
 
+# Reserve one alternate until native submission. Count remaining sequence
+# slots, not queued payloads: coalescing also consumes a sequence number.
+class StateTurn extends RefCounted:
+	var batch: int
+	var slots: int
+	var protect_until: int
+
 class Peer extends RefCounted:
 	var nonce: String
 	var diagnostic_id := ""
 	var started_ms: int
 	var negotiated: bool = false
-	var refused: bool = false
+	var welcome_retried := false
+	var next_welcome_ms := 0
+	var refused_ms := -1
+	var refused: bool:
+		get: return refused_ms >= 0
 	var refusal_code := "SYNC_SCHEMA_MISMATCH"
 	var state_sets: bool = false
 	var latest_recovery := false
+	var state_turn: StateTurn
+	var character_offer: Callable
+	var offer_expires_ms: int
 	var profile := ""
 	var progress: LifecycleProgress
 	var next_progress_ms := 0
@@ -95,10 +110,19 @@ class RecoverySubmission extends RefCounted:
 	var visit: int
 	var expires: int
 var _recovery_submissions: Dictionary[int, Dictionary] = {}
-var _delivery_scopes: Dictionary[int, PackedByteArray] = {}
+
+class DeliveryScope extends RefCounted:
+	var nonce: String
+	var map_epoch: int
+	var visit: int
+	var periods: Dictionary[String, int]
+	var encoded: PackedByteArray
+
+var _delivery_scopes: Dictionary[int, DeliveryScope] = {}
 var _window_requested := false
 var _offered_profile := ""
 var _client_latest := false
+var _last_recovery_staged := 0
 var _trace_counts: Dictionary[String, int] = {}
 
 
@@ -146,6 +170,8 @@ func setup(runtime: Node, catalog: SimulationCatalog) -> Error:
 	_trace_counts.clear()
 	_trace(0, "setup")
 	if _api.is_server(): _server_scope = _nonce
+	if _window_requested and _api.is_server():
+		_delivery._before_window_pump.connect(_flush_character_offer)
 	_packet_bridge = PacketBridge.ensure(_api)
 	_packet_bridge.unclaimed.connect(_receive)
 	if not _api.is_server():
@@ -168,6 +194,24 @@ func is_ready(peer: int) -> bool:
 
 func _publication_paused(peer: int) -> bool:
 	return is_instance_valid(_delivery) and _delivery._publication_paused(peer)
+
+
+func _transport_recovering(peer: int) -> bool:
+	return is_instance_valid(_delivery) and _delivery._transport_recovering(peer)
+
+
+func _transport_route_bound_ms(peer: int) -> int:
+	return _delivery._transport_route_bound_ms(peer) if is_instance_valid(_delivery) else -1
+
+
+func _recovery_batch_window(_peer: int) -> int:
+	return _channels["sdk.recovery"]._batch_window() if _channels.has("sdk.recovery") else 0
+
+
+func _take_recovery_staged() -> int:
+	var count := _last_recovery_staged
+	_last_recovery_staged = 0
+	return count
 
 
 # Negotiated payload layout; legacy observers retain their original delivery.
@@ -250,6 +294,8 @@ func send(peer: int, kind: String, payload: Dictionary, reliable: bool = true) -
 	if collector != null and not _api.is_server(): collector._bind_sync_connection(_diagnostic_id)
 	var status := _write(peer, {"type": kind, "run": _server_scope, "recipient": receiver_nonce,
 		"data": payload}, reliable)
+	# An intentionally skipped snapshot made no transport attempt.
+	if status == ERR_SKIP: return status
 	if status == OK and kind == "event" and reliable and _window_requested and target != null and _peers.get(peer) == target:
 		target.note_event(payload)
 	var metrics := SessionMetrics.instance()
@@ -318,11 +364,16 @@ func _write(peer: int, envelope: Dictionary, reliable: bool = true) -> Error:
 	var bytes := _encode_packet(envelope, codec)
 	if bytes.is_empty() or bytes.size() > MAX_PACKET_BYTES: return ERR_INVALID_DATA
 	if envelope.type == "state_set" and envelope.data.get("baseline", false) and _uses_latest_recovery(peer):
+		# Both streams use WINDOW_ACK. A paced alternate copy keeps the explicit
+		# baseline flag, the exact single-entry proof and the same receiver checks.
+		var stream := "sdk.recovery" if reliable else "sdk.state"
+		if stream == "sdk.recovery": _last_recovery_staged = 0
 		for entry: Array in envelope.data.entries:
 			var single: Dictionary = envelope.duplicate()
 			single.data = envelope.data.duplicate()
 			single.data.entries = [entry]
-			var status := _stage_state(peer, "sdk.recovery", _encode_packet(single, codec), single.data)
+			var status := _stage_state(peer, stream, _encode_packet(single, codec), single.data)
+			if status == ERR_SKIP and stream == "sdk.recovery": return OK
 			if status != OK: return status
 		return OK
 	if reliable:
@@ -345,6 +396,24 @@ func _write(peer: int, envelope: Dictionary, reliable: bool = true) -> Error:
 		var status: Error = _packet_bridge.send(piece, peer, MultiplayerPeer.TRANSFER_MODE_UNRELIABLE, 0)
 		if status != OK: return status
 	return OK
+
+
+# A confirmed Delivery echo proves a round trip, never admission. Anchor
+# both intervals to the original start so retries cannot extend the cap.
+func _deadline(peer: int, started: int, refused_ms := -1) -> int:
+	var first := started + NEGOTIATION_MS
+	# A refusal closes admission immediately. Keep only the remainder of
+	# the current interval so the queued refusal can reach the client.
+	if refused_ms >= 0 and refused_ms < first: return first
+	if _window_requested and _delivery._confirmed_before(peer, first):
+		return first + NEGOTIATION_MS
+	return first
+
+
+func _welcome(peer: int, entry: Peer) -> Error:
+	return _write(peer, {"type": "welcome", "nonce": entry.nonce,
+		"run": _server_scope, "catalog": _catalog.fingerprint,
+		"profile": entry.profile, "probe": _probe_for_profile(entry.profile)})
 
 
 func _process(_delta: float) -> void:
@@ -374,20 +443,32 @@ func _process(_delta: float) -> void:
 						_runtime.remove_player(peer, "SYNC_LIFECYCLE_FAILED", "Could not publish the committed lifecycle frontier")
 						if _stopped or _api == null: return
 					continue
-			if not entry.negotiated and now - entry.started_ms >= NEGOTIATION_MS:
-				_trace(peer, "timeout", "server_waiting_ready")
-				_peers.erase(peer)
-				if entry.refused:
-					_runtime.remove_player(peer, entry.refusal_code, "Typed configuration or catalog mismatch; rebuild matching client and server exports")
-				else:
-					_runtime.remove_player(peer, "SYNC_NEGOTIATION_TIMEOUT", "Typed simulation negotiation timed out")
+			if entry.negotiated or now - entry.started_ms < NEGOTIATION_MS: continue
+			if now < _deadline(peer, entry.started_ms, entry.refused_ms):
+				# A client stops sending HELLO after WELCOME. Repeat a validated
+				# offer once to recover a missing READY on that same scope.
+				if entry.refused or entry.welcome_retried or entry.profile.is_empty(): continue
+				if entry.next_welcome_ms < 0 or now < entry.next_welcome_ms or not _runtime.is_peer_present(peer): continue
+				var status := _welcome(peer, entry)
+				# ERR_BUSY owns no queue slot. Pace another attempt within the
+				# same deadline. Other errors are not transient backpressure.
+				entry.welcome_retried = status == OK
+				entry.next_welcome_ms = now + HELLO_INTERVAL_MS if status == ERR_BUSY else -1
+				continue
+			var waiting := "READY" if not entry.profile.is_empty() else ("HELLO" if entry.nonce.is_empty() else "Delivery")
+			_trace(peer, "timeout", "server_waiting_" + waiting.to_lower())
+			_peers.erase(peer)
+			if entry.refused:
+				_runtime.remove_player(peer, entry.refusal_code, "Typed configuration or catalog mismatch; rebuild matching client and server exports")
+			else:
+				_runtime.remove_player(peer, "SYNC_NEGOTIATION_TIMEOUT", "Typed simulation negotiation timed out waiting for " + waiting)
 	elif not _client_ready:
 		if not _client_connection_current(): return
-		if now - _connected_ms >= NEGOTIATION_MS:
+		if now >= _deadline(1, _connected_ms):
 			_trace(1, "timeout", "client_waiting_welcome")
 			_runtime._typed_fail("SYNC_NEGOTIATION_TIMEOUT", "Timed out waiting for typed simulation negotiation")
 			return
-		if now - _last_hello >= 500 and 1 in _api.get_peers():
+		if now - _last_hello >= HELLO_INTERVAL_MS and 1 in _api.get_peers():
 			if _offered_profile.is_empty():
 				# Configuration fixes the mode. Shared Delivery readiness gates admission,
 				# never downgrades State while World waits for the same connection.
@@ -413,6 +494,12 @@ func _receive(peer: int, packet: PackedByteArray) -> void:
 		return
 	var envelope: Dictionary = parsed
 	if envelope.type in ["hello", "welcome", "ready", "refused", "controls", "state_set"]: _trace(peer, "receive_" + str(envelope.type), "", packet.size())
+	var received_ms := -1
+	if _api.is_server() and envelope.type in ["hello", "ready"]:
+		received_ms = Time.get_ticks_msec()
+		var waiting: Peer = _peers.get(peer)
+		if waiting != null and not waiting.negotiated and received_ms >= _deadline(peer, waiting.started_ms, waiting.refused_ms):
+			return
 	if _api.is_server() and envelope.type == "ready":
 		if envelope.size() != 4 or not _peers.has(peer) or envelope.get("run") != _server_scope \
 				or envelope.get("recipient") != _peers[peer].nonce or envelope.get("data") != {} \
@@ -441,7 +528,7 @@ func _receive(peer: int, packet: PackedByteArray) -> void:
 			# Keep admission closed until refusal delivery or the connection deadline.
 			if not entry.refused:
 				entry.refusal_code = "SYNC_SCHEMA_MISMATCH" if profile_matches else "SYNC_PROTOCOL_UNSUPPORTED"
-			entry.refused = true
+				entry.refused_ms = received_ms
 			_trace(peer, "reject_hello", entry.refusal_code)
 			_write(peer, {"type": "refused", "nonce": entry.nonce, "code": entry.refusal_code})
 			return
@@ -449,16 +536,19 @@ func _receive(peer: int, packet: PackedByteArray) -> void:
 		if envelope.profile == PROFILE and (not _window_requested or not _delivery.is_ready(peer)):
 			_trace(peer, "wait_delivery", "before_welcome")
 			return
+		# During recovery the process step owns the one repeated offer.
+		# Duplicate HELLOs must not bypass backpressure or stage it twice.
+		if not entry.profile.is_empty() and received_ms >= entry.started_ms + NEGOTIATION_MS: return
 		entry.profile = envelope.profile
 		entry.state_sets = envelope.profile in [PROFILE, OLD_PROFILE]
 		entry.latest_recovery = envelope.profile == PROFILE
-		_write(peer, {"type": "welcome", "nonce": entry.nonce,
-			"run": _server_scope, "catalog": _catalog.fingerprint,
-			"profile": envelope.profile, "probe": _probe_for_profile(envelope.profile)})
+		var status := _welcome(peer, entry)
+		if received_ms >= entry.started_ms + NEGOTIATION_MS:
+			entry.next_welcome_ms = received_ms + HELLO_INTERVAL_MS if status in [OK, ERR_BUSY] else -1
 		return
 	if not _api.is_server() and peer == 1:
 		# A queued reply cannot revive an expired or replaced connection.
-		if not _client_connection_current() or (not _client_ready and Time.get_ticks_msec() - _connected_ms >= NEGOTIATION_MS): return
+		if not _client_connection_current() or (not _client_ready and Time.get_ticks_msec() >= _deadline(1, _connected_ms)): return
 		if envelope.type == "refused":
 			if _client_ready or envelope.size() != 3 or envelope.get("nonce") != _nonce \
 					or envelope.get("code") not in ["SYNC_SCHEMA_MISMATCH", "SYNC_PROTOCOL_UNSUPPORTED"]: return
@@ -553,6 +643,8 @@ func _fits_small_message(peer: int, kind: String, payload: Dictionary) -> bool:
 
 
 func _unbind_channels() -> void:
+	if is_instance_valid(_delivery) and _delivery._before_window_pump.is_connected(_flush_character_offer):
+		_delivery._before_window_pump.disconnect(_flush_character_offer)
 	for stream: String in _channels:
 		var channel := _channels[stream]
 		var receive := _receive_channel.bind(stream)
@@ -570,17 +662,62 @@ func _receive_channel(peer: int, bytes: PackedByteArray, stream: String) -> void
 
 
 func _prune_delivery(peer: int, manifest: RefCounted, observer: RefCounted) -> void:
-	var scope_bytes := var_to_bytes([observer.nonce, manifest.map_epoch, manifest.visit, manifest.periods])
-	if _delivery_scopes.get(peer, PackedByteArray()) != scope_bytes:
-		_delivery_scopes[peer] = scope_bytes
-		_recovery_submissions.erase(peer)
-		for stream: String in ["sdk.state", "sdk.recovery"]: _channels[stream].cancel_pending(peer) if _channels.has(stream) else ERR_UNAVAILABLE
+	var previous: DeliveryScope = _delivery_scopes.get(peer)
+	if previous != null and previous.nonce == observer.nonce and previous.map_epoch == manifest.map_epoch \
+			and previous.visit == manifest.visit and is_same(previous.periods, manifest.periods):
+		return
+	# A lifecycle may be rebuilt with identical permissions. Keep byte equality
+	# as the cancellation rule and only reuse immutable period dictionaries.
+	var scope := DeliveryScope.new()
+	scope.nonce = observer.nonce
+	scope.map_epoch = manifest.map_epoch
+	scope.visit = manifest.visit
+	if manifest.periods.is_read_only(): scope.periods = manifest.periods
+	scope.encoded = var_to_bytes([scope.nonce, scope.map_epoch, scope.visit, manifest.periods])
+	_delivery_scopes[peer] = scope
+	if previous != null and previous.encoded == scope.encoded: return
+	_recovery_submissions.erase(peer)
+	if _peers.has(peer):
+		_peers[peer].state_turn = null
+		_peers[peer].character_offer = Callable()
+	for stream: String in ["sdk.state", "sdk.recovery"]:
+		if _channels.has(stream): _channels[stream].cancel_pending(peer)
+
+
+func _can_offer_character_repair(peer: int) -> bool:
+	return _peers.has(peer) and _peers[peer].state_turn == null
+
+
+# Keep just the latest publication until the transport can actually poll.
+# No sequence number, send timestamp or delivery credit is consumed here.
+func _queue_character_offer(peer: int, offer: Callable) -> void:
+	var target := _peers[peer]
+	target.character_offer = offer
+	target.offer_expires_ms = Time.get_ticks_msec() + _channels["sdk.state"]._policy.time_window_ms
+
+
+func _flush_character_offer(peer: int) -> void:
+	var target: Peer = _peers.get(peer)
+	if target == null or target.character_offer.is_null(): return
+	var offer := target.character_offer
+	target.character_offer = Callable()
+	if target.state_turn == null and Time.get_ticks_msec() < target.offer_expires_ms and offer.is_valid():
+		offer.call()
 
 
 func _channel_submitted(peer: int, batch: int, stream: String) -> void:
 	_state_pipeline.submitted(peer, stream, batch, _pipeline_local_tick(), Time.get_ticks_msec())
-	if stream != "sdk.recovery" or not _uses_latest_recovery(peer): return
-	var pending: Dictionary = _recovery_submissions.get(peer, {})
+	if stream == "sdk.state" and _peers.has(peer):
+		var turn := _peers[peer].state_turn
+		if turn != null:
+			# Release ordinary traffic on submission, without waiting for an ACK.
+			# Require a newer ordinary submission before another alternate.
+			if batch == turn.batch: turn.protect_until = -1
+			elif batch > turn.batch and Time.get_ticks_msec() >= turn.protect_until:
+				_peers[peer].state_turn = null
+	if not _recovery_submissions.has(peer) or not _recovery_submissions[peer].has(stream) \
+			or not _uses_latest_recovery(peer): return
+	var pending: Dictionary = _recovery_submissions[peer][stream]
 	var item: RecoverySubmission = pending.get(batch)
 	pending.erase(batch)
 	if item == null: return
@@ -662,7 +799,7 @@ func _trace(peer: int, stage: String, reason: String = "", bytes: int = 0, statu
 		"side": "server" if _api.is_server() else "client", "occurrence": count,
 		"elapsed_ms": Time.get_ticks_msec() - (entry.started_ms if entry != null else _started_ms),
 		"connected_ms": _connected_ms,
-		"negotiation_deadline_ms": entry.started_ms + NEGOTIATION_MS if entry != null else (_connected_ms + NEGOTIATION_MS if _connected_ms >= 0 else -1),
+		"negotiation_deadline_ms": _deadline(peer, entry.started_ms, entry.refused_ms) if entry != null else (_deadline(1, _connected_ms) if _connected_ms >= 0 else -1),
 		"connection_id": entry.diagnostic_id if entry != null else _diagnostic_id,
 		"connection_status": _api.multiplayer_peer.get_connection_status(),
 		"monotonic_ms": Time.get_ticks_msec(),
@@ -673,15 +810,45 @@ func _trace(peer: int, stage: String, reason: String = "", bytes: int = 0, statu
 
 # Metadata is captured without decoding or retaining another copy of State bytes.
 func _stage_state(peer: int, stream: String, bytes: PackedByteArray, payload: Dictionary) -> Error:
+	var target: Peer = _peers.get(peer) if stream == "sdk.state" else null
+	var baseline: bool = payload.get("baseline", false)
+	if target != null and target.state_turn != null:
+		var turn := target.state_turn
+		if baseline or (turn.slots <= 0 and Time.get_ticks_msec() < turn.protect_until):
+			return ERR_SKIP
 	var coverage := _state_coverage(payload)
 	# Delivery already owns this baseline's bytes, repair and submission tick.
 	# Re-staging every entity each physics tick can otherwise evict an initial
 	# fragmented flight through sequence-window churn before it completes.
-	if stream == "sdk.recovery" and _channels[stream]._has_pending_coverage(peer, coverage): return OK
+	if baseline and _channels[stream]._has_pending_coverage(peer, coverage): return OK
+	# Never evict in-flight per-entity baselines when more entities than batch_window
+	# need initial recovery; remaining entities stage as in-flight batches confirm.
+	if baseline and stream == "sdk.recovery" and _channels[stream]._recovery_window_full(peer): return ERR_SKIP
 	var batch: int = _channels[stream].submit(peer, bytes) if coverage.is_empty() else _channels[stream]._submit_latest(peer, bytes, coverage)
-	if batch >= 0 and stream == "sdk.recovery":
+	if batch >= 0 and baseline and stream == "sdk.recovery": _last_recovery_staged += 1
+	if batch >= 0 and target != null:
+		if baseline:
+			var policy := _channels[stream]._policy
+			var turn := StateTurn.new()
+			turn.batch = batch
+			turn.slots = policy.batch_window - 1
+			# A stalled or cancelled batch must not freeze ordinary publication.
+			turn.protect_until = Time.get_ticks_msec() + mini(500, policy.time_window_ms)
+			target.state_turn = turn
+		elif target.state_turn != null:
+			if target.state_turn.slots > 0:
+				target.state_turn.slots -= 1
+			elif target.state_turn.protect_until >= 0:
+				# This ordinary sequence evicted an expired, never-submitted
+				# attempt. Only a real submission earns the ordinary turn.
+				target.state_turn = null
+	if batch >= 0 and baseline:
 		var now := Time.get_ticks_msec()
-		var pending: Dictionary = _recovery_submissions.get(peer, {})
+		# Batch numbers are local to a stream. An ordinary State submission
+		# must never attest a same-numbered, unsent recovery batch.
+		if not _recovery_submissions.has(peer): _recovery_submissions[peer] = {}
+		if not _recovery_submissions[peer].has(stream): _recovery_submissions[peer][stream] = {}
+		var pending: Dictionary = _recovery_submissions[peer][stream]
 		for sequence: int in pending.keys():
 			if pending[sequence].expires <= now: pending.erase(sequence)
 		# Correlation is bounded by the maximum delivery batch window, even if a batch expires unsent.
@@ -691,7 +858,6 @@ func _stage_state(peer: int, stream: String, bytes: PackedByteArray, payload: Di
 		item.tick = payload.tick; item.view = payload.view; item.map_epoch = payload.map_epoch; item.visit = payload.visit
 		item.expires = now + 30000
 		pending[batch] = item
-		_recovery_submissions[peer] = pending
 	_state_pipeline.record(peer, "staged" if batch >= 0 else "stage_failed", int(payload.get("tick", -1)),
 		int(payload.get("map_epoch", -1)), _pipeline_local_tick(), Time.get_ticks_msec(), stream, batch, "", -1, _state_pipeline.fingerprint(bytes))
 	return OK if batch >= 0 else -batch as Error

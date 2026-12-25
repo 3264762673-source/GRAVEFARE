@@ -2,7 +2,7 @@ class_name SdkText
 extends RefCounted
 ## Internal SDK UI catalog. Deliberately separate from the game's messages_path.
 const Catalog := preload("./message_catalog.gd")
-const Messages := preload("./sdk_messages.gd")
+const _MESSAGES_PATH := "res://addons/gamewave_sdk/platform/ui/localization/sdk_messages.gd"
 const Binding := preload("./text_binding.gd")
 static var _catalog: Catalog
 
@@ -11,7 +11,9 @@ static func text(key: String, fallback: String, params: Dictionary = {}) -> Stri
 	if _catalog == null:
 		_catalog = Catalog.new()
 		_catalog.source_language = "en"
-		_catalog._messages = Messages.ENTRIES
+		var messages := load(_MESSAGES_PATH) as GDScript
+		var entries: Variant = messages.get_script_constant_map().get("ENTRIES", {}) if messages != null else {}
+		_catalog._messages = entries if entries is Dictionary else {}
 	return _catalog.text(i18n.language(), key, fallback, params)
 
 ## Called only by SDK-owned controls, never traverses a game's scene tree.
@@ -37,4 +39,4 @@ static func assign(control: Node, property: String, value: Variant) -> void:
 ## Apply only to an SDK-owned UI root. Descendants inherit direction; gameplay is untouched.
 static func bind_layout(control: Control) -> void:
 	assign(control, "layout_direction", func() -> int:
-		return Control.LAYOUT_DIRECTION_RTL if i18n.language() == "ar" else Control.LAYOUT_DIRECTION_LTR)
+		return Control.LAYOUT_DIRECTION_LTR)

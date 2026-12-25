@@ -7,6 +7,11 @@ func _enter_tree() -> void:
 	_localize()
 
 
+func _ready() -> void:
+	var entry := load("res://game/greyline/quality/mobile_entry.gd") as Script
+	await entry.mount(self, "res://game/GameRoot.tscn")
+
+
 func _localize() -> void:
 	TranslationServer.set_locale(GameText.language())
 

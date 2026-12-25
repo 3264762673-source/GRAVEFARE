@@ -199,6 +199,7 @@ reported file, field or action to repair the game; do not bypass validation.
 | `ERR_INVALID_DATA` on input | Correct the typed field, enum or `@export_range` value; submit valid held Controls on the next frame |
 | `ERR_OUT_OF_MEMORY` / input queue full | Wait for pending actions to resolve; the rejected press was not accepted, so do not create an automatic retry loop |
 | Catalog reports an invalid callback or range | Fix the named model signature or closed range and run the normal project import/build again |
+| `SYNC_MODEL_CALLBACK_FAILED` | Check the main-thread error logged during the synchronous model callback. The server discards the staged tick. Errors logged on background threads remain visible in the log and do not abort the tick. |
 | Missing/stale generated catalog | Reimport and rebuild the game; keep the generated artifact with that exact source/export |
 | `SYNC_SCHEMA_MISMATCH` | Rebuild both client and server from the same validated game project and reconnect; changing only one export is insufficient |
 
@@ -544,21 +545,85 @@ the 64-record/256-KiB caps and lifecycle timeout bound retained storage.
 
 Keep the normal `GameSession` startup/failure/leave handling. No additional game
 recovery loop or setting is needed. If a complete entity inventory or its initial
-State is missing, the client retries the inventory within the same five seconds of network-frame service. A suspended browser
-gets processing time to recover after resuming. Existing baseline recovery restores State only for the current
-entity generation, visibility period, map and Visit. Partial replies, newer
-revisions and refused requests do not restart the deadline.
+State is missing, the client allows five seconds of network-frame service for
+each outstanding inventory revision, starting when the gap is first observed.
+Each new wait starts when the client sees it, even between network polls.
+When several complete inventories overlap, the client can finish waiting for
+an intermediate inventory as soon as its required initial States are ready.
+Later arrivals cannot extend the wait for a missing entity. A suspended
+browser gets processing time to recover after resuming.
+State still requires the current entity generation, visibility period, map and
+Visit. Partial replies, newer revisions and refused requests do not renew a wait.
+
+With updated SDKs on both ends, the server can replace an incomplete inventory
+with a newer one after verifying that the client has missed no visibility
+withdrawal or destruction. Older peers retain same-revision replay. A client
+that cannot safely recover still reports `SYNC_LIFECYCLE_TIMEOUT`.
 
 Godot owns native replica creation. For an uninstalled server-owned entity,
 the server can replay its native birth through a scoped visibility refresh,
 preserving the entity ID and generation. Only the affected observer is refreshed;
 controlled Characters and authoritative game state are not respawned. The
 client still needs the current authorized baseline before showing the entity.
+Each pending visibility period permits one native birth replay after the initial
+500 ms grace. State delivery and installation acknowledgement continue to retry
+after that replay; a delayed acknowledgement cannot repeatedly recreate the
+replica or keep moving its minimum accepted State tick. A new visibility period
+or observer scope receives its own repair attempt. The wire format is unchanged,
+including when an older client connects to an updated server.
 If a newer complete inventory for the same map and Visit removes the entity
 from view, the client stops waiting for that replica. Other visible replicas
 still need their baselines within the original deadline.
-If that bounded repair cannot complete the inventory, the session fails with `SYNC_LIFECYCLE_TIMEOUT`;
-show that failure and let the player re-enter through the normal entry path.
+
+When another player joins, an observer's own initial Character baseline stalls,
+or a server-owned entity remains unconfirmed after its one-shot native birth
+replay, ordinary movement updates alone cannot initialize that entity. If the
+first requested baseline is still unconfirmed after 500 ms (or 500 ms after the
+one-shot native birth replay for a server-owned entity), an updated server can
+send an explicit baseline over the State channel while normal recovery
+continues. This requires the existing windowed recovery profile. Clients using
+that profile need no protocol update. The server offers at most one extra
+unconfirmed entity per observer per tick, with at least 500 ms between attempts
+for the same entity; already-confirmed periods (including established owner
+history refreshes) continue using ordinary State without consuming a repair
+slot, and owner baselines never use remote-grid projection. Until the next
+transport poll, new publications
+refresh the candidate without occupying a State slot. The server checks that
+the candidate is still current and authorized before staging it at the poll.
+If transmission stalls, ordinary snapshots that would evict the staged batch
+can yield for up to 500 ms or the configured delivery lifetime, whichever is
+shorter. Ordinary updates resume on submission, without waiting for confirmation.
+The original deadline still applies. Updating the client alone does not enable
+server-side repair.
+
+While a resumable World UDP route is actively probing a poll gap or replacing
+its physical socket (up to a bounded 30-second active recovery-pause cap), the
+client pauses its five-second lifecycle wait and reports `SYNC_HEALTH_RECOVERING`.
+On return to a bound route, service accounting re-anchors to the bind timestamp
+(charging zero milliseconds for the paused tail), each still-pending uncredited
+gap with fewer than 2500 ms remaining receives a single bounded 2500 ms
+post-resume floor, and missing manifest or entity-baseline requests are sent
+immediately before resuming normal retry pacing. Continuous recovery failures
+past the pause cap resume expiry without granting any post-resume floor.
+
+If repair cannot complete the inventory, the client emits a single bounded,
+non-PII `gamewave.sync_health` WARN diagnostic record (`event_type=sync_lifecycle_timeout`,
+preserving `level=WARN` / `log_level=WARN` across local logs and client
+telemetry, carrying cause classification, revision/tick frontier, up to eight
+unresolved entity summaries, client state rejection counts and all five
+configured delivery stream counters including `sdk.installation` and reliable
+`confirmed_sequence`) before `GameSession.on_failed` reports
+`SYNC_LIFECYCLE_TIMEOUT` and the SDK offers manual re-entry. On a terminal
+simulation failure in a managed World, the SDK requests departure once over
+the current control connection, provided it still owns the Visit and no World
+transfer is in progress. After arrival or rollback, the request applies to
+the shard where play resumed. Calling `GameSession.leave()` from a disconnect
+callback shares the departure result. The game still receives the original
+failure once, without waiting for a reply, unless it closes the session.
+If control is unavailable, the SDK skips the request. It never replays it
+against a later session. Re-entry can still wait for the server to finish
+the previous Visit and save. Use the normal entry path to retry.
+
 The SDK does not fabricate nodes from State or replay gameplay side effects.
 This bounds an incomplete live session; it does not prevent a browser freeze or
 recover unsaved game data. Install and rebuild both client and server for full

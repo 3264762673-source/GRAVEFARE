@@ -76,8 +76,9 @@ they are not an alternative installation route for new projects.
 ## Template references supplied with SDK updates
 
 Packages that include templates install their catalog-listed references at
-`addons/gamewave_sdk/.templates/<id>/`. The current catalog lists only World
-(`godot-session`), and the first listed template is the default. The hidden references belong to
+`addons/gamewave_sdk/.templates/<id>/`. The current catalog lists World
+(`godot-session`, default) and single-player client-only (`godot-client-only`),
+and the first listed template is the default. The hidden references belong to
 the SDK lock and are not part of the running game. Read them when updating the
 SDK: compare `.gitignore`, `project.godot`, `export_presets.cfg`, build/loading/font tools and
 `AGENTS.md` with the corresponding files in your game. Preserve the game's

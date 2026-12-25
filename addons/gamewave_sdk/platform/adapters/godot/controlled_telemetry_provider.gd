@@ -80,7 +80,10 @@ func _on_response(message: Dictionary) -> void:
 	if count != operation.count:
 		operation.complete(Result.failure("INVALID_RESPONSE", "Incomplete telemetry receipt", 502))
 		return
-	operation.complete(Result.success({"accepted": int(data.accepted), "rejected": int(data.rejected), "duplicates": int(data.duplicates)}))
+	var receipt := {"accepted": int(data.accepted), "rejected": int(data.rejected), "duplicates": int(data.duplicates)}
+	if data.get("handoff") is String and str(data.get("handoff")) == "persisted" and int(receipt.get("accepted", 0)) > 0:
+		receipt["handoff"] = "persisted"
+	operation.complete(Result.success(receipt))
 
 func close() -> void:
 	if _closed: return

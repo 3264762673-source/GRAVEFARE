@@ -9,24 +9,39 @@ var operation_id: String = ""
 var attempt_id: String = ""
 var expires_at: String = ""
 
+static func _string_field(payload: Dictionary, field: String) -> String:
+	var value: Variant = payload.get(field)
+	return value if value is String else ""
+
+static func _expires_at_field(payload: Dictionary) -> String:
+	var value: Variant = payload.get("expires_at")
+	if value is String: return value
+	if value is int: return str(value)
+	if value is float and is_finite(value) and value == floor(value): return str(int(value))
+	return ""
+
 static func from_data(raw: SdkDataResult) -> SdkLeaderboardResult:
 	var result := SdkLeaderboardResult.new(raw.status_code, raw.error.copy() if raw.error != null else null)
 	if not raw.ok:
-		var receipt: Variant = raw.error.details.get("receipt")
-		if receipt is Dictionary:
-			if receipt.get("record") is Dictionary: result.record = SdkLeaderboardRecord.from_wire(receipt.record)
-			result.operation_id = receipt.get("operation_id", "")
-			result.attempt_id = receipt.get("attempt_id", "")
-			result.expires_at = receipt.get("expires_at", "")
+		var payload: Dictionary = raw.error.details if raw.error != null else {}
+		if payload.get("receipt") is Dictionary: payload = payload.receipt
+		if payload.get("record") is Dictionary: result.record = SdkLeaderboardRecord.from_wire(payload.record)
+		result.operation_id = _string_field(payload, "operation_id")
+		result.attempt_id = _string_field(payload, "attempt_id")
+		result.expires_at = _expires_at_field(payload)
 		return result
 	if raw.data.has("found"): result.record = SdkLeaderboardRecord.from_wire(raw.data)
 	elif raw.data.get("record") is Dictionary: result.record = SdkLeaderboardRecord.from_wire(raw.data.record)
-	for entry: Dictionary in raw.data.get("entries", []): result.entries.append(SdkLeaderboardRecord.from_wire(entry))
-	result.next_cursor = raw.data.get("next_cursor", "") if raw.data.get("next_cursor") != null else ""
-	result.cancelled = raw.data.get("cancelled", false)
-	result.operation_id = raw.data.get("operation_id", "")
-	result.attempt_id = raw.data.get("attempt_id", "")
-	result.expires_at = raw.data.get("expires_at", "")
+	var raw_entries: Variant = raw.data.get("entries", [])
+	if raw_entries is Array:
+		for entry: Variant in raw_entries:
+			if entry is Dictionary: result.entries.append(SdkLeaderboardRecord.from_wire(entry))
+	result.next_cursor = _string_field(raw.data, "next_cursor")
+	var raw_cancelled: Variant = raw.data.get("cancelled")
+	result.cancelled = raw_cancelled if raw_cancelled is bool else false
+	result.operation_id = _string_field(raw.data, "operation_id")
+	result.attempt_id = _string_field(raw.data, "attempt_id")
+	result.expires_at = _expires_at_field(raw.data)
 	return result
 
 func copy() -> SdkResult:

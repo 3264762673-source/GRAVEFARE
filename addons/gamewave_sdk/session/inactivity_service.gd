@@ -20,8 +20,21 @@ class Record extends RefCounted:
 	var clock: Policy
 	var timeout_ms := 0
 	var remove_at := 0
-	var background := false
+	var background_since := -1
+	var background_total := 0
+	var background: bool:
+		get: return background_since >= 0
 	var last_configure_ms := -1000
+
+	func background_ms(now: int) -> int:
+		return background_total + (now - background_since if background else 0)
+
+# Character loading can start before the first inactivity scan. Only a
+# record still bound to this admitted Player can supply background time.
+func entry_clock(peer: int) -> Record:
+	var record: Record = _records.get(peer)
+	if record == null or not is_instance_valid(server) or server.player_for_peer(peer) != record.player: return null
+	return record
 
 func setup(owner: Node, endpoint: Node, enforces_timeout := Callable()) -> void:
 	_enforces_timeout = enforces_timeout
@@ -83,9 +96,15 @@ func hello(peer: int, request_token: String) -> void:
 func accept_background(peer: int, token: String, value: bool) -> void:
 	var record: Record = _records.get(peer)
 	if record == null or record.token != token or server.player_for_peer(peer) != record.player: return
-	if record.clock.expired or record.clock.due(Time.get_ticks_msec()) or record.background == value: return
-	# The authoritative idle deadline is independent of transport suspension.
-	record.background = value
+	var now := Time.get_ticks_msec()
+	if record.clock.expired or record.clock.due(now) or record.background == value: return
+	# Accepted background time belongs to the Player even without Delivery.
+	# Neither transition refreshes the authoritative inactivity deadline.
+	if value:
+		record.background_since = now
+	else:
+		record.background_total = record.background_ms(now)
+		record.background_since = -1
 	server.transport._set_peer_background(peer, value)
 
 func accept_activity(peer: int, token: String) -> void:

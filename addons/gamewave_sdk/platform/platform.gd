@@ -16,6 +16,3 @@ func _world_gameplay_connected() -> bool:
 
 func _world_gameplay_can_degrade() -> bool:
 	return PlatformSessionEntry._world_gameplay_snapshots_fresh(self, super._world_gameplay_connected())
-
-# Cached scoped client handles share write confirmation across scenes.
-var _client_data_session: RefCounted

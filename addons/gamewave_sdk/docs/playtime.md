@@ -107,9 +107,143 @@ timestamp. Payload fields are `play_session_id`, `sequence`, `duration_ms`,
 Published releases with `runtime_kind=client_only` use `local` in both telemetry
 families. They do not need a GameSession or multiplayer readiness callback.
 
-Set `platform_sdk/playtime_enabled=false` to disable this observation.
+Set `platform_sdk/playtime_enabled=false` to disable both duration observations.
 This setting does not disable other diagnostics. No duration is sent to Loomix.
 The host must not run another timer for the same launch.
+
+## Effective play intervals
+
+On supported public clients, the SDK also measures continuous playing time
+after the first playable frame. Standard Room queues, room lobbies, transfers,
+network recovery, background and SceneTree pause suspend measurement. A normal
+exit queues the final positive duration under the existing shutdown budget.
+A queue failure invalidates a draw in progress. The next complete, playable
+world draw can establish the first frame without another enqueue. For a
+player who was already playing, measurement resumes as soon as the queue and
+lobby are gone and gameplay is available again. Each accepted room snapshot can close or
+start an interval, even when multiple updates arrive in a single frame.
+Crashes, force quit and network loss can leave missing data. Running time
+keeps its original meaning.
+
+GameSession and Match handle the normal path automatically. For custom UI,
+call the following from the client controller when its state changes. Set
+the initial state before the first draw and restore it when the UI closes.
+The game supplies its actual state instead of running timers or reporting events.
+
+```gdscript
+func sync_play_state(loading: bool, paused: bool, overlay_blocks_input: bool) -> void:
+    if loading:
+        GameWave.set_play_state(GameWave.PlayState.WAITING)
+    elif paused:
+        GameWave.set_play_state(GameWave.PlayState.PAUSED)
+    elif overlay_blocks_input:
+        GameWave.set_play_state(GameWave.PlayState.INPUT_BLOCKED)
+    else:
+        GameWave.set_play_state(GameWave.PlayState.PLAYING)
+```
+
+These calls only inform the observer. A blocking chat, menu or purchase
+overlay delays the first frame. After that frame it keeps personal time
+running with `interactive=false` while the game runs. An overlay that still
+allows gameplay requires no change. Restore the state on scene replacement.
+
+### Host and collector integration
+
+Deploy support for `gamewave.effective_playtime` before enabling the capability.
+Include the name on the independent route and any event allowlist. A telemetry
+provider can advertise `effective_playtime=true` alongside its entry source in
+`get_lifecycle_context()`. External players may declare it on the bound Host
+or in the capability launch lifecycle context. Direct unmanaged HTTP builds
+can explicitly opt in with `platform_sdk/effective_playtime_enabled=true`.
+Keep this off for older collectors. The SDK checks support at observation
+and dispatch, including after a provider change. Lifecycle and playtime
+measurement must both be available to report the first frame and intervals.
+If a duration-only destination gains support before the first playable draw,
+that draw can start measurement under the same launch ID. Loading time and
+earlier lifecycle events are not replayed.
+
+A Host or telemetry provider may implement synchronous, cached
+`is_gameplay_input_enabled() -> bool` and `get_server_time_ms() -> int`.
+The first reports whether the game receives input through the container.
+The second returns current Unix milliseconds calibrated to the server.
+Neither callback should perform I/O. Without the first, the SDK cannot see
+a native or browser overlay. Without the second, cross-device comparisons
+depend on device clock accuracy.
+
+When a desktop Host forwards input, its outer window can keep system focus.
+The SDK checks the Host's application focus and pause state for the first
+playable frame and the interaction flag. A Host input getter cannot override
+an explicit focus loss or pause. Where the application snapshot is absent,
+a bound Host that forwards input may substitute for embedded window focus.
+Standalone desktop games still require window focus. A telemetry provider
+alone cannot replace the focus check.
+
+Desktop Players may also provide a synchronous, cached
+`get_gameplay_input_changes(after_sequence)` alongside the input getter.
+The SDK reads up to 32 transitions per sample, starting with cursor zero.
+Each entry contains a positive launch-local integer `sequence`, a boolean
+`enabled` and a nonnegative integer `age_ms` at read time. A complete pair of
+block and restore transitions can split the current unsent interval even
+when both arrive in one frame. The SDK labels the blocked part
+`interactive=false`. It does not rewrite earlier reports or fill a pause.
+When the input provider changes, its first read establishes a new cursor.
+A compatible replacement keeps a completed interval awaiting settlement
+for the same launch. A change of account or loss of support discards it.
+A missing sequence discards the uncertain open interval. Players without
+this method keep the snapshot behavior and may miss changes between samples.
+Games need no additional calls or permissions.
+
+The SDK consumes all valid transitions but submits at most two ordinary
+input segments per frame, keeping the newest that fit the remaining allowance.
+If the last change coincides with exit, the last positive segment is the
+final report. It keeps its original sequence and timestamps. Ordinary
+segments can be delayed or dropped when the queue is busy. A final segment
+marked `stopped` shares the session allowance with running time and lifecycle
+events. If exit follows a sampling gap longer than five seconds, the known
+segment keeps its `gap` reason and ordinary priority. Web can retry admission
+of that segment after a busy frame without counting the gap.
+On exit the next available upload favors session events over ordinary
+segments even after two session batches. If window closure waits for game
+departure, new uploads wait until exit reports are queued or closure is
+cancelled. An upload already in progress keeps its original deadline. Earlier session events keep
+their place, so exit reports may need another batch and may be lost if
+shutdown finishes first. Order segments by sequence. Missing sequence numbers
+represent unknown time. Never extend a neighboring segment across a gap.
+
+When the Web host commits to leaving the game, the SDK stops automatic
+drawing. Frame processing continues for cleanup. Finish any required work
+without waiting for another draw. Once game cleanup finishes, a shared
+64 KiB direct-upload allowance lets the SDK send final reports immediately, including
+during the usual upload interval. The configured burst cap still applies.
+If a batch exceeds the remaining allowance, ordinary upload spacing
+applies. Queued reports, active requests and retries after temporary
+failures share the original 12-second exit deadline with game cleanup. Successful delivery ends the
+wait as soon as the queue is empty. A prolonged disconnect, exhausted
+retries or a missed deadline can still leave gaps. Telemetry receipts do
+not replace save confirmation.
+
+Each event covers one half-open interval [start_time, end_time) in Unix
+milliseconds. The first eligible sample anchors the clock once. Subsequent
+boundaries use monotonic deltas. The SDK closes a segment approximately
+every 30 seconds, on input or instance changes, and whenever counting stops.
+Gaps above five seconds end at the last observed sample. When a Web host
+reports a hide and return between two visible samples without exact times,
+the SDK checks visibility before submitting each group of intervals, including
+a pause or exit between polls. It excludes time after the last confirmed
+visible sample and resumes from the new foreground observation. Hosts without a background counter continue to
+use direct visibility notifications. The payload contains
+`play_session_id`, `sequence`, `start_time`, `end_time`, `duration_ms`,
+`interactive`, `clock_basis` (server or device), `reason`, `runtime_kind` and
+`platform`. The current session or RoomRun supplies `instance_id` when known.
+A positive RoomRun member tag supplies `team`. In a basic FIFO room the tag
+represents a queue group and cannot establish faction membership.
+
+Deduplicate by `event_id` (`play_session_id:play:sequence`) before summing
+personal time. For offline co-play use only overlapping interactive intervals
+from distinct real members of the same departure and compatible game instance.
+Verify the required side or space from game records. Missing intervals are
+unknown. A stage failure before automatic recovery does not settle an attempt.
+Keep later matchmaking outcomes separate from the original launch.
 
 ## Client lifecycle events
 
@@ -132,7 +266,15 @@ the ordinary telemetry envelope. The payload has exactly seven fields:
 `event_id` is `play_session_id:life:sequence`, distinct from duration chunk IDs.
 The launch ID is shared with playtime; lifecycle has its own increasing sequence.
 Retries retain the original event. At most 4096 lifecycle observations are
-created per launch/identity scope, and the ordinary bounded upload budget applies.
+created per launch and identity. On Web, if a busy frame prevents a lifecycle
+event, running-time report or final effective segment from entering the queue,
+the SDK can hold up to eight observations in order for four more processing
+frames. Only the unsent portion is tried again, with the original event IDs
+and times. No new observation or additional game callback is needed.
+This short buffer stays in memory. It expires on persistent overload or
+a change of account, launch, channel or destination. Records admitted from
+this buffer stay bound to the original destination through delivery. A late
+reply from an old destination cannot forward them to its replacement.
 The collector derives the top-level `subject` from the authenticated credential.
 
 When an older host omits runtime metadata, managed World startup may resolve the
@@ -152,20 +294,37 @@ Local entry still requires foreground execution and is emitted only once.
 | `started` | First SDK sample with an identity, loaded release and collector route. This excludes failures before SDK startup or identity delivery. |
 | `entered` | First GameSession READY for multiplayer; first eligible foreground execution for standalone local games. The reason distinguishes `gameplay_ready` and `client_running`. |
 | `first_playable_frame` | First completed draw meeting SDK input conditions, once per play session. Standalone local readiness is an estimate. |
-| `entry_failed` | Gameplay entry failed before initial READY; reason contains a bounded technical code. |
+| `entry_failed` | Entry or matching failed before the first playable frame, including after READY. A later retry can still succeed. The reason identifies the stage or cause. |
 | `left` | Explicit leave, local session close or application exit request. |
 | `kicked` | Explicit `CLIENT_REPLACED` observation, captured before retiring this client. |
-| `disconnected` | A gameplay session failed after entering, without evidence of an explicit kick. |
+| `disconnected` | A gameplay session failed after its first playable frame, without evidence of an explicit kick. |
 | `reconnecting` / `reconnected` | Network suspension and subsequent gameplay readiness. |
 | `transfer_started` / `transfer_completed` | World/RoomRun transfer suspension and subsequent readiness; separate from network recovery. |
 | `background` / `foreground` | Existing application visibility or pause/resume transition. |
 | `stopped` | SDK stop; distinct from confirmed platform departure. |
 
+Leaving a game and requesting application exit can both trigger `left`.
+The SDK keeps the reason from the first event the local telemetry queue
+accepts for that game, even after the batch has been sent. If the queue
+refuses it, a later notification can still report the departure. For example,
+if space becomes available while `GameSession.leave()` is pending, closing
+the session can record `closed` even when the app stays open. Reconnecting
+or transferring within a game keeps the same record. Starting a new game
+session or switching accounts allows a new one. A standalone game can
+report an exit without a multiplayer session.
+
+Queue acceptance does not confirm delivery. A forced quit or an expired
+upload deadline can still lose the final batch. Keep using the normal
+leave and exit calls. Games do not need to send their own `left` event.
+
 For a public launch with lifecycle reporting enabled, existing games need
 only a package rebuilt with the updated SDK. Existing GameSession startup and
 client-only host setup stay unchanged. No input, game callback or explicit
 report is required. The SDK checks an active foreground, unpaused main scene
-before and after a draw. World and Match also require READY, a local Character
+before and after a draw. In the GameWave desktop Player, application focus
+comes from the host even when the embedded window lacks keyboard focus.
+The running-time counter still uses the existing application pause and
+resume events. World and Match also require READY, a local Character
 when configured, no transfer and Room permission when enabled
 (`reason=ready_input_drawn`). When using `Match.join()`, the handle must also
 be in `PLAYING` at both checks. Waiting for the first server snapshot can
@@ -218,10 +377,79 @@ Set `platform_sdk/client_lifecycle_enabled=false` to disable this event family
 without disabling duration collection. Explicit event allowlists and independent
 route lists must include `gamewave.client_lifecycle` to collect it.
 
+## Match timeout and SDK failures
+
+Games keep the same GameSession and Match integration. Continue to use the
+play-state calls above for custom waiting and pause screens. The collector counts a received, valid
+`started` as personal launch success. The first playable draw is an
+independent observation. For example, a match can time out after startup
+but before the first draw. The SDK keeps `entry_failed` with the timeout
+reason and does not invent a frame or a second launch result. A new round
+or reconnection in the same launch does not restart measurement.
+
+For Host maintainers, enable `client_runtime_events=true` in the existing
+lifecycle metadata only when the independent provider, collector allowlist
+and storage all support both events below. The provider must attach the
+verified launch context for this attempt when the SDK has no proof. Direct
+HTTP requires a signed `entry_context` and explicit
+`platform_sdk/client_runtime_events_enabled=true`. Disable this capability
+before rolling back a collector. Use the same launch when refreshing credentials.
+
+Once the collector and storage support ordinary attempt IDs, send the App's
+ID once in `app_context.play_attempt_id` with the first nonempty App snapshot.
+Use 1 to 128 ASCII characters. Start with a letter or digit and use only
+letters, digits, underscores, periods, colons and hyphens. Leave the signed
+payload unchanged.
+The ID links events for analysis and grants no authority. For compatibility,
+a valid `entry_context.payload.play_attempt_id` takes precedence. Only a
+missing or empty signed ID allows the SDK to use the ordinary ID.
+
+- `common_app_gamestart_status` is a fallback for the last unresolved SDK
+  failure at committed exit when `started` never entered the local queue.
+  A filtered or refused start permits this fallback. A pending Web admission
+  can still complete during host exit. When retries end or no retry window
+  exists, the SDK discards the deferred start and attempts the fallback
+  before telemetry closes. A forced close can still prevent upload.
+  A start still being prepared cannot enter the queue after that fallback.
+  Once the queue accepts `started`, the SDK suppresses a conflicting failure
+  even if upload confirmation is lost.
+  Missing delivery remains unknown. The fallback carries `final=true` and
+  the original reason. A confirmed `MATCH_QUEUE_TIMEOUT` yields `timeout`.
+  A retry, replacement owner or playable draw clears the cause while the
+  launch is open. Starting a session during shutdown cannot clear it.
+  A cancelled window close keeps the launch open.
+  Ticket disappearance, group cancellation and
+  recoverable interruptions alone cannot establish a terminal result.
+- `common_app_gameplay_error` carries a post-draw SDK failure with its
+  original code, SDK source and play session ID. This includes a later Match
+  that fails before it can create a GameSession. Pauses, normal departures
+  and successful recovery do not produce errors.
+
+The existing launch envelope accepts ordinary `app_context` dimensions
+including app session, device, platform, version, language, network, page,
+game, release, project, version ID, attempt, batch, start times and source.
+These observations never supply a verified identity or replace the signed
+payload. A Host may supply these two parts in either order for the same game,
+release, channel and identity. After an account switch, supply both parts for
+the new account using its credential. Ordinary fields may arrive before
+authentication finishes. They do not authorize a direct HTTP event. Refreshing
+the same account preserves its launch and can fill missing ordinary fields.
+Changing channels retires pending outcomes and queued runtime
+events, even if the Host switches back to public before the next upload.
+Each new fact gets a stable event ID retained across delivery retries.
+Games do not need to forward telemetry to the Host.
+
 ## Delivery limits and statistics
 
-The queue is bounded and memory-only. Upload pacing, gameplay suspension and
-network failure can delay or discard reports. Background/shutdown flushing and
+The queue is bounded and memory-only. When the SDK pauses uploads to protect
+game traffic, the queued first playable frame and effective intervals keep
+their remaining lifetime (30 seconds by default). They expire after one hour
+from original admission even under continuous pressure. On recovery the
+frame keeps its session priority. Delayed ordinary intervals go ahead of bulk
+detail on the next ordinary turn, after health reports. Retries keep the
+original event IDs, timestamps and admission times. Upload pacing, capacity
+limits and network failure can still delay or discard reports. Games need
+no extra calls. Background/shutdown flushing and
 the last chunk before an operating-system kill are best effort. A collector
 acknowledgement does not prove ClickHouse persistence. This is not offline
 history or a guarantee of recording every millisecond.

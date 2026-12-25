@@ -1,10 +1,45 @@
 extends RefCounted
-## Native and browser phone entry. The debug switch allows desktop probes to
+## Shared campaign entry for native, Web and client-only builds. Desktop probes can
 ## exercise the same content path without changing OS feature tags.
 
 # Reserve the rest of a 30 Hz frame for drawing and input while covered.
 const STEP_USEC := 18000
 const DEPTH := 3
+
+# These scene-owned animation libraries contain only Animation subresources.
+# Reading them in parallel keeps large text parsing out of the scripted scene
+# load. Never thread a PackedScene or a script, or read a locked chapter here.
+const BOOT_ANIMATIONS: Array[String] = [
+	"res://assets/models/V2-MARINE-HD/v2_marine_anims.tres",
+	"res://assets/models/ENM-SCROLLER-C1/enm_scroller_c1_anims.tres",
+]
+const BELFRY_ANIMATIONS: Array[String] = [
+	"res://assets/models/V2-BRUTE/v2_brute_anims.tres",
+	"res://assets/models/V2-BLOATER/v2_bloater_anims.tres",
+	"res://assets/models/V2-XENO/v2_xeno_anims.tres",
+	"res://assets/models/V2-SPITTER/v2_spitter_anims.tres",
+]
+
+
+static func _queue_animations(paths: Array[String]) -> Array[String]:
+	var pending: Array[String] = []
+	if OS.has_feature("web") or OS.get_processor_count() < 4:
+		return pending
+	for path: String in paths:
+		if ResourceLoader.has_cached(path) or not ResourceLoader.exists(path):
+			continue
+		if ResourceLoader.load_threaded_request(path, "AnimationLibrary", false) == OK:
+			pending.append(path)
+	return pending
+
+
+static func _join_animations(tree: SceneTree, pending: Array[String], held: Array[Resource]) -> void:
+	for path: String in pending:
+		while ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await tree.process_frame
+		var resource := ResourceLoader.load_threaded_get(path)
+		if resource != null:
+			held.append(resource)
 
 
 static func enabled() -> bool:
@@ -15,6 +50,47 @@ static func enabled() -> bool:
 
 static func serial() -> bool:
 	return OS.has_feature("web") or (OS.is_debug_build() and "serial_loading_test" in OS.get_cmdline_user_args())
+
+
+## Enter through one visible cover on both editions. Keep dedicated entry and
+## the session HUD independent of all campaign resources. No session or access
+## request is started here.
+static func mount(parent: Node, path: String) -> Node:
+	var cover: CanvasLayer
+	var tree := parent.get_tree()
+	var held: Array[Resource] = []
+	if DisplayServer.get_name() != "headless":
+		if enabled():
+			Engine.max_fps = 30
+		var pending: Array[String] = []
+		if enabled():
+			pending = _queue_animations(BOOT_ANIMATIONS)
+		cover = load("res://game/v2/menu/BootVeil.tscn").instantiate()
+		parent.add_child(cover)
+		await RenderingServer.frame_post_draw
+		await _join_animations(tree, pending, held)
+		if not is_instance_valid(parent) or not parent.is_inside_tree():
+			return null
+	var scene: PackedScene
+	if is_instance_valid(cover) and enabled():
+		scene = await _stage(tree, path, func(value: float) -> void:
+			if is_instance_valid(cover):
+				cover.set_progress(value * 0.45)) as PackedScene
+		if not is_instance_valid(parent) or not parent.is_inside_tree():
+			return null
+	else:
+		scene = load(path) as PackedScene
+	if is_instance_valid(cover):
+		cover.queue_free()
+	if scene == null or not scene.can_instantiate():
+		push_error("Cannot load single-player scene " + path)
+		tree.quit(1)
+		return null
+	var campaign := scene.instantiate()
+	if campaign.has_method(&"prepare_station_entry"):
+		campaign.call(&"prepare_station_entry")
+	parent.add_child(campaign)
+	return campaign
 
 
 ## Do not call threaded_get while the worker is still loading. A caller owns
@@ -71,6 +147,9 @@ static func _stage(tree: SceneTree, path: String, progress: Callable) -> Resourc
 	var held: Array[Resource] = []
 	var since := Time.get_ticks_usec()
 	var leaves: Array[String] = []
+	var pending: Array[String] = []
+	if path == "res://game/induction/FieldBelfry.tscn":
+		pending = _queue_animations(BELFRY_ANIMATIONS)
 	_collect(path, 0, {}, steps, leaves)
 	var total := steps.size() + leaves.size()
 	if serial():
@@ -87,6 +166,9 @@ static func _stage(tree: SceneTree, path: String, progress: Callable) -> Resourc
 				progress.call(float(WorkerThreadPool.get_group_processed_element_count(group)) / total)
 			await tree.process_frame
 		WorkerThreadPool.wait_for_group_task_completion(group)
+		since = Time.get_ticks_usec()
+	if not pending.is_empty():
+		await _join_animations(tree, pending, held)
 		since = Time.get_ticks_usec()
 	var budget := 8000 if serial() else STEP_USEC
 	for i in steps.size():

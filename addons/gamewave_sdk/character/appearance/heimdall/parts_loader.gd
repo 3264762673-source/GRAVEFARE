@@ -29,18 +29,40 @@ signal _base_failed
 var progressive := false
 var wait_for_initial_hair := false
 var _hair_pending := false
+var _footwear_mounted := false
+var _background_tasks := 0
+var _base_complete := false
 var _base_assets: Dictionary[String, bool] = {}
 var _pending := 0
 var _download_error := ""
 var _staged: Node3D
+var _pinned_paths: Array[String] = []
 var priority := 0
+
+func is_footwear_mounted() -> bool:
+	return _footwear_mounted
 
 func _still_needed() -> bool:
 	return is_inside_tree() and not is_queued_for_deletion()
 
+func _start_background_task() -> void:
+	_background_tasks += 1
+
+func _finish_background_task() -> void:
+	_background_tasks = maxi(0, _background_tasks - 1)
+	_maybe_auto_free()
+
+func _maybe_auto_free() -> void:
+	if progressive and _base_complete and _background_tasks == 0 and _pending == 0 and _still_needed():
+		queue_free()
+
 func _exit_tree() -> void:
 	if is_instance_valid(_staged):
 		_staged.free()
+	var pinned := _pinned_paths.duplicate()
+	_pinned_paths.clear()
+	for path: String in pinned:
+		CharacterAssetLoader._unpin_cache_file(path)
 
 func build(description: CharacterDescription, definition: CharacterDefinition) -> Node3D:
 	_catalog_assets = description._has_catalog_assets()
@@ -97,6 +119,8 @@ func build(description: CharacterDescription, definition: CharacterDefinition) -
 		var mounted: Variant = await queue.on_frame(_stage_part.bind(part_scene, model, skeleton, part, slot, description.style), wanted, priority)
 		if not _still_needed() or mounted != true:
 			return null
+		if slot == "footwear":
+			_footwear_mounted = true
 	_staged = null
 	return model
 
@@ -121,7 +145,7 @@ func _build_base(description: CharacterDescription, definition: CharacterDefinit
 		_attach_hair(description, definition, model, skeleton)
 	for slot: String in ["footwear", "accessory"]:
 		if description.parts.has(slot):
-			_attach_slot(slot, description, definition, model, skeleton)
+			_attach_background_slot(slot, description, definition, model, skeleton)
 	_finish_face(body_meshes, description.style, definition)
 	if wait_for_initial_hair and _hair_pending:
 		var deadline := Time.get_ticks_msec() + INITIAL_HAIR_WAIT_MS
@@ -129,12 +153,23 @@ func _build_base(description: CharacterDescription, definition: CharacterDefinit
 			await get_tree().process_frame
 	if not _still_needed(): return null
 	_staged = null
+	_base_complete = true
+	_maybe_auto_free()
 	return model
 
 func _attach_hair(description: CharacterDescription, definition: CharacterDefinition, model: Node3D, skeleton: Skeleton3D) -> void:
+	_start_background_task()
 	_hair_pending = true
 	await _attach_slot("hair", description, definition, model, skeleton)
 	_hair_pending = false
+	_finish_background_task()
+
+func _attach_background_slot(slot: String, description: CharacterDescription, definition: CharacterDefinition, model: Node3D, skeleton: Skeleton3D) -> void:
+	_start_background_task()
+	var mounted := await _attach_slot(slot, description, definition, model, skeleton)
+	if slot == "footwear" and mounted:
+		_footwear_mounted = true
+	_finish_background_task()
 
 func _scene_for(asset: Dictionary, definition: CharacterDefinition) -> PackedScene:
 	var path := await _asset_path(asset, definition)
@@ -151,10 +186,10 @@ func _asset_path(asset: Dictionary, definition: CharacterDefinition) -> String:
 func _attach_slot(slot: String, description: CharacterDescription, definition: CharacterDefinition, model: Node3D, skeleton: Skeleton3D) -> bool:
 	var part: Dictionary = description.parts[slot]
 	var scene := await _scene_for(part.asset, definition)
-	if scene == null or not _still_needed() or not is_instance_valid(model): return false
+	if scene == null or not _still_needed() or not is_instance_valid(model) or not is_instance_valid(skeleton): return false
 	var queue := Preparation.for_tree(get_tree())
 	var mounted: Node3D = await queue.on_frame(_attach_mesh.bind(scene, model, skeleton, part), _still_needed, priority)
-	if mounted == null: return false
+	if not is_instance_valid(mounted): return false
 	if slot == "hair" and description.style.has("hair_reference"):
 		var path := await _asset_path(description.style.hair_reference, definition)
 		if not path.is_empty() and _still_needed() and is_instance_valid(mounted):
@@ -162,15 +197,19 @@ func _attach_slot(slot: String, description: CharacterDescription, definition: C
 	return true
 
 func _finish_face(meshes: Array[Node], style: Dictionary, definition: CharacterDefinition) -> void:
+	_start_background_task()
 	var refs: Array = style.get("material_textures", {}).values()
 	for key: String in ["skin_mask", "mouth_mask", "expression_texture"]:
 		if style.has(key): refs.append(style[key])
 	for asset: Dictionary in refs:
 		_begin(asset, definition)
 	for asset: Dictionary in refs:
-		if (await _asset_path(asset, definition)).is_empty(): return
+		if (await _asset_path(asset, definition)).is_empty():
+			_finish_background_task()
+			return
 	if _still_needed():
 		await Preparation.for_tree(get_tree()).on_frame(_apply_face_meshes.bind(meshes, style), _still_needed, priority)
+	_finish_background_task()
 
 func _prepare_part(queue: Node, asset: Dictionary, wanted: Callable) -> void:
 	var digest: String = asset.sha256
@@ -192,17 +231,21 @@ func _stage_part(scene: PackedScene, model: Node3D, skeleton: Skeleton3D, part: 
 	var mounted := _attach_mesh(scene, model, skeleton, part)
 	return mounted != null and (slot != "hair" or _apply_hair(mounted, style, part.asset.sha256))
 
-func _attach_mesh(scene: PackedScene, model: Node3D, skeleton: Skeleton3D, part: Dictionary) -> Node3D:
+func _attach_mesh(scene: PackedScene, model: Variant, skeleton: Variant, part: Dictionary) -> Node3D:
+	if not is_instance_valid(model) or not model is Node3D or not is_instance_valid(skeleton) or not skeleton is Skeleton3D:
+		return null
 	var source := scene.instantiate() as Node3D
 	if source == null:
 		return null
-	var mounted := _mount(source, model, skeleton, part.meshes)
+	var mounted := _mount(source, model as Node3D, skeleton as Skeleton3D, part.meshes)
 	source.free()
 	if mounted == null:
 		push_warning("Character part does not match the shared skeleton")
 	return mounted
 
 static func _prepare_model(queue: Node, path: String, animations: bool, digest: String, wanted: Callable, priority: int) -> PackedScene:
+	if not is_instance_valid(queue) or queue._stopping:
+		return null
 	var key := "official:%s:%s" % [str(animations), digest]
 	var cached := GWGlbAvatarView._get_cached_model(key)
 	if cached != null:
@@ -212,12 +255,19 @@ static func _prepare_model(queue: Node, path: String, animations: bool, digest: 
 		flight = ModelFlight.new()
 		queue.model_flights[key] = flight
 		flight.consumers.append(wanted)
-		queue.transfer(_build_model.bind(queue, key, path, animations, digest, priority, flight),
+		queue.build_model(_build_model.bind(queue, key, path, animations, digest, priority, flight),
 			_model_wanted.bind(queue, key, flight), priority)
 	else:
 		flight.consumers.append(wanted)
 	while not flight.done and wanted.is_valid() and wanted.call():
-		await queue.get_tree().process_frame
+		if not is_instance_valid(queue) or queue._stopping:
+			break
+		var tree := queue.get_tree() if queue.is_inside_tree() else (Engine.get_main_loop() as SceneTree)
+		if tree == null:
+			break
+		await tree.process_frame
+		if not is_instance_valid(queue) or not queue.is_inside_tree() or queue._stopping:
+			break
 	flight.consumers.erase(wanted)
 	return flight.scene if wanted.is_valid() and wanted.call() else null
 
@@ -311,11 +361,16 @@ func _fetch(asset: Dictionary, definition: CharacterDefinition, key: String) -> 
 		if file != null: _total_bytes += file.get_length()
 		if file == null or _total_bytes > MAX_TOTAL_BYTES:
 			_downloads[key] = ""
+		elif _still_needed():
+			CharacterAssetLoader._pin_cache_file(_downloads[key])
+			_pinned_paths.append(_downloads[key])
+	loader._release_held_pin()
 	_finished[key] = true
 	if not loader.last_error.is_empty():
 		_download_error = loader.last_error
 	_pending -= 1
 	loader.queue_free()
+	_maybe_auto_free()
 
 func _path(asset: Dictionary) -> String:
 	return _downloads.get(asset.sha256 + "." + asset.format, "")
@@ -397,8 +452,10 @@ func _apply_face_meshes(meshes: Array[Node], style: Dictionary) -> bool:
 			or (style.has("expression_texture") and face_image == null) or replacements.values().has(null):
 		return false
 	for node: Node in meshes:
+		if not is_instance_valid(node):
+			continue
 		var mesh := node as MeshInstance3D
-		if mesh.mesh == null:
+		if mesh == null or mesh.mesh == null:
 			continue
 		for i in mesh.get_blend_shape_count():
 			mesh.set_blend_shape_value(i, 0)
@@ -440,7 +497,9 @@ func _apply_face_meshes(meshes: Array[Node], style: Dictionary) -> bool:
 			return false
 	return true
 
-func _apply_hair(hair: Node3D, style: Dictionary, digest: String) -> bool:
+func _apply_hair(hair: Variant, style: Dictionary, digest: String) -> bool:
+	if not is_instance_valid(hair) or not hair is Node3D:
+		return false
 	if not style.has("hair_color"):
 		return true
 	var reference: Variant = JSON.parse_string(FileAccess.get_file_as_string(_path(style.hair_reference)))
@@ -448,8 +507,10 @@ func _apply_hair(hair: Node3D, style: Dictionary, digest: String) -> bool:
 		return false
 	for asset: Variant in reference.assets.values():
 		if asset is Dictionary and asset.get("source_sha256") == digest and asset.get("reference_color") is String:
-			for node: Node in hair.find_children("*", "MeshInstance3D", true, false):
+			for node: Node in (hair as Node3D).find_children("*", "MeshInstance3D", true, false):
 				var mesh := node as MeshInstance3D
+				if mesh == null or mesh.mesh == null:
+					continue
 				for i in mesh.mesh.get_surface_count():
 					var original := mesh.get_active_material(i) as BaseMaterial3D
 					if original == null or original.albedo_texture == null:

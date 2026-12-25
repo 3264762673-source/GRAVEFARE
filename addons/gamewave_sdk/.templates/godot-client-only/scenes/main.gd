@@ -62,9 +62,13 @@ func _ready() -> void:
 	board = GameLeaderboards.for_client().get_board("cloudline_clear_time_ms")
 	touch_mode = DisplayServer.is_touchscreen_available()
 	_build_ui()
-	i18n.language_changed.connect(func(_language: String) -> void: _render())
+	i18n.language_changed.connect(_render)
 	_render()
 	_reload()
+
+func _exit_tree() -> void:
+	if i18n.language_changed.is_connected(_render):
+		i18n.language_changed.disconnect(_render)
 
 func _style(bg: Color, radius: int, edges: Vector2, border := Color.TRANSPARENT) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()

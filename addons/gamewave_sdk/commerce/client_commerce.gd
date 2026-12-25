@@ -107,12 +107,12 @@ func _ensure_context(run: PurchaseRun = null) -> Dictionary:
 		var purchase := _decode_context(data.get("purchase"))
 		var delivery := _decode_context(data.get("delivery"))
 		if not Contract.only(data, ["purchase", "delivery", "delivery_mode"]) or purchase == null or data.get("delivery_mode") not in ["client", "server"] or (data.delivery_mode == "client" and delivery == null) or (data.delivery_mode == "server" and data.has("delivery")):
-			result = _failure(-7, "INVALID_COMMERCE_REPLY")
+			result = _invalid_reply(result, "init_context")
 		else:
 			_purchase_context = purchase
 			_delivery_context = delivery
 			_delivery_mode = data.delivery_mode
-	elif not _alive(run): result = _failure(-5, "SESSION_RETIRED")
+	elif not _alive(run): result = _price_failure(_failure(-5, "SESSION_RETIRED"), "binding", result)
 	operation.result = result
 	_refresh = null
 	operation.completed.emit()
@@ -129,13 +129,15 @@ static func _decode_context(value: Variant) -> Context:
 
 func _call(operation: String, body: Dictionary, read := false, run: PurchaseRun = null) -> Dictionary:
 	var ready := await _ensure_context(run)
-	if ready.code != 0: return ready
-	if not _alive(run): return _failure(-2, "PURCHASE_OUTCOME_UNKNOWN")
+	if ready.code != 0:
+		if operation == "products": return _price_failure(ready, "binding" if _symbol(ready) == "SESSION_RETIRED" else "init")
+		return ready
+	if not _alive(run): return _retired_call(operation)
 	var reporting := operation in ["orders/delivery-report", "refunds/report"]
 	var used := _delivery_context if reporting else _purchase_context
 	if used == null: return _failure(-5, "SCOPE_DENIED")
 	var result: Dictionary = await _http.request(operation, body.duplicate(true), _binding, used.id)
-	if not _alive(run): return _failure(-2, "PURCHASE_OUTCOME_UNKNOWN")
+	if not _alive(run): return _retired_call(operation, result)
 	if _symbol(result) == "SESSION_INVALID":
 		if _purchase_context == used or _delivery_context == used:
 			_purchase_context = null
@@ -143,17 +145,25 @@ func _call(operation: String, body: Dictionary, read := false, run: PurchaseRun 
 		if read: return await _call(operation, body, false, run)
 	return result
 
+static func _retired_call(operation: String, reply: Dictionary = {}) -> Dictionary:
+	if operation == "products":
+		return _price_failure(_failure(-5, "SESSION_RETIRED"), "binding", reply)
+	return _failure(-2, "PURCHASE_OUTCOME_UNKNOWN")
+
 func request(operation: String, body: Dictionary) -> Dictionary:
-	if not ClientHttp.CanonicalJson.encode(body, ClientHttp.MAX_PRODUCTS_REQUEST if operation == "commerce.get_products" else ClientHttp.MAX_REQUEST).ok: return _failure(-4, "INVALID_INPUT")
+	if operation == "commerce.get_products":
+		var owner: ClientHttp.PriceOwner = _http.price_owner(_binding) if is_instance_valid(_http) else null
+		var result := await _request_products(body)
+		if result.code == 0: return result
+		var safe := _safe(result)
+		if is_instance_valid(_http):
+			_http.report_price_failure.call_deferred(
+				owner, safe.code, safe.error, result.get("stage", "input"),
+				result.get("response_status", 0), result.get("response_trace_id", ""))
+		return safe
+	if not ClientHttp.CanonicalJson.encode(body, ClientHttp.MAX_REQUEST).ok: return _failure(-4, "INVALID_INPUT")
 	var frozen := body.duplicate(true)
 	match operation:
-		"commerce.get_products":
-			if not Contract.only(frozen, ["page_size", "cursor", "product_ids"]) or (frozen.has("page_size") and (not Contract.integer(frozen.page_size, 1) or frozen.page_size > 100)) or (frozen.has("cursor") and not frozen.cursor is String): return _failure(-4, "INVALID_INPUT")
-			if frozen.has("product_ids"):
-				if not frozen.product_ids is Array or frozen.product_ids.size() > 100 or (not frozen.product_ids.is_empty() and not str(frozen.get("cursor", "")).is_empty()): return _failure(-4, "INVALID_INPUT")
-				for id: Variant in frozen.product_ids:
-					if not Contract.identifier(id, 128): return _failure(-4, "INVALID_INPUT")
-			return await _get_products(frozen)
 		"commerce.purchase":
 			if not Contract.only(frozen, ["product"]) or not Contract.quote(frozen.get("product")) or not frozen.product.purchasable: return _failure(-4, "INVALID_INPUT")
 			return await _purchase_product(frozen.product)
@@ -312,6 +322,16 @@ func _exit_tree() -> void:
 		_purchase.active = false
 		if is_instance_valid(_host): _host._cancel_purchase(_purchase.request_id)
 
+func _request_products(body: Dictionary) -> Dictionary:
+	if not ClientHttp.CanonicalJson.encode(body, ClientHttp.MAX_PRODUCTS_REQUEST).ok: return _failure(-4, "INVALID_INPUT")
+	var frozen := body.duplicate(true)
+	if not Contract.only(frozen, ["page_size", "cursor", "product_ids"]) or (frozen.has("page_size") and (not Contract.integer(frozen.page_size, 1) or frozen.page_size > 100)) or (frozen.has("cursor") and not frozen.cursor is String): return _failure(-4, "INVALID_INPUT")
+	if frozen.has("product_ids"):
+		if not frozen.product_ids is Array or frozen.product_ids.size() > 100 or (not frozen.product_ids.is_empty() and not str(frozen.get("cursor", "")).is_empty()): return _failure(-4, "INVALID_INPUT")
+		for id: Variant in frozen.product_ids:
+			if not Contract.identifier(id, 128): return _failure(-4, "INVALID_INPUT")
+	return await _get_products(frozen)
+
 func _get_products(options: Dictionary) -> Dictionary:
 	var language := i18n.language()
 	if language.is_empty():
@@ -341,16 +361,16 @@ func _get_products_batch(selected: Array, language: String) -> Dictionary:
 		if page.code != 0: return page
 		for product: Dictionary in page.data.products:
 			if not remaining.erase(product.product_id):
-				return _failure(-7, "INVALID_COMMERCE_REPLY")
+				return _invalid_reply(reply, "unexpected_or_duplicate_id")
 			products.append(product)
 		var cursor: Variant = page.data.next_cursor
 		if cursor == null or cursor == "":
 			return {"code": 0, "data": {"products": products, "next_cursor": null}}
 		if page.data.products.is_empty() or seen_cursors.has(cursor) or remaining.is_empty():
-			return _failure(-7, "INVALID_COMMERCE_REPLY")
+			return _invalid_reply(reply, "cursor")
 		seen_cursors[cursor] = true
 		reply = await _call("products", {"batch_page": true, "cursor": cursor}, true)
-	return _failure(-7, "INVALID_COMMERCE_REPLY")
+	return _invalid_reply(reply, "cursor_limit")
 
 func _get_products_legacy(options: Dictionary, selected: Array, language: String) -> Dictionary:
 	var batches: Array[Dictionary] = [options]
@@ -383,16 +403,28 @@ func _get_products_legacy(options: Dictionary, selected: Array, language: String
 	return {"code": 0, "data": {"products": products, "next_cursor": next_cursor}}
 
 func _product_page(reply: Dictionary) -> Dictionary:
-	if reply.code != 0: return _safe(reply)
-	if not reply.data.get("products") is Array or reply.data.products.size() > 100 or (reply.data.get("next_cursor") != null and not reply.data.next_cursor is String): return _failure(-7, "INVALID_COMMERCE_REPLY")
+	if reply.code != 0: return _price_failure(reply, "products")
+	if not reply.data.get("products") is Array or reply.data.products.size() > 100 or (reply.data.get("next_cursor") != null and not reply.data.next_cursor is String): return _invalid_reply(reply, "page")
 	var products: Array[Dictionary] = []
 	for item: Variant in reply.data.products:
-		if not Contract.quote(item): return _failure(-7, "INVALID_COMMERCE_REPLY")
+		if not Contract.quote(item): return _invalid_reply(reply, "quote")
 		var product := Contract.product(item)
 		for field: String in ["icon_url", "name", "description"]:
 			product[field] = item.get(field)
 		products.append(product)
 	return {"code": 0, "data": {"products": products, "next_cursor": reply.data.get("next_cursor")}}
+
+static func _invalid_reply(reply: Dictionary, stage: String) -> Dictionary:
+	return _price_failure(_failure(-7, "INVALID_COMMERCE_REPLY"), stage, reply)
+
+static func _price_failure(error: Dictionary, stage: String, response: Dictionary = {}) -> Dictionary:
+	if error.has("stage"): return error
+	var result := _safe(error)
+	var source := error if response.is_empty() else response
+	result.stage = stage
+	result.response_trace_id = source.get("response_trace_id", "")
+	result.response_status = source.get("response_status", 0)
+	return result
 
 static func _symbol(reply: Dictionary) -> String:
 	var data: Variant = reply.get("data")

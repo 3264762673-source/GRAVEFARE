@@ -4,11 +4,13 @@ extends Node
 const Launch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
 const Snapshot := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_snapshot.gd")
 var _runtime: Node
-var _host: Object
+var _host: Variant
 var _generation: Variant
 var _lifecycle := Snapshot.new("lifecycle.state")
-var _notifications: Object
+var _notifications: Variant
 var _last_context: Dictionary = {}
+var _last_language: Variant = null
+var _language_initialized := false
 var _active := true
 var _synchronizing := false
 var _entered := false
@@ -42,12 +44,16 @@ func synchronize() -> void:
 	var state := _lifecycle.current()
 	var context := Launch.context()
 	var update: Variant = state.get("context")
+	var update_has_language: bool = update is Dictionary and update.has("language")
 	if update is Dictionary: context.merge(update, true)
-	var local_only: bool = str(context.get("realtime_session_id", "")).is_empty() and context.get("runtime_kind") in ["client_only", "local", "preview"]
-	if local_only: _last_context = context.duplicate(true)
-	if context != _last_context:
+	_sync_language(context, update, update_has_language)
+	var session_context := context.duplicate(true)
+	session_context.erase("language")
+	var local_only: bool = str(session_context.get("realtime_session_id", "")).is_empty() and session_context.get("runtime_kind") in ["client_only", "local", "preview"]
+	if local_only: _last_context = session_context.duplicate(true)
+	if session_context != _last_context:
 		_synchronizing = true
-		var result: SdkDataResult = await _runtime.provide_realtime_session(context)
+		var result: SdkDataResult = await _runtime.provide_realtime_session(session_context)
 		_synchronizing = false
 		if not _active: return
 		if not _check_lifecycle(): return
@@ -55,11 +61,25 @@ func synchronize() -> void:
 			_runtime._fail_lifecycle(result)
 			_active = false
 			return
-		_last_context = context.duplicate(true)
-	var scene := get_tree().current_scene
+		_last_context = session_context.duplicate(true)
+	var scene: Node = get_tree().current_scene if is_inside_tree() else null
 	if not _entered and scene != null and scene.is_node_ready():
 		_entered = true
 		notify("gameplay.entered", {})
+
+func _sync_language(context: Dictionary, update: Variant, update_has_language: bool) -> void:
+	if not _language_initialized:
+		_language_initialized = true
+		var initial_language: Variant = update.get("language") if update_has_language else context.get("language", "")
+		_last_language = initial_language
+		i18n._receive_language(initial_language)
+		return
+	if not update_has_language:
+		return
+	var next_language: Variant = update.get("language")
+	if typeof(next_language) != typeof(_last_language) or next_language != _last_language:
+		_last_language = next_language
+		i18n._receive_language(next_language)
 
 func request_refresh() -> bool:
 	if not _active or not is_instance_valid(_runtime) or not Launch.matches(_host, _generation):

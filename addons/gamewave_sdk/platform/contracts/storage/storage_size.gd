@@ -4,11 +4,13 @@ class_name SdkStorageSize
 extends SdkResult
 
 const Json := preload("res://addons/gamewave_sdk/platform/contracts/storage/storage_json.gd")
+## Value byte threshold above which writes log a rate-limited soft warning.
+const SOFT_WARN_BYTES := Json.SOFT_WARN_BYTES
 
 ## Encoded UTF-8 bytes, or -1 when the value is not valid Storage JSON.
 var actual_bytes: int = -1
 ## Maximum encoded bytes per Storage value.
-var limit_bytes: int = 65536
+var limit_bytes: int = Json.VALUE_LIMIT_BYTES
 ## Remaining bytes, possibly negative; -1 when measurement was unavailable.
 var remaining_bytes: int:
 	get: return limit_bytes - actual_bytes if actual_bytes >= 0 else -1

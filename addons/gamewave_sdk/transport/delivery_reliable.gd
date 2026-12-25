@@ -13,8 +13,11 @@ const REPAIR_ADVERTISEMENT_MS := 2000
 const SERVICE_GAP_MS := 3 * REPAIR_ADVERTISEMENT_MS
 const RECEIPT_TIMEOUT_MS := 30000
 const RECEIPT_HARD_LIMIT_MS := 90000
+const WORLD_UDP_RECEIPT_HARD_LIMIT_MS := 300000
 const MAX_UNCONFIRMED := 32
 const RECOVERY_TIMEOUT_MS := 5000
+const POST_RESUME_GRACE_MS := 2500
+const RECOVERY_PAUSE_CAP_MS := 30000
 const RECOVERY_FRAME_MS := 250
 
 class Message extends RefCounted:
@@ -24,6 +27,8 @@ class Message extends RefCounted:
 	var chunk := 0
 	var submitted := false
 	var last := 0
+	var first_sent_ms := -1
+	var repaired := false
 	var repairing := false
 	var repair_delay := REPAIR_MS
 	var submitted_at := -1
@@ -58,6 +63,9 @@ class Stream extends RefCounted:
 	var gap_through := 0
 	var gap_polled := 0
 	var gap_elapsed := 0
+	var gap_transport_paused := false
+	var gap_transport_pause_ms := 0
+	var gap_resume_grace_used := false
 
 class Peer extends RefCounted:
 	var streams: Dictionary[String, Stream] = {}
@@ -75,6 +83,10 @@ class Peer extends RefCounted:
 	var provisional_until := -1
 	var provisional_bytes := 0
 	var provisional_count := 0
+	var feedback_ms := 0.0
+	var variation_ms := 0.0
+	var repair_floor_ms := 0
+	var next_backoff_at := 0
 	var failure: StringName = &""
 
 	# Announced pauses are owned by the admission's separate idle clock.
@@ -89,8 +101,30 @@ class Peer extends RefCounted:
 		if last_advertisement < 0: return 0
 		return paused_ms + maxi(0, now - last_advertisement - SERVICE_GAP_MS)
 
+# Read the current logical route even if the offer arrived after repair HELLO.
+var world_udp_resume: Callable
+# Pause client receive-gap expiry while an authenticated UDP route probe or handoff runs.
+var transport_recovering: Callable
+# Monotonic timestamp when the client's bound route became serviceable, or -1 if unbound.
+var transport_bound_at: Callable
 var policies: Dictionary[String, DeliveryPolicy] = {}
 var _peers: Dictionary[int, Peer] = {}
+
+static func _initial_repair_delay(owner: Peer) -> int:
+	var base := REPAIR_MS if owner.feedback_ms <= 0.0 else clampi(int(ceil(owner.feedback_ms + 4.0 * owner.variation_ms)), REPAIR_MS, MAX_REPAIR_MS)
+	return clampi(maxi(base, owner.repair_floor_ms), REPAIR_MS, MAX_REPAIR_MS)
+
+static func _observe_receipt_rtt(owner: Peer, message: Message, now: int) -> bool:
+	if message.repaired or message.first_sent_ms < 0 or now < message.first_sent_ms: return false
+	var sample := float(maxi(1, now - message.first_sent_ms))
+	if sample > float(MAX_REPAIR_MS): return false
+	if owner.feedback_ms <= 0.0:
+		owner.feedback_ms = sample
+		owner.variation_ms = sample / 2.0
+	else:
+		owner.variation_ms = 0.75 * owner.variation_ms + 0.25 * absf(owner.feedback_ms - sample)
+		owner.feedback_ms = 0.875 * owner.feedback_ms + 0.125 * sample
+	return true
 
 func background(peer: int) -> bool:
 	var owner: Peer = _peers.get(peer)
@@ -137,8 +171,11 @@ func _settle_provisional(owner: Peer, selected_at: int = -1) -> void:
 	for stream: Stream in owner.streams.values():
 		if stream.provisional == 0: continue
 		if promote:
-			# Give cumulative receipts one interval before sending duplicates.
-			for index: int in stream.provisional: stream.queue[index].last = selected_at
+			# Give cumulative receipts one interval before sending duplicates, and
+			# clear pre-negotiation timestamps so handshake delay never skews RTT.
+			for index: int in stream.provisional:
+				stream.queue[index].last = selected_at
+				stream.queue[index].first_sent_ms = -1
 		else:
 			stream.queue = stream.queue.slice(stream.provisional)
 		stream.provisional = 0
@@ -157,15 +194,26 @@ func confirm(peer: int, key: String, through: int, now: int = -1) -> void:
 	# cannot remove the very original whose deadline would fail this link.
 	if now < 0: now = Time.get_ticks_msec()
 	if _receipt_expired(peer, key, owner, stream, now): return
+	var delivery_now := owner.delivery_time(now)
+	var batch_repaired := false
+	var latest: Message = null
 	while not stream.queue.is_empty() and stream.queue[0].sequence <= through:
 		var message: Message = stream.queue.pop_front()
 		owner.pending -= message.bytes.size(); owner.messages -= 1
+		if message.repaired: batch_repaired = true
+		latest = message
 	# Only cumulative progress releases backoff. Duplicate receipts cannot keep
-	# an unresponsive receiver at the initial replay frequency.
+	# an unresponsive receiver at the initial replay frequency or clear Karn's floor.
 	if through > stream.confirmed_sequence:
-		owner.last_receipt = owner.delivery_time(now)
+		owner.last_receipt = delivery_now
 		stream.confirmed_sequence = through
-		for pending: Message in stream.queue: pending.repair_delay = REPAIR_MS
+		# Sample at most once per cumulative ACK (RFC 6298 / Karn's algorithm) on delivery
+		# time; clear Karn's backoff floor only on an unambiguous, accepted receipt.
+		if not batch_repaired and latest != null and _observe_receipt_rtt(owner, latest, delivery_now):
+			owner.repair_floor_ms = 0
+			owner.next_backoff_at = 0
+		var base_delay := _initial_repair_delay(owner)
+		for pending: Message in stream.queue: pending.repair_delay = base_delay
 
 func receipts(peer: int, now: int) -> Array[Array]:
 	var out: Array[Array] = []
@@ -235,8 +283,6 @@ func pump(peer: int, budget: int, transmit: Callable, now: int = -1) -> void:
 					# Do not spend extra retries during the suspended part of the grace period.
 					if silent and delivery_now - candidate.submitted_at >= RECEIPT_TIMEOUT_MS: continue
 					if not candidate.repairing and now - candidate.last < candidate.repair_delay: continue
-					if not candidate.repairing:
-						candidate.cursor = 0; candidate.repairing = true
 				message = candidate
 				break
 			if message == null: continue
@@ -245,17 +291,31 @@ func pump(peer: int, budget: int, transmit: Callable, now: int = -1) -> void:
 				message.chunk = (budget - var_to_bytes([key,message.sequence,0,1,message.bytes.size(),PackedByteArray()]).size()) / 4 * 4
 			if message.chunk < 4: owner.pumping = false; return
 			var count := ceili(float(message.bytes.size()) / message.chunk)
-			var wire := var_to_bytes([key,message.sequence,message.cursor,count,message.bytes.size(),message.bytes.slice(message.cursor*message.chunk,(message.cursor+1)*message.chunk)])
+			var starting_repair := message.submitted and not message.repairing
+			var part := 0 if starting_repair else message.cursor
+			var wire := var_to_bytes([key,message.sequence,part,count,message.bytes.size(),message.bytes.slice(part*message.chunk,(part+1)*message.chunk)])
 			var status: Error = transmit.call(peer, wire)
 			if _peers.get(peer) != owner: return
 			if status != OK: owner.pumping = false; return
 			if not message in stream.queue: continue
+			if starting_repair: message.cursor = 0; message.repairing = true
 			stream.tx += 1; stream.tx_bytes += wire.size(); message.cursor += 1
-			if message.repairing: repairs += 1; stream.repairs += 1; stream.repair_bytes += wire.size()
+			if message.repairing:
+				repairs += 1; stream.repairs += 1; stream.repair_bytes += wire.size()
+				if message.cursor == 1:
+					message.repaired = true
+					# Karn's algorithm part 2: retain the backed-off floor as soon as a
+					# repair fragment actually transmits, including multi-chunk messages.
+					if delivery_now >= owner.next_backoff_at:
+						var next_delay := mini(MAX_REPAIR_MS, message.repair_delay * 2)
+						owner.repair_floor_ms = mini(MAX_REPAIR_MS, maxi(next_delay, _initial_repair_delay(owner) * 2))
+						owner.next_backoff_at = delivery_now + owner.repair_floor_ms
 			if message.cursor == count:
 				if not message.submitted:
 					stream.submitted += 1; stream.last_sent_size = message.bytes.size()
 					stream.submitted_sequence = message.sequence
+					message.first_sent_ms = delivery_now
+					message.repair_delay = _initial_repair_delay(owner)
 					message.submitted_at = delivery_now
 					message.paused_at_submission = owner.pause_total(delivery_now)
 				elif message.repairing:
@@ -291,6 +351,7 @@ func accept(peer: int, wire: PackedByteArray, now: int) -> void:
 		if value[1] > stream.expected or (value[1] == stream.expected and value[2] > stream.part):
 			if stream.gap_through == 0:
 				stream.gap_polled = now; stream.gap_elapsed = 0
+				stream.gap_transport_paused = false; stream.gap_transport_pause_ms = 0; stream.gap_resume_grace_used = false
 			stream.gap_through = maxi(stream.gap_through, value[1])
 			# The opposite capability advertisement may arrive later. Retain the
 			# original deadline instead of failing a recoverable asymmetric handshake.
@@ -306,8 +367,13 @@ func accept(peer: int, wire: PackedByteArray, now: int) -> void:
 	if stream.gap_through > 0:
 		# The rejected bytes were never buffered. Stay in recovery until the
 		# entire observed prefix has arrived in order, including its last message.
-		if stream.expected > stream.gap_through: stream.gap_through = 0
-		else: stream.gap_elapsed = 0 # Only a complete original advances the deadline.
+		if stream.expected > stream.gap_through:
+			stream.gap_through = 0
+			stream.gap_transport_paused = false; stream.gap_transport_pause_ms = 0; stream.gap_resume_grace_used = false
+		else:
+			stream.gap_elapsed = 0 # Only a complete original advances the deadline.
+			stream.gap_transport_pause_ms = 0
+			stream.gap_resume_grace_used = false
 	stream.delivered += 1; stream.last_size = result.size(); stream.last_received = now
 	received.emit(peer, key, result)
 
@@ -322,7 +388,9 @@ func _receipt_expired(peer: int, key: String, owner: Peer, stream: Stream, now: 
 	# Only gaps overlapping this original count. Neither a retry nor a new
 	# advertisement resets either deadline. Native disconnects still retire immediately.
 	var paused := owner.pause_total(now) - message.paused_at_submission
-	if age < RECEIPT_HARD_LIMIT_MS and age - paused < RECEIPT_TIMEOUT_MS: return false
+	if age - paused < RECEIPT_TIMEOUT_MS:
+		if age < RECEIPT_HARD_LIMIT_MS: return false
+		if age < WORLD_UDP_RECEIPT_HARD_LIMIT_MS and world_udp_resume.is_valid() and world_udp_resume.call(peer): return false
 	_fail(peer, key, owner, &"RELIABLE_ACK_TIMEOUT")
 	return true
 
@@ -356,6 +424,30 @@ func pending_count(peer: int, key: String) -> int:
 
 func _poll_stream(peer: int, key: String, owner: Peer, stream: Stream, now: int) -> void:
 	if stream.gap_through == 0 or owner.background_since >= 0: return
+	var recovering_route: bool = transport_recovering.is_valid() and transport_recovering.call(peer) == true
+	if recovering_route and stream.gap_transport_pause_ms < RECOVERY_PAUSE_CAP_MS:
+		if stream.gap_transport_paused:
+			stream.gap_transport_pause_ms = mini(RECOVERY_PAUSE_CAP_MS,
+				stream.gap_transport_pause_ms + clampi(now - stream.gap_polled, 0, RECOVERY_FRAME_MS))
+		stream.gap_transport_paused = true
+		stream.gap_polled = now
+		if stream.gap_transport_pause_ms < RECOVERY_PAUSE_CAP_MS:
+			return
+	if stream.gap_transport_paused:
+		stream.gap_transport_paused = false
+		var bound_ms: int = int(transport_bound_at.call(peer)) if transport_bound_at.is_valid() else (-1 if recovering_route else now)
+		if not recovering_route and bound_ms >= 0:
+			stream.gap_transport_pause_ms = 0
+			stream.gap_polled = clampi(bound_ms, stream.gap_polled, now)
+			stream.receipt_pending = true
+			stream.next_receipt = mini(stream.next_receipt, now)
+			if not stream.gap_resume_grace_used and RECOVERY_TIMEOUT_MS - stream.gap_elapsed < POST_RESUME_GRACE_MS:
+				# One bounded post-resume service floor per gap mirrors MoveSyncTyped's
+				# lifecycle floor so pre-handoff silence cannot immediately expire.
+				stream.gap_resume_grace_used = true
+				stream.gap_elapsed = RECOVERY_TIMEOUT_MS - POST_RESUME_GRACE_MS
+		else:
+			stream.gap_polled = now
 	# Paused engines cannot receive repairs. Charge resumed frame service only;
 	# duplicates, later sequences and partial progress never renew this budget.
 	stream.gap_elapsed += clampi(now - stream.gap_polled, 0, RECOVERY_FRAME_MS)
@@ -388,7 +480,7 @@ func observation(peer: int, now: int) -> Dictionary:
 			"retry_ratio":float(stream.repairs)/maxi(1,stream.tx) if owner.repair else null,
 			"retry_byte_ratio":float(stream.repair_bytes)/maxi(1,stream.tx_bytes) if owner.repair else null,"duplicate_ratio":null,
 			"confirmation_ratio":null,"reported_missing_ratio":null,"expired_ratio":null,"evicted_ratio":null,"ack_rtt_ms":{},
-			"batches_submitted":stream.submitted,"messages_received":stream.delivered,"pending_batches":stream.queue.size()-stream.provisional,
+			"batches_submitted":stream.submitted,"confirmed_sequence":stream.confirmed_sequence,"messages_received":stream.delivered,"pending_batches":stream.queue.size()-stream.provisional,
 			"last_sent_message_bytes":stream.last_sent_size if stream.last_sent_size>=0 else null,
 			"last_message_bytes":stream.last_size if stream.last_size>=0 else null,
 			"no_update_ms":now-stream.last_received if stream.last_received>=0 else null,"receive_repair":owner.repair}

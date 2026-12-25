@@ -774,6 +774,13 @@ while the missing resource retries in the background. A later selected model rep
 that view. The placeholder plays stock motions and has no equipment sockets.
 `CharacterEquipment` rebuilds on fallback and selected-appearance completion.
 
+When the server accepts a background notification, it pauses the complete entry
+timer for that Player even when Delivery is disabled. Returning to the game
+continues the remaining time. Each Character counts only its own loading period.
+The appearance fallback and the 20-minute inactivity timer keep running.
+A silent connection or a client without background reporting gets the normal
+entry deadline. Games need no extra calls or timer changes.
+
 If complete entry never becomes ready, the server removes that Player with
 `CHARACTER_ENTRY_TIMEOUT`. The normal session failure/disconnect handling applies.
 Do not turn this into a hidden reconnect loop. An expired entry never activates

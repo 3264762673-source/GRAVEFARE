@@ -24,8 +24,20 @@ block other owners or retirement. Late completion cannot release another job's
 slot. Cancellation does not force a suspended callback to finish or preempt
 synchronous engine work.
 
-Call `retire(node)` only after your game has decided that its collision can be
-removed. The queue hides a Node3D and retires its children progressively.
+## Retire scene nodes and evict cached nodes
+
+Call `retire(node)` when removing its collision is safe. Keep the node in the
+SceneTree until the queue frees it. The queue hides a Node3D immediately and
+frees one leaf per job. The node owns these jobs, so detaching it cancels the
+remaining work. A cached node that is already detached fails the owner check
+and stays allocated.
+
+For detached spares, keep a RefCounted cache owner alive and call
+`enqueue(owner, priority, callback)` with that owner. In each callback, check
+`context.is_current()`, remove one still-detached spare from the cache, call
+`free()` on its root and release the slot's PackedScene reference. If more
+spares need eviction, enqueue the next callback from the current one. Freeing
+a root also frees its children in one synchronous step, so measure the cost.
 
 ## Run a visual loading example
 
@@ -71,3 +83,5 @@ phases must not be added together as elapsed startup time.
 
 For deferred downloads, use the existing [resource-pack loader](resource-packs.md).
 Its result already includes network, decode, file-write and mount phase timings.
+For 3D shader compilation and anti-409 session entry coordination, use
+[shader warmup](shader-warmup.md) (`GameWaveShaderWarmup`).

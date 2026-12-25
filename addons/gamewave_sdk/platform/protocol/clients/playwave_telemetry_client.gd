@@ -188,8 +188,11 @@ func _submit_batch(events: Array, encoded_json := "") -> SdkDataResult:
 	var data: Dictionary = result.data
 	if not data.has("accepted") or not data.has("rejected") or not data.has("duplicates"):
 		return Result.failure("INVALID_RESPONSE", "Telemetry batch response is missing the accepted/rejected/duplicates counts", 502)
-	return Result.success({
+	var receipt := {
 		"accepted": int(data.get("accepted", 0)),
 		"rejected": int(data.get("rejected", 0)),
 		"duplicates": int(data.get("duplicates", 0)),
-	})
+	}
+	if data.get("handoff") is String and str(data.get("handoff")) == "persisted" and int(receipt.get("accepted", 0)) > 0:
+		receipt["handoff"] = "persisted"
+	return Result.success(receipt)

@@ -105,8 +105,6 @@ func restore_control(room: Dictionary, party: Dictionary, channel: Dictionary, o
 		return Result.failure("CONNECTION_CANCELLED", "Control attempt was cancelled", 409)
 	if not connected.ok:
 		return connected
-	if not supports_control_recovery():
-		return Result.failure("LOBBY_RECOVERY_UNSUPPORTED", "Server does not advertise native JSON Lobby recovery v1", 501)
 	return await _protocol.restore_control(str(room.get("room_id", "")), str(party.get("party_id", "")), str(room.get("game_session_id", "")), str(channel.get("channel_id", "")), request_options)
 
 func configure(client: PlatformClient) -> void:
@@ -154,10 +152,24 @@ func _send_command(op: String, payload: Dictionary, response_key: String) -> Sdk
 func _prefetch_world_entry(game_id: String, release_id: String, options: Dictionary) -> SdkWorldEntryResult:
 	return await _protocol._prefetch_world_entry(game_id, release_id, options)
 
+func _complete_world_entry_upgrade(target: WorldEntryTarget, deadline_msec: int = 0, cancelled: Callable = Callable()) -> SdkWorldEntryResult:
+	var generation: int = _protocol.realtime.generation
+	var result: SdkWorldEntryResult = await _protocol._complete_world_entry_upgrade(target, deadline_msec, cancelled)
+	if generation != _protocol.realtime.generation or (cancelled.is_valid() and cancelled.call()):
+		return WorldEntryResult.failure("CONNECTION_CANCELLED", "World target resolution was cancelled", 409)
+	return result.copy()
+
 func resolve_world_entry(game_id: String, release_id: String = "") -> SdkWorldEntryResult:
 	var generation: int = _protocol.realtime.generation
 	var result: SdkWorldEntryResult = await _protocol.resolve_world_entry(game_id, release_id)
 	if generation != _protocol.realtime.generation:
+		return WorldEntryResult.failure("CONNECTION_CANCELLED", "World target resolution was cancelled", 409)
+	return result.copy()
+
+func _resolve_world_entry_guarded(game_id: String, release_id: String = "", deadline_msec: int = 0, cancelled: Callable = Callable()) -> SdkWorldEntryResult:
+	var generation: int = _protocol.realtime.generation
+	var result: SdkWorldEntryResult = await _protocol._resolve_world_entry_guarded(game_id, release_id, deadline_msec, cancelled)
+	if generation != _protocol.realtime.generation or (cancelled.is_valid() and cancelled.call()):
 		return WorldEntryResult.failure("CONNECTION_CANCELLED", "World target resolution was cancelled", 409)
 	return result.copy()
 
@@ -173,7 +185,7 @@ func _supports_world_control_entry(selected: bool = false) -> bool:
 
 ## [code]COMMAND_OUTCOME_UNKNOWN[/code] requires the same request on a node
 ## that supports World entry recovery.
-func _enter_world_control(game_id: String, release_id: String, key: String, access_token: String, options: Dictionary, deadline: int, staged: RefCounted = null) -> SdkDataResult:
+func _enter_world_control(game_id: String, release_id: String, key: String, access_token: String, options: Dictionary, deadline: int, staged: RefCounted = null, can_send := Callable()) -> SdkDataResult:
 	var realtime = _protocol.realtime
 	var upgrade: RefCounted = realtime._take_world_upgrade(staged)
 	if upgrade != null:
@@ -193,7 +205,7 @@ func _enter_world_control(game_id: String, release_id: String, key: String, acce
 			return Result.failure("CONNECTION_CANCELLED", "Selected World region changed during entry", 409)
 		payload.erase("network_region_id")
 	var result: SdkDataResult = await realtime.send_command(
-		"world_enter", payload, "world_entry_result", false, maxf(0.001, float(deadline - Time.get_ticks_msec()) / 1000.0), deadline, key)
+		"world_enter", payload, "world_entry_result", false, maxf(0.001, float(deadline - Time.get_ticks_msec()) / 1000.0), deadline, key, can_send)
 	return _world_control_result(result)
 
 func _stage_initial_world_control(game_id: String, release_id: String, key: String, options: Dictionary, deadline: int, current: Callable) -> RefCounted:
@@ -311,9 +323,6 @@ func create_room(room_name: String, options: Dictionary = {}) -> SdkDataResult:
 ## new room's capacity to a value the control plane accepts.
 func multiplayer_profile(options: Dictionary = {}) -> SdkDataResult:
 	return await _protocol.multiplayer_profile(options)
-
-func public_leaderboard(game_id: String, release_id: String, board: String, ascending: bool, limit: int) -> SdkDataResult:
-	return await _protocol.public_leaderboard(game_id,release_id,board,ascending,limit)
 
 func join_room(room_id: String, _options: Dictionary = {}) -> SdkDataResult:
 	var result: SdkDataResult = await _protocol.join_room(room_id)

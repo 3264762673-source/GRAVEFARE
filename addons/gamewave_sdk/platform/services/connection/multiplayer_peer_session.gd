@@ -6,6 +6,9 @@ const AdmissionCredential := preload("res://addons/gamewave_sdk/platform/contrac
 const ConnectionCodec := preload("res://addons/gamewave_sdk/platform/protocol/codec/connection_codec.gd")
 const WebSocketPeerTransport := preload("res://addons/gamewave_sdk/platform/transport/websocket/multiplayer_peer_transport.gd")
 const EntryProbe := preload("res://addons/gamewave_sdk/platform/diagnostics/entry_phase_probe.gd")
+# MPS world_udp_resume tickets live for 12s; controlled native bridges can span
+# multiple IPC exchanges during frame stalls, so 4s timed out before delivery.
+const _UDP_RESUME_GRANT_TIMEOUT_SECONDS := 10.0
 
 ## Internal passive observations; lifecycle captures context and defers publication.
 signal connection_diagnostic(properties: Dictionary)
@@ -72,10 +75,13 @@ func connect_grant(platform: Node, grant: SdkDataResult, options: Dictionary = {
 	_started_process_frame = Engine.get_process_frames()
 	_diagnostic_stage = "preparing"
 	_diagnostic_transport = ""
-	_attempt_id = str(grant.data.get("connection_attempt_id", ""))
-	_grant_id = str(grant.data.get("connection_grant_id", ""))
-	_runtime_epoch = int(grant.data.get("runtime_epoch", 0))
+	var grant_data: Dictionary = grant.data if grant != null and grant.data is Dictionary else {}
+	_attempt_id = str(grant_data.get("connection_attempt_id", ""))
+	_grant_id = str(grant_data.get("connection_grant_id", ""))
+	_runtime_epoch = int(grant_data.get("runtime_epoch", 0))
 	_diagnose("multiplayer_connect_started")
+	if grant == null or not grant.data is Dictionary:
+		return _fail(Result.failure("ADMISSION_CONTEXT_INVALID", "Connection grant is unavailable", 409))
 	if not is_instance_valid(platform) or platform.net_session == null or platform.runtime_client == null:
 		return _fail(Result.failure("MULTIPLAYER_UNAVAILABLE", "Platform multiplayer runtime is unavailable", 409))
 	var generation := _generation
@@ -124,6 +130,9 @@ func connect_grant(platform: Node, grant: SdkDataResult, options: Dictionary = {
 	var connect_options: Dictionary = selected.data.get("options", {}).duplicate(true)
 	connect_options["attach_to_engine"] = true
 	connect_options["engine_host"] = get_tree().root
+	if kind == "enet" and _session_id.begins_with("world:") and grant.data.get("world_udp_resume_v1") == true and connect_options.has("_connection_ref"):
+		connect_options["_renew_udp"] = _renew_udp.bind(platform, generation, str(grant.data.runtime_id),
+			int(grant.data.lifecycle_generation), str(grant.data.get("protocol_version", "1")))
 	_diagnostic_stage = "connecting"
 	connect_options["_entry_diagnostic"] = _entry_diagnostic
 	_entry_mark("transport_connect_called", {"transport_kind": kind})
@@ -134,6 +143,37 @@ func connect_grant(platform: Node, grant: SdkDataResult, options: Dictionary = {
 		return _fail_and_close(Result.failure("TRANSPORT_CONNECT_FAILED", "Could not create Godot multiplayer peer: %s" % error_string(error), 502, {"engine_error": int(error)}))
 	return Result.success({"status": "connecting", "session_id": _session_id, "transport_kind": kind})
 
+# Obtain another one-use native reference without replacing NetSession or
+# publishing another connected/admitted event to the game.
+func _renew_udp(owner: MultiplayerPeer, sequence: int, platform: Node, generation: int, runtime: String, lifecycle: int, protocol: String) -> void:
+	var cancelled := func() -> bool:
+		return generation != _generation or _departure != null or owner != _installed_peer or not is_instance_valid(platform) or not is_instance_valid(_transport)
+	if cancelled.call(): return
+	var result: SdkDataResult = await platform.connection.create_connection_grant(_session_id, {
+		"supported_transports": ["udp"], "supported_protocol_versions": [protocol],
+		"map_routing": true, "expected_runtime_epoch": _runtime_epoch,
+		"_world_udp_resume": {"attempt_id": _attempt_id, "generation": sequence},
+		"idempotency_key": "udp-%s-%d" % [_attempt_id, sequence], "timeout_seconds": _UDP_RESUME_GRANT_TIMEOUT_SECONDS, "cancelled": cancelled})
+	if cancelled.call(): return
+	if not result.ok:
+		# RUNTIME_NOT_READY, throttling and uncertain transport failures can
+		# clear while the session is active. Explicit authority loss ends recovery.
+		if result.status_code in [403, 404, 409] and result.error != null and result.error.code in [
+			"CLIENT_REPLACED", "WORLD_VISIT_CLOSING", "WORLD_GENERATION_CHANGED",
+			"WORLD_MEMBERSHIP_OWNER_CONFLICT", "RUNTIME_FENCED", "CONNECTION_INVALIDATED",
+			"SCOPE_DENIED", "NOT_A_MEMBER", "NOT_FOUND", "TEST_ACCOUNT_EXPIRED", "REVIEW_ACCESS_DENIED"]:
+			owner.call("_reject_renewal", sequence)
+		return
+	var data: Dictionary = result.data
+	if data.get("game_session_id") != _session_id or data.get("connection_grant_id") != _grant_id or data.get("runtime_id") != runtime or data.get("runtime_epoch") != _runtime_epoch or data.get("ticket_state") != "issued": return
+	if not data.get("client_endpoint") is Dictionary or data.client_endpoint.get("transport") != "udp" or ConnectionCodec.ticket_generation(data) != sequence: return
+	data["lifecycle_generation"] = lifecycle
+	data["ticket_generation"] = sequence
+	var decoded: SdkAdmissionResult = ConnectionCodec.admission_credential(result, str(platform.auth.principal.get("user_id", "")), str(platform.auth.client_instance_id), platform.auth.player_identity)
+	if not decoded.ok or decoded.data.connection_attempt_id == _attempt_id or not decoded.data.ticket_id.begins_with("resume_ticket_"): return
+	_transport.call("_replace_udp", owner, sequence, decoded.data.connection_attempt_id, decoded.data.to_wire())
+
+
 func _entry_mark(stage: String, values: Dictionary = {}) -> void:
 	if _entry_diagnostic != null: _entry_diagnostic.mark(stage, values)
 
@@ -142,7 +182,7 @@ func _entry_mark(stage: String, values: Dictionary = {}) -> void:
 func close(reason: String = "game_exit", current: Callable = Callable()) -> void:
 	_retire_peer(reason, current, Result.failure("CONNECTION_CANCELLED", "Transport departure was canceled", 409))
 
-func _retire_peer(reason: String, current: Callable, outcome: SdkDataResult, diagnostic_metrics: Dictionary = {}) -> void:
+func _retire_peer(reason: String, current: Callable, outcome: SdkDataResult, diagnostic_metrics: Dictionary = {}, failure_notice: Dictionary = {}) -> void:
 	var diagnostic := _entry_diagnostic
 	_entry_diagnostic = null
 	var notice: Dictionary = {}
@@ -167,7 +207,8 @@ func _retire_peer(reason: String, current: Callable, outcome: SdkDataResult, dia
 		node.disconnect_transport(reason)
 		node.queue_free()
 	# Diagnostics can synchronously install a replacement. Publish only after
-	# consuming this generation's resources and retain the original notice.
+	# consuming this generation's resources and retain the original notices.
+	if not failure_notice.is_empty(): connection_diagnostic.emit(failure_notice)
 	if departure != null: departure.complete(outcome)
 	if diagnostic != null: diagnostic.finish(reason, diagnostic_metrics)
 	if not notice.is_empty(): connection_diagnostic.emit(notice)
@@ -267,22 +308,29 @@ func _on_disconnected(_reason: String, generation: int) -> void:
 		_fail_and_close(Result.failure("MULTIPLAYER_DISCONNECTED", "Game server disconnected", 502))
 
 func _fail_and_close(result: SdkResult) -> SdkDataResult:
-	_record_failure(result)
-	_retire_peer("connection_failed", Callable(), Result.failure("CONNECTION_CANCELLED", "Transport departure was canceled", 409), EntryProbe.result_metrics(result, false))
-	return _fail(result)
-
-func _fail(result: SdkResult) -> SdkDataResult:
-	_record_failure(result)
-	if _entry_diagnostic != null: _entry_diagnostic.finish("failed", EntryProbe.result_metrics(result, false))
+	var failure_notice := _take_failure_notice(result)
+	_retire_peer("connection_failed", Callable(), Result.failure("CONNECTION_CANCELLED", "Transport departure was canceled", 409), EntryProbe.result_metrics(result, false), failure_notice)
 	var failure := SdkDataResult.new({}, result.status_code, result.error)
 	failed.emit(failure.copy())
 	return failure
 
-func _record_failure(result: SdkResult) -> void:
+func _fail(result: SdkResult) -> SdkDataResult:
+	var failure_notice := _take_failure_notice(result)
+	var diagnostic := _entry_diagnostic
+	_entry_diagnostic = null
+	_diagnostic_active = false
+	if not failure_notice.is_empty():
+		connection_diagnostic.emit(failure_notice)
+	if diagnostic != null: diagnostic.finish("failed", EntryProbe.result_metrics(result, false))
+	var failure := SdkDataResult.new({}, result.status_code, result.error)
+	failed.emit(failure.copy())
+	return failure
+
+func _take_failure_notice(result: SdkResult) -> Dictionary:
 	if not _diagnostic_active or _failure_reported:
-		return
+		return {}
 	_failure_reported = true
-	_diagnose("multiplayer_failed", {
+	return _diagnostic_properties("multiplayer_failed", {
 		"error_code": DiagnosticCodes.error_code(result.error.code if result.error != null else ""),
 		"engine_error": int(result.error.details.get("engine_error", -1)) if result.error != null else -1,
 		"status_code": result.status_code,

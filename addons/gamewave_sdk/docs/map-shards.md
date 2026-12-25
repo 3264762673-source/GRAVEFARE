@@ -221,11 +221,20 @@ an owned account on its World even when that admission reports a capacity or
 lifecycle error, and otherwise chooses capacity or creates a World. `fixed` is
 the only placement policy that accepts explicit targets; it requires
 `world_shard_id` and may include `world_id`. It fails instead of moving the
-player when the explicit target is full. Polling is automatic:
-the service waits
+player when the explicit target is full. The SDK checks the resolved game,
+release and any fixed shard before publishing a snapshot. A mismatched reply
+returns `WORLD_RESPONSE_INVALID` and leaves the prior snapshot intact.
+The `timeout_msec` budget starts before target resolution (minimum 1,000 ms,
+default 300,000 ms). An in-flight provider call may return later. Its reply
+cannot bind a World or start another poll after the deadline.
+
+Polling is automatic. The service waits
 `retry_after_ms` (capped at the operation deadline) and re-sends the same
 `client_request_id`, so a lost response cannot create a second reservation. The
-`placement_changed` signal exposes each receipt for UI; terminal receipts return
+`placement_changed` signal exposes progress only when the request ID matches
+and any reported policy and fixed shard agree with the request. A pending
+receipt may omit the selected shard. A conflict stops polling and returns
+`WORLD_RESPONSE_INVALID` without notifying progress listeners. Terminal receipts return
 an error (`WORLD_FULL`, `WORLD_SHARD_POOL_FULL`, `WORLD_PLACEMENT_TIMEOUT`, or
 the platform failure code) instead of a snapshot. `WORLD_SHARD_POOL_FULL` is the
 retained wire name for exhaustion of the logical World limit; it does not mean

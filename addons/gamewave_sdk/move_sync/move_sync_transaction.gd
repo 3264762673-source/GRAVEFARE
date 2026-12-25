@@ -13,6 +13,7 @@ class Work extends RefCounted:
 	var source: EntityRef
 	var map_name: String
 	var scene: PackedScene
+	var visible_with: EntityRef
 	var value: RefCounted
 	var operation: EntityOperation
 	var action: SimulationEntity.Action
@@ -219,6 +220,14 @@ func execute(entities: Dictionary[String, SimulationEntity], delta: float, tick:
 		for work: Work in outputs:
 			_apply(work, commit)
 			if not _error.is_empty(): break
+	# Map membership is still live until publication. A later operation or
+	# derived despawn can have retired this exact Character in the meantime.
+	if _error.is_empty() and not _removed.is_empty() and not commit.spawns.is_empty():
+		for resolution: Resolution in commit.resolutions:
+			var work := resolution.work
+			if resolution.result.ok and work.visible_with != null and _removed.has(work.visible_with._key()):
+				commit.spawns.erase(work)
+				resolution.result = EntityResult.failed("SYNC_ENTITY_STALE", "Character retired in this tick", work.target)
 	# Derived commands and continuous callbacks can change collision rules too.
 	# Validate the final projection before fixing any outcome or publication.
 	if _error.is_empty():
@@ -378,6 +387,12 @@ func _apply(work: Work, commit: Commit) -> EntityResult:
 		var host: RefCounted = _runtime.map_host(work.map_name)
 		if host == null or host.closing:
 			return EntityResult.failed("SYNC_MAP_UNAVAILABLE", "Target map retired before commit", work.target)
+		if work.visible_with != null:
+			var anchor_key := work.visible_with._key()
+			var anchor := _entities.get(anchor_key) as SimulationEntity
+			if anchor == null or anchor.map_name != work.map_name or _removed.has(anchor_key) \
+					or not host.relation.has_character(work.visible_with, anchor.controller):
+				return EntityResult.failed("SYNC_ENTITY_STALE", "Expected a live same-map Character", work.target)
 		commit.spawns.append(work)
 		return EntityResult.applied(work.target, _tick + 1)
 	var key := work.target._key() if work.target != null else ""

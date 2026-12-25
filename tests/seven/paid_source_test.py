@@ -1,0 +1,114 @@
+"""Offline tests for the paid source generator. No editor, account or billing calls."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE = ROOT / "tools/mercer/prepare_paid.py"
+SPEC = importlib.util.spec_from_file_location("prepare_paid", SOURCE)
+paid = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(paid)
+
+
+class PaidSourceTest(unittest.TestCase):
+    def setUp(self):
+        scratch = ROOT / "tmp"
+        scratch.mkdir(exist_ok=True)
+        self.folder = tempfile.TemporaryDirectory(prefix="paid-source-", dir=scratch)
+        self.addCleanup(self.folder.cleanup)
+        self.path = Path(self.folder.name)
+        (self.path / ".gdignore").touch()
+        self.listing = paid.json_file(SOURCE.with_name("client.json"))
+        self.languages = self.listing["game"]["supported_languages"]
+        self.catalog = self.path / "localization/messages.json"
+        self.catalog.parent.mkdir()
+        self.authoring = ROOT / "localization/messages.json"
+
+    def fixture(self):
+        src = paid.json_file(self.authoring)
+        first = next(iter(src["messages"].values()))
+        return {"schema_version": 1, "source_language": "en", "messages": {"fixture": first}}
+
+    def normalize(self, catalog):
+        paid.write(self.catalog, catalog)
+        paid.host_languages(self.path, self.listing)
+        return paid.json_file(self.catalog)["messages"]["fixture"]["translations"]
+
+    def test_actual_catalog_and_edition(self):
+        world = paid.json_file(ROOT / "manifest.json")
+        self.assertEqual(paid.SDK, "1.5.30")
+        self.assertEqual(len(self.languages), 15)
+        self.assertNotIn("ru", self.languages)
+        self.assertEqual(set(world["game"]["supported_languages"]), set(self.languages) | {"ro"})
+        self.assertEqual(set(self.listing["game"]["translations"]), set(self.languages))
+        original = self.authoring.read_bytes()
+        shutil.copy2(self.authoring, self.catalog)
+        paid.host_languages(self.path, self.listing)
+        original_items = json.loads(original)["messages"]
+        normalized = paid.json_file(self.catalog)["messages"]
+        self.assertEqual(set(original_items), set(normalized))
+        for key, info in normalized.items():
+            translations = info["translations"]
+            self.assertEqual(list(translations), self.languages, key)
+            for code in self.languages:
+                self.assertEqual(translations[code], original_items[key]["translations"][code], key)
+        self.assertEqual(self.authoring.read_bytes(), original)
+        policy = self.catalog.with_name("selection.gd").read_text()
+        for forbidden in ("ConfigFile", "user://", "selection_changed", "select_language"):
+            self.assertNotIn(forbidden, policy)
+        self.assertIn("const OPTIONS := {}", policy)
+        self.assertIn("i18n.selection_changed", (ROOT / "localization/selection.gd").read_text())
+
+    def test_old_and_canonical_keys(self):
+        for current, old, expected in [("new", None, "new"), (None, "old", "old"),
+                                       ("same", "same", "same"), ("", "old", "old")]:
+            with self.subTest(current=current, old=old):
+                src = self.fixture()
+                tr = src["messages"]["fixture"]["translations"]
+                del tr["zh-hant"]
+                if current is not None:
+                    tr["zh-hant"] = current
+                if old is not None:
+                    tr["zh-TW"] = old
+                normalized = self.normalize(src)
+                self.assertEqual(normalized["zh-hant"], expected)
+                self.assertNotIn("zh-TW", normalized)
+
+    def test_conflicts_and_missing_text_fail_without_overwriting(self):
+        for key, value in [("zh-TW", "conflict"), ("zh-hant", ""), ("id", "  "), ("fr", None)]:
+            with self.subTest(key=key):
+                src = self.fixture()
+                src["messages"]["fixture"]["translations"][key] = value
+                with self.assertRaisesRegex(ValueError, "fixture"):
+                    self.normalize(src)
+                self.assertEqual(paid.json_file(self.catalog), src)
+
+    def test_checkpoint_requires_host(self):
+        ticket = self.path / "game/greyline/ticket"
+        shutil.copytree(ROOT / "game/greyline/ticket", ticket)
+        for asset in ("effects/foundry_surge/FoundrySurge.tscn",
+                      "game/greyline/foundry/pressure_cue/Release.tscn",
+                      "game/greyline/foundry/pressure_cue/release.gd"):
+            dest = self.path / asset
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / asset, dest)
+        code = (ticket / "through_ticket.gd").read_bytes()
+        paid.hosted_gate(self.path)
+        self.assertEqual((ticket / "through_ticket.gd").read_bytes(), code)
+        self.assertNotIn("GW_DEBUG_CHECKPOINT", (ticket / "editor_preview.gd").read_text())
+        self.assertIn("return false", (ticket / "editor_preview.gd").read_text())
+        self.assertIn("GW_DEBUG_CHECKPOINT", (ROOT / "game/greyline/ticket/editor_preview.gd").read_text())
+        (ticket / "access_policy.gd").write_text("extends RefCounted\n")
+        with self.assertRaisesRegex(ValueError, "recheck host policy"):
+            paid.hosted_gate(self.path)
+
+
+if __name__ == "__main__":
+    unittest.main()

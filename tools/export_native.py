@@ -10,8 +10,9 @@ import subprocess
 import tempfile
 
 
+from check_test_isolation import check_test_isolation, strip_test_material
+from godot_import import copy_export_project, import_project, reject_symlink_path, run_godot
 from build_release import prepare_scene_export
-from godot_import import import_project, run_godot
 
 
 NATIVE_TARGETS = {
@@ -46,12 +47,12 @@ def main():
     parser.add_argument('--release-dir', required=True, type=Path)
     parser.add_argument('--target', choices=tuple(NATIVE_TARGETS), default='macos-arm64')
     args = parser.parse_args()
-    release = args.release_dir.resolve()
     try:
+        release = reject_symlink_path(args.release_dir, 'the release directory')
         preset_name, platform, architecture = native_target(root, args.target)
         if not release.is_dir() or release == root or root.is_relative_to(release):
             raise ValueError('Specify an existing release directory.')
-        manifest_path = release / 'manifest.json'
+        manifest_path = reject_symlink_path(release / 'manifest.json', 'the release manifest')
         manifest = json.loads(manifest_path.read_text())
         if args.target == 'windows-x86_64' and 'windows-x86_64' in manifest['client'].get('native', {}):
             raise ValueError('Local export cannot authorize a Windows runtime descriptor; preserve verified cloud artifacts unchanged.')
@@ -61,13 +62,22 @@ def main():
         transports = [item for item in manifest['match'].get('transports', [manifest['match'].get('transport')]) if item in ('udp', 'webrtc')]
         if not transports:
             raise ValueError('Native clients require a UDP or WebRTC server listener.')
+        entry = native_pack_entry(args.target)
+        destination = reject_symlink_path(release / entry, 'the native pack destination')
+        part_pack = reject_symlink_path(destination.with_suffix('.pck.part'), 'the temporary native pack')
+        draft = None
+        if args.target != 'windows-x86_64':
+            draft = reject_symlink_path(manifest_path.with_suffix('.json.part'), 'the temporary release manifest')
         sdk_version = json.loads((root / 'addons/gamewave_sdk/package.json').read_text())['version']
         version = subprocess.run([args.godot, '--version'], capture_output=True, text=True)
         if version.returncode or not version.stdout.startswith('4.7.2.'):
             raise ValueError('gamewave-player-1 requires the Godot 4.7.2 exporter.')
         with tempfile.TemporaryDirectory(prefix='gamewave-native-export-') as temporary:
             project = Path(temporary) / 'project'
-            shutil.copytree(root, project, ignore=shutil.ignore_patterns('tmp', '.git', '.godot', '.venv', '__pycache__', 'export', 'release', 'webrtc_native'))
+            copy_export_project(root, project, extra_ignore=('webrtc_native',), exclude_paths=(release,))
+            strip_test_material(project)
+            if not (project / 'addons/gamewave_sdk/package.json').is_file():
+                raise ValueError('Required SDK addons/gamewave_sdk is missing or excluded by .gdignore.')
             settings = project / 'project.godot'
             text = settings.read_text()
             section = re.search(r'(?ms)^\[platform_sdk\]\s*\n(.*?)(?=^\[|\Z)', text)
@@ -98,6 +108,7 @@ def main():
             import_project(args.godot, project)
             pack = Path(temporary) / 'game.pck'
             run_godot(args.godot, project, '--export-pack', preset_name, str(pack))
+            check_test_isolation(root, pack, args.godot)
             data = pack.read_bytes()
             if len(data) < 4 or data[:4] != b'GDPC':
                 raise ValueError('The exporter did not produce a valid PCK.')
@@ -107,14 +118,16 @@ def main():
                 if not isinstance(native, dict):
                     raise ValueError('The existing native manifest is invalid.')
                 native[args.target] = {'runtime_id':'gamewave-player-1', 'bridge_protocol':1, 'entry':entry, 'size_bytes':len(data), 'sha256':hashlib.sha256(data).hexdigest(), 'sdk_version':sdk_version, 'transports':transports}
-            destination = release / entry
+            destination = reject_symlink_path(release / entry, 'the native pack destination')
+            part_pack = reject_symlink_path(destination.with_suffix('.pck.part'), 'the temporary native pack')
             destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(pack, destination.with_suffix('.pck.part'))
+            shutil.copyfile(pack, part_pack)
             if args.target != 'windows-x86_64':
-                draft = manifest_path.with_suffix('.json.part')
+                draft = reject_symlink_path(manifest_path.with_suffix('.json.part'), 'the temporary release manifest')
                 draft.write_text(json.dumps(manifest, indent=2) + '\n')
-            destination.with_suffix('.pck.part').replace(destination)
+            part_pack.replace(destination)
             if args.target != 'windows-x86_64':
+                reject_symlink_path(manifest_path, 'the release manifest')
                 draft.replace(manifest_path)
         label = 'Windows PCK exported for validation only: ' if args.target == 'windows-x86_64' else 'Native client exported: '
         print(label + str(destination))

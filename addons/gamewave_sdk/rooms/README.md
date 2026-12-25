@@ -258,7 +258,7 @@ snapshot mode. For the composed typed Player, follow the
   keeps the frozen launch roster. Check `run.players()` from the game's own update, or
   connect `server.rooms.membership_changed`, which fires on every room, member or run
   change, including a member's connection.
-- A member who reconnects within `RoomRules.reconnect_seconds` (default and maximum 120 seconds) returns to
+- A member who reconnects within the active reconnect window (default 120 seconds, following MPS's advertised `room_seat_window_ms` when left at the default; explicit `RoomRules.reconnect_seconds` takes the earlier of the local value and MPS's window, or clamps to 300 seconds when offline) returns to
   the same run: the SDK moves them back into the run's map with a new Character,
   `run.players()` lists them again, and `start()` is not called again. Restore their
   round state from the game's own records.

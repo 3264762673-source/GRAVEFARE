@@ -44,9 +44,9 @@ static func assemble(runtime: Node, url: String, telemetry_url: String = "") -> 
 		runtime.client.add_child(port)
 		runtime.client.set_transport(port)
 	runtime.auth = Auth.new(runtime.client, runtime.telemetry)
-	if runtime.sdk_config.login_connection_warmup and not preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd").is_configured() and OS.has_feature("web") and not runtime._is_server_process():
+	if runtime.sdk_config.login_connection_warmup and preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd").view() == null and OS.has_feature("web") and not runtime._is_server_process():
 		runtime._login_connection_warmup = LoginConnectionWarmup.new(url, HttpDiagnostics.is_enabled())
-	if not runtime.sdk_config.lobby_gateway_base_url.is_empty() and not preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd").is_configured() and OS.has_feature("web") and not runtime._is_server_process():
+	if not runtime.sdk_config.lobby_gateway_base_url.is_empty() and preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd").view() == null and OS.has_feature("web") and not runtime._is_server_process():
 		runtime._lobby_connection_warmup = LoginConnectionWarmup.new(runtime.sdk_config.lobby_gateway_base_url, HttpDiagnostics.is_enabled(), true)
 		runtime.client._lobby_gateway_base_url = runtime._lobby_connection_warmup.select_lobby_base_url
 		runtime.client._lobby_gateway_retire = runtime._lobby_connection_warmup.close
@@ -65,7 +65,6 @@ static func assemble(runtime: Node, url: String, telemetry_url: String = "") -> 
 		return "session:%d:%d" % [runtime.identity_generation, runtime.auth.generation]
 	runtime.client._initial_socket_ticket_provider = runtime.auth._take_initial_socket_ticket
 	runtime.game_config = GameConfig.new(runtime.client, runtime.auth)
-	GameConsole._access_check = runtime._console_access_allowed
 	runtime.game_config.changed.connect(runtime._on_console_access_changed)
 	if is_instance_valid(runtime._config_sync): runtime.game_config._bind_values(runtime._config_sync)
 	runtime.connection = Connection.new(runtime.client, runtime.auth)

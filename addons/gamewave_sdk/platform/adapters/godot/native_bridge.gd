@@ -107,6 +107,11 @@ func register_gameplay(owner: Node, status: Callable, leave: Callable, priority:
 	_owners.append(entry)
 	_gameplay_generation += 1
 
+func unregister_gameplay(owner: Node) -> void:
+	for index in range(_owners.size() - 1, -1, -1):
+		if _owners[index].owner.get_ref() == owner:
+			_owners.remove_at(index)
+
 func _selected_owner() -> GameplayOwner:
 	var selected: GameplayOwner
 	for index in range(_owners.size() - 1, -1, -1):

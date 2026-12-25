@@ -4,6 +4,9 @@ extends RefCounted
 
 ## Emitted when [member ticket_id] changes. [param ticket_id] is the new ticket, or empty when none.
 signal changed(ticket_id: String)
+## The current ticket ended without a match. Only emitted on an explicit server reason.
+## Older servers and local deactivation still emit only [signal changed].
+signal ended(ticket_id: String, reason: String)
 var _client: WeakRef
 var _ticket := ""
 ## Identifier of this player's current queue ticket, or empty when not queued.

@@ -133,13 +133,19 @@ func prepare_player(player: PlatformPlayer, admission: Dictionary, connected: bo
 	var result := SdkDataResult.success()
 	var wait_deadline := Time.get_ticks_msec() + PREVIOUS_VISIT_WAIT_MS
 	if deadline_ms > 0: wait_deadline = mini(wait_deadline, deadline_ms)
-	if diagnostic != null and _previous_visit(visit): diagnostic.mark("previous_visit_wait_started")
+	var waiting := _previous_visit(visit)
+	if diagnostic != null and waiting: diagnostic.mark("previous_visit_wait_started")
 	while visit.connected and _previous_visit(visit) and _current(visit) and accepting() and Time.get_ticks_msec() < wait_deadline:
 		await get_tree().process_frame
 	if not _current(visit): return _error("WORLD_SESSION_RETIRED")
 	if diagnostic != null: diagnostic.mark("previous_visit_wait_returned")
 	visit.connected = visit.connected and accepting() and (request_generation == 0 or _runtime._pending_is_current(player.peer_id, request_generation))
-	if visit.connected and _previous_visit(visit):
+	# A waiting Visit is not in _peers yet. A poll can retire it during the
+	# previous save, even if a subsequent snapshot has already dropped it.
+	if visit.connected and waiting and request_generation > 0:
+		var rejection: SdkDataResult = _runtime._world_admission_rejection(request_generation, player.user_id, player.client_instance_id, visit.visit_id)
+		if rejection != null: result = rejection
+	if visit.connected and result.ok and _previous_visit(visit):
 		result = _error("WORLD_PREVIOUS_VISIT_PENDING")
 		result.error.retryable = true
 	if visit.connected and result.ok:

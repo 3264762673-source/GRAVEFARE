@@ -2,6 +2,9 @@ class_name PlatformClient
 extends Node
 
 const HttpTransport := preload("res://addons/gamewave_sdk/platform/transport/http/http_transport.gd")
+const CapabilityHttpTransport := preload("res://addons/gamewave_sdk/platform/transport/http/capability_http_transport.gd")
+const ControlledHttpTransport := preload("res://addons/gamewave_sdk/platform/transport/http/controlled_http_transport.gd")
+const CapabilityLaunch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
 const RetryAfter := preload("res://addons/gamewave_sdk/platform/contracts/common/retry_after.gd")
 const Codec := preload("res://addons/gamewave_sdk/platform/protocol/codec/http_response_codec.gd")
 const Result := preload("res://addons/gamewave_sdk/platform/contracts/common/sdk_data_result.gd")
@@ -59,6 +62,11 @@ var entry_telemetry: WeakRef
 var pre_entry_diagnostics: RefCounted
 var _transport: Variant
 var _owns_transport := false
+var _managed_bound := false
+var _managed_host: Variant = null
+var _managed_generation: Variant = null
+var _managed_base_url := ""
+var _managed_telemetry_base_url := ""
 var _pending: Dictionary = {}
 var _sequence := 0
 var _closed := false
@@ -73,11 +81,85 @@ func set_transport(transport: Variant = null) -> void:
 	if _owns_transport and is_instance_valid(_transport):
 		_transport.close()
 		_transport.queue_free()
+	_managed_bound = false
+	_managed_host = null
+	_managed_generation = null
+	_managed_base_url = ""
+	_managed_telemetry_base_url = ""
 	_owns_transport = transport == null
+	if _owns_transport and CapabilityLaunch.view() != null:
+		_managed_bound = true
 	_transport = HttpTransport.new() if _owns_transport else transport
 	if _owns_transport:
 		_transport.entry_observer = _observe_entry_request
 		add_child(_transport)
+
+func _reset_managed_transport() -> void:
+	if _managed_host == null and not (_transport is CapabilityHttpTransport):
+		return
+	cancel_all()
+	if is_instance_valid(_transport):
+		_transport.close()
+		_transport.queue_free()
+	_transport = null
+	_managed_host = null
+	_managed_generation = null
+	_managed_base_url = ""
+	_managed_telemetry_base_url = ""
+
+func _select_owned_transport() -> SdkDataResult:
+	if not _owns_transport:
+		return null
+	if CapabilityLaunch.view() != null:
+		_managed_bound = true
+	if CapabilityLaunch.is_unsupported_host():
+		_reset_managed_transport()
+		return Result.failure(CapabilityLaunch.unsupported_host_code(), CapabilityLaunch.unsupported_host_message(), 400)
+	if CapabilityLaunch.is_configured():
+		var host: Variant = CapabilityLaunch.host()
+		var launch := CapabilityLaunch.context()
+		var generation: Variant = launch.get("generation")
+		var effective_base := base_url.trim_suffix("/")
+		var launch_telemetry: Variant = launch.get("telemetry_base_url")
+		var effective_telemetry: String = telemetry_base_url.trim_suffix("/") if not telemetry_base_url.is_empty() else (String(launch_telemetry).trim_suffix("/") if launch_telemetry is String else "")
+		if not ControlledHttpTransport.supported(host):
+			_reset_managed_transport()
+			return Result.failure("NATIVE_COMMERCE_HTTP_UNAVAILABLE", "The managed GameWave host does not provide an HTTP capability stream", 503)
+		var current_port: bool = is_instance_valid(_transport) and _transport is CapabilityHttpTransport \
+			and is_instance_valid(_managed_host) and is_same(_managed_host, host) \
+			and _managed_generation == generation \
+			and _managed_base_url == effective_base \
+			and _managed_telemetry_base_url == effective_telemetry
+		if not current_port:
+			cancel_all()
+			if is_instance_valid(_transport):
+				_transport.close()
+				_transport.queue_free()
+			var port := CapabilityHttpTransport.new()
+			port.configure(effective_base, effective_telemetry)
+			add_child(port)
+			_transport = port
+			_managed_host = host
+			_managed_generation = generation
+			_managed_base_url = effective_base
+			_managed_telemetry_base_url = effective_telemetry
+		return null
+	if _managed_bound:
+		_reset_managed_transport()
+		return Result.failure("HOST_CLOSED", "The managed GameWave host is no longer available", 503)
+	if not is_instance_valid(_transport) or not (_transport is HttpTransport):
+		cancel_all()
+		if is_instance_valid(_transport):
+			_transport.close()
+			_transport.queue_free()
+		_transport = HttpTransport.new()
+		_transport.entry_observer = _observe_entry_request
+		add_child(_transport)
+		_managed_host = null
+		_managed_generation = null
+		_managed_base_url = ""
+		_managed_telemetry_base_url = ""
+	return null
 
 func set_realtime_access_token(token: String) -> void:
 	realtime_access_token = token
@@ -110,6 +192,9 @@ func set_telemetry_base_url(url: String) -> void:
 func request(method: HTTPClient.Method, path: String, payload: Variant = null, options: Dictionary = {}) -> SdkDataResult:
 	if _closed:
 		return Result.failure("CLIENT_CLOSED", "HTTP protocol client is closed", 409)
+	var transport_error := _select_owned_transport()
+	if transport_error != null:
+		return transport_error
 	var timeout := float(options.get("timeout_seconds", request_timeout_seconds))
 	var deadline := Time.get_ticks_msec() + int(timeout * 1000)
 	if int(options.get("deadline_msec", 0)) > 0:
@@ -158,7 +243,10 @@ func request(method: HTTPClient.Method, path: String, payload: Variant = null, o
 		if not renewed.ok:
 			return renewed
 		if _closed or Time.get_ticks_msec() >= deadline:
-			return Result.failure("RECOVERY_DEADLINE_MISSED", "Authentication recovery exhausted request budget", 504)
+			var expired := Result.failure("RECOVERY_DEADLINE_MISSED", "Authentication recovery exhausted request budget", 504)
+			expired.error._deadline_msec = deadline
+			expired.error._local_deadline_missed = true
+			return expired
 		for i in headers.size():
 			if headers[i].begins_with("Authorization: Bearer "):
 				headers[i] = "Authorization: Bearer %s" % realtime_access_token
@@ -211,10 +299,16 @@ func refresh_network_region(options: Dictionary = {}) -> void:
 func _dispatch(method: HTTPClient.Method, path: String, headers: PackedStringArray, body: PackedByteArray, options: Dictionary) -> SdkDataResult:
 	if _closed:
 		return Result.failure("CLIENT_CLOSED", "HTTP client is closed", 409)
+	var transport_error := _select_owned_transport()
+	if transport_error != null:
+		return transport_error
 	var cancelled: Callable = options.get("cancelled", Callable())
 	var remaining := int(options.deadline_msec) - Time.get_ticks_msec()
 	if remaining <= 0 or (cancelled.is_valid() and cancelled.call()):
-		return Result.failure("RECOVERY_DEADLINE_MISSED", "HTTP request budget expired or was cancelled", 504)
+		var expired := Result.failure("RECOVERY_DEADLINE_MISSED", "HTTP request budget expired or was cancelled", 504)
+		expired.error._deadline_msec = int(options.deadline_msec)
+		expired.error._local_deadline_missed = true
+		return expired
 	_sequence += 1
 	var request_id := "%d-%d" % [get_instance_id(), _sequence]
 	var operation := Pending.new()
@@ -226,6 +320,9 @@ func _dispatch(method: HTTPClient.Method, path: String, headers: PackedStringArr
 	var request_base_url := str(options.get("base_url", base_url)).trim_suffix("/")
 	if pre_entry_diagnostics != null:
 		_pending[request_id]["pre_entry"] = pre_entry_diagnostics.begin_request(path, request_base_url + path, request_id)
+	var on_dispatch: Variant = options.get("on_dispatch")
+	if on_dispatch is Callable and on_dispatch.is_valid():
+		on_dispatch.call()
 	_perform_request(method, request_base_url + path, headers, body, float(remaining) / 1000.0, request_id, options)
 	_watch_request(weakref(self), get_tree(), request_id, options)
 	if operation.result == null:
@@ -258,7 +355,10 @@ static func _watch_request(source: WeakRef, tree: SceneTree, request_id: String,
 				details["web_request_not_dispatched"] = true
 			if transport.has_method("set_cancel_reason"):
 				transport.set_cancel_reason(request_id, "caller_cancelled" if caller_cancelled else "deadline_exceeded")
-			client._finish(request_id, Result.failure("REQUEST_CANCELLED" if caller_cancelled else "RECOVERY_DEADLINE_MISSED", "HTTP request was cancelled or exceeded its recovery window", 504, details))
+			var timed_out := Result.failure("REQUEST_CANCELLED" if caller_cancelled else "RECOVERY_DEADLINE_MISSED", "HTTP request was cancelled or exceeded its recovery window", 504, details)
+			timed_out.error._deadline_msec = deadline
+			timed_out.error._local_deadline_missed = not caller_cancelled
+			client._finish(request_id, timed_out)
 			transport.cancel_request(request_id)
 			return
 		await tree.process_frame
@@ -301,9 +401,22 @@ func _perform_request(method: int, url: String, headers: PackedStringArray, body
 				parsed = decoder.data
 		if pre_entry != null: pre_entry_diagnostics.decoded(pre_entry, parsed)
 		result = Codec.normalize_response(parsed, int(response.get("status_code", 0))) if parsed is Dictionary else Result.failure("INVALID_RESPONSE", "Server returned invalid JSON", int(response.get("status_code", 0)))
+		# Unwrapped responses can fail later during domain validation.
+		if result.trace_id.is_empty() and parsed is Dictionary:
+			var trace: Variant = parsed.get("trace_id")
+			if SdkError._valid_response_trace(trace):
+				result._origin_trace_id = trace
 	if result.error != null:
 		var delay := RetryAfter.from_headers(response.get("headers", []))
-		if delay > 0: result.error.details["retry_after_ms"] = delay
+		if delay > 0:
+			result.error._http_retry_after_ms = delay
+			result.error.details["retry_after_ms"] = delay
+		var observed_status := int(response.get("status_code", 0))
+		if observed_status > 0:
+			result.error._origin_http_status = observed_status
+		result.error._deadline_msec = int(options.get("deadline_msec", 0))
+		if not response.get("ok", false) and response.has("transport_result") and response.transport_result is int:
+			result.error._transport_result = int(response.transport_result)
 	# Only the local watchdog/transport may attest that nothing was submitted.
 	if result.error != null:
 		result.error.details.erase("web_request_not_dispatched")

@@ -27,7 +27,8 @@ signal armor_tier_applied(tier: int)
 @export var v2_pickup_reserve: Dictionary = {&"9x19": 51, &"5.45x39": 90, &"12x70": 12}
 @export var v2_armor: float = 100.0
 ## V2 first-person power-armour arms (same rig, clips and grips as the protagonist hands).
-@export var v2_hands: PackedScene = preload("res://assets/models/V2-ARMS/V2-ARMS.tscn")
+@export var v2_hands: PackedScene
+@export_file("*.tscn") var v2_hands_path: String = "res://assets/models/V2-ARMS/V2-ARMS.tscn"
 ## Simultaneous melee attackers allowed in V2 (classic keeps the scene value).
 @export var v2_melee_tokens: int = 3
 ## D-47-VFX: V2-only post-processing stack. It binds the persistent EffectsDirector modules
@@ -136,6 +137,7 @@ var _teach_tier: int = 0
 @onready var pause_menu: Control = $MenuLayer/PauseMenu
 @onready var settings: GameSettings = $GameSettings
 @onready var graphics: GraphicsQuality = $GraphicsQuality
+@onready var _entry_warmup: Node = $EntryWarmup
 @onready var desktop_input: Node = $Player/DesktopInput
 @onready var tutorial: TutorialCard = $TutorialLayer/Tutorial
 
@@ -154,6 +156,12 @@ const ARSENAL_CARRY: Dictionary = {
 	4: [&"revolver", &"chainsaw", &"dbs", &"chaingun", &"plasma", &"rail"],
 }
 
+## The five-chapter menu has its own camera, light rig and anchor. Standalone
+## legacy game scenes may still bind the hall and prewarm its introduction.
+func prepare_station_entry() -> void:
+	_station_entry = true
+
+
 func _enter_tree() -> void:
 	if not GameText.language_changed.is_connected(_set_window_title):
 		GameText.language_changed.connect(_set_window_title)
@@ -168,6 +176,7 @@ func _set_window_title() -> void:
 
 func _ready() -> void:
 	var t_ready := Time.get_ticks_usec()
+	graphics.tier_changed.connect(_entry_warmup.quality_changed)
 	feedback.camera = player.camera
 	_normal_feel = feedback.weapon_feels
 	touch.set(&"player", player)
@@ -181,8 +190,9 @@ func _ready() -> void:
 	CombatEvents.weapon_fired.connect(_on_weapon_fired)
 	player.died.connect(_on_player_died)
 	menus.start_requested.connect(_on_start_requested)
-	if _mobile_entry:
+	if _station_entry:
 		menus.station_anchor = $World/QuayAnchor
+	if _mobile_entry:
 		menus.field_selected.connect(_prefetch_field)
 	menus.induction_requested.connect(start_induction)
 	menus.foundry_requested.connect(start_induction.bind(2))
@@ -256,6 +266,7 @@ var _booting: bool = false
 const MobileEntry = preload("res://game/greyline/quality/mobile_entry.gd")
 const SurfaceWarm := preload("res://game/greyline/quality/SurfaceWarm.tscn")
 var _mobile_entry := MobileEntry.enabled()
+var _station_entry := MobileEntry.enabled()
 var _field_hands: PackedScene
 var _prefetching := false
 var _mobile_shapes: Array[MeshLibrary] = []
@@ -296,29 +307,31 @@ func _staged_boot() -> void:
 	_set_gameplay_hud_visible(false)
 	# First drawn frame: only the veil.
 	await RenderingServer.frame_post_draw
-	_boot_veil.call(&"set_progress", 0.45 if _mobile_entry else 0.1)
+	_boot_veil.call(&"set_progress", 0.45 if _station_entry else 0.1)
 	# Next frame: load and instantiate the hall, open the menu (the backdrop attaches deferred and
 	# hides its parts in activate()); hall parts are hidden before they can draw.
 	var t_level := Time.get_ticks_usec()
 	# The station supplies its own camera, lighting and environment. The five
 	# field chapters never use the old campaign hall or its introductory shot.
 	var hall_parts: Array[Node3D] = []
-	if not _mobile_entry:
+	if not _station_entry:
 		var scene := await _read_scene(v2_level_path)
 		_boot_mark(&"hall_load", t_level)
 		t_level = Time.get_ticks_usec()
 		start_level(scene, false)
 		_boot_mark(&"menu_level", t_level)
 		hall_parts = _hide_level_parts(level)
-	else:
+	elif _mobile_entry:
 		_prefetch_hands()
-	var boot_level: Node = world if _mobile_entry else level
+	var boot_level: Node = world if _station_entry else level
 	open_main_menu()
-	_boot_veil.call(&"set_progress", 0.5 if _mobile_entry else 0.2)
+	_boot_veil.call(&"set_progress", 0.5 if _station_entry else 0.2)
 	# The backdrop attaches deferred (menus._attach_backdrop) and hides its parts in activate().
 	if not await _boot_frame(boot_level, "attach"):
 		_boot_finish(backdrop, hall_parts)
 		return
+	if _station_entry and is_instance_valid(backdrop) and backdrop.is_inside_tree():
+		_entry_warmup.prepare("station", backdrop, backdrop.get_node("Camera"), graphics.tier)
 	# Backdrop parts, one per drawn frame.
 	if backdrop != null:
 		while bool(backdrop.call(&"reveal_next")):
@@ -326,11 +339,11 @@ func _staged_boot() -> void:
 				_boot_finish(backdrop, hall_parts)
 				return
 			var share := float(backdrop.call(&"reveal_share"))
-			_boot_veil.call(&"set_progress", 0.5 + 0.5 * share if _mobile_entry else 0.2 + 0.25 * share)
+			_boot_veil.call(&"set_progress", 0.5 + 0.5 * share if _station_entry else 0.2 + 0.25 * share)
 		if not await _boot_frame(boot_level):
 			_boot_finish(backdrop, hall_parts)
 			return
-	if _mobile_entry:
+	if _station_entry:
 		_boot_mark(&"station_ready", t_level)
 		_boot_finish(backdrop, hall_parts)
 		return
@@ -454,7 +467,7 @@ func _boot_frame(boot_level: Node, what: String = "") -> bool:
 	var t := Time.get_ticks_usec()
 	await RenderingServer.frame_post_draw
 	boot_frames.append([what, snappedf(float(Time.get_ticks_usec() - t) / 1000.0, 0.1)])
-	var current: Node = world if _mobile_entry and level == null else level
+	var current: Node = world if _station_entry and level == null else level
 	return is_instance_valid(boot_level) and current == boot_level and bool(menus.call(&"v2_menu_visible"))
 
 
@@ -538,6 +551,8 @@ func _boot_mark(step: StringName, since_usec: int) -> void:
 func open_main_menu() -> void:
 	if _access_busy():
 		return
+	if not _booting:
+		_entry_warmup.cancel()
 	# The menu keeps the last level mounted as its backdrop.
 	if is_instance_valid(level):
 		var score := level.get_node_or_null("FieldScore")
@@ -546,7 +561,7 @@ func open_main_menu() -> void:
 	_death_timer = -1.0
 	_paused_by_menu = false
 	pause_menu.call(&"close")
-	if level == null and not _mobile_entry:
+	if level == null and not _station_entry:
 		var t_level := Time.get_ticks_usec()
 		start_level(await _read_scene(v2_level_path), false)
 		_boot_mark(&"menu_level", t_level)
@@ -735,6 +750,7 @@ func _discard_cover(id: int) -> void:
 func _close_field_cover() -> void:
 	if not is_inside_tree():
 		return
+	graphics.set_covered_draws(false)
 	if is_instance_valid(_field_cover):
 		if _web_programs != null:
 			var film: Node = level.get_node_or_null("Orders") if field_chapter() == 1 and is_instance_valid(level) else null
@@ -1135,6 +1151,7 @@ func start_level(scene: PackedScene, allow_tutorial: bool = true, first_wheel: S
 
 
 func _mount_level(scene: PackedScene, allow_tutorial: bool, first_wheel: StringName) -> void:
+	_entry_warmup.cancel()
 	# D-47-VFX: drop the previous V2 post stack before any level change (restart / menu / classic).
 	_unmount_v2_post_fx()
 	# D-43: a level change during the M5 reveal must not leave a paused CG behind.
@@ -1192,6 +1209,13 @@ func _mount_level(scene: PackedScene, allow_tutorial: bool, first_wheel: StringN
 		_mount_v2_post_fx()
 	world.add_child(level)
 	player.respawn(level.spawn_transform())
+	if field and (_station_entry or is_instance_valid(_field_cover)):
+		if _mobile_entry and is_instance_valid(_field_cover):
+			graphics.set_covered_draws(true)
+		# SurfaceWarm already draws the first-person meshes on mobile and Web.
+		# Keep the SDK view-model pass for native desktop entry.
+		if not _mobile_entry and not OS.has_feature("web"):
+			_entry_warmup.prepare("chapter-%d" % field_chapter(), player.view_model, player.camera, graphics.tier)
 	if field and _mobile_entry and level.has_node("FieldQuality"):
 		# Keep just the current pair for the immediate chapter 1/2 restart path.
 		level.get_node("FieldQuality").install_mobile_detail(_mobile_shapes)
@@ -1482,9 +1506,13 @@ func _configure_mode() -> void:
 	if v2_mode:
 		armor_tier_applied.emit(int(player.armor_tier))
 	# Hands: power-armour arms in V2, the chosen protagonist's hands in classic chapters.
-	var want_hands: PackedScene = v2_hands if v2_mode else load(String(GameState.protagonist_info().hand_scene)) as PackedScene
+	var want_hands: PackedScene
 	if player.field_mode:
 		want_hands = _field_hands if _field_hands != null else load(induction_hands_path) as PackedScene
+	elif v2_mode:
+		want_hands = v2_hands if v2_hands != null else load(v2_hands_path) as PackedScene
+	else:
+		want_hands = load(String(GameState.protagonist_info().hand_scene)) as PackedScene
 	var vm: Node = player.view_model
 	var current_hands: Node = vm.get(&"hands")
 	if want_hands != null and (current_hands == null or current_hands.scene_file_path != want_hands.resource_path):
@@ -1499,6 +1527,7 @@ func _configure_mode() -> void:
 ## references stay alive for the level so mission spawns are cache hits. Finally the pooled
 ## ExplosionFX is drawn once under the hall (PowerBox explosions are prop-driven; calling the FX
 ## module directly warms blast/spark/smoke/scorch without damage, audio or a gameplay explosion).
+## Field chapters use SDK material proxies and never play an artificial blast.
 func _warm_v2_presentation() -> void:
 	if not v2_mode or _v2_warm_running:
 		return
@@ -1518,12 +1547,12 @@ func _warm_v2_presentation() -> void:
 	if v2_mode and level != null and is_instance_valid(level):
 		var director: Node = get_tree().get_first_node_in_group(&"effects_director")
 		var fx: Node = director.get_node_or_null("ExplosionFX") if director != null else null
-		if fx != null and fx.has_method(&"play"):
+		if not player.field_mode and fx != null and fx.has_method(&"play"):
 			fx.call(&"play", level.global_position + Vector3(0.0, -40.0, 0.0), 2.0)
 			await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 		print("D50_V2_WARM resources=%d explosion_fx=%s" % [
-			_v2_warm_resources.size(), str(fx != null and fx.has_method(&"play"))])
+			_v2_warm_resources.size(), str(not player.field_mode and fx != null and fx.has_method(&"play"))])
 	_v2_warm_running = false
 
 

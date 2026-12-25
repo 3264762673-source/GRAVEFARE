@@ -145,6 +145,8 @@ const INBOUND_BUFFER_SETTING := "network/limits/webrtc/max_channel_in_buffer_kb"
 const MIN_INBOUND_BUFFER_KB := 1024
 
 static func ensure_inbound_buffer() -> void:
+	# Isolated desktop settings are frozen; its trusted runtime configures buffers.
+	if preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")._is_isolated_desktop(): return
 	# Open channels keep the effective value captured at construction.
 	if int(ProjectSettings.get_setting_with_override(INBOUND_BUFFER_SETTING)) >= MIN_INBOUND_BUFFER_KB:
 		return

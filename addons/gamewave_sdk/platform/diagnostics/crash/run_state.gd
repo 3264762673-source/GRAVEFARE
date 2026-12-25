@@ -37,8 +37,8 @@ static func _read_file(path: String) -> Dictionary:
 
 static func write_state(state: Dictionary) -> void:
 	var path := get_state_path()
-	var directory := ProjectSettings.globalize_path(RUN_STATE_DIRECTORY)
-	if DirAccess.make_dir_recursive_absolute(directory) != OK:
+	# Keep the user:// scheme so isolated Players route mkdir through Host storage.
+	if DirAccess.make_dir_recursive_absolute(RUN_STATE_DIRECTORY) != OK:
 		return
 	var temporary := path + ".tmp"
 	var safe := state.duplicate(true)

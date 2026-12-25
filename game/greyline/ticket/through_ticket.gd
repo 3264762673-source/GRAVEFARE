@@ -6,6 +6,7 @@ signal decided(allow: bool)
 signal route_selected(choice: StringName)
 
 const Policy = preload("res://game/greyline/ticket/access_policy.gd")
+const EditorPreview = preload("res://game/greyline/ticket/editor_preview.gd")
 const Line = preload("res://game/greyline/through/grey_line.gd")
 const PressSkin = preload("res://game/greyline/dials/press_skin.gd")
 const UiKit = preload("res://ui/ui_kit.gd")
@@ -97,12 +98,7 @@ func _present(chapter: int, choosing: bool) -> void:
 func request(chapter: int) -> bool:
 	if visible or chapter < 2 or chapter > Line.IDS.size():
 		return false
-	# Keep the local editor preview. A test policy always exercises the gate.
-	# Set GW_DEBUG_CHECKPOINT=deny to check missing Host handling in the editor.
-	if (
-			OS.has_feature("editor") and OS.is_debug_build()
-			and policy.get_script() == Policy and OS.get_environment("GW_DEBUG_CHECKPOINT") in ["", "allow"]
-	):
+	if policy.get_script() == Policy and EditorPreview.allowed():
 		return true
 	_present(chapter, false)
 	if not policy.rehearsal():

@@ -5,6 +5,7 @@ const MAIN_BUDGET_US := 3000
 const MAX_MAIN_STAGES := 12
 const MAX_WORKERS := 2
 const MAX_TRANSFERS := 4
+const MAX_MODEL_BUILDS := 4
 const _KEY := &"_gw_avatar_preparation"
 
 class Job extends RefCounted:
@@ -21,6 +22,8 @@ var _workers: Array[Job] = []
 var _active_workers: Array[Job] = []
 var _transfers: Array[Job] = []
 var _active_transfers := 0
+var _model_builds: Array[Job] = []
+var _active_model_builds := 0
 var _stopping := false
 # Asset flights belong to the scheduler, so replacing a consumer cannot cancel
 # an identical fetch still needed by another Character.
@@ -56,7 +59,14 @@ func in_background(work: Callable, wanted: Callable, priority: int) -> Variant:
 	return job.result
 
 func transfer(work: Callable, wanted: Callable, priority: int) -> void:
+	if _stopping:
+		return
 	_submit(_transfers, work, wanted, priority)
+
+func build_model(work: Callable, wanted: Callable, priority: int) -> void:
+	if _stopping:
+		return
+	_submit(_model_builds, work, wanted, priority)
 
 func _submit(queue: Array[Job], work: Callable, wanted: Callable, priority: int) -> Job:
 	var job := Job.new()
@@ -101,6 +111,12 @@ func _process(_delta: float) -> void:
 			_run_transfer(job)
 		else:
 			job.finished.emit()
+	while _active_model_builds < MAX_MODEL_BUILDS and not _model_builds.is_empty():
+		var job: Job = _model_builds.pop_front()
+		if _wanted(job):
+			_run_model_build(job)
+		else:
+			job.finished.emit()
 	for _stage_index in MAX_MAIN_STAGES:
 		if _main.is_empty() or Time.get_ticks_usec() >= deadline:
 			break
@@ -118,19 +134,37 @@ func _run_transfer(job: Job) -> void:
 	_active_transfers -= 1
 	job.finished.emit()
 
+func _run_model_build(job: Job) -> void:
+	_active_model_builds += 1
+	await job.work.call()
+	_active_model_builds -= 1
+	job.finished.emit()
+
 func _exit_tree() -> void:
 	_stopping = true
 	for job: Job in _active_workers:
 		WorkerThreadPool.wait_for_task_completion(job.worker)
 		job.result = null
 		job.finished.emit()
-	for job: Job in _workers + _main + _next_main:
+	for job: Job in _workers + _main + _next_main + _transfers + _model_builds:
 		job.finished.emit()
+	for flight: Variant in flights.values():
+		if flight is RefCounted:
+			flight.done = true
+			if flight.has_method("release_pin"):
+				flight.call("release_pin")
+	for flight: Variant in model_flights.values():
+		if flight is RefCounted:
+			flight.done = true
+	for job: Variant in motion_flights.values():
+		if job is RefCounted:
+			job.done = true
 	_active_workers.clear()
 	_workers.clear()
 	_main.clear()
 	_next_main.clear()
 	_transfers.clear()
+	_model_builds.clear()
 	flights.clear()
 	model_flights.clear()
 	motion_flights.clear()

@@ -2,9 +2,12 @@ extends RefCounted
 
 const Result := preload("res://addons/gamewave_sdk/platform/contracts/common/sdk_data_result.gd")
 const SAFE_INTEGER := 9007199254740991
+const VALUE_LIMIT_BYTES := 262144
+const SOFT_WARN_BYTES := 131072
+const REQUEST_ENVELOPE_LIMIT_BYTES := 524288
 
-static func encode(value: Variant, limit: int = 65536) -> SdkDataResult:
-	var result := _encode(value, 0, [], 16 if limit <= 65536 else 32)
+static func encode(value: Variant, limit: int = VALUE_LIMIT_BYTES) -> SdkDataResult:
+	var result := _encode(value, 0, [], 16 if limit <= VALUE_LIMIT_BYTES else 32)
 	if result.ok:
 		var actual := str(result.data.text).to_utf8_buffer().size()
 		if actual > limit:
@@ -74,22 +77,30 @@ static func _utf16_less(a: String, b: String) -> bool:
 	return left.size() < right.size()
 
 static func _string(value: String) -> SdkDataResult:
-	var text := '"'
+	var parts := PackedStringArray(['"'])
+	var start := 0
 	for i: int in value.length():
 		var c := value.unicode_at(i)
 		if c >= 0xd800 and c <= 0xdfff:
 			return Result.failure("INVALID_ARGUMENT", "Invalid Unicode surrogate")
+		if c >= 32 and c != 34 and c != 92:
+			continue
+		if i > start:
+			parts.append(value.substr(start, i - start))
+		start = i + 1
 		match c:
-			8: text += "\\b"
-			9: text += "\\t"
-			10: text += "\\n"
-			12: text += "\\f"
-			13: text += "\\r"
-			34: text += '\\"'
-			92: text += "\\\\"
-			_:
-				text += "\\u%04x" % c if c < 32 else String.chr(c)
-	return Result.success({"text": text + '"'})
+			8: parts.append("\\b")
+			9: parts.append("\\t")
+			10: parts.append("\\n")
+			12: parts.append("\\f")
+			13: parts.append("\\r")
+			34: parts.append('\\"')
+			92: parts.append("\\\\")
+			_: parts.append("\\u%04x" % c)
+	if start < value.length():
+		parts.append(value.substr(start))
+	parts.append('"')
+	return Result.success({"text": "".join(parts)})
 
 static func _number(value: float) -> String:
 	if value == 0.0: return "0"

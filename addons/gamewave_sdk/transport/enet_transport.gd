@@ -10,6 +10,9 @@ const THROTTLE_ACCELERATION := 8
 const THROTTLE_DECELERATION := 2
 const Launch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
 const Backend := preload("enet_backend.gd")
+const ResumePeer := preload("enet_resume_peer.gd")
+var _resume_host: Object
+var _resume_generation: Variant
 
 ## Server address a client connects to; set from the `address` option.
 var address := "127.0.0.1"
@@ -52,6 +55,10 @@ func _connect_transport(options: Dictionary) -> Error:
 			if managed_peer != null and not Launch.matches(host, generation):
 				managed_peer.close()
 				managed_peer = null
+			if managed_peer != null and options.has("_renew_udp"):
+				_resume_host = host
+				_resume_generation = generation
+				managed_peer = ResumePeer.new(managed_peer, false, options._renew_udp)
 			return _install_controlled(managed_peer)
 	elif Engine.has_singleton("GameWaveHost") and Engine.get_singleton("GameWaveHost").has_method("get_protocol") and Engine.get_singleton("GameWaveHost").call("get_protocol") == 2:
 		return _connect_controlled(options, in_bandwidth, out_bandwidth)
@@ -67,7 +74,10 @@ func _connect_transport(options: Dictionary) -> Error:
 			_set_connect_error(&"INVALID_SERVER_CONFIG", ERR_INVALID_PARAMETER)
 			return ERR_INVALID_PARAMETER
 		peer.call("set_bind_ip", bind_ip)
-		error = peer.call("create_server", port, max_clients, CHANNEL_COUNT, in_bandwidth, out_bandwidth)
+		# A full listener must still accept a candidate before the stale route
+		# times out. The bridge enforces the original logical capacity.
+		var slots := mini(4095, max_clients + mini(8, max_clients)) if options.has("_authorize_udp") else max_clients
+		error = peer.call("create_server", port, slots, CHANNEL_COUNT, in_bandwidth, out_bandwidth)
 	else:
 		address = str(options.get("address", "127.0.0.1")).strip_edges()
 		var local_port := int(options.get("local_port", 0))
@@ -79,6 +89,8 @@ func _connect_transport(options: Dictionary) -> Error:
 		_set_connect_error(&"ENET_CREATE_FAILED", error)
 		peer.close()
 		return error
+	if role == ROLE_SERVER and options.has("_authorize_udp"):
+		peer = ResumePeer.new(peer, true, options._authorize_udp, int(options.get("max_clients", DEFAULT_MAX_CLIENTS)))
 	var install_error := _install_multiplayer_peer(peer)
 	if install_error == ERR_SKIP:
 		# A peer_installed listener retired or replaced this connection. Do not
@@ -122,7 +134,19 @@ func _poll_transport(delta: float) -> void:
 		_fail_connection(&"ENET_CONNECT_TIMEOUT", ERR_TIMEOUT)
 
 
+func _replace_udp(owner: MultiplayerPeer, generation: int, reference: String, proof: Dictionary) -> void:
+	if owner != _multiplayer_peer or state != STATE_CONNECTED or not Launch.matches(_resume_host, _resume_generation): return
+	var peer := Backend.create_with_grant(_resume_host, reference)
+	if peer == null: return
+	if owner != _multiplayer_peer or not Launch.matches(_resume_host, _resume_generation):
+		peer.close()
+		return
+	owner.call("_install_candidate", peer, generation, JSON.stringify(proof).to_utf8_buffer())
+
+
 func _close_transport() -> void:
+	_resume_host = null
+	_resume_generation = null
 	_elapsed = 0.0
 	_departure_revision = -1
 
@@ -149,6 +173,7 @@ func disconnect_gracefully(reason: String = "session_leave", timeout_seconds: fl
 		return ERR_SKIP
 	# MultiplayerPeer's non-forced ENet disconnect requests an acknowledged,
 	# retransmitted command. close() instead sends one unsequenced notification.
+	var local_only: bool = peer is ResumePeer and peer._unbound_client()
 	peer.disconnect_peer(1)
 	var deadline := Time.get_ticks_usec() + int(minf(timeout_seconds, 5.0) * 1000000.0)
 	var tree := get_tree()
@@ -160,7 +185,7 @@ func disconnect_gracefully(reason: String = "session_leave", timeout_seconds: fl
 		return ERR_SKIP
 	var outcome := OK if peer.get_connection_status() == MultiplayerPeer.CONNECTION_DISCONNECTED else ERR_TIMEOUT
 	disconnect_transport(reason)
-	return outcome
+	return ERR_UNAVAILABLE if local_only else outcome
 
 
 func _fail_connection(code: StringName, error: Error) -> void:
