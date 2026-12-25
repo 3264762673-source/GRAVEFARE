@@ -41,6 +41,27 @@ class PaidSourceTest(unittest.TestCase):
         paid.host_languages(self.path, self.listing)
         return paid.json_file(self.catalog)["messages"]["fixture"]["translations"]
 
+    def test_web_texture_import_is_private_and_target_specific(self):
+        original = (ROOT / "project.godot").read_bytes()
+        for target in ("web", "native"):
+            candidate = self.path / target
+            candidate.mkdir()
+            paid.write(candidate / "manifest.json", self.listing)
+            (candidate / "project.godot").write_text('config_version=5\n[rendering]\n')
+            shutil.copy2(ROOT / "export_presets.cfg", candidate)
+            paid.prepare_export(candidate, target)
+            data = (candidate / "project.godot").read_text()
+            self.assertEqual("textures/vram_compression/import_etc2_astc=true" in data, target == "web")
+            self.assertIn("export/convert_text_resources_to_binary=false", data)
+        self.assertEqual((ROOT / "project.godot").read_bytes(), original)
+
+    def test_export_refuses_world_and_working_project(self):
+        with self.assertRaisesRegex(ValueError, "private generated project"):
+            paid.prepare_export(ROOT, "web")
+        paid.write(self.path / "manifest.json", {"runtime_kind": "world"})
+        with self.assertRaisesRegex(ValueError, "client_only"):
+            paid.prepare_export(self.path, "web")
+
     def test_actual_catalog_and_edition(self):
         world = paid.json_file(ROOT / "manifest.json")
         self.assertEqual(paid.SDK, "1.5.30")

@@ -35,6 +35,18 @@ class TimingTests(unittest.TestCase):
             self.assertFalse(result[phase]["fire_to_draw"]["within_target"])
             self.assertFalse(result[phase]["blast_to_draw"]["within_target"])
 
+    def test_optional_pack_fingerprints(self):
+        self.assertIsNone(bench.pack_id(None))
+        with TemporaryDirectory() as temp:
+            pack = Path(temp) / "game.pck"
+            pack.touch()
+            with self.assertRaisesRegex(ValueError, "nonempty"):
+                bench.pack_id(pack)
+            pack.write_bytes(b"first")
+            before = bench.pack_id(pack)
+            pack.write_bytes(b"second")
+            self.assertNotEqual(bench.pack_id(pack), before)
+
     def test_no_success_without_marker(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)

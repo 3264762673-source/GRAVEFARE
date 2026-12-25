@@ -15,8 +15,10 @@ import math
 import os
 from pathlib import Path
 import re
+import shutil
 import statistics
 import subprocess
+import tempfile
 import time
 
 import check_client_dependencies as gate
@@ -51,6 +53,17 @@ def timing(numbers):
 
 def save_json(file, data):
     file.write_text(json.dumps(data, ensure_ascii=False, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+
+
+def pack_id(pack):
+    if pack is None:
+        return None
+    require(pack.is_file() and pack.stat().st_size > 0, "expected a nonempty client PCK")
+    digest = hashlib.sha256()
+    with pack.open("rb") as stream:
+        for block in iter(lambda: stream.read(2**20), b""):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 def source_id(project):
@@ -136,16 +149,28 @@ def sample(args, version, pair, cache, watched):
         environment[var] = str(profile)
     environment.update(CHECK_OUT=str(out), GRAVEFARE_AUDIT_PATHS=str(args.out / "watched.txt"))
     project = getattr(args, version)
-    command = [str(args.godot), "--path", str(project), "--resolution", "1280x720", "--disable-vsync",
+    pack = getattr(args, version + "_pack")
+    command = ["--resolution", "1280x720", "--disable-vsync",
                "--max-fps", "30", "--audio-driver", "Dummy", "--script", str(PROBE), "--",
                "android_audio_test", "android_loading_test", "tier=" + args.tier]
     if version == "after":
         command.append("strict_entry")
-    stamp = time.monotonic()
-    with (out / "process.log").open("wb") as stream:
-        completion = subprocess.run(command, env=environment, cwd=project, stdout=stream,
-                                    stderr=subprocess.STDOUT, timeout=170)
-    wall = round((time.monotonic() - stamp) * 1000, 3)
+    with tempfile.TemporaryDirectory(prefix="entry-runtime-", dir=out) as folder:
+        runtime = project
+        if pack is not None:
+            # The sample cannot accidentally load a script or importer cache
+            # from the authoring project. Only the host WebRTC library is local.
+            runtime = Path(folder)
+            extension = project / "addons/webrtc_native"
+            if extension.is_dir():
+                shutil.copytree(extension, runtime / "addons/webrtc_native")
+            command = ["--main-pack", str(pack)] + command
+        command = [str(args.godot), "--path", str(runtime)] + command
+        stamp = time.monotonic()
+        with (out / "process.log").open("wb") as stream:
+            completion = subprocess.run(command, env=environment, cwd=runtime, stdout=stream,
+                                        stderr=subprocess.STDOUT, timeout=170)
+        wall = round((time.monotonic() - stamp) * 1000, 3)
     row = read_result(out, completion.returncode, wall, context, len(watched))
     save_json(out / "sample.json", row)
     print("ENTRY_SAMPLE", out.name, *(round(row[k]) for k in
@@ -174,6 +199,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for option in ("before", "after", "godot", "out"):
         parser.add_argument("--" + option, type=Path, required=True)
+    for version in ("before", "after"):
+        parser.add_argument("--" + version + "-pack", type=Path,
+                            help="Compare two exported clients using isolated pack-only runtimes")
     parser.add_argument("--pairs", type=int, default=20)
     parser.add_argument("--resume", action="store_true",
                         help="Continue only at complete sample boundaries, after verifying old receipts")
@@ -184,8 +212,14 @@ def main():
     args.godot = args.godot.absolute()
     require(args.pairs > 0 and args.before != args.after, "provide distinct projects and positive pair count")
     projects = [args.before, args.after]
+    require(bool(args.before_pack) == bool(args.after_pack), "use two packs or two source projects")
+    if args.before_pack:
+        args.before_pack, args.after_pack = args.before_pack.resolve(), args.after_pack.resolve()
+        require(args.before_pack != args.after_pack, "use distinct PCKs")
+    packs = [args.before_pack, args.after_pack]
     for project in projects:
-        require((project / ".godot/global_script_class_cache.cfg").is_file(), "import both projects first")
+        if args.before_pack is None:
+            require((project / ".godot/global_script_class_cache.cfg").is_file(), "import both projects first")
         require(not args.out.is_relative_to(project) or args.out.is_relative_to(project / "tmp"),
                 "put results outside the project or under tmp/")
     watched = sorted(set().union(*(watch_list(p) for p in projects)))
@@ -194,6 +228,8 @@ def main():
                 "source_ids": [source_id(p) for p in projects],
                 "probe": hashlib.sha256(PROBE.read_bytes()).hexdigest(),
                 "pairs": args.pairs, "tier": args.tier, "watch_count": len(watched)}
+    manifest["mode"] = "pack" if args.before_pack else "source"
+    manifest["pack_sha256"] = [pack_id(p) for p in packs]
     manifest["harness"] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     if args.resume:
         require(json.loads((args.out / "manifest.json").read_text()) == manifest, "different experiment")
@@ -220,6 +256,7 @@ def main():
     require(len({r["backend"] for r in rows}) == 1, "mixed rendering backends")
     require(manifest["source_ids"] == [source_id(p) for p in projects] and
             manifest["probe"] == hashlib.sha256(PROBE.read_bytes()).hexdigest(), "source changed during comparison")
+    require(manifest["pack_sha256"] == [pack_id(p) for p in packs], "pack changed during comparison")
     partial.replace(target)
     print("ENTRY_COMPARISON_COMPLETE", len(rows), flush=True)
 
