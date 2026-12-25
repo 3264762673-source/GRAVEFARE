@@ -158,9 +158,14 @@ FAMILIES = {
         "game/greyline/yard/lamp_air.gdshader",
         "game/greyline/yard/shaft_light.gdshader",
     ),
+    # Instance uniforms reserve storage on every geometry using the program,
+    # even when a different field_layer branch is selected. Keep them away
+    # from static props, particle clouds and the station's many point glows.
+    "wing_seal": (
+        "effects/field_warning/wing_seal.gdshader",
+    ),
     "mix": (
         "effects/d54/shaders/d54_particle_mix.gdshader",
-        "effects/field_warning/wing_seal.gdshader",
         "effects/foundry_surge/wake.gdshader",
         "effects/gore/shaders/blood_confetti.gdshader",
         "effects/greyline_dust/gate_dust.gdshader",
@@ -205,8 +210,10 @@ FAMILIES = {
         "game/induction/surf_blast.gdshader",
         "game/induction/yard/plume.gdshader",
     ),
-    "lights": (
+    "rune_pool": (
         "effects/occult/rune_pool.gdshader",
+    ),
+    "lights": (
         "effects/seven_weather/drizzle.gdshader",
         "game/greyline/archive/wick.gdshader",
         "game/greyline/coach/motes.gdshader",
@@ -248,6 +255,8 @@ FAMILIES = {
     ),
     "toon": (
         "effects/squad/toon/toon_body.gdshader",
+    ),
+    "toon_static": (
         "effects/squad/toon/toon_static.gdshader",
     ),
     "glow": (

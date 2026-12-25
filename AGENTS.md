@@ -7,6 +7,8 @@ For API signatures, result codes and log messages of that version, use its onlin
 reference (see "Online reference" in the SDK guides): start at
 `https://skyagent-artifacts-test.tiangong.cn/playwave/test/godot-sdk/docs/<version>/llms.txt`
 with `<version>` from `addons/gamewave_sdk/package.json`.
+The installed 1.5.30 package also lists the version-matched
+[production reference](https://static-s3.neon-arcade.ai/godot-pck-prod/gamewave-sdk/docs/1.5.30/llms.txt).
 
 ## Ownership and game structure
 
@@ -52,7 +54,8 @@ with `<version>` from `addons/gamewave_sdk/package.json`.
   `.new()`. Expose tuning with `@export`; do not overwrite scene values in
   `_ready()`. Read the existing scene before editing it.
 - Keep fixed-schema game values typed, documentation/source comments in English,
-  and scratch files or frozen project copies under `tmp/`.
+  and scratch files or frozen project copies under `tmp/`. Create `tmp/.gdignore`
+  before placing projects inside it so they stay out of imports and builds.
 
 ## Client startup dependency boundary
 
@@ -73,6 +76,16 @@ with `<version>` from `addons/gamewave_sdk/package.json`.
 - After an SDK upgrade, apply the matching reference's entry, tools and rules to
   the game without overwriting gameplay. SDK replacement alone does not migrate
   game-owned references. Server files remain available to server builds.
+- Preserve the three [GRAVEFARE entry routes](docs/entry-1530.md). The World
+  campaign and the client-only campaign use local preparation. Keep admission
+  and purchases out of prefetch. For a 3D network entry use the installed
+  [shader warmup coordinator](addons/gamewave_sdk/assets/docs/shader-warmup.md)
+  with one session factory. The 2D session does not need a 3D pass. Recheck
+  the shader plan revision after camera, effect or material changes.
+- Validate the generated client-only project separately, including every
+  delivered mobile profile. Keep release tests, private profiles, build
+  tools and probes outside the packs. Verify the five playable chapters from
+  isolated packs and test a real rendered caller after the initial cache gate.
 
 ## Read the owning guide before adding a capability
 

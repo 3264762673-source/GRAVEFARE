@@ -73,6 +73,23 @@ class MobileExport(unittest.TestCase):
                     if sampler := bake.table(path, name):
                         self.assertIn(sampler, samplers)
 
+    def test_instance_uniforms_are_confined_to_their_original_surfaces(self):
+        for name, paths in mobile.FAMILIES.items():
+            generated = self.read(mobile.path_for(name))
+            actual = set(re.findall(r"\binstance\s+uniform\s+(\w+)\s+(\w+)", generated))
+            for path in paths:
+                original = mobile.preprocess(mobile.expand(ROOT, path))
+                expected = set(re.findall(r"\binstance\s+uniform\s+(\w+)\s+(\w+)", original))
+                self.assertEqual(actual, expected, path)
+        self.assertNotIn("instance uniform", self.read(mobile.path_for("toon_static")))
+        self.assertIn("instance uniform float hit_flash", self.read(mobile.path_for("toon")))
+
+    def test_export_refuses_to_merge_dynamic_and_static_layouts(self):
+        for a, b in (("toon", "toon_static"), ("wing_seal", "mix"), ("rune_pool", "lights")):
+            paths = (mobile.FAMILIES[a][0], mobile.FAMILIES[b][0])
+            with self.subTest(a=a, b=b), self.assertRaisesRegex(ValueError, "Mixed instance"):
+                mobile.family(ROOT, a, paths)
+
     def test_table_data(self):
         for sampler, path in bake.TABLES.items():
             self.assertGreater((self.project / path).stat().st_size, 1024)
