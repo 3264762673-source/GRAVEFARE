@@ -1,0 +1,1004 @@
+{
+  "scope": "Retired local test build. These observations document the Web persistence defect and the first path repair. The World PCK was unchanged throughout this sequence. Only synthetic browser play, no real account, store or uploaded telemetry. First return to station, 24 to 18 rounds and 24 to 21 m with two fingers. Pause, map and resume verified by sight. The browser verified 40 loader chunks. The first read and its retries returned no slot. The actual isolated record lived at /userfs/godot/app_userdata/脑腐清除计划 BRAINROT.EXE/field_review/run0.jsonl and only held launch after over 80 s at station. A subsequent write through Settings, Gameplay and Language (Simplified Chinese) made the full trail visible. The new page SHA-256 63ea9ddbdf77652ef4262c46f773f9b9c73e1ce17ea946307f81cf7297ff01ec was projected on the isolated loopback test only to verify its fixed address, not shipped in this archive. Click to read and a separate click to download. Unclosed means the browser was still running. Only the fresh verification of the corrected client qualifies for delivery.",
+  "browser": {
+    "touch": true,
+    "width": 844,
+    "height": 390,
+    "shell": "unpacked launcher",
+    "block": 0,
+    "err": {},
+    "warning": {
+      "WARNING: Unsupported or empty host language:": 1,
+      "at: push_warning (core/variant/variant_utility.cpp:1033)": 1,
+      "WARNING: Occlusion culling is disabled at build-time.": 1,
+      "at: _print_warning (./servers/rendering/renderer_scene_occlusion_cull.h:211)": 1
+    },
+    "status": {
+      "/": 200,
+      "index.png": 200,
+      "index.js": 200,
+      "gamewave-web-pack/loader.js": 200,
+      "index.wasm": 200,
+      "gamewave-web-pack/24ffa3f01c20b449d5022f21a8773b932c9be8a0cb2dab05525787cdbfa9679c.bin": 200,
+      "gamewave-web-pack/cbffc20a664e094392eee093fc8862dd786677aa6c0c9d623d85467cc408a147.bin": 200,
+      "gamewave-web-pack/a6913b0dbcbea60eb815a8cc10b9655d1a0e8db39a50bf22bf6bce9a965ecd62.bin": 200,
+      "index.icon.png": 200,
+      "gamewave-web-pack/f337ab78e9c3e111ae3a8b3d52871de9d1657d7d5a693359bcc1516ec49ac6c5.bin": 200,
+      "gamewave-web-pack/17cf0bd9c04b3e25c9619eefab575286c886c72089e457df63e4bc94bf4540cc.bin": 200,
+      "gamewave-web-pack/10c40f47a981fe581b41d977fc0d08e705f93b1969c79f48c90bc6fbb43d2bf9.bin": 200,
+      "gamewave-web-pack/4845f3d70eb220aa58507b5d4b568cbb09f21413a0466db32cca5b14e5f9cc1c.bin": 200,
+      "gamewave-web-pack/c27440a64f1299fe9094d537fb594a6a8a17f7d215f54392dad1ea7296d31c3d.bin": 200,
+      "gamewave-web-pack/e8b9266bedf8fec8c03af8659d07acb28bff960fb60600dc5270037c4feabac9.bin": 200,
+      "gamewave-web-pack/86a7bbad1c5a8895d7b711ac41c9d58af377a62dc0accf8a2fa567d0c4baee71.bin": 200,
+      "gamewave-web-pack/609f84da4a69013000e53f2a8069cf3d147002518a321961c973db24f8aa45e8.bin": 200,
+      "gamewave-web-pack/a2de78e6749fd443dbe1b8a4ece1f2e52d8faec727a44aa2cbf1d69233bed726.bin": 200,
+      "gamewave-web-pack/794a0a3ca39372ddee5c5c5f1994ed2c6e8755c49cd515cb65354e30a568ffa2.bin": 200,
+      "gamewave-web-pack/4f279b513586cd626bccc6dabeb152a2cd0c35e32b29763505c2537602a99a75.bin": 200,
+      "gamewave-web-pack/1559abe32890c525e371c6150d9934357ed93ce7abc255ed0c10b4703fa897b8.bin": 200,
+      "gamewave-web-pack/75a785f2fc558c20fb3db1c5c830116b067987e8f8dfad159ae50c8644a0db68.bin": 200,
+      "gamewave-web-pack/8ab2913b13c8a4c3c35dffb9d403a4a0d2fb817e19cc93f27de5e83a13eed752.bin": 200,
+      "gamewave-web-pack/90c595fd8e60230e09e4d9caadd89f1f777158dc2e21a824fc3419448c5f8044.bin": 200,
+      "gamewave-web-pack/7754091e9207cbd101c5163ee9ade0968d60eca9ac7fabffd09d81ec9ad5a52d.bin": 200,
+      "gamewave-web-pack/b46b5c8ab38d99c71bcf8143ac9402fe7c0813de9d5b42bb9a58906537c097fc.bin": 200,
+      "gamewave-web-pack/5b6382893e9f0fa183588ea947f016a69310925141ce974ede058b51d063e985.bin": 200,
+      "gamewave-web-pack/92c93d80ae948e3bbc19a460704b108d2bb3e6d38f78737be1a9c42b431b4d03.bin": 200,
+      "gamewave-web-pack/546c1ea51874e60faa2e274432b5e4c53287e9dc000aee7e0e19f7996eb5ded3.bin": 200,
+      "gamewave-web-pack/58ccaf40a03f0d661129a84d3afabd166c11bda5e7a4310c0f2aba104b1448ba.bin": 200,
+      "gamewave-web-pack/4d300218cd96289245ec2507c42385e1d9051d4d1173aa0136b3846ff3df8eeb.bin": 200,
+      "gamewave-web-pack/ce18e36541a16e7c89033292d6641e14b44fe7bc8f10e14b118e4f9f8b228975.bin": 200,
+      "gamewave-web-pack/b9c1474f0acba4ae3d0077b947862f83d6f127df602dc8ad630f861a5f686e8c.bin": 200,
+      "gamewave-web-pack/cb1f25769283265543d8e645d977bb59a7ca1035adb1f8fb3147091465ba411f.bin": 200,
+      "gamewave-web-pack/78b2da1733b272878d500e177f34d3bcf318dbafd1415cc820bb6e9e6dad3dd9.bin": 200,
+      "gamewave-web-pack/821e74e2ea0c483df5d9fabab9f74727b327b958e007a5bfe05a04bb5c6c72e9.bin": 200,
+      "gamewave-web-pack/a46a621a468d7f9188a2b885e0387a7b746db12a6f8755a5eb671bbbd512f722.bin": 200,
+      "gamewave-web-pack/b66e61dd0ff48197d19d1b740cca0007c505a624b59385c96d99387716737b83.bin": 200,
+      "gamewave-web-pack/47224bd194bd32b4c5383b98e161945afd5db22848fa7388cc3e8b1e46c08ec8.bin": 200,
+      "gamewave-web-pack/93fee185ce7a86c8a5309079f2fbab713620e19679787ddb611078f93e2c1dae.bin": 200,
+      "gamewave-web-pack/c68cc0551a1f39f03e679c17ab92bee384babd289f54134e78db0eaa07cdbbff.bin": 200,
+      "gamewave-web-pack/fcd273fe1e197b56e9ac1007353d308a3eab25fe5a0baf5281ba201e76774884.bin": 200,
+      "gamewave-web-pack/5238f9b8e36ec38b7e3b865e7a08cd62c2475f1902bf0970f7647a24e7778f24.bin": 200,
+      "gamewave-web-pack/da86c7836ba78de377f040bb0f7505668b5ebc350f2abf154adba77972a9557d.bin": 200,
+      "gamewave-web-pack/61ea80d350ec41b1bb4b99444e744a0f6cd39097cb60385680ac46e4fa566186.bin": 200,
+      "gamewave-web-pack/e98db8a196b9e032341d8e73365662a182de279bc514d89a411cb36778a8278e.bin": 200,
+      "review.html": 200
+    },
+    "log": {
+      "boot": 6.841,
+      "station": 18.162,
+      "reading": 24.028,
+      "prologue": 30.448,
+      "story": 49.078,
+      "storyB": 56.134,
+      "play": 63.344,
+      "both": 70.876,
+      "walked": 71.477,
+      "pause": 77.309,
+      "map": 84.209,
+      "resume": 90.343,
+      "pause2": 91.008,
+      "return": 98.997,
+      "review": 115.716,
+      "settings": 189.938,
+      "gameplay": 195.801,
+      "langs": 200.922,
+      "chinese": 209.141,
+      "zhrows": 210.876,
+      "readReal": 246.919
+    },
+    "clicks": [
+      [
+        23.137,
+        "tap",
+        137,
+        146
+      ],
+      [
+        62.044,
+        "tap",
+        774,
+        40
+      ],
+      [
+        69.748,
+        "Start",
+        [
+          [
+            126,
+            281
+          ]
+        ]
+      ],
+      [
+        69.927,
+        "Move",
+        [
+          [
+            126,
+            236
+          ]
+        ]
+      ],
+      [
+        70.11,
+        "Start",
+        [
+          [
+            126,
+            236
+          ],
+          [
+            729,
+            215
+          ]
+        ]
+      ],
+      [
+        70.876,
+        "End",
+        []
+      ],
+      [
+        76.652,
+        "tap",
+        813,
+        60
+      ],
+      [
+        83.52,
+        "tap",
+        422,
+        25
+      ],
+      [
+        89.615,
+        "tap",
+        636,
+        126
+      ],
+      [
+        90.343,
+        "tap",
+        815,
+        61
+      ],
+      [
+        97.208,
+        "tap",
+        416,
+        295
+      ],
+      [
+        189.342,
+        "tap",
+        747,
+        34
+      ],
+      [
+        195.479,
+        "tap",
+        224,
+        143
+      ],
+      [
+        200.573,
+        "tap",
+        649,
+        92
+      ],
+      [
+        208.256,
+        "tap",
+        519,
+        88
+      ],
+      [
+        209.141,
+        "tap",
+        219,
+        332
+      ]
+    ],
+    "browser": "159.0.8154.113",
+    "isolated": true,
+    "title": "Last Train Out",
+    "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+    "fullscreen_button": true,
+    "active": true,
+    "engine": "Godot Engine v4.7.2.stable.custom_build",
+    "renderer": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+    "warm": 28.701,
+    "beforeRead": [
+      "尚未读取。关闭此页即可放弃。",
+      "",
+      true
+    ],
+    "afterRead": [
+      "没有本游戏日志。请核对浏览器、地址和端口。",
+      "找到 0 份　有效 0 行　跳过 0 行　不可读 0 份　不完整 0 份　写满 0 份",
+      true
+    ],
+    "journalEvidence": [
+      101,
+      "release",
+      [
+        "launch"
+      ]
+    ],
+    "afterSetting": [
+      2389,
+      "release",
+      [
+        "launch",
+        "request",
+        "load",
+        "mount",
+        "film",
+        "film",
+        "film",
+        "visible",
+        "ready",
+        "step",
+        "action",
+        "end"
+      ]
+    ],
+    "afterPatch": [
+      "记录有缺口，仅可下载有效行。 文件内通道 release",
+      "找到 1 份　有效 12 行　跳过 0 行　不可读 0 份　不完整 1 份　写满 0 份",
+      false
+    ],
+    "download": "gravefare-review.jsonl",
+    "afterSave": [
+      "已请求下载，请核对本机下载目录。本页数据已清空。",
+      "",
+      true
+    ],
+    "pointer_events": [],
+    "server_exit": 0
+  },
+  "offline_report": {
+    "bytes": 2389,
+    "lines": 12,
+    "channel": "release",
+    "quality": {
+      "bad_lines": 0,
+      "capped": 0,
+      "conflicts": 0,
+      "duplicate_rows": 0,
+      "launches": 1,
+      "missing_sequence": 0,
+      "open_attempts": 0,
+      "unclosed": 1
+    },
+    "counts": {
+      "actions": 1,
+      "continues": 0,
+      "ready": 1,
+      "resolved": 1,
+      "wins": 0,
+      "open": 0,
+      "exits": 1,
+      "ends": {
+        "menu": 1
+      },
+      "restart": 0
+    },
+    "local_summary": {
+      "admitted": 2
+    },
+    "events": [
+      "launch",
+      "request",
+      "load",
+      "mount",
+      "film",
+      "film",
+      "film",
+      "visible",
+      "ready",
+      "step",
+      "action",
+      "end"
+    ],
+    "known_outcomes": [
+      {
+        "event": "end",
+        "chapter": 1,
+        "reason": "menu",
+        "step": "d54_m1_gallery",
+        "source": "select",
+        "active": 152,
+        "combat": {
+          "shots": 6,
+          "hits": 2,
+          "kills": 1,
+          "damage": 40
+        },
+        "hitches": 0,
+        "gaps": 0,
+        "life": 1
+      }
+    ]
+  },
+  "mac": {
+    "test": {
+      "launch": {
+        "exit": 0,
+        "sec": 14.68,
+        "len": 1777,
+        "ok": true,
+        "backend": "gles3",
+        "cancelled": false,
+        "deferred_completed": 0,
+        "deferred_total": 0,
+        "first_batch_ms": 304.963,
+        "first_frame_yielded": true,
+        "must_warm_batches": 4,
+        "must_warm_completed": 8,
+        "must_warm_ms": 1305.941,
+        "must_warm_total": 8,
+        "parallel_session_mode": "none",
+        "plan_build_ms": 1.052,
+        "plan_cache_hit": false,
+        "prefetch_completed": false,
+        "prefetch_started": false,
+        "rd_mali_adaptive": false,
+        "rendering_driver": "opengl3",
+        "rendering_method": "gl_compatibility",
+        "session_started": false,
+        "session_started_after_batch": -1,
+        "skipped_headless": false,
+        "stage": "station",
+        "tier": "high",
+        "timed_out": false,
+        "total_entry_ms": 1334.951,
+        "warm_cache_hit": false,
+        "events": [
+          "launch",
+          "stop"
+        ],
+        "channel": "preview",
+        "atlas_matches_approved": "38495e60af4e9abefa6c69b02760c76c94b6bf3effac0d9215d20de43502243b",
+        "screens": {
+          "hold.png": "d5154d63439cf31e6c3221b3a577badac5604b289e79991d2de31d9c7a6cf945",
+          "glance.png": "e5ef3fc7e7d004ebc13e42968bbc639f1c796e87418887d405435bd0b3ff2805",
+          "terminal.png": "66c20b3fdb5293488605d1cd3d5ed794367f87751471451b0f582a2c6bf99505",
+          "restored.png": "ac898b48413d60251b5929f6a43e3077e4b90d9249d6db5ed14a5b98ddcc01e9",
+          "opening.png": "219d906ba37619393df112c282caac132f50d1efd4dbc7f791ba1fdefb7ee5fc"
+        }
+      },
+      "drivers": {
+        "drivers": {
+          "tests/seven/field_handoff.gd": {
+            "original": "cfd6736b57929f472c965d65c73b3d193dda4c945ec68d6e3d2502ebec149e3a",
+            "external": "cf0ca09d817d72b83422c7c02f4679813ab628696c3c71baac9fb58b8a5531cd"
+          },
+          "tests/induction/field_touch.gd": {
+            "original": "562761a8626f1705705ad5304d7b8faf81fe556f3e6494e8be7417c69be482e6",
+            "external": "cf2524b63a31829ba950e4cb7f12ff87b281fb1a164101815b5c1df85348074f"
+          },
+          "tests/d54/m1_check.gd": {
+            "original": "bbe0aa933bef0d22eabf7ccb3729e0f1af2c84f9ea89fc57d46e776235dd972a",
+            "external": "ca63e1bd5c8b4d7a29fbdce50cb9d6e2b4c92fd00567986ff2c5ab9a5eec9864"
+          },
+          "tests/doom/check_util.gd": {
+            "original": "a806a09ddce529a447185688bf992660eebc77953b92ad7076f4ffbeb573ad98",
+            "external": "a806a09ddce529a447185688bf992660eebc77953b92ad7076f4ffbeb573ad98"
+          },
+          "tests/seven/startup_comparison.gd": {
+            "original": "f3e798d4492b1f4ca770c1b1b9dac2e175dabff836a7e516661be60a01a4d2c5",
+            "external": "f3e798d4492b1f4ca770c1b1b9dac2e175dabff836a7e516661be60a01a4d2c5"
+          },
+          "tests/seven/transit_decode.gd": {
+            "original": "2da46dbf271c1a1a8e599bd68f5a0852c4ff6400301858231638e0af0dda3c18",
+            "external": "134ce5fc1581f4fa600e92f011511d4ce5b1051d112dae22bc305d27ba1b862b"
+          },
+          "tests/seven/pack_ticket.gd": {
+            "original": "d1dd041bcee4ac5615e098f8c5730575e5bffc6664ecd7346766d78003b9d481",
+            "external": "0d47f47695d0980f3938145aeeb77eb1e3399ee82fc9aa00726fa6bb50e7fb9f"
+          },
+          "tests/seven/through_ticket.gd": {
+            "original": "595e4f4ced31cb334614c52f7622c5895bdc568819ade130bfaf92db09820c79",
+            "external": "06cc34e12c01179d3df9147ea90640ba918ac910ca7dba3c4aadc96d1bd7c764"
+          },
+          "tests/seven/night_ticket.gd": {
+            "original": "7ab921d364399bc419168e54ff722e4b49f9023bb3e72fb7947b0004812627d9",
+            "external": "a5b58aa722b96c6d4262b6f3eef3b9febc38ea18c4e6e95abf839e9c606010a0"
+          },
+          "tests/induction/film_audio.gd": {
+            "original": "d8fa0713232cc67f25c8b5b4388e77bf50c4cf4d114edc076ded7d56681cde29",
+            "external": "d8fa0713232cc67f25c8b5b4388e77bf50c4cf4d114edc076ded7d56681cde29"
+          },
+          "tests/seven/transit_replay.gd": {
+            "original": "49f3313ff12da101730b53a72b4de0c31c06ce49f63a087ef8debbcbf4628c8d",
+            "external": "c4538595670d00c1319b1306b6cd470a636b74977c915e403216c9b190a8967d"
+          }
+        },
+        "paths": 29
+      },
+      "cases": {
+        "Handoff": {
+          "test": "field_handoff",
+          "driver": "shipped shell and arm64 runtime",
+          "args": "",
+          "opts": {
+            "fixed": 60,
+            "quit": 2400
+          },
+          "exit": 0,
+          "seconds": 23.17,
+          "errors": 0,
+          "warnings": [
+            "WARNING: Unsupported or empty host language: "
+          ],
+          "marker": "FIELD_HANDOFF_RESULT checks=51 failures=0",
+          "passes": 51,
+          "failures": [],
+          "ok": true,
+          "record": {
+            "choices": [
+              "induction",
+              "induction"
+            ],
+            "failures": [],
+            "passes": 51,
+            "travel": [
+              0.408335894346237,
+              0.408335894346237,
+              0.408334523439407,
+              0.408340454101562
+            ]
+          }
+        },
+        "Ticket": {
+          "test": "pack_ticket",
+          "driver": "shipped shell and arm64 runtime",
+          "args": "channel=host",
+          "opts": {
+            "fixed": 60,
+            "quit": 2500
+          },
+          "exit": 0,
+          "seconds": 5,
+          "errors": 0,
+          "warnings": [
+            "WARNING: Unsupported or empty host language: "
+          ],
+          "marker": "PACK_TICKET_RESULT checks=18 failures=0",
+          "passes": 18,
+          "failures": [],
+          "ok": true,
+          "record": {
+            "channel": "host",
+            "failures": [],
+            "passes": 18
+          }
+        },
+        "Film": {
+          "test": "transit_decode",
+          "driver": "shipped shell and arm64 runtime",
+          "args": "",
+          "opts": {
+            "fixed": 60,
+            "quit": 14000,
+            "res": "854x480"
+          },
+          "exit": 0,
+          "seconds": 19.97,
+          "errors": 0,
+          "warnings": [],
+          "marker": "TRANSIT_DECODE_RESULT checks=379 failures=0",
+          "passes": 379,
+          "failures": [],
+          "ok": true,
+          "record": {
+            "12_delta": {
+              "B": [
+                26.0124063994571,
+                239.519203430973
+              ],
+              "C": [
+                56.4805977802549,
+                222.198000079952
+              ],
+              "main": [
+                3.03821196323031,
+                35.3168097138405
+              ],
+              "main_to_tail": [
+                2.01136208860646,
+                33.5402074456215
+              ],
+              "still_main": [
+                0.123248392425328,
+                13.999999165535
+              ],
+              "still_tail": [
+                0.398910250451922,
+                11.2847978621721
+              ],
+              "tail": [
+                3.07877454801865,
+                35.1122134923935
+              ],
+              "wrap": [
+                2.01367398140203,
+                36.5980097651482
+              ]
+            },
+            "23_delta": {
+              "B": [
+                28.6451998360351,
+                232.287220358849
+              ],
+              "C": [
+                39.7143938074048,
+                232.364607006311
+              ],
+              "main": [
+                1.30404443984156,
+                54.6440090239048
+              ],
+              "main_to_tail": [
+                1.33407577849884,
+                23.2138055562973
+              ],
+              "still_main": [
+                0.0097479376266435,
+                9.99999940395355
+              ],
+              "still_tail": [
+                0,
+                0
+              ],
+              "tail": [
+                1.32590973623774,
+                56.2136135995388
+              ],
+              "wrap": [
+                1.2789892591467,
+                26.7151998728514
+              ]
+            },
+            "34_delta": {
+              "B": [
+                27.2980323905918,
+                205.134796947241
+              ],
+              "C": [
+                50.0648960840954,
+                226.750406362116
+              ],
+              "main": [
+                0.706467615025498,
+                41.56260676682
+              ],
+              "main_to_tail": [
+                1.06905187265011,
+                25.4247986152768
+              ],
+              "still_main": [
+                0.00228520947573097,
+                1.50259986170568
+              ],
+              "still_tail": [
+                0.00230996979767669,
+                1.71520020521712
+              ],
+              "tail": [
+                0.681060193946504,
+                40.624402910471
+              ],
+              "wrap": [
+                1.03495299669205,
+                25.2295954898
+              ]
+            },
+            "45_delta": {
+              "B": [
+                53.5088972152902,
+                227.343598231673
+              ],
+              "C": [
+                41.570646297976,
+                222.723401449621
+              ],
+              "main": [
+                0.5794750868221,
+                29.0998113155365
+              ],
+              "main_to_tail": [
+                0.946994851118682,
+                40.0364072620869
+              ],
+              "still_main": [
+                0.00459149401238219,
+                9.00000706315041
+              ],
+              "still_tail": [
+                0.522361347093811,
+                14.0000067651272
+              ],
+              "tail": [
+                1.04720980230377,
+                31.1744163930416
+              ],
+              "wrap": [
+                0.573003063252113,
+                30.3569966554642
+              ]
+            },
+            "wire_main_615": [
+              22.78,
+              20.36,
+              20.01,
+              18.95,
+              22.1,
+              33.53,
+              36.33,
+              24.49,
+              18.43,
+              19.06,
+              18.9,
+              23.72,
+              26.2,
+              20.13,
+              19.37,
+              19.62
+            ],
+            "wire_main_645": [
+              23.14,
+              20.64,
+              20.52,
+              19.63,
+              21.87,
+              29.1,
+              24.34,
+              20.14,
+              24.06,
+              30.27,
+              23.02,
+              24.29,
+              25.79,
+              20.51,
+              19.35,
+              19.81
+            ],
+            "wire_tail_15": [
+              22.8,
+              20.56,
+              20.39,
+              19.56,
+              21.75,
+              33.81,
+              36.15,
+              24.3,
+              18.48,
+              19.49,
+              19.1,
+              23.53,
+              26.36,
+              19.74,
+              18.64,
+              19.84
+            ],
+            "wire_tail_45": [
+              22.76,
+              20.52,
+              20.26,
+              19.74,
+              22.07,
+              28.99,
+              23.98,
+              20.02,
+              22.83,
+              29.47,
+              24.38,
+              24.16,
+              25.72,
+              19.8,
+              18.66,
+              19.81
+            ]
+          }
+        },
+        "Replay": {
+          "test": "transit_replay",
+          "driver": "shipped shell and arm64 runtime",
+          "args": "--fixture --phone --language=zh",
+          "opts": {
+            "limit": 60,
+            "res": "844x390",
+            "quit": 5600
+          },
+          "exit": 0,
+          "seconds": 42.47,
+          "errors": 0,
+          "warnings": [],
+          "marker": "TRANSIT_REPLAY_RESULT checks=163 failures=0",
+          "passes": 163,
+          "failures": [],
+          "ok": true,
+          "record": {
+            "audio": "Dummy",
+            "capture_times": {
+              "first": 0.0166666666666667,
+              "glance": 20.1000000000001,
+              "hold": 18.6000000000002,
+              "last": 28.2664796666663
+            },
+            "changes": [
+              "1@16",
+              "0@3433",
+              "2@3816",
+              "0@6333",
+              "3@6383",
+              "0@8216",
+              "4@9000",
+              "0@10800",
+              "5@10900",
+              "0@12200",
+              "6@12800",
+              "0@15583",
+              "7@15750",
+              "0@17583",
+              "8@18300",
+              "0@19766",
+              "9@19900",
+              "0@21933",
+              "10@22300",
+              "0@25183",
+              "11@26483",
+              "0@28316"
+            ],
+            "elapsed_ms": 29514,
+            "failures": [],
+            "language": "zh",
+            "last_time": 29.4330926666663,
+            "localized_strings": 240,
+            "meter_clock": {
+              "18.6": 17.4614058956916,
+              "26.48": 24.89179138322,
+              "27.49": 25.820589569161,
+              "28.3": 26.5636281179138,
+              "29.4": 27.585306122449,
+              "6.38": 5.94430839002268,
+              "7.39": 6.87310657596372
+            },
+            "meter_discarded": 0,
+            "meter_seconds": 27.585306122449,
+            "mix_rate": 44100,
+            "passes": 163,
+            "report": "灰线  05  /  东门桥\n48 人全部登车\n用时 0:00\n击杀 0\n近战击杀 0\n受到伤害 0\n恢复护甲 0\n最高同屏敌人 0\n5 / 5",
+            "resolution": "(844, 390)",
+            "tap_peaks_on_mix_clock": [
+              0.570654630661011,
+              0.633779287338257,
+              0.539308726787567,
+              0.636103093624115
+            ],
+            "voice_peak_db": -3.90731644630432,
+            "widest_replay": "de"
+          }
+        },
+        "Start": {
+          "test": "startup_comparison",
+          "driver": "shipped shell and arm64 runtime",
+          "args": "android_loading_test android_audio_test tier=medium strict_entry full_story",
+          "opts": {
+            "limit": 30,
+            "quit": 8500
+          },
+          "exit": 0,
+          "seconds": 90.75,
+          "errors": 0,
+          "warnings": [
+            "WARNING: Unsupported or empty host language: "
+          ],
+          "marker": "STARTUP_COMPARISON_RESULT checks=28 failures=0",
+          "passes": 28,
+          "failures": [],
+          "ok": true,
+          "record": {
+            "ammunition_spent": 1,
+            "android_route": true,
+            "audio_driver": "Dummy",
+            "boot": [
+              {
+                "at_ms": 3163.2,
+                "frame": 27,
+                "ms": 0,
+                "step": "enter_tree"
+              },
+              {
+                "at_ms": 3278.6,
+                "frame": 27,
+                "ms": 22.3,
+                "step": "menus_build"
+              },
+              {
+                "at_ms": 3295.2,
+                "frame": 27,
+                "ms": 4.3,
+                "step": "ready_wiring"
+              },
+              {
+                "at_ms": 3297.2,
+                "frame": 27,
+                "ms": 1.6,
+                "step": "backdrop_instantiate"
+              },
+              {
+                "at_ms": 3385.7,
+                "frame": 28,
+                "ms": 1.5,
+                "step": "backdrop_attach"
+              },
+              {
+                "at_ms": 4285.2,
+                "frame": 38,
+                "ms": 916.2,
+                "step": "station_ready"
+              }
+            ],
+            "cache_first_hit": {},
+            "durations_ms": {
+              "blast_to_draw": 19.656,
+              "chapter_to_control": 83801.408,
+              "chapter_to_movement": 83847.646,
+              "chapter_to_opening": 13810.626,
+              "chapter_to_story": 14057.052,
+              "fire_to_draw": 33.311,
+              "fire_to_event": 0.411,
+              "menu_to_accept": 26.603,
+              "move_to_draw": 45.927,
+              "story_to_control": 69744.356,
+              "windup_to_blast": 813.321
+            },
+            "enemy_in_frustum": true,
+            "engine": "4.7.2-stable (custom_build)",
+            "explosion": {
+              "damage": 40,
+              "kind": "scripted_bloater",
+              "radius": 3.5,
+              "slot_visible": true
+            },
+            "failures": [],
+            "first_content": "loading_curtain",
+            "first_enemy_kind": "xeno",
+            "first_map_rect": [
+              24,
+              14,
+              472,
+              93
+            ],
+            "frame_windows": {
+              "blast_draw": {
+                "draw_index": 2254,
+                "frames": 6,
+                "peak_including_trigger_ms": 38.091,
+                "trigger_frame_ms": 38.091
+              },
+              "control": {
+                "draw_index": 2210,
+                "frames": 6,
+                "peak_including_trigger_ms": 63.644,
+                "trigger_frame_ms": 63.644
+              },
+              "first_enemy": {
+                "draw_index": 2215,
+                "frames": 6,
+                "peak_including_trigger_ms": 34.989,
+                "trigger_frame_ms": 28.814
+              },
+              "menu_draw": {
+                "draw_index": 46,
+                "frames": 6,
+                "peak_including_trigger_ms": 61.563,
+                "trigger_frame_ms": 34.238
+              },
+              "shot_draw": {
+                "draw_index": 2212,
+                "frames": 6,
+                "peak_including_trigger_ms": 33.488,
+                "trigger_frame_ms": 33.488
+              }
+            },
+            "max_fps": 30,
+            "moved_m": 0.0202102661132812,
+            "muzzle": {
+              "primed": 2,
+              "serial_delta": 1,
+              "visible_on_shot_draw": true
+            },
+            "passes": 28,
+            "rendering_method": "gl_compatibility",
+            "requested_tier": "medium",
+            "route": "full_story",
+            "scale": 1,
+            "since_request_ms": {
+              "blast": 88746.682,
+              "blast_draw": 88766.338,
+              "chapter_mounted": 5425.475,
+              "chapter_tap": 3522.607,
+              "control": 87324.015,
+              "fire_input": 87370.43,
+              "first_content": 482.449,
+              "first_draw": 482.449,
+              "first_enemy": 87461.546,
+              "game_root": 2393.767,
+              "main": 498.336,
+              "menu_draw": 3496.282,
+              "move_input": 87324.326,
+              "moved": 87370.253,
+              "opening_ready": 17333.233,
+              "request": 0,
+              "shot": 87370.841,
+              "shot_draw": 87403.741,
+              "spawn_bloater": 87930.618,
+              "story_draw": 17579.659,
+              "tap_accepted": 3522.885,
+              "tap_returned": 3522.891,
+              "windup": 87933.361
+            },
+            "tier": "medium",
+            "viewport": "(1280, 720)",
+            "watched_scripts": 29,
+            "weapon": "bolter"
+          }
+        }
+      },
+      "total_assertions": 639
+    },
+    "note": "Apple M2 real extracted app, private profile. External drivers all ran on the enclosed runtime and original PCK without script injection into that archive. Denied gate uses the SDK negative option, and replay uses the terminal widget fixture. No grants. Dummy audio. No hosted or independent player claims."
+  },
+  "candidate": {
+    "edition": "world",
+    "game_id": "g_b903c9a70c79",
+    "version": "0.1.0",
+    "sdk": "1.5.30",
+    "archives": [
+      {
+        "size_bytes": 338066906,
+        "sha256": "7a2ddcde097fb02a1c81b08809ff3bcc0a237925699d9c00a674a4a5e7fbdf07",
+        "name": "Gravefare-Mac-arm64.zip",
+        "files": 28,
+        "crc": true,
+        "pck": {
+          "size_bytes": 384862956,
+          "sha256": "6627179e00c918adea7bfa297ae9623f2c143e8e5c872c861fc5769096907059",
+          "entries": 5578,
+          "required": 1284,
+          "voice_files": 91,
+          "approved_movie_files": 9
+        }
+      },
+      {
+        "size_bytes": 342843877,
+        "sha256": "8400bb6aaabfcb1d2962d7268d92f368c90e8fd8215f53d3a2fe90c0642257d2",
+        "name": "Gravefare-Web.zip",
+        "files": 70,
+        "crc": true,
+        "pck": {
+          "size_bytes": 420780876,
+          "sha256": "9d627f055678abed7438b5146945bbc244751a89bb9df663e13311e7581ca16c",
+          "entries": 5492,
+          "required": 1211,
+          "voice_files": 91,
+          "approved_movie_files": 9
+        }
+      }
+    ],
+    "licenses": 16,
+    "ad_hoc_verified": true,
+    "notarized": false,
+    "review_sha256": "bfbdaf1a2090f6baaa70fd20d42df063e0cc8a340ec34681f1fa03c7d6480770",
+    "icons": {
+      "Seven.icns": "a838b1530f3870e23f93c7fb50fb45d6c9b6ac3724d69ae4baca669af31480b7",
+      "index.icon.png": "924cb2273515c0449abbf3c300bc7d3456489e105c6af175c3c4e27ba00683c7",
+      "index.apple-touch-icon.png": "8325c8202e680634e50f309faa87de2eaaf72f8d9f29fd6890f1c42fe3911938"
+    },
+    "web_chunks": 40,
+    "runtime_checked": false
+  }
+}
