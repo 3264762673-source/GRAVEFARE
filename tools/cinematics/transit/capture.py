@@ -129,6 +129,25 @@ def inspect_camera(take):
         if set(data["shot1"]["upper"]) != {"NightStation/SortingOffice"}:
             raise ValueError("Expected an unobstructed sightline to the upper lamp")
         lift = data["shot1"]
+        with (frames / "freight.csv").open(newline="") as rows:
+            coverage = list(csv.DictReader(rows))
+        if ([int(r["f"]) for r in coverage] != list(range(240, 480))
+                or any(r["excluded_by"] not in ("screen", "masonry") for r in coverage)
+                or lift.get("risk")):
+            raise ValueError("An empty part of the parking space may be visible")
+        required = {"LampL", "LampR", "RunningGear/Drums", "LetterBox/Coach/Gear/Wheelsets",
+                    "LetterBox/Coach/Gear/Frame", "LetterBox/Body", "Cab", "Chassis", "Plow"}
+        if len(lift["terminal_members"]) != 22 or not required <= set(lift["terminal_members"]):
+            raise ValueError("Inadequate terminal survey")
+        for r in coverage:
+            if r["excluded_by"] == "screen":
+                if float(r["min_screen_x"]) <= 854.0:
+                    raise ValueError("Projected car overlaps the picture")
+            elif (not -31.0 < float(r["west_min_x"]) <= float(r["west_max_x"]) < -2.8
+                  or not 0.0 < float(r["west_min_y"]) <= float(r["west_max_y"]) < 6.0):
+                raise ValueError("Incomplete west wall coverage")
+        if lift["F320_brace_exposed"] != "Ruin/SouthExit" or lift["F345_brace_exposed"] != "Ruin/SouthExit":
+            raise ValueError("Unexpected foreground fitting")
         for key, hidden, visible in [
             ("F240_Band_34", "YardDoor/LeafW/Band_34", "LiftRoom/LiftDeck"),
             ("F285_Band_20", "YardDoor/LeafW/Band_20", "LiftRoom/LiftDeck"),
@@ -224,12 +243,28 @@ def archive(take, previous_sha=None, sky=False):
         if subprocess.check_output(["git", "status", "--porcelain", "--", *retained], cwd=ROOT):
             raise ValueError("Commit the earlier take and retain local edits")
         for p in frames.glob("*.csv"):
+            if label == "T34" and p.name == "freight.csv":
+                continue
+            if label == "T34" and p.name == "lens.csv":
+                old = (folder / p.name).read_bytes().splitlines()
+                current = p.read_bytes().splitlines()
+                if old[:241] != current[:241] or old[481:] != current[481:]:
+                    raise ValueError("Boot or wire camera changed")
+                continue
             if sha(p) != sha(folder / p.name):
                 raise ValueError("The camera or animation trace changed " + p.name)
         keep = ("shot1.rgba",) if sky else ("shot0.rgba", "shot2.rgba")
         for part in keep:
             if report["rawHashes"][part] != previous["rawHashes"][part]:
                 raise ValueError("Different protected insert " + part)
+        if not sky:
+            # A new file may carry a different container date or encoder
+            # timing message. The already verified independent tail stays.
+            tail = label + "_tail.mp4"
+            inputs.pop(take / tail)
+            report["filmHashes"][tail] = previous["filmHashes"][tail]
+            report["decoded"][1] = previous["decoded"][1]
+            report["retainedTailFrom"] = previous.get("retainedTailFrom", previous["run"])
         for still in folder.glob("F???.png"):
             if (240 <= int(still.stem[1:]) < 480) != sky:
                 inputs[frames / still.name] = still

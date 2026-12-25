@@ -7,18 +7,18 @@
     {
       "cuts": {
         "239-240": {
-          "changed": 404949,
-          "mean": 19.952088212334115,
-          "peak": 187
+          "changed": 406629,
+          "mean": 24.025885538641685,
+          "peak": 180
         },
         "479-480": {
-          "changed": 406791,
-          "mean": 43.33590700624512,
+          "changed": 406778,
+          "mean": 43.33604849726776,
           "peak": 193
         },
         "599-600": {
-          "changed": 63926,
-          "mean": 0.17135782591725215,
+          "changed": 63514,
+          "mean": 0.1703917837626854,
           "peak": 62
         },
         "659-660": {
@@ -33,7 +33,7 @@
       "exactPresentationTimes": 720,
       "file": "T34.mp4",
       "maxLoopMeanStep": 0.48411397345823576,
-      "maxMeanY": 85.29863631928181,
+      "maxMeanY": 85.86988924668228,
       "minMeanY": 28.863424570647933,
       "movingDecodedPhases": 60,
       "peakCycleYChange": 34,
@@ -220,6 +220,15 @@
       },
       "F320_Plank_exposed": "Track/Bed/Ballast",
       "F320_Plank_pixel": "(728.6469, 409.1714)",
+      "F320_brace": {
+        "Generated/Navigation/Geometry/LiftRoom/WallW": 6.056121826171875,
+        "Generated/Navigation/Geometry/Walls/N_dw": 4.656131744384766,
+        "Generated/Navigation/Geometry/Walls/N_w": 4.9937920570373535,
+        "Ruin/Scatter/Residue": 4.640729904174805,
+        "Ruin/SouthExit": 3.2254278659820557
+      },
+      "F320_brace_exposed": "Ruin/SouthExit",
+      "F320_brace_pixel": "(170.0001, 208.9999)",
       "F320_register": {
         "Generated/Navigation/Geometry/LiftRoom/Floor": 9.212592124938965,
         "Generated/Navigation/Geometry/LiftRoom/LiftDeck": 9.164133071899414,
@@ -230,6 +239,37 @@
       },
       "F320_register_exposed": "Generated/Navigation/Geometry/Walls/N_dw",
       "F320_register_pixel": "(473.0, 250.0)",
+      "F345_brace": {
+        "Generated/Navigation/Geometry/LiftRoom/WallW": 6.173142433166504,
+        "Generated/Navigation/Geometry/Walls/N_dw": 4.097505569458008,
+        "NightStation/MailTerminal/Returns": 3.895576000213623,
+        "Ruin/Scatter/Residue": 4.084774971008301,
+        "Ruin/SouthExit": 2.906172037124634
+      },
+      "F345_brace_exposed": "Ruin/SouthExit",
+      "F345_brace_pixel": "(388.0, 220.0)",
+      "bbox_Beacon": "[P: (-0.152169, 3.31, -53.76), S: (0.304338, 0.32, 0.32)]",
+      "bbox_Cab": "[P: (-1.3, 1.1, -54.3), S: (2.6, 1.77, 2.300003)]",
+      "bbox_Chassis": "[P: (-1.26516, 0.638, -54.302), S: (2.53032, 0.465, 6.604004)]",
+      "bbox_Deck": "[P: (-1.3, 1.1, -52.0), S: (2.6, 0.17, 4.300003)]",
+      "bbox_LampL": "[P: (-1.06, 1.548, -54.364), S: (0.22, 0.22, 0.083)]",
+      "bbox_LampR": "[P: (0.84, 1.548, -54.364), S: (0.22, 0.22, 0.083)]",
+      "bbox_LetterBox/Body": "[P: (-1.498, 1.048, -54.306), S: (2.996, 2.183, 6.516998)]",
+      "bbox_LetterBox/Coach/Gear/Frame": "[P: (-1.5255, 0.475, -54.153), S: (3.051, 2.835, 6.555)]",
+      "bbox_LetterBox/Coach/Gear/Wheelsets": "[P: (-1.29, 0.178345, -53.86166), S: (2.58, 0.923311, 5.723309)]",
+      "bbox_LetterBox/Coach/Port": "[P: (-1.516, 1.2285, -51.9695), S: (0.291, 0.7575, 4.199001)]",
+      "bbox_LetterBox/Coach/Satchel/RegisteredPost": "[P: (-1.110594, 1.333084, -51.238), S: (2.227916, 1.068916, 3.238991)]",
+      "bbox_LetterBox/Coach/Starboard": "[P: (1.225, 1.2285, -51.9585), S: (0.291, 0.7575, 4.199001)]",
+      "bbox_LetterBox/East": "[P: (0.367, 2.369, -50.826), S: (0.262, 0.292, 2.077499)]",
+      "bbox_LetterBox/East/Ferrule": "[P: (0.34075, 2.365, -50.8255), S: (0.3145, 0.346, 2.0825)]",
+      "bbox_LetterBox/MailLuggage/Holdalls": "[P: (-1.43504, 0.9715, -51.6315), S: (2.87008, 1.195957, 4.040859)]",
+      "bbox_LetterBox/West": "[P: (-0.629, 2.369, -50.826), S: (0.262, 0.292, 2.077499)]",
+      "bbox_LetterBox/West/Ferrule": "[P: (-0.65525, 2.365, -50.8255), S: (0.3145, 0.346, 2.0825)]",
+      "bbox_Plow": "[P: (-1.45, 0.397675, -54.8412), S: (2.9, 1.14465, 0.782402)]",
+      "bbox_RailL": "[P: (-1.3, 1.27, -51.95), S: (0.14, 0.6, 4.199997)]",
+      "bbox_RailR": "[P: (1.16, 1.27, -51.95), S: (0.14, 0.6, 4.199997)]",
+      "bbox_RunningGear/Drums": "[P: (-1.251, 0.178345, -53.86166), S: (2.502, 0.923311, 5.723312)]",
+      "bbox_Slit": "[P: (-1.50796, 0.4245, -54.4935), S: (3.02696, 3.2705, 2.449501)]",
       "cell": "(-8.0, 4.861, -43.719)",
       "deck_y": 0.019999999552965164,
       "envelope": {
@@ -276,6 +316,7 @@
       ],
       "mm": 35.0,
       "origin": "(-2.9, 0.02, -51.0)",
+      "original_sightlines": "F-prefixed probes repeat the pre-pan witness angles.",
       "person": {
         "limits_mm": [
           0.32874010503292084,
@@ -292,15 +333,44 @@
         "Generated/Navigation/Geometry/Walls/N_dw": 3.1768269538879395,
         "NightStation/MailTerminal/Returns": 2.935803174972534
       },
+      "receiver": "[P: (-1.97, -0.136, -54.94), S: (3.94, 0.712, 7.879997)]",
+      "receiver_projection": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.22, -51.0)]",
       "sole_centres": [
         "(-2.658275, -50.93482)",
         "(-3.163251, -51.16787)"
       ],
       "source": "res://game/greyline/yard/FieldRailyard.tscn",
       "stopped": 227,
+      "terminal_datum": "[X: (1.0, 0.0, 0.0), Y: (0.0, 1.0, 0.0), Z: (0.0, 0.0, 1.0), O: (0.0, 0.22, -51.0)]",
+      "terminal_envelope": "[P: (-1.97, -0.136, -54.94), S: (3.94, 3.831, 7.879997)]",
+      "terminal_members": [
+        "Chassis",
+        "Cab",
+        "Slit",
+        "Plow",
+        "LampL",
+        "LampR",
+        "Deck",
+        "RailL",
+        "RailR",
+        "Beacon",
+        "RunningGear/Drums",
+        "LetterBox/Body",
+        "LetterBox/West",
+        "LetterBox/West/Ferrule",
+        "LetterBox/East",
+        "LetterBox/East/Ferrule",
+        "LetterBox/MailLuggage/Holdalls",
+        "LetterBox/Coach/Port",
+        "LetterBox/Coach/Starboard",
+        "LetterBox/Coach/Satchel/RegisteredPost",
+        "LetterBox/Coach/Gear/Frame",
+        "LetterBox/Coach/Gear/Wheelsets"
+      ],
       "upper": {
         "NightStation/SortingOffice": 1.2891780138015747
-      }
+      },
+      "west_wall": "[P: (-31.0, 0.0, -45.0), S: (28.2, 6.0, 1.0)]"
     },
     "shot2": {
       "cable": "(-9.659172, 5.186216, -0.331407)",
@@ -319,11 +389,11 @@
     "size": "(854, 480)"
   },
   "filmHashes": {
-    "T34.mp4": "c5547b1c170d6bfe2455233a534279f34aea5030174f06cf16e62796fbe60f4e",
+    "T34.mp4": "e7edcf15194e6b84a55aa67ea79d4d52376fe958b4e9c8d7b19e8618a9bdf1d3",
     "T34_tail.mp4": "80a54bb75c6cce7add651122abfa4bcce519393d1e34dbe63a54799b52e172ad"
   },
   "id": "T34",
-  "middleRevisionOf": "7959dd28a62106679ed8cf616b97b359aa5a556f38a4d310a4a277dde3b74e05",
+  "middleRevisionOf": "c5547b1c170d6bfe2455233a534279f34aea5030174f06cf16e62796fbe60f4e",
   "raw": {
     "changedArea": 1280,
     "equalPairs": 60,
@@ -339,20 +409,21 @@
   },
   "rawHashes": {
     "shot0.rgba": "9cb73cebc4f109f01660b8068eae5784053b20bb0b2810ebd2a3ce98fd5e26c3",
-    "shot1.rgba": "501817563af6805b13465c3202612e71dce0b102b59a8c6fd3bceb6217516301",
+    "shot1.rgba": "c812cc749dbccaa017a12d8b07292661df0a96edb22f5da3267adc530f7b1015",
     "shot2.rgba": "177f5ade0dd64de00c405b50f7a6766b35c40eb71f642437892257041c3d32d3"
   },
-  "run": "20261226-034352-transit-t34-b-film-57ee",
+  "retainedTailFrom": "20261226-034352-transit-t34-b-film-57ee",
+  "run": "20261226-035937-transit-t34-c-film-ce60",
   "scriptHashes": {
-    "camera.gd": "b26124ac73d24b86e06a1a0d8c47075722596fb113c5e8415897e7693ec9349d",
+    "camera.gd": "07ca5155a2ff9da0f561a67946c6e25f159a0654cb50b529b62f3c958560f687",
     "coach_set.gd": "4357557e98589457d99112a45b27a57e093651c3881fc1d087e0d5e4278fbe4f",
     "contact.gd": "ac66343789e55a96adaf3ddd03af9e6e97c69abff27a1b89c863e4c2fb66534f",
-    "daybreak.gd": "590c1cee9374a4c319899d7b0c1aa580b4d7e7d9f4ad20b89d8c634207dd96ad",
+    "daybreak.gd": "39a6cbfbeabe48dbbed7647f4ece2e2cb8e7b10924db8aadf599c20a9a37dcd5",
     "footing.gd": "023ad13fca41eadf52fb0c0417ef27ac8e8f2e634ebc36d1ba5be0cd9456ca66",
     "iron.gd": "ae49410e14cc1f37ac439676399d3c2ae10a83d43e5f091eb70afeb6a0cea38a",
     "rail.gd": "5fc110c3c81395eb2291065a7d1e34e08e08a11620981000f82097db6e1b8602",
     "rig.gd": "f391f45aea79898bd751b8b30657bf639bbb888375627b4b3927ed8eb981aa1c",
-    "shaft.gd": "3db124b51604b91f7e6cdda0e992e414ebacb70050913df707fccb1a0c7056e1",
+    "shaft.gd": "81dcfdf297623afe3e9e3e514db382b9858cfea69b1572385fd01f3a64f1518c",
     "stride.gd": "aa69a5863618af60d4bce57f7aa8e7d8a32ae8ed7cfb7ca10bf7d557cf778b51",
     "unit.gd": "9404174efcec4f1bca866a9d0f98600e488cf6498132424328adcd59a9c51768"
   }

@@ -11,6 +11,11 @@ var actor: FOOTING
 var plate: ShaderMaterial
 var wire: MeshInstance3D
 var lowpoint: Vector3
+var freight: AABB
+var baffle: AABB
+var logbook: FileAccess
+var boxes: Array[AABB] = []
+var members: Array[String] = []
 
 
 func set_up(stage: Node3D, camera: Camera3D, part: int, folder: String) -> void:
@@ -38,6 +43,7 @@ func settle() -> void:
 		_rings()
 	elif shot == 1:
 		_cage()
+		_envelope()
 	else:
 		_span()
 
@@ -313,6 +319,16 @@ func frame(f: int) -> void:
 		actor.settle_deck(f)
 		if marks.has("masked") and f in [0, 45, 58, 60, 64, 80]:
 			_occlusion(f)
+		var pan_west := (
+				(0.295 + 0.084 * smoothstep(1.02, 3.21, t))
+				* (1.0 - smoothstep(5.27, 7.05, t))
+		)
+		eye.rotate_y(pan_west)
+		if logbook:
+			_clear(f)
+			if f in [80, 105]:
+				var px := Vector2(170.0, 209.0) if f == 80 else Vector2(388.0, 220.0)
+				_before_after(f, "brace", eye.global_position + eye.project_ray_normal(px) * 12.0)
 		measured = actor.joint(&"Head") if t < 3.5 else LAMP
 		key = "visor" if t < 3.5 else "cell"
 		loop = pass_wall
@@ -326,3 +342,114 @@ func frame(f: int) -> void:
 			plate.set_shader_parameter(&"wind", arc)
 			measured = wire.to_global(lowpoint + Vector3(0.0, 0.48 * arc, arc))
 			key = "wire"
+
+
+func _envelope() -> void:
+	# Carry the complete visible car envelope to the terminal bogie transform.
+	# No mission, register or live vehicle is advanced for this inspection.
+	var cart: Node3D = field.get_node("Track/Cart")
+	var line: Path3D = field.get_node("Track/Path")
+	var curve := line.curve
+	var length := curve.get_baked_length()
+	var p := curve.sample_baked(length, true)
+	var rear := curve.sample_baked(length - float(cart.bogie_half_spacing), true)
+	var direction := p - rear
+	direction.y = 0.0
+	var end := (
+			line.global_transform
+			* Transform3D(Basis.looking_at(direction.normalized(), Vector3.UP), p)
+	)
+	var dock: Node3D = field.get_node("Waypoints/LiftCenter")
+	var transfer := end * cart.global_transform.affine_inverse()
+	var parts: Array[String] = []
+	freight = AABB(dock.global_position, Vector3.ZERO)
+	for n: Node in cart.find_children("*", "GeometryInstance3D", true, false):
+		var shaped := n as GeometryInstance3D
+		if not shaped.is_visible_in_tree() or shaped is GPUParticles3D or shaped is CPUParticles3D:
+			continue
+		var extent := transfer * shaped.global_transform * shaped.get_aabb()
+		freight = freight.merge(extent)
+		# TrackContact is a closed receiver for running_gear.gdshader.
+		# The corners of the depth volume do not contain vehicle geometry.
+		if cart.get_path_to(n) == NodePath("RunningGear/TrackContact"):
+			shaped.global_transform = transfer * shaped.global_transform
+			marks["receiver"] = str(extent)
+			marks["receiver_projection"] = str(shaped.global_transform)
+			continue
+		boxes.append(extent)
+		members.append(str(cart.get_path_to(n)))
+		marks["bbox_" + members.back()] = str(extent)
+		parts.append(str(cart.get_path_to(n)))
+	if (
+			(end.origin - dock.global_position - Vector3.UP * 0.22).length() > 0.002
+			or not parts.has("LampL")
+			or not parts.has("LampR")
+			or boxes.size() != 22
+	):
+		issues.append("Incorrect terminal survey")
+	for label: String in ["N_w", "N_dw"]:
+		var west: MeshInstance3D = field.get_node("Generated/Navigation/Geometry/Walls/" + label)
+		var slab := west.global_transform * west.get_aabb()
+		baffle = slab if label == "N_w" else baffle.merge(slab)
+	marks["terminal_datum"] = str(end)
+	marks["terminal_members"] = parts
+	marks["terminal_envelope"] = str(freight)
+	marks["west_wall"] = str(baffle)
+	marks["original_sightlines"] = "F-prefixed probes repeat the pre-pan witness angles."
+	logbook = FileAccess.open(out.path_join("freight.csv"), FileAccess.WRITE)
+	logbook.store_line(
+			"f,min_screen_x,west_min_x,west_max_x,west_min_y,west_max_y,excluded_by,nearest,union_x"
+	)
+
+
+func _clear(f: int) -> void:
+	# Check the eight corners of each visible part separately. The masonry
+	# test includes the larger shadow volume and the painted rail seat.
+	# Positive depth makes projection onto both of these planes convex.
+	var min_u := INF
+	var eye_at := eye.global_position
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for i: int in 8:
+		var corner := freight.get_endpoint(i)
+		if eye.is_position_behind(corner):
+			issues.append("Unexpected corner depth")
+			return
+		min_u = minf(min_u, eye.unproject_position(corner).x)
+		var k := (baffle.end.z - eye_at.z) / (corner.z - eye_at.z)
+		var q := eye_at.lerp(corner, k)
+		var xy := Vector2(q.x, q.y)
+		lo = lo.min(xy)
+		hi = hi.max(xy)
+	var on_wall := (
+			lo.x > baffle.position.x
+			and hi.x < baffle.end.x
+			and lo.y > baffle.position.y
+			and hi.y < baffle.end.y
+	)
+	var outer := min_u
+	var nearest := ""
+	min_u = INF
+	for index: int in boxes.size():
+		for n: int in 8:
+			var x := eye.unproject_position(boxes[index].get_endpoint(n)).x
+			if x < min_u:
+				min_u = x
+				nearest = members[index]
+	var screen := min_u > float(eye.get_viewport().size.x)
+	var why := "screen" if screen else ("masonry" if on_wall else "risk")
+	logbook.store_line(
+			"%d,%.4f,%.4f,%.4f,%.4f,%.4f,%s,%s,%.4f"
+			% [f + 240, min_u, lo.x, hi.x, lo.y, hi.y, why, nearest, outer]
+	)
+	if not screen and not on_wall:
+		var risk: Array = marks.get("risk", [])
+		risk.append(f + 240)
+		marks["risk"] = risk
+		issues.append("Terminal sightline at %d" % (f + 240))
+
+
+func done() -> Dictionary:
+	if logbook:
+		logbook.close()
+	return super()
