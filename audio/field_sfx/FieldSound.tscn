@@ -79,6 +79,7 @@ playback_type = 1
 [node name="Handwork" parent="." instance=ExtResource("handwork")]
 
 [node name="Machines" type="Node" parent="."]
+process_mode = 1
 script = ExtResource("machines")
 exhaust = ExtResource("take_bleed")
 elevator = ExtResource("take_lift")
