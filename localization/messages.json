@@ -2,6 +2,291 @@
   "schema_version": 1,
   "source_language": "en",
   "messages": {
+    "after.replay": {
+      "translations": {
+        "zh": "回看《两声之后》",
+        "en": "After Two Taps",
+        "zh-hant": "回看《兩聲之後》",
+        "ja": "二度の合図の後",
+        "ko": "두 번의 노크 뒤",
+        "id": "Dua Ketukan",
+        "de": "Zweimal klopfen",
+        "fr": "Deux coups",
+        "es": "Dos golpes",
+        "pt": "Duas batidas",
+        "it": "Due colpi",
+        "pl": "Dwa stuknięcia",
+        "tr": "İki tık sonra",
+        "th": "หลังเคาะสองที",
+        "nl": "Twee klopjes"
+      }
+    },
+    "after.watch": {
+      "translations": {
+        "zh": "观看《两声之后》",
+        "en": "Watch After Two Taps",
+        "zh-hant": "觀看《兩聲之後》",
+        "ja": "「二度の合図の後」を見る",
+        "ko": "두 번의 노크 뒤 보기",
+        "id": "Tonton Setelah Dua Ketukan",
+        "de": "Nach zwei Klopfzeichen ansehen",
+        "fr": "Voir Après deux coups",
+        "es": "Ver Tras dos golpes",
+        "pt": "Ver Depois de duas batidas",
+        "it": "Guarda Dopo due colpi",
+        "pl": "Obejrzyj „Po dwóch stuknięciach”",
+        "tr": "İki Tık Sonra’yı izle",
+        "th": "ชมเรื่อง หลังเคาะสองที",
+        "nl": "Bekijk Na twee klopjes"
+      }
+    },
+    "after.return": {
+      "translations": {
+        "zh": "轻触画面、点击或按 Esc 返回",
+        "en": "Tap, click or press Esc to return",
+        "zh-hant": "輕觸畫面、點擊或按 Esc 返回",
+        "ja": "タップ、クリック、Escで戻る",
+        "ko": "탭, 클릭 또는 Esc로 돌아가기",
+        "id": "Ketuk, klik, atau tekan Esc untuk kembali",
+        "de": "Tippen, klicken oder Esc zum Zurückkehren",
+        "fr": "Touchez, cliquez ou appuyez sur Échap pour revenir",
+        "es": "Toca, haz clic o pulsa Esc para volver",
+        "pt": "Toque, clique ou pressione Esc para voltar",
+        "it": "Tocca, fai clic o premi Esc per tornare",
+        "pl": "Dotknij, kliknij lub naciśnij Esc, by wrócić",
+        "tr": "Dönmek için dokun, tıkla veya Esc’ye bas",
+        "th": "แตะ คลิก หรือกด Esc เพื่อกลับ",
+        "nl": "Tik, klik of druk op Esc om terug te gaan"
+      }
+    },
+    "after.unavailable": {
+      "translations": {
+        "zh": "暂时无法播放",
+        "en": "Film unavailable",
+        "zh-hant": "暫時無法播放",
+        "ja": "再生できません",
+        "ko": "영상을 재생할 수 없습니다",
+        "id": "Film tidak tersedia",
+        "de": "Film nicht verfügbar",
+        "fr": "Film indisponible",
+        "es": "Película no disponible",
+        "pt": "Filme indisponível",
+        "it": "Film non disponibile",
+        "pl": "Film niedostępny",
+        "tr": "Film kullanılamıyor",
+        "th": "เล่นวิดีโอไม่ได้",
+        "nl": "Film niet beschikbaar"
+      }
+    },
+    "after.line.01": {
+      "translations": {
+        "zh": "夜班工人修好了这辆货运列车。\n车上有四十七个人。",
+        "en": "We got a freight train running.\nForty-seven of us aboard.",
+        "zh-hant": "夜班工人修好了這輛貨運列車。\n車上有四十七個人。",
+        "ja": "夜勤の連中が貨物列車を直したの。\n乗ってるのは47人。",
+        "ko": "화물열차를 고쳤어.\n47명이 타고 있어.",
+        "id": "Kereta barang sudah jalan.\nAda 47 orang di sini.",
+        "de": "Unser Güterzug fährt wieder.\nWir sind 47 an Bord.",
+        "fr": "On a remis un train de fret en marche.\nOn est 47 à bord.",
+        "es": "Hemos puesto en marcha un tren de carga.\nSomos 47 a bordo.",
+        "pt": "Conseguimos ligar um trem de carga.\nSomos 47 a bordo.",
+        "it": "Abbiamo rimesso in moto un treno merci.\nSiamo in 47 a bordo.",
+        "pl": "Uruchomiliśmy pociąg towarowy.\nJedzie nas 47.",
+        "tr": "Bir yük trenini çalıştırdık.\nTrende 47 kişiyiz.",
+        "th": "รถไฟสินค้าวิ่งได้แล้ว\nบนรถมีเรา 47 คน",
+        "nl": "We hebben een goederentrein aan de praat gekregen.\nWe zijn met 47."
+      }
+    },
+    "after.line.02": {
+      "translations": {
+        "zh": "你还活着吗？说不了话就敲两下。",
+        "en": "Still alive?\nIf you can't talk, tap twice.",
+        "zh-hant": "你還活著嗎？說不了話就敲兩下。",
+        "ja": "生きてる？　話せなければ2回たたいて。",
+        "ko": "살아 있어요?\n말 못 하면 두 번 두드려 봐요.",
+        "id": "Masih hidup?\nKalau tak bisa bicara, ketuk dua kali.",
+        "de": "Lebst du noch?\nWenn du nicht reden kannst, klopf zweimal.",
+        "fr": "Tu es en vie ?\nSi tu ne peux pas parler, frappe deux fois.",
+        "es": "¿Sigues vivo?\nSi no puedes hablar, da dos golpes.",
+        "pt": "Ainda está vivo?\nSe não puder falar, bata duas vezes.",
+        "it": "Sei vivo?\nSe non riesci a parlare, batti due colpi.",
+        "pl": "Żyjesz?\nJeśli nie możesz mówić, stuknij dwa razy.",
+        "tr": "Hayatta mısın?\nKonuşamıyorsan iki kez vur.",
+        "th": "ยังอยู่ไหมคะ\nถ้าพูดไม่ได้ก็เคาะสองทีนะ",
+        "nl": "Leef je nog?\nKlop twee keer als je niet kunt praten."
+      }
+    },
+    "after.line.03": {
+      "translations": {
+        "zh": "[敲击两下]",
+        "en": "[Two taps]",
+        "zh-hant": "[敲擊兩下]",
+        "ja": "[ノックが2回]",
+        "ko": "[두 번 두드리는 소리]",
+        "id": "[Dua ketukan]",
+        "de": "[Zweimaliges Klopfen]",
+        "fr": "[Deux coups]",
+        "es": "[Dos golpes]",
+        "pt": "[Duas batidas]",
+        "it": "[Due colpi]",
+        "pl": "[Dwa stuknięcia]",
+        "tr": "[İki tık]",
+        "th": "[เสียงเคาะสองที]",
+        "nl": "[Twee klopjes]"
+      }
+    },
+    "after.line.04": {
+      "translations": {
+        "zh": "南岸交给我。",
+        "en": "I'll hold the south bank.",
+        "zh-hant": "南岸交給我。",
+        "ja": "南岸は俺が守る。",
+        "ko": "남안은 내가 맡지.",
+        "id": "Aku jaga Tepi Selatan.",
+        "de": "Ich halte das Südufer.",
+        "fr": "Je tiens la rive sud.",
+        "es": "Yo defiendo la ribera sur.",
+        "pt": "Vou defender a margem sul.",
+        "it": "Tengo la riva sud.",
+        "pl": "Utrzymam południowy brzeg.",
+        "tr": "Güney yakasını ben tutarım.",
+        "th": "ผมจะยันฝั่งใต้ไว้เอง",
+        "nl": "Ik verdedig de zuidoever."
+      }
+    },
+    "after.line.05": {
+      "translations": {
+        "zh": "别等我。",
+        "en": "Don't wait for me.",
+        "zh-hant": "別等我。",
+        "ja": "待たずに行け。",
+        "ko": "기다리지 말고 가.",
+        "id": "Jangan tunggu aku.",
+        "de": "Wartet nicht auf mich.",
+        "fr": "Ne m’attendez pas.",
+        "es": "No me esperéis.",
+        "pt": "Não me esperem.",
+        "it": "Non aspettatemi.",
+        "pl": "Nie czekajcie na mnie.",
+        "tr": "Beni beklemeyin.",
+        "th": "ไม่ต้องรอผม",
+        "nl": "Wacht niet op mij."
+      }
+    },
+    "after.line.06": {
+      "translations": {
+        "zh": "七号，我们出隧道了。",
+        "en": "Seven, we're out of the tunnel.",
+        "zh-hant": "七號，我們出隧道了。",
+        "ja": "セブン、トンネルを抜けたよ。",
+        "ko": "7호, 터널을 빠져나왔어.",
+        "id": "Tujuh, kami sudah keluar dari terowongan.",
+        "de": "Sieben, wir sind aus dem Tunnel.",
+        "fr": "Sept, on est sortis du tunnel.",
+        "es": "Siete, hemos salido del túnel.",
+        "pt": "Sete, saímos do túnel.",
+        "it": "Sette, siamo fuori dal tunnel.",
+        "pl": "Siódemko, wyjechaliśmy z tunelu.",
+        "tr": "Yedi, tünelden çıktık.",
+        "th": "หมายเลขเจ็ด เราพ้นอุโมงค์แล้ว",
+        "nl": "Zeven, we zijn de tunnel uit."
+      }
+    },
+    "after.line.07": {
+      "translations": {
+        "zh": "四十七个人都平安。",
+        "en": "All forty-seven safe.",
+        "zh-hant": "四十七個人都平安。",
+        "ja": "47人、全員無事。",
+        "ko": "47명 모두 무사해.",
+        "id": "Semua 47 orang selamat.",
+        "de": "Alle 47 in Sicherheit.",
+        "fr": "Tous les 47, sains et saufs.",
+        "es": "Los 47 estamos a salvo.",
+        "pt": "Todos os 47 estão a salvo.",
+        "it": "Tutti e 47 in salvo.",
+        "pl": "Wszyscy cali. 47 osób.",
+        "tr": "Hepimiz sağ salimiz. 47 kişi.",
+        "th": "ทั้ง 47 คนปลอดภัย",
+        "nl": "Alle 47 veilig."
+      }
+    },
+    "after.line.08": {
+      "translations": {
+        "zh": "四十八个！",
+        "en": "Forty-eight!",
+        "zh-hant": "四十八個！",
+        "ja": "48人だよ！",
+        "ko": "48명이야!",
+        "id": "Empat puluh delapan!",
+        "de": "48!",
+        "fr": "48 !",
+        "es": "¡48!",
+        "pt": "48!",
+        "it": "48!",
+        "pl": "48!",
+        "tr": "48!",
+        "th": "48 คนต่างหาก!",
+        "nl": "48!"
+      }
+    },
+    "after.line.09": {
+      "translations": {
+        "zh": "你忘了算七号！",
+        "en": "You forgot to count Seven.",
+        "zh-hant": "你忘了算七號！",
+        "ja": "セブンを忘れてる！",
+        "ko": "7호를 빼먹었잖아!",
+        "id": "Kau lupa menghitung Tujuh!",
+        "de": "Du hast Sieben vergessen!",
+        "fr": "Tu as oublié de compter Sept !",
+        "es": "¡Te has olvidado de contar a Siete!",
+        "pt": "Você esqueceu de contar o Sete!",
+        "it": "Hai dimenticato di contare Sette!",
+        "pl": "Zapomniałaś o Siódemce!",
+        "tr": "Yedi’yi saymayı unuttun!",
+        "th": "ลืมนับหมายเลขเจ็ดไปแล้ว!",
+        "nl": "Je bent Zeven vergeten!"
+      }
+    },
+    "after.line.10": {
+      "translations": {
+        "zh": "这儿！靠窗的位置。我把书包挪开了。",
+        "en": "Over here! By the window.\nI moved my bag.",
+        "zh-hant": "這兒！靠窗的位置。我把書包挪開了。",
+        "ja": "こっち！　窓際だよ。かばん、どけといたから。",
+        "ko": "여기요! 창가예요.\n가방 치워 놨어요.",
+        "id": "Di sini! Dekat jendela.\nTasku sudah kupindahkan.",
+        "de": "Hier! Am Fenster!\nIch hab meine Tasche weggelegt.",
+        "fr": "Ici ! Près de la fenêtre !\nJ’ai déplacé mon sac.",
+        "es": "¡Aquí! ¡Junto a la ventana!\nHe apartado la mochila.",
+        "pt": "Aqui! Na janela!\nTirei minha mochila do banco.",
+        "it": "Qui! Al finestrino!\nHo spostato lo zaino.",
+        "pl": "Tutaj! Przy oknie!\nPrzesunęłam plecak.",
+        "tr": "Burada! Cam kenarında!\nÇantamı çektim.",
+        "th": "ทางนี้ค่ะ! ตรงหน้าต่าง\nหนูย้ายกระเป๋าให้แล้ว",
+        "nl": "Hier! Bij het raam!\nIk heb mijn tas opzijgezet."
+      }
+    },
+    "after.line.11": {
+      "translations": {
+        "zh": "[敲击两下]",
+        "en": "[Two taps]",
+        "zh-hant": "[敲擊兩下]",
+        "ja": "[ノックが2回]",
+        "ko": "[두 번 두드리는 소리]",
+        "id": "[Dua ketukan]",
+        "de": "[Zweimaliges Klopfen]",
+        "fr": "[Deux coups]",
+        "es": "[Dos golpes]",
+        "pt": "[Duas batidas]",
+        "it": "[Due colpi]",
+        "pl": "[Dwa stuknięcia]",
+        "tr": "[İki tık]",
+        "th": "[เสียงเคาะสองที]",
+        "nl": "[Twee klopjes]"
+      }
+    },
     "world.join": {
       "translations": {
         "fr": "Rejoindre",

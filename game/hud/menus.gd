@@ -993,6 +993,7 @@ func show_v2_result(data: Dictionary) -> void:
 		if _field_end == null:
 			var scene: PackedScene = load("res://game/induction/epilogue/FieldEpilogue.tscn")
 			_field_end = scene.instantiate() as Control
+			_field_end.score = get_node_or_null("../../CampaignScore") as AudioStreamPlayer
 			_v2_end.root.add_child(_field_end)
 			_field_end.retry.pressed.connect(func() -> void: restart_requested.emit())
 			_field_end.forward.pressed.connect(func() -> void: next_requested.emit())

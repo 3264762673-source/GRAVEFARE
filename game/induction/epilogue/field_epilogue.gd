@@ -8,6 +8,9 @@ const GreyLine = preload("res://game/greyline/through/grey_line.gd")
 
 const Story = preload("res://game/induction/last_train_story.gd")
 const MailRun = preload("res://game/greyline/through/mail_run.gd")
+const ReplayButton = preload("res://game/induction/epilogue/ReplayButton.tscn")
+const ReplayScene = preload("res://game/induction/epilogue/AfterTwoTaps.tscn")
+const ReplayPlayer = preload("res://game/induction/epilogue/after_two_taps.gd")
 # The result already belongs to the player. A fast exit must not bury a
 # passenger's last reply or make anyone wait for a second, timed screen.
 const REPLIES := {1: [12, "correction"], 2: [24, "late"], 3: [33, "below", "river"], 4: [43, "wake"]}
@@ -32,15 +35,65 @@ var _wind: Tween
 var _terminus: bool
 var _impression: float
 var _report_width: float = 600.0
+var score: AudioStreamPlayer
+var replay: Button
+var _screen: ReplayPlayer
+var _insets: Vector4
+var _unavailable := false
 
 
 func _ready() -> void:
+	replay = ReplayButton.instantiate() as Button
+	_actions.add_child(replay)
+	_actions.move_child(replay, retry.get_index())
+	PressSkin.fit(replay, false, true, 9.0)
+	replay.pressed.connect(_watch)
+	i18n.language_changed.connect(_refresh_replay)
+	_refresh_replay()
 	PressSkin.fit(forward, true, true, 9.0)
 	PressSkin.fit(retry, false, true, 9.0)
 	PressSkin.fit(menu, false, true, 9.0)
 	for label: Label in [%Mission, %Progress, %Extras]:
 		label.add_theme_font_override(&"font", UiKit.font("bold"))
 	visibility_changed.connect(_on_visibility_changed)
+
+
+func _exit_tree() -> void:
+	i18n.language_changed.disconnect(_refresh_replay)
+
+
+func _refresh_replay() -> void:
+	replay.text = i18n.text("after.replay", "After Two Taps")
+	replay.accessibility_name = i18n.text("after.watch", "Watch After Two Taps")
+	if replay.is_visible_in_tree():
+		apply_layout(_insets)
+
+
+func _watch() -> void:
+	if not _terminus or not replay.is_visible_in_tree() or is_instance_valid(_screen):
+		return
+	var entry: Node = get_tree().current_scene
+	if entry != null and entry.has_method(&"gameplay_input_blocked") and entry.call(&"gameplay_input_blocked"):
+		return
+	_screen = ReplayScene.instantiate() as ReplayPlayer
+	_screen.closed.connect(_projection_closed)
+	$Passenger.set_process(false)
+	add_child(_screen)
+	_screen.open_from_report(score, _insets)
+
+
+func _projection_closed(unavailable: bool) -> void:
+	_screen.queue_free()
+	_screen = null
+	if is_visible_in_tree():
+		$Passenger.set_process(true)
+	if unavailable:
+		_unavailable = true
+		replay.hide()
+		retry.focus_neighbor_left = NodePath()
+		if is_visible_in_tree():
+			retry.grab_focus()
+			apply_layout(_insets)
 
 
 ## The stamp has its own column. Measure the actual glyphs, including fixed
@@ -84,10 +137,12 @@ func present(stats: Dictionary, elapsed: String, extras: PackedStringArray) -> v
 	_stamp.set_shader_parameter(&"seven_aboard", terminus)
 	_stamp.set_shader_parameter(&"impression", _impression if _terminus else 0.0)
 	forward.visible = not terminus
+	replay.visible = terminus and not _unavailable and ResourceLoader.exists(ReplayPlayer.MOVIE)
 	$Passenger.set_station(terminus)
 	_sky.set_shader_parameter(&"quay", dawn if terminus else storm)
 	forward.text = GameText.text("through.next", "Chapter {n}", {"n": chapter + 1})
-	retry.focus_neighbor_left = NodePath() if terminus else retry.get_path_to(forward)
+	var left: Button = replay if terminus else forward
+	retry.focus_neighbor_left = retry.get_path_to(left) if left.visible else NodePath()
 	%Mission.text = GreyLine.badge(chapter)
 	%Progress.text = GameText.text("station.count", "{stop} / {total}", {"stop": chapter, "total": GreyLine.IDS.size()})
 	var titles: Array[String] = ["Train clear of Lowbank", "Detour via South Yard", "Dispatch power restored", "Eastgate clearance secured", "All 48 aboard"]
@@ -120,6 +175,9 @@ static func _set_stat(grid: GridContainer, key: String, caption: String, value: 
 
 
 func apply_layout(insets: Vector4) -> void:
+	_insets = insets
+	if is_instance_valid(_screen):
+		_screen.fit_safe_area(insets)
 	var width: float = size.x - insets.x - insets.z
 	var height: float = size.y - insets.y - insets.w
 	var stacked: bool = height > width
@@ -147,6 +205,10 @@ func apply_layout(insets: Vector4) -> void:
 	var bounds: Vector2 = Vector2(width * 0.95, crest_space) if stacked else Vector2(space - 12.0, height)
 	var middle: Vector2 = Vector2(insets.x + center_x, insets.y + center_y)
 	$Passenger.frame_in(Rect2(middle - bounds * 0.5, bounds))
+	# The wrapping label inside the centred plate otherwise requests one glyph.
+	var tip: Label = $Passenger/Turn/Band/Plate/Caption
+	var tip_width: float = tip.get_theme_font(&"font").get_string_size(tip.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tip.get_theme_font_size(&"font_size")).x
+	tip.custom_minimum_size.x = clampf(ceilf(tip_width) + 16.0, 0.0, maxf(0.0, $Passenger.size.x - 52.0))
 	_sky.set_shader_parameter(&"group_center", middle.x / maxf(size.x, 1.0))
 	_sky.set_shader_parameter(&"stacked", 1.0 if stacked else 0.0)
 	_sky.set_shader_parameter(&"aspect", size.aspect())
