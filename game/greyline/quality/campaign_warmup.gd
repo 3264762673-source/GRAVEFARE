@@ -6,6 +6,9 @@ extends "res://addons/gamewave_sdk/assets/shader_warmup.gd"
 # Bump for changes to entry materials or camera layout in local builds. The SDK
 # also keys by hosted release (or application version), backend, tier and MSAA.
 const PLAN_REVISION := "gravefare-station-1"
+# FieldEdge primes the first-person flare on its real weapon mesh while
+# MonsterPrewarm is active. The following effects are separate impact, shell
+# and glint paths. Do not repeat the FieldEdge draw in an SDK proxy.
 const FIRST_SHOT: Array[Shader] = [
 	preload("res://effects/weapons/shaders/muzzle_flash.gdshader"),
 	preload("res://effects/weapons/shaders/spanwatch_glint.gdshader"),
@@ -44,5 +47,5 @@ func prepare(stage: String, target: Node, lens: Camera3D, tier: StringName) -> v
 
 
 func quality_changed(tier: StringName, _automatic: bool) -> void:
-	if _tier != tier:
+	if _tier != tier and (is_running() or is_background_running()):
 		cancel()

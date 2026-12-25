@@ -121,11 +121,15 @@ func _run() -> void:
 	var game_root: Node = scene.get_node_or_null("GameRoot")
 	var campaign_loaded: bool = _has_script(game_root, "res://game/game_root.gd")
 	var session_loaded: bool = _has_session_hud(scene)
+	var world_entry := _has_script(scene, "res://client/session_root.gd")
+	var session_player := ResourceLoader.has_cached("res://game/Player.tscn")
 	var progress: Node = scene.get_node_or_null("SessionProgress")
 	var rpc_loaded: bool = _cached(PROGRESS_RPC)
 	_check(current_scene == scene, "main scene changed during observation")
 	_check(game_root == null if session else campaign_loaded, "wrong campaign branch")
 	_check(session_loaded == session, "wrong session menu branch")
+	_check(world_entry == session, "wrong World entry after routing")
+	_check(session_player == session, "2D session Player loaded on the wrong branch")
 	_check(rpc_loaded == (not paid), "unexpected shared WorldPersistence RPC cache state")
 	var rpc_bound: bool = (
 		_has_script(progress, PROGRESS_RPC)
@@ -144,6 +148,8 @@ func _run() -> void:
 		"frames": OBSERVATION_FRAMES,
 		"game_root": campaign_loaded,
 		"session_hud": session_loaded,
+		"world_entry": world_entry,
+		"session_player": session_player,
 		"progress_bound": rpc_bound,
 		"rpc_loaded": rpc_loaded,
 		"server_scripts": _candidates.keys(),

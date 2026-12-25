@@ -166,12 +166,14 @@ def _valid_receipt(receipt, route):
     if route != "client_only":
         required.add("res://server/session_storage.gd")
     return (
-        type(receipt["checks"]) is int and receipt["checks"] == len(scripts) + 8
+        type(receipt["checks"]) is int and receipt["checks"] == len(scripts) + 10
         and type(receipt["failures"]) is int and receipt["failures"] == 0
         and isinstance(receipt["entry"], str) and receipt["entry"].startswith(("res://", "uid://"))
         and receipt["route"] == route and receipt["frames"] == 8
         and receipt["game_root"] is (route != "session")
         and receipt["session_hud"] is (route == "session")
+        and receipt["session_player"] is (route == "session")
+        and receipt["world_entry"] is (route == "session")
         and receipt["rpc_loaded"] is (route != "client_only")
         and receipt["progress_bound"] is (route != "client_only")
         and isinstance(scripts, list)

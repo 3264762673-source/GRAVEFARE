@@ -3,22 +3,56 @@ extends SceneTree
 ## Real-time rendered route, e.g. -- android_audio_test android_loading_test tier=medium
 ## Optional menu_only stops before chapter input. full_story plays the prologue uncut.
 ## Draw stamps measure frame_post_draw, not physical display scanout or GPU duration.
-## No frame capture, file output, or process logging in the measurement window.
+## The probe takes no screenshots and writes its data only after measurement.
 
-const Util = preload("res://tests/doom/check_util.gd")
+# This file is also run externally against real release PCKs. It must stay
+# independent of the tests, tools and source tree excluded from those packs.
+class Receipt:
+	var out_dir := OS.get_environment("CHECK_OUT")
+	var data: Dictionary = {}
+	var failures: Array[String] = []
+	var passes := 0
+
+	func check(condition: bool, label: String) -> void:
+		if condition:
+			passes += 1
+		else:
+			failures.append(label)
+			push_error("STARTUP_CHECK_FAILED " + label)
+
+	func finish(marker: String) -> void:
+		var file := FileAccess.open(out_dir.path_join("result.json"), FileAccess.WRITE)
+		var tree := Engine.get_main_loop() as SceneTree
+		if file == null:
+			push_error("Cannot write the isolated startup receipt")
+			tree.quit(2)
+			return
+		data["passes"] = passes
+		data["failures"] = failures
+		file.store_string(JSON.stringify({"ok": failures.is_empty(), "data": data}))
+		file.close()
+		print("%s checks=%d failures=%d" % [marker, passes + failures.size(), failures.size()])
+		tree.quit(0 if failures.is_empty() else 1)
+
 const MARK := "STARTUP_COMPARISON_RESULT"
 const LIMIT_MS := 90000
 const COMBAT_LIMIT_MS := 5000
 
-var _check: RefCounted
+var _check: Receipt
 var _game: Node
 var _menu_button: Button
 var _start_us: int
 var _stamps: Dictionary = {}
 var _draws: Array[int] = []
-var _policy: RefCounted
+var _ticket_serial: int
+var _focus_changes: Array[String] = []
+var _watch: Array[String] = []
+var _cached: Dictionary = {}
+var _strict := false
 var _shot_id: StringName
 var _shot_count := 0
+var _flare_serial: int = -1
+var _edge: Node3D
 var _blast_count := 0
 var _blast_at: Vector3
 var _blast_radius: float
@@ -28,6 +62,16 @@ var _chapter_enemies: Node
 
 func _initialize() -> void:
 	_run.call_deferred()
+
+
+func _observe(label: String) -> void:
+	for path: String in _watch:
+		if not _cached.has(path) and (ResourceLoader.has_cached(path) or ResourceLoader.has_cached(path + "c")):
+			_cached[path] = label
+
+
+func _focus_change(state: String) -> void:
+	_focus_changes.append("%s@%d" % [state, Time.get_ticks_msec()])
 
 
 func _option(prefix: String, fallback: String) -> String:
@@ -61,13 +105,22 @@ func _draw() -> void:
 		elif is_instance_valid(_game) and _game.menus.v2_menu_visible():
 			_mark("first_content", now)
 			_check.data["first_content"] = "menu"
-	if _shot_count > 0:
+	if _shot_count > 0 and not _stamps.has("shot_draw"):
 		_mark("shot_draw", now)
+		if is_instance_valid(_edge):
+			var flash: MeshInstance3D = _edge.get_node("Flare")
+			_check.data["muzzle"] = {
+				"primed": _edge.primed,
+				"serial_delta": _edge._serial - _flare_serial,
+				"visible_on_shot_draw": flash.is_visible_in_tree(),
+			}
 	if _blast_count > 0:
 		_mark("blast_draw", now)
 	if _stamps.has("control") and not _stamps.has("first_enemy") and is_instance_valid(_chapter_enemies):
 		for node: Node3D in _chapter_enemies.get_children():
 			if node.has_meta(&"kind") and node.get_meta(&"segment", &"") != &"probe" and node.is_visible_in_tree():
+				if not _game.player.camera.is_position_in_frustum(node.aim_point()):
+					continue
 				_mark("first_enemy", now)
 				_check.data["first_enemy_kind"] = String(node.get_meta(&"kind"))
 				_check.data["enemy_in_frustum"] = _game.player.camera.is_position_in_frustum(node.aim_point())
@@ -75,7 +128,7 @@ func _draw() -> void:
 
 
 func _run() -> void:
-	_check = Util.new(self)
+	_check = Receipt.new()
 	if not _check.out_dir.is_absolute_path():
 		push_error("Use an isolated absolute CHECK_OUT directory")
 		quit(2)
@@ -88,6 +141,20 @@ func _run() -> void:
 	if not _check.failures.is_empty():
 		_check.finish(MARK)
 		return
+	_strict = args.has("strict_entry")
+	var paths := OS.get_environment("GRAVEFARE_AUDIT_PATHS")
+	if not paths.is_empty():
+		for path: String in FileAccess.get_file_as_string(paths).split("\n", false):
+			if path.strip_edges().begins_with("res://"):
+				_watch.append(path.strip_edges())
+	root.focus_exited.connect(_focus_change.bind("out"))
+	root.focus_entered.connect(_focus_change.bind("in"))
+	# Observe at the start of dispatch, before the level registers its audio
+	# and effect receivers. Count only the first real shot and blast.
+	var bus: Node = root.get_node("CombatEvents")
+	bus.weapon_fired.connect(_shot)
+	bus.explosion.connect(_burst)
+	_observe("autoload")
 	var quick := args.has("menu_only")
 	var uncut := args.has("full_story")
 	_check.data["route"] = "menu" if quick else ("full_story" if uncut else "skip")
@@ -139,6 +206,12 @@ func _open_menu() -> bool:
 		if not bounds.has_area() or not root.get_visible_rect().has_point(bounds.get_center()):
 			continue
 		_mark("menu_draw", _draws.back())
+		_observe("menu")
+		if _strict:
+			_check.check(not ResourceLoader.has_cached("res://game/Player.tscn"), "no dormant network Player")
+			_check.check(not ResourceLoader.has_cached("res://client/session_root.gd"), "no dormant session UI")
+			_check.check(not ResourceLoader.has_cached(_game.v2_level_path), "legacy level stayed unloaded")
+			_check.check(_game.level == null, "station owns the campaign backdrop")
 		_check.check(_stamps.has("first_content"), "rendered loading curtain or menu")
 		_check.check(_game.menus.menu_backdrop() != null, "station present")
 		_check.data["tier"] = String(_game.graphics.tier)
@@ -165,7 +238,7 @@ func _tap(button: Button) -> void:
 
 func _enter_chapter(uncut: bool) -> bool:
 	# The main-menu tap and chapter transition are real. No live Host is involved.
-	_policy = await load("res://tests/seven/night_ticket.gd").open(_game)
+	_ticket_serial = _game.ticket._serial
 	_menu_button.pressed.connect(func() -> void: _mark("tap_accepted"), CONNECT_ONE_SHOT)
 	await process_frame
 	_mark("chapter_tap")
@@ -199,7 +272,9 @@ func _enter_chapter(uncut: bool) -> bool:
 		_check.check(_stamps.has("tap_accepted"), "chapter button accepted the touch")
 		_check.check(_stamps.has("story_draw"), "opening camera drew the first story beat")
 		_check.check(_stamps.has("skip") != uncut, "requested story route")
-		_check.check(_policy.calls.is_empty(), "chapter one stays free")
+		_check.check(_game.ticket._serial == _ticket_serial and not _game.ticket.visible, "chapter one stays free")
+		_check.check(is_equal_approx(root.scaling_3d_scale, float(_check.data["scale"])), "cover restores 3D resolution")
+		_observe("control")
 		return true
 	_check.check(false, "chapter handoff before timeout")
 	return false
@@ -223,9 +298,8 @@ func _burst(pos: Vector3, radius: float) -> void:
 func _move_and_fire() -> bool:
 	var player: Node3D = _game.player
 	var pad: Control = _game.touch
-	var bus: Node = root.get_node("CombatEvents")
-	bus.weapon_fired.connect(_shot)
-	bus.explosion.connect(_burst)
+	_edge = _game.get_node("FieldEdge")
+	_flare_serial = _edge._serial
 	var origin: Vector3 = player.global_position
 	var stick: Vector2 = pad.size * Vector2(0.17, 0.58)
 	var drag := InputEventScreenDrag.new()
@@ -264,7 +338,10 @@ func _move_and_fire() -> bool:
 	_check.data["ammunition_spent"] = spent
 	_check.data["weapon"] = String(_shot_id)
 	_check.check(_shot_count == 1 and spent == 1 and _stamps.has("shot_draw"), "one real shot and one round consumed")
-	_check.check(_stamps.has("first_enemy"), "mission spawned an active non-fixture enemy")
+	var muzzle: Dictionary = _check.data.get("muzzle", {})
+	_check.check(int(muzzle.get("serial_delta", -1)) == 1 and int(muzzle.get("primed", 0)) > 0, "one primed muzzle discharge")
+	_check.check(bool(muzzle.get("visible_on_shot_draw", false)), "muzzle is visible on the shot draw")
+	_check.check(_stamps.has("first_enemy"), "mission spawned an enemy in the camera frustum")
 	return _stamps.has("shot_draw")
 
 
@@ -311,6 +388,12 @@ func _delta(values: Dictionary, name: String, begin: String, end: String) -> voi
 
 func _finish() -> void:
 	RenderingServer.frame_post_draw.disconnect(_draw)
+	_observe("finish")
+	_check.data["cache_first_hit"] = _cached
+	_check.data["watched_scripts"] = _watch.size()
+	_check.data["focus_changes"] = _focus_changes
+	if _strict:
+		_check.check(not _watch.is_empty() and _cached.is_empty(), "no observed server script through gameplay")
 	var elapsed: Dictionary = {}
 	var totals: Dictionary = {}
 	for label: String in _stamps:
@@ -345,11 +428,16 @@ func _finish() -> void:
 		if center <= 0:
 			continue
 		var subset: Array[float] = gaps.slice(center - 1, center + 5)
-		windows[key] = {"draw_index": center, "trigger_frame_ms": gaps[center - 1], "peak_next_six_ms": subset.max()}
+		windows[key] = {"draw_index": center, "trigger_frame_ms": gaps[center - 1], "peak_including_trigger_ms": subset.max(), "frames": subset.size()}
 	_check.data["frame_windows"] = windows
 	if is_instance_valid(_game):
 		_check.data["boot"] = _game.boot_steps.duplicate(true)
 		_game.queue_free()
-		await preload("res://tests/induction/film_audio.gd").release_mix(self)
+		# Let Dummy consume the last stop commands before retiring the scene.
+		var deadline := Time.get_ticks_msec() + 100
+		await process_frame
+		await process_frame
+		while AudioServer.get_driver_name() == "Dummy" and Time.get_ticks_msec() < deadline:
+			await process_frame
 	print("STARTUP_COMPARISON_MS ", JSON.stringify({"engine_ms": totals, "durations_ms": durations, "frame_windows": windows}))
 	_check.finish(MARK)

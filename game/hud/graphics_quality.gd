@@ -81,6 +81,7 @@ func _on_execution(active: bool) -> void:
 
 ## Resolve "auto" and apply. Returns the concrete tier now in effect.
 func apply(new_setting: StringName) -> StringName:
+	var previous := tier
 	var was_auto := setting == &"auto" and _defaults_taken
 	setting = new_setting
 	if new_setting == &"auto":
@@ -92,6 +93,8 @@ func apply(new_setting: StringName) -> StringName:
 		auto_active = false
 		set_process(false)
 		_set_tier(new_setting if TIERS.has(new_setting) else &"high")
+	if previous != tier:
+		tier_changed.emit(tier, false)
 	return tier
 
 

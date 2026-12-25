@@ -135,8 +135,9 @@ class Receipts(unittest.TestCase):
         if route != "client_only":
             paths.append("res://server/session_storage.gd")
         return {
-            "checks": len(paths) + 8, "entry": "res://scenes/Main.tscn", "route": route,
+            "checks": len(paths) + 10, "entry": "res://scenes/Main.tscn", "route": route,
             "failures": 0, "frames": 8, "game_root": route != "session",
+            "session_player": route == "session", "world_entry": route == "session",
             "session_hud": route == "session", "progress_bound": route != "client_only",
             "rpc_loaded": route != "client_only", "server_scripts": paths,
             "loaded_server_scripts": [], "first_seen": {},
@@ -146,7 +147,7 @@ class Receipts(unittest.TestCase):
         for route in ("campaign", "session", "client_only"):
             receipt = self.receipt(route)
             self.assertTrue(gate._valid_receipt(receipt, route))
-            for key in ("game_root", "session_hud", "progress_bound", "rpc_loaded"):
+            for key in ("game_root", "session_hud", "progress_bound", "rpc_loaded", "world_entry", "session_player"):
                 with self.subTest(route=route, key=key):
                     self.assertFalse(gate._valid_receipt({**receipt, key: not receipt[key]}, route))
 

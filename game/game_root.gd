@@ -1071,8 +1071,8 @@ func _mount_level(scene: PackedScene, allow_tutorial: bool, first_wheel: StringN
 		_mount_v2_post_fx()
 	world.add_child(level)
 	player.respawn(level.spawn_transform())
-	if field and is_instance_valid(_field_cover):
-		if _mobile_entry:
+	if field and (_station_entry or is_instance_valid(_field_cover)):
+		if _mobile_entry and is_instance_valid(_field_cover):
 			graphics.set_covered_draws(true)
 		_entry_warmup.prepare("chapter-%d" % field_chapter(), player.view_model, player.camera, graphics.tier)
 	if field and _mobile_entry and level.has_node("FieldQuality"):
