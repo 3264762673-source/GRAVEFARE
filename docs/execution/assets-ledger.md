@@ -1,5 +1,14 @@
 # Last Train Out • motion and media
 
+## 26 December · active campaign changes
+
+| Item | Original and evidence | Exposure |
+| --- | --- | --- |
+| After Two Taps | [Verified media](CG-TRANSIT/replay-media.json) and [controller](CG-TRANSIT/replay/result.md), 849 frames, 11 subtitle cues, stereo 48 kHz | Local chapter-five victory opt-in, `assets/client/greyline/cinema/after_two_taps.ogv`. Native story opening and ending unchanged. |
+| Transit reference | [Stage photography](CG-TRANSIT/plates/result.md), [storyboard](CG-TRANSIT/review.md) and [source registry](CG-TRANSIT/references.json) | Internal production, no runtime scene or new entitlement effect. |
+| T12-A | [Service job](CG-TRANSIT/takes/T12-A.json), original MP4 private, separate silent copy and [P1 inspection](CG-TRANSIT/inspection/first-shot.md) | Rejected. Paid generation stopped. No generated video or audio admitted into the game. |
+| In-engine local render | [Approved methods](CG-TRANSIT/engine/methods.json) | Pending local performance and independent review. Only project actors and sets. |
+
 [Production plan](../plan.md) · [Shot tracking](CG-1223/v001/01-shot-tracker.csv) · [Review log](validation.md)
 
 The December 23 scene and source records fix identity, voice, camera direction and scene geography. Only existing project assets have been selected. No speculative external takes. The supplied shot archive and forms are read-only. Internal inspection requires the editable game, source SHA, precise limb placement and separate visual and audio evidence.

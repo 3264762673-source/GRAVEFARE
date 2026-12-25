@@ -1,0 +1,64 @@
+{
+  "regions": [
+    {
+      "id": "report",
+      "rect": [
+        0.06,
+        0.117,
+        0.565,
+        0.722
+      ],
+      "lines": [
+        [
+          0.33,
+          0.25,
+          0.33,
+          0.3
+        ]
+      ],
+      "structure": "Victory report with station name, total, ticket, rule, and existing two rows of figures."
+    },
+    {
+      "id": "actions",
+      "rect": [
+        0.063,
+        0.738,
+        0.566,
+        0.874
+      ],
+      "lines": [
+        [
+          0.253,
+          0.11,
+          0.253,
+          0.29
+        ],
+        [
+          0.825,
+          0.69,
+          0.825,
+          0.925
+        ]
+      ],
+      "structure": "Optional replay in the established rail frame, primary replay mission, neutral return action, and cyan focus on returning."
+    },
+    {
+      "id": "turn",
+      "rect": [
+        0.65,
+        0.828,
+        0.9,
+        0.935
+      ],
+      "lines": [
+        [
+          0.19,
+          0.03,
+          0.19,
+          0.25
+        ]
+      ],
+      "structure": "One readable line of gesture guidance in the centred portrait plate."
+    }
+  ]
+}

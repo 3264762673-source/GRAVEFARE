@@ -1,0 +1,259 @@
+{
+  "target": {
+    "path": "/Users/kl/Documents/类似doom/docs/execution/CG-TRANSIT/replay/terminal-zh.png",
+    "sha256": "94622e344201825f63d5b719bc54ca846d3f95791df58093cfdea9d660fd7f13"
+  },
+  "shot": {
+    "path": "/Users/kl/Documents/类似doom/docs/execution/CG-TRANSIT/replay/return-zh.png",
+    "sha256": "3b8f5a7d9651dfc41c7b891d1a0d4cb10d8ab6be49a5bd012ab97c16f2a5a497"
+  },
+  "mode": "region",
+  "round": 1,
+  "first_pass_passed": true,
+  "prompt_version": "ui-region-v1",
+  "reviewer": "main_agent",
+  "models": [],
+  "samples_per_region": 1,
+  "regions": [
+    {
+      "id": "report",
+      "samples": 1,
+      "crop": "/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/ui-report-01/.godot/compare_terminal_report.png",
+      "crop_sha256": "30bb006cdf22eda45077a76bc9332125a183fdb920b5a63d48722f7bdecdbf4a",
+      "accepted": {},
+      "status": "ok",
+      "errors": [],
+      "matched": true,
+      "items": [
+        {
+          "dimension": "composition",
+          "target": "进度、站名、标题、票根和六项统计相对位置一致。",
+          "shot": "进度、站名、标题、票根和六项统计相对位置一致。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "surface",
+          "target": "黑色渐变下仍透出拱桥轮廓，左侧正文有对比度。",
+          "shot": "黑色渐变下仍透出拱桥轮廓，左侧正文有对比度。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "frame",
+          "target": "两道细金线分隔标题和统计。",
+          "shot": "两道细金线分隔标题和统计。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "color",
+          "target": "橙色站名、暖白数值、红橙短线。",
+          "shot": "橙色站名、暖白数值、红橙短线。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "typography",
+          "target": "标题粗宋体，标签细笔画。",
+          "shot": "标题粗宋体，标签细笔画。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "icon",
+          "target": "金色双框人数票，右端圆孔保持。",
+          "shot": "金色双框人数票，右端圆孔保持。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        }
+      ]
+    },
+    {
+      "id": "actions",
+      "samples": 1,
+      "crop": "/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/ui-report-01/.godot/compare_terminal_actions.png",
+      "crop_sha256": "0dbcef4325d3925e18e5042b6f1867b629320fcc48ff4bb832430b0db03435cd",
+      "accepted": {},
+      "status": "ok",
+      "errors": [],
+      "matched": true,
+      "items": [
+        {
+          "dimension": "composition",
+          "target": "回看稍宽，重玩和返回并列。",
+          "shot": "回看稍宽，重玩和返回并列。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "surface",
+          "target": "凹槽深色面板和上下金属高光带。",
+          "shot": "凹槽深色面板和上下金属高光带。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "frame",
+          "target": "切角、螺钉、铆接边保留。",
+          "shot": "切角、螺钉、铆接边保留。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "color",
+          "target": "回看钢灰，重玩黄铜，返回钢灰。",
+          "shot": "返回后回看两条青色灯带亮起，其余不变。",
+          "fix": "保留焦点反馈。",
+          "severity": 1,
+          "severities": [
+            1
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "typography",
+          "target": "三键文字暖白。",
+          "shot": "回看键焦点文字更接近白色，字重不变。",
+          "fix": "保留焦点字色。",
+          "severity": 1,
+          "severities": [
+            1
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "icon",
+          "target": "左右各一根短灯，未另加播放图标。",
+          "shot": "左右各一根短灯，未另加播放图标。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        }
+      ]
+    },
+    {
+      "id": "turn",
+      "samples": 1,
+      "crop": "/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/ui-report-01/.godot/compare_terminal_turn.png",
+      "crop_sha256": "abb8010c6f0678e69a5e8a6b39f8e9ba04feaeab704406f8430f3039db204e72",
+      "accepted": {},
+      "status": "ok",
+      "errors": [],
+      "matched": true,
+      "items": [
+        {
+          "dimension": "composition",
+          "target": "人像下独立的居中单行手势提示。",
+          "shot": "人像下独立的居中单行手势提示。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "surface",
+          "target": "暗底片遮住腿甲亮处。",
+          "shot": "暗底片遮住腿甲亮处。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "frame",
+          "target": "两个圆弧和金色底线均连续。",
+          "shot": "两个圆弧和金色底线均连续。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "color",
+          "target": "浅金字配黑底。",
+          "shot": "浅金字配黑底。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "typography",
+          "target": "两段短句用中点分开。",
+          "shot": "两段短句用中点分开。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        },
+        {
+          "dimension": "icon",
+          "target": "单个中点，无手势图标。",
+          "shot": "单个中点，无手势图标。",
+          "fix": "保留。",
+          "severity": 0,
+          "severities": [
+            0
+          ],
+          "unstable": false
+        }
+      ]
+    }
+  ],
+  "verdict": "pass",
+  "blocking": [],
+  "accepted": [],
+  "unstable": [],
+  "unmatched_regions": [],
+  "failed_regions": []
+}
