@@ -222,5 +222,181 @@
       "srgb"
     ],
     "asset_id": "07adda13b72d46acbf8723b671ed4a90"
+  },
+  "SET-B10": {
+    "key": "SET-B10",
+    "path": "docs/execution/CG-TRANSIT/plates/lowbank-steel.png",
+    "filename": "lowbank-steel.png",
+    "sha256": "1ae981a38eabcb4a0e291703f503fa3c865591b2dd3917f027b91415f0fecd17",
+    "size_bytes": 1314841,
+    "content_type": "image/png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "e0b646f76b594cb389411c92b075ddbc"
+  },
+  "SET-PIPE": {
+    "key": "SET-PIPE",
+    "path": "docs/execution/CG-TRANSIT/plates/mercer-pipe.png",
+    "filename": "mercer-pipe.png",
+    "sha256": "77a7f155918d2cd7169aabb7a9336f35e5b2db8a81caba63bd0131626eb12f55",
+    "size_bytes": 3310922,
+    "content_type": "image/png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "b5dcff053135438a8b1e0f47d8a89d78"
+  },
+  "SET-KILN": {
+    "key": "SET-KILN",
+    "path": "docs/execution/CG-TRANSIT/plates/mercer-kiln.png",
+    "filename": "mercer-kiln.png",
+    "sha256": "c7d00ef718b2ae7fb9aadf16adc5b26a87fa49b806aecc67d35e3dbfad69563d",
+    "size_bytes": 4020072,
+    "content_type": "image/png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "1c37f1ca79d640b78ab56cde54a70199"
+  },
+  "SET-MAIL": {
+    "key": "SET-MAIL",
+    "path": "docs/execution/CG-TRANSIT/plates/yard-mail.png",
+    "filename": "yard-mail.png",
+    "sha256": "7bbfd3f58ff97c66bce27666c887431f47188986a2d0d93223212a1cdafd4b3c",
+    "size_bytes": 2762070,
+    "content_type": "image/png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "206a54e4ab104a428d4a44d4949c1658"
+  },
+  "SET-POINTS": {
+    "key": "SET-POINTS",
+    "path": "docs/execution/CG-TRANSIT/plates/yard-tip.png",
+    "filename": "yard-tip.png",
+    "sha256": "81e6b32dee94bfecc9f2f925de88676a3d03ab66532166d1704bc6afc1e0d23e",
+    "size_bytes": 2634861,
+    "content_type": "image/png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "9b053a064db540aaacb0fa3e571ee1ee"
+  },
+  "SET-LIFT": {
+    "key": "SET-LIFT",
+    "path": "docs/execution/CG-TRANSIT/plates/yard-wall.png",
+    "filename": "yard-wall.png",
+    "sha256": "35233713bb8f30c1434dab072beadf7258aa749d40b770c8d33de383472a4df5",
+    "size_bytes": 3348213,
+    "content_type": "image/png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "371c37d9b8b7471f953b2386d7f45af1"
+  },
+  "SET-BRIDGE": {
+    "key": "SET-BRIDGE",
+    "path": "docs/execution/CG-TRANSIT/plates/dawn-bridge.png",
+    "filename": "dawn-bridge.png",
+    "sha256": "c4b945c56844de884e63ac046ad2e95ac8122cd98b5d886ff6f6046b1145ab00",
+    "size_bytes": 1945888,
+    "content_type": "image/png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "ab43de8d1c72455e9c85c1382a384d95"
+  },
+  "SET-WELL": {
+    "key": "SET-WELL",
+    "path": "docs/execution/CG-TRANSIT/plates/archive-wall.png",
+    "filename": "archive-wall.png",
+    "sha256": "d6ca0e9f7cc82f950a1bf37cb2f7633b6c437e58ecbdb10e523d180c10e7ef36",
+    "size_bytes": 2448959,
+    "content_type": "image/png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "078547392b2a4ca8ba52afd3956a05ec"
+  },
+  "SET-WIRE": {
+    "key": "SET-WIRE",
+    "path": "docs/execution/CG-TRANSIT/plates/archive-wire.png",
+    "filename": "archive-wire.png",
+    "sha256": "7422ed8294f4005a02da8a47b7d7f9c959e83061146c0a45cddd4b6b314d585b",
+    "size_bytes": 2451752,
+    "content_type": "image/png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "daf3e2bfe3b54a37b26f82506e56e6a2"
+  },
+  "SET-ARCH": {
+    "key": "SET-ARCH",
+    "path": "docs/execution/CG-TRANSIT/plates/archive-approach.png",
+    "filename": "archive-approach.png",
+    "sha256": "e814cb5de37698d4b44f307cbeb71e704ef0f82a85ea0bf5b9e3dcfdbedd77e6",
+    "size_bytes": 2226137,
+    "content_type": "image/png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "eafc617e2672441eb20e8158130e089f"
+  },
+  "SET-LEAF": {
+    "key": "SET-LEAF",
+    "path": "docs/execution/CG-TRANSIT/plates/dawn-leaf.png",
+    "filename": "dawn-leaf.png",
+    "sha256": "a01b0a9ecce5f17c6e8537245f53a3762ffe92a6983f097e568c83776854c2b2",
+    "size_bytes": 2156941,
+    "content_type": "image/png",
+    "dimensions": [
+      1920,
+      1080
+    ],
+    "metadata_keys": [
+      "srgb"
+    ],
+    "asset_id": "e55a18c7737d49eaa8e76068e955ef4b"
   }
 }

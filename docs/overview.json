@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T16:57:32Z",
+  "updatedAt": "2026-12-25T17:26:32Z",
   "stage": "production",
   "stageLabel": "《冥票》剧情动画 · 南岸连续演出与实机复核",
   "works": [
@@ -41,16 +41,16 @@
     },
     {
       "id": "cg-after",
-      "title": "两声之后 · 重甲表演与人物弧线",
+      "title": "两声之后 · 重甲表演与通关回看",
       "status": "in_progress",
-      "note": "七号保留 14 帧停顿和回望。主片、字幕对照和终章分开复看，游戏录音单独核对。",
+      "note": "创作者选定第五章胜利后的可选回看。原版 849 帧和四次接触保留，核对字幕与操作。",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     },
     {
       "id": "cg-transit",
       "title": "给七号留个座位 · 五章之间",
-      "status": "in_progress",
-      "note": "四段过场共 12 镜。先对照七号、本地场景、车厢道具与现有剧情，低清、精修、游戏接入与完整包分步核验。",
+      "status": "needs_decision",
+      "note": "两轮审查已核对 12 条分镜。首轮 480p 试制拟先验 T12-A。成本、精修、接入与整包另行核实。",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }
   ],
@@ -164,6 +164,14 @@
       "title": "四段过场 · 制作记录",
       "path": "docs/execution/CG-TRANSIT.md",
       "note": "五章出口、实际素材与审查分工。",
+      "workId": "cg-transit",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-transit-canvas",
+      "title": "给七号留个座位 · 四段过场与逐镜预审",
+      "path": "docs/execution/CG-TRANSIT/review.md",
+      "note": "打开可编辑画布，对照 15 张实机原图、角色、两种车窗和四个出口。",
       "workId": "cg-transit",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }

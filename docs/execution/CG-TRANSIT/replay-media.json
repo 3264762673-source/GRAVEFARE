@@ -1,0 +1,150 @@
+{
+  "cli": {
+    "plugin": "game-video-production 0.26.0",
+    "operation": "convert-video",
+    "ok": true,
+    "kind": "conversion",
+    "status": "success",
+    "input_path": "docs/execution/CG-AFTER/AfterTwoTaps.mp4",
+    "input_sha256": "e587dd6e23aeb639e6968c2fabcb39a49a4f394f94be0e6f2c5da79ca7136bfe",
+    "output_path": "assets/client/greyline/cinema/after_two_taps.ogv",
+    "sha256": "7167135ab48e1a26870335119e4cb1f2bd1cb76630d60339a50da1d7fb2035a1"
+  },
+  "files": [
+    {
+      "path": "docs/execution/CG-AFTER/AfterTwoTaps.mp4",
+      "sha256": "e587dd6e23aeb639e6968c2fabcb39a49a4f394f94be0e6f2c5da79ca7136bfe",
+      "size": 42500973,
+      "tracks": [
+        {
+          "index": 0,
+          "codec_name": "h264",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "avg_frame_rate": "30/1",
+          "duration": "28.300000"
+        },
+        {
+          "index": 1,
+          "codec_name": "aac",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "avg_frame_rate": "0/0",
+          "duration": "28.300000"
+        },
+        {
+          "index": 2,
+          "codec_name": "mov_text",
+          "codec_type": "subtitle",
+          "avg_frame_rate": "0/0",
+          "duration": "28.300000"
+        },
+        {
+          "index": 3,
+          "codec_name": "mov_text",
+          "codec_type": "subtitle",
+          "avg_frame_rate": "0/0",
+          "duration": "28.300000"
+        }
+      ],
+      "video_decoded": 849,
+      "pts": 849,
+      "max_grid_error_seconds": 3e-7,
+      "mono_samples": 1358400
+    },
+    {
+      "path": "assets/client/greyline/cinema/after_two_taps.ogv",
+      "sha256": "7167135ab48e1a26870335119e4cb1f2bd1cb76630d60339a50da1d7fb2035a1",
+      "size": 38197344,
+      "tracks": [
+        {
+          "index": 0,
+          "codec_name": "theora",
+          "codec_type": "video",
+          "width": 1920,
+          "height": 1080,
+          "avg_frame_rate": "30/1",
+          "duration": "28.300000"
+        },
+        {
+          "index": 1,
+          "codec_name": "vorbis",
+          "codec_type": "audio",
+          "sample_rate": "48000",
+          "channels": 2,
+          "avg_frame_rate": "0/0",
+          "duration": "28.300000"
+        }
+      ],
+      "video_decoded": 849,
+      "pts": 849,
+      "max_grid_error_seconds": 3e-7,
+      "mono_samples": 1358400
+    }
+  ],
+  "contacts_48k": [
+    {
+      "expected_s": 6.38,
+      "delay_samples": 0,
+      "corr": 0.995181
+    },
+    {
+      "expected_s": 7.39,
+      "delay_samples": 0,
+      "corr": 0.994495
+    },
+    {
+      "expected_s": 26.48,
+      "delay_samples": 0,
+      "corr": 0.995679
+    },
+    {
+      "expected_s": 27.49,
+      "delay_samples": 0,
+      "corr": 0.994314
+    }
+  ],
+  "caption_inputs": [
+    {
+      "path": "docs/execution/CG-AFTER/conform/AfterTwoTaps.en.srt",
+      "lang": "en",
+      "sha256": "2bfc833550a22938a02b773e0da203f65bfd4e9a17f23482db619548afeb586a",
+      "cue_count": 11,
+      "stop": "00:00:28,300"
+    },
+    {
+      "path": "docs/execution/CG-AFTER/conform/AfterTwoTaps.zh.srt",
+      "lang": "zh",
+      "sha256": "f4cf290985af696daf6ad262043c808bc6a48e53324c5c51654170c39f7bd49f",
+      "cue_count": 11,
+      "stop": "00:00:28,300"
+    }
+  ],
+  "comparison": "Full decode in presentation order. Frame MAE uses matched 416x234 MJPEG Q2 green-channel samples. Correlation measures matched knock-window audio downmixed to mono.",
+  "mean_mae": 1.2011,
+  "max_mae": 1.6251,
+  "worst_frame": 250,
+  "hold_553_to_566_mae": 1.0921,
+  "stills": {
+    "0": 1.1339,
+    "191": 1.5192,
+    "222": 1.4732,
+    "269": 0.8573,
+    "553": 1.161,
+    "566": 1.1302,
+    "585": 1.0908,
+    "610": 1.1168,
+    "668": 1.1034,
+    "714": 1.0797,
+    "794": 1.2371,
+    "825": 1.2644,
+    "844": 1.2296,
+    "848": 1.2265
+  },
+  "notes": [
+    "The first measurement command requested an unavailable rawvideo muxer. Matching MJPEG samples in AVI and PCM16 WAV are supported and were used instead.",
+    "Caption tracks remain external to OGV. Timestamped cues must be delivered using project localization. This is file evidence only."
+  ]
+}

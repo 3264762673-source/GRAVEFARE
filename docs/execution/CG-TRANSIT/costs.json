@@ -1,0 +1,89 @@
+{
+  "as_of": "2026-12-26 China",
+  "purpose": "Design review only. Quotes last five minutes. Recheck before any run. No price approval or run is implied.",
+  "pilot": {
+    "revision": 112,
+    "mode": "node",
+    "display": "¥3.553",
+    "within_budget": true,
+    "requires_confirmation": false,
+    "zero_cost_reference_edges": 0,
+    "items": [
+      {
+        "id": "T12-A",
+        "model": "seedance-2.5-discount-multi",
+        "cost": "¥3.553"
+      }
+    ]
+  },
+  "full": {
+    "revision": 112,
+    "mode": "workflow",
+    "display": "¥42.636",
+    "within_budget": true,
+    "requires_confirmation": false,
+    "zero_cost_reference_edges": 22,
+    "items": [
+      {
+        "id": "T12-A",
+        "model": "seedance-2.5-discount-multi",
+        "cost": "¥3.553"
+      },
+      {
+        "id": "T12-B",
+        "model": "seedance-2.5-discount-multi",
+        "cost": "¥3.553"
+      },
+      {
+        "id": "T12-C",
+        "model": "seedance-2.5-discount-multi",
+        "cost": "¥3.553"
+      },
+      {
+        "id": "T23-A",
+        "model": "seedance-2.5-discount-multi",
+        "cost": "¥3.553"
+      },
+      {
+        "id": "T23-B",
+        "model": "seedance-2.5-discount-multi",
+        "cost": "¥3.553"
+      },
+      {
+        "id": "T23-C",
+        "model": "seedance-2.5-discount-multi",
+        "cost": "¥3.553"
+      },
+      {
+        "id": "T34-A",
+        "model": "seedance-2.5-discount-multi",
+        "cost": "¥3.553"
+      },
+      {
+        "id": "T34-B",
+        "model": "seedance-2.5-discount-multi",
+        "cost": "¥3.553"
+      },
+      {
+        "id": "T34-C",
+        "model": "seedance-2.5-discount-multi",
+        "cost": "¥3.553"
+      },
+      {
+        "id": "T45-A",
+        "model": "seedance-2.5-discount-multi",
+        "cost": "¥3.553"
+      },
+      {
+        "id": "T45-B",
+        "model": "seedance-2.5-discount-multi",
+        "cost": "¥3.553"
+      },
+      {
+        "id": "T45-C",
+        "model": "seedance-2.5-discount-multi",
+        "cost": "¥3.553"
+      }
+    ]
+  }
+}

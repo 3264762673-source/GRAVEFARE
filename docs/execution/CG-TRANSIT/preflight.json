@@ -1,0 +1,55 @@
+{
+  "phase": "preflight for silent low-resolution trial",
+  "canvas_revision": 112,
+  "inputs_sha256": {
+    "design": "1c7d69185752e9520bb51c2b5cdee1d6bf62e40655aef754ec90dff659d6fab1",
+    "references": "b73ecc793f3a70b01bb7d46b45ef01512b315554cd96cb1c573c04086bdfca9e",
+    "canvas": "96f233904c7e2f7aff4c7e3fbdb1d83d9ff6d4c1f14412dbe653083785a0155d",
+    "costs": "f125ac00215e31bee29ab22675efe67dc004543d3c706951ed345277206be0fd"
+  },
+  "authorship": "DIRECTOR",
+  "independent_review": "ACCEPTANCE",
+  "first_pass": "revision required",
+  "revisions": [
+    "验收员核对了游戏并反馈。七号的头盔是独立 Signal.gdshader 而非常规涂层粗糙度，双浅金细边夹青色中脊、浅金属眉沿，菱扣中心一颗暖色小钉。T45-A 应向右略朝镜头，保留菱扣可见，不是全侧。修改 T45-A、人物页七号、look、桥段、铜眉和切点的叫法。",
+    "T34-A/B 是结算后播放的两处省时回切。第三章实际过关是在两组扳完、破门、车停且七号已进货梯 _in_lift 后，33 号通讯不是通关。不可把人移回室外重走。A 铠靴不表明哪一副最后扳，B 室外隔柱看他已在货梯入口内向纵深走，不能露出完好门闩，结合实拍再定。",
+    "T23-C 货场不见载客灰线，站房高窗，红蓝货车是掩体。灰线只在 T23-A，C 仅拍低邮车、暗轨和远处静止高窗站房。更新桥段和验收两车由同框改为跨镜区分。",
+    "game/game_root.gd:826-875 于 start_induction 对 3/4/5 每关各有 _allow_field(chapter)→ticket.request(chapter)，独立于第二关阀门核验。每段桥应用完成、玩家选继续、目标章单独核验获准；核验、拒绝、重试、菜单双击、直接选关不播，不遮购买。T12 有旧书签则先选择，只有从头开始或无书签正常进厂，恢复或取消不播。T45 “携筒、货梯返回、拉杆升栅格并到达撤离点”。",
+    "B407 明显面向画左，B114 含列车，只留材质板，不连接 T12-A。T12-A 用 Ward_right+实景+B324 仅握把。用“左掌持续托在弹匣前护木下，手指避开枪口”，朝右行，右手后握，露出哪侧用哪侧原章。PROP-SEAT、PROP-BAG 仅供道具复核，不连 T23-A。艾莉的包是一条深棕肩带，包盖两枚方铜扣。T23-B 右上亮棱明确来自近侧斜轨中偏左那条，主断轨仍从左上向右下停住。",
+    "railyard_mission.gd:431–438 未扳道岔灯红、已扳绿，T23-C 可裁出灯或留静红，不能全灭。:441–480 破门后升降台灯由黄变绿，T34-B 不得让它发黄或遗留完整闸门。可用原立柱遮门，栏间留固定钨灯反光一格，与井壁形状切。T45-C 标明35mm 机位更贴近窗、观察孔右中看外景，短尾出框而非消失。FieldDawn.tscn 的 RailSet 场外隐藏，窗到塔的视线是分镜提案，不是游戏实拍。",
+    "时轴明确 8、16、20、22、24 各切点，提前就绪可以选跳过，无额外强制等待；最后 22–24 仅环境验证同相后延至 26/28/30，30fps 目标。"
+  ],
+  "second_pass": "All 12 shots eligible for a conditional 480p trial. No output approved.",
+  "verification": {
+    "node_count": 71,
+    "counts": {
+      "text": 26,
+      "image": 33,
+      "video": 12
+    },
+    "unique_images": 25,
+    "reference_links": 22,
+    "issues": []
+  },
+  "shots": {
+    "T12-A": "480p trial only",
+    "T12-B": "480p trial only",
+    "T12-C": "480p trial only",
+    "T23-A": "480p trial only",
+    "T23-B": "480p trial only",
+    "T23-C": "480p trial only",
+    "T34-A": "480p trial only",
+    "T34-B": "480p trial only",
+    "T34-C": "480p trial only",
+    "T45-A": "480p trial only",
+    "T45-B": "480p trial only",
+    "T45-C": "480p trial only"
+  },
+  "open_checks": [
+    "Creator approval for the quoted spend and scope. Recheck quotes before submission.",
+    "Camera proposals do not prove the projected eye lines at the lift and the observation window.",
+    "Full motion, contacts, identity, rendering and timestamps. No visual looping or heating claims based on text.",
+    "No audio track in the released bridge. Inspect and discard any generated audio before use. No voice, song or incidental audio from the generation service in the game.",
+    "Per-shot review. Each cut plus or minus twelve frames. Three matched-seam tests for 22–24 s. Real client-load overlap, permissions, skip and release."
+  ]
+}
