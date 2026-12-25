@@ -260,3 +260,15 @@ Independently open the test-only campaign aggregate with script execution disabl
 ### Lead check · web-projection-01
 
 Decode and inspect all nine Theora textures and the first playable handoff in a QA-only Web export with TransitProjection. Preserve the launch scene and host policy, never ship this projection. Use only loopback requests and a new browser profile. Run the stock Web exporter after the complete preflight. Lead owns only `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/web-projection-01/`. Wait for the foreground commands and any child engine or browser to exit, verify no owned process remains, retain necessary evidence and delete this single scratch directory immediately after the run. Isolated profile only. Preserve the creator’s running preview.
+
+### Lead check · kit-01
+
+Lead archive QA only. Use the two authoring scripts and self-contained anonymous example pages. Recover a selected test journal only from integrated-01, never open a creator profile and do not put the raw log in the ZIP. Confirm command outputs and read both pages without network and JavaScript before retiring the unpacked copy. Lead owns only `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/kit-01/`. Wait for the foreground commands and any child engine or browser to exit, verify no owned process remains, retain necessary evidence and delete this single scratch directory immediately after the run. Isolated profile only. Preserve the creator’s running preview.
+
+### Lead check · world-01
+
+Produce an official local World release from the unchanged SDK and campaign via the project builder. Verify clean and actual clients, standalone server, official Web loader, languages and boot payloads. No publication or account. Only retain the verified local release outside this scratch profile. Lead owns only `/Users/kl/Documents/类似doom/tmp/checks/CG-TRANSIT-1226/world-01/`. Wait for the foreground commands and any child engine or browser to exit, verify no owned process remains, retain necessary evidence and delete this single scratch directory immediately after the run. Isolated profile only. Preserve the creator’s running preview.
+
+### Web projection · integration record
+
+The [QA-only build](CG-TRANSIT/verification/web-projection.json) reached the free second chapter with actual movies and warmup progress in the Web game. See [observations and timing limits](validation.md#chrome-projection-and-the-first-playable-transfer). Both contexts and their server exited. The web-projection-01 directory was deleted and confirmed absent. The campaign root used by the actual export has no projection autoload.

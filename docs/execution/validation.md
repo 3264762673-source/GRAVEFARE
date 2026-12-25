@@ -101,6 +101,17 @@ A fresh Chinese Host context uses English in this project. The 844×390 high-qua
 
 [Recovery probes](CG-TRANSIT/verification/observation-cases.json) preserved both pre-control cancellations across 17 requests and 15 plays. The slow and retry jobs each stopped after a new chapter became playable, leaving its outcome unconfirmed. [See both cases](CG-TRANSIT/analytics/wait-and-retry.html) and the [unpacked report check](CG-TRANSIT/verification/review-kit.json). With Chapter 4 deliberately held, the movie appeared before its mount and advanced until the progress-only fallback at 30.317 s. Gameplay resumed after 31.287 s. The quantized observation reached eligible control at 31.4 s. A deliberately invalid level resource triggered one failure, restored the report and its focus, then accepted a second request. Only the second read contributed a paired wait. The temporary integrated and debrief copies and their processes were removed.
 
+## Chrome projection and the first playable transfer
+
+[Two fresh touch contexts](CG-TRANSIT/verification/web-projection.json) used Chrome 159 on an M2 with ANGLE Metal and an 844×390 viewport, served from loopback only. The second run entered full screen with a real browser tap. Both runs reported motion in four 854×480 films, four independent 854×480 tails and the 1920×1080 terminal replay. The signal wire in the third loop measured rows 195, 194 and 197. A temporary autoload drove a test victory in chapter 1 and the game's Next signal into the free second map. It was present only in this diagnostic Web build.
+
+| Condition | First picture | Chapter mounted | Controls | Longest draw interval | Advancing draws |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Initial run behind browser entry prompt | 123 ms | 3,121 ms | 5,545 ms | 2,285 ms | 39 |
+| Visible run after touch | 123 ms | 1,117 ms | 1,757 ms | 288 ms | 39 |
+
+The first wrapper exited 1 on two warnings sent on stderr. The engine test itself returned its success marker. The second run classified only those two exact warnings about the absent host language and disabled occlusion culling, plus their frames. No other errors or off-origin requests. The [picture during scene loading](CG-TRANSIT/verification/web-probe.png) shows the running actor, the scene readout and Skip. The [handoff](CG-TRANSIT/verification/web-handoff.png) shows both valve targets, the new mission, radio, camera and controls. The warmup caption reached 9 of 9 surfaces. All input and mission time gates held until control. Both runs released the player, focus and cover. The long initial gap is a real limitation. OS and driver cache state is unknown. These timings are elapsed intervals, with no inference of isolated driver overhead or smooth playback through blocking frames. The private diagnostic and all owned processes were removed.
+
 ## Baseline evidence • 2026-12-23
 
 Source 6849d8f7 with local Mercer changes. Validation method game-validation 0.55.9 from local-default, 2569118c1e2e4520a423da3d972bc090, SHA-256 5a97bfaca2e40c1bf697ec8c9508dc6983a9fe6dcad2df34c967729a6a065b9f, query by capability only, persisted true, GATEWAY_NOT_CONFIGURED. Test Godot 4.7.2 editor_host, Compatibility, Apple M2, windowed isolated tests, editor preview initially stopped.
