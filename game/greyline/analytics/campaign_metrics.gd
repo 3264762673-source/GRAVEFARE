@@ -58,6 +58,10 @@ const STOPS := [
 ]
 const FILMS := ["opening", "ending", "replay", "transit2", "transit3", "transit4", "transit5"]
 
+# PlayState belongs to the latest client entry, including its asynchronous
+# mount. A retiring campaign may still receive notifications in this frame.
+static var _owner: int = 0
+
 var output := Output.new()
 var play_state := GameWave.PlayState.WAITING
 var _game: Node
@@ -102,6 +106,7 @@ var _film_at: int = 0
 ## forward input while its child window has no native focus. Respect explicit
 ## focus changes without polling that window or inspecting Host state.
 func watch(host: Node) -> void:
+	_owner = get_instance_id()
 	name = &"CampaignReview"
 	process_mode = PROCESS_MODE_ALWAYS
 	host.add_child(self)
@@ -133,11 +138,13 @@ func _exit_tree() -> void:
 			}
 	)
 	output.close()
-	if _campaign:
-		_state(GameWave.PlayState.PLAYING)
+	if _owner == get_instance_id():
+		_owner = 0
 
 
 func _notification(what: int) -> void:
+	if _owner != get_instance_id() or is_queued_for_deletion():
+		return
 	match what:
 		NOTIFICATION_APPLICATION_FOCUS_OUT:
 			_focused = false
@@ -154,6 +161,7 @@ func _notification(what: int) -> void:
 		NOTIFICATION_WM_CLOSE_REQUEST:
 			if is_inside_tree():
 				finish("quit")
+				_owner = 0
 		_:
 			return
 	if not _focused or not _window_active or not _awake:
@@ -164,7 +172,7 @@ func _notification(what: int) -> void:
 
 
 func _state(value: GameWave.PlayState) -> void:
-	if value != play_state:
+	if _owner == get_instance_id() and not is_queued_for_deletion() and value != play_state:
 		play_state = value
 		GameWave.set_play_state(value)
 
@@ -289,7 +297,7 @@ func gate(chapter: int, result: String, origin: String = "first") -> void:
 
 
 func _drawn() -> void:
-	if not _campaign or not is_instance_valid(_game) or is_queued_for_deletion():
+	if _owner != get_instance_id() or not _campaign or not is_instance_valid(_game) or is_queued_for_deletion():
 		return
 	_counts.active = false
 	var state := _draw_state()
@@ -345,7 +353,8 @@ func _field_state() -> GameWave.PlayState:
 	if _orders.blocks_play():
 		if (
 				not _film_first
-				and not _film.is_empty()
+				and _film == ("opening" if _orders.index == 0 else "ending")
+				and _orders.index in [0, 53]
 				and _orders.active
 				and not _orders._rotation_hold
 		):
@@ -517,6 +526,8 @@ func film(kind: String, phase: String) -> void:
 		return
 	if phase == "start":
 		if not _film.is_empty():
+			return
+		if kind.begins_with("transit") and kind != "transit%d" % _pending.get("chapter", 0):
 			return
 		_film_context = _pending if kind.begins_with("transit") else _attempt
 		if kind == "replay":

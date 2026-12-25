@@ -278,6 +278,7 @@ var _field_hands: PackedScene
 var _prefetching := false
 var _mobile_shapes: Array[MeshLibrary] = []
 var _field_cover: CanvasLayer
+var _field_request := 0
 var _web_programs: Node
 var _read_share := 0.0
 var _prefetched: PackedScene
@@ -759,16 +760,20 @@ func _discard_cover(id: int) -> void:
 		_close_field_cover()
 
 
-func _close_field_cover() -> void:
+func _close_field_cover(phase: String = "close") -> void:
 	if not is_inside_tree():
 		return
 	graphics.set_covered_draws(false)
 	if is_instance_valid(_field_cover):
+		var transit := _field_cover.get_node_or_null("Transit")
+		if transit != null:
+			transit.close(phase)
 		if _web_programs != null:
 			var film: Node = level.get_node_or_null("Orders") if field_chapter() == 1 and is_instance_valid(level) else null
 			_web_programs.reveal(film)
-		_field_cover.set_progress(1.0)
-		_field_cover.report_entry(field_chapter())
+		if phase != "fail":
+			_field_cover.set_progress(1.0)
+			_field_cover.report_entry(field_chapter())
 		_field_cover.queue_free()
 		_field_cover = null
 	menus.field_loading = false
@@ -776,25 +781,48 @@ func _close_field_cover() -> void:
 
 # Keep a single media worker occupied while the main thread stages the scene.
 # No gated chapter starts reading before its ticket has been accepted.
-func _read_field_media(chapter: int) -> void:
+func _read_field_media(chapter: int, request: int) -> void:
 	_media_loading = true
 	var band_path := "res://audio/greyline_music/%s_band.ogg" % MOBILE_BANDS[chapter - 1]
-	_mobile_band = await MobileEntry.read(get_tree(), band_path) as AudioStream
+	var band := await MobileEntry.read(get_tree(), band_path) as AudioStream
+	if not is_inside_tree() or request != _field_request:
+		return
+	_mobile_band = band
 	if _mobile_entry:
 		var next: Array[MeshLibrary] = []
 		for key: int in [0, chapter]:
 			var file := "res://assets/client/greyline/mobile/Distant%d.res" % key
 			var shapes := await MobileEntry.read(get_tree(), file) as MeshLibrary
+			if not is_inside_tree() or request != _field_request:
+				return
 			if shapes != null:
 				next.append(shapes)
 		_mobile_shapes = next
 	_media_loading = false
 
 
-func _read_scene(path: String, chapter: int = 0) -> PackedScene:
-	var covered := chapter >= 3 or (chapter > 0 and (_mobile_entry or OS.has_feature("web")))
+func _departing(from: int, previous: GameLevel) -> bool:
+	return from in [1, 2, 3, 4] and is_instance_valid(previous) and level == previous \
+			and level.is_inside_tree() and not level.is_queued_for_deletion() \
+			and field_chapter() == from and last_results.get("won", false) \
+			and level.level_id == preload("res://game/greyline/through/grey_line.gd").IDS[from - 1]
+
+
+func _reading_from(request: int, cover: CanvasLayer, from: int, previous: GameLevel) -> bool:
+	return is_inside_tree() and not is_queued_for_deletion() and request == _field_request \
+			and is_instance_valid(cover) and cover == _field_cover and not cover.is_queued_for_deletion() \
+			and _departing(from, previous)
+
+
+func _read_scene(path: String, chapter: int = 0, from: int = 0) -> PackedScene:
+	var request := _field_request
+	var showing := from > 0 and chapter == from + 1 and _departing(from, level)
+	var covered := showing or chapter >= 3 or (chapter > 0 and (_mobile_entry or OS.has_feature("web")))
+	var current := Callable()
 	if covered and boot_veil_scene != null and DisplayServer.get_name() != "headless":
 		menus.field_loading = true
+		if showing:
+			_read_share = 0.0
 		_field_cover = boot_veil_scene.instantiate()
 		_field_cover.name = "FieldCover"
 		add_child(_field_cover)
@@ -802,35 +830,66 @@ func _read_scene(path: String, chapter: int = 0) -> PackedScene:
 		_field_progress(0.0)
 		if _web_programs != null:
 			_web_programs.cover(chapter, _field_cover)
-		# Present the cover before the first single-thread Web read.
-		if OS.has_feature("web"):
+		if showing:
+			_field_staging(true)
+			current = _reading_from.bind(request, _field_cover, from, level)
+			var transit: Node = load("res://game/greyline/transit/Transit.tscn").instantiate()
+			_field_cover.add_child(transit)
+			transit.begin(chapter, campaign_metrics, touch)
+			# Let a decoded frame reach the screen before any blocking work.
+			# A missing or stalled projector yields to the regular loading bar.
+			while true:
+				await RenderingServer.frame_post_draw
+				if not current.call():
+					return null
+				if not is_instance_valid(transit) or not transit.running or transit.first_drawn:
+					break
+		elif OS.has_feature("web"):
 			await RenderingServer.frame_post_draw
 			if not is_inside_tree():
 				return null
-	if not _mobile_audio:
+	if not _mobile_audio and current.is_null():
 		var direct := load(path) as PackedScene
 		while _web_programs != null and _web_programs.covering():
 			await RenderingServer.frame_post_draw
+			if not is_inside_tree() or request != _field_request:
+				return null
 		return direct
 	_loading_audio_scene = true
-	if chapter > 0:
-		_read_field_media(chapter)
+	if _mobile_audio and chapter > 0:
+		_read_field_media(chapter, request)
 	while _prefetching or (chapter == 1 and _belfry_data.reading):
 		await get_tree().process_frame
+		if not is_inside_tree() or request != _field_request:
+			return null
 	var scene := _prefetched
 	_prefetched = null
 	if scene == null or scene.resource_path != path:
-		scene = await MobileEntry.read(get_tree(), path, _field_progress) as PackedScene
+		if not current.is_null() and not ResourceLoader.has_cached(path):
+			# Stage the unlocked scene on desktop too. Only dependency-free
+			# mesh data may run on workers, never a scripted PackedScene.
+			scene = await MobileEntry._stage(get_tree(), path, _field_progress, current) as PackedScene
+		else:
+			scene = await MobileEntry.read(get_tree(), path, _field_progress) as PackedScene
+		if not is_inside_tree() or request != _field_request:
+			return null
 	while _media_loading:
 		await get_tree().process_frame
+		if not is_inside_tree() or request != _field_request:
+			return null
 	while _web_programs != null and _web_programs.covering():
 		await RenderingServer.frame_post_draw
-	_field_progress(1.0)
+		if not is_inside_tree() or request != _field_request:
+			return null
+	_loading_audio_scene = false
+	if not current.is_null() and not current.call():
+		return null
+	if scene != null:
+		_field_progress(1.0)
 	_read_share = 0.0
 	# Release the station's references after the chapter scene owns its
 	# resources. A late completion can only append to the abandoned array.
 	_belfry_data = MobileEntry.BelfryData.new()
-	_loading_audio_scene = false
 	return scene
 
 
@@ -839,6 +898,7 @@ func _access_busy() -> bool:
 
 
 func _allow_field(chapter: int) -> bool:
+	var request := _field_request
 	var live: bool = not get_tree().paused
 	var blocked: bool = desktop_input.blocked
 	var cursor: Input.MouseMode = Input.mouse_mode
@@ -847,7 +907,7 @@ func _allow_field(chapter: int) -> bool:
 	if live:
 		_field_staging(true)
 	var allowed: bool = await ticket.request(chapter)
-	if not is_inside_tree() or previous != level:
+	if not is_inside_tree() or is_queued_for_deletion() or request != _field_request or previous != level:
 		return false
 	if live and not allowed and not menus.is_open():
 		get_tree().paused = false
@@ -858,24 +918,40 @@ func _allow_field(chapter: int) -> bool:
 	return allowed
 
 
-func start_induction(chapter: int = 1, source: String = "select") -> void:
+func start_induction(chapter: int = 1, source: String = "select", from: int = 0) -> void:
 	var maps: Array[String] = [induction_path, foundry_path, mail_path, registry_path, dawn_path]
 	if chapter < 1 or chapter > maps.size() or _access_busy():
 		return
+	var previous := level
+	if from != 0 and (source != "next" or chapter != from + 1 or not _departing(from, previous)):
+		return
+	_field_request += 1
+	var request := _field_request
 	if campaign_metrics != null:
 		campaign_metrics.request(chapter, source)
-	if chapter > 2 and not await _allow_field(chapter):
+	var allowed := chapter <= 2 or await _allow_field(chapter)
+	if not is_inside_tree() or is_queued_for_deletion() or request != _field_request:
+		return
+	if not allowed or previous != level or (from > 0 and not _departing(from, previous)):
 		if is_instance_valid(campaign_metrics):
 			campaign_metrics.cancel("blocked")
 		return
 	var bookmark: StringName = &""
 	if chapter == 2 and settings.furnace_first != &"":
+		var saved: StringName = settings.furnace_first
 		var choice: StringName = await ticket.choose_foundry()
+		if not is_inside_tree() or is_queued_for_deletion() or request != _field_request:
+			return
+		if previous != level or saved != settings.furnace_first or (from > 0 and not _departing(from, previous)):
+			if is_instance_valid(campaign_metrics):
+				campaign_metrics.cancel("back")
+			return
 		if is_instance_valid(campaign_metrics):
 			campaign_metrics.choosing(choice)
 		if choice == &"back":
 			return
 		if choice == &"return":
+			from = 0
 			bookmark = settings.furnace_first
 			if level_path == foundry_path and is_instance_valid(level):
 				var furnace: Node = level.get_node("Mission")
@@ -891,19 +967,24 @@ func start_induction(chapter: int = 1, source: String = "select") -> void:
 			settings.mark_furnace(&"")
 		else:
 			return
-	await _enter_induction(maps[chapter - 1], chapter, bookmark)
+	await _enter_induction(maps[chapter - 1], chapter, bookmark, from)
 
 
-func _enter_induction(path: String, chapter: int, bookmark: StringName) -> void:
+func _enter_induction(path: String, chapter: int, bookmark: StringName, from: int = 0) -> void:
+	var request := _field_request
+	var previous := level
+	var focus := get_viewport().gui_get_focus_owner() if from > 0 else null
 	if campaign_metrics != null:
 		campaign_metrics.loading()
-	var scene := await _read_scene(path, chapter)
-	if not is_inside_tree():
+	var scene := await _read_scene(path, chapter, from)
+	if not is_inside_tree() or request != _field_request or is_queued_for_deletion():
 		return
-	if scene == null:
+	if scene == null or (from > 0 and not _departing(from, previous)):
 		if campaign_metrics != null:
 			campaign_metrics.cancel("load_error")
-		_close_field_cover()
+		_close_field_cover("fail" if scene == null and previous == level else "close")
+		if previous == level and is_instance_valid(focus) and focus.is_visible_in_tree():
+			focus.grab_focus()
 		return
 	# A fast selection can land during the last 250 ms of the menu fade.
 	# Leave the boot tween to clean up, but never layer it over the lesson.
@@ -915,7 +996,8 @@ func _enter_induction(path: String, chapter: int, bookmark: StringName) -> void:
 	_paused_by_menu = false
 	pause_menu.close()
 	menus.hide_all()
-	get_tree().paused = false
+	if from == 0 or not is_instance_valid(_field_cover):
+		get_tree().paused = false
 	_mount_level(scene, false, bookmark)
 	if is_instance_valid(_field_cover):
 		var channel: Node = level.get_node("Orders")
@@ -1035,6 +1117,7 @@ func _prime_field_surfaces(target: Node, channel: Node) -> void:
 func _finish_field_draws() -> void:
 	var target := level
 	var cover := _field_cover
+	var transit := cover.get_node_or_null("Transit")
 	target.tree_exiting.connect(_discard_cover.bind(cover.get_instance_id()), CONNECT_ONE_SHOT)
 	var stager: Node = target.get_node("LoadStager")
 	var warm: Node = target.get_node("RuntimeMonsterPrewarm" if field_chapter() == 5 else "MonsterPrewarm")
@@ -1046,27 +1129,50 @@ func _finish_field_draws() -> void:
 	var lens := player.camera
 	var depth := lens.far
 	var chapter := field_chapter()
-	if _mobile_entry and chapter != 4:
+	if (_mobile_entry or transit != null) and chapter != 4:
+		# South Yard's skyline and the first actor view used to submit in
+		# a single frame. Draw the static arrival before the actor batch.
+		var split_cast: bool = transit != null and chapter == 3 and warm.is_processing()
+		if split_cast:
+			warm.set_process(false)
 		lens.far = minf(depth, 5.0 if chapter == 3 else 10.0)
 		await RenderingServer.frame_post_draw
 		if is_instance_valid(lens):
 			lens.far = depth
+		if not is_inside_tree() or not is_instance_valid(target) or level != target or cover != _field_cover:
+			return
+		if split_cast:
+			await RenderingServer.frame_post_draw
+			if not is_inside_tree() or not is_instance_valid(target) or level != target or cover != _field_cover:
+				return
+			if is_instance_valid(warm):
+				warm.set_process(true)
 	while true:
 		await RenderingServer.frame_post_draw
 		if not is_inside_tree() or not is_instance_valid(target) or level != target:
 			return
 		if not is_instance_valid(cover) or cover != _field_cover:
 			return
-		if stager.is_done() and not warm.is_processing() and not target.get_node("Orders").waiting_for_surfaces:
+		var waiting: bool = is_instance_valid(transit) and (transit.suspended() or _v2_warm_running or _entry_warmup.is_running())
+		if not waiting and stager.is_done() and not warm.is_processing() and not target.get_node("Orders").waiting_for_surfaces:
 			break
 		cover.set_progress(0.74 + 0.25 * stager.reveal_share())
 	if $CampaignScore.web_audio:
 		$CampaignScore.enter(chapter)
-	_close_field_cover()
+	if is_instance_valid(transit):
+		# Polling bypasses GUI consumption. Retire continuous actions and
+		# contacts before returning control, including a held skip click.
+		for action: StringName in [&"move_forward", &"move_back", &"move_left", &"move_right", &"sprint", &"fire", &"aim"]:
+			if Input.is_action_pressed(action):
+				Input.action_release(action)
+		player.weapons.clear_field_requests()
+	_close_field_cover("finish")
 	_field_staging(false)
 
 
 func _field_staging(active: bool) -> void:
+	if not active and is_instance_valid(_field_cover) and _field_cover.has_node("Transit"):
+		return
 	if not active and (_held_furnace() or (ticket != null and ticket.visible)):
 		return
 	_on_v2_training_staging(active)
@@ -1791,7 +1897,7 @@ func next_level() -> void:
 	# A second release on the same button can arrive after start_level reset the results.
 	if is_field_level():
 		if field_chapter() < 5 and last_results.get("won", false):
-			start_induction(field_chapter() + 1, "next")
+			start_induction(field_chapter() + 1, "next", field_chapter())
 		return
 	# D-40: in the campaign "下一关" starts the next mission that exists in this build.
 	if v2_mode and campaign_index >= 0:

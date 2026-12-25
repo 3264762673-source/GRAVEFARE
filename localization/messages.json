@@ -21,6 +21,25 @@
         "nl": "Twee klopjes"
       }
     },
+    "transit.warmup": {
+      "translations": {
+        "zh": "预热 {count}",
+        "en": "Warmup {count}",
+        "zh-hant": "預熱 {count}",
+        "ja": "準備 {count}",
+        "ko": "준비 {count}",
+        "id": "Persiapan {count}",
+        "de": "Vorbereitung {count}",
+        "fr": "Préparation {count}",
+        "es": "Preparación {count}",
+        "pt": "Preparação {count}",
+        "it": "Preparazione {count}",
+        "pl": "Przygotowanie {count}",
+        "tr": "Hazırlık {count}",
+        "th": "เตรียมพร้อม {count}",
+        "nl": "Voorbereiding {count}"
+      }
+    },
     "after.watch": {
       "translations": {
         "zh": "观看《两声之后》",

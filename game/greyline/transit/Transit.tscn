@@ -1,0 +1,160 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://game/greyline/transit/transit.gd" id="1_transit"]
+[ext_resource type="Font" path="res://assets/fonts/generated/ui_font.tres" id="2_intl"]
+
+[sub_resource type="StyleBoxFlat" id="Rail"]
+content_margin_left = 16.0
+content_margin_top = 9.0
+content_margin_right = 16.0
+content_margin_bottom = 9.0
+bg_color = Color(0.019, 0.045, 0.056, 0.76)
+border_width_bottom = 2
+border_color = Color(0.58, 0.85, 0.78, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+
+[sub_resource type="Theme" id="FilmTheme"]
+TransitRail/base_type = &"PanelContainer"
+TransitRail/styles/panel = SubResource("Rail")
+
+[sub_resource type="LabelSettings" id="Caption"]
+font = ExtResource("2_intl")
+font_size = 23
+font_color = Color(0.96, 0.95, 0.88, 1)
+outline_size = 3
+outline_color = Color(0.01, 0.018, 0.022, 0.75)
+
+[sub_resource type="LabelSettings" id="Counter"]
+font = ExtResource("2_intl")
+font_size = 22
+font_color = Color(1, 0.82, 0.56, 1)
+outline_size = 3
+outline_color = Color(0.01, 0.018, 0.022, 0.75)
+
+[sub_resource type="LabelSettings" id="Orientation"]
+font = ExtResource("2_intl")
+font_size = 48
+font_color = Color(0.96, 0.95, 0.88, 1)
+
+[node name="Transit" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("FilmTheme")
+script = ExtResource("1_transit")
+
+[node name="Decoder" type="VideoStreamPlayer" parent="."]
+layout_mode = 0
+mouse_filter = 2
+expand = true
+volume = 0.0
+
+[node name="Film" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.002, 0.004, 0.006, 1)
+
+[node name="Picture" type="TextureRect" parent="Film"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Inset" type="MarginContainer" parent="Film"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/margin_left = 38
+theme_override_constants/margin_right = 38
+theme_override_constants/margin_bottom = 30
+
+[node name="Footer" type="HBoxContainer" parent="Film/Inset"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+[node name="Progress" type="PanelContainer" parent="Film/Inset/Footer"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TransitRail"
+
+[node name="Readings" type="HBoxContainer" parent="Film/Inset/Footer/Progress"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 18
+
+[node name="Load" type="Label" parent="Film/Inset/Footer/Progress/Readings"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+label_settings = SubResource("Caption")
+
+[node name="Count" type="Label" parent="Film/Inset/Footer/Progress/Readings"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+label_settings = SubResource("Counter")
+text_direction = 1
+
+[node name="Space" type="Control" parent="Film/Inset/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Command" type="PanelContainer" parent="Film/Inset/Footer"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TransitRail"
+
+[node name="Skip" type="Label" parent="Film/Inset/Footer/Command"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+label_settings = SubResource("Caption")
+
+[node name="Rotate" type="CenterContainer" parent="."]
+visible = false
+layout_mode = 1
+anchor_top = 0.11
+anchor_right = 1.0
+anchor_bottom = 0.24
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Rotate"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"TransitRail"
+
+[node name="Turn" type="Label" parent="Rotate/Panel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(990, 0)
+layout_mode = 2
+mouse_filter = 2
+label_settings = SubResource("Orientation")
+horizontal_alignment = 1
+autowrap_mode = 2

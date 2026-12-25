@@ -1,0 +1,374 @@
+extends Node
+## Temporary Web autoload for a disposable, empty browser profile only.
+## Copy as res://bench_transit.gd and register TransitProjection in that copy.
+## No service call, entitlement override, input switch or gameplay autoload.
+
+const LIBRARY := "res://assets/client/greyline/cinema/"
+const CENTRES := {
+	"12": Vector2i(281, 244),
+	"23": Vector2i(298, 427),
+	"34": Vector2i(670, 198),
+	"45": Vector2i(404, 427),
+}
+const LIMIT_MS := 300000
+const SAMPLE_MS := 14000
+var _start: int
+var _game: Node
+var _finished := false
+var _failures: Array[String] = []
+var _samples: Dictionary = {}
+var _layer: CanvasLayer
+var _start_next: int
+var _last_draw: int
+var _last_time: float
+var _projector: WeakRef
+var _transition := {
+	"draws": 0,
+	"movie_draws": 0,
+	"advancing_draws": 0,
+	"scene_changes_in_movie": 0,
+	"counter_changes_in_movie": 0,
+	"counter_matches_in_movie": 0,
+	"count": -1,
+	"total": 0,
+	"kind": "none",
+	"peak_ms": 0,
+	"first_ms": -1,
+	"mount_ms": -1,
+	"paused": true,
+	"counter_valid": true,
+}
+
+
+func _ready() -> void:
+	if not OS.has_feature("web") or Engine.is_editor_hint():
+		return
+	if name != &"TransitProjection" or get_script().resource_path != "res://bench_transit.gd":
+		return
+	if ProjectSettings.get_setting("autoload/TransitProjection", "") != "*res://bench_transit.gd":
+		return
+	process_mode = PROCESS_MODE_ALWAYS
+	_start = Time.get_ticks_msec()
+	get_tree().process_frame.connect(_deadline)
+	_run.call_deferred()
+
+
+func _deadline() -> void:
+	if Time.get_ticks_msec() - _start >= LIMIT_MS:
+		_failures.append("wall timeout")
+		_finish()
+
+
+func _within_limit() -> bool:
+	if not _finished:
+		_deadline()
+	return not _finished
+
+
+func _finish() -> void:
+	if _finished:
+		return
+	_finished = true
+	get_tree().process_frame.disconnect(_deadline)
+	if RenderingServer.frame_post_draw.is_connected(_draw):
+		RenderingServer.frame_post_draw.disconnect(_draw)
+	if is_instance_valid(_layer):
+		_layer.queue_free()
+	var result := {
+		"ok": _failures.is_empty(),
+		"failures": _failures,
+		"elapsed_ms": Time.get_ticks_msec() - _start,
+		"viewport": str(get_viewport().get_visible_rect().size),
+		"probes": _samples,
+		"handoff": _transition,
+	}
+	print("WEB_PROJECTION_RESULT ", JSON.stringify(result))
+
+
+func _run() -> void:
+	var tree := get_tree()
+	while _within_limit():
+		await tree.process_frame
+		if tree.current_scene:
+			_game = tree.current_scene.get_node_or_null("GameRoot")
+		if is_instance_valid(_game):
+			_game.settings.can_save = false
+			if not _game.boot_loading() and not _game.has_node("BootVeil"):
+				break
+	if _finished:
+		return
+	if not _game.menus.v2_menu_visible() or not tree.paused or _game.settings.furnace_first != &"":
+		_failures.append("requires a fresh station and an empty disposable profile")
+		_finish()
+		return
+	_layer = CanvasLayer.new()
+	_layer.layer = 90
+	add_child(_layer)
+	for pair: String in CENTRES:
+		for suffix in ["", "_tail"]:
+			await _sample("transit" + pair + suffix, pair, suffix == "_tail")
+			if _finished:
+				return
+	await _sample("after_two_taps", "", false)
+	if _finished:
+		return
+	_layer.free()
+	await RenderingServer.frame_post_draw
+	# Even on missing decoder support, report the actual free handoff.
+	if await _lesson():
+		await _next()
+	_finish()
+
+
+func _sample(clip: String, pair: String, tail: bool) -> void:
+	var report := {"frames": [], "max_delta": 0.0, "draws": 0}
+	_samples[clip] = report
+	var path := LIBRARY + clip + ".ogv"
+	var size := Vector2i(1920, 1080) if pair.is_empty() else Vector2i(854, 480)
+	if not ClassDB.class_exists("VideoStreamTheora") or not ResourceLoader.exists(path):
+		_failures.append(clip + " missing decoder or asset")
+		return
+	var source := load(path) as VideoStream
+	if source == null:
+		_failures.append(clip + " stream load")
+		return
+	var screen := VideoStreamPlayer.new()
+	screen.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	screen.volume = 0.0
+	screen.expand = true
+	screen.stream = source
+	_layer.add_child(screen)
+	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	await RenderingServer.frame_post_draw
+	var begin := Time.get_ticks_msec()
+	screen.play()
+	var times := [0.0, 0.5, 1.5] if tail else [0.0, 0.5, 1.5, 3.0]
+	var previous := PackedFloat32Array()
+	while _within_limit() and Time.get_ticks_msec() - begin < SAMPLE_MS:
+		await RenderingServer.frame_post_draw
+		if _finished:
+			return
+		if not screen.is_playing():
+			break
+		report.draws += 1
+		var index: int = report.frames.size()
+		var position := screen.stream_position
+		if position <= 0.0 or position < times[index]:
+			continue
+		var texture := screen.get_video_texture()
+		if texture == null or not screen.is_visible_in_tree() or screen.size.x < 1.0:
+			continue
+		var image := texture.get_image()
+		if image == null or image.is_empty():
+			continue
+		report.size = str(image.get_size())
+		if image.get_size() != size:
+			_failures.append(clip + " dimensions")
+			break
+		var bounds := Rect2i(Vector2i.ZERO, size)
+		if tail:
+			var centre: Vector2i = CENTRES[pair]
+			bounds = Rect2i(centre - Vector2i(118, 53), Vector2i(236, 106))
+		var pixels := _pixels(image, bounds, 2 if tail else 10)
+		var brightest := 0.0
+		for light in pixels:
+			brightest = maxf(brightest, light)
+		var shot := {
+			"ms": Time.get_ticks_msec() - begin,
+			"s": snappedf(position, 0.0001),
+			"pixels": pixels.size(),
+			"peak": snappedf(brightest, 0.01),
+		}
+		if index > 0:
+			var delta := _difference(pixels, previous)
+			shot.mean_delta = delta.x
+			shot.max_delta = delta.y
+			report.max_delta = maxf(report.max_delta, delta.y)
+		if clip == "transit34_tail":
+			shot.row = _wire(image)
+		report.frames.append(shot)
+		previous = pixels
+		if report.frames.size() == times.size():
+			break
+	report.elapsed_ms = Time.get_ticks_msec() - begin
+	screen.stop()
+	screen.stream = null
+	screen.free()
+	if _finished:
+		return
+	if report.frames.size() != times.size() or report.max_delta <= 1.0:
+		_failures.append(clip + " incomplete or static")
+	elif tail and report.frames[2].max_delta <= 1.0:
+		_failures.append(clip + " static phase pair")
+	elif clip == "transit34_tail" and report.frames[1].row == report.frames[2].row:
+		_failures.append(clip + " stationary wire")
+	await RenderingServer.frame_post_draw
+
+
+func _pixels(image: Image, area: Rect2i, step: int) -> PackedFloat32Array:
+	var values := PackedFloat32Array()
+	for y in range(area.position.y, area.end.y, step):
+		for x in range(area.position.x, area.end.x, step):
+			values.append(image.get_pixel(x, y).get_luminance() * 255.0)
+	return values
+
+
+func _difference(current: PackedFloat32Array, previous: PackedFloat32Array) -> Vector2:
+	var total := 0.0
+	var peak := 0.0
+	for i in current.size():
+		var difference := absf(current[i] - previous[i])
+		total += difference
+		peak = maxf(peak, difference)
+	return Vector2(snappedf(total / current.size(), 0.001), snappedf(peak, 0.01))
+
+
+func _wire(frame: Image) -> int:
+	var rows: Array[float] = []
+	for y in range(188, 204):
+		var value := 0.0
+		for x in range(650, 690):
+			value += frame.get_pixel(x, y).get_luminance()
+		rows.append(value)
+	return rows.find(rows.max()) + 188
+
+
+func _activate(button: Button) -> bool:
+	if button == null or not button.is_visible_in_tree() or button.disabled:
+		_failures.append("missing or disabled campaign button")
+		return false
+	# Invoke the shipped button's signal. This is not a browser gesture test.
+	button.pressed.emit()
+	return true
+
+
+func _lesson() -> bool:
+	if not _activate(_game.menus.v2_main_menu().induction_button):
+		return false
+	while _within_limit():
+		await RenderingServer.frame_post_draw
+		if _game.field_chapter() != 1:
+			continue
+		var story: Node = _game.level.get_node("Orders")
+		if story.active and not story.preparing and story.elapsed > 0.30:
+			story.skip()
+		if not story.active and not get_tree().paused and _game.gameplay_hud_visible():
+			break
+	if _finished:
+		return false
+	# Isolated fixture, at the ordinary exit following the free lesson.
+	var mission: Node = _game.level.get_node("Mission")
+	mission.phase = &"exit"
+	mission._on_door_reached()
+	for i in 6:
+		await RenderingServer.frame_post_draw
+	if not _game.last_results.get("won", false) or not get_tree().paused:
+		_failures.append("lesson result did not open")
+		return false
+	return true
+
+
+func _next() -> void:
+	_start_next = Time.get_ticks_msec()
+	_last_draw = _start_next
+	RenderingServer.frame_post_draw.connect(_draw)
+	if not _activate(_game.menus._field_end.forward):
+		return
+	while _within_limit():
+		await get_tree().process_frame
+		if _game.ticket.visible:
+			_failures.append("unexpected ticket on the free crossing")
+			return
+		if _game.field_chapter() != 2 or _game.has_node("FieldCover"):
+			continue
+		if not get_tree().paused and _game.gameplay_hud_visible() and not _game.player.locked:
+			break
+	if _finished:
+		return
+	_transition.control_ms = Time.get_ticks_msec() - _start_next
+	RenderingServer.frame_post_draw.disconnect(_draw)
+	for i in 3:
+		await RenderingServer.frame_post_draw
+	_transition.released = _projector != null and _projector.get_ref() == null
+	_transition.no_focus = get_viewport().gui_get_focus_owner() == null
+	_transition.no_cover = not _game.has_node("FieldCover") and not _game.menus.field_loading
+	_transition.control = (
+		not get_tree().paused and not _game.desktop_input.blocked
+		and _game.player.camera.current and _game.gameplay_hud_visible()
+	)
+	if not _transition.released or not _transition.no_cover or not _transition.no_focus:
+		_failures.append("film or focus retained")
+	if not _transition.control or not _transition.paused:
+		_failures.append("invalid hold or handoff")
+	if _transition.first_ms < 0 or _transition.first_ms >= _transition.mount_ms:
+		_failures.append("no projected frame before mount")
+	if _transition.advancing_draws < 2 or _transition.scene_changes_in_movie < 1:
+		_failures.append("no overlap with actual preparation")
+	if not _transition.counter_valid or _transition.count != _transition.total:
+		_failures.append("invalid final counter")
+	if _transition.total <= 0 or _transition.counter_matches_in_movie == 0:
+		_failures.append("no progress tally on movie")
+
+
+func _draw() -> void:
+	var plate := _game.get_node_or_null("FieldCover")
+	if plate == null or plate.is_queued_for_deletion():
+		return
+	var now := Time.get_ticks_msec()
+	var elapsed := now - _start_next
+	_transition.peak_ms = maxi(_transition.peak_ms, now - _last_draw)
+	_last_draw = now
+	_transition.draws += 1
+	if not get_tree().paused or _game.gameplay_hud_visible():
+		_transition.paused = false
+	if _game.field_chapter() == 2:
+		if _transition.mount_ms < 0:
+			_transition.mount_ms = elapsed
+		if not is_zero_approx(_game.level.get_node("Mission").stats.time):
+			_transition.paused = false
+	var film := plate.get_node_or_null("Transit")
+	if film == null:
+		return
+	var decoder := film.get_node("Decoder") as VideoStreamPlayer
+	if _projector == null:
+		_projector = weakref(decoder)
+	var picture := film.get_node("%Picture") as TextureRect
+	var visible := picture.is_visible_in_tree() and picture.texture != null
+	if visible:
+		if _transition.first_ms < 0:
+			_transition.first_ms = elapsed
+		_transition.movie_draws += 1
+		_transition.last_ms = elapsed
+		if decoder.stream_position > _last_time:
+			_transition.advancing_draws += 1
+		_last_time = decoder.stream_position
+		_transition.last_s = snappedf(_last_time, 0.0001)
+		var reading: String = film.get_node("%Load").text
+		if _transition.get("last_scene", reading) != reading:
+			_transition.scene_changes_in_movie += 1
+		_transition.last_scene = reading
+	var bar := plate.get_node("%ShaderBar") as TextureProgressBar
+	if not bar.is_visible_in_tree():
+		return
+	var value := int(bar.value)
+	var total := int(bar.max_value)
+	var count: String = plate.get_node("%ShaderCount").text
+	var kind := "programs" if plate._program_count else "surfaces"
+	if kind != _transition.kind:
+		_transition.kind = kind
+		_transition.count = -1
+		_transition.total = total
+		_transition.initial = value
+	if count != "%d / %d" % [value, total] or value < _transition.count or total != _transition.total:
+		_transition.counter_valid = false
+	if visible and film.get_node("%Count").is_visible_in_tree():
+		var caption: String = film.get_node("%Count").text
+		if count in caption:
+			_transition.counter_matches_in_movie += 1
+			if _transition.get("last_shown", value) != value:
+				_transition.counter_changes_in_movie += 1
+			_transition.last_shown = value
+			_transition.caption = caption
+	_transition.count = value
+	if value == total and not _transition.has("counter_done_ms"):
+		_transition.counter_done_ms = elapsed

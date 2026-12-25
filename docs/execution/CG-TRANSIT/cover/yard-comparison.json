@@ -1,0 +1,311 @@
+{
+  "method": "Wall clock from the forward tap. Gaps are consecutive post_draw wall times, beginning at t=0. p95 is the nearest rank. over100ms_sum_us includes the entire gap for each >100 ms draw, not just the excess. draw within initial is the pre_draw to post_draw portion of that frame.",
+  "values": {
+    "yard-before.csv": {
+      "run": "20261226-045012-cover-route01-4fcd",
+      "chapter": "to3",
+      "max_us": 700997,
+      "max_loop_us": 701926,
+      "p95_us": 161382,
+      "max_submit_us": 3135608.683503,
+      "over100ms_sum_us": 2200279,
+      "over100ms": 10,
+      "draws": 108,
+      "total_us": 4745350,
+      "initial": [
+        {
+          "dt": 18907,
+          "draw": 18907,
+          "far": 1,
+          "actor": 0
+        },
+        {
+          "dt": 10483,
+          "draw": 29390,
+          "far": 1,
+          "actor": 0
+        },
+        {
+          "dt": 8670,
+          "draw": 38059.983333,
+          "far": 1,
+          "actor": 0
+        }
+      ],
+      "last_depth": 1,
+      "actor_draws": 15
+    },
+    "yard-depth.csv": {
+      "run": "20261226-045123-cover-route02-329d",
+      "chapter": "to3",
+      "max_us": 505958,
+      "max_loop_us": 506139,
+      "p95_us": 173183,
+      "max_submit_us": 453631,
+      "over100ms_sum_us": 2193163,
+      "over100ms": 10,
+      "draws": 107,
+      "total_us": 4790166,
+      "initial": [
+        {
+          "dt": 505958,
+          "draw": 453631,
+          "far": 5,
+          "actor": 1
+        },
+        {
+          "dt": 316120,
+          "draw": 310457,
+          "far": 120,
+          "actor": 1
+        },
+        {
+          "dt": 113611,
+          "draw": 107488,
+          "far": 120,
+          "actor": 1
+        }
+      ],
+      "last_depth": 120,
+      "actor_draws": 15
+    },
+    "yard-actors.csv": {
+      "run": "20261226-045334-cover-route03-f764",
+      "chapter": "to3",
+      "max_us": 430770,
+      "max_loop_us": 431441,
+      "p95_us": 183969,
+      "max_submit_us": 424865,
+      "over100ms_sum_us": 2179142,
+      "over100ms": 10,
+      "draws": 115,
+      "total_us": 4843530,
+      "initial": [
+        {
+          "dt": 343835,
+          "draw": 295872,
+          "far": 5,
+          "actor": 0
+        },
+        {
+          "dt": 430770,
+          "draw": 424865,
+          "far": 120,
+          "actor": 1
+        },
+        {
+          "dt": 70172,
+          "draw": 63551,
+          "far": 120,
+          "actor": 1
+        }
+      ],
+      "last_depth": 120,
+      "actor_draws": 15
+    },
+    "yard-split.csv": {
+      "run": "20261226-045842-cover-route04-f09f",
+      "chapter": "to3",
+      "max_us": 358693,
+      "max_loop_us": 358884,
+      "p95_us": 194219,
+      "max_submit_us": 308453,
+      "over100ms_sum_us": 2272988,
+      "over100ms": 12,
+      "draws": 113,
+      "total_us": 4871937,
+      "initial": [
+        {
+          "dt": 358693,
+          "draw": 308453,
+          "far": 5,
+          "actor": 0
+        },
+        {
+          "dt": 284767,
+          "draw": 279766,
+          "far": 120,
+          "actor": 0
+        },
+        {
+          "dt": 194219,
+          "draw": 189726,
+          "far": 120,
+          "actor": 1
+        }
+      ],
+      "last_depth": 120,
+      "actor_draws": 15
+    },
+    "yard-split-repeat.csv": {
+      "run": "20261226-050010-cover-route05-f51e",
+      "chapter": "to3",
+      "max_us": 343881,
+      "max_loop_us": 344032,
+      "p95_us": 187765,
+      "max_submit_us": 294710,
+      "over100ms_sum_us": 2262857,
+      "over100ms": 12,
+      "draws": 110,
+      "total_us": 4851333,
+      "initial": [
+        {
+          "dt": 343881,
+          "draw": 294710,
+          "far": 5,
+          "actor": 0
+        },
+        {
+          "dt": 289845,
+          "draw": 285392,
+          "far": 120,
+          "actor": 0
+        },
+        {
+          "dt": 187765,
+          "draw": 182611,
+          "far": 120,
+          "actor": 1
+        }
+      ],
+      "last_depth": 120,
+      "actor_draws": 15
+    },
+    "yard-mobile-actors.csv": {
+      "run": "20261226-045507-cover-phone01-4d1f",
+      "chapter": "to3",
+      "max_us": 527985,
+      "max_loop_us": 529807,
+      "p95_us": 253078,
+      "max_submit_us": 522285,
+      "over100ms_sum_us": 2495916,
+      "over100ms": 10,
+      "draws": 74,
+      "total_us": 5238511,
+      "initial": [
+        {
+          "dt": 339206,
+          "draw": 292207,
+          "far": 5,
+          "actor": 0
+        },
+        {
+          "dt": 527985,
+          "draw": 522285,
+          "far": 120,
+          "actor": 1
+        },
+        {
+          "dt": 89573,
+          "draw": 82161,
+          "far": 120,
+          "actor": 1
+        }
+      ],
+      "last_depth": 120,
+      "actor_draws": 15
+    },
+    "yard-mobile-split.csv": {
+      "run": "20261226-045926-cover-phone02-707b",
+      "chapter": "to3",
+      "max_us": 338000,
+      "max_loop_us": 338221,
+      "p95_us": 216713,
+      "max_submit_us": 291312,
+      "over100ms_sum_us": 2016483,
+      "over100ms": 10,
+      "draws": 74,
+      "total_us": 4732544,
+      "initial": [
+        {
+          "dt": 338000,
+          "draw": 291312,
+          "far": 5,
+          "actor": 0
+        },
+        {
+          "dt": 282077,
+          "draw": 275736,
+          "far": 120,
+          "actor": 0
+        },
+        {
+          "dt": 202186,
+          "draw": 196576,
+          "far": 120,
+          "actor": 1
+        }
+      ],
+      "last_depth": 120,
+      "actor_draws": 15
+    },
+    "yard-cold.csv": {
+      "run": "20261226-050100-cover-retry01-18a3",
+      "chapter": "to3",
+      "max_us": 354700,
+      "max_loop_us": 354872,
+      "p95_us": 186315,
+      "max_submit_us": 302588,
+      "over100ms_sum_us": 2246115,
+      "over100ms": 12,
+      "draws": 111,
+      "total_us": 4828719,
+      "initial": [
+        {
+          "dt": 354700,
+          "draw": 302588,
+          "far": 5,
+          "actor": 0
+        },
+        {
+          "dt": 283347,
+          "draw": 278855,
+          "far": 120,
+          "actor": 0
+        },
+        {
+          "dt": 186315,
+          "draw": 181467,
+          "far": 120,
+          "actor": 1
+        }
+      ],
+      "last_depth": 120,
+      "actor_draws": 15
+    },
+    "yard-cached.csv": {
+      "run": "20261226-050100-cover-retry01-18a3",
+      "chapter": "cached-to3",
+      "max_us": 47463,
+      "max_loop_us": 42219,
+      "p95_us": 27847,
+      "max_submit_us": 17107,
+      "over100ms_sum_us": 0,
+      "over100ms": 0,
+      "draws": 22,
+      "total_us": 354360,
+      "initial": [
+        {
+          "dt": 47463,
+          "draw": 17107,
+          "far": 5,
+          "actor": 0
+        },
+        {
+          "dt": 19494,
+          "draw": 18446,
+          "far": 120,
+          "actor": 0
+        },
+        {
+          "dt": 9522,
+          "draw": 7648,
+          "far": 120,
+          "actor": 1
+        }
+      ],
+      "last_depth": 120,
+      "actor_draws": 15
+    }
+  }
+}

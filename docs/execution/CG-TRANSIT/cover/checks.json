@@ -1,0 +1,243 @@
+{
+  "controller": "5e1856bd822637cd52df7e5e8ba7cb3c93ecf3fdacbd91a85a9f8afa6a401119",
+  "checked_sources": {
+    "game/game_root.gd": "be74142d548c4ad55665a8971468cf5476ac6c1ed272428ae4ed8b1e097afb56",
+    "game/greyline/analytics/campaign_metrics.gd": "5e1856bd822637cd52df7e5e8ba7cb3c93ecf3fdacbd91a85a9f8afa6a401119",
+    "game/greyline/quality/mobile_entry.gd": "75ce39701c5eecbb0c6360e27cd5d6e45a386fca28458c6d4f5c41be18271d92",
+    "tests/seven/campaign_metrics.gd": "101e2a1cf10f34d34e9e821f7b119d095e5aa41f31d4c2f0fdf4e0854d4b3774",
+    "game/greyline/transit/Transit.tscn": "96eec7d9b377172fdd591df4689b6ea94ea389b9562950053aca4b7d47a5abcd",
+    "game/greyline/transit/transit.gd": "4db8615e849f62fa7688ff6d98c9cb2638652b5032e7c50db54546f5e0b5fac5",
+    "tests/seven/transit_decode.gd": "2da46dbf271c1a1a8e599bd68f5a0852c4ff6400301858231638e0af0dda3c18",
+    "tests/seven/transit_cover.gd": "c7cd4c889bda1855a919617fbedf22834e2673494ee7970c22bd718b87709cb2",
+    "localization/messages.json": "e1f4e7de267f818de7b8dc5ceef38073c64ca88a0861617ffcf69a41b66ff7ae",
+    "game/greyline/transit/transit.gd.uid": "3cc79780dde96efd441ef4db4f0e114f590880966813c10195e155d3e91c3b30",
+    "tests/seven/transit_decode.gd.uid": "8a023f2757a93a6147c7100e03378e1f2101a55124f5bc8a58b62c747c9f32ab",
+    "tests/seven/transit_cover.gd.uid": "be154f593c6befa5ce75f130ca177fc675f5918780be44d2afec993f79aa9502",
+    "tools/field/benchmark/transit.gd.in": "c6a419c684c4fd3ad0233decc865852c178925fd5947890c813c88be7958f332"
+  },
+  "import": {
+    "run": "20261226-051217-import-127d",
+    "status": "ok",
+    "duration_s": 6,
+    "errors": []
+  },
+  "scripts": {
+    "run": "20261226-051754-scripts-a197",
+    "status": "ok",
+    "scripts": 1936,
+    "failed": [],
+    "duration_s": 20.82,
+    "project_changed": false,
+    "errors": []
+  },
+  "ui": {
+    "scope": "Full original project count, same as the incoming baseline. This project uses the older kit.",
+    "errors": 364,
+    "warnings": 174,
+    "findings_for_new_scene": []
+  },
+  "cli": {
+    "status": "incomplete",
+    "stages": [
+      {
+        "complete": true,
+        "files": 1935,
+        "name": "discovery"
+      },
+      {
+        "complete": true,
+        "files": 3,
+        "name": "batch"
+      },
+      {
+        "complete": true,
+        "files": 3,
+        "name": "config"
+      },
+      {
+        "complete": true,
+        "files": 3,
+        "name": "fmt"
+      },
+      {
+        "complete": true,
+        "files": 3,
+        "name": "lint"
+      },
+      {
+        "complete": false,
+        "files": 0,
+        "name": "api"
+      }
+    ],
+    "diagnostics": [
+      {
+        "rule": "load",
+        "message": "GDExtension <project>/addons/webrtc_native/webrtc_native.gdextension has no class API documentation or identifiable native classes"
+      }
+    ]
+  },
+  "font": {
+    "fonts01": {
+      "id": "20261226-051333-cover-fonts-16f8",
+      "command": "engine-cli check run --project <copy> --script <copy>/tools/check_fonts.gd --label cover-fonts --timeout 65 --headless -- --text-file <copy>/.godot/transit-language.txt",
+      "status": "no_result",
+      "exit_code": 0,
+      "marker": "FONT_CHECK missing=0 checked=1295",
+      "diagnostics": 0,
+      "project_changed": false
+    },
+    "l10n01": {
+      "id": "20261226-051344-cover-localization_test-5b19",
+      "command": "engine-cli check run --project <copy> --script <copy>/tests/localization_test.gd --label cover-localization_test --timeout 70 --headless -- --language=en",
+      "status": "error",
+      "exit_code": 1,
+      "marker": "TEMPLATE_I18N_RESULT checks=103 failures=50",
+      "diagnostics": 51,
+      "project_changed": false
+    },
+    "layout01": {
+      "id": "20261226-051349-cover-font_layout_test-4ae4",
+      "command": "engine-cli check run --project <copy> --script <copy>/tests/font_layout_test.gd --label cover-font_layout_test --timeout 70 --headless -- --language=en",
+      "status": "error",
+      "exit_code": 1,
+      "marker": "FONT_LAYOUT_TEST failures=5",
+      "diagnostics": 5,
+      "project_changed": false
+    },
+    "l10n02": {
+      "id": "20261226-051359-cover-localization_test-default-b569",
+      "command": "engine-cli check run --project <copy> --script <copy>/tests/localization_test.gd --label cover-localization_test-default --timeout 70 --headless",
+      "status": "no_result",
+      "exit_code": 0,
+      "marker": "TEMPLATE_I18N_RESULT checks=103 failures=0",
+      "diagnostics": 0,
+      "project_changed": false
+    },
+    "layout02": {
+      "id": "20261226-051404-cover-font_layout_test-default-bc19",
+      "command": "engine-cli check run --project <copy> --script <copy>/tests/font_layout_test.gd --label cover-font_layout_test-default --timeout 70 --headless",
+      "status": "no_result",
+      "exit_code": 0,
+      "marker": "FONT_LAYOUT_TEST failures=0",
+      "diagnostics": 0,
+      "project_changed": false
+    }
+  },
+  "metrics": {
+    "ordinary": {
+      "run_id": "20261226-050818-cover-metrics02-c5d7",
+      "status": "passed",
+      "engine": "4.7.2.stable.editor_host.custom_build",
+      "headless": false,
+      "errors": [],
+      "exit_diagnostics": [],
+      "resolution": "1280x720",
+      "project_changed": false,
+      "duration_s": 37.26,
+      "fps": null,
+      "notes": [],
+      "args": "--language=zh",
+      "marker": "CAMPAIGN_METRICS_RESULT checks=212 failures=0",
+      "controlled_focus_in": [
+        0,
+        0
+      ],
+      "entry_focus": [
+        true,
+        true,
+        true
+      ],
+      "failures": [],
+      "local_signals": [
+        "field_ready_v1"
+      ],
+      "opening_focus": [
+        true,
+        true,
+        true,
+        0
+      ],
+      "passes": 212,
+      "events": {
+        "action": 1,
+        "cancel": 1,
+        "checkpoint": 4,
+        "continue": 1,
+        "death": 1,
+        "end": 7,
+        "film": 15,
+        "gate": 11,
+        "launch": 1,
+        "load": 6,
+        "mount": 6,
+        "ready": 7,
+        "request": 8,
+        "reuse": 1,
+        "revive": 1,
+        "roll_call": 1,
+        "step": 9,
+        "stop": 1,
+        "visible": 7
+      }
+    },
+    "cold": {
+      "run_id": "20261226-051707-cover-final-cold-eee4",
+      "status": "passed",
+      "engine": "4.7.2.stable.editor_host.custom_build",
+      "headless": false,
+      "errors": [],
+      "exit_diagnostics": [],
+      "resolution": "1280x720",
+      "project_changed": false,
+      "duration_s": 40.7,
+      "fps": null,
+      "notes": [],
+      "args": "--language=zh cold",
+      "marker": "CAMPAIGN_METRICS_RESULT checks=223 failures=0",
+      "controlled_focus_in": [
+        0,
+        0
+      ],
+      "entry_focus": [
+        true,
+        true,
+        true
+      ],
+      "failures": [],
+      "local_signals": [
+        "field_ready_v1",
+        "field_outcome_v1",
+        "field_gate_v1",
+        "field_ready_v1"
+      ],
+      "opening_focus": [
+        true,
+        true,
+        true,
+        0
+      ],
+      "passes": 223,
+      "events": {
+        "action": 1,
+        "cancel": 1,
+        "checkpoint": 4,
+        "continue": 1,
+        "death": 1,
+        "end": 8,
+        "film": 15,
+        "gate": 12,
+        "launch": 1,
+        "load": 8,
+        "mount": 8,
+        "ready": 8,
+        "request": 9,
+        "revive": 1,
+        "roll_call": 1,
+        "step": 10,
+        "stop": 1,
+        "visible": 8
+      }
+    }
+  }
+}

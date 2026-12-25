@@ -88,8 +88,16 @@ func _run() -> void:
 	u.check(_count("continue") == 1 and _count("death") == 1, "one revived life")
 	u.check(_count("end", "reason", "restart") == 1, "one actual restart")
 	u.check(_count("gate", "result", "approved") == 0, "preview never classified as approval")
-	u.check(_count("film", "phase", "skip") == 4, "two openings, ending and replay skipped")
-	u.check(_count("film", "phase", "first") == 4, "real film frames")
+	for kind: String in ["opening", "ending", "replay", "transit3"]:
+		var phases: Array[String] = []
+		for row: Dictionary in _rows:
+			if row.event == "film" and row.film == kind:
+				phases.append(row.phase)
+		var expected := ["start", "first", "finish" if kind == "transit3" else "skip"]
+		if kind == "opening":
+			expected.append_array(["start", "first", "skip"])
+		u.check(phases == expected, kind + " owns each start, drawn frame and terminal")
+	u.check(_count("film") == 15, "no extra story or transition records")
 	if _cold:
 		u.check(
 				"field_gate_v1" in _signals and "field_outcome_v1" in _signals,
@@ -281,8 +289,10 @@ func _crossings() -> void:
 	_tap(menus._field_end.forward)
 	if not await _wait_panel():
 		return
+	u.check(_count("film", "film", "transit3") == 0, "unresolved request has no film")
 	_tap(_panel.leave)
 	await _draws(6)
+	u.check(_count("film", "film", "transit3") == 0, "declined crossing has no film")
 	u.check(_count("ready", "chapter", 3) == 0, "blocked entry excluded")
 	OS.unset_environment("GW_DEBUG_CHECKPOINT")
 	_tap(menus._field_end.forward)

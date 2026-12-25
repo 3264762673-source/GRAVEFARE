@@ -171,8 +171,10 @@ static func prepare_belfry_data(tree: SceneTree, path: String, data: BelfryData)
 	data.reading = false
 
 
-static func _stage(tree: SceneTree, path: String, progress: Callable) -> Resource:
+static func _stage(tree: SceneTree, path: String, progress: Callable, current: Callable = Callable()) -> Resource:
 	await tree.process_frame
+	if not current.is_null() and (not current.is_valid() or not current.call()):
+		return null
 	var steps: Array[String] = []
 	var held: Array[Resource] = []
 	var since := Time.get_ticks_usec()
@@ -192,7 +194,8 @@ static func _stage(tree: SceneTree, path: String, progress: Callable) -> Resourc
 		var workers := clampi(OS.get_processor_count() - 2, 1, 3)
 		var group := WorkerThreadPool.add_group_task(_load_leaf.bind(leaves, held), leaves.size(), workers)
 		while not WorkerThreadPool.is_group_task_completed(group):
-			if progress.is_valid():
+			# Join this group's leaves even when its consumer has retired.
+			if progress.is_valid() and (current.is_null() or (current.is_valid() and current.call())):
 				progress.call(float(WorkerThreadPool.get_group_processed_element_count(group)) / total)
 			await tree.process_frame
 		WorkerThreadPool.wait_for_group_task_completion(group)
@@ -200,6 +203,8 @@ static func _stage(tree: SceneTree, path: String, progress: Callable) -> Resourc
 	if not pending.is_empty():
 		await _join_animations(tree, pending, held)
 		since = Time.get_ticks_usec()
+	if not current.is_null() and (not current.is_valid() or not current.call()):
+		return null
 	var budget := 8000 if serial() else STEP_USEC
 	for i in steps.size():
 		var item := steps[i]
@@ -207,6 +212,8 @@ static func _stage(tree: SceneTree, path: String, progress: Callable) -> Resourc
 			if progress.is_valid():
 				progress.call(float(i + leaves.size()) / total)
 			await tree.process_frame
+			if not current.is_null() and (not current.is_valid() or not current.call()):
+				return null
 			since = Time.get_ticks_usec()
 		if not ResourceLoader.has_cached(item):
 			held.append(load(item))
