@@ -453,14 +453,12 @@ def directions(version, edition, platform):
         zh = """完整解压，在 Apple 芯片 Mac 上打开 Gravefare.app。
 这是本地临时签名的 Godot 4.7.2 调试版，未公证。仅在信任来源时打开。
 如被系统拦截，请停止并核实来源。保持应用包完整。
-如需中文，在解压目录运行 open Gravefare.app --args -- --language=zh，语音仍为英语。
 沿用原存档目录 ~/Library/Application Support/Godot/app_userdata/脑腐清除计划 BRAINROT.EXE
 要停记战役日志，可在该目录的 field_review 子目录中创建名为 disabled 的空文件，再启动游戏。
 也可在解压目录运行 open Gravefare.app --args -- --no-field-review，仅停记这次启动。"""
         en = """Extract the ZIP and open Gravefare.app on an Apple Silicon Mac.
 This Godot 4.7.2 debug build is locally signed and not notarized by Apple.
 Open it only if you trust the source. If blocked, stop and verify the source.
-For Chinese text with English voices use open Gravefare.app --args -- --language=zh.
 The app shares the existing save folder shown above. To stop logging, place an
 empty file named disabled inside its field_review folder before launch.
 For one launch, run open Gravefare.app --args -- --no-field-review from here."""
@@ -492,6 +490,19 @@ browsing may discard both journal and saves after the last private window closes
         else:
             zh += "\n本版面向 GameWave 宿主，普通浏览器可能报数据桥错误。"
             en += "\nThis Host build may report data bridge errors in an ordinary browser."
+    if edition == "world":
+        zh += """
+
+未手动选择语言时，中文环境下默认显示英语。要切换文字，请依次选择
+Settings → Gameplay → Language → 简体中文（设置 → 游戏设置 → 语言）。语音仍为英语。"""
+        en += """
+
+With no language selected, the game defaults to English in a Chinese locale.
+For Simplified Chinese text, choose Settings → Gameplay → Language → 简体中文.
+Voices remain in English."""
+    else:
+        zh += "\n\n游戏语言由 GameWave 宿主决定。宿主语言为中文时，游戏显示英语。"
+        en += "\n\nThe game follows the GameWave Host language and uses English for Chinese locales."
     return f"""冥票 / GRAVEFARE    {version}    GameWave {SDK} · {edition}
 
 {zh}

@@ -1,6 +1,7 @@
 # GRAVEFARE local client assembly
 
 The PACKAGE tool runs on the integrated main checkout, starting at cd1b8a85.
+The README language correction uses the integrated baseline adfe98d9.
 CONFORM owns only the test directories below. The tests run in the foreground
 and stop on normal return or Ctrl+C. No player, editor or preview runs here.
 
@@ -47,7 +48,8 @@ uncompressed PCKs, plus the three icon digests. PAIR contains only
 
 - World requires the real native descriptor and the official Web chunk manifest, inline loader, chunk digests, lengths and exact single-stream gzip expansion. The ZIP includes only the original transport chunks for that PCK. Uncompressed bytes are checked again from the ZIP. Client-only uses the original raw Web PCK and checks both CLI inventories. It keeps the SDK’s original regular console flags and excludes the World entry. Neither edition accepts an internal-test or dedicated-server channel.
 - The PCK inspector reads the actual directory, project settings, script and asset remaps, campaign resources, voices, paired Web textures, SDK version, tuning, captions and nine runtime films. It compares the four transitions, their four tails and the optional replay against their project bytes. The previous exports predate these resources. They are negative fixtures. The World PCK retains the dormant session storage adapter. Only two locked CLI-bundled SDK Python files are allowed in the client-only PCK. These exceptions apply inside the immutable official packs. No game scripts or helper binaries are appended to them.
-- Apple Silicon uses the installed signed Godot 4.7.2 debug template byte-for-byte, bundle ID `local.greyline.spanwatch`, executable `Gravefare.app/Contents/MacOS/Gravefare`, and the original quoted main-pack launcher. The outer app is signed ad hoc after assembly. The verifier checks strict deep signatures before packaging and after extraction, the arm64 Mach-O, inner CDHash, sealed icon and PCK hashes, modes, and all archive members. The old offline verifier expects a re-signed inner binary and a second language script. Here the README documents the standard optional Chinese launch argument. Apple notarization and Gatekeeper acceptance remain unclaimed.
+- Apple Silicon uses the installed signed Godot 4.7.2 debug template byte-for-byte, bundle ID `local.greyline.spanwatch`, executable `Gravefare.app/Contents/MacOS/Gravefare`, and the original quoted main-pack launcher. The outer app is signed ad hoc after assembly. The verifier checks strict deep signatures before packaging and after extraction, the arm64 Mach-O, inner CDHash, sealed icon and PCK hashes, modes, and all archive members. The old offline verifier expects a re-signed inner binary and a second language script. This package retains the single stock launcher. Apple notarization and Gatekeeper acceptance remain unclaimed.
+- Both Mac and Web follow the [edition-specific language policy](../../../../localization/README.md). The native language argument sets the Host context. The game's `match_host` resolves automatic Chinese to English. With no explicit choice, a Chinese locale therefore starts in English. The World READMEs direct players to Settings → Gameplay → Language → 简体中文 for Simplified Chinese text with English voices. Client-only READMEs explain only the Host policy and its English fallback.
 - Both archives include 16 notices. Godot LICENSE and COPYRIGHT are from the installed engine. The project supplies both netfox notices, five generated font notices, six project font notices including Korean and Thai, and the console Roboto Mono OFL. The original HTML, JS, WASM, worklets and splash are unchanged. Only the two Web icon members come from the reviewed stamp set. All ten native representations are checked.
 - `tools/mercer/web_launcher.py` becomes `Gravefare-Web/web_launcher.py` with its fixed file inventory and hashes. The ZIP also includes `Play Web.command`, `README.txt`, and the static `client/review.html` from the approved tool. Only the allowlisted client files are served on IPv4 loopback. The server never handles a player profile or journal. Local export is user-initiated from the same browser origin. Changing the port changes browser storage.
 
@@ -76,8 +78,12 @@ Traversal fixtures that supply a test policy measure gameplay only.
 
 ## Local test evidence
 
-`python3 -B tools/mercer/test_package_local.py` passed 13 tests in 6.970 s
-on Darwin arm64, Python 3.13.15. Static inputs came from the unchanged
+`python3 -B tools/mercer/test_package_local.py` passed 14 tests in 7.016 s
+on Darwin arm64, Python 3.13.15. The language regression checks both languages
+of the generated README for each edition and platform, including the absence
+of launch overrides. This check covers instruction text only. The repeat
+used the same private wrap-03 directory and removed it on exit.
+Static inputs came from the unchanged
 `export/GRAVEFARE-GameWave-1.5.30/` fixtures. The original World loader used
 33 chunks totalling 269,342,158 bytes and expanded to 356,980,160 bytes.
 All four historical PCKs matched their expected identities and were rejected
@@ -92,8 +98,8 @@ The focused repeat and full run passed.
 
 | Source | SHA-256 |
 | --- | --- |
-| tools/mercer/package_local.py | `b9de4970908eebad8671cecddd7b6606cb8f418041ebd04744c3160aea11fe8d` |
-| tools/mercer/test_package_local.py | `ee2287db82938281e11fd309ce23668f19ff1938a613583a86a8391e9701f43b` |
+| tools/mercer/package_local.py | `c09b8b5208eca206914a118d2f1ce158efec94d4d9754eb1423e286481484036` |
+| tools/mercer/test_package_local.py | `29916d368016082db203b706b40aeb537079eb309f47b5691dfeb8458186ca32` |
 | tools/mercer/web_launcher.py | `8c5955c60941aecd11a80c539d4213c97f2a5ba4b5f7f60dbcf6fe164a1f783d` |
 | tools/field/local_review.html | `bfbdaf1a2090f6baaa70fd20d42df063e0cc8a340ec34681f1fa03c7d6480770` |
 

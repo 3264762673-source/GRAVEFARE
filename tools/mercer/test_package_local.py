@@ -215,6 +215,25 @@ class Inputs(unittest.TestCase):
 
 
 class LocalDelivery(unittest.TestCase):
+    def test_readme_language_policy_by_edition(self):
+        picker = "Settings → Gameplay → Language → 简体中文"
+        for platform in ("mac", "web"):
+            with self.subTest(platform=platform):
+                world = pkg.directions("0.0.0", "world", platform)
+                paid = pkg.directions("0.0.0", "client_only", platform)
+                for text in (world, paid):
+                    self.assertNotIn("--language", text)
+                self.assertEqual(world.count(picker), 2)
+                self.assertIn("设置 → 游戏设置 → 语言", world)
+                self.assertIn("中文环境下默认显示英语", world)
+                self.assertIn("defaults to English in a Chinese locale", world)
+                self.assertIn("语音仍为英语", world)
+                self.assertIn("Voices remain in English", world)
+                self.assertIn("宿主语言为中文时，游戏显示英语", paid)
+                self.assertIn("follows the GameWave Host language", paid)
+                self.assertNotIn("→", paid)
+                self.assertNotIn("简体中文", paid)
+
     def test_two_web_formats_and_read_only_review(self):
         for world in (True, False):
             base = WORK / ("world" if world else "paid")
