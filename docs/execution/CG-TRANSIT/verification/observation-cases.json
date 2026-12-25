@@ -1,0 +1,892 @@
+{
+  "scope": "Individual test profiles only. Real-time script clocks are distinct from journal tenths. Off, limited, declined and admitted are client-only observations. Campaign tests deliberately simulate two different local event budgets. No platform coverage, billing or retention claims.",
+  "engine": "For full checks, use the run IDs in field-matrix.json. No raw logs are included.",
+  "direct": {
+    "run_id": "20261226-055815-lectouch-8a08",
+    "channel": "test",
+    "quality": {
+      "bad_lines": 0,
+      "capped": 0,
+      "conflicts": 0,
+      "duplicate_rows": 0,
+      "launches": 1,
+      "missing_sequence": 0,
+      "open_attempts": 0,
+      "unclosed": 0
+    },
+    "local": {
+      "off": 13
+    },
+    "chapters": [
+      {
+        "chapter": 1,
+        "ready": 1,
+        "control": [
+          0,
+          1
+        ],
+        "ends": {
+          "menu": 1
+        },
+        "actions": 1,
+        "deaths": 0,
+        "wins": 0
+      },
+      {
+        "chapter": 2,
+        "ready": 1,
+        "control": [
+          1,
+          0
+        ],
+        "ends": {
+          "menu": 1
+        },
+        "actions": 1,
+        "deaths": 0,
+        "wins": 0,
+        "triggered": {
+          "attempts": 1,
+          "no_movie": 1,
+          "triggered": 0
+        }
+      },
+      {
+        "chapter": 3,
+        "ready": 1,
+        "control": [
+          1,
+          0
+        ],
+        "ends": {
+          "menu": 1
+        },
+        "actions": 1,
+        "deaths": 0,
+        "wins": 0,
+        "triggered": {
+          "attempts": 1,
+          "no_movie": 1,
+          "triggered": 0
+        }
+      },
+      {
+        "chapter": 4,
+        "ready": 1,
+        "control": [
+          1,
+          0
+        ],
+        "ends": {
+          "menu": 1
+        },
+        "actions": 1,
+        "deaths": 0,
+        "wins": 0,
+        "triggered": {
+          "attempts": 1,
+          "no_movie": 1,
+          "triggered": 0
+        }
+      },
+      {
+        "chapter": 5,
+        "ready": 1,
+        "control": [
+          1,
+          0
+        ],
+        "ends": {
+          "menu": 1
+        },
+        "actions": 1,
+        "deaths": 0,
+        "wins": 0,
+        "triggered": {
+          "attempts": 1,
+          "no_movie": 1,
+          "triggered": 0
+        }
+      }
+    ],
+    "films": [
+      "opening"
+    ]
+  },
+  "samples": {
+    "lefmetrics": {
+      "run_id": "20261226-062610-lefmetrics-e226",
+      "observed": {
+        "requests": 8,
+        "ready": 7,
+        "wins": 2,
+        "exits": 4,
+        "restart": 1,
+        "open": 0,
+        "deaths": 1,
+        "next_ready": 1,
+        "cancelled": 1,
+        "failed": 0
+      },
+      "quality": {
+        "bad_lines": 0,
+        "capped": 0,
+        "conflicts": 0,
+        "duplicate_rows": 0,
+        "launches": 1,
+        "missing_sequence": 0,
+        "open_attempts": 0,
+        "unclosed": 0
+      },
+      "local": {
+        "admitted": 1,
+        "declined": 3,
+        "limited": 15
+      },
+      "branches": [
+        {
+          "chapter": 1,
+          "ready": 2,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {
+            "menu": 1,
+            "restart": 1
+          },
+          "wins": 0
+        },
+        {
+          "chapter": 2,
+          "ready": 2,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {
+            "menu": 1,
+            "win": 1
+          },
+          "wins": 1
+        },
+        {
+          "chapter": 3,
+          "ready": 1,
+          "gate_returns_before_ready": 1,
+          "cancelled": 1,
+          "ends": {
+            "menu": 1
+          },
+          "wins": 0
+        },
+        {
+          "chapter": 4,
+          "ready": 1,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {
+            "menu": 1
+          },
+          "wins": 0
+        },
+        {
+          "chapter": 5,
+          "ready": 1,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {
+            "win": 1
+          },
+          "wins": 1
+        }
+      ],
+      "films": {
+        "ending": {
+          "first_frame": {
+            "n": 1,
+            "p50_s": 0.2,
+            "p95_s": 0.2
+          },
+          "skip": 1,
+          "skip_rate": 1,
+          "starts": 1,
+          "visible": 1,
+          "visible_duration": {
+            "n": 1,
+            "p50_s": 0.3,
+            "p95_s": 0.3
+          }
+        },
+        "opening": {
+          "first_frame": {
+            "n": 2,
+            "p50_s": 0.4,
+            "p95_s": 4.4
+          },
+          "skip": 2,
+          "skip_rate": 1,
+          "starts": 2,
+          "visible": 2,
+          "visible_duration": {
+            "n": 2,
+            "p50_s": 0.2,
+            "p95_s": 0.2
+          }
+        },
+        "replay": {
+          "first_frame": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "skip": 1,
+          "skip_rate": 1,
+          "starts": 1,
+          "visible": 1,
+          "visible_duration": {
+            "n": 1,
+            "p50_s": 0.5,
+            "p95_s": 0.5
+          }
+        },
+        "transit3": {
+          "finish": 1,
+          "first_frame": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "skip_rate": 0,
+          "starts": 1,
+          "visible": 1,
+          "visible_duration": {
+            "n": 1,
+            "p50_s": 4.8,
+            "p95_s": 4.8
+          }
+        }
+      },
+      "crossings": {
+        "transit3": {
+          "after_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_load": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "counts": {
+            "attempts": 2,
+            "finish": 1,
+            "no_movie": 1,
+            "paired": 1,
+            "triggered": 1
+          },
+          "load_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 4.8,
+            "p95_s": 4.8,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 1,
+            "p50_s": 4.8,
+            "p95_s": 4.8
+          },
+          "request_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 4.8,
+            "p95_s": 4.8,
+            "s20_to_30": 0
+          }
+        }
+      }
+    },
+    "lefcold": {
+      "run_id": "20261226-062651-lefcold-6fa6",
+      "observed": {
+        "requests": 9,
+        "ready": 8,
+        "wins": 2,
+        "exits": 5,
+        "restart": 1,
+        "open": 0,
+        "deaths": 1,
+        "next_ready": 1,
+        "cancelled": 1,
+        "failed": 0
+      },
+      "quality": {
+        "bad_lines": 0,
+        "capped": 0,
+        "conflicts": 0,
+        "duplicate_rows": 0,
+        "launches": 1,
+        "missing_sequence": 0,
+        "open_attempts": 0,
+        "unclosed": 0
+      },
+      "local": {
+        "admitted": 4,
+        "limited": 17
+      },
+      "branches": [
+        {
+          "chapter": 1,
+          "ready": 2,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {
+            "menu": 1,
+            "restart": 1
+          },
+          "wins": 0
+        },
+        {
+          "chapter": 2,
+          "ready": 2,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {
+            "menu": 1,
+            "win": 1
+          },
+          "wins": 1
+        },
+        {
+          "chapter": 3,
+          "ready": 1,
+          "gate_returns_before_ready": 1,
+          "cancelled": 1,
+          "ends": {
+            "menu": 1
+          },
+          "wins": 0
+        },
+        {
+          "chapter": 4,
+          "ready": 2,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {
+            "menu": 2
+          },
+          "wins": 0
+        },
+        {
+          "chapter": 5,
+          "ready": 1,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {
+            "win": 1
+          },
+          "wins": 1
+        }
+      ],
+      "films": {
+        "ending": {
+          "first_frame": {
+            "n": 1,
+            "p50_s": 0.2,
+            "p95_s": 0.2
+          },
+          "skip": 1,
+          "skip_rate": 1,
+          "starts": 1,
+          "visible": 1,
+          "visible_duration": {
+            "n": 1,
+            "p50_s": 0.3,
+            "p95_s": 0.3
+          }
+        },
+        "opening": {
+          "first_frame": {
+            "n": 2,
+            "p50_s": 0.4,
+            "p95_s": 4.4
+          },
+          "skip": 2,
+          "skip_rate": 1,
+          "starts": 2,
+          "visible": 2,
+          "visible_duration": {
+            "n": 2,
+            "p50_s": 0.2,
+            "p95_s": 0.2
+          }
+        },
+        "replay": {
+          "first_frame": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "skip": 1,
+          "skip_rate": 1,
+          "starts": 1,
+          "visible": 1,
+          "visible_duration": {
+            "n": 1,
+            "p50_s": 0.5,
+            "p95_s": 0.5
+          }
+        },
+        "transit3": {
+          "finish": 1,
+          "first_frame": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "skip_rate": 0,
+          "starts": 1,
+          "visible": 1,
+          "visible_duration": {
+            "n": 1,
+            "p50_s": 4.7,
+            "p95_s": 4.7
+          }
+        }
+      },
+      "crossings": {
+        "transit3": {
+          "after_picture": {
+            "n": 1,
+            "p50_s": 0.1,
+            "p95_s": 0.1
+          },
+          "before_load": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "counts": {
+            "attempts": 2,
+            "finish": 1,
+            "no_movie": 1,
+            "paired": 1,
+            "triggered": 1
+          },
+          "load_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 4.8,
+            "p95_s": 4.8,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 1,
+            "p50_s": 4.7,
+            "p95_s": 4.7
+          },
+          "request_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 4.8,
+            "p95_s": 4.8,
+            "s20_to_30": 0
+          }
+        }
+      }
+    },
+    "lefslowload": {
+      "run_id": "20261226-062413-lefslowload-2846",
+      "observed": {
+        "requests": 2,
+        "ready": 2,
+        "wins": 1,
+        "exits": 0,
+        "restart": 0,
+        "open": 1,
+        "deaths": 0,
+        "next_ready": 1,
+        "cancelled": 0,
+        "failed": 0
+      },
+      "quality": {
+        "bad_lines": 0,
+        "capped": 0,
+        "conflicts": 0,
+        "duplicate_rows": 0,
+        "launches": 1,
+        "missing_sequence": 0,
+        "open_attempts": 1,
+        "unclosed": 0
+      },
+      "local": {
+        "off": 5
+      },
+      "branches": [
+        {
+          "chapter": 1,
+          "ready": 0,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {},
+          "wins": 0
+        },
+        {
+          "chapter": 2,
+          "ready": 0,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {},
+          "wins": 0
+        },
+        {
+          "chapter": 3,
+          "ready": 1,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {
+            "win": 1
+          },
+          "wins": 1
+        },
+        {
+          "chapter": 4,
+          "ready": 1,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {
+            "open": 1
+          },
+          "wins": 0
+        },
+        {
+          "chapter": 5,
+          "ready": 0,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {},
+          "wins": 0
+        }
+      ],
+      "films": {
+        "transit4": {
+          "finish": 1,
+          "first_frame": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "skip_rate": 0,
+          "starts": 1,
+          "visible": 1,
+          "visible_duration": {
+            "n": 1,
+            "p50_s": 30.2,
+            "p95_s": 30.2
+          }
+        }
+      },
+      "crossings": {
+        "transit4": {
+          "after_picture": {
+            "n": 1,
+            "p50_s": 1.1,
+            "p95_s": 1.1
+          },
+          "before_load": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "counts": {
+            "attempts": 1,
+            "finish": 1,
+            "paired": 1,
+            "triggered": 1
+          },
+          "load_to_ready": {
+            "n": 1,
+            "over_30s": 1,
+            "p50_s": 31.4,
+            "p95_s": 31.4,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 1,
+            "p50_s": 30.3,
+            "p95_s": 30.3
+          },
+          "request_to_ready": {
+            "n": 1,
+            "over_30s": 1,
+            "p50_s": 31.4,
+            "p95_s": 31.4,
+            "s20_to_30": 0
+          }
+        }
+      }
+    },
+    "lefretryload": {
+      "run_id": "20261226-062502-lefretryload-c1fa",
+      "observed": {
+        "requests": 7,
+        "ready": 6,
+        "wins": 3,
+        "exits": 1,
+        "restart": 0,
+        "open": 1,
+        "deaths": 0,
+        "next_ready": 3,
+        "cancelled": 1,
+        "failed": 1
+      },
+      "quality": {
+        "bad_lines": 0,
+        "capped": 0,
+        "conflicts": 0,
+        "duplicate_rows": 0,
+        "launches": 1,
+        "missing_sequence": 0,
+        "open_attempts": 1,
+        "unclosed": 0
+      },
+      "local": {
+        "off": 15
+      },
+      "branches": [
+        {
+          "chapter": 1,
+          "ready": 2,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {
+            "failed": 1,
+            "win": 1
+          },
+          "wins": 1
+        },
+        {
+          "chapter": 2,
+          "ready": 2,
+          "gate_returns_before_ready": 0,
+          "cancelled": 1,
+          "ends": {
+            "win": 2
+          },
+          "wins": 2
+        },
+        {
+          "chapter": 3,
+          "ready": 2,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {
+            "menu": 1,
+            "open": 1
+          },
+          "wins": 0
+        },
+        {
+          "chapter": 4,
+          "ready": 0,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {},
+          "wins": 0
+        },
+        {
+          "chapter": 5,
+          "ready": 0,
+          "gate_returns_before_ready": 0,
+          "cancelled": 0,
+          "ends": {},
+          "wins": 0
+        }
+      ],
+      "films": {
+        "opening": {
+          "first_frame": {
+            "n": 2,
+            "p50_s": 0.3,
+            "p95_s": 4.3
+          },
+          "skip": 2,
+          "skip_rate": 1,
+          "starts": 2,
+          "visible": 2,
+          "visible_duration": {
+            "n": 2,
+            "p50_s": 0.2,
+            "p95_s": 0.3
+          }
+        },
+        "transit2": {
+          "fail": 1,
+          "finish": 1,
+          "first_frame": {
+            "n": 2,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "skip_rate": 0,
+          "starts": 2,
+          "visible": 2,
+          "visible_duration": {
+            "n": 2,
+            "p50_s": 0,
+            "p95_s": 1.4
+          }
+        },
+        "transit3": {
+          "finish": 2,
+          "first_frame": {
+            "n": 2,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "skip_rate": 0,
+          "starts": 2,
+          "visible": 2,
+          "visible_duration": {
+            "n": 2,
+            "p50_s": 0.3,
+            "p95_s": 4.6
+          }
+        }
+      },
+      "crossings": {
+        "transit2": {
+          "after_picture": {
+            "n": 1,
+            "p50_s": 0.2,
+            "p95_s": 0.2
+          },
+          "before_load": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_picture": {
+            "n": 1,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "counts": {
+            "attempts": 3,
+            "finish": 1,
+            "incomplete": 1,
+            "no_movie": 1,
+            "paired": 1,
+            "triggered": 2
+          },
+          "load_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 1.6,
+            "p95_s": 1.6,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 1,
+            "p50_s": 1.4,
+            "p95_s": 1.4
+          },
+          "request_to_ready": {
+            "n": 1,
+            "over_30s": 0,
+            "p50_s": 1.6,
+            "p95_s": 1.6,
+            "s20_to_30": 0
+          }
+        },
+        "transit3": {
+          "after_picture": {
+            "n": 2,
+            "p50_s": 0.1,
+            "p95_s": 0.2
+          },
+          "before_load": {
+            "n": 2,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "before_picture": {
+            "n": 2,
+            "p50_s": 0,
+            "p95_s": 0
+          },
+          "counts": {
+            "attempts": 2,
+            "finish": 2,
+            "paired": 2,
+            "triggered": 2
+          },
+          "load_to_ready": {
+            "n": 2,
+            "over_30s": 0,
+            "p50_s": 0.4,
+            "p95_s": 4.8,
+            "s20_to_30": 0
+          },
+          "picture_interval": {
+            "n": 2,
+            "p50_s": 0.3,
+            "p95_s": 4.6
+          },
+          "request_to_ready": {
+            "n": 2,
+            "over_30s": 0,
+            "p50_s": 0.4,
+            "p95_s": 4.8,
+            "s20_to_30": 0
+          }
+        }
+      }
+    }
+  },
+  "late_case": {
+    "actor_draws": 15,
+    "click_us": 14110,
+    "cycles": 3,
+    "depth": 120,
+    "draws": 3446,
+    "first_before_mount": true,
+    "first_revealed": true,
+    "first_s": 0.0166666666666667,
+    "first_us": 64249,
+    "fixture": "slow",
+    "instance_us": 1259169,
+    "last_displayed": 0,
+    "last_draw_us": 30306451,
+    "last_position": 1.96666666666666,
+    "level": "FieldReliquary",
+    "matching_counts": 0,
+    "max_draw_us": 467853,
+    "max_loop_us": 468164,
+    "mount_us": 1268099,
+    "movement": 1.44583535194397,
+    "moving_draws": 3375,
+    "out_us": 1247711,
+    "peak_count": 0,
+    "peak_surface": 0,
+    "progress_only_us": 30316703,
+    "ready_draw_us": 31278257,
+    "release_us": 31286624,
+    "target": 4,
+    "total": 0
+  },
+  "accepted": "Normal and interrupted metrics cases together contain two cancelled requests before control and fifteen ready, with four wins, nine exits and two restarts. All lanes are resolved. The separate slow and retry diagnostics stop after reaching play in their final chapter. Each contributes one explicit unknown outcome. On the slow fixture a 31.4 second load includes a 30.3 second picture interval and 1.1 seconds after it. In the forced failed read the first chapter 2 film is unhealthy and unpaired. Only the distinct recovered attempt has a valid wait interval."
+}

@@ -1,0 +1,1047 @@
+{
+  "profile": "Additional fixed-quality checks run in the same isolated source after the rendered matrix. Godot agent shell, actual host windows. Each test has its own disposable HOME and CHECK_OUT. No HUD or clock overrides, no artificial solution of a purchase. Simulated local phone loaders cover behavior and quality only. No physical mobile performance claim.",
+  "plan_stages": [
+    "case",
+    "reuse",
+    "required",
+    "complete",
+    "batches",
+    "timed_out",
+    "elapsed_ms"
+  ],
+  "programs": [
+    {
+      "key": "cplandesk",
+      "script": "campaign_plan",
+      "options": "--rendering-method gl_compatibility",
+      "exit": 0,
+      "wall_s": 2.22,
+      "errors": 0,
+      "markers": [
+        "CAMPAIGN_PLAN_RESULT checks=54 failures=0"
+      ],
+      "receipt": true,
+      "draws": [
+        [
+          "station/medium/Near",
+          false,
+          5,
+          5,
+          3,
+          false,
+          130.857
+        ],
+        [
+          "station/medium/Near",
+          true,
+          5,
+          5,
+          2,
+          false,
+          12.087
+        ],
+        [
+          "station/low/Near",
+          false,
+          5,
+          5,
+          2,
+          false,
+          7.736
+        ],
+        [
+          "station/low/Near",
+          true,
+          5,
+          5,
+          2,
+          false,
+          9.36
+        ],
+        [
+          "station/medium/Far",
+          false,
+          5,
+          5,
+          2,
+          false,
+          7.335
+        ],
+        [
+          "station/medium/Far",
+          true,
+          5,
+          5,
+          2,
+          false,
+          7.212
+        ],
+        [
+          "chapter-1/medium/Near",
+          false,
+          4,
+          4,
+          2,
+          false,
+          217.053
+        ],
+        [
+          "chapter-1/medium/Near",
+          true,
+          4,
+          4,
+          2,
+          false,
+          9.516
+        ],
+        [
+          "station/medium/Near",
+          true,
+          5,
+          5,
+          2,
+          false,
+          6.611
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "key": "cplanmetal",
+      "script": "campaign_plan",
+      "options": "--rendering-method mobile --rendering-driver metal",
+      "exit": 0,
+      "wall_s": 8.76,
+      "errors": 0,
+      "markers": [
+        "CAMPAIGN_PLAN_RESULT checks=54 failures=0"
+      ],
+      "receipt": true,
+      "draws": [
+        [
+          "station/medium/Near",
+          false,
+          5,
+          5,
+          1,
+          false,
+          3646.82
+        ],
+        [
+          "station/medium/Near",
+          true,
+          5,
+          5,
+          1,
+          false,
+          20.571
+        ],
+        [
+          "station/low/Near",
+          false,
+          5,
+          5,
+          1,
+          false,
+          35.805
+        ],
+        [
+          "station/low/Near",
+          true,
+          5,
+          5,
+          1,
+          false,
+          36.073
+        ],
+        [
+          "station/medium/Far",
+          false,
+          5,
+          5,
+          1,
+          false,
+          33.702
+        ],
+        [
+          "station/medium/Far",
+          true,
+          5,
+          5,
+          1,
+          false,
+          32.471
+        ],
+        [
+          "chapter-1/medium/Near",
+          false,
+          4,
+          4,
+          1,
+          false,
+          2578.665
+        ],
+        [
+          "chapter-1/medium/Near",
+          true,
+          4,
+          4,
+          1,
+          false,
+          3.816
+        ],
+        [
+          "station/medium/Near",
+          true,
+          5,
+          5,
+          1,
+          false,
+          27.888
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "key": "csessiongl",
+      "script": "session_warmup",
+      "options": "--rendering-method gl_compatibility",
+      "exit": 0,
+      "wall_s": 2.94,
+      "errors": 0,
+      "markers": [
+        "SESSION_WARMUP_RESULT checks=49 failures=0 rendered_batches=2"
+      ],
+      "receipt": true,
+      "ok": true
+    },
+    {
+      "key": "csessionmetal",
+      "script": "session_warmup",
+      "options": "--rendering-method mobile --rendering-driver metal",
+      "exit": 0,
+      "wall_s": 3.7,
+      "errors": 0,
+      "markers": [
+        "SESSION_WARMUP_RESULT checks=49 failures=0 rendered_batches=2"
+      ],
+      "receipt": true,
+      "ok": true
+    }
+  ],
+  "plan_note": "1280x720 uncapped, VSync off and Dummy audio. Repeated plan metadata does not imply driver compilation was cached. The session test checks cancellation, retry and cleanup on that optional branch.",
+  "additional_cases": [
+    {
+      "key": "tlow",
+      "script": "tests/seven/mobile_loading.gd",
+      "options": "tier=low route=12345 verify_detail",
+      "exit": 0,
+      "wall_s": 42.25,
+      "errors": 0,
+      "markers": [
+        "MOBILE_LOADING_RESULT checks=353 failures=0"
+      ],
+      "receipt": true,
+      "menu": "low",
+      "cap": 30,
+      "entries": [
+        [
+          "entry1",
+          11110.725
+        ],
+        [
+          "entry2",
+          1852.086
+        ],
+        [
+          "entry3",
+          5862.88
+        ],
+        [
+          "entry4",
+          3727.933
+        ],
+        [
+          "entry5",
+          6080.995
+        ]
+      ],
+      "ok": true,
+      "steps": [
+        {
+          "stage": "entry1",
+          "ms": 11110.725,
+          "draws": 79,
+          "menu_or_cover_ms": 2202.778,
+          "click_ms": 0.279,
+          "skipped": true,
+          "p95_gap_ms": 649.045,
+          "long_gap_ms": 896.149,
+          "gaps_over_500ms": 5
+        },
+        {
+          "stage": "entry2",
+          "ms": 1852.086,
+          "draws": 35,
+          "menu_or_cover_ms": 857.562,
+          "click_ms": 0.268,
+          "skipped": false,
+          "p95_gap_ms": 274.647,
+          "long_gap_ms": 328.591,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "entry3",
+          "ms": 5862.88,
+          "draws": 84,
+          "menu_or_cover_ms": 3287.773,
+          "click_ms": 0.192,
+          "skipped": false,
+          "p95_gap_ms": 251.334,
+          "long_gap_ms": 640.01,
+          "gaps_over_500ms": 1
+        },
+        {
+          "stage": "entry4",
+          "ms": 3727.933,
+          "draws": 75,
+          "menu_or_cover_ms": 1941.906,
+          "click_ms": 0.105,
+          "skipped": false,
+          "p95_gap_ms": 90.575,
+          "long_gap_ms": 645.325,
+          "gaps_over_500ms": 1
+        },
+        {
+          "stage": "entry5",
+          "ms": 6080.995,
+          "draws": 80,
+          "menu_or_cover_ms": 2513.038,
+          "click_ms": 0.156,
+          "skipped": false,
+          "p95_gap_ms": 296.196,
+          "long_gap_ms": 520.226,
+          "gaps_over_500ms": 1
+        },
+        {
+          "stage": "menu",
+          "ms": 4254.103,
+          "draws": 54,
+          "p95_gap_ms": 443.115,
+          "long_gap_ms": 564.523,
+          "gaps_over_500ms": 2
+        },
+        {
+          "stage": "play1",
+          "ms": 973.408,
+          "draws": 30,
+          "p95_gap_ms": 37.599,
+          "long_gap_ms": 40.953,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play2",
+          "ms": 990.444,
+          "draws": 30,
+          "p95_gap_ms": 36.793,
+          "long_gap_ms": 36.914,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play3",
+          "ms": 977.508,
+          "draws": 30,
+          "p95_gap_ms": 36.992,
+          "long_gap_ms": 37.216,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play4",
+          "ms": 959.222,
+          "draws": 30,
+          "p95_gap_ms": 35.587,
+          "long_gap_ms": 39.886,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play5",
+          "ms": 993.129,
+          "draws": 30,
+          "p95_gap_ms": 37.929,
+          "long_gap_ms": 110.64,
+          "gaps_over_500ms": 0
+        }
+      ]
+    },
+    {
+      "key": "tmed",
+      "script": "tests/seven/mobile_loading.gd",
+      "options": "tier=medium route=12345 verify_detail",
+      "exit": 0,
+      "wall_s": 37.98,
+      "errors": 0,
+      "markers": [
+        "MOBILE_LOADING_RESULT checks=353 failures=0"
+      ],
+      "receipt": true,
+      "menu": "medium",
+      "cap": 30,
+      "entries": [
+        [
+          "entry1",
+          8954.715
+        ],
+        [
+          "entry2",
+          1676.578
+        ],
+        [
+          "entry3",
+          5035.742
+        ],
+        [
+          "entry4",
+          3186.169
+        ],
+        [
+          "entry5",
+          4772.876
+        ]
+      ],
+      "ok": true,
+      "steps": [
+        {
+          "stage": "entry1",
+          "ms": 8954.715,
+          "draws": 80,
+          "menu_or_cover_ms": 2203.104,
+          "click_ms": 0.379,
+          "skipped": true,
+          "p95_gap_ms": 399.402,
+          "long_gap_ms": 664.758,
+          "gaps_over_500ms": 3
+        },
+        {
+          "stage": "entry2",
+          "ms": 1676.578,
+          "draws": 32,
+          "menu_or_cover_ms": 765.405,
+          "click_ms": 0.172,
+          "skipped": false,
+          "p95_gap_ms": 164.828,
+          "long_gap_ms": 321.416,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "entry3",
+          "ms": 5035.742,
+          "draws": 83,
+          "menu_or_cover_ms": 3189.592,
+          "click_ms": 0.164,
+          "skipped": false,
+          "p95_gap_ms": 214.953,
+          "long_gap_ms": 508.412,
+          "gaps_over_500ms": 1
+        },
+        {
+          "stage": "entry4",
+          "ms": 3186.169,
+          "draws": 73,
+          "menu_or_cover_ms": 1745.699,
+          "click_ms": 0.12,
+          "skipped": false,
+          "p95_gap_ms": 85.04,
+          "long_gap_ms": 331.473,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "entry5",
+          "ms": 4772.876,
+          "draws": 77,
+          "menu_or_cover_ms": 2413.28,
+          "click_ms": 0.123,
+          "skipped": false,
+          "p95_gap_ms": 186.15,
+          "long_gap_ms": 341.684,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "menu",
+          "ms": 4082.288,
+          "draws": 54,
+          "p95_gap_ms": 449.944,
+          "long_gap_ms": 565.388,
+          "gaps_over_500ms": 2
+        },
+        {
+          "stage": "play1",
+          "ms": 972.789,
+          "draws": 30,
+          "p95_gap_ms": 36.226,
+          "long_gap_ms": 36.598,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play2",
+          "ms": 959.128,
+          "draws": 30,
+          "p95_gap_ms": 36.179,
+          "long_gap_ms": 36.695,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play3",
+          "ms": 982.083,
+          "draws": 30,
+          "p95_gap_ms": 37.737,
+          "long_gap_ms": 38.97,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play4",
+          "ms": 971.938,
+          "draws": 30,
+          "p95_gap_ms": 35.394,
+          "long_gap_ms": 38.207,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play5",
+          "ms": 978.996,
+          "draws": 30,
+          "p95_gap_ms": 36.57,
+          "long_gap_ms": 58.648,
+          "gaps_over_500ms": 0
+        }
+      ]
+    },
+    {
+      "key": "thigh",
+      "script": "tests/seven/mobile_loading.gd",
+      "options": "tier=high route=12345 verify_detail",
+      "exit": 0,
+      "wall_s": 41.36,
+      "errors": 0,
+      "markers": [
+        "MOBILE_LOADING_RESULT checks=353 failures=0"
+      ],
+      "receipt": true,
+      "menu": "high",
+      "cap": 30,
+      "entries": [
+        [
+          "entry1",
+          10656.696
+        ],
+        [
+          "entry2",
+          1763.57
+        ],
+        [
+          "entry3",
+          5680.766
+        ],
+        [
+          "entry4",
+          3310.956
+        ],
+        [
+          "entry5",
+          5318.044
+        ]
+      ],
+      "ok": true,
+      "steps": [
+        {
+          "stage": "entry1",
+          "ms": 10656.696,
+          "draws": 78,
+          "menu_or_cover_ms": 2245.805,
+          "click_ms": 0.299,
+          "skipped": true,
+          "p95_gap_ms": 556.575,
+          "long_gap_ms": 787.822,
+          "gaps_over_500ms": 6
+        },
+        {
+          "stage": "entry2",
+          "ms": 1763.57,
+          "draws": 32,
+          "menu_or_cover_ms": 779.595,
+          "click_ms": 0.19,
+          "skipped": false,
+          "p95_gap_ms": 183.214,
+          "long_gap_ms": 331.45,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "entry3",
+          "ms": 5680.766,
+          "draws": 86,
+          "menu_or_cover_ms": 3508.944,
+          "click_ms": 0.096,
+          "skipped": false,
+          "p95_gap_ms": 244.009,
+          "long_gap_ms": 558.914,
+          "gaps_over_500ms": 1
+        },
+        {
+          "stage": "entry4",
+          "ms": 3310.956,
+          "draws": 75,
+          "menu_or_cover_ms": 1848.792,
+          "click_ms": 0.145,
+          "skipped": false,
+          "p95_gap_ms": 88.518,
+          "long_gap_ms": 350.25,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "entry5",
+          "ms": 5318.044,
+          "draws": 81,
+          "menu_or_cover_ms": 2570.067,
+          "click_ms": 0.255,
+          "skipped": false,
+          "p95_gap_ms": 180.664,
+          "long_gap_ms": 408.686,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "menu",
+          "ms": 4332.35,
+          "draws": 55,
+          "p95_gap_ms": 445.292,
+          "long_gap_ms": 565.374,
+          "gaps_over_500ms": 2
+        },
+        {
+          "stage": "play1",
+          "ms": 956.894,
+          "draws": 30,
+          "p95_gap_ms": 34.786,
+          "long_gap_ms": 34.839,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play2",
+          "ms": 974.632,
+          "draws": 30,
+          "p95_gap_ms": 35.723,
+          "long_gap_ms": 37.058,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play3",
+          "ms": 958.154,
+          "draws": 30,
+          "p95_gap_ms": 37.581,
+          "long_gap_ms": 38.26,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play4",
+          "ms": 970.148,
+          "draws": 30,
+          "p95_gap_ms": 35.703,
+          "long_gap_ms": 36.349,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play5",
+          "ms": 973.175,
+          "draws": 30,
+          "p95_gap_ms": 35.85,
+          "long_gap_ms": 59.631,
+          "gaps_over_500ms": 0
+        }
+      ]
+    },
+    {
+      "key": "tauto",
+      "script": "tests/seven/mobile_loading.gd",
+      "options": "tier=auto serial_loading_test route=12345 verify_detail",
+      "exit": 0,
+      "wall_s": 44.85,
+      "errors": 0,
+      "markers": [
+        "MOBILE_LOADING_RESULT checks=354 failures=0"
+      ],
+      "receipt": true,
+      "menu": "medium",
+      "cap": 30,
+      "entries": [
+        [
+          "entry1",
+          11255.986
+        ],
+        [
+          "entry2",
+          2164.315
+        ],
+        [
+          "entry3",
+          6097.107
+        ],
+        [
+          "entry4",
+          3826.981
+        ],
+        [
+          "entry5",
+          5818.887
+        ]
+      ],
+      "ok": true,
+      "steps": [
+        {
+          "stage": "entry1",
+          "ms": 11255.986,
+          "draws": 125,
+          "menu_or_cover_ms": 4392.496,
+          "click_ms": 0.263,
+          "skipped": true,
+          "p95_gap_ms": 342.771,
+          "long_gap_ms": 751.625,
+          "gaps_over_500ms": 4
+        },
+        {
+          "stage": "entry2",
+          "ms": 2164.315,
+          "draws": 44,
+          "menu_or_cover_ms": 1230.287,
+          "click_ms": 0.223,
+          "skipped": false,
+          "p95_gap_ms": 151.572,
+          "long_gap_ms": 355.442,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "entry3",
+          "ms": 6097.107,
+          "draws": 100,
+          "menu_or_cover_ms": 4238.338,
+          "click_ms": 0.142,
+          "skipped": false,
+          "p95_gap_ms": 145.507,
+          "long_gap_ms": 508.178,
+          "gaps_over_500ms": 1
+        },
+        {
+          "stage": "entry4",
+          "ms": 3826.981,
+          "draws": 90,
+          "menu_or_cover_ms": 2381.65,
+          "click_ms": 0.169,
+          "skipped": false,
+          "p95_gap_ms": 88.375,
+          "long_gap_ms": 337.65,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "entry5",
+          "ms": 5818.887,
+          "draws": 108,
+          "menu_or_cover_ms": 3452.682,
+          "click_ms": 0.165,
+          "skipped": false,
+          "p95_gap_ms": 153.208,
+          "long_gap_ms": 348.237,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "menu",
+          "ms": 5352.071,
+          "draws": 75,
+          "p95_gap_ms": 556.099,
+          "long_gap_ms": 702.901,
+          "gaps_over_500ms": 4
+        },
+        {
+          "stage": "play1",
+          "ms": 966.267,
+          "draws": 30,
+          "p95_gap_ms": 35.951,
+          "long_gap_ms": 36.094,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play2",
+          "ms": 955.145,
+          "draws": 30,
+          "p95_gap_ms": 34.962,
+          "long_gap_ms": 35.792,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play3",
+          "ms": 980.247,
+          "draws": 30,
+          "p95_gap_ms": 36.427,
+          "long_gap_ms": 36.942,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play4",
+          "ms": 972.798,
+          "draws": 30,
+          "p95_gap_ms": 35.053,
+          "long_gap_ms": 35.685,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play5",
+          "ms": 979.797,
+          "draws": 30,
+          "p95_gap_ms": 36.551,
+          "long_gap_ms": 57.497,
+          "gaps_over_500ms": 0
+        }
+      ]
+    },
+    {
+      "key": "treplay",
+      "script": "tests/seven/mobile_loading.gd",
+      "options": "tier=medium serial_loading_test route=112",
+      "exit": 0,
+      "wall_s": 27.57,
+      "errors": 0,
+      "markers": [
+        "MOBILE_LOADING_RESULT checks=84 failures=0"
+      ],
+      "receipt": true,
+      "menu": "medium",
+      "cap": 30,
+      "entries": [
+        [
+          "entry1",
+          2170.011
+        ],
+        [
+          "entry2",
+          2113.848
+        ]
+      ],
+      "ok": true,
+      "steps": [
+        {
+          "stage": "entry1",
+          "ms": 2170.011,
+          "draws": 59,
+          "menu_or_cover_ms": 460.795,
+          "click_ms": 0.231,
+          "skipped": true,
+          "p95_gap_ms": 70.442,
+          "long_gap_ms": 272.607,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "entry2",
+          "ms": 2113.848,
+          "draws": 44,
+          "menu_or_cover_ms": 1206.324,
+          "click_ms": 0.278,
+          "skipped": false,
+          "p95_gap_ms": 146.242,
+          "long_gap_ms": 336.511,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "menu",
+          "ms": 5373.082,
+          "draws": 74,
+          "p95_gap_ms": 543.246,
+          "long_gap_ms": 722.052,
+          "gaps_over_500ms": 4
+        },
+        {
+          "stage": "play1",
+          "ms": 997.28,
+          "draws": 30,
+          "p95_gap_ms": 36.204,
+          "long_gap_ms": 36.317,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play2",
+          "ms": 955.241,
+          "draws": 30,
+          "p95_gap_ms": 34.896,
+          "long_gap_ms": 35.239,
+          "gaps_over_500ms": 0
+        }
+      ]
+    },
+    {
+      "key": "tback",
+      "script": "tests/seven/mobile_loading.gd",
+      "options": "tier=medium serial_loading_test route=21",
+      "exit": 0,
+      "wall_s": 23.6,
+      "errors": 0,
+      "markers": [
+        "MOBILE_LOADING_RESULT checks=58 failures=0"
+      ],
+      "receipt": true,
+      "menu": "medium",
+      "cap": 30,
+      "entries": [
+        [
+          "entry1",
+          6467.267
+        ],
+        [
+          "entry2",
+          6743.365
+        ]
+      ],
+      "ok": true,
+      "steps": [
+        {
+          "stage": "entry1",
+          "ms": 6467.267,
+          "draws": 94,
+          "menu_or_cover_ms": 1994.833,
+          "click_ms": 0.167,
+          "skipped": true,
+          "p95_gap_ms": 238.58,
+          "long_gap_ms": 458.577,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "entry2",
+          "ms": 6743.365,
+          "draws": 86,
+          "menu_or_cover_ms": 3654.212,
+          "click_ms": 0.244,
+          "skipped": false,
+          "p95_gap_ms": 283.954,
+          "long_gap_ms": 881.396,
+          "gaps_over_500ms": 2
+        },
+        {
+          "stage": "menu",
+          "ms": 5334.122,
+          "draws": 75,
+          "p95_gap_ms": 568.088,
+          "long_gap_ms": 695.684,
+          "gaps_over_500ms": 4
+        },
+        {
+          "stage": "play1",
+          "ms": 991.242,
+          "draws": 30,
+          "p95_gap_ms": 34.657,
+          "long_gap_ms": 35.323,
+          "gaps_over_500ms": 0
+        },
+        {
+          "stage": "play2",
+          "ms": 951.079,
+          "draws": 30,
+          "p95_gap_ms": 35.41,
+          "long_gap_ms": 35.549,
+          "gaps_over_500ms": 0
+        }
+      ]
+    },
+    {
+      "key": "tstory",
+      "script": "tests/seven/mobile_loading.gd",
+      "options": "tier=medium serial_loading_test full_opening route=1",
+      "exit": 0,
+      "wall_s": 89.44,
+      "errors": 0,
+      "markers": [
+        "MOBILE_LOADING_RESULT checks=33 failures=0"
+      ],
+      "receipt": true,
+      "menu": "medium",
+      "cap": 30,
+      "entries": [
+        [
+          "entry1",
+          80612.753
+        ]
+      ],
+      "ok": true,
+      "steps": [
+        {
+          "stage": "entry1",
+          "ms": 80612.753,
+          "draws": 2214,
+          "menu_or_cover_ms": 4338.923,
+          "click_ms": 0.37,
+          "skipped": false,
+          "p95_gap_ms": 37.63,
+          "long_gap_ms": 741.04,
+          "gaps_over_500ms": 4
+        },
+        {
+          "stage": "menu",
+          "ms": 5193.353,
+          "draws": 74,
+          "p95_gap_ms": 544.882,
+          "long_gap_ms": 679.345,
+          "gaps_over_500ms": 4
+        },
+        {
+          "stage": "play1",
+          "ms": 964.205,
+          "draws": 30,
+          "p95_gap_ms": 36.316,
+          "long_gap_ms": 37.06,
+          "gaps_over_500ms": 0
+        }
+      ]
+    }
+  ],
+  "load_note": "1280x720 at 30 FPS cap, VSync off and Dummy audio. Android loading and audio switches. Entry starts at chapter selection. Reading and drawing after entering the chapter are included. Serial cases have a separate flag. For 112 the fixture keys by chapter and only the last value for each survives. tstory includes uninterrupted opening story playback. Each value is one isolated sample, never a representative percentage or a GPU compilation duration.",
+  "language_source": {
+    "from_run": "20261226-062914-lefreplaycn-58f2",
+    "sha256": "5ff78a3f09bd35ab7240b9cd274e24a48f1a22dce9c5a13da1fdca4c5b4dc203",
+    "bytes": 20
+  },
+  "language_note": "English automatic fallback is the shipped policy for a Chinese host. For these three additional cases only the 20-byte preference, explicitly saved in the isolated replay test, was copied to each newly created test HOME. No game save, SDK setting or creator data was accessed. High tier at 844x390, 60 Hz fixed. The 693x390 PNG is the centered game view. Reviewed first instruction, scope, low valve and high valve.",
+  "chinese": [
+    {
+      "key": "zopen",
+      "markers": [
+        "SEVEN_LESSON_RESULT checks=325 failures=0"
+      ],
+      "options": "width=844 height=390 quality=high chapter=1",
+      "wall_s": 23.35,
+      "errors": 0,
+      "exit": 0,
+      "ok": true,
+      "viewport": "(844, 390)",
+      "chapter": 1
+    },
+    {
+      "key": "zlow",
+      "markers": [
+        "SEVEN_LESSON_RESULT checks=81 failures=0"
+      ],
+      "options": "width=844 height=390 quality=high chapter=2 valve=low",
+      "wall_s": 10.86,
+      "errors": 0,
+      "exit": 0,
+      "ok": true,
+      "viewport": "(844, 390)",
+      "chapter": 2
+    },
+    {
+      "key": "zhigh",
+      "markers": [
+        "SEVEN_LESSON_RESULT checks=82 failures=0"
+      ],
+      "options": "width=844 height=390 quality=high chapter=2 valve=high",
+      "wall_s": 10.58,
+      "errors": 0,
+      "exit": 0,
+      "ok": true,
+      "viewport": "(844, 390)",
+      "chapter": 2
+    }
+  ]
+}
