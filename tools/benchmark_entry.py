@@ -145,7 +145,7 @@ def sample(args, version, pair, cache, watched):
         require(profile.is_dir(), "missing repeat profile")
     out.mkdir(parents=True)
     environment = os.environ.copy()
-    for var in ("HOME", "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
+    for var in ("HOME", "G2_GODOT_HOME", "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
         environment[var] = str(profile)
     environment.update(CHECK_OUT=str(out), GRAVEFARE_AUDIT_PATHS=str(args.out / "watched.txt"))
     project = getattr(args, version)

@@ -6,8 +6,10 @@ import importlib.util
 import json
 from pathlib import Path
 import shutil
+import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,7 +51,15 @@ class PaidSourceTest(unittest.TestCase):
             paid.write(candidate / "manifest.json", self.listing)
             (candidate / "project.godot").write_text('config_version=5\n[rendering]\n')
             shutil.copy2(ROOT / "export_presets.cfg", candidate)
-            paid.prepare_export(candidate, target)
+            # Exercise the actual texture policy without requiring the complete
+            # shader library in this two-file fixture. The PCK test draws it.
+            with patch.object(sys, "path", [str(ROOT / "tools"), *sys.path]):
+                with patch("export_web.prepare_mobile_shaders") as shaders:
+                    paid.prepare_export(candidate, target)
+                    if target == "web":
+                        shaders.assert_called_once_with(candidate.resolve())
+                    else:
+                        shaders.assert_not_called()
             data = (candidate / "project.godot").read_text()
             self.assertEqual("textures/vram_compression/import_etc2_astc=true" in data, target == "web")
             self.assertIn("export/convert_text_resources_to_binary=false", data)

@@ -175,11 +175,12 @@ def prepare_export(target, export_target):
     sys.path.insert(0, str(HERE.parent))
     try:
         from build_release import prepare_scene_export
-        from export_web import prepare_web_textures
+        from export_web import prepare_mobile_shaders, prepare_web_textures
     finally:
         sys.path.pop(0)
     if export_target == "web":
         prepare_web_textures(target)
+        prepare_mobile_shaders(target)
     prepare_scene_export(target)
 
 

@@ -19,7 +19,7 @@ ERROR = re.compile(r"^\s*(?:(?:SCRIPT |SHADER )?ERROR:|WARMUP_LIVE_FAILED)", re.
 def profile(folder):
     folder.mkdir()
     env = os.environ.copy()
-    for key in ("HOME", "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
+    for key in ("HOME", "G2_GODOT_HOME", "APPDATA", "LOCALAPPDATA", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"):
         env[key] = str(folder)
     return env
 
