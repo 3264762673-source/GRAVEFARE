@@ -43,6 +43,9 @@ func record(_ input: [Data], _ output: URL, _ sequence: Range<Int>) throws {
     let movie = try AVAssetWriter(outputURL: output, fileType: .mp4)
     movie.movieTimeScale = 600
     movie.shouldOptimizeForNetworkUse = true
+    // This small low-contrast movement can round to a duplicate P-frame
+    // in the stand-alone mist study. Give each picture its own prediction.
+    let single = output.lastPathComponent == "T45_tail.mp4"
     let settings: [String: Any] = [
         AVVideoCodecKey: AVVideoCodecType.h264,
         AVVideoWidthKey: width,
@@ -54,9 +57,9 @@ func record(_ input: [Data], _ output: URL, _ sequence: Range<Int>) throws {
         ],
         AVVideoCompressionPropertiesKey: [
             AVVideoProfileLevelKey: AVVideoProfileLevelH264HighAutoLevel,
-            AVVideoAverageBitRateKey: 13_500_000,
+            AVVideoAverageBitRateKey: single ? 36_000_000 : 13_500_000,
             AVVideoExpectedSourceFrameRateKey: 30,
-            AVVideoMaxKeyFrameIntervalKey: cycle,
+            AVVideoMaxKeyFrameIntervalKey: single ? 1 : cycle,
             AVVideoAllowFrameReorderingKey: false
         ]
     ]
@@ -270,12 +273,13 @@ func verify(_ url: URL, frames: Int) async throws -> [String: Any] {
         "peakCycleYChange": diffPeak
     ]
     print("PLAYBACK", report)
-    try require(moving > 0 && diffPeak > 1, "encoded tail appears frozen")
+    try require(moving == cycle && diffPeak > 1, "encoded cycle has a stationary phase")
     return report
 }
 
 func operate(_ args: [String]) async throws {
-    try require(args.count == 3, "shutter JOB T12")
+    let tailOnly = args.count == 4 && args[3] == "--tail-only"
+    try require(args.count == 3 || tailOnly, "shutter JOB T12 [--tail-only]")
     let take = URL(fileURLWithPath: args[1], isDirectory: true)
     let label = args[2]
     try require(["T12", "T23", "T34", "T45"].contains(label), "film ID")
@@ -292,8 +296,10 @@ func operate(_ args: [String]) async throws {
     var reports = [[String: Any]]()
     for n in [count, cycle] {
         let url = take.appendingPathComponent(label + (n == count ? "" : "_tail") + ".mp4")
-        try require(!FileManager.default.fileExists(atPath: url.path), "refuse to overwrite recording")
-        try record(input, url, (count - n)..<count)
+        if !tailOnly || n == cycle {
+            try require(!FileManager.default.fileExists(atPath: url.path), "refuse to overwrite recording")
+            try record(input, url, (count - n)..<count)
+        }
         reports.append(try await verify(url, frames: n))
     }
     let receipt: [String: Any] = ["id": label, "raw": scan, "decoded": reports]

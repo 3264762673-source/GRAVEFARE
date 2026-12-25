@@ -2,7 +2,7 @@ extends SceneTree
 ## Native aperture. Independent of the game root, timeline, HUD and input.
 ## Capture only from a disposable project created by capture.py.
 
-const TAKES := { "T12": "iron", "T23": "rail", "T34": "shaft" }
+const TAKES := { "T12": "iron", "T23": "rail", "T34": "shaft", "T45": "daybreak" }
 const SHOT_FRAMES := 240
 const SHOTS := 3
 const SCOUT := [
@@ -237,6 +237,13 @@ func _expose(shot: int) -> void:
 func _proof(unit: RefCounted, gate: SubViewport, lens: Camera3D, n: int) -> void:
 	var pin := lens.global_transform
 	var fov := lens.fov
+	var layers := lens.cull_mask
+	lens.set_cull_mask_value(20, true)
+	if layers != lens.cull_mask:
+		gate.render_target_update_mode = SubViewport.UPDATE_ONCE
+		await RenderingServer.frame_post_draw
+		var full := gate.get_texture().get_image()
+		_check(full.save_png(folder.path_join("full%03d.png" % n)) == OK, "Original foreground")
 	var actor: Node3D = unit.player.ward
 	var focus := actor.global_position + Vector3.UP * 1.09
 	var view := -actor.global_basis.z
@@ -251,5 +258,6 @@ func _proof(unit: RefCounted, gate: SubViewport, lens: Camera3D, n: int) -> void
 		var frame := gate.get_texture().get_image()
 		_check(frame.save_png(folder.path_join("%s%03d.png" % [angle, n])) == OK, "Actor proof")
 	unit.field.show()
+	lens.cull_mask = layers
 	lens.global_transform = pin
 	lens.fov = fov

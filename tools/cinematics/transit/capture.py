@@ -128,6 +128,30 @@ def inspect_camera(take):
             raise ValueError("Toe slid during release")
         if set(data["shot1"]["upper"]) != {"NightStation/SortingOffice"}:
             raise ValueError("Expected an unobstructed sightline to the upper lamp")
+    if label == "T45":
+        with (frames / "crest.csv").open(newline="") as rows:
+            path = list(csv.DictReader(rows))
+        if [int(row["f"]) for row in path] != list(range(240)):
+            raise ValueError("Missing helmet follow")
+        for number, row in enumerate(path):
+            for foot in ("r", "l"):
+                if not 2. < float(row[foot+"x"]) < 10. or not 7. < float(row[foot+"z"]) < 10.:
+                    raise ValueError("Step off P0 " + str(number))
+        for shot in (1, 2):
+            with (frames / ("window%d.csv" % shot)).open(newline="") as rows:
+                fold = list(csv.DictReader(rows))
+            if [int(row["f"]) for row in fold] != list(range(240 * shot, 240 * shot + 240)):
+                raise ValueError("Missing aperture trace")
+            mark = data["shot%d" % shot]
+            if (mark["initial"] != [False, False, False] or
+                    mark["pins"] != 51 or mark["perimeter"] != 18 or mark["pinned_mm"] != 0.):
+                raise ValueError("Invalid initial bridge or glass")
+            if any(float(row["eye_gap_m"]) <= .38 for row in fold):
+                raise ValueError("Camera left the car")
+            if shot == 1:
+                z = [float(row["hem_z"]) for row in fold]
+                if max(z)-min(z) < .025 or z[:60] * 4 != z:
+                    raise ValueError("Binding is not moving on phase")
     native = json.loads((take / (label + ".json")).read_text())
     if native["raw"]["equalPairs"] != 60:
         raise ValueError("Unmatched repeat")
