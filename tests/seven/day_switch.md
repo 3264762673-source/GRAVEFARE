@@ -8,7 +8,7 @@ The phone preview, the equipment change and the new grip all arrived together. T
 
 In the fixed pass, save the live draw with its HUD. Pause and draw the identical grip twice with the canvas off, hiding only the held model on the first draw. Check that the transform is unchanged. A model pixel changes at least one channel by 0.10 or more. An exposed pixel also matches the live image within 0.04 in every channel. Sample the right two thirds including the entire protected circle. Use 0.001 × height² exposed pixels to locate the first visible sample and require at least 0.01 × height² on draw zero. Count the blade inside 9% of image height from the centre even where the HUD would mask it. Check the first and third draws, continuing through draw eight if still hidden. Never use these readbacks to measure elapsed time.
 
-The clock pass runs continuously without image reads. It records the press, acceptance signal, each subsequent render and wrist travel in camera coordinates. On the second cycle it sends one action after at least ten physics ticks and checks a single matching receipt and the inventory difference. Frustum entry of a point on the model is a separate diagnostic.
+The clock pass runs continuously without image reads. It records the press, acceptance signal, each subsequent render and wrist travel in camera coordinates. On the first cycle, a tap released while drawing each firearm must leave the magazine intact. On the second cycle, press after ten physics ticks and hold until the first shot, then release. Use a single tap for the blade. Check one matching action and the inventory difference. Frustum entry of a point on the model is a separate diagnostic.
 
 ## Reproduction
 
