@@ -36,13 +36,40 @@
         "约7.5秒",
         "构图过近"
       ]
+    },
+    {
+      "run_id": "f8b525e708154f37b3831f67d4a891ea",
+      "asset_id": "0b2f1d5207f74fc3a47dd5b0ade5b338",
+      "model": "kling-v4.5-preview-i2v",
+      "estimated_cost_display": "¥2.40",
+      "status": "fail",
+      "reasons": [
+        "首帧多画面拼贴",
+        "右侧灰底抠图和白色标尺",
+        "黑边与分栏污染",
+        "约7.78秒",
+        "VFR，约24.13fps",
+        "AAC音轨"
+      ]
     }
   ],
-  "generated_count": 1,
+  "generated_count": 4,
   "approved_count": 0,
   "integrated_count": 0,
-  "actual_spend_display": "¥7.21",
-  "budget_remaining_display": "¥69.24",
+  "latest_run": {
+    "run_id": "f8b525e708154f37b3831f67d4a891ea",
+    "asset_id": "0b2f1d5207f74fc3a47dd5b0ade5b338",
+    "technical_probe": {
+      "width": 848,
+      "height": 480,
+      "duration_seconds": 7.783991,
+      "average_fps": 24.129032,
+      "audio": "AAC 44.1kHz stereo"
+    },
+    "independent_acceptance": "FAIL"
+  },
+  "last_quote_display": "¥2.4035",
+  "budget_remaining_at_last_quote_display": "¥69.24",
   "acceptance": "FAIL",
-  "next_gate": "修复材质粗糙度、盐蚀细节、脚底接触和首帧完整画面后，重新提交 T12-A 独立复审"
+  "next_gate": "停止自动重抽。只有在 Kling 参考图模式或输入构图改变后，才允许新一轮 T12-A 独立复审"
 }
