@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26T00:25:35Z",
+  "updatedAt": "2026-12-26T12:58:41Z",
   "stage": "production",
-  "stageLabel": "《冥票》· 关间放映、战役复盘与双端实测",
+  "stageLabel": "《冥票》· 买断源上线准备与平台验收",
   "works": [
     {
       "id": "cg-continuity",
@@ -243,6 +243,20 @@
       "path": "docs/execution/CG-TRANSIT/Delivery.md",
       "note": "查看四个压缩包、启动步骤、验票范围、打点实例、测试结论和文件校验值。",
       "workId": "cg-local-bundles",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "launch-readiness",
+      "title": "上线准备记录",
+      "path": "docs/launch-readiness.md",
+      "note": "买断发布源、封面、语言和平台上线阻塞的当前事实记录。",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "launch-kit",
+      "title": "GRAVEFARE 宣传与上线素材包",
+      "path": "docs/promo/launch-kit.md",
+      "note": "商店文案、宣传节奏、素材清单与可灵4.5替换门禁。",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }
   ],
