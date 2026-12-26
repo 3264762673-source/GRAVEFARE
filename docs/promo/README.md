@@ -9,13 +9,13 @@ CG 主导 PV 版整包位于
 
 - `video/GRAVEFARE-30s-trailer.mp4`，30 秒、2560×1440、30 FPS 的项目内原生实机剪辑
 - `video/GRAVEFARE-30s-trailer.en.srt`，英文字幕
-- `video/GRAVEFARE-PV-CG-30s.mp4`，37.1 秒、1920×1080、30 FPS 的 CG 主导 PV，带内嵌封面和立体声混音
-- `video/GRAVEFARE-PV-CG-30s.en.srt`，CG 主导 PV 英文字幕
+- `video/GRAVEFARE-PV-CG-37s.mp4`，37.1 秒、1920×1080、30 FPS 的 CG 主导 PV，带内嵌封面和立体声混音
+- `video/GRAVEFARE-PV-CG-37s.en.srt`，CG 主导 PV 英文字幕
 - `covers/`，五种 GameWave 封面比例和独立图标
 - `stills/`，12 张 2560×1440 宣传剧照
 - `copy/press-release-zh-CN.md` 和 `copy/press-release-en.md`
 - `copy/social-posts.md`
-- `source/GRAVEFARE-PV-CG-30s-manifest.json` 与 `source/GRAVEFARE-PV-CG-30s-assembly-report.json`
+- `source/GRAVEFARE-PV-CG-37s-manifest.json` 与 `source/GRAVEFARE-PV-CG-37s-assembly-report.json`
 - `README.md` 与 `SHA256SUMS`
 
 ## 发布口径

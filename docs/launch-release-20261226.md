@@ -7,7 +7,7 @@
 - GameWave 五种封面检查通过
 - 项目内原生 30 秒宣传片、英文字幕、12 张 1440p 剧照、中英文宣传稿和社交文案已打包
 - `export/GRAVEFARE-Promo-Kit-20261226.zip` 已生成并写入 SHA-256
-- CG 主导 PV 已生成于 `export/GRAVEFARE-Promo-Kit-20261226/video/GRAVEFARE-PV-CG-30s.mp4`，并重新打包为 `export/GRAVEFARE-Promo-Kit-20261226-CG-PV.zip`
+- CG 主导 PV 已生成于 `export/GRAVEFARE-Promo-Kit-20261226/video/GRAVEFARE-PV-CG-37s.mp4`，并重新打包为 `export/GRAVEFARE-Promo-Kit-20261226-CG-PV.zip`
 - Apple silicon Mac 本地试玩包和此前验证的 Web ZIP 仍保留在 `export/GRAVEFARE-Native-CG/`
 - GameWave 0.1.1 本地发布构建已生成于 `/Users/kl/Documents/GRAVEFARE-release-0.1.1/`，包含 Web 客户端、macOS ARM64 客户端和专用服务器包
 
