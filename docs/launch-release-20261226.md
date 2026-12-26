@@ -14,3 +14,8 @@
 GameWave CLI 已更新到 1.2.38 并使用生产服务。发布命令已完成源项目打包和上传准备，但生产服务返回 `AUTH_INVALID`，没有创建可发布的 request。CLI 登录流程已发起到工作邮箱，验证码仍未输入，因此无法继续绑定游戏、等待平台构建、提交公测或公开推广。
 
 本地材料准备完成不代表线上发布成功。收到平台回执前，不把本地包标成已上线。
+
+## 已知告警
+
+- Web capability checker 报告 `game/greyline/quality/web_programs.gd:55` 使用的 `JavaScriptBridge.get_interface` 在受控 Web 模板不可用，该路径需要平台 API 或实机 Web 验证。
+- 发布构建因本机缺少 fontTools/Brotli 跳过可选字体优化，保留原字体资源并完成其余导出检查。
