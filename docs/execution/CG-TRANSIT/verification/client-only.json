@@ -1,0 +1,1036 @@
+{
+  "scope": "Local GameWave builds for a buyer Host, distinct from the standalone World play bundles. Identical core observer across both profiles. The unmodified 1.5.30 client-only SDK came from the project's verified source cache. Separate inputs, ordered as clean, web and arm. No uploaded game or template, payment, Host admission or online verification.",
+  "inputs": [
+    {
+      "game": "g_c7deafff86c3",
+      "runtime": "client_only",
+      "is_free": false,
+      "inputs": {
+        "manifest.json": "8d297308dada041068cd3ce84d9637d5b355e18c1b78b94f1229657cb41a7ee0",
+        "project.godot": "c64d3fd054c72683d996bb0077ebe48954a3afe33473e9330645a16efbf38807",
+        "gamewave.lock.json": "3d76e11f401eb295ea878c1608303c9c79ffd22f27dbaec60c7314c35e8cd9bc",
+        "addons/gamewave_sdk/package.json": "3fc11a5822c840efe3f8a03a7da0733e4ff87217d70449d5671013177bbe3547",
+        "addons/gamewave_sdk/platform/core/runtime/game_config_sync.gd": "eec4da9e7e72f5ac241b12be3a50f74c244ce3e8ad56123a27f5a81d4900db5e",
+        "localization/messages.json": "27961f91841065a659c9f0fd65a7fb2117c0e976388dbe19431fd20413398ef4",
+        "tuning/gameplay.json": "9e6873d3657484a7570f45c972e5a764bc102d628030a834c87306c2e8e9b8a0",
+        "client/entry.gd": "d2be13bdbf8050ed5c2ae785f60dd85b8ecf05735b25e765f9baaaa781464d90",
+        "game/greyline/ticket/editor_preview.gd": "40d9fb4a309a38074dbeb2ad3a17f04f7d553185f7c2f6c6bd48d03f7fbeba80",
+        "game/greyline/ticket/access_policy.gd": "ae85ab8fe4cb86172c59b97847b62f559228e9c1c86ec7215dacc5a3483c1108",
+        "game/greyline/analytics/campaign_output.gd": "dcb7268845b6c9faefe7764102ac60fb098054c23c28a4bee97c3c7af81d80e0",
+        "game/greyline/analytics/campaign_metrics.gd": "5e1856bd822637cd52df7e5e8ba7cb3c93ecf3fdacbd91a85a9f8afa6a401119"
+      },
+      "locales": 15,
+      "lines": 11
+    },
+    {
+      "game": "g_c7deafff86c3",
+      "runtime": "client_only",
+      "is_free": false,
+      "inputs": {
+        "manifest.json": "8d297308dada041068cd3ce84d9637d5b355e18c1b78b94f1229657cb41a7ee0",
+        "project.godot": "09c8e1ba9876286136990d89c516406caea0957f65b3a5eeb49a4684ab51db6b",
+        "gamewave.lock.json": "3d76e11f401eb295ea878c1608303c9c79ffd22f27dbaec60c7314c35e8cd9bc",
+        "addons/gamewave_sdk/package.json": "3fc11a5822c840efe3f8a03a7da0733e4ff87217d70449d5671013177bbe3547",
+        "addons/gamewave_sdk/platform/core/runtime/game_config_sync.gd": "eec4da9e7e72f5ac241b12be3a50f74c244ce3e8ad56123a27f5a81d4900db5e",
+        "localization/messages.json": "27961f91841065a659c9f0fd65a7fb2117c0e976388dbe19431fd20413398ef4",
+        "tuning/gameplay.json": "9e6873d3657484a7570f45c972e5a764bc102d628030a834c87306c2e8e9b8a0",
+        "client/entry.gd": "d2be13bdbf8050ed5c2ae785f60dd85b8ecf05735b25e765f9baaaa781464d90",
+        "game/greyline/ticket/editor_preview.gd": "40d9fb4a309a38074dbeb2ad3a17f04f7d553185f7c2f6c6bd48d03f7fbeba80",
+        "game/greyline/ticket/access_policy.gd": "ae85ab8fe4cb86172c59b97847b62f559228e9c1c86ec7215dacc5a3483c1108",
+        "game/greyline/analytics/campaign_output.gd": "dcb7268845b6c9faefe7764102ac60fb098054c23c28a4bee97c3c7af81d80e0",
+        "game/greyline/analytics/campaign_metrics.gd": "5e1856bd822637cd52df7e5e8ba7cb3c93ecf3fdacbd91a85a9f8afa6a401119"
+      },
+      "locales": 15,
+      "lines": 11
+    },
+    {
+      "game": "g_c7deafff86c3",
+      "runtime": "client_only",
+      "is_free": false,
+      "inputs": {
+        "manifest.json": "8d297308dada041068cd3ce84d9637d5b355e18c1b78b94f1229657cb41a7ee0",
+        "project.godot": "b5a96e3a4e592fe46e33088c8bf9d39e968c9d639688f5539a350169cf86ba12",
+        "gamewave.lock.json": "3d76e11f401eb295ea878c1608303c9c79ffd22f27dbaec60c7314c35e8cd9bc",
+        "addons/gamewave_sdk/package.json": "3fc11a5822c840efe3f8a03a7da0733e4ff87217d70449d5671013177bbe3547",
+        "addons/gamewave_sdk/platform/core/runtime/game_config_sync.gd": "eec4da9e7e72f5ac241b12be3a50f74c244ce3e8ad56123a27f5a81d4900db5e",
+        "localization/messages.json": "27961f91841065a659c9f0fd65a7fb2117c0e976388dbe19431fd20413398ef4",
+        "tuning/gameplay.json": "9e6873d3657484a7570f45c972e5a764bc102d628030a834c87306c2e8e9b8a0",
+        "client/entry.gd": "d2be13bdbf8050ed5c2ae785f60dd85b8ecf05735b25e765f9baaaa781464d90",
+        "game/greyline/ticket/editor_preview.gd": "40d9fb4a309a38074dbeb2ad3a17f04f7d553185f7c2f6c6bd48d03f7fbeba80",
+        "game/greyline/ticket/access_policy.gd": "ae85ab8fe4cb86172c59b97847b62f559228e9c1c86ec7215dacc5a3483c1108",
+        "game/greyline/analytics/campaign_output.gd": "dcb7268845b6c9faefe7764102ac60fb098054c23c28a4bee97c3c7af81d80e0",
+        "game/greyline/analytics/campaign_metrics.gd": "5e1856bd822637cd52df7e5e8ba7cb3c93ecf3fdacbd91a85a9f8afa6a401119"
+      },
+      "locales": 15,
+      "lines": 11
+    }
+  ],
+  "preflight": {
+    "clean-paid-01": {
+      "prepare": {
+        "cli": 0,
+        "time_s": 6.72,
+        "sdk": true,
+        "errors": 0,
+        "result": "PAID_SOURCE_READY 1.5.30 g_c7deafff86c3 <client>"
+      },
+      "stock": "gamewave_sdk\tSDK_OK\t1.5.30",
+      "preparedSdk": "gamewave_sdk\tSDK_OK\t1.5.30",
+      "commerce_check": 0,
+      "export_lint": "Source only. No export from this profile."
+    },
+    "paid-web-01": {
+      "prepare": {
+        "cli": 0,
+        "time_s": 7.59,
+        "sdk": true,
+        "errors": 0,
+        "result": "PAID_SOURCE_READY 1.5.30 g_c7deafff86c3 <client>"
+      },
+      "stock": "gamewave_sdk\tSDK_OK\t1.5.30",
+      "preparedSdk": "gamewave_sdk\tSDK_OK\t1.5.30",
+      "commerce_check": 0,
+      "export_lint": {
+        "name": "paidpaidweb01",
+        "exit": 0,
+        "summary": [
+          "PlayState calls: client/entry.gd:5, game/greyline/analytics/campaign_metrics.gd:177",
+          "W_PACK_UNCONFIGURED project source assets total 655.9 MiB without gamewave-resource-packs.json; consider declarative Schema v2 packs to keep boot PCK under 60 MB"
+        ],
+        "packs": {
+          "exit": 0,
+          "not_configured": true
+        }
+      }
+    },
+    "paid-arm-01": {
+      "prepare": {
+        "cli": 0,
+        "time_s": 6.38,
+        "sdk": true,
+        "errors": 0,
+        "result": "PAID_SOURCE_READY 1.5.30 g_c7deafff86c3 <client>"
+      },
+      "stock": "gamewave_sdk\tSDK_OK\t1.5.30",
+      "preparedSdk": "gamewave_sdk\tSDK_OK\t1.5.30",
+      "commerce_check": 0,
+      "export_lint": {
+        "name": "paidpaidarm01",
+        "exit": 0,
+        "summary": [
+          "PlayState calls: client/entry.gd:5, game/greyline/analytics/campaign_metrics.gd:177",
+          "W_PACK_UNCONFIGURED project source assets total 655.9 MiB without gamewave-resource-packs.json; consider declarative Schema v2 packs to keep boot PCK under 60 MB"
+        ],
+        "packs": {
+          "exit": 0,
+          "not_configured": true
+        }
+      }
+    }
+  },
+  "source": {
+    "import": {
+      "stage": "import",
+      "status": "ok",
+      "version": "4.7.2.stable.editor_host.custom_build",
+      "duration_s": 38.41,
+      "diagnostics": 0,
+      "errors": 0
+    },
+    "scripts": {
+      "stage": "scripts",
+      "status": "ok",
+      "version": "4.7.2.stable.editor_host.custom_build",
+      "duration_s": 14.49,
+      "changed": false,
+      "diagnostics": 0,
+      "errors": 0,
+      "failed": 0,
+      "failed_imports": 0,
+      "stale_imports": 0,
+      "checked": 1203
+    },
+    "dep": {
+      "key": "paiddeps",
+      "exit": 0,
+      "seconds": 14.78,
+      "markers": [
+        "CLIENT_DEPENDENCY_RESULT "
+      ],
+      "checks": 0,
+      "warnings": 1,
+      "errors": 0,
+      "ok": true,
+      "routes": [
+        {
+          "route": "client_only",
+          "checks": 43,
+          "chapters": 5,
+          "server_scripts": 28,
+          "cached": 0
+        }
+      ]
+    },
+    "lang": {
+      "key": "plang",
+      "exit": 0,
+      "seconds": 2.15,
+      "markers": [
+        "PAID_LANGUAGE_RESULT checks=71 failures=0"
+      ],
+      "checks": 0,
+      "warnings": 1,
+      "errors": 0,
+      "ok": true
+    },
+    "language": "Missing host and invalid locale warnings expected in negative cases. Client-only has no in-game language selector."
+  },
+  "web": {
+    "target": "web",
+    "initial_build": {
+      "exit": 1,
+      "seconds": 305.94,
+      "issue": "The isolated HOME had no Godot export templates. WebFixed could not locate its web_release.zip. This is a local preparation issue. No delivery was produced."
+    },
+    "retry": "Staged only the exact Studio web_release.zip in a clean isolated HOME. The source and signed-in environment were unchanged. The CLI export finished and returned zero with no warnings or errors in the successful log. No use of a debug substitute.",
+    "template": {
+      "retry": "localbuildwebR",
+      "template": "web_release.zip",
+      "sha256": "1a33ae839d4c6f01369e05949310b3daad825993d1f01d7891e2b0a7d9e76288",
+      "wasm": "636b24cb7c412e2c955103d9ed386bdd14e91699abf99653f52e255aba180670",
+      "bytes": 9873288
+    },
+    "receipt": {
+      "exit": 0,
+      "sec": 563.08,
+      "n_errors": 0,
+      "ok": true,
+      "truncated": false,
+      "marker": [
+        "Finished web",
+        "Build complete"
+      ]
+    },
+    "checker": {
+      "target": "web",
+      "sec": 15.16,
+      "exit": 0,
+      "ok": true,
+      "artifacts": 10,
+      "packs": [
+        {
+          "target": "web",
+          "sha256": "30360b2533335ff727d3412a821d19ab92d232f2237f5fe7ac5bd63922eca21d",
+          "size_bytes": 443296232,
+          "checks": 43,
+          "chapters": 5,
+          "watched": 28,
+          "cached": 0
+        }
+      ],
+      "failures": 0
+    },
+    "files": {
+      "index.pck": {
+        "bytes": 443296232,
+        "sha256": "30360b2533335ff727d3412a821d19ab92d232f2237f5fe7ac5bd63922eca21d"
+      },
+      "index.pck.gz": {
+        "bytes": 345180811,
+        "sha256": "cdc96fa4020e86954d52899c733e61f407c315196cc12cb6d1d5940c9e00f5e0"
+      },
+      "index.wasm": {
+        "bytes": 37713204,
+        "sha256": "636b24cb7c412e2c955103d9ed386bdd14e91699abf99653f52e255aba180670"
+      },
+      "index.html": {
+        "bytes": 20274,
+        "sha256": "c890eb5555145e235ef03ae3e272e522acbaf9ba02c8a49b89aa96ed5b17c598"
+      }
+    },
+    "actualPck": {
+      "size_bytes": 443296232,
+      "sha256": "30360b2533335ff727d3412a821d19ab92d232f2237f5fe7ac5bd63922eca21d",
+      "entries": 5051,
+      "required": 1167,
+      "voice_files": 91,
+      "approved_movie_files": 9,
+      "movies": {
+        "assets/client/greyline/cinema/after_two_taps.ogv": {
+          "sha256": "7167135ab48e1a26870335119e4cb1f2bd1cb76630d60339a50da1d7fb2035a1",
+          "bytes": 38197344
+        },
+        "assets/client/greyline/cinema/transit12.ogv": {
+          "sha256": "017c75663d193ddcb74cdd80412279ee85a6bfe56fbfca1ed9b399d58d8f3cde",
+          "bytes": 8605568
+        },
+        "assets/client/greyline/cinema/transit12_tail.ogv": {
+          "sha256": "0cb72ec33727627ce6103adad39170296ac02571825030b0d0c8979dccfd512a",
+          "bytes": 425002
+        },
+        "assets/client/greyline/cinema/transit23.ogv": {
+          "sha256": "3806445ace76afe3f0446f54ca4b2277ee7c3674213c121351dc4e03f2470608",
+          "bytes": 6080590
+        },
+        "assets/client/greyline/cinema/transit23_tail.ogv": {
+          "sha256": "0ff9b909997b7690218aa5b2e6cd65708ae3037dd56c56c0f4f0db4845350286",
+          "bytes": 235219
+        },
+        "assets/client/greyline/cinema/transit34.ogv": {
+          "sha256": "6917bd99726e86083ee6d6b3e1edffac22cdf93a55a59662582e0b2e43ef9d9d",
+          "bytes": 4552192
+        },
+        "assets/client/greyline/cinema/transit34_tail.ogv": {
+          "sha256": "d171eddd4f13fd736497c256f81745616ed0b59c31c266495dba1741a3f4c1eb",
+          "bytes": 177079
+        },
+        "assets/client/greyline/cinema/transit45.ogv": {
+          "sha256": "1823620a38280709fe4895c491c8c9d4838d5f8bd064e7848d1f207e98f27a47",
+          "bytes": 5238908
+        },
+        "assets/client/greyline/cinema/transit45_tail.ogv": {
+          "sha256": "df7035742ee9706573225707818308321184a55279047dc9a72a2f0a0bcf8975",
+          "bytes": 223318
+        },
+        "assets/video/boss_cg_v2.ogv": {
+          "sha256": "d193e6e3f06fafceadccb75eb34d13509ec744a9ad1e891600197a4293bfdddd",
+          "bytes": 3532200
+        },
+        "assets/video/intro_cg_v2.ogv": {
+          "sha256": "f0c17a4cca03820b1f93773ed1d054f96c9820b56dcab16af5f65b86364cfe3d",
+          "bytes": 3511327
+        }
+      },
+      "observers": [
+        "game/greyline/analytics/campaign_metrics.gd"
+      ],
+      "path": "export/GRAVEFARE-CG-1.5.30/client_only/web/web/index.pck",
+      "bench_transit": 0,
+      "test_roots": 0
+    },
+    "hostless": {
+      "touch": true,
+      "width": 844,
+      "height": 390,
+      "shell": "raw paid",
+      "block": 0,
+      "err": [
+        {
+          "message": "SyntaxError: Unexpected token ':'",
+          "source": "_godot_js_eval",
+          "count": 219
+        }
+      ],
+      "warning": {
+        "WARNING: Unsupported or empty host language:": 1,
+        "at: push_warning (core/variant/variant_utility.cpp:1033)": 1,
+        "WARNING: Occlusion culling is disabled at build-time.": 1,
+        "at: _print_warning (./servers/rendering/renderer_scene_occlusion_cull.h:211)": 1
+      },
+      "status": {
+        "/": 200,
+        "index.png": 200,
+        "index.js": 200,
+        "index.pck": 200,
+        "index.wasm": 200,
+        "index.icon.png": 200
+      },
+      "log": {
+        "boot": 5.762,
+        "station": 19.416,
+        "load": 26.614,
+        "story": 37.223,
+        "play": 46.447,
+        "walked": 47.946,
+        "pause": 48.712,
+        "back": 57.665,
+        "ticket": 58.831
+      },
+      "clicks": [
+        [
+          25.803,
+          "tap",
+          137,
+          146
+        ],
+        [
+          45.134,
+          "tap",
+          774,
+          40
+        ],
+        [
+          46.447,
+          "Start",
+          [
+            [
+              126,
+              281
+            ]
+          ]
+        ],
+        [
+          46.629,
+          "Move",
+          [
+            [
+              126,
+              236
+            ]
+          ]
+        ],
+        [
+          46.817,
+          "Start",
+          [
+            [
+              126,
+              236
+            ],
+            [
+              729,
+              214
+            ]
+          ]
+        ],
+        [
+          47.367,
+          "End",
+          []
+        ],
+        [
+          47.947,
+          "tap",
+          815,
+          61
+        ],
+        [
+          56.156,
+          "tap",
+          423,
+          293
+        ],
+        [
+          57.666,
+          "tap",
+          143,
+          233
+        ],
+        [
+          65.158,
+          "tap",
+          511,
+          316
+        ]
+      ],
+      "browser": "159.0.8154.113",
+      "isolated": true,
+      "title": "Last Train Out",
+      "gl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "fullscreen_button": true,
+      "active": true,
+      "engine": "Godot Engine v4.7.2.stable.custom_build",
+      "renderer": "OpenGL API OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium)) - Compatibility - Using Device: WebKit - WebKit WebGL",
+      "menu_messages": 57,
+      "warm": 36.455,
+      "pointer_events": [],
+      "assessment": "Not an ordinary-browser candidate. This is the raw paid profile in a plain Chromium process. Launch, story, skip, movement and firing (objective 24 to 22 m and magazine 24 to 20), pause and return to the station worked. Chapter 3 opened the Through Ticket gate. No checkout or platform user. Six HTTP resources 200. The earlier clean-template observation in docs/entry-1530-results.md is consistent with this symptom. Retest on a GameWave Host. No platform acceptance, detection of root cause or payment claim."
+    }
+  },
+  "desktop": {
+    "receipt": {
+      "exit": 0,
+      "sec": 791.84,
+      "n_errors": 0,
+      "ok": true,
+      "truncated": false,
+      "marker": [
+        "D_PROGRESS [################] 1/1  12m 17s  Finished macos-arm64",
+        "BUILD_PROGRESS [################] 1/1  12m 29s  Build complete"
+      ]
+    },
+    "checker": {
+      "target": "macos-arm64",
+      "sec": 15.31,
+      "exit": 0,
+      "ok": true,
+      "artifacts": 39,
+      "packs": [
+        {
+          "target": "macos-arm64",
+          "sha256": "9da8ce94903addcfa7d06a2c8301ba9c9a1e6098ee7068535507370e5689893d",
+          "size_bytes": 389237292,
+          "checks": 43,
+          "chapters": 5,
+          "watched": 28,
+          "cached": 0
+        }
+      ],
+      "failures": 0
+    },
+    "actualPck": {
+      "size_bytes": 389237292,
+      "sha256": "9da8ce94903addcfa7d06a2c8301ba9c9a1e6098ee7068535507370e5689893d",
+      "entries": 5138,
+      "required": 1283,
+      "voice_files": 91,
+      "approved_movie_files": 9,
+      "movies": {
+        "assets/client/greyline/cinema/after_two_taps.ogv": {
+          "sha256": "7167135ab48e1a26870335119e4cb1f2bd1cb76630d60339a50da1d7fb2035a1",
+          "bytes": 38197344
+        },
+        "assets/client/greyline/cinema/transit12.ogv": {
+          "sha256": "017c75663d193ddcb74cdd80412279ee85a6bfe56fbfca1ed9b399d58d8f3cde",
+          "bytes": 8605568
+        },
+        "assets/client/greyline/cinema/transit12_tail.ogv": {
+          "sha256": "0cb72ec33727627ce6103adad39170296ac02571825030b0d0c8979dccfd512a",
+          "bytes": 425002
+        },
+        "assets/client/greyline/cinema/transit23.ogv": {
+          "sha256": "3806445ace76afe3f0446f54ca4b2277ee7c3674213c121351dc4e03f2470608",
+          "bytes": 6080590
+        },
+        "assets/client/greyline/cinema/transit23_tail.ogv": {
+          "sha256": "0ff9b909997b7690218aa5b2e6cd65708ae3037dd56c56c0f4f0db4845350286",
+          "bytes": 235219
+        },
+        "assets/client/greyline/cinema/transit34.ogv": {
+          "sha256": "6917bd99726e86083ee6d6b3e1edffac22cdf93a55a59662582e0b2e43ef9d9d",
+          "bytes": 4552192
+        },
+        "assets/client/greyline/cinema/transit34_tail.ogv": {
+          "sha256": "d171eddd4f13fd736497c256f81745616ed0b59c31c266495dba1741a3f4c1eb",
+          "bytes": 177079
+        },
+        "assets/client/greyline/cinema/transit45.ogv": {
+          "sha256": "1823620a38280709fe4895c491c8c9d4838d5f8bd064e7848d1f207e98f27a47",
+          "bytes": 5238908
+        },
+        "assets/client/greyline/cinema/transit45_tail.ogv": {
+          "sha256": "df7035742ee9706573225707818308321184a55279047dc9a72a2f0a0bcf8975",
+          "bytes": 223318
+        },
+        "assets/video/boss_cg_v2.ogv": {
+          "sha256": "d193e6e3f06fafceadccb75eb34d13509ec744a9ad1e891600197a4293bfdddd",
+          "bytes": 3532200
+        },
+        "assets/video/intro_cg_v2.ogv": {
+          "sha256": "f0c17a4cca03820b1f93773ed1d054f96c9820b56dcab16af5f65b86364cfe3d",
+          "bytes": 3511327
+        }
+      },
+      "observers": [
+        "game/greyline/analytics/campaign_metrics.gd"
+      ],
+      "path": "export/GRAVEFARE-CG-1.5.30/client_only/macos-arm64/native/macos-arm64/game.pck",
+      "bench_transit": 0,
+      "test_roots": 0
+    },
+    "method": "Standalone actual PCK mounted via the managed engine. External scripts, clean profile and no Host. Session selection was not changed. Did not run the World-only manual language switching fixture against this Host-only language profile. Real phone and output audio untested.",
+    "fixtures": {
+      "drivers": {
+        "tests/seven/field_handoff.gd": {
+          "original": "cfd6736b57929f472c965d65c73b3d193dda4c945ec68d6e3d2502ebec149e3a",
+          "external": "1c267c8ef84e6f03664c5524ea54e34299aad2fc464fe804a07487afcf5ddf7b"
+        },
+        "tests/induction/field_touch.gd": {
+          "original": "562761a8626f1705705ad5304d7b8faf81fe556f3e6494e8be7417c69be482e6",
+          "external": "da4c1e3cdf6219b723d246c9ec83d467908649ff55fecc1ae7f210e153bbe34f"
+        },
+        "tests/d54/m1_check.gd": {
+          "original": "bbe0aa933bef0d22eabf7ccb3729e0f1af2c84f9ea89fc57d46e776235dd972a",
+          "external": "3066b3e2af1680ddb6cea14d649609f657d0350a30fdc6a49502cf02d07f46c2"
+        },
+        "tests/doom/check_util.gd": {
+          "original": "a806a09ddce529a447185688bf992660eebc77953b92ad7076f4ffbeb573ad98",
+          "external": "a806a09ddce529a447185688bf992660eebc77953b92ad7076f4ffbeb573ad98"
+        },
+        "tests/seven/startup_comparison.gd": {
+          "original": "f3e798d4492b1f4ca770c1b1b9dac2e175dabff836a7e516661be60a01a4d2c5",
+          "external": "f3e798d4492b1f4ca770c1b1b9dac2e175dabff836a7e516661be60a01a4d2c5"
+        },
+        "tests/seven/pack_ticket.gd": {
+          "original": "d1dd041bcee4ac5615e098f8c5730575e5bffc6664ecd7346766d78003b9d481",
+          "external": "0995884880ca91a9c200934cd07f61a17a265644370457cb7b06f31a53b35bc6"
+        },
+        "tests/seven/through_ticket.gd": {
+          "original": "595e4f4ced31cb334614c52f7622c5895bdc568819ade130bfaf92db09820c79",
+          "external": "1c34b8fbeeaff3b7ff32e786b0b3cfa52091c0e975be3c3361754fe583ea3a8e"
+        },
+        "tests/seven/night_ticket.gd": {
+          "original": "7ab921d364399bc419168e54ff722e4b49f9023bb3e72fb7947b0004812627d9",
+          "external": "95a20c1c6432c150b138abf7ec15faaed28b34d6117543157a7fe1b3cb88fcab"
+        },
+        "tests/induction/film_audio.gd": {
+          "original": "d8fa0713232cc67f25c8b5b4388e77bf50c4cf4d114edc076ded7d56681cde29",
+          "external": "d8fa0713232cc67f25c8b5b4388e77bf50c4cf4d114edc076ded7d56681cde29"
+        },
+        "tests/seven/transit_decode.gd": {
+          "original": "2da46dbf271c1a1a8e599bd68f5a0852c4ff6400301858231638e0af0dda3c18",
+          "external": "c92e18d38edc50d7b589d3ec2f9977caa05f82d196229c4f1247428e60f22c92"
+        }
+      },
+      "paths": 28
+    },
+    "images": {
+      "absent.png": "827e1ac7fc7c621d7f52c9698c5c76c6a2baeaafea26e9279c4efa464914f41f",
+      "phases.png": "38495e60af4e9abefa6c69b02760c76c94b6bf3effac0d9215d20de43502243b"
+    },
+    "tests": {
+      "hand": {
+        "test": "field_handoff",
+        "driver": "managed Godot on outside PCK",
+        "args": "",
+        "opts": {
+          "fixed": 60,
+          "quit": 2400
+        },
+        "exit": 0,
+        "seconds": 17.05,
+        "errors": 0,
+        "warnings": [
+          "WARNING: Unsupported or empty host language: "
+        ],
+        "marker": "FIELD_HANDOFF_RESULT checks=51 failures=0",
+        "passes": 51,
+        "failures": [],
+        "ok": true,
+        "data": {
+          "choices": [
+            "induction",
+            "induction"
+          ],
+          "failures": [],
+          "passes": 51,
+          "travel": [
+            0.408335894346237,
+            0.408335894346237,
+            0.408334523439407,
+            0.408340454101562
+          ]
+        }
+      },
+      "deny": {
+        "test": "pack_ticket",
+        "driver": "managed Godot on outside PCK",
+        "args": "channel=host",
+        "opts": {
+          "fixed": 60,
+          "quit": 2500
+        },
+        "exit": 0,
+        "seconds": 5.97,
+        "errors": 0,
+        "warnings": [
+          "WARNING: Unsupported or empty host language: "
+        ],
+        "marker": "PACK_TICKET_RESULT checks=18 failures=0",
+        "passes": 18,
+        "failures": [],
+        "ok": true,
+        "data": {
+          "channel": "host",
+          "failures": [],
+          "passes": 18
+        }
+      },
+      "film": {
+        "test": "transit_decode",
+        "driver": "managed Godot on outside PCK",
+        "args": "",
+        "opts": {
+          "fixed": 60,
+          "quit": 14000,
+          "res": "854x480"
+        },
+        "exit": 0,
+        "seconds": 20.45,
+        "errors": 0,
+        "warnings": [],
+        "marker": "TRANSIT_DECODE_RESULT checks=379 failures=0",
+        "passes": 379,
+        "failures": [],
+        "ok": true,
+        "data": {
+          "12_delta": {
+            "B": [
+              26.0124063994571,
+              239.519203430973
+            ],
+            "C": [
+              56.4805977802549,
+              222.198000079952
+            ],
+            "main": [
+              3.03821196323031,
+              35.3168097138405
+            ],
+            "main_to_tail": [
+              2.01136208860646,
+              33.5402074456215
+            ],
+            "still_main": [
+              0.123248392425328,
+              13.999999165535
+            ],
+            "still_tail": [
+              0.398910250451922,
+              11.2847978621721
+            ],
+            "tail": [
+              3.07877454801865,
+              35.1122134923935
+            ],
+            "wrap": [
+              2.01367398140203,
+              36.5980097651482
+            ]
+          },
+          "23_delta": {
+            "B": [
+              28.6451998360351,
+              232.287220358849
+            ],
+            "C": [
+              39.7143938074048,
+              232.364607006311
+            ],
+            "main": [
+              1.30404443984156,
+              54.6440090239048
+            ],
+            "main_to_tail": [
+              1.33407577849884,
+              23.2138055562973
+            ],
+            "still_main": [
+              0.0097479376266435,
+              9.99999940395355
+            ],
+            "still_tail": [
+              0,
+              0
+            ],
+            "tail": [
+              1.32590973623774,
+              56.2136135995388
+            ],
+            "wrap": [
+              1.2789892591467,
+              26.7151998728514
+            ]
+          },
+          "34_delta": {
+            "B": [
+              27.2980323905918,
+              205.134796947241
+            ],
+            "C": [
+              50.0648960840954,
+              226.750406362116
+            ],
+            "main": [
+              0.706467615025498,
+              41.56260676682
+            ],
+            "main_to_tail": [
+              1.06905187265011,
+              25.4247986152768
+            ],
+            "still_main": [
+              0.00228520947573097,
+              1.50259986170568
+            ],
+            "still_tail": [
+              0.00230996979767669,
+              1.71520020521712
+            ],
+            "tail": [
+              0.681060193946504,
+              40.624402910471
+            ],
+            "wrap": [
+              1.03495299669205,
+              25.2295954898
+            ]
+          },
+          "45_delta": {
+            "B": [
+              53.5088972152902,
+              227.343598231673
+            ],
+            "C": [
+              41.570646297976,
+              222.723401449621
+            ],
+            "main": [
+              0.5794750868221,
+              29.0998113155365
+            ],
+            "main_to_tail": [
+              0.946994851118682,
+              40.0364072620869
+            ],
+            "still_main": [
+              0.00459149401238219,
+              9.00000706315041
+            ],
+            "still_tail": [
+              0.522361347093811,
+              14.0000067651272
+            ],
+            "tail": [
+              1.04720980230377,
+              31.1744163930416
+            ],
+            "wrap": [
+              0.573003063252113,
+              30.3569966554642
+            ]
+          },
+          "wire_main_615": [
+            22.78,
+            20.36,
+            20.01,
+            18.95,
+            22.1,
+            33.53,
+            36.33,
+            24.49,
+            18.43,
+            19.06,
+            18.9,
+            23.72,
+            26.2,
+            20.13,
+            19.37,
+            19.62
+          ],
+          "wire_main_645": [
+            23.14,
+            20.64,
+            20.52,
+            19.63,
+            21.87,
+            29.1,
+            24.34,
+            20.14,
+            24.06,
+            30.27,
+            23.02,
+            24.29,
+            25.79,
+            20.51,
+            19.35,
+            19.81
+          ],
+          "wire_tail_15": [
+            22.8,
+            20.56,
+            20.39,
+            19.56,
+            21.75,
+            33.81,
+            36.15,
+            24.3,
+            18.48,
+            19.49,
+            19.1,
+            23.53,
+            26.36,
+            19.74,
+            18.64,
+            19.84
+          ],
+          "wire_tail_45": [
+            22.76,
+            20.52,
+            20.26,
+            19.74,
+            22.07,
+            28.99,
+            23.98,
+            20.02,
+            22.83,
+            29.47,
+            24.38,
+            24.16,
+            25.72,
+            19.8,
+            18.66,
+            19.81
+          ]
+        }
+      },
+      "start": {
+        "test": "startup_comparison",
+        "driver": "managed Godot on outside PCK",
+        "args": "android_loading_test android_audio_test tier=medium strict_entry full_story",
+        "opts": {
+          "limit": 30,
+          "quit": 8500
+        },
+        "exit": 0,
+        "seconds": 85.78,
+        "errors": 0,
+        "warnings": [
+          "WARNING: Unsupported or empty host language: "
+        ],
+        "marker": "STARTUP_COMPARISON_RESULT checks=28 failures=0",
+        "passes": 28,
+        "failures": [],
+        "ok": true,
+        "data": {
+          "ammunition_spent": 1,
+          "android_route": true,
+          "audio_driver": "Dummy",
+          "boot": [
+            {
+              "at_ms": 4074.3,
+              "frame": 33,
+              "ms": 0,
+              "step": "enter_tree"
+            },
+            {
+              "at_ms": 4205.4,
+              "frame": 33,
+              "ms": 24.1,
+              "step": "menus_build"
+            },
+            {
+              "at_ms": 4223.7,
+              "frame": 33,
+              "ms": 5.2,
+              "step": "ready_wiring"
+            },
+            {
+              "at_ms": 4226,
+              "frame": 33,
+              "ms": 1.8,
+              "step": "backdrop_instantiate"
+            },
+            {
+              "at_ms": 4326.1,
+              "frame": 34,
+              "ms": 1.5,
+              "step": "backdrop_attach"
+            },
+            {
+              "at_ms": 4833.1,
+              "frame": 44,
+              "ms": 529.5,
+              "step": "station_ready"
+            }
+          ],
+          "cache_first_hit": {},
+          "durations_ms": {
+            "blast_to_draw": 20.497,
+            "chapter_to_control": 78280.422,
+            "chapter_to_movement": 78314.409,
+            "chapter_to_opening": 8297.644,
+            "chapter_to_story": 8553.826,
+            "fire_to_draw": 33.023,
+            "fire_to_event": 0.34,
+            "menu_to_accept": 24.916,
+            "move_to_draw": 33.666,
+            "story_to_control": 69726.596,
+            "windup_to_blast": 815.254
+          },
+          "enemy_in_frustum": true,
+          "engine": "4.7.2-stable (custom_build)",
+          "explosion": {
+            "damage": 40,
+            "kind": "scripted_bloater",
+            "radius": 3.5,
+            "slot_visible": true
+          },
+          "failures": [],
+          "first_content": "loading_curtain",
+          "first_enemy_kind": "xeno",
+          "first_map_rect": [
+            24,
+            14,
+            472,
+            93
+          ],
+          "frame_windows": {
+            "blast_draw": {
+              "draw_index": 2261,
+              "frames": 6,
+              "peak_including_trigger_ms": 38.033,
+              "trigger_frame_ms": 38.033
+            },
+            "control": {
+              "draw_index": 2218,
+              "frames": 6,
+              "peak_including_trigger_ms": 58.605,
+              "trigger_frame_ms": 58.605
+            },
+            "first_enemy": {
+              "draw_index": 2224,
+              "frames": 6,
+              "peak_including_trigger_ms": 35.4,
+              "trigger_frame_ms": 33.964
+            },
+            "menu_draw": {
+              "draw_index": 52,
+              "frames": 6,
+              "peak_including_trigger_ms": 66.763,
+              "trigger_frame_ms": 34.211
+            },
+            "shot_draw": {
+              "draw_index": 2220,
+              "frames": 6,
+              "peak_including_trigger_ms": 33.964,
+              "trigger_frame_ms": 33.193
+            }
+          },
+          "max_fps": 30,
+          "moved_m": 0.0202102661132812,
+          "muzzle": {
+            "primed": 2,
+            "serial_delta": 1,
+            "visible_on_shot_draw": true
+          },
+          "passes": 28,
+          "rendering_method": "gl_compatibility",
+          "requested_tier": "medium",
+          "route": "full_story",
+          "scale": 1,
+          "since_request_ms": {
+            "blast": 83395.74,
+            "blast_draw": 83416.237,
+            "chapter_mounted": 5851.835,
+            "chapter_tap": 3718.246,
+            "control": 81998.668,
+            "fire_input": 82032.825,
+            "first_content": 511.615,
+            "first_draw": 511.615,
+            "first_enemy": 82177.05,
+            "game_root": 2972.902,
+            "main": 517.608,
+            "menu_draw": 3693.524,
+            "move_input": 81998.989,
+            "moved": 82032.655,
+            "opening_ready": 12015.89,
+            "request": 0,
+            "shot": 82033.165,
+            "shot_draw": 82065.848,
+            "spawn_bloater": 82577.69,
+            "story_draw": 12272.072,
+            "tap_accepted": 3718.44,
+            "tap_returned": 3718.442,
+            "windup": 82580.486
+          },
+          "tier": "medium",
+          "viewport": "(1280, 720)",
+          "watched_scripts": 28,
+          "weapon": "bolter"
+        }
+      }
+    },
+    "total": 476
+  }
+}

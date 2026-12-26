@@ -1,0 +1,992 @@
+{
+  "method": "Same GameStudio package analysis as before.json. PCK file size, contents, per-asset compression estimates, device budget diagnostics and observed encoded downloads are separate measures. MB is decimal. No cloud measurements, deployments, deliveries or exceptions.",
+  "catalog": "Local campaign bundles use World. Client-only profiles for a GameWave Host remain separate. File hashes identify the measurements. All four contain byte-identical approved video. No third-party pilot.",
+  "campaignMedia": {
+    "movie_count": 11,
+    "old_story_movies": 2,
+    "new_movies": 9,
+    "added_video_bytes": 63735220,
+    "chapter_and_loop_bytes": 25537876,
+    "optional_replay_bytes": 38197344
+  },
+  "delivery": {
+    "status": "Full local build only. Exceeds the 60 MB first-play objective and Web 30 MiB transfer budget on both channels. Desktop exceeds 250 MiB on both channels. No deferral is configured and no exception is recorded. No online release.",
+    "first_play_target_bytes": 60000000,
+    "web_wire_budget_bytes": 31457280,
+    "world_client_actual_chunks": 40,
+    "world_client_actual_compressed": 332706704,
+    "world_wasm": {
+      "bytes": 37713204,
+      "sha256": "636b24cb7c412e2c955103d9ed386bdd14e91699abf99653f52e255aba180670"
+    },
+    "server": {
+      "bytes": 169674484,
+      "sha256": "0240b8c4413004c3d88f570fe992e7d4b5a7c9645f9be55a6e12edc9eda3a9fc",
+      "entries": 5166,
+      "video": 0,
+      "diagnostics": 0
+    }
+  },
+  "reports": {
+    "world": {
+      "web": {
+        "before": {
+          "pckBytes": 356980160,
+          "totalGzipBytes": 267426476,
+          "sha256": "1f7b60970797841446a4f6691f5538c7fbebcf98aa3a10ea3249f40e754ff3b8",
+          "assetCount": 5470
+        },
+        "after": {
+          "path": "export/GRAVEFARE-CG-1.5.30/world/client/index.pck",
+          "sha256": "41c35529ca5831c2a70aa49fe355a9efa0378a9b100d0a53d0bb298634a61d5e",
+          "snapshotId": "size-96675f7cd6a54ec6ba235cde1dc753c7",
+          "pckBytes": 420781852,
+          "assetCount": 5492,
+          "totalRawBytes": 420238908,
+          "totalGzipBytes": 330722703,
+          "totalZstdBytes": 333009621,
+          "duplicateWasteBytes": 31471,
+          "budgetStatus": "fail",
+          "budgetViolations": [
+            {
+              "actualBytes": 420781852,
+              "code": "BOOTSTRAP_PCK_OVER_30MB",
+              "limitBytes": 30000000,
+              "message": "Primary PCK 420.78 MB (decimal) exceeds the 30 MB mandatory split-review line; evaluate resource pack splitting or asset reduction.",
+              "severity": "warn"
+            },
+            {
+              "actualBytes": 330722703,
+              "code": "WEB_WIRE_OVER_30MIB",
+              "limitBytes": 31457280,
+              "message": "Web wire transfer (gzip 315.40 MiB) exceeds 30 MiB release budget.",
+              "severity": "fail"
+            }
+          ],
+          "categories": [
+            {
+              "category": "texture",
+              "fileCount": 265,
+              "gzipBytes": 119477542,
+              "rawBytes": 151165395,
+              "sharePct": 35.971299211542785,
+              "zstdBytes": 121200602
+            },
+            {
+              "category": "mesh_and_scene",
+              "fileCount": 1301,
+              "gzipBytes": 39466075,
+              "rawBytes": 90474799,
+              "sharePct": 21.529372287441788,
+              "zstdBytes": 39848140
+            },
+            {
+              "category": "video",
+              "fileCount": 11,
+              "gzipBytes": 70253676,
+              "rawBytes": 70778747,
+              "sharePct": 16.842502122625923,
+              "zstdBytes": 70148200
+            },
+            {
+              "category": "audio",
+              "fileCount": 692,
+              "gzipBytes": 53335043,
+              "rawBytes": 55830197,
+              "sharePct": 13.28534696268533,
+              "zstdBytes": 53633783
+            },
+            {
+              "category": "font",
+              "fileCount": 12,
+              "gzipBytes": 37413199,
+              "rawBytes": 37461825,
+              "sharePct": 8.914411370971868,
+              "zstdBytes": 37427827
+            },
+            {
+              "category": "script",
+              "fileCount": 1078,
+              "gzipBytes": 6894383,
+              "rawBytes": 6910539,
+              "sharePct": 1.6444310292182656,
+              "zstdBytes": 6919403
+            },
+            {
+              "category": "other",
+              "fileCount": 33,
+              "gzipBytes": 2913899,
+              "rawBytes": 5030329,
+              "sharePct": 1.1970164837759385,
+              "zstdBytes": 2898488
+            },
+            {
+              "category": "data_and_config",
+              "fileCount": 2055,
+              "gzipBytes": 793811,
+              "rawBytes": 2039091,
+              "sharePct": 0.4852218490916124,
+              "zstdBytes": 744407
+            },
+            {
+              "category": "shader",
+              "fileCount": 45,
+              "gzipBytes": 175075,
+              "rawBytes": 547986,
+              "sharePct": 0.13039868264649118,
+              "zstdBytes": 188771
+            }
+          ],
+          "topAssets": [
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/after_two_taps.ogv",
+              "rawBytes": 38197344,
+              "gzipBytes": 37915567
+            },
+            {
+              "sourcePath": "res://.godot/imported/font.woff2-b6c926e5ae6aec419a01f5719ac64a41.fontdata",
+              "rawBytes": 11071054,
+              "gzipBytes": 11057153
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit12.ogv",
+              "rawBytes": 8605568,
+              "gzipBytes": 8546309
+            },
+            {
+              "sourcePath": "res://.godot/imported/font.woff2-3eca3152a5f68fb18fd73708ff90f374.fontdata",
+              "rawBytes": 7809535,
+              "gzipBytes": 7799791
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit23.ogv",
+              "rawBytes": 6080590,
+              "gzipBytes": 6011655
+            },
+            {
+              "sourcePath": "res://.godot/imported/KilnDeck.png-688630acc8c2aa1aca75e1f1c6c9a133.etc2.ctex",
+              "rawBytes": 5592484,
+              "gzipBytes": 4600555
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/mobile/KilnDeck.png",
+              "rawBytes": 5592484,
+              "gzipBytes": 4662331
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit45.ogv",
+              "rawBytes": 5238908,
+              "gzipBytes": 5219629
+            },
+            {
+              "sourcePath": "res://icudt_godot.dat",
+              "rawBytes": 4797472,
+              "gzipBytes": 2828861
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit34.ogv",
+              "rawBytes": 4552192,
+              "gzipBytes": 4497151
+            },
+            {
+              "sourcePath": "res://assets/fonts/generated/NotoSansSC-400.woff2",
+              "rawBytes": 4208323,
+              "gzipBytes": 4203034
+            },
+            {
+              "sourcePath": "res://.godot/imported/font.woff2-30fdfc7c82a57e3db0c623b7e0f6e3f4.fontdata",
+              "rawBytes": 3922806,
+              "gzipBytes": 3917510
+            },
+            {
+              "sourcePath": "res://assets/video/boss_cg_v2.ogv",
+              "rawBytes": 3532200,
+              "gzipBytes": 3511732
+            }
+          ],
+          "topDuplicates": [
+            {
+              "reclaimableBytes": 13161,
+              "duplicateCount": 4
+            },
+            {
+              "reclaimableBytes": 9476,
+              "duplicateCount": 2
+            },
+            {
+              "reclaimableBytes": 4446,
+              "duplicateCount": 2
+            },
+            {
+              "reclaimableBytes": 4388,
+              "duplicateCount": 2
+            }
+          ]
+        },
+        "changes": {
+          "baselineLabel": "1.5.30 World 原版 · 过场接入前 · Web",
+          "candidateLabel": "GRAVEFARE native CG + observer / world web (SDK 1.5.30)",
+          "categoryDeltas": [
+            {
+              "baselineRawBytes": 7043527,
+              "candidateRawBytes": 70778747,
+              "category": "video",
+              "deltaGzipBytes": 63245095,
+              "deltaRawBytes": 63735220
+            },
+            {
+              "baselineRawBytes": 6867107,
+              "candidateRawBytes": 6910539,
+              "category": "script",
+              "deltaGzipBytes": 43460,
+              "deltaRawBytes": 43432
+            },
+            {
+              "baselineRawBytes": 2025454,
+              "candidateRawBytes": 2039091,
+              "category": "data_and_config",
+              "deltaGzipBytes": 5361,
+              "deltaRawBytes": 13637
+            },
+            {
+              "baselineRawBytes": 90468300,
+              "candidateRawBytes": 90474799,
+              "category": "mesh_and_scene",
+              "deltaGzipBytes": 1954,
+              "deltaRawBytes": 6499
+            },
+            {
+              "baselineRawBytes": 5029466,
+              "candidateRawBytes": 5030329,
+              "category": "other",
+              "deltaGzipBytes": 357,
+              "deltaRawBytes": 863
+            }
+          ],
+          "duplicateWasteDeltaBytes": 0,
+          "engineBinaryDeltaBytes": 0,
+          "pckDeltaBytes": 63801692,
+          "regressionStatus": "regressed",
+          "totalGzipDeltaBytes": 63296227,
+          "totalGzipDeltaPct": 23.668646405825577,
+          "totalRawDeltaBytes": 63799651,
+          "totalRawDeltaPct": 17.899165074289222
+        }
+      },
+      "desktop": {
+        "before": {
+          "pckBytes": 321062304,
+          "totalGzipBytes": 248093918,
+          "sha256": "79d14ca0b9cd69b32b16fd98289fdc363c12b2580a4879d68c96280e5e13bd89",
+          "assetCount": 5556
+        },
+        "after": {
+          "path": "export/GRAVEFARE-CG-1.5.30/world/client/native/macos-arm64/game.pck",
+          "sha256": "f2c2f7857c92b520365ac2dc2aaf187ecc9846af6cf592207664fd2607e93413",
+          "snapshotId": "size-6f75e24be933456386e428797d92a107",
+          "pckBytes": 384863964,
+          "assetCount": 5578,
+          "totalRawBytes": 384317082,
+          "totalGzipBytes": 311389972,
+          "totalZstdBytes": 313132639,
+          "duplicateWasteBytes": 31471,
+          "budgetStatus": "warn",
+          "budgetViolations": [
+            {
+              "actualBytes": 384863964,
+              "code": "BOOTSTRAP_PCK_OVER_30MB",
+              "limitBytes": 30000000,
+              "message": "Primary PCK 384.86 MB (decimal) exceeds the 30 MB mandatory split-review line; evaluate resource pack splitting or asset reduction.",
+              "severity": "warn"
+            },
+            {
+              "actualBytes": 384317082,
+              "code": "DESKTOP_OVER_250MIB",
+              "limitBytes": 262144000,
+              "message": "Desktop bundle exceeds 250 MiB target.",
+              "severity": "warn"
+            }
+          ],
+          "categories": [
+            {
+              "category": "texture",
+              "fileCount": 184,
+              "gzipBytes": 82016159,
+              "rawBytes": 97147391,
+              "sharePct": 25.27792688642447,
+              "zstdBytes": 83133719
+            },
+            {
+              "category": "mesh_and_scene",
+              "fileCount": 1301,
+              "gzipBytes": 39458693,
+              "rawBytes": 90459454,
+              "sharePct": 23.537713579954794,
+              "zstdBytes": 39840342
+            },
+            {
+              "category": "video",
+              "fileCount": 11,
+              "gzipBytes": 70253676,
+              "rawBytes": 70778747,
+              "sharePct": 18.416758014414775,
+              "zstdBytes": 70148200
+            },
+            {
+              "category": "audio",
+              "fileCount": 692,
+              "gzipBytes": 53335043,
+              "rawBytes": 55830197,
+              "sharePct": 14.527118261165398,
+              "zstdBytes": 53633783
+            },
+            {
+              "category": "font",
+              "fileCount": 12,
+              "gzipBytes": 55486872,
+              "rawBytes": 55597248,
+              "sharePct": 14.466504509940052,
+              "zstdBytes": 55562140
+            },
+            {
+              "category": "script",
+              "fileCount": 1077,
+              "gzipBytes": 6882184,
+              "rawBytes": 6898005,
+              "sharePct": 1.794873380101278,
+              "zstdBytes": 6906980
+            },
+            {
+              "category": "other",
+              "fileCount": 33,
+              "gzipBytes": 2916877,
+              "rawBytes": 5039782,
+              "sharePct": 1.311360393811483,
+              "zstdBytes": 2901504
+            },
+            {
+              "category": "data_and_config",
+              "fileCount": 2054,
+              "gzipBytes": 792096,
+              "rawBytes": 2029896,
+              "sharePct": 0.528182611461439,
+              "zstdBytes": 742815
+            },
+            {
+              "category": "shader",
+              "fileCount": 214,
+              "gzipBytes": 248372,
+              "rawBytes": 536362,
+              "sharePct": 0.13956236272630734,
+              "zstdBytes": 263156
+            }
+          ],
+          "topAssets": [
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/after_two_taps.ogv",
+              "rawBytes": 38197344,
+              "gzipBytes": 37915567
+            },
+            {
+              "sourcePath": "res://assets/fonts/noto-serif-sc/font.ttf",
+              "rawBytes": 18596926,
+              "gzipBytes": 18552378
+            },
+            {
+              "sourcePath": "res://assets/fonts/noto-sans-sc/font.ttf",
+              "rawBytes": 13290644,
+              "gzipBytes": 13274278
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit12.ogv",
+              "rawBytes": 8605568,
+              "gzipBytes": 8546309
+            },
+            {
+              "sourcePath": "res://assets/fonts/notosanskr/font.ttf",
+              "rawBytes": 6732809,
+              "gzipBytes": 6721839
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit23.ogv",
+              "rawBytes": 6080590,
+              "gzipBytes": 6011655
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/mobile/KilnDeck.png",
+              "rawBytes": 5592484,
+              "gzipBytes": 4662331
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit45.ogv",
+              "rawBytes": 5238908,
+              "gzipBytes": 5219629
+            },
+            {
+              "sourcePath": "res://icudt_godot.dat",
+              "rawBytes": 4797472,
+              "gzipBytes": 2828861
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit34.ogv",
+              "rawBytes": 4552192,
+              "gzipBytes": 4497151
+            },
+            {
+              "sourcePath": "res://assets/fonts/zcool-qingke-huangyou/font.ttf",
+              "rawBytes": 4472939,
+              "gzipBytes": 4452266
+            },
+            {
+              "sourcePath": "res://assets/fonts/generated/NotoSansSC-400.woff2",
+              "rawBytes": 4208323,
+              "gzipBytes": 4203034
+            }
+          ],
+          "topDuplicates": [
+            {
+              "reclaimableBytes": 13161,
+              "duplicateCount": 4
+            },
+            {
+              "reclaimableBytes": 9476,
+              "duplicateCount": 2
+            },
+            {
+              "reclaimableBytes": 4446,
+              "duplicateCount": 2
+            },
+            {
+              "reclaimableBytes": 4388,
+              "duplicateCount": 2
+            }
+          ]
+        },
+        "changes": {
+          "baselineLabel": "1.5.30 World 原版 · 过场接入前 · Apple Silicon",
+          "candidateLabel": "GRAVEFARE native CG + observer / world desktop (SDK 1.5.30)",
+          "categoryDeltas": [
+            {
+              "baselineRawBytes": 7043527,
+              "candidateRawBytes": 70778747,
+              "category": "video",
+              "deltaGzipBytes": 63245095,
+              "deltaRawBytes": 63735220
+            },
+            {
+              "baselineRawBytes": 6854573,
+              "candidateRawBytes": 6898005,
+              "category": "script",
+              "deltaGzipBytes": 43460,
+              "deltaRawBytes": 43432
+            },
+            {
+              "baselineRawBytes": 2016325,
+              "candidateRawBytes": 2029896,
+              "category": "data_and_config",
+              "deltaGzipBytes": 5265,
+              "deltaRawBytes": 13571
+            },
+            {
+              "baselineRawBytes": 90452933,
+              "candidateRawBytes": 90459454,
+              "category": "mesh_and_scene",
+              "deltaGzipBytes": 1927,
+              "deltaRawBytes": 6521
+            },
+            {
+              "baselineRawBytes": 5038919,
+              "candidateRawBytes": 5039782,
+              "category": "other",
+              "deltaGzipBytes": 307,
+              "deltaRawBytes": 863
+            }
+          ],
+          "duplicateWasteDeltaBytes": 0,
+          "engineBinaryDeltaBytes": 0,
+          "pckDeltaBytes": 63801660,
+          "regressionStatus": "regressed",
+          "totalGzipDeltaBytes": 63296054,
+          "totalGzipDeltaPct": 25.512940627589263,
+          "totalRawDeltaBytes": 63799607,
+          "totalRawDeltaPct": 19.905188320855206
+        }
+      }
+    },
+    "client_only": {
+      "web": {
+        "before": {
+          "pckBytes": 379490116,
+          "totalGzipBytes": 282153639,
+          "sha256": "c3f256b2e739fabe032214a16e679ab3516565c4986f82e31cfa05a291302b8c",
+          "assetCount": 5034
+        },
+        "after": {
+          "path": "export/GRAVEFARE-CG-1.5.30/client_only/web/web/index.pck",
+          "sha256": "30360b2533335ff727d3412a821d19ab92d232f2237f5fe7ac5bd63922eca21d",
+          "snapshotId": "size-d51ff4207068476db1b12807f4d95a0b",
+          "pckBytes": 443296232,
+          "assetCount": 5051,
+          "totalRawBytes": 442790199,
+          "totalGzipBytes": 345422356,
+          "totalZstdBytes": 347960757,
+          "duplicateWasteBytes": 31471,
+          "budgetStatus": "fail",
+          "budgetViolations": [
+            {
+              "actualBytes": 443296232,
+              "code": "BOOTSTRAP_PCK_OVER_30MB",
+              "limitBytes": 30000000,
+              "message": "Primary PCK 443.30 MB (decimal) exceeds the 30 MB mandatory split-review line; evaluate resource pack splitting or asset reduction.",
+              "severity": "warn"
+            },
+            {
+              "actualBytes": 345422356,
+              "code": "WEB_WIRE_OVER_30MIB",
+              "limitBytes": 31457280,
+              "message": "Web wire transfer (gzip 329.42 MiB) exceeds 30 MiB release budget.",
+              "severity": "fail"
+            }
+          ],
+          "categories": [
+            {
+              "category": "texture",
+              "fileCount": 265,
+              "gzipBytes": 119477542,
+              "rawBytes": 151165395,
+              "sharePct": 34.139282066629484,
+              "zstdBytes": 121200602
+            },
+            {
+              "category": "mesh_and_scene",
+              "fileCount": 1291,
+              "gzipBytes": 39464158,
+              "rawBytes": 90472146,
+              "sharePct": 20.432282874445463,
+              "zstdBytes": 39846329
+            },
+            {
+              "category": "video",
+              "fileCount": 11,
+              "gzipBytes": 70253676,
+              "rawBytes": 70778747,
+              "sharePct": 15.984714015767995,
+              "zstdBytes": 70148200
+            },
+            {
+              "category": "audio",
+              "fileCount": 692,
+              "gzipBytes": 53335043,
+              "rawBytes": 55830197,
+              "sharePct": 12.60872465697914,
+              "zstdBytes": 53633783
+            },
+            {
+              "category": "font",
+              "fileCount": 12,
+              "gzipBytes": 55486872,
+              "rawBytes": 55597248,
+              "sharePct": 12.556115317267896,
+              "zstdBytes": 55562140
+            },
+            {
+              "category": "script",
+              "fileCount": 1065,
+              "gzipBytes": 3080849,
+              "rawBytes": 10107536,
+              "sharePct": 2.282691898516932,
+              "zstdBytes": 3273071
+            },
+            {
+              "category": "other",
+              "fileCount": 688,
+              "gzipBytes": 3476708,
+              "rawBytes": 6407512,
+              "sharePct": 1.4470762935744204,
+              "zstdBytes": 3471258
+            },
+            {
+              "category": "data_and_config",
+              "fileCount": 982,
+              "gzipBytes": 672433,
+              "rawBytes": 1883432,
+              "sharePct": 0.42535539500502806,
+              "zstdBytes": 636603
+            },
+            {
+              "category": "shader",
+              "fileCount": 45,
+              "gzipBytes": 175075,
+              "rawBytes": 547986,
+              "sharePct": 0.12375748181363878,
+              "zstdBytes": 188771
+            }
+          ],
+          "topAssets": [
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/after_two_taps.ogv",
+              "rawBytes": 38197344,
+              "gzipBytes": 37915567
+            },
+            {
+              "sourcePath": "res://assets/fonts/noto-serif-sc/font.ttf",
+              "rawBytes": 18596926,
+              "gzipBytes": 18552378
+            },
+            {
+              "sourcePath": "res://assets/fonts/noto-sans-sc/font.ttf",
+              "rawBytes": 13290644,
+              "gzipBytes": 13274278
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit12.ogv",
+              "rawBytes": 8605568,
+              "gzipBytes": 8546309
+            },
+            {
+              "sourcePath": "res://assets/fonts/notosanskr/font.ttf",
+              "rawBytes": 6732809,
+              "gzipBytes": 6721839
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit23.ogv",
+              "rawBytes": 6080590,
+              "gzipBytes": 6011655
+            },
+            {
+              "sourcePath": "res://.godot/imported/KilnDeck.png-688630acc8c2aa1aca75e1f1c6c9a133.etc2.ctex",
+              "rawBytes": 5592484,
+              "gzipBytes": 4600555
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/mobile/KilnDeck.png",
+              "rawBytes": 5592484,
+              "gzipBytes": 4662331
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit45.ogv",
+              "rawBytes": 5238908,
+              "gzipBytes": 5219629
+            },
+            {
+              "sourcePath": "res://icudt_godot.dat",
+              "rawBytes": 4797472,
+              "gzipBytes": 2828861
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit34.ogv",
+              "rawBytes": 4552192,
+              "gzipBytes": 4497151
+            }
+          ],
+          "topDuplicates": [
+            {
+              "reclaimableBytes": 13161,
+              "duplicateCount": 4
+            },
+            {
+              "reclaimableBytes": 9476,
+              "duplicateCount": 2
+            },
+            {
+              "reclaimableBytes": 4446,
+              "duplicateCount": 2
+            },
+            {
+              "reclaimableBytes": 4388,
+              "duplicateCount": 2
+            }
+          ]
+        },
+        "changes": {
+          "baselineLabel": "原版 1.5.30 买断版 web PCK",
+          "candidateLabel": "GRAVEFARE native CG + observer / client_only web (SDK 1.5.30)",
+          "categoryDeltas": [
+            {
+              "baselineRawBytes": 7043527,
+              "candidateRawBytes": 70778747,
+              "category": "video",
+              "deltaGzipBytes": 63245095,
+              "deltaRawBytes": 63735220
+            },
+            {
+              "baselineRawBytes": 10058072,
+              "candidateRawBytes": 10107536,
+              "category": "script",
+              "deltaGzipBytes": 16887,
+              "deltaRawBytes": 49464
+            },
+            {
+              "baselineRawBytes": 1870906,
+              "candidateRawBytes": 1883432,
+              "category": "data_and_config",
+              "deltaGzipBytes": 4491,
+              "deltaRawBytes": 12526
+            },
+            {
+              "baselineRawBytes": 90465605,
+              "candidateRawBytes": 90472146,
+              "category": "mesh_and_scene",
+              "deltaGzipBytes": 1966,
+              "deltaRawBytes": 6541
+            },
+            {
+              "baselineRawBytes": 6406649,
+              "candidateRawBytes": 6407512,
+              "category": "other",
+              "deltaGzipBytes": 278,
+              "deltaRawBytes": 863
+            }
+          ],
+          "duplicateWasteDeltaBytes": 0,
+          "engineBinaryDeltaBytes": 0,
+          "pckDeltaBytes": 63806116,
+          "regressionStatus": "regressed",
+          "totalGzipDeltaBytes": 63268717,
+          "totalGzipDeltaPct": 22.42349849685972,
+          "totalRawDeltaBytes": 63804614,
+          "totalRawDeltaPct": 16.83563083276637
+        }
+      },
+      "desktop": {
+        "before": {
+          "pckBytes": 325431064,
+          "totalGzipBytes": 244755891,
+          "sha256": "8feb946eb055c994024611e82e9277c9934cc6842f6f79d47534cc9f2109b874",
+          "assetCount": 5121
+        },
+        "after": {
+          "path": "export/GRAVEFARE-CG-1.5.30/client_only/macos-arm64/native/macos-arm64/game.pck",
+          "sha256": "9da8ce94903addcfa7d06a2c8301ba9c9a1e6098ee7068535507370e5689893d",
+          "snapshotId": "size-73d0de915ba44853ae6f6e6026a31746",
+          "pckBytes": 389237292,
+          "assetCount": 5138,
+          "totalRawBytes": 388727102,
+          "totalGzipBytes": 308024642,
+          "totalZstdBytes": 309958231,
+          "duplicateWasteBytes": 31471,
+          "budgetStatus": "warn",
+          "budgetViolations": [
+            {
+              "actualBytes": 389237292,
+              "code": "BOOTSTRAP_PCK_OVER_30MB",
+              "limitBytes": 30000000,
+              "message": "Primary PCK 389.24 MB (decimal) exceeds the 30 MB mandatory split-review line; evaluate resource pack splitting or asset reduction.",
+              "severity": "warn"
+            },
+            {
+              "actualBytes": 388727102,
+              "code": "DESKTOP_OVER_250MIB",
+              "limitBytes": 262144000,
+              "message": "Desktop bundle exceeds 250 MiB target.",
+              "severity": "warn"
+            }
+          ],
+          "categories": [
+            {
+              "category": "texture",
+              "fileCount": 184,
+              "gzipBytes": 82016159,
+              "rawBytes": 97147391,
+              "sharePct": 24.991154591531416,
+              "zstdBytes": 83133719
+            },
+            {
+              "category": "mesh_and_scene",
+              "fileCount": 1291,
+              "gzipBytes": 39456826,
+              "rawBytes": 90456840,
+              "sharePct": 23.27001115553811,
+              "zstdBytes": 39838545
+            },
+            {
+              "category": "video",
+              "fileCount": 11,
+              "gzipBytes": 70253676,
+              "rawBytes": 70778747,
+              "sharePct": 18.20782410998449,
+              "zstdBytes": 70148200
+            },
+            {
+              "category": "audio",
+              "fileCount": 692,
+              "gzipBytes": 53335043,
+              "rawBytes": 55830197,
+              "sharePct": 14.362311429471672,
+              "zstdBytes": 53633783
+            },
+            {
+              "category": "font",
+              "fileCount": 12,
+              "gzipBytes": 55486872,
+              "rawBytes": 55597248,
+              "sharePct": 14.302385327380646,
+              "zstdBytes": 55562140
+            },
+            {
+              "category": "script",
+              "fileCount": 1064,
+              "gzipBytes": 3077153,
+              "rawBytes": 10088983,
+              "sharePct": 2.595389657189377,
+              "zstdBytes": 3268987
+            },
+            {
+              "category": "other",
+              "fileCount": 688,
+              "gzipBytes": 3479720,
+              "rawBytes": 6416977,
+              "sharePct": 1.6507665575630486,
+              "zstdBytes": 3474558
+            },
+            {
+              "category": "data_and_config",
+              "fileCount": 982,
+              "gzipBytes": 670821,
+              "rawBytes": 1874357,
+              "sharePct": 0.4821781116769162,
+              "zstdBytes": 635143
+            },
+            {
+              "category": "shader",
+              "fileCount": 214,
+              "gzipBytes": 248372,
+              "rawBytes": 536362,
+              "sharePct": 0.13797905966432977,
+              "zstdBytes": 263156
+            }
+          ],
+          "topAssets": [
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/after_two_taps.ogv",
+              "rawBytes": 38197344,
+              "gzipBytes": 37915567
+            },
+            {
+              "sourcePath": "res://assets/fonts/noto-serif-sc/font.ttf",
+              "rawBytes": 18596926,
+              "gzipBytes": 18552378
+            },
+            {
+              "sourcePath": "res://assets/fonts/noto-sans-sc/font.ttf",
+              "rawBytes": 13290644,
+              "gzipBytes": 13274278
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit12.ogv",
+              "rawBytes": 8605568,
+              "gzipBytes": 8546309
+            },
+            {
+              "sourcePath": "res://assets/fonts/notosanskr/font.ttf",
+              "rawBytes": 6732809,
+              "gzipBytes": 6721839
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit23.ogv",
+              "rawBytes": 6080590,
+              "gzipBytes": 6011655
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/mobile/KilnDeck.png",
+              "rawBytes": 5592484,
+              "gzipBytes": 4662331
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit45.ogv",
+              "rawBytes": 5238908,
+              "gzipBytes": 5219629
+            },
+            {
+              "sourcePath": "res://icudt_godot.dat",
+              "rawBytes": 4797472,
+              "gzipBytes": 2828861
+            },
+            {
+              "sourcePath": "res://assets/client/greyline/cinema/transit34.ogv",
+              "rawBytes": 4552192,
+              "gzipBytes": 4497151
+            },
+            {
+              "sourcePath": "res://assets/fonts/zcool-qingke-huangyou/font.ttf",
+              "rawBytes": 4472939,
+              "gzipBytes": 4452266
+            },
+            {
+              "sourcePath": "res://assets/fonts/generated/NotoSansSC-400.woff2",
+              "rawBytes": 4208323,
+              "gzipBytes": 4203034
+            }
+          ],
+          "topDuplicates": [
+            {
+              "reclaimableBytes": 13161,
+              "duplicateCount": 4
+            },
+            {
+              "reclaimableBytes": 9476,
+              "duplicateCount": 2
+            },
+            {
+              "reclaimableBytes": 4446,
+              "duplicateCount": 2
+            },
+            {
+              "reclaimableBytes": 4388,
+              "duplicateCount": 2
+            }
+          ]
+        },
+        "changes": {
+          "baselineLabel": "原版 1.5.30 买断版 desktop PCK",
+          "candidateLabel": "GRAVEFARE native CG + observer / client_only desktop (SDK 1.5.30)",
+          "categoryDeltas": [
+            {
+              "baselineRawBytes": 7043527,
+              "candidateRawBytes": 70778747,
+              "category": "video",
+              "deltaGzipBytes": 63245095,
+              "deltaRawBytes": 63735220
+            },
+            {
+              "baselineRawBytes": 10039519,
+              "candidateRawBytes": 10088983,
+              "category": "script",
+              "deltaGzipBytes": 16887,
+              "deltaRawBytes": 49464
+            },
+            {
+              "baselineRawBytes": 1861765,
+              "candidateRawBytes": 1874357,
+              "category": "data_and_config",
+              "deltaGzipBytes": 4535,
+              "deltaRawBytes": 12592
+            },
+            {
+              "baselineRawBytes": 90450271,
+              "candidateRawBytes": 90456840,
+              "category": "mesh_and_scene",
+              "deltaGzipBytes": 1984,
+              "deltaRawBytes": 6569
+            },
+            {
+              "baselineRawBytes": 6416114,
+              "candidateRawBytes": 6416977,
+              "category": "other",
+              "deltaGzipBytes": 250,
+              "deltaRawBytes": 863
+            }
+          ],
+          "duplicateWasteDeltaBytes": 0,
+          "engineBinaryDeltaBytes": 0,
+          "pckDeltaBytes": 63806228,
+          "regressionStatus": "regressed",
+          "totalGzipDeltaBytes": 63268751,
+          "totalGzipDeltaPct": 25.849735727096352,
+          "totalRawDeltaBytes": 63804708,
+          "totalRawDeltaPct": 19.63690689783604
+        }
+      }
+    }
+  }
+}

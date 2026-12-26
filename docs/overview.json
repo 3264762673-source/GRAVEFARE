@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-25T22:02:43Z",
+  "updatedAt": "2026-12-26T00:25:35Z",
   "stage": "production",
   "stageLabel": "《冥票》· 关间放映、战役复盘与双端实测",
   "works": [
@@ -56,15 +56,15 @@
     {
       "id": "campaign-review",
       "title": "单机复盘 · 从能操作到下一关",
-      "status": "in_progress",
-      "note": "分别观测关卡、任务阶段、战斗、等待、核验和回看，分开报告本地证据和远端回收。",
+      "status": "done",
+      "note": "记录 20 类事件、37 个目标阶段。实测死亡、重开、过关、验票返回与 Web 自愿导出。区分未决尝试，尚未验证平台回收。",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     },
     {
       "id": "cg-local-bundles",
       "title": "《冥票》· Apple 芯片 Mac 与 Web 本地包",
-      "status": "in_progress",
-      "note": "主线五章连续通过，保留平台买断版核验。分开检查授权、浏览器解码与本地完整包，不上传发布。",
+      "status": "done",
+      "note": "两份 World 战役压缩包已解压实测，含五章与原生 CG，保留买断验票。另附审片包和复盘工具。本地交付，线上体积超限，平台专用浏览器入口待宿主复测。",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }
   ],
@@ -235,6 +235,14 @@
       "path": "docs/execution/CG-TRANSIT/verification/journey/result.md",
       "note": "高阀与低阀两条路线、四次下一章，胜利后回望、字幕时点、返回与重开。验票只用本地测试。",
       "workId": "cg-transit",
+      "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
+    },
+    {
+      "id": "cg-transit-delivery",
+      "title": "《七号，归队》本地包与单机复盘",
+      "path": "docs/execution/CG-TRANSIT/Delivery.md",
+      "note": "查看四个压缩包、启动步骤、验票范围、打点实例、测试结论和文件校验值。",
+      "workId": "cg-local-bundles",
       "ownerSessionId": "01a2ac31-79ce-7772-921a-129678f12f2b"
     }
   ],
