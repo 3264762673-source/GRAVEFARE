@@ -283,7 +283,7 @@ func _mail_run(chapter: int, mission: Node) -> void:
 			var east: bool = mission.s2_thrown
 			_first.describe(&"high", GameText.text("quest.west", "West switch", {}), done if west else waiting, west)
 			_second.describe(&"low", GameText.text("quest.east", "East switch", {}), done if east else waiting, east)
-			route = GameText.text("quest.yardpath", "Run ahead to set either switch, or stay near the cart to speed it up. Clear nearby enemies if it breaks down.", {})
+			route = GameText.text("quest.yardpath", "Set either switch first, or stay near the mail cart to speed it up. If it breaks down, clear nearby enemies so it can repair itself.", {})
 			if west and east:
 				route = GameText.text("quest.yardlast", "Stay with the mail cart. The lift needs both the cart and its escort aboard.", {})
 			note = GameText.text("quest.yardnote", "Ellie's saving me the window seat. Better not keep her waiting.", {})
@@ -299,14 +299,14 @@ func _mail_run(chapter: int, mission: Node) -> void:
 			elif out:
 				route = GameText.text("quest.archiveout", "The grate is up. Take the cylinder through the hall to the departure platform.", {})
 			elif held:
-				route = GameText.text("quest.archivelast", "Guard the cylinder. Clear the lift and ride up.", {})
+				route = GameText.text("quest.archivelast", "Carry the clearance cylinder. Clear the lift and ride up.", {})
 			note = GameText.text("quest.dispatch", "Lowbank pickup and garrison recovery canceled. An hour later, they told us to hold ten more minutes.", {}) if held else GameText.text("quest.archivenote", "The freight line is live. Eastgate still needs manual clearance.", {})
 		5:
 			var playing: bool = mission.core_loaded
 			var lowered: bool = mission.bridge_down
 			_first.describe(&"bell", GameText.text("quest.cradle", "Clearance reader", {}), done if playing else waiting, playing)
 			_second.describe(&"bridge", GameText.text("quest.drawbridge", "Drawbridge", {}), done if lowered else waiting, lowered)
-			route = GameText.text("quest.dawnpath", "Take the yard to the reader. The west brake cuts off the flank and saves three seconds.", {})
+			route = GameText.text("quest.dawnpath", "Cross the yard to the reader. Drop the west counterweight to block the side door and lower the bridge 3 seconds faster.", {})
 			if mission.departed:
 				route = GameText.text("quest.dawnride", "Stay aboard. We're almost across.", {})
 			elif mission.lever_pulled:
@@ -348,7 +348,7 @@ func _belfry(mission: Node) -> void:
 	if mission.bell_rung:
 		note = GameText.text("quest.cover", "Forty-seven through. My turn to move.", {})
 	elif mission.step >= mission.Step.RELAY:
-		note = GameText.text("quest.window", "Seven held this line. Now it's me and forty-seven waiting on a bell.", {})
+		note = GameText.text("quest.window", "Seven of us held this line. Now it’s just me, and 47 people waiting for the bell.", {})
 	_page.get_node("Note").text = note
 
 

@@ -174,19 +174,19 @@ func _check_keeper_titles(key: String, label: Label) -> void:
 	if not OS.is_debug_build():
 		return
 	# Trigger the live language signal. Do not recreate the bar or re-hit the actor.
-	var prior_preview: String = GameText.preference
+	var prior_preview: String = GameText.language()
 	var owner_before: Node = _bar._heavy
 	var health_before: float = _meter.ratio
 	var font: Font = label.get_theme_font(&"font")
 	var px: int = label.get_theme_font_size(&"font_size")
-	for code: String in GameText.OPTIONS.keys().slice(1):
-		GameText.select(code)
+	for code: String in JSON.parse_string(FileAccess.get_file_as_string("res://manifest.json")).game.supported_languages:
+		i18n.set_language(code)
 		var title: String = label.text.to_upper() if label.uppercase else label.text
 		var extent: Vector2 = font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
 		u.check(GameText.language() == code and names.has(code) and label.text == names[code]
 				and not title.is_empty() and extent.x <= label.size.x + 1.0,
 				key + " live title fits " + code)
-	GameText.select(prior_preview)
+	i18n.set_language(prior_preview)
 	u.check(GameText.language() == active and label.text == names.get(active, "")
 			and _bar._heavy == owner_before and is_equal_approx(_meter.ratio, health_before),
 			key + " preview restores language and keeps target health")

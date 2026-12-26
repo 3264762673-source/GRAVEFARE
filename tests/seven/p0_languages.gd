@@ -1,5 +1,5 @@
 extends "res://tests/induction/field_phone.gd"
-## Use an isolated profile: the overlay writes the real language preference.
+## Use an isolated profile: simulate host changes without using player data.
 
 const LANGS := ["en", "zh", "ja", "ko", "id"]
 const SCREENS := [Vector2i(640,360), Vector2i(845,390), Vector2i(800,360)]
@@ -36,7 +36,6 @@ func _run() -> void:
 	game.pause_menu.open_settings()
 	game.pause_menu.select_tab(&"game")
 	var page: Control = game.pause_menu
-	var picker: OptionButton = page._controls[&"language"]
 	var hint: Label = film._guide._hint
 	var safe := Vector4(68,0,68,24)
 	pad.safe_insets_override = safe
@@ -47,7 +46,7 @@ func _run() -> void:
 			i18n.set_language(code)
 			await u.frames(4)
 			var tag := "%s %s " % [screen.x,code]
-			u.check(picker.get_item_metadata(picker.selected) == code and paused, tag + "picker")
+			u.check(not page._controls.has(&"language") and GameText.language() == code and paused, tag + "picker")
 			var area := root.get_visible_rect().grow_individual(-safe.x,-safe.y,-safe.z,-safe.w)
 			var panel: Control = page._settings_page.panel
 			u.check(area.encloses(panel.get_global_rect()), tag + "panel " + str(panel.get_global_rect()))
@@ -87,7 +86,6 @@ func _run() -> void:
 			u.check(menu._title_block.get_global_rect().end.y < first.position.y,tag+"title")
 			if screen.x == 845:
 				await u.screenshot(code + "_menu")
-	GameText.select("")
 	game.queue_free()
 	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	u.finish("P0_LAYOUT_RESULT")

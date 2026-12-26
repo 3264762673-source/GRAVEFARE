@@ -409,7 +409,7 @@ func _guard(id: StringName, pos: Vector3) -> Dictionary:
 			remaining += 1
 	if remaining <= 0:
 		return _info(id, GameText.text("dawn.pull", "Lower the bridge at the east tower", {}), lever)
-	return _info(id, GameText.text("dawn.guard", "Clear the east guard · {count} left", {"count": remaining}), nearest)
+	return _info(id, GameText.text("dawn.guard", "Clear the east gate · {count} left", {"count": remaining}), nearest)
 
 
 func _to_platform(id: StringName, pos: Vector3) -> Dictionary:
@@ -425,10 +425,10 @@ func _to_platform(id: StringName, pos: Vector3) -> Dictionary:
 			var gallery: Node3D = way.get_node("WingTop") if pos.x < -15.7 else _marks.get_node("Gallery")
 			return _info(id, GameText.text("dawn.wing", "Follow the upper gallery", {}), gallery)
 		if pos.z > 22.85 or absf(pos.x - 3.0) > 1.63:
-			return _info(id, GameText.text("dawn.fork", "Tower ahead · Optional brake left", {}), _marks.get_node("Yard"))
+			return _info(id, GameText.text("dawn.fork", "Tower ahead · Optional brake on the left", {}), _marks.get_node("Yard"))
 	if pos.y > 3.1 and pos.x < -13.6:
 		if not brake_used and pos.z > -18.6:
-			return _info(id, GameText.text("dawn.bonus", "Optional · Release weight to save 3s", {}), brake)
+			return _info(id, GameText.text("dawn.bonus", "Optional · Drop the counterweight to lower the bridge 3 s faster", {}), brake)
 		var top: String = "RampTop"
 		if pos.z > -17.0 and pos.x > -19.1:
 			top = "WingBend"

@@ -51,4 +51,4 @@ func interact(_hero: Node3D) -> bool:
 func prompt_text() -> String:
 	if opened:
 		return ""
-	return GameText.text("squad.prompt.chest", "Open chest ({price} data coins)", {"price": price()})
+	return GameText.text("squad.prompt.chest", "Open chest (data coins: {price})", {"price": price()})

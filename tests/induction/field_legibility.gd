@@ -15,7 +15,7 @@ func _run() -> void:
 		u.out_dir = ProjectSettings.globalize_path("res://tmp/oath/legibility/" + _lang)
 	DirAccess.make_dir_recursive_absolute(u.out_dir)
 	if _lang in ["zh", "en"]:
-		GameText.select(_lang)
+		i18n.set_language(_lang)
 		u.check(GameText.language() == _lang, "selected field language")
 	await u.enter_main(false)
 	game = u.game_root()

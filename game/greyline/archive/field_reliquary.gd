@@ -360,7 +360,7 @@ func _sealed_target(id: StringName) -> Dictionary:
 			mark = enemy
 			break
 	var remaining: int = _seal_left(seal_id)
-	return _info(id, GameText.text("archive.clear", "Clear the lock · {count} left", {"count": remaining}), mark)
+	return _info(id, GameText.text("archive.clear", "Clear enemies from the lock · {count} left", {"count": remaining}), mark)
 
 
 func _descent(id: StringName) -> Dictionary:

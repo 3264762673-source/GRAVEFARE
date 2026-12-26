@@ -24,7 +24,6 @@
       "pt",
       "it",
       "pl",
-      "ro",
       "tr",
       "th",
       "nl",
@@ -74,10 +73,6 @@
       "pl": {
         "name": "GRAVEFARE",
         "description": "Eskortuj ostatni pociąg przez zalane miasto przemysłowe. Gra ma pięć rozdziałów. Pierwszy i początek drugiego są bezpłatne."
-      },
-      "ro": {
-        "name": "GRAVEFARE",
-        "description": "Escortează ultimul tren printr-un oraș industrial inundat. Din cele cinci capitole, primul și începutul celui de-al doilea sunt gratuite."
       },
       "tr": {
         "name": "GRAVEFARE",

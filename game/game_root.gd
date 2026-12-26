@@ -171,7 +171,7 @@ func _enter_tree() -> void:
 ## Keep the existing user directory and saves while updating the live title.
 func _set_window_title() -> void:
 	if is_inside_tree():
-		get_window().title = GameText.text("rail.window_title", "Last Train Out", {})
+		get_window().title = GameText.text("rail.window_title", "GRAVEFARE", {})
 
 
 func _ready() -> void:
@@ -1404,7 +1404,7 @@ func v2_boss_cutscene_player() -> Node:
 func _show_title_card() -> void:
 	if _title_card == null or campaign_index < 0:
 		return
-	_title_card.call(&"show_card", campaign_index + 1, campaign.mission(campaign_index).display_name())
+	_title_card.call(&"show_card", campaign_index + 1, campaign.mission(campaign_index).display_name(), campaign.mission(campaign_index))
 	_show_upgrade_card()
 
 

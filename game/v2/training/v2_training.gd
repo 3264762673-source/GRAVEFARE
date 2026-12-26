@@ -199,7 +199,7 @@ func objective_info() -> Dictionary:
 		STEP_PARRY:
 			return _info(id, GameText.text("v2.train.obj.parry", "Q to parry: tap Q when the blue light flashes ({dist} m)", {"dist": _dist_to(_live_drill())}), _live_drill(), -1.0)
 		STEP_DODGE:
-			return _info(id, GameText.text("v2.train.obj.dodge", "Space to dodge: red can't be blocked, get out of the way ({dist} m)", {"dist": _dist_to(_live_drill())}), _live_drill(), -1.0)
+			return _info(id, GameText.text("v2.train.obj.dodge", "Press Space to dodge. Red attacks cannot be blocked ({dist} m)", {"dist": _dist_to(_live_drill())}), _live_drill(), -1.0)
 		STEP_GATE:
 			if player != null and bool(console.call(&"in_reach", player)):
 				return _info(id, GameText.text("v2.train.obj.gate_press", "Press E to open the gate", {}), console, -1.0)
@@ -277,7 +277,7 @@ func _enter(index: int) -> void:
 			_say(GameText.text("v2.train.sub.melee", "The pen is open. They're slow — get close and press F to swing the Rift-Toothed Chainblade!", {}), 3.5)
 		5:
 			overlay.call(&"set_keys", PackedStringArray(["F"]), GameText.text("v2.train.key.melee", "Rift-Toothed Chainblade", {}))
-			_say(GameText.text("v2.train.sub.armor", "Armour chewed off? Kill them and you'll get it back.", {}), 3.0)
+			_say(GameText.text("v2.train.sub.armor", "Armour chewed off? Cut them down in melee to get it back.", {}), 3.0)
 		STEP_PARRY:
 			_spawn_drill(false)
 			overlay.call(&"set_big_key", "Q", GameText.text("v2.train.key.parry", "Block/parry", {}))

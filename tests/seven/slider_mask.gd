@@ -17,7 +17,7 @@ func _run() -> void:
 		push_error("Use a rendered viewport and an isolated CHECK_OUT")
 		quit(2)
 		return
-	GameText.select("zh")
+	i18n.set_language("zh")
 	var settings := GameSettings.new()
 	settings.can_save = false
 	page = Menu.new()

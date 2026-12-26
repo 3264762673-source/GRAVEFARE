@@ -391,7 +391,8 @@ func _refresh() -> void:
 			_call_caption(_beat,elapsed,false)
 		$HudLayer/Film/Skip.text = GameText.text("field.skip", "Skip scene", {}) if mobile else GameText.text("field.key", "T   Skip", {})
 		$HudLayer/Film/Skip.offset_right = -42.0 - inset.z
-		$HudLayer/Film/Skip.offset_left = -224.0 - inset.z
+		var skip_width := maxf(182.0, $HudLayer/Film/Skip.get_combined_minimum_size().x + 8.0)
+		$HudLayer/Film/Skip.offset_left = -42.0 - inset.z - skip_width
 		$HudLayer/Film/Skip.offset_top = 33.0 + inset.y
 		$HudLayer/Film/Skip.offset_bottom = 121.0 + inset.y
 		_radio.refresh(inset)
@@ -794,9 +795,9 @@ func _update_guide(force: bool = false) -> void:
 	elif current == &"aim" and _touch_hint:
 		%Hint.text = GameText.text("field.scoped", "Hold Aim and drag to track", {})
 	elif current != ACTIONS[index] and current == &"move":
-		%Hint.text = GameText.text("field.ready", "Face the marked device", {})
+		%Hint.text = GameText.text("field.ready", "Move closer and face the marked device", {})
 	elif current != ACTIONS[index] and current == &"fire":
-		%Hint.text = GameText.text("field.next", "Watch the flanks", {})
+		%Hint.text = GameText.text("field.next", "Next wave incoming. Watch the flanks.", {})
 	else:
 		var line: int = 2 if current == &"melee" else index
 		var row: Array = LINES[line]

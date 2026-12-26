@@ -1,10 +1,10 @@
 extends "res://tests/induction/field_phone.gd"
 ## Exercise the live menu with touch and mouse packets in one process. Use
-## CHECK_OUT and an isolated HOME because GameText.select stores preferences.
+## CHECK_OUT and an isolated HOME.
 
 const SECTIONS := {
 	&"display": [&"quality", &"fov", &"flash_strength", &"impact_detail"],
-	&"game": [&"language", &"aim_toggle", &"easy_fire", &"camera_strength", &"vibration"],
+	&"game": [&"aim_toggle", &"easy_fire", &"camera_strength", &"vibration"],
 	&"controls": [&"touch_layout", &"mouse_sensitivity", &"touch_sensitivity",
 			&"gyro_mode", &"gyro_sensitivity", &"gyro_invert_y"],
 	&"audio": [&"Master", &"Music", &"SFX", &"Ambience", &"Voice"],
@@ -32,7 +32,7 @@ func _run() -> void:
 	u.check(paused and _menu.settings_open() and not pad.visible, "pause menu owns input")
 	Input.emulate_touch_from_mouse = true
 	for language: String in ["zh", "en"]:
-		GameText.select(language)
+		i18n.set_language(language)
 		await _pages(language, true)
 	await _drag_from_button()
 	await _choose(_menu._buttons[&"back"], true)
@@ -44,7 +44,7 @@ func _run() -> void:
 	pad.safe_insets_override = Vector4.ZERO
 	root.size = Vector2i(1280, 720)
 	pad.refresh_layout()
-	GameText.select("zh")
+	i18n.set_language("zh")
 	await u.frames(5)
 	await _desktop_pause(false)
 	game.open_main_menu()
@@ -52,7 +52,7 @@ func _run() -> void:
 	await _choose(menus.settings_button(), false)
 	_check_desktop("main menu")
 	for language: String in ["zh", "en"]:
-		GameText.select(language)
+		i18n.set_language(language)
 		await _pages(language, false)
 	await _keyboard_tabs()
 	await _choose(_menu._buttons[&"back"], false)

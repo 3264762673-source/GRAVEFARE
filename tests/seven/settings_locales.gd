@@ -4,7 +4,7 @@ extends "res://tests/induction/field_phone.gd"
 const LABELS := {
 	&"settings": "settings.title", &"quality": "settings.quality", &"fov": "settings.fov",
 	&"flash_strength": "field.grip.flash", &"impact_detail": "field.grip.detail",
-	&"language": "settings.language", &"aim_toggle": "settings.aim", &"easy_fire": "station.auto",
+	&"aim_toggle": "settings.aim", &"easy_fire": "station.auto",
 	&"camera_strength": "settings.camera", &"vibration": "field.grip.vibration",
 	&"mouse_sensitivity": "settings.mouse", &"touch_sensitivity": "settings.touch",
 	&"gyro_mode": "settings.gyro", &"gyro_sensitivity": "settings.gyro.sensitivity",
@@ -31,9 +31,9 @@ func _run() -> void:
 		pad.safe_insets_override = Vector4(68, 0, 68, 24) if pad.force_visible else Vector4.ZERO
 		pad.refresh_layout()
 		await u.frames(4)
-		for code: String in GameText.OPTIONS.keys().slice(1):
+		for code: String in JSON.parse_string(FileAccess.get_file_as_string("res://manifest.json")).game.supported_languages:
 			tag = "%d_%s_" % [screen.x, code]
-			GameText.select(code)
+			i18n.set_language(code)
 			await u.frames(4)
 			_check_copy(code)
 			for key: StringName in page.PAGES:
@@ -48,13 +48,11 @@ func _run() -> void:
 				if screen.x == 844:
 					await u.screenshot(tag + str(key))
 		page.select_tab(&"game")
-		GameText.select("")
-		for code: String in GameText.OPTIONS.keys().slice(1):
-			i18n._receive_language(code)
+		for code: String in JSON.parse_string(FileAccess.get_file_as_string("res://manifest.json")).game.supported_languages:
+			i18n.set_language(code)
 			await u.frames(4)
 			tag = "%d_%s_follow" % [screen.x, code]
-			var language: OptionButton = page._controls[&"language"]
-			u.check(language.selected == 0 and language.text == catalog["settings.follow"].translations[GameText.language()], tag + " text")
+			u.check(not page._controls.has(&"language") and GameText.language() == code, tag + " host")
 			var safe := root.get_visible_rect()
 			if pad.force_visible:
 				safe = safe.grow_individual(-68, 0, -68, -24)
@@ -66,9 +64,9 @@ func _run() -> void:
 			await u.frames(3)
 			pad.open_layout()
 			var editor: Control = pad._layout_editor
-			for code: String in GameText.OPTIONS.keys().slice(1):
+			for code: String in JSON.parse_string(FileAccess.get_file_as_string("res://manifest.json")).game.supported_languages:
 				tag = "%d_%s_layout" % [screen.x, code]
-				GameText.select(code)
+				i18n.set_language(code)
 				await u.frames(4)
 				u.check(editor.is_visible_in_tree() and editor._name_for(&"minimap") == catalog["field.grip.minimap"].translations[code], tag)
 				u.check(editor._grip.safe.encloses(editor._header.get_global_rect()), tag + " header " + str(editor._header.get_global_rect()))
@@ -79,7 +77,6 @@ func _run() -> void:
 				if screen.x == 844 or code in ["de"]:
 					await u.screenshot(tag)
 			editor.hide()
-	GameText.select("")
 	page.close()
 	game.open_main_menu()
 	await u.frames(5)
@@ -99,7 +96,7 @@ func _check_copy(code: String) -> void:
 		u.check(quality.get_item_text(i) == catalog[key].translations[code], tag + key)
 	for i in GYRO.size():
 		u.check(gyro.get_item_text(i) == catalog[GYRO[i]].translations[code], tag + GYRO[i])
-	for picker: OptionButton in [quality, gyro, page._controls[&"language"]]:
+	for picker: OptionButton in [quality, gyro]:
 		u.check(picker.text == picker.get_item_text(picker.selected), tag + " selected " + picker.text)
 	for key: StringName in page.SWITCHES:
 		var button: CheckButton = page._controls[key]

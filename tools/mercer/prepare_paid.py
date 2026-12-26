@@ -93,6 +93,9 @@ def project_settings(template, listing):
     identity = listing["game"]
     initial = section(old, "application")
     previous = re.search('^config/name="(.*)"', initial, re.MULTILINE)[1]
+    historical = re.search('^config/custom_user_dir_name="Godot/app_userdata/(.*)"', initial, re.MULTILINE)
+    if historical:
+        previous = historical[1]
     app = section(new, "application")
     for key in ("name", "version"):
         value = json.dumps(identity[key], ensure_ascii=False)
@@ -136,9 +139,6 @@ def host_languages(path, listing):
                 raise ValueError(f"Incomplete paid client translation: {key}/{code}")
         item["translations"] = {k: tr[k] for k in available}
     write(source, catalog)
-    # Keep all game UI intact. The Host policy exposes no editable options
-    # and never reads or writes the desktop preview's language preference.
-    shutil.copy2(HERE / "host_selection.gd.in", path / "localization/selection.gd")
 
 
 def hosted_gate(path):

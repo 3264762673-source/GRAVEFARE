@@ -217,7 +217,7 @@ func _button_label(action: StringName, spec: Array) -> String:
 		if action == &"swap" and SWAP_NAMES.has(_preview):
 			return GameText.text("touch.swap", "Swap", {})
 		if action == &"melee" and _execute:
-			return GameText.text("field.execute_button", "Execute", {})
+			return GameText.text("field.execute_button", "Finish", {})
 		if action == &"fire" and _blade:
 			return GameText.text("field.swing_button", "Slash", {})
 	return super(action, spec)

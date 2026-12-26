@@ -195,7 +195,7 @@ func _fill_party(nodes: Dictionary) -> void:
 	for i in 3:
 		var hero: Node3D = heroes[i] if i < heroes.size() and is_instance_valid(heroes[i]) else null
 		_set_label(nodes, StringName("party_name_%d" % i), _hero_name_state(hero))
-		_set_label(nodes, StringName("party_bot_%d" % i), GameText.text("squad.hud.bot_mark", "[AI] ", {}) if hero != null and bool(hero.get(&"is_bot")) else "")
+		_set_label(nodes, StringName("party_bot_%d" % i), GameText.text("squad.hud.bot_mark", "[AI]", {}) if hero != null and bool(hero.get(&"is_bot")) else "")
 		_set_value(nodes, StringName("party_hp_%d" % i), _health_pct(hero))
 		_set_value(nodes, StringName("party_shield_%d" % i), _shield_pct(hero))
 		# SQ-HUD2: party badge (optional field): AI teammates and, on mobile, the player's own row.
@@ -264,7 +264,7 @@ func _shield_pct(hero: Node) -> float:
 func _hero_line(hero: Node) -> String:
 	if hero == null or not is_instance_valid(hero):
 		return ""
-	var mark: String = GameText.text("squad.hud.bot_mark", "[AI] ", {}) if bool(hero.get(&"is_bot")) else ""
+	var mark: String = GameText.text("squad.hud.bot_mark", "[AI]", {}) if bool(hero.get(&"is_bot")) else ""
 	return "%s%s" % [mark, _hero_name_state(hero)]
 
 

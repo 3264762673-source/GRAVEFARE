@@ -13,6 +13,7 @@ func check(value: bool, message: String) -> void:
 		push_error(message)
 
 func _run() -> void:
+	var original_locale := TranslationServer.get_locale()
 	var scene: Node = load("res://scenes/Main.tscn").instantiate()
 	root.add_child(scene)
 	await process_frame
@@ -29,7 +30,6 @@ func _run() -> void:
 	# Test-only launch-language injection follows the SDK's own lifecycle fixture.
 	# Production game code only consumes the public language and change signal.
 	for language: String in ["en", "zh", "id", "fr", "es"]:
-		GameText.select("zh" if language == "zh" else "")
 		i18n._receive_language(language)
 		await process_frame
 		var expected: Array = {
@@ -44,7 +44,8 @@ func _run() -> void:
 		check(hud._board.text.contains(expected[3]) and hud._board.text.contains(expected[4]), language + " notices rerender without translating/interpolating player names")
 		check(hud._progress.text.contains(expected[5]) and hud._progress.text.contains("3"), language + " progress is preserved")
 		check(hud._join.disabled and not hud._leave.disabled, language + " switching does not change readiness")
-		check(TranslationServer.get_locale().begins_with(language), language + " layout locale follows SDK selection")
+		check(TranslationServer.get_locale() == original_locale, language + " engine locale untouched")
+		check(i18n.language() == language and GameText.language() == language, language + " SDK controls game text")
 		for count in [0, 1, 2, 50]:
 			hud.show_count(count)
 			check(hud._count.text.ends_with(str(count)) and not hud._count.text.contains("{count}"), language + " count formatted")
@@ -87,4 +88,9 @@ func _run() -> void:
 	await process_frame
 	i18n._receive_language("fr")
 	print("TEMPLATE_I18N_RESULT checks=%d failures=%d" % [checks, failures])
+	var output := OS.get_environment("CHECK_OUT")
+	if not output.is_empty():
+		var file := FileAccess.open(output.path_join("result.json"), FileAccess.WRITE)
+		file.store_string(JSON.stringify({"ok": failures == 0, "checks": checks, "failures": failures}))
+		file.close()
 	quit(0 if failures == 0 else 1)

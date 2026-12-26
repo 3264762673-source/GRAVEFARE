@@ -13,6 +13,7 @@ signal shown(tier: int)
 
 var tier: int = 0
 var _tween: Tween
+var _row: V2ArmorTier
 var _closable: bool = false
 
 @onready var _badge: Control = %Badge
@@ -22,6 +23,7 @@ var _closable: bool = false
 
 
 func _ready() -> void:
+	GameText.language_changed.connect(_refresh)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	modulate.a = 0.0
 	hide()
@@ -34,13 +36,8 @@ func show_card(new_tier: int, row: V2ArmorTier, delay: float = 0.0) -> void:
 	hide_card()
 	tier = new_tier
 	_badge.set(&"tier", new_tier)
-	_heading.text = GameText.text(
-			"v2.armor.upgrade",
-			"Armour upgrade: Armour Tier {mark} {name}",
-			{ "mark": V2ArmorTiers.mark(new_tier), "name": row.display_name() }
-	)
-	_summary.text = row.summary()
-	_keys.text = row.keys_text()
+	_row = row
+	_refresh()
 	_tween = create_tween()
 	if delay > 0.0:
 		_tween.tween_interval(delay)
@@ -98,3 +95,15 @@ func _input(event: InputEvent) -> void:
 	if pressed and not event.is_echo():
 		# Not consumed: the same key still acts in the game.
 		_fade()
+
+
+func _refresh() -> void:
+	if _row == null:
+		return
+	_heading.text = GameText.text(
+			"v2.armor.upgrade",
+			"Armour upgrade: Armour Tier {mark} {name}",
+			{ "mark": V2ArmorTiers.mark(tier), "name": _row.display_name() }
+	)
+	_summary.text = _row.summary()
+	_keys.text = _row.keys_text()

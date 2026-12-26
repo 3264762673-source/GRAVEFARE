@@ -39,7 +39,11 @@ func _run() -> void:
 	var previous_locale := TranslationServer.get_locale()
 	var previous_setting: Variant = ProjectSettings.get_setting("gamewave/ui_locale", "en")
 	var previous_host_language: String = i18n.language()
-	for host: String in ["en", "ar", "fil", "ja", "ko"]:
+	var regional_faces := {
+		"ja": "NotoSansJP-400.woff2", "zh-hant": "NotoSansTC-400.woff2",
+		"ko": "notosanskr/font.ttf", "th": "notosansthai/font.ttf",
+	}
+	for host: String in ["en", "ar", "fil", "ja", "zh-hant", "th", "ko", "en"]:
 		var locale := "en" if host in ["ar", "fil"] else host
 		ProjectSettings.set_setting("gamewave/ui_locale", locale)
 		# The entry follows the SDK host language, not ProjectSettings alone.
@@ -48,27 +52,40 @@ func _run() -> void:
 		# valid for the SDK but deliberately falls back in this game's UI.
 		var effective_host := i18n.language()
 		_expect(effective_host == ("en" if host == "ar" else host), "SDK context " + host)
+		# Use a fixed LTR fixture independently of the SDK-selected font.
 		TranslationServer.set_locale("ja")
+		var fixture_locale := TranslationServer.get_locale()
 		_root_font(regular).allow_system_fallback = true
 		var scene: Node = load("res://scenes/Main.tscn").instantiate()
 		root.add_child(scene)
 		await process_frame
 		await process_frame
-		_expect(TranslationServer.get_locale() == locale, "入口必须采用生成语种")
+		_expect(TranslationServer.get_locale() == fixture_locale, "入口不得改动引擎全局语言 " + host)
+		_expect(GameText.language() == effective_host, "文本语言必须跟随 SDK " + host)
 		_expect(not _root_font(regular).allow_system_fallback, "入口必须关闭系统字体兜底")
 		_expect(not _root_font(heading).allow_system_fallback, "入口必须关闭标题系统兜底")
 		var client := scene.get_node_or_null("Client")
 		if client == null:
 			client = scene
+		var current_regular := theme.default_font
+		var current_heading := theme.get_font("font", "Heading")
+		if regional_faces.has(host):
+			var path: String = regional_faces[host]
+			for face: Font in [current_regular, current_heading]:
+				_expect(_root_font(face).resource_path.ends_with(path), "Regional face " + host)
+				_expect(not _root_font(face).allow_system_fallback, "Bundled face " + host)
+			_expect(current_regular.fallbacks == [regular], "No nested fallback " + host)
+		else:
+			_expect(current_regular == regular and current_heading == heading, "Restore theme " + host)
 		var labels := client.find_children("*", "Label", true, false)
 		var headings := 0
 		for node in labels:
 			var label := node as Label
 			var font := label.get_theme_font("font")
-			_expect(font == regular or font == heading, "控件必须使用项目主题字体")
+			_expect(font == current_regular or font == current_heading, "控件必须使用项目主题字体")
 			if label.theme_type_variation == &"Heading":
 				headings += 1
-				_expect(font == heading, "标题必须使用可更新的粗体资源")
+				_expect(font == current_heading, "标题必须使用可更新的粗体资源")
 			_expect(_effective_weight(font) >= 400, "控件字体必须至少为常规字重")
 			_expect(not label.is_layout_rtl(), "The resolved Host locales in this fixture are LTR")
 		_expect(headings == 1, "必须有一个使用粗体主题的标题")
@@ -90,7 +107,7 @@ func _run() -> void:
 			if first != null and second != null:
 				_expect(first.global_position.x < second.global_position.x, "LTR action order")
 				for button: Button in [first, second]:
-					_expect(button.get_theme_font("font") == regular, "按钮必须使用随包常规字体")
+					_expect(button.get_theme_font("font") == current_regular, "按钮必须使用随包常规字体")
 					_expect(Rect2(Vector2.ZERO, root.get_visible_rect().size).encloses(button.get_global_rect()), "按钮必须保持在视口内")
 		if host == "ar":
 			# As in the 1.5.30 template, exercise actual RTL layout separately
@@ -131,6 +148,11 @@ func _run() -> void:
 	ProjectSettings.set_setting("gamewave/ui_locale", previous_setting)
 	i18n._receive_language(previous_host_language)
 	print("FONT_LAYOUT_TEST failures=%d" % _failures)
+	var output := OS.get_environment("CHECK_OUT")
+	if not output.is_empty():
+		var file := FileAccess.open(output.path_join("result.json"), FileAccess.WRITE)
+		file.store_string(JSON.stringify({"ok": _failures == 0, "failures": _failures}))
+		file.close()
 	quit(0 if _failures == 0 else 1)
 
 ## Walks a FontVariation wrapper chain down to the bundled font file.

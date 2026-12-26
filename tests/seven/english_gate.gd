@@ -25,7 +25,7 @@ func _initialize() -> void:
 
 
 func _run() -> void:
-	GameText.select("en")
+	i18n.set_language("en")
 	u = Util.new(self)
 	if u.out_dir.is_empty():
 		u.out_dir = ProjectSettings.globalize_path("res://tmp/seven/english_gate/run")

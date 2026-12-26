@@ -33,7 +33,7 @@ func _run() -> void:
 			return
 	var language: String = _arg("lang", "zh")
 	var copy: Script = load("res://localization/game_text.gd")
-	copy.select(language)
+	i18n.set_language(language)
 	u.check(copy.language() == language, "selected language " + language)
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	root.size = Vector2i(
@@ -166,11 +166,11 @@ func _record(id: StringName) -> void:
 		var copy: Script = load("res://localization/game_text.gd")
 		var before := _voice.get_stream_playback()
 		var caption: String = _lesson._line
-		copy.select("en")
+		i18n.set_language("en")
 		await u.frames(2)
 		u.check(_lesson._line != caption and _voice.get_stream_playback() == before,
 				"switching to English keeps the fallback take in progress")
-		copy.select("zh")
+		i18n.set_language("zh")
 		await u.frames(2)
 		u.check(_lesson._line == caption and _voice.get_stream_playback() == before,
 				"restoring Chinese captions does not replay the voice")

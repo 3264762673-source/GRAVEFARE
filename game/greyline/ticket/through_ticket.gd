@@ -243,7 +243,7 @@ func _refresh() -> void:
 	if _choosing:
 		%Title.text = GameText.text("ticket.resume.title", "Foundry checkpoint", {})
 		%Detail.text = GameText.text("ticket.resume.location", "Both valves are shut. The train is waiting at the furnace.", {})
-		%State.text = GameText.text("ticket.resume.hint", "Continue here or replay the free opening.", {})
+		%State.text = GameText.text("ticket.resume.hint", "Continue at the checkpoint or play the free opening again.", {})
 		proceed.text = GameText.text("ticket.resume.here", "Continue at the furnace", {})
 		restart.text = GameText.text("ticket.resume.again", "Restart this chapter", {})
 		leave.text = GameText.text("ticket.back", "Go back", {})
@@ -254,7 +254,7 @@ func _refresh() -> void:
 			%Detail.text
 	) = GameText.text(
 			"ticket.detail",
-			"The trial ends here. Unlock the rest of Mercer Works and chapters 3–5.",
+			"The free ride ends at the furnace. Unlock the rest of Foundry and chapters 3–5.",
 			{}
 	)
 	%State.text = GameText.text("ticket.waiting", "Checking access with GameWave…", {})
@@ -274,11 +274,14 @@ func _refresh() -> void:
 					%State.text
 			) = GameText.text(
 					"ticket.closed",
-					"Unlock in GameWave, then check access.",
+					"Unlock the game in GameWave, then check access here.",
 					{}
 			)
 	if _chapter == 2 and not waiting:
-		%State.text += " " + GameText.text("ticket.held", "Both valves will stay closed.", {})
+		%State.text = GameText.text("ticket.state_held", "{state} {held}", {
+			"state": %State.text,
+			"held": GameText.text("ticket.held", "Both valves will stay closed when you resume.", {}),
+		})
 	proceed.text = GameText.text("ticket.check", "Check access", {})
 	if policy.rehearsal():
 		proceed.text = GameText.text("ticket.demo", "Continue preview", {})

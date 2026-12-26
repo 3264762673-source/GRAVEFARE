@@ -35,12 +35,9 @@ func _run() -> void:
 	var original: PackedByteArray = FileAccess.get_file_as_bytes(OLD_PREFS)
 	i18n._receive_language("id")
 	_check(
-			GameText.language() == "id" and GameText.preference == "",
+			GameText.language() == "id",
 			"ignore old editable language"
 	)
-	_check(GameText.OPTIONS.is_empty(), "Host owns selection")
-	GameText.select("ja")
-	_check(GameText.language() == "id", "no local override")
 	var editor_preview: Script = load("res://game/greyline/ticket/editor_preview.gd") as Script
 	_check(not editor_preview.call(&"allowed"), "paid source never grants editor access")
 
@@ -68,14 +65,14 @@ func _run() -> void:
 	for code: String in labels:
 		_check(i18n.set_language(code) and i18n.language() == code, "host accepts " + code)
 		await process_frame
-		var expected := "en" if code in ["zh", "zh-hant"] else code
+		var expected := code
 		_check(GameText.language() == expected, "Host fallback " + code)
 		_check(menu._captions[&"settings"].text == labels[expected], "live UI " + code)
 		_check(menu.settings_open() and menu._selected_tab == &"game", "retain active page " + code)
 	_check(i18n.set_language("zh-TW") and i18n.language() == "zh-hant", "legacy host alias")
 	_check(not i18n.set_language("ro") and i18n.language() == "zh-hant", "unsupported host code")
 	_check(
-			GameText.preference == "" and FileAccess.get_file_as_bytes(OLD_PREFS) == original,
+			FileAccess.get_file_as_bytes(OLD_PREFS) == original,
 			"preserve editor file"
 	)
 	_check(

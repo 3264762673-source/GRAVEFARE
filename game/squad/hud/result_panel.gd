@@ -43,7 +43,7 @@ func show_won(stats: Dictionary) -> void:
 	lines.append_array(_map_lines(stats))
 	var mvp: String = String(stats.get("mvp_hero", ""))
 	if mvp != "":
-		lines.append(GameText.text("squad.result.mvp", "MVP：{name}", {"name": _hero_label(mvp)}))
+		lines.append(GameText.text("squad.result.mvp", "MVP: {name}", {"name": _hero_label(mvp)}))
 	lines.append(GameText.text("squad.result.closing", "All four maps and the Algorithm Core are cleared; the network is quiet again, for a while.", {}))
 	_body.text = "\n".join(lines)
 	_open()

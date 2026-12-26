@@ -25,8 +25,8 @@ func _run() -> void:
 	_voice = film.get_node("Dialogue")
 	_catalog = JSON.parse_string(FileAccess.get_file_as_string("res://localization/messages.json")).messages
 	_lang = load("res://localization/game_text.gd")
-	var languages: Array = _lang.OPTIONS.keys().slice(1)
-	u.check(languages.size() == 16, "all game locales")
+	var languages: Array = JSON.parse_string(FileAccess.get_file_as_string("res://manifest.json")).game.supported_languages
+	u.check(languages.size() == 15, "all game locales")
 	_check_switch(languages)
 	film._guide.hide()
 	var beats: Dictionary = film._story.sequences.duplicate()
@@ -57,7 +57,7 @@ func _run() -> void:
 
 
 func _select(code: String) -> void:
-	_lang.select(code)
+	i18n.set_language(code)
 	_code = code
 	u.check(_lang.language() == code, "selected " + code)
 
@@ -94,13 +94,9 @@ func _check_switch(languages: Array) -> void:
 				and not body.begins_with("7 ") and _voice.get_stream_playback() == live,
 				"live spoken name and take " + code)
 		u.check(_channel.received_lines().has(name + "    " + body), "journal relocalized " + code)
-	# Simulate the host boundary separately from an explicit picker choice.
-	_lang.select("")
-	for raw: String in ["ro-RO", "tr_TR", "th-TH", "NL-nl", "zh-TW", "id", "fil", "ja"]:
-		i18n._receive_language(raw)
-		_code = {"ro-RO": "ro", "tr_TR": "tr", "th-TH": "th", "NL-nl": "nl",
-				"zh-TW": "en", "fil": "en"}.get(raw, raw)
-		u.check(_lang.preference.is_empty() and _lang.language() == _code
+	for raw: String in ["tr", "th", "nl", "zh-hant", "id", "ja"]:
+		_code = raw
+		u.check(i18n.set_language(raw) and _lang.language() == _code
 				and _channel.get_node("Speaker").text == _name_for("seven")
 				and _channel.text == _copy("field.aboard") and _voice.get_stream_playback() == live,
 				"host switch preserves the active call " + raw)

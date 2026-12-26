@@ -109,7 +109,7 @@ func _apply_responsive_layout() -> void:
 	var screen: Vector2 = get_viewport_rect().size
 	var height: float = maxf(1.0, screen.y - safe.y - safe.w)
 	var unit: float = minf(1.0, height / 720.0)
-	var indent: float = maxf(0.0, safe.x - 24.0 * unit)
+	var indent: float = safe.x + 6.0 * unit
 	var top: float = safe.y + (height - 720.0 * unit) * 0.5
 	_title_block.scale = Vector2.ONE * unit
 	_title_block.position = Vector2(indent + 50.0 * unit, top + 81.0 * unit)
@@ -130,9 +130,9 @@ func _apply_responsive_layout() -> void:
 	log_button.position = settings.position - Vector2((log_button.size.x + 14.0) * unit, 0)
 	var footer: Control = $Footer
 	footer.scale = Vector2.ONE * unit
-	footer.position = Vector2(indent + 36.0 * unit, screen.y - safe.w - 45.0 * unit)
+	footer.position = Vector2(indent + 36.0 * unit, screen.y - safe.w - 50.0 * unit)
 	footer.size = Vector2((right - footer.position.x) / unit, 33.0)
-	$FooterLine.offset_bottom = -safe.w - 55.0 * unit
+	$FooterLine.offset_bottom = -safe.w - 58.0 * unit
 	$FooterLine.offset_top = $FooterLine.offset_bottom - 1.0
 	_snap_banner.call_deferred()
 
@@ -211,13 +211,15 @@ func set_training_recommended(on: bool) -> void:
 
 
 func refresh_text() -> void:
+	preload("res://client/ui_fonts.gd").refresh_menu(theme)
+	_apply_responsive_layout.call_deferred()
 	induction_button.text = GameText.text("train.menu.one", "01   Belfry", {})
 	foundry_button.text = GameText.text("train.menu.two", "02   Foundry", {})
 	if _furnace_bookmark:
 		foundry_button.text = GameText.text("ticket.pickup", "02   Foundry  ·  Resume", {})
 	for index in range(2, 5):
 		buttons()[index].text = "%02d   %s" % [index + 1, Line.chapter_name(index + 1)]
-	_title.text = GameText.text("rail.edition", "LAST TRAIN OUT", {})
+	_title.text = GameText.text("rail.edition", "GRAVEFARE", {})
 	_subtitle.text = GameText.text("rail.oath", "LAST TRAIN   /   GREY LINE", {})
 	if continue_name.is_empty():
 		start_button.text = GameText.text("train.menu.legacy", "Original campaign", {})

@@ -350,7 +350,7 @@ func _to_core(id: StringName, p: Vector3) -> Dictionary:
 		return _info(id, GameText.text("rail.face", "Go round to the front of the core", {}), _route.get_node("WestBend"))
 	if p.x < 15.0 or p.x > 21.5:
 		return _info(id, GameText.text("rail.face", "Go round to the front of the core", {}), _route.get_node("CoreFace"))
-	return _info(id, GameText.text("rail.home", "Through the center door to the train", {}), exit_zone)
+	return _info(id, GameText.text("rail.home", "Go through the central door to the train", {}), exit_zone)
 
 
 func _fork(id: StringName) -> Dictionary:

@@ -46,7 +46,7 @@ class PaidSourceTest(unittest.TestCase):
         self.assertEqual(paid.SDK, "1.5.30")
         self.assertEqual(len(self.languages), 15)
         self.assertNotIn("ru", self.languages)
-        self.assertEqual(set(world["game"]["supported_languages"]), set(self.languages) | {"ro"})
+        self.assertEqual(set(world["game"]["supported_languages"]), set(self.languages))
         self.assertEqual(set(self.listing["game"]["translations"]), set(self.languages))
         original = self.authoring.read_bytes()
         shutil.copy2(self.authoring, self.catalog)
@@ -60,11 +60,8 @@ class PaidSourceTest(unittest.TestCase):
             for code in self.languages:
                 self.assertEqual(translations[code], original_items[key]["translations"][code], key)
         self.assertEqual(self.authoring.read_bytes(), original)
-        policy = self.catalog.with_name("selection.gd").read_text()
-        for forbidden in ("ConfigFile", "user://", "selection_changed", "select_language"):
-            self.assertNotIn(forbidden, policy)
-        self.assertIn("const OPTIONS := {}", policy)
-        self.assertIn("i18n.selection_changed", (ROOT / "localization/selection.gd").read_text())
+        self.assertFalse(self.catalog.with_name("selection.gd").exists())
+        self.assertFalse((ROOT / "localization/selection.gd").exists())
 
     def test_old_and_canonical_keys(self):
         for current, old, expected in [("new", None, "new"), (None, "old", "old"),

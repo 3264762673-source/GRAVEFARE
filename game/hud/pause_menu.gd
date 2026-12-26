@@ -238,12 +238,6 @@ func _build_settings() -> void:
 	_switch(display, &"impact_detail")
 
 	var game: VBoxContainer = _pages[&"game"]
-	if not GameText.OPTIONS.is_empty():
-		var picker := _picker(game, &"language")
-		for code: String in GameText.OPTIONS:
-			picker.add_item(GameText.OPTIONS[code])
-			picker.set_item_metadata(picker.item_count - 1, code)
-		picker.item_selected.connect(func(index: int) -> void: GameText.select(picker.get_item_metadata(index)))
 	_switch(game, &"aim_toggle")
 	_switch(game, &"easy_fire")
 	_controls[&"camera_strength"] = _slider(game, &"camera_strength", 0.0, 1.0, 0.05, func(v: float) -> void: settings.set_value(&"camera_strength", v))
@@ -549,11 +543,6 @@ func _refresh_text() -> void:
 	gyro.set_item_text(0, GameText.text("station.off", "Off", {}))
 	gyro.set_item_text(1, GameText.text("settings.gyro.ads", "When aiming", {}))
 	gyro.set_item_text(2, GameText.text("settings.gyro.always", "Always on", {}))
-	if _controls.has(&"language"):
-		_captions[&"language"].text = GameText.text("settings.language", "Language")
-		var picker: OptionButton = _controls[&"language"]
-		picker.set_item_text(0, GameText.text("settings.follow", "Follow GameWave"))
-		picker.select(GameText.OPTIONS.keys().find(GameText.preference))
 	_captions[&"pause"].text = GameText.text("pause.title", "Paused", {})
 	_buttons[&"resume"].text = GameText.text("pause.resume", "Resume", {})
 	_buttons[&"restart"].text = GameText.text("pause.restart", "Restart map", {})

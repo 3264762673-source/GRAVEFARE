@@ -282,7 +282,7 @@ func objective_info() -> Dictionary:
 		if _waiting_in_lift:
 			info = _info(id, GameText.text("yard.arrive", "Wait for the mail cart", {}), null)
 		else:
-			info = _info(id, GameText.text("yard.lift", "Join the power cart on the lift", {}), lift_stand)
+			info = _info(id, GameText.text("yard.lift", "Board the lift with the power cart", {}), lift_stand)
 	else:
 		info = _info(id, GameText.text("yard.pace", "Stay near the cart to speed it up", {}), cart)
 	info["progress"] = cart.progress_ratio()

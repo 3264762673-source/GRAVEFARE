@@ -36,14 +36,7 @@ func _open_world() -> void:
 
 func _prepare_locale() -> void:
 	if not (OS.has_feature("dedicated_server") or "--server" in OS.get_cmdline_user_args()):
-		load("res://client/ui_fonts.gd").disable_theme_system_fallback(ThemeDB.get_project_theme())
-	GameText.language_changed.connect(_apply_locale)
-	_apply_locale()
-
-
-func _apply_locale() -> void:
-	var language := GameText.language()
-	TranslationServer.set_locale(language if not language.is_empty() else "en")
+		load("res://client/ui_fonts.gd").bind_locale()
 
 
 func _bind_progress() -> void:

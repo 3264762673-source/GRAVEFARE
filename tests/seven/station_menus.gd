@@ -9,7 +9,7 @@ var _messages: Dictionary
 
 
 func _run() -> void:
-	GameText.select(_arg("--language", "en"))
+	i18n.set_language(_arg("--language", "en"))
 	await _enter_phone()
 	_messages = JSON.parse_string(FileAccess.get_file_as_string("res://localization/messages.json")).messages
 	_page = game.pause_menu

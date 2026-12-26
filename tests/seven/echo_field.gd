@@ -36,7 +36,7 @@ func _run() -> void:
 			return
 	var language: String = _arg("lang", "zh")
 	var copy: Script = load("res://localization/game_text.gd")
-	copy.select(language)
+	i18n.set_language(language)
 	u.check(copy.language() == language, "game language " + language)
 	_mobile = _arg("input", "touch") == "touch"
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND

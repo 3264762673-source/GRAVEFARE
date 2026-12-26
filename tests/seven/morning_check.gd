@@ -163,12 +163,12 @@ func _listen(cue: String, sample: String = "") -> void:
 		return
 	var playback: AudioStreamPlayback = morning.get_stream_playback()
 	var original: String = GameText.language()
-	var original_preview: String = GameText.preference
+	var original_preview: String = GameText.language()
 	var alternate: String = "en" if original == "ja" else "ja"
 	_check_report(original)
 	for code: String in [alternate, original]:
 		var position: float = morning.get_playback_position()
-		GameText.select(original_preview if code == original else code)
+		i18n.set_language(original_preview if code == original else code)
 		await u.frames(2)
 		_check_report(code)
 		u.check(morning.playing and morning.get_stream_playback() == playback, "language refresh keeps current playback")

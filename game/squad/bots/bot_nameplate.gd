@@ -25,6 +25,6 @@ func refresh() -> void:
 	var hero_name: String = ""
 	if hero != null and hero.data != null:
 		hero_name = hero.data.display_text()
-	text = GameText.text("squad.bot.nameplate", "◆ {name}（AI）", {"name": hero_name})
+	text = GameText.text("squad.bot.nameplate", "◆ {name} (AI)", {"name": hero_name})
 	if hero != null and hero.data != null:
 		modulate = hero.data.color.lerp(Color.WHITE, 0.45)

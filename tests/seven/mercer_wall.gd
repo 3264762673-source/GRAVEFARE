@@ -115,11 +115,11 @@ func _layouts() -> void:
 	# A temporary test-only chapter change exercises the extra sentence
 	# displayed at the furnace. It does not create a bookmark or permission.
 	_panel._chapter = 2
-	var options: Dictionary = text.OPTIONS
+	var options: Array = JSON.parse_string(FileAccess.get_file_as_string("res://manifest.json")).game.supported_languages
 	for code: String in options:
 		if code.is_empty():
 			continue
-		text.select(code)
+		i18n.set_language(code)
 		for viewport: Vector2i in [Vector2i(640, 360), Vector2i(844, 390), Vector2i(960, 540), Vector2i(1024, 768)]:
 			root.size = viewport
 			await _draws(4)
@@ -144,7 +144,7 @@ func _layouts() -> void:
 	u.check(_policy.calls.size() == checks and _policy.dialogs == dialogs, "language never rechecks")
 	u.data["layout_cases"] = count
 	_panel._chapter = 3
-	text.select("en")
+	i18n.set_language("en")
 	root.size = Vector2i(844,390)
 	await _draws(6)
 

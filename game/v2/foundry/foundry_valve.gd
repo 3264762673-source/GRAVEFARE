@@ -9,7 +9,7 @@ extends StaticBody3D
 signal engaged()
 
 @export var room_id: StringName = &"west"
-@export var display_name: String = "西熔炉"
+@export var display_name: String = "West"
 @export var interact_radius: float = 3.2
 ## Progress only advances while the marine is this close (metres, flat).
 @export var hold_radius: float = 4.0
@@ -97,3 +97,11 @@ func _refresh() -> void:
 	var mat := _gauge.material_override as StandardMaterial3D
 	mat.albedo_color = color
 	mat.emission = color
+
+
+func room_label() -> String:
+	match room_id:
+		&"west": return GameText.text("v2.m4.room.west", "west")
+		&"north": return GameText.text("v2.m4.room.north", "north")
+		&"east": return GameText.text("v2.m4.room.east", "east")
+	return display_name

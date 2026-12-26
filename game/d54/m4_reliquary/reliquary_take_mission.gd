@@ -212,7 +212,7 @@ func objective_info() -> Dictionary:
 			var percent := int(floor(float(lift.call(&"progress")) * 100.0))
 			var info := _info(
 					id,
-					GameText.text("d54.m4.obj.power", "Power's on, the cargo lift is coming down ({percent}%): hold the floor", { "percent": percent }),
+					GameText.text("d54.m4.obj.power", "Power restored. Hold the lower floor as the cargo lift descends ({percent}%).", { "percent": percent }),
 					lift
 			)
 			info["progress"] = float(lift.call(&"progress"))

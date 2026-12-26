@@ -228,7 +228,7 @@ func _valve_info(id: StringName) -> Dictionary:
 	var text: String = GameText.text(
 			"v2.m4.obj.valve",
 			"Turn the {name} valve ({percent}%)",
-			{ "name": valve.display_name, "percent": int(floor(valve.progress * 100.0)) }
+			{ "name": valve.room_label(), "percent": int(floor(valve.progress * 100.0)) }
 	)
 	if valve.paused:
 		(
@@ -236,7 +236,7 @@ func _valve_info(id: StringName) -> Dictionary:
 		) = GameText.text(
 				"v2.m4.obj.valve_paused",
 				"Get back to the {name} valve! ({percent}%)",
-				{ "name": valve.display_name, "percent": int(floor(valve.progress * 100.0)) }
+				{ "name": valve.room_label(), "percent": int(floor(valve.progress * 100.0)) }
 		)
 	var info := _info(id, text, valve)
 	info["progress"] = valve.progress
@@ -442,7 +442,7 @@ func _open_valve(id: StringName) -> void:
 		GameState.notify(
 				&"v2.m4.valve_open",
 				"{name} valve open! The shortcut door leads back to the cloister ({count}/3)",
-				{ "name": valve.display_name, "count": opened_order.size() }
+				{ "name": valve.room_label(), "count": opened_order.size() }
 		)
 		_set_phase(&"explore")
 

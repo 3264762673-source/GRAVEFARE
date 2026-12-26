@@ -36,7 +36,7 @@ func _run() -> void:
 	if _mobile:
 		pad.safe_insets_override = Vector4(68, 0, 68, 24)
 	var copy: Script = load("res://localization/game_text.gd")
-	copy.select(_arg("lang", "zh"))
+	i18n.set_language(_arg("lang", "zh"))
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	root.size = Vector2i(
 		_arg("width", "844" if _mobile else "1280").to_int(),

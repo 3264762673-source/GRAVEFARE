@@ -1040,11 +1040,12 @@ func show_v2_result(data: Dictionary) -> void:
 		lines.append(GameText.text("v2.end.killer", "Killed by: {name}", {"name": killer_name}))
 		lines.append(GameText.text("v2.end.advice", "Tip: don't get surrounded — when they're close, press F to sweep the front rank with the Rift-Toothed Chainblade; melee kills restore armour.", {}))
 	var time_line := GameText.text("v2.end.time", "Time {time}", {"time": _format_time(float(stats.get("time", 0.0)))})
+	var record := ""
 	if won and bool(data.get("new_best", false)):
-		time_line += GameText.text("v2.campaign.new_best", " (new record)", {})
+		record = GameText.text("v2.campaign.new_best", " (new record)", {})
 	elif won and float(data.get("best", -1.0)) > 0.0:
-		time_line += GameText.text("v2.campaign.best_suffix", " (best {time})", {"time": _format_time(float(data.get("best", 0.0)))})
-	lines.append(time_line)
+		record = GameText.text("v2.campaign.best_suffix", " (best {time})", {"time": _format_time(float(data.get("best", 0.0)))})
+	lines.append(GameText.text("v2.end.record_time", "{elapsed}{record}", {"elapsed": time_line, "record": record}))
 	lines.append(GameText.text("v2.end.kills", "Kills {kills} (melee {melee})", {"kills": int(stats.get("kills", 0)), "melee": int(stats.get("melee_kills", 0))}))
 	lines.append(GameText.text("v2.end.damage", "Damage taken {damage} · armour restored {armor}", {"damage": roundi(float(stats.get("damage_taken", 0.0))), "armor": roundi(float(stats.get("armor_gained", 0.0)))}))
 	var extras: PackedStringArray = _v2_result_extras(stats)

@@ -14,7 +14,7 @@ func _run() -> void:
 		push_error("Supply an isolated CHECK_OUT")
 		quit(2)
 		return
-	GameText.select(_arg("--language", "zh"))
+	i18n.set_language(_arg("--language", "zh"))
 	root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	await _enter_phone()
 	_prefs = game.settings

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="FontFile" path="res://assets/fonts/notosansthai/font.ttf" id="thai"]
 [ext_resource type="Font" path="res://assets/fonts/generated/ui_font.tres" id="font_intl"]
 [ext_resource type="Script" path="res://game/induction/epilogue/field_epilogue.gd" id="1_report"]
 [ext_resource type="Script" path="res://game/induction/order_seal.gd" id="2_clock"]
@@ -23,9 +24,13 @@ resource_local_to_scene = true
 shader = ExtResource("8_light")
 shader_parameter/quay = ExtResource("9_storm")
 
+[sub_resource type="FontVariation" id="ThaiHeading"]
+base_font = ExtResource("thai")
+variation_opentype = {2003265652: 700}
+
 [sub_resource type="FontVariation" id="Heading"]
 base_font = ExtResource("3_serif")
-fallbacks = Array[Font]([ExtResource("font_intl")])
+fallbacks = Array[Font]([SubResource("ThaiHeading"), ExtResource("font_intl")])
 variation_opentype = {2003265652: 900}
 spacing_glyph = 3
 

@@ -171,7 +171,7 @@ V2Title/font_sizes/font_size = 64
 V2Title/fonts/font = SubResource("TitleFont")
 V2Version/base_type = &"Label"
 V2Version/colors/font_color = Color(0.72, 0.7, 0.65, 1)
-V2Version/font_sizes/font_size = 16
+V2Version/font_sizes/font_size = 18
 V2Version/fonts/font = SubResource("ItemFont")
 
 [sub_resource type="LabelSettings" id="TitleSettings"]
@@ -632,6 +632,8 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="Version" type="Label" parent="Footer"]
+custom_minimum_size = Vector2(86, 0)
+horizontal_alignment = 2
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 4

@@ -144,9 +144,9 @@ func _goal(chapter: int, mark: int) -> String:
 			if mark == 1:
 				return GameText.text("log.express", "Now take the express lift.", {})
 			if mark == 2:
-				return GameText.text("log.brake", "Now secure the shutter.", {})
+				return GameText.text("log.brake", "Next time, pull the brake lever to seal the side door.", {})
 			return GameText.text("log.lift", "Finish both lift routes.", {})
-	return GameText.text("log.ride", "Take the gallery and stay aboard.", {})
+	return GameText.text("log.ride", "Take the west gallery and stay aboard after departure.", {})
 
 
 func _refresh() -> void:

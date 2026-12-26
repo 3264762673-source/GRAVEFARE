@@ -1,5 +1,13 @@
 # GRAVEFARE • editorial review log
 
+## 2026-12-26 · 本地多语言修复验收
+
+World 基线 e9c08ec。本次仅改工程及测试，未导出或上线。撤销历史测试中的独立选语、中文强制转英文和写入全局语言假设。保留旧偏好隔离、缺译回退、切语时播放和输入状态、旧存档路径等约束。旧物料中的标题和菜单图不可当作本轮验收依据。
+
+在导入完成的隔离项目执行 `python3 tests/localization_regression.py --tier all --out <证据目录>`。脚本检查 1910 个通过。七组回归通过，语言 25263、旧偏好 4、会话 108、五语布局 556、设置 2581、无线电字幕 32636 项断言，另有付费版生成源码测试 4 项。字体切换测试另跑通过。仅使用隔离档案。窗口有拒绝缩放日志，保留的渲染回执含 640×360、844×390、845×390 共 95 图。补充导览为 1280×720。多比例真机安全区未验收。
+
+工作区证据位于 `l10n-audit/20261226-1316/fix/`。以 `regression/final/`、`regression/release-check.json` 和分批修复后 `PROBE/` 记录为准。原清单逐项处理见 `issues.csv` 和 `checks.csv`。泰语结算标题缺字、提示宽度及法语窄空格已修。未完成全部语种语境复审和动态键枚举。平台浮窗、真实付款、导出、正式封面与宣传媒体保留待验，仍不可据此上线。
+
 [Scope A to E](../plan.md) · [Assets](assets-ledger.md) · [Original acceptance matrix](../handoff/cg-1223/03-acceptance.md)
 
 Current focus is the presentation layer and return of control in existing GameWave scenes. The current manual supersedes older edits. It requires a separate audition and mute check. Preserve original creator edits and saves. Technical control tests, playback evidence, creative approval and store access are distinct.

@@ -1,5 +1,9 @@
 # GRAVEFARE • Last Train Out
 
+## 2026-12-26 · 多语言上线修复
+
+创作者要求补查上一轮 25 项阻断检查、提供完整清单并直接修改和复测。基线为 e9c08ec，范围为官方语言托管、目录、界面与对应的回归检查。沿用五章战役和存档路径，不调整付费边界或发布。撤销本地语言选择与偏好持久化，修订自动中文回退英文的旧断言。缺译回退、运行中保留页面及游戏进度的要求仍生效。结果见[验收记录](execution/validation.md)。
+
 ## Scope and recovery • 23 December 2026
 
 The creator requests CG production and in-game integration following the [updated story and manual](handoff/cg-1223/README.md). Authoring branch `codex/mercer-checkpoint-cg`, baseline `6849d8f7` plus the creator's local Mercer work. Preserve the original projects and all five chapters. The earlier store and size exception applies only to the separate identified single-player release candidate. No paid generation, external asset upload, real payment or release of this work in progress.

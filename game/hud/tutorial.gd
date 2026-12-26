@@ -518,6 +518,8 @@ func _melee_goal_text() -> String:
 
 
 func _key_label(id: StringName) -> String:
+	if id in [&"r", &"q", &"f"]:
+		return String(id).to_upper()
 	return GameText.text("key." + String(id), String(KEY_FALLBACKS.get(id, String(id))), {})
 
 
