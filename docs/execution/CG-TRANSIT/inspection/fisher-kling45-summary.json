@@ -1,0 +1,48 @@
+{
+  "model": "kling-v4.5-preview-i2v",
+  "mode": "omni_reference",
+  "resolution": "480p",
+  "ratio": "16:9",
+  "node_id": "27ba11beb14849489b346e9e1f5c6d2c",
+  "attempts": [
+    {
+      "run_id": "1bbc5bdb2507492793385c90879c6c71",
+      "asset_id": "5a62740f3950451b9a712ba843be70c4",
+      "status": "fail",
+      "reasons": [
+        "首帧灰块",
+        "约7.1秒",
+        "VFR",
+        "AAC音轨",
+        "材质粗糙度不足"
+      ]
+    },
+    {
+      "run_id": "6fdf2c8726ae45839a8835c5640aa1ab",
+      "asset_id": "1c65c7167d6349bdb732bbea6dcb5cb8",
+      "status": "fail",
+      "reasons": [
+        "技术归一化后仍视觉不准入",
+        "盐蚀/粗糙度不足",
+        "脚底接触不可信"
+      ]
+    },
+    {
+      "run_id": "207d8b4fb1ae4e6284a4f080828b7c46",
+      "asset_id": "d5e23e2ccf9c493a9977d88f73fbb1ce",
+      "status": "fail",
+      "reasons": [
+        "首帧灰块",
+        "约7.5秒",
+        "构图过近"
+      ]
+    }
+  ],
+  "generated_count": 1,
+  "approved_count": 0,
+  "integrated_count": 0,
+  "actual_spend_display": "¥7.21",
+  "budget_remaining_display": "¥69.24",
+  "acceptance": "FAIL",
+  "next_gate": "修复材质粗糙度、盐蚀细节、脚底接触和首帧完整画面后，重新提交 T12-A 独立复审"
+}
