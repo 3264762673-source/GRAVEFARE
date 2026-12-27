@@ -150,7 +150,11 @@ func set_angular_velocity(key: String, value: Vector3) -> void:
 
 func attach(entity: SimulationEntity) -> Error:
 	var binding := entity.binding
-	if binding == null or not is_instance_valid(entity.node): return ERR_INVALID_DATA
+	if binding == null or not is_instance_valid(entity.node) or not entity.node.is_inside_tree(): return ERR_INVALID_DATA
+	var world_3d: World3D = (entity.node as Node3D).get_world_3d() if entity.node is Node3D else null
+	if entity.node is Node3D and world_3d == null: return ERR_INVALID_DATA
+	var world_2d: World2D = (entity.node as Node2D).get_world_2d() if entity.node is Node2D else null
+	if entity.node is Node2D and world_2d == null: return ERR_INVALID_DATA
 	var proxy := Proxy.new()
 	proxy.entity = entity
 	# Query dimension belongs to the entity root, including shape-less sources
@@ -196,10 +200,10 @@ func attach(entity: SimulationEntity) -> Error:
 	_visual_rids.append_array(proxy.visual_rids)
 	if entity.node is Node3D:
 		proxy.authored_3d = entity.node.global_transform
-		proxy.space = entity.node.get_world_3d().space
+		proxy.space = world_3d.space
 	if entity.node is Node2D:
 		proxy.authored_2d = entity.node.global_transform
-		proxy.space = entity.node.get_world_2d().space
+		proxy.space = world_2d.space
 	if proxy.shape_3d != null and entity.node is Node3D:
 		proxy.is_3d = true
 		# The copied capsule and its local offset are fixed until detach.
@@ -338,8 +342,13 @@ func _context(entity: SimulationEntity, orientation: Quaternion, rotation: float
 	query._failed = failed
 	if proxy == null: return query
 	var custom_3d := proxy.is_3d and proxy.backend.custom
-	if entity.node is Node3D and not custom_3d: query._space_3d = entity.node.get_world_3d().direct_space_state
-	if entity.node is Node2D: query._space_2d = entity.node.get_world_2d().direct_space_state
+	if is_instance_valid(entity.node) and entity.node.is_inside_tree():
+		if entity.node is Node3D and not custom_3d:
+			var world_3d := (entity.node as Node3D).get_world_3d()
+			if world_3d != null: query._space_3d = world_3d.direct_space_state
+		if entity.node is Node2D:
+			var world_2d := (entity.node as Node2D).get_world_2d()
+			if world_2d != null: query._space_2d = world_2d.direct_space_state
 	query._body = proxy.body
 	query._query_space = proxy.space
 	query._shape_3d = proxy.shape_3d
@@ -363,7 +372,7 @@ func _context(entity: SimulationEntity, orientation: Quaternion, rotation: float
 	query._profiles = proxy.profiles
 	query._profiles_2d = proxy.profiles_2d
 	query._collider_contact = _contact
-	if entity.node is Node2D:
+	if (is_instance_valid(entity.node) and entity.node is Node2D) or (not proxy.is_3d and proxy.backend.dimensions == 2):
 		query._collider_contact_2d = _contact_2d
 		query._source_current_2d = _current_2d.bind(proxy)
 		query._foreign_bodies_2d = _foreign_bodies_2d.bind(proxy)
@@ -411,8 +420,9 @@ static func _same_scope(a: EntityRef, b: EntityRef) -> bool:
 func _current_2d(proxy: Proxy) -> bool:
 	if proxy.retired or _proxies.get(proxy.entity.reference._key()) != proxy \
 			or not is_instance_valid(proxy.entity.node) or not is_instance_valid(proxy.entity.binding) \
-			or not proxy.entity.node.is_inside_tree() or not proxy.entity.binding.is_inside_tree() \
-			or proxy.entity.node.get_world_2d().space != proxy.space: return false
+			or not proxy.entity.node.is_inside_tree() or not proxy.entity.binding.is_inside_tree(): return false
+	var world_2d := (proxy.entity.node as Node2D).get_world_2d() if proxy.entity.node is Node2D else null
+	if world_2d == null or world_2d.space != proxy.space: return false
 	var cursor: Node = proxy.entity.binding
 	while cursor != null:
 		if cursor.is_queued_for_deletion(): return false
@@ -527,9 +537,11 @@ func _backend_binding(entity: SimulationEntity) -> BackendBinding:
 	if _backends.has(scope): return _backends[scope]
 	var binding := BackendBinding.new()
 	binding.dimensions = dimensions
+	var tree := entity.node.get_tree() if is_instance_valid(entity.node) and entity.node.is_inside_tree() else null
+	if tree == null: return binding
 	_backends[scope] = binding
 	if dimensions == 2:
-		for candidate: Node in entity.node.get_tree().get_nodes_in_group(CollisionBackend2D._GROUP):
+		for candidate: Node in tree.get_nodes_in_group(CollisionBackend2D._GROUP):
 			if not candidate is CollisionBackend2D or not _backend_in_map_2d(candidate, entity): continue
 			if binding.custom:
 				binding.error = "SYNC_COLLISION_BACKEND_INVALID"
@@ -542,7 +554,7 @@ func _backend_binding(entity: SimulationEntity) -> BackendBinding:
 			if catalog == null or not catalog.valid or not catalog.accepts_backend_2d(candidate):
 				binding.error = "SYNC_COLLISION_BACKEND_INVALID"
 		return binding
-	for candidate: Node in entity.node.get_tree().get_nodes_in_group(CollisionBackend3D._GROUP):
+	for candidate: Node in tree.get_nodes_in_group(CollisionBackend3D._GROUP):
 		if not candidate is CollisionBackend3D or not _backend_in_map(candidate, entity): continue
 		if binding.custom:
 			binding.error = "SYNC_COLLISION_BACKEND_INVALID"
@@ -562,8 +574,11 @@ static func _backend_key(reference: EntityRef, dimensions: int) -> String:
 
 func _backend_in_map_2d(backend: CollisionBackend2D, entity: SimulationEntity) -> bool:
 	if not backend.is_inside_tree() or not is_instance_valid(entity.node) or not entity.node is Node2D \
-			or not entity.node.is_inside_tree() \
-			or backend.get_viewport().find_world_2d().space != entity.node.get_world_2d().space: return false
+			or not entity.node.is_inside_tree(): return false
+	var backend_viewport := backend.get_viewport()
+	var backend_world := backend_viewport.find_world_2d() if backend_viewport != null else null
+	var entity_world := (entity.node as Node2D).get_world_2d()
+	if backend_world == null or entity_world == null or backend_world.space != entity_world.space: return false
 	var registry := Maps.find(entity.node)
 	if registry != null:
 		for host: RefCounted in registry.hosts():
@@ -607,8 +622,11 @@ func _backend_colliders_2d(source: Proxy) -> Array[CollisionCollider2D]:
 
 func _backend_in_map(backend: CollisionBackend3D, entity: SimulationEntity) -> bool:
 	if not backend.is_inside_tree() or not is_instance_valid(entity.node) or not entity.node is Node3D \
-			or not entity.node.is_inside_tree() \
-			or backend.get_viewport().find_world_3d().space != entity.node.get_world_3d().space: return false
+			or not entity.node.is_inside_tree(): return false
+	var backend_viewport := backend.get_viewport()
+	var backend_world := backend_viewport.find_world_3d() if backend_viewport != null else null
+	var entity_world := (entity.node as Node3D).get_world_3d()
+	if backend_world == null or entity_world == null or backend_world.space != entity_world.space: return false
 	var registry := Maps.find(entity.node)
 	if registry != null:
 		for host: RefCounted in registry.hosts():

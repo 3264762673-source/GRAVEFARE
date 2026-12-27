@@ -15,6 +15,8 @@ const Clock := preload("../interpolation/snapshot_interpolation/presentation_clo
 const OwnerGuard := preload("owner_prediction_guard.gd")
 const MAX_CURSOR := 9007199254740991
 const CHARACTER_REPAIR_INTERVAL_MS := 500
+const REMOTE_CHARACTER_BIRTH_REPLAY_MS := 1000
+const REMOTE_CHARACTER_BIRTH_FALLBACK_MS := 1500
 const CollisionHistory := preload("../simulation/simulation_collision_history.gd")
 const AuthorityHistory := preload("../simulation/authority_history.gd")
 const _NO_MOTION_FIELDS: Array[StringName] = []
@@ -1422,10 +1424,14 @@ func _publish_state_sets(tick: int) -> void:
 			if recovery != null and channel._uses_latest_recovery(peer) \
 					and observer.known_periods.get(key, -1) != recovery.period:
 				var entity: SimulationEntity = _runtime._typed_entities.get(key)
-				if entity != null and entity.controller == 0 and birth_replays < 2 and _native_birth_due(recovery, now):
-					birth_replays += 1
-					_replay_native_birth(peer, entity, observer, manifest, recovery)
-					if not _state_publication_current(peer, observer, manifest): break
+				var remote_birth_ok := channel._uses_remote_birth_repair(peer)
+				var native_due := _native_birth_due_for(entity, peer, recovery, now, remote_birth_ok) \
+					and is_instance_valid(entity.node) and entity.node.get_node_or_null(NodePath(_runtime.VISIBILITY_NODE)) != null
+				if native_due:
+					if birth_replays < 2:
+						birth_replays += 1
+						_replay_native_birth(peer, entity, observer, manifest, recovery)
+						if not _state_publication_current(peer, observer, manifest): break
 				elif _baseline_repair_eligible(entity, recovery) \
 						and tick >= recovery.minimum_tick and _character_repair_due(recovery, now) \
 						and (repair == null or recovery.character_repair_ms < repair.character_repair_ms):
@@ -1622,21 +1628,24 @@ func _state_set_requested(peer: int, value: Dictionary) -> void:
 		if previous != null and previous.period == entry[1]:
 			if previous.minimum_tick < entry[2]:
 				previous.minimum_tick = entry[2]
+				channel._cancel_entity_recovery(peer, key, previous.period)
 			continue
 		var recovery := Recovery.new()
 		recovery.period = entry[1]; recovery.minimum_tick = entry[2]
 		recovery.birth_requested_ms = Time.get_ticks_msec()
 		observer.pending[key] = recovery
+		if entry[2] > 0:
+			channel._cancel_entity_recovery(peer, key, entry[1])
 
 
 static func _baseline_repair_eligible(entity: SimulationEntity, recovery: Recovery) -> bool:
-	if entity == null or entity.controller < 0: return false
+	if entity == null or entity.controller < 0 or recovery.birth_replaying: return false
 	# Server entities attempt their one-shot native birth repair first, then share
 	# the paced State-channel baseline fallback if primary recovery stays stalled.
 	# Remote Characters and unconfirmed controlled owners share this fallback;
 	# already-confirmed periods are excluded by observer.known_periods.
 	if entity.controller == 0:
-		return not recovery.birth_replaying and recovery.birth_replay_ms >= 0
+		return recovery.birth_replay_ms >= 0
 	return true
 
 
@@ -1645,15 +1654,35 @@ static func _character_repair_due(recovery: Recovery, now: int) -> bool:
 	return recovery.birth_requested_ms >= 0 and now - since >= CHARACTER_REPAIR_INTERVAL_MS
 
 
+static func _native_birth_eligible(entity: SimulationEntity, peer: int, remote_character_allowed: bool = true) -> bool:
+	if entity == null or entity.controller < 0 or entity.controller == peer: return false
+	return entity.controller == 0 or remote_character_allowed
+
+
 static func _native_birth_due(recovery: Recovery, now: int) -> bool:
 	return recovery.birth_requested_ms >= 0 and recovery.birth_replay_ms < 0 \
 		and not recovery.birth_replaying and now - recovery.birth_requested_ms >= 500
 
 
+static func _native_birth_due_for(entity: SimulationEntity, peer: int, recovery: Recovery, now: int,
+		remote_character_allowed: bool = true) -> bool:
+	if not _native_birth_eligible(entity, peer, remote_character_allowed): return false
+	if entity.controller == 0: return _native_birth_due(recovery, now)
+	if recovery.birth_requested_ms < 0 or recovery.birth_replay_ms >= 0 or recovery.birth_replaying: return false
+	if now - recovery.birth_requested_ms < REMOTE_CHARACTER_BIRTH_REPLAY_MS: return false
+	# Remote Characters try State-channel baseline repair first (avoiding flicker when
+	# the native node already exists). If still unconfirmed one pacing interval later,
+	# perform one-shot native birth replay to recover a missing/lost native spawn.
+	if recovery.character_repair_ms >= 0:
+		return now - recovery.character_repair_ms >= CHARACTER_REPAIR_INTERVAL_MS
+	return now - recovery.birth_requested_ms >= REMOTE_CHARACTER_BIRTH_FALLBACK_MS
+
+
 func _replay_native_birth(peer: int, entity: SimulationEntity, observer: StateObserver,
 		manifest: PublishedLifecycle, recovery: Recovery) -> void:
 	var key := entity.reference._key()
-	if not _state_publication_current(peer, observer, manifest) or not _entity_current(entity) or entity.controller != 0 \
+	if not _state_publication_current(peer, observer, manifest) or not _entity_current(entity) \
+			or not _native_birth_eligible(entity, peer, channel._uses_remote_birth_repair(peer)) \
 			or observer.pending.get(key) != recovery or manifest.periods.get(key, -1) != recovery.period \
 			or recovery.birth_replaying or recovery.birth_replay_ms >= 0 or not is_instance_valid(entity.node): return
 	var visibility: MultiplayerSynchronizer = entity.node.get_node_or_null(NodePath(_runtime.VISIBILITY_NODE))
@@ -1665,6 +1694,7 @@ func _replay_native_birth(peer: int, entity: SimulationEntity, observer: StateOb
 	# Repeating this reset would erase usable baselines and move the ACK floor
 	# ahead of delayed receipts forever. Keep one stable floor until installation.
 	recovery.minimum_tick = maxi(recovery.minimum_tick, _authority_tick + 1)
+	channel._cancel_entity_recovery(peer, key, recovery.period)
 	var tree := _runtime.get_tree()
 	visibility.update_visibility(peer)
 	if not _owner_current():
@@ -2165,7 +2195,9 @@ func remove(entity: SimulationEntity, reason: EntitySync.RemovalReason) -> void:
 	if not is_instance_valid(entity.binding) or collision.has_body(entity):
 		_collision_ready = false
 	collision.detach(entity)
-	if _prediction != null and entity.controller == _runtime.multiplayer.get_unique_id():
+	var has_mp := _runtime.is_inside_tree() and _runtime.multiplayer != null and _runtime.multiplayer.has_multiplayer_peer()
+	var local_peer := _runtime.multiplayer.get_unique_id() if has_mp else 0
+	if _prediction != null and local_peer > 0 and entity.controller == local_peer:
 		_prediction.clear()
 		_prediction = null
 		_local_actions.clear()
@@ -2174,14 +2206,15 @@ func remove(entity: SimulationEntity, reason: EntitySync.RemovalReason) -> void:
 	if _views.has(key):
 		_views[key].buffer.clear()
 		_views.erase(key)
-	if _runtime.multiplayer.is_server():
+	if has_mp and _runtime.multiplayer.is_server():
 		var relation: RefCounted = _runtime.map_relation(entity.map_name)
 		if relation != null:
 			for change: Relation.SubjectChange in relation.remove_subject(entity.reference):
 				if _sent_views.has(change.observer): _sent_views[change.observer].erase(key)
 	for entries: Dictionary in _sent_views.values(): entries.erase(key)
 	for entries: Dictionary in _view_nonces.values(): entries.erase(key)
-	if not _authority and entity.controller == 0 and channel._uses_latest_recovery(1) and reason == EntitySync.RemovalReason.RETIRED \
+	var remote_replica := entity.controller == 0 or (local_peer > 0 and entity.controller > 0 and entity.controller != local_peer)
+	if not _authority and remote_replica and channel._uses_latest_recovery(1) and reason == EntitySync.RemovalReason.RETIRED \
 			and _state_set_manifest != null and _state_set_manifest.visible.has(key):
 		# Native visibility repair is not authoritative entity retirement. Keep
 		# the original finite fence until the replacement birth has usable State.
@@ -3202,7 +3235,8 @@ func _recover_lifecycle() -> void:
 	var age := maxi(0, raw_age - credit)
 	if age >= LIFECYCLE_RECOVERY_TIMEOUT_MS:
 		_emit_lifecycle_timeout_diagnostics(age, now)
-		_runtime._typed_fail("SYNC_LIFECYCLE_TIMEOUT", "Entity inventory or initial State could not be restored; re-enter the game")
+		if _owner_current():
+			_runtime._typed_fail("SYNC_LIFECYCLE_TIMEOUT", "Entity inventory or initial State could not be restored; re-enter the game")
 		return
 	if not channel._uses_state_sets(1): return
 	var manifest_missing := _lifecycle_assembly != null or _state_set_manifest == null \
@@ -3571,7 +3605,15 @@ func _emit_lifecycle_timeout_diagnostics(age: int, now: int) -> void:
 	var record := _lifecycle_timeout_diagnostics(age, now)
 	preload("../monitoring/sdk_log.gd").event(GameWaveLog.Level.WARN, "sync", record)
 	var metrics := SessionMetrics.instance()
-	if metrics != null: metrics._submit_lifetime("gamewave.sync_health", record)
+	if metrics != null and metrics._submit_lifetime("gamewave.sync_health", record, true):
+		return
+	var platform: Node = _runtime.get_node_or_null("/root/Platform") if is_instance_valid(_runtime) and _runtime.is_inside_tree() else null
+	var sink: Variant = platform.get("telemetry") if platform != null else null
+	if sink is Object and (metrics == null or metrics._finished or metrics._sink != sink):
+		if sink.has_method("register_default_separate_host_event_names"):
+			sink.call("register_default_separate_host_event_names", ["gamewave.sync_health"])
+		if sink.has_method("record_event"):
+			sink.call("record_event", "gamewave.sync_health", record)
 
 
 ## The existing session watchdog combines downstream progress with this age.

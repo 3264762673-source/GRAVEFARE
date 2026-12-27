@@ -67,17 +67,23 @@ func to_wire() -> Dictionary:
 	return wire
 
 ## Decode a complete host selection. Epoch zero/absence is never a default-entry
-## request here; JSON numbers must be exact positive safe integers.
+## request except for map-routed instance resumption (`map_routing == true`
+## without `wake_if_dormant`); JSON numbers must be exact safe integers.
 static func from_selection(value: Dictionary) -> WorldEntryTarget:
 	for key in ["game_id", "release_id", "world_shard_id"]:
 		if not value.get(key) is String or str(value[key]).strip_edges().is_empty(): return null
+	if value.has("wake_if_dormant") and not value.wake_if_dormant is bool: return null
+	var wake: bool = value.get("wake_if_dormant", false)
+	if value.has("map_routing") and not value.map_routing is bool: return null
+	var routed: bool = value.get("map_routing", false)
 	var epoch: Variant = value.get("expected_runtime_epoch")
+	var min_epoch := 0 if routed and not wake else 1
+	if routed and not wake and not value.has("expected_runtime_epoch"):
+		epoch = 0
 	if not (epoch is int or epoch is float): return null
-	if not is_finite(float(epoch)) or epoch < 1 or epoch > 9007199254740991 or float(epoch) != floor(float(epoch)): return null
+	if not is_finite(float(epoch)) or epoch < min_epoch or epoch > 9007199254740991 or float(epoch) != floor(float(epoch)): return null
 	var target := WorldEntryTarget.new(value.game_id, value.release_id, value.world_shard_id)
 	target.expected_runtime_epoch = int(epoch)
-	if value.has("wake_if_dormant") and not value.wake_if_dormant is bool: return null
-	target.wake_if_dormant = value.get("wake_if_dormant", false)
-	if value.has("map_routing") and not value.map_routing is bool: return null
-	target.map_routing = value.get("map_routing", false)
+	target.wake_if_dormant = wake
+	target.map_routing = routed
 	return target

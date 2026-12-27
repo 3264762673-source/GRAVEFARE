@@ -1,0 +1,92 @@
+extends Timer
+## Server-only example for the editable First 3D starter.
+const Model := preload("res://game/first_3d/player_model.gd")
+const Player := preload("res://game/first_3d/Player.tscn")
+
+var parameters: GameParameters
+var settings: GameConfigSnapshot
+var server: SessionServer
+var manager: ServerBots
+var residents: Array[ServerBots.Bot] = []
+var low_since := -1
+var fill_generation := 0
+var borrowing := false
+var retry_after := 0
+
+func _ready() -> void:
+	parameters = GameParameters.watch(self)
+	parameters.changed.connect(apply_settings, CONNECT_DEFERRED)
+	wait_time = 0.25
+	timeout.connect(_step)
+
+func start_on(host: SessionServer) -> void:
+	server = host
+	manager = ServerBots.attach(server)
+	if manager == null:
+		push_warning("Bot accounts unavailable; continuing without automatic Bots.")
+		return
+	server.quiescing.connect(stop)
+	start()
+	apply_settings(settings)
+
+func apply_settings(snapshot: GameConfigSnapshot) -> void:
+	settings = snapshot
+	if not is_instance_valid(manager) or is_stopped():
+		return
+	_update_population()
+	if snapshot != null:
+		server.parameters_applied(snapshot.revision)
+
+## Enforce reductions before checking whether another borrow is allowed.
+func _update_population() -> bool:
+	for i in range(residents.size() - 1, -1, -1):
+		if not residents[i].active:
+			residents.remove_at(i)
+	var values: Dictionary = settings.values if settings != null else {}
+	var limit := int(values.get("bot_limit", 0))
+	var humans := manager.human_players().size()
+	if not values.get("bots_enabled", false) or humans >= int(values.get("bot_human_threshold", 0)):
+		limit = 0
+	while residents.size() > limit:
+		manager.return_bot(residents.pop_back())
+	if humans == 0 or limit == 0:
+		# An empty World keeps its existing Bots for the add-on's grace period.
+		if low_since >= 0:
+			low_since = -1
+			fill_generation += 1
+		return false
+	var now := Time.get_ticks_msec()
+	if low_since < 0:
+		low_since = now
+	return residents.size() < limit and now - low_since >= int(values.get("bot_join_delay_seconds", 0)) * 1000
+
+func _step() -> void:
+	if not _update_population() or borrowing or Time.get_ticks_msec() < retry_after:
+		return
+	borrowing = true
+	# A borrow may finish after the owner switches off and back on.
+	var generation := fill_generation
+	var bot := await manager.borrow_bot("main", Player, _initial_state)
+	borrowing = false
+	if bot == null:
+		retry_after = Time.get_ticks_msec() + 2000
+		return
+	if is_stopped() or not _update_population() or generation != fill_generation:
+		manager.return_bot(bot)
+		return
+	residents.append(bot)
+	print("POPULATION_BOT_READY ", bot.user_id)
+	_walk(bot, residents.size() % 2 == 1)
+
+func _initial_state(_identity: Dictionary) -> SimState:
+	var state := Model.State.new()
+	state.progress_ready = true
+	return state
+
+func _walk(bot: ServerBots.Bot, right: bool) -> void:
+	var input := Model.Controls.new()
+	input.move = Vector2.RIGHT if right else Vector2.LEFT
+	bot.set_controls(input)
+	await get_tree().create_timer(2.0).timeout
+	if bot.active:
+		bot.set_controls(Model.Controls.new())

@@ -20,7 +20,18 @@ const ENTRIES := {
 			"ko": "이전 매치를 정리하는 중…",
 			"tr": "Önceki maç temizleniyor…",
 			"th": "กำลังล้างข้อมูลแมตช์ก่อนหน้า…",
-			"vi": "Đang dọn dẹp trận trước…"
+			"vi": "Đang dọn dẹp trận trước…",
+			"ms": "Membersihkan perlawanan sebelumnya…",
+			"ro": "Se curăță meciul anterior…",
+			"uk": "Очищення попереднього матчу…",
+			"bg": "Изчистване на предишния мач…",
+			"sv": "Rensar föregående match…",
+			"no": "Rydder opp etter forrige kamp…",
+			"da": "Rydder op efter forrige kamp…",
+			"hi": "पिछले मैच को साफ़ किया जा रहा है…",
+			"bn": "আগের ম্যাচ পরিষ্কার করা হচ্ছে…",
+			"ta": "முந்தைய ஆட்டத்தைச் சுத்தப்படுத்துகிறது…",
+			"te": "మునుపటి మ్యాచ్‌ను శుభ్రపరుస్తోంది…"
 		}
 	},
 	"sdk.connecting": {
@@ -42,7 +53,18 @@ const ENTRIES := {
 			"ko": "연결 중…",
 			"tr": "Bağlanıyor…",
 			"th": "กำลังเชื่อมต่อ…",
-			"vi": "Đang kết nối…"
+			"vi": "Đang kết nối…",
+			"ms": "Menyambung…",
+			"ro": "Se conectează…",
+			"uk": "Підключення…",
+			"bg": "Свързване…",
+			"sv": "Ansluter…",
+			"no": "Kobler til…",
+			"da": "Opretter forbindelse…",
+			"hi": "कनेक्ट हो रहा है…",
+			"bn": "সংযোগ করা হচ্ছে…",
+			"ta": "இணைக்கிறது…",
+			"te": "కనెక్ట్ అవుతోంది…"
 		}
 	},
 	"sdk.cancel": {
@@ -64,7 +86,18 @@ const ENTRIES := {
 			"ko": "취소",
 			"tr": "İptal",
 			"th": "ยกเลิก",
-			"vi": "Hủy"
+			"vi": "Hủy",
+			"ms": "Batal",
+			"ro": "Anulează",
+			"uk": "Скасувати",
+			"bg": "Отказ",
+			"sv": "Avbryt",
+			"no": "Avbryt",
+			"da": "Annuller",
+			"hi": "रद्द करें",
+			"bn": "বাতিল",
+			"ta": "ரத்து செய்",
+			"te": "రద్దు చేయి"
 		}
 	},
 	"sdk.connection_failed": {
@@ -86,7 +119,18 @@ const ENTRIES := {
 			"ko": "연결 실패",
 			"tr": "Bağlantı başarısız oldu",
 			"th": "การเชื่อมต่อล้มเหลว",
-			"vi": "Kết nối thất bại"
+			"vi": "Kết nối thất bại",
+			"ms": "Sambungan gagal",
+			"ro": "Conectare eșuată",
+			"uk": "Помилка підключення",
+			"bg": "Неуспешна връзка",
+			"sv": "Anslutningen misslyckades",
+			"no": "Tilkoblingen mislyktes",
+			"da": "Forbindelse mislykkedes",
+			"hi": "कनेक्शन विफल",
+			"bn": "সংযোগ ব্যর্থ হয়েছে",
+			"ta": "இணைப்பு தோல்வி",
+			"te": "కనెక్షన్ విఫలమైంది"
 		}
 	},
 	"sdk.starting_game": {
@@ -108,7 +152,18 @@ const ENTRIES := {
 			"ko": "게임 시작 중…",
 			"tr": "Oyun başlatılıyor…",
 			"th": "กำลังเริ่มเกม…",
-			"vi": "Đang khởi động trò chơi…"
+			"vi": "Đang khởi động trò chơi…",
+			"ms": "Memulakan permainan…",
+			"ro": "Se pornește jocul…",
+			"uk": "Запуск гри…",
+			"bg": "Стартиране на играта…",
+			"sv": "Startar spelet…",
+			"no": "Starter spillet…",
+			"da": "Starter spil…",
+			"hi": "गेम शुरू हो रहा है…",
+			"bn": "গেম শুরু হচ্ছে…",
+			"ta": "விளையாட்டு தொடங்குகிறது…",
+			"te": "గేమ్ ప్రారంభమవుతోంది…"
 		}
 	},
 	"sdk.server": {
@@ -130,7 +185,18 @@ const ENTRIES := {
 			"ko": "서버",
 			"tr": "Sunucu",
 			"th": "เซิร์ฟเวอร์",
-			"vi": "Máy chủ"
+			"vi": "Máy chủ",
+			"ms": "Pelayan",
+			"ro": "Server",
+			"uk": "Сервер",
+			"bg": "Сървър",
+			"sv": "Server",
+			"no": "Server",
+			"da": "Server",
+			"hi": "सर्वर",
+			"bn": "সার্ভার",
+			"ta": "சர்வர்",
+			"te": "సర్వర్"
 		}
 	},
 	"sdk.room": {
@@ -152,7 +218,18 @@ const ENTRIES := {
 			"ko": "방",
 			"tr": "Oda",
 			"th": "ห้อง",
-			"vi": "Phòng"
+			"vi": "Phòng",
+			"ms": "Bilik",
+			"ro": "Cameră",
+			"uk": "Кімната",
+			"bg": "Стая",
+			"sv": "Rum",
+			"no": "Rom",
+			"da": "Rum",
+			"hi": "रूम",
+			"bn": "রুম",
+			"ta": "அறை",
+			"te": "రూమ్"
 		}
 	},
 	"sdk.run": {
@@ -174,7 +251,18 @@ const ENTRIES := {
 			"ko": "매치",
 			"tr": "Maç",
 			"th": "แมตช์",
-			"vi": "Trận đấu"
+			"vi": "Trận đấu",
+			"ms": "Perlawanan",
+			"ro": "Meci",
+			"uk": "Матч",
+			"bg": "Мач",
+			"sv": "Match",
+			"no": "Kamp",
+			"da": "Kamp",
+			"hi": "मैच",
+			"bn": "ম্যাচ",
+			"ta": "ஆட்டம்",
+			"te": "మ్యాచ్"
 		}
 	},
 	"sdk.world": {
@@ -196,7 +284,18 @@ const ENTRIES := {
 			"ko": "월드",
 			"tr": "Dünya",
 			"th": "โลก",
-			"vi": "Thế giới"
+			"vi": "Thế giới",
+			"ms": "Dunia",
+			"ro": "Lume",
+			"uk": "Світ",
+			"bg": "Свят",
+			"sv": "Värld",
+			"no": "Verden",
+			"da": "Verden",
+			"hi": "वर्ल्ड",
+			"bn": "ওয়ার্ল্ড",
+			"ta": "உலகம்",
+			"te": "వరల్డ్"
 		}
 	},
 	"sdk.map": {
@@ -218,7 +317,18 @@ const ENTRIES := {
 			"ko": "맵",
 			"tr": "Harita",
 			"th": "แผนที่",
-			"vi": "Bản đồ"
+			"vi": "Bản đồ",
+			"ms": "Peta",
+			"ro": "Hartă",
+			"uk": "Мапа",
+			"bg": "Карта",
+			"sv": "Karta",
+			"no": "Kart",
+			"da": "Kort",
+			"hi": "मैप",
+			"bn": "ম্যাপ",
+			"ta": "வரைபடம்",
+			"te": "మ్యాప్"
 		}
 	},
 	"sdk.message": {
@@ -240,7 +350,18 @@ const ENTRIES := {
 			"ko": "메시지",
 			"tr": "Mesaj",
 			"th": "ข้อความ",
-			"vi": "Tin nhắn"
+			"vi": "Tin nhắn",
+			"ms": "Mesej",
+			"ro": "Mesaj",
+			"uk": "Повідомлення",
+			"bg": "Съобщение",
+			"sv": "Meddelande",
+			"no": "Melding",
+			"da": "Besked",
+			"hi": "संदेश",
+			"bn": "বার্তা",
+			"ta": "செய்தி",
+			"te": "సందేశం"
 		}
 	},
 	"sdk.send": {
@@ -262,7 +383,18 @@ const ENTRIES := {
 			"ko": "보내기",
 			"tr": "Gönder",
 			"th": "ส่ง",
-			"vi": "Gửi"
+			"vi": "Gửi",
+			"ms": "Hantar",
+			"ro": "Trimite",
+			"uk": "Надіслати",
+			"bg": "Изпрати",
+			"sv": "Skicka",
+			"no": "Send",
+			"da": "Send",
+			"hi": "भेजें",
+			"bn": "পাঠান",
+			"ta": "அனுப்பு",
+			"te": "పంపు"
 		}
 	},
 	"sdk.sending": {
@@ -284,7 +416,18 @@ const ENTRIES := {
 			"ko": "전송 중...",
 			"tr": "Gönderiliyor...",
 			"th": "กำลังส่ง...",
-			"vi": "Đang gửi..."
+			"vi": "Đang gửi...",
+			"ms": "Menghantar...",
+			"ro": "Se trimite...",
+			"uk": "Надсилання...",
+			"bg": "Изпращане...",
+			"sv": "Skickar...",
+			"no": "Sender...",
+			"da": "Sender...",
+			"hi": "भेजा जा रहा है...",
+			"bn": "পাঠানো হচ্ছে...",
+			"ta": "அனுப்புகிறது...",
+			"te": "పంపుతోంది..."
 		}
 	},
 	"sdk.this_chat_scope_is_unavailable": {
@@ -306,7 +449,18 @@ const ENTRIES := {
 			"ko": "이 채팅 범위는 사용할 수 없습니다",
 			"tr": "Bu sohbet kapsamı kullanılamıyor",
 			"th": "ขอบเขตแชทนี้ไม่พร้อมใช้งาน",
-			"vi": "Phạm vi trò chuyện này không khả dụng"
+			"vi": "Phạm vi trò chuyện này không khả dụng",
+			"ms": "Skop sembang ini tidak tersedia",
+			"ro": "Acest domeniu de chat nu este disponibil",
+			"uk": "Цей канал чату недоступний",
+			"bg": "Този обхват на чата не е наличен",
+			"sv": "Det här chattomfånget är inte tillgängligt",
+			"no": "Dette chatområdet er ikke tilgjengelig",
+			"da": "Dette chatområde er ikke tilgængeligt",
+			"hi": "यह चैट दायरा उपलब्ध नहीं है",
+			"bn": "এই চ্যাট পরিসরটি উপলব্ধ নয়",
+			"ta": "இந்த அரட்டை வரம்பு கிடைக்கவில்லை",
+			"te": "ఈ చాట్ పరిధి అందుబాటులో లేదు"
 		}
 	},
 	"sdk.system": {
@@ -328,7 +482,18 @@ const ENTRIES := {
 			"ko": "시스템",
 			"tr": "Sistem",
 			"th": "ระบบ",
-			"vi": "Hệ thống"
+			"vi": "Hệ thống",
+			"ms": "Sistem",
+			"ro": "Sistem",
+			"uk": "Система",
+			"bg": "Система",
+			"sv": "System",
+			"no": "System",
+			"da": "System",
+			"hi": "सिस्टम",
+			"bn": "সিস্টেম",
+			"ta": "கணினி",
+			"te": "సిస్టమ్"
 		}
 	},
 	"sdk.history_could_not_be_loaded_live_chat_is_still_available": {
@@ -350,7 +515,18 @@ const ENTRIES := {
 			"ko": "기록을 불러올 수 없습니다. 실시간 채팅은 여전히 가능합니다",
 			"tr": "Geçmiş yüklenemedi; canlı sohbet hâlâ kullanılabilir",
 			"th": "ไม่สามารถโหลดประวัติได้ แต่แชทสดยังใช้งานได้",
-			"vi": "Không thể tải lịch sử; trò chuyện trực tiếp vẫn khả dụng"
+			"vi": "Không thể tải lịch sử; trò chuyện trực tiếp vẫn khả dụng",
+			"ms": "Sejarah tidak dapat dimuatkan; sembang langsung masih tersedia",
+			"ro": "Istoricul nu a putut fi încărcat; chatul live este în continuare disponibil",
+			"uk": "Не вдалося завантажити історію; чат у реальному часі все ще доступний",
+			"bg": "Историята не можа да се зареди; чатът на живо все още е наличен",
+			"sv": "Historiken kunde inte laddas; livechatten är fortfarande tillgänglig",
+			"no": "Historikken kunne ikke lastes inn; direktechat er fortsatt tilgjengelig",
+			"da": "Historikken kunne ikke indlæses; livechat er stadig tilgængelig",
+			"hi": "इतिहास लोड नहीं हो सका; लाइव चैट अभी भी उपलब्ध है",
+			"bn": "ইতিহাস লোড করা যায়নি; লাইভ চ্যাট এখনও উপলব্ধ রয়েছে",
+			"ta": "வரலாற்றை ஏற்ற முடியவில்லை; நேரடி அரட்டை இன்னும் கிடைக்கிறது",
+			"te": "చరిత్ర లోడ్ కాలేదు; లైవ్ చాట్ ఇంకా అందుబాటులో ఉంది"
 		}
 	},
 	"sdk.settings": {
@@ -372,7 +548,18 @@ const ENTRIES := {
 			"ko": "설정",
 			"tr": "Ayarlar",
 			"th": "การตั้งค่า",
-			"vi": "Cài đặt"
+			"vi": "Cài đặt",
+			"ms": "Tetapan",
+			"ro": "Setări",
+			"uk": "Налаштування",
+			"bg": "Настройки",
+			"sv": "Inställningar",
+			"no": "Innstillinger",
+			"da": "Indstillinger",
+			"hi": "सेटिंग्स",
+			"bn": "সেটিংস",
+			"ta": "அமைப்புகள்",
+			"te": "సెట్టింగ్‌లు"
 		}
 	},
 	"sdk.close": {
@@ -394,7 +581,18 @@ const ENTRIES := {
 			"ko": "닫기",
 			"tr": "Kapat",
 			"th": "ปิด",
-			"vi": "Đóng"
+			"vi": "Đóng",
+			"ms": "Tutup",
+			"ro": "Închide",
+			"uk": "Закрити",
+			"bg": "Затвори",
+			"sv": "Stäng",
+			"no": "Lukk",
+			"da": "Luk",
+			"hi": "बंद करें",
+			"bn": "বন্ধ করুন",
+			"ta": "மூடு",
+			"te": "మూసివేయి"
 		}
 	},
 	"sdk.restore_defaults": {
@@ -416,7 +614,18 @@ const ENTRIES := {
 			"ko": "기본값 복원",
 			"tr": "Varsayılanları geri yükle",
 			"th": "คืนค่าเริ่มต้น",
-			"vi": "Khôi phục mặc định"
+			"vi": "Khôi phục mặc định",
+			"ms": "Pulihkan lalai",
+			"ro": "Restabilește valorile implicite",
+			"uk": "Скинути до стандартних",
+			"bg": "Възстанови стандартните",
+			"sv": "Återställ standard",
+			"no": "Gjenopprett standard",
+			"da": "Gendan standard",
+			"hi": "डिफ़ॉल्ट पुनर्स्थापित करें",
+			"bn": "ডিফল্ট পুনরুদ্ধার করুন",
+			"ta": "இயல்புநிலையை மீட்டெடு",
+			"te": "డిఫాల్ట్‌లను పునరుద్ధరించు"
 		}
 	},
 	"sdk.audio": {
@@ -438,7 +647,18 @@ const ENTRIES := {
 			"ko": "오디오",
 			"tr": "Ses",
 			"th": "เสียง",
-			"vi": "Âm thanh"
+			"vi": "Âm thanh",
+			"ms": "Audio",
+			"ro": "Audio",
+			"uk": "Звук",
+			"bg": "Аудио",
+			"sv": "Ljud",
+			"no": "Lyd",
+			"da": "Lyd",
+			"hi": "ऑडियो",
+			"bn": "অডিও",
+			"ta": "ஒலி",
+			"te": "ఆడియో"
 		}
 	},
 	"sdk.controls": {
@@ -460,7 +680,18 @@ const ENTRIES := {
 			"ko": "컨트롤",
 			"tr": "Kontroller",
 			"th": "การควบคุม",
-			"vi": "Điều khiển"
+			"vi": "Điều khiển",
+			"ms": "Kawalan",
+			"ro": "Comenzi",
+			"uk": "Керування",
+			"bg": "Управление",
+			"sv": "Kontroller",
+			"no": "Kontroller",
+			"da": "Styring",
+			"hi": "नियंत्रण",
+			"bn": "নিয়ন্ত্রণ",
+			"ta": "கட்டுப்பாடுகள்",
+			"te": "నియంత్రణలు"
 		}
 	},
 	"sdk.other_controls": {
@@ -482,7 +713,18 @@ const ENTRIES := {
 			"ko": "기타 컨트롤",
 			"tr": "Diğer kontroller",
 			"th": "การควบคุมอื่นๆ",
-			"vi": "Điều khiển khác"
+			"vi": "Điều khiển khác",
+			"ms": "Kawalan lain",
+			"ro": "Alte comenzi",
+			"uk": "Інше керування",
+			"bg": "Други контроли",
+			"sv": "Övriga kontroller",
+			"no": "Andre kontroller",
+			"da": "Andre kontroller",
+			"hi": "अन्य नियंत्रण",
+			"bn": "অন্যান্য নিয়ন্ত্রণ",
+			"ta": "பிற கட்டுப்பாடுகள்",
+			"te": "ఇతర నియంత్రణలు"
 		}
 	},
 	"sdk.press_a_key_for_s_esc_cancels": {
@@ -504,7 +746,18 @@ const ENTRIES := {
 			"ko": "%s에 대한 키를 누르세요 (Esc로 취소)",
 			"tr": "%s için bir tuşa basın (Esc iptal eder)",
 			"th": "กดปุ่มสำหรับ %s (Esc เพื่อยกเลิก)",
-			"vi": "Nhấn một phím cho %s (Esc để hủy)"
+			"vi": "Nhấn một phím cho %s (Esc để hủy)",
+			"ms": "Tekan kekunci untuk %s (Esc untuk batal)",
+			"ro": "Apasă o tastă pentru %s (Esc anulează)",
+			"uk": "Натисніть клавішу для %s (Esc — скасувати)",
+			"bg": "Натиснете клавиш за %s (Esc отменя)",
+			"sv": "Tryck på en tangent för %s (Esc avbryter)",
+			"no": "Trykk en tast for %s (Esc avbryter)",
+			"da": "Tryk på en tast for %s (Esc annullerer)",
+			"hi": "%s के लिए कुंजी दबाएँ (Esc से रद्द)",
+			"bn": "%s-এর জন্য একটি কী চাপুন (Esc বাতিল করে)",
+			"ta": "%s-க்கு ஒரு விசையை அழுத்தவும் (Esc ரத்து செய்யும்)",
+			"te": "%s కోసం ఒక కీ నొక్కండి (Esc రద్దు చేస్తుంది)"
 		}
 	},
 	"sdk.mute": {
@@ -526,7 +779,18 @@ const ENTRIES := {
 			"ko": "음소거",
 			"tr": "Sessize al",
 			"th": "ปิดเสียง",
-			"vi": "Tắt tiếng"
+			"vi": "Tắt tiếng",
+			"ms": "Senyap",
+			"ro": "Mut",
+			"uk": "Вимкнути звук",
+			"bg": "Заглуши",
+			"sv": "Ljud av",
+			"no": "Demp",
+			"da": "Lydløs",
+			"hi": "म्यूट",
+			"bn": "নিঃশব্দ",
+			"ta": "ஒலியடக்கு",
+			"te": "మ్యూట్"
 		}
 	},
 	"sdk.reset": {
@@ -548,7 +812,18 @@ const ENTRIES := {
 			"ko": "초기화",
 			"tr": "Sıfırla",
 			"th": "รีเซ็ต",
-			"vi": "Đặt lại"
+			"vi": "Đặt lại",
+			"ms": "Set semula",
+			"ro": "Resetează",
+			"uk": "Скинути",
+			"bg": "Нулирай",
+			"sv": "Återställ",
+			"no": "Tilbakestill",
+			"da": "Nulstil",
+			"hi": "रीसेट",
+			"bn": "রিসেট",
+			"ta": "மீட்டமை",
+			"te": "రీసెట్"
 		}
 	},
 	"sdk.game_id_is_missing_or_invalid_changes_will_not_be_saved": {
@@ -570,7 +845,18 @@ const ENTRIES := {
 			"ko": "게임 ID가 없거나 유효하지 않습니다. 변경 사항이 저장되지 않습니다.",
 			"tr": "Oyun kimliği eksik veya geçersiz; değişiklikler kaydedilmeyecek.",
 			"th": "ไม่มี ID เกมหรือไม่ถูกต้อง การเปลี่ยนแปลงจะไม่ถูกบันทึก",
-			"vi": "Thiếu ID trò chơi hoặc không hợp lệ; thay đổi sẽ không được lưu."
+			"vi": "Thiếu ID trò chơi hoặc không hợp lệ; thay đổi sẽ không được lưu.",
+			"ms": "ID permainan tiada atau tidak sah; perubahan tidak akan disimpan.",
+			"ro": "ID-ul jocului lipsește sau este nevalid; modificările nu vor fi salvate.",
+			"uk": "ID гри відсутній або недійсний; зміни не буде збережено.",
+			"bg": "ID на играта липсва или е невалиден; промените няма да бъдат запазени.",
+			"sv": "Spel-ID saknas eller är ogiltigt; ändringar sparas inte.",
+			"no": "Spill-ID mangler eller er ugyldig; endringer blir ikke lagret.",
+			"da": "Spil-ID mangler eller er ugyldigt; ændringer gemmes ikke.",
+			"hi": "गेम ID अनुपस्थित या अमान्य है; परिवर्तन सहेजे नहीं जाएँगे।",
+			"bn": "গেম ID অনুপস্থিত বা অবৈধ; পরিবর্তনগুলি সংরক্ষণ করা হবে না।",
+			"ta": "விளையாட்டு ID இல்லை அல்லது தவறானது; மாற்றங்கள் சேமிக்கப்படாது.",
+			"te": "గేమ్ ID లేదు లేదా చెల్లదు; మార్పులు సేవ్ చేయబడవు."
 		}
 	},
 	"sdk.preferences_could_not_be_read_defaults_are_active": {
@@ -592,7 +878,18 @@ const ENTRIES := {
 			"ko": "환경설정을 읽을 수 없습니다. 기본값이 활성화됩니다.",
 			"tr": "Tercihler okunamadı; varsayılanlar etkin.",
 			"th": "ไม่สามารถอ่านค่าที่ตั้งไว้ได้ กำลังใช้ค่าเริ่มต้น",
-			"vi": "Không thể đọc tùy chọn; đang áp dụng mặc định."
+			"vi": "Không thể đọc tùy chọn; đang áp dụng mặc định.",
+			"ms": "Keutamaan tidak dapat dibaca; tetapan lalai sedang aktif.",
+			"ro": "Preferințele nu au putut fi citite; valorile implicite sunt active.",
+			"uk": "Не вдалося прочитати налаштування; діють стандартні значення.",
+			"bg": "Предпочитанията не можаха да бъдат прочетени; активни са стандартните.",
+			"sv": "Inställningarna kunde inte läsas; standardvärden är aktiva.",
+			"no": "Innstillinger kunne ikke leses; standardverdier er aktive.",
+			"da": "Præferencer kunne ikke læses; standardindstillinger er aktive.",
+			"hi": "प्राथमिकताएँ पढ़ी नहीं जा सकीं; डिफ़ॉल्ट सेटिंग्स सक्रिय हैं।",
+			"bn": "পছন্দগুলি পড়া যায়নি; ডিফল্ট সেটিংস সক্রিয় আছে।",
+			"ta": "விருப்பங்களைப் படிக்க முடியவில்லை; இயல்புநிலைகள் செயலில் உள்ளன.",
+			"te": "ప్రాధాన్యతలు చదవలేకపోయాము; డిఫాల్ట్ సెట్టింగ్‌లు సక్రియంగా ఉన్నాయి."
 		}
 	},
 	"sdk.preferences_are_from_a_newer_version_changes_will_not_be_saved": {
@@ -614,7 +911,18 @@ const ENTRIES := {
 			"ko": "환경설정이 최신 버전에서 가져온 것입니다. 변경 사항이 저장되지 않습니다.",
 			"tr": "Tercihler daha yeni bir sürümden; değişiklikler kaydedilmeyecek.",
 			"th": "ค่าที่ตั้งไว้มาจากเวอร์ชันที่ใหม่กว่า การเปลี่ยนแปลงจะไม่ถูกบันทึก",
-			"vi": "Tùy chọn thuộc phiên bản mới hơn; thay đổi sẽ không được lưu."
+			"vi": "Tùy chọn thuộc phiên bản mới hơn; thay đổi sẽ không được lưu.",
+			"ms": "Keutamaan berasal daripada versi lebih baharu; perubahan tidak akan disimpan.",
+			"ro": "Preferințele provin dintr-o versiune mai nouă; modificările nu vor fi salvate.",
+			"uk": "Налаштування з новішої версії; зміни не буде збережено.",
+			"bg": "Предпочитанията са от по-нова версия; промените няма да бъдат запазени.",
+			"sv": "Inställningarna kommer från en nyare version; ändringar sparas inte.",
+			"no": "Innstillinger er fra en nyere versjon; endringer blir ikke lagret.",
+			"da": "Præferencer er fra en nyere version; ændringer gemmes ikke.",
+			"hi": "प्राथमिकताएँ नए संस्करण की हैं; परिवर्तन सहेजे नहीं जाएँगे।",
+			"bn": "পছন্দগুলি নতুন সংস্করণের; পরিবর্তনগুলি সংরক্ষণ করা হবে না।",
+			"ta": "விருப்பங்கள் புதிய பதிப்பிலிருந்து வந்தவை; மாற்றங்கள் சேமிக்கப்படாது.",
+			"te": "ప్రాధాన్యతలు కొత్త వెర్షన్‌కు చెందినవి; మార్పులు సేవ్ చేయబడవు."
 		}
 	},
 	"sdk.preferences_format_is_invalid_defaults_are_active": {
@@ -636,7 +944,18 @@ const ENTRIES := {
 			"ko": "환경설정 형식이 유효하지 않습니다. 기본값이 활성화됩니다.",
 			"tr": "Tercih biçimi geçersiz; varsayılanlar etkin.",
 			"th": "รูปแบบค่าที่ตั้งไว้ไม่ถูกต้อง กำลังใช้ค่าเริ่มต้น",
-			"vi": "Định dạng tùy chọn không hợp lệ; đang áp dụng mặc định."
+			"vi": "Định dạng tùy chọn không hợp lệ; đang áp dụng mặc định.",
+			"ms": "Format keutamaan tidak sah; tetapan lalai sedang aktif.",
+			"ro": "Formatul preferințelor nu este valid; valorile implicite sunt active.",
+			"uk": "Недійсний формат налаштувань; діють стандартні значення.",
+			"bg": "Форматът на предпочитанията е невалиден; активни са стандартните.",
+			"sv": "Inställningsformatet är ogiltigt; standardvärden är aktiva.",
+			"no": "Innstillingsformatet er ugyldig; standardverdier er aktive.",
+			"da": "Præferenceformatet er ugyldigt; standardindstillinger er aktive.",
+			"hi": "प्राथमिकता प्रारूप अमान्य है; डिफ़ॉल्ट सेटिंग्स सक्रिय हैं।",
+			"bn": "পছন্দের বিন্যাস অবৈধ; ডিফল্ট সেটিংস সক্রিয় আছে।",
+			"ta": "விருப்ப வடிவம் தவறானது; இயல்புநிலைகள் செயலில் உள்ளன.",
+			"te": "ప్రాధాన్యత ఫార్మాట్ చెల్లదు; డిఫాల్ట్ సెట్టింగ్‌లు సక్రియంగా ఉన్నాయి."
 		}
 	},
 	"sdk.this_action_changed_its_primary_key_cannot_be_edited": {
@@ -658,7 +977,18 @@ const ENTRIES := {
 			"ko": "이 동작이 변경되었습니다. 기본 키는 편집할 수 없습니다.",
 			"tr": "Bu eylem değişti; birincil tuşu düzenlenemez.",
 			"th": "การกระทำนี้เปลี่ยนไปแล้ว ไม่สามารถแก้ไขปุ่มหลักได้",
-			"vi": "Hành động này đã thay đổi; không thể chỉnh sửa phím chính."
+			"vi": "Hành động này đã thay đổi; không thể chỉnh sửa phím chính.",
+			"ms": "Tindakan ini telah berubah; kekunci utamanya tidak boleh diedit.",
+			"ro": "Această acțiune s-a schimbat; tasta sa principală nu poate fi editată.",
+			"uk": "Ця дія змінилася; її основну клавішу не можна змінити.",
+			"bg": "Това действие се е променило; основният му клавиш не може да се редактира.",
+			"sv": "Denna åtgärd ändrades; dess primära tangent kan inte redigeras.",
+			"no": "Denne handlingen ble endret; hovedtasten kan ikke redigeres.",
+			"da": "Denne handling er ændret; dens primære tast kan ikke redigeres.",
+			"hi": "यह क्रिया बदल गई है; इसकी मुख्य कुंजी संपादित नहीं की जा सकती।",
+			"bn": "এই ক্রিয়াটি পরিবর্তিত হয়েছে; এর প্রাথমিক কী সম্পাদনা করা যাবে না।",
+			"ta": "இந்தச் செயல் மாறிவிட்டது; அதன் முதன்மை விசையைத் திருத்த முடியாது.",
+			"te": "ఈ చర్య మారింది; దీని ప్రాథమిక కీని సవరించలేము."
 		}
 	},
 	"sdk.that_key_is_already_used_by_another_gameplay_action": {
@@ -680,7 +1010,18 @@ const ENTRIES := {
 			"ko": "해당 키는 이미 다른 게임 플레이 동작에서 사용 중입니다.",
 			"tr": "Bu tuş zaten başka bir oynanış eylemi tarafından kullanılıyor.",
 			"th": "ปุ่มนั้นถูกใช้งานโดยการกระทำอื่นในเกมแล้ว",
-			"vi": "Phím đó đã được dùng cho một hành động khác."
+			"vi": "Phím đó đã được dùng cho một hành động khác.",
+			"ms": "Kekunci itu sudah digunakan oleh tindakan permainan lain.",
+			"ro": "Acea tastă este deja folosită de o altă acțiune de joc.",
+			"uk": "Цю клавішу вже використовує інша ігрова дія.",
+			"bg": "Този клавиш вече се използва от друго игрово действие.",
+			"sv": "Den tangenten används redan av en annan spelåtgärd.",
+			"no": "Den tasten brukes allerede av en annen spillhandling.",
+			"da": "Den tast bruges allerede af en anden spilhandling.",
+			"hi": "वह कुंजी पहले से ही किसी अन्य गेमप्ले क्रिया द्वारा उपयोग में है।",
+			"bn": "সেই কী ইতিমধ্যে অন্য একটি গেমপ্লে ক্রিয়ায় ব্যবহৃত হচ্ছে।",
+			"ta": "அந்த விசை ஏற்கனவே மற்றொரு விளையாட்டு செயலால் பயன்படுத்தப்படுகிறது.",
+			"te": "ఆ కీ ఇప్పటికే మరొక గేమ్‌ప్లే చర్య ద్వారా ఉపయోగించబడుతోంది."
 		}
 	},
 	"sdk.a_default_key_is_already_used_by_another_gameplay_action": {
@@ -702,7 +1043,18 @@ const ENTRIES := {
 			"ko": "기본 키가 이미 다른 게임 플레이 동작에서 사용 중입니다.",
 			"tr": "Varsayılan bir tuş zaten başka bir oynanış eylemi tarafından kullanılıyor.",
 			"th": "ปุ่มเริ่มต้นถูกใช้งานโดยการกระทำอื่นในเกมแล้ว",
-			"vi": "Một phím mặc định đã được dùng cho hành động khác."
+			"vi": "Một phím mặc định đã được dùng cho hành động khác.",
+			"ms": "Kekunci lalai sudah digunakan oleh tindakan permainan lain.",
+			"ro": "O tastă implicită este deja folosită de o altă acțiune de joc.",
+			"uk": "Стандартну клавішу вже використовує інша ігрова дія.",
+			"bg": "Стандартен клавиш вече се използва от друго игрово действие.",
+			"sv": "En standardtangent används redan av en annan spelåtgärd.",
+			"no": "En standardtast brukes allerede av en annen spillhandling.",
+			"da": "En standardtast bruges allerede af en anden spilhandling.",
+			"hi": "एक डिफ़ॉल्ट कुंजी पहले से ही किसी अन्य गेमप्ले क्रिया द्वारा उपयोग में है।",
+			"bn": "একটি ডিফল্ট কী ইতিমধ্যে অন্য একটি গেমপ্লে ক্রিয়ায় ব্যবহৃত হচ্ছে।",
+			"ta": "ஒரு இயல்புநிலை விசை ஏற்கனவே மற்றொரு விளையாட்டு செயலால் பயன்படுத்தப்படுகிறது.",
+			"te": "ఒక డిఫాల్ట్ కీ ఇప్పటికే మరొక గేమ్‌ప్లే చర్య ద్వారా ఉపయోగించబడుతోంది."
 		}
 	},
 	"sdk.conflicting_saved_keys_were_ignored": {
@@ -724,7 +1076,18 @@ const ENTRIES := {
 			"ko": "충돌하는 저장된 키는 무시되었습니다.",
 			"tr": "Çakışan kayıtlı tuşlar yoksayıldı.",
 			"th": "ระบบละเว้นปุ่มที่บันทึกไว้ซึ่งขัดแย้งกัน",
-			"vi": "Các phím đã lưu bị xung đột đã được bỏ qua."
+			"vi": "Các phím đã lưu bị xung đột đã được bỏ qua.",
+			"ms": "Kekunci tersimpan yang bercanggah telah diabaikan.",
+			"ro": "Tastele salvate aflate în conflict au fost ignorate.",
+			"uk": "Конфліктні збережені клавіші проігноровано.",
+			"bg": "Конфликтните запазени клавиши бяха игнорирани.",
+			"sv": "Sparade tangenter i konflikt ignorerades.",
+			"no": "Lagrede taster i konflikt ble ignorert.",
+			"da": "Modstridende gemte taster blev ignoreret.",
+			"hi": "टकराव वाली सहेजी गई कुंजियों को अनदेखा किया गया।",
+			"bn": "সংঘাতপূর্ণ সংরক্ষিত কী উপেক্ষা করা হয়েছে।",
+			"ta": "முரண்படும் சேமித்த விசைகள் புறக்கணிக்கப்பட்டன.",
+			"te": "విరుద్ధమైన సేవ్ చేసిన కీలు విస్మరించబడ్డాయి."
 		}
 	},
 	"sdk.preferences_could_not_be_saved": {
@@ -746,7 +1109,18 @@ const ENTRIES := {
 			"ko": "환경설정을 저장할 수 없습니다.",
 			"tr": "Tercihler kaydedilemedi.",
 			"th": "ไม่สามารถบันทึกค่าที่ตั้งไว้ได้",
-			"vi": "Không thể lưu tùy chọn."
+			"vi": "Không thể lưu tùy chọn.",
+			"ms": "Keutamaan tidak dapat disimpan.",
+			"ro": "Preferințele nu au putut fi salvate.",
+			"uk": "Не вдалося зберегти налаштування.",
+			"bg": "Предпочитанията не можаха да бъдат запазени.",
+			"sv": "Inställningarna kunde inte sparas.",
+			"no": "Innstillingene kunne ikke lagres.",
+			"da": "Præferencer kunne ikke gemmes.",
+			"hi": "प्राथमिकताएँ सहेजी नहीं जा सकीं।",
+			"bn": "পছন্দগুলি সংরক্ষণ করা যায়নি।",
+			"ta": "விருப்பங்களைச் சேமிக்க முடியவில்லை.",
+			"te": "ప్రాధాన్యతలు సేవ్ చేయబడలేదు."
 		}
 	},
 	"sdk.visible_to_room_members": {
@@ -768,7 +1142,18 @@ const ENTRIES := {
 			"ko": "방 구성원에게 표시",
 			"tr": "Oda üyelerine görünür",
 			"th": "มองเห็นได้เฉพาะสมาชิกในห้อง",
-			"vi": "Hiển thị với thành viên phòng"
+			"vi": "Hiển thị với thành viên phòng",
+			"ms": "Kelihatan kepada ahli bilik",
+			"ro": "Vizibil pentru membrii camerei",
+			"uk": "Видно учасникам кімнати",
+			"bg": "Видимо за участниците в стаята",
+			"sv": "Synligt för rumsmedlemmar",
+			"no": "Synlig for rommedlemmer",
+			"da": "Synlig for medlemmer i rummet",
+			"hi": "रूम के सदस्यों को दिखाई देगा",
+			"bn": "রুমের সদস্যদের কাছে দৃশ্যমান",
+			"ta": "அறை உறுப்பினர்களுக்குத் தெரியும்",
+			"te": "రూమ్ సభ్యులకు కనిపిస్తుంది"
 		}
 	},
 	"sdk.available_after_joining_a_room": {
@@ -790,7 +1175,18 @@ const ENTRIES := {
 			"ko": "방에 참가한 후 사용 가능",
 			"tr": "Bir odaya katıldıktan sonra kullanılabilir",
 			"th": "ใช้ได้หลังจากเข้าร่วมห้อง",
-			"vi": "Khả dụng sau khi tham gia phòng"
+			"vi": "Khả dụng sau khi tham gia phòng",
+			"ms": "Tersedia selepas menyertai bilik",
+			"ro": "Disponibil după intrarea într-o cameră",
+			"uk": "Доступно після входу в кімнату",
+			"bg": "Налично след присъединяване към стая",
+			"sv": "Tillgängligt efter att ha gått med i ett rum",
+			"no": "Tilgjengelig etter at du har blitt med i et rom",
+			"da": "Tilgængelig efter du har tilmeldt dig et rum",
+			"hi": "रूम में शामिल होने के बाद उपलब्ध",
+			"bn": "রুমে যোগ দেওয়ার পর উপলব্ধ",
+			"ta": "அறையில் சேர்ந்த பிறகு கிடைக்கும்",
+			"te": "రూమ్‌లో చేరిన తర్వాత అందుబాటులో ఉంటుంది"
 		}
 	},
 	"sdk.lobby_channel": {
@@ -812,7 +1208,18 @@ const ENTRIES := {
 			"ko": "로비 채널",
 			"tr": "Lobi Kanalı",
 			"th": "ช่องล็อบบี้",
-			"vi": "Kênh sảnh"
+			"vi": "Kênh sảnh",
+			"ms": "Saluran Lobi",
+			"ro": "Canal Lobby",
+			"uk": "Канал лобі",
+			"bg": "Канал на лобито",
+			"sv": "Lobbykanal",
+			"no": "Lobbykanal",
+			"da": "Lobbykanal",
+			"hi": "लॉबी चैनल",
+			"bn": "লবি চ্যানেল",
+			"ta": "லாபி சேனல்",
+			"te": "లాబీ ఛానల్"
 		}
 	},
 	"sdk.world_channel": {
@@ -834,7 +1241,18 @@ const ENTRIES := {
 			"ko": "월드 채널",
 			"tr": "Dünya Kanalı",
 			"th": "ช่องโลก",
-			"vi": "Kênh thế giới"
+			"vi": "Kênh thế giới",
+			"ms": "Saluran Dunia",
+			"ro": "Canal Lume",
+			"uk": "Канал світу",
+			"bg": "Световен канал",
+			"sv": "Världskanal",
+			"no": "Verdenskanal",
+			"da": "Verdenskanal",
+			"hi": "वर्ल्ड चैनल",
+			"bn": "ওয়ার্ল্ড চ্যানেল",
+			"ta": "உலக சேனல்",
+			"te": "వరల్డ్ ఛానల్"
 		}
 	},
 	"sdk.room_channel": {
@@ -856,7 +1274,18 @@ const ENTRIES := {
 			"ko": "방 채널",
 			"tr": "Oda Kanalı",
 			"th": "ช่องห้อง",
-			"vi": "Kênh phòng"
+			"vi": "Kênh phòng",
+			"ms": "Saluran Bilik",
+			"ro": "Canal Cameră",
+			"uk": "Канал кімнати",
+			"bg": "Канал на стаята",
+			"sv": "Rumskanal",
+			"no": "Romkanal",
+			"da": "Rumkanal",
+			"hi": "रूम चैनल",
+			"bn": "রুম চ্যানেল",
+			"ta": "அறை சேனல்",
+			"te": "రూమ్ ఛానల్"
 		}
 	},
 	"sdk.chat": {
@@ -878,7 +1307,18 @@ const ENTRIES := {
 			"ko": "채팅",
 			"tr": "Sohbet",
 			"th": "แชท",
-			"vi": "Trò chuyện"
+			"vi": "Trò chuyện",
+			"ms": "Sembang",
+			"ro": "Chat",
+			"uk": "Чат",
+			"bg": "Чат",
+			"sv": "Chatt",
+			"no": "Chat",
+			"da": "Chat",
+			"hi": "चैट",
+			"bn": "চ্যাট",
+			"ta": "அரட்டை",
+			"te": "చాట్"
 		}
 	},
 	"sdk.current_chat_channel": {
@@ -900,7 +1340,18 @@ const ENTRIES := {
 			"ko": "현재 채팅 채널",
 			"tr": "Geçerli sohbet kanalı",
 			"th": "ช่องแชทปัจจุบัน",
-			"vi": "Kênh trò chuyện hiện tại"
+			"vi": "Kênh trò chuyện hiện tại",
+			"ms": "Saluran sembang semasa",
+			"ro": "Canalul actual de chat",
+			"uk": "Поточний канал чату",
+			"bg": "Текущ чат канал",
+			"sv": "Aktuell chattkanal",
+			"no": "Gjeldende chatkanal",
+			"da": "Aktuel chatkanal",
+			"hi": "वर्तमान चैट चैनल",
+			"bn": "বর্তমান চ্যাট চ্যানেল",
+			"ta": "தற்போதைய அரட்டை சேனல்",
+			"te": "ప్రస్తుత చాట్ ఛానల్"
 		}
 	},
 	"sdk.close_chat": {
@@ -922,7 +1373,18 @@ const ENTRIES := {
 			"ko": "채팅 닫기",
 			"tr": "Sohbeti kapat",
 			"th": "ปิดแชท",
-			"vi": "Đóng trò chuyện"
+			"vi": "Đóng trò chuyện",
+			"ms": "Tutup sembang",
+			"ro": "Închide chatul",
+			"uk": "Закрити чат",
+			"bg": "Затвори чата",
+			"sv": "Stäng chatt",
+			"no": "Lukk chat",
+			"da": "Luk chat",
+			"hi": "चैट बंद करें",
+			"bn": "চ্যাট বন্ধ করুন",
+			"ta": "அரட்டையை மூடு",
+			"te": "చాట్ మూసివేయి"
 		}
 	},
 	"sdk.visible_to_all_players_in_this_game": {
@@ -944,7 +1406,18 @@ const ENTRIES := {
 			"ko": "이 게임의 모든 플레이어에게 표시",
 			"tr": "Bu oyundaki tüm oyunculara görünür",
 			"th": "มองเห็นได้สำหรับผู้เล่นทุกคนในเกมนี้",
-			"vi": "Hiển thị với tất cả người chơi trong trò chơi này"
+			"vi": "Hiển thị với tất cả người chơi trong trò chơi này",
+			"ms": "Kelihatan kepada semua pemain dalam permainan ini",
+			"ro": "Vizibil pentru toți jucătorii din acest joc",
+			"uk": "Видно всім гравцям у цій грі",
+			"bg": "Видимо за всички играчи в тази игра",
+			"sv": "Synligt för alla spelare i det här spelet",
+			"no": "Synlig for alle spillere i dette spillet",
+			"da": "Synlig for alle spillere i dette spil",
+			"hi": "इस गेम के सभी खिलाड़ियों को दिखाई देगा",
+			"bn": "এই গেমের সকল খেলোয়াড়ের কাছে দৃশ্যমান",
+			"ta": "இந்த விளையாட்டில் உள்ள அனைத்து வீரர்களுக்கும் தெரியும்",
+			"te": "ఈ గేమ్‌లోని ఆటగాళ్లందరికీ కనిపిస్తుంది"
 		}
 	},
 	"sdk.no_messages_yet": {
@@ -966,7 +1439,18 @@ const ENTRIES := {
 			"ko": "아직 메시지가 없습니다.",
 			"tr": "Henüz mesaj yok",
 			"th": "ยังไม่มีข้อความ",
-			"vi": "Chưa có tin nhắn"
+			"vi": "Chưa có tin nhắn",
+			"ms": "Belum ada mesej",
+			"ro": "Încă nu există mesaje",
+			"uk": "Повідомлень ще немає",
+			"bg": "Все още няма съобщения",
+			"sv": "Inga meddelanden ännu",
+			"no": "Ingen meldinger ennå",
+			"da": "Ingen beskeder endnu",
+			"hi": "अभी तक कोई संदेश नहीं",
+			"bn": "এখনও কোনো বার্তা নেই",
+			"ta": "இன்னும் செய்திகள் இல்லை",
+			"te": "ఇంకా సందేశాలు లేవు"
 		}
 	},
 	"sdk.send_message": {
@@ -988,7 +1472,18 @@ const ENTRIES := {
 			"ko": "메시지 보내기",
 			"tr": "Mesaj gönder",
 			"th": "ส่งข้อความ",
-			"vi": "Gửi tin nhắn"
+			"vi": "Gửi tin nhắn",
+			"ms": "Hantar mesej",
+			"ro": "Trimite mesaj",
+			"uk": "Надіслати повідомлення",
+			"bg": "Изпрати съобщение",
+			"sv": "Skicka meddelande",
+			"no": "Send melding",
+			"da": "Send besked",
+			"hi": "संदेश भेजें",
+			"bn": "বার্তা পাঠান",
+			"ta": "செய்தி அனுப்பு",
+			"te": "సందేశం పంపు"
 		}
 	},
 	"sdk.sending_ceafde": {
@@ -1010,7 +1505,18 @@ const ENTRIES := {
 			"ko": "전송 중",
 			"tr": "Gönderiliyor",
 			"th": "กำลังส่ง",
-			"vi": "Đang gửi"
+			"vi": "Đang gửi",
+			"ms": "Menghantar",
+			"ro": "Se trimite",
+			"uk": "Надсилання",
+			"bg": "Изпращане",
+			"sv": "Skickar",
+			"no": "Sender",
+			"da": "Sender",
+			"hi": "भेजा जा रहा है",
+			"bn": "পাঠানো হচ্ছে",
+			"ta": "அனுப்புகிறது",
+			"te": "పంపుతోంది"
 		}
 	},
 	"sdk.message_cannot_be_empty": {
@@ -1032,7 +1538,18 @@ const ENTRIES := {
 			"ko": "메시지는 비워둘 수 없습니다.",
 			"tr": "Mesaj boş olamaz",
 			"th": "ข้อความต้องไม่ว่างเปล่า",
-			"vi": "Tin nhắn không được để trống"
+			"vi": "Tin nhắn không được để trống",
+			"ms": "Mesej tidak boleh kosong",
+			"ro": "Mesajul nu poate fi gol",
+			"uk": "Повідомлення не може бути порожнім",
+			"bg": "Съобщението не може да е празно",
+			"sv": "Meddelandet får inte vara tomt",
+			"no": "Meldingen kan ikke være tom",
+			"da": "Beskeden må ikke være tom",
+			"hi": "संदेश खाली नहीं हो सकता",
+			"bn": "বার্তা খালি রাখা যাবে না",
+			"ta": "செய்தி காலியாக இருக்க முடியாது",
+			"te": "సందేశం ఖాళీగా ఉండకూడదు"
 		}
 	},
 	"sdk.you": {
@@ -1054,7 +1571,18 @@ const ENTRIES := {
 			"ko": "나 · ",
 			"tr": "Sen · ",
 			"th": "คุณ · ",
-			"vi": "Bạn · "
+			"vi": "Bạn · ",
+			"ms": "Anda · ",
+			"ro": "Tu · ",
+			"uk": "Ви · ",
+			"bg": "Вие · ",
+			"sv": "Du · ",
+			"no": "Du · ",
+			"da": "Dig · ",
+			"hi": "आप · ",
+			"bn": "আপনি · ",
+			"ta": "நீங்கள் · ",
+			"te": "మీరు · "
 		}
 	},
 	"sdk.game_parameters": {
@@ -1076,7 +1604,18 @@ const ENTRIES := {
 			"ko": "게임 매개변수",
 			"tr": "Oyun parametreleri",
 			"th": "พารามิเตอร์เกม",
-			"vi": "Tham số trò chơi"
+			"vi": "Tham số trò chơi",
+			"ms": "Parameter permainan",
+			"ro": "Parametri de joc",
+			"uk": "Параметри гри",
+			"bg": "Параметри на играта",
+			"sv": "Spelparametrar",
+			"no": "Spillparametere",
+			"da": "Spilparametre",
+			"hi": "गेम पैरामीटर",
+			"bn": "গেম প্যারামিটার",
+			"ta": "விளையாட்டு அளவுருக்கள்",
+			"te": "గేమ్ పారామితులు"
 		}
 	},
 	"sdk.game_parameters_all_instances_using_this_contract": {
@@ -1098,7 +1637,18 @@ const ENTRIES := {
 			"ko": "게임 매개변수 · 이 계약을 사용하는 모든 인스턴스",
 			"tr": "Oyun parametreleri · Bu sözleşmeyi kullanan tüm örnekler",
 			"th": "พารามิเตอร์เกม · ทุกอินสแตนซ์ที่ใช้สัญญานี้",
-			"vi": "Tham số trò chơi · Tất cả phiên bản dùng hợp đồng này"
+			"vi": "Tham số trò chơi · Tất cả phiên bản dùng hợp đồng này",
+			"ms": "Parameter permainan · Semua tika yang menggunakan kontrak ini",
+			"ro": "Parametri de joc · Toate instanțele care folosesc acest contract",
+			"uk": "Параметри гри · Усі екземпляри за цим контрактом",
+			"bg": "Параметри на играта · Всички инстанции с този договор",
+			"sv": "Spelparametrar · Alla instanser med detta kontrakt",
+			"no": "Spillparametere · Alle instanser med denne kontrakten",
+			"da": "Spilparametre · Alle instanser med denne kontrakt",
+			"hi": "गेम पैरामीटर · इस अनुबंध का उपयोग करने वाले सभी इंस्टेंस",
+			"bn": "গেম প্যারামিটার · এই চুক্তি ব্যবহারকারী সকল ইনস্ট্যান্স",
+			"ta": "விளையாட்டு அளவுருக்கள் · இந்த ஒப்பந்தத்தைப் பயன்படுத்தும் அனைத்து நிகழ்வுகளும்",
+			"te": "గేమ్ పారామితులు · ఈ ఒప్పందాన్ని ఉపయోగించే అన్ని ఇన్‌స్టాన్స్‌లు"
 		}
 	},
 	"sdk.apply": {
@@ -1120,7 +1670,18 @@ const ENTRIES := {
 			"ko": "적용",
 			"tr": "Uygula",
 			"th": "นำไปใช้",
-			"vi": "Áp dụng"
+			"vi": "Áp dụng",
+			"ms": "Gunakan",
+			"ro": "Aplică",
+			"uk": "Застосувати",
+			"bg": "Приложи",
+			"sv": "Tillämpa",
+			"no": "Bruk",
+			"da": "Anvend",
+			"hi": "लागू करें",
+			"bn": "প্রয়োগ করুন",
+			"ta": "பயன்படுத்து",
+			"te": "వర్తింపజేయి"
 		}
 	},
 	"sdk.reload": {
@@ -1142,7 +1703,18 @@ const ENTRIES := {
 			"ko": "다시 로드",
 			"tr": "Yeniden yükle",
 			"th": "โหลดใหม่",
-			"vi": "Tải lại"
+			"vi": "Tải lại",
+			"ms": "Muat semula",
+			"ro": "Reîncarcă",
+			"uk": "Перезавантажити",
+			"bg": "Презареди",
+			"sv": "Ladda om",
+			"no": "Last inn på nytt",
+			"da": "Genindlæs",
+			"hi": "पुनः लोड करें",
+			"bn": "পুনরায় লোড করুন",
+			"ta": "மீண்டும் ஏற்று",
+			"te": "మళ్లీ లోడ్ చేయి"
 		}
 	},
 	"sdk.defaults": {
@@ -1164,7 +1736,18 @@ const ENTRIES := {
 			"ko": "기본값",
 			"tr": "Varsayılanlar",
 			"th": "ค่าเริ่มต้น",
-			"vi": "Mặc định"
+			"vi": "Mặc định",
+			"ms": "Lalai",
+			"ro": "Implicite",
+			"uk": "Стандартні",
+			"bg": "Стандартни",
+			"sv": "Standard",
+			"no": "Standard",
+			"da": "Standard",
+			"hi": "डिफ़ॉल्ट",
+			"bn": "ডিফল্ট",
+			"ta": "இயல்புநிலைகள்",
+			"te": "డిఫాల్ట్‌లు"
 		}
 	},
 	"sdk.history": {
@@ -1186,7 +1769,18 @@ const ENTRIES := {
 			"ko": "기록",
 			"tr": "Geçmiş",
 			"th": "ประวัติ",
-			"vi": "Lịch sử"
+			"vi": "Lịch sử",
+			"ms": "Sejarah",
+			"ro": "Istoric",
+			"uk": "Історія",
+			"bg": "История",
+			"sv": "Historik",
+			"no": "Historikk",
+			"da": "Historik",
+			"hi": "इतिहास",
+			"bn": "ইতিহাস",
+			"ta": "வரலாறு",
+			"te": "చరిత్ర"
 		}
 	},
 	"sdk.resolve_save": {
@@ -1208,7 +1802,18 @@ const ENTRIES := {
 			"ko": "저장 해결",
 			"tr": "Kaydı çözümle",
 			"th": "แก้ไขการบันทึก",
-			"vi": "Giải quyết bản lưu"
+			"vi": "Giải quyết bản lưu",
+			"ms": "Selesaikan simpanan",
+			"ro": "Rezolvă salvarea",
+			"uk": "Завершити збереження",
+			"bg": "Завърши запазването",
+			"sv": "Slutför sparande",
+			"no": "Fullfør lagring",
+			"da": "Fuldfør lagring",
+			"hi": "सहेजना पूरा करें",
+			"bn": "সংরক্ষণ সম্পূর্ণ করুন",
+			"ta": "சேமிப்பை முடி",
+			"te": "సేవ్‌ను పూర్తి చేయి"
 		}
 	},
 	"sdk.saved_revision_s_contract_s": {
@@ -1230,7 +1835,18 @@ const ENTRIES := {
 			"ko": "개정 %s 저장됨 · 계약 %s",
 			"tr": "Kaydedilen sürüm %s · Sözleşme %s",
 			"th": "บันทึกฉบับแก้ไข %s · สัญญา %s",
-			"vi": "Bản sửa đổi đã lưu %s · Hợp đồng %s"
+			"vi": "Bản sửa đổi đã lưu %s · Hợp đồng %s",
+			"ms": "Semakan tersimpan %s · Kontrak %s",
+			"ro": "Revizie salvată %s · Contract %s",
+			"uk": "Збережена ревізія %s · Контракт %s",
+			"bg": "Запазена ревизия %s · Договор %s",
+			"sv": "Sparad revision %s · Kontrakt %s",
+			"no": "Lagret revisjon %s · Kontrakt %s",
+			"da": "Gemt revision %s · Kontrakt %s",
+			"hi": "सहेजा गया संशोधन %s · अनुबंध %s",
+			"bn": "সংরক্ষিত সংশোধন %s · চুক্তি %s",
+			"ta": "சேமித்த பதிப்பு %s · ஒப்பந்தம் %s",
+			"te": "సేవ్ చేసిన రివిజన్ %s · ఒప్పందం %s"
 		}
 	},
 	"sdk.next_game_startup_will_load_these_values": {
@@ -1252,7 +1868,18 @@ const ENTRIES := {
 			"ko": "\n다음 게임 시작 시 이 값들이 로드됩니다.",
 			"tr": "\nSonraki oyun başlangıcında bu değerler yüklenecek.",
 			"th": "\nการเปิดเกมครั้งถัดไปจะโหลดค่าเหล่านี้",
-			"vi": "\nLần khởi động trò chơi tiếp theo sẽ tải các giá trị này."
+			"vi": "\nLần khởi động trò chơi tiếp theo sẽ tải các giá trị này.",
+			"ms": "\nPermulaan permainan seterusnya akan memuatkan nilai ini.",
+			"ro": "\nLa următoarea pornire a jocului se vor încărca aceste valori.",
+			"uk": "\nНаступний запуск гри завантажить ці значення.",
+			"bg": "\nСледващото стартиране на играта ще зареди тези стойности.",
+			"sv": "\nNästa spelstart läser in dessa värden.",
+			"no": "\nNeste spillstart vil laste inn disse verdiene.",
+			"da": "\nNæste opstart af spillet indlæser disse værdier.",
+			"hi": "\nअगली बार गेम शुरू होने पर ये मान लोड होंगे।",
+			"bn": "\nপরবর্তী গেম শুরুর সময় এই মানগুলি লোড হবে।",
+			"ta": "\nஅடுத்த விளையாட்டு தொடக்கத்தில் இந்த மதிப்புகள் ஏற்றப்படும்.",
+			"te": "\nతదుపరి గేమ్ ప్రారంభంలో ఈ విలువలు లోడ్ అవుతాయి."
 		}
 	},
 	"sdk.current_game_waiting_for_application_confirmation": {
@@ -1274,7 +1901,18 @@ const ENTRIES := {
 			"ko": "\n현재 게임: 애플리케이션 확인 대기 중.",
 			"tr": "\nMevcut oyun: uygulama onayı bekleniyor.",
 			"th": "\nเกมปัจจุบัน: กำลังรอการยืนยันการใช้งาน",
-			"vi": "\nTrò chơi hiện tại: đang chờ xác nhận áp dụng."
+			"vi": "\nTrò chơi hiện tại: đang chờ xác nhận áp dụng.",
+			"ms": "\nPermainan semasa: menunggu pengesahan penggunaan.",
+			"ro": "\nJoc curent: se așteaptă confirmarea aplicării.",
+			"uk": "\nПоточна гра: очікування підтвердження застосування.",
+			"bg": "\nТекуща игра: изчакване на потвърждение за прилагане.",
+			"sv": "\nAktuellt spel: väntar på bekräftelse av tillämpning.",
+			"no": "\nGjeldende spill: venter på bekreftelse på bruk.",
+			"da": "\nAktuelt spil: afventer bekræftelse på anvendelse.",
+			"hi": "\nवर्तमान गेम: लागू होने की पुष्टि की प्रतीक्षा है।",
+			"bn": "\nবর্তমান গেম: প্রয়োগের নিশ্চিতকরণের জন্য অপেক্ষা করা হচ্ছে।",
+			"ta": "\nதற்போதைய விளையாட்டு: பயன்பாட்டு உறுதிப்படுத்தலுக்காக காத்திருக்கிறது.",
+			"te": "\nప్రస్తుత గేమ్: వర్తింపు నిర్ధారణ కోసం వేచి ఉంది."
 		}
 	},
 	"sdk.current_game_application_failed": {
@@ -1296,7 +1934,18 @@ const ENTRIES := {
 			"ko": "\n현재 게임: 애플리케이션 실패.",
 			"tr": "\nMevcut oyun: uygulama başarısız oldu.",
 			"th": "\nเกมปัจจุบัน: การใช้งานล้มเหลว",
-			"vi": "\nTrò chơi hiện tại: áp dụng thất bại."
+			"vi": "\nTrò chơi hiện tại: áp dụng thất bại.",
+			"ms": "\nPermainan semasa: penggunaan gagal.",
+			"ro": "\nJoc curent: aplicarea a eșuat.",
+			"uk": "\nПоточна гра: не вдалося застосувати.",
+			"bg": "\nТекуща игра: прилагането е неуспешно.",
+			"sv": "\nAktuellt spel: tillämpningen misslyckades.",
+			"no": "\nGjeldende spill: bruk mislyktes.",
+			"da": "\nAktuelt spil: anvendelse mislykkedes.",
+			"hi": "\nवर्तमान गेम: लागू करना विफल रहा।",
+			"bn": "\nবর্তমান গেম: প্রয়োগ ব্যর্থ হয়েছে।",
+			"ta": "\nதற்போதைய விளையாட்டு: பயன்பாடு தோல்வியடைந்தது.",
+			"te": "\nప్రస్తుత గేమ్: వర్తింపజేయడం విఫలమైంది."
 		}
 	},
 	"sdk.current_game_applied_revision_s_latest_pending": {
@@ -1318,7 +1967,18 @@ const ENTRIES := {
 			"ko": "\n현재 게임: 개정 %s 적용됨, 최신 보류 중.",
 			"tr": "\nMevcut oyun: uygulanan sürüm %s, son sürüm bekliyor.",
 			"th": "\nเกมปัจจุบัน: ใช้ฉบับแก้ไข %s แล้ว ฉบับล่าสุดรอดำเนินการ",
-			"vi": "\nTrò chơi hiện tại: đã áp dụng bản %s, bản mới nhất đang chờ."
+			"vi": "\nTrò chơi hiện tại: đã áp dụng bản %s, bản mới nhất đang chờ.",
+			"ms": "\nPermainan semasa: semakan %s digunakan, terkini menunggu.",
+			"ro": "\nJoc curent: revizia %s aplicată, cea mai recentă în așteptare.",
+			"uk": "\nПоточна гра: застосовано ревізію %s, остання очікує.",
+			"bg": "\nТекуща игра: приложена ревизия %s, последната изчаква.",
+			"sv": "\nAktuellt spel: tillämpad revision %s, senaste väntar.",
+			"no": "\nGjeldende spill: brukte revisjon %s, nyeste venter.",
+			"da": "\nAktuelt spil: anvendt revision %s, seneste afventer.",
+			"hi": "\nवर्तमान गेम: संशोधन %s लागू, नवीनतम लंबित है।",
+			"bn": "\nবর্তমান গেম: সংশোধন %s প্রয়োগ করা হয়েছে, সর্বশেষটি অপেক্ষমাণ।",
+			"ta": "\nதற்போதைய விளையாட்டு: பதிப்பு %s பயன்படுத்தப்பட்டது, சமீபத்தியது நிலுவையில் உள்ளது.",
+			"te": "\nప్రస్తుత గేమ్: రివిజన్ %s వర్తింపజేయబడింది, తాజాది పెండింగ్‌లో ఉంది."
 		}
 	},
 	"sdk.current_game_last_reported_applied_revision_s": {
@@ -1340,7 +2000,18 @@ const ENTRIES := {
 			"ko": "\n현재 게임: 마지막으로 보고된 적용된 개정 %s.",
 			"tr": "\nMevcut oyun: son bildirilen uygulanan sürüm %s.",
 			"th": "\nเกมปัจจุบัน: ฉบับแก้ไขล่าสุดที่รายงานว่าใช้แล้ว %s",
-			"vi": "\nTrò chơi hiện tại: bản áp dụng được báo cáo gần nhất %s."
+			"vi": "\nTrò chơi hiện tại: bản áp dụng được báo cáo gần nhất %s.",
+			"ms": "\nPermainan semasa: semakan terakhir dilaporkan digunakan %s.",
+			"ro": "\nJoc curent: ultima revizie aplicată raportată %s.",
+			"uk": "\nПоточна гра: остання підтверджена ревізія %s.",
+			"bg": "\nТекуща игра: последна докладвана приложена ревизия %s.",
+			"sv": "\nAktuellt spel: senast rapporterade tillämpade revision %s.",
+			"no": "\nGjeldende spill: sist rapporterte brukte revisjon %s.",
+			"da": "\nAktuelt spil: sidst rapporterede anvendte revision %s.",
+			"hi": "\nवर्तमान गेम: अंतिम रिपोर्ट किया गया लागू संशोधन %s।",
+			"bn": "\nবর্তমান গেম: সর্বশেষ রিপোর্ট করা প্রয়োগকৃত সংশোধন %s।",
+			"ta": "\nதற்போதைய விளையாட்டு: கடைசியாக அறிவிக்கப்பட்ட பதிப்பு %s.",
+			"te": "\nప్రస్తుత గేమ్: చివరిగా నివేదించబడిన వర్తిత రివిజన్ %s."
 		}
 	},
 	"sdk.save_not_confirmed_s_s": {
@@ -1362,7 +2033,18 @@ const ENTRIES := {
 			"ko": "저장 확인되지 않음: %s. %s",
 			"tr": "Kayıt onaylanmadı: %s. %s",
 			"th": "การบันทึกยังไม่ได้รับการยืนยัน: %s. %s",
-			"vi": "Chưa xác nhận lưu: %s. %s"
+			"vi": "Chưa xác nhận lưu: %s. %s",
+			"ms": "Simpanan tidak disahkan: %s. %s",
+			"ro": "Salvare neconfirmată: %s. %s",
+			"uk": "Збереження не підтверджено: %s. %s",
+			"bg": "Запазването не е потвърдено: %s. %s",
+			"sv": "Sparande ej bekräftat: %s. %s",
+			"no": "Lagring ikke bekreftet: %s. %s",
+			"da": "Lagring ikke bekræftet: %s. %s",
+			"hi": "सहेजना पुष्ट नहीं हुआ: %s. %s",
+			"bn": "সংরক্ষণ নিশ্চিত হয়নি: %s. %s",
+			"ta": "சேமிப்பு உறுதிப்படுத்தப்படவில்லை: %s. %s",
+			"te": "సేవ్ నిర్ధారించబడలేదు: %s. %s"
 		}
 	},
 	"sdk.resolve_the_same_save_before_editing": {
@@ -1384,7 +2066,18 @@ const ENTRIES := {
 			"ko": "편집하기 전에 동일한 저장을 해결하세요.",
 			"tr": "Düzenlemeden önce aynı kaydı çözümleyin.",
 			"th": "แก้ไขปัญหาการบันทึกเดียวกันก่อนทำการแก้ไข",
-			"vi": "Hãy giải quyết cùng bản lưu đó trước khi chỉnh sửa."
+			"vi": "Hãy giải quyết cùng bản lưu đó trước khi chỉnh sửa.",
+			"ms": "Selesaikan simpanan yang sama sebelum mengedit.",
+			"ro": "Rezolvă aceeași salvare înainte de a edita.",
+			"uk": "Завершіть попереднє збереження перед редагуванням.",
+			"bg": "Завършете същото запазване преди редактиране.",
+			"sv": "Slutför samma sparande innan du redigerar.",
+			"no": "Fullfør samme lagring før redigering.",
+			"da": "Fuldfør den samme lagring før redigering.",
+			"hi": "संपादन से पहले उसी सहेजे गए कार्य को हल करें।",
+			"bn": "সম্পাদনা করার আগে একই সংরক্ষণটি সমাধান করুন।",
+			"ta": "திருத்துவதற்கு முன் அதே சேமிப்பைத் தீர்க்கவும்.",
+			"te": "సవరించే ముందు అదే సేవ్‌ను పరిష్కరించండి."
 		}
 	},
 	"sdk.reload_before_applying_another_edit": {
@@ -1406,7 +2099,18 @@ const ENTRIES := {
 			"ko": "다른 편집을 적용하기 전에 다시 로드하세요.",
 			"tr": "Başka bir düzenleme uygulamadan önce yeniden yükleyin.",
 			"th": "โหลดใหม่ก่อนนำการแก้ไขอื่นไปใช้",
-			"vi": "Hãy tải lại trước khi áp dụng chỉnh sửa khác."
+			"vi": "Hãy tải lại trước khi áp dụng chỉnh sửa khác.",
+			"ms": "Muat semula sebelum menggunakan suntingan lain.",
+			"ro": "Reîncarcă înainte de a aplica o altă modificare.",
+			"uk": "Перезавантажте перед застосуванням іншої зміни.",
+			"bg": "Презаредете преди да приложите друга промяна.",
+			"sv": "Ladda om innan du tillämpar en ny ändring.",
+			"no": "Last inn på nytt før du bruker en annen endring.",
+			"da": "Genindlæs før du anvender en ny ændring.",
+			"hi": "अन्य संपादन लागू करने से पहले पुनः लोड करें।",
+			"bn": "আরেকটি সম্পাদনা প্রয়োগ করার আগে পুনরায় লোড করুন।",
+			"ta": "மற்றொரு மாற்றத்தைப் பயன்படுத்துவதற்கு முன் மீண்டும் ஏற்றவும்.",
+			"te": "మరొక సవరణను వర్తింపజేసే ముందు మళ్లీ లోడ్ చేయండి."
 		}
 	},
 	"sdk.history_unavailable": {
@@ -1428,7 +2132,18 @@ const ENTRIES := {
 			"ko": "기록을 사용할 수 없음:",
 			"tr": "Geçmiş kullanılamıyor: ",
 			"th": "ประวัติไม่พร้อมใช้งาน: ",
-			"vi": "Lịch sử không khả dụng: "
+			"vi": "Lịch sử không khả dụng: ",
+			"ms": "Sejarah tidak tersedia: ",
+			"ro": "Istoric indisponibil: ",
+			"uk": "Історія недоступна: ",
+			"bg": "Историята не е налична: ",
+			"sv": "Historik inte tillgänglig: ",
+			"no": "Historikk utilgjengelig: ",
+			"da": "Historik utilgængelig: ",
+			"hi": "इतिहास अनुपलब्ध: ",
+			"bn": "ইতিহাস উপলব্ধ নয়: ",
+			"ta": "வரலாறு கிடைக்கவில்லை: ",
+			"te": "చరిత్ర అందుబాటులో లేదు: "
 		}
 	},
 	"sdk.select_a_previous_revision_then_apply": {
@@ -1450,7 +2165,18 @@ const ENTRIES := {
 			"ko": "이전 개정을 선택한 다음 적용",
 			"tr": "Önceki bir sürümü seçin, ardından Uygula'ya basın",
 			"th": "เลือกฉบับแก้ไขก่อนหน้า แล้วกดนำไปใช้",
-			"vi": "Chọn một bản sửa đổi trước đó, sau đó nhấn Áp dụng"
+			"vi": "Chọn một bản sửa đổi trước đó, sau đó nhấn Áp dụng",
+			"ms": "Pilih semakan sebelumnya, kemudian Gunakan",
+			"ro": "Selectează o revizie anterioară, apoi apasă Aplică",
+			"uk": "Виберіть попередню ревізію, потім натисніть «Застосувати»",
+			"bg": "Изберете предишна ревизия, след това Приложи",
+			"sv": "Välj en tidigare revision och klicka sedan på Tillämpa",
+			"no": "Velg en tidligere revisjon, og klikk deretter Bruk",
+			"da": "Vælg en tidligere revision, og klik derefter på Anvend",
+			"hi": "पिछला संशोधन चुनें, फिर लागू करें",
+			"bn": "একটি পূর্ববর্তী সংশোধন নির্বাচন করুন, তারপর প্রয়োগ করুন",
+			"ta": "முந்தைய பதிப்பைத் தேர்ந்தெடுத்து, பின்னர் பயன்படுத்து என்பதைத் தட்டவும்",
+			"te": "మునుపటి రివిజన్‌ను ఎంచుకుని, ఆపై వర్తింపజేయి నొక్కండి"
 		}
 	},
 	"sdk.revision_s_s": {
@@ -1472,7 +2198,18 @@ const ENTRIES := {
 			"ko": "개정 %s · %s",
 			"tr": "Sürüm %s · %s",
 			"th": "ฉบับแก้ไข %s · %s",
-			"vi": "Bản sửa đổi %s · %s"
+			"vi": "Bản sửa đổi %s · %s",
+			"ms": "Semakan %s · %s",
+			"ro": "Revizia %s · %s",
+			"uk": "Ревізія %s · %s",
+			"bg": "Ревизия %s · %s",
+			"sv": "Revision %s · %s",
+			"no": "Revisjon %s · %s",
+			"da": "Revision %s · %s",
+			"hi": "संशोधन %s · %s",
+			"bn": "সংশোধন %s · %s",
+			"ta": "பதிப்பு %s · %s",
+			"te": "రివిజన్ %s · %s"
 		}
 	},
 	"sdk.waiting_for_platform_login": {
@@ -1494,7 +2231,18 @@ const ENTRIES := {
 			"ko": "플랫폼 로그인 대기 중",
 			"tr": "Platform girişi bekleniyor",
 			"th": "กำลังรอการเข้าสู่ระบบแพลตฟอร์ม",
-			"vi": "Đang chờ đăng nhập nền tảng"
+			"vi": "Đang chờ đăng nhập nền tảng",
+			"ms": "Menunggu log masuk platform",
+			"ro": "Se așteaptă autentificarea pe platformă",
+			"uk": "Очікування входу на платформу",
+			"bg": "Изчакване на вход в платформата",
+			"sv": "Väntar på plattformsinloggning",
+			"no": "Venter på plattforminnlogging",
+			"da": "Venter på platformslogin",
+			"hi": "प्लेटफ़ॉर्म लॉगिन की प्रतीक्षा है",
+			"bn": "প্ল্যাটফর্ম লগইনের জন্য অপেক্ষা করা হচ্ছে",
+			"ta": "தள உள்நுழைவுக்காகக் காத்திருக்கிறது",
+			"te": "ప్లాట్‌ఫారమ్ లాగిన్ కోసం వేచి ఉంది"
 		}
 	},
 	"sdk.authenticating": {
@@ -1516,7 +2264,18 @@ const ENTRIES := {
 			"ko": "인증 중",
 			"tr": "Kimlik doğrulanıyor",
 			"th": "กำลังยืนยันตัวตน",
-			"vi": "Đang xác thực"
+			"vi": "Đang xác thực",
+			"ms": "Mengesahkan",
+			"ro": "Se autentifică",
+			"uk": "Автентифікація",
+			"bg": "Удостоверяване",
+			"sv": "Autentiserar",
+			"no": "Autentiserer",
+			"da": "Godkender",
+			"hi": "प्रमाणीकरण हो रहा है",
+			"bn": "প্রমাণীকরণ করা হচ্ছে",
+			"ta": "அங்கீகரிக்கிறது",
+			"te": "ధృవీకరిస్తోంది"
 		}
 	},
 	"sdk.connecting_lobby": {
@@ -1538,7 +2297,18 @@ const ENTRIES := {
 			"ko": "로비 연결 중",
 			"tr": "Lobiye bağlanılıyor",
 			"th": "กำลังเชื่อมต่อล็อบบี้",
-			"vi": "Đang kết nối sảnh"
+			"vi": "Đang kết nối sảnh",
+			"ms": "Menyambung ke lobi",
+			"ro": "Se conectează la lobby",
+			"uk": "Підключення до лобі",
+			"bg": "Свързване с лобито",
+			"sv": "Ansluter till lobbyn",
+			"no": "Kobler til lobbyen",
+			"da": "Opretter forbindelse til lobby",
+			"hi": "लॉबी से कनेक्ट हो रहा है",
+			"bn": "লবিতে সংযোগ করা হচ্ছে",
+			"ta": "லாபியுடன் இணைக்கிறது",
+			"te": "లాబీకి కనెక్ట్ అవుతోంది"
 		}
 	},
 	"sdk.lobby_connected": {
@@ -1560,7 +2330,18 @@ const ENTRIES := {
 			"ko": "로비 연결됨",
 			"tr": "Lobiye bağlandı",
 			"th": "เชื่อมต่อล็อบบี้แล้ว",
-			"vi": "Đã kết nối sảnh"
+			"vi": "Đã kết nối sảnh",
+			"ms": "Lobi bersambung",
+			"ro": "Conectat la lobby",
+			"uk": "Лобі підключено",
+			"bg": "Свързано с лобито",
+			"sv": "Ansluten till lobbyn",
+			"no": "Koblet til lobbyen",
+			"da": "Forbundet til lobby",
+			"hi": "लॉबी से कनेक्ट हो गया",
+			"bn": "লবি সংযুক্ত হয়েছে",
+			"ta": "லாபி இணைக்கப்பட்டது",
+			"te": "లాబీ కనెక్ట్ అయింది"
 		}
 	},
 	"sdk.waiting_for_teammates_the_host_starts_the_game": {
@@ -1582,7 +2363,18 @@ const ENTRIES := {
 			"ko": "팀원을 기다리는 중; 호스트가 게임을 시작합니다",
 			"tr": "Takım arkadaşları bekleniyor; oyunu kurucu başlatır",
 			"th": "กำลังรอเพื่อนร่วมทีม โฮสต์จะเป็นผู้เริ่มเกม",
-			"vi": "Đang chờ đồng đội; chủ phòng sẽ bắt đầu trò chơi"
+			"vi": "Đang chờ đồng đội; chủ phòng sẽ bắt đầu trò chơi",
+			"ms": "Menunggu rakan sepasukan; hos akan memulakan permainan",
+			"ro": "Se așteaptă coechipierii; gazda pornește jocul",
+			"uk": "Очікування союзників; ведучий запускає гру",
+			"bg": "Изчакване на съотборници; домакинът стартира играта",
+			"sv": "Väntar på lagkamrater; värden startar spelet",
+			"no": "Venter på lagkamerater; verten starter spillet",
+			"da": "Venter på holdkammerater; værten starter spillet",
+			"hi": "साथियों की प्रतीक्षा है; होस्ट गेम शुरू करेगा",
+			"bn": "সতীর্থদের জন্য অপেক্ষা করা হচ্ছে; হোস্ট গেম শুরু করবে",
+			"ta": "அணி உறுப்பினர்களுக்காகக் காத்திருக்கிறது; தொகுப்பாளர் விளையாட்டைத் தொடங்குவார்",
+			"te": "సహచరుల కోసం వేచి ఉంది; హోస్ట్ గేమ్ ప్రారంభిస్తారు"
 		}
 	},
 	"sdk.waiting_for_game_service": {
@@ -1604,7 +2396,18 @@ const ENTRIES := {
 			"ko": "게임 서비스를 기다리는 중",
 			"tr": "Oyun hizmeti bekleniyor",
 			"th": "กำลังรอบริการเกม",
-			"vi": "Đang chờ dịch vụ trò chơi"
+			"vi": "Đang chờ dịch vụ trò chơi",
+			"ms": "Menunggu perkhidmatan permainan",
+			"ro": "Se așteaptă serviciul de joc",
+			"uk": "Очікування ігрового сервісу",
+			"bg": "Изчакване на игровата услуга",
+			"sv": "Väntar på speltjänst",
+			"no": "Venter på spilltjeneste",
+			"da": "Venter på spiltjeneste",
+			"hi": "गेम सेवा की प्रतीक्षा है",
+			"bn": "গেম পরিষেবার জন্য অপেক্ষা করা হচ্ছে",
+			"ta": "விளையாட்டு சேவைக்காகக் காத்திருக்கிறது",
+			"te": "గేమ్ సేవ కోసం వేచి ఉంది"
 		}
 	},
 	"sdk.entering_game": {
@@ -1626,7 +2429,18 @@ const ENTRIES := {
 			"ko": "게임 진입 중",
 			"tr": "Oyuna giriliyor",
 			"th": "กำลังเข้าสู่เกม",
-			"vi": "Đang vào trò chơi"
+			"vi": "Đang vào trò chơi",
+			"ms": "Memasuki permainan",
+			"ro": "Se intră în joc",
+			"uk": "Вхід у гру",
+			"bg": "Влизане в играта",
+			"sv": "Går in i spelet",
+			"no": "Går inn i spillet",
+			"da": "Går ind i spillet",
+			"hi": "गेम में प्रवेश हो रहा है",
+			"bn": "গেমে প্রবেশ করা হচ্ছে",
+			"ta": "விளையாட்டில் நுழைகிறது",
+			"te": "గేమ్‌లోకి ప్రవేశిస్తోంది"
 		}
 	},
 	"sdk.connecting_game_service": {
@@ -1648,7 +2462,18 @@ const ENTRIES := {
 			"ko": "게임 서비스 연결 중",
 			"tr": "Oyun hizmetine bağlanılıyor",
 			"th": "กำลังเชื่อมต่อบริการเกม",
-			"vi": "Đang kết nối dịch vụ trò chơi"
+			"vi": "Đang kết nối dịch vụ trò chơi",
+			"ms": "Menyambung ke perkhidmatan permainan",
+			"ro": "Se conectează la serviciul de joc",
+			"uk": "Підключення до ігрового сервісу",
+			"bg": "Свързване с игровата услуга",
+			"sv": "Ansluter till speltjänst",
+			"no": "Kobler til spilltjeneste",
+			"da": "Opretter forbindelse til spiltjeneste",
+			"hi": "गेम सेवा से कनेक्ट हो रहा है",
+			"bn": "গেম পরিষেবায় সংযোগ করা হচ্ছে",
+			"ta": "விளையாட்டு சேவையுடன் இணைக்கிறது",
+			"te": "గేమ్ సేవకు కనెక్ట్ అవుతోంది"
 		}
 	},
 	"sdk.game_connected": {
@@ -1670,7 +2495,18 @@ const ENTRIES := {
 			"ko": "게임 연결됨",
 			"tr": "Oyuna bağlandı",
 			"th": "เชื่อมต่อเกมแล้ว",
-			"vi": "Đã kết nối trò chơi"
+			"vi": "Đã kết nối trò chơi",
+			"ms": "Permainan bersambung",
+			"ro": "Conectat la joc",
+			"uk": "Гру підключено",
+			"bg": "Свързано с играта",
+			"sv": "Ansluten till spelet",
+			"no": "Koblet til spillet",
+			"da": "Forbundet til spillet",
+			"hi": "गेम से कनेक्ट हो गया",
+			"bn": "গেম সংযুক্ত হয়েছে",
+			"ta": "விளையாட்டு இணைக்கப்பட்டது",
+			"te": "గేమ్ కనెక్ట్ అయింది"
 		}
 	},
 	"sdk.closing": {
@@ -1692,7 +2528,18 @@ const ENTRIES := {
 			"ko": "닫는 중",
 			"tr": "Kapatılıyor",
 			"th": "กำลังปิด",
-			"vi": "Đang đóng"
+			"vi": "Đang đóng",
+			"ms": "Menutup",
+			"ro": "Se închide",
+			"uk": "Закриття",
+			"bg": "Затваряне",
+			"sv": "Stänger",
+			"no": "Lukker",
+			"da": "Lukker",
+			"hi": "बंद हो रहा है",
+			"bn": "বন্ধ করা হচ্ছে",
+			"ta": "மூடுகிறது",
+			"te": "మూసివేస్తోంది"
 		}
 	},
 	"sdk.closed": {
@@ -1714,7 +2561,18 @@ const ENTRIES := {
 			"ko": "닫힘",
 			"tr": "Kapandı",
 			"th": "ปิดแล้ว",
-			"vi": "Đã đóng"
+			"vi": "Đã đóng",
+			"ms": "Ditutup",
+			"ro": "Închis",
+			"uk": "Закрито",
+			"bg": "Затворено",
+			"sv": "Stängd",
+			"no": "Lukket",
+			"da": "Lukket",
+			"hi": "बंद",
+			"bn": "বন্ধ",
+			"ta": "மூடப்பட்டது",
+			"te": "మూసివేయబడింది"
 		}
 	},
 	"sdk.restoring_lobby_control": {
@@ -1736,7 +2594,18 @@ const ENTRIES := {
 			"ko": "로비 제어 복원 중",
 			"tr": "Lobi kontrolü geri yükleniyor",
 			"th": "กำลังกู้คืนการควบคุมล็อบบี้",
-			"vi": "Đang khôi phục điều khiển sảnh"
+			"vi": "Đang khôi phục điều khiển sảnh",
+			"ms": "Memulihkan kawalan lobi",
+			"ro": "Se restabilește controlul lobby-ului",
+			"uk": "Відновлення керування лобі",
+			"bg": "Възстановяване на контрола над лобито",
+			"sv": "Återställer lobbykontroll",
+			"no": "Gjenoppretter lobbykontroll",
+			"da": "Gendanner lobbykontrol",
+			"hi": "लॉबी नियंत्रण बहाल किया जा रहा है",
+			"bn": "লবি নিয়ন্ত্রণ পুনরুদ্ধার করা হচ্ছে",
+			"ta": "லாபி கட்டுப்பாட்டை மீட்டெடுக்கிறது",
+			"te": "లాబీ నియంత్రణను పునరుద్ధరిస్తోంది"
 		}
 	},
 	"sdk.lobby_control_connected": {
@@ -1758,7 +2627,18 @@ const ENTRIES := {
 			"ko": "로비 제어 연결됨",
 			"tr": "Lobi kontrolüne bağlandı",
 			"th": "เชื่อมต่อการควบคุมล็อบบี้แล้ว",
-			"vi": "Đã kết nối điều khiển sảnh"
+			"vi": "Đã kết nối điều khiển sảnh",
+			"ms": "Kawalan lobi bersambung",
+			"ro": "Control lobby conectat",
+			"uk": "Керування лобі підключено",
+			"bg": "Контролът над лобито е свързан",
+			"sv": "Lobbykontroll ansluten",
+			"no": "Lobbykontroll tilkoblet",
+			"da": "Lobbykontrol forbundet",
+			"hi": "लॉबी नियंत्रण कनेक्ट हो गया",
+			"bn": "লবি নিয়ন্ত্রণ সংযুক্ত হয়েছে",
+			"ta": "லாபி கட்டுப்பாடு இணைக்கப்பட்டது",
+			"te": "లాబీ నియంత్రణ కనెక్ట్ అయింది"
 		}
 	},
 	"sdk.returning": {
@@ -1780,7 +2660,18 @@ const ENTRIES := {
 			"ko": "돌아가는 중...",
 			"tr": "Dönülüyor...",
 			"th": "กำลังกลับ...",
-			"vi": "Đang quay lại..."
+			"vi": "Đang quay lại...",
+			"ms": "Kembali...",
+			"ro": "Se revine...",
+			"uk": "Повернення...",
+			"bg": "Връщане...",
+			"sv": "Återvänder...",
+			"no": "Vender tilbake...",
+			"da": "Vender tilbage...",
+			"hi": "वापस लौट रहे हैं...",
+			"bn": "ফিরে যাওয়া হচ্ছে...",
+			"ta": "திரும்புகிறது...",
+			"te": "తిరిగి వస్తోంది..."
 		}
 	},
 	"sdk.back_to_lobby": {
@@ -1802,7 +2693,18 @@ const ENTRIES := {
 			"ko": "로비로 돌아가기",
 			"tr": "Lobiye Dön",
 			"th": "กลับไปที่ล็อบบี้",
-			"vi": "Quay lại sảnh"
+			"vi": "Quay lại sảnh",
+			"ms": "Kembali ke Lobi",
+			"ro": "Înapoi la Lobby",
+			"uk": "Назад до лобі",
+			"bg": "Обратно към лобито",
+			"sv": "Tillbaka till lobbyn",
+			"no": "Tilbake til lobbyen",
+			"da": "Tilbage til lobby",
+			"hi": "लॉबी पर वापस जाएँ",
+			"bn": "লবিতে ফিরে যান",
+			"ta": "லாபிக்குத் திரும்பு",
+			"te": "లాబీకి తిరిగి వెళ్లు"
 		}
 	},
 	"sdk.refreshing_room_list": {
@@ -1824,7 +2726,18 @@ const ENTRIES := {
 			"ko": "방 목록 새로 고침 중",
 			"tr": "Oda listesi yenileniyor",
 			"th": "กำลังรีเฟรชรายการห้อง",
-			"vi": "Đang làm mới danh sách phòng"
+			"vi": "Đang làm mới danh sách phòng",
+			"ms": "Memuat semula senarai bilik",
+			"ro": "Se actualizează lista camerelor",
+			"uk": "Оновлення списку кімнат",
+			"bg": "Обновяване на списъка със стаи",
+			"sv": "Uppdaterar rumslistan",
+			"no": "Oppdaterer romlisten",
+			"da": "Opdaterer rumliste",
+			"hi": "रूम सूची ताज़ा की जा रही है",
+			"bn": "রুমের তালিকা রিফ্রেশ করা হচ্ছে",
+			"ta": "அறை பட்டியலைப் புதுப்பிக்கிறது",
+			"te": "రూమ్ జాబితాను రిఫ్రెష్ చేస్తోంది"
 		}
 	},
 	"sdk.room_list_updated_select_a_room_to_join": {
@@ -1846,7 +2759,18 @@ const ENTRIES := {
 			"ko": "방 목록이 업데이트되었습니다. 참가할 방을 선택하세요.",
 			"tr": "Oda listesi güncellendi. Katılmak için bir oda seçin",
 			"th": "อัปเดตรายการห้องแล้ว เลือกห้องเพื่อเข้าร่วม",
-			"vi": "Đã cập nhật danh sách phòng. Chọn một phòng để tham gia"
+			"vi": "Đã cập nhật danh sách phòng. Chọn một phòng để tham gia",
+			"ms": "Senarai bilik dikemas kini. Pilih bilik untuk disertai",
+			"ro": "Lista camerelor a fost actualizată. Selectează o cameră pentru a intra",
+			"uk": "Список кімнат оновлено. Виберіть кімнату для входу",
+			"bg": "Списъкът със стаи е обновен. Изберете стая за присъединяване",
+			"sv": "Rumslistan har uppdaterats. Välj ett rum att gå med i",
+			"no": "Romlisten er oppdatert. Velg et rom å bli med i",
+			"da": "Rumlisten er opdateret. Vælg et rum for at deltage",
+			"hi": "रूम सूची अपडेट हो गई। शामिल होने के लिए रूम चुनें",
+			"bn": "রুমের তালিকা আপডেট হয়েছে। যোগ দিতে একটি রুম নির্বাচন করুন",
+			"ta": "அறை பட்டியல் புதுப்பிக்கப்பட்டது. சேர ஒரு அறையைத் தேர்ந்தெடுக்கவும்",
+			"te": "రూమ్ జాబితా నవీకరించబడింది. చేరడానికి ఒక రూమ్ ఎంచుకోండి"
 		}
 	},
 	"sdk.enter_a_room_name_with_1_64_characters": {
@@ -1868,7 +2792,18 @@ const ENTRIES := {
 			"ko": "1~64자 길이의 방 이름을 입력하세요.",
 			"tr": "1-64 karakter arasında bir oda adı girin",
 			"th": "ป้อนชื่อห้องความยาว 1-64 ตัวอักษร",
-			"vi": "Nhập tên phòng dài 1-64 ký tự"
+			"vi": "Nhập tên phòng dài 1-64 ký tự",
+			"ms": "Masukkan nama bilik antara 1-64 aksara",
+			"ro": "Introdu un nume de cameră de 1–64 de caractere",
+			"uk": "Введіть назву кімнати довжиною 1–64 символи",
+			"bg": "Въведете име на стая с 1–64 знака",
+			"sv": "Ange ett rumsnamn med 1–64 tecken",
+			"no": "Skriv inn et romnavn på 1–64 tegn",
+			"da": "Indtast et rumnavn på 1–64 tegn",
+			"hi": "1-64 अक्षरों का रूम नाम दर्ज करें",
+			"bn": "১-৬৪ অক্ষরের একটি রুমের নাম লিখুন",
+			"ta": "1-64 எழுத்துகளில் அறை பெயரை உள்ளிடவும்",
+			"te": "1-64 అక్షరాలతో రూమ్ పేరును నమోదు చేయండి"
 		}
 	},
 	"sdk.created_room_s": {
@@ -1890,7 +2825,18 @@ const ENTRIES := {
 			"ko": "방 생성됨: %s",
 			"tr": "Oda oluşturuldu: %s",
 			"th": "สร้างห้องแล้ว: %s",
-			"vi": "Đã tạo phòng: %s"
+			"vi": "Đã tạo phòng: %s",
+			"ms": "Bilik dicipta: %s",
+			"ro": "Cameră creată: %s",
+			"uk": "Створено кімнату: %s",
+			"bg": "Създадена стая: %s",
+			"sv": "Skapade rum: %s",
+			"no": "Opprettet rom: %s",
+			"da": "Oprettede rum: %s",
+			"hi": "रूम बनाया गया: %s",
+			"bn": "রুম তৈরি হয়েছে: %s",
+			"ta": "அறை உருவாக்கப்பட்டது: %s",
+			"te": "రూమ్ సృష్టించబడింది: %s"
 		}
 	},
 	"sdk.a_capacity_outside_the_published_player_range_is_the_usual_cause": {
@@ -1912,7 +2858,18 @@ const ENTRIES := {
 			"ko": "일반적으로 게시된 플레이어 범위 밖의 용량이 원인입니다.",
 			"tr": "genellikle yayınlanan oyuncu aralığı dışındaki bir kapasite buna neden olur",
 			"th": "สาเหตุที่พบบ่อยคือความจุอยู่นอกช่วงจำนวนผู้เล่นที่เผยแพร่",
-			"vi": "nguyên nhân thường gặp là sức chứa nằm ngoài phạm vi người chơi đã phát hành"
+			"vi": "nguyên nhân thường gặp là sức chứa nằm ngoài phạm vi người chơi đã phát hành",
+			"ms": "kapasiti di luar julat pemain yang diterbitkan biasanya menjadi punca",
+			"ro": "o capacitate în afara intervalului publicat de jucători este cauza obișnuită",
+			"uk": "зазвичай причиною є місткість поза дозволеним діапазоном гравців",
+			"bg": "капацитет извън публикувания диапазон на играчите е обичайната причина",
+			"sv": "en kapacitet utanför det publicerade spelarintervallet är den vanligaste orsaken",
+			"no": "en kapasitet utenfor det publiserte spillerintervallet er den vanlige årsaken",
+			"da": "en kapacitet uden for det offentliggjorte spillerinterval er den sædvanlige årsag",
+			"hi": "प्रकाशित खिलाड़ी सीमा से बाहर की क्षमता इसका सामान्य कारण है",
+			"bn": "প্রকাশিত খেলোয়াড় সীমার বাইরের ধারণক্ষমতা সাধারণ কারণ",
+			"ta": "வெளியிடப்பட்ட வீரர் வரம்பிற்கு அப்பாற்பட்ட கொள்ளளவு வழக்கமான காரணம்",
+			"te": "ప్రచురించిన ఆటగాళ్ల పరిధికి మించిన సామర్థ్యం సాధారణ కారణం"
 		}
 	},
 	"sdk.select_a_room_first": {
@@ -1934,7 +2891,18 @@ const ENTRIES := {
 			"ko": "먼저 방을 선택하세요.",
 			"tr": "Önce bir oda seçin",
 			"th": "เลือกห้องก่อน",
-			"vi": "Hãy chọn một phòng trước"
+			"vi": "Hãy chọn một phòng trước",
+			"ms": "Pilih bilik terlebih dahulu",
+			"ro": "Selectează mai întâi o cameră",
+			"uk": "Спочатку виберіть кімнату",
+			"bg": "Първо изберете стая",
+			"sv": "Välj ett rum först",
+			"no": "Velg et rom først",
+			"da": "Vælg et rum først",
+			"hi": "पहले एक रूम चुनें",
+			"bn": "প্রথমে একটি রুম নির্বাচন করুন",
+			"ta": "முதலில் ஒரு அறையைத் தேர்ந்தெடுக்கவும்",
+			"te": "ముందుగా ఒక రూమ్ ఎంచుకోండి"
 		}
 	},
 	"sdk.selected_room_data_is_invalid": {
@@ -1956,7 +2924,18 @@ const ENTRIES := {
 			"ko": "선택한 방 데이터가 유효하지 않습니다.",
 			"tr": "Seçilen oda verileri geçersiz",
 			"th": "ข้อมูลห้องที่เลือกไม่ถูกต้อง",
-			"vi": "Dữ liệu phòng đã chọn không hợp lệ"
+			"vi": "Dữ liệu phòng đã chọn không hợp lệ",
+			"ms": "Data bilik yang dipilih tidak sah",
+			"ro": "Datele camerei selectate nu sunt valide",
+			"uk": "Дані вибраної кімнати недійсні",
+			"bg": "Данните за избраната стая са невалидни",
+			"sv": "Vald rumsdata är ogiltig",
+			"no": "Valgte romdata er ugyldige",
+			"da": "De valgte rumdata er ugyldige",
+			"hi": "चयनित रूम का डेटा अमान्य है",
+			"bn": "নির্বাচিত রুমের ডেটা অবৈধ",
+			"ta": "தேர்ந்தெடுக்கப்பட்ட அறை தரவு தவறானது",
+			"te": "ఎంచుకున్న రూమ్ డేటా చెల్లదు"
 		}
 	},
 	"sdk.selected_room_is_missing_room_id": {
@@ -1978,7 +2957,18 @@ const ENTRIES := {
 			"ko": "선택한 방에 room_id가 없습니다.",
 			"tr": "Seçilen odada room_id eksik",
 			"th": "ห้องที่เลือกไม่มี room_id",
-			"vi": "Phòng đã chọn thiếu room_id"
+			"vi": "Phòng đã chọn thiếu room_id",
+			"ms": "Bilik yang dipilih tiada room_id",
+			"ro": "Camerei selectate îi lipsește room_id",
+			"uk": "У вибраної кімнати відсутній room_id",
+			"bg": "На избраната стая липсва room_id",
+			"sv": "Valt rum saknar room_id",
+			"no": "Valgt rom mangler room_id",
+			"da": "Det valgte rum mangler room_id",
+			"hi": "चयनित रूम में room_id अनुपस्थित है",
+			"bn": "নির্বাচিত রুমে room_id অনুপস্থিত",
+			"ta": "தேர்ந்தெடுக்கப்பட்ட அறையில் room_id இல்லை",
+			"te": "ఎంచుకున్న రూమ్‌లో room_id లేదు"
 		}
 	},
 	"sdk.joined_room_s": {
@@ -2000,7 +2990,18 @@ const ENTRIES := {
 			"ko": "방 참가함: %s",
 			"tr": "Odaya katılındı: %s",
 			"th": "เข้าร่วมห้องแล้ว: %s",
-			"vi": "Đã vào phòng: %s"
+			"vi": "Đã vào phòng: %s",
+			"ms": "Menyertai bilik: %s",
+			"ro": "Ai intrat în cameră: %s",
+			"uk": "Вхід у кімнату: %s",
+			"bg": "Присъединихте се към стая: %s",
+			"sv": "Gick med i rum: %s",
+			"no": "Ble med i rom: %s",
+			"da": "Deltager i rum: %s",
+			"hi": "रूम में शामिल हुए: %s",
+			"bn": "রুমে যোগ দেওয়া হয়েছে: %s",
+			"ta": "அறையில் சேர்ந்தீர்கள்: %s",
+			"te": "రూమ్‌లో చేరారు: %s"
 		}
 	},
 	"sdk.ready": {
@@ -2022,7 +3023,18 @@ const ENTRIES := {
 			"ko": "준비됨",
 			"tr": "Hazır",
 			"th": "พร้อม",
-			"vi": "Sẵn sàng"
+			"vi": "Sẵn sàng",
+			"ms": "Sedia",
+			"ro": "Pregătit",
+			"uk": "Готово",
+			"bg": "Готов",
+			"sv": "Redo",
+			"no": "Klar",
+			"da": "Klar",
+			"hi": "तैयार",
+			"bn": "প্রস্তুত",
+			"ta": "தயார்",
+			"te": "సిద్ధం"
 		}
 	},
 	"sdk.not_ready": {
@@ -2044,7 +3056,18 @@ const ENTRIES := {
 			"ko": "준비 안 됨",
 			"tr": "Hazır Değil",
 			"th": "ยังไม่พร้อม",
-			"vi": "Chưa sẵn sàng"
+			"vi": "Chưa sẵn sàng",
+			"ms": "Belum Sedia",
+			"ro": "Nepregătit",
+			"uk": "Не готово",
+			"bg": "Не е готов",
+			"sv": "Inte redo",
+			"no": "Ikke klar",
+			"da": "Ikke klar",
+			"hi": "तैयार नहीं",
+			"bn": "প্রস্তুত নয়",
+			"ta": "தயாரில்லை",
+			"te": "సిద్ధంగా లేదు"
 		}
 	},
 	"sdk.left_room": {
@@ -2066,7 +3089,18 @@ const ENTRIES := {
 			"ko": "방을 나갔습니다.",
 			"tr": "Odadan ayrıldı",
 			"th": "ออกจากห้องแล้ว",
-			"vi": "Đã rời phòng"
+			"vi": "Đã rời phòng",
+			"ms": "Meninggalkan bilik",
+			"ro": "Ai părăsit camera",
+			"uk": "Ви вийшли з кімнати",
+			"bg": "Напуснахте стаята",
+			"sv": "Lämnade rummet",
+			"no": "Forlot rommet",
+			"da": "Forlod rummet",
+			"hi": "रूम छोड़ दिया",
+			"bn": "রুম ছেড়ে দেওয়া হয়েছে",
+			"ta": "அறையிலிருந்து வெளியேறினீர்கள்",
+			"te": "రూమ్ నుండి నిష్క్రమించారు"
 		}
 	},
 	"sdk.message_is_being_sent": {
@@ -2088,7 +3122,18 @@ const ENTRIES := {
 			"ko": "메시지 전송 중",
 			"tr": "Mesaj gönderiliyor",
 			"th": "กำลังส่งข้อความ",
-			"vi": "Đang gửi tin nhắn"
+			"vi": "Đang gửi tin nhắn",
+			"ms": "Mesej sedang dihantar",
+			"ro": "Mesajul este în curs de trimitere",
+			"uk": "Повідомлення надсилається",
+			"bg": "Съобщението се изпраща",
+			"sv": "Meddelandet skickas",
+			"no": "Meldingen sendes",
+			"da": "Beskeden sendes",
+			"hi": "संदेश भेजा जा रहा है",
+			"bn": "বার্তা পাঠানো হচ্ছে",
+			"ta": "செய்தி அனுப்பப்படுகிறது",
+			"te": "సందేశం పంపబడుతోంది"
 		}
 	},
 	"sdk.chat_content_cannot_be_empty": {
@@ -2110,7 +3155,18 @@ const ENTRIES := {
 			"ko": "채팅 내용은 비워둘 수 없습니다",
 			"tr": "Sohbet içeriği boş olamaz",
 			"th": "เนื้อหาแชทต้องไม่ว่างเปล่า",
-			"vi": "Nội dung trò chuyện không được để trống"
+			"vi": "Nội dung trò chuyện không được để trống",
+			"ms": "Kandungan sembang tidak boleh kosong",
+			"ro": "Conținutul chatului nu poate fi gol",
+			"uk": "Текст повідомлення не може бути порожнім",
+			"bg": "Съдържанието на чата не може да е празно",
+			"sv": "Chattinnehållet får inte vara tomt",
+			"no": "Chatinnholdet kan ikke være tomt",
+			"da": "Chatindhold må ikke være tomt",
+			"hi": "चैट सामग्री खाली नहीं हो सकती",
+			"bn": "চ্যাটের বিষয়বস্তু খালি হতে পারে না",
+			"ta": "அரட்டை உள்ளடக்கம் காலியாக இருக்க முடியாது",
+			"te": "చాట్ కంటెంట్ ఖాళీగా ఉండకూడదు"
 		}
 	},
 	"sdk.wait_for_channel_connection_to_complete": {
@@ -2132,7 +3188,18 @@ const ENTRIES := {
 			"ko": "채널 연결 완료를 기다리는 중",
 			"tr": "Kanal bağlantısının tamamlanmasını bekleyin",
 			"th": "รอให้การเชื่อมต่อช่องเสร็จสมบูรณ์",
-			"vi": "Vui lòng đợi kết nối kênh hoàn tất"
+			"vi": "Vui lòng đợi kết nối kênh hoàn tất",
+			"ms": "Tunggu sambungan saluran selesai",
+			"ro": "Așteaptă finalizarea conectării canalului",
+			"uk": "Зачекайте завершення підключення до каналу",
+			"bg": "Изчакайте връзката с канала да завърши",
+			"sv": "Vänta tills kanalanslutningen har slutförts",
+			"no": "Vent til kanaltilkoblingen er fullført",
+			"da": "Vent på, at kanalforbindelsen fuldføres",
+			"hi": "चैनल कनेक्शन पूरा होने की प्रतीक्षा करें",
+			"bn": "চ্যানেল সংযোগ সম্পূর্ণ হওয়ার জন্য অপেক্ষা করুন",
+			"ta": "சேனல் இணைப்பு முடியும் வரை காத்திருக்கவும்",
+			"te": "ఛానల్ కనెక్షన్ పూర్తయ్యే వరకు వేచి ఉండండి"
 		}
 	},
 	"sdk.connecting_522508": {
@@ -2154,7 +3221,18 @@ const ENTRIES := {
 			"ko": "* 연결 중",
 			"tr": "*  Bağlanıyor",
 			"th": "*  กำลังเชื่อมต่อ",
-			"vi": "*  Đang kết nối"
+			"vi": "*  Đang kết nối",
+			"ms": "*  Menyambung",
+			"ro": "*  Se conectează",
+			"uk": "*  Підключення",
+			"bg": "*  Свързване",
+			"sv": "*  Ansluter",
+			"no": "*  Kobler til",
+			"da": "*  Forbinder",
+			"hi": "*  कनेक्ट हो रहा है",
+			"bn": "*  সংযোগ হচ্ছে",
+			"ta": "*  இணைக்கிறது",
+			"te": "*  కనెక్ట్ అవుతోంది"
 		}
 	},
 	"sdk.reconnect": {
@@ -2176,7 +3254,18 @@ const ENTRIES := {
 			"ko": "다시 연결",
 			"tr": "Yeniden bağlan",
 			"th": "เชื่อมต่อใหม่",
-			"vi": "Kết nối lại"
+			"vi": "Kết nối lại",
+			"ms": "Sambung semula",
+			"ro": "Reconectează",
+			"uk": "Перепідключитися",
+			"bg": "Свържи отново",
+			"sv": "Återanslut",
+			"no": "Koble til på nytt",
+			"da": "Genopret forbindelse",
+			"hi": "पुनः कनेक्ट करें",
+			"bn": "পুনরায় সংযোগ করুন",
+			"ta": "மீண்டும் இணை",
+			"te": "మళ్లీ కనెక్ట్ చేయి"
 		}
 	},
 	"sdk.find_your_teammates_and_start_the_next_adventure": {
@@ -2198,7 +3287,18 @@ const ENTRIES := {
 			"ko": "팀원을 찾고 다음 모험을 시작하세요.",
 			"tr": "Takım arkadaşlarını bul ve bir sonraki maceraya başla.",
 			"th": "ค้นหาเพื่อนร่วมทีมของคุณและเริ่มการผจญภัยครั้งต่อไป",
-			"vi": "Tìm đồng đội và bắt đầu cuộc phiêu lưu tiếp theo."
+			"vi": "Tìm đồng đội và bắt đầu cuộc phiêu lưu tiếp theo.",
+			"ms": "Cari rakan sepasukan anda dan mulakan pengembaraan seterusnya.",
+			"ro": "Găsește-ți coechipierii și începe următoarea aventură.",
+			"uk": "Знайдіть союзників і почніть наступну пригоду.",
+			"bg": "Намерете съотборниците си и започнете следващото приключение.",
+			"sv": "Hitta dina lagkamrater och börja nästa äventyr.",
+			"no": "Finn lagkameratene dine og start neste eventyr.",
+			"da": "Find dine holdkammerater, og start det næste eventyr.",
+			"hi": "अपने साथियों को खोजें और अगला रोमांच शुरू करें।",
+			"bn": "আপনার সতীর্থদের খুঁজুন এবং পরবর্তী অভিযান শুরু করুন।",
+			"ta": "உங்கள் அணி உறுப்பினர்களைக் கண்டறிந்து அடுத்த சாகசத்தைத் தொடங்குங்கள்.",
+			"te": "మీ సహచరులను కనుగొని తదుపరి సాహసాన్ని ప్రారంభించండి."
 		}
 	},
 	"sdk.connecting_lobby_82afc2": {
@@ -2220,7 +3320,18 @@ const ENTRIES := {
 			"ko": "로비 연결 중...",
 			"tr": "Lobiye bağlanılıyor...",
 			"th": "กำลังเชื่อมต่อล็อบบี้...",
-			"vi": "Đang kết nối sảnh..."
+			"vi": "Đang kết nối sảnh...",
+			"ms": "Menyambung ke lobi...",
+			"ro": "Se conectează la lobby...",
+			"uk": "Підключення до лобі...",
+			"bg": "Свързване с лобито...",
+			"sv": "Ansluter till lobbyn...",
+			"no": "Kobler til lobbyen...",
+			"da": "Forbinder til lobby...",
+			"hi": "लॉबी से कनेक्ट हो रहा है...",
+			"bn": "লবিতে সংযোগ করা হচ্ছে...",
+			"ta": "லாபியுடன் இணைக்கிறது...",
+			"te": "లాబీకి కనెక్ట్ అవుతోంది..."
 		}
 	},
 	"sdk.room_list": {
@@ -2242,7 +3353,18 @@ const ENTRIES := {
 			"ko": "방 목록",
 			"tr": "Oda Listesi",
 			"th": "รายการห้อง",
-			"vi": "Danh sách phòng"
+			"vi": "Danh sách phòng",
+			"ms": "Senarai Bilik",
+			"ro": "Lista camerelor",
+			"uk": "Список кімнат",
+			"bg": "Списък със стаи",
+			"sv": "Rumslista",
+			"no": "Romliste",
+			"da": "Rumliste",
+			"hi": "रूम सूची",
+			"bn": "রুমের তালিকা",
+			"ta": "அறை பட்டியல்",
+			"te": "రూమ్ జాబితా"
 		}
 	},
 	"sdk.select_a_room_to_join": {
@@ -2264,7 +3386,18 @@ const ENTRIES := {
 			"ko": "참여할 방을 선택하세요",
 			"tr": "Katılmak için bir oda seçin",
 			"th": "เลือกห้องเพื่อเข้าร่วม",
-			"vi": "Chọn một phòng để tham gia"
+			"vi": "Chọn một phòng để tham gia",
+			"ms": "Pilih bilik untuk disertai",
+			"ro": "Selectează o cameră pentru a intra",
+			"uk": "Виберіть кімнату для входу",
+			"bg": "Изберете стая за присъединяване",
+			"sv": "Välj ett rum att gå med i",
+			"no": "Velg et rom å bli med i",
+			"da": "Vælg et rum for at deltage",
+			"hi": "शामिल होने के लिए रूम चुनें",
+			"bn": "যোগ দিতে একটি রুম নির্বাচন করুন",
+			"ta": "சேர ஒரு அறையைத் தேர்ந்தெடுக்கவும்",
+			"te": "చేరడానికి ఒక రూమ్ ఎంచుకోండి"
 		}
 	},
 	"sdk.no_rooms_yet": {
@@ -2286,7 +3419,18 @@ const ENTRIES := {
 			"ko": "아직 방이 없습니다",
 			"tr": "Henüz oda yok",
 			"th": "ยังไม่มีห้อง",
-			"vi": "Chưa có phòng nào"
+			"vi": "Chưa có phòng nào",
+			"ms": "Belum ada bilik",
+			"ro": "Încă nu există camere",
+			"uk": "Кімнат ще немає",
+			"bg": "Все още няма стаи",
+			"sv": "Inga rum ännu",
+			"no": "Ingen rom ennå",
+			"da": "Ingen rum endnu",
+			"hi": "अभी कोई रूम नहीं",
+			"bn": "এখনও কোনো রুম নেই",
+			"ta": "இன்னும் அறைகள் இல்லை",
+			"te": "ఇంకా రూమ్‌లు లేవు"
 		}
 	},
 	"sdk.create_a_room_and_wait_for_teammates_to_join": {
@@ -2308,7 +3452,18 @@ const ENTRIES := {
 			"ko": "방을 만들고 팀원이 참여하기를 기다리세요.",
 			"tr": "Bir oda oluştur ve takım arkadaşlarının katılmasını bekle.",
 			"th": "สร้างห้องและรอเพื่อนร่วมทีมเข้าร่วม",
-			"vi": "Tạo phòng và chờ đồng đội tham gia."
+			"vi": "Tạo phòng và chờ đồng đội tham gia.",
+			"ms": "Cipta bilik dan tunggu rakan sepasukan menyertai.",
+			"ro": "Creează o cameră și așteaptă să se alăture coechipierii.",
+			"uk": "Створіть кімнату й зачекайте, поки приєднаються союзники.",
+			"bg": "Създайте стая и изчакайте съотборниците да се присъединят.",
+			"sv": "Skapa ett rum och vänta på att lagkamrater går med.",
+			"no": "Opprett et rom og vent på at lagkamerater blir med.",
+			"da": "Opret et rum, og vent på at holdkammerater deltager.",
+			"hi": "रूम बनाएँ और साथियों के जुड़ने की प्रतीक्षा करें।",
+			"bn": "একটি রুম তৈরি করুন এবং সতীর্থদের যোগ দেওয়ার জন্য অপেক্ষা করুন।",
+			"ta": "ஒரு அறையை உருவாக்கி, அணி உறுப்பினர்கள் சேரக் காத்திருக்கவும்.",
+			"te": "ఒక రూమ్ సృష్టించి, సహచరులు చేరే వరకు వేచి ఉండండి."
 		}
 	},
 	"sdk.my_room": {
@@ -2330,7 +3485,18 @@ const ENTRIES := {
 			"ko": "내 방",
 			"tr": "Odam",
 			"th": "ห้องของฉัน",
-			"vi": "Phòng của tôi"
+			"vi": "Phòng của tôi",
+			"ms": "Bilik Saya",
+			"ro": "Camera mea",
+			"uk": "Моя кімната",
+			"bg": "Моята стая",
+			"sv": "Mitt rum",
+			"no": "Mitt rom",
+			"da": "Mit rum",
+			"hi": "मेरा रूम",
+			"bn": "আমার রুম",
+			"ta": "எனது அறை",
+			"te": "నా రూమ్"
 		}
 	},
 	"sdk.better_together": {
@@ -2352,7 +3518,18 @@ const ENTRIES := {
 			"ko": "함께하면 더 좋습니다",
 			"tr": "Birlikte daha iyi",
 			"th": "เล่นด้วยกันสนุกกว่า",
-			"vi": "Cùng nhau vui hơn"
+			"vi": "Cùng nhau vui hơn",
+			"ms": "Lebih seronok bersama",
+			"ro": "Mai bine împreună",
+			"uk": "Разом веселіше",
+			"bg": "По-добре заедно",
+			"sv": "Bättre tillsammans",
+			"no": "Bedre sammen",
+			"da": "Bedre sammen",
+			"hi": "साथ में बेहतर",
+			"bn": "একসাথে আরও ভালো",
+			"ta": "ஒன்றாகச் சிறந்தது",
+			"te": "కలిసి మరింత బాగుంటుంది"
 		}
 	},
 	"sdk.create_your_room_or_join_a_squad_on_the_left_when_everyone_is_rea": {
@@ -2374,7 +3551,18 @@ const ENTRIES := {
 			"ko": "방을 만들거나 왼쪽에 있는 팀에 참여하세요.\n모두 준비되면 호스트가 게임을 시작합니다.",
 			"tr": "Odanı oluştur veya soldan bir ekibe katıl.\nHerkes hazır olduğunda kurucu oyunu başlatır.",
 			"th": "สร้างห้องของคุณหรือเข้าร่วมทีมทางด้านซ้าย\nเมื่อทุกคนพร้อม โฮสต์จะเริ่มเกม",
-			"vi": "Tạo phòng của bạn hoặc tham gia đội ở bên trái.\nKhi mọi người đã sẵn sàng, chủ phòng sẽ bắt đầu trò chơi."
+			"vi": "Tạo phòng của bạn hoặc tham gia đội ở bên trái.\nKhi mọi người đã sẵn sàng, chủ phòng sẽ bắt đầu trò chơi.",
+			"ms": "Cipta bilik anda atau sertai skuad di sebelah kiri.\nApabila semua orang sedia, hos akan memulakan permainan.",
+			"ro": "Creează-ți camera sau alătură-te unei echipe în stânga.\nCând toți sunt pregătiți, gazda pornește jocul.",
+			"uk": "Створіть кімнату або приєднайтеся до загону ліворуч.\nКоли всі будуть готові, ведучий почне гру.",
+			"bg": "Създайте своя стая или се присъединете към отряд вляво.\nКогато всички са готови, домакинът стартира играта.",
+			"sv": "Skapa ditt rum eller gå med i ett lag till vänster.\nNär alla är redo startar värden spelet.",
+			"no": "Opprett rommet ditt eller bli med i et lag til venstre.\nNår alle er klare, starter verten spillet.",
+			"da": "Opret dit rum eller deltag i et hold til venstre.\nNår alle er klar, starter værten spillet.",
+			"hi": "अपना रूम बनाएँ या बाईं ओर किसी दल में शामिल हों।\nजब सभी तैयार हों, तो होस्ट गेम शुरू करेगा।",
+			"bn": "আপনার রুম তৈরি করুন অথবা বাম দিকের একটি দলে যোগ দিন।\nসবাই প্রস্তুত হলে হোস্ট গেম শুরু করবে।",
+			"ta": "உங்கள் அறையை உருவாக்கவும் அல்லது இடதுபுறத்தில் உள்ள அணியில் சேரவும்.\nஅனைவரும் தயாரானதும், தொகுப்பாளர் விளையாட்டைத் தொடங்குவார்.",
+			"te": "మీ రూమ్ సృష్టించండి లేదా ఎడమవైపు ఉన్న జట్టులో చేరండి.\nఅందరూ సిద్ధమైనప్పుడు హోస్ట్ గేమ్ ప్రారంభిస్తారు."
 		}
 	},
 	"sdk.create_room": {
@@ -2396,7 +3584,18 @@ const ENTRIES := {
 			"ko": "방 만들기",
 			"tr": "Oda Oluştur",
 			"th": "สร้างห้อง",
-			"vi": "Tạo phòng"
+			"vi": "Tạo phòng",
+			"ms": "Cipta Bilik",
+			"ro": "Creează cameră",
+			"uk": "Створити кімнату",
+			"bg": "Създай стая",
+			"sv": "Skapa rum",
+			"no": "Opprett rom",
+			"da": "Opret rum",
+			"hi": "रूम बनाएँ",
+			"bn": "রুম তৈরি করুন",
+			"ta": "அறை உருவாக்கு",
+			"te": "రూమ్ సృష్టించు"
 		}
 	},
 	"sdk.start_game": {
@@ -2418,7 +3617,18 @@ const ENTRIES := {
 			"ko": "게임 시작",
 			"tr": "Oyunu Başlat",
 			"th": "เริ่มเกม",
-			"vi": "Bắt đầu"
+			"vi": "Bắt đầu",
+			"ms": "Mula Permainan",
+			"ro": "Începe jocul",
+			"uk": "Почати гру",
+			"bg": "Започни играта",
+			"sv": "Starta spel",
+			"no": "Start spill",
+			"da": "Start spil",
+			"hi": "गेम शुरू करें",
+			"bn": "গেম শুরু করুন",
+			"ta": "விளையாட்டைத் தொடங்கு",
+			"te": "గేమ్ ప్రారంభించు"
 		}
 	},
 	"sdk.leave_room": {
@@ -2440,7 +3650,18 @@ const ENTRIES := {
 			"ko": "방 나가기",
 			"tr": "Odadan Ayrıl",
 			"th": "ออกจากห้อง",
-			"vi": "Rời phòng"
+			"vi": "Rời phòng",
+			"ms": "Keluar Bilik",
+			"ro": "Părăsește camera",
+			"uk": "Вийти з кімнати",
+			"bg": "Напусни стаята",
+			"sv": "Lämna rum",
+			"no": "Forlat rom",
+			"da": "Forlad rum",
+			"hi": "रूम छोड़ें",
+			"bn": "রুম ছাড়ুন",
+			"ta": "அறையை விட்டு வெளியேறு",
+			"te": "రూమ్ నుండి బయటకు వెళ్లు"
 		}
 	},
 	"sdk.name_your_squad": {
@@ -2462,7 +3683,18 @@ const ENTRIES := {
 			"ko": "팀 이름 지정",
 			"tr": "Ekibine bir ad ver",
 			"th": "ตั้งชื่อทีมของคุณ",
-			"vi": "Đặt tên cho đội của bạn"
+			"vi": "Đặt tên cho đội của bạn",
+			"ms": "Namakan skuad anda",
+			"ro": "Denumește-ți echipa",
+			"uk": "Назвіть свій загін",
+			"bg": "Наименувайте отряда си",
+			"sv": "Namnge ditt lag",
+			"no": "Gi laget ditt et navn",
+			"da": "Navngiv dit hold",
+			"hi": "अपने दल का नाम रखें",
+			"bn": "আপনার দলের নাম দিন",
+			"ta": "உங்கள் அணிக்குப் பெயரிடுங்கள்",
+			"te": "మీ జట్టుకు పేరు పెట్టండి"
 		}
 	},
 	"sdk.choose_a_name_so_teammates_can_find_you": {
@@ -2484,7 +3716,18 @@ const ENTRIES := {
 			"ko": "팀원들이 찾을 수 있도록 이름을 선택하세요.",
 			"tr": "Takım arkadaşlarının seni bulabilmesi için bir ad seç.",
 			"th": "เลือกชื่อเพื่อให้เพื่อนร่วมทีมหาคุณเจอ",
-			"vi": "Chọn một cái tên để đồng đội có thể tìm thấy bạn."
+			"vi": "Chọn một cái tên để đồng đội có thể tìm thấy bạn.",
+			"ms": "Pilih nama supaya rakan sepasukan dapat mencari anda.",
+			"ro": "Alege un nume ca să te poată găsi coechipierii.",
+			"uk": "Виберіть назву, щоб союзники могли вас знайти.",
+			"bg": "Изберете име, за да могат съотборниците да ви намерят.",
+			"sv": "Välj ett namn så att lagkamrater kan hitta dig.",
+			"no": "Velg et navn slik at lagkamerater kan finne deg.",
+			"da": "Vælg et navn, så holdkammerater kan finde dig.",
+			"hi": "ऐसा नाम चुनें जिससे साथी आपको ढूँढ सकें।",
+			"bn": "একটি নাম বেছে নিন যাতে সতীর্থরা আপনাকে খুঁজে পায়।",
+			"ta": "அணி உறுப்பினர்கள் உங்களைக் கண்டறிய ஒரு பெயரைத் தேர்ந்தெடுக்கவும்.",
+			"te": "సహచరులు మిమ్మల్ని కనుగొనడానికి ఒక పేరును ఎంచుకోండి."
 		}
 	},
 	"sdk.example_night_adventure_squad": {
@@ -2506,7 +3749,18 @@ const ENTRIES := {
 			"ko": "예시: 밤의 모험 팀",
 			"tr": "Örnek: Gece macerası ekibi",
 			"th": "ตัวอย่าง: ทีมผจญภัยยามค่ำคืน",
-			"vi": "Ví dụ: Đội phiêu lưu đêm"
+			"vi": "Ví dụ: Đội phiêu lưu đêm",
+			"ms": "Contoh: Skuad pengembaraan malam",
+			"ro": "Exemplu: Echipa aventurii de noapte",
+			"uk": "Приклад: Загін нічних пригод",
+			"bg": "Пример: Нощен приключенски отряд",
+			"sv": "Exempel: Nattäventyrslaget",
+			"no": "Eksempel: Natteventyrlaget",
+			"da": "Eksempel: Natteeventyrholdet",
+			"hi": "उदाहरण: नाइट एडवेंचर स्क्वाड",
+			"bn": "উদাহরণ: নাইট অ্যাডভেঞ্চার স্কোয়াড",
+			"ta": "உதாரணம்: இரவு சாகச அணி",
+			"te": "ఉదాహరణ: నైట్ అడ్వెంచర్ స్క్వాడ్"
 		}
 	},
 	"sdk.room_name_max_64_characters": {
@@ -2528,7 +3782,18 @@ const ENTRIES := {
 			"ko": "방 이름 최대 64자",
 			"tr": "Oda adı en fazla 64 karakter",
 			"th": "ชื่อห้องสูงสุด 64 ตัวอักษร",
-			"vi": "Tên phòng tối đa 64 ký tự"
+			"vi": "Tên phòng tối đa 64 ký tự",
+			"ms": "Nama bilik maksimum 64 aksara",
+			"ro": "Numele camerei max. 64 caractere",
+			"uk": "Назва кімнати — макс. 64 символи",
+			"bg": "Име на стаята макс. 64 знака",
+			"sv": "Rumsnamn max 64 tecken",
+			"no": "Romnavn maks 64 tegn",
+			"da": "Rumnavn maks. 64 tegn",
+			"hi": "रूम नाम अधिकतम 64 अक्षर",
+			"bn": "রুমের নাম সর্বোচ্চ ৬৪ অক্ষর",
+			"ta": "அறை பெயர் அதிகபட்சம் 64 எழுத்துகள்",
+			"te": "రూమ్ పేరు గరిష్టంగా 64 అక్షరాలు"
 		}
 	},
 	"sdk.open_chat": {
@@ -2550,7 +3815,18 @@ const ENTRIES := {
 			"ko": "채팅 열기",
 			"tr": "Sohbeti Aç",
 			"th": "เปิดแชท",
-			"vi": "Mở trò chuyện"
+			"vi": "Mở trò chuyện",
+			"ms": "Buka Sembang",
+			"ro": "Deschide chatul",
+			"uk": "Відкрити чат",
+			"bg": "Отвори чата",
+			"sv": "Öppna chatt",
+			"no": "Åpne chat",
+			"da": "Åbn chat",
+			"hi": "चैट खोलें",
+			"bn": "চ্যাট খুলুন",
+			"ta": "அரட்டையைத் திற",
+			"te": "చాట్ తెరువు"
 		}
 	},
 	"sdk.game_ended": {
@@ -2572,7 +3848,18 @@ const ENTRIES := {
 			"ko": "게임 종료",
 			"tr": "Oyun sona erdi",
 			"th": "จบเกมแล้ว",
-			"vi": "Trò chơi đã kết thúc"
+			"vi": "Trò chơi đã kết thúc",
+			"ms": "Permainan tamat",
+			"ro": "Joc încheiat",
+			"uk": "Гру завершено",
+			"bg": "Играта приключи",
+			"sv": "Spelet avslutades",
+			"no": "Spillet er over",
+			"da": "Spillet er slut",
+			"hi": "गेम समाप्त",
+			"bn": "গেম শেষ হয়েছে",
+			"ta": "விளையாட்டு முடிந்தது",
+			"te": "గేమ్ ముగిసింది"
 		}
 	},
 	"sdk.wait_for_platform_login_and_lobby_connection": {
@@ -2594,7 +3881,18 @@ const ENTRIES := {
 			"ko": "플랫폼 로그인 및 로비 연결 대기 중",
 			"tr": "Platform girişini ve lobi bağlantısını bekleyin",
 			"th": "รอการเข้าสู่ระบบแพลตฟอร์มและการเชื่อมต่อล็อบบี้",
-			"vi": "Đang chờ đăng nhập nền tảng và kết nối sảnh"
+			"vi": "Đang chờ đăng nhập nền tảng và kết nối sảnh",
+			"ms": "Tunggu log masuk platform dan sambungan lobi",
+			"ro": "Așteaptă autentificarea pe platformă și conectarea la lobby",
+			"uk": "Зачекайте входу на платформу та підключення до лобі",
+			"bg": "Изчакайте вход в платформата и връзка с лобито",
+			"sv": "Vänta på plattformsinloggning och lobbyanslutning",
+			"no": "Vent på plattforminnlogging og lobbytilkobling",
+			"da": "Vent på platformslogin og lobbyforbindelse",
+			"hi": "प्लेटफ़ॉर्म लॉगिन और लॉबी कनेक्शन की प्रतीक्षा करें",
+			"bn": "প্ল্যাটফর্ম লগইন এবং লবি সংযোগের জন্য অপেক্ষা করুন",
+			"ta": "தள உள்நுழைவு மற்றும் லாபி இணைப்புக்காகக் காத்திருக்கவும்",
+			"te": "ప్లాట్‌ఫారమ్ లాగిన్ మరియు లాబీ కనెక్షన్ కోసం వేచి ఉండండి"
 		}
 	},
 	"sdk.lobby_online_service_is_not_configured": {
@@ -2616,7 +3914,18 @@ const ENTRIES := {
 			"ko": "로비 온라인 서비스가 구성되지 않았습니다",
 			"tr": "Lobi çevrimiçi hizmeti yapılandırılmamış",
 			"th": "ยังไม่ได้กำหนดค่าบริการออนไลน์ของล็อบบี้",
-			"vi": "Dịch vụ trực tuyến của sảnh chưa được cấu hình"
+			"vi": "Dịch vụ trực tuyến của sảnh chưa được cấu hình",
+			"ms": "Perkhidmatan dalam talian lobi tidak dikonfigurasi",
+			"ro": "Serviciul online al lobby-ului nu este configurat",
+			"uk": "Онлайн-сервіс лобі не налаштовано",
+			"bg": "Онлайн услугата на лобито не е конфигурирана",
+			"sv": "Lobbyns onlinetjänst är inte konfigurerad",
+			"no": "Lobbyens nettjeneste er ikke konfigurert",
+			"da": "Lobbyens onlinetjeneste er ikke konfigureret",
+			"hi": "लॉबी ऑनलाइन सेवा कॉन्फ़िगर नहीं है",
+			"bn": "লবি অনলাইন পরিষেবা কনফিগার করা হয়নি",
+			"ta": "லாபி ஆன்லைன் சேவை அமைக்கப்படவில்லை",
+			"te": "లాబీ ఆన్‌లైన్ సేవ కాన్ఫిగర్ చేయబడలేదు"
 		}
 	},
 	"sdk.lobby_service_does_not_support_s": {
@@ -2638,7 +3947,18 @@ const ENTRIES := {
 			"ko": "로비 서비스는 %s을(를) 지원하지 않습니다",
 			"tr": "Lobi hizmeti %s desteklemiyor",
 			"th": "บริการล็อบบี้ไม่รองรับ %s",
-			"vi": "Dịch vụ sảnh không hỗ trợ %s"
+			"vi": "Dịch vụ sảnh không hỗ trợ %s",
+			"ms": "Perkhidmatan lobi tidak menyokong %s",
+			"ro": "Serviciul de lobby nu acceptă %s",
+			"uk": "Сервіс лобі не підтримує %s",
+			"bg": "Услугата на лобито не поддържа %s",
+			"sv": "Lobbytjänsten stöder inte %s",
+			"no": "Lobbytjenesten støtter ikke %s",
+			"da": "Lobbytjenesten understøtter ikke %s",
+			"hi": "लॉबी सेवा %s का समर्थन नहीं करती",
+			"bn": "লবি পরিষেবা %s সমর্থন করে না",
+			"ta": "லாபி சேவை %s-ஐ ஆதரிக்கவில்லை",
+			"te": "లాబీ సేవ %s కు మద్దతు ఇవ్వదు"
 		}
 	},
 	"sdk.processing_the_previous_operation_please_wait": {
@@ -2660,7 +3980,18 @@ const ENTRIES := {
 			"ko": "이전 작업을 처리 중입니다. 잠시 기다려 주세요",
 			"tr": "Önceki işlem sürdürülüyor. Lütfen bekleyin",
 			"th": "กำลังประมวลผลการดำเนินการก่อนหน้า โปรดรอ",
-			"vi": "Đang xử lý thao tác trước đó. Vui lòng đợi"
+			"vi": "Đang xử lý thao tác trước đó. Vui lòng đợi",
+			"ms": "Memproses operasi sebelumnya. Sila tunggu",
+			"ro": "Se procesează operația anterioară. Te rugăm să aștepți",
+			"uk": "Обробка попередньої операції. Будь ласка, зачекайте",
+			"bg": "Обработка на предишната операция. Моля, изчакайте",
+			"sv": "Bearbetar föregående åtgärd. Vänta",
+			"no": "Behandler forrige operasjon. Vennligst vent",
+			"da": "Behandler forrige handling. Vent venligst",
+			"hi": "पिछला कार्य प्रक्रिया में है। कृपया प्रतीक्षा करें",
+			"bn": "আগের কাজ প্রক্রিয়াকরণ চলছে। অনুগ্রহ করে অপেক্ষা করুন",
+			"ta": "முந்தைய செயல் நடைபெற்று வருகிறது. தயவுசெய்து காத்திருக்கவும்",
+			"te": "మునుపటి చర్య ప్రాసెస్ అవుతోంది. దయచేసి వేచి ఉండండి"
 		}
 	},
 	"sdk.chat_service_is_not_configured": {
@@ -2682,7 +4013,18 @@ const ENTRIES := {
 			"ko": "채팅 서비스가 구성되지 않았습니다",
 			"tr": "Sohbet hizmeti yapılandırılmamış",
 			"th": "ยังไม่ได้กำหนดค่าบริการแชท",
-			"vi": "Dịch vụ trò chuyện chưa được cấu hình"
+			"vi": "Dịch vụ trò chuyện chưa được cấu hình",
+			"ms": "Perkhidmatan sembang tidak dikonfigurasi",
+			"ro": "Serviciul de chat nu este configurat",
+			"uk": "Сервіс чату не налаштовано",
+			"bg": "Услугата за чат не е конфигурирана",
+			"sv": "Chattjänsten är inte konfigurerad",
+			"no": "Chattjenesten er ikke konfigurert",
+			"da": "Chattjenesten er ikke konfigureret",
+			"hi": "चैट सेवा कॉन्फ़िगर नहीं है",
+			"bn": "চ্যাট পরিষেবা কনফিগার করা হয়নি",
+			"ta": "அரட்டை சேவை அமைக்கப்படவில்லை",
+			"te": "చాట్ సేవ కాన్ఫిగర్ చేయబడలేదు"
 		}
 	},
 	"sdk.loading_channel": {
@@ -2704,7 +4046,18 @@ const ENTRIES := {
 			"ko": "채널 로드 중...",
 			"tr": "Kanal yükleniyor...",
 			"th": "กำลังโหลดช่อง...",
-			"vi": "Đang tải kênh..."
+			"vi": "Đang tải kênh...",
+			"ms": "Memuatkan saluran...",
+			"ro": "Se încarcă canalul...",
+			"uk": "Завантаження каналу...",
+			"bg": "Зареждане на канала...",
+			"sv": "Laddar kanal...",
+			"no": "Laster kanal...",
+			"da": "Indlæser kanal...",
+			"hi": "चैनल लोड हो रहा है...",
+			"bn": "চ্যানেল লোড হচ্ছে...",
+			"ta": "சேனல் ஏற்றப்படுகிறது...",
+			"te": "ఛానల్ లోడ్ అవుతోంది..."
 		}
 	},
 	"sdk.channel_connection_failed_select_the_tab_to_retry": {
@@ -2726,7 +4079,18 @@ const ENTRIES := {
 			"ko": "채널 연결에 실패했습니다. 다시 시도하려면 탭을 선택하세요",
 			"tr": "Kanal bağlantısı başarısız oldu. Tekrar denemek için sekmeyi seçin",
 			"th": "เชื่อมต่อช่องล้มเหลว เลือกแท็บเพื่อลองอีกครั้ง",
-			"vi": "Kết nối kênh thất bại. Chọn thẻ để thử lại"
+			"vi": "Kết nối kênh thất bại. Chọn thẻ để thử lại",
+			"ms": "Sambungan saluran gagal. Pilih tab untuk cuba lagi",
+			"ro": "Conectarea canalului a eșuat. Selectează fila pentru a reîncerca",
+			"uk": "Не вдалося підключити канал. Виберіть вкладку, щоб повторити",
+			"bg": "Връзката с канала е неуспешна. Изберете раздела, за да опитате отново",
+			"sv": "Kanalanslutningen misslyckades. Välj fliken för att försöka igen",
+			"no": "Kanaltilkoblingen mislyktes. Velg fanen for å prøve igjen",
+			"da": "Kanalforbindelse mislykkedes. Vælg fanen for at prøve igen",
+			"hi": "चैनल कनेक्शन विफल। पुनः प्रयास के लिए टैब चुनें",
+			"bn": "চ্যানেল সংযোগ ব্যর্থ হয়েছে। পুনরায় চেষ্টা করতে ট্যাবটি নির্বাচন করুন",
+			"ta": "சேனல் இணைப்பு தோல்வியடைந்தது. மீண்டும் முயல தாவலைத் தேர்ந்தெடுக்கவும்",
+			"te": "ఛానల్ కనెక్షన్ విఫలమైంది. మళ్లీ ప్రయత్నించడానికి ట్యాబ్‌ను ఎంచుకోండి"
 		}
 	},
 	"sdk.history_is_temporarily_unavailable_select_the_tab_again_to_reload": {
@@ -2748,7 +4112,18 @@ const ENTRIES := {
 			"ko": "기록을 일시적으로 사용할 수 없습니다. 다시 로드하려면 탭을 다시 선택하세요",
 			"tr": "Geçmiş geçici olarak kullanılamıyor. Yeniden yüklemek için sekmeyi tekrar seçin",
 			"th": "ประวัติไม่พร้อมใช้งานชั่วคราว เลือกแท็บอีกครั้งเพื่อโหลดใหม่",
-			"vi": "Lịch sử tạm thời không khả dụng. Chọn lại thẻ để tải lại"
+			"vi": "Lịch sử tạm thời không khả dụng. Chọn lại thẻ để tải lại",
+			"ms": "Sejarah tidak tersedia buat sementara waktu. Pilih tab sekali lagi untuk memuat semula",
+			"ro": "Istoricul este temporar indisponibil. Selectează din nou fila pentru a reîncărca",
+			"uk": "Історія тимчасово недоступна. Виберіть вкладку ще раз для перезавантаження",
+			"bg": "Историята временно не е налична. Изберете раздела отново за презареждане",
+			"sv": "Historiken är tillfälligt otillgänglig. Välj fliken igen för att ladda om",
+			"no": "Historikken er midlertidig utilgjengelig. Velg fanen på nytt for å laste inn",
+			"da": "Historikken er midlertidigt utilgængelig. Vælg fanen igen for at genindlæse",
+			"hi": "इतिहास अस्थायी रूप से अनुपलब्ध है। पुनः लोड करने के लिए टैब फिर से चुनें",
+			"bn": "ইতিহাস সাময়িকভাবে উপলব্ধ নয়। পুনরায় লোড করতে আবার ট্যাব নির্বাচন করুন",
+			"ta": "வரலாறு தற்காலிகமாக கிடைக்கவில்லை. மீண்டும் ஏற்ற தாவலை மீண்டும் தேர்ந்தெடுக்கவும்",
+			"te": "చరిత్ర తాత్కాలికంగా అందుబాటులో లేదు. మళ్లీ లోడ్ చేయడానికి ట్యాబ్‌ను మళ్లీ ఎంచుకోండి"
 		}
 	},
 	"sdk.in_game": {
@@ -2770,7 +4145,18 @@ const ENTRIES := {
 			"ko": "게임 중",
 			"tr": "Oyunda",
 			"th": "ในเกม",
-			"vi": "Trong trận"
+			"vi": "Trong trận",
+			"ms": "Dalam Permainan",
+			"ro": "În joc",
+			"uk": "У грі",
+			"bg": "В игра",
+			"sv": "I spel",
+			"no": "I spill",
+			"da": "I spil",
+			"hi": "गेम में",
+			"bn": "গেমে আছে",
+			"ta": "விளையாட்டில்",
+			"te": "గేమ్‌లో ఉంది"
 		}
 	},
 	"sdk.joined_party": {
@@ -2792,7 +4178,18 @@ const ENTRIES := {
 			"ko": "파티에 참가함",
 			"tr": "Partiye katıldı",
 			"th": "เข้าร่วมปาร์ตี้แล้ว",
-			"vi": "Đã tham gia nhóm"
+			"vi": "Đã tham gia nhóm",
+			"ms": "Menyertai pasukan",
+			"ro": "Te-ai alăturat grupului",
+			"uk": "Приєднано до групи",
+			"bg": "Присъединихте се към групата",
+			"sv": "Gick med i gruppen",
+			"no": "Ble med i gruppen",
+			"da": "Deltager i gruppen",
+			"hi": "पार्टी में शामिल हुए",
+			"bn": "পার্টিতে যোগ দিয়েছেন",
+			"ta": "குழுவில் சேர்ந்தீர்கள்",
+			"te": "పార్టీలో చేరారు"
 		}
 	},
 	"sdk.game_ended_48341a": {
@@ -2814,7 +4211,18 @@ const ENTRIES := {
 			"ko": "게임 종료됨",
 			"tr": "Oyun Sona Erdi",
 			"th": "จบเกมแล้ว",
-			"vi": "Đã kết thúc"
+			"vi": "Đã kết thúc",
+			"ms": "Permainan Tamat",
+			"ro": "Joc încheiat",
+			"uk": "Гру завершено",
+			"bg": "Играта приключи",
+			"sv": "Spelet avslutades",
+			"no": "Spillet er over",
+			"da": "Spillet er slut",
+			"hi": "गेम समाप्त",
+			"bn": "গেম শেষ",
+			"ta": "விளையாட்டு முடிந்தது",
+			"te": "గేమ్ ముగిసింది"
 		}
 	},
 	"sdk.starting": {
@@ -2836,7 +4244,18 @@ const ENTRIES := {
 			"ko": "시작 중...",
 			"tr": "Başlatılıyor...",
 			"th": "กำลังเริ่ม...",
-			"vi": "Đang bắt đầu..."
+			"vi": "Đang bắt đầu...",
+			"ms": "Memulakan...",
+			"ro": "Se pornește...",
+			"uk": "Запуск...",
+			"bg": "Стартиране...",
+			"sv": "Startar...",
+			"no": "Starter...",
+			"da": "Starter...",
+			"hi": "शुरू हो रहा है...",
+			"bn": "শুরু হচ্ছে...",
+			"ta": "தொடங்குகிறது...",
+			"te": "ప్రారంభమవుతోంది..."
 		}
 	},
 	"sdk.leave_the_room_before_creating_the_next_game": {
@@ -2858,7 +4277,18 @@ const ENTRIES := {
 			"ko": "다음 게임을 만들기 전에 방을 나가세요",
 			"tr": "Sonraki oyunu oluşturmadan önce odadan ayrılın",
 			"th": "ออกจากห้องก่อนสร้างเกมถัดไป",
-			"vi": "Hãy rời phòng trước khi tạo trận tiếp theo"
+			"vi": "Hãy rời phòng trước khi tạo trận tiếp theo",
+			"ms": "Keluar dari bilik sebelum mencipta permainan seterusnya",
+			"ro": "Părăsește camera înainte de a crea următorul joc",
+			"uk": "Вийдіть із кімнати перед створенням наступної гри",
+			"bg": "Напуснете стаята, преди да създадете следващата игра",
+			"sv": "Lämna rummet innan du skapar nästa spel",
+			"no": "Forlat rommet før du oppretter neste spill",
+			"da": "Forlad rummet før du opretter det næste spil",
+			"hi": "अगला गेम बनाने से पहले रूम छोड़ें",
+			"bn": "পরবর্তী গেম তৈরি করার আগে রুম ছাড়ুন",
+			"ta": "அடுத்த விளையாட்டை உருவாக்கும் முன் அறையை விட்டு வெளியேறவும்",
+			"te": "తదుపరి గేమ్ సృష్టించే ముందు రూమ్ నుండి బయటకు వెళ్లండి"
 		}
 	},
 	"sdk.only_the_host_can_start_the_game": {
@@ -2880,7 +4310,18 @@ const ENTRIES := {
 			"ko": "호스트만 게임을 시작할 수 있습니다",
 			"tr": "Oyunu yalnızca kurucu başlatabilir",
 			"th": "เฉพาะโฮสต์เท่านั้นที่เริ่มเกมได้",
-			"vi": "Chỉ chủ phòng mới có thể bắt đầu trò chơi"
+			"vi": "Chỉ chủ phòng mới có thể bắt đầu trò chơi",
+			"ms": "Hanya hos boleh memulakan permainan",
+			"ro": "Doar gazda poate porni jocul",
+			"uk": "Лише ведучий може розпочати гру",
+			"bg": "Само домакинът може да стартира играта",
+			"sv": "Endast värden kan starta spelet",
+			"no": "Bare verten kan starte spillet",
+			"da": "Kun værten kan starte spillet",
+			"hi": "केवल होस्ट ही गेम शुरू कर सकता है",
+			"bn": "শুধুমাত্র হোস্ট গেম শুরু করতে পারবেন",
+			"ta": "தொகுப்பாளர் மட்டுமே விளையாட்டைத் தொடங்க முடியும்",
+			"te": "హోస్ట్ మాత్రమే గేమ్ ప్రారంభించగలరు"
 		}
 	},
 	"sdk.at_least_d_players_required": {
@@ -2902,7 +4343,18 @@ const ENTRIES := {
 			"ko": "최소 %d명의 플레이어가 필요합니다",
 			"tr": "En az %d oyuncu gerekli",
 			"th": "ต้องมีผู้เล่นอย่างน้อย %d คน",
-			"vi": "Cần ít nhất %d người chơi"
+			"vi": "Cần ít nhất %d người chơi",
+			"ms": "Sekurang-kurangnya %d pemain diperlukan",
+			"ro": "Sunt necesari cel puțin %d jucători",
+			"uk": "Потрібно щонайменше %d гравців",
+			"bg": "Необходими са поне %d играчи",
+			"sv": "Minst %d spelare krävs",
+			"no": "Minst %d spillere kreves",
+			"da": "Mindst %d spillere kræves",
+			"hi": "कम से कम %d खिलाड़ी आवश्यक हैं",
+			"bn": "কমপক্ষে %d জন খেলোয়াড় প্রয়োজন",
+			"ta": "குறைந்தது %d வீரர்கள் தேவை",
+			"te": "కనీసం %d ఆటగాళ్లు అవసరం"
 		}
 	},
 	"sdk.waiting_for_all_players_to_be_ready": {
@@ -2924,7 +4376,18 @@ const ENTRIES := {
 			"ko": "모든 플레이어가 준비될 때까지 기다리는 중",
 			"tr": "Tüm oyuncuların hazır olması bekleniyor",
 			"th": "กำลังรอให้ผู้เล่นทุกคนพร้อม",
-			"vi": "Đang chờ tất cả người chơi sẵn sàng"
+			"vi": "Đang chờ tất cả người chơi sẵn sàng",
+			"ms": "Menunggu semua pemain bersedia",
+			"ro": "Se așteaptă ca toți jucătorii să fie pregătiți",
+			"uk": "Очікування готовності всіх гравців",
+			"bg": "Изчакване всички играчи да бъдат готови",
+			"sv": "Väntar på att alla spelare ska bli redo",
+			"no": "Venter på at alle spillere skal bli klare",
+			"da": "Venter på, at alle spillere er klar",
+			"hi": "सभी खिलाड़ियों के तैयार होने की प्रतीक्षा है",
+			"bn": "সব খেলোয়াড়ের প্রস্তুত হওয়ার জন্য অপেক্ষা করা হচ্ছে",
+			"ta": "அனைத்து வீரர்களும் தயாராகக் காத்திருக்கிறது",
+			"te": "ఆటగాళ్లందరూ సిద్ధమయ్యే వరకు వేచి ఉంది"
 		}
 	},
 	"sdk.creating": {
@@ -2946,7 +4409,18 @@ const ENTRIES := {
 			"ko": "생성 중...",
 			"tr": "Oluşturuluyor...",
 			"th": "กำลังสร้าง...",
-			"vi": "Đang tạo..."
+			"vi": "Đang tạo...",
+			"ms": "Mencipta...",
+			"ro": "Se creează...",
+			"uk": "Створення...",
+			"bg": "Създаване...",
+			"sv": "Skapar...",
+			"no": "Oppretter...",
+			"da": "Opretter...",
+			"hi": "बनाया जा रहा है...",
+			"bn": "তৈরি হচ্ছে...",
+			"ta": "உருவாக்குகிறது...",
+			"te": "సృష్టిస్తోంది..."
 		}
 	},
 	"sdk.connected": {
@@ -2968,7 +4442,18 @@ const ENTRIES := {
 			"ko": "* 연결됨",
 			"tr": "*  Bağlandı",
 			"th": "*  เชื่อมต่อแล้ว",
-			"vi": "*  Đã kết nối"
+			"vi": "*  Đã kết nối",
+			"ms": "*  Bersambung",
+			"ro": "*  Conectat",
+			"uk": "*  Підключено",
+			"bg": "*  Свързано",
+			"sv": "*  Ansluten",
+			"no": "*  Tilkoblet",
+			"da": "*  Forbundet",
+			"hi": "*  कनेक्टेड",
+			"bn": "*  সংযুক্ত",
+			"ta": "*  இணைக்கப்பட்டது",
+			"te": "*  కనెక్ట్ అయింది"
 		}
 	},
 	"sdk.disconnected": {
@@ -2990,7 +4475,18 @@ const ENTRIES := {
 			"ko": "* 연결 끊김",
 			"tr": "*  Bağlantı kesildi",
 			"th": "*  ตัดการเชื่อมต่อแล้ว",
-			"vi": "*  Đã ngắt kết nối"
+			"vi": "*  Đã ngắt kết nối",
+			"ms": "*  Terputus",
+			"ro": "*  Deconectat",
+			"uk": "*  Відключено",
+			"bg": "*  Прекъснато",
+			"sv": "*  Frånkopplad",
+			"no": "*  Frakoblet",
+			"da": "*  Afbrudt",
+			"hi": "*  डिस्कनेक्टेड",
+			"bn": "*  বিচ্ছিন্ন",
+			"ta": "*  துண்டிக்கப்பட்டது",
+			"te": "*  డిస్‌కనెక్ట్ అయింది"
 		}
 	},
 	"sdk.you_d38558": {
@@ -3012,7 +4508,18 @@ const ENTRIES := {
 			"ko": " (나)",
 			"tr": " (Sen)",
 			"th": " (คุณ)",
-			"vi": " (Bạn)"
+			"vi": " (Bạn)",
+			"ms": " (Anda)",
+			"ro": " (Tu)",
+			"uk": " (Ви)",
+			"bg": " (Вие)",
+			"sv": " (Du)",
+			"no": " (Du)",
+			"da": " (Dig)",
+			"hi": " (आप)",
+			"bn": " (আপনি)",
+			"ta": " (நீங்கள்)",
+			"te": " (మీరు)"
 		}
 	},
 	"sdk.host": {
@@ -3034,7 +4541,18 @@ const ENTRIES := {
 			"ko": "호스트",
 			"tr": "Kurucu",
 			"th": "โฮสต์",
-			"vi": "Chủ phòng"
+			"vi": "Chủ phòng",
+			"ms": "Hos",
+			"ro": "Gazdă",
+			"uk": "Ведучий",
+			"bg": "Домакин",
+			"sv": "Värd",
+			"no": "Vert",
+			"da": "Vært",
+			"hi": "होस्ट",
+			"bn": "হোস্ট",
+			"ta": "தொகுப்பாளர்",
+			"te": "హోస్ట్"
 		}
 	},
 	"sdk.offline": {
@@ -3056,7 +4574,18 @@ const ENTRIES := {
 			"ko": "오프라인",
 			"tr": "Çevrimdışı",
 			"th": "ออฟไลน์",
-			"vi": "Ngoại tuyến"
+			"vi": "Ngoại tuyến",
+			"ms": "Luar Talian",
+			"ro": "Offline",
+			"uk": "Офлайн",
+			"bg": "Офлайн",
+			"sv": "Offline",
+			"no": "Frakoblet",
+			"da": "Offline",
+			"hi": "ऑफ़लाइन",
+			"bn": "অফলাইন",
+			"ta": "ஆஃப்லைன்",
+			"te": "ఆఫ్‌లైన్"
 		}
 	},
 	"sdk.game_session_ended_s": {
@@ -3078,7 +4607,18 @@ const ENTRIES := {
 			"ko": "게임 세션 종료: %s",
 			"tr": "Oyun oturumu sona erdi: %s",
 			"th": "เซสชันเกมสิ้นสุดลง: %s",
-			"vi": "Phiên chơi đã kết thúc: %s"
+			"vi": "Phiên chơi đã kết thúc: %s",
+			"ms": "Sesi permainan tamat: %s",
+			"ro": "Sesiunea de joc s-a încheiat: %s",
+			"uk": "Ігрову сесію завершено: %s",
+			"bg": "Игровата сесия приключи: %s",
+			"sv": "Spelsessionen avslutades: %s",
+			"no": "Spilløkten ble avsluttet: %s",
+			"da": "Spilsession afsluttet: %s",
+			"hi": "गेम सत्र समाप्त हुआ: %s",
+			"bn": "গেম সেশন শেষ হয়েছে: %s",
+			"ta": "விளையாட்டு அமர்வு முடிந்தது: %s",
+			"te": "గేమ్ సెషన్ ముగిసింది: %s"
 		}
 	},
 	"sdk.cancel_ready": {
@@ -3100,7 +4640,18 @@ const ENTRIES := {
 			"ko": "준비 취소",
 			"tr": "Hazırı İptal Et",
 			"th": "ยกเลิกความพร้อม",
-			"vi": "Hủy sẵn sàng"
+			"vi": "Hủy sẵn sàng",
+			"ms": "Batal Sedia",
+			"ro": "Anulează pregătirea",
+			"uk": "Скасувати готовність",
+			"bg": "Отмени готовността",
+			"sv": "Avbryt redo",
+			"no": "Avbryt klar",
+			"da": "Annuller klar",
+			"hi": "तैयारी रद्द करें",
+			"bn": "প্রস্তুতি বাতিল করুন",
+			"ta": "தயாரை ரத்து செய்",
+			"te": "సిద్ధం రద్దు చేయి"
 		}
 	},
 	"sdk.this_game_has_ended_leave_the_room_to_start_another_game": {
@@ -3122,7 +4673,18 @@ const ENTRIES := {
 			"ko": "이 게임은 종료되었습니다. 다른 게임을 시작하려면 방을 나가세요.",
 			"tr": "Bu oyun sona erdi. Başka bir oyun başlatmak için odadan ayrıl.",
 			"th": "เกมนี้จบลงแล้ว ออกจากห้องเพื่อเริ่มเกมใหม่",
-			"vi": "Trò chơi này đã kết thúc. Rời phòng để bắt đầu trận khác."
+			"vi": "Trò chơi này đã kết thúc. Rời phòng để bắt đầu trận khác.",
+			"ms": "Permainan ini telah tamat. Keluar dari bilik untuk memulakan permainan lain.",
+			"ro": "Acest joc s-a încheiat. Părăsește camera pentru a începe alt joc.",
+			"uk": "Ця гра завершилася. Вийдіть із кімнати, щоб почати іншу.",
+			"bg": "Тази игра приключи. Напуснете стаята, за да започнете друга.",
+			"sv": "Det här spelet har avslutats. Lämna rummet för att starta ett nytt.",
+			"no": "Dette spillet er over. Forlat rommet for å starte et annet spill.",
+			"da": "Dette spil er slut. Forlad rummet for at starte et nyt spil.",
+			"hi": "यह गेम समाप्त हो गया है। दूसरा गेम शुरू करने के लिए रूम छोड़ें।",
+			"bn": "এই গেমটি শেষ হয়েছে। অন্য গেম শুরু করতে রুম ছাড়ুন।",
+			"ta": "இந்த விளையாட்டு முடிந்துவிட்டது. மற்றொரு விளையாட்டைத் தொடங்க அறையை விட்டு வெளியேறவும்.",
+			"te": "ఈ గేమ్ ముగిసింది. మరొక గేమ్ ప్రారంభించడానికి రూమ్ నుండి బయటకు వెళ్లండి."
 		}
 	},
 	"sdk.waiting_for_teammates": {
@@ -3144,7 +4706,18 @@ const ENTRIES := {
 			"ko": "팀원 대기 중...",
 			"tr": "Takım arkadaşları bekleniyor...",
 			"th": "กำลังรอเพื่อนร่วมทีม...",
-			"vi": "Đang chờ đồng đội..."
+			"vi": "Đang chờ đồng đội...",
+			"ms": "Menunggu rakan sepasukan...",
+			"ro": "Se așteaptă coechipierii...",
+			"uk": "Очікування союзників...",
+			"bg": "Изчакване на съотборници...",
+			"sv": "Väntar på lagkamrater...",
+			"no": "Venter på lagkamerater...",
+			"da": "Venter på holdkammerater...",
+			"hi": "साथियों की प्रतीक्षा है...",
+			"bn": "সতীর্থদের জন্য অপেক্ষা করা হচ্ছে...",
+			"ta": "அணி உறுப்பினர்களுக்காகக் காத்திருக்கிறது...",
+			"te": "సహచరుల కోసం వేచి ఉంది..."
 		}
 	},
 	"sdk.game_lobby": {
@@ -3166,7 +4739,18 @@ const ENTRIES := {
 			"ko": "게임 로비",
 			"tr": "Oyun Lobisi",
 			"th": "ล็อบบี้เกม",
-			"vi": "Sảnh trò chơi"
+			"vi": "Sảnh trò chơi",
+			"ms": "Lobi Permainan",
+			"ro": "Lobby joc",
+			"uk": "Ігрове лобі",
+			"bg": "Игрално лоби",
+			"sv": "Spellobby",
+			"no": "Spillobby",
+			"da": "Spillobby",
+			"hi": "गेम लॉबी",
+			"bn": "গেম লবি",
+			"ta": "விளையாட்டு லாபி",
+			"te": "గేమ్ లాబీ"
 		}
 	},
 	"sdk.operation_failed": {
@@ -3188,7 +4772,18 @@ const ENTRIES := {
 			"ko": "작업 실패",
 			"tr": "İşlem başarısız oldu",
 			"th": "การดำเนินการล้มเหลว",
-			"vi": "Thao tác thất bại"
+			"vi": "Thao tác thất bại",
+			"ms": "Operasi gagal",
+			"ro": "Operația a eșuat",
+			"uk": "Операція не вдалася",
+			"bg": "Операцията е неуспешна",
+			"sv": "Åtgärden misslyckades",
+			"no": "Operasjonen mislyktes",
+			"da": "Handling mislykkedes",
+			"hi": "कार्य विफल रहा",
+			"bn": "কাজ ব্যর্থ হয়েছে",
+			"ta": "செயல் தோல்வியடைந்தது",
+			"te": "చర్య విఫలమైంది"
 		}
 	},
 	"sdk.left_ended_room": {
@@ -3210,7 +4805,18 @@ const ENTRIES := {
 			"ko": "종료된 방을 나갔습니다",
 			"tr": "Sona eren odadan ayrıldı",
 			"th": "ออกจากห้องที่จบเกมแล้ว",
-			"vi": "Đã rời phòng đã kết thúc"
+			"vi": "Đã rời phòng đã kết thúc",
+			"ms": "Meninggalkan bilik yang telah tamat",
+			"ro": "Ai părăsit camera încheiată",
+			"uk": "Ви вийшли із завершеної кімнати",
+			"bg": "Напуснахте приключила стая",
+			"sv": "Lämnade avslutat rum",
+			"no": "Forlot avsluttet rom",
+			"da": "Forlod afsluttet rum",
+			"hi": "समाप्त रूम छोड़ दिया",
+			"bn": "সমাপ্ত রুম ছেড়ে দেওয়া হয়েছে",
+			"ta": "முடிந்த அறையிலிருந்து வெளியேறினீர்கள்",
+			"te": "ముగిసిన రూమ్ నుండి నిష్క్రమించారు"
 		}
 	},
 	"sdk.the_server_rejected_this_request": {
@@ -3232,7 +4838,18 @@ const ENTRIES := {
 			"ko": "서버가 이 요청을 거부했습니다",
 			"tr": "Sunucu bu isteği reddetti",
 			"th": "เซิร์ฟเวอร์ปฏิเสธคำขอนี้",
-			"vi": "Máy chủ đã từ chối yêu cầu này"
+			"vi": "Máy chủ đã từ chối yêu cầu này",
+			"ms": "Pelayan menolak permintaan ini",
+			"ro": "Serverul a respins această cerere",
+			"uk": "Сервер відхилив цей запит",
+			"bg": "Сървърът отхвърли тази заявка",
+			"sv": "Servern avvisade denna begäran",
+			"no": "Serveren avviste denne forespørselen",
+			"da": "Serveren afviste denne anmodning",
+			"hi": "सर्वर ने यह अनुरोध अस्वीकार कर दिया",
+			"bn": "সার্ভার এই অনুরোধটি প্রত্যাখ্যান করেছে",
+			"ta": "சர்வர் இந்தக் கோரிக்கையை நிராகரித்தது",
+			"te": "సర్వర్ ఈ అభ్యర్థనను తిరస్కరించింది"
 		}
 	},
 	"sdk.that_room_or_release_is_no_longer_available": {
@@ -3254,7 +4871,18 @@ const ENTRIES := {
 			"ko": "해당 방 또는 릴리스를 더 이상 사용할 수 없습니다",
 			"tr": "Bu oda veya sürüm artık kullanılamıyor",
 			"th": "ห้องหรือเวอร์ชันนั้นไม่พร้อมใช้งานแล้ว",
-			"vi": "Phòng hoặc phiên bản đó không còn khả dụng"
+			"vi": "Phòng hoặc phiên bản đó không còn khả dụng",
+			"ms": "Bilik atau keluaran itu tidak lagi tersedia",
+			"ro": "Acea cameră sau versiune nu mai este disponibilă",
+			"uk": "Ця кімната або версія більше недоступна",
+			"bg": "Тази стая или версия вече не е налична",
+			"sv": "Det rummet eller den versionen är inte längre tillgänglig",
+			"no": "Det rommet eller den utgivelsen er ikke lenger tilgjengelig",
+			"da": "Det rum eller den udgivelse er ikke længere tilgængelig",
+			"hi": "वह रूम या संस्करण अब उपलब्ध नहीं है",
+			"bn": "সেই রুম বা সংস্করণটি আর উপলব্ধ নেই",
+			"ta": "அந்த அறை அல்லது பதிப்பு இனி கிடைக்காது",
+			"te": "ఆ రూమ్ లేదా విడుదల ఇకపై అందుబాటులో లేదు"
 		}
 	},
 	"sdk.this_account_is_not_allowed_to_do_that": {
@@ -3276,7 +4904,18 @@ const ENTRIES := {
 			"ko": "이 계정은 해당 작업을 수행할 수 없습니다",
 			"tr": "Bu hesabın bunu yapmasına izin verilmiyor",
 			"th": "บัญชีนี้ไม่ได้รับอนุญาตให้ดำเนินการดังกล่าว",
-			"vi": "Tài khoản này không được phép thực hiện thao tác đó"
+			"vi": "Tài khoản này không được phép thực hiện thao tác đó",
+			"ms": "Akaun ini tidak dibenarkan melakukan itu",
+			"ro": "Acest cont nu are permisiunea de a face acest lucru",
+			"uk": "Цьому обліковому запису заборонено виконувати цю дію",
+			"bg": "Този акаунт няма право да извърши това действие",
+			"sv": "Detta konto har inte behörighet att göra det",
+			"no": "Denne kontoen har ikke tillatelse til å gjøre det",
+			"da": "Denne konto har ikke tilladelse til det",
+			"hi": "इस खाते को ऐसा करने की अनुमति नहीं है",
+			"bn": "এই অ্যাকাউন্টের তা করার অনুমতি নেই",
+			"ta": "இந்தக் கணக்கிற்கு அதைச் செய்ய அனுமதி இல்லை",
+			"te": "ఈ ఖాతాకు ఆ పని చేయడానికి అనుమతి లేదు"
 		}
 	},
 	"sdk.the_room_changed_first_refresh_and_try_again": {
@@ -3298,7 +4937,18 @@ const ENTRIES := {
 			"ko": "방이 먼저 변경되었습니다. 새로고침 후 다시 시도하세요",
 			"tr": "Oda değişti. Yenileyip tekrar deneyin",
 			"th": "ห้องมีการเปลี่ยนแปลง โปรดรีเฟรชแล้วลองอีกครั้ง",
-			"vi": "Phòng đã thay đổi. Hãy làm mới và thử lại"
+			"vi": "Phòng đã thay đổi. Hãy làm mới và thử lại",
+			"ms": "Bilik berubah terlebih dahulu. Muat semula dan cuba lagi",
+			"ro": "Camera s-a schimbat prima. Actualizează și încearcă din nou",
+			"uk": "Кімната змінилася раніше. Оновіть і спробуйте ще раз",
+			"bg": "Стаята се промени първо. Обновете и опитайте отново",
+			"sv": "Rummet ändrades först. Uppdatera och försök igen",
+			"no": "Rommet ble endret først. Oppdater og prøv igjen",
+			"da": "Rummet blev ændret først. Opdater og prøv igen",
+			"hi": "रूम पहले बदल गया। ताज़ा करें और फिर से प्रयास करें",
+			"bn": "রুমটি আগে পরিবর্তিত হয়েছে। রিফ্রেশ করে আবার চেষ্টা করুন",
+			"ta": "அறை முதலில் மாறிவிட்டது. புதுப்பித்து மீண்டும் முயலவும்",
+			"te": "రూమ్ ముందుగా మారింది. రిఫ్రెష్ చేసి మళ్లీ ప్రయత్నించండి"
 		}
 	},
 	"sdk.every_member_has_to_be_online_and_ready_before_the_host_starts": {
@@ -3320,7 +4970,18 @@ const ENTRIES := {
 			"ko": "호스트가 시작하기 전에 모든 멤버가 온라인 상태이며 준비되어 있어야 합니다",
 			"tr": "Kurucu başlatmadan önce her üye çevrimiçi ve hazır olmalıdır",
 			"th": "สมาชิกทุกคนต้องออนไลน์และพร้อมก่อนที่โฮสต์จะเริ่ม",
-			"vi": "Mọi thành viên phải trực tuyến và sẵn sàng trước khi chủ phòng bắt đầu"
+			"vi": "Mọi thành viên phải trực tuyến và sẵn sàng trước khi chủ phòng bắt đầu",
+			"ms": "Setiap ahli mesti dalam talian dan sedia sebelum hos memulakan",
+			"ro": "Fiecare membru trebuie să fie online și pregătit înainte ca gazda să pornească",
+			"uk": "Кожен учасник має бути в мережі та готовим перед стартом",
+			"bg": "Всеки участник трябва да е онлайн и готов преди домакинът да стартира",
+			"sv": "Varje medlem måste vara online och redo innan värden startar",
+			"no": "Hvert medlem må være pålogget og klar før verten starter",
+			"da": "Alle medlemmer skal være online og klar, før værten starter",
+			"hi": "होस्ट के शुरू करने से पहले प्रत्येक सदस्य का ऑनलाइन और तैयार होना आवश्यक है",
+			"bn": "হোস্ট শুরু করার আগে প্রত্যেক সদস্যকে অনলাইন এবং প্রস্তুত থাকতে হবে",
+			"ta": "தொகுப்பாளர் தொடங்கும் முன் ஒவ்வொரு உறுப்பினரும் ஆன்லைனில் தயாராக இருக்க வேண்டும்",
+			"te": "హోస్ట్ ప్రారంభించే ముందు ప్రతి సభ్యుడు ఆన్‌లైన్‌లో సిద్ధంగా ఉండాలి"
 		}
 	},
 	"sdk.that_room_is_full": {
@@ -3342,7 +5003,18 @@ const ENTRIES := {
 			"ko": "해당 방이 가득 찼습니다",
 			"tr": "Oda dolu",
 			"th": "ห้องนั้นเต็มแล้ว",
-			"vi": "Phòng đó đã đầy"
+			"vi": "Phòng đó đã đầy",
+			"ms": "Bilik itu sudah penuh",
+			"ro": "Acea cameră este plină",
+			"uk": "Ця кімната заповнена",
+			"bg": "Тази стая е пълна",
+			"sv": "Det rummet är fullt",
+			"no": "Det rommet er fullt",
+			"da": "Det rum er fuldt",
+			"hi": "वह रूम भरा हुआ है",
+			"bn": "সেই রুমটি পূর্ণ",
+			"ta": "அந்த அறை நிரம்பிவிட்டது",
+			"te": "ఆ రూమ్ నిండిపోయింది"
 		}
 	},
 	"sdk.refresh_the_room_before_changing_it": {
@@ -3364,7 +5036,18 @@ const ENTRIES := {
 			"ko": "변경하기 전에 방을 새로고침하세요",
 			"tr": "Değiştirmeden önce odayı yenileyin",
 			"th": "รีเฟรชห้องก่อนทำการเปลี่ยนแปลง",
-			"vi": "Hãy làm mới phòng trước khi thay đổi"
+			"vi": "Hãy làm mới phòng trước khi thay đổi",
+			"ms": "Muat semula bilik sebelum mengubahnya",
+			"ro": "Actualizează camera înainte de a o modifica",
+			"uk": "Оновіть кімнату перед внесенням змін",
+			"bg": "Обновете стаята преди да я промените",
+			"sv": "Uppdatera rummet innan du ändrar det",
+			"no": "Oppdater rommet før du endrer det",
+			"da": "Opdater rummet før du ændrer det",
+			"hi": "रूम बदलने से पहले उसे ताज़ा करें",
+			"bn": "পরিবর্তন করার আগে রুমটি রিফ্রেশ করুন",
+			"ta": "அறையை மாற்றும் முன் புதுப்பிக்கவும்",
+			"te": "మార్చే ముందు రూమ్‌ను రిఫ్రెష్ చేయండి"
 		}
 	},
 	"sdk.the_previous_request_is_still_running": {
@@ -3386,7 +5069,18 @@ const ENTRIES := {
 			"ko": "이전 요청이 아직 실행 중입니다",
 			"tr": "Önceki istek hâlâ çalışıyor",
 			"th": "คำขอก่อนหน้ายังคงทำงานอยู่",
-			"vi": "Yêu cầu trước đó vẫn đang chạy"
+			"vi": "Yêu cầu trước đó vẫn đang chạy",
+			"ms": "Permintaan sebelumnya masih berjalan",
+			"ro": "Cererea anterioară rulează încă",
+			"uk": "Попередній запит усе ще виконується",
+			"bg": "Предишната заявка все още се изпълнява",
+			"sv": "Föregående begäran pågår fortfarande",
+			"no": "Forrige forespørsel kjører fortsatt",
+			"da": "Den forrige anmodning kører stadig",
+			"hi": "पिछला अनुरोध अभी भी चल रहा है",
+			"bn": "পূর্ববর্তী অনুরোধটি এখনও চলছে",
+			"ta": "முந்தைய கோரிக்கை இன்னும் இயங்குகிறது",
+			"te": "మునుపటి అభ్యర్థన ఇంకా నడుస్తోంది"
 		}
 	},
 	"sdk.the_request_was_cancelled": {
@@ -3408,7 +5102,18 @@ const ENTRIES := {
 			"ko": "요청이 취소되었습니다",
 			"tr": "İstek iptal edildi",
 			"th": "คำขอถูกยกเลิกแล้ว",
-			"vi": "Yêu cầu đã bị hủy"
+			"vi": "Yêu cầu đã bị hủy",
+			"ms": "Permintaan telah dibatalkan",
+			"ro": "Cererea a fost anulată",
+			"uk": "Запит скасовано",
+			"bg": "Заявката беше отменена",
+			"sv": "Begäran avbröts",
+			"no": "Forespørselen ble avbrutt",
+			"da": "Anmodningen blev annulleret",
+			"hi": "अनुरोध रद्द कर दिया गया",
+			"bn": "অনুরোধটি বাতিল করা হয়েছে",
+			"ta": "கோரிக்கை ரத்து செய்யப்பட்டது",
+			"te": "అభ్యర్థన రద్దు చేయబడింది"
 		}
 	},
 	"sdk.the_lobby_did_not_answer_in_time_try_again": {
@@ -3430,7 +5135,18 @@ const ENTRIES := {
 			"ko": "로비가 제때 응답하지 않았습니다. 다시 시도하세요.",
 			"tr": "Lobi zamanında yanıt vermedi. Tekrar deneyin",
 			"th": "ล็อบบี้ไม่ตอบกลับภายในเวลาที่กำหนด โปรดลองอีกครั้ง",
-			"vi": "Sảnh không phản hồi kịp thời. Vui lòng thử lại"
+			"vi": "Sảnh không phản hồi kịp thời. Vui lòng thử lại",
+			"ms": "Lobi tidak membalas tepat pada masanya. Cuba lagi",
+			"ro": "Lobby-ul nu a răspuns la timp. Încearcă din nou",
+			"uk": "Лобі не відповіло вчасно. Спробуйте ще раз",
+			"bg": "Лобито не отговори навреме. Опитайте отново",
+			"sv": "Lobbyn svarade inte i tid. Försök igen",
+			"no": "Lobbyen svarte ikke i tide. Prøv igjen",
+			"da": "Lobbyen svarede ikke i tide. Prøv igen",
+			"hi": "लॉबी ने समय पर उत्तर नहीं दिया। पुनः प्रयास करें",
+			"bn": "লবি সময়মতো উত্তর দেয়নি। আবার চেষ্টা করুন",
+			"ta": "லாபி நேரத்திற்குள் பதிலளிக்கவில்லை. மீண்டும் முயலவும்",
+			"te": "లాబీ సమయానికి స్పందించలేదు. మళ్లీ ప్రయత్నించండి"
 		}
 	},
 	"sdk.the_lobby_connection_is_not_configured": {
@@ -3452,7 +5168,18 @@ const ENTRIES := {
 			"ko": "로비 연결이 구성되지 않았습니다.",
 			"tr": "Lobi bağlantısı yapılandırılmamış",
 			"th": "ยังไม่ได้กำหนดค่าการเชื่อมต่อล็อบบี้",
-			"vi": "Kết nối sảnh chưa được cấu hình"
+			"vi": "Kết nối sảnh chưa được cấu hình",
+			"ms": "Sambungan lobi tidak dikonfigurasi",
+			"ro": "Conexiunea la lobby nu este configurată",
+			"uk": "Підключення до лобі не налаштовано",
+			"bg": "Връзката с лобито не е конфигурирана",
+			"sv": "Lobbyanslutningen är inte konfigurerad",
+			"no": "Lobbytilkoblingen er ikke konfigurert",
+			"da": "Lobbyforbindelsen er ikke konfigureret",
+			"hi": "लॉबी कनेक्शन कॉन्फ़िगर नहीं है",
+			"bn": "লবি সংযোগ কনফিগার করা হয়নি",
+			"ta": "லாபி இணைப்பு அமைக்கப்படவில்லை",
+			"te": "లాబీ కనెక్షన్ కాన్ఫిగర్ చేయబడలేదు"
 		}
 	},
 	"sdk.the_lobby_connection_is_closed_return_to_the_lobby_and_retry": {
@@ -3474,7 +5201,18 @@ const ENTRIES := {
 			"ko": "로비 연결이 닫혔습니다. 로비로 돌아가서 다시 시도하세요.",
 			"tr": "Lobi bağlantısı kapalı. Lobiye dönün ve tekrar deneyin",
 			"th": "การเชื่อมต่อล็อบบี้ถูกปิด กลับไปที่ล็อบบี้แล้วลองอีกครั้ง",
-			"vi": "Kết nối sảnh đã đóng. Quay lại sảnh và thử lại"
+			"vi": "Kết nối sảnh đã đóng. Quay lại sảnh và thử lại",
+			"ms": "Sambungan lobi telah ditutup. Kembali ke lobi dan cuba lagi",
+			"ro": "Conexiunea la lobby este închisă. Revino în lobby și reîncearcă",
+			"uk": "Підключення до лобі закрито. Поверніться в лобі та спробуйте знову",
+			"bg": "Връзката с лобито е затворена. Върнете се в лобито и опитайте отново",
+			"sv": "Lobbyanslutningen är stängd. Återvänd till lobbyn och försök igen",
+			"no": "Lobbytilkoblingen er lukket. Gå tilbake til lobbyen og prøv igjen",
+			"da": "Lobbyforbindelsen er lukket. Vend tilbage til lobbyen, og prøv igen",
+			"hi": "लॉबी कनेक्शन बंद है। लॉबी में लौटें और पुनः प्रयास करें",
+			"bn": "লবি সংযোগ বন্ধ হয়ে গেছে। লবিতে ফিরে যান এবং পুনরায় চেষ্টা করুন",
+			"ta": "லாபி இணைப்பு மூடப்பட்டது. லாபிக்குத் திரும்பி மீண்டும் முயலவும்",
+			"te": "లాబీ కనెక్షన్ మూసివేయబడింది. లాబీకి తిరిగి వెళ్లి మళ్లీ ప్రయత్నించండి"
 		}
 	},
 	"sdk.the_game_server_is_still_starting_try_again_in_a_moment": {
@@ -3496,7 +5234,18 @@ const ENTRIES := {
 			"ko": "게임 서버가 아직 시작 중입니다. 잠시 후 다시 시도하세요.",
 			"tr": "Oyun sunucusu hâlâ başlatılıyor. Birazdan tekrar deneyin",
 			"th": "เซิร์ฟเวอร์เกมกำลังเริ่มต้น โปรดลองอีกครั้งในอีกสักครู่",
-			"vi": "Máy chủ trò chơi vẫn đang khởi động. Vui lòng thử lại sau giây lát"
+			"vi": "Máy chủ trò chơi vẫn đang khởi động. Vui lòng thử lại sau giây lát",
+			"ms": "Pelayan permainan masih dimulakan. Cuba lagi sebentar lagi",
+			"ro": "Serverul de joc încă pornește. Încearcă din nou într-un moment",
+			"uk": "Ігровий сервер ще запускається. Спробуйте за мить",
+			"bg": "Игровият сървър все още стартира. Опитайте отново след малко",
+			"sv": "Spelservern startar fortfarande. Försök igen om en stund",
+			"no": "Spillserveren starter fortsatt. Prøv igjen om et øyeblikk",
+			"da": "Spilserveren starter stadig. Prøv igen om et øjeblik",
+			"hi": "गेम सर्वर अभी शुरू हो रहा है। कुछ क्षण बाद पुनः प्रयास करें",
+			"bn": "গেম সার্ভার এখনও শুরু হচ্ছে। কিছুক্ষণ পরে আবার চেষ্টা করুন",
+			"ta": "விளையாட்டு சர்வர் இன்னும் தொடங்குகிறது. சிறிது நேரம் கழித்து மீண்டும் முயலவும்",
+			"te": "గేమ్ సర్వర్ ఇంకా ప్రారంభమవుతోంది. కొద్దిసేపటి తర్వాత మళ్లీ ప్రయత్నించండి"
 		}
 	},
 	"sdk.a_newer_session_replaced_this_one_rejoin_the_room": {
@@ -3518,7 +5267,18 @@ const ENTRIES := {
 			"ko": "새 세션이 이 세션을 대체했습니다. 방에 다시 참여하세요.",
 			"tr": "Daha yeni bir oturum bunun yerini aldı. Odaya yeniden katılın",
 			"th": "มีเซสชันใหม่มาแทนที่เซสชันนี้แล้ว โปรดเข้าห้องใหม่อีกครั้ง",
-			"vi": "Một phiên mới hơn đã thay thế phiên này. Vui lòng vào lại phòng"
+			"vi": "Một phiên mới hơn đã thay thế phiên này. Vui lòng vào lại phòng",
+			"ms": "Sesi yang lebih baharu menggantikan sesi ini. Sertai semula bilik",
+			"ro": "O sesiune mai nouă a înlocuit-o pe aceasta. Reintră în cameră",
+			"uk": "Новіша сесія замінила цю. Зайдіть у кімнату повторно",
+			"bg": "По-нова сесия замени тази. Присъединете се отново към стаята",
+			"sv": "En nyare session ersatte denna. Gå med i rummet igen",
+			"no": "En nyere økt erstattet denne. Bli med i rommet igjen",
+			"da": "En nyere session erstattede denne. Deltag i rummet igen",
+			"hi": "एक नए सत्र ने इसे बदल दिया है। रूम में फिर से शामिल हों",
+			"bn": "একটি নতুন সেশন এটি প্রতিস্থাপন করেছে। রুমে পুনরায় যোগ দিন",
+			"ta": "புதிய அமர்வு இதை மாற்றிவிட்டது. அறையில் மீண்டும் சேரவும்",
+			"te": "కొత్త సెషన్ దీనిని భర్తీ చేసింది. రూమ్‌లో మళ్లీ చేరండి"
 		}
 	},
 	"sdk.connection_failed_code": {
@@ -3540,7 +5300,18 @@ const ENTRIES := {
 			"ko": "연결 실패 ({code})",
 			"tr": "Bağlantı başarısız oldu ({code})",
 			"th": "การเชื่อมต่อล้มเหลว ({code})",
-			"vi": "Kết nối thất bại ({code})"
+			"vi": "Kết nối thất bại ({code})",
+			"ms": "Sambungan gagal ({code})",
+			"ro": "Conectare eșuată ({code})",
+			"uk": "Помилка підключення ({code})",
+			"bg": "Неуспешна връзка ({code})",
+			"sv": "Anslutningen misslyckades ({code})",
+			"no": "Tilkoblingen mislyktes ({code})",
+			"da": "Forbindelse mislykkedes ({code})",
+			"hi": "कनेक्शन विफल ({code})",
+			"bn": "সংযোগ ব্যর্থ ({code})",
+			"ta": "இணைப்பு தோல்வி ({code})",
+			"te": "కనెక్షన్ విఫలమైంది ({code})"
 		}
 	},
 	"sdk.waiting_players": {
@@ -3562,7 +5333,18 @@ const ENTRIES := {
 			"ko": "플레이어 대기 중 {players} / {capacity}\n{seconds}초 후에 시작",
 			"tr": "Oyuncular bekleniyor {players} / {capacity}\n{seconds} sn içinde başlıyor",
 			"th": "กำลังรอผู้เล่น {players} / {capacity}\nจะเริ่มใน {seconds} วินาที",
-			"vi": "Đang chờ người chơi {players} / {capacity}\nBắt đầu sau {seconds} giây"
+			"vi": "Đang chờ người chơi {players} / {capacity}\nBắt đầu sau {seconds} giây",
+			"ms": "Menunggu pemain {players} / {capacity}\nBermula dalam {seconds} s",
+			"ro": "Se așteaptă jucători {players} / {capacity}\nÎncepe în {seconds} s",
+			"uk": "Очікування гравців {players} / {capacity}\nПочаток через {seconds} с",
+			"bg": "Изчакване на играчи {players} / {capacity}\nЗапочва след {seconds} сек",
+			"sv": "Väntar på spelare {players} / {capacity}\nStartar om {seconds} s",
+			"no": "Venter på spillere {players} / {capacity}\nStarter om {seconds} s",
+			"da": "Venter på spillere {players} / {capacity}\nStarter om {seconds} s",
+			"hi": "खिलाड़ियों की प्रतीक्षा {players} / {capacity}\n{seconds} सेकंड में शुरू होगा",
+			"bn": "খেলোয়াড়দের অপেক্ষায় {players} / {capacity}\n{seconds} সেকেন্ডে শুরু হচ্ছে",
+			"ta": "வீரர்களுக்காகக் காத்திருக்கிறது {players} / {capacity}\n{seconds} விநாடிகளில் தொடங்கும்",
+			"te": "ఆటగాళ్ల కోసం వేచి ఉంది {players} / {capacity}\n{seconds} సెకన్లలో ప్రారంభమవుతుంది"
 		}
 	},
 	"sdk.room_name_length": {
@@ -3584,7 +5366,18 @@ const ENTRIES := {
 			"ko": "방 이름 최대 64자 · {count} / 64",
 			"tr": "Oda adı en fazla 64 karakter · {count} / 64",
 			"th": "ชื่อห้องสูงสุด 64 ตัวอักษร · {count} / 64",
-			"vi": "Tên phòng tối đa 64 ký tự · {count} / 64"
+			"vi": "Tên phòng tối đa 64 ký tự · {count} / 64",
+			"ms": "Nama bilik maks 64 aksara · {count} / 64",
+			"ro": "Nume cameră max. 64 caractere · {count} / 64",
+			"uk": "Назва кімнати макс. 64 символи · {count} / 64",
+			"bg": "Име на стаята макс. 64 знака · {count} / 64",
+			"sv": "Rumsnamn max 64 tecken · {count} / 64",
+			"no": "Romnavn maks 64 tegn · {count} / 64",
+			"da": "Rumnavn maks. 64 tegn · {count} / 64",
+			"hi": "रूम नाम अधिकतम 64 अक्षर · {count} / 64",
+			"bn": "রুমের নাম সর্বোচ্চ ৬৪ অক্ষর · {count} / 64",
+			"ta": "அறை பெயர் அதிகபட்சம் 64 எழுத்துகள் · {count} / 64",
+			"te": "రూమ్ పేరు గరిష్టంగా 64 అక్షరాలు · {count} / 64"
 		}
 	},
 	"sdk.room_player_counts": {
@@ -3606,7 +5399,18 @@ const ENTRIES := {
 			"ko": "{players} / {capacity}명 플레이어 · {ready}명 준비됨",
 			"tr": "{players} / {capacity} oyuncu · {ready} hazır",
 			"th": "ผู้เล่น {players} / {capacity} · พร้อม {ready}",
-			"vi": "{players} / {capacity} người chơi · {ready} sẵn sàng"
+			"vi": "{players} / {capacity} người chơi · {ready} sẵn sàng",
+			"ms": "{players} / {capacity} pemain · {ready} sedia",
+			"ro": "{players} / {capacity} jucători · {ready} pregătiți",
+			"uk": "{players} / {capacity} гравців · {ready} готові",
+			"bg": "{players} / {capacity} играчи · {ready} готови",
+			"sv": "{players} / {capacity} spelare · {ready} redo",
+			"no": "{players} / {capacity} spillere · {ready} klare",
+			"da": "{players} / {capacity} spillere · {ready} klar",
+			"hi": "{players} / {capacity} खिलाड़ी · {ready} तैयार",
+			"bn": "{players} / {capacity} খেলোয়াড় · {ready} প্রস্তুত",
+			"ta": "{players} / {capacity} வீரர்கள் · {ready} தயார்",
+			"te": "{players} / {capacity} ఆటగాళ్లు · {ready} సిద్ధం"
 		}
 	},
 	"sdk.controls_jump": {
@@ -3628,7 +5432,18 @@ const ENTRIES := {
 			"ko": "점프",
 			"tr": "Zıpla",
 			"th": "กระโดด",
-			"vi": "Nhảy"
+			"vi": "Nhảy",
+			"ms": "Lompat",
+			"ro": "Sari",
+			"uk": "Стрибок",
+			"bg": "Скок",
+			"sv": "Hoppa",
+			"no": "Hopp",
+			"da": "Hop",
+			"hi": "कूदें",
+			"bn": "লাফ দিন",
+			"ta": "குதி",
+			"te": "దూకు"
 		}
 	},
 	"sdk.controls_run": {
@@ -3650,7 +5465,18 @@ const ENTRIES := {
 			"ko": "달리기",
 			"tr": "Koş",
 			"th": "วิ่ง",
-			"vi": "Chạy"
+			"vi": "Chạy",
+			"ms": "Lari",
+			"ro": "Aleargă",
+			"uk": "Біг",
+			"bg": "Бягане",
+			"sv": "Spring",
+			"no": "Løp",
+			"da": "Løb",
+			"hi": "दौड़ें",
+			"bn": "দৌড়ান",
+			"ta": "ஓடு",
+			"te": "పరుగెత్తు"
 		}
 	},
 	"sdk.console_title": {
@@ -3672,7 +5498,18 @@ const ENTRIES := {
 			"ko": "내부 테스트 콘솔",
 			"tr": "Dahili test konsolu",
 			"th": "คอนโซลทดสอบภายใน",
-			"vi": "Bảng điều khiển thử nghiệm nội bộ"
+			"vi": "Bảng điều khiển thử nghiệm nội bộ",
+			"ms": "Konsol ujian dalaman",
+			"ro": "Consolă internă de test",
+			"uk": "Внутрішня тестова консоль",
+			"bg": "Вътрешна тестова конзола",
+			"sv": "Intern testkonsol",
+			"no": "Intern testkonsoll",
+			"da": "Intern testkonsol",
+			"hi": "आंतरिक परीक्षण कंसोल",
+			"bn": "অভ্যন্তরীণ পরীক্ষা কনসোল",
+			"ta": "உள் சோதனை கன்சோல்",
+			"te": "అంతర్గత పరీక్ష కన్సోల్"
 		}
 	},
 	"sdk.console_prompt": {
@@ -3694,7 +5531,18 @@ const ENTRIES := {
 			"ko": "명령 입력 (help)",
 			"tr": "Bir komut girin (help)",
 			"th": "ป้อนคำสั่ง (help)",
-			"vi": "Nhập lệnh (help)"
+			"vi": "Nhập lệnh (help)",
+			"ms": "Masukkan arahan (help)",
+			"ro": "Introdu o comandă (help)",
+			"uk": "Введіть команду (help)",
+			"bg": "Въведете команда (help)",
+			"sv": "Ange ett kommando (help)",
+			"no": "Skriv inn en kommando (help)",
+			"da": "Indtast en kommando (help)",
+			"hi": "कमांड दर्ज करें (help)",
+			"bn": "একটি কমান্ড লিখুন (help)",
+			"ta": "ஒரு கட்டளையை உள்ளிடவும் (help)",
+			"te": "ఒక కమాండ్ నమోదు చేయండి (help)"
 		}
 	},
 	"sdk.preferences_account_sync_pending": {
@@ -3716,7 +5564,18 @@ const ENTRIES := {
 			"ko": "계정 설정 동기화를 기다리는 중입니다.",
 			"tr": "Hesap ayarları eşitlemesi bekliyor.",
 			"th": "รอการซิงค์การตั้งค่าบัญชี",
-			"vi": "Đang chờ đồng bộ cài đặt tài khoản."
+			"vi": "Đang chờ đồng bộ cài đặt tài khoản.",
+			"ms": "Penyegerakan tetapan akaun sedang menunggu.",
+			"ro": "Sincronizarea setărilor contului este în așteptare.",
+			"uk": "Синхронізація налаштувань облікового запису очікує.",
+			"bg": "Изчаква се синхронизиране на настройките на акаунта.",
+			"sv": "Synkronisering av kontoinställningar väntar.",
+			"no": "Synkronisering av kontoinnstillinger venter.",
+			"da": "Synkronisering af kontoindstillinger afventer.",
+			"hi": "खाता सेटिंग्स सिंक लंबित है।",
+			"bn": "অ্যাকাউন্ট সেটিংস সিঙ্ক অপেক্ষমাণ রয়েছে।",
+			"ta": "கணக்கு அமைப்புகளின் ஒத்திசைவு நிலுவையில் உள்ளது.",
+			"te": "ఖాతా సెట్టింగ్‌ల సింక్ పెండింగ్‌లో ఉంది."
 		}
 	},
 	"sdk.preferences_audio_bus_missing": {
@@ -3738,7 +5597,18 @@ const ENTRIES := {
 			"ko": "등록된 오디오 버스가 없어 설정을 초기화하지 않았습니다.",
 			"tr": "Kayıtlı bir ses veriyolu eksik; ayarlar sıfırlanmadı.",
 			"th": "ไม่พบบัสเสียงที่ลงทะเบียนไว้ การตั้งค่าจึงไม่ถูกรีเซ็ต",
-			"vi": "Thiếu bus âm thanh đã đăng ký; cài đặt chưa được đặt lại."
+			"vi": "Thiếu bus âm thanh đã đăng ký; cài đặt chưa được đặt lại.",
+			"ms": "Bas audio berdaftar tiada; tetapan tidak ditetapkan semula.",
+			"ro": "Lipsește o magistrală audio înregistrată; setările nu au fost resetate.",
+			"uk": "Відсутня зареєстрована аудіошина; налаштування не скинуто.",
+			"bg": "Липсва регистрирана аудио шина; настройките не бяха нулирани.",
+			"sv": "En registrerad ljudbuss saknas; inställningarna återställdes inte.",
+			"no": "En registrert lydbuss mangler; innstillingene ble ikke tilbakestilt.",
+			"da": "En registreret lydbus mangler; indstillingerne blev ikke nulstillet.",
+			"hi": "एक पंजीकृत ऑडियो बस अनुपस्थित है; सेटिंग्स रीसेट नहीं की गईं।",
+			"bn": "একটি নিবন্ধিত অডিও বাস অনুপস্থিত; সেটিংস রিসেট করা হয়নি।",
+			"ta": "பதிவுசெய்யப்பட்ட ஆடியோ பஸ் இல்லை; அமைப்புகள் மீட்டமைக்கப்படவில்லை.",
+			"te": "నమోదు చేసిన ఆడియో బస్ లేదు; సెట్టింగ్‌లు రీసెట్ చేయబడలేదు."
 		}
 	},
 	"sdk.inactivity.warning": {
@@ -3760,7 +5630,18 @@ const ENTRIES := {
 			"ko": "활동이 없어 {seconds}초 후 연결이 해제됩니다. 조작하면 연결이 유지됩니다.",
 			"tr": "Etkinlik yok: {seconds} sn içinde bağlantı kesilecek. Bağlı kalmak için etkileşim kurun.",
 			"th": "ไม่มีการใช้งาน: จะตัดการเชื่อมต่อใน {seconds} วินาที โปรดโต้ตอบเพื่อเชื่อมต่อต่อไป",
-			"vi": "Không hoạt động: sẽ ngắt kết nối sau {seconds} giây. Hãy tương tác để tiếp tục kết nối."
+			"vi": "Không hoạt động: sẽ ngắt kết nối sau {seconds} giây. Hãy tương tác để tiếp tục kết nối.",
+			"ms": "Tidak aktif: memutuskan sambungan dalam {seconds}s. Berinteraksi untuk kekal bersambung.",
+			"ro": "Inactiv: deconectare în {seconds}s. Interacționează pentru a rămâne conectat.",
+			"uk": "Неактивність: відключення через {seconds} с. Взаємодійте, щоб залишитися в грі.",
+			"bg": "Неактивност: прекъсване след {seconds} сек. Взаимодействайте, за да останете свързани.",
+			"sv": "Inaktiv: kopplar från om {seconds} s. Interagera för att förbli ansluten.",
+			"no": "Inaktiv: kobler fra om {seconds} s. Samhandle for å forbli tilkoblet.",
+			"da": "Inaktiv: afbryder om {seconds} s. Interager for at forblive forbundet.",
+			"hi": "निष्क्रिय: {seconds} सेकंड में डिस्कनेक्ट होगा। जुड़े रहने के लिए गतिविधि करें।",
+			"bn": "নিষ্ক্রিয়: {seconds} সেকেন্ডে সংযোগ বিচ্ছিন্ন হবে। সংযুক্ত থাকতে সক্রিয় হন।",
+			"ta": "செயலற்றது: {seconds} விநாடிகளில் துண்டிக்கப்படும். இணைப்பில் இருக்க செயல்படுங்கள்.",
+			"te": "నిష్క్రియం: {seconds} సెకన్లలో డిస్‌కనెక్ట్ అవుతుంది. కనెక్ట్ అయి ఉండటానికి స్పందించండి."
 		}
 	},
 	"sdk.inactivity.unconfirmed": {
@@ -3782,7 +5663,18 @@ const ENTRIES := {
 			"ko": "서버에서 아직 퇴장을 확인하지 않았습니다.",
 			"tr": "Sunucu henüz ayrıldığını doğrulamadı.",
 			"th": "เซิร์ฟเวอร์ยังไม่ได้ยืนยันว่าคุณออกจากเกมแล้ว",
-			"vi": "Máy chủ chưa xác nhận bạn đã rời trò chơi."
+			"vi": "Máy chủ chưa xác nhận bạn đã rời trò chơi.",
+			"ms": "Pelayan belum mengesahkan perlepasan anda.",
+			"ro": "Serverul nu a confirmat plecarea ta.",
+			"uk": "Сервер ще не підтвердив ваш вихід.",
+			"bg": "Сървърът не е потвърдил вашето напускане.",
+			"sv": "Servern har inte bekräftat att du lämnade.",
+			"no": "Serveren har ikke bekreftet at du forlot spillet.",
+			"da": "Serveren har ikke bekræftet, at du forlod spillet.",
+			"hi": "सर्वर ने आपके बाहर निकलने की पुष्टि नहीं की है।",
+			"bn": "সার্ভার আপনার প্রস্থান নিশ্চিত করেনি।",
+			"ta": "நீங்கள் வெளியேறியதை சர்வர் உறுதிப்படுத்தவில்லை.",
+			"te": "మీ నిష్క్రమణను సర్వర్ ఇంకా నిర్ధారించలేదు."
 		}
 	},
 	"sdk.inactivity.expired": {
@@ -3804,7 +5696,18 @@ const ENTRIES := {
 			"ko": "장시간 활동이 없어 연결이 해제되었습니다. 준비되면 다시 참가하세요.",
 			"tr": "Etkinlik olmadığı için bağlantı kesildi. Hazır olduğunuzda tekrar katılın.",
 			"th": "ตัดการเชื่อมต่อเนื่องจากไม่มีการใช้งาน เข้าร่วมใหม่ได้เมื่อคุณพร้อม",
-			"vi": "Đã ngắt kết nối do không hoạt động. Hãy tham gia lại khi bạn sẵn sàng."
+			"vi": "Đã ngắt kết nối do không hoạt động. Hãy tham gia lại khi bạn sẵn sàng.",
+			"ms": "Terputus kerana tidak aktif. Sertai semula apabila anda sudah sedia.",
+			"ro": "Deconectat din cauza inactivității. Intră din nou când ești pregătit.",
+			"uk": "Відключено через неактивність. Приєднайтеся знову, коли будете готові.",
+			"bg": "Прекъснато поради неактивност. Присъединете се отново, когато сте готови.",
+			"sv": "Frånkopplad på grund av inaktivitet. Gå med igen när du är redo.",
+			"no": "Frakoblet på grunn av inaktivitet. Bli med igjen når du er klar.",
+			"da": "Afbrudt på grund af inaktivitet. Deltag igen, når du er klar.",
+			"hi": "निष्क्रियता के कारण डिस्कनेक्ट हो गया। तैयार होने पर फिर से जुड़ें।",
+			"bn": "নিষ্ক্রিয়তার কারণে সংযোগ বিচ্ছিন্ন হয়েছে। প্রস্তুত হলে আবার যোগ দিন।",
+			"ta": "செயலற்றதால் இணைப்பு துண்டிக்கப்பட்டது. தயாராக இருக்கும்போது மீண்டும் சேரவும்.",
+			"te": "నిష్క్రియత కారణంగా డిస్‌కనెక్ట్ అయింది. సిద్ధమైనప్పుడు మళ్లీ చేరండి."
 		}
 	},
 	"sdk.inactivity.reenter": {
@@ -3826,7 +5729,84 @@ const ENTRIES := {
 			"ko": "게임 다시 입장",
 			"tr": "Oyuna tekrar gir",
 			"th": "เข้าเกมอีกครั้ง",
-			"vi": "Vào lại trò chơi"
+			"vi": "Vào lại trò chơi",
+			"ms": "Masuk semula permainan",
+			"ro": "Reintră în joc",
+			"uk": "Повернутися в гру",
+			"bg": "Влез отново в играта",
+			"sv": "Gå in i spelet igen",
+			"no": "Gå inn i spillet igjen",
+			"da": "Gå ind i spillet igen",
+			"hi": "गेम में फिर प्रवेश करें",
+			"bn": "আবার গেমে প্রবেশ করুন",
+			"ta": "விளையாட்டில் மீண்டும் நுழை",
+			"te": "గేమ్‌లో మళ్లీ ప్రవేశించు"
+		}
+	},
+	"sdk.inactivity.leaving": {
+		"default": "Leaving…",
+		"translations": {
+			"id": "Keluar…",
+			"fil": "Umaalis…",
+			"zh": "正在离开…",
+			"zh-hant": "正在離開…",
+			"de": "Wird verlassen…",
+			"es": "Saliendo…",
+			"fr": "Sortie en cours…",
+			"it": "Uscita in corso…",
+			"nl": "Verlaten…",
+			"pl": "Opuszczanie…",
+			"pt": "Saindo…",
+			"ru": "Выход…",
+			"ja": "退出しています…",
+			"ko": "나가는 중…",
+			"tr": "Çıkılıyor…",
+			"th": "กำลังออก…",
+			"vi": "Đang rời đi…",
+			"ms": "Sedang keluar…",
+			"ro": "Se iese…",
+			"uk": "Вихід…",
+			"bg": "Излизане…",
+			"sv": "Lämnar…",
+			"no": "Forlater…",
+			"da": "Forlader…",
+			"hi": "बाहर निकल रहा है…",
+			"bn": "বের হচ্ছে…",
+			"ta": "வெளியேறுகிறது…",
+			"te": "బయటకు వెళ్తోంది…"
+		}
+	},
+	"sdk.inactivity.reentering": {
+		"default": "Re-entering…",
+		"translations": {
+			"id": "Masuk kembali…",
+			"fil": "Pumapasok muli…",
+			"zh": "正在重新进入…",
+			"zh-hant": "正在重新進入…",
+			"de": "Wird erneut betreten…",
+			"es": "Volviendo a entrar…",
+			"fr": "Retour dans le jeu…",
+			"it": "Rientro in corso…",
+			"nl": "Opnieuw binnengaan…",
+			"pl": "Ponowne wchodzenie…",
+			"pt": "Entrando novamente…",
+			"ru": "Повторный вход…",
+			"ja": "入り直しています…",
+			"ko": "다시 입장하는 중…",
+			"tr": "Tekrar giriliyor…",
+			"th": "กำลังเข้าเกมอีกครั้ง…",
+			"vi": "Đang vào lại…",
+			"ms": "Masuk semula…",
+			"ro": "Se reintră…",
+			"uk": "Повторний вхід…",
+			"bg": "Повторно влизане…",
+			"sv": "Går in igen…",
+			"no": "Går inn igjen…",
+			"da": "Går ind igen…",
+			"hi": "पुनः प्रवेश हो रहा है…",
+			"bn": "পুনরায় প্রবেশ করা হচ্ছে…",
+			"ta": "மீண்டும் நுழைகிறது…",
+			"te": "మళ్లీ ప్రవేశిస్తోంది…"
 		}
 	},
 	"sdk.inactivity.continue": {
@@ -3848,7 +5828,18 @@ const ENTRIES := {
 			"ko": "계속 플레이",
 			"tr": "Oynamaya devam et",
 			"th": "เล่นต่อ",
-			"vi": "Tiếp tục chơi"
+			"vi": "Tiếp tục chơi",
+			"ms": "Teruskan bermain",
+			"ro": "Continuă jocul",
+			"uk": "Продовжити гру",
+			"bg": "Продължи играта",
+			"sv": "Fortsätt spela",
+			"no": "Fortsett å spille",
+			"da": "Fortsæt spillet",
+			"hi": "खेलना जारी रखें",
+			"bn": "খেলা চালিয়ে যান",
+			"ta": "தொடர்ந்து விளையாடு",
+			"te": "ఆట కొనసాగించు"
 		}
 	},
 	"sdk.inactivity.reentry_failed": {
@@ -3870,7 +5861,18 @@ const ENTRIES := {
 			"ko": "게임을 다시 열 수 없습니다. 다시 시도해 주세요.",
 			"tr": "Oyun yeniden açılamadı. Lütfen tekrar deneyin.",
 			"th": "ไม่สามารถเปิดเกมอีกครั้งได้ โปรดลองอีกครั้ง",
-			"vi": "Không thể mở lại trò chơi. Vui lòng thử lại."
+			"vi": "Không thể mở lại trò chơi. Vui lòng thử lại.",
+			"ms": "Tidak dapat membuka semula permainan. Sila cuba lagi.",
+			"ro": "Jocul nu a putut fi redeschis. Te rugăm să încerci din nou.",
+			"uk": "Не вдалося повторно відкрити гру. Спробуйте ще раз.",
+			"bg": "Играта не можа да се отвори отново. Моля, опитайте пак.",
+			"sv": "Kunde inte öppna spelet igen. Försök igen.",
+			"no": "Kunne ikke åpne spillet på nytt. Vennligst prøv igjen.",
+			"da": "Kunne ikke genåbne spillet. Prøv venligst igen.",
+			"hi": "गेम पुनः नहीं खुल सका। कृपया फिर से प्रयास करें।",
+			"bn": "গেম পুনরায় খোলা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।",
+			"ta": "விளையாட்டை மீண்டும் திறக்க முடியவில்லை. தயவுசெய்து மீண்டும் முயலவும்.",
+			"te": "గేమ్‌ను మళ్లీ తెరవలేకపోయాము. దయచేసి మళ్లీ ప్రయత్నించండి."
 		}
 	},
 	"sdk.world_control_reenter_required": {
@@ -3892,7 +5894,18 @@ const ENTRIES := {
 			"ko": "게임 연결이 끊어졌습니다. 게임에 다시 입장해 주세요.",
 			"tr": "Oyun bağlantısı kesildi. Lütfen oyuna tekrar girin.",
 			"th": "การเชื่อมต่อเกมขาดหาย โปรดเข้าเกมอีกครั้ง",
-			"vi": "Kết nối trò chơi bị gián đoạn. Vui lòng vào lại trò chơi."
+			"vi": "Kết nối trò chơi bị gián đoạn. Vui lòng vào lại trò chơi.",
+			"ms": "Sambungan permainan terganggu. Sila masuk semula ke permainan.",
+			"ro": "Conexiunea la joc a fost întreruptă. Te rugăm să reintri în joc.",
+			"uk": "З’єднання з грою перервано. Будь ласка, увійдіть у гру повторно.",
+			"bg": "Връзката с играта беше прекъсната. Моля, влезте отново в играта.",
+			"sv": "Spelanslutningen avbröts. Gå in i spelet igen.",
+			"no": "Spilltilkoblingen ble avbrutt. Vennligst gå inn i spillet igjen.",
+			"da": "Spilforbindelsen blev afbrudt. Gå venligst ind i spillet igen.",
+			"hi": "गेम कनेक्शन बाधित हो गया। कृपया गेम में पुनः प्रवेश करें।",
+			"bn": "গেমের সংযোগ বিচ্ছিন্ন হয়েছে। অনুগ্রহ করে আবার গেমে প্রবেশ করুন।",
+			"ta": "விளையாட்டு இணைப்பு துண்டிக்கப்பட்டது. தயவுசெய்து விளையாட்டில் மீண்டும் நுழையவும்.",
+			"te": "గేమ్ కనెక్షన్ నిలిచిపోయింది. దయచేసి గేమ్‌లో మళ్లీ ప్రవేశించండి."
 		}
 	},
 	"sdk.connection.recovering": {
@@ -3914,7 +5927,18 @@ const ENTRIES := {
 			"ko": "다시 연결하는 중…",
 			"tr": "Yeniden bağlanılıyor…",
 			"th": "กำลังเชื่อมต่อใหม่…",
-			"vi": "Đang kết nối lại…"
+			"vi": "Đang kết nối lại…",
+			"ms": "Menyambung semula…",
+			"ro": "Se reconectează…",
+			"uk": "Перепідключення…",
+			"bg": "Повторно свързване…",
+			"sv": "Återansluter…",
+			"no": "Kobler til på nytt…",
+			"da": "Genopretter forbindelse…",
+			"hi": "पुनः कनेक्ट हो रहा है…",
+			"bn": "পুনরায় সংযোগ হচ্ছে…",
+			"ta": "மீண்டும் இணைக்கிறது…",
+			"te": "మళ్లీ కనెక్ట్ అవుతోంది…"
 		}
 	},
 	"sdk.connection.relaunch": {
@@ -3936,7 +5960,18 @@ const ENTRIES := {
 			"ko": "게임이 업데이트되었습니다. 게임을 종료한 후 다시 열어 주세요.",
 			"tr": "Oyun güncellendi. Oynamak için oyundan çıkıp tekrar aç.",
 			"th": "เกมได้รับการอัปเดตแล้ว โปรดออกจากเกมแล้วเปิดใหม่เพื่อเล่น",
-			"vi": "Trò chơi đã được cập nhật. Hãy thoát rồi mở lại để chơi."
+			"vi": "Trò chơi đã được cập nhật. Hãy thoát rồi mở lại để chơi.",
+			"ms": "Permainan ini telah dikemas kini. Keluar dan buka semula untuk bermain.",
+			"ro": "Acest joc a fost actualizat. Ieși și redeschide-l pentru a juca.",
+			"uk": "Гру оновлено. Вийдіть і відкрийте її знову, щоб грати.",
+			"bg": "Тази игра е актуализирана. Излезте и я отворете отново, за да играете.",
+			"sv": "Spelet har uppdaterats. Avsluta och öppna det igen för att spela.",
+			"no": "Spillet har blitt oppdatert. Avslutt og åpne det på nytt for å spille.",
+			"da": "Dette spil er blevet opdateret. Afslut og åbn det igen for at spille.",
+			"hi": "यह गेम अपडेट हो गया है। खेलने के लिए बाहर निकलें और इसे फिर से खोलें।",
+			"bn": "এই গেমটি আপডেট হয়েছে। খেলতে বেরিয়ে যান এবং পুনরায় খুলুন।",
+			"ta": "இந்த விளையாட்டு புதுப்பிக்கப்பட்டுள்ளது. விளையாட வெளியேறி மீண்டும் திறக்கவும்.",
+			"te": "ఈ గేమ్ అప్‌డేట్ చేయబడింది. ఆడటానికి బయటకు వెళ్లి మళ్లీ తెరవండి."
 		}
 	},
 	"sdk.connection.visit_closing": {
@@ -3958,7 +5993,18 @@ const ENTRIES := {
 			"ko": "이전 게임을 종료하는 중입니다. 잠시 후 다시 시도해 주세요.",
 			"tr": "Önceki oyununuz hâlâ kapanıyor. Kısa süre sonra tekrar deneyin.",
 			"th": "เกมก่อนหน้าของคุณกำลังปิดอยู่ โปรดลองอีกครั้งในอีกสักครู่",
-			"vi": "Trận trước của bạn vẫn đang đóng. Vui lòng thử lại sau ít phút."
+			"vi": "Trận trước của bạn vẫn đang đóng. Vui lòng thử lại sau ít phút.",
+			"ms": "Permainan anda sebelumnya masih ditutup. Sila cuba lagi sebentar lagi.",
+			"ro": "Jocul tău anterior încă se închide. Te rugăm să încerci din nou în curând.",
+			"uk": "Ваша попередня гра ще закривається. Спробуйте трохи пізніше.",
+			"bg": "Предишната ви игра все още се затваря. Моля, опитайте отново след малко.",
+			"sv": "Ditt föregående spel håller fortfarande på att stängas. Försök igen om en stund.",
+			"no": "Det forrige spillet ditt lukkes fortsatt. Prøv igjen om litt.",
+			"da": "Dit forrige spil lukker stadig. Prøv igen om et øjeblik.",
+			"hi": "आपका पिछला गेम अभी भी बंद हो रहा है। कृपया थोड़ी देर में पुनः प्रयास करें।",
+			"bn": "আপনার আগের গেমটি এখনও বন্ধ হচ্ছে। কিছুক্ষণ পরে আবার চেষ্টা করুন।",
+			"ta": "உங்கள் முந்தைய விளையாட்டு இன்னும் மூடப்படுகிறது. சிறிது நேரத்தில் மீண்டும் முயலவும்.",
+			"te": "మీ మునుపటి గేమ్ ఇంకా మూసివేయబడుతోంది. దయచేసి కొద్దిసేపట్లో మళ్లీ ప్రయత్నించండి."
 		}
 	},
 	"sdk.connection.world_unavailable": {
@@ -3980,7 +6026,18 @@ const ENTRIES := {
 			"ko": "지금은 이 월드에 입장할 수 없습니다. 나중에 다시 시도해 주세요.",
 			"tr": "Bu dünya şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.",
 			"th": "โลกนี้ไม่พร้อมใช้งานในขณะนี้ โปรดลองอีกครั้งในภายหลัง",
-			"vi": "Thế giới này hiện không khả dụng. Vui lòng thử lại sau."
+			"vi": "Thế giới này hiện không khả dụng. Vui lòng thử lại sau.",
+			"ms": "Dunia ini tidak tersedia buat masa ini. Sila cuba lagi nanti.",
+			"ro": "Această lume nu este disponibilă acum. Te rugăm să încerci din nou mai târziu.",
+			"uk": "Цей світ зараз недоступний. Спробуйте пізніше.",
+			"bg": "Този свят не е наличен в момента. Моля, опитайте отново по-късно.",
+			"sv": "Denna värld är inte tillgänglig just nu. Försök igen senare.",
+			"no": "Denne verdenen er ikke tilgjengelig akkurat nå. Prøv igjen senere.",
+			"da": "Denne verden er ikke tilgængelig lige nu. Prøv igen senere.",
+			"hi": "यह वर्ल्ड अभी उपलब्ध नहीं है। कृपया बाद में पुनः प्रयास करें।",
+			"bn": "এই ওয়ার্ল্ডটি এখন উপলব্ধ নয়। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
+			"ta": "இந்த உலகம் இப்போது கிடைக்கவில்லை. பிறகு மீண்டும் முயலவும்.",
+			"te": "ఈ వరల్డ్ ప్రస్తుతం అందుబాటులో లేదు. దయచేసి తర్వాత మళ్లీ ప్రయత్నించండి."
 		}
 	},
 	"sdk.connection.refresh_hint": {
@@ -4002,7 +6059,18 @@ const ENTRIES := {
 			"ko": "지금은 다시 입장할 수 없습니다. 페이지를 새로 고침한 후 다시 시도해 주세요.",
 			"tr": "Şu anda yeniden katılınamıyor. Sayfayı yenileyip tekrar deneyin.",
 			"th": "ไม่สามารถเข้าร่วมใหม่ได้ในขณะนี้ โปรดรีเฟรชหน้าและลองอีกครั้ง",
-			"vi": "Hiện không thể tham gia lại. Hãy làm mới trang và thử lại."
+			"vi": "Hiện không thể tham gia lại. Hãy làm mới trang và thử lại.",
+			"ms": "Tidak dapat menyertai semula buat masa ini. Muat semula halaman dan cuba lagi.",
+			"ro": "Nu poți reintra acum. Reîmprospătează pagina și încearcă din nou.",
+			"uk": "Зараз неможливо повернутися. Оновіть сторінку та спробуйте ще раз.",
+			"bg": "В момента не можете да се присъедините отново. Презаредете страницата и опитайте пак.",
+			"sv": "Kan inte gå med igen just nu. Ladda om sidan och försök igen.",
+			"no": "Kan ikke bli med igjen akkurat nå. Last inn siden på nytt og prøv igjen.",
+			"da": "Kan ikke deltage igen lige nu. Genindlæs siden, og prøv igen.",
+			"hi": "अभी फिर से शामिल नहीं हो सकते। पेज रिफ्रेश करें और फिर से प्रयास करें।",
+			"bn": "এখন পুনরায় যোগ দেওয়া যাচ্ছে না। পৃষ্ঠাটি রিফ্রেশ করে আবার চেষ্টা করুন।",
+			"ta": "இப்போது மீண்டும் சேர முடியாது. பக்கத்தைப் புதுப்பித்து மீண்டும் முயலவும்.",
+			"te": "ఇప్పుడు మళ్లీ చేరలేరు. పేజీని రిఫ్రెష్ చేసి మళ్లీ ప్రయత్నించండి."
 		}
 	},
 	"sdk.connection.refresh": {
@@ -4024,7 +6092,18 @@ const ENTRIES := {
 			"ko": "페이지 새로 고침",
 			"tr": "Sayfayı yenile",
 			"th": "รีเฟรชหน้า",
-			"vi": "Làm mới trang"
+			"vi": "Làm mới trang",
+			"ms": "Muat semula halaman",
+			"ro": "Reîmprospătează pagina",
+			"uk": "Оновити сторінку",
+			"bg": "Презареди страницата",
+			"sv": "Ladda om sidan",
+			"no": "Last inn siden på nytt",
+			"da": "Genindlæs side",
+			"hi": "पेज रिफ्रेश करें",
+			"bn": "পৃষ্ঠা রিফ্রেশ করুন",
+			"ta": "பக்கத்தைப் புதுப்பி",
+			"te": "పేజీని రిఫ్రెష్ చేయి"
 		}
 	},
 	"sdk.connection.exit": {
@@ -4046,7 +6125,18 @@ const ENTRIES := {
 			"ko": "게임 종료",
 			"tr": "Oyundan çık",
 			"th": "ออกจากเกม",
-			"vi": "Thoát trò chơi"
+			"vi": "Thoát trò chơi",
+			"ms": "Keluar permainan",
+			"ro": "Ieși din joc",
+			"uk": "Вийти з гри",
+			"bg": "Изход от играта",
+			"sv": "Avsluta spel",
+			"no": "Avslutt spill",
+			"da": "Afslut spil",
+			"hi": "गेम से बाहर निकलें",
+			"bn": "গেম থেকে বের হন",
+			"ta": "விளையாட்டிலிருந்து வெளியேறு",
+			"te": "గేమ్ నుండి బయటకు వెళ్లు"
 		}
 	},
 	"sdk.room_full": {
@@ -4068,7 +6158,18 @@ const ENTRIES := {
 			"ko": "가득 참",
 			"tr": "Dolu",
 			"th": "เต็ม",
-			"vi": "Đầy"
+			"vi": "Đầy",
+			"ms": "Penuh",
+			"ro": "Plină",
+			"uk": "Заповнена",
+			"bg": "Пълна",
+			"sv": "Fullt",
+			"no": "Fullt",
+			"da": "Fuldt",
+			"hi": "भरा हुआ",
+			"bn": "পূর্ণ",
+			"ta": "நிரம்பியது",
+			"te": "నిండింది"
 		}
 	},
 	"sdk.room_waiting": {
@@ -4090,7 +6191,18 @@ const ENTRIES := {
 			"ko": "대기 중",
 			"tr": "Bekleniyor",
 			"th": "กำลังรอ",
-			"vi": "Đang chờ"
+			"vi": "Đang chờ",
+			"ms": "Menunggu",
+			"ro": "În așteptare",
+			"uk": "Очікування",
+			"bg": "Изчакване",
+			"sv": "Väntar",
+			"no": "Venter",
+			"da": "Venter",
+			"hi": "प्रतीक्षारत",
+			"bn": "অপেক্ষমাণ",
+			"ta": "காத்திருக்கிறது",
+			"te": "వేచి ఉంది"
 		}
 	},
 	"sdk.room_list_item": {
@@ -4112,7 +6224,18 @@ const ENTRIES := {
 			"ko": "{name}   ·   {players} / {capacity}명 플레이어",
 			"tr": "{name}   ·   {players} / {capacity} oyuncu",
 			"th": "{name}   ·   ผู้เล่น {players} / {capacity}",
-			"vi": "{name}   ·   {players} / {capacity} người chơi"
+			"vi": "{name}   ·   {players} / {capacity} người chơi",
+			"ms": "{name}   ·   {players} / {capacity} pemain",
+			"ro": "{name}   ·   {players} / {capacity} jucători",
+			"uk": "{name}   ·   {players} / {capacity} гравців",
+			"bg": "{name}   ·   {players} / {capacity} играчи",
+			"sv": "{name}   ·   {players} / {capacity} spelare",
+			"no": "{name}   ·   {players} / {capacity} spillere",
+			"da": "{name}   ·   {players} / {capacity} spillere",
+			"hi": "{name}   ·   {players} / {capacity} खिलाड़ी",
+			"bn": "{name}   ·   {players} / {capacity} খেলোয়াড়",
+			"ta": "{name}   ·   {players} / {capacity} வீரர்கள்",
+			"te": "{name}   ·   {players} / {capacity} ఆటగాళ్లు"
 		}
 	},
 	"sdk.chat_outcome_unknown": {
@@ -4134,7 +6257,18 @@ const ENTRIES := {
 			"ko": "수신 확인이 도착하지 않았습니다. 메시지가 이미 전송되었을 수 있습니다",
 			"tr": "Alındı bilgisi gelmedi; mesaj zaten kabul edilmiş olabilir",
 			"th": "ไม่ได้รับการยืนยัน ข้อความอาจถูกส่งไปแล้ว",
-			"vi": "Không nhận được xác nhận; tin nhắn có thể đã được gửi"
+			"vi": "Không nhận được xác nhận; tin nhắn có thể đã được gửi",
+			"ms": "Tiada resit diterima; mesej mungkin sudah diterima",
+			"ro": "Nu a sosit nicio confirmare; este posibil ca mesajul să fi fost deja acceptat",
+			"uk": "Підтвердження не надійшло; повідомлення вже могло бути прийняте",
+			"bg": "Не пристигна потвърждение; съобщението може вече да е прието",
+			"sv": "Ingen bekräftelse kom fram; meddelandet kan redan ha tagits emot",
+			"no": "Ingen bekreftelse kom frem; meldingen kan allerede ha blitt godtatt",
+			"da": "Ingen kvittering modtaget; beskeden er muligvis allerede accepteret",
+			"hi": "कोई पुष्टि प्राप्त नहीं हुई; संदेश पहले ही स्वीकार हो चुका हो सकता है",
+			"bn": "কোনো রসিদ আসেনি; বার্তাটি ইতিমধ্যেই গৃহীত হয়ে থাকতে পারে",
+			"ta": "உறுதிப்படுத்தல் வரவில்லை; செய்தி ஏற்கனவே ஏற்கப்பட்டிருக்கலாம்",
+			"te": "రసీదు రాలేదు; సందేశం ఇప్పటికే ఆమోదించబడి ఉండవచ్చు"
 		}
 	},
 	"sdk.chat_invalid": {
@@ -4156,7 +6290,18 @@ const ENTRIES := {
 			"ko": "지원되는 채널을 선택하고 1~1024 UTF-8 바이트의 텍스트를 입력하세요",
 			"tr": "Desteklenen bir kapsam ve 1 ile 1024 UTF-8 bayt arasında metin seçin",
 			"th": "เลือกช่องทางที่รองรับและข้อความความยาว 1 ถึง 1024 ไบต์ UTF-8",
-			"vi": "Chọn kênh được hỗ trợ và văn bản từ 1 đến 1024 byte UTF-8"
+			"vi": "Chọn kênh được hỗ trợ và văn bản từ 1 đến 1024 byte UTF-8",
+			"ms": "Pilih skop yang disokong dan 1 hingga 1024 bait teks UTF-8",
+			"ro": "Alege un domeniu acceptat și între 1 și 1024 de octeți UTF-8 de text",
+			"uk": "Виберіть підтримуваний канал і введіть від 1 до 1024 байтів тексту UTF-8",
+			"bg": "Изберете поддържан обхват и от 1 до 1024 UTF-8 байта текст",
+			"sv": "Välj ett omfång som stöds och 1 till 1024 UTF-8-byte text",
+			"no": "Velg et støttet område og 1 til 1024 UTF-8-byte med tekst",
+			"da": "Vælg et understøttet område og 1 til 1024 UTF-8-byte tekst",
+			"hi": "समर्थित दायरा और 1 से 1024 UTF-8 बाइट्स का पाठ चुनें",
+			"bn": "একটি সমর্থিত পরিসর এবং ১ থেকে ১০২৪ UTF-8 বাইট টেক্সট বেছে নিন",
+			"ta": "ஆதரிக்கப்படும் வரம்பு மற்றும் 1 முதல் 1024 UTF-8 பைட் உரையைத் தேர்ந்தெடுக்கவும்",
+			"te": "మద్దతు ఉన్న పరిధిని మరియు 1 నుండి 1024 UTF-8 బైట్ల టెక్స్ట్‌ను ఎంచుకోండి"
 		}
 	},
 	"sdk.chat_unavailable": {
@@ -4178,7 +6323,18 @@ const ENTRIES := {
 			"ko": "채팅을 현재 사용할 수 없습니다",
 			"tr": "Sohbet şu anda kullanılamıyor",
 			"th": "แชตไม่พร้อมใช้งานในขณะนี้",
-			"vi": "Trò chuyện hiện không khả dụng"
+			"vi": "Trò chuyện hiện không khả dụng",
+			"ms": "Sembang tidak tersedia buat masa ini",
+			"ro": "Chatul este indisponibil momentan",
+			"uk": "Чат тимчасово недоступний",
+			"bg": "Чатът временно не е наличен",
+			"sv": "Chatten är för närvarande otillgänglig",
+			"no": "Chat er utilgjengelig for øyeblikket",
+			"da": "Chat er ikke tilgængelig i øjeblikket",
+			"hi": "चैट इस समय उपलब्ध नहीं है",
+			"bn": "চ্যাট বর্তমানে উপলব্ধ নয়",
+			"ta": "அரட்டை தற்போது கிடைக்கவில்லை",
+			"te": "చాట్ ప్రస్తుతం అందుబాటులో లేదు"
 		}
 	},
 	"sdk.chat_busy": {
@@ -4200,7 +6356,18 @@ const ENTRIES := {
 			"ko": "대기 중인 채팅 명령이 너무 많습니다",
 			"tr": "Çok fazla bekleyen sohbet komutu var",
 			"th": "มีคำสั่งแชตค้างอยู่มากเกินไป",
-			"vi": "Có quá nhiều lệnh trò chuyện đang chờ xử lý"
+			"vi": "Có quá nhiều lệnh trò chuyện đang chờ xử lý",
+			"ms": "Terlalu banyak arahan sembang sedang menunggu",
+			"ro": "Prea multe comenzi de chat sunt în așteptare",
+			"uk": "Забагато команд чату очікують виконання",
+			"bg": "Твърде много чат команди изчакват",
+			"sv": "För många chattkommandon väntar",
+			"no": "For mange chatkommandoer venter",
+			"da": "For mange chatkommandoer afventer",
+			"hi": "बहुत अधिक चैट कमांड लंबित हैं",
+			"bn": "অত্যধিক চ্যাট কমান্ড অপেক্ষমাণ রয়েছে",
+			"ta": "மிக அதிக அரட்டை கட்டளைகள் நிலுவையில் உள்ளன",
+			"te": "చాలా చాట్ కమాండ్‌లు పెండింగ్‌లో ఉన్నాయి"
 		}
 	},
 	"sdk.chat_rate_limited": {
@@ -4222,7 +6389,18 @@ const ENTRIES := {
 			"ko": "초당 최대 5개의 메시지만 허용됩니다",
 			"tr": "Saniyede en fazla beş mesaja izin verilir",
 			"th": "อนุญาตให้ส่งได้สูงสุด 5 ข้อความต่อวินาที",
-			"vi": "Chỉ cho phép tối đa năm tin nhắn mỗi giây"
+			"vi": "Chỉ cho phép tối đa năm tin nhắn mỗi giây",
+			"ms": "Maksimum lima mesej sesaat dibenarkan",
+			"ro": "Sunt permise cel mult cinci mesaje pe secundă",
+			"uk": "Дозволено щонайбільше п’ять повідомлень за секунду",
+			"bg": "Позволени са най-много пет съобщения в секунда",
+			"sv": "Högst fem meddelanden per sekund tillåts",
+			"no": "Høyst fem meldinger per sekund er tillatt",
+			"da": "Højst fem beskeder pr. sekund er tilladt",
+			"hi": "प्रति सेकंड अधिकतम पाँच संदेशों की अनुमति है",
+			"bn": "প্রতি সেকেন্ডে সর্বোচ্চ পাঁচটি বার্তা অনুমোদিত",
+			"ta": "விநாடிக்கு அதிகபட்சம் ஐந்து செய்திகள் மட்டுமே அனுமதிக்கப்படும்",
+			"te": "సెకనుకు గరిష్టంగా ఐదు సందేశాలు మాత్రమే అనుమతించబడతాయి"
 		}
 	},
 	"sdk.chat_scope_changed": {
@@ -4244,7 +6422,18 @@ const ENTRIES := {
 			"ko": "요청한 채널이 더 이상 유효하지 않습니다",
 			"tr": "İstenen kapsam artık geçerli değil",
 			"th": "ช่องทางที่ร้องขอไม่เป็นปัจจุบันแล้ว",
-			"vi": "Kênh được yêu cầu không còn hiệu lực"
+			"vi": "Kênh được yêu cầu không còn hiệu lực",
+			"ms": "Khalayak yang diminta tidak lagi terkini",
+			"ro": "Publicul solicitat nu mai este actual",
+			"uk": "Запитана аудиторія більше не актуальна",
+			"bg": "Заявената аудитория вече не е актуална",
+			"sv": "Den begärda mottagargruppen är inte längre aktuell",
+			"no": "Den forespurte mottakergruppen er ikke lenger gjeldende",
+			"da": "Den ønskede modtagergruppe er ikke længere aktuel",
+			"hi": "अनुरोधित श्रोता समूह अब वर्तमान नहीं है",
+			"bn": "অনুরোধকৃত দর্শকগোষ্ঠী আর বর্তমান নয়",
+			"ta": "கோரப்பட்ட பார்வையாளர் குழு இனி நடப்பில் இல்லை",
+			"te": "అభ్యర్థించిన ప్రేక్షక సమూహం ఇకపై ప్రస్తుతది కాదు"
 		}
 	},
 	"sdk.chat_not_admitted": {
@@ -4266,7 +6455,18 @@ const ENTRIES := {
 			"ko": "현재 인증된 멤버가 필요합니다",
 			"tr": "Geçerli ve doğrulanmış bir üye gerekiyor",
 			"th": "จำเป็นต้องเป็นสมาชิกที่ผ่านการยืนยันในปัจจุบัน",
-			"vi": "Yêu cầu thành viên đã xác minh hiện tại"
+			"vi": "Yêu cầu thành viên đã xác minh hiện tại",
+			"ms": "Ahli yang disahkan semasa diperlukan",
+			"ro": "Este necesar un membru curent verificat",
+			"uk": "Потрібен поточний перевірений учасник",
+			"bg": "Необходим е текущ потвърден участник",
+			"sv": "En aktuell verifierad medlem krävs",
+			"no": "Et gjeldende bekreftet medlem kreves",
+			"da": "Et aktuelt bekræftet medlem kræves",
+			"hi": "एक वर्तमान सत्यापित सदस्य आवश्यक है",
+			"bn": "একজন বর্তমান যাচাইকৃত সদস্য প্রয়োজন",
+			"ta": "தற்போதைய சரிபார்க்கப்பட்ட உறுப்பினர் தேவை",
+			"te": "ప్రస్తుత ధృవీకరించబడిన సభ్యుడు అవసరం"
 		}
 	},
 	"sdk.chat_command_expired": {
@@ -4288,7 +6488,18 @@ const ENTRIES := {
 			"ko": "오래되었거나 충돌하는 명령은 다시 실행할 수 없습니다",
 			"tr": "Eski veya çakışan bir komut tekrar çalıştırılamaz",
 			"th": "ไม่สามารถเรียกใช้คำสั่งที่เก่าหรือขัดแย้งกันซ้ำได้",
-			"vi": "Không thể thực thi lại lệnh cũ hoặc xung đột"
+			"vi": "Không thể thực thi lại lệnh cũ hoặc xung đột",
+			"ms": "Arahan lama atau bercanggah tidak boleh dilaksanakan semula",
+			"ro": "O comandă veche sau conflictuală nu se poate executa din nou",
+			"uk": "Застарілу або конфліктну команду не можна виконати повторно",
+			"bg": "Стара или конфликтна команда не може да се изпълни отново",
+			"sv": "Ett gammalt eller motstridigt kommando kan inte köras igen",
+			"no": "En gammel eller motstridende kommando kan ikke kjøres på nytt",
+			"da": "En gammel eller modstridende kommando kan ikke udføres igen",
+			"hi": "पुराना या टकराव वाला कमांड फिर से निष्पादित नहीं किया जा सकता",
+			"bn": "পুরানো বা সংঘাতপূর্ণ কমান্ড পুনরায় কার্যকর করা যাবে না",
+			"ta": "பழைய அல்லது முரண்படும் கட்டளையை மீண்டும் இயக்க முடியாது",
+			"te": "పాత లేదా విరుద్ధమైన కమాండ్‌ను మళ్లీ అమలు చేయలేము"
 		}
 	}
 }

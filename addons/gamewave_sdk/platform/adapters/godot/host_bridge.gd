@@ -31,6 +31,10 @@ const _MAX_NOTIFICATIONS := 4
 const _MAX_NOTIFICATION_BYTES := 512
 const _STATUSES := ["eligible", "cancelled", "pending", "unavailable", "failed"]
 
+## One success per launch, plan and run. The snapshot is separate from the task result.
+## The triggering subscription remains cancellable until its signal handlers return.
+signal shaders_ready(plan_id: String, snapshot: Dictionary)
+
 ## A host extension event emitted before its corresponding call completes.
 signal host_event(event_name: String, payload: Dictionary)
 
@@ -117,6 +121,99 @@ var _connection_epoch := -1
 var _last_sample_ms := -1
 var _closed := false
 
+var _shader_tasks: Dictionary[ShaderWarmupTask, Object] = {}
+var _shader_runs: Dictionary[String, String] = {}
+var _shader_check_at := 0
+
+## Subscribe to a Host-approved plan without blocking rendering or starting a session.
+## With no installed renderer the task immediately reports UNAVAILABLE.
+func prepare_shaders(plan_id: String = "entry") -> ShaderWarmupTask:
+	var task := ShaderWarmupTask.new()
+	if _closed or (_managed and not _shader_current()):
+		task._finish("UNAVAILABLE", "INSTANCE_RETIRED")
+	elif not _capabilities.has("prepare_shaders"):
+		task._finish("UNAVAILABLE", "UNSUPPORTED")
+	elif _shader_tasks.size() >= _MAX_PENDING:
+		task._finish("FAILED", "BUDGET_EXCEEDED")
+	else:
+		var source: Variant = _native_host.call("prepare_shaders", plan_id)
+		if not source is Object or not is_instance_valid(source) or not source.has_signal("completed") \
+				or not source.has_method("is_completed") or not source.has_method("get_result") or not source.has_method("cancel"):
+			task._finish("FAILED", "PROVIDER_ERROR")
+			return task
+		_shader_tasks[task] = source
+		task._cancel = _cancel_shader
+		task._deadline = Time.get_ticks_msec() + 106000 # Host maximum plus one second for delivery.
+		if not _shader_current():
+			_cancel_shader(task, "UNAVAILABLE", "INSTANCE_RETIRED")
+		elif source.call("is_completed") == true:
+			_shader_completed(null, plan_id, task)
+		else:
+			source.connect("completed", _shader_completed.bind(plan_id, task), CONNECT_ONE_SHOT)
+			set_process(true)
+	return task
+
+## Check live evidence for the named plan. A partial scene plan never implies entry.
+func is_shaders_ready(plan_id: String = "entry") -> bool:
+	return not _shader_run(plan_id).is_empty()
+
+func _shader_current() -> bool:
+	return _managed and not _closed and is_inside_tree() and not is_queued_for_deletion() \
+			and Launch.matches(_native_host, _launch_generation)
+
+func _shader_run(plan_id: String) -> String:
+	if not _capabilities.has("prepare_shaders") or not _shader_current():
+		return ""
+	var run: Variant = _native_host.call("shader_ready_run", plan_id)
+	return run if run is String and _shader_current() else ""
+
+func _cancel_shader(task: ShaderWarmupTask, status: String = "CANCELLED", reason: String = "CANCELLED") -> void:
+	if not _shader_tasks.has(task):
+		return
+	var source: Object = _shader_tasks[task]
+	_shader_tasks.erase(task)
+	if is_instance_valid(source):
+		source.call("cancel")
+	task._finish(status, reason)
+
+func _shader_completed(_event: Variant, plan_id: String, task: ShaderWarmupTask) -> void:
+	if not _shader_tasks.has(task):
+		return
+	var source: Object = _shader_tasks[task]
+	if not _shader_current():
+		_shader_tasks.erase(task)
+		task._finish("UNAVAILABLE", "INSTANCE_RETIRED")
+		return
+	var reply: Variant = source.call("get_result") if is_instance_valid(source) else null
+	if reply is Dictionary and reply.get("status") == "READY" \
+			and ShaderWarmupTask._valid_report(reply.get("snapshot"), plan_id):
+		_deliver_shader(plan_id, task, reply.snapshot)
+		return
+	_shader_tasks.erase(task)
+	if reply is Dictionary and reply.get("status") in ["FAILED", "UNAVAILABLE", "CANCELLED"] \
+			and reply.get("error") is String:
+		task._finish(reply.status, reply.error)
+	else:
+		task._finish("FAILED", "PROVIDER_ERROR")
+
+func _deliver_shader(plan_id: String, task: ShaderWarmupTask, snapshot: Dictionary) -> void:
+	var live := _shader_run(plan_id)
+	if live == snapshot.run_id and _shader_runs.get(plan_id) != live:
+		# Reserve only the notification. The observer stays cancellable during callbacks.
+		_shader_runs[plan_id] = live
+		var lifetime := weakref(self)
+		shaders_ready.emit(plan_id, snapshot.duplicate(true))
+		if lifetime.get_ref() == null or not _shader_tasks.has(task):
+			return
+		live = _shader_run(plan_id)
+	_shader_tasks.erase(task)
+	if live == snapshot.run_id:
+		task._finish("READY", "", snapshot)
+	elif _shader_current():
+		task._finish("FAILED", "DEVICE_LOST")
+	else:
+		task._finish("UNAVAILABLE", "INSTANCE_RETIRED")
+
 func _discover(tree: SceneTree) -> void:
 	if Launch.view() != null:
 		_managed = true
@@ -147,6 +244,10 @@ func _ready() -> void:
 		_capabilities["input.player"] = 1
 
 	if _managed:
+		var methods: Variant = Launch.context().get("capabilities")
+		if methods is Dictionary and typeof(methods.get("prepare_shaders")) == TYPE_INT and methods.prepare_shaders == 1 \
+				and _shader_current() and _native_host.has_method("prepare_shaders") and _native_host.has_method("shader_ready_run"):
+			_capabilities["prepare_shaders"] = 1
 		if not _managed_operation_catalog().is_empty(): _capabilities[_EXTENSIONS] = 1
 		if not _managed_event_catalog().is_empty(): _capabilities[_HOST_EVENTS] = 1
 		if _web_call.is_valid() and (_launch_generation == null or Launch.matches(_native_host, _launch_generation)):
@@ -545,9 +646,19 @@ func _next_network_epoch() -> int:
 
 func _process(_delta: float) -> void:
 	var now := Time.get_ticks_msec()
+	if not _shader_tasks.is_empty() and now >= _shader_check_at:
+		_shader_check_at = now + _POLL_MS
+		if not _shader_current():
+			_close()
+			return
+		for task: ShaderWarmupTask in _shader_tasks.keys():
+			if now >= task._deadline:
+				_cancel_shader(task, "FAILED", "TIMEOUT")
+				if not is_instance_valid(self) or _closed:
+					return
 	var has_retry := _managed and _has_capability_retry()
 	if _managed and not has_retry and (not _web_call.is_valid() or (_pending.is_empty() and _subscriptions.size() <= _managed_subscriptions.size())):
-		set_process(false)
+		set_process(not _shader_tasks.is_empty())
 		return
 	if not has_retry and now - _last_poll_ms < _POLL_MS:
 		return
@@ -560,7 +671,7 @@ func _process(_delta: float) -> void:
 		if lifetime.get_ref() == null: return
 		var has_web_subs_after_retry := _subscriptions.size() > _managed_subscriptions.size()
 		if not _web_call.is_valid() or (_pending.is_empty() and not has_web_subs_after_retry):
-			set_process(_has_capability_retry())
+			set_process(not _shader_tasks.is_empty() or _has_capability_retry())
 			return
 	if now - _last_poll_ms < _POLL_MS:
 		return
@@ -590,7 +701,7 @@ func _process(_delta: float) -> void:
 		if has_web_subs:
 			_poll_notifications(now)
 	if _pending.is_empty() and (not _has_capability_retry() and not has_web_subs if _managed else _subscriptions.is_empty()):
-		set_process(false)
+		set_process(not _shader_tasks.is_empty())
 
 func _refresh_event_catalog() -> void:
 	_event_catalog_refresh = true
@@ -680,6 +791,9 @@ func _close() -> void:
 	if _closed:
 		return
 	_closed = true
+	_shader_runs.clear()
+	for shader: ShaderWarmupTask in _shader_tasks.keys():
+		_cancel_shader(shader, "UNAVAILABLE", "INSTANCE_RETIRED")
 	_connection_pending.clear()
 	for task: Variant in _managed_tasks:
 		if is_instance_valid(task): task.call("cancel")

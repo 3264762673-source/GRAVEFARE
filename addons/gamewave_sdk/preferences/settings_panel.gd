@@ -152,7 +152,9 @@ func open(opening_event: InputEvent = null) -> void:
 		_player_ui.show_cursor()
 	visible = true
 	_refresh()
-	get_viewport().set_input_as_handled()
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()
 	opened.emit()
 
 
@@ -165,7 +167,9 @@ func close(closing_event: InputEvent = null) -> void:
 	visible = false
 	_neutral_frames = 1
 	if _player_ui != null: _player_ui.restore_cursor()
-	get_viewport().set_input_as_handled()
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.set_input_as_handled()
 	closed.emit()
 
 

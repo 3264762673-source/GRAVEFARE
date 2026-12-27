@@ -335,8 +335,12 @@ inherit the SDK adapter explicitly; installation preserves their registration.
   `client/session_root.gd` already wires `GameWaveShaderWarmup` lazily on the client
   branch when 3D geometry is present (zero startup overhead for 2D scenes and dedicated
   servers), yielding one frame before Batch 1 so opening UI presents before cold shader
-  compilation and automatically adapting cold-compile batch sizes on ARM Mali
-  RenderingDevice GPUs and GLES3. Customize cameras, dynamic FX whitelists, or quality
+  compilation, automatically adapting cold-compile batch sizes on ARM Mali
+  RenderingDevice GPUs and GLES3, and reporting `GameWave.set_play_state(GameWave.PlayState.WAITING)`
+  while 3D is suspended (restoring `GameWave.PlayState.PLAYING` on reveal, leave, failure
+  or exit) so `first_playable_frame` aligns with the actual gameplay reveal. If your game
+  adds its own loading curtain on top of `session_root.gd`, keep the same `WAITING` / `PLAYING`
+  pairing around curtain show and dismiss. Customize cameras, dynamic FX whitelists, or quality
   tiers in `_configure_shader_warmup()`. Do **not** copy a private `shader_warmup.gd`
   into game directories or fork SDK warmup orchestration; keep using
   `GameWaveShaderWarmup` so `gamewave sdk upgrade` applies warmup updates uniformly.

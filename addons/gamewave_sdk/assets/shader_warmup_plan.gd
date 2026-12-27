@@ -301,6 +301,7 @@ class Plan extends RefCounted:
 	var in_frustum_geometry_count := 0
 	var out_of_frustum_geometry_count := 0
 	var plan_build_ms := 0.0
+	var max_slice_ms := 0.0
 	var tracked_dir_lights: Array[Dictionary] = []
 	var tracked_omni_lights: Array[Dictionary] = []
 	var root_child_counts: Array[int] = []
@@ -1580,6 +1581,7 @@ static func build_plan(
 				_cached_fingerprint_root_epochs[fingerprint] = pre_load_epochs
 			append_live_extras(cached, extra_materials, extra_shaders, inline_extra_scenes, rd_backend)
 			cached.plan_build_ms = float(Time.get_ticks_usec() - started_us) / 1000.0
+			cached.max_slice_ms = cached.plan_build_ms
 			return cached
 
 	var pre_scan_epochs := _snapshot_root_epochs(roots)
@@ -1605,7 +1607,8 @@ static func build_plan(
 	var views := _extract_camera_views(cameras)
 	var in_view_nodes: Array[GeometryInstance3D] = []
 	var out_view_nodes: Array[GeometryInstance3D] = []
-	var slice_started := Time.get_ticks_usec()
+	var max_slice_us := 0
+	var slice_started := started_us
 	var slice_budget := _test_scan_slice_usec if _test_scan_slice_usec >= 0 else SCAN_SLICE_USEC
 	var tree := owner.get_tree() if is_instance_valid(owner) and owner.is_inside_tree() else null
 	for node: GeometryInstance3D in geometry:
@@ -1616,6 +1619,7 @@ static func build_plan(
 		else:
 			out_view_nodes.append(node)
 		if tree != null and Time.get_ticks_usec() - slice_started > slice_budget:
+			max_slice_us = maxi(max_slice_us, Time.get_ticks_usec() - slice_started)
 			await tree.process_frame
 			if is_current.is_valid() and not bool(is_current.call()):
 				return null
@@ -1625,12 +1629,12 @@ static func build_plan(
 	plan.out_of_frustum_geometry_count = out_view_nodes.size()
 
 	var must_seen: Dictionary = {}
-	slice_started = Time.get_ticks_usec()
 	for node: GeometryInstance3D in in_view_nodes:
 		if not is_instance_valid(node):
 			continue
 		_append_geometry_node(node, plan.must_warm, must_seen, rd_backend, shadows_enabled, omni_enabled)
 		if tree != null and Time.get_ticks_usec() - slice_started > SCAN_SLICE_USEC:
+			max_slice_us = maxi(max_slice_us, Time.get_ticks_usec() - slice_started)
 			await tree.process_frame
 			if is_current.is_valid() and not bool(is_current.call()):
 				return null
@@ -1639,18 +1643,19 @@ static func build_plan(
 	for packed: PackedScene in path_extra_scenes:
 		_append_packed_scene(packed, plan.must_warm, must_seen, rd_backend, shadows_enabled, omni_enabled)
 		if tree != null and Time.get_ticks_usec() - slice_started > SCAN_SLICE_USEC:
+			max_slice_us = maxi(max_slice_us, Time.get_ticks_usec() - slice_started)
 			await tree.process_frame
 			if is_current.is_valid() and not bool(is_current.call()):
 				return null
 			slice_started = Time.get_ticks_usec()
 
 	var deferred_seen: Dictionary = must_seen.duplicate()
-	slice_started = Time.get_ticks_usec()
 	for node: GeometryInstance3D in out_view_nodes:
 		if not is_instance_valid(node):
 			continue
 		_append_geometry_node(node, plan.deferred, deferred_seen, rd_backend, shadows_enabled, omni_enabled)
 		if tree != null and Time.get_ticks_usec() - slice_started > SCAN_SLICE_USEC:
+			max_slice_us = maxi(max_slice_us, Time.get_ticks_usec() - slice_started)
 			await tree.process_frame
 			if is_current.is_valid() and not bool(is_current.call()):
 				return null
@@ -1677,5 +1682,7 @@ static func build_plan(
 
 	append_live_extras(plan, extra_materials, extra_shaders, inline_extra_scenes, rd_backend)
 
+	max_slice_us = maxi(max_slice_us, Time.get_ticks_usec() - slice_started)
 	plan.plan_build_ms = float(Time.get_ticks_usec() - started_us) / 1000.0
+	plan.max_slice_ms = float(max_slice_us) / 1000.0
 	return plan

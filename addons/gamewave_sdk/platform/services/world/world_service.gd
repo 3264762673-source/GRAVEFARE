@@ -31,6 +31,7 @@ class EntryPrefetch extends RefCounted:
 var _entry_prefetch: EntryPrefetch
 var _provider: RefCounted
 var _generation := 0
+var _last_enter_generation := -1
 var _snapshot: WorldSnapshot
 var current_snapshot: WorldSnapshot:
 	get: return _snapshot.copy() if _snapshot != null else null
@@ -204,13 +205,16 @@ func enter_game(game_id: String, options: Dictionary = {}) -> SdkWorldResult:
 	var prefetch := _take_entry_prefetch(game_id, requested_release)
 	var scope_current := prefetch.current if prefetch != null else Callable()
 	cancel_pending()
+	_last_enter_generation = -1
 	var generation := _generation
 	if prefetch != null: prefetch.generation = generation
 	var resolved: SdkWorldEntryResult = await _resolve_entry(game_id, requested_release, prefetch, generation)
 	if generation != _generation:
 		return _cancelled_world()
 	if not resolved.ok:
+		var emit_generation := _generation
 		world_error.emit(resolved.copy())
+		_last_enter_generation = emit_generation
 		return SdkWorldResult.new(null, resolved.status_code, resolved.error)
 	var target: WorldEntryTarget = resolved.data.copy() if resolved.data != null else null
 	if target == null or target.game_id != game_id or target.world_shard_id.strip_edges().is_empty() or target.release_id.is_empty():
@@ -224,7 +228,9 @@ func enter_game(game_id: String, options: Dictionary = {}) -> SdkWorldResult:
 		if generation != _generation:
 			return _cancelled_world()
 		if not resolved.ok:
+			var emit_generation := _generation
 			world_error.emit(resolved.copy())
+			_last_enter_generation = emit_generation
 			return SdkWorldResult.new(null, resolved.status_code, resolved.error)
 		target = resolved.data.copy() if resolved.data != null else null
 		if target == null or target.game_id != game_id or target.world_shard_id.strip_edges().is_empty() or target.release_id.is_empty():
@@ -275,6 +281,7 @@ func enter_placement(game_id: String, options: Dictionary = {}) -> SdkWorldResul
 	var prefetch := _take_entry_prefetch(game_id, requested_release)
 	var scope_current := prefetch.current if prefetch != null else Callable()
 	cancel_pending()
+	_last_enter_generation = -1
 	var generation := _generation
 	if prefetch != null: prefetch.generation = generation
 	var resolved: SdkWorldEntryResult = await _resolve_entry(game_id, requested_release, prefetch, generation, deadline_msec)
@@ -283,7 +290,9 @@ func enter_placement(game_id: String, options: Dictionary = {}) -> SdkWorldResul
 	if Time.get_ticks_msec() >= deadline_msec:
 		return _placement_timeout()
 	if not resolved.ok:
+		var emit_generation := _generation
 		world_error.emit(resolved.copy())
+		_last_enter_generation = emit_generation
 		return SdkWorldResult.new(null, resolved.status_code, resolved.error)
 	var target: WorldEntryTarget = resolved.data.copy() if resolved.data != null else null
 	if target == null or target.game_id != game_id or target.release_id.is_empty():
@@ -299,7 +308,9 @@ func enter_placement(game_id: String, options: Dictionary = {}) -> SdkWorldResul
 		if Time.get_ticks_msec() >= deadline_msec:
 			return _placement_timeout()
 		if not resolved.ok:
+			var emit_generation := _generation
 			world_error.emit(resolved.copy())
+			_last_enter_generation = emit_generation
 			return SdkWorldResult.new(null, resolved.status_code, resolved.error)
 		target = resolved.data.copy() if resolved.data != null else null
 		if target == null or target.game_id != game_id or target.world_shard_id.strip_edges().is_empty() or target.release_id.is_empty():
@@ -324,7 +335,9 @@ func enter_placement(game_id: String, options: Dictionary = {}) -> SdkWorldResul
 		if Time.get_ticks_msec() >= deadline_msec:
 			return _placement_timeout()
 		if not result.ok:
+			var emit_generation := _generation
 			world_error.emit(result.copy())
+			_last_enter_generation = emit_generation
 			return SdkWorldResult.new(null, result.status_code, result.error)
 		var data: Variant = result.data
 		if not data is Dictionary:
@@ -528,7 +541,9 @@ func _accept_world_control_entry(result: SdkDataResult, game_id: String, release
 
 func _accept(result: SdkDataResult, target: WorldEntryTarget = null) -> SdkWorldResult:
 	if not result.ok:
+		var emit_generation := _generation
 		world_error.emit(result.copy())
+		_last_enter_generation = emit_generation
 		return SdkWorldResult.new(null, result.status_code, result.error)
 	var data: Variant = result.data
 	if not data is Dictionary or not (data as Dictionary).has("world_snapshot"):

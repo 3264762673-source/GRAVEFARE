@@ -125,7 +125,8 @@ func _node_view(node: Node) -> Dictionary:
 		var position: Vector3 = node.global_position
 		value["visible_in_tree"] = node.is_visible_in_tree()
 		if position.is_finite(): value["position"] = [position.x, position.y, position.z]
-		var camera: Camera3D = node.get_viewport().get_camera_3d()
+		var viewport := node.get_viewport()
+		var camera: Camera3D = viewport.get_camera_3d() if viewport != null else null
 		value["camera_available"] = camera != null
 		if camera != null and position.is_finite(): value["camera_point_in_frustum"] = camera.is_position_in_frustum(position)
 	elif node is Node2D:

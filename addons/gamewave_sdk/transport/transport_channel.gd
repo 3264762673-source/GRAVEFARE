@@ -38,6 +38,16 @@ func cancel_pending(peer: int) -> Error:
 	owner._window.discard_outgoing(peer, _key)
 	return OK
 
+
+## Internal selective window cancellation: discard only batches whose coverage
+## fails the current permission check, preserving unrelated in-flight baselines.
+func _cancel_pending_matching(peer: int, should_discard: Callable) -> Error:
+	var owner = _owner.get_ref() if _owner != null else null
+	if not is_instance_valid(owner) or owner.is_queued_for_deletion(): return ERR_UNAVAILABLE
+	if _policy.mode == DeliveryPolicy.Mode.RELIABLE: return ERR_UNAVAILABLE
+	owner._window.discard_outgoing_matching(peer, _key, should_discard)
+	return OK
+
 ## Internal scoped State replacement; only an unsent payload with identical coverage can be superseded.
 func _submit_latest(peer: int, bytes: PackedByteArray, replacement_key: PackedByteArray) -> int:
 	var owner = _owner.get_ref() if _owner != null else null
@@ -50,6 +60,11 @@ func _has_pending_coverage(peer: int, replacement_key: PackedByteArray) -> bool:
 	var owner = _owner.get_ref() if _owner != null else null
 	if not is_instance_valid(owner) or owner.is_queued_for_deletion(): return false
 	return owner._window.has_pending_coverage(peer, _key, replacement_key, Time.get_ticks_msec())
+
+func _has_pending_coverage_matching(peer: int, matches: Callable) -> bool:
+	var owner = _owner.get_ref() if _owner != null else null
+	if not is_instance_valid(owner) or owner.is_queued_for_deletion(): return false
+	return owner._window.has_pending_coverage_matching(peer, _key, matches, Time.get_ticks_msec())
 
 ## Internal recovery window capacity check; prevents staging another batch when sequence distance would evict an unexpired in-flight baseline.
 func _recovery_window_full(peer: int) -> bool:

@@ -73,7 +73,7 @@ loaded release through the existing host entry:
 ```gdscript
 var result: SdkDataResult = await Platform.provide_identity(account_token, {
     "release_id": loaded_release_id,
-    "runtime_kind": "local",
+    "runtime_kind": "client_only",
     "channel": "public",
 })
 ```
@@ -102,10 +102,14 @@ Each chunk uses a random `play_session_id`, increasing `sequence`, and an
 `event_id` of `play_session_id:sequence`. `duration_ms` is a delta, never a
 cumulative session total. Retries preserve the original full envelope and
 timestamp. Payload fields are `play_session_id`, `sequence`, `duration_ms`,
-`runtime_kind` (`local`, `match`, `world`), `platform` (`android`, `ios`, `web`,
+`runtime_kind` (`client_only`, `match`, `world`), `platform` (`android`, `ios`, `web`,
 `macos`, `windows`, `linux`), `measurement` and `reason`.
-Published releases with `runtime_kind=client_only` use `local` in both telemetry
-families. They do not need a GameSession or multiplayer readiness callback.
+Published releases with `runtime_kind=client_only` keep `client_only` in both
+telemetry families (standalone legacy `local` metadata also normalizes to
+`client_only`; older controlled Desktop hosts that explicitly send
+`playtime_context.runtime_kind=local` receive `local` echoed for host-side
+startup matching while Collector/ClickHouse normalize it to `client_only`).
+They do not need a GameSession or multiplayer readiness callback.
 
 Set `platform_sdk/playtime_enabled=false` to disable both duration observations.
 This setting does not disable other diagnostics. No duration is sent to Loomix.
@@ -196,10 +200,11 @@ Games need no additional calls or permissions.
 The SDK consumes all valid transitions but submits at most two ordinary
 input segments per frame, keeping the newest that fit the remaining allowance.
 If the last change coincides with exit, the last positive segment is the
-final report. It keeps its original sequence and timestamps. Ordinary
-segments can be delayed or dropped when the queue is busy. A final segment
-marked `stopped` shares the session allowance with running time and lifecycle
-events. If exit follows a sampling gap longer than five seconds, the known
+final report. It keeps its original sequence and timestamps. Input and other
+nonperiodic boundaries can be delayed or dropped when the queue is busy.
+Periodic reports (`interval`) can share a session upload with running time.
+Lifecycle, running time and final `stopped` reports go first. If exit
+follows a sampling gap longer than five seconds, the known
 segment keeps its `gap` reason and ordinary priority. Web can retry admission
 of that segment after a busy frame without counting the gap.
 On exit the next available upload favors session events over ordinary
@@ -216,8 +221,10 @@ without waiting for another draw. Once game cleanup finishes, a shared
 64 KiB direct-upload allowance lets the SDK send final reports immediately, including
 during the usual upload interval. The configured burst cap still applies.
 If a batch exceeds the remaining allowance, ordinary upload spacing
-applies. Queued reports, active requests and retries after temporary
-failures share the original 12-second exit deadline with game cleanup. Successful delivery ends the
+applies. Queued session/playtime reports, active critical requests, durable
+host-handoff batches and retries after temporary session failures share the
+original 12-second exit deadline with game cleanup, while best-effort
+direct-HTTP background diagnostics are bounded to 2.5 seconds after cleanup. Successful delivery ends the
 wait as soon as the queue is empty. A prolonged disconnect, exhausted
 retries or a missed deadline can still leave gaps. Telemetry receipts do
 not replace save confirmation.
@@ -337,11 +344,19 @@ The observation does not measure browser presentation or a player's first key or
 Compare `monotonic_ms` on this action and `started` in the same play session.
 Keep `entered` as the original readiness milestone. Missing samples, including
 older SDKs and unsupported hosts, have unknown timing. Recovery and transfers
-do not restart the measurement. This action joins queued lifecycle and playtime
-events under the existing upload budget. It neither forces a flush nor waits for
-another event. A lone observation may still be sent by the normal scheduler.
-Upgrade all collectors before distributing updated games. An older collector
-rejects the entire batch if it sees an unknown lifecycle action.
+do not restart the measurement.
+
+The SDK schedules `started` and `first_playable_frame` immediately after
+each is admitted. Each travels alone through the existing telemetry batch
+endpoint, including on retries. When both are pending, the SDK attempts
+`started` first. Neither waits for `entered` or blocks the game on delivery.
+On a cold launch ordinary automatic uploads, including `entered`, wait
+for the normal interval. Neither first attempt waits for byte credit,
+ordinary batch spacing or startup observation grace. Each request debits
+its full cost, even when the balance is zero or negative. An occupied
+upload slot, gameplay pressure or a destination cooldown can still delay
+delivery. Retries need enough credit and use normal backoff. Hosts that read these events from telemetry still need
+telemetry enabled and the lifecycle route available.
 
 For example, a launch with `started` at 100 ms, `entered` at 115 ms and
 `first_playable_frame` at 187 ms took 87 ms from SDK startup observation to
@@ -441,11 +456,22 @@ Games do not need to forward telemetry to the Host.
 
 ## Delivery limits and statistics
 
-The queue is bounded and memory-only. When the SDK pauses uploads to protect
-game traffic, the queued first playable frame and effective intervals keep
-their remaining lifetime (30 seconds by default). They expire after one hour
+The queue is bounded and memory-only. On all platforms the SDK can hold one
+periodic report refused for lack of CPU or queue space. It retries admission
+on up to four new frames with the original ID and endpoints, behind deferred
+Web lifecycle work. A changed account, launch, channel or destination retires
+the pending report. No extra gameplay CPU or upload credit is allocated.
+On host exit, a waiting periodic report alone does not delay queued uploads.
+After game cleanup it can retry as soon as queue space is available, even
+while another destination backs off. The original exit deadline still applies.
+
+Queued periodic reports have 120 seconds of active lifetime by default.
+Other reports keep the 30-second default. An explicit `max_event_age_seconds`
+applies to both. When the SDK pauses uploads to protect game traffic, the
+first playable frame and effective intervals keep their remaining lifetime.
+They expire after one hour
 from original admission even under continuous pressure. On recovery the
-frame keeps its session priority. Delayed ordinary intervals go ahead of bulk
+frame keeps its session priority. Delayed ordinary boundaries go ahead of bulk
 detail on the next ordinary turn, after health reports. Retries keep the
 original event IDs, timestamps and admission times. Upload pacing, capacity
 limits and network failure can still delay or discard reports. Games need

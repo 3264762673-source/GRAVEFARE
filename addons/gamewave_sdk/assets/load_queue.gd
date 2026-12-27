@@ -5,6 +5,12 @@
 class_name GameWaveLoadQueue
 extends Node
 
+## Emitted when an observed synchronous step meets or exceeds [member stall_warning_usec].
+signal step_stalled(elapsed_ms: float, budget_ms: float, loading_phase: bool)
+
+## Default synchronous step stall warning threshold in microseconds (1000 ms).
+const DEFAULT_STALL_WARNING_USEC := 1_000_000
+
 ## Passed to each callback. [method is_current] is false once the owner was
 ## invalidated, freed or left the tree, or the queue left the tree.
 class TaskContext extends RefCounted:
@@ -40,6 +46,11 @@ var discarded := 0
 var longest_step_usec := 0
 ## Steps that exceeded the active budget.
 var over_budget_steps := 0
+## Synchronous step duration threshold in microseconds above which [signal step_stalled]
+## fires and a warning is logged. Set to 0 or less to disable stall warnings.
+var stall_warning_usec := DEFAULT_STALL_WARNING_USEC
+## Number of observed synchronous steps that met or exceeded [member stall_warning_usec].
+var stall_warnings := 0
 var _jobs: Array[Job] = []
 var _generations: Dictionary[int, int] = {}
 var _bound_owners: Dictionary[int, WeakRef] = {}
@@ -52,8 +63,18 @@ var _active_job: Job
 ## Observe an indivisible unit inside a callback that spans several frames.
 ## Cross-frame callback wall time is deliberately not treated as CPU time.
 func observe_step(elapsed_usec: int) -> void:
-	longest_step_usec = maxi(longest_step_usec, maxi(0, elapsed_usec))
-	if elapsed_usec > (loading_budget_usec if loading else playable_budget_usec): over_budget_steps += 1
+	var clamped := maxi(0, elapsed_usec)
+	longest_step_usec = maxi(longest_step_usec, clamped)
+	var budget_usec := loading_budget_usec if loading else playable_budget_usec
+	if clamped > budget_usec: over_budget_steps += 1
+	if stall_warning_usec > 0 and clamped >= stall_warning_usec:
+		stall_warnings += 1
+		var elapsed_ms := float(clamped) / 1000.0
+		var budget_ms := float(maxi(1, budget_usec)) / 1000.0
+		var threshold_ms := float(stall_warning_usec) / 1000.0
+		var phase := "loading" if loading else "playable"
+		push_warning("GameWaveLoadQueue: main-thread step stalled for %.1f ms during %s phase (budget %.1f ms, threshold %.1f ms); split heavy synchronous work across frames using exhausted()" % [elapsed_ms, phase, budget_ms, threshold_ms])
+		step_stalled.emit(elapsed_ms, budget_ms, loading)
 
 ## Whether this frame's budget is used up. A long callback can call it between
 ## units of work and yield (for example await the next frame) when it returns true.

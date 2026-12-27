@@ -32,19 +32,24 @@ static func _prefetch_pending() -> bool:
 static func _warmup(host: Node, wanted: Callable) -> bool:
 	if not is_instance_valid(host) or not host.is_inside_tree() or not wanted.is_valid() or not wanted.call():
 		return false
+	if not is_instance_valid(host) or not host.is_inside_tree():
+		return false
 	var tree := host.get_tree()
+	if tree == null:
+		return false
 	if tree.has_meta(_WARMUP_KEY):
 		return tree.get_meta(_WARMUP_KEY) == "drawn"
 	tree.set_meta(_WARMUP_KEY, "pending")
 	var deadline := Time.get_ticks_msec() + _WARMUP_DEADLINE_MS
 	var drawn := false
 	var opaque: StandardMaterial3D
-	if _can_warmup(wanted, deadline):
+	if _can_warmup(wanted, deadline) and is_instance_valid(host) and host.is_inside_tree():
 		var viewport := SubViewport.new()
 		viewport.name = &"CharacterLoadingWarmup"
 		viewport.size = Vector2i(48, 48)
 		var warmup_world := World3D.new()
-		var world := host.get_viewport().find_world_3d()
+		var host_viewport := host.get_viewport()
+		var world := host_viewport.find_world_3d() if host_viewport != null else null
 		if world != null:
 			warmup_world.environment = world.environment
 		viewport.world_3d = warmup_world
@@ -89,6 +94,9 @@ static func _warmup(host: Node, wanted: Callable) -> bool:
 static func _warmup_light(host: Node) -> DirectionalLight3D:
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees.x = -50
+	var host_viewport := host.get_viewport()
+	if host_viewport == null:
+		return light
 	var scene := host.get_parent()
 	if scene == null:
 		return light
@@ -99,7 +107,7 @@ static func _warmup_light(host: Node) -> DirectionalLight3D:
 	for parent: Node in parents:
 		for child: Node in parent.get_children().slice(0, 32):
 			var source := child as DirectionalLight3D
-			if source == null or not source.shadow_enabled or not source.is_visible_in_tree() or source.get_viewport() != host.get_viewport():
+			if source == null or not source.shadow_enabled or not source.is_visible_in_tree() or source.get_viewport() != host_viewport:
 				continue
 			light.rotation = source.global_rotation
 			light.shadow_enabled = true

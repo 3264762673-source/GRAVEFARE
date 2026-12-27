@@ -1,6 +1,8 @@
 extends Control
 
 const SoundBank := preload("res://scenes/courier_audio.gd")
+const UIFonts := preload("res://client/ui_fonts.gd")
+const DynamicBoldFont := preload("res://client/dynamic_bold_font.gd")
 const NIGHT := Color("#153c46")
 const CREAM := Color("#fff0cb")
 const MINT := Color("#a4e3d1")
@@ -52,9 +54,19 @@ var track := ProgressBar.new()
 var prior_checkpoint := -1
 var prior_wind := false
 
+func _enter_tree() -> void:
+	var project_theme := ThemeDB.get_project_theme()
+	if project_theme != null:
+		UIFonts.disable_theme_system_fallback(project_theme)
+
 func _ready() -> void:
-	theme = Theme.new()
-	theme.default_font = preload("res://assets/fonts/NotoSansSC-400.woff2")
+	var project_theme := ThemeDB.get_project_theme()
+	if project_theme != null:
+		var bold := project_theme.get_font("font", "Heading") as FontVariation
+		if bold != null and bold.has_meta("remote_fonts"):
+			var font_loader := DynamicBoldFont.new()
+			add_child(font_loader)
+			font_loader.start.call_deferred(bold)
 	add_child(audio)
 	course.cue.connect(audio.play_cue)
 	course.delivered.connect(_delivered)
@@ -113,6 +125,7 @@ func _button(parent: Control, button: Button, action: Callable, primary := false
 
 func _build_ui() -> void:
 	var intro := _panel(cover,Rect2(24,25,300,0),Vector2(16,12))
+	title.theme_type_variation = &"Heading"
 	_label(intro,title,30,CREAM)
 	title.add_theme_constant_override("line_spacing",-4)
 	_label(intro,rules,15,MINT)
@@ -147,6 +160,7 @@ func _build_ui() -> void:
 
 	var col := _panel(results,Rect2(85,24,470,0),Vector2(18,12))
 	col.add_theme_constant_override("separation",5)
+	finish_title.theme_type_variation = &"Heading"
 	_label(col,finish_title,19,MINT)
 	var stats := HBoxContainer.new()
 	col.add_child(stats)

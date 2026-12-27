@@ -6,12 +6,84 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import tempfile
 import time
 
 PROJECT = Path(__file__).resolve().parents[1]
+PROJECT_TOKENS = re.compile(r'"(?:\\[\s\S]|[^"\\])*"|;[^\n]*|[\[\]{}()\n]')
+PROFILE_SETTINGS = {"application/config/use_custom_user_dir", "application/config/custom_user_dir_name"}
+CUSTOM_OVERRIDE = "application/config/project_settings_override"
+
+
+def project_entries(settings):
+    """Split settings at top-level newlines, including multiline Variant values."""
+    start = depth = 0
+    for match in PROJECT_TOKENS.finditer(settings):
+        token = match.group()
+        if token in ("[", "{", "("):
+            depth += 1
+        elif token in ("]", "}", ")"):
+            depth -= 1
+        elif token == "\n" and depth == 0:
+            yield settings[start:match.end()]
+            start = match.end()
+    if start < len(settings):
+        yield settings[start:]
+
+
+def stage_custom_override(value, project, profile):
+    literal = PROJECT_TOKENS.match(value.lstrip().removeprefix("&"))
+    if literal is None or not literal.group().startswith('"'):
+        raise ValueError("Expected a quoted project settings override path")
+    prefix = value.index('"')
+    location = json.loads(literal.group(), strict=False).replace("\\", "/")
+    if not location:
+        return value
+    relative = location.removeprefix("res://")
+    if "://" in relative:
+        raise ValueError("Project settings override must be a file in the source project")
+    source = (PROJECT / relative).resolve()
+    if not source.is_relative_to(PROJECT.resolve()):
+        raise ValueError("Project settings override must be a file in the source project")
+    # Godot ignores missing override files. Snapshot their absence too so a
+    # file created later cannot be loaded through a link to the source project.
+    staged_path = ""
+    if source.is_file():
+        with tempfile.NamedTemporaryFile(mode="w", prefix="profile-override-", suffix=".cfg",
+                                         dir=project, delete=False, encoding="utf-8") as staged:
+            staged.write(configure_profile(source.read_text(), profile))
+        staged_path = "res://" + Path(staged.name).name
+    return value[:prefix] + json.dumps(staged_path) + value[prefix + len(literal.group()):]
+
+
+def configure_profile(settings, profile, project=None):
+    section = ""
+    entries = []
+    for entry in project_entries(settings):
+        header = entry.lstrip()
+        if header.startswith("["):
+            section = header[1:header.index("]")].strip()
+        key, separator, value = entry.partition("=")
+        if separator:
+            name = key.strip().strip('"')
+            if section:
+                name = f"{section}/{name}"
+            # Godot's feature-specific overrides take priority over the base key.
+            base = name.partition(".")[0]
+            if base in PROFILE_SETTINGS:
+                continue
+            # Repoint each candidate and let Godot keep its feature precedence.
+            if base == CUSTOM_OVERRIDE and project is not None:
+                entry = key + separator + stage_custom_override(value, project, profile)
+        entries.append(entry)
+    # Godot permits reopening the application section.
+    return "".join(entries) + (
+        '\n[application]\nconfig/use_custom_user_dir=true\n'
+        f'config/custom_user_dir_name={json.dumps(profile)}\n'
+    )
 
 
 def checkpoint_allowance(intervals, first, last):
@@ -44,10 +116,11 @@ def check_write_rate(storage, intervals, seeded_visits):
 
 
 class Process:
-    def __init__(self, name, process, path):
+    def __init__(self, name, process, path, expected_profile):
         self.name, self.process = name, process
         self.lines, self.latest = [], {}
         self.profile = ""
+        self.expected_profile = Path(expected_profile).parts if expected_profile else ()
         self.log = path.open("w")
         self.reader = asyncio.create_task(self.read())
 
@@ -65,6 +138,11 @@ class Process:
     def check(self):
         if self.process.returncode is not None or any("ERROR:" in s or "SCRIPT ERROR" in s for s in self.lines):
             raise AssertionError(self.name + ":\n" + "\n".join(self.lines[-30:]))
+        if self.expected_profile and self.profile:
+            actual = Path(self.profile).parts
+            assert actual[-len(self.expected_profile):] == self.expected_profile, (
+                f"{self.name}: unexpected Godot user directory {self.profile}"
+            )
 
     async def stop(self):
         if self.process.returncode is None:
@@ -115,27 +193,32 @@ async def run(godot, with_storage=False, with_config=False, server_pack=None):
             script = str(PROJECT / "tests/session_driver.gd")
             args = (*args, "--require-server-pack")
         for source in ([] if pack_arguments else PROJECT.iterdir()):
-            if source.name == "project.godot":
+            if source.name in ("project.godot", "override.cfg"):
                 continue
             if source.name == ".godot":
                 shutil.copytree(source, project / source.name)
             else:
                 (project / source.name).symlink_to(source.resolve(), target_is_directory=source.is_dir())
-        profile = f"gamewave-sdk-tests/{logs.name}/{name}"
-        settings = (PROJECT / "project.godot").read_text().replace(
-            "[application]", "[application]\nconfig/use_custom_user_dir=true\n"
-            f"config/custom_user_dir_name={json.dumps(profile)}", 1,
-        )
-        if storage:
-            settings = settings.replace("[platform_sdk]", f'[platform_sdk]\nbase_url={json.dumps(storage.url)}\ngamewave_cli_path={json.dumps(str(storage.cli))}')
+        profile = None
         if not pack_arguments:
+            profile = f"gamewave-sdk-tests/{logs.name}/{name}"
+            settings = configure_profile((PROJECT / "project.godot").read_text(), profile, project)
+            if storage:
+                settings += (
+                    f'\n[platform_sdk]\nbase_url={json.dumps(storage.url)}\n'
+                    f'gamewave_cli_path={json.dumps(str(storage.cli))}\n'
+                )
             (project / "project.godot").write_text(settings)
+            # Godot loads this after project.godot when overrides are enabled.
+            override = PROJECT / "override.cfg"
+            if override.is_file():
+                (project / override.name).write_text(configure_profile(override.read_text(), profile, project))
         proc = await asyncio.create_subprocess_exec(
             godot, "--headless", "--path", str(project), *pack_arguments,
             "--script", script, "--", f"--port={port}", *args,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
         )
-        observer = Process(name, proc, logs / (name + ".log"))
+        observer = Process(name, proc, logs / (name + ".log"), profile)
         processes.append(observer)
         return observer
 

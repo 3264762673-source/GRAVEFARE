@@ -560,17 +560,30 @@ with a newer one after verifying that the client has missed no visibility
 withdrawal or destruction. Older peers retain same-revision replay. A client
 that cannot safely recover still reports `SYNC_LIFECYCLE_TIMEOUT`.
 
-Godot owns native replica creation. For an uninstalled server-owned entity,
-the server can replay its native birth through a scoped visibility refresh,
-preserving the entity ID and generation. Only the affected observer is refreshed;
-controlled Characters and authoritative game state are not respawned. The
-client still needs the current authorized baseline before showing the entity.
-Each pending visibility period permits one native birth replay after the initial
-500 ms grace. State delivery and installation acknowledgement continue to retry
-after that replay; a delayed acknowledgement cannot repeatedly recreate the
-replica or keep moving its minimum accepted State tick. A new visibility period
-or observer scope receives its own repair attempt. The wire format is unchanged,
-including when an older client connects to an updated server.
+Godot owns native replica creation. For an uninstalled server-owned entity
+(`controller == 0`), or for an uninstalled remote Character (`controller > 0`
+and `controller != peer`) on clients that announce remote-birth fence support
+(`remote_birth_repair`) and remain unconfirmed after State-channel baseline
+repair has had a turn (`>= 1000 ms` and `500 ms` after a baseline repair attempt,
+or `1500 ms` fallback), the server can replay its native birth through a scoped
+visibility refresh, preserving the entity ID and generation. Only the affected
+observer is refreshed; local controlled Characters (`controller == peer`) and
+authoritative game state are not respawned. The client still needs the current
+authorized baseline before showing the entity. Each pending visibility period
+permits at most one native birth replay (`500 ms` grace for server-owned
+entities; baseline-first then one-shot replay for capable remote Characters).
+Raising an entity's recovery `minimum_tick` (via native birth replay or client
+recovery request) selectively cancels that entity's obsolete `sdk.recovery` and
+`sdk.state` baselines so a compliant baseline can stage immediately. State
+delivery and installation acknowledgement continue to retry after that replay; a
+delayed acknowledgement cannot repeatedly recreate the replica or keep moving
+its minimum accepted State tick. A new visibility period or observer scope
+receives its own repair attempt. Unrelated entity joins or leaves within the
+same map Visit preserve surviving single-entity `sdk.recovery` and `sdk.state`
+baselines instead of cancelling them, while discarding superseded ordinary
+multi-entity `sdk.state` snapshots. The handshake `PROFILE` is unchanged, so
+older clients continue to negotiate normally without receiving remote-Character
+visibility toggles that could prematurely clear their lifecycle fence.
 If a newer complete inventory for the same map and Visit removes the entity
 from view, the client stops waiting for that replica. Other visible replicas
 still need their baselines within the original deadline.

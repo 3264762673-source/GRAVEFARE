@@ -115,6 +115,7 @@ var _client_replacements: Dictionary[String, ClientReplacement] = {}
 var _retired_world_visits: Dictionary[String, int] = {}
 var _retired_through_generation := 0
 var _context_generation := 0
+var _biz_event_binding: RuntimeBinding
 var _world_finishing_emitted := false
 var _match_lifecycle: PlatformRuntimeMatch
 
@@ -363,6 +364,7 @@ func configure_from_args(args: PackedStringArray) -> Dictionary:
 		_ready_ack.retire()
 		_ready_ack = null
 	_context_generation += 1
+	_biz_event_binding = null
 	_replacement_settled = false
 	_replacement_requested = false
 	_replacement_elapsed = 0.0
@@ -422,7 +424,7 @@ func configure_from_args(args: PackedStringArray) -> Dictionary:
 	if not context.has("gamewave_cli_path"):
 		context["gamewave_cli_path"] = str(_run_config.gamewave_cli_path) if _run_config != null else ""
 	if managed:
-		var decoded_context := _read_game_context()
+		var decoded_context := _load_assignment_context()
 		if not decoded_context.ok:
 			_fail_startup(decoded_context)
 			return context.duplicate(true)
@@ -503,6 +505,7 @@ func retire_transport() -> void:
 	if _transport_retired:
 		return
 	_transport_retired = true
+	_biz_event_binding = null
 	_retired_world_visits.clear()
 	_retired_through_generation = 0
 	_client_replacements.clear()
@@ -636,12 +639,21 @@ func _admitted_account_id(peer_id: int) -> String:
 	var player: PlatformPlayer = _joined_players.get(peer_id)
 	return player.user_id if player != null and player.peer_id == peer_id else ""
 
+var _player_admission_meta: Dictionary[String, Dictionary] = {}
+
+func _admitted_player_meta(account: String) -> Dictionary:
+	return _player_admission_meta.get(account, {})
+
 # Commit both indexes before any signal or awaited operation can observe them.
 func _store_joined_player(peer_id: int, player: PlatformPlayer) -> void:
 	var previous: PlatformPlayer = _joined_players.get(peer_id)
 	if previous != null and previous.user_id != player.user_id:
 		_remove_joined_player(peer_id)
 	_joined_players[peer_id] = player
+	_player_admission_meta[player.user_id] = {
+		"client_platform": player.client_platform,
+		"is_bot": player.is_bot,
+	}
 	if not _account_peers.has(player.user_id): _account_peers[player.user_id] = []
 	var peers: Array = _account_peers[player.user_id]
 	if not peers.has(peer_id): peers.append(peer_id)
@@ -653,13 +665,17 @@ func _remove_joined_player(peer_id: int) -> void:
 	if previous == null: return
 	var peers: Array = _account_peers.get(previous.user_id, [])
 	peers.erase(peer_id)
-	if peers.is_empty(): _account_peers.erase(previous.user_id)
+	if peers.is_empty():
+		_account_peers.erase(previous.user_id)
+		if _match_lifecycle == null:
+			_player_admission_meta.erase(previous.user_id)
 	_sync_storage_connection_capacity()
 
 func _clear_joined_players() -> void:
 	_admission_options.clear()
 	_joined_players.clear()
 	_account_peers.clear()
+	_player_admission_meta.clear()
 	_sync_storage_connection_capacity()
 
 func _initial_player_capacity(game_context: Dictionary) -> int:
@@ -840,7 +856,7 @@ func mark_ready(details: Dictionary = {}) -> SdkDataResult:
 	if not validation.ok:
 		_fail_startup(validation)
 		return validation
-	var decoded_context := _read_game_context()
+	var decoded_context := _load_assignment_context()
 	if not decoded_context.ok:
 		_fail_startup(decoded_context)
 		return decoded_context
@@ -1596,6 +1612,9 @@ func _runtime_chat_connection() -> RuntimeChatConnection:
 func _world_binding_context() -> RuntimeBinding:
 	var path: String = str(context.get("game_context_file", ""))
 	var document: Variant = JSON.parse_string(FileAccess.get_file_as_string(path)) if not path.is_empty() and FileAccess.file_exists(path) else null
+	return _binding_from_context(document)
+
+func _binding_from_context(document: Variant) -> RuntimeBinding:
 	if not document is Dictionary or not document.get("runtime_binding") is Dictionary:
 		return null
 	var binding := RuntimeBinding.from_wire(document.runtime_binding)
@@ -2294,6 +2313,17 @@ func _parse_args(args: PackedStringArray) -> Dictionary:
 			# unchanged so the host rejects them instead of accepting int("bad") == 0.
 			parsed[key] = int(value) if key == "runtime_epoch" and value.is_valid_int() else value
 	return parsed
+
+# Only configuration and listener readiness publish a binding for gameplay.
+# Keep ordinary control-plane reads independent of event admission.
+func _load_assignment_context() -> SdkDataResult:
+	_biz_event_binding = null
+	var decoded := _read_game_context()
+	if decoded.ok:
+		var binding := _binding_from_context(decoded.data)
+		if binding != null and binding.is_complete() and binding.release_id.to_utf8_buffer().size() <= 128:
+			_biz_event_binding = binding
+	return decoded
 
 func _read_game_context() -> SdkDataResult:
 	var path := str(context.get("game_context_file", "")).strip_edges()

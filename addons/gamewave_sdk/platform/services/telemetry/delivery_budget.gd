@@ -18,10 +18,19 @@ const MONITOR_PRESSURE_GAP_MS := 30000
 const GAMEPLAY_QUIET_MS := 2000
 const GAMEPLAY_POLL_MS := 250
 const MONITOR_ENVELOPE_ALLOWANCE := 40960
+# Initial direct-HTTP exit batch target before a same-destination receipt or
+# timeout/rejection observes link speed. Fits typical control-plane exit
+# backlogs in one TCP initial congestion window instead of deadlocking at 1 KiB
+# under high cross-region RTT.
+const HOST_EXIT_DIRECT_INITIAL_TARGET_BYTES := 16 * 1024
 # Direct exit grouping cap after a recent same-destination receipt proves the
 # link is responsive. Keeps non-handoff routes out of 5 s gameplay pacing
 # without changing ordinary gameplay limits.
 const HOST_EXIT_DIRECT_TARGET_BYTES := 32 * 1024
+# Hard wall-clock cap for best-effort direct-HTTP background diagnostics during
+# host_exit (after game cleanup). Critical session observations and active host
+# durable handoff routes retain the full remaining host_exit deadline.
+const HOST_EXIT_DIRECT_BACKGROUND_MS := 2500
 # Grouped exit handoff batches leave 8 KiB headroom below desktop 64 KiB
 # timing-IPC framing limits while staying within 2 ms frame bounds.
 const HOST_EXIT_HANDOFF_TARGET_BYTES := 57344
@@ -36,6 +45,8 @@ var target_batch_bytes := 1024
 var backlog_batch_bytes := 8192
 var _quiet_link := false
 var max_age_ms := 30000
+# Four reporting periods give a delayed session batch time to drain.
+var interval_age_ms := 120000
 var pending_bytes := 0
 var pending_events := 0
 var busy := false
@@ -77,7 +88,9 @@ func configure(options: Dictionary, now: int) -> void:
 	burst_bytes = clampi(int(options.get("upload_burst_bytes", burst_bytes)), max_batch_bytes + REQUEST_ALLOWANCE, MAX_BURST_BYTES)
 	configured_queue_bytes = clampi(int(options.get("max_queue_bytes", configured_queue_bytes)), max_batch_bytes, 1048576)
 	max_queue_bytes = configured_queue_bytes
-	max_age_ms = clampi(int(float(options.get("max_event_age_seconds", float(max_age_ms) / 1000.0)) * 1000.0), 1000, 120000)
+	if options.has("max_event_age_seconds"):
+		max_age_ms = clampi(int(float(options.max_event_age_seconds) * 1000.0), 1000, 120000)
+		interval_age_ms = max_age_ms
 	_tokens = minf(_tokens, float(burst_bytes))
 	_credit_rate = _rate(now)
 
@@ -217,11 +230,21 @@ func begin_host_exit(now: int) -> void:
 	_exit_bytes_left = mini(HOST_EXIT_BYTES, burst_bytes)
 	_tokens = maxf(_tokens, float(_exit_bytes_left))
 
-func wait_ms(body_bytes: int, now: int) -> int:
+# Launch and first draw can precede the end of startup quiet time. A measured
+# backlog or weak link still suspends every new request.
+func upload_paused(now: int, early_startup: bool) -> bool:
+	return gameplay_paused(now) and not (early_startup and _pause_reason == "gameplay_warmup")
+
+func wait_ms(body_bytes: int, now: int, early_startup := false) -> int:
 	_refill(now)
-	if gameplay_paused(now): return GAMEPLAY_POLL_MS
+	if upload_paused(now, early_startup): return GAMEPLAY_POLL_MS
+	# Only the first SDK launch and draw attempts may overdraw. begin()
+	# still debits the full request. Refill pays down a negative balance
+	# before ordinary records or retries can use the shared credit.
+	if early_startup: return 0
 	var cost := body_bytes + REQUEST_ALLOWANCE
 	var rate := _rate(now)
+	if rate == 0: return 0 if cost <= _tokens else GAMEPLAY_POLL_MS
 	var wait := maxi(0, int(ceil((float(cost) - _tokens) * 1000.0 / float(rate))))
 	if cost <= _exit_bytes_left: return wait
 	return maxi(wait, pacing_wait_ms(now))
@@ -236,12 +259,14 @@ func minimum_pacing_wait_ms(now: int) -> int:
 	if _last_attempt_ms < 0 or _exit_bytes_left > REQUEST_ALLOWANCE: return 0
 	return maxi(0, NORMAL_GAP_MS - (now - _last_attempt_ms))
 
-func begin(body_bytes: int, retry: bool, now: int) -> bool:
-	if busy or body_bytes > max_batch_bytes or wait_ms(body_bytes, now) > 0: return false
+func begin(body_bytes: int, retry: bool, now: int, early_startup := false) -> bool:
+	if retry and early_startup: return false
+	if busy or body_bytes > max_batch_bytes or wait_ms(body_bytes, now, early_startup) > 0: return false
 	_tokens -= float(body_bytes + REQUEST_ALLOWANCE)
 	if _exit_bytes_left > 0:
 		_exit_bytes_left = maxi(0, _exit_bytes_left - body_bytes - REQUEST_ALLOWANCE)
-	_last_attempt_ms = now
+	# Early observations spend credit without extending ordinary pacing.
+	if not early_startup: _last_attempt_ms = now
 	busy = true
 	counters.attempted_batches += 1
 	counters.attempted_body_bytes += body_bytes
@@ -270,6 +295,7 @@ func snapshot(now: int) -> Dictionary:
 		"upload_burst_bytes": burst_bytes, "max_batch_bytes": max_batch_bytes, "target_batch_bytes": mini(target_batch_bytes, max_batch_bytes),
 		"backlog_batch_bytes": mini(backlog_batch_bytes, max_batch_bytes),
 		"max_queue_bytes": max_queue_bytes, "configured_max_queue_bytes": configured_queue_bytes, "max_event_age_ms": max_age_ms,
+		"max_playtime_interval_age_ms": interval_age_ms,
 		"gameplay_paused": paused, "gameplay_paused_ms": paused_ms(now),
 		"measurement": "application_body_plus_estimated_request_allowance_not_wire_bytes"})
 	return result

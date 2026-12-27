@@ -74,6 +74,12 @@ func restore_control_ready(room_list: Array) -> void:
 	control_ready = true
 	control_state_changed.emit(true)
 
+func _resume_control() -> void:
+	if control_ready:
+		return
+	control_ready = true
+	control_state_changed.emit(true)
+
 func _control_paused() -> SdkDataResult:
 	return SdkResultScript.failure("LOBBY_CONTROL_RECOVERING", "Lobby control is unavailable; mutations are suspended", 409, {"outcome": "NOT_SENT"})
 

@@ -176,6 +176,12 @@ func _process(_delta: float) -> void:
 
 func _step(operation: Pending) -> void:
 	if _pending.get(operation.id) != operation: return
+	# A controlled structured request may already have its response completed
+	# by the host across a main-thread stall. Consume the finished receipt
+	# before declaring HTTP_TIMEOUT; incomplete tasks still expire strictly.
+	if operation.structured and is_instance_valid(operation.request_task) and operation.request_task.call("is_completed"):
+		_step_structured(operation)
+		return
 	if Time.get_ticks_msec() >= operation.deadline:
 		_finish(operation, _error("HTTP_TIMEOUT"))
 		return

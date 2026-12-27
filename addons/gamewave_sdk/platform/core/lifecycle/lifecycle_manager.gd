@@ -6,6 +6,7 @@ const RetryAfter := preload("res://addons/gamewave_sdk/platform/contracts/common
 const SdkLog := preload("res://addons/gamewave_sdk/monitoring/sdk_log.gd")
 
 const AgentContract := preload("res://addons/gamewave_sdk/platform/contracts/common/agent_contract.gd")
+const CapabilityLaunch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
 const Pending := preload("res://addons/gamewave_sdk/platform/contracts/common/pending_request.gd")
 const ResultScript := preload("res://addons/gamewave_sdk/platform/contracts/common/sdk_data_result.gd")
 const TakeoverProtocol := preload("res://addons/gamewave_sdk/platform/protocol/clients/client_takeover_client.gd")
@@ -116,6 +117,8 @@ var previous_run: Dictionary = {}
 var current_run: Dictionary = {}
 
 var _lifecycle_initialized := false
+var _returned_to_lobby := false
+var _lobby_return_revision := 0
 var _exit_requested := false
 var _window_departure_result: SdkResult
 var _crash_seen := false
@@ -125,6 +128,7 @@ var _identity_provider: Callable
 var _game_options: Dictionary = {}
 var _initialization_requested := false
 var _initializing := false
+var _init_attempt_seq := 0
 var _initialization_operation: RefCounted
 var _initialization_config: Dictionary = {}
 var _identity_operation: RefCounted
@@ -368,6 +372,9 @@ func provide_realtime_session(context: Dictionary) -> SdkDataResult:
 	var safe := _public_context(context)
 	safe["player_id"] = str(principal.user_id)
 	telemetry._receive_entry_context(context.merged({"player_id": str(principal.user_id)}, true))
+	if renewal:
+		for key in ["room_id", "game_session_id", "world_shard_id", "expected_runtime_epoch", "wake_if_dormant", "map_routing", "world_rejoin", "shard_policy"]:
+			safe.erase(key)
 	launch_context.merge(safe, true)
 	_sync_telemetry_environment()
 	lobby.release_id = str(context.release_id)
@@ -430,6 +437,8 @@ func provide_identity(heimdall_access_token: String, context: Dictionary = {}) -
 		_publish_identity_credential(heimdall_access_token)
 		for key in ["room_id", "game_session_id", "world_shard_id", "expected_runtime_epoch", "wake_if_dormant", "map_routing", "world_rejoin", "shard_policy"]:
 			launch_context.erase(key)
+		_returned_to_lobby = not first_identity and not (str(context.get("entry_source", "")) in ["party", "invite"])
+		_lobby_return_revision += 1
 		if first_identity and not host_selection.is_empty():
 			launch_context.merge(host_selection, true)
 		lobby.reset_session()
@@ -520,8 +529,14 @@ func _initialize_game_observed(options: Dictionary = {}) -> SdkDataResult:
 			return ResultScript.failure("LIFECYCLE_CANCELLED", "Automatic Match entry was cancelled during lobby cleanup", 409)
 	if _control_recovery_active:
 		return ResultScript.failure("LOBBY_CONTROL_RECOVERING", "Control recovery is already running", 409)
+	var pre_entry_current: Callable = options.get("_world_profile_current", Callable())
+	var reset_control_terminal := false
 	if _control_recovery_terminal != null:
-		return _control_recovery_terminal.copy()
+		if pre_entry_current.is_valid() and not pre_entry_current.call():
+			return ResultScript.failure("LIFECYCLE_CANCELLED", "Initialization was cancelled", 409)
+		if not _can_reset_world_control_terminal(options):
+			return _control_recovery_terminal.copy()
+		reset_control_terminal = true
 	if options.get("entry_mode") == "room_auto" and online.provider is MultiplayerOnlineProvider \
 			and online.provider._protocol.realtime._retired_match_play_in_flight():
 		return ResultScript.failure("LOBBY_CONTROL_RECOVERING", "Waiting for the cancelled Match receipt", 409)
@@ -535,6 +550,20 @@ func _initialize_game_observed(options: Dictionary = {}) -> SdkDataResult:
 	var profile := str(requested_options.get("connection_profile", "advanced_materials_only"))
 	if profile not in ["sdk_managed_transport", "sdk_managed_multiplayer", "advanced_materials_only"]:
 		return _fail_lifecycle(ResultScript.failure("TRANSPORT_UNSUPPORTED", "Unsupported connection profile", 422))
+	if reset_control_terminal:
+		var preview_options := requested_options.duplicate(true)
+		preview_options.erase("_from_control_recovery_wait")
+		var preview_config: Dictionary = sdk_config.resolve(_public_context(launch_context), preview_options)
+		if str(preview_config.get("game_id", "")) == "":
+			return _fail_lifecycle(ResultScript.failure("INVALID_ARGUMENT", "Configure game_id"))
+		var is_world_reset := str(options.get("entry_mode", "")) == "session" and bool(options.get("_world_entry", false))
+		if not is_world_reset and _is_game_room_bootstrap_options(options) \
+				and (_non_empty_session_value(preview_config.get("game_session_id", "")) \
+					or _non_empty_session_value(preview_config.get("session_id", ""))):
+			return _control_recovery_terminal.copy()
+		var reset_refusal := _reset_world_control_terminal(options)
+		if reset_refusal != null:
+			return reset_refusal
 	_initialization_requested = true
 	if _initializing:
 		if str(options.get("entry_mode", "")) == "session":
@@ -558,6 +587,7 @@ func _initialize_game_observed(options: Dictionary = {}) -> SdkDataResult:
 		# explicit flow for later control recovery instead of replaying old rooms.
 		if str(options.get("entry_mode", "")) == "session":
 			_game_options = options.duplicate(true)
+			_game_options.erase("_from_control_recovery_wait")
 		# Reentry may switch from compatibility to managed startup without replaying room commands.
 		if options.has("connection_profile"):
 			_game_options["connection_profile"] = profile
@@ -570,6 +600,7 @@ func _initialize_game_observed(options: Dictionary = {}) -> SdkDataResult:
 		return _initialized.copy()
 	if not options.is_empty():
 		_game_options = options.duplicate(true)
+		_game_options.erase("_from_control_recovery_wait")
 	var config: Dictionary = sdk_config.resolve(_public_context(launch_context), _game_options)
 	lobby.release_id = str(config.get("release_id", ""))
 	_auto_connect_transport = profile == "sdk_managed_transport" or (not _game_options.has("connection_profile") and bool(config.auto_connect_transport))
@@ -586,6 +617,7 @@ func _initialize_game_observed(options: Dictionary = {}) -> SdkDataResult:
 	if _identity_token == "" and not client.has_realtime_auth() and not (auth.has_method("has_controlled_host") and auth.has_controlled_host()):
 		_set_lifecycle_state("waiting_identity")
 		return ResultScript.success({"status": "waiting_identity"})
+	_init_attempt_seq += 1
 	_initializing = true
 	_initialization_config = config
 	var operation := Pending.new()
@@ -735,6 +767,8 @@ func _initialize_game_flow(config: Dictionary, generation: int) -> SdkDataResult
 	if generation != _generation or _shutdown_started:
 		return ResultScript.failure("LIFECYCLE_CANCELLED", "Initialization was cancelled", 409)
 	if not connected.ok:
+		if connected.error != null and connected.error.code in ["AUTH_CANCELLED", "LIFECYCLE_CANCELLED"]:
+			return connected
 		if online.provider is MultiplayerOnlineProvider and online.provider._protocol.realtime._initial_world_requires_replay():
 			return ResultScript.failure("COMMAND_OUTCOME_UNKNOWN", "World entry recovery needs the original session and request", 503)
 		if connected.error == null or not connected.error._requires_client_relaunch():
@@ -910,11 +944,32 @@ func _connect_initial_lobby_attempts(generation: int, profile_owner: LobbyServic
 			profile_owner._start_profile_prefetch(prefetch)
 		if cancelled.call():
 			return ResultScript.failure("LIFECYCLE_CANCELLED", "Initialization was cancelled", 409)
+		var connect_auth_generation: int = auth.generation if auth != null else 0
+		var connect_provider: Variant = online.get("provider") if online != null else null
+		var connect_region: Variant = client.get("network_region") if client != null else null
+		var connect_region_id: String = str(connect_region.id) if connect_region != null else ""
+		var connect_world_generation: int = world.context_generation() if world != null else -1
+		var staged_world: RefCounted = connect_provider._protocol.realtime._initial_world_entry \
+			if connect_provider is MultiplayerOnlineProvider else null
 		result = await online.connect_socket()
 		if cancelled.call():
 			return ResultScript.failure("LIFECYCLE_CANCELLED", "Initialization was cancelled", 409)
+		if auth != null and auth.generation != connect_auth_generation:
+			if staged_world != null and connect_provider is MultiplayerOnlineProvider:
+				connect_provider._protocol.realtime._clear_initial_world_entry(staged_world)
+			return ResultScript.failure("AUTH_CANCELLED", "Identity changed during lobby connection", 409)
+		var current_region: Variant = client.get("network_region") if client != null else null
+		var current_region_id: String = str(current_region.id) if current_region != null else ""
+		if online == null or online.get("provider") != connect_provider \
+				or current_region_id != connect_region_id \
+				or (staged_world != null and world != null and world.context_generation() != connect_world_generation):
+			if staged_world != null and connect_provider is MultiplayerOnlineProvider:
+				connect_provider._protocol.realtime._clear_initial_world_entry(staged_world)
+			return ResultScript.failure("LIFECYCLE_CANCELLED", "Connection ownership changed during lobby connection", 409)
 		if result.ok:
 			return result
+		if staged_world != null and staged_world.terminal_close_error != null:
+			return staged_world.terminal_close_error.copy()
 		# A stopped initial socket-ticket request has issued no World command.
 		# The protocol retired it before returning. Obtain one fresh ticket;
 		# control recovery and ordinary network deadlines retain their budgets.
@@ -1056,13 +1111,39 @@ func _on_control_diagnostic(properties: Dictionary) -> void:
 	# Defer publication so diagnostic subscribers cannot reenter protocol work.
 	_publish_domain_event.call_deferred("lobby_control_diagnostic", data)
 
+static func _non_empty_session_value(value: Variant) -> bool:
+	return value != null and not str(value).strip_edges().is_empty()
+
+static func _is_game_room_bootstrap_options(options: Dictionary) -> bool:
+	return str(options.get("entry_mode", "")) == "session" \
+		and bool(options.get("_game_room_bootstrap", false)) \
+		and str(options.get("connection_profile", "")) == "advanced_materials_only" \
+		and not _non_empty_session_value(options.get("session_id", "")) \
+		and not _non_empty_session_value(options.get("game_session_id", ""))
+
+func _has_inherited_match_session_target() -> bool:
+	if _non_empty_session_value(launch_context.get("game_session_id", "")) \
+			or _non_empty_session_value(launch_context.get("session_id", "")):
+		return true
+	if sdk_config != null and _non_empty_session_value(sdk_config.get("game_session_id")):
+		return true
+	return false
+
 func _managed_world_entry() -> bool:
 	return _game_options.get("entry_mode") == "session" and bool(_game_options.get("_world_entry", false))
+
+func _game_room_bootstrap_entry() -> bool:
+	return _is_game_room_bootstrap_options(_game_options)
 
 # A retired World can share its socket with longer-lived Lobby services.
 # Only the built-in provider can confirm that no command awaits a receipt.
 func _world_owns_control_alone(source: Variant) -> bool:
 	return _managed_world_entry() and lobby.current_room.is_empty() \
+		and party.current_party.is_empty() and chat.current_channel.is_empty() \
+		and source is MultiplayerOnlineProvider and source._protocol.realtime.command_outcomes().is_empty()
+
+func _session_control_owns_alone(source: Variant) -> bool:
+	return (_managed_world_entry() or _game_room_bootstrap_entry()) and lobby.current_room.is_empty() \
 		and party.current_party.is_empty() and chat.current_channel.is_empty() \
 		and source is MultiplayerOnlineProvider and source._protocol.realtime.command_outcomes().is_empty()
 
@@ -1837,6 +1918,116 @@ func _control_attempt(provider: Variant, options: Dictionary, operation: RefCoun
 		result.data["history_anchor"] = history_anchor
 	operation.complete(result)
 
+func _can_reset_world_control_terminal(options: Dictionary) -> bool:
+	if _control_recovery_terminal == null or _control_reauth_required or _client_replaced or _client_conflict or _initializing:
+		return false
+	var is_world_entry := str(options.get("entry_mode", "")) == "session" and bool(options.get("_world_entry", false))
+	if not is_world_entry and (not _is_game_room_bootstrap_options(options) or _has_inherited_match_session_target()):
+		return false
+	if bool(options.get("_from_control_recovery_wait", false)):
+		return false
+	var entry_current: Callable = options.get("_world_profile_current", Callable())
+	if entry_current.is_valid() and not entry_current.call():
+		return false
+	var prior_current: Callable = _game_options.get("_world_profile_current", Callable())
+	if prior_current.is_valid() and prior_current != entry_current and prior_current.call():
+		return false
+	if _identity_token == "" and not client.has_realtime_auth() \
+			and not (auth != null and auth.has_method("has_controlled_host") and auth.has_controlled_host()):
+		return false
+	if not _session_control_owns_alone(online.provider) or world.current_snapshot != null or not net_session.session_id.is_empty():
+		return false
+	if _world_control_pause != null or _world_control_owner != null:
+		return false
+	if lobby is LobbyService and not lobby._pending_requests.is_empty():
+		return false
+	var wire: RefCounted = online.provider._protocol.realtime
+	if not wire._closed or wire._connecting != null or wire.terminal_control_error != null or wire.world_transfer_control_owner != null:
+		return false
+	if CapabilityLaunch.is_unsupported_host() or wire.last_launch_retired:
+		return false
+	var err := _control_recovery_terminal.error
+	if _control_recovery_terminal.status_code != 400 or err == null or err._requires_client_relaunch():
+		return false
+	return str(err.code) == "WEBSOCKET_CLOSED"
+
+func _reset_world_control_terminal(options: Dictionary) -> SdkDataResult:
+	var saved_terminal := _control_recovery_terminal
+	var saved_initialized := _initialized
+	var saved_generation := _generation
+	var saved_init_seq := _init_attempt_seq
+	var saved_auth_generation: int = auth.generation if auth != null else 0
+	var saved_provider: Variant = online.provider
+	var saved_wire: RefCounted = saved_provider._protocol.realtime
+	var saved_lobby: Variant = lobby
+	var saved_world_generation: int = world.context_generation() if world != null else -1
+	var saved_world_provider: Variant = world._provider if world != null else null
+	var unpaused_wire: bool = saved_wire.mutations_paused
+	var resumed_lobby: bool = saved_lobby is LobbyService and not saved_lobby.control_ready
+	_control_recovery_terminal = null
+	_initialized = null
+	if unpaused_wire:
+		saved_provider.resume_control()
+	if resumed_lobby:
+		saved_lobby._resume_control()
+	var entry_current: Callable = options.get("_world_profile_current", Callable())
+	var post_prior_current: Callable = _game_options.get("_world_profile_current", Callable())
+	var owner_taken_over: bool = _generation != saved_generation \
+		or _init_attempt_seq != saved_init_seq \
+		or _initialized != null \
+		or _client_conflict or _control_reauth_required \
+		or (auth != null and auth.generation != saved_auth_generation) \
+		or online.provider != saved_provider \
+		or lobby != saved_lobby \
+		or (world != null and (world.context_generation() != saved_world_generation or world._provider != saved_world_provider)) \
+		or _initializing or _control_recovery_active or _control_recovery_terminal != null \
+		or _lobby_cleanup != null \
+		or not _session_control_owns_alone(saved_provider) \
+		or (post_prior_current.is_valid() and post_prior_current != entry_current and post_prior_current.call()) \
+		or world.current_snapshot != null or not net_session.session_id.is_empty() \
+		or _world_control_pause != null or _world_control_owner != null \
+		or not saved_wire._closed or saved_wire._connecting != null \
+		or saved_wire.terminal_control_error != null or saved_wire.world_transfer_control_owner != null \
+		or saved_wire.last_launch_retired \
+		or saved_wire.mutations_paused \
+		or (saved_lobby is LobbyService and not saved_lobby.control_ready) \
+		or (saved_lobby is LobbyService and not saved_lobby._pending_requests.is_empty())
+	var is_world_entry := str(options.get("entry_mode", "")) == "session" and bool(options.get("_world_entry", false))
+	var post_match_target: bool = not is_world_entry and _has_inherited_match_session_target()
+	var entry_retired: bool = entry_current.is_valid() and not entry_current.call()
+	var post_unsupported := _check_unsupported_host()
+	if not _client_replaced and not _shutdown_started and post_unsupported == null \
+			and not owner_taken_over and not entry_retired and not post_match_target:
+		return null
+	# Roll back only this caller's mutations when no new owner took over.
+	if not owner_taken_over and not _client_replaced and not _shutdown_started:
+		_control_recovery_terminal = saved_terminal
+		_initialized = saved_initialized
+		if unpaused_wire:
+			saved_provider.pause_control()
+		if resumed_lobby and saved_lobby is LobbyService and saved_lobby.control_ready:
+			saved_lobby.suspend_control()
+		if post_unsupported != null:
+			return _fail_lifecycle(post_unsupported)
+		if post_match_target and not entry_retired:
+			return saved_terminal.copy()
+		return ResultScript.failure("LIFECYCLE_CANCELLED", "Initialization was cancelled", 409)
+	if _client_replaced:
+		return ResultScript.failure("CLIENT_REPLACED", "This game continued in another client", 409)
+	if _shutdown_started:
+		return ResultScript.failure("LIFECYCLE_CLOSED", "Platform is shutting down", 409)
+	if post_unsupported != null:
+		return _fail_lifecycle(post_unsupported)
+	if _lobby_cleanup != null:
+		return ResultScript.failure("LIFECYCLE_CANCELLED", "Lobby cleanup is still running", 409)
+	if _control_recovery_active:
+		return ResultScript.failure("LOBBY_CONTROL_RECOVERING", "Control recovery is already running", 409)
+	if _control_recovery_terminal != null:
+		return _control_recovery_terminal.copy()
+	if _initializing:
+		return ResultScript.failure("INITIALIZATION_IN_PROGRESS", "Retry session entry after the current Platform initialization finishes", 409)
+	return ResultScript.failure("LIFECYCLE_CANCELLED", "Initialization was cancelled", 409)
+
 func _control_terminal_error(result: SdkDataResult) -> bool:
 	return result.status_code in [400, 401, 403, 404, 413, 422, 501] \
 		or (result.error != null and (result.error._requires_client_relaunch() \
@@ -2506,9 +2697,11 @@ func shutdown(reason: String = "game_exit", timeout_seconds: float = 2.0) -> Sdk
 		if completion.game_done and completion.telemetry_idle_deadline >= 0:
 			var now := Time.get_ticks_msec()
 			# Queued work includes first attempts waiting for credit as well
-			# as retries in backoff. Both keep the original host deadline.
+			# as retries in backoff. Critical session and host-handoff work keep
+			# the original host deadline; best-effort direct background work is
+			# bounded by telemetry's direct-background exit cap.
 			if completion.reason == "host_exit" and is_instance_valid(telemetry) and telemetry._has_pending_uploads():
-				completion.telemetry_idle_deadline = mini(deadline, now + 250)
+				completion.telemetry_idle_deadline = mini(deadline, mini(now + 250, telemetry._host_exit_idle_cap_ms(deadline)))
 			elif now >= completion.telemetry_idle_deadline: break
 		await get_tree().process_frame
 	# Another caller may have committed the close while this caller was waiting.
@@ -2634,6 +2827,8 @@ func _finish_return_to_lobby(completion: LobbyCleanupOperation) -> void:
 	for key in ["room_id", "game_session_id", "world_shard_id", "expected_runtime_epoch", "wake_if_dormant", "map_routing", "world_rejoin", "shard_policy"]:
 		_game_options.erase(key)
 		launch_context.erase(key)
+	_returned_to_lobby = true
+	_lobby_return_revision += 1
 	_game_options["entry_mode"] = "lobby"
 	var config: Dictionary = sdk_config.resolve(launch_context, _game_options)
 	config["player_id"] = str(launch_context.get("player_id", ""))
@@ -2717,8 +2912,18 @@ func _finish_cleanup(reason: String, completion: ShutdownCompletion, deadline: i
 			telemetry._begin_host_exit()
 			# A full CPU frame can leave the final observations just outside
 			# the upload queue. Reuse the idle window, never the game's time.
+			var flushed_for_capacity := false
 			while is_inside_tree() and is_instance_valid(_playtime) and Time.get_ticks_msec() < completion.telemetry_idle_deadline \
 					and _playtime._retry_admission():
+				# Host exit stops automatic drains. A timer alone must not
+				# hold the first upload waiting for its own queue slot.
+				# A failure on the other route can still free a slot. Admission
+				# rechecks capacity and ownership on the next frame.
+				if not flushed_for_capacity and _playtime._only_interval_pending() and telemetry._has_pending_uploads():
+					flushed_for_capacity = true
+					await telemetry._drain_exit_capacity(maxf(0.0, float(deadline - Time.get_ticks_msec()) / 1000.0))
+					if _shutdown_complete: return
+					if not is_inside_tree() or Time.get_ticks_msec() >= completion.telemetry_idle_deadline: break
 				await get_tree().process_frame
 				if _shutdown_complete: return
 		# Non-host exits have no retry window. Host exits can exhaust theirs.
@@ -2735,7 +2940,8 @@ func _finish_cleanup(reason: String, completion: ShutdownCompletion, deadline: i
 			if _shutdown_complete or not is_inside_tree() or Time.get_ticks_msec() >= flush_deadline: break
 			if not result.ok and (result.error == null or result.error.code != "TELEMETRY_FLUSH_TIMEOUT"): break
 			var pending: Dictionary = telemetry.stats()
-			if int(pending.get("queued", 0)) == 0 and int(pending.get("in_flight", 0)) == 0: break
+			if int(pending.get("queued", 0)) == 0 and int(pending.get("in_flight", 0)) == 0 \
+					and not (reason == "host_exit" and telemetry._legacy_flush_pending): break
 			await get_tree().process_frame
 	completion.done = true
 

@@ -86,6 +86,7 @@ var _world_owned := false
 var _world_enter_pending := false
 var _world_generation := -1
 var _world_control_revision := 0
+var _world_control_world_gen_delta := 0
 var _world_control_pending := false
 var _world_control_deadline := 0
 var _last_entry_frame_msec := 0
@@ -184,6 +185,7 @@ func _init(platform: Node = null, options: Dictionary = {}) -> void:
 		_invalid_game_room_entry = true
 	_gameplay_snapshots_fresh = _options.get("_world_gameplay_snapshots_fresh", Callable())
 	_options.erase("_world_gameplay_snapshots_fresh")
+	_options.erase("_game_room_bootstrap")
 	_caller_explicit_target = not str(_options.get("world_shard_id", "")).strip_edges().is_empty() \
 		or not str(_options.get("session_id", "")).strip_edges().is_empty() \
 		or _options.has("expected_runtime_epoch") or _options.has("wake_if_dormant") \
@@ -293,13 +295,19 @@ func start_session() -> SdkDataResult:
 ## compatible managed initialization or active lobby control recovery; legacy
 ## room/raw transport keeps its owner.
 func _initialize_platform(options: Dictionary) -> SdkDataResult:
+	var waited_control_recovery := false
 	while not _closed:
-		var result: SdkDataResult = await _platform.initialize_game(options)
+		var request_options := options
+		if waited_control_recovery:
+			request_options = options.duplicate()
+			request_options["_from_control_recovery_wait"] = true
+		var result: SdkDataResult = await _platform.initialize_game(request_options)
 		if _closed: return _retired_result()
 		if not result.ok and result.error.code == "LOBBY_CONTROL_RECOVERING" and _platform is Lifecycle and _platform._control_recovery_active:
 			# Recovery owns the existing identity and socket. A new entry waits for
 			# that owner instead of treating its temporary refusal as a terminal
 			# gameplay failure or starting a competing control flow.
+			waited_control_recovery = true
 			var generation: int = _platform._generation
 			while not _closed and generation == _platform._generation and _platform._control_recovery_active:
 				await get_tree().process_frame
@@ -327,10 +335,13 @@ func _ensure_rejoin_state() -> Dictionary:
 	if not is_instance_valid(_platform) or _platform.get("auth") == null:
 		return {}
 	var auth_gen := int(_platform.auth.generation)
+	var raw_lobby_rev: Variant = _platform.get("_lobby_return_revision")
+	var lobby_rev := int(raw_lobby_rev) if raw_lobby_rev is int else 0
 	var history: Dictionary = _rejoin_history.get(_platform_id, {})
-	if history.is_empty() or int(history.get("auth_generation", -1)) != auth_gen:
+	if history.is_empty() or int(history.get("auth_generation", -1)) != auth_gen or int(history.get("lobby_revision", 0)) != lobby_rev:
 		history = {
 			"auth_generation": auth_gen,
+			"lobby_revision": lobby_rev,
 			"attempts": 0,
 			"world_shard_id": "",
 			"epoch_failed": false,
@@ -346,7 +357,15 @@ func _ensure_rejoin_state() -> Dictionary:
 	return history
 
 func _is_pinned_entry_source() -> bool:
-	return str(_platform.launch_context.get("entry_source", "")) in ["party", "invite"]
+	var returned: Variant = _platform.get("_returned_to_lobby")
+	if returned is bool and returned:
+		return false
+	var source := str(_platform.launch_context.get("entry_source", ""))
+	if source.is_empty():
+		var app: Variant = _platform.get("application")
+		if is_instance_valid(app) and app.has_method("_playtime_context"):
+			source = str(app._playtime_context().get("entry_source", ""))
+	return source in ["party", "invite"]
 
 func _allows_rejoin_epoch_relax(world_options: Dictionary = {}) -> bool:
 	return not bool(_options.get("map_routing", false)) and not bool(world_options.get("map_routing", false))
@@ -412,9 +431,15 @@ func _adopt_host_world_selection(release_id: String) -> SdkDataResult:
 		_options.erase("shard_policy")
 	elif _platform.launch_context.has("shard_policy"):
 		_options["shard_policy"] = str(_platform.launch_context.shard_policy)
-	var has_host_selection := not str(_platform.launch_context.get("world_shard_id", "")).strip_edges().is_empty() \
-		or int(_platform.launch_context.get("expected_runtime_epoch", 0)) > 0 \
-		or bool(_platform.launch_context.get("wake_if_dormant", false))
+	if _platform.launch_context.has("map_routing"):
+		var raw_map_routing: Variant = _platform.launch_context.get("map_routing")
+		if not raw_map_routing is bool:
+			return SdkDataResult.failure("WORLD_SELECTION_INVALID", "Host map_routing must be a boolean", 409)
+		if _game_room_entry == null and raw_map_routing:
+			_options["map_routing"] = true
+	var has_host_selection: bool = _platform.launch_context.has("world_shard_id") \
+		or _platform.launch_context.has("expected_runtime_epoch") \
+		or _platform.launch_context.has("wake_if_dormant")
 	if has_host_selection:
 		var selected := WorldEntryTarget.from_selection(_platform.launch_context)
 		if selected == null or selected.game_id != _platform.sdk_config.game_id or selected.release_id != release_id:
@@ -434,11 +459,14 @@ func _adopt_host_world_selection(release_id: String) -> SdkDataResult:
 				_options.erase("expected_runtime_epoch")
 				_options.erase("wake_if_dormant")
 				return null
-		if not _session_id.is_empty() or (not _world_shard_id.is_empty() and _world_shard_id != selected.world_shard_id) or (_options.has("expected_runtime_epoch") and _options.expected_runtime_epoch != selected.expected_runtime_epoch) or (_options.has("wake_if_dormant") and _options.wake_if_dormant != selected.wake_if_dormant):
+		if not _session_id.is_empty() or (not _world_shard_id.is_empty() and _world_shard_id != selected.world_shard_id) or (_options.has("expected_runtime_epoch") and (selected.expected_runtime_epoch <= 0 or _options.expected_runtime_epoch != selected.expected_runtime_epoch)) or (_options.has("wake_if_dormant") and _options.wake_if_dormant != selected.wake_if_dormant):
 			return SdkDataResult.failure("WORLD_SELECTION_CONFLICT", "Entry options conflict with the host selection", 409)
 		_world_shard_id = selected.world_shard_id
 		_options.erase("shard_policy")
-		_options["expected_runtime_epoch"] = selected.expected_runtime_epoch
+		if selected.expected_runtime_epoch > 0:
+			_options["expected_runtime_epoch"] = selected.expected_runtime_epoch
+		else:
+			_options.erase("expected_runtime_epoch")
 		_options["wake_if_dormant"] = selected.wake_if_dormant
 		_options["map_routing"] = selected.map_routing
 	elif not _caller_explicit_target and _is_rejoin_attempt:
@@ -506,6 +534,16 @@ func _clear_initial_world_entry() -> void:
 	_initial_world_request = null
 	_initial_world_provider = null
 
+func _relinquish_world_ownership(result: SdkDataResult) -> SdkDataResult:
+	_pending_reentry_cancel = Callable()
+	_world_enter_pending = false
+	_world_generation = -1
+	_retirement_scope = _capture_retirement_scope()
+	if _retirement_scope != null:
+		_retirement_scope.valid = false
+	_clear_initial_world_entry()
+	return result
+
 # Only a confirmed conflict can arm this one-shot operation. Keep the
 # refused command's ID even if a selected target prepares a new retry.
 func _abandon_reentry(failure: SdkDataResult = null) -> SdkDataResult:
@@ -532,10 +570,15 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 	var lobby: Variant = _platform.get("lobby")
 	var control_provider: Variant = lobby.get("provider") if is_instance_valid(lobby) else null
 	var staged := _initial_world_request
-	var staged_dispatched: bool = staged != null and staged.outcome != "NOT_SENT"
+	var staged_terminal: SdkDataResult = staged.terminal_close_error if staged != null else null
+	var staged_dispatched: bool = staged != null and (staged.outcome != "NOT_SENT" or staged_terminal != null)
 	if not staged_dispatched:
 		_clear_initial_world_entry()
 		staged = null
+	var staged_region: String = str(staged.payload.get("network_region_id", "")) if staged != null else ""
+	var platform_client: Variant = _platform.get("client")
+	var platform_region: Variant = platform_client.get("network_region") if platform_client != null else null
+	var current_region: String = str(platform_region.id) if platform_region != null else ""
 	if staged_dispatched and (control_provider != _initial_world_provider \
 			or staged.session_id != _platform.auth.realtime_session_id or staged.client_id != _platform.auth.client_instance_id \
 			or staged.user_id != _platform.auth.principal.get("user_id") or staged.payload.release_id != world_options.release_id \
@@ -543,8 +586,12 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 			or staged.payload.get("shard_policy", "") != world_options.get("shard_policy", "") \
 			or staged.payload.get("expected_runtime_epoch", 0) != world_options.get("expected_runtime_epoch", 0) \
 			or staged.payload.get("wake_if_dormant", false) != world_options.get("wake_if_dormant", false) \
+			or staged_region != current_region \
 			or not _control_entry_options(world_options) or _world_generation != _platform.world.context_generation()):
-		return SdkDataResult.failure("CONNECTION_CANCELLED", "Initial World entry lost ownership", 409)
+		return _relinquish_world_ownership(SdkDataResult.failure("CONNECTION_CANCELLED", "Initial World entry lost ownership", 409))
+	if staged_terminal != null:
+		_clear_initial_world_entry()
+		return staged_terminal.copy()
 	var use_control_entry: bool = control_provider is MultiplayerOnlineProvider \
 		and _control_entry_options(world_options) \
 		and (staged_dispatched or (not world_options.has("shard_policy") \
@@ -564,7 +611,7 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 	while not _closed:
 		while _world_control_pending and not _closed:
 			if _platform.auth.generation != auth_generation:
-				return SdkDataResult.failure("AUTH_CANCELLED", "Identity changed during World entry", 409)
+				return _relinquish_world_ownership(SdkDataResult.failure("AUTH_CANCELLED", "Identity changed during World entry", 409))
 			if conflict_failure != null and Time.get_ticks_msec() >= conflict_deadline:
 				return _abandon_reentry(conflict_failure)
 			if _world_control_revision > MAX_WORLD_CONTROL_RECOVERIES or Time.get_ticks_msec() >= _world_control_deadline:
@@ -572,7 +619,7 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 			await get_tree().process_frame
 		if _closed: return _retired_result()
 		if _platform.auth.generation != auth_generation:
-			return SdkDataResult.failure("AUTH_CANCELLED", "Identity changed during World entry", 409)
+			return _relinquish_world_ownership(SdkDataResult.failure("AUTH_CANCELLED", "Identity changed during World entry", 409))
 		if _world_control_revision > MAX_WORLD_CONTROL_RECOVERIES or (_world_control_revision > 0 and Time.get_ticks_msec() >= _world_control_deadline):
 			return SdkDataResult.failure("RECOVERY_DEADLINE_MISSED", "World entry control recovery budget expired", 504)
 		if staged_dispatched:
@@ -581,15 +628,18 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 			entry_deadline = mini(entry_deadline, conflict_deadline)
 			if Time.get_ticks_msec() >= entry_deadline: return _abandon_reentry(conflict_failure)
 			if not current_control.call() or _world_generation != _platform.world.context_generation():
-				return SdkDataResult.failure("CONNECTION_CANCELLED", "World re-entry lost ownership", 409)
+				return _relinquish_world_ownership(SdkDataResult.failure("CONNECTION_CANCELLED", "World re-entry lost ownership", 409))
 		var revision := _world_control_revision
+		var before_recovery_world_gen_delta := _world_control_world_gen_delta
 		_world_enter_pending = true
 		var entered: SdkWorldResult
 		var control_result: SdkDataResult
 		var control_world_generation: int = _platform.world.context_generation()
+		var legacy_world_provider: RefCounted = _platform.world._provider
+		var legacy_world_snapshot_id: int = _platform.world._current_snapshot_id()
 		if use_control_entry:
 			if not current_control.call():
-				return SdkDataResult.failure("CONNECTION_CANCELLED", "World control entry lost ownership", 409)
+				return _relinquish_world_ownership(SdkDataResult.failure("CONNECTION_CANCELLED", "World control entry lost ownership", 409))
 			var grant_options: Dictionary = _platform.game._lobby_request_options()
 			grant_options.merge(_options, true)
 			grant_options.merge(world_options, true)
@@ -606,20 +656,54 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 				_platform.sdk_config.game_id, str(world_options.release_id), control_entry_id, _platform.auth.access_token,
 				grant_options, deadline, staged, can_send)
 			# Transport close completes pending commands before publishing the
-			# lifecycle's recovery state. Give that same owner a frame to catch up.
-			if not control_result.ok and control_result.error != null and control_result.error.code == "WEBSOCKET_CLOSED":
+			# lifecycle's recovery state. Give that same owner a frame to catch up,
+			# except for terminal policy/protocol closes (e.g. 1008) which must fail
+			# immediately without retrying or replaying staged upgrade entry.
+			if not control_result.ok and control_result.error != null and control_result.error.code == "WEBSOCKET_CLOSED" \
+					and not _is_terminal_transport_close(control_result):
 				await get_tree().process_frame
 		else:
 			entered = await _platform.world.enter_game(_platform.sdk_config.game_id, world_options)
 		if _closed: return _retired_result()
 		_world_enter_pending = false
-		_world_generation = _platform.world.context_generation()
-		if revision != _world_control_revision: continue
+		var observed_world_generation: int = _platform.world.context_generation()
+		var recovery_world_gen_delta := _world_control_world_gen_delta - before_recovery_world_gen_delta
 		if _platform.auth.generation != auth_generation:
-			return SdkDataResult.failure("AUTH_CANCELLED", "Identity changed during World entry", 409)
+			return _relinquish_world_ownership(SdkDataResult.failure("AUTH_CANCELLED", "Identity changed during World entry", 409))
 		if control_result != null:
-			if control_world_generation != _platform.world.context_generation() or not current_control.call():
-				return SdkDataResult.failure("CONNECTION_CANCELLED", "World control entry lost ownership", 409)
+			if _is_terminal_transport_close(control_result):
+				if observed_world_generation != control_world_generation + recovery_world_gen_delta or not current_control.call():
+					return _relinquish_world_ownership(SdkDataResult.failure("CONNECTION_CANCELLED", "World control entry lost ownership", 409))
+				_world_generation = observed_world_generation
+				_clear_initial_world_entry()
+				return SdkDataResult.new({}, control_result.status_code, control_result.error)
+		elif _is_terminal_transport_close(entered):
+			var legacy_enter_gen: Variant = _platform.world.get("_last_enter_generation")
+			var legacy_gen_lost: bool = legacy_enter_gen is int and int(legacy_enter_gen) >= 0 \
+				and observed_world_generation != int(legacy_enter_gen) + recovery_world_gen_delta
+			if (online and not current_control.call()) or _platform.world._provider != legacy_world_provider \
+					or _platform.world._current_snapshot_id() != legacy_world_snapshot_id or legacy_gen_lost:
+				return _relinquish_world_ownership(SdkDataResult.failure("CONNECTION_CANCELLED", "World entry lost ownership", 409))
+			_world_generation = observed_world_generation
+			_clear_initial_world_entry()
+			return SdkDataResult.new({}, entered.status_code, entered.error)
+		if revision != _world_control_revision:
+			if control_result != null:
+				if observed_world_generation == control_world_generation + recovery_world_gen_delta:
+					_world_generation = observed_world_generation
+			elif (not online or current_control.call()) and _platform.world._provider == legacy_world_provider:
+				var legacy_enter_gen: Variant = _platform.world.get("_last_enter_generation")
+				var expected_legacy_gen: int = int(legacy_enter_gen) if legacy_enter_gen is int and int(legacy_enter_gen) >= 0 \
+					else (control_world_generation + (2 if entered.ok or _platform.world._current_snapshot_id() != legacy_world_snapshot_id else 1))
+				if observed_world_generation == expected_legacy_gen + recovery_world_gen_delta:
+					_world_generation = observed_world_generation
+			continue
+		if control_result == null:
+			_world_generation = observed_world_generation
+		else:
+			if control_world_generation != observed_world_generation or not current_control.call():
+				return _relinquish_world_ownership(SdkDataResult.failure("CONNECTION_CANCELLED", "World control entry lost ownership", 409))
+			_world_generation = observed_world_generation
 			if not control_result.ok:
 				# A pre-dispatch timeout did not supersede the confirmed refusal.
 				# Never substitute it for an unknown outcome after dispatch.
@@ -786,7 +870,7 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 		if _closed: return _retired_result()
 		if revision != _world_control_revision: continue
 		if _platform.auth.generation != auth_generation:
-			return SdkDataResult.failure("AUTH_CANCELLED", "Identity changed during World entry", 409)
+			return _relinquish_world_ownership(SdkDataResult.failure("AUTH_CANCELLED", "Identity changed during World entry", 409))
 		# A reconnect can reserve its original line while the previous Visit's
 		# save is still closing. That explicit rejection dispatched no grant.
 		# Wait within the same real-time budget; never bypass the old writer.
@@ -888,6 +972,10 @@ func _previous_visit_conflict(result: SdkDataResult, key: String) -> bool:
 	return result.error.code in ["WORLD_VISIT_CLOSING", "JOIN_ATTEMPT_IN_PROGRESS"] \
 		and context is Dictionary and context.get("reason") == result.error.code \
 		and details.get("outcome") == "REJECTED" and details.get("command_id") == key
+
+static func _is_terminal_transport_close(result: Variant) -> bool:
+	return result != null and not result.ok and result.status_code == 400 \
+		and result.error != null and result.error.code == "WEBSOCKET_CLOSED"
 
 func _world_entry_retryable(result: SdkWorldResult) -> bool:
 	if result == null or result.error == null:
@@ -1537,8 +1625,12 @@ func _on_connection_state_changed(state: String) -> void:
 			_world_control_revision += 1
 			_world_control_pending = true
 			_world_control_deadline = Time.get_ticks_msec() + WORLD_CONTROL_RECOVERY_MSEC
+			var world_gen_before: int = _platform.world.context_generation()
 			_platform.world.cancel_pending()
-			_world_generation = _platform.world.context_generation()
+			var world_gen_after: int = _platform.world.context_generation()
+			_world_control_world_gen_delta += world_gen_after - world_gen_before
+			if _world_generation == world_gen_before:
+				_world_generation = world_gen_after
 			if _connection_owned: _platform.game._retire_world_entry_connection(_session_id)
 		elif state == "lobby_control_ready":
 			_world_control_pending = false

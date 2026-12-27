@@ -55,7 +55,7 @@ static func _ensure_loaded() -> void:
 ## Host-only runtime language override used by native platform hosts for overlay language switching.
 ## Game code must not call this method or build an in-game language switcher; calling it suppresses
 ## later host context updates and desynchronizes game UI from the platform overlay.
-## Accepts exact platform 18-language codes (plus legacy "zh-TW" aliased to "zh-hant");
+## Accepts exact platform 29-language codes (plus legacy "zh-TW" aliased to "zh-hant");
 ## invalid values keep the current language and return false.
 static func set_language(value: Variant) -> bool:
 	var previous := language()

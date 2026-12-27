@@ -1,0 +1,10 @@
+[gd_resource type="Theme" load_steps=3 format=3]
+
+[ext_resource type="Font" path="res://assets/fonts/generated/ui_font.tres" id="1_ui_font"]
+[ext_resource type="Font" path="res://assets/fonts/generated/ui_font_bold.tres" id="2_bold_font"]
+
+[resource]
+default_font = ExtResource("1_ui_font")
+Heading/base_type = &"Label"
+Heading/fonts/font = ExtResource("2_bold_font")
+RichTextLabel/fonts/bold_font = ExtResource("2_bold_font")

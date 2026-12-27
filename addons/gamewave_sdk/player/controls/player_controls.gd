@@ -126,7 +126,8 @@ func _ready() -> void:
 	if config.view_mode == PlayerControlsConfig.ViewMode.SHOULDER: _third_person_mode = config.view_mode
 	_first_fov = config.first_person_fov
 	if config.camera_enabled:
-		_previous_camera = get_viewport().get_camera_3d()
+		var viewport := get_viewport()
+		_previous_camera = viewport.get_camera_3d() if viewport != null else null
 		_camera_arm = SpringArm3D.new()
 		_camera_arm.name = "CameraArm"
 		var sphere := SphereShape3D.new()
@@ -202,7 +203,7 @@ func _process(delta: float) -> void:
 	if not _can_control(): _clear_input()
 	if not config.input_enabled and _last_sent: _clear_input()
 	_input_driver.before_render(delta)
-	if config.camera_enabled and is_instance_valid(camera):
+	if config.camera_enabled and is_instance_valid(camera) and _actor.is_inside_tree():
 		camera.make_current()
 		_update_camera(delta)
 	elif not config.camera_enabled:
@@ -242,7 +243,8 @@ func _can_control() -> bool:
 
 func _heading() -> float:
 	if not config.camera_enabled:
-		var active := get_viewport().get_camera_3d()
+		var viewport := get_viewport()
+		var active := viewport.get_camera_3d() if viewport != null else null
 		if is_instance_valid(active): return active.global_rotation.y
 	return yaw
 
@@ -410,7 +412,11 @@ func _physics_process(_delta: float) -> void:
 		_safe_shoulder = Vector3.ZERO
 		return
 	var offset := Basis(Vector3.UP, yaw) * (config.shoulder_offset * Vector3(_shoulder_side, 1.0, 1.0))
-	if not config.avoid_obstacles:
+	if not config.avoid_obstacles or not _actor.is_inside_tree():
+		_safe_shoulder = offset
+		return
+	var world := _actor.get_world_3d()
+	if world == null or world.direct_space_state == null:
 		_safe_shoulder = offset
 		return
 	if _shoulder_sphere == null: _shoulder_sphere = SphereShape3D.new()
@@ -421,7 +427,7 @@ func _physics_process(_delta: float) -> void:
 	_shoulder_query.collision_mask = config.camera_collision_mask
 	_shoulder_query.margin = config.camera_collision_margin
 	_shoulder_query.exclude = [_actor.get_rid()] if _actor is CollisionObject3D else []
-	var fractions := _actor.get_world_3d().direct_space_state.cast_motion(_shoulder_query)
+	var fractions := world.direct_space_state.cast_motion(_shoulder_query)
 	_safe_shoulder = offset * fractions[0]
 
 func _update_modern_camera(delta: float) -> void:

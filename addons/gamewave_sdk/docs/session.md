@@ -413,11 +413,16 @@ and handle game-specific outcomes such as a full World separately.
 
 When the SDK's connection notice dialog reloads the main scene for a failed managed World
 session (either when the player clicks **Re-enter game** or during automatic
-foreground resume) and the entry still owns its un-departed World snapshot and
-control binding, the SDK performs one best-effort bounded departure request
+foreground resume), the SDK disables the action with a localized **Re-entering…**
+label before reloading. While a terminal notice modal is visible, the SDK shields
+pointer, touch, and focused `ui_accept` input ahead of game `_input()` handlers so
+projects that disable `emulate_mouse_from_touch` or consume touch events in `_input()`
+cannot swallow the modal action or receive pass-through taps behind the dialog. If the entry still owns its un-departed World snapshot and
+control binding, it performs one best-effort bounded departure request
 (`world_leave`) before reloading, using the same ownership, snapshot, and socket
 guards as explicit `leave()`. Automatic foreground resume re-verifies foreground
-and inactivity eligibility after departure completes before reloading. This does
+and inactivity eligibility after departure completes before reloading, restoring
+the enabled **Re-enter game** action if eligibility was lost. This does
 not guarantee or confirm departure or a save; if the departure fails or exceeds
 its budget, the SDK cancels any temporary departure socket and still reloads on
 manual re-entry. If your game needs an acknowledgement, explicitly leave before
@@ -451,6 +456,9 @@ Lobby subscriptions, the SDK checks the loaded game and client release before
 continuing. A real authorization refusal still reaches the game. Restoring
 Lobby subscriptions or outstanding commands requires server support and
 can return `LOBBY_RECOVERY_UNSUPPORTED` when that capability is absent.
+
+### World UDP recovery
+
 On a supported native World connection, a short network change can briefly
 pause movement. The SDK tries to restore the original session automatically
 while the server still holds the Player. Keep the current scene and continue
@@ -483,6 +491,35 @@ accepted messages in its bounded delivery queue and resumes submission after
 validated contact. Both client and server packages need this behavior. An older
 endpoint still applies its own 30-second limit. No new game call or setting is
 required. Handle terminal failure through the usual session flow.
+
+**Prerequisite for surviving background pauses:** Preserving logical identity
+across a background pause assumes the server does **not** fill the peer's
+bounded World UDP reliable replay suffix (**2048 frames** or **1 MiB** on SDK
+`1.5.30+`; **256 frames** or **1 MiB** on earlier SDK versions) with
+high-frequency raw `@rpc(..., "reliable")` calls while the client is silent.
+`SessionTransport` channels pause reliable submission after 3 seconds of
+heartbeat silence (retaining accepted originals in `SessionTransport`'s own
+bounded queue) and send `WINDOW_ACK` / `UNRELIABLE` payloads over unreliable
+datagrams. Raw engine `@rpc(..., "reliable")` calls do not receive that
+3-second backpressure and append directly to the replay suffix; overflowing it
+fails closed (`ERR_OUT_OF_MEMORY`), disconnects the peer on the server, and
+closes the World Visit. When the client later returns to the foreground and
+attempts UDP renewal, renewal fails with an explicit membership-loss refusal
+(for example HTTP `403` or `409` with `NOT_A_MEMBER` or `WORLD_VISIT_CLOSING`)
+and recovery terminates immediately. On SDK `1.5.30+`, check server logs for the
+`WARN` `native_enet` `udp_backlog_overflow` event (`backlog_packets`,
+`retained_bytes`, `silence_ms`, `unreachable`); see
+[Reliable delivery during World UDP route repair](delivery.md#reliable-delivery-during-world-udp-route-repair).
+
+Choose the transport that matches each traffic pattern:
+
+| Traffic pattern | Recommended transport | Why |
+| --- | --- | --- |
+| Discrete, non-overwritable events (rewards, purchases, chat, phase changes) | `SessionTransport` `RELIABLE` or `@rpc(..., "reliable")` | Must arrive in order and infrequently enough to stay within staging/replay limits; `SessionTransport` `RELIABLE` pauses submission after 3 seconds of heartbeat silence (returning `ERR_BUSY` locally if staging fills), whereas raw `@rpc(..., "reliable")` appends directly to the UDP replay suffix |
+| Periodic overwritable state (positions, timers, HP/progress ticks, animations) | `@rpc(..., "unreliable_ordered")`, MoveSync, or client-side extrapolation | Unreliable datagrams never enter the UDP reliable replay suffix; stale ticks are superseded |
+| Large snapshots or custom world views | `SessionTransport` (`WINDOW_ACK` or `UNRELIABLE`) | Sent over unreliable datagrams (never entering the UDP reliable replay suffix) with bounded fragmentation, compression, and (for `WINDOW_ACK`) selective repair and bounded flight credit |
+
+### World control recovery and departure cleanup
 
 If gameplay disconnects while World control is reconnecting, the SDK reports
 the gameplay failure once. After closing the failed session, the next explicit
@@ -688,14 +725,18 @@ retry. Keep the existing failure and manual re-entry UI.
 
 ### Departure and reentry
 
-The SDK leaves through the normal departure/save path. After local cleanup,
+The SDK leaves through the normal departure/save path while showing a disabled
+localized **Leaving…** button label. After local cleanup,
 it enables **Re-enter game** and reports non-retryable `INACTIVITY_TIMEOUT` through
-`on_failed`. Keep the existing terminal handler: stop game input, clear the
+`on_failed`; clicking **Re-enter game** switches the disabled button label to
+localized **Re-entering…** until the main scene reloads or fails. Keep the existing terminal handler: stop game input, clear the
 session reference and update any game-owned state. Do not automatically join.
 Let the SDK handle reentry for this code. Keep game overlays below canvas
-layer 111. The expired dialog covers game retry screens and reports when the
+layer 111. The expired dialog covers game retry screens, shields pointer and
+touch input ahead of game `_input()` handlers (including projects with
+`emulate_mouse_from_touch = false`), and reports when the
 server has not confirmed departure. The earlier countdown leaves the game
-visible. An ordinary disconnect keeps its own retry action
+visible and only intercepts pointer/touch events that directly hit its action button. An ordinary disconnect keeps its own retry action
 even if a late transport signal arrives after the idle deadline.
 
 If you call `leave()` during inactivity cleanup, cancelling the shared wait

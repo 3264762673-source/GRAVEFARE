@@ -311,6 +311,38 @@ var _local_player_incarnation := 0
 var _shared_save_result: SdkResult
 var _shared_save_pending := false
 var _shared_save_completion: SharedSaveCompletion
+const _BizEventQueue := preload("res://addons/gamewave_sdk/session/biz_event_queue.gd")
+var _biz_queue: _BizEventQueue
+var _biz_crypto: Crypto
+var _biz_tokens: float = 400.0
+var _biz_last_refill_ms: int = -1
+var _biz_event_names: Dictionary[String, bool] = {}
+
+const _BIZ_RATE_SUSTAINED := 200.0
+const _BIZ_RATE_BURST := 400.0
+const _BIZ_MAX_EVENT_NAMES := 128
+const _BIZ_MAX_PROPS := 16
+const _BIZ_MAX_PROP_VALUE_BYTES := 128
+const _BIZ_CATEGORIES := {"funnel": true, "economy": true, "commerce": true, "gameplay": true, "custom": true}
+const _BIZ_RESULTS := {"ok": true, "rejected": true, "error": true, "cancel": true, "timeout": true}
+const _BIZ_PLATFORMS := {"web": true, "ios": true, "android": true, "macos": true, "windows": true, "linux": true, "desktop": true}
+
+static var _biz_name_re: RegEx
+static var _biz_key_re: RegEx
+static var _biz_reason_re: RegEx
+static var _biz_sensitive_key_re: RegEx
+static var _biz_sensitive_val_re: RegEx
+
+static func _ensure_biz_regexes() -> void:
+	if _biz_name_re == null:
+		_biz_name_re = RegEx.create_from_string("^[a-z][a-z0-9_]{0,63}\\z")
+		_biz_key_re = RegEx.create_from_string("^[a-z][a-z0-9_]{0,31}\\z")
+		_biz_reason_re = RegEx.create_from_string("^[A-Za-z0-9_.-]{0,64}\\z")
+		_biz_sensitive_key_re = RegEx.create_from_string("(?i)(?:token|secret|password|passwd|authorization|cookie|credential|ticket|key|proof|email|phone|mobile|id_card)")
+		_biz_sensitive_val_re = RegEx.create_from_string("(?i)(?:gwctx_|(?:^|[^a-z0-9_])bearer\\s+|eyJ[A-Za-z0-9_-]{6,}\\.[A-Za-z0-9_-]{6,}\\.[A-Za-z0-9_-]{6,})")
+
+static func _is_sensitive_biz_value(value: String) -> bool:
+	return _biz_sensitive_val_re.search(value) != null
 
 const _PLAYER_SAVE_BUDGET_MS := 20000
 
@@ -574,6 +606,10 @@ func _retire(result: SessionResult) -> void:
 	if is_instance_valid(_sync) and _dep(_MOVE_SYNC_PATH).call("instance") == _sync:
 		_dep(_MOVE_SYNC_PATH).call("stop")
 	_sync = null
+	# _close_result already fences new events. Keep the writer available
+	# through MoveSync's final automatic report, even if its queue is empty.
+	if _biz_queue != null:
+		_biz_queue.close()
 	if is_instance_valid(_checkpoints):
 		# Hand unresolved Visits to the runtime before the seal owner goes away.
 		if _is_server_runtime(_runtime):
@@ -654,6 +690,192 @@ func record_custom_metric(metric_id: String, value: Variant) -> SdkResult:
 		"metric_id": metric_id, "ts": Time.get_datetime_string_from_system(true) + "Z", "value": value}
 	print(JSON.stringify(event))
 	return SdkResult.new()
+
+
+## Local business event counts. [code]pending[/code] includes the current write.
+## [code]dropped[/code] counts full queues, worker startup failures and oversized
+## lines dropped by the writer. Validation and rate limit failures are returned
+## to the caller directly. These counters cannot measure downstream delivery.
+func biz_event_stats() -> Dictionary:
+	return _biz_queue.stats() if _biz_queue != null else {"pending": 0, "dropped": 0}
+
+
+## Queue one server-authoritative event ([code]gamewave.biz_event_v1[/code]).
+## Success means the SDK accepted a snapshot. A background worker serializes
+## and writes one line per event in order. Delivery is best effort. See
+## [method biz_event_stats] for local drops. No await or manual flush is needed.
+## Never throws; local/unmanaged sessions or guardrail violations return an explicit [SdkResult] error.
+## Errors: [code]BIZ_EVENT_SESSION_UNAVAILABLE[/code] (no active managed server session),
+## [code]BIZ_EVENT_IDENTITY_UNAVAILABLE[/code] (verified game/release binding missing),
+## [code]BIZ_EVENT_RATE_LIMITED[/code] (token bucket exhausted before serialization),
+## [code]BIZ_EVENT_NAME_INVALID[/code], [code]BIZ_EVENT_CARDINALITY_LIMITED[/code] (at most 128 distinct event names),
+## [code]BIZ_EVENT_OPTION_INVALID[/code], [code]BIZ_EVENT_PLAYER_INVALID[/code],
+## [code]BIZ_EVENT_PROPS_INVALID[/code] (at most 16 flat scalar properties, string values at most 128 UTF-8 bytes),
+## [code]BIZ_EVENT_TOO_LARGE[/code] (input already exceeds the 2048-byte budget),
+## [code]BIZ_EVENT_QUEUE_FULL[/code] (512 outstanding events),
+## [code]BIZ_EVENT_WORKER_UNAVAILABLE[/code] (background writer could not start).
+func record_biz_event(event_name: String, props: Dictionary = {}, player: GamePlayer = null, options: Dictionary = {}) -> SdkResult:
+	var runtime: Node = _runtime if _is_server_runtime(_runtime) else null
+	if _close_result != null or runtime == null or not _context_owner_current(runtime) or not runtime.is_managed() or runtime.is_transport_retired():
+		return SdkResult.new(409, SdkError.new("BIZ_EVENT_SESSION_UNAVAILABLE", "A current managed server session is required"))
+	var now_ticks := Time.get_ticks_msec()
+	if _biz_last_refill_ms < 0:
+		_biz_last_refill_ms = now_ticks
+	elif now_ticks > _biz_last_refill_ms:
+		_biz_tokens = minf(_BIZ_RATE_BURST, _biz_tokens + (float(now_ticks - _biz_last_refill_ms) / 1000.0) * _BIZ_RATE_SUSTAINED)
+		_biz_last_refill_ms = now_ticks
+	if _biz_tokens < 1.0:
+		return SdkResult.new(429, SdkError.new("BIZ_EVENT_RATE_LIMITED", "Business event rate limit exceeded"))
+	_biz_tokens -= 1.0
+	var game_id := str(runtime.game_id())
+	var session_id := str(runtime.game_session_id())
+	if game_id.is_empty() or session_id.is_empty() or not _context_owner_current(runtime) or runtime.is_transport_retired():
+		return SdkResult.new(409, SdkError.new("BIZ_EVENT_SESSION_UNAVAILABLE", "A current managed server session is required"))
+	var binding: Variant = runtime._biz_event_binding
+	if binding == null or binding.game_session_id != session_id or game_id.to_utf8_buffer().size() > 128:
+		return SdkResult.new(409, SdkError.new("BIZ_EVENT_IDENTITY_UNAVAILABLE", "Verified release identity is unavailable"))
+	var release_id: String = binding.release_id
+	_ensure_biz_regexes()
+	if _biz_name_re.search(event_name) == null:
+		return SdkResult.new(400, SdkError.new("BIZ_EVENT_NAME_INVALID", "Event name must match ^[a-z][a-z0-9_]{0,63}$"))
+	if not _biz_event_names.has(event_name) and _biz_event_names.size() >= _BIZ_MAX_EVENT_NAMES:
+		return SdkResult.new(429, SdkError.new("BIZ_EVENT_CARDINALITY_LIMITED", "Maximum distinct business event names per process exceeded"))
+	var category_raw: Variant = options.get("category", "custom")
+	var result_raw: Variant = options.get("result", "ok")
+	var reason_raw: Variant = options.get("reason_code", "")
+	var value_raw: Variant = options.get("value", 0.0)
+	var opt_is_bot_raw: Variant = options.get("is_bot", false)
+	if not (category_raw is String) or not _BIZ_CATEGORIES.has(category_raw):
+		return SdkResult.new(400, SdkError.new("BIZ_EVENT_OPTION_INVALID", "Unsupported business event category"))
+	if not (result_raw is String) or not _BIZ_RESULTS.has(result_raw):
+		return SdkResult.new(400, SdkError.new("BIZ_EVENT_OPTION_INVALID", "Unsupported business event result"))
+	if not (reason_raw is String) or _biz_reason_re.search(reason_raw) == null:
+		return SdkResult.new(400, SdkError.new("BIZ_EVENT_OPTION_INVALID", "Invalid business event reason_code"))
+	if typeof(value_raw) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(value_raw)) or absf(float(value_raw)) > 1.0e12:
+		return SdkResult.new(400, SdkError.new("BIZ_EVENT_OPTION_INVALID", "Business event value must be a finite number within +-1e12"))
+	if typeof(opt_is_bot_raw) != TYPE_BOOL:
+		return SdkResult.new(400, SdkError.new("BIZ_EVENT_OPTION_INVALID", "is_bot option must be boolean"))
+	var player_id := ""
+	var platform := "unknown"
+	var is_bot := bool(opt_is_bot_raw)
+	if player != null:
+		var owner_host: Node = player._host.get_ref() if player._host != null else null
+		if owner_host != self or player.id.is_empty() or _players.get(player.id) != player \
+				or player._retired or player._generation != _data_generation:
+			return SdkResult.new(400, SdkError.new("BIZ_EVENT_PLAYER_INVALID", "Player must be a verified GamePlayer from this SessionServer"))
+		player_id = player.id
+		# Match participants can legitimately earn a result after disconnect.
+		# World players must still own their active Visit at the snapshot point.
+		if player._identity == "session":
+			var peer: int = runtime._admitted_peer_id(player_id, true)
+			if peer <= 1 or player._incarnation != runtime.world_visit_id(peer):
+				return SdkResult.new(400, SdkError.new("BIZ_EVENT_PLAYER_INVALID", "Player no longer owns this admission"))
+		var resolved_platform := player.client_platform
+		var resolved_bot := player.is_bot
+		if runtime.has_method("_admitted_player_meta"):
+			var meta: Dictionary = runtime.call("_admitted_player_meta", player_id)
+			if not meta.is_empty():
+				resolved_platform = str(meta.get("client_platform", ""))
+				resolved_bot = bool(meta.get("is_bot", false))
+				player._client_platform = resolved_platform
+				player._is_bot = resolved_bot
+		var normalized_platform := resolved_platform.strip_edges().to_lower()
+		platform = normalized_platform if _BIZ_PLATFORMS.has(normalized_platform) else "unknown"
+		is_bot = is_bot or resolved_bot
+	if props.size() > _BIZ_MAX_PROPS:
+		return SdkResult.new(400, SdkError.new("BIZ_EVENT_PROPS_INVALID", "Business event props exceed maximum key count"))
+	var str_props: Dictionary = {}
+	var num_props: Dictionary = {}
+	var variable_chars := session_id.length() + player_id.length() + game_id.length() + release_id.length()
+	for raw_key: Variant in props.keys():
+		if not (raw_key is String) or _biz_key_re.search(raw_key) == null:
+			return SdkResult.new(400, SdkError.new("BIZ_EVENT_PROPS_INVALID", "Property key must match ^[a-z][a-z0-9_]{0,31}$"))
+		var key: String = raw_key
+		var raw_val: Variant = props[raw_key]
+		if raw_val == null:
+			continue
+		variable_chars += key.length()
+		var sensitive_key := _biz_sensitive_key_re.search(key) != null
+		match typeof(raw_val):
+			TYPE_STRING:
+				var text: String = "[redacted]" if (sensitive_key or _is_sensitive_biz_value(raw_val)) else raw_val
+				if text.to_utf8_buffer().size() > _BIZ_MAX_PROP_VALUE_BYTES:
+					return SdkResult.new(400, SdkError.new("BIZ_EVENT_PROPS_INVALID", "String property exceeds 128 UTF-8 bytes"))
+				variable_chars += text.length()
+				str_props[key] = text
+			TYPE_BOOL:
+				str_props[key] = "[redacted]" if sensitive_key else ("true" if bool(raw_val) else "false")
+				variable_chars += str_props[key].length()
+			TYPE_INT, TYPE_FLOAT:
+				var num := float(raw_val)
+				if not is_finite(num) or absf(num) > 1.0e12:
+					return SdkResult.new(400, SdkError.new("BIZ_EVENT_PROPS_INVALID", "Numeric property must be finite within +-1e12"))
+				if sensitive_key:
+					str_props[key] = "[redacted]"
+					variable_chars += 10
+				else:
+					num_props[key] = raw_val
+			_:
+				return SdkResult.new(400, SdkError.new("BIZ_EVENT_PROPS_INVALID", "Property values must be flat scalars"))
+	if _biz_crypto == null:
+		_biz_crypto = Crypto.new()
+	var event_id := _biz_crypto.generate_random_bytes(16).hex_encode()
+	var ts_ms := int(round(Time.get_unix_time_from_system() * 1000.0))
+	var ts_iso := "%s.%03dZ" % [Time.get_datetime_string_from_unix_time(int(ts_ms / 1000)), posmod(ts_ms, 1000)]
+	var event := {
+		"event": "gamewave.biz_event_v1",
+		"schema_version": 1,
+		"source": "godot",
+		"event_id": event_id,
+		"ts": ts_iso,
+		"ts_ms": ts_ms,
+		"game_id": game_id,
+		"release_id": release_id,
+		"game_session_id": session_id,
+		"player_id": player_id,
+		"platform": platform,
+		"is_bot": is_bot,
+		"name": event_name,
+		"category": str(category_raw),
+		"result": str(result_raw),
+		"reason_code": str(reason_raw),
+		"value": value_raw,
+	}
+	if not str_props.is_empty():
+		event["s"] = str_props
+	if not num_props.is_empty():
+		event["n"] = num_props
+	# Most events fit even allowing six bytes per variable character and
+	# 768 bytes for the envelope and punctuation, plus 32 per numeric prop.
+	var upper_bytes := 768 + 6 * variable_chars + 32 * num_props.size()
+	if upper_bytes > _BizEventQueue.MAX_LINE_BYTES and _biz_wire_bytes(event) > _BizEventQueue.MAX_LINE_BYTES:
+		return SdkResult.new(400, SdkError.new("BIZ_EVENT_TOO_LARGE", "Business event exceeds 2048 bytes"))
+	if _biz_queue == null:
+		_biz_queue = _BizEventQueue.new()
+	var status := _biz_queue.enqueue(event)
+	if status == ERR_BUSY:
+		return SdkResult.new(429, SdkError.new("BIZ_EVENT_QUEUE_FULL", "Business event queue is full"))
+	if status != OK:
+		return SdkResult.new(503, SdkError.new("BIZ_EVENT_WORKER_UNAVAILABLE", "Business event writer is unavailable"))
+	_biz_event_names[event_name] = true
+	return SdkResult.new()
+
+
+# Preflight only the validated flat maps and ASCII keys. Numeric formatting
+# must match the engine at the boundary. The worker builds the complete line.
+static func _biz_wire_bytes(fields: Dictionary) -> int:
+	var size := 2 + maxi(0, fields.size() - 1)
+	for key: String in fields:
+		size += key.length() + 3
+		var value: Variant = fields[key]
+		match typeof(value):
+			TYPE_DICTIONARY: size += _biz_wire_bytes(value)
+			TYPE_STRING: size += value.json_escape().to_utf8_buffer().size() + 2
+			TYPE_FLOAT: size += JSON.stringify(value).length()
+			_: size += str(value).length()
+		if size > _BizEventQueue.MAX_LINE_BYTES:
+			break
+	return size
 
 
 ## Managed server, when it starts listening: one stdout line maps the verified
@@ -1420,7 +1642,11 @@ func _world_transfer_retire_incoming(visit_id: String, context: WorldTransferClo
 	return await _prepare_world_transfer(player, identity.peer_id, _world_transfer_prepare, context)
 
 func _world_player(identity: PlatformPlayer, visit_id: String) -> GamePlayer:
-	if _players.has(identity.user_id) and _players[identity.user_id]._incarnation == visit_id: return _players[identity.user_id]
+	if _players.has(identity.user_id) and _players[identity.user_id]._incarnation == visit_id:
+		var existing: GamePlayer = _players[identity.user_id]
+		existing._client_platform = identity.client_platform
+		existing._is_bot = identity.is_bot
+		return existing
 	var player := GamePlayer.new()
 	player._host = weakref(self)
 	player._runtime = weakref(_runtime)
@@ -1428,6 +1654,8 @@ func _world_player(identity: PlatformPlayer, visit_id: String) -> GamePlayer:
 	player._identity = "session"
 	player._account = identity.user_id
 	player._name = identity.display_name
+	player._client_platform = identity.client_platform
+	player._is_bot = identity.is_bot
 	player._incarnation = visit_id
 	player._connection_id = identity.peer_id
 	player._entry_context = _runtime._entry_context_for_visit(visit_id)
@@ -2020,8 +2248,8 @@ func _runtime_roster_changed(status: RosterStatus) -> void:
 	var generation := _data_generation
 	_roster_revision += 1
 	var revision := _roster_revision
-	var online: Dictionary[String, bool] = {}
-	for member: PlatformPlayer in status.joined_players: online[member.user_id] = true
+	var online: Dictionary[String, PlatformPlayer] = {}
+	for member: PlatformPlayer in status.joined_players: online[member.user_id] = member
 	for account: String in _players.keys():
 		if generation != _data_generation or revision != _roster_revision or not _running or _current != self: return
 		if _player_save_bound and not _runtime.call("is_managed") and online.has(account) and not _players[account].online and _players[account]._departure_save_started:
@@ -2030,6 +2258,10 @@ func _runtime_roster_changed(status: RosterStatus) -> void:
 			_players[account]._retire_data()
 			_players.erase(account)
 			continue
+		if online.has(account):
+			var joined_member: PlatformPlayer = online[account]
+			_players[account]._client_platform = joined_member.client_platform
+			_players[account]._is_bot = joined_member.is_bot
 		_players[account]._set_online(online.has(account))
 		if online.has(account) and not _players[account]._retired and _players[account]._incarnation == _world_incarnation_for(account) and (not _player_save_bound or not (_players[account]._departure_save_started or _players[account]._retirement_started)):
 			_players[account]._write_deadline = 0
@@ -2058,12 +2290,20 @@ func match_player(participant_id: String) -> GamePlayer:
 		data._account = _runtime.call("match_account_id", participant_id)
 		for player: MatchPlayer in info.players:
 			if player.id == participant_id: data._name = player.display_name
+		if not data._account.is_empty() and _runtime.has_method("_admitted_player_meta"):
+			var meta: Dictionary = _runtime.call("_admitted_player_meta", data._account)
+			data._client_platform = str(meta.get("client_platform", ""))
+			data._is_bot = bool(meta.get("is_bot", false))
 	return _remember_player(data)
 
 func _remember_player(data: GamePlayer) -> GamePlayer:
 	if data._account.is_empty(): return data
 	if _players.has(data._account):
-		if _player_data_current(_players[data._account]) and _players[data._account]._incarnation == data._incarnation: return _players[data._account]
+		if _player_data_current(_players[data._account]) and _players[data._account]._incarnation == data._incarnation:
+			if not data._client_platform.is_empty() or data._is_bot:
+				_players[data._account]._client_platform = data._client_platform
+				_players[data._account]._is_bot = data._is_bot
+			return _players[data._account]
 		_players[data._account]._retire_data()
 		_players[data._account]._set_online(false, false)
 		_players.erase(data._account)
@@ -2104,6 +2344,8 @@ func player(player_id: String) -> GamePlayer:
 		if member != null:
 			data._account = member.user_id
 			data._name = member.display_name
+			data._client_platform = member.client_platform
+			data._is_bot = member.is_bot
 			data._identity = "session"
 			data._incarnation = _runtime.world_visit_id(peer)
 			data._connection_id = peer
@@ -2113,6 +2355,8 @@ func player(player_id: String) -> GamePlayer:
 			if member.user_id == player_id and not player_id.is_empty():
 				data._account = player_id
 				data._name = member.display_name
+				data._client_platform = member.client_platform
+				data._is_bot = member.is_bot
 				data._identity = "session"
 				if _runtime.has_method("world_visit_id"): data._incarnation = _runtime.call("world_visit_id", member.peer_id)
 				data._connection_id = member.peer_id

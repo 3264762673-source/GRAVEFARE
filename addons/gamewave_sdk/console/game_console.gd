@@ -372,15 +372,22 @@ func _set_open(value: bool) -> void:
 	if not _refresh_access() or _view == null or _view.visible == value:
 		return
 	if value:
-		# Input dispatch follows reverse scene order, independently of CanvasLayer.
-		get_parent().move_child(self, get_parent().get_child_count() - 1)
+		if not is_inside_tree():
+			return
 		var viewport := get_viewport()
+		if viewport == null:
+			return
+		var parent := get_parent()
+		if parent != null:
+			# Input dispatch follows reverse scene order, independently of CanvasLayer.
+			parent.move_child(self, parent.get_child_count() - 1)
 		var focus := viewport.gui_get_focus_owner()
 		_previous_focus = weakref(focus) if focus != null else null
 		_focus_viewport = weakref(viewport)
 		_open_effects = true
 		_owns_focus = true
-		viewport.gui_focus_changed.connect(_on_gui_focus_changed)
+		if not viewport.gui_focus_changed.is_connected(_on_gui_focus_changed):
+			viewport.gui_focus_changed.connect(_on_gui_focus_changed)
 		blocks_gameplay_input = true
 		_neutral_frames = 0
 		if not _watch_command.is_empty(): _output.text = _watch_text
@@ -401,17 +408,19 @@ func _restore_open_effects() -> void:
 	if not _open_effects: return
 	_open_effects = false
 	var viewport: Viewport = _focus_viewport.get_ref() if _focus_viewport != null else null
-	if is_instance_valid(viewport) and viewport.is_inside_tree():
-		viewport.gui_focus_changed.disconnect(_on_gui_focus_changed)
-		var focus := viewport.gui_get_focus_owner()
-		if _owns_focus and (focus == null or (is_instance_valid(_view) and _view.is_ancestor_of(focus))):
-			if is_instance_valid(_input_field) and _input_field.is_inside_tree():
-				_input_field.release_focus()
-			if _player_ui != null: _player_ui.restore_cursor(true)
-			var previous: Control = _previous_focus.get_ref() if _previous_focus != null else null
-			if is_instance_valid(previous) and previous.is_inside_tree() and previous.is_visible_in_tree() \
-					and previous.get_viewport() == viewport and not previous.is_queued_for_deletion():
-				previous.grab_focus()
+	if is_instance_valid(viewport):
+		if viewport.gui_focus_changed.is_connected(_on_gui_focus_changed):
+			viewport.gui_focus_changed.disconnect(_on_gui_focus_changed)
+		if viewport.is_inside_tree():
+			var focus := viewport.gui_get_focus_owner()
+			if _owns_focus and (focus == null or (is_instance_valid(_view) and _view.is_ancestor_of(focus))):
+				if is_instance_valid(_input_field) and _input_field.is_inside_tree():
+					_input_field.release_focus()
+				if _player_ui != null: _player_ui.restore_cursor(true)
+				var previous: Control = _previous_focus.get_ref() if _previous_focus != null else null
+				if is_instance_valid(previous) and previous.is_inside_tree() and previous.is_visible_in_tree() \
+						and previous.get_viewport() == viewport and not previous.is_queued_for_deletion():
+					previous.grab_focus()
 	if _player_ui != null: _player_ui.forget_cursor()
 	_owns_focus = false
 	_previous_focus = null

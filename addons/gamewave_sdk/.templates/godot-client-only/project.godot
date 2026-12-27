@@ -24,3 +24,9 @@ renderer/rendering_method="gl_compatibility"
 [platform_sdk]
 game_id="gamewave-local"
 web_host_profile="standard"
+
+[gui]
+theme/custom="res://themes/ui_theme.tres"
+
+[gamewave]
+ui_locale="en"

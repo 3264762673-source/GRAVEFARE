@@ -280,6 +280,32 @@ func discard_outgoing(peer: int, stream: String) -> void:
 		_peers[peer].streams[stream].enet_drain_until = -1
 		_peers[peer].short_streams.erase(stream)
 
+
+func discard_outgoing_matching(peer: int, stream: String, should_discard: Callable) -> void:
+	if not should_discard.is_valid() or not _peers.has(peer) or not _peers[peer].streams.has(stream): return
+	var owner: Peer = _peers[peer]
+	var state: Stream = owner.streams[stream]
+	if state.outgoing.is_empty(): return
+	var kept: Array[Batch] = []
+	var removed := 0
+	for batch: Batch in state.outgoing:
+		if should_discard.call(batch.replacement_key):
+			removed += 1
+			continue
+		kept.append(batch)
+	if removed == 0: return
+	state.outgoing = kept
+	state.cancelled += removed
+	if state.outgoing.is_empty():
+		state.enet_progress_ms = -1
+		state.enet_ack_ms = -1
+		state.enet_drain_until = -1
+		owner.short_streams.erase(stream)
+	elif _policies.has(stream) and _policies[stream].mode == DeliveryPolicy.Mode.UNRELIABLE:
+		var short_bytes := _stream_short_bytes(state)
+		if short_bytes > 0: owner.short_streams[stream] = short_bytes
+		else: owner.short_streams.erase(stream)
+
 func forget(peer: int) -> void:
 	_flows.erase(peer)
 	_wire_limits.erase(peer); _piece_sizes.erase(peer)
@@ -1137,6 +1163,12 @@ func has_pending_coverage(peer: int, key: String, coverage: PackedByteArray, now
 	if coverage.is_empty() or not _peers.has(peer) or not _peers[peer].streams.has(key): return false
 	for batch: Batch in _peers[peer].streams[key].outgoing:
 		if now - batch.created < _policies[key].time_window_ms and batch.replacement_key == coverage: return true
+	return false
+
+func has_pending_coverage_matching(peer: int, key: String, matches: Callable, now: int) -> bool:
+	if not matches.is_valid() or not _peers.has(peer) or not _peers[peer].streams.has(key): return false
+	for batch: Batch in _peers[peer].streams[key].outgoing:
+		if now - batch.created < _policies[key].time_window_ms and matches.call(batch.replacement_key): return true
 	return false
 
 # Check whether staging another batch on `key` would evict any unexpired

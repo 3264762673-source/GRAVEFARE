@@ -2,10 +2,11 @@
 
 ## Editable World
 
-The World uses SDK 1.5.30 with a local compatibility extension. The two
-language extensions preserve the existing native overlay and 16-language
-editor controls, including Romanian. The independent typed reader fix applies
-to both editions. Review `tools/sdk_compat.py` before any SDK replacement.
+The World uses SDK 1.5.33 with a local compatibility extension. The package
+already supplies the current 29-language catalog and Romanian plural rules.
+The local extension preserves the existing native overlay and 16-language
+editor controls, including Romanian, plus the client-safe typed reader fix.
+Review `tools/sdk_compat.py` before any SDK replacement.
 Run the version-matched SDK check after applying the compatibility step.
 
 - `selection.gd` handles manual preferences. The native overlay calls the

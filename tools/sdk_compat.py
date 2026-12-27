@@ -1,27 +1,27 @@
-"""Reapply the narrowly scoped 1.5.30 extensions using the official local SDK flow.
+"""Reapply the narrowly scoped 1.5.33 extensions and refresh the package lock.
 
-Start from the stable package. Refuse other versions, unrelated addon changes
-and hand-edited digests. The World alone retains the legacy picker. The paid
-edition uses the exact upstream language API. Run with the target editor closed.
+Start from the stable package. Refuse other versions and unrelated addon
+changes. The World alone retains the legacy picker. The paid edition uses the
+exact upstream language API. Run with the target editor closed. The companion
+server-bot package is preserved while only the two project-owned compatibility
+files receive new lock hashes.
 """
 import argparse
 import hashlib
 import json
 import os
 from pathlib import Path
-import shutil
 import subprocess
-import tempfile
 
-VERSION = "1.5.30"
+VERSION = "1.5.33"
 ADDON = Path("addons/gamewave_sdk")
 READER = "platform/core/runtime/game_config_sync.gd"
 LOCALE = "platform/ui/localization/i18n.gd"
 CATALOG = "platform/ui/localization/message_catalog.gd"
 STOCK = {
     READER: "225c1cd70b5c43f4fac54ce4a252a6b0222796178ea24f7913a12a3c38255825",
-    LOCALE: "503e5c206f6f430cd4a5180afe3680a1015ed145727d907344baf59f38b232bb",
-    CATALOG: "e986602ebebda85c2273ef6d4663e0c1324b4cc1289eaa9f7ba406a01e9be01e",
+    LOCALE: "6696349021c5f9ff7145d9ab44abfb05ad9ab6b7610948ded988dd14d11d184c",
+    CATALOG: "a83b8dc6fb959bc4848491f65c1873a1f130164ad87b608026600a6c6b3ec754",
 }
 
 
@@ -73,7 +73,8 @@ def extend(files, edition):
                          "var _reader: Node")
     if edition == "world":
         files[LOCALE] = overlay(files[LOCALE])
-        files[CATALOG] = once(files[CATALOG], '"tr", "th", "vi"]', '"tr", "th", "vi", "ro"]')
+        # SDK 1.5.33 already includes the 29-language catalog and Romanian
+        # plural rules that the earlier extension supplied locally.
     return files
 
 
@@ -94,42 +95,35 @@ def run(project, edition, cli):
     subprocess.run(check, check=True)
     original = lock(project)
     if original["version"] != VERSION:
-        raise ValueError("Use the stable 1.5.30 package first")
+        raise ValueError(f"Use the stable {VERSION} package first")
     for name, expected in STOCK.items():
         if hashlib.sha256((project / ADDON / name).read_bytes()).hexdigest() != expected:
-            raise ValueError("Expected clean 1.5.30 input: " + name)
+            raise ValueError(f"Expected clean {VERSION} input: " + name)
     files = {name: (project / ADDON / name).read_text(encoding="utf-8") for name in STOCK}
     replacements = extend(files, edition)
-    scratch = project / "tmp"
-    scratch.mkdir(exist_ok=True)
-    sidecars = {}
-    for path in (project / ADDON).rglob("*"):
-        if path.is_file() and path.suffix in (".uid", ".import"):
-            key = path.relative_to(project).as_posix()
-            if key not in original["files"]:
-                sidecars[key] = path.read_bytes()
-    with tempfile.TemporaryDirectory(prefix="sdk-compat-", dir=scratch) as directory:
-        root = Path(directory)
-        (root / ".gdignore").touch()
-        for key in original["files"]:
-            rel = Path(key)
-            if rel.is_absolute() or ".." in rel.parts or ADDON not in rel.parents:
-                raise ValueError("Unexpected SDK path")
-            (root / rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(project / rel, root / rel)
+    lock_path = project / "gamewave.lock.json"
+    original_lock_text = lock_path.read_text(encoding="utf-8")
+    backups = {name: (project / ADDON / name).read_bytes() for name in replacements}
+    try:
         for name, text in replacements.items():
-            (root / ADDON / name).write_bytes(text.encode("utf-8"))
-        subprocess.run([cli, "sdk", "update", "gamewave_sdk", "--project", str(project),
-                        "--local", str(root)], check=True)
-    for key, content in sidecars.items():
-        resource = (project / key).with_suffix("")
-        if resource.is_file() and not (project / key).exists():
-            (project / key).write_bytes(content)
+            (project / ADDON / name).write_text(text, encoding="utf-8")
+        lock_data = json.loads(original_lock_text)
+        package = lock_data["packages"]["gamewave_sdk"]
+        for name, text in replacements.items():
+            key = (ADDON / name).as_posix()
+            package["files"][key] = "sha256:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
+        lock_path.write_text(json.dumps(lock_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        subprocess.run(check, check=True)
+    except Exception:
+        for name, content in backups.items():
+            (project / ADDON / name).write_bytes(content)
+        lock_path.write_text(original_lock_text, encoding="utf-8")
+        raise
     subprocess.run(check, check=True)
     updated = lock(project)
     expected = {(ADDON / READER).as_posix()}
     if edition == "world":
-        expected |= {(ADDON / LOCALE).as_posix(), (ADDON / CATALOG).as_posix()}
+        expected |= {(ADDON / LOCALE).as_posix()}
     delta = {key for key in original["files"].keys() | updated["files"].keys()
              if original["files"].get(key) != updated["files"].get(key)}
     if updated["version"] != VERSION or delta != expected:

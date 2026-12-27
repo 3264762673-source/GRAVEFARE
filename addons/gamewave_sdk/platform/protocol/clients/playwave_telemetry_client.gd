@@ -25,6 +25,9 @@ var token_override := ""
 var _identity_credential_rejected := false
 var _mobile_log := false
 var _include_runtime_versions := false
+# Single-use request timeout cap supplied by PlatformTelemetry for best-effort
+# direct background uploads during host_exit. Always consumed before awaiting.
+var _next_timeout_override_seconds := 0.0
 
 
 func _init(client: PlatformClient = null) -> void:
@@ -149,6 +152,8 @@ func submit_encoded_batch(events: Array, encoded_json: String) -> SdkDataResult:
 
 
 func _submit_batch(events: Array, encoded_json := "") -> SdkDataResult:
+	var timeout_override := _next_timeout_override_seconds
+	_next_timeout_override_seconds = 0.0
 	if not is_instance_valid(_client):
 		return Result.failure("TELEMETRY_CLIENT_UNAVAILABLE", "Telemetry HTTP client is unavailable", 503)
 	if events.is_empty():
@@ -158,9 +163,10 @@ func _submit_batch(events: Array, encoded_json := "") -> SdkDataResult:
 	if token.is_empty() and not _client.has_realtime_auth():
 		# Temporary while the game authenticates: callers keep the batch queued.
 		return Result.failure("TELEMETRY_AUTH_REQUIRED", "Telemetry upload credentials are not ready yet", 401)
+	var effective_timeout := minf(request_timeout_seconds, maxf(0.1, timeout_override)) if timeout_override > 0.0 else request_timeout_seconds
 	var request_options := {
 		"base_url": _target_url(), "auth_token": token, "use_realtime_auth": false,
-		"max_redirects": 0, "timeout_seconds": request_timeout_seconds,
+		"max_redirects": 0, "timeout_seconds": effective_timeout,
 	}
 	if encoded_json.is_empty() and (uses_mobile_log() or uses_runtime_versions()):
 		var parts := PackedStringArray()

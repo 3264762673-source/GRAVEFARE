@@ -25,11 +25,13 @@ class DeferredObservation extends RefCounted:
 		event = value
 		departure = cycle
 
-# Only SDK-built Web observations refused before admission can start a retry.
-# Keep the original wire values, including the first draw and duration timestamps.
+# Keep the original wire values. The periodic slot cannot displace Web
+# lifecycle observations or consume their admission turns.
 class AdmissionRetry extends RefCounted:
 	const LIMIT := 8
 	var events: Array[DeferredObservation] = []
+	var interval: Dictionary = {}
+	var interval_turns := 0
 	var frame := Engine.get_process_frames()
 	var turns := 4
 	var route: PlatformTelemetry.ObservationRoute
@@ -172,7 +174,9 @@ func _bind_host_input(time_allowed: bool) -> void:
 # Keep local eligibility separate from the Host snapshot so even a blocked
 # snapshot can carry earlier transitions for the open interval.
 func _local_input_available() -> bool:
-	if _play_state != GameWave.PlayState.PLAYING or get_viewport().is_input_disabled(): return false
+	if _play_state != GameWave.PlayState.PLAYING or not is_inside_tree(): return false
+	var viewport := get_viewport()
+	if viewport == null or viewport.is_input_disabled(): return false
 	return _runtime.application._draw_focused(get_window(), _forwards_desktop_input())
 
 func _forwards_desktop_input() -> bool:
@@ -260,22 +264,28 @@ func _read_scope(recheck := false) -> Scope:
 	scope.kind = _first_text("runtime_kind", context, options, "")
 	if CapabilityLaunch.is_configured():
 		scope.launch_generation = CapabilityLaunch.context().get("generation")
-	# Published client-only releases use local execution in the telemetry schema.
-	if scope.kind == "client_only": scope.kind = "local"
+	# Normalize legacy local metadata to client_only on unmanaged/standalone paths.
+	# Controlled hosts (older Desktop Clients) that explicitly pass playtime_context.runtime_kind == "local"
+	# still match payload.runtime_kind == "local" in host-side RuntimePlayFacts; echoing "local" keeps
+	# older Desktop startup tracking intact while Collector/ClickHouse normalize it to client_only.
+	if not controlled and scope.kind == "local": scope.kind = "client_only"
 	var source := _first_text("entry_source", context, options, "unknown")
 	if source in ENTRY_SOURCES: scope.entry_source = source
 	if scope.kind.is_empty():
 		var mode := str(context.get("mode", options.get("mode", _runtime.sdk_config.mode)))
 		var assigned := str(options.get("game_session_id", ""))
 		if assigned.is_empty(): assigned = str(context.get("game_session_id", ""))
-		if mode in ["single", "local"]: scope.kind = "local"
+		if mode in ["single", "local"]: scope.kind = "client_only"
 		elif assigned.begins_with("world:") or (assigned.is_empty() and str(options.get("entry_mode", "")) == "session"): scope.kind = "world"
 		else:
 			scope.kind = "match"
 			scope.kind_pending = assigned.is_empty() and str(options.get("entry_mode", "")).is_empty() and not _gameplay_entered
-	if scope.owner.is_empty() or scope.game.is_empty() or scope.release.is_empty() or _platform().is_empty() or scope.kind not in ["local", "world", "match"]:
+	if scope.owner.is_empty() or scope.game.is_empty() or scope.release.is_empty() or _platform().is_empty() or scope.kind not in ["client_only", "local", "world", "match"]:
 		return null
 	return scope
+
+static func _is_client_only_kind(kind: String) -> bool:
+	return kind == "client_only" or kind == "local"
 
 func _first_text(key: String, context: Dictionary, options: Dictionary, fallback: String) -> String:
 	for source: Dictionary in [context, options]:
@@ -325,7 +335,7 @@ func sample(now: int = -1, stopping := false) -> void:
 		_entry_blocked = false
 		_last = now
 		_emit_lifecycle("started", "")
-	if _scope != null and _scope.kind == "local" and foreground and not _local_entered:
+	if _scope != null and _is_client_only_kind(_scope.kind) and foreground and not _local_entered:
 		_local_entered = true
 		_emit_lifecycle("entered", "client_running")
 	var gap := now - _last
@@ -370,7 +380,7 @@ func _observe_effective(now: int, stop := "") -> void:
 			elif owner.has_method("_playtime_instance"):
 				instance = owner._playtime_instance()
 				team = owner._playtime_team()
-		elif _scope.kind != "local": stop = "waiting"
+		elif not _is_client_only_kind(_scope.kind): stop = "waiting"
 	if not _host_input_current():
 		_clear_host_input()
 		return
@@ -441,7 +451,7 @@ func _watching_first_playable_frame(owner: Node) -> bool:
 func observe_gameplay(owner: Node) -> void:
 	if _closed or not is_instance_valid(owner): return
 	if _gameplay_owner != null and _gameplay_owner.get_ref() == owner: return
-	if _scope == null or _scope.kind != "local": _stop_frame_watch()
+	if _scope == null or not _is_client_only_kind(_scope.kind): _stop_frame_watch()
 	else: _drawing_target_id = 0
 	_observe_effective(Time.get_ticks_msec(), "stopped")
 	_entry_blocked = false
@@ -472,7 +482,7 @@ func observe_gameplay_state(owner: Node, _previous: String, state: String, reaso
 			_pending_failure = ""
 			if not _gameplay_entered:
 				_gameplay_entered = true
-				if scope.kind != "local": record_lifecycle("entered", "gameplay_ready")
+				if not _is_client_only_kind(scope.kind): record_lifecycle("entered", "gameplay_ready")
 				else: sample()
 			else:
 				var recovery := _gameplay_recovery
@@ -610,8 +620,10 @@ func _emit_lifecycle(action: String, reason: String) -> void:
 # scene scans, synthetic input, waits, or synchronous network/flush operations.
 func _draw_target() -> Node:
 	if _closed or _scope == null or _frame_observed or _entry_blocked or not is_inside_tree() \
-			or not is_instance_valid(_runtime) or _runtime._exit_requested or _runtime.is_background or get_tree().paused \
-			or not get_window().can_draw():
+			or not is_instance_valid(_runtime) or _runtime._exit_requested or _runtime.is_background or get_tree().paused:
+		return null
+	var window := get_window()
+	if window == null or not window.can_draw():
 		return null
 	if _scope.launch_generation != null and not CapabilityLaunch.matches(_capability_host, _scope.launch_generation):
 		_clear_host_input()
@@ -621,7 +633,7 @@ func _draw_target() -> Node:
 	var scene := get_tree().current_scene
 	if not is_instance_valid(scene) or not scene.is_node_ready() or scene.is_queued_for_deletion():
 		return null
-	if _scope.kind == "local" and _gameplay_owner == null:
+	if _is_client_only_kind(_scope.kind) and _gameplay_owner == null:
 		return scene if _local_entered else null
 	if not _gameplay_entered or _gameplay_terminal or not _scope.same(_gameplay_scope):
 		return null
@@ -656,7 +668,7 @@ func _after_draw() -> void:
 	_frame_observed = true
 	var gameplay_owner := _gameplay_owner
 	var scope := _scope
-	_emit_lifecycle("first_playable_frame", "local_scene_drawn_estimate" if _scope.kind == "local" else "ready_input_drawn")
+	_emit_lifecycle("first_playable_frame", "local_scene_drawn_estimate" if _is_client_only_kind(_scope.kind) else "ready_input_drawn")
 	if gameplay_owner != null and gameplay_owner == _gameplay_owner and scope.same(_scope) and scope.same(_read_scope()):
 		var owner: Node = gameplay_owner.get_ref()
 		if is_instance_valid(owner) and owner.has_method("_observe_first_playable_frame"):
@@ -707,28 +719,56 @@ func _is_start(event: Dictionary) -> bool:
 
 func _submit_observation(event: Dictionary, closing := false, departure: Departure = null) -> void:
 	var telemetry: PlatformTelemetry = _runtime.telemetry
+	if PlatformTelemetry._is_periodic_interval(event):
+		if _retry != null and not _retry.route.current(telemetry): _retry = null
+		# Never overtake a deferred Web start or running report.
+		if _retry == null or _retry.events.is_empty():
+			var original := PlatformTelemetry.ObservationRoute.new(telemetry)
+			if not _submit_needs_retry(telemetry, event, null, null, true) or not original.current(telemetry): return
+			if _closed or _session != event.payload.play_session_id: return
+			if _retry == null:
+				_retry = AdmissionRetry.new()
+				_retry.route = original
+		if _retry.interval.is_empty():
+			_retry.interval = event
+			_retry.interval_turns = 4
+		else:
+			telemetry._stat_dropped += 1
+		return
 	if event.payload.platform != "web" or (event.event_name == PlatformTelemetry.EFFECTIVE_EVENT and not closing):
-		_submit_cpu_refused(telemetry, event, null, departure)
+		_submit_needs_retry(telemetry, event, null, departure)
 		return
 	if _retry != null and not _retry.route.current(telemetry): _retry = null
-	if _retry == null:
+	if _retry == null or _retry.events.is_empty():
 		var route := PlatformTelemetry.ObservationRoute.new(telemetry)
-		if not _submit_cpu_refused(telemetry, event, null, departure) or not route.current(telemetry): return
-		_retry = AdmissionRetry.new()
-		_retry.route = route
+		if not _submit_needs_retry(telemetry, event, null, departure) or not route.current(telemetry): return
+		if _retry == null:
+			_retry = AdmissionRetry.new()
+			_retry.route = route
+		elif _retry.events.is_empty():
+			# An older timer can outlive a drained Web FIFO. The new FIFO
+			# starts on this refusal, independently of either prior counter.
+			_retry.turns = 4
+			_retry.frame = Engine.get_process_frames()
 	# Keep subsequent observations in sequence behind the refused one.
 	if _retry.events.size() < AdmissionRetry.LIMIT: _retry.events.append(DeferredObservation.new(event, departure))
 	else: telemetry._stat_dropped += 1
 
-# Return only CPU refusal; admission, filtering and stale-cycle drops are final.
-func _submit_cpu_refused(telemetry: PlatformTelemetry, event: Dictionary, recovery: PlatformTelemetry.ObservationRoute = null,
-		departure: Departure = null) -> bool:
+# Only explicit pre-admission refusals are safe to repeat. Queued records
+# and transport retries belong to telemetry, including on a lost receipt.
+func _submit_needs_retry(telemetry: PlatformTelemetry, event: Dictionary, recovery: PlatformTelemetry.ObservationRoute = null,
+		departure: Departure = null, defer_interval_overflow := false) -> bool:
 	if departure != null:
 		if departure != _departure or departure.recorded or departure.submitting: return false
 		# A custom telemetry context callback can synchronously request exit.
 		departure.submitting = true
-	var before := telemetry._cpu_preparation_rejected_events
-	var result := telemetry.submit(event) if recovery == null else telemetry._submit(event, null, false, recovery)
+	# Only the SDK's own launch and draw observations get an early upload turn.
+	var early_startup: bool = event.event_name == LIFECYCLE_EVENT and event.payload.action in ["started", "first_playable_frame"]
+	var result: SdkDataResult
+	if recovery == null and not early_startup and not defer_interval_overflow:
+		result = telemetry.submit(event)
+	else:
+		result = telemetry._submit(event, null, false, recovery, early_startup, defer_interval_overflow)
 	# Admission permits a collector success projection, even if the receipt
 	# is lost. It proves neither delivery nor a playable draw.
 	if _is_start(event) and result.ok and result.data.get("accepted", 0) == 1:
@@ -736,7 +776,10 @@ func _submit_cpu_refused(telemetry: PlatformTelemetry, event: Dictionary, recove
 	if departure != null:
 		departure.submitting = false
 		departure.recorded = result.ok and result.data.get("accepted", 0) == 1
-	return result.ok and result.data.get("rejected") == 1 and telemetry._cpu_preparation_rejected_events > before
+	return result is PlatformTelemetry.AdmissionReceipt and result._retryable_admission and result.data.rejected == 1
+
+func _only_interval_pending() -> bool:
+	return _retry != null and _retry.events.is_empty() and not _retry.interval.is_empty()
 
 # No repeat of an accepted or filtered event, and no extra CPU allowance.
 # A closing observer can recheck its existing binding but cannot start a new one.
@@ -745,7 +788,8 @@ func _retry_admission() -> bool:
 	if pending == null: return false
 	if pending.frame == Engine.get_process_frames(): return true
 	pending.frame = Engine.get_process_frames()
-	pending.turns -= 1
+	if not pending.events.is_empty(): pending.turns -= 1
+	if not pending.interval.is_empty(): pending.interval_turns -= 1
 	var current := _read_scope(true)
 	var telemetry: PlatformTelemetry = _runtime.telemetry
 	if _scope != null and _scope.same_binding(current) and (_scope.kind_pending or _scope.kind == current.kind) and pending.route.current(telemetry):
@@ -755,10 +799,28 @@ func _retry_admission() -> bool:
 			var setting := "client_lifecycle_enabled" if event.event_name == LIFECYCLE_EVENT else "playtime_enabled"
 			if not ProjectSettings.get_setting("platform_sdk/" + setting, true) or not telemetry._routes_separately(event.event_name):
 				telemetry._stat_dropped += 1
-			elif _submit_cpu_refused(telemetry, event, pending.route, observation.departure):
-				if pending.turns > 0: return true
-				break
+			elif _submit_needs_retry(telemetry, event, pending.route, observation.departure):
+				if pending != _retry: return _retry != null
+				if pending.turns <= 0:
+					# Never promote an orphan behind a failed Web start.
+					if _has_deferred_start() or pending.interval.is_empty() or pending.interval_turns <= 0: break
+					telemetry._stat_dropped += pending.events.size()
+					pending.events.clear()
+				elif not pending.interval.is_empty() and pending.interval_turns <= 0:
+					telemetry._stat_dropped += 1
+					pending.interval = {}
+				return true
 			pending.events.pop_front()
+		if pending == _retry and not pending.interval.is_empty() and pending.events.is_empty() \
+				and pending.route.current(telemetry) and ProjectSettings.get_setting("platform_sdk/playtime_enabled", true):
+			# Let telemetry count a final capacity loss once, just as for direct submission.
+			var refused := _submit_needs_retry(telemetry, pending.interval, pending.route, null, pending.interval_turns > 0)
+			if pending != _retry: return _retry != null
+			if refused and pending.interval_turns > 0: return true
+			if refused: telemetry._stat_dropped += 1
+			pending.interval = {}
+			# A capability callback can synchronously enqueue a departure.
+			if not pending.events.is_empty(): return true
 	if pending == _retry: _end_admission_retry()
 	return false
 
@@ -766,10 +828,11 @@ func _retry_admission() -> bool:
 # a deferred start must neither block a failure nor be admitted afterwards.
 func _end_admission_retry() -> void:
 	if _retry == null: return
-	# Reentrant shutdown can interrupt start normalization. Revoke only
-	# that admission, leaving an in-progress diagnostic free to complete.
-	if _has_deferred_start(): _retry.route.admission_open = false
-	_runtime.telemetry._stat_dropped += _retry.events.size()
+	# Reentrant shutdown can interrupt normalization. Revoke a pending
+	# start or interval without disturbing an already accepted prefix.
+	if _has_deferred_start() or not _retry.interval.is_empty():
+		_retry.route.admission_open = false
+	_runtime.telemetry._stat_dropped += _retry.events.size() + int(not _retry.interval.is_empty())
 	_retry = null
 	if _closed: _settle_failure()
 

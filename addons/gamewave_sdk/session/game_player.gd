@@ -89,6 +89,8 @@ var _identity := ""
 var _participant := ""
 var _account := ""
 var _name := ""
+var _client_platform := ""
+var _is_bot := false
 var _incarnation := ""
 var _connection_id := 0
 var _retired := false
@@ -132,6 +134,13 @@ var id: String:
 ## profile subscription.
 var display_name: String:
 	get: return _name
+## Normalized client platform hint from runtime admission (for example "ios",
+## "android", "web", "macos", "windows", "desktop"), or "" when unavailable.
+var client_platform: String:
+	get: return _client_platform
+## Whether this player was admitted with a platform bot credential.
+var is_bot: bool:
+	get: return _is_bot
 
 func _check(writing := false) -> SdkResult:
 	var host: Node = _host.get_ref() if _host != null else null

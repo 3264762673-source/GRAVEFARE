@@ -11,6 +11,9 @@ extends Node
 signal playable_changed(playable: bool)
 ## Emitted after a stage is recorded for the current attempt, with a detached copy.
 signal stage_recorded(stage: StageRecord)
+## Emitted when a single main-thread frame between [method begin] and becoming playable
+## meets or exceeds [member stall_warning_ms], naming the gates still pending.
+signal frame_stalled(elapsed_ms: float, threshold_ms: float, pending_gates: Array[StringName])
 
 ## One recorded stage of an attempt: [code]generation[/code] (attempt token),
 ## [code]phase[/code], [code]elapsed_ms[/code] reported for the stage,
@@ -32,18 +35,38 @@ class StageRecord extends RefCounted:
 
 ## Most stage records kept per attempt; older ones are dropped first.
 const MAX_RECORDS := 64
+## Default single-frame stall warning threshold in milliseconds before the attempt is playable.
+const DEFAULT_STALL_WARNING_MS := 1000.0
+## Maximum frame stall warnings logged per attempt to keep diagnostics bounded.
+const MAX_STALL_WARNINGS := 16
 ## Print each stage record as a [code]GAMEWAVE_STARTUP[/code] JSON line.
 var log_enabled := false
+## Single-frame duration threshold in milliseconds above which [signal frame_stalled]
+## fires and a warning is logged while waiting for gates to become playable. Set to 0.0 or less to disable.
+var stall_warning_ms := DEFAULT_STALL_WARNING_MS
+## Number of main-thread frames during the current attempt that met or exceeded [member stall_warning_ms].
+var stall_warnings := 0
+## Longest single-frame stall duration in milliseconds observed before becoming playable in the current attempt.
+var max_frame_stall_ms := 0.0
 ## Current attempt token; incremented by [method begin] and when the node leaves the tree.
 var generation := 0
 ## Code passed to [method fail] for the current attempt, empty otherwise.
 var failure_code := ""
 var _began := 0
+var _last_frame_us := 0
 var _gates: Dictionary[StringName, bool] = {}
 var _records: Array[StageRecord] = []
 var _playable := false
 var _reported := false
 var _active := false
+
+func _enter_tree() -> void:
+	if _active and not _playable:
+		_last_frame_us = Time.get_ticks_usec()
+	set_process(_active and not _playable)
+
+func _ready() -> void:
+	set_process(_active and not _playable)
 
 ## Starts a new attempt with the given gates, all not ready, and clears the records.
 ## Returns the attempt token, or -1 for an empty/duplicate gate declaration.
@@ -57,10 +80,14 @@ func begin(required_gates: Array[StringName]) -> int:
 	_gates = gates
 	_records.clear()
 	_began = Time.get_ticks_usec()
+	_last_frame_us = _began if is_inside_tree() else 0
+	stall_warnings = 0
+	max_frame_stall_ms = 0.0
 	failure_code = ""
 	_reported = false
 	_active = true
 	_set_playable(false)
+	set_process(_active and not _playable and is_inside_tree())
 	return generation
 
 ## Marks [param gate] ready or not ready for [param attempt]. Records the gate when it
@@ -91,6 +118,8 @@ func fail(code: String, attempt: int) -> Error:
 	if code.is_empty(): return ERR_INVALID_PARAMETER
 	failure_code = code
 	_active = false
+	_last_frame_us = 0
+	set_process(false)
 	_set_playable(false)
 	_append(&"failed", 0.0, code, attempt)
 	return OK
@@ -124,7 +153,35 @@ func _current(attempt: int) -> bool:
 func _set_playable(value: bool) -> void:
 	if _playable == value: return
 	_playable = value
+	if _playable:
+		_last_frame_us = 0
+		set_process(false)
+	elif _active and is_inside_tree():
+		_last_frame_us = Time.get_ticks_usec()
+		set_process(true)
 	playable_changed.emit(value)
+
+func _process(_delta: float) -> void:
+	if not _active or _playable or not is_inside_tree():
+		set_process(false)
+		return
+	var now_us := Time.get_ticks_usec()
+	if _last_frame_us <= 0:
+		_last_frame_us = now_us
+		return
+	var elapsed_ms := float(maxi(0, now_us - _last_frame_us)) / 1000.0
+	_last_frame_us = now_us
+	if stall_warning_ms > 0.0 and is_finite(stall_warning_ms) and elapsed_ms >= stall_warning_ms and stall_warnings < MAX_STALL_WARNINGS:
+		stall_warnings += 1
+		max_frame_stall_ms = maxf(max_frame_stall_ms, elapsed_ms)
+		var pending: Array[StringName] = []
+		var pending_names: PackedStringArray = []
+		for gate: StringName in _gates:
+			if not _gates[gate]:
+				pending.append(gate)
+				pending_names.append(str(gate))
+		push_warning("GameWaveStartup: main-thread frame stalled for %.1f ms before playable (threshold %.1f ms, pending_gates=[%s])" % [elapsed_ms, stall_warning_ms, ", ".join(pending_names)])
+		frame_stalled.emit(elapsed_ms, stall_warning_ms, pending)
 
 func _append(phase: StringName, elapsed: float, code: String, attempt: int) -> void:
 	if attempt != generation: return
@@ -138,5 +195,7 @@ func _append(phase: StringName, elapsed: float, code: String, attempt: int) -> v
 
 func _exit_tree() -> void:
 	_active = false
+	_last_frame_us = 0
+	set_process(false)
 	generation += 1
 	_set_playable(false)

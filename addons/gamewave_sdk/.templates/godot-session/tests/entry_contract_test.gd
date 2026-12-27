@@ -59,6 +59,14 @@ func _run() -> void:
 	await process_frame
 	var scene: Node = load("res://scenes/Main.tscn").instantiate()
 	root.add_child(scene)
+	_check(platform._playtime._play_state == GameWave.PlayState.PLAYING and not scene.gameplay_input_blocked(), "2D template leaves play state PLAYING and input unblocked")
+	scene._suspend_3d_for_warmup()
+	_check(platform._playtime._play_state == GameWave.PlayState.WAITING and scene.gameplay_input_blocked(), "3D warmup suspension sets play state WAITING and blocks gameplay input")
+	scene._restore_3d_after_warmup()
+	_check(platform._playtime._play_state == GameWave.PlayState.PLAYING and not scene.gameplay_input_blocked(), "Restoring after warmup resets play state PLAYING and unblocks gameplay input")
+	scene._suspend_3d_for_warmup()
+	await scene.leave()
+	_check(platform._playtime._play_state == GameWave.PlayState.PLAYING and not scene.gameplay_input_blocked(), "Leaving during warmup restores play state PLAYING")
 	scene.join()
 	var ready_events: Array[int] = []
 	scene.session.on_ready.connect(func(_context: GameSessionContext) -> void: ready_events.append(1))

@@ -4,6 +4,7 @@
 extends Node
 
 const Policy := preload("./inactivity_policy.gd")
+const ConnectionNotice := preload("./connection_notice.gd")
 const NODE_NAME := "GameWaveInactivity"
 const SCRIPT_PATH := "res://addons/gamewave_sdk/session/inactivity_channel.gd"
 const REPORT_INTERVAL_MS := 1000
@@ -14,6 +15,8 @@ const VISIBILITY_DISPATCH_MS := 1000
 const FOCUS_CHECK_MS := 250
 const DesktopFocus := preload("../platform/adapters/godot/desktop_focus.gd")
 const Launch := preload("../platform/contracts/common/capability_launch.gd")
+const NoticeInputShield := preload("../platform/ui/notice_input_shield.gd")
+const OverlayScale := preload("../platform/ui/overlay_scale.gd")
 const WebHost := preload("../platform/adapters/godot/web_host.gd")
 const WebVisibility := preload("../platform/adapters/godot/web_visibility.gd")
 const HOST_ACTIVITY_TOPIC := "host.user_activity"
@@ -59,6 +62,12 @@ var _activity_input: Node
 var _notice := ""
 var _action: Button
 var _panel: PanelContainer
+var _notice_center: CenterContainer
+var _notice_margin: MarginContainer
+var _notice_content: VBoxContainer
+var _notice_base_theme: Theme
+var _notice_scale := 1.0
+var _last_notice_window_size := Vector2i.ZERO
 var _entry_scene := ""
 var _binding := 0
 var _departure_done := false
@@ -126,6 +135,8 @@ func _on_lifecycle(event: String, _details: Dictionary) -> void:
 		"app_foreground": _focus_changed(true)
 
 func _notification(what: int) -> void:
+	if what in [NOTIFICATION_WM_DPI_CHANGE, NOTIFICATION_WM_SIZE_CHANGED] and is_inside_tree() and is_instance_valid(_panel):
+		_resize_notice()
 	if _desktop_focus != null:
 		if _owns_desktop_focus and _desktop_focus.observe(what):
 			_set_presence(not _desktop_focus.foreground(), _desktop_focus.paused)
@@ -584,6 +595,11 @@ func connection_changed() -> void:
 	_next_report = 0
 
 func _process(_delta: float) -> void:
+	if not is_inside_tree(): return
+	if is_instance_valid(_notice_layer) and _notice_layer.visible:
+		var viewport := get_viewport()
+		if viewport is Window and (viewport as Window).size != _last_notice_window_size:
+			_resize_notice()
 	var now := Time.get_ticks_msec()
 	if not is_instance_valid(client) or policy == null:
 		_set_warning(0)
@@ -610,7 +626,7 @@ func confirm_foreground() -> bool:
 	return _focus == Focus.FOREGROUND and (not _uses_window_focus() or _probe_focus(Time.get_ticks_msec(), true))
 
 func _collect_activity(now: int) -> void:
-	if _activity_input == null: return
+	if _activity_input == null or not is_inside_tree(): return
 	# The provider returns the poll time for a held control. During review,
 	# consume only a newly admitted event, at its actual admission time.
 	if _focus == Focus.VERIFYING and _pending_input_ms < 0: return
@@ -695,6 +711,7 @@ func _refresh_notice() -> void:
 	if not is_inside_tree(): return
 	if _notice.is_empty():
 		if is_instance_valid(_notice_layer): _notice_layer.hide()
+		_sync_input_shield()
 		return
 	if not is_instance_valid(_banner):
 		_notice_layer = CanvasLayer.new()
@@ -703,24 +720,25 @@ func _refresh_notice() -> void:
 		_cover.color = GameWaveTheme.INK
 		_notice_layer.add_child(_cover)
 		_cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var center := CenterContainer.new()
-		_notice_layer.add_child(center)
-		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		GameWaveTheme.apply(center)
+		_notice_center = CenterContainer.new()
+		_notice_layer.add_child(_notice_center)
+		_notice_center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		GameWaveTheme.apply(_notice_center)
+		_notice_base_theme = _notice_center.theme
 		_panel = PanelContainer.new()
-		center.add_child(_panel)
-		var margin := MarginContainer.new()
+		_notice_center.add_child(_panel)
+		_notice_margin = MarginContainer.new()
 		for side: String in ["left", "top", "right", "bottom"]:
-			margin.add_theme_constant_override("margin_" + side, 24)
-		_panel.add_child(margin)
-		var content := VBoxContainer.new()
-		content.add_theme_constant_override("separation", 20)
-		margin.add_child(content)
+			_notice_margin.add_theme_constant_override("margin_" + side, 24)
+		_panel.add_child(_notice_margin)
+		_notice_content = VBoxContainer.new()
+		_notice_content.add_theme_constant_override("separation", 20)
+		_notice_margin.add_child(_notice_content)
 		_banner = Label.new()
 		_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		content.add_child(_banner)
+		_notice_content.add_child(_banner)
 		SdkText.bind_layout(_banner)
 		SdkText.assign(_banner, "text", func() -> String:
 			if _notice != "expired":
@@ -731,14 +749,17 @@ func _refresh_notice() -> void:
 			return message)
 		_action = Button.new()
 		_action.custom_minimum_size.y = 44
-		content.add_child(_action)
+		_notice_content.add_child(_action)
 		SdkText.assign(_action, "text", func() -> String:
-			return SdkText.text("sdk.inactivity.reenter", "Re-enter game") if _notice == "expired" else SdkText.text("sdk.inactivity.continue", "Keep playing"))
+			if _notice != "expired":
+				return SdkText.text("sdk.inactivity.continue", "Keep playing")
+			if not _departure_done:
+				return SdkText.text("sdk.inactivity.leaving", "Leaving…")
+			if _reentering:
+				return SdkText.text("sdk.inactivity.reentering", "Re-entering…")
+			return SdkText.text("sdk.inactivity.reenter", "Re-enter game"))
 		_action.pressed.connect(_activate_notice)
-		_notice_viewport = get_viewport()
-		if is_instance_valid(_notice_viewport) and not _notice_viewport.size_changed.is_connected(_resize_notice):
-			_notice_viewport.size_changed.connect(_resize_notice)
-		_resize_notice()
+	_bind_notice_viewport()
 	# A game's on_failed handler can mount a layer-100 retry screen after us.
 	# Keep the terminal action above both that screen and connection UI (110).
 	_notice_layer.layer = 111 if _notice == "expired" else 100
@@ -750,10 +771,77 @@ func _refresh_notice() -> void:
 	binding.refresh()
 	var action_binding: Node = _action.get_meta("_sdk_text_text")
 	action_binding.refresh()
+	_resize_notice()
+	_sync_input_shield()
+
+func _can_shield_input() -> bool:
+	if not is_inside_tree() or _notice.is_empty() or not is_instance_valid(_notice_layer) \
+			or not _notice_layer.visible or _notice_layer.is_queued_for_deletion() \
+			or not is_instance_valid(_action) or _action.is_queued_for_deletion() \
+			or not _action.is_visible_in_tree():
+		return false
+	var node: Node = self
+	while node != null:
+		if node.is_queued_for_deletion():
+			return false
+		node = node.get_parent()
+	return true
+
+func _sync_input_shield() -> void:
+	var active := _can_shield_input()
+	var modal := _notice == "expired"
+	var shield_layer := _notice_layer.layer if is_instance_valid(_notice_layer) else (111 if modal else 100)
+	NoticeInputShield.sync(get_viewport() if active else null, self, active, shield_layer, modal, _action, _can_shield_input)
+
+func _bind_notice_viewport() -> void:
+	var viewport := get_viewport()
+	if _notice_viewport == viewport: return
+	_unbind_notice_viewport()
+	_notice_viewport = viewport
+	if not is_instance_valid(_notice_viewport): return
+	if not _notice_viewport.size_changed.is_connected(_resize_notice):
+		_notice_viewport.size_changed.connect(_resize_notice)
+	if _notice_viewport is Window and not (_notice_viewport as Window).dpi_changed.is_connected(_resize_notice):
+		(_notice_viewport as Window).dpi_changed.connect(_resize_notice)
+	if not i18n.language_changed.is_connected(_resize_notice):
+		i18n.language_changed.connect(_resize_notice, CONNECT_DEFERRED)
+
+func _unbind_notice_viewport() -> void:
+	if i18n.language_changed.is_connected(_resize_notice):
+		i18n.language_changed.disconnect(_resize_notice)
+	if not is_instance_valid(_notice_viewport):
+		_notice_viewport = null
+		return
+	if _notice_viewport.size_changed.is_connected(_resize_notice):
+		_notice_viewport.size_changed.disconnect(_resize_notice)
+	if _notice_viewport is Window and (_notice_viewport as Window).dpi_changed.is_connected(_resize_notice):
+		(_notice_viewport as Window).dpi_changed.disconnect(_resize_notice)
+	_notice_viewport = null
+
+func _apply_notice_scale(scale: float) -> void:
+	if not is_equal_approx(scale, _notice_scale):
+		_notice_scale = scale
+		if is_instance_valid(_notice_center) and _notice_base_theme != null:
+			_notice_center.theme = OverlayScale.scale_theme(_notice_base_theme, scale)
+	if is_instance_valid(_notice_margin):
+		var inset := roundi(24.0 * scale)
+		for side: String in ["left", "top", "right", "bottom"]:
+			_notice_margin.add_theme_constant_override("margin_" + side, inset)
+	if is_instance_valid(_notice_content):
+		_notice_content.add_theme_constant_override("separation", roundi(20.0 * scale))
+	if is_instance_valid(_action):
+		_action.custom_minimum_size.y = roundi(44.0 * scale)
 
 func _resize_notice() -> void:
-	if not is_instance_valid(_panel) or get_viewport() == null: return
-	_panel.custom_minimum_size.x = minf(480.0, maxf(100.0, get_viewport().get_visible_rect().size.x - 48.0))
+	if not is_inside_tree() or not is_instance_valid(_panel): return
+	var viewport := get_viewport()
+	if viewport == null: return
+	if viewport is Window: _last_notice_window_size = (viewport as Window).size
+	var viewport_size := viewport.get_visible_rect().size
+	var scale := OverlayScale.fit_scale(
+		_panel, _banner, _action, 480.0, 48.0, 0.0,
+		viewport_size, OverlayScale.resolve(viewport), _apply_notice_scale)
+	_panel.custom_minimum_size.x = minf(480.0 * scale, maxf(100.0 * scale, viewport_size.x - 48.0 * scale))
 
 func departure_finished(owner: GameSession, confirmed: bool) -> void:
 	if client != owner or _notice != "expired": return
@@ -763,7 +851,10 @@ func departure_finished(owner: GameSession, confirmed: bool) -> void:
 	_focus_action.call_deferred()
 
 func _focus_action() -> void:
-	if _notice == "expired" and _departure_done and not _reentering:
+	if _notice == "expired" and _departure_done and not _reentering \
+			and is_inside_tree() and is_instance_valid(_action) and _action.is_inside_tree():
+		if Input.mouse_mode in [Input.MOUSE_MODE_CAPTURED, Input.MOUSE_MODE_HIDDEN, Input.MOUSE_MODE_CONFINED_HIDDEN]:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		_action.grab_focus()
 
 func _activate_notice() -> void:
@@ -787,12 +878,29 @@ func _activate_notice() -> void:
 func _restart_entry(binding: int) -> void:
 	# The endpoint outlives the departing client. A new binding supersedes
 	# queued clicks even when both entries use the same scene and policy.
-	if binding != _binding or not _reentering or _notice != "expired" or not _departure_done: return
+	if binding != _binding or not _reentering or _notice != "expired" or not _departure_done or not is_inside_tree(): return
+	var tree := get_tree()
+	if tree == null: return
 	# Restart the game entry scene instead of creating a hidden GameSession:
 	# each game's normal startup reattaches its own state and signal handlers.
 	# No game-specific callback, scene path, credentials or World ID is needed.
-	var result := get_tree().change_scene_to_file(_entry_scene) if not _entry_scene.is_empty() else ERR_FILE_NOT_FOUND
-	if binding != _binding: return
+	var scene: Node
+	if not _entry_scene.is_empty() and ResourceLoader.exists(_entry_scene, "PackedScene"):
+		var packed := load(_entry_scene) as PackedScene
+		if packed != null and packed.can_instantiate():
+			scene = packed.instantiate()
+	if binding != _binding or not _reentering or _notice != "expired" or not _departure_done or not is_inside_tree() or get_tree() != tree:
+		if scene != null: scene.free()
+		return
+	var result := ERR_FILE_NOT_FOUND
+	if scene != null:
+		ConnectionNotice.arm_retry(scene)
+		result = tree.change_scene_to_node(scene)
+		if result != OK:
+			ConnectionNotice.clear_retry(scene)
+			scene.free()
+	if binding != _binding:
+		return
 	if result != OK:
 		_reentering = false
 		_reentry_error = true
@@ -800,7 +908,7 @@ func _restart_entry(binding: int) -> void:
 		return
 	# Scene replacement retains SceneTree.pause; the old game's pause menu must
 	# not freeze a fresh entry. The SDK dialog itself always remains interactive.
-	get_tree().paused = false
+	tree.paused = false
 	_notice = ""
 	_refresh_notice()
 
@@ -843,7 +951,14 @@ func _expired(token: String) -> void:
 	policy.last_activity_ms = Time.get_ticks_msec() - policy.timeout_ms
 	expire_if_due()
 
+func _enter_tree() -> void:
+	if is_node_ready() and not _notice.is_empty():
+		_bind_notice_viewport()
+		_resize_notice()
+		_sync_input_shield()
+
 func _exit_tree() -> void:
+	NoticeInputShield.detach(self)
 	_close_host_activity()
 	if _stop_visibility.is_valid():
 		_stop_visibility.call()
@@ -851,9 +966,7 @@ func _exit_tree() -> void:
 	if is_instance_valid(_lifecycle_source) and _lifecycle_source.lifecycle_event.is_connected(_on_lifecycle):
 		_lifecycle_source.lifecycle_event.disconnect(_on_lifecycle)
 	_lifecycle_source = null
-	if is_instance_valid(_notice_viewport) and _notice_viewport.size_changed.is_connected(_resize_notice):
-		_notice_viewport.size_changed.disconnect(_resize_notice)
-	_notice_viewport = null
+	_unbind_notice_viewport()
 	if _api != null and _api.peer_packet.is_connected(_receive_hello):
 		_api.peer_packet.disconnect(_receive_hello)
 	if _pending == self: _pending = null

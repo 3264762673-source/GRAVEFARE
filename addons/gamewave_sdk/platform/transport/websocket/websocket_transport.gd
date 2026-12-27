@@ -29,6 +29,8 @@ const REMOTE_PEER_ID := 1
 const DEFAULT_CONNECT_TIMEOUT := 10.0
 const _POST_STALL_POLL_GAP_MSEC := 1000
 const _CONTROLLED_CONNECT_STALL_GRACE_MSEC := 4000
+const _CONTROLLED_CONNECT_GRACE_MIN_POLLS := 2
+const _CONTROLLED_CONNECT_STALL_HARD_CAP_MSEC := 8000
 const CapabilitySocket := preload("res://addons/gamewave_sdk/platform/transport/websocket/capability_socket.gd")
 const OpenProbe := preload("res://addons/gamewave_sdk/platform/diagnostics/lobby_open_probe.gd")
 
@@ -59,10 +61,14 @@ var _last_poll_msec := 0
 var _last_poll_gap_msec := 0
 var _last_stall_msec := -1
 var _poll_count := 0
+var _last_poll_frame := -1
+var _polled_early_frame := -1
 var _connect_started_msec := 0
 var _connect_deadline_msec := 0
 var _connect_stall_grace_used := false
 var _connect_grace_deadline_msec := 0
+var _connect_grace_hard_deadline_msec := 0
+var _connect_grace_started_poll_count := 0
 var _closing := false
 var _launch_retired := false
 var _native_ambiguous_proto_close := false
@@ -190,6 +196,9 @@ func get_multiplayer_peer() -> MultiplayerPeer:
 
 
 func _process(delta: float) -> void:
+	if _polled_early_frame == Engine.get_process_frames():
+		_polled_early_frame = -1
+		return
 	_poll_transport(delta)
 
 
@@ -213,9 +222,13 @@ func _connect_transport(options: Dictionary) -> Error:
 	_last_poll_gap_msec = 0
 	_last_stall_msec = -1
 	_poll_count = 0
+	_last_poll_frame = -1
+	_polled_early_frame = -1
 	_connect_deadline_msec = maxi(0, int(options.get("_connect_deadline_msec", 0)))
 	_connect_stall_grace_used = false
 	_connect_grace_deadline_msec = 0
+	_connect_grace_hard_deadline_msec = 0
+	_connect_grace_started_poll_count = 0
 	_max_receive_bytes = clampi(int(options.get("max_receive_bytes", MAX_RELIABLE_PACKET_BYTES)), MAX_RELIABLE_PACKET_BYTES, 1024 * 1024)
 	var protocols: Variant = options.get("subprotocols", [])
 	if not (protocols is Array or protocols is PackedStringArray):
@@ -290,6 +303,7 @@ func _poll_transport(_delta: float) -> void:
 	if _last_poll_gap_msec >= _POST_STALL_POLL_GAP_MSEC:
 		_last_stall_msec = now
 	_poll_count += 1
+	_last_poll_frame = Engine.get_process_frames()
 	if _open_probe != null: _open_probe.poll_started()
 	socket.poll()
 	if _open_probe != null: _open_probe.poll_finished()
@@ -313,15 +327,16 @@ func _poll_transport(_delta: float) -> void:
 		_fail_connection(&"WEBSOCKET_CLOSED", ERR_CONNECTION_ERROR)
 		return
 	if state == STATE_CONNECTING:
-		if _connect_stall_grace_used and now >= _connect_grace_deadline_msec:
-			_fail_connection(&"WEBSOCKET_CONNECT_TIMEOUT", ERR_TIMEOUT)
-			return
 		if socket_state == WebSocketPeer.STATE_OPEN:
 			if _open_probe != null:
 				_open_probe.observed_open()
 				_open_probe = null
 			# WebSocket does not negotiate a player peer ID; 0 only means this connection provides no such identity.
 			_mark_connected(0)
+		elif _connect_stall_grace_used:
+			if _is_connect_grace_expired(now):
+				_fail_connection(&"WEBSOCKET_CONNECT_TIMEOUT", ERR_TIMEOUT)
+				return
 		elif now - _connect_started_msec >= _connect_timeout_msec:
 			if _grant_controlled_connect_stall_grace(now):
 				return
@@ -373,10 +388,14 @@ func _close_transport() -> void:
 	_last_poll_gap_msec = 0
 	_last_stall_msec = -1
 	_poll_count = 0
+	_last_poll_frame = -1
+	_polled_early_frame = -1
 	_connect_started_msec = 0
 	_connect_deadline_msec = 0
 	_connect_stall_grace_used = false
 	_connect_grace_deadline_msec = 0
+	_connect_grace_hard_deadline_msec = 0
+	_connect_grace_started_poll_count = 0
 	url = ""
 
 
@@ -396,6 +415,18 @@ func _poll_count_value() -> int:
 	return _poll_count
 
 
+func _has_polled_this_frame() -> bool:
+	return _last_poll_frame == Engine.get_process_frames()
+
+
+func _poll_for_frame() -> void:
+	var current_frame := Engine.get_process_frames()
+	if _last_poll_frame == current_frame:
+		return
+	_polled_early_frame = current_frame
+	_poll_transport(0.0)
+
+
 func _last_poll_gap_value(now: int = -1) -> int:
 	var gap := _last_poll_gap_msec
 	if _has_poll_timestamp:
@@ -412,11 +443,31 @@ func _connect_grace_deadline_value() -> int:
 	return _connect_grace_deadline_msec if _connect_stall_grace_used else 0
 
 
+func _connect_grace_hard_deadline_value() -> int:
+	return _connect_grace_hard_deadline_msec if _connect_stall_grace_used else 0
+
+
+func _connect_grace_started_poll_count_value() -> int:
+	return _connect_grace_started_poll_count if _connect_stall_grace_used else 0
+
+
+func _is_connect_grace_expired(now: int) -> bool:
+	if not _connect_stall_grace_used:
+		return false
+	if now < _connect_grace_deadline_msec:
+		return false
+	if _poll_count - _connect_grace_started_poll_count < _CONTROLLED_CONNECT_GRACE_MIN_POLLS \
+			and now < _connect_grace_hard_deadline_msec:
+		return false
+	return true
+
+
 func _grant_controlled_connect_stall_grace(now: int) -> bool:
 	# Controlled capability sockets pump inbound host frames asynchronously across
 	# IPC rather than inside poll(). After a main-thread stall on an unbounded
-	# open, allow one bounded drain window so an already-opened host socket can be
-	# observed before declaring connect timeout.
+	# open, allow one bounded drain window (and at least _CONTROLLED_CONNECT_GRACE_MIN_POLLS
+	# post-grace polls under a strict hard cap) so an already-opened host socket
+	# can be observed before declaring connect timeout.
 	if _capability_socket == null or _connect_deadline_msec > 0:
 		return false
 	if not _connect_stall_grace_used:
@@ -425,10 +476,12 @@ func _grant_controlled_connect_stall_grace(now: int) -> bool:
 		if _last_poll_gap_msec < stall_threshold and not recent_stall:
 			return false
 		_connect_stall_grace_used = true
+		_connect_grace_started_poll_count = _poll_count
 		var grace_ms := mini(_CONTROLLED_CONNECT_STALL_GRACE_MSEC, _connect_timeout_msec)
 		_connect_grace_deadline_msec = now + grace_ms
+		_connect_grace_hard_deadline_msec = now + mini(_CONTROLLED_CONNECT_STALL_HARD_CAP_MSEC, grace_ms * 2)
 		return true
-	return now < _connect_grace_deadline_msec
+	return not _is_connect_grace_expired(now)
 
 
 func _exit_tree() -> void:

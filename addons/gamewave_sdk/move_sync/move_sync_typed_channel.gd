@@ -55,6 +55,7 @@ class Peer extends RefCounted:
 	var refusal_code := "SYNC_SCHEMA_MISMATCH"
 	var state_sets: bool = false
 	var latest_recovery := false
+	var remote_birth_repair := false
 	var state_turn: StateTurn
 	var character_offer: Callable
 	var offer_expires_ms: int
@@ -122,6 +123,7 @@ var _delivery_scopes: Dictionary[int, DeliveryScope] = {}
 var _window_requested := false
 var _offered_profile := ""
 var _client_latest := false
+var _client_remote_birth_announced := false
 var _last_recovery_staged := 0
 var _trace_counts: Dictionary[String, int] = {}
 
@@ -136,6 +138,7 @@ func setup(runtime: Node, catalog: SimulationCatalog) -> Error:
 	if _window_requested and not _delivery._transport_valid(): return ERR_INVALID_PARAMETER
 	_offered_profile = ""
 	_client_latest = false
+	_client_remote_birth_announced = false
 	if _window_requested:
 		for stream: String in ["sdk.reliable", "sdk.state", "sdk.recovery", "sdk.controls", "sdk.installation"]:
 			var policy := DeliveryPolicy.new()
@@ -227,6 +230,12 @@ func _uses_latest_recovery(peer: int) -> bool:
 	return is_ready(peer) and _peers.has(peer) and _peers[peer].latest_recovery
 
 
+func _uses_remote_birth_repair(peer: int) -> bool:
+	if _api == null or not _window_requested: return false
+	if not _api.is_server(): return _client_ready and _client_latest
+	return is_ready(peer) and _peers.has(peer) and _peers[peer].latest_recovery and _peers[peer].remote_birth_repair
+
+
 func wait_for_peer(peer: int) -> void:
 	if peer == 1 or _peers.has(peer): return
 	var entry := Peer.new()
@@ -272,6 +281,7 @@ func stop() -> void:
 	_recovery_submissions.clear()
 	_unbind_channels()
 	_client_ready = false
+	_client_remote_birth_announced = false
 	if _packet_bridge != null and _packet_bridge.unclaimed.is_connected(_receive):
 		_packet_bridge.unclaimed.disconnect(_receive)
 	_packet_bridge = null
@@ -578,6 +588,14 @@ func _receive(peer: int, packet: PackedByteArray) -> void:
 	if envelope.get("recipient") != expected:
 		_trace(peer, "reject_message", "recipient_scope")
 		return
+	if _api.is_server() and envelope.type == "remote_birth_repair":
+		if envelope.data.is_empty() and _peers.has(peer) and _peers[peer].latest_recovery:
+			_peers[peer].remote_birth_repair = true
+		return
+	if not _api.is_server() and peer == 1 and _client_latest and not _client_remote_birth_announced \
+			and envelope.type in ["lifecycle", "lifecycle_progress"]:
+		if send(1, "remote_birth_repair", {}, true) == OK:
+			_client_remote_birth_announced = true
 	var metrics := SessionMetrics.instance()
 	if metrics != null and not _api.is_server(): metrics._bind_sync_connection(_diagnostic_id)
 	if envelope.type in ["state", "baseline", "state_set"] and envelope.data.get("tick") is int and envelope.data.get("map_epoch") is int:
@@ -667,21 +685,123 @@ func _prune_delivery(peer: int, manifest: RefCounted, observer: RefCounted) -> v
 			and previous.visit == manifest.visit and is_same(previous.periods, manifest.periods):
 		return
 	# A lifecycle may be rebuilt with identical permissions. Keep byte equality
-	# as the cancellation rule and only reuse immutable period dictionaries.
+	# as the cancellation rule and freeze a snapshot when periods are mutable.
 	var scope := DeliveryScope.new()
 	scope.nonce = observer.nonce
 	scope.map_epoch = manifest.map_epoch
 	scope.visit = manifest.visit
-	if manifest.periods.is_read_only(): scope.periods = manifest.periods
-	scope.encoded = var_to_bytes([scope.nonce, scope.map_epoch, scope.visit, manifest.periods])
+	scope.periods = manifest.periods if manifest.periods.is_read_only() else manifest.periods.duplicate()
+	scope.encoded = var_to_bytes([scope.nonce, scope.map_epoch, scope.visit, scope.periods])
 	_delivery_scopes[peer] = scope
 	if previous != null and previous.encoded == scope.encoded: return
+	var same_visit := previous != null and previous.nonce == scope.nonce \
+		and previous.map_epoch == scope.map_epoch and previous.visit == scope.visit
+	if same_visit:
+		if _peers.has(peer):
+			_peers[peer].character_offer = Callable()
+		var superset := true
+		for key: String in previous.periods:
+			if scope.periods.get(key, -1) != previous.periods[key]:
+				superset = false
+				break
+		if superset:
+			# Pure visibility additions leave every in-flight baseline authorized
+			# for the exact same (nonce, map_epoch, visit, key, period). Discard only
+			# ordinary multi-entity snapshots on sdk.state whose old revision coverage
+			# would otherwise prevent DeliveryWindow coalescing across additions.
+			var state_ch: TransportChannel = _channels.get("sdk.state")
+			if state_ch != null:
+				state_ch._cancel_pending_matching(peer, func(coverage_bytes: PackedByteArray) -> bool:
+					return _is_ordinary_state_coverage(coverage_bytes))
+			return
+		# Some existing entity left or changed period in the same Visit: discard
+		# obsolete ordinary sdk.state snapshots and only revoked single-entity
+		# baselines on both sdk.state and sdk.recovery so surviving entities keep
+		# their in-flight window batches, retransmissions and submission proofs.
+		for stream: String in ["sdk.state", "sdk.recovery"]:
+			var ch: TransportChannel = _channels.get(stream)
+			if ch == null: continue
+			var selective := ch._cancel_pending_matching(peer, func(coverage_bytes: PackedByteArray) -> bool:
+				return (stream == "sdk.state" and _is_ordinary_state_coverage(coverage_bytes)) \
+					or _coverage_revoked(coverage_bytes, scope))
+			if selective != OK:
+				ch.cancel_pending(peer)
+				if _recovery_submissions.has(peer): _recovery_submissions[peer].erase(stream)
+				if stream == "sdk.state" and _peers.has(peer): _peers[peer].state_turn = null
+			elif _recovery_submissions.has(peer) and _recovery_submissions[peer].has(stream):
+				var pending: Dictionary = _recovery_submissions[peer][stream]
+				for sequence: int in pending.keys():
+					var item: RecoverySubmission = pending[sequence]
+					var revoked := item == null or item.view != scope.nonce or item.map_epoch != scope.map_epoch or item.visit != scope.visit
+					if not revoked:
+						for entry: Array in item.entries:
+							if scope.periods.get(entry[0], -1) != entry[1]:
+								revoked = true
+								break
+					if revoked:
+						pending.erase(sequence)
+						if stream == "sdk.state" and _peers.has(peer) and _peers[peer].state_turn != null \
+								and _peers[peer].state_turn.batch == sequence:
+							_peers[peer].state_turn = null
+		return
 	_recovery_submissions.erase(peer)
 	if _peers.has(peer):
 		_peers[peer].state_turn = null
 		_peers[peer].character_offer = Callable()
 	for stream: String in ["sdk.state", "sdk.recovery"]:
 		if _channels.has(stream): _channels[stream].cancel_pending(peer)
+
+
+static func _is_ordinary_state_coverage(coverage_bytes: PackedByteArray) -> bool:
+	if coverage_bytes.is_empty(): return false
+	var decoded: Variant = bytes_to_var(coverage_bytes)
+	return decoded is Array and decoded.size() >= 5 and decoded[4] == false
+
+
+static func _coverage_matches_entity(coverage_bytes: PackedByteArray, key: String, period: int) -> bool:
+	if coverage_bytes.is_empty(): return false
+	var decoded: Variant = bytes_to_var(coverage_bytes)
+	if not decoded is Array or decoded.size() < 6 or decoded[4] != true: return false
+	for index: int in range(5, decoded.size()):
+		var entry: Variant = decoded[index]
+		if entry is Array and entry.size() == 2 and entry[0] == key and entry[1] == period:
+			return true
+	return false
+
+
+func _cancel_entity_recovery(peer: int, key: String, period: int) -> void:
+	for stream: String in ["sdk.recovery", "sdk.state"]:
+		var ch: TransportChannel = _channels.get(stream)
+		if ch != null:
+			ch._cancel_pending_matching(peer, func(coverage_bytes: PackedByteArray) -> bool:
+				return _coverage_matches_entity(coverage_bytes, key, period))
+		if _recovery_submissions.has(peer) and _recovery_submissions[peer].has(stream):
+			var pending: Dictionary = _recovery_submissions[peer][stream]
+			for sequence: int in pending.keys():
+				var item: RecoverySubmission = pending[sequence]
+				if item == null:
+					pending.erase(sequence)
+					continue
+				for entry: Array in item.entries:
+					if entry[0] == key and entry[1] == period:
+						pending.erase(sequence)
+						if stream == "sdk.state" and _peers.has(peer) and _peers[peer].state_turn != null \
+								and _peers[peer].state_turn.batch == sequence:
+							_peers[peer].state_turn = null
+						break
+
+
+static func _coverage_revoked(coverage_bytes: PackedByteArray, scope: DeliveryScope) -> bool:
+	if coverage_bytes.is_empty(): return true
+	var decoded: Variant = bytes_to_var(coverage_bytes)
+	if not decoded is Array or decoded.size() < 6: return true
+	if decoded[0] != scope.map_epoch or decoded[1] != scope.visit or decoded[3] != scope.nonce:
+		return true
+	for index: int in range(5, decoded.size()):
+		var entry: Variant = decoded[index]
+		if not entry is Array or entry.size() != 2: return true
+		if scope.periods.get(entry[0], -1) != entry[1]: return true
+	return false
 
 
 func _can_offer_character_repair(peer: int) -> bool:
@@ -820,7 +940,11 @@ func _stage_state(peer: int, stream: String, bytes: PackedByteArray, payload: Di
 	# Delivery already owns this baseline's bytes, repair and submission tick.
 	# Re-staging every entity each physics tick can otherwise evict an initial
 	# fragmented flight through sequence-window churn before it completes.
-	if baseline and _channels[stream]._has_pending_coverage(peer, coverage): return OK
+	if baseline:
+		if _channels[stream]._has_pending_coverage(peer, coverage): return OK
+		if _channels[stream]._has_pending_coverage_matching(peer, func(existing: PackedByteArray) -> bool:
+			return _same_baseline_entity_coverage(existing, payload)):
+			return OK
 	# Never evict in-flight per-entity baselines when more entities than batch_window
 	# need initial recovery; remaining entities stage as in-flight batches confirm.
 	if baseline and stream == "sdk.recovery" and _channels[stream]._recovery_window_full(peer): return ERR_SKIP
@@ -878,3 +1002,20 @@ static func _state_coverage(payload: Dictionary) -> PackedByteArray:
 	var coverage: Array = [payload.map_epoch, payload.visit, payload.revision, payload.view, payload.baseline]
 	for entry: Array in payload.entries: coverage.append([entry[0], entry[1]])
 	return var_to_bytes(coverage)
+
+
+# Unrelated manifest revisions must not duplicate an already in-flight baseline
+# for the exact same (map_epoch, visit, view, key, period).
+static func _same_baseline_entity_coverage(existing_bytes: PackedByteArray, payload: Dictionary) -> bool:
+	if existing_bytes.is_empty() or not payload.get("baseline", false): return false
+	if not payload.has_all(["map_epoch", "visit", "view", "entries"]): return false
+	var decoded: Variant = bytes_to_var(existing_bytes)
+	if not decoded is Array or decoded.size() != 5 + payload.entries.size(): return false
+	if decoded[0] != payload.map_epoch or decoded[1] != payload.visit or decoded[3] != payload.view or decoded[4] != true:
+		return false
+	for index: int in payload.entries.size():
+		var entry: Array = payload.entries[index]
+		var prev: Variant = decoded[5 + index]
+		if not prev is Array or prev.size() != 2 or prev[0] != entry[0] or prev[1] != entry[1]:
+			return false
+	return true

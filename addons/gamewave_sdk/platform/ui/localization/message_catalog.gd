@@ -1,7 +1,7 @@
 extends RefCounted
 ## A game-owned, bundled catalog. No network, UI traversal or code execution.
 
-const LANGUAGES := ["en", "id", "fil", "zh", "zh-hant", "de", "es", "fr", "it", "nl", "pl", "pt", "ru", "ja", "ko", "tr", "th", "vi", "ro"]
+const LANGUAGES := ["en", "id", "fil", "zh", "zh-hant", "de", "es", "fr", "it", "nl", "pl", "pt", "ru", "ja", "ko", "tr", "th", "vi", "ms", "ro", "uk", "bg", "sv", "no", "da", "hi", "bn", "ta", "te"]
 const CATEGORIES := ["zero", "one", "two", "few", "many", "other"]
 var source_language := ""
 var _messages: Dictionary = {}
@@ -72,14 +72,17 @@ func _translation(entry: Variant, language: String, key: String, original: Strin
 ## CLDR 48 cardinal rules restricted to nonnegative integers (v=0, e=0).
 static func plural_category(language: String, count: int) -> String:
 	match language:
-		"en", "de", "nl": return "one" if count == 1 else "other"
+		"en", "de", "nl", "bg", "sv", "no", "da", "ta", "te":
+			return "one" if count == 1 else "other"
+		"hi", "bn":
+			return "one" if count == 0 or count == 1 else "other"
 		"fr", "pt":
 			if count == 0 or count == 1: return "one"
 			return "many" if count > 0 and count % 1000000 == 0 else "other"
 		"es", "it":
 			if count == 1: return "one"
 			return "many" if count > 0 and count % 1000000 == 0 else "other"
-		"ru":
+		"ru", "uk":
 			var last := count % 10
 			var last_two := count % 100
 			if last == 1 and last_two != 11: return "one"
@@ -91,6 +94,11 @@ static func plural_category(language: String, count: int) -> String:
 			var last_two := count % 100
 			if last >= 2 and last <= 4 and (last_two < 12 or last_two > 14): return "few"
 			return "many"
+		"ro":
+			if count == 1: return "one"
+			var last_two := count % 100
+			if count == 0 or (last_two >= 1 and last_two <= 19): return "few"
+			return "other"
 		"fil": return "other" if count % 10 in [4, 6, 9] else "one"
 		_: return "other"
 

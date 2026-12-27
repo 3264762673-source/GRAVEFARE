@@ -230,14 +230,25 @@ func submit_diagnostic(event: MapTransferDiagnostic) -> void:
 
 # Internal lifetime observers own their bounded, payload-free records. They use
 # the existing queue and delivery policy without consuming entry span budgets.
-func _submit_lifetime(event_name: String, record: Dictionary) -> void:
-	if _finished or not is_instance_valid(_sink): return
+func _submit_lifetime(event_name: String, record: Dictionary, immediate: bool = false) -> bool:
+	if _finished or not is_instance_valid(_sink): return false
 	if _sink.has_method("record_event"):
+		if immediate:
+			return bool(_sink.call("record_event", event_name, record))
 		_sink.call_deferred("record_event", event_name, record)
+		return true
 	elif _sink.has_method("submit"):
-		_sink.call_deferred("submit", [{"event_name": event_name, "schema_version": "1",
+		var batch := [{"event_name": event_name, "schema_version": "1",
 			"timestamp_ms": int(Time.get_unix_time_from_system() * 1000.0),
-			"monotonic_ms": Time.get_ticks_msec(), "payload": record}])
+			"monotonic_ms": Time.get_ticks_msec(), "payload": record}]
+		if immediate:
+			var res: Variant = _sink.call("submit", batch)
+			if res is SdkDataResult:
+				return bool(res.ok) and int(res.data.get("accepted", 0)) > 0
+			return res != false
+		_sink.call_deferred("submit", batch)
+		return true
+	return false
 
 
 ## Current in-memory metrics without emitting a snapshot.
@@ -593,7 +604,12 @@ func _resolve_sink() -> Variant:
 ## default routing complete without every game repeating the list; a sink that
 ## already routes explicitly is left alone.
 func _declare_separate_host_names(telemetry: Variant) -> void:
-	if not (telemetry is Object) or not telemetry.has_method("configure"):
+	if not (telemetry is Object):
+		return
+	if telemetry.has_method("register_default_separate_host_event_names"):
+		telemetry.call("register_default_separate_host_event_names", SEPARATE_HOST_EVENT_NAMES.duplicate())
+		return
+	if not telemetry.has_method("configure"):
 		return
 	var declared: Variant = telemetry.get("separate_host_event_names")
 	if declared is Array and not (declared as Array).is_empty():

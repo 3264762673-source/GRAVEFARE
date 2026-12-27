@@ -77,7 +77,7 @@ static func open(host: Node, session_options: Dictionary = {}) -> GameRoomServic
 	host.add_child(service)
 	return service
 
-func _ensure_gateway() -> GameRoomResult:
+func _ensure_gateway(allow_control_reset: bool = true) -> GameRoomResult:
 	if _closed or not is_inside_tree(): return _Gateway.cancelled()
 	if _gateway == null:
 		if GameSession.instance() != null: return _occupied()
@@ -91,7 +91,7 @@ func _ensure_gateway() -> GameRoomResult:
 		_platform.set_meta(_OWNER_KEY, weakref(self))
 		_gateway = _make_gateway(_platform)
 		_gateway.room_changed.connect(_on_room_changed)
-	var result: GameRoomResult = await _gateway.prepare()
+	var result: GameRoomResult = await _gateway.prepare(allow_control_reset)
 	return result
 
 func _make_gateway(platform: Node) -> RefCounted:
@@ -106,7 +106,7 @@ func list(query: GameRoomQuery = null) -> GameRoomResult:
 	_list_serial += 1
 	var serial := _list_serial
 	var generation := _generation
-	var prepared := await _ensure_gateway()
+	var prepared := await _ensure_gateway(not _busy and _room == null and not is_instance_valid(_session))
 	if not _current(generation) or serial != _list_serial: return _Gateway.cancelled()
 	if not prepared.ok: return _record_failure(prepared)
 	var result: GameRoomResult = await _gateway.list_rooms(supplied)
@@ -130,7 +130,7 @@ func create(spec: GameRoomSpec) -> GameRoomResult:
 		return _creation_unconfirmed()
 	var generation := _begin(Status.ENTERING)
 	if not _current(generation): return _Gateway.cancelled()
-	var prepared := await _ensure_gateway()
+	var prepared := await _ensure_gateway(true)
 	if not _current(generation): return _Gateway.cancelled()
 	if not prepared.ok: return _finish(prepared)
 	if _gateway.runtime_kind == "world" and not _has_player_scene(): return _finish(_player_scene_required())
@@ -162,7 +162,7 @@ func join(selected_room: GameRoomInfo) -> GameRoomResult:
 	var selected := selected_room.copy()
 	var generation := _begin(Status.ENTERING)
 	if not _current(generation): return _Gateway.cancelled()
-	var prepared := await _ensure_gateway()
+	var prepared := await _ensure_gateway(true)
 	if not _current(generation): return _Gateway.cancelled()
 	if not prepared.ok: return _finish(prepared)
 	if selected.game_id != _gateway.game_id or selected.release_id != _gateway.release_id or selected.region_id != _gateway.region_id \

@@ -52,6 +52,13 @@ Symptoms without an error code, with the section that explains the cause:
 - **Remote players stutter or spin the wrong way:** only `_move_state()` is interpolated, and a body that
   turns past half a circle needs `quaternion`, not `rotation`:
   [where a Character's values go](../move_sync/README.md#where-a-characters-values-go-and-what-_move_tick-may-do).
+- **Mobile client disconnects immediately after returning from background within 1 minute, server silently removes the peer, or UDP renewal fails on membership loss (for example HTTP `403` / `409` `NOT_A_MEMBER` or `WORLD_VISIT_CLOSING`):**
+  high-frequency raw `@rpc(..., "reliable")` calls sent while the client is suspended can fill the
+  World UDP Resume reliable replay suffix (failing closed on the server and closing the Visit before
+  renewal). On SDK `1.5.30+`, check server logs for the `WARN` `native_enet` `udp_backlog_overflow`
+  event (`backlog_packets`, `retained_bytes`, `silence_ms`, `unreachable`):
+  [World UDP recovery](session.md#world-udp-recovery) and
+  [Reliable delivery during World UDP route repair](delivery.md#reliable-delivery-during-world-udp-route-repair).
 
 ## Gameplay
 
@@ -98,6 +105,7 @@ do not automatically migrate existing game scenes, models or synchronization mod
 | Persistent rankings | [Leaderboards](leaderboards.md) |
 | Owner-adjustable gameplay values | [Game Config](game-config.md) |
 | Server-emitted owner analytics | [Custom metrics](custom-metrics.md) |
+| Capture funnel steps, currency changes and rejected actions | [Server business events](custom-metrics.md#record-an-individual-business-event) |
 | Correlate client, server and custom World stream lag | [Lag diagnostics](lag-diagnostics.md) |
 | Control diagnostic verbosity and read runtime logs | [Log levels](logging.md) |
 | Inspect local logs and current client diagnostics | [Client console](console.md) |
@@ -114,7 +122,7 @@ do not automatically migrate existing game scenes, models or synchronization mod
 | Download content on demand | [Resource packs](../assets/docs/resource-packs.md) |
 | Prepare visual chunks across frames | [Content preparation](../assets/docs/startup.md) |
 | Warm up 3D shaders and coordinate session entry | [Shader warmup](../assets/docs/shader-warmup.md) |
-| Upgrade from the old separate packages | [Single-package migration](package-migration.md) |
+| Upgrade an existing game across SDK releases or from old separate packages | [Upgrade checklist and package migration](package-migration.md) |
 | Choose the upgrade path: removed Character API or independent legacy MoveSync | [Movement synchronization update](movement-sync-update.md) |
 
 ## Versions and ownership

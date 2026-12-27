@@ -99,11 +99,14 @@ var _client_id := ""
 var _session_id := ""
 var _received_seq := 0
 var terminal_control_error: SdkDataResult
+var last_launch_retired := false
 const MAX_INFLIGHT_MUTATIONS := 16
 const IDLE_PROBE_INTERVAL_MSEC := 5000
 const IDLE_PROBE_TIMEOUT_SECONDS := 6.0
 const _POST_STALL_POLL_GAP_MSEC := 1000
 const _CONTROLLED_POST_STALL_GRACE_MSEC := 4000
+const _CONTROLLED_CONNECT_GRACE_MIN_POLLS := 2
+const _CONTROLLED_CONNECT_STALL_HARD_CAP_MSEC := 8000
 var _last_received_msec := 0
 const RECOVERABLE_COMMANDS := ["lobby_create", "lobby_join", "lobby_start", "match_play"]
 const COMMAND_RETENTION_MSEC := 24 * 60 * 60 * 1000
@@ -132,6 +135,7 @@ class CommandRequest extends "res://addons/gamewave_sdk/platform/contracts/commo
 	var match_receipt_needs_restore := false
 	var upgrade_uncertain := false # An earlier Upgrade may already have committed this staged entry.
 	var upgrade_taken := false
+	var terminal_close_error: SdkDataResult
 	var merged_world_init := false
 	var world_deadline_known := false
 	var initial_create := false
@@ -169,6 +173,7 @@ func set_command_identity(user_id: String, client_id: String, session_id: String
 	_client_id = client_id
 	_session_id = session_id
 	terminal_control_error = null
+	last_launch_retired = false
 
 func command_outcomes() -> Array[Dictionary]:
 	var output: Array[Dictionary] = []
@@ -224,6 +229,7 @@ func connect_socket(timeout: int = 10, deadline_msec: int = 0) -> SdkDataResult:
 			await pending_operation.finished
 		return pending_operation.result
 	_closed = false
+	last_launch_retired = false
 	generation += 1
 	var operation := Pending.new()
 	_connecting = operation
@@ -255,6 +261,7 @@ func connect_socket_ticket(socket_ticket: String, timeout: int = 10) -> SdkDataR
 		await pending_operation.finished
 		return pending_operation.result
 	_closed = false
+	last_launch_retired = false
 	generation += 1
 	var operation := Pending.new()
 	_connecting = operation
@@ -356,12 +363,15 @@ func _connect_with_ticket(socket_ticket: String, timeout: int, attempt: int, ope
 	if error != OK:
 		var failure_code: StringName = _transport.last_error_code if _transport is Transport and not _transport.last_error_code.is_empty() else &"WEBSOCKET_CONNECT_FAILED"
 		var launch_retired: bool = _transport is Transport and _transport._is_launch_retired()
+		last_launch_retired = launch_retired
 		_finish_connect(operation, Result.failure("WEBSOCKET_CONNECT_FAILED", "Unable to start lobby WebSocket connection", _handshake_failure_status(failure_code, error, -1, launch_retired)))
 		return
 	var deadline := connect_started_msec + timeout * 1000
 	if deadline_msec > 0:
 		deadline = mini(deadline, deadline_msec)
 	var connect_stall_grace_used := false
+	var connect_grace_hard_deadline := 0
+	var connect_grace_started_poll_count := 0
 	while operation.result == null and attempt == generation and _transport == transport:
 		var now := Time.get_ticks_msec()
 		if deadline_msec <= 0 and not connect_stall_grace_used and is_instance_valid(_transport) and _transport.has_method("_connect_grace_deadline_value"):
@@ -369,8 +379,34 @@ func _connect_with_ticket(socket_ticket: String, timeout: int, attempt: int, ope
 			if transport_grace > 0:
 				connect_stall_grace_used = true
 				deadline = transport_grace
-		var enforce_deadline := deadline_msec > 0 or connect_stall_grace_used
-		if (not enforce_deadline or now < deadline) and _hello_received and _transport.is_connected_to_transport():
+				connect_grace_hard_deadline = int(_transport._connect_grace_hard_deadline_value()) if _transport.has_method("_connect_grace_hard_deadline_value") else transport_grace
+				connect_grace_started_poll_count = int(_transport._connect_grace_started_poll_count_value()) if _transport.has_method("_connect_grace_started_poll_count_value") else _transport_poll_count()
+		var controlled := _transport_is_controlled()
+		var launch_retired: bool = _transport is Transport and _transport._is_launch_retired()
+		# SceneTree emits process_frame before Node::_process(). Before deciding
+		# connect timeout on any frame at or past deadline, synchronously drain
+		# a live controlled capability socket once for this frame so buffered
+		# open + hello + world_entry_result frames are not discarded by close().
+		if now >= deadline and not launch_retired and not (_hello_received and _transport.is_connected_to_transport()) \
+				and controlled and is_instance_valid(_transport) \
+				and _transport.has_method("_poll_for_frame") and not _transport._has_polled_this_frame():
+			_transport._poll_for_frame()
+			if operation.result != null or attempt != generation or _transport != transport:
+				return
+			now = Time.get_ticks_msec()
+			launch_retired = _transport is Transport and _transport._is_launch_retired()
+			if deadline_msec <= 0 and not connect_stall_grace_used and is_instance_valid(_transport) and _transport.has_method("_connect_grace_deadline_value"):
+				var post_poll_grace := int(_transport._connect_grace_deadline_value())
+				if post_poll_grace > 0:
+					connect_stall_grace_used = true
+					deadline = post_poll_grace
+					connect_grace_hard_deadline = int(_transport._connect_grace_hard_deadline_value()) if _transport.has_method("_connect_grace_hard_deadline_value") else post_poll_grace
+					connect_grace_started_poll_count = int(_transport._connect_grace_started_poll_count_value()) if _transport.has_method("_connect_grace_started_poll_count_value") else _transport_poll_count()
+		# Controlled sockets prioritize delivering an already-open + hello
+		# connection drained on this frame (including post-stall recovery and
+		# exact deadline frames); uncontrolled sockets retain the strict check.
+		var allow_ready := (controlled and not launch_retired) or deadline_msec <= 0 or now < deadline
+		if allow_ready and not launch_retired and _hello_received and _transport.is_connected_to_transport():
 			if _initial_world_requires_replay() and not _supports_staged_world_protocol():
 				_finish_connect(operation, Result.failure("WEBSOCKET_CONNECT_FAILED", "World entry recovery needs a compatible node", 503))
 				return
@@ -381,16 +417,22 @@ func _connect_with_ticket(socket_ticket: String, timeout: int, attempt: int, ope
 				_finish_connect(operation, Result.success({"status": "connected", "stream_epoch": _stream_epoch}))
 			return
 		if now >= deadline:
-			var launch_retired: bool = _transport is Transport and _transport._is_launch_retired()
-			if not launch_retired and deadline_msec <= 0 and _transport_is_controlled():
+			if not launch_retired and deadline_msec <= 0 and controlled:
 				var stall_threshold := mini(_POST_STALL_POLL_GAP_MSEC, maxi(1, timeout * 1000))
 				var last_stall := _transport_last_stall_msec()
 				var recent_stall := last_stall >= 0 and last_stall >= connect_started_msec and now - last_stall < _CONTROLLED_POST_STALL_GRACE_MSEC
 				if not connect_stall_grace_used and (_transport_poll_gap_msec(now) >= stall_threshold or recent_stall or (_transport_poll_count() < 2 and now - connect_started_msec >= stall_threshold)):
 					connect_stall_grace_used = true
-					deadline = now + mini(_CONTROLLED_POST_STALL_GRACE_MSEC, maxi(1, timeout * 1000))
+					var grace_ms := mini(_CONTROLLED_POST_STALL_GRACE_MSEC, maxi(1, timeout * 1000))
+					deadline = now + grace_ms
+					connect_grace_hard_deadline = now + mini(_CONTROLLED_CONNECT_STALL_HARD_CAP_MSEC, grace_ms * 2)
+					connect_grace_started_poll_count = _transport_poll_count()
 					await _client.get_tree().process_frame
 					continue
+				if connect_stall_grace_used and (_transport_poll_count() - connect_grace_started_poll_count) < _CONTROLLED_CONNECT_GRACE_MIN_POLLS and now < connect_grace_hard_deadline:
+					await _client.get_tree().process_frame
+					continue
+			last_launch_retired = launch_retired
 			var timeout_status := 400 if launch_retired else (504 if deadline_msec > 0 else 0)
 			_finish_connect(operation, Result.failure("WEBSOCKET_CONNECT_TIMEOUT", "Lobby WebSocket connection timed out", timeout_status))
 			return
@@ -453,7 +495,7 @@ func _finish_connect(operation: RefCounted, result: SdkDataResult) -> void:
 	if not result.ok:
 		_retire_lobby_gateway()
 		_release_transport()
-		_retire_world_upgrade(Result.failure("WEBSOCKET_CLOSED", "World control connection closed", 409))
+		_retire_world_upgrade(result if _is_terminal_transport_close(result) else Result.failure("WEBSOCKET_CLOSED", "World control connection closed", 409))
 	operation.complete(result)
 	connection_finished.emit(result.copy())
 
@@ -1175,10 +1217,20 @@ func _confirm_merged_world_upgrade(request: CommandRequest, hello: Dictionary, e
 func _retire_world_upgrade(error: SdkDataResult) -> void:
 	var request := _world_upgrade_attempt
 	_world_upgrade_attempt = null
+	var staged := _initial_world_entry
+	if _is_terminal_transport_close(error) and staged != null:
+		var current_region: Variant = _client.get("network_region") if _client != null else null
+		var region_id: String = str(current_region.id) if current_region != null else ""
+		var staged_current: bool = (not _initial_world_current.is_valid() or _initial_world_current.call()) \
+			and str(staged.payload.get("network_region_id", "")) == region_id \
+			and staged.user_id == _user_id and staged.client_id == _client_id and staged.session_id == _session_id
+		if staged_current:
+			staged.terminal_close_error = error.copy()
+		_initial_world_entry = null
+		_initial_world_current = Callable()
 	if request == null:
 		return
 	_pending.erase(request.wire_cid)
-	var staged := _initial_world_entry
 	if staged != null:
 		var refused := request.result != null and request.result.error != null and request.result.error.code == "WORLD_ENTRY_UNSUPPORTED"
 		if not refused:
@@ -1625,6 +1677,7 @@ func _on_failed(code: StringName, _error: Error) -> void:
 		launch_retired = _transport._is_launch_retired()
 		native_ambiguous_proto_close = _transport._is_native_ambiguous_proto_close()
 		details["remote_close_code"] = remote_close_code
+	last_launch_retired = launch_retired
 	_diagnose("transport_failed", details)
 	if _connecting != null:
 		var error_code := str(code) if code in [&"WEBSOCKET_CONNECT_TIMEOUT", &"WEBSOCKET_CLOSED"] else "WEBSOCKET_CONNECT_FAILED"

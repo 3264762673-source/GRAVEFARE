@@ -171,6 +171,17 @@ caches retain the encoded message, so repair does not recompress each fragment.
 
 ## Register a logical channel on both endpoints
 
+**Connection channel budget:** One `SessionTransport` owner accepts at most
+**8 logical channels** across the entire connection (names up to 48 UTF-8 bytes;
+registering a 9th distinct channel fails with `ERR_OUT_OF_MEMORY`). When Typed
+MoveSync (`EntitySync`) is enabled, the SDK reserves **5** of those channels
+internally (`sdk.reliable`, `sdk.state`, `sdk.recovery`, `sdk.controls`, and
+`sdk.installation`), leaving at most **3** logical channels for game-owned
+streams. Legacy `_move_*` MoveSync does not register `SessionTransport`
+channels, leaving all 8 available. Multiplex related game message types (for
+example with a message-type header inside one channel) instead of allocating a
+separate `SessionTransport` channel for every gameplay subsystem.
+
 In client code after `GameSession.start`, use `session.transport`; in server code
 following `SessionServer.start`, use `server.transport`. Both return the shared
 `SessionTransport` for that engine multiplayer host. Register the same key and
@@ -903,9 +914,31 @@ remain separate from gameplay acceptance and durable save confirmation.
 ### Reliable delivery during World UDP route repair
 
 When an admitted World UDP route has no bound socket, awaits confirmation or
-has stopped receiving validated heartbeats, reliable delivery keeps accepted
-originals in its bounded queue. It waits to submit additional repair fragments
-until validated contact returns, instead of filling the UDP replay suffix
-with duplicates. Other peers continue independently. This does not change
-receipt deadlines or queue limits. Raw engine RPCs retain the transport's
-existing bounded reliable replay behavior. Games keep their existing calls.
+has stopped receiving validated heartbeats for 3 seconds, `SessionTransport`
+reliable delivery keeps accepted originals in its bounded queue and pauses
+submission to the UDP route until validated contact returns, instead of filling
+the UDP replay suffix with duplicates. `WINDOW_ACK` and `UNRELIABLE` channels
+use unreliable datagrams and never enter the reliable replay suffix. Other peers
+continue independently. This does not change receipt deadlines or
+`SessionTransport` queue limits.
+
+**Raw engine reliable RPC boundary:** World UDP Resume keeps a hard per-peer
+unacknowledged reliable replay suffix capped at **2048 frames** (256 frames in
+SDK versions before `1.5.30`) or **1 MiB** of framed bytes (including each
+13-byte frame header). Raw engine `@rpc(..., "reliable")` calls bypass
+`SessionTransport` and **do not receive its 3-second silence backpressure**:
+continuing to send raw reliable RPCs while the peer is suspended in the
+background appends every frame directly to that replay suffix. Overflowing
+either limit fails closed (`ERR_OUT_OF_MEMORY`) and immediately retires and
+disconnects the peer. On SDK `1.5.30+`, overflow emits a `WARN` `native_enet`
+log event (`event="udp_backlog_overflow"`) with `role`, `peer_id`, `generation`,
+`backlog_packets`, `retained_bytes`, `packet_bytes`, `silence_ms`,
+`physical_bound`, `awaiting_confirmation`, `unreachable`, and `leaving`. On the
+server, retiring the peer closes the Visit as usual, and when the route is
+unreachable at overflow time the server also requests an eligible temporary
+re-entry seat before retiring the peer (a live route skips that seat). Send
+periodic overwritable state over `@rpc(..., "unreliable_ordered")` or
+`SessionTransport` (`WINDOW_ACK` / `UNRELIABLE`), and keep raw
+`@rpc(..., "reliable")` for low-frequency discrete events; see
+[World UDP recovery](session.md#world-udp-recovery). Games keep their existing
+calls.

@@ -8,6 +8,7 @@ const Traffic := preload("../monitoring/enet_traffic.gd")
 const PING_MS := 1000
 const SILENCE_MS := 3000
 const CANDIDATE_TIMEOUTS_MS: Array[int] = [4000, 4000, 6000]
+const RESUME_ACCEPT_GRACE_MS := 3000
 const RETRY_DELAY_MS := 750
 const MAX_EARLY_RETRIES := 6
 const RECOVERY_PAUSE_CAP_MS := 30000
@@ -119,10 +120,14 @@ func _connected(id: int, source_id: int) -> void:
 		return
 	if id != 1: return
 	if _recovering:
-		if not _routes.has(1): return
+		if not _routes.has(1) or _proof.is_empty(): return
 		var route := _routes[1]
-		_send(1, _frame(Frame.RESUME, _unique, route.received, _proof))
-		_proof.clear()
+		if _send(1, _frame(Frame.RESUME, _unique, route.received, _proof)) == OK:
+			_proof.clear()
+			# Handshake completion fires inside source.poll() right before _tick_client().
+			# Preserve one bounded accept window so a stall-crossed candidate is not
+			# destroyed on the same poll that queues RESUME.
+			_retry_at = maxi(_retry_at, Time.get_ticks_msec() + RESUME_ACCEPT_GRACE_MS)
 		return
 	_unique = source.get_unique_id()
 	_status = MultiplayerPeer.CONNECTION_CONNECTED

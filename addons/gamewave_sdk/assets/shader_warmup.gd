@@ -21,6 +21,8 @@ signal session_start_triggered(session: Variant)
 signal background_completed(summary: Summary)
 ## Emitted when [method run] or [method coordinate_entry] reaches completion or cancellation.
 signal completed(summary: Summary)
+## Emitted when an entry or background warmup stage or yielded frame gap meets or exceeds [member Options.stall_warning_ms].
+signal stall_detected(stage: StringName, elapsed_ms: float, threshold_ms: float)
 
 ## Default proxies rendered per frame on RenderingDevice backends (Vulkan, Metal, D3D12).
 const DEFAULT_RD_BATCH_SIZE := 24
@@ -29,6 +31,10 @@ const DEFAULT_RD_BATCH_SIZE := 24
 const DEFAULT_RD_MALI_COLD_BATCH_SIZE := 4
 ## Default conservative proxies rendered per frame on GLES3 and WebGL2 backends.
 const DEFAULT_GLES3_BATCH_SIZE := 2
+## Default proxies submitted per frame on GLES3 backends when engine async shader prewarm is supported.
+const DEFAULT_GLES3_ASYNC_BATCH_SIZE := 8
+## Default pending async GLES3 shader compilation watermark before pausing submission frames.
+const DEFAULT_GLES3_ASYNC_MAX_PENDING := 16
 ## Default batch time threshold (milliseconds) below which warm-start acceleration activates.
 const DEFAULT_WARM_HIT_THRESHOLD_MS := 25.0
 ## Default accelerated batch size after a warm-start cache hit is observed.
@@ -44,6 +50,8 @@ const DEFAULT_CACHE_DIR := "user://gamewave_shader_warmup"
 const MAX_PINNED_MATERIALS := 128
 ## Minimum process frames yielded between concurrent RenderingDevice warmup batches.
 const MIN_CONCURRENT_YIELD_FRAMES := 2
+## Default single-stage or entry frame-gap stall warning threshold in milliseconds.
+const DEFAULT_STALL_WARNING_MS := 1000.0
 
 const _GRID_COLS := 6
 const _GRID_SPACING := 1.1
@@ -83,6 +91,12 @@ class Options extends RefCounted:
 	var rd_mali_cold_batch_size := DEFAULT_RD_MALI_COLD_BATCH_SIZE
 	## Conservative proxies per frame on GLES3 and WebGL2 backends.
 	var gles3_batch_size := DEFAULT_GLES3_BATCH_SIZE
+	## Proxies submitted per frame on GLES3 backends when engine async shader prewarm is available.
+	var gles3_async_batch_size := DEFAULT_GLES3_ASYNC_BATCH_SIZE
+	## Maximum pending async GLES3 shader compilations before yielding submission frames.
+	var gles3_async_max_pending := DEFAULT_GLES3_ASYNC_MAX_PENDING
+	## Enables non-blocking GLES3 async shader prewarm and parallel session entry when the engine supports it.
+	var allow_gles3_async_prewarm := true
 	## Batch duration threshold in milliseconds below which warm-start cache-hit acceleration engages.
 	var warm_hit_threshold_ms := DEFAULT_WARM_HIT_THRESHOLD_MS
 	## Accelerated proxies per frame once warm-start cache-hit speed is detected.
@@ -127,6 +141,9 @@ class Options extends RefCounted:
 	var allow_parallel_on_gles3 := false
 	## Optional minimum delay in milliseconds from entry start before invoking [member start_session].
 	var min_session_start_delay_ms := 0
+	## Single-stage or entry frame-gap duration threshold in milliseconds above which [signal stall_detected]
+	## fires and a warning is logged. Set to 0.0 or less to disable stall warnings.
+	var stall_warning_ms := DEFAULT_STALL_WARNING_MS
 
 
 ## Detached diagnostic summary returned by [method run], [method coordinate_entry] and [method summary].
@@ -151,7 +168,9 @@ class Summary extends RefCounted:
 	var first_frame_yielded := false
 	## True when RenderingDevice detected an ARM Mali GPU and engaged small cold-compile batching.
 	var rd_mali_adaptive := false
-	## Coordination policy executed by [method coordinate_entry]: [code]none[/code], [code]rd_after_first_batch[/code], [code]rd_immediate_empty[/code], [code]rd_first_frame_timeout[/code], [code]rd_entry_timeout[/code], [code]gles3_serial[/code] or [code]headless_immediate[/code].
+	## True when GLES3 engaged engine-level non-blocking async shader prewarm.
+	var gles3_async_prewarm := false
+	## Coordination policy executed by [method coordinate_entry]: [code]none[/code], [code]rd_after_first_batch[/code], [code]rd_immediate_empty[/code], [code]rd_first_frame_timeout[/code], [code]rd_entry_timeout[/code], [code]gles3_async_prewarm[/code], [code]gles3_serial[/code] or [code]headless_immediate[/code].
 	var parallel_session_mode := "none"
 	## Total deduplicated Must-Warm proxy variants scheduled for entry.
 	var must_warm_total := 0
@@ -181,6 +200,10 @@ class Summary extends RefCounted:
 	var prefetch_started := false
 	## True when [member Options.prefetch] completed before entry finished.
 	var prefetch_completed := false
+	## Number of warmup stages or entry frame gaps that met or exceeded [member Options.stall_warning_ms].
+	var stall_warning_count := 0
+	## Longest single-stage or entry frame-gap duration in milliseconds that triggered a stall warning.
+	var max_stall_ms := 0.0
 
 	## Returns a detached copy of this summary.
 	func copy() -> Summary:
@@ -195,6 +218,7 @@ class Summary extends RefCounted:
 		out.warm_cache_hit = warm_cache_hit
 		out.first_frame_yielded = first_frame_yielded
 		out.rd_mali_adaptive = rd_mali_adaptive
+		out.gles3_async_prewarm = gles3_async_prewarm
 		out.parallel_session_mode = parallel_session_mode
 		out.must_warm_total = must_warm_total
 		out.must_warm_completed = must_warm_completed
@@ -210,6 +234,8 @@ class Summary extends RefCounted:
 		out.session_result = session_result
 		out.prefetch_started = prefetch_started
 		out.prefetch_completed = prefetch_completed
+		out.stall_warning_count = stall_warning_count
+		out.max_stall_ms = max_stall_ms
 		return out
 
 	## Returns a plain Dictionary view suitable for structured diagnostics.
@@ -225,6 +251,7 @@ class Summary extends RefCounted:
 			"warm_cache_hit": warm_cache_hit,
 			"first_frame_yielded": first_frame_yielded,
 			"rd_mali_adaptive": rd_mali_adaptive,
+			"gles3_async_prewarm": gles3_async_prewarm,
 			"parallel_session_mode": parallel_session_mode,
 			"must_warm_total": must_warm_total,
 			"must_warm_completed": must_warm_completed,
@@ -239,6 +266,8 @@ class Summary extends RefCounted:
 			"session_started_after_batch": session_started_after_batch,
 			"prefetch_started": prefetch_started,
 			"prefetch_completed": prefetch_completed,
+			"stall_warning_count": stall_warning_count,
+			"max_stall_ms": max_stall_ms,
 		}
 
 
@@ -274,6 +303,9 @@ static var _test_backend_override := ""
 static var _test_video_adapter_override_active := false
 static var _test_video_adapter_vendor_override := ""
 static var _test_video_adapter_name_override := ""
+static var _test_gles3_async_override_active := false
+static var _test_gles3_async_supported := false
+static var _test_pending_compilations_provider: Callable = Callable()
 
 var _generation := 0
 var _running := false
@@ -286,6 +318,7 @@ var _bg_active := false
 var _bg_generation := 0
 var _bg_queue: Array = []
 var _bg_rd_backend := false
+var _bg_gles3_async := false
 var _bg_shadows_enabled := false
 var _bg_msaa_3d := 0
 var _bg_pin_materials := true
@@ -297,7 +330,12 @@ var _bg_min_clean_frames := 4
 var _bg_max_delta_s := 0.05
 var _bg_cold_ms := 120.0
 var _bg_cold_cooldown_s := 1.2
+var _bg_stall_warning_ms := DEFAULT_STALL_WARNING_MS
 var _bg_step_in_flight := false
+var _bg_draining := false
+var _bg_unconfirmed_submitted := 0
+var _bg_drain_started_us := 0
+var _bg_drain_timeout_s := 30.0
 var _bg_rig: _ViewportRig = null
 
 ## Internal deterministic driver hook for headless unit tests.
@@ -378,6 +416,36 @@ static func is_rd_mali_gpu() -> bool:
 	return _matches_arm_mali_adapter(video_adapter_vendor(), video_adapter_name())
 
 
+## Returns true on GLES3/WebGL2 backends when the active engine exposes
+## non-blocking async shader prewarm (prewarm-only viewport and pending queue).
+static func is_gles3_async_prewarm_supported() -> bool:
+	if _test_gles3_async_override_active:
+		return _test_gles3_async_supported and not is_rd_backend() and not is_headless()
+	if is_headless() or is_rd_backend():
+		return false
+	return (
+		RenderingServer.has_method(&"is_shader_async_prewarm_supported")
+		and RenderingServer.has_method(&"viewport_set_shader_prewarm_only")
+		and RenderingServer.has_method(&"get_pending_shader_compilations")
+		and bool(RenderingServer.call(&"is_shader_async_prewarm_supported"))
+	)
+
+
+## Returns the number of pending engine shader compilations when supported, or 0 otherwise.
+static func get_pending_shader_compilations() -> int:
+	if _test_pending_compilations_provider.is_valid():
+		return maxi(0, int(_test_pending_compilations_provider.call()))
+	if RenderingServer.has_method(&"get_pending_shader_compilations"):
+		return maxi(0, int(RenderingServer.call(&"get_pending_shader_compilations")))
+	return 0
+
+
+static func _set_test_gles3_async_prewarm(supported: bool, pending_provider: Callable = Callable()) -> void:
+	_test_gles3_async_override_active = true
+	_test_gles3_async_supported = supported
+	_test_pending_compilations_provider = pending_provider
+
+
 static func _set_test_video_adapter(vendor: String, adapter_name: String) -> void:
 	_test_video_adapter_override_active = true
 	_test_video_adapter_vendor_override = vendor
@@ -399,6 +467,9 @@ static func _reset_for_tests() -> void:
 	_test_video_adapter_override_active = false
 	_test_video_adapter_vendor_override = ""
 	_test_video_adapter_name_override = ""
+	_test_gles3_async_override_active = false
+	_test_gles3_async_supported = false
+	_test_pending_compilations_provider = Callable()
 	_pinned_materials.clear()
 	_Plan._reset_test_counters()
 
@@ -452,15 +523,71 @@ func _is_current(attempt_gen: int) -> bool:
 	return is_inside_tree() and not is_queued_for_deletion() and attempt_gen == _generation
 
 
-func _await_frame_draw(attempt_gen: int, timeout_seconds: float, require_draw_signal: bool) -> Dictionary:
+func _report_stall_if_needed(
+		attempt_gen: int,
+		summary_obj: Summary,
+		stage: StringName,
+		elapsed_ms: float,
+		threshold_ms: float,
+		detail: String = "",
+) -> void:
+	if summary_obj == null or attempt_gen != _generation:
+		return
+	if not is_finite(threshold_ms) or threshold_ms <= 0.0:
+		return
+	if not is_finite(elapsed_ms) or elapsed_ms < threshold_ms:
+		return
+	summary_obj.stall_warning_count += 1
+	summary_obj.max_stall_ms = maxf(summary_obj.max_stall_ms, elapsed_ms)
+	var suffix := (", " + detail) if not detail.is_empty() else ""
+	push_warning("GameWaveShaderWarmup: main-thread stall of %.1f ms during '%s' (threshold %.1f ms, backend=%s%s)" % [
+		elapsed_ms,
+		str(stage),
+		threshold_ms,
+		summary_obj.backend,
+		suffix,
+	])
+	stall_detected.emit(stage, elapsed_ms, threshold_ms)
+
+
+func _await_process_frame_checked(
+		attempt_gen: int,
+		summary_obj: Summary,
+		threshold_ms: float,
+		stage: StringName,
+) -> bool:
+	var tree := get_tree()
+	if tree == null or not _is_current(attempt_gen):
+		return false
+	var began_us := Time.get_ticks_usec()
+	await tree.process_frame
+	if not _is_current(attempt_gen):
+		return false
+	var frame_ms := float(maxi(0, Time.get_ticks_usec() - began_us)) / 1000.0
+	_report_stall_if_needed(attempt_gen, summary_obj, stage, frame_ms, threshold_ms)
+	return _is_current(attempt_gen)
+
+
+func _await_frame_draw(
+		attempt_gen: int,
+		timeout_seconds: float,
+		require_draw_signal: bool,
+		summary_obj: Summary = null,
+		stall_threshold_ms: float = 0.0,
+		stall_stage: StringName = &"",
+) -> Dictionary:
 	var tree := get_tree()
 	if tree == null or not _is_current(attempt_gen):
 		return {"status": "cancelled", "drawn_us": 0}
 	if not require_draw_signal:
+		var frame_began_us := Time.get_ticks_usec()
 		await tree.process_frame
+		var now_us := Time.get_ticks_usec()
+		if _is_current(attempt_gen) and not stall_stage.is_empty():
+			_report_stall_if_needed(attempt_gen, summary_obj, stall_stage, float(maxi(0, now_us - frame_began_us)) / 1000.0, stall_threshold_ms)
 		return {
 			"status": "drawn" if _is_current(attempt_gen) else "cancelled",
-			"drawn_us": Time.get_ticks_usec(),
+			"drawn_us": now_us,
 		}
 
 	var draw_state := {"drawn": false, "drawn_us": 0}
@@ -478,7 +605,11 @@ func _await_frame_draw(attempt_gen: int, timeout_seconds: float, require_draw_si
 		tree = get_tree()
 		if tree == null:
 			break
+		var step_began_us := Time.get_ticks_usec()
 		await tree.process_frame
+		if _is_current(attempt_gen) and not stall_stage.is_empty():
+			var step_ms := float(maxi(0, Time.get_ticks_usec() - step_began_us)) / 1000.0
+			_report_stall_if_needed(attempt_gen, summary_obj, stall_stage, step_ms, stall_threshold_ms)
 
 	if use_real_signal and RenderingServer.frame_post_draw.is_connected(on_draw):
 		RenderingServer.frame_post_draw.disconnect(on_draw)
@@ -490,9 +621,15 @@ func _await_frame_draw(attempt_gen: int, timeout_seconds: float, require_draw_si
 	}
 
 
-func _yield_first_frame(attempt_gen: int, use_real_viewport: bool, timeout_seconds: float) -> String:
+func _yield_first_frame(
+		attempt_gen: int,
+		use_real_viewport: bool,
+		timeout_seconds: float,
+		summary_obj: Summary,
+		stall_threshold_ms: float,
+) -> String:
 	var wait_for_draw := (use_real_viewport and DisplayServer.get_name() != "headless") or _test_require_draw_signal
-	var result := await _await_frame_draw(attempt_gen, timeout_seconds, wait_for_draw)
+	var result := await _await_frame_draw(attempt_gen, timeout_seconds, wait_for_draw, summary_obj, stall_threshold_ms, &"first_frame_yield")
 	return str(result["status"])
 
 
@@ -524,11 +661,11 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 		summary_obj.skipped_headless = true
 		if coordinate_session and options.start_session.is_valid():
 			summary_obj.parallel_session_mode = "headless_immediate"
-			await _await_prefetch_if_needed(attempt_gen, options, prefetch_gate)
-			await _await_min_session_delay(attempt_gen, entry_started_us, options.min_session_start_delay_ms)
+			await _await_prefetch_if_needed(attempt_gen, options, prefetch_gate, summary_obj)
+			await _await_min_session_delay(attempt_gen, entry_started_us, options.min_session_start_delay_ms, summary_obj, options.stall_warning_ms)
 			if not _is_current(attempt_gen):
 				return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, null)
-			_trigger_session_start(options.start_session, summary_obj, 0)
+			_trigger_session_start(attempt_gen, options.start_session, summary_obj, 0, options.stall_warning_ms)
 			if not _is_current(attempt_gen):
 				return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, null)
 		summary_obj.total_entry_ms = float(Time.get_ticks_usec() - entry_started_us) / 1000.0
@@ -541,7 +678,9 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 
 	var rd_backend := summary_obj.backend == "rd"
 	var rd_mali := rd_backend and is_rd_mali_gpu()
+	var gles3_async := (not rd_backend) and options.allow_gles3_async_prewarm and is_gles3_async_prewarm_supported()
 	summary_obj.rd_mali_adaptive = rd_mali
+	summary_obj.gles3_async_prewarm = gles3_async
 	var roots := _collect_roots(options)
 	var cameras := _collect_cameras(options)
 	var msaa_3d := _detect_msaa_3d()
@@ -574,28 +713,41 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 	summary_obj.plan_build_ms = plan.plan_build_ms
 	summary_obj.must_warm_total = plan.must_warm.size()
 	summary_obj.deferred_total = plan.deferred.size()
+	_report_stall_if_needed(attempt_gen, summary_obj, &"plan_build", plan.max_slice_ms, options.stall_warning_ms, "cache_hit=%s" % str(plan.cache_hit))
+	if not _is_current(attempt_gen):
+		return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, null)
 
 	var deferred_handoff: Array = plan.deferred.duplicate()
-	var can_parallel_after_first := coordinate_session and options.start_session.is_valid() and (rd_backend or options.allow_parallel_on_gles3)
+	var can_parallel_after_first := coordinate_session and options.start_session.is_valid() and (rd_backend or gles3_async or options.allow_parallel_on_gles3)
 	var must_started_us := Time.get_ticks_usec()
 	var run_rig: _ViewportRig = null
 	var skip_must_warm_batches := false
 
 	if plan.must_warm.is_empty():
 		if coordinate_session and options.start_session.is_valid():
-			summary_obj.parallel_session_mode = "rd_immediate_empty" if rd_backend else "gles3_serial"
-			await _await_prefetch_if_needed(attempt_gen, options, prefetch_gate)
-			await _await_min_session_delay(attempt_gen, entry_started_us, options.min_session_start_delay_ms)
+			summary_obj.parallel_session_mode = "rd_immediate_empty" if rd_backend else ("gles3_async_prewarm" if gles3_async else "gles3_serial")
+			await _await_prefetch_if_needed(attempt_gen, options, prefetch_gate, summary_obj)
+			await _await_min_session_delay(attempt_gen, entry_started_us, options.min_session_start_delay_ms, summary_obj, options.stall_warning_ms)
 			if not _is_current(attempt_gen):
 				return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
-			_trigger_session_start(options.start_session, summary_obj, 0)
+			_trigger_session_start(attempt_gen, options.start_session, summary_obj, 0, options.stall_warning_ms)
 			if not _is_current(attempt_gen):
 				return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
+		if gles3_async:
+			var empty_failsafe_ms := maxf(0.01, options.entry_failsafe_seconds) * 1000.0
+			while get_pending_shader_compilations() > 0:
+				if not _is_current(attempt_gen):
+					return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
+				if float(Time.get_ticks_usec() - entry_started_us) / 1000.0 >= empty_failsafe_ms:
+					summary_obj.timed_out = true
+					break
+				if not await _await_process_frame_checked(attempt_gen, summary_obj, options.stall_warning_ms, &"entry_frame_gap"):
+					return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
 	else:
 		var use_real_viewport := not _test_batch_driver.is_valid()
 		if options.yield_first_frame:
 			var yield_timeout_s := minf(maxf(0.01, options.first_frame_yield_timeout_seconds), maxf(0.01, options.entry_failsafe_seconds))
-			var yield_status := await _yield_first_frame(attempt_gen, use_real_viewport, yield_timeout_s)
+			var yield_status := await _yield_first_frame(attempt_gen, use_real_viewport, yield_timeout_s, summary_obj, options.stall_warning_ms)
 			if yield_status == "cancelled" or not _is_current(attempt_gen):
 				return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
 			if yield_status == "timed_out":
@@ -610,11 +762,14 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 		must_started_us = Time.get_ticks_usec()
 		if not skip_must_warm_batches:
 			if use_real_viewport:
-				run_rig = _setup_entry_viewport(attempt_gen, shadows_enabled, msaa_3d)
+				run_rig = _setup_entry_viewport(attempt_gen, shadows_enabled, msaa_3d, gles3_async)
 			var rd_base_batch := clampi(options.rd_batch_size, 1, 64)
 			var mali_cold_batch := mini(rd_base_batch, clampi(options.rd_mali_cold_batch_size, 1, 64))
-			var base_batch := mali_cold_batch if rd_mali else (rd_base_batch if rd_backend else clampi(options.gles3_batch_size, 1, 64))
+			var serial_base_batch := clampi(options.gles3_batch_size, 1, 64)
+			var gles3_base_batch := clampi(options.gles3_async_batch_size, 1, 64) if gles3_async else serial_base_batch
+			var base_batch := mali_cold_batch if rd_mali else (rd_base_batch if rd_backend else gles3_base_batch)
 			var warm_batch := clampi(options.warm_batch_size, 1, 64)
+			var async_max_pending := maxi(1, options.gles3_async_max_pending)
 			var current_batch_size := base_batch
 			var cursor := 0
 			var batch_index := 0
@@ -635,6 +790,19 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 					summary_obj.deferred_total = deferred_handoff.size()
 					break
 
+				if gles3_async and not is_gles3_async_prewarm_supported():
+					gles3_async = false
+					summary_obj.gles3_async_prewarm = false
+					can_parallel_after_first = coordinate_session and options.start_session.is_valid() and options.allow_parallel_on_gles3
+					base_batch = serial_base_batch
+					current_batch_size = serial_base_batch
+					_set_rig_prewarm_only(run_rig, false)
+
+				if gles3_async and batch_index > 0 and get_pending_shader_compilations() > async_max_pending:
+					if not await _await_process_frame_checked(attempt_gen, summary_obj, options.stall_warning_ms, &"entry_frame_gap"):
+						return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
+					continue
+
 				var batch_specs := _take_batch(plan.must_warm, cursor, current_batch_size, rd_backend)
 				cursor += batch_specs.size()
 				batch_index += 1
@@ -653,51 +821,80 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 					summary_obj.deferred_total = deferred_handoff.size()
 					break
 
+				if gles3_async and not is_gles3_async_prewarm_supported():
+					gles3_async = false
+					summary_obj.gles3_async_prewarm = false
+					can_parallel_after_first = coordinate_session and options.start_session.is_valid() and options.allow_parallel_on_gles3
+					base_batch = serial_base_batch
+					current_batch_size = serial_base_batch
+					_set_rig_prewarm_only(run_rig, false)
+					if not summary_obj.session_started:
+						# Worker startup failed on the first prewarm-only batch: rewind and compile serially before start_session.
+						cursor -= batch_specs.size()
+						batch_index -= 1
+						continue
+
 				var batch_ms: float = float(batch_result["elapsed_ms"])
 				var rendered_count: int = int(batch_result["rendered"])
 				if batch_index == 1:
 					summary_obj.first_batch_ms = batch_ms
 				summary_obj.must_warm_batches = batch_index
 				summary_obj.must_warm_completed += rendered_count
+				_report_stall_if_needed(attempt_gen, summary_obj, &"entry_batch", batch_ms, options.stall_warning_ms, "batch=%d, proxies=%d, concurrent=%s" % [batch_index, rendered_count, str(is_concurrent)])
+				if not _is_current(attempt_gen):
+					return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
 				progress_changed.emit(summary_obj.must_warm_completed, summary_obj.must_warm_total)
 				if not _is_current(attempt_gen):
 					return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
 
 				# Adaptive batch sizing: evaluate concurrent budget cap independently so a
 				# warm-cache hit can never exceed a stricter caller concurrent_batch_budget_ms.
-				var concurrent_over_budget := rd_backend and is_concurrent and batch_ms > options.concurrent_batch_budget_ms
-				var concurrent_cap := mini(current_batch_size, maxi(2, current_batch_size / 2)) if concurrent_over_budget else current_batch_size
-				if batch_ms < options.warm_hit_threshold_ms and not concurrent_over_budget:
-					summary_obj.warm_cache_hit = true
-					current_batch_size = maxi(current_batch_size, warm_batch)
+				if gles3_async:
+					current_batch_size = base_batch
 				else:
-					var next_batch := current_batch_size
-					if not rd_backend and batch_ms >= options.warm_slow_backoff_ms:
-						next_batch = mini(next_batch, base_batch)
-					elif rd_mali and current_batch_size > base_batch and batch_ms >= options.warm_slow_backoff_ms:
-						next_batch = mini(next_batch, base_batch)
-					if concurrent_over_budget:
-						next_batch = mini(next_batch, concurrent_cap)
-					current_batch_size = next_batch
+					var concurrent_over_budget := rd_backend and is_concurrent and batch_ms > options.concurrent_batch_budget_ms
+					var concurrent_cap := mini(current_batch_size, maxi(2, current_batch_size / 2)) if concurrent_over_budget else current_batch_size
+					if batch_ms < options.warm_hit_threshold_ms and not concurrent_over_budget and (rd_backend or not is_concurrent):
+						summary_obj.warm_cache_hit = true
+						current_batch_size = maxi(current_batch_size, warm_batch)
+					else:
+						var next_batch := current_batch_size
+						if not rd_backend and is_concurrent:
+							next_batch = mini(next_batch, serial_base_batch)
+						elif not rd_backend and batch_ms >= options.warm_slow_backoff_ms:
+							next_batch = mini(next_batch, base_batch)
+						elif rd_mali and current_batch_size > base_batch and batch_ms >= options.warm_slow_backoff_ms:
+							next_batch = mini(next_batch, base_batch)
+						if concurrent_over_budget:
+							next_batch = mini(next_batch, concurrent_cap)
+						current_batch_size = next_batch
 
 				if can_parallel_after_first and not summary_obj.session_started and batch_index == 1:
-					summary_obj.parallel_session_mode = "rd_after_first_batch" if rd_backend else "gles3_parallel_after_first_batch"
-					await _await_prefetch_if_needed(attempt_gen, options, prefetch_gate)
-					await _await_min_session_delay(attempt_gen, entry_started_us, options.min_session_start_delay_ms)
+					summary_obj.parallel_session_mode = "rd_after_first_batch" if rd_backend else ("gles3_async_prewarm" if gles3_async else "gles3_parallel_after_first_batch")
+					await _await_prefetch_if_needed(attempt_gen, options, prefetch_gate, summary_obj)
+					await _await_min_session_delay(attempt_gen, entry_started_us, options.min_session_start_delay_ms, summary_obj, options.stall_warning_ms)
 					if not _is_current(attempt_gen):
 						return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
-					_trigger_session_start(options.start_session, summary_obj, batch_index)
+					_trigger_session_start(attempt_gen, options.start_session, summary_obj, batch_index, options.stall_warning_ms)
 					if not _is_current(attempt_gen):
 						return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
 
 				if cursor < plan.must_warm.size():
-					var yields := concurrent_yields if summary_obj.session_started else 1
-					var tree := get_tree()
+					var yields := 1 if gles3_async else (concurrent_yields if summary_obj.session_started else 1)
 					for _y: int in range(yields):
-						if tree == null or not _is_current(attempt_gen):
+						if not await _await_process_frame_checked(attempt_gen, summary_obj, options.stall_warning_ms, &"entry_frame_gap"):
 							break
-						await tree.process_frame
 					if not _is_current(attempt_gen):
+						return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
+
+			if gles3_async and not summary_obj.timed_out:
+				while get_pending_shader_compilations() > 0:
+					if not _is_current(attempt_gen):
+						return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
+					if float(Time.get_ticks_usec() - entry_started_us) / 1000.0 >= failsafe_ms:
+						summary_obj.timed_out = true
+						break
+					if not await _await_process_frame_checked(attempt_gen, summary_obj, options.stall_warning_ms, &"entry_frame_gap"):
 						return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
 
 			_dispose_entry_rig(run_rig)
@@ -710,11 +907,11 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 			summary_obj.parallel_session_mode = "rd_first_frame_timeout" if skip_must_warm_batches else "rd_entry_timeout"
 		else:
 			summary_obj.parallel_session_mode = "gles3_serial"
-		await _await_prefetch_if_needed(attempt_gen, options, prefetch_gate)
-		await _await_min_session_delay(attempt_gen, entry_started_us, options.min_session_start_delay_ms)
+		await _await_prefetch_if_needed(attempt_gen, options, prefetch_gate, summary_obj)
+		await _await_min_session_delay(attempt_gen, entry_started_us, options.min_session_start_delay_ms, summary_obj, options.stall_warning_ms)
 		if not _is_current(attempt_gen):
 			return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
-		_trigger_session_start(options.start_session, summary_obj, summary_obj.must_warm_batches)
+		_trigger_session_start(attempt_gen, options.start_session, summary_obj, summary_obj.must_warm_batches, options.stall_warning_ms)
 		if not _is_current(attempt_gen):
 			return _finish_cancelled(attempt_gen, summary_obj, entry_started_us, run_rig)
 
@@ -723,7 +920,8 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 	_last_summary = summary_obj
 
 	if options.enable_background_deferred and not deferred_handoff.is_empty():
-		_start_background_deferred(attempt_gen, deferred_handoff, rd_backend, shadows_enabled, msaa_3d, options)
+		var bg_async := gles3_async and is_gles3_async_prewarm_supported()
+		_start_background_deferred(attempt_gen, deferred_handoff, rd_backend, bg_async, shadows_enabled, msaa_3d, options)
 
 	must_warm_completed.emit(summary_obj.copy())
 	if _is_current(attempt_gen):
@@ -754,36 +952,39 @@ func _launch_prefetch(attempt_gen: int, callback: Callable, gate: _PrefetchGate,
 	gate.complete()
 
 
-func _await_prefetch_if_needed(attempt_gen: int, options: Options, gate: _PrefetchGate) -> void:
+func _await_prefetch_if_needed(attempt_gen: int, options: Options, gate: _PrefetchGate, summary_obj: Summary) -> void:
 	if gate == null or gate.done or not options.await_prefetch_before_session:
 		return
 	var timeout_s := maxf(0.0, options.prefetch_timeout_seconds)
 	if timeout_s <= 0.0:
 		return
-	var tree := get_tree()
-	if tree == null:
-		return
 	var deadline_us := Time.get_ticks_usec() + int(timeout_s * 1_000_000.0)
 	while not gate.done and _is_current(attempt_gen) and Time.get_ticks_usec() < deadline_us:
-		await tree.process_frame
+		if not await _await_process_frame_checked(attempt_gen, summary_obj, options.stall_warning_ms, &"entry_frame_gap"):
+			break
 
 
-func _await_min_session_delay(attempt_gen: int, entry_started_us: int, min_delay_ms: int) -> void:
+func _await_min_session_delay(attempt_gen: int, entry_started_us: int, min_delay_ms: int, summary_obj: Summary, stall_threshold_ms: float) -> void:
 	if min_delay_ms <= 0:
 		return
 	var target_us := entry_started_us + min_delay_ms * 1000
-	var tree := get_tree()
-	while tree != null and _is_current(attempt_gen) and Time.get_ticks_usec() < target_us:
-		await tree.process_frame
+	while _is_current(attempt_gen) and Time.get_ticks_usec() < target_us:
+		if not await _await_process_frame_checked(attempt_gen, summary_obj, stall_threshold_ms, &"entry_frame_gap"):
+			break
 
 
-func _trigger_session_start(start_session: Callable, summary_obj: Summary, after_batch: int) -> void:
+func _trigger_session_start(attempt_gen: int, start_session: Callable, summary_obj: Summary, after_batch: int, stall_threshold_ms: float) -> void:
 	if summary_obj.session_started or not start_session.is_valid():
 		return
+	var began_us := Time.get_ticks_usec()
 	var result: Variant = start_session.call()
+	var elapsed_ms := float(maxi(0, Time.get_ticks_usec() - began_us)) / 1000.0
 	summary_obj.session_started = true
 	summary_obj.session_started_after_batch = after_batch
 	summary_obj.session_result = result
+	_report_stall_if_needed(attempt_gen, summary_obj, &"start_session", elapsed_ms, stall_threshold_ms, "after_batch=%d" % after_batch)
+	if not _is_current(attempt_gen):
+		return
 	session_start_triggered.emit(result)
 
 
@@ -910,7 +1111,7 @@ func _ensure_unit_meshes() -> void:
 		_skinned_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, sarrays)
 
 
-func _create_warmup_viewport(attempt_gen: int, vp_name: String, vp_size: Vector2i, shadows_enabled: bool, msaa_3d: int) -> _ViewportRig:
+func _create_warmup_viewport(attempt_gen: int, vp_name: String, vp_size: Vector2i, shadows_enabled: bool, msaa_3d: int, prewarm_only: bool = false) -> _ViewportRig:
 	var vp := SubViewport.new()
 	vp.name = vp_name
 	vp.gui_disable_input = true
@@ -919,6 +1120,8 @@ func _create_warmup_viewport(attempt_gen: int, vp_name: String, vp_size: Vector2
 	vp.msaa_3d = msaa_3d as Viewport.MSAA
 	vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(vp)
+	if prewarm_only and RenderingServer.has_method(&"viewport_set_shader_prewarm_only"):
+		RenderingServer.call(&"viewport_set_shader_prewarm_only", vp.get_viewport_rid(), true)
 
 	var host_vp := get_viewport()
 	if host_vp != null and host_vp.world_3d != null and host_vp.world_3d.environment != null:
@@ -957,9 +1160,14 @@ func _create_warmup_viewport(attempt_gen: int, vp_name: String, vp_size: Vector2
 	return rig
 
 
-func _setup_entry_viewport(attempt_gen: int, shadows_enabled: bool, msaa_3d: int) -> _ViewportRig:
+func _set_rig_prewarm_only(rig: _ViewportRig, enabled: bool) -> void:
+	if rig != null and is_instance_valid(rig.viewport) and RenderingServer.has_method(&"viewport_set_shader_prewarm_only"):
+		RenderingServer.call(&"viewport_set_shader_prewarm_only", rig.viewport.get_viewport_rid(), enabled)
+
+
+func _setup_entry_viewport(attempt_gen: int, shadows_enabled: bool, msaa_3d: int, prewarm_only: bool = false) -> _ViewportRig:
 	_cleanup_entry_viewport()
-	var rig := _create_warmup_viewport(attempt_gen, "ShaderWarmupViewport", Vector2i(256, 256), shadows_enabled, msaa_3d)
+	var rig := _create_warmup_viewport(attempt_gen, "ShaderWarmupViewport", Vector2i(256, 256), shadows_enabled, msaa_3d, prewarm_only)
 	_entry_rig = rig
 	return rig
 
@@ -1095,6 +1303,7 @@ func _start_background_deferred(
 		attempt_gen: int,
 		deferred_specs: Array,
 		rd_backend: bool,
+		gles3_async: bool,
 		shadows_enabled: bool,
 		msaa_3d: int,
 		options: Options,
@@ -1103,6 +1312,7 @@ func _start_background_deferred(
 	_bg_generation = attempt_gen
 	_bg_queue = deferred_specs.duplicate()
 	_bg_rd_backend = rd_backend
+	_bg_gles3_async = gles3_async and is_gles3_async_prewarm_supported()
 	_bg_shadows_enabled = shadows_enabled
 	_bg_msaa_3d = msaa_3d
 	_bg_pin_materials = options.pin_materials
@@ -1114,13 +1324,21 @@ func _start_background_deferred(
 	_bg_max_delta_s = maxf(0.016, options.background_max_frame_delta_seconds)
 	_bg_cold_ms = maxf(1.0, options.background_cold_compile_ms)
 	_bg_cold_cooldown_s = maxf(_bg_interval_s, options.background_cold_cooldown_seconds)
+	_bg_stall_warning_ms = options.stall_warning_ms
 	_bg_step_in_flight = false
+	_bg_draining = false
+	_bg_unconfirmed_submitted = 0
+	_bg_drain_started_us = 0
+	_bg_drain_timeout_s = maxf(5.0, options.entry_failsafe_seconds)
 
 
 func _stop_background() -> void:
 	_bg_active = false
 	_bg_queue.clear()
 	_bg_step_in_flight = false
+	_bg_draining = false
+	_bg_unconfirmed_submitted = 0
+	_bg_drain_started_us = 0
 	if _bg_rig != null:
 		_bg_rig.dispose()
 		_bg_rig = null
@@ -1132,9 +1350,31 @@ func _process(delta: float) -> void:
 	if _bg_generation != _generation:
 		_stop_background()
 		return
+	if _bg_draining:
+		var pending := get_pending_shader_compilations()
+		if pending <= 0:
+			_last_summary.deferred_completed += _bg_unconfirmed_submitted
+			_bg_unconfirmed_submitted = 0
+			_finish_background()
+			return
+		var drain_elapsed_s := float(maxi(0, Time.get_ticks_usec() - _bg_drain_started_us)) / 1_000_000.0
+		if drain_elapsed_s >= _bg_drain_timeout_s:
+			_last_summary.timed_out = true
+			_stop_background()
+		return
 	if _bg_queue.is_empty():
+		if (_bg_gles3_async or _bg_unconfirmed_submitted > 0) and get_pending_shader_compilations() > 0:
+			_bg_draining = true
+			_bg_drain_started_us = Time.get_ticks_usec()
+			return
+		if get_pending_shader_compilations() <= 0:
+			_last_summary.deferred_completed += _bg_unconfirmed_submitted
+		_bg_unconfirmed_submitted = 0
 		_finish_background()
 		return
+	if _bg_gles3_async and not is_gles3_async_prewarm_supported():
+		_bg_gles3_async = false
+		_set_rig_prewarm_only(_bg_rig, false)
 	if _bg_grace_left > 0.0:
 		_bg_grace_left -= delta
 		return
@@ -1154,6 +1394,10 @@ func _process(delta: float) -> void:
 
 
 func _run_background_step(attempt_gen: int, spec: _Plan.ProxySpec) -> void:
+	if _bg_gles3_async and not is_gles3_async_prewarm_supported():
+		_bg_gles3_async = false
+		_set_rig_prewarm_only(_bg_rig, false)
+	var step_was_async := _bg_gles3_async
 	var compile_ms := 0.0
 	var rendered := false
 	var mat := _Plan.materialize_proxy_material(spec, _bg_rd_backend)
@@ -1167,7 +1411,7 @@ func _run_background_step(attempt_gen: int, spec: _Plan.ProxySpec) -> void:
 			if _bg_rig == null or not is_instance_valid(_bg_rig.viewport) or _bg_rig.generation != attempt_gen:
 				if _bg_rig != null:
 					_bg_rig.dispose()
-				_bg_rig = _create_warmup_viewport(attempt_gen, "ShaderWarmupBgViewport", Vector2i(64, 64), _bg_shadows_enabled, _bg_msaa_3d)
+				_bg_rig = _create_warmup_viewport(attempt_gen, "ShaderWarmupBgViewport", Vector2i(64, 64), _bg_shadows_enabled, _bg_msaa_3d, _bg_gles3_async)
 			var step_rig := _bg_rig
 			if step_rig != null and is_instance_valid(step_rig.viewport):
 				if is_instance_valid(step_rig.omni):
@@ -1187,12 +1431,32 @@ func _run_background_step(attempt_gen: int, spec: _Plan.ProxySpec) -> void:
 	if not _is_current(attempt_gen) or not _bg_active or _bg_generation != attempt_gen:
 		return
 
+	if _bg_gles3_async and not is_gles3_async_prewarm_supported():
+		_bg_gles3_async = false
+		_set_rig_prewarm_only(_bg_rig, false)
+
 	if rendered:
-		_last_summary.deferred_completed += 1
+		if step_was_async:
+			_bg_unconfirmed_submitted += 1
+			if get_pending_shader_compilations() <= 0:
+				_last_summary.deferred_completed += _bg_unconfirmed_submitted
+				_bg_unconfirmed_submitted = 0
+		else:
+			_last_summary.deferred_completed += 1
+		_report_stall_if_needed(attempt_gen, _last_summary, &"background_batch", compile_ms, _bg_stall_warning_ms)
+		if not _is_current(attempt_gen) or not _bg_active or _bg_generation != attempt_gen:
+			return
 	_bg_step_in_flight = false
 	_bg_cooldown = _bg_cold_cooldown_s if compile_ms >= _bg_cold_ms else _bg_interval_s
 	if _bg_queue.is_empty():
-		_finish_background()
+		if (_bg_gles3_async or _bg_unconfirmed_submitted > 0) and get_pending_shader_compilations() > 0:
+			_bg_draining = true
+			_bg_drain_started_us = Time.get_ticks_usec()
+		else:
+			if get_pending_shader_compilations() <= 0:
+				_last_summary.deferred_completed += _bg_unconfirmed_submitted
+			_bg_unconfirmed_submitted = 0
+			_finish_background()
 
 
 func _finish_background() -> void:

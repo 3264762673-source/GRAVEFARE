@@ -13,6 +13,8 @@ const SETTING := "gamewave_sdk/log_level"
 const MODULES_SETTING := "gamewave_sdk/log_modules"
 const NAMES := ["ERROR", "WARN", "INFO", "DEBUG", "TRACE"]
 static var _invalid_settings: Dictionary[String, bool] = {}
+# An active server writer can keep automatic snapshots off a busy stdout pipe.
+static var _automatic_snapshot_writer: Callable
 
 
 static func is_enabled(level: Level, component: String) -> bool:
@@ -78,6 +80,8 @@ static func _server_snapshot(record: Dictionary, groups: RefCounted = null, fina
 		return
 	var wire := _event_record(Level.TRACE, "monitoring", record)
 	var lines: PackedStringArray = groups.call("lines", wire, final) if groups != null else SnapshotStdout.lines(wire)
+	if groups != null and _automatic_snapshot_writer.is_valid() and _automatic_snapshot_writer.call(lines):
+		return
 	for line: String in lines:
 		print(line)
 

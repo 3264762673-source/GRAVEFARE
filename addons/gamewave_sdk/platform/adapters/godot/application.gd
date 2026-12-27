@@ -168,7 +168,7 @@ func _draw_focused(window: Window, forwarded_input := false) -> bool:
 	# A bound input getter may substitute for window focus only without an
 	# application snapshot. It cannot override an explicit focus loss or pause.
 	if _desktop_focus != null: return _desktop_focus.foreground()
-	return OS.has_feature("web") or window.has_focus() or forwarded_input
+	return OS.has_feature("web") or (window != null and window.has_focus()) or forwarded_input
 
 ## Internal visibility snapshot, including events recorded between engine frames.
 func web_visibility() -> WebVisibility.Snapshot:

@@ -194,6 +194,8 @@ func _build_shader_warmup_options(warmup: Node) -> RefCounted:
 	_configure_shader_warmup(options)
 	return options
 
+## Suspends 3D rendering and reports [constant GameWave.PlayState.WAITING] while entry warmup
+## or a loading curtain covers gameplay so [code]first_playable_frame[/code] waits until reveal.
 func _suspend_3d_for_warmup() -> void:
 	if _warmup_suspended_3d:
 		return
@@ -204,6 +206,7 @@ func _suspend_3d_for_warmup() -> void:
 	_warmup_prev_disable_3d = vp.disable_3d
 	_warmup_suspended_3d = true
 	vp.disable_3d = true
+	GameWave.set_play_state(GameWave.PlayState.WAITING)
 
 func _restore_3d_after_warmup() -> void:
 	if not _warmup_suspended_3d:
@@ -213,6 +216,7 @@ func _restore_3d_after_warmup() -> void:
 	_warmup_suspended_viewport = null
 	if is_instance_valid(vp):
 		vp.disable_3d = _warmup_prev_disable_3d
+	GameWave.set_play_state(GameWave.PlayState.PLAYING)
 
 func _on_sync_health_changed(_previous: String, current: String, details: SessionSyncHealth) -> void:
 	_hud.show_sync_health(current, details)
@@ -224,7 +228,8 @@ func submit_input(values: Dictionary) -> Error:
 ## Use the same gate in discrete gameplay callbacks added by the game.
 func gameplay_input_blocked() -> bool:
 	var focus := get_viewport().gui_get_focus_owner()
-	return (_settings_panel != null and _settings_panel.blocks_gameplay_input) \
+	return _warmup_suspended_3d \
+		or (_settings_panel != null and _settings_panel.blocks_gameplay_input) \
 		or (_console != null and _console.blocks_gameplay_input) \
 		or focus is LineEdit or focus is TextEdit
 

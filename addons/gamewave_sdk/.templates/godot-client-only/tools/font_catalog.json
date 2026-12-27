@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "source_repository": "https://github.com/google/fonts",
+  "source_commit": "2eb0b48d5f760f62e286216f0859a8c540dbc1bd",
+  "locales": {
+    "en": "noto-sans",
+    "fr": "noto-sans",
+    "de": "noto-sans",
+    "es": "noto-sans",
+    "pt": "noto-sans",
+    "ru": "noto-sans",
+    "id": "noto-sans",
+    "zh_CN": "noto-sans-sc",
+    "zh_TW": "noto-sans-tc",
+    "ja": "noto-sans-jp",
+    "ko": "noto-sans-kr",
+    "fil": "noto-sans",
+    "it": "noto-sans",
+    "nl": "noto-sans",
+    "pl": "noto-sans",
+    "tr": "noto-sans",
+    "vi": "noto-sans",
+    "th": "noto-sans-thai",
+    "ms": "noto-sans",
+    "ro": "noto-sans",
+    "uk": "noto-sans",
+    "bg": "noto-sans",
+    "sv": "noto-sans",
+    "no": "noto-sans",
+    "da": "noto-sans",
+    "hi": "noto-sans-devanagari",
+    "bn": "noto-sans-bengali",
+    "ta": "noto-sans-tamil",
+    "te": "noto-sans-telugu"
+  },
+  "samples": {
+    "en": "Start game · Settings · Score: 100 · Congratulations!",
+    "fr": "Démarrer le jeu · Paramètres · Félicitations ! Où est le cœur ?",
+    "de": "Spiel starten · Einstellungen · Grüße aus Köln – Straße",
+    "es": "Iniciar juego · Configuración · ¡Felicidades! ¿Dónde está el niño?",
+    "pt": "Iniciar jogo · Configurações · Parabéns! Ação, coração e amanhã.",
+    "ru": "Начать игру · Настройки · Счёт: 100 · Поздравляем! Ёжик.",
+    "id": "Mulai permainan · Pengaturan · Skor: 100 · Selamat! Bahasa Indonesia.",
+    "zh_CN": "开始游戏 · 设置 · 得分：100 · 恭喜获胜！欢迎来到游戏世界。",
+    "zh_TW": "開始遊戲 · 設定 · 得分：100 · 恭喜獲勝！歡迎來到遊戲世界。",
+    "ja": "ゲーム開始 · 設定 · スコア：100 · おめでとう！冒険の世界へようこそ。",
+    "ko": "게임 시작 · 설정 · 점수: 100 · 축하합니다! 모험의 세계에 오신 것을 환영합니다.",
+    "fil": "Simulan ang laro · Mga setting · Iskor: 100",
+    "it": "Avvia gioco · Impostazioni · Punteggio: 100 · Congratulazioni! Città e perché.",
+    "nl": "Start game · Instellingen · Score: 100 · Gefeliciteerd! Coördinatie.",
+    "pl": "Rozpocznij grę · Ustawienia · Wynik: 100 · Gratulacje! Żółć i ąężź.",
+    "tr": "Oyunu başlat · Ayarlar · Puan: 100 · Tebrikler! Şehir, ağaç, öğrenci.",
+    "th": "เริ่มเกม · การตั้งค่า · คะแนน: 100 · ยินดีด้วย! ผจญภัยในโลกเกม",
+    "vi": "Bắt đầu trò chơi · Cài đặt · Điểm: 100 · Chúc mừng! Chào mừng đến với thế giới.",
+    "ms": "Mulakan permainan · Tetapan · Skor: 100 · Tahniah! Bahasa Melayu.",
+    "ro": "Începe jocul · Setări · Scor: 100 · Felicitări! ĂăÂâÎîȘșȚț.",
+    "uk": "Почати гру · Налаштування · Рахунок: 100 · Вітаємо! Є, І, Ї, Ґ.",
+    "bg": "Започни играта · Настройки · Резултат: 100 · Поздравления! Български.",
+    "sv": "Starta spelet · Inställningar · Poäng: 100 · Grattis! ÅåÄäÖö.",
+    "no": "Start spillet · Innstillinger · Poeng: 100 · Gratulerer! ÆæØøÅå.",
+    "da": "Start spillet · Indstillinger · Point: 100 · Tillykke! ÆæØøÅå.",
+    "hi": "खेल शुरू करें · सेटिंग्स · स्कोर: 100 · बधाई हो! खेल की दुनिया में स्वागत है।",
+    "bn": "খেলা শুরু করুন · সেটিংস · স্কোর: 100 · অভিনন্দন! খেলার জগতে স্বাগতম।",
+    "ta": "விளையாட்டைத் தொடங்கு · அமைப்புகள் · மதிப்பெண்: 100 · வாழ்த்துகள்! விளையாட்டு உலகிற்கு வரவேற்கிறோம்.",
+    "te": "ఆట ప్రారంభించండి · సెట్టింగ్‌లు · స్కోర్: 100 · అభినందనలు! ఆట ప్రపంచానికి స్వాగతం."
+  },
+  "fonts": {
+    "noto-sans": {
+      "family": "Noto Sans",
+      "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSans-400.woff2?sha256=11a1a772c2ec6328a93eef8683fd28dae7ff78a4a3c75852422ceaaf26b5075b",
+      "sha256": "11a1a772c2ec6328a93eef8683fd28dae7ff78a4a3c75852422ceaaf26b5075b",
+      "license_url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSans-OFL.txt",
+      "license_sha256": "cee9892f9f0cc8fe882c9e9537ee6a89621d86ee7ceaf70b02e2b2b1c25c061a",
+      "filename": "NotoSans-400.woff2",
+      "bold": {
+        "filename": "NotoSans-700.woff2",
+        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSans-700.woff2?sha256=ef044cf37269ca3b59ab7fcd008870474f0273001a5d2620c755c29e6457b9f1",
+        "sha256": "ef044cf37269ca3b59ab7fcd008870474f0273001a5d2620c755c29e6457b9f1"
+      },
+      "source": {
+        "filename": "NotoSans.ttf",
+        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSans.ttf",
+        "sha256": "bfb7bb691513f12e734dc346c03a03f784912432d7e3fa8e56efcf906fe86b3d"
+      },
+      "license_filename": "NotoSans-OFL.txt"
+    },
+    "noto-sans-sc": {
+      "family": "Noto Sans SC",
+      "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansSC-400.woff2?sha256=9320fcfb077710fc82182b0f9a5340eeefb9184df3742d9e4f7c9d548570def5",
+      "sha256": "9320fcfb077710fc82182b0f9a5340eeefb9184df3742d9e4f7c9d548570def5",
+      "license_url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansSC-OFL.txt",
+      "license_sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "filename": "NotoSansSC-400.woff2",
+      "bold": {
+        "filename": "NotoSansSC-700.woff2",
+        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansSC-700.woff2?sha256=c51e9b7aefca5c804347bffbe24bd5f5e7291d5c2efe26fd343b1b2ec5d609c9",
+        "sha256": "c51e9b7aefca5c804347bffbe24bd5f5e7291d5c2efe26fd343b1b2ec5d609c9"
+      },
+      "source": {
+        "filename": "NotoSansSC.ttf",
+        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansSC.ttf",
+        "sha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da"
+      },
+      "license_filename": "NotoSansSC-OFL.txt"
+    },
+    "noto-sans-tc": {
+      "family": "Noto Sans TC",
+      "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansTC-400.woff2?sha256=7c3d0d22b0812559aebe6d468e6eff9935a01e9c67e5a30fa8bb84ccce00a337",
+      "sha256": "7c3d0d22b0812559aebe6d468e6eff9935a01e9c67e5a30fa8bb84ccce00a337",
+      "license_url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansTC-OFL.txt",
+      "license_sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "filename": "NotoSansTC-400.woff2",
+      "bold": {
+        "filename": "NotoSansTC-700.woff2",
+        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansTC-700.woff2?sha256=6427aa75bf24e0a9d6e8ca449139e93d0d69f21e49c9b322c29f5d598521dd58",
+        "sha256": "6427aa75bf24e0a9d6e8ca449139e93d0d69f21e49c9b322c29f5d598521dd58"
+      },
+      "source": {
+        "filename": "NotoSansTC.ttf",
+        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansTC.ttf",
+        "sha256": "864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f"
+      },
+      "license_filename": "NotoSansTC-OFL.txt"
+    },
+    "noto-sans-jp": {
+      "family": "Noto Sans JP",
+      "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansJP-400.woff2?sha256=81500b21208946a36351174a77cf5ed41fcbd6e1355046dfec10ad13d43acda6",
+      "sha256": "81500b21208946a36351174a77cf5ed41fcbd6e1355046dfec10ad13d43acda6",
+      "license_url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansJP-OFL.txt",
+      "license_sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "filename": "NotoSansJP-400.woff2",
+      "bold": {
+        "filename": "NotoSansJP-700.woff2",
+        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansJP-700.woff2?sha256=08421e5b9b1504354dea969cd9338bd317317074bb8c726800f28b45b28db089",
+        "sha256": "08421e5b9b1504354dea969cd9338bd317317074bb8c726800f28b45b28db089"
+      },
+      "source": {
+        "filename": "NotoSansJP.ttf",
+        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansJP.ttf",
+        "sha256": "c2f3b4d463500a2ddcd3849cded1fceeb9fd6d1c32e6cbecd568453ba50fc68f"
+      },
+      "license_filename": "NotoSansJP-OFL.txt"
+    },
+    "noto-sans-kr": {
+      "family": "Noto Sans KR",
+      "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansKR-400.woff2?sha256=0490de21c85d5eb33e1eea31e36e51d5613e22e9de27e0b65c4e40715ff1fc92",
+      "sha256": "0490de21c85d5eb33e1eea31e36e51d5613e22e9de27e0b65c4e40715ff1fc92",
+      "license_url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansKR-OFL.txt",
+      "license_sha256": "1c05c68c34f9708415aada51f17e1b0092d2cea709bf4a94cd38114f9e73d7d9",
+      "filename": "NotoSansKR-400.woff2",
+      "bold": {
+        "filename": "NotoSansKR-700.woff2",
+        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansKR-700.woff2?sha256=9c064c1b734c5a460a49d3e5a93d92bc1e677ef6eef5709783c3111cbc49c614",
+        "sha256": "9c064c1b734c5a460a49d3e5a93d92bc1e677ef6eef5709783c3111cbc49c614"
+      },
+      "source": {
+        "filename": "NotoSansKR.ttf",
+        "url": "https://skyagent-artifacts-test.tiangong.cn/playwave/test/fonts/NotoSansKR.ttf",
+        "sha256": "194018e6b2b293a7964f037b25c0249ce1418bc9ab3c971060a03aa57861e252"
+      },
+      "license_filename": "NotoSansKR-OFL.txt"
+    },
+    "noto-sans-thai": {
+      "family": "Noto Sans Thai",
+      "url": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/notosansthai/NotoSansThai%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "5a1c559bb539583c8a1fd99d1c5b9491e5e14478c9cd2bd0970d5c3096cc9ef8",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/notosansthai/OFL.txt",
+      "license_sha256": "2e98fd23a52d253db8612cd5942c8f2ff4111b21d2367050fdca91d8ccc374a0",
+      "filename": "NotoSansThai.ttf",
+      "license_filename": "NotoSansThai-OFL.txt"
+    },
+    "noto-sans-devanagari": {
+      "family": "Noto Sans Devanagari",
+      "url": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/notosansdevanagari/NotoSansDevanagari%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "14ec4af41f27482216d1c2229f417ff9b1425e1babb014e57d1d40d03229853e",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/notosansdevanagari/OFL.txt",
+      "license_sha256": "a216f6f8d85c7228093e0ee5e258d9d377e6671f68acb4db1930b29583d0f331",
+      "filename": "NotoSansDevanagari.ttf",
+      "license_filename": "NotoSansDevanagari-OFL.txt"
+    },
+    "noto-sans-bengali": {
+      "family": "Noto Sans Bengali",
+      "url": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/notosansbengali/NotoSansBengali%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "dcd42978094e584a849c84a51450eeac40c8826057d566ea6d4b9627a403a05a",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/notosansbengali/OFL.txt",
+      "license_sha256": "754f0e221aa7d5a915489f3bf1f20fe53ddc35ab2834a4d91656d78f9622de70",
+      "filename": "NotoSansBengali.ttf",
+      "license_filename": "NotoSansBengali-OFL.txt"
+    },
+    "noto-sans-tamil": {
+      "family": "Noto Sans Tamil",
+      "url": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/notosanstamil/NotoSansTamil%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "aa3a9b321f4b0bb2c40203ffbde9af89713227866e0e13f76e5b9eeea727cf88",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/notosanstamil/OFL.txt",
+      "license_sha256": "f8ff8ce7d0a81bf8d5e121c635ef027250c531f2fd37d5988b8dd6e45f19d7f1",
+      "filename": "NotoSansTamil.ttf",
+      "license_filename": "NotoSansTamil-OFL.txt"
+    },
+    "noto-sans-telugu": {
+      "family": "Noto Sans Telugu",
+      "url": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/notosanstelugu/NotoSansTelugu%5Bwdth%2Cwght%5D.ttf",
+      "sha256": "e618af7bf999df192ed4f388eba2e563f2b5015034e9cbb317b5bd793bd7334d",
+      "license_url": "https://raw.githubusercontent.com/google/fonts/2eb0b48d5f760f62e286216f0859a8c540dbc1bd/ofl/notosanstelugu/OFL.txt",
+      "license_sha256": "481c72a8f1b4f645a7e6b10326be41b2da2c15cb470ff48a07fab773eed00102",
+      "filename": "NotoSansTelugu.ttf",
+      "license_filename": "NotoSansTelugu-OFL.txt"
+    }
+  }
+}

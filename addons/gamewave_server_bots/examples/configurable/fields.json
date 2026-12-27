@@ -1,0 +1,26 @@
+[
+  {
+    "key": "bots_enabled",
+    "label": "Enable automatic Bots",
+    "description": "Turn off to return all automatic Bots in each running World.",
+    "type": "boolean", "default": true
+  },
+  {
+    "key": "bot_limit",
+    "label": "Maximum Bots per World",
+    "description": "Lower the limit to return the excess Bots.",
+    "type": "integer", "default": 2, "min": 0, "max": 6, "step": 1
+  },
+  {
+    "key": "bot_human_threshold",
+    "label": "Fill below this many human players",
+    "description": "Return the Bots when human attendance reaches this number.",
+    "type": "integer", "default": 2, "min": 1, "max": 8, "step": 1
+  },
+  {
+    "key": "bot_join_delay_seconds",
+    "label": "Wait before filling (seconds)",
+    "description": "Wait for continuous low attendance after a human joins.",
+    "type": "integer", "default": 0, "min": 0, "max": 120, "step": 1
+  }
+]

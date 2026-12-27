@@ -9,7 +9,11 @@ static func public_context(context: Dictionary) -> Dictionary:
 			safe[key] = str(context[key])
 	if context.has("expected_runtime_epoch"):
 		var epoch: Variant = context.expected_runtime_epoch
-		safe["expected_runtime_epoch"] = int(epoch) if (epoch is int or epoch is float) and is_finite(float(epoch)) and epoch >= 1 and epoch <= 9007199254740991 and float(epoch) == floor(float(epoch)) else -1
+		var raw_routed: Variant = context.get("map_routing", false)
+		var raw_wake: Variant = context.get("wake_if_dormant", false)
+		var allow_zero_epoch: bool = (raw_routed is bool and raw_routed) and (raw_wake is bool and not raw_wake)
+		var min_epoch := 0 if allow_zero_epoch else 1
+		safe["expected_runtime_epoch"] = int(epoch) if (epoch is int or epoch is float) and is_finite(float(epoch)) and epoch >= min_epoch and epoch <= 9007199254740991 and float(epoch) == floor(float(epoch)) else -1
 	if context.has("wake_if_dormant"):
 		# Retain an invalid sentinel for rejection without copying arbitrary payloads.
 		safe["wake_if_dormant"] = context.wake_if_dormant if context.wake_if_dormant is bool else null

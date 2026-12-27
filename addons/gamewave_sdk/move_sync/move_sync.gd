@@ -199,20 +199,15 @@ static func start(host: Node, character: PackedScene, session_options: Dictionar
 		return null
 	# Validate the entity scenes synchronously, so that invalid input still returns null immediately
 	# instead of surfacing in the log only after the deferred start.
-	var validator: Node = script.new()
-	var entity_error: Error = validator.configure_entity_scenes(session_options.get("entity_scenes", {}))
-	validator.free()
-	if entity_error != OK:
-		SdkLog.error("sync", "[move_sync] invalid entity_scenes")
-		return null
-	if script.validate_character(character) != OK:
+	var prepared = script._prepare_start(character, session_options.get("entity_scenes", {}))
+	if prepared == null:
 		return null
 	if observer.is_valid(): observer.call("character_validation_ready")
 
 	if not _peer_ready(host):
 		return null
 
-	if host.multiplayer.is_server() and not script.valid_main_view(character, session_options):
+	if host.multiplayer.is_server() and not script._valid_main_view(character, session_options, prepared):
 		SdkLog.warn("sync", "[move_sync] main AOI requires valid distances and a spatial Character")
 		return null
 
@@ -264,7 +259,7 @@ static func start(host: Node, character: PackedScene, session_options: Dictionar
 	# checks the generation again after add_child; even if stop() is called from a child_entered_tree callback,
 	# it will not go on to start a node that is already queued for deletion.
 	runtime.call_deferred(
-		&"_facade_deferred_start", host.get_tree().root, character, _pending_generation)
+		&"_facade_deferred_start", host.get_tree().root, character, _pending_generation, prepared)
 	return runtime
 
 

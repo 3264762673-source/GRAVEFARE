@@ -24,8 +24,8 @@ initialization, HTTP and purchase-intent recovery. MPS payment checks funds
 atomically; only an exact insufficient-funds response opens one Host cashier.
 Checkpoint policy is independent and never gates purchase.
 
-Read `addons/gamewave_sdk/docs/i18n.md` and use
-`i18n.text(key, default_text, params)` with `res://localization/messages.json`
+Read `addons/gamewave_sdk/docs/i18n.md` and [project font preparation](README.md#language-and-fonts),
+and use `i18n.text(key, default_text, params)` with `res://localization/messages.json`
 for player-facing text. The platform host owns runtime language selection and
 in-game language switching: keep `res://localization/messages.json` languages
 aligned with `manifest.json`'s `game.supported_languages`, treat
@@ -34,6 +34,14 @@ aligned with `manifest.json`'s `game.supported_languages`, treat
 `-- --language=<code>`. Do **not** add an in-game language switcher or Settings
 language option, do **not** call `i18n.set_language()` (host-only), and do
 **not** read `OS.get_locale()` or persist a local language preference.
+
+Inspect project/system fonts yourself, verify glyphs and redistribution licenses,
+then follow the README's local or catalog workflow (`bash tools/prepare_fonts.sh --locales ...`).
+Keep `themes/ui_theme.tres`, `gamewave/ui_locale`, `.gamewave/fonts.json`,
+licenses in `export_presets.cfg`'s `include_filter` (`assets/fonts/*.txt,assets/fonts/generated/*-OFL.txt`)
+and bold resources consistent; never depend on system fonts or overwrite a local
+plan with the catalog script. Verify final translated text after import with
+`"$GODOT_BIN" --headless --path . --script res://tools/check_fonts.gd -- --text-file <absolute-utf8-path>`.
 
 For requested trackpad camera controls, follow "Separate trackpad look and wheel
 zoom" in `addons/gamewave_sdk/docs/character-controls.md`. Opt in deliberately,

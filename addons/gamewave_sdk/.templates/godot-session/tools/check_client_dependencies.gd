@@ -69,8 +69,17 @@ func _run() -> void:
 	for path: String in scripts:
 		if _loaded.has(path): leaked.append(path)
 		_check(not _loaded.has(path), "client loaded server implementation " + path)
-	scene.queue_free()
+	# Startup can free the entry or detach it when installing a replacement.
+	if is_instance_valid(scene):
+		scene.queue_free()
+	if is_instance_valid(current_scene) and not current_scene.is_queued_for_deletion():
+		current_scene.queue_free()
 	await process_frame
 	await process_frame
+	# A scene handoff can mount the replacement during those cleanup frames.
+	if is_instance_valid(current_scene):
+		if not current_scene.is_queued_for_deletion():
+			current_scene.queue_free()
+		await process_frame
 	print("CLIENT_DEPENDENCY_RESULT " + JSON.stringify({"checks": _checks, "failures": _failures, "entry": entry, "server_scripts": scripts.keys(), "loaded_server_scripts": leaked}))
 	quit(0 if _failures == 0 else 1)

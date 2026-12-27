@@ -15,7 +15,10 @@ The defaults allow 8 ms while `loading` is true and 3 ms after it becomes false.
 The budget is cooperative: split large inputs and check `exhausted()` between
 small units. A single resource read, scene instantiation or collision submission
 cannot be interrupted. Use `observe_step(elapsed_usec)` for indivisible steps;
-`longest_step_usec` and `over_budget_steps` expose observed overruns.
+`longest_step_usec` and `over_budget_steps` expose observed overruns. When any
+observed step meets or exceeds `stall_warning_usec` (default `1_000_000` us / 1000 ms;
+set to `0` to disable), the queue logs a warning, increments `stall_warnings` and
+emits `step_stalled(elapsed_ms, budget_ms, loading_phase)`.
 
 After every await and before submitting nodes, check `context.is_current()`.
 `invalidate(owner)` cancels its queued and active generation. Owner or queue exit
@@ -77,7 +80,13 @@ GameSession's `on_ready` and `is_ready()` retain their existing meaning.
 
 Use `record_stage(name, elapsed_ms, attempt)` for measured phases and `records()`
 for at most 64 detached typed records. `log_enabled` enables structured
-`GAMEWAVE_STARTUP` messages. No HTTP reporting channel is added. Browser navigation
+`GAMEWAVE_STARTUP` messages. While an attempt is active and not yet playable,
+`GameWaveStartup` also watches main-thread frame gaps: if a single frame meets or
+exceeds `stall_warning_ms` (default `1000.0` ms; set to `0.0` to disable), it logs
+a warning naming the pending gates, increments `stall_warnings` (bounded by
+`MAX_STALL_WARNINGS`), updates `max_frame_stall_ms`, and emits
+`frame_stalled(elapsed_ms, threshold_ms, pending_gates)`. No HTTP reporting channel
+is added. Browser navigation
 timing includes engine download; SDK phases start after the engine. Parallel
 phases must not be added together as elapsed startup time.
 

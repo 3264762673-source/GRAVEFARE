@@ -10,6 +10,8 @@ var user_id: String = ""
 var client_instance_id: String = ""
 var display_name: String = ""
 var joined_at_unix_ms: int = 0
+var client_platform: String = ""
+var is_bot: bool = false
 var _commerce_session_id := ""
 var _commerce_connection_epoch := 0
 var _commerce_active := false
@@ -25,6 +27,10 @@ static func from_wire(value: Variant, required: bool = false) -> PlatformPlayer:
 		player.client_instance_id = str(value.get("client_instance_id", ""))
 		player.display_name = str(value.get("display_name", ""))
 		player.joined_at_unix_ms = int(value.get("joined_at_unix_ms", 0))
+		if value.get("client_platform") is String:
+			player.client_platform = str(value.get("client_platform", ""))
+		if value.get("is_bot") is bool:
+			player.is_bot = bool(value.get("is_bot", false))
 	return player
 
 func to_wire() -> Dictionary:
@@ -36,5 +42,9 @@ func to_wire() -> Dictionary:
 		"display_name": display_name,
 		"joined_at_unix_ms": joined_at_unix_ms,
 	}
+	if not client_platform.is_empty():
+		wire["client_platform"] = client_platform
+	if is_bot:
+		wire["is_bot"] = true
 	if identity != null: wire.merge(identity.fields(), true)
 	return wire

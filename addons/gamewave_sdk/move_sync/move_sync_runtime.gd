@@ -240,6 +240,10 @@ const RelationScript := preload("./move_sync_aoi_relation.gd")
 
 ## Start on either role after the game transport is connected.
 func start(character: PackedScene) -> Error:
+	return _start(character, null)
+
+
+func _start(character: PackedScene, prepared: PreparedScenes) -> Error:
 	var input_broadcast: Variant = ProjectSettings.get_setting(ConfigScript.INPUT_BROADCAST_SETTING, true)
 	if not input_broadcast is bool:
 		SdkLog.error("sync", "[move_sync] input_broadcast must be a boolean")
@@ -267,11 +271,17 @@ func start(character: PackedScene) -> Error:
 		_discard()
 		return ERR_UNCONFIGURED
 
-	var err := configure_entity_scenes(session_options["entity_scenes"]) if session_options.has("entity_scenes") else OK
+	var err := OK
+	if prepared != null and prepared.matches_entities(session_options.get("entity_scenes", {})):
+		_entity_scenes = prepared.scenes
+		_entity_kinds = prepared.kinds
+	elif session_options.has("entity_scenes"):
+		err = _configure_entity_scenes(session_options["entity_scenes"], prepared)
 	if err != OK:
 		_discard()
 		return err
-	if Typed.declared(character) and not _entity_scenes.is_empty():
+	var typed_character := Typed.declared(character)
+	if typed_character and not _entity_scenes.is_empty():
 		# One session runs one synchronization model: a typed Player activates the
 		# catalog, while entity_scenes registers legacy bodies for a _move_* Player.
 		SdkLog.error("sync", "[move_sync] An EntitySync Player cannot be combined with legacy "
@@ -280,7 +290,13 @@ func start(character: PackedScene) -> Error:
 			+ "the Player. See addons/gamewave_sdk/docs/server-entities.md")
 		_discard()
 		return ERR_INVALID_PARAMETER
-	err = _probe(character)
+	# Typed configuration must still re-read and validate the packaged catalog.
+	var character_prepared: PreparedScenes = prepared if (
+		prepared != null and not typed_character and prepared.matches_character(character)) else null
+	if character_prepared != null:
+		_install_character(character_prepared)
+	else:
+		err = _probe(character)
 	if err != OK:
 		_discard()
 		return err
@@ -289,7 +305,7 @@ func start(character: PackedScene) -> Error:
 		_discard()
 		return ERR_INVALID_PARAMETER
 	if multiplayer.is_server():
-		if not valid_main_view(character, session_options):
+		if not _valid_main_view(character, session_options, character_prepared):
 			_discard()
 			return ERR_INVALID_PARAMETER
 		err = _prepare_admission_gate()
@@ -394,7 +410,7 @@ func start(character: PackedScene) -> Error:
 
 ## Mounting and startup share one cancellable deferred bootstrap. A stop
 ## between separate deferred calls must not leave a later uncancelled start.
-func _facade_deferred_start(root: Node, character: PackedScene, generation: int) -> void:
+func _facade_deferred_start(root: Node, character: PackedScene, generation: int, prepared: PreparedScenes) -> void:
 	if not MoveSync._is_pending_runtime(self, generation):
 		return
 	if root == null or not is_instance_valid(root) or not root.is_inside_tree():
@@ -407,7 +423,7 @@ func _facade_deferred_start(root: Node, character: PackedScene, generation: int)
 			# Same-frame replacement waits for the old name to leave the tree, then
 			# defers again to avoid mutating the tree inside tree_exited.
 			var retry := Callable(self, "_facade_deferred_start").bind(
-				root, character, generation)
+				root, character, generation, prepared)
 			occupant.tree_exited.connect(retry, CONNECT_ONE_SHOT | CONNECT_DEFERRED)
 			return
 		SdkLog.error("sync", "[move_sync] /root/MoveSync is occupied by another live node")
@@ -416,6 +432,7 @@ func _facade_deferred_start(root: Node, character: PackedScene, generation: int)
 
 	if not is_inside_tree():
 		_observe_startup("runtime_mount_started")
+		if not MoveSync._is_pending_runtime(self, generation): return
 		root.add_child(self)
 	# add_child synchronously invokes child_entered_tree. Recheck ownership
 	# because an observer may stop this runtime before start is reached.
@@ -426,7 +443,9 @@ func _facade_deferred_start(root: Node, character: PackedScene, generation: int)
 		return
 	_observe_startup("runtime_mounted")
 	_observe_startup("runtime_start_started")
-	var error := start(character)
+	# Observers may synchronously cancel and start another generation.
+	if not MoveSync._is_pending_runtime(self, generation): return
+	var error := _start(character, prepared)
 	MoveSync._complete_pending_runtime(self, generation, error, "runtime_start_failed")
 
 
@@ -1334,15 +1353,645 @@ func begin_view(peer_id: int, generation: int, period: int, _tick: int, state: D
 
 # Internal implementation
 
+# Only the deferred call for this generation owns these declarations. No probe
+# Node or game-owned collection survives synchronous validation.
+class PreparedScenes:
+	const _MAX_DEPTH := 64
+	const _CHAR_DECL_METHODS: Array[String] = ["_move_state", "_move_data", "_move_input", "_move_input_constraints", "_move_validate_mode"]
+	const _ENTITY_DECL_METHODS: Array[String] = ["_move_state", "_move_data"]
+	const _KW: Dictionary = {"d": {"call": 1, "callv": 1, "get": 1, "get_indexed": 1}, "p": {"get_node": 1, "get_node_or_null": 1}, "c": {"get_child": 1, "get_children": 1, "find_child": 1, "find_children": 1, "get_node_and_resource": 1}, "t": {"get_tree": 1, "get_main_loop": 1}, "e": {"return": 1, "if": 1, "elif": 1, "else": 1, "and": 1, "or": 1, "not": 1, "in": 1, "is": 1}, "na": {26: 1, 27: 1, 81: 1, 82: 1, 85: 1}, "nb": {26: 1, 77: 1, 81: 1, 82: 1}}
+	const _GDC_TOK: Dictionary = {10: "and", 11: "or", 12: "not", 26: "/", 27: "%", 28: "=", 40: "if", 41: "elif", 42: "else", 48: "return", 55: "class", 57: "const", 59: "extends", 60: "func", 61: "in", 62: "is", 65: "self", 67: "static", 68: "super", 70: "var", 73: "[", 74: "]", 75: "{", 76: "}", 77: "(", 78: ")", 79: ",", 80: ";", 81: ".", 82: "..", 84: ":", 85: "$", 86: "->"}
+	var scenes: Dictionary[StringName, PackedScene] = {}
+	var kinds: Dictionary = {}
+	var character: PackedScene
+	var mode: String
+	var spatial := false
+	var state: Array[String] = []
+	var state_types: Dictionary = {}
+	var data: Array[String] = []
+	var data_types: Dictionary = {}
+	var sdk_data: Array[String] = []
+	var inputs: Dictionary = {}
+	var constraints: Dictionary = {}
+	var snapshots: Dictionary[PackedScene, Dictionary] = {}
+	var _scan_ctx: Dictionary = {}
+	static var _script_cache: Dictionary = {}
+
+	func _ctx() -> Dictionary:
+		if not _scan_ctx.is_empty(): return _scan_ctx
+		var gc := {}; var rn := {}; var lp := Engine.get_main_loop()
+		for g: Dictionary in ProjectSettings.get_global_class_list():
+			var gp := String(g.get("path", "")); if not gp.begins_with(SDK_SCRIPT_PREFIX): gc[String(g.get("class", ""))] = gp
+		for c: Node in ((lp as SceneTree).root.get_children() if lp is SceneTree else []): rn[String(c.name)] = true
+		_scan_ctx = {"gc": gc, "rn": rn}; return _scan_ctx
+
+	static func _is_compound(t: int) -> bool: return t == TYPE_OBJECT or t == TYPE_ARRAY or t == TYPE_DICTIONARY or t == TYPE_CALLABLE or t == TYPE_SIGNAL
+	static func _is_scan_prop(prop: Dictionary, compound_only := true, skip_owner := true) -> bool:
+		var t := int(prop.get("type", TYPE_NIL)); var u := int(prop.get("usage", 0)); var nm := String(prop.get("name", ""))
+		return nm != "script" and (not skip_owner or nm != "owner") and (not compound_only or _is_compound(t) or t == TYPE_NIL) and not (u & (PROPERTY_USAGE_CATEGORY | PROPERTY_USAGE_GROUP | PROPERTY_USAGE_SUBGROUP)) and (u & (PROPERTY_USAGE_STORAGE | PROPERTY_USAGE_SCRIPT_VARIABLE)) != 0
+	static func _add_ref(refs: Dictionary, obj: Object) -> void: var k := "o:%d" % obj.get_instance_id(); if not refs.has(k): refs[k] = weakref(obj)
+	static func _is_ident(c: int, digit := true) -> bool: return (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or c == 95 or (digit and c >= 48 and c <= 57)
+	static func _delim_delta(s: String) -> int: return s.count("(") - s.count(")") + s.count("[") - s.count("]") + s.count("{") - s.count("}")
+	static func _skip_ws(s: String, i: int, nl := true, step := 1) -> int:
+		while i >= 0 and i < s.length() and (s.unicode_at(i) == 32 or s.unicode_at(i) == 9 or (nl and (s.unicode_at(i) == 10 or s.unicode_at(i) == 13))): i += step
+		return i
+	static func _scan_ident(s: String, i: int, step := 1) -> int:
+		while i >= 0 and i < s.length() and _is_ident(s.unicode_at(i)): i += step
+		return i
+	static func _indexed_prop(raw: String) -> String: var t := raw.substr(1) if raw.begins_with(":") else raw; var c := t.find(":"); return t.substr(0, c) if c >= 0 else t
+	static func _skip_balanced(s: String, open_p: int) -> int:
+		var d := 0
+		for k: int in range(open_p, s.length()):
+			var c := s.unicode_at(k); d += 1 if (c == 40 or c == 91 or c == 123) else (-1 if (c == 41 or c == 93 or c == 125) else 0)
+			if d == 0: return k + 1
+		return s.length()
+	static func _is_assign_at(s: String, p: int) -> bool:
+		var n := s.length(); if p >= n: return false
+		var c1 := s.unicode_at(p); var c2 := s.unicode_at(p + 1) if p + 1 < n else 0; var c3 := s.unicode_at(p + 2) if p + 2 < n else 0
+		return (c1 == 61 and c2 != 61) or (c2 == 61 and (c1 == 43 or c1 == 45 or c1 == 42 or c1 == 47 or c1 == 37 or c1 == 38 or c1 == 124 or c1 == 94)) or (c3 == 61 and ((c1 == 42 and c2 == 42) or (c1 == 60 and c2 == 60) or (c1 == 62 and c2 == 62)))
+	static func _base_props(bt: StringName) -> Dictionary:
+		if _script_cache.has(bt): return _script_cache[bt]
+		var out := {}
+		for p: Dictionary in (ClassDB.class_get_property_list(bt) if (not String(bt).is_empty() and ClassDB.class_exists(bt)) else []): out[String(p["name"])] = true
+		_script_cache[bt] = out; return out
+	static func _strip_comments_and_strings(src: String, literals: Array[String]) -> String:
+		var out := PackedStringArray(); var n := src.length(); var i := 0
+		while i < n:
+			var ch := src.unicode_at(i)
+			if ch == 35:
+				while i < n and src.unicode_at(i) != 10: i += 1
+			elif ch == 34 or ch == 39:
+				var q := src.substr(i, 1); var raw := i > 0 and src.unicode_at(i - 1) == 114 and (i == 1 or not _is_ident(src.unicode_at(i - 2)))
+				var tri := i + 2 < n and src.substr(i, 3) == q + q + q; i += 3 if tri else 1; var val := PackedStringArray(); var nls := 0
+				while i < n:
+					var c := src.unicode_at(i)
+					if not raw and c == 92 and i + 1 < n: val.append(src.substr(i + 1, 1)); i += 2; continue
+					if tri and i + 2 < n and src.substr(i, 3) == q + q + q: i += 3; break
+					i += 1
+					if c == 10:
+						nls += 1; if not tri: break
+						val.append("\n")
+					elif not tri and c == ch: break
+					else: val.append(src.substr(i - 1, 1))
+				out.append("\"%d\"" % literals.size()); literals.append("".join(val)); if nls > 0: out.append("\n".repeat(nls))
+			else:
+				var s0 := i; i += 1
+				while i < n and src.unicode_at(i) != 35 and src.unicode_at(i) != 34 and src.unicode_at(i) != 39: i += 1
+				out.append(src.substr(s0, i - s0))
+		return "".join(out)
+	static func _decode_gdc_stripped(scr: GDScript, literals: Array[String]) -> String:
+		if scr.resource_path.is_empty(): return ""
+		var p := scr.resource_path if scr.resource_path.ends_with(".gdc") else scr.resource_path.get_basename() + ".gdc"
+		var bs := FileAccess.get_file_as_bytes(p) if FileAccess.file_exists(p) else PackedByteArray()
+		if bs.size() < 12 or bs.slice(0, 4).get_string_from_ascii() != "GDSC" or bs.decode_u32(4) != 101 or bs.decode_u32(8) > 67108864: return ""
+		var dsz := bs.decode_u32(8); var pay := bs.slice(12).decompress(dsz, FileAccess.COMPRESSION_ZSTD) if dsz > 0 else bs.slice(12); var plen := pay.size()
+		if (dsz > 0 and plen != dsz) or plen < 16: return ""
+		var id_c := pay.decode_u32(0); var co_c := pay.decode_u32(4); var tl_c := pay.decode_u32(8); var tk_c := pay.decode_u32(12); var pos := 16
+		var ids: Array[String] = []; var consts: Array = []; var tcols := {}; var out := PackedStringArray(); var prev_k := -1
+		for _i: int in id_c:
+			var sl := pay.decode_u32(pos) if pos + 4 <= plen else -1; pos += 4; if sl < 0 or pos + sl * 4 > plen: return ""
+			var cs := PackedStringArray()
+			for _j: int in sl: cs.append(String.chr(pay.decode_u32(pos) ^ 0xb6b6b6b6)); pos += 4
+			ids.append("".join(cs))
+		for _i: int in co_c:
+			var vsz := pay.decode_var_size(pos, false) if pos < plen else 0; if vsz <= 0 or pos + vsz > plen: return ""
+			consts.append(pay.decode_var(pos, false)); pos += vsz
+		if pos + tl_c * 16 > plen: return ""
+		pos += tl_c * 8
+		for _i: int in tl_c: tcols[pay.decode_u32(pos)] = pay.decode_u32(pos + 4); pos += 8
+		for i: int in tk_c:
+			if pos >= plen or ((pay[pos] & 0x80) != 0 and pos + 8 > plen): return ""
+			var b0 := pay[pos]; var ext := (b0 & 0x80) != 0; var w := pay.decode_u32(pos) if ext else b0
+			var k := (w & 0x7f) if ext else b0; var d := (w >> 8) if ext else 0; pos += 8 if ext else 1
+			if tcols.has(i): out.append(("\n" if i > 0 else "") + ("\t" if int(tcols[i]) > 1 else "")); prev_k = -1
+			var ts := "+=" if (k >= 29 and k <= 39) else String(_GDC_TOK.get(k, "~"))
+			if (k == 1 or k == 2) and d >= ids.size(): return ""
+			if k == 3 and d >= consts.size(): return ""
+			if k == 1 or k == 2: ts = ids[d]
+			elif k == 3:
+				var cv: Variant = consts[d]
+				if cv is String or cv is StringName or cv is NodePath: ts = "\"%d\"" % literals.size(); literals.append(String(cv))
+				else: ts = str(int(cv)) if (typeof(cv) == TYPE_INT and int(cv) >= 0) else "0"
+			if prev_k >= 0 and not (_KW["na"] as Dictionary).has(prev_k) and not (_KW["nb"] as Dictionary).has(k): out.append(" ")
+			out.append(ts); prev_k = k
+		return "".join(out) if pos == plen else ""
+	static func _read_lit(s: String, i: int, literals: Array[String]) -> Dictionary:
+		var p := _skip_ws(s, i); var n := s.length()
+		if p < n and (s.unicode_at(p) == 38 or s.unicode_at(p) == 94 or (s.unicode_at(p) == 114 and p + 1 < n and s.unicode_at(p + 1) == 34)): p += 1
+		if p >= n or s.unicode_at(p) != 34: return {}
+		var de := p + 1
+		while de < n and s.unicode_at(de) >= 48 and s.unicode_at(de) <= 57: de += 1
+		var idx := int(s.substr(p + 1, de - p - 1)) if de > p + 1 and de < n and s.unicode_at(de) == 34 else -1
+		return {"val": literals[idx], "end": de + 1} if idx >= 0 and idx < literals.size() else {}
+	static func _read_arg(s: String, open_p: int, arg_idx: int, literals: Array[String]) -> Dictionary:
+		var n := s.length(); var p := open_p + 1; var depth := 0; var commas := 0
+		while arg_idx > 0 and p < n:
+			var c := s.unicode_at(p); var dd := 1 if (c == 40 or c == 91 or c == 123) else (-1 if (c == 41 or c == 93 or c == 125) else 0)
+			if dd < 0 and depth == 0: return {"kind": "missing", "end": p + 1}
+			depth += dd
+			if c == 44 and depth == 0:
+				commas += 1; if commas == arg_idx: p += 1; break
+			p += 1
+		if commas < arg_idx: return {"kind": "missing", "end": n}
+		p = _skip_ws(s, p); if p < n and s.unicode_at(p) == 41: return {"kind": "empty", "end": p + 1}
+		var lit := _read_lit(s, p, literals); var after := _skip_ws(s, int(lit["end"])) if not lit.is_empty() else -1
+		if after >= 0 and after < n and (s.unicode_at(after) == 41 or s.unicode_at(after) == 44): return {"kind": "lit", "val": lit["val"], "single": s.unicode_at(after) == 41, "end": after + 1}
+		var end_p := _skip_balanced(s, open_p); var has_comma := false
+		for k: int in range(p, end_p - 1):
+			var c := s.unicode_at(k); depth += 1 if (c == 40 or c == 91 or c == 123) else (-1 if (c == 41 or c == 93 or c == 125) else 0)
+			if c == 44 and depth == 0: has_comma = true; break
+		return {"kind": "expr", "single": not has_comma, "end": end_p}
+	static func _bind_path(flags: Dictionary, path: String, member := "", dyn := false) -> void:
+		if path.begins_with("/"): flags["external_tree"] = true; return
+		if dyn: flags["path_dyn"][path] = true
+		elif member.is_empty(): flags["path_all_ids"][path] = true
+		else:
+			if not flags["path_members"].has(path): flags["path_members"][path] = {}
+			flags["path_members"][path][member] = true
+	static func _consume_path_chain(body: String, pos: int, path: String, literals: Array[String], flags: Dictionary) -> int:
+		var n := body.length()
+		while true:
+			var p := _skip_ws(body, pos, false); var ch := body.unicode_at(p) if p < n else 0; var ce := -1; var ret := pos
+			if ch == 91:
+				var lit := _read_lit(body, p + 1, literals); var a := _skip_ws(body, int(lit["end"])) if not lit.is_empty() else -1
+				if a >= 0 and a < n and body.unicode_at(a) == 93: _bind_path(flags, path, String(lit["val"])); ce = a + 1; ret = a + 1
+				else: _bind_path(flags, path, "", true); return p + 1
+			elif ch == 46:
+				var ms := _skip_ws(body, p + 1, false); if ms >= n or not _is_ident(body.unicode_at(ms), false): _bind_path(flags, path); return pos
+				var me := _scan_ident(body, ms + 1); var mn := body.substr(ms, me - ms); var lp := _skip_ws(body, me, false); var hc := lp < n and body.unicode_at(lp) == 40
+				if hc and ((_KW["p"] as Dictionary).has(mn) or (_KW["d"] as Dictionary).has(mn)):
+					var arg := _read_arg(body, lp, 0, literals)
+					if (_KW["p"] as Dictionary).has(mn):
+						if arg["kind"] == "lit" and bool(arg["single"]): var sub := String(arg["val"]); path = sub if sub.begins_with("/") else (path + "/" + sub); pos = int(arg["end"]); continue
+						_bind_path(flags, path, "", true); flags["sub_walk"] = true; return lp + 1
+					if arg["kind"] != "lit": _bind_path(flags, path, "", true); return lp + 1
+					var tm := _indexed_prop(String(arg["val"])) if mn == "get_indexed" else String(arg["val"])
+					if (_KW["t"] as Dictionary).has(tm): flags["external_tree"] = true
+					if (_KW["p"] as Dictionary).has(tm) or (_KW["c"] as Dictionary).has(tm) or (_KW["d"] as Dictionary).has(tm) or tm == "get_parent" or tm == "get_property_list": _bind_path(flags, path, "", true); flags["sub_walk"] = true
+					else: _bind_path(flags, path, tm)
+					ce = _skip_balanced(body, lp); ret = int(arg["end"])
+				elif (_KW["t"] as Dictionary).has(mn): flags["external_tree"] = true; return me
+				elif (_KW["c"] as Dictionary).has(mn) or mn == "get_property_list" or mn == "get_parent":
+					_bind_path(flags, path, "", true); if (_KW["c"] as Dictionary).has(mn): flags["sub_walk"] = true
+					return me
+				else: _bind_path(flags, path, mn); ce = _skip_balanced(body, lp) if hc else me; ret = me
+			else: _bind_path(flags, path); return pos
+			var nx := _skip_ws(body, ce, false); if nx < n and (body.unicode_at(nx) == 46 or body.unicode_at(nx) == 91): _bind_path(flags, path)
+			return ret
+		return pos
+	static func _parse_top_member_name(s: String) -> Dictionary:
+		while s.begins_with("@"):
+			var i := _scan_ident(s, 1); if i < s.length() and s.unicode_at(i) == 40: i = _skip_balanced(s, i)
+			s = s.substr(i).strip_edges()
+		if s.begins_with("static "): s = s.substr(7).strip_edges()
+		var is_func := s.begins_with("func "); if not is_func and not s.begins_with("var "): return {}
+		s = s.substr(5 if is_func else 4).strip_edges(); var end := _scan_ident(s, 0)
+		return {} if end == 0 or not _is_ident(s.unicode_at(0), false) or (is_func and (end >= s.length() or s.substr(end).strip_edges().find("(") != 0)) else {"name": s.substr(0, end), "is_func": is_func}
+	static func _extract_members(stripped: String, var_out: Dictionary = {}) -> Dictionary:
+		var members := {}; var cur := ""; var lines := PackedStringArray(); var in_sig := false; var d := 0
+		for raw: String in stripped.split("\n"):
+			var ind := raw.begins_with(" ") or raw.begins_with("\t"); var tr := raw.strip_edges()
+			if not cur.is_empty():
+				if in_sig or d > 0:
+					lines.append(raw); d += _delim_delta(raw); if in_sig and d <= 0 and raw.find(":") >= 0: in_sig = false
+					continue
+				if tr.is_empty() or ind: lines.append(raw); continue
+				members[cur] = String(members.get(cur, "")) + "\n" + "\n".join(lines); cur = ""; lines.clear()
+			if not ind and not tr.is_empty():
+				var p := _parse_top_member_name(tr)
+				if not p.is_empty():
+					cur = String(p["name"]); if not bool(p["is_func"]): var_out[cur] = true
+					lines = PackedStringArray([raw]); d = _delim_delta(raw); in_sig = bool(p["is_func"]) and (d > 0 or raw.find(":") < 0)
+		if not cur.is_empty(): members[cur] = String(members.get(cur, "")) + "\n" + "\n".join(lines)
+		return members
+	static func _scan_body(body: String, literals: Array[String], used_ids: Dictionary, flags: Dictionary, wout: Dictionary = {}, mname := "", members: Dictionary = {}) -> void:
+		var wm := not wout.is_empty(); var n := body.length(); var i := 0
+		while i < n:
+			var code := body.unicode_at(i)
+			if code == 36 or (code == 37 and i + 1 < n and (_is_ident(body.unicode_at(i + 1), false) or body.unicode_at(i + 1) == 34)):
+				var is_u := code == 37; var pr := _skip_ws(body, i - 1, false, -1) if is_u else -1; var pc := body.unicode_at(pr) if pr >= 0 else 0
+				if not is_u or pr < 0 or not (_is_ident(pc) or pc == 41 or pc == 93 or pc == 34) or (_is_ident(pc) and (_KW["e"] as Dictionary).has(body.substr(_scan_ident(body, pr, -1) + 1, pr - _scan_ident(body, pr, -1)))):
+					var pfx := "%" if is_u else ""; var lit := _read_lit(body, i + 1, literals) if (i + 1 < n and body.unicode_at(i + 1) == 34) else {}
+					var path := pfx + String(lit["val"]) if not lit.is_empty() else ""; var ep := int(lit["end"]) if not lit.is_empty() else -1
+					if ep < 0:
+						var j := i + 1
+						while j < n:
+							if not is_u and j + 1 < n and body.unicode_at(j) == 46 and (body.unicode_at(j + 1) == 46 or body.unicode_at(j + 1) == 47): j += 2; continue
+							var ch := body.unicode_at(j)
+							if _is_ident(ch) or (not is_u and (ch == 47 or ch == 37)): j += 1
+							else: break
+						if j > i + 1: path = pfx + body.substr(i + 1, j - i - 1); ep = j
+					if ep >= 0:
+						if wm: wout["paths"][path] = true
+						i = ep if wm else _consume_path_chain(body, ep, path, literals, flags); continue
+					if not is_u: (wout if wm else flags)["all_c" if wm else "all_children"] = true
+				i += 1; continue
+			if not _is_ident(code, false): i += 1; continue
+			var start := i; i = _scan_ident(body, i + 1); var id := body.substr(start, i - start)
+			var after := _skip_ws(body, i, false); var nc := body.unicode_at(after) if after < n else 0; var dot := _skip_ws(body, start - 1, false, -1); var recv := ""; var on_other := false
+			if dot >= 0 and body.unicode_at(dot) == 46:
+				var pe := _skip_ws(body, dot - 1, false, -1); var ps := _scan_ident(body, pe, -1) + 1 if pe >= 0 else 0; var pd := _skip_ws(body, ps - 1, false, -1)
+				recv = body.substr(ps, pe - ps + 1) if pe >= ps and (pd < 0 or body.unicode_at(pd) != 46) else ""; on_other = recv != "self"
+			if wm:
+				if on_other: continue
+				if id == "self" and nc == 91:
+					var lit := _read_lit(body, after + 1, literals); var le := _skip_ws(body, int(lit["end"])) if not lit.is_empty() else -1
+					if le >= 0 and le < n and body.unicode_at(le) == 93: wout["w"][String(lit["val"])] = true
+					else: wout["any"] = true
+				elif id == "self" and nc != 46:
+					var ce := _skip_ws(body, dot - 1, false, -1) if (dot >= 0 and body.unicode_at(dot) == 40) else -1; var cs := _scan_ident(body, ce, -1) + 1 if ce >= 0 else 0
+					var cn := body.substr(cs, ce - cs + 1) if ce >= cs else ""; if cn != "Callable" and cn != "Signal": wout["any"] = true
+				elif id == "Callable" and nc == 40:
+					var a1 := _skip_ws(body, after + 1); var a1e := _scan_ident(body, a1); var a1n := _skip_ws(body, a1e, false)
+					if a1e > a1 and body.substr(a1, a1e - a1) == "self" and a1n < n and body.unicode_at(a1n) == 44:
+						var a2 := _read_arg(body, after, 1, literals); var mn := String(a2.get("val", ""))
+						if a2["kind"] == "lit" and bool(a2["single"]) and members.has(mn): wout["c"][mn] = true
+						elif a2["kind"] != "missing": wout["any"] = true
+				elif (id == "set" or id == "set_indexed" or id == "call" or id == "callv") and nc == 40:
+					var cp := _skip_ws(body, _skip_balanced(body, after), false) if id == "set" else -1
+					if cp >= 0 and cp < n and body.unicode_at(cp) == 58: continue
+					var arg := _read_arg(body, after, 0, literals); var tm := String(arg.get("val", ""))
+					if arg["kind"] != "lit": wout["any"] = true
+					elif id == "set" or id == "set_indexed": wout["w"][_indexed_prop(tm) if id == "set_indexed" else tm] = true
+					elif tm == "set_meta" or tm == "remove_meta": wout["meta"] = true
+					elif members.has(tm): wout["c"][tm] = true
+					else: wout["any"] = true
+				elif (id == "set_meta" or id == "remove_meta") and nc == 40: wout["meta"] = true
+				elif (_KW["p"] as Dictionary).has(id) and nc == 40:
+					var arg := _read_arg(body, after, 0, literals)
+					if arg["kind"] == "lit" and bool(arg["single"]): wout["paths"][String(arg["val"])] = true
+					else: wout["all_c"] = true
+				elif (_KW["c"] as Dictionary).has(id): wout["all_c"] = true
+				elif id != mname and id != "self":
+					if members.has(id): wout["c"][id] = true
+					if not (_KW["e"] as Dictionary).has(id):
+						wout["r"][id] = true
+						if _is_assign_at(body, after) or nc == 91 or nc == 46: wout["w"][id] = true
+						elif nc == 40 and id.begins_with("set_") and id.length() > 4: wout["w"][id.substr(4)] = true
+				continue
+			used_ids[id] = true
+			if id == "Callable" and not on_other and nc == 40:
+				var a2 := _read_arg(body, after, 1, literals)
+				if a2["kind"] == "lit" and bool(a2["single"]): used_ids[String(a2["val"])] = true
+				elif a2["kind"] != "missing": flags["dynamic"] = true; flags["child_dynamic"] = true
+			if (_KW["p"] as Dictionary).has(id) and nc == 40:
+				if not on_other:
+					var arg := _read_arg(body, after, 0, literals)
+					if arg["kind"] == "lit" and bool(arg["single"]): i = _consume_path_chain(body, int(arg["end"]), String(arg["val"]), literals, flags); continue
+					flags["all_children"] = true
+				else: flags["sub_walk"] = true
+			elif (_KW["c"] as Dictionary).has(id): flags["all_children" if not on_other else "sub_walk"] = true
+			elif id == "get_parent" and not on_other: flags["parent"] = true
+			elif (_KW["t"] as Dictionary).has(id): flags["external_tree"] = true
+			elif (_KW["d"] as Dictionary).has(id) and nc == 40:
+				var arg := _read_arg(body, after, 0, literals)
+				if arg["kind"] == "lit":
+					var tm := _indexed_prop(String(arg["val"])) if id == "get_indexed" else String(arg["val"]); used_ids[tm] = true
+					if (_KW["t"] as Dictionary).has(tm): flags["external_tree"] = true
+					if (_KW["p"] as Dictionary).has(tm) or (_KW["c"] as Dictionary).has(tm): flags["all_children" if not on_other else "sub_walk"] = true
+					elif (_KW["d"] as Dictionary).has(tm) or tm == "get_property_list": flags["dynamic" if not on_other else "child_dynamic"] = true
+					elif tm == "get_parent" and not on_other: flags["parent"] = true
+				elif arg["kind"] == "expr":
+					if not on_other: flags["dynamic"] = true
+					elif id == "get_indexed" or recv.is_empty(): flags["child_dynamic"] = true
+					elif id == "call" or id == "callv": flags["dyn_call_recvs"][recv] = true
+					elif id == "get" and bool(arg["single"]): flags["dyn_get_recvs"][recv] = true
+			elif not on_other and id == "get_property_list": flags["dynamic"] = true
+			if nc == 91 and id != "Array" and id != "Dictionary" and not (_KW["e"] as Dictionary).has(id):
+				var lit := _read_lit(body, after + 1, literals); var le := _skip_ws(body, int(lit["end"])) if not lit.is_empty() else -1
+				if le >= 0 and le < n and body.unicode_at(le) == 93: used_ids[String(lit["val"])] = true
+				elif id == "self": flags["dynamic"] = true
+				else:
+					var di := _skip_ws(body, after + 1); var ds := di
+					while di < n and body.unicode_at(di) >= 48 and body.unicode_at(di) <= 57: di += 1
+					var de := _skip_ws(body, di)
+					if not (di > ds and de < n and body.unicode_at(de) == 93): flags["dyn_get_recvs"][id] = true
+	static func _ctor_hits(sw: Dictionary, wm: bool, all_ch: bool, rpaths: Dictionary, u: Dictionary, vis: Dictionary, we: Dictionary, cr: Dictionary, e: Dictionary, gc: Dictionary) -> bool:
+		if bool(sw["any"]) or (bool(sw["meta"]) and wm) or (bool(sw["all_c"]) and (all_ch or not rpaths.is_empty())) or (all_ch and not (sw["paths"] as Dictionary).is_empty()): return true
+		for wp: String in (sw["paths"] as Dictionary):
+			for rp: String in rpaths:
+				if wp == rp or wp.begins_with(rp + "/") or rp.begins_with(wp + "/") or wp.begins_with("%") or rp.begins_with("%") or wp.begins_with("..") or rp.begins_with(".."): return true
+		for wn: String in (sw["w"] as Dictionary):
+			if (u.has(wn) or vis.has(wn) or we.has(wn)) and ((e["vars"] as Dictionary).has(wn) or (e["bp"] as Dictionary).has(wn) or (e["consts"] as Dictionary).has(wn) or gc.has(wn)): return true
+		for rn: String in cr:
+			if (sw["r"] as Dictionary).has(rn): return true
+		return false
+	static func _close_ctor(entry: Dictionary, visited: Dictionary, used_ids: Dictionary, flags: Dictionary, watch_extra: Dictionary, comp_reads: Dictionary, ctx: Dictionary) -> bool:
+		var ctor: Dictionary = entry["ctor"]; if ctor.is_empty(): return false
+		var gc: Dictionary = ctx.get("gc", {}); var changed := false
+		while true:
+			var wm := used_ids.has("get_meta") or used_ids.has("get_meta_list") or used_ids.has("has_meta")
+			var rpaths := (flags["path_members"] as Dictionary).duplicate(); rpaths.merge(flags["path_all_ids"]); rpaths.merge(flags["path_dyn"])
+			var all_ch := bool(flags["all_children"]) or bool(flags["sub_walk"]); var pull := {}; var add: Array[String] = []; var grew := true
+			for cm: String in ctor:
+				if _ctor_hits(ctor[cm], wm, all_ch, rpaths, used_ids, visited, watch_extra, comp_reads, entry, gc): pull[cm] = true
+			while grew and not pull.is_empty():
+				grew = false
+				for cm: String in ctor:
+					if pull.has(cm): continue
+					for cal: String in (ctor[cm]["c"] as Dictionary):
+						if pull.has(cal): pull[cm] = true; grew = true; break
+			for cm: String in pull:
+				if not visited.has(cm): add.append(cm)
+			if add.is_empty(): break
+			changed = true; _expand_members(entry["members"], entry["literals"], add, visited, used_ids, flags)
+		return changed
+	static func _expand_members(members: Dictionary, literals: Array[String], seeds: Array[String], visited: Dictionary, used_ids: Dictionary, flags: Dictionary) -> void:
+		var q: Array[String] = []
+		for s: String in seeds:
+			if members.has(s) and not visited.has(s): q.append(s)
+		while not q.is_empty():
+			var mn: String = q.pop_back(); if visited.has(mn): continue
+			visited[mn] = true; var before := used_ids.size(); _scan_body(String(members[mn]), literals, used_ids, flags)
+			if used_ids.size() > before:
+				for ident: String in used_ids:
+					if members.has(ident) and not visited.has(ident): q.append(ident)
+	static func _analyze_script_deps(script: Script, entry_methods: Array[String], caller_ids: Dictionary = {}, ctx: Dictionary = {}) -> Dictionary:
+		if script == null or (entry_methods.is_empty() and caller_ids.is_empty()): return {"analyzed": false}
+		var sig: Array = []; var cur := script
+		while cur != null and not cur.resource_path.begins_with(SDK_SCRIPT_PREFIX):
+			sig.append([cur.get_instance_id(), cur.resource_path, cur.has_source_code(), cur.source_code if cur is GDScript else ""]); cur = cur.get_base_script()
+		if sig.is_empty(): return {"analyzed": true, "touched": false}
+		var sid := script.get_instance_id(); var entry: Dictionary = _script_cache.get(sid, {})
+		if entry.is_empty() or entry.get("sig") != sig:
+			var members := {}; var vars := {}; var consts := {}; var literals: Array[String] = []; var ok := true; cur = script
+			while cur != null and not cur.resource_path.begins_with(SDK_SCRIPT_PREFIX):
+				var gs := cur as GDScript; var stripped := "" if gs == null else (_strip_comments_and_strings(gs.source_code, literals) if (gs.has_source_code() and not gs.source_code.is_empty()) else (_decode_gdc_stripped(gs, literals) if not gs.has_source_code() else ""))
+				if stripped.is_empty(): ok = false; break
+				var ext := _extract_members(stripped, vars)
+				for k: String in ext: members[k] = String(members.get(k, "")) + "\n" + String(ext[k])
+				for ck0: Variant in cur.get_script_constant_map(): consts[String(ck0)] = true
+				cur = cur.get_base_script()
+			var ctor := {}; var ctor_r := {}; var cq: Array = ["_init", "_notification", "_set"] if ok else []
+			for vn: String in (vars if ok else {}):
+				var vb := String(members[vn]); if vb.find("(") >= 0 or vb.find("set") >= 0: cq.append(vn)
+			while not cq.is_empty():
+				var cm: String = cq.pop_back(); if ctor.has(cm) or not members.has(cm): continue
+				var sw := {"w": {}, "r": {}, "c": {}, "paths": {}, "any": false, "meta": false, "all_c": false}
+				_scan_body(String(members[cm]), literals, {}, {}, sw, cm, members); ctor[cm] = sw; ctor_r.merge(sw["r"])
+				for cal: String in (sw["c"] as Dictionary):
+					if not ctor.has(cal): cq.append(cal)
+			if _script_cache.size() >= 128: _script_cache.clear()
+			entry = {"sig": sig, "ok": ok, "members": members, "vars": vars, "consts": consts, "bp": _base_props(script.get_instance_base_type()), "literals": literals, "ctor": ctor, "ctor_r": ctor_r, "deps": {}}; _script_cache[sid] = entry
+		if not bool(entry["ok"]): return {"analyzed": false}
+		var ck: Array = caller_ids.keys(); ck.sort(); var dk := ",".join(entry_methods) + "|" + ",".join(ck); var dcache: Dictionary = entry["deps"]
+		if dcache.has(dk): return dcache[dk]
+		var members: Dictionary = entry["members"]; var literals: Array[String] = entry["literals"]; var seeds: Array[String] = entry_methods.duplicate()
+		for k: String in members:
+			if caller_ids.has(k) and not seeds.has(k): seeds.append(k)
+		var res := {"analyzed": true, "touched": false}
+		if not seeds.is_empty() or members.has("_get") or (not caller_ids.is_empty() and not (entry["ctor"] as Dictionary).is_empty()):
+			var used_ids := {}; var visited := {}; var flags := {"dynamic": false, "all_children": false, "sub_walk": false, "child_dynamic": false, "external_tree": false, "parent": false, "path_members": {}, "path_all_ids": {}, "path_dyn": {}, "dyn_call_recvs": {}, "dyn_get_recvs": {}}
+			if members.has("_get"): seeds.append("_get"); flags["dynamic"] = true
+			_expand_members(members, literals, seeds, visited, used_ids, flags); _close_ctor(entry, visited, used_ids, flags, caller_ids, {}, ctx)
+			if not visited.is_empty(): res = {"analyzed": true, "touched": true, "entry": entry, "members": members, "literals": literals, "visited": visited, "used_ids": used_ids, "flags": flags}
+		if dcache.size() < 32: dcache[dk] = res
+		return res
+	static func _script_has_any_member(script: Script, names: Dictionary, props_too := true) -> bool:
+		var cur := script
+		while cur != null and not cur.resource_path.begins_with(SDK_SCRIPT_PREFIX):
+			for m: Dictionary in cur.get_script_method_list():
+				if String(m["name"]) == "_get" or String(m["name"]) == "_set" or names.has(String(m["name"])): return true
+			for p: Dictionary in (cur.get_script_property_list() if props_too else []):
+				if names.has(String(p["name"])): return true
+			cur = cur.get_base_script()
+		return false
+	static func _collect_metas(obj: Object, root: Node, refs: Dictionary, ct: Array, rm: Dictionary, out_ids: Dictionary, out_refs: Dictionary = {}) -> bool:
+		for mk: StringName in obj.get_meta_list():
+			var mv: Variant = obj.get_meta(mk); if _is_compound(typeof(mv)) and not _collect_value_refs(mv, obj, root, refs, 0, [], ct, rm): return false
+		out_ids.merge(rm); out_refs.merge(refs); return true
+	static func _collect_value_refs(value: Variant, owner_obj: Object, root: Node, refs: Dictionary, depth: int, self_cbs: Array[String] = [], child_targets: Array = [], ref_methods: Dictionary = {}) -> bool:
+		if depth > _MAX_DEPTH: return false
+		var t := typeof(value)
+		if t == TYPE_ARRAY:
+			for it: Variant in (value as Array):
+				if _is_compound(typeof(it)) and not _collect_value_refs(it, owner_obj, root, refs, depth + 1, self_cbs, child_targets, ref_methods): return false
+		elif t == TYPE_DICTIONARY:
+			for k: Variant in (value as Dictionary):
+				if (_is_compound(typeof(k)) and not _collect_value_refs(k, owner_obj, root, refs, depth + 1, self_cbs, child_targets, ref_methods)) or (_is_compound(typeof((value as Dictionary)[k])) and not _collect_value_refs((value as Dictionary)[k], owner_obj, root, refs, depth + 1, self_cbs, child_targets, ref_methods)): return false
+		elif t == TYPE_OBJECT and value != null and is_instance_valid(value):
+			if value is RefCounted: _add_ref(refs, value as Object)
+			elif not (owner_obj is Node and value is Node and (value == root or root.is_ancestor_of(value))): return false
+			elif value != owner_obj: child_targets.append({"node": value, "methods": []})
+		elif t == TYPE_CALLABLE or t == TYPE_SIGNAL:
+			var cb := t == TYPE_CALLABLE; if (value as Callable).is_null() if cb else (value as Signal).is_null(): return true
+			var tgt: Object = (value as Callable).get_object() if cb else (value as Signal).get_object(); var oid: int = (value as Callable).get_object_id() if cb else (value as Signal).get_object_id()
+			if tgt != null and is_instance_valid(tgt):
+				var rc := tgt is RefCounted
+				if rc: _add_ref(refs, tgt)
+				elif not (owner_obj is Node and tgt is Node and (tgt == root or root.is_ancestor_of(tgt))): return false
+				if cb:
+					if (value as Callable).is_custom(): return false
+					var mn := String((value as Callable).get_method())
+					if not mn.is_empty() or (tgt != owner_obj and not rc):
+						if tgt == owner_obj: self_cbs.append(mn)
+						elif rc: ref_methods[mn] = true
+						else: child_targets.append({"node": tgt, "methods": [mn] if not mn.is_empty() else []})
+			elif oid != 0: return false
+			if cb and (value as Callable).get_bound_arguments_count() > 0: return _collect_value_refs((value as Callable).get_bound_arguments(), owner_obj, root, refs, depth + 1, self_cbs, child_targets, ref_methods)
+		return true
+	static func _is_unsafe_deps(u: Dictionary, f: Dictionary, pnames: Dictionary, ctx: Dictionary) -> bool:
+		if bool(f.get("dynamic", false)) or bool(f.get("child_dynamic", false)) or bool(f.get("external_tree", false)) or (u.has("load") and not pnames.has("load")) or u.has("ResourceLoader") or (u.has("instantiate") and not pnames.has("instantiate")) or (u.has("preload") and u.has("new")): return true
+		var rn: Dictionary = ctx.get("rn", {})
+		for ident: String in u:
+			if not pnames.has(ident) and rn.has(ident): return true
+		return false
+	static func _scan_obj_deps(obj: Object, root: Node, plist: Array, deps: Dictionary, out_refs: Dictionary, child_targets: Array, ref_methods: Dictionary, scr: Script = null, ctx: Dictionary = {}) -> Dictionary:
+		var u: Dictionary = deps["used_ids"]; var visited: Dictionary = deps["visited"]; var f: Dictionary = deps["flags"]; var pnames := {}; var scanned := {}; var cloned := false
+		var entry: Dictionary = deps.get("entry", {}); var ctor_r: Dictionary = entry.get("ctor_r", {}); var base_scr: Script = scr if scr != null else (obj.get_script() as Script if obj != null else null)
+		while true:
+			for p: Dictionary in plist:
+				var pn: String = p["name"]; if u.has(pn): pnames[pn] = p
+			if _is_unsafe_deps(u, f, pnames, ctx): return {"ok": false}
+			var scbs: Array[String] = []; var cr := {}
+			for pn: String in (pnames if obj != null else {}):
+				if not ctor_r.is_empty() and _is_scan_prop(pnames[pn]) and ctor_r.has(pn): cr[pn] = true
+				if scanned.has(pn) or not _is_scan_prop(pnames[pn]): continue
+				scanned[pn] = true; var val: Variant = obj.get(pn)
+				if _is_compound(typeof(val)) and not _collect_value_refs(val, obj, root, out_refs, 0, scbs, child_targets, ref_methods): return {"ok": false}
+			var cur := base_scr
+			while cur != null and not cur.resource_path.begins_with(SDK_SCRIPT_PREFIX):
+				for sp: Dictionary in cur.get_property_list():
+					var sn: String = sp["name"]; var sk := "s:%d:%s" % [cur.get_instance_id(), sn]
+					if scanned.has(sk) or (int(sp.get("usage", 0)) & PROPERTY_USAGE_SCRIPT_VARIABLE) == 0 or not (u.has(sn) or visited.has(sn)): continue
+					scanned[sk] = true; var sv: Variant = cur.get(sn); out_refs[sk] = [weakref(cur), sn]
+					if not ctor_r.is_empty() and _is_compound(typeof(sv)) and ctor_r.has(sn): cr[sn] = true
+					if _is_compound(typeof(sv)) and not _collect_value_refs(sv, cur, root, out_refs, 0, scbs, child_targets, ref_methods): return {"ok": false}
+				cur = cur.get_base_script()
+			if scbs.is_empty() and cr.is_empty(): break
+			if not cloned: u = u.duplicate(); visited = visited.duplicate(); f = f.duplicate(true); cloned = true
+			var before := u.size() + visited.size()
+			if not scbs.is_empty(): _expand_members(deps["members"], deps["literals"], scbs, visited, u, f)
+			if not entry.is_empty(): _close_ctor(entry, visited, u, f, {}, cr, ctx)
+			if u.size() + visited.size() == before: break
+		for r: String in (f.get("dyn_call_recvs", {}) as Dictionary):
+			if obj == null or not pnames.has(r) or typeof(obj.get(r)) != TYPE_CALLABLE: return {"ok": false}
+		var rdyn := false
+		for r: String in (f.get("dyn_get_recvs", {}) as Dictionary):
+			var rt := typeof(obj.get(r)) if (obj != null and pnames.has(r)) else TYPE_NIL; if rt != TYPE_DICTIONARY and rt != TYPE_ARRAY: rdyn = true; break
+		return {"ok": false} if rdyn and u.has("self") else {"ok": true, "dyn": rdyn, "u": u, "f": f}
+	static func _check_ref_obj(o: Variant, ids: Dictionary, root: Node, refs: Dictionary, dyn: bool, seen: Dictionary, depth: int, track: bool, ctx: Dictionary) -> bool:
+		if o == null or not is_instance_valid(o) or not o is RefCounted or o is PackedScene: return true
+		if track: _add_ref(refs, o as Object)
+		return _check_ext_script((o as Script) if o is Script else (o as Object).get_script() as Script, ids, null if o is Script else o as Object, root, refs, dyn, seen, depth + 1, ctx)
+	static func _check_nested_ext(nrefs: Dictionary, scr: Script, ids: Dictionary, root: Node, refs: Dictionary, dyn: bool, seen: Dictionary, depth: int, ctx: Dictionary) -> bool:
+		for k: Variant in nrefs:
+			var v: Variant = nrefs[k]
+			if v is Array: refs[k] = v
+			elif not _check_ref_obj((v as WeakRef).get_ref(), ids, root, refs, dyn, seen, depth, true, ctx): return false
+		var cur := scr
+		while cur != null and not cur.resource_path.begins_with(SDK_SCRIPT_PREFIX):
+			var cmap := cur.get_script_constant_map()
+			for k: Variant in cmap:
+				if ids.has(String(k)) and not _check_ref_obj(cmap[k], ids, root, refs, dyn, seen, depth, false, ctx): return false
+			cur = cur.get_base_script()
+		for cn: String in (ctx.get("gc", {}) as Dictionary):
+			if ids.has(cn) and not _check_ref_obj(load(String(ctx["gc"][cn])), ids, root, refs, dyn, seen, depth, false, ctx): return false
+		return true
+	static func _check_ext_script(s: Script, ids: Dictionary, obj: Object, root: Node, refs: Dictionary, dyn: bool, seen: Dictionary, depth: int, ctx: Dictionary) -> bool:
+		if depth > _MAX_DEPTH or dyn: return false
+		if s == null or s.resource_path.begins_with(SDK_SCRIPT_PREFIX): return true
+		var ik: Array = ids.keys(); ik.sort(); var skey := "%d:%d:%s" % [s.get_instance_id(), obj.get_instance_id() if obj != null else 0, ",".join(ik)]
+		if seen.has(skey): return true
+		seen[skey] = true; var d := _analyze_script_deps(s, [], ids, ctx); var plist: Array = obj.get_property_list() if obj != null else []; var nrefs := {}; var ref_methods := {}
+		if not bool(d.get("analyzed", false)):
+			if _script_has_any_member(s, ids, true): return false
+			for prop: Dictionary in plist:
+				var name: String = prop["name"]; if not ids.has(name) or not _is_scan_prop(prop, true, false): continue
+				var val: Variant = obj.get(name); if _is_compound(typeof(val)) and not _collect_value_refs(val, obj, root, nrefs, 0): return false
+			return _check_nested_ext(nrefs, s, ids, root, refs, false, seen, depth, ctx)
+		if not bool(d.get("touched", false)): return true
+		var res := _scan_obj_deps(obj, root, plist, d, nrefs, [], ref_methods, s, ctx); if not bool(res["ok"]): return false
+		var next_ru := ids.duplicate(); next_ru.merge(res["u"]); next_ru.merge(ref_methods)
+		if obj != null and (next_ru.has("get_meta") or next_ru.has("get_meta_list") or next_ru.has("has_meta")) and not _collect_metas(obj, root, nrefs, [], ref_methods, next_ru): return false
+		return _check_nested_ext(nrefs, s, next_ru, root, refs, bool(res["dyn"]), seen, depth, ctx)
+	static func _collect_probe_refs(node: Node, root: Node, refs: Dictionary, props: Array = [], entry_methods: Array[String] = [], caller_ids: Dictionary = {}, caller_dynamic := false, caller_walk_sub := false, visited_nodes: Dictionary = {}, ctx: Dictionary = {}) -> bool:
+		var id_keys: Array = caller_ids.keys(); id_keys.sort(); var vkey := "%d:%s:%s:%d:%d" % [node.get_instance_id(), ",".join(entry_methods), ",".join(id_keys), 1 if caller_dynamic else 0, 1 if caller_walk_sub else 0]
+		if visited_nodes.has(vkey): return true
+		visited_nodes[vkey] = true; var scr: Variant = node.get_script(); if scr is Script: _add_ref(refs, scr as Object)
+		var is_game_scr := scr is Script and not (scr as Script).resource_path.begins_with(SDK_SCRIPT_PREFIX)
+		if (node == root and scr == null) or (caller_dynamic and is_game_scr): return false
+		var prop_list: Array = props if not props.is_empty() else node.get_property_list()
+		var deps := _analyze_script_deps(scr as Script, entry_methods, caller_ids, ctx) if (scr is Script and (not entry_methods.is_empty() or not caller_ids.is_empty())) else {"analyzed": false}
+		if not bool(deps.get("analyzed", false)) and is_game_scr and (not entry_methods.is_empty() or _script_has_any_member(scr as Script, caller_ids)): return false
+		var touched := bool(deps.get("analyzed", false)) and bool(deps.get("touched", false)); var flags: Dictionary = deps.get("flags", {}); var used_out: Dictionary = deps.get("used_ids", {})
+		var child_targets: Array = []; var local_refs := {}; var ref_methods := {}; var child_dyn := caller_dynamic
+		if touched:
+			var res := _scan_obj_deps(node, root, prop_list, deps, local_refs, child_targets, ref_methods, scr as Script, ctx); if not bool(res["ok"]): return false
+			child_dyn = child_dyn or bool(res["dyn"]); used_out = res["u"]; flags = res["f"]; refs.merge(local_refs)
+		elif not caller_ids.is_empty():
+			for prop: Dictionary in prop_list:
+				var pn := String(prop["name"]); if not caller_ids.has(pn) or not _is_scan_prop(prop): continue
+				var pv: Variant = node.get(pn); if _is_compound(typeof(pv)) and not _collect_value_refs(pv, node, root, local_refs, 0, [], child_targets, ref_methods): return false
+			refs.merge(local_refs)
+		var next_ids := caller_ids.duplicate(); next_ids.merge(used_out if touched else {}); next_ids.merge(ref_methods)
+		if (caller_dynamic or next_ids.has("get_meta") or next_ids.has("get_meta_list") or next_ids.has("has_meta")) and not _collect_metas(node, root, local_refs, child_targets, ref_methods, next_ids, refs): return false
+		if (touched or not local_refs.is_empty()) and not _check_nested_ext(local_refs, scr as Script if touched else null, next_ids, root, refs, child_dyn, {}, 0, ctx): return false
+		var sub_walk := bool(flags.get("sub_walk", false)); var path_all_ids: Dictionary = flags.get("path_all_ids", {})
+		for ct: Dictionary in child_targets:
+			var ctm: Array[String] = []; ctm.assign(ct["methods"]); var hm := not ctm.is_empty()
+			if not _collect_probe_refs(ct["node"] as Node, root, refs, [], ctm, {} if hm else next_ids, false if hm else child_dyn, false if hm else sub_walk, visited_nodes, ctx): return false
+		if touched:
+			var pm: Dictionary = flags.get("path_members", {}); var pd: Dictionary = flags.get("path_dyn", {}); var all_p := pm.duplicate(); all_p.merge(path_all_ids); all_p.merge(pd)
+			for p: String in all_p:
+				var target := node.get_node_or_null(NodePath(p)) if not p.begins_with("/") else null
+				if p.begins_with("/") or (target == null and p.begins_with("..")): return false
+				if target == null: continue
+				var pa := path_all_ids.has(p); if (target != root and not root.is_ancestor_of(target)) or not _collect_probe_refs(target, root, refs, [], [], next_ids if pa else (pm.get(p, {}) as Dictionary), pd.has(p) or (pa and child_dyn), pa and sub_walk, visited_nodes, ctx): return false
+			var par := node.get_parent() if (bool(flags.get("parent", false)) and node != root) else null
+			if par != null and (par == root or root.is_ancestor_of(par)) and not _collect_probe_refs(par, root, refs, [], [], next_ids, child_dyn, sub_walk, visited_nodes, ctx): return false
+		for child: Node in (node.get_children() if (bool(flags.get("all_children", false)) or (sub_walk and child_targets.is_empty() and path_all_ids.is_empty()) or caller_walk_sub) else []):
+			if not _collect_probe_refs(child, root, refs, [], [], next_ids, child_dyn, true, visited_nodes, ctx): return false
+		return true
+	static func _hash_tag(ctx: HashingContext, tag: Variant, val: Variant, seen: Dictionary, depth: int) -> bool: ctx.update(var_to_bytes(tag)); return _hash_value(ctx, val, seen, depth)
+	static func _hash_metas(ctx: HashingContext, obj: Object, seen: Dictionary, depth: int) -> bool:
+		var metas := obj.get_meta_list(); metas.sort(); ctx.update(var_to_bytes(metas.size()))
+		for m: StringName in metas:
+			if not _hash_tag(ctx, String(m), obj.get_meta(m), seen, depth + 1): return false
+		return true
+	static func _hash_value(ctx: HashingContext, value: Variant, seen: Dictionary, depth: int) -> bool:
+		if depth > _MAX_DEPTH: return false
+		var t := typeof(value); ctx.update(var_to_bytes(t))
+		if not _is_compound(t): ctx.update(var_to_bytes("NAN" if t == TYPE_FLOAT and is_nan(value) else value)); return true
+		if t == TYPE_CALLABLE or t == TYPE_SIGNAL:
+			var cb := t == TYPE_CALLABLE; if (value as Callable).is_null() if cb else (value as Signal).is_null(): ctx.update(var_to_bytes("NULL_CS")); return true
+			var tgt: Object = (value as Callable).get_object() if cb else (value as Signal).get_object(); var oid: int = (value as Callable).get_object_id() if cb else (value as Signal).get_object_id()
+			if (tgt == null and oid != 0) or (tgt != null and (not is_instance_valid(tgt) or not tgt is RefCounted)): return false
+			ctx.update(var_to_bytes([(value as Callable).hash(), (value as Callable).get_method(), (value as Callable).is_custom(), (value as Callable).get_bound_arguments_count()] if cb else [(value as Signal).get_name(), oid]))
+			return (tgt == null or _hash_value(ctx, tgt, seen, depth + 1)) and (not cb or (value as Callable).get_bound_arguments_count() == 0 or _hash_value(ctx, (value as Callable).get_bound_arguments(), seen, depth + 1))
+		if t == TYPE_ARRAY:
+			ctx.update(var_to_bytes(value))
+			for i: int in (value as Array).size():
+				if _is_compound(typeof((value as Array)[i])) and not _hash_tag(ctx, i, (value as Array)[i], seen, depth + 1): return false
+			return true
+		if t == TYPE_DICTIONARY:
+			ctx.update(var_to_bytes(value)); var idx := 0
+			for k: Variant in (value as Dictionary):
+				idx += 1; if (_is_compound(typeof(k)) and not _hash_tag(ctx, ["K", idx], k, seen, depth + 1)) or (_is_compound(typeof((value as Dictionary)[k])) and not _hash_tag(ctx, ["V", idx], (value as Dictionary)[k], seen, depth + 1)): return false
+			return true
+		if value == null: ctx.update(var_to_bytes("NULLOBJ")); return true
+		if not is_instance_valid(value) or not value is RefCounted: return false
+		var obj: Object = value; var id := obj.get_instance_id(); if seen.has(id): ctx.update(var_to_bytes(["REF", seen[id]])); return true
+		seen[id] = seen.size() + 1; ctx.update(var_to_bytes(["OBJ", seen[id], obj.get_class()]))
+		if obj is PackedScene:
+			var b: Dictionary = (obj as PackedScene).get("_bundled"); ctx.update(var_to_bytes([(obj as PackedScene).resource_path, b]))
+			return (not b.get("variants") is Array or _hash_value(ctx, b["variants"], seen, depth + 1)) and _hash_metas(ctx, obj, seen, depth + 1)
+		if obj is Script:
+			var scr: Script = obj; if scr.resource_path.begins_with(SDK_SCRIPT_PREFIX): ctx.update(var_to_bytes(scr.resource_path)); return true
+			ctx.update(var_to_bytes([scr.resource_path, scr.has_source_code(), scr.source_code if scr is GDScript else ""]))
+			var cmap := scr.get_script_constant_map(); return (scr.get_base_script() == null or _hash_value(ctx, scr.get_base_script(), seen, depth + 1)) and (cmap.is_empty() or _hash_value(ctx, cmap, seen, depth + 1))
+		if not _hash_value(ctx, obj.get_script(), seen, depth + 1): return false
+		var props := obj.get_property_list(); ctx.update(var_to_bytes(props.size()))
+		for prop: Dictionary in props:
+			if _is_scan_prop(prop, false, false) and not _hash_tag(ctx, String(prop.get("name", "")), obj.get(String(prop.get("name", ""))), seen, depth + 1): return false
+		return _hash_metas(ctx, obj, seen, depth + 1)
+	static func _scene_digest(scene: PackedScene, refs: Array) -> PackedByteArray:
+		var ctx := HashingContext.new(); ctx.start(HashingContext.HASH_SHA256); var seen := {}
+		if not _hash_value(ctx, scene, seen, 0): return PackedByteArray()
+		ctx.update(var_to_bytes(refs.size()))
+		for item: Variant in refs:
+			var obj: Variant = (item[0] as WeakRef).get_ref() if item is Array else (item as WeakRef).get_ref()
+			if obj == null or not is_instance_valid(obj) or not _hash_value(ctx, (obj as Object).get(String(item[1])) if item is Array else obj, seen, 0): return PackedByteArray()
+		return ctx.finish()
+	func remember(scene: PackedScene, probe_refs: Dictionary, trackable: bool) -> void:
+		if character == null: return
+		var live_refs: Array = []; var keys: Array = probe_refs.keys() if trackable else []; keys.sort()
+		for k: Variant in keys:
+			var v: Variant = probe_refs[k]; var wr: WeakRef = v[0] if v is Array else v; if wr.get_ref() != null: live_refs.append(v)
+		var digest := _scene_digest(scene, live_refs) if trackable else PackedByteArray()
+		snapshots[scene] = {"valid": trackable and not digest.is_empty(), "refs": live_refs, "digest": digest}
+	func matches_scene(scene: PackedScene) -> bool:
+		if not snapshots.has(scene) or not bool(snapshots[scene].get("valid", false)): return false
+		var digest := _scene_digest(scene, snapshots[scene]["refs"]); return not digest.is_empty() and digest == snapshots[scene]["digest"]
+	func matches_entities(raw: Variant) -> bool:
+		if not raw is Dictionary or raw != scenes: return false
+		for kind: StringName in scenes:
+			if not matches_scene(scenes[kind]): return false
+		return true
+	func matches_character(scene: PackedScene) -> bool: return not state.is_empty() and scene == character and mode == ConfigScript.mode() and matches_scene(scene)
+
+
+static func _prepare_start(scene: PackedScene, raw: Variant) -> PreparedScenes:
+	var prepared := PreparedScenes.new(); prepared.mode = ConfigScript.mode(); prepared.character = scene
+	if _validate_entities(raw, prepared) != OK: SdkLog.error("sync", "[move_sync] invalid entity_scenes"); return null
+	var ok := _validate_character(scene, prepared) == OK; prepared._scan_ctx.clear(); return prepared if ok else null
+
+
 static func valid_main_view(scene: PackedScene, options: Dictionary) -> bool:
+	return _valid_main_view(scene, options, null)
+
+
+static func _valid_main_view(scene: PackedScene, options: Dictionary, prepared: PreparedScenes) -> bool:
 	var radius: Variant = options.get("main_view_radius", INF)
-	return RelationScript.valid_view(radius, options.get("main_view_margin", 0.0)) \
-		and (is_inf(float(radius)) or MapsScript.declares_position(scene))
+	if not RelationScript.valid_view(radius, options.get("main_view_margin", 0.0)): return false
+	return true if is_inf(float(radius)) else (prepared.spatial if (prepared != null and prepared.matches_character(scene)) else MapsScript.declares_position(scene))
 
 
 ## Validate without changing runtime state. The facade rejects an invalid
 ## Character scene synchronously before creating its runtime nodes.
 static func validate_character(scene: PackedScene) -> Error:
+	return _validate_character(scene, null)
+static func _validate_character(scene: PackedScene, prepared: PreparedScenes) -> Error:
 	if scene == null:
 		SdkLog.error("sync", "[move_sync] start() requires a character scene")
 		return ERR_INVALID_PARAMETER
@@ -1351,7 +2000,9 @@ static func validate_character(scene: PackedScene) -> Error:
 		var catalog := SimulationCatalog.load_packaged()
 		var kind := catalog.for_scene(scene) if catalog != null and catalog.valid else null
 		return OK if kind != null and kind.valid and kind.policy.mode == SyncPolicy.Mode.PLAYER_MOTION else ERR_INVALID_DATA
+	if not scene.can_instantiate(): return ERR_INVALID_PARAMETER
 	var probe: Node = scene.instantiate()
+	if probe == null: return ERR_INVALID_PARAMETER
 	if probe.has_method("_move_validate_mode") and probe.call("_move_validate_mode",ConfigScript.mode()) != OK:
 		SdkLog.error("sync", "[move_sync] This character does not support mode " + ConfigScript.mode())
 		probe.free()
@@ -1367,7 +2018,10 @@ static func validate_character(scene: PackedScene) -> Error:
 			+ "_move_tick(delta, input) holds the movement logic.")
 		probe.free()
 		return ERR_INVALID_PARAMETER
-	var declared: Array = probe.call("_move_state")
+	var raw_state: Variant = probe.call("_move_state")
+	if not raw_state is Array:
+		SdkLog.error("sync", "[move_sync] %s returned a non-Array from _move_state()" % scene.resource_path); probe.free(); return ERR_INVALID_PARAMETER
+	var declared: Array = raw_state
 	for raw: Variant in declared:
 		var prop := String(raw)
 		if prop not in STATE_WHITELIST:
@@ -1379,8 +2033,9 @@ static func validate_character(scene: PackedScene) -> Error:
 				+ "and go over game messages. Allowed here: %s" % [STATE_WHITELIST])
 			probe.free()
 			return ERR_INVALID_PARAMETER
+	var probe_props := probe.get_property_list()
 	var property_types := {}
-	for property: Dictionary in probe.get_property_list():
+	for property: Dictionary in probe_props:
 		property_types[String(property.get("name", ""))] = int(property.get("type", TYPE_NIL))
 	for raw: Variant in declared:
 		var prop := String(raw)
@@ -1406,7 +2061,8 @@ static func validate_character(scene: PackedScene) -> Error:
 			+ "in _move_tick(delta, input); remove _server_tick() from the player scene.")
 		probe.free()
 		return ERR_INVALID_PARAMETER
-	var data_error := _data_declaration_error(probe, declared)
+	var data := {}
+	var data_error := _data_declaration_error(probe, declared, data)
 	if not data_error.is_empty():
 		SdkLog.error("sync", "[move_sync] %s %s" % [scene.resource_path, data_error])
 		probe.free()
@@ -1443,7 +2099,24 @@ static func validate_character(scene: PackedScene) -> Error:
 			% [scene.resource_path, input_error])
 		probe.free()
 		return ERR_INVALID_PARAMETER
+	var probe_refs := {}; var trackable := false
+	if prepared != null:
+		prepared.spatial = (probe is Node2D or probe is Node3D) and "position" in declared
+		for field: Variant in declared: prepared.state.append(String(field)); prepared.state_types[String(field)] = typeof(probe.get_indexed(String(field)))
+		prepared.sdk_data = _sdk_motion_fields(probe)
+		for field: String in prepared.sdk_data: prepared.data.append(field); prepared.data_types[field] = typeof(probe.get(field))
+		for field: String in data:
+			if prepared.sdk_data.has(field):
+				SdkLog.warn("sync", ("[move_sync] _move_data() declares \"%s\", the SDK Character's own " % field) + "movement state; the SDK already synchronizes it, so this declaration is ignored"); continue
+			prepared.data.append(field); prepared.data_types[field] = data[field]
+		prepared.inputs = input_spec; prepared.constraints = input_constraints
+		if prepared.character != null:
+			var rids := {}
+			for field: String in prepared.state: rids[field] = true
+			for field: String in prepared.data: rids[field] = true
+			trackable = PreparedScenes._collect_probe_refs(probe, probe, probe_refs, probe_props, PreparedScenes._CHAR_DECL_METHODS, rids, false, false, {}, prepared._ctx())
 	probe.free()
+	if prepared != null and prepared.character != null: prepared.remember(scene, probe_refs, trackable)
 	return OK
 
 
@@ -1486,8 +2159,7 @@ static func _player_move_tick_source(scene: PackedScene) -> Dictionary:
 	return {"kind": "none", "path": ""}
 
 
-## Extract state and input from a temporary scene instance after
-## validate_character() has checked the contract.
+# Direct runtime starts and changed pending configurations validate afresh.
 func _probe(scene: PackedScene) -> Error:
 	if Typed.declared(scene):
 		_typed = Typed.new()
@@ -1496,40 +2168,15 @@ func _probe(scene: PackedScene) -> Error:
 			_typed = null
 			return status
 		return OK
-	# The facade validated the Character synchronously; extract its configuration.
-	var check := validate_character(scene)
-	if check != OK:
-		return check
-	var probe: Node = scene.instantiate()
-	_state_props.clear()
-	_state_types.clear()
-	for raw: Variant in probe.call("_move_state"):
-		_state_props.append(String(raw))
-		_state_types[String(raw)] = typeof(probe.get_indexed(String(raw)))
-	_data_props.clear()
-	_data_types.clear()
-	_sdk_data_props = _sdk_motion_fields(probe)
-	for field: String in _sdk_data_props:
-		_data_props.append(field)
-		_data_types[field] = typeof(probe.get(field))
-	if probe.has_method("_move_data"):
-		for raw: Variant in probe.call("_move_data"):
-			var field := String(raw)
-			if _sdk_data_props.has(field):
-				SdkLog.warn("sync", ("[move_sync] _move_data() declares \"%s\", the SDK Character's own " % field)
-					+ "movement state; the SDK already synchronizes it, so this declaration is ignored")
-				continue
-			_data_props.append(field)
-			_data_types[field] = typeof(probe.get(field))
-	_input_spec = _normalize_input_spec(probe.call("_move_input") as Dictionary)
-	_input_constraints.clear()
-	if probe.has_method("_move_input_constraints"):
-		_input_constraints = _normalize_input_constraints(
-			probe.call("_move_input_constraints") as Dictionary)
+	var prepared := PreparedScenes.new(); var check := _validate_character(scene, prepared)
+	if check != OK: return check
+	_install_character(prepared); return OK
+
+func _install_character(prepared: PreparedScenes) -> void:
+	_state_props = prepared.state; _state_types = prepared.state_types; _sdk_data_props = prepared.sdk_data
+	_data_props = prepared.data; _data_types = prepared.data_types; _input_spec = prepared.inputs; _input_constraints = prepared.constraints
 	_pending = _input_spec.duplicate(true)
-	probe.free()
 	_refresh_schema()
-	return OK
 
 
 ## The SDK Character's own movement state: `_SDK_MOTION_DATA` of the SDK scripts in
@@ -1550,7 +2197,7 @@ static func _sdk_motion_fields(probe: Node) -> Array[String]:
 ## "" when the optional `_move_data()` of `probe` is valid: script variables of a
 ## supported type with finite defaults, none of them a transform or state
 ## property, no repeats, at most MAX_DATA_FIELDS.
-static func _data_declaration_error(probe: Node, state_declared: Array) -> String:
+static func _data_declaration_error(probe: Node, state_declared: Array, types: Dictionary) -> String:
 	if not probe.has_method("_move_data"):
 		return ""
 	var raw: Variant = probe.call("_move_data")
@@ -1593,6 +2240,7 @@ static func _data_declaration_error(probe: Node, state_declared: Array) -> Strin
 			return ("declares \"%s\" in _move_data() with %s default %s; movement data " % [
 				field, type_string(typeof(value)), value]
 				+ "must be a finite bool, int, float, Vector2, Vector3 or Vector4")
+		types[field] = typeof(value)
 	return ""
 
 
@@ -2532,23 +3180,32 @@ func _gather() -> void:
 ## Entity kinds are configured before the deferred start and fingerprinted with
 ## Character declarations. Validation never adds a node to the scene tree.
 func configure_entity_scenes(raw: Variant) -> Error:
+	return _configure_entity_scenes(raw, null)
+func _configure_entity_scenes(raw: Variant, reuse: PreparedScenes) -> Error:
+	var prepared := PreparedScenes.new(); var error := _validate_entities(raw, prepared, reuse)
+	if error != OK: return error
+	_entity_scenes = prepared.scenes; _entity_kinds = prepared.kinds; _refresh_schema(); return OK
+
+static func _validate_entities(raw: Variant, prepared: PreparedScenes, reuse: PreparedScenes = null) -> Error:
 	if not raw is Dictionary: return ERR_INVALID_PARAMETER
-	_entity_scenes.clear()
-	_entity_kinds.clear()
 	for key: Variant in raw:
 		if not (key is String or key is StringName): return ERR_INVALID_PARAMETER
 		var kind := StringName(key)
-		if kind == &"character" or String(kind).is_empty() or _entity_scenes.has(kind) or not raw[key] is PackedScene:
+		if kind == &"character" or String(kind).is_empty() or prepared.scenes.has(kind) or not raw[key] is PackedScene:
 			return ERR_INVALID_PARAMETER
 		var scene: PackedScene = raw[key]
+		if reuse != null and reuse.scenes.get(kind) == scene and reuse.matches_scene(scene):
+			prepared.scenes[kind] = scene; prepared.kinds[kind] = (reuse.kinds[kind] as Dictionary).duplicate(true); continue
 		if not scene.can_instantiate(): return ERR_INVALID_PARAMETER
 		var probe := scene.instantiate()
+		if probe == null: return ERR_INVALID_PARAMETER
 		var valid := probe.has_method("_move_state") and probe.has_method("_server_tick") and not probe.has_method("_move_tick") and not probe.has_method("_move_input")
 		var declared: Variant = probe.call("_move_state") if valid else null
 		var state := {}
 		var data := {}
+		var probe_props := probe.get_property_list()
 		var property_types := {}
-		for property: Dictionary in probe.get_property_list():
+		for property: Dictionary in probe_props:
 			property_types[String(property.name)] = int(property.type)
 		if not declared is Array or declared.is_empty(): valid = false
 		if valid:
@@ -2563,17 +3220,18 @@ func configure_entity_scenes(raw: Variant) -> Error:
 					break
 				if not Codec.validate({prop: probe.get_indexed(prop)}, {prop: type}).is_empty(): valid = false
 				state[prop] = type
-			if not _data_declaration_error(probe, declared).is_empty(): valid = false
-			if valid and probe.has_method("_move_data"):
-				for field: Variant in probe.call("_move_data"):
-					data[String(field)] = typeof(probe.get(String(field)))
+			if not _data_declaration_error(probe, declared, data).is_empty(): valid = false
+		var probe_refs := {}; var trackable := false
+		if valid and prepared.character != null:
+			var rids := state.duplicate(); rids.merge(data)
+			trackable = PreparedScenes._collect_probe_refs(probe, probe, probe_refs, probe_props, PreparedScenes._ENTITY_DECL_METHODS, rids, false, false, {}, prepared._ctx())
 		probe.free()
 		if not valid:
 			SdkLog.error("sync", "[move_sync] entity %s requires transform _move_state and server-only _server_tick; player callbacks are forbidden" % kind)
 			return ERR_INVALID_PARAMETER
-		_entity_scenes[kind] = scene
-		_entity_kinds[kind] = {"state": state, "data": data}
-	_refresh_schema()
+		if prepared.character != null: prepared.remember(scene, probe_refs, trackable)
+		prepared.scenes[kind] = scene
+		prepared.kinds[kind] = {"state": state, "data": data}
 	return OK
 
 
