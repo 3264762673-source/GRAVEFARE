@@ -1,5 +1,7 @@
 extends SceneTree
 ## Check mounted music voices, including the paused menu's background level.
+## Pass android_loading_test and android_audio_test together for the mobile
+## path. The audio flag alone exercises a desktop loader with a mobile mixer.
 const Util = preload("res://tests/doom/check_util.gd")
 
 func _initialize() -> void:
@@ -10,7 +12,13 @@ func _run() -> void:
 	var u := Util.new(self)
 	await u.enter_main(false)
 	var game: Node = u.game_root()
-	var mobile := "android_audio_test" in OS.get_cmdline_user_args() or OS.has_feature("android")
+	var args := OS.get_cmdline_user_args()
+	var mobile := (
+			"android_audio_test" in args or "android_loading_test" in args
+			or OS.has_feature("android") or OS.has_feature("ios")
+			or OS.has_feature("web_android") or OS.has_feature("web_ios")
+			or (OS.has_feature("web") and "--field-touch" in args)
+	)
 	var web := "web_audio_test" in OS.get_cmdline_user_args() or OS.has_feature("web")
 	if mobile or web:
 		for frame in 1800:

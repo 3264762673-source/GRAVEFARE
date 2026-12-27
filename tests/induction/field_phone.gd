@@ -45,18 +45,13 @@ func _enter_phone() -> void:
 	pad.easy_fire = false
 	pad.safe_insets_override = Vector4(68, 0, 68, 24)
 	var chapter: int = _arg("chapter", "1").to_int()
-	game.start_induction(chapter)
+	await game.start_induction(chapter)
 	level = game.level
 	mission = level.get_node("Mission")
 	player = game.player
 	intent = player.intent
 	film = level.get_node("Orders")
-	for frame in 120:
-		await process_frame
-		if not film.preparing and film.elapsed > 0.22:
-			break
-	film.skip()
-	await u.frames(5)
+	await _skip_opening_when_ready()
 	u.check(not paused and pad.visible and pad.field_mode, "field input available")
 	u.data["chapter"] = chapter
 	u.data["viewport"] = str(root.size)

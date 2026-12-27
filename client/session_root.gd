@@ -68,7 +68,7 @@ func _ready() -> void:
 			push_error(error.code + ": " + error.message())
 			get_tree().quit(1))
 		return
-	_console = GameConsole.install(self)
+	_install_client_console()
 	var bold := ThemeDB.get_project_theme().get_font("font", "Heading") as FontVariation
 	if bold != null and bold.has_meta("remote_fonts"):
 		var font_loader = load("res://client/dynamic_bold_font.gd").new()

@@ -6,6 +6,19 @@ var _reloads: Array[StringName] = []
 var _executions: int = 0
 
 
+## The Belfry now draws more than twenty poses under the loading cover.
+## A live radio entry (Foundry) is playable without a cinematic skip.
+func _skip_opening_when_ready() -> void:
+	var deadline := Time.get_ticks_usec() + 30000000
+	while film.active and Time.get_ticks_usec() < deadline:
+		if not film.preparing and film.elapsed >= film.skip_guard + 0.04:
+			film.skip()
+			break
+		await process_frame
+	await u.frames(5)
+	u.check(not film.active and not film.preparing and not menus.field_loading, "opening released the field")
+
+
 func _run() -> void:
 	u = Util.new(self)
 	if u.out_dir.is_empty():
@@ -23,15 +36,13 @@ func _run() -> void:
 			await process_frame
 	pad = game.touch
 	pad.force_visible = true
-	game.start_induction()
+	await game.start_induction()
 	level = game.level
 	mission = level.get_node("Mission")
 	player = game.player
 	intent = player.get("intent")
 	film = level.get_node("Orders")
-	await u.frames(20)
-	film.skip()
-	await u.frames(5)
+	await _skip_opening_when_ready()
 	u.check(player.field_mode and pad.field_mode and pad.visible, "field controls enabled")
 	var events: Node = root.get_node("CombatEvents")
 	events.weapon_fired.connect(func(_id: StringName, _at: Transform3D) -> void: _shots += 1)

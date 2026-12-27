@@ -28,6 +28,12 @@ This source snapshot keeps the GameWave checkpoint integration. The offline
 preview uses a separate build configuration. Use the bundled SDK and Godot 4.7.2.
 Before the first editor import, run `bash tools/install_webrtc_native.sh`.
 Use `GREYLINE_EDITION=seven` for the five-chapter QA and packaging tools.
+The [1.5.30 entry and regression guide](docs/entry-1530.md) covers the
+campaign, World session, paid client, pack checks and paired startup timings.
+See the [measured before and after results](docs/entry-1530-results.md) and
+[440 benchmark launches](docs/entry-1530.csv), plus [80 low and high mobile
+pack launches](docs/entry-1530-mobile-tiers.csv) and their [reversed-order
+replication](docs/entry-1530-mobile-feedback.csv).
 The sections below describe the underlying World template and its build pipeline.
 
 ---
@@ -452,6 +458,7 @@ The source project and previous successful release remain unchanged on failure.
 Run from the imported standalone project:
 
 ```bash
+python3 tools/check_client_dependencies.py --godot "$GODOT_BIN"
 "$GODOT_BIN" --headless --path . --script res://tests/entry_contract_test.gd
 "$GODOT_BIN" --headless --path . --script res://tests/hud_layout_test.gd
 python3 tests/session_smoke.py --godot "$GODOT_BIN"

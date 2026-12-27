@@ -134,8 +134,10 @@ class Receipts(unittest.TestCase):
         paths = ["res://" + p for p in sorted(gate.AUTHORITY)]
         if route != "client_only":
             paths.append("res://server/session_storage.gd")
+        chapters = [] if route == "session" else [f"res://game/Chapter{i}.tscn" for i in range(5)]
         return {
-            "checks": len(paths) + 10, "entry": "res://scenes/Main.tscn", "route": route,
+            "chapters": chapters,
+            "checks": len(paths) + 10 + len(chapters), "entry": "res://scenes/Main.tscn", "route": route,
             "failures": 0, "frames": 8, "game_root": route != "session",
             "session_player": route == "session", "world_entry": route == "session",
             "session_hud": route == "session", "progress_bound": route != "client_only",
@@ -151,12 +153,20 @@ class Receipts(unittest.TestCase):
                 with self.subTest(route=route, key=key):
                     self.assertFalse(gate._valid_receipt({**receipt, key: not receipt[key]}, route))
 
+    def test_missing_or_repeated_chapters_fail(self):
+        for route in ("campaign", "client_only"):
+            receipt = self.receipt(route)
+            paths = receipt["chapters"]
+            for wrong in ([], paths[1:], paths[:-1] + paths[:1], paths[:-1] + ["res://menu.tscn"]):
+                with self.subTest(route=route, chapters=wrong):
+                    self.assertFalse(gate._valid_receipt({**receipt, "chapters": wrong}, route))
+
     def test_omissions_and_early_leaks_are_rejected(self):
         receipt = self.receipt("campaign")
         path = "res://addons/gamewave_sdk/platform/server/game_config_reader.gd"
         fewer = [p for p in receipt["server_scripts"] if p != path]
         for changes in (
-            {"checks": len(fewer) + 8, "server_scripts": fewer}, {"frames": 0}, {"failures": 1},
+            {"checks": len(fewer) + 15, "server_scripts": fewer}, {"frames": 0}, {"failures": 1},
             {"loaded_server_scripts": [path]}, {"first_seen": {path: "autoload"}}, {"checks": 1},
         ):
             with self.subTest(changes=changes):

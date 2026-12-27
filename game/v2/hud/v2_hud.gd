@@ -342,6 +342,10 @@ func _fit_field_objective() -> void:
 	if _field_mode:
 		# A wrapped line can shrink again after rotation or an objective change.
 		_objective_box.offset_bottom = _objective_box.offset_top + maxf(36.0, _objective_box.get_combined_minimum_size().y)
+		# The opening can return input after this HUD's process callback.
+		# Fit the map button in this layout pass. A stale, narrow text wrap
+		# otherwise leaves its hit area over the stick for the first draw.
+		_fit_zone(_objective_zone, _objective_box, 12.0)
 
 
 # Install only in the campaign. The shared HUD keeps its original controls

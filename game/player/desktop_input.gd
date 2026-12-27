@@ -59,6 +59,10 @@ func _pointer_ready() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _owns():
 		return
+	# The browser may deliver the first finger's mouse echo before the pad
+	# takes ownership. Only a physical mouse may capture or steer the view.
+	if player.field_mode and event is InputEventMouse and event.device == InputEvent.DEVICE_ID_EMULATION:
+		return
 	var intent: PlayerIntent = player.intent
 	if event is InputEventMouseMotion:
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:

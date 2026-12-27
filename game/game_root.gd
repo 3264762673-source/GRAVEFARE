@@ -267,6 +267,7 @@ const MobileEntry = preload("res://game/greyline/quality/mobile_entry.gd")
 const SurfaceWarm := preload("res://game/greyline/quality/SurfaceWarm.tscn")
 var _mobile_entry := MobileEntry.enabled()
 var _station_entry := MobileEntry.enabled()
+var _belfry_data := MobileEntry.BelfryData.new()
 var _field_hands: PackedScene
 var _prefetching := false
 var _mobile_shapes: Array[MeshLibrary] = []
@@ -323,6 +324,7 @@ func _staged_boot() -> void:
 		hall_parts = _hide_level_parts(level)
 	elif _mobile_entry:
 		_prefetch_hands()
+		MobileEntry.prepare_belfry_data(tree, induction_path, _belfry_data)
 	var boot_level: Node = world if _station_entry else level
 	open_main_menu()
 	_boot_veil.call(&"set_progress", 0.5 if _station_entry else 0.2)
@@ -725,6 +727,8 @@ func _prefetch_hands() -> void:
 func _prefetch_field(chapter: int) -> void:
 	if _web_programs != null and chapter in [1, 2, 3, 4, 5] and not _access_busy():
 		_web_programs.menu(chapter)
+	if chapter == 1 and _belfry_data.reading:
+		return  # The handoff will consume this same request without issuing it twice.
 	if _prefetching or _access_busy() or chapter not in [1, 2]:
 		return
 	if chapter == 2 and settings.furnace_first != &"":
@@ -803,7 +807,7 @@ func _read_scene(path: String, chapter: int = 0) -> PackedScene:
 	_loading_audio_scene = true
 	if chapter > 0:
 		_read_field_media(chapter)
-	while _prefetching:
+	while _prefetching or (chapter == 1 and _belfry_data.reading):
 		await get_tree().process_frame
 	var scene := _prefetched
 	_prefetched = null
@@ -815,6 +819,9 @@ func _read_scene(path: String, chapter: int = 0) -> PackedScene:
 		await RenderingServer.frame_post_draw
 	_field_progress(1.0)
 	_read_share = 0.0
+	# Release the station's references after the chapter scene owns its
+	# resources. A late completion can only append to the abandoned array.
+	_belfry_data = MobileEntry.BelfryData.new()
 	_loading_audio_scene = false
 	return scene
 
@@ -989,6 +996,11 @@ func _prime_field_surfaces(target: Node, channel: Node) -> void:
 		field_chapter(), pass_view.variants, pass_view.draws, pass_view.canvas_draws,
 		pass_view.sky_draws, pass_view.cached, pass_view.pending])
 	pass_view.queue_free()
+	# The final count was set after a draw. Submit it before lifting the
+	# cover, even when every other stage finished before the shader pass.
+	await RenderingServer.frame_post_draw
+	if not is_instance_valid(target) or level != target:
+		return
 	var stager := target.get_node("LoadStager")
 	var actors := target.get_node("RuntimeMonsterPrewarm" if field_chapter() == 5 else "MonsterPrewarm")
 	while _v2_warm_running or not stager.is_done() or actors.is_processing():

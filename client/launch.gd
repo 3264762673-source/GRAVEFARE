@@ -44,13 +44,17 @@ func _bind_progress() -> void:
 	add_child(_storage)
 
 
-func _enter_campaign() -> void:
-	parameters = GameParameters.watch(self)
-	_storage = WorldPersistence.new()
-	_bind_progress()
+func _install_client_console() -> void:
 	# The console decides access. Skip compiling it on untagged clients,
 	# where the public installer is a no-op.
 	if OS.has_feature("gamewave_console") or OS.has_feature("gamewave_internal_test"):
 		_console = load("res://addons/gamewave_sdk/console/game_console.gd").install(self)
+
+
+func _enter_campaign() -> void:
+	parameters = GameParameters.watch(self)
+	_storage = WorldPersistence.new()
+	_bind_progress()
+	_install_client_console()
 	var entry := load("res://game/greyline/quality/mobile_entry.gd") as Script
 	_single_player = await entry.mount(self, single_player_scene_path)

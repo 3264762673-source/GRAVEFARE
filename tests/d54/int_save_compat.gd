@@ -18,7 +18,9 @@ extends SceneTree
 const Util = preload("res://tests/doom/check_util.gd")
 const SettingsScript := preload("res://game/hud/game_settings.gd")
 const FIXTURE_DIR := "user://d54_int_fixture"
-const NEW_NAMES: Array[String] = ["钟楼断讯", "炉心截流", "运棺铁轨", "逆取圣芯", "黎明撤离"]
+const DEFAULT_NAMES: Array[String] = ["Silent Belfry", "Furnace Cut-off", "Coffin Rail", "Reclaim the Holy Core", "Dawn Evacuation"]
+const Text := preload("res://localization/game_text.gd")
+var mission_names: Array[String] = []
 const OLD_NAMES: Array[String] = ["修道院中继站", "圣骸库", "城墙炮台", "熔炉圣殿", "异巢尖塔"]
 
 var u: Util
@@ -37,6 +39,8 @@ func _run() -> void:
 	game = u.game_root()
 	menus = game.get_node("MenuLayer/Menus")
 	settings = game.get_node("GameSettings")
+	while game.boot_loading():
+		await process_frame
 	await _wait(0.5)
 	var real_path := String(settings.get("path"))
 	u.check(real_path == SettingsScript.PATH, "game settings start on the real path")
@@ -95,19 +99,25 @@ func _menu_checks() -> void:
 	var furthest := 0
 	var available: Array[bool] = []
 	for i in 5:
+		mission_names.append(Text.text("d54.campaign.m%d.name" % (i + 1), DEFAULT_NAMES[i], {}))
 		available.append(bool(campaign.call(&"available", i)))
 		if available[i]:
 			furthest = i
 	u.data["available"] = available
 	var start: Button = menus.call(&"start_mission_button")
 	u.check(
-			start.text == "继续战役 · %s" % NEW_NAMES[furthest],
+			start.text == Text.text("v2.campaign.continue", "Continue campaign · {name}", {"name": mission_names[furthest]}),
 			"main menu continues at the furthest existing new mission (%s)" % start.text
 	)
-	await _click(menus.call(&"select_button"))
+	# The five current chapter rows replaced the D54 selection shortcut.
+	# Open the retained campaign page, then click the real mission button.
+	var station: Control = menus.call(&"v2_main_menu")
+	u.check(station.is_visible_in_tree() and menus.v2_menu_visible(), "station opened after reading legacy settings")
+	u.check(settings.furnace_first == &"" and settings.route_stamps == 0, "a legacy unlock is not a new ticket or route stamp")
+	station.call(&"open_mission_select")
 	await _frames(10)
 	var page: Control = menus.call(&"mission_select")
-	u.check(page.is_visible_in_tree(), "real click opens 任务选择")
+	u.check(page.is_visible_in_tree(), "legacy mission list is visible")
 	var names_ok := true
 	var enter_ok := true
 	var old_seen := false
@@ -119,17 +129,17 @@ func _menu_checks() -> void:
 			enter_ok = false
 			continue
 		rows.append([row.text, row.disabled, String(page.call(&"info_text", i))])
-		names_ok = names_ok and row.text.contains(NEW_NAMES[i])
+		names_ok = names_ok and row.text.contains(mission_names[i])
 		for old in OLD_NAMES:
 			old_seen = old_seen or row.text.contains(old)
 		if available[i]:
 			enter_ok = enter_ok and not row.disabled
 		else:
-			enter_ok = enter_ok and row.disabled and String(page.call(&"info_text", i)) == "制作中"
+			enter_ok = enter_ok and row.disabled and String(page.call(&"info_text", i)) == Text.text("v2.campaign.in_production", "In production", {})
 	u.data["rows"] = rows
 	u.check(names_ok, "five rows with the new names")
 	u.check(not old_seen, "no old mission name in the list")
-	u.check(enter_ok, "every existing new mission is enterable with the old unlock; missing ones read 制作中")
+	u.check(enter_ok, "every existing new mission is enterable with the old unlock; missing missions stay disabled")
 	await _wait(0.3)
 	u.data["shot_select"] = await u.screenshot("int_select_old_save")
 
@@ -178,7 +188,7 @@ func _entry_and_win_checks(old_path: String) -> void:
 	u.check(bool(menus.call(&"v2_end_visible")), "win shows the interstage results")
 	var text := String(menus.call(&"v2_end_text"))
 	u.data["end_text"] = text
-	u.check(text.contains("任务完成：钟楼断讯"), "interstage title uses the new name")
+	u.check(text.contains(Text.text("v2.campaign.won", "Mission complete: {name}", {"name": mission_names[0]})), "interstage title uses the new name")
 	saved = ConfigFile.new()
 	saved.load(old_path)
 	best = saved.get_value("progress", "campaign_best", {})

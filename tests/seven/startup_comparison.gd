@@ -351,6 +351,16 @@ func _move_and_fire() -> bool:
 	_flare_serial = _edge._serial
 	var origin: Vector3 = player.global_position
 	var stick: Vector2 = pad.size * Vector2(0.17, 0.58)
+	var tab: Button = _game.get_node("HudLayer/QuestTab")
+	var map_area: Rect2 = tab.get_global_rect()
+	_check.data["first_map_rect"] = [map_area.position.x, map_area.position.y, map_area.size.x, map_area.size.y]
+	if _strict:
+		var label_area: Rect2 = _game.v2_hud._objective_box.get_global_rect()
+		_check.check(
+				tab.is_visible_in_tree() and not tab.disabled and map_area.encloses(label_area)
+				and root.get_visible_rect().encloses(map_area) and not map_area.has_point(stick),
+				"map fits the first interactive draw and leaves the stick free"
+		)
 	var drag := InputEventScreenDrag.new()
 	drag.index = 0
 	drag.relative = Vector2.UP * float(pad.stick_radius) * 0.8
