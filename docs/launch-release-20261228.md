@@ -47,3 +47,5 @@ A/B 结果显示，临时将 `project.godot` 的 `textures/vram_compression/impo
 ## 范围说明
 
 本次公开发布使用已验证的 `0.1.21` 包。第一次构建在移动导出退出时触发 `BUILD_DIAGNOSTIC_ERROR`，对同一不可变构建源重试后通过完整验证。日志确认 `SIMULATION_CATALOG_READY kinds=0`，项目源码保留 `simulation/source_roots=PackedStringArray("res://simulation_empty")` 与空目录占位文件，后续构建可继续复用该修复。
+
+0.1.27 的技术发布已完成，但当前 GameStudio Agent 会话只允许测试环境发布。执行 `gamewave games promote --game-id g_c7deafff86c3 r_afae76e56e97` 返回 `PUBLIC_PROMOTION_DISABLED`，要求改由 GameStudio「发布管理」面板执行正式环境发布。因此 0.1.27 仍是受邀内测版本，公开指针有意保持在已验证的 0.1.21，不能把测试发布误报为公开发布。
