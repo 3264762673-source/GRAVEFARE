@@ -36,7 +36,7 @@
 
 随后保留根目录 strip，并在 Server Pack 中排除已确认只属于客户端的旧场景、模型、音频和特效目录，同时移除服务端字体许可证的 include。实际本地导出结果为 1,824 个包条目，PCK 15,433,384 bytes，gzip 5,825,471 bytes。`tools/check_server_pack.py` 通过，确认客户端专用目录缺失，服务端监听器可以启动并停止。
 
-云端 0.1.23 内测构建使用仅两行的中间版本，release `r_cee584b01d3b`，job `97297b31-c357-4bf6-afb3-9f232905db49`，在同一 `PlaceholderMesh` 错误处失败，未发布，公开版仍保持 0.1.21。当前经过本地包检查的排除项已准备提交下一次云端内测，成功后再做服务端启动与进房验证。
+云端 0.1.23 内测构建使用仅两行的中间版本，release `r_cee584b01d3b`，job `97297b31-c357-4bf6-afb3-9f232905db49`，在同一 `PlaceholderMesh` 错误处失败，未发布，公开版仍保持 0.1.21。随后 0.1.24 使用经过本地包检查的排除项提交，release `r_0d061e5022ac`，job `a1011c57-0fbd-4d57-978a-57b857efbf20`。云端日志确认 Server Pack `editor_errors=0`，`SERVER_PCK_SMOKE` 通过，服务端 PCK 导出和启动检查已完成。整个 job 仍在 Android `mobile-mid` 阶段因 `340 resources still in use at exit` 失败，因而没有发布或替换公开版本。
 
 本机 Studio 托管 CLI 仍为 `gamewave 1.2.42`。执行 `gamewave upgrade` 返回 `CLI_STUDIO_MANAGED`，不能在项目侧替换为 1.2.43，因此没有伪造升级结果。
 
