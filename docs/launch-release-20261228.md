@@ -49,3 +49,7 @@ A/B 结果显示，临时将 `project.godot` 的 `textures/vram_compression/impo
 本次公开发布使用已验证的 `0.1.21` 包。第一次构建在移动导出退出时触发 `BUILD_DIAGNOSTIC_ERROR`，对同一不可变构建源重试后通过完整验证。日志确认 `SIMULATION_CATALOG_READY kinds=0`，项目源码保留 `simulation/source_roots=PackedStringArray("res://simulation_empty")` 与空目录占位文件，后续构建可继续复用该修复。
 
 0.1.27 的技术发布已完成，但当前 GameStudio Agent 会话只允许测试环境发布。执行 `gamewave games promote --game-id g_c7deafff86c3 r_afae76e56e97` 返回 `PUBLIC_PROMOTION_DISABLED`，要求改由 GameStudio「发布管理」面板执行正式环境发布。因此 0.1.27 仍是受邀内测版本，公开指针有意保持在已验证的 0.1.21，不能把测试发布误报为公开发布。
+
+## Gate 与 UI 问题反馈
+
+尝试将 0.1.27 送入自动审查 gate 时，`gamewave games recheck --game-id g_c7deafff86c3 r_afae76e56e97` 返回 `REVIEW_DISABLED`，服务器未创建审查任务。已将用户提供的 GameWave 应用内启动错误截图和复现步骤提交为平台反馈 `995567ef-e6a4-4ec4-ae7c-de646d22224c`，标题为“GRAVEFARE 应用内游玩入口错误显示版本不支持”。反馈记录了应用内弹窗“游戏启动失败 / 此游戏版本暂不支持在应用内游玩”，并区分了已通过构建校验的 Web/Android 包与平台 UI 路由问题。
