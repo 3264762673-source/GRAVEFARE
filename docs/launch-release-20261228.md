@@ -30,6 +30,16 @@
 
 0.1.22 曾提交 Web、移动端和 macOS ARM64 的完整构建。服务端、Web、macOS 原生包和空模拟目录生成均通过，移动 profile 在 Godot 退出时两次触发同一 `ANDROID_PROFILE_BUILD_FAILED` 资源泄漏诊断。平台未发布该失败构建，公开指针保持在已验证的 0.1.21。移动端应用内问题已由 0.1.21 的 `ios-arm64` 与 `android-arm64` 包解决。
 
+## 服务端包瘦身尝试
+
+按 SDK `server-resources.md`，Server Pack 已改为 `export_filter="customized"` 和 `customized_files={"res://": "strip"}`。第一次仅加入这两行时，Godot 在保存服务端包阶段产生 48 个 `EXPORT_EDITOR_ERRORS`，错误为被 strip 的旧客户端场景引用 `PlaceholderMesh` / `PlaceholderMaterial`，因此没有发布该版本。
+
+随后保留根目录 strip，并在 Server Pack 中排除已确认只属于客户端的旧场景、模型、音频和特效目录，同时移除服务端字体许可证的 include。实际本地导出结果为 1,824 个包条目，PCK 15,433,384 bytes，gzip 5,825,471 bytes。`tools/check_server_pack.py` 通过，确认客户端专用目录缺失，服务端监听器可以启动并停止。
+
+云端 0.1.23 内测构建使用仅两行的中间版本，release `r_cee584b01d3b`，job `97297b31-c357-4bf6-afb3-9f232905db49`，在同一 `PlaceholderMesh` 错误处失败，未发布，公开版仍保持 0.1.21。当前经过本地包检查的排除项已准备提交下一次云端内测，成功后再做服务端启动与进房验证。
+
+本机 Studio 托管 CLI 仍为 `gamewave 1.2.42`。执行 `gamewave upgrade` 返回 `CLI_STUDIO_MANAGED`，不能在项目侧替换为 1.2.43，因此没有伪造升级结果。
+
 ## 范围说明
 
 本次公开发布使用已验证的 `0.1.21` 包。第一次构建在移动导出退出时触发 `BUILD_DIAGNOSTIC_ERROR`，对同一不可变构建源重试后通过完整验证。日志确认 `SIMULATION_CATALOG_READY kinds=0`，项目源码保留 `simulation/source_roots=PackedStringArray("res://simulation_empty")` 与空目录占位文件，后续构建可继续复用该修复。
