@@ -59,3 +59,29 @@ A/B 结果显示，临时将 `project.godot` 的 `textures/vram_compression/impo
 ## Gate 与 UI 问题反馈
 
 尝试将 0.1.27 送入自动审查 gate 时，`gamewave games recheck --game-id g_c7deafff86c3 r_afae76e56e97` 返回 `REVIEW_DISABLED`，服务器未创建审查任务。已将用户提供的 GameWave 应用内启动错误截图和复现步骤提交为平台反馈 `995567ef-e6a4-4ec4-ae7c-de646d22224c`，标题为“GRAVEFARE 应用内游玩入口错误显示版本不支持”。反馈记录了应用内弹窗“游戏启动失败 / 此游戏版本暂不支持在应用内游玩”，并区分了已通过构建校验的 Web/Android 包与平台 UI 路由问题。
+
+
+## 0.1.28 名称、UI 与正式包复核
+
+为统一商店、宣传和游戏内名称，本版本以游戏内名称为准：中文为《冥票》，英文品牌为
+GRAVEFARE，PV 故事标题为 `Last Train Out`。路线名称统一为 Lowbank Station、Mercer Works、
+South Yard、Central Dispatch、Eastgate Bridge。设置页的 OptionButton 弹出菜单已改为深色金属
+主题，并加入移动端可用的最小宽度和容器伸展约束。对应提交为
+`cbc5f5e627c86b47094565cb59464192a9dc9dbb`，已推送到
+`codex/gravefare-publication-report-20261228`。
+
+新宣传替换包为 `export/GRAVEFARE-Promo-Kit-20261228-LastTrainOut.zip`，SHA-256 为
+`8474447cdd1cb804070ee5c96e887d73ecaca5608bb1af0e9cfb11696b2790bc`。
+
+本地干净副本的 `0.1.28` 正式导出已完成，输出在
+`release/ui-unified-0.1.28`，包括 Web 包、macOS ARM64 原生 PCK 和 Server Pack。构建器通过
+客户端依赖检查、控制台检查、PCK 隔离检查和服务端监听器启动/停止检查。Server Pack 共 1,820
+个条目，Web PCK 为 439,389,908 bytes，macOS ARM64 PCK 为 385,336,796 bytes。语言设置检查
+`SETTINGS_LOCALES_RESULT checks=2 failures=0` 通过，完整脚本编译为 1,954 个脚本、0 失败。
+
+正式上传方面，升级后的 GameWave CLI `1.2.43` 已重试 `0.1.28`，平台仍返回
+`401 AUTH_INVALID`，没有创建新的 release，公开指针仍是 `r_16705dc86962` / `0.1.21`。
+当前凭证仅显示为“saved (not server-validated)”，CLI 登录流程已生成授权链接并等待浏览器授权，
+因此不能把本地导出或上传尝试写成正式公开。当前环境没有可用的 Android 或 iOS 实机，也没有
+`simctl`/`adb`，所以本记录不宣称真机全平台通过。针对 `AUTH_INVALID` 的平台反馈也尝试提交，
+但反馈接口同样返回 `FEEDBACK_AUTH_REQUIRED`，没有生成反馈编号。
