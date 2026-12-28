@@ -287,7 +287,12 @@ func _layout_pause(mobile: bool, accent: Color) -> void:
 
 
 func _is_mobile_view() -> bool:
-	var rect := get_viewport_rect().size
+	# Use the physical window first. Project stretch can keep the logical viewport at 1280x720
+	# while a phone or embedded surface is actually 844x390, which would otherwise select the
+	# desktop touch arc on a mobile landscape display.
+	var rect: Vector2 = Vector2(get_window().size)
+	if rect.x <= 0.0 or rect.y <= 0.0:
+		rect = get_viewport_rect().size
 	return rect.x / maxf(rect.y, 1.0) >= 1.9
 
 
