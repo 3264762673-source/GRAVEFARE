@@ -336,7 +336,43 @@ func _style_settings() -> void:
 		PressSkin.fit(tab, false, true, 4.0)
 		for state: StringName in [&"pressed", &"hover_pressed"]:
 			tab.add_theme_stylebox_override(state, PressSkin.face(2, true, 4.0))
+	for control: Control in _controls.values():
+		if control is OptionButton:
+			_style_picker(control)
 	_fov_label.add_theme_color_override(&"font_color", PressSkin.BRASS)
+
+
+func _style_picker(picker: OptionButton) -> void:
+	## OptionButton opens a separate PopupMenu window. Style both surfaces so the
+	## selector remains legible on the station plate and on narrow mobile views.
+	picker.size_flags_horizontal = SIZE_EXPAND_FILL
+	picker.custom_minimum_size.x = 256.0
+	PressSkin.fit(picker, false, true, 4.0)
+	var popup: PopupMenu = picker.get_popup()
+	popup.theme = _meters
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color("101820")
+	panel.border_color = PressSkin.BRASS
+	panel.set_border_width_all(2)
+	panel.set_corner_radius_all(6)
+	panel.content_margin_left = 16.0
+	panel.content_margin_right = 16.0
+	panel.content_margin_top = 10.0
+	panel.content_margin_bottom = 10.0
+	popup.add_theme_stylebox_override(&"panel", panel)
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color("3a2b1e")
+	hover.border_color = Color("d89e4b")
+	hover.set_border_width_all(1)
+	hover.set_corner_radius_all(4)
+	popup.add_theme_stylebox_override(&"hover", hover)
+	popup.add_theme_color_override(&"font_color", PressSkin.INK)
+	popup.add_theme_color_override(&"font_hover_color", Color.WHITE)
+	popup.add_theme_color_override(&"font_pressed_color", PressSkin.BRASS)
+	popup.add_theme_color_override(&"font_outline_color", Color("0e141a"))
+	popup.add_theme_constant_override(&"outline_size", 4)
+	popup.add_theme_constant_override(&"v_separation", 12)
+	popup.add_theme_font_size_override(&"font_size", 24)
 
 
 func _station_case(panel: PanelContainer, title: Label) -> void:

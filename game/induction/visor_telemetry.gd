@@ -136,7 +136,7 @@ func _channel() -> void:
 	var failed: bool = _time >= edges[2]
 	var sending: bool = _time < edges[1]
 	var ink := ALERT if failed else LINK if sending else BRASS
-	var channel := GameText.text("visor.command","COMMAND",{}) if command else GameText.text("visor.depot","MERCER DEPOT",{})
+	var channel := GameText.text("visor.command","COMMAND",{}) if command else GameText.text("visor.depot","Mercer Works",{})
 	var status := GameText.text("visor.listen","NO RESPONSE",{})
 	if sending:
 		status = GameText.text("visor.tx","TRANSMITTING",{})

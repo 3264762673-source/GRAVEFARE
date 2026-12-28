@@ -22,6 +22,12 @@
 - 完整宣传包 SHA-256 `c8b41d8019cd6e423713b9201ad463f3f0d7d48f64e38d0fe55c993ab31d57f9`
 - 完整宣传包已通过 `sha256sum -c` 和 `unzip -t`
 
+用户随后提供了 `Last-Train-Out-Promo-Kit.zip` 作为新的单条宣传片。已生成替换版
+`export/GRAVEFARE-Promo-Kit-20261228-LastTrainOut.zip`，其 SHA-256 为
+`8474447cdd1cb804070ee5c96e887d73ecaca5608bb1af0e9cfb11696b2790bc`。16:9、3:4 和 9:16
+视频均为 32 秒、24 FPS、H.264、立体声 AAC，16:9 版本包含内嵌英文字幕，包内另有独立 SRT。
+原宣传包没有覆盖，平台上传仍需使用这个替换版包。
+
 宣传包含原有 PV、CG 素材、宣传图、文案，以及 12 条 `kling-v4.5-preview-i2v` 生成的 480p、16:9 转场。每条转场均完成首帧、中帧、末帧抽查。Kling 返回文件带有音频轨，最终混音仍以原宣传音轨为准。
 
 ## 平台问题记录
