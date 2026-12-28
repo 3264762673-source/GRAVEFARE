@@ -44,6 +44,7 @@ window/stretch/aspect.web="expand"
 enabled=PackedStringArray("res://addons/gamewave_sdk/editor/plugin.cfg")
 
 [gamewave]
+simulation/source_roots=PackedStringArray("res://simulation_empty")
 
 ui_locale="en"
 input/profile="unified-v1"

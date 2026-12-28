@@ -17,6 +17,6 @@ The Kling responses expose an audio track. The existing promo soundtrack remains
 
 ## Release state
 
-GameWave release `r_8f95a6b23ccd` / `0.1.15` is the public active release. The completed public operation is `idle-in-place:90d9f233b67713d90d02cb8cf5d6c63e1eee7bfa010666d34054dce0bd7f75a5`, with `status=published`, `public=true`, `active=true` and `testing=false`. The public client is https://static-s3.neon-arcade.ai/godot-pck-prod/g_c7deafff86c3/r_8f95a6b23ccd/client/index.html. No new listing, release submission or public-state change was made for this material package.
+GameWave release `r_16705dc86962` / `0.1.21` is the public active release. The completed public operation is `f6adaa59-39b0-4730-9261-19de83322408`, with `status=published`, `channel=public` and `catalog_sync_status=ready`. The public client is https://static-s3.neon-arcade.ai/godot-pck-prod/g_c7deafff86c3/r_16705dc86962/client/index.html. The release manifest includes the verified `ios-arm64` and `android-arm64` `mobile-mid` package. No runtime assets were replaced by the promo package.
 
 The publication receipt and package handoff are recorded in [the release report](../../launch-release-20261228.md).

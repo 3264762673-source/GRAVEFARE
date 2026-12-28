@@ -4,15 +4,15 @@
 
 - 游戏 ID `g_c7deafff86c3`
 - 游戏名 GRAVEFARE
-- 版本 `0.1.15`
-- release `r_8f95a6b23ccd`
-- 公开操作 `idle-in-place:90d9f233b67713d90d02cb8cf5d6c63e1eee7bfa010666d34054dce0bd7f75a5`
+- 版本 `0.1.21`
+- release `r_16705dc86962`
+- 公开操作 `f6adaa59-39b0-4730-9261-19de83322408`
 - 最终状态 `published`
 - `public=true`, `active=true`, `testing=false`
-- 公开客户端 [GameWave client](https://static-s3.neon-arcade.ai/godot-pck-prod/g_c7deafff86c3/r_8f95a6b23ccd/client/index.html)
+- 公开客户端 [GameWave client](https://static-s3.neon-arcade.ai/godot-pck-prod/g_c7deafff86c3/r_16705dc86962/client/index.html)
 - 公开详情页 [GRAVEFARE](https://gamewave.neon-arcade.ai/games/g_c7deafff86c3/play)
 
-平台接口复核结果显示，`finished_at=2026-12-28T11:34:22.33928+08:00`，World 已提交，当前没有 pending submission。公开详情页和 public 客户端均已加载，未再提交新的 release。
+平台接口复核结果显示，`active_release_id=r_16705dc86962`，版本 `0.1.21`，`channel=public`，`catalog_sync_status=ready`。新版本清单包含 `ios-arm64` 与 `android-arm64` 的 `mobile-mid` 包，PCK 为 301,904,820 bytes。公开详情页和 public 客户端均已加载。
 
 ## 宣传材料交付
 
@@ -28,6 +28,8 @@
 
 公开提审早期的 `pending_listing` 已被新操作 superseded，最终公开操作已完成。已向平台提交反馈，编号 `b8647c46-def3-4959-92bf-837a2881dbbf`，标题为“GRAVEFARE 首次公开提审长期停留 pending_listing”，当前状态 `open`。
 
+0.1.22 曾提交 Web、移动端和 macOS ARM64 的完整构建。服务端、Web、macOS 原生包和空模拟目录生成均通过，移动 profile 在 Godot 退出时两次触发同一 `ANDROID_PROFILE_BUILD_FAILED` 资源泄漏诊断。平台未发布该失败构建，公开指针保持在已验证的 0.1.21。移动端应用内问题已由 0.1.21 的 `ios-arm64` 与 `android-arm64` 包解决。
+
 ## 范围说明
 
-本次公开发布使用已验证的 `0.1.15` 包。Kling 转场材料作为宣传包交付，没有在公开版本中替换游戏运行时资源，也没有为宣传材料重新提交线上 release。
+本次公开发布使用已验证的 `0.1.21` 包。第一次构建在移动导出退出时触发 `BUILD_DIAGNOSTIC_ERROR`，对同一不可变构建源重试后通过完整验证。日志确认 `SIMULATION_CATALOG_READY kinds=0`，项目源码保留 `simulation/source_roots=PackedStringArray("res://simulation_empty")` 与空目录占位文件，后续构建可继续复用该修复。
