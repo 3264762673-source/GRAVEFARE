@@ -38,6 +38,8 @@
 
 云端 0.1.23 内测构建使用仅两行的中间版本，release `r_cee584b01d3b`，job `97297b31-c357-4bf6-afb3-9f232905db49`，在同一 `PlaceholderMesh` 错误处失败，未发布，公开版仍保持 0.1.21。随后 0.1.24 使用经过本地包检查的排除项提交，release `r_0d061e5022ac`，job `a1011c57-0fbd-4d57-978a-57b857efbf20`。云端日志确认 Server Pack `editor_errors=0`，`SERVER_PCK_SMOKE` 通过，服务端 PCK 导出和启动检查已完成。整个 job 仍在 Android `mobile-mid` 阶段因 `340 resources still in use at exit` 失败，因而没有发布或替换公开版本。
 
+为隔离 Android 问题，0.1.25 只提交 `mobile-arm64` 时被服务端拒绝，原因是当前环境不支持 `web_optional_build_v1`。随后 0.1.26 提交最窄的受支持组合 `web,mobile-arm64`，release `r_5602b4225ac1`，job `2a003189-790a-47ea-b4f5-6004d333bfe3`。这次 Web 与 Server 都通过，Android 仍在 `ANDROID_PROFILES` 阶段复现同样的 340 资源泄漏，因此没有发布。
+
 本机 Studio 托管 CLI 仍为 `gamewave 1.2.42`。执行 `gamewave upgrade` 返回 `CLI_STUDIO_MANAGED`，不能在项目侧替换为 1.2.43，因此没有伪造升级结果。
 
 ## 范围说明
