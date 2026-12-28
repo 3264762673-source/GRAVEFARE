@@ -40,6 +40,8 @@
 
 为隔离 Android 问题，0.1.25 只提交 `mobile-arm64` 时被服务端拒绝，原因是当前环境不支持 `web_optional_build_v1`。随后 0.1.26 提交最窄的受支持组合 `web,mobile-arm64`，release `r_5602b4225ac1`，job `2a003189-790a-47ea-b4f5-6004d333bfe3`。这次 Web 与 Server 都通过，Android 仍在 `ANDROID_PROFILES` 阶段复现同样的 340 资源泄漏，因此没有发布。
 
+A/B 结果显示，临时将 `project.godot` 的 `textures/vram_compression/import_etc2_astc` 从 `true` 改为 `false` 后，0.1.27 的 `web,mobile-arm64` 构建通过，release `r_afae76e56e97`，job `b9b86e59-c9dc-4718-ba64-c802ac8fe13e`，发布操作 `33e4811d-8f23-4a1f-aff7-7df99a9527d7`。Server Pack、Web、Android `mobile-mid`、封面和运行时校验均成功。该版本已发布为受邀内测，尚未替换公开版本。这个设置已作为 `893b218f` 固化。
+
 本机 Studio 托管 CLI 仍为 `gamewave 1.2.42`。执行 `gamewave upgrade` 返回 `CLI_STUDIO_MANAGED`，不能在项目侧替换为 1.2.43，因此没有伪造升级结果。
 
 ## 范围说明
