@@ -66,8 +66,9 @@ A/B 结果显示，临时将 `project.godot` 的 `textures/vram_compression/impo
 为统一商店、宣传和游戏内名称，本版本以游戏内名称为准：中文为《冥票》，英文品牌为
 GRAVEFARE，PV 故事标题为 `Last Train Out`。路线名称统一为 Lowbank Station、Mercer Works、
 South Yard、Central Dispatch、Eastgate Bridge。设置页的 OptionButton 弹出菜单已改为深色金属
-主题，并加入移动端可用的最小宽度和容器伸展约束。对应提交为
-`cbc5f5e627c86b47094565cb59464192a9dc9dbb`，已推送到
+主题，并加入移动端可用的最小宽度和容器伸展约束。移动布局判断改为优先读取实际窗口尺寸，
+`M1_MOBILE_LAYOUT_RESULT checks=26 failures=0` 已在 844×390 窗口通过。对应提交为
+`b313aea4`，已推送到
 `codex/gravefare-publication-report-20261228`。
 
 新宣传替换包为 `export/GRAVEFARE-Promo-Kit-20261228-LastTrainOut.zip`，SHA-256 为
@@ -76,7 +77,9 @@ South Yard、Central Dispatch、Eastgate Bridge。设置页的 OptionButton 弹�
 本地干净副本的 `0.1.28` 正式导出已完成，输出在
 `release/ui-unified-0.1.28`，包括 Web 包、macOS ARM64 原生 PCK 和 Server Pack。构建器通过
 客户端依赖检查、控制台检查、PCK 隔离检查和服务端监听器启动/停止检查。Server Pack 共 1,820
-个条目，Web PCK 为 439,389,908 bytes，macOS ARM64 PCK 为 385,336,796 bytes。语言设置检查
+个条目，Web PCK 为 439,390,084 bytes，macOS ARM64 PCK 为 385,336,796 bytes。新版 Web PCK SHA-256
+为 `17e749528a129add7a6e2dce55ca6f8cfeec06628cfb75fdf0cb4a05b76f9461`，Server PCK SHA-256
+为 `ea18530553a7b1a43eb32c01cc18124ab40752a3a146704b05cbdb0ff2f9554e`。语言设置检查
 `SETTINGS_LOCALES_RESULT checks=2 failures=0` 通过，完整脚本编译为 1,954 个脚本、0 失败。
 
 正式上传方面，升级后的 GameWave CLI `1.2.43` 已重试 `0.1.28`，平台仍返回
