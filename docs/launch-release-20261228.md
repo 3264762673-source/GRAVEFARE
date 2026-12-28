@@ -112,3 +112,37 @@ checks=29 failures=7` 仍检查已被 D-37 隐藏的旧经典入口。它们涉�
 GameWave 当前会话的 `GAMEWAVE_TESTING_ONLY` 门禁禁止 CLI 公开或提审，
 `gamewave games promote` 返回 `PUBLIC_PROMOTION_DISABLED`。因此 0.1.28 已技术发布并指向受邀内测，
 仍需在 GameStudio「发布管理」面板完成公开操作。
+
+## 最终公开指针更新 · 0.1.28
+
+在 GameStudio 发布管理同源的发布接口中完成公开切换，当前状态已回读确认：
+
+- release `r_c9c46e628d11`
+- 版本 `0.1.28`
+- 发布状态 `published`
+- `public_current=true`
+- `testing_current=true`
+- `active=true`
+- 公开切换提交操作 `f3c0d6f4-c7c9-4e1a-bb13-b9b2d4c2c807`
+- 公开客户端 https://static-s3.neon-arcade.ai/godot-pck-prod/g_c7deafff86c3/r_c9c46e628d11/client/index.html
+- 公开详情页 https://gamewave.neon-arcade.ai/games/g_c7deafff86c3/play?channel=public
+
+`GET /v1/games/g_c7deafff86c3` 已返回 `release_id=r_c9c46e628d11`、`version=0.1.28`、`active=true`，发布审查回读为 `formal_stage=published`、`public_current=true`。这覆盖了前文“仍需在发布管理面板公开”的历史状态。
+
+## 权限与分支收尾
+
+- GitHub `3264762673-source/GRAVEFARE` 的 `reubenzhuyt-cloud` 已核验为 `write` 权限。该账号与 GameWave 里的朱映彤账号 `reubenzhuyt` 对应，未重复发送 GitHub 邀请。
+- GameWave 已向 `reubenzhuyt`（朱映彤，用户 ID `2133400080858329088`）提交 `editor` 邀请，邀请 ID `b33ee95a-5ecb-4233-9670-7d251adcb33d`，当前状态 `pending`，需对方接受后才会出现在成员表。
+- `codex/gravefare-publication-report-20261228` 已快进合入 `main`，main 已推送到 GitHub `6b0bce880456bc7563b18af4ea9bab89ca6d72cb`，本地和远端 codex 分支均已删除。合并前未提交工作已保存在本地 Git stash `pre-main-merge-20261228-preserve-local-work` 和 `/tmp/gravefare-pre-main-merge-20261228/` 备份中。
+
+## Kling 4.5 精修包
+
+本地测试后生成只含一个 PV 的精修包：
+
+- `export/GRAVEFARE-Promo-Kit-20261228-Kling45-Refined.zip`
+- SHA-256 `12c57e2f33fcd016d1828d1afa35cc279c908165e1c2b24d55c35e9fed90675d`
+- PV `37.1s / 1920x1080 / 30fps / H.264 + AAC 48kHz stereo`
+- 12 个 Kling 4.5 480p 过场在原有 CG 镜头边界做短时淡入叠加，项目原混音保持不变
+- 完整解码、抽帧和 ZIP 校验均通过，包内仅保留一个 MP4，另含多比例封面、12 张宣传图、文案和验收记录
+
+该精修包已完成本地验收，尚未覆盖 GameWave 已公开版本中的线上媒体资源。
