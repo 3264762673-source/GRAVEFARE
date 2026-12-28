@@ -85,3 +85,8 @@ South Yard、Central Dispatch、Eastgate Bridge。设置页的 OptionButton 弹�
 因此不能把本地导出或上传尝试写成正式公开。当前环境没有可用的 Android 或 iOS 实机，也没有
 `simctl`/`adb`，所以本记录不宣称真机全平台通过。针对 `AUTH_INVALID` 的平台反馈也尝试提交，
 但反馈接口同样返回 `FEEDBACK_AUTH_REQUIRED`，没有生成反馈编号。
+
+本次 UI 回归还保留两组基线告警：`M1_MOBILE_LAYOUT_RESULT checks=26 failures=11` 的断言
+在桌面模拟器上将 `root.size` 当作真实 viewport，当前探针仍报告 1280×720；`M2_MENU_LAYOUT_RESULT
+checks=29 failures=7` 仍检查已被 D-37 隐藏的旧经典入口。它们涉及旧测试与当前 V2 菜单契约，未由
+本次设置弹层和路线命名改动引入，不能据此宣称移动真机无问题。
