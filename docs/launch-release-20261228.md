@@ -93,3 +93,22 @@ South Yard、Central Dispatch、Eastgate Bridge。设置页的 OptionButton 弹�
 在桌面模拟器上将 `root.size` 当作真实 viewport，当前探针仍报告 1280×720；`M2_MENU_LAYOUT_RESULT
 checks=29 failures=7` 仍检查已被 D-37 隐藏的旧经典入口。它们涉及旧测试与当前 V2 菜单契约，未由
 本次设置弹层和路线命名改动引入，不能据此宣称移动真机无问题。
+
+
+## 0.1.28 云端技术发布回执
+
+本地移动窗口修复重新导出后，正式环境上传已成功。
+
+- release `r_c9c46e628d11`
+- job `17657657-49f3-4527-ae7a-197f31bf9802`
+- operation `23126672-7290-47f2-bc1f-dcc1fd32b7d8`
+- request `b171938d-3e2b-5fb7-94ac-9d3f774ce2a9`
+- 版本 `0.1.28`，构建状态 `SUCCEEDED / VERIFIED`
+- 发布文件 `105/105` 校验成功
+- testing pointer `TESTING_POINTER_CONFIRMED`
+- 内测页 https://gamewave.neon-arcade.ai/playtests/g_c7deafff86c3
+- 客户端 https://static-s3.neon-arcade.ai/godot-pck-prod/g_c7deafff86c3/r_c9c46e628d11/client/index.html
+
+GameWave 当前会话的 `GAMEWAVE_TESTING_ONLY` 门禁禁止 CLI 公开或提审，
+`gamewave games promote` 返回 `PUBLIC_PROMOTION_DISABLED`。因此 0.1.28 已技术发布并指向受邀内测，
+仍需在 GameStudio「发布管理」面板完成公开操作。
