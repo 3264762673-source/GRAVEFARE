@@ -133,7 +133,7 @@ GameWave 当前会话的 `GAMEWAVE_TESTING_ONLY` 门禁禁止 CLI 公开或提�
 
 - GitHub `3264762673-source/GRAVEFARE` 的 `reubenzhuyt-cloud` 已核验为 `write` 权限。该账号与 GameWave 里的朱映彤账号 `reubenzhuyt` 对应，未重复发送 GitHub 邀请。
 - GameWave 已向 `reubenzhuyt`（朱映彤，用户 ID `2133400080858329088`）提交 `editor` 邀请，邀请 ID `b33ee95a-5ecb-4233-9670-7d251adcb33d`，当前状态 `pending`，需对方接受后才会出现在成员表。
-- `codex/gravefare-publication-report-20261228` 已快进合入 `main`，main 已推送到 GitHub `6b0bce880456bc7563b18af4ea9bab89ca6d72cb`，本地和远端 codex 分支均已删除。合并前未提交工作已保存在本地 Git stash `pre-main-merge-20261228-preserve-local-work` 和 `/tmp/gravefare-pre-main-merge-20261228/` 备份中。
+- `codex/gravefare-publication-report-20261228` 已快进合入 `main`，main 已推送到 GitHub，最终文档提交为 `cfc3ab82`（合并提交为 `6b0bce880456bc7563b18af4ea9bab89ca6d72cb`），本地和远端 codex 分支均已删除。合并前未提交工作已保存在本地 Git stash `pre-main-merge-20261228-preserve-local-work` 和 `/tmp/gravefare-pre-main-merge-20261228/` 备份中。
 
 ## Kling 4.5 精修包
 
