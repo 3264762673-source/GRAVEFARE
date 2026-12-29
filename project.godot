@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="脑腐清除计划 BRAINROT.EXE"
+config/name="Last Train Out"
 config/version="0.1.5"
 run/main_scene="res://scenes/Launch.tscn"
 config/features=PackedStringArray("4.7")
