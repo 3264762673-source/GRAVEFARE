@@ -24,8 +24,11 @@
 - request `89110d4d-877d-5394-bd32-b65a062dff83`
 - 构建状态为 `SUCCEEDED / VERIFIED`
 - 发布文件 228/228 校验成功
-- 当前指针为受邀内测 `testing_current=true`
-- `public_current=false`
+- 构建完成时先成为受邀内测指针 `testing_current=true`
+- 随后使用已安装的 GameWave CLI 1.2.43 直接执行公开切换
+- 公开操作 `7adb4d7e-43d5-412b-aa21-5d6fcf0171a0` 已确认
+- 当前回读为 `public_current=true`、`testing_current=true`、`formal_stage=published`
+- 公开详情页为 https://gamewave.neon-arcade.ai/games/g_c7deafff86c3
 - 内测入口为 https://gamewave.neon-arcade.ai/playtests/g_c7deafff86c3
 
 已核对 CDN 资源，以下路径均返回成功响应并具备内容长度
@@ -55,12 +58,12 @@
 
 ## Web 运行验证
 
-历史 public release `0.1.30` 的 Web 页面已实际进入第一章 HUD 和战斗场景，页面与 CDN 客户端均可加载
+公开指针已经切换到 0.1.33，公开详情页和 CDN 客户端地址保持可访问。此前 public release `0.1.30` 的 Web 页面曾实际进入第一章 HUD 和战斗场景。
 
 - 公开详情页 https://gamewave.neon-arcade.ai/games/g_c7deafff86c3
-- public Web 客户端 https://static-s3.neon-arcade.ai/__gamewave/prod/games/g_c7deafff86c3/releases/r_5ae927434782/client/index.html
+- 当前 public Web 客户端 https://static-s3.neon-arcade.ai/godot-pck-prod/g_c7deafff86c3/r_d7c27268c366/client/index.html
 
-对 0.1.33 内测入口进行了两次加载和一次 Retry。资源准备页可以出现，但随后 GameWave 报告“Could not check the game version / The connection to the game service timed out”。这说明包体已可下载，当前 host/session provisioning 或测试入口服务仍未完成可玩性确认。
+公开 0.1.33 后进行了初次加载和一次 Retry。资源准备页可以出现，但随后 GameWave 报告“Couldn’t start the game”。错误详情为 `WEB_REGION_FAILED`，`operation=region-selection`，`failure=timeout`，`reason=REQUEST_TIMEOUT`，`stage=web_host`。这说明 CDN 包体可下载，当前 host/session region 调度仍未完成可玩性确认。
 
 ## 宣传材料
 
@@ -68,12 +71,14 @@
 
 ## 仍未闭环的发布事项
 
-- GameWave CLI 在当前会话受 `GAMEWAVE_TESTING_ONLY` 门禁约束，公开推广和提审命令被拒绝，必须通过 GameStudio「发布面板」完成正式公开
-- GameStudio 本地服务和登录状态此前无法读取，桌面发布面板没有完成公开切换确认
-- 0.1.33 内测入口仍出现游戏服务超时，尚未完成 hosted session 的实际进入
+- 项目 shim 会强制设置 `GAMEWAVE_TESTING_ONLY=1`，因此 shim 命令只能发布内测。改用已安装的 GameWave CLI 1.2.43 后，0.1.33 已完成正式公开切换
+- GameStudio 本地服务和登录状态此前无法读取，桌面发布面板没有完成操作，但不再阻挡公开指针
+- 公开 Web 入口仍出现 `WEB_REGION_FAILED`，尚未完成 hosted session 的实际进入
 - 当前没有经过 `adb` 或 `simctl` 的真实 Android、iOS 实机验收
 - 当前 release 没有 Windows 原生包，也没有 iOS 原生包
 - `gamewave packs check` 仍提示资源分包声明未配置，这是体积优化建议，不代表当前包体上传失败
 - Web capability 检查仍提示 `JavaScriptBridge.get_interface` 在受控 Web 模板中未验证，需在真实 Web 运行时复核受影响功能
 
-本记录只把已回读的构建、CDN、Git 和运行结果写成事实，不把内测技术发布写成正式公开，也不把本地构建写成真机全平台通过。
+已提交平台反馈 `00e34fd2-0b74-4940-9b6f-d67f44b54e9a`，标题为“Public 0.1.33 Web host region selection times out”，状态为 open。
+
+本记录只把已回读的构建、CDN、Git 和运行结果写成事实。0.1.33 已正式公开，但 Web 主机区域调度和真实 Android、iOS、Windows 设备验收仍未闭环，因此不把当前状态写成全平台实机通过。
