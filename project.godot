@@ -248,7 +248,7 @@ limits/webrtc/max_channel_in_buffer_kb=1024
 [platform_sdk]
 
 server_startup_wss_adopter="res://addons/gamewave_sdk/transport/signaling/startup_socket_profile.tres"
-game_id="g_b903c9a70c79"
+game_id="g_c7deafff86c3"
 auto_connect_transport=false
 move_sync/enabled=true
 move_sync/mode="rollback"
