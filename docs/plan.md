@@ -1,4 +1,8 @@
-# GRAVEFARE • Last Train Out
+# Last Train Out • 七号，归队
+
+## 2026-12-29 · 商店封面交接
+
+创作者要求恢复 **LAST TRAIN OUT** 五比例封面并通过 Git 交给协作者上传，同时保存两份工作区的工程改动。已核对 [交接包与上传步骤](handoff/Last-Train-Out/README.md)。平台拒绝了本账号的封面修改，需由有权限的协作者完成线上替换。交接时公开版为 0.1.34，受邀内测为 0.1.35。后者已完成云端构建与内测发布，手机真机性能仍待验收。
 
 ## Interchapter production • 26 December 2026
 

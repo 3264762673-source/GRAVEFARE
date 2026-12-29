@@ -1,4 +1,6 @@
-# GRAVEFARE 上线准备记录
+# Last Train Out 上线准备记录
+
+2026-12-29 已在本地恢复英文封面。请使用[交接包](handoff/Last-Train-Out/README.md)中的五张 JPG。下文为 12 月 26 日的历史记录。
 
 更新时间 2026-12-26
 

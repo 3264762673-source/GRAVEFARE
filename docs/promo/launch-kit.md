@@ -1,8 +1,8 @@
-# GRAVEFARE 宣传与上线素材包
+# Last Train Out 宣传与上线素材包
 
 ## 一句话介绍
 
-《GRAVEFARE》是一款单机买断制第一人称战役。护送末班列车穿过被洪水吞没的工业城，在五章关卡中处理战斗、路线和逐步揭开的失踪名单。
+《七号，归队》（Last Train Out）是一款单机买断制第一人称战役。护送末班列车穿过被洪水吞没的工业城，在五章关卡中处理战斗、路线和逐步揭开的失踪名单。
 
 ## 商店短描述
 
@@ -26,7 +26,7 @@
 
 ## 30 秒预告片节奏
 
-1. 0–4 秒，黑场和列车金属声，出现标题 GRAVEFARE。
+1. 0–4 秒，黑场和列车金属声，出现标题 LAST TRAIN OUT。
 2. 4–10 秒，低岸站积水和七号从灯下走过，字幕“城已经沉下去了”。
 3. 10–17 秒，铸造厂炉火、近距离战斗和短促的命中反馈。
 4. 17–23 秒，列车窗上的水珠、断轨和档案井悬线，字幕“守住最后一班车”。
@@ -35,11 +35,13 @@
 
 ## 发布前素材清单
 
-- `docs/covers/landscape_16_9.png`
-- `docs/covers/landscape_4_3.png`
-- `docs/covers/portrait_3_4.png`
-- `docs/covers/portrait_9_16.png`
-- `docs/covers/square_1_1.png`
+五张英文原图可从 [封面交接包](../handoff/Last-Train-Out/README.md) 一次下载。
+
+- `docs/covers/landscape_16_9.jpg`
+- `docs/covers/landscape_4_3.jpg`
+- `docs/covers/portrait_3_4.jpg`
+- `docs/covers/portrait_9_16.jpg`
+- `docs/covers/square_1_1.jpg`
 - `docs/covers/icon_1_1.png`
 - `export/GRAVEFARE-Native-CG/Gravefare-Mac-arm64.zip`
 - `export/GRAVEFARE-Native-CG/Gravefare-Web.zip`
