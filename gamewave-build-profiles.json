@@ -1,13 +1,21 @@
 {
   "schema_version": 2,
-  "texture_roots": ["assets"],
+  "texture_roots": [
+    "assets"
+  ],
   "texture_excludes": [],
   "profiles": {
-    "mobile-mid": 512
+    "mobile-low": 256,
+    "mobile-mid": 512,
+    "mobile-high": 0
   },
   "target_profiles": {
     "mobile-arm64": {
-      "profiles": ["mobile-mid"],
+      "profiles": [
+        "mobile-high",
+        "mobile-mid",
+        "mobile-low"
+      ],
       "default_profile": "mobile-mid"
     }
   }
