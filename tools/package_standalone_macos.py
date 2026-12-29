@@ -23,7 +23,7 @@ from pathlib import Path
 from godot_import import import_project, run_godot
 
 
-APP_NAME = "BRAINROT.EXE"
+APP_NAME = "Last Train Out"
 RUNTIME_NAME = "godot-runtime"
 BUNDLE_IDENTIFIER = "local.brainrot.exe.standalone"
 ENGINE_ROOT = Path("/Users/kl/Desktop/GameStudio.app/Contents/Resources/engine")
@@ -127,13 +127,13 @@ def readme_text(version: str, runtime_version: str, signed: bool) -> str:
     signature_state = "已做 ad-hoc 签名但未公证" if signed else "未签名、未公证"
     signature = ("本包没有 Apple 开发者 ID 签名，也未做 Apple 公证；ad-hoc 签名只用于本机运行。"
                  if signed else "本包未签名，也未做 Apple 公证。")
-    return f"""BRAINROT.EXE 独立版（Apple Silicon / macOS）
+    return f"""《七号，归队》独立版（Apple Silicon / macOS）
 
 版本：{version}
 引擎：Godot {runtime_version}（debug 运行时，不是官方 release 模板）
 
 启动
-1. 双击 BRAINROT.EXE.app。
+1. 双击 {APP_NAME}.app。
 2. 本包为 Apple Silicon 本地构建，{signature_state}；Gatekeeper 可能拦截。
    仅在你信任此本地构建、并已核对来源时，才通过 Finder 右键点 App、选择“打开”。
 3. 不需要安装 Godot、Python、平台账号，也不需要联网服务。
@@ -164,7 +164,7 @@ R 换弹，F 近战，Q 踢击，E 交互，X 超频，滚轮切换武器，Esc 
 def build_app(
     staging: Path, pack: Path, runtime: Path, version: str, runtime_version: str,
     *, icon: Path | None = None, region: str = "zh_CN",
-    copyright_text: str = "BRAINROT.EXE local standalone build",
+    copyright_text: str = f"{APP_NAME} local standalone build",
 ) -> dict:
     app = staging / f"{APP_NAME}.app"
     macos = app / "Contents" / "MacOS"
@@ -310,7 +310,7 @@ def check_zip(output: Path, pack: Path, version: str) -> None:
             if not (boundary_zh or boundary_en):
                 raise RuntimeError(f"{name} does not state the unsigned/trust boundary")
 
-    with tempfile.TemporaryDirectory(prefix="brainrot-standalone-unzip-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="last-train-out-standalone-unzip-") as temporary:
         extracted = Path(temporary)
         subprocess.run(["ditto", "-x", "-k", str(output), str(extracted)], check=True)
         app = extracted / f"{APP_NAME}.app"

@@ -5,7 +5,6 @@ extends Control
 const Grip = preload("res://game/induction/touch/grip.gd")
 const Ink = preload("res://game/hud/visor/visor_ink.gd")
 const AIM_RADIUS := 32.0
-const MAGAZINE_GAP := 114.0
 const FACE_RATE := 24.0
 const CAPTION_HEIGHT := 112.0
 const EXTRA_SUBTITLE_ROW := 40.0
@@ -130,7 +129,7 @@ func _live_button(touch: Control, action: StringName) -> Rect2:
 static func caption_area(view: Vector2, touch: Control, safe: Vector4, hint: Rect2, prompt: Rect2,
 		height: float = CAPTION_HEIGHT) -> Rect2:
 	var mobile := is_instance_valid(touch) and touch.is_visible_in_tree()
-	var bottom := view.y - safe.w - (Grip.LESSON_CLEARANCE if mobile else MAGAZINE_GAP)
+	var bottom := view.y - safe.w - Grip.lesson_gap(touch)
 	if hint.has_area():
 		bottom = minf(bottom - 45.0, hint.position.y - 6.0)
 	var above := prompt.has_area() and prompt.end.y + 8.0 > bottom - height

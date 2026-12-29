@@ -338,7 +338,7 @@ class Continuous:
         note = "动作分解" if name == "poses" else "镜头衔接"
         if self.args.preview:
             note = "取帧短测"
-        caption(f"GRAVEFARE   /   {title_zh}    {note}", "EFF6FA", title, 42, 14)
+        caption(f"LAST TRAIN OUT   /   {title_zh}    {note}", "EFF6FA", title, 42, 14)
         info = f"{self.args.version.upper()}     {self.width} x {self.height}     30 FPS     M{self.start:04} - M{self.end-1:04}"
         caption(info, "89B3C5", min(21, wide // 34), 42, 63)
         if wide >= 1220:

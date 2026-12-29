@@ -10,7 +10,7 @@ from urllib.parse import unquote, urlparse
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-BOOK = ROOT / "export/灰线末班车-随车手册.html"
+BOOK = ROOT / "export/Last Train Out-随车手册.html"
 SIZES = [(1360, 900), (390, 844), (320, 620), (844, 390), (1024, 768)]
 DURATIONS = [18, 4, 4, 7]
 

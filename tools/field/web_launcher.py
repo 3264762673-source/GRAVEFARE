@@ -45,7 +45,7 @@ def main():
     handler = partial(GameHandler, directory=str(client))
     with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
         url = f"http://127.0.0.1:{server.server_port}/?language=en"
-        print("GRAVEFARE    /    LAST TRAIN OUT", flush=True)
+        print("LAST TRAIN OUT", flush=True)
         print(url, flush=True)
         print(
             "Keep this window open. Use the address above if needed. Press Control+C to quit.",

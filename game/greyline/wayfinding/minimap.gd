@@ -2,6 +2,7 @@ extends Control
 ## An orthographic cutaway in a separate, cached world. The bearings and
 ## floor lights share a walkable plan. Surveying never requests a new path.
 
+const AdaptiveFrame = preload("res://game/hud/adaptive_frame.gd")
 const FloorPlan = preload("res://game/greyline/wayfinding/minimap_floor.gd")
 const INK := Color("06111bf5")
 const Route = preload("res://game/greyline/wayfinding/route_tag.gd")
@@ -28,6 +29,8 @@ var _start: Vector2
 var _down := 0.0
 var _spent := false
 var _touch := false
+var _opacity := 1.0
+var _frame := Rect2()
 var _signal := 0.0
 var _previous: StringName
 var _legend := 0.0
@@ -120,6 +123,10 @@ func capture(event: InputEvent, tab: Button) -> bool:
 func _layout() -> void:
 	var view := get_viewport_rect().size
 	var insets: Vector4 = _orders._touch.safe_insets()
+	var frame := AdaptiveFrame.safe_rect(view, insets)
+	if frame != _frame:
+		_frame = frame
+		_release()
 	var mobile: bool = _orders._game.hud.is_touch_mode()
 	if mobile != _touch:
 		_touch = mobile
@@ -130,14 +137,15 @@ func _layout() -> void:
 		var bounds: Rect2 = grip.rect(&"minimap")
 		position = bounds.position
 		size = bounds.size
-		modulate.a = grip.alphas[&"minimap"]
+		_opacity = grip.alphas[&"minimap"]
 		return
-	modulate.a = 1.0
-	var right := view.x - insets.z - (98.0 if _touch else 26.0)
-	var extent := touch_size if _touch else desktop_size
+	_opacity = 1.0
+	var right := frame.end.x - (98.0 if _touch else 26.0)
+	var scale_factor: float = _orders._touch.interface_scale()
+	var extent := (touch_size if _touch else desktop_size) * minf(scale_factor, 1.24)
 	var zone: Control = _orders._game.v2_hud.get_node("ObjectiveZone")
 	var room := right - zone.get_global_rect().end.x - 10.0
-	extent.x = clampf(room, 116.0, extent.x)
+	extent *= minf(1.0, maxf(room, 116.0) / extent.x)
 	size = extent
 	position = Vector2(right - extent.x, insets.y + (8.0 if _touch else 18.0)).round()
 
@@ -185,7 +193,7 @@ func _process(delta: float) -> void:
 	var actor: FpsPlayer = _orders._player
 	var fighting := actor.intent.aim or actor.intent.fire
 	var alpha := 0.72 if fighting and _signal < 0.1 and _finger < 0 else 1.0
-	modulate.a = move_toward(modulate.a, alpha, dt * 2.8)
+	modulate.a = move_toward(modulate.a, alpha * _opacity, dt * 2.8)
 	var stop: Node3D = _lights.live_stop(0)
 	var pin := stop.global_position if is_instance_valid(stop) else Vector3.INF
 	_center = (size * Vector2(0.5, 0.58)).round()
@@ -282,7 +290,7 @@ func _trail(slot: int, stop: Node3D) -> void:
 	var side: bool = slot == 1 and not _lights.fork
 	var ink := FOE if foe else (SIDE if side else GOLD)
 	var path: PackedVector3Array = _lights.trails[slot]
-	var area := Rect2(Vector2.ZERO, size).grow(-14.0)
+	var area := Rect2(Vector2.ZERO, size).grow(-18.0)
 	var pin := _project(stop.global_position)
 	var edge := false
 	if path.size() >= 2 and not foe:
@@ -329,7 +337,9 @@ func _pin(slot: int, stop: Node3D, origin: Vector3) -> void:
 		draw_arc(_center, 14.0, 0.0, TAU, 24, ink, 2.3, true)
 		return
 	if _signal > 0.0 and _orders._game.settings.flash_strength > 0.0:
-		draw_arc(pin, 11.0 + (0.85 - _signal) * 16.0, 0.0, TAU, 24, Color(ink, _signal * 0.83 * _orders._game.settings.flash_strength), 2.0, true)
+		var radius := minf(11.0 + (0.85 - _signal) * 16.0, minf(
+				minf(pin.x, size.x - pin.x), minf(pin.y, size.y - pin.y)) - 2.0)
+		draw_arc(pin, radius, 0.0, TAU, 24, Color(ink, _signal * 0.83 * _orders._game.settings.flash_strength), 2.0, true)
 	if edge:
 		var tip := pin + dir * 10.0
 		var tick := PackedVector2Array([tip - dir * 5.0 - dir.orthogonal() * 6.0, tip,
@@ -404,7 +414,7 @@ func _car_bearing() -> void:
 	var car := _floor.car
 	if not car.visible or not is_instance_valid(car.source):
 		return
-	var area := Rect2(Vector2.ZERO, size).grow(-13.0)
+	var area := Rect2(Vector2.ZERO, size).grow(-18.0)
 	var at := _project(car.position)
 	var disabled: bool = car.source.is_disabled()
 	var ink := Color("ff7257") if disabled else GOLD
@@ -444,12 +454,21 @@ func _arrow() -> void:
 
 func _caption() -> void:
 	var font := get_theme_font("font")
-	var px := 16
-	var w := ceilf(font.get_string_size(_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
-	if w > size.x - 34.0:
-		return
+	var available := size.x - 32.0
+	var px := clampi(roundi(size.y * 0.125), 16, 21)
+	var w := font.get_string_size(_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	px = clampi(floori(px * available / maxf(1.0, w)), 14, px)
+	w = font.get_string_size(_hint, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var ratio := minf(1.0, available / maxf(w, 1.0))
 	var a := minf(1.0, _legend * 3.0)
-	var p := Vector2(14, size.y - 26.0)
-	draw_rect(Rect2(p, Vector2(w + 8.0, 22.0)), Color(INK, a * 0.32))
-	draw_string_outline(font, p + Vector2(4, 16), _hint, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 3, Color(INK, a * 0.8))
-	draw_string(font, p + Vector2(4, 16), _hint, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(PAPER, a))
+	var y := size.y - 5.0 - font.get_descent(px)
+	# Never cover a return bearing with the transient hold instruction.
+	for pin in _pins:
+		if pin.is_finite() and pin.y > y - px - 14.0:
+			return
+	draw_set_transform(Vector2(size.x * 0.5, y), 0.0, Vector2(ratio, 1))
+	var pen := Vector2(-w * 0.5, 0)
+	draw_rect(Rect2(pen - Vector2(5, px), Vector2(w + 10.0, px + 6)), Color(INK, a * 0.62))
+	draw_string_outline(font, pen, _hint, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 3, Color(INK, a * 0.8))
+	draw_string(font, pen, _hint, HORIZONTAL_ALIGNMENT_LEFT, -1, px, Color(PAPER, a))
+	draw_set_transform(Vector2.ZERO)

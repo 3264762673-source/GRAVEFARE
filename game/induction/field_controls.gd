@@ -143,6 +143,10 @@ func bind_layout(settings: GameSettings, modal: Control) -> void:
 func _preference_changed(key: StringName) -> void:
 	if key == &"vibration" and not _settings.vibration:
 		_pulse_priority = -1
+	if key == &"ui_scale":
+		safe_frame_changed.emit()
+		if field_mode:
+			refresh_layout()
 	if key == &"touch_layout" and field_mode:
 		refresh_layout()
 
@@ -356,7 +360,7 @@ func refresh_layout() -> void:
 	_preview = &""
 	if field_mode:
 		_grip.configure(get_viewport_rect().size, _compute_safe_insets(),
-				_settings.touch_layout if _settings != null else {})
+				_settings.touch_layout if _settings != null else {}, interface_scale())
 		stick_radius = _grip.radii[Grip.STICK]
 	else:
 		stick_radius = _classic_radius

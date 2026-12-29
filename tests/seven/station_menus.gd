@@ -137,7 +137,11 @@ func _settings() -> void:
 	_tap(3, start, true)
 	_drag(3, up, up - start)
 	_tap(3, up, false)
-	u.check(available > 0.0 and _roll.scroll_vertical >= minf(80, available - 1), "vertical stroke scrolls from the track")
+	# ScrollContainer uses local units. Compare visual displacement and finger movement
+	# in the same viewport coordinates across all display scales.
+	var scale_y := _roll.get_global_transform().get_scale().y
+	var moved := _roll.scroll_vertical * scale_y
+	u.check(available > 0.0 and moved >= minf(80.0, (available - 1) * scale_y), "vertical stroke scrolls from the track")
 	u.check(is_equal_approx(look.value, initial), "vertical stroke leaves sensitivity alone")
 	note.custom_minimum_size = previous_note
 	_roll.scroll_vertical = 0

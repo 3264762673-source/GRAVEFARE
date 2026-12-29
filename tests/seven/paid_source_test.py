@@ -94,6 +94,26 @@ class PaidSourceTest(unittest.TestCase):
         self.assertFalse(self.catalog.with_name("selection.gd").exists())
         self.assertFalse((ROOT / "localization/selection.gd").exists())
 
+    def test_public_title(self):
+        game = paid.json_file(ROOT / "manifest.json")["game"]
+        catalog = paid.json_file(self.authoring)["messages"]
+        shell = (ROOT / "web/loading.html").read_text()
+        loading = json.loads(shell.split("const loadingMessages = ", 1)[1].split(";\n", 1)[0])
+        self.assertEqual(set(loading), set(self.languages))
+        self.assertIn('config/name="Last Train Out"', (ROOT / "project.godot").read_text().splitlines())
+        for listing in (game, self.listing["game"]):
+            self.assertEqual(listing["name"], "Last Train Out")
+        for code in self.languages:
+            title = {"zh": "七号，归队", "zh-hant": "七號，歸隊"}.get(code, "Last Train Out")
+            with self.subTest(code=code):
+                for listing in (game, self.listing["game"]):
+                    self.assertEqual(listing["translations"][code]["name"], title)
+                self.assertEqual(loading[code]["title"], title)
+                for key in ("rail.window_title", "v2.menu.title"):
+                    self.assertEqual(catalog[key]["translations"][code], title)
+                for key in ("rail.edition", "menu.title", "v2.menu.subtitle"):
+                    self.assertEqual(catalog[key]["translations"][code], title.upper())
+
     def test_old_and_canonical_keys(self):
         for current, old, expected in [("new", None, "new"), (None, "old", "old"),
                                        ("same", "same", "same"), ("", "old", "old")]:

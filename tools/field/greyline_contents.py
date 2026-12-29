@@ -1,6 +1,6 @@
 """Required campaign resources in the source, native and Web client remaps."""
 
-EDITION = "Gravefare"
+EDITION = "Last Train Out"
 OBSOLETE_AUDIO = ("audio/rail_dialogue/", "audio/rail_mandarin/")
 
 REQUIRED = (
@@ -89,7 +89,7 @@ REQUIRED = (
 )
 
 
-CHAPTERS = """GRAVEFARE   /   FIVE-CHAPTER OFFLINE PREVIEW
+CHAPTERS = """FIVE-CHAPTER OFFLINE PREVIEW
 
 Forty-seven people are on the last train out of Port Calder. On the radio,
 a child asks you to tap twice if you're still alive. She's saving you a seat.

@@ -1,4 +1,4 @@
-"""Build the offline GRAVEFARE departure board beside the two clients and films."""
+"""Build the offline Last Train Out departure board beside the two clients and films."""
 
 import argparse
 import base64
@@ -70,8 +70,8 @@ def main():
         "Gravefare-Service/Seat.jpg",
     )
     required = (
-        "Gravefare-macOS-arm64.zip",
-        "Gravefare-Web.zip",
+        "Last Train Out-macOS-arm64.zip",
+        "Last Train Out-Web.zip",
         "Gravefare-Window/Seven.jpg",
         "Gravefare-Tickets/Seven.jpg",
         "Gravefare-Tickets/Belfry-Full.png",
@@ -113,7 +113,7 @@ def main():
         if template.count(key) != 1:
             raise ValueError(f"Expected one {key} slot")
         result = result.replace(key, value)
-    target = args.export / "Gravefare.html"
+    target = args.export / "Last Train Out.html"
     target.write_text(result, encoding="utf-8")
     print(f"DEPARTURE_RESULT assets={len(required)} bytes={target.stat().st_size} failures=0")
 

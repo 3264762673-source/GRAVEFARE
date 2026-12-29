@@ -80,7 +80,11 @@ func _run() -> void:
 		await _layout(report, viewport)
 	var first_level: int = game.level.get_instance_id()
 	_tap(retry)
-	await u.frames(3)
+	# Wait for the newly mounted chapter before asking for Orders.
+	for frame in 600:
+		await process_frame
+		if is_instance_valid(game.level) and game.level.get_instance_id() != first_level and game.v2_intro_playing() and not game.has_node("FieldCover"):
+			break
 	u.check(not menus.v2_end_visible() and game.level.get_instance_id() != first_level, "retry starts a fresh scene")
 	u.check(game.level_path == game.induction_path and game.v2_intro_playing(), "retry returns to orders")
 	var extra_score: Dictionary = SCORE.duplicate()

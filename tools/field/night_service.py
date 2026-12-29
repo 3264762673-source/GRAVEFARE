@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Cut, caption and verify both GRAVEFARE chapters from one uninterrupted engine take.
+"""Cut, caption and verify both Last Train Out chapters from one uninterrupted engine take.
 
 Run in the project root with Python 3.11+, NumPy, SciPy and imageio-ffmpeg.
 The supplied FFMPEG path takes precedence over imageio-ffmpeg. Use a build
@@ -48,7 +48,7 @@ FF = ffmpeg_path()
 FPS, RATE = 30, 48000
 SPF = RATE // FPS
 NAME = "Night-Service"
-TITLE = "GRAVEFARE | Night Service"
+TITLE = "Last Train Out | Night Service"
 STORY = ROOT / "game/induction/last_train_story.gd"
 CATALOG = ROOT / "localization/messages.json"
 MOVIE_WARNING = re.compile(

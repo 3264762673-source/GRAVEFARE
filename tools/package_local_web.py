@@ -12,6 +12,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+APP_NAME = "Last Train Out"
+
 
 def sha256(path: Path) -> str:
     digest = hashlib.sha256()
@@ -25,7 +27,7 @@ def main() -> None:
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="Prepared export containing index.html and gamewave-web-pack")
-    parser.add_argument("--out", type=Path, default=root / "export" / "BRAINROT.EXE-web.zip")
+    parser.add_argument("--out", type=Path, default=root / "export" / f"{APP_NAME}-Web.zip")
     args = parser.parse_args()
     source = args.directory.resolve()
     output = args.out.resolve()
@@ -53,8 +55,8 @@ def main() -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary_zip = None
     try:
-        with tempfile.TemporaryDirectory(prefix="brainrot-local-web-") as temporary:
-            staging = Path(temporary) / "BRAINROT.EXE"
+        with tempfile.TemporaryDirectory(prefix="last-train-out-local-web-") as temporary:
+            staging = Path(temporary) / APP_NAME
             shutil.copytree(source, staging)
             for name in ("PLAY.py", "PLAY.command", "PLAY.bat", "README.txt"):
                 shutil.copy2(launcher / name, staging / name)
@@ -80,12 +82,12 @@ def main() -> None:
                 names = archive.namelist()
                 forbidden = [
                     name for name in names
-                    if name.startswith(("BRAINROT.EXE/tests/", "BRAINROT.EXE/docs/", "BRAINROT.EXE/tools/"))
+                    if name.startswith((f"{APP_NAME}/tests/", f"{APP_NAME}/docs/", f"{APP_NAME}/tools/"))
                 ]
                 if forbidden:
                     raise RuntimeError(f"development files entered the game ZIP: {forbidden[:4]}")
                 for name in ("PLAY.py", "PLAY.command", "PLAY.bat", "README.txt", "index.pck"):
-                    if f"BRAINROT.EXE/{name}" not in names:
+                    if f"{APP_NAME}/{name}" not in names:
                         raise RuntimeError(f"ZIP is missing {name}")
             os.replace(temporary_zip, output)
             temporary_zip = None

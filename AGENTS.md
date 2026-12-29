@@ -1,5 +1,7 @@
 # World game development rules
 
+Use the LAST TRAIN OUT artwork in `docs/covers/` for GameWave. Check the title in all five images before reusing a published set. A successful size check cannot detect older GRAVEFARE artwork.
+
 Use the installed [SDK guides](addons/gamewave_sdk/docs/README.md) for the exact
 package version. [README.md](README.md) owns this project's preparation, fonts,
 run, export and verification commands. Read only the guides relevant to a change.

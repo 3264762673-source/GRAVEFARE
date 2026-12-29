@@ -40,6 +40,13 @@ func _run() -> void:
 	var placeholder := RegEx.create_from_string("\\{[a-zA-Z0-9_]+\\}")
 	var main = load("res://game/v2/menu/V2MainMenu.tscn").instantiate()
 	root.add_child(main)
+	var loading: CanvasLayer = load("res://game/v2/menu/BootVeil.tscn").instantiate()
+	root.add_child(loading)
+	var loading_title: Label = loading.get_node("%Title")
+	var menu_title: Label = main.get_node("%Title")
+	var capture := args.has("title-shots") and DisplayServer.get_name() != "headless"
+	if capture:
+		loading.set_progress(0.5)
 	var pause_menu := preload("res://game/hud/pause_menu.gd").new()
 	root.add_child(pause_menu)
 	var settings := GameSettings.new()
@@ -54,6 +61,23 @@ func _run() -> void:
 	for code: String in manifest.supported_languages:
 		check(i18n.set_language(code) and GameText.language() == code, "overlay " + code)
 		await process_frame
+		var name: String = manifest.translations[code].name
+		check(root.title == name, "live window title " + code)
+		check(loading_title.text == name.to_upper(), "loading title " + code)
+		check(menu_title.text == name.to_upper(), "menu title " + code)
+		for label: Label in [loading_title, menu_title]:
+			var face: Font = label.label_settings.font
+			var size: int = label.label_settings.font_size
+			var measured := face.get_string_size(label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size)
+			check(measured.x <= label.size.x + 1.0, "title fits " + code)
+			for ch: int in label.text.length():
+				check(face.has_char(label.text.unicode_at(ch)), "title glyph " + code + str(ch))
+		if capture and code in ["en", "zh", "zh-hant"]:
+			await RenderingServer.frame_post_draw
+			var file := OS.get_environment("CHECK_OUT").path_join("boot_" + code + ".png")
+			var bounds := loading_title.get_global_rect()
+			check(root.get_visible_rect().encloses(bounds), "boot bounds " + code)
+			check(root.get_texture().get_image().save_png(file) == OK, "boot screenshot " + code)
 		check(main.settings_button.text == messages["v2.menu.settings"].translations[code], "main " + code)
 		check(pause_menu._captions[&"settings"].text == messages["settings.title"].translations[code], "pause " + code)
 		check(pause_menu.settings_open(), "settings retained " + code)
@@ -64,6 +88,7 @@ func _run() -> void:
 			if "{" in source or "{" in value:
 				check(_tokens(placeholder, value) == _tokens(placeholder, source), "tokens " + key + "/" + code)
 	check(GameText.text("missing.test", "Fallback") == "Fallback", "unknown key fallback")
+	loading.queue_free()
 	main.queue_free()
 	pause_menu.queue_free()
 	settings.free()

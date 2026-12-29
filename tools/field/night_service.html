@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' file:; media-src 'self' file:; base-uri 'none'">
-<title>GRAVEFARE · Night Service</title>
+<title>Last Train Out · Night Service</title>
 <style>
 :root{--bone:#ffefd4;--gold:#efc386;--amber:#d79e56;--mint:#99dfd5;--frost:#b0c5c4;--wire:#345052;--ink:#071215;--panel:#112326;--rule:#aa88554d}
 *{box-sizing:border-box}
@@ -218,7 +218,7 @@ html.expanded,html.expanded body{overflow:hidden}
 <path d="M-17 6A18 18 0 1 1 16 9M-15 10Q0 27 15 10M-6-15L-2-24M0-16L4-25"/>
 <path d="M-9-6H7L-2 11M-23-1L-11 14M23-1L11 14" stroke-width="3.5"/>
 </svg>
-<h1>GRAVEFARE<span id="name" data-zh="《冥票》全程实录">Night Service</span></h1>
+<h1><span data-zh="七号，归队">LAST TRAIN OUT</span><span id="name" data-zh="全程实录">Night Service</span></h1>
 </div>
 <div class="stops"><span data-zh="钟楼">Belfry</span><i></i><span data-zh="铸造厂">Foundry</span></div>
 <div class="tools">
@@ -427,7 +427,7 @@ const tabs=filters.map(type=>{
 function translate(first=false){
  zh=location.hash==='#zh'
  document.documentElement.lang=zh?'zh-Hans':'en'
- document.title=say('GRAVEFARE · Night Service','《冥票》全程实录')
+ document.title=say('Last Train Out · Night Service','《七号，归队》全程实录')
  if(first||language.value!=='off')language.value=zh?'zh':'en'
  for(const [el,en] of copies)setText(el,zh?el.dataset.zh:en)
  byId('english').setAttribute('aria-pressed',String(!zh))

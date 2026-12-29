@@ -30,10 +30,7 @@ func _run() -> void:
 	root.add_child(player)
 	_check(i18n.language().is_empty(), "run without a forced language")
 	_check(database.source_language == "en", "English source")
-	_check(
-			i18n.text("rail.oath", "LAST TRAIN   /   GREY LINE") == "LAST TRAIN   /   GREY LINE",
-			"banner"
-	)
+	_check(GameText.text("rail.oath", "GREY LINE") == "GREY LINE", "route below title")
 	_check(i18n.text("rail.edition", "LAST TRAIN OUT") == "LAST TRAIN OUT", "title")
 	_check(i18n.text("rail.window_title", "Last Train Out") == "Last Train Out", "window")
 	for order: int in story.sequences:
@@ -82,4 +79,10 @@ func _run() -> void:
 	player.queue_free()
 	await preload("res://tests/induction/film_audio.gd").release_mix(self)
 	print("SPANWATCH_VOICE_RESULT checks=%d failures=%d" % [checks, failures])
+	var output := OS.get_environment("CHECK_OUT")
+	if not output.is_empty():
+		var result := FileAccess.open(output.path_join("result.json"), FileAccess.WRITE)
+		var data := {"checks": checks, "failures": failures}
+		result.store_string(JSON.stringify({"ok": failures == 0, "data": data}))
+		result.close()
 	quit(1 if failures else 0)

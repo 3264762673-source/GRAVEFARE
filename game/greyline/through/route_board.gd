@@ -48,13 +48,18 @@ func present(insets: Vector4) -> void:
 	_fit.call_deferred()
 
 
+func fit_safe_frame(insets: Vector4) -> void:
+	_safe = insets
+	_fit()
+
+
 func _fit() -> void:
 	if not visible:
 		return
 	var box: Control = $Case
 	box.reset_size()
 	var available: Vector2 = size - Vector2(_safe.x + _safe.z, _safe.y + _safe.w)
-	var unit: float = clampf(minf((available.x - 24) / box.size.x, (available.y - 24) / box.size.y), 0.1, 1.0)
+	var unit: float = clampf(minf((available.x - 24) / box.size.x, (available.y - 24) / box.size.y), 0.1, 1.4)
 	box.scale = Vector2.ONE * unit
 	box.position = Vector2(_safe.x, _safe.y) + (available - box.size * unit) * 0.5
 

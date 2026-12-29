@@ -13,7 +13,7 @@ FIELDS = ("progress", "estimating", "starting", "remaining", "minutes", "seconds
 
 
 def render(source, catalog):
-    """Keep Chinese entries in the catalog for QA only, as on the native client."""
+    """Use the same loading text and window title as the native client."""
     if source.count(START) != 1 or source.count(END) != 1:
         raise ValueError("Missing or duplicate loader markers")
     messages = catalog["messages"]
@@ -23,8 +23,6 @@ def render(source, catalog):
         if isinstance(row["translations"].get(code), str) and row["translations"][code].strip()
     )
     for code in languages:
-        if code.split("-")[0] == "zh":
-            continue
         table = {}
         for key in (*FIELDS, "title"):
             name = {"title": "rail.window_title", "rotate": "field.rotate"}.get(key, "loading." + key)

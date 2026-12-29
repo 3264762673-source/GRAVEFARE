@@ -1,4 +1,30 @@
-# GRAVEFARE • Last Train Out
+# Last Train Out • 七号，归队
+
+## 2026-12-29 · 商店封面交接
+
+创作者要求恢复 **LAST TRAIN OUT** 五比例封面并通过 Git 交给协作者上传，同时保存两份工作区的工程改动。已核对 [交接包与上传步骤](handoff/Last-Train-Out/README.md)。平台拒绝了本账号的封面修改，需由有权限的协作者完成线上替换。交接时公开版为 0.1.34，受邀内测为 0.1.35。后者已完成云端构建与内测发布，手机真机性能仍待验收。
+
+## 2026-12-29 · 过场与任务地图自适应
+
+本地主工程与分包工程已同步界面修正。五章地图支持点按放大，过场按钮、字幕与战斗读数按可用区域排列。基于可核对的 0.1.32 源码生成了本地移动三档和桌面 Web 测试包，线上未变更。开发主工程的原有退出异常和手机真机验收仍需跟进。[界面复查记录](execution/G2-ADAPTIVE-UI-1229.md)
+
+## 2026-12-29 · 七号，归队 0.1.32
+
+英文名已确认为 Last Train Out，沿用对应宣传物料。SDK 1.5.39，游戏 ID 为 g_c7deafff86c3。手机和宽屏共用等比扩展坐标，显示设置可调界面大小。第一章结算与第五章资源解耦。生产环境由 GameWave 执行全平台受邀内测构建，转公开由创作者在发布管理操作。[验收记录](execution/G2-EN-1229.md)
+
+## 2026-12-27 · 协作主线同步
+
+创作者要求先合并 Git、升级托管 CLI 并查协作者的上传情况。已在本地合并至 388a58d，保留所有旧改动。旧版多语言、标题和入口验收仍生效。脚本编译通过，部分退出检查及默认测试账号隔离仍有问题。整合负责人已结束并清理 `tmp/checks/lto-int-388a58d-r1` 的独立检查。GitHub 获取远端受认证阻挡，托管 CLI 更新入口不可用，正式服只读查询返回 403。未推送或发布。[合并与核查记录](execution/LTO-MERGE-388a58d/Report.md)
+
+## Gameplay trailer and public title
+
+D04 竖版 · 已完成 [三画幅预览](../export/Last-Train-Out-Launch-D04/index.html) 和 [21 项本地交付包](../export/Last-Train-Out-Launch-D04.zip)。横版原片未改，两支竖版中间完整保留横屏，七号与列车宣传图结合实时虚化背景。每支通过 16 项本地检查，三支原声和字幕一致。官方标签待核，保留旧包，未上传或发布。[制作记录](../export/Seven-PV-D04/Edit/Portrait/Readme.md)
+
+D04 · 创作者要求 AIGC 电影画面占主要时长，少量实机展示任务，不重剧情。仅做英文横版，保留 D03。 已制作[32 秒成片](../export/Seven-PV-D04/Last-Train-Out-Cinematic-Gameplay-EN.mp4)，626 帧 AI 视频、136 帧实机和 6 帧片头。16 项音视频检查通过，创作者已认可横版，未发布。[制作记录](../export/Seven-PV-D04/Edit/D04.md)。
+
+2026-12-27 · 已按要求打开[横版实机玩法预告](../export/Seven-PV-D03/Last-Train-Out-Gameplay-EN.mp4)供创作者审片。五个任务段落，英文画面和英文字幕，38.17 秒，46.65 MiB。[成片检测](../export/Seven-PV-D03/Edit/QC/content.json)共 16 项通过。项目名已对齐。菜单测试在 306 个断言通过后退出异常，详见[核验记录](execution/LTO-TITLE.md)。未发布。
+
+The creator confirmed the international title and requested consistent project naming. [Naming and checks](execution/LTO-TITLE.md) cover the local game and packaging. The new 16∶9 edit features player actions and mission objectives captured in game. It supersedes the story brief for this cut only. Preserve previous media versions and do not publish.
 
 ## 2026-12-26 · 多语言上线修复
 

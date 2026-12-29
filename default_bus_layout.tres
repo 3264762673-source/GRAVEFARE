@@ -4,38 +4,33 @@
 resource_name = "Music trim"
 volume_db = 3.0
 
+[sub_resource type="AudioEffectHighShelfFilter" id="MusicPresence"]
+resource_name = "MusicPresence"
+cutoff_hz = 1550.0
+gain = 0.9522478
+
 [sub_resource type="AudioEffectAmplify" id="EffectsTrim"]
 resource_name = "Effects trim"
 volume_db = -3.0
 
-[sub_resource type="AudioEffectHighShelfFilter" id="MusicPresence"]
-resource_name = "MusicPresence"
-cutoff_hz = 1550.0
-resonance = 0.5
-gain = 0.9522478
-
 [sub_resource type="AudioEffectLowShelfFilter" id="EffectsBody"]
 resource_name = "EffectsBody"
 cutoff_hz = 160.0
-resonance = 0.5
 gain = 1.0623069
 
 [sub_resource type="AudioEffectHighShelfFilter" id="EffectsPresence"]
 resource_name = "EffectsPresence"
 cutoff_hz = 1450.0
-resonance = 0.5
 gain = 0.8912509
 
 [sub_resource type="AudioEffectHighShelfFilter" id="EffectsTop"]
 resource_name = "EffectsTop"
 cutoff_hz = 6500.0
-resonance = 0.5
 gain = 0.9120108
 
 [sub_resource type="AudioEffectHighShelfFilter" id="RoomPresence"]
 resource_name = "RoomPresence"
 cutoff_hz = 1650.0
-resonance = 0.5
 gain = 0.9015711
 
 [resource]

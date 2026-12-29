@@ -13,7 +13,7 @@ import struct
 import subprocess
 from zipfile import ZipFile
 
-APP = "Gravefare"
+APP = "Last Train Out"
 ICNS = "Seven.icns"
 FAVICON = "index.icon.png"
 TOUCH = "index.apple-touch-icon.png"
@@ -185,7 +185,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("icons", type=Path)
     parser.add_argument("--world", type=Path)
-    parser.add_argument("--staging", type=Path, help="Folder containing Gravefare.app and both launch options")
+    parser.add_argument("--staging", type=Path, help=f"Folder containing {APP}.app and both launch options")
     parser.add_argument("--mac-zip", type=Path)
     parser.add_argument("--extracted", type=Path, help="A second folder already extracted from the Mac ZIP")
     parser.add_argument("--web-zip", type=Path)

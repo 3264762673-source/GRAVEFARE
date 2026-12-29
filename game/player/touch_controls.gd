@@ -9,6 +9,9 @@ extends Control
 ## each finger is owned by exactly one zone (index-tracked, released on lift or cancel).
 
 signal pause_requested()
+signal safe_frame_changed()
+var _last_frame_size := Vector2.ZERO
+var _frame_check: Timer
 
 @export var look_sensitivity: float = 0.006
 @export_range(0.1, 1.0) var look_micro_gain: float = 0.72
@@ -27,7 +30,11 @@ signal pause_requested()
 ## D43-MOBILE: a notch/cutout inset (left, top, right, bottom, in viewport units) for layout
 ## checks. Vector4.ZERO means "read DisplayServer.get_display_safe_area()"; a non-zero value
 ## overrides it so the 844x390 notched-phone layout can be verified on desktop.
-@export var safe_insets_override: Vector4 = Vector4.ZERO
+@export var safe_insets_override: Vector4 = Vector4.ZERO:
+	set(value):
+		safe_insets_override = value
+		if is_node_ready():
+			_check_safe_frame.call_deferred()
 ## Show the left-thumb stick's resting ring before the first touch (touch affordance).
 @export var resting_stick: bool = true
 
@@ -44,7 +51,7 @@ const DEFENCE_LABELS := {&"block": "Block", &"dodge": "Dodge"}
 const MOBILE_FIRE_SIZE: float = 156.0
 const MOBILE_SECONDARY_SIZE: float = 108.0
 const MOBILE_SMALL_SIZE: float = 96.0
-const MOBILE_PAUSE_SIZE: float = 64.0
+const MOBILE_PAUSE_SIZE: float = 80.0
 ## Neighbouring grid circles share this centre distance in both axes.
 const MOBILE_CENTER_SPACING: float = 140.0
 ## Button layout: action -> [centre offset from the bottom-right corner, size, icon, label].
@@ -135,7 +142,16 @@ func _ready() -> void:
 	_stick_base.draw.connect(_draw_stick)
 	add_child(_stick_base)
 	GameState.chapter_changed.connect(func(_c: int) -> void: refresh_layout())
-	get_viewport().size_changed.connect(refresh_layout)
+	get_viewport().size_changed.connect(_check_safe_frame, CONNECT_DEFERRED)
+	# Native cutouts may change without a resize, even while settings pauses the game.
+	if OS.has_feature("mobile") or DisplayServer.is_touchscreen_available():
+		_frame_check = Timer.new()
+		_frame_check.process_mode = Node.PROCESS_MODE_ALWAYS
+		_frame_check.ignore_time_scale = true
+		_frame_check.wait_time = 0.20
+		_frame_check.timeout.connect(_check_safe_frame)
+		add_child(_frame_check)
+		_frame_check.start()
 	refresh_layout()
 	refresh_layout.call_deferred()
 
@@ -211,7 +227,13 @@ func refresh_layout() -> void:
 	var portrait := is_portrait()
 	visible = enabled and not portrait and not menu_hidden
 	var mobile := _is_mobile_view()
-	_safe = _compute_safe_insets()
+	var insets := _compute_safe_insets()
+	var extent := get_viewport_rect().size
+	var changed := _safe != insets or extent != _last_frame_size
+	_safe = insets
+	_last_frame_size = extent
+	if changed:
+		safe_frame_changed.emit()
 	_bar_lift = float(UiKit.token("c2_bar_height")) if theme_res != null and int(theme_res.get("hud_layout")) == 1 else floating_lift
 	var accent: Color = theme_res.get("hud_accent_color") if theme_res != null else UiKit.token("accent")
 	# The classic 16:9 desktop arc sits above the readout/weapon strip. V2 has its own HUD and
@@ -273,15 +295,15 @@ func _layout_pause(mobile: bool, accent: Color) -> void:
 	if mobile:
 		_pause_button.call(&"setup", "pause", "", MOBILE_PAUSE_SIZE, 28.0, 0, false, false)
 		_pause_button.custom_minimum_size = Vector2(MOBILE_PAUSE_SIZE, MOBILE_PAUSE_SIZE)
-		_pause_button.offset_left = -20.0 - MOBILE_PAUSE_SIZE - _safe.z
-		_pause_button.offset_right = -20.0 - _safe.z
-		_pause_button.offset_top = 80.0 + _safe.y
-		_pause_button.offset_bottom = 80.0 + MOBILE_PAUSE_SIZE + _safe.y
+		_pause_button.offset_left = -12.0 - MOBILE_PAUSE_SIZE - _safe.z
+		_pause_button.offset_right = -12.0 - _safe.z
+		_pause_button.offset_top = 72.0 + _safe.y
+		_pause_button.offset_bottom = 72.0 + MOBILE_PAUSE_SIZE + _safe.y
 	else:
 		_pause_button.call(&"setup", "pause", "", 80.0, 30.0, 0, false, false)
 		_pause_button.custom_minimum_size = Vector2(80.0, 80.0)
 		_pause_button.offset_left = -100.0 - _safe.z
-		_pause_button.offset_right = -20.0 - _safe.z
+		_pause_button.offset_right = -12.0 - _safe.z
 		_pause_button.offset_top = 70.0 + _safe.y
 		_pause_button.offset_bottom = 150.0 + _safe.y
 
@@ -292,7 +314,7 @@ func _is_mobile_view() -> bool:
 
 
 func is_portrait() -> bool:
-	# The gameplay viewport stays 16:9 even while the phone is upright.
+	# Only field input requires landscape. Menus can reflow in either orientation.
 	var rect: Vector2i = get_window().size
 	return rect.x < rect.y
 
@@ -319,23 +341,36 @@ func stick_block_rect() -> Rect2:
 func _compute_safe_insets() -> Vector4:
 	if safe_insets_override != Vector4.ZERO:
 		return safe_insets_override
-	if not DisplayServer.is_touchscreen_available():
+	# The HTML host places its canvas inside the CSS safe rectangle.
+	if OS.has_feature("web") or not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
 		return Vector4.ZERO
-	var win := DisplayServer.window_get_size()
-	var screen := DisplayServer.screen_get_size()
-	if win.x <= 0 or win.y <= 0 or screen.x <= 0 or screen.y <= 0:
+	var win := get_window()
+	var area := DisplayServer.get_display_safe_area()
+	return _logical_edges(Rect2(Vector2(win.position), Vector2(win.size)), Rect2(area), get_viewport_rect().size)
+
+
+static func _logical_edges(window: Rect2, usable: Rect2, canvas: Vector2) -> Vector4:
+	if not window.has_area() or not usable.has_area() or canvas.x <= 0 or canvas.y <= 0:
 		return Vector4.ZERO
-	var safe := DisplayServer.get_display_safe_area()
-	if safe.size.x <= 0 or safe.size.y <= 0 or (safe.position == Vector2i.ZERO and safe.size == screen):
+	var density := minf(window.size.x / canvas.x, window.size.y / canvas.y)
+	var frame := Rect2(window.get_center() - canvas * density * 0.5, canvas * density)
+	var clipped := frame.intersection(usable)
+	# Some systems report the previous orientation for one surface change.
+	if clipped.size.x < frame.size.x * 0.55 or clipped.size.y < frame.size.y * 0.55:
 		return Vector4.ZERO
-	var view := get_viewport_rect().size
-	var sx := view.x / float(win.x)
-	var sy := view.y / float(win.y)
-	var left := safe.position.x * sx
-	var top := safe.position.y * sy
-	var right := (win.x - safe.position.x - safe.size.x) * sx
-	var bottom := (win.y - safe.position.y - safe.size.y) * sy
-	return Vector4(maxf(0.0, left), maxf(0.0, top), maxf(0.0, right), maxf(0.0, bottom))
+	var start := ((clipped.position - frame.position) / density - Vector2.ONE * 0.01).ceil()
+	var end := ((frame.end - clipped.end) / density - Vector2.ONE * 0.01).ceil()
+	return Vector4(start.x, start.y, end.x, end.y).max(Vector4.ZERO)
+
+
+func _check_safe_frame() -> void:
+	if is_inside_tree() and (_last_frame_size != get_viewport_rect().size or _safe != _compute_safe_insets()):
+		refresh_layout()
+
+
+func interface_scale() -> float:
+	var settings: Node = get_node_or_null("../../GameSettings")
+	return float(settings.ui_scale) if settings != null else 1.0
 
 
 func button(action: StringName) -> Button:

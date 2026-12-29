@@ -1,5 +1,9 @@
 # Last Train Out • motion and media
 
+## Store covers · 29 December 2026
+
+Use the approved D04 artwork in [docs/covers](../covers/) for Last Train Out. The five JPGs match the English set used for 0.1.32. The independent helmet icon matches the existing store icon. Both local projects pass the GameWave cover check. [The upload package](../handoff/Last-Train-Out/README.md) contains only the five covers. A collaborator with cover editing rights must confirm the live artwork after upload.
+
 [Production plan](../plan.md) · [Shot tracking](CG-1223/v001/01-shot-tracker.csv) · [Review log](validation.md)
 
 The December 23 scene and source records fix identity, voice, camera direction and scene geography. Only existing project assets have been selected. No speculative external takes. The supplied shot archive and forms are read-only. Internal inspection requires the editable game, source SHA, precise limb placement and separate visual and audio evidence.

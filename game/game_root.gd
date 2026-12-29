@@ -171,7 +171,7 @@ func _enter_tree() -> void:
 ## Keep the existing user directory and saves while updating the live title.
 func _set_window_title() -> void:
 	if is_inside_tree():
-		get_window().title = GameText.text("rail.window_title", "GRAVEFARE", {})
+		get_window().title = GameText.text("rail.window_title", "Last Train Out", {})
 
 
 func _ready() -> void:

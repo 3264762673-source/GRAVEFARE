@@ -1,0 +1,121 @@
+{
+  "engine": "macOS WKWebView, isolated nonpersistent data store, generated loader template with a local 43% progress event and no game pack",
+  "checks": 57,
+  "failures": 0,
+  "cases": [
+    {
+      "code": "en",
+      "loading": "Loading 43%",
+      "lang": "en",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "zh",
+      "loading": "正在加载 43%",
+      "lang": "zh",
+      "title": "七号，归队"
+    },
+    {
+      "code": "zh-hant",
+      "loading": "載入中 43%",
+      "lang": "zh-hant",
+      "title": "七號，歸隊"
+    },
+    {
+      "code": "de",
+      "loading": "Lädt 43%",
+      "lang": "de",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "fr",
+      "loading": "Chargement 43 %",
+      "lang": "fr",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "id",
+      "loading": "Memuat 43%",
+      "lang": "id",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "ja",
+      "loading": "読み込み中 43%",
+      "lang": "ja",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "ko",
+      "loading": "로딩 중 43%",
+      "lang": "ko",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "es",
+      "loading": "Cargando 43 %",
+      "lang": "es",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "pt",
+      "loading": "Carregando 43%",
+      "lang": "pt-BR",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "it",
+      "loading": "Caricamento 43%",
+      "lang": "it",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "pl",
+      "loading": "Wczytywanie 43%",
+      "lang": "pl",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "tr",
+      "loading": "Yükleniyor %43",
+      "lang": "tr",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "th",
+      "loading": "กำลังโหลด 43%",
+      "lang": "th",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "nl",
+      "loading": "Laden 43%",
+      "lang": "nl",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "zh-tw",
+      "loading": "載入中 43%",
+      "lang": "zh-hant",
+      "title": "七號，歸隊"
+    },
+    {
+      "code": "es-es",
+      "loading": "Cargando 43 %",
+      "lang": "es",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "invalid",
+      "loading": "Loading 43%",
+      "lang": "en",
+      "title": "Last Train Out"
+    },
+    {
+      "code": "",
+      "loading": "Loading 43%",
+      "lang": "en",
+      "title": "Last Train Out"
+    }
+  ]
+}

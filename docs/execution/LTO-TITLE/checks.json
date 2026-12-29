@@ -1,0 +1,222 @@
+[
+  {
+    "label": "compile",
+    "id": "20261227-164621-scripts-f0a4",
+    "command": "engine-cli check scripts --project $SNAPSHOT",
+    "status": "ok",
+    "engine": "4.7.2.stable.editor_host.custom_build",
+    "project_changed": false,
+    "script_count": 1910,
+    "import": "ok",
+    "errors": [],
+    "marker": [],
+    "sizes": []
+  },
+  {
+    "label": "live",
+    "id": "20261227-164657-lto-title-live-b06a",
+    "command": "engine-cli check run --project $SNAPSHOT --script $SNAPSHOT/tests/game_language.gd --label lto-title-live --timeout 180 --headless",
+    "status": "passed",
+    "engine": "4.7.2.stable.editor_host.custom_build",
+    "project_changed": false,
+    "errors": [],
+    "marker": [
+      "GAME_LANGUAGE_RESULT checks=25722 failures=0"
+    ],
+    "sizes": []
+  },
+  {
+    "label": "old",
+    "id": "20261227-164703-lto-title-old-26a4",
+    "command": "engine-cli check run --project $SNAPSHOT --script $SNAPSHOT/tests/game_language.gd --label lto-title-old --timeout 180 --headless -- legacy-preference",
+    "status": "passed",
+    "engine": "4.7.2.stable.editor_host.custom_build",
+    "project_changed": false,
+    "errors": [],
+    "marker": [
+      "GAME_LANGUAGE_RESULT checks=4 failures=0"
+    ],
+    "sizes": []
+  },
+  {
+    "label": "i18n",
+    "id": "20261227-164708-lto-title-i18n-e308",
+    "command": "engine-cli check run --project $SNAPSHOT --script $SNAPSHOT/tests/localization_test.gd --label lto-title-i18n --timeout 180 --headless",
+    "status": "passed",
+    "engine": "4.7.2.stable.editor_host.custom_build",
+    "project_changed": false,
+    "errors": [],
+    "marker": [
+      "TEMPLATE_I18N_RESULT checks=108 failures=0"
+    ],
+    "sizes": []
+  },
+  {
+    "label": "font",
+    "id": "20261227-164713-lto-title-font-c846",
+    "command": "engine-cli check run --project $SNAPSHOT --script $SNAPSHOT/tests/font_layout_test.gd --label lto-title-font --timeout 180 --headless",
+    "status": "passed",
+    "engine": "4.7.2.stable.editor_host.custom_build",
+    "project_changed": false,
+    "errors": [],
+    "marker": [
+      "FONT_LAYOUT_TEST failures=0"
+    ],
+    "sizes": []
+  },
+  {
+    "label": "boot",
+    "id": "20261227-164733-lto-title-boot-cdbb",
+    "command": "engine-cli check run --project $SNAPSHOT --script $SNAPSHOT/tests/game_language.gd --label lto-title-boot --timeout 180 --resolution 844x390 -- title-shots",
+    "status": "passed",
+    "engine": "4.7.2.stable.editor_host.custom_build",
+    "project_changed": false,
+    "errors": [],
+    "marker": [
+      "OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M2",
+      "GAME_LANGUAGE_RESULT checks=25728 failures=0"
+    ],
+    "sizes": [
+      [
+        693,
+        390
+      ],
+      [
+        693,
+        390
+      ],
+      [
+        693,
+        390
+      ]
+    ]
+  },
+  {
+    "label": "menu",
+    "id": "20261227-164739-lto-title-menu-61c1",
+    "command": "engine-cli check run --project $SNAPSHOT --script $SNAPSHOT/tests/seven/quay_menu.gd --label lto-title-menu --timeout 180 --resolution 1280x720 -- --language=en",
+    "status": "error",
+    "engine": "4.7.2.stable.editor_host.custom_build",
+    "project_changed": false,
+    "errors": [
+      {
+        "at": null,
+        "kind": "crash",
+        "message": "the engine was terminated by signal 6"
+      }
+    ],
+    "marker": [
+      "OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M2",
+      "QUAY_MENU_RESULT checks=306 failures=0"
+    ],
+    "sizes": [
+      [
+        693,
+        390
+      ],
+      [
+        1024,
+        576
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        640,
+        360
+      ],
+      [
+        693,
+        390
+      ],
+      [
+        693,
+        390
+      ]
+    ]
+  },
+  {
+    "label": "compile2",
+    "id": "20261227-165205-scripts-e0b6",
+    "command": "engine-cli check scripts --project $SNAPSHOT",
+    "status": "ok",
+    "engine": "4.7.2.stable.editor_host.custom_build",
+    "project_changed": false,
+    "script_count": 1910,
+    "errors": [],
+    "marker": [],
+    "sizes": []
+  },
+  {
+    "label": "live2",
+    "id": "20261227-165229-lto-title-live2-698b",
+    "command": "engine-cli check run --project $SNAPSHOT --script $SNAPSHOT/tests/game_language.gd --label lto-title-live2 --timeout 180 --headless",
+    "status": "passed",
+    "engine": "4.7.2.stable.editor_host.custom_build",
+    "project_changed": false,
+    "errors": [],
+    "marker": [
+      "GAME_LANGUAGE_RESULT checks=25722 failures=0"
+    ],
+    "sizes": []
+  },
+  {
+    "label": "menu2",
+    "id": "20261227-165235-lto-title-menu2-f560",
+    "command": "engine-cli check run --project $SNAPSHOT --script $SNAPSHOT/tests/seven/quay_menu.gd --label lto-title-menu2 --timeout 180 --resolution 1280x720 -- --language=en",
+    "status": "error",
+    "engine": "4.7.2.stable.editor_host.custom_build",
+    "project_changed": false,
+    "errors": [
+      {
+        "at": null,
+        "kind": "crash",
+        "message": "the engine was terminated by signal 6"
+      }
+    ],
+    "marker": [
+      "OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M2",
+      "QUAY_MENU_RESULT checks=306 failures=0"
+    ],
+    "sizes": [
+      [
+        693,
+        390
+      ],
+      [
+        1024,
+        576
+      ],
+      [
+        1280,
+        720
+      ],
+      [
+        640,
+        360
+      ],
+      [
+        693,
+        390
+      ],
+      [
+        693,
+        390
+      ]
+    ]
+  },
+  {
+    "label": "voices",
+    "id": "20261227-165318-lto-title-voices-5955",
+    "command": "engine-cli check run --project $SNAPSHOT --script $SNAPSHOT/tests/seven/voices.gd --label lto-title-voices --timeout 180 --headless",
+    "status": "passed",
+    "engine": "4.7.2.stable.editor_host.custom_build",
+    "project_changed": false,
+    "errors": [],
+    "marker": [
+      "SPANWATCH_VOICE_RESULT checks=1202 failures=0"
+    ],
+    "sizes": []
+  }
+]

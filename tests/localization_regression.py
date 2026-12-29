@@ -1,4 +1,4 @@
-"""Run GRAVEFARE language checks in an imported private project copy.
+"""Run Last Train Out language checks in an imported private project copy.
 
 python3 tests/localization_regression.py --tier all --out /absolute/evidence/path
 """

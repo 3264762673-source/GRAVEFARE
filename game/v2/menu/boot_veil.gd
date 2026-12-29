@@ -32,8 +32,8 @@ func _ready() -> void:
 
 func _refresh() -> void:
 	# A localized window title keeps the old user directory and saves intact.
-	get_window().title = GameText.text("rail.window_title", "GRAVEFARE", {})
-	_title.text = GameText.text("rail.edition", "GRAVEFARE", {})
+	get_window().title = GameText.text("rail.window_title", "Last Train Out", {})
+	_title.text = GameText.text("rail.edition", "LAST TRAIN OUT", {})
 	if _shader_block.visible and _shader_bar.value == _shader_bar.max_value:
 		_shader_label.text = GameText.text("rail.shaders_ready", "Shaders ready", {})
 	else:

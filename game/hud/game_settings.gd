@@ -33,6 +33,7 @@ var gyro_sensitivity: float = 1.0
 var gyro_invert_y: bool = false
 var camera_strength: float = 1.0
 var flash_strength: float = 1.0
+var ui_scale: float = 1.20
 var impact_detail: bool = true
 var vibration: bool = true
 var touch_layout: Dictionary = {}
@@ -101,6 +102,7 @@ func load_settings() -> void:
 	var saved_invert: Variant = _file.get_value("input", "gyro_invert_y", false)
 	gyro_invert_y = saved_invert if saved_invert is bool else false
 	camera_strength = clampf(float(_file.get_value("feedback", "camera_strength", camera_strength)), 0.0, 1.0)
+	ui_scale = clampf(float(_file.get_value("graphics", "ui_scale", 1.2)), 1.0, 1.35)
 	flash_strength = clampf(float(_file.get_value("feedback", "flash_strength", 1.0)), 0.0, 1.0)
 	impact_detail = bool(_file.get_value("feedback", "impact_detail", true))
 	vibration = bool(_file.get_value("feedback", "vibration", true))
@@ -221,6 +223,7 @@ func save_settings() -> Error:
 	_file.set_value("feedback", "vibration", vibration)
 	_file.set_value("input", "touch_layout", touch_layout)
 	_file.set_value("video", "fov", fov)
+	_file.set_value("graphics", "ui_scale", ui_scale)
 	_file.set_value("graphics", "quality", String(quality))
 	_file.set_value("progress", "training_done", training_done)
 	if furnace_first != &"":
@@ -302,6 +305,8 @@ func set_value(key: StringName, value: Variant) -> void:
 			gyro_invert_y = bool(value)
 		&"camera_strength":
 			camera_strength = clampf(float(value), 0.0, 1.0)
+		&"ui_scale":
+			ui_scale = clampf(float(value), 1.0, 1.35)
 		&"flash_strength":
 			flash_strength = clampf(float(value), 0.0, 1.0)
 		&"impact_detail":
@@ -340,7 +345,7 @@ func _apply_all() -> void:
 		_apply_volume(bus)
 	for key in [&"mouse_sensitivity", &"touch_sensitivity", &"camera_strength", &"flash_strength",
 			&"aim_toggle", &"gyro_mode", &"gyro_sensitivity", &"gyro_invert_y",
-			&"impact_detail", &"vibration", &"touch_layout", &"fov", &"quality", &"easy_fire"]:
+			&"impact_detail", &"vibration", &"touch_layout", &"fov", &"quality", &"ui_scale", &"easy_fire"]:
 		changed.emit(key)
 
 

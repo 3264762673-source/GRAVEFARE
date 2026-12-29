@@ -1,6 +1,6 @@
 extends SceneTree
 ## Exercise the live station menu with a fresh profile and a rendered viewport.
-## Run with --language=en or --preview-language=zh and a private CHECK_OUT directory.
+## Run with --language=en, --language=zh or --language=zh-hant and a private CHECK_OUT.
 
 const Util = preload("res://tests/doom/check_util.gd")
 
@@ -71,6 +71,10 @@ func _touch(button: Button) -> void:
 func _layout_check(tag: String) -> void:
 	var bounds: Rect2 = menu.get_global_rect()
 	var title: Control = menu.get_node("TitleBlock")
+	var nameplate: Label = title.get_node("Title")
+	u.check(nameplate.text == root.title.to_upper(), tag + " window and menu agree")
+	var fits: bool = nameplate.get_line_count() == 1 and nameplate.size.x <= menu.TITLE_WIDTH
+	u.check(fits, tag + " title in column")
 	var first: Rect2 = menu.induction_button.get_global_rect()
 	var crest: Rect2 = menu.get_node("TitleBlock/Title/Crest").get_global_rect()
 	u.check(bounds.encloses(crest), tag + " entire crest shown")

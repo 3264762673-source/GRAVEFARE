@@ -3,6 +3,7 @@ extends RefCounted
 
 ## Right-hand actions use offsets from the safe right edge. Negative Y
 ## belongs to the lower thumb arc. The two loadout slots flank the magazine.
+const AdaptiveFrame = preload("res://game/hud/adaptive_frame.gd")
 const SLOTS := {
 	&"fire_left": [Vector2(0.15, 0.39), 144.0],
 	&"fire": [Vector2(-214, -326), 144.0],
@@ -36,6 +37,16 @@ var trace: bool = false
 var cancel_center: Vector2
 var cancel_radius: float = 56.0
 var _view: Vector2
+var _packing_defaults := false
+
+
+# Mobile controls can still be hidden when the first lesson is measured.
+# Reserve the final magazine height from the selected scale in either mode.
+static func lesson_gap(touch: Control) -> float:
+	if not is_instance_valid(touch):
+		return 114.0
+	var base := LESSON_CLEARANCE if touch._touch_enabled() else 114.0
+	return maxf(base, 30.0 + ceilf(80.0 * minf(touch.interface_scale(), 1.28)))
 
 
 func _radius(action: StringName) -> float:
@@ -45,9 +56,10 @@ func _radius(action: StringName) -> float:
 
 
 func _positions() -> Dictionary[StringName, Vector2]:
+	var left_reach := minf(238.0, safe.size.x * STICK_REST.x)
 	var positions: Dictionary[StringName, Vector2] = {
-		STICK: Vector2(safe.position.x + safe.size.x * STICK_REST.x, safe.end.y - 202.0),
-		&"fire_left": safe.position + safe.size * SLOTS[&"fire_left"][0],
+		STICK: Vector2(safe.position.x + left_reach, safe.end.y - 202.0),
+		&"fire_left": safe.position + Vector2(left_reach, minf(safe.size.y * 0.39, safe.size.y - 390.0)),
 		&"quest": safe.position + Vector2(24, 14) + panel_sizes[&"quest"] * 0.5,
 		&"minimap": Vector2(safe.end.x - 102, safe.position.y + 8) + Vector2(-93, 56),
 	}
@@ -63,13 +75,10 @@ func _positions() -> Dictionary[StringName, Vector2]:
 	return positions
 
 
-func configure(view: Vector2, insets: Vector4, saved: Dictionary) -> void:
+func configure(view: Vector2, insets: Vector4, saved: Dictionary, preferred: float = 1.0) -> void:
 	_view = view
-	safe = Rect2(
-			Vector2(insets.x, insets.y),
-			(view - Vector2(insets.x + insets.z, insets.y + insets.w)).max(Vector2.ONE)
-	)
-	panel_sizes[&"quest"].x = clampf(view.x * 0.5 - insets.x - 162.0, 376.0, 472.0)
+	safe = AdaptiveFrame.safe_rect(view, insets)
+	panel_sizes[&"quest"].x = AdaptiveFrame.objective_width(view, insets)
 	var defaults := _positions()
 	centers.clear()
 	radii.clear()
@@ -79,16 +88,26 @@ func configure(view: Vector2, insets: Vector4, saved: Dictionary) -> void:
 	for action: StringName in PANELS + [STICK] + SLOTS.keys():
 		var entry: Variant = saved.get(String(action))
 		var target: Vector2 = defaults[action]
-		var factor: float = 1.0
+		# Only the default layout follows interface size. Player adjustments remain authoritative.
+		var factor := 1.0 + (preferred - 1.0) * (0.44 if action in [STICK, &"fire", &"fire_left"] else 0.27)
+		if action == &"quest":
+			factor = 1.0
+		if action == &"minimap":
+			factor = clampf(preferred * 1.08, 1.0, MAX_SCALE)
+			target += Vector2(-93.0, 56.0) * (factor - 1.0)
 		alphas[action] = 1.0
 		if entry is Vector4 and entry.is_finite():
 			target = safe.position + Vector2(entry.x, entry.y).clamp(Vector2.ZERO, Vector2.ONE) * safe.size
 			factor = clampf(entry.z, MIN_SCALE, MAX_SCALE)
 			alphas[action] = clampf(entry.w, MIN_ALPHA, 1.0)
 		var r: float = _radius(action) * factor
+		if action in [&"swap", &"throw"] and not (entry is Vector4 and entry.is_finite()):
+			target.y = maxf(target.y, safe.end.y - LESSON_CLEARANCE + 8.0 + r)
+		_packing_defaults = not (entry is Vector4 and entry.is_finite())
 		var center: Vector2 = _nearest(action, target, r)
+		_packing_defaults = false
 		if not center.is_finite():
-			center = target.clamp(safe.position, safe.end)
+			center = _bounded(action, target, r)
 		radii[action] = r
 		centers[action] = center
 	_set_cancel()
@@ -107,8 +126,13 @@ func measure_quest(extent: Vector2) -> void:
 	centers.erase(key)
 	var target := origin + extent * factor * 0.5
 	var point := _nearest(key, target, radii[key])
-	centers[key] = point if point.is_finite() else target
+	centers[key] = point if point.is_finite() else _bounded(key, target, radii[key])
 	_set_cancel()
+
+
+func _bounded(action: StringName, target: Vector2, r: float) -> Vector2:
+	var half := _extent(action, r).min(safe.size * 0.5)
+	return target.clamp(safe.position + half, safe.end - half)
 
 
 func _extent(action: StringName, r: float) -> Vector2:
@@ -161,15 +185,17 @@ func _fits(action: StringName, at: Vector2, r: float) -> bool:
 	var half := _extent(action, r) if action in PANELS else Vector2.ZERO
 	var radius := 0.0 if action in PANELS else r
 	var pause := Vector2(safe.end.x - 52.0, safe.position.y + 112.0)
-	if pause.distance_to(pause.clamp(at - half, at + half)) < 32.0 + radius + GAP:
+	if pause.distance_to(pause.clamp(at - half, at + half)) < 40.0 + radius + GAP:
 		return false
 	var focus := _view * 0.5
-	if focus.distance_to(focus.clamp(at - half, at + half)) < _view.y * 0.09 + radius:
+	if focus.distance_to(focus.clamp(at - half, at + half)) < minf(_view.x, _view.y) * 0.09 + radius:
 		return false
 	for other: StringName in centers:
 		if action == other:
 			continue
 		var limit := GAP + 2.0 if action == &"cancel" else -OVERLAP
+		if _packing_defaults:
+			limit = GAP + 4.0 if SLOTS.has(action) and SLOTS.has(other) else 0.0
 		if separation(action, at, r, other) < limit:
 			return false
 	return true
@@ -236,7 +262,7 @@ func _cancel_fits(point: Vector2) -> bool:
 	if point.x < _view.x * 0.5 + 98.0 + cancel_radius:
 		return false
 	var pause := Vector2(safe.end.x - 52.0, safe.position.y + 112.0)
-	if point.distance_to(pause) < 32.0 + GAP + cancel_radius:
+	if point.distance_to(pause) < 40.0 + GAP + cancel_radius:
 		return false
 	if (
 			point.y - cancel_radius < safe.position.y + 118.0

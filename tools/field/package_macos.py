@@ -28,7 +28,7 @@ NAME = EDITION
 
 def readme(version: str, runtime_version: str, signed: bool) -> str:
     signature = "locally signed" if signed else "unsigned"
-    return f"""GRAVEFARE    /    LAST TRAIN
+    return f"""{NAME.upper()}
 Apple Silicon   ·   World {version}   ·   Godot {runtime_version} debug runtime
 
 Open {NAME}.app for English.

@@ -1,12 +1,12 @@
-GRAVEFARE   /   LAST TRAIN                                      0.1.7
+LAST TRAIN OUT                                                  0.1.7
 Five chapters  •  Offline preview  •  English  •  Landscape 16:9
 
 START
-Apple Silicon Mac   Open Gravefare/Gravefare.app. The Mac ZIP contains the
+Apple Silicon Mac   Open Last Train Out/Last Train Out.app. The Mac ZIP contains the
 same application. It is locally signed, uses a debug runtime and has no
 Apple notarization. Optional Chinese subtitles keep the English voices.
 
-Web   Extract Gravefare-Web.zip. In the extracted folder, open Play Web.command
+Web   Extract Last Train Out-Web.zip. In the extracted folder, open Play Web.command
 on Mac or run python3 web_launcher.py --port 8128. Use Python 3.9 or later.
 Keep the same browser, address and port for local saves. The launcher only
 serves this computer. For phones, host the entire client folder on an isolated
@@ -20,7 +20,7 @@ The first three scavengers give you time to line up a shot.
 Try a sideways Dash to keep them in sight. A burst steadies your stride.
 Set "Camera feedback strength" to zero to turn off dash tilt and widening.
 The sniper scope will still zoom.
-Keyboard controls and a chapter guide are in Gravefare/README.txt.
+Keyboard controls and a chapter guide are in Last Train Out/README.txt.
 
 At the Foundry, shut both valves. Continue preview opens the furnace.
 Go back preserves the bookmark. Later stops also ask before entry.

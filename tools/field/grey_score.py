@@ -962,9 +962,9 @@ def suite(folder, source):
     cues = [0, 5, 7, 8, 9, 12, 20, 21, 22, 23, 24]
     metadata = [
         ";FFMETADATA1",
-        "title=灰线末班车 · 双章配乐",
+        "title=七号，归队 · 双章配乐",
         "artist=Grey Line",
-        "album=灰线末班车",
+        "album=七号，归队",
     ]
     data = []
     at = 0

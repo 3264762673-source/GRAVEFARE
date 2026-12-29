@@ -41,8 +41,8 @@ def assets(board: Path):
         check(clip.getnchannels() == 1 and clip.getsampwidth() == 2, "mono PCM")
         check(clip.getnframes() == 317440 and clip.getframerate() == 32000, "radio edit length")
     for name, files in {
-        "Gravefare-macOS-arm64.zip": ("Chinese Subtitles.command", "Contents/Resources/game.pck"),
-        "Gravefare-Web.zip": ("client/index.wasm", "client/index.html", "web_launcher.py", "Play Web.command"),
+        "Last Train Out-macOS-arm64.zip": ("Chinese Subtitles.command", "Contents/Resources/game.pck"),
+        "Last Train Out-Web.zip": ("client/index.wasm", "client/index.html", "web_launcher.py", "Play Web.command"),
     }.items():
         with ZipFile(board.parent / name) as archive:
             check(archive.testzip() is None, name)
@@ -233,7 +233,7 @@ def main():
     parser.add_argument("--export", type=Path, default=ROOT / "export")
     parser.add_argument("--channel", default="chrome")
     args = parser.parse_args()
-    board = args.export.resolve() / "Gravefare.html"
+    board = args.export.resolve() / "Last Train Out.html"
     assets(board)
     data = json.loads((board.parent / "Gravefare-Service/service.json").read_text(encoding="utf-8"))
     duration = int(data["frames"] / data["fps"] + 0.5)
@@ -253,7 +253,7 @@ def main():
         downloads = page.locator(".actions a[download]").evaluate_all(
             "els => els.map(el => el.getAttribute('href'))"
         )
-        check(downloads == ["Gravefare-macOS-arm64.zip", "Gravefare-Web.zip"], "build links")
+        check(downloads == ["Last Train Out-macOS-arm64.zip", "Last Train Out-Web.zip"], "build links")
         radio(page)
         page.locator("summary").tap()
         until(page, "document.querySelector('details').open")

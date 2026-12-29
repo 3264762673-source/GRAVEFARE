@@ -149,6 +149,8 @@ func _bind_actor(actor: FpsPlayer) -> void:
 	_player = actor
 	_game = actor.get_parent()
 	_touch = _game.get_node("HudLayer/TouchControls")
+	if not _touch.is_connected(&"safe_frame_changed", _refresh):
+		_touch.connect(&"safe_frame_changed", _refresh, CONNECT_DEFERRED)
 	_guide.touch = _touch
 	transmission.bind(_game)
 
@@ -390,12 +392,9 @@ func _refresh() -> void:
 		if _beat != null and _beat.id == "call":
 			_call_caption(_beat,elapsed,false)
 		$HudLayer/Film/Skip.text = GameText.text("field.skip", "Skip scene", {}) if mobile else GameText.text("field.key", "T   Skip", {})
-		$HudLayer/Film/Skip.offset_right = -42.0 - inset.z
-		var skip_width := maxf(182.0, $HudLayer/Film/Skip.get_combined_minimum_size().x + 8.0)
-		$HudLayer/Film/Skip.offset_left = -42.0 - inset.z - skip_width
-		$HudLayer/Film/Skip.offset_top = 33.0 + inset.y
-		$HudLayer/Film/Skip.offset_bottom = 121.0 + inset.y
-		_radio.refresh(inset)
+		var size_factor := minf(1.18, _touch.interface_scale())
+		$HudLayer/Film/Skip.add_theme_font_size_override("font_size", roundi(23.0 * size_factor))
+		_radio.refresh(inset, size_factor)
 	_update_guide(true)
 
 

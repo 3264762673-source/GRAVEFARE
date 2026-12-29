@@ -5,9 +5,9 @@
   },
   "features": {},
   "game": {
-    "id": "g_b903c9a70c79",
+    "id": "g_c7deafff86c3",
     "key": "brainrot-exe",
-    "name": "GRAVEFARE",
+    "name": "Last Train Out",
     "version": "0.1.0",
     "world_persistence": false,
     "description": "Escort the last train through five chapters of a flooded industrial city. The first chapter and the opening of the Foundry are free.",
@@ -31,63 +31,63 @@
     ],
     "translations": {
       "en": {
-        "name": "GRAVEFARE",
+        "name": "Last Train Out",
         "description": "Escort the last train through five chapters of a flooded industrial city. The first chapter and the opening of the Foundry are free."
       },
       "zh": {
-        "name": "冥票",
+        "name": "七号，归队",
         "description": "护送末班列车穿过被水淹没的工业城。共五章，第一章和第二章铸造厂前段可免费体验。"
       },
       "id": {
-        "name": "GRAVEFARE",
+        "name": "Last Train Out",
         "description": "Kawal kereta terakhir melalui kota industri yang terendam banjir dalam lima bab. Bab pertama dan awal bab kedua dapat dimainkan gratis."
       },
       "ja": {
-        "name": "GRAVEFARE",
+        "name": "Last Train Out",
         "description": "水没した工業都市で最終列車を護衛しよう。全5章のうち、第1章と第2章の序盤は無料で遊べます。"
       },
       "ko": {
-        "name": "GRAVEFARE",
+        "name": "Last Train Out",
         "description": "물에 잠긴 공업 도시에서 마지막 열차를 호위하세요. 총 5개 챕터 중 1장과 2장 초반은 무료입니다."
       },
       "de": {
-        "name": "GRAVEFARE",
+        "name": "Last Train Out",
         "description": "Begleite den letzten Zug durch eine überflutete Industriestadt. Von fünf Kapiteln sind das erste und der Anfang des zweiten kostenlos."
       },
       "fr": {
-        "name": "GRAVEFARE",
+        "name": "Last Train Out",
         "description": "Escortez le dernier train dans une ville industrielle inondée. Sur cinq chapitres, le premier et le début du deuxième sont gratuits."
       },
       "es": {
-        "name": "GRAVEFARE",
+        "name": "Last Train Out",
         "description": "Escolta el último tren por una ciudad industrial inundada. De los cinco capítulos, el primero y el inicio del segundo son gratis."
       },
       "pt": {
-        "name": "GRAVEFARE",
+        "name": "Last Train Out",
         "description": "Escolte o último trem por uma cidade industrial inundada. Dos cinco capítulos, o primeiro e o início do segundo são grátis."
       },
       "it": {
-        "name": "GRAVEFARE",
+        "name": "Last Train Out",
         "description": "Scorta l’ultimo treno attraverso una città industriale allagata. Dei cinque capitoli, il primo e l’inizio del secondo sono gratuiti."
       },
       "pl": {
-        "name": "GRAVEFARE",
+        "name": "Last Train Out",
         "description": "Eskortuj ostatni pociąg przez zalane miasto przemysłowe. Gra ma pięć rozdziałów. Pierwszy i początek drugiego są bezpłatne."
       },
       "tr": {
-        "name": "GRAVEFARE",
+        "name": "Last Train Out",
         "description": "Sular altında kalan sanayi kentinde son trene eşlik et. Beş bölümün ilki ve ikinci bölümün başlangıcı ücretsiz."
       },
       "th": {
-        "name": "GRAVEFARE",
+        "name": "Last Train Out",
         "description": "คุ้มกันรถไฟขบวนสุดท้ายผ่านเมืองอุตสาหกรรมที่จมน้ำ มีทั้งหมด 5 บท เล่นฟรีตลอดบทแรกและช่วงต้นบทที่ 2"
       },
       "nl": {
-        "name": "GRAVEFARE",
+        "name": "Last Train Out",
         "description": "Begeleid de laatste trein door een overstroomde industriestad. Van de vijf hoofdstukken zijn het eerste en het begin van het tweede gratis."
       },
       "zh-hant": {
-        "name": "冥票",
+        "name": "七號，歸隊",
         "description": "護送末班列車穿過被水淹沒的工業城。共五章，第一章和第二章鑄造廠前段可免費體驗。"
       }
     }

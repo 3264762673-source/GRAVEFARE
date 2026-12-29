@@ -1,0 +1,239 @@
+{
+  "clientUnit": {
+    "exit": 0,
+    "evidence": [
+      "Ran 13 tests in 0.038s",
+      "OK"
+    ]
+  },
+  "benchUnit": {
+    "exit": 0,
+    "evidence": [
+      "Ran 6 tests in 0.002s",
+      "OK"
+    ]
+  },
+  "deliveryUnit": {
+    "exit": 0,
+    "evidence": [
+      "Ran 10 tests in 0.151s",
+      "OK"
+    ]
+  },
+  "mobileUnit": {
+    "exit": 0,
+    "evidence": [
+      "Ran 8 tests in 0.442s",
+      "OK"
+    ]
+  },
+  "live": {
+    "exit": 0,
+    "evidence": [
+      "SESSION_WARMUP_LIVE_RECEIPT {\"backend\": \"gles3\", \"cancelled\": false, \"deferred_completed\": 0, \"deferred_total\": 0, \"first_batch_ms\": 162.689, \"first_frame_yielded\": true",
+      "SESSION_WARMUP_LIVE_RESULT checks=31 failures=0"
+    ]
+  },
+  "profiles": {
+    "exit": 0,
+    "evidence": [
+      "PASS: server listener ready",
+      "PASS: first player ready without waiting for others",
+      "PASS: admitted client reads server configuration without owner authority",
+      "PASS: initial progress loaded",
+      "PASS: server watch pushes a complete hot revision and client HUD applies get_value",
+      "PASS: hot server parameter shortens the actual checkpoint interval",
+      "PASS: stored world coordinates restore through actual SDK HTTP and ENet",
+      "PASS: late join is visible to both players",
+      "PASS: late join receives the latest complete configuration",
+      "PASS: departure removes entity and decrements online count",
+      "PASS: same client can rejoin",
+      "PASS: reentry reads the current revision under a fresh activation",
+      "PASS: authoritative names announce join, leave and rejoin exactly once",
+      "PASS: stable account visit count survives leave and rejoin",
+      "PASS: five players join without the old four-player game limit",
+      "PASS: concurrent processes use distinct application profiles",
+      "PASS: membership converges after an extra player disconnects",
+      "PASS: membership converges after an extra player disconnects",
+      "PASS: membership converges after an extra player disconnects",
+      "PASS: disconnect decrements count",
+      "PASS: empty runtime remains alive",
+      "PASS: fresh client restores persisted account after reconnect",
+      "PASS: storage-enabled empty runtime remains alive",
+      "PASS: new player joins the previously empty runtime",
+      "PASS: last player can leave through GameSession",
+      "PASS: write requests per account stay within entry, departure and checkpoint bounds {'user_1001': '6/79', 'user_1002': '6/48', 'user_local-peer-1912784148': '3/14', 'use",
+      "SESSION_SMOKE_RESULT passed "
+    ]
+  },
+  "session": {
+    "exit": 1,
+    "evidence": [
+      "PASS: server listener ready",
+      "PASS: first player ready without waiting for others",
+      "PASS: admitted client reads server configuration without owner authority",
+      "PASS: late join is visible to both players",
+      "PASS: departure removes entity and decrements online count",
+      "PASS: same client can rejoin",
+      "PASS: authoritative names announce join, leave and rejoin exactly once",
+      "PASS: five players join without the old four-player game limit",
+      "Observed multiple participants using the same custom profile directory."
+    ]
+  },
+  "entry": {
+    "exit": 0,
+    "evidence": [
+      "PASS: Default entry waits for identity without a game-selected WorldShard",
+      "PASS: Identity waiting publishes no readiness or population",
+      "PASS: SDK-owned departure releases the active session",
+      "PASS: Departure cancels unresolved default startup",
+      "PASS: SDK-owned departure retires all entry nodes",
+      "PASS: Departure frees its transport and clears the engine registry",
+      "PASS: Conflicting explicit targets fail without a fallback",
+      "PASS: Explicit assigned target overrides the project WorldShard default",
+      "PASS: Blocked input matches the World Player contract",
+      "PASS: Template waits for authenticated platform identity",
+      "PASS: Gameplay input is rejected before readiness",
+      "PASS: SDK failure retires startup before late identity completion",
+      "PASS: Template departure permits a fresh session and rejects late readiness",
+      "ENTRY_CONTRACT_RESULT failures=0 checks=13"
+    ]
+  },
+  "hud": {
+    "exit": 0,
+    "evidence": [
+      "HUD_LAYOUT_RESULT checks=63 failures=0"
+    ]
+  },
+  "dependencies": {
+    "exit": 1,
+    "evidence": [
+      "Client dependencies rejected: Client dependency validation failed (campaign):",
+      "CLIENT_DEPENDENCY_RESULT {\"chapters\":[\"res://game/induction/FieldBelfry.tscn\",\"res://game/greyline/foundry/FieldFoundry.tscn\",\"res://game/greyline/yard/FieldRailyard.tsc",
+      "libc++abi: terminating due to uncaught exception of type std::__1::system_error: recursive_mutex lock failed: Invalid argument",
+      "CLIENT_DEPENDENCY_STATIC_RESULT {\"files\": 2000, \"failures\": 0}"
+    ]
+  },
+  "compile": {
+    "exit": 0,
+    "evidence": [
+      "ok",
+      "4.7.2.stable.editor_host.custom_build",
+      1913,
+      [],
+      [],
+      false,
+      "ok",
+      "20261227-180932-scripts-e35a"
+    ]
+  },
+  "priorCheck": {
+    "exit": 1,
+    "evidence": [
+      "20261227-181528-lto388_p0before-28e1",
+      "P0_LAYOUT_RESULT checks=556 failures=0",
+      "libc++abi: terminating due to uncaught exception of type std::__1::system_error: recursive_mutex lock failed: Invalid argument"
+    ]
+  },
+  "static": {
+    "exit": 1,
+    "evidence": [
+      "incomplete",
+      "All 73 present scripts covered. The batch also received a deleted script path, localization/selection.gd.",
+      "Formatting diagnostics and WebRTC native class API missing. No formatting or project changes made."
+    ]
+  },
+  "registered": {
+    "l10n_fast_legacy_language": {
+      "ok": true,
+      "run": "20261227-181013-l10n_fast_legacy_language-5300",
+      "final": "passed",
+      "errors": [],
+      "evidence": [
+        "GAME_LANGUAGE_RESULT checks=4 failures=0"
+      ]
+    },
+    "l10n_fast_paid_source": {
+      "ok": true,
+      "run": null,
+      "final": 0,
+      "errors": [],
+      "evidence": [
+        "Ran 7 tests in 0.149s",
+        "OK"
+      ]
+    },
+    "l10n_fast_session_language": {
+      "ok": true,
+      "run": "20261227-181018-l10n_fast_session_language-3068",
+      "final": "passed",
+      "errors": [],
+      "evidence": [
+        "TEMPLATE_I18N_RESULT checks=108 failures=0"
+      ]
+    },
+    "l10n_fast_world_languages": {
+      "ok": true,
+      "run": "20261227-181007-l10n_fast_world_languages-f29f",
+      "final": "passed",
+      "errors": [],
+      "evidence": [
+        "GAME_LANGUAGE_RESULT checks=25722 failures=0"
+      ]
+    },
+    "l10n_heavy_p0_languages": {
+      "ok": false,
+      "run": "20261227-181023-l10n_heavy_p0_languages-0c65",
+      "final": "error",
+      "errors": [
+        {
+          "at": null,
+          "kind": "crash",
+          "message": "the engine was terminated by signal 6"
+        }
+      ],
+      "evidence": [
+        "CAMPAIGN_WARMUP_RESULT {\"backend\":\"gles3\",\"cancelled\":false,\"deferred_completed\":0,\"deferred_total\":0,\"first_batch_ms\":73.291,\"first_frame_yielded\":true,\"must_warm_batches\":4,\"must_warm_completed\":8,\"must_warm_ms\":505.703,\"must_warm_total\":8,\"parallel_session_mode\":\"none\",\"plan_build_ms\":1.511,\"plan_cache_hit\":false,\"prefetch_completed\":false,\"prefetch_started\":false,\"rd_mali_adaptive\":false,\"rendering_driver\":\"opengl3\",\"rendering_method\":\"gl_compatibility\",\"session_started\":false,\"session_started_after_batch\":-1,\"skipped_headless\":false,\"stage\":\"station\",\"tier\":\"high\",\"timed_out\":false,\"total_entry_ms\":523.112,\"warm_cache_hit\":false}",
+        "CAMPAIGN_WARMUP_RESULT {\"backend\":\"gles3\",\"cancelled\":false,\"deferred_completed\":0,\"deferred_total\":0,\"first_batch_ms\":262.092,\"first_frame_yielded\":true,\"must_warm_batches\":4,\"must_warm_completed\":8,\"must_warm_ms\":1544.85,\"must_warm_total\":8,\"parallel_session_mode\":\"none\",\"plan_build_ms\":1.314,\"plan_cache_hit\":false,\"prefetch_completed\":false,\"prefetch_started\":false,\"rd_mali_adaptive\":false,\"rendering_driver\":\"opengl3\",\"rendering_method\":\"gl_compatibility\",\"session_started\":false,\"session_started_after_batch\":-1,\"skipped_headless\":false,\"stage\":\"chapter-1\",\"tier\":\"high\",\"timed_out\":false,\"total_entry_ms\":1913.407,\"warm_cache_hit\":false}",
+        "P0_LAYOUT_RESULT checks=557 failures=0",
+        "libc++abi: terminating due to uncaught exception of type std::__1::system_error: recursive_mutex lock failed: Invalid argument"
+      ]
+    },
+    "l10n_heavy_radio_matrix": {
+      "ok": false,
+      "run": "20261227-181121-l10n_heavy_radio_matrix-2650",
+      "final": "error",
+      "errors": [
+        {
+          "at": null,
+          "kind": "crash",
+          "message": "the engine was terminated by signal 6"
+        }
+      ],
+      "evidence": [
+        "CAMPAIGN_WARMUP_RESULT {\"backend\":\"gles3\",\"cancelled\":false,\"deferred_completed\":0,\"deferred_total\":0,\"first_batch_ms\":71.811,\"first_frame_yielded\":true,\"must_warm_batches\":4,\"must_warm_completed\":8,\"must_warm_ms\":500.38,\"must_warm_total\":8,\"parallel_session_mode\":\"none\",\"plan_build_ms\":1.546,\"plan_cache_hit\":false,\"prefetch_completed\":false,\"prefetch_started\":false,\"rd_mali_adaptive\":false,\"rendering_driver\":\"opengl3\",\"rendering_method\":\"gl_compatibility\",\"session_started\":false,\"session_started_after_batch\":-1,\"skipped_headless\":false,\"stage\":\"station\",\"tier\":\"high\",\"timed_out\":false,\"total_entry_ms\":517.689,\"warm_cache_hit\":false}",
+        "CAMPAIGN_WARMUP_RESULT {\"backend\":\"gles3\",\"cancelled\":false,\"deferred_completed\":0,\"deferred_total\":0,\"first_batch_ms\":266.193,\"first_frame_yielded\":true,\"must_warm_batches\":4,\"must_warm_completed\":8,\"must_warm_ms\":1594.944,\"must_warm_total\":8,\"parallel_session_mode\":\"none\",\"plan_build_ms\":1.523,\"plan_cache_hit\":false,\"prefetch_completed\":false,\"prefetch_started\":false,\"rd_mali_adaptive\":false,\"rendering_driver\":\"opengl3\",\"rendering_method\":\"gl_compatibility\",\"session_started\":false,\"session_started_after_batch\":-1,\"skipped_headless\":false,\"stage\":\"chapter-1\",\"tier\":\"high\",\"timed_out\":false,\"total_entry_ms\":1968.51,\"warm_cache_hit\":false}",
+        "RADIO_MATRIX_RESULT checks=32637 failures=0",
+        "libc++abi: terminating due to uncaught exception of type std::__1::system_error: recursive_mutex lock failed: Invalid argument"
+      ]
+    },
+    "l10n_heavy_settings_locales": {
+      "ok": false,
+      "run": "20261227-181047-l10n_heavy_settings_locales-a528",
+      "final": "error",
+      "errors": [
+        {
+          "at": null,
+          "kind": "crash",
+          "message": "the engine was terminated by signal 6"
+        }
+      ],
+      "evidence": [
+        "CAMPAIGN_WARMUP_RESULT {\"backend\":\"gles3\",\"cancelled\":false,\"deferred_completed\":0,\"deferred_total\":0,\"first_batch_ms\":72.051,\"first_frame_yielded\":true,\"must_warm_batches\":4,\"must_warm_completed\":8,\"must_warm_ms\":512.21,\"must_warm_total\":8,\"parallel_session_mode\":\"none\",\"plan_build_ms\":1.579,\"plan_cache_hit\":false,\"prefetch_completed\":false,\"prefetch_started\":false,\"rd_mali_adaptive\":false,\"rendering_driver\":\"opengl3\",\"rendering_method\":\"gl_compatibility\",\"session_started\":false,\"session_started_after_batch\":-1,\"skipped_headless\":false,\"stage\":\"station\",\"tier\":\"high\",\"timed_out\":false,\"total_entry_ms\":529.561,\"warm_cache_hit\":false}",
+        "CAMPAIGN_WARMUP_RESULT {\"backend\":\"gles3\",\"cancelled\":false,\"deferred_completed\":0,\"deferred_total\":0,\"first_batch_ms\":253.153,\"first_frame_yielded\":true,\"must_warm_batches\":4,\"must_warm_completed\":8,\"must_warm_ms\":1526.761,\"must_warm_total\":8,\"parallel_session_mode\":\"none\",\"plan_build_ms\":1.401,\"plan_cache_hit\":false,\"prefetch_completed\":false,\"prefetch_started\":false,\"rd_mali_adaptive\":false,\"rendering_driver\":\"opengl3\",\"rendering_method\":\"gl_compatibility\",\"session_started\":false,\"session_started_after_batch\":-1,\"skipped_headless\":false,\"stage\":\"chapter-1\",\"tier\":\"high\",\"timed_out\":false,\"total_entry_ms\":1882.799,\"warm_cache_hit\":false}",
+        "SETTINGS_LOCALES_RESULT checks=2582 failures=0",
+        "libc++abi: terminating due to uncaught exception of type std::__1::system_error: recursive_mutex lock failed: Invalid argument"
+      ]
+    }
+  }
+}

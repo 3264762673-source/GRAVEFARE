@@ -10,6 +10,10 @@ const SIZES: Array[Vector2] = [
 	Vector2(1728, 720),
 	Vector2(1280, 960),
 	Vector2(1280, 800),
+	Vector2(2560, 720),
+	Vector2(3600, 720),
+	Vector2(1280, 1280),
+	Vector2(1280, 1066),
 ]
 const CUTOUTS: Array[Vector4] = [
 	Vector4.ZERO,
@@ -17,6 +21,7 @@ const CUTOUTS: Array[Vector4] = [
 	Vector4(0, 0, 93, 34),
 	Vector4(93, 0, 0, 34),
 	Vector4(98, 12, 98, 40),
+	Vector4(116, 45, 80, 42),
 ]
 var _checks: int = 0
 var _failures: int = 0

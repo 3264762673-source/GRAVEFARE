@@ -915,13 +915,11 @@ class Ride:
         shell = self.info["shell"]
         self.check(shell["touch"] > 0, "touch_device")
         messages = json.loads((ROOT / "localization/messages.json").read_text())["messages"]
-        # This legacy browser journey launches only English and Chinese.
-        # Both use English for automatic language selection.
-        self.check(shell["title"] == messages["rail.window_title"]["translations"]["en"], "edition_title")
-        loading = messages["loading.progress"]["translations"]["en"]
+        self.check(shell["title"] == messages["rail.window_title"]["translations"][language], "edition_title")
+        loading = messages["loading.progress"]["translations"][language]
         pattern = re.escape(loading).replace(re.escape("{percent}"), r"(?:\d+|--)")
         self.check(
-            shell["lang"] == "en" and bool(re.fullmatch(pattern, shell.get("progress") or "")),
+            shell["lang"] == language and bool(re.fullmatch(pattern, shell.get("progress") or "")),
             "loading_language",
         )
         self.wait("shell", lambda f: ink(f, (0, 0, v.w, v.h), 85) > 50, 8)

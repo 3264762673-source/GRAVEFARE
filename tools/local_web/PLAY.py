@@ -44,7 +44,7 @@ def main() -> None:
     server = ThreadingHTTPServer(("127.0.0.1", args.port), handler)
     server.daemon_threads = True
     url = f"http://127.0.0.1:{server.server_address[1]}/"
-    print("脑腐清除计划 BRAINROT.EXE", flush=True)
+    print("七号，归队", flush=True)
     print(f"游戏地址：{url}", flush=True)
     print("保持此窗口打开；按 Ctrl+C 停止本地服务器。", flush=True)
     if not args.no_browser:

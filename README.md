@@ -1,4 +1,4 @@
-# GRAVEFARE | Last Train
+# Last Train Out
 
 Escort the last train through five chapters of a flooded industrial city. Fight through
 the Belfry, shut the Foundry valves, escort the mail car, ride the Registry lift
@@ -10,7 +10,7 @@ Open **Releases → v0.1.7** for the Web client, Apple Silicon app and a 17-seco
 gameplay clip. The offline preview uses English voices with optional Chinese
 subtitles. Its access prompts simulate the purchase flow without charging anyone.
 
-* **Mac** — Extract the Mac ZIP and open Gravefare.app. This is a locally signed,
+* **Mac** — Extract the Mac ZIP and open `Last Train Out.app`. This is a locally signed,
   unnotarized debug build for Apple Silicon.
 * **Web** — Extract the Web ZIP, then run `python3 web_launcher.py --port 8128`
   inside the extracted folder. For phone hosting follow the included Web README.

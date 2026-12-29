@@ -3,6 +3,7 @@ extends RefCounted
 ## solid, one instanced draw for the floor plates, cut walls and machinery.
 ## The survey world has no physics bodies, scripts, actors or effects.
 
+const AdaptiveFrame = preload("res://game/hud/adaptive_frame.gd")
 const PITCH := 0.9075712 # 52 degrees
 const MOVING: Array[NodePath] = [
 	^"Belfry/Bridge", ^"Machines/MaintDeck", ^"Machines/LiftCar", ^"Machines/LastRamp", ^"Bridge/Leaf",
@@ -173,7 +174,10 @@ func _animate() -> bool:
 # model, heading and pins together, including during a frame-rate drop.
 func follow(actor: Node3D, extent: Vector2, center: Vector2, reach: float, dt: float, mobile: bool) -> bool:
 	_next -= dt
-	var resized := _extent != extent or center != _center
+	# A same-aspect window resize changes drawable density without changing
+	# the logical extent. Use the parent canvas, not this offscreen viewport.
+	var target := AdaptiveFrame.map_pixels(extent, _screen.get_parent().get_viewport(), mobile)
+	var resized := _extent != extent or center != _center or _screen.size != target
 	if not resized and _next > 0.0 and _origin.is_finite():
 		return false
 	_next = 1.0 / (30.0 if mobile else 60.0)
@@ -182,10 +186,8 @@ func follow(actor: Node3D, extent: Vector2, center: Vector2, reach: float, dt: f
 	var feet := actor.global_position
 	if not resized and not moved and _origin.distance_squared_to(feet) < 0.0004 and absf(_yaw - yaw) < 0.001:
 		return false
-	if resized:
-		# Fixed allocations per aspect class. Objective text can change width
-		# during play without reallocating a render target.
-		_screen.size = Vector2i(224, 150) if mobile else Vector2i(304, 216)
+	if _screen.size != target:
+		_screen.size = target
 	_extent = extent
 	_center = center
 	_origin = feet

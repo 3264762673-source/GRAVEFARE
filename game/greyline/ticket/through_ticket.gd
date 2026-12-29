@@ -42,6 +42,9 @@ func _ready() -> void:
 	restart.pressed.connect(_select.bind(&"start"))
 	GameText.language_changed.connect(_refresh)
 	resized.connect(_layout)
+	var frame_source: Node = get_node_or_null("../../HudLayer/TouchControls")
+	if frame_source != null and frame_source.has_signal(&"safe_frame_changed"):
+		frame_source.connect(&"safe_frame_changed", _layout, CONNECT_DEFERRED)
 	%Echo.text = ""
 
 

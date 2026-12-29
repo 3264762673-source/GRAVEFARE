@@ -14,7 +14,7 @@ bash "$tool/render.sh" "$icons"
 
 Expect `SEVEN_ICON_RESULT web=2 native=10 failures=0`. Inspect the 16, 32 and 512 pixel plates and the 180 pixel touch tile. A second invocation refuses a nonempty folder.
 
-* Put `Seven.icns` in `Gravefare.app/Contents/Resources`. Set `CFBundleIconFile` to `Seven.icns` and `CFBundleDevelopmentRegion` to `en`. Retain the existing bundle identifier and save location. Keep the public title and copyright consistent with Gravefare.
+* Put `Seven.icns` in `Last Train Out.app/Contents/Resources`. Set `CFBundleIconFile` to `Seven.icns` and `CFBundleDevelopmentRegion` to `en`. Retain the existing bundle identifier and save location. Keep the public title and copyright consistent with Last Train Out.
 * Finish all sealed files before signing. Preserve the release builder's signing and strict verification steps. If the packaging code builds nested executables independently, sign the inner runtime before the final app. Never patch a signed delivery.
 * Use the generated `index.icon.png` and `index.apple-touch-icon.png` as the two Web ZIP members beside `index.html`. Preserve `index.png` and the complete World loader and chunk checks.
 
@@ -24,9 +24,9 @@ Use the World root that contains the manifest and actual pack, the new private e
 
 ```sh
 python3 -B "$tool/verify.py" "$icons" \
-    --world "$world" --staging "$out/Gravefare" \
-    --mac-zip "$out/Gravefare-macOS-arm64.zip" \
-    --web-zip "$out/Gravefare-Web.zip" --extracted "$standalone"
+    --world "$world" --staging "$out/Last Train Out" \
+    --mac-zip "$out/Last Train Out-macOS-arm64.zip" \
+    --web-zip "$out/Last Train Out-Web.zip" --extracted "$standalone"
 ```
 
 Require a single `SEVEN_PACKAGE_RESULT` with `mac=1 extracted=1 web=1` and `failures=0`. Before extraction, omit `--extracted` for an initial check. The marker will report `extracted=0`.

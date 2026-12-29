@@ -20,14 +20,17 @@ var _compact := false
 
 
 # The film camera owns the view. Never sample the hidden gameplay actor.
-func film_frame(lens: Camera3D, frame: Rect2, at: float) -> void:
-	var k := frame.size.y / 720.0
+func film_frame(lens: Camera3D, frame: Rect2, at: float, safe := Vector4.ZERO) -> void:
+	var k := minf(frame.size.y / 720.0, frame.size.x / 1180.0)
 	var span := frame.size / k
-	if span != size or position != frame.position or scale.x != k:
+	var insets := Vector4(safe.x, maxf(0, safe.y - frame.position.y), safe.z, maxf(0, safe.w - frame.position.y)) / k
+	if span != size or position != frame.position or scale.x != k or insets != _inset:
+		_inset = insets
 		position = frame.position
 		size = span
 		scale = Vector2.ONE*k
 		$Hull.film_place(span)
+		$Hull.position.x += insets.x
 		_glass.queue_redraw()
 	_pitch = rad_to_deg(lens.global_rotation.x)
 	_bearing = posmod(roundi(-rad_to_deg(lens.global_rotation.y)),360)
