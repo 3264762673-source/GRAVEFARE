@@ -97,9 +97,15 @@ func _ready() -> void:
 
 func bind(game: Node) -> void:
 	_touch = game.touch
+	if not _touch.is_connected(&"safe_frame_changed", _invalidate_frame):
+		_touch.connect(&"safe_frame_changed", _invalidate_frame, CONNECT_DEFERRED)
 	_prompt = game.hud.prompt_label
 	_objective = game.objective
 	_mission = get_node(^"../../../Mission")
+
+
+func _invalidate_frame() -> void:
+	_view = Vector2.ZERO
 
 
 func _fit() -> void:
@@ -116,6 +122,11 @@ func _fit() -> void:
 	var area := Captions.caption_area(view, _touch, safe, Rect2(), prompt,
 			Captions.CAPTION_HEIGHT + Captions.EXTRA_SUBTITLE_ROW)
 	var px := Captions.subtitle_size(text, area.size.x - 12.0)
+	var desired := roundi(px * minf(1.22, _touch.interface_scale()))
+	var face := get_theme_font("font")
+	while desired > px and face.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, area.size.x - 12.0, desired).y > 2.1 * face.get_height(desired):
+		desired -= 1
+	px = desired
 	add_theme_font_size_override("font_size", px)
 	# Label's first cached minimum may still describe a one-glyph-wide
 	# column. Shape at the real width before measuring its wrapped lines.

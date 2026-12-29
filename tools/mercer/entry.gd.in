@@ -9,6 +9,7 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	GameWave.set_play_state(GameWave.PlayState.WAITING)
 	load("res://game/greyline/analytics/campaign_metrics.gd").new().watch(self)
 	var entry := load("res://game/greyline/quality/mobile_entry.gd") as Script
 	await entry.mount(self, "res://game/GameRoot.tscn")

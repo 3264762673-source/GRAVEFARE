@@ -37,6 +37,7 @@ class View extends RefCounted:
 	var control_ack: int = 0
 	var action_ack: int = 0
 	var baseline: bool = false
+	var owner_history_expired := false
 	var announced: bool = false
 	var reset_prediction: bool = false
 	var guard: OwnerGuard
@@ -46,6 +47,12 @@ class View extends RefCounted:
 	var buffer: RefCounted
 	func _init(legacy: bool = true) -> void:
 		if legacy: nonce = Crypto.new().generate_random_bytes(16).hex_encode()
+
+	# An announced owner still has its installed State while replay is frozen.
+	# Only the same visibility period can use it for the lifecycle frontier.
+	func lifecycle_installed(expected_period: int) -> bool:
+		if baseline: return period >= expected_period
+		return owner_history_expired and announced and tick >= 0 and period == expected_period
 
 ## Internal per-observer recovery and publication cursors.
 class Recovery extends RefCounted:
@@ -1135,7 +1142,10 @@ func on_tick(delta: float, tick: int) -> void:
 	if tick < _authority_tick: return
 	if _authority_history != null and _authority_history._frames.is_empty(): _authority_history.record(tick)
 	var diagnostic_tick_started := Time.get_ticks_usec()
-	var commit := transaction.execute(_runtime._typed_entities, delta, tick)
+	# Only debt carried from an earlier frame enables recovery. Netfox's
+	# backlog inside on_tick includes the step being executed.
+	var recovery_ticks := NetworkTime.diagnostic_backlog_ticks() if _clock_recovery._catching_up else 0
+	var commit := transaction.execute(_runtime._typed_entities, delta, tick, recovery_ticks)
 	var metrics := SessionMetrics.instance()
 	if metrics != null: metrics.monitoring().record_stage("typed_simulate_ms", float(Time.get_ticks_usec() - diagnostic_tick_started) / 1000.0)
 	if not commit.ok:
@@ -1168,9 +1178,13 @@ func on_tick(delta: float, tick: int) -> void:
 			_abort_staged_spawns(commit, spawned, "SYNC_MODEL_INVALID")
 			return
 	_authority_tick = commit.tick
+	_clock_recovery._pace_committed_tick(commit.remote_intent)
 	for key: String in commit.states:
 		var entity: SimulationEntity = _runtime._typed_entities.get(key)
 		if entity != null: entity.binding._state = commit.states[key]
+	# Keep repeats queued for duplicate rejection until the release commits.
+	for frame: SimulationEntity.ControlFrame in commit.repeated_controls:
+		frame.coalesced_hold = true
 	for key: String in commit.controls:
 		var entity: SimulationEntity = _runtime._typed_entities.get(key)
 		if entity == null: continue
@@ -1354,8 +1368,13 @@ func _publish_state_sets(tick: int) -> void:
 		if peer not in peers: _state_observers.erase(peer)
 	if _state_observers.is_empty(): return
 	var active_peers := PackedInt32Array()
+	var header_bytes := 768
 	for peer: int in peers:
-		if channel._uses_state_sets(peer) and not channel._publication_paused(peer): active_peers.append(peer)
+		if not channel._uses_state_sets(peer) or channel._publication_paused(peer): continue
+		active_peers.append(peer)
+		# A later catch-up tick can replace a queued carrier before the next report is due.
+		var pending_bytes := channel._pending_timing_bytes(peer)
+		if pending_bytes > 0: header_bytes = maxi(header_bytes, 768 + INPUT_TIMING_HEADER_BYTES + pending_bytes)
 	if active_peers.is_empty(): return
 	var records: Dictionary[String, Array] = {}
 	var bounds: Dictionary[String, int] = {}
@@ -1363,7 +1382,6 @@ func _publish_state_sets(tick: int) -> void:
 	var controllers: Dictionary[String, int] = {}
 	# Due input timing per controller; the batch header reserve covers one sample.
 	var timing_keys: Dictionary[int, String] = {}
-	var header_bytes := 768
 	if _input_timing_due:
 		for key: String in _input_timing.keys():
 			var controlled: SimulationEntity = _runtime._typed_entities.get(key)
@@ -2110,6 +2128,7 @@ func _apply_state(entity: SimulationEntity, view: View, period: int, tick: int,
 	view.control_ack = controls
 	view.action_ack = actions
 	view.baseline = not expired_owner
+	view.owner_history_expired = expired_owner
 	if view.baseline and _state_set_manifest != null:
 		_state_set_manifest.missing_from.erase(key)
 	if channel != null and entity.controller == _runtime.multiplayer.get_unique_id():
@@ -2393,8 +2412,11 @@ func _record_prediction_input(entity: SimulationEntity, tick: int, controls: Sim
 	if status == ERR_TIMEOUT:
 		# A stale history freezes at authority and requests a new complete
 		# baseline. Existing session health owns the stalled-world indication.
-		_views[entity.reference._key()].baseline = false
-		_request_baseline(entity.reference._key())
+		var key := entity.reference._key()
+		var view := _views[key]
+		view.baseline = false
+		view.owner_history_expired = true
+		_request_baseline(key)
 
 
 func _predict_tick(delta: float, tick: int, entity: SimulationEntity) -> Error:
@@ -3394,7 +3416,8 @@ func _receive_lifecycle(value: Dictionary, restart := false) -> void:
 			if view == null or not view.baseline or view.period != frame.visible[key]:
 				# A replacement may cover an unknown prefix. Until this key is
 				# installed, retain the earliest possible missing revision.
-				frame.missing_from[key] = previous.missing_from.get(key, previous.revision + 1) if previous != null else 1
+				if view == null or not view.lifecycle_installed(frame.visible[key]):
+					frame.missing_from[key] = previous.missing_from.get(key, previous.revision + 1) if previous != null else 1
 				_request_baseline(key)
 	_lifecycle_pending.append(frame)
 	_advance_lifecycle()
@@ -3419,7 +3442,7 @@ func _retire_coalesced_waits() -> void:
 	for key: String in current.missing_from:
 		if _retired_entities.has(key): continue
 		var view: View = _views.get(key)
-		if view == null or not view.baseline or view.period < current.visible[key]:
+		if view == null or not view.lifecycle_installed(current.visible[key]):
 			through = mini(through, current.missing_from[key] - 1)
 			if through <= _lifecycle_revision: return
 	_retire_lifecycle_waits(through)
@@ -3438,7 +3461,7 @@ func _advance_lifecycle() -> void:
 			# the entity. A still-visible replica owes its baseline as before.
 			if newer_inventory and not current.visible.has(key): continue
 			var view: View = _views.get(key)
-			if view == null or not view.baseline or view.period < pending.visible[key]:
+			if view == null or not view.lifecycle_installed(pending.visible[key]):
 				complete = false
 				break
 		if not complete:
@@ -3484,7 +3507,7 @@ func _lifecycle_timeout_diagnostics(age: int, now: int) -> Dictionary:
 			var expected_period: int = pending.visible[key]
 			var entity: SimulationEntity = _runtime._typed_entities.get(key)
 			var view: View = _views.get(key)
-			if view != null and view.baseline and view.period >= expected_period: continue
+			if view != null and view.lifecycle_installed(expected_period): continue
 			missing_count += 1
 			if entity == null or view == null: has_unspawned = true
 			elif not view.baseline: has_missing_baseline = true

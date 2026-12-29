@@ -5,18 +5,25 @@ extends CharacterSceneProvider
 
 ## Stock model ID for the default appearance.
 const MODEL_ID := "gw.avatar.default.v1"
-const _DEFAULT_ASSET_URL := "https://static-s3.neon-arcade.ai/heimdall/test/official-avatars/2.mia11-test-20261209/0a9041813d0f85f7bbc9/01-base.glb"
-const _DEFAULT_ASSET_SHA256 := "0a9041813d0f85f7bbc9cc2cbbb607e75148ef08387874097acb21be5894d8c2"
-const _DEFAULT_BROTLI_URL := "https://static-s3.neon-arcade.ai/heimdall/test/official-avatars/2.brotli-test-20261214/12c5a580749a5a3818a1/01-base.glb.br"
-const _DEFAULT_BROTLI_SHA256 := "12c5a580749a5a3818a1f294a8f584300b064675c6642d48cea74708247f367e"
-const _DEFAULT_BROTLI_SIZE_BYTES := 4744673
-const _DEFAULT_DECODED_BYTES := 7132656
+const _DEFAULT_ASSET_URL := "https://static-s3.neon-arcade.ai/heimdall/prod/official-avatars/2.wardrobe-20261225-01/6dae967171ef61b08d23/outfit_38.glb"
+const _DEFAULT_ASSET_SHA256 := "6dae967171ef61b08d2366f5cb205e55ee455b919a7420ba37b8248370351259"
+const _DEFAULT_BROTLI_URL := "https://static-s3.neon-arcade.ai/heimdall/prod/official-avatars/2.wardrobe-20261225-01/6f2b196396fe5e387d25/outfit_38.glb.br"
+const _DEFAULT_BROTLI_SHA256 := "6f2b196396fe5e387d25b172dc32ccfad5076fa9334b57bd83634cff42f954b5"
+const _DEFAULT_BROTLI_SIZE_BYTES := 1999530
+const _DEFAULT_DECODED_BYTES := 3008840
 const Parts := preload("res://addons/gamewave_sdk/platform/contracts/profile/avatar_parts.gd")
 const Locomotion := preload("res://addons/gamewave_sdk/character/appearance/heimdall/locomotion.gd")
 ## Authored walk speed in world units per second at normal playback.
 const WALK_REFERENCE_SPEED := Locomotion.WALKS_AT
 ## Authored run speed in world units per second at normal playback.
 const RUN_REFERENCE_SPEED := Locomotion.RUNS_AT
+## Maximum rendered height allowed by hip-span fitting before scaling down to
+## [constant TARGET_VISUAL_HEIGHT]. Keeps short-legged avatars aligned with the
+## 3.4-unit player capsule without altering standard proportions below the cap.
+const MAX_VISUAL_HEIGHT := 3.55
+## Target rendered height, in world units, used when hip-span fitting would
+## exceed [constant MAX_VISUAL_HEIGHT].
+const TARGET_VISUAL_HEIGHT := 3.5
 const SharedMotions := preload("res://addons/gamewave_sdk/character/appearance/heimdall/shared_motions.gd")
 
 const _BONES := {
@@ -274,9 +281,74 @@ func _prepare_rig(source: AnimationLibrary, shared_locomotion: bool) -> RigSetup
 				var span := hips_height - toe_height
 				if span >= 0.10:
 					var fit := clampf(1.43 / span, 0.25, 5.0)
+					# Short-legged avatars would be overscaled by hip-span fitting
+					# alone. Cap tall results smoothly to the player capsule height.
+					var visual_height := _rest_visual_height(skeleton, setup.placement)
+					if visual_height >= 0.25 and visual_height * fit > MAX_VISUAL_HEIGHT:
+						fit = clampf(TARGET_VISUAL_HEIGHT / visual_height, 0.001, 5.0)
 					_scene_root.scale *= fit
 					setup.placement = _rig_placement(skeleton)
 	return setup
+
+# Height of the skinned meshes in their rest pose, in provider space. When the
+# skeleton rest matches the skin bind pose (the usual glTF case) every bind maps
+# the mesh by the same transform, so the mesh AABB gives the exact extent.
+# Other rigs evaluate every vertex with the GLB view's tested skinning helper.
+func _rest_visual_height(skeleton: Skeleton3D, placement: Transform3D) -> float:
+	var bounds := AABB()
+	var found := false
+	for mesh: MeshInstance3D in _scene_root.find_children("*", "MeshInstance3D", true, false):
+		if mesh.mesh == null or mesh.skin == null or mesh.get_node_or_null(mesh.skeleton) != skeleton:
+			continue
+		var box := _skinned_rest_bounds(mesh, skeleton, placement)
+		if box.size.y <= 0.0:
+			continue
+		bounds = bounds.merge(box) if found else box
+		found = true
+	return bounds.size.y if found else 0.0
+
+static func _skinned_rest_bounds(mesh: MeshInstance3D, skeleton: Skeleton3D, placement: Transform3D) -> AABB:
+	var skin := mesh.skin
+	var binds: Array[Transform3D] = []
+	for bind in skin.get_bind_count():
+		var bone := skin.get_bind_bone(bind)
+		var bone_name := skin.get_bind_name(bind)
+		if not bone_name.is_empty():
+			bone = skeleton.find_bone(bone_name)
+		if bone < 0 or bone >= skeleton.get_bone_count():
+			return AABB()
+		binds.append(placement * skeleton.get_bone_global_rest(bone) * skin.get_bind_pose(bind))
+	if binds.is_empty():
+		return AABB()
+	if _uniform_axis_aligned(binds):
+		return binds[0] * mesh.mesh.get_aabb()
+	var surfaces: Array[Dictionary] = []
+	for surface in mesh.mesh.get_surface_count():
+		var arrays := mesh.mesh.surface_get_arrays(surface)
+		if arrays.is_empty() or not arrays[Mesh.ARRAY_BONES] is PackedInt32Array or not arrays[Mesh.ARRAY_WEIGHTS] is PackedFloat32Array:
+			continue
+		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		if vertices.is_empty():
+			continue
+		surfaces.append({"vertices": vertices, "bones": arrays[Mesh.ARRAY_BONES], "weights": arrays[Mesh.ARRAY_WEIGHTS]})
+	var evaluated := GWGlbAvatarView._eval_skinned_surfaces(surfaces, binds, 0)
+	return evaluated.bounds if evaluated.has_point and not evaluated.invalid else AABB()
+
+# True when every bind carries the same transform and that transform only
+# permutes, scales and translates axes, so transforming an AABB stays exact.
+static func _uniform_axis_aligned(binds: Array[Transform3D]) -> bool:
+	var first := binds[0]
+	var scale := first.basis.get_scale().length()
+	for bind in binds:
+		var turn := (bind.basis.x - first.basis.x).length() + (bind.basis.y - first.basis.y).length() \
+			+ (bind.basis.z - first.basis.z).length()
+		if turn > scale * 0.0001 or bind.origin.distance_to(first.origin) > 0.0005:
+			return false
+	for column: Vector3 in [first.basis.x, first.basis.y, first.basis.z]:
+		var largest := maxf(absf(column.x), maxf(absf(column.y), absf(column.z)))
+		if largest <= 0.0 or absf(column.x) + absf(column.y) + absf(column.z) > largest * 1.0001:
+			return false
+	return true
 
 static func _find_skeleton(model: Node3D) -> Skeleton3D:
 	if model is Skeleton3D:

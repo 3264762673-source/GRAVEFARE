@@ -290,7 +290,8 @@ func _write_started(name: String, key: String, operation_id: String, attempt_id:
 # Keep only the first failure and its diagnostic code, never the receipt payload.
 # A rejected operation remains failed even if its backend code is empty.
 func _record_departure_failure(code: String) -> void:
-	if (_departure_sealed or _departure_save_started) and _departure_write_error == null:
+	# Transfer cleanup runs after the freeze and before save_player starts.
+	if (_departure_sealed or _departure_save_started or _retirement_started) and _departure_write_error == null:
 		_departure_write_error = SdkError.new(code if not code.is_empty() else "PLAYER_SAVE_UNCONFIRMED")
 
 func _settle_expired_slot(kind: String, name: String, operation_id: String, attempt_id: String) -> void:

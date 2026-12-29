@@ -204,7 +204,7 @@ func _build_main() -> void:
 	var title_row := UiKit.hbox(body, 12)
 	var title := UiKit.label(
 			title_row,
-			GameText.text("menu.title", "BRAINROT.EXE", {}),
+			GameText.text("menu.title", "LAST TRAIN OUT", {}),
 			"Display",
 			HORIZONTAL_ALIGNMENT_CENTER
 	)
@@ -787,6 +787,9 @@ func _build_v2_end() -> void:
 	outer.add_child(row)
 	body.minimum_size_changed.connect(_fit_failure, CONNECT_DEFERRED)
 	get_viewport().size_changed.connect(_apply_v2_end_layout)
+	var frame_source: Node = get_node_or_null("../../HudLayer/TouchControls")
+	if frame_source != null and frame_source.has_signal(&"safe_frame_changed"):
+		frame_source.connect(&"safe_frame_changed", _apply_v2_end_layout, CONNECT_DEFERRED)
 	_apply_v2_end_layout()
 	GameText.language_changed.connect(func() -> void:
 		if (_v2_end.root as Control).visible:
@@ -989,15 +992,20 @@ func show_v2_result(data: Dictionary) -> void:
 	var in_campaign: bool = int(data.get("campaign_index", -1)) >= 0
 	var field: bool = not in_campaign and stats.get("mission_id") in GreyLine.IDS
 	_present_loss(field and kind in [&"dead", &"failed"])
-	if kind == &"won" and field:
-		if _field_end == null:
-			var scene: PackedScene = load("res://game/induction/epilogue/FieldEpilogue.tscn")
+	if kind == &"won" and field and _field_end == null:
+		var scene := load("res://game/induction/epilogue/FieldEpilogue.tscn") as PackedScene
+		if scene != null and scene.can_instantiate():
 			_field_end = scene.instantiate() as Control
+		if _field_end != null:
 			_field_end.score = get_node_or_null("../../CampaignScore") as AudioStreamPlayer
 			_v2_end.root.add_child(_field_end)
 			_field_end.retry.pressed.connect(func() -> void: restart_requested.emit())
 			_field_end.forward.pressed.connect(func() -> void: next_requested.emit())
 			_field_end.menu.pressed.connect(func() -> void: menu_requested.emit())
+		else:
+			push_warning("Field report unavailable. Showing the standard scorecard.")
+			_v2_end.panel.show()
+	if kind == &"won" and field and _field_end != null:
 		_v2_end.panel.hide()
 		_v2_end_next.hide()
 		_v2_end_checkpoint.hide()
@@ -1060,7 +1068,7 @@ func show_v2_result(data: Dictionary) -> void:
 	# Buttons: won -> 下一关 (primary) / 重玩本关 / 主菜单; campaign -> 主菜单 / 重玩本关;
 	# dead / failed -> 从检查点继续 (when the mission has one) / 重新开始本关 / 主菜单.
 	_v2_end_next.text = GameText.text("v2.campaign.next", "Next mission", {})
-	_v2_end_next.visible = kind == &"won" and in_campaign and bool(data.get("has_next", false))
+	_v2_end_next.visible = kind == &"won" and (in_campaign or field) and bool(data.get("has_next", false))
 	_v2_end_checkpoint.text = GameText.text("v2.campaign.checkpoint", "Continue from checkpoint", {})
 	_v2_end_checkpoint.visible = not won and bool(data.get("has_checkpoint", false))
 	if not in_campaign:

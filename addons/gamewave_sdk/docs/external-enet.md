@@ -20,6 +20,21 @@ metadata from this compatibility path. Games keep their existing GameSession
 calls. Install the updated SDK and rebuild the game package to deliver compatibility;
 an existing published PCK is unchanged.
 
+On a direct built-in ENet client, the SDK samples valid server packets
+delivered to the transport. With engine polling, only raw packets delivered
+through SceneMultiplayer.peer_packet count. RPCs alone cannot trigger a
+probe. With manual polling, the SDK samples packets it reads from the peer.
+
+After a gap of at least one second between samples, the returning packet
+can trigger one native ping. This gives ENet a chance to receive a fresh
+acknowledgement while an older reliable command is backing off. A quiet
+game or a stalled frame can also trigger this probe. Another gap can trigger
+a ping only after ENet updates its acknowledgement sampling window. Normal
+timeout and departure handling still apply. External peers without a native
+packet peer keep their own policy, as does
+[World UDP recovery](session.md#world-udp-recovery).
+No game code or server protocol change is needed.
+
 `ENET_BACKEND_UNAVAILABLE` reports an unavailable configured external backend.
 `NATIVE_ENET_OPTIONS_UNSUPPORTED` rejects a controlled role/endpoint/options
 outside its contract; `HOST_PEER_UNAVAILABLE` reports that no controlled peer

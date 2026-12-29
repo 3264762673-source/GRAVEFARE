@@ -25,6 +25,8 @@ var _link_health_provider: Callable
 var _delivery_provider: Callable
 var _delivery_credit_provider: Callable
 var _context_provider: Callable
+var _shader_warmup_provider: Callable
+var _shader_warmup_commit: Callable
 
 const SyncMetrics := preload("res://addons/gamewave_sdk/monitoring/sync_metrics.gd")
 const PresentationMetrics := preload("res://addons/gamewave_sdk/monitoring/presentation_metrics.gd")
@@ -500,6 +502,20 @@ func _report(detailed: bool, full_details := true, automatic := false, final := 
 	if is_instance_valid(_sink) and _sink.has_method("_monitoring_delivery_snapshot"):
 		var delivery: Dictionary = _sink.call("_monitoring_delivery_snapshot")
 		body["telemetry_delivery"] = delivery if full else SnapshotProjection.delivery(delivery)
+	var pending_shader_warmups: Array = []
+	var shader_warmup_cursor: Variant = null
+	if _source_role == "client" and _shader_warmup_provider.is_valid():
+		var raw_warmups: Variant = _shader_warmup_provider.call()
+		if raw_warmups is Dictionary:
+			var records: Variant = (raw_warmups as Dictionary).get("records")
+			if records is Array and not (records as Array).is_empty():
+				pending_shader_warmups = records
+				shader_warmup_cursor = raw_warmups
+				body["shader_warmup"] = pending_shader_warmups
+		elif raw_warmups is Array and not (raw_warmups as Array).is_empty():
+			pending_shader_warmups = raw_warmups
+			shader_warmup_cursor = pending_shader_warmups.size()
+			body["shader_warmup"] = pending_shader_warmups
 	var incident_now := Time.get_ticks_usec()
 	var offer: Incidents.Offer
 	if _performance._incidents._report_due(incident_now):
@@ -520,7 +536,24 @@ func _report(detailed: bool, full_details := true, automatic := false, final := 
 	payload["payload"] = body
 	# Observer/stdout aliases share the already constructed wire values.
 	for field: String in body: payload[field] = body[field]
-	var admitted := _write_event(payload, true, automatic, final)
+	var pending_warmup_count := pending_shader_warmups.size()
+	var write_receipt := {}
+	var admitted := _write_event(payload, true, automatic, final, write_receipt)
+	var admitted_warmups := int(write_receipt.get("admitted_shader_warmups", 0))
+	if admitted and admitted_warmups > 0 and pending_warmup_count > 0 and _shader_warmup_commit.is_valid():
+		if shader_warmup_cursor is Dictionary:
+			var cursor_dict := shader_warmup_cursor as Dictionary
+			var seqs: Variant = cursor_dict.get("seqs")
+			if seqs is Array and not (seqs as Array).is_empty():
+				var commit_idx := mini(admitted_warmups, (seqs as Array).size()) - 1
+				_shader_warmup_commit.call({
+					"epoch": int(cursor_dict.get("epoch", 0)),
+					"max_seq": int((seqs as Array)[commit_idx]),
+				})
+			elif admitted_warmups >= pending_warmup_count:
+				_shader_warmup_commit.call(cursor_dict)
+		else:
+			_shader_warmup_commit.call(mini(admitted_warmups, pending_warmup_count))
 	if not admitted and offer != null and offer.frame != null:
 		_performance._incidents._restore_offer(offer)
 	_prune_reported_disconnections()
@@ -635,10 +668,14 @@ func _emit(payload: Dictionary) -> bool:
 	return true
 
 
-func _write_event(payload: Dictionary, snapshot_report: bool = false, automatic := false, final := false) -> bool:
+func _write_event(payload: Dictionary, snapshot_report: bool = false, automatic := false, final := false, out_receipt: Dictionary = {}) -> bool:
 	var level := SdkLog.Level.TRACE if payload["event_name"] == SNAPSHOT_EVENT else \
 		SdkLog.Level.ERROR if payload["event_name"] == "gamewave.client_error" else SdkLog.Level.INFO
 	payload["level"] = SdkLog.level_name(level)
+	# Freeze the wire copy before emitting event_ready so observer mutations
+	# cannot desynchronize admitted records (such as shader_warmup) from cursors.
+	var has_warmup := snapshot_report and payload.get("payload") is Dictionary and (payload["payload"] as Dictionary).has("shader_warmup")
+	var wire_payload: Dictionary = payload.duplicate(true) if has_warmup else {}
 	if stdout_enabled:
 		var output := payload
 		if _source_role == "server" and snapshot_report:
@@ -652,28 +689,52 @@ func _write_event(payload: Dictionary, snapshot_report: bool = false, automatic 
 		else:
 			SdkLog.event(level, "monitoring", output, "", true)
 	event_ready.emit(str(payload["event_name"]), payload)
-	var admitted := _submit_to_sink(payload)
+	var admitted := _submit_to_sink(wire_payload if not wire_payload.is_empty() else payload, out_receipt, not wire_payload.is_empty())
 	_emitted_events += 1
 	return admitted
 
 
-func _submit_to_sink(payload: Dictionary) -> bool:
+func _submit_to_sink(payload: Dictionary, out_receipt: Dictionary = {}, already_detached: bool = false) -> bool:
+	var expected_warmups := 0
+	var raw_body: Variant = payload.get("payload")
+	if raw_body is Dictionary:
+		var raw_sw: Variant = (raw_body as Dictionary).get("shader_warmup")
+		if raw_sw is Array:
+			expected_warmups = (raw_sw as Array).size()
+	out_receipt["admitted_shader_warmups"] = 0
 	if not is_instance_valid(_sink):
 		return true
+	var wire_copy: Dictionary = payload if already_detached else payload.duplicate(true)
 	if _sink.has_method("submit"):
-		var result: Variant = _sink.call("submit", [payload.duplicate(true)])
+		var result: Variant = _sink.call("submit", [wire_copy])
 		# An OK call can still refuse its single input under the frame CPU
 		# budget. Filtered names and legacy sinks keep their existing semantics.
 		if (result is bool and not result) or (result is RefCounted and not result.ok) or \
 				(result is SdkDataResult and result.data.get("rejected", 0) == 1 and result.data.get("accepted", 0) == 0):
 			_sink_submit_failures += 1
 			return false
+		if expected_warmups > 0:
+			if result is SdkDataResult:
+				if result.ok and int(result.data.get("accepted", 0)) > 0:
+					var admitted_sw: Variant = result.get("_admitted_shader_warmup_count")
+					if admitted_sw is int and int(admitted_sw) >= 0:
+						out_receipt["admitted_shader_warmups"] = mini(expected_warmups, int(admitted_sw))
+					else:
+						out_receipt["admitted_shader_warmups"] = expected_warmups
+			elif result is bool:
+				out_receipt["admitted_shader_warmups"] = expected_warmups if result else 0
+			elif result is RefCounted:
+				out_receipt["admitted_shader_warmups"] = expected_warmups if bool(result.get("ok")) else 0
+			else:
+				out_receipt["admitted_shader_warmups"] = expected_warmups
 		return true
 	if not _sink.has_method("record_event"):
 		return true
-	var legacy: Variant = _sink.call("record_event", str(payload.get("event_name", "")), payload.duplicate(true))
+	var legacy: Variant = _sink.call("record_event", str(payload.get("event_name", "")), wire_copy)
 	if legacy is bool and not legacy:
 		_sink_submit_failures += 1
+		return true
+	out_receipt["admitted_shader_warmups"] = expected_warmups
 	return true
 
 

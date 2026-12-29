@@ -1,0 +1,82 @@
+# Internal. One lazy admission budget per client runtime, independent of the
+# server writer and of the telemetry work/byte budgets that still apply.
+extends RefCounted
+
+const EVENT := "gamewave.biz_event_v1"
+const BURST := 6
+const BATCH_GAP_MS := 1000
+const MAX_NAMES := 128
+const Envelope := preload("res://addons/gamewave_sdk/platform/protocol/codec/telemetry_envelope_codec.gd")
+
+var _tokens := float(BURST)
+var _last_ms := -1
+var _names: Dictionary[String, bool] = {}
+var _crypto := Crypto.new()
+var _name := RegEx.create_from_string(r"^[a-z][a-z0-9_]{0,63}\z")
+var _key := RegEx.create_from_string(r"^[a-z][a-z0-9_]{0,31}\z")
+var _reason := RegEx.create_from_string(r"^[A-Za-z0-9_.-]{0,64}\z")
+var _sensitive_key := RegEx.create_from_string("(?i)token|secret|password|passwd|authorization|cookie|credential|ticket|key|proof|email|phone|mobile|id_card")
+var _sensitive_value := RegEx.create_from_string(r"(?i)gwctx_|gwp[ctbe]_|mps_test\.|gwc1\.|(?:^|[^a-z0-9_])bearer\s+|eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}")
+
+func take(now: int) -> bool:
+	if _last_ms < 0: _last_ms = now
+	if now > _last_ms:
+		_tokens = minf(BURST, _tokens + float(now - _last_ms) / 500.0)
+		_last_ms = now
+	if _tokens < 1.0: return false
+	_tokens -= 1.0
+	return true
+
+static func _number(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(float(value)) and absf(float(value)) <= 1.0e12
+
+func prepare(event_name: String, props: Dictionary, options: Dictionary, channel: String, platform: String) -> SdkDataResult:
+	if event_name.length() > 64 or _name.search(event_name) == null or _sensitive_value.search(event_name) != null:
+		return SdkDataResult.failure("BIZ_EVENT_NAME_INVALID", "Invalid business event name")
+	if not _names.has(event_name) and _names.size() >= MAX_NAMES:
+		return SdkDataResult.failure("BIZ_EVENT_CARDINALITY_LIMITED", "Maximum distinct business event names exceeded", 429)
+	if options.size() > 4:
+		return SdkDataResult.failure("BIZ_EVENT_OPTION_INVALID", "Unsupported business event option")
+	for key: Variant in options:
+		if not key is String or key not in ["category", "result", "reason_code", "value"]:
+			return SdkDataResult.failure("BIZ_EVENT_OPTION_INVALID", "Unsupported business event option")
+	var category: Variant = options.get("category", "custom")
+	var result: Variant = options.get("result", "ok")
+	var reason: Variant = options.get("reason_code", "")
+	var value: Variant = options.get("value", 0)
+	if not category is String or category not in ["funnel", "economy", "commerce", "gameplay", "custom"] \
+			or not result is String or result not in ["ok", "rejected", "error", "cancel", "timeout"] \
+			or not reason is String or reason.length() > 64 or _reason.search(reason) == null or _sensitive_value.search(reason) != null or not _number(value):
+		return SdkDataResult.failure("BIZ_EVENT_OPTION_INVALID", "Invalid business event options")
+	if props.size() > 16:
+		return SdkDataResult.failure("BIZ_EVENT_PROPS_INVALID", "At most 16 properties are supported")
+	var strings := {}
+	var numbers := {}
+	for key: Variant in props:
+		if not key is String or key.length() > 32 or _key.search(key) == null:
+			return SdkDataResult.failure("BIZ_EVENT_PROPS_INVALID", "Invalid property name")
+		var item: Variant = props[key]
+		if item == null: continue
+		if item is String:
+			if item.length() > 128 or item.to_utf8_buffer().size() > 128:
+				return SdkDataResult.failure("BIZ_EVENT_PROPS_INVALID", "String property exceeds 128 UTF-8 bytes")
+		elif not item is bool and not _number(item):
+			return SdkDataResult.failure("BIZ_EVENT_PROPS_INVALID", "Use only flat scalar properties")
+		# The telemetry sanitizer also removes sensitive keys. Discard them
+		# before building the snapshot so both size checks see the same maps.
+		if _sensitive_key.search(key) != null or _sensitive_value.search(key) != null: continue
+		if item is String:
+			strings[key] = "[redacted]" if _sensitive_value.search(item) != null else item
+		elif item is bool:
+			strings[key] = "true" if item else "false"
+		else:
+			numbers[key] = item
+	var payload := {"name": event_name, "category": category, "result": result, "reason_code": reason,
+		"value": value, "s": strings, "n": numbers, "platform": platform, "play_channel": channel, "sdk_runtime": "godot"}
+	if Envelope.collector_payload_bytes(payload) > 2048:
+		return SdkDataResult.failure("BIZ_EVENT_TOO_LARGE", "Business event payload exceeds 2048 bytes")
+	var id := _crypto.generate_random_bytes(16).hex_encode()
+	if id.length() != 32:
+		return SdkDataResult.failure("BIZ_EVENT_IDENTITY_UNAVAILABLE", "Event identity unavailable", 503)
+	_names[event_name] = true
+	return SdkDataResult.success({"event_name": EVENT, "schema_version": 1, "event_id": id, "payload": payload})

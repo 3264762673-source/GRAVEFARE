@@ -43,7 +43,8 @@ static func face(row: int, compact: bool = false, inset: float = 0.0) -> StyleBo
 			skin.modulate_color = Color("8a8e92")
 	else:
 		skin.texture = PLATES
-		skin.region_rect = Rect2(27, TOP[row], 1566, 167)
+		var ratio := PLATES.get_size() / Vector2(1621, 970)
+		skin.region_rect = Rect2(Vector2(27, TOP[row]) * ratio, Vector2(1566, 167) * ratio)
 	skin.expand_margin_top = -inset
 	skin.expand_margin_bottom = -inset
 	skin.texture_margin_left = 0

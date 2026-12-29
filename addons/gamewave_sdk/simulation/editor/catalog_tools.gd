@@ -5,6 +5,16 @@ extends RefCounted
 const MAX_FILES := 20000
 const ROOTS_SETTING := "gamewave/simulation/source_roots"
 const EXCLUDED := ["addons", "gamewave_generated", "build", "export", "exports", "node_modules"]
+const SIMULATION_BINDING_BASES := [
+	SimulationCatalogBuilder.ENTITY_SYNC_PATH,
+	"res://addons/gamewave_sdk/simulation/collision_backend_3d.gd",
+	"res://addons/gamewave_sdk/simulation/collision_backend_2d.gd",
+]
+const SIMULATION_BINDING_CLASS_NAMES := [
+	"EntitySync",
+	"CollisionBackend3D",
+	"CollisionBackend2D",
+]
 
 
 ## Internal editor-session owner. Builds and exports bypass this cache.
@@ -38,13 +48,18 @@ class EditorCache extends RefCounted:
 		var configuration := JSON.stringify([discovery.roots, classes,
 			preload("../schema/simulation_accessors.gd").REVISION])
 		if not _configuration.is_empty() and configuration != _configuration: _clear()
+		var candidates: Array[String] = _tools._candidate_scenes(discovery.paths, classes)
 		var graph := SourceGraph.new(classes)
 		graph.previous = _sources
 		graph.reimported = _reimported
-		for path: String in discovery.paths: graph.visit(path)
+		for path: String in candidates: graph.visit(path)
 		if not graph.error.is_empty():
 			_clear()
 			return SimulationCatalog.new()._invalid(graph.error)
+		var noncandidate_error: String = _tools._validate_non_candidate_dependencies(discovery.paths, graph.sources)
+		if not noncandidate_error.is_empty():
+			_clear()
+			return SimulationCatalog.new()._invalid(noncandidate_error)
 		if not graph.complete:
 			# Unsupported dependency discovery must only disable the optimization.
 			_clear()
@@ -57,8 +72,8 @@ class EditorCache extends RefCounted:
 				changed[path] = true
 		_tools._expand_changed(graph, changed)
 		var artifacts: Dictionary[String, String] = _tools._artifact_signatures()
-		var same_paths := discovery.paths.size() == _scenes.size()
-		for path: String in discovery.paths:
+		var same_paths := candidates.size() == _scenes.size()
+		for path: String in candidates:
 			if not _scenes.has(path): same_paths = false
 		if _catalog != null and same_paths and changed.is_empty() and artifacts == _artifacts:
 			return _catalog
@@ -87,7 +102,7 @@ class EditorCache extends RefCounted:
 			for kind: SimulationKind in _catalog.kinds: previous_selected[kind.scene.resource_path] = true
 			for scene: PackedScene in _catalog.collision_backends: previous_selected[scene.resource_path] = true
 		var selected_unchanged := _catalog != null and artifacts == _artifacts
-		for path: String in discovery.paths:
+		for path: String in candidates:
 			var scene: PackedScene = _scenes.get(path)
 			if scene == null or changed.has(path):
 				scene = ResourceLoader.load(path, "PackedScene", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as PackedScene
@@ -116,7 +131,7 @@ class EditorCache extends RefCounted:
 		for kind: SimulationKind in catalog.kinds:
 			next_scenes[kind.scene.resource_path] = kind.scene
 		# Assigning a new scene identity changes its bytes during the build.
-		for path: String in discovery.paths:
+		for path: String in candidates:
 			graph.sources[path].digest = FileAccess.get_sha256(path)
 		_catalog = catalog
 		_configuration = configuration
@@ -265,13 +280,18 @@ static func _generate_paths(paths: Array[String], assign_missing_ids: bool = tru
 	var classes: Dictionary[String, String] = {}
 	for entry: Dictionary in ProjectSettings.get_global_class_list():
 		classes[str(entry["class"])] = str(entry.path)
+	var candidates := _candidate_scenes(paths, classes)
 	var graph := SourceGraph.new(classes)
-	for path: String in paths: graph.visit(path)
+	for path: String in candidates: graph.visit(path)
 	if not graph.error.is_empty(): return SimulationCatalog.new()._invalid(graph.error)
+	var noncandidate_error := _validate_non_candidate_dependencies(paths, graph.sources)
+	if not noncandidate_error.is_empty(): return SimulationCatalog.new()._invalid(noncandidate_error)
 	var changed: Dictionary[String, bool] = {}
 	for path: String in graph.sources:
 		if path.get_extension() != "gd":
 			changed[path] = true
+			continue
+		if not ResourceLoader.has_cached(path):
 			continue
 		var script := ResourceLoader.load(path) as Script
 		if script == null: return SimulationCatalog.new()._invalid("Cannot load simulation script " + path)
@@ -280,13 +300,392 @@ static func _generate_paths(paths: Array[String], assign_missing_ids: bool = tru
 	var error := _refresh_sources(graph, changed)
 	if not error.is_empty(): return SimulationCatalog.new()._invalid(error)
 	var scenes: Array[PackedScene] = []
-	for path: String in paths:
+	for path: String in candidates:
 		var scene := ResourceLoader.load(path, "PackedScene", ResourceLoader.CACHE_MODE_IGNORE_DEEP) as PackedScene
 		if scene == null:
 			return SimulationCatalog.new()._invalid("Cannot inspect scene %s during simulation import" % path)
 		if _selected(scene):
 			scenes.append(scene)
 	return _save_catalog(SimulationCatalogBuilder.build(scenes, assign_missing_ids), true)
+
+
+static func _candidate_scenes(paths: Array[String], global_classes: Dictionary[String, String]) -> Array[String]:
+	# Sound static pre-filter: skip text scenes that provably cannot contain an
+	# EntitySync node, an inherited EntitySync binding, or a CollisionBackend
+	# root script. Any ambiguity fails open to full PackedScene inspection.
+	var candidates: Array[String] = []
+	var script_cache: Dictionary[String, bool] = {}
+	var scene_cache: Dictionary[String, bool] = {}
+	var visiting: Dictionary[String, bool] = {}
+	for path: String in paths:
+		if _scene_may_be_selected(path, global_classes, script_cache, scene_cache, visiting):
+			candidates.append(path)
+	return candidates
+
+
+static func _scene_may_be_selected(scene_path: String, global_classes: Dictionary[String, String],
+		script_cache: Dictionary[String, bool], scene_cache: Dictionary[String, bool],
+		visiting: Dictionary[String, bool]) -> bool:
+	if scene_cache.has(scene_path): return scene_cache[scene_path]
+	if visiting.has(scene_path): return true
+	if not scene_path.begins_with("res://") or not FileAccess.file_exists(scene_path): return true
+	if scene_path.get_extension() != "tscn":
+		scene_cache[scene_path] = true
+		return true
+	var file := FileAccess.open(scene_path, FileAccess.READ)
+	if file == null: return true
+	visiting[scene_path] = true
+	var result := _inspect_tscn_candidate(scene_path, file, global_classes, script_cache, scene_cache, visiting)
+	visiting.erase(scene_path)
+	scene_cache[scene_path] = result
+	return result
+
+
+static func _validate_non_candidate_dependencies(paths: Array[String],
+		checked_sources: Dictionary[String, SourceSnapshot]) -> String:
+	# Preserve the missing-dependency and bounded-profile gates for skipped
+	# non-candidate scenes without hashing or deep-loading ordinary media.
+	var visited: Dictionary[String, bool] = {}
+	var stack: Array[String] = []
+	for path: String in paths:
+		if not checked_sources.has(path):
+			stack.append(path)
+	while not stack.is_empty():
+		var current: String = stack.pop_back()
+		if checked_sources.has(current) or visited.has(current):
+			continue
+		if checked_sources.size() + visited.size() >= MAX_FILES:
+			return "Simulation source dependencies exceed the bounded build profile"
+		if not current.begins_with("res://"):
+			continue
+		if not FileAccess.file_exists(current):
+			return "Missing simulation source dependency " + current
+		visited[current] = true
+		var deps: Array[String] = []
+		for raw_dep: String in ResourceLoader.get_dependencies(current):
+			var dep := raw_dep.get_slice("::", raw_dep.get_slice_count("::") - 1)
+			if not dep.is_empty():
+				deps.append(dep)
+		if current.get_extension() == "gd":
+			var text := FileAccess.get_file_as_string(current)
+			var code := SimulationCatalogBuilder._code_only(text)
+			SimulationCatalogBuilder._append_source_preload_paths(text, current, deps, code)
+		for dep: String in deps:
+			if not checked_sources.has(dep) and not visited.has(dep):
+				stack.append(dep)
+	return ""
+
+
+static func _inspect_tscn_candidate(scene_path: String, file: FileAccess,
+		global_classes: Dictionary[String, String], script_cache: Dictionary[String, bool],
+		scene_cache: Dictionary[String, bool], visiting: Dictionary[String, bool]) -> bool:
+	var ext_scenes: Dictionary[String, String] = {}
+	var script_paths: Dictionary[String, bool] = {}
+	var root_instance_ids: Array[String] = []
+	var saw_root_node := false
+	var root_has_instance := false
+	var quote_char := ""
+	while not file.eof_reached():
+		var raw_line := file.get_line()
+		if not quote_char.is_empty():
+			quote_char = _scan_tscn_string_state(raw_line, quote_char)
+			continue
+		var line := raw_line.strip_edges()
+		if _is_section_tag(line, "ext_resource"):
+			if not line.ends_with("]"):
+				return true
+			var attrs := _parse_section_attrs(line.substr(13, line.length() - 14))
+			if not attrs.ok:
+				return true
+			var values: Dictionary[String, String] = attrs.values
+			var type_attr := _unquote_tscn_attr(values, "type")
+			var path_attr := _unquote_tscn_attr(values, "path")
+			var uid_attr := _unquote_tscn_attr(values, "uid")
+			var id_attr := _unquote_tscn_attr(values, "id")
+			if not type_attr.ok or not path_attr.ok or not uid_attr.ok or not id_attr.ok:
+				return true
+			var resource_type: String = type_attr.value
+			var resource_path: String = path_attr.value
+			var resource_uid: String = uid_attr.value
+			var resource_id: String = id_attr.value
+			if not resource_uid.is_empty():
+				var resolved_uid := _resolve_extends_path(scene_path, resource_uid)
+				if not resolved_uid.is_empty():
+					resource_path = resolved_uid
+			if resource_path.begins_with("res://"):
+				resource_path = resource_path.simplify_path()
+			if resource_type.is_empty():
+				return true
+			if resource_type == "Script" or resource_type.ends_with("Script") or resource_path.get_extension() == "gd":
+				if resource_path.get_extension() != "gd":
+					return true
+				script_paths[resource_path] = true
+			elif resource_type == "PackedScene" or resource_path.get_extension() in ["tscn", "scn"]:
+				if not resource_id.is_empty():
+					ext_scenes[resource_id] = resource_path
+		elif _is_section_tag(line, "sub_resource"):
+			if not line.ends_with("]"):
+				return true
+			var attrs := _parse_section_attrs(line.substr(13, line.length() - 14))
+			if not attrs.ok:
+				return true
+			var sub_type_attr := _unquote_tscn_attr(attrs.values, "type")
+			if not sub_type_attr.ok or sub_type_attr.value.is_empty() \
+					or sub_type_attr.value == "Script" or sub_type_attr.value.ends_with("Script"):
+				return true
+		elif _is_section_tag(line, "node"):
+			if not line.ends_with("]"):
+				return true
+			var attrs := _parse_section_attrs(line.substr(5, line.length() - 6))
+			if not attrs.ok:
+				return true
+			var values: Dictionary[String, String] = attrs.values
+			if not values.has("parent"):
+				saw_root_node = true
+				if values.has("instance"):
+					root_has_instance = true
+					var instance_id := _extract_ext_resource_id(values["instance"])
+					if instance_id.is_empty():
+						return true
+					root_instance_ids.append(instance_id)
+		else:
+			quote_char = _scan_tscn_string_state(raw_line, "")
+	if not quote_char.is_empty() or not saw_root_node:
+		return true
+	for raw_dependency: String in ResourceLoader.get_dependencies(scene_path):
+		var dep := raw_dependency.get_slice("::", raw_dependency.get_slice_count("::") - 1)
+		if dep.begins_with("res://"):
+			dep = dep.simplify_path()
+		if dep.get_extension() == "gd":
+			script_paths[dep] = true
+	for script_path: String in script_paths:
+		if _script_may_be_simulation_binding(script_path, global_classes, script_cache, {}):
+			return true
+	if root_has_instance:
+		for instance_id: String in root_instance_ids:
+			var base_scene := ext_scenes.get(instance_id, "")
+			if base_scene.is_empty() or not FileAccess.file_exists(base_scene):
+				return true
+			if _scene_may_be_selected(base_scene, global_classes, script_cache, scene_cache, visiting):
+				return true
+	return false
+
+
+static func _scan_tscn_string_state(line: String, quote_char: String) -> String:
+	var escaped := false
+	var index := 0
+	var length := line.length()
+	while index < length:
+		var ch := line[index]
+		if not quote_char.is_empty():
+			if escaped:
+				escaped = false
+			elif ch == "\\":
+				escaped = true
+			elif ch == quote_char:
+				quote_char = ""
+		else:
+			if ch == ";":
+				break
+			elif ch == "\"" or ch == "'":
+				quote_char = ch
+		index += 1
+	return quote_char
+
+
+static func _is_section_tag(line: String, tag: String) -> bool:
+	var prefix := "[" + tag
+	if not line.begins_with(prefix):
+		return false
+	if line.length() == prefix.length():
+		return true
+	var next := line[prefix.length()]
+	return next == " " or next == "\t" or next == "]"
+
+
+static func _is_attr_key_char(ch: String) -> bool:
+	var code := ch.unicode_at(0)
+	return (code >= 65 and code <= 90) or (code >= 97 and code <= 122) \
+		or (code >= 48 and code <= 57) or ch == "_"
+
+
+static func _parse_section_attrs(body: String) -> Dictionary:
+	var values: Dictionary[String, String] = {}
+	var index := 0
+	var length := body.length()
+	while index < length:
+		while index < length and (body[index] == " " or body[index] == "\t"):
+			index += 1
+		if index >= length:
+			break
+		var key_start := index
+		while index < length and _is_attr_key_char(body[index]):
+			index += 1
+		if index == key_start:
+			return {"ok": false, "values": values}
+		var key := body.substr(key_start, index - key_start)
+		while index < length and (body[index] == " " or body[index] == "\t"):
+			index += 1
+		if index >= length or body[index] != "=":
+			return {"ok": false, "values": values}
+		index += 1
+		while index < length and (body[index] == " " or body[index] == "\t"):
+			index += 1
+		if index >= length:
+			return {"ok": false, "values": values}
+		var val_start := index
+		if body[index] == "\"":
+			index += 1
+			var escaped := false
+			var closed := false
+			while index < length:
+				var ch := body[index]
+				index += 1
+				if escaped:
+					escaped = false
+				elif ch == "\\":
+					escaped = true
+				elif ch == "\"":
+					closed = true
+					break
+			if not closed:
+				return {"ok": false, "values": values}
+		else:
+			var depth := 0
+			var in_quote := false
+			var escaped := false
+			while index < length:
+				var ch := body[index]
+				if in_quote:
+					if escaped:
+						escaped = false
+					elif ch == "\\":
+						escaped = true
+					elif ch == "\"":
+						in_quote = false
+				else:
+					if ch == "\"":
+						in_quote = true
+					elif ch == "(" or ch == "[" or ch == "{":
+						depth += 1
+					elif ch == ")" or ch == "]" or ch == "}":
+						depth -= 1
+						if depth < 0:
+							return {"ok": false, "values": values}
+					elif depth == 0 and (ch == " " or ch == "\t"):
+						break
+				index += 1
+			if in_quote or depth != 0:
+				return {"ok": false, "values": values}
+		if values.has(key):
+			return {"ok": false, "values": values}
+		values[key] = body.substr(val_start, index - val_start)
+	return {"ok": true, "values": values}
+
+
+static func _unquote_tscn_attr(values: Dictionary[String, String], key: String) -> Dictionary:
+	if not values.has(key):
+		return {"ok": true, "value": ""}
+	var raw := values[key]
+	if raw.length() < 2 or not raw.begins_with("\"") or not raw.ends_with("\""):
+		return {"ok": false, "value": ""}
+	var inner := raw.substr(1, raw.length() - 2)
+	if inner.contains("\\"):
+		return {"ok": false, "value": ""}
+	return {"ok": true, "value": inner}
+
+
+static func _extract_ext_resource_id(value: String) -> String:
+	var regex := RegEx.new()
+	if regex.compile("^ExtResource\\([ \\t]*\"?([^\"\\) \\t]+)\"?[ \\t]*\\)$") != OK:
+		return ""
+	var found := regex.search(value.strip_edges())
+	return found.get_string(1) if found != null else ""
+
+
+static func _script_may_be_simulation_binding(script_path: String,
+		global_classes: Dictionary[String, String], script_cache: Dictionary[String, bool],
+		visiting: Dictionary[String, bool]) -> bool:
+	if script_path.begins_with("res://"):
+		script_path = script_path.simplify_path()
+	if script_path in SIMULATION_BINDING_BASES:
+		return true
+	if script_cache.has(script_path):
+		return script_cache[script_path]
+	if visiting.has(script_path):
+		return true
+	if not script_path.begins_with("res://") or not FileAccess.file_exists(script_path):
+		return true
+	var source := FileAccess.get_file_as_string(script_path)
+	var code := SimulationCatalogBuilder._code_only(source)
+	var extends_regex := RegEx.new()
+	# Stop immediately after `extends` via lookahead because _code_only blanks
+	# string literals into spaces; a greedy `[ \t]+` would consume `extends "..."`.
+	if extends_regex.compile("(?m)^(?:class_name[ \\t]+[A-Za-z_][A-Za-z0-9_]*[ \\t]+)?extends(?=[ \\t])") != OK:
+		return true
+	var found := extends_regex.search(code)
+	if found == null:
+		# No standard top-level extends: check for unusual top-level syntax such
+		# as semicolon-separated extends before concluding implicit RefCounted.
+		var unusual := RegEx.new()
+		if unusual.compile("(?m)^(?![ \\t]|class[ \\t]+).*\\bextends\\b") != OK:
+			return true
+		var result := unusual.search(code) != null
+		script_cache[script_path] = result
+		return result
+	var start := found.get_end()
+	var line_end := source.find("\n", start)
+	if line_end < 0:
+		line_end = source.length()
+	var raw_line := source.substr(start, line_end - start)
+	var code_line := code.substr(start, line_end - start)
+	var offset := 0
+	while offset < raw_line.length() and raw_line[offset] in [" ", "\t"]:
+		offset += 1
+	var rest := raw_line.substr(offset)
+	var result := true
+	visiting[script_path] = true
+	if rest.begins_with("\"") or rest.begins_with("'"):
+		var quote := rest[0]
+		var end_quote := rest.find(quote, 1)
+		if end_quote > 1:
+			var trailing_code := code_line.substr(offset + end_quote + 1).strip_edges()
+			if trailing_code.is_empty():
+				var target := rest.substr(1, end_quote - 1)
+				var resolved := _resolve_extends_path(script_path, target)
+				if not resolved.is_empty():
+					result = _script_may_be_simulation_binding(resolved, global_classes, script_cache, visiting)
+	else:
+		var ident_regex := RegEx.new()
+		if ident_regex.compile("^([A-Za-z_][A-Za-z0-9_]*)") == OK:
+			var ident := ident_regex.search(rest)
+			if ident != null:
+				var trailing_code := code_line.substr(offset + ident.get_end()).strip_edges()
+				if trailing_code.is_empty():
+					var base_name := ident.get_string(1)
+					if base_name in SIMULATION_BINDING_CLASS_NAMES:
+						result = true
+					elif global_classes.has(base_name):
+						result = _script_may_be_simulation_binding(global_classes[base_name], global_classes, script_cache, visiting)
+					elif ClassDB.class_exists(base_name):
+						result = false
+	visiting.erase(script_path)
+	script_cache[script_path] = result
+	return result
+
+
+static func _resolve_extends_path(script_path: String, target: String) -> String:
+	if target.is_empty() or target.contains("\\"):
+		return ""
+	if target.begins_with("uid://"):
+		var uid := ResourceUID.text_to_id(target)
+		if uid == ResourceUID.INVALID_ID or not ResourceUID.has_id(uid):
+			return ""
+		return ResourceUID.get_id_path(uid)
+	if target.begins_with("res://"):
+		return target.simplify_path()
+	var joined := script_path.get_base_dir().path_join(target).simplify_path()
+	return joined if joined.begins_with("res://") else ""
 
 
 static func _expand_changed(graph: SourceGraph, changed: Dictionary[String, bool]) -> void:
@@ -314,6 +713,7 @@ static func _refresh_sources(graph: SourceGraph, changed: Dictionary[String, boo
 			script.source_code = FileAccess.get_file_as_string(path)
 			if script.reload(true) != OK: return "Cannot recompile simulation script " + path
 		else:
+			if not ResourceLoader.has_cached(path): continue
 			var resource := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE_DEEP)
 			if resource == null: return "Cannot reload simulation source " + path
 			# Ignored loads have a path but are not registered in the engine cache.

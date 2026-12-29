@@ -120,6 +120,9 @@ var _traffic := preload("enet_traffic.gd").new()
 var _execution := preload("res://addons/gamewave_sdk/monitoring/execution_metrics.gd").new()
 var _monitoring: MonitoringScript
 var _sink: Variant
+var _default_sink: Variant
+var _custom_sink := false
+var _platform_node: Node
 ## Autoloads are resolved once: `get_node_or_null()` parses the path on every call,
 ## and `_process` runs every frame.
 var _network_time: Node
@@ -162,6 +165,7 @@ static func ensure(host: Node, options: Dictionary = {}) -> SessionMetrics:
 	if _current != null and is_instance_valid(_current):
 		if options.has("_transport_lifetime"):
 			_current._bind_transport_lifetime(options._transport_lifetime)
+		_current._sync_default_sink()
 		return _current
 	var resolved := options.duplicate(true)
 	if not is_enabled(resolved):
@@ -178,6 +182,7 @@ static func ensure(host: Node, options: Dictionary = {}) -> SessionMetrics:
 		SdkLog.is_enabled(SdkLog.Level.TRACE, "monitoring"))))
 	if resolved.has("sink"):
 		metrics._sink = resolved["sink"]
+		metrics._custom_sink = true
 	metrics._transport_lifetime = resolved.get("_transport_lifetime")
 	metrics._server_observer = bool(resolved.get("_server_observer", false))
 	metrics._diagnostic_tags = resolved.get("diagnostic_tags", {}).duplicate(true)
@@ -212,6 +217,7 @@ static func stop() -> void:
 func report() -> Dictionary:
 	if _monitoring == null or not is_instance_valid(_monitoring):
 		return {}
+	_sync_default_sink()
 	return _monitoring.call("report")
 
 
@@ -276,6 +282,7 @@ func _exit_tree() -> void:
 func finish() -> void:
 	if _finished:
 		return
+	_sync_default_sink()
 	_sample_transport_traffic(Time.get_ticks_usec(), true)
 	_finished = true
 	if is_instance_valid(_sink) and _sink.has_method("_retire_gameplay_pressure"):
@@ -311,6 +318,9 @@ func _ready() -> void:
 	_monitoring._delivery_provider = _delivery_snapshot
 	_monitoring._delivery_credit_provider = _delivery_snapshot.bind(false)
 	_monitoring._context_provider = _refresh_diagnostic_context
+	if not _server_observer:
+		_monitoring._shader_warmup_provider = _peek_shader_warmups
+		_monitoring._shader_warmup_commit = _commit_shader_warmups
 	_diagnostic_runtime = get_node_or_null(MOVE_SYNC_PATH)
 	_monitoring._source_role = "server" if _server_observer else "client"
 	_monitoring.set_tags(_diagnostic_tags)
@@ -325,7 +335,10 @@ func _ready() -> void:
 	if _server_observer:
 		_monitoring.stdout_enabled = true
 		_monitoring.set_tags({"game_id": str(ProjectSettings.get_setting("platform_sdk/game_id", ""))})
+	if _sink != null:
+		_custom_sink = true
 	_sink = null if _server_observer else _resolve_sink()
+	_default_sink = null if (_server_observer or _custom_sink) else _sink
 	_monitoring.call("attach_event_sink", _sink)
 	if is_instance_valid(_sink) and _sink.has_method("_begin_gameplay_pressure"):
 		_sink.call("_begin_gameplay_pressure")
@@ -369,6 +382,7 @@ func _process(_delta: float) -> void:
 		var rtt_ms := float(_network_time.get("remote_rtt")) * 1000.0
 		if rtt_ms > 0.0:
 			_monitoring.record_rtt(rtt_ms)
+	_sync_default_sink()
 	_sample_transport_traffic(now_us)
 	_sample_upload_pressure(now_us / 1000)
 	_monitoring._report_if_due(now_us)
@@ -589,7 +603,7 @@ func _trim_owner_positions() -> void:
 func _resolve_sink() -> Variant:
 	var sink: Variant = _sink
 	if sink == null:
-		var platform := get_node_or_null(PLATFORM_PATH)
+		var platform := _resolve_platform()
 		if platform == null:
 			return null
 		sink = platform.get("telemetry")
@@ -597,6 +611,52 @@ func _resolve_sink() -> Variant:
 		return null
 	_declare_separate_host_names(sink)
 	return sink
+
+
+func _resolve_platform() -> Node:
+	if not is_instance_valid(_platform_node):
+		_platform_node = get_node_or_null(PLATFORM_PATH)
+	return _platform_node
+
+
+func _sync_default_sink() -> void:
+	if _server_observer or _custom_sink or _finished or not is_instance_valid(_monitoring):
+		return
+	if _sink != _default_sink or _monitoring.get("_sink") != _default_sink:
+		return
+	var platform := _resolve_platform()
+	var live_sink: Variant = platform.get("telemetry") if is_instance_valid(platform) else null
+	if live_sink == _default_sink:
+		return
+	if _pressure_observing and is_instance_valid(_default_sink) and _default_sink.has_method("_retire_gameplay_pressure"):
+		_default_sink.call("_retire_gameplay_pressure")
+	_pressure_observing = false
+	_default_sink = live_sink
+	_sink = live_sink
+	if is_instance_valid(_sink):
+		_declare_separate_host_names(_sink)
+	_monitoring.call("attach_event_sink", _sink)
+	if is_instance_valid(_sink) and _sink.has_method("_begin_gameplay_pressure"):
+		_sink.call("_begin_gameplay_pressure")
+		_pressure_observing = true
+
+
+func _peek_shader_warmups() -> Dictionary:
+	var platform := get_node_or_null(PLATFORM_PATH)
+	if is_instance_valid(platform) and platform.has_method("_peek_pending_shader_warmups"):
+		var raw: Variant = platform.call("_peek_pending_shader_warmups")
+		if raw is Dictionary:
+			return raw
+	return {}
+
+
+func _commit_shader_warmups(cursor: Variant) -> void:
+	if not cursor is Dictionary:
+		return
+	var platform := get_node_or_null(PLATFORM_PATH)
+	if is_instance_valid(platform) and platform.has_method("_commit_pending_shader_warmups"):
+		var cur: Dictionary = cursor
+		platform.call("_commit_pending_shader_warmups", int(cur.get("epoch", -1)), int(cur.get("max_seq", 0)))
 
 
 ## The standalone telemetry host only accepts these names, and a batch carrying an

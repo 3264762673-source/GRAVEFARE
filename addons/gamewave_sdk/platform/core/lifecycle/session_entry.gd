@@ -25,6 +25,7 @@ signal _initialization_observed(result: SdkDataResult)
 signal _start_finished(result: SdkDataResult)
 signal _leave_finished(result: SdkDataResult)
 signal _retirement_finished
+signal _host_exit_committed
 
 const MultiplayerProtocol := preload("res://addons/gamewave_sdk/platform/protocol/clients/multiplayer_client.gd")
 const ConnectionCodec := preload("res://addons/gamewave_sdk/platform/protocol/codec/connection_codec.gd")
@@ -40,6 +41,9 @@ const ENTRY_PROCESS_GAP_MSEC := 10000
 ## lobby reconnect window. Keep entry alive while the replacement starts.
 const WORLD_ENTRY_RETRY_WINDOW_MSEC := 90000
 const REJOIN_CONFLICT_WINDOW_MSEC := 30000
+# Leave time for the last request and its response, plus timer/frame jitter.
+const REJOIN_CONFLICT_REQUEST_RESERVE_MSEC := 250
+const REJOIN_CONFLICT_MIN_DISPATCH_MSEC := 100
 const REENTER_LEAVE_TIMEOUT_MSEC := 5000
 const WORLD_ENTRY_RETRY_DELAYS := [0.5, 1.0, 2.0, 3.0, 5.0]
 
@@ -67,6 +71,30 @@ static func _world_gameplay_snapshots_fresh(platform: Node, fallback: bool = fal
 		return fallback
 	return not entry._entry_observation_scope(platform, platform.net_session.connection_context).is_empty() \
 		and entry._gameplay_snapshots_fresh.call()
+
+# Snapshot the entry owner before user callbacks can install a successor.
+static func _capture_host_exit_entry(platform: Node) -> WeakRef:
+	return _owners.get(platform.get_instance_id())
+
+static func _host_exit_entry_current(platform: Node, captured: WeakRef) -> bool:
+	var current: WeakRef = _capture_host_exit_entry(platform)
+	# Explicit local close during the exit listener is fine; a successor is not.
+	return current == null or current.get_ref() == null \
+		or (captured != null and captured.get_ref() == current.get_ref())
+
+func _commit_host_exit() -> void:
+	if not is_instance_valid(_platform) or not _platform is Lifecycle or not _platform._shutdown_started:
+		return
+	var owner := _capture_host_exit_entry(_platform)
+	if _closed or _leave_started or not _owns_scope or owner == null or owner.get_ref() != self \
+			or not _connection_owned or _connection_key.is_empty() \
+			or _connection_key != _platform.game.current_connection_key() or _bound_net_session != _platform.net_session:
+		return
+	# Mark the local retirement before invoking the gameplay wrapper. Its
+	# close() may reenter cancel(); the platform owns shared cleanup now.
+	_host_exit_retiring = true
+	_host_exit_committed.emit()
+	_retire(_cancelled())
 
 var _platform: Node
 var _platform_id := 0
@@ -99,6 +127,7 @@ var _initial_peer_resume_deadline := 0
 var _result: SdkDataResult
 var _initialization_result: SdkDataResult
 var _retiring := false
+var _host_exit_retiring := false
 var _leave_started := false
 var _leave_result: SdkDataResult
 var _entry_delay_wait: _BoundedLeaveWait
@@ -205,6 +234,8 @@ func start_session() -> SdkDataResult:
 		return _finish(_cancelled())
 	if not is_instance_valid(_platform) or not is_inside_tree():
 		return _finish(SdkDataResult.failure("PLATFORM_UNAVAILABLE", "A live Platform and SceneTree are required", 503))
+	if _platform is Lifecycle and _platform._shutdown_started:
+		return _finish(_cancelled())
 	_world_shard_id = str(_options.get("world_shard_id", "")).strip_edges()
 	_session_id = str(_options.get("session_id", "")).strip_edges()
 	# An explicit WorldShard overrides launch defaults; two explicit targets fail.
@@ -626,7 +657,9 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 			entry_deadline = int(staged.deadline_msec)
 		if conflict_failure != null:
 			entry_deadline = mini(entry_deadline, conflict_deadline)
-			if Time.get_ticks_msec() >= entry_deadline: return _abandon_reentry(conflict_failure)
+			if _world_control_revision > 0: entry_deadline = mini(entry_deadline, _world_control_deadline)
+			if entry_deadline - Time.get_ticks_msec() <= REJOIN_CONFLICT_MIN_DISPATCH_MSEC:
+				return _abandon_reentry(conflict_failure)
 			if not current_control.call() or _world_generation != _platform.world.context_generation():
 				return _relinquish_world_ownership(SdkDataResult.failure("CONNECTION_CANCELLED", "World re-entry lost ownership", 409))
 		var revision := _world_control_revision
@@ -767,7 +800,11 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 					staged.world_deadline_known = true
 				var remaining := conflict_deadline - Time.get_ticks_msec()
 				var delay := float(WORLD_ENTRY_RETRY_DELAYS[mini(entry_attempt, WORLD_ENTRY_RETRY_DELAYS.size() - 1)])
-				if remaining <= int(delay * 1000): return _abandon_reentry(conflict_failure)
+				# Normal backoff is unchanged whenever it fits with room for the
+				# request. Shorten the tail, not the absolute conflict deadline.
+				if remaining <= REJOIN_CONFLICT_REQUEST_RESERVE_MSEC:
+					return _abandon_reentry(conflict_failure)
+				delay = minf(delay, float(remaining - REJOIN_CONFLICT_REQUEST_RESERVE_MSEC) / 1000.0)
 				# Replaying an ACTIVE membership receipt cannot set Reenter once the
 				# Visit starts closing. Only a definitive refusal on a fixed target
 				# permits a fresh reservation. Keep the staged payload and deadline.
@@ -1340,7 +1377,7 @@ func _simulation_control_ready() -> bool:
 
 ## Stop local callbacks and owned resources. Membership departure is explicit.
 func cancel() -> void:
-	_abandon_reentry()
+	if not _host_exit_retiring: _abandon_reentry()
 	_retire(_cancelled())
 	if _leave_started and _leave_result == null:
 		var departing_peer := _departing_peer
@@ -1413,14 +1450,14 @@ func _retire(result: SdkDataResult) -> void:
 	# Capture the original pause and membership before peer teardown unbinds
 	# lifecycle notifications. Explicit leave already owns its own result.
 	var interrupted: Lifecycle.WorldControlRecoveryOwner
-	if _world_owned and _owns_scope and not _leave_started and _retirement_current(_retirement_scope) and _platform is Lifecycle:
+	if not _host_exit_retiring and _world_owned and _owns_scope and not _leave_started and _retirement_current(_retirement_scope) and _platform is Lifecycle:
 		interrupted = _platform._take_interrupted_world_control()
 	_closed = true
 	_retiring = true
 	if is_instance_valid(_platform) and _platform is Lifecycle:
 		_platform._retire_session_options(_initialization_current)
 	_initialization_current = Callable()
-	_release_transfer_control(false, _retirement_current(_retirement_scope))
+	_release_transfer_control(false, not _host_exit_retiring and _retirement_current(_retirement_scope))
 	_clear_initial_world_entry()
 	_room_recovery_pending = false
 	_room_recovery_until = 0
@@ -1432,7 +1469,7 @@ func _retire(result: SdkDataResult) -> void:
 		remove_child(_peer_session)
 		_peer_session.queue_free()
 	_peer_session = null
-	if _owns_scope and _retirement_current(_retirement_scope):
+	if not _host_exit_retiring and _owns_scope and _retirement_current(_retirement_scope):
 		if _connection_owned:
 			if _retirement_scope.game is PlatformGameAdapter:
 				_retirement_scope.game._cancel_connection_guarded(func() -> bool: return _retirement_current(_retirement_scope, 1))

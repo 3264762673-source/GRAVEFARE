@@ -105,11 +105,12 @@ do not automatically migrate existing game scenes, models or synchronization mod
 | Persistent rankings | [Leaderboards](leaderboards.md) |
 | Owner-adjustable gameplay values | [Game Config](game-config.md) |
 | Server-emitted owner analytics | [Custom metrics](custom-metrics.md) |
-| Capture funnel steps, currency changes and rejected actions | [Server business events](custom-metrics.md#record-an-individual-business-event) |
+| Capture funnel steps, currency changes and rejected actions | [Client observations](custom-metrics.md#record-a-client-observation) or [server business events](custom-metrics.md#record-an-individual-business-event) |
 | Correlate client, server and custom World stream lag | [Lag diagnostics](lag-diagnostics.md) |
 | Control diagnostic verbosity and read runtime logs | [Log levels](logging.md) |
 | Inspect local logs and current client diagnostics | [Client console](console.md) |
-| Record client running time, including standalone single-player Apps | [Client running time](playtime.md) |
+| Set `GameWave.PlayState` for `first_playable_frame` and measure effective playtime and client running time, including single-player | [Play state and client running time](playtime.md) |
+| Prepare a waiting scene for host preview | [Optional host preview](playtime.md#optional-host-preview) |
 | Bound client objects, effects, caches and presentation work | [Client work and object budgets](client-work.md) |
 
 ## Optional and advanced paths

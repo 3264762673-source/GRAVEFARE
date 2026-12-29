@@ -20,11 +20,16 @@ var _warmup_prev_disable_3d := false
 var _warmup_suspended_viewport: Viewport
 
 
+var _reported_state := GameWave.PlayState.WAITING
+
+
 func _enter_tree() -> void:
+	super._enter_tree()
 	_prepare_locale()
 
 
 func _ready() -> void:
+	_wait_for_entry()
 	var server_mode := OS.has_feature("dedicated_server") or "--server" in OS.get_cmdline_user_args()
 	if not server_mode and _single_player_mode():
 		await _enter_campaign()
@@ -69,6 +74,10 @@ func _ready() -> void:
 			get_tree().quit(1))
 		return
 	_install_client_console()
+	if DisplayServer.get_name() != "headless":
+		var packs: Node = load("res://game/greyline/quality/field_delivery.gd").install(self)
+		if packs != null:
+			packs.attach_world_fonts(ThemeDB.get_project_theme())
 	var bold := ThemeDB.get_project_theme().get_font("font", "Heading") as FontVariation
 	if bold != null and bold.has_meta("remote_fonts"):
 		var font_loader = load("res://client/dynamic_bold_font.gd").new()
@@ -107,9 +116,23 @@ func _single_player_mode() -> bool:
 func _queue_config(snapshot: GameConfigSnapshot) -> void:
 	_pending_config = snapshot.copy() if snapshot != null else null
 
+func _report_state(value: GameWave.PlayState) -> void:
+	if value != _reported_state:
+		_reported_state = value
+		GameWave.set_play_state(value)
+
+
 func _process(_delta: float) -> void:
-	if gameplay_input_blocked() and session != null and session.is_ready():
-		session.set_input(neutral_input())
+	if session != null and session.is_ready():
+		var blocked := gameplay_input_blocked() or _warmup_suspended_3d
+		if blocked:
+			session.set_input(neutral_input())
+		if MoveSync.mine() == null:
+			_report_state(GameWave.PlayState.WAITING)
+		elif not blocked:
+			_report_state(GameWave.PlayState.PLAYING)
+		elif _reported_state == GameWave.PlayState.PLAYING:
+			_report_state(GameWave.PlayState.INPUT_BLOCKED)
 	if _pending_config == null: return
 	var revision := _pending_config.revision
 	_pending_config = null
@@ -171,6 +194,7 @@ func _start_session() -> GameSession:
 	session.on_failed.connect(func(error: SessionResult) -> void:
 		if not is_instance_valid(session) or active != session.get_instance_id():
 			return
+		_report_state(GameWave.PlayState.WAITING)
 		_storage.clear_progress()
 		if error.code == "INACTIVITY_TIMEOUT":
 			_restore_3d_after_warmup()
@@ -294,6 +318,7 @@ func leave() -> void:
 	_storage.clear_progress()
 	_hud.show_status("leaving", true)
 	var operation := retiring.leave()
+	_report_state(GameWave.PlayState.WAITING)
 	if not operation.is_done():
 		await operation.completed
 	if session != retiring:
@@ -325,3 +350,5 @@ func _exit_tree() -> void:
 		_shader_warmup.call("cancel")
 	if is_instance_valid(session):
 		session.close()
+	if _hud != null:
+		GameWave.set_play_state(GameWave.PlayState.PLAYING)

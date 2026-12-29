@@ -2,6 +2,7 @@ extends Control
 ## A child of FieldCover. It owns one silent decoder, never the loading gate.
 ## Keep the previously drawn texture across a swap to the approved ambient loop.
 
+const AdaptiveFrame = preload("res://game/hud/adaptive_frame.gd")
 const CINEMA := "res://assets/client/greyline/cinema/transit"
 # Exact approved main / ambient byte counts. Reject truncated files before decoding.
 const VERSIONS := {
@@ -29,7 +30,7 @@ var _focused := true
 var _window_active := true
 var _awake := true
 var _mobile := false
-var _margins := Vector4.ZERO
+var _picture_rect := Rect2()
 var _percent: int = -1
 var _reading := ""
 
@@ -106,9 +107,10 @@ func _project() -> void:
 	_changing = false
 	var suffix := ".ogv" if _cycle == 0 else "_tail.ogv"
 	var path := CINEMA + str(_chapter - 1) + str(_chapter) + suffix
+	path = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), path)
 	var sizes: Vector2i = VERSIONS[_chapter]
 	var bytes := sizes.x if _cycle == 0 else sizes.y
-	if not ClassDB.class_exists("VideoStreamTheora") or not ResourceLoader.exists(path):
+	if not ClassDB.class_exists("VideoStreamTheora") or path.is_empty() or not FileAccess.file_exists(path):
 		close("fail")
 		return
 	var file := FileAccess.open(path, FileAccess.READ)
@@ -181,11 +183,13 @@ func _refresh() -> void:
 
 func _layout() -> void:
 	var safe: Vector4 = _controls.safe_insets()
-	if _margins != safe:
-		_margins = safe
-		_inset.add_theme_constant_override(&"margin_left", 38 + ceili(safe.x))
-		_inset.add_theme_constant_override(&"margin_right", 38 + ceili(safe.z))
-		_inset.add_theme_constant_override(&"margin_bottom", 30 + ceili(safe.w))
+	var frame := AdaptiveFrame.picture(size, safe, 854.0 / 480.0)
+	if frame == _picture_rect:
+		return
+	_picture_rect = frame
+	_inset.add_theme_constant_override(&"margin_left", 32 + ceili(frame.position.x))
+	_inset.add_theme_constant_override(&"margin_right", 32 + ceili(size.x - frame.end.x))
+	_inset.add_theme_constant_override(&"margin_bottom", 26 + ceili(size.y - frame.end.y))
 
 
 func _notification(what: int) -> void:

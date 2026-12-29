@@ -52,6 +52,7 @@ var _kind: SimulationKind
 var _state: SimState
 var _step: SimulationStep
 var _step_controls: SimInput
+var _default_control_values: Array = []
 var _state_fields: Dictionary[String, SimulationField] = {}
 var _control_fields: Dictionary[String, SimulationField] = {}
 var _motion_properties: Array[String] = []
@@ -89,6 +90,7 @@ func _bind_kind(kind: SimulationKind) -> Error:
 	_state_fields.clear()
 	_control_fields.clear()
 	_history_controls.clear()
+	_default_control_values = []
 	for field: SimulationField in _schema.fields:
 		_state_fields[STATE_PREFIX + field.field_name] = field
 	if kind.controls_schema != null:
@@ -104,8 +106,10 @@ func _bind_kind(kind: SimulationKind) -> Error:
 	for property: String in _motion_properties:
 		_presentation_fields.append(StringName(_presentation_property(property)))
 	if kind.controls_schema != null:
-		_history_controls = _controls_values(kind.controls_schema.record_script.new() as SimInput)
+		var defaults := kind.controls_schema.record_script.new() as SimInput
+		_history_controls = _controls_values(defaults)
 		if _history_controls.size() != _control_fields.size(): return ERR_INVALID_DATA
+		_default_control_values = SimulationCodec._field_values(defaults, kind.controls_schema)
 	# One direct shape is the ordinary scene authoring default. Snapshot it once;
 	# later presentation or scene edits cannot switch the registered query shape.
 	if collision_profiles.is_empty() and collision_profiles_2d.is_empty() and collision_shape == null and collision_shape_2d == null and get_parent() != null:
@@ -380,6 +384,7 @@ func _retire() -> void:
 	_kind = null
 	_step = null
 	_step_controls = null
+	_default_control_values = []
 	_state_fields.clear()
 	_control_fields.clear()
 	_motion_properties.clear()

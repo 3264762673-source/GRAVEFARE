@@ -16,6 +16,8 @@ class Refresh extends RefCounted:
 class PurchaseRun extends RefCounted:
 	var active := true
 	var submitted := false
+	var observer: ClientHttp.ObservationOwner
+	var sku := ""
 	var request_id: String
 	var result: Dictionary = {}
 
@@ -152,7 +154,7 @@ static func _retired_call(operation: String, reply: Dictionary = {}) -> Dictiona
 
 func request(operation: String, body: Dictionary) -> Dictionary:
 	if operation == "commerce.get_products":
-		var owner: ClientHttp.PriceOwner = _http.price_owner(_binding) if is_instance_valid(_http) else null
+		var owner: ClientHttp.ObservationOwner = _http.observation_owner(_binding) if is_instance_valid(_http) else null
 		var result := await _request_products(body)
 		if result.code == 0: return result
 		var safe := _safe(result)
@@ -175,7 +177,14 @@ func request(operation: String, body: Dictionary) -> Dictionary:
 			if order.is_empty() or (frozen.has("platform_order_id") and order.platform_order_id != frozen.platform_order_id) or (frozen.has("purchase_attempt_id") and order.get("purchase_attempt_id") != frozen.purchase_attempt_id): return _failure(-7, "INVALID_COMMERCE_REPLY")
 			return {"code": 0, "data": order}
 		"commerce.confirm_order_delivery":
-			return await _report("orders/delivery-report", frozen) if Contract.delivery(frozen) else _failure(-4, "INVALID_INPUT")
+			if not Contract.delivery(frozen): return _failure(-4, "INVALID_INPUT")
+			var observer := _observation_owner()
+			var reply := await _report("orders/delivery-report", frozen)
+			var data: Variant = reply.get("data")
+			if frozen.delivery_result != "already_delivered" and not (data is Dictionary and data.get("idempotent") == true):
+				var confirmed: bool = reply.get("code") == 0 and data is Dictionary and data.get("delivery_status") == "DELIVERED" and frozen.delivery_result == "delivered"
+				_observe(observer, "commerce_delivery_result", frozen.product_id, "ok" if confirmed else "error")
+			return reply
 		"commerce.confirm_refund_processing":
 			return await _report("refunds/report", frozen) if Contract.refund(frozen) else _failure(-4, "INVALID_INPUT")
 	return _failure(-6, "NOT_SUPPORTED")
@@ -204,11 +213,22 @@ func _report(operation: String, frozen: Dictionary) -> Dictionary:
 	var replayed := await _call(operation, frozen)
 	return {"code": 0, "data": Contract.fields(replayed.data, REPORT_FIELDS)} if replayed.code == 0 else _safe(replayed)
 
+func _observation_owner() -> ClientHttp.ObservationOwner:
+	return _http.observation_owner(_binding, false) if is_instance_valid(_http) else null
+
+# Use only the frozen catalog ID and a closed outcome. Never queue an order,
+# request ID, error text or financial payload. Analytics failure is non-fatal.
+func _observe(owner: ClientHttp.ObservationOwner, event: String, sku: String, outcome: String) -> void:
+	if _closed or sku.is_empty() or not is_instance_valid(_http) or not _http.owns_observation(owner): return
+	GameWave.record_biz_event(event, {"sku": sku}, {"category": "commerce", "result": outcome})
+
 func _purchase_product(product: Dictionary) -> Dictionary:
 	if _closed: return _failure(-6, "CLIENT_CLOSED")
 	if _purchase != null: return _failure(-3, "COMMERCE_BUSY")
 	var run := PurchaseRun.new()
 	run.request_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	run.observer = _observation_owner()
+	if product.get("product_id") is String: run.sku = product.product_id
 	_purchase = run
 	_purchase_async(run, product.duplicate(true))
 	while run.result.is_empty() and not _closed and run.active:
@@ -216,6 +236,13 @@ func _purchase_product(product: Dictionary) -> Dictionary:
 	var result := run.result if not _closed else {}
 	var refused: bool = (result.get("code") == -6 and _symbol(result) == "NOT_SUPPORTED") or (result.get("code") == -3 and _symbol(result) == "COMMERCE_BUSY")
 	if not refused and (result.is_empty() or result.get("code", -1) != 0) and is_instance_valid(_host): _host._cancel_purchase(run.request_id)
+	if run.submitted and not _closed:
+		var outcome := "error"
+		if result.get("code") == 0 and result.get("data") is Dictionary:
+			match result.data.get("purchase_result"):
+				"success": outcome = "ok"
+				"cancelled": outcome = "cancel"
+		_observe(run.observer, "commerce_purchase_result", run.sku, outcome)
 	run.active = false
 	if _purchase == run: _purchase = null
 	return result if not result.is_empty() else _failure(-2, "PURCHASE_OUTCOME_UNKNOWN", {"purchase_attempt_id": run.request_id} if run.submitted else {})
@@ -228,6 +255,7 @@ func _purchase_async(run: PurchaseRun, product: Dictionary) -> void:
 		return
 	_host = host
 	run.submitted = true
+	_observe(run.observer, "commerce_purchase_started", run.sku, "ok")
 	var reply := await host.purchase({"request_id": run.request_id, "product": product, "server_id": _server_id})
 	if _closed or not run.active or _purchase != run: return
 	if reply.get("status") == "unavailable" and reply.get("reason") == "UNSUPPORTED":

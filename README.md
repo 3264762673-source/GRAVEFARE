@@ -24,6 +24,11 @@ a directional dash and finer one-pixel corrections on phones.
 
 ## Developer setup
 
+For the current GameWave 1.5.39 campaign use the
+[streamed release guide](docs/streaming-1539.md). It covers mobile tiers, Web
+delivery, shader checks and SDK events. Direct exports of the editable project
+keep the full offline asset set.
+
 This source snapshot keeps the GameWave checkpoint integration. The offline
 preview uses a separate build configuration. Use the bundled SDK and Godot 4.7.2.
 Before the first editor import, run `bash tools/install_webrtc_native.sh`.

@@ -49,8 +49,10 @@ var _selection_generation := 0
 var _closed := true
 var _close_reason := "HOST_UNAVAILABLE"
 var _local_departure := false
+var _preview: Node
 
-func _init(host: Object) -> void:
+func _init(host: Object, preview: Node = null) -> void:
+	_preview = preview
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_host = host
 	if not is_instance_valid(host): return
@@ -377,7 +379,7 @@ func _process(_delta: float) -> void:
 		if data_request != null and Time.get_ticks_msec() >= data_request.deadline_msec:
 			_data_pending.erase(wire_id)
 			data_request.complete(_error("HTTP_TIMEOUT"))
-	if _client_only and not _reported_entry and is_active():
+	if _client_only and not _reported_entry and (_preview == null or not _preview.blocks_observation()) and is_active():
 		var scene := get_tree().current_scene
 		if scene != null and scene.is_node_ready() and _host.has_method("report_gameplay_entered"):
 			_reported_entry = true

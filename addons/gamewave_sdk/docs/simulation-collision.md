@@ -646,7 +646,14 @@ only be skipped if **every** attached shape (box or supported convex hull)
 stays separated for the entire sweep. A missed movement contact can use the
 same side normal at a checked free pose to slide along the wall. This fallback
 handles hulls of up to 128 vertices within a shared 4096-vertex budget per
-trace or motion pass. It does not infer top or bottom contacts from a silhouette.
+trace or motion pass.
+
+During a vertical sweep the rounded end of the capsule can reach a horizontal
+rim before the capsule axis reaches the wall. Recovery requires an actual
+edge or vertex at the top or bottom of the hull, a verified crossing and a
+supporting plane. A nearby peak or the projected outline alone cannot establish
+contact. The trace can shorten a late native fraction. Movement slides on the
+rim normal, so grazing a wall does not grant floor support.
 Use matching rebuilt client and server packages. Existing calls stay the same.
 
 ## Native capsule movement at distant coordinates

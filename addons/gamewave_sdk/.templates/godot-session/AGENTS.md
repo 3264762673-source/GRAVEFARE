@@ -70,6 +70,24 @@ for explicit local rehearsal.
   its gameplay departure before retiring platform services; do not add another
   immediate quit/close handler to the same notification. Repeated close requests
   share the original bounded exit budget. Rebuild client packs after SDK updates.
+- Keep [first playable frame reporting](addons/gamewave_sdk/docs/playtime.md#first-playable-frame)
+  in the client branch of `client/session_root.gd` for both 2D and 3D.
+  Call `GameWave.set_play_state(GameWave.PlayState.WAITING)` in `_enter_tree()`
+  and repeat it at the start of `_ready()` before any await or draw. Platform
+  can initialize between these callbacks. Keep `WAITING` through failure, the retry screen and
+  the retry itself. Include any loading curtain or required save restore in
+  `gameplay_input_blocked()` so `GameWave.set_play_state(GameWave.PlayState.PLAYING)`
+  runs only when the session and local player are ready and gameplay accepts
+  input. Keep the `Player3D.is_gameplay_ready()` check for 3D entry. Report
+  `INPUT_BLOCKED` if a panel blocks input again. It can still delay
+  `first_playable_frame` if the host has not enabled input yet. Start
+  `session.leave()` before setting `WAITING` for reentry so the last interval
+  ends as `stopped`. Restore the default `PLAYING` on scene exit.
+- For [host preview](addons/gamewave_sdk/docs/playtime.md#optional-host-preview),
+  keep `GameWave.prepare_preview` in the client branch before any automatic
+  join. Complete required local warmup before registering. Defer all join
+  paths, including shader callbacks, until reveal. Use ordinary launch for
+  games that depend on server authorization to build their waiting scene.
 - [Inactivity departure](addons/gamewave_sdk/docs/session.md#inactivity-departure)
   is mandatory after 20 minutes without input. Games cannot disable or change it. SDK owns the centered localized dialog, Keep playing and
   Re-enter game buttons; do not duplicate them. The reentry button reloads the
@@ -329,25 +347,33 @@ inherit the SDK adapter explicitly; installation preserves their registration.
   never infer a release ID from a session ID. The platform widget owns the Game
   Config editor. Do not add a parameters button, editor panel or ownership query
   to the game HUD; only declare, watch, apply and acknowledge gameplay values.
+- For optional client analytics, follow the [client business event guide](addons/gamewave_sdk/docs/custom-metrics.md#record-a-client-observation).
+  Use `GameWave.record_biz_event()` once per observed action. Keep rewards and purchase confirmation independent of telemetry.
 - Downloaded content: use [resource packs](addons/gamewave_sdk/assets/docs/resource-packs.md).
 - 3D shader warmup: use the SDK's `GameWaveShaderWarmup` (`addons/gamewave_sdk/assets/shader_warmup.gd`)
   and read [shader warmup](addons/gamewave_sdk/assets/docs/shader-warmup.md).
-  `client/session_root.gd` already wires `GameWaveShaderWarmup` lazily on the client
-  branch when 3D geometry is present (zero startup overhead for 2D scenes and dedicated
-  servers), yielding one frame before Batch 1 so opening UI presents before cold shader
-  compilation, automatically adapting cold-compile batch sizes on ARM Mali
-  RenderingDevice GPUs and GLES3, and reporting `GameWave.set_play_state(GameWave.PlayState.WAITING)`
-  while 3D is suspended (restoring `GameWave.PlayState.PLAYING` on reveal, leave, failure
-  or exit) so `first_playable_frame` aligns with the actual gameplay reveal. If your game
-  adds its own loading curtain on top of `session_root.gd`, keep the same `WAITING` / `PLAYING`
-  pairing around curtain show and dismiss. Customize cameras, dynamic FX whitelists, or quality
-  tiers in `_configure_shader_warmup()`. Do **not** copy a private `shader_warmup.gd`
-  into game directories or fork SDK warmup orchestration; keep using
+  `client/session_root.gd` already wires `GameWaveShaderWarmup.prepare_shaders()` lazily on
+  the client branch when 3D geometry is present (zero startup overhead for 2D scenes and
+  dedicated servers), yielding one opening frame before cold compilation, handling offscreen
+  rendering, scaling normalization, GLES3/RD async prewarm, Metal/Mali GPU-adaptive cold
+  batching with gradual ramp-up and concurrent budget backoff, and starting the session at
+  the SDK-confirmed `session_start_ready` safe point (deferring automatically when
+  synchronous-fallback RD stalls on cold compilation). If game code checks non-blocking
+  async warmup capability directly, use `GameWaveShaderWarmup.is_shader_async_prewarm_supported()`
+  rather than `is_rd_backend()`. Restoring the viewport only removes the warmup input
+  block. Keep the first-entry checks above even when the scene needs no warmup. Customize
+  extra scenes, nodes, materials, shaders, environments, or a HostCore `plan_id` on the
+  `PrepareRequest` in `_configure_shader_warmup()`. Do **not** copy a private
+  `shader_warmup.gd` into game directories or fork SDK warmup orchestration; keep using
   `GameWaveShaderWarmup` so `gamewave sdk upgrade` applies warmup updates uniformly.
 - Server exports: follow [client and server resources](addons/gamewave_sdk/docs/server-resources.md).
   Keep pure presentation in `assets/client/`, fonts in `assets/fonts/`, and UI
   themes in `themes/`; preserve gameplay, collision and navigation resources.
-  Remove shared-entry references before excluding client-only resources, and
+  Keep `export_filter="customized"` and `customized_files={"res://": "strip"}`
+  on `Server Pack` so Godot strips visual and audio resources to lightweight
+  placeholders instead of shipping full textures, meshes and audio under
+  `all_resources`; mark shared server-read raw assets `"keep"` explicitly when
+  required. Remove shared-entry references before excluding client-only resources, and
   keep the dedicated-server theme empty. Keep `export_presets.cfg` exclusions
   aligned with `tools/server_resources.json`. Preserve the separate explicit SDK
   Markdown exclusions in Server Pack; do not broaden them to all addon docs or
@@ -401,7 +427,9 @@ inherit the SDK adapter explicitly; installation preserves their registration.
   missing fonts for selected languages. Keep theme, locale, font plan, licenses and
   bold resources consistent; never depend on system fonts or overwrite a local plan
   with the catalog script. Keep regular glyph coverage for dynamic player content,
-  remote bold fallback nonblocking and required ICU data in exports.
+  remote bold fallback nonblocking and required ICU data in exports. Decode
+  both cached and downloaded fonts on a worker. Keep bundled 400 fonts when
+  threads are unavailable. Only a live loader may publish the complete chain.
 - Use theme fonts and container-driven UI. Apply Arabic RTL to UI without mirroring
   gameplay. Keep raw state so `i18n.language_changed` can refresh text in place,
   preserving input and session state. The example also includes French and Spanish.
@@ -495,6 +523,12 @@ to an EntitySync scene. Keep this neutral template's 2D default unchanged when
 updating the SDK; the editable first-3D setup creates the composed integration.
 Generate the Typed catalog and update both endpoint builds after a schema/scene
 change. Life/actions, IO and rewards remain outside replay.
+EntitySync projects replicated orientation onto the root Player3D `quaternion`
+and Player3D does not reset child `character.rotation` or `character.transform`;
+prefer simulation `state.orientation` for shared facing, and explicitly undo any
+temporary client-only `character` local transform offset (restoring the scene's
+normal baseline transform) when leaving that state or resuming travel (see
+[root orientation vs. Character local transform](addons/gamewave_sdk/docs/character.md#root-orientation-vs-character-local-transform)).
 
 Before changing EntitySync collision layers, masks or prediction queries, read
 the installed [collision declaration and optimization guide](addons/gamewave_sdk/docs/simulation-collision.md#collision-declarations-and-automatic-prediction-optimization).

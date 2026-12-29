@@ -7,6 +7,11 @@ state late. Client clock recovery can soften what players see, but it cannot
 create server capacity. Bound the server's work instead of changing timing or
 prediction settings to hide overload.
 
+During catch-up the server can combine several unsent updates for the same
+visible entities. The newest update keeps eligible input timing feedback so
+the client can adjust its clock. Games keep sending controls through the
+existing session API. Sustained overload can still cause visible stalls.
+
 This guide covers game code that runs on the server and grows with the number of
 players, NPCs or map size: NPC and bot decisions, pathfinding, scans over many
 entities, spawning and periodic settlement. The SDK owns the tick clock,

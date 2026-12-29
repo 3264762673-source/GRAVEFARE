@@ -53,6 +53,9 @@ func _ready() -> void:
 	_settings_page.root.visibility_changed.connect(_settings_toggled)
 	resized.connect(_clear_contact)
 	resized.connect(_layout_station, CONNECT_DEFERRED)
+	var frame_source: Node = get_node_or_null("../../HudLayer/TouchControls")
+	if frame_source != null and frame_source.has_signal(&"safe_frame_changed"):
+		frame_source.connect(&"safe_frame_changed", _layout_station, CONNECT_DEFERRED)
 	GameText.language_changed.connect(_refresh_text)
 	_refresh_text()
 
@@ -231,6 +234,8 @@ func _build_settings() -> void:
 
 	var display: VBoxContainer = _pages[&"display"]
 	_choice(display, &"quality", GameSettings.QUALITY_LEVELS)
+	_controls[&"ui_scale"] = _slider(display, &"ui_scale", 1.0, 1.35, 0.05, func(v: float) -> void:
+		settings.set_value(&"ui_scale", v))
 	_controls[&"fov"] = _slider(display, &"fov", GameSettings.FOV_MIN, GameSettings.FOV_MAX, 1.0, func(v: float) -> void:
 		settings.set_value(&"fov", v)
 		_refresh_fov_label(v))
@@ -371,8 +376,8 @@ func _style_picker(picker: OptionButton) -> void:
 	popup.add_theme_color_override(&"font_pressed_color", PressSkin.BRASS)
 	popup.add_theme_color_override(&"font_outline_color", Color("0e141a"))
 	popup.add_theme_constant_override(&"outline_size", 4)
-	popup.add_theme_constant_override(&"v_separation", 12)
-	popup.add_theme_font_size_override(&"font_size", 24)
+	popup.add_theme_constant_override(&"v_separation", 18)
+	popup.add_theme_font_size_override(&"font_size", 27)
 
 
 func _station_case(panel: PanelContainer, title: Label) -> void:
@@ -398,6 +403,8 @@ func _station_mode() -> void:
 		_station_case(panel, title)
 	else:
 		panel.remove_theme_stylebox_override(&"panel")
+		panel.scale = Vector2.ONE
+		panel.pivot_offset = Vector2.ZERO
 		panel.texture_filter = TEXTURE_FILTER_PARENT_NODE
 		panel.oversampling_with_scale = OVERSAMPLING_WITH_SCALE_PARENT_NODE
 		panel.custom_minimum_size.x = 520.0
@@ -429,12 +436,13 @@ func _meter_theme() -> Theme:
 	_meters.set_icon(&"grabber_highlight", &"HSlider", preload("res://game/greyline/dials/StudWarm.tres"))
 	_meters.set_constant(&"center_grabber", &"HSlider", 0)
 	var rail: StyleBoxTexture = PressSkin.face(4)
-	rail.region_rect = Rect2(190, 797, 1070, 152)
+	var ratio := rail.texture.get_size() / Vector2(1621, 970)
+	rail.region_rect = Rect2(Vector2(190, 797) * ratio, Vector2(1070, 152) * ratio)
 	rail.content_margin_top = 9
 	rail.content_margin_bottom = 9
 	_meters.set_stylebox(&"slider", &"HSlider", rail)
 	var lamp: StyleBoxTexture = PressSkin.face(2)
-	lamp.region_rect = Rect2(176, 413, 1258, 18)
+	lamp.region_rect = Rect2(Vector2(176, 413) * ratio, Vector2(1258, 18) * ratio)
 	# The strip is wider than every rail. Tile mode crops the first copy at
 	# the native slider fill edge so the lit brass never scales with value.
 	lamp.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
@@ -444,7 +452,7 @@ func _meter_theme() -> Theme:
 	# includes the gap on the left, keeping the brass clear of nearby plates.
 	for state: StringName in [&"scroll", &"grabber", &"grabber_highlight", &"grabber_pressed"]:
 		var slot := PressSkin.face(2)
-		slot.region_rect = Rect2(105, 820 if state == &"scroll" else 443, 32, 108)
+		slot.region_rect = Rect2(Vector2(105, 820 if state == &"scroll" else 443) * ratio, Vector2(32, 108) * ratio)
 		slot.content_margin_left = 12.0
 		slot.content_margin_right = 12.0
 		slot.expand_margin_left = -10.0
@@ -476,30 +484,39 @@ func _layout_station() -> void:
 	var room: Vector2 = size - Vector2(safe.x + safe.z, safe.y + safe.w)
 	var portrait: bool = room.y > room.x
 	if not settings_open():
-		_fit_pause(room, portrait)
+		_fit_pause(room, portrait, safe)
 		return
 	var panel: PanelContainer = _settings_page.panel
 	_captions[&"tab_keys"].visible = not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 			or (pad != null and pad.force_visible))
-	var zoom := clampf((room.x - 32.0) / 1080.0, 0.2, 1.22 if portrait else 1.0)
+	var preferred: float = settings.ui_scale if settings != null else 1.0
+	var zoom := clampf(minf((room.x - 44.0) / 1080.0, (room.y - 32.0) / (925.0 if portrait else 589.0)), 0.2, preferred)
 	_fit_controls(portrait)
-	panel.custom_minimum_size.x = 1080.0
-	_scroll.custom_minimum_size.y = minf(room.y / zoom - 104.0, 1040.0 if portrait else 590.0)
+	panel.custom_minimum_size.x = clampf((room.x - 58.0) / zoom, 1080.0, 1230.0)
+	_scroll.custom_minimum_size.y = maxf(188.0, minf((room.y - 40.0) / zoom - 68.0, 1110.0 if portrait else 590.0))
+	var required := panel.get_combined_minimum_size()
+	zoom = minf(zoom, minf((room.x - 32.0) / required.x, (room.y - 32.0) / required.y))
 	panel.pivot_offset = panel.get_combined_minimum_size() * 0.5
 	panel.scale = Vector2.ONE * zoom
 	UiKit.pin(panel, PRESET_CENTER, Vector2(safe.x - safe.z, safe.y - safe.w) * 0.5)
 
 
 ## The mission log owns this same panel while the two pages are open.
-func _fit_pause(room: Vector2, portrait: bool) -> void:
+func _fit_pause(room: Vector2, portrait: bool, safe: Vector4) -> void:
 	var sheet: Control = _pause.root.get_node_or_null("QuestLog/Sheet")
 	if sheet != null and sheet.visible:
 		return
 	var panel: PanelContainer = _pause.panel
-	var zoom: float = clampf(minf((room.x - 32.0) / 520.0, room.y / 930.0), 1.0, 2.0) if portrait else 1.0
+	var zoom := clampf(minf((room.x - 32.0) / 520.0, room.y / 930.0), 1.0, 2.0) if portrait else 1.0
 	panel.custom_minimum_size.x = roundf(520.0 * zoom)
 	_size_pause(zoom)
-	UiKit.pin(panel, PRESET_CENTER)
+	var extent := panel.get_combined_minimum_size()
+	var gap := minf(room.y * 0.24, (164.0 if portrait and room.y > 1460.0 else 92.0))
+	var extra := minf((room.y - gap - 22.0) / extent.y, (room.x - 40.0) / extent.x)
+	var preferred: float = settings.ui_scale if settings != null else 1.0
+	panel.pivot_offset = extent * 0.5
+	panel.scale = Vector2.ONE * minf(extra, 1.02 if portrait else preferred)
+	UiKit.pin(panel, PRESET_CENTER, Vector2(safe.x - safe.z, safe.y - safe.w + gap - 10.0) * 0.5)
 
 
 ## Rasterize the type at its final size. Doubling a tiny canvas on a narrow
@@ -515,7 +532,7 @@ func _size_pause(zoom: float) -> void:
 ## A rotated phone has much more space between the caption and the Back action.
 ## Keep each rail's touch area as tall as the other controls on that screen.
 func _fit_controls(portrait: bool) -> void:
-	var size_px: int = 32 if portrait else 25
+	var size_px: int = 34 if portrait else 28
 	var target := 148.0 if portrait else 88.0
 	for tab: Button in _tabs.values():
 		tab.custom_minimum_size.y = target
@@ -528,7 +545,7 @@ func _fit_controls(portrait: bool) -> void:
 		page.add_theme_constant_override(&"separation", 16 if portrait else 10)
 	if not portrait:
 		_pages[&"controls"].add_theme_constant_override(&"separation", 3)
-	_meters.set_font_size(&"font_size", &"Label", 31 if portrait else int(UiKit.token("size_body")))
+	_meters.set_font_size(&"font_size", &"Label", 33 if portrait else 27)
 	_buttons[&"back"].custom_minimum_size.y = target
 	_buttons[&"back"].add_theme_font_size_override(&"font_size", size_px)
 	for control: Control in _controls.values():
@@ -605,6 +622,7 @@ func _refresh_text() -> void:
 	_captions[&"touch_sensitivity"].text = GameText.text("settings.touch", "Touch sensitivity", {})
 	_controls[&"touch_layout"].text = GameText.text("field.grip.layout", "Touch layout", {})
 	_captions[&"camera_strength"].text = GameText.text("settings.camera", "Camera feedback strength", {})
+	_captions[&"ui_scale"].text = GameText.text("settings.ui_scale", "Interface size", {})
 	_captions[&"flash_strength"].text = GameText.text("field.grip.flash", "Flash intensity", {})
 	_captions[&"vibration"].text = GameText.text("field.grip.vibration", "Phone vibration", {})
 	_captions[&"impact_detail"].text = GameText.text("field.grip.detail", "Extra impact and scan effects", {})
@@ -665,6 +683,7 @@ func _sync_controls() -> void:
 	(_controls[&"mouse_sensitivity"] as HSlider).set_value_no_signal(settings.mouse_sensitivity)
 	(_controls[&"touch_sensitivity"] as HSlider).set_value_no_signal(settings.touch_sensitivity)
 	(_controls[&"camera_strength"] as HSlider).set_value_no_signal(settings.camera_strength)
+	(_controls[&"ui_scale"] as HSlider).set_value_no_signal(settings.ui_scale)
 	(_controls[&"flash_strength"] as HSlider).set_value_no_signal(settings.flash_strength)
 	(_controls[&"vibration"] as CheckButton).set_pressed_no_signal(settings.vibration)
 	(_controls[&"impact_detail"] as CheckButton).set_pressed_no_signal(settings.impact_detail)

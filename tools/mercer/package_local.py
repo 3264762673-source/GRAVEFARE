@@ -36,7 +36,7 @@ finally:
     sys.path.pop(0)
 
 IDS = {"world": "g_b903c9a70c79", "client_only": "g_c7deafff86c3"}
-SDK = "1.5.30"
+SDK = "1.5.39"
 MAC_ZIP = "Gravefare-Mac-arm64.zip"
 WEB_ZIP = "Gravefare-Web.zip"
 APP = "Gravefare.app"

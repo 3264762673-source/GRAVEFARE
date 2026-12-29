@@ -2,6 +2,7 @@ extends Control
 ## A page inside the existing pause modal. Gameplay, the mission's waypoint
 ## selection, the input lock, and the resume command keep their original owners.
 
+const AdaptiveFrame = preload("res://game/hud/adaptive_frame.gd")
 const PressSkin = preload("res://game/greyline/dials/press_skin.gd")
 const GreyLine = preload("res://game/greyline/through/grey_line.gd")
 const UiKit = preload("res://ui/ui_kit.gd")
@@ -18,7 +19,9 @@ var _settings: Control
 var _last_safe := Vector4.ZERO
 var _received: Array[Story.Caption] = []
 var _reading := false
-var _map_height := 0.0
+var _expanded := false
+@onready var _map: Button = $Sheet/Page/Plan/Map
+@onready var _chart: Control = $Sheet/Page/Plan/Map/Chart
 var _older := 0
 var _regular_width: float
 var _regular_sampling := OVERSAMPLING_WITH_SCALE_PARENT_NODE
@@ -58,12 +61,16 @@ func bind(hud: Control, tab: Button, panel: Control, settings: Control) -> void:
 	for button: Button in [_radio, _earlier, _later]:
 		PressSkin.fit(button, false, true, 3.0)
 	_radio.pressed.connect(_toggle_calls)
+	_map.pressed.connect(_toggle_map)
 	_earlier.pressed.connect(_turn_calls.bind(1))
 	_later.pressed.connect(_turn_calls.bind(-1))
 	_settings.visibility_changed.connect(_sync_settings)
 	get_parent().visibility_changed.connect(_sync_pause)
 	# The touch layer updates device insets on the same resize notification.
 	resized.connect(_arrange, CONNECT_DEFERRED)
+	var frame_source: Node = _hud.get_node_or_null("../TouchControls")
+	if frame_source != null and frame_source.has_signal(&"safe_frame_changed"):
+		frame_source.connect(&"safe_frame_changed", _arrange, CONNECT_DEFERRED)
 	GameText.language_changed.connect(_refresh)
 	$Sheet/Page/Header/Emblem.draw.connect(_emblem)
 	$Sheet/Page/Rule.draw.connect(_rule)
@@ -99,6 +106,7 @@ func _sync_pause() -> void:
 	if _sheet.visible:
 		_restore_menu()
 	_sheet.hide()
+	_expanded = false
 	_received.clear()
 	_entry.show()
 	_sync_settings()
@@ -124,6 +132,7 @@ func _restore_menu() -> void:
 
 func _show_page() -> void:
 	_reading = false
+	_expanded = false
 	_older = 0
 	set_process(true)
 	_entry.hide()
@@ -139,54 +148,56 @@ func _arrange() -> void:
 	var safe: Vector4 = pad.safe_insets()
 	var portrait: bool = pad.is_portrait()
 	_last_safe = safe
-	var factor: float = 2.1 if portrait and size.y > size.x else 1.0
+	var frame := AdaptiveFrame.safe_rect(size, safe)
+	var room := frame.size
+	var factor: float = minf(2.0, room.y * 0.24 / 78.0) if portrait else minf(pad.interface_scale(), 1.14)
 	_entry.pivot_offset = _entry.size * 0.5
-	_entry.scale = Vector2.ONE * factor
-	var top: float = safe.y + 8.0 + _entry.size.y * (factor - 1.0) * 0.5
-	_entry.position.y = maxf(top, roundf((size.y - _panel.size.y) * 0.25 - _entry.size.y * 0.5))
+	_entry.scale = Vector2.ONE * AdaptiveFrame.fit(room - Vector2(32, 16), _entry.size, factor)
+	_entry.position = Vector2(frame.get_center().x - _entry.size.x * 0.5,
+			safe.y + 8.0 + _entry.size.y * (_entry.scale.y - 1.0) * 0.5)
 	if not _sheet.visible:
 		return
-	var width: float = size.x - safe.x - safe.z - 54.0
-	var centre := Vector2((safe.x - safe.z) * 0.5, (safe.y - safe.w) * 0.5)
-	if portrait:
-		_stack(centre, width, size.y - safe.y - safe.w)
-		return
-	_panel.oversampling_with_scale = _regular_sampling
-	var minimum: float = maxf(346.0, _panel.get_minimum_size().x)
-	var menu: float = clampf(width - GUTTER - 712.0, minimum, maxf(minimum, 424.0))
-	var book: float = minf(768.0, width - GUTTER - menu)
-	_panel.custom_minimum_size.x = menu
-	var height := _panel.get_combined_minimum_size().y
-	_sheet.custom_minimum_size = Vector2(book, maxf(height, _map_height if _reading else 0.0))
-	# Content can be wider than requested after a language or inset change.
+	var available := room - Vector2(44, 24)
+	var centre := frame.get_center() - size * 0.5
+	var stacked := portrait or available.y > available.x * 1.02
+	var preferred: float = pad.interface_scale()
+	var minimum := maxf(342.0, _panel.get_minimum_size().x)
+	var menu := clampf(available.x * 0.295, minimum, maxf(minimum, 416.0))
+	var book := clampf(available.x - GUTTER - menu, 740.0, 1400.0)
+	if stacked:
+		book = clampf(available.x / 1.45, 760.0, 960.0)
+		menu = book
+	elif available.y > 800.0:
+		# Leave some width to enlarge text and buttons on tablets.
+		book = maxf(740.0, book / minf(preferred, 1.10))
+	var height := clampf(available.y, 608.0, 760.0)
+	if stacked:
+		height = clampf(available.y * 0.46, 710.0, 940.0)
+	var plan := Vector2(roundf(clampf(book * 0.45, 304.0, 650.0)), 172.0)
+	if _expanded:
+		plan = Vector2(0, 312)
+	_map.custom_minimum_size = plan
+	_panel.custom_minimum_size.x = roundf(menu)
+	_sheet.custom_minimum_size = Vector2(roundf(book), roundf(height))
+	# Measure after changes in language, map mode or pause button size. Pin
+	# both controls from these same measurements so hit testing follows them.
 	var page := _sheet.get_combined_minimum_size()
 	var controls := _panel.get_combined_minimum_size()
-	var zoom := minf(1.0, minf(width / (page.x + GUTTER + controls.x),
-			(size.y - safe.y - safe.w - 8.0) / maxf(page.y, controls.y)))
+	var total := Vector2(page.x + GUTTER + controls.x, maxf(page.y, controls.y))
+	var axis := Vector2.RIGHT
+	_panel.oversampling_with_scale = _regular_sampling
+	if stacked:
+		total = Vector2(maxf(page.x, controls.x), page.y + GUTTER + controls.y)
+		axis = Vector2.DOWN
+		preferred = 2.0
+		_panel.oversampling_with_scale = OVERSAMPLING_WITH_SCALE_ENABLED
+	var zoom := AdaptiveFrame.fit(available, total, preferred)
 	_sheet.pivot_offset = page * 0.5
 	_panel.pivot_offset = controls * 0.5
 	_sheet.scale = Vector2.ONE * zoom
 	_panel.scale = _sheet.scale
-	UiKit.pin(_sheet, PRESET_CENTER, centre - Vector2((controls.x + GUTTER) * zoom * 0.5, 0))
-	UiKit.pin(_panel, PRESET_CENTER, centre + Vector2((page.x + GUTTER) * zoom * 0.5, 0))
-
-
-## Rotation while reading keeps the existing pause modal active. Stacking its
-## controls preserves the size of the type and the hit area on a narrow screen.
-func _stack(centre: Vector2, width: float, height: float) -> void:
-	var book := Vector2(712, maxf(600.0, _page.get_combined_minimum_size().y + 72.0))
-	_sheet.custom_minimum_size = book
-	_panel.custom_minimum_size.x = book.x
-	book = _sheet.get_combined_minimum_size()
-	var menu := _panel.get_combined_minimum_size()
-	var zoom := minf(width / maxf(book.x, menu.x), (height - 48.0) / (book.y + GUTTER + menu.y))
-	_sheet.pivot_offset = book * 0.5
-	_panel.pivot_offset = menu * 0.5
-	_sheet.scale = Vector2.ONE * zoom
-	_panel.oversampling_with_scale = OVERSAMPLING_WITH_SCALE_ENABLED
-	_panel.scale = _sheet.scale
-	UiKit.pin(_sheet, PRESET_CENTER, centre - Vector2(0, (menu.y + GUTTER) * zoom * 0.5))
-	UiKit.pin(_panel, PRESET_CENTER, centre + Vector2(0, (book.y + GUTTER) * zoom * 0.5))
+	UiKit.pin(_sheet, PRESET_CENTER, centre - axis * ((controls.dot(axis) + GUTTER) * zoom * 0.5))
+	UiKit.pin(_panel, PRESET_CENTER, centre + axis * ((page.dot(axis) + GUTTER) * zoom * 0.5))
 
 
 func _refresh() -> void:
@@ -220,9 +231,15 @@ func _refresh() -> void:
 	_render_calls()
 
 
+func _toggle_map() -> void:
+	if _reading or not _sheet.is_visible_in_tree():
+		return
+	_expanded = not _expanded
+	_render_calls()
+
+
 func _toggle_calls() -> void:
-	if not _reading:
-		_map_height = _sheet.size.y
+	_expanded = false
 	_reading = not _reading
 	_older = 0
 	_render_calls()
@@ -243,9 +260,14 @@ func _render_calls() -> void:
 	_radio.text = _entry.text if _reading else title
 	_page.get_node("Header/Title").text = title if _reading else _entry.text
 	_calls.visible = _reading
-	_page.get_node("Aim").size_flags_vertical = SIZE_FILL if _reading else SIZE_EXPAND_FILL
-	for part: Control in [$Sheet/Page/Line, $Sheet/Page/Plan, $Sheet/Page/Signature/Author, $Sheet/Page/Note]:
-		part.visible = not _reading
+	_page.get_node("Aim").size_flags_vertical = SIZE_FILL
+	$Sheet/Page/Plan.visible = not _reading
+	$Sheet/Page/Signature.visible = not _expanded
+	_map.size_flags_horizontal = SIZE_EXPAND_FILL if _expanded else SIZE_FILL
+	_chart.expanded = _expanded
+	_chart.queue_redraw()
+	for part: Control in [$Sheet/Page/Line, $Sheet/Page/Plan/Route, $Sheet/Page/Signature/Author, $Sheet/Page/Note]:
+		part.visible = not _reading and not _expanded
 	for part: Control in [_earlier, _number, _later]:
 		part.visible = _reading and pages > 1
 	_arrange.call_deferred()

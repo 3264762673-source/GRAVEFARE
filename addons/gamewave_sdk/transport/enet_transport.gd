@@ -8,6 +8,7 @@ const DEFAULT_MAX_CLIENTS := 32
 const THROTTLE_INTERVAL_MSEC := 500
 const THROTTLE_ACCELERATION := 8
 const THROTTLE_DECELERATION := 2
+const _RECOVERY_GAP_MSEC := 1000
 const Launch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
 const Backend := preload("enet_backend.gd")
 const ResumePeer := preload("enet_resume_peer.gd")
@@ -23,6 +24,10 @@ var bind_ip := "*"
 var _elapsed := 0.0
 var _connect_timeout := 10.0
 var _departure_revision := -1
+var _server_link: ENetPacketPeer
+var _last_server_packet_msec := -1
+var _last_recovery_ping_msec := -1
+var _probed_throttle_epoch := -1
 
 
 func _connect_transport(options: Dictionary) -> Error:
@@ -145,10 +150,49 @@ func _replace_udp(owner: MultiplayerPeer, generation: int, reference: String, pr
 
 
 func _close_transport() -> void:
+	_reset_server_link()
 	_resume_host = null
 	_resume_generation = null
 	_elapsed = 0.0
 	_departure_revision = -1
+
+
+func _reset_server_link() -> void:
+	_server_link = null
+	_last_server_packet_msec = -1
+	_last_recovery_ping_msec = -1
+	_probed_throttle_epoch = -1
+
+
+func _after_peer_disconnected(peer_id: int) -> void:
+	if peer_id == MultiplayerPeer.TARGET_PEER_SERVER:
+		_reset_server_link()
+
+
+func _observe_valid_packet(peer_id: int) -> void:
+	if _server_link == null or peer_id != MultiplayerPeer.TARGET_PEER_SERVER or state != STATE_CONNECTED:
+		return
+	if attach_to_engine and (_engine_api == null or _engine_api.multiplayer_peer != _multiplayer_peer):
+		return
+	var now := Time.get_ticks_msec()
+	var previous := _last_server_packet_msec
+	_last_server_packet_msec = now
+	if previous < 0 or now - previous < _RECOVERY_GAP_MSEC:
+		return
+	# Unreliable traffic can resume while an old reliable command is in
+	# exponential backoff. Give ENet a fresh chance to receive a real ACK.
+	# Advancing the sample above limits this to one ping per receive gap.
+	if _server_link.get_state() != ENetPacketPeer.STATE_CONNECTED:
+		return
+	# Sparse downlink alone must not keep adding reliable commands when
+	# uplink is dead. ENet advances its throttle epoch only while handling
+	# ACKs, at most once per sampling interval. Use it only as a rearm gate.
+	var epoch := int(_server_link.get_statistic(ENetPacketPeer.PEER_PACKET_THROTTLE_EPOCH))
+	if epoch == _probed_throttle_epoch:
+		return
+	_server_link.ping()
+	_probed_throttle_epoch = epoch
+	_last_recovery_ping_msec = now
 
 
 ## Retains polling and the engine binding for a reliable client disconnect.
@@ -208,4 +252,9 @@ func _on_peer_connected(peer_id: int) -> void:
 		if remote != null:
 			remote.throttle_configure(THROTTLE_INTERVAL_MSEC,
 				THROTTLE_ACCELERATION, THROTTLE_DECELERATION)
+			# Only a direct native client exposes the physical packet peer.
+			# Never unwrap a controlled backend or duplicate World UDP heartbeats.
+			if role == ROLE_CLIENT:
+				_reset_server_link()
+				_server_link = remote
 	super._on_peer_connected(peer_id)

@@ -66,6 +66,24 @@ The default player is an inert placeholder. Two ready clients and an admitted
 population of two prove the initial connection; movement requires your player
 implementation or [Character](character.md).
 
+### Report the first playable frame
+
+In the client branch of `client/session_root.gd`, keep
+`GameWave.set_play_state(GameWave.PlayState.WAITING)` in `_enter_tree()` and
+repeat it at the start of `_ready()` before any `await`. On cold launch,
+Platform can initialize between these callbacks. Both precede the first
+draw, including in 2D. Stay in `WAITING` on failure, while offering
+retry and throughout retry. The template reports `PLAYING` once the session and
+local player are ready and `gameplay_input_blocked()` is false. Include your
+opening curtain, required save restore or other input locks in that check.
+Warmup and `on_ready` can finish in either order. A [Player3D](character.md#loading-and-scene-changes)
+can still be waiting for activation after `on_ready`. If a panel later blocks
+input, the template reports `INPUT_BLOCKED` until gameplay resumes.
+
+Call `session.leave()` before returning to `WAITING` so the last effective
+interval ends as `stopped`. See [PlayState and `first_playable_frame`](playtime.md#first-playable-frame)
+for how the SDK checks a draw and how to handle scene exit.
+
 ### Keep client startup independent of server implementations
 
 The shared entry keeps its server reference as `Node` and loads the public
@@ -148,14 +166,22 @@ extends Node
 var session: GameSession
 var server: Node
 var leaving := false
+var playable := false
+var server_mode := OS.has_feature("dedicated_server") or "--server" in OS.get_cmdline_user_args()
+
+func _enter_tree() -> void:
+    if not server_mode:
+        GameWave.set_play_state(GameWave.PlayState.WAITING)
 
 func _ready() -> void:
+    if not server_mode:
+        GameWave.set_play_state(GameWave.PlayState.WAITING)
     get_tree().auto_accept_quit = false
     if player_scene == null:
         push_error("Assign the synchronized player scene")
         get_tree().quit(1)
         return
-    if OS.has_feature("dedicated_server") or "--server" in OS.get_cmdline_user_args():
+    if server_mode:
         server = load("res://addons/gamewave_sdk/session/session_server.gd").start(self, {"player_scene": player_scene})
         if server == null:
             push_error("Server startup failed; inspect the SDK error log")
@@ -173,20 +199,34 @@ func join_game() -> void:
     if session == null:
         push_error(GameSession.last_start_error())
         return
-    session.on_ready.connect(_on_ready)
     session.on_failed.connect(_show_failure)
     session.online_count_changed.connect(func(count: int) -> void:
         print("Players: ", count))
 
-func _on_ready(_context: GameSessionContext) -> void:
-    print("Ready; gameplay can begin")
+func _process(_delta: float) -> void:
+    if leaving or not is_instance_valid(session) or not session.is_ready():
+        return
+    var player := MoveSync.mine()
+    var ready_now := player != null
+    if player is Player3D:
+        ready_now = player.is_gameplay_ready() and not player.dead
+    if playable == ready_now:
+        return
+    # This minimal game has no further loading or input lock.
+    playable = ready_now
+    GameWave.set_play_state(GameWave.PlayState.PLAYING if playable else GameWave.PlayState.WAITING)
+    if playable:
+        print("Ready; gameplay can begin")
 
 func _show_failure(result: SessionResult) -> void:
+    if not server_mode:
+        playable = false
+        GameWave.set_play_state(GameWave.PlayState.WAITING)
     push_error(result.code + ": " + result.message())
 
 # Call from your input owner; fields must match the player scene's input schema.
 func submit_input(values: Dictionary) -> Error:
-    if not is_instance_valid(session) or not session.is_ready() or leaving:
+    if not playable or not is_instance_valid(session) or not session.is_ready() or leaving:
         return ERR_UNAVAILABLE
     return session.set_input(values)
 
@@ -195,7 +235,10 @@ func leave_game() -> void:
     if leaving or not is_instance_valid(session):
         return
     leaving = true
-    var ended: SessionResult = await session.leave().wait_for_result()
+    playable = false
+    var departure := session.leave()
+    GameWave.set_play_state(GameWave.PlayState.WAITING)
+    var ended: SessionResult = await departure.wait_for_result()
     if ended == null:
         push_error("Departure result unavailable")
     elif not ended.ok:
@@ -216,6 +259,8 @@ func _notification(what: int) -> void:
 func _exit_tree() -> void:
     if is_instance_valid(session):
         session.close()
+    if not server_mode:
+        GameWave.set_play_state(GameWave.PlayState.PLAYING)
 ```
 
 Expected result: the server prints `Server listening`; each client prints
@@ -240,6 +285,17 @@ The SDK captures that owner before notifying exit observers, so a replacement
 created by an observer is not a target of the previous window-close request.
 Browser tab destruction and forced process termination cannot provide this
 native window-close guarantee.
+
+When a negotiated native or embedded Host exit commits for the current
+session, the SDK closes that local session without reporting a connection
+failure or starting recovery. Continue to listen to `on_failed` for actual
+session failures; do not filter `CONNECTION_CANCELLED` based on a pending
+exit intent. A successor registered during the exit intent is not closed
+by that old request, even before its default entry is created; its Web
+render loop stays active if the old request is refused. No additional `leave()` call is needed for the Host-owned
+World departure. An exit receipt of `drained` describes SDK cleanup and
+delivery, not server-side departure or a save receipt. The original Host
+deadline and refusal/timeout results still apply.
 
 ## Identify a player on the server
 
@@ -376,8 +432,9 @@ On failure, stop input and keep your existing `on_failed` cleanup. The client
 SDK shows connection notices automatically. Keep technical codes in diagnostics
 and handle game-specific outcomes such as a full World separately.
 
-- While the SDK tries to restore a connection, a localized banner leaves game
-  controls alone. It disappears on recovery. Normal map changes are silent.
+- While the SDK restores gameplay, a localized banner leaves game controls
+  alone. It disappears on recovery. Normal map changes and background recovery
+  of the World control connection alone stay silent.
 - If the session ends because the connection was interrupted, the SDK covers
   the game HUD with a **Re-enter game** action. The original failure code and
   details still reach the game once. Leave, close or a scene change retires
@@ -472,17 +529,32 @@ replacement. UDP silence starts repair without ending the Player lifetime.
 Update both game packages if they predate reliable heartbeat replies. A server
 that already supports protected replies needs no update for the local-stall fix. Receiving
 game updates alone cannot confirm that your inputs still reach the server.
-If a new connection gets no
-response, the SDK retries after two seconds for each of the first two attempts,
-then after four seconds and finally every six seconds. These waits exclude the
-time to request a connection. There is no separate UDP recovery expiry. The
-session owns removal: the default 20-minute inactivity policy measures actual
-input, while explicit leave, removal, lost authority and server shutdown still
-end the Player lifetime. When authoritative admission disables inactivity
-removal, silence alone does not reclaim the Player; it can remain until another
-session event ends it. Reliable queues stay bounded and delivery/resource
-failures can still end the session. Pending reliable messages on a negotiated
-route have a five-minute receipt limit outside reported background pauses.
+A replacement socket gets four seconds for each of the first two attempts,
+then six seconds per attempt, excluding the time to request a connection.
+
+The server allows **five minutes without incoming traffic** on a negotiated
+World UDP route. A valid heartbeat or gameplay packet on the current route
+refreshes this window. A control WebSocket disconnect, lack of user input,
+outgoing updates or a pending reconnect request cannot establish UDP loss
+or restore contact. This covers a short outage or OS suspension even when
+the app could not report going into the background. An authorization already
+in progress can finish within its original ten-second deadline. A failed
+or disconnected candidate loses its extra time. A successful switch allows
+up to three more seconds for the client to confirm the new route.
+
+The server checks once per second. It first processes packets already waiting
+at the check, which can take several polls under load. Later traffic from
+other players cannot extend that wait. If the same Player and connection are
+still lost, the server starts ordinary departure and save processing without
+waiting for anyone to join. Rooms keeps its own reentry rules. Treat an
+unconfirmed save as a failure. The timeout starts cleanup and gives no
+guarantee of when a remote write will complete. The separate 20-minute input
+policy still applies to connected players. An exemption from that policy
+does not hold an unreachable connection open.
+
+Reliable queues stay bounded and delivery or resource failures may end
+the session earlier. Pending reliable messages on a negotiated route have
+a five-minute receipt limit outside reported background pauses.
 The 30-second active service budget and queue limits still apply.
 This preserves logical identity across a
 one-minute pause when the session remains valid; the physical socket may need

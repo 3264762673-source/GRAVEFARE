@@ -23,6 +23,7 @@ var _height := PackedFloat32Array()
 var _valve_fork := false
 var _center := Vector2.ZERO
 var _zoom := 1.0
+var expanded := false
 
 
 func _local(at: Vector3) -> Vector2:
@@ -109,9 +110,13 @@ func _point(at: Vector2) -> Vector2:
 func _draw() -> void:
 	var box := Rect2(Vector2.ZERO, size)
 	draw_rect(box, INK)
-	var room := size - Vector2.ONE * EDGE * 2.0
-	_zoom = minf(13.0, minf(room.x / maxf(_bounds.size.x, 1.0), room.y / maxf(_bounds.size.y, 1.0)))
-	_center = size * 0.5 - _bounds.get_center() * _zoom
+	# Reserve a column for the expand/collapse control. Fit the *whole*
+	# route in both modes, including any bends outside its endpoints.
+	var area := box.grow_individual(-EDGE, -EDGE, -58, -EDGE)
+	var padding := Vector2(4.0, 4.0) if expanded else Vector2.ONE * 0.5
+	var fit := area.size / (_bounds.size + padding).max(Vector2(9.0, 7.0))
+	_zoom = maxf(0.01, minf(fit.x, fit.y))
+	_center = area.get_center() - _bounds.get_center() * _zoom
 	draw_set_transform(_center, 0.0, Vector2.ONE * _zoom)
 	for shape in _dim:
 		draw_colored_polygon(shape, BELOW)
@@ -138,16 +143,30 @@ func _draw() -> void:
 	for i in _marks.size():
 		_pin(_point(_marks[i]), _tones[i], _height[i])
 	# This arrow is always the player, even at a hold or on a moving train.
-	draw_circle(_center, 14, INK, true, -1.0, true)
+	var marker_scale := 1.36 if expanded else 1.0
+	draw_circle(_center, 14.0 * marker_scale, INK, true, -1.0, true)
 	var arrow := PackedVector2Array([Vector2(0, -14), Vector2(10, 10), Vector2(0, 5), Vector2(-10, 10)])
-	draw_set_transform(_center)
+	draw_set_transform(_center, 0, Vector2.ONE * marker_scale)
 	draw_colored_polygon(arrow, WHITE)
 	draw_set_transform(Vector2.ZERO)
 	draw_rect(box.grow(-1.0), Color(PATH, 0.5), false, 2.0)
+	_draw_toggle(Vector2(size.x - 31.0, 31.0))
+
+
+func _draw_toggle(at: Vector2) -> void:
+	draw_circle(at, 23.0, Color("07141beb"), true, -1.0, true)
+	draw_arc(at, 22.0, 0.0, TAU, 32, Color(CHOICE, 0.7), 1.8, true)
+	for sign_xy: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2.ONE, Vector2(-1, 1)]:
+		var corner := at + sign_xy * (4.0 if expanded else 11.0)
+		var leg := sign_xy * (7.0 if expanded else -7.0)
+		draw_polyline(PackedVector2Array([corner + Vector2(leg.x, 0), corner,
+				corner + Vector2(0, leg.y)]), WHITE, 2.5, true)
 
 
 func _pin(at: Vector2, color: Color, height: float) -> void:
 	var radius := 17.0 if _valve_fork or at.distance_to(_center) < 18.0 else 10.0
+	if expanded:
+		radius *= 1.30
 	var diamond := PackedVector2Array()
 	for v: Vector2 in [Vector2.UP, Vector2.RIGHT, Vector2.DOWN, Vector2.LEFT, Vector2.UP]:
 		diamond.append(at + v * radius)

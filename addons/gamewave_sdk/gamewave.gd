@@ -2,11 +2,12 @@
 class_name GameWave
 extends RefCounted
 
-## Game-owned state for optional playtime measurement. No value changes input or simulation.
+## Game-owned state for first playable frame and effective playtime measurement.
+## No value changes input or simulation.
 enum PlayState {
 	## The game is running normally. SDK loading and connection checks still apply.
 	PLAYING,
-	## The game is waiting in a custom lobby or loading screen.
+	## Entry, loading, retry or a lobby is blocking gameplay.
 	WAITING,
 	## The game has paused simulation outside SceneTree pause.
 	PAUSED,
@@ -14,13 +15,51 @@ enum PlayState {
 	INPUT_BLOCKED,
 }
 
-## Update the current client launch when a custom lobby, pause or overlay changes.
-## Restore [code]GameWave.PlayState.PLAYING[/code] on dismissal. Standard session transitions need no call.
+## Set [code]GameWave.PlayState.WAITING[/code] before the first client draw, including
+## single-player startup. Repeat it at the start of [code]_ready()[/code] if
+## [code]_enter_tree()[/code] can run before Platform initializes.
+## Keep it through entry failures and retries. Set
+## [code]GameWave.PlayState.PLAYING[/code] when gameplay is visible and accepts input.
+## Report later game-owned pauses and blocking overlays when they change.
 static func set_play_state(state: PlayState) -> void:
 	var tree := Engine.get_main_loop() as SceneTree
 	var runtime := tree.root.get_node_or_null("Platform") if tree != null and tree.root != null else null
 	if is_instance_valid(runtime) and runtime.has_method("_set_client_play_state"):
 		runtime.call("_set_client_play_state", state)
+
+## Queues a best-effort client observation on a supported hosted launch.
+## Single-player and multiplayer clients use the same call. No player ID,
+## session or credentials are game inputs. Success means local admission only.
+## Use up to 16 flat properties. Options are category, result, reason_code and
+## value. Do not retry failures or use client observations as purchase receipts.
+static func record_biz_event(event_name: String, props: Dictionary = {}, options: Dictionary = {}) -> SdkResult:
+	var tree := Engine.get_main_loop() as SceneTree
+	var runtime := tree.root.get_node_or_null("Platform") if tree != null and tree.root != null else null
+	var observer: Node = runtime.get("_playtime") if is_instance_valid(runtime) else null
+	if not is_instance_valid(observer) or not observer.is_inside_tree() or not observer.has_method("_record_biz_event"):
+		return SdkResult.new(409, SdkError.new("BIZ_EVENT_SESSION_UNAVAILABLE", "An active client launch is required"))
+	return observer.call("_record_biz_event", event_name, props, options)
+
+## Call once in the client main scene after safe local setup. Return from
+## [code]_ready()[/code] when this returns true. The SDK keeps the scene's
+## inherited processing disabled until the host reveals that same instance.
+## Pass a zero-argument scene method returning true if it started the game
+## or began asynchronous entry. Report PLAYING only when input is usable.
+## Ordinary launches return false and never call the method.
+static func prepare_preview(scene: Node, on_reveal: Callable) -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	var gate := tree.root.get_node_or_null(^"Platform/PreviewGate") if tree != null else null
+	return gate != null and gate.prepare(scene, on_reveal)
+
+# Session startup can precede even the Platform autoload. Only an absent
+# argument is ordinary startup. Invalid or duplicate arguments fail closed.
+static func _preview_ids() -> PackedStringArray:
+	var binding := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg != "--gw-preview" and not arg.begins_with("--gw-preview="): continue
+		if not binding.is_empty(): return PackedStringArray([""])
+		binding = arg
+	return PackedStringArray() if binding.is_empty() else binding.trim_prefix("--gw-preview=").split("/")
 
 static var _bridge: GameWaveHostBridge
 static var _plus_owner: WeakRef

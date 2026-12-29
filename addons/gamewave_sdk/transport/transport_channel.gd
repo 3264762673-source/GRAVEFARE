@@ -55,11 +55,11 @@ func _submit_latest(peer: int, bytes: PackedByteArray, replacement_key: PackedBy
 	if _policy.mode != DeliveryPolicy.Mode.WINDOW_ACK or replacement_key.is_empty(): return -ERR_INVALID_PARAMETER
 	return owner._send_batch(peer, _key, bytes, replacement_key)
 
-## Internal recovery deduplication; an already-owned baseline retains its original submission metadata.
-func _has_pending_coverage(peer: int, replacement_key: PackedByteArray) -> bool:
+## Internal recovery deduplication or an exact unstarted replacement candidate.
+func _has_pending_coverage(peer: int, replacement_key: PackedByteArray, unstarted_batch: int = -1) -> bool:
 	var owner = _owner.get_ref() if _owner != null else null
 	if not is_instance_valid(owner) or owner.is_queued_for_deletion(): return false
-	return owner._window.has_pending_coverage(peer, _key, replacement_key, Time.get_ticks_msec())
+	return owner._window.has_pending_coverage(peer, _key, replacement_key, Time.get_ticks_msec(), unstarted_batch)
 
 func _has_pending_coverage_matching(peer: int, matches: Callable) -> bool:
 	var owner = _owner.get_ref() if _owner != null else null

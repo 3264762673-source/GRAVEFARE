@@ -347,6 +347,13 @@ yields between steps after the existing 8 ms budget. A single game step can
 overrun it. The collision dependency checks and the input lease still apply.
 Measure your actual movement model before choosing a longer window.
 
+When the local player's prediction history expires, the SDK requests a fresh
+authoritative baseline on the next input sample. It continues sending Controls
+while waiting. The existing owner remains installed in the same visibility
+period. A new period still requires its own initial baseline.
+Prediction can resume when a usable complete State arrives
+through regular delivery or recovery. No game callback is required.
+
 With automatic monitoring enabled (the default), entering STALLED and recovering
 to HEALTHY enqueue `gamewave.sync_stalled` and `gamewave.sync_recovered` through
 the existing telemetry sink. No game callback is required. Records include health

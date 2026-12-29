@@ -1,10 +1,8 @@
-"""Reapply the narrowly scoped 1.5.33 extensions and refresh the package lock.
+"""Preserve the project client dependency boundary on GameWave 1.5.39.
 
-Start from the stable package. Refuse other versions and unrelated addon
-changes. The World alone retains the legacy picker. The paid edition uses the
-exact upstream language API. Run with the target editor closed. The companion
-server-bot package is preserved while only the two project-owned compatibility
-files receive new lock hashes.
+Apply only to an isolated, verified official package. Both editions keep the
+stock Host localization API. Keep the game-owned compatibility change visible
+in the lock and reject all unrelated file changes.
 """
 import argparse
 import hashlib
@@ -13,7 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 
-VERSION = "1.5.33"
+VERSION = "1.5.39"
 ADDON = Path("addons/gamewave_sdk")
 READER = "platform/core/runtime/game_config_sync.gd"
 LOCALE = "platform/ui/localization/i18n.gd"
@@ -31,50 +29,11 @@ def once(code, old, new):
     return code.replace(old, new, 1)
 
 
-def overlay(code):
-    # Keep native and author selections distinct from passive host updates.
-    code = once(code, "signal changed\n", "signal changed\n\tsignal selection_changed(code: String)\n")
-    code = once(code, "static var _catalog: Catalog",
-                "static var selection_changed: Signal:\n\tget: return _events.selection_changed\nstatic var _catalog: Catalog")
-    code = once(code, "\t_has_runtime_language = true\n\t_runtime_language = normalized\n"
-                      "\tif previous != _runtime_language:\n\t\t_events.changed.emit()\n\treturn true",
-                """\treturn _apply_selection(previous, normalized)
-
-
-## GRAVEFARE World edition only. A deliberate selection can match the host.
-static func selection() -> String:
-\treturn _runtime_language if _has_runtime_language else ""
-
-
-static func select_language(code: String) -> bool:
-\tvar normalized: String = _canonical_language(code)
-\tif not code.is_empty() and normalized.is_empty():
-\t\treturn false
-\treturn _apply_selection(language(), normalized)
-
-
-static func _apply_selection(previous: String, normalized: String) -> bool:
-\tif selection() == normalized:
-\t\treturn true
-\t_has_runtime_language = not normalized.is_empty()
-\t_runtime_language = normalized
-\t_events.selection_changed.emit(normalized)
-\tif previous != language():
-\t\t_events.changed.emit()
-\treturn true""")
-    return once(code, "if _has_runtime_language or _has_command_language: return",
-                "if _has_command_language: return")
-
-
 def extend(files, edition):
     # Authority validation still happens when a real server runtime binds.
     # Typing the shared field as GameConfigReader pulls in its script on clients.
     files[READER] = once(files[READER], "var _reader: GameConfigReader",
                          "var _reader: Node")
-    if edition == "world":
-        files[LOCALE] = overlay(files[LOCALE])
-        # SDK 1.5.33 already includes the 29-language catalog and Romanian
-        # plural rules that the earlier extension supplied locally.
     return files
 
 
@@ -122,8 +81,6 @@ def run(project, edition, cli):
     subprocess.run(check, check=True)
     updated = lock(project)
     expected = {(ADDON / READER).as_posix()}
-    if edition == "world":
-        expected |= {(ADDON / LOCALE).as_posix()}
     delta = {key for key in original["files"].keys() | updated["files"].keys()
              if original["files"].get(key) != updated["files"].get(key)}
     if updated["version"] != VERSION or delta != expected:

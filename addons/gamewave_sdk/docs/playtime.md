@@ -1,4 +1,4 @@
-# Client running time
+# Play state and client running time
 
 The SDK automatically reports `gamewave.playtime` to the independent telemetry
 collector on authenticated client launches. Games using the usual session
@@ -8,6 +8,148 @@ need a multiplayer room, World or Session for this observation.
 The measurement is `client_running`: foreground client execution, including
 in-game menus, without input/AFK detection or proof of authoritative gameplay.
 It is independent of World online-duration accounting.
+
+## First playable frame
+
+**Every client must report its initial play state**, including World, Match
+and client-only games. The SDK checks session and input readiness but cannot
+tell when your opening screen, shader warmup or required save restore ends.
+Keep the state in the client entry root, even if there is no custom UI.
+
+1. Call `GameWave.set_play_state(GameWave.PlayState.WAITING)` in
+   `_enter_tree()` and repeat it at the start of `_ready()`, before the first
+   draw and before any `await`. When Godot launches the main scene directly,
+   the Platform autoload can create its observer **after** `_enter_tree()`.
+   Repeating the same state is safe. Keep both calls on the client.
+2. Keep `WAITING` while loading, on entry failure or cancellation, while
+   offering retry and throughout the next attempt. Ignore late completions
+   from an old attempt. Restoring a viewport or receiving `on_ready` alone
+   does not clear other input locks.
+3. Call `GameWave.set_play_state(GameWave.PlayState.PLAYING)` when the current
+   game is visible and accepts normal gameplay input. A game with no startup
+   work can make both calls in the same frame. Do not wait for a click, an
+   extra frame or a telemetry receipt.
+
+On supported launches, `PLAYING` lets the SDK observe `first_playable_frame`
+on the first complete draw that passes its checks before and after rendering.
+The call itself sends no first-frame event and does not enable input. The
+earlier `entered` milestone can occur while the game is still waiting.
+
+In [the World template](session.md#report-the-first-playable-frame),
+`client/session_root.gd` waits for the session, the local player and unblocked
+input. With [Player3D](examples/first_3d/main.gd), check the current local
+Character's `is_gameplay_ready()` even after session READY.
+In [the single-player template](client-only.md#first-playable-frame),
+`scenes/main.gd` waits until the courier can move. A background leaderboard
+request does not lock movement. For [Match](match.md), wait for the Match
+to reach `Match.State.PLAYING` and for the game's own input locks to clear.
+
+For voluntary departure, **start departure before switching to waiting**.
+Calling `session.leave()` first closes an active effective play interval as
+`stopped`. Switching first would close it as `waiting`. Keep the entry screen
+in `WAITING` after departure. On scene exit, restore the default `PLAYING`
+after cleanup so the next scene can set its own state.
+
+```gdscript
+# Client Leave handler with an active GameSession. Inspect the result before rejoining.
+var departure := session.leave()
+GameWave.set_play_state(GameWave.PlayState.WAITING)
+var result := await departure.wait_for_result()
+if result == null or not result.ok:
+    push_error("Departure unconfirmed")
+```
+
+## Optional host preview
+
+For a client that can finish local setup before joining, register a single
+main-scene method. Finish required local shader warmup before registering.
+Keep the waiting canvas mounted. Do not start audio, global timers, cloud
+reads, physics, or input handlers outside the suspended subtree. Children
+with independent process modes and autoloads need their own guards.
+Use ordinary launch if these conditions cannot be met.
+
+```gdscript
+# Client main scene, with a locally prepared course child.
+func _enter_tree() -> void:
+    GameWave.set_play_state(GameWave.PlayState.WAITING)
+
+func _ready() -> void:
+    GameWave.set_play_state(GameWave.PlayState.WAITING)
+    if GameWave.prepare_preview(self, _start_course):
+        return
+    # Ordinary launch can also show a menu here.
+    _start_course()
+
+func _start_course() -> bool:
+    $Course.start()
+    GameWave.set_play_state(GameWave.PlayState.PLAYING)
+    return true
+```
+
+The call returns false on ordinary launches. A true result means stop startup,
+including on cancellation or invalid setup. The SDK disables inherited scene
+processing and restores the original mode on release. The callback runs once,
+synchronously, and returns false if startup failed. For asynchronous World
+entry, return true after initiating the join and keep WAITING until the local
+player is controllable. Premature `GameSession.start` returns null with
+`PREVIEW_NOT_RELEASED`. Handle failures through the normal session lifecycle.
+See the client-only template's `scenes/main.gd` and the World template's
+`client/session_root.gd`. Remove any game-local preview handshake, rebuild
+the package and verify both entry paths before enabling this option.
+
+### Host adapter
+
+Use this option only for an explicitly adapted release. Bind the route,
+account, game, release and engine instance outside the game. Provide the
+Godot user argument `--gw-preview=<attempt_id>/<instance_id>` after `--`
+at boot. Use fresh opaque IDs, each 1 to 80 ASCII letters, digits, underscores
+or hyphens. Never pass secrets. With no argument or on a dedicated server
+there is no preview node. Missing support requires ordinary launch in a
+fresh instance. Keep formal credentials and service admission under host
+control throughout preparation.
+
+1. On the game thread subscribe to `receipt(Dictionary)` on
+   `/root/Platform/PreviewGate`, then read `snapshot()`. Check `attempt_id`,
+   `instance_id`, `launch_id`, `status` and `error`. Drop stale callbacks.
+   `ready` follows one complete pre/post draw of the registered waiting
+   scene. Independently verify the hidden surface, target generation and
+   eligibility before offering a countdown. Stopping the countdown leaves
+   the scene ready for manual Play.
+2. Share one claim between tap and timer. For early Play cancel preparation,
+   await cleanup and start normally once. For a ready instance, revalidate
+   ownership and expiry, obtain actual admission, bind the existing first
+   playable observer to this launch and verify the target frame. Call
+   `activate(attempt_id, instance_id, launch_id)`. The launch ID follows the
+   same ID rules. The `activated` receipt still leaves the game frozen.
+3. Unmask the surface, enable input, then call `reveal` with the same three
+   arguments. A blocked viewport or host input check returns `output_blocked`.
+   A gap in the lifecycle subscription or a Web session that has not caught
+   up with the advertised revision returns `host_session_pending`. The SDK
+   keeps the scene frozen and the claim `activated`. Once the subscription
+   or matching snapshot is available, revalidate the surface and explicitly
+   retry `reveal` with the same IDs. Recovery alone never starts gameplay.
+   A rejected host session fails the handoff before game startup. A capability
+   host's accepted `retired` or `exit_requested` state also ends the handoff,
+   even when received while enabling the scene. Discard the failed instance.
+   `starting` means entry began. `playing` follows the game's
+   PLAYING declaration. The existing `first_playable_frame` still requires
+   a complete eligible draw on a supported launch. Testing-channel telemetry
+   remains excluded. Matching retries read the current status. Conflicting
+   or out-of-order calls return `rejected` with an error. If enabling the scene
+   pauses the tree or closes input, `reveal` returns `output_blocked` and
+   freezes the scene again. The claim stays `activated`. After restoring
+   input and revalidating the presentation, retry `reveal` with the same IDs.
+4. On dismissal, background, expiry or loss of authorization before release,
+   call `cancel(attempt_id, instance_id)`. Cancellation or failure before
+   release prevents startup. The host owns admission rollback and disposal.
+   After release use active exit. An asynchronous join failure reports
+   `failed` but leaves ordinary game recovery and scene reload available.
+   Neither path can replay the release. Treat a missing callback or scene, invalid
+   binding, failed start or expired wait as a failed handoff. Never retry a
+   speculative join while an earlier claim is unresolved.
+
+A held preview has no playtime scope and sends no gameplay-entry notification.
+Ordinary WAITING menus retain the existing foreground running-time policy.
 
 ## Prerequisites
 
@@ -33,32 +175,8 @@ Web hosts preserve allowlisted channel/runtime metadata outside immutable
 engine bundles. The trusted telemetry proxy also filters duration events from
 testing launches, including mixed batches that retain other diagnostics.
 
-The standard client caller is unchanged. For example, on a client entry root
-with its synchronized `player_scene` assigned in the Inspector:
-
-```gdscript
-extends Node
-
-@export var player_scene: PackedScene
-var session: GameSession
-
-func _ready() -> void:
-    if player_scene == null:
-        push_error("Assign the synchronized player scene")
-        return
-    session = GameSession.start(self, {"player_scene": player_scene})
-    if session == null:
-        push_error(GameSession.last_start_error())
-        return
-    session.on_ready.connect(func(_context: GameSessionContext) -> void:
-        print("Ready; gameplay can begin"))
-    session.on_failed.connect(func(result: SessionResult) -> void:
-        push_error(result.code + ": " + result.message()))
-```
-
-Startup continues asynchronously; `start` returns the session immediately.
-See [session integration](session.md) for the complete client/server caller and
-departure handling.
+See the [minimal session caller](session.md#minimal-lifecycle-caller) for
+client and server startup, failure handling and departure.
 
 ### Advanced standalone single-player host
 
@@ -129,10 +247,10 @@ start an interval, even when multiple updates arrive in a single frame.
 Crashes, force quit and network loss can leave missing data. Running time
 keeps its original meaning.
 
-GameSession and Match handle the normal path automatically. For custom UI,
-call the following from the client controller when its state changes. Set
-the initial state before the first draw and restore it when the UI closes.
-The game supplies its actual state instead of running timers or reporting events.
+The SDK tracks session and Match transitions. Keep the [initial play state](#first-playable-frame)
+and later game-owned pauses and overlays in one client controller. Recompute
+the state when any condition changes. Keep `loading` true until all entry
+requirements are met, including during retries.
 
 ```gdscript
 func sync_play_state(loading: bool, paused: bool, overlay_blocks_input: bool) -> void:
@@ -252,10 +370,55 @@ Verify the required side or space from game records. Missing intervals are
 unknown. A stage failure before automatic recovery does not settle an attempt.
 Keep later matchmaking outcomes separate from the original launch.
 
+## Normal exit on a native capability host
+
+Game code needs no exit callback. The host can coordinate final telemetry
+through the existing capability event channel. An ordinary room departure
+does not end the SDK launch. A crash or process kill can prevent completion.
+
+1. Advertise `lifecycle.exit_completed` with version `1` and direction
+   `sdk_to_host` in the launch's `event_topics`. On this launch only, the
+   SDK adds `exit_receipt_version: 1` to `gameplay.entered`. Hosts should
+   retain their legacy exit path unless the SDK advertises support.
+2. Before retiring the launch, publish a live `lifecycle.state` snapshot
+   with `exit_requested: true` and `exit_deadline_ms`. Compute this absolute
+   integer in the native bridge using Godot's `Time.get_ticks_msec()` plus
+   the time left in the host's existing exit budget. Never pass wall time
+   or the device's uptime. A missing or invalid deadline keeps legacy exit.
+3. Keep processing frames, event notifications and authenticated uploads.
+   Run independent host departure work concurrently. The SDK uses the
+   earlier of this deadline and its existing 12-second limit. It can retry
+   CPU-refused final lifecycle and duration observations for up to four
+   processing turns in the existing eight-record buffer. On mobile, if
+   a startup record fills the last slot, the SDK drains for space before
+   spending a turn on the waiting exit records. Further admissions can
+   refill that slot. All uploads still share the original exit deadline.
+   The SDK never delays a successful drain to fill the budget. Ordinary
+   queue wakes and explicit flushes cannot start a new batch at or after
+   the deadline.
+4. The SDK attempts one `lifecycle.exit_completed` notification on the
+   same live launch. The host owns final teardown once other required
+   departure work is complete. Stop waiting for telemetry on **any**
+   receipt or when the host deadline expires, even if no event arrives.
+   Ignore callbacks from another launch.
+
+The payload is `{"status":"drained"}`, `{"status":"failed"}` or
+`{"status":"timed_out"}`. A drained result requires admission of
+`stopped` and the final records, a successful flush and full receipts
+for the batches carrying their original event IDs. Accepted and duplicate
+counts must cover the entire batch with zero rejections. Invalid counts
+cannot confirm delivery. Durable host handoff still counts. This is
+a local result, independent of the game cleanup marker. It cannot prove
+downstream ingestion. Missing support, a known loss during exit or a
+failed flush can produce `failed`. If another exit already owns cleanup,
+the SDK declines the overlapping request with `failed` and preserves the
+first exit. An expired budget produces `timed_out`. Never recreate an
+event from these results.
+
 ## Client lifecycle events
 
 The SDK also submits `gamewave.client_lifecycle` through the same independent
-collector. No game-side callbacks or report calls are required. Its envelope is
+collector. The SDK sends these events using the reported play state. Its envelope is
 the ordinary telemetry envelope. The payload has exactly seven fields:
 
 ```json
@@ -324,10 +487,10 @@ Queue acceptance does not confirm delivery. A forced quit or an expired
 upload deadline can still lose the final batch. Keep using the normal
 leave and exit calls. Games do not need to send their own `left` event.
 
-For a public launch with lifecycle reporting enabled, existing games need
-only a package rebuilt with the updated SDK. Existing GameSession startup and
-client-only host setup stay unchanged. No input, game callback or explicit
-report is required. The SDK checks an active foreground, unpaused main scene
+For public launches with lifecycle reporting enabled, rebuild the game with
+the SDK and the [client play-state calls](#first-playable-frame). An SDK
+upgrade alone does not edit game-owned entry scripts. The SDK checks for
+`GameWave.PlayState.PLAYING` and an active foreground, unpaused main scene
 before and after a draw. In the GameWave desktop Player, application focus
 comes from the host even when the embedded window lacks keyboard focus.
 The running-time counter still uses the existing application pause and
@@ -345,6 +508,21 @@ Compare `monotonic_ms` on this action and `started` in the same play session.
 Keep `entered` as the original readiness milestone. Missing samples, including
 older SDKs and unsupported hosts, have unknown timing. Recovery and transfers
 do not restart the measurement.
+
+On Android and iOS, a temporary CPU or queue limit can prevent the SDK
+from queuing `started` or `first_playable_frame`. The SDK keeps the original
+observations in two dedicated memory slots. The launch goes first. Each
+gets four quick retries on separate processing frames, then at most one
+attempt every 250 ms while the temporary refusal continues. The SDK
+keeps trying until the queue accepts the event, the original attribution
+or route becomes invalid, reporting is disabled, or the launch ends.
+A draw waiting behind the launch keeps its quick retries and its original
+time, sequence and ID. Games need no callbacks or manual retries.
+
+An eligible startup retry goes ahead of deferred duration reports within
+the existing CPU budget. Between retries, duration reports can proceed.
+A pause cannot accumulate missed retries. Negotiated host exit skips the
+250 ms delay and uses only the existing cleanup window.
 
 The SDK schedules `started` and `first_playable_frame` immediately after
 each is admitted. Each travels alone through the existing telemetry batch
@@ -394,8 +572,8 @@ route lists must include `gamewave.client_lifecycle` to collect it.
 
 ## Match timeout and SDK failures
 
-Games keep the same GameSession and Match integration. Continue to use the
-play-state calls above for custom waiting and pause screens. The collector counts a received, valid
+Keep reporting `WAITING` through initial entry failures and retries.
+The collector counts a received, valid
 `started` as personal launch success. The first playable draw is an
 independent observation. For example, a match can time out after startup
 but before the first draw. The SDK keeps `entry_failed` with the timeout
@@ -419,11 +597,22 @@ The ID links events for analysis and grants no authority. For compatibility,
 a valid `entry_context.payload.play_attempt_id` takes precedence. Only a
 missing or empty signed ID allows the SDK to use the ordinary ID.
 
+The Host can include `trigger_type` in that same snapshot, for example
+`{"app_context":{"play_attempt_id":"tap-123","trigger_type":"manual","start_type":"solo"}}`.
+Use `manual` for a deliberate start, `auto_attribution_popup` or
+`auto_preview_countdown` for the respective expired countdown, `follow` for
+a party follower, and `unknown` for uncertain starts. Keep the party role in
+`start_type`. An omitted, invalid or unbound action is ignored. Preview and
+cancellation before activation create no attempt. A user retry starts a new
+attempt. Lifecycle, running time, effective intervals and their delivery
+retries retain the original snapshot. A forwarding Host must also preserve
+that snapshot when replaying offline records. Games need no additional calls.
+
 - `common_app_gamestart_status` is a fallback for the last unresolved SDK
   failure at committed exit when `started` never entered the local queue.
-  A filtered or refused start permits this fallback. A pending Web admission
-  can still complete during host exit. When retries end or no retry window
-  exists, the SDK discards the deferred start and attempts the fallback
+  A filtered or refused start permits this fallback. A pending Web or mobile
+  start can still enter the queue during host exit. When retries end or
+  no retry window exists, the SDK discards the deferred start and attempts the fallback
   before telemetry closes. A forced close can still prevent upload.
   A start still being prepared cannot enter the queue after that fallback.
   Once the queue accepts `started`, the SDK suppresses a conflicting failure
@@ -456,11 +645,38 @@ Games do not need to forward telemetry to the Host.
 
 ## Delivery limits and statistics
 
-The queue is bounded and memory-only. On all platforms the SDK can hold one
-periodic report refused for lack of CPU or queue space. It retries admission
-on up to four new frames with the original ID and endpoints, behind deferred
-Web lifecycle work. A changed account, launch, channel or destination retires
-the pending report. No extra gameplay CPU or upload credit is allocated.
+The queue is bounded and memory-only. On all platforms a running-time timer
+that runs out of CPU can use the same eight-record retry buffer as Web
+lifecycle and exit observations. An effective-time timer refused for lack of
+CPU or queue space has one separate slot behind that buffer. Each window
+allows up to four more processing frames. The SDK preserves the original
+event ID, timestamps and duration. Games should not resubmit these events.
+If a departure arrives behind a running timer, it gets its own retry
+window. The older timer still expires on schedule. The exit deadline
+can end both windows early. Mobile startup retries share the existing host
+exit deadline. A forced close, persistent pressure or a change of account,
+launch or destination can still prevent delivery.
+
+The SDK binds each timer and pending mobile startup event to its context when
+the observation is created. With the default static context, the first read
+can wait. Changing the session or its labels through `set_context()` retires
+the pending report. Repeating the same values during shutdown preserves it.
+A changed account, launch, channel or destination also retires the report.
+
+An adapter using `configure_context_provider()` can return a different
+session on every call. When the original attempt has time to read it, the
+SDK can keep a bounded copy of the session labels and scalar tags. A draw
+waiting behind a launch captures its own labels when the frame budget
+allows it. A retry uses those values even if the adapter's data has
+changed. If no read was possible or the values could not be saved
+safely, the SDK drops the deferred event once. It cannot verify the
+original session on a later frame.
+Use `set_context()` for session changes that the adapter can publish directly.
+
+Retries share the existing CPU and upload budgets. Mobile startup events
+and running-time reports can use the session CPU reserve. Periodic
+effective-time reports use the ordinary CPU budget. Exhaustion can still lose a report. Count a final drop once,
+even if several preparation attempts ran out of time.
 On host exit, a waiting periodic report alone does not delay queued uploads.
 After game cleanup it can retry as soon as queue space is available, even
 while another destination backs off. The original exit deadline still applies.

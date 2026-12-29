@@ -14,6 +14,27 @@ var _chapter := 0
 var _finale := false
 
 
+## Streamed builds defer the four synchronized stems until ticket approval.
+## The desktop editor keeps its authored stream arrays.
+func prepare_chapter(chapter: int) -> void:
+	if chapter < 2 or chapter > 5:
+		return
+	var index := chapter - 2
+	if index < chapters.size() and chapters[index] != null:
+		return
+	var track: String = ["foundry", "yard", "dispatch", "bridge"][index]
+	var stem := "mill" if index == 0 else track
+	for layers in [chapters, kits, basses, riffs]:
+		layers.resize(4)
+	var folder := "res://audio/greyline_music/"
+	chapters[index] = load(folder + track + ".ogg")
+	kits[index] = load(folder + stem + "_kit.ogg")
+	basses[index] = load(folder + stem + ("_synth.ogg" if index == 0 else "_bass.ogg"))
+	riffs[index] = load(folder + stem + "_riff.ogg")
+	if chapter == 5:
+		home = load(folder + "home.ogg")
+
+
 func _select(next: AudioStream) -> void:
 	stop_layers()
 	# Keep the menu looping in Web Audio during blocking scene reads.
@@ -43,6 +64,8 @@ func show_menu() -> void:
 func enter(chapter: int) -> void:
 	_chapter = chapter
 	_finale = false
+	# A local chapter jump can bypass the pack cover entirely.
+	prepare_chapter(chapter)
 	_select(chapters[chapter - 2] if chapter >= 2 and chapter <= 5 else null)
 
 

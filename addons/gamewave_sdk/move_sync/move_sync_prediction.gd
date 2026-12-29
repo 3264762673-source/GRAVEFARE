@@ -282,7 +282,11 @@ func record_input(tick: int, values: Dictionary, sequence: int = -1) -> Error:
 ## Fresh intent selects the current uncommitted interval, not a future FIFO slot.
 ## Replace speculative selections, never frozen payloads or raw historical work.
 func sample_input(tick: int, values: Dictionary, sequence: int) -> Error:
-	if not _current() or not _baseline: return ERR_UNCONFIGURED
+	if not _current(): return ERR_UNCONFIGURED
+	if not _baseline:
+		# The rollback loop can expire history between input samples. Report
+		# the same timeout so the owner requests a fresh baseline in either order.
+		return ERR_TIMEOUT if _history_expired_at_ms >= 0 else ERR_UNCONFIGURED
 	if tick != int(_time.tick) or sequence <= controls_ack: return ERR_INVALID_PARAMETER
 	if tick - _authority_tick > _history_limit: return predict_to(tick + 1)
 	var sampled := maxi(tick, _authority_tick)
@@ -833,17 +837,15 @@ func _current() -> bool:
 func _retire_acked_inputs(tick: int, cursor: int) -> void:
 	var held: _PropertySnapshot
 	var held_tick := -1
-	var held_sequence := -1
 	var newer_before := false
 	for frame: int in _input_sequences.keys():
 		if _input_sequences[frame] > cursor:
 			if frame <= tick: newer_before = true
 			continue
-		# S(tick) represents inputs before tick. Sequence is the authoritative
-		# selection order; a later proposed tick can belong to an older frame.
-		if frame < tick and _input_sequences[frame] > held_sequence:
+		# A recovering server can acknowledge a sample before its local slot.
+		# Retire it without substituting an older direction or inventing a lease.
+		if frame < tick and _input_sequences[frame] == cursor:
 			held_tick = frame
-			held_sequence = _input_sequences[frame]
 			held = _inputs.get_snapshot(frame)
 		_inputs.erase(frame)
 		_input_sequences.erase(frame)

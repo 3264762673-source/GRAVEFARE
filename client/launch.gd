@@ -11,7 +11,17 @@ var _console: Node
 var _single_player: Node
 
 
+func _wait_for_entry() -> void:
+	if not OS.has_feature("dedicated_server") and "--server" not in OS.get_cmdline_user_args():
+		GameWave.set_play_state(GameWave.PlayState.WAITING)
+
+
+func _enter_tree() -> void:
+	_wait_for_entry()
+
+
 func _ready() -> void:
+	_wait_for_entry()
 	var args := OS.get_cmdline_user_args()
 	if (
 			OS.has_feature("dedicated_server")

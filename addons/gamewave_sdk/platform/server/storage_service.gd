@@ -51,8 +51,10 @@ var _terminal_order: Array[String] = []
 var _archived_confirmed := 0
 var _archived_failed := 0
 var _archived_failure: Dictionary = {}
-var _busy_keys: Dictionary = {}
+# A busy slot records its World guard owner ID, or zero for other updates.
+var _busy_keys: Dictionary[String, int] = {}
 var _queued: Dictionary = {}
+var _raw_updates: Dictionary[String, int] = {}
 var _pending: Dictionary = {}
 var _size_warned_at: Dictionary = {}
 var _close_deadline := 0
@@ -203,7 +205,50 @@ func _write_simple(store: String, key: String, value: Variant, deleting: bool, o
 
 ## Applies a transform to the current record. INVALID_TRANSFORM means the callable is missing.
 func update_entry(store: String, key: String, transform: Callable, options: Dictionary = {}, guard: Callable = Callable()) -> SdkDataResult:
-	return await _update_entry(store, key, transform, options, guard)
+	# World persistence and map checkpoints call the service directly and
+	# join their own guarded operations after the game save.
+	if store.begins_with("world.") and not key.begins_with("user_") and not guard.is_null():
+		return await _update_entry(store, key, transform, options, guard)
+	return await _update_from_store(store, key, transform, options, guard)
+
+func _update_from_store(store: String, key: String, transform: Callable, options: Dictionary, guard: Callable) -> SdkDataResult:
+	# Store and Board transforms can queue or read before write_started
+	# has an attempt ID. A caller-provided guard need not own a player slot.
+	if not key.begins_with("user_") and not store.begins_with("world."):
+		return await _update_entry(store, key, transform, options, guard)
+	var slot := str(_configuration_generation) + "\n" + key
+	_raw_updates[slot] = _raw_updates.get(slot, 0) + 1
+	var result := await _update_entry(store, key, transform, options, guard)
+	_raw_updates[slot] -= 1
+	if _raw_updates[slot] == 0: _raw_updates.erase(slot)
+	return result
+
+func _has_raw_update(account_key: String, world_key: Callable) -> bool:
+	if _raw_updates.is_empty(): return false
+	var prefix := str(_configuration_generation) + "\n"
+	if _raw_updates.has(prefix + account_key): return true
+	var scoped: String = world_key.call() if world_key.is_valid() else ""
+	return not scoped.is_empty() and _raw_updates.has(prefix + scoped)
+
+# Reads before the first CAS or between retries have no live attempt ID.
+func _owns_world_update(owner: Node, store: String, key: String) -> bool:
+	return _busy_keys.get(store + "\n" + key) == owner.get_instance_id()
+
+# The operation ID identifies an attempt group, not its caller. A queued
+# checkpoint must not claim another writer's in-flight CAS on the same key.
+func _owns_world_attempt(owner: Node, visit_id: String, store: String, key: String, operation_id: String, attempt_id: String) -> bool:
+	return _owns_world_update(owner, store, key) and _matches_world_attempt(visit_id, store, key, operation_id, attempt_id)
+
+# A receipt lookup (including its guarded replay) uses the active operation
+# journal, not the update slot. Never wait behind a separate update on this key.
+func _resolving_world_attempt(visit_id: String, store: String, key: String, operation_id: String, attempt_id: String) -> bool:
+	return not _busy_keys.has(store + "\n" + key) and _matches_world_attempt(visit_id, store, key, operation_id, attempt_id)
+
+func _matches_world_attempt(visit_id: String, store: String, key: String, operation_id: String, attempt_id: String) -> bool:
+	var write: Dictionary = _active.get(operation_id, {})
+	return not write.is_empty() and write.scope_generation == _configuration_generation \
+		and write.kind == "cas" and write.visit_id == visit_id and write.store == store and write.key == key \
+		and write.attempt_id == attempt_id
 
 ## Internal single-writer personal-store entry that supplies a cached record for attempt 1.
 func update_entry_optimistic(store: String, key: String, transform: Callable, options: Dictionary, guard: Callable, optimistic_record: Dictionary) -> SdkDataResult:
@@ -233,9 +278,9 @@ func _update_entry(store: String, key: String, transform: Callable, options: Dic
 		await tree.process_frame
 	_decrement_queued(slot)
 	if generation != _configuration_generation: return Result.failure("CONNECTION_CANCELLED", "Queued update belongs to a retired configuration")
-	_busy_keys[slot] = true
-	var diagnostic: RefCounted
 	var visit_id: String = options.get("world_visit_id", "")
+	_busy_keys[slot] = guard.get_object_id() if not visit_id.is_empty() and guard.is_valid() else 0
+	var diagnostic: RefCounted
 	if store == "world.gamewave.map_checkpoint.pending" and not visit_id.is_empty():
 		diagnostic = EntryProbe.new("world_pending_checkpoint_storage", {"game_id": _auth.game_id, "visit_id": visit_id})
 	var result: SdkDataResult

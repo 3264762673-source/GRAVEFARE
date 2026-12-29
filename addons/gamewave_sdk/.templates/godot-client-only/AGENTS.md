@@ -16,6 +16,35 @@ GameWave host manage request identity, credential rotation and write confirmatio
 Check every write result before displaying a saved or ranked time. Use two
 signed-in accounts in the same game and channel to verify the shared ranking.
 
+## First playable frame
+
+In `scenes/main.gd`, call `GameWave.set_play_state(GameWave.PlayState.WAITING)`
+in `_enter_tree()` and repeat it at the start of `_ready()` before any await or
+draw. Platform can initialize between these callbacks. Keep it through the title screen,
+leaderboard, any required warmup or save restore, and failed entry attempts
+including the wait for retry and the retry itself. Call
+`GameWave.set_play_state(GameWave.PlayState.PLAYING)` only when the player can
+control the courier. In this template, `_start()` starts the run and hides the
+cover before that call. Personal best and ranking requests can finish in the
+background and must never change play state.
+
+Return to `WAITING` on the results screen until the next run. Restore the
+default `PLAYING` in `_exit_tree()` so the next scene starts with a clean state.
+These calls inform the SDK when to observe `first_playable_frame` and effective
+playtime. Keep the game's own input checks. See
+[playtime](addons/gamewave_sdk/docs/playtime.md).
+
+Keep [host preview](addons/gamewave_sdk/docs/playtime.md#optional-host-preview)
+in the main client scene. Register `GameWave.prepare_preview` after safe local
+setup. Defer audio, cloud work and the first run until reveal. Leave the
+ordinary title screen available without host arguments. Re-export the client
+after changing its entry script.
+
+## Other client features
+
+For optional client analytics, follow the [client business event guide](addons/gamewave_sdk/docs/custom-metrics.md#record-a-client-observation).
+Use `GameWave.record_biz_event()` once per observed action. Keep rewards and purchase confirmation independent of telemetry.
+
 For a requested live shop, use `GameCommerce.for_client(self)` and follow
 `addons/gamewave_sdk/docs/commerce.md`. Atomically persist asset changes, the
 processed order ID and original report before confirming delivery. Use
@@ -40,7 +69,9 @@ then follow the README's local or catalog workflow (`bash tools/prepare_fonts.sh
 Keep `themes/ui_theme.tres`, `gamewave/ui_locale`, `.gamewave/fonts.json`,
 licenses in `export_presets.cfg`'s `include_filter` (`assets/fonts/*.txt,assets/fonts/generated/*-OFL.txt`)
 and bold resources consistent; never depend on system fonts or overwrite a local
-plan with the catalog script. Verify final translated text after import with
+plan with the catalog script. Decode cached and downloaded bold fonts on a
+worker. Keep bundled 400 fonts when threads are unavailable. Only a live loader
+may publish the complete chain. Verify final translated text after import with
 `"$GODOT_BIN" --headless --path . --script res://tools/check_fonts.gd -- --text-file <absolute-utf8-path>`.
 
 For requested trackpad camera controls, follow "Separate trackpad look and wheel

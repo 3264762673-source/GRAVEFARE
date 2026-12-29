@@ -6,7 +6,10 @@ const Requests := preload("res://addons/gamewave_sdk/platform/services/common/pr
 const ClientErrorCapture := preload("res://addons/gamewave_sdk/platform/diagnostics/client_error_capture.gd")
 const ClientErrorReporter := preload("res://addons/gamewave_sdk/platform/diagnostics/client_error_reporter.gd")
 const EnvelopeCodec := preload("res://addons/gamewave_sdk/platform/protocol/codec/telemetry_envelope_codec.gd")
+const BizEvents := preload("client_biz_events.gd")
+const EventEncoder := preload("event_encoder.gd")
 const Pending := preload("res://addons/gamewave_sdk/platform/contracts/common/pending_request.gd")
+const RetryAfter := preload("res://addons/gamewave_sdk/platform/contracts/common/retry_after.gd")
 signal event_recorded(event: Dictionary)
 ## Raised when a batch could not be sent because the credential is missing or
 ## expired. This observation must not initiate gameplay credential recovery.
@@ -16,12 +19,48 @@ signal auth_required
 ## payload needs to be detached, and every invocation retains a fresh result.
 class AdmissionReceipt extends SdkDataResult:
 	const COUNTS := {"accepted": 0, "rejected": 1, "filtered": 0, "queued": 0}
-	var _retryable_admission := false
+	var _retryable_admission: bool
+	# Only the normalization path needs these, and sets both before each use.
+	var _flat_payload_bytes: int
+	var _allow_small_snapshot: bool
+	# Exact number of shader_warmup records admitted inside a monitoring_snapshot
+	# event (-1 when the submission did not admit a monitoring_snapshot).
+	var _admitted_shader_warmup_count := -1
 	func _init(queued: int) -> void:
 		# Native bulk assignment copies scalar counts into this result's map.
 		# No result or caller-mutable payload is shared between submissions.
 		data.assign(COUNTS)
 		data["queued"] = queued
+
+# Only negotiated shutdown creates this tracker. An empty queue or an
+# aggregate count cannot prove that a particular tail survived filtering.
+class ExitDelivery extends RefCounted:
+	var pending: Dictionary[String, bool] = {}
+	var stopped := false
+	var startup_full_frame := -1
+	var waiting_bytes := 0
+	var deadline_ms: int
+
+	func _init(deadline: int) -> void:
+		deadline_ms = deadline
+
+	func expired() -> bool:
+		return Time.get_ticks_msec() >= deadline_ms
+
+	func expect(event: Dictionary) -> void:
+		pending[event.event_id] = true
+		if event.event_name == "gamewave.client_lifecycle" and event.payload.action == "stopped":
+			stopped = true
+
+	func confirm(entries: Array[QueueEntry], counts: Dictionary) -> void:
+		# A partial batch receipt cannot identify which IDs were accepted.
+		if counts.get("rejected", 0) != 0:
+			return
+		for entry in entries:
+			pending.erase(entry.event.event_id)
+
+	func drained() -> bool:
+		return stopped and pending.is_empty()
 
 ## Internal immutable key facts; input values and delivery eligibility are not cached.
 class KeyInfo extends RefCounted:
@@ -69,6 +108,13 @@ const DEFAULT_MAX_BATCH_EVENTS := 50
 ## so the client clamps instead of sending batches the backend cannot accept.
 const MAX_BATCH_EVENTS_LIMIT := 50
 const DEFAULT_MAX_RETRIES := 3
+const MAX_DISPATCHES_PER_FRAME := 8
+# Exact wire limit for retaining a completed ordinary record after its cutoff.
+const MAX_DEFERRED_BYTES := 8192
+const MAX_CAPTURE_FIELDS := 16
+const MAX_SCALAR_FIELDS := 8
+const MAX_SCALAR_CHARS := 256
+const RETRY_FLOOR_MS := 5000
 const DEFAULT_FLUSH_TIMEOUT_SECONDS := 2.0
 ## Per-destination auth failures share a capped, randomized cooldown. Keeping
 ## this separate from event retry counts preserves reports during renewal.
@@ -90,13 +136,14 @@ const START_RESULT := "common_app_gamestart_status"
 ## A single SDK-owned failure after the playable draw.
 const GAMEPLAY_ERROR := "common_app_gameplay_error"
 const _RUNTIME_EVENTS := [START_RESULT, GAMEPLAY_ERROR]
+const _SNAPSHOT_EVENT := "gamewave.monitoring_snapshot"
 ## Session-scoped records share the account fence regardless of priority.
 const SESSION_EVENT_NAMES := ["gamewave.playtime", "gamewave.client_lifecycle", EFFECTIVE_EVENT] + _RUNTIME_EVENTS
 ## Default events routed to the standalone telemetry host when no explicit
 ## destination list has been configured by the host/game.
-const DEFAULT_SEPARATE_HOST_EVENT_NAMES := ["gamewave.monitoring_snapshot", "gamewave.client_error", "gamewave.webrtc_health", "gamewave.sync_health"] + SESSION_EVENT_NAMES
+const DEFAULT_SEPARATE_HOST_EVENT_NAMES := ["gamewave.monitoring_snapshot", "gamewave.client_error", "gamewave.webrtc_health", "gamewave.sync_health", BizEvents.EVENT] + SESSION_EVENT_NAMES
 ## Internal records protected from bulk-log admission shortcuts.
-const PRIORITY_EVENT_NAMES := SESSION_EVENT_NAMES + ["gamewave.monitoring_snapshot"]
+const PRIORITY_EVENT_NAMES := SESSION_EVENT_NAMES + [_SNAPSHOT_EVENT]
 const HEALTH_QUEUE_RESERVE_BYTES := 4096
 const MAX_STRING_LENGTH := 512
 const MAX_PAYLOAD_DEPTH := 6
@@ -129,7 +176,8 @@ const SENSITIVE_KEY_PARTS := [
 ## Shared event capacity, clamped to 1..256 even for direct adapter assignment.
 var max_queue_events := DEFAULT_MAX_QUEUE_EVENTS:
 	set(value): max_queue_events = clampi(value, 1, DEFAULT_MAX_QUEUE_EVENTS)
-var max_batch_events := DEFAULT_MAX_BATCH_EVENTS
+var max_batch_events := DEFAULT_MAX_BATCH_EVENTS:
+	set(value): max_batch_events = clampi(value, 1, MAX_BATCH_EVENTS_LIMIT)
 var max_retries := DEFAULT_MAX_RETRIES
 var default_flush_timeout_seconds := DEFAULT_FLUSH_TIMEOUT_SECONDS
 ## Event names the sink accepts. Empty means "no local filtering" (the SDK keeps
@@ -181,6 +229,7 @@ var _legacy_flush_pending := false
 # Size of the SDK observer's single deferred timer, used only as a wake
 # condition. Actual admission always re-encodes and checks both limits.
 var _deferred_interval_bytes := 0
+var _capacity_drain_at := -1
 var _legacy_flushing := false
 var _legacy_flush_deadline_ms := 0
 var _next_expiry_warning_ms := 0
@@ -196,9 +245,12 @@ var _session_route_supported: Callable
 var _runtime_channel_provider: Callable
 var _play_session_validator: Callable
 var _launch_channel := "public"
+var _business_wake_ms := 0
+var _business_only_provider := false
 var _channel_generation := 0
 var _events: RefCounted
 var _flush_operation: RefCounted
+var _exit_delivery: ExitDelivery
 
 # A host exit can join a flush while its second destination is still pending.
 class BatchFlush extends Pending:
@@ -212,6 +264,9 @@ class ObservationRoute extends RefCounted:
 	# A context callback can end retries during normalization. This gate
 	# affects only new admissions, never delivery of an accepted prefix.
 	var admission_open := true
+	var business_valid: Callable
+	var business_generation: Variant
+	var require_business_proof := false
 	var service: int
 	var provider: int
 	var channel: int
@@ -231,10 +286,60 @@ class ObservationRoute extends RefCounted:
 			and channel == telemetry._channel_generation and identity == telemetry._entry_identity_generation \
 			and destination == telemetry._http_destination(telemetry._separate_provider)
 
+## Internal continuation for one SDK timer or mobile startup observation. Never
+## retain arbitrary provider dictionaries, credentials or nested payloads.
+class TimerPreparation extends RefCounted:
+	var context: Dictionary
+	var captured := false
+	var dynamic_context: bool
+	var startup := false
+	var waiting_bytes := 0
+	var revision: int
+	var entry_generation: int
+
+	# A timer may wait behind another observation without a first read.
+	func _init(telemetry: PlatformTelemetry, mobile_startup := false) -> void:
+		startup = mobile_startup
+		dynamic_context = telemetry._context_provider.is_valid()
+		revision = telemetry._startup_context_revision if startup else telemetry._context_revision
+		entry_generation = telemetry._entry_context_generation
+
+	func current(telemetry: PlatformTelemetry) -> bool:
+		var current_revision := telemetry._startup_context_revision if startup else telemetry._context_revision
+		return revision == current_revision and entry_generation == telemetry._entry_context_generation \
+			and (not dynamic_context or telemetry._context_provider.is_valid())
+
+	# Closing publishes lifecycle metadata even when there is no new
+	# connection. Compare the timer's attribution only on a context write.
+	static func same_attribution(previous: Dictionary, next: Dictionary, startup_observation := false) -> bool:
+		for key: String in ["session_id", "game_session_id", "player_id", "game_id", "release_id", "channel",
+				"environment", "region", "mode", "tags", "entry_context", "app_context"]:
+			# Initialization can publish the default channel one frame
+			# later. The launch already requires a live public route.
+			if startup_observation and key == "channel" and previous.get(key, "") == "" and next.get(key) == "public": continue
+			var before: Variant = previous.get(key, "")
+			var after: Variant = next.get(key, "")
+			if typeof(before) != typeof(after) or before != after: return false
+		return true
+
+	func capture(source: Dictionary) -> void:
+		if source.has("entry_context"): return
+		var fields := {}
+		for key: String in ["session_id", "game_session_id", "environment", "region", "mode"]:
+			if source.has(key): fields[key] = source[key]
+		if not PlatformTelemetry._small_scalar_map(fields): return
+		if source.has("tags"):
+			var tags: Variant = source.tags
+			if not tags is Dictionary or not PlatformTelemetry._small_scalar_map(tags): return
+			fields["tags"] = tags.duplicate()
+		context = fields
+		captured = true
+
 ## Internal immutable event, one current-format encoding and original admission accounting.
 class QueueEntry extends RefCounted:
 	var event: Dictionary
 	var encoded_json: String
+	var encode_on_main := false
 	var encoded_bytes: int
 	var mobile_log: bool
 	var runtime_metadata: bool
@@ -252,17 +357,22 @@ class QueueEntry extends RefCounted:
 	var attempts: int
 	var admitted_pause_ms: int
 	var playtime_owner: String
+	var owner_bound := false
 	var channel_generation := -1
 	var entry_context_generation := -1
 	var captured_subject := ""
 	var play_session_id := ""
 	var recovery: ObservationRoute
-	func _init(value: Dictionary, encoded_size: int, now: int, encoded := "", mobile := false, metadata := false) -> void:
+	func _init(value: Dictionary, encoded_size: int, now: int, encoded := "", mobile := false, metadata := false, deferred := false) -> void:
 		event = value
-		encoded_json = encoded if not encoded.is_empty() else EnvelopeCodec.encode_event(value, mobile, metadata)
+		encoded_json = encoded if deferred or not encoded.is_empty() else EnvelopeCodec.encode_event(value, mobile, metadata)
 		encoded_bytes = encoded_size
 		mobile_log = mobile
 		runtime_metadata = metadata
+		size = encoded_size
+		admitted_ms = now
+		# A deferred timer keeps its session priority, age and exit rules.
+		if deferred and value.event_name != "gamewave.sync_health" and value.event_name not in SESSION_EVENT_NAMES: return
 		var name: Variant = value.get("event_name", "")
 		session_event = PlatformTelemetry._uses_session_delivery(value)
 		periodic = name == EFFECTIVE_EVENT and PlatformTelemetry._is_periodic_interval(value)
@@ -274,8 +384,6 @@ class QueueEntry extends RefCounted:
 			action = payload.action
 		startup_event = action == "started" or action == "first_playable_frame"
 		playtime_evidence = action == "first_playable_frame" or name == EFFECTIVE_EVENT
-		size = encoded_size
-		admitted_ms = now
 
 ## Internal immutable replacement plan; inspection never removes queued reports.
 class QueueReplacement extends RefCounted:
@@ -302,6 +410,7 @@ class LegacyEntry extends RefCounted:
 
 ## Internal shared traversal allowance for one payload, not per nested container.
 class SanitizeBudget extends RefCounted:
+	var flat := true
 	var remaining := 2048
 	var truncated: bool
 	var deadline_usec: int
@@ -324,6 +433,7 @@ class SanitizeBudget extends RefCounted:
 			return null
 		remaining -= 1
 		if value is Dictionary:
+			if depth > 0: flat = false
 			json_bytes += 2
 			var result := {}
 			var count := 0
@@ -344,8 +454,12 @@ class SanitizeBudget extends RefCounted:
 					continue
 				json_bytes += key_info.encoded_bytes + 2
 				result[name] = sanitize(value[key], depth + 1, owner)
+			# Truncated or normalized keys can collide. Fall back to the
+			# canonical encoder when traversal and emitted fields differ.
+			if result.size() != count: flat = false
 			return result
 		if value is Array:
+			flat = false
 			json_bytes += 2
 			var result: Array = []
 			for index in range(mini(value.size(), 64)):
@@ -364,6 +478,7 @@ class SanitizeBudget extends RefCounted:
 				size_exhausted = true
 			return text
 		var scalar: Variant = value if value == null or value is bool or value is int or value is float else null
+		if scalar is float: flat = false
 		json_bytes += EnvelopeCodec.value_bytes(scalar)
 		if json_bytes > byte_limit:
 			exhausted = true
@@ -386,6 +501,60 @@ var _closed_generation := 0
 # lease is acquired. An append alone never invalidates the selected prefix.
 var _selection_revision := 0
 var _queue: Array[QueueEntry] = []
+# One capture and one send buffer per destination. Admission accounting,
+# expiry and priority replacement include both, plus the single live lease.
+var _collect: Array[QueueEntry] = []
+var _separate_collect: Array[QueueEntry] = []
+var _deferred_admission_enabled := false
+var _deferred_admissions := 0
+var _deferred_frame: Array[int] = [-1, -1]
+# Independent of queue lifetime. No ID, observation time, payload or mutable
+# reference to an admitted event can survive here after the queue drains.
+class StagingHeader:
+	var fields: Dictionary
+	var fixed_bytes: int
+	var separate: bool
+	var runtime_metadata: bool
+	var owner: String
+	var frame := Engine.get_process_frames()
+	var busy := false
+
+	func _init(entry: QueueEntry, fixed: int, route: bool) -> void:
+		fields = entry.event.duplicate()
+		fields.erase("payload")
+		fields.erase("event_id")
+		fields.erase("timestamp_ms")
+		fields.erase("monotonic_ms")
+		fields.tags = fields.tags.duplicate()
+		fixed_bytes = fixed
+		separate = route
+		runtime_metadata = entry.runtime_metadata
+		owner = entry.playtime_owner
+
+var _staging: StagingHeader
+var _staging_revision := 0
+var _background_enabled := false
+var _background_upload_enabled := false
+var _worker_http_requests := 0
+var _encoding_frame_ready: Callable
+var _creation_frame := Engine.get_process_frames()
+var _encoder: EventEncoder
+var _encoding: EncodingJob
+# Keep each selected prefix stable across multiple worker segments.
+var _sealed := [false, false]
+var _encoded_off_thread := 0
+var _encoder_fallbacks := 0
+
+## Internal main-thread references. The worker only receives the immutable events.
+class EncodingJob extends RefCounted:
+	var entries: Array[QueueEntry] = []
+	var separate: bool
+	var generation: int
+	var destination: String
+	var frame := Engine.get_process_frames()
+	var parts := PackedStringArray()
+	var cursor := 0
+
 var _legacy_queue: Array[LegacyEntry] = []
 ## Second upload destination for `separate_host_event_names`. Retries and
 ## authentication remain route-local; live requests share one bounded upload lease.
@@ -393,6 +562,9 @@ var _separate_queue: Array[QueueEntry] = []
 # Scheduling hint only. The queue owns the record and all normal delivery fences.
 var _startup_pending := false
 var _ordinary_wake_ms := 0
+var _dispatch_frame := -1
+var _dispatches_this_frame := 0
+var _next_frame_drains: Dictionary[bool, int] = {}
 var _separate_draining := false
 var _separate_scheduled := false
 var _separate_next_drain_ms := 0
@@ -417,8 +589,11 @@ var _primary_blocked_ms := 0
 var _separate_blocked_ms := 0
 var _primary_waiting_for_credit := false
 var _separate_waiting_for_credit := false
+var _gameplay_waits: Dictionary[bool, bool] = {}
 var _context: Dictionary = {}
 var _context_provider: Callable
+var _context_revision := 0
+var _startup_context_revision := 0
 const EntryContextSnapshot := preload("res://addons/gamewave_sdk/platform/protocol/codec/entry_context_codec.gd")
 
 # Internal. During reauthentication the bound launch still owns queued reports.
@@ -543,6 +718,7 @@ func _activate_replacement(subject: String) -> void:
 # The new credential may repeat the old launch envelope. Keep only a digest
 # of the retired proof, never the credential or a history of prior accounts.
 func _clear_entry_context() -> void:
+	_invalidate_burst()
 	_selection_revision += 1
 	_pending_app = null
 	if _entry_context != null: _retired_proof_digest = _entry_context.proof.sha256_text()
@@ -558,7 +734,9 @@ func _clear_entry_context() -> void:
 # source, but must still accept a different valid snapshot.
 func _replace_entry_context_identity(context: Dictionary, retire_unbound := true, identity_generation := -1) -> void:
 	if identity_generation < _entry_identity_generation: return
-	if identity_generation != _entry_identity_generation: _selection_revision += 1
+	if identity_generation != _entry_identity_generation:
+		_selection_revision += 1
+		_invalidate_burst()
 	_entry_identity_generation = identity_generation
 	_pending_app = null
 	if context.has("channel"): _observe_launch_channel(str(context.channel))
@@ -592,6 +770,10 @@ func _init(client: PlatformClient = null) -> void:
 	_auth_random.randomize()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE and _encoder != null: _encoder.close()
+
+
 ## Internal Platform lifecycle wiring. Games need no error-reporting setup.
 func start_client_error_capture(host: Node) -> void:
 	if _closed or is_instance_valid(_client_errors): return
@@ -615,6 +797,7 @@ func register_default_separate_host_event_names(names: Array) -> void:
 
 
 func configure_provider(provider: Variant) -> void:
+	_invalidate_burst()
 	if _closed: return
 	# Retire the old slot before any cancellation observer can start a new flush.
 	var operation := _flush_operation
@@ -643,18 +826,19 @@ func configure_provider(provider: Variant) -> void:
 	if changed: _requests.cancel()
 	_cancel_flush(operation)
 	if _closed or generation != _provider_generation or provider != _provider: return
-	if _auth_failures == 0:
-		_next_drain_ms = 0
-		_primary_blocked_ms = 0
+	if _auth_failures == 0 and not _route_cooling(false):
+		_set_next_drain(false, 0)
 	_schedule_drain()
 
 
 ## Configures the destination that carries `separate_host_event_names`.
 func configure_separate_provider(provider: Variant) -> void:
+	_invalidate_burst()
 	if _closed: return
 	var operation := _flush_operation
 	_flush_operation = null
 	if _separate_provider != provider:
+		_business_only_provider = false
 		_separate_provider_generation += 1
 		_exit_route_failures.erase(true)
 		_selection_revision += 1
@@ -678,14 +862,26 @@ func configure_separate_provider(provider: Variant) -> void:
 	_invalidate_drain(true)
 	_cancel_flush(operation)
 	if _closed or generation != _separate_provider_generation or provider != _separate_provider: return
-	if _separate_auth_failures == 0:
-		_separate_next_drain_ms = 0
-		_separate_blocked_ms = 0
+	if _separate_auth_failures == 0 and not _route_cooling(true):
+		_set_next_drain(true, 0)
 	_schedule_separate_drain()
 
 
 func configure(options: Dictionary = {}) -> void:
-	_budget.configure(options, Time.get_ticks_msec())
+	_invalidate_burst()
+	var policy_changed := _budget.configure(options, Time.get_ticks_msec())
+	if options.get("deferred_admission_enabled") is bool and not _closed:
+		_deferred_admission_enabled = options.deferred_admission_enabled
+	if options.get("background_upload_enabled") is bool and not _closed:
+		_background_upload_enabled = options.background_upload_enabled and OS.has_feature("threads") and not OS.has_feature("web")
+	if options.get("background_encoding_enabled") is bool and not _closed:
+		_background_enabled = options.background_encoding_enabled and OS.has_feature("threads")
+		if not _background_enabled:
+			if _encoding != null: _stop_encoder()
+			policy_changed = true
+	# Toggling rollout options cannot interrupt an already submitted request.
+	if not _background_enabled and not _background_upload_enabled and not _budget.busy and _encoder != null:
+		_stop_encoder()
 	if options.has("max_event_age_seconds"):
 		_last_prune_frame = -1
 		_next_prune_ms = 0
@@ -694,7 +890,7 @@ func configure(options: Dictionary = {}) -> void:
 	if options.has("max_batch_events"):
 		# The ingest endpoint rejects a whole batch above its own limit (currently
 		# 50 events), so a larger host configuration would silently lose telemetry.
-		max_batch_events = clampi(int(options["max_batch_events"]), 1, MAX_BATCH_EVENTS_LIMIT)
+		max_batch_events = int(options["max_batch_events"])
 	if options.has("max_retries"):
 		max_retries = maxi(0, int(options["max_retries"]))
 	if options.has("flush_timeout_seconds"):
@@ -709,9 +905,23 @@ func configure(options: Dictionary = {}) -> void:
 		set_context(options["context"])
 	if options.has("context_provider") and options["context_provider"] is Callable:
 		configure_context_provider(options["context_provider"])
+	if policy_changed and not _closed:
+		# Recompute soft wakes under the new policy, including live rollback.
+		# Auth, identity, retry and startup deadlines survive the change.
+		_selection_revision += 1
+		_invalidate_drain(false)
+		_invalidate_drain(true)
+		if _primary_waiting_for_credit: _set_next_drain(false, 0)
+		if _separate_waiting_for_credit: _set_next_drain(true, 0)
+		_schedule_drain()
+		_schedule_separate_drain()
 
 
 func set_context(context: Dictionary) -> void:
+	if not TimerPreparation.same_attribution(_context, context):
+		_context_revision += 1
+		if not TimerPreparation.same_attribution(_context, context, true): _startup_context_revision += 1
+	_invalidate_burst()
 	_context = context.duplicate(true)
 	_update_entry_context_subject()
 	_refresh_client_error_scope()
@@ -737,6 +947,9 @@ func _entry_observation_ids() -> Dictionary:
 
 
 func configure_context_provider(provider: Callable) -> void:
+	_context_revision += 1
+	_startup_context_revision += 1
+	_invalidate_burst()
 	_context_provider = provider
 	_update_entry_context_subject()
 	_refresh_client_error_scope()
@@ -771,6 +984,8 @@ func configure_separate_http(options: Dictionary = {}) -> SdkDataResult:
 	collector_options.merge(options, true)
 	provider.configure(collector_options)
 	configure_separate_provider(provider)
+	if provider == _separate_provider:
+		_business_only_provider = options.get("business_only") == true
 	return Result.success({"status": "configured"})
 
 
@@ -792,13 +1007,24 @@ func emit(event_name: String, properties: Dictionary = {}) -> SdkDataResult:
 	if _closed:
 		return Result.failure("TELEMETRY_CLOSED", "Telemetry is closed", 409)
 	# Count once before notifying observers, which may synchronously emit again.
-	var event := _record_event(event_name, properties)
+	var health := _is_health_event_name(event_name)
+	var available := _work.health_remaining() if health else _work.remaining()
+	var forecast_capture := false
+	if available == 0 and not health and _deferred_admission_enabled and not _host_exiting \
+			and _budget.pending_events + _legacy_queue.size() < max_queue_events \
+			and event_name.length() <= 256 and properties.size() <= MAX_CAPTURE_FIELDS \
+			and event_name.strip_edges() not in PRIORITY_EVENT_NAMES \
+			and _supports_batch_provider():
+		available = _work.take_capture_time()
+		forecast_capture = available > 0
+	var event := _record_event(event_name, properties, available)
 	if event.is_empty():
 		return Result.success({"accepted": 0, "rejected": 1})
 	if not is_instance_valid(_provider):
 		return Result.failure("TELEMETRY_UNSUPPORTED", "This multiplayer-service does not provide the client Telemetry endpoint", 501, event)
 	if _supports_batch_provider():
-		return _submit([{"event_name": event_name, "payload": properties}], null, true)
+		return _submit([{"event_name": event_name, "payload": properties}], null, true,
+			null, false, false, forecast_capture)
 	# Legacy callbacks still own their execution contract, but the SDK never
 	# copies their unbounded original input after admitting its bounded view.
 	if _work.time_remaining() == 0: return Result.success({"accepted": 0, "rejected": 1})
@@ -819,10 +1045,17 @@ func emit(event_name: String, properties: Dictionary = {}) -> SdkDataResult:
 func record_event(event_name: String, properties: Dictionary = {}) -> bool:
 	if _closed:
 		return false
-	var result := submit({
-		"event_name": event_name,
-		"payload": properties,
-	})
+	var event := {"event_name": event_name, "payload": properties}
+	var result: SdkDataResult
+	if get_script() == PlatformTelemetry:
+		if _staging != null and not _staging.busy and event_name == _staging.fields.event_name \
+				and _try_burst(event) != null: return true
+		# Boolean observers need no detached receipt for a known refusal.
+		if _refused_queue_size(event) >= 0: return false
+		result = _submit(event)
+	else:
+		# Custom sinks can override submit(), including its failure semantics.
+		result = submit(event)
 	return bool(result.ok) and int(result.data.get("accepted", 0)) > 0
 
 
@@ -994,27 +1227,171 @@ func _queued_entry_status(event: Dictionary, channel_gen: int, entry_gen: int, e
 	return "send"
 
 
+# Only small single inputs may spend the frame's one forecast exception.
+# Full queues and actual CPU exhaustion retain their constant-time refusal.
+func _can_capture_forecast(event: Dictionary, frame: int) -> bool:
+	if not _deferred_admission_enabled or _host_exiting or not _work.can_capture(frame): return false
+	if event.size() > 32: return false
+	var payload: Variant = event.get("payload")
+	return payload == null or (payload is Dictionary and payload.size() <= MAX_CAPTURE_FIELDS)
+
+
 func submit(events: Variant) -> SdkDataResult:
-	# Only a current-frame refusal may skip the generic admission path.
-	# Recheck capacity, priority, closure and provider validity on every call.
 	if events is Dictionary:
-		var raw: Dictionary = events
-		var raw_name: Variant = raw.get("event_name", "")
-		if raw_name in PRIORITY_EVENT_NAMES or _is_health_event_name(raw_name) or _is_terminal_sync_timeout(raw): return _submit(events)
-		# Legacy name/type aliases must reach event classification before any
-		# ordinary forecast refusal; canonical single logs retain the fast path.
-		if raw_name == "" and not raw.has("event_name"): return _submit(events)
-		var frame := Engine.get_process_frames()
-		var pending := _budget.pending_events + _legacy_queue.size()
-		var full := pending >= max_queue_events
-		if ((full and _last_prune_frame == frame) or _work._ordinary_exhausted_frame == frame) \
-				and not _closed and (is_instance_valid(_provider) or _supports_separate_batch_provider()):
-			if full: _capacity_refused_events += 1
-			else: _ordinary_cpu_refused_events += 1
-			# Pending owns queued and physically live batch occupancy. Excluding
-			# live batches gives the same snapshot without separate route-size calls.
-			return AdmissionReceipt.new(pending - _in_flight_events - _separate_in_flight_events)
+		if _staging != null and not _staging.busy and events.get("event_name") is String \
+				and events.event_name == _staging.fields.event_name:
+			var result := _try_burst(events)
+			if result != null: return result
+		var queued := _refused_queue_size(events)
+		if queued >= 0: return AdmissionReceipt.new(queued)
 	return _submit(events)
+
+
+# Accept only the two public single-event shapes. Overrides (including tags,
+# routing fields, level and schema) always need their own normalization.
+static func _plain_input(raw: Dictionary) -> bool:
+	if not raw.get("payload") is Dictionary: return false
+	var fields := 2 + int(raw.has("event_id")) + int(raw.has("timestamp_ms")) + int(raw.has("monotonic_ms"))
+	return raw.size() == fields and raw.get("event_name") is String \
+			and raw.get("event_id", "") is String and raw.get("event_id", "").length() <= 256 \
+			and raw.get("timestamp_ms", 0) is int and raw.get("monotonic_ms", 0) is int
+
+
+static func _variable_bytes(event: Dictionary, payload_bytes: int) -> int:
+	return payload_bytes + EnvelopeCodec.value_bytes(event.event_id) \
+			+ str(event.timestamp_ms).length() + str(event.monotonic_ms).length()
+
+
+func _invalidate_burst() -> void:
+	_staging = null
+	_staging_revision += 1
+
+
+func _try_burst(raw: Dictionary) -> AdmissionReceipt:
+	var started := Time.get_ticks_usec()
+	var frame := Engine.get_process_frames()
+	var available := _work.time_remaining()
+	var before := _work.used_usec()
+	var header := _staging
+	var first := header.frame != frame
+	var forecast := first and _work.ordinary_exhausted(frame)
+	# The first copy still needs an ordinary slot. Subsequent copies use
+	# bounded burst turns. Never grant a new forecast exception on a miss.
+	header.busy = true
+	var turn := _work.take_burst_turn(frame, first)
+	var captured := turn and _capture_burst(raw, header, forecast)
+	if not captured and _staging == header: _invalidate_burst()
+	var result: AdmissionReceipt
+	if captured:
+		result = AdmissionReceipt.new(_budget.pending_events + _legacy_queue.size() - _in_flight_events - _separate_in_flight_events)
+		result.data.accepted = 1
+		result.data.rejected = 0
+		if first: _work.finish_staged()
+		var late := Time.get_ticks_usec() - started >= _work.preparation_limit(available)
+		if forecast or late or available < _work.MIN_CAPTURE_USEC:
+			_deferred_admissions += 1
+			_deferred_frame[int(header.separate)] = frame
+		if forecast or late: _invalidate_burst()
+		else:
+			header.frame = frame
+			header.busy = false
+		if header.separate: _schedule_separate_drain()
+		else: _schedule_drain()
+	var elapsed := Time.get_ticks_usec() - started
+	if captured and first and not forecast: _work.observe_admission(elapsed)
+	_budget.counters.admission_usec += elapsed
+	_budget.counters.max_admission_usec = maxi(_budget.counters.max_admission_usec, elapsed)
+	_work.charge_scope(started, before)
+	return result
+
+
+func _staging_route_current(header: StagingHeader) -> bool:
+	if _routes_separately(header.fields.event_name) != header.separate: return false
+	if not header.separate: return _supports_batch_provider()
+	return not _uses_mobile_log(true) and _uses_runtime_versions(true) == header.runtime_metadata
+
+
+func _capture_burst(raw: Dictionary, header: StagingHeader, forecast: bool) -> bool:
+	var separate := header.separate
+	if _closed or _host_exiting or _flush_operation != null or not _background_enabled \
+			or _entry_context != null or not _runtime_app.is_empty() or _context_provider.is_valid() \
+			or _budget.pending_events + _legacy_queue.size() >= max_queue_events \
+			or (_separate_waiting_for_credit if separate else _primary_waiting_for_credit): return false
+	var name: String = header.fields.event_name
+	if not _plain_input(raw) or raw.event_name != name or not is_event_name_allowed(name): return false
+	# Leave the one forecast turn to normal admission if the route already changed.
+	if forecast and not _staging_route_current(header): return false
+	var payload: Dictionary = raw.payload
+	if not _small_scalar_map(payload): return false
+	# Only previously vetted keys. Unseen, sensitive or non-scalar inputs
+	# go back through the regular redaction and traversal policy.
+	var bytes := 2 if payload.is_empty() else 1
+	for key: String in payload:
+		var info: KeyInfo = _key_info.get(key)
+		if info == null or info.sensitive: return false
+		bytes += info.encoded_bytes + 2 + EnvelopeCodec.value_bytes(payload[key])
+	if bytes + 1 > _work.payload_bytes or payload.size() + 1 > _budget.payload_visit_limit: return false
+	var event := header.fields.duplicate()
+	event.payload = payload.duplicate()
+	event.tags = event.tags.duplicate()
+	if raw.has("event_id"):
+		# Preserve the same sequence as normalization without formatting an unused ID.
+		_event_sequence += 1
+		event.event_id = raw.event_id
+	else:
+		event.event_id = _next_event_id()
+	event.timestamp_ms = raw.timestamp_ms if raw.has("timestamp_ms") else int(Time.get_unix_time_from_system() * 1000.0)
+	event.monotonic_ms = raw.monotonic_ms if raw.has("monotonic_ms") else Time.get_ticks_msec()
+	var size := header.fixed_bytes + _variable_bytes(event, bytes)
+	if size > MAX_DEFERRED_BYTES or not _encoded_event_fits(event, size): return false
+	if forecast and _work.take_capture_time(true) == 0: return false
+	# Both calls can reenter. Recheck the binding, ordinary slots and shared
+	# capacity before attaching this snapshot to the current collection.
+	_refresh_launch_channel()
+	var owner := _playtime_owner()
+	if header != _staging or owner != header.owner or _closed or _host_exiting or _flush_operation != null \
+			or not _staging_route_current(header) \
+			or not _work.has_ordinary_slot() or _entry_context != null or not _runtime_app.is_empty() \
+			or _budget.pending_events + _legacy_queue.size() >= max_queue_events \
+			or _budget.pending_bytes + size > _budget.configured_queue_bytes: return false
+	var now := Time.get_ticks_msec()
+	if not _budget.admit(size): return false
+	var entry := QueueEntry.new(event, size, now, "", false, header.runtime_metadata, true)
+	entry.playtime_owner = owner
+	entry.owner_bound = true
+	entry.admitted_pause_ms = _budget.paused_ms(now)
+	if separate:
+		_wake_new_ordinary(entry, true, now)
+		_separate_collect.append(entry)
+	else: _collect.append(entry)
+	_stats.enqueued += 1
+	return true
+
+
+# A nonnegative result counts one refusal and reports the queued snapshot.
+# Otherwise the caller must enter normal admission, including first-frame pruning.
+func _refused_queue_size(raw: Dictionary) -> int:
+	var frame := Engine.get_process_frames()
+	var pending := _budget.pending_events + _legacy_queue.size()
+	var full := pending >= max_queue_events
+	if not (full and _last_prune_frame == frame):
+		if _work._ordinary_exhausted_frame != frame: return -1
+		if not full and _can_capture_forecast(raw, frame): return -1
+
+	# Only classify when blocked. Aliases, priority and padded health names
+	# still go through normal admission. A sync timeout depends on its payload.
+	var name: Variant = raw.get("event_name", "")
+	if name == "" and not raw.has("event_name"): return -1
+	if name in PRIORITY_EVENT_NAMES: return -1
+	if name == "gamewave.sync_health" and _is_terminal_sync_timeout(raw): return -1
+	if not name is String or name.length() > _SNAPSHOT_EVENT.length():
+		if _is_health_event_name(name): return -1
+	if _closed or (not is_instance_valid(_provider) and not _supports_separate_batch_provider()): return -1
+
+	if full: _capacity_refused_events += 1
+	else: _ordinary_cpu_refused_events += 1
+	# Pending includes both physically live batches.
+	return pending - _in_flight_events - _separate_in_flight_events
 
 
 # Only the SDK's low-frequency timer and exit boundary use session delivery.
@@ -1033,9 +1410,18 @@ static func _uses_session_delivery(event: Dictionary) -> bool:
 	return payload is Dictionary and payload.get("reason") is String and payload.reason in ["interval", "stopped"]
 
 
+# A dynamic adapter can change its labels on the next call. Read only
+# at observation time, using the same session allowance as admission.
+func _capture_waiting_draw(preparation: TimerPreparation) -> void:
+	if _work.remaining(true) <= 0: return
+	var started := Time.get_ticks_usec()
+	preparation.capture(_current_context())
+	_work.finish(started, true)
+
+
 func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		single_emit_counted := false, recovery: ObservationRoute = null, early_startup := false,
-		defer_interval_overflow := false) -> SdkDataResult:
+		defer_interval_overflow := false, forecast_capture := false, timer: TimerPreparation = null) -> SdkDataResult:
 	var admission_started := Time.get_ticks_usec()
 	if defer_interval_overflow: _deferred_interval_bytes = 0
 	if _closed:
@@ -1059,7 +1445,7 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 			_work.charge(Time.get_ticks_usec() - prune_started)
 			pending = _budget.pending_events + _legacy_queue.size()
 			full = pending >= max_queue_events
-		if full or _work.remaining() == 0:
+		if full or (_work.remaining() == 0 and not _can_capture_forecast(events, Engine.get_process_frames())):
 			if full: _capacity_refused_events += 1
 			else: _ordinary_cpu_refused_events += 1
 			var receipt := AdmissionReceipt.new(pending - _in_flight_events - _separate_in_flight_events)
@@ -1084,10 +1470,16 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		if not (raw_name is String or raw_name is StringName) or str(raw_name).length() > 256:
 			rejected += 1
 			continue
+		# The same callback may now return a different session. A timer
+		# waiting behind another report may never have had a funded read.
+		if recovery != null and timer != null and timer.dynamic_context and not timer.captured:
+			_stat_dropped += 1
+			filtered += 1
+			continue
 		# The capability and context callbacks below can synchronously
 		# replace the account even on the timer's first admission.
 		var periodic: bool = raw_name == EFFECTIVE_EVENT and _is_periodic_interval(event)
-		var interval_owner := _playtime_owner() if periodic else ""
+		var interval_owner := _playtime_owner() if periodic or timer != null else ""
 		# The server rejects batches carrying event names outside its allow-list
 		# (400 event_name_not_allowed). Dropping them here keeps the rest of the
 		# pipeline clean instead of burning retries on a permanent rejection.
@@ -1095,6 +1487,11 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 			filtered += 1
 			continue
 		var name := str(raw_name).strip_edges()
+		# Only the validated, bounded game API may admit the reserved name.
+		var business := name == BizEvents.EVENT
+		if business and (recovery == null or not recovery.business_valid.is_valid()):
+			filtered += 1
+			continue
 		if name in _RUNTIME_EVENTS and (not _routes_separately(name) or not _supports_session_capability("client_runtime_events")):
 			filtered += 1
 			continue
@@ -1109,11 +1506,21 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		# Timer reports can wait for a fresh frame. Leave the four reserved
 		# admissions for lifecycle, running time and the final segment.
 		var reserve_cpu := (session_event and not periodic) or terminal_sync
+		if timer != null and not timer.current(self):
+			_stat_dropped += 1
+			filtered += 1
+			continue
+		var retain_ready := _deferred_admission_enabled and input_count == 1 and not _host_exiting \
+				and not session_event and not health_event and name not in PRIORITY_EVENT_NAMES \
+				and captured_scope == null and recovery == null
 		var available_usec: int
 		if single_emit_counted: available_usec = _work.time_remaining(reserve_cpu)
 		elif reserve_cpu: available_usec = _work.remaining(true)
 		elif health_event or periodic: available_usec = _work.health_remaining()
 		else: available_usec = _work.remaining(false)
+		if available_usec == 0 and retain_ready and _can_capture_forecast(event, Engine.get_process_frames()):
+			available_usec = _work.take_capture_time()
+			forecast_capture = available_usec > 0
 		if available_usec == 0:
 			_refuse_admission_cpu(result)
 			rejected += 1
@@ -1127,20 +1534,32 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 			_stat_dropped += 1
 			rejected += 1
 			continue
-		var normalized := _normalize_event(event, captured_scope, result)
+		result._flat_payload_bytes = -1
+		result._allow_small_snapshot = retain_ready and _background_enabled \
+				and preparation_usec >= _work.MIN_CAPTURE_USEC and event.size() <= 32
+		var staging_revision := _staging_revision
+		var static_source: bool = retain_ready and _background_enabled and not batch_input and not single_emit_counted and not _context_provider.is_valid() \
+				and raw_name == name and _plain_input(event)
+		var normalized := _normalize_event(event, captured_scope, result, timer)
 		if single_emit_counted: _work.charge(Time.get_ticks_usec() - event_started, reserve_cpu)
 		else: _work.finish(event_started, reserve_cpu)
 		if normalized.is_empty():
 			rejected += 1
 			continue
-		if _admission_expired():
+		# The last normalization primitive may have crossed the cutoff.
+		# Only an already sanitized, precisely measurable standard snapshot
+		# may continue. Never start a full payload encoding on that path.
+		var late_snapshot := _admission_expired()
+		var measured_payload := result._flat_payload_bytes
+		if late_snapshot and (not retain_ready or measured_payload < 0 or measured_payload > MAX_DEFERRED_BYTES \
+				or normalized.has("entry_context") or normalized.has("app_context")):
 			_refuse_admission_cpu(result)
 			rejected += 1
 			continue
 		# Bind diagnostics to the account without changing their routing or priority.
-		var needs_owner: bool = normalized.event_name in SESSION_EVENT_NAMES or normalized.event_name == "commerce_products_failed"
+		var needs_owner: bool = business or normalized.event_name in SESSION_EVENT_NAMES or normalized.event_name == "commerce_products_failed"
 		var owner := _playtime_owner() if needs_owner else ""
-		if periodic and owner != interval_owner:
+		if (periodic or timer != null) and owner != interval_owner:
 			filtered += 1
 			continue
 		if needs_owner and owner.is_empty():
@@ -1150,12 +1569,25 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		if recovery != null and not routed_separately:
 			filtered += 1
 			continue
+		# Direct collectors cannot add a signed launch. Negotiated host
+		# bridges attach their own proof after receiving the sanitized batch.
+		if business and ((recovery.require_business_proof and not normalized.has("entry_context")) \
+				or normalized.payload != event.payload or normalized.payload.play_channel != _launch_channel):
+			filtered += 1
+			continue
 		if normalized.event_name in _RUNTIME_EVENTS and (not routed_separately or not _has_runtime_attempt(normalized)):
 			filtered += 1
 			continue
 		if not routed_separately and not is_instance_valid(_provider):
 			rejected += 1
 			continue
+		var legacy_route := not routed_separately and not _supports_batch_provider()
+		if legacy_route:
+			retain_ready = false
+			if forecast_capture or late_snapshot:
+				_refuse_admission_cpu(result)
+				rejected += 1
+				continue
 		var tracked_provenance := captured_scope != null and captured_scope.provenance_tracked
 		var payload_play_session := ""
 		var normalized_payload: Variant = normalized.get("payload")
@@ -1164,20 +1596,25 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		var effective_play_session := captured_scope.play_session_id if tracked_provenance and not captured_scope.play_session_id.is_empty() else (
 			payload_play_session if normalized.event_name == ClientErrorCapture.EVENT else "")
 		var effective_subject := captured_scope.entry_subject if tracked_provenance else (
-			str(_current_context().get("player_id", "")) if not effective_play_session.is_empty() else "")
+			str(_current_context().get("player_id", "")) if business or not effective_play_session.is_empty() else "")
+		var bind_ordinary_owner := not session_event and not health_event and (_background_enabled or _budget.unbounded_batch_target_enabled or retain_ready)
 		var effective_owner := owner
 		if effective_owner.is_empty():
 			if tracked_provenance and not captured_scope.playtime_owner.is_empty():
 				effective_owner = captured_scope.playtime_owner
-			elif not effective_play_session.is_empty():
+			elif not effective_play_session.is_empty() or (bind_ordinary_owner and not retain_ready):
 				effective_owner = _playtime_owner()
 		var effective_channel := captured_scope.channel_generation if tracked_provenance else (
-			_channel_generation if (normalized.event_name in _RUNTIME_EVENTS or normalized.has("app_context") or not effective_play_session.is_empty()) else -1)
+			_channel_generation if (business or normalized.event_name in _RUNTIME_EVENTS or normalized.has("app_context") or not effective_play_session.is_empty()) else -1)
 		var effective_entry_gen := captured_scope.entry_context_generation if tracked_provenance else (
-			_entry_context_generation if (normalized.has("entry_context") or normalized.has("app_context") or not effective_play_session.is_empty()) else -1)
-		if not routed_separately and not _supports_batch_provider():
+			_entry_context_generation if (business or normalized.has("entry_context") or normalized.has("app_context") or not effective_play_session.is_empty()) else -1)
+		if legacy_route:
 			if not _supports_legacy_provider():
 				rejected += 1
+				continue
+			if timer != null and not timer.current(self):
+				_stat_dropped += 1
+				filtered += 1
 				continue
 			# Explicit legacy adapters retain their own emit/flush contract. The
 			# SDK HTTP providers always use the bounded batch path below.
@@ -1186,28 +1623,57 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 				_stat_dropped += 1
 			else:
 				_legacy_queue.append(LegacyEntry.new(normalized, effective_channel, effective_entry_gen, effective_owner, effective_subject, effective_play_session))
+				if normalized.event_name == "gamewave.monitoring_snapshot":
+					var legacy_sw: Variant = normalized.get("payload", {}).get("shader_warmup")
+					result._admitted_shader_warmup_count = (legacy_sw as Array).size() if legacy_sw is Array else 0
 				accepted += 1
 			continue
 		var encoding_started := Time.get_ticks_usec()
 		var mobile_log := _uses_mobile_log(routed_separately)
 		var runtime_metadata := _uses_runtime_versions(routed_separately)
-		var encoded_json := EnvelopeCodec.encode_event(normalized, mobile_log, runtime_metadata)
-		var size := encoded_json.to_utf8_buffer().size()
+		# Only an isolated timer may start a worker turn. When other records
+		# are waiting, leave the shared worker free for their batch. Exit
+		# boundaries and bursty input history still encode synchronously.
+		var timer_ready := timer != null and not early_startup and _budget.pending_events == 0 and _encoding == null
+		var deferred := _background_enabled and measured_payload >= 0 and not mobile_log \
+				and (timer_ready or (name not in SESSION_EVENT_NAMES and recovery == null)) \
+				and not health_event and not _host_exiting \
+				and not normalized.has("entry_context") and not normalized.has("app_context")
+		if late_snapshot and not deferred:
+			_refuse_admission_cpu(result)
+			rejected += 1
+			continue
+		var encoded_json := "" if deferred else EnvelopeCodec.encode_event(normalized, mobile_log, runtime_metadata)
+		var size := EnvelopeCodec.standard_event_bytes(normalized, measured_payload, runtime_metadata) if deferred else encoded_json.to_utf8_buffer().size()
+		if (late_snapshot or forecast_capture) and size > MAX_DEFERRED_BYTES:
+			_refuse_admission_cpu(result)
+			rejected += 1
+			continue
+		if deferred and size > EventEncoder.MAX_BYTES:
+			deferred = false
+			encoded_json = EnvelopeCodec.encode_event(normalized, false, runtime_metadata)
+			size = encoded_json.to_utf8_buffer().size()
 		var fits := _encoded_event_fits(normalized, size)
 		if not fits and normalized.event_name == "gamewave.monitoring_snapshot" and not _admission_expired():
 			_compact_snapshot(normalized)
 			encoded_json = EnvelopeCodec.encode_event(normalized, mobile_log, runtime_metadata)
 			size = encoded_json.to_utf8_buffer().size()
 			fits = _encoded_event_fits(normalized, size)
-		# Charge encoding too, without consuming another event slot.
+		# Finish the immutable snapshot and its exact size before consulting
+		# the owner. A slow host callback can consume the rest of this frame.
 		_work.charge(Time.get_ticks_usec() - encoding_started, reserve_cpu)
-		if _admission_expired():
-			_refuse_admission_cpu(result)
-			rejected += 1
-			continue
+		if retain_ready and effective_play_session.is_empty() and not needs_owner:
+			effective_owner = _playtime_owner()
+		if _closed: return Result.failure("TELEMETRY_CLOSED", "Telemetry is closed", 409)
 		var now := Time.get_ticks_msec()
-		_prune_for_work(now, _admission_deadline_usec)
-		if _admission_expired():
+		# A completed record can occupy its normal queue slot without another
+		# sweep, serialization or caller retry. Never publish a partial snapshot.
+		var delay_dispatch := forecast_capture or late_snapshot or _admission_expired()
+		if not delay_dispatch and (not retain_ready or _budget.pending_events > 0):
+			_prune_for_work(now, _admission_deadline_usec)
+			if _closed: return Result.failure("TELEMETRY_CLOSED", "Telemetry is closed", 409)
+			delay_dispatch = _admission_expired()
+		if delay_dispatch and (not retain_ready or size > MAX_DEFERRED_BYTES):
 			_refuse_admission_cpu(result)
 			rejected += 1
 			continue
@@ -1216,8 +1682,20 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		if recovery != null and (not recovery.admission_open or not recovery.current(self) or recovery.owner != owner):
 			filtered += 1
 			continue
+		if timer != null and not timer.current(self):
+			_stat_dropped += 1
+			filtered += 1
+			continue
 		if not fits or size > 65536:
 			_budget.counters.oversize_events += 1
+			_stat_dropped += 1
+			rejected += 1
+			continue
+		# Business traffic cannot borrow the last health slot or the
+		# session capacity. A stalled destination must stay bounded too.
+		if business and (_budget.pending_events + _legacy_queue.size() >= max_queue_events - 1 \
+				or _budget.pending_bytes + size > _budget.configured_queue_bytes / 2):
+			_budget.counters.overflow_events += 1
 			_stat_dropped += 1
 			rejected += 1
 			continue
@@ -1241,11 +1719,19 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 			continue
 		var replacement_count := replacement.entries.size() if replacement != null else 0
 		var replacement_bytes := replacement.bytes if replacement != null else 0
-		# A single timer observation may be held outside the queue for a
-		# bounded admission retry. Do not evict or charge a loss on each try.
-		if defer_interval_overflow and periodic and not batch_input and (_budget.pending_events - replacement_count + _legacy_queue.size() >= max_queue_events \
+		# Only bounded SDK continuations can wait for transient capacity.
+		# No partial eviction, extra queue credit or loss per retry.
+		var mobile_startup := early_startup and timer != null and timer.startup
+		# A recovered launch can use the last slot ahead of a negotiated
+		# tail. Keep that exact tail eligible for the existing exit FIFO.
+		var mobile_tail: bool = _exit_delivery != null and _exit_delivery.pending.has(normalized.event_id) \
+				and normalized.payload is Dictionary and normalized.payload.get("platform") in ["android", "ios"]
+		if ((defer_interval_overflow and periodic) or ((mobile_startup or mobile_tail) and size <= _budget.configured_queue_bytes)) \
+				and not batch_input and (_budget.pending_events - replacement_count + _legacy_queue.size() >= max_queue_events \
 				or _budget.pending_bytes - replacement_bytes + size > _budget.configured_queue_bytes):
-			_deferred_interval_bytes = size
+			if mobile_startup: timer.waiting_bytes = size
+			elif mobile_tail: _exit_delivery.waiting_bytes = size
+			else: _deferred_interval_bytes = size
 			result._retryable_admission = true
 			rejected += 1
 			continue
@@ -1261,15 +1747,32 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		# No await or external callback separates budget admission from queue
 		# commit. A refusal above leaves both routes and their old report intact.
 		if replacement != null: _commit_queue_replacement(replacement, false)
-		var queued := QueueEntry.new(normalized, size, now, encoded_json, mobile_log, runtime_metadata)
+		if mobile_startup and _exit_delivery != null and _budget.pending_events + _legacy_queue.size() >= max_queue_events:
+			_exit_delivery.startup_full_frame = Engine.get_process_frames()
+		var queued := QueueEntry.new(normalized, size, now, encoded_json, mobile_log, runtime_metadata, deferred)
+		if delay_dispatch:
+			_deferred_admissions += 1
+			_deferred_frame[int(routed_separately)] = Engine.get_process_frames()
 		queued.recovery = recovery
 		queued.playtime_owner = effective_owner
+		queued.owner_bound = not effective_owner.is_empty() or bind_ordinary_owner
 		queued.channel_generation = effective_channel
 		queued.entry_context_generation = effective_entry_gen
 		queued.captured_subject = effective_subject
 		queued.play_session_id = effective_play_session
 		queued.admitted_pause_ms = _budget.paused_ms(now)
-		if routed_separately:
+		_wake_new_ordinary(queued, routed_separately, now)
+		if _background_enabled and not session_event and not health_event and recovery == null \
+				and not _host_exiting and _flush_operation == null and not queued.exit_critical:
+			if routed_separately: _separate_collect.append(queued)
+			else: _collect.append(queued)
+			if deferred and not delay_dispatch \
+					and static_source and _deferred_admission_enabled and staging_revision == _staging_revision and not _context_provider.is_valid() \
+					and _entry_context == null and _runtime_app.is_empty() and not _context.has("entry_context") \
+					and name not in [ClientErrorCapture.EVENT, "gamewave.sync_health", "commerce_products_failed"] \
+					and size <= MAX_DEFERRED_BYTES and effective_owner.length() <= 256 and get_script() == PlatformTelemetry:
+				_staging = StagingHeader.new(queued, size - _variable_bytes(normalized, measured_payload), routed_separately)
+		elif routed_separately:
 			_separate_queue.append(queued)
 			if early_startup and queued.startup_event and not batch_input:
 				queued.early_startup = true
@@ -1279,7 +1782,10 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 				if _separate_waiting_for_credit or _separate_blocked_ms == 0:
 					_set_next_drain(true, 0)
 		else: _queue.append(queued)
-		if normalized.event_name == "gamewave.monitoring_snapshot": _budget.monitor_admitted(now)
+		if normalized.event_name == "gamewave.monitoring_snapshot":
+			_budget.monitor_admitted(now)
+			var admitted_sw: Variant = normalized.get("payload", {}).get("shader_warmup")
+			result._admitted_shader_warmup_count = (admitted_sw as Array).size() if admitted_sw is Array else 0
 		accepted += 1
 	# Count rejected/dropped normalization too: overload must remain visible.
 	_work.charge_scope(admission_started, spent_before)
@@ -1294,7 +1800,7 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 		_drain_legacy_deferred.call_deferred()
 	# These counts are newly computed scalars, not caller-owned data requiring
 	# a second map and deep copy through the general result factory.
-	result.data["queued"] = _queue.size() + _legacy_queue.size() + _separate_queue.size()
+	result.data["queued"] = _budget.pending_events + _legacy_queue.size() - _in_flight_events - _separate_in_flight_events
 	result.data["accepted"] = accepted
 	result.data["rejected"] = rejected
 	result.data["filtered"] = filtered
@@ -1305,7 +1811,7 @@ func _submit(events: Variant, captured_scope: ClientErrorCapture.Scope = null,
 	_budget.counters.max_admission_usec = maxi(_budget.counters.max_admission_usec, elapsed)
 	# A completed ordinary attempt predicts whether another is useful in this
 	# allowance. Priority/batch records and fast refusals never train the hint.
-	if events is Dictionary and not single_health and events.get("event_name", "") not in PRIORITY_EVENT_NAMES:
+	if not forecast_capture and events is Dictionary and not single_health and events.get("event_name", "") not in PRIORITY_EVENT_NAMES:
 		_work.observe_admission(elapsed)
 	_work.charge_scope(admission_started, spent_before)
 	return result
@@ -1345,6 +1851,9 @@ func _supports_session_capability(capability: String) -> bool:
 ## True when this event name uploads to the separate telemetry host instead of
 ## the control plane. A separate destination has to exist and declare the name.
 func _routes_separately(event_name: String) -> bool:
+	# A tokenless Host can vouch for this one envelope without enabling
+	# other traffic on a previously unconfigured Collector.
+	if _business_only_provider and event_name != BizEvents.EVENT: return false
 	if not _supports_separate_batch_provider():
 		return false
 	return separate_host_event_names.has(event_name.strip_edges())
@@ -1379,7 +1888,13 @@ func flush(timeout_seconds: float = -1.0) -> SdkDataResult:
 	return await _flush_batches(timeout_seconds)
 
 
-func _drain_exit_capacity(timeout_seconds: float) -> void:
+func _drain_exit_capacity(timeout_seconds: float, waiting_bytes := 0) -> void:
+	# A small queue can fill again after each admission. Do not retry
+	# an unsuccessful capacity drain until new work has been admitted.
+	if _capacity_drain_at == _stats.enqueued: return
+	_capacity_drain_at = _stats.enqueued
+	var required_bytes := waiting_bytes if waiting_bytes > 0 else _deferred_interval_bytes
+	if _exit_delivery != null: _exit_delivery.waiting_bytes = 0
 	# Keep the shared drain running. Once a slot opens, admission must
 	# proceed even if the other destination is still backing off.
 	if _flush_operation == null:
@@ -1387,13 +1902,17 @@ func _drain_exit_capacity(timeout_seconds: float) -> void:
 	var tree := Engine.get_main_loop()
 	while tree is SceneTree and _flush_operation != null and not _closed \
 			and (_budget.pending_events + _legacy_queue.size() >= max_queue_events \
-				or _budget.pending_bytes + _deferred_interval_bytes > _budget.configured_queue_bytes):
+				or _budget.pending_bytes + required_bytes > _budget.configured_queue_bytes):
 		await tree.process_frame
 
 
-# Exit may first need a queue slot for a deferred interval. Keep the legacy
-# provider's flush for the final pass, after that interval can be admitted.
+# Exit may first need a slot for a deferred interval or startup event.
+# Keep the legacy flush for the final pass after admission.
 func _flush_batches(timeout_seconds: float, capacity_only := false) -> SdkDataResult:
+	# Explicit flushes own a deadline. Retire an outstanding job without
+	# joining its thread, then use the ordinary bounded synchronous path.
+	if _encoding != null: _stop_encoder()
+	_publish_captures(true)
 	var operation := _flush_operation
 	if operation == null:
 		operation = BatchFlush.new()
@@ -1413,8 +1932,12 @@ func _flush_batches(timeout_seconds: float, capacity_only := false) -> SdkDataRe
 func stats() -> Dictionary:
 	var result := _stats.duplicate(true)
 	result["dropped"] = _stat_dropped + _capacity_refused_events + _ordinary_cpu_refused_events
-	result["queued"] = _queue.size() + _legacy_queue.size() + _separate_queue.size()
-	result["separate_queued"] = _separate_queue.size()
+	result["queued"] = _queue.size() + _legacy_queue.size() + _separate_queue.size() + _collect.size() + _separate_collect.size()
+	result["separate_queued"] = _separate_queue.size() + _separate_collect.size()
+	result["encoded_off_thread"] = _encoded_off_thread
+	result["encoder_fallbacks"] = _encoder_fallbacks
+	result["worker_http_requests"] = _worker_http_requests
+	result["deferred_admissions"] = _deferred_admissions
 	result["separate_destination"] = _supports_separate_batch_provider()
 	result["batch_provider"] = _supports_batch_provider()
 	result["delivery"] = _monitoring_delivery_snapshot()
@@ -1439,11 +1962,15 @@ func uses_host_supplied_credential() -> bool:
 
 
 func close() -> void:
+	_invalidate_burst()
 	if is_instance_valid(_client_errors):
 		_client_errors.stop()
 		_client_errors.queue_free()
 		_client_errors = null
 	_closed = true
+	_stop_encoder()
+	_collect.clear()
+	_separate_collect.clear()
 	_invalidate_drain(false)
 	_invalidate_drain(true)
 	for timer: Timer in [_primary_wake, _separate_wake]:
@@ -1768,6 +2295,7 @@ func _drain_routes_until_empty(operation: BatchFlush, timeout_seconds: float) ->
 	# configure installs its new provider or close clears the remaining queue.
 	while operation.result == null and not _closed and (not _queue.is_empty() or not _separate_queue.is_empty() or _budget.busy) and Time.get_ticks_msec() <= deadline_ms:
 		var loop_now := Time.get_ticks_msec()
+		if _exit_delivery != null and loop_now >= _exit_delivery.deadline_ms: break
 		var primary_active := not failed_routes.has(false) and _route_has_exit_work(false, loop_now)
 		var separate_active := not failed_routes.has(true) and _route_has_exit_work(true, loop_now)
 		if not _budget.busy and not primary_active and not separate_active:
@@ -1792,7 +2320,7 @@ func _drain_routes_until_empty(operation: BatchFlush, timeout_seconds: float) ->
 		if failed_routes.has(separate) or (_host_exiting and not _route_has_exit_work(separate, loop_now)):
 			break
 		var wake_now := Time.get_ticks_msec()
-		if wake_now < _route_wake_ms(separate, wake_now):
+		if wake_now < _route_wake_ms(separate, wake_now) or not _take_dispatch_turn():
 			var main_loop := Engine.get_main_loop()
 			if main_loop is SceneTree:
 				await main_loop.process_frame
@@ -1828,6 +2356,147 @@ func _drain_routes_until_empty(operation: BatchFlush, timeout_seconds: float) ->
 
 func _route_queue(separate: bool) -> Array:
 	return _separate_queue if separate else _queue
+
+
+# Only the main thread changes queue ownership. Swap arrays when idle.
+# With retained retries or partial batches, older records keep their order.
+func _publish_captures(force := false) -> void:
+	if not _collect.is_empty() and (force or not _sealed[0] or _queue.is_empty()):
+		if _queue.is_empty() and not _budget.busy:
+			var previous := _queue
+			_queue = _collect
+			_collect = previous
+		else:
+			_queue.append_array(_collect)
+			_collect.clear()
+	if not _separate_collect.is_empty() and (force or not _sealed[1] or _separate_queue.is_empty()):
+		if _separate_queue.is_empty() and not _budget.busy:
+			var previous := _separate_queue
+			_separate_queue = _separate_collect
+			_separate_collect = previous
+		else:
+			_separate_queue.append_array(_separate_collect)
+			_separate_collect.clear()
+
+
+func _stop_encoder() -> void:
+	_sealed.fill(false)
+	_encoding = null
+	if _encoder != null:
+		_encoder.close()
+		_encoder = null
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree != null and tree.process_frame.is_connected(_poll_encoding):
+		tree.process_frame.disconnect(_poll_encoding)
+
+
+func _encoder_failed() -> void:
+	_invalidate_burst()
+	_encoder_fallbacks += 1
+	_background_enabled = false
+	_background_upload_enabled = false
+	_stop_encoder()
+	_publish_captures(true)
+
+
+func _can_encode_async() -> bool:
+	if not _background_enabled or _host_exiting or _flush_operation != null: return false
+	return _worker_frame_ready()
+
+
+func _worker_frame_ready() -> bool:
+	if Engine.get_process_frames() <= _creation_frame: return false
+	return _encoding_frame_ready.is_null() or (_encoding_frame_ready.is_valid() and _encoding_frame_ready.call() == true)
+
+
+func _ensure_worker() -> bool:
+	if _encoder != null: return true
+	_encoder = EventEncoder.new()
+	if _encoder.start(): return true
+	_encoder_failed()
+	return false
+
+
+func _offer_upload(job: PlatformClient.Upload) -> bool:
+	if _closed or _host_exiting or not _background_upload_enabled or not _worker_frame_ready(): return false
+	if not _ensure_worker() or not _encoder.offer_http(job): return false
+	_worker_http_requests += 1
+	return true
+
+
+# Dispatch only the already selected route and batch. A result never owns
+# queue capacity. Sending always makes a fresh selection after publication.
+func _encode_async(entries: Array[QueueEntry], separate: bool, generation: int, destination: String) -> bool:
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or _closed or _encoding != null: return false
+	var job := EncodingJob.new()
+	job.separate = separate
+	job.generation = generation
+	job.destination = destination
+	var snapshots: Array[Dictionary] = []
+	var bytes := 0
+	for entry: QueueEntry in entries:
+		if not entry.encoded_json.is_empty() or entry.encode_on_main: continue
+		if snapshots.size() >= EventEncoder.MAX_EVENTS or bytes + entry.size > EventEncoder.MAX_BYTES: break
+		bytes += entry.size
+		job.entries.append(entry)
+		snapshots.append(EnvelopeCodec.standard_snapshot(entry.event, entry.runtime_metadata))
+	if snapshots.is_empty() or not _ensure_worker(): return false
+	if not _encoder.offer(snapshots):
+		_encoder_failed()
+		return false
+	_encoding = job
+	_sealed[int(separate)] = true
+	tree.process_frame.connect(_poll_encoding, CONNECT_ONE_SHOT)
+	return true
+
+
+func _poll_encoding() -> void:
+	var job := _encoding
+	if _closed or job == null: return
+	var started := Time.get_ticks_usec()
+	var deadline := started + mini(_work.time_remaining(), EventEncoder.APPLY_USEC)
+	if job.parts.is_empty(): job.parts = _encoder.take()
+	if job.parts.is_empty():
+		if Engine.get_process_frames() - job.frame >= EventEncoder.MAX_WAIT_FRAMES:
+			_encoder_failed()
+	elif job.generation != (_separate_provider_generation if job.separate else _provider_generation) \
+			or job.destination != _http_destination(_separate_provider if job.separate else _provider):
+		_encoding = null
+	else:
+		var owner := _playtime_owner()
+		var metadata := _uses_runtime_versions(job.separate)
+		var mobile := _uses_mobile_log(job.separate)
+		if _closed or _encoding != job: return
+		var queue := _route_queue(job.separate)
+		var previous := job.cursor
+		var end := mini(job.entries.size(), job.cursor + EventEncoder.APPLY_EVENTS)
+		while job.cursor < end and Time.get_ticks_usec() < deadline:
+			var entry := job.entries[job.cursor]
+			var encoded := job.parts[job.cursor]
+			job.cursor += 1
+			if not queue.has(entry) or entry.mobile_log or not entry.encoded_json.is_empty(): continue
+			if mobile or entry.runtime_metadata != metadata or (entry.owner_bound and entry.playtime_owner != owner): continue
+			if encoded.to_utf8_buffer().size() != entry.size:
+				_encoder_failed()
+				break
+			entry.encoded_json = encoded
+			_encoded_off_thread += 1
+		if job.cursor == job.entries.size(): _encoding = null
+		elif job.cursor != previous: job.frame = Engine.get_process_frames()
+		elif Engine.get_process_frames() - job.frame >= EventEncoder.MAX_WAIT_FRAMES:
+			# A ready result can be starved of ordinary CPU. Free the shared
+			# slot and let normal selection fund these entries on a later turn.
+			# The worker is healthy and may still serve unrelated batches.
+			for index in range(job.cursor, job.entries.size()):
+				job.entries[index].encode_on_main = true
+			_encoding = null
+	_work.charge(Time.get_ticks_usec() - started)
+	if _encoding != null:
+		(Engine.get_main_loop() as SceneTree).process_frame.connect(_poll_encoding, CONNECT_ONE_SHOT)
+		return
+	_schedule_drain()
+	_schedule_separate_drain()
 
 
 func _route_draining(separate: bool) -> bool:
@@ -1869,17 +2538,51 @@ func _startup_ready(now: int) -> bool:
 	return _startup_pending and now >= _separate_next_drain_ms and _supports_separate_batch_provider() and _next_startup() != null
 
 
+func _only_business_waiting(now: int) -> bool:
+	return now < _business_wake_ms and not _host_exiting and _separate_collect.is_empty() \
+		and not _separate_queue.is_empty() and _separate_queue.all(func(entry: QueueEntry) -> bool: return entry.event.event_name == BizEvents.EVENT)
+
 func _route_wake_ms(separate: bool, now: int, automatic := false) -> int:
 	if separate and _next_startup() != null: return _separate_next_drain_ms
 	# Derive an effective wake without rewriting the destination's auth or
 	# retry deadline. The upload policy remains the sole shared pacing owner.
 	if _has_exit_handoff(separate, now): return _route_next_drain_ms(separate)
 	var wake := maxi(_route_next_drain_ms(separate), now + _budget.minimum_pacing_wait_ms(now))
+	if separate and _only_business_waiting(now): wake = maxi(wake, _business_wake_ms)
 	return maxi(wake, _ordinary_wake_ms) if automatic else wake
 
 
+func _fresh_ordinary(entry: QueueEntry) -> bool:
+	# Input history shares the ordinary selection turn, but remains part of
+	# the metered session stream on departure and cancellation.
+	return not entry.exit_critical and not entry.health_event and entry.attempts == 0
+
+
+func _same_ordinary_scope(first: QueueEntry, entry: QueueEntry) -> bool:
+	# Route and live authorization are checked separately. Even two valid
+	# records can describe different launches or observers on that route.
+	return first.owner_bound == entry.owner_bound and first.playtime_owner == entry.playtime_owner \
+		and first.channel_generation == entry.channel_generation \
+		and first.entry_context_generation == entry.entry_context_generation and first.captured_subject == entry.captured_subject \
+		and first.play_session_id == entry.play_session_id and first.event.game_id == entry.event.game_id \
+		and first.event.release_id == entry.event.release_id and first.event.session_id == entry.event.session_id \
+		and first.event.tags.get("client_instance_id", "") == entry.event.tags.get("client_instance_id", "")
+
+
+func _wake_new_ordinary(entry: QueueEntry, separate: bool, now: int) -> void:
+	# Both admission paths must reconsider a business-only timer. The next
+	# wake still respects the destination's own retry deadline.
+	if separate and _separate_scheduled and now < _business_wake_ms and entry.event.event_name != BizEvents.EVENT:
+		_invalidate_drain(true)
+	if not (_separate_waiting_for_credit if separate else _primary_waiting_for_credit): return
+	if not (_budget.immediate_upload_enabled or _budget.unmetered_upload_enabled) or _host_exiting: return
+	if not _fresh_ordinary(entry) or _budget.wait_ms(entry.encoded_bytes + EnvelopeCodec.BATCH_ENVELOPE_BYTES, now) > 0: return
+	_invalidate_drain(separate)
+	_set_next_drain(separate, 0)
+
+
 func _schedule_drain() -> void:
-	if _closed or _drain_scheduled or _draining or _budget.busy or not _supports_batch_provider() or _queue.is_empty():
+	if _closed or _drain_scheduled or _draining or _budget.busy or _encoding != null or not _supports_batch_provider() or (_queue.is_empty() and _collect.is_empty()):
 		return
 	_arm_drain(false, _route_wake_ms(false, Time.get_ticks_msec(), true))
 
@@ -1890,6 +2593,7 @@ func _on_retry_timer() -> void:
 
 
 func _invalidate_drain(separate: bool) -> void:
+	_next_frame_drains.erase(separate)
 	var timer := _separate_wake if separate else _primary_wake
 	if is_instance_valid(timer): timer.stop()
 	if separate:
@@ -1903,6 +2607,9 @@ func _invalidate_drain(separate: bool) -> void:
 # Called only after game shutdown. Replace ordinary scheduled wakes with
 # the explicit flush, retaining identity, auth and server retry deadlines.
 func _begin_host_exit() -> void:
+	_invalidate_burst()
+	if _encoding != null: _stop_encoder()
+	_publish_captures(true)
 	if _closed or _host_exiting: return
 	var now := Time.get_ticks_msec()
 	_host_exiting = true
@@ -2075,6 +2782,7 @@ func _hold_exit_uploads(hold: bool) -> void:
 
 func _arm_drain(separate: bool, deadline_ms: int) -> void:
 	if _closed or _exit_uploads_held or _host_exiting: return
+	if _exit_delivery != null and _exit_delivery.expired(): return
 	var main_loop := Engine.get_main_loop()
 	if not main_loop is SceneTree: return
 	if separate: _separate_scheduled = true
@@ -2105,18 +2813,48 @@ func _start_retry_timer(separate: bool, deadline_ms: int, revision: int) -> void
 	timer.start(maxf(0.001, float(deadline_ms - Time.get_ticks_msec()) / 1000.0))
 
 
-func _dispatch_drain(separate: bool, revision: int) -> void:
+func _take_dispatch_turn() -> bool:
+	# A synchronous provider can release the lease and enqueue another
+	# deferred call in this same frame. Flush and both routes share the cap.
+	var frame := Engine.get_process_frames()
+	if _dispatch_frame != frame:
+		_dispatch_frame = frame
+		_dispatches_this_frame = 0
+	if _dispatches_this_frame >= MAX_DISPATCHES_PER_FRAME: return false
+	_dispatches_this_frame += 1
+	return true
+
+
+func _resume_frame_drains() -> void:
+	# Godot identifies signal connections by method, ignoring bound arguments.
+	# Share one wake while preserving the independent revisions of both routes.
+	for separate: bool in _next_frame_drains:
+		_dispatch_drain.bind(separate, _next_frame_drains[separate], true).call_deferred()
+	_next_frame_drains.clear()
+
+
+func _dispatch_drain(separate: bool, revision: int, resumed := false) -> void:
 	if _closed or revision != (_separate_wake_revision if separate else _primary_wake_revision): return
+	# One frame wake for both destinations. A sustained stream of late
+	# captures must not postpone an already resumed turn indefinitely.
+	var wait_for_frame := not resumed and _deferred_frame[int(separate)] == Engine.get_process_frames() and not _startup_pending
+	if wait_for_frame or not _take_dispatch_turn():
+		var loop := Engine.get_main_loop()
+		if loop is SceneTree:
+			_next_frame_drains[separate] = revision
+			if not loop.process_frame.is_connected(_resume_frame_drains):
+				loop.process_frame.connect(_resume_frame_drains, CONNECT_ONE_SHOT)
+		return
 	if separate: await _drain_separate_deferred()
 	else: await _drain_deferred()
 
 
 func _drain_deferred() -> void:
 	_drain_scheduled = false
-	if _closed or _draining or _queue.is_empty() or not _supports_batch_provider():
+	if _closed or _draining or (_queue.is_empty() and _collect.is_empty()) or not _supports_batch_provider():
 		return
 	var result: SdkDataResult = await _drain_batch()
-	if not _queue.is_empty():
+	if not _queue.is_empty() or not _collect.is_empty():
 		if not result.ok and result.error.code == "TELEMETRY_RETRY_PENDING":
 			_arm_drain(false, maxi(Time.get_ticks_msec() + 1, int(result.error.details.get("retry_at_ms", Time.get_ticks_msec() + 10))))
 		else: _schedule_drain()
@@ -2135,8 +2873,12 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 	if _budget.busy or _route_draining(separate): return Result.success(_flush_result("draining"))
 	var gate_started := Time.get_ticks_usec()
 	var now := Time.get_ticks_msec()
+	if _exit_delivery != null and now >= _exit_delivery.deadline_ms:
+		return Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Host exit deadline reached", 408)
 	var remaining := _work.time_remaining()
 	var early := (choose_route or separate) and _startup_ready(now)
+	if _encoding != null and not early: return Result.success(_flush_result("encoding"))
+	if _encoding == null: _publish_captures()
 	var minimum_wait := 0 if early or _has_ready_exit_handoff(now) else _budget.minimum_pacing_wait_ms(now)
 	if minimum_wait > 0:
 		# The scheduler/flush combine this floor with the route's deadline.
@@ -2159,7 +2901,8 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 	var early_startup := early and separate and _next_startup() != null
 	if _budget.upload_paused(now, early_startup):
 		_budget.counters.paused_upload_attempts += 1
-		_set_next_drain(separate, maxi(_route_next_drain_ms(separate), now + _budget.GAMEPLAY_POLL_MS))
+		_set_next_drain(separate, maxi(_route_next_drain_ms(separate), now + _budget.GAMEPLAY_POLL_MS),
+			false, _budget.immediate_upload_enabled or _budget.unmetered_upload_enabled)
 		_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
 		return Result.success(_flush_result("paused"))
 	# If even the framing and request allowance are unfunded, no record can
@@ -2182,10 +2925,15 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 		return Result.failure("TELEMETRY_UNSUPPORTED", "Telemetry destination is unavailable", 501)
 	var batch_entries: Array[QueueEntry] = []
 	var encoded_parts := PackedStringArray()
+	var needs_encoding := false
+	var synchronous := false
 	var body_bytes := EnvelopeCodec.BATCH_ENVELOPE_BYTES
 	var mobile_log := _uses_mobile_log(separate)
 	var runtime_metadata := _uses_runtime_versions(separate)
 	var retry := false
+	var ordinary_batch := false
+	var separate_protected := not _host_exiting and (_budget.immediate_upload_enabled \
+		or _budget.unmetered_upload_enabled or _budget.unbounded_batch_target_enabled)
 	var waiting_for_credit := false
 	var waiting_for_identity := false
 	var direct_background_expired := _host_exiting and not handoff_active and _direct_background_exit_expired(now)
@@ -2231,27 +2979,56 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 	var check_runtime := true
 	var allow_runtime := false
 	var check_effective := true
+	var check_business := true
+	var allow_business := false
 	var allow_effective := false
 	var scanned := 0
+	# An immediate backlog can outgrow one frame during a short CPU stall.
+	# Leave part of this turn for encoding, provider copies and final checks.
+	# Only the already validated prefix can advance. The suffix stays queued.
+	var slice_ordinary := _budget.immediate_upload_enabled and not _host_exiting and not handoff_active
+	var selection_deadline := preparation_started + (preparation_deadline - preparation_started) * 3 / 5
 	for entry: QueueEntry in candidates:
+		# Keep the business envelope isolated. A refused batch can never
+		# take a diagnostic, playtime or another SDK record down with it.
+		var business: bool = entry.event.event_name == BizEvents.EVENT
+		if not batch_entries.is_empty() and (business != (batch_entries[0].event.event_name == BizEvents.EVENT) \
+				or (business and batch_entries.size() >= BizEvents.BURST)):
+			break
 		# A retry or a restored observation must also travel alone.
 		if entry.startup_event and not batch_entries.is_empty(): break
-		if Time.get_ticks_usec() >= preparation_deadline:
+		var selection_now := Time.get_ticks_usec()
+		if selection_now >= preparation_deadline:
 			if (handoff_active or _host_exiting) and not batch_entries.is_empty():
 				break
 			if not ((handoff_active or _host_exiting) and scanned == 0):
 				_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
 				return await _retry_session_preparation(separate, choose_route, session_only, now, flush_deadline_ms)
+		if slice_ordinary and ordinary_batch and selection_now >= selection_deadline: break
 		scanned += 1
 		if _retire_stale_observation(entry):
 			queue.erase(entry)
 			continue
 		# A new arrival may share a frame with an earlier sweep. Recheck the
 		# selected record's lifetime/identity before it can enter a live batch.
-		if (not entry.playtime_owner.is_empty() and entry.playtime_owner != current_playtime_owner) or _entry_remaining_ms(entry, now) <= 0:
+		if (entry.owner_bound and entry.playtime_owner != current_playtime_owner) or _entry_remaining_ms(entry, now) <= 0:
 			queue.erase(entry)
 			_drop_entry(entry, "expired_events")
 			continue
+		if business:
+			if not batch_entries.is_empty() and (not _same_ordinary_scope(batch_entries[0], entry) \
+					or entry.recovery == null or entry.recovery.business_generation != batch_entries[0].recovery.business_generation): break
+			if check_business:
+				check_business = false
+				allow_business = separate and not _host_exiting and entry.recovery != null \
+					and entry.recovery.business_valid.is_valid() and entry.recovery.business_valid.call()
+				if _closed or selection != _selection_revision: return _stale_selection(preparation_started, session_only)
+			if not allow_business or entry.event.session_id != _session_id({}, _current_context()):
+				check_business = true
+				queue.erase(entry)
+				_budget.release(entry.size)
+				_stats.filtered += 1
+				continue
 		if entry.event.event_name in _RUNTIME_EVENTS:
 			if check_runtime:
 				check_runtime = false
@@ -2332,8 +3109,13 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 			continue
 		var addition := wire_size + (EnvelopeCodec.EVENT_SEPARATOR_BYTES if not batch_entries.is_empty() else 0)
 		if batch_entries.size() >= max_batch_events or body_bytes + addition > _budget.max_batch_bytes: break
-		# Aggregate small records only up to the soft target. One legitimate
-		# health/incident event may use the existing hard cap without being lost.
+		# Do not let a fresh record exempt a health report or retry from its
+		# own credit and timing checks, or inherit that report's soft target.
+		var ordinary_entry := _fresh_ordinary(entry)
+		if not batch_entries.is_empty() and not _host_exiting:
+			if separate_protected and ordinary_batch != ordinary_entry: break
+			if (separate_protected or _background_enabled) and ordinary_batch and ordinary_entry \
+					and not _same_ordinary_scope(batch_entries[0], entry): break
 		var session_batch := _is_session_entry(entry) if batch_entries.is_empty() else _is_session_entry(batch_entries[0])
 		var target := maxi(_budget.target_batch_bytes, SESSION_BATCH_BYTES) if session_batch else routine_target
 		# Once gameplay cleanup has completed, pack queued detail under the
@@ -2346,10 +3128,10 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 		elif _host_exiting and not session_batch:
 			target = _budget.target_batch_bytes if exit_body_capped else mini(maxi(routine_target, exit_target), _budget.max_batch_bytes)
 		# Active gameplay keeps health reports and retries in small bodies.
-		elif not session_batch and (entry.health_event or entry.attempts > 0 or retry or (not batch_entries.is_empty() and batch_entries[0].health_event)):
+		elif not session_batch and (entry.exit_critical or entry.health_event or entry.attempts > 0 or retry or (not batch_entries.is_empty() and batch_entries[0].health_event)):
 			target = _budget.target_batch_bytes
 		if not batch_entries.is_empty() and (_is_session_entry(entry) != session_batch or body_bytes + addition > mini(target, _budget.max_batch_bytes)): break
-		var entry_wait := 0 if handoff_active else _budget.wait_ms(body_bytes + addition, now, early_startup)
+		var entry_wait := 0 if handoff_active else _budget.wait_ms(body_bytes + addition, now, early_startup, ordinary_entry)
 		if entry_wait > 0:
 			# A standalone launch costs one extra request. During an explicit
 			# flush, let a short refill keep the session tail together instead
@@ -2362,8 +3144,17 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 				return Result.success(_flush_result("paced"))
 			waiting_for_credit = true
 			continue
+		# Split only at the first gap. A pending head must never be
+		# overtaken, and a paced request should still cover the whole group.
+		if encoded.is_empty() and not needs_encoding:
+			if slice_ordinary and ordinary_batch and not _budget.congested(now):
+				synchronous = not _can_encode_async()
+				if _closed or selection != _selection_revision: return _stale_selection(preparation_started, session_only)
+				if not synchronous: break
+			needs_encoding = true
 		batch_entries.append(entry)
-		if not entry.playtime_owner.is_empty(): check_owner = true
+		ordinary_batch = ordinary_entry
+		if entry.owner_bound: check_owner = true
 		encoded_parts.append(encoded)
 		body_bytes += addition
 		retry = retry or entry.attempts > 0
@@ -2380,23 +3171,46 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 			# large event must not pin small reports behind a multi-minute timer.
 			_set_next_drain(separate, now + 1000, _host_exiting or _budget.pacing_wait_ms(now) == 0, true)
 		return Result.success(_flush_result("paced" if waiting_for_credit else "oversize"))
-	var wait := 0 if handoff_active else _budget.wait_ms(body_bytes, now, early_startup)
+	var wait := 0 if handoff_active else _budget.wait_ms(body_bytes, now, early_startup, ordinary_batch)
 	if wait > 0:
 		_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
 		_set_next_drain(separate, maxi(_route_next_drain_ms(separate), now + mini(wait, 1000)))
 		return Result.success(_flush_result("paced"))
+	if needs_encoding:
+		var background := not synchronous and _can_encode_async()
+		if _closed or selection != _selection_revision: return _stale_selection(preparation_started, session_only)
+		if background and _encode_async(batch_entries, separate, provider_generation, destination):
+			_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
+			return Result.success(_flush_result("encoding"))
+		# No worker, foreground flush or time-bound fallback. Materialize
+		# individual entries once; retain progress across frame boundaries.
+		for index in batch_entries.size():
+			if not encoded_parts[index].is_empty(): continue
+			var pending := batch_entries[index]
+			_prepare_entry_encoding(pending, mobile_log, runtime_metadata)
+			if pending.encoded_bytes != pending.size:
+				queue.erase(pending)
+				_drop_entry(pending, "oversize_events")
+				_encoder_failed()
+				return _stale_selection(preparation_started, session_only)
+			encoded_parts[index] = pending.encoded_json
+			if Time.get_ticks_usec() >= preparation_deadline:
+				_work.charge(Time.get_ticks_usec() - preparation_started, session_only)
+				return await _retry_session_preparation(separate, choose_route, session_only, now, flush_deadline_ms)
+	var body_only: bool = provider is PlaywaveTelemetryClient and provider.get_script() == PlaywaveTelemetryClient and provider._accepts_body_only()
 	var batch: Array[Dictionary] = []
-	for index in batch_entries.size():
-		if (handoff_active or _host_exiting) and not batch.is_empty() and Time.get_ticks_usec() >= preparation_deadline:
-			batch_entries.resize(index)
-			encoded_parts.resize(index)
-			body_bytes = EnvelopeCodec.BATCH_ENVELOPE_BYTES
-			retry = false
-			for part_index in batch_entries.size():
-				body_bytes += batch_entries[part_index].encoded_bytes + (EnvelopeCodec.EVENT_SEPARATOR_BYTES if part_index > 0 else 0)
-				retry = retry or batch_entries[part_index].attempts > 0
-			break
-		batch.append(batch_entries[index].event.duplicate(true))
+	if not body_only:
+		for index in batch_entries.size():
+			if (handoff_active or _host_exiting) and not batch.is_empty() and Time.get_ticks_usec() >= preparation_deadline:
+				batch_entries.resize(index)
+				encoded_parts.resize(index)
+				body_bytes = EnvelopeCodec.BATCH_ENVELOPE_BYTES
+				retry = false
+				for part_index in batch_entries.size():
+					body_bytes += batch_entries[part_index].encoded_bytes + (EnvelopeCodec.EVENT_SEPARATOR_BYTES if part_index > 0 else 0)
+					retry = retry or batch_entries[part_index].attempts > 0
+				break
+			batch.append(batch_entries[index].event.duplicate(true))
 	var encoded_batch := EnvelopeCodec.encode_batch(encoded_parts)
 	if (check_owner and _playtime_owner() != current_playtime_owner) or selection != _selection_revision:
 		return _stale_selection(preparation_started, session_only)
@@ -2415,7 +3229,11 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 			break
 	if _host_exiting and not handoff_active and not batch_has_exit_critical and _direct_background_exit_expired(Time.get_ticks_msec()):
 		return Result.success(_flush_result("background_capped"))
-	var lease_started := _budget.begin_handoff(body_bytes, retry) if handoff_active else _budget.begin(body_bytes, retry, now, early_startup)
+	# Reentrant preparation and ordinary callbacks share the negotiated deadline.
+	if _exit_delivery != null and _exit_delivery.expired():
+		return Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Host exit deadline reached", 408)
+	now = Time.get_ticks_msec()
+	var lease_started := _budget.begin_handoff(body_bytes, retry) if handoff_active else _budget.begin(body_bytes, retry, now, early_startup, ordinary_batch)
 	if not lease_started: return Result.success(_flush_result("draining"))
 	if early_startup:
 		batch_entries[0].early_startup = false
@@ -2432,6 +3250,7 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 	_prefer_separate = not separate
 	_session_batches = mini(2, _session_batches + 1) if batch_is_session else 0
 	_set_route_draining(separate, true)
+	if not batch_entries[0].startup_event: _sealed[int(separate)] = false
 	for entry: QueueEntry in batch_entries:
 		queue.erase(entry)
 	var generation := _closed_generation
@@ -2454,21 +3273,54 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 			provider._next_timeout_override_seconds = float(remaining_bg_ms) / 1000.0
 		else:
 			provider._next_timeout_override_seconds = 0.0
-	var result: SdkDataResult = Result.normalize(await provider.call("submit_encoded_batch", batch, encoded_batch) if provider.has_method("submit_encoded_batch") else await provider.call("submit_batch", batch))
+	var result: SdkDataResult
+	if _exit_delivery != null and _exit_delivery.expired():
+		result = Result.failure("TELEMETRY_FLUSH_TIMEOUT", "Host exit deadline reached", 408)
+	else:
+		if not handoff_active and not early_startup:
+			# Measure pacing at dispatch, excluding preparation and queue removal.
+			# A truncated millisecond could otherwise shorten the shared minimum.
+			_budget.mark_attempt(ceili(Time.get_ticks_usec() / 1000.0), ordinary_batch and not retry)
+		if batch_entries[0].event.event_name == BizEvents.EVENT:
+			_business_wake_ms = ceili(Time.get_ticks_usec() / 1000.0) + BizEvents.BATCH_GAP_MS
+		if body_only:
+			var offer := _offer_upload if _background_upload_enabled and not early_startup else Callable()
+			result = await provider._submit_prepared(batch_entries.size(), encoded_batch, offer, batch_entries[0].event.event_name == BizEvents.EVENT)
+			if _encoder != null and not _background_upload_enabled and not _background_enabled: _stop_encoder()
+		elif provider.has_method("submit_encoded_batch"):
+			result = Result.normalize(await provider.call("submit_encoded_batch", batch, encoded_batch))
+		else:
+			result = Result.normalize(await provider.call("submit_batch", batch))
 	if _closed or generation != _closed_generation: return result
 	if separate: _separate_in_flight_events = 0
 	else: _in_flight_events = 0
 	_in_flight_critical = false
 	_budget.busy = false
+	# Prepared HTTP validates this count in _send_telemetry. Other providers
+	# can mutate the detached array, so only the service selection is authoritative.
+	if result.ok and not body_only and not EnvelopeCodec.valid_batch_counts(result.data, batch_entries.size()):
+		# Preserve the negotiated exit's terminal failure for malformed host
+		# receipts. Waiting for another attempt can consume the host deadline.
+		var receipt_status := result.status_code if separate and _exit_delivery != null else 502
+		result = Result.failure("INVALID_RESPONSE", "Invalid telemetry batch counts", receipt_status)
 	if provider_generation != (_separate_provider_generation if separate else _provider_generation):
 		# Retain the actual HTTP lease until completion, but do not let an old
 		# receipt spend retries or reset the replacement's authentication streak.
 		_requeue(batch_entries, separate)
 		result = Result.failure("CONNECTION_CANCELLED", "Telemetry provider changed", 409)
+	elif not result.ok and batch_entries[0].event.event_name == BizEvents.EVENT:
+		# A refused optional observation must not suspend playtime, request
+		# credential renewal or mark a concurrent exit flush as failed.
+		# Keep Retry-After on the business lane and release the batch once.
+		var wait_ms := maxi(RETRY_FLOOR_MS, RetryAfter.from_result(result))
+		_business_wake_ms = maxi(_business_wake_ms, Time.get_ticks_msec() + wait_ms)
+		for entry: QueueEntry in batch_entries: _budget.release(entry.size)
+		_stats.failed += batch_entries.size()
+		result = Result.success(_flush_result("business_dropped"))
 	elif result.ok:
 		var received := Time.get_ticks_msec()
-		var accepted_count := maxi(0, int(result.data.get("accepted", batch.size())))
-		var duplicates_count := maxi(0, int(result.data.get("duplicates", 0)))
+		var accepted_count := int(result.data.accepted)
+		var duplicates_count := int(result.data.get("duplicates", 0))
 		var handoff_marker := _host_exiting and str(result.data.get("handoff", "")) == "persisted"
 		var host_persisted := handoff_marker and accepted_count > 0
 		if host_persisted:
@@ -2504,7 +3356,9 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 		_stats.accepted += accepted_count
 		_stats.rejected += int(result.data.get("rejected", 0))
 		_stats.duplicates += int(result.data.get("duplicates", 0))
-		_stats.sent += batch.size()
+		_stats.sent += batch_entries.size()
+		if separate and _exit_delivery != null:
+			_exit_delivery.confirm(batch_entries, result.data)
 		for entry: QueueEntry in batch_entries: _budget.release(entry.size)
 		if separate:
 			_separate_auth_required_signalled = false
@@ -2538,6 +3392,7 @@ func _drain_batch(separate := false, choose_route := true, force_session := fals
 				_set_exit_direct_degraded(separate, provider_generation, destination, true)
 		_requeue_or_drop(batch_entries, result, separate)
 	_set_route_draining(separate, false)
+	_resume_gameplay_waits()
 	# Alternate destination preference after completion; both share one budget
 	# and one in-flight upload, rather than doubling bursts across hosts.
 	if separate:
@@ -2620,6 +3475,7 @@ func _ordinary_candidates(queue: Array, now: int, session_only: bool, direct_bac
 	for entry: QueueEntry in queue:
 		if session_only or direct_background_expired: break
 		if entry.playtime_evidence and paused_ms > entry.admitted_pause_ms: continue
+		if entry.event.event_name == BizEvents.EVENT and not _host_exiting and now < _business_wake_ms: continue
 		if not entry.health_event and not entry.session_event: candidates.append(entry)
 	if not session_first:
 		_append_session_candidates(queue, candidates)
@@ -2653,6 +3509,7 @@ func _select_route(now: int, fallback := false, session_only := false) -> bool:
 		if _host_exiting and not _route_has_exit_work(separate, now):
 			continue
 		if session_only and not _route_queue(separate).any(func(entry: QueueEntry) -> bool: return _is_session_entry(entry)): continue
+		if separate and _only_business_waiting(now): continue
 		configured_routes.append(separate)
 		var blocked := _separate_blocked_ms if separate else _primary_blocked_ms
 		if now >= blocked:
@@ -2719,10 +3576,24 @@ func _requeue_or_drop(entries: Array[QueueEntry], result: SdkDataResult, separat
 			_budget.release(entry.size)
 			_stats.failed += 1
 	_requeue(retry_entries, separate)
-	if retryable and retry_attempt > 0 and not _route_queue(separate).is_empty():
-		var jitter := float((Time.get_ticks_msec() + retry_attempt * 17) % 250) / 1000.0
-		_set_next_drain(separate, Time.get_ticks_msec() + int(minf(30.0, pow(2.0, float(retry_attempt - 1))) * 1000.0 + jitter * 1000.0), true)
+	var protect_route := _budget.immediate_upload_enabled and not _host_exiting
+	if retryable and retry_attempt > 0 and (protect_route or not _route_queue(separate).is_empty()):
+		# A new event cannot jump a failed destination's cooldown, even if
+		# its last retry was just dropped. The other route keeps its turn.
+		var now := Time.get_ticks_msec()
+		var delay := mini(30000, 1000 << mini(retry_attempt - 1, 5))
+		if protect_route:
+			delay = maxi(RetryAfter.from_result(result), maxi(RETRY_FLOOR_MS, delay) + _auth_random.randi_range(0, 249))
+		else:
+			delay += (now + retry_attempt * 17) % 250
+		_set_next_drain(separate, now + delay, true)
 	else: _set_next_drain(separate, 0)
+
+
+func _route_cooling(separate: bool) -> bool:
+	if not _budget.immediate_upload_enabled or _host_exiting: return false
+	if (_separate_waiting_for_credit if separate else _primary_waiting_for_credit): return false
+	return (_separate_blocked_ms if separate else _primary_blocked_ms) > Time.get_ticks_msec()
 
 
 func _set_route_draining(separate: bool, value: bool) -> void:
@@ -2731,6 +3602,13 @@ func _set_route_draining(separate: bool, value: bool) -> void:
 
 
 func _set_next_drain(separate: bool, value: int, blocked := false, waiting_for_credit := false) -> void:
+	# A CPU yield can happen before selection. It must not turn a harder
+	# destination cooldown into a replaceable soft timer.
+	if not blocked and value > 0 and _route_cooling(separate): return
+	_gameplay_waits.erase(separate)
+	if waiting_for_credit and (_budget.immediate_upload_enabled or _budget.unmetered_upload_enabled):
+		var now := Time.get_ticks_msec()
+		if _budget.gameplay_paused(now) or _budget.congested(now): _gameplay_waits[separate] = true
 	if separate:
 		_separate_waiting_for_credit = waiting_for_credit
 		_separate_next_drain_ms = value
@@ -2766,10 +3644,12 @@ func _enforce_queue_bounds() -> void:
 			_stat_dropped += 1
 			_budget.counters.overflow_events += 1
 			continue
-		if _queue.is_empty() and _separate_queue.is_empty(): break
-		_selection_revision += 1
 		var queue: Array = _queue
-		if _queue.is_empty() or (not _separate_queue.is_empty() and _separate_queue[0].admitted_ms < _queue[0].admitted_ms): queue = _separate_queue
+		for candidate: Array in [_separate_queue, _collect, _separate_collect]:
+			if not candidate.is_empty() and (queue.is_empty() or candidate[0].admitted_ms < queue[0].admitted_ms):
+				queue = candidate
+		if queue.is_empty(): break
+		_selection_revision += 1
 		_drop_entry(queue.pop_front(), "overflow_events")
 	# A previously admitted live request cannot be unsent by lowering a setting.
 	# Retain only its occupancy; completion restores the requested queue cap.
@@ -2814,12 +3694,12 @@ func _prune_expired(now: int, deadline_usec := 0) -> void:
 	_next_prune_ms = 0
 	var next_expiry := now + _budget.max_age_ms
 	var owner := _playtime_owner()
-	for queue in [_queue, _separate_queue]:
+	for queue in [_queue, _separate_queue, _collect, _separate_collect]:
 		for index in range(queue.size() - 1, -1, -1):
 			if deadline_usec > 0 and Time.get_ticks_usec() >= deadline_usec: return
 			var entry: QueueEntry = queue[index]
 			var remaining := _entry_remaining_ms(entry, now)
-			if (not entry.playtime_owner.is_empty() and entry.playtime_owner != owner) or remaining <= 0:
+			if (entry.owner_bound and entry.playtime_owner != owner) or remaining <= 0:
 				_selection_revision += 1
 				_drop_entry(queue.pop_at(index), "expired_events")
 			else: next_expiry = mini(next_expiry, now + remaining)
@@ -2837,10 +3717,18 @@ func _has_performance_incidents(event: Dictionary) -> bool:
 	return records is Array and not records.is_empty()
 
 
+func _has_shader_warmup(event: Dictionary) -> bool:
+	var records: Variant = _payload_dictionary(event.get("payload")).get("shader_warmup")
+	return records is Array and not (records as Array).is_empty()
+
+
 func _same_snapshot_scope(previous: Dictionary, event: Dictionary) -> bool:
 	# A sparse incident report is evidence, not replaceable latest-state health.
 	# It still owns the same bounded queue occupancy, retries and expiration.
 	if _has_performance_incidents(previous) or _has_performance_incidents(event): return false
+	# One-shot shader warmup summaries are drained from Platform on snapshot admission
+	# and must not be silently replaced by later periodic snapshots.
+	if _has_shader_warmup(previous) or _has_shader_warmup(event): return false
 	# A newer summary cannot replace unsent full detail, even when both carry
 	# the diagnostic tier. Keep one latest snapshot per actual detail level.
 	var previous_report := _payload_dictionary(_payload_dictionary(previous.get("payload")).get("reporting"))
@@ -2875,7 +3763,7 @@ func _session_replacement(size: int, allow_periodic := true) -> QueueReplacement
 	# Exhaust expendable detail before considering periodic intervals.
 	# Never replace live leases, health, incidents or the original session FIFO.
 	var fallback: Array[QueueEntry] = []
-	for queue in [_queue, _separate_queue]:
+	for queue in [_queue, _separate_queue, _collect, _separate_collect]:
 		for entry: QueueEntry in queue:
 			if _budget.pending_events - replacement.entries.size() + _legacy_queue.size() < max_queue_events \
 					and _budget.pending_bytes - replacement.bytes + size <= _budget.configured_queue_bytes:
@@ -2901,6 +3789,8 @@ func _commit_queue_replacement(replacement: QueueReplacement, release_occupancy:
 	for entry: QueueEntry in replacement.entries:
 		_queue.erase(entry)
 		_separate_queue.erase(entry)
+		_collect.erase(entry)
+		_separate_collect.erase(entry)
 		if release_occupancy: _budget.release(entry.size)
 		_budget.counters["overflow_events" if replacement.eviction else "coalesced_events"] += 1
 		_stat_dropped += 1
@@ -2948,7 +3838,7 @@ func _compact_snapshot(event: Dictionary) -> void:
 	var frame_mean: Dictionary = _payload_dictionary(presentation.get("frame_time_ms"))
 	if frame_mean.has("mean"): frame.frame_time_ms["mean"] = frame_mean.mean
 	var delivery := _compact_fields(_monitoring_delivery_snapshot(), ["schema_version", "mode", "reason", "pending_bytes", "pending_events",
-		"retry_batches", "overflow_events", "oversize_events", "expired_events", "coalesced_events", "suppressed_reports", "gameplay_paused_ms"])
+		"retry_batches", "overflow_events", "cpu_rejected_events", "oversize_events", "expired_events", "coalesced_events", "suppressed_reports", "gameplay_paused_ms"])
 	var compact := {"presentation": frame, "connections": {}, "sync_clock": {}, "telemetry_delivery": delivery}
 	var credit := _payload_dictionary(original.get("delivery_credit"))
 	if not credit.is_empty():
@@ -2981,6 +3871,40 @@ func _compact_snapshot(event: Dictionary) -> void:
 	# collector allowance on the worst incident evidence.
 	_fit_snapshot_envelope(event)
 	_compact_incidents(event, original)
+	var raw_warmups: Variant = original.get("shader_warmup")
+	if raw_warmups is Array and not (raw_warmups as Array).is_empty():
+		var warmups := raw_warmups as Array
+		var separate := _routes_separately(str(event.event_name))
+		var mobile_log := _uses_mobile_log(separate)
+		var runtime_metadata := _uses_runtime_versions(separate)
+		var base_size := EnvelopeCodec.event_bytes(event, mobile_log, runtime_metadata)
+		var max_bytes := _budget.max_batch_bytes - EnvelopeCodec.BATCH_ENVELOPE_BYTES
+		var used := base_size + 19 # ,"shader_warmup":[]
+		var kept := 0
+		var rec_sizes: PackedInt32Array = PackedInt32Array()
+		for idx: int in range(warmups.size()):
+			var rec_bytes := EnvelopeCodec.value_bytes(warmups[idx]) + (1 if idx > 0 else 0)
+			if used + rec_bytes > max_bytes:
+				break
+			used += rec_bytes
+			rec_sizes.append(rec_bytes)
+			kept = idx + 1
+		if kept < warmups.size() and compact.has("reporting"):
+			compact.reporting.omitted_sections.append("shader_warmup")
+			used += 16 # ,"shader_warmup"
+			while kept > 0 and used > max_bytes:
+				kept -= 1
+				used -= rec_sizes[kept]
+		if kept > 0:
+			compact["shader_warmup"] = warmups.slice(0, kept) if kept < warmups.size() else warmups
+			while kept > 0 and not _snapshot_fits(event):
+				if kept == warmups.size() and compact.has("reporting"):
+					compact.reporting.omitted_sections.append("shader_warmup")
+				kept -= 1
+				if kept > 0:
+					compact["shader_warmup"] = warmups.slice(0, kept)
+				else:
+					compact.erase("shader_warmup")
 	# Keep game-supplied performance aggregates whenever the stricter HTTP
 	# envelope still fits. Business custom metrics use their separate log path.
 	if original.has("performance"):
@@ -3091,23 +4015,38 @@ func _begin_gameplay_pressure() -> void:
 	_budget.begin_gameplay(Time.get_ticks_msec())
 	# A new gameplay owner may inherit an existing error backlog. Retire only
 	# queued bulk errors, never a live lease, custom event or incident report.
-	for queue in [_queue, _separate_queue]:
+	for queue in [_collect, _queue, _separate_collect, _separate_queue]:
 		for index in range(queue.size() - 1, -1, -1):
 			if _budget.pending_bytes <= maxi(0, _budget.configured_queue_bytes * 3 / 4 - HEALTH_QUEUE_RESERVE_BYTES) and _budget.pending_events + _legacy_queue.size() < max_queue_events: break
 			if queue[index].event.event_name == "gamewave.client_error":
 				_selection_revision += 1
 				_drop_entry(queue.pop_at(index), "overflow_events")
 
+func _resume_gameplay_waits() -> void:
+	if _gameplay_waits.is_empty() or _closed or _host_exiting: return
+	var now := Time.get_ticks_msec()
+	if _budget.gameplay_paused(now) or _budget.congested(now): return
+	for separate: bool in _gameplay_waits.keys():
+		_invalidate_drain(separate)
+		_set_next_drain(separate, 0)
+	_schedule_drain()
+	_schedule_separate_drain()
+
 func _observe_gameplay_pressure(rtt_ms: float, loss: float, buffered: int) -> void:
-	if not _closed: _budget.observe_pressure(Time.get_ticks_msec(), rtt_ms, loss, buffered)
+	if _closed: return
+	_budget.observe_pressure(Time.get_ticks_msec(), rtt_ms, loss, buffered)
+	_resume_gameplay_waits()
 
 func _observe_gameplay_uplink(rtt_ms: float, loss: float, buffered: int,
 		outbound_bytes_per_second: float, backlog_ticks: int, probe_timeout: float) -> void:
-	if not _closed: _budget.observe_pressure(Time.get_ticks_msec(), rtt_ms, loss, buffered,
+	if _closed: return
+	_budget.observe_pressure(Time.get_ticks_msec(), rtt_ms, loss, buffered,
 		outbound_bytes_per_second, backlog_ticks, probe_timeout)
+	_resume_gameplay_waits()
 
 func _retire_gameplay_pressure() -> void:
 	_budget.retire_pressure(Time.get_ticks_msec())
+	_resume_gameplay_waits()
 
 func _monitoring_report_allowed() -> bool:
 	var full := _budget.pending_events + _legacy_queue.size() >= max_queue_events
@@ -3132,6 +4071,10 @@ func _monitoring_delivery_snapshot() -> Dictionary:
 func _is_retryable(result: SdkDataResult) -> bool:
 	if str(result.error.code) == "TELEMETRY_REDIRECT_REJECTED": return false
 	var status_code := int(result.status_code)
+	# Success headers alone do not settle a POST. Only locally observed
+	# transfer/decoding failures qualify here, never a wire business refusal.
+	if status_code >= 200 and status_code < 300:
+		return _exit_delivery == null and (result.error._transport_result >= 0 or result.error._failure_stage == "http_response_decode")
 	return status_code == 0 or status_code == 408 or status_code == 409 or status_code == 429 or status_code >= 500
 
 
@@ -3160,7 +4103,8 @@ func _is_auth_pending(result: SdkDataResult) -> bool:
 ## The second destination drains independently: its own queue, its own retry
 ## backoff and its own auth-pending handling. Both spend the shared upload budget.
 func _schedule_separate_drain() -> void:
-	if _closed or _separate_scheduled or _separate_draining or _budget.busy or not _supports_separate_batch_provider() or _separate_queue.is_empty():
+	if _encoding != null and not _startup_pending: return
+	if _closed or _separate_scheduled or _separate_draining or _budget.busy or not _supports_separate_batch_provider() or (_separate_queue.is_empty() and _separate_collect.is_empty()):
 		return
 	_arm_drain(true, _route_wake_ms(true, Time.get_ticks_msec(), true))
 
@@ -3172,10 +4116,10 @@ func _on_separate_retry_timer() -> void:
 
 func _drain_separate_deferred() -> void:
 	_separate_scheduled = false
-	if _closed or _separate_draining or _separate_queue.is_empty() or not _supports_separate_batch_provider():
+	if _closed or _separate_draining or (_separate_queue.is_empty() and _separate_collect.is_empty()) or not _supports_separate_batch_provider():
 		return
 	var result: SdkDataResult = await _drain_batch(true)
-	if not _separate_queue.is_empty():
+	if not _separate_queue.is_empty() or not _separate_collect.is_empty():
 		if not result.ok and result.error.code == "TELEMETRY_RETRY_PENDING":
 			_arm_drain(true, maxi(Time.get_ticks_msec() + 1, int(result.error.details.get("retry_at_ms", Time.get_ticks_msec() + 10))))
 		else: _schedule_separate_drain()
@@ -3258,9 +4202,9 @@ func _web_lifecycle_source(launch_source: Variant, host_provider: Variant) -> Va
 # work budgets. Keep exact names and short ordinary names allocation-free.
 func _is_health_event_name(value: Variant) -> bool:
 	if not (value is String or value is StringName): return false
-	if value == "gamewave.monitoring_snapshot": return true
+	if value == _SNAPSHOT_EVENT: return true
 	var name: String = value if value is String else str(value)
-	return name.length() >= "gamewave.monitoring_snapshot".length() and name.length() <= 256 and name.strip_edges() == "gamewave.monitoring_snapshot"
+	return name.length() >= _SNAPSHOT_EVENT.length() and name.length() <= 256 and name.strip_edges() == _SNAPSHOT_EVENT
 
 
 static func _is_terminal_sync_timeout(event: Dictionary) -> bool:
@@ -3293,8 +4237,24 @@ func _refuse_admission_cpu(receipt: AdmissionReceipt) -> void:
 	if receipt != null: receipt._retryable_admission = true
 
 
+# A tiny scalar map can be sanitized as one cooperative operation. Bound
+# its entire input before changing the clock granularity. Never resume an
+# interrupted traversal, reuse caller data or skip redaction and byte checks.
+static func _small_scalar_map(source: Dictionary) -> bool:
+	if source.size() > MAX_SCALAR_FIELDS: return false
+	var remaining := MAX_SCALAR_CHARS
+	for key in source:
+		if not key is String or key.length() > 128: return false
+		remaining -= key.length()
+		var value: Variant = source[key]
+		if value is String: remaining -= value.length()
+		elif value != null and not (value is bool or value is int): return false
+		if remaining < 0: return false
+	return true
+
+
 func _normalize_event(raw: Dictionary, captured_scope: ClientErrorCapture.Scope = null,
-		receipt: AdmissionReceipt = null) -> Dictionary:
+		receipt: AdmissionReceipt = null, timer: TimerPreparation = null) -> Dictionary:
 	if _admission_expired():
 		_refuse_admission_cpu(receipt)
 		return {}
@@ -3304,7 +4264,15 @@ func _normalize_event(raw: Dictionary, captured_scope: ClientErrorCapture.Scope 
 		var number: Variant = raw[key]
 		if not (number is int or number is float): return {}
 		if number is float and (not is_finite(number) or absf(number) > 9007199254740991.0): return {}
-	var context := _current_context() if captured_scope == null else captured_scope.to_context()
+	var context := timer.context if timer != null and timer.captured else (
+			_current_context() if captured_scope == null else captured_scope.to_context())
+	# A later preparation step or capacity check can also defer this event.
+	# Preserve the first funded dynamic read before either can happen.
+	if timer != null and timer.dynamic_context and not timer.captured: timer.capture(context)
+	if timer != null and _admission_expired():
+		if not timer.dynamic_context and not timer.captured: timer.capture(context)
+		_refuse_admission_cpu(receipt)
+		return {}
 	var event_name := str(raw.get("event_name", raw.get("type", raw.get("name", "")))).strip_edges()
 	if event_name == "":
 		return {}
@@ -3332,28 +4300,34 @@ func _normalize_event(raw: Dictionary, captured_scope: ClientErrorCapture.Scope 
 			if first.size() < links.size(): work.truncated = true
 			source["connections"] = first
 		var ordered := {}
-		for key: String in ["delivery_credit", "presentation", "sync_clock", "link_health", "reporting", "telemetry_delivery", "performance_incidents", "connections"]:
+		for key: String in ["delivery_credit", "presentation", "sync_clock", "link_health", "reporting", "telemetry_delivery", "shader_warmup", "performance_incidents", "connections"]:
 			if source.has(key): ordered[key] = source[key]
 		for key in source:
 			if not ordered.has(key): ordered[key] = source[key]
 		source = ordered
+	var small := receipt != null and receipt._allow_small_snapshot and _entry_context == null \
+			and _runtime_app.is_empty() and not context.has("entry_context") and _small_scalar_map(source)
+	if small: work.deadline_usec = 0
 	var payload: Variant = _sanitize_payload(source, 0, work)
+	if _background_enabled and receipt != null and work.flat and not work.truncated and payload is Dictionary:
+		# The sanitizer counts one separator per pair, including the last.
+		receipt._flat_payload_bytes = work.json_bytes - (0 if payload.is_empty() else 1)
 	if work.exhausted and not (event_name == "gamewave.monitoring_snapshot" and work.size_exhausted):
 		_refuse_admission_cpu(receipt)
 		return {}
 	if work.size_exhausted: work.truncated = true
 	if work.truncated: _budget.counters.sanitization_truncated_events += 1
-	if _admission_expired():
+	if not small and _admission_expired():
 		_refuse_admission_cpu(receipt)
 		return {}
-	# Resolve optional identity fields once before allocating the envelope. A
-	# sanitization deadline also bounds this metadata stage, not only payloads.
+	# Resolve optional identity fields once before allocating the envelope. The
+	# caller checks the cutoff again before encoding any completed snapshot.
 	var sources: Array = [raw, raw.get("tags"), context]
 	var game_id := _first_string(sources, "game_id")
 	var release_id := _first_string(sources, "release_id")
 	var session_id := _first_string(sources, "session_id")
 	if session_id.is_empty(): session_id = _first_string(sources, "game_session_id")
-	if _admission_expired():
+	if not small and _admission_expired():
 		_refuse_admission_cpu(receipt)
 		return {}
 	var event_id := str(raw.get("event_id", _next_event_id()))
@@ -3555,8 +4529,7 @@ func _next_event_id() -> String:
 	return "platform-" + str(Time.get_ticks_msec()) + _event_id_middle + str(_event_sequence)
 
 
-func _record_event(event_name: String, properties: Dictionary) -> Dictionary:
-	var available := _work.health_remaining() if _is_health_event_name(event_name) else _work.remaining()
+func _record_event(event_name: String, properties: Dictionary, available: int) -> Dictionary:
 	if available == 0 or event_name.length() > 256:
 		_cpu_preparation_rejected_events += 1
 		return {}

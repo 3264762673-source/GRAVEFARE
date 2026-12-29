@@ -38,11 +38,18 @@ resource or silently suppress a loading error to make an export pass.
    theme/custom.dedicated_server=""
    ```
 
-4. Keep `dedicated_server=true` and the `dedicated_server` custom feature in
-   `Server Pack`. Add only the reviewed client directories to that preset's
-   `exclude_filter`, preserving its existing filters. Remove client font license
-   includes from the server preset; keep fonts and their licenses in both Web
-   and native client presets. Do not alter client glyph coverage or audio.
+4. Keep `dedicated_server=true`, the `dedicated_server` custom feature,
+   `export_filter="customized"`, and `customized_files={"res://": "strip"}` in
+   `Server Pack`. In Godot, `dedicated_server=true` alone does not strip
+   textures, meshes, or audio when `export_filter="all_resources"`; placeholder
+   stripping runs only under `export_filter="customized"` with `"strip"` rules.
+   Mark specific shared resources `"keep"` in `customized_files` only when the
+   authoritative server genuinely reads raw texture or mesh data (for example,
+   a heightmap or navigation mesh). Add only the reviewed client-only
+   directories to `exclude_filter`, preserving existing filters. Remove client
+   font license includes from the server preset; keep fonts and their licenses
+   in both Web and native client presets. Do not alter client glyph coverage or
+   audio.
 5. Update `tools/server_resources.json` to list the same client-only directories.
    The template's build checker validates the exported PCK, including imported
    payloads mapped by `.import` sidecars, rather than trusting filter text.
@@ -114,8 +121,13 @@ copy, then writes a new output directory after all selected targets pass.
 It uses the installed SDK without upgrading it.
 
 The standalone `tools/check_server_pack.py` gate rejects client-only files,
-boots the **actual PCK** in a temporary directory using local ENet, requires a
-public `SessionServer.listening` signal, and stops the listener. Local explicit
+rejects large server packs (>= 50 MiB) dominated by undeclared client media
+(textures, fonts, audio, or shaders >= 15 MiB or >= 25% of payload, while
+exempting shared resources explicitly marked `"keep"` in the matching Linux
+dedicated-server preset's `customized_files` and their imported payloads; pass
+`--preset "Server Pack"` when a project defines multiple Linux dedicated-server
+presets), boots the **actual PCK** in a temporary directory using local ENet,
+requires a public `SessionServer.listening` signal, and stops the listener. Local explicit
 Server exports do not require the hosted Linux WebRTC dependency. Godot errors,
 missing dependencies, non-server features, remaining project themes, absent
 readiness and timeouts fail the check. The gate does not parse scripts: a

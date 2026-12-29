@@ -352,6 +352,7 @@ class PlayerSaveCompletion extends RefCounted:
 	var done := false
 	var result: SdkResult
 	var player: GamePlayer
+	var world_write: RefCounted
 	var deadline_msec := 0
 	var generation := 0
 	var runtime: Node
@@ -366,12 +367,13 @@ class PlayerCloseJob extends RefCounted:
 	var callback: Callable
 	var result: SdkResult
 	var retired := false
+	var retirement_authorized := false
 	var cleanup_result: SdkResult
 	var save_result: SdkDataResult
 	var map_name := ""
 	var map_state: Dictionary = {}
-	var pending_room_return := false
 	var checkpoint_owner: RefCounted
+	var arrival_cleanup := false
 
 var _player_close_jobs: Dictionary[String, PlayerCloseJob] = {}
 
@@ -700,7 +702,25 @@ func biz_event_stats() -> Dictionary:
 	return _biz_queue.stats() if _biz_queue != null else {"pending": 0, "dropped": 0}
 
 
+# A disconnected peer no longer owns admission. Only the original Visit can
+# supply attribution while its save_player callback is still open.
+func _departure_event_identity(player: GamePlayer) -> PlatformPlayer:
+	if not player._departure_save_started or player._departure_sealed or player._retirement_started \
+			or Time.get_ticks_msec() >= player._write_deadline or not _player_data_current(player):
+		return null
+	var visit := player._incarnation
+	if visit.is_empty() or not _runtime._world_runtime_authorized() or _runtime.world_visit_state(visit) != "CLOSING" \
+			or _runtime._admitted_peer_id(player.id) > 1:
+		return null
+	var identity: PlatformPlayer = _runtime.world_visit_identity(visit)
+	if identity == null or identity.user_id != player.id or identity.peer_id != player._connection_id:
+		return null
+	return identity
+
+
 ## Queue one server-authoritative event ([code]gamewave.biz_event_v1[/code]).
+## A managed World may pass the departing [GamePlayer] during its [code]save_player[/code]
+## callback, including after an await while the save deadline and ownership remain valid.
 ## Success means the SDK accepted a snapshot. A background worker serializes
 ## and writes one line per event in order. Delivery is best effort. See
 ## [method biz_event_stats] for local drops. No await or manual flush is needed.
@@ -764,15 +784,19 @@ func record_biz_event(event_name: String, props: Dictionary = {}, player: GamePl
 				or player._retired or player._generation != _data_generation:
 			return SdkResult.new(400, SdkError.new("BIZ_EVENT_PLAYER_INVALID", "Player must be a verified GamePlayer from this SessionServer"))
 		player_id = player.id
-		# Match participants can legitimately earn a result after disconnect.
-		# World players must still own their active Visit at the snapshot point.
+		var departing: PlatformPlayer
 		if player._identity == "session":
 			var peer: int = runtime._admitted_peer_id(player_id, true)
 			if peer <= 1 or player._incarnation != runtime.world_visit_id(peer):
-				return SdkResult.new(400, SdkError.new("BIZ_EVENT_PLAYER_INVALID", "Player no longer owns this admission"))
+				departing = _departure_event_identity(player)
+				if departing == null:
+					return SdkResult.new(400, SdkError.new("BIZ_EVENT_PLAYER_INVALID", "Player no longer owns this admission"))
 		var resolved_platform := player.client_platform
 		var resolved_bot := player.is_bot
-		if runtime.has_method("_admitted_player_meta"):
+		if departing != null:
+			resolved_platform = departing.client_platform
+			resolved_bot = departing.is_bot
+		elif runtime.has_method("_admitted_player_meta"):
 			var meta: Dictionary = runtime.call("_admitted_player_meta", player_id)
 			if not meta.is_empty():
 				resolved_platform = str(meta.get("client_platform", ""))
@@ -1083,7 +1107,7 @@ func _start() -> void:
 			return
 		if _runtime.is_managed():
 			var owner: Node = _runtime._ensure_world_session()
-			var bound: SdkDataResult = owner.configure_player_save(_save_departing_player) if owner != null else SdkDataResult.failure("PLAYER_SAVE_INVALID", "save_player requires a World")
+			var bound: SdkDataResult = owner.configure_player_save(_save_departing_player, _prepare_rejoined_player, _activate_save_owner) if owner != null else SdkDataResult.failure("PLAYER_SAVE_INVALID", "save_player requires a World")
 			if not bound.ok:
 				_fail(bound.error.code, bound.error.message)
 				return
@@ -1462,15 +1486,19 @@ func teleport_players(players: Array[GamePlayer], target: WorldEntryTarget = nul
 
 func _capture_return_close(player: GamePlayer) -> PlayerCloseJob:
 	var job := PlayerCloseJob.new()
-	job.pending_room_return = true
 	job.player = player
 	var peer := player.connection_id
 	if player.entry_context != null and _checkpoints != null and is_instance_valid(_sync) and _sync.of(peer) != null:
-		job.map_name = _sync.member_map(peer)
-		job.map_state = _sync.checkpoint_state(_sync.movement_state(peer)).duplicate(true)
-		job.checkpoint_owner = _checkpoints._capture_owner(peer)
-		job.checkpoint_owner.return_visit = true
+		_capture_close_checkpoint(job, peer)
 	return job
+
+func _capture_close_checkpoint(job: PlayerCloseJob, peer: int) -> void:
+	# A close hook may outlive this connection. Freeze the Visit and its
+	# Storage key together with the Character, before publishing player_closing.
+	job.checkpoint_owner = _checkpoints._capture_owner(peer)
+	job.checkpoint_owner.return_visit = true
+	job.map_name = _sync.member_map(peer)
+	job.map_state = _sync.checkpoint_state(_sync.movement_state(peer)).duplicate(true)
 
 func _adopt_room_transfer(player: GamePlayer, snapshot: WorldTransferSnapshot, elapsed_ms := 0, return_job: PlayerCloseJob = null) -> SessionOperation:
 	var operation := SessionOperation.create("room-transfer")
@@ -1500,12 +1528,18 @@ func _prepare_world_transfer(player: GamePlayer, peer_id: int, callback: Callabl
 	var visit_id := player._incarnation
 	SdkLog.event(SdkLog.Level.INFO, "world", {"event": "world_player_exit", "stage": "transfer_prepare_started",
 		"visit_id": visit_id, "transfer_id": context.transfer_id, "monotonic_us": Time.get_ticks_usec()})
-	if runtime == null or not _player_data_current(player):
+	if runtime == null or not _player_data_current(player) or not runtime._world_runtime_authorized():
 		result._failure_reason = "player_not_current"
+		return result
+	# The peer freeze can disappear on disconnect. Only the first close for
+	# this Visit may set its deadline, emit player_closing and queue the hook.
+	if _player_close_jobs.has(visit_id):
+		result._failure_reason = "close_job_exists"
 		return result
 	# Resolve the seat while its connection is still admitted. Freezing below
 	# intentionally makes player_for_peer unavailable to ordinary gameplay.
 	var origin: MapEntry = rooms._dedicated_origin(player) if rooms != null else null
+	var arrival_cleanup: bool = runtime._world_session != null and runtime._world_session._pending_transfer_arrival(visit_id, context.transfer_id)
 	if not runtime.freeze_world_player(peer_id, visit_id):
 		result._failure_reason = runtime._world_session._freeze_rejection_state(visit_id) if runtime._world_session != null else "session_absent"
 		return result
@@ -1517,30 +1551,33 @@ func _prepare_world_transfer(player: GamePlayer, peer_id: int, callback: Callabl
 	job.player = player
 	job.context = context.copy()
 	job.callback = callback
-	# A checkpoint-capable runtime also owns non-routed Worlds. Map assignment
-	# restricts destinations; it does not determine source save authority.
-	if runtime.world_visit_id(peer_id) == visit_id and player.entry_context != null and _checkpoints != null and is_instance_valid(_sync) and _sync.of(peer_id) != null:
-		job.map_name = _sync.member_map(peer_id)
-		job.map_state = _sync.checkpoint_state(_sync.movement_state(peer_id)).duplicate(true)
+	job.arrival_cleanup = arrival_cleanup
+	# MoveSync can spawn a Character before activation. A failed arrival
+	# must seal its writes without publishing that Character as a source.
+	if not arrival_cleanup and runtime.world_visit_id(peer_id) == visit_id and player.entry_context != null \
+			and _checkpoints != null and is_instance_valid(_sync) and _sync.of(peer_id) != null:
+		_capture_close_checkpoint(job, peer_id)
 		if origin != null:
 			job.map_name = origin.map_name
 			job.map_state = _sync.checkpoint_state(origin.state).duplicate(true)
 	_player_close_jobs[visit_id] = job
 	player_closing.emit(player, context.copy())
 	_run_player_close.call_deferred(job)
-	while job.result == null and _player_data_current(player) and context.remaining_ms() > 0:
+	while job.result == null and _player_close_current(job):
 		await get_tree().process_frame
 	# The deadline is immutable and belongs to this one player. Shared services
 	# remain open for everyone else; queued/late writes observe the local guard.
 	player._write_deadline = Time.get_ticks_msec()
 	_resolve_player_writes(player)
-	while _player_slots_busy(player) and _player_data_current(player) and context.remaining_ms() > 0:
+	while _player_slots_busy(player) and _player_close_current(job):
 		await get_tree().process_frame
 	var sealed: SdkDataResult = runtime._world_visit_writes_confirmed(visit_id)
 	result.writes = player._retirement_writes()
 	if _checkpoints != null: result.writes.append_array(_checkpoints.transfer_writes(visit_id))
 	var slots_busy := _player_slots_busy(player)
-	var current := _player_data_current(player)
+	# A heartbeat may have closed the source after the save completed, while
+	# this coordinator was still waiting for its next process frame.
+	var current := _player_close_authorized(job)
 	var expired := context.remaining_ms() <= 0
 	result.confirmed = job.result != null and job.result.ok and sealed.ok and not slots_busy and current and not expired
 	if not result.confirmed:
@@ -1554,8 +1591,6 @@ func _prepare_world_transfer(player: GamePlayer, peer_id: int, callback: Callabl
 		if write.outcome == "unknown":
 			result.confirmed = false
 			result._failure_reason = "write_unknown"
-	if result.confirmed:
-		result.checkpoint_protocol = context.checkpoint_protocol
 	job.retired = true
 	job.context._cancelled = true
 	player._retire_data()
@@ -1563,30 +1598,43 @@ func _prepare_world_transfer(player: GamePlayer, peer_id: int, callback: Callabl
 	if not runtime.retire_world_player(peer_id, visit_id):
 		result.confirmed = false
 		if result._failure_reason.is_empty(): result._failure_reason = "retire_rejected"
+	else:
+		# Local retirement itself marks the Visit CLOSED. Preserve authority
+		# separately from the write seal, which can settle on a later poll.
+		job.retirement_authorized = current
+		if result.confirmed: result.checkpoint_protocol = context.checkpoint_protocol
 	return result
 
+func _player_close_current(job: PlayerCloseJob) -> bool:
+	return not job.retired and not job.context.is_cancelled() and _player_close_authorized(job)
+
+func _player_close_authorized(job: PlayerCloseJob) -> bool:
+	if not _player_data_current(job.player) or not _runtime._world_runtime_authorized():
+		return false
+	if job.arrival_cleanup: return true
+	# A source needs a writable Visit even without a Character or map.
+	return _runtime.world_visit_state(job.player._incarnation) in ["ACTIVE", "CLOSING"] \
+		and (job.checkpoint_owner == null or job.checkpoint_owner.visit == job.player._incarnation)
+
 func _run_player_close(job: PlayerCloseJob) -> void:
+	# player_closing can stop the server before this deferred callback runs.
+	if not _player_close_current(job): return
 	var reply: Variant = await job.callback.call(job.player, job.context.copy()) if job.callback.is_valid() else SdkResult.new()
 	job.cleanup_result = reply.copy() if reply is SdkResult else SdkResult.new(502, SdkError.new("WORLD_TRANSFER_PREPARE_RESULT_INVALID", "Player close callback must return SdkResult"))
-	if job.retired or job.result != null or not _player_data_current(job.player) or job.context.is_cancelled(): return
-	if job.cleanup_result.ok and not job.map_name.is_empty() and _checkpoints != null:
-		var current := func() -> bool:
-			return not job.retired and _player_data_current(job.player) and not job.context.is_cancelled() \
-				and _runtime.world_visit_id(job.player._connection_id) == job.player._incarnation
-		if job.checkpoint_owner != null:
-			job.checkpoint_owner.current = func() -> bool: return not job.retired and _player_data_current(job.player) and not job.context.is_cancelled()
-			job.checkpoint_owner.has_guard = true
-			job.save_result = await _checkpoints._save_captured(job.checkpoint_owner, job.map_name, job.map_state, _sync.state_types())
-			job.checkpoint_owner.current = Callable()
-		else:
-			job.save_result = await _checkpoints.save_current(job.player._connection_id, job.map_name, job.map_state, _sync.state_types(), current, job.context.checkpoint_protocol)
-		if job.retired or not _player_data_current(job.player) or job.context.is_cancelled(): return
-		if not job.save_result.ok:
-			job.result = job.save_result.copy()
+	if job.result != null or not _player_close_current(job): return
+	if job.cleanup_result.ok and not job.map_name.is_empty():
+		# A map receipt cannot stand in for the player save while it is pending.
+		job.checkpoint_owner.current = _player_close_current.bind(job)
+		job.checkpoint_owner.has_guard = true
+		var map_result: SdkDataResult = await _checkpoints._save_captured(job.checkpoint_owner, job.map_name, job.map_state, _sync.state_types())
+		job.checkpoint_owner.current = Callable()
+		if not _player_close_current(job): return
+		if not map_result.ok:
+			job.result = map_result.copy()
 			return
 	if job.cleanup_result.ok and _is_server_runtime(_runtime) and _runtime._world_session != null:
-		job.save_result = await _runtime._world_session.transfer_save(job.player._incarnation)
-		if job.retired or not _player_data_current(job.player) or job.context.is_cancelled(): return
+		job.save_result = await _runtime._world_session.transfer_save(job.player._incarnation, _player_close_current.bind(job))
+		if not _player_close_current(job): return
 		if not job.save_result.ok:
 			job.result = job.save_result.copy()
 			return
@@ -1609,7 +1657,8 @@ static func _confirm_player_slot(player: GamePlayer, slot: GamePlayer.WriteSlot)
 func _world_transfer_quiescence(visit_id: String) -> WorldTransferRetirement:
 	var result := WorldTransferRetirement.new()
 	var job: PlayerCloseJob = _player_close_jobs.get(visit_id)
-	if job == null or not job.retired or job.player._generation != _data_generation or not _is_server_runtime(_runtime) or _runtime.is_transport_retired(): return result
+	if job == null or not job.retired or not job.retirement_authorized: return result
+	if job.player._generation != _data_generation or not _is_server_runtime(_runtime) or not _runtime._world_runtime_authorized(): return result
 	_resolve_player_writes(job.player)
 	var sealed: SdkDataResult = _runtime._world_visit_writes_confirmed(visit_id)
 	result.writes = job.player._retirement_writes()
@@ -1617,8 +1666,8 @@ func _world_transfer_quiescence(visit_id: String) -> WorldTransferRetirement:
 		result.writes.append_array(_checkpoints.transfer_writes(visit_id))
 		_checkpoints.confirm_transfer_writes(visit_id)
 	result.confirmed = job.cleanup_result != null and job.cleanup_result.ok and sealed.ok and not _player_slots_busy(job.player)
-	# A stopped return callback alone cannot acknowledge an uncertain source save.
-	if job.pending_room_return and (job.save_result == null or not job.save_result.ok): result.confirmed = false
+	# A completed close hook alone cannot confirm the subsequent player save.
+	if job.save_result == null or not job.save_result.ok: result.confirmed = false
 	if _runtime._world_session != null and not _runtime._world_session.preparation_quiesced(visit_id): result.confirmed = false
 	for write: WorldTransferWrite in result.writes:
 		if write.outcome == "unknown": result.confirmed = false
@@ -1635,11 +1684,34 @@ func _promote_world_transfer_checkpoint(peer_id: int, visit_id: String, transfer
 
 func _world_transfer_retire_incoming(visit_id: String, context: WorldTransferCloseContext) -> WorldTransferRetirement:
 	var result := WorldTransferRetirement.new()
-	if not _is_server_runtime(_runtime): return result
+	# Cleanup queries the original job through _world_transfer_quiescence.
+	# Do not recreate a disconnected player's handle over a newer Visit.
+	if not _is_server_runtime(_runtime) or _player_close_jobs.has(visit_id): return result
 	var identity: PlatformPlayer = _runtime.world_visit_identity(visit_id)
 	if identity == null: return result
 	var player := _world_player(identity, visit_id)
 	return await _prepare_world_transfer(player, identity.peer_id, _world_transfer_prepare, context)
+
+# Bind before preparation can start account-key writes. A delayed close
+# must never be able to replace the handle of a newer, already closed Visit.
+func _prepare_rejoined_player(account: String, visit_id: String) -> void:
+	var previous: GamePlayer = _players.get(account)
+	if previous == null or previous._incarnation == visit_id or previous._incarnation.is_empty(): return
+	if not _running or _current != self or _close_result != null or not is_instance_valid(_runtime) or not _runtime._world_runtime_authorized():
+		return
+	if _runtime.world_visit_identity(previous._incarnation) != null or _runtime._admitted_peer_id(account) > 1:
+		return
+	var identity: PlatformPlayer = _runtime.world_visit_identity(visit_id)
+	if identity != null and identity.user_id == account and _runtime.world_visit_id(identity.peer_id) == visit_id:
+		_world_player(identity, visit_id)
+
+# ACTIVE ends the preparation deadline before player_joined can run game
+# code or disconnect the peer. Never extend a departure or transfer close.
+func _activate_save_owner(account: String, visit_id: String) -> void:
+	var player: GamePlayer = _players.get(account)
+	if player != null and player._incarnation == visit_id and not player._retired \
+			and not player._departure_save_started and not player._retirement_started:
+		player._write_deadline = 0
 
 func _world_player(identity: PlatformPlayer, visit_id: String) -> GamePlayer:
 	if _players.has(identity.user_id) and _players[identity.user_id]._incarnation == visit_id:
@@ -1724,6 +1796,9 @@ func _attempt_player_save(identity: PlatformPlayer, visit_id: String, completion
 	if player._write_deadline > 0:
 		completion.deadline_msec = mini(completion.deadline_msec, player._write_deadline)
 	player._write_deadline = completion.deadline_msec
+	# Capture before game code can yield and miss a failed or cancelled update.
+	if is_instance_valid(_world_state):
+		completion.world_write = _world_state._join_world_write(visit_id, player._account, completion.deadline_msec)
 	_run_world_player_save(self, completion)
 	while not completion.done and _player_save_current(completion) and Time.get_ticks_msec() < completion.deadline_msec:
 		await _next_player_save_tick()
@@ -1746,8 +1821,30 @@ func _departure_slots(player: GamePlayer, first_only := false) -> Array[GamePlay
 			if first_only: break
 	return slots
 
+func _has_raw_player_update(player: GamePlayer) -> bool:
+	for kind: String in player._write_observers:
+		var service := player._write_observers[kind]
+		if is_instance_valid(service) and service.has_method("_has_raw_update") \
+				and service._has_raw_update("user_" + player._account, player._world_store_key if kind == "store" else Callable()):
+			return true
+	return false
+
+# A transfer retains settled receipts for its journal. Only outstanding
+# observations can block the wait, and a read may have no attempt ID yet.
+func _can_wait_for_checkpoint(player: GamePlayer, join: RefCounted) -> bool:
+	if player._departure_write_error != null or _has_raw_player_update(player): return false
+	if not is_instance_valid(_world_state): return false
+	var seen := false
+	for write: GamePlayer.ObservedWrite in player._observed_writes.values():
+		if write.outcome != "unknown": continue
+		if seen or write.kind != "store" or not _world_state._owns_world_write(join, write.name, write.operation_id, write.attempt_id):
+			return false
+		seen = true
+	return true
+
 func _finish_player_save(completion: PlayerSaveCompletion) -> SdkDataResult:
 	var player := completion.player
+	var join := completion.world_write
 	if completion.done and completion.result.ok:
 		for slot: GamePlayer.WriteSlot in _departure_slots(player):
 			var resolving := false
@@ -1764,6 +1861,10 @@ func _finish_player_save(completion: PlayerSaveCompletion) -> SdkDataResult:
 					continue
 				await _next_player_save_tick()
 			if not _player_save_current(completion) or Time.get_ticks_msec() >= completion.deadline_msec: break
+		if join != null and not join.done and _player_save_current(completion) and _can_wait_for_checkpoint(player, join):
+			while not join.done and _player_save_current(completion) and Time.get_ticks_msec() < completion.deadline_msec:
+				if not is_instance_valid(_world_state) or not _world_state._world_write_current(join): break
+				await _next_player_save_tick()
 	if not _player_save_current(completion):
 		return SdkDataResult.failure("PLAYER_DATA_RETIRED", "The save owner retired before confirmation")
 	if not completion.done or Time.get_ticks_msec() >= completion.deadline_msec:
@@ -1773,6 +1874,10 @@ func _finish_player_save(completion: PlayerSaveCompletion) -> SdkDataResult:
 			return SdkDataResult.failure("PLAYER_SAVE_UNCONFIRMED", "An accepted player update failed")
 		# Raw Store observations have no player resolver. They cannot be
 		# acknowledged by an unrelated slot's successful receipt.
+		if completion.runtime.is_managed() and _has_raw_player_update(player):
+			return SdkDataResult.failure("PLAYER_SAVE_UNCONFIRMED", "Player save still has an unfinished update")
+		if join != null and (not join.confirmed or not is_instance_valid(_world_state) or not _world_state._world_write_current(join)):
+			return SdkDataResult.failure("PLAYER_SAVE_UNCONFIRMED", "World player write was not confirmed")
 		for write: GamePlayer.ObservedWrite in player._observed_writes.values():
 			if write.outcome == "unknown":
 				return SdkDataResult.failure("PLAYER_SAVE_UNCONFIRMED", "Player save still has unknown writes")
@@ -2324,12 +2429,31 @@ func _remember_player(data: GamePlayer) -> GamePlayer:
 	data._observe_writes()
 	return data
 
+# player_joined runs after admission but before roster_changed. A handle
+# prepared for saving may already exist when game code first looks it up.
+func _joined_world_player(data: GamePlayer) -> GamePlayer:
+	if data.online or not _player_save_bound or data._departure_save_started or data._retirement_started:
+		return data
+	var peer := data._connection_id
+	if not _runtime.is_peer_admitted(peer) or _runtime._admitted_account_id(peer) != data._account or _runtime.world_visit_id(peer) != data._incarnation:
+		return data
+	data._set_online(true)
+	# A listener may freeze this peer without publishing a roster, or
+	# change an unrelated connection while this one remains admitted.
+	if _players.get(data._account) != data or not _player_data_current(data) \
+			or not _runtime.is_peer_admitted(peer) or _runtime._admitted_account_id(peer) != data._account \
+			or _runtime.world_visit_id(peer) != data._incarnation:
+		return null
+	return data
+
 ## Resolve an exposed game player ID only from server-verified membership.
 func player(player_id: String) -> GamePlayer:
 	var cached: GamePlayer = _players.get(player_id)
 	if cached != null and _player_data_current(cached):
 		var visit := _world_incarnation_for(player_id)
-		if visit.is_empty() or cached._incarnation == visit: return cached
+		if visit.is_empty(): return cached
+		if cached._incarnation == visit:
+			return _joined_world_player(cached) if _is_server_runtime(_runtime) else cached
 	var info := _match_snapshot()
 	if info != null and is_instance_valid(_runtime) and _runtime.has_method("match_account_id"):
 		for member: MatchPlayer in info.players:
@@ -2427,7 +2551,8 @@ func player_for_peer(peer_id: int) -> GamePlayer:
 			var visit: String = _runtime.world_visit_id(peer_id)
 			if not visit.is_empty():
 				if cached != null and cached._connection_id == peer_id and cached._incarnation == visit and _player_data_current(cached):
-					return cached if cached.online else null
+					var joined := _joined_world_player(cached)
+					return joined if joined != null and joined.online else null
 				var identity: PlatformPlayer = _runtime.world_player_identity(peer_id)
 				var verified := _world_player(identity, visit) if identity != null else null
 				return verified if verified != null and _player_data_current(verified) and verified.online else null

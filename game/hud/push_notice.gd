@@ -320,6 +320,22 @@ func _layout_field() -> void:
 		_origin_top = maxf(margin_top, _field_safe.y + 12.0)
 		if edge + width + slide_distance > bounds.position.x - 12.0:
 			_origin_top = maxf(_origin_top, bounds.end.y + 16.0)
+		# With a keeper on screen the space below the objective often belongs
+		# to the secondary trigger. Reserve its live rectangle and entry slide.
+		var pad: Control = hud._field_pad
+		if is_instance_valid(pad) and pad.is_visible_in_tree():
+			var trigger: Button = pad.button(&"fire_left")
+			if is_instance_valid(trigger) and trigger.is_visible_in_tree():
+				var rim := trigger.get_global_rect().grow(8.0)
+				var sweep := Rect2(edge, _origin_top, width + slide_distance, card_height)
+				if sweep.intersects(rim):
+					if rim.end.x + sweep.size.x < hud.size.x * 0.5 - 12.0:
+						edge = rim.end.x
+					elif rim.end.y + card_height < hud.size.y * 0.65:
+						_origin_top = rim.end.y
+					else:
+						edge = maxf(edge, rim.end.x)
+						width = minf(width, maxf(180.0, hud.size.x - _field_safe.z - edge - slide_distance - 14.0))
 		side = edge + width
 	elif width > room:
 		_origin_top = maxf(margin_top, bounds.end.y + 14.0)

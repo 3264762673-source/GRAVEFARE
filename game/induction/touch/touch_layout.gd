@@ -88,7 +88,7 @@ func _arrange() -> void:
 	_dragging = -1
 	_safe = _pad._compute_safe_insets()
 	_grip.panel_sizes = _pad._grip.panel_sizes.duplicate()
-	_grip.configure(size, _safe, _draft)
+	_grip.configure(size, _safe, _draft, _pad.interface_scale())
 	_portrait = _pad.is_portrait()
 	var area: Rect2 = _grip.safe
 	_header.position = area.position + Vector2(24, 18)

@@ -5,6 +5,11 @@ extends RefCounted
 const FRAME_USEC := 2000
 const SESSION_RESERVE_USEC := 2000
 const FRAME_EVENTS := 16
+const BURST_CAPTURES := 48
+const MIN_BURST_USEC := 100
+# A new frame also accounts for the first ordinary slot and waking a drained route.
+const MIN_STAGING_USEC := 150
+const MIN_CAPTURE_USEC := 250
 const SESSION_EVENTS := 4
 var frame_usec := FRAME_USEC:
 	set(value):
@@ -33,6 +38,8 @@ var _ordinary_observed_frame := -2
 # Derived by this owner whenever an allowance or its consumption changes.
 # Readers compare the authoritative engine frame; no query resets the budget.
 var _ordinary_exhausted_frame := -1
+var _capture_attempt_frame := -1
+var _burst_attempts := 0
 
 func _refresh_exhaustion() -> void:
 	_ordinary_exhausted_frame = _frame if _events >= frame_events or _spent >= frame_usec or (_ordinary_observed_frame == _frame and _spent + _admission_estimate_usec > frame_usec) else -1
@@ -41,6 +48,39 @@ func _refresh_exhaustion() -> void:
 # enter remaining(), which alone resets this owner's allowance and counters.
 func ordinary_exhausted(frame: int) -> bool:
 	return frame >= 0 and frame == _ordinary_exhausted_frame
+
+# A cost prediction may turn away a small record even though there is real
+# ordinary time left. Permit one bounded capture attempt, never an extra slot,
+# a fresh budget or any use of the independent session reserve.
+func can_capture(frame: int, prepared := false) -> bool:
+	return _ordinary_exhausted_frame == frame and _capture_attempt_frame != frame \
+		and _events < frame_events and frame_usec - _spent >= (MIN_STAGING_USEC if prepared else MIN_CAPTURE_USEC)
+
+func take_capture_time(prepared := false) -> int:
+	if not can_capture(Engine.get_process_frames(), prepared): return 0
+	_capture_attempt_frame = _frame
+	return preparation_limit(frame_usec - _spent)
+
+
+# The first staged copy uses an ordinary slot. Further same-frame copies
+# share a bounded number of turns and cannot borrow from session work.
+func take_burst_turn(frame: int, first := false) -> bool:
+	if frame != _frame or not has_ordinary_slot(): return false
+	if first: return frame_usec - _spent >= MIN_STAGING_USEC
+	if frame_usec - _spent < MIN_BURST_USEC or _burst_attempts >= BURST_CAPTURES: return false
+	_burst_attempts += 1
+	return true
+
+
+func has_ordinary_slot() -> bool:
+	return _events < frame_events
+
+
+# A staged first record replaces a normal preparation. The caller charges
+# elapsed time once, including reentrant work, via charge_scope().
+func finish_staged() -> void:
+	_events += 1
+
 
 func observe_admission(elapsed_usec: int) -> void:
 	# Keep one measured cost as uncertainty/call-return headroom. Saturate
@@ -71,6 +111,7 @@ func time_remaining(session := false) -> int:
 	var frame := Engine.get_process_frames()
 	if frame != _frame:
 		_frame = frame
+		_burst_attempts = 0
 		_spent = 0
 		_events = 0
 		_session_events = 0

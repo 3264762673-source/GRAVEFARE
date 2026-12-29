@@ -245,7 +245,10 @@ mirroring gameplay coordinates or controls.
 
 Catalog regular 400 WOFF2 fonts are bundled with full character coverage. The
 generated bold resource initially uses those fonts; `client/dynamic_bold_font.gd`
-downloads, verifies and caches matching 700 files in the background on clients.
+downloads and caches matching 700 files. A worker verifies and decodes both
+downloads and cache hits. The main thread updates the existing resource only
+when all requested fonts are ready and the loader is still active. Clients
+without thread support skip the download and keep the bundled 400 fonts.
 Keep bold downloads out of the pack. Failure leaves regular text usable. Use
 `Heading` for bold Labels/custom drawing and the RichTextLabel `bold_font` for
 `[b]`; custom drawing must redraw when the resource changes. Web font downloads
@@ -594,6 +597,12 @@ The registry check requires `CHARACTER_REGISTRY_PASS` and a clean engine log;
 its ten-second watchdog exits nonzero if an assertion or runtime error stops the
 test before completion. Automated runners must also bound the process and reject
 a missing marker or script errors (including parse errors before the watchdog starts).
+
+After entry or input changes, also run
+`python3 tests/session_smoke.py --godot "$GODOT_BIN" --rendered-entry` on a
+desktop or Xvfb display. This starts an ENet server and a drawing client.
+It checks that reopening settings on the frame host input returns suppresses
+`first_playable_frame` until the panel closes, then emits exactly one event.
 
 After persistence, notice or owner-parameter changes, also run:
 

@@ -33,6 +33,7 @@ class ShutdownCompletion extends RefCounted:
 	var done: bool = false
 	var game_done := false
 	var telemetry_idle_deadline := -1
+	var flushed := false
 	var reason: String
 	func _init(value: String) -> void: reason = value
 
@@ -89,6 +90,7 @@ var auth: RefCounted
 var connection: RefCounted
 var telemetry: PlatformTelemetry
 var _playtime: Node
+var _preview: Node
 var benchmark: PlatformBenchmarkService
 var online: Variant
 var lobby: Variant
@@ -419,6 +421,7 @@ func provide_identity(heimdall_access_token: String, context: Dictionary = {}) -
 		_control_reauth_required = false
 		_control_recovery_terminal = null
 		_identity_token = heimdall_access_token
+		if not first_identity and _preview != null: _preview._retire()
 		identity_generation += 1
 		var identity_operation := identity_generation
 		_invalidate_generation()
@@ -501,6 +504,8 @@ func provide_identity(heimdall_access_token: String, context: Dictionary = {}) -
 ## `LOBBY_CONTROL_RECOVERING` can also mean a previously cancelled Match
 ## must settle before a fresh automatic entry can start.
 func initialize_game(options: Dictionary = {}) -> SdkDataResult:
+	if _preview != null and _preview.blocks_entry():
+		return ResultScript.failure("PREVIEW_NOT_RELEASED", "Wait for the host to reveal this instance", 409)
 	var diagnostic: RefCounted = client.pre_entry_diagnostics if client != null else null
 	var context := launch_context.duplicate()
 	context.merge(options)
@@ -2157,6 +2162,7 @@ func enter_stage(value: String, properties: Dictionary = {}) -> SdkDataResult:
 func _on_application_event(type: String, properties: Dictionary) -> void:
 	if _shutdown_started:
 		return
+	if _preview != null and type == "app_background": _preview._retire()
 	match type:
 		"app_exit_requested":
 			request_exit("window_close")
@@ -2620,25 +2626,68 @@ func _telemetry_context() -> Dictionary:
 	context["source_role"] = "client"
 	return context
 
+func _request_host_exit(deadline: int, adapter: Node) -> bool:
+	if _exit_requested or _shutdown_started: return false
+	_request_exit("host_exit", mini(deadline, Time.get_ticks_msec() + 12000), weakref(adapter))
+	return true
+
 func request_exit(reason: String = "game_exit") -> void:
+	_request_exit(reason, Time.get_ticks_msec() + (12000 if reason in ["host_exit", "window_close"] else 2000))
+
+func _request_exit(reason: String, deadline: int, host: WeakRef = null) -> void:
 	if _exit_requested:
 		return
 	_exit_requested = true
+	if _preview != null: _preview._retire()
 	var owner_generation := _generation
-	var deadline := Time.get_ticks_msec() + (12000 if reason in ["host_exit", "window_close"] else 2000)
+	var entry_owner: WeakRef
 	var departure: Application.WindowDeparture
-	if reason == "window_close" and is_instance_valid(application):
+	if (host != null or reason == "window_close") and is_instance_valid(application):
+		# Reuse the gameplay registration snapshot; negotiated exit never
+		# invokes the window departure callback.
 		departure = application._capture_window_departure(deadline)
+	if host != null:
+		entry_owner = PlatformSessionEntry._capture_host_exit_entry(self)
+		# The effective tail can be produced by app_exit_requested itself.
+		telemetry._exit_delivery = PlatformTelemetry.ExitDelivery.new(deadline)
+		# Hold ordinary wakes until finish queues the tails, even without an effective frame.
+		telemetry._hold_exit_uploads(true)
 	app_exit_requested.emit(reason)
+	if host != null and not _host_exit_current(host, entry_owner, departure, deadline): return
 	_publish_domain_event("app_exit_requested", {"reason": reason})
-	call_deferred("_handle_exit_request", reason, owner_generation, deadline, departure)
+	call_deferred("_handle_exit_request", reason, owner_generation, deadline, departure, host, entry_owner)
+
+# A listener can replace the launch synchronously or before deferred cleanup.
+# Match the host adapter itself: unrelated session changes can advance _generation.
+func _host_exit_gameplay_current(entry_owner: WeakRef, captured: Application.WindowDeparture) -> bool:
+	# GameSession.start registers gameplay before its default entry is
+	# created on the next frame. Closing the old entry is not proof that
+	# no successor exists. The registration generation survives local close.
+	return captured != null and is_instance_valid(application) \
+		and application._window_departure_current(captured) \
+		and PlatformSessionEntry._host_exit_entry_current(self, entry_owner)
+
+func _host_exit_current(host: WeakRef, entry_owner: WeakRef, captured: Application.WindowDeparture, deadline: int) -> bool:
+	var adapter: Node = host.get_ref()
+	var host_current: bool = is_instance_valid(adapter) and adapter._owns_host_exit()
+	if host_current and _host_exit_gameplay_current(entry_owner, captured): return true
+	if not _shutdown_started:
+		_exit_requested = false
+		if is_instance_valid(telemetry) and telemetry._exit_delivery != null:
+			telemetry._exit_delivery = null
+			telemetry._hold_exit_uploads(false)
+		# A replacement entry in the same host must not be shut down by the old request.
+		if host_current: adapter._decline_exit("timed_out" if Time.get_ticks_msec() >= deadline else "failed")
+	return false
 
 func _cancel_window_exit() -> void:
 	_exit_requested = false
 	_window_departure_result = null
 	if is_instance_valid(telemetry): telemetry._hold_exit_uploads(false)
 
-func _handle_exit_request(reason: String, owner_generation: int, deadline: int, captured: Application.WindowDeparture = null) -> void:
+func _handle_exit_request(reason: String, owner_generation: int, deadline: int, captured: Application.WindowDeparture,
+		host: WeakRef, entry_owner: WeakRef = null) -> void:
+	if host != null and not _host_exit_current(host, entry_owner, captured, deadline): return
 	if reason == "window_close" and not _shutdown_started:
 		var application_changed: bool = is_instance_valid(application) if captured == null else (not is_instance_valid(application) or captured.source.get_ref() != application)
 		if owner_generation != _generation or application_changed:
@@ -2656,27 +2705,75 @@ func _handle_exit_request(reason: String, owner_generation: int, deadline: int, 
 		_window_departure_result = departure.result.copy()
 		if not _window_departure_result.ok:
 			SdkLog.warn("platform", "Gameplay departure was not confirmed before window exit (%s)" % _window_departure_result.error.code)
-	# Keep processing frames for saves while the Web host drains the graphics
-	# queue. A closing callback can remove this runtime before it calls quit.
-	if reason == "host_exit" and OS.has_feature("web") and is_inside_tree() and RenderingServer.render_loop_enabled:
-		tree_exited.connect(RenderingServer.set_render_loop_enabled.bind(true), CONNECT_ONE_SHOT)
-		RenderingServer.render_loop_enabled = false
+	# Legacy host exit retains its original pre-shutdown rendering boundary.
+	# Negotiated exit must wait until ownership is committed.
+	if reason == "host_exit" and host == null: _pause_host_exit_rendering()
 	# Preparation, game cleanup and final uploads share the request deadline.
+	if host != null:
+		# A native notify may be queued until the host pumps its channel.
+		# The negotiated host owns final teardown, including deadline expiry.
+		var result := await _shutdown_until(reason, deadline, host, entry_owner, captured)
+		# A pre-commit refusal already settled the old request. A synchronous
+		# host receiver may have submitted a fresh request on the same adapter.
+		if not result.ok and result.error != null and result.error.code == "LIFECYCLE_CANCELLED": return
+		var adapter: Node = host.get_ref()
+		if is_inside_tree() and is_instance_valid(adapter):
+			adapter._complete_exit(_exit_status(deadline))
+		return
 	var budget := maxf(0.0, float(deadline - Time.get_ticks_msec()) / 1000.0) if reason in ["window_close", "host_exit"] else 2.0
 	await shutdown(reason, budget)
 	if not is_inside_tree(): return
 	get_tree().quit()
 
+func _host_exit_is_web() -> bool:
+	return OS.has_feature("web")
+
+func _pause_host_exit_rendering() -> void:
+	# Keep processing frames for saves while the Web host drains the graphics
+	# queue. A closing callback can remove this runtime before it calls quit.
+	if _host_exit_is_web() and is_inside_tree() and RenderingServer.render_loop_enabled:
+		tree_exited.connect(RenderingServer.set_render_loop_enabled.bind(true), CONNECT_ONE_SHOT)
+		RenderingServer.render_loop_enabled = false
+
+func _exit_status(deadline: int) -> String:
+	if Time.get_ticks_msec() >= deadline: return "timed_out"
+	if _cleanup_state == null or not _cleanup_state.done or not _cleanup_state.flushed \
+			or telemetry._exit_delivery == null or not telemetry._exit_delivery.drained():
+		return "failed"
+	return "drained"
+
 func shutdown(reason: String = "game_exit", timeout_seconds: float = 2.0) -> SdkDataResult:
-	var deadline := Time.get_ticks_msec() + int(maxf(timeout_seconds, 0.0) * 1000.0)
+	return await _shutdown_until(reason, Time.get_ticks_msec() + int(maxf(timeout_seconds, 0.0) * 1000.0))
+
+func _shutdown_until(reason: String, deadline: int, host: WeakRef = null, entry_owner: WeakRef = null,
+		captured: Application.WindowDeparture = null) -> SdkDataResult:
 	if _login_connection_warmup != null: _login_connection_warmup.close()
 	if _lobby_connection_warmup != null: _lobby_connection_warmup.close()
 	if _shutdown_complete:
 		return _shutdown_result.copy()
 	if not _shutdown_started:
-		if is_instance_valid(_playtime): _playtime.finish()
+		if is_instance_valid(_playtime):
+			var finish_current := Callable()
+			if host != null:
+				finish_current = func() -> bool:
+					var adapter: Node = host.get_ref()
+					return is_instance_valid(adapter) and adapter._owns_host_exit() \
+						and _host_exit_gameplay_current(entry_owner, captured)
+			_playtime.finish(finish_current)
+		# Final sampling calls the provider synchronously. It can replace the
+		# launch before configure() becomes fenced by _shutdown_started.
+		if host != null and not _host_exit_current(host, entry_owner, captured, deadline):
+			return ResultScript.failure("LIFECYCLE_CANCELLED", "Host launch changed during final sampling", 409)
 		_shutdown_started = true
 		_cleanup_state = ShutdownCompletion.new(reason)
+		# A refused request (including replacement during final sampling)
+		# must not leave the successor's Web renderer disabled.
+		if host != null and reason == "host_exit": _pause_host_exit_rendering()
+		# Only the committed, negotiated host shutdown retires its current
+		# gameplay entry before the shared connection is invalidated.
+		if host != null and entry_owner != null:
+			var entry: PlatformSessionEntry = entry_owner.get_ref()
+			if is_instance_valid(entry): entry._commit_host_exit()
 		_invalidate_generation()
 		_cancel_initialization()
 		if _shutdown_complete:
@@ -2912,16 +3009,17 @@ func _finish_cleanup(reason: String, completion: ShutdownCompletion, deadline: i
 			telemetry._begin_host_exit()
 			# A full CPU frame can leave the final observations just outside
 			# the upload queue. Reuse the idle window, never the game's time.
-			var flushed_for_capacity := false
 			while is_inside_tree() and is_instance_valid(_playtime) and Time.get_ticks_msec() < completion.telemetry_idle_deadline \
 					and _playtime._retry_admission():
-				# Host exit stops automatic drains. A timer alone must not
+				# Host exit stops automatic drains. A deferred report must not
 				# hold the first upload waiting for its own queue slot.
 				# A failure on the other route can still free a slot. Admission
 				# rechecks capacity and ownership on the next frame.
-				if not flushed_for_capacity and _playtime._only_interval_pending() and telemetry._has_pending_uploads():
-					flushed_for_capacity = true
-					await telemetry._drain_exit_capacity(maxf(0.0, float(deadline - Time.get_ticks_msec()) / 1000.0))
+				var waiting_bytes: int = _playtime._startup_capacity_bytes()
+				if waiting_bytes == 0 and telemetry._exit_delivery != null:
+					waiting_bytes = telemetry._exit_delivery.waiting_bytes
+				if (waiting_bytes > 0 or _playtime._only_interval_pending()) and telemetry._has_pending_uploads():
+					await telemetry._drain_exit_capacity(maxf(0.0, float(deadline - Time.get_ticks_msec()) / 1000.0), waiting_bytes)
 					if _shutdown_complete: return
 					if not is_inside_tree() or Time.get_ticks_msec() >= completion.telemetry_idle_deadline: break
 				await get_tree().process_frame
@@ -2935,6 +3033,7 @@ func _finish_cleanup(reason: String, completion: ShutdownCompletion, deadline: i
 			var remaining := flush_deadline - Time.get_ticks_msec()
 			if reason == "host_exit" and remaining <= 0: break
 			var result: SdkDataResult = await telemetry.flush(maxf(0.0, float(remaining) / 1000.0))
+			completion.flushed = result.ok
 			# A background flush may have owned a shorter deadline. Join it
 			# before using the remaining time for pending final records.
 			if _shutdown_complete or not is_inside_tree() or Time.get_ticks_msec() >= flush_deadline: break

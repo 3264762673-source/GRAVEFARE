@@ -43,6 +43,11 @@ var configured_queue_bytes := MAX_BODY_BYTES
 var payload_visit_limit := 2048
 var target_batch_bytes := 1024
 var backlog_batch_bytes := 8192
+# Independent opt-ins. Existing numeric limits remain available for rollback
+# and for protected traffic even while fresh ordinary uploads bypass them.
+var immediate_upload_enabled := false
+var unbounded_batch_target_enabled := false
+var unmetered_upload_enabled := false
 var _quiet_link := false
 var max_age_ms := 30000
 # Four reporting periods give a delayed session batch time to drain.
@@ -54,7 +59,9 @@ var gameplay_observed := false
 var _tokens := 4096.0
 var _refilled_ms := -1
 var _credit_rate := 4096
+var _pressure_credit := false
 var _last_attempt_ms := -1
+var _last_protected_attempt_ms := -1
 var _exit_bytes_left := -1
 var _last_monitor_ms := -1
 var _pressure_since := -1
@@ -78,8 +85,18 @@ var counters := {
 	"collection_usec": 0, "max_collection_usec": 0,
 }
 
-func configure(options: Dictionary, now: int) -> void:
+func configure(options: Dictionary, now: int) -> bool:
 	_refill(now)
+	var changed := false
+	if options.get("immediate_upload_enabled") is bool and options.immediate_upload_enabled != immediate_upload_enabled:
+		immediate_upload_enabled = options.immediate_upload_enabled
+		changed = true
+	if options.get("unbounded_batch_target_enabled") is bool and options.unbounded_batch_target_enabled != unbounded_batch_target_enabled:
+		unbounded_batch_target_enabled = options.unbounded_batch_target_enabled
+		changed = true
+	if options.get("unmetered_upload_enabled") is bool and options.unmetered_upload_enabled != unmetered_upload_enabled:
+		unmetered_upload_enabled = options.unmetered_upload_enabled
+		changed = true
 	bytes_per_second = clampi(int(options.get("upload_bytes_per_second", bytes_per_second)), 128, 65536)
 	if options.has("max_batch_bytes"):
 		payload_visit_limit = clampi(int(options.max_batch_bytes), 2048, 8192)
@@ -92,7 +109,8 @@ func configure(options: Dictionary, now: int) -> void:
 		max_age_ms = clampi(int(float(options.max_event_age_seconds) * 1000.0), 1000, 120000)
 		interval_age_ms = max_age_ms
 	_tokens = minf(_tokens, float(burst_bytes))
-	_credit_rate = _rate(now)
+	_update_rate(now)
+	return changed
 
 func begin_gameplay(now: int) -> void:
 	_quiet_link = false
@@ -151,7 +169,7 @@ func observe_pressure(now: int, rtt_ms: float, loss: float, buffered: int,
 		if now - _healthy_since >= RECOVERY_HOLD_MS:
 			_congested = false
 			_reason = "normal"
-	_credit_rate = _rate(now)
+	_update_rate(now)
 
 func retire_pressure(now: int) -> void:
 	gameplay_observed = false
@@ -167,16 +185,18 @@ func retire_pressure(now: int) -> void:
 	_pressure_since = -1
 	_healthy_since = -1
 	_pressure_observed_ms = -1
-	_credit_rate = _rate(now)
+	_update_rate(now)
 
 func congested(now: int) -> bool:
 	# A missing/new peer is not a fabricated healthy observation. Old pressure
 	# expires after the observation owner stops publishing it.
 	return pending_bytes >= max_queue_bytes * 3 / 4 or (_congested and _pressure_observed_ms >= 0 and now - _pressure_observed_ms <= PRESSURE_STALE_MS)
 
-# Expanding a routine batch requires positive evidence from this destination.
-# Active, stale or unknown gameplay traffic always keeps the small target.
+# The legacy expansion requires a positive receipt from this destination.
+# The opt-in policy packs ready ordinary events up to the actual body limit.
 func routine_target(now: int, fast_until: int) -> int:
+	if unbounded_batch_target_enabled and _exit_bytes_left < 0 and not congested(now) and not gameplay_paused(now):
+		return max_batch_bytes
 	if now >= fast_until or congested(now) or gameplay_paused(now):
 		return mini(target_batch_bytes, max_batch_bytes)
 	if gameplay_observed and (not _quiet_link or _pressure_observed_ms < 0 or now - _pressure_observed_ms > GAMEPLAY_QUIET_MS):
@@ -200,6 +220,13 @@ func monitor_admitted(now: int) -> void:
 
 func admit(size: int, replaced_bytes := 0, replaced_events := 0) -> bool:
 	var now := Time.get_ticks_msec()
+	# Another append in the same millisecond earns no credit. Below the
+	# backlog threshold it cannot change the rate, pause or queue ceiling.
+	if now == _refilled_ms and replaced_bytes == 0 and replaced_events == 0 \
+			and max_queue_bytes == configured_queue_bytes and pending_bytes + size < max_queue_bytes * 3 / 4:
+		pending_bytes += size
+		pending_events += 1
+		return true
 	_refill(now)
 	if replaced_bytes < 0 or replaced_bytes > pending_bytes or replaced_events < 0 or replaced_events > pending_events or pending_bytes - replaced_bytes + size > configured_queue_bytes:
 		counters.overflow_events += 1
@@ -209,7 +236,7 @@ func admit(size: int, replaced_bytes := 0, replaced_events := 0) -> bool:
 	pending_bytes += size - replaced_bytes
 	pending_events += 1 - replaced_events
 	max_queue_bytes = maxi(configured_queue_bytes, pending_bytes)
-	_credit_rate = _rate(now)
+	_update_rate(now)
 	return true
 
 func release(size: int) -> void:
@@ -218,7 +245,7 @@ func release(size: int) -> void:
 	pending_bytes -= size
 	pending_events -= 1
 	max_queue_bytes = maxi(configured_queue_bytes, pending_bytes)
-	_credit_rate = _rate(now)
+	_update_rate(now)
 	assert(pending_bytes >= 0 and pending_events >= 0)
 
 func begin_host_exit(now: int) -> void:
@@ -235,44 +262,60 @@ func begin_host_exit(now: int) -> void:
 func upload_paused(now: int, early_startup: bool) -> bool:
 	return gameplay_paused(now) and not (early_startup and _pause_reason == "gameplay_warmup")
 
-func wait_ms(body_bytes: int, now: int, early_startup := false) -> int:
+func _unmetered(now: int, ordinary: bool) -> bool:
+	return ordinary and unmetered_upload_enabled and _exit_bytes_left < 0 and not congested(now)
+
+func wait_ms(body_bytes: int, now: int, early_startup := false, ordinary := true) -> int:
 	_refill(now)
 	if upload_paused(now, early_startup): return GAMEPLAY_POLL_MS
 	# Only the first SDK launch and draw attempts may overdraw. begin()
 	# still debits the full request. Refill pays down a negative balance
-	# before ordinary records or retries can use the shared credit.
+	# before other metered records can use the shared credit.
 	if early_startup: return 0
+	if _unmetered(now, ordinary): return pacing_wait_ms(now, ordinary)
 	var cost := body_bytes + REQUEST_ALLOWANCE
 	var rate := _rate(now)
 	if rate == 0: return 0 if cost <= _tokens else GAMEPLAY_POLL_MS
 	var wait := maxi(0, int(ceil((float(cost) - _tokens) * 1000.0 / float(rate))))
 	if cost <= _exit_bytes_left: return wait
-	return maxi(wait, pacing_wait_ms(now))
+	return maxi(wait, pacing_wait_ms(now, ordinary))
 
-func pacing_wait_ms(now: int) -> int:
+func pacing_wait_ms(now: int, ordinary := true) -> int:
 	if _last_attempt_ms < 0: return 0
-	return maxi(0, (PRESSURE_GAP_MS if congested(now) else NORMAL_GAP_MS) - (now - _last_attempt_ms))
+	if congested(now): return maxi(0, PRESSURE_GAP_MS - (now - _last_attempt_ms))
+	if immediate_upload_enabled and _exit_bytes_left < 0:
+		# Continuous ordinary traffic must not keep pushing out a scheduled
+		# session, retry or health report. Pressure still sees every attempt.
+		if ordinary or _last_protected_attempt_ms < 0: return 0
+		return maxi(0, NORMAL_GAP_MS - (now - _last_protected_attempt_ms))
+	return maxi(0, NORMAL_GAP_MS - (now - _last_attempt_ms))
 
 func minimum_pacing_wait_ms(now: int) -> int:
 	# This lower bound is independent of queued expiry and changing pressure.
 	# It can defer preparation before a sweep without extending a legal send.
 	if _last_attempt_ms < 0 or _exit_bytes_left > REQUEST_ALLOWANCE: return 0
+	if immediate_upload_enabled and _exit_bytes_left < 0: return 0
 	return maxi(0, NORMAL_GAP_MS - (now - _last_attempt_ms))
 
-func begin(body_bytes: int, retry: bool, now: int, early_startup := false) -> bool:
+func begin(body_bytes: int, retry: bool, now: int, early_startup := false, ordinary := true) -> bool:
 	if retry and early_startup: return false
-	if busy or body_bytes > max_batch_bytes or wait_ms(body_bytes, now, early_startup) > 0: return false
-	_tokens -= float(body_bytes + REQUEST_ALLOWANCE)
+	ordinary = ordinary and not retry and not early_startup
+	if busy or body_bytes > max_batch_bytes or wait_ms(body_bytes, now, early_startup, ordinary) > 0: return false
+	if not _unmetered(now, ordinary): _tokens -= float(body_bytes + REQUEST_ALLOWANCE)
 	if _exit_bytes_left > 0:
 		_exit_bytes_left = maxi(0, _exit_bytes_left - body_bytes - REQUEST_ALLOWANCE)
 	# Early observations spend credit without extending ordinary pacing.
-	if not early_startup: _last_attempt_ms = now
+	if not early_startup: mark_attempt(now, ordinary)
 	busy = true
 	counters.attempted_batches += 1
 	counters.attempted_body_bytes += body_bytes
 	counters.estimated_upload_bytes += body_bytes + REQUEST_ALLOWANCE
 	if retry: counters.retry_batches += 1
 	return true
+
+func mark_attempt(now: int, ordinary: bool) -> void:
+	_last_attempt_ms = now
+	if not ordinary or not immediate_upload_enabled: _last_protected_attempt_ms = now
 
 func begin_handoff(body_bytes: int, retry: bool) -> bool:
 	if busy or body_bytes <= 0 or body_bytes > max_batch_bytes: return false
@@ -289,6 +332,10 @@ func record_handoff(event_count: int) -> void:
 func snapshot(now: int) -> Dictionary:
 	var paused := gameplay_paused(now)
 	var result := counters.duplicate()
+	if immediate_upload_enabled or unbounded_batch_target_enabled or unmetered_upload_enabled:
+		result.merge({"immediate_upload_enabled": immediate_upload_enabled,
+			"unbounded_batch_target_enabled": unbounded_batch_target_enabled,
+			"unmetered_upload_enabled": unmetered_upload_enabled})
 	result.merge({"schema_version": 1, "mode": "paused" if paused else "congested" if congested(now) else "normal",
 		"reason": _pause_reason if paused else "telemetry_backlog" if pending_bytes >= max_queue_bytes * 3 / 4 else _reason if congested(now) else "normal", "pending_bytes": pending_bytes,
 		"pending_events": pending_events, "upload_bytes_per_second": _rate(now),
@@ -304,8 +351,17 @@ func _rate(now: int) -> int:
 	if gameplay_paused(now): return 0
 	return mini(bytes_per_second, 256) if congested(now) else bytes_per_second
 
+func _update_rate(now: int) -> void:
+	# An idle normal link can bank the entire burst for protected records.
+	# Carry at most one pressure window into congestion, never mint credit.
+	var limited := unmetered_upload_enabled and _exit_bytes_left < 0 and congested(now)
+	if limited and not _pressure_credit:
+		_tokens = minf(_tokens, float(mini(bytes_per_second, 256)) * PRESSURE_GAP_MS / 1000.0)
+	_pressure_credit = limited
+	_credit_rate = _rate(now)
+
 func _refill(now: int) -> void:
 	if _refilled_ms >= 0:
 		_tokens = minf(float(burst_bytes), _tokens + float(maxi(0, now - _refilled_ms)) * float(_credit_rate) / 1000.0)
 	_refilled_ms = now
-	_credit_rate = _rate(now)
+	_update_rate(now)

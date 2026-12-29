@@ -1,7 +1,8 @@
-# Owner analytics metrics and server business events
+# Owner analytics metrics and business events
 
-To capture individual actions, skip the metric catalog and go to
-[Record an individual business event](#record-an-individual-business-event).
+For individual actions, skip the catalog. Choose a
+[client observation](#record-a-client-observation) for UI steps and single-player
+activity or a [server event](#record-an-individual-business-event) for verified outcomes.
 
 Use this to show aggregate outcomes to the game owner, such as run earnings or
 win rate. Emit observations from authoritative server rules, not client claims.
@@ -55,6 +56,63 @@ invented JSON schema from game code. For World releases, the owner page can
 select only IDs declared by the published release, and a selection has data
 only after real server calls are ingested.
 
+## Record a client observation
+
+In a hosted single-player, World or Match client, call
+`GameWave.record_biz_event` once at the point of interest. No gameplay server,
+player argument or metric slot is required. For example, in the client scene
+script, call this helper after a player serves an order.
+
+```gdscript
+func record_order(dish: String, elapsed_ms: int) -> SdkResult:
+    return GameWave.record_biz_event("order_served", {
+        "dish": dish, "elapsed_ms": elapsed_ms,
+    }, {"category": "gameplay"})
+```
+
+Use stable names matching `[a-z][a-z0-9_]{0,63}`. Up to 16 flat properties
+can use keys matching `[a-z][a-z0-9_]{0,31}`. Strings allow 128 UTF-8 bytes,
+numbers must be finite with magnitude at most 1e12, booleans become the
+strings `true` and `false`, and nulls are omitted. Never send credentials,
+personal data or free-form text. The SDK drops sensitive keys and redacts
+credential-like string values. Keep the encoded payload within 2048 UTF-8 bytes.
+
+Optional fields are `category` (default `custom`, also `funnel`, `economy`,
+`commerce`, `gameplay`), `result` (default `ok`, also `rejected`, `error`,
+`cancel`, `timeout`), `reason_code` (empty by default, up to 64 ASCII letters,
+digits, underscores, dots and hyphens) and `value` (default zero, same numeric
+limit). The SDK binds the launch, release, channel and account. Client claims
+must never authorize rewards, purchases or delivery.
+
+Rebuild and publish to testing. Use a signed-in launch on a supported Host.
+Trigger one order and check the returned `SdkResult.ok`. With analytics access,
+look for `order_served` on the client source, testing channel and that release.
+Keep client and server counts separate. Repeat on public after publishing.
+The testing channel does not enable playtime reporting.
+
+Success means locally queued. Delivery runs asynchronously in separate batches
+of up to six, at most one per second. The client allows two calls per second
+with a burst of six and 128 distinct names per runtime. Queue pressure, exit
+or a change of account, release, channel or destination can discard observations.
+The SDK drops a failed business batch and delays the next business upload.
+Playtime keeps its own retry and authentication state. Continue gameplay on
+any failure and never retry in a loop.
+
+- `BIZ_EVENT_SESSION_UNAVAILABLE` or `BIZ_EVENT_IDENTITY_UNAVAILABLE` indicates
+  missing launch support, credentials or binding. Local preview and older
+  Hosts may have no route. Upgrading a game alone cannot enable an old Host.
+- `BIZ_EVENT_RATE_LIMITED`, `BIZ_EVENT_CARDINALITY_LIMITED` or
+  `BIZ_EVENT_QUEUE_FULL` means to reduce frequency or reuse stable names.
+- For `BIZ_EVENT_NAME_INVALID`, `BIZ_EVENT_OPTION_INVALID`,
+  `BIZ_EVENT_PROPS_INVALID` or `BIZ_EVENT_TOO_LARGE`, correct the input.
+
+Host maintainers must deploy Collector support before advertising
+`client_biz_events=true` in the lifecycle context. Enable
+`gamewave.biz_event_v1` on the separate destination and any explicit allowlist.
+A negotiated Host proxy attaches the signed entry context. Standalone HTTP
+integrations require a signed launch and explicit operator configuration
+`platform_sdk/client_biz_events_enabled=true`.
+
 ## Record an individual business event
 
 Use a managed World or Match server running an SDK with
@@ -81,6 +139,18 @@ the release and session IDs, player attribution, event ID and timestamp. Use
 `category` to group events as `funnel`, `economy`, `commerce`, `gameplay` or
 `custom`. For a currency flow, put the amount in `value` and a stable source
 or sink in the properties.
+
+For a managed World, pass the player received by your server's `save_player`
+callback to record a session summary or the outcome of a final save.
+For example, after awaiting your save, use
+`server.record_biz_event("save_final_save", {"saved": result.ok}, player)`
+and return the original save result regardless of event delivery. The SDK
+uses the departing player's verified ID, platform and Bot flag. Passing
+`null` instead records a server-wide event without player attribution.
+The callback must still be running within its deadline and own that player's
+departure. A disconnected handle outside this window is rejected with
+`BIZ_EVENT_PLAYER_INVALID`. Do not defer the call or look up a replacement
+player by account or connection ID.
 
 The SDK prepares the release binding when it loads the managed context and
 when the listener becomes ready. Reporting uses that in-memory binding. If

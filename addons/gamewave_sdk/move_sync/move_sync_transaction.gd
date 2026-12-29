@@ -32,6 +32,7 @@ class Event extends RefCounted:
 
 class Commit extends RefCounted:
 	var ok: bool = false
+	var remote_intent := false
 	var error: String = ""
 	var tick: int = -1
 	var resolutions: Array[Resolution] = []
@@ -41,6 +42,7 @@ class Commit extends RefCounted:
 	var discontinuities: Dictionary[String, bool] = {}
 	var states: Dictionary[String, SimState] = {}
 	var controls: Dictionary[String, SimulationEntity.ControlFrame] = {}
+	var repeated_controls: Array[SimulationEntity.ControlFrame] = []
 	var collision_enabled: Dictionary[String, bool] = {}
 	var collision_profiles: Dictionary[String, int] = {}
 
@@ -112,7 +114,46 @@ func retire_scope(scope: String) -> Array[Work]:
 	return retired
 
 
-func execute(entities: Dictionary[String, SimulationEntity], delta: float, tick: int) -> Commit:
+func _select_controls(entity: SimulationEntity, tick: int, through: int, commit: Commit) -> SimulationEntity.ControlFrame:
+	var latest: SimulationEntity.ControlFrame
+	var ordered := true
+	var previous := -1
+	for frame: SimulationEntity.ControlFrame in entity.control_frames:
+		if frame.sequence < previous: ordered = false
+		previous = frame.sequence
+		if frame.tick <= through and (latest == null or frame.sequence > latest.sequence):
+			latest = frame
+	if latest == null or latest.tick <= tick or entity.control_frames.size() < 2: return latest
+	var schema := entity.model_kind.controls_schema
+	var defaults := entity.binding._default_control_values
+	if not SimulationCodec._matches_values(latest.value, defaults, schema): return latest
+	# Visit newest sequences first. Sort a private view only on reordering
+	# and only for an early release (at most 120 admitted samples).
+	var frames := entity.control_frames
+	if not ordered:
+		frames = frames.duplicate()
+		frames.sort_custom(func(a: SimulationEntity.ControlFrame, b: SimulationEntity.ControlFrame) -> bool:
+			return a.sequence < b.sequence)
+	var held := defaults
+	if entity.controls != null and tick - entity.control_lease_tick < 8:
+		held = SimulationCodec._field_values(entity.controls, schema)
+	# A frame could win its own tick only if it precedes every higher
+	# sequence's target. Even a release or repeated hold narrows this bound.
+	var before := latest.tick
+	for index: int in range(frames.size() - 1, -1, -1):
+		var frame := frames[index]
+		if frame.tick >= before: continue
+		if frame.tick < tick: break
+		before = frame.tick
+		if frame.coalesced_hold or SimulationCodec._matches_values(frame.value, defaults, schema): continue
+		if SimulationCodec._matches_values(frame.value, held, schema):
+			commit.repeated_controls.append(frame)
+			continue
+		return frame
+	return latest
+
+
+func execute(entities: Dictionary[String, SimulationEntity], delta: float, tick: int, recovery_ticks := 0) -> Commit:
 	var commit := Commit.new()
 	commit.tick = tick + 1
 	if _stopped or _active:
@@ -135,6 +176,10 @@ func execute(entities: Dictionary[String, SimulationEntity], delta: float, tick:
 	_original_enabled = {}
 	_profiles = {}
 	_original_profiles = {}
+	# Remote Controls describe held intent. During recovery, a different
+	# Player can pace the world behind the last tick already due. Coalesce
+	# through that tick, keeping genuinely future samples and Actions queued.
+	var remote_through := tick + maxi(0, recovery_ticks - 1)
 	var ordered := _entities.keys()
 	ordered.sort()
 	var reuse_q0 := true
@@ -188,15 +233,19 @@ func execute(entities: Dictionary[String, SimulationEntity], delta: float, tick:
 			continue
 		if entity.controller > 0 and not _runtime.can_simulate(entity.controller): continue
 		var controls := entity.controls
-		var latest: SimulationEntity.ControlFrame
-		for frame: SimulationEntity.ControlFrame in entity.control_frames:
-			if frame.tick <= tick and (latest == null or frame.sequence > latest.sequence): latest = frame
+		var through := remote_through if entity.controller > 1 else tick
+		var latest := _select_controls(entity, tick, through, commit)
 		if latest != null:
 			controls = latest.value
 			commit.controls[key] = latest
 		var lease_tick := tick if latest != null else entity.control_lease_tick
 		if entity.model_kind.controls_schema != null and (controls == null or tick - lease_tick >= 8):
 			controls = entity.model_kind.controls_schema.record_script.new()
+		elif recovery_ticks > 0 and entity.controller > 1 and controls != null and not commit.remote_intent:
+			# Compare the selected record before handing a copy to game code.
+			# One shared world step costs one interval even for several Players.
+			commit.remote_intent = not SimulationCodec._matches_values(
+				controls, entity.binding._default_control_values, entity.model_kind.controls_schema)
 		var staged := _states[key]
 		entity.binding._restore_state(staged)
 		var step := _step(entity, staged)

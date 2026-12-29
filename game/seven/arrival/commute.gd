@@ -19,9 +19,10 @@ var _next: float
 @onready var _clip: AnimationPlayer = $Print/Shift/Marine/AnimationPlayer
 @onready var _rig: Skeleton3D = $Print/Shift/Marine/Model/Armature/Skeleton3D
 @onready var _acting: SkeletonModifier3D = _rig.get_node("Acting")
-@onready var _hand: Node3D = _rig.get_node("HandAct")
+var _hand: Node3D
+var _loading_detail := false
 @onready var _contact: Node3D = $Print/Contact
-@onready var _signal: Node3D = _rig.get_node("Answer")
+var _signal: Node3D
 @onready var _banner: Node3D = _rig.get_node("Plate/Pennant")
 
 
@@ -48,14 +49,51 @@ func _visibility() -> void:
 	if live:
 		_clock = 0.0
 		_next = 0.0
+		_request_detail()
 		_clip.play(&"idle_look")
 		_clip.advance(0.0)
 		_pose(0.0)
 	else:
-		_hand.reset()
-		_signal.reset()
+		if is_instance_valid(_hand):
+			_hand.reset()
+		if is_instance_valid(_signal):
+			_signal.reset()
 		_contact.reset()
 		_clip.stop()
+
+
+# The score, all three actions and the base animated portrait are local.
+# Loading the additional wrist and radio in the scene file would require
+# the final chapter's resources before even the first win could appear.
+func _request_detail() -> void:
+	if is_instance_valid(_hand) or _loading_detail:
+		return
+	var delivery := get_tree().get_first_node_in_group(&"field_delivery")
+	if delivery != null:
+		_loading_detail = true
+		var available: bool = await delivery.request_portrait()
+		_loading_detail = false
+		if not available or not is_inside_tree() or not is_visible_in_tree():
+			return
+	for file: String in ["res://assets/models/SeventhHarness/ReachBody.res",
+			"res://assets/models/Spanwatch/ReachFittings.res", "res://effects/seven_signal/Shutters.res"]:
+		if not ResourceLoader.exists(file):
+			return
+	var hand_scene := load("res://game/seven/harness/HandAct.tscn") as PackedScene
+	var signal_scene := load("res://effects/seven_signal/Answer.tscn") as PackedScene
+	if hand_scene == null or signal_scene == null:
+		return
+	_hand = hand_scene.instantiate() as Node3D
+	_signal = signal_scene.instantiate() as Node3D
+	if _hand == null or _signal == null:
+		if _hand != null:
+			_hand.free()
+		if _signal != null:
+			_signal.free()
+		return
+	_contact.reset()
+	_rig.add_child(_hand)
+	_rig.add_child(_signal)
 
 
 func set_station(home: bool) -> void:
@@ -85,8 +123,10 @@ func _pose(t: float) -> void:
 	_acting.influence = 0.36 + hold * 0.64
 	_clip.seek(3.67 + 0.17 * sin(0.89 * t), true)
 	_acting.call(&"sample_role", key, u * 4.65, 4.65, 0.82 + 0.17 * u + 0.038 * breath)
-	_hand.frame(key, u)
-	_signal.frame(key, u)
+	if is_instance_valid(_hand):
+		_hand.frame(key, u)
+	if is_instance_valid(_signal):
+		_signal.frame(key, u)
 	_contact.frame(key, u)
 	_banner.seek(t)
 	var pull: float = 0.29 * appear + 0.11 * release

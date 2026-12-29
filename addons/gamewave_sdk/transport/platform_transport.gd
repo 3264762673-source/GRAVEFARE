@@ -764,6 +764,12 @@ func _resolve_target_peer(peer_id: int) -> int:
 	return MultiplayerPeer.TARGET_PEER_BROADCAST if peer_id == 0 else peer_id
 
 
+# Observe transport-valid ingress before a game hook can drop the payload
+# or synchronously replace the connection. Never poll or dispatch from here.
+func _observe_valid_packet(_peer_id: int) -> void:
+	pass
+
+
 func _drain_packets() -> void:
 	var drained := 0
 	while _multiplayer_peer != null and _multiplayer_peer.get_available_packet_count() > 0 and drained < MAX_PACKETS_PER_POLL:
@@ -781,6 +787,7 @@ func _drain_packets() -> void:
 			packet_rejected.emit(source_peer, rejection)
 			drained += 1
 			continue
+		_observe_valid_packet(source_peer)
 		var delivery := _delivery_for(channel, mode)
 		if receive_hook.is_valid():
 			var decision: Variant = receive_hook.call(packet, source_peer, delivery, channel)
@@ -801,6 +808,7 @@ func _on_engine_packet(peer_id: int, packet: PackedByteArray) -> void:
 	if packet.is_empty() or packet.size() > MAX_RELIABLE_PACKET_BYTES:
 		packet_rejected.emit(peer_id, &"INVALID_PACKET_SIZE")
 		return
+	_observe_valid_packet(peer_id)
 	if receive_hook.is_valid():
 		var decision: Variant = receive_hook.call(packet, peer_id, DELIVERY_UNKNOWN, CHANNEL_UNKNOWN)
 		if decision is Dictionary:

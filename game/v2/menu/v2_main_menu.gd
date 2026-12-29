@@ -96,44 +96,71 @@ func _ready() -> void:
 	refresh_text()
 	set_training_recommended(training_recommended)
 	get_viewport().size_changed.connect(_apply_responsive_layout)
+	var frame_source: Node = get_node_or_null("../../../HudLayer/TouchControls")
+	if frame_source != null and frame_source.has_signal(&"safe_frame_changed"):
+		frame_source.connect(&"safe_frame_changed", _apply_responsive_layout, CONNECT_DEFERRED)
 	_apply_responsive_layout()
 
 
 ## Fit a single engraved column in the safe area. Canvas stretch usually gives us
 ## at least 720 logical units. Preserve its proportions in unscaled small windows too.
 func _apply_responsive_layout() -> void:
-	if _title_block == null or menu_area == null:
+	if _title_block == null or menu_area == null or not is_inside_tree():
 		return
 	var touch: Control = get_node_or_null("../../../HudLayer/TouchControls")
 	var safe: Vector4 = touch.safe_insets() if touch != null else Vector4.ZERO
-	var screen: Vector2 = get_viewport_rect().size
-	var height: float = maxf(1.0, screen.y - safe.y - safe.w)
-	var unit: float = minf(1.0, height / 720.0)
-	var indent: float = maxf(0.0, safe.x - 24.0 * unit)
-	var top: float = safe.y + (height - 720.0 * unit) * 0.5
-	_title_block.scale = Vector2.ONE * unit
-	_title_block.position = Vector2(indent + 50.0 * unit, top + 81.0 * unit)
-	_title_block.size = Vector2(TITLE_WIDTH, 0.0)
-	menu_area.scale = Vector2.ONE * unit
-	menu_area.position = Vector2(indent, top + 228.0 * unit)
+	var preferred: float = touch.interface_scale() if touch != null else 1.0
+	var mobile: bool = touch != null and touch._touch_enabled()
+	%Keys.visible = not mobile
+	var screen := get_viewport_rect().size
+	var room := (screen - Vector2(safe.x + safe.z, safe.y + safe.w)).max(Vector2.ONE)
+	var tall := room.y > room.x * 1.04
+	var mid := safe.x + room.x * 0.5
 	var settings: Control = $SettingsRow
-	settings.scale = Vector2.ONE * unit
-	var right: float = screen.x - maxf(36.0 * unit, safe.z + 14.0 * unit)
-	# Leave the gear a clear lane on the left, including for longer Indonesian labels.
+	var log_button: Button = %LogButton
 	var gear_width := maxf(SETTING_WIDTH, settings_button.get_minimum_size().x + 42.0)
 	settings_button.custom_minimum_size.x = gear_width
 	settings.size.x = gear_width
-	settings.position = Vector2(right - gear_width * unit, safe.y + 26.0 * unit)
-	var log_button: Button = %LogButton
-	log_button.scale = Vector2.ONE * unit
 	log_button.size.x = maxf(228.0, log_button.get_minimum_size().x)
-	log_button.position = settings.position - Vector2((log_button.size.x + 14.0) * unit, 0)
+	var row_width := gear_width + log_button.size.x + 14.0
+	var head := minf(preferred * (1.6 if tall else 1.0), (room.x - 48.0) / row_width)
+	var right := screen.x - safe.z - 28.0
+	var bar_right := mid + row_width * head * 0.5 if tall else right
+	settings.scale = Vector2.ONE * head
+	log_button.scale = settings.scale
+	settings.position = Vector2(bar_right - gear_width * head, safe.y + 16.0 * head)
+	log_button.position = Vector2(bar_right - row_width * head, settings.position.y)
+	# Keep the chapter targets as large as the short edge permits. The title and
+	# toolbar have separate budgets so translations cannot shrink the whole page.
+	var list_width := maxf(560.0, induction_button.custom_minimum_size.x + 106.0)
+	var title_width := maxf(TITLE_WIDTH, _title_block.get_combined_minimum_size().x)
+	var top_room := (head * 104.0) if tall else 0.0
+	var bottom_room := 64.0 if not tall else 112.0
+	var unit := minf(preferred * (1.70 if tall else 1.0), minf((room.x - 32.0) / list_width, (room.y - top_room - bottom_room) / 606.0))
+	unit = maxf(unit, 0.25)
+	var title_margin := 12.0 if tall else 38.0
+	var title_room := room.x - 24.0 if tall else log_button.position.x - safe.x - title_margin - 16.0
+	var title_unit := minf(0.87 * unit, title_room / title_width)
+	title_unit = maxf(title_unit, 0.28)
+	var cap_height := 218.0 * title_unit
+	var stack := cap_height + 416.0 * unit
+	var top := safe.y + top_room + (room.y - top_room - bottom_room - stack) * 0.5
+	_title_block.scale = Vector2.ONE * title_unit
+	_title_block.size = Vector2(title_width, 0.0)
+	_title_block.position = Vector2(mid - title_width * title_unit * 0.5 if tall else safe.x + title_margin, top + 76.0 * title_unit)
+	menu_area.scale = Vector2.ONE * unit
+	menu_area.position = Vector2(mid - list_width * unit * 0.5 if tall else safe.x + 2.0, top + cap_height)
 	var footer: Control = $Footer
-	footer.scale = Vector2.ONE * unit
-	footer.position = Vector2(indent + 36.0 * unit, screen.y - safe.w - 45.0 * unit)
-	footer.size = Vector2((right - footer.position.x) / unit, 33.0)
-	$FooterLine.offset_bottom = -safe.w - 55.0 * unit
+	var foot := minf(head, 1.7 if tall else 1.08)
+	footer.scale = Vector2.ONE * foot
+	footer.position = Vector2(safe.x + 32.0, screen.y - safe.w - 44.0 * foot)
+	footer.size = Vector2((right - footer.position.x) / foot, 33.0)
+	$FooterLine.offset_left = footer.position.x
+	$FooterLine.offset_right = right - screen.x
+	$FooterLine.offset_bottom = -safe.w - 52.0 * foot
 	$FooterLine.offset_top = $FooterLine.offset_bottom - 1.0
+	if $RouteLog.visible:
+		$RouteLog.fit_safe_frame(safe)
 	_snap_banner.call_deferred()
 
 

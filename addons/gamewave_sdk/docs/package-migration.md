@@ -12,6 +12,14 @@ Entries are ordered newest first. Scan every version between your previous
 `gamewave.lock.json` version and the target SDK before exporting client and
 server together.
 
+### World UDP recovery on the server
+
+Rebuild the server package to reclaim unreachable Players after the
+[five-minute recovery window](session.md#world-udp-recovery). Clients already
+negotiating World UDP recovery keep the same protocol. Existing server packages
+keep their previous behavior until replaced. The SDK runs the existing departure
+and save hooks. No game timer, new setting or client API is needed.
+
 ### `1.5.30`
 
 - **World UDP Resume replay cap & overflow diagnostics:** the per-peer reliable

@@ -66,11 +66,12 @@ static func mount(parent: Node, path: String) -> Node:
 	var cover: CanvasLayer
 	var tree := parent.get_tree()
 	var held: Array[Resource] = []
+	var delivery: Node = load("res://game/greyline/quality/field_delivery.gd").install(parent)
 	if DisplayServer.get_name() != "headless":
 		if enabled():
 			Engine.max_fps = 30
 		var pending: Array[String] = []
-		if enabled():
+		if enabled() and delivery == null:
 			pending = _queue_animations(BOOT_ANIMATIONS)
 		cover = load("res://game/v2/menu/BootVeil.tscn").instantiate()
 		parent.add_child(cover)
@@ -78,6 +79,13 @@ static func mount(parent: Node, path: String) -> Node:
 		await _join_animations(tree, pending, held)
 		if not is_instance_valid(parent) or not parent.is_inside_tree():
 			return null
+	if delivery != null:
+		if not await delivery.require_groups(["station"], cover, true):
+			return null
+		if not is_instance_valid(parent) or not parent.is_inside_tree():
+			return null
+		if enabled():
+			await _join_animations(tree, _queue_animations(BOOT_ANIMATIONS), held)
 	var scene: PackedScene
 	if is_instance_valid(cover) and enabled():
 		scene = await _stage(tree, path, func(value: float) -> void:

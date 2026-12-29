@@ -1,6 +1,8 @@
 # A consumer's current snapshot of one closed EventChannel topic.
 extends RefCounted
 
+signal changed
+
 const Launch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
 const VERSION := 1
 const MAX_STARTUP_EVENTS := 32
@@ -44,7 +46,20 @@ func current(require_fresh: bool = false) -> Dictionary:
 		_subscribe()
 	# A failed or throttled refresh cannot confirm a current observation.
 	if require_fresh and (_needs_snapshot or _subscribing): return {}
+	return cached()
+
+# Read the last accepted payload without calling the host or resubscribing.
+# The caller must already have checked the launch binding.
+func cached() -> Dictionary:
 	return _snapshot.duplicate(true)
+
+# A gap retains the last payload for readers that tolerate stale state.
+# Admission requires an uninterrupted subscription to this launch.
+func is_current(host: Object, generation: Variant) -> bool:
+	return is_instance_valid(host) and is_same(host, _host) and generation == _generation \
+		and not _needs_snapshot and not _subscribing and not _subscription.is_empty() \
+		and is_instance_valid(_channel) and _channel.get_instance_id() == _channel_id \
+		and _channel.is_connected("event_received", _channel_listener)
 
 func request_snapshot() -> void:
 	_needs_snapshot = true
@@ -130,9 +145,9 @@ func _call_subscribe(channel: Variant) -> Variant:
 func _on_channel_event(event: Dictionary, source_channel_id: int) -> void:
 	if source_channel_id == 0 or source_channel_id != _channel_id or not is_instance_valid(_channel):
 		return
-	_on_event(event)
+	_on_event(event, true)
 
-func _on_event(event: Dictionary) -> void:
+func _on_event(event: Dictionary, live := false) -> void:
 	if event.get("topic") != _topic or event.get("version") != VERSION or event.get("generation") != _generation:
 		return
 	if not is_instance_valid(_channel) or not Launch.matches(_host, _generation):
@@ -148,12 +163,15 @@ func _on_event(event: Dictionary) -> void:
 	var sequence := int(event.sequence)
 	if sequence <= _sequence:
 		return
+	if _needs_snapshot: return
 	if sequence != _sequence + 1 or not event.get("payload") is Dictionary:
 		_needs_snapshot = true
-		return
-	if not _needs_snapshot:
+	else:
 		_sequence = sequence
 		_snapshot = event.payload.duplicate(true)
+	# Wake once on the first gap. Never recursively refresh while replaying
+	# events buffered by subscribe(), even if a new snapshot also has a gap.
+	if live and changed.has_connections(): changed.emit()
 
 static func _valid_sequence(value: Variant) -> bool:
 	return value is int and value >= 0 or value is float and value >= 0.0 and value <= 9007199254740991.0 and floorf(value) == value

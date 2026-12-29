@@ -10,7 +10,12 @@ config_version=5
 
 [application]
 
-config/name="脑腐清除计划 BRAINROT.EXE"
+config/name="Last Train Out"
+config/use_custom_user_dir.macos=true
+config/use_custom_user_dir.windows=true
+config/use_custom_user_dir.linuxbsd=true
+config/custom_user_dir_name="Godot/app_userdata/脑腐清除计划 BRAINROT.EXE"
+config/custom_user_dir_name.linuxbsd="godot/app_userdata/脑腐清除计划 BRAINROT.EXE"
 config/version="0.1.5"
 run/main_scene="res://scenes/Launch.tscn"
 config/features=PackedStringArray("4.7")
@@ -36,6 +41,7 @@ SquadEvents="*res://game/squad/core/squad_events.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 window/handheld/orientation=4
 window/stretch/aspect.web="expand"
 
@@ -248,7 +254,7 @@ limits/webrtc/max_channel_in_buffer_kb=1024
 [platform_sdk]
 
 server_startup_wss_adopter="res://addons/gamewave_sdk/transport/signaling/startup_socket_profile.tres"
-game_id="g_b903c9a70c79"
+game_id="g_c7deafff86c3"
 auto_connect_transport=false
 move_sync/enabled=true
 move_sync/mode="rollback"

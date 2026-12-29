@@ -43,7 +43,12 @@ func _walk(path: String) -> void:
         return
     directory.include_hidden = true
     for file in directory.get_files():
-        print("SERVER_PACK_FILE " + path.path_join(file).trim_prefix("res://"))
+        var full := path.path_join(file)
+        var rel := full.trim_prefix("res://")
+        print("SERVER_PACK_FILE " + rel)
+        var handle := FileAccess.open(full, FileAccess.READ)
+        if handle != null:
+            print("SERVER_PACK_SIZE " + str(handle.get_length()) + " " + rel)
     for folder in directory.get_directories():
         _walk(path.path_join(folder))
 '''
@@ -110,12 +115,192 @@ def forbidden_imports(project, directories):
     return result
 
 
+CLIENT_MEDIA_EXTENSIONS = frozenset({
+    ".ctex",
+    ".stex",
+    ".fontdata",
+    ".oggvorbisstr",
+    ".sample",
+    ".mp3str",
+    ".gdshader",
+    ".gdshaderinc",
+})
+SERVER_BLOAT_MIN_PACK_BYTES = 50 * 1024 * 1024
+SERVER_BLOAT_MIN_MEDIA_BYTES = 15 * 1024 * 1024
+SERVER_BLOAT_MIN_MEDIA_FRACTION = 0.25
+
+
+def _normalize_kept_path(raw):
+    if not isinstance(raw, str) or not raw.startswith("res://"):
+        return None
+    rel = raw.removeprefix("res://")
+    if not rel or rel.startswith("/"):
+        return None
+    parts = rel[:-1].split("/") if rel.endswith("/") else rel.split("/")
+    if any(part in ("", ".", "..") for part in parts):
+        return None
+    return rel
+
+
+def _extract_server_customized_files(presets_path, preset_name=None):
+    """Read customized_files from the matching Linux dedicated_server preset.
+
+    Returns (export_filter, customized_files, ambiguous_preset_names). When
+    preset_name is omitted and multiple Linux dedicated_server presets exist,
+    no keep exemptions are granted and ambiguous_preset_names lists the
+    candidate names so callers can pass --preset explicitly.
+    """
+    if not presets_path.is_file():
+        return None, {}, ()
+    text = presets_path.read_text(encoding="utf-8", errors="replace").lstrip("\ufeff")
+    lines = text.splitlines()
+    sections = {}
+    current = None
+    index = 0
+    while index < len(lines):
+        stripped = lines[index].strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            current = stripped[1:-1]
+            sections.setdefault(current, {})
+            index += 1
+            continue
+        if current is None or "=" not in stripped:
+            index += 1
+            continue
+        key, _, value = stripped.partition("=")
+        key, value = key.strip(), value.strip()
+        if key == "customized_files" and value.startswith("{"):
+            buf = [value]
+            while not buf[-1].rstrip().endswith("}") and index + 1 < len(lines):
+                index += 1
+                buf.append(lines[index].strip())
+            sections[current][key] = "\n".join(buf)
+        else:
+            sections[current][key] = value
+        index += 1
+    preset_sections = [
+        name for name in sections
+        if name.startswith("preset.") and not name.endswith(".options")
+    ]
+    preset_sections.sort(key=lambda name: int(name.split(".", 1)[1]) if name.split(".", 1)[1].isdigit() else 0)
+    matches = []
+    for section in preset_sections:
+        values = sections[section]
+        platform = values.get("platform", "").strip('"')
+        if platform not in ("Linux", "Linux/X11"):
+            continue
+        if values.get("dedicated_server", "").lower() != "true":
+            continue
+        name = values.get("name", "").strip('"')
+        matches.append((name, values))
+    if not matches:
+        return None, {}, ()
+    selected = None
+    if preset_name is not None:
+        named = [values for name, values in matches if name == preset_name]
+        if len(named) != 1:
+            return None, {}, ()
+        selected = named[0]
+    elif len(matches) == 1:
+        selected = matches[0][1]
+    else:
+        return None, {}, tuple(name or "<unnamed>" for name, _ in matches)
+    export_filter = selected.get("export_filter", "").strip('"')
+    raw_map = selected.get("customized_files", "")
+    if not raw_map:
+        return export_filter, {}, ()
+    try:
+        parsed = json.loads(raw_map)
+    except json.JSONDecodeError:
+        return export_filter, {}, ()
+    return export_filter, (parsed if isinstance(parsed, dict) else {}), ()
+
+
+def _resolve_server_keep_policy(project, forbidden_directories=(), preset_name=None):
+    export_filter, customized, ambiguous = _extract_server_customized_files(
+        project / "export_presets.cfg", preset_name=preset_name
+    )
+    if export_filter != "customized" or not customized:
+        return set(), (), ambiguous
+    kept_files = set()
+    kept_dirs = []
+    for raw_path, mode in customized.items():
+        if mode != "keep":
+            continue
+        rel = _normalize_kept_path(raw_path)
+        if not rel:
+            continue
+        if any(rel.startswith(root) for root in forbidden_directories):
+            continue
+        if rel.endswith("/"):
+            kept_dirs.append(rel)
+            target_dir = project / rel
+            if target_dir.is_dir():
+                for sidecar in target_dir.rglob("*.import"):
+                    sidecar_rel = sidecar.relative_to(project).as_posix()
+                    if any(sidecar_rel.startswith(root) for root in forbidden_directories):
+                        continue
+                    kept_files.update(re.findall(r'"res://(\.godot/imported/[^"\n]+)"', sidecar.read_text()))
+        else:
+            kept_files.add(rel)
+            sidecar = project / (rel + ".import")
+            if sidecar.is_file():
+                kept_files.update(re.findall(r'"res://(\.godot/imported/[^"\n]+)"', sidecar.read_text()))
+    return kept_files, tuple(kept_dirs), ()
+
+
+def kept_server_imports(project, forbidden_directories=(), preset_name=None):
+    """Resolve explicitly 'keep'-marked shared server assets and their imported payloads."""
+    kept_files, kept_dirs, _ = _resolve_server_keep_policy(
+        project, forbidden_directories=forbidden_directories, preset_name=preset_name
+    )
+    return kept_files, kept_dirs
+
+
 def validate_inventory(files, directories, imported):
     if "project.binary" not in files:
         raise ValueError("Exported pack has no project.binary")
     leaked = sorted(name for name in files if any(name.startswith(root) for root in directories) or name in imported)
     if leaked:
         raise ValueError("Client-only resources in Server Pack: " + ", ".join(leaked[:20]))
+
+
+def validate_client_media_budget(sizes, pack_bytes, kept_files=None, kept_directories=(), ambiguous_presets=()):
+    """Reject large server packs dominated by undeclared client media (textures, fonts, audio, shaders)."""
+    if pack_bytes < SERVER_BLOAT_MIN_PACK_BYTES or not sizes:
+        return
+    kept = kept_files or set()
+    payload_bytes = sum(sizes.values())
+    by_ext = {}
+    media_bytes = 0
+    for name, size in sizes.items():
+        if name in kept or any(name.startswith(prefix) for prefix in kept_directories):
+            continue
+        ext = Path(name).suffix.lower()
+        if ext in CLIENT_MEDIA_EXTENSIONS:
+            media_bytes += size
+            by_ext[ext] = by_ext.get(ext, 0) + size
+    fraction = media_bytes / payload_bytes if payload_bytes else 0.0
+    if media_bytes >= SERVER_BLOAT_MIN_MEDIA_BYTES or fraction >= SERVER_BLOAT_MIN_MEDIA_FRACTION:
+        breakdown = ", ".join(
+            f"{ext}={size / (1024 * 1024):.1f} MiB"
+            for ext, size in sorted(by_ext.items(), key=lambda item: (-item[1], item[0]))
+        )
+        ambiguity_hint = ""
+        if ambiguous_presets:
+            names = ", ".join(repr(name) for name in ambiguous_presets)
+            ambiguity_hint = (
+                f" Multiple Linux dedicated_server presets found ({names}); "
+                "pass --preset NAME to apply explicit keep rules for the exported preset."
+            )
+        raise ValueError(
+            f"Server Pack contains {media_bytes / (1024 * 1024):.1f} MiB "
+            f"({fraction * 100:.1f}% of payload) of undeclared client media ({breakdown}) "
+            f"in a {pack_bytes / (1024 * 1024):.1f} MiB pack. "
+            'Set export_filter="customized" with customized_files={"res://": "strip"} '
+            '(marking required server-read assets "keep", or excluding client-only media directories) '
+            "on the dedicated server preset." + ambiguity_hint
+        )
 
 
 def run_checked(command, marker, cwd):
@@ -126,7 +311,7 @@ def run_checked(command, marker, cwd):
     return output
 
 
-def check_server_pack(project, pack, godot):
+def check_server_pack(project, pack, godot, preset_name=None):
     project, pack = Path(project).resolve(), Path(pack).resolve()
     directories = client_directories(project)
     imported = forbidden_imports(project, directories)
@@ -141,7 +326,20 @@ def check_server_pack(project, pack, godot):
         output = run_checked([godot, "--headless", "--path", str(inspector), "--script",
                               str(inventory_script), "--", str(pack)], "SERVER_PACK_INVENTORY_OK", root)
         files = {line.removeprefix("SERVER_PACK_FILE ") for line in output.splitlines() if line.startswith("SERVER_PACK_FILE ")}
+        sizes = {}
+        for line in output.splitlines():
+            if not line.startswith("SERVER_PACK_SIZE "):
+                continue
+            size_text, _, rel = line.removeprefix("SERVER_PACK_SIZE ").partition(" ")
+            if rel and size_text.isdigit():
+                sizes[rel] = int(size_text)
         validate_inventory(files, directories, imported)
+        kept_files, kept_dirs, ambiguous_presets = _resolve_server_keep_policy(
+            project, directories, preset_name=preset_name
+        )
+        validate_client_media_budget(
+            sizes, pack.stat().st_size, kept_files, kept_dirs, ambiguous_presets=ambiguous_presets
+        )
         # Runtime Host also supplies this dependency outside the PCK. Never copy
         # game source or its import cache into the isolated startup directory.
         native = project / "addons/webrtc_native"
@@ -162,9 +360,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pack", type=Path)
     parser.add_argument("--godot", default=os.environ.get("GODOT_BIN", "godot"))
+    parser.add_argument("--preset", default=None, help="Linux dedicated_server export preset name used to build the pack (required when multiple Linux dedicated_server presets exist)")
     args = parser.parse_args()
     try:
-        check_server_pack(Path(__file__).resolve().parents[1], args.pack, args.godot)
+        check_server_pack(Path(__file__).resolve().parents[1], args.pack, args.godot, preset_name=args.preset)
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Server Pack rejected: {error}\n")
 

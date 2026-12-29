@@ -11,9 +11,7 @@
 [ext_resource type="PackedScene" path="res://game/seven/helm/Head.tscn" id="seven_Head"]
 [ext_resource type="PackedScene" path="res://game/seven/helm/Chest.tscn" id="seven_Chest"]
 [ext_resource type="PackedScene" path="res://game/seven/harness/Harness.tscn" id="seven_Harness"]
-[ext_resource type="PackedScene" path="res://game/seven/harness/HandAct.tscn" id="seven_hand"]
 [ext_resource type="PackedScene" path="res://effects/seven_contact/Shadow.tscn" id="seven_shadow"]
-[ext_resource type="PackedScene" path="res://effects/seven_signal/Answer.tscn" id="seven_chimes"]
 [ext_resource type="Script" path="res://game/seven/arrival/commute.gd" id="1_dossier"]
 [ext_resource type="Shader" path="res://game/seven/arrival/mat.gdshader" id="2_matte"]
 
@@ -108,9 +106,7 @@ material_override = ExtResource("span_glass")
 
 [node name="Harness" parent="Print/Shift/Marine/Model/Armature/Skeleton3D" instance=ExtResource("seven_Harness")]
 
-[node name="HandAct" parent="Print/Shift/Marine/Model/Armature/Skeleton3D" instance=ExtResource("seven_hand")]
 
-[node name="Answer" parent="Print/Shift/Marine/Model/Armature/Skeleton3D" instance=ExtResource("seven_chimes")]
 
 [node name="Contact" parent="Print" instance=ExtResource("seven_shadow")]
 body_path = NodePath("../Shift/Marine/Model/Armature/Skeleton3D/char1")

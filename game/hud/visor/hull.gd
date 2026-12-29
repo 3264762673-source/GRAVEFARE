@@ -56,11 +56,12 @@ func film_damage(at: float) -> void:
 func place(insets: Vector4, touch: bool) -> void:
 	var space: Vector2 = _hud.size
 	var mid := space.y * 0.5
-	_spacing = 44.0 if touch else 60.0
+	var multiplier: float = _hud.interface_scale()
+	_spacing = roundf((44.0 if touch else 60.0) * multiplier)
 	_sweep = TOUCH_ARC if touch else DEFAULT_ARC
 	# Let the rail hug the safe edge while keeping three digits inside it.
-	var left := insets.x + (8.0 if touch else 45.0)
-	_readout_offset = maxf(0.0, insets.x + _spacing * 0.5 + 4.0 - left)
+	var left := insets.x + (_spacing * 0.5 + 4.0 if touch else 45.0)
+	_readout_offset = 0.0
 	# Keep the instrument height independent of the bend. Both ends stay
 	# equally far from the reticle even when only one inset is occupied.
 	var height := touch_height if touch else desktop_height
@@ -77,7 +78,7 @@ func place(insets: Vector4, touch: bool) -> void:
 	var box: BoxContainer = _hud._vitals_box
 	for label: Label in [_hud._armor_label, _hud._health_label]:
 		label.custom_minimum_size.x = _spacing - 1.0
-		label.add_theme_font_size_override(&"font_size", 21 if touch else 24)
+		label.add_theme_font_size_override(&"font_size", roundi((21 if touch else 24) * multiplier))
 		label.add_theme_constant_override(&"outline_size", 3)
 		label.queue_redraw()
 	box.add_theme_constant_override(&"separation", 0)

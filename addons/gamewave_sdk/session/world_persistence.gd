@@ -19,8 +19,10 @@
 ## clears the account's earlier save-failure status. Checkpoints run every thirty seconds
 ## (the published game parameter [code]checkpoint_interval_seconds[/code], a positive
 ## number, overrides it) and on departure. A periodic checkpoint is skipped while the
-## [method WorldStateAdapter.snapshot] value equals the last successfully saved one; a
-## failed or unconfirmed save, departure and [method flush] always write. Concurrent sessions of one account use CAS and
+## [method WorldStateAdapter.snapshot] value equals the last successfully saved one.
+## Departure and [method flush] skip an untouched first entry after a confirmed empty read.
+## Once activation starts its write, departure still waits for confirmation.
+## Concurrent sessions of one account use CAS and
 ## the last committed position wins. Keep persisted values versioned and readable by later
 ## releases. Not usable together with [code]match_game[/code]; Match games persist through
 ## [method MatchGame.save].
@@ -45,6 +47,14 @@ var store_name: String = "session_players"
 ## [code]checkpoint_interval_seconds[/code] overrides it.
 const CHECKPOINT_SECONDS := 30.0
 
+# Only allocated on an overlapping departure. The whole update owns this
+# result, including any intermediate CAS conflicts and subsequent attempts.
+class WriteJoin extends RefCounted:
+	var entry: WeakRef
+	var deadline_ms: int
+	var done := false
+	var confirmed := false
+
 class Entry extends RefCounted:
 	var peer_id: int
 	var user_id: String
@@ -62,6 +72,9 @@ class Entry extends RefCounted:
 	var visit_id: String = ""
 	var key: String = ""
 	var activation_pending := false
+	var updating := false
+	var join: WriteJoin
+	var unwritten_first_entry := false
 	var preparing: bool = false
 	var save_result: SdkDataResult
 	var write_deadline := 0
@@ -99,18 +112,21 @@ var _failed_accounts: Dictionary[String, bool] = {}
 func flush() -> bool:
 	_closing = true
 	for entry: Entry in _entries.values():
-		_capture(entry)
-		if entry.writable: _checkpoint(entry, true)
+		_flush_entry(entry)
 	# Hard runtime retirement has already removed World roster entries. Preserve
 	# their captured final state for this explicit best-effort local flush.
 	for entry: Entry in _world_entries.values():
 		if _entries.get(entry.peer_id) == entry: continue
-		_capture(entry)
-		if entry.writable: _checkpoint(entry, true)
+		_flush_entry(entry)
 	var deadline := Time.get_ticks_msec() + 5000
 	while _jobs > 0 and Time.get_ticks_msec() < deadline:
 		await get_tree().process_frame
 	return _jobs == 0 and _unknown.is_empty() and _failed_accounts.is_empty()
+
+func _flush_entry(entry: Entry) -> void:
+	_capture(entry)
+	if entry.writable and not _can_discard_first_entry(entry):
+		_checkpoint(entry, true)
 
 ## SDK-owned binding; ordinary callers pass this component in world_state.
 func _bind_server(value: Node) -> SdkDataResult:
@@ -149,7 +165,12 @@ func _bind_runtime(runtime: Node) -> SdkDataResult:
 	_store = store
 	_world_owned = world_owned
 	if _world_owned:
-		var configured: Variant = runtime.call("configure_world_persistence", _prepare_world_player, _save_world_player)
+		var owner: Node = runtime.call("_ensure_world_session") if runtime.has_method("_ensure_world_session") else null
+		var configured: Variant
+		if owner != null:
+			configured = owner.configure_persistence(_prepare_world_player, _save_world_player, _discard_unwritten)
+		else:
+			configured = runtime.call("configure_world_persistence", _prepare_world_player, _save_world_player)
 		if not configured is SdkDataResult or not configured.ok:
 			_runtime = null
 			_store = null
@@ -221,6 +242,21 @@ func _previous_world_entry(entry: Entry) -> bool:
 			if previous.order < entry.order and (previous.preparing or not _runtime.is_peer_admitted(previous.peer_id)): return true
 	return false
 
+func _can_discard_first_entry(entry: Entry) -> bool:
+	return entry.unwritten_first_entry and entry.restoring \
+		and entry.save_result == null and not _unknown.has(entry.user_id) and not _failed_accounts.has(entry.user_id)
+
+# Terminal cleanup cannot start a checkpoint. Use the same absence proof
+# as ordinary departure, scoped to the original, quiescent preparation.
+func _discard_unwritten(visit_id: String) -> bool:
+	var entry: Entry = _world_entries.get(visit_id)
+	if entry == null or entry.generation != _generation or entry.retired or entry.preparing or not _can_discard_first_entry(entry):
+		return false
+	if _entries.get(entry.peer_id) == entry:
+		_entries.erase(entry.peer_id)
+	_world_entries.erase(visit_id)
+	return true
+
 func _save_world_player(_player: PlatformPlayer, visit_id: String) -> SdkDataResult:
 	var entry := _world_entries.get(visit_id) as Entry
 	if entry == null:
@@ -228,11 +264,12 @@ func _save_world_player(_player: PlatformPlayer, visit_id: String) -> SdkDataRes
 	_capture(entry)
 	if _entries.get(entry.peer_id) == entry:
 		_entries.erase(entry.peer_id)
-	if not entry.writable:
-		return SdkDataResult.failure("SESSION_STORAGE_UNCONFIRMED", "Player progress was not confirmed")
-	await _checkpoint(entry, true)
-	if entry.save_result == null or _saved_progress(entry.save_result) == null:
-		return entry.save_result if entry.save_result != null and not entry.save_result.ok else SdkDataResult.failure("SESSION_STORAGE_UNCONFIRMED", "Save has no valid receipt")
+	if not _can_discard_first_entry(entry):
+		if not entry.writable:
+			return SdkDataResult.failure("SESSION_STORAGE_UNCONFIRMED", "Player progress was not confirmed")
+		await _checkpoint(entry, true)
+		if entry.save_result == null or _saved_progress(entry.save_result) == null:
+			return entry.save_result if entry.save_result != null and not entry.save_result.ok else SdkDataResult.failure("SESSION_STORAGE_UNCONFIRMED", "Save has no valid receipt")
 	_world_entries.erase(visit_id)
 	return SdkDataResult.success()
 
@@ -300,15 +337,64 @@ func _acquire(entry: Entry, departing: bool = false) -> bool:
 	_locks[entry.user_id] = entry
 	return true
 
-func _release(entry: Entry) -> void:
+# The lock outlives individual HTTP attempts, including the reads before
+# dispatch and between retries. Capture only an automatic World update.
+func _join_world_write(visit_id: String, account: String, deadline_ms: int) -> WriteJoin:
+	var entry: Entry = _world_entries.get(visit_id)
+	if entry == null or not entry.updating or entry.user_id != account or _locks.get(account) != entry or not _activation_owned(entry):
+		return null
+	if entry.join == null:
+		entry.join = WriteJoin.new()
+		entry.join.entry = weakref(entry)
+		entry.join.deadline_ms = deadline_ms
+	return entry.join
+
+func _world_write_current(join: WriteJoin) -> bool:
+	var entry: Entry = join.entry.get_ref()
+	if entry == null or not _activation_owned(entry): return false
+	if join.done: return true
+	var storage: Node = _runtime.storage
+	if entry.join != join or _locks.get(entry.user_id) != entry or not is_instance_valid(storage): return false
+	# While this automatic update holds the account lock, a previous receipt
+	# stays in _unknown only through _confirm_previous, before the new GET.
+	var pending: PendingWrite = _unknown.get(entry.user_id)
+	var store := "world." + store_name
+	if pending != null:
+		return storage.has_method("_resolving_world_attempt") and storage._resolving_world_attempt(
+			entry.visit_id, store, entry.key, pending.operation_id, pending.attempt_id)
+	return storage.has_method("_owns_world_update") and storage._owns_world_update(self, store, entry.key)
+
+func _owns_world_write(join: WriteJoin, store: String, operation_id: String, attempt_id: String) -> bool:
+	var entry: Entry = join.entry.get_ref()
+	if entry == null or entry.join != join or store != "world." + store_name or not _activation_owned(entry): return false
+	var pending: PendingWrite = _unknown.get(entry.user_id)
+	if pending != null:
+		return pending.operation_id == operation_id and pending.attempt_id == attempt_id and _world_write_current(join)
+	var storage: Node = _runtime.storage
+	return is_instance_valid(storage) and storage.has_method("_owns_world_attempt") \
+		and storage._owns_world_attempt(self, entry.visit_id, store, entry.key, operation_id, attempt_id)
+
+func _release(entry: Entry, confirmed := false) -> void:
 	if _locks.get(entry.user_id) == entry:
+		entry.updating = false
+		if entry.join != null:
+			entry.join.confirmed = confirmed and _activation_owned(entry)
+			entry.join.done = true
+			entry.join = null
 		_locks.erase(entry.user_id)
 
 func _confirm_previous(entry: Entry) -> SdkDataResult:
 	if not _unknown.has(entry.user_id):
 		return SdkDataResult.success()
 	var pending := _unknown[entry.user_id]
-	var result: SdkDataResult = await _store.resolve_write(entry.key if _world_owned else "user_" + entry.user_id, pending.operation_id, pending.attempt_id, _write_allowed.bind(entry)) if entry.write_deadline > 0 else await _store.resolve_write(entry.key if _world_owned else "user_" + entry.user_id, pending.operation_id, pending.attempt_id)
+	var key := entry.key if _world_owned else "user_" + entry.user_id
+	var result: SdkDataResult
+	# A departure can attach its deadline while the receipt GET is in flight.
+	# Check it again before Storage replays an unresolved request.
+	if entry.updating or entry.write_deadline > 0:
+		result = await _store.resolve_write(key, pending.operation_id, pending.attempt_id, _write_allowed.bind(entry))
+	else:
+		result = await _store.resolve_write(key, pending.operation_id, pending.attempt_id)
 	var terminal := result.ok
 	if not result.ok:
 		var receipt: Variant = result.error.details.get("receipt")
@@ -352,9 +438,18 @@ func _load_owned(entry: Entry, diagnostic: RefCounted = null) -> void:
 			if result.ok and _current(entry):
 				var staged: Variant = get_script()._join_value(saved_record, entry)
 				if staged != null:
+					# Only a validated revision zero proves the row never existed.
+					entry.unwritten_first_entry = saved_record.revision == "0"
 					result = SdkDataResult.success({"record": {"found": true, "value": staged, "deleted": false, "revision": str(saved_record.get("revision", "0"))}})
 					entry.activation_pending = true
 				else: result = SdkDataResult.failure("WORLD_STATE_SCHEMA_INVALID", "World progress cannot be staged")
+			elif loaded.ok and not entry.retired and entry.generation == _generation and _world_entries.get(entry.visit_id) == entry \
+					and is_instance_valid(_runtime) and (_runtime.world_visit_state(entry.visit_id) in ["PREPARING", "CLOSING"] \
+					or (_runtime.has_method("_retains_world_read") and _runtime.call("_retains_world_read", entry.visit_id))):
+				# The terminal heartbeat may win the race with a disconnected
+				# player's read. Preserve only evidence of absence for cleanup.
+				var record := _typed_record(saved_record)
+				entry.unwritten_first_entry = record != null and record.revision == "0"
 		else:
 			result = await _store.update("user_" + entry.user_id, get_script()._join_value.bind(entry))
 	_remember_unknown(entry, result)
@@ -364,6 +459,7 @@ func _load_owned(entry: Entry, diagnostic: RefCounted = null) -> void:
 		if diagnostic != null: diagnostic.mark("progress_owner_retired")
 		return
 	entry.writable = entry.progress != null and not entry.invalid_record
+	if not entry.writable: entry.unwritten_first_entry = false
 	entry.status = "loaded" if entry.writable else "unknown" if not result.ok and result.error.code == "OUTCOME_UNKNOWN" else "unavailable"
 	entry.restoring = true
 	_publish(entry)
@@ -399,7 +495,7 @@ static func _typed_record(record: Dictionary) -> SdkStorageRecord:
 	return SdkStorageRecord.from_wire(record)
 
 func _saved_progress(result: SdkDataResult) -> RefCounted:
-	if not result.ok or not result.data.get("record") is Dictionary:
+	if not result.ok or result.data.get("cancelled") == true or not result.data.get("record") is Dictionary:
 		return null
 	return adapter.decode(result.data.record.get("value"))
 
@@ -435,6 +531,8 @@ func _checkpoint(entry: Entry, departing: bool = false) -> void:
 func _checkpoint_owned(entry: Entry, departing: bool) -> void:
 	if not await _acquire(entry, departing):
 		return
+	# Confirming an earlier receipt can yield before this checkpoint's GET.
+	entry.updating = _world_owned and not departing
 	var result := await _confirm_previous(entry)
 	var point: Variant = null
 	if result.ok and entry.generation == _generation:
@@ -444,14 +542,15 @@ func _checkpoint_owned(entry: Entry, departing: bool) -> void:
 		point = _detached_snapshot(adapter.snapshot(entry.progress))
 		result = await _runtime.storage.update_entry("world." + store_name, entry.key, get_script()._checkpoint_value.bind(entry, point), {"world_visit_id":entry.visit_id}, _write_allowed.bind(entry)) if _world_owned else await _store.update("user_" + entry.user_id, get_script()._checkpoint_value.bind(entry, point))
 	_remember_unknown(entry, result)
-	_release(entry)
+	var confirmed := _saved_progress(result) != null
+	_release(entry, confirmed and result.data.get("status") == "committed")
 	entry.save_result = result
-	if _saved_progress(result) == null: _failed_accounts[entry.user_id] = true
+	if not confirmed: _failed_accounts[entry.user_id] = true
 	else: _failed_accounts.erase(entry.user_id)
-	entry.has_saved_snapshot = _saved_progress(result) != null and _comparable_snapshot(point)
+	entry.has_saved_snapshot = confirmed and _comparable_snapshot(point)
 	entry.saved_snapshot = point if entry.has_saved_snapshot else null
 	if _current(entry):
-		entry.status = "saved" if _saved_progress(result) != null else "unknown" if not result.ok and result.error.code == "OUTCOME_UNKNOWN" else "unavailable"
+		entry.status = "saved" if confirmed else "unknown" if not result.ok and result.error.code == "OUTCOME_UNKNOWN" else "unavailable"
 		_publish(entry)
 	# A departure has no client to acknowledge; retain its unknown receipt in
 	# memory and confirm it before this account's next write.
@@ -514,7 +613,9 @@ static func _detached_snapshot(value: Variant) -> Variant:
 	return value
 
 func _write_allowed(entry: Entry) -> bool:
-	return is_inside_tree() and entry.generation == _generation and not entry.retired and is_instance_valid(_runtime) and not _runtime.call("is_transport_retired") and (entry.write_deadline <= 0 or Time.get_ticks_msec() < entry.write_deadline)
+	return is_inside_tree() and entry.generation == _generation and not entry.retired and is_instance_valid(_runtime) and not _runtime.call("is_transport_retired") \
+		and (entry.write_deadline <= 0 or Time.get_ticks_msec() < entry.write_deadline) \
+		and (entry.join == null or Time.get_ticks_msec() < entry.join.deadline_ms)
 
 func _activation_owned(entry: Entry) -> bool:
 	return _world_owned and _world_entries.get(entry.visit_id) == entry and _write_allowed(entry) \
@@ -536,6 +637,8 @@ func _activate_transfer_player(visit_id: String) -> void:
 		entry.write_deadline = 0
 		if entry.activation_pending:
 			entry.activation_pending = false
+			# Even a pending enter must be confirmed after a disconnect.
+			entry.unwritten_first_entry = false
 			_activate_world_entry(entry)
 
 ## Initial entry is a CAS enter transform, not a checkpoint of a missing row.
@@ -544,13 +647,14 @@ func _activate_world_entry(entry: Entry) -> void:
 	_jobs += 1
 	entry.status = "loading"
 	if await _acquire(entry):
+		entry.updating = true
 		var result: SdkDataResult = await _runtime.storage.update_entry("world." + store_name, entry.key, get_script()._join_value.bind(entry, true), {"world_visit_id":entry.visit_id}, _write_allowed.bind(entry))
 		_remember_unknown(entry, result, true)
 		var confirmed := _saved_progress(result)
 		# The retained Visit still needs the committed baseline after departure.
 		# Install it before releasing the account lock to the waiting checkpoint.
 		if confirmed != null and _activation_owned(entry): entry.progress = confirmed
-		_release(entry)
+		_release(entry, confirmed != null and result.data.get("status") == "committed")
 		if _current(entry):
 			entry.status = "loaded" if confirmed != null else "unknown" if not result.ok and result.error.code == "OUTCOME_UNKNOWN" else "unavailable"
 			entry.restoring = true

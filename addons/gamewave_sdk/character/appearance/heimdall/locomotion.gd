@@ -11,10 +11,23 @@ const WALK_STANCE := 0.60
 const RUN_STANCE := 0.36
 ## Natural ankle separation relative to hip joint spacing.
 const STANCE_HIP_RATIO := 1.1
+## Narrower stance ratio for compact wide-hipped rigs.
+const COMPACT_STANCE_HIP_RATIO := 0.90
 ## Leg length in world units for the reference walking and running periods.
 const REFERENCE_LEG_LENGTH := 1.45
 const TOE_OUT := 0.14
-const _UPPER_ARM_SPREAD_DEGREES := {"idle": 9.0, "walk": 14.0, "run": 7.0}
+## Torso-to-leg rest ratio ramp blending standard (<=0.98) to compact (>=1.22) proportions.
+const COMPACT_RATIO_MIN := 0.98
+const COMPACT_RATIO_MAX := 1.22
+## Outward upper-arm spread bounds (degrees) blended continuously from standard to compact rigs.
+const _STANDARD_ARM_SPREAD_DEGREES := {"idle": 9.0, "walk": 10.0, "run": 4.0}
+const _COMPACT_ARM_SPREAD_DEGREES := {"idle": 4.0, "walk": 4.0, "run": 0.0}
+## Preserves historical upper-arm spread for creator-owned project locomotion.res clips.
+const _PROJECT_ARM_SPREAD_DEGREES := {"walk": 14.0, "run": 7.0}
+## Minimum comfortable cycle durations (seconds) at reference speeds so
+## short-legged avatars never scramble at excessive step frequencies.
+const MIN_WALK_CYCLE := 0.68
+const MIN_RUN_CYCLE := 0.76
 ## CMU subject 35 walks about 1.6 leg lengths per full stride and jogs about 2.8.
 ## At the reference speeds these distances set the walk and run periods.
 const CLIPS := {"idle": 5.6, "walk": 0.70, "run": 0.61, "jump": 0.245, "fall": 3.8, "land": 0.18}
@@ -36,6 +49,8 @@ class SoleSurface extends RefCounted:
 	var weights: PackedFloat32Array
 
 var _captured_gait: AnimationLibrary
+var _project_gait := false
+var _compact := 0.0
 var _sole_surfaces: Array[SoleSurface] = []
 var _names: Array[StringName] = []
 var _parents := PackedInt32Array()
@@ -54,12 +69,42 @@ var _neck_level := Basis.IDENTITY
 var _inner_reach := Vector2.ZERO
 
 
+static func compact_proportion(torso_length: float, leg_length: float) -> float:
+	if leg_length < 0.05:
+		return 0.0
+	return clampf((torso_length / leg_length - COMPACT_RATIO_MIN) / (COMPACT_RATIO_MAX - COMPACT_RATIO_MIN), 0.0, 1.0)
+
+
+static func torso_to_leg_ratio(rig: Skeleton3D) -> float:
+	if rig == null:
+		return 0.0
+	var indices := {}
+	for key: String in ["Hips", "Head", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot"]:
+		var idx := rig.find_bone("mixamorig_" + key)
+		if idx < 0:
+			idx = rig.find_bone("mixamorig:" + key)
+		if idx < 0:
+			idx = rig.find_bone(key)
+		if idx < 0:
+			return 0.0
+		indices[key] = idx
+	var pos := func(key: String) -> Vector3:
+		return rig.get_bone_global_rest(int(indices[key])).origin
+	var left_leg := (pos.call("LeftUpLeg") as Vector3).distance_to(pos.call("LeftLeg") as Vector3) \
+		+ (pos.call("LeftLeg") as Vector3).distance_to(pos.call("LeftFoot") as Vector3)
+	var right_leg := (pos.call("RightUpLeg") as Vector3).distance_to(pos.call("RightLeg") as Vector3) \
+		+ (pos.call("RightLeg") as Vector3).distance_to(pos.call("RightFoot") as Vector3)
+	var leg := (left_leg + right_leg) * 0.5
+	if leg < 0.05:
+		return 0.0
+	return (pos.call("Hips") as Vector3).distance_to(pos.call("Head") as Vector3) / leg
+
+
 func capture(rig: Skeleton3D, to_view: Transform3D, model: Node3D) -> bool:
 	if rig.get_bone_count() > 96 or not to_view.is_finite() or to_view.basis.determinant() <= 0.0:
 		return false
 	_captured_gait = CapturedGait.project_library()
-	if _captured_gait == null and ResourceLoader.exists(SHARED_GAIT_PATH):
-		_captured_gait = load(SHARED_GAIT_PATH) as AnimationLibrary
+	_project_gait = _captured_gait != null
 	_to_view = to_view
 	for name: String in REQUIRED:
 		var index := rig.find_bone("mixamorig_" + name)
@@ -100,6 +145,9 @@ func capture(rig: Skeleton3D, to_view: Transform3D, model: Node3D) -> bool:
 	var neck_to_head := _rest[_bones["Head"]].origin - _rest[_bones["Neck"]].origin
 	if neck_to_head.y > 0.0:
 		_neck_level = Basis(Vector3.BACK, atan2(neck_to_head.x, neck_to_head.y))
+	_compact = compact_proportion(_rest[_bones["Hips"]].origin.distance_to(_rest[_bones["Head"]].origin), _leg)
+	if _captured_gait == null and ResourceLoader.exists(SHARED_GAIT_PATH):
+		_captured_gait = load(SHARED_GAIT_PATH) as AnimationLibrary
 	_capture_sole_surfaces(rig, model)
 	return true
 
@@ -112,16 +160,95 @@ func bake(captured_only := false) -> AnimationLibrary:
 		if captured_only and clip not in ["walk", "run"]:
 			continue
 		var motion: Animation
+		var src_clip: Animation
 		if clip in ["walk", "run"] and _captured_gait != null and _captured_gait.has_animation(clip):
-			motion = CapturedGait.fit(_captured_gait.get_animation(clip), _names, _parents, _rest, _local_rest, _to_view, _floor, _leg, RUNS_AT if clip == "run" else WALKS_AT, clip == "run")
+			src_clip = _captured_gait.get_animation(clip)
+			var reference_speed := _reference_speed_for_clip(src_clip, clip)
+			motion = CapturedGait.fit(src_clip, _names, _parents, _rest, _local_rest, _to_view, _floor, _leg, reference_speed, clip == "run")
 		if motion == null:
 			if captured_only:
 				continue
 			motion = _clip(clip, _period(clip))
-		if _UPPER_ARM_SPREAD_DEGREES.has(clip):
-			_spread_upper_arms(motion, deg_to_rad(_UPPER_ARM_SPREAD_DEGREES[clip]))
+		var arm_spread := _upper_arm_spread_degrees(clip)
+		if arm_spread > 0.05:
+			_spread_upper_arms(motion, deg_to_rad(arm_spread))
+		if src_clip != null:
+			var leg_adduct := _upper_leg_adduction(src_clip, clip)
+			if absf(leg_adduct) > 0.002:
+				_adduct_upper_legs(motion, leg_adduct)
 		library.add_animation(clip, motion)
 	return library
+
+
+func _upper_arm_spread_degrees(clip: String) -> float:
+	if _project_gait and _PROJECT_ARM_SPREAD_DEGREES.has(clip):
+		return float(_PROJECT_ARM_SPREAD_DEGREES[clip])
+	if not _STANDARD_ARM_SPREAD_DEGREES.has(clip):
+		return 0.0
+	return lerpf(float(_STANDARD_ARM_SPREAD_DEGREES[clip]), float(_COMPACT_ARM_SPREAD_DEGREES[clip]), _compact)
+
+
+func _reference_speed_for_clip(src_clip: Animation, clip: String) -> float:
+	var base_ref := RUNS_AT if clip == "run" else WALKS_AT
+	if _project_gait or src_clip == null:
+		return base_ref
+	var src_pts: Dictionary = src_clip.get_meta("source_rest_points", {})
+	if not src_pts.has("LeftUpLeg") or not src_pts.has("LeftLeg") or not src_pts.has("LeftFoot"):
+		return base_ref
+	var src_leg := (src_pts["LeftUpLeg"] as Vector3).distance_to(src_pts["LeftLeg"] as Vector3) \
+		+ (src_pts["LeftLeg"] as Vector3).distance_to(src_pts["LeftFoot"] as Vector3)
+	if src_leg < 0.001:
+		return base_ref
+	var raw_stride := float(src_clip.get_meta("forward_stride", 0.0)) * (_leg / src_leg)
+	if raw_stride <= _leg * 0.1:
+		return base_ref
+	var min_cycle := MIN_RUN_CYCLE if clip == "run" else MIN_WALK_CYCLE
+	return minf(base_ref, raw_stride / min_cycle)
+
+
+func _upper_leg_adduction(src_clip: Animation, clip: String) -> float:
+	if _project_gait or src_clip == null or _leg < 0.001:
+		return 0.0
+	var src_pts: Dictionary = src_clip.get_meta("source_rest_points", {})
+	for key: String in ["LeftUpLeg", "RightUpLeg", "LeftLeg", "LeftFoot"]:
+		if not src_pts.has(key):
+			return 0.0
+	var src_leg := (src_pts["LeftUpLeg"] as Vector3).distance_to(src_pts["LeftLeg"] as Vector3) \
+		+ (src_pts["LeftLeg"] as Vector3).distance_to(src_pts["LeftFoot"] as Vector3)
+	if src_leg < 0.001:
+		return 0.0
+	var src_hip_ratio := (absf((src_pts["LeftUpLeg"] as Vector3).x - (src_pts["RightUpLeg"] as Vector3).x) * 0.5) / src_leg
+	var dst_hip_ratio := (absf(_rest[_limbs[0].x].origin.x - _rest[_limbs[1].x].origin.x) * 0.5) / _leg
+	# Positive hip_diff means the target's hips are narrower than the motion source,
+	# so legs splay outward to prevent foot crossing; negative adducts gently inward.
+	var hip_diff := src_hip_ratio - dst_hip_ratio
+	var shoe_half_ratio := ((_inner_reach.x + _inner_reach.y) * 0.5) / _leg
+	var outward := asin(clampf(hip_diff + maxf(0.0, shoe_half_ratio - dst_hip_ratio * 0.65) * 0.5, -0.09, 0.14))
+	if clip == "run":
+		outward *= 0.90
+	return -outward
+
+
+func _adduct_upper_legs(motion: Animation, radians: float) -> void:
+	var left := _limbs[0].x
+	var right := _limbs[1].x
+	var pelvis := (_rest[left].origin + _rest[right].origin) * 0.5
+	var down := (_rest[_limbs[0].z].origin + _rest[_limbs[1].z].origin) * 0.5 - pelvis
+	var axis := down.cross(_rest[left].origin - _rest[right].origin).normalized()
+	if axis.is_zero_approx():
+		return
+	for hip: int in [left, right]:
+		var track := motion.find_track(NodePath(".:" + String(_names[hip])), Animation.TYPE_ROTATION_3D)
+		if track < 0:
+			continue
+		var parent := _parents[hip]
+		var parent_basis := _rest[parent].basis if parent >= 0 else _to_view.basis
+		var local_axis := (parent_basis.orthonormalized().inverse() * axis).normalized()
+		# Negative angle around +Z brings LeftUpLeg (+X) inward toward midline.
+		var turn := Quaternion(local_axis, -radians if hip == left else radians)
+		for key in motion.track_get_key_count(track):
+			var pose: Quaternion = motion.track_get_key_value(track, key)
+			motion.track_set_key_value(track, key, (turn * pose).normalized())
 
 
 func _spread_upper_arms(motion: Animation, radians: float) -> void:
@@ -163,7 +290,8 @@ func _fit_feet() -> void:
 	var right := _limbs[1]
 	var feet_mid := (_rest[left.z].origin + _rest[right.z].origin) * 0.5
 	var hips_mid := (_rest[left.x].origin + _rest[right.x].origin) * 0.5
-	var width := absf(_rest[left.x].origin.x - _rest[right.x].origin.x) * STANCE_HIP_RATIO
+	var hip_ratio := lerpf(STANCE_HIP_RATIO, COMPACT_STANCE_HIP_RATIO, _compact)
+	var width := absf(_rest[left.x].origin.x - _rest[right.x].origin.x) * hip_ratio
 	var floors := _sole_heights(feet_mid.x)
 	# A hip-based stance can overlap wide trouser legs or shoes. Preserve enough
 	# space for their inward-facing surfaces without widening beyond the rest stance.

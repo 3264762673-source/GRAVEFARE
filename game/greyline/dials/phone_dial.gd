@@ -45,11 +45,22 @@ const SLOTS: Dictionary[String, Rect2] = {
 static var _offers: Dictionary[String, AtlasTexture] = {}
 
 
+# Art is authored in source pixels. Sample each sheet in its imported space.
+static func glyph_region(symbol: int) -> Rect2:
+	return _source_rect(GLYPHS, GLASS[symbol - Glyph.TRIGGER])
+
+
+static func _source_rect(sheet: Texture2D, crop: Rect2) -> Rect2:
+	var design := Vector2(1266, 1243) if sheet == GLYPHS else Vector2(1254, 1254)
+	var ratio := sheet.get_size() / design
+	return Rect2(crop.position * ratio, crop.size * ratio)
+
+
 static func offer(key: String) -> Texture2D:
 	if not _offers.has(key):
 		var insert := AtlasTexture.new()
 		insert.atlas = EQUIPMENT if SLOTS.has(key) else GLYPHS
-		insert.region = SLOTS.get(key, GLASS[Glyph.SWAP - Glyph.TRIGGER])
+		insert.region = _source_rect(insert.atlas, SLOTS.get(key, GLASS[Glyph.SWAP - Glyph.TRIGGER]))
 		insert.filter_clip = true
 		_offers[key] = insert
 	return _offers[key]
@@ -69,24 +80,24 @@ static func stamp(target: CanvasItem, index: int, center: Vector2, diameter: flo
 		source = GLYPHS
 		crop = GLASS[index - Glyph.TRIGGER]
 		side = crop.size * diameter / maxf(crop.size.x, crop.size.y)
-	target.draw_texture_rect_region(source, Rect2(center - side * 0.5, side), crop, color)
+	target.draw_texture_rect_region(source, Rect2(center - side * 0.5, side), _source_rect(source, crop), color)
 
 
 static func response(target: CanvasItem, center: Vector2, radius: float, warm: bool, strength: float) -> void:
 	var pressed: Rect2 = _disk(2 if warm else 5)
-	target.draw_texture_rect_region(SHELLS, Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), pressed, Color(1, 1, 1, strength))
+	target.draw_texture_rect_region(SHELLS, Rect2(center - Vector2.ONE * radius, Vector2.ONE * radius * 2.0), _source_rect(SHELLS, pressed), Color(1, 1, 1, strength))
 
 
 static func stick(target: CanvasItem, center: Vector2, axis: Vector2, radius: float, active: bool) -> void:
 	var reach: float = radius * (STICK_RIM if active else 0.76)
 	var face := Rect2(center - Vector2.ONE * reach, Vector2.ONE * reach * 2.0)
-	target.draw_texture_rect_region(INSTRUMENTS, face, BEZEL, Color(1, 1, 1, 0.88 if active else 0.59))
+	target.draw_texture_rect_region(INSTRUMENTS, face, _source_rect(INSTRUMENTS, BEZEL), Color(1, 1, 1, 0.88 if active else 0.59))
 	if active and axis.length() > 0.88:
-		target.draw_texture_rect_region(INSTRUMENTS, face, AMBER_GLASS, Color(1, 1, 1, 0.73))
+		target.draw_texture_rect_region(INSTRUMENTS, face, _source_rect(INSTRUMENTS, AMBER_GLASS), Color(1, 1, 1, 0.73))
 	var cap: float = radius * (STICK_CAP if active else 0.31)
 	var at: Vector2 = center + axis * radius
 	var thumb := Rect2(at - Vector2.ONE * cap, Vector2.ONE * cap * 2.0)
-	target.draw_texture_rect_region(INSTRUMENTS, thumb, KNOB, Color(1, 1, 1, 0.97 if active else 0.68))
+	target.draw_texture_rect_region(INSTRUMENTS, thumb, _source_rect(INSTRUMENTS, KNOB), Color(1, 1, 1, 0.97 if active else 0.68))
 
 
 ## Reveal the lit glass clockwise. Every visible pixel comes from the
@@ -95,10 +106,10 @@ static func charge(target: CanvasItem, center: Vector2, radius: float, progress:
 	if progress <= 0.001:
 		return
 	var extent: float = (radius - 4.0) * 1.13
-	var texture_size: Vector2 = INSTRUMENTS.get_size()
+	var texture_size := Vector2(1254, 1254)
 	if progress > 0.998:
 		var face := Rect2(center - Vector2.ONE * extent, Vector2.ONE * extent * 2.0)
-		target.draw_texture_rect_region(INSTRUMENTS, face, CHARGE_GLASS)
+		target.draw_texture_rect_region(INSTRUMENTS, face, _source_rect(INSTRUMENTS, CHARGE_GLASS))
 		return
 	var steps: int = maxi(2, ceili(progress * 44.0))
 	var polygon := PackedVector2Array([center])

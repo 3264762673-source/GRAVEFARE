@@ -2,6 +2,25 @@
   "schema_version": 1,
   "source_language": "en",
   "messages": {
+    "field.transfer_failed": {
+      "translations": {
+        "zh": "游戏资源加载失败，请检查网络连接。",
+        "en": "Could not load game files.",
+        "zh-hant": "遊戲資源載入失敗，請檢查網路連線。",
+        "ja": "ゲームデータを読み込めませんでした。",
+        "ko": "게임 파일을 불러올 수 없습니다.",
+        "id": "File game gagal dimuat.",
+        "de": "Spieldaten konnten nicht geladen werden.",
+        "fr": "Impossible de charger les fichiers du jeu.",
+        "es": "No se pudieron cargar los archivos del juego.",
+        "pt": "Não foi possível carregar os arquivos do jogo.",
+        "it": "Impossibile caricare i file di gioco.",
+        "pl": "Nie udało się wczytać plików gry.",
+        "tr": "Oyun dosyaları yüklenemedi.",
+        "th": "ไม่สามารถโหลดไฟล์เกมได้",
+        "nl": "Kan de spelbestanden niet laden."
+      }
+    },
     "after.replay": {
       "translations": {
         "zh": "回看《两声之后》",
@@ -6502,40 +6521,40 @@
     },
     "v2.menu.title": {
       "translations": {
-        "zh": "铁誓者 · 突围",
-        "en": "Iron Oath: Breakout",
-        "fr": "Serment de fer : Percée",
-        "es": "Juramento de Hierro: Ruptura",
-        "zh-hant": "鐵誓者 · 突圍",
-        "ja": "アイアン・オース:ブレイク",
-        "ko": "원제 : Iron Oath : Breakout",
-        "id": "Perbedaan Iron Oath: Breakout",
-        "de": "Iron Oath: Breakout",
-        "pt": "Oath de Ferro: Breakout",
-        "it": "Il gioco di Iron Oath: Breakout",
-        "pl": "Żelazny Oath: Breakout",
-        "tr": "Iron Oath: Kırılma",
-        "th": "เหล็ก Oath: Breakout",
-        "nl": "Iron Oath: Breakout - De afbreuk"
+        "zh": "七号，归队",
+        "en": "Last Train Out",
+        "fr": "Last Train Out",
+        "es": "Last Train Out",
+        "zh-hant": "七號，歸隊",
+        "ja": "Last Train Out",
+        "ko": "Last Train Out",
+        "id": "Last Train Out",
+        "de": "Last Train Out",
+        "pt": "Last Train Out",
+        "it": "Last Train Out",
+        "pl": "Last Train Out",
+        "tr": "Last Train Out",
+        "th": "Last Train Out",
+        "nl": "Last Train Out"
       }
     },
     "v2.menu.subtitle": {
       "translations": {
-        "zh": "IRON OATH: BREAKOUT",
-        "en": "IRON OATH: BREAKOUT",
-        "fr": "IRON OATH: BREAKOUT",
-        "es": "IRON OATH: BREAKOUT",
-        "zh-hant": "IRON OATH: BREAKOUT",
-        "ja": "アイアン・オース:ブレイク",
-        "ko": "철 오스 : 붕괴",
-        "id": "Perkembangan Iron Oath: Breakdown",
-        "de": "Iron Oath: Breakout",
-        "pt": "Ouvir: Ouvindo: Ouro",
-        "it": "Il ferro: il breakout",
-        "pl": "Żelazna oś: rozbój",
-        "tr": "Demir Yüzü: Breakout",
-        "th": "เหล็กหล่อ: breakout",
-        "nl": "Iron Oath: breakout"
+        "zh": "七号，归队",
+        "en": "LAST TRAIN OUT",
+        "fr": "LAST TRAIN OUT",
+        "es": "LAST TRAIN OUT",
+        "zh-hant": "七號，歸隊",
+        "ja": "LAST TRAIN OUT",
+        "ko": "LAST TRAIN OUT",
+        "id": "LAST TRAIN OUT",
+        "de": "LAST TRAIN OUT",
+        "pt": "LAST TRAIN OUT",
+        "it": "LAST TRAIN OUT",
+        "pl": "LAST TRAIN OUT",
+        "tr": "LAST TRAIN OUT",
+        "th": "LAST TRAIN OUT",
+        "nl": "LAST TRAIN OUT"
       }
     },
     "v2.menu.start": {
@@ -11765,21 +11784,21 @@
     },
     "menu.title": {
       "translations": {
-        "en": "BRAINROT.EXE",
-        "fr": "BRAINROT.EXE",
-        "es": "BRAINROT.EXE",
-        "zh": "脑腐清除计划 BRAINROT.EXE",
-        "zh-hant": "腦腐清除計劃 BRAINROT.EXE",
-        "ja": "BRAINROT.EXE",
-        "ko": "BRAINROT.EXE",
-        "id": "BRAINROT.EXE",
-        "de": "BRAINROT.EXE",
-        "pt": "BRAINROT.EXE",
-        "it": "BRAINROT.EXE",
-        "pl": "BRAINROT.EXE",
-        "tr": "BRAINROT.EXE",
-        "th": "BRAINROT.EXE",
-        "nl": "BRAINROT.EXE"
+        "en": "LAST TRAIN OUT",
+        "fr": "LAST TRAIN OUT",
+        "es": "LAST TRAIN OUT",
+        "zh": "七号，归队",
+        "zh-hant": "七號，歸隊",
+        "ja": "LAST TRAIN OUT",
+        "ko": "LAST TRAIN OUT",
+        "id": "LAST TRAIN OUT",
+        "de": "LAST TRAIN OUT",
+        "pt": "LAST TRAIN OUT",
+        "it": "LAST TRAIN OUT",
+        "pl": "LAST TRAIN OUT",
+        "tr": "LAST TRAIN OUT",
+        "th": "LAST TRAIN OUT",
+        "nl": "LAST TRAIN OUT"
       }
     },
     "objective.clear": {
@@ -12445,6 +12464,25 @@
         "tr": "Fare hassasiyeti",
         "th": "ความไวเมาส์",
         "nl": "Muisgevoeligheid"
+      }
+    },
+    "settings.ui_scale": {
+      "translations": {
+        "en": "Interface size",
+        "fr": "Taille de l’interface",
+        "es": "Tamaño de interfaz",
+        "zh": "界面大小",
+        "zh-hant": "介面大小",
+        "ja": "UIサイズ",
+        "ko": "인터페이스 크기",
+        "id": "Ukuran antarmuka",
+        "de": "UI-Größe",
+        "pt": "Tamanho da interface",
+        "it": "Dimensioni interfaccia",
+        "pl": "Rozmiar interfejsu",
+        "tr": "Arayüz boyutu",
+        "th": "ขนาดอินเทอร์เฟซ",
+        "nl": "Interfacegrootte"
       }
     },
     "settings.quality": {
@@ -18057,18 +18095,18 @@
         "zh": "七号，归队",
         "en": "LAST TRAIN OUT",
         "zh-hant": "七號，歸隊",
-        "ja": "最後の列車",
-        "ko": "마지막 열차",
-        "id": "Kereta Terakhir",
-        "de": "Der letzte Zug",
-        "fr": "Le dernier train",
-        "es": "El último tren",
-        "pt": "O último trem",
-        "it": "L’ultimo treno",
-        "pl": "Ostatni pociąg",
-        "tr": "Son Tren",
-        "th": "รถไฟขบวนสุดท้าย",
-        "nl": "De laatste trein"
+        "ja": "LAST TRAIN OUT",
+        "ko": "LAST TRAIN OUT",
+        "id": "LAST TRAIN OUT",
+        "de": "LAST TRAIN OUT",
+        "fr": "LAST TRAIN OUT",
+        "es": "LAST TRAIN OUT",
+        "pt": "LAST TRAIN OUT",
+        "it": "LAST TRAIN OUT",
+        "pl": "LAST TRAIN OUT",
+        "tr": "LAST TRAIN OUT",
+        "th": "LAST TRAIN OUT",
+        "nl": "LAST TRAIN OUT"
       }
     },
     "rail.oath": {
@@ -20544,20 +20582,20 @@
     "rail.window_title": {
       "translations": {
         "en": "Last Train Out",
-        "zh": "七号，归队 · 灰线末班车",
-        "zh-hant": "七號，歸隊 · 灰線末班車",
-        "ja": "最後の列車",
-        "ko": "마지막 열차",
-        "id": "Kereta Terakhir",
-        "de": "Der letzte Zug",
-        "fr": "Le dernier train",
-        "es": "El último tren",
-        "pt": "O último trem",
-        "it": "L’ultimo treno",
-        "pl": "Ostatni pociąg",
-        "tr": "Son Tren",
-        "th": "รถไฟขบวนสุดท้าย",
-        "nl": "De laatste trein"
+        "zh": "七号，归队",
+        "zh-hant": "七號，歸隊",
+        "ja": "Last Train Out",
+        "ko": "Last Train Out",
+        "id": "Last Train Out",
+        "de": "Last Train Out",
+        "fr": "Last Train Out",
+        "es": "Last Train Out",
+        "pt": "Last Train Out",
+        "it": "Last Train Out",
+        "pl": "Last Train Out",
+        "tr": "Last Train Out",
+        "th": "Last Train Out",
+        "nl": "Last Train Out"
       }
     },
     "field.last_light": {

@@ -14,7 +14,10 @@ func set_entry(key: String, value: Variant) -> SdkStorageResult:
 func delete(key: String) -> SdkStorageResult:
 	return _typed(await _owner.delete_entry(_name, key), true)
 func update(key: String, transform: Callable, guard: Callable = Callable(), visit_id: String = "") -> SdkStorageResult:
-	return _typed(await _owner.update_entry(_name, key, transform, {"world_visit_id": visit_id} if not visit_id.is_empty() else {}, guard), true)
+	var options := {"world_visit_id": visit_id} if not visit_id.is_empty() else {}
+	if _owner.has_method("_update_from_store"):
+		return _typed(await _owner._update_from_store(_name, key, transform, options, guard), true)
+	return _typed(await _owner.update_entry(_name, key, transform, options, guard), true)
 func resolve_write(key: String, operation_id: String, attempt_id: String, replay_guard: Callable = Callable()) -> SdkStorageResult:
 	return _typed(await _owner.resolve_write(_name, key, operation_id, attempt_id, replay_guard), true)
 

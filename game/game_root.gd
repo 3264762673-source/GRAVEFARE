@@ -137,6 +137,7 @@ var _teach_tier: int = 0
 @onready var pause_menu: Control = $MenuLayer/PauseMenu
 @onready var settings: GameSettings = $GameSettings
 @onready var graphics: GraphicsQuality = $GraphicsQuality
+@onready var _delivery: Node = get_parent().get_node_or_null("FieldDelivery")
 @onready var _entry_warmup: Node = $EntryWarmup
 @onready var desktop_input: Node = $Player/DesktopInput
 @onready var tutorial: TutorialCard = $TutorialLayer/Tutorial
@@ -331,7 +332,8 @@ func _staged_boot() -> void:
 		hall_parts = _hide_level_parts(level)
 	elif _mobile_entry:
 		_prefetch_hands()
-		MobileEntry.prepare_belfry_data(tree, induction_path, _belfry_data)
+		if _delivery == null or (_delivery.mounted("field") and _delivery.mounted("map1")):
+			MobileEntry.prepare_belfry_data(tree, induction_path, _belfry_data)
 	var boot_level: Node = world if _station_entry else level
 	open_main_menu()
 	_boot_veil.call(&"set_progress", 0.5 if _station_entry else 0.2)
@@ -734,6 +736,10 @@ func _prefetch_hands() -> void:
 
 
 func _prefetch_field(chapter: int) -> void:
+	if _delivery != null and (not _delivery.mounted("field") or not _delivery.mounted("map%d" % chapter)):
+		if not _access_busy() and chapter in [1, 2]:
+			_delivery.prefetch(chapter)
+		return
 	if _web_programs != null and chapter in [1, 2, 3, 4, 5] and not _access_busy():
 		_web_programs.menu(chapter)
 	if chapter == 1 and _belfry_data.reading:
@@ -817,7 +823,7 @@ func _reading_from(request: int, cover: CanvasLayer, from: int, previous: GameLe
 func _read_scene(path: String, chapter: int = 0, from: int = 0) -> PackedScene:
 	var request := _field_request
 	var showing := from > 0 and chapter == from + 1 and _departing(from, level)
-	var covered := showing or chapter >= 3 or (chapter > 0 and (_mobile_entry or OS.has_feature("web")))
+	var covered := (_delivery != null and chapter > 0) or showing or chapter >= 3 or (chapter > 0 and (_mobile_entry or OS.has_feature("web")))
 	var current := Callable()
 	if covered and boot_veil_scene != null and DisplayServer.get_name() != "headless":
 		menus.field_loading = true
@@ -828,6 +834,12 @@ func _read_scene(path: String, chapter: int = 0, from: int = 0) -> PackedScene:
 		add_child(_field_cover)
 		_field_cover.get_node("Veil").mouse_filter = Control.MOUSE_FILTER_STOP
 		_field_progress(0.0)
+		if _delivery != null and chapter > 0:
+			if not await _delivery.require_groups(["field", "map%d" % chapter], _field_cover, false):
+				return null
+			if not is_inside_tree() or request != _field_request or not is_instance_valid(_field_cover):
+				return null
+			$CampaignScore.prepare_chapter(chapter)
 		if _web_programs != null:
 			_web_programs.cover(chapter, _field_cover)
 		if showing:
@@ -999,6 +1011,8 @@ func _enter_induction(path: String, chapter: int, bookmark: StringName, from: in
 	if from == 0 or not is_instance_valid(_field_cover):
 		get_tree().paused = false
 	_mount_level(scene, false, bookmark)
+	if _delivery != null:
+		_delivery.projection(chapter)
 	if is_instance_valid(_field_cover):
 		var channel: Node = level.get_node("Orders")
 		if _mobile_entry or OS.has_feature("web"):

@@ -1,0 +1,81 @@
+extends SceneTree
+## External caller. Run against --main-pack with only the SDK pack directory
+## available over HTTP. Never mount PCKs by hand or simulate an entitlement.
+
+const STOPS := [
+	"res://game/induction/FieldBelfry.tscn",
+	"res://game/greyline/foundry/FieldFoundry.tscn",
+	"res://game/greyline/yard/FieldRailyard.tscn",
+	"res://game/greyline/archive/FieldReliquary.tscn",
+	"res://game/greyline/dawn/FieldDawn.tscn",
+]
+var failed := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _expect(ok: bool, what: String) -> void:
+	if not ok:
+		failed += 1
+		push_error(what)
+
+
+func _run() -> void:
+	var host := Node.new()
+	root.add_child(host)
+	var api := load("res://game/greyline/quality/field_delivery.gd")
+	var delivery: Node = api.install(host)
+	if delivery == null:
+		push_error("Expected a streamed export")
+		quit(1)
+		return
+	var start := Time.get_ticks_msec()
+	var args := OS.get_cmdline_user_args()
+	if "--offline-check" in args:
+		_expect(not await delivery.require_groups(["station"], null, true), "offline request returned success")
+		_expect(not delivery.mounted("station"), "offline content was mounted")
+		print("STREAM_OFFLINE_RESULT failures=", failed)
+		quit(failed)
+		return
+	if "--all-packs" in args:
+		for group in delivery._groups:
+			var ready: bool = await delivery.require_groups([group], null, false)
+			_expect(ready, "Unable to fetch " + group)
+			print("STREAM_GROUP ", group, " ", ready)
+	elif not await delivery.require_groups(["station"], null, true):
+		push_error("Station unavailable")
+		quit(1)
+		return
+	print("STREAM_STATION ", Time.get_ticks_msec() - start)
+	var game := load("res://game/GameRoot.tscn") as PackedScene
+	_expect(game != null and game.can_instantiate(), "GameRoot failed")
+	var menu := load("res://game/v2/menu/V2MainMenu.tscn") as PackedScene
+	_expect(menu != null and menu.can_instantiate(), "Menu failed")
+	var score: Node = load("res://audio/greyline_music/campaign_score.gd").new()
+	for c in range(1,6):
+		var group := "map%d" % c
+		_expect(await delivery.require_groups(["field", group], null, false), group)
+		_expect(delivery.mounted(group), "Not mounted " + group)
+		score.prepare_chapter(c)
+		var level := load(STOPS[c-1]) as PackedScene
+		_expect(level != null and level.can_instantiate(), STOPS[c-1])
+		if c > 1:
+			for stems in [score.chapters, score.kits, score.basses, score.riffs]:
+				_expect(stems[c-2] != null, "Missing chapter stem")
+		print("STREAM_MAP ", c, " ", level != null)
+		await process_frame
+	score.free()
+	if "--films" in args:
+		for c in range(1,6):
+			await delivery.projection(c)
+			var stem := "after_two_taps" if c == 5 else "transit%d%d" % [c, c+1]
+			for ext in ([".ogv"] if c == 5 else [".ogv", "_tail.ogv"]):
+				var movie: String = delivery.movie(stem + ext)
+				_expect(not movie.is_empty() and load(movie) is VideoStream, stem)
+				print("STREAM_MOVIE ", stem + ext, " ", FileAccess.get_sha256(movie))
+	print("STREAM_RESULT failures=", failed)
+	host.queue_free()
+	await process_frame
+	quit(0 if failed == 0 else 1)
