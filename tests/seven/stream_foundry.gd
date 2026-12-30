@@ -182,6 +182,39 @@ func _stay_in_menu(menu: Node) -> bool:
 	return _only_station()
 
 
+## Alternate the actual chapter buttons in a single process. The station
+## keeps the current map as a backdrop until the next map takes its place.
+func _revisit(menu: Node) -> bool:
+	game.settings.can_save = false
+	var previous: WeakRef
+	for cycle in range(1, 9):
+		for chapter in [1, 2]:
+			_click(menu.induction_button if chapter == 1 else menu.foundry_button)
+			if not await _play(chapter):
+				return false
+			for frame in 30:
+				await RenderingServer.frame_post_draw
+			var retained := previous != null and previous.get_ref() != null
+			print("MEMORY_CYCLE ", JSON.stringify({
+				"stage": "round%d_play%d" % [cycle, chapter],
+				"unix_ms": roundi(Time.get_unix_time_from_system() * 1000),
+				"prev_level_alive": retained, "nodes": get_node_count(),
+				"resources": Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT),
+				"static": OS.get_static_memory_usage(),
+				"texture": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED),
+				"buffer": RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED),
+			}))
+			if retained or (cycle == 1 and chapter == 1 and delivery.mounted("map2")):
+				return false
+			previous = weakref(game.level)
+			game.open_main_menu()
+			for frame in 12:
+				await RenderingServer.frame_post_draw
+			if not paused or not game.menus.v2_menu_visible():
+				return false
+	return delivery.mounted("map2") and _check_pickup()
+
+
 func _run() -> void:
 	if not OS.get_environment("CHECK_OUT").is_absolute_path() \
 			or not OS.get_user_data_dir().begins_with(OS.get_environment("CHECK_OUT") + "/"):
@@ -220,7 +253,9 @@ func _run() -> void:
 	var menu: Node = game.menus.v2_main_menu()
 	var args := OS.get_cmdline_user_args()
 	var ok := true
-	if "--menu-only" in args:
+	if "--revisit" in args:
+		ok = await _revisit(menu)
+	elif "--menu-only" in args:
 		ok = await _stay_in_menu(menu)
 	elif "--direct" in args:
 		_mark("click2")
@@ -231,7 +266,7 @@ func _run() -> void:
 		ok = await _play(1)
 		if ok and "--entry-only" not in args:
 			ok = await _clear_belfry()
-	if ok and "--entry-only" not in args and "--menu-only" not in args:
+	if ok and "--entry-only" not in args and "--menu-only" not in args and "--revisit" not in args:
 		var first_player: Node = game.player
 		ok = await _play(2)
 		if first_player != null:

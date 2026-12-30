@@ -279,6 +279,7 @@ var _boot_veil: Node
 var _booting: bool = false
 const MobileEntry = preload("res://game/greyline/quality/mobile_entry.gd")
 const SurfaceWarm := preload("res://game/greyline/quality/SurfaceWarm.tscn")
+const SurfacePrograms := preload("res://game/greyline/quality/surface_warm.gd")
 var _mobile_entry := MobileEntry.enabled()
 var _station_entry := MobileEntry.enabled()
 var _belfry_data := MobileEntry.BelfryData.new()
@@ -1176,6 +1177,7 @@ func _prime_field_surfaces(target: Node, channel: Node) -> void:
 		await RenderingServer.frame_post_draw
 		if not is_instance_valid(target) or level != target:
 			return
+	SurfacePrograms.retain_chapter(target, graphics.tier)
 	channel.waiting_for_surfaces = false
 
 

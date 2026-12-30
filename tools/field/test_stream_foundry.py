@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import statistics
 import subprocess
 import sys
 import threading
@@ -44,6 +45,26 @@ def rss_reader():
                 return None
         return read
     return lambda pid: None
+
+
+def revisit_report(text, samples, launch_ms):
+    rows = [json.loads(s) for s in re.findall(r"^MEMORY_CYCLE (.*)$", text, re.M)]
+    for row in rows:
+        elapsed = row["unix_ms"] - launch_ms
+        offset, resident = min(samples, key=lambda s: abs(s[0] - elapsed))
+        if resident is None or abs(offset - elapsed) > 100:
+            raise RuntimeError(f"No aligned RSS sample for {row['stage']}")
+        row["rss_mib"] = round(resident / 1048576, 2)
+    expected = [f"round{i}_play{chapter}" for i in range(1, 9) for chapter in (1, 2)]
+    if [row["stage"] for row in rows] != expected:
+        raise RuntimeError("Incomplete chapter revisit route")
+    # First visits populate caches. Compare like-for-like playable frames
+    # from rounds 2 through 8, allowing for allocator noise on either map.
+    slopes = {}
+    for chapter in (1, 2):
+        series = [row["rss_mib"] for row in rows[chapter + 1::2]]
+        slopes[chapter] = round(statistics.linear_regression(range(2, 9), series).slope, 2)
+    return dict(samples=rows, mib_per_round=slopes)
 
 
 def run(engine, pack, out, flags, later=False, concurrency=None, chunk=262144):
@@ -129,6 +150,12 @@ def run(engine, pack, out, flags, later=False, concurrency=None, chunk=262144):
             or (later and ("later=true" not in text or "later_00" not in cold))
             or re.search(r"(?m)^(?:SCRIPT |SHADER )?ERROR:", text)):
         raise RuntimeError(f"Cold check failed. Inspect {out / 'log'} and trace.json")
+    if "--revisit" in flags:
+        memory = revisit_report(text, samples, unix_ms)
+        (out / "revisit.json").write_text(json.dumps(memory, indent=2))
+        print("Revisit RSS MiB/round", memory["mib_per_round"])
+        if max(memory["mib_per_round"].values()) > 4.0:
+            raise RuntimeError(f"Persistent RSS growth. Inspect {out / 'revisit.json'}")
 
 
 if __name__ == "__main__":
@@ -141,15 +168,16 @@ if __name__ == "__main__":
     mode.add_argument("--direct", action="store_true")
     mode.add_argument("--entry-only", action="store_true")
     mode.add_argument("--menu-only", action="store_true")
+    mode.add_argument("--revisit", action="store_true", help="Measure eight Belfry and Foundry cycles")
     mode.add_argument("--station-concurrency", type=int, choices=[1, 2, 3, 4])
     parser.add_argument("--chunk-bytes", type=int, default=262144)
     parser.add_argument("--include-entry", action="store_true", help="Also time field + map1 in the SDK probe")
     opts = parser.parse_args()
     if opts.include_entry and not opts.station_concurrency:
         parser.error("--include-entry requires --station-concurrency")
-    if opts.later_fixture and (opts.entry_only or opts.station_concurrency or opts.menu_only):
+    if opts.later_fixture and (opts.entry_only or opts.station_concurrency or opts.menu_only or opts.revisit):
         parser.error("The later fixture requires a chapter 2 visit")
-    flags = [flag for flag in ("--direct", "--entry-only", "--menu-only", "--include-entry")
+    flags = [flag for flag in ("--direct", "--entry-only", "--menu-only", "--include-entry", "--revisit")
              if getattr(opts, flag[2:].replace("-", "_"))]
     run(opts.engine, opts.pack.resolve(), opts.out.resolve(), flags, opts.later_fixture,
         opts.station_concurrency, opts.chunk_bytes)

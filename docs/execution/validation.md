@@ -1,5 +1,13 @@
 # GRAVEFARE • editorial review log
 
+## 30 December · chapter revisit memory
+
+See [G2-MEM](G2-MEM.md) for the controlled runs, cost of the first transition, [per-cycle measurements](G2-MEM/measurements.json) and replay instructions. This is a local memory regression check for the mobile client. It does not certify device performance or release readiness.
+
+- MEM-1 passed on the local mobile-low delivery. Eight visits to each chapter reached control, released the prior level and preserved chapter 2 pickup textures. The two RSS slopes fell from 15.76 and 14.79 to 2.10 and 2.00 MiB per cycle. First-clear peak RSS rose by 25.17 MiB. Raw logs are archived locally in `export/G2-qa-0680e271/memory-evidence.zip`.
+- MEM-2 retains existing gameplay, prewarm, transit, payment and delivery expectations. The old all-weapons assertion failed eight times. The replacement checks each required model, the yard and bridge unlock order and the legacy-only exclusion. The rendered source route 1212 passed 152 checks in `20261230-203438-g2-mem-mobile-cc75`. The initial menu and first chapter still showed loading frame gaps above 500 ms. This run did not exercise paid chapters 3–5.
+- MEM-3 passed the final Godot 4.7.2 script compilation (1962 scripts, `20261230-204155-scripts-fb97`, no source changes), headless transit (57, `20261230-204222-g2-mem-transit-e3ed`) and tier reentry (266, `20261230-204222-g2-mem-tier-297a`). Offline code analysis lacked WebRTC API data. The fresh three-profile export passed the 140-file check. Compatibility passed first-clear and direct Foundry entry with a later-pack fixture. Forward Mobile with Metal and argument buffers disabled reached first control on Mac. Low-RAM Android, iPhone, full Web and sustained thermal tests remain unverified.
+
 ## 30 December · chapter video verification
 
 The [verification record](G2-local-1230/verification.json) lists the OGV sizes, hashes, frame dimensions, frame rates and local run IDs. The nine campaign files went from 63,735,220 to 18,313,203 bytes. All eleven game videos including the two unchanged legacy clips total 25,356,730 bytes. The largest transition with its loop uses 3,810,666 bytes, or 3,811,262 bytes in the two local Godot reel resources. These are media sizes before any outer pack overhead.
