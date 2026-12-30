@@ -12,6 +12,7 @@ signal ending_requested()
 ## V2 marine mission start (main menu "Start mission", V2 end-screen "Play again").
 signal mission_requested()
 signal field_selected(chapter: int)
+signal station_activated()
 signal induction_requested()
 signal foundry_requested()
 signal through_requested(chapter: int)
@@ -629,6 +630,10 @@ func v2_menu_visible() -> bool:
 	return (_v2_menu.root as Control).visible
 
 
+func can_showcase() -> bool:
+	return v2_menu_visible() and not _v2_choosing and not field_loading and menu_backdrop() != null
+
+
 func _on_v2_choice(choice: StringName, index: int = -1) -> void:
 	if _v2_choosing or field_loading:
 		return
@@ -703,6 +708,7 @@ func _attach_backdrop() -> void:
 		level.add_child(_backdrop)
 	_backdrop.global_transform = anchor.global_transform
 	_backdrop.call(&"activate")
+	station_activated.emit()
 	_root_mark(&"backdrop_attach", t_add)
 
 

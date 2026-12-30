@@ -49,7 +49,7 @@ func run() -> void:
 	var todo := []
 	var chapter := []
 	for p in cat.packs:
-		if "--include-entry" in OS.get_cmdline_user_args() and p.id.get_slice("_", 0) in ["field", "map1"]:
+		if "--include-entry" in OS.get_cmdline_user_args() and p.id.get_slice("_", 0) in ["field", "showcase", "map1"]:
 			chapter.append(p.id)
 		if p.id.begins_with("station_"):
 			todo.append(p.id)

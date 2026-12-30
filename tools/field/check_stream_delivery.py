@@ -56,9 +56,7 @@ def verify(root: Path, source: Path):
             for path in pack['files']:
                 key = path.casefold()
                 if pack['id'].startswith('station_') and key.startswith((
-                        'res://assets/models/enm-', 'res://assets/models/wpn-', 'res://assets/models/pick-',
-                        'res://assets/models/v2-brute/', 'res://assets/models/v2-bloater/',
-                        'res://assets/models/v2-xeno/', 'res://assets/models/v2-spitter/',
+                        'res://assets/models/',
                         'res://assets/client/greyline/armory/', 'res://audio/field_takes/',
                         'res://audio/voice/', 'res://audio/rail_english/')):
                     raise ValueError(f"Combat asset in station: {path}")
@@ -71,8 +69,16 @@ def verify(root: Path, source: Path):
             key = pack['id'].split('_')[0]
             groups[key] = groups.get(key,0) + len(archive)
         if not {'station','field','map1','map2','map3','map4','map5','film2','film3',
-                'film4','film5','epilogue','type'}.issubset(groups):
+                'film4','film5','epilogue','type','showcase'}.issubset(groups):
             raise ValueError(f"Missing required groups in {name}")
+        if (sum(p['id'].startswith('station_') for p in packs) > 2
+                or sum(p['id'].startswith('showcase_') for p in packs) < 3):
+            raise ValueError(f"Unexpected station and display pack boundaries in {name}")
+        for path in ('FieldRegalia/performer.res', 'Spanwatch/Stamp.res', 'V2-MARINE-HD/v2_marine_anims.tres',
+                     'V2-BOLTER/V2-BOLTER.glb.import', 'V2-BOLTER/V2-BOLTER_0.jpg.import',
+                     'V2-CHAINSWORD/V2-CHAINSWORD.glb.import', 'V2-CHAINSWORD/V2-CHAINSWORD_0.jpg.import'):
+            if owners.get('assets/models/' + path) != 'showcase':
+                raise ValueError(f"{name}: missing display dependency {path}")
         if {'route', 'freight', 'wings'}.intersection(groups):
             for path, expected_group in CHAPTER_ASSETS.items():
                 if owners.get(path) != expected_group:

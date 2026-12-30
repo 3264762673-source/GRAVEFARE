@@ -18,8 +18,8 @@ signal armor_tier_applied(tier: int)
 @export var death_screen_delay: float = 1.2
 ## V2 marine mission (docs/design_v2.md): the main menu's "Start mission" loads this level.
 @export_file("*.tscn") var v2_level_path: String = "res://game/v2/level/V2Hall.tscn"
-@export var v2_bolter: WeaponData = preload("res://game/v2/weapons/bolter.tres")
-@export var v2_chainsword: WeaponData = preload("res://game/v2/weapons/chainsword.tres")
+@export var v2_bolter: WeaponData
+@export var v2_chainsword: WeaponData
 @export var v2_bolter_reserve: int = 216
 ## D-39: spare rounds for the calibers of the hall pickups that carry no reserve of their own
 ## (pistol 9x19, AK 5.45x39, pump 12x70). V2 has no ammo drops, so without this those three run dry
@@ -177,6 +177,12 @@ func _set_window_title() -> void:
 
 
 func _bind_field_player() -> void:
+	# Both WeaponData resources load the real models. In a split build the
+	# player is bound only after the shared field dependencies have mounted.
+	if v2_bolter == null:
+		v2_bolter = load("res://game/v2/weapons/bolter.tres")
+	if v2_chainsword == null:
+		v2_chainsword = load("res://game/v2/weapons/chainsword.tres")
 	if induction_sniper == null:
 		induction_sniper = load("res://game/induction/star_rail.tres")
 	feedback.camera = player.camera
@@ -208,6 +214,8 @@ func _ready() -> void:
 	menus.start_requested.connect(_on_start_requested)
 	if _station_entry:
 		menus.station_anchor = $World/QuayAnchor
+		if _delivery != null and DisplayServer.get_name() != "headless":
+			menus.station_activated.connect(_prepare_showcase)
 	if _mobile_entry:
 		menus.field_selected.connect(_prefetch_field)
 	menus.induction_requested.connect(start_induction)
@@ -288,6 +296,7 @@ var _prefetching := false
 var _mobile_shapes: Array[MeshLibrary] = []
 var _field_cover: CanvasLayer
 var _field_request := 0
+var _showcase_epoch := 0
 var _web_programs: Node
 var _read_share := 0.0
 var _prefetched: PackedScene
@@ -508,6 +517,38 @@ func _boot_finish(backdrop: Node3D, hall_parts: Array[Node3D]) -> void:
 	# A quick chapter selection can interrupt warm-up. Never replace its score.
 	if $CampaignScore.web_audio and menus.call(&"v2_menu_visible"):
 		$CampaignScore.show_menu()
+
+
+func _showcase_current(epoch: int, request: int) -> bool:
+	return is_inside_tree() and not is_queued_for_deletion() and epoch == _showcase_epoch \
+			and request == _field_request and menus.can_showcase() and not _access_busy()
+
+
+func _prepare_showcase() -> void:
+	if _delivery == null or DisplayServer.get_name() == "headless" or not menus.can_showcase():
+		return
+	if menus.menu_backdrop().get(&"marine") != null:
+		return
+	_showcase_epoch += 1
+	var current := _showcase_current.bind(_showcase_epoch, _field_request)
+	# A quick selection during the veil fade belongs to the chapter. Give the
+	# unveiled menu a full draw before starting even a cached display request.
+	while _booting or has_node(^"BootVeil"):
+		await get_tree().process_frame
+		if not current.call():
+			return
+	await RenderingServer.frame_post_draw
+	await get_tree().process_frame
+	if not current.call() or not await _delivery.request_showcase(current):
+		return
+	if not current.call():
+		return
+	var scene := await MobileEntry._stage(get_tree(), MobileEntry.STATION_DISPLAY, Callable(), current) as PackedScene
+	if not current.call() or scene == null or not scene.can_instantiate():
+		return
+	await _entry_warmup.prepare_showcase(scene, current)
+	if current.call():
+		menus.menu_backdrop().call(&"attach_showcase", scene)
 
 
 ## Hall parts the staged boot reveals one by one: visible 3D children of the level, expanded two
@@ -999,6 +1040,7 @@ func start_induction(chapter: int = 1, source: String = "select", from: int = 0)
 	if not allowed or previous != level or (from > 0 and not _departing(from, previous)):
 		if is_instance_valid(campaign_metrics):
 			campaign_metrics.cancel("blocked")
+		_prepare_showcase()
 		return
 	var bookmark: StringName = &""
 	if chapter == 2 and settings.furnace_first != &"":
@@ -1013,6 +1055,7 @@ func start_induction(chapter: int = 1, source: String = "select", from: int = 0)
 		if is_instance_valid(campaign_metrics):
 			campaign_metrics.choosing(choice)
 		if choice == &"back":
+			_prepare_showcase()
 			return
 		if choice == &"return":
 			from = 0
@@ -1048,6 +1091,7 @@ func _enter_induction(path: String, chapter: int, bookmark: StringName, from: in
 		if campaign_metrics != null:
 			campaign_metrics.cancel("load_error")
 		_close_field_cover("fail" if scene == null and previous == level else "close")
+		_prepare_showcase()
 		if previous == level and is_instance_valid(focus) and focus.is_visible_in_tree():
 			focus.grab_focus()
 		return

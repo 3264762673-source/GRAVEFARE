@@ -7,7 +7,7 @@ class DeliveryProbe extends "res://game/greyline/quality/field_delivery.gd":
 	func mounted(_group: String) -> bool:
 		return false
 
-	func _batch(groups: Array, _panel: Node = null, _epoch: int = -1) -> String:
+	func _batch(groups: Array, _panel: Node = null, _epoch: int = -1, _current: Callable = Callable()) -> String:
 		requests.append(groups.duplicate())
 		return ""
 
@@ -45,6 +45,15 @@ func _run() -> void:
 	ok = ok and delivery._required_groups(["field", "map4"]) == ["field", "map4", "route", "wings"]
 	ok = ok and delivery._required_groups(["field", "map5"]) == ["field", "map5", "route", "freight", "wings", "report"]
 	ok = ok and delivery._required_groups(["map3", "map4", "route"]) == ["map3", "map4", "route", "freight", "wings"]
+	delivery._groups["showcase"] = ["showcase_00", "showcase_01", "showcase_02"]
+	ok = ok and delivery._required_groups(["station"]) == ["station"]
+	ok = ok and delivery._required_groups(["field", "map1"]) == ["field", "map1", "showcase"]
+	ok = ok and delivery._required_groups(original) == ["field", "map2", "showcase", "later"]
+	ok = ok and delivery._required_groups(["field", "showcase"]) == ["field", "showcase"]
+	ok = ok and not await delivery.request_showcase(func() -> bool: return false)
+	ok = ok and delivery.requests == expected
+	ok = ok and await delivery.request_showcase(func() -> bool: return true)
+	ok = ok and delivery.requests.back() == ["showcase"]
 	print("STREAM_GROUP_RESULT ok=", ok, " requests=", delivery.requests)
 	delivery.free()
 	quit(0 if ok else 1)

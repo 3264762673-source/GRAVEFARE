@@ -116,6 +116,13 @@ func _run() -> void:
 		"size": str(root.size), "scale": root.scaling_3d_scale, "fps_cap": Engine.max_fps})
 	u.data["boot"] = game.boot_steps.duplicate(true)
 	u.check(game.menus.menu_backdrop() != null and paused, "station camera active")
+	if game._delivery == null:
+		var quay: Node = game.menus.menu_backdrop()
+		u.check(quay != null and quay.has_node("Marine/AnimationPlayer") and quay._idle.is_playing(),
+				"local station keeps the authored actor")
+		for weapon: Resource in [game.v2_bolter, game.v2_chainsword]:
+			var model: PackedScene = weapon.get(&"model_scene") if weapon != null else null
+			u.check(model != null and model.can_instantiate(), "local weapon model bound with player")
 	if game._mobile_entry:
 		for path: String in [game.induction_path, game.foundry_path, game.mail_path, game.registry_path, game.dawn_path]:
 			u.check(not ResourceLoader.has_cached(path), "no chapter mounted or retained at the station: " + path)

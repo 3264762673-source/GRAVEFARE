@@ -5,6 +5,7 @@ extends RefCounted
 # Reserve the rest of a 30 Hz frame for drawing and input while covered.
 const STEP_USEC := 18000
 const DEPTH := 3
+const STATION_DISPLAY := "res://game/v2/menu/StationDisplay.tscn"
 
 # These scene-owned animation libraries contain only Animation subresources.
 # Reading them in parallel keeps large text parsing out of the scripted scene
@@ -84,9 +85,6 @@ static func mount(parent: Node, path: String) -> Node:
 			return null
 		if not is_instance_valid(parent) or not parent.is_inside_tree():
 			return null
-		if enabled():
-			# Only the marine is displayed on the quay in streamed builds.
-			await _join_animations(tree, _queue_animations([BOOT_ANIMATIONS[0]]), held)
 	var scene: PackedScene
 	if is_instance_valid(cover) and enabled():
 		scene = await _stage(tree, path, func(value: float) -> void:
@@ -191,6 +189,8 @@ static func _stage(tree: SceneTree, path: String, progress: Callable, current: C
 	var pending: Array[String] = []
 	if path == "res://game/induction/FieldBelfry.tscn":
 		pending = _queue_animations(BELFRY_ANIMATIONS)
+	elif path == STATION_DISPLAY:
+		pending = _queue_animations([BOOT_ANIMATIONS[0]])
 	_collect(path, 0, {}, steps, leaves)
 	var total := steps.size() + leaves.size()
 	if serial():

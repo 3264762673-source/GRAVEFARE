@@ -77,6 +77,35 @@ def defer_field_nodes(lines, names=FIELD_NODES):
             any(line.endswith(f'id="{key}"]') for key in deferred.values()))]
 
 
+DISPLAY_SCENE = 'game/v2/menu/StationDisplay.tscn'
+
+
+def defer_showcase(target):
+    """Extract the authored marine as a unit, retaining its nested overrides."""
+    backdrop = target / 'game/v2/menu/MenuBackdrop.tscn'
+    source = backdrop.read_text()
+    start = source.index('[node name="Marine" parent="."')
+    end = source.index('[node name="Lights" ', start)
+    nodes = source[start:end]
+    livery = source[source.index('[sub_resource type="ShaderMaterial" id="Livery"]'):
+                    source.index('[sub_resource type="ShaderMaterial" id="FloorMat"]')]
+    editable = re.findall(r'^\[editable path="Marine(?:/[^"]+)?"\]\n?', source, re.M)
+    ids = set(re.findall(r'ExtResource\("([^"]+)"\)', nodes + livery))
+    refs = [line for line in source.splitlines(keepends=True) if line.startswith('[ext_resource ')
+            and any(line.endswith(f'id="{key}"]\n') for key in ids)]
+    if len(refs) != len(ids) or not editable or '2_marine' not in ids:
+        raise ValueError('MenuBackdrop display dependencies changed')
+    base = source.replace(nodes, '').replace(livery, '')
+    for line in refs + editable:
+        base = base.replace(line, '')
+    if ids.intersection(re.findall(r'ExtResource\("([^"]+)"\)', base)):
+        raise ValueError('Station references a deferred display dependency')
+    (target / DISPLAY_SCENE).write_text('[gd_scene format=3]\n\n' + ''.join(refs) + '\n'
+                                        + livery + '[node name="StationDisplay" type="Node3D"]\n\n'
+                                        + nodes + ''.join(editable))
+    backdrop.write_text(base)
+
+
 def configure(target, local_web=False):
     # As in the existing private exporter, keep text scenes intact. The
     # 4.7.2 NativeFixed converter retains dependencies at shutdown.
@@ -109,6 +138,7 @@ def configure(target, local_web=False):
         line.startswith(('kits = Array[AudioStream]', 'riffs = Array[AudioStream]', 'basses = Array[AudioStream]',
                          'chapters = Array[AudioStream]', 'home = ExtResource("score_home")')))]
     scene.write_text('\n'.join(defer_field_nodes(lines))+'\n')
+    defer_showcase(target)
     # GameRoot._configure_mode mutes the old root/sudo taunts in every
     # campaign chapter. Keep the slot, without loading those seventy takes.
     # ECHO and the campaign's radio use independent players.
@@ -150,6 +180,10 @@ def owners(root):
     # from other scripts still preclude chapter-exclusive ownership.
     visit('game/GameRoot.tscn', 0)
     station = set(seen)
+    visit(DISPLAY_SCENE, 0)
+    showcase = set(seen) - station
+    # GLB-extracted images and the dynamic bolter trim are not text edges.
+    showcase.update(Path(__file__).with_name("station_assets.txt").read_text().splitlines())
     for path in re.findall(r'instance_placeholder="res://([^"]+)"', (root/'game/GameRoot.tscn').read_text()):
         visit(path, 0)
     for k in ['game/induction/passage/SouthPassage.tscn', 'game/induction/star_rail.tres',
@@ -162,7 +196,7 @@ def owners(root):
     for folder in ['game','effects','audio','ui','client']:
         for path in (root / folder).rglob('*.gd'):
             visit(path.relative_to(root).as_posix(),0)
-    return seen, station, chapters
+    return seen, station, chapters, showcase
 
 
 def field_group(path, owners, chapters):
@@ -256,14 +290,27 @@ def conservative_bins(files):
     return bins
 
 
+def showcase_bins(files):
+    # WebFixed expands the armour albedo alone to 3.83 MB. Keep it apart
+    # from the skinned model + animation and the equipped props/textures.
+    albedo, rig, equipment = [], [], []
+    for item in files:
+        path = item[0][0]
+        if path.startswith('assets/models/V2-MARINE-HD/'):
+            (albedo if path.endswith('.jpg') else rig).append(item)
+        else:
+            equipment.append(item)
+    if not all((albedo, rig, equipment)):
+        raise ValueError('Incomplete station display')
+    return [b for group in (albedo, rig, equipment) for b in balanced_bins(group)]
+
+
 def rules(root):
     groups = collections.defaultdict(list)
     balanced = {'station', 'field', 'freight', 'route', 'wings', 'classic',
                 'map1', 'map2', 'map3', 'map4', 'map5'}
     ammo = {}
-    owner, station, chapters = owners(root)
-    # GLB-extracted images and dynamic menu references are not text edges.
-    station.update(Path(__file__).with_name("station_assets.txt").read_text().splitlines())
+    owner, station, chapters, showcase = owners(root)
     omit = re.search('(?m)^exclude_filter="(.*)"', (root/'export_presets.cfg').read_text())[1].split(',')
     ignore = re.compile('|'.join(fnmatch.translate(pattern) for pattern in omit))
     for folder in ('assets','audio','game','effects','ui'):
@@ -300,7 +347,9 @@ def rules(root):
                 group = 'map'+str(next(iter(owner[path])))
             elif path.startswith(('assets/v2_bastion/','assets/v2_foundry/','assets/v2_reliquary/','assets/v2_spire/','game/d54/','audio/music/')) and not owner[path]:
                 group = 'classic'
-            if group == 'station' and path not in station:
+            if path in showcase:
+                group = 'showcase'
+            elif group == 'station' and path not in station:
                 group = 'field'
             if group == 'field':
                 group = field_group(path, owner[path], chapters.get(path, set()))
@@ -327,8 +376,11 @@ def rules(root):
     packs = []
     for name, files in sorted(groups.items()):
         # Mixed archive formats need additional space for the high profile.
-        budget = 7_000_000 if name == 'classic' else 8_000_000
-        bins = balanced_bins(files, budget) if name in balanced else conservative_bins(files)
+        budget = {'classic': 7_000_000, 'station': 5_000_000}.get(name, 8_000_000)
+        if name == 'showcase':
+            bins = showcase_bins(files)
+        else:
+            bins = balanced_bins(files, budget) if name in balanced else conservative_bins(files)
         print(name,sum(len(x[0]) for x in files),len(bins),sum(x[1] for x in files)//1000)
         for i, (_,_,names) in enumerate(bins):
             packs.append(dict(id=f'{name}_{i:02}', include=sorted(names),

@@ -61,6 +61,16 @@ func _click(button: Button) -> void:
 		Input.parse_input_event(event)
 
 
+func _weapons_ready() -> bool:
+	for weapon: Resource in [game.v2_bolter, game.v2_chainsword]:
+		if weapon == null:
+			return false
+		var model := weapon.get(&"model_scene") as PackedScene
+		if model == null or not model.can_instantiate():
+			return false
+	return true
+
+
 func _play(chapter: int) -> bool:
 	var deadline := Time.get_ticks_msec() + 120000
 	while Time.get_ticks_msec() < deadline and not failed:
@@ -76,7 +86,7 @@ func _play(chapter: int) -> bool:
 				and game.player.camera.current and game.gameplay_hud_visible() and not game.ticket.visible \
 				and game.player.input_owner in [&"desktop", &"touch"] and not game.player.locked:
 			_mark("play%d" % chapter)
-			return delivery.mounted("field") and game.get_node("Player") == game.player \
+			return delivery.mounted("field") and _weapons_ready() and game.get_node("Player") == game.player \
 					and game.get_node("AudioDirector") is not InstancePlaceholder \
 					and game.get_node("EffectsDirector") is not InstancePlaceholder \
 					and game.get_node("HudLayer/ImpactReadout") is not InstancePlaceholder \
@@ -156,7 +166,58 @@ func _only_station() -> bool:
 			and delivery.mounted("station") and not delivery.mounted("field")
 
 
+func _empty_quay(menu: Node) -> bool:
+	var backdrop: Node = game.menus.menu_backdrop()
+	if backdrop == null or not backdrop.camera.current or not backdrop.floor_mesh.is_visible_in_tree() \
+			or not backdrop.get_node("Set").is_visible_in_tree():
+		return false
+	for button: Button in [menu.induction_button, menu.foundry_button, menu.settings_button]:
+		if not button.is_visible_in_tree() or button.disabled:
+			return false
+	for id in delivery._groups.showcase:
+		if delivery._loader.is_mounted(id):
+			return false
+	for path in ["res://assets/models/V2-MARINE/V2-MARINE.tscn",
+			"res://assets/models/V2-MARINE-HD/v2_marine_anims.tres",
+			"res://assets/models/ENM-SCROLLER-C1/enm_scroller_c1_anims.tres",
+			"res://assets/models/V2-BOLTER/V2-BOLTER.tscn",
+			"res://assets/models/V2-CHAINSWORD/V2-CHAINSWORD.tscn"]:
+		if ResourceLoader.has_cached(path):
+			return false
+	return backdrop.marine == null and game.v2_bolter == null and game.v2_chainsword == null
+
+
+func _screen(stage: String) -> void:
+	_mark(stage)
+	var dir := OS.get_environment("CHECK_OUT")
+	if dir.is_absolute_path() and root.get_texture().get_image().save_png(dir.path_join(stage + ".png")) != OK:
+		failed = true
+
+
+func _wait_showcase() -> bool:
+	var deadline := Time.get_ticks_msec() + 120000
+	while Time.get_ticks_msec() < deadline:
+		await RenderingServer.frame_post_draw
+		var backdrop: Node = game.menus.menu_backdrop()
+		if backdrop == null or not game.menus.v2_menu_visible():
+			return false
+		if backdrop.marine == null:
+			continue
+		var skeleton: Node = backdrop.marine.get_node("Model/Armature/Skeleton3D")
+		return delivery.mounted("showcase") and backdrop.marine.is_visible_in_tree() \
+				and backdrop._idle.is_playing() and backdrop._pose != null \
+				and skeleton.has_node("BolterAttach/Grip/Bolter") and skeleton.has_node("SwordAttach/Grip/Chainsword")
+	return false
+
+
 func _stay_in_menu(menu: Node) -> bool:
+	if delivery._groups.has("showcase"):
+		while game.has_node("BootVeil"):
+			await process_frame
+		await RenderingServer.frame_post_draw
+		if not _empty_quay(menu):
+			return false
+		_screen("menu_interactive")
 	_click(menu.settings_button)
 	for frame in 8:
 		await process_frame
@@ -164,6 +225,10 @@ func _stay_in_menu(menu: Node) -> bool:
 		return false
 	game.settings.set_value(&"aim_toggle", not game.settings.aim_toggle)
 	game.pause_menu.close()
+	if delivery._groups.has("showcase"):
+		if not await _wait_showcase() or not _only_station():
+			return false
+		_screen("showcase_ready")
 	# An existing checkpoint must present a choice before any download.
 	game.settings.furnace_first = &"high"
 	for button: Button in [menu.foundry_button, menu.yard_button]:
@@ -212,6 +277,8 @@ func _revisit(menu: Node) -> bool:
 				await RenderingServer.frame_post_draw
 			if not paused or not game.menus.v2_menu_visible():
 				return false
+			if cycle == 1 and chapter == 1 and delivery._groups.has("showcase") and not await _wait_showcase():
+				return false
 	return delivery.mounted("map2") and _check_pickup()
 
 
@@ -251,6 +318,10 @@ func _run() -> void:
 		quit(1)
 		return
 	var menu: Node = game.menus.v2_main_menu()
+	if delivery._groups.has("showcase") and not _empty_quay(menu):
+		push_error("Incomplete station or premature display load")
+		quit(1)
+		return
 	var args := OS.get_cmdline_user_args()
 	var ok := true
 	if "--revisit" in args:
@@ -277,6 +348,9 @@ func _run() -> void:
 				ok = ok and delivery.mounted("later")
 	for chapter in range(3, 6):
 		ok = ok and not delivery.mounted("map%d" % chapter)
+	if delivery._groups.has("showcase") and ("--direct" in args or "--entry-only" in args):
+		var backdrop: Node = game.menus._backdrop
+		ok = ok and delivery.mounted("showcase") and (not is_instance_valid(backdrop) or backdrop.marine == null)
 	ok = ok and not failed
 	print("COLD_FOUNDRY_RESULT ok=", ok, " direct=", "--direct" in args, " later=", delivery._groups.has("later"))
 	current_scene.queue_free()

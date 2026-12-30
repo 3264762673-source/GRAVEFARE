@@ -71,6 +71,7 @@ def run(engine, pack, out, flags, later=False, concurrency=None, chunk=262144):
     directory = pack.parent / "resource-packs"
     manifest = json.loads((directory / "manifest.json").read_text())
     station = {p["id"] for p in manifest["packs"] if p["id"].startswith("station_")}
+    showcase = {p["id"] for p in manifest["packs"] if p["id"].startswith("showcase_")}
     if not station:
         raise ValueError("No station packs")
     out.mkdir(parents=True, exist_ok=False)
@@ -130,11 +131,30 @@ def run(engine, pack, out, flags, later=False, concurrency=None, chunk=262144):
     (out / "trace.json").write_text(json.dumps(report))
     print(out, stages, "HTTP", len(server.transfers), "RSS peak", max((s or 0 for _, s in samples)))
     cold = {p["id"] for p in packs if p["ok"] and p["bytes"] > 0 and p["source"] == "network"}
-    if "--menu-only" in flags and (len(server.transfers) != len(station) or cold != station):
-        raise RuntimeError(f"Unexpected menu requests. Inspect {out / 'trace.json'}")
+    if showcase and (not concurrency or "--include-entry" in flags):
+        # The SDK can have several consumers waiting on the same ID. Count
+        # actual HTTP requests, including an immediate chapter handoff.
+        files = {"/" + p["file"] for p in manifest["packs"] if p["id"] in showcase}
+        gets = [(path, start) for path, start, _ in server.transfers if path in files]
+        if sorted(path for path, _ in gets) != sorted(files) or not showcase <= cold:
+            raise RuntimeError(f"Missing or duplicate display requests. Inspect {out / 'trace.json'}")
+        marks = {s["stage"]: s["unix_ms"] - unix_ms for s in stages}
+        if "--menu-only" in flags:
+            if (not {"menu_interactive", "showcase_ready"} <= marks.keys()
+                    or not marks["menu_interactive"] <= min(t for _, t in gets) <= max(t for _, t in gets)
+                    < marks["showcase_ready"]):
+                raise RuntimeError(f"Display load outside the interactive menu. Inspect {out / 'trace.json'}")
+        elif "--entry-only" in flags or "--direct" in flags:
+            click = "click2" if "--direct" in flags else "click1"
+            if click not in marks or min(t for _, t in gets) < marks[click]:
+                raise RuntimeError(f"Display request preceded click. Inspect {out / 'trace.json'}")
+    if "--menu-only" in flags:
+        if len(server.transfers) != len(station | showcase) or cold != station | showcase:
+            raise RuntimeError(f"Unexpected menu requests. Inspect {out / 'trace.json'}")
     if "--entry-only" in flags or "--direct" in flags:
         direct = "--direct" in flags
         groups = {"station", "field", "map2", "later"} if direct else {"station", "field", "map1"}
+        groups.add("showcase")
         optional = {"film2", "film3"} if direct else {"film2"}
         required = {p["id"] for p in manifest["packs"] if p["id"].split("_")[0] in groups}
         allowed = {"/" + p["file"] for p in manifest["packs"]
@@ -143,7 +163,7 @@ def run(engine, pack, out, flags, later=False, concurrency=None, chunk=262144):
         if not required <= cold or unexpected:
             raise RuntimeError(f"Missing {required - cold}, unexpected requests {unexpected}. See {out / 'trace.json'}")
     if "--include-entry" in flags:
-        required = station | {p["id"] for p in manifest["packs"] if p["id"].startswith(("map1_", "field_"))}
+        required = station | showcase | {p["id"] for p in manifest["packs"] if p["id"].startswith(("map1_", "field_"))}
         if len(server.transfers) != len(required) or cold != required:
             raise RuntimeError(f"Unexpected first chapter requests. Inspect {out / 'trace.json'}")
     if (proc.returncode or marker not in text or not station <= cold

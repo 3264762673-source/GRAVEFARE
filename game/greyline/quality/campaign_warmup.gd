@@ -65,6 +65,25 @@ func prepare(stage: String, target: Node, lens: Camera3D, tier: StringName) -> v
 		print("CAMPAIGN_WARMUP_RESULT ", JSON.stringify(report))
 
 
+## The quay is already interactive. Inspect only the detached scene and give
+## the driver's remaining budget back immediately on chapter selection.
+func prepare_showcase(scene: PackedScene, current: Callable) -> void:
+	if not is_instance_valid(_runner):
+		return
+	var sdk := load("res://addons/gamewave_sdk/assets/shader_warmup.gd") as Script
+	var request: RefCounted = sdk.PrepareRequest.new()
+	request.scenes.append(scene)
+	request.mode = sdk.PrepareMode.BACKGROUND
+	request.include_environment = false
+	request.timeout_seconds = 4.0
+	var task: RefCounted = _runner.prepare_shaders(request)
+	while not task.is_done():
+		if not current.is_valid() or not current.call():
+			task.cancel()
+			return
+		await get_tree().process_frame
+
+
 func quality_changed(tier: StringName, _automatic: bool) -> void:
 	if _tier != tier and (is_running() or is_background_running()):
 		cancel()

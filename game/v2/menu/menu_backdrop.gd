@@ -27,9 +27,9 @@ extends Node3D
 @export var warm_delay: int = 3
 
 @onready var camera: Camera3D = $Camera
-@onready var marine: Node3D = $Marine
-@onready var _idle: AnimationPlayer = $Marine/AnimationPlayer
-@onready var _pose: SkeletonModifier3D = $Marine/Model/Armature/Skeleton3D/ArmsOutPose
+@onready var marine: Node3D = get_node_or_null(^"Marine")
+@onready var _idle: AnimationPlayer = get_node_or_null(^"Marine/AnimationPlayer")
+@onready var _pose: SkeletonModifier3D = get_node_or_null(^"Marine/Model/Armature/Skeleton3D/ArmsOutPose")
 @onready var floor_mesh: MeshInstance3D = $Floor
 @onready var reflection: SubViewport = $Reflection
 @onready var reflection_camera: Camera3D = $Reflection/Camera
@@ -60,14 +60,42 @@ func _ready() -> void:
 	set_process(false)
 
 
+## The streamed copy stores the same subtree under a temporary scene root.
+## Resolve the pose before attaching so an incomplete display cannot break input.
+func attach_showcase(scene: PackedScene) -> void:
+	if marine != null or not is_inside_tree() or not is_processing():
+		return
+	var wrapper := scene.instantiate()
+	if wrapper == null:
+		return
+	var actor := wrapper.get_node_or_null(^"Marine") as Node3D
+	var idle := wrapper.get_node_or_null(^"Marine/AnimationPlayer") as AnimationPlayer
+	var pose := wrapper.get_node_or_null(^"Marine/Model/Armature/Skeleton3D/ArmsOutPose") as SkeletonModifier3D
+	if actor == null or idle == null or pose == null or not idle.has_animation(idle_animation):
+		wrapper.free()
+		return
+	wrapper.remove_child(actor)
+	wrapper.free()
+	marine = actor
+	_idle = idle
+	_pose = pose
+	add_child(marine)
+	move_child(marine, $Lights.get_index())
+	_play_idle()
+
+
+func _play_idle() -> void:
+	if _idle != null and _idle.has_animation(idle_animation):
+		_idle.play(idle_animation)
+		_sample_idle(_t)
+
+
 ## Make the backdrop camera current; the camera that was current is restored by deactivate().
 func activate() -> void:
 	var current := get_viewport().get_camera_3d()
 	_previous = current if current != camera else null
 	camera.current = true
-	if _idle.has_animation(idle_animation):
-		_idle.play(idle_animation)
-		_sample_idle(_t)
+	_play_idle()
 	_fit_reflection()
 	if not get_viewport().size_changed.is_connected(_fit_reflection):
 		get_viewport().size_changed.connect(_fit_reflection)
@@ -109,7 +137,7 @@ func _process(delta: float) -> void:
 	# part of the SDK plan fingerprint. Animate normally from the first reveal.
 	if not staged_boot:
 		_t += delta
-	if marine.visible and _idle.is_playing():
+	if marine != null and marine.visible and _idle.is_playing():
 		_sample_idle(_t)
 	_frame_camera()
 	if not _warmed and not staged_boot:

@@ -2,6 +2,8 @@
 
 For chapter material or warmup changes, run `python3 -B tools/field/test_stream_foundry.py "$low" "$out" --engine godot-agent --revisit` on a fresh mobile-low export. Keep chapter textures out of the program cache. See [G2-MEM](docs/execution/G2-MEM.md).
 
+For streamed menu changes, check `--menu-only` and `--entry-only` with separate empty output directories. Keep the authored Marine subtree intact in the editor. Only the release copy defers its shared models until after the menu accepts input. Verify WebFixed and native pack sizes independently.
+
 Use the LAST TRAIN OUT artwork in `docs/covers/` for GameWave. Check the title in all five images before reusing a published set. A successful size check cannot detect older GRAVEFARE artwork.
 
 Keep the actual OGV byte counts, frame dimensions and hashes in `game/greyline/transit/cinema.gd` synchronized with the chapter films. Recheck `tests/seven/transit_delivery.gd` and `tests/seven/transit_station.gd` when changing them.

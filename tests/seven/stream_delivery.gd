@@ -27,13 +27,16 @@ func _expect(ok: bool, what: String) -> void:
 
 
 func _check_chapter(delivery: Node, chapter: int, isolated: bool) -> void:
-	var expected := {"route": chapter >= 3, "freight": chapter in [3, 5], "wings": chapter >= 4}
+	var expected := {"route": chapter >= 3, "freight": chapter in [3, 5], "wings": chapter >= 4, "showcase": true}
 	if isolated:
 		for group in delivery._groups:
 			if group in expected or group == "classic" or group.begins_with("map"):
 				var needed: bool = expected.get(group, group == "map%d" % chapter)
 				_expect(delivery.mounted(group) == needed, "Unexpected mount status for " + group)
 	var dynamic := ["res://game/induction/epilogue/FieldEpilogue.tscn"]
+	if delivery._groups.has("showcase"):
+		_expect(delivery.mounted("showcase"), "Missing field equipment")
+		dynamic.append("res://game/v2/menu/StationDisplay.tscn")
 	if expected.freight:
 		dynamic.append("res://assets/client/greyline/armory/Switchgear.tscn")
 		dynamic.append("res://assets/client/greyline/armory/Rack/Switchgear.tscn")
@@ -79,6 +82,11 @@ func _run() -> void:
 	_expect(game != null and game.can_instantiate(), "GameRoot failed")
 	var menu := load("res://game/v2/menu/V2MainMenu.tscn") as PackedScene
 	_expect(menu != null and menu.can_instantiate(), "Menu failed")
+	if delivery._groups.has("showcase") and "--all-packs" not in args:
+		_expect(not delivery.mounted("showcase"), "Display fetched at boot")
+		_expect(not ResourceLoader.has_cached("res://assets/models/V2-MARINE/V2-MARINE.tscn"), "Marine at boot")
+		_expect(not ResourceLoader.has_cached("res://game/v2/weapons/bolter.tres"), "Bolter at boot")
+		_expect(not ResourceLoader.has_cached("res://game/v2/weapons/chainsword.tres"), "Chainsword at boot")
 	var score: Node = load("res://audio/greyline_music/campaign_score.gd").new()
 	var isolated := 0
 	for arg in args:

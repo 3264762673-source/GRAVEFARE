@@ -12,6 +12,8 @@ const PACK_CHUNK := 512 * 1024
 # Only accept shared resources for the chapter the caller already admitted.
 # Older manifests leave them in field. Optional groups may be absent.
 const CHAPTER_EXTRAS := {
+	# The field player, close-ups and RelayCast share the displayed equipment.
+	"field": ["showcase"],
 	"map2": ["later"],
 	"map3": ["route", "freight"],
 	"map4": ["route", "wings"],
@@ -123,7 +125,7 @@ func _fetch(id: String, job: Dictionary) -> void:
 		push_warning("FIELD_PACK %s %s" % [id, result.code])
 
 
-func _batch(groups: Array, panel: Node = null, epoch: int = -1) -> String:
+func _batch(groups: Array, panel: Node = null, epoch: int = -1, current: Callable = Callable()) -> String:
 	if _catalog_error:
 		return "PACK_CONFIG"
 	var pending := []
@@ -145,11 +147,13 @@ func _batch(groups: Array, panel: Node = null, epoch: int = -1) -> String:
 	while not pending.is_empty() or not job.active.is_empty():
 		if epoch >= 0 and epoch != _film_epoch:
 			return "PACK_CANCELLED"
+		if not current.is_null() and (not current.is_valid() or not current.call()):
+			return "PACK_CANCELLED"
 		if is_instance_valid(panel) and panel.cancelled:
 			return "PACK_CANCELLED"
 		if job.error != "":
 			return job.error
-		var limit := PACK_DOWNLOADS if epoch < 0 else 1
+		var limit := PACK_DOWNLOADS if epoch < 0 and current.is_null() else 1
 		while job.active.size() < limit and not pending.is_empty() and job.error == "":
 			_fetch(pending.pop_front(), job)
 		if is_instance_valid(panel):
@@ -204,6 +208,14 @@ func require_groups(groups: Array, cover: CanvasLayer, first: bool) -> bool:
 	if is_instance_valid(cover):
 		cover.set_progress(0.0)
 	return ok
+
+
+## Queue only one optional pack at a time. On selection the chapter can join
+## its in-flight SDK request and take over the remaining packs with progress.
+func request_showcase(current: Callable) -> bool:
+	if not _groups.has("showcase") or not current.is_valid() or not current.call():
+		return false
+	return await _batch(["showcase"], null, -1, current) == ""
 
 
 func attach_world_fonts(theme: Theme) -> void:

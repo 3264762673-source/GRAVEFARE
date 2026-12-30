@@ -245,9 +245,18 @@ def check_client_dependencies(project, godot, pack=None):
             shutil.copytree(native, runtime / "addons/webrtc_native")
         extra = ["--main-pack", str(pack)]
         packs = pack.parent / "resource-packs"
+        # Fixed exports can put the PCK under <export>/pcks while leaving
+        # the manifest in <export>/[platform/]project. Only use the copy
+        # running this check, never a different project or another profile.
+        local = project / "resource-packs"
+        if (not (packs / "manifest.json").is_file() and pack.parent.name == "pcks"
+                and project == script.parents[1] and project.name == "project"
+                and pack.parent.parent in (project.parent, project.parent.parent)
+                and local.resolve() == local and (local / "manifest.json").is_file()):
+            packs = local
         if not (packs / "manifest.json").is_file():
             return observe(runtime, extra)
-        # Serve just this profile's sibling packs for the lifetime of the check.
+        # Serve just this profile's packs for the lifetime of the check.
         # Exercise real SDK verification, caching and mounting, including failures.
         handler = partial(SimpleHTTPRequestHandler, directory=str(packs))
         with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:

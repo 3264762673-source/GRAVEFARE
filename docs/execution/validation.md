@@ -1,5 +1,26 @@
 # GRAVEFARE • editorial review log
 
+## 30 December · Last Train Out invited test
+
+### 0.1.37 · Deferred station display
+
+The creator requested more packs and a usable menu before the Seven model arrives. The authorization is “允许，分包验证通过后立即发 0.1.37 内测，延期项不变”. The subsequent request about loading the character changes the station startup sequence. The final instruction was “弄好了就提交构建吧”. Scope remains limited to this invited test, with 0.1.35 public. The same device, heat, full-campaign revisit, load, network and hosted Web gaps remain open.
+
+- The same 1,410 sources now resolve to 42 packs. Of 44 former station entries, 27 stay in the two menu packs. The other 17 move to three display packs. Chapters share the display resources and reuse any download in progress. First-play accounting includes these resources, even when they arrive after the menu. Game art, SDK, controls and purchases are unchanged.
+- Local mobile export passed the 149-file check. All three profiles have 2,364 unique deferred paths and zero boot overlap. For low, the compressed boot changed from 11,487,705 to 11,484,487 bytes. Required station downloads fell from 7,318,809 to 3,297,230 bytes. Display packs total 4,022,784 bytes. First-chapter game data is 82,199,236 bytes uncompressed and 47,188,866 bytes compressed. Optional video prefetch is separate.
+- Mac M2, 960 × 540, mobile-low, Compatibility, local HTTP. The menu accepted input before any showcase GET. The three display files were each fetched once and the original animated character appeared. Direct starts of chapters 1 and 2 passed with both weapon models. Eight revisits passed at 1.07 and 0.97 MiB per round. First clear reached Foundry at 93.7 s including combat. Peak RSS was 1,085.02 MiB. All three ammo textures resolved. Five isolated maps, interrupted access and warm-cache reuse passed.
+- Godot compiled 1,962 scripts. Station menus passed 198 checks, transit 57, tier reentry 266 and the rendered source route 1212 passed 155. The first script scan found a stale test override that was fixed and rerun. Offline lint and format diagnostics remain advisory for legacy files. The offline semantic pass lacks WebRTC API data. The local WebFixed resource pass cleared the previously failed size gate. The editor host lacks the Web export templates. Full Web export must be verified in the cloud.
+- Desktop diagnosis found the local CLI stages its PCK under `pcks` and the matching resources inside the export project. The dependency checker now recognizes that exact arrangement while keeping its sibling-directory preference and full chapter checks.
+
+### 0.1.36 · Original attempt
+
+- The 0.1.36 job failed with `PROFILE_PACK_SIZE` in WebFixed. The compressed `station_00` was 8,529,512 bytes against 8,388,608 allowed. No release was activated. The existing public and testing release remained `r_6c85beaf6f34`.
+- For 0.1.37 the creator separately approved the same deferred checks for invited testing once the pack boundaries are verified. This covers regrouping inside the same loading phase only. Keep gameplay, textures, quality profiles and public visibility unchanged.
+
+- G2-MEM was tested at `76d23ae6c09711de008ea8be60efffce8e17fcf9`. The creator approved deferral only for this production-environment invited test, 0.1.36. The public version stays on 0.1.35. Pending checks cover three phone tiers, sustained heat, full campaign revisits, high load, slow networks and Web. First-clear peak RSS of 1,112.72 MiB on Mac leaves a low-memory Android risk.
+- Source preflight passed the SDK 1.5.41 integrity check, strict commerce check, export lint and offline source packaging. A fresh copy of the submission passed cold import and Godot 4.7.2 compilation of 1,962 scripts. Schema v2 has 39 packs, 1,410 source paths and zero missing inputs. The controlled Web template may skip the JavaScript prewarm optimization. No hosted session, purchase flow or device performance is certified by this build.
+- Game `g_c7deafff86c3`, release `r_b3d615b0e026`, build `e576e040-310d-46ab-82f5-0ae2070e3eb3`. The versioned upload was 676,695,825 bytes with SHA-256 `508af4185d27f75312d48fed355794af74f183dc4b6b0b1fcb01c9c5e6f734fe`. This hash covers the uploaded archive, including CLI version injection. The mobile QA export has its own fingerprint in [G2-MEM](G2-MEM.md).
+
 ## 30 December · chapter revisit memory
 
 See [G2-MEM](G2-MEM.md) for the controlled runs, cost of the first transition, [per-cycle measurements](G2-MEM/measurements.json) and replay instructions. This is a local memory regression check for the mobile client. It does not certify device performance or release readiness.

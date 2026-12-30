@@ -1,6 +1,18 @@
 # G2-MEM · 章节复访常驻内存
 
-2026-12-30。创作者要求「内存泄漏吗，你修一下吧」，中断后要求继续。以 /Users/kl/Documents/ChatGPT/GRAVEFARE/GRAVEFARE 的 0680e271 为基线，沿用 [G2 移动分包交接](G2-client-mobile-1541.md) 的人物、关卡、视效和买断路线。只修复切关内存问题及相关测试。没有同意带未验问题先发布。暂缓云端。
+2026-12-30。创作者要求「内存泄漏吗，你修一下吧」，中断后要求继续。以 /Users/kl/Documents/ChatGPT/GRAVEFARE/GRAVEFARE 的 0680e271 为基线，沿用 [G2 移动分包交接](G2-client-mobile-1541.md) 的人物、关卡、视效和买断路线。只修复切关内存问题及相关测试。先完成本地修复和复测，创作者随后允许本次延期并要求立即提交受邀内测。具体范围及云端核验见[验收记录](validation.md)。
+
+本次提交副本位于 `/Users/kl/Documents/ChatGPT/GRAVEFARE/GRAVEFARE/tmp/g2-test-76d23ae6`。由主会话等待检查、构建和发布命令结束，归档可复验的结果后移除该临时目录。
+
+## G2-MENU · 菜单先可操作，七号后到
+
+2026-12-30。创作者在 0.1.36 的 WebFixed 车站压缩分包超限后授权 0.1.37 全平台受邀内测，随后要求「你多分几个包，然后7号展示可以等进去后再加载建模」。已有游戏，沿用 76d23ae6 的游戏逻辑、画质、SDK 1.5.41 和现有美术。工程与 executionCwd 均为 /Users/kl/Documents/ChatGPT/GRAVEFARE/GRAVEFARE。工具中有主会话为验证调整的 station 图片权重，尚未提交，允许替换该处策略。旧版 station_00 压缩 8,529,512 字节，超过 8,388,608 上限，七号衣甲主图占 3.83 MB。目标是真正延后展示数据下载、场景实例化和预热，原 2 个 station 分成更多小包，但不增加菜单交互前必等的包。优先车站背景和按钮，确保第一帧有完整场景，禁止空白屏。不要仅隐藏模型。涉及展示的旧断言按首帧与稍后到齐分开，其余切关、预热、武器、过场、授权、存档回归仍生效。
+
+实施安排与依赖如下。G2-MENU-A 是独立只读依赖及包体复核。检查 game/v2/menu/MenuBackdrop.tscn、game/hud/menus.gd、game/greyline/quality/mobile_entry.gd、field_delivery.gd、tools/field/stream_release.py 等，分清车站实际需要的 UI、枪剑与建模依赖及战斗中复用方式，列出遗漏或误分风险、最小验证。只读分析，尽快以消息回报，不编辑、不启动引擎。主会话同步查首帧、旧任务包及回归。G2-MENU-B 是单一实现者，先查调用链，承接菜单逻辑和分包导出，在原目录独占代码写入，主会话只在整合时改代码。直接用既有 SDK、加载和缓存机制，避免重复加载、异步回挂和首关抢带宽，失败应保留可操作菜单。立即进关时仅在实际依赖需要时并入同一就绪检查，避免缺图或丢武器。菜单复访和无分包编辑器均要正常。必要时调整依赖预载和现有回归入口。不得改场景外观、画质、玩法、SDK、买断或存档，不碰平台、Git、主会话文件。可写 game/game_root.gd、game/greyline/quality/、game/v2/menu/、game/hud/menus.gd、tools/field/stream_release.py、对应 tests/seven 与 tools/field/ 的现有流式验证脚本。优先保持已有场景文件不动，仅运行时及导出变更。
+
+实现者自行核对依赖、受影响的源逻辑快测和生成规则。只可写临时文件 /Users/kl/Documents/ChatGPT/GRAVEFARE/GRAVEFARE/tmp/g2-test-76d23ae6/worker，主会话在所属命令结束后统一清理。PC0 诊断导出由主会话执行中，不与正式采样并行。实现者不跑重导出、长渲染或并行引擎，先通知主会话接手导出。主会话独占冷导入、全平台实包、可操作和直进验证、最终脚本检查、验收及发布。由主会话回填证据与结果。代码整合无单独交付卡。
+
+本卡采用下方「受托实现必读」同一绝对路径、固定约束与方法，实施前另读 /Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-development/0.61.13/references/skill-contracts/game-optimization.md「首包基线与分包决策」「分包等待策略」、/Users/kl/.codex/plugins/cache/game-3d-plugins/game-3d-development/0.61.13/skills/game-optimization/references/resource-pack-streaming.md 及 /Users/kl/Documents/ChatGPT/GRAVEFARE/GRAVEFARE/addons/gamewave_sdk/assets/docs/resource-packs.md 对应 Web 与 Native 章节。仅沿用本轮已选择的技能，实际执行者按角色完整读。没有要求制作新资产。
 
 ## 实施安排与依赖
 
