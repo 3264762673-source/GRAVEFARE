@@ -1,15 +1,15 @@
 {
-  "client": {
-    "runtime": "godot-web",
-    "entry": "client/index.html"
-  },
-  "features": {},
+  "schema_version": 1,
+  "is_free": false,
+  "supports_party": false,
+  "player_identity_protocol": "game-player-v1",
+  "engine": "godot",
+  "runtime_kind": "client_only",
   "game": {
     "id": "g_c7deafff86c3",
     "key": "brainrot-exe",
     "name": "Last Train Out",
     "version": "0.1.0",
-    "world_persistence": false,
     "description": "Escort the last train through five chapters of a flooded industrial city. The first chapter and the opening of the Foundry are free.",
     "default_language": "en",
     "supported_languages": [
@@ -92,76 +92,8 @@
       }
     }
   },
-  "game_config": {
-    "contract_version": "1",
-    "fields": [
-      {
-        "key": "session_title",
-        "label": "Session title",
-        "description": "Updates the client HUD title without restarting the session.",
-        "type": "string",
-        "default": "Continuous multiplayer session"
-      },
-      {
-        "key": "notice_history_limit",
-        "label": "Recent session notices",
-        "description": "Changes the client notice board limit; reducing it discards older visible notices.",
-        "type": "integer",
-        "default": 5,
-        "min": 1,
-        "max": 20,
-        "step": 1
-      },
-      {
-        "key": "checkpoint_interval_seconds",
-        "label": "Checkpoint interval (seconds)",
-        "description": "Changes the server's periodic Storage checkpoint interval. Departures still save immediately; shorter intervals increase write volume.",
-        "type": "number",
-        "default": 5,
-        "min": 1,
-        "max": 60,
-        "step": 1
-      }
-    ]
-  },
-  "match": {
-    "supports_solo": true,
-    "supports_matchmaking": false,
-    "min_players": 1,
-    "max_players": 64,
-    "mode": "continuous_session",
-    "transports": [
-      "webrtc",
-      "udp"
-    ]
-  },
-  "runtime_kind": "world",
-  "storage": {
-    "client_access": {
-      "greyline.itinerary": "write"
-    }
-  },
-  "schema_version": 1,
-  "server": {
-    "runtime": "godot-headless",
-    "pck": "server/server.pck",
-    "protocol": "websocket",
-    "port": 7654
-  },
-  "world": {
-    "definition_id": "godot-session",
-    "initial_map_id": "main",
-    "maps": [
-      {
-        "id": "main",
-        "entry": "main"
-      }
-    ],
-    "supports_partitioning": false,
-    "supports_transfer": false
-  },
-  "is_free": false,
-  "supports_party": false,
-  "player_identity_protocol": "game-player-v1",
-  "engine": "godot"
+  "client": {
+    "runtime": "godot-web",
+    "entry": "client/index.html"
+  }
 }

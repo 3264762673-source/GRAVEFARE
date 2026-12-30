@@ -1,8 +1,7 @@
 extends Node
-## World launch router. Only the network route needs the 2D Player, session
-## transport, chat or settings panels. The paid edition has its own entry.
+## Shared helpers for the optional dedicated-session compatibility scene.
+## The shipped client-only entry is client/single_player_entry.gd.
 
-const SESSION_SCENE := "res://scenes/Main.tscn"
 @export_file("*.tscn") var single_player_scene_path: String = "res://game/GameRoot.tscn"
 
 var parameters: GameParameters
@@ -11,37 +10,13 @@ var _console: Node
 var _single_player: Node
 
 
-func _wait_for_entry() -> void:
-	if not OS.has_feature("dedicated_server") and "--server" not in OS.get_cmdline_user_args():
-		GameWave.set_play_state(GameWave.PlayState.WAITING)
-
-
 func _enter_tree() -> void:
 	_wait_for_entry()
 
 
-func _ready() -> void:
-	_wait_for_entry()
-	var args := OS.get_cmdline_user_args()
-	if (
-			OS.has_feature("dedicated_server")
-			or "--server" in args
-			or "--session" in args
-			or "--local-direct" in args
-	):
-		# Finish attaching this root before selecting the original World scene.
-		# Both network roles then use the exact same node paths as before.
-		_open_world.call_deferred()
-		return
-	_prepare_locale()
-	await _enter_campaign()
-
-
-func _open_world() -> void:
-	var tree := get_tree()
-	if tree.change_scene_to_file(SESSION_SCENE) != OK:
-		push_error("Cannot load the World entry scene")
-		tree.quit(1)
+func _wait_for_entry() -> void:
+	if not OS.has_feature("dedicated_server") and "--server" not in OS.get_cmdline_user_args():
+		GameWave.set_play_state(GameWave.PlayState.WAITING)
 
 
 func _prepare_locale() -> void:
@@ -70,9 +45,6 @@ func _install_client_console() -> void:
 
 func _enter_campaign() -> void:
 	GameWave.set_play_state(GameWave.PlayState.WAITING)
-	parameters = GameParameters.watch(self)
-	_storage = WorldPersistence.new()
-	_bind_progress()
 	_install_client_console()
 	load("res://game/greyline/analytics/campaign_metrics.gd").new().watch(self)
 	var entry := load("res://game/greyline/quality/mobile_entry.gd") as Script

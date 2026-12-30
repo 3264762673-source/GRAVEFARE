@@ -151,6 +151,11 @@ def rules(root):
                 group = 'field'
             if path.startswith('assets/client/greyline/armory/') and path.endswith('/Rack.tres'):
                 group = 'station'
+            # PICK-AMMO-9 is referenced by the station pickup scene. Keep its
+            # imported mesh and all three external textures in the same core
+            # pack so chapter two never resolves a texture from a later pack.
+            elif path.startswith('assets/models/PICK-AMMO-9/'):
+                group = 'station'
             size = source.stat().st_size
             cost = len(zlib.compress(source.read_bytes(),1)) if source.suffix in ('.tscn','.tres','.res') else size
             # WebFixed re-encodes opaque source images including mip levels.

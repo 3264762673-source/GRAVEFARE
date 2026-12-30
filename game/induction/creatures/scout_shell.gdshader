@@ -7,7 +7,9 @@ render_mode cull_back, specular_schlick_ggx;
 // The OBJ carries a continuous pigment mask across the ridges of each plate.
 uniform vec4 joint : source_color = vec4(0.20, 0.065, 0.045, 1.0);
 uniform vec4 shell : source_color = vec4(0.72, 0.39, 0.18, 1.0);
-uniform vec4 edge : source_color = vec4(1.0, 0.92, 0.69, 1.0);
+// Avoid the helper-local `edge` name in the shared room projection. Metal
+// otherwise binds the helper's smoothstep argument to this vec4 uniform.
+uniform vec4 edge_tint : source_color = vec4(1.0, 0.92, 0.69, 1.0);
 uniform float glow : hint_range(0.0, 0.5) = 0.12;
 uniform float growth_bands : hint_range(2.0, 10.0, 1.0) = 5.0;
 
@@ -21,7 +23,7 @@ void vertex() {
 void fragment() {
 	float pigment = clamp(UV.x, 0.0, 1.0);
 	vec3 base = mix(joint.rgb, shell.rgb, smoothstep(0.15, 0.66, pigment));
-	base = mix(base, edge.rgb, smoothstep(0.59, 0.98, pigment));
+	base = mix(base, edge_tint.rgb, smoothstep(0.59, 0.98, pigment));
 	// The second UV coordinate follows each growing tooth. Suppress the
 	// narrow ridges before their spacing drops below four screen pixels.
 	float growth = UV.y * growth_bands + pigment * 0.72;
@@ -30,7 +32,7 @@ void fragment() {
 	float groove = (1.0 - smoothstep(0.01, 0.13, arc)) * detail;
 	float lip = (1.0 - smoothstep(0.0, 0.12, abs(arc - 0.17))) * detail;
 	base = mix(base, joint.rgb, 0.36 * groove);
-	base = mix(base, edge.rgb, 0.12 * lip);
+	base = mix(base, edge_tint.rgb, 0.12 * lip);
 	float grazing = 1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 	ALBEDO = base;
 	ROUGHNESS = mix(0.30, 0.63, pigment) + 0.16 * groove - 0.11 * lip;

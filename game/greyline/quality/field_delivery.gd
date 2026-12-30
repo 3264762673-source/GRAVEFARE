@@ -177,7 +177,12 @@ func attach_world_fonts(theme: Theme) -> void:
 
 func prefetch(chapter: int) -> void:
 	if chapter in [1, 2]:
-		await _batch(["field", "map%d" % chapter])
+		var groups: Array[String] = ["field", "map%d" % chapter]
+		# Older hosted catalogs put shared transition dependencies in later.
+		# Use it when present while keeping locally generated catalogs valid.
+		if chapter == 2 and _groups.has("later"):
+			groups.append("later")
+		await _batch(groups)
 
 
 # A win must stay actionable without a network connection. This optional
@@ -211,26 +216,42 @@ func _unpack(clip: String, epoch: int) -> void:
 	if sink == null:
 		return
 	var total := 0
+	var complete := false
 	for part in 16:
 		var path := REELS + "%s_%02d.res" % [clip, part]
 		var reel := ResourceLoader.load(path, "Resource", ResourceLoader.CACHE_MODE_IGNORE)
 		if reel == null or not reel.has_meta("frames"):
+			_discard_movie(sink, target)
 			return
 		total = int(reel.get_meta("total"))
 		var data: PackedByteArray = reel.get_meta("frames")
 		for start in range(0, data.size(), 524288):
 			if epoch != _film_epoch:
+				_discard_movie(sink, target)
 				return
 			sink.store_buffer(data.slice(start, start + 524288))
 			if sink.get_error() != OK:
+				_discard_movie(sink, target)
 				return
 			await get_tree().process_frame
 			if not is_inside_tree():
+				_discard_movie(sink, target)
 				return
 		if sink.get_position() == total:
-			sink.close()
-			_movies[clip] = target
-			return
+			complete = true
+			break
+	if complete:
+		sink.close()
+		_movies[clip] = target
+	else:
+		_discard_movie(sink, target)
+
+
+func _discard_movie(sink: FileAccess, target: String) -> void:
+	if sink != null:
+		sink.close()
+	if FileAccess.file_exists(target):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(target))
 
 
 static func resolve(tree: SceneTree, path: String) -> String:
