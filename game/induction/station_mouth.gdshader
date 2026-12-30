@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode unshaded,cull_disabled;
-uniform sampler2D surface_texture : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D surface_texture : source_color,filter_linear_mipmap,repeat_enable;
 varying vec3 p;
 varying vec3 normal;
 void vertex(){

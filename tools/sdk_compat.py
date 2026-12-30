@@ -1,4 +1,4 @@
-"""Preserve the project client dependency boundary on GameWave 1.5.39.
+"""Preserve the project client dependency boundary on GameWave 1.5.39 and 1.5.41.
 
 Apply only to an isolated, verified official package. Both editions keep the
 stock Host localization API. Keep the game-owned compatibility change visible
@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import subprocess
 
-VERSION = "1.5.39"
+VERSIONS = ("1.5.39", "1.5.41")  # Both releases ship the same three stock files.
 ADDON = Path("addons/gamewave_sdk")
 READER = "platform/core/runtime/game_config_sync.gd"
 LOCALE = "platform/ui/localization/i18n.gd"
@@ -53,11 +53,12 @@ def run(project, edition, cli):
     check = [cli, "sdk", "check", "--project", str(project)]
     subprocess.run(check, check=True)
     original = lock(project)
-    if original["version"] != VERSION:
-        raise ValueError(f"Use the stable {VERSION} package first")
+    version = original["version"]
+    if version not in VERSIONS:
+        raise ValueError(f"Expected one of {VERSIONS}")
     for name, expected in STOCK.items():
         if hashlib.sha256((project / ADDON / name).read_bytes()).hexdigest() != expected:
-            raise ValueError(f"Expected clean {VERSION} input: " + name)
+            raise ValueError(f"Expected clean {version} input: " + name)
     files = {name: (project / ADDON / name).read_text(encoding="utf-8") for name in STOCK}
     replacements = extend(files, edition)
     lock_path = project / "gamewave.lock.json"
@@ -83,9 +84,9 @@ def run(project, edition, cli):
     expected = {(ADDON / READER).as_posix()}
     delta = {key for key in original["files"].keys() | updated["files"].keys()
              if original["files"].get(key) != updated["files"].get(key)}
-    if updated["version"] != VERSION or delta != expected:
+    if updated["version"] != version or delta != expected:
         raise RuntimeError("Unexpected SDK differences: " + repr(sorted(delta ^ expected)))
-    print("SDK_COMPAT_OK", edition, VERSION, len(delta))
+    print("SDK_COMPAT_OK", edition, version, len(delta))
 
 
 if __name__ == "__main__":

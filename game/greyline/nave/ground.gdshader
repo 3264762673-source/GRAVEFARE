@@ -5,7 +5,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://game/greyline/paving/hemisphere.gdshaderinc"
 #include "res://game/greyline/nave/daybreak.gdshaderinc"
 
-uniform sampler2D paint : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D paint : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grooves : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform sampler2D watermark : filter_linear_mipmap, repeat_enable;

@@ -6,7 +6,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 // A common datum across the shaft lets the tide mark continue around each
 // corner. The overhead blocks have a separate carbon and seepage treatment.
-uniform sampler2D facing : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D facing : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D relief : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D grain : hint_roughness_r, repeat_enable, filter_linear_mipmap;
 uniform vec3 tint : source_color = vec3(.63, .53, .46);

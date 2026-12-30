@@ -584,7 +584,7 @@
         "addons/gamewave_sdk/platform/core/lifecycle/preview_gate.gd": "sha256:777671a70a06d7b11498a612c2d458a37d3c62f4beb2678ef4eba3e138eb201b",
         "addons/gamewave_sdk/platform/core/lifecycle/server_startup.gd": "sha256:29740b9f22a79393a5acfda3f32c96208dc3ee09e72b85e2125d5e08ec959593",
         "addons/gamewave_sdk/platform/core/lifecycle/session_entry.gd": "sha256:0f276fb28628027167b55d27a2ce17a81cebfeb5a12e4a8ce8d4f65e7636359d",
-        "addons/gamewave_sdk/platform/core/runtime/game_config_sync.gd": "sha256:225c1cd70b5c43f4fac54ce4a252a6b0222796178ea24f7913a12a3c38255825",
+        "addons/gamewave_sdk/platform/core/runtime/game_config_sync.gd": "sha256:eec4da9e7e72f5ac241b12be3a50f74c244ce3e8ad56123a27f5a81d4900db5e",
         "addons/gamewave_sdk/platform/core/runtime/online_runtime.gd": "sha256:59df1be1335680de926588fd6b94e5831467c79c4dc8a917f7cc72b876b619e5",
         "addons/gamewave_sdk/platform/core/runtime/online_runtime.gd.uid": "sha256:7f5d860e1394c8ae140b79c7550371a0d906fdc91453c1c338ac91a0cce9a547",
         "addons/gamewave_sdk/platform/core/sdk.gd": "sha256:ff705d62b0ddd9d4bd395e05071b3a5fee2f56f74cb4cc6ad44e8455d3a4d631",

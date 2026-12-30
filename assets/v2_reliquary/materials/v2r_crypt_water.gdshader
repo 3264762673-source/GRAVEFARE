@@ -5,7 +5,7 @@ shader_type spatial;
 // angles. Lit (not unshaded) so the vault's blue and warm lights glint on it.
 render_mode blend_mix, depth_draw_never, cull_back, specular_schlick_ggx;
 
-uniform sampler2D wave_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D wave_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform vec4 shallow_color : source_color = vec4(0.10, 0.20, 0.24, 1.0);
 uniform vec4 deep_color : source_color = vec4(0.02, 0.06, 0.09, 1.0);
 uniform float tile_m = 2.5;

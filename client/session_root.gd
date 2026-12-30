@@ -7,6 +7,10 @@ extends "res://client/launch.gd"
 const _SHADER_WARMUP_SCRIPT := "res://addons/gamewave_sdk/assets/shader_warmup.gd"
 
 var session: GameSession
+# These belong to the optional Main.tscn example, never the campaign launcher.
+var parameters: GameParameters
+var _storage: Node
+var _console: Node
 var _chat_panel: GameChatPanel
 var _hud: Control
 var _server: Node
@@ -24,16 +28,19 @@ var _reported_state := GameWave.PlayState.WAITING
 
 
 func _enter_tree() -> void:
-	super._enter_tree()
-	_prepare_locale()
+	if not OS.has_feature("dedicated_server") and "--server" not in OS.get_cmdline_user_args():
+		super._enter_tree()
 
 
 func _ready() -> void:
-	_wait_for_entry()
 	var server_mode := OS.has_feature("dedicated_server") or "--server" in OS.get_cmdline_user_args()
 	if not server_mode and _single_player_mode():
-		await _enter_campaign()
+		await super._ready()
 		return
+	if not server_mode:
+		load("res://client/ui_fonts.gd").disable_theme_system_fallback(ThemeDB.get_project_theme())
+	GameText.language_changed.connect(_apply_locale)
+	_apply_locale()
 	parameters = GameParameters.watch(self)
 	# Resolve one matching Player on both network roles.
 	if player_scene == null:
@@ -55,7 +62,8 @@ func _ready() -> void:
 			return
 	else:
 		_storage = WorldPersistence.new()
-	_bind_progress()
+	_storage.name = "SessionProgress"
+	add_child(_storage)
 	get_tree().auto_accept_quit = false
 	if server_mode:
 		parameters.changed.connect(_queue_config)
@@ -73,7 +81,8 @@ func _ready() -> void:
 			push_error(error.code + ": " + error.message())
 			get_tree().quit(1))
 		return
-	_install_client_console()
+	if OS.has_feature("gamewave_console") or OS.has_feature("gamewave_internal_test"):
+		_console = load("res://addons/gamewave_sdk/console/game_console.gd").install(self)
 	if DisplayServer.get_name() != "headless":
 		var packs: Node = load("res://game/greyline/quality/field_delivery.gd").install(self)
 		if packs != null:
@@ -350,5 +359,7 @@ func _exit_tree() -> void:
 		_shader_warmup.call("cancel")
 	if is_instance_valid(session):
 		session.close()
-	if _hud != null:
-		GameWave.set_play_state(GameWave.PlayState.PLAYING)
+	if not OS.has_feature("dedicated_server") and "--server" not in OS.get_cmdline_user_args():
+		super._exit_tree()
+	elif GameText.language_changed.is_connected(_apply_locale):
+		GameText.language_changed.disconnect(_apply_locale)

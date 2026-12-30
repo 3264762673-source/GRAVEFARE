@@ -8,10 +8,10 @@ shader_type spatial;
 // slopes fall off to a cool dark; a 10-15 % map dust colour unifies everything. Lighting uses the
 // shared toon function so the ground answers the sun the same way heroes and props do.
 
-uniform sampler2D surface_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D surface_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D path_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D path_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D surface_texture : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D surface_normal : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D path_texture : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D path_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform float surface_tile = 1.6667;
 uniform float path_tile = 1.2;
 uniform vec4 surface_tint : source_color = vec4(1.0);

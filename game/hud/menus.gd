@@ -18,7 +18,6 @@ signal through_requested(chapter: int)
 
 const PressSkin = preload("res://game/greyline/dials/press_skin.gd")
 const StationPanel = preload("res://game/greyline/dials/StationPanel.tres")
-const FieldReport = preload("res://game/induction/epilogue/field_epilogue.gd")
 const ScoreCell = preload("res://game/induction/epilogue/Stat.tscn")
 const GreyLine = preload("res://game/greyline/through/grey_line.gd")
 ## D-38: main menu "Recruit training" (the short training room before the mission).
@@ -869,7 +868,8 @@ func _field_failure(data: Dictionary) -> void:
 	_v2_end_retry.text = GameText.text("station.restart", "Restart chapter", {})
 	_v2_end_menu.text = GameText.text("v2.end.menu", "Main menu", {})
 	PressSkin.fit(_v2_end_retry, not checkpoint, true, 8.0)
-	FieldReport.fill_scores(_v2_end_table, stats, _format_time(float(stats.get("time", 0.0))))
+	var report: Script = load("res://game/induction/epilogue/field_epilogue.gd")
+	report.fill_scores(_v2_end_table, stats, _format_time(float(stats.get("time", 0.0))))
 	_fit_failure()
 
 

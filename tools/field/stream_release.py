@@ -3,6 +3,7 @@ import argparse
 import collections
 import fnmatch
 import json
+import math
 from pathlib import Path
 import re
 import shutil
@@ -20,6 +21,29 @@ MAPS = ["game/induction/FieldBelfry.tscn", "game/greyline/foundry/FieldFoundry.t
         "game/greyline/yard/FieldRailyard.tscn", "game/greyline/archive/FieldReliquary.tscn",
         "game/greyline/dawn/FieldDawn.tscn"]
 TRACKS = ['belfry','foundry','yard','dispatch','bridge']
+FIELD_NODES = {'Player', 'EffectsDirector', 'StrikeRack', 'FieldEdge',
+               'AudioDirector', 'RelayCast', 'ImpactReadout'}
+# Paths assembled in calibration.gd. Only these cues are chapter-specific.
+ECHO_CHAPTER = {cue: chapter for chapter, cues in enumerate((
+    'move aim swap vitals ready fire blade armor reload lever scope dash',
+    'valve valve_back heat', 'escort catch_up points', 'archive extract guard',
+    'socket board rejoin',
+), 1) for cue in cues.split()}
+
+# Unreferenced source takes and superseded models stay in the delivery for
+# compatibility. Never move an active preload to classic based on its folder.
+OLD_TAKES = ('v2', 'field_score', 'ambience', 'sfx', 'enemies', 'cutscene',
+             'd47', 'd48', 'field_sfx', 'field_cuts', 'seven_impact', 'seven_foley',
+             'voice', 'rail_english')
+OLD_MODELS = ('ENM-SCROLLER-C1', 'V2-WITCH', 'V2-MARINE', 'WPN-SQ-MINIGUN',
+              'SeventhHelm', 'SeventhHarness', 'FieldHeavy')
+# Godot extracts these GLB images to external textures on import. Text
+# dependency traversal stops at the GLB and cannot see its imported .scn.
+AMMO9 = 'assets/models/PICK-AMMO-9/PICK-AMMO-9'
+AMMO9_FILES = {AMMO9 + suffix for suffix in (
+    '.glb', '_pk_ammo9_print_albedo.png', '_pk_ammo9_print_emission.png',
+    '_pk_palette_albedo.png',
+)}
 
 
 def reels(target, engine):
@@ -35,7 +59,29 @@ def reels(target, engine):
         shutil.move(job / REELS, target / REELS)
 
 
+def defer_field_nodes(lines, names=FIELD_NODES):
+    """Keep the editor scene intact. In the streamed copy only, retain node
+    order and overrides, but do not load the scene until its pack is mounted."""
+    scenes = {key: path for path, key in re.findall(
+        r'^\[ext_resource type="PackedScene" path="([^"]+)" id="([^"]+)"\]$', '\n'.join(lines), re.M)}
+    deferred = {}
+    for i, line in enumerate(lines):
+        match = re.fullmatch(r'\[node name="([^"]+)" parent="[^"]+" instance=ExtResource\("([^"]+)"\)\]', line)
+        if match and match[1] in names:
+            name, key = match.groups()
+            deferred[name] = key
+            lines[i] = line.replace(f'instance=ExtResource("{key}")', f'instance_placeholder="{scenes[key]}"')
+    if deferred.keys() != names:
+        raise ValueError(f"Missing scene instances: {names - deferred.keys()}")
+    return [line for line in lines if not (line.startswith('[ext_resource ') and
+            any(line.endswith(f'id="{key}"]') for key in deferred.values()))]
+
+
 def configure(target, local_web=False):
+    # As in the existing private exporter, keep text scenes intact. The
+    # 4.7.2 NativeFixed converter retains dependencies at shutdown.
+    from build_release import prepare_scene_export
+    prepare_scene_export(target)
     cfg = target / 'export_presets.cfg'
     lines = cfg.read_text().splitlines()
     client = True
@@ -62,9 +108,14 @@ def configure(target, local_web=False):
          not any('/'+n+'.ogg"' in line for n in ('menu', 'clear', 'death'))) or
         line.startswith(('kits = Array[AudioStream]', 'riffs = Array[AudioStream]', 'basses = Array[AudioStream]',
                          'chapters = Array[AudioStream]', 'home = ExtResource("score_home")')))]
-    scene.write_text('\n'.join(lines)+'\n')
-    # Campaign UI only displays the localized catalog. The full fonts for
-    # arbitrary chat and player names are loaded by the World client.
+    scene.write_text('\n'.join(defer_field_nodes(lines))+'\n')
+    # GameRoot._configure_mode mutes the old root/sudo taunts in every
+    # campaign chapter. Keep the slot, without loading those seventy takes.
+    # ECHO and the campaign's radio use independent players.
+    audio = target / 'audio/AudioDirector.tscn'
+    lines = defer_field_nodes(audio.read_text().splitlines(), {'VoicePlayer'})
+    audio.write_text('\n'.join(lines) + '\n')
+    # Campaign UI only needs the localized catalog at startup.
     normal = target / 'assets/fonts/generated/ui_font.tres'
     normal.write_text('[gd_resource type="FontVariation" format=3]\n'
                       '[ext_resource type="FontFile" path="res://assets/fonts/noto-sans-sc/font.ttf" id="1"]\n'
@@ -95,22 +146,124 @@ def owners(root):
             return
         for ref in re.findall(r'(?:path=|preload\()["\x27]res://([^"\x27]+)',path.read_text()):
             visit(ref,owner)
+    # Only the live, lightweight root is required by the station. References
+    # from other scripts still preclude chapter-exclusive ownership.
+    visit('game/GameRoot.tscn', 0)
+    station = set(seen)
+    for path in re.findall(r'instance_placeholder="res://([^"]+)"', (root/'game/GameRoot.tscn').read_text()):
+        visit(path, 0)
+    for k in ['game/induction/passage/SouthPassage.tscn', 'game/induction/star_rail.tres',
+              'assets/models/FieldGauntlet/V2-ARMS-Field.tscn', 'game/seven/quest/QuestLog.tscn',
+              'game/induction/epilogue/FieldEpilogue.tscn']:
+        visit(k, 0)
     for i,k in enumerate(MAPS,1):
         visit(k,i)
-    for k in ['game/GameRoot.tscn','game/v2/menu/V2MainMenu.tscn','game/induction/passage/SouthPassage.tscn']:
-        visit(k,0)
+    chapters = {path: owners.copy() for path, owners in seen.items()}
     for folder in ['game','effects','audio','ui','client']:
         for path in (root / folder).rglob('*.gd'):
             visit(path.relative_to(root).as_posix(),0)
-    return seen
+    return seen, station, chapters
+
+
+def field_group(path, owners, chapters):
+    # A hard reference from the player, results or chapter one takes priority.
+    if 0 in chapters or 1 in chapters:
+        return 'field'
+    if path.startswith('audio/echo/'):
+        chapter = ECHO_CHAPTER.get(Path(path).stem)
+        return f'map{chapter}' if chapter else 'field'
+    if path.startswith('assets/models/V2-WINGED/'):
+        return 'wings'  # Dynamic spawns on the registry lift and final bridge.
+    if path.startswith('assets/client/greyline/armory/Switchgear/'):
+        return 'freight'  # Both the pickup rack and the fitted player model.
+    if chapters == {3, 5}:
+        return 'freight'
+    if chapters == {3, 4, 5}:
+        return 'route'
+    if chapters == {4, 5}:
+        return 'wings'
+    if owners:
+        return 'field'
+    if path.startswith('assets/models/SeventhFurnace/'):
+        return 'map2'
+    if path.startswith(('audio/seven_morning/', 'game/induction/last_train/')):
+        return 'map5'
+    parts = path.split('/')
+    if (parts[0] == 'audio' and parts[1] in OLD_TAKES and path.endswith(('.wav', '.ogg', '.mp3'))):
+        return 'classic'
+    if (path.startswith('assets/models/') and parts[2] in OLD_MODELS
+            or path.startswith(('game/v2/', 'assets/client/greyline/armory/Firebox/'))
+            or path in ('assets/client/seven/bell.png', 'assets/client/seven/pumps.png')):
+        return 'classic'
+    # Separately baked mobile shaders have explicit references to these
+    # textures. The stock export uses the authored shaders instead.
+    if path.startswith('assets/client/greyline/mobile/') and path.endswith('.png'):
+        return 'classic'
+    return 'field'
+
+
+def mobile_weight(path, size, cost, group):
+    """Relative scheduling weights calibrated against the three mobile exports.
+    They are not SDK byte limits. Verify the final gzip and decoded PCKs."""
+    if path.endswith('.wav'):
+        return size // 5
+    if path.endswith(('.glb', '.obj')):
+        return min(1_400_000, size // 3)
+    if path.endswith(('.jpg', '.jpeg')):
+        # The shared environmental JPEGs are mostly 1k ETC2 with mipmaps.
+        if group in ('field', 'freight'):
+            return min(max(size * 13 // 10, 205_000), 1_400_000)
+        return min(max(size * 2, 300_000), 1_800_000)
+    if path.endswith('.png'):
+        if path.startswith('assets/client/greyline/controls/') or path == 'assets/client/seven/pressure.png':
+            return 96_000  # Size-limited UI imports, not full-resolution art.
+        if path.startswith('assets/client/greyline/mobile/'):
+            return size // 2
+        return min(size, 2_900_000)
+    return cost
+
+
+def balanced_bins(files, budget=8_000_000):
+    # Distribute the largest imports first. Never cross a load boundary, or
+    # separate a GLB and the textures assigned to its atomic packing unit.
+    count = max(1, math.ceil(sum(c for _, _, c in files) / budget))
+    bins = [[0, 0, []] for _ in range(count)]
+    for paths, size, cost in sorted(files, key=lambda item: (-item[2], item[0])):
+        eligible = [b for b in bins if b[0] + size <= 26_500_000 and len(b[2]) + len(paths) <= 128]
+        if not eligible:
+            eligible = [[0, 0, []]]
+            bins.extend(eligible)
+        bucket = min(eligible, key=lambda b: b[1])
+        bucket[0] += size
+        bucket[1] += cost
+        bucket[2].extend(paths)
+    return [b for b in bins if b[2]]
+
+
+def conservative_bins(files):
+    bins = []
+    for paths, size, cost in sorted(files, key=lambda item: -item[2]):
+        for bucket in bins:
+            if (bucket[0] + size < 26_500_000 and bucket[1] + cost < 6_100_000
+                    and len(bucket[2]) + len(paths) <= 105):
+                break
+        else:
+            bucket = [0, 0, []]
+            bins.append(bucket)
+        bucket[0] += size
+        bucket[1] += cost
+        bucket[2].extend(paths)
+    return bins
 
 
 def rules(root):
     groups = collections.defaultdict(list)
-    owner = owners(root)
-    # Recorded cold station dependencies, including dynamically built paths.
-    # Every other shared asset waits for a chapter selection.
-    station = set(Path(__file__).with_name("station_assets.txt").read_text().splitlines())
+    balanced = {'station', 'field', 'freight', 'route', 'wings', 'classic',
+                'map1', 'map2', 'map3', 'map4', 'map5'}
+    ammo = {}
+    owner, station, chapters = owners(root)
+    # GLB-extracted images and dynamic menu references are not text edges.
+    station.update(Path(__file__).with_name("station_assets.txt").read_text().splitlines())
     omit = re.search('(?m)^exclude_filter="(.*)"', (root/'export_presets.cfg').read_text())[1].split(',')
     ignore = re.compile('|'.join(fnmatch.translate(pattern) for pattern in omit))
     for folder in ('assets','audio','game','effects','ui'):
@@ -147,34 +300,36 @@ def rules(root):
                 group = 'map'+str(next(iter(owner[path])))
             elif path.startswith(('assets/v2_bastion/','assets/v2_foundry/','assets/v2_reliquary/','assets/v2_spire/','game/d54/','audio/music/')) and not owner[path]:
                 group = 'classic'
-            if group == 'station' and path not in station and 0 not in owner[path]:
+            if group == 'station' and path not in station:
                 group = 'field'
-            if path.startswith('assets/client/greyline/armory/') and path.endswith('/Rack.tres'):
-                group = 'station'
+            if group == 'field':
+                group = field_group(path, owner[path], chapters.get(path, set()))
             size = source.stat().st_size
             cost = len(zlib.compress(source.read_bytes(),1)) if source.suffix in ('.tscn','.tres','.res') else size
             # WebFixed re-encodes opaque source images including mip levels.
             # Small JPEG files can expand several times when imported.
-            if source.suffix.lower() in ('.jpg', '.jpeg'):
+            if group in balanced or path in AMMO9_FILES:
+                cost = mobile_weight(path, size, cost, group)
+            elif source.suffix.lower() in ('.jpg', '.jpeg'):
                 cost = max(170000, size * 3)
             elif source.suffix.lower() == '.png':
                 cost = max(12000, size * 17 // 10)
-            groups[group].append((path,size,cost))
+            if path in AMMO9_FILES:
+                ammo[path] = (size, cost)
+            else:
+                groups[group].append(([path],size,cost))
+    missing = AMMO9_FILES.difference(ammo)
+    if missing:
+        raise ValueError(f"Missing pickup imports: {sorted(missing)}")
+    # Budget the four imports as one unit so even partial downloads cannot
+    # expose a model before its textures. Keep both size and file limits.
+    groups['field'].append((sorted(ammo), sum(s for s, _ in ammo.values()), sum(c for _, c in ammo.values())))
     packs = []
     for name, files in sorted(groups.items()):
-        # Conservative dual budgets, then verify the imported artifacts.
-        bins=[]
-        for path, size, cost in sorted(files,key=lambda f:-f[2]):
-            for bucket in bins:
-                if bucket[0]+size < 26500000 and bucket[1]+cost < 6100000 and len(bucket[2]) < 105:
-                    break
-            else:
-                bucket=[0,0,[]]
-                bins.append(bucket)
-            bucket[0]+=size
-            bucket[1]+=cost
-            bucket[2].append(path)
-        print(name,len(files),len(bins),sum(x[1] for x in files)//1000)
+        # Mixed archive formats need additional space for the high profile.
+        budget = 7_000_000 if name == 'classic' else 8_000_000
+        bins = balanced_bins(files, budget) if name in balanced else conservative_bins(files)
+        print(name,sum(len(x[0]) for x in files),len(bins),sum(x[1] for x in files)//1000)
         for i, (_,_,names) in enumerate(bins):
             packs.append(dict(id=f'{name}_{i:02}', include=sorted(names),
                               retention='core' if name=='station' else 'standard'))

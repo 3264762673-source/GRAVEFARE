@@ -7,7 +7,7 @@ const UiKit = preload("res://ui/ui_kit.gd")
 const GreyLine = preload("res://game/greyline/through/grey_line.gd")
 
 const Story = preload("res://game/induction/last_train_story.gd")
-const MailRun = preload("res://game/greyline/through/mail_run.gd")
+const MAIL_RUN := "res://game/greyline/through/mail_run.gd"
 const ReplayButton = preload("res://game/induction/epilogue/ReplayButton.tscn")
 const ReplayScene = preload("res://game/induction/epilogue/AfterTwoTaps.tscn")
 const ReplayPlayer = preload("res://game/induction/epilogue/after_two_taps.gd")
@@ -133,7 +133,9 @@ func _transcript(chapter: int) -> void:
 		%LastCall.text = ""
 		return
 	var exchange: Array = REPLIES[chapter]
-	var parts: Array = Story.new().sequences[exchange[0]] if chapter <= 2 else MailRun.new().sequences[exchange[0]]
+	# The paid route's dialogue is mounted only when those chapters are admitted.
+	var dialogue: Script = Story if chapter <= 2 else load(MAIL_RUN)
+	var parts: Array = dialogue.new().sequences[exchange[0]]
 	var heard := PackedStringArray()
 	for part: Story.Beat in parts:
 		if part.id in exchange:

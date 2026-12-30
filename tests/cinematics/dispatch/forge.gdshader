@@ -3,7 +3,7 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
 // D04. Rolled lips and working faces have their own UV2 wear weights.
 // UV is metric, split at the rear of the forging and each transverse edge.
-uniform sampler2D scale_map : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D scale_map : filter_linear_mipmap, repeat_enable;
 uniform vec3 steel : source_color = vec3(0.59, 0.639, 0.667);
 uniform vec3 milled : source_color = vec3(0.806, 0.818, 0.802);
 uniform vec3 red_lead : source_color = vec3(0.472, 0.162, 0.104);

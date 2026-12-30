@@ -9,4 +9,4 @@ rim_enabled = true
 rim = 0.3
 backlight_enabled = true
 backlight = Color(0.35, 0.18, 0.05, 1)
-texture_filter = 5
+texture_filter = 3

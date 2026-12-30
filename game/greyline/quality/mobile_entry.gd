@@ -85,7 +85,8 @@ static func mount(parent: Node, path: String) -> Node:
 		if not is_instance_valid(parent) or not parent.is_inside_tree():
 			return null
 		if enabled():
-			await _join_animations(tree, _queue_animations(BOOT_ANIMATIONS), held)
+			# Only the marine is displayed on the quay in streamed builds.
+			await _join_animations(tree, _queue_animations([BOOT_ANIMATIONS[0]]), held)
 	var scene: PackedScene
 	if is_instance_valid(cover) and enabled():
 		scene = await _stage(tree, path, func(value: float) -> void:

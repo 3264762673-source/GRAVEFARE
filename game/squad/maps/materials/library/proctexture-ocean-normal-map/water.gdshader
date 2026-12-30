@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, unshaded, shadows_disabled;
 
-uniform sampler2D wave_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D wave_normal : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D swell_height : filter_linear_mipmap, repeat_enable;
 uniform int mode = 0; // ocean, river, lake
 uniform bool breakers = false;

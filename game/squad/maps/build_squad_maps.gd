@@ -914,7 +914,7 @@ func _pbr(dir: String, name: String, albedo: String, normal: String, rough: Stri
 	m.albedo_color = color
 	m.uv1_scale = Vector3(uv_scale, uv_scale, 1.0)
 	m.metallic = metallic
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if not rough.is_empty():
 		m.roughness_texture = load(rough) as Texture2D
 	if not normal.is_empty():

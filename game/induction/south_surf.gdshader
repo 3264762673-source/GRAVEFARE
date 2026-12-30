@@ -2,12 +2,12 @@ shader_type spatial;
 render_mode cull_disabled, specular_schlick_ggx;
 uniform float clock = 0.0;
 uniform float flash = 0.0;
-uniform sampler2D surface_texture : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
-uniform sampler2D dune_n : hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D surface_texture : source_color,filter_linear_mipmap,repeat_enable;
+uniform sampler2D dune_n : hint_normal,filter_linear_mipmap,repeat_enable;
 uniform sampler2D dune_r : filter_linear_mipmap,repeat_enable;
 uniform sampler2D chop : hint_normal,filter_linear_mipmap,repeat_enable;
-uniform sampler2D shingle : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
-uniform sampler2D shingle_n : hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D shingle : source_color,filter_linear_mipmap,repeat_enable;
+uniform sampler2D shingle_n : hint_normal,filter_linear_mipmap,repeat_enable;
 varying vec2 ground;
 varying vec3 eye_local;
 float hash21(vec2 p) {

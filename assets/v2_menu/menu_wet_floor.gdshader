@@ -7,8 +7,8 @@ shader_type spatial;
 // normals; wet patches and the puddle around `puddle_center` show it strongly, dry stone faintly.
 render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley, specular_schlick_ggx;
 
-uniform sampler2D surface_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D surface_texture : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D roughness_texture : hint_roughness_r, filter_linear_mipmap, repeat_enable;
 uniform sampler2D wet_mask : hint_default_black, filter_linear_mipmap, repeat_enable;
 uniform sampler2D reflection_texture : source_color, hint_default_black, filter_linear, repeat_disable;

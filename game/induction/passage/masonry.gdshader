@@ -5,7 +5,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 // The old pump-room wash has lifted at the flood line. Collect soot under
 // the vault, efflorescence at the drying edge and cold silt below the pipes.
-uniform sampler2D surface_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D surface_texture : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D normal_map : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform sampler2D damp : filter_linear_mipmap, repeat_enable;

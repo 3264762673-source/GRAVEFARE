@@ -11,7 +11,7 @@ func _metal(tint: Color, metal: float, rough: float) -> StandardMaterial3D:
 	m.albedo_color = tint
 	m.metallic = metal
 	m.roughness = rough
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	return m
 
 

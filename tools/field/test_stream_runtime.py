@@ -20,7 +20,7 @@ class Directory(SimpleHTTPRequestHandler):
         pass
 
 
-def run(engine, pack, out, entry=False, films=False):
+def run(engine, pack, out, entry=False, films=False, isolated=False):
     packs = pack.parent / 'resource-packs'
     assert (packs / 'manifest.json').is_file()
     out.mkdir(exist_ok=True, parents=True)
@@ -73,6 +73,9 @@ def run(engine, pack, out, entry=False, films=False):
                 if entry:
                     execute('entry',address,[],True)
                 execute('cold',address,flags)
+                if isolated:
+                    for chapter in range(1, 6):
+                        execute(f'map{chapter}', address, [f'--isolated={chapter}'])
             finally:
                 server.shutdown()
                 thread.join()
@@ -88,5 +91,7 @@ if __name__=='__main__':
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--entry',action='store_true')
     parser.add_argument('--films',action='store_true')
+    parser.add_argument('--isolated', action='store_true',
+                        help='Also check each chapter resource set with a fresh cache and no prior maps')
     args=parser.parse_args()
-    run(args.godot,args.pack.resolve(),args.out.resolve(),args.entry,args.films)
+    run(args.godot,args.pack.resolve(),args.out.resolve(),args.entry,args.films,args.isolated)

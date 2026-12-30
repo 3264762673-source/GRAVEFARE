@@ -118,7 +118,7 @@ albedo_color = Color(0.8, 0.85, 0.9, 1)
 albedo_texture = ExtResource("19_gmk43")
 metallic = 0.2
 roughness = 0.22
-texture_filter = 5
+texture_filter = 3
 
 [sub_resource type="QuadMesh" id="Mesh_symbol"]
 size = Vector2(0.56, 0.56)
@@ -129,7 +129,7 @@ transparency = 1
 shading_mode = 0
 albedo_color = Color(0.3, 1, 0.6, 1)
 albedo_texture = ExtResource("14_4paa1")
-texture_filter = 5
+texture_filter = 3
 
 [sub_resource type="BoxMesh" id="Mesh_fill_slot"]
 size = Vector3(1.86, 0.09, 0.03)

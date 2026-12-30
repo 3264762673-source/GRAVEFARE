@@ -1,5 +1,5 @@
 extends Control
-## The outer progress bar accounts for verified compressed bytes. The optional
+## The outer bar includes in-flight bytes and finishes after mounting. The optional
 ## sight exercise is local only and does not credit a campaign attempt.
 signal decision(retry: bool)
 var cancelled := false

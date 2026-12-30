@@ -154,7 +154,8 @@ func settings_open() -> bool:
 
 ## Reuse this modal's input, focus, settings and resume paths for the Grey Line log.
 func bind_quest(hud: Control, tab: Button) -> void:
-	var logbook: Control = preload("res://game/seven/quest/QuestLog.tscn").instantiate()
+	# The mission journal owns chapter voice references, unlike the menu settings.
+	var logbook: Control = load("res://game/seven/quest/QuestLog.tscn").instantiate()
 	_pause.root.add_child(logbook)
 	logbook.bind(hud, tab, _pause.panel, _settings_page.root)
 	var sheet: Control = logbook.get_node("Sheet")

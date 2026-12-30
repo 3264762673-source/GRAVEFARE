@@ -10,6 +10,25 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from mercer.check_delivery import inspect_delivery
 
 
+# Check the actual exported import sidecars as well as authored resources.
+# The first chapter can drop any ammo type, but never spawns the winged enemy.
+CHAPTER_ASSETS = {
+    'assets/models/V2-BLOATER/V2-BLOATER.glb.import': 'field',
+    'assets/client/seven/storm.png.import': 'field',
+    'assets/client/greyline/armory/Switchgear/Barrels.tres': 'freight',
+    'assets/client/greyline/armory/Switchgear/Rack.tres': 'freight',
+    'assets/models/V2-WINGED/V2-WINGED.glb.import': 'wings',
+    'assets/models/V2-WINGED/V2-WINGED_Image_0.jpg.import': 'wings',
+    'assets/models/V2-WITCH/V2-WITCH.glb.import': 'classic',
+    'audio/rail_english/hitch.wav.import': 'route',
+    'audio/echo/en/move.wav.import': 'map1',
+    'audio/echo/en/valve.wav.import': 'map2',
+    'audio/echo/en/escort.wav.import': 'map3',
+    'audio/echo/en/archive.wav.import': 'map4',
+    'audio/echo/en/board.wav.import': 'map5',
+}
+
+
 def verify(root: Path, source: Path):
     count, profiles = inspect_delivery(root, 'mobile', source)
     print('DELIVERY_FILES', count)
@@ -23,6 +42,8 @@ def verify(root: Path, source: Path):
         packs = json.loads((catalog / 'manifest.json').read_text())['packs']
         groups = {}
         files = set()
+        owners = {}
+        ammo = {}
         for pack in packs:
             archive = (catalog / pack['file']).read_bytes()
             if (len(archive) > 8*1024*1024 or len(archive) != pack['compressed_bytes']
@@ -34,14 +55,34 @@ def verify(root: Path, source: Path):
                 raise ValueError(f"Bad payload {pack['id']}")
             for path in pack['files']:
                 key = path.casefold()
+                if pack['id'].startswith('station_') and key.startswith((
+                        'res://assets/models/enm-', 'res://assets/models/wpn-', 'res://assets/models/pick-',
+                        'res://assets/models/v2-brute/', 'res://assets/models/v2-bloater/',
+                        'res://assets/models/v2-xeno/', 'res://assets/models/v2-spitter/',
+                        'res://assets/client/greyline/armory/', 'res://audio/field_takes/',
+                        'res://audio/voice/', 'res://audio/rail_english/')):
+                    raise ValueError(f"Combat asset in station: {path}")
                 if key in files or key.startswith(('res://tests/', 'res://tools/')):
                     raise ValueError(f"Duplicate or test resource {path}")
                 files.add(key)
+                owners[path.removeprefix('res://')] = pack['id'].split('_')[0]
+                if path.startswith('res://assets/models/PICK-AMMO-9/') and path.endswith('.import'):
+                    ammo[path.rsplit('/', 1)[-1]] = pack['id']
             key = pack['id'].split('_')[0]
             groups[key] = groups.get(key,0) + len(archive)
         if not {'station','field','map1','map2','map3','map4','map5','film2','film3',
                 'film4','film5','epilogue','type'}.issubset(groups):
             raise ValueError(f"Missing required groups in {name}")
+        if {'route', 'freight', 'wings'}.intersection(groups):
+            for path, expected_group in CHAPTER_ASSETS.items():
+                if owners.get(path) != expected_group:
+                    raise ValueError(f"{name}: {path} expected {expected_group}, got {owners.get(path)}")
+        expected = {'PICK-AMMO-9' + suffix + '.import' for suffix in (
+            '.glb', '_pk_ammo9_print_albedo.png', '_pk_ammo9_print_emission.png', '_pk_palette_albedo.png'
+        )}
+        if (not expected.issubset(ammo) or len({ammo[k] for k in expected}) != 1
+                or not ammo['PICK-AMMO-9.glb.import'].startswith('field_')):
+            raise ValueError(f"Missing or split 9 mm pickup in {name}: {ammo}")
         row = {'profile':name, 'boot': report['boot_bytes'], 'gzip': report['boot_gzip_bytes'],
                'packs': len(packs), 'unique_paths':len(files), 'overlap':report['boot_overlap'],
                'download_by_group':groups}

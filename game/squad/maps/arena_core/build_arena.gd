@@ -31,7 +31,7 @@ static func _textured(name: String, albedo: Texture2D, normal: Texture2D, rough:
 	m.albedo_color = color
 	m.uv1_scale = Vector3(uv_scale, uv_scale, 1.0)
 	m.metallic = 0.2
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	if rough != null:
 		m.roughness_texture = rough
 	if normal != null:

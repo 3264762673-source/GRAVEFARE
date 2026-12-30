@@ -7,11 +7,22 @@ signal movie_ready(clip: String)
 const Loader = preload("res://addons/gamewave_sdk/assets/resource_packs.gd")
 const Cinema = preload("res://game/greyline/transit/cinema.gd")
 const MANIFEST := "res://resource-packs/manifest.json"
+const PACK_DOWNLOADS := 3
+const PACK_CHUNK := 512 * 1024
+# Only accept shared resources for the chapter the caller already admitted.
+# Older manifests leave them in field. Optional groups may be absent.
+const CHAPTER_EXTRAS := {
+	"map2": ["later"],
+	"map3": ["route", "freight"],
+	"map4": ["route", "wings"],
+	"map5": ["route", "freight", "wings", "report"],
+}
 const REELS := "res://assets/client/greyline/reels/"
 const TERMINAL := ["resource_pack_policy", "PACK_UNKNOWN", "PACK_FILE_CONFLICT", "PACK_MOUNT", "PACK_CONFIG"]
 var _loader: Loader
 var _groups := {}
 var _bytes := {}
+var _received := {}
 var _imports := {}
 var _denied := {}
 var _film_epoch := 0
@@ -50,8 +61,10 @@ func _configure(catalog: Variant) -> void:
 			base_url = args[i].trim_prefix("--resource-packs-url=")
 	_loader = Loader.new()
 	add_child(_loader)
-	if _loader.configure(catalog, base_url, {"max_concurrent_downloads": 2, "download_chunk_size": 262144}) != OK:
+	var options := {"max_concurrent_downloads": PACK_DOWNLOADS, "download_chunk_size": PACK_CHUNK}
+	if _loader.configure(catalog, base_url, options) != OK:
 		return
+	_loader.pack_progress.connect(_pack_progress)
 	for row in catalog.packs:
 		var id := String(row.id)
 		var group := id.get_slice("_", 0)
@@ -66,6 +79,9 @@ func _configure(catalog: Variant) -> void:
 func mounted(group: String) -> bool:
 	if _catalog_error or not _groups.has(group):
 		return false
+	for extra in CHAPTER_EXTRAS.get(group, []):
+		if _groups.has(extra) and not mounted(extra):
+			return false
 	for id in _groups[group]:
 		if not _loader.is_mounted(id):
 			return false
@@ -85,10 +101,18 @@ func _index_imports(id: String) -> void:
 	_imports.erase(id)
 
 
+func _pack_progress(id: String, received: int, total: int) -> void:
+	# The SDK reports snapshots, not deltas. A retry may restart from zero.
+	_received[id] = clampi(received, 0, total)
+
+
 func _fetch(id: String, job: Dictionary) -> void:
+	job.active.append(id)
 	var result := await _loader.ensure(id)
 	if not is_inside_tree():
 		return
+	job.active.erase(id)
+	_received.erase(id)
 	if result.ok:
 		_index_imports(id)
 		job.done += _bytes[id]
@@ -97,7 +121,6 @@ func _fetch(id: String, job: Dictionary) -> void:
 			_denied[id] = result.code
 		job.error = result.code
 		push_warning("FIELD_PACK %s %s" % [id, result.code])
-	job.active -= 1
 
 
 func _batch(groups: Array, panel: Node = null, epoch: int = -1) -> String:
@@ -105,7 +128,7 @@ func _batch(groups: Array, panel: Node = null, epoch: int = -1) -> String:
 		return "PACK_CONFIG"
 	var pending := []
 	var total := 0
-	var job := {"active": 0, "done": 0, "error": ""}
+	var job := {"active": [], "done": 0, "error": ""}
 	for group in groups:
 		if not _groups.has(group):
 			return "PACK_CONFIG"
@@ -119,19 +142,26 @@ func _batch(groups: Array, panel: Node = null, epoch: int = -1) -> String:
 			else:
 				pending.append(id)
 	var last := -1
-	while not pending.is_empty() or job.active > 0:
+	while not pending.is_empty() or not job.active.is_empty():
 		if epoch >= 0 and epoch != _film_epoch:
 			return "PACK_CANCELLED"
 		if is_instance_valid(panel) and panel.cancelled:
 			return "PACK_CANCELLED"
 		if job.error != "":
 			return job.error
-		while job.active < (2 if epoch < 0 else 1) and not pending.is_empty() and job.error == "":
-			job.active += 1
+		var limit := PACK_DOWNLOADS if epoch < 0 else 1
+		while job.active.size() < limit and not pending.is_empty() and job.error == "":
 			_fetch(pending.pop_front(), job)
-		if is_instance_valid(panel) and last != job.done:
-			last = job.done
-			panel.set_bytes(last, total)
+		if is_instance_valid(panel):
+			var shown: int = job.done
+			for id in job.active:
+				shown += int(_received.get(id, 0))
+			# Downloaded bytes can precede verification. Only mounts finish the bar.
+			if job.done < total:
+				shown = mini(shown, total - 1)
+			if last != shown:
+				last = shown
+				panel.set_bytes(last, total)
 		await get_tree().process_frame
 		if not is_inside_tree():
 			return "PACK_CANCELLED"
@@ -140,10 +170,17 @@ func _batch(groups: Array, panel: Node = null, epoch: int = -1) -> String:
 	return job.error
 
 
+func _required_groups(groups: Array) -> Array:
+	var required := groups.duplicate()
+	for group in groups:
+		for extra in CHAPTER_EXTRAS.get(group, []):
+			if _groups.has(extra) and not required.has(extra):
+				required.append(extra)
+	return required
+
+
 func require_groups(groups: Array, cover: CanvasLayer, first: bool) -> bool:
-	# Chapter five also uses the optional portrait rig in its mandatory finale.
-	if "map5" in groups and "report" not in groups and _groups.has("report"):
-		groups = groups + ["report"]
+	groups = _required_groups(groups)
 	if not _catalog_error and groups.all(func(key: String) -> bool: return mounted(key)):
 		return true
 	if cover == null:
@@ -183,7 +220,7 @@ func attach_world_fonts(theme: Theme) -> void:
 
 func prefetch(chapter: int) -> void:
 	if chapter in [1, 2]:
-		await _batch(["field", "map%d" % chapter])
+		await _batch(_required_groups(["field", "map%d" % chapter]))
 
 
 # A win must stay actionable without a network connection. This optional

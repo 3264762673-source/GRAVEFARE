@@ -36,8 +36,12 @@ func fitted_model(id: StringName, original: PackedScene) -> PackedScene:
 
 ## Load the first-person versions too. Racks use different meshes. Retain
 ## the packed scenes on this grip across swaps and discard the sample nodes.
-func prepare_models(view: SubViewport) -> void:
+func prepare_models(view: SubViewport, chapter: int = 0) -> void:
 	for id: StringName in FITTINGS:
+		# The rotary gun comes from the yard and bridge pads. The heavy
+		# minigun belongs to the old hall. Keep standalone previews complete.
+		if chapter > 0 and (id == &"heavy_minigun" or (id == &"chaingun" and chapter not in [3, 5])):
+			continue
 		if not is_instance_valid(view) or not is_inside_tree():
 			return
 		var model := fitted_model(id, null)

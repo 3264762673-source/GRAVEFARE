@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled,diffuse_burley,specular_schlick_ggx;
-uniform sampler2D surface_texture:filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D surface_texture:filter_linear_mipmap,repeat_enable;
 uniform bool proof;
 void fragment(){
     vec2 q=UV*vec2(23.,1.);

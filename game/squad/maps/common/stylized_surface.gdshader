@@ -10,9 +10,9 @@ shader_type spatial;
 // - Map dust colour (10-15 %) and an optional accent emission slot.
 // Lighting is the shared toon function used by heroes and enemies.
 
-uniform sampler2D surface_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D emission_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D surface_texture : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D normal_texture : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D emission_texture : source_color, filter_linear_mipmap, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
 uniform vec2 uv_scale = vec2(1.0);
 // 0 = mesh UV * uv_scale, 1 = world triplanar (uv_scale = repeats per metre).

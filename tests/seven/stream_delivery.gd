@@ -10,6 +10,10 @@ const STOPS := [
 	"res://game/greyline/dawn/FieldDawn.tscn",
 ]
 var failed := 0
+const ECHO_CUES := [
+	"move aim swap vitals ready fire blade armor reload lever scope dash",
+	"valve valve_back heat", "escort catch_up points", "archive extract guard", "socket board rejoin",
+]
 
 
 func _initialize() -> void:
@@ -20,6 +24,28 @@ func _expect(ok: bool, what: String) -> void:
 	if not ok:
 		failed += 1
 		push_error(what)
+
+
+func _check_chapter(delivery: Node, chapter: int, isolated: bool) -> void:
+	var expected := {"route": chapter >= 3, "freight": chapter in [3, 5], "wings": chapter >= 4}
+	if isolated:
+		for group in delivery._groups:
+			if group in expected or group == "classic" or group.begins_with("map"):
+				var needed: bool = expected.get(group, group == "map%d" % chapter)
+				_expect(delivery.mounted(group) == needed, "Unexpected mount status for " + group)
+	var dynamic := ["res://game/induction/epilogue/FieldEpilogue.tscn"]
+	if expected.freight:
+		dynamic.append("res://assets/client/greyline/armory/Switchgear.tscn")
+		dynamic.append("res://assets/client/greyline/armory/Rack/Switchgear.tscn")
+	if expected.wings:
+		dynamic.append("res://game/v2/enemies/XenoWinged.tscn")
+		dynamic.append("res://game/v2/enemies/XenoWingedCorpse.tscn")
+	for path in dynamic:
+		var scene := load(path) as PackedScene
+		_expect(scene != null and scene.can_instantiate(), path)
+	for cue in ECHO_CUES[chapter - 1].split(" "):
+		var path := "res://audio/echo/en/%s.wav" % cue
+		_expect(load(path) is AudioStream, path)
 
 
 func _run() -> void:
@@ -54,13 +80,21 @@ func _run() -> void:
 	var menu := load("res://game/v2/menu/V2MainMenu.tscn") as PackedScene
 	_expect(menu != null and menu.can_instantiate(), "Menu failed")
 	var score: Node = load("res://audio/greyline_music/campaign_score.gd").new()
+	var isolated := 0
+	for arg in args:
+		if arg.begins_with("--isolated="):
+			isolated = arg.get_slice("=", 1).to_int()
+			_expect(isolated >= 1 and isolated <= 5, "Invalid chapter")
 	for c in range(1,6):
+		if isolated and c != isolated:
+			continue
 		var group := "map%d" % c
 		_expect(await delivery.require_groups(["field", group], null, false), group)
 		_expect(delivery.mounted(group), "Not mounted " + group)
 		score.prepare_chapter(c)
 		var level := load(STOPS[c-1]) as PackedScene
 		_expect(level != null and level.can_instantiate(), STOPS[c-1])
+		_check_chapter(delivery, c, isolated > 0)
 		if c > 1:
 			for stems in [score.chapters, score.kits, score.basses, score.riffs]:
 				_expect(stems[c-2] != null, "Missing chapter stem")
