@@ -2,6 +2,30 @@
 
 ## 30 December · Last Train Out invited test
 
+### 0.1.37 · Cloud verification
+
+At 21:39 Shanghai time on 30 December 2026, GameWave completed 293 of 293 files for invited testing. Release `r_a216f4994027` for `g_c7deafff86c3` used job `4cb38c1e-a8da-46b9-8b12-a9d010c3f734` and source commit `0dd60775a7cfccfb1f111c8e714bb327d6685a48`. The platform confirmed the testing selection. The public release remained 0.1.35. Hosted player admission was not tested.
+
+**Hold public rollout.** `gamewave build diff` returned `different`. The submitted local tree had no changes against its snapshot. Cloud preparation changed four files under `assets/models/` outside the listed expected transformations. Check the affected attacks and hit reaction against the authored animations and resolve the source differences before promotion.
+
+- `ENM-SQ-ADMIN/anims/Hit_Reaction.res`
+- `ENM-SQ-COLOSSUS/anims/Charged_Ground_Slam.res`
+- `ENM-SQ-KEYBOARD/anims/Charged_Ground_Slam.res`
+- `ENM-SQ-TRENDING/anims/Charged_Ground_Slam.res`
+
+The cloud size report covered main packs only. The four release manifests matched the job's SHA-256 values. All 42 pack entries per manifest matched the compressed sizes and digests in the job. Desktop and Web use the shared client manifest. Values below are decimal MB. Menu includes the main pack and two station packs. Chapter 1 adds three showcase, eight field and two map packs, counted once. Delivery totals exclude optional prefetch, the player runtime and network overhead.
+
+| Target | Menu download | Chapter 1 download | Chapter 1 unpacked | Over 50 MB unpacked |
+| --- | ---: | ---: | ---: | ---: |
+| Mobile low | 14.77 | 47.18 | 82.20 | 32.20 |
+| Mobile mid | 15.32 | 54.48 | 91.17 | 41.17 |
+| Mobile high | 16.66 | 81.16 | 123.34 | 73.34 |
+| Web | 17.03 | 90.08 | 121.79 | 71.79 |
+| macOS ARM64 | 17.03 | 90.08 | 121.84 | 71.84 |
+| Windows x86-64 | 17.03 | 90.08 | 121.84 | 71.84 |
+
+Next, profile the shared field assets against actual first-encounter use. Defer assets only when chapter entry and weapon availability still pass on a cold cache. Physical phone, thermal, weak-network, full revisit, sustained load and hosted Web tests remain open.
+
 ### 0.1.37 · Deferred station display
 
 The creator requested more packs and a usable menu before the Seven model arrives. The authorization is “允许，分包验证通过后立即发 0.1.37 内测，延期项不变”. The subsequent request about loading the character changes the station startup sequence. The final instruction was “弄好了就提交构建吧”. Scope remains limited to this invited test, with 0.1.35 public. The same device, heat, full-campaign revisit, load, network and hosted Web gaps remain open.
