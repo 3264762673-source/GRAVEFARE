@@ -1,0 +1,248 @@
+{
+  "game": "g_c7deafff86c3",
+  "baseline": "5c72ce9b",
+  "date": "2026-12-30",
+  "sdk": "1.5.41",
+  "limit_bytes": 4000000,
+  "conversion": "GameStudio game-media-post fit / audio and asset_cli.py convert-video. Existing local material only.",
+  "files": [
+    {
+      "file": "assets/client/greyline/cinema/transit12.ogv",
+      "source_bytes": 8605568,
+      "bytes": 3487145,
+      "format": "576×324",
+      "fps": 30,
+      "duration": 24,
+      "source_sha256": "017c75663d193ddcb74cdd80412279ee85a6bfe56fbfca1ed9b399d58d8f3cde",
+      "sha256": "9dc7fe1e75c3fb567e18c1e80a03c087495243be1a14f5be5e222ae19ff9e81a",
+      "mp4_sha256": "47a476f4c0c4139ff89d4b3392a63fbb52c81cdd5e43000690b2264257582ee4",
+      "packed_res_bytes": 3487445
+    },
+    {
+      "file": "assets/client/greyline/cinema/transit12_tail.ogv",
+      "source_bytes": 425002,
+      "bytes": 204089,
+      "format": "576×324",
+      "fps": 30,
+      "duration": 2,
+      "source_sha256": "0cb72ec33727627ce6103adad39170296ac02571825030b0d0c8979dccfd512a",
+      "sha256": "c8b183b72ebbf23aa8d5b28ec61369f1eea1eff8bfc59c2df5f42460470f18a0",
+      "mp4_sha256": "df7ea150f4d7e3032f23b66158449f632fc2e56f6323557231bdcbd5d889f756",
+      "packed_res_bytes": 204389
+    },
+    {
+      "file": "assets/client/greyline/cinema/transit23.ogv",
+      "source_bytes": 6080590,
+      "bytes": 3651878,
+      "format": "736×414",
+      "fps": 30,
+      "duration": 24,
+      "source_sha256": "3806445ace76afe3f0446f54ca4b2277ee7c3674213c121351dc4e03f2470608",
+      "sha256": "aaa3669503cae026522cd94e4d7da4a5f134f9bd16c0841a5bf92672111b502a",
+      "mp4_sha256": "cdd71fd99e3719866674ceea49ab47562fec5d124b11bb2004d726c67d39240b",
+      "packed_res_bytes": 3652177
+    },
+    {
+      "file": "assets/client/greyline/cinema/transit23_tail.ogv",
+      "source_bytes": 235219,
+      "bytes": 158788,
+      "format": "736×414",
+      "fps": 30,
+      "duration": 2,
+      "source_sha256": "0ff9b909997b7690218aa5b2e6cd65708ae3037dd56c56c0f4f0db4845350286",
+      "sha256": "c6a4ae97ba570295f224c6de20a5bac5ef0cca6f86e5be9bd72e7813f7eadbea",
+      "mp4_sha256": "26c45300de29aec3b65b19bfae85b169cbabb20c5803a7792ecb4cee772021af",
+      "packed_res_bytes": 159085
+    },
+    {
+      "file": "assets/client/greyline/cinema/transit34.ogv",
+      "source_bytes": 4552192,
+      "bytes": 3475201,
+      "format": "832×468",
+      "fps": 30,
+      "duration": 24,
+      "source_sha256": "6917bd99726e86083ee6d6b3e1edffac22cdf93a55a59662582e0b2e43ef9d9d",
+      "sha256": "0eb5d280d8f9ac287515213bc26f53b74339e2de7eec0a7f45376845cb8801ba",
+      "mp4_sha256": "2889a3296d4eed2c4638423888f0421d7fc82122c9b5b1f6ec6a8e280a685a2b",
+      "packed_res_bytes": 3475501
+    },
+    {
+      "file": "assets/client/greyline/cinema/transit34_tail.ogv",
+      "source_bytes": 177079,
+      "bytes": 143228,
+      "format": "832×468",
+      "fps": 30,
+      "duration": 2,
+      "source_sha256": "d171eddd4f13fd736497c256f81745616ed0b59c31c266495dba1741a3f4c1eb",
+      "sha256": "58ed7f268b1fc32c414a863e12992b52b0463f14e2cd407a041ebb9d1825e857",
+      "mp4_sha256": "91a2397e14762d557f28bd871f5fe47941b6baa289a58746f5c0a1038e6c1aa7",
+      "packed_res_bytes": 143525
+    },
+    {
+      "file": "assets/client/greyline/cinema/transit45.ogv",
+      "source_bytes": 5238908,
+      "bytes": 3643322,
+      "format": "768×432",
+      "fps": 30,
+      "duration": 24,
+      "source_sha256": "1823620a38280709fe4895c491c8c9d4838d5f8bd064e7848d1f207e98f27a47",
+      "sha256": "9a321b1eb4f4f93a932bfba54230f5307ed99b35bb4704b4fb3e8f28a7b9daf5",
+      "mp4_sha256": "8d686494351b67f85b78d6e123cb746c27f0e1fae4b5d5780314312dfd4bddbf",
+      "packed_res_bytes": 3643621
+    },
+    {
+      "file": "assets/client/greyline/cinema/transit45_tail.ogv",
+      "source_bytes": 223318,
+      "bytes": 166002,
+      "format": "768×432",
+      "fps": 30,
+      "duration": 2,
+      "source_sha256": "df7035742ee9706573225707818308321184a55279047dc9a72a2f0a0bcf8975",
+      "sha256": "fb389fa5bf974e51b6a0e9b51a52b666dfa0171ae3f98d04def232fda071c320",
+      "mp4_sha256": "cbb7ea8d896daba1ab96efcac87f94dc4810cc26949955a13c06e71de8e39d65",
+      "packed_res_bytes": 166301
+    },
+    {
+      "file": "assets/client/greyline/cinema/after_two_taps.ogv",
+      "source_bytes": 38197344,
+      "bytes": 3383550,
+      "format": "512×288",
+      "fps": 20,
+      "duration": 28.3,
+      "source_sha256": "7167135ab48e1a26870335119e4cb1f2bd1cb76630d60339a50da1d7fb2035a1",
+      "sha256": "7c7ca5dc365d8d5aa01fba3ffbdd43a77b91dcb8d89a7811059e55d2aa7de6bd",
+      "mp4_sha256": "efa98a3fc7147484cbe2b2324b65a4e3ec18d4619500aa4e57ad96037ba74adf",
+      "packed_res_bytes": 3383849
+    }
+  ],
+  "pairs": [
+    {
+      "route": "12",
+      "combined_ogv_bytes": 3691234,
+      "combined_reel_bytes": 3691834
+    },
+    {
+      "route": "23",
+      "combined_ogv_bytes": 3810666,
+      "combined_reel_bytes": 3811262
+    },
+    {
+      "route": "34",
+      "combined_ogv_bytes": 3618429,
+      "combined_reel_bytes": 3619026
+    },
+    {
+      "route": "45",
+      "combined_ogv_bytes": 3809324,
+      "combined_reel_bytes": 3809922
+    }
+  ],
+  "unchanged": [
+    {
+      "file": "assets/video/intro_cg_v2.ogv",
+      "bytes": 3511327,
+      "packed_res_bytes": 3511625,
+      "fps": 24
+    },
+    {
+      "file": "assets/video/boss_cg_v2.ogv",
+      "bytes": 3532200,
+      "packed_res_bytes": 3532497,
+      "fps": 24
+    }
+  ],
+  "tests": [
+    {
+      "task": "station",
+      "run": "20261230-174136-g2-rt-station-2f59",
+      "status": "passed",
+      "checks": 53,
+      "errors": 0,
+      "project_changed": false
+    },
+    {
+      "task": "route",
+      "run": "20261230-174255-g2-rt-route-0fad",
+      "status": "passed",
+      "checks": 74,
+      "errors": 0,
+      "project_changed": false
+    },
+    {
+      "task": "faultreel",
+      "run": "20261230-174350-g2-rt-faultreel-2f8b",
+      "status": "passed",
+      "checks": 44,
+      "errors": 0,
+      "project_changed": false
+    },
+    {
+      "task": "inputs",
+      "run": "20261230-174426-g2-rt-inputs-4340",
+      "status": "passed",
+      "checks": 86,
+      "errors": 0,
+      "project_changed": false
+    },
+    {
+      "task": "focus",
+      "run": "20261230-174605-g2-rt-focus-c003",
+      "status": "passed",
+      "checks": 33,
+      "errors": 0,
+      "project_changed": false
+    },
+    {
+      "task": "branches",
+      "run": "20261230-174521-g2-rt-branches-e90d",
+      "status": "passed",
+      "checks": 144,
+      "errors": 0,
+      "project_changed": false
+    },
+    {
+      "task": "delivery2",
+      "run": "20261230-174808-g2-rt-delivery2-fb21",
+      "status": "passed",
+      "checks": 57,
+      "errors": 0,
+      "project_changed": false
+    },
+    {
+      "task": "metrictest",
+      "run": "20261230-175110-g2-rt-metrictest-a157",
+      "resolution": "1280x720",
+      "status": "passed",
+      "checks": 224,
+      "errors": 0,
+      "project_changed": false
+    },
+    {
+      "task": "stationwide",
+      "run": "20261230-175157-g2-rt-stationwide-ed61",
+      "resolution": "2338x1080",
+      "status": "passed",
+      "checks": 53,
+      "errors": 0,
+      "project_changed": false
+    }
+  ],
+  "compilation": {
+    "engine": "4.7.2.stable.editor_host.custom_build",
+    "checks": 1959,
+    "errors": 0,
+    "project_changed": false
+  },
+  "film_validation": {
+    "main_and_tail_fps": 30,
+    "main_duration_s": 24,
+    "tail_duration_s": 2,
+    "epilogue_fps": 20,
+    "epilogue_duration_s": 28.3,
+    "audio": "Vorbis stereo 24000 Hz",
+    "reels": "tools/field/pack_reels.gd",
+    "total_ogv_bytes": 25356730,
+    "total_reel_bytes": 25360015
+  },
+  "commit": "4e517b90a2fd34f4373d2553ed1eb6b9458f1736"
+}

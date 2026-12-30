@@ -2,6 +2,8 @@
 
 Use the LAST TRAIN OUT artwork in `docs/covers/` for GameWave. Check the title in all five images before reusing a published set. A successful size check cannot detect older GRAVEFARE artwork.
 
+Keep the actual OGV byte counts, frame dimensions and hashes in `game/greyline/transit/cinema.gd` synchronized with the chapter films. Recheck `tests/seven/transit_delivery.gd` and `tests/seven/transit_station.gd` when changing them.
+
 Use the installed [SDK guides](addons/gamewave_sdk/docs/README.md) for the exact
 package version. [README.md](README.md) owns this project's preparation, fonts,
 run, export and verification commands. Read only the guides relevant to a change.

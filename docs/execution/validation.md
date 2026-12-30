@@ -1,5 +1,13 @@
 # GRAVEFARE • editorial review log
 
+## 30 December · chapter video verification
+
+The [verification record](G2-local-1230/verification.json) lists the OGV sizes, hashes, frame dimensions, frame rates and local run IDs. The nine campaign files went from 63,735,220 to 18,313,203 bytes. All eleven game videos including the two unchanged legacy clips total 25,356,730 bytes. The largest transition with its loop uses 3,810,666 bytes, or 3,811,262 bytes in the two local Godot reel resources. These are media sizes before any outer pack overhead.
+
+The four 24-second silent films keep their 30 fps cadence and separate two-second loops. The optional final replay retains 28.30 seconds of synchronized stereo sound. To meet the limit it now uses 512 × 288 at 20 fps and 24 kHz stereo. The campaign draws localized subtitles at runtime. The two original MP4 production masters in assets/video remain excluded from the client.
+
+Local Godot 4.7.2 on the SDK 1.5.41 baseline with video changes passed the menu, ordered progression, missing and damaged reels, input release, checkpoint branches and focus checks. The final script pass covered 1,959 scripts. The headless reel test also covered stale cache replacement and interrupted writes. A rendered run in the working project decoded each of the nine movies from user storage. The eight transition and loop decodes passed 379 assertions and the final replay fixture passed 193. Other collaborators were editing the project during working-tree checks. Device-specific and hosted playback remain unverified. No release was submitted.
+
 ## GameWave SDK 1.5.41
 
 On 30 December 2026, release `r_6c85beaf6f34` (0.1.35) was current for both
