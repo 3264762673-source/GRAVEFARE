@@ -29,8 +29,9 @@ func exchange_identity(token: String, client_instance_id: String, options: Dicti
 	var request_options := {"auth_token": token, "use_realtime_auth": false}
 	if not OS.has_feature("web"):
 		request_options["timeout_seconds"] = maxf(_http.request_timeout_seconds, 12.0)
-	if int(options.get("deadline_msec", 0)) > 0:
-		request_options["deadline_msec"] = int(options.get("deadline_msec"))
+	var deadline_msec: Variant = options.get("deadline_msec", 0)
+	if deadline_msec is int and int(deadline_msec) > 0:
+		request_options["deadline_msec"] = int(deadline_msec)
 	if options.get("cancelled") is Callable:
 		request_options["cancelled"] = options.get("cancelled")
 	return await _http.request(HTTPClient.METHOD_POST, "/v1/realtime/sessions", payload, request_options)
@@ -62,7 +63,8 @@ func create_grant(session_id: String, client_instance_id: String, key: String, o
 	if session_id.begins_with("world:") and options.has("expected_runtime_epoch"):
 		payload["expected_runtime_epoch"] = options.expected_runtime_epoch
 		if options.has("_world_udp_resume"): payload["world_udp_resume"] = options._world_udp_resume
-	if bool(options.get("require_signaling_capability", false)):
+	var require_sig: Variant = options.get("require_signaling_capability", false)
+	if require_sig is bool and require_sig:
 		payload["include_signaling_capability"] = true
 	var request_options := {"idempotency_key": key}
 	if options.has("timeout_seconds"): request_options["timeout_seconds"] = options.timeout_seconds
@@ -75,7 +77,8 @@ func create_grant(session_id: String, client_instance_id: String, key: String, o
 			float(options._wait_until_connectable_ms) / 1000.0 + _http.request_timeout_seconds)
 		if options.has("cancelled"): request_options["cancelled"] = options.cancelled
 	var result := _connection_result(await _http.request(HTTPClient.METHOD_POST, _grant_view_path("/v1/game-sessions/%s/connection-grants" % session_id.uri_encode()), payload, request_options))
-	if bool(payload.get("include_signaling_capability", false)) and result.ok and result.data is Dictionary and result.data.has("signaling_expires_in_ms"):
+	var include_sig: Variant = payload.get("include_signaling_capability", false)
+	if include_sig is bool and include_sig and result.ok and result.data is Dictionary and result.data.has("signaling_expires_in_ms"):
 		var lifetime: Variant = result.data.signaling_expires_in_ms
 		var numeric := lifetime is int or lifetime is float
 		if not numeric or not is_finite(float(lifetime)) or float(lifetime) <= Time.get_ticks_msec() - started + 1000:
@@ -86,8 +89,12 @@ func create_grant(session_id: String, client_instance_id: String, key: String, o
 
 static func _grant_capabilities(options: Dictionary) -> Array[String]:
 	var capabilities: Array[String] = []
-	if bool(options.get("world_transfer", false)): capabilities.append("world_transfer_v1")
-	if bool(options.get("world_transfer", false)) or bool(options.get("map_routing", false)) or not str(options.get("shard_policy", "")).is_empty(): capabilities.append("world_map_routing_v1")
+	var raw_transfer: Variant = options.get("world_transfer", false)
+	var raw_routing: Variant = options.get("map_routing", false)
+	var world_transfer: bool = raw_transfer is bool and raw_transfer
+	var map_routing: bool = raw_routing is bool and raw_routing
+	if world_transfer: capabilities.append("world_transfer_v1")
+	if world_transfer or map_routing or not str(options.get("shard_policy", "")).is_empty(): capabilities.append("world_map_routing_v1")
 	return capabilities
 
 func world_transfer_status(transfer_id: String, options: Dictionary = {}) -> SdkDataResult:

@@ -200,8 +200,10 @@ static func instance() -> SessionMetrics:
 ## `{"monitoring": false}`.
 static func is_enabled(options: Dictionary = {}) -> bool:
 	if options.has("monitoring"):
-		return bool(options["monitoring"])
-	return bool(ProjectSettings.get_setting(SETTING, true))
+		var raw: Variant = options["monitoring"]
+		return raw is bool and raw
+	var setting: Variant = ProjectSettings.get_setting(SETTING, true)
+	return not (setting is bool and not setting)
 
 
 ## Ends collection and attempts one final snapshot of the unreported interval.
@@ -240,7 +242,8 @@ func _submit_lifetime(event_name: String, record: Dictionary, immediate: bool = 
 	if _finished or not is_instance_valid(_sink): return false
 	if _sink.has_method("record_event"):
 		if immediate:
-			return bool(_sink.call("record_event", event_name, record))
+			var recorded: Variant = _sink.call("record_event", event_name, record)
+			return recorded is bool and recorded
 		_sink.call_deferred("record_event", event_name, record)
 		return true
 	elif _sink.has_method("submit"):
@@ -250,7 +253,8 @@ func _submit_lifetime(event_name: String, record: Dictionary, immediate: bool = 
 		if immediate:
 			var res: Variant = _sink.call("submit", batch)
 			if res is SdkDataResult:
-				return bool(res.ok) and int(res.data.get("accepted", 0)) > 0
+				var accepted: Variant = res.data.get("accepted", 0)
+				return res.ok and (accepted is int or accepted is float) and int(accepted) > 0
 			return res != false
 		_sink.call_deferred("submit", batch)
 		return true
@@ -278,6 +282,22 @@ func _exit_tree() -> void:
 		finish()
 
 
+# An exit request may be withdrawn before shutdown commits. Keep sampling
+# and leave the singleton intact until the original owner actually retires.
+func _prepare_exit_snapshot(sink: Object) -> void:
+	if _finished or _current != self or _sink != sink or not is_instance_valid(_monitoring) or _monitoring._sink != sink: return
+	if not _monitoring._can_background_report(true): return
+	_sample_transport_traffic(Time.get_ticks_usec(), true)
+	_monitoring._prepare_exit_snapshot(_final_warmup_commit())
+
+
+func _final_warmup_commit() -> Callable:
+	if _monitoring._shader_warmup_commit == _commit_shader_warmups:
+		var platform := get_node_or_null(PLATFORM_PATH)
+		if is_instance_valid(platform): return _commit_platform_warmups.bind(weakref(platform))
+	return _monitoring._shader_warmup_commit
+
+
 ## Ends collection: reports a final snapshot, disconnects signals, clears the singleton and frees the node. Does nothing when already finished. [method stop] calls it.
 func finish() -> void:
 	if _finished:
@@ -296,6 +316,8 @@ func finish() -> void:
 	if _current == self:
 		_current = null
 	if is_instance_valid(_monitoring):
+		# Bind the original platform, never this retiring scene or a successor.
+		_monitoring._shader_warmup_commit = _final_warmup_commit()
 		_monitoring._final_report()
 	_disconnect_signals()
 	if is_inside_tree():
@@ -339,7 +361,7 @@ func _ready() -> void:
 		_custom_sink = true
 	_sink = null if _server_observer else _resolve_sink()
 	_default_sink = null if (_server_observer or _custom_sink) else _sink
-	_monitoring.call("attach_event_sink", _sink)
+	_attach_sink()
 	if is_instance_valid(_sink) and _sink.has_method("_begin_gameplay_pressure"):
 		_sink.call("_begin_gameplay_pressure")
 		_pressure_observing = true
@@ -379,9 +401,11 @@ func _process(_delta: float) -> void:
 	if not is_instance_valid(_network_time):
 		_network_time = get_node_or_null(NETWORK_TIME_PATH)
 	if _network_time != null:
-		var rtt_ms := float(_network_time.get("remote_rtt")) * 1000.0
-		if rtt_ms > 0.0:
-			_monitoring.record_rtt(rtt_ms)
+		var raw_rtt: Variant = _network_time.get("remote_rtt")
+		if raw_rtt is int or raw_rtt is float:
+			var rtt_ms := float(raw_rtt) * 1000.0
+			if is_finite(rtt_ms) and rtt_ms > 0.0:
+				_monitoring.record_rtt(rtt_ms)
 	_sync_default_sink()
 	_sample_transport_traffic(now_us)
 	_sample_upload_pressure(now_us / 1000)
@@ -456,11 +480,14 @@ func _on_snapshot_observed(server_tick: int, local_tick: int, age_ms: float, rec
 	if _finished or _monitoring == null or not is_instance_valid(_monitoring):
 		return
 	_monitoring.call("record_snapshot", server_tick, local_tick, age_ms, "server", received_at_ms)
-	var epoch := int(_diagnostic_runtime.current_map_epoch()) if is_instance_valid(_diagnostic_runtime) and _diagnostic_runtime.has_method("current_map_epoch") else 0
+	var raw_epoch: Variant = _diagnostic_runtime.current_map_epoch() if is_instance_valid(_diagnostic_runtime) and _diagnostic_runtime.has_method("current_map_epoch") else 0
+	var epoch: int = int(raw_epoch) if raw_epoch is int else 0
 	_refresh_diagnostic_context()
 	if _network_time != null:
-		_monitoring._lag.received("sdk_player", server_tick, server_tick, local_tick,
-			float(_network_time.get("tickrate")), epoch, 0.0, received_at_ms)
+		var raw_tickrate: Variant = _network_time.get("tickrate")
+		if raw_tickrate is int or raw_tickrate is float:
+			_monitoring._lag.received("sdk_player", server_tick, server_tick, local_tick,
+				float(raw_tickrate), epoch, 0.0, received_at_ms)
 
 
 func _on_render_target_observed(latest_server_tick: float, render_target_tick: float) -> void:
@@ -547,8 +574,10 @@ func _on_rollback_loop_finished() -> void:
 	if _replayed_ticks <= 0 or _oldest_replayed_tick < 0:
 		return
 	var time := _network_time
-	var local_tick := int(time.get("tick")) if time != null else _oldest_replayed_tick
-	var ticktime := float(time.get("ticktime")) if time != null else 0.0
+	var raw_tick: Variant = time.get("tick") if is_instance_valid(time) else null
+	var raw_ticktime: Variant = time.get("ticktime") if is_instance_valid(time) else null
+	var local_tick: int = int(raw_tick) if raw_tick is int else _oldest_replayed_tick
+	var ticktime: float = float(raw_ticktime) if (raw_ticktime is int or raw_ticktime is float) and is_finite(float(raw_ticktime)) else 0.0
 	var age_ms := maxf(0.0, float(local_tick - _oldest_replayed_tick) * ticktime * 1000.0)
 	_monitoring.call("record_snapshot", _oldest_replayed_tick, local_tick, age_ms)
 	_monitoring.call("record_prediction_replay", _replayed_ticks)
@@ -619,6 +648,12 @@ func _resolve_platform() -> Node:
 	return _platform_node
 
 
+func _attach_sink() -> void:
+	_monitoring.attach_event_sink(_sink)
+	if is_instance_valid(_sink) and _sink.has_method("_bind_exit_metrics"):
+		_sink.call("_bind_exit_metrics", self)
+
+
 func _sync_default_sink() -> void:
 	if _server_observer or _custom_sink or _finished or not is_instance_valid(_monitoring):
 		return
@@ -635,7 +670,7 @@ func _sync_default_sink() -> void:
 	_sink = live_sink
 	if is_instance_valid(_sink):
 		_declare_separate_host_names(_sink)
-	_monitoring.call("attach_event_sink", _sink)
+	_attach_sink()
 	if is_instance_valid(_sink) and _sink.has_method("_begin_gameplay_pressure"):
 		_sink.call("_begin_gameplay_pressure")
 		_pressure_observing = true
@@ -651,9 +686,13 @@ func _peek_shader_warmups() -> Dictionary:
 
 
 func _commit_shader_warmups(cursor: Variant) -> void:
-	if not cursor is Dictionary:
-		return
 	var platform := get_node_or_null(PLATFORM_PATH)
+	if is_instance_valid(platform): _commit_platform_warmups(cursor, weakref(platform))
+
+
+static func _commit_platform_warmups(cursor: Variant, original: WeakRef) -> void:
+	if not cursor is Dictionary: return
+	var platform: Object = original.get_ref()
 	if is_instance_valid(platform) and platform.has_method("_commit_pending_shader_warmups"):
 		var cur: Dictionary = cursor
 		platform.call("_commit_pending_shader_warmups", int(cur.get("epoch", -1)), int(cur.get("max_seq", 0)))
@@ -735,7 +774,8 @@ func _sample_upload_pressure(now_ms: int) -> void:
 	health.sampled_ms = now_ms
 	health.coverage = str(view.get("coverage", "unavailable"))
 	health.observed_links = view.get("peers", {}).size()
-	health.omitted_links = int(view.get("omitted_peers", 0))
+	var raw_omitted: Variant = view.get("omitted_peers", 0)
+	health.omitted_links = int(raw_omitted) if raw_omitted is int else 0
 	var rtt := -1.0
 	var loss := -1.0
 	for peer: Dictionary in view.get("peers", {}).values():
@@ -747,8 +787,10 @@ func _sample_upload_pressure(now_ms: int) -> void:
 		if peer.get("probe_timeout_ratio") is float or peer.get("probe_timeout_ratio") is int:
 			health.timeout = maxf(health.timeout, float(peer.probe_timeout_ratio))
 	if rtt < 0.0 and is_instance_valid(_network_time):
-		var clock_rtt := float(_network_time.get("remote_rtt")) * 1000.0
-		if clock_rtt > 0.0 and is_finite(clock_rtt): rtt = clock_rtt
+		var raw_clock_rtt: Variant = _network_time.get("remote_rtt")
+		if raw_clock_rtt is int or raw_clock_rtt is float:
+			var clock_rtt := float(raw_clock_rtt) * 1000.0
+			if clock_rtt > 0.0 and is_finite(clock_rtt): rtt = clock_rtt
 	var buffered := health.queue_bytes()
 	health.rtt = rtt; health.loss = loss
 	_link_health = health if rtt >= 0 or loss >= 0 or buffered >= 0 or health.timeout >= 0 or not health.native_availability.is_empty() else null
@@ -756,7 +798,8 @@ func _sample_upload_pressure(now_ms: int) -> void:
 	for row: Dictionary in view.get("traffic", {}).values():
 		if row.get("outbound_bytes_per_second") is float or row.get("outbound_bytes_per_second") is int:
 			outbound = maxf(0.0, outbound) + maxf(0.0, float(row.outbound_bytes_per_second))
-	var backlog := int(_network_time.call("diagnostic_backlog_ticks")) if is_instance_valid(_network_time) and _network_time.has_method("diagnostic_backlog_ticks") else 0
+	var raw_backlog: Variant = _network_time.call("diagnostic_backlog_ticks") if is_instance_valid(_network_time) and _network_time.has_method("diagnostic_backlog_ticks") else 0
+	var backlog: int = int(raw_backlog) if raw_backlog is int else 0
 	if rtt >= 0.0 or loss >= 0.0 or buffered >= 0 or backlog >= 2:
 		if _sink.has_method("_observe_gameplay_uplink"):
 			_sink.call("_observe_gameplay_uplink", rtt, loss, buffered, outbound, backlog, health.timeout)

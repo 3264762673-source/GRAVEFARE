@@ -61,8 +61,18 @@ func _on_websocket_closed(_close_code: int) -> bool:
 	return false
 
 
+static func _wire_int(value: Variant, fallback: int = 0) -> int:
+	if value is int:
+		return int(value)
+	if value is float and is_finite(value) and value == floor(value):
+		return int(value)
+	if value is String and value.is_valid_int():
+		return int(value)
+	return fallback
+
+
 func _on_websocket_message(message: Dictionary) -> Error:
-	var generation := int(message.get("generation", 0))
+	var generation := _wire_int(message.get("generation", 0), 0)
 	if message.get("type") == "rtc_state":
 		_routes.clear()
 		_generation = generation if message.get("ready") == true else 0
@@ -74,7 +84,7 @@ func _on_websocket_message(message: Dictionary) -> Error:
 		return OK
 	if message.get("type") != "rtc_event" or generation == 0 or generation != _generation:
 		return OK
-	var peer := int(message.get("peer_id", 0))
+	var peer := _wire_int(message.get("peer_id", 0), 0)
 	var negotiation := str(message.get("negotiation", ""))
 	if peer < 2 or negotiation.is_empty(): return ERR_INVALID_DATA
 	if message.get("event") == "rtc_peer_available":
@@ -88,7 +98,7 @@ func _on_websocket_message(message: Dictionary) -> Error:
 			"rtc_description":
 				description_received.emit(peer, str(message.get("description_type", "")), str(message.get("sdp", "")))
 			"rtc_candidate":
-				candidate_received.emit(peer, str(message.get("media", "")), int(message.get("index", 0)), str(message.get("candidate", "")))
+				candidate_received.emit(peer, str(message.get("media", "")), _wire_int(message.get("index", 0), 0), str(message.get("candidate", "")))
 	return OK
 
 

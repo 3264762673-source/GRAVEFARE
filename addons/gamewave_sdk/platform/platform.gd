@@ -14,5 +14,8 @@ func _world_gameplay_connected() -> bool:
 		return super._world_gameplay_connected()
 	return state == "connected" and net_session.session_id == "world:" + world._current_shard_id()
 
+func _world_gameplay_scope(recovering_only := false) -> String:
+	return PlatformSessionEntry._world_gameplay_scope(self, recovering_only)
+
 func _world_gameplay_can_degrade() -> bool:
 	return PlatformSessionEntry._world_gameplay_snapshots_fresh(self, super._world_gameplay_connected())

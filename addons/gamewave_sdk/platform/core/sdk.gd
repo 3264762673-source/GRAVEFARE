@@ -27,6 +27,8 @@ const _MAX_PENDING_SHADER_WARMUPS := 8
 var _shader_warmup_epoch := 0
 var _shader_warmup_seq := 0
 var _pending_shader_warmups: Array[Dictionary] = []
+var _pending_play_state: Variant = null
+var _reconfiguring := false
 
 func _enter_tree() -> void:
 	# Other autoloads and game children can enter before Platform._ready().
@@ -71,7 +73,7 @@ func _is_server_process() -> bool:
 	return false
 
 func configure(url: String, telemetry_url: String = "") -> void:
-	if _initializing or _shutdown_started:
+	if _initializing or _shutdown_started or _reconfiguring:
 		SdkLog.error("platform", "Platform cannot be reconfigured during initialization or shutdown")
 		return
 	if _login_connection_warmup != null:
@@ -92,6 +94,10 @@ func configure(url: String, telemetry_url: String = "") -> void:
 	_authenticated = false
 	_shader_warmup_epoch += 1
 	_pending_shader_warmups.clear()
+	var reconfiguring := is_instance_valid(_playtime) or is_instance_valid(client) or _lifecycle_initialized
+	if reconfiguring:
+		_pending_play_state = null
+		_reconfiguring = true
 	if is_instance_valid(_playtime):
 		_playtime.finish()
 		_playtime._end_admission_retry()
@@ -113,6 +119,8 @@ func configure(url: String, telemetry_url: String = "") -> void:
 		client.queue_free()
 	base_url = url.trim_suffix("/")
 	Bootstrap.assemble(self, base_url, telemetry_url)
+	_reconfiguring = false
+	_pending_play_state = null
 	if _lifecycle_initialized: _sync_telemetry_environment()
 
 func configure_online_provider(provider: Variant, take_ownership: bool = false) -> Variant:
@@ -138,6 +146,7 @@ func configure_online_provider(provider: Variant, take_ownership: bool = false) 
 # Internal host adapter boundary; ordinary games use GameSession or MatchEntry.
 func _register_native_gameplay(owner: Node, status: Callable, leave: Callable, priority: int) -> void:
 	if priority == 0:
+		if _preview != null: _preview.bind_entry(owner)
 		_entry_launch = _client_launch_binding()
 	if is_instance_valid(_config_sync) and priority == 0 and owner.has_signal("on_authenticated") and owner.has_signal("on_ready"):
 		_config_sync._bind_gameplay(owner)
@@ -160,9 +169,18 @@ func _observe_match_failure(owner: Node, reason: String, current_match := false)
 	if is_instance_valid(_playtime): _playtime.observe_match_failure(owner, reason, false, current_match)
 
 func _set_client_play_state(state: int) -> void:
+	if state not in GameWave.PlayState.values(): return
 	if _preview != null and _preview.blocks_entry(): state = GameWave.PlayState.WAITING
-	if is_instance_valid(_playtime): _playtime.set_play_state(state)
+	if is_instance_valid(_playtime):
+		_playtime.set_play_state(state)
+	elif not _is_server_process() and not _shutdown_started and not _reconfiguring:
+		_pending_play_state = state
 	if _preview != null: _preview.observe_play_state(state)
+
+func _take_pending_play_state() -> int:
+	var state: int = _pending_play_state if _pending_play_state is int and _pending_play_state in GameWave.PlayState.values() else GameWave.PlayState.PLAYING
+	_pending_play_state = null
+	return state
 
 func _report_resource_pack_failure(failure: Dictionary) -> void:
 	if _is_server_process() or _shutdown_started or not is_instance_valid(telemetry) or telemetry._closed:
@@ -359,6 +377,11 @@ func _report_client_relaunch(binding: ClientLaunch) -> void:
 			return is_inside_tree() and binding == _relaunch_binding and binding.matches(_client_launch_binding()))
 
 func _observe_client_lifecycle(owner: Node, previous: String, state: String, reason: String, confirmed_relaunch := false) -> void:
+	# Departure callbacks can immediately register a new owner. Retire the
+	# original preview work first, even if leave confirmation is still pending.
+	if _preview != null and state in ["LEAVING", "IDLE", "CLOSED"] \
+			and is_instance_valid(application) and application._session_gameplay_owner() == owner:
+		_preview.entry_retired()
 	if _entry_launch != null and (state == "READY" or (state == "FAILED" and confirmed_relaunch and reason == "CLIENT_RELAUNCH_REQUIRED")) \
 			and is_instance_valid(application) and not owner.is_queued_for_deletion():
 		var session_owner: Node = application._session_gameplay_owner()

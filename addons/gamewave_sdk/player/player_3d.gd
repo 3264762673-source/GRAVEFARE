@@ -4,6 +4,7 @@ class_name Player3D
 extends Node3D
 
 const SdkLog := preload("res://addons/gamewave_sdk/monitoring/sdk_log.gd")
+const _DEFAULT_NETWORK_TICKRATE := 30.0
 ## Emitted when [member description] changes: on the server after [method set_appearance], on a client after a server baseline with a different description (or the first baseline) is accepted, and on a respawned replacement character that restores the saved description. Passes a copy.
 signal appearance_changed(description: CharacterDescription)
 ## Client only. Emitted when the presentation finished loading [param description]. Sockets from [method appearance_socket] are valid from here.
@@ -520,9 +521,21 @@ func _active_entity() -> bool:
 
 # Resolve the opt-in clock at runtime; non-Character SDK clients need no autoload.
 ## Current tick of the template's [code]NetworkTime[/code] autoload.
-func network_tick() -> int: return int(_network_clock.get("tick"))
+func network_tick() -> int:
+	if not is_instance_valid(_network_clock):
+		return 0
+	var raw_tick: Variant = _network_clock.get("tick")
+	return int(raw_tick) if raw_tick is int else 0
 ## Tick rate of the template's [code]NetworkTime[/code] autoload.
-func network_tickrate() -> float: return float(_network_clock.get("tickrate"))
+func network_tickrate() -> float:
+	if is_instance_valid(_network_clock):
+		var raw_rate: Variant = _network_clock.get("tickrate")
+		if (raw_rate is int or raw_rate is float) and is_finite(float(raw_rate)) and float(raw_rate) > 0.0:
+			return float(raw_rate)
+	var configured: Variant = ProjectSettings.get_setting(&"netfox/time/tickrate", _DEFAULT_NETWORK_TICKRATE)
+	if (configured is int or configured is float) and is_finite(float(configured)) and float(configured) > 0.0:
+		return float(configured)
+	return _DEFAULT_NETWORK_TICKRATE
 
 func _configure_motion() -> void:
 	if not is_inside_tree() or is_queued_for_deletion(): return

@@ -38,7 +38,7 @@ class Incident extends RefCounted:
 		if tick >= 0: result["tick"] = tick
 		return result
 
-# Internal synchronous handoff. Keep the original two slots out of reach of
+# Internal report handoff. Keep the original two slots out of reach of
 # observer callbacks until the sink has made its local admission decision.
 class Offer extends RefCounted:
 	var frame: Incident
@@ -107,14 +107,19 @@ func _observe_frame(now: int, threshold_ms: float) -> void:
 
 
 func _snapshot(now: int, stage_limit := STAGE_LIMIT) -> Dictionary:
+	return _project(now, stage_limit, _frame, _tick, _window_start, _frame_hitches, _slow_ticks)
+
+
+static func _project(now: int, stage_limit: int, frame: Incident, tick: Incident, started: int,
+		hitches: int, slow: int) -> Dictionary:
 	var records: Array[Dictionary] = []
-	if _frame.valid: records.append(_frame.to_wire(stage_limit))
-	if _tick.valid: records.append(_tick.to_wire(stage_limit))
+	if frame.valid: records.append(frame.to_wire(stage_limit))
+	if tick.valid: records.append(tick.to_wire(stage_limit))
 	if records.is_empty(): return {}
 	records.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.duration_us - a.budget_us > b.duration_us - b.budget_us)
-	return {"schema_version": 1, "window_start_us": _window_start, "window_end_us": now,
-		"frame_hitches": _frame_hitches, "slow_ticks": _slow_ticks,
-		"omitted_records": _frame_hitches + _slow_ticks - records.size(),
+	return {"schema_version": 1, "window_start_us": started, "window_end_us": now,
+		"frame_hitches": hitches, "slow_ticks": slow,
+		"omitted_records": hitches + slow - records.size(),
 		"measurement": "elapsed_wall", "stage_scope": "completed_spans_overlap", "records": records}
 
 
@@ -124,7 +129,18 @@ func _report_due(now: int) -> bool:
 
 func _take_for_report(now: int, budget: int, size_of: Callable, offer: Offer = null) -> Dictionary:
 	if budget <= 0 or not _report_due(now): return {}
-	var result := _snapshot(now, REPORT_STAGE_LIMIT)
+	var result := _fit(_snapshot(now, REPORT_STAGE_LIMIT), budget, size_of)
+	if not result.is_empty(): _rotate(now, offer)
+	return result
+
+
+static func _project_offer(offer: Offer, now: int, budget: int, size_of: Callable) -> Dictionary:
+	if budget <= 0: return {}
+	return _fit(_project(now, REPORT_STAGE_LIMIT, offer.frame, offer.tick, offer.start,
+		offer.hitches, offer.slow), budget, size_of)
+
+
+static func _fit(result: Dictionary, budget: int, size_of: Callable) -> Dictionary:
 	var limit := mini(budget, REPORT_BYTES) - 32 # Include the field name and object punctuation.
 	# Only this admitted, rate-limited projection sorts/serializes. At most six
 	# stage removals and two record removals; preserve both kinds before detail.
@@ -142,7 +158,10 @@ func _take_for_report(now: int, budget: int, size_of: Callable, offer: Offer = n
 		result.records.pop_back()
 		result.omitted_records += 1
 	# A header alone is not a delivered incident; keep candidates for later.
-	if result.records.is_empty(): return {}
+	return {} if result.records.is_empty() else result
+
+
+func _rotate(now: int, offer: Offer) -> void:
 	if offer != null:
 		offer.frame = _frame; offer.tick = _tick
 		offer.hitches = _frame_hitches; offer.slow = _slow_ticks
@@ -151,15 +170,22 @@ func _take_for_report(now: int, budget: int, size_of: Callable, offer: Offer = n
 	else:
 		_frame.valid = false; _tick.valid = false
 	_frame_hitches = 0; _slow_ticks = 0; _window_start = now; _last_report = now
-	return result
 
 # Only an explicit local refusal rolls back. Merge samples from reentrant
 # observers without recording a second report or scheduling any retry here.
 func _restore_offer(offer: Offer) -> void:
 	_frame_hitches += offer.hitches; _slow_ticks += offer.slow
 	_window_start = offer.start; _last_report = offer.last
-	if _frame.valid:
-		offer.frame.retain(_frame.kind, _frame.tick, _frame.end_us, _frame.duration_us, _frame.budget_us, _frame.stages, _frame.untracked_stages)
-	if _tick.valid:
-		offer.tick.retain(_tick.kind, _tick.tick, _tick.end_us, _tick.duration_us, _tick.budget_us, _tick.stages, _tick.untracked_stages)
-	_frame = offer.frame; _tick = offer.tick
+	# A cancelled worker can still be reading the original pair. Preserve
+	# the earlier candidate on a tie without ever writing into the offer.
+	_frame = _merge_offer(offer.frame, _frame)
+	_tick = _merge_offer(offer.tick, _tick)
+
+
+static func _merge_offer(previous: Incident, current: Incident) -> Incident:
+	if not previous.valid or (current.valid and current.duration_us - current.budget_us > previous.duration_us - previous.budget_us):
+		return current
+	var merged := Incident.new()
+	merged.retain(previous.kind, previous.tick, previous.end_us, previous.duration_us, previous.budget_us,
+		previous.stages, previous.untracked_stages)
+	return merged

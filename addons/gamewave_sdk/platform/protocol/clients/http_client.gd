@@ -236,10 +236,11 @@ func _request(method: HTTPClient.Method, path: String, payload: Variant, options
 	var transport_error := _select_owned_transport()
 	if transport_error != null:
 		return transport_error
-	var timeout := float(options.get("timeout_seconds", request_timeout_seconds))
+	var timeout := _option_float(options, "timeout_seconds", request_timeout_seconds)
 	var deadline := Time.get_ticks_msec() + int(timeout * 1000)
-	if int(options.get("deadline_msec", 0)) > 0:
-		deadline = mini(int(options.deadline_msec), deadline)
+	var explicit_deadline := _option_int(options, "deadline_msec", 0)
+	if explicit_deadline > 0:
+		deadline = mini(explicit_deadline, deadline)
 	var request_options := options.duplicate(true)
 	request_options.deadline_msec = deadline
 	var headers := PackedStringArray(["Content-Type: application/json"])
@@ -250,7 +251,7 @@ func _request(method: HTTPClient.Method, path: String, payload: Variant, options
 		if not "release_id=" in path: path += "&release_id=" + network_region.release_id.uri_encode()
 		headers.append("X-Network-Region-Token: " + network_region.token)
 	var auth_token := str(options.get("auth_token", ""))
-	if auth_token == "" and bool(options.get("use_realtime_auth", true)):
+	if auth_token == "" and _option_bool(options, "use_realtime_auth", true):
 		auth_token = realtime_access_token
 	if auth_token != "":
 		headers.append("Authorization: Bearer %s" % auth_token)
@@ -268,7 +269,7 @@ func _request(method: HTTPClient.Method, path: String, payload: Variant, options
 		body = String(options.encoded_json).to_utf8_buffer()
 	elif payload != null:
 		body = JSON.stringify(payload).to_utf8_buffer()
-	var own_auth := bool(options.get("use_realtime_auth", true)) and str(options.get("auth_token", "")).is_empty() and str(options.get("base_url", base_url)).trim_suffix("/") == base_url
+	var own_auth: bool = _option_bool(options, "use_realtime_auth", true) and str(options.get("auth_token", "")).is_empty() and str(options.get("base_url", base_url)).trim_suffix("/") == base_url
 	if extra_headers is Array or extra_headers is PackedStringArray:
 		for header in extra_headers:
 			if str(header).to_lower().begins_with("authorization:"):
@@ -279,7 +280,7 @@ func _request(method: HTTPClient.Method, path: String, payload: Variant, options
 		return Result.failure("AUTH_CANCELLED", "Request identity changed", 409)
 	# Only a definitive pre-handler realtime authentication rejection is replayed.
 	# Transport failures and unknown business outcomes retain caller ownership.
-	if own_auth and bool(options.get("retry_realtime_auth", true)) and result.status_code == 401 and result.error != null and result.error.code == "AUTH_INVALID" and realtime_auth_recovery.is_valid():
+	if own_auth and _option_bool(options, "retry_realtime_auth", true) and result.status_code == 401 and result.error != null and result.error.code == "AUTH_INVALID" and realtime_auth_recovery.is_valid():
 		var renewed: SdkDataResult = await realtime_auth_recovery.call(auth_token, request_options)
 		if generation >= 0 and generation != int(realtime_auth_generation.call()):
 			return Result.failure("AUTH_CANCELLED", "Request identity changed during renewal", 409)
@@ -302,9 +303,10 @@ func read_network_region_directory(game_id: String, release_id: String, options:
 	var include_webrtc := "true" if options.get("include_webrtc_probes", false) == true else "false"
 	var path := "/v1/network/regions?game_id=%s&release_id=%s&include_webrtc_probes=%s&max_regions=" % [game_id.uri_encode(), release_id.uri_encode(), include_webrtc]
 	var directory_options := options.duplicate()
-	var deadline := Time.get_ticks_msec() + int(float(options.get("timeout_seconds", request_timeout_seconds)) * 1000)
-	if int(options.get("deadline_msec", 0)) > 0:
-		deadline = mini(deadline, int(options.deadline_msec))
+	var deadline := Time.get_ticks_msec() + int(_option_float(options, "timeout_seconds", request_timeout_seconds) * 1000)
+	var explicit_deadline := _option_int(options, "deadline_msec", 0)
+	if explicit_deadline > 0:
+		deadline = mini(deadline, explicit_deadline)
 	directory_options.deadline_msec = deadline
 	var result := await request(HTTPClient.METHOD_GET, path + str(ALL_NETWORK_REGIONS), null, directory_options)
 	# The platform-policy MPS accepts any positive capacity of at least two.
@@ -322,7 +324,7 @@ func refresh_network_region(options: Dictionary = {}) -> void:
 	if current == null or (not options.get("force", false) and Time.get_ticks_msec() < current.expires_msec - current._refresh_margin_msec): return
 	# Renewal keeps its own control-plane route and identity, bounded by the
 	# caller's remaining deadline and cancellation when part of an HTTP read.
-	var renewal_options := {"deadline_msec": int(options.get("deadline_msec", 0)), "cancelled": options.get("cancelled", Callable())}
+	var renewal_options := {"deadline_msec": _option_int(options, "deadline_msec", 0), "cancelled": options.get("cancelled", Callable())}
 	var requested_at := Time.get_ticks_msec()
 	var result := await read_network_region_directory(current.game_id, current.release_id, renewal_options)
 	if network_region != current or not result.ok: return
@@ -388,7 +390,13 @@ func _try_upload(offer: Callable, method: int, url: String, headers: PackedStrin
 	job.headers = headers
 	job.body = body
 	job.deadline_ms = options.deadline_msec
-	if not offer.call(job): return false
+	if not offer.call(job):
+		# A supported direct upload was declined before any network I/O.
+		# Only the telemetry queue may reschedule this body.
+		var declined := Result.failure("REQUEST_CANCELLED", "Background upload slot unavailable", 409)
+		declined.error._failure_stage = "upload_not_started"
+		_finish(request_id, declined)
+		return true
 	_pending[request_id].transport = job
 	job.finished.connect(_receive_upload.bind(request_id, job.deadline_ms), CONNECT_ONE_SHOT)
 	return true
@@ -407,14 +415,15 @@ func _receive_upload(response: Dictionary, request_id: String, deadline: int) ->
 
 static func _watch_request(source: WeakRef, tree: SceneTree, request_id: String, options: Dictionary) -> void:
 	var cancelled: Callable = options.get("cancelled", Callable())
-	var deadline := int(options.get("deadline_msec", 0))
+	var deadline := _option_int(options, "deadline_msec", 0)
 	var previous_check := Time.get_ticks_msec()
 	var max_processing_gap := 0
 	while source.get_ref() != null:
 		var client: PlatformClient = source.get_ref()
 		if not client._pending.has(request_id):
 			return
-		var caller_cancelled := cancelled.is_valid() and bool(cancelled.call())
+		var cancelled_raw: Variant = cancelled.call() if cancelled.is_valid() else false
+		var caller_cancelled: bool = cancelled_raw is bool and cancelled_raw
 		var now := Time.get_ticks_msec()
 		var processing_gap := now - previous_check
 		max_processing_gap = maxi(max_processing_gap, processing_gap)
@@ -490,7 +499,7 @@ func _receive_response(response: Dictionary, request_id: String, options: Dictio
 		var observed_status := int(response.get("status_code", 0))
 		if observed_status > 0:
 			result.error._origin_http_status = observed_status
-		result.error._deadline_msec = int(options.get("deadline_msec", 0))
+		result.error._deadline_msec = _option_int(options, "deadline_msec", 0)
 		if not response.get("ok", false) and response.has("transport_result") and response.transport_result is int:
 			result.error._transport_result = int(response.transport_result)
 	# Only the local watchdog/transport may attest that nothing was submitted.
@@ -505,6 +514,20 @@ func _receive_response(response: Dictionary, request_id: String, options: Dictio
 	if on_response_headers is Callable and on_response_headers.is_valid():
 		on_response_headers.call(response.get("headers", []) if response.get("ok", false) else [])
 	_finish(request_id, result)
+
+static func _option_bool(options: Dictionary, key: String, fallback: bool) -> bool:
+	var raw: Variant = options.get(key, fallback)
+	return raw if raw is bool else fallback
+
+static func _option_int(options: Dictionary, key: String, fallback: int = 0) -> int:
+	var raw: Variant = options.get(key, fallback)
+	return int(raw) if raw is int else fallback
+
+static func _option_float(options: Dictionary, key: String, fallback: float) -> float:
+	var raw: Variant = options.get(key, fallback)
+	if (raw is int or raw is float) and is_finite(float(raw)):
+		return float(raw)
+	return fallback
 
 # Fail malformed JSON without engine parser errors. Raw NUL could truncate
 # byte-to-string conversion before the parser sees the remaining bytes.

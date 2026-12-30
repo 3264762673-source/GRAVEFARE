@@ -16,8 +16,9 @@ enum PlayState {
 }
 
 ## Set [code]GameWave.PlayState.WAITING[/code] before the first client draw, including
-## single-player startup. Repeat it at the start of [code]_ready()[/code] if
-## [code]_enter_tree()[/code] can run before Platform initializes.
+## single-player startup. Calls made in [code]_enter_tree()[/code] before Platform
+## initializes are retained until its observer starts; repeating the call in
+## [code]_ready()[/code] remains safe for compatibility with older SDK versions.
 ## Keep it through entry failures and retries. Set
 ## [code]GameWave.PlayState.PLAYING[/code] when gameplay is visible and accepts input.
 ## Report later game-owned pauses and blocking overlays when they change.
@@ -45,11 +46,30 @@ static func record_biz_event(event_name: String, props: Dictionary = {}, options
 ## inherited processing disabled until the host reveals that same instance.
 ## Pass a zero-argument scene method returning true if it started the game
 ## or began asynchronous entry. Report PLAYING only when input is usable.
-## Ordinary launches return false and never call the method.
-static func prepare_preview(scene: Node, on_reveal: Callable) -> bool:
+## If entry can be withdrawn before creating a session, pass a zero-argument
+## signal on the scene and emit it when the pending start is cancelled.
+## For speculative MoveSync loading, optionally supply a synchronous scene
+## method that holds reveal-time scripts and returns true when ready. Called
+## at most once while frozen, after the ready receipt. Never join from it.
+## Ordinary launches return false and never call either method.
+static func prepare_preview(scene: Node, on_reveal: Callable, entry_cancelled: Signal = Signal(),
+		prepare_reveal: Callable = Callable()) -> bool:
 	var tree := Engine.get_main_loop() as SceneTree
 	var gate := tree.root.get_node_or_null(^"Platform/PreviewGate") if tree != null else null
-	return gate != null and gate.prepare(scene, on_reveal)
+	if gate == null: return false
+	if not prepare_reveal.is_valid() or prepare_reveal.get_object() != scene:
+		return gate.prepare(scene, on_reveal, Callable(), entry_cancelled)
+	var warm := MoveSync._prepare_runtime_resources.bind(Callable(gate, "_check_warm_host"))
+	return gate.prepare(scene, on_reveal, warm, entry_cancelled, MoveSync._pause_preview_resources,
+		_prepare_preview_ui.bind(prepare_reveal))
+
+static func _prepare_preview_ui(scene: Node, prepare_reveal: Callable) -> bool:
+	if not MoveSync._can_prepare_runtime_resources(scene) or not prepare_reveal.is_valid(): return false
+	const PlayerInputRuntime := preload("res://addons/gamewave_sdk/platform/adapters/godot/player_input_runtime.gd")
+	if PlayerInputRuntime._needs_editor_provider(): return false
+	# The chat panel resolves its first SDK text when the HUD enters the tree.
+	SdkText._prepare_catalog()
+	return prepare_reveal.call() == true
 
 # Session startup can precede even the Platform autoload. Only an absent
 # argument is ordinary startup. Invalid or duplicate arguments fail closed.

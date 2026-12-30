@@ -11,6 +11,7 @@ extends Node
 
 const _Plan := preload("./shader_warmup_plan.gd")
 const _SdkLog := preload("res://addons/gamewave_sdk/monitoring/sdk_log.gd")
+const _EntryProbe := preload("../platform/diagnostics/entry_phase_probe.gd")
 
 ## Emitted as entry Must-Warm batches complete so loading UI can update progress.
 signal progress_changed(completed_proxies: int, total_proxies: int)
@@ -38,8 +39,12 @@ const DEFAULT_RD_MALI_COLD_BATCH_SIZE := 4
 const DEFAULT_RD_METAL_COLD_BATCH_SIZE := 6
 ## Default proxies submitted per frame on RenderingDevice backends when engine async shader prewarm is supported.
 const DEFAULT_RD_ASYNC_BATCH_SIZE := 12
+## Default proxies submitted per frame on desktop RenderingDevice backends when engine async shader prewarm is supported.
+const DEFAULT_RD_DESKTOP_ASYNC_BATCH_SIZE := 24
 ## Default pending async RenderingDevice shader/pipeline compilation watermark before pausing submission frames.
 const DEFAULT_RD_ASYNC_MAX_PENDING := 32
+## Default pending async RenderingDevice shader/pipeline compilation watermark on desktop platforms before pausing submission frames.
+const DEFAULT_RD_DESKTOP_ASYNC_MAX_PENDING := 64
 ## Default conservative proxies rendered per frame on GLES3 and WebGL2 backends.
 const DEFAULT_GLES3_BATCH_SIZE := 2
 ## Default proxies submitted per frame on GLES3 backends when engine async shader prewarm is supported.
@@ -88,6 +93,7 @@ const _VERTEX_FORMAT_RELEVANT_MASK := (
 	| Mesh.ARRAY_FORMAT_BONES
 	| Mesh.ARRAY_FORMAT_WEIGHTS
 )
+const _SKINNED_SURFACE_FORMAT_MASK := Mesh.ARRAY_FORMAT_BONES | Mesh.ARRAY_FORMAT_WEIGHTS
 const _BS_FLAG_NORMAL := 1 << 0
 const _BS_FLAG_TANGENT := 1 << 1
 const _BS_FLAG_SKELETON := 1 << 2
@@ -105,6 +111,90 @@ enum PrepareMode {
 	## Low-priority frame-budgeted background warmup during live gameplay that yields on frame spikes and [member PrepareRequest.pause_when].
 	BACKGROUND = 1,
 }
+
+
+## Internal per-request diagnostics. Capture only scalar labels and the original
+## launch, never scene resources, callbacks or a strong reference to Platform.
+class _WarmupLog extends RefCounted:
+	var _started_us := Time.get_ticks_usec()
+	var _fields: Dictionary
+	var _platform: WeakRef
+	var _sink: WeakRef
+	var _send_events := false
+	var _generation := Vector2i.ZERO
+
+	func _init(owner: Node, api: String, backend: String, scope := "", plan := "", mode := PrepareMode.FOREGROUND) -> void:
+		_fields = {
+			"request_id": "%d_%d_%d" % [int(Time.get_unix_time_from_system() * 1000), OS.get_process_id(), get_instance_id()],
+			"api": api, "backend": backend, "log_level": "INFO",
+			"mode": "background" if mode == PrepareMode.BACKGROUND else "foreground",
+			"scope": scope if _EntryProbe.safe_id(scope) else "",
+			"plan_id": plan if _EntryProbe.safe_id(plan) else "",
+		}
+		# Detached requests still report a stage summary to the original client.
+		var platform := _current_platform()
+		if platform != null:
+			_platform = weakref(platform)
+		var sink: Variant = platform.get("telemetry") if platform != null else null
+		if sink is Object and is_instance_valid(sink):
+			_sink = weakref(sink)
+			_send_events = owner.is_inside_tree() and sink.has_method("record_event")
+			if sink.has_method("_entry_observation_generation"):
+				_generation = sink.call("_entry_observation_generation")
+			if sink.has_method("_entry_observation_ids"):
+				var ids: Dictionary = sink.call("_entry_observation_ids")
+				for key: String in ["launch_id", "play_attempt_id"]:
+					if _EntryProbe.safe_id(ids.get(key)):
+						_fields[key] = ids[key]
+		_write("shader_warmup_start", {})
+
+	static func _current_platform() -> Node:
+		var tree := Engine.get_main_loop() as SceneTree
+		return tree.root.get_node_or_null(^"Platform") if tree != null and tree.root != null else null
+
+	func _original_platform() -> Node:
+		var platform: Node = _platform.get_ref() if _platform != null else null
+		if not is_instance_valid(platform) or platform != _current_platform():
+			return null
+		var sink: Object = _sink.get_ref() if _sink != null else null
+		if _sink != null and not is_instance_valid(sink):
+			return null
+		return platform if platform.get("telemetry") == sink else null
+
+	func report_summary(record: Dictionary) -> void:
+		var platform := _original_platform()
+		if platform == null or not platform.has_method("_report_shader_warmup"):
+			return
+		if _sink != null and not _EntryProbe._matches_attribution(_sink.get_ref(), _fields, _generation):
+			return
+		platform.call("_report_shader_warmup", record)
+
+	static func _upload_event(request: _WarmupLog, payload: Dictionary, event: String) -> void:
+		if request._original_platform() != null:
+			_EntryProbe._upload(request._sink, payload, request._generation, event)
+
+	func _write(event: String, result: Dictionary) -> void:
+		var record := _fields.duplicate()
+		record.merge(result)
+		record["event"] = event
+		record["monotonic_us"] = Time.get_ticks_usec()
+		record["wall_time_unix_ms"] = int(Time.get_unix_time_from_system() * 1000)
+		_SdkLog.event(_SdkLog.Level.INFO, "assets", record)
+		if _send_events:
+			# A cached request can start and finish in one frame. Leave room
+			# for both handoff clocks in the ordinary 16-field capture budget.
+			# The envelope carries the name and the start carries the labels.
+			var payload := _fields.duplicate() if result.is_empty() else result.duplicate()
+			for key: String in ["request_id", "log_level", "launch_id", "play_attempt_id", "wall_time_unix_ms"]:
+				if record.has(key):
+					payload[key] = record[key]
+			_upload_event.call_deferred(self, payload, event)
+
+	func finish(result: Dictionary) -> void:
+		# Include waiting for deferred settlement. The stage summary keeps
+		# the original PrepareResult timing.
+		result["elapsed_ms"] = float(Time.get_ticks_usec() - _started_us) / 1000.0
+		_write("shader_warmup_end", result)
 
 
 ## Configuration for [method run] and [method coordinate_entry].
@@ -142,8 +232,10 @@ class Options extends RefCounted:
 	## Cold-compile proxies per frame on RenderingDevice Metal backends before warm-start acceleration engages.
 	var rd_metal_cold_batch_size := DEFAULT_RD_METAL_COLD_BATCH_SIZE
 	## Proxies submitted per frame on RenderingDevice backends when engine async shader prewarm is available.
+	## Defaults to [constant DEFAULT_RD_DESKTOP_ASYNC_BATCH_SIZE] on desktop platforms and [constant DEFAULT_RD_ASYNC_BATCH_SIZE] on mobile.
 	var rd_async_batch_size := DEFAULT_RD_ASYNC_BATCH_SIZE
 	## Maximum pending async RenderingDevice shader/pipeline compilations before yielding submission frames.
+	## Defaults to [constant DEFAULT_RD_DESKTOP_ASYNC_MAX_PENDING] on desktop platforms and [constant DEFAULT_RD_ASYNC_MAX_PENDING] on mobile.
 	var rd_async_max_pending := DEFAULT_RD_ASYNC_MAX_PENDING
 	## Enables non-blocking RenderingDevice async shader prewarm when the engine supports it.
 	var allow_rd_async_prewarm := true
@@ -203,9 +295,29 @@ class Options extends RefCounted:
 	## fires and a warning is logged. Set to 0.0 or less to disable stall warnings.
 	var stall_warning_ms := DEFAULT_STALL_WARNING_MS
 
+	## Initializes warmup options with platform-appropriate async RenderingDevice defaults.
+	func _init() -> void:
+		rd_async_batch_size = GameWaveShaderWarmup.default_rd_async_batch_size()
+		rd_async_max_pending = GameWaveShaderWarmup.default_rd_async_max_pending()
+
 
 ## Detached diagnostic summary returned by [method run], [method coordinate_entry] and [method summary].
 class Summary extends RefCounted:
+	# Only the live attempt owns the log. Detached summaries never copy it.
+	var _entry_log: _WarmupLog
+
+	func _end_entry_log(aborted := false, background_pending := false) -> void:
+		if _entry_log == null:
+			return
+		var log_request := _entry_log
+		_entry_log = null
+		log_request.finish({
+			"ok": not (cancelled or aborted or timed_out), "cancelled": cancelled or aborted,
+			"timed_out": timed_out, "plan_cache_hit": plan_cache_hit,
+			"total_items": must_warm_total, "warmed_items": must_warm_completed,
+			"deferred_total": deferred_total, "background_pending": background_pending,
+		})
+
 	## Selected backend classification: [code]rd[/code], [code]gles3[/code] or [code]headless[/code].
 	var backend := ""
 	## Engine rendering driver name reported by [RenderingServer].
@@ -1030,17 +1142,25 @@ class _OffscreenRig extends RefCounted:
 				if batch_was_async:
 					emit_safe_now = true
 				elif _rd_backend:
+					# Avoid treating an undersized light batch (cut short before remaining heavy sync items)
+					# as a representative cold-compile probe or convergence confirmation.
+					var small_light_before_heavy := (
+						not batch_is_heavy_sync
+						and batch.size() < eff_cap
+						and GameWaveShaderWarmup._has_remaining_heavy_sync_item(entries, cursor)
+					)
 					if not rd_sync_cold_deferred:
 						if batch_ms >= _RD_SYNC_COLD_SESSION_DEFER_MS:
 							rd_sync_cold_deferred = true
 							rd_sync_converged_streak = 0
-						else:
+						elif not small_light_before_heavy:
 							emit_safe_now = true
 					else:
 						if batch_ms <= concurrent_budget_ms:
-							rd_sync_converged_streak += 1
-							if rd_sync_converged_streak >= _RD_SYNC_CONVERGED_STREAK_REQUIRED:
-								emit_safe_now = true
+							if not small_light_before_heavy:
+								rd_sync_converged_streak += 1
+								if rd_sync_converged_streak >= _RD_SYNC_CONVERGED_STREAK_REQUIRED:
+									emit_safe_now = true
 						else:
 							rd_sync_converged_streak = 0
 				if emit_safe_now:
@@ -1251,6 +1371,8 @@ static var _test_gles3_async_override_active := false
 static var _test_gles3_async_supported := false
 static var _test_rd_async_override_active := false
 static var _test_rd_async_supported := false
+static var _test_desktop_platform_override_active := false
+static var _test_desktop_platform_override := false
 static var _test_pending_compilations_provider: Callable = Callable()
 
 var _generation := 0
@@ -1444,6 +1566,30 @@ static func get_pending_shader_compilations() -> int:
 	return 0
 
 
+## Returns true when running on a desktop operating system (macOS, Windows, or Linux)
+## where dedicated multi-core shader compilation pools can absorb larger async batches.
+static func is_desktop_platform() -> bool:
+	if _test_desktop_platform_override_active:
+		return _test_desktop_platform_override
+	if OS.has_feature("mobile") or OS.has_feature("web"):
+		return false
+	return OS.has_feature("macos") or OS.has_feature("windows") or OS.has_feature("linuxbsd")
+
+
+## Returns the default per-frame proxy batch size for async RenderingDevice shader prewarm
+## on the active platform ([constant DEFAULT_RD_DESKTOP_ASYNC_BATCH_SIZE] on desktop,
+## [constant DEFAULT_RD_ASYNC_BATCH_SIZE] on mobile).
+static func default_rd_async_batch_size() -> int:
+	return DEFAULT_RD_DESKTOP_ASYNC_BATCH_SIZE if is_desktop_platform() else DEFAULT_RD_ASYNC_BATCH_SIZE
+
+
+## Returns the default pending compilation watermark for async RenderingDevice shader prewarm
+## on the active platform ([constant DEFAULT_RD_DESKTOP_ASYNC_MAX_PENDING] on desktop,
+## [constant DEFAULT_RD_ASYNC_MAX_PENDING] on mobile).
+static func default_rd_async_max_pending() -> int:
+	return DEFAULT_RD_DESKTOP_ASYNC_MAX_PENDING if is_desktop_platform() else DEFAULT_RD_ASYNC_MAX_PENDING
+
+
 static func _set_test_gles3_async_prewarm(supported: bool, pending_provider: Callable = Callable()) -> void:
 	_test_gles3_async_override_active = true
 	_test_gles3_async_supported = supported
@@ -1465,6 +1611,11 @@ static func _set_test_video_adapter(vendor: String, adapter_name: String) -> voi
 static func _set_test_rendering_driver(driver_name: String) -> void:
 	_test_rendering_driver_override_active = true
 	_test_rendering_driver_override = driver_name
+
+
+static func _set_test_desktop_platform(is_desktop: bool) -> void:
+	_test_desktop_platform_override_active = true
+	_test_desktop_platform_override = is_desktop
 
 
 ## Removes cached warmup plan files under [param cache_dir].
@@ -1495,7 +1646,7 @@ static func _recommended_batch_size(offscreen: bool = true) -> int:
 		return 0
 	if is_rd_backend():
 		if offscreen and is_rd_async_prewarm_supported():
-			return DEFAULT_RD_ASYNC_BATCH_SIZE
+			return default_rd_async_batch_size()
 		if is_rd_mali_gpu():
 			return DEFAULT_RD_MALI_COLD_BATCH_SIZE
 		if is_rd_metal_driver():
@@ -2315,20 +2466,53 @@ static func _extract_geometry_warm_items(
 		var mi := geo as MeshInstance3D
 		if mi.mesh == null:
 			return
-		var skinned := not mi.skeleton.is_empty() and mi.skin != null
+		var explicit_skinned := not mi.skeleton.is_empty() and mi.skin != null
+		var surface_count := mi.mesh.get_surface_count()
+		var surface_vfs: Array[int] = []
+		var any_boned_surface := false
+		for s: int in range(surface_count):
+			var vf := _surface_vertex_format_mask(mi.mesh, s)
+			surface_vfs.append(vf)
+			if (vf & _SKINNED_SURFACE_FORMAT_MASK) == _SKINNED_SURFACE_FORMAT_MASK:
+				any_boned_surface = true
+		# On RD, any boned mesh under a Skeleton3D (even with skin == null) gets an implicit rest-pose
+		# SkinReference via _resolve_skeleton_path() and creates a MeshInstance with uncompressed vertex
+		# formats; GLES3 intentionally keeps implicit-skin base materials as &"mesh" (async-eligible)
+		# while scoping implicit skeleton detection to bs_skinned below.
+		var implicit_rd_skinned := (
+			not explicit_skinned
+			and rd
+			and any_boned_surface
+			and not mi.skeleton.is_empty()
+			and (mi.get_skin_reference() != null or mi.get_node_or_null(mi.skeleton) is Skeleton3D)
+		)
+		var skinned := explicit_skinned or implicit_rd_skinned
 		var kind: StringName = &"skinned" if skinned else &"mesh"
-		var first_vf := _surface_vertex_format_mask(mi.mesh, 0)
+		var first_vf := surface_vfs[0] if not surface_vfs.is_empty() else 0
 		if mi.material_override != null:
-			_append_extracted_material_chain(mi.material_override, kind, cast_shadow, false, false, out, seen, rd, combos, strip_textures, first_vf)
+			if implicit_rd_skinned:
+				for s: int in range(surface_count):
+					var vf := surface_vfs[s]
+					var surf_kind: StringName = &"skinned" if (vf & _SKINNED_SURFACE_FORMAT_MASK) == _SKINNED_SURFACE_FORMAT_MASK else &"mesh"
+					_append_extracted_material_chain(mi.material_override, surf_kind, cast_shadow, false, false, out, seen, rd, combos, strip_textures, vf)
+			else:
+				_append_extracted_material_chain(mi.material_override, kind, cast_shadow, false, false, out, seen, rd, combos, strip_textures, first_vf)
 		else:
-			for s: int in range(mi.mesh.get_surface_count()):
-				var vf := _surface_vertex_format_mask(mi.mesh, s)
-				_append_extracted_material_chain(mi.get_active_material(s), kind, cast_shadow, false, false, out, seen, rd, combos, strip_textures, vf)
+			for s: int in range(surface_count):
+				var vf := surface_vfs[s]
+				var surf_kind: StringName = &"skinned" if (explicit_skinned or (implicit_rd_skinned and (vf & _SKINNED_SURFACE_FORMAT_MASK) == _SKINNED_SURFACE_FORMAT_MASK)) else &"mesh"
+				_append_extracted_material_chain(mi.get_active_material(s), surf_kind, cast_shadow, false, false, out, seen, rd, combos, strip_textures, vf)
 		if overlay != null:
-			_append_extracted_material_chain(overlay, kind, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, false, false, out, seen, rd, combos, strip_textures, first_vf)
+			if implicit_rd_skinned:
+				for s: int in range(surface_count):
+					var vf := surface_vfs[s]
+					var surf_kind: StringName = &"skinned" if (vf & _SKINNED_SURFACE_FORMAT_MASK) == _SKINNED_SURFACE_FORMAT_MASK else &"mesh"
+					_append_extracted_material_chain(overlay, surf_kind, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, false, false, out, seen, rd, combos, strip_textures, vf)
+			else:
+				_append_extracted_material_chain(overlay, kind, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, false, false, out, seen, rd, combos, strip_textures, first_vf)
 		if not rd and _mesh_blend_shape_count(mi.mesh) > 0:
 			var bs_skinned := skinned or (not mi.skeleton.is_empty() and (mi.get_skin_reference() != null or mi.get_node_or_null(mi.skeleton) is Skeleton3D))
-			for s: int in range(mi.mesh.get_surface_count()):
+			for s: int in range(surface_count):
 				_append_extracted_blend_shape_item(_surface_format_flags(mi.mesh, s), bs_skinned, out, seen, rd)
 		return
 	if geo is MultiMeshInstance3D:
@@ -2403,6 +2587,8 @@ static func _reset_for_tests() -> void:
 	_test_gles3_async_supported = false
 	_test_rd_async_override_active = false
 	_test_rd_async_supported = false
+	_test_desktop_platform_override_active = false
+	_test_desktop_platform_override = false
 	_test_pending_compilations_provider = Callable()
 	_pinned_materials.clear()
 	_pinned_shaders.clear()
@@ -2434,6 +2620,7 @@ func coordinate_entry(options: Options) -> Summary:
 func cancel() -> void:
 	_generation += 1
 	_running = false
+	_last_summary._end_entry_log(true)
 	_stop_background()
 	_cleanup_entry_viewport()
 	var tasks_copy := _active_tasks.duplicate()
@@ -2476,27 +2663,32 @@ func prepare_shaders(request: PrepareRequest) -> PrepareTask:
 	var task := PrepareTask.new()
 	var began_us := Time.get_ticks_usec()
 	task._started_us = began_us
-	var req_scope := ""
-	var req_mode := PrepareMode.FOREGROUND
-	if request != null:
-		req_scope = request.scope.strip_edges()
-		if req_scope.is_empty():
-			req_scope = request.plan_id.strip_edges()
-		req_mode = request.mode
-	task._report_hook = _report_prepare_telemetry.bind(req_scope, req_mode)
+	var plan := request.plan_id.strip_edges() if request != null else ""
+	var req_scope := request.scope.strip_edges() if request != null else ""
+	if req_scope.is_empty():
+		req_scope = plan
+	var req_mode := request.mode if request != null else PrepareMode.FOREGROUND
+	var request_log := _WarmupLog.new(self, "prepare_shaders", detect_backend(), req_scope, plan, req_mode)
+	task._report_hook = _report_prepare_telemetry.bind(req_scope, req_mode, request_log)
 	if request == null or not is_inside_tree():
 		var failed := PrepareResult.new()
 		failed.ok = false
 		failed.cancelled = true
 		failed.driver = _telemetry_driver_name()
 		failed.elapsed_ms = float(maxi(0, Time.get_ticks_usec() - began_us)) / 1000.0
-		task._finish.call_deferred(failed)
+		# The deferred callable does not retain its target. Keep the task
+		# alive as an argument even if the caller drops it or frees this node.
+		_finish_invalid_task.call_deferred(task, failed)
 		return task
 	task._defer_finish = true
 	_active_tasks.append(task)
 	_run_prepare_task(task, request)
 	task._defer_finish = false
 	return task
+
+
+static func _finish_invalid_task(task: PrepareTask, failed: PrepareResult) -> void:
+	task._finish(failed)
 
 
 ## Returns true when [param scope_or_plan] has been confirmed warm for the active rendering context
@@ -3218,8 +3410,6 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 	var scope := request.scope.strip_edges()
 	if scope.is_empty():
 		scope = plan_id
-	if not task._report_hook.is_valid():
-		task._report_hook = _report_prepare_telemetry.bind(scope, request.mode)
 	var scenes := request.scenes.duplicate()
 	# Keep nodes in an untyped Array so nodes freed across frame awaits can be skipped via Variant safely.
 	var nodes: Array = []
@@ -3413,7 +3603,7 @@ func _run_prepare_task(task: PrepareTask, request: PrepareRequest) -> void:
 	var ctx := _context_from_viewport(get_viewport(), env_override)
 	ctx.shadows_enabled = shadows_enabled
 	ctx.prefer_async_prewarm = true
-	ctx.async_max_pending = DEFAULT_RD_ASYNC_MAX_PENDING if is_rd_backend() else DEFAULT_GLES3_ASYNC_MAX_PENDING
+	ctx.async_max_pending = default_rd_async_max_pending() if is_rd_backend() else DEFAULT_GLES3_ASYNC_MAX_PENDING
 	for item: _WarmItem in raw_items:
 		if (item.light_combo & _LIGHT_SPOT) != 0:
 			ctx.include_spot = true
@@ -3894,7 +4084,8 @@ func _emit_shaders_ready_if_valid(scope: String, res: PrepareResult) -> void:
 
 static func _sanitize_telemetry_scope(raw: String) -> String:
 	var trimmed := raw.strip_edges()
-	if trimmed.is_empty():
+	# Replacing punctuation in a URL would still expose the query values.
+	if trimmed.is_empty() or "://" in trimmed or "?" in trimmed:
 		return ""
 	var out := ""
 	for ch: String in trimmed:
@@ -3916,9 +4107,17 @@ static func _telemetry_driver_name() -> String:
 	return drv.left(32)
 
 
-static func _report_prepare_telemetry(res: PrepareResult, scope: String, mode: PrepareMode) -> void:
+static func _report_prepare_telemetry(res: PrepareResult, scope: String, mode: PrepareMode, request_log: _WarmupLog) -> void:
 	if res == null:
 		return
+	# Keep detailed stage timings in the monitoring snapshot. A full
+	# PrepareResult exceeds the same-frame event capture budget.
+	request_log.finish({
+		"ok": res.ok, "cancelled": res.cancelled, "timed_out": res.timed_out,
+		"total_items": res.total_items, "warmed_items": res.warmed_items,
+		"skipped_warmed": res.skipped_warmed, "used_host_plan": res.used_host_plan,
+		"used_async_prewarm": res.used_async_prewarm,
+	})
 	var safe_scope := _sanitize_telemetry_scope(scope)
 	var mode_name := "background" if mode == PrepareMode.BACKGROUND else "foreground"
 	var backend := detect_backend()
@@ -3948,12 +4147,7 @@ static func _report_prepare_telemetry(res: PrepareResult, scope: String, mode: P
 	}
 	var level := _SdkLog.Level.WARN if res.timed_out else (_SdkLog.Level.DEBUG if res.cancelled else _SdkLog.Level.INFO)
 	_SdkLog.event(level, "assets", record, "GAMEWAVE_SHADER_WARMUP ")
-	var tree := Engine.get_main_loop() as SceneTree
-	if tree == null or tree.root == null:
-		return
-	var runtime := tree.root.get_node_or_null("Platform")
-	if is_instance_valid(runtime) and runtime.has_method("_report_shader_warmup"):
-		runtime.call("_report_shader_warmup", record)
+	request_log.report_summary(record)
 
 
 func _exit_tree() -> void:
@@ -4127,10 +4321,13 @@ func _yield_first_frame(
 
 
 func _execute(options: Options, coordinate_session: bool) -> Summary:
-	cancel()
-	var attempt_gen := _generation
+	# Cancelling an older task can run game callbacks synchronously. Capture
+	# this request first, but keep the old summary installed until cancelled.
 	var summary_obj := Summary.new()
 	summary_obj.backend = detect_backend()
+	summary_obj._entry_log = _WarmupLog.new(self, "coordinate_entry" if coordinate_session else "run", summary_obj.backend)
+	cancel()
+	var attempt_gen := _generation
 	summary_obj.rendering_driver = rendering_driver_name()
 	summary_obj.rendering_method = RenderingServer.get_current_rendering_method()
 	_last_summary = summary_obj
@@ -4138,6 +4335,7 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 	if options == null or not is_inside_tree():
 		summary_obj.cancelled = true
 		_last_summary = summary_obj
+		summary_obj._end_entry_log()
 		completed.emit(summary_obj.copy())
 		return summary_obj.copy()
 
@@ -4164,6 +4362,7 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 		summary_obj.total_entry_ms = float(Time.get_ticks_usec() - entry_started_us) / 1000.0
 		_running = false
 		_last_summary = summary_obj
+		summary_obj._end_entry_log()
 		must_warm_completed.emit(summary_obj.copy())
 		if _is_current(attempt_gen):
 			completed.emit(summary_obj.copy())
@@ -4443,6 +4642,7 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 		var bg_async := async_prewarm and _is_async_prewarm_supported_for_backend(rd_backend)
 		_start_background_deferred(attempt_gen, deferred_handoff, rd_backend, bg_async, shadows_enabled, msaa_3d, options)
 
+	summary_obj._end_entry_log(false, _bg_active)
 	must_warm_completed.emit(summary_obj.copy())
 	if _is_current(attempt_gen):
 		completed.emit(summary_obj.copy())
@@ -4452,6 +4652,7 @@ func _execute(options: Options, coordinate_session: bool) -> Summary:
 func _finish_cancelled(attempt_gen: int, summary_obj: Summary, entry_started_us: int, run_rig: _ViewportRig) -> Summary:
 	summary_obj.cancelled = true
 	summary_obj.total_entry_ms = float(Time.get_ticks_usec() - entry_started_us) / 1000.0
+	summary_obj._end_entry_log()
 	_dispose_entry_rig(run_rig)
 	# Never overwrite shared state belonging to a newer generation started via restart.
 	if attempt_gen == _generation:
@@ -4909,7 +5110,7 @@ func _configure_rig_lights(rig: _ViewportRig, rd_backend: bool, light_combo: int
 func _recommended_rig_batch_size(rd_backend: bool, async_prewarm: bool) -> int:
 	if rd_backend:
 		if async_prewarm:
-			return DEFAULT_RD_ASYNC_BATCH_SIZE
+			return default_rd_async_batch_size()
 		if is_rd_mali_gpu():
 			return DEFAULT_RD_MALI_COLD_BATCH_SIZE
 		if is_rd_metal_driver():
@@ -4944,6 +5145,13 @@ static func _is_heavy_sync_item(item: _WarmItem) -> bool:
 	if item == null:
 		return false
 	return item.kind == &"skinned" or item.kind == &"gpu_particles" or item.kind == &"blend_shape"
+
+
+static func _has_remaining_heavy_sync_item(entries: Array[Dictionary], start_idx: int) -> bool:
+	for i: int in range(maxi(0, start_idx), entries.size()):
+		if _is_heavy_sync_item(entries[i]["item"] as _WarmItem):
+			return true
+	return false
 
 
 static func _has_async_eligible_item(items: Array[_WarmItem], rd_backend: bool = false) -> bool:
@@ -5074,18 +5282,27 @@ func _prepare_warm_entries(
 					grouped.append(e)
 			entries = grouped
 		else:
-			# Group RD items into async-eligible (including skinned) first, then sync-only (canvas_2d/gpu_particles/blend_shape),
-			# so prewarm-only batches never ping-pong with sync frames.
-			var async_rd: Array[Dictionary] = []
+			# Group RD items into three ordered buckets:
+			# 1) async-eligible light items (mesh/multimesh/cpu_particles/etc.)
+			# 2) async-eligible heavy items (skinned)
+			# 3) sync-only items (canvas_2d/gpu_particles/blend_shape)
+			# Async-prewarm RD hosts run buckets 1 and 2 continuously without toggling prewarm_only;
+			# sync-fallback RD hosts (heavy_sync_cap > 0) keep light meshes and skinned meshes coalesced
+			# into full batches instead of fragmenting interleaved sequences into 1-item batches.
+			var async_light_rd: Array[Dictionary] = []
+			var async_skinned_rd: Array[Dictionary] = []
 			var sync_rd: Array[Dictionary] = []
 			for e: Dictionary in entries:
 				if bool(e["supports_prewarm_only"]):
-					async_rd.append(e)
+					if _is_heavy_sync_item(e["item"] as _WarmItem):
+						async_skinned_rd.append(e)
+					else:
+						async_light_rd.append(e)
 				else:
 					sync_rd.append(e)
-			if not async_rd.is_empty() and not sync_rd.is_empty():
-				async_rd.append_array(sync_rd)
-				entries = async_rd
+			async_light_rd.append_array(async_skinned_rd)
+			async_light_rd.append_array(sync_rd)
+			entries = async_light_rd
 	return {"entries": entries, "skipped": skipped}
 
 

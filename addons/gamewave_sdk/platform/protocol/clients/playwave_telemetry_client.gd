@@ -157,10 +157,10 @@ func _accepts_body_only() -> bool:
 	return get_script() == PlaywaveTelemetryClient and is_instance_valid(_client) and _client.get_script() == PlatformClient
 
 
-func _submit_prepared(count: int, encoded_json: String, offer := Callable(), business := false) -> SdkDataResult:
-	if count <= 0 or encoded_json.is_empty():
+func _submit_prepared(count: int, body: PackedByteArray, offer := Callable(), business := false) -> SdkDataResult:
+	if count <= 0 or body.is_empty():
 		return Result.failure("INVALID_ARGUMENT", "Missing prepared telemetry body", 400)
-	return await _send_telemetry([], encoded_json, count, offer, business)
+	return await _send_telemetry([], "", count, offer, business, body)
 
 
 func _submit_batch(events: Array, encoded_json := "") -> SdkDataResult:
@@ -168,7 +168,8 @@ func _submit_batch(events: Array, encoded_json := "") -> SdkDataResult:
 	return await _send_telemetry(events, encoded_json, 0, Callable(), business)
 
 
-func _send_telemetry(events: Array, encoded_json: String, prepared_count: int, offer := Callable(), business := false) -> SdkDataResult:
+func _send_telemetry(events: Array, encoded_json: String, prepared_count: int, offer := Callable(), business := false,
+		prepared_body := PackedByteArray()) -> SdkDataResult:
 	var timeout_override := _next_timeout_override_seconds
 	_next_timeout_override_seconds = 0.0
 	if not is_instance_valid(_client):
@@ -186,7 +187,9 @@ func _send_telemetry(events: Array, encoded_json: String, prepared_count: int, o
 		"base_url": _target_url(), "auth_token": token, "use_realtime_auth": false,
 		"max_redirects": 0, "timeout_seconds": effective_timeout,
 	}
-	if encoded_json.is_empty() and (uses_mobile_log() or uses_runtime_versions()):
+	if prepared_count > 0:
+		request_options["encoded_body"] = prepared_body
+	elif encoded_json.is_empty() and (uses_mobile_log() or uses_runtime_versions()):
 		var parts := PackedStringArray()
 		for event: Dictionary in events:
 			parts.append(EnvelopeCodec.encode_event(event, uses_mobile_log(), uses_runtime_versions()))

@@ -6,6 +6,7 @@ const DataTransport := preload("res://addons/gamewave_sdk/platform/transport/htt
 const HostBinding := preload("res://addons/gamewave_sdk/platform/contracts/common/controlled_host_binding.gd")
 const CommerceHttp := preload("res://addons/gamewave_sdk/platform/contracts/common/controlled_commerce_http.gd")
 const Fields := preload("res://addons/gamewave_sdk/platform/contracts/common/wire_fields.gd")
+const _RandomBytes := preload("res://addons/gamewave_sdk/platform/contracts/common/random_bytes.gd")
 signal closed
 
 const BASE_URL := "gw-player2://host"
@@ -190,7 +191,8 @@ func _player_data(method: int, path: String, body: PackedByteArray, request_id: 
 	var pending := Pending.new()
 	pending.id = request_id
 	pending.deadline_msec = Time.get_ticks_msec() + int(minf(timeout, 15.0) * 1000)
-	var wire_id := Crypto.new().generate_random_bytes(16).hex_encode()
+	var wire_id := _RandomBytes.hex(16)
+	if wire_id.length() != 32 or _data_pending.has(wire_id): return _error("HOST_OPERATION_NOT_ALLOWED")
 	_data_pending[wire_id] = pending
 	if _host.player_data(path, method == HTTPClient.METHOD_POST, payload, wire_id) != OK:
 		_data_pending.erase(wire_id)

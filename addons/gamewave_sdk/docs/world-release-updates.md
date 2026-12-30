@@ -51,8 +51,11 @@ func save_campaign(budget_ms: int) -> SdkResult:
 ```
 
 `save` is optional for games without shared data; it takes a millisecond budget
-and returns `SdkResult`. It runs after player departure saves and before the
-SDK seals remaining Storage/leaderboard work. The SDK shares one invocation
+and returns `SdkResult`. It runs after all player Visits have closed and before
+the SDK seals remaining Storage/leaderboard work, so use `save` only for shared
+World data—never for per-player `user_<account>` saves (those belong in
+`save_player`, which runs while the departing player's Visit still holds save
+authority). The SDK shares one invocation
 between concurrent close attempts and rejects completions after server
 retirement, runtime replacement or the drain deadline. Each callback receives a
 20-second budget. If it is still running when the SDK observation budget expires,
@@ -108,8 +111,12 @@ a new operation or key.
 It is separate from `MatchGame.save`, which remains the assigned Match contract.
 
 `quiescing` fires before departing player capture. The SDK freezes its own
-character/input graph first. Stop game-owned simulation synchronously in the
-signal handler; perform asynchronous persistence in `save`. Preserve existing
+character/input graph and retires synchronized typed entities first. Stop
+game-owned simulation synchronously in the signal handler; perform asynchronous
+persistence in `save`. If a game using typed simulation needs a final entity
+snapshot during `quiescing` or `save`, capture it from `EntitySync.state_retired`
+(or before `quiescing`) rather than calling `SessionServer.entity_state()`, which
+returns `null` once entities are retired. Preserve existing
 Storage namespaces and game schemas across releases: the default World and its
 saved data carry over to the new release ([Saved values outlive
 releases](world-persistence.md#saved-values-outlive-releases)). See [player and world

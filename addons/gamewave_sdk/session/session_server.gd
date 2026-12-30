@@ -765,11 +765,20 @@ func record_biz_event(event_name: String, props: Dictionary = {}, player: GamePl
 	var reason_raw: Variant = options.get("reason_code", "")
 	var value_raw: Variant = options.get("value", 0.0)
 	var opt_is_bot_raw: Variant = options.get("is_bot", false)
-	if not (category_raw is String) or not _BIZ_CATEGORIES.has(category_raw):
+	if not (category_raw is String or category_raw is StringName):
 		return SdkResult.new(400, SdkError.new("BIZ_EVENT_OPTION_INVALID", "Unsupported business event category"))
-	if not (result_raw is String) or not _BIZ_RESULTS.has(result_raw):
+	var category: String = category_raw if category_raw is String else String(category_raw)
+	if not _BIZ_CATEGORIES.has(category):
+		return SdkResult.new(400, SdkError.new("BIZ_EVENT_OPTION_INVALID", "Unsupported business event category"))
+	if not (result_raw is String or result_raw is StringName):
 		return SdkResult.new(400, SdkError.new("BIZ_EVENT_OPTION_INVALID", "Unsupported business event result"))
-	if not (reason_raw is String) or _biz_reason_re.search(reason_raw) == null:
+	var result: String = result_raw if result_raw is String else String(result_raw)
+	if not _BIZ_RESULTS.has(result):
+		return SdkResult.new(400, SdkError.new("BIZ_EVENT_OPTION_INVALID", "Unsupported business event result"))
+	if not (reason_raw is String or reason_raw is StringName):
+		return SdkResult.new(400, SdkError.new("BIZ_EVENT_OPTION_INVALID", "Invalid business event reason_code"))
+	var reason: String = reason_raw if reason_raw is String else String(reason_raw)
+	if _biz_reason_re.search(reason) == null:
 		return SdkResult.new(400, SdkError.new("BIZ_EVENT_OPTION_INVALID", "Invalid business event reason_code"))
 	if typeof(value_raw) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(value_raw)) or absf(float(value_raw)) > 1.0e12:
 		return SdkResult.new(400, SdkError.new("BIZ_EVENT_OPTION_INVALID", "Business event value must be a finite number within +-1e12"))
@@ -812,17 +821,20 @@ func record_biz_event(event_name: String, props: Dictionary = {}, player: GamePl
 	var num_props: Dictionary = {}
 	var variable_chars := session_id.length() + player_id.length() + game_id.length() + release_id.length()
 	for raw_key: Variant in props.keys():
-		if not (raw_key is String) or _biz_key_re.search(raw_key) == null:
+		if not (raw_key is String or raw_key is StringName):
 			return SdkResult.new(400, SdkError.new("BIZ_EVENT_PROPS_INVALID", "Property key must match ^[a-z][a-z0-9_]{0,31}$"))
-		var key: String = raw_key
+		var key: String = raw_key if raw_key is String else String(raw_key)
+		if _biz_key_re.search(key) == null:
+			return SdkResult.new(400, SdkError.new("BIZ_EVENT_PROPS_INVALID", "Property key must match ^[a-z][a-z0-9_]{0,31}$"))
 		var raw_val: Variant = props[raw_key]
 		if raw_val == null:
 			continue
 		variable_chars += key.length()
 		var sensitive_key := _biz_sensitive_key_re.search(key) != null
 		match typeof(raw_val):
-			TYPE_STRING:
-				var text: String = "[redacted]" if (sensitive_key or _is_sensitive_biz_value(raw_val)) else raw_val
+			TYPE_STRING, TYPE_STRING_NAME:
+				var raw_text: String = raw_val if raw_val is String else String(raw_val)
+				var text: String = "[redacted]" if (sensitive_key or _is_sensitive_biz_value(raw_text)) else raw_text
 				if text.to_utf8_buffer().size() > _BIZ_MAX_PROP_VALUE_BYTES:
 					return SdkResult.new(400, SdkError.new("BIZ_EVENT_PROPS_INVALID", "String property exceeds 128 UTF-8 bytes"))
 				variable_chars += text.length()
@@ -860,9 +872,9 @@ func record_biz_event(event_name: String, props: Dictionary = {}, player: GamePl
 		"platform": platform,
 		"is_bot": is_bot,
 		"name": event_name,
-		"category": str(category_raw),
-		"result": str(result_raw),
-		"reason_code": str(reason_raw),
+		"category": category,
+		"result": result,
+		"reason_code": reason,
 		"value": value_raw,
 	}
 	if not str_props.is_empty():

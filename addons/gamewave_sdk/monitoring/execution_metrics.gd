@@ -78,11 +78,14 @@ func stage(name: String, elapsed_ms: float) -> void:
 	if performance != null: performance.duration(name, roundi(elapsed_ms * 1000.0))
 
 func snapshot(reset := false) -> Dictionary:
+	return _full_snapshot(reset, null)
+
+func _full_snapshot(reset: bool, pending: GameWaveMetricWindow.PendingSummaries) -> Dictionary:
 	var now := _ended_us if _closed and _ended_us >= 0 else Time.get_ticks_usec()
 	var wall := maxf(0.000001, float(now - _started_us) / 1000000.0)
 	var stages := {}
-	for name: String in _stages: stages[name] = _stages[name].summary()
-	var result := {"network_tick_elapsed_ms": tick.summary(), "tick_loop_elapsed_ms": loop.summary(),
+	for name: String in _stages: stages[name] = _stages[name]._full_summary(pending)
+	var result := {"network_tick_elapsed_ms": tick._full_summary(pending), "tick_loop_elapsed_ms": loop._full_summary(pending),
 		"latest_local_tick": _latest_tick, "completed_ticks": _ticks, "sim_wall_ratio": _simulation_seconds / wall if _clock_observed else null,
 		"frame_budget_ms": frame_budget_ms(),
 		"frame_budget_source": "fps_cap" if Engine.max_fps > 0 else "vsync_refresh" if frame_budget_ms() != null else "unknown",
@@ -95,14 +98,14 @@ func snapshot(reset := false) -> Dictionary:
 		_reset_interval(now)
 	return result
 
-func _take_summary(include_game_stages := false) -> Dictionary:
+func _take_summary(include_game_stages := false, pending: GameWaveMetricWindow.PendingSummaries = null) -> Dictionary:
 	var now := _ended_us if _closed and _ended_us >= 0 else Time.get_ticks_usec()
 	var wall := maxf(0.000001, float(now - _started_us) / 1000000.0)
 	var stages := {}
 	var names: Array = _stages.keys() if include_game_stages else ["engine_process_ms", "engine_physics_ms"]
 	for name: String in names:
-		if _stages.has(name): stages[name] = _stages[name]._summary_basic()
-	var result := {"network_tick_elapsed_ms": tick._summary_basic(), "tick_loop_elapsed_ms": loop._summary_basic(),
+		if _stages.has(name): stages[name] = _stages[name]._report_summary(pending)
+	var result := {"network_tick_elapsed_ms": tick._report_summary(pending), "tick_loop_elapsed_ms": loop._report_summary(pending),
 		"completed_ticks": _ticks, "tick_over_budget": _over_budget, "loop_over_budget": _loop_over_budget,
 		"latest_local_tick": _latest_tick, "simulation_seconds": _simulation_seconds,
 		"max_ticks_per_loop": _max_loop_ticks, "tick_interval_ms": _last_delta * 1000.0,

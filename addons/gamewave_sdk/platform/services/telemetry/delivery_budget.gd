@@ -11,8 +11,6 @@ const PRESSURE_GAP_MS := 10000
 # control-plane entry diagnostics that do not go through host handoff) plus
 # per-attempt request overhead.
 const HOST_EXIT_BYTES := 64 * 1024
-const PRESSURE_HOLD_MS := 3000
-const RECOVERY_HOLD_MS := 10000
 const PRESSURE_STALE_MS := 5000
 const MONITOR_PRESSURE_GAP_MS := 30000
 const GAMEPLAY_QUIET_MS := 2000
@@ -62,10 +60,22 @@ var _credit_rate := 4096
 var _pressure_credit := false
 var _last_attempt_ms := -1
 var _last_protected_attempt_ms := -1
+# Only one dispatch can hold the shared lease. Keep its pre-debit state
+# until the synchronous direct HTTP offer has either started or declined.
+var _prior_tokens := 0.0
+var _prior_attempt_ms := -1
+var _prior_protected_ms := -1
+var _prior_exit_left := -1
+var _prior_session_left := 0
 var _exit_bytes_left := -1
+var _session_exit_bytes_left := 0
+var _session_exit_spent := 0
+var session_exit_deadline_ms := -1
 var _last_monitor_ms := -1
-var _pressure_since := -1
-var _healthy_since := -1
+var _last_backlog_ms := -1
+var _busy_since_ms := -1
+var _busy_until_ms := -1
+var _busy_total_ms := 0
 var _pressure_observed_ms := -1
 var _congested := false
 var _reason := "normal"
@@ -103,6 +113,9 @@ func configure(options: Dictionary, now: int) -> bool:
 	max_batch_bytes = clampi(int(options.get("max_batch_bytes", max_batch_bytes)), 1024, MAX_BODY_BYTES)
 	backlog_batch_bytes = clampi(int(options.get("target_batch_bytes", backlog_batch_bytes)), 1024, 8192)
 	burst_bytes = clampi(int(options.get("upload_burst_bytes", burst_bytes)), max_batch_bytes + REQUEST_ALLOWANCE, MAX_BURST_BYTES)
+	if session_exit_deadline_ms >= 0:
+		# Tightening includes requests already attempted. Raising the cap cannot refill the grant.
+		_session_exit_bytes_left = mini(_session_exit_bytes_left, maxi(0, burst_bytes - _session_exit_spent))
 	configured_queue_bytes = clampi(int(options.get("max_queue_bytes", configured_queue_bytes)), max_batch_bytes, 1048576)
 	max_queue_bytes = configured_queue_bytes
 	if options.has("max_event_age_seconds"):
@@ -140,6 +153,24 @@ func gameplay_paused(now: int) -> bool:
 	paused_ms(now)
 	return _pause_since >= 0
 
+# Keep sampling while gameplay uses an uncertain uplink. This clock only
+# covers diagnostic deferral, never a session, business or retry deadline.
+func _observe_busy(now: int, active: bool) -> void:
+	if _busy_since_ms >= 0 and (not active or now >= _busy_until_ms):
+		_busy_total_ms += mini(now, _busy_until_ms) - _busy_since_ms
+		_busy_since_ms = -1
+		_busy_until_ms = -1
+	if active:
+		if _busy_since_ms < 0: _busy_since_ms = now
+		_busy_until_ms = now + GAMEPLAY_QUIET_MS
+
+func busy_link_ms(now: int) -> int:
+	return _busy_total_ms + (mini(now, _busy_until_ms) - _busy_since_ms if _busy_since_ms >= 0 else 0)
+
+func defer_diagnostics(now: int, fast_receipt_ms := -1) -> bool:
+	return now < _busy_until_ms and fast_receipt_ms < _busy_since_ms \
+		and _exit_bytes_left < 0 and session_exit_deadline_ms < 0
+
 func observe_pressure(now: int, rtt_ms: float, loss: float, buffered: int,
 		outbound_bytes_per_second := -1.0, backlog_ticks := 0, probe_timeout := -1.0) -> void:
 	_refill(now)
@@ -148,31 +179,23 @@ func observe_pressure(now: int, rtt_ms: float, loss: float, buffered: int,
 	_quiet_link = rtt_ms > 0 and rtt_ms < 150 and loss >= 0 and loss < 0.02 \
 		and outbound_bytes_per_second >= 0 and outbound_bytes_per_second < 256 \
 		and buffered == 0 and backlog_ticks == 0 and probe_timeout < 0.1
-	# Nonzero in-flight credit alone is not backlog. Use actual native staging,
-	# due simulation work, or active traffic on an already slow/lossy link.
-	if buffered >= 1024 or backlog_ticks >= 2:
-		_hold_gameplay(now, "gameplay_backlog")
-	elif outbound_bytes_per_second >= 256.0 and (rtt_ms >= 150.0 or loss >= 0.02 or probe_timeout >= 0.1):
-		_hold_gameplay(now, "active_weak_link")
+	_observe_busy(now, outbound_bytes_per_second >= 256.0 and (rtt_ms >= 150.0 or loss >= 0.02 or probe_timeout >= 0.1))
+	# A long round trip is not evidence of queued gameplay work. Only the
+	# first real backlog sample can stop uploads. Repeated or alternating
+	# observations share that deadline until the backlog sample goes stale.
+	_congested = buffered >= 1024 or backlog_ticks >= 2
+	if _congested:
+		if _last_backlog_ms < 0 or now - _last_backlog_ms > PRESSURE_STALE_MS:
+			_hold_gameplay(now, "gameplay_backlog")
+		_last_backlog_ms = now
+		_reason = "send_queue" if buffered >= 1024 else "gameplay_backlog"
 	else:
-		paused_ms(now)
-	var reason := "send_queue" if buffered >= 16384 else "packet_loss" if loss >= 0.1 else "rtt" if rtt_ms >= 350.0 else "normal"
-	if reason != "normal":
-		_healthy_since = -1
-		if _pressure_since < 0: _pressure_since = now
-		if now - _pressure_since >= PRESSURE_HOLD_MS:
-			_congested = true
-			_reason = reason
-	else:
-		_pressure_since = -1
-		if _healthy_since < 0: _healthy_since = now
-		if now - _healthy_since >= RECOVERY_HOLD_MS:
-			_congested = false
-			_reason = "normal"
+		_reason = "normal"
 	_update_rate(now)
 
 func retire_pressure(now: int) -> void:
 	gameplay_observed = false
+	_observe_busy(now, false)
 	_refill(now)
 	paused_ms(now)
 	if _pause_since >= 0:
@@ -180,16 +203,13 @@ func retire_pressure(now: int) -> void:
 		_pause_since = -1
 	_pause_until = -1
 	_pause_reason = "normal"
-	_congested = false
 	_reason = "normal"
-	_pressure_since = -1
-	_healthy_since = -1
+	_congested = false
+	_last_backlog_ms = -1
 	_pressure_observed_ms = -1
 	_update_rate(now)
 
 func congested(now: int) -> bool:
-	# A missing/new peer is not a fabricated healthy observation. Old pressure
-	# expires after the observation owner stops publishing it.
 	return pending_bytes >= max_queue_bytes * 3 / 4 or (_congested and _pressure_observed_ms >= 0 and now - _pressure_observed_ms <= PRESSURE_STALE_MS)
 
 # The legacy expansion requires a positive receipt from this destination.
@@ -204,7 +224,7 @@ func routine_target(now: int, fast_until: int) -> int:
 	return mini(maxi(target_batch_bytes, backlog_batch_bytes), max_batch_bytes)
 
 
-func report_allowed(now: int) -> bool:
+func report_allowed(now: int, final := false) -> bool:
 	var backlog := pending_bytes >= max_queue_bytes * 3 / 4
 	# Collector payloads are bounded separately from the HTTP body. Do not
 	# consume an interval when a configured small queue cannot hold one report.
@@ -212,7 +232,10 @@ func report_allowed(now: int) -> bool:
 	if pending_bytes > configured_queue_bytes - reserve: return false
 	# A full queue cannot prime or renew a health cooldown. Preserve the window
 	# until backlog falls; the low-frequency exception applies to link pressure.
-	if backlog or gameplay_paused(now): return false
+	if backlog: return false
+	# Preparing a final report grants no upload credit or gaming link access.
+	if final: return true
+	if gameplay_paused(now): return false
 	return not congested(now) or _last_monitor_ms < 0 or now - _last_monitor_ms >= MONITOR_PRESSURE_GAP_MS
 
 func monitor_admitted(now: int) -> void:
@@ -257,28 +280,41 @@ func begin_host_exit(now: int) -> void:
 	_exit_bytes_left = mini(HOST_EXIT_BYTES, burst_bytes)
 	_tokens = maxf(_tokens, float(_exit_bytes_left))
 
-# Launch and first draw can precede the end of startup quiet time. A measured
-# backlog or weak link still suspends every new request.
+# Ordinary shutdown has no host handoff or extended deadline. Keep this
+# allowance separate so it cannot refill gameplay or diagnostic traffic.
+func begin_session_exit(deadline: int) -> void:
+	if session_exit_deadline_ms >= 0 or _exit_bytes_left >= 0: return
+	session_exit_deadline_ms = deadline
+	_session_exit_bytes_left = mini(HOST_EXIT_BYTES, burst_bytes)
+
+func session_exit_fits(body_bytes: int, now: int) -> bool:
+	return now < session_exit_deadline_ms and body_bytes + REQUEST_ALLOWANCE <= _session_exit_bytes_left
+
+# Launch and first draw can precede the end of startup quiet time.
+# The initial yield to measured backlog also covers these requests.
 func upload_paused(now: int, early_startup: bool) -> bool:
 	return gameplay_paused(now) and not (early_startup and _pause_reason == "gameplay_warmup")
 
 func _unmetered(now: int, ordinary: bool) -> bool:
 	return ordinary and unmetered_upload_enabled and _exit_bytes_left < 0 and not congested(now)
 
-func wait_ms(body_bytes: int, now: int, early_startup := false, ordinary := true) -> int:
+func wait_ms(body_bytes: int, now: int, early_startup := false, ordinary := true, session_exit := false, prompt_metered := false) -> int:
 	_refill(now)
 	if upload_paused(now, early_startup): return GAMEPLAY_POLL_MS
 	# Only the first SDK launch and draw attempts may overdraw. begin()
 	# still debits the full request. Refill pays down a negative balance
 	# before other metered records can use the shared credit.
 	if early_startup: return 0
-	if _unmetered(now, ordinary): return pacing_wait_ms(now, ordinary)
+	if session_exit and session_exit_fits(body_bytes, now): return 0
+	if not prompt_metered and _unmetered(now, ordinary): return pacing_wait_ms(now, ordinary)
 	var cost := body_bytes + REQUEST_ALLOWANCE
 	var rate := _rate(now)
 	if rate == 0: return 0 if cost <= _tokens else GAMEPLAY_POLL_MS
 	var wait := maxi(0, int(ceil((float(cost) - _tokens) * 1000.0 / float(rate))))
 	if cost <= _exit_bytes_left: return wait
-	return maxi(wait, pacing_wait_ms(now, ordinary))
+	# First snapshots and observed intervals keep their full byte charge.
+	# Ordinary pacing cannot renew the protected stream's clock.
+	return maxi(wait, pacing_wait_ms(now, ordinary or prompt_metered))
 
 func pacing_wait_ms(now: int, ordinary := true) -> int:
 	if _last_attempt_ms < 0: return 0
@@ -295,23 +331,56 @@ func minimum_pacing_wait_ms(now: int) -> int:
 	# It can defer preparation before a sweep without extending a legal send.
 	if _last_attempt_ms < 0 or _exit_bytes_left > REQUEST_ALLOWANCE: return 0
 	if immediate_upload_enabled and _exit_bytes_left < 0: return 0
+	if session_exit_fits(1, now): return 0
 	return maxi(0, NORMAL_GAP_MS - (now - _last_attempt_ms))
 
-func begin(body_bytes: int, retry: bool, now: int, early_startup := false, ordinary := true) -> bool:
+# Even an immediate end to congestion cannot refill faster than this.
+# An exit observation is protected traffic, never an unmetered detail.
+func minimum_credit_wait_ms(body_bytes: int, now: int) -> int:
+	_refill(now)
+	var missing := float(body_bytes + REQUEST_ALLOWANCE) - _tokens
+	return maxi(0, int(ceil(missing * 1000.0 / float(maxi(1, bytes_per_second)))))
+
+func begin(body_bytes: int, retry: bool, now: int, early_startup := false, ordinary := true, session_exit := false, prompt_metered := false) -> bool:
 	if retry and early_startup: return false
-	ordinary = ordinary and not retry and not early_startup
-	if busy or body_bytes > max_batch_bytes or wait_ms(body_bytes, now, early_startup, ordinary) > 0: return false
-	if not _unmetered(now, ordinary): _tokens -= float(body_bytes + REQUEST_ALLOWANCE)
+	prompt_metered = prompt_metered and not retry and not session_exit and not early_startup
+	ordinary = ordinary and not retry and not early_startup and not prompt_metered
+	if busy or body_bytes > max_batch_bytes or wait_ms(body_bytes, now, early_startup, ordinary, session_exit, prompt_metered) > 0: return false
+	_prior_tokens = _tokens
+	_prior_attempt_ms = _last_attempt_ms
+	_prior_protected_ms = _last_protected_attempt_ms
+	_prior_exit_left = _exit_bytes_left
+	_prior_session_left = _session_exit_bytes_left
+	if session_exit and not early_startup and session_exit_fits(body_bytes, now):
+		_session_exit_spent += body_bytes + REQUEST_ALLOWANCE
+		_session_exit_bytes_left -= body_bytes + REQUEST_ALLOWANCE
+	elif not _unmetered(now, ordinary):
+		_tokens -= float(body_bytes + REQUEST_ALLOWANCE)
 	if _exit_bytes_left > 0:
 		_exit_bytes_left = maxi(0, _exit_bytes_left - body_bytes - REQUEST_ALLOWANCE)
 	# Early observations spend credit without extending ordinary pacing.
-	if not early_startup: mark_attempt(now, ordinary)
+	if not early_startup: mark_attempt(now, ordinary or prompt_metered)
 	busy = true
 	counters.attempted_batches += 1
 	counters.attempted_body_bytes += body_bytes
 	counters.estimated_upload_bytes += body_bytes + REQUEST_ALLOWANCE
 	if retry: counters.retry_batches += 1
 	return true
+
+# Only for a synchronous refusal before transport ownership. A failed or
+# cancelled request after acceptance still consumes its full allowance.
+func cancel_unstarted(body_bytes: int, retry: bool) -> void:
+	assert(busy)
+	_tokens = _prior_tokens
+	_last_attempt_ms = _prior_attempt_ms
+	_last_protected_attempt_ms = _prior_protected_ms
+	_exit_bytes_left = _prior_exit_left
+	_session_exit_spent -= _prior_session_left - _session_exit_bytes_left
+	_session_exit_bytes_left = _prior_session_left
+	counters.attempted_batches -= 1
+	counters.attempted_body_bytes -= body_bytes
+	counters.estimated_upload_bytes -= body_bytes + REQUEST_ALLOWANCE
+	if retry: counters.retry_batches -= 1
 
 func mark_attempt(now: int, ordinary: bool) -> void:
 	_last_attempt_ms = now

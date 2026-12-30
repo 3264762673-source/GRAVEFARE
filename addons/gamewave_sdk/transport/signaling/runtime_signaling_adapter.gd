@@ -552,7 +552,8 @@ func _handle_peer_available(value: Variant) -> Error:
 		return _fail_websocket(&"INVALID_REMOTE_PEER", ERR_INVALID_DATA)
 	_peer_bindings[peer_id] = binding_id
 	_peer_negotiations[peer_id] = negotiation_id
-	peer_available.emit(peer_id, bool(value.get("initiate_offer", false)))
+	var initiate_offer: Variant = value.get("initiate_offer", false)
+	peer_available.emit(peer_id, initiate_offer is bool and initiate_offer)
 	return OK
 
 

@@ -33,7 +33,9 @@ class ShutdownCompletion extends RefCounted:
 	var done: bool = false
 	var game_done := false
 	var telemetry_idle_deadline := -1
+	var recovered_only := false
 	var flushed := false
+	var flush_status := 0
 	var reason: String
 	func _init(value: String) -> void: reason = value
 
@@ -220,6 +222,12 @@ class WorldControlRecoveryOwner extends RefCounted:
 	var deferred := false
 	var background := false
 	var gameplay_connected := false
+	var gameplay_scope := ""
+	var stable_msec := 0
+	var carried_attempts := 0
+	var pending_probe_msec := 0
+	var observing_route := false
+	var defer_reason := ""
 	func _init(lifecycle: int, world_context: int, provider: int) -> void:
 		lifecycle_generation = lifecycle
 		world_generation = world_context
@@ -239,7 +247,7 @@ var _world_control_owner: WorldControlRecoveryOwner
 var _world_control_queued: WorldControlRecoveryOwner
 var _world_control_failed_scope: WorldControlRecoveryOwner
 var _suppress_initialization_failure := false
-var lobby_reconnect_delays: Array[float] = [0.5, 1.0, 2.0]
+var lobby_reconnect_delays: Array[float] = RecoveryPolicy.DEFAULT_LOBBY_DELAYS.duplicate()
 const CONTROL_RECOVERY_WINDOW_MSEC := 10000
 var _world_control_policy := RecoveryPolicy.new()
 var _world_control_policy_scope: WorldControlRecoveryOwner
@@ -1287,15 +1295,19 @@ func _recover_world_control(recovery_generation: int, background := false) -> vo
 		return
 	owner.background = background
 	owner.gameplay_connected = _world_gameplay_connected()
+	if owner.gameplay_connected: owner.gameplay_scope = _world_gameplay_scope()
 	_world_control_owner = owner
 	_world_recovery_in_progress = true
-	# Re-entry/replacement has its own budget. Repeated disconnects within the
-	# same admitted scope still retain their spent attempts across short flaps.
+	# Replacements have their own budget. Only validated World refresh can
+	# reset attempts within an admitted scope. Rate spacing survives refresh.
 	if _world_control_policy_scope == null or not _world_control_policy_scope.same_scope(owner):
 		_world_control_policy = RecoveryPolicy.new()
 		_world_control_policy_scope = owner
-	if not background: _world_control_policy.disconnected(_world_control_now_msec())
-	owner.deadline_msec = _world_control_now_msec() + RecoveryPolicy.FAST_WINDOW_MSEC
+	var started := _world_control_now_msec()
+	if not background:
+		owner.stable_msec = _world_control_policy.disconnected(started)
+	owner.carried_attempts = _world_control_policy.fast_attempts
+	owner.deadline_msec = started + RecoveryPolicy.FAST_WINDOW_MSEC
 	_arm_world_control_deadline(owner)
 	var attempt := 0
 	var server_delay := 0
@@ -1305,21 +1317,34 @@ func _recover_world_control(recovery_generation: int, background := false) -> vo
 		if not _world_recovery_current(recovery_generation, world_generation, provider_generation):
 			_finish_world_control(owner)
 			return
-		if background and attempt > 0: break
+		if background and attempt > 0:
+			stop_reason = "background_probe"
+			break
 		if not background and not lobby_reconnect_delays.is_empty():
-			var delay: int = _world_control_policy.next_delay_msec(_world_control_now_msec(), lobby_reconnect_delays, server_delay)
+			var delay := _world_control_retry_delay(owner, server_delay)
+			# The policy now owns this reply's absolute floor, even if a
+			# later renewal fails before there is another socket reply.
+			server_delay = 0
 			if delay < 0:
 				stop_reason = "retry_budget"
 				break
-			_publish_domain_event("world_control_retry_scheduled", {"delay_msec": delay, "attempt": attempt + 1})
-			if not await _world_control_wait(delay, recovery_generation, world_generation, provider_generation):
+			if not await _wait_for_control_probe(owner, delay):
 				_finish_world_control(owner)
 				return
 		if _world_control_deadline_expired(owner): return
+		var now := _world_control_now_msec()
+		if not background and owner.gameplay_connected and now + RecoveryPolicy.ATTEMPT_WINDOW_MSEC > owner.deadline_msec:
+			# The slot is due but the transport cannot get a complete attempt.
+			# Only a live gameplay owner can carry it to a background probe.
+			owner.pending_probe_msec = now
+			await _handoff_due_probe(owner)
+			return
+		owner.pending_probe_msec = 0
+		_world_control_policy.dispatched(now)
 		attempt += 1
 		owner.attempts = attempt
 		owner.stage = "connect"
-		var attempt_deadline := mini(owner.deadline_msec, _world_control_now_msec() + RecoveryPolicy.ATTEMPT_WINDOW_MSEC)
+		var attempt_deadline := mini(owner.deadline_msec, now + RecoveryPolicy.ATTEMPT_WINDOW_MSEC)
 		var current_attempt := func() -> bool:
 			return _world_control_owner == owner and not owner.deferred \
 				and _world_recovery_current(recovery_generation, world_generation, provider_generation) \
@@ -1330,7 +1355,7 @@ func _recover_world_control(recovery_generation: int, background := false) -> vo
 				"deadline_msec": attempt_deadline, "cancelled": func() -> bool: return not current_attempt.call(),
 			})
 			last_result = pre_renewed
-			if _world_control_deadline_expired(owner): return
+			if _world_control_deadline_expired(owner, pre_renewed): return
 			if not _world_recovery_current(recovery_generation, world_generation, provider_generation):
 				_finish_world_control(owner)
 				return
@@ -1346,7 +1371,7 @@ func _recover_world_control(recovery_generation: int, background := false) -> vo
 		var attempted_token: String = str(auth.access_token)
 		var connected: SdkDataResult = await online._connect_world_control(attempt_deadline)
 		last_result = connected
-		if _world_control_deadline_expired(owner): return
+		if _world_control_deadline_expired(owner, connected): return
 		if not _world_recovery_current(recovery_generation, world_generation, provider_generation):
 			_finish_world_control(owner)
 			return
@@ -1362,7 +1387,7 @@ func _recover_world_control(recovery_generation: int, background := false) -> vo
 					"deadline_msec": attempt_deadline, "cancelled": func() -> bool: return not current_attempt.call(),
 				})
 				last_result = authenticated
-				if _world_control_deadline_expired(owner): return
+				if _world_control_deadline_expired(owner, authenticated): return
 				if not _world_recovery_current(recovery_generation, world_generation, provider_generation):
 					_finish_world_control(owner)
 					return
@@ -1380,7 +1405,7 @@ func _recover_world_control(recovery_generation: int, background := false) -> vo
 		owner.stage = "snapshot"
 		var refreshed: SdkWorldResult = await world._restore_control_snapshot(
 			current_attempt, str(auth.principal.get("user_id", "")), auth.client_instance_id, attempt_deadline)
-		if _world_control_deadline_expired(owner): return
+		if _world_control_deadline_expired(owner, refreshed): return
 		if not _world_recovery_current(recovery_generation, world_generation, provider_generation):
 			_finish_world_control(owner)
 			return
@@ -1403,23 +1428,89 @@ func _recover_world_control(recovery_generation: int, background := false) -> vo
 	if stop_reason == "refused": _fail_world_control(owner, last_result, stop_reason)
 	else: _defer_world_control(owner, last_result, stop_reason, server_delay)
 
+func _world_control_retry_delay(owner: WorldControlRecoveryOwner, server_delay: int) -> int:
+	var now := _world_control_now_msec()
+	_world_control_policy.respect_floor(now, server_delay)
+	var delay := _world_control_policy.next_delay_msec(now, lobby_reconnect_delays, server_delay)
+	var slow := delay < 0
+	if slow:
+		# A stale snapshot cannot authorize degraded play. An installed peer
+		# can still recover in this round at the existing slow probe rate.
+		if now >= owner.deadline_msec or not owner.gameplay_connected or not _world_gameplay_connected():
+			return -1
+		if _world_gameplay_can_degrade(): return -1
+		delay = _world_control_policy.route_delay_msec(now)
+		if now + delay >= owner.deadline_msec:
+			# Wait only for the cutoff. Keep the slot in case gameplay recovers.
+			owner.pending_probe_msec = now + delay
+			return owner.deadline_msec - now
+	_publish_domain_event("world_control_retry_scheduled", {
+		"delay_msec": delay, "attempt": owner.attempts + 1, "slow": slow,
+		"carried_attempts": owner.carried_attempts, "stable_ms": owner.stable_msec,
+	})
+	return delay
+
+func _handoff_due_probe(owner: WorldControlRecoveryOwner) -> void:
+	# Until the original cutoff, observe the same peer without starting I/O.
+	# An expired or replaced owner cannot consume the pending slot.
+	owner.observing_route = true
+	while not _world_control_deadline_expired(owner):
+		if _world_gameplay_can_degrade():
+			_defer_world_control(owner, null, "retry_budget")
+			return
+		var remaining := owner.deadline_msec - _world_control_now_msec()
+		if not await _wait_for_control_probe(owner, mini(100, remaining)):
+			_finish_world_control(owner)
+			return
+
 func _defer_world_control(owner: WorldControlRecoveryOwner, result: SdkResult = null, reason := "deadline", server_delay := 0) -> void:
 	if _world_control_owner != owner or owner.deferred: return
 	if not _world_recovery_current(owner.lifecycle_generation, owner.world_generation, owner.provider_generation):
 		_finish_world_control(owner)
 		return
-	if not _world_gameplay_can_degrade():
+	if not owner.gameplay_scope.is_empty() and owner.gameplay_scope != _world_gameplay_scope():
+		_finish_world_control(owner)
+		return
+	var wait_for_route := not _world_gameplay_can_degrade()
+	if wait_for_route and (reason not in ["deadline", "background_probe"] or owner.gameplay_scope.is_empty() \
+			or owner.gameplay_scope != _world_gameplay_scope(true)):
+		owner.defer_reason = reason
 		_fail_world_control(owner, result, "gameplay_unavailable")
 		return
 	# Fence this round before cancelling pending control I/O. Gameplay, confirmed
 	# membership and the World generation remain owned by the running session.
 	owner.clear_deadline_timer()
 	owner.deferred = true
+	_world_control_policy.respect_floor(_world_control_now_msec(), server_delay)
 	if is_instance_valid(online.provider) and online.provider.has_method("cancel_control_attempt"):
 		_control_cancelling = true
 		online.provider.cancel_control_attempt(false)
 		_control_cancelling = false
 	if _world_control_owner != owner: return
+	if wait_for_route:
+		# Control I/O is already fenced. Observe only the independent gameplay
+		# owner. Early degradation can precede the first stalled snapshot.
+		# A later isolated probe has no remaining fast window of its own.
+		owner.observing_route = true
+		var cutoff := owner.deadline_msec
+		if owner.background:
+			cutoff = maxi(_world_control_policy.fast_deadline_msec(), _world_control_now_msec())
+		var until := cutoff + RecoveryPolicy.ATTEMPT_WINDOW_MSEC
+		while true:
+			if _world_control_owner != owner: return
+			if not _world_recovery_current(owner.lifecycle_generation, owner.world_generation, owner.provider_generation) \
+					or owner.gameplay_scope != _world_gameplay_scope():
+				_finish_world_control(owner)
+				return
+			if _world_gameplay_can_degrade(): break
+			var remaining := until - _world_control_now_msec()
+			if remaining <= 0:
+				owner.defer_reason = reason
+				_fail_world_control(owner, result, "gameplay_unavailable")
+				return
+			await _world_control_wait(mini(100, remaining), owner.lifecycle_generation, owner.world_generation, owner.provider_generation)
+	# The deadline can also hand off a peer that just became eligible.
+	owner.observing_route = false
 	_set_lifecycle_state("world_control_degraded")
 	if not _world_recovery_current(owner.lifecycle_generation, owner.world_generation, owner.provider_generation):
 		_finish_world_control(owner)
@@ -1429,10 +1520,27 @@ func _defer_world_control(owner: WorldControlRecoveryOwner, result: SdkResult = 
 	if lobby_reconnect_delays.is_empty():
 		_finish_world_control(owner)
 		return
-	_world_control_background_wait(owner, _world_control_policy.background_delay_msec(server_delay))
+	# A slow slot beyond the cutoff may include a long Retry-After. Carry
+	# the scheduled instant across degradation without charging a second slot.
+	var now := _world_control_now_msec()
+	var delay := owner.pending_probe_msec - now if owner.pending_probe_msec > 0 else _world_control_policy.background_delay_msec()
+	_world_control_background_wait(owner, maxi(delay, _world_control_policy.remaining_floor_msec(now)))
+
+# Only the managed entry that observed fresh authority may advance a slot.
+# There is still exactly one waiter, and it owns the only dispatch path.
+func _on_world_snapshot_recovered(scope: String) -> void:
+	var owner := _world_control_owner
+	if owner == null or scope.is_empty() or scope != owner.gameplay_scope or owner.validated: return
+	if not _world_recovery_current(owner.lifecycle_generation, owner.world_generation, owner.provider_generation): return
+	if scope == _world_gameplay_scope() and _world_gameplay_can_degrade():
+		_world_control_policy.gameplay_resumed()
+
+func _wait_for_control_probe(owner: WorldControlRecoveryOwner, delay: int) -> bool:
+	var current := await _world_control_wait(delay, owner.lifecycle_generation, owner.world_generation, owner.provider_generation)
+	return current and _world_control_owner == owner and (owner.gameplay_scope.is_empty() or owner.gameplay_scope == _world_gameplay_scope())
 
 func _world_control_background_wait(owner: WorldControlRecoveryOwner, delay: int) -> void:
-	if not await _world_control_wait(delay, owner.lifecycle_generation, owner.world_generation, owner.provider_generation):
+	if not await _wait_for_control_probe(owner, delay):
 		_finish_world_control(owner)
 		return
 	if _world_control_owner != owner: return
@@ -1533,7 +1641,12 @@ func _retire_world_control_socket(owner: WorldControlRecoveryOwner, failed: Worl
 		"DEPENDENCY_UNAVAILABLE", "RATE_LIMITED", "JOIN_ATTEMPT_IN_PROGRESS",
 		"WORLD_GENERATION_CHANGED", "RECOVERY_DEADLINE_MISSED", "NODE_DRAINING", "CLIENT_RELAUNCH_REQUIRED",
 	]
-	_publish_domain_event("world_control_recovery_failed", {"stage": owner.stage, "stop_reason": stop_reason, "attempts": owner.attempts, "elapsed_ms": maxi(0, _world_control_now_msec() - (owner.deadline_msec - RecoveryPolicy.FAST_WINDOW_MSEC)), "status_code": result.status_code if result != null else 0, "error_code": code if code in allowed else "other"})
+	_publish_domain_event("world_control_recovery_failed", {
+		"stage": owner.stage, "stop_reason": stop_reason, "defer_reason": owner.defer_reason,
+		"attempts": owner.attempts, "carried_attempts": owner.carried_attempts, "stable_ms": owner.stable_msec,
+		"elapsed_ms": maxi(0, _world_control_now_msec() - (owner.deadline_msec - RecoveryPolicy.FAST_WINDOW_MSEC)),
+		"status_code": result.status_code if result != null else 0, "error_code": code if code in allowed else "other",
+	})
 	if not _world_failure_current(failed): return false
 	# Connect, token renewal and World snapshots can carry arbitrary messages.
 	if result != null and result.error != null and result.error._requires_client_relaunch():
@@ -1592,6 +1705,9 @@ func _retire_entry_world_reads(expected_world_generation: int) -> void:
 func _world_gameplay_connected() -> bool:
 	return net_session.state == "transport_connected" and net_session.session_id == "world:" + world._current_shard_id()
 
+func _world_gameplay_scope(_recovering_only := false) -> String:
+	return ""
+
 func _world_gameplay_can_degrade() -> bool:
 	return _world_gameplay_connected()
 
@@ -1626,13 +1742,15 @@ func _on_world_control_deadline_timer(owner: WorldControlRecoveryOwner) -> void:
 		return
 	_defer_world_control(owner, null, "deadline")
 
-func _world_control_deadline_expired(owner: WorldControlRecoveryOwner) -> bool:
+func _world_control_deadline_expired(owner: WorldControlRecoveryOwner, reply: SdkResult = null) -> bool:
 	if _world_control_owner != owner or owner.deferred: return true
 	if owner.gameplay_connected and not _world_gameplay_connected():
 		_retire_disconnected_world_control(owner)
 		return true
 	if _world_control_now_msec() < owner.deadline_msec: return false
-	_defer_world_control(owner)
+	# A current reply may observe expiry before the timer runs. Keep only
+	# its rate limit. An expired result can never validate the connection.
+	_defer_world_control(owner, null, "deadline", RetryAfter.from_result(reply))
 	return true
 
 func _finish_world_control(owner: WorldControlRecoveryOwner) -> void:
@@ -1662,6 +1780,9 @@ func _world_control_wait(delay_msec: int, generation: int, world_generation: int
 	var deadline := _world_control_now_msec() + delay_msec
 	while _world_control_now_msec() < deadline:
 		if not _world_recovery_current(generation, world_generation, provider_generation): return false
+		if _world_control_owner != null and not _world_control_owner.observing_route \
+				and _world_control_policy.can_expedite(_world_control_now_msec()):
+			break
 		await get_tree().create_timer(minf(0.1, float(deadline - _world_control_now_msec()) / 1000.0), true, false, true).timeout
 	return _world_recovery_current(generation, world_generation, provider_generation)
 
@@ -2574,7 +2695,12 @@ func _write_telemetry_context(values: Dictionary, allow_empty: bool = false) -> 
 		if not allow_empty and not CONNECTION_CONTEXT_KEYS.has(key) and value is String and value.strip_edges().is_empty():
 			continue
 		merged[key] = value
-	telemetry.set_context(merged)
+	if values.get("session_id") == "" and values.get("release_id") == "":
+		# Returning to the lobby also clears the connection before the
+		# final worker can publish. Timer cleanup remains shutdown-only.
+		telemetry._set_context(merged, _shutdown_started, true)
+	else:
+		telemetry.set_context(merged)
 
 
 # Only an actual loopback authority identifies local development. A controlled
@@ -2634,6 +2760,10 @@ func _request_host_exit(deadline: int, adapter: Node) -> bool:
 func request_exit(reason: String = "game_exit") -> void:
 	_request_exit(reason, Time.get_ticks_msec() + (12000 if reason in ["host_exit", "window_close"] else 2000))
 
+func _prepare_exit_snapshot() -> void:
+	if is_instance_valid(telemetry): telemetry._prepare_exit_snapshot()
+
+
 func _request_exit(reason: String, deadline: int, host: WeakRef = null) -> void:
 	if _exit_requested:
 		return
@@ -2649,9 +2779,13 @@ func _request_exit(reason: String, deadline: int, host: WeakRef = null) -> void:
 	if host != null:
 		entry_owner = PlatformSessionEntry._capture_host_exit_entry(self)
 		# The effective tail can be produced by app_exit_requested itself.
-		telemetry._exit_delivery = PlatformTelemetry.ExitDelivery.new(deadline)
+		var require_stop: bool = not is_instance_valid(_playtime) or _playtime._requires_exit_stop()
+		telemetry._exit_delivery = PlatformTelemetry.ExitDelivery.new(deadline, require_stop)
 		# Hold ordinary wakes until finish queues the tails, even without an effective frame.
 		telemetry._hold_exit_uploads(true)
+	# Start before user callbacks can tear down gameplay. Do not publish
+	# until the same request commits and game.shutdown has completed.
+	if Time.get_ticks_msec() < deadline: _prepare_exit_snapshot()
 	app_exit_requested.emit(reason)
 	if host != null and not _host_exit_current(host, entry_owner, departure, deadline): return
 	_publish_domain_event("app_exit_requested", {"reason": reason})
@@ -2674,6 +2808,7 @@ func _host_exit_current(host: WeakRef, entry_owner: WeakRef, captured: Applicati
 	if not _shutdown_started:
 		_exit_requested = false
 		if is_instance_valid(telemetry) and telemetry._exit_delivery != null:
+			telemetry._cancel_exit_snapshot()
 			telemetry._exit_delivery = null
 			telemetry._hold_exit_uploads(false)
 		# A replacement entry in the same host must not be shut down by the old request.
@@ -2683,7 +2818,9 @@ func _host_exit_current(host: WeakRef, entry_owner: WeakRef, captured: Applicati
 func _cancel_window_exit() -> void:
 	_exit_requested = false
 	_window_departure_result = null
-	if is_instance_valid(telemetry): telemetry._hold_exit_uploads(false)
+	if is_instance_valid(telemetry):
+		telemetry._cancel_exit_snapshot()
+		telemetry._hold_exit_uploads(false)
 
 func _handle_exit_request(reason: String, owner_generation: int, deadline: int, captured: Application.WindowDeparture,
 		host: WeakRef, entry_owner: WeakRef = null) -> void:
@@ -2739,6 +2876,11 @@ func _exit_status(deadline: int) -> String:
 	if Time.get_ticks_msec() >= deadline: return "timed_out"
 	if _cleanup_state == null or not _cleanup_state.done or not _cleanup_state.flushed \
 			or telemetry._exit_delivery == null or not telemetry._exit_delivery.drained():
+		var delivery := telemetry._exit_delivery
+		SdkLog.warn("platform", "Host exit incomplete done=%s flushed=%s stopped=%s pending=%d stop_required=%s flush_status=%d" % [
+			_cleanup_state != null and _cleanup_state.done, _cleanup_state != null and _cleanup_state.flushed,
+			delivery != null and delivery.stopped, delivery.pending.size() if delivery != null else -1,
+			delivery == null or delivery.stop_required, _cleanup_state.flush_status if _cleanup_state != null else 0])
 		return "failed"
 	return "drained"
 
@@ -2752,6 +2894,7 @@ func _shutdown_until(reason: String, deadline: int, host: WeakRef = null, entry_
 	if _shutdown_complete:
 		return _shutdown_result.copy()
 	if not _shutdown_started:
+		if not _exit_requested and Time.get_ticks_msec() < deadline: _prepare_exit_snapshot()
 		if is_instance_valid(_playtime):
 			var finish_current := Callable()
 			if host != null:
@@ -2766,6 +2909,10 @@ func _shutdown_until(reason: String, deadline: int, host: WeakRef = null, entry_
 			return ResultScript.failure("LIFECYCLE_CANCELLED", "Host launch changed during final sampling", 409)
 		_shutdown_started = true
 		_cleanup_state = ShutdownCompletion.new(reason)
+		if is_instance_valid(telemetry): telemetry._confirm_exit_snapshot()
+		# Direct shutdown can also precede reveal. Stop only this gate's
+		# pending reads at commit without sending another preview receipt.
+		if _preview != null: _preview._stop_preview_load()
 		# A refused request (including replacement during final sampling)
 		# must not leave the successor's Web renderer disabled.
 		if host != null and reason == "host_exit": _pause_host_exit_rendering()
@@ -2791,13 +2938,24 @@ func _shutdown_until(reason: String, deadline: int, host: WeakRef = null, entry_
 		_finish_cleanup(reason, _cleanup_state, deadline)
 	var completion := _cleanup_state
 	while not completion.done and not _shutdown_complete and Time.get_ticks_msec() < deadline:
+		# Spend existing game-cleanup frames first. Multiple shutdown callers
+		# share the observer's once-per-frame admission guard.
+		if not completion.game_done and is_instance_valid(_playtime) and _playtime._has_direct_exit_tail():
+			# Never hold other routes across a host shutdown or an
+			# unusable upload turn. Recheck once cleanup finishes.
+			if completion.reason == "host_exit" or _playtime._direct_exit_needs_capacity() or not telemetry._direct_exit_turn_available(deadline, true):
+				telemetry._hold_exit_uploads(false)
+			else:
+				_playtime._retry_ordinary_exit()
+				if _shutdown_complete: break
+				if not _playtime._has_direct_exit_tail(): telemetry._hold_exit_uploads(false)
 		if completion.game_done and completion.telemetry_idle_deadline >= 0:
 			var now := Time.get_ticks_msec()
 			# Queued work includes first attempts waiting for credit as well
 			# as retries in backoff. Critical session and host-handoff work keep
 			# the original host deadline; best-effort direct background work is
 			# bounded by telemetry's direct-background exit cap.
-			if completion.reason == "host_exit" and is_instance_valid(telemetry) and telemetry._has_pending_uploads():
+			if completion.reason == "host_exit" and not completion.recovered_only and is_instance_valid(telemetry) and telemetry._has_pending_uploads():
 				completion.telemetry_idle_deadline = mini(deadline, mini(now + 250, telemetry._host_exit_idle_cap_ms(deadline)))
 			elif now >= completion.telemetry_idle_deadline: break
 		await get_tree().process_frame
@@ -2807,6 +2965,9 @@ func _shutdown_until(reason: String, deadline: int, host: WeakRef = null, entry_
 		return _shutdown_result.copy()
 	var cleanup_done := completion.done or completion.game_done
 	var exit_reason := str(completion.reason)
+	# Persist the explicit close decision and its final diagnostic state
+	# together. The lifecycle signal still follows service teardown.
+	current_run["lifecycle_state"] = "closed"
 	_commit_shutdown(exit_reason, cleanup_done)
 	# The caller's deadline can expire while game cleanup is still pending.
 	if is_instance_valid(_playtime): _playtime._end_admission_retry()
@@ -3003,14 +3164,16 @@ func _finish_cleanup(reason: String, completion: ShutdownCompletion, deadline: i
 		completion.done = true
 		return
 	# Limit idle waiting independently of the game's cleanup deadline.
-	completion.telemetry_idle_deadline = mini(deadline, Time.get_ticks_msec() + 250)
+	var cutoff := mini(deadline, Time.get_ticks_msec() + 250)
+	completion.telemetry_idle_deadline = cutoff
 	if is_instance_valid(telemetry):
 		if reason == "host_exit" and Time.get_ticks_msec() < deadline:
-			telemetry._begin_host_exit()
+			telemetry._begin_host_exit(cutoff)
+			telemetry._hold_exit_uploads(false)
 			# A full CPU frame can leave the final observations just outside
 			# the upload queue. Reuse the idle window, never the game's time.
 			while is_inside_tree() and is_instance_valid(_playtime) and Time.get_ticks_msec() < completion.telemetry_idle_deadline \
-					and _playtime._retry_admission():
+					and _playtime._retry_host_prior_work():
 				# Host exit stops automatic drains. A deferred report must not
 				# hold the first upload waiting for its own queue slot.
 				# A failure on the other route can still free a slot. Admission
@@ -3024,25 +3187,63 @@ func _finish_cleanup(reason: String, completion: ShutdownCompletion, deadline: i
 					if not is_inside_tree() or Time.get_ticks_msec() >= completion.telemetry_idle_deadline: break
 				await get_tree().process_frame
 				if _shutdown_complete: return
-		# Non-host exits have no retry window. Host exits can exhaust theirs.
+		# Old hosts can have a legacy snapshot, admitted prefix or another
+		# route waiting. Drain those under their existing policy first.
+		# Recovery can only use what remains of the original idle window.
+		var prior_ok := true
+		if reason == "host_exit" and is_instance_valid(_playtime) and _playtime._has_direct_exit_tail():
+			if telemetry._host_exit_has_prior_work():
+				await _flush_shutdown_telemetry(completion, deadline)
+				if _shutdown_complete: return
+				prior_ok = completion.flushed
+			completion.recovered_only = true
+			completion.telemetry_idle_deadline = cutoff
+		if reason != "host_exit" and Time.get_ticks_msec() < cutoff:
+			telemetry._begin_session_exit(cutoff)
+		if reason != "host_exit" or completion.recovered_only:
+			while is_inside_tree() and is_instance_valid(_playtime) and telemetry._direct_exit_turn_available(cutoff):
+				# A full queue cannot admit the suffix while uploads are held.
+				# Send the prefix under this same cutoff and keep the legacy
+				# snapshot for the final flush. Never retry an admitted record.
+				if _playtime._direct_exit_needs_capacity() and telemetry._has_pending_uploads():
+					telemetry._begin_direct_exit_flush()
+					var remaining := maxf(0.0, float(cutoff - Time.get_ticks_msec()) / 1000.0)
+					var prefix: SdkDataResult = await telemetry._flush_batches(remaining, true)
+					if _shutdown_complete: return
+					prior_ok = prior_ok and prefix.ok
+					if not prefix.ok or not is_instance_valid(_playtime) or not telemetry._direct_exit_turn_available(cutoff): break
+				if completion.recovered_only:
+					if not _playtime._has_direct_exit_tail() or not _playtime._retry_admission() or not _playtime._has_direct_exit_tail(): break
+				elif not _playtime._retry_ordinary_exit(): break
+				await get_tree().process_frame
+				if _shutdown_complete: return
+			if _shutdown_complete: return
+			telemetry._begin_direct_exit_flush()
 		if is_instance_valid(_playtime): _playtime._end_admission_retry()
-		# Keep one drain alive across retry delays. The caller independently
-		# stops idle work and closes the provider at the original deadline.
-		var flush_deadline := deadline if reason == "host_exit" else completion.telemetry_idle_deadline
-		while not _shutdown_complete:
-			var remaining := flush_deadline - Time.get_ticks_msec()
-			if reason == "host_exit" and remaining <= 0: break
-			var result: SdkDataResult = await telemetry.flush(maxf(0.0, float(remaining) / 1000.0))
-			completion.flushed = result.ok
-			# A background flush may have owned a shorter deadline. Join it
-			# before using the remaining time for pending final records.
-			if _shutdown_complete or not is_inside_tree() or Time.get_ticks_msec() >= flush_deadline: break
-			if not result.ok and (result.error == null or result.error.code != "TELEMETRY_FLUSH_TIMEOUT"): break
-			var pending: Dictionary = telemetry.stats()
-			if int(pending.get("queued", 0)) == 0 and int(pending.get("in_flight", 0)) == 0 \
-					and not (reason == "host_exit" and telemetry._legacy_flush_pending): break
-			await get_tree().process_frame
+		var flush_deadline := deadline if reason == "host_exit" and not completion.recovered_only else cutoff
+		await _flush_shutdown_telemetry(completion, flush_deadline)
+		completion.flushed = prior_ok and completion.flushed
 	completion.done = true
+
+# Join an existing drain without replacing its deadline or replaying
+# a completed legacy flush. Close still owns the terminal decision.
+func _flush_shutdown_telemetry(completion: ShutdownCompletion, flush_deadline: int) -> void:
+	var reason := completion.reason
+	while not _shutdown_complete:
+		var remaining := flush_deadline - Time.get_ticks_msec()
+		if reason == "host_exit" and remaining <= 0: break
+		var result: SdkDataResult = await telemetry.flush(maxf(0.0, float(remaining) / 1000.0))
+		completion.flushed = result.ok
+		if not result.ok: completion.flush_status = result.status_code
+		# A background flush may have owned a shorter deadline. Join it
+		# before using the remaining time for pending final records.
+		if _shutdown_complete or not is_inside_tree() or Time.get_ticks_msec() >= flush_deadline: break
+		if not result.ok and (result.error == null or result.error.code != "TELEMETRY_FLUSH_TIMEOUT"): break
+		var pending: Dictionary = telemetry.stats()
+		if int(pending.get("queued", 0)) == 0 and int(pending.get("in_flight", 0)) == 0 \
+				and not telemetry._has_pending_final_snapshot() \
+				and not (reason == "host_exit" and telemetry._legacy_flush_pending): break
+		await get_tree().process_frame
 
 func _exit_tree() -> void:
 	if _world_control_owner != null: _world_control_owner.clear_deadline_timer()
@@ -3105,7 +3306,10 @@ func _read_run_state() -> Dictionary:
 	return RunState.read_state()
 
 func _write_run_state(value: Dictionary) -> void:
-	RunState.write_state(value)
+	# Keep the watcher until the final snapshot is on disk. If the commit
+	# failed, sdk_state_changed("closed") still makes its original attempt.
+	if RunState.write_state(value) and _shutdown_complete and value.get("lifecycle_state") == "closed":
+		_run_diagnostics.close()
 
 func _detach_services() -> void:
 	if is_instance_valid(lobby):

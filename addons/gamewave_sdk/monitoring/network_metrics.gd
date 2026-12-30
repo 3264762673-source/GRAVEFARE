@@ -143,6 +143,10 @@ func record_out_of_order(count: int = 1) -> void:
 
 ## Returns the metrics dictionary for the current interval (RTT and ack summaries, packet and byte counters, loss rate, throughput, pending counts).
 func snapshot() -> Dictionary:
+	return _full_snapshot(null)
+
+
+func _full_snapshot(pending: GameWaveMetricWindow.PendingSummaries) -> Dictionary:
 	var elapsed_seconds := maxf(0.001, float(Time.get_ticks_msec() - _interval_started_ms) / 1000.0)
 	var received_or_lost := _received_packets + _lost_packets
 	return {
@@ -153,8 +157,8 @@ func snapshot() -> Dictionary:
 		"max_ack_start_ms": _max_ack_start_ms,
 		"max_ack_end_ms": _max_ack_end_ms,
 		"interval_seconds": elapsed_seconds,
-		"rtt_ms": rtt_ms.summary(),
-		"input_ack_ms": input_ack_ms.summary(),
+		"rtt_ms": rtt_ms._full_summary(pending),
+		"input_ack_ms": input_ack_ms._full_summary(pending),
 		"send_observed": _send_observed,
 		"receive_observed": _receive_observed,
 		"packets_sent": _sent_packets if _send_observed else null,
@@ -182,10 +186,17 @@ func take_snapshot() -> Dictionary:
 	return result
 
 
-func _take_summary(include_traffic := false) -> Dictionary:
+func _take_full(pending: GameWaveMetricWindow.PendingSummaries) -> Dictionary:
+	if pending == null: return take_snapshot()
+	var result := _full_snapshot(pending)
+	_reset_interval()
+	return result
+
+
+func _take_summary(include_traffic := false, pending: GameWaveMetricWindow.PendingSummaries = null) -> Dictionary:
 	var received_or_lost := _received_packets + _lost_packets
 	var result := {"interval_start_ms": _interval_started_ms, "interval_end_ms": Time.get_ticks_msec(),
-		"rtt_ms": rtt_ms._summary_basic(), "input_ack_ms": input_ack_ms._summary_basic(),
+		"rtt_ms": rtt_ms._report_summary(pending), "input_ack_ms": input_ack_ms._report_summary(pending),
 		"packet_loss_rate": float(_lost_packets) / received_or_lost if _loss_observed and _receive_observed and received_or_lost > 0 else null}
 	if include_traffic:
 		var seconds := maxf(0.001, float(Time.get_ticks_msec() - _interval_started_ms) / 1000.0)

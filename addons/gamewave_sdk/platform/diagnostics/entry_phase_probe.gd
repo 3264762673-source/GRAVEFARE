@@ -117,23 +117,26 @@ static func _record_level(stage: String, record: Dictionary) -> GameWaveLog.Leve
 		return SdkLog.Level.WARN
 	return SdkLog.Level.INFO if world_join or world_prepare else SdkLog.Level.DEBUG
 
-static func _upload(sink_ref: WeakRef, record: Dictionary, generation: Vector2i) -> void:
+static func _matches_attribution(sink: Object, record: Dictionary, generation: Vector2i) -> bool:
+	# Never normalize an earlier observation under a replacement launch or
+	# play attempt, even when the telemetry service itself survives.
+	if sink.has_method("_entry_observation_generation") and generation != sink.call("_entry_observation_generation"):
+		return false
+	if sink.has_method("_entry_observation_ids"):
+		var current: Dictionary = sink.call("_entry_observation_ids")
+		for field: String in ["launch_id", "play_attempt_id"]:
+			# An unbound source must not acquire a later launch's envelope.
+			if record.get(field) != current.get(field): return false
+	return true
+
+static func _upload(sink_ref: WeakRef, record: Dictionary, generation: Vector2i, event_name := "sdk_entry_phase") -> void:
 	var sink: Object = sink_ref.get_ref() if sink_ref != null else null
-	if is_instance_valid(sink) and sink.has_method("record_event"):
-		# Capture precedes deferral. Never normalize old diagnostics under a
-		# replacement launch or play attempt at the same telemetry sink.
-		if sink.has_method("_entry_observation_generation") and generation != sink.call("_entry_observation_generation"):
-			return
-		if sink.has_method("_entry_observation_ids"):
-			var current: Dictionary = sink.call("_entry_observation_ids")
-			for field: String in ["launch_id", "play_attempt_id"]:
-				# An unbound source must not acquire a later launch's envelope.
-				if record.get(field) != current.get(field): return
+	if is_instance_valid(sink) and sink.has_method("record_event") and _matches_attribution(sink, record, generation):
 		var queued := record.duplicate()
 		# These are SDK sink-handoff times, never claimed as Host receipt times.
 		queued["telemetry_enqueue_monotonic_us"] = Time.get_ticks_usec()
 		queued["telemetry_enqueue_wall_time_unix_ms"] = int(Time.get_unix_time_from_system() * 1000)
-		sink.call("record_event", "sdk_entry_phase", queued)
+		sink.call("record_event", event_name, queued)
 
 func transport_event(record: Dictionary) -> void:
 	mark(str(record.get("stage", "transport")), record)

@@ -201,8 +201,7 @@ swap-in, background contention and platform availability. Elapsed time is not OS
 CPU time; all-thread CPU totals cannot be treated as main-thread utilization.
 Neither a local profile nor a microbenchmark certifies hosted player capacity.
 
-Incident-bearing snapshots stay outside replaceable latest-health coalescing, so
-a following ordinary health snapshot and a failed older incident retry cannot
-erase queued evidence. They retain normal shared queue byte/event admission,
-HTTP attempt limits, expiration and retirement; no reserved unlimited queue is
-introduced. Ordinary health replacement remains atomic.
+Each admitted monitoring snapshot keeps its own samples, including during
+retries. Multiple snapshots can travel in one HTTP request with separate event
+IDs. Shared queue capacity, HTTP attempt limits, expiry and account retirement
+still apply.

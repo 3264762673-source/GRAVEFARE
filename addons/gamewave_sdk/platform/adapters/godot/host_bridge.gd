@@ -3,6 +3,7 @@ class_name GameWaveHostBridge
 extends Node
 
 const Launch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
+const _RandomBytes := preload("res://addons/gamewave_sdk/platform/contracts/common/random_bytes.gd")
 const _WebHost := preload("res://addons/gamewave_sdk/platform/adapters/godot/web_host.gd")
 const _PlayerInput := preload("res://addons/gamewave_sdk/platform/adapters/godot/player_input_runtime.gd")
 const _Log := preload("res://addons/gamewave_sdk/monitoring/sdk_log.gd")
@@ -341,6 +342,7 @@ func check_play_access() -> EntitlementResult:
 
 ## Reads the current Android/iOS Host snapshot without caching or coordinate conversion.
 ## Success contains status "ok" and data with version, safe_area and device_performance.
+## The optional selected_profile identifies the mounted mobile package.
 ## Supports capability-ABI Hosts and protocol 2 Hosts advertising version 1.
 ## Web and desktop return UNSUPPORTED_PLATFORM; unsupported Hosts return UNSUPPORTED.
 ## Subscribe to game.info_changed before reading, and read again on each notification.
@@ -348,33 +350,39 @@ func get_mobile_info() -> Dictionary:
 	if _closed: return _failure("unavailable", "HOST_CLOSED")
 	if not _is_mobile_platform() or _web_call.is_valid() or Launch.context().get("source") == "web":
 		return _failure("unavailable", "UNSUPPORTED_PLATFORM")
-	var advertised: Dictionary
-	if _managed:
-		if not Launch.matches(_native_host, _launch_generation): return _failure("unavailable", "HOST_CLOSED")
-		advertised = Launch.context().get("capabilities", {})
+	var reply := _read_mobile_info(_native_host, _managed, _launch_generation)
+	return _failure("unavailable", "HOST_CLOSED") if _closed else reply
+
+# Startup observations can precede bridge readiness. Share the synchronous
+# native read without creating a bridge, waiting for a frame or caching data.
+static func _read_mobile_info(host: Variant, managed: bool, generation: Variant) -> Dictionary:
+	var advertised: Variant
+	if managed:
+		if not Launch.matches(host, generation): return _failure("unavailable", "HOST_CLOSED")
+		var context := Launch.context()
+		if context.get("source") == "web": return _failure("unavailable", "UNSUPPORTED_PLATFORM")
+		advertised = context.get("capabilities")
 	else:
-		if not _current_mobile_host(): return _failure("unavailable", "UNSUPPORTED")
-		var versions: Variant = _native_host.call("host_bridge_capabilities")
-		if not versions is Dictionary: return _failure("unavailable", "UNSUPPORTED")
-		advertised = versions
-	if not _is_integer(advertised.get("get_mobile_info"), 1, 1) or not _native_host.has_method("get_mobile_info"):
+		if not _current_mobile_host(host): return _failure("unavailable", "UNSUPPORTED")
+		advertised = host.call("host_bridge_capabilities")
+	if not advertised is Dictionary or not _is_integer(advertised.get("get_mobile_info"), 1, 1) \
+			or not is_instance_valid(host) or not host.has_method("get_mobile_info"):
 		return _failure("unavailable", "UNSUPPORTED")
-	var snapshot: Variant = _native_host.call("get_mobile_info")
-	if _closed: return _failure("unavailable", "HOST_CLOSED")
-	if _managed:
-		if not Launch.matches(_native_host, _launch_generation): return _failure("unavailable", "HOST_CLOSED")
-	elif not _current_mobile_host() or (snapshot is Dictionary and snapshot.is_empty()):
+	var snapshot: Variant = host.call("get_mobile_info")
+	if managed:
+		if not Launch.matches(host, generation): return _failure("unavailable", "HOST_CLOSED")
+	elif not _current_mobile_host(host) or (snapshot is Dictionary and snapshot.is_empty()):
 		return _failure("unavailable", "HOST_CLOSED")
 	if not snapshot is Dictionary or not _fits_json(snapshot, _MAX_EXTENSION_RESPONSE_BYTES):
 		return _failure("failed", "HOST_ADAPTER_REPLY")
 	return {"status": "ok", "data": snapshot.duplicate(true)}
 
-func _current_mobile_host() -> bool:
-	if Launch.view() != null or not is_instance_valid(_native_host) or not Engine.has_singleton("GameWaveHost") \
-			or Engine.get_singleton("GameWaveHost") != _native_host or not _native_host.has_method("get_protocol") \
-			or not _native_host.has_method("host_bridge_capabilities"):
+static func _current_mobile_host(host: Variant) -> bool:
+	if Launch.view() != null or not is_instance_valid(host) or not Engine.has_singleton("GameWaveHost") \
+			or Engine.get_singleton("GameWaveHost") != host or not host.has_method("get_protocol") \
+			or not host.has_method("host_bridge_capabilities"):
 		return false
-	return _is_integer(_native_host.call("get_protocol"), 2, 2)
+	return _is_integer(host.call("get_protocol"), 2, 2)
 
 func _is_mobile_platform() -> bool:
 	return not OS.has_feature("web") and (OS.has_feature("android") or OS.has_feature("ios"))
@@ -513,7 +521,7 @@ func _request(operation: String, payload: Dictionary) -> Variant:
 	if _pending.size() >= _MAX_PENDING:
 		return _failure("failed", busy_reason)
 
-	var request_id := Crypto.new().generate_random_bytes(16).hex_encode()
+	var request_id := _RandomBytes.hex(16)
 	if request_id.length() != 32 or _pending.has(request_id):
 		return _failure("failed", "HOST_ADAPTER_REPLY")
 	var slot := Request.new()
@@ -540,6 +548,21 @@ func _request(operation: String, payload: Dictionary) -> Variant:
 		return slot.result
 	set_process(true)
 	return await slot.completed
+
+# A Web Host qualifies its own launch before the SDK can drop a refused
+# generation. A missing or older bridge cannot confirm this request.
+func _confirm_world_retry(shard: String, epoch: int) -> bool:
+	if _closed or not _web_call.is_valid() or shard.is_empty() or epoch < 1: return false
+	if _managed and not Launch.matches(_native_host, _launch_generation): return false
+	var description: Dictionary = await _request("bridge.describe", {})
+	var operations: Variant = description.get("data", {}).get("operations")
+	if _closed or description.get("status") != "ok" or not operations is Dictionary \
+			or not _is_integer(operations.get("game.confirm_world_retry"), 1, 1): return false
+	if _managed and not Launch.matches(_native_host, _launch_generation): return false
+	var response: Dictionary = await _request("bridge.invoke", {"operation": "game.confirm_world_retry", "version": 1,
+		"arguments": {"world_shard_id": shard, "expected_runtime_epoch": epoch}})
+	return not _closed and (not _managed or Launch.matches(_native_host, _launch_generation)) \
+		and response.get("status") == "ok" and response.get("data") == {"allowed": true}
 
 # Re-entry may fail before READY. Use a separate optional notification so
 # existing connection consumers keep their exact v1 schema and ordering.

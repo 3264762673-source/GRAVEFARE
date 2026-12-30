@@ -31,6 +31,7 @@ var _events := 0:
 		_refresh_exhaustion()
 var _session_events := 0
 var _session_spent := 0
+var _playtime_frame := -1
 var maximum_usec := 0
 # Completed ordinary admission cost is a refusal-only forecast, not an allowance.
 var _admission_estimate_usec := 0
@@ -72,8 +73,25 @@ func take_burst_turn(frame: int, first := false) -> bool:
 	return true
 
 
+func ordinary_slots_remaining() -> int:
+	time_remaining()
+	return maxi(0, frame_events - _events)
+
+
 func has_ordinary_slot() -> bool:
 	return _events < frame_events
+
+
+# One observed span can outlive a full ordinary frame. The observer
+# decides eligibility. The budget owns the claim across nested submits.
+func has_playtime_slot() -> bool:
+	return frame_events > 0 and _events >= frame_events and _playtime_frame != _frame
+
+
+func take_playtime_slot() -> bool:
+	if not has_playtime_slot(): return false
+	_playtime_frame = _frame
+	return true
 
 
 # A staged first record replaces a normal preparation. The caller charges
@@ -124,8 +142,15 @@ func preparation_limit(available_usec: int) -> int:
 	return mini(available_usec, maxi(1, frame_usec / 2))
 
 
+# Monotonic microsecond clock for cooperative CPU work accounting.
+# Production uses Time.get_ticks_usec(); tests may subclass WorkBudget to drive
+# exact microsecond boundaries without altering allowances.
+func now_usec() -> int:
+	return Time.get_ticks_usec()
+
+
 func finish(started: int, session := false) -> void:
-	charge(Time.get_ticks_usec() - started, session)
+	charge(now_usec() - started, session)
 	if session and (_events >= frame_events or _spent > frame_usec): _session_events += 1
 	else: _events += 1
 
@@ -139,4 +164,4 @@ func used_usec() -> int:
 	return _spent
 
 func charge_scope(started: int, spent_before: int) -> void:
-	charge(maxi(0, Time.get_ticks_usec() - started - (_spent - spent_before)))
+	charge(maxi(0, now_usec() - started - (_spent - spent_before)))

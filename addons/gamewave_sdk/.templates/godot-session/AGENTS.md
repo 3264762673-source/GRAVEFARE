@@ -86,7 +86,13 @@ for explicit local rehearsal.
 - For [host preview](addons/gamewave_sdk/docs/playtime.md#optional-host-preview),
   keep `GameWave.prepare_preview` in the client branch before any automatic
   join. Complete required local warmup before registering. Defer all join
-  paths, including shader callbacks, until reveal. Use ordinary launch for
+  paths, including shader callbacks, until reveal. Keep the scene's
+  `_entry_cancelled` signal connected through the third argument. Emit it
+  when withdrawing a pending start before creating a session, and ignore
+  late callbacks from that attempt. Keep the fourth argument to prepare and
+  retain reveal scripts before MoveSync prefetch. Do not start gameplay or
+  mount UI there. If reveal still needs cold loads, return false to skip
+  prefetch. Keep the normal loading path for early reveal. Use ordinary launch for
   games that depend on server authorization to build their waiting scene.
 - [Inactivity departure](addons/gamewave_sdk/docs/session.md#inactivity-departure)
   is mandatory after 20 minutes without input. Games cannot disable or change it. SDK owns the centered localized dialog, Keep playing and

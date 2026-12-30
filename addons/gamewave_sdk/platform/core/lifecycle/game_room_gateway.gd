@@ -89,6 +89,9 @@ func _capture_recovery_scope() -> void:
 	_provider_generation = int(provider_gen) if provider_gen is int else -1
 	_controlled_host = _auth.get("_controlled_host") if is_instance_valid(_auth) and _auth.has_method("has_controlled_host") and _auth.has_controlled_host() else null
 
+static func _is_true(value: Variant) -> bool:
+	return value is bool and value
+
 func _core_recovery_scope_intact() -> bool:
 	if _retired or not is_instance_valid(_platform) or not is_instance_valid(_client) \
 			or not is_instance_valid(_platform.auth) or _platform.client != _client \
@@ -96,14 +99,18 @@ func _core_recovery_scope_intact() -> bool:
 		return false
 	if _auth != null and (not is_instance_valid(_auth) or _platform.auth != _auth):
 		return false
-	if bool(_platform.get("_shutdown_started")) or bool(_platform.get("_client_replaced")) \
-			or bool(_platform.get("_changing_identity")) or bool(_platform.get("_control_reauth_required")) \
+	if _is_true(_platform.get("_shutdown_started")) or _is_true(_platform.get("_client_replaced")) \
+			or _is_true(_platform.get("_changing_identity")) or _is_true(_platform.get("_control_reauth_required")) \
 			or _platform.get("_lobby_cleanup") != null:
 		return false
-	if _lifecycle_generation >= 0 and int(_platform.get("_generation")) != _lifecycle_generation:
-		return false
-	if _identity_generation >= 0 and int(_platform.get("identity_generation")) != _identity_generation:
-		return false
+	if _lifecycle_generation >= 0:
+		var lifecycle_gen: Variant = _platform.get("_generation")
+		if not (lifecycle_gen is int) or int(lifecycle_gen) != _lifecycle_generation:
+			return false
+	if _identity_generation >= 0:
+		var identity_gen: Variant = _platform.get("identity_generation")
+		if not (identity_gen is int) or int(identity_gen) != _identity_generation:
+			return false
 	if _online != null:
 		var current_online: Variant = _platform.get("online")
 		if not is_instance_valid(_online) or current_online != _online:
@@ -112,14 +119,16 @@ func _core_recovery_scope_intact() -> bool:
 			return false
 		if _provider == null and current_online.get("provider") != null:
 			return false
-		if _provider_generation >= 0 and int(current_online.get("_provider_generation")) != _provider_generation:
-			return false
+		if _provider_generation >= 0:
+			var provider_gen: Variant = current_online.get("_provider_generation")
+			if not (provider_gen is int) or int(provider_gen) != _provider_generation:
+				return false
 	return true
 
 func _foreign_platform_owner_active() -> bool:
 	if not is_instance_valid(_platform):
 		return true
-	if bool(_platform.get("_client_conflict")):
+	if _is_true(_platform.get("_client_conflict")):
 		return true
 	var current_lobby: Variant = _platform.get("lobby")
 	if is_instance_valid(current_lobby):
@@ -139,12 +148,12 @@ func _foreign_platform_owner_active() -> bool:
 	var opts: Variant = _platform.get("_game_options")
 	if opts is Dictionary and not opts.is_empty():
 		var prior_current: Variant = opts.get("_world_profile_current")
-		if prior_current is Callable and prior_current.is_valid() and prior_current != _active_bootstrap_current and bool(prior_current.call()):
+		if prior_current is Callable and prior_current.is_valid() and prior_current != _active_bootstrap_current and _is_true(prior_current.call()):
 			return true
 		var entry_mode := str(opts.get("entry_mode", ""))
 		var no_session: bool = str(opts.get("session_id", "")).is_empty() and str(opts.get("game_session_id", "")).is_empty()
-		var is_world_entry: bool = entry_mode == "session" and bool(opts.get("_world_entry", false)) and no_session
-		var is_bootstrap: bool = entry_mode == "session" and bool(opts.get("_game_room_bootstrap", false)) \
+		var is_world_entry: bool = entry_mode == "session" and _is_true(opts.get("_world_entry", false)) and no_session
+		var is_bootstrap: bool = entry_mode == "session" and _is_true(opts.get("_game_room_bootstrap", false)) \
 			and str(opts.get("connection_profile", "")) == "advanced_materials_only" and no_session
 		if not is_world_entry and not is_bootstrap:
 			return true

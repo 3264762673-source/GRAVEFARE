@@ -32,13 +32,21 @@ static func _find_provider() -> Object:
 			return null
 		var host := Launch.host()
 		return host if is_instance_valid(host) and host.has_method("bind_player_input") else null
+	var provider := _registered_provider()
+	if provider == null and OS.has_feature("editor") and ResourceLoader.exists(EDITOR_PROVIDER):
+		provider = ResourceLoader.load(EDITOR_PROVIDER)
+	return provider if provider != null and provider.has_method(&"bind_player_input") else null
+
+# The editor fallback loads more scripts on first bind. Never bind early
+# just to prepare a preview, or race these reads with the MoveSync worker.
+static func _needs_editor_provider() -> bool:
+	return OS.has_feature("editor") and Launch.view() == null and _registered_provider() == null \
+		and ResourceLoader.exists(EDITOR_PROVIDER)
+
+static func _registered_provider() -> Object:
 	var provider: Object
 	if Engine.has_singleton("GameWaveHost"): provider = Engine.get_singleton("GameWaveHost")
 	if provider == null or not provider.has_method(&"bind_player_input"):
 		var tree := Engine.get_main_loop() as SceneTree
 		if tree != null: provider = tree.root.get_node_or_null("GameWaveInputRuntime")
-	if (provider == null or not provider.has_method(&"bind_player_input")) and OS.has_feature("editor"):
-		if ResourceLoader.exists(EDITOR_PROVIDER): provider = ResourceLoader.load(EDITOR_PROVIDER)
-	if provider != null and provider.has_method(&"bind_player_input"):
-		return provider
-	return null
+	return provider if provider != null and provider.has_method(&"bind_player_input") else null

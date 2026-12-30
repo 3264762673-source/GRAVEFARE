@@ -887,7 +887,15 @@ depth, number or size checks.
 A correlated CAS `CONFLICT` receipt proves that attempt did not mutate data.
 It is returned to the caller, but does not count as an unconfirmed/failed write
 in the final drain summary. The caller must still retry or fail its required
-business save; a conflict is never a successful commit. Other failed writes and
+business save; a conflict is never a successful commit. A definite
+`PLAYER_OWNER_FENCED` rejection caused by ownership transfer (`seat_inactive`,
+`not_current_client`, `held_elsewhere`, or a correlated `rejected` receipt for
+`PLAYER_OWNER_FENCED`) follows the same drain-summary rule: nothing was written
+and another client or server now holds that account's save authority, so this
+runtime cannot confirm that account at World drain. The rejection is still
+returned to the caller and still fails an active departure or transfer save if
+observed there. `PLAYER_OWNER_FENCED` with `owner_unavailable` (or without a
+transfer reason or correlated rejected receipt), other failed writes and
 unknown outcomes continue to block a successful World drain.
 
 | Code | When | What the game does |

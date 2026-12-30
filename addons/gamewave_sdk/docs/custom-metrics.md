@@ -91,7 +91,8 @@ Keep client and server counts separate. Repeat on public after publishing.
 The testing channel does not enable playtime reporting.
 
 Success means locally queued. Delivery runs asynchronously in separate batches
-of up to six, at most one per second. The client allows two calls per second
+of up to six. After a successful upload, the next batch can use the next
+available turn within the shared telemetry budgets. The client allows two calls per second
 with a burst of six and 128 distinct names per runtime. Queue pressure, exit
 or a change of account, release, channel or destination can discard observations.
 The SDK drops a failed business batch and delays the next business upload.

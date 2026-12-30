@@ -1,5 +1,7 @@
 extends Node
 
+signal _entry_cancelled()
+
 ## Game code supplies its entity scene and consumes the public session lifecycle.
 @export var player_scene: PackedScene = preload("res://game/Player.tscn")
 
@@ -8,6 +10,9 @@ const _SHADER_WARMUP_SCRIPT := "res://addons/gamewave_sdk/assets/shader_warmup.g
 var session: GameSession
 var _chat_panel: GameChatPanel
 var _hud: Control
+var _font_script: Script
+var _hud_script: Script
+var _shader_script: Script
 var _storage: Node
 var _server: Node
 var parameters: GameParameters
@@ -40,7 +45,7 @@ func _ready() -> void:
 	# On cold launch, _enter_tree() can precede the Platform autoload's _ready().
 	if not _server_mode:
 		GameWave.set_play_state(GameWave.PlayState.WAITING)
-		if GameWave.prepare_preview(self, _reveal_preview):
+		if GameWave.prepare_preview(self, _reveal_preview, _entry_cancelled, _prepare_reveal):
 			# Reuse the local boot artwork until the host reveals the World.
 			var splash := TextureRect.new()
 			splash.name = "PreviewSplash"
@@ -52,6 +57,16 @@ func _ready() -> void:
 			splash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			return
 	_initialize()
+
+# Keep cold scripts alive across reveal. No UI, shader tasks or network
+# access until the host actually releases this client.
+func _prepare_reveal() -> bool:
+	_font_script = load("res://client/dynamic_bold_font.gd") as Script
+	_hud_script = load("res://client/session_hud.gd") as Script
+	if _needs_shader_warmup():
+		_shader_script = load(_SHADER_WARMUP_SCRIPT) as Script
+		if _shader_script == null: return false
+	return _font_script != null and _hud_script != null
 
 func _reveal_preview() -> bool:
 	$HudLayer/PreviewSplash.free()
@@ -81,10 +96,12 @@ func _initialize(from_preview := false) -> void:
 	_console = GameConsole.install(self)
 	var bold := ThemeDB.get_project_theme().get_font("font", "Heading") as FontVariation
 	if bold != null and bold.has_meta("remote_fonts"):
-		var font_loader = load("res://client/dynamic_bold_font.gd").new()
+		var font_script := _font_script if _font_script != null else load("res://client/dynamic_bold_font.gd") as Script
+		var font_loader = font_script.new()
 		add_child(font_loader)
 		font_loader.start.call_deferred(bold)
-	_hud = load("res://client/session_hud.gd").new()
+	var hud_script := _hud_script if _hud_script != null else load("res://client/session_hud.gd") as Script
+	_hud = hud_script.new()
 	_hud.parameters = parameters
 	_hud.join_requested.connect(join)
 	_hud.leave_requested.connect(leave)
@@ -174,8 +191,10 @@ func join() -> void:
 	if bool(result.get("cancelled")):
 		if session != null:
 			await leave()
-		elif is_instance_valid(_hud):
-			_hud.show_status("offline", false)
+		else:
+			_entry_cancelled.emit()
+			if is_instance_valid(_hud):
+				_hud.show_status("offline", false)
 		return
 	if session == null:
 		_start_session()
@@ -240,7 +259,7 @@ func _has_3d_scene_geometry(root: Node) -> bool:
 
 func _ensure_shader_warmup() -> Node:
 	if not is_instance_valid(_shader_warmup):
-		var warmup_script := load(_SHADER_WARMUP_SCRIPT) as Script
+		var warmup_script := _shader_script if _shader_script != null else load(_SHADER_WARMUP_SCRIPT) as Script
 		var instance: Node = warmup_script.new()
 		instance.name = "ShaderWarmup"
 		add_child(instance)
@@ -280,6 +299,8 @@ func _restore_3d_after_warmup() -> void:
 
 func _cancel_entry() -> void:
 	_join_attempt += 1
+	if session == null:
+		_entry_cancelled.emit()
 	_joining = false
 	_restore_3d_after_warmup()
 	var task := _warmup_task

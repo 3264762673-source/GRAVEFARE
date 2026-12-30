@@ -35,11 +35,11 @@ static func _read_file(path: String) -> Dictionary:
 		return parser.data
 	return {}
 
-static func write_state(state: Dictionary) -> void:
+static func write_state(state: Dictionary) -> bool:
 	var path := get_state_path()
 	# Keep the user:// scheme so isolated Players route mkdir through Host storage.
 	if DirAccess.make_dir_recursive_absolute(RUN_STATE_DIRECTORY) != OK:
-		return
+		return false
 	var temporary := path + ".tmp"
 	var safe := state.duplicate(true)
 	safe["launch_context"] = public_context(state.get("launch_context", {}))
@@ -48,11 +48,13 @@ static func write_state(state: Dictionary) -> void:
 		error = _commit_snapshot(temporary, path, OS.get_name() == "Windows")
 	if error != OK:
 		DirAccess.remove_absolute(temporary)
-	elif not _path_logged:
+		return false
+	if not _path_logged:
 		_path_logged = true
 		SdkLog.info("platform", "Run state file: %s" % ProjectSettings.globalize_path(path))
 		if OS.get_name() == "Windows":
 			SdkLog.info("platform", "Run state recovery file: %s.bak" % ProjectSettings.globalize_path(path))
+	return true
 
 static func _store_json(path: String, state: Dictionary) -> Error:
 	var file := FileAccess.open(path, FileAccess.WRITE)

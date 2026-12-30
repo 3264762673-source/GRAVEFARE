@@ -3,6 +3,8 @@ extends RefCounted
 const OperationId := preload("../../contracts/storage/operation_id.gd")
 const RetryAfter := preload("../../contracts/common/retry_after.gd")
 const StorageJSON := preload("../../contracts/storage/storage_json.gd")
+const CapabilityLaunch := preload("../../contracts/common/capability_launch.gd")
+const CapabilityHttpTransport := preload("../../transport/http/capability_http_transport.gd")
 const ControlledHttp := preload("../../transport/http/controlled_http_transport.gd")
 const LegacyControlledProfile := preload("../../adapters/godot/controlled_profile_transport.gd")
 const CAPABILITY := "player_storage:self"
@@ -46,7 +48,8 @@ static func for_runtime(runtime: Node, name: String, board: bool) -> RefCounted:
 		return new(null, name, board)
 	var cache: Dictionary = runtime.get_meta(_CACHE_KEY) if runtime.has_meta(_CACHE_KEY) and runtime.get_meta(_CACHE_KEY) is Dictionary else {}
 	var cached_auth: Object = cache.get("auth").get_ref() if cache.get("auth") is WeakRef else null
-	if cached_auth != runtime.auth or int(cache.get("generation", -2)) != runtime.auth.generation:
+	var cached_gen: Variant = cache.get("generation", -2)
+	if cached_auth != runtime.auth or not (cached_gen is int) or int(cached_gen) != runtime.auth.generation:
 		cache = {
 			"auth": weakref(runtime.auth),
 			"generation": runtime.auth.generation,
@@ -92,14 +95,16 @@ func _runtime_cache(runtime: Node) -> Dictionary:
 	if not cache is Dictionary:
 		return {}
 	var cached_auth: Object = cache.get("auth").get_ref() if cache.get("auth") is WeakRef else null
-	if cached_auth != runtime.auth or int(cache.get("generation", -2)) != runtime.auth.generation:
+	var cached_gen: Variant = cache.get("generation", -2)
+	if cached_auth != runtime.auth or not (cached_gen is int) or int(cached_gen) != runtime.auth.generation:
 		return {}
 	return cache
 
 func _server_accepts_gzip(runtime: Node) -> bool:
 	var cache := _runtime_cache(runtime)
 	if not cache.is_empty():
-		return bool(cache.get("accepts_gzip", false))
+		var accepts: Variant = cache.get("accepts_gzip", false)
+		return accepts is bool and accepts
 	return _accepts_gzip
 
 func _mark_server_accepts_gzip(runtime: Node) -> void:
@@ -116,14 +121,19 @@ func _clear_server_accepts_gzip(runtime: Node) -> void:
 		cache["accepts_gzip"] = false
 
 func _can_send_custom_storage_headers(runtime: Node, client: Object) -> bool:
-	if _is_legacy_controlled_player_data(runtime):
+	# Native managed/controlled hosts (Android/iOS/Desktop Player2 proxies) enforce
+	# a strict request-header allowlist, parse plaintext JSON request bodies, and do
+	# not forward custom storage response headers. Keep them on plain storage.v1 JSON.
+	if CapabilityLaunch.view() != null:
+		return false
+	if runtime != null and runtime.auth != null and runtime.auth.has_controlled_host():
 		return false
 	if client is PlatformClient:
 		var transport: Variant = client.get("_transport")
 		if transport != null and is_instance_valid(transport):
 			if transport.get_script() == LegacyControlledProfile:
 				return false
-			if transport is ControlledHttp and bool(transport.get("_platform")) and not bool(transport.get("_managed")):
+			if transport is CapabilityHttpTransport or transport is ControlledHttp:
 				return false
 	return true
 

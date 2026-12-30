@@ -299,6 +299,7 @@ var _sync_last_authority_tick := -1
 var _sync_last_progress_ms := 0
 var _sync_resume_until_ms := -1
 var _sync_udp_recovering := false
+var _sync_interrupted_at := -1
 
 
 ## Reuse the current session only for the same host and effective configuration.
@@ -533,6 +534,7 @@ func _create_entry() -> void:
 		options.erase("prediction_turn_stop_smoothing")
 		options.erase("prediction_history_seconds")
 		options["_world_gameplay_snapshots_fresh"] = _can_preserve_world_gameplay
+		options["_world_route_recovering"] = _world_route_recovering
 		if not options.has("supported_transports"):
 			options["supported_transports"] = ["webrtc"] if OS.has_feature("web") else ["udp", "webrtc"]
 		if not options.has("transport_scripts"):
@@ -832,6 +834,17 @@ func sync_health() -> String:
 	# A failure handler can read health before the next sample. Mask the old
 	# observation without emitting a reentrant health signal during teardown.
 	return SYNC_HEALTH_UNKNOWN if is_terminal() else _sync_health_state
+
+# The UDP route can rebind one frame before the first authoritative snapshot.
+# Only the current transport or its pending post-bind sync can request time.
+func _world_route_recovering() -> bool:
+	if _closed or not is_ready() or not is_instance_valid(transport) or not _sync_pause_reason().is_empty():
+		return false
+	if transport._transport_recovering(1): return true
+	var now := Time.get_ticks_msec()
+	var bound := transport._transport_route_bound_ms(1)
+	return bound >= 0 and bound <= now and now - bound < mini(1000, int(_sync_stall_seconds * 1000.0)) \
+		and (_sync_udp_recovering or now < _sync_resume_until_ms)
 
 func _can_preserve_world_gameplay() -> bool:
 	if _closed or not is_ready() or not is_instance_valid(_sync) or not is_instance_valid(_sync._snapshot):
@@ -1651,6 +1664,16 @@ func _set_sync_health(next: String, pause_reason: String = "", stall_reason: Str
 	var previous := _sync_health_state
 	_sync_health_state = next
 	_sync_health_pause_reason = pause_reason
+	if next in [SYNC_HEALTH_STALLED, SYNC_HEALTH_RECOVERING]:
+		if _sync_interrupted_at < 0: _sync_interrupted_at = Time.get_ticks_msec()
+	else:
+		var since := _sync_interrupted_at
+		_sync_interrupted_at = -1
+		if next == SYNC_HEALTH_HEALTHY and since >= 0 and is_instance_valid(_integration) \
+				and _integration.has_method("_notify_world_snapshot_recovered") \
+				and _sync_pause_reason().is_empty() and _can_preserve_world_gameplay() \
+				and _sync._snapshot._last_received_snapshot_ms >= since:
+			_integration.call("_notify_world_snapshot_recovered")
 	_record_sync_health(previous, next)
 	sync_health_changed.emit(previous, next, sync_health_details())
 

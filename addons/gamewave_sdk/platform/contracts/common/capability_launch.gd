@@ -3,6 +3,11 @@ extends RefCounted
 
 const ABI := "gw.capabilities/1"
 
+# Legacy native hosts have no capability view. Capture their registration
+# without calling into the host or retaining a retired bridge.
+static func registered_host_id() -> int:
+	return Engine.get_singleton("GameWaveHost").get_instance_id() if Engine.has_singleton("GameWaveHost") else 0
+
 static func view() -> Object:
 	if not Engine.has_singleton("GameWaveHost"):
 		return null
@@ -52,8 +57,14 @@ static func host() -> Object:
 	return Engine.get_singleton("GameWaveHost")
 
 static func matches(expected_host: Variant, generation: Variant) -> bool:
-	return generation != null and is_instance_valid(expected_host) and Engine.has_singleton("GameWaveHost") \
-		and Engine.get_singleton("GameWaveHost") == expected_host and _read().get("generation") == generation
+	# Reading app_context can replace the singleton and still return the old
+	# generation. Check identity on both sides without a second context read.
+	return generation != null and _same_host(expected_host) \
+		and _read().get("generation") == generation and _same_host(expected_host)
+
+static func _same_host(expected_host: Variant) -> bool:
+	return is_instance_valid(expected_host) and Engine.has_singleton("GameWaveHost") \
+		and Engine.get_singleton("GameWaveHost") == expected_host
 
 static func initial_state(topic: String) -> Dictionary:
 	var states: Variant = _read().get("initial_state")

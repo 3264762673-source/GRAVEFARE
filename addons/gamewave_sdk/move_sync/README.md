@@ -85,10 +85,30 @@ state properties. Rejected peers cannot alter decoder versions, confirmation or
 acknowledgements. An accepted unchanged delta retains its own snapshot before
 its tick can be acknowledged and used as a later exact delta baseline.
 
+On a native ENet client the first accepted full state for each Character
+is acknowledged immediately. Successive reliable full-state acknowledgements
+can advance by four state ticks at a time. One pending baseline may be
+acknowledged after four local ticks even if updates stop. A new link or
+view starts fresh. On the authority, a full or delta acknowledgement can
+advance the observer's baseline only to a newer retained snapshot for that
+Character and view. Input acknowledgements and transport ACKs are unchanged.
+
+After three consecutive local ENet drops the next four ordinary packets
+can also cover the preceding sample in case it was lost in transit.
+Overlapping bursts retain the earlier start. When confirmed state trails
+the simulation by eight ticks or more, input history can extend back to
+that state without shortening a local repair. An existing recovery request carrying input
+uses the same window so it can safely arrive first. The sender reads only
+consecutive recorded inputs for this Character and link. Each extension
+is limited to 40 ticks and 800 bytes of encoded field values. Wide schemas
+keep at least their normal redundancy. Tick jumps, a new link, a closed
+local gameplay gate or a reset discard the window. The RPC format, targets
+and delivery modes stay the same. The hint does not acknowledge receipt or prove network delivery.
+WebRTC and opaque peers retain the ordinary window.
+
 In rollback mode, MoveSync records every re-simulated tick but sends only the
 latest confirmed Character state at the end of each network tick loop. This
-prevents replay work from flooding observers with superseded states. Inputs,
-events and acknowledgements keep their existing delivery rules. No additional
+prevents replay work from flooding observers with superseded states. No additional
 game setup is needed; retained history and generation/AOI checks remain active.
 If ordinary rollback state stops advancing for half the configured history
 window, the SDK requests a reliable full baseline. Requests include only the

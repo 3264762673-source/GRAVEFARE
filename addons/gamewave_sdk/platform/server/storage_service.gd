@@ -678,18 +678,36 @@ func _resolve_pending(write: Dictionary, deadline: int, explicit_confirmation: b
 func _unknown(write: Dictionary, reason: String) -> SdkDataResult:
 	return Result.failure("OUTCOME_UNKNOWN", "Save result needs confirmation", 0, {"reason": reason, "operation_id": write.operation_id, "attempt_id": write.attempt_id, "expires_at": write.expires_at, "write_outcome": "unknown"})
 
-func _outcome_category(result: SdkDataResult) -> String:
+func _outcome_category(result: SdkDataResult, write: Dictionary = {}) -> String:
 	if result.ok: return "confirmed"
 	if result.error.code == "OUTCOME_UNKNOWN": return "unknown"
 	# A verified CAS conflict made no mutation; the caller owns the next attempt.
 	if result.error.code == "CONFLICT" and result.error.details.get("receipt", {}).get("status") == "conflict": return ""
+	# A definite owner-transfer fence made no mutation; another client or server
+	# now holds that account's save authority, so this runtime cannot confirm it at drain.
+	if result.error.code == "PLAYER_OWNER_FENCED" and _is_owner_transfer_fence(result, write): return ""
 	return "failed"
+
+func _is_owner_transfer_fence(result: SdkDataResult, write: Dictionary) -> bool:
+	var details: Dictionary = result.error.details
+	var reason: String = str(details.get("reason", ""))
+	if reason in ["not_current_client", "seat_inactive", "held_elsewhere"]:
+		return true
+	if not reason.is_empty():
+		return false
+	var receipt: Variant = details.get("receipt")
+	var op: String = str(write.get("operation_id", ""))
+	var attempt: String = str(write.get("attempt_id", ""))
+	return receipt is Dictionary and not op.is_empty() and not attempt.is_empty() \
+		and receipt.get("status") == "rejected" and receipt.get("error_code") == "PLAYER_OWNER_FENCED" \
+		and receipt.get("operation_id") is String and receipt.get("operation_id") == op \
+		and receipt.get("attempt_id") is String and receipt.get("attempt_id") == attempt
 
 func _remember_outcome(write: Dictionary, result: SdkDataResult) -> void:
 	var op: String = write.operation_id
 	_outcomes[op] = Outcome.new(write.scope_generation, result, _summary_item(write))
 	_terminal_order.erase(op)
-	if _outcome_category(result) != "unknown": _terminal_order.append(op)
+	if _outcome_category(result, write) != "unknown": _terminal_order.append(op)
 	_trim_terminal_history()
 
 func _trim_terminal_history() -> void:
@@ -698,7 +716,7 @@ func _trim_terminal_history() -> void:
 		for op: String in _terminal_order:
 			if _active.has(op) or _pending.has(op): continue
 			var entry: Outcome = _outcomes[op]
-			var category := _outcome_category(entry.result)
+			var category := _outcome_category(entry.result, entry.write)
 			if category == "confirmed": _archived_confirmed += 1
 			elif category == "failed":
 				_archived_failed += 1
@@ -730,7 +748,7 @@ func _flush_until(deadline: int) -> SdkDataResult:
 	if not _archived_failure.is_empty(): summary.failed.append(_archived_failure.duplicate(true))
 	for entry: Outcome in _outcomes.values():
 		if _active.has(entry.write.operation_id): continue
-		var category := _outcome_category(entry.result)
+		var category := _outcome_category(entry.result, entry.write)
 		if category.is_empty(): continue
 		var item := _summary_item(entry.write)
 		if category == "failed": item["error"] = {"code": entry.result.error.code}

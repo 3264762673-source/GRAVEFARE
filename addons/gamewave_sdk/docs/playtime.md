@@ -17,10 +17,12 @@ tell when your opening screen, shader warmup or required save restore ends.
 Keep the state in the client entry root, even if there is no custom UI.
 
 1. Call `GameWave.set_play_state(GameWave.PlayState.WAITING)` in
-   `_enter_tree()` and repeat it at the start of `_ready()`, before the first
-   draw and before any `await`. When Godot launches the main scene directly,
-   the Platform autoload can create its observer **after** `_enter_tree()`.
-   Repeating the same state is safe. Keep both calls on the client.
+   `_enter_tree()` before the first draw and before any `await`. Platform
+   retains a play state reported before `Platform._ready()` creates its
+   observer, so a single call in `_enter_tree()` holds back
+   `first_playable_frame` on cold launch. Repeating the same call at the
+   start of `_ready()` remains safe and keeps templates compatible with
+   older SDK versions.
 2. Keep `WAITING` while loading, on entry failure or cancellation, while
    offering retry and throughout the next attempt. Ignore late completions
    from an old attempt. Restoring a viewport or receiving `on_ready` alone
@@ -97,10 +99,49 @@ See the client-only template's `scenes/main.gd` and the World template's
 `client/session_root.gd`. Remove any game-local preview handshake, rebuild
 the package and verify both entry paths before enabling this option.
 
+To prepare MoveSync scripts while waiting, follow the updated World template.
+Pass a fourth argument to `GameWave.prepare_preview`, a synchronous method
+on the same scene. Use `Signal()` for the third argument if entry cannot be
+withdrawn. Existing calls still freeze and reveal normally and load MoveSync
+at ordinary admission. Rebuild with the updated SDK and scene to opt in.
+
+On eligible threaded clients the SDK prepares its UI catalog and calls the
+method at most once after ready and another rendered frame. Keep strong
+references to local scripts needed by reveal, including the HUD, font loader
+and any shader warmup script. Return true only when ready. Do not mount UI,
+start shaders or join here. This takes main-thread time while frozen. Reveal
+can also happen before preparation, so keep the normal loading path.
+If the method returns false or the preview is no longer waiting, no worker
+starts. Editor launches that need the CLI input provider also skip prefetch
+because the provider loads scripts on its first binding. While revealing, the worker pauses before claiming another script.
+A read in progress cannot be interrupted and may contend with any cold
+loads the game left in its synchronous callback. A direct runtime request can take priority even inside the
+callback. Otherwise preparation resumes after an accepted start and reuses
+completed work. After release, entry failure, scene
+exit and session departure (leave, close or lobby return) stop further
+preview loads even before MoveSync requests its runtime. Departure does
+not change the release receipt or prevent a new join. If the host commits
+to shutdown before or during local setup, the SDK stops further preview loads even
+before a session exists. A refused exit leaves the released entry intact.
+Godot must finish an already claimed load before the tree can shut down.
+
+If the player can leave during local setup **before** creating a session,
+pass a zero-argument signal owned by the scene as the optional third argument,
+as in `GameWave.prepare_preview(self, _reveal_preview, _entry_cancelled)`.
+Emit it when withdrawing the pending start. The World template does this
+when cancelling shader preparation. Ignore late callbacks from the withdrawn
+attempt. Games that create their session immediately keep the two-argument
+call. Once a session exists, use its normal departure API.
+
 ### Host adapter
 
 Use this option only for an explicitly adapted release. Bind the route,
-account, game, release and engine instance outside the game. Provide the
+account, game, release and engine instance outside the game. Keep the same
+native host registered for the attempt, including on legacy bridges without
+an app context. While a preview load is pending, the SDK checks registration
+and capability generation on the main thread each frame. Once a change is
+observed, the worker stops claiming further loads even without another host
+command. A replacement host needs a fresh preview. Provide the
 Godot user argument `--gw-preview=<attempt_id>/<instance_id>` after `--`
 at boot. Use fresh opaque IDs, each 1 to 80 ASCII letters, digits, underscores
 or hyphens. Never pass secrets. With no argument or on a dedicated server
@@ -319,7 +360,8 @@ The SDK consumes all valid transitions but submits at most two ordinary
 input segments per frame, keeping the newest that fit the remaining allowance.
 If the last change coincides with exit, the last positive segment is the
 final report. It keeps its original sequence and timestamps. Input and other
-nonperiodic boundaries can be delayed or dropped when the queue is busy.
+nonperiodic boundaries share the ordinary queue. A retry of an input
+segment also counts toward the two-segment limit.
 Periodic reports (`interval`) can share a session upload with running time.
 Lifecycle, running time and final `stopped` reports go first. If exit
 follows a sampling gap longer than five seconds, the known
@@ -363,6 +405,34 @@ use direct visibility notifications. The payload contains
 A positive RoomRun member tag supplies `team`. In a basic FIFO room the tag
 represents a queue group and cannot establish faction membership.
 
+### Cumulative effective time
+
+Each effective interval includes `cumulative_effective_ms` by default.
+Existing measurement and visibility rules still apply. No game code or
+project configuration is required. To emit the legacy format, set
+`platform_sdk/cumulative_effective_playtime_enabled=false` in `project.godot`.
+The SDK reads the setting once at the start of each play session.
+
+Before publishing this SDK, migrate the ingestion table and view, then
+upgrade all collectors. Verify mixed batches on every destination including
+fallback routes. Keep readers compatible with installed clients and delayed
+retries even if new builds revert to the legacy format.
+
+`cumulative_effective_ms` sums settled `duration_ms` values through this
+sequence after visibility clipping, including noninteractive spans and
+spans later dropped.
+Waiting and unobserved time stay excluded. A new `play_session_id` starts at
+zero, including on restart. Midnight, instance changes and retries do not reset
+the total within a session. Ordinary running time is unchanged.
+
+For a session total, isolate environment, subject, game, release and session,
+deduplicate events and check totals in sequence order. Use the maximum valid
+total, never add it to the increments. For older clients sum distinct interval
+durations. A missing tail leaves a lower bound. No report means unknown.
+A cumulative value cannot locate missing intervals or allocate them to a day.
+
+### Interval analysis
+
 Deduplicate by `event_id` (`play_session_id:play:sequence`) before summing
 personal time. For offline co-play use only overlapping interactive intervals
 from distinct real members of the same departure and compatible game instance.
@@ -392,7 +462,9 @@ does not end the SDK launch. A crash or process kill can prevent completion.
    processing turns in the existing eight-record buffer. On mobile, if
    a startup record fills the last slot, the SDK drains for space before
    spending a turn on the waiting exit records. Further admissions can
-   refill that slot. All uploads still share the original exit deadline.
+   refill that slot. A `stopped` effective segment still waiting for
+   admission from an earlier game departure joins the receipt check under
+   its original ID. All uploads still share the original exit deadline.
    The SDK never delays a successful drain to fill the budget. Ordinary
    queue wakes and explicit flushes cannot start a new batch at or after
    the deadline.
@@ -403,9 +475,13 @@ does not end the SDK launch. A crash or process kill can prevent completion.
    Ignore callbacks from another launch.
 
 The payload is `{"status":"drained"}`, `{"status":"failed"}` or
-`{"status":"timed_out"}`. A drained result requires admission of
-`stopped` and the final records, a successful flush and full receipts
-for the batches carrying their original event IDs. Accepted and duplicate
+`{"status":"timed_out"}`. Only launches that report client lifecycle events
+owe a final `stopped` event. Testing launches, invitation hosts without a
+playtime context and launches with lifecycle reporting disabled can drain
+without generating that event. Losing a previously active route during
+exit never waives delivery. A drained result still requires a successful
+flush and full receipts for the batches carrying the required final
+records with their original event IDs. Accepted and duplicate
 counts must cover the entire batch with zero rejections. Invalid counts
 cannot confirm delivery. Durable host handoff still counts. This is
 a local result, independent of the game cleanup marker. It cannot prove
@@ -419,7 +495,7 @@ event from these results.
 
 The SDK also submits `gamewave.client_lifecycle` through the same independent
 collector. The SDK sends these events using the reported play state. Its envelope is
-the ordinary telemetry envelope. The payload has exactly seven fields:
+the ordinary telemetry envelope. Every payload includes these seven fields:
 
 ```json
 {
@@ -432,6 +508,25 @@ the ordinary telemetry envelope. The payload has exactly seven fields:
   "reason": "gameplay_ready"
 }
 ```
+
+On Android and iOS, only `started` and `first_playable_frame` can add an
+eighth field, `payload.selected_profile`. It reports the main package the
+Host actually mounted for this launch. For example, a request for
+`mobile-high` that fell back to `mobile-low` reports
+`"selected_profile": "mobile-low"`. The only values are `mobile-low`, `mobile-mid` and
+`mobile-high`. Games supply no extra data or calls.
+
+The SDK reads the current Host separately at each milestone. An older Host,
+a missing or invalid value, or a stale binding leaves the seven fields
+unchanged. A profile may first appear at the playable frame. A retry keeps
+the original value or omission. Other actions (including `entered`), Web and
+desktop keep the seven-field format.
+
+Deploy a Collector that accepts both formats before enabling updated clients.
+Older Collectors reject the extra field. Count each entry attempt once using
+the existing attempt and play session identifiers. Treat a missing profile
+as unknown, separate from all three tiers. Never infer it from device ratings,
+a requested tier or a previous launch.
 
 `event_id` is `play_session_id:life:sequence`, distinct from duration chunk IDs.
 The launch ID is shared with playtime; lifecycle has its own increasing sequence.
@@ -476,7 +571,9 @@ Local entry still requires foreground execution and is emitted only once.
 Leaving a game and requesting application exit can both trigger `left`.
 The SDK keeps the reason from the first event the local telemetry queue
 accepts for that game, even after the batch has been sent. If the queue
-refuses it, a later notification can still report the departure. For example,
+refuses it, a later notification can still report the departure. A native
+exit waiting at the front of a full queue can recover in the same frame
+when space and processing time become available. For example,
 if space becomes available while `GameSession.leave()` is pending, closing
 the session can record `closed` even when the app stays open. Reconnecting
 or transferring within a game keeps the same record. Starting a new game
@@ -657,8 +754,48 @@ can end both windows early. Mobile startup retries share the existing host
 exit deadline. A forced close, persistent pressure or a change of account,
 launch or destination can still prevent delivery.
 
-The SDK binds each timer and pending mobile startup event to its context when
-the observation is created. With the default static context, the first read
+On native clients, leaving a game or switching to another game session
+can close an effective `stopped` segment before the application exits.
+If the frame budget runs out or the queue is full, the SDK can retry
+that original segment for up to four more processing frames while the
+same play session, account and destination remain valid. Shutdown keeps
+the remaining attempts and the original deadline. New exit reports keep
+their own retry window even when a running heartbeat follows the segment.
+Games need no extra report or delay.
+
+A short segment can end when input changes, the game pauses or the player
+starts waiting. If the SDK cannot queue it because the frame ran out of CPU
+or the queue was full, it can hold up to two such segments for the next
+four frames. After fresh work it retries at most one short segment per frame.
+
+With the game client's default [`count_limited_admission_enabled` setting](logging.md),
+short segments and periodic effective reports can use a free
+ordinary event slot after the time budget runs out. If all ordinary slots
+are taken, the SDK can prepare one extra effective segment per frame.
+First attempts and retries of periodic and short segments share this
+opportunity during play. A game leaving before the app starts shutdown
+can also use it for the positive segment it closes. Input changes keep
+their ordinary limit. Near queue capacity (four or fewer free places or
+at most 4 KiB free), periodic reports keep their usual time limit and
+the SDK grants no extra attempt.
+This lets a segment enter the queue even if the OS suspends processing
+or the window closes before the next frame. This does not extend the
+retry windows, use the session reserve or increase queue capacity.
+
+On the immediate, unmetered ordinary
+upload path, this mode also lets the first upload of an observed short
+segment use ordinary timing. The same applies to first uploads of periodic
+running-time and effective-time reports produced by the SDK. These can
+share a session batch and still wait behind earlier session work. All
+three need byte credit. Retries and final reports keep their existing
+scheduling. During native game or window shutdown a fresh short segment
+can still use ordinary timing and byte credit after the session batch.
+It cannot spend the session exit allowance. The original ID, sequence and
+time range stay the same. Reports can arrive out of order. Exit discards any of these
+segments still waiting for admission without adding a send or a wait.
+
+The SDK binds timers, short segments and pending mobile startup events to
+their context when it creates each observation. With the default static context, the first read
 can wait. Changing the session or its labels through `set_context()` retires
 the pending report. Repeating the same values during shutdown preserves it.
 A changed account, launch, channel or destination also retires the report.
@@ -675,11 +812,14 @@ Use `set_context()` for session changes that the adapter can publish directly.
 
 Retries share the existing CPU and upload budgets. Mobile startup events
 and running-time reports can use the session CPU reserve. Periodic
-effective-time reports use the ordinary CPU budget. Exhaustion can still lose a report. Count a final drop once,
+effective-time reports cannot. Exhaustion can still lose a report. Count a final drop once,
 even if several preparation attempts ran out of time.
 On host exit, a waiting periodic report alone does not delay queued uploads.
 After game cleanup it can retry as soon as queue space is available, even
 while another destination backs off. The original exit deadline still applies.
+If a native shutdown runs out of queue space, the SDK can send already
+queued records and retry the unadmitted tail within the same four turns
+and deadline. An earlier upload failure still counts as a failure.
 
 Queued periodic reports have 120 seconds of active lifetime by default.
 Other reports keep the 30-second default. An explicit `max_event_age_seconds`
@@ -713,3 +853,55 @@ This is an authenticated client observation, not a server-verified kick or admis
 Games must upgrade/re-export with this SDK; installing the client alone does not
 add collection to old game packages. Device and hosted acceptance are separate
 from SDK source tests.
+
+## Inspect local effective playtime diagnostics
+
+On the client, read the existing monitor when investigating a missing span.
+No additional event, identifier or duration field is sent.
+
+```gdscript
+var metrics := SessionMetrics.instance()
+if metrics != null:
+    var monitor := metrics.monitoring() as GameWaveMonitoring
+    if monitor != null:
+        var spans: Dictionary = monitor.logging_stats().get("effective_playtime", {})
+        if spans.has("clock"):
+            print(spans.clock, " generated=", spans.generated, " queued=", spans.queued)
+```
+
+This optional snapshot is available with the SDK telemetry sink. A disabled
+monitor or another sink may have no such key. Query on demand. Each read
+examines at most the shared 256 queued entries and the bounded admission FIFO.
+The dictionary is detached. Do not forward it as an event.
+
+- `clock` describes the latest observation. `no_scope`, `before_first_frame`,
+  `disabled`, `unsupported` and `waiting_for_sample` indicate missing prerequisites.
+  Background, pause, waiting, network recovery, transfer and stop can close a
+  span. Both `interactive` and `noninteractive` are open clocks. `gap_resets`
+  counts discontinuities in the current launch, including a backward sample.
+- `generated` counts settled spans after visibility clipping, before the input
+  history limit. `input_skipped` counts those removed by that limit.
+  `refused_attempts` counts unsuccessful admission calls, including repeated
+  attempts for one span. `cpu_refusals` is the subset explicitly attributed
+  to the CPU or event budget. `awaiting_admission` is current retry work.
+  `retry_expired` records exhausted short-span and periodic retry windows.
+  `retired_at_exit` records pending observations retired after the clock closes.
+- `admitted` counts effective events committed to the SDK batch queues.
+  `queued` and `in_flight` are current counts. `evicted` and `queue_expired`
+  count removal for capacity and age. `closed_pending` counts queued or
+  in-flight events still unresolved when telemetry closes.
+- `send_errors` counts event attempts entering send retry or failure handling.
+  `send_failed` counts those released without a further attempt. A lost
+  receipt cannot establish whether a remote service received an event.
+  `acknowledged` counts spans in validated ordinary batches with only accepts
+  or duplicates. `host_persisted` records full acceptance for durable handoff.
+  `provider_rejected` requires rejection of the entire batch. `ambiguous`
+  includes partial rejection and mixed handoff outcomes. No count proves
+  ingestion by the analytics store.
+
+Compare snapshots from the same observer and telemetry service. Counters
+other than `gap_resets` accumulate over their owner's lifetime, which can
+span launches. Delivery counts include any matching batch event. They are
+not a reconciliation ledger. Filters, route or identity changes, and
+unfinished operations can also retire work. Process termination can prevent
+another local read.

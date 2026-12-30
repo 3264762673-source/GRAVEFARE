@@ -111,7 +111,7 @@ func maximum(name: String, value: float) -> bool:
 func snapshot() -> Dictionary:
 	return _snapshot(true)
 
-func _snapshot(include_ticks: bool) -> Dictionary:
+func _snapshot(include_ticks: bool, ended_us := -1) -> Dictionary:
 	var began := Time.get_ticks_usec()
 	var scopes := {}
 	for name: String in _durations:
@@ -136,7 +136,7 @@ func _snapshot(include_ticks: bool) -> Dictionary:
 		"duration_scopes": scopes, "work": _work.duplicate(), "gauges": _gauges.duplicate(),
 		"maxima": _maxima.duplicate(), "dropped_labels": _dropped_labels,
 		"rejected_samples": _rejected_samples, "duration_observations": _duration_observations,
-		"interval_start_us": _started_us, "interval_end_us": began,
+		"interval_start_us": _started_us, "interval_end_us": began if ended_us < 0 else ended_us,
 		"snapshot_build_us": Time.get_ticks_usec() - began,
 		"measurement": "elapsed_wall_not_os_cpu", "tick_capture_enabled": _tick_capture,
 		"completed_ticks": _completed_ticks, "over_budget_ticks": _over_budget_ticks,
@@ -153,7 +153,69 @@ func take() -> Dictionary:
 # A budget too small for the loss-accounted header defers consumption entirely.
 func _take_for_report(budget_bytes: int, include_ticks := true) -> Dictionary:
 	if budget_bytes <= 0: return {}
-	var result := _snapshot(include_ticks)
+	var result := _project_report(budget_bytes, include_ticks)
+	if not result.is_empty(): _reset_interval(int(result.interval_end_us))
+	return result
+
+
+# Transfer the completed interval in constant time. Active tick and frame
+# scopes remain on the original window and finish into the next interval.
+func _cut_report(ended_us: int) -> GameWavePerformanceWindow:
+	var old := GameWavePerformanceWindow.new()
+	old._durations = _durations; _durations = {}
+	old._work = _work; _work = {}
+	old._gauges = _gauges; _gauges = {}
+	old._maxima = _maxima; _maxima = {}
+	old._slow_ticks = _slow_ticks; _slow_ticks = []
+	old._started_us = _started_us
+	old._tick_capture = _tick_capture
+	old._dropped_labels = _dropped_labels
+	old._rejected_samples = _rejected_samples
+	old._duration_observations = _duration_observations
+	old._slow_ticks_dropped = _slow_ticks_dropped
+	old._completed_ticks = _completed_ticks
+	old._over_budget_ticks = _over_budget_ticks
+	old._incomplete_ticks = _incomplete_ticks
+	_reset_interval(ended_us)
+	return old
+
+
+# A missing performance header leaves the old interval eligible. Combine
+# bounded families without mutating the worker's read-only input. Newer
+# gauges win, maxima and additive observations span both intervals.
+func _restore_report(old: GameWavePerformanceWindow) -> void:
+	_started_us = old._started_us
+	_dropped_labels += old._dropped_labels
+	_rejected_samples += old._rejected_samples
+	_duration_observations += old._duration_observations
+	_completed_ticks += old._completed_ticks
+	_over_budget_ticks += old._over_budget_ticks
+	_incomplete_ticks += old._incomplete_ticks
+	_slow_ticks_dropped += old._slow_ticks_dropped
+	for i in range(old._slow_ticks.size() - 1, -1, -1):
+		if _slow_ticks.size() < SLOW_TICK_LIMIT: _slow_ticks.push_front(old._slow_ticks[i])
+		else: _slow_ticks_dropped += 1
+	for name: String in old._work:
+		if _admit(_work, name): _work[name] = _work.get(name, 0) + old._work[name]
+	for name: String in old._gauges:
+		if not _gauges.has(name) and _admit(_gauges, name): _gauges[name] = old._gauges[name]
+	for name: String in old._maxima:
+		if _admit(_maxima, name): _maxima[name] = maxf(old._maxima[name], _maxima.get(name, -INF))
+	for name: String in old._durations:
+		if not _admit(_durations, name): continue
+		if not _durations.has(name): _durations[name] = Duration.new()
+		var row := _durations[name]
+		var previous := old._durations[name]
+		row.count += previous.count
+		row.total_us += previous.total_us
+		row.items += previous.items
+		row.max_us = maxi(row.max_us, previous.max_us)
+		for i in row.bins.size(): row.bins[i] += previous.bins[i]
+
+
+func _project_report(budget_bytes: int, include_ticks: bool, ended_us := -1) -> Dictionary:
+	if budget_bytes <= 0: return {}
+	var result := _snapshot(include_ticks, ended_us)
 	var omitted := {"slow_ticks": 0 if include_ticks else _slow_ticks.size(), "maxima": 0, "gauges": 0, "work": 0,
 		"duration_scopes": 0, "duration_observations": 0}
 	if omitted.slow_ticks > 0: result["report_omitted"] = omitted
@@ -179,7 +241,6 @@ func _take_for_report(budget_bytes: int, include_ticks := true) -> Dictionary:
 				omitted[family] += 1
 				size += _json_size_upper(omitted) - metadata_size
 		if _json_size_upper(result) > budget_bytes: return {}
-	_reset_interval(int(result.interval_end_us))
 	return result
 
 # Internal upper bound for JSON after the ingest service decodes/re-encodes it.

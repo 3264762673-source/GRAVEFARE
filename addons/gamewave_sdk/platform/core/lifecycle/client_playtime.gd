@@ -23,10 +23,32 @@ class DeferredObservation extends RefCounted:
 	var event: Dictionary
 	var departure: Departure
 	var preparation: PlatformTelemetry.TimerPreparation
-	func _init(value: Dictionary, cycle: Departure, timer: PlatformTelemetry.TimerPreparation = null) -> void:
+	# Only timers that outlive a window split need a separate last turn.
+	var timer_deadline := -1
+	var running_timer: bool:
+		get: return preparation != null and not preparation.boundary
+	var direct_exit: bool:
+		get: return preparation != null and preparation.direct_exit
+	var gameplay_stop_frame: int:
+		get: return preparation.gameplay_stop_frame if preparation != null else -1
+	func _init(value: Dictionary, cycle: Departure, timer: PlatformTelemetry.TimerPreparation) -> void:
 		event = value
 		departure = cycle
 		preparation = timer
+
+# Internal short spans that have never entered an upload queue. Keep them
+# outside AdmissionRetry so they cannot extend a host exit or delay a timer.
+class BoundaryRetry extends RefCounted:
+	const LIMIT := 2
+	const WINDOW := 4
+	var event: Dictionary
+	var route: PlatformTelemetry.ObservationRoute
+	var preparation: PlatformTelemetry.TimerPreparation
+	var frame := Engine.get_process_frames()
+	func _init(value: Dictionary, origin: PlatformTelemetry.ObservationRoute, context: PlatformTelemetry.TimerPreparation) -> void:
+		event = value
+		route = origin
+		preparation = context
 
 # One original launch or draw. Waiting behind launch does not spend the
 # draw's retry turns. Never re-observe a later frame as the first draw.
@@ -43,7 +65,7 @@ class StartupObservation extends RefCounted:
 		preparation = context
 
 # Timed running reports share the bounded FIFO with Web observations and
-# negotiated exit tails. Effective intervals have a separate retry slot.
+# exit tails. Effective intervals have a separate retry slot.
 class AdmissionRetry extends RefCounted:
 	const LIMIT := 8
 	var startup: Array[StartupObservation] = []
@@ -55,8 +77,25 @@ class AdmissionRetry extends RefCounted:
 	var interval_frame := -1
 	var frame := Engine.get_process_frames()
 	var turns := 4
-	var leading_timer_turns := -1
+	var elapsed_turns := 0
+	var exit_suffix := false
 	var route: PlatformTelemetry.ObservationRoute
+
+	func leads_with_timer() -> bool:
+		return not events.is_empty() and events[0].running_timer
+
+	func has_gameplay_prefix() -> bool:
+		var has_stop := false
+		for item in events:
+			if item.gameplay_stop_frame >= 0: has_stop = true
+			elif not item.running_timer: return false
+		return has_stop
+
+	func start_follower_window() -> void:
+		for item in events:
+			if item.running_timer and item.timer_deadline < 0:
+				item.timer_deadline = elapsed_turns + turns
+		turns = 4
 
 ## Internal immutable attribution for one client launch and identity incarnation.
 class Scope extends RefCounted:
@@ -76,8 +115,11 @@ class Scope extends RefCounted:
 
 var _runtime: Node
 var _retry: AdmissionRetry
+var _boundaries: Array[BoundaryRetry] = []
+var _boundary_frame := -1
 var _business: BizEvents
 var _scope: Scope
+var _mobile_host_id := 0
 var _session := ""
 var _sequence := 0
 var _pending := 0
@@ -93,6 +135,7 @@ var _departure := Departure.new()
 var _local_entered := false
 var _gameplay_recovery := ""
 var _start_admitted := false
+var _web_start_attempted := false
 var _frame_observed := false
 # One unresolved cause per launch, never a timer or a list of retries.
 var _pending_failure := ""
@@ -102,6 +145,13 @@ var _preview: Node
 var _play_state := GameWave.PlayState.PLAYING
 var _effective := Effective.new()
 var _effective_enabled := false
+var _include_cumulative := false
+var _generated_spans := 0
+var _skipped_inputs := 0
+var _refused_attempts := 0
+var _cpu_refusals := 0
+var _expired_admissions := 0
+var _exit_retired := 0
 var _history_frame := -1
 var _history_remaining := 0
 var _input_provider_generation := -1
@@ -115,9 +165,11 @@ var _entry_blocked := false
 var _drawing_target_id := 0
 var _drawing_scene_id := 0
 
-func _init(runtime: Node) -> void:
+func _init(runtime: Node, initial_play_state: int = GameWave.PlayState.PLAYING) -> void:
 	_runtime = runtime
 	_preview = runtime.get_node_or_null(^"PreviewGate")
+	if initial_play_state in GameWave.PlayState.values():
+		_play_state = initial_play_state as GameWave.PlayState
 	if _preview != null and _preview.blocks_entry(): _play_state = GameWave.PlayState.WAITING
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	runtime.events.event_published.connect(_on_runtime_event)
@@ -126,6 +178,30 @@ func _init(runtime: Node) -> void:
 	runtime.telemetry._runtime_channel_provider = _runtime_channel
 	runtime.telemetry._play_session_validator = _play_session_matches_live_binding
 	runtime.telemetry._encoding_frame_ready = _first_playable_frame_observed
+	runtime.telemetry._effective_clock_stats = _effective_clock_stats
+
+# Query only cached state. No Host calls, sampling, queue work or clock advance.
+func _effective_clock_stats() -> Dictionary:
+	var state := _effective.clock_state()
+	if _closed: state = "closed"
+	elif _scope == null: state = "no_scope"
+	elif not _frame_observed: state = "before_first_frame"
+	elif not _effective_enabled:
+		state = "unsupported" if ProjectSettings.get_setting("platform_sdk/playtime_enabled", true) else "disabled"
+	return {
+		"clock": state, "gap_resets": _effective.gap_resets, "generated": _generated_spans, "input_skipped": _skipped_inputs,
+		"refused_attempts": _refused_attempts, "cpu_refusals": _cpu_refusals, "retry_expired": _expired_admissions,
+		"awaiting_admission": _waiting_spans(), "retired_at_exit": _exit_retired,
+	}
+
+func _waiting_spans() -> int:
+	var count := _boundaries.size()
+	if _retry != null:
+		if not _retry.interval.is_empty(): count += 1
+		for item in _retry.events:
+			if item.event.event_name == PlatformTelemetry.EFFECTIVE_EVENT: count += 1
+	return count
+
 
 func _process(_delta: float) -> void:
 	if _retry != null: _retry_admission()
@@ -134,6 +210,7 @@ func _process(_delta: float) -> void:
 		sample(now)
 	elif _frame_observed:
 		_observe_effective(now)
+	if not _boundaries.is_empty(): _retry_boundary()
 
 func _session_route_supported(provider: Object, capability: String) -> bool:
 	if not is_instance_valid(_runtime): return false
@@ -202,7 +279,9 @@ func _bind_host_input(time_allowed: bool) -> void:
 		_host_changes = changes
 		_effective.reset_input_history()
 	_effective_enabled = time_allowed and _runtime.telemetry._accepts_effective_playtime()
-	if not _effective_enabled: _effective.discard()
+	if not _effective_enabled:
+		_effective.discard()
+		_retire_boundaries()
 
 # The desktop Client owns system focus and forwards input to its Player.
 # Keep local eligibility separate from the Host snapshot so even a blocked
@@ -260,6 +339,14 @@ func _lifecycle_route_supported() -> bool:
 	if bound and not is_instance_valid(host_provider): return false
 	return telemetry._web_lifecycle_source(source, host_provider) in ENTRY_SOURCES
 
+# Freeze the obligation before exit listeners can change the destination.
+# Losing the route of an observed lifecycle never makes its stop optional.
+func _requires_exit_stop() -> bool:
+	if _scope != null and _lifecycle_sequence > 0: return true
+	if not bool(ProjectSettings.get_setting("platform_sdk/client_lifecycle_enabled", true)): return false
+	# A host without a playtime context can still negotiate diagnostic uploads.
+	return _runtime_channel() not in ["", "testing"]
+
 func _runtime_channel() -> String:
 	if not is_instance_valid(_runtime) or not is_instance_valid(_runtime.auth): return ""
 	if CapabilityLaunch.is_configured() or _active_controlled_host():
@@ -286,7 +373,9 @@ func _record_biz_event(event_name: String, props: Dictionary, options: Dictionar
 	if not event.ok: return event
 	event.data.game_id = scope.game
 	event.data.release_id = scope.release
+	route.business_input = event as BizEvents.Prepared
 	var receipt := telemetry._submit(event.data, null, false, route)
+	route.business_input = null
 	if not receipt.ok or receipt.data.get("filtered", 0) != 0:
 		return SdkResult.new(409, SdkError.new("BIZ_EVENT_IDENTITY_UNAVAILABLE", "Client telemetry is unavailable"))
 	if receipt.data.get("accepted", 0) != 1:
@@ -414,22 +503,28 @@ func sample(now: int = -1, stopping := false) -> void:
 		_effective = Effective.new()
 		_clear_host_input()
 		_end_admission_retry()
+		_retire_boundaries()
 		_scope = null
 		_pending = 0
 		_running = false
 	if next != null and _scope == null:
 		_scope = next
 		_session = Crypto.new().generate_random_bytes(16).hex_encode()
+		_include_cumulative = ProjectSettings.get_setting("platform_sdk/cumulative_effective_playtime_enabled", true) == true
 		_sequence = 0
 		_lifecycle_sequence = 0
 		_departure = Departure.new()
 		_local_entered = false
 		_start_admitted = false
+		_web_start_attempted = false
 		_frame_observed = false
 		_pending_failure = ""
 		_runtime_sequence = 0
 		_entry_blocked = false
 		_last = now
+		_mobile_host_id = 0
+		if _platform() in ["android", "ios"] and Engine.has_singleton("GameWaveHost"):
+			_mobile_host_id = Engine.get_singleton("GameWaveHost").get_instance_id()
 		_emit_lifecycle("started", "")
 	if _scope != null and _is_client_only_kind(_scope.kind) and foreground and not _local_entered:
 		_local_entered = true
@@ -445,12 +540,13 @@ func sample(now: int = -1, stopping := false) -> void:
 	_running = running
 	if _scope != null:
 		_bind_host_input(time_allowed)
-		if _effective_enabled and _frame_observed: _observe_effective(now, "stopped" if stopping else "")
+		if _effective_enabled and _frame_observed: _observe_effective(now, "stopped" if stopping else "", stopping)
 
 # No scene scans, network calls or input mutation. Room membership/side is
 # cached on receipt of the authoritative room snapshot, never scanned per tick.
-func _observe_effective(now: int, stop := "") -> void:
+func _observe_effective(now: int, stop := "", finishing := false) -> void:
 	if not _frame_observed or _closed or _scope == null or not is_inside_tree(): return
+	var clock := _effective
 	if _scope.launch_generation != null and not CapabilityLaunch.matches(_capability_host, _scope.launch_generation):
 		_clear_host_input()
 		_effective.discard()
@@ -482,8 +578,10 @@ func _observe_effective(now: int, stop := "") -> void:
 		return
 	var local_input := stop.is_empty() and _local_input_available()
 	var interactive := local_input and _host_allows_input()
-	if _effective.needs_clock() and stop.is_empty():
+	if clock != _effective: return
+	if clock.needs_clock() and stop.is_empty():
 		var server_ms: Variant = _host_clock.call() if _host_clock.is_valid() and _host_input_current() else null
+		if clock != _effective: return
 		if server_ms is int and server_ms > 0:
 			_effective.anchor(now, server_ms, true)
 		else:
@@ -492,6 +590,7 @@ func _observe_effective(now: int, stop := "") -> void:
 	var parts := Effective.NO_SEGMENTS
 	if _host_changes.is_valid() and _host_input_current():
 		var changes: Variant = _host_changes.call(_effective.input_sequence)
+		if clock != _effective: return
 		if not _host_input_current():
 			_clear_host_input()
 			return
@@ -501,29 +600,46 @@ func _observe_effective(now: int, stop := "") -> void:
 	if parts.is_empty(): return
 	if OS.has_feature("web"):
 		var cutoff: int = _runtime.application._playtime_cutoff()
+		if clock != _effective: return
 		if cutoff >= 0:
 			_effective.clip_visibility(parts, cutoff, now, stop)
 			if parts.is_empty(): return
+	# Freeze all spans before input shedding or synchronous provider callbacks.
+	if _include_cumulative: clock.stamp_cumulative(parts)
+	_generated_spans += parts.size()
 	# Only the input prefix is subject to the per-frame history limit.
 	var inputs := parts.size() if parts.back().reason == "input" else parts.size() - 1
 	var keep := _reserve_input_history(inputs) if inputs > 0 else 0
 	for i in range(inputs - keep, parts.size()):
+		if clock != _effective: return
 		# A stop after an unsampled interval closes the known span as
 		# "gap". Keep that boundary and its ordinary delivery priority.
-		_submit_segment(parts[i], now, stop == "stopped" and i == inputs)
+		var closing: bool = stop == "stopped" and i == inputs and (finishing or _runtime._exit_requested \
+				or _platform() == "web" or _runtime.telemetry._exit_delivery != null)
+		_submit_segment(parts[i], now, closing)
 
-func _reserve_input_history(count: int) -> int:
-	var frame := Engine.get_process_frames()
+func _refresh_history_limit(frame: int) -> void:
 	if frame != _history_frame:
 		_history_frame = frame
 		_history_remaining = INPUT_HISTORY_PER_FRAME
-	var keep := mini(count, _history_remaining) if _runtime.telemetry._work.remaining() > 0 else 0
+
+func _reserve_input_history(count: int) -> int:
+	_refresh_history_limit(Engine.get_process_frames())
+	var keep := mini(count, _history_remaining)
+	# Unfunded history may still occupy the existing two retry slots.
+	# Prefer the newest inputs when neither pool can retain the whole prefix.
+	var immediate: int = _runtime.telemetry._boundary_capacity(keep)
+	if immediate < keep:
+		var waiting := 0 if _runtime._exit_requested or _runtime._shutdown_started else BoundaryRetry.LIMIT - _boundaries.size()
+		keep = mini(keep, immediate + waiting)
 	_history_remaining -= keep
 	_runtime.telemetry._stat_dropped += count - keep
+	_skipped_inputs += count - keep
 	return keep
 
 func _submit_segment(segment: Dictionary, now: int, closing: bool) -> void:
-	if segment.is_empty() or not _scope.same(_read_scope()): return
+	var clock := _effective
+	if segment.is_empty() or _scope == null or not _scope.same(_read_scope()) or clock != _effective: return
 	segment["play_session_id"] = _session
 	segment["runtime_kind"] = _scope.kind
 	segment["platform"] = _platform()
@@ -683,13 +799,21 @@ func record_lifecycle(action: String, reason: String = "") -> void:
 	if _scope != null: _emit_lifecycle(action, reason)
 
 func _emit_lifecycle(action: String, reason: String) -> void:
+	var refused: DeferredObservation
 	if action == "left":
 		if _departure.recorded or _departure.submitting: return
-		# Preserve the lifecycle sequence and the eight Web retry slots for
-		# other observations, including stopped and the final duration.
-		if _retry != null and _retry.route.current(_runtime.telemetry):
+		var telemetry: PlatformTelemetry = _runtime.telemetry
+		if _retry != null and _retry.route.current(telemetry):
 			for pending in _retry.events:
-				if pending.departure == _departure: return
+				if pending.departure != _departure: continue
+				# A new notification can win after a capacity refusal, even
+				# in the same frame. Never bypass a prefix or a host receipt.
+				if pending != _retry.events[0] or not _direct_exit_needs_capacity() \
+						or telemetry._exit_delivery != null or _runtime._shutdown_started \
+						or not telemetry._has_admission_room(pending.preparation) or telemetry._work.remaining(true) == 0:
+					return
+				refused = pending
+				break
 	if _scope == null or not bool(ProjectSettings.get_setting("platform_sdk/client_lifecycle_enabled", true)): return
 	# Watch the actual draw even when the entry destination accepts only
 	# running time. The destination can change before the first playable frame.
@@ -698,12 +822,15 @@ func _emit_lifecycle(action: String, reason: String) -> void:
 		RenderingServer.frame_pre_draw.connect(_before_draw)
 	if not _runtime.telemetry._routes_separately(LIFECYCLE_EVENT) \
 			or not _runtime.telemetry.is_event_name_allowed(LIFECYCLE_EVENT) or not _lifecycle_route_supported(): return
+	if refused != null and reason == refused.event.payload.reason:
+		_resume_departure(refused, refused.event)
+		return
 	# Bound lifecycle bursts independently of duration reporting. No free-form
 	# messages, invitation codes, credentials or remote account IDs are copied.
 	if _lifecycle_sequence >= 4096: return
 	if not RegEx.create_from_string("^[A-Za-z0-9_.:-]{0,64}$").search(reason): reason = "other"
 	_lifecycle_sequence += 1
-	_submit_observation({
+	var event := {
 		"event_name": LIFECYCLE_EVENT, "event_id": "%s:life:%d" % [_session, _lifecycle_sequence],
 		"timestamp_ms": int(Time.get_unix_time_from_system() * 1000.0),
 		"monotonic_ms": Time.get_ticks_msec(), "game_id": _scope.game,
@@ -711,7 +838,48 @@ func _emit_lifecycle(action: String, reason: String) -> void:
 		"payload": {"play_session_id": _session, "sequence": _lifecycle_sequence,
 			"action": action, "runtime_kind": _scope.kind, "platform": _platform(),
 			"entry_source": _scope.entry_source, "reason": reason},
-	}, false, _departure if action == "left" else null)
+	}
+	if _is_startup(event) and event.payload.platform in ["android", "ios"]:
+		var profile := _selected_profile()
+		if not profile.is_empty(): event.payload["selected_profile"] = profile
+	var closing := action == "stopped" or (action == "left" and reason == "exit_requested")
+	# Remember the dependency even when a filter or a full queue removes
+	# the launch from the FIFO. Duration-only sessions never reach this point.
+	if action == "started" and event.payload.platform == "web": _web_start_attempted = true
+	if refused != null:
+		_resume_departure(refused, event)
+		return
+	_submit_observation(event, closing, _departure if action == "left" else null)
+
+# A failed alternative cannot overwrite or renew the original. A final
+# result for the original retires it just like a scheduled retry.
+func _resume_departure(item: DeferredObservation, event: Dictionary) -> void:
+	var pending := _retry
+	if _closed or pending == null or pending.events.is_empty() or pending.events[0] != item \
+			or not pending.route.current(_runtime.telemetry) or _runtime.telemetry._exit_delivery != null: return
+	var timer := item.preparation if is_same(event, item.event) else null
+	if _submit_needs_retry(_runtime.telemetry, event, pending.route, item.departure, false, timer): return
+	if timer == null and not item.departure.recorded: return
+	if pending != _retry or pending.events.is_empty() or pending.events[0] != item: return
+	pending.events.pop_front()
+	if pending.events.is_empty() and pending.startup.is_empty() and pending.interval.is_empty(): _retry = null
+
+# Sample only at observation time. Admission and transport retries own the
+# original event, including the absence of an unavailable launch profile.
+func _selected_profile() -> String:
+	if _mobile_host_id == 0 or not Engine.has_singleton("GameWaveHost"): return ""
+	var host := Engine.get_singleton("GameWaveHost")
+	if host.get_instance_id() != _mobile_host_id: return ""
+	if _runtime.auth.has_method("has_controlled_host") and _runtime.auth.has_controlled_host() \
+			and (not _active_controlled_host() or _runtime.auth._controlled_host._host != host):
+		return ""
+	var scope := _scope
+	var reply := GameWaveHostBridge._read_mobile_info(host, scope.launch_generation != null, scope.launch_generation)
+	if reply.status != "ok" or not GameWaveHostBridge._is_integer(reply.data.get("version"), 1, 1): return ""
+	var value: Variant = reply.data.get("selected_profile")
+	if not value is String or value not in ["mobile-low", "mobile-mid", "mobile-high"]: return ""
+	if _closed or _runtime._changing_identity or scope != _scope or not scope.same(_read_scope(true)): return ""
+	return value
 
 # One constant-time probe per draw until the first eligible frame. No timers,
 # scene scans, synthetic input, waits, or synchronous network/flush operations.
@@ -789,12 +957,13 @@ func _on_runtime_event(event: Dictionary) -> void:
 			# Window departure can be superseded. Invalidate only the current
 			# draw and keep observing if the coordinator cancels this close.
 			_drawing_target_id = 0
-			_observe_effective(Time.get_ticks_msec(), "stopped")
+			_join_gameplay_stops()
+			_observe_effective(Time.get_ticks_msec(), "stopped", true)
 			record_lifecycle("left", "exit_requested")
 			if not _closed and _runtime._exit_requested and _effective_enabled and _effective.sequence > 0:
 				_runtime.telemetry._hold_exit_uploads(true)
 
-func _flush(reason: String, now: int) -> void:
+func _flush(reason: String, now: int, closing := false) -> void:
 	if _scope == null or _pending <= 0:
 		return
 	_sequence += 1
@@ -809,7 +978,7 @@ func _flush(reason: String, now: int) -> void:
 			"runtime_kind": _scope.kind, "platform": _platform(),
 			"measurement": "client_running", "reason": reason,
 		},
-	})
+	}, closing)
 
 func _is_startup(event: Dictionary) -> bool:
 	return event.event_name == LIFECYCLE_EVENT and event.payload.action in ["started", "first_playable_frame"]
@@ -830,7 +999,7 @@ func _submit_mobile_startup(telemetry: PlatformTelemetry, event: Dictionary) -> 
 		# Capture the draw's own labels if funded, without letting it
 		# overtake the waiting launch.
 		var pending := _retry
-		telemetry._capture_waiting_draw(preparation)
+		telemetry._capture_waiting_observation(preparation)
 		if _closed or pending != _retry or not pending.route.current(telemetry) or not preparation.current(telemetry):
 			return
 	# The draw cannot overtake a refused launch. Keep both out of the FIFO
@@ -864,15 +1033,39 @@ func _submit_observation(event: Dictionary, closing := false, departure: Departu
 			telemetry._stat_dropped += 1
 		return
 	var terminal: bool = telemetry._exit_delivery != null and (closing or event.event_name != PlatformTelemetry.EFFECTIVE_EVENT)
+	if closing and not terminal and _web_start_attempted and not _start_admitted and not _has_deferred_start():
+		telemetry._stat_dropped += 1
+		return
 	if terminal: telemetry._exit_delivery.expect(event)
+	if event.event_name == PlatformTelemetry.EFFECTIVE_EVENT and not closing and event.payload.reason != "stopped" \
+			and not _runtime._exit_requested and not _runtime._shutdown_started:
+		_submit_boundary(telemetry, event)
+		return
 	if _is_startup(event) and event.payload.platform in ["android", "ios"]:
 		_submit_mobile_startup(telemetry, event)
 		return
-	if event.event_name == EVENT and event.payload.get("reason") == "interval":
+	var native: bool = event.payload.platform != "web"
+	# A gameplay stop closes a real span even when shutdown has not started.
+	# It gets no upload hold or exit credit during gameplay.
+	var gameplay_stop: bool = native and not closing and event.event_name == PlatformTelemetry.EFFECTIVE_EVENT and event.payload.reason == "stopped"
+	var direct_tail := closing and not terminal and native and PlatformTelemetry._uses_session_delivery(event)
+	var running_timer: bool = event.event_name == EVENT and event.payload.get("reason") == "interval"
+	var behind_launch: bool = not native and _has_deferred_start()
+	if running_timer:
 		timer = PlatformTelemetry.TimerPreparation.new(telemetry)
-	elif not terminal and (event.payload.platform != "web" or (event.event_name == PlatformTelemetry.EFFECTIVE_EVENT and not closing)):
+	elif not terminal and not direct_tail and not gameplay_stop and (native or (event.event_name == PlatformTelemetry.EFFECTIVE_EVENT and not closing)):
 		_submit_needs_retry(telemetry, event, null, departure)
 		return
+	elif not terminal and (gameplay_stop or closing or _start_admitted or behind_launch):
+		# Even a follower queued before Web launch admission can lead the
+		# exit FIFO later. Bind it now, allowing initial public channel setup.
+		timer = PlatformTelemetry.TimerPreparation.new(telemetry, behind_launch, true)
+		timer.direct_exit = direct_tail
+		if gameplay_stop: timer.gameplay_stop_frame = Engine.get_process_frames()
+		if timer.dynamic_context and _retry != null and not _retry.events.is_empty():
+			var pending := _retry
+			telemetry._capture_waiting_observation(timer, PlatformTelemetry._uses_session_delivery(event))
+			if _closed or pending != _retry or not pending.route.current(telemetry) or not timer.current(telemetry): return
 	if _retry == null or _retry.events.is_empty():
 		var route := PlatformTelemetry.ObservationRoute.new(telemetry)
 		if not _submit_needs_retry(telemetry, event, null, departure, false, timer) or not route.current(telemetry): return
@@ -885,14 +1078,91 @@ func _submit_observation(event: Dictionary, closing := false, departure: Departu
 			# starts on this refusal, independently of either prior counter.
 			_retry.turns = 4
 			_retry.frame = Engine.get_process_frames()
-	elif timer == null and _retry.events.size() == 1 and _retry.events[0].preparation != null:
-		# The first follower starts its own FIFO window. Do not renew the
-		# older running timer or shorten the exit deadline's remaining time.
-		_retry.leading_timer_turns = _retry.turns
-		_retry.turns = 4
+	elif (closing and _retry.has_gameplay_prefix()) \
+			or (not running_timer and _retry.events.size() == 1 and _retry.leads_with_timer()):
+		# A running heartbeat can precede or follow a settled stop.
+		# Only the first follower starts a window. Keep both older limits.
+		_retry.start_follower_window()
 	# Keep subsequent observations in sequence behind the refused one.
-	if _retry.events.size() < AdmissionRetry.LIMIT: _retry.events.append(DeferredObservation.new(event, departure, timer))
-	else: telemetry._stat_dropped += 1
+	# Rapid gameplay replacements cannot consume the four terminal slots.
+	if _retry.events.size() >= AdmissionRetry.LIMIT - (4 if gameplay_stop else 0):
+		telemetry._stat_dropped += 1
+		return
+	# A refused start still fences its dependents. After launch, a Web
+	# prefix can share the existing turns without restarting its window.
+	if _retry.events.is_empty(): _retry.exit_suffix = closing or running_timer
+	elif closing and _start_admitted: _retry.exit_suffix = true
+	_retry.events.append(DeferredObservation.new(event, departure, timer))
+
+func _submit_boundary(telemetry: PlatformTelemetry, event: Dictionary) -> void:
+	# A full retry buffer must never block a fresh funded observation.
+	if _boundaries.size() >= BoundaryRetry.LIMIT and event.payload.reason == "input":
+		if _submit_needs_retry(telemetry, event): telemetry._stat_dropped += 1
+		return
+	var preparation := PlatformTelemetry.TimerPreparation.new(telemetry)
+	var route := PlatformTelemetry.ObservationRoute.new(telemetry)
+	if not _submit_needs_retry(telemetry, event, null, null, false, preparation): return
+	if _closed or _runtime._exit_requested or _runtime._shutdown_started or _session != event.payload.play_session_id \
+			or not route.current(telemetry) or not preparation.current(telemetry) \
+			or (preparation.dynamic_context and not preparation.captured) or _boundaries.size() >= BoundaryRetry.LIMIT:
+		telemetry._drop_boundary(preparation)
+		return
+	_boundaries.append(BoundaryRetry.new(event, route, preparation))
+
+func _retire_boundaries() -> void:
+	if _closed: _exit_retired += _boundaries.size()
+	while not _boundaries.is_empty():
+		var item: BoundaryRetry = _boundaries.pop_front()
+		item.route.admission_open = false
+		_runtime.telemetry._drop_boundary(item.preparation)
+
+func _retry_boundary() -> void:
+	var frame := Engine.get_process_frames()
+	if frame == _boundary_frame: return
+	_boundary_frame = frame
+	var telemetry: PlatformTelemetry = _runtime.telemetry
+	if _closed or _runtime._exit_requested or _runtime._shutdown_started or not _effective_enabled \
+			or not ProjectSettings.get_setting("platform_sdk/playtime_enabled", true):
+		_retire_boundaries()
+		return
+	# Only one retry after live work, including both clocks.
+	# A blocked older span cannot renew the second span's own deadline.
+	var attempted := false
+	while not _boundaries.is_empty():
+		var item := _boundaries[0]
+		var age := frame - item.frame
+		if age == 0: return
+		var valid := age <= BoundaryRetry.WINDOW and item.preparation.current(telemetry) and item.route.current(telemetry)
+		var input: bool = item.event.payload.reason == "input"
+		var room := not input or _history_frame != frame or _history_remaining > 0
+		if valid and not attempted and room and _retry == null and telemetry._can_retry_boundary(item.preparation, input):
+			attempted = true
+			var refused := _retry_one_boundary(telemetry, item, input, frame)
+			if not item.route.admission_open: return
+			if not refused:
+				_boundaries.pop_front()
+				continue
+		if valid and age < BoundaryRetry.WINDOW: return
+		if age >= BoundaryRetry.WINDOW: _expired_admissions += 1
+		telemetry._drop_boundary(item.preparation)
+		_boundaries.pop_front()
+
+func _retry_one_boundary(telemetry: PlatformTelemetry, item: BoundaryRetry, input: bool, frame: int) -> bool:
+	var work := telemetry._work
+	var started := work.now_usec()
+	var before := work.used_usec()
+	var live := _play_session_matches_live_binding(item.event.payload.play_session_id, item.event.game_id, item.event.release_id)
+	work.charge_scope(started, before)
+	if not live:
+		_retire_boundaries()
+		return false
+	if not item.route.admission_open or telemetry._boundary_capacity(1, not input) == 0: return true
+	if input:
+		_refresh_history_limit(frame)
+		if _history_remaining == 0: return true
+		_history_remaining -= 1
+	item.preparation.waiting_bytes = 0
+	return _submit_needs_retry(telemetry, item.event, item.route, null, false, item.preparation)
 
 # Only explicit pre-admission refusals are safe to repeat. Queued records
 # and transport retries belong to telemetry, including on a lost receipt.
@@ -904,6 +1174,11 @@ func _submit_needs_retry(telemetry: PlatformTelemetry, event: Dictionary, recove
 		departure.submitting = true
 	# Only the SDK's own launch and draw observations get an early upload turn.
 	var early_startup := _is_startup(event)
+	# Background or window close can preclude another frame. Share one
+	# turn across settled spans. Input history and shutdown keep their limits.
+	if timer != null and (not timer.boundary or timer.gameplay_stop_frame >= 0) and event.event_name == PlatformTelemetry.EFFECTIVE_EVENT:
+		timer.allow_span_turn = not _closed and not _runtime._exit_requested and not _runtime._shutdown_started \
+				and event.payload.reason != "input"
 	var result: SdkDataResult
 	if recovery == null and not early_startup and not defer_interval_overflow and timer == null:
 		result = telemetry.submit(event)
@@ -911,6 +1186,9 @@ func _submit_needs_retry(telemetry: PlatformTelemetry, event: Dictionary, recove
 		result = telemetry._submit(event, null, false, recovery, early_startup, defer_interval_overflow, false, timer)
 	# Admission permits a collector success projection, even if the receipt
 	# is lost. It proves neither delivery nor a playable draw.
+	if event.event_name == PlatformTelemetry.EFFECTIVE_EVENT and (not result.ok or result.data.get("accepted", 0) != 1):
+		_refused_attempts += 1
+		if result is PlatformTelemetry.AdmissionReceipt and result._cpu_refusal: _cpu_refusals += 1
 	if _is_start(event) and result.ok and result.data.get("accepted", 0) == 1:
 		_start_admitted = true
 	if departure != null:
@@ -918,8 +1196,29 @@ func _submit_needs_retry(telemetry: PlatformTelemetry, event: Dictionary, recove
 		departure.recorded = result.ok and result.data.get("accepted", 0) == 1
 	return result is PlatformTelemetry.AdmissionReceipt and result._retryable_admission and result.data.rejected == 1
 
+# Only unadmitted records are still in the FIFO. Transfer them in place
+# before the first exit observation, even if finish has no new duration.
+func _join_gameplay_stops() -> void:
+	if _retry == null or not _retry.route.current(_runtime.telemetry): return
+	for item in _retry.events:
+		if item.gameplay_stop_frame < 0: continue
+		_retry.exit_suffix = true
+		_runtime.telemetry._join_gameplay_stop(item.event, item.preparation)
+
+func _has_direct_exit_tail() -> bool:
+	if _retry != null:
+		for observation in _retry.events:
+			if observation.direct_exit: return true
+	return false
+
+func _at_direct_exit_suffix() -> bool:
+	return _retry != null and not _retry.events.is_empty() and _retry.events[0].direct_exit
+
+func _direct_exit_needs_capacity() -> bool:
+	return _at_direct_exit_suffix() and _retry.events[0].preparation.waiting_bytes > 0
+
 func _only_interval_pending() -> bool:
-	return _retry != null and _retry.startup.is_empty() and _retry.events.is_empty() and not _retry.interval.is_empty()
+	return _retry != null and _retry.startup.is_empty() and (_retry.events.is_empty() or _at_direct_exit_suffix()) and not _retry.interval.is_empty()
 
 func _startup_capacity_bytes() -> int:
 	if _retry == null or _retry.startup.is_empty(): return 0
@@ -950,10 +1249,24 @@ func _retry_startup(pending: AdmissionRetry, telemetry: PlatformTelemetry) -> vo
 
 # No repeat of an accepted or filtered event, and no extra CPU allowance.
 # A closing observer can recheck its existing binding but cannot start a new one.
-func _retry_admission() -> bool:
+enum RetryMode { ALL, ORDINARY_EXIT, HOST_PRIOR }
+
+func _has_ordinary_exit_tail() -> bool:
+	return _retry != null and _retry.exit_suffix and not _retry.events.is_empty() and (not _web_start_attempted or _start_admitted)
+
+func _retry_ordinary_exit() -> bool:
+	return _has_ordinary_exit_tail() and _retry_admission(RetryMode.ORDINARY_EXIT) and _has_ordinary_exit_tail()
+
+func _retry_host_prior_work() -> bool:
+	return _retry_admission(RetryMode.HOST_PRIOR)
+
+func _retry_admission(mode := RetryMode.ALL) -> bool:
 	var pending := _retry
 	if pending == null: return false
-	var startup_due := not pending.startup.is_empty()
+	var exit_suffix_only := mode == RetryMode.ORDINARY_EXIT
+	var prior_work_only := mode == RetryMode.HOST_PRIOR
+	var startup_due := not exit_suffix_only and not pending.startup.is_empty()
+	if prior_work_only and _at_direct_exit_suffix() and not startup_due and pending.interval.is_empty(): return false
 	if startup_due and not _closed and pending.startup[0].retry_at_ms > Time.get_ticks_msec():
 		# Skip ownership callbacks and preparation while only startup is waiting.
 		# Running time, effective time and exit tails keep their own cadence.
@@ -981,37 +1294,56 @@ func _retry_admission() -> bool:
 			# Only the slot count is known before encoding the tail.
 			exit.waiting_bytes = 1
 			return true
-		if not pending.events.is_empty(): pending.turns -= 1
-		if pending.leading_timer_turns > 0: pending.leading_timer_turns -= 1
+		if not pending.events.is_empty() and not (prior_work_only and _at_direct_exit_suffix()):
+			pending.turns -= 1
+			pending.elapsed_turns += 1
 		while not pending.events.is_empty() and _retry == pending and pending.route.current(telemetry):
 			var observation: DeferredObservation = pending.events.front()
+			if prior_work_only and observation.direct_exit: break
 			var event := observation.event
+			var stop_frame := observation.gameplay_stop_frame
+			if stop_frame == frame:
+				# A prior timer just advanced. Its turn does not count
+				# against a stop observed earlier on this same frame.
+				pending.turns += 1
+				pending.elapsed_turns -= 1
+				return true
 			var setting := "client_lifecycle_enabled" if event.event_name == LIFECYCLE_EVENT else "playtime_enabled"
-			if not ProjectSettings.get_setting("platform_sdk/" + setting, true) or not telemetry._routes_separately(event.event_name):
+			if (stop_frame >= 0 and frame - stop_frame > BoundaryRetry.WINDOW) \
+					or (observation.timer_deadline >= 0 and pending.elapsed_turns > observation.timer_deadline) \
+					or not ProjectSettings.get_setting("platform_sdk/" + setting, true) or not telemetry._routes_separately(event.event_name):
 				telemetry._stat_dropped += 1
 			elif _submit_needs_retry(telemetry, event, pending.route, observation.departure, false, observation.preparation):
 				if pending != _retry: return _retry != null
-				if pending.leading_timer_turns == 0:
+				if observation.timer_deadline == pending.elapsed_turns or (stop_frame >= 0 and frame - stop_frame == BoundaryRetry.WINDOW):
 					telemetry._stat_dropped += 1
 					pending.events.pop_front()
-					pending.leading_timer_turns = -1
 					continue
 				if pending.turns <= 0:
+					# Only negotiated exit can use the independent startup
+					# turns. Ordinary cleanup has no work on a fifth frame.
+					if exit_suffix_only:
+						_end_admission_retry()
+						return false
 					# Never promote an orphan behind a failed Web start.
 					if _is_start(event): break
 					if pending.startup.is_empty() and (pending.interval.is_empty() or pending.interval_turns <= 0): break
 					telemetry._stat_dropped += pending.events.size()
 					pending.events.clear()
-					pending.leading_timer_turns = -1
 				if not pending.interval.is_empty() and pending.interval_turns <= 0:
+					_expired_admissions += 1
 					telemetry._stat_dropped += 1
 					pending.interval = {}
 					pending.preparation = null
 				return true
+			if pending != _retry: return _retry != null
 			pending.events.pop_front()
-			pending.leading_timer_turns = -1
+			if _web_start_attempted and not _start_admitted and _is_start(event):
+				# The launch already has a final result. Count only its unsent followers.
+				_end_admission_retry()
+				return false
 		if pending == _retry and not pending.interval.is_empty() and not interval_due: return true
-		if pending == _retry and not pending.interval.is_empty() and pending.events.is_empty() \
+		if pending == _retry and not pending.interval.is_empty() and (pending.events.is_empty() or (prior_work_only and _at_direct_exit_suffix())) \
 				and pending.route.current(telemetry):
 			# A disabled timer must retire even when a slow startup keeps this
 			# retry owner alive. Never replay it after the setting is restored.
@@ -1020,11 +1352,13 @@ func _retry_admission() -> bool:
 			if pending != _retry: return _retry != null
 			if refused and pending.interval_turns > 0: return true
 			if not enabled or refused: telemetry._stat_dropped += 1
+			if refused: _expired_admissions += 1
 			pending.interval = {}
 			pending.preparation = null
 			# A capability callback can synchronously enqueue a departure.
-			if not pending.events.is_empty(): return true
-		if pending == _retry and not pending.startup.is_empty() and pending.route.current(telemetry): return true
+			if not pending.events.is_empty() and not (prior_work_only and _at_direct_exit_suffix()): return true
+		if not exit_suffix_only and pending == _retry and not pending.startup.is_empty() and pending.route.current(telemetry): return true
+		if prior_work_only and pending == _retry and _at_direct_exit_suffix(): return false
 	if pending == _retry: _end_admission_retry()
 	return false
 
@@ -1032,11 +1366,14 @@ func _retry_admission() -> bool:
 # a deferred start must neither block a failure nor be admitted afterwards.
 func _end_admission_retry() -> void:
 	if _retry == null: return
+	if _closed: _exit_retired += _waiting_spans() - _boundaries.size()
+	elif not _retry.interval.is_empty() and _retry.interval_turns <= 0: _expired_admissions += 1
 	# Reentrant shutdown can interrupt normalization. Revoke a pending
-	# start or timer, but let an entry-failure diagnostic already being
+	# start, native exit or timer, but let an entry-failure diagnostic already being
 	# prepared after an admitted Web start finish its original submission.
-	var running_timer := not _retry.events.is_empty() and _retry.events[0].preparation != null
-	if not _retry.startup.is_empty() or _has_deferred_start() or running_timer or not _retry.interval.is_empty():
+	var revocable := _retry.leads_with_timer() or _at_direct_exit_suffix() \
+			or (not _retry.events.is_empty() and _retry.events[0].gameplay_stop_frame >= 0)
+	if not _retry.startup.is_empty() or _has_deferred_start() or revocable or not _retry.interval.is_empty():
 		_retry.route.admission_open = false
 	_runtime.telemetry._stat_dropped += _retry.startup.size() + _retry.events.size() + int(not _retry.interval.is_empty())
 	_retry = null
@@ -1076,6 +1413,7 @@ func _finish_current(current: Callable) -> bool:
 
 func finish(current: Callable = Callable()) -> void:
 	if not _finish_current(current): return
+	_join_gameplay_stops()
 	_settle_failure()
 	if not _finish_current(current): return
 	sample(Time.get_ticks_msec(), true)
@@ -1088,10 +1426,13 @@ func finish(current: Callable = Callable()) -> void:
 		_runtime.telemetry._session_batches = 0
 	_emit_lifecycle("stopped", "")
 	if not _finish_current(current): return
-	_flush("stopped", Time.get_ticks_msec())
+	_flush("stopped", Time.get_ticks_msec(), true)
 	if not _finish_current(current): return
-	if is_instance_valid(_runtime.telemetry): _runtime.telemetry._hold_exit_uploads(false)
+	# Keep a partial prefix from spending the last upload before the
+	# shutdown driver gets a chance to admit the remaining records.
+	if is_instance_valid(_runtime.telemetry): _runtime.telemetry._hold_exit_uploads(_has_direct_exit_tail())
 	_closed = true
+	_retire_boundaries()
 	_clear_host_input(false)
 	set_process(false)
 

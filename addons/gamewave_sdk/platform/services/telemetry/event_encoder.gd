@@ -7,7 +7,7 @@ const MAX_EVENTS := 16
 const MAX_BYTES := 32 * 1024
 const APPLY_EVENTS := 8
 const APPLY_USEC := 250
-const MAX_WAIT_FRAMES := 2
+const MAX_STALLED_PUBLICATIONS := 2
 
 # Only one runtime may own a live encoder. Never replace a retiring thread.
 static var _owner: RefCounted
@@ -21,6 +21,16 @@ var _pending := false
 var _upload: PlatformClient.Upload
 var _input: Array[Dictionary] = []
 var _output: PackedStringArray
+var _batch_parts: PackedStringArray
+var _body: PackedByteArray
+
+
+static func has_owner() -> bool:
+	return _owner != null
+
+
+func running() -> bool:
+	return not _closing and _thread.is_alive()
 
 
 func start() -> bool:
@@ -53,6 +63,25 @@ func take() -> PackedStringArray:
 	return result
 
 
+# One service-selected batch, already bounded by the HTTP count and byte
+# limits. Only immutable JSON strings cross the boundary. No queue entries,
+# transport, credentials or engine objects are needed to prepare the body.
+func offer_batch(parts: PackedStringArray) -> bool:
+	if _closing or _pending or parts.is_empty(): return false
+	_pending = true
+	_batch_parts = parts.duplicate()
+	_wake.post()
+	return true
+
+
+func take_batch() -> PackedByteArray:
+	if not _pending or not _finished.try_wait(): return PackedByteArray()
+	_pending = false
+	var result := _body
+	_body = PackedByteArray()
+	return result
+
+
 func offer_http(job: PlatformClient.Upload) -> bool:
 	if _closing or _pending: return false
 	_pending = true
@@ -76,6 +105,11 @@ func _run() -> void:
 		if _upload != null:
 			session = _upload.execute(session)
 			_complete_http.call_deferred(_upload)
+			continue
+		if not _batch_parts.is_empty():
+			_body = EnvelopeCodec.encode_batch(_batch_parts).to_utf8_buffer()
+			_batch_parts = PackedStringArray()
+			_finished.post()
 			continue
 		var parts := PackedStringArray()
 		for event: Dictionary in _input:

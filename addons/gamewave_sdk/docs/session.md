@@ -69,9 +69,10 @@ implementation or [Character](character.md).
 ### Report the first playable frame
 
 In the client branch of `client/session_root.gd`, keep
-`GameWave.set_play_state(GameWave.PlayState.WAITING)` in `_enter_tree()` and
-repeat it at the start of `_ready()` before any `await`. On cold launch,
-Platform can initialize between these callbacks. Both precede the first
+`GameWave.set_play_state(GameWave.PlayState.WAITING)` in `_enter_tree()` before
+any `await`. Platform retains a cold-launch state reported before
+`Platform._ready()` creates its observer; repeating it at the start of
+`_ready()` remains safe for compatibility with older SDK versions. Both precede the first
 draw, including in 2D. Stay in `WAITING` on failure, while offering
 retry and throughout retry. The template reports `PLAYING` once the session and
 local player are ready and `gameplay_input_blocked()` is false. Include your

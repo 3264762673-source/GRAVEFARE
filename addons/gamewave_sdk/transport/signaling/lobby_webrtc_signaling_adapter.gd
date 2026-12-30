@@ -393,11 +393,21 @@ func _apply_ready(ready: Dictionary) -> void:
 			_apply_event(kind, event)
 
 
+static func _wire_int(value: Variant, fallback: int = 0) -> int:
+	if value is int:
+		return int(value)
+	if value is float and is_finite(value) and value == floor(value):
+		return int(value)
+	if value is String and value.is_valid_int():
+		return int(value)
+	return fallback
+
+
 func _apply_peer_available(value: Variant) -> void:
 	if not (value is Dictionary):
 		return
 	var payload: Dictionary = value
-	var peer_id := int(payload.get("peer_id", 0))
+	var peer_id := _wire_int(payload.get("peer_id", 0), 0)
 	if peer_id <= 0 or peer_id > MAX_PEER_ID:
 		return
 	var role := str(payload.get("role", ""))
@@ -409,14 +419,15 @@ func _apply_peer_available(value: Variant) -> void:
 		return
 	_track_peer(peer_id, str(payload.get("peer_binding_id", "")), str(payload.get("negotiation_id", "")))
 	_entry_mark("rtc_peer_available_applied", {"peer_id": peer_id})
-	peer_available.emit(peer_id, bool(payload.get("initiate_offer", false)))
+	var initiate_offer: Variant = payload.get("initiate_offer", false)
+	peer_available.emit(peer_id, initiate_offer is bool and initiate_offer)
 
 
 func _apply_description(value: Variant) -> void:
 	if not (value is Dictionary):
 		return
 	var payload: Dictionary = value
-	var peer_id := int(payload.get("from_peer_id", 0))
+	var peer_id := _wire_int(payload.get("from_peer_id", 0), 0)
 	# Local generation plus the binding the service assigned to that peer: a
 	# frame from a superseded socket never reaches the transport.
 	if not _peer_matches(peer_id, str(payload.get("from_binding_id", ""))):
@@ -428,17 +439,17 @@ func _apply_candidate(value: Variant) -> void:
 	if not (value is Dictionary):
 		return
 	var payload: Dictionary = value
-	var peer_id := int(payload.get("from_peer_id", 0))
+	var peer_id := _wire_int(payload.get("from_peer_id", 0), 0)
 	if not _peer_matches(peer_id, str(payload.get("from_binding_id", ""))):
 		return
-	candidate_received.emit(peer_id, str(payload.get("media", "")), int(payload.get("index", 0)), str(payload.get("candidate", "")))
+	candidate_received.emit(peer_id, str(payload.get("media", "")), _wire_int(payload.get("index", 0), 0), str(payload.get("candidate", "")))
 
 
 func _apply_peer_removed(value: Variant) -> void:
 	if not (value is Dictionary):
 		return
 	var payload: Dictionary = value
-	var peer_id := int(payload.get("peer_id", 0))
+	var peer_id := _wire_int(payload.get("peer_id", 0), 0)
 	if peer_id <= 0:
 		return
 	var binding_id := str(payload.get("peer_binding_id", ""))

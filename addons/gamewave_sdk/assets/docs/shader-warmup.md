@@ -53,7 +53,9 @@ delivers warmup orchestration improvements uniformly.
    `summary.rd_metal_adaptive = true`. When a RenderingDevice runtime (such as Forward Mobile on Metal
    or Vulkan) exposes non-blocking async shader prewarm (`GameWaveShaderWarmup.is_rd_async_prewarm_supported()`),
    both `prepare_shaders()` and `run()` / `coordinate_entry()` automatically enable prewarm-only
-   submission (`rd_async_batch_size`, default `12`, throttled by `rd_async_max_pending`, default `32`,
+   submission (`rd_async_batch_size`, default `24` on desktop / `12` on mobile via
+   `GameWaveShaderWarmup.default_rd_async_batch_size()`, throttled by `rd_async_max_pending`,
+   default `64` on desktop / `32` on mobile via `GameWaveShaderWarmup.default_rd_async_max_pending()`,
    setting `summary.rd_async_prewarm = true`) with two-phase drain confirmation and transparent fallback
    on older engines. Compatibility (GLES3 / WebGL2)
    starts at `2` proxies per frame (`gles3_batch_size`) to prevent synchronous
@@ -87,9 +89,10 @@ delivers warmup orchestration improvements uniformly.
 ## First playable frame
 
 In the client root's `_enter_tree()`, call
-`GameWave.set_play_state(GameWave.PlayState.WAITING)`. Repeat it at the start
-of `_ready()` in case Platform initialized after `_enter_tree()`. Do this before
-the first draw or any `await`, even without warmup. The opening UI can now draw
+`GameWave.set_play_state(GameWave.PlayState.WAITING)` before the first draw or
+any `await`, even without warmup. Platform retains a cold-launch state set
+before `Platform._ready()` creates its observer; repeating it at the start of
+`_ready()` remains safe for older SDK versions. The opening UI can now draw
 without counting as [`first_playable_frame`](../../docs/playtime.md#first-playable-frame).
 
 In `godot-session`, keep the existing owner in `client/session_root.gd`.
@@ -196,7 +199,7 @@ after warmup.
 
 | Backend | Order executed by `coordinate_entry(options)` |
 | --- | --- |
-| RenderingDevice (`vulkan`, `metal`, `d3d12`) | Start `prefetch` -> build/load plan -> yield 1 rendered frame (`yield_first_frame = true`) -> run Batch 1 (`12` non-blocking prewarm-only proxies when `GameWaveShaderWarmup.is_rd_async_prewarm_supported()`, or synchronous `4` on ARM Mali cold start, `6` on Metal cold start, `24` on other RD backends) -> call `start_session` (`rd_after_first_batch`) -> run remaining Must-Warm batches (draining pending async compilations when `rd_async_prewarm = true`, or auto-accelerating Mali/Metal to `24` on `< 25 ms` warm hits with `MIN_CONCURRENT_YIELD_FRAMES` yields and `concurrent_batch_budget_ms` throttling in sync mode) -> hand Deferred to background |
+| RenderingDevice (`vulkan`, `metal`, `d3d12`) | Start `prefetch` -> build/load plan -> yield 1 rendered frame (`yield_first_frame = true`) -> run Batch 1 (`24` on desktop / `12` on mobile non-blocking prewarm-only proxies when `GameWaveShaderWarmup.is_rd_async_prewarm_supported()`, or synchronous `4` on ARM Mali cold start, `6` on Metal cold start, `24` on other RD backends) -> call `start_session` (`rd_after_first_batch`) -> run remaining Must-Warm batches (draining pending async compilations when `rd_async_prewarm = true`, or auto-accelerating Mali/Metal to `24` on `< 25 ms` warm hits with `MIN_CONCURRENT_YIELD_FRAMES` yields and `concurrent_batch_budget_ms` throttling in sync mode) -> hand Deferred to background |
 | Compatibility (GLES3 / WebGL2) with async prewarm | Start `prefetch` -> build/load plan -> yield 1 rendered frame (`yield_first_frame = true`) -> mark offscreen warmup viewport prewarm-only -> submit Batch 1 (up to `gles3_async_batch_size`, default `8`, non-blocking) -> re-verify async capability and call `start_session` (`gles3_async_prewarm`; falls back to serial if worker startup fails) -> submit remaining Must-Warm batches (throttled by `gles3_async_max_pending`) and drain pending shader compilations in parallel with network connect -> hand Deferred to background and wait for background compilations to drain before emitting `background_completed` |
 | Compatibility (GLES3 / WebGL2) legacy serial | Start `prefetch` -> build/load plan -> yield 1 rendered frame (`yield_first_frame = true`) -> complete all Must-Warm batches (2/frame cold, auto-accelerated on `< 25 ms` warm hits) -> call `start_session` (`gles3_serial`) -> hand Deferred to background |
 | Headless | Skip GPU warmup (`skipped_headless = true`) -> run `prefetch` -> call `start_session` |

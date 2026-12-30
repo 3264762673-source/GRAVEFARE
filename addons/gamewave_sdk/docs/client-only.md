@@ -20,9 +20,10 @@ A supported Host can collect these without a gameplay server.
 ## First playable frame
 
 In the client scene root, call `GameWave.set_play_state(GameWave.PlayState.WAITING)`
-in `_enter_tree()` and repeat it at the start of `_ready()` before the first
-draw or any `await`. Platform can initialize between those calls on cold launch.
-Keep it through the
+in `_enter_tree()` before the first draw or any `await`. Platform retains a
+cold-launch state reported before `Platform._ready()` creates its observer;
+repeating the call at the start of `_ready()` remains safe for compatibility
+with older SDK versions. Keep it through the
 opening screen, required warmup or save restore, failures and retries. Call
 `GameWave.set_play_state(GameWave.PlayState.PLAYING)` when the game is visible
 and accepts gameplay input. A game that starts immediately can do both in the

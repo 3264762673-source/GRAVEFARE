@@ -3,6 +3,7 @@ extends Node
 
 const ClientHttp := preload("res://addons/gamewave_sdk/commerce/client_http.gd")
 const Contract := preload("res://addons/gamewave_sdk/commerce/client_contract.gd")
+const _RandomBytes := preload("res://addons/gamewave_sdk/platform/contracts/common/random_bytes.gd")
 const PAGE_SIZE := 20
 const PRODUCT_TEXT_PAGE_SIZE := 12
 const PAGE_INTERVAL_MS := 250
@@ -226,7 +227,7 @@ func _purchase_product(product: Dictionary) -> Dictionary:
 	if _closed: return _failure(-6, "CLIENT_CLOSED")
 	if _purchase != null: return _failure(-3, "COMMERCE_BUSY")
 	var run := PurchaseRun.new()
-	run.request_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	run.request_id = _RandomBytes.hex_or_fallback(16)
 	run.observer = _observation_owner()
 	if product.get("product_id") is String: run.sku = product.product_id
 	_purchase = run

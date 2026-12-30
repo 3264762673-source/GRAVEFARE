@@ -51,7 +51,7 @@ static func event_bytes(event: Dictionary, mobile_log := false, runtime_metadata
 	return encode_event(event, mobile_log, runtime_metadata).to_utf8_buffer().size()
 
 
-# The standard envelope has fixed ASCII field names. Its scalar payload was
+# The standard envelope has fixed ASCII field names. Its payload was
 # measured while copying and sanitizing it. Count the framing here so admission
 # can reserve exactly the same bytes before the worker runs JSON.stringify.
 static func standard_event_bytes(event: Dictionary, payload_bytes: int, metadata: bool) -> int:
@@ -121,4 +121,26 @@ static func value_bytes(value: Variant) -> int:
 # counts in encoded event/HTTP bytes without reducing the game payload allowance.
 static func collector_payload_bytes(payload: Dictionary) -> int:
 	var encoded := JSON.stringify(payload)
-	return encoded.to_utf8_buffer().size() + 5 * (encoded.count("<") + encoded.count(">") + encoded.count("&")) + 3 * (encoded.count("\u2028") + encoded.count("\u2029"))
+	return encoded.to_utf8_buffer().size() + _collector_escaping(encoded)
+
+
+# Reuse the UTF-8 measurement already required by the collector limit.
+static func bounded_payload_bytes(payload: Dictionary, limit: int) -> int:
+	var encoded := JSON.stringify(payload)
+	var size := encoded.to_utf8_buffer().size()
+	return size if size + _collector_escaping(encoded) <= limit else -1
+
+
+static func _collector_escaping(encoded: String) -> int:
+	return 5 * (encoded.count("<") + encoded.count(">") + encoded.count("&")) + 3 * (encoded.count("\u2028") + encoded.count("\u2029"))
+
+
+# Proof-bearing records may share the worker. Only the sanitized payload
+# crosses threads. Bind the original header on the main thread.
+static func join_standard(fields: Dictionary, encoded_payload: String) -> String:
+	var keys := fields.keys()
+	keys.sort()
+	var parts := PackedStringArray()
+	for key: String in keys:
+		parts.append(JSON.stringify(key) + ":" + (encoded_payload if key == "payload" else JSON.stringify(fields[key])))
+	return "{" + ",".join(parts) + "}"
