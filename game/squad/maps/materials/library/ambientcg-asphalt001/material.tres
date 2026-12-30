@@ -13,5 +13,5 @@ normal_texture = ExtResource("normal")
 roughness_texture = ExtResource("roughness")
 roughness_texture_channel = 0
 metallic_specular = 0.35
-texture_filter = 5
+texture_filter = 3
 uv1_scale = Vector3(2.5, 3.4735413839891454, 1.0)

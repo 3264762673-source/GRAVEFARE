@@ -61,20 +61,20 @@ static func _on_tree_node_added(node: Node) -> void:
 		cur = cur.get_parent()
 
 
-static func _snapshot_root_epochs(roots: Array[Node]) -> Dictionary:
+static func _snapshot_root_epochs(roots: Array) -> Dictionary:
 	var snap: Dictionary = {}
-	for root: Node in roots:
-		if is_instance_valid(root):
-			var rid := root.get_instance_id()
+	for raw_root: Variant in roots:
+		if is_instance_valid(raw_root) and raw_root is Node:
+			var rid := (raw_root as Node).get_instance_id()
 			snap[rid] = int(_watched_root_epochs.get(rid, 0))
 	return snap
 
 
-static func _root_child_counts(roots: Array[Node]) -> Array[int]:
+static func _root_child_counts(roots: Array) -> Array[int]:
 	var counts: Array[int] = []
-	for root: Node in roots:
-		if is_instance_valid(root):
-			counts.append(root.get_child_count())
+	for raw_root: Variant in roots:
+		if is_instance_valid(raw_root) and raw_root is Node:
+			counts.append((raw_root as Node).get_child_count())
 	return counts
 
 
@@ -130,9 +130,15 @@ class ProxySpec extends RefCounted:
 		var iv := int(val)
 		return iv >= min_val and iv <= max_val
 
-	static func _valid_base_fields(fields: Dictionary, rd_backend: bool) -> bool:
-		var rd_bools := ["is_orm", "dont_receive_shadows"]
-		var rd_int_ranges: Dictionary = {
+	static func _valid_base_fields(fields: Dictionary, _rd_backend: bool) -> bool:
+		var bool_keys := [
+			"is_orm",
+			"dont_receive_shadows",
+			"grow",
+			"proximity_fade_enabled",
+			"heightmap_deep_parallax",
+		]
+		var int_ranges: Dictionary = {
 			"blend_mode": [0, int(BaseMaterial3D.BLEND_MODE_PREMULT_ALPHA)],
 			"depth_draw_mode": [0, int(BaseMaterial3D.DEPTH_DRAW_DISABLED)],
 			"depth_test": [0, int(BaseMaterial3D.DEPTH_TEST_INVERTED)],
@@ -145,9 +151,6 @@ class ProxySpec extends RefCounted:
 			"stencil_flags": [0, 7],
 			"stencil_compare": [0, int(BaseMaterial3D.STENCIL_COMPARE_GREATER_OR_EQUAL)],
 			"stencil_reference": [0, 255],
-		}
-		var gl_bools := ["grow", "proximity_fade_enabled", "heightmap_deep_parallax"]
-		var gl_int_ranges: Dictionary = {
 			"texture_filter": [0, int(BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC)],
 			"roughness_texture_channel": [0, int(BaseMaterial3D.TEXTURE_CHANNEL_GRAYSCALE)],
 			"detail_uv_layer": [0, int(BaseMaterial3D.DETAIL_UV_2)],
@@ -159,29 +162,18 @@ class ProxySpec extends RefCounted:
 			"feature_mask": [0, (1 << BaseMaterial3D.FEATURE_MAX) - 1],
 			"flag_mask": [0, (1 << BaseMaterial3D.FLAG_MAX) - 1],
 		}
-		var expected_count := rd_bools.size() + rd_int_ranges.size()
-		if not rd_backend:
-			expected_count += gl_bools.size() + gl_int_ranges.size()
-		if fields.size() != expected_count:
+		if fields.size() != bool_keys.size() + int_ranges.size():
 			return false
-		for bk: String in rd_bools:
+		for bk: String in bool_keys:
 			if not fields.has(bk) or typeof(fields[bk]) != TYPE_BOOL:
 				return false
-		for ik: String in rd_int_ranges.keys():
-			var bounds: Array = rd_int_ranges[ik]
+		for ik: String in int_ranges.keys():
+			var bounds: Array = int_ranges[ik]
 			if not fields.has(ik) or not _in_int_range(fields[ik], int(bounds[0]), int(bounds[1])):
 				return false
-		if not rd_backend:
-			for bk: String in gl_bools:
-				if not fields.has(bk) or typeof(fields[bk]) != TYPE_BOOL:
-					return false
-			for ik: String in gl_int_ranges.keys():
-				var bounds: Array = gl_int_ranges[ik]
-				if not fields.has(ik) or not _in_int_range(fields[ik], int(bounds[0]), int(bounds[1])):
-					return false
-			var has_flag := (int(fields["flag_mask"]) & (1 << BaseMaterial3D.FLAG_DONT_RECEIVE_SHADOWS)) != 0
-			if bool(fields["dont_receive_shadows"]) != has_flag:
-				return false
+		var has_flag := (int(fields["flag_mask"]) & (1 << BaseMaterial3D.FLAG_DONT_RECEIVE_SHADOWS)) != 0
+		if bool(fields["dont_receive_shadows"]) != has_flag:
+			return false
 		return true
 
 
@@ -907,8 +899,18 @@ static func material_is_shadow_sensitive(mat: Material) -> bool:
 	return true
 
 
-static func _extract_base_fields(bm: BaseMaterial3D, rd_backend: bool) -> Dictionary:
-	var fields: Dictionary = {
+static func _extract_base_fields(bm: BaseMaterial3D, _rd_backend: bool) -> Dictionary:
+	# BaseMaterial3D::_update_shader() hashes the full MaterialKey on both RD and GLES3
+	# to allocate distinct Shader RIDs, so both backends preserve all MaterialKey fields.
+	var fmask := 0
+	for i: int in range(BaseMaterial3D.FEATURE_MAX):
+		if bm.get_feature(i):
+			fmask |= (1 << i)
+	var flmask := 0
+	for i: int in range(BaseMaterial3D.FLAG_MAX):
+		if bm.get_flag(i):
+			flmask |= (1 << i)
+	return {
 		"is_orm": bm is ORMMaterial3D,
 		"dont_receive_shadows": bm.get_flag(BaseMaterial3D.FLAG_DONT_RECEIVE_SHADOWS),
 		"blend_mode": bm.blend_mode,
@@ -923,33 +925,23 @@ static func _extract_base_fields(bm: BaseMaterial3D, rd_backend: bool) -> Dictio
 		"stencil_flags": bm.stencil_flags,
 		"stencil_compare": bm.stencil_compare,
 		"stencil_reference": bm.stencil_reference,
+		"texture_filter": bm.texture_filter,
+		"roughness_texture_channel": bm.roughness_texture_channel,
+		"detail_uv_layer": bm.detail_uv_layer,
+		"detail_blend_mode": bm.detail_blend_mode,
+		"diffuse_mode": bm.diffuse_mode,
+		"specular_mode": bm.specular_mode,
+		"grow": bm.grow,
+		"proximity_fade_enabled": bm.proximity_fade_enabled,
+		"distance_fade_mode": bm.distance_fade_mode,
+		"emission_operator": bm.emission_operator,
+		"heightmap_deep_parallax": bm.heightmap_deep_parallax,
+		"feature_mask": fmask,
+		"flag_mask": flmask,
 	}
-	if not rd_backend:
-		var fmask := 0
-		for i: int in range(BaseMaterial3D.FEATURE_MAX):
-			if bm.get_feature(i):
-				fmask |= (1 << i)
-		var flmask := 0
-		for i: int in range(BaseMaterial3D.FLAG_MAX):
-			if bm.get_flag(i):
-				flmask |= (1 << i)
-		fields["texture_filter"] = bm.texture_filter
-		fields["roughness_texture_channel"] = bm.roughness_texture_channel
-		fields["detail_uv_layer"] = bm.detail_uv_layer
-		fields["detail_blend_mode"] = bm.detail_blend_mode
-		fields["diffuse_mode"] = bm.diffuse_mode
-		fields["specular_mode"] = bm.specular_mode
-		fields["grow"] = bm.grow
-		fields["proximity_fade_enabled"] = bm.proximity_fade_enabled
-		fields["distance_fade_mode"] = bm.distance_fade_mode
-		fields["emission_operator"] = bm.emission_operator
-		fields["heightmap_deep_parallax"] = bm.heightmap_deep_parallax
-		fields["feature_mask"] = fmask
-		fields["flag_mask"] = flmask
-	return fields
 
 
-static func build_base_material_from_fields(fields: Dictionary, rd_backend: bool) -> BaseMaterial3D:
+static func build_base_material_from_fields(fields: Dictionary, _rd_backend: bool) -> BaseMaterial3D:
 	var bm: BaseMaterial3D = ORMMaterial3D.new() if bool(fields.get("is_orm", false)) else StandardMaterial3D.new()
 	bm.blend_mode = int(fields.get("blend_mode", BaseMaterial3D.BLEND_MODE_MIX)) as BaseMaterial3D.BlendMode
 	bm.depth_draw_mode = int(fields.get("depth_draw_mode", BaseMaterial3D.DEPTH_DRAW_OPAQUE_ONLY)) as BaseMaterial3D.DepthDrawMode
@@ -963,30 +955,33 @@ static func build_base_material_from_fields(fields: Dictionary, rd_backend: bool
 	bm.stencil_flags = int(fields.get("stencil_flags", 0))
 	bm.stencil_compare = int(fields.get("stencil_compare", BaseMaterial3D.STENCIL_COMPARE_ALWAYS)) as BaseMaterial3D.StencilCompare
 	bm.stencil_reference = int(fields.get("stencil_reference", 0))
+	bm.texture_filter = int(fields.get("texture_filter", BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)) as BaseMaterial3D.TextureFilter
+	bm.roughness_texture_channel = int(fields.get("roughness_texture_channel", BaseMaterial3D.TEXTURE_CHANNEL_RED)) as BaseMaterial3D.TextureChannel
+	bm.detail_uv_layer = int(fields.get("detail_uv_layer", BaseMaterial3D.DETAIL_UV_1)) as BaseMaterial3D.DetailUV
+	bm.detail_blend_mode = int(fields.get("detail_blend_mode", BaseMaterial3D.BLEND_MODE_MIX)) as BaseMaterial3D.BlendMode
+	bm.diffuse_mode = int(fields.get("diffuse_mode", BaseMaterial3D.DIFFUSE_BURLEY)) as BaseMaterial3D.DiffuseMode
+	bm.specular_mode = int(fields.get("specular_mode", BaseMaterial3D.SPECULAR_SCHLICK_GGX)) as BaseMaterial3D.SpecularMode
+	bm.grow = bool(fields.get("grow", false))
+	bm.proximity_fade_enabled = bool(fields.get("proximity_fade_enabled", false))
+	bm.distance_fade_mode = int(fields.get("distance_fade_mode", BaseMaterial3D.DISTANCE_FADE_DISABLED)) as BaseMaterial3D.DistanceFadeMode
+	bm.emission_operator = int(fields.get("emission_operator", BaseMaterial3D.EMISSION_OP_ADD)) as BaseMaterial3D.EmissionOperator
+	bm.heightmap_deep_parallax = bool(fields.get("heightmap_deep_parallax", false))
+	var fmask: int = int(fields.get("feature_mask", 0))
+	for i: int in range(BaseMaterial3D.FEATURE_MAX):
+		bm.set_feature(i as BaseMaterial3D.Feature, (fmask & (1 << i)) != 0)
+	var flmask: int = int(fields.get("flag_mask", 0))
+	for i: int in range(BaseMaterial3D.FLAG_MAX):
+		bm.set_flag(i as BaseMaterial3D.Flags, (flmask & (1 << i)) != 0)
 	if bool(fields.get("dont_receive_shadows", false)):
 		bm.set_flag(BaseMaterial3D.FLAG_DONT_RECEIVE_SHADOWS, true)
-	if not rd_backend:
-		bm.texture_filter = int(fields.get("texture_filter", BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS)) as BaseMaterial3D.TextureFilter
-		bm.roughness_texture_channel = int(fields.get("roughness_texture_channel", BaseMaterial3D.TEXTURE_CHANNEL_RED)) as BaseMaterial3D.TextureChannel
-		bm.detail_uv_layer = int(fields.get("detail_uv_layer", BaseMaterial3D.DETAIL_UV_1)) as BaseMaterial3D.DetailUV
-		bm.detail_blend_mode = int(fields.get("detail_blend_mode", BaseMaterial3D.BLEND_MODE_MIX)) as BaseMaterial3D.BlendMode
-		bm.diffuse_mode = int(fields.get("diffuse_mode", BaseMaterial3D.DIFFUSE_BURLEY)) as BaseMaterial3D.DiffuseMode
-		bm.specular_mode = int(fields.get("specular_mode", BaseMaterial3D.SPECULAR_SCHLICK_GGX)) as BaseMaterial3D.SpecularMode
-		bm.grow = bool(fields.get("grow", false))
-		bm.proximity_fade_enabled = bool(fields.get("proximity_fade_enabled", false))
-		bm.distance_fade_mode = int(fields.get("distance_fade_mode", BaseMaterial3D.DISTANCE_FADE_DISABLED)) as BaseMaterial3D.DistanceFadeMode
-		bm.emission_operator = int(fields.get("emission_operator", BaseMaterial3D.EMISSION_OP_ADD)) as BaseMaterial3D.EmissionOperator
-		bm.heightmap_deep_parallax = bool(fields.get("heightmap_deep_parallax", false))
-		var fmask: int = int(fields.get("feature_mask", 0))
-		for i: int in range(BaseMaterial3D.FEATURE_MAX):
-			if (fmask & (1 << i)) != 0:
-				bm.set_feature(i as BaseMaterial3D.Feature, true)
-		var flmask: int = int(fields.get("flag_mask", 0))
-		for i: int in range(BaseMaterial3D.FLAG_MAX):
-			if (flmask & (1 << i)) != 0:
-				bm.set_flag(i as BaseMaterial3D.Flags, true)
 	bm.next_pass = null
 	return bm
+
+
+static func clone_texture_free_base_material(bm: BaseMaterial3D, rd_backend: bool) -> BaseMaterial3D:
+	if bm == null:
+		return null
+	return build_base_material_from_fields(_extract_base_fields(bm, rd_backend), rd_backend)
 
 
 static func material_signature(mat: Material, rd_backend: bool) -> String:
@@ -1002,19 +997,6 @@ static func material_signature(mat: Material, rd_backend: bool) -> String:
 		return "SM_RID:%d" % sm.shader.get_rid().get_id()
 	if mat is BaseMaterial3D:
 		var bm := mat as BaseMaterial3D
-		if rd_backend:
-			return "RD_BM:%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [
-				1 if bm is ORMMaterial3D else 0,
-				bm.blend_mode,
-				bm.depth_draw_mode,
-				bm.depth_test,
-				bm.cull_mode,
-				bm.transparency,
-				bm.shading_mode,
-				bm.billboard_mode,
-				bm.alpha_antialiasing_mode,
-				bm.stencil_mode,
-			]
 		var fmask := 0
 		for i: int in range(BaseMaterial3D.FEATURE_MAX):
 			if bm.get_feature(i):
@@ -1023,7 +1005,9 @@ static func material_signature(mat: Material, rd_backend: bool) -> String:
 		for i: int in range(BaseMaterial3D.FLAG_MAX):
 			if bm.get_flag(i):
 				flmask |= (1 << i)
-		return "GL_BM:%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [
+		var prefix := "RD_BM" if rd_backend else "GL_BM"
+		return "%s:%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d|%d" % [
+			prefix,
 			bm.blend_mode,
 			bm.depth_draw_mode,
 			bm.depth_test,
@@ -1072,6 +1056,114 @@ static func build_proxy_key(
 	if shadow_sensitive:
 		return "GL|%s|i=%d|cs=%d|o=%d|sh=%d" % [sig, 1 if instanced else 0, shadow_cast_flag, omni_flag, 1 if shadows_enabled else 0]
 	return "GL|%s|i=%d|cs=%d|o=%d" % [sig, 1 if instanced else 0, shadow_cast_flag, omni_flag]
+
+
+static func environment_signature(env: Environment) -> String:
+	if env == null:
+		return "0"
+	var sky_tag := "0"
+	if env.sky != null:
+		if env.sky.sky_material is ShaderMaterial:
+			var sm := env.sky.sky_material as ShaderMaterial
+			if sm.shader != null:
+				sky_tag = sm.shader.resource_path if sm.shader.resource_path.begins_with("res://") else ("R%d" % sm.shader.get_rid().get_id())
+			else:
+				sky_tag = "1"
+		elif env.sky.sky_material != null:
+			sky_tag = env.sky.sky_material.get_class()
+		else:
+			sky_tag = "1"
+	return "bg%d|sky=%s|f%d.%d|vf%d|gl%d|tm%d|gi%d|ao%d|il%d|sr%d|aj%d" % [
+		env.background_mode,
+		sky_tag,
+		1 if env.fog_enabled else 0,
+		env.fog_mode,
+		1 if env.volumetric_fog_enabled else 0,
+		1 if env.glow_enabled else 0,
+		env.tonemap_mode,
+		1 if env.sdfgi_enabled else 0,
+		1 if env.ssao_enabled else 0,
+		1 if env.ssil_enabled else 0,
+		1 if env.ssr_enabled else 0,
+		1 if env.adjustment_enabled else 0,
+	]
+
+
+static func render_context_signature(
+		env: Environment,
+		msaa_3d: int,
+		is_scaled: bool,
+		shadows_enabled: bool,
+		msaa_2d: int = int(Viewport.MSAA_DISABLED),
+		use_hdr_2d: bool = false,
+		screen_space_aa: int = int(Viewport.SCREEN_SPACE_AA_DISABLED),
+		scaling_3d_mode: int = int(Viewport.SCALING_3D_MODE_BILINEAR),
+		use_debanding: bool = false,
+) -> String:
+	return "m%d|m2=%d|hdr=%d|aa=%d|sm=%d|db=%d|sc%d|sh%d|e=%s" % [
+		msaa_3d,
+		msaa_2d,
+		1 if use_hdr_2d else 0,
+		screen_space_aa,
+		scaling_3d_mode,
+		1 if use_debanding else 0,
+		1 if is_scaled else 0,
+		1 if shadows_enabled else 0,
+		environment_signature(env),
+	]
+
+
+static func build_item_key(
+		sig: String,
+		rd_backend: bool,
+		kind: StringName,
+		cast_shadow: int,
+		shadow_sensitive: bool,
+		shadows_enabled: bool,
+		light_combo: int,
+		mesh_tag: String = "",
+		extra_tag: String = "",
+		ctx_sig: String = "",
+		vertex_format_mask: int = 0,
+		use_colors: bool = false,
+		use_custom_data: bool = false,
+) -> String:
+	var eff_combo := 0 if rd_backend else (light_combo & 3)
+	var eff_cs := 0
+	if cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+		eff_cs = 3
+	elif cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+		eff_cs = 1
+	var is_standard_kind := kind == &"mesh" or kind == &"multimesh" or (rd_backend and kind == &"skinned")
+	var base := ""
+	if is_standard_kind and (not use_colors) and (not use_custom_data) and (eff_combo == 0 or eff_combo == 1) and eff_cs != 3 and mesh_tag.is_empty() and extra_tag.is_empty():
+		base = build_proxy_key(
+				sig,
+				rd_backend,
+				kind == &"multimesh",
+				kind == &"skinned",
+				cast_shadow,
+				shadow_sensitive,
+				shadows_enabled,
+				eff_combo == 1,
+		)
+	else:
+		var shd_flag := 1 if (shadows_enabled and shadow_sensitive) else 0
+		var prefix := "RD" if rd_backend else "GL"
+		base = "%s|%s|k=%s|cs=%d|lc=%d|sh=%d" % [prefix, sig, str(kind), eff_cs, eff_combo, shd_flag]
+		if use_colors:
+			base += "|uc=1"
+		if use_custom_data:
+			base += "|ud=1"
+		if not mesh_tag.is_empty():
+			base += "|m=" + mesh_tag
+		if not extra_tag.is_empty():
+			base += "|n=" + extra_tag
+	if rd_backend and vertex_format_mask != 0:
+		base += "|vf=%d" % vertex_format_mask
+	if not ctx_sig.is_empty():
+		base += "|ctx=" + ctx_sig
+	return base
 
 
 static func materialize_proxy_material(spec: ProxySpec, rd_backend: bool) -> Material:
@@ -1526,6 +1618,48 @@ static func _collect_resource_dependencies(
 			_collect_resource_dependencies(dep_path, target, seen, rd_backend, shadows_enabled, omni_enabled, visited_paths, depth + 1)
 
 
+static func extract_shader_deps(scene_or_res_path: String) -> Array[Shader]:
+	var out: Array[Shader] = []
+	var resolved := extract_dependency_path(scene_or_res_path)
+	if not resolved.begins_with("res://") or not ResourceLoader.exists(resolved):
+		return out
+	var seen_shaders: Dictionary = {}
+	if resolved.to_lower().ends_with(".gdshader"):
+		var direct := load(resolved) as Shader
+		if direct != null:
+			out.append(direct)
+		return out
+	_collect_shader_deps_recursive(resolved, out, seen_shaders, {}, 0)
+	return out
+
+
+static func _collect_shader_deps_recursive(
+		res_path: String,
+		target: Array[Shader],
+		seen_shaders: Dictionary,
+		visited_paths: Dictionary,
+		depth: int,
+) -> void:
+	if depth > MAX_DEPENDENCY_DEPTH or visited_paths.has(res_path):
+		return
+	visited_paths[res_path] = true
+	var deps := ResourceLoader.get_dependencies(res_path)
+	for raw_dep: String in deps:
+		var dep_path := extract_dependency_path(raw_dep)
+		if not dep_path.begins_with("res://") or visited_paths.has(dep_path):
+			continue
+		var lower := dep_path.to_lower()
+		if lower.ends_with(".gdshader"):
+			visited_paths[dep_path] = true
+			if not seen_shaders.has(dep_path) and ResourceLoader.exists(dep_path):
+				var sh := load(dep_path) as Shader
+				if sh != null:
+					seen_shaders[dep_path] = true
+					target.append(sh)
+		elif lower.ends_with(".tscn") or lower.ends_with(".scn") or lower.ends_with(".tres") or lower.ends_with(".material"):
+			_collect_shader_deps_recursive(dep_path, target, seen_shaders, visited_paths, depth + 1)
+
+
 static func build_plan(
 		owner: Node,
 		roots: Array[Node],
@@ -1587,7 +1721,12 @@ static func build_plan(
 	var pre_scan_epochs := _snapshot_root_epochs(roots)
 	var pre_scan_counts := _root_child_counts(roots)
 	var scan := _scan_roots_once(roots, rd_backend, shadows_override, omni_override)
-	var geometry: Array[GeometryInstance3D] = scan["geometry"]
+	var geometry: Array = []
+	for g_node: Variant in scan["geometry"]:
+		geometry.append(g_node)
+	var safe_roots: Array = []
+	for r_node: Variant in roots:
+		safe_roots.append(r_node)
 	var shadows_enabled: bool = bool(scan["shadows_enabled"])
 	var omni_enabled: bool = bool(scan["omni_enabled"])
 	var lights_cacheable: bool = bool(scan["lights_cacheable"])
@@ -1601,19 +1740,20 @@ static func build_plan(
 	plan.cache_hit = false
 	plan.tracked_dir_lights = scan["tracked_dir"]
 	plan.tracked_omni_lights = scan["tracked_omni"]
-	plan.root_child_counts = _root_child_counts(roots)
+	plan.root_child_counts = _root_child_counts(safe_roots)
 	plan.scanned_geometry_count = geometry.size()
 
 	var views := _extract_camera_views(cameras)
-	var in_view_nodes: Array[GeometryInstance3D] = []
-	var out_view_nodes: Array[GeometryInstance3D] = []
+	var in_view_nodes: Array = []
+	var out_view_nodes: Array = []
 	var max_slice_us := 0
 	var slice_started := started_us
 	var slice_budget := _test_scan_slice_usec if _test_scan_slice_usec >= 0 else SCAN_SLICE_USEC
 	var tree := owner.get_tree() if is_instance_valid(owner) and owner.is_inside_tree() else null
-	for node: GeometryInstance3D in geometry:
-		if not is_instance_valid(node):
+	for raw_node: Variant in geometry:
+		if not is_instance_valid(raw_node) or not (raw_node is GeometryInstance3D):
 			continue
+		var node := raw_node as GeometryInstance3D
 		if _node_in_views(node, views):
 			in_view_nodes.append(node)
 		else:
@@ -1629,10 +1769,10 @@ static func build_plan(
 	plan.out_of_frustum_geometry_count = out_view_nodes.size()
 
 	var must_seen: Dictionary = {}
-	for node: GeometryInstance3D in in_view_nodes:
-		if not is_instance_valid(node):
+	for raw_node: Variant in in_view_nodes:
+		if not is_instance_valid(raw_node) or not (raw_node is GeometryInstance3D):
 			continue
-		_append_geometry_node(node, plan.must_warm, must_seen, rd_backend, shadows_enabled, omni_enabled)
+		_append_geometry_node(raw_node as GeometryInstance3D, plan.must_warm, must_seen, rd_backend, shadows_enabled, omni_enabled)
 		if tree != null and Time.get_ticks_usec() - slice_started > SCAN_SLICE_USEC:
 			max_slice_us = maxi(max_slice_us, Time.get_ticks_usec() - slice_started)
 			await tree.process_frame
@@ -1650,10 +1790,10 @@ static func build_plan(
 			slice_started = Time.get_ticks_usec()
 
 	var deferred_seen: Dictionary = must_seen.duplicate()
-	for node: GeometryInstance3D in out_view_nodes:
-		if not is_instance_valid(node):
+	for raw_node: Variant in out_view_nodes:
+		if not is_instance_valid(raw_node) or not (raw_node is GeometryInstance3D):
 			continue
-		_append_geometry_node(node, plan.deferred, deferred_seen, rd_backend, shadows_enabled, omni_enabled)
+		_append_geometry_node(raw_node as GeometryInstance3D, plan.deferred, deferred_seen, rd_backend, shadows_enabled, omni_enabled)
 		if tree != null and Time.get_ticks_usec() - slice_started > SCAN_SLICE_USEC:
 			max_slice_us = maxi(max_slice_us, Time.get_ticks_usec() - slice_started)
 			await tree.process_frame
@@ -1675,7 +1815,7 @@ static func build_plan(
 			if not spec.is_serializable():
 				all_scene_serializable = false
 				break
-	var lights_stable := _snapshot_root_epochs(roots) == pre_scan_epochs and _root_child_counts(roots) == pre_scan_counts
+	var lights_stable := _snapshot_root_epochs(safe_roots) == pre_scan_epochs and _root_child_counts(safe_roots) == pre_scan_counts
 	if enable_cache and all_scene_serializable and lights_stable and not fingerprint.is_empty():
 		if save_cached_plan(cache_dir, plan):
 			_cached_fingerprint_root_epochs[fingerprint] = pre_scan_epochs

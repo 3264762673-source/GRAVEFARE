@@ -1,6 +1,7 @@
 extends Node3D
 
 const PLAYER := preload("Player.tscn")
+const LocalPlayer := preload("player.gd")
 var session: GameSession
 var server: Node
 var controls: PlayerControls
@@ -10,10 +11,18 @@ var status: Label
 var population: Label
 var save_status: Label
 var save_text := "offline"
+var server_mode := OS.has_feature("dedicated_server") or "--server" in OS.get_cmdline_user_args()
+var playable := false
+
+func _enter_tree() -> void:
+	if not server_mode:
+		GameWave.set_play_state(GameWave.PlayState.WAITING)
 
 func _ready() -> void:
+	# The Platform autoload can initialize after the first _enter_tree().
+	if not server_mode:
+		GameWave.set_play_state(GameWave.PlayState.WAITING)
 	get_tree().auto_accept_quit = false
-	var server_mode := OS.has_feature("dedicated_server") or "--server" in OS.get_cmdline_user_args()
 	if "--save-progress" in OS.get_cmdline_user_args():
 		progress = WorldPersistence.new()
 		progress.name = "Progress" # Identical RPC path on both endpoints.
@@ -59,23 +68,47 @@ func join_game() -> void:
 	if controls == null: push_error("First 3D controls could not attach")
 	status.text = "Joining..."
 	session.on_ready.connect(func(_context: GameSessionContext) -> void:
-		status.text = "Ready | WASD or left stick move, right-drag or right stick look"
+		status.text = "Waiting for character..."
 		print("FIRST_3D_READY")
 		if progress != null: progress.request_progress())
 	session.on_failed.connect(_failure)
 	session.online_count_changed.connect(func(count: int) -> void:
 		population.text = "Players: %d" % count)
 
+func _can_play() -> bool:
+	var player := MoveSync.mine() as LocalPlayer
+	if player == null or not player.is_gameplay_ready() or player.dead or not is_instance_valid(controls):
+		return false
+	# The local model also freezes movement until the server applies Restore.
+	var state := player.canonical_state()
+	return state != null and state.progress_ready and state.entry_active
+
+func _process(_delta: float) -> void:
+	if leaving or not is_instance_valid(session) or not session.is_ready():
+		return
+	var ready_now := _can_play()
+	if playable == ready_now:
+		return
+	playable = ready_now
+	status.text = "Ready | WASD or left stick move, right-drag or right stick look" if playable else "Waiting for character..."
+	GameWave.set_play_state(GameWave.PlayState.PLAYING if playable else GameWave.PlayState.WAITING)
+
 func _failure(result: SessionResult) -> void:
+	if not server_mode:
+		playable = false
+		GameWave.set_play_state(GameWave.PlayState.WAITING)
 	push_error(result.code + ": " + result.message())
 	if status != null: status.text = result.code + ": " + result.message()
 
 func leave_game() -> void:
 	if leaving or not is_instance_valid(session): return
 	leaving = true
+	playable = false
 	status.text = "Leaving..."
 	if is_instance_valid(controls): controls.set_suspended(true)
-	var result: SessionResult = await session.leave().wait_for_result()
+	var departure := session.leave()
+	GameWave.set_play_state(GameWave.PlayState.WAITING)
+	var result: SessionResult = await departure.wait_for_result()
 	session = null
 	controls = null
 	leaving = false
@@ -97,6 +130,8 @@ func _notification(what: int) -> void:
 
 func _exit_tree() -> void:
 	if is_instance_valid(session): session.close()
+	if not server_mode:
+		GameWave.set_play_state(GameWave.PlayState.PLAYING)
 
 ## Client: only coins the wallet confirmed are shown; a collected coin waits for its
 ## update, and an unread wallet shows "?" rather than a confirmed 0.

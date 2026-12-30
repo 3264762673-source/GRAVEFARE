@@ -3,7 +3,23 @@
   "texture_roots": [
     "assets"
   ],
-  "texture_excludes": [],
+  "texture_excludes": [
+    "assets/client/greyline/controls/arsenal.png",
+    "assets/client/greyline/controls/call_buttons.png",
+    "assets/client/greyline/controls/gauge_glass.png",
+    "assets/client/greyline/controls/inlays.png",
+    "assets/client/greyline/controls/instruments.png",
+    "assets/client/greyline/controls/iron_bands.png",
+    "assets/client/greyline/controls/keeper_seals.png",
+    "assets/client/greyline/controls/medallions.png",
+    "assets/client/greyline/controls/nameplates.png",
+    "assets/client/greyline/controls/plates.png",
+    "assets/client/greyline/controls/quay_reliquary.png",
+    "assets/client/greyline/controls/station_case.png",
+    "assets/client/greyline/controls/studs.png",
+    "assets/client/greyline/greyport.png",
+    "assets/client/seven/pressure.png"
+  ],
   "profiles": {
     "mobile-low": 256,
     "mobile-mid": 512,

@@ -90,6 +90,38 @@ diagnostic build to print a complete sanitized report (at most 1 MiB) and compre
 for the framing fields, reassembly tool and explicit omission behavior. Ordinary
 SDK logs keep their existing one-record format.
 
+## Shader warmup
+
+Each client call to `prepare_shaders()`, `run()` or `coordinate_entry()` emits
+`shader_warmup_start` and `shader_warmup_end` at INFO in the `assets` component.
+Keep the existing [warmup caller](../assets/docs/shader-warmup.md). Match the two
+records by `request_id`, even when multiple requests share a scope. Use only
+short, non-sensitive identifiers for `scope` and `plan_id`. Labels containing
+unsupported characters or exceeding 180 characters are logged as empty strings.
+
+Check `api`, `backend` and `mode` on the start record. The end includes `ok`,
+`cancelled`, `timed_out`, `total_items`, `warmed_items` and `elapsed_ms` from
+request to settlement. This duration includes time spent cancelling earlier
+work, including synchronous completion callbacks. A headless run or
+cache hit can succeed without compiling any shaders. For `prepare_shaders()`,
+check `skipped_warmed` and `used_host_plan`. Legacy entry calls finish at the
+foreground handoff. Check `deferred_total` and `background_pending` for work
+that can continue after entry.
+
+For `prepare_shaders()`, the separate `GAMEWAVE_SHADER_WARMUP` summary
+and the `shader_warmup` records in monitoring snapshots carry the scan,
+compile and drain timings. They describe the same request. Count only
+`shader_warmup_end` when counting completions. URL and query-string scopes
+are omitted from the summary as well.
+
+Local output follows the SDK log level and repeats the labels on both lines.
+Client telemetry independently submits the same two event names through the
+existing queue, with the labels on the start and the outcome on the end. Delivery
+depends on authentication, attribution, filters and queue capacity. A client
+or identity change can discard pending events and late stage summaries.
+Local logging continues through settlement. Warmup does not wait for upload
+or retry a dropped event.
+
 ## Connection and visibility diagnostics
 
 `gamewave.webrtc_health` and `gamewave.sync_health` are optional, bounded INFO
@@ -263,14 +295,22 @@ rebuilding their client/server packages.
 
 ## Gameplay-first telemetry delivery
 
-Client uploads are best-effort diagnostics. Normal GameSession startup still
-installs collection automatically; games add no timer, queue, flush or recovery
-loop. Servers continue writing their existing structured stdout. This policy
-changes neither gameplay packets nor admission/authentication HTTP requests.
+After upgrading the SDK and rebuilding, games still call `await session.start()`.
+The client schedules fresh ordinary events as soon as the destination, frame
+budget and shared upload slot allow. A single event can go on its own. Events
+already waiting for the same destination and identity can travel together.
+The SDK adds no delay to fill a batch. Games need no timer, queue or retry loop.
+
+During normal play these first attempts have no fixed gap, soft batch target
+or sustained byte charge. Startup, lifecycle, playtime, health, retries,
+congestion and host exit retain their own rules. Upload is best effort.
+Faster scheduling can increase request count, traffic and battery use.
+Servers continue writing structured stdout. Gameplay packets and session
+authentication requests are unchanged.
 
 The SDK-owned HTTP telemetry destinations share one upload slot and the following
-application-level defaults. Both successes and failed/retried attempts spend the
-same credit; routing to another host cannot double the budget. SDK HTTP
+application-level defaults. Metered attempts spend the same credit even on
+failure or retry. Routing to another host cannot double the budget. SDK HTTP
 telemetry requests zero redirects on its byte transport; native HTTP regressions
 verify that redirected bodies are not replayed outside that credit. Browser
 engine enforcement needs separate validation. Custom byte adapters retain their
@@ -278,22 +318,23 @@ own network contract, and counters describe SDK-initiated attempts.
 
 | Bound | Default |
 | --- | --- |
-| Sustained upload credit | 4 KiB/second |
-| Initial upload credit | 4 KiB |
+| Minimum gap between fresh ordinary attempts on a healthy link | None |
+| Maximum events per batch | 50 |
+| Maximum queued plus in-flight events | 256 |
+| Sustained credit for metered attempts | 4 KiB/second |
+| Initial credit for metered attempts | 4 KiB |
 | Maximum saved credit | 1 MiB + 1 KiB request allowance |
-| Preferred routine batch body | 1 KiB initially, up to 8 KiB for eligible backlog |
 | Preferred lifecycle/playtime batch body | 4 KiB, under the same credit and hard cap |
 | Maximum batch JSON body, including envelope/UTF-8 | 1 MiB |
 | Maximum normalized single-event payload (collector encoding) | 32 KiB |
 | Estimated request allowance charged per attempt | 1 KiB |
 | Pending envelope bytes, including in-flight events | 1 MiB |
 | Event lifetime from original admission | 120 seconds for periodic effective playtime, 30 seconds otherwise, subject to gameplay suspension |
-| Minimum time between ordinary attempts | 5 seconds |
 
 These numbers account for the JSON body plus an estimated request allowance,
 not measured socket/TLS bytes or an operating-system bandwidth reservation.
-Credit starts at 4 KiB and replenishes at 4 KiB/second, up to the saved-credit
-cap. The hard cap does not immediately grant a 1 MiB startup burst. Routine
+Metered attempts must wait for sufficient credit, except for the two startup
+observations described below. If the ordinary soft target is restored, routine
 batches start at 1 KiB. After a successful response within 200 ms with no
 rejections, the same destination may group up to 8 KiB for its next ordinary
 upload within 15 seconds. Attempts consume this opportunity. Provider changes
@@ -305,23 +346,138 @@ outgoing traffic below 256 B/s, a measured empty queue and no known probe or sim
 Congestion, health reports and retries retain small grouping. A larger first
 event can still travel alone after its full cost becomes available. Advanced
 telemetry configuration can set `target_batch_bytes` to 1024..8192 for backlog,
-subject to the hard body cap. Games need no change. Upgrade and rebuild clients
-for this behavior. An HTTP receipt does not guarantee that uplink bandwidth
+subject to the hard body cap. An HTTP receipt does not guarantee that uplink bandwidth
 will remain available. A large event may expire before sufficient credit accumulates.
-Retries spend credit again; every request still charges the 1 KiB allowance.
+HTTP retries spend credit. Every HTTP attempt includes the 1 KiB allowance in
+the estimated traffic counters.
 A browser/native HTTP request still shares the user's uplink with gameplay.
 The SDK cannot guarantee zero impact on an arbitrarily slow or congested link.
+
+### Optional delivery policy
+
+The platform enables the options below except staged encoding when it assembles
+the game client. Background work also requires platform support. Servers and
+independently constructed services start with the options off. Advanced hosts can
+change each Boolean through `Platform.telemetry.configure()` after assembly.
+For example, `Platform.telemetry.configure({"immediate_upload_enabled": false})`
+restores the ordinary five-second gap. Apply any overrides again if the host
+rebuilds the service.
+
+| Option | Effect when enabled |
+| --- | --- |
+| `immediate_upload_enabled` | Schedule fresh ordinary detail as soon as the shared slot and destination are available. Remove the five-second gap between these attempts. |
+| `unbounded_batch_target_enabled` | Pack compatible ready detail up to the configured byte and event limits. The SDK does not wait to fill a batch. The default hard limits remain 50 events and 1 MiB. |
+| `unmetered_upload_enabled` | Fresh ordinary detail need not wait for upload credit and creates no credit debt. The SDK still counts estimated traffic. |
+| `background_encoding_enabled` | On supported clients, a low-priority worker encodes eligible events and assembles UTF-8 request bodies for the built-in HTTP provider. The main thread owns admission, scheduling and delivery. |
+| `background_upload_enabled` | On supported native clients, move direct HTTP I/O and JSON response parsing to the low-priority worker. The SDK can reuse a connection to the same origin. |
+| `deferred_admission_enabled` | Keep eligible small observations when preparation finishes late. The automatic sender can pick them up on the next frame. |
+| `count_limited_admission_enabled` | Admit eligible events by count and prepare ordinary batches without the shared frame time cutoff. Enabled by default on game clients. |
+| `staged_encoding_enabled` | Allow eligible events to queue before final encoding. Off by default, including on platform clients. |
+
+With `staged_encoding_enabled`, small single events can enter the normal
+queue before final JSON encoding. This includes ordinary observations,
+validated business events, client errors and nonterminal WebRTC and sync
+diagnostics. Each entry must already have its own data and exact byte count.
+The limit for this option is 8192 UTF-8 bytes including the event envelope.
+Larger nested records use synchronous encoding if the frame budget permits.
+The existing background option retains its separate limits for flat records.
+Queued ordinary records keep their original account and channel. A login
+or an observed channel change invalidates records from the previous scope.
+A success receipt still means local admission. The existing work budget
+and queue limits can refuse new calls. With deferred admission enabled, a
+single small capture can use real time remaining after a cost prediction
+would have refused it. A fully exhausted frame still refuses the call.
+
+On threadless Web, encoding can resume on a later frame. Eligible native
+clients can use the existing worker. Signed launch and app context stay
+on the main thread. The mobile log format uses synchronous sizing because
+it nests an escaped JSON string. Legacy emitters retain their callback
+contract. Launch, terminal timeouts and playtime keep their own deadlines,
+reserved work and pending observations. No additional retry owner is created.
+`stats().staged_encodings` counts cumulative admissions for deferred encoding.
+
+The first three options apply to ordinary first attempts outside
+congestion and host exit. Startup, session delivery, health reports and
+retries keep their special handling. Input-history observations retain
+session pacing even when selected in an ordinary turn. A request to an unavailable
+destination waits for that destination. With immediate upload enabled,
+retryable failures during play retain a destination cooldown of at least
+five seconds, including when a new event arrives. A longer valid
+`Retry-After` extends it. An idle queue causes no periodic requests.
+
+During normal play, immediate upload can send a group of ready ordinary
+records at the front of the queue while later records still need background
+encoding. The SDK keeps the remaining records in order and checks identity,
+expiry and delivery limits again on the next attempt. This can result in
+more requests. Congestion, synchronous flush and exit keep their usual
+batching rules. When frame time runs short, the SDK can also stop selection
+early to leave time for the request.
+
+For example, after startup a second event arriving half a second after
+a successful ordinary upload can go immediately if all delivery checks
+pass. A local acceptance does not confirm server receipt. The SDK can
+still shed work, defer delivery or expire records.
+
+### Native background uploads
+
+The `background_upload_enabled` option works independently of event
+encoding and scheduling. When both worker options are enabled, one worker
+alternates between encoding and network jobs. The two destinations still
+share one upload slot. The main thread selects credentials for each request,
+applies receipts and decides whether to retry.
+
+The upload option requires threads and the built-in native direct HTTP
+transport. Web clients, managed host connections, custom transports and
+early startup keep their existing paths. After the creation frame, automatic
+background snapshots and direct HTTP during host exit can use the worker
+even without an active playtime observer or first draw. During play, a busy worker leaves eligible
+uploads queued. If the direct worker declines an offer, the SDK requeues
+that unsent batch without spending upload credit, a pacing interval or a
+retry. Only an accepted dispatch counts as an attempt. Once the worker
+accepts the request, the SDK never resubmits that attempt through the
+other transport. An ambiguous connection loss can still lead to a later
+retry under the usual service policy.
+
+The worker reuses a healthy connection only for the same scheme, host and
+port, with less than 15 seconds of idle time. It follows no redirects and
+limits each response body to 64 KiB. In `stats()`, `worker_http_requests`
+counts requests handed to the worker. Check `server_uploaded_events` for
+events the server reported as accepted.
+
+### Batch receipts
+
+Both destinations require a receipt that accounts for the selected events.
+The built-in HTTP endpoint returns `accepted`, `rejected` and `duplicates`.
+Custom batch providers must return `accepted` and may omit the other two
+counts when zero. Each count must be a nonnegative integer and their sum
+must equal the batch size. Providers that previously returned an empty
+success object must supply counts.
+
+Incomplete counts, unreadable JSON and a transfer interrupted after HTTP
+success headers leave the events unconfirmed. During play the service retains
+the original IDs for a bounded retry after backoff. Exhausting the retry
+allowance, including a zero allowance, records a failure. Negotiated mobile
+exit still reports a malformed host receipt as a failure without waiting
+for an ordinary retry. A valid receipt
+with explicit rejections settles the batch. A retired provider cannot
+spend its replacement's retries.
+
+### Startup and priority
 
 The SDK schedules `started` and `first_playable_frame` immediately in
 separate one-event requests. When both await their first attempt, the
 launch goes first. Neither first attempt waits for ordinary spacing,
 startup observation grace or byte credit. Each debits the full body and
 request allowance even at zero or negative credit. Refill pays off the
-shortfall before routine traffic or retries can spend credit. Both share
-the upload slot and keep an existing ordinary deadline intact. On a cold
-launch the SDK defers automatic ordinary uploads for five seconds.
+shortfall before metered traffic can spend credit. Both share
+the upload slot and keep an existing ordinary deadline intact. During the
+five-second startup window, game clients can send fresh detail, business
+events, monitoring snapshots and eligible SDK playtime intervals by default.
+Turning off count-limited admission restores the startup
+wait for automatic ordinary uploads.
 Explicit flushes keep their deadlines. Retries stay separate and follow
-normal backoff.
+normal backoff. A failed launch can delay the first draw request while
+the destination cools down.
 
 Other sparse lifecycle and playtime observations are selected before startup
 logs and health snapshots. After two such batches, pending background work receives an
@@ -337,7 +493,8 @@ Authentication/retry cooldowns remain destination-local; a pacing timer cannot
 reserve every future opportunity for one destination. Each destination keeps at
 most one scheduled drain. A cooldown refusal arms a reusable timer for the
 selected destination's actual deadline; it performs no per-frame queue scan.
-Ordinary appends reuse the scheduled wake. Each SDK startup event and each
+Ordinary appends normally reuse the scheduled wake. A fresh eligible event
+can wake a route waiting solely for credit. Each SDK startup event and each
 provider replacement invalidates stale wakes and rechecks the deadline.
 Closure stops both timers. Timers ignore time scale.
 This scheduling does not
@@ -352,47 +509,172 @@ Telemetry is best effort and cannot initiate gameplay session renewal. A 401
 retains the independent telemetry backoff; normal expiry refresh or the host
 delivers credentials. Upload failure does not request game shutdown or recovery.
 
-Admission and upload preparation share a cooperative 2,000-microsecond budget
-per process frame, with at most 16 normal admissions of any event kind and a separate
-2,000-microsecond/four-event reserve for sparse session observations. CPU refusal
-leaves old admitted records intact. Collection checks this budget before taking
-an interval. A collection already in progress may be discarded if its later
-admission exceeds the budget. Large strings, containers and non-JSON values are
+### Frame and memory budgets
+
+Both destinations and explicit flush share at most eight dispatch turns per
+process frame. This bounds repeated work when a provider replies synchronously.
+The SDK accounts for elapsed work against a cooperative 2,000-microsecond
+allowance per process frame, with at most 16 full ordinary admissions and a
+separate 2,000-microsecond/four-event reserve for sparse session observations.
+For eligible client events the ordinary admission limit is a count, so
+total work can exceed 2 ms. CPU refusal leaves admitted records intact.
+Large strings, containers and non-JSON values are
 bounded before encoding; the normalized event cap is 64 KiB, identity fields
 are at most 4,096 characters, and the shared queue is at most 256 events.
-Encoded queue entries are reused for SDK HTTP uploads instead of re-encoding
-the same dictionaries during retries. The additional encoded cache is bounded
+The SDK reuses prepared entries for HTTP retries in the same format.
+With background encoding enabled, the SDK checks eligibility and exact
+byte capacity before admission. An encoding job receives detached event data.
+Collection and sending share the existing queue capacity, including in-flight
+entries. Each event encoding job covers up to 16 events and 32 KiB of event data.
+One HTTP batch can include several encoded groups. During play, the same
+worker joins one selected batch and converts it to UTF-8 before dispatch.
+This step also works with a managed host, which retains control of the
+request. The SDK rechecks eligibility, identity and destination before
+using the body. Priority arrivals may change the selection. Explicit
+flushes and shutdown can proceed without waiting for this work.
+`stats().batches_off_thread` counts worker-prepared bodies accepted for dispatch.
+Single-threaded clients and records that require
+synchronous sizing prepare events on the main thread. A pending background
+job stays on the worker across slow frames. If a returned result cannot
+be applied for two consecutive polls, the SDK can release the slot and
+reschedule unfinished entries on the worker. A stopped worker or invalid
+result retires that worker without disabling snapshot preparation or native
+uploads. In `stats()`, `encoded_off_thread` counts applied worker results,
+`encoder_failures` counts worker faults, and the legacy `encoder_fallbacks`
+counter stays at zero.
+The additional encoded cache is bounded
 by the same admitted JSON-byte limit. The local observation buffer is capped at
 64 KiB as well as its event-count limit.
 
-Ordinary event preparation has a cutoff at half of the configured
+The default client mode, `count_limited_admission_enabled`, keeps the ordinary
+slot limit. It allows a monitoring report to start and finish after elapsed
+time runs out. Ordinary detail, including the first submission and retries
+of [short effective-play segments](playtime.md), and validated
+business events can also finish in the same frame. The SDK can prepare
+[one extra effective segment](playtime.md#delivery-limits-and-statistics)
+per full frame during play. Late admissions still
+share a next-frame wake. Once an ordinary sending turn starts, it can
+select, encode and copy a batch even after the shared time runs out.
+The SDK still measures that work. A large batch can delay a game frame.
+Check frame times with the game's actual payloads. To restore the shared
+time cutoff, use `Platform.telemetry.configure({"count_limited_admission_enabled": false})`.
+Each frame allows up to eight dispatch turns. Worker results keep their own
+limit of eight entries and 250 microseconds per publication turn. Queue,
+payload and batch caps, business rate limits, error capture, session-only
+work and shutdown deadlines still apply. When immediate and
+unmetered ordinary uploads are both enabled, this mode also changes
+automatic scheduling. Fresh detail and business events can leave during
+the five-second startup window. On a healthy link, the first upload of
+a monitoring snapshot, an SDK-observed short segment or an SDK periodic
+running-time or effective-time report can also proceed without the five-second
+spacing. These reports still spend byte credit and cannot extend the protected
+interval for other records. Collection frequency does not change. A periodic
+report still waits for earlier session work on its route. Retries and final
+reports keep their existing deadlines.
+Earlier uploads can increase request count and CPU use. A destination
+waiting for credit or retry does not impose its own delay on another
+ready destination. Pauses, congestion, identity checks, retry deadlines
+and the single shared request slot still apply. Delivery can still fail
+under sustained load or when a game exits quickly.
+
+With count-limited admission off, ordinary event preparation has a cutoff at half of the configured
 frame allowance (1,000 microseconds by default), or the actual remainder if less.
 The remaining margin accommodates completion and later refusal receipts during a
 storm. Session events and health snapshots retain their existing deadlines and
 reserve. This is earlier best-effort shedding, not extra budget or a strict
 wall-clock bound: an already running bounded engine primitive can overrun it.
 
-A recent completed ordinary admission also provides a conservative cost hint with one recent cost of extra
-headroom for variation and call/return work.
-After the first attempt in a frame, the SDK can refuse another ordinary record
-when that cost would not fit the actual remaining time. An attempt consuming at
-least one eighth of the frame allowance reserves the rest of that frame for
-call/return variation; its next frame still permits a first ordinary attempt. Slow or overloaded clients
-may therefore retain fewer ordinary observations. The hint never expands count or
-time limits, removes the session reserve, or permanently blocks a new frame's
-first attempt. Rejected observations remain best effort; do not use telemetry as
-a gameplay or persistence acknowledgement.
+After the first ordinary admission attempt in a frame, the SDK uses recent
+cost to estimate whether another full attempt will fit. An expensive attempt can
+block further full preparation until the next frame.
 
-Periodic effective playtime admission uses the real remaining ordinary time
-and event slots without the half-frame cutoff or the cost hint. It leaves
+With background encoding and deferred admission enabled, the SDK can retain
+one small header from a prepared ordinary event across frames, even after
+the queue drains. This header holds fixed, sanitized fields. It excludes
+the payload, event ID and timestamps. Each single call to `submit()` or
+`record_event()` supplies a fresh observation. Reuse requires the same
+event name, account, context, route and wire format, with known safe
+scalar keys. Dynamic context providers, launch proofs, app metadata,
+per-event overrides and special events use normal admission. A change of
+provider or configuration, an encoder failure or shutdown retires the header.
+
+The first staged record in a new frame consumes an ordinary event slot
+and requires at least 150 microseconds left.
+Up to 48 additional lightweight attempts share the same ordinary allowance.
+Each needs at least 100 microseconds left. Each accepted snapshot owns its
+payload, queue slot and exact byte charge immediately. A worker can finish
+encoding the event after the call returns. An exhausted frame, a full
+queue or sustained overload can still cause a refusal. Check each receipt.
+
+With `deferred_admission_enabled`, a single ordinary observation can
+use one remaining event slot when the estimate is pessimistic. This
+requires at least 250 microseconds of ordinary time, or 150 microseconds
+with a compatible prepared header. The SDK allows one such attempt per
+frame, even if it fails. If a small observation finishes after the
+preparation cutoff, the SDK can keep its complete snapshot. Both paths
+require an encoded size of at most 8 KiB and use the normal queue capacity.
+When background encoding is available, the SDK can finish a small scalar
+payload in one operation between time checks. That path allows up to eight
+fields and 256 characters across keys and text values. It keeps redaction
+and byte checks. Nested values retain the normal traversal deadline.
+The SDK never queues a partially sanitized value.
+
+A retained observation counts as `accepted` immediately and increments
+`stats().deferred_admissions`. Do not submit it again. Automatic upload can
+wait for the next frame. An explicit flush already sees the record. The
+original account, expiry and shutdown rules still apply. Receipt by the
+server is separate from local acceptance. Exhausted CPU or event slots,
+full queues and incomplete preparation can still cause rejection.
+
+With count-limited admission off or the queue near capacity, periodic
+effective playtime uses the remaining ordinary time and event slots
+without the half-frame cutoff or the cost hint. In both modes it leaves
 the session admission reserve available for running time and exit. See
 [playtime delivery](playtime.md#delivery-limits-and-statistics) for bounded retries.
+An isolated SDK timer with a flat, exactly measured standard envelope can
+use the existing encoding worker. Pending uploads, extra app or entry data,
+mobile envelopes and exit work keep the synchronous path. The queue charges
+the original bytes and preserves session priority in either case.
 
-The ordinary cost hint does not reject health snapshots. Budget classification uses the same bounded, trimmed event name as normalization, including `event_name`, `type`, `name`, `emit()` and event-bus inputs. Health collection and
-admission use actual remaining base time and event slots, with the existing
-1,000-microsecond collection minimum and queue/lifecycle checks. They cannot
-borrow the independent session reserve. The same rule applies to the automatic
-and final reports and the existing snapshot emit/name-alias adapters.
+The default threaded client prepares automatic periodic and final reports in
+the background, including full periodic details when the diagnostics interval
+is zero. The main thread samples live providers and hands off a
+detached interval. A worker computes percentiles, projects performance and
+incident records, sanitizes fields, applies wire limits and encodes the event.
+The next available frame checks the owner, route and capacity before adding
+the result to the queue. Other events can use the remaining space meanwhile.
+Only shader records retained in an admitted snapshot advance the local cursor.
+`stats().background_snapshots` counts these successful local admissions.
+Explicit and final reports can supersede a pending summary without waiting.
+
+On notification of host exit or window close, the SDK captures the full
+report before invoking game exit callbacks. The worker prepares the report
+while the game saves and leaves. In the default client configuration,
+the exit notification still uses one ordinary event slot even when sampling
+uses the remaining frame time. Only a confirmed shutdown can release the report
+for upload after cleanup. Cancelling exit keeps collection active and
+returns pending performance observations to the same session. A normal
+session departure can still start a final report when monitoring stops.
+The telemetry service owns the detached report and original shader receipt
+even after the scene is freed. Returning to the lobby can clear the connection
+labels while the worker runs. The final report keeps the original session and
+release IDs. Switching to a new session, account or channel retires the old
+result. A report captured after a channel switch uses the new channel.
+The worker computes full window statistics, prepares delivery details and
+encodes the event and its single-event request body. The service checks the
+original account, channel, route and capacity again before admission.
+`stats().background_final_snapshots` counts the final reports included in
+`background_snapshots`. An exit flush drains ready records first and can use
+the remaining idle window for a pending report. No game-side wait is needed.
+Only a host with durable handoff can replay an accepted batch after restart.
+The SDK adds no disk queue. A missed deadline or process termination before
+handoff can still prevent delivery.
+
+Explicit reports, stdout, local event listeners, custom sinks and single-threaded
+runtimes keep synchronous reporting. Health snapshots bypass the ordinary cost
+hint in both paths. With timed admission enabled, collection needs at least
+1,000 microseconds of real ordinary time. Both policies preserve the session
+reserve, event slots and queue limits.
 
 One batch-provider `emit()` consumes one event slot; its local observation still
 charges actual CPU time. Explicit legacy adapters receive detached properties
@@ -409,6 +691,46 @@ overhead may finish after the cutoff. CPU refusal is visible in
 `cpu_rejected_events`; `max_charged_work_usec` measures charged stages, not all
 process CPU or frame time. Local native/browser stress comparisons establish
 their stated measured limits; they do not certify every device or custom adapter.
+
+### Ordinary game exit and window close
+
+Games can keep their existing exit calls. After game cleanup, the SDK uses
+the remaining shutdown time, capped at 250 ms, for both admission and upload.
+When the frame budget prevents admission, the SDK can retry the unsent
+session tail on up to four new frames with its original IDs and attribution.
+Native shutdown also retains this tail when the queue is full. It can
+send the admitted prefix to make space within the same deadline.
+An accepted event stays in the upload queue and is never submitted again
+by the observer. On Web, an accepted launch allows a waiting lifecycle
+record to precede the final duration. A record waiting behind a launch
+keeps its original session even if only the launch fits on the next frame.
+A Web launch still awaiting admission, filtered out or refused permanently
+blocks dependent exit records. Restoring the event allowlist does not
+recreate the launch. A game that only reports duration can still
+recover its final increment. Pending mobile startup records cannot extend
+the four-frame limit for ordinary exit.
+A changed session or attribution cancels stale retries.
+The SDK can keep the original labels when cleanup clears the
+connection. A dynamic context that could not be captured at observation
+time cannot be recovered from a later frame.
+
+The separate Collector route can send session batches during the usual
+spacing delay, with a single allowance of up to 64 KiB across attempts,
+capped by the configured burst and including 1 KiB per request. Reducing
+the burst counts attempts already made, including requests in flight.
+Increasing it cannot restore credit or extend the deadline. Ordinary
+detail, business events and monitoring snapshots cannot spend this allowance.
+During a native direct flush, an observed short segment can keep its
+ordinary first-attempt timing and still pays its full byte cost.
+If a session record cannot fit, smaller records behind it wait in order.
+A primary upload waiting for its normal interval does not block a ready
+Collector batch.
+Cancelling a window close before cleanup grants no allowance. Upload pauses,
+identity checks, destination cooldowns and the shared upload slot still apply.
+Rebuild the game to pick up this change. A clean exit does not guarantee
+delivery, especially if the process is killed or a request is still in flight.
+
+### Host exit
 
 With a rebuilt Web host and a compatible Client, normal platform exit keeps the
 iframe and telemetry channel alive while the SDK samples the final duration
@@ -444,9 +766,11 @@ receipts are not carried into `host_exit`). Session observations keep their
 separate FIFO batches, host exit probes a configured separate Collector route
 first so local durable handoff can arm before direct control-plane traffic, and
 armed local host-handoff routes drain ahead of direct background traffic. The 50-event limit, configured hard body cap, shared 64 KiB terminal
-allowance and per-attempt overhead still apply. Direct exit batches also ship
+allowance and per-attempt overhead still apply. With count-limited admission off, direct exit batches ship
 any non-empty prefix prepared within the 2,000-microsecond frame budget instead
-of discarding and re-preparing the same large body. Event IDs, fields,
+of discarding and re-preparing the same large body. In count-limited mode,
+ordinary exit preparation also uses batch limits without a frame time cutoff.
+The exit deadline and byte allowance stay the same. Event IDs, fields,
 authentication, server retry deadlines and actual upload receipts are
 unchanged. Ordinary uploads and cancellable window departure retain their
 existing grouping. Existing hosts need no new capability; games must be rebuilt
@@ -477,20 +801,36 @@ Old hosts retain their existing exit behavior. An unresponsive SDK reaches
 the host's bounded fallback. Browser tab closure, process termination and network
 failure can still lose the final observations. Games add no exit handshake.
 
-Gameplay collection starts with a two-second observation grace before starting
-ordinary telemetry requests. Existing transport observations are read at most once
-per second without new probe packets. Known native send staging of at least
-1 KiB or at least two due simulation ticks immediately pauses new HTTP uploads
-and consuming reports. Active observed ENet traffic of at least 256 bytes/second
-on a link with RTT >=150 ms, protocol loss >=2%, or probe timeout >=10% also
-pauses conservatively. High baseline RTT alone is not proof of backlog; unknown
-activity stays unknown. Two seconds without renewed pressure allows upload to
-resume. Already submitted HTTP cannot be recalled, and unavailable native queue
-or activity counters cannot establish an idle link. With monitoring disabled,
-the automatic session pressure observer is absent and only the shared byte/rate
-limits apply.
+### Yielding to gameplay traffic
 
-No flush, retry or alternate telemetry destination bypasses this gate. During an observed session, ordinary error admission leaves room below the queue high-water mark for the pending health/incident report. A newly attached observer also sheds
+Client telemetry observes the current gameplay connection at most once per
+second. The initial two-second warmup still protects entry. Only a measured
+send queue of at least 1 KiB or two due simulation ticks starts another
+two-second pause of collection and HTTP. Further backlog observations within
+five seconds of the previous one cannot extend that pause. While backlog
+continues the existing conservative upload policy applies. Disconnect or a
+new physical peer clears the history.
+
+High latency or loss alone never stops collection or suspends the whole queue.
+The SDK has no direct measurement of spare bandwidth. On an active link (at least 256 B/s
+outgoing), any of RTT ≥150 ms, loss ≥2% or probe timeouts ≥10% makes the
+SDK queue snapshots and client errors
+to avoid competing with gameplay. A recent successful response within 200 ms
+from that destination during the busy period allows the next attempt. Session
+events, playtime and business events remain eligible under their usual rules.
+Already submitted requests cannot be recalled.
+
+When traffic subsides, link quality recovers or the sample expires after two
+seconds, deferred reports can upload on their original route. Retirement and
+exit also release the hold without extending shutdown. Each admitted snapshot
+keeps its own event ID, original timestamp and payload through deferral and
+retry. A later sample never replaces an earlier sample. Its normal expiry clock excludes time
+spent on a busy link, with at most one hour of busy-link retention including
+the configured lifetime. Error events retain wall-clock expiry. All of these
+reports still share the bounded queue. Closing the process, losing connectivity,
+changing accounts or exceeding queue capacity can lose queued reports.
+
+During an observed session, ordinary error admission leaves room below the queue high-water mark for the pending health/incident report. A newly attached observer also sheds
 only queued excess errors to restore that headroom. Its candidates stay local and
 unconsumed. When local submission explicitly rejects an incident snapshot,
 the next eligible report can carry its worst samples again. This does not force
@@ -502,30 +842,29 @@ lifecycle actions keep wall-clock expiry. Queue count/bytes, retry/auth policy a
 authoritative. Suspension accrues no upload credit. Resume does not refund attempted bytes or
 create extra credit. Recovery summaries retain cumulative `gameplay_paused_ms`
 so an upload gap is distinguishable from no observation.
-Active gameplay keeps the 1 KiB routine target, while a single health/incident
-event may use the configured hard body cap. The initial 4 KiB credit does not
-grant a full 1 MiB burst; a larger event waits for its complete byte cost.
+The fallback grouping policy keeps the 1 KiB target during active gameplay
+unless a fresh quiet sample permits expansion. A single health/incident
+event may use the configured hard body cap. Larger metered events must wait
+for their full cost even when the body cap is high.
 
-Existing conservative rate control also remains active. Three seconds of observed RTT >=350 ms, loss >=10%, or a known
-outgoing buffer >=16 KiB lowers upload credit to at most 256 bytes/second and
-spaces attempts by at least ten seconds. A telemetry backlog above 75% of its
-byte cap also selects this conservative mode. Ten seconds of healthy observed
-transport values restores its transport policy; absent counters are unavailable,
-not fabricated healthy values. A retired observer releases its pressure and
-unrefreshed transport pressure expires after five seconds. None of these
-observations changes simulation, movement, retransmission or gameplay authority.
+While measured gameplay backlog continues or the telemetry queue reaches
+75% of its byte cap, credit accrues at most 256 bytes/second and attempts
+are spaced by at least ten seconds. The initial pause accrues no credit.
+A clear sample releases transport congestion. Unrefreshed transport pressure
+expires after five seconds. These observations do not change movement,
+retransmission or gameplay authority.
 
 In conservative mode, consuming monitoring reports are refused until thirty
 seconds after the last admitted snapshot. Refusal preserves pending frame/interval
 observations rather than reporting zeros. Report admission also reserves enough
 free queue bytes for one configured bounded report before consuming its interval;
-an oversized identity or payload can still be rejected and counted. The queue keeps the newest pending snapshot for the same
-game/release/session/observer; older retries and reordered older submissions cannot
-displace it. A health snapshot is selected ahead of bulk error records, but still
+an oversized identity or payload can still be rejected and counted. Each queued report
+occupies its own slot and bytes, including during retries. A health snapshot is selected ahead of bulk error records, but still
 spends the same credit. Expired observations are discarded before submission. A deferred local warning
 summarizes expired event counts at most once per 30 seconds per owner. No event
-data is logged and the warning is excluded from error capture. Network recovery and explicit flush cannot bypass byte pacing or replay the whole
-backlog at once. Flush remains a deadline-bounded best-effort operation and may
+data is logged and the warning is excluded from error capture. Network
+recovery and explicit flush still respect active pacing and the shared
+upload slot. Flush remains a deadline-bounded best-effort operation and may
 return a timeout with unsent diagnostics.
 
 A normal snapshot keeps its complete sanitized payload, including every existing
@@ -548,13 +887,11 @@ routing identity are never truncated. A core that still exceeds a hard limit
 is rejected and counted before queue admission. Full counters remain local.
 
 Sampling still uses bounded rolling windows. Automatic client reports use the
-basic/diagnostic tiers; explicit and final reports retain full detail. Window
-P95 values are not averaged or merged into a new percentile, and pending
-snapshots still use latest-state coalescing rather than summing overlapping
-windows. The body, burst, queue and sustained-rate defaults above replace the
+basic/diagnostic tiers; explicit and final reports retain full detail. Reports in
+the same HTTP batch retain their individual windows and percentiles. The body, burst, queue and sustained-rate defaults above replace the
 earlier 2 KiB body / 4 KiB burst / 64 KiB queue / 512 bytes/second policy.
-Expiration and observed-pressure behavior remain unchanged; normal attempts
-are spaced by at least five seconds to avoid frequent HTTP overhead bursts.
+Health reports and retries keep their metered spacing. Fresh ordinary
+attempts do not extend that protected window during normal play.
 An identity envelope and required compact summaries that cannot fit the configured
 limit are still rejected and counted in `oversize_events`; identities are never
 truncated to reassign an observation. Arbitrary oversized events are dropped. Payload traversal visits
@@ -567,9 +904,11 @@ deduplication and captured identity scopes remain independent.
 
 `payload.telemetry_delivery` and the existing local telemetry statistics expose
 mode/reason, attempted JSON bytes, estimated upload bytes, retries, pending bytes,
-expired/overflow/oversize/coalesced events, suppressed reports, compaction and
+CPU refusals (`cpu_rejected_events`), capacity refusals (`overflow_events`),
+expired and oversized events, suppressed reports, compaction and
 snapshot construction and per-submit admission time counters (including rejected
-normalization work). They are cumulative for that telemetry owner and do not
+normalization work). The legacy `coalesced_events` field stays at zero.
+These counters are cumulative for that telemetry owner and do not
 claim remote acceptance. A later delivered snapshot includes loss counters when
 its diagnostic projection fits; a tighter projection can retain only the explicit
 omission markers, while full counters remain local. Missing uploads are not zero
@@ -812,12 +1151,11 @@ visibility is reported as `unknown`. These paths never evaluate JavaScript.
 
 ### Snapshot admission and redirect outcomes
 
-Replacing a queued monitoring snapshot is atomic across both HTTP destinations.
-Admission counts pending bytes minus replaceable queued bytes plus new bytes,
-and reuses the replaced event slots. A larger replacement that cannot fit keeps
-the old snapshot and its original route, age and occupancy. In-flight snapshots
-are never replaceable queue entries. Expiry and explicit queue-policy shrink
-remain separate loss-accounted transitions.
+Both HTTP destinations share the queue capacity. Each admitted monitoring
+snapshot keeps its own event ID, timestamp, route, slot and byte charge across
+retries. If a new snapshot cannot fit, earlier snapshots keep their places.
+Expiry and explicit queue-policy shrink remain separate loss-accounted
+transitions.
 
 At the byte high-water mark, or when the event cap is full, report admission
 refuses before taking metrics or quota, including the first health window. A

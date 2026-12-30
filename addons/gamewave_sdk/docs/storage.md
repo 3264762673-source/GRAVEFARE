@@ -260,9 +260,23 @@ Stop this player's producers before the first await, join outstanding work,
 and await actual write receipts. Retain final state before deleting a Character;
 do not resolve a replacement player by peer ID inside the callback.
 
-On a managed public or testing World, SDK stops gameplay, starts closing,
+On a managed public or testing World, the SDK stops gameplay, starts closing,
 awaits `save_player`, saves optional `world_state`, confirms SDK record writes,
-and only then completes departure. Failed, unknown, malformed or unfinished
+and only then completes departure. If the same account rejoins and leaves
+before the game calls `player_for_peer()`, the callback still receives a fresh
+`GamePlayer` for that stay. Use the argument supplied to each callback.
+An unfinished `update()` on this player's `user_<account>` key can block
+confirmation even while it is queued or reading the initial record.
+Await these tasks before returning from `save_player`.
+When `world_state` and `save_player` are used together, a successful callback
+can finish while the same Visit's activation or periodic checkpoint is still
+writing. The server waits within the original save deadline, including checks
+of an earlier receipt, reads and conflict retries. It then saves the final
+snapshot. Waiting adds no fixed delay or extra request. A cancelled transform,
+failed write or missing confirmation blocks departure. During a transfer,
+this protection starts when the player is frozen for cleanup. Previously
+confirmed transfer writes do not block it.
+Failed, unknown, malformed or unfinished
 results block successful departure/drain; the SDK does not blindly rerun game
 callbacks. Confirm unknown writes using their original receipts as described
 below. When the callback succeeds, the SDK stops accepting new updates
@@ -293,10 +307,14 @@ fresh authorization. If a delayed admission can no longer be verified, the
 SDK reports a retryable admission failure. Use the normal entry flow again.
 Existing simultaneous live connections retain their account CAS behavior.
 
-A backend `EXPIRED` response alone does not confirm saving. The SDK can release
+A backend `CLOSED` or `EXPIRED` response alone does not confirm saving. The SDK can release
 a terminal local Visit only after its game save already succeeded and all SDK
 record writes are independently confirmed, or if that candidate never started
-game work. A game that configured neither persistence nor a personal save
+game work. If the Visit ends during first entry, an empty, validated read
+can still finish after the terminal report. With no personal save callback,
+`WorldPersistence` can discard that untouched first entry before its first
+write starts. Failed reads, existing records and started writes do not qualify.
+A game that configured neither persistence nor a personal save
 callback has no game-save obligation; its SDK record writes still must settle.
 The checkpoint barrier includes both the main record and pending transfer
 sidecar. In-flight or unknown writes keep blocking after expiry; the SDK only
@@ -869,7 +887,15 @@ depth, number or size checks.
 A correlated CAS `CONFLICT` receipt proves that attempt did not mutate data.
 It is returned to the caller, but does not count as an unconfirmed/failed write
 in the final drain summary. The caller must still retry or fail its required
-business save; a conflict is never a successful commit. Other failed writes and
+business save; a conflict is never a successful commit. A definite
+`PLAYER_OWNER_FENCED` rejection caused by ownership transfer (`seat_inactive`,
+`not_current_client`, `held_elsewhere`, or a correlated `rejected` receipt for
+`PLAYER_OWNER_FENCED`) follows the same drain-summary rule: nothing was written
+and another client or server now holds that account's save authority, so this
+runtime cannot confirm that account at World drain. The rejection is still
+returned to the caller and still fails an active departure or transfer save if
+observed there. `PLAYER_OWNER_FENCED` with `owner_unavailable` (or without a
+transfer reason or correlated rejected receipt), other failed writes and
 unknown outcomes continue to block a successful World drain.
 
 | Code | When | What the game does |

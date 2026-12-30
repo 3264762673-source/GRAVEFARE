@@ -5,7 +5,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 // Flaking two-tone limewash over the old warehouse masonry. Pick one
 // gravity-aligned projection per face, including the sill and door returns.
-uniform sampler2D brick : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D brick : source_color, repeat_enable, filter_linear_mipmap;
 varying vec2 wall;
 varying float elevation;
 

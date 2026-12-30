@@ -126,6 +126,11 @@ func flush() -> SdkDataResult:
 func visit_state(visit_id: String) -> String:
 	return _visits[visit_id].state if _visits.has(visit_id) else ""
 
+func _close_started(visit_id: String) -> bool:
+	var visit: WorldVisit = _visits.get(visit_id)
+	# A local close may still be waiting for a previous heartbeat to finish.
+	return visit != null and (visit.desired in ["CLOSING", "CLOSED", "EXPIRED"] or visit.state in ["CLOSING", "CLOSED", "EXPIRED"])
+
 func retire_visit(visit_id: String) -> void:
 	if not _visits.has(visit_id): return
 	_retired_visits[visit_id] = true

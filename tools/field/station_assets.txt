@@ -1,0 +1,3 @@
+assets/models/Spanwatch/Stamp.res
+assets/models/V2-BOLTER/V2-BOLTER_0.jpg
+assets/models/V2-CHAINSWORD/V2-CHAINSWORD_0.jpg

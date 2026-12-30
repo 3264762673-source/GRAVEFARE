@@ -3,7 +3,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://assets/client/greyline/breakage/age.gdshaderinc"
 #include "res://game/greyline/paving/scale.gdshaderinc"
 
-uniform sampler2D surface_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D surface_texture : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D normal_map : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform int finish : hint_enum("Iron", "Copper", "Red", "Cast", "Signal", "Vault") = 0;

@@ -122,6 +122,10 @@ func observe_cleanup(snapshots: Array[WorldTransferSnapshot]) -> void:
 
 func _cleanup(snapshot: WorldTransferSnapshot, visit_id: String, role: String, generation: int) -> void:
 	if not _enabled or generation != _generation or _cleanup_busy.get(snapshot.transfer_id, false): return
+	if not _runtime._world_runtime_authorized(): return
+	# A preparing arrival cannot be frozen yet. Leave the one-shot close hook
+	# available for the next matching control poll, even after peer departure.
+	if _runtime._world_session != null and not _runtime._world_session.preparation_quiesced(visit_id): return
 	_cleanup_busy[snapshot.transfer_id] = true
 	if _retirement_callback.is_valid() and not _cleanup_retired.has(visit_id) and _runtime.world_visit_identity(visit_id) != null:
 		_cleanup_retired[visit_id] = true
@@ -133,7 +137,7 @@ func _cleanup(snapshot: WorldTransferSnapshot, visit_id: String, role: String, g
 		for arrival: Arrival in _arrivals.values():
 			if arrival.visit_id == visit_id: context._deadline_ticks_ms = mini(context._deadline_ticks_ms, arrival.deadline)
 		await _retirement_callback.call(visit_id, context)
-		if generation != _generation or not _enabled: return
+		if generation != _generation or not _enabled or not _runtime._world_runtime_authorized(): return
 	var retired: Variant = _quiescence_query.call(visit_id)
 	if not retired is WorldTransferRetirement or not retired.confirmed:
 		_cleanup_busy.erase(snapshot.transfer_id)

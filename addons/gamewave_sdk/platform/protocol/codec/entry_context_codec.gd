@@ -33,6 +33,11 @@ static func runtime_app(raw: Variant) -> Dictionary:
 			result[key] = text
 	if raw.get("client_type") in ["web", "pc_client", "mobile_app"]: result.client_type = raw.client_type
 	if raw.get("start_type") in ["solo", "leader", "membership"]: result.start_type = raw.start_type
+	# Keep the action with its Host attempt. A trigger alone must not freeze an empty launch.
+	var trigger: Variant = raw.get("trigger_type")
+	if result.has("play_attempt_id") and trigger is String and trigger in [
+			"manual", "auto_attribution_popup", "auto_preview_countdown", "follow", "unknown"]:
+		result.trigger_type = trigger
 	for key: String in ["start_time", "start_click_time"]:
 		var value: Variant = raw.get(key)
 		if value is float and value > 0 and value < 1e15 and floor(value) == value: value = int(value)

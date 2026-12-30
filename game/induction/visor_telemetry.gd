@@ -26,14 +26,13 @@ func sample(key: String, at: float, inset: Vector4, lens: Camera3D) -> void:
 	_time = at
 	_inset = inset
 	var edge := 43.0 * (1.0 - smoothstep(61.6,63.65,at))
-	var top := maxf(inset.y,edge)
-	var span := size - Vector2(inset.x+inset.z,top+maxf(inset.w,edge))
+	var span := size - Vector2(0, edge * 2.0)
 	var power := smoothstep(Front.HELMET,5.74,at)*(1.-smoothstep(12.02,12.53,at))
 	power += smoothstep(14.36,15.18,at)*(1.-smoothstep(61.8,63.61,at))
 	_flight.visible = power > 0.0 and span.y > 1.0
 	if _flight.visible:
 		_flight.modulate.a = power
-		_flight.film_frame(lens,Rect2(Vector2(inset.x,top),span),at)
+		_flight.film_frame(lens, Rect2(Vector2(0, edge), span), at, inset)
 	queue_redraw()
 
 
@@ -41,6 +40,19 @@ func clear() -> void:
 	_key = ""
 	_flight.hide()
 	queue_redraw()
+
+
+func _roster_scale(area: Vector2) -> float:
+	# Keep the top of the squad list below Skip, even on a short landscape
+	# viewport. The radio panel and the last reply extend 505 units below it.
+	return minf(1.10, minf(area.x / 1250.0, (area.y - 142.0) / 541.0))
+
+
+func caption_margin() -> float:
+	if _key.is_empty() or _time < SQUAD_ON or _time >= SQUAD_OFF:
+		return 0.0
+	var area := size - Vector2(_inset.x + _inset.z, _inset.y + _inset.w)
+	return 356.0 * _roster_scale(area) + 12.0
 
 
 func _draw() -> void:
@@ -65,8 +77,8 @@ func _draw() -> void:
 			_head(5,45,0.,LINK,fade*.84)
 	elif _time >= SQUAD_ON and _time < SQUAD_OFF:
 		# Keep the squad in place even while an outside channel is open.
-		var k := zoom*.91
-		anchor = Vector2(size.x-_inset.z-356*k,_inset.y+area.y*.20)
+		var k := _roster_scale(area)
+		anchor = Vector2(size.x - _inset.z - 356.0 * k, _inset.y + 122.0 + 36.0 * k)
 		draw_set_transform(anchor,0.,Vector2.ONE*k)
 		_roster()
 		if (Front.PTT[0][0] <= _time and _time < 42.4) or _time >= INCOMING:
@@ -90,7 +102,8 @@ func _head(i: int, y: float, focus: float, ink: Color, fade: float) -> void:
 	var side := 36.+14.*focus
 	_plate(y,side+6,ink,fade)
 	var box := Rect2(6,y+3,side,side)
-	draw_texture_rect_region(HEADS,box,Rect2(i*192,0,192,192),Color(PAPER,fade))
+	var cell := HEADS.get_size() / Vector2(6, 1)
+	draw_texture_rect_region(HEADS, box, Rect2(Vector2(i * cell.x, 0), cell), Color(PAPER, fade))
 	draw_rect(box,Color(ink,fade*.61),false,1.)
 	var x := side+17.
 	_text("%02d" % (i+1),x,y+27,15,Color(ink,fade),25)

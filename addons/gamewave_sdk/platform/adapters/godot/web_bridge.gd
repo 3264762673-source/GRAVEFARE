@@ -6,6 +6,7 @@ extends Node
 
 const PROTOCOL_VERSION := 1
 const AgentContract := preload("res://addons/gamewave_sdk/platform/contracts/common/agent_contract.gd")
+const _RandomBytes := preload("res://addons/gamewave_sdk/platform/contracts/common/random_bytes.gd")
 const MAX_REQUEST_ID_LENGTH := 256
 const MAX_NONCE_LENGTH := 256
 const MAX_GAME_ID_LENGTH := 256
@@ -278,7 +279,8 @@ func accept_host_context(context: Dictionary, host_origin: String = "") -> SdkDa
 ## Native adapters supply only source_is_parent, origin and data.
 ## JavaScript event objects never cross this boundary.
 func receive_event(event: Dictionary) -> SdkDataResult:
-	var source_is_parent := bool(event.get("source_is_parent", false))
+	var raw_parent: Variant = event.get("source_is_parent", false)
+	var source_is_parent: bool = raw_parent is bool and raw_parent
 	var origin := _normalize_origin(str(event.get("origin", "")))
 	var data: Variant = event.get("data", {})
 	if data is String:
@@ -341,12 +343,12 @@ func _existing_host_context(message: Dictionary) -> Dictionary:
 	if request_id == "":
 		request_id = expected_request_id
 	if request_id == "":
-		request_id = "host-%s" % Crypto.new().generate_random_bytes(16).hex_encode()
+		request_id = "host-%s" % _RandomBytes.hex_or_fallback(16)
 	var normalized := {
 		"type": "gamewave:init",
 		"version": PROTOCOL_VERSION,
 		"request_id": request_id,
-		"nonce": Crypto.new().generate_random_bytes(16).hex_encode(),
+		"nonce": _RandomBytes.hex_or_fallback(16),
 		"expires_at": Time.get_unix_time_from_system() + 60.0,
 		"token": str(context.get("access_token", "")),
 		"game_id": str(context.get("game_id", "")),
@@ -568,7 +570,8 @@ func _on_javascript_message(args: Array) -> void:
 	var encoded := str(args[0])
 	var event := JSON.parse_string(encoded)
 	if event is Dictionary:
-		if bool(event.get("standalone", false)):
+		var raw_standalone: Variant = event.get("standalone", false)
+		if raw_standalone is bool and raw_standalone:
 			accept_host_context(event.get("data", {}) if event.get("data", {}) is Dictionary else {}, str(event.get("origin", "")))
 		else:
 			receive_event(event)

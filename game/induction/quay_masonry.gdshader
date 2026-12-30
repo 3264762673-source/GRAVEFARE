@@ -1,7 +1,7 @@
 shader_type spatial;
-uniform sampler2D blocks : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
-uniform sampler2D joints : hint_normal,filter_linear_mipmap_anisotropic,repeat_enable;
-uniform sampler2D grit : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D blocks : source_color,filter_linear_mipmap,repeat_enable;
+uniform sampler2D joints : hint_normal,filter_linear_mipmap,repeat_enable;
+uniform sampler2D grit : source_color,filter_linear_mipmap,repeat_enable;
 varying vec2 wall;
 varying float course;
 void vertex(){

@@ -2,6 +2,8 @@
 class_name ChatScope
 extends RefCounted
 
+const _RandomBytes := preload("res://addons/gamewave_sdk/platform/contracts/common/random_bytes.gd")
+
 ## Logical audiences; SERVER remains runtime-local. A missing audience never falls back to SERVER.
 ## [constant SERVER] reaches every chat subscriber of this server. [constant ROOM] and [constant RUN] reach the player's current room and run. [constant MAP] reaches the players in the same map. [constant WORLD] needs a shared World chat binding and is unavailable otherwise.
 enum { SERVER, ROOM, RUN, WORLD, MAP }
@@ -30,7 +32,7 @@ static func identifier(value: Variant) -> bool:
 
 ## Returns a new random 32-character hexadecimal identifier.
 static func id() -> String:
-	return Crypto.new().generate_random_bytes(16).hex_encode()
+	return _RandomBytes.hex_or_fallback(16)
 
 ## Returns true if [param value] is a well-formed history cursor: two decimal numbers joined by [code]-[/code], each within unsigned 64-bit range.
 static func cursor_valid(value: Variant) -> bool:

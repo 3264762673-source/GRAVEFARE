@@ -6,7 +6,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 // The car, retracting seals and pivoting ramp use the face of the stock
 // before animation. Only the fixed drawer banks share a wall-wide stain.
-uniform sampler2D plate : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D plate : source_color, repeat_enable, filter_linear_mipmap;
 uniform sampler2D relief : hint_normal, repeat_enable, filter_linear_mipmap;
 uniform sampler2D grain : hint_roughness_r, repeat_enable, filter_linear_mipmap;
 uniform vec3 coat : source_color = vec3(.202, .249, .275);

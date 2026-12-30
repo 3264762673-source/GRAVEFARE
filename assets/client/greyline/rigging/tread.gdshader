@@ -6,7 +6,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 // Unsubdivided loading plates use metre dimensions in their local frame.
 // Keep the wear tracks parallel as the surface pitches and reverses.
-uniform sampler2D forge : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D forge : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool landing = false;
 uniform bool departure = false;
 varying vec2 plate;

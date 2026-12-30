@@ -25,6 +25,7 @@ signal _initialization_observed(result: SdkDataResult)
 signal _start_finished(result: SdkDataResult)
 signal _leave_finished(result: SdkDataResult)
 signal _retirement_finished
+signal _host_exit_committed
 
 const MultiplayerProtocol := preload("res://addons/gamewave_sdk/platform/protocol/clients/multiplayer_client.gd")
 const ConnectionCodec := preload("res://addons/gamewave_sdk/platform/protocol/codec/connection_codec.gd")
@@ -40,6 +41,9 @@ const ENTRY_PROCESS_GAP_MSEC := 10000
 ## lobby reconnect window. Keep entry alive while the replacement starts.
 const WORLD_ENTRY_RETRY_WINDOW_MSEC := 90000
 const REJOIN_CONFLICT_WINDOW_MSEC := 30000
+# Leave time for the last request and its response, plus timer/frame jitter.
+const REJOIN_CONFLICT_REQUEST_RESERVE_MSEC := 250
+const REJOIN_CONFLICT_MIN_DISPATCH_MSEC := 100
 const REENTER_LEAVE_TIMEOUT_MSEC := 5000
 const WORLD_ENTRY_RETRY_DELAYS := [0.5, 1.0, 2.0, 3.0, 5.0]
 
@@ -60,6 +64,13 @@ static func current_transport_state(platform: Node) -> String:
 		return "disconnected"
 	return entry._peer_session.current_transport_state()
 
+static func _world_gameplay_scope(platform: Node, recovering_only: bool) -> String:
+	var owner: WeakRef = _owners.get(platform.get_instance_id())
+	var entry: PlatformSessionEntry = owner.get_ref() if owner != null else null
+	if not is_instance_valid(entry) or not entry._route_recovering.is_valid(): return ""
+	if recovering_only and not entry._route_recovering.call(): return ""
+	return entry._entry_observation_scope(platform, platform.net_session.connection_context)
+
 static func _world_gameplay_snapshots_fresh(platform: Node, fallback: bool = false) -> bool:
 	var owner: WeakRef = _owners.get(platform.get_instance_id())
 	var entry: PlatformSessionEntry = owner.get_ref() if owner != null else null
@@ -68,10 +79,35 @@ static func _world_gameplay_snapshots_fresh(platform: Node, fallback: bool = fal
 	return not entry._entry_observation_scope(platform, platform.net_session.connection_context).is_empty() \
 		and entry._gameplay_snapshots_fresh.call()
 
+# Snapshot the entry owner before user callbacks can install a successor.
+static func _capture_host_exit_entry(platform: Node) -> WeakRef:
+	return _owners.get(platform.get_instance_id())
+
+static func _host_exit_entry_current(platform: Node, captured: WeakRef) -> bool:
+	var current: WeakRef = _capture_host_exit_entry(platform)
+	# Explicit local close during the exit listener is fine; a successor is not.
+	return current == null or current.get_ref() == null \
+		or (captured != null and captured.get_ref() == current.get_ref())
+
+func _commit_host_exit() -> void:
+	if not is_instance_valid(_platform) or not _platform is Lifecycle or not _platform._shutdown_started:
+		return
+	var owner := _capture_host_exit_entry(_platform)
+	if _closed or _leave_started or not _owns_scope or owner == null or owner.get_ref() != self \
+			or not _connection_owned or _connection_key.is_empty() \
+			or _connection_key != _platform.game.current_connection_key() or _bound_net_session != _platform.net_session:
+		return
+	# Mark the local retirement before invoking the gameplay wrapper. Its
+	# close() may reenter cancel(); the platform owns shared cleanup now.
+	_host_exit_retiring = true
+	_host_exit_committed.emit()
+	_retire(_cancelled())
+
 var _platform: Node
 var _platform_id := 0
 var _options: Dictionary
 var _gameplay_snapshots_fresh: Callable
+var _route_recovering: Callable
 var _initialization_current: Callable
 var _peer_session: Node
 var _departing_peer: Node
@@ -99,12 +135,16 @@ var _initial_peer_resume_deadline := 0
 var _result: SdkDataResult
 var _initialization_result: SdkDataResult
 var _retiring := false
+var _host_exit_retiring := false
 var _leave_started := false
 var _leave_result: SdkDataResult
 var _entry_delay_wait: _BoundedLeaveWait
 var _reenter_leave_timeout_msec := REENTER_LEAVE_TIMEOUT_MSEC
 var _departure_socket := Callable()
 var _caller_explicit_target := false
+var _transfer_rejoin_key := ""
+var _transfer_epoch_refused := false
+var _transfer_history: Dictionary = {}
 var _rejoin_checked := false
 var _is_rejoin_attempt := false
 var _pending_reentry_cancel := Callable()
@@ -157,6 +197,11 @@ var _transfer_server_confirmed := false
 var _transfer_arrival_confirmed := true
 var _transfer_cancel_pending := false
 
+func _notify_world_snapshot_recovered() -> void:
+	if not is_instance_valid(_platform) or not _platform.has_method("_on_world_snapshot_recovered"): return
+	var scope := _entry_observation_scope(_platform, _platform.net_session.connection_context)
+	if not scope.is_empty(): _platform._on_world_snapshot_recovered(scope)
+
 # Internal passive scope for the actual entry and peer generation. This does
 # not prepare a connection, change readiness, or retain credentials in telemetry.
 func _entry_observation_scope(platform: Node, connection: ConnectionContext) -> String:
@@ -185,12 +230,13 @@ func _init(platform: Node = null, options: Dictionary = {}) -> void:
 		_invalid_game_room_entry = true
 	_gameplay_snapshots_fresh = _options.get("_world_gameplay_snapshots_fresh", Callable())
 	_options.erase("_world_gameplay_snapshots_fresh")
+	_route_recovering = _options.get("_world_route_recovering", Callable())
+	_options.erase("_world_route_recovering")
 	_options.erase("_game_room_bootstrap")
 	_caller_explicit_target = not str(_options.get("world_shard_id", "")).strip_edges().is_empty() \
 		or not str(_options.get("session_id", "")).strip_edges().is_empty() \
 		or _options.has("expected_runtime_epoch") or _options.has("wake_if_dormant") \
-		or _options.has("shard_policy") or _game_room_entry != null \
-		or bool(_options.get("world_transfer", false))
+		or _options.has("shard_policy") or _game_room_entry != null
 
 ## Repeated callers share the same entry operation and receive detached results.
 ## Success is a connection setup milestone, not gameplay readiness. GameSession
@@ -205,6 +251,8 @@ func start_session() -> SdkDataResult:
 		return _finish(_cancelled())
 	if not is_instance_valid(_platform) or not is_inside_tree():
 		return _finish(SdkDataResult.failure("PLATFORM_UNAVAILABLE", "A live Platform and SceneTree are required", 503))
+	if _platform is Lifecycle and _platform._shutdown_started:
+		return _finish(_cancelled())
 	_world_shard_id = str(_options.get("world_shard_id", "")).strip_edges()
 	_session_id = str(_options.get("session_id", "")).strip_edges()
 	# An explicit WorldShard overrides launch defaults; two explicit targets fail.
@@ -338,8 +386,10 @@ func _ensure_rejoin_state() -> Dictionary:
 	var raw_lobby_rev: Variant = _platform.get("_lobby_return_revision")
 	var lobby_rev := int(raw_lobby_rev) if raw_lobby_rev is int else 0
 	var history: Dictionary = _rejoin_history.get(_platform_id, {})
-	if history.is_empty() or int(history.get("auth_generation", -1)) != auth_gen or int(history.get("lobby_revision", 0)) != lobby_rev:
+	if history.is_empty() or int(history.get("auth_generation", -1)) != auth_gen or int(history.get("lobby_revision", 0)) != lobby_rev \
+			or history.get("transfer_selection", "") != _transfer_rejoin_key:
 		history = {
+			"transfer_selection": _transfer_rejoin_key,
 			"auth_generation": auth_gen,
 			"lobby_revision": lobby_rev,
 			"attempts": 0,
@@ -350,11 +400,13 @@ func _ensure_rejoin_state() -> Dictionary:
 		_rejoin_history[_platform_id] = history
 	if not _rejoin_checked:
 		_rejoin_checked = true
-		var raw_rejoin: Variant = _platform.launch_context.get("world_rejoin", false)
-		var host_rejoin: bool = raw_rejoin is bool and raw_rejoin
-		_is_rejoin_attempt = int(history.get("attempts", 0)) > 0 or host_rejoin
+		_is_rejoin_attempt = int(history.get("attempts", 0)) > 0 or _host_requests_rejoin()
 		history["attempts"] = int(history.get("attempts", 0)) + 1
 	return history
+
+func _host_requests_rejoin() -> bool:
+	var intent: Variant = _platform.launch_context.get("world_rejoin", false)
+	return intent is bool and intent
 
 func _is_pinned_entry_source() -> bool:
 	var returned: Variant = _platform.get("_returned_to_lobby")
@@ -371,10 +423,50 @@ func _allows_rejoin_epoch_relax(world_options: Dictionary = {}) -> bool:
 	return not bool(_options.get("map_routing", false)) and not bool(world_options.get("map_routing", false))
 
 func _allows_rejoin_shard_fallback(world_options: Dictionary = {}) -> bool:
-	return _allows_rejoin_epoch_relax(world_options) and not _is_pinned_entry_source()
+	return not bool(_options.get("world_transfer", false)) and _allows_rejoin_epoch_relax(world_options) and not _is_pinned_entry_source()
+
+func _selection_key(selected: WorldEntryTarget) -> String:
+	var context: Dictionary = _platform.launch_context
+	# The issued client and realtime session identify a Web frame even when
+	# the host keeps attribution and Party identifiers out of game context.
+	return JSON.stringify([selected.to_wire(), _platform.auth.generation, _platform.get("_lobby_return_revision"),
+		_platform.auth.client_instance_id, _platform.auth.realtime_session_id, context.get("channel", ""),
+		context.get("network_region_id", ""), context.get("entry_source", ""), context.get("party_departure_id", ""),
+		context.get("start_session_id", ""), context.get("play_attempt_id", "")])
+
+func _transfer_selection_current() -> bool:
+	if _closed or not is_instance_valid(_platform) or _transfer_rejoin_key.is_empty() \
+			or not is_same(_rejoin_history.get(_platform_id), _transfer_history):
+		return false
+	var selected := WorldEntryTarget.from_selection(_platform.launch_context)
+	return selected != null and _selection_key(selected) == _transfer_rejoin_key
+
+func _allows_managed_rejoin() -> bool:
+	return not _caller_explicit_target and (not bool(_options.get("world_transfer", false)) or _transfer_selection_current())
+
+func _is_rejoin_epoch_refusal(code: String) -> bool:
+	# Availability and fencing alone do not establish a new host-selected generation.
+	if bool(_options.get("world_transfer", false)):
+		return code == "WORLD_GENERATION_CHANGED"
+	return code in ["WORLD_GENERATION_CHANGED", "WORLD_NOT_JOINABLE", "RUNTIME_FENCED"]
+
+func _web_retry_required() -> bool:
+	return OS.has_feature("web")
+
+func _confirm_web_retry(shard: String, epoch: int) -> bool:
+	var bridge := await GameWave.host_bridge()
+	if not is_instance_valid(bridge) or not _transfer_selection_current(): return false
+	return await bridge._confirm_world_retry(shard, epoch)
+
+func _may_drop_transfer_epoch() -> bool:
+	if _transfer_rejoin_key.is_empty(): return true
+	if not _transfer_selection_current(): return false
+	if not _web_retry_required(): return true
+	var allowed := await _confirm_web_retry(_world_shard_id, int(_options.get("expected_runtime_epoch", 0)))
+	return allowed and _transfer_selection_current()
 
 func _record_rejoin_success(shard_id: String) -> void:
-	if _caller_explicit_target or shard_id.is_empty():
+	if not _allows_managed_rejoin() or shard_id.is_empty():
 		return
 	var history := _ensure_rejoin_state()
 	if history.is_empty():
@@ -384,12 +476,12 @@ func _record_rejoin_success(shard_id: String) -> void:
 	history["shard_unavailable"] = false
 
 func _record_rejoin_failure(error_code: String, had_epoch: bool) -> void:
-	if _caller_explicit_target or error_code.is_empty():
+	if not _allows_managed_rejoin() or error_code.is_empty():
 		return
 	var history := _ensure_rejoin_state()
 	if history.is_empty():
 		return
-	if had_epoch and error_code in ["WORLD_GENERATION_CHANGED", "WORLD_NOT_JOINABLE", "RUNTIME_FENCED"]:
+	if had_epoch and _is_rejoin_epoch_refusal(error_code):
 		history["epoch_failed"] = true
 		if not _world_shard_id.is_empty():
 			history["world_shard_id"] = _world_shard_id
@@ -425,7 +517,8 @@ func _adopt_host_world_selection(release_id: String) -> SdkDataResult:
 	# placement without selecting an instance at all.
 	if _invalid_game_room_entry or (_game_room_entry != null and not _game_room_entry.current(_platform, release_id, _options)):
 		return SdkDataResult.failure("GAME_ROOM_CANCELLED", "Room selection lost its control owner or target binding", 409)
-	var history := _ensure_rejoin_state()
+	_transfer_rejoin_key = ""
+	_transfer_epoch_refused = false
 	_rejoin_implicit_prior_shard = false
 	if _game_room_entry != null:
 		_options.erase("shard_policy")
@@ -448,12 +541,21 @@ func _adopt_host_world_selection(release_id: String) -> SdkDataResult:
 		# identity/release/region. Plain GameSession callers retain strict matching.
 		if _game_room_entry != null:
 			return null
-		if not _caller_explicit_target and _is_rejoin_attempt and not selected.map_routing:
+		# Registering room scenes enables transfers without choosing a destination.
+		# A refusal applies only to a later start with the same host selection.
+		if bool(_options.get("world_transfer", false)) and not _caller_explicit_target \
+				and _session_id.is_empty() and not selected.map_routing and _allows_rejoin_epoch_relax():
+			_transfer_rejoin_key = _selection_key(selected)
+		var history := _ensure_rejoin_state()
+		_transfer_history = history
+		if _allows_managed_rejoin() and _is_rejoin_attempt and not selected.map_routing:
 			_options["map_routing"] = false
-			if bool(history.get("shard_unavailable", false)) and not _is_pinned_entry_source():
+			if bool(history.get("shard_unavailable", false)) and _allows_rejoin_shard_fallback():
 				_apply_same_region_fallback()
 				return null
-			if bool(history.get("epoch_failed", false)) or not str(history.get("world_shard_id", "")).is_empty():
+			if not _transfer_rejoin_key.is_empty():
+				_transfer_epoch_refused = bool(history.get("epoch_failed", false))
+			elif bool(history.get("epoch_failed", false)) or not str(history.get("world_shard_id", "")).is_empty():
 				_world_shard_id = selected.world_shard_id
 				_options.erase("shard_policy")
 				_options.erase("expected_runtime_epoch")
@@ -469,18 +571,31 @@ func _adopt_host_world_selection(release_id: String) -> SdkDataResult:
 			_options.erase("expected_runtime_epoch")
 		_options["wake_if_dormant"] = selected.wake_if_dormant
 		_options["map_routing"] = selected.map_routing
-	elif not _caller_explicit_target and _is_rejoin_attempt:
-		var prior_shard := str(history.get("world_shard_id", "")).strip_edges()
-		if not prior_shard.is_empty() and not bool(history.get("shard_unavailable", false)) and not bool(_options.get("map_routing", false)):
-			_world_shard_id = prior_shard
-			_rejoin_implicit_prior_shard = true
-			_options.erase("shard_policy")
+	else:
+		var history := _ensure_rejoin_state()
+		if _allows_managed_rejoin() and _is_rejoin_attempt:
+			var prior_shard := str(history.get("world_shard_id", "")).strip_edges()
+			if not prior_shard.is_empty() and not bool(history.get("shard_unavailable", false)) and not bool(_options.get("map_routing", false)):
+				_world_shard_id = prior_shard
+				_rejoin_implicit_prior_shard = true
+				_options.erase("shard_policy")
 	return null
 
-func _control_entry_options(options: Dictionary) -> bool:
+# Room scenes enable future transfers even when the Host is simply reopening
+# the original World. A split join would rebind its disconnected controller
+# before MPS can check the old admission and queue the new one behind its save.
+func _room_control_rejoin(options: Dictionary) -> bool:
+	return _options.has("room_scenes") and _transfer_id.is_empty() and not _web_retry_required() \
+		and "udp" in _options.get("supported_transports", []) and _host_requests_rejoin() \
+		and not _transfer_epoch_refused and options.has("expected_runtime_epoch") \
+		and _transfer_selection_current()
+
+func _control_entry_options(options: Dictionary, negotiated: bool = false) -> bool:
 	if str(options.get("release_id", "")).is_empty() \
-			or bool(options.get("map_routing", false)) or bool(_options.get("world_transfer", false)) \
+			or bool(options.get("map_routing", false)) \
 			or _options.has("grant_timeout_seconds") or _options.has("idempotency_key"):
+		return false
+	if bool(_options.get("world_transfer", false)) and (not negotiated or not _room_control_rejoin(options)):
 		return false
 	if options.has("shard_policy"):
 		return options.shard_policy == "idle" and _world_shard_id.is_empty() \
@@ -498,7 +613,7 @@ func _stage_initial_world_entry(provider: RefCounted, config: Dictionary) -> boo
 	if _initial_world_request != null:
 		return _initial_world_provider == provider
 	var release_id := str(config.get("release_id", ""))
-	if _adopt_host_world_selection(release_id) != null:
+	if _adopt_host_world_selection(release_id) != null or _transfer_epoch_refused:
 		return false
 	var world_options := _options.duplicate(true)
 	world_options["release_id"] = release_id
@@ -558,6 +673,14 @@ func _abandon_reentry(failure: SdkDataResult = null) -> SdkDataResult:
 func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 	var auth_generation: int = _platform.auth.generation
 	_world_entry_auth_generation = auth_generation
+	if _transfer_epoch_refused:
+		# Never dispatch even a staged request before the current Host has
+		# checked its own departure. Older Web hosts retain the strict pin.
+		if not await _may_drop_transfer_epoch():
+			if not _transfer_selection_current(): return _cancelled()
+			return SdkDataResult.failure("WORLD_GENERATION_CHANGED", "Reopen the selected World from the host", 409)
+		_options.erase("expected_runtime_epoch")
+		_options.erase("wake_if_dormant")
 	var world_options := {"release_id": configuration.get("release_id", ""), "world_shard_id": _world_shard_id}
 	if _options.has("expected_runtime_epoch"):
 		world_options["expected_runtime_epoch"] = _options.expected_runtime_epoch
@@ -593,9 +716,10 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 		_clear_initial_world_entry()
 		return staged_terminal.copy()
 	var use_control_entry: bool = control_provider is MultiplayerOnlineProvider \
-		and _control_entry_options(world_options) \
+		and _control_entry_options(world_options, true) \
 		and (staged_dispatched or (not world_options.has("shard_policy") \
 			and control_provider._supports_world_control_entry(not _world_shard_id.is_empty())))
+	var room_rejoin := use_control_entry and not _transfer_rejoin_key.is_empty()
 	var control_entry_id := str(staged.command_id) if staged_dispatched else "world-entry-%d-%d-%d" % [get_instance_id(), Time.get_ticks_msec(), randi()]
 	var control_attempts := 0
 	var conflict_deadline := 0
@@ -607,6 +731,8 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 	var current_control := func() -> bool:
 		return not _closed and is_instance_valid(_platform) and _platform.auth.generation == auth_generation \
 			and control_provider == _platform.lobby.provider and _platform.auth.realtime_session_id == control_session \
+			and (not room_rejoin or (_host_requests_rejoin() and _transfer_selection_current() \
+				and control_provider.control_identity_matches(_platform.auth.principal.get("user_id", ""), _platform.auth.client_instance_id, control_session))) \
 			and control_region == (_platform.client.network_region.id if _platform.client.network_region != null else "")
 	while not _closed:
 		while _world_control_pending and not _closed:
@@ -626,7 +752,9 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 			entry_deadline = int(staged.deadline_msec)
 		if conflict_failure != null:
 			entry_deadline = mini(entry_deadline, conflict_deadline)
-			if Time.get_ticks_msec() >= entry_deadline: return _abandon_reentry(conflict_failure)
+			if _world_control_revision > 0: entry_deadline = mini(entry_deadline, _world_control_deadline)
+			if entry_deadline - Time.get_ticks_msec() <= REJOIN_CONFLICT_MIN_DISPATCH_MSEC:
+				return _abandon_reentry(conflict_failure)
 			if not current_control.call() or _world_generation != _platform.world.context_generation():
 				return _relinquish_world_ownership(SdkDataResult.failure("CONNECTION_CANCELLED", "World re-entry lost ownership", 409))
 		var revision := _world_control_revision
@@ -666,6 +794,8 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 			entered = await _platform.world.enter_game(_platform.sdk_config.game_id, world_options)
 		if _closed: return _retired_result()
 		_world_enter_pending = false
+		if not _transfer_rejoin_key.is_empty() and not _transfer_selection_current():
+			return _relinquish_world_ownership(_cancelled())
 		var observed_world_generation: int = _platform.world.context_generation()
 		var recovery_world_gen_delta := _world_control_world_gen_delta - before_recovery_world_gen_delta
 		if _platform.auth.generation != auth_generation:
@@ -767,7 +897,11 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 					staged.world_deadline_known = true
 				var remaining := conflict_deadline - Time.get_ticks_msec()
 				var delay := float(WORLD_ENTRY_RETRY_DELAYS[mini(entry_attempt, WORLD_ENTRY_RETRY_DELAYS.size() - 1)])
-				if remaining <= int(delay * 1000): return _abandon_reentry(conflict_failure)
+				# Normal backoff is unchanged whenever it fits with room for the
+				# request. Shorten the tail, not the absolute conflict deadline.
+				if remaining <= REJOIN_CONFLICT_REQUEST_RESERVE_MSEC:
+					return _abandon_reentry(conflict_failure)
+				delay = minf(delay, float(remaining - REJOIN_CONFLICT_REQUEST_RESERVE_MSEC) / 1000.0)
 				# Replaying an ACTIVE membership receipt cannot set Reenter once the
 				# Visit starts closing. Only a definitive refusal on a fixed target
 				# permits a fresh reservation. Keep the staged payload and deadline.
@@ -788,10 +922,13 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 			var err_code := str(entered.error.code) if entered.error != null else ""
 			if entered.error != null and entered.error._requires_client_relaunch():
 				return SdkDataResult.new({}, entered.status_code, entered.error)
-			if not _caller_explicit_target and _is_rejoin_attempt and Time.get_ticks_msec() < entry_deadline:
+			if _allows_managed_rejoin() and _is_rejoin_attempt and Time.get_ticks_msec() < entry_deadline:
 				if _allows_rejoin_epoch_relax(world_options) and world_options.has("expected_runtime_epoch") and not _world_shard_id.is_empty() \
-						and err_code in ["WORLD_GENERATION_CHANGED", "WORLD_NOT_JOINABLE", "RUNTIME_FENCED"]:
+						and _is_rejoin_epoch_refusal(err_code):
 					_record_rejoin_failure(err_code, true)
+					if not await _may_drop_transfer_epoch() or Time.get_ticks_msec() >= entry_deadline:
+						return SdkDataResult.new({}, entered.status_code, entered.error)
+					_transfer_epoch_refused = not _transfer_rejoin_key.is_empty()
 					_options.erase("expected_runtime_epoch")
 					_options.erase("wake_if_dormant")
 					world_options.erase("expected_runtime_epoch")
@@ -820,6 +957,11 @@ func _prepare_world_connection(configuration: Dictionary) -> SdkDataResult:
 			return SdkDataResult.new({}, entered.status_code, entered.error)
 		# Retries retain the client distribution release and resolved World.
 		# The snapshot/grant separately own the actual server release.
+		if _transfer_epoch_refused and entered.data.resume_transfer == null:
+			var selected := WorldEntryTarget.from_selection(_platform.launch_context)
+			var actual: String = entered.data.world_instance_id if not entered.data.world_instance_id.is_empty() else entered.data.world_shard_id
+			if selected == null or actual != selected.world_shard_id or entered.data.runtime_epoch < selected.expected_runtime_epoch:
+				return SdkDataResult.failure("WORLD_GENERATION_CHANGED", "World retry did not match its selected instance", 409)
 		var resumed_transfer: WorldTransferSnapshot = entered.data.resume_transfer
 		var resumed_role := ""
 		if resumed_transfer != null:
@@ -1340,7 +1482,7 @@ func _simulation_control_ready() -> bool:
 
 ## Stop local callbacks and owned resources. Membership departure is explicit.
 func cancel() -> void:
-	_abandon_reentry()
+	if not _host_exit_retiring: _abandon_reentry()
 	_retire(_cancelled())
 	if _leave_started and _leave_result == null:
 		var departing_peer := _departing_peer
@@ -1413,14 +1555,14 @@ func _retire(result: SdkDataResult) -> void:
 	# Capture the original pause and membership before peer teardown unbinds
 	# lifecycle notifications. Explicit leave already owns its own result.
 	var interrupted: Lifecycle.WorldControlRecoveryOwner
-	if _world_owned and _owns_scope and not _leave_started and _retirement_current(_retirement_scope) and _platform is Lifecycle:
+	if not _host_exit_retiring and _world_owned and _owns_scope and not _leave_started and _retirement_current(_retirement_scope) and _platform is Lifecycle:
 		interrupted = _platform._take_interrupted_world_control()
 	_closed = true
 	_retiring = true
 	if is_instance_valid(_platform) and _platform is Lifecycle:
 		_platform._retire_session_options(_initialization_current)
 	_initialization_current = Callable()
-	_release_transfer_control(false, _retirement_current(_retirement_scope))
+	_release_transfer_control(false, not _host_exit_retiring and _retirement_current(_retirement_scope))
 	_clear_initial_world_entry()
 	_room_recovery_pending = false
 	_room_recovery_until = 0
@@ -1432,7 +1574,7 @@ func _retire(result: SdkDataResult) -> void:
 		remove_child(_peer_session)
 		_peer_session.queue_free()
 	_peer_session = null
-	if _owns_scope and _retirement_current(_retirement_scope):
+	if not _host_exit_retiring and _owns_scope and _retirement_current(_retirement_scope):
 		if _connection_owned:
 			if _retirement_scope.game is PlatformGameAdapter:
 				_retirement_scope.game._cancel_connection_guarded(func() -> bool: return _retirement_current(_retirement_scope, 1))

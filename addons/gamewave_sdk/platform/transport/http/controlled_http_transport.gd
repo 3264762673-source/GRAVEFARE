@@ -15,6 +15,8 @@ const MAX_RESPONSE_HEADERS := 16384
 const MAX_REQUEST_HEADERS := 65536
 const MAX_REQUEST_BODY := 16384
 const MAX_PRODUCTS_REQUEST_BODY := 32768
+const READ_CHUNK_SIZE := 32768
+const MAX_CHUNKS_PER_FRAME := 16
 
 class Pending extends RefCounted:
 	signal finished
@@ -136,7 +138,7 @@ func request(method: int, url: String, headers: PackedStringArray, body: PackedB
 	operation.stream = stream
 	if not structured:
 		operation.http = HTTPClient.new()
-		operation.http.read_chunk_size = 4096
+		operation.http.read_chunk_size = READ_CHUNK_SIZE
 	operation.deadline = Time.get_ticks_msec() + int(minf(timeout, 15.0) * 1000)
 	operation.method = method
 	operation.path = url.substr(url.find("://") + 3 + _authority.length())
@@ -211,7 +213,7 @@ func _step(operation: Pending) -> void:
 	# Stream polling above owns transport progress. HTTPClient.poll() checks its
 	# private TCP connection in BODY even when a custom stream was installed.
 	if operation.http.get_status() == HTTPClient.STATUS_BODY:
-		_read_chunk(operation)
+		_drain_body(operation)
 		return
 	if operation.http.poll() != OK:
 		_finish(operation, _error("HTTP_REQUEST_FAILED"))
@@ -226,7 +228,7 @@ func _step(operation: Pending) -> void:
 			_finish(operation, _error("HTTP_REDIRECT_REJECTED"))
 			return
 	if operation.http.get_status() == HTTPClient.STATUS_BODY:
-		_read_chunk(operation)
+		_drain_body(operation)
 		return
 	var status := operation.http.get_status()
 	if operation.status_code > 0 and status == HTTPClient.STATUS_CONNECTED:
@@ -234,19 +236,29 @@ func _step(operation: Pending) -> void:
 	elif status in [HTTPClient.STATUS_CANT_RESOLVE, HTTPClient.STATUS_CANT_CONNECT, HTTPClient.STATUS_CONNECTION_ERROR, HTTPClient.STATUS_TLS_HANDSHAKE_ERROR, HTTPClient.STATUS_DISCONNECTED]:
 		_finish(operation, _error("HTTP_REQUEST_FAILED"))
 
+func _drain_body(operation: Pending) -> void:
+	for _i: int in range(MAX_CHUNKS_PER_FRAME):
+		if _pending.get(operation.id) != operation:
+			return
+		if Time.get_ticks_msec() >= operation.deadline:
+			_finish(operation, _error("HTTP_TIMEOUT"))
+			return
+		if not _read_chunk(operation):
+			return
+
 func _read_chunk(operation: Pending) -> bool:
 	var chunk := operation.http.read_response_body_chunk()
 	if operation.received.size() + chunk.size() > (_response_limit()):
 		_finish(operation, _error("HTTP_RESPONSE_TOO_LARGE"))
-		return true
+		return false
 	operation.received.append_array(chunk)
 	if operation.http.get_status() == HTTPClient.STATUS_CONNECTED:
 		_success(operation)
-		return true
+		return false
 	if operation.http.get_status() != HTTPClient.STATUS_BODY:
 		_finish(operation, _error("HTTP_REQUEST_FAILED"))
-		return true
-	return not chunk.is_empty() or operation.stream.get_available_bytes() > 0
+		return false
+	return not chunk.is_empty() or (is_instance_valid(operation.stream) and operation.stream.get_available_bytes() > 0)
 
 func _success(operation: Pending) -> void:
 	_finish(operation, {"ok": true, "status_code": operation.status_code, "headers": operation.response_headers, "body": operation.received})

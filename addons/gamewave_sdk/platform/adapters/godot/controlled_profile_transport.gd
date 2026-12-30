@@ -6,6 +6,7 @@ const DataTransport := preload("res://addons/gamewave_sdk/platform/transport/htt
 const HostBinding := preload("res://addons/gamewave_sdk/platform/contracts/common/controlled_host_binding.gd")
 const CommerceHttp := preload("res://addons/gamewave_sdk/platform/contracts/common/controlled_commerce_http.gd")
 const Fields := preload("res://addons/gamewave_sdk/platform/contracts/common/wire_fields.gd")
+const _RandomBytes := preload("res://addons/gamewave_sdk/platform/contracts/common/random_bytes.gd")
 signal closed
 
 const BASE_URL := "gw-player2://host"
@@ -49,8 +50,10 @@ var _selection_generation := 0
 var _closed := true
 var _close_reason := "HOST_UNAVAILABLE"
 var _local_departure := false
+var _preview: Node
 
-func _init(host: Object) -> void:
+func _init(host: Object, preview: Node = null) -> void:
+	_preview = preview
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_host = host
 	if not is_instance_valid(host): return
@@ -188,7 +191,8 @@ func _player_data(method: int, path: String, body: PackedByteArray, request_id: 
 	var pending := Pending.new()
 	pending.id = request_id
 	pending.deadline_msec = Time.get_ticks_msec() + int(minf(timeout, 15.0) * 1000)
-	var wire_id := Crypto.new().generate_random_bytes(16).hex_encode()
+	var wire_id := _RandomBytes.hex(16)
+	if wire_id.length() != 32 or _data_pending.has(wire_id): return _error("HOST_OPERATION_NOT_ALLOWED")
 	_data_pending[wire_id] = pending
 	if _host.player_data(path, method == HTTPClient.METHOD_POST, payload, wire_id) != OK:
 		_data_pending.erase(wire_id)
@@ -377,7 +381,7 @@ func _process(_delta: float) -> void:
 		if data_request != null and Time.get_ticks_msec() >= data_request.deadline_msec:
 			_data_pending.erase(wire_id)
 			data_request.complete(_error("HTTP_TIMEOUT"))
-	if _client_only and not _reported_entry and is_active():
+	if _client_only and not _reported_entry and (_preview == null or not _preview.blocks_observation()) and is_active():
 		var scene := get_tree().current_scene
 		if scene != null and scene.is_node_ready() and _host.has_method("report_gameplay_entered"):
 			_reported_entry = true

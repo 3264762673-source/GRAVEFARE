@@ -8,7 +8,7 @@ uniform sampler2D wear : repeat_enable, filter_linear_mipmap;
 uniform sampler2D scratches : repeat_enable, filter_linear_mipmap;
 uniform bool relay_window = true;
 uniform bool lower_bay = false;
-uniform sampler2D tracery : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D tracery : source_color, filter_linear_mipmap;
 uniform float sunlight : hint_range(0.0, 1.4) = 0.80;
 uniform float weathering : hint_range(0.0, 1.0) = 0.72;
 uniform vec3 horizon : source_color = vec3(0.55,0.76,0.89);

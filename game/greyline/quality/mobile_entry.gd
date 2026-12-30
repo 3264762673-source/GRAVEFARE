@@ -5,6 +5,7 @@ extends RefCounted
 # Reserve the rest of a 30 Hz frame for drawing and input while covered.
 const STEP_USEC := 18000
 const DEPTH := 3
+const STATION_DISPLAY := "res://game/v2/menu/StationDisplay.tscn"
 
 # These scene-owned animation libraries contain only Animation subresources.
 # Reading them in parallel keeps large text parsing out of the scripted scene
@@ -66,16 +67,22 @@ static func mount(parent: Node, path: String) -> Node:
 	var cover: CanvasLayer
 	var tree := parent.get_tree()
 	var held: Array[Resource] = []
+	var delivery: Node = load("res://game/greyline/quality/field_delivery.gd").install(parent)
 	if DisplayServer.get_name() != "headless":
 		if enabled():
 			Engine.max_fps = 30
 		var pending: Array[String] = []
-		if enabled():
+		if enabled() and delivery == null:
 			pending = _queue_animations(BOOT_ANIMATIONS)
 		cover = load("res://game/v2/menu/BootVeil.tscn").instantiate()
 		parent.add_child(cover)
 		await RenderingServer.frame_post_draw
 		await _join_animations(tree, pending, held)
+		if not is_instance_valid(parent) or not parent.is_inside_tree():
+			return null
+	if delivery != null:
+		if not await delivery.require_groups(["station"], cover, true):
+			return null
 		if not is_instance_valid(parent) or not parent.is_inside_tree():
 			return null
 	var scene: PackedScene
@@ -182,6 +189,8 @@ static func _stage(tree: SceneTree, path: String, progress: Callable, current: C
 	var pending: Array[String] = []
 	if path == "res://game/induction/FieldBelfry.tscn":
 		pending = _queue_animations(BELFRY_ANIMATIONS)
+	elif path == STATION_DISPLAY:
+		pending = _queue_animations([BOOT_ANIMATIONS[0]])
 	_collect(path, 0, {}, steps, leaves)
 	var total := steps.size() + leaves.size()
 	if serial():

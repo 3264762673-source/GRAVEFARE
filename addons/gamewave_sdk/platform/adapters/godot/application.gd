@@ -421,7 +421,7 @@ func attach_native(runtime: Node, host: Object = null) -> void:
 	if host.has_method("get_protocol") and host.get_protocol() == 2:
 		_entry_controlled_host = host
 		_try_entry_file_observation()
-		controlled_host = preload("res://addons/gamewave_sdk/platform/adapters/godot/controlled_profile_transport.gd").new(host)
+		controlled_host = preload("res://addons/gamewave_sdk/platform/adapters/godot/controlled_profile_transport.gd").new(host, runtime.get_node_or_null(^"PreviewGate"))
 		add_child(controlled_host)
 		var context: Dictionary = controlled_host.binding()
 		if context.is_empty() or not runtime.sdk_config.validate_binding({"game_id": context.get("game_id", ""), "release_id": context.get("client_release_id", "")}, {}).ok:
@@ -523,6 +523,8 @@ func _playtime_context() -> Dictionary:
 		var metadata: Variant = launch.get("playtime_context", {})
 		var context: Dictionary = launch.merged(metadata, true) if metadata is Dictionary else launch
 		var lifecycle: Variant = launch.get("lifecycle_context")
+		if lifecycle is Dictionary and lifecycle.get("client_biz_events") == true:
+			context["client_biz_events"] = true
 		if lifecycle is Dictionary and lifecycle.get("entry_source") in ["direct", "invite", "party", "unknown"]:
 			context["entry_source"] = lifecycle.entry_source
 			context["effective_playtime"] = lifecycle.get("effective_playtime") == true
@@ -538,6 +540,8 @@ func _playtime_context() -> Dictionary:
 	context = context.duplicate(true)
 	if host.has_method("get_lifecycle_context"):
 		var lifecycle: Variant = host.get_lifecycle_context()
+		if lifecycle is Dictionary and lifecycle.get("client_biz_events") == true:
+			context["client_biz_events"] = true
 		if lifecycle is Dictionary and lifecycle.get("entry_source") in ["direct", "invite", "party", "unknown"]:
 			context["entry_source"] = lifecycle.entry_source
 			context["effective_playtime"] = lifecycle.get("effective_playtime") == true

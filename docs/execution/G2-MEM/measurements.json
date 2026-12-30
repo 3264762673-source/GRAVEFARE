@@ -1,0 +1,210 @@
+{
+  "date": "2026-12-30",
+  "baseline_commit": "0680e2710cbb340af3e8c81a9b0569cfbc0c4d8c",
+  "platform": "macOS Apple M2 16 GB, Compatibility (OpenGL Metal), mobile-low PCK, 960x540, Dummy, 30 FPS target, isolated caches, loopback",
+  "source_before": "4598f9395b415540945f70b3aa73825a9559bb7d219516b756d77590b4d78741",
+  "source_fixed": "102ba747c894f63659b4cc5891846e5c80cbed0c941968a4bc9823424de9b085",
+  "route": "1212121212121212; 30 post-draw frames after control, 12 post-draw frames back in menu; least-squares slope on cycles 2 to 8",
+  "before": {
+    "engine": "Godot Engine v4.7.2.stable.editor_host.custom_build - https://godotengine.org",
+    "chapter1": {
+      "rss_mib": [
+        962.05,
+        1071.58,
+        1088.86,
+        1109.14,
+        1123.2,
+        1138.61,
+        1152.02,
+        1166.73
+      ],
+      "growth_mib": 95.156,
+      "slope_mib_per_cycle": 15.76,
+      "static_change_mib": 0.079,
+      "texture_change_mib": 0,
+      "buffers_change_mib": 0,
+      "nodes": [
+        5936,
+        5936
+      ],
+      "resources": [
+        2711,
+        2711
+      ]
+    },
+    "chapter2": {
+      "rss_mib": [
+        1010.95,
+        1059.56,
+        1074.38,
+        1091.69,
+        1104.63,
+        1121.05,
+        1133.42,
+        1148.41
+      ],
+      "growth_mib": 88.844,
+      "slope_mib_per_cycle": 14.79,
+      "static_change_mib": 0.078,
+      "texture_change_mib": 0,
+      "buffers_change_mib": 0,
+      "nodes": [
+        2748,
+        2748
+      ],
+      "resources": [
+        2540,
+        2540
+      ]
+    },
+    "peak_mib": 1178.47,
+    "max_sampling_offset_ms": 6,
+    "prev_level_alive": 0,
+    "requests": 16,
+    "delayed_bytes": 54470368,
+    "errors": 0
+  },
+  "fixed": {
+    "engine": "Godot Engine v4.7.2.stable.editor_host.custom_build - https://godotengine.org",
+    "chapter1": {
+      "rss_mib": [
+        957.52,
+        1070.39,
+        1076.41,
+        1077.63,
+        1082.66,
+        1083.09,
+        1083.28,
+        1083.55
+      ],
+      "growth_mib": 13.156,
+      "slope_mib_per_cycle": 2.1,
+      "static_change_mib": 0.04,
+      "texture_change_mib": 0,
+      "buffers_change_mib": 0,
+      "nodes": [
+        5936,
+        5936
+      ],
+      "resources": [
+        2720,
+        2720
+      ]
+    },
+    "chapter2": {
+      "rss_mib": [
+        1035.2,
+        1051.38,
+        1057.38,
+        1058.19,
+        1063.28,
+        1063.58,
+        1063.78,
+        1064.02
+      ],
+      "growth_mib": 12.641,
+      "slope_mib_per_cycle": 2,
+      "static_change_mib": 0.038,
+      "texture_change_mib": 0,
+      "buffers_change_mib": 0,
+      "nodes": [
+        2748,
+        2748
+      ],
+      "resources": [
+        2574,
+        2574
+      ]
+    },
+    "peak_mib": 1096.86,
+    "max_sampling_offset_ms": 7,
+    "prev_level_alive": 0,
+    "requests": 16,
+    "delayed_bytes": 54470368,
+    "errors": 0
+  },
+  "diagnostic_only": {
+    "note": "Separate runs. MallocStackLogging=lite on original. Combined prototype also holds sky shaders. Not used for workload RSS results.",
+    "original": {
+      "round1_play2": {
+        "total_bytes": 644724032,
+        "agx": 428,
+        "glr": 422
+      },
+      "round2_play2": {
+        "total_bytes": 658673328,
+        "agx": 519,
+        "glr": 513
+      },
+      "round4_play2": {
+        "total_bytes": 684394800,
+        "agx": 699,
+        "glr": 693
+      },
+      "round6_play2": {
+        "total_bytes": 710182112,
+        "agx": 880,
+        "glr": 874
+      },
+      "round8_play2": {
+        "total_bytes": 736056288,
+        "agx": 1061,
+        "glr": 1055
+      }
+    },
+    "combined_prototype": {
+      "round2_play2": {
+        "total_bytes": 683691616,
+        "agx": 434,
+        "glr": 428
+      },
+      "round4_play2": {
+        "total_bytes": 684944224,
+        "agx": 439,
+        "glr": 433
+      },
+      "round6_play2": {
+        "total_bytes": 687787440,
+        "agx": 446,
+        "glr": 440
+      },
+      "round8_play2": {
+        "total_bytes": 688291056,
+        "agx": 450,
+        "glr": 444
+      }
+    }
+  },
+  "packages": {
+    "mobile-low": {
+      "same_deferred_packs": 39,
+      "before_boot_gz": 11486950,
+      "fixed_boot_gz": 11487705,
+      "fixed_chapter1_required_gz": 47190879,
+      "fixed_chapter1_required_raw": 82192528,
+      "all_gz": 147075049,
+      "boot_overlap": 0,
+      "source_inputs_match_toolchain": true
+    },
+    "mobile-mid": {
+      "same_deferred_packs": 39,
+      "before_boot_gz": 11496588,
+      "fixed_boot_gz": 11497665,
+      "fixed_chapter1_required_gz": 54485781,
+      "fixed_chapter1_required_raw": 91167728,
+      "all_gz": 157517515,
+      "boot_overlap": 0,
+      "source_inputs_match_toolchain": true
+    },
+    "mobile-high": {
+      "same_deferred_packs": 39,
+      "before_boot_gz": 11556142,
+      "fixed_boot_gz": 11557073,
+      "fixed_chapter1_required_gz": 81172755,
+      "fixed_chapter1_required_raw": 123331712,
+      "all_gz": 202729381,
+      "boot_overlap": 0,
+      "source_inputs_match_toolchain": true
+    }
+  }
+}

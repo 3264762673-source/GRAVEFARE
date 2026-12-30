@@ -144,6 +144,10 @@ func record_authoritative_mismatch(count: int = 1) -> void:
 
 ## Returns the metrics dictionary for the current interval.
 func snapshot() -> Dictionary:
+	return _full_snapshot(null)
+
+
+func _full_snapshot(pending: GameWaveMetricWindow.PendingSummaries) -> Dictionary:
 	return {
 		"interval_start_ms": _interval_started_ms,
 		"interval_end_ms": Time.get_ticks_msec(),
@@ -152,7 +156,7 @@ func snapshot() -> Dictionary:
 		"max_snapshot_gap_end_ms": _max_snapshot_gap_end_ms,
 		"max_replay_duration_ms": _max_replay_duration_ms,
 		"max_replay_at_ms": _max_replay_at_ms,
-		"replay_cpu_ms": replay_cpu_ms.summary(),
+		"replay_cpu_ms": replay_cpu_ms._full_summary(pending),
 		"interval_seconds": maxf(0.001, float(Time.get_ticks_msec() - _interval_started_ms) / 1000.0),
 		"latest_server_tick": _latest_server_tick,
 		"latest_local_tick": _latest_local_tick,
@@ -160,7 +164,7 @@ func snapshot() -> Dictionary:
 		"snapshots_received": _snapshots_received,
 		"stale_snapshots": _stale_snapshots,
 		"stale_snapshot_rate": 0.0 if _snapshots_received == 0 else float(_stale_snapshots) / float(_snapshots_received),
-		"snapshot_interval_ms": snapshot_interval_ms.summary(),
+		"snapshot_interval_ms": snapshot_interval_ms._full_summary(pending),
 		"interpolation_underflows": _interpolation_underflows,
 		"render_samples": _render_samples,
 		"render_starvation_frames": _render_starvation_frames,
@@ -171,12 +175,12 @@ func snapshot() -> Dictionary:
 		"visible_corrections": _visible_corrections,
 		"visible_correction_rate": 0.0 if _corrections == 0 else float(_visible_corrections) / float(_corrections),
 		"authoritative_mismatches": _authoritative_mismatches,
-		"snapshot_age_ms": snapshot_age_ms.summary(),
-		"tick_lag": tick_lag.summary(),
-		"interpolation_buffer_ticks": interpolation_buffer_ticks.summary(),
-		"correction_distance": correction_distance.summary(),
-		"correction_rotation_degrees": correction_rotation_degrees.summary(),
-		"replayed_ticks": replayed_ticks.summary(),
+		"snapshot_age_ms": snapshot_age_ms._full_summary(pending),
+		"tick_lag": tick_lag._full_summary(pending),
+		"interpolation_buffer_ticks": interpolation_buffer_ticks._full_summary(pending),
+		"correction_distance": correction_distance._full_summary(pending),
+		"correction_rotation_degrees": correction_rotation_degrees._full_summary(pending),
+		"replayed_ticks": replayed_ticks._full_summary(pending),
 	}
 
 
@@ -187,10 +191,17 @@ func take_snapshot() -> Dictionary:
 	return result
 
 
-func _take_summary(include_health := false) -> Dictionary:
+func _take_full(pending: GameWaveMetricWindow.PendingSummaries) -> Dictionary:
+	if pending == null: return take_snapshot()
+	var result := _full_snapshot(pending)
+	_reset_interval()
+	return result
+
+
+func _take_summary(include_health := false, pending: GameWaveMetricWindow.PendingSummaries = null) -> Dictionary:
 	var result := {"interval_start_ms": _interval_started_ms, "interval_end_ms": Time.get_ticks_msec(),
 		"snapshots_received": _snapshots_received, "progress_age_ms": -1 if _last_progress_ms < 0 else maxi(0, Time.get_ticks_msec() - _last_progress_ms),
-		"tick_lag": tick_lag._summary_basic()}
+		"tick_lag": tick_lag._report_summary(pending)}
 	if include_health:
 		result.merge({"stale_snapshots": _stale_snapshots, "corrections": _corrections,
 			"visible_corrections": _visible_corrections, "authoritative_mismatches": _authoritative_mismatches})

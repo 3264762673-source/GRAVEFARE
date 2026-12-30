@@ -112,6 +112,10 @@ func finish_input_feedback(input_id: Variant, feedback_at_ms: int = -1) -> float
 
 ## Returns the metrics dictionary for the current interval (frames, hitches and rate, frame time and feedback summaries).
 func snapshot() -> Dictionary:
+	return _full_snapshot(null)
+
+
+func _full_snapshot(pending: GameWaveMetricWindow.PendingSummaries) -> Dictionary:
 	var gaps: Array[Dictionary] = []
 	for i in _frame_gaps.size():
 		gaps.append(_frame_gaps[(i + _frame_gap_next) % _frame_gaps.size()].to_wire())
@@ -121,11 +125,11 @@ func snapshot() -> Dictionary:
 		"interval_end_ms": Time.get_ticks_msec(),
 		"interval_seconds": maxf(0.001, float(Time.get_ticks_msec() - _interval_started_ms) / 1000.0),
 		"frames": _frames,
-		"frame_time_ms": frame_time_ms.summary(),
+		"frame_time_ms": frame_time_ms._full_summary(pending),
 		"hitches": _hitches,
 		"hitch_rate": 0.0 if _frames == 0 else float(_hitches) / float(_frames),
-		"hitch_duration_ms": hitch_duration_ms.summary(),
-		"input_to_feedback_ms": input_to_feedback_ms.summary(),
+		"hitch_duration_ms": hitch_duration_ms._full_summary(pending),
+		"input_to_feedback_ms": input_to_feedback_ms._full_summary(pending),
 		"pending_input_feedback": _pending_inputs.size(),
 		"max_frame_gap_ms": _max_frame_gap_ms,
 		"frame_gaps": gaps,
@@ -140,12 +144,19 @@ func take_snapshot() -> Dictionary:
 	return result
 
 
-func _take_summary() -> Dictionary:
+func _take_full(pending: GameWaveMetricWindow.PendingSummaries) -> Dictionary:
+	if pending == null: return take_snapshot()
+	var result := _full_snapshot(pending)
+	_reset_interval()
+	return result
+
+
+func _take_summary(pending: GameWaveMetricWindow.PendingSummaries = null) -> Dictionary:
 	var ended_ms := Time.get_ticks_msec()
 	var result := {"clock": "godot_monotonic", "interval_start_ms": _interval_started_ms,
 		"interval_end_ms": ended_ms, "interval_seconds": maxf(0.001, float(ended_ms - _interval_started_ms) / 1000.0),
 		"frames": _frames, "hitches": _hitches,
-		"frame_time_ms": frame_time_ms._summary_basic_with_mean(), "input_to_feedback_ms": input_to_feedback_ms._summary_basic(),
+		"frame_time_ms": frame_time_ms._report_summary(pending, true), "input_to_feedback_ms": input_to_feedback_ms._report_summary(pending),
 		"max_frame_gap_ms": _max_frame_gap_ms, "frame_gaps_dropped": _frame_gaps_dropped,
 		"_omitted_frame_gaps": _frame_gaps.size()}
 	_reset_interval()

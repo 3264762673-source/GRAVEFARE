@@ -4,7 +4,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://assets/client/greyline/breakage/age.gdshaderinc"
 #include "res://game/greyline/paving/scale.gdshaderinc"
 
-uniform sampler2D forge : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D forge : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool iron = false;
 varying vec2 axis;
 varying vec2 face;

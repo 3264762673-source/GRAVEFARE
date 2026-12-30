@@ -19,7 +19,7 @@ static func clock(source: Dictionary) -> Dictionary:
 
 static func delivery(source: Dictionary) -> Dictionary:
 	return _pick(source, ["schema_version", "mode", "reason", "pending_bytes", "pending_events",
-		"retry_batches", "overflow_events", "oversize_events", "expired_events", "coalesced_events",
+		"retry_batches", "overflow_events", "cpu_rejected_events", "oversize_events", "expired_events", "coalesced_events",
 		"compacted_snapshots", "suppressed_reports", "sanitization_truncated_events", "gameplay_paused_ms"])
 
 static func reporting(diagnostic: bool, full: bool, omitted: Omissions) -> Dictionary:

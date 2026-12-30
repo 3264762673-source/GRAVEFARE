@@ -13,6 +13,6 @@ roughness_texture_channel = 0
 normal_enabled = true
 normal_scale = 0.6
 normal_texture = ExtResource("2_normal")
-texture_filter = 5
+texture_filter = 3
 uv1_scale = Vector3(2, 2, 2)
 uv1_triplanar = true

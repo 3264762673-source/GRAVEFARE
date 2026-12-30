@@ -25,6 +25,8 @@ var _link_health_provider: Callable
 var _delivery_provider: Callable
 var _delivery_credit_provider: Callable
 var _context_provider: Callable
+var _shader_warmup_provider: Callable
+var _shader_warmup_commit: Callable
 
 const SyncMetrics := preload("res://addons/gamewave_sdk/monitoring/sync_metrics.gd")
 const PresentationMetrics := preload("res://addons/gamewave_sdk/monitoring/presentation_metrics.gd")
@@ -112,6 +114,39 @@ var _event_sequence := 0
 var _client_instance_id := Crypto.new().generate_random_bytes(16).hex_encode()
 var _window_size := 120
 var _sink: Variant
+var _pending_snapshot: _Summary
+var _early_summary: _Summary
+var _pending_tags: Dictionary
+var _pending_cursor: Variant
+var _pending_warmups: int
+
+
+# Only detached SDK observations cross the worker boundary. Shader receipts
+# stay with the monitor for periodic cuts and with the service for final cuts.
+class _Summary extends RefCounted:
+	var windows := GameWaveMetricWindow.PendingSummaries.new()
+	var body: Dictionary
+	var sampled_us: int
+	var offer: Incidents.Offer
+	var performance: GameWavePerformanceWindow
+
+	func build() -> Dictionary:
+		windows.project()
+		if windows.full:
+			var delivery: Dictionary = body.get("delivery", {})
+			body.delivery_channels = GameWaveMonitoring._delivery_channel_rows(delivery)
+			body.delivery_traffic = GameWaveMonitoring._delivery_traffic_rows(delivery)
+			body.delivery_credit = GameWaveMonitoring._delivery_credit_snapshot(delivery)
+		if offer != null:
+			var budget := _REPORT_PAYLOAD_BYTES - _REPORT_RESERVED_BYTES - 32 - GameWavePerformanceWindow._json_size_upper(body)
+			var incidents := Incidents._project_offer(offer, sampled_us, budget, GameWavePerformanceWindow._json_size_upper)
+			if not incidents.is_empty(): body["performance_incidents"] = incidents
+		if performance != null:
+			var budget := _REPORT_PAYLOAD_BYTES - _REPORT_RESERVED_BYTES - 16 - GameWavePerformanceWindow._json_size_upper(body)
+			var report := performance._project_report(budget, windows.full, sampled_us)
+			if not report.is_empty(): body["performance"] = report
+		body["log_level"] = SdkLog.level_name(SdkLog.Level.TRACE)
+		return body
 
 
 ## Creates the monitor; [param window_size] (at least 1) is the number of samples kept per metric.
@@ -153,6 +188,7 @@ func configure(options: Dictionary = {}) -> void:
 		# Same contract as attach_event_sink(): an unsupported sink would only be
 		# discovered as silently dropped events, so keep it out of the slot.
 		if _sink_is_supported(options["sink"]):
+			if _sink != options["sink"]: _cancel_snapshot(false)
 			_sink = options["sink"]
 		else:
 			SdkLog.warn("monitoring", "GameWaveMonitoring.configure() ignored a sink without submit() or record_event(); detach_event_sink() to drop the bound sink")
@@ -181,6 +217,7 @@ func attach_event_sink(sink: Variant) -> bool:
 
 ## Removes the event sink.
 func detach_event_sink() -> void:
+	_cancel_snapshot(false)
 	_sink = null
 
 
@@ -433,12 +470,43 @@ func _server_summary() -> bool:
 
 
 func _final_report() -> Dictionary:
+	if _early_summary != null: return {}
 	return _report(true, not _server_summary(), true, true)
 
 
-func _report(detailed: bool, full_details := true, automatic := false, final := false) -> Dictionary:
+func _can_background_report(final: bool) -> bool:
+	return _source_role == "client" and not stdout_enabled and not event_ready.has_connections() \
+			and is_instance_valid(_sink) and _sink.has_method("_can_prepare_snapshot") and _sink.call("_can_prepare_snapshot", final)
+
+
+func _prepare_exit_snapshot(commit: Callable) -> void:
+	if _early_summary == null: _report(true, true, true, true, true, commit)
+
+
+func _cancel_exit_snapshot(summary: RefCounted, sink: Object, same_owner: bool) -> void:
+	if _early_summary != summary: return
+	var cut := _early_summary
+	_early_summary = null
+	if not same_owner or _sink != sink: return
+	_event_tokens = minf(float(max_events_per_minute), _event_tokens + 1.0)
+	if cut.offer != null: _performance._incidents._restore_offer(cut.offer)
+	if cut.performance != null: _performance._restore_report(cut.performance)
+
+
+func _report(detailed: bool, full_details := true, automatic := false, final := false,
+		early := false, early_commit := Callable()) -> Dictionary:
+	if _pending_snapshot != null:
+		if automatic and not final: return {}
+		# Explicit and terminal reports reclaim the previous diagnostic cut.
+		# Its read-only worker may still finish, but cannot publish again.
+		_cancel_snapshot(_snapshot_current(_pending_snapshot, _sink) and _sink.call("_snapshot_owner_current", _pending_snapshot))
 	# Refusal precedes every consuming collector and diagnostic deadline.
-	if is_instance_valid(_sink) and _sink.has_method("_monitoring_report_allowed") and not bool(_sink.call("_monitoring_report_allowed")):
+	var full := detailed and full_details
+	var background := automatic and _can_background_report(final)
+	if early and not background: return {}
+	if background and final:
+		if not _sink.call("_monitoring_report_allowed", true): return {}
+	elif is_instance_valid(_sink) and _sink.has_method("_monitoring_report_allowed") and not bool(_sink.call("_monitoring_report_allowed")):
 		return {}
 	if not _reserve_event_slots(1):
 		_suppressed_reports += 1
@@ -446,33 +514,45 @@ func _report(detailed: bool, full_details := true, automatic := false, final := 
 	var report_started := Time.get_ticks_usec()
 	var payload := _event_context()
 	payload["event_name"] = SNAPSHOT_EVENT
-	var full := detailed and full_details
 	var server_summary := _source_role == "server" and not full
+	var summary := _Summary.new() if background else null
+	var windows := summary.windows if summary != null else null
 	var omitted := SnapshotProjection.Omissions.new()
 	var body: Dictionary
 	if full:
-		body = {"presentation": presentation.take_snapshot(), "lag": _lag.snapshot(true),
-			"sync_clock": _sync_clock_snapshot(), "owner_motion": _owner_motion.take_snapshot(),
-			"connections": _connection_snapshots(true)}
+		if windows != null: windows.full = true
+		# A provisional exit must not reset a live player's interval.
+		body = {"presentation": presentation._full_snapshot(windows) if early else presentation._take_full(windows),
+			"lag": _lag._full_snapshot(not early, -1, windows) if background else _lag.snapshot(true),
+			"sync_clock": _sync_clock_snapshot(),
+			"owner_motion": _owner_motion._full_snapshot(windows) if early else _owner_motion._take_full(windows),
+			"connections": _connection_snapshots(not early, windows)}
 		if _transport_provider.is_valid(): body["transport"] = _transport_provider.call()
 		if _delivery_provider.is_valid(): body["delivery"] = _delivery_provider.call()
-		body["delivery_channels"] = _delivery_channel_rows(body.get("delivery", {}))
-		body["delivery_traffic"] = _delivery_traffic_rows(body.get("delivery", {}))
-		if _execution != null: body["execution"] = _execution.snapshot(true)
-		if _browser_probe != null: body["browser_frames"] = _browser_probe.take_snapshot()
+		if background:
+			# A provider may reuse its returned dictionaries on the next frame.
+			# Detach only these inputs. SDK windows already own their storage.
+			for field: String in ["transport", "delivery", "sync_clock"]:
+				if body.has(field): body[field] = body[field].duplicate(true)
+		else:
+			body["delivery_channels"] = _delivery_channel_rows(body.get("delivery", {}))
+			body["delivery_traffic"] = _delivery_traffic_rows(body.get("delivery", {}))
+		if _execution != null:
+			body["execution"] = _execution._full_snapshot(not early, windows) if background else _execution.snapshot(true)
+		if _browser_probe != null: body["browser_frames"] = _browser_probe.snapshot() if early else _browser_probe.take_snapshot()
 	else:
-		body = {"presentation": presentation._take_summary(), "connections": _take_connection_summaries(detailed),
+		body = {"presentation": presentation._take_summary(windows), "connections": _take_connection_summaries(detailed, windows),
 			"sync_clock": SnapshotProjection.clock(_sync_clock_snapshot())}
 		omitted.frame_gaps = body.presentation.get("_omitted_frame_gaps", 0)
 		body.presentation.erase("_omitted_frame_gaps")
 		omitted.connections = _connections.size() - body.connections.size()
 		if detailed:
-			body["owner_motion"] = _owner_motion._take_summary()
+			body["owner_motion"] = _owner_motion._take_summary(windows)
 			omitted.owner_events = body.owner_motion.get("_omitted_events", 0)
 			body.owner_motion.erase("_omitted_events")
 			body["lag"] = _lag._take_summary()
 			omitted.lag_streams = body.lag.observed_streams
-			if _execution != null: body["execution"] = _execution._take_summary(server_summary)
+			if _execution != null: body["execution"] = _execution._take_summary(server_summary, windows)
 		else:
 			omitted.owner_events = _owner_motion._discard_interval()
 			omitted.lag_streams = _lag._discard_interval()
@@ -483,7 +563,7 @@ func _report(detailed: bool, full_details := true, automatic := false, final := 
 			body.browser_frames.erase("_omitted_gaps")
 			body.browser_frames.erase("_omitted_visibility")
 	var credit_source: Dictionary = body.get("delivery", {}) if full else _delivery_credit_provider.call() if _delivery_credit_provider.is_valid() else {}
-	body["delivery_credit"] = _delivery_credit_snapshot(credit_source, full)
+	if not (background and full): body["delivery_credit"] = _delivery_credit_snapshot(credit_source, full)
 	if server_summary:
 		var peers: Dictionary = credit_source.get("peers", {})
 		body["delivery"] = {"enabled": credit_source.get("enabled"),
@@ -500,7 +580,56 @@ func _report(detailed: bool, full_details := true, automatic := false, final := 
 	if is_instance_valid(_sink) and _sink.has_method("_monitoring_delivery_snapshot"):
 		var delivery: Dictionary = _sink.call("_monitoring_delivery_snapshot")
 		body["telemetry_delivery"] = delivery if full else SnapshotProjection.delivery(delivery)
+	var pending_shader_warmups: Array = []
+	var shader_warmup_cursor: Variant = null
+	if _source_role == "client" and _shader_warmup_provider.is_valid():
+		var raw_warmups: Variant = _shader_warmup_provider.call()
+		if raw_warmups is Dictionary:
+			var records: Variant = (raw_warmups as Dictionary).get("records")
+			if records is Array and not (records as Array).is_empty():
+				pending_shader_warmups = records
+				shader_warmup_cursor = raw_warmups
+				body["shader_warmup"] = pending_shader_warmups
+		elif raw_warmups is Array and not (raw_warmups as Array).is_empty():
+			pending_shader_warmups = raw_warmups
+			shader_warmup_cursor = pending_shader_warmups.size()
+			body["shader_warmup"] = pending_shader_warmups
 	var incident_now := Time.get_ticks_usec()
+	if summary != null:
+		summary.body = body
+		summary.sampled_us = incident_now
+		if _performance._incidents._report_due(incident_now):
+			summary.offer = Incidents.Offer.new()
+			_performance._incidents._rotate(incident_now, summary.offer)
+		if detailed:
+			summary.performance = _performance._cut_report(incident_now)
+			if not early: _last_diagnostic_us = incident_now
+		if body.has("link_health"): body.link_health = body.link_health.duplicate(true)
+		if not pending_shader_warmups.is_empty(): body.shader_warmup = pending_shader_warmups.duplicate(true)
+		var cursor: Variant = shader_warmup_cursor
+		if cursor is Dictionary:
+			# The SDK cursor only needs epoch and sequence numbers. Never retain
+			# a second copy of the shader records for the receipt.
+			if cursor.get("seqs") is Array and not cursor.seqs.is_empty():
+				cursor = {"epoch": cursor.get("epoch", 0), "seqs": cursor.seqs.duplicate()}
+			else:
+				cursor = cursor.duplicate(true)
+		var commit := Callable()
+		if final:
+			if not pending_shader_warmups.is_empty():
+				commit = _apply_warmup_receipt.bind(early_commit if early else _shader_warmup_commit, cursor, pending_shader_warmups.size())
+		else:
+			_pending_snapshot = summary
+			_pending_tags = tags.duplicate(true)
+			_pending_cursor = cursor
+			_pending_warmups = pending_shader_warmups.size()
+		if early: _early_summary = summary
+		else: _prune_reported_disconnections()
+		var sink: Object = _sink
+		var started: bool = sink.call("_start_monitoring_snapshot", self, payload, summary, final, commit, early)
+		if early and not started: _cancel_exit_snapshot(summary, sink, true)
+		sink.call("_monitoring_collection_usec", Time.get_ticks_usec() - report_started)
+		return {}
 	var offer: Incidents.Offer
 	if _performance._incidents._report_due(incident_now):
 		if is_instance_valid(_sink) and _sink.has_method("submit"): offer = Incidents.Offer.new()
@@ -520,11 +649,65 @@ func _report(detailed: bool, full_details := true, automatic := false, final := 
 	payload["payload"] = body
 	# Observer/stdout aliases share the already constructed wire values.
 	for field: String in body: payload[field] = body[field]
-	var admitted := _write_event(payload, true, automatic, final)
+	var pending_warmup_count := pending_shader_warmups.size()
+	var write_receipt := {}
+	var admitted := _write_event(payload, true, automatic, final, write_receipt)
+	var admitted_warmups := int(write_receipt.get("admitted_shader_warmups", 0))
+	if admitted: _commit_snapshot_warmups(shader_warmup_cursor, pending_warmup_count, admitted_warmups)
 	if not admitted and offer != null and offer.frame != null:
 		_performance._incidents._restore_offer(offer)
 	_prune_reported_disconnections()
 	return payload
+
+
+func _snapshot_current(summary: RefCounted, sink: Object) -> bool:
+	return _pending_snapshot == summary and _sink == sink and _pending_tags == tags and not is_queued_for_deletion()
+
+
+func _cancel_snapshot(restore: bool) -> void:
+	if _pending_snapshot != null: _finish_snapshot(_pending_snapshot, restore, false, {})
+
+
+func _finish_snapshot(summary: RefCounted, same_owner: bool, admitted: bool, payload: Dictionary) -> void:
+	if _pending_snapshot != summary: return
+	var cut := _pending_snapshot
+	var cursor: Variant = _pending_cursor
+	var count := _pending_warmups
+	_pending_snapshot = null
+	_pending_cursor = null
+	_pending_tags = {}
+	_pending_warmups = 0
+	if not same_owner: return
+	_emitted_events += 1
+	if not admitted: _sink_submit_failures += 1
+	if cut.offer != null and (not admitted or not payload.has("performance_incidents")):
+		_performance._incidents._restore_offer(cut.offer)
+	if cut.performance != null and (not admitted or not payload.has("performance")):
+		_performance._restore_report(cut.performance)
+		if admitted: _performance_budget_deferrals += 1
+	var records: Variant = payload.get("shader_warmup")
+	if admitted and records is Array: _commit_snapshot_warmups(cursor, count, records.size())
+
+
+func _commit_snapshot_warmups(shader_warmup_cursor: Variant, pending_warmup_count: int, admitted_warmups: int) -> void:
+	_apply_warmup_receipt(admitted_warmups, _shader_warmup_commit, shader_warmup_cursor, pending_warmup_count)
+
+
+static func _apply_warmup_receipt(admitted_warmups: int, commit: Callable, shader_warmup_cursor: Variant, pending_warmup_count: int) -> void:
+	if admitted_warmups > 0 and pending_warmup_count > 0 and commit.is_valid():
+		if shader_warmup_cursor is Dictionary:
+			var cursor_dict := shader_warmup_cursor as Dictionary
+			var seqs: Variant = cursor_dict.get("seqs")
+			if seqs is Array and not (seqs as Array).is_empty():
+				var commit_idx := mini(admitted_warmups, (seqs as Array).size()) - 1
+				commit.call({
+					"epoch": int(cursor_dict.get("epoch", 0)),
+					"max_seq": int((seqs as Array)[commit_idx]),
+				})
+			elif admitted_warmups >= pending_warmup_count:
+				commit.call(cursor_dict)
+		else:
+			commit.call(mini(admitted_warmups, pending_warmup_count))
 
 
 ## Returns the current metrics as a dictionary without emitting an event or resetting counters.
@@ -563,9 +746,10 @@ func track(event_name: String, properties: Dictionary = {}) -> bool:
 ## Returns the current settings and counters of the event pipeline (emitted and suppressed events, quota).
 ## Counters include event quota/sink outcomes and [code]performance_budget_deferrals[/code]
 ## when legacy fields leave no room for the performance summary without consuming it.
+## A platform telemetry sink also supplies local-only effective playtime diagnostics.
 func logging_stats() -> Dictionary:
 	_refill_event_tokens()
-	return {
+	var result := {
 		"report_interval_seconds": report_interval_seconds,
 		"stdout_enabled": stdout_enabled,
 		"max_events_per_minute": max_events_per_minute,
@@ -579,6 +763,9 @@ func logging_stats() -> Dictionary:
 		"suppressed_quota_events": _suppressed_quota_events,
 		"sink_submit_failures": _sink_submit_failures,
 	}
+	if is_instance_valid(_sink) and _sink.has_method("_effective_playtime_stats"):
+		result["effective_playtime"] = _sink.call("_effective_playtime_stats")
+	return result
 
 
 func _process(_delta: float) -> void:
@@ -600,6 +787,11 @@ func _report_if_due(now_us: int) -> void:
 	if report_interval_seconds <= 0.0:
 		return
 	if now_us - _last_report_us < int(report_interval_seconds * 1000000.0):
+		return
+	# After a rebind the previous monitor's detached task may still own
+	# the slot. Leave this interval due until it can be handed off intact.
+	if _source_role == "client" and is_instance_valid(_sink) and _sink.has_method("_snapshot_in_progress") \
+			and _sink.call("_snapshot_in_progress"):
 		return
 	# One batch on recovery, never a burst for missed periods.
 	_last_report_us = now_us
@@ -635,10 +827,14 @@ func _emit(payload: Dictionary) -> bool:
 	return true
 
 
-func _write_event(payload: Dictionary, snapshot_report: bool = false, automatic := false, final := false) -> bool:
+func _write_event(payload: Dictionary, snapshot_report: bool = false, automatic := false, final := false, out_receipt: Dictionary = {}) -> bool:
 	var level := SdkLog.Level.TRACE if payload["event_name"] == SNAPSHOT_EVENT else \
 		SdkLog.Level.ERROR if payload["event_name"] == "gamewave.client_error" else SdkLog.Level.INFO
 	payload["level"] = SdkLog.level_name(level)
+	# Freeze the wire copy before emitting event_ready so observer mutations
+	# cannot desynchronize admitted records (such as shader_warmup) from cursors.
+	var has_warmup := snapshot_report and payload.get("payload") is Dictionary and (payload["payload"] as Dictionary).has("shader_warmup")
+	var wire_payload: Dictionary = payload.duplicate(true) if has_warmup else {}
 	if stdout_enabled:
 		var output := payload
 		if _source_role == "server" and snapshot_report:
@@ -652,28 +848,55 @@ func _write_event(payload: Dictionary, snapshot_report: bool = false, automatic 
 		else:
 			SdkLog.event(level, "monitoring", output, "", true)
 	event_ready.emit(str(payload["event_name"]), payload)
-	var admitted := _submit_to_sink(payload)
+	var admitted := _submit_to_sink(wire_payload if not wire_payload.is_empty() else payload, out_receipt, not wire_payload.is_empty())
 	_emitted_events += 1
 	return admitted
 
 
-func _submit_to_sink(payload: Dictionary) -> bool:
+func _submit_to_sink(payload: Dictionary, out_receipt: Dictionary = {}, already_detached: bool = false) -> bool:
+	var expected_warmups := 0
+	var raw_body: Variant = payload.get("payload")
+	if raw_body is Dictionary:
+		var raw_sw: Variant = (raw_body as Dictionary).get("shader_warmup")
+		if raw_sw is Array:
+			expected_warmups = (raw_sw as Array).size()
+	out_receipt["admitted_shader_warmups"] = 0
 	if not is_instance_valid(_sink):
 		return true
+	var wire_copy: Dictionary = payload if already_detached else payload.duplicate(true)
 	if _sink.has_method("submit"):
-		var result: Variant = _sink.call("submit", [payload.duplicate(true)])
+		var result: Variant = _sink.call("submit", [wire_copy])
 		# An OK call can still refuse its single input under the frame CPU
 		# budget. Filtered names and legacy sinks keep their existing semantics.
-		if (result is bool and not result) or (result is RefCounted and not result.ok) or \
+		var ref_ok_raw: Variant = result.get("ok") if result is RefCounted else null
+		var ref_ok: bool = ref_ok_raw is bool and ref_ok_raw
+		if (result is bool and not result) or (result is RefCounted and not ref_ok) or \
 				(result is SdkDataResult and result.data.get("rejected", 0) == 1 and result.data.get("accepted", 0) == 0):
 			_sink_submit_failures += 1
 			return false
+		if expected_warmups > 0:
+			if result is SdkDataResult:
+				var accepted: Variant = result.data.get("accepted", 0)
+				if result.ok and (accepted is int or accepted is float) and int(accepted) > 0:
+					var admitted_sw: Variant = result.get("_admitted_shader_warmup_count")
+					if admitted_sw is int and int(admitted_sw) >= 0:
+						out_receipt["admitted_shader_warmups"] = mini(expected_warmups, int(admitted_sw))
+					else:
+						out_receipt["admitted_shader_warmups"] = expected_warmups
+			elif result is bool:
+				out_receipt["admitted_shader_warmups"] = expected_warmups if result else 0
+			elif result is RefCounted:
+				out_receipt["admitted_shader_warmups"] = expected_warmups if ref_ok else 0
+			else:
+				out_receipt["admitted_shader_warmups"] = expected_warmups
 		return true
 	if not _sink.has_method("record_event"):
 		return true
-	var legacy: Variant = _sink.call("record_event", str(payload.get("event_name", "")), payload.duplicate(true))
+	var legacy: Variant = _sink.call("record_event", str(payload.get("event_name", "")), wire_copy)
 	if legacy is bool and not legacy:
 		_sink_submit_failures += 1
+		return true
+	out_receipt["admitted_shader_warmups"] = expected_warmups
 	return true
 
 
@@ -727,12 +950,12 @@ func _next_event_id(monotonic_ms: int) -> String:
 	return "godot-%s-%d-%d" % [_client_instance_id, monotonic_ms, _event_sequence]
 
 
-func _take_connection_summaries(include_traffic: bool) -> Dictionary:
+func _take_connection_summaries(include_traffic: bool, windows: GameWaveMetricWindow.PendingSummaries = null) -> Dictionary:
 	var result := {}
 	for id: String in _connections:
 		var entry: Dictionary = _connections[id]
 		if id in ["default", "server"]:
-			result[id] = {"network": entry.network._take_summary(include_traffic), "sync": entry.sync._take_summary(include_traffic)}
+			result[id] = {"network": entry.network._take_summary(include_traffic, windows), "sync": entry.sync._take_summary(include_traffic, windows)}
 			if entry.get("disconnected", false): result[id]["disconnected"] = true
 		else:
 			# End omitted intervals without sorting or serializing windows.
@@ -742,17 +965,17 @@ func _take_connection_summaries(include_traffic: bool) -> Dictionary:
 	return result
 
 
-func _connection_snapshots(reset_interval: bool) -> Dictionary:
+func _connection_snapshots(reset_interval: bool, windows: GameWaveMetricWindow.PendingSummaries = null) -> Dictionary:
 	var result := {}
 	for connection_id in connection_ids():
 		var entry: Dictionary = _connections[connection_id]
 		var connection_snapshot := {
-			"network": entry["network"].take_snapshot() if reset_interval else entry["network"].snapshot(),
-			"sync": entry["sync"].take_snapshot() if reset_interval else entry["sync"].snapshot(),
+			"network": entry["network"]._take_full(windows) if reset_interval else entry["network"]._full_snapshot(windows),
+			"sync": entry["sync"]._take_full(windows) if reset_interval else entry["sync"]._full_snapshot(windows),
 		}
 		var transport_diagnostics := _transport_diagnostic_snapshots(connection_id)
 		if not transport_diagnostics.is_empty():
-			connection_snapshot["transport"] = transport_diagnostics
+			connection_snapshot["transport"] = transport_diagnostics.duplicate(true) if windows != null else transport_diagnostics
 		if bool(entry.get("disconnected", false)):
 			connection_snapshot["disconnected"] = true
 		result[connection_id] = connection_snapshot
@@ -947,7 +1170,7 @@ func _sync_clock_snapshot() -> Dictionary:
 	return preload("sync_clock.gd").new().to_wire()
 
 
-func _delivery_credit_snapshot(delivery: Dictionary, include_details := true) -> Dictionary:
+static func _delivery_credit_snapshot(delivery: Dictionary, include_details := true) -> Dictionary:
 	# Credit belongs to the peer, independently of its stream/channel count.
 	var peers: Dictionary = delivery.get("peers", {})
 	var result := {"inflight_bytes": null, "measured_peers": 0, "unavailable_peers": 0,
@@ -969,7 +1192,7 @@ func _delivery_credit_snapshot(delivery: Dictionary, include_details := true) ->
 	return result
 
 
-func _delivery_channel_rows(delivery: Dictionary) -> Array:
+static func _delivery_channel_rows(delivery: Dictionary) -> Array:
 	# Flat wire rows keep per-channel counters inside the existing sanitizer depth.
 	var rows: Array = []
 	for peer: String in delivery.get("peers", {}):
@@ -980,7 +1203,7 @@ func _delivery_channel_rows(delivery: Dictionary) -> Array:
 			rows.append(row)
 	return rows
 
-func _delivery_traffic_rows(delivery: Dictionary) -> Array:
+static func _delivery_traffic_rows(delivery: Dictionary) -> Array:
 	# Flatten rates so the telemetry sanitizer retains every numeric field.
 	var rows: Array = []
 	for peer: String in delivery.get("peers", {}):

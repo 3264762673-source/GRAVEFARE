@@ -149,8 +149,8 @@ const INTEGRATION_SIGNALS := {
 	"platform_failed": "_on_platform_failed",
 	"returned_to_lobby": "_on_platform_returned_to_lobby",
 	"transport_state_changed": "_on_platform_transport_state",
-	"_world_control_recovery_changed": "_on_world_control_recovery_changed",
 	"_world_rejoin_waiting": "_on_world_rejoin_waiting",
+	"_host_exit_committed": "_on_host_exit_committed",
 	"world_transfer_changed": "_on_platform_world_transfer_changed",
 	"startup_retrying": "_on_platform_startup_retrying",
 }
@@ -299,6 +299,7 @@ var _sync_last_authority_tick := -1
 var _sync_last_progress_ms := 0
 var _sync_resume_until_ms := -1
 var _sync_udp_recovering := false
+var _sync_interrupted_at := -1
 
 
 ## Reuse the current session only for the same host and effective configuration.
@@ -344,6 +345,12 @@ static func start(host: Node, options: Dictionary = {}) -> GameSession:
 	if host == null or not is_instance_valid(host) or not host.is_inside_tree() or host.is_queued_for_deletion():
 		_last_start_error = "INVALID_HOST"
 		SdkLog.error("session", "[game_session] start(): host must be a live node in the scene tree")
+		return null
+	# A first autoload must not claim the singleton before Platform enters.
+	var platform := host.get_node_or_null(^"/root/Platform")
+	var preview := platform.get_node_or_null(^"PreviewGate") if platform != null else null
+	if (preview != null and preview.blocks_entry()) or (platform == null and not GameWave._preview_ids().is_empty()):
+		_last_start_error = "PREVIEW_NOT_RELEASED"
 		return null
 	var integration: Node = options.get("integration")
 	if integration == null:
@@ -438,7 +445,7 @@ static func start(host: Node, options: Dictionary = {}) -> GameSession:
 		session.close()
 		session.free()
 		return null
-	var platform := host.get_node_or_null("/root/Platform")
+	platform = host.get_node_or_null("/root/Platform")
 	if platform != null and platform.has_method("_register_native_gameplay"):
 		platform.call("_register_native_gameplay", session, session._native_status, session._native_leave, 0)
 	if not session._closed:
@@ -526,7 +533,8 @@ func _create_entry() -> void:
 		options.erase("prediction_correction_distances")
 		options.erase("prediction_turn_stop_smoothing")
 		options.erase("prediction_history_seconds")
-		options["_world_gameplay_snapshots_fresh"] = _world_gameplay_snapshots_fresh
+		options["_world_gameplay_snapshots_fresh"] = _can_preserve_world_gameplay
+		options["_world_route_recovering"] = _world_route_recovering
 		if not options.has("supported_transports"):
 			options["supported_transports"] = ["webrtc"] if OS.has_feature("web") else ["udp", "webrtc"]
 		if not options.has("transport_scripts"):
@@ -827,10 +835,26 @@ func sync_health() -> String:
 	# observation without emitting a reentrant health signal during teardown.
 	return SYNC_HEALTH_UNKNOWN if is_terminal() else _sync_health_state
 
-func _world_gameplay_snapshots_fresh() -> bool:
-	return not _closed and is_ready() and is_instance_valid(_sync) and is_instance_valid(_sync._snapshot) \
-		and _sync_pause_reason().is_empty() \
-		and _sync._snapshot._has_fresh_snapshot(_sync.current_map_epoch(), int(_sync_stall_seconds * 1000.0))
+# The UDP route can rebind one frame before the first authoritative snapshot.
+# Only the current transport or its pending post-bind sync can request time.
+func _world_route_recovering() -> bool:
+	if _closed or not is_ready() or not is_instance_valid(transport) or not _sync_pause_reason().is_empty():
+		return false
+	if transport._transport_recovering(1): return true
+	var now := Time.get_ticks_msec()
+	var bound := transport._transport_route_bound_ms(1)
+	return bound >= 0 and bound <= now and now - bound < mini(1000, int(_sync_stall_seconds * 1000.0)) \
+		and (_sync_udp_recovering or now < _sync_resume_until_ms)
+
+func _can_preserve_world_gameplay() -> bool:
+	if _closed or not is_ready() or not is_instance_valid(_sync) or not is_instance_valid(_sync._snapshot):
+		return false
+	# The entry already verified the connected peer. A local sync pause is
+	# expected to outlast snapshots. World transfers own their own recovery.
+	var pause := _sync_pause_reason()
+	if not pause.is_empty():
+		return pause in ["map_transfer", "background", "rooms_not_ready"]
+	return _sync._snapshot._has_fresh_snapshot(_sync.current_map_epoch(), int(_sync_stall_seconds * 1000.0))
 
 ## Detached diagnostics for the current health sample. Contains no player data.
 func sync_health_details() -> SessionSyncHealth:
@@ -1354,6 +1378,12 @@ func _on_platform_world_transfer_changed(state: String, reason: String) -> void:
 	world_transfer_changed.emit(state, reason)
 
 
+func _on_host_exit_committed() -> void:
+	# The platform has committed the negotiated exit for this integration.
+	# Close locally, never issue an additional World departure command.
+	close()
+
+
 func _on_platform_result_failed(value: RefCounted) -> void:
 	if value is SessionResult:
 		_fail_from({"code": value.code, "message": value.message(),
@@ -1381,11 +1411,6 @@ func _on_platform_returned_to_lobby(_value: RefCounted) -> void:
 	_transition(STATE_IDLE)
 	_stop_sync()
 
-
-func _on_world_control_recovery_changed(active: bool) -> void:
-	# Control recovery can run alongside healthy gameplay. Never suspend input.
-	if _state == STATE_READY:
-		_show_connection_notice(active)
 
 func _on_world_rejoin_waiting() -> void:
 	if not _closed and _state == STATE_JOIN_REQUEST:
@@ -1639,6 +1664,16 @@ func _set_sync_health(next: String, pause_reason: String = "", stall_reason: Str
 	var previous := _sync_health_state
 	_sync_health_state = next
 	_sync_health_pause_reason = pause_reason
+	if next in [SYNC_HEALTH_STALLED, SYNC_HEALTH_RECOVERING]:
+		if _sync_interrupted_at < 0: _sync_interrupted_at = Time.get_ticks_msec()
+	else:
+		var since := _sync_interrupted_at
+		_sync_interrupted_at = -1
+		if next == SYNC_HEALTH_HEALTHY and since >= 0 and is_instance_valid(_integration) \
+				and _integration.has_method("_notify_world_snapshot_recovered") \
+				and _sync_pause_reason().is_empty() and _can_preserve_world_gameplay() \
+				and _sync._snapshot._last_received_snapshot_ms >= since:
+			_integration.call("_notify_world_snapshot_recovered")
 	_record_sync_health(previous, next)
 	sync_health_changed.emit(previous, next, sync_health_details())
 

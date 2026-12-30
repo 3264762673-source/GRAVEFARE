@@ -31,6 +31,10 @@ class Route extends RefCounted:
 	var physical: int
 	var enabled := false
 	var on_unreachable_timeout: Callable
+	var recovery_ms := 0
+	var owns_session: Callable
+	var last_payload_ms := 0
+	var handoff_until := 0
 	var generation := 0
 	var awaiting_confirmation := false
 	var seen := 0
@@ -41,6 +45,9 @@ class Route extends RefCounted:
 	var retained := 0
 	var queued := 0
 	var backlog: Array[PackedByteArray] = []
+
+	func last_contact() -> int:
+		return maxi(seen, last_payload_ms)
 
 	func acknowledge(sequence: int) -> bool:
 		if sequence > sent: return false
@@ -55,7 +62,7 @@ class Route extends RefCounted:
 
 class Candidate extends RefCounted:
 	var expires: int
-	var checking := false
+	var route: Route
 
 var _native: MultiplayerPeer
 var _capacity: int
@@ -88,6 +95,9 @@ var _route_bound_ms := -1
 var _requesting := false
 var _proof := PackedByteArray()
 var _next_sweep := 0
+var _next_recovery_check := 0
+var _recovery_sample_ms := 0
+var _recovery_remaining := 0
 
 func _init(peer: MultiplayerPeer, server: bool, callback: Callable, capacity := 32) -> void:
 	_capacity = capacity
@@ -193,10 +203,12 @@ func _retire(id: int, disconnect: bool, force := true) -> void:
 	peer_disconnected.emit(id)
 
 # Called only after negotiated admission and activation.
-func _enable_resume(id: int, on_unreachable_timeout := Callable()) -> void:
+func _enable_resume(id: int, on_unreachable_timeout := Callable(), recovery_ms := 0, owns_session := Callable()) -> void:
 	var route: Route = _routes.get(id)
 	if not _server or route == null or route.enabled: return
 	route.on_unreachable_timeout = on_unreachable_timeout
+	route.recovery_ms = recovery_ms
+	route.owns_session = owns_session
 	route.enabled = _send(route.physical, _frame(Frame.OFFER, id)) == OK
 	route.seen = Time.get_ticks_msec()
 
@@ -227,6 +239,7 @@ func _poll() -> void:
 			if _departures.has(id) and _departures[id].queued == 0: _retire(id, true, false)
 			if _closed: return
 	var source := _native
+	var drained := 0
 	if source != null and source.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
 		source.poll()
 		for index in MAX_PACKETS:
@@ -236,15 +249,58 @@ func _poll() -> void:
 			var channel := source.get_packet_channel()
 			var fragment := mode == MultiplayerPeer.TRANSFER_MODE_UNRELIABLE_ORDERED and Backend.is_unreliable_fragment(source)
 			_receive(physical, source.get_packet(), mode, channel, fragment)
+			drained = index + 1
 	if _closed: return
 	var now := Time.get_ticks_msec()
 	if _server:
-		if now < _next_sweep: return
-		_next_sweep = now + 100
-		for physical: int in _pending.keys():
-			if _pending.has(physical) and now >= _pending[physical].expires: _reject(physical)
+		if now >= _next_sweep:
+			_next_sweep = now + 100
+			for physical: int in _pending.keys():
+				if _pending.has(physical) and now >= _pending[physical].expires: _reject(physical)
+		if not _closed: _poll_recovery(now, drained)
 	else:
 		_tick_client(now)
+
+# Freeze the unread FIFO prefix at the sweep boundary. A full application queue
+# may take several polls to drain. Later arrivals cannot extend the prefix, and
+# routes that only expire during the drain belong to the next sample.
+func _poll_recovery(now: int, drained: int) -> void:
+	if _recovery_remaining == 0 and now < _next_recovery_check: return
+	var unread := 0
+	if _native != null and _native.get_connection_status() != MultiplayerPeer.CONNECTION_DISCONNECTED:
+		unread = _native.get_available_packet_count()
+	if _recovery_remaining > 0:
+		_recovery_remaining = clampi(_recovery_remaining - drained, 0, unread)
+	else:
+		_next_recovery_check = now + 1000
+		_recovery_sample_ms = now
+		_recovery_remaining = unread
+	if _recovery_remaining == 0: _check_recovery(_recovery_sample_ms)
+
+# One pass over each bounded roster. Only live candidates hold a route while
+# authorizing. An accepted binding gets its own grace, never another's deadline.
+func _check_recovery(now: int) -> void:
+	var pending: Dictionary[Route, int] = {}
+	for candidate: Candidate in _pending.values():
+		if candidate.route != null:
+			pending[candidate.route] = maxi(pending.get(candidate.route, 0), candidate.expires)
+	for id: int in _routes.keys():
+		var route: Route = _routes.get(id)
+		if route == null or not route.enabled or route.recovery_ms <= 0 or _departures.has(id): continue
+		var contact := route.last_contact()
+		var deadline := contact + route.recovery_ms
+		if route.awaiting_confirmation and route.physical != 0:
+			deadline = maxi(deadline, route.handoff_until) + RESUME_ACCEPT_GRACE_MS
+		if now < deadline or now < pending.get(route, 0) or not route.owns_session.is_valid(): continue
+		var generation := route.generation
+		if not route.owns_session.call(): continue
+		if _routes.get(id) != route or route.generation != generation or _departures.has(id) or route.last_contact() != contact: continue
+		_retire(id, true)
+		GameWaveLog.event(GameWaveLog.Level.INFO, "native_enet", {
+			"event": "udp_recovery_expired", "peer_id": id, "generation": generation,
+			"silence_ms": now - contact, "physical_bound": route.physical != 0,
+			"awaiting_confirmation": route.awaiting_confirmation,
+		})
 
 func _tick_client(now: int) -> void:
 	var poll_gap := now - _last_poll_ms if _last_poll_ms >= 0 else 0
@@ -338,7 +394,7 @@ func _receive(physical: int, bytes: PackedByteArray, mode: MultiplayerPeer.Trans
 	var framed := bytes.size() >= HEADER and bytes.decode_u32(0) == MAGIC
 	if _server and _pending.has(physical):
 		var candidate := _pending[physical]
-		if candidate.checking: return
+		if candidate.route != null: return
 		if framed:
 			if bytes[4] == Frame.RESUME and bytes.size() <= 8192 and mode == MultiplayerPeer.TRANSFER_MODE_RELIABLE:
 				_handoff(physical, candidate, bytes)
@@ -368,7 +424,7 @@ func _receive(physical: int, bytes: PackedByteArray, mode: MultiplayerPeer.Trans
 		return
 	var id: int = _logical.get(physical, 0)
 	var route: Route = _routes.get(id)
-	if route == null or _departures.has(id): return
+	if route == null or route.physical != physical or _departures.has(id): return
 	if framed:
 		var value := bytes.decode_u32(5)
 		var ack := bytes.decode_u32(9)
@@ -412,6 +468,11 @@ func _receive(physical: int, bytes: PackedByteArray, mode: MultiplayerPeer.Trans
 				channel = ack
 				bytes = bytes.slice(HEADER)
 			_: return
+	# Current-route payloads also prove inbound activity. Keep the heartbeat
+	# separate: gameplay alone cannot establish a return path for Delivery.
+	if _server and route.enabled and not route.awaiting_confirmation and not bytes.is_empty() \
+			and (framed or mode != MultiplayerPeer.TRANSFER_MODE_RELIABLE):
+		route.last_payload_ms = Time.get_ticks_msec()
 	var packet := Packet.new()
 	packet.id = id
 	packet.channel = channel
@@ -427,13 +488,18 @@ func _reject(physical: int) -> void:
 	_native.disconnect_peer(physical, true)
 
 func _handoff(physical: int, candidate: Candidate, bytes: PackedByteArray) -> void:
-	candidate.checking = true
 	var id := bytes.decode_u32(5)
 	var route: Route = _routes.get(id)
 	var ack := bytes.decode_u32(9)
 	if route == null or _departures.has(id) or not route.enabled or ack > route.sent or not _authorize.is_valid():
 		_reject(physical)
 		return
+	# Only a candidate started during the original window can delay retirement.
+	# Repeated or stalled authorizations cannot move the ceiling forward.
+	if route.recovery_ms > 0 and Time.get_ticks_msec() >= route.last_contact() + route.recovery_ms:
+		_reject(physical)
+		return
+	candidate.route = route
 	var generation: int = await _authorize.call(id, bytes.slice(HEADER).get_string_from_utf8())
 	if _closed or _pending.get(physical) != candidate: return
 	var now := Time.get_ticks_msec()
@@ -450,6 +516,7 @@ func _handoff(physical: int, candidate: Candidate, bytes: PackedByteArray) -> vo
 	route.generation = generation
 	route.next_reliable_pong = 0
 	# Issuing ACCEPT alone does not establish a working return path.
+	route.handoff_until = candidate.expires
 	route.awaiting_confirmation = true
 	route.acknowledge(ack)
 	if _write_reliable(route, _frame(Frame.ACCEPT, generation, route.received)):

@@ -155,15 +155,41 @@ if not result.ok:
   scene or spawn hints there, never credentials, rewards or storage keys.
 - **Close hook.** `world_transfer_prepare` (or the optional third argument of
   `teleport_players()`, which overrides it for that call) runs once per transfer
-  with `remaining_ms()` of at most 30 seconds. `RUNTIME_LOCAL` and `EXTERNAL`
+  with `remaining_ms()` of at most 30 seconds. If the player disconnects
+  during the source hook and the transfer fails, cleanup waits for the
+  original hook and saves. The SDK captures the source Character and its
+  save owner together before the hook. While the original Visit remains
+  writable, its checkpoint and player saves can finish even if another
+  player takes over the connection ID. A rejected checkpoint prevents
+  the subsequent saves and leaves retirement unconfirmed. The source
+  still needs a writable Visit to save a player without a Character.
+  If the source Visit closes or expires after saving but before retirement,
+  neither the first report nor a retry can confirm that retirement. When the
+  source was still writable at retirement, a later poll can confirm outstanding
+  writes without repeating the saves.
+  Cleanup does not emit `player_closing` again or
+  replace a per-call hook with the default hook. `RUNTIME_LOCAL` and `EXTERNAL`
   are described above; `UNKNOWN` also exists and, like `EXTERNAL`, keeps the
   failed target isolated until the old tasks are conclusively retired. When the
   hook and the SDK's own departure saves finish, or the 30 seconds run out, the
   player leaves this World's roster and its Store handles are retired, whether or not
   the hook succeeded. A failed or late hook, a failed departure save, or an unknown
-  write makes the close unconfirmed; the platform then decides
+  write makes the close unconfirmed. If the runtime loses authority while
+  `save_player` is pending, the SDK skips the subsequent World persistence
+  callback and leaves the close unconfirmed. The same rule applies when
+  a disconnected player's room return fails and normal departure resumes.
+  Losing authority during persistence or the final close report also leaves
+  departure unconfirmed. The platform then decides
   what happens next, for example a return to this World (`RETURNING_SOURCE`, with a
   fresh `GamePlayer`) or `WORLD_TRANSFER_NEEDS_REENTRY`.
+- **Disconnect during destination loading.** If the transfer fails while the
+  destination is still loading player data, the SDK waits for preparation to
+  finish before starting cleanup on a subsequent platform check. A confirmed
+  empty read still counts if the platform closed that Visit first. A
+  Character spawned before activation is still an arrival. Cleanup runs
+  the close hook without saving its placement as a source checkpoint. Keep the
+  existing close hook. Repeated cleanup requests do not rerun it or the player
+  save. Reentry can remain blocked while a save is unconfirmed.
 - **Budget.** The whole transfer has a 180-second local budget. An unknown write
   is never treated as success.
 - **Client.** The same `GameSession` continues. Input is frozen and the session is

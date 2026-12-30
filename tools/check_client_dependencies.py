@@ -1,6 +1,9 @@
 """Reject server-only dependencies in shared code and in live client startup."""
 
 import argparse
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import threading
 import json
 import os
 from pathlib import Path
@@ -222,9 +225,10 @@ def check_client_dependencies(project, godot, pack=None):
         "campaign": [], "session": ["--session"]
     }
 
-    def observe(runtime, extra):
+    def observe(runtime, extra, base_url=None):
         command = [godot, "--headless", "--path", str(runtime), *extra, "--script", str(script), "--"]
-        return {name: run_checked(command + args, runtime, name) for name, args in routes.items()}
+        pack_args = ["--resource-packs-url=" + base_url] if base_url else []
+        return {name: run_checked(command + args + pack_args, runtime, name) for name, args in routes.items()}
 
     if pack is None:
         check_static_dependencies(project)
@@ -239,7 +243,30 @@ def check_client_dependencies(project, godot, pack=None):
         native = project / "addons/webrtc_native"
         if native.is_dir():
             shutil.copytree(native, runtime / "addons/webrtc_native")
-        return observe(runtime, ["--main-pack", str(pack)])
+        extra = ["--main-pack", str(pack)]
+        packs = pack.parent / "resource-packs"
+        # Fixed exports can put the PCK under <export>/pcks while leaving
+        # the manifest in <export>/[platform/]project. Only use the copy
+        # running this check, never a different project or another profile.
+        local = project / "resource-packs"
+        if (not (packs / "manifest.json").is_file() and pack.parent.name == "pcks"
+                and project == script.parents[1] and project.name == "project"
+                and pack.parent.parent in (project.parent, project.parent.parent)
+                and local.resolve() == local and (local / "manifest.json").is_file()):
+            packs = local
+        if not (packs / "manifest.json").is_file():
+            return observe(runtime, extra)
+        # Serve just this profile's packs for the lifetime of the check.
+        # Exercise real SDK verification, caching and mounting, including failures.
+        handler = partial(SimpleHTTPRequestHandler, directory=str(packs))
+        with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                return observe(runtime, extra, f"http://127.0.0.1:{server.server_port}")
+            finally:
+                server.shutdown()
+                thread.join()
 
 
 def main():

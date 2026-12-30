@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://assets/client/greyline/breakage/age.gdshaderinc"
 
-uniform sampler2D fabric : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D fabric : source_color, filter_linear_mipmap, repeat_enable;
 varying vec2 lane;
 
 void vertex() {

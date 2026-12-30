@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/greyline/quality/transfer.gd" id="transfer"]
+
+[sub_resource type="StyleBoxFlat" id="key"]
+bg_color = Color(0.035, 0.103, 0.12, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color(0.74, 0.55, 0.33, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Transfer" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("transfer")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.84
+anchor_right = 0.5
+anchor_bottom = 0.84
+offset_left = -248.0
+offset_top = -25.0
+offset_right = 248.0
+offset_bottom = 25.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Retry" type="Button" parent="Row"]
+custom_minimum_size = Vector2(195, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.85, 0.63, 1)
+theme_override_styles/normal = SubResource("key")
+theme_override_styles/hover = SubResource("key")
+visible = false
+
+[node name="Cancel" type="Button" parent="Row"]
+custom_minimum_size = Vector2(195, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1, 0.85, 0.63, 1)
+theme_override_styles/normal = SubResource("key")
+theme_override_styles/hover = SubResource("key")

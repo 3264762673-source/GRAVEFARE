@@ -11,6 +11,7 @@ var _draws_us: Array[int] = []
 var _loops_us: Array[int] = []
 var _optic_draws := 0
 var _blade_draws := 0
+var _rotary_ready := false
 
 
 func _track_optic() -> void:
@@ -115,6 +116,13 @@ func _run() -> void:
 		"size": str(root.size), "scale": root.scaling_3d_scale, "fps_cap": Engine.max_fps})
 	u.data["boot"] = game.boot_steps.duplicate(true)
 	u.check(game.menus.menu_backdrop() != null and paused, "station camera active")
+	if game._delivery == null:
+		var quay: Node = game.menus.menu_backdrop()
+		u.check(quay != null and quay.has_node("Marine/AnimationPlayer") and quay._idle.is_playing(),
+				"local station keeps the authored actor")
+		for weapon: Resource in [game.v2_bolter, game.v2_chainsword]:
+			var model: PackedScene = weapon.get(&"model_scene") if weapon != null else null
+			u.check(model != null and model.can_instantiate(), "local weapon model bound with player")
 	if game._mobile_entry:
 		for path: String in [game.induction_path, game.foundry_path, game.mail_path, game.registry_path, game.dawn_path]:
 			u.check(not ResourceLoader.has_cached(path), "no chapter mounted or retained at the station: " + path)
@@ -252,8 +260,7 @@ func _visit(button: Button, chapter: int) -> bool:
 		var actor_view := rehearsal.get_node("View") as SubViewport
 		u.check(actor_view.msaa_3d == root.msaa_3d, "enemy sample count %d" % chapter)
 		u.check(not game.level.get_node("Orders").waiting_for_surfaces, "materials ready %d" % chapter)
-		var grip: Node = game.player.view_model.find_child("Engraver", true, false)
-		u.check(grip != null and grip._issued.size() == grip.FITTINGS.size(), "grip loaded %d" % chapter)
+		_verify_grip(chapter)
 		if chapter == 1:
 			var study := game.level.get_node("Orders/RailDrama/Defence/KnockStudy") as Node3D
 			u.check(study._reach.get_instance_id() == reach_id and not study.visible, "same radio hidden after handoff")
@@ -297,6 +304,25 @@ func _visit(button: Button, chapter: int) -> bool:
 	var warmup: Node = game.get_node("EntryWarmup")
 	u.check(not warmup.is_running() and not warmup.is_background_running(), "previous warmup retired %d" % chapter)
 	return true
+
+
+func _verify_grip(chapter: int) -> void:
+	var grip: Node = game.player.view_model.find_child("Engraver", true, false)
+	u.check(grip != null, "field grip present %d" % chapter)
+	if grip == null:
+		return
+	# The same grip survives transfers. Only the yard and bridge issue the
+	# rotary gun, and the old hall's minigun is never part of this campaign.
+	_rotary_ready = _rotary_ready or chapter in [3, 5]
+	u.check(not grip._issued.has(&"heavy_minigun"), "hall weapon skipped %d" % chapter)
+	u.check(grip._issued.has(&"chaingun") == _rotary_ready, "rotary gun timing %d" % chapter)
+	for id: StringName in grip.FITTINGS:
+		if id == &"heavy_minigun" or (id == &"chaingun" and not _rotary_ready):
+			continue
+		var model := grip._issued.get(id) as PackedScene
+		var expected := "res://assets/client/greyline/armory/%s.tscn" % grip.FITTINGS[id]
+		u.check(model != null and model.resource_path == expected and model.can_instantiate(),
+			"grip loaded %d %s" % [chapter, id])
 
 
 func _verify_pass(view: SubViewport, chapter: int) -> void:

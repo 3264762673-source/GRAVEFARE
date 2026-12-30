@@ -63,7 +63,10 @@ func capabilities() -> Dictionary:
 	return _host_json("cache.capabilities", {})
 
 func is_retiring() -> bool:
-	return _retired or bool(_host_json("runtime.info", {}).get("retiring", true))
+	if _retired:
+		return true
+	var retiring: Variant = _host_json("runtime.info", {}).get("retiring", true)
+	return not (retiring is bool and not retiring)
 
 func request(op: String, payload: Dictionary, generation: int, request_id := "") -> Dictionary:
 	if not available: return {"kind":"error", "status":"FAILED", "error":unavailable_reason}

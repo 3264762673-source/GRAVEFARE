@@ -1159,9 +1159,13 @@ func _flow_transmit(peer: int, bytes: PackedByteArray, now: int, transmit: Calla
 	return result
 
 # Recovery producers can leave pending baseline bytes and correlation under this owner.
-func has_pending_coverage(peer: int, key: String, coverage: PackedByteArray, now: int) -> bool:
+func has_pending_coverage(peer: int, key: String, coverage: PackedByteArray, now: int,
+		unstarted_batch: int = -1) -> bool:
 	if coverage.is_empty() or not _peers.has(peer) or not _peers[peer].streams.has(key): return false
 	for batch: Batch in _peers[peer].streams[key].outgoing:
+		# Only the exact unstarted batch can donate metadata to its replacement.
+		# Recovery deduplication still includes partially and fully submitted batches.
+		if unstarted_batch >= 0 and (batch.sequence != unstarted_batch or batch.first_submitted >= 0): continue
 		if now - batch.created < _policies[key].time_window_ms and batch.replacement_key == coverage: return true
 	return false
 

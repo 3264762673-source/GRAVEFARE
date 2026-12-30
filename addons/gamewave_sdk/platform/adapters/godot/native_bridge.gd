@@ -1,6 +1,7 @@
 extends Node
 
 const Pending := preload("res://addons/gamewave_sdk/platform/contracts/common/pending_request.gd")
+const _RandomBytes := preload("res://addons/gamewave_sdk/platform/contracts/common/random_bytes.gd")
 
 class GameplayOwner extends RefCounted:
 	var owner: WeakRef
@@ -84,7 +85,7 @@ func _fail(code: String) -> void:
 func resolve_identity() -> SdkDataResult:
 	if not is_active(): return SdkDataResult.failure("AUTH_CANCELLED", "Native host identity request cancelled", 409)
 	var generation := _generation
-	var request := Crypto.new().generate_random_bytes(16).hex_encode()
+	var request := _RandomBytes.hex_or_fallback(16)
 	var pending := Pending.new()
 	_pending[request] = pending
 	_send({"type": "identity_required", "request_id": request})
@@ -163,6 +164,8 @@ func _leave_and_stop() -> void:
 	_stopping = true
 	_generation += 1
 	_cancel_pending()
+	if is_instance_valid(_runtime) and _runtime.has_method("_prepare_exit_snapshot"):
+		_runtime.call("_prepare_exit_snapshot")
 	var owner := _selected_owner()
 	if owner != null and owner.leave.is_valid(): await _depart_once(owner)
 	if not is_instance_valid(_runtime) or not is_inside_tree(): return

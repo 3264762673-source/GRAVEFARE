@@ -1134,18 +1134,26 @@ func is_peer_admitted(peer_id: int) -> bool:
 		return true
 	if not _admitted_peers.has(peer_id):
 		return false
-	return is_instance_valid(_admission_source) \
-		and bool(_admission_source.call("is_peer_admitted", peer_id))
+	if not is_instance_valid(_admission_source):
+		return false
+	var admitted: Variant = _admission_source.call("is_peer_admitted", peer_id)
+	return admitted is bool and admitted
 
 ## A verified transfer preparation may build its scene/entity before arrival.
 ## Input, simulation and public gameplay still require is_peer_admitted().
 func can_simulate(peer_id: int) -> bool:
-	return is_peer_admitted(peer_id) and (not gameplay_gate.is_valid() or bool(gameplay_gate.call(peer_id)))
+	if not is_peer_admitted(peer_id):
+		return false
+	if not gameplay_gate.is_valid():
+		return true
+	var allowed: Variant = gameplay_gate.call(peer_id)
+	return allowed is bool and allowed
 
 func is_peer_present(peer_id: int) -> bool:
 	if not _admission_gated: return true
 	if not is_instance_valid(_admission_source): return false
-	return bool(_admission_source.call("is_peer_present", peer_id)) if _admission_source.has_method("is_peer_present") else bool(_admission_source.call("is_peer_admitted", peer_id))
+	var present: Variant = _admission_source.call("is_peer_present", peer_id) if _admission_source.has_method("is_peer_present") else _admission_source.call("is_peer_admitted", peer_id)
+	return present is bool and present
 
 
 ## Measured round-trip time in milliseconds in snapshot mode; 0.0 when there is no snapshot driver.
@@ -1166,7 +1174,9 @@ func authority_tick() -> int:
 			continue
 		var synchronizer := entity.node.get_node_or_null(^"RollbackSynchronizer")
 		if synchronizer != null and synchronizer.has_method("get_last_known_state"):
-			latest = maxi(latest, int(synchronizer.call("get_last_known_state")))
+			var last_known: Variant = synchronizer.call("get_last_known_state")
+			if last_known is int:
+				latest = maxi(latest, int(last_known))
 	return latest
 
 
@@ -1339,6 +1349,9 @@ func begin_view(peer_id: int, generation: int, period: int, _tick: int, state: D
 		return false
 	if entity.period >= period:
 		return entity.period == period
+	# The router attaches the current period at dispatch. Retire any queued
+	# baseline acknowledgement before it can acquire the new period.
+	_forget_ack(entity.node, 1)
 	entity.period = period
 	for prop: String in state_props(entity.node):
 		if state.has(prop):
@@ -2375,7 +2388,10 @@ func _on_admitted_player_rejected(rejection: Variant) -> void:
 
 
 func _admission_peer_id(value: Variant) -> int:
-	return int((value as Object).get("peer_id")) if value is Object else 0
+	if not (value is Object) or not is_instance_valid(value):
+		return 0
+	var raw_peer: Variant = (value as Object).get("peer_id")
+	return int(raw_peer) if raw_peer is int else 0
 
 
 ## Spawn function of every map's MultiplayerSpawner; runs on both ends. The
@@ -2384,9 +2400,12 @@ func _make(data: Variant) -> Node:
 	if _typed != null:
 		return _typed.make(data) if data is Dictionary else null
 	var payload: Dictionary = data if data is Dictionary else {}
-	var version := int(payload.get("v", 0))
-	var peer_id := int(payload.get("peer_id", 0 if data is Dictionary else data))
-	var generation := int(payload.get(ENTITY_GENERATION_FIELD, 0))
+	var raw_version: Variant = payload.get("v", 0)
+	var version: int = int(raw_version) if raw_version is int else 0
+	var raw_peer: Variant = payload.get("peer_id", 0) if data is Dictionary else data
+	var peer_id: int = int(raw_peer) if raw_peer is int else 0
+	var raw_generation: Variant = payload.get(ENTITY_GENERATION_FIELD, 0)
+	var generation: int = int(raw_generation) if raw_generation is int else 0
 	var state: Dictionary = payload.get("state", {}) if payload.get("state") is Dictionary else {}
 	var mismatch := _spawn_schema_error(version, payload)
 	if not mismatch.is_empty():
@@ -2396,7 +2415,8 @@ func _make(data: Variant) -> Node:
 		_queue_schema_failure(version, payload)
 		generation = 0
 		state = {}
-	var kind := StringName(payload.get("kind", "character"))
+	var raw_kind: Variant = payload.get("kind", "character")
+	var kind: StringName = StringName(raw_kind) if (raw_kind is String or raw_kind is StringName) else &"character"
 	if kind != &"character" and (not _entity_scenes.has(kind) or peer_id >= 0 or generation <= 0):
 		SdkLog.error("sync", "[move_sync] rejected invalid server entity spawn")
 		return null
@@ -2413,8 +2433,10 @@ func _make(data: Variant) -> Node:
 	node.name = "%d_%d" % [peer_id, generation]
 	node.set_meta(ENTITY_PEER_META, peer_id)
 	node.set_meta(ENTITY_GENERATION_META, generation)
-	node.set_meta(ENTITY_SPAWN_TICK_META, int(payload.get("spawn_tick", 0)))
-	node.set_meta(&"_gamewave_move_sync_map_epoch", int(payload.get("map_epoch", 0)))
+	var raw_spawn_tick: Variant = payload.get("spawn_tick", 0)
+	var raw_map_epoch: Variant = payload.get("map_epoch", 0)
+	node.set_meta(ENTITY_SPAWN_TICK_META, int(raw_spawn_tick) if raw_spawn_tick is int else 0)
+	node.set_meta(&"_gamewave_move_sync_map_epoch", int(raw_map_epoch) if raw_map_epoch is int else 0)
 	node.set_meta(&"_gamewave_move_sync_state", state)
 	for prop: String in state_props(node):
 		# global_* properties need the node in the tree; _configure() sets them.
@@ -2892,7 +2914,11 @@ func _configure(node: Node) -> void:
 	var sync := RollbackSynchronizer.new()
 	sync._states = preload("move_sync_history_buffer.gd").new()
 	sync._inputs = preload("move_sync_history_buffer.gd").new()
-	sync._history_transmitter = preload("move_sync_history_transmitter.gd").new()
+	if multiplayer.is_server() and not _input_spec.is_empty():
+		sync._history_recorder = preload("move_sync_history_recorder.gd").new(sync._simset)
+	var transmitter := preload("move_sync_history_transmitter.gd").new()
+	transmitter._can_repair_input = can_simulate.bind(id)
+	sync._history_transmitter = transmitter
 	sync.add_child(sync._history_transmitter, true)
 	sync._history_transmitter.set_multiplayer_authority(sync.get_multiplayer_authority())
 	sync.name = "RollbackSynchronizer"

@@ -562,9 +562,12 @@ func _motion_box_support_normal(endpoint: Vector3, accepted: Vector3, query: Phy
 		if PhysicsServer3D.shape_get_type(shape) == PhysicsServer3D.SHAPE_CONVEX_POLYGON:
 			var hull: Transform3D = PhysicsServer3D.body_get_state(rid, PhysicsServer3D.BODY_STATE_TRANSFORM) \
 				* PhysicsServer3D.body_get_shape_transform(rid, shape_index)
-			var side := _capsule_hull_side(shape, hull, _shape_3d, capsule_pose, MARGIN * 8.0)
-			if side != null and side.touches_axis and side.gap >= side.guard and side.gap <= MARGIN * 8.0 \
-					and side.gap + (endpoint - accepted).dot(side.normal) < -FRACTION_TOLERANCE:
+			var remaining := endpoint - accepted
+			var vertical := remaining.y if remaining.x == 0.0 and remaining.z == 0.0 else 0.0
+			var side := _capsule_hull_side(shape, hull, _shape_3d, capsule_pose, MARGIN * 8.0, vertical)
+			if side != null and (side.touches_axis or is_finite(side.rim_travel)) \
+					and side.gap >= side.guard and side.gap <= MARGIN * 8.0 \
+					and side.gap + remaining.dot(side.normal) < -FRACTION_TOLERANCE:
 				return side.normal
 			continue
 		if PhysicsServer3D.shape_get_type(shape) != PhysicsServer3D.SHAPE_BOX: continue
@@ -603,12 +606,13 @@ func _motion_box_support_normal(endpoint: Vector3, accepted: Vector3, query: Phy
 	return Vector3.ZERO
 
 
-# Internal support plane of a projected convex edge. A finite contact also
-# requires the edge to intersect the height interval of the capsule axis.
+# Internal support plane of a projected convex edge. Contact requires a
+# finite witness on the side or on a horizontal rim reached by a cap.
 class _HullSide:
 	var normal: Vector3
 	var point: Vector3
 	var touches_axis := false
+	var rim_travel := INF
 	var gap: float
 	var guard: float
 
@@ -653,7 +657,7 @@ func _capsule_face_point(heights: Dictionary[Vector2, Vector2], a: Vector2, b: V
 
 
 func _capsule_hull_side(source: RID, hull: Transform3D, shape: CapsuleShape3D,
-		pose: Transform3D, contact_limit: float = MARGIN) -> _HullSide:
+		pose: Transform3D, contact_limit: float = MARGIN, vertical: float = 0.0) -> _HullSide:
 	if not _active or _convex_work_left <= 0 or not _upright_trace_basis(pose.basis) or not pose.is_finite() \
 			or not hull.is_finite() or is_zero_approx(hull.basis.determinant()): return null
 	var vertices: Variant = PhysicsServer3D.shape_get_data(source)
@@ -684,6 +688,7 @@ func _capsule_hull_side(source: RID, hull: Transform3D, shape: CapsuleShape3D,
 	var best := INF
 	var closest := Vector2.ZERO
 	var edge_index := 0
+	var edge_fraction := 0.0
 	var span := Vector2.ZERO
 	for i: int in polygon.size() - 1:
 		var a := polygon[i]
@@ -697,6 +702,7 @@ func _capsule_hull_side(source: RID, hull: Transform3D, shape: CapsuleShape3D,
 		best = d
 		closest = point
 		edge_index = i
+		edge_fraction = t
 		span = heights[a].lerp(heights[b], t)
 	if not is_finite(best) or best <= 1.0e-12: return null
 	var side := _HullSide.new()
@@ -718,7 +724,49 @@ func _capsule_hull_side(source: RID, hull: Transform3D, shape: CapsuleShape3D,
 	var half := shape.height * 0.5 - shape.radius
 	var low := maxf(span.x, center.y - half)
 	var high := minf(span.y, center.y + half)
-	if low <= high:
+	if vertical != 0.0:
+		# A vertical sweep can reach a rounded cap before the axis overlaps
+		# the wall. Only an actual top/bottom extremum supports both the
+		# horizontal normal and the vertical component of the rim normal.
+		if not is_finite(vertical): return null
+		var up := -signf(vertical)
+		var bound := 1 if up > 0.0 else 0
+		var a := polygon[edge_index]
+		var b := polygon[edge_index + 1]
+		var rim := span[bound]
+		if edge_fraction < 1.0 and heights[a][bound] != rim: return null
+		if edge_fraction > 0.0 and heights[b][bound] != rim: return null
+		for interval: Vector2 in heights.values():
+			if up * (interval[bound] - rim) > 0.0: return null
+		# Reconstruct a point on the original segment in scalar precision.
+		# Without a basis transform there is no float32 rotation error in
+		# this distance, even if the projected gap is smaller than the guard.
+		var dx := pose.origin.x - hull.origin.x - lerpf(a.x, b.x, edge_fraction)
+		var dz := pose.origin.z - hull.origin.z - lerpf(a.y, b.y, edge_fraction)
+		var squared := dx * dx + dz * dz
+		var distance := sqrt(squared)
+		var translated_only := hull.basis == Basis.IDENTITY and pose.basis == Basis.IDENTITY
+		var uncertainty := scale * 1.0e-12 if translated_only else side.guard
+		if distance + uncertainty >= minf(radius, shape.radius) or absf(radius - shape.radius) > side.guard: return null
+		var rise := sqrt(shape.radius * shape.radius - squared)
+		var height := up * (pose.origin.y - hull.origin.y - rim) - half
+		if height <= rise or height - absf(vertical) > rise: return null
+		var normal := (side.normal * distance + Vector3.UP * (up * rise)).normalized()
+		if not normal.is_normalized(): return null
+		# Bound support using the entire outline, including discarded points.
+		var extent := shape.radius * (pose.basis.transposed() * normal).length()
+		var lateral := axis.dot(n) - support
+		if lateral <= side.guard or absf(distance - lateral) > side.guard: return null
+		side.gap = lateral * normal.dot(side.normal) + height * absf(normal.y) - extent
+		if not is_finite(side.gap) or side.gap <= side.guard: return null
+		side.point = hull.origin + Vector3(closest.x, rim, closest.y)
+		side.normal = normal
+		if not side.point.is_finite(): return null
+		# Stop at the inflated cap, not a margin divided by a near-zero
+		# approach speed. The two orthogonal supports bound the entire hull.
+		var skin := maxf(radius, shape.radius) + MARGIN + side.guard
+		side.rim_travel = maxf(0.0, height - sqrt(skin * skin - lateral * lateral))
+	elif low <= high:
 		side.point = hull.origin + Vector3(closest.x, (low + high) * 0.5, closest.y)
 		side.touches_axis = side.point.is_finite()
 	elif contact_limit > 0.0 and polygon.size() - 1 < projected.size():
@@ -734,6 +782,11 @@ func _capsule_hull_side(source: RID, hull: Transform3D, shape: CapsuleShape3D,
 
 func _capsule_hull_trace_contact(source: RID, hull: Transform3D, shape: CapsuleShape3D,
 		pose: Transform3D, motion: Vector3, fractions: PackedFloat32Array, initial_skin: bool) -> Dictionary:
+	if not initial_skin and motion.x == 0.0 and motion.z == 0.0:
+		var rim := _capsule_hull_side(source, hull, shape, pose, MARGIN, motion.y * fractions[1])
+		if rim == null or not is_finite(rim.rim_travel) or -motion.dot(rim.normal) <= FRACTION_TOLERANCE: return {}
+		var safe := maxf(0.0, rim.rim_travel / absf(motion.y) - FRACTION_TOLERANCE)
+		return {"normal": rim.normal, "point": rim.point, "safe_fraction": minf(fractions[0], safe)}
 	var occupied := pose.translated(motion * fractions[1])
 	var side := _capsule_hull_side(source, hull, shape, occupied)
 	if side == null or not side.touches_axis or side.gap > MARGIN: return {}

@@ -74,10 +74,10 @@ class PaidSourceTest(unittest.TestCase):
 
     def test_actual_catalog_and_edition(self):
         world = paid.json_file(ROOT / "manifest.json")
-        self.assertEqual(paid.SDK, "1.5.30")
+        self.assertEqual(paid.SDK, "1.5.39")
         self.assertEqual(len(self.languages), 15)
         self.assertNotIn("ru", self.languages)
-        self.assertEqual(set(world["game"]["supported_languages"]), set(self.languages) | {"ro"})
+        self.assertEqual(set(world["game"]["supported_languages"]), set(self.languages))
         self.assertEqual(set(self.listing["game"]["translations"]), set(self.languages))
         original = self.authoring.read_bytes()
         shutil.copy2(self.authoring, self.catalog)
@@ -95,7 +95,7 @@ class PaidSourceTest(unittest.TestCase):
         for forbidden in ("ConfigFile", "user://", "selection_changed", "select_language"):
             self.assertNotIn(forbidden, policy)
         self.assertIn("const OPTIONS := {}", policy)
-        self.assertIn("i18n.selection_changed", (ROOT / "localization/selection.gd").read_text())
+        self.assertIn("i18n.language_changed", (ROOT / "localization/selection.gd").read_text())
 
     def test_old_and_canonical_keys(self):
         for current, old, expected in [("new", None, "new"), (None, "old", "old"),

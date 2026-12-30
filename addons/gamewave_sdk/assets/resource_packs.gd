@@ -14,6 +14,7 @@ extends Node
 const Launch := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_launch.gd")
 const WireFields := preload("res://addons/gamewave_sdk/platform/contracts/common/wire_fields.gd")
 const CapabilitySnapshot := preload("res://addons/gamewave_sdk/platform/contracts/common/capability_snapshot.gd")
+const _RandomBytes := preload("res://addons/gamewave_sdk/platform/contracts/common/random_bytes.gd")
 const _MAX_MANAGED_PACKS := 4096
 # Match the controlled Native package ceiling. The worker pool bounds in-flight staging.
 const _MAX_NATIVE_MOUNT_BYTES := 2 * 1024 * 1024 * 1024
@@ -24,6 +25,10 @@ const SdkLog := preload("res://addons/gamewave_sdk/monitoring/sdk_log.gd")
 ## Optional content packs. Games own region selection; this owner bounds
 ## downloads, serializes verification/mounting, and fences cancellation.
 
+## Latest compressed bytes for [param id], including any accepted resume prefix.
+## Replace the previous sample. Restarting can lower [param downloaded_bytes].
+## Hosts without live samples report only successful completion. Await [method ensure] before using assets.
+signal pack_progress(id: String, downloaded_bytes: int, total_bytes: int)
 ## Emitted when a pack request finishes (success, failure or cancellation) with the pack [param id] and a copy of the same [PackResult] that [method ensure] returns.
 signal pack_finished(id: String, result: PackResult)
 ## Emitted on managed Web builds when the persistent-cache receipt for pack [param id] is available. [member PackResult.persistence] holds the final cache state.
@@ -173,6 +178,7 @@ class Pending extends RefCounted:
 	var network_ms := 0
 	var network_bytes := 0
 	var progress_at := 0
+	var reported_bytes := -1
 	var timeout_kind := ""
 	var download_attempt := 0
 	var verify_decode_ms := 0
@@ -316,6 +322,7 @@ class NativeCleanup extends Node:
 var _entries: Dictionary[String, Entry] = {}
 static var _mounted: Dictionary[String, String] = {}
 var _pending: Dictionary[String, Pending] = {}
+var _reporting_complete: Dictionary[String, bool] = {}
 var _queue: Array[Pending] = []
 var _active: Array[Pending] = []
 var _ready: Array[Pending] = []
@@ -507,7 +514,7 @@ static func _native_stage(tree: SceneTree, generation: Variant) -> String:
 	var scratch := OS.get_environment("TEMP" if OS.get_name() == "Windows" else "TMPDIR")
 	if scratch.is_empty(): scratch = OS.get_temp_dir()
 	if not scratch.is_absolute_path(): return ""
-	var key := Crypto.new().generate_random_bytes(16).hex_encode()
+	var key := _RandomBytes.hex_or_fallback(16)
 	if key.length() != 32: return ""
 	var stage := scratch.path_join("gamewave-packs-" + key)
 	_native_stages[generation] = stage
@@ -561,7 +568,9 @@ func ensure(id: String) -> PackResult:
 	if not _mounted.is_empty() and _catalog_hash != _fingerprint:
 		_report_early_failure(id, "config", "PACK_CATALOG_CONFLICT")
 		return _result("PACK_CATALOG_CONFLICT")
-	if is_mounted(id): return _result("", true)
+	if is_mounted(id):
+		_report_complete(id, _entries[id].compressed_bytes)
+		return _result("", true)
 	if _pending.has(id): return _copy_result(await _pending[id].completed)
 	var task := Pending.new()
 	task.entry = _entries[id]; task.generation = _generation; task.began = Time.get_ticks_msec()
@@ -683,6 +692,26 @@ func _start_capability(task: Pending) -> void:
 		return
 	task.capability_task = receipt
 
+# A listener can synchronously ensure an already mounted pack.
+func _report_complete(id: String, size: int) -> void:
+	if _reporting_complete.has(id) or not pack_progress.has_connections(): return
+	# A process-owned mount can outlive its host. Lease release can also retire a binding.
+	if not _native_binding.is_empty() and not _same_native_binding(): return
+	if not _capability_mount_root.is_empty() and not _capability_current(): return
+	_reporting_complete[id] = true
+	pack_progress.emit(id, size, size)
+	_reporting_complete.erase(id)
+
+# A snapshot is advisory. Never use it as a timeout, lease, traffic counter or mount receipt.
+func _sample_progress(task: Pending, value: Variant) -> void:
+	if not value is Dictionary or not _current(task) or task.runtime_completed: return
+	var size := task.entry.compressed_bytes
+	if not value.get("total_bytes") is int or value.total_bytes != size: return
+	var done: Variant = value.get("downloaded_bytes")
+	if not done is int or done < 0 or done > size or done == task.reported_bytes: return
+	task.reported_bytes = done
+	pack_progress.emit(task.entry.id, done, size)
+
 func _poll_capability_tasks() -> void:
 	for task: Pending in _active.duplicate():
 		var receipt: Variant = task.capability_task
@@ -704,6 +733,9 @@ func _poll_capability_tasks() -> void:
 			_finish(task, "PACK_HOST_TIMEOUT" if bound else "PACK_HOST_RETIRED")
 			continue
 		if not receipt.call("is_completed"):
+			if receipt.has_method("get_progress") and pack_progress.has_connections():
+				var sample: Variant = receipt.call("get_progress")
+				if _capability_current(): _sample_progress(task, sample)
 			continue
 		task.capability_task = null
 		var result := ResourceTask.result(receipt)
@@ -849,7 +881,7 @@ func _start_native(task: Pending) -> void:
 		task.stage = "host"
 		_finish(task, "PACK_HOST_RETIRED")
 		return
-	task.native_request = Crypto.new().generate_random_bytes(16).hex_encode()
+	task.native_request = _RandomBytes.hex_or_fallback(16)
 	task.request_began = Time.get_ticks_msec()
 	task.download_attempt = 1
 	_native_pending[task.native_request] = task
@@ -938,6 +970,9 @@ func _poll_http_requests() -> void:
 		if received > task.network_bytes:
 			task.network_bytes = received
 			task.progress_at = now
+			if received <= task.entry.compressed_bytes and pack_progress.has_connections():
+				_sample_progress(task, {"downloaded_bytes":received, "total_bytes":task.entry.compressed_bytes})
+				if not _current(task) or not is_instance_valid(task.request): continue
 		var total_expired := now - task.request_began >= DOWNLOAD_TIMEOUT_MS
 		if total_expired or now - task.progress_at >= DOWNLOAD_IDLE_TIMEOUT_MS:
 			task.stage = "download"
@@ -953,12 +988,16 @@ func _process(_delta: float) -> void:
 	_poll_http_requests()
 	_poll_capability_tasks()
 	for task: Pending in _native_pending.values():
+		if not _current(task) or not _native_pending.has(task.native_request): continue
 		if not _same_native_binding() or Time.get_ticks_msec() - task.request_began >= NATIVE_RESPONSE_TIMEOUT_MS:
 			_native_pending.erase(task.native_request)
 			task.stage = "host"
 			if _same_native_binding(): task.timeout_kind = "host_response"
 			task.network_ms = Time.get_ticks_msec() - task.request_began
 			_finish(task, "PACK_HOST_TIMEOUT" if _same_native_binding() else "PACK_HOST_RETIRED")
+		elif pack_progress.has_connections() and _native_host.has_method("get_resource_pack_progress"):
+			var sample: Variant = _native_host.call("get_resource_pack_progress", task.native_request)
+			if _same_native_binding(): _sample_progress(task, sample)
 	set_process(not _native_pending.is_empty() or _has_capability_tasks() or _has_http_requests() or not _ready.is_empty())
 	if _ready.is_empty(): return
 	var task: Pending = _ready.pop_front()
@@ -1028,7 +1067,7 @@ func _start_native_preparation(task: Pending) -> void:
 	job.cache_path = directory.path_join(job.entry.sha256 + ".pck")
 	job.check_cache = task.check_cache
 	task.check_cache = false
-	job.temporary_path = job.cache_path + "." + Crypto.new().generate_random_bytes(16).hex_encode() + ".tmp"
+	job.temporary_path = job.cache_path + "." + _RandomBytes.hex_or_fallback(16) + ".tmp"
 	_native_preparing += 1
 	var worker := WorkerThreadPool.add_task(job.run, false, "Prepare resource pack")
 	_collect_native_preparation(get_tree(), weakref(self), task, job, worker)
@@ -1230,6 +1269,8 @@ func _finish(task: Pending, code: String, cached := false) -> void:
 			report_source = ""
 		_report_failure(task.entry.id, stage, code, result.timeout_kind, total_attempt, total_attempt - 1,
 			report_source, result.elapsed_ms, result.network_ms, result.network_bytes)
+	if result.ok and task.reported_bytes != task.entry.compressed_bytes:
+		_report_complete(task.entry.id, task.entry.compressed_bytes)
 	task.completed.emit(result)
 	pack_finished.emit(task.entry.id, _copy_result(result))
 	SdkLog.event(SdkLog.Level.INFO if result.ok else SdkLog.Level.WARN, "assets", {"id": task.entry.id, "ok": result.ok, "code": code, "cached": cached, "elapsed_ms": result.elapsed_ms, "bytes": task.entry.bytes, "network_bytes":task.network_bytes, "timeout_kind":task.timeout_kind, "attempt":task.download_attempt, "cache_source":result.cache_source, "runtime_status":result.runtime_status, "persistence":result.persistence, "cache_query_ms":task.cache_query_ms, "network_ms": task.network_ms, "verify_decode_ms": task.verify_decode_ms, "file_write_ms":task.file_write_ms, "mount_ms": task.mount_ms}, "GAMEWAVE_RESOURCE_PACK ")
@@ -1614,7 +1655,7 @@ func clear_cache() -> CacheClearResult:
 	if stats.status != "AVAILABLE":
 		result.status = "UNKNOWN"; result.error = stats.error
 		return result
-	result.request_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	result.request_id = _RandomBytes.hex_or_fallback(16)
 	result.storage_instance_id = stats.storage_instance_id
 	var row: Dictionary = await _web.request("clear", {"storage_instance_id":stats.storage_instance_id, "expected_epoch":stats.cache_epoch}, _generation, result.request_id)
 	result.status = str(row.get("status", "UNKNOWN")) if row.get("kind") != "error" else "UNKNOWN"
@@ -1634,7 +1675,7 @@ func _clear_capability_cache() -> CacheClearResult:
 	if stats.status != "AVAILABLE":
 		result.error = stats.error
 		return result
-	result.request_id = Crypto.new().generate_random_bytes(16).hex_encode()
+	result.request_id = _RandomBytes.hex_or_fallback(16)
 	result.storage_instance_id = stats.storage_instance_id
 	var task: Variant = _capability_host.call("get_cached_resource", {"kind": "cache_clear",
 		"request_id": result.request_id, "storage_instance_id": stats.storage_instance_id,

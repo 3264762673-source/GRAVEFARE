@@ -13,6 +13,27 @@ platform. After the main scene is ready in a signed-in public launch, the SDK
 signals entry to the host for the player's play history. Saving and submitting
 a score are independent of this signal.
 
+For tutorial, level or order funnels, follow the
+[client business event guide](custom-metrics.md#record-a-client-observation).
+A supported Host can collect these without a gameplay server.
+
+## First playable frame
+
+In the client scene root, call `GameWave.set_play_state(GameWave.PlayState.WAITING)`
+in `_enter_tree()` before the first draw or any `await`. Platform retains a
+cold-launch state reported before `Platform._ready()` creates its observer;
+repeating the call at the start of `_ready()` remains safe for compatibility
+with older SDK versions. Keep it through the
+opening screen, required warmup or save restore, failures and retries. Call
+`GameWave.set_play_state(GameWave.PlayState.PLAYING)` when the game is visible
+and accepts gameplay input. A game that starts immediately can do both in the
+same frame. No multiplayer session is needed.
+
+In `godot-client-only`, see `scenes/main.gd`. The title and leaderboard can draw
+while waiting. `_start()` starts the run and hides the cover before reporting
+`PLAYING`. Optional cloud reads do not block play. The SDK can then observe
+[`first_playable_frame` on the next eligible draw](playtime.md#first-playable-frame).
+
 ## Host upgrades
 
 Upgrade the SDK and rebuild the release using the normal platform tooling; game

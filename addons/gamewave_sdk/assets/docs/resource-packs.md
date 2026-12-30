@@ -651,3 +651,46 @@ dedicated bounded diagnostic window (independent of `ERROR`-level error capture)
 and the SDK's telemetry queue, work, allowlist and upload budgets so retry
 storms cannot starve lifecycle, playtime or `ERROR` events, or trigger
 rejections on older collectors.
+
+## Show resumable download progress
+
+On a client, connect once before calling `ensure()`. For a group of startup
+packs, fill `sizes` from the selected rows of the configured manifest using
+each row's `id` and `compressed_bytes`. Set the ProgressBar maximum to their sum.
+
+```gdscript
+var sizes: Dictionary[String, int] = {}
+var received: Dictionary[String, int] = {}
+
+func connect_progress(packs: GameWaveResourcePacks) -> void:
+    packs.pack_progress.connect(_on_pack_progress)
+
+func _on_pack_progress(id: String, downloaded_bytes: int, total_bytes: int) -> void:
+    if sizes.get(id, -1) != total_bytes:
+        return
+    received[id] = downloaded_bytes
+    var sum_bytes := 0
+    for value: int in received.values():
+        sum_bytes += value
+    $ProgressBar.value = sum_bytes
+```
+
+Each sample replaces that pack's previous value. This includes any accepted
+resume prefix. A discarded prefix can lower the value. Never add the prefix or
+count a retry twice. Clear the map when changing catalogs. Queued packs have
+no initial estimate. Reuse depends on the host cache and server response.
+An older App may lack the optional progress method. The same fallback applies
+when the App returns no usable samples. The SDK keeps the original host request,
+timeout and verification path. It emits one final sample per successful pack,
+including a cache hit. Once the host binding changes, the previous loader
+stops reporting progress even for packs that remain mounted in the process.
+A failed or cancelled request gets no synthetic completion.
+With two packs of 3 and 7 MiB, finishing the smaller pack first moves the bar
+from 0% to 30%, then to 100% once the other pack mounts. For a single pack,
+show a waiting indicator until the first sample. Do not start a second download.
+Games that also run with an older SDK can check `has_signal("pack_progress")`
+before connecting and count each successfully mounted pack once.
+
+A full byte count does not prove that a pack passed verification. Wait for every required
+`ensure()` result to be successful before entering the scene. On failure use
+the usual retry path. Reading progress requires no filesystem or HTTP access.

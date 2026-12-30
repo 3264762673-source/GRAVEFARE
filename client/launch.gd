@@ -1,44 +1,23 @@
 extends Node
-## World launch router. Only the network route needs the 2D Player, session
-## transport, chat or settings panels. The paid edition has its own entry.
-
-const SESSION_SCENE := "res://scenes/Main.tscn"
+## Local campaign. The Host supplies identity, language and checkpoint decisions.
 @export_file("*.tscn") var single_player_scene_path: String = "res://game/GameRoot.tscn"
 
-var parameters: GameParameters
-var _storage: Node
-var _console: Node
-var _single_player: Node
+
+func _enter_tree() -> void:
+	GameWave.set_play_state(GameWave.PlayState.WAITING)
 
 
 func _ready() -> void:
-	var args := OS.get_cmdline_user_args()
-	if (
-			OS.has_feature("dedicated_server")
-			or "--server" in args
-			or "--session" in args
-			or "--local-direct" in args
-	):
-		# Finish attaching this root before selecting the original World scene.
-		# Both network roles then use the exact same node paths as before.
-		_open_world.call_deferred()
-		return
-	_prepare_locale()
-	await _enter_campaign()
-
-
-func _open_world() -> void:
-	var tree := get_tree()
-	if tree.change_scene_to_file(SESSION_SCENE) != OK:
-		push_error("Cannot load the World entry scene")
-		tree.quit(1)
-
-
-func _prepare_locale() -> void:
-	if not (OS.has_feature("dedicated_server") or "--server" in OS.get_cmdline_user_args()):
-		load("res://client/ui_fonts.gd").disable_theme_system_fallback(ThemeDB.get_project_theme())
+	GameWave.set_play_state(GameWave.PlayState.WAITING)
+	load("res://client/ui_fonts.gd").disable_theme_system_fallback(ThemeDB.get_project_theme())
 	GameText.language_changed.connect(_apply_locale)
 	_apply_locale()
+	if OS.has_feature("gamewave_console") or OS.has_feature("gamewave_internal_test"):
+		load("res://addons/gamewave_sdk/console/game_console.gd").install(self)
+	# The campaign observer reports PLAYING only after the first controllable draw.
+	load("res://game/greyline/analytics/campaign_metrics.gd").new().watch(self)
+	var entry := load("res://game/greyline/quality/mobile_entry.gd") as Script
+	await entry.mount(self, single_player_scene_path)
 
 
 func _apply_locale() -> void:
@@ -46,24 +25,7 @@ func _apply_locale() -> void:
 	TranslationServer.set_locale(language if not language.is_empty() else "en")
 
 
-func _bind_progress() -> void:
-	_storage.name = "SessionProgress"
-	add_child(_storage)
-
-
-func _install_client_console() -> void:
-	# The console decides access. Skip compiling it on untagged clients,
-	# where the public installer is a no-op.
-	if OS.has_feature("gamewave_console") or OS.has_feature("gamewave_internal_test"):
-		_console = load("res://addons/gamewave_sdk/console/game_console.gd").install(self)
-
-
-func _enter_campaign() -> void:
-	GameWave.set_play_state(GameWave.PlayState.WAITING)
-	parameters = GameParameters.watch(self)
-	_storage = WorldPersistence.new()
-	_bind_progress()
-	_install_client_console()
-	load("res://game/greyline/analytics/campaign_metrics.gd").new().watch(self)
-	var entry := load("res://game/greyline/quality/mobile_entry.gd") as Script
-	_single_player = await entry.mount(self, single_player_scene_path)
+func _exit_tree() -> void:
+	if GameText.language_changed.is_connected(_apply_locale):
+		GameText.language_changed.disconnect(_apply_locale)
+	GameWave.set_play_state(GameWave.PlayState.PLAYING)

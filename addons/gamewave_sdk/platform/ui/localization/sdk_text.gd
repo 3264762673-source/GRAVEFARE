@@ -8,13 +8,16 @@ static var _catalog: Catalog
 
 static func text(key: String, fallback: String, params: Dictionary = {}) -> String:
 	if key.is_empty(): return fallback
+	_prepare_catalog()
+	return _catalog.text(i18n.language(), key, fallback, params)
+
+static func _prepare_catalog() -> void:
 	if _catalog == null:
 		_catalog = Catalog.new()
 		_catalog.source_language = "en"
 		var messages := load(_MESSAGES_PATH) as GDScript
 		var entries: Variant = messages.get_script_constant_map().get("ENTRIES", {}) if messages != null else {}
 		_catalog._messages = entries if entries is Dictionary else {}
-	return _catalog.text(i18n.language(), key, fallback, params)
 
 ## Called only by SDK-owned controls, never traverses a game's scene tree.
 ## A renderer updates text in place: no dialog rebuild, lost draft or input reset.

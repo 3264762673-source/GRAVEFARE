@@ -152,7 +152,9 @@ class Process:
         self.log.close()
 
 
-async def run(godot, with_storage=False, with_config=False, server_pack=None):
+async def run(godot, with_storage=False, with_config=False, server_pack=None, rendered_entry=False, rendered_preview=False):
+    if (rendered_entry or rendered_preview) and (with_storage or with_config or server_pack):
+        raise ValueError("Run the rendered entry test separately from storage, config and server pack checks")
     if server_pack and (with_storage or with_config):
         raise ValueError("Exported-server smoke uses local defaults; run HTTP fixtures against source separately")
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
@@ -186,7 +188,11 @@ async def run(godot, with_storage=False, with_config=False, server_pack=None):
         project = Path(profiles.name) / name
         project.mkdir()
         pack_arguments = []
+        display = ["--headless"]
         script = "res://tests/session_driver.gd"
+        if name == "entry":
+            display = ["--rendering-method", "gl_compatibility", "--audio-driver", "Dummy", "--max-fps", "60"]
+            script = "res://tests/first_playable_frame_test.gd"
         if name == "server" and server_pack:
             shutil.copytree(PROJECT / "addons/webrtc_native", project / "addons/webrtc_native")
             pack_arguments = ["--main-pack", str(server_pack.resolve())]
@@ -214,7 +220,7 @@ async def run(godot, with_storage=False, with_config=False, server_pack=None):
             if override.is_file():
                 (project / override.name).write_text(configure_profile(override.read_text(), profile, project))
         proc = await asyncio.create_subprocess_exec(
-            godot, "--headless", "--path", str(project), *pack_arguments,
+            godot, *display, "--path", str(project), *pack_arguments,
             "--script", script, "--", f"--port={port}", *args,
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
         )
@@ -242,6 +248,12 @@ async def run(godot, with_storage=False, with_config=False, server_pack=None):
             server_args.append(f"--config-file={config_file}")
         server = await launch("server", *server_args)
         await until("server listener ready", lambda: any("SESSION_SERVER_READY" in s for s in server.lines))
+        if rendered_entry or rendered_preview:
+            extra = ["--gw-preview=attempt/instance"] if rendered_preview else []
+            entry = await launch("entry", "--local-direct", "--local-name=Alice", "--local-user-id=1001", *extra)
+            await until("one first playable frame after host and settings unblock input",
+                        lambda: "SESSION_PLAYABLE_FRAME_OK" in entry.lines, timeout=30)
+            return
         alice = await launch("alice", "--local-direct", "--local-name=Alice", "--local-user-id=1001")
         await until("first player ready without waiting for others", lambda: ready(alice, 1))
         if server_pack:
@@ -328,5 +340,8 @@ if __name__ == "__main__":
     parser.add_argument("--storage-fixture", action="store_true", help="Exercise real SDK HTTP with an isolated loopback Storage fixture")
     parser.add_argument("--config-fixture", action="store_true", help="Exercise server read/watch and SDK replication with controlled revisions")
     parser.add_argument("--server-pack", type=Path, help="Run the actual exported server without game source fallback")
+    rendered = parser.add_mutually_exclusive_group()
+    rendered.add_argument("--rendered-preview", action="store_true", help="Verify a suspended preview before the rendered ENet join")
+    rendered.add_argument("--rendered-entry", action="store_true", help="Only test first playable frame timing with a drawable client window")
     args = parser.parse_args()
-    asyncio.run(run(args.godot, args.storage_fixture, args.config_fixture, args.server_pack))
+    asyncio.run(run(args.godot, args.storage_fixture, args.config_fixture, args.server_pack, args.rendered_entry, args.rendered_preview))

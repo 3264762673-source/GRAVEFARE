@@ -19,12 +19,12 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
-SDK = "1.5.30"
+SDK = "1.5.39"
 # These two files must be the published Host implementation, even when the
 # cache belongs to an editable World with an otherwise valid local SDK lock.
 HOST_FILES = {
-    "i18n.gd": "503e5c206f6f430cd4a5180afe3680a1015ed145727d907344baf59f38b232bb",
-    "message_catalog.gd": "e986602ebebda85c2273ef6d4663e0c1324b4cc1289eaa9f7ba406a01e9be01e",
+    "i18n.gd": "6696349021c5f9ff7145d9ab44abfb05ad9ab6b7610948ded988dd14d11d184c",
+    "message_catalog.gd": "a83b8dc6fb959bc4848491f65c1873a1f130164ad87b608026600a6c6b3ec754",
 }
 CLIENT = "godot-client-only"
 SOURCES = ("assets", "audio", "effects", "game", "localization", "themes", "tuning", "ui", "web")

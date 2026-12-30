@@ -21,6 +21,9 @@ func _catalog(folder: String) -> void:
 			continue
 		var path := folder.path_join(name)
 		if name.ends_with("/"):
+			# Loose editor runs can see whole nested release copies in tmp/.
+			if path in ["res://tmp/", "res://export/", "res://release/"]:
+				continue
 			_catalog(path)
 		elif name.ends_with(".gdshader"):
 			_paths.append(path)
@@ -80,6 +83,10 @@ func _submit(view: SubViewport, material: ShaderMaterial, record: Dictionary) ->
 	var mode := material.shader.get_mode()
 	if mode == Shader.MODE_SPATIAL:
 		record.kind = "spatial"
+		# RD builds a half-resolution copy for screen readers. A 2x2
+		# viewport leaves this copy without a second mip.
+		if "hint_screen_texture" in material.shader.code:
+			view.size = Vector2i(16, 16)
 		view._include(material, false)
 		view._include(material, true)
 		await view.run(null)

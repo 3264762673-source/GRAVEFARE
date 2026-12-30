@@ -10,7 +10,7 @@ const GOLD := Color("#ffd17e")
 const ACTIONS := ["left","right","jump","dash"]
 
 @onready var course := $Course
-var audio := SoundBank.new()
+var audio: Node
 var progress: GameStorage.ClientStore
 var board: GameLeaderboards.ClientBoard
 var best_ms := 0
@@ -55,11 +55,34 @@ var prior_checkpoint := -1
 var prior_wind := false
 
 func _enter_tree() -> void:
+	# The title screen and leaderboard can draw before the player starts a run.
+	GameWave.set_play_state(GameWave.PlayState.WAITING)
 	var project_theme := ThemeDB.get_project_theme()
 	if project_theme != null:
 		UIFonts.disable_theme_system_fallback(project_theme)
 
 func _ready() -> void:
+	# On cold launch, _enter_tree() can precede the Platform autoload's _ready().
+	GameWave.set_play_state(GameWave.PlayState.WAITING)
+	touch_mode = DisplayServer.is_touchscreen_available()
+	_build_ui()
+	if GameWave.prepare_preview(self, _reveal_preview):
+		cover.hide()
+		results.hide()
+		$HUD.hide()
+		touch_strip.hide()
+		return
+	_enable_services()
+	_render()
+	_reload()
+
+func _reveal_preview() -> bool:
+	_enable_services()
+	_start()
+	_reload.call_deferred()
+	return course.phase == "running"
+
+func _enable_services() -> void:
 	var project_theme := ThemeDB.get_project_theme()
 	if project_theme != null:
 		var bold := project_theme.get_font("font", "Heading") as FontVariation
@@ -67,20 +90,19 @@ func _ready() -> void:
 			var font_loader := DynamicBoldFont.new()
 			add_child(font_loader)
 			font_loader.start.call_deferred(bold)
+	audio = SoundBank.new()
 	add_child(audio)
 	course.cue.connect(audio.play_cue)
 	course.delivered.connect(_delivered)
 	progress = GameStorage.for_client().get_store("cloudline_personal_best_ms")
 	board = GameLeaderboards.for_client().get_board("cloudline_clear_time_ms")
-	touch_mode = DisplayServer.is_touchscreen_available()
-	_build_ui()
 	i18n.language_changed.connect(_render)
-	_render()
-	_reload()
 
 func _exit_tree() -> void:
+	if audio == null: return
 	if i18n.language_changed.is_connected(_render):
 		i18n.language_changed.disconnect(_render)
+	GameWave.set_play_state(GameWave.PlayState.PLAYING)
 
 func _style(bg: Color, radius: int, edges: Vector2, border := Color.TRANSPARENT) -> StyleBoxFlat:
 	var box := StyleBoxFlat.new()
@@ -214,19 +236,22 @@ func _direction_arrow(pad: Button, direction: int) -> void:
 	]), CREAM)
 
 func _show_board() -> void:
+	if audio == null: return
 	viewing_board = true
 	_render()
 	_reload()
 
 func _start() -> void:
+	if audio == null or course.phase == "running": return
 	viewing_board = false
 	fingers.clear()
 	course.start()
 	course.direction = int(_held("right")) - int(_held("left"))
 	_render()
+	GameWave.set_play_state(GameWave.PlayState.PLAYING)
 
 func _input(event: InputEvent) -> void:
-	if not is_node_ready(): return
+	if not is_node_ready() or audio == null: return
 	if event is InputEventKey:
 		if event.echo: return
 		var key: Key = event.physical_keycode if event.physical_keycode else event.keycode
@@ -357,6 +382,7 @@ func _render() -> void:
 	_render_route()
 
 func _delivered() -> void:
+	GameWave.set_play_state(GameWave.PlayState.WAITING)
 	pending_times.append(course.run_ms)
 	_render()
 	if not saving: _save_runs()

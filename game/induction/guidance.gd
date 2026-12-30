@@ -6,7 +6,6 @@ const Grip = preload("res://game/induction/touch/grip.gd")
 const Ink = preload("res://game/hud/visor/visor_ink.gd")
 const PULSE_SECONDS := 1.65
 const READOUT_GUTTER: float = 348.0
-const MAGAZINE_CLEARANCE := 114.0
 const CHECK_STRIKE: float = 0.12
 
 var touch: Control
@@ -14,6 +13,7 @@ var action: StringName
 var outcome: StringName
 var _age: float = 0.0
 var _safe: Vector4
+var _gap := 0.0
 var _copy: String
 var _low: bool
 var _opening_move := false
@@ -32,6 +32,9 @@ func _ready() -> void:
 	_bar.item_rect_changed.connect(queue_redraw)
 	# Wait for the radio to bind. Its script owns content, timing and input.
 	_style_captions.call_deferred()
+	var pad: Node = get_node_or_null("../../../../HudLayer/TouchControls")
+	if pad != null and pad.has_signal(&"safe_frame_changed"):
+		pad.connect(&"safe_frame_changed", _on_frame_changed, CONNECT_DEFERRED)
 	CombatEvents.weapon_fired.connect(_close_movement_lesson.unbind(2))
 	CombatEvents.melee_swung.connect(_close_movement_lesson.unbind(1))
 	var director: Node = get_tree().get_first_node_in_group(&"effects_director")
@@ -63,7 +66,7 @@ func _style_captions() -> void:
 func _process(delta: float) -> void:
 	if not is_visible_in_tree() or touch == null or get_tree().paused:
 		return
-	if _safe != touch.safe_insets():
+	if _safe != touch.safe_insets() or _gap != Grip.lesson_gap(touch):
 		_fit_current()
 	# A floating stick may originate inside the strip. Keep the live thumb
 	# and its full travel visible until this particular contact ends.
@@ -137,6 +140,11 @@ func fit_hint() -> void:
 	_fit_current()
 
 
+func _on_frame_changed() -> void:
+	if is_instance_valid(touch) and is_visible_in_tree():
+		_fit_current()
+
+
 func _fit_current() -> void:
 	_safe = touch.safe_insets()
 	var margins: float = _bar.get_theme_stylebox("panel").get_minimum_size().x
@@ -145,8 +153,8 @@ func _fit_current() -> void:
 	var shift: float = (_safe.x - _safe.z) * 0.5
 	_bar.offset_left = roundf(shift - width * 0.5)
 	_bar.offset_right = _bar.offset_left + width
-	var gap := Grip.LESSON_CLEARANCE if touch.is_visible_in_tree() else MAGAZINE_CLEARANCE
-	_bar.offset_bottom = -gap - _safe.w
+	_gap = Grip.lesson_gap(touch)
+	_bar.offset_bottom = -_gap - _safe.w
 	_bar.offset_top = _bar.offset_bottom - 39.0
 	_hint.self_modulate = Color("baffdf") if outcome != &"" else Ink.LIGHT
 	queue_redraw()
@@ -156,7 +164,7 @@ func _fit_current() -> void:
 ## Heading face and restore its authored size as soon as the message fits.
 func _fit_text(room: float) -> float:
 	var font: Font = _hint.get_theme_font("font")
-	var px: int = LABEL_SIZE
+	var px: int = roundi(LABEL_SIZE * touch.interface_scale())
 	var line: Vector2 = font.get_string_size(_copy, HORIZONTAL_ALIGNMENT_LEFT, -1, px)
 	var copy: String = _copy
 	# Split two short gestures at the separator, never inside a phrase.

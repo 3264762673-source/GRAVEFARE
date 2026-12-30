@@ -13,6 +13,7 @@ class PlayerVisit extends RefCounted:
 	var enforce_inactivity_timeout := true
 	var busy := false
 	var game_saved := false
+	var save_attempted := false
 	# Retain reliable terminal evidence independently of bounded reporter history.
 	var terminal_observed := false
 	var blocked := false
@@ -40,7 +41,10 @@ var _retired_preparations: Dictionary[String, PlayerVisit] = {}
 var _has_persistence := false
 var _prepare: Callable
 var _save: Callable
+var _discard_unwritten: Callable
 var _player_save: Callable
+var _prepare_rejoined_player: Callable
+var _activate_save_owner: Callable
 var _player_save_bound := false
 var _drain: DrainCommand
 var _drain_busy := false
@@ -58,7 +62,7 @@ const PREVIOUS_VISIT_WAIT_MS := 5000
 func _init(runtime: Node) -> void:
 	_runtime = runtime
 
-func configure_persistence(prepare: Callable, save: Callable) -> SdkDataResult:
+func configure_persistence(prepare: Callable, save: Callable, discard_unwritten: Callable = Callable()) -> SdkDataResult:
 	if not _visits.is_empty() or _admissions > 0 or _drain != null or _retired:
 		return _error("WORLD_PERSISTENCE_ALREADY_ACTIVE")
 	if prepare.is_valid() != save.is_valid():
@@ -66,24 +70,37 @@ func configure_persistence(prepare: Callable, save: Callable) -> SdkDataResult:
 	_has_persistence = prepare.is_valid()
 	_prepare = prepare
 	_save = save
+	_discard_unwritten = discard_unwritten
 	return SdkDataResult.success()
 
 # SessionServer's game-facing hook composes with WorldPersistence, rather than
 # replacing its preparation or save owner. Configure before the first admission.
-func configure_player_save(save: Callable) -> SdkDataResult:
+func configure_player_save(save: Callable, prepare_rejoin: Callable = Callable(), activate: Callable = Callable()) -> SdkDataResult:
 	if not _visits.is_empty() or _admissions > 0 or _drain != null or _retired or _player_save_bound:
 		return _error("WORLD_PERSISTENCE_ALREADY_ACTIVE")
 	if not save.is_valid(): return _error("PLAYER_SAVE_INVALID")
 	_player_save = save
+	_prepare_rejoined_player = prepare_rejoin
+	_activate_save_owner = activate
 	_player_save_bound = true
 	return SdkDataResult.success()
 
-func _save_player(visit: PlayerVisit) -> SdkDataResult:
+# A failed room return resumes ordinary close without a transfer job. Neither
+# path may use a retained Visit as evidence that the runtime still owns it.
+func _save_owner_current(visit: PlayerVisit, close_current: Callable = Callable()) -> bool:
+	return _current(visit) and _runtime._world_runtime_authorized() \
+		and (close_current.is_null() or (close_current.is_valid() and close_current.call()))
+
+func _save_player(visit: PlayerVisit, close_current: Callable = Callable()) -> SdkDataResult:
+	if not _save_owner_current(visit, close_current): return _error("WORLD_SESSION_RETIRED")
+	visit.save_attempted = true
 	if _player_save_bound:
 		var saved := await _invoke(_player_save, visit)
-		if not _current(visit): return _error("WORLD_SESSION_RETIRED")
+		if not _save_owner_current(visit, close_current): return _error("WORLD_SESSION_RETIRED")
 		if not saved.ok: return saved
-	return await _invoke(_save, visit) if _has_persistence else SdkDataResult.success()
+	if not _has_persistence: return SdkDataResult.success()
+	var persisted := await _invoke(_save, visit)
+	return persisted if _save_owner_current(visit, close_current) else _error("WORLD_SESSION_RETIRED")
 
 func accepting() -> bool:
 	return not _retired and _drain == null
@@ -153,6 +170,10 @@ func prepare_player(player: PlatformPlayer, admission: Dictionary, connected: bo
 		visit.save_required = true
 		if visit.transfer_owned:
 			_runtime._register_world_arrival(player, visit.entry_context, visit.visit_id, deadline_ms)
+		# Only an accepted Visit can replace a released owner's cached handle.
+		# Install its write observers before invoking game persistence.
+		if _prepare_rejoined_player.is_valid():
+			_prepare_rejoined_player.call(visit.player.user_id, visit.visit_id)
 	if result.ok and visit.connected and _has_persistence:
 		if diagnostic != null: diagnostic.mark("persistence_prepare_started")
 		if defer_activation and deadline_ms > 0:
@@ -188,6 +209,8 @@ func prepare_player(player: PlatformPlayer, admission: Dictionary, connected: bo
 		_release_peer(visit)
 		_close.call_deferred(visit)
 		return result if not result.ok else _error("WORLD_PLAYER_DEPARTED")
+	if not defer_activation and _activate_save_owner.is_valid():
+		_activate_save_owner.call(visit.player.user_id, visit.visit_id)
 	return SdkDataResult.success()
 
 func _previous_visit(visit: PlayerVisit) -> bool:
@@ -209,6 +232,8 @@ func activate_preparing(peer_id: int, visit_id: String) -> SdkDataResult:
 	var result := await _phase(visit, "ACTIVE")
 	if result.ok and _current(visit):
 		visit.transfer_owned = false
+		if _activate_save_owner.is_valid():
+			_activate_save_owner.call(visit.player.user_id, visit_id)
 	return result
 
 ## The Visit of an admitted peer, "" when the peer has none.
@@ -269,8 +294,13 @@ func unavailable(visit_id: String, state: String) -> void:
 		_runtime._world_player_unavailable(visit.player.peer_id, visit.visit_id)
 	_settle_terminal(visit)
 
+func _terminal_preparation(visit_id: String) -> bool:
+	var visit: PlayerVisit = _visits.get(visit_id)
+	return visit != null and _current(visit) and visit.busy and not visit.transfer_owned and visit.terminal_observed
+
 func _settle_terminal(visit: PlayerVisit) -> bool:
-	if not _current(visit):
+	# Runtime rejection also marks local Visits EXPIRED. It is not a receipt.
+	if not _save_owner_current(visit):
 		return false
 	if _runtime.world_visit_state(visit.visit_id) in ["CLOSED", "EXPIRED"]:
 		visit.terminal_observed = true
@@ -279,8 +309,14 @@ func _settle_terminal(visit: PlayerVisit) -> bool:
 	# Backend expiry is not a save receipt. Only already-confirmed game work
 	# (or an orphan with none) and independently sealed writes release this owner.
 	if visit.save_required and (_has_persistence or _player_save_bound) and not visit.game_saved:
-		return false
-	if not _runtime._world_visit_writes_confirmed(visit.visit_id).ok:
+		# Only SDK persistence can prove it has no work. Never run a game
+		# callback after a terminal report or turn its failure into success.
+		if visit.save_attempted or _player_save_bound or not _discard_unwritten.is_valid():
+			return false
+		if not _discard_unwritten.call(visit.visit_id):
+			return false
+		visit.save_required = false
+	if not _runtime._world_visit_writes_confirmed(visit.visit_id).ok or not _save_owner_current(visit):
 		return false
 	_visits.erase(visit.visit_id)
 	return true
@@ -355,7 +391,7 @@ func _phase(visit: PlayerVisit, state: String) -> SdkDataResult:
 	return _error("WORLD_VISIT_TRANSITION_UNCONFIRMED")
 
 func _close(visit: PlayerVisit) -> void:
-	if not _current(visit) or visit.busy or visit.blocked or visit.connected or visit.transfer_owned or visit.return_pending:
+	if not _save_owner_current(visit) or visit.busy or visit.blocked or visit.connected or visit.transfer_owned or visit.return_pending:
 		return
 	visit.busy = true
 	if not visit.ordinary_close_logged:
@@ -386,9 +422,11 @@ func _close(visit: PlayerVisit) -> void:
 		_visit_stage(visit, "writes_confirmation_returned", result)
 	if result.ok:
 		_visit_stage(visit, "closed_started")
-		result = await _phase(visit, "CLOSED")
+		result = await _phase(visit, "CLOSED") if _save_owner_current(visit) else _error("WORLD_SESSION_RETIRED")
 	if not _current(visit):
 		return
+	if result.ok and not _runtime._world_runtime_authorized():
+		result = _error("WORLD_SESSION_RETIRED")
 	_visit_stage(visit, "close_returned", result)
 	visit.busy = false
 	if result.ok:
@@ -537,19 +575,28 @@ func entry_for_visit(visit_id: String) -> WorldEntryContext:
 
 func preparation_quiesced(visit_id: String) -> bool:
 	var visit: PlayerVisit = _visits.get(visit_id, _retired_preparations.get(visit_id))
-	return visit == null or visit.prepare_finished
+	# A bounded read can finish before prepare_player releases the Visit, or
+	# finish after its caller has timed out. Both must settle before cleanup.
+	return visit == null or (visit.prepare_finished and not (visit.transfer_owned and visit.busy))
 
-func transfer_save(visit_id: String) -> SdkDataResult:
+# Sample before begin_transfer_close takes ownership of a source. An arrival
+# keeps its transfer until ACTIVE, even if the peer has already gone away.
+func _pending_transfer_arrival(visit_id: String, transfer_id: String) -> bool:
 	var visit: PlayerVisit = _visits.get(visit_id)
-	if visit == null or not _current(visit): return _error("WORLD_VISIT_RETIRED")
+	return visit != null and _current(visit) and visit.transfer_owned and visit.entry_context != null \
+		and not transfer_id.is_empty() and visit.entry_context.transfer_id == transfer_id
+
+func transfer_save(visit_id: String, close_current: Callable = Callable()) -> SdkDataResult:
+	var visit: PlayerVisit = _visits.get(visit_id)
+	if visit == null or not _save_owner_current(visit, close_current): return _error("WORLD_VISIT_RETIRED")
 	if visit.game_saved: return SdkDataResult.success()
 	if visit.transfer_save_started:
 		return visit.transfer_save_result.copy() if visit.transfer_save_result != null else _error("WORLD_SAVE_IN_PROGRESS")
 	visit.transfer_save_started = true
-	var result := await _save_player(visit)
-	if not _current(visit): return _error("WORLD_SESSION_RETIRED")
+	var result := await _save_player(visit, close_current)
+	if not _save_owner_current(visit, close_current): return _error("WORLD_SESSION_RETIRED")
 	visit.transfer_save_result = result.copy()
-	if _current(visit): visit.game_saved = result.ok
+	visit.game_saved = result.ok
 	return result
 
 # Only sampled after a rejected freeze, before control returns to the event loop.

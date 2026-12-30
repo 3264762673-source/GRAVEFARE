@@ -37,23 +37,26 @@ class Stream extends RefCounted:
 	var simulation_since_ms := -1
 
 	func snapshot(now: int) -> Dictionary:
+		return _full_snapshot(now, null)
+
+	func _full_snapshot(now: int, pending: GameWaveMetricWindow.PendingSummaries) -> Dictionary:
 		return {"connection_incarnation": connection_incarnation, "epoch": epoch, "latest_sequence": sequence, "authority_tick": authority_tick,
 			"local_tick": local_tick, "tick_rate": tick_rate, "accepted": accepted,
 			"stale_or_duplicate": stale, "unobserved_sequence_steps": gaps,
 			"last_received_at_ms": received_at_ms,
 			"progress_age_ms": -1 if received_at_ms < 0 else maxi(0, now - received_at_ms),
-			"arrival_interval_ms": interval.summary(), "tick_age_estimate_ms": tick_age.summary(),
+			"arrival_interval_ms": interval._full_summary(pending), "tick_age_estimate_ms": tick_age._full_summary(pending),
 			"age_source": "synchronized_tick_estimate_not_one_way_network_latency",
-			"processing_ms": processing.summary(), "send_attempts": attempted,
+			"processing_ms": processing._full_summary(pending), "send_attempts": attempted,
 			"send_accepted": sent, "distinct_sent_ticks": sent_ticks,
-			"last_sent_at_ms": last_sent_at_ms, "send_interval_ms": send_interval.summary(), "send_failed": failed, "input_age_ticks": input_age.summary(),
+			"last_sent_at_ms": last_sent_at_ms, "send_interval_ms": send_interval._full_summary(pending), "send_failed": failed, "input_age_ticks": input_age._full_summary(pending),
 			"simulation_active": simulation_active,
 			"simulation_seconds_delta": -1.0 if simulation_baseline < 0 else simulation_latest - simulation_baseline,
 			"simulation_wall_seconds": -1.0 if simulation_since_ms < 0 else float(now - simulation_since_ms) / 1000.0,
 			"sim_wall_ratio": -1.0 if not simulation_active or simulation_since_ms < 0 or now <= simulation_since_ms else (simulation_latest - simulation_baseline) * 1000.0 / float(now - simulation_since_ms),
 			"input_rejected": input_rejected, "drawn_sequence": drawn_sequence,
 			"draw_frames": draw_frames, "draw_lag_frames": draw_lag_frames,
-			"received_to_draw_ms": received_to_draw.summary(), "render_coverage": "draw_callback_not_gpu_present", "interval_start_ms": since_ms, "interval_end_ms": now}
+			"received_to_draw_ms": received_to_draw._full_summary(pending), "render_coverage": "draw_callback_not_gpu_present", "interval_start_ms": since_ms, "interval_end_ms": now}
 
 	func reset_interval(now: int) -> void:
 		accepted = 0; stale = 0; gaps = 0; attempted = 0; sent = 0; failed = 0; input_rejected = 0; sent_ticks = 0
@@ -140,10 +143,13 @@ func presented(id: String, sequence: int, epoch: int, now: int = -1) -> void:
 		stream.drawn_sequence = sequence
 
 func snapshot(reset := false, now: int = -1) -> Dictionary:
+	return _full_snapshot(reset, now, null)
+
+func _full_snapshot(reset: bool, now: int, pending: GameWaveMetricWindow.PendingSummaries) -> Dictionary:
 	if now < 0: now = Time.get_ticks_msec()
 	var result := {}
 	for id: String in _streams:
-		result[id] = _streams[id].snapshot(now)
+		result[id] = _streams[id]._full_snapshot(now, pending) if pending != null else _streams[id].snapshot(now)
 		if reset: _streams[id].reset_interval(now)
 	return {"streams": result, "omitted_streams": omitted}
 

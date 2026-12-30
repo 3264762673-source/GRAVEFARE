@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "id": "godot-session",
+  "id": "godot-client-only",
   "godot": ">=4.7 <5.0",
   "sdk": {
     "bundled": false,
@@ -8,11 +8,11 @@
     "game_id_setting": "platform_sdk/game_id",
     "local_game_id": "gamewave-local"
   },
-  "entry": "scenes/Main.tscn",
+  "entry": "scenes/Launch.tscn",
   "init": {
     "replace_project_name": "application/config/name",
     "replace_game_id": "platform_sdk/game_id",
     "replace_base_url": "platform_sdk/base_url"
   },
-  "description": "Continuous World with players joining and leaving at any time."
+  "description": "Escort the last train through five chapters of a flooded industrial city. The first chapter and the opening of the Foundry are free."
 }

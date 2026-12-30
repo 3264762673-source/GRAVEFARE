@@ -21,11 +21,30 @@ var draws := 0
 var variants := 0
 ## Full two-light coverage remains available to the offline shader sweep.
 var compact := false
-static var _warmed: Dictionary = {}
-static var _resident: Dictionary = {}
+static var _warmed: Dictionary[String, int] = {}
+static var _resident: Dictionary[String, Shader] = {}
+static var _templates: Dictionary[String, BaseMaterial3D] = {}
+static var _staged: Dictionary[String, bool] = {}
 var _submitted: Dictionary = {}
 
 const COMPACT_FOLDER := "res://game/greyline/quality/programs"
+
+
+## Pin a file-backed program without holding any chapter ShaderMaterial.
+## Runtime shaders and programs carrying default samplers stay transient.
+static func _retain(shader: Shader) -> bool:
+	var path := shader.resource_path
+	if not path.begins_with("res://") or not path.ends_with(".gdshader"):
+		return false
+	if _resident.get(path) == shader:
+		return true
+	var rid := shader.get_rid()
+	for parameter: Dictionary in RenderingServer.get_shader_parameter_list(rid):
+		if parameter.type == TYPE_OBJECT and shader.get_default_texture_parameter(parameter.name) != null:
+			return false
+	_resident[path] = shader
+	_warmed.erase(path)
+	return true
 
 
 func _include(material: Material, instanced: bool) -> void:
@@ -36,8 +55,8 @@ func _include(material: Material, instanced: bool) -> void:
 	var source: Resource = material
 	if material is ShaderMaterial and material.shader != null:
 		source = material.shader
-	if compact and source is Shader:
-		if _warmed.has(source) and _warmed[source] & (1 << int(instanced)):
+	if compact and source is Shader and _retain(source):
+		if int(_warmed.get(source.resource_path, 0)) & (1 << int(instanced)):
 			return
 		_submitted[source] = int(_submitted.get(source, 0)) | (1 << int(instanced))
 	var group := _seen[int(instanced)]
@@ -80,9 +99,9 @@ func collect_cached() -> void:
 			continue
 		cached += 1
 		if compact and shader.get_mode() == Shader.MODE_SPATIAL:
-			# Keep shared program RIDs across map changes, not their samplers.
-			if path.begins_with(COMPACT_FOLDER + "/"):
-				_resident[shader] = true
+			# The editable game and streamed builds can use the original
+			# shader paths as well as the grouped mobile programs.
+			_retain(shader)
 			continue
 		if _seen[0].has(shader) or _seen[1].has(shader):
 			continue
@@ -102,6 +121,37 @@ func collect_cached() -> void:
 
 
 func collect(branch: Node) -> void:
+	_visit_materials(branch, _include)
+
+
+## The stager and story cameras draw the chapter independently of the
+## weapon proxies. Keep their generated programs alive without resubmitting
+## geometry. The SDK key ignores colors, sampler contents and instance IDs.
+static func retain_chapter(branch: Node, tier: StringName) -> void:
+	var key := "%s/%s" % [branch.scene_file_path, tier]
+	if _staged.has(key):
+		return
+	var materials := {}
+	_visit_materials(branch, _collect_base.bind(materials))
+	var plan := load("res://addons/gamewave_sdk/assets/shader_warmup_plan.gd") as Script
+	var rd := RenderingServer.get_current_rendering_method() != "gl_compatibility"
+	for material: BaseMaterial3D in materials:
+		var signature: String = plan.material_signature(material, rd)
+		if not _templates.has(signature):
+			var template: BaseMaterial3D = plan.clone_texture_free_base_material(material, rd)
+			template.get_rid()
+			_templates[signature] = template
+	_staged[key] = true
+
+
+static func _collect_base(material: Material, _instanced: bool, materials: Dictionary) -> void:
+	while material != null:
+		if material is BaseMaterial3D:
+			materials[material] = true
+		material = material.next_pass
+
+
+static func _visit_materials(branch: Node, visit: Callable) -> void:
 	for node: GeometryInstance3D in branch.find_children("*", "GeometryInstance3D", true, false):
 		var mesh: Mesh
 		var multi := node is MultiMeshInstance3D or node is CPUParticles3D or node is GPUParticles3D
@@ -111,18 +161,18 @@ func collect(branch: Node) -> void:
 			mesh = node.multimesh.mesh
 		elif node is CPUParticles3D:
 			mesh = node.mesh
-		_include(node.material_overlay, multi)
+		visit.call(node.material_overlay, multi)
 		if node.material_override != null:
-			_include(node.material_override, multi)
+			visit.call(node.material_override, multi)
 		elif mesh != null:
 			for i in mesh.get_surface_count():
-				_include(node.get_active_material(i) if node is MeshInstance3D else mesh.surface_get_material(i), multi)
+				visit.call(node.get_active_material(i) if node is MeshInstance3D else mesh.surface_get_material(i), multi)
 		elif node is GPUParticles3D:
 			for i in node.draw_passes:
 				var pass_mesh: Mesh = node.get_draw_pass_mesh(i)
 				if pass_mesh != null:
 					for surface in pass_mesh.get_surface_count():
-						_include(pass_mesh.surface_get_material(surface), true)
+						visit.call(pass_mesh.surface_get_material(surface), true)
 
 
 func _place(material: Material, instanced: bool) -> void:
@@ -219,5 +269,7 @@ func run(cover: CanvasLayer) -> void:
 			cover.set_surface_progress(1.0 - float(_remaining()) / variants, variants - _remaining(), variants)
 	# Retain program objects only. Release all borrowed chapter textures.
 	if compact:
-		for shader in _submitted:
-			_warmed[shader] = int(_warmed.get(shader, 0)) | int(_submitted[shader])
+		for shader: Shader in _submitted:
+			var path := shader.resource_path
+			if _resident.get(path) == shader:
+				_warmed[path] = int(_warmed.get(path, 0)) | int(_submitted[shader])

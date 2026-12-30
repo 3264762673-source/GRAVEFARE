@@ -22,12 +22,12 @@
 
 [sub_resource type="AtlasTexture" id="Belfry"]
 atlas = ExtResource("1_cast")
-region = Rect2(0, 0, 1536, 506)
+region = Rect2(0, 0, 768, 253)
 filter_clip = true
 
 [sub_resource type="AtlasTexture" id="RouteLamp"]
 atlas = ExtResource("1_cast")
-region = Rect2(705, 242, 126, 126)
+region = Rect2(353, 121, 63, 63)
 filter_clip = true
 
 [sub_resource type="StyleBoxTexture" id="ColdIron"]
@@ -36,7 +36,7 @@ content_margin_right = 47.0
 content_margin_top = 3.0
 content_margin_bottom = 3.0
 texture = ExtResource("1_cast")
-region_rect = Rect2(4, 539, 1528, 208)
+region_rect = Rect2(2, 270, 764, 104)
 modulate_color = Color(0.84, 0.88, 0.92, 1)
 
 [sub_resource type="StyleBoxTexture" id="Oxblood"]
@@ -45,7 +45,7 @@ content_margin_right = 47.0
 content_margin_top = 3.0
 content_margin_bottom = 3.0
 texture = ExtResource("1_cast")
-region_rect = Rect2(4, 786, 1528, 208)
+region_rect = Rect2(2, 393, 764, 104)
 
 [sub_resource type="StyleBoxTexture" id="Engaged"]
 content_margin_left = 55.0
@@ -53,7 +53,7 @@ content_margin_right = 47.0
 content_margin_top = 3.0
 content_margin_bottom = 3.0
 texture = ExtResource("1_cast")
-region_rect = Rect2(4, 786, 1528, 208)
+region_rect = Rect2(2, 393, 764, 104)
 expand_margin_left = -4.0
 expand_margin_top = -2.0
 expand_margin_right = -4.0
@@ -266,7 +266,7 @@ unique_name_in_owner = true
 material = SubResource("TitleMetal")
 layout_mode = 2
 theme_type_variation = &"V2Title"
-text = "GRAVEFARE"
+text = "LAST TRAIN OUT"
 label_settings = SubResource("TitleSettings")
 horizontal_alignment = 1
 
@@ -283,7 +283,7 @@ offset_bottom = 17.0
 mouse_filter = 2
 texture = SubResource("Belfry")
 expand_mode = 1
-stretch_mode = 0
+stretch_mode = 5
 
 [node name="SubtitleRow" type="HBoxContainer" parent="TitleBlock"]
 layout_mode = 2

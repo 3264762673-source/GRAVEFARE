@@ -198,6 +198,10 @@ func reset_owner() -> void:
 	_tick_rate = 0.0
 
 func snapshot() -> Dictionary:
+	return _full_snapshot(null)
+
+
+func _full_snapshot(pending: GameWaveMetricWindow.PendingSummaries) -> Dictionary:
 	var events: Array[Dictionary] = []
 	for entry: Trace in _trace: events.append(entry.to_wire())
 	return {"mode": "typed", "available": _local_tick >= 0, "tick_rate": _tick_rate,
@@ -205,20 +209,20 @@ func snapshot() -> Dictionary:
 		"sampled_inputs": _sampled, "refused_samples": _refused, "superseded_feedback": _superseded,
 		"local_tick": _local_tick, "authority_tick": _authority_tick,
 		"predicted_tick": _predicted_tick, "requested_tick": _requested_tick,
-		"input_sequence": _sequence, "controls_ack": _ack, "input_ack_ms": input_ack_ms.summary(),
+		"input_sequence": _sequence, "controls_ack": _ack, "input_ack_ms": input_ack_ms._full_summary(pending),
 		"last_ack_at_ms": _last_ack_at_ms,
 		"max_ack_start_ms": _max_ack_start_ms, "max_ack_end_ms": _max_ack_end_ms,
 		"max_replay_duration_ms": _max_replay_duration_ms, "max_replay_at_ms": _max_replay_at_ms,
 		"hold_reason": _reason, "prediction_reasons": _reason_counts.duplicate(),
 		"frames": _frames, "moving_frames": _moving_frames, "held_frames": _held_frames,
-		"stall_candidates": _stalls, "stall_duration_ms": stall_duration_ms.summary(),
-		"reverse_frames": _reverse_frames, "reverse_distance": reverse_distance.summary(),
-		"input_to_sample_ms": input_to_sample_ms.summary(),
-		"input_to_prediction_ms": input_to_prediction_ms.summary(),
-		"input_to_motion_ms": input_to_motion_ms.summary(),
-		"replayed_ticks": replay_ticks.summary(), "replay_cpu_ms": replay_cpu_ms.summary(),
-		"same_tick_correction_distance": correction_distance.summary(),
-		"frame_distance": frame_distance.summary(), "displayed_speed": displayed_speed.summary(),
+		"stall_candidates": _stalls, "stall_duration_ms": stall_duration_ms._full_summary(pending),
+		"reverse_frames": _reverse_frames, "reverse_distance": reverse_distance._full_summary(pending),
+		"input_to_sample_ms": input_to_sample_ms._full_summary(pending),
+		"input_to_prediction_ms": input_to_prediction_ms._full_summary(pending),
+		"input_to_motion_ms": input_to_motion_ms._full_summary(pending),
+		"replayed_ticks": replay_ticks._full_summary(pending), "replay_cpu_ms": replay_cpu_ms._full_summary(pending),
+		"same_tick_correction_distance": correction_distance._full_summary(pending),
+		"frame_distance": frame_distance._full_summary(pending), "displayed_speed": displayed_speed._full_summary(pending),
 		"trace": events}
 
 func take_snapshot() -> Dictionary:
@@ -226,12 +230,19 @@ func take_snapshot() -> Dictionary:
 	_discard_interval()
 	return result
 
-func _take_summary() -> Dictionary:
+
+func _take_full(pending: GameWaveMetricWindow.PendingSummaries) -> Dictionary:
+	if pending == null: return take_snapshot()
+	var result := _full_snapshot(pending)
+	_discard_interval()
+	return result
+
+func _take_summary(pending: GameWaveMetricWindow.PendingSummaries = null) -> Dictionary:
 	var result := {"available": _local_tick >= 0, "hold_reason": _reason,
 		"accepted_inputs": _accepted, "refused_samples": _refused, "stall_candidates": _stalls,
-		"stall_duration_ms": stall_duration_ms._summary_basic(), "prediction_reasons": _reason_counts.duplicate(),
-		"replayed_ticks": replay_ticks._summary_basic(), "replay_cpu_ms": replay_cpu_ms._summary_basic(),
-		"same_tick_correction_distance": correction_distance._summary_basic(), "_omitted_events": _trace.size()}
+		"stall_duration_ms": stall_duration_ms._report_summary(pending), "prediction_reasons": _reason_counts.duplicate(),
+		"replayed_ticks": replay_ticks._report_summary(pending), "replay_cpu_ms": replay_cpu_ms._report_summary(pending),
+		"same_tick_correction_distance": correction_distance._report_summary(pending), "_omitted_events": _trace.size()}
 	_discard_interval()
 	return result
 

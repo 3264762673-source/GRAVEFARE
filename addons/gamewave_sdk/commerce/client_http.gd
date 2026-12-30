@@ -28,7 +28,7 @@ class Binding extends RefCounted:
 			scope_parts.append(server_id)
 		return JSON.stringify(scope_parts)
 
-class PriceOwner extends RefCounted:
+class ObservationOwner extends RefCounted:
 	var auth_id: int
 	var user_id: String
 	var identity_generation: int
@@ -222,24 +222,27 @@ static func _response(result: SdkDataResult, active: bool) -> Dictionary:
 	return {"code": result.code if result.code > 0 else (-2 if result.status_code == 504 else -1), "error": symbol, "data": {"error_code": symbol}, "http_status": result.status_code}
 
 # Snapshot before validation or authentication can yield, even on the first read.
-func price_owner(bound: Binding) -> PriceOwner:
+func observation_owner(bound: Binding, require_user := true) -> ObservationOwner:
 	if _closed or _runtime == null: return null
 	var runtime: Node = _runtime.get_ref()
 	if not is_instance_valid(runtime) or not is_instance_valid(runtime.auth): return null
-	var uid: Variant = runtime.auth.principal.get("user_id")
-	if not uid is String or uid.is_empty(): return null
+	var uid: Variant = runtime.auth.principal.get("user_id", "")
+	if not uid is String or (require_user and uid.is_empty()): return null
 	if bound != null and (bound.auth != runtime.auth or bound.user_id != uid): return null
-	var owner := PriceOwner.new()
+	var owner := ObservationOwner.new()
 	owner.auth_id = runtime.auth.get_instance_id()
 	owner.user_id = uid
 	owner.identity_generation = runtime.identity_generation if "identity_generation" in runtime else -1
 	return owner
 
-func report_price_failure(owner: PriceOwner, code: int, reason: String, stage: String, status: int, trace: String) -> void:
+func owns_observation(owner: ObservationOwner) -> bool:
+	if owner == null or _runtime == null: return false
+	var current_owner := observation_owner(null, false)
+	return current_owner != null and current_owner.auth_id == owner.auth_id and current_owner.user_id == owner.user_id and current_owner.identity_generation == owner.identity_generation
+
+func report_price_failure(owner: ObservationOwner, code: int, reason: String, stage: String, status: int, trace: String) -> void:
 	# Run after returning to the game. A retired account must never report as its successor.
-	if owner == null: return
-	var current_owner := price_owner(null)
-	if current_owner == null or current_owner.auth_id != owner.auth_id or current_owner.user_id != owner.user_id or current_owner.identity_generation != owner.identity_generation: return
+	if not owns_observation(owner): return
 	var runtime: Node = _runtime.get_ref()
 	if not is_instance_valid(runtime) or not "telemetry" in runtime: return
 	var sink: Object = runtime.telemetry

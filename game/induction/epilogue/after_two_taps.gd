@@ -4,9 +4,11 @@ extends "res://ui/ui_menu.gd"
 
 signal closed(unavailable: bool)
 
+const AdaptiveFrame = preload("res://game/hud/adaptive_frame.gd")
 const PressSkin = preload("res://game/greyline/dials/press_skin.gd")
 const UiKit = preload("res://ui/ui_kit.gd")
 const MOVIE := "res://assets/client/greyline/cinema/after_two_taps.ogv"
+const Cinema = preload("res://game/greyline/transit/cinema.gd")
 # Original A track, in milliseconds. Keep the two replies separate.
 const CUES: Array[Vector2i] = [
 	Vector2i(0, 3433),
@@ -124,13 +126,13 @@ func fit_safe_area(insets: Vector4) -> void:
 
 func _layout() -> void:
 	# Align subtitles with the picture, including on portrait and 4:3 screens.
-	var bar: float = maxf(0.0, (size.y - size.x / $Film/Frame.ratio) * 0.5)
-	var margin: float = maxf(_margins.x, _margins.z)
-	_caption.offset_left = margin + 48.0
-	_caption.offset_right = -_caption.offset_left
-	_caption.offset_bottom = -maxf(_margins.w, bar) - 35.0
-	_hint.offset_top = maxf(_margins.y, bar) + 28.0
-	_hint.offset_right = -_margins.z - 42.0
+	var frame := AdaptiveFrame.picture(size, _margins, $Film/Frame.ratio)
+	_caption.offset_left = frame.position.x + 48.0
+	_caption.offset_right = frame.end.x - size.x - 48.0
+	_caption.offset_bottom = frame.end.y - size.y - 35.0
+	_hint.offset_left = frame.position.x + 42.0
+	_hint.offset_top = frame.position.y + 28.0
+	_hint.offset_right = frame.end.x - size.x - 42.0
 
 
 func open_from_report(score: AudioStreamPlayer, insets: Vector4) -> void:
@@ -145,16 +147,8 @@ func _start() -> void:
 		return
 	_running = true
 	_observe("start")
-	if not ResourceLoader.exists(MOVIE):
-		_finish(true)
-		return
-	var stream := (
-			ResourceLoader.load(
-					MOVIE,
-					"VideoStream",
-					ResourceLoader.CACHE_MODE_IGNORE
-			) as VideoStream
-	)
+	var path: String = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), MOVIE)
+	var stream := Cinema.stream("after_two_taps", path)
 	if stream == null:
 		_finish(true)
 		return

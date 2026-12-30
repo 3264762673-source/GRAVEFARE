@@ -22,6 +22,9 @@ const BACKLOG_REPORT_TICKS := 15
 const BACKLOG_WINDOW_SECONDS := 5.0
 const BACKLOG_SUMMARY_SECONDS := 60.0
 const DEFAULT_TICK_CAP := 8
+# Repay up to one extra step per sixteen real intervals under sustained
+# remote intent. Idle worlds retain the full configured catch-up rate.
+const INPUT_RECOVERY_RATE := 17.0 / 16.0
 ## Clients synchronize to the server process clock, which a backlogged authority's
 ## executed tick trails. The client estimates that lag from accepted authority ticks
 ## and reports a reference that follows the executed timeline (plus this tolerance)
@@ -130,6 +133,9 @@ var _backlog_interval_tick := 0
 var _backlog_interval_frames := 0
 var _backlog_interval_peak := 0
 var _backlog_interval_longest := 0.0
+var _catching_up := false
+var _next_input_step := -1.0
+var _saved_tick_cap := 0
 
 
 ## Resolved at use time so tickrate negotiation also applies to the lead budget.
@@ -152,6 +158,7 @@ func start(tree: SceneTree) -> Error:
 	_reference._clock = _timeline
 	_lag_known = false
 	_time.after_sync.connect(_after_sync)
+	_time.after_tick_loop.connect(_restore_tick_cap)
 	_reference.on_panic.connect(_on_panic)
 	# SceneTree emits these before processing the existing autoload. Detect a
 	# stall before its partial pause reset can split tick and clock origins.
@@ -194,7 +201,11 @@ func _before_physics() -> void:
 
 
 func _before_frame() -> void:
-	if not is_instance_valid(_time) or not _time._is_active() or _tree.paused: return
+	_restore_tick_cap()
+	_catching_up = false
+	if not is_instance_valid(_time) or not _time._is_active() or _tree.paused:
+		_next_input_step = -1.0
+		return
 	var elapsed := _time._clock.get_raw_time() - _time._clock.last_step
 	if _time._was_paused or elapsed > _time.stall_threshold:
 		_fence_input_timing()
@@ -223,6 +234,49 @@ func _before_frame() -> void:
 			_reanchor(_authority_floor)
 			return
 	_observe_backlog(elapsed)
+	# Only unfinished work carried from a previous frame is debt. Several
+	# ordinarily due steps on a low-FPS server still run together.
+	_catching_up = input_feedback and _time.multiplayer.is_server() and _time.diagnostic_backlog_ticks() > 0
+	if not _catching_up:
+		_next_input_step = -1.0
+	elif _next_input_step >= 0.0:
+		var now := _time._clock.get_raw_time()
+		var interval := _time.ticktime / INPUT_RECOVERY_RATE
+		# A deadline is at most one interval ahead. After a wall-clock
+		# rollback, wait one interval instead of freezing until the old time.
+		_next_input_step = minf(_next_input_step, now + interval)
+		# Discard credit only if a whole extra step would exceed the cap.
+		# Rounding a fractional interval away each frame can stall recovery
+		# at low caps even when the host has spare capacity.
+		if now - _next_input_step >= _time.max_ticks_per_frame * interval:
+			_next_input_step = now - (_time.max_ticks_per_frame - 1) * interval
+		if now < _next_input_step:
+			# A deferred call can run between process_frame and _process.
+			# Keep this frame's zero allowance until the next frame hook
+			# (or retirement). Netfox still samples elapsed time normally.
+			_saved_tick_cap = _time.max_ticks_per_frame
+			_time._max_ticks_per_frame = 0
+
+
+func _pace_committed_tick(remote_intent: bool) -> void:
+	if not _catching_up: return
+	if not remote_intent or _time.diagnostic_backlog_ticks() <= 1:
+		_next_input_step = -1.0
+		return
+	# The first live step starts a new interval without banking prior idle
+	# time. Netfox checks its limit again after this complete transaction.
+	var now := _time._clock.last_step
+	if _next_input_step < 0.0: _next_input_step = now
+	_next_input_step += _time.ticktime / INPUT_RECOVERY_RATE
+	if _next_input_step > now and _time.max_ticks_per_frame > 1:
+		_saved_tick_cap = _time.max_ticks_per_frame
+		_time._max_ticks_per_frame = 1
+
+
+func _restore_tick_cap() -> void:
+	if _saved_tick_cap == 0: return
+	if is_instance_valid(_time): _time._max_ticks_per_frame = _saved_tick_cap
+	_saved_tick_cap = 0
 
 
 ## One accepted authority tick is a sample of how far the server's executed tick
@@ -742,6 +796,9 @@ func observe_authority(tick: int) -> void:
 
 func _reanchor(minimum_tick: int = -1) -> void:
 	if not is_instance_valid(_time) or not is_instance_valid(_reference): return
+	_restore_tick_cap()
+	_catching_up = false
+	_next_input_step = -1.0
 	var reference := maxf(_reference.get_time(), float(minimum_tick) / _time.tickrate)
 	_time._clock.set_time(reference)
 	_time._tick = maxi(minimum_tick, _time.seconds_to_ticks(reference))
@@ -754,6 +811,11 @@ func _reanchor(minimum_tick: int = -1) -> void:
 
 
 func stop() -> void:
+	_restore_tick_cap()
+	_catching_up = false
+	_next_input_step = -1.0
+	if is_instance_valid(_time) and _time.after_tick_loop.is_connected(_restore_tick_cap):
+		_time.after_tick_loop.disconnect(_restore_tick_cap)
 	_reset_lead_clock()
 	_lead_entity = ""
 	adaptive_input_lead = false

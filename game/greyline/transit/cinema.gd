@@ -1,0 +1,76 @@
+extends RefCounted
+## Approved Ogg Theora files. The same bytes are played from the local
+## project and from the SDK's reassembled reels.
+
+const CLIPS := {
+	"after_two_taps": {
+		"bytes": 3383550,
+		"size": Vector2i(512, 288),
+		"sha256": "7c7ca5dc365d8d5aa01fba3ffbdd43a77b91dcb8d89a7811059e55d2aa7de6bd",
+	},
+	"transit12": {
+		"bytes": 3487145,
+		"size": Vector2i(576, 324),
+		"sha256": "9dc7fe1e75c3fb567e18c1e80a03c087495243be1a14f5be5e222ae19ff9e81a",
+	},
+	"transit12_tail": {
+		"bytes": 204089,
+		"size": Vector2i(576, 324),
+		"sha256": "c8b183b72ebbf23aa8d5b28ec61369f1eea1eff8bfc59c2df5f42460470f18a0",
+	},
+	"transit23": {
+		"bytes": 3651878,
+		"size": Vector2i(736, 414),
+		"sha256": "aaa3669503cae026522cd94e4d7da4a5f134f9bd16c0841a5bf92672111b502a",
+	},
+	"transit23_tail": {
+		"bytes": 158788,
+		"size": Vector2i(736, 414),
+		"sha256": "c6a4ae97ba570295f224c6de20a5bac5ef0cca6f86e5be9bd72e7813f7eadbea",
+	},
+	"transit34": {
+		"bytes": 3475201,
+		"size": Vector2i(832, 468),
+		"sha256": "0eb5d280d8f9ac287515213bc26f53b74339e2de7eec0a7f45376845cb8801ba",
+	},
+	"transit34_tail": {
+		"bytes": 143228,
+		"size": Vector2i(832, 468),
+		"sha256": "58ed7f268b1fc32c414a863e12992b52b0463f14e2cd407a041ebb9d1825e857",
+	},
+	"transit45": {
+		"bytes": 3643322,
+		"size": Vector2i(768, 432),
+		"sha256": "9a321b1eb4f4f93a932bfba54230f5307ed99b35bb4704b4fb3e8f28a7b9daf5",
+	},
+	"transit45_tail": {
+		"bytes": 166002,
+		"size": Vector2i(768, 432),
+		"sha256": "fb389fa5bf974e51b6a0e9b51a52b666dfa0171ae3f98d04def232fda071c320",
+	},
+}
+
+
+static func valid(clip: String, path: String) -> bool:
+	if not CLIPS.has(clip) or path.is_empty() or not FileAccess.file_exists(path):
+		return false
+	var source := FileAccess.open(path, FileAccess.READ)
+	if source == null:
+		return false
+	var header: bool = (
+			source.get_length() == CLIPS[clip].bytes
+			and source.get_buffer(4).get_string_from_ascii() == "OggS"
+	)
+	source.close()
+	return header and FileAccess.get_sha256(path) == CLIPS[clip].sha256
+
+
+static func stream(clip: String, path: String) -> VideoStream:
+	if not ClassDB.can_instantiate(&"VideoStreamTheora") or not valid(clip, path):
+		return null
+	# The isolated Host can expose user:// to FileAccess without a ResourceLoader
+	# for runtime-created OGV files. The decoder reads that virtual path directly.
+	var video := ClassDB.instantiate(&"VideoStreamTheora") as VideoStream
+	if video != null:
+		video.file = path
+	return video

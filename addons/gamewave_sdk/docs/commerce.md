@@ -298,8 +298,17 @@ restoring persistent state; remove listeners while that gameplay owner cannot
 process work. The SDK scans pending delivery and refunds directly using server
 authority, even if the client disconnected immediately after payment. Each page
 has at most 20 orders, only one scan request is in flight, and the two lists take
-turns. Further pages wait at least 250 ms, and each completed/failed list waits
-10 seconds before restarting. The cursors are independent. Game callbacks can
+turns. Further pages wait at least 250 ms. Each completed list waits 10 seconds.
+Failed scans restart at the first page after 20, 40 and then 60 seconds.
+Both lists share initialization backoff. After initialization, each list backs
+off independently. Ten consecutive permission denials pause that background
+work for the current handle. Transient failures continue at the capped delay.
+Once the server starts closing a World Visit or learns it is closing or
+terminal, it starts no new background scans for that Visit. In-flight
+responses, direct queries and reports keep their existing admission checks.
+A successful direct request
+resumes paused work. Attach a fresh handle after a new admission as usual.
+The cursors are independent. Game callbacks can
 repeat until the platform confirms processing; notifications are hints, not
 permission to apply a grant twice. No permanent in-memory deduplication hides
 an unconfirmed order.
@@ -413,3 +422,19 @@ Checkpoint policy uses the independent
 [Host play-access helper](integration.md#host-capabilities). It never gates a game
 purchase or opens coin funding. An explicitly configured TEST funding simulation
 does not establish real wallet credit; production does not enable it.
+
+## Client business events
+
+On a [supported Host](custom-metrics.md), a real client purchase records
+`commerce_purchase_started` when the SDK calls the Host and
+`commerce_purchase_result` with `ok`, `cancel` or `error` when it returns.
+The first event measures a request to the Host. It does not prove that the
+cashier became visible. Client delivery reports record
+`commerce_delivery_result` on confirmation or error, skipping known
+idempotent replies and already-delivered reports. Mock commerce emits none.
+
+Use the client source, category `commerce` and property `sku` to group by
+catalog product ID. Order IDs and payment payloads are excluded. These events
+share the asynchronous client budget and can be dropped. They do not authorize
+grants, establish payment or change the purchase result. Keep authoritative
+server fulfillment separate and record it only after applying the grant.

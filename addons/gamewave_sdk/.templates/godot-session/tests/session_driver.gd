@@ -124,7 +124,26 @@ func _config_request(kind: String, payload: Dictionary) -> SdkDataResult:
 	return SdkDataResult.failure("FIXTURE_STOPPED", "Fixture stopped")
 
 func _cycle() -> void:
+	assert(_platform._playtime._play_state == GameWave.PlayState.PLAYING, "A ready client with input enabled is playing")
+	_scene._open_settings()
+	assert(_platform._playtime._play_state == GameWave.PlayState.INPUT_BLOCKED, "Opening settings blocks the current draw")
+	await process_frame
+	await process_frame
+	assert(_platform._playtime._play_state == GameWave.PlayState.INPUT_BLOCKED, "Settings keep input blocked while open")
+	_scene._settings_panel.close()
+	# The closing control stays blocked through a neutral frame. The session
+	# root samples the panel before it processes that frame.
+	await process_frame
+	assert(_platform._playtime._play_state == GameWave.PlayState.INPUT_BLOCKED, "Closing does not release input immediately")
+	for _frame in 5:
+		if not _scene.gameplay_input_blocked(): break
+		await process_frame
+	assert(not _scene.gameplay_input_blocked())
+	await process_frame
+	assert(_platform._playtime._play_state == GameWave.PlayState.PLAYING, "Closing settings resumes gameplay")
 	await _scene.leave()
+	assert(_platform._playtime._play_state == GameWave.PlayState.WAITING, "Leave keeps the offline scene waiting")
 	await create_timer(0.5).timeout
 	_rejoined = true
 	_scene.join()
+	assert(_platform._playtime._play_state == GameWave.PlayState.WAITING, "Rejoining waits for fresh readiness")

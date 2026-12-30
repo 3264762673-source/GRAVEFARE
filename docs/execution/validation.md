@@ -1,5 +1,90 @@
 # GRAVEFARE • editorial review log
 
+## 30 December · Last Train Out invited test
+
+### 0.1.37 · Cloud verification
+
+At 21:39 Shanghai time on 30 December 2026, GameWave completed 293 of 293 files for invited testing. Release `r_a216f4994027` for `g_c7deafff86c3` used job `4cb38c1e-a8da-46b9-8b12-a9d010c3f734` and source commit `0dd60775a7cfccfb1f111c8e714bb327d6685a48`. The platform confirmed the testing selection. The public release remained 0.1.35. Hosted player admission was not tested.
+
+**Hold public rollout.** `gamewave build diff` returned `different`. The submitted local tree had no changes against its snapshot. Cloud preparation changed four files under `assets/models/` outside the listed expected transformations. Check the affected attacks and hit reaction against the authored animations and resolve the source differences before promotion.
+
+- `ENM-SQ-ADMIN/anims/Hit_Reaction.res`
+- `ENM-SQ-COLOSSUS/anims/Charged_Ground_Slam.res`
+- `ENM-SQ-KEYBOARD/anims/Charged_Ground_Slam.res`
+- `ENM-SQ-TRENDING/anims/Charged_Ground_Slam.res`
+
+The cloud size report covered main packs only. The four release manifests matched the job's SHA-256 values. All 42 pack entries per manifest matched the compressed sizes and digests in the job. Desktop and Web use the shared client manifest. Values below are decimal MB. Menu includes the main pack and two station packs. Chapter 1 adds three showcase, eight field and two map packs, counted once. Delivery totals exclude optional prefetch, the player runtime and network overhead.
+
+| Target | Menu download | Chapter 1 download | Chapter 1 unpacked | Over 50 MB unpacked |
+| --- | ---: | ---: | ---: | ---: |
+| Mobile low | 14.77 | 47.18 | 82.20 | 32.20 |
+| Mobile mid | 15.32 | 54.48 | 91.17 | 41.17 |
+| Mobile high | 16.66 | 81.16 | 123.34 | 73.34 |
+| Web | 17.03 | 90.08 | 121.79 | 71.79 |
+| macOS ARM64 | 17.03 | 90.08 | 121.84 | 71.84 |
+| Windows x86-64 | 17.03 | 90.08 | 121.84 | 71.84 |
+
+Next, profile the shared field assets against actual first-encounter use. Defer assets only when chapter entry and weapon availability still pass on a cold cache. Physical phone, thermal, weak-network, full revisit, sustained load and hosted Web tests remain open.
+
+### 0.1.37 · Deferred station display
+
+The creator requested more packs and a usable menu before the Seven model arrives. The authorization is “允许，分包验证通过后立即发 0.1.37 内测，延期项不变”. The subsequent request about loading the character changes the station startup sequence. The final instruction was “弄好了就提交构建吧”. Scope remains limited to this invited test, with 0.1.35 public. The same device, heat, full-campaign revisit, load, network and hosted Web gaps remain open.
+
+- The same 1,410 sources now resolve to 42 packs. Of 44 former station entries, 27 stay in the two menu packs. The other 17 move to three display packs. Chapters share the display resources and reuse any download in progress. First-play accounting includes these resources, even when they arrive after the menu. Game art, SDK, controls and purchases are unchanged.
+- Local mobile export passed the 149-file check. All three profiles have 2,364 unique deferred paths and zero boot overlap. For low, the compressed boot changed from 11,487,705 to 11,484,487 bytes. Required station downloads fell from 7,318,809 to 3,297,230 bytes. Display packs total 4,022,784 bytes. First-chapter game data is 82,199,236 bytes uncompressed and 47,188,866 bytes compressed. Optional video prefetch is separate.
+- Mac M2, 960 × 540, mobile-low, Compatibility, local HTTP. The menu accepted input before any showcase GET. The three display files were each fetched once and the original animated character appeared. Direct starts of chapters 1 and 2 passed with both weapon models. Eight revisits passed at 1.07 and 0.97 MiB per round. First clear reached Foundry at 93.7 s including combat. Peak RSS was 1,085.02 MiB. All three ammo textures resolved. Five isolated maps, interrupted access and warm-cache reuse passed.
+- Godot compiled 1,962 scripts. Station menus passed 198 checks, transit 57, tier reentry 266 and the rendered source route 1212 passed 155. The first script scan found a stale test override that was fixed and rerun. Offline lint and format diagnostics remain advisory for legacy files. The offline semantic pass lacks WebRTC API data. The local WebFixed resource pass cleared the previously failed size gate. The editor host lacks the Web export templates. Full Web export must be verified in the cloud.
+- Desktop diagnosis found the local CLI stages its PCK under `pcks` and the matching resources inside the export project. The dependency checker now recognizes that exact arrangement while keeping its sibling-directory preference and full chapter checks.
+
+### 0.1.36 · Original attempt
+
+- The 0.1.36 job failed with `PROFILE_PACK_SIZE` in WebFixed. The compressed `station_00` was 8,529,512 bytes against 8,388,608 allowed. No release was activated. The existing public and testing release remained `r_6c85beaf6f34`.
+- For 0.1.37 the creator separately approved the same deferred checks for invited testing once the pack boundaries are verified. This covers regrouping inside the same loading phase only. Keep gameplay, textures, quality profiles and public visibility unchanged.
+
+- G2-MEM was tested at `76d23ae6c09711de008ea8be60efffce8e17fcf9`. The creator approved deferral only for this production-environment invited test, 0.1.36. The public version stays on 0.1.35. Pending checks cover three phone tiers, sustained heat, full campaign revisits, high load, slow networks and Web. First-clear peak RSS of 1,112.72 MiB on Mac leaves a low-memory Android risk.
+- Source preflight passed the SDK 1.5.41 integrity check, strict commerce check, export lint and offline source packaging. A fresh copy of the submission passed cold import and Godot 4.7.2 compilation of 1,962 scripts. Schema v2 has 39 packs, 1,410 source paths and zero missing inputs. The controlled Web template may skip the JavaScript prewarm optimization. No hosted session, purchase flow or device performance is certified by this build.
+- Game `g_c7deafff86c3`, release `r_b3d615b0e026`, build `e576e040-310d-46ab-82f5-0ae2070e3eb3`. The versioned upload was 676,695,825 bytes with SHA-256 `508af4185d27f75312d48fed355794af74f183dc4b6b0b1fcb01c9c5e6f734fe`. This hash covers the uploaded archive, including CLI version injection. The mobile QA export has its own fingerprint in [G2-MEM](G2-MEM.md).
+
+## 30 December · chapter revisit memory
+
+See [G2-MEM](G2-MEM.md) for the controlled runs, cost of the first transition, [per-cycle measurements](G2-MEM/measurements.json) and replay instructions. This is a local memory regression check for the mobile client. It does not certify device performance or release readiness.
+
+- MEM-1 passed on the local mobile-low delivery. Eight visits to each chapter reached control, released the prior level and preserved chapter 2 pickup textures. The two RSS slopes fell from 15.76 and 14.79 to 2.10 and 2.00 MiB per cycle. First-clear peak RSS rose by 25.17 MiB. Raw logs are archived locally in `export/G2-qa-0680e271/memory-evidence.zip`.
+- MEM-2 retains existing gameplay, prewarm, transit, payment and delivery expectations. The old all-weapons assertion failed eight times. The replacement checks each required model, the yard and bridge unlock order and the legacy-only exclusion. The rendered source route 1212 passed 152 checks in `20261230-203438-g2-mem-mobile-cc75`. The initial menu and first chapter still showed loading frame gaps above 500 ms. This run did not exercise paid chapters 3–5.
+- MEM-3 passed the final Godot 4.7.2 script compilation (1962 scripts, `20261230-204155-scripts-fb97`, no source changes), headless transit (57, `20261230-204222-g2-mem-transit-e3ed`) and tier reentry (266, `20261230-204222-g2-mem-tier-297a`). Offline code analysis lacked WebRTC API data. The fresh three-profile export passed the 140-file check. Compatibility passed first-clear and direct Foundry entry with a later-pack fixture. Forward Mobile with Metal and argument buffers disabled reached first control on Mac. Low-RAM Android, iPhone, full Web and sustained thermal tests remain unverified.
+
+## 30 December · chapter video verification
+
+The [verification record](G2-local-1230/verification.json) lists the OGV sizes, hashes, frame dimensions, frame rates and local run IDs. The nine campaign files went from 63,735,220 to 18,313,203 bytes. All eleven game videos including the two unchanged legacy clips total 25,356,730 bytes. The largest transition with its loop uses 3,810,666 bytes, or 3,811,262 bytes in the two local Godot reel resources. These are media sizes before any outer pack overhead.
+
+The four 24-second silent films keep their 30 fps cadence and separate two-second loops. The optional final replay retains 28.30 seconds of synchronized stereo sound. To meet the limit it now uses 512 × 288 at 20 fps and 24 kHz stereo. The campaign draws localized subtitles at runtime. The two original MP4 production masters in assets/video remain excluded from the client.
+
+Local Godot 4.7.2 on the SDK 1.5.41 baseline with video changes passed the menu, ordered progression, missing and damaged reels, input release, checkpoint branches and focus checks. The final script pass covered 1,959 scripts. The headless reel test also covered stale cache replacement and interrupted writes. A rendered run in the working project decoded each of the nine movies from user storage. The eight transition and loop decodes passed 379 assertions and the final replay fixture passed 193. Other collaborators were editing the project during working-tree checks. Device-specific and hosted playback remain unverified. No release was submitted.
+
+## GameWave SDK 1.5.41
+
+On 30 December 2026, release `r_6c85beaf6f34` (0.1.35) was current for both
+public and invited testing on `g_c7deafff86c3`. This check created no release.
+Commit `8e82ffe5` updates only the official SDK and lock on the local handoff
+branch. The source for these checks starts at `a34b9aa6`.
+
+| Check | Result | Scope |
+| --- | --- | --- |
+| Package and lock | pass | The managed CLI verified 1.5.39 before the upgrade and 1.5.41 afterwards. All 979 locked files matched. A patch test on a fresh 1.5.39 copy also passed. |
+| Godot 4.7.2 import and scripts | pass | 1,956 scripts, zero failures. The separate offline code index remains incomplete because the bundled WebRTC extension supplies no class API metadata. |
+| Local campaign monitoring | pass | `tests/seven/campaign_metrics.gd` passed 212 checks in the standard run and 223 with the `cold` argument. The latter observed `field_ready_v1`, `field_gate_v1` and `field_outcome_v1` in a local test sink. |
+| Release preparation | partial | In an isolated copy the 89-pack generator produced 1,417 stable file entries with zero missing entries. Export lint reported zero game errors and ten advisories. Commerce verification passed with a warning about the checkpoint call in the World project. The dry run included production telemetry settings and measured a 767,280,945-byte source ZIP. Client download sizes remain unmeasured. |
+| Public telemetry on 1.5.41 | not run | The 24-hour query ending at 16:35 China time on 30 December returned zero observations of `sdk.client.frame_p95_ms` for 0.1.35. The new SDK has only run locally. |
+
+Keep the 89-pack copy for diagnostics. It lacks the recorded 96-pack layout,
+including `combat`, `later` and `report`. Recover the 0.1.35 release inputs
+and associated loading code before publishing. On that copy, update via
+`gamewave sdk update gamewave_sdk --version 1.5.41 --project .`, verify the
+lock and test the first chapter with a skipped opening, subsequent chapters
+and offline results. Check mobile profiles, Web and server builds on those
+inputs. Use the current CLI version suggestion at submission. Verify public
+performance samples against the new immutable release after a signed launch.
+
 ## 26 December · trial and replay
 
 Only one external take was submitted. [First-shot inspection](CG-TRANSIT/inspection/first-shot.md) documents the S02, S04 and S05 motion rejection by both the director and the independent reviewer. Keep that file out of builds. The accepted 12-shot storyboard remains the visual brief for local 3D work. No dependent paid jobs or paid retries.

@@ -2,6 +2,7 @@ class_name PlatformGameConfig
 extends RefCounted
 
 const Protocol := preload("res://addons/gamewave_sdk/platform/protocol/clients/game_config_client.gd")
+const _RandomBytes := preload("res://addons/gamewave_sdk/platform/contracts/common/random_bytes.gd")
 
 signal changed(state: GameConfigEditorState)
 signal draft_changed(values: Dictionary)
@@ -228,7 +229,7 @@ func stage_history(snapshot: GameConfigSnapshot) -> void:
 	draft_changed.emit(draft())
 
 static func _uuid() -> String:
-	var bytes := Crypto.new().generate_random_bytes(16)
+	var bytes := _RandomBytes.bytes_or_fallback(16)
 	bytes[6] = (bytes[6] & 15) | 64
 	bytes[8] = (bytes[8] & 63) | 128
 	var value := bytes.hex_encode()

@@ -86,6 +86,12 @@ func _check_chapters(root_node: Node) -> Array[String]:
 	var paths: Array[String] = []
 	for field: String in ["induction_path", "foundry_path", "mail_path", "registry_path", "dawn_path"]:
 		var path: String = str(root_node.get(field))
+		var packs := root_node.get_parent().get_node_or_null("FieldDelivery")
+		if packs != null:
+			var mounted: bool = await packs.require_groups(["field", "map%d" % (paths.size() + 1)], null, false)
+			if not mounted:
+				push_error("Chapter pack failed " + path)
+				return paths
 		var packed: PackedScene = load(path) as PackedScene
 		var valid: bool = not paths.has(path) and packed != null and packed.can_instantiate()
 		_check(valid, "cannot load unique chapter " + field + " from " + path)
@@ -129,6 +135,12 @@ func _run() -> void:
 	if scene == null:
 		quit(1)
 		return
+	# Also observe every download frame when this is a split release.
+	if not session and scene.has_node("FieldDelivery"):
+		var deadline := Time.get_ticks_msec() + 45000
+		while not scene.has_node("GameRoot") and Time.get_ticks_msec() < deadline:
+			await process_frame
+			_observe("streaming")
 	# Include queued startup work. Never press Join or start a hosted session.
 	for frame: int in OBSERVATION_FRAMES:
 		await process_frame
@@ -155,7 +167,7 @@ func _run() -> void:
 	_check(progress == null if paid else rpc_bound, "unexpected SessionProgress binding")
 	var chapters: Array[String] = []
 	if campaign_loaded and not session:
-		chapters = _check_chapters(game_root)
+		chapters = await _check_chapters(game_root)
 	for path: String in _candidates:
 		_check(not _loaded.has(path), "client loaded server implementation " + path)
 	var receipt: Dictionary = {

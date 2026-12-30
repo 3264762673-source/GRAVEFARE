@@ -1,6 +1,6 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
-uniform sampler2D hide_map : source_color, filter_linear_mipmap_anisotropic;
+uniform sampler2D hide_map : source_color, filter_linear_mipmap;
 uniform sampler2D relief : filter_linear_mipmap;
 uniform vec3 organ;
 uniform float charge = 1.0;

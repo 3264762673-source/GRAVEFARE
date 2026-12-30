@@ -11,7 +11,9 @@ signal corpse_launched(body: Node3D)
 @export var gravity: float = 24.0
 ## Seconds between path refreshes while chasing.
 @export var repath_interval: float = 0.35
-@export var ragdoll_scene: PackedScene = preload("res://game/enemies/ScrollerCorpse.tscn")
+# Each enemy scene supplies its own body. The global type is used in the
+# station too, and most enemies never use the original Scroller model.
+@export var ragdoll_scene: PackedScene
 ## Kicked enemies slide about this far over `kick_time` and interrupt their attack.
 @export var kick_distance: float = 3.0
 @export var kick_time: float = 0.6

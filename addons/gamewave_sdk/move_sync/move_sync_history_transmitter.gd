@@ -9,6 +9,26 @@ var _next_full_state_request_usec: int = 0
 var _full_state_requests: Dictionary[int, bool] = {}
 var _stale_state_drops: int = 0
 
+# One outstanding full baseline per Character, independent of input ownership.
+const FULL_ACK_INTERVAL := 4
+var _ack_link_id := 0
+var _last_full_ack := -1
+var _last_full_ack_at := -1
+var _pending_full_ack := -1
+
+# Extend only existing packets, within the same Character and physical link.
+# Leave room for the RPC and ENet headers even on a 1200-byte path.
+const MAX_INPUT_TICKS := 40
+const INPUT_VALUE_BYTES := 800
+const STATE_LAG_TICKS := 8
+var _input_link_id := 0
+var _first_input_tick := -1
+var _last_input_tick := -1
+var _throttled_inputs := 0
+var _repair_first := -1
+var _repair_until := -1
+var _can_repair_input: Callable
+
 func reset() -> void:
 	super()
 	_pending_state_tick = -1
@@ -16,6 +36,121 @@ func reset() -> void:
 	_next_full_state_request_usec = 0
 	_full_state_requests.clear()
 	_stale_state_drops = 0
+	_reset_full_ack()
+	_reset_input_window()
+
+func _reset_input_window() -> void:
+	_input_link_id = 0
+	_first_input_tick = -1
+	_last_input_tick = -1
+	_throttled_inputs = 0
+	_repair_first = -1
+	_repair_until = -1
+
+func transmit_input(tick: int) -> void:
+	if _get_owned_input_props().is_empty():
+		_reset_input_window()
+		return
+	var link := _input_link()
+	if link == null:
+		_reset_input_window()
+		super(tick)
+		return
+	var input_tick := tick + NetworkRollback.input_delay
+	_begin_input(link.get_instance_id(), input_tick)
+	var counter := int(link.get_statistic(ENetPacketPeer.PEER_PACKET_THROTTLE_COUNTER))
+	var normal := _input_encoder.redundancy
+	_input_encoder.redundancy = _input_width(input_tick, normal)
+	super(tick)
+	_input_encoder.redundancy = normal
+	# Godot flushes the native peer synchronously. A changed counter above
+	# the throttle is a local drop hint, never a delivery acknowledgement.
+	if not link.is_active() or link.get_state() != ENetPacketPeer.STATE_CONNECTED:
+		_reset_input_window()
+		return
+	if _input_link_id == link.get_instance_id() and _last_input_tick == input_tick:
+		_observe_input_send(counter, int(link.get_statistic(ENetPacketPeer.PEER_PACKET_THROTTLE_COUNTER)),
+			int(link.get_statistic(ENetPacketPeer.PEER_PACKET_THROTTLE)))
+
+func _input_link() -> ENetPacketPeer:
+	# netfox also records ticks while a room is waiting for other Players.
+	# Neither ordinary packets nor recovery requests may extend across that gap.
+	if not _can_repair_input.is_valid() or not _can_repair_input.call():
+		return null
+	return _authority_link()
+
+func _authority_link() -> ENetPacketPeer:
+	if not rpc_dispatcher.is_valid() or not multiplayer.has_multiplayer_peer() or multiplayer.is_server():
+		return null
+	var peer := multiplayer.multiplayer_peer
+	if peer is MultiTransportPeer:
+		peer = peer._delivery_backend(1)
+	if not peer is ENetMultiplayerPeer or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return null
+	var link := (peer as ENetMultiplayerPeer).get_peer(1)
+	if link == null or not link.is_active() or link.get_state() != ENetPacketPeer.STATE_CONNECTED:
+		return null
+	return link
+
+func _begin_input(link_id: int, tick: int) -> void:
+	if _input_link_id != link_id or tick != _last_input_tick + 1:
+		_reset_input_window()
+		_first_input_tick = tick
+	_input_link_id = link_id
+	_last_input_tick = tick
+
+func _observe_input_send(before: int, after: int, throttle: int) -> void:
+	if after == before or after <= throttle:
+		_throttled_inputs = 0
+		return
+	_throttled_inputs = mini(_throttled_inputs + 1, MAX_INPUT_TICKS)
+	# The preceding send may also have been lost on the network. Three
+	# local drops after that loss already exhaust a four-sample packet.
+	if _throttled_inputs + 1 >= _input_encoder.redundancy:
+		# A newer packet can arrive and confirm state before the first repair.
+		# Preserve the missing suffix for one ordinary redundancy window.
+		var first := maxi(_first_input_tick, _last_input_tick - _throttled_inputs)
+		# A second burst may start before the preceding repair has arrived.
+		if _last_input_tick <= _repair_until:
+			first = mini(first, _repair_first)
+		_repair_first = first
+		_repair_until = _last_input_tick + _input_encoder.redundancy
+
+func _input_width(tick: int, normal: int) -> int:
+	if _first_input_tick < 0 or tick != _last_input_tick:
+		return normal
+	var first := _repair_first if tick <= _repair_until else -1
+	# Confirmed state is only a lag hint. It cannot retire a local repair
+	# or acknowledge any input. Exclude configured input delay from lag.
+	if _has_confirmed_state and tick - NetworkRollback.input_delay - _latest_state_tick >= STATE_LAG_TICKS:
+		var anchor := maxi(_first_input_tick, _latest_state_tick)
+		first = anchor if first < 0 else mini(first, anchor)
+	if first < 0 or tick - first < normal or not _input_history.has(tick):
+		return normal
+	var fields := _get_owned_input_props()
+	# Even the smallest encoded value occupies a four-byte type header.
+	if fields.size() * 4 * (normal + 1) > INPUT_VALUE_BYTES:
+		return normal
+	var bytes := 0
+	var current := _input_history.get_snapshot(tick)
+	for field in fields:
+		var value: Variant = current.get_value(field.to_string())
+		if value == null:
+			return normal
+		# Integers and floats may need 64 bits at another tick. Vector size
+		# depends on engine precision. Each field has a fixed declared type.
+		bytes += 12 if typeof(value) in [TYPE_INT, TYPE_FLOAT] else var_to_bytes(value).size()
+	if bytes == 0:
+		return normal
+	@warning_ignore("integer_division")
+	var width := mini(mini(tick - first + 1, MAX_INPUT_TICKS), INPUT_VALUE_BYTES / bytes)
+	# netfox encodes offsets, so never extend across a missing snapshot.
+	for offset in range(width):
+		var at := tick - offset
+		if at < NetworkRollback.history_start or not _input_history.has(at) \
+				or _input_history.get_snapshot(at).size() != fields.size():
+			return maxi(normal, offset)
+	return maxi(normal, width)
 
 # These entry overrides reuse netfox's configurations and encoders. Compare
 # their native recording/wire steps with netfox when upgrading the dependency.
@@ -53,6 +188,8 @@ func conclude_tick_loop() -> void:
 		var pending := _pending_state_tick
 		_pending_state_tick = -1
 		_transmit_recorded_state(pending)
+	if _pending_full_ack >= 0:
+		_flush_full_ack(NetworkTime.tick)
 	_poll_state_recovery()
 	super()
 
@@ -127,7 +264,67 @@ func _submit_full_state(data: Array, tick: int) -> void:
 
 	_confirm_state_tick(tick)
 	if NetworkRollback.enable_diff_states:
+		_acknowledge_full_state(sender, tick)
+
+func _reset_full_ack() -> void:
+	_ack_link_id = 0
+	_last_full_ack = -1
+	_last_full_ack_at = -1
+	_pending_full_ack = -1
+
+func _acknowledge_full_state(sender: int, tick: int) -> void:
+	var link := _authority_link() if sender == 1 else null
+	if link == null:
+		_reset_full_ack()
 		_send_rpc(&"_ack_full_state", sender, [tick])
+		return
+	if link.get_instance_id() != _ack_link_id:
+		_reset_full_ack()
+		_ack_link_id = link.get_instance_id()
+	if tick <= maxi(_last_full_ack, _pending_full_ack) or (_last_full_ack >= 0 and tick < _latest_state_tick):
+		return
+	_pending_full_ack = tick
+	if _last_full_ack < 0 or tick - _last_full_ack >= FULL_ACK_INTERVAL:
+		_send_full_ack(NetworkTime.tick)
+
+func _flush_full_ack(now: int) -> void:
+	# A quiet Character can stop publishing before the next interval.
+	if now < _last_full_ack_at:
+		_reset_full_ack()
+		return
+	if now - _last_full_ack_at < FULL_ACK_INTERVAL:
+		return
+	var link := _authority_link()
+	if link == null or link.get_instance_id() != _ack_link_id or not NetworkRollback.enable_diff_states:
+		_reset_full_ack()
+		return
+	if _pending_full_ack < NetworkRollback.history_start or not _state_history.has(_pending_full_ack):
+		_pending_full_ack = -1
+		return
+	_send_full_ack(now)
+
+func _send_full_ack(now: int) -> void:
+	_last_full_ack = _pending_full_ack
+	_pending_full_ack = -1
+	_last_full_ack_at = now
+	_send_rpc(&"_ack_full_state", 1, [_last_full_ack])
+
+# The router has checked the generation and view. Reliable full ACKs and
+# ordered delta ACKs can still overtake each other within that same view.
+# Only retained snapshots qualify, so a future tick cannot block recovery.
+func _advances_baseline(tick: int) -> bool:
+	var peer := multiplayer.get_remote_sender_id()
+	return _is_initialized and tick > int(_ackd_state.get(peer, -1)) and _state_history.has(tick)
+
+@rpc("any_peer", "reliable", "call_remote")
+func _ack_full_state(tick: int) -> void:
+	if _advances_baseline(tick):
+		super(tick)
+
+@rpc("any_peer", "unreliable_ordered", "call_remote")
+func _ack_diff_state(tick: int) -> void:
+	if _advances_baseline(tick):
+		super(tick)
 
 # Diff state uses the existing netfox indexed-property wire format.
 @rpc("any_peer", "unreliable_ordered", "call_remote")
@@ -152,6 +349,9 @@ func _submit_diff_state(data: PackedByteArray, tick: int, reference_tick: int) -
 
 	if NetworkRollback.enable_diff_states:
 		if diff_ack_interval > 0 and tick > _next_diff_ack_tick:
+			# A delayed full ACK must not supersede this newer baseline.
+			if _pending_full_ack <= tick:
+				_pending_full_ack = -1
 			_send_rpc(&"_ack_diff_state", sender, [tick])
 			_next_diff_ack_tick = tick + diff_ack_interval
 
@@ -179,6 +379,8 @@ func _confirm_state_tick(tick: int) -> void:
 
 func forget_peer_ack(peer: int) -> void:
 	super(peer)
+	if peer == 1:
+		_reset_full_ack()
 	_full_state_requests.erase(peer)
 
 func _poll_state_recovery() -> void:
@@ -203,7 +405,16 @@ func _request_full_state(peer: int) -> void:
 	var owned_input := _get_owned_input_props()
 	if not owned_input.is_empty() and not _input_history.is_empty():
 		input_tick = _input_history.get_latest_tick()
+		# This existing request can beat the ordinary packet to the authority.
+		var normal := _input_encoder.redundancy
+		if _input_link_id != 0:
+			var link := _input_link()
+			if link != null and link.get_instance_id() == _input_link_id:
+				_input_encoder.redundancy = _input_width(input_tick, normal)
+			else:
+				_reset_input_window()
 		input_data = _input_encoder.encode(input_tick, owned_input)
+		_input_encoder.redundancy = normal
 	_send_rpc(&"_request_full_state", peer, [input_tick, input_data])
 
 func receive_full_state_request(input_tick: int, input_data: Array, sender: int) -> void:

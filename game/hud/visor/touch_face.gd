@@ -25,7 +25,7 @@ static func paint(b: Button, center: Vector2, radius: float) -> void:
 		color = Color(Ink.LIGHT, 0.48 if b.disabled or b.dimmed else 0.65)
 	elif primary or offer or hot or status == &"focused" or held:
 		color = rgb if hot or offer or held else Ink.LIGHT
-	var r: float = radius * (0.78 if primary else 0.72)
+	var r: float = radius * (0.87 if primary else 0.83)
 	if offer:
 		r = radius * 0.87
 	if key == &"pause":

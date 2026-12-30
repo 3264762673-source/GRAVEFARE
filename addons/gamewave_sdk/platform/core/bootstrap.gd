@@ -32,6 +32,17 @@ static func assemble(runtime: Node, url: String, telemetry_url: String = "") -> 
 	runtime.client.set_telemetry_base_url(str(launch.get("telemetry_base_url", telemetry_url)))
 	runtime.telemetry = Telemetry.new(runtime.client)
 	if not runtime._is_server_process():
+		# Fresh ordinary client telemetry drains at the first safe opportunity.
+		# Keep startup, pressure, retry and shutdown protections independent.
+		runtime.telemetry.configure({
+			"immediate_upload_enabled": true,
+			"unbounded_batch_target_enabled": true,
+			"unmetered_upload_enabled": true,
+			"background_encoding_enabled": true,
+			"background_upload_enabled": true,
+			"deferred_admission_enabled": true,
+			"count_limited_admission_enabled": true,
+		})
 		# Errors can precede the deferred app_started event. Capture the bound
 		# game ID now so a native host can validate the whole batch.
 		if not runtime.sdk_config.game_id.is_empty():
@@ -108,6 +119,6 @@ static func assemble(runtime: Node, url: String, telemetry_url: String = "") -> 
 	runtime.application.attach_native(runtime)
 	runtime.application.attach_web_session(runtime)
 	if not runtime._is_server_process():
-		runtime._playtime = ClientPlaytime.new(runtime)
+		runtime._playtime = ClientPlaytime.new(runtime, runtime._take_pending_play_state())
 		runtime._playtime.name = "ClientPlaytime"
 		runtime.add_child(runtime._playtime)

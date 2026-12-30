@@ -1,5 +1,13 @@
 # World game development rules
 
+For chapter material or warmup changes, run `python3 -B tools/field/test_stream_foundry.py "$low" "$out" --engine godot-agent --revisit` on a fresh mobile-low export. Keep chapter textures out of the program cache. See [G2-MEM](docs/execution/G2-MEM.md).
+
+For streamed menu changes, check `--menu-only` and `--entry-only` with separate empty output directories. Keep the authored Marine subtree intact in the editor. Only the release copy defers its shared models until after the menu accepts input. Verify WebFixed and native pack sizes independently.
+
+Use the LAST TRAIN OUT artwork in `docs/covers/` for GameWave. Check the title in all five images before reusing a published set. A successful size check cannot detect older GRAVEFARE artwork.
+
+Keep the actual OGV byte counts, frame dimensions and hashes in `game/greyline/transit/cinema.gd` synchronized with the chapter films. Recheck `tests/seven/transit_delivery.gd` and `tests/seven/transit_station.gd` when changing them.
+
 Use the installed [SDK guides](addons/gamewave_sdk/docs/README.md) for the exact
 package version. [README.md](README.md) owns this project's preparation, fonts,
 run, export and verification commands. Read only the guides relevant to a change.
@@ -7,8 +15,8 @@ For API signatures, result codes and log messages of that version, use its onlin
 reference (see "Online reference" in the SDK guides): start at
 `https://skyagent-artifacts-test.tiangong.cn/playwave/test/godot-sdk/docs/<version>/llms.txt`
 with `<version>` from `addons/gamewave_sdk/package.json`.
-The installed 1.5.33 package also lists the version-matched
-[production reference](https://static-s3.neon-arcade.ai/godot-pck-prod/gamewave-sdk/docs/1.5.33/llms.txt).
+The installed 1.5.41 package also lists the version-matched
+[production reference](https://static-s3.neon-arcade.ai/godot-pck-prod/gamewave-sdk/docs/1.5.41/llms.txt).
 
 ## Ownership and game structure
 
@@ -360,3 +368,5 @@ the template's input defaults into an existing game as part of an SDK update.
   - New V2 levels must reveal heavy set pieces (guns, terminals, pickups) one per
     frame after entry (see `game/v2/bastion/load_stager.gd`); without it the cold
     first frame is 700–1300 ms. Spotlights as key lights pushed M4 to 890 ms.
+- `res://tuning/gameplay.json` 是 GameStudio 数值管理专用文件。禁止自行定义该文件的格式或直接写入。接入 GameStudio 数值管理时，必须通过 `studio_game_tuning` 读取和声明参数。该文件的配表要求仅适用于本次接入的参数。保留项目已有的配置系统和调试工具。未经用户要求，不要迁移或替换它们。
+- 项目专属的持续维护不变量（如数值唯一真源、分包与贴图白名单边界、正式/测试环境绑定、自定义校验脚本及修完“改 A 坏 B”静默缺陷后的防回归规则）须及时精简补写到根目录 `AGENTS.md`；能脚本化的优先沉淀进 `tools/` 或 `tests/` 并在此留入口命令，易过时的版本号/数量指向配置真源不硬编码。

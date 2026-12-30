@@ -909,6 +909,33 @@ See [prediction timing and limits](simulation-advanced.md#clock-and-checkpoint-o
 and its owner-motion telemetry section. Keep graphics FPS, network RTT, simulation
 steps and state publication frequency distinct when measuring the game.
 
+### Root orientation vs. Character local transform
+
+`EntitySync` projects replicated 3D state orientation onto the root
+`Player3D` node's `quaternion`; during movement, `PlayerMotion3D.face_motion()`
+turns `state.orientation` toward horizontal velocity. `Player3D` instantiates
+`character_scene` as a child while preserving the scene's authored local
+transform (identity for the default humanoid scene, or any baseline rotation,
+offset, or scale authored on a custom `Character` scene). `Player3D._process()`
+reads presented motion state to drive presentation (animation, timers, and
+action audio) and never resets `character.rotation` or `character.transform`.
+
+- **Prefer simulation `state.orientation` for shared facing.** When a player or
+  bot turns toward a stationary target (building, talking, mining, or emoting)
+  and all observers should agree on the heading, update `state.orientation` in
+  simulation via a game command or controls. Once locomotion resumes,
+  `PlayerMotion3D.face_motion()` naturally realigns the root with travel
+  velocity.
+- **Explicitly undo any client-only `character` transform offset.** If
+  presentation temporarily rotates or offsets the child `character` locally (for
+  example aiming the visual mesh at a nearby block or seating it inside a
+  vehicle), game code owns that temporary offset and must restore `character` to
+  its normal baseline local transform (identity for the default scene, or the
+  custom scene's authored baseline rotation, offset, and scale) when the
+  interaction ends, another pose takes over, or travel resumes. Leaving a stale
+  yaw offset on `character` stacks on top of `Player3D.quaternion` and makes the
+  character walk sideways or backwards relative to its motion.
+
 ## Measure appearance loading in the game
 
 Measure time until the first playable Character and time until the requested

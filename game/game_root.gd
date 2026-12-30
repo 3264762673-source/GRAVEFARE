@@ -18,8 +18,8 @@ signal armor_tier_applied(tier: int)
 @export var death_screen_delay: float = 1.2
 ## V2 marine mission (docs/design_v2.md): the main menu's "Start mission" loads this level.
 @export_file("*.tscn") var v2_level_path: String = "res://game/v2/level/V2Hall.tscn"
-@export var v2_bolter: WeaponData = preload("res://game/v2/weapons/bolter.tres")
-@export var v2_chainsword: WeaponData = preload("res://game/v2/weapons/chainsword.tres")
+@export var v2_bolter: WeaponData
+@export var v2_chainsword: WeaponData
 @export var v2_bolter_reserve: int = 216
 ## D-39: spare rounds for the calibers of the hall pickups that carry no reserve of their own
 ## (pistol 9x19, AK 5.45x39, pump 12x70). V2 has no ammo drops, so without this those three run dry
@@ -46,7 +46,7 @@ signal armor_tier_applied(tier: int)
 @export_file("*.tscn") var v2_training_path: String = "res://game/v2/training/V2Training.tscn"
 ## The Grey Line chapters keep separate route progress from the classic campaign.
 @export var induction_feel: WeaponFeels = preload("res://game/induction/field_feel.tres")
-@export var induction_sniper: WeaponData = preload("res://game/induction/star_rail.tres")
+@export var induction_sniper: WeaponData
 @export_file("*.tscn") var induction_hands_path: String = "res://assets/models/FieldGauntlet/V2-ARMS-Field.tscn"
 @export_range(0, 60) var induction_cells: int = 15
 var _normal_feel: WeaponFeels
@@ -125,7 +125,7 @@ var _teach_cue: StringName = &""
 var _teach_tier: int = 0
 
 @onready var world: Node3D = $World
-@onready var player: FpsPlayer = $Player
+@onready var player: FpsPlayer = $Player as FpsPlayer
 @onready var tokens: AttackTokens = $AttackTokens
 @onready var feedback: FeedbackDirector = $FeedbackDirector
 @onready var objective: ObjectiveState = $ObjectiveState
@@ -137,8 +137,9 @@ var _teach_tier: int = 0
 @onready var pause_menu: Control = $MenuLayer/PauseMenu
 @onready var settings: GameSettings = $GameSettings
 @onready var graphics: GraphicsQuality = $GraphicsQuality
+@onready var _delivery: Node = get_parent().get_node_or_null("FieldDelivery")
 @onready var _entry_warmup: Node = $EntryWarmup
-@onready var desktop_input: Node = $Player/DesktopInput
+@onready var desktop_input: Node = get_node_or_null("Player/DesktopInput")
 @onready var tutorial: TutorialCard = $TutorialLayer/Tutorial
 
 var _hud_bound: bool = false
@@ -175,21 +176,36 @@ func _set_window_title() -> void:
 		get_window().title = GameText.text("rail.window_title", "Last Train Out", {})
 
 
-func _ready() -> void:
-	var t_ready := Time.get_ticks_usec()
-	graphics.tier_changed.connect(_entry_warmup.quality_changed)
+func _bind_field_player() -> void:
+	# Both WeaponData resources load the real models. In a split build the
+	# player is bound only after the shared field dependencies have mounted.
+	if v2_bolter == null:
+		v2_bolter = load("res://game/v2/weapons/bolter.tres")
+	if v2_chainsword == null:
+		v2_chainsword = load("res://game/v2/weapons/chainsword.tres")
+	if induction_sniper == null:
+		induction_sniper = load("res://game/induction/star_rail.tres")
 	feedback.camera = player.camera
 	_normal_feel = feedback.weapon_feels
 	touch.set(&"player", player)
 	_classic_loadout = player.weapons.loadout.duplicate()
 	_classic_start_slot = player.weapons.start_slot
+	_classic_reserve = player.weapons.start_reserve.duplicate()
+	player.died.connect(_on_player_died)
+	_apply_setting(&"mouse_sensitivity")
+	_apply_setting(&"aim_toggle")
+
+
+func _ready() -> void:
+	var t_ready := Time.get_ticks_usec()
+	graphics.tier_changed.connect(_entry_warmup.quality_changed)
+	if player != null:
+		_bind_field_player()
 	if OS.has_feature("web"):
 		_web_programs = preload("res://game/greyline/quality/web_programs.gd").new()
 		add_child(_web_programs)
-	_classic_reserve = player.weapons.start_reserve.duplicate()
 	_classic_melee_tokens = int(tokens.capacity.get(&"melee", 2))
 	CombatEvents.weapon_fired.connect(_on_weapon_fired)
-	player.died.connect(_on_player_died)
 	if _station_entry:
 		campaign_metrics = get_parent().get_node_or_null("CampaignReview")
 		if campaign_metrics != null:
@@ -198,6 +214,8 @@ func _ready() -> void:
 	menus.start_requested.connect(_on_start_requested)
 	if _station_entry:
 		menus.station_anchor = $World/QuayAnchor
+		if _delivery != null and DisplayServer.get_name() != "headless":
+			menus.station_activated.connect(_prepare_showcase)
 	if _mobile_entry:
 		menus.field_selected.connect(_prefetch_field)
 	menus.induction_requested.connect(start_induction)
@@ -236,9 +254,7 @@ func _ready() -> void:
 		_upgrade_card.connect(&"shown", _on_upgrade_card_shown)
 	CombatEvents.enemy_cue.connect(_on_enemy_cue)
 	for key in [
-		&"mouse_sensitivity",
 		&"touch_sensitivity",
-		&"aim_toggle",
 		&"camera_strength",
 		&"quality",
 		&"easy_fire",
@@ -271,6 +287,7 @@ var _boot_veil: Node
 var _booting: bool = false
 const MobileEntry = preload("res://game/greyline/quality/mobile_entry.gd")
 const SurfaceWarm := preload("res://game/greyline/quality/SurfaceWarm.tscn")
+const SurfacePrograms := preload("res://game/greyline/quality/surface_warm.gd")
 var _mobile_entry := MobileEntry.enabled()
 var _station_entry := MobileEntry.enabled()
 var _belfry_data := MobileEntry.BelfryData.new()
@@ -279,6 +296,7 @@ var _prefetching := false
 var _mobile_shapes: Array[MeshLibrary] = []
 var _field_cover: CanvasLayer
 var _field_request := 0
+var _showcase_epoch := 0
 var _web_programs: Node
 var _read_share := 0.0
 var _prefetched: PackedScene
@@ -329,9 +347,10 @@ func _staged_boot() -> void:
 		start_level(scene, false)
 		_boot_mark(&"menu_level", t_level)
 		hall_parts = _hide_level_parts(level)
-	elif _mobile_entry:
+	elif _mobile_entry and player != null:
 		_prefetch_hands()
-		MobileEntry.prepare_belfry_data(tree, induction_path, _belfry_data)
+		if _delivery == null or (_delivery.mounted("field") and _delivery.mounted("map1")):
+			MobileEntry.prepare_belfry_data(tree, induction_path, _belfry_data)
 	var boot_level: Node = world if _station_entry else level
 	open_main_menu()
 	_boot_veil.call(&"set_progress", 0.5 if _station_entry else 0.2)
@@ -498,6 +517,38 @@ func _boot_finish(backdrop: Node3D, hall_parts: Array[Node3D]) -> void:
 	# A quick chapter selection can interrupt warm-up. Never replace its score.
 	if $CampaignScore.web_audio and menus.call(&"v2_menu_visible"):
 		$CampaignScore.show_menu()
+
+
+func _showcase_current(epoch: int, request: int) -> bool:
+	return is_inside_tree() and not is_queued_for_deletion() and epoch == _showcase_epoch \
+			and request == _field_request and menus.can_showcase() and not _access_busy()
+
+
+func _prepare_showcase() -> void:
+	if _delivery == null or DisplayServer.get_name() == "headless" or not menus.can_showcase():
+		return
+	if menus.menu_backdrop().get(&"marine") != null:
+		return
+	_showcase_epoch += 1
+	var current := _showcase_current.bind(_showcase_epoch, _field_request)
+	# A quick selection during the veil fade belongs to the chapter. Give the
+	# unveiled menu a full draw before starting even a cached display request.
+	while _booting or has_node(^"BootVeil"):
+		await get_tree().process_frame
+		if not current.call():
+			return
+	await RenderingServer.frame_post_draw
+	await get_tree().process_frame
+	if not current.call() or not await _delivery.request_showcase(current):
+		return
+	if not current.call():
+		return
+	var scene := await MobileEntry._stage(get_tree(), MobileEntry.STATION_DISPLAY, Callable(), current) as PackedScene
+	if not current.call() or scene == null or not scene.can_instantiate():
+		return
+	await _entry_warmup.prepare_showcase(scene, current)
+	if current.call():
+		menus.menu_backdrop().call(&"attach_showcase", scene)
 
 
 ## Hall parts the staged boot reveals one by one: visible 3D children of the level, expanded two
@@ -725,8 +776,38 @@ func _held_furnace() -> bool:
 	return mission != null and mission.gate_held
 
 
-## All five chapters use the same gauntlets. Start them behind the station,
-## then use the existing menu fade to read only the chosen free chapter.
+## Only the streamed export uses placeholders. Keep the original node names,
+## sibling order and menu instance, including its saved settings and ticket.
+func _mount_field_nodes(request: int) -> bool:
+	if player != null:
+		return true
+	var slots: Array[InstancePlaceholder] = []
+	var scenes: Array[PackedScene] = []
+	# The readout binds to both the player and RelayCast in _ready.
+	for path in ["Player", "EffectsDirector", "StrikeRack", "FieldEdge",
+			"AudioDirector", "RelayCast", "HudLayer/ImpactReadout"]:
+		var slot := get_node(path) as InstancePlaceholder
+		if slot == null:
+			push_error("Missing field placeholder " + path)
+			return false
+		var scene := await MobileEntry._stage(get_tree(), slot.get_instance_path(), Callable()) as PackedScene
+		if not is_inside_tree() or request != _field_request or scene == null or not scene.can_instantiate():
+			return false
+		slots.append(slot)
+		scenes.append(scene)
+	for i in slots.size():
+		slots[i].create_instance(true, scenes[i])
+	player = $Player
+	desktop_input = $Player/DesktopInput
+	_bind_field_player()
+	_set_gameplay_blocked(true)
+	_apply_setting(&"quality")
+	if _mobile_entry:
+		_prefetch_hands()
+	return true
+
+
+## A split build waits for the shared field packs before reading gauntlets.
 func _prefetch_hands() -> void:
 	_prefetching = true
 	_field_hands = await MobileEntry.read(get_tree(), induction_hands_path) as PackedScene
@@ -734,6 +815,10 @@ func _prefetch_hands() -> void:
 
 
 func _prefetch_field(chapter: int) -> void:
+	if _delivery != null and (not _delivery.mounted("field") or not _delivery.mounted("map%d" % chapter)):
+		if not _access_busy() and chapter in [1, 2] and (chapter != 2 or settings.furnace_first == &""):
+			_delivery.prefetch(chapter)
+		return
 	if _web_programs != null and chapter in [1, 2, 3, 4, 5] and not _access_busy():
 		_web_programs.menu(chapter)
 	if chapter == 1 and _belfry_data.reading:
@@ -811,15 +896,22 @@ func _departing(from: int, previous: GameLevel) -> bool:
 func _reading_from(request: int, cover: CanvasLayer, from: int, previous: GameLevel) -> bool:
 	return is_inside_tree() and not is_queued_for_deletion() and request == _field_request \
 			and is_instance_valid(cover) and cover == _field_cover and not cover.is_queued_for_deletion() \
-			and _departing(from, previous)
+			and (level == previous if from == 0 else _departing(from, previous))
 
 
-func _read_scene(path: String, chapter: int = 0, from: int = 0) -> PackedScene:
+func _read_scene(path: String, chapter: int = 0, from: int = 0, selected: bool = false) -> PackedScene:
 	var request := _field_request
-	var showing := from > 0 and chapter == from + 1 and _departing(from, level)
-	var covered := showing or chapter >= 3 or (chapter > 0 and (_mobile_entry or OS.has_feature("web")))
+	var showing := selected or (from > 0 and chapter == from + 1 and _departing(from, level))
+	var covered := (_delivery != null and chapter > 0) or showing or chapter >= 3 or (chapter > 0 and (_mobile_entry or OS.has_feature("web")))
 	var current := Callable()
-	if covered and boot_veil_scene != null and DisplayServer.get_name() != "headless":
+	var has_cover := covered and boot_veil_scene != null and DisplayServer.get_name() != "headless"
+	if not has_cover and _delivery != null and chapter > 0:
+		if not await _delivery.require_groups(["field", "map%d" % chapter], null, false):
+			return null
+		if not is_inside_tree() or request != _field_request or not await _mount_field_nodes(request):
+			return null
+		$CampaignScore.prepare_chapter(chapter)
+	if has_cover:
 		menus.field_loading = true
 		if showing:
 			_read_share = 0.0
@@ -828,6 +920,19 @@ func _read_scene(path: String, chapter: int = 0, from: int = 0) -> PackedScene:
 		add_child(_field_cover)
 		_field_cover.get_node("Veil").mouse_filter = Control.MOUSE_FILTER_STOP
 		_field_progress(0.0)
+		if _delivery != null and chapter > 0:
+			if showing:
+				# Optional reels run alongside map admission, after the ticket check.
+				_delivery.projection(chapter - 1)
+			if not await _delivery.require_groups(["field", "map%d" % chapter], _field_cover, false):
+				if showing and is_instance_valid(_delivery) and request == _field_request:
+					_delivery.cancel_projection()
+				return null
+			if not is_inside_tree() or request != _field_request or not is_instance_valid(_field_cover):
+				return null
+			if not await _mount_field_nodes(request):
+				return null
+			$CampaignScore.prepare_chapter(chapter)
 		if _web_programs != null:
 			_web_programs.cover(chapter, _field_cover)
 		if showing:
@@ -842,7 +947,7 @@ func _read_scene(path: String, chapter: int = 0, from: int = 0) -> PackedScene:
 				await RenderingServer.frame_post_draw
 				if not current.call():
 					return null
-				if not is_instance_valid(transit) or not transit.running or transit.first_drawn:
+				if not is_instance_valid(transit) or not transit.running or transit.awaiting_reel or transit.first_drawn:
 					break
 		elif OS.has_feature("web"):
 			await RenderingServer.frame_post_draw
@@ -900,7 +1005,7 @@ func _access_busy() -> bool:
 func _allow_field(chapter: int) -> bool:
 	var request := _field_request
 	var live: bool = not get_tree().paused
-	var blocked: bool = desktop_input.blocked
+	var blocked: bool = desktop_input == null or desktop_input.blocked
 	var cursor: Input.MouseMode = Input.mouse_mode
 	var previous: GameLevel = level
 	var hud_was_visible: bool = gameplay_hud_visible()
@@ -935,6 +1040,7 @@ func start_induction(chapter: int = 1, source: String = "select", from: int = 0)
 	if not allowed or previous != level or (from > 0 and not _departing(from, previous)):
 		if is_instance_valid(campaign_metrics):
 			campaign_metrics.cancel("blocked")
+		_prepare_showcase()
 		return
 	var bookmark: StringName = &""
 	if chapter == 2 and settings.furnace_first != &"":
@@ -949,6 +1055,7 @@ func start_induction(chapter: int = 1, source: String = "select", from: int = 0)
 		if is_instance_valid(campaign_metrics):
 			campaign_metrics.choosing(choice)
 		if choice == &"back":
+			_prepare_showcase()
 			return
 		if choice == &"return":
 			from = 0
@@ -967,22 +1074,24 @@ func start_induction(chapter: int = 1, source: String = "select", from: int = 0)
 			settings.mark_furnace(&"")
 		else:
 			return
-	await _enter_induction(maps[chapter - 1], chapter, bookmark, from)
+	var selected: bool = source == "select" and chapter >= 2 and bookmark == &"" and menus.v2_menu_visible()
+	await _enter_induction(maps[chapter - 1], chapter, bookmark, from, selected)
 
 
-func _enter_induction(path: String, chapter: int, bookmark: StringName, from: int = 0) -> void:
+func _enter_induction(path: String, chapter: int, bookmark: StringName, from: int = 0, selected: bool = false) -> void:
 	var request := _field_request
 	var previous := level
-	var focus := get_viewport().gui_get_focus_owner() if from > 0 else null
+	var focus := get_viewport().gui_get_focus_owner() if from > 0 or selected else null
 	if campaign_metrics != null:
 		campaign_metrics.loading()
-	var scene := await _read_scene(path, chapter, from)
+	var scene := await _read_scene(path, chapter, from, selected)
 	if not is_inside_tree() or request != _field_request or is_queued_for_deletion():
 		return
 	if scene == null or (from > 0 and not _departing(from, previous)):
 		if campaign_metrics != null:
 			campaign_metrics.cancel("load_error")
 		_close_field_cover("fail" if scene == null and previous == level else "close")
+		_prepare_showcase()
 		if previous == level and is_instance_valid(focus) and focus.is_visible_in_tree():
 			focus.grab_focus()
 		return
@@ -996,7 +1105,7 @@ func _enter_induction(path: String, chapter: int, bookmark: StringName, from: in
 	_paused_by_menu = false
 	pause_menu.close()
 	menus.hide_all()
-	if from == 0 or not is_instance_valid(_field_cover):
+	if not is_instance_valid(_field_cover) or not _field_cover.has_node("Transit"):
 		get_tree().paused = false
 	_mount_level(scene, false, bookmark)
 	if is_instance_valid(_field_cover):
@@ -1017,6 +1126,9 @@ func _enter_induction(path: String, chapter: int, bookmark: StringName, from: in
 				await RenderingServer.frame_post_draw
 			if is_instance_valid(saved) and level == saved:
 				_close_field_cover()
+	# The current reel keeps its opportunity until the map takes over.
+	if is_inside_tree() and request == _field_request and is_instance_valid(_delivery) and field_chapter() == chapter:
+		_delivery.projection(chapter)
 
 
 # These use vertex layouts and surface flags that the shared enamel quad
@@ -1087,7 +1199,7 @@ func _prime_field_surfaces(target: Node, channel: Node) -> void:
 	pass_view.collect($EffectsDirector)
 	var fitter := player.view_model.find_child("Engraver", true, false)
 	if fitter != null:
-		await fitter.prepare_models(pass_view)
+		await fitter.prepare_models(pass_view, field_chapter())
 		if not is_instance_valid(target) or level != target:
 			return
 	pass_view.collect_cached()
@@ -1109,6 +1221,7 @@ func _prime_field_surfaces(target: Node, channel: Node) -> void:
 		await RenderingServer.frame_post_draw
 		if not is_instance_valid(target) or level != target:
 			return
+	SurfacePrograms.retain_chapter(target, graphics.tier)
 	channel.waiting_for_surfaces = false
 
 
@@ -2041,6 +2154,8 @@ func _show_death_screen() -> void:
 
 
 func _set_gameplay_blocked(value: bool) -> void:
+	if desktop_input == null:
+		return
 	desktop_input.set(&"blocked", value)
 	if value:
 		player.intent.clear()
@@ -2106,6 +2221,8 @@ func is_paused() -> bool:
 
 
 func _apply_setting(key: StringName) -> void:
+	if player == null and key in [&"mouse_sensitivity", &"aim_toggle"]:
+		return  # Applied when the streamed player is mounted.
 	match key:
 		&"mouse_sensitivity":
 			desktop_input.set(&"mouse_sensitivity", 0.0024 * settings.mouse_sensitivity)

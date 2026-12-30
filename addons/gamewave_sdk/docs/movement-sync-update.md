@@ -33,6 +33,22 @@ snapshot-prediction deprecation, state/input declarations and
 callbacks; passing them does not validate a composed Player's typed model or
 repair missing Character scripts. Keep one movement owner for each entity.
 
+In legacy rollback mode, the server keeps a Character's predicted movement
+when another Player's late input rewinds a step the Character skips. A late
+turn or release for the Character itself can still correct its trajectory.
+No game callback changes are needed. Test both Players moving and reversing
+under packet loss, then check the motion during recovery as well as the final
+positions. Inputs that never reach the server can still cause corrections.
+
+On clients with a native ENet link, legacy rollback groups acknowledgements
+for successive full states of each Character. It can carry more recent inputs
+in the same packet when authoritative updates fall behind or local sends
+are throttled. This can increase bandwidth during recovery. Rebuild the
+client with the updated SDK and keep using the same callbacks. The SDK
+can recover a turn or release only if a packet containing that input reaches
+the server while the tick is still eligible for rollback. WebRTC and hosts
+that hide the native ENet link keep the usual input history.
+
 ## Update both endpoints
 
 Keep the previous SDK lock and game revision together until the migration is

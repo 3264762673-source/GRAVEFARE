@@ -27,8 +27,9 @@ float relay_sun(vec3 p) {
 	float west = 1.0 - smoothstep(38.84, 39.40, q.x);
 	west *= 1.0 - smoothstep(8.12, 8.56, q.y);
 	west *= smoothstep(23.91, 24.09, p.x);
-	float edge = 30.0 + 0.52 * (min(39.0, p.x) - 18.0);
-	float east = (1.0 - smoothstep(edge - 0.13, edge + 0.13, q.x)) * smoothstep(36.0, 36.10, p.x);
+	// Avoid shadowing the scout's vec4 edge uniform in generated RD code.
+	float pier_edge = 30.0 + 0.52 * (min(39.0, p.x) - 18.0);
+	float east = (1.0 - smoothstep(pier_edge - 0.13, pier_edge + 0.13, q.x)) * smoothstep(36.0, 36.10, p.x);
 	float boundary = smoothstep(18.0, 18.16, p.x) * (1.0 - smoothstep(41.93, 42.0, p.x));
 	return aperture * boundary * (1.0 - west) * (1.0 - east);
 }

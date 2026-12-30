@@ -127,11 +127,13 @@ size_flags_vertical = 3
 mouse_filter = 2
 theme_override_constants/separation = 20
 
-[node name="Map" type="Control" parent="Sheet/Page/Plan"]
+[node name="Map" type="Button" parent="Sheet/Page/Plan"]
 clip_contents = true
-custom_minimum_size = Vector2(242, 152)
+custom_minimum_size = Vector2(304, 172)
 layout_mode = 2
-mouse_filter = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
 
 [node name="Chart" type="Control" parent="Sheet/Page/Plan/Map"]
 layout_mode = 1

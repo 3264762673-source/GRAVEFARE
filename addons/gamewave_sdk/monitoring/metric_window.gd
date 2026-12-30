@@ -42,6 +42,44 @@ func summary() -> Dictionary:
 	return _summary(true)
 
 
+# Internal detached windows. The worker fills placeholders in the summary
+# without sorting, clearing or sharing a live metric's sample storage.
+class PendingSummaries extends RefCounted:
+	var windows: Array[GameWaveMetricWindow] = []
+	var outputs: Array[Dictionary] = []
+	var with_mean := -1
+	var full := false
+
+	func capture(window: GameWaveMetricWindow, mean: bool) -> Dictionary:
+		if window._samples.is_empty(): return {}
+		var frozen := GameWaveMetricWindow.new(window.window_size)
+		frozen._samples = window._samples.duplicate()
+		frozen._observations = window._observations
+		frozen._observed_max = window._observed_max
+		if mean: with_mean = windows.size()
+		windows.append(frozen)
+		var result := {}
+		outputs.append(result)
+		return result
+
+	func project() -> void:
+		for i in windows.size():
+			var window := windows[i]
+			if full:
+				outputs[i].merge(window.summary())
+			else:
+				outputs[i].merge(window._summary_basic_with_mean() if i == with_mean else window._summary_basic())
+
+
+func _full_summary(pending: PendingSummaries) -> Dictionary:
+	return pending.capture(self, false) if pending != null else summary()
+
+
+func _report_summary(pending: PendingSummaries, mean := false) -> Dictionary:
+	if pending != null: return pending.capture(self, mean)
+	return _summary_basic_with_mean() if mean else _summary_basic()
+
+
 func _summary_basic() -> Dictionary:
 	return _summary(false)
 

@@ -5,6 +5,7 @@ extends Control
 ## player, its weapons and ObjectiveState. The classic HUD keeps the crosshair, hit marker, world
 ## marker, edge arrow, prompt and notices; its own panels are hidden in V2 mode.
 
+const AdaptiveFrame = preload("res://game/hud/adaptive_frame.gd")
 const UiKit = preload("res://ui/ui_kit.gd")
 ## D-40b power-armour stage badge and Mk.V zeal gauge (docs/design_v2.md §18.2).
 const ArmorTierBadgeScene: PackedScene = preload("res://game/v2/hud/ArmorTierBadge.tscn")
@@ -331,6 +332,10 @@ func _zone() -> Panel:
 ## the project's canvas_items + expand stretch (a 1558x720 canvas), so these authored bands already
 ## fit; a genuinely short (<520 logical) canvas gets the compact bands instead (legend hidden,
 ## vitals/ammo drop into the freed strip). d43_ui_check gates all rects in physical pixels too.
+func interface_scale() -> float:
+	return minf(1.28, _gauge_settings.ui_scale) if _gauge_settings != null else 1.0
+
+
 func set_field_insets(insets: Vector4, grip: RefCounted = null) -> void:
 	_touch_grip = grip
 	_field_insets = insets
@@ -555,7 +560,7 @@ func set_field_mode(on: bool) -> void:
 	_ammo_label.queue_redraw()
 	if on:
 		_ammo_box.add_theme_constant_override("separation", -6)
-		_ammo_label.add_theme_font_size_override("font_size", 35)
+		_ammo_label.add_theme_font_size_override("font_size", roundi(35.0 * interface_scale()))
 		_objective_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	else:
 		_ammo_box.remove_theme_constant_override("separation")
@@ -616,16 +621,22 @@ func _apply_layout() -> void:
 	if _field_mode:
 		# A stable left rail preserves the journal target when the wave count changes.
 		var edge := _field_insets.x + 24.0
-		var width := clampf(size.x * 0.5 - edge - 138.0, 376.0, 472.0)
-		var px := 20 if width < 440.0 else 21
+		var width := AdaptiveFrame.objective_width(size, _field_insets)
+		var type_scale := interface_scale()
+		var px := roundi((20.0 if width < 440.0 else 21.0) * type_scale)
+		_weapon_label.add_theme_font_size_override("font_size", roundi(20.0 * type_scale))
+		_ammo_label.add_theme_font_size_override("font_size", roundi((21.0 if _field_blade else 35.0) * type_scale))
 		_objective_box.offset_left = edge + QUEST_MARK_GUTTER + 12.0
 		_objective_box.offset_right = edge + width - QUEST_LOG_GUTTER - 12.0
 		_objective_label.add_theme_font_size_override("font_size", px)
 		_objective_box.offset_top = _field_insets.y + 26.0
 		_objective_box.offset_bottom = _objective_box.offset_top + maxf(36.0, _objective_box.get_combined_minimum_size().y)
-		_vitals_box.position.x += _field_insets.x
-		_ammo_box.position.y -= _field_insets.w
-		_vitals_box.position.y -= _field_insets.w
+		_vitals_box.offset_left = margin + _field_insets.x
+		_vitals_box.offset_right = margin + vitals_w + _field_insets.x
+		_ammo_box.offset_top = -(band + 66.0 * type_scale) - _field_insets.w
+		_ammo_box.offset_bottom = -band - _field_insets.w
+		_vitals_box.offset_top = -(band + 66.0) - _field_insets.w
+		_vitals_box.offset_bottom = -band - _field_insets.w
 	if _field_mode:
 		_place_dial()
 
@@ -826,9 +837,9 @@ func _process(delta: float) -> void:
 			_field_blade = blade
 			_ammo_label.visible_characters = -1 if blade else 0
 			if blade:
-				_ammo_label.add_theme_font_size_override("font_size", 21)
+				_ammo_label.add_theme_font_size_override("font_size", roundi(21.0 * interface_scale()))
 			else:
-				_ammo_label.add_theme_font_size_override("font_size", 35)
+				_ammo_label.add_theme_font_size_override("font_size", roundi(35.0 * interface_scale()))
 		_ammo_label.text = GameText.text("field.armor_on_kill", "Armour on kill", {}) if blade else "%d / %d" % [mag, reserve]
 		var reload_text := GameText.text("v2.hud.reloading", " · reloading", {}) if weapons.reloading else ""
 		# D-39: the held weapon's own name (melee weapons show their name; ammo stays on the gun).

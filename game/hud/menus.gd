@@ -12,13 +12,13 @@ signal ending_requested()
 ## V2 marine mission start (main menu "Start mission", V2 end-screen "Play again").
 signal mission_requested()
 signal field_selected(chapter: int)
+signal station_activated()
 signal induction_requested()
 signal foundry_requested()
 signal through_requested(chapter: int)
 
 const PressSkin = preload("res://game/greyline/dials/press_skin.gd")
 const StationPanel = preload("res://game/greyline/dials/StationPanel.tres")
-const FieldReport = preload("res://game/induction/epilogue/field_epilogue.gd")
 const ScoreCell = preload("res://game/induction/epilogue/Stat.tscn")
 const GreyLine = preload("res://game/greyline/through/grey_line.gd")
 ## D-38: main menu "Recruit training" (the short training room before the mission).
@@ -204,7 +204,7 @@ func _build_main() -> void:
 	var title_row := UiKit.hbox(body, 12)
 	var title := UiKit.label(
 			title_row,
-			GameText.text("menu.title", "BRAINROT.EXE", {}),
+			GameText.text("menu.title", "LAST TRAIN OUT", {}),
 			"Display",
 			HORIZONTAL_ALIGNMENT_CENTER
 	)
@@ -630,6 +630,10 @@ func v2_menu_visible() -> bool:
 	return (_v2_menu.root as Control).visible
 
 
+func can_showcase() -> bool:
+	return v2_menu_visible() and not _v2_choosing and not field_loading and menu_backdrop() != null
+
+
 func _on_v2_choice(choice: StringName, index: int = -1) -> void:
 	if _v2_choosing or field_loading:
 		return
@@ -704,6 +708,7 @@ func _attach_backdrop() -> void:
 		level.add_child(_backdrop)
 	_backdrop.global_transform = anchor.global_transform
 	_backdrop.call(&"activate")
+	station_activated.emit()
 	_root_mark(&"backdrop_attach", t_add)
 
 
@@ -787,6 +792,9 @@ func _build_v2_end() -> void:
 	outer.add_child(row)
 	body.minimum_size_changed.connect(_fit_failure, CONNECT_DEFERRED)
 	get_viewport().size_changed.connect(_apply_v2_end_layout)
+	var frame_source: Node = get_node_or_null("../../HudLayer/TouchControls")
+	if frame_source != null and frame_source.has_signal(&"safe_frame_changed"):
+		frame_source.connect(&"safe_frame_changed", _apply_v2_end_layout, CONNECT_DEFERRED)
 	_apply_v2_end_layout()
 	GameText.language_changed.connect(func() -> void:
 		if (_v2_end.root as Control).visible:
@@ -866,7 +874,8 @@ func _field_failure(data: Dictionary) -> void:
 	_v2_end_retry.text = GameText.text("station.restart", "Restart chapter", {})
 	_v2_end_menu.text = GameText.text("v2.end.menu", "Main menu", {})
 	PressSkin.fit(_v2_end_retry, not checkpoint, true, 8.0)
-	FieldReport.fill_scores(_v2_end_table, stats, _format_time(float(stats.get("time", 0.0))))
+	var report: Script = load("res://game/induction/epilogue/field_epilogue.gd")
+	report.fill_scores(_v2_end_table, stats, _format_time(float(stats.get("time", 0.0))))
 	_fit_failure()
 
 
@@ -989,15 +998,20 @@ func show_v2_result(data: Dictionary) -> void:
 	var in_campaign: bool = int(data.get("campaign_index", -1)) >= 0
 	var field: bool = not in_campaign and stats.get("mission_id") in GreyLine.IDS
 	_present_loss(field and kind in [&"dead", &"failed"])
-	if kind == &"won" and field:
-		if _field_end == null:
-			var scene: PackedScene = load("res://game/induction/epilogue/FieldEpilogue.tscn")
+	if kind == &"won" and field and _field_end == null:
+		var scene := load("res://game/induction/epilogue/FieldEpilogue.tscn") as PackedScene
+		if scene != null and scene.can_instantiate():
 			_field_end = scene.instantiate() as Control
+		if _field_end != null:
 			_field_end.score = get_node_or_null("../../CampaignScore") as AudioStreamPlayer
 			_v2_end.root.add_child(_field_end)
 			_field_end.retry.pressed.connect(func() -> void: restart_requested.emit())
 			_field_end.forward.pressed.connect(func() -> void: next_requested.emit())
 			_field_end.menu.pressed.connect(func() -> void: menu_requested.emit())
+		else:
+			push_warning("Field report unavailable. Showing the standard scorecard.")
+			_v2_end.panel.show()
+	if kind == &"won" and field and _field_end != null:
 		_v2_end.panel.hide()
 		_v2_end_next.hide()
 		_v2_end_checkpoint.hide()
@@ -1060,7 +1074,7 @@ func show_v2_result(data: Dictionary) -> void:
 	# Buttons: won -> 下一关 (primary) / 重玩本关 / 主菜单; campaign -> 主菜单 / 重玩本关;
 	# dead / failed -> 从检查点继续 (when the mission has one) / 重新开始本关 / 主菜单.
 	_v2_end_next.text = GameText.text("v2.campaign.next", "Next mission", {})
-	_v2_end_next.visible = kind == &"won" and in_campaign and bool(data.get("has_next", false))
+	_v2_end_next.visible = kind == &"won" and (in_campaign or field) and bool(data.get("has_next", false))
 	_v2_end_checkpoint.text = GameText.text("v2.campaign.checkpoint", "Continue from checkpoint", {})
 	_v2_end_checkpoint.visible = not won and bool(data.get("has_checkpoint", false))
 	if not in_campaign:

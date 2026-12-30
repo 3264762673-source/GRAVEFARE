@@ -3,6 +3,7 @@ extends Control
 
 signal hold_changed
 
+const AdaptiveFrame = preload("res://game/hud/adaptive_frame.gd")
 const PressSkin = preload("res://game/greyline/dials/press_skin.gd")
 const Dial = preload("res://game/greyline/dials/phone_dial.gd")
 const UiKit = preload("res://ui/ui_kit.gd")
@@ -56,6 +57,9 @@ var _rest_color := Color.WHITE
 
 func _ready() -> void:
 	resized.connect(_release)
+	resized.connect(_place_controls, CONNECT_DEFERRED)
+	_sheet.minimum_size_changed.connect(_fit_review, CONNECT_DEFERRED)
+	$Top.minimum_size_changed.connect(_place_controls, CONNECT_DEFERRED)
 	for row: Button in $Review/Sheet/Takes.get_children():
 		row.pressed.connect(_play.bind(_rows.size()))
 		_rows.append(row)
@@ -93,7 +97,7 @@ func _ready() -> void:
 func _insert(button: Button, symbol: int, width: int) -> void:
 	var insert := AtlasTexture.new()
 	insert.atlas = Dial.GLYPHS
-	insert.region = Dial.GLASS[symbol - Dial.Glyph.TRIGGER]
+	insert.region = Dial.glyph_region(symbol)
 	insert.filter_clip = true
 	button.icon = insert
 	button.expand_icon = true
@@ -186,23 +190,16 @@ func reset() -> void:
 	_recall = false
 
 
-func refresh(inset: Vector4) -> void:
+func refresh(inset: Vector4, size_factor: float = 0.0) -> void:
 	_inset = inset
+	if _spoken and size_factor > 0.0:
+		_speaker.add_theme_font_size_override("font_size", roundi(29.0 * size_factor))
+		_body.add_theme_font_size_override("font_size", roundi(34.0 * size_factor))
 	if not _spoken:
 		return
 	if _playing >= 0 and not _memory.playing and not _memory.stream_paused:
 		_stop_memory()
 	_location.text = GameText.text("train.title.%d" % _order, Story.HEADINGS[_order], {})
-	$Top.position = Vector2(inset.x + 35.0, inset.y + 33.0)
-	_location.position.y = inset.y + 49.0
-	_location.visible = not clean and size.x - inset.x - inset.z > 1370.0
-	_sheet.size.x = minf(1088.0, size.x - inset.x - inset.z - 64.0)
-	(
-			_sheet.position
-	) = Vector2(
-			0.5 * (size.x + inset.x - inset.z - _sheet.size.x),
-			0.5 * (size.y + inset.y - inset.w - _sheet.size.y)
-	)
 	_log.text = GameText.text("seven.log", "Log", {})
 	_back.text = GameText.text("seven.resume", "Resume", {})
 	$Review/Sheet/Titlebar/Title.text = GameText.text("seven.record", "Grey Line calls", {})
@@ -216,12 +213,54 @@ func refresh(inset: Vector4) -> void:
 		_show_page()
 
 
+func _place_controls() -> void:
+	if not _spoken or not is_node_ready():
+		return
+	var room := AdaptiveFrame.safe_rect(size, _inset)
+	var top: HBoxContainer = $Top
+	var edge := room.position + Vector2(24, 24)
+	# The compass remains on the lens axis even on an asymmetric display.
+	var reserve := 120.0 if _order == 0 else 16.0
+	var gap := size.x * 0.5 - reserve - edge.x
+	top.size = top.get_combined_minimum_size()
+	top.scale = Vector2.ONE * minf(1.0, maxf(1.0, gap) / top.size.x)
+	top.position = edge
+	_skip.size = _skip.get_combined_minimum_size().max(Vector2(182, 88))
+	var space := room.end.x - 24.0 - size.x * 0.5 - reserve
+	_skip.scale = Vector2.ONE * minf(1.0, maxf(1.0, space) / _skip.size.x)
+	_skip.position = Vector2(room.end.x - 24.0 - _skip.size.x * _skip.scale.x, edge.y)
+	# South Bank is already established by its opening slate. Its title and
+	# the helmet readout must never occupy the same place.
+	_location.size = _location.get_combined_minimum_size()
+	_location.position = room.get_center() - _location.size * 0.5
+	_location.position.y = edge.y + (88.0 - _location.size.y) * 0.5
+	_location.visible = not clean and _order != 0 and (
+			_location.position.x >= top.get_rect().position.x + top.size.x * top.scale.x + 20.0
+			and _location.get_rect().end.x <= _skip.position.x - 20.0)
+	_fit_review()
+	queue_redraw()
+
+
+func _fit_review() -> void:
+	if not _spoken or not reviewing():
+		return
+	var safe := AdaptiveFrame.safe_rect(size, _inset).grow(-18)
+	var width := clampf(safe.size.x, 1040.0, 1280.0)
+	_sheet.size = Vector2(width, 620.0).max(_sheet.get_combined_minimum_size())
+	_sheet.pivot_offset = _sheet.size * 0.5
+	_sheet.position = safe.get_center() - _sheet.pivot_offset
+	_sheet.scale = Vector2.ONE * AdaptiveFrame.fit(safe.size, _sheet.size, 1.22)
+
+
 func align_caption() -> void:
 	if not _spoken:
 		return
-	var width: float = minf(1140.0, size.x - _inset.x - _inset.z - 110.0)
-	var midpoint: float = 0.5 * (size.x + _inset.x - _inset.z)
-	var bottom: float = 80.0 + _inset.w
+	var room := AdaptiveFrame.safe_rect(size, _inset)
+	var side: float = $"../Visor".caption_margin() if _order == 0 else 0.0
+	var line := room.grow_individual(-48, 0, -maxf(side, 48.0), 0)
+	var width := minf(1180.0, line.size.x)
+	var midpoint := line.get_center().x
+	var bottom := maxf(74.0, 36.0 + _inset.w)
 	_caption.offset_left = midpoint - 0.5 * width
 	_caption.offset_right = midpoint + 0.5 * width
 	_caption.offset_bottom = -bottom
@@ -241,6 +280,7 @@ func current(beat: Story.Beat, record: bool) -> void:
 func _refresh_controls() -> void:
 	_auto.text = GameText.text("pause.resume", "Resume", {}) if _paused else GameText.text("film.pause", "Pause", {})
 	$Top.visible = not clean
+	_place_controls()
 	queue_redraw()
 
 
@@ -253,7 +293,6 @@ func _set_clean(state: bool) -> void:
 	_shade.visible = not state
 	_bar.visible = not state and not _spoken
 	_skip.visible = not state
-	_location.visible = not state and size.x - _inset.x - _inset.z > 1370.0
 	_refresh_controls()
 
 
@@ -290,6 +329,7 @@ func _open_log() -> void:
 	_review.show()
 	_skip.hide()
 	_show_page()
+	_fit_review()
 	_notify_hold()
 
 
@@ -502,10 +542,10 @@ func _draw() -> void:
 		return
 	var eye: Vector2 = _eye.get_global_rect().get_center() - global_position
 	var hot: bool = _eye == _target or _eye.button_pressed
-	Dial.stamp(self, Dial.Face.COPPER if hot else Dial.Face.STEEL, eye, 72.0, Color(1, 1, 1, $Top.modulate.a))
+	Dial.stamp(self, Dial.Face.COPPER if hot else Dial.Face.STEEL, eye, 72.0 * $Top.scale.x, Color(1, 1, 1, $Top.modulate.a))
 	if _part == null:
 		return
-	var focus: Vector2 = _speaker.get_global_rect().get_center()
+	var focus: Vector2 = _speaker.get_global_rect().get_center() - global_position
 	var typeface: Font = _speaker.get_theme_font("font")
 	var width: float = typeface.get_string_size(
 			_speaker.text,
@@ -520,7 +560,10 @@ func _draw() -> void:
 		var step := Vector2(side, 0)
 		var tip: Vector2 = focus + step * gap
 		_diamond(tip, 4.5, accent, true)
-		var finish: Vector2 = tip + step * 144.0
+		var run := minf(144.0, _caption.size.x * 0.5 - gap)
+		if run < 1.0:
+			continue
+		var finish: Vector2 = tip + step * run
 		draw_polyline_colors(
 				PackedVector2Array([tip, finish]),
 				PackedColorArray([Color(GOLD, alpha * 0.86), Color(GOLD, 0.0)]),

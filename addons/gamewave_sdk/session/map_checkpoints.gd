@@ -773,8 +773,12 @@ func _user_of(peer_id: int) -> String:
 		var identity: Variant = _runtime_server.call("world_player_identity", peer_id)
 		if identity != null: return str(identity.get("user_id"))
 	for player: Variant in _runtime_server.joined_players():
-		if player is Object and int(player.get("peer_id")) == peer_id:
-			var user := str(player.get("user_id"))
+		if not (player is Object) or not is_instance_valid(player):
+			continue
+		var raw_peer: Variant = (player as Object).get("peer_id")
+		if raw_peer is int and int(raw_peer) == peer_id:
+			var raw_user: Variant = (player as Object).get("user_id")
+			var user := str(raw_user) if raw_user != null else ""
 			return user if not user.is_empty() else "peer-%d" % peer_id
 	return ""
 
@@ -809,9 +813,11 @@ func _claim(owner: Owner) -> Claim:
 
 
 func _managed_world() -> bool:
-	return _runtime_server != null and is_instance_valid(_runtime_server) \
-		and _runtime_server.has_method(&"world_visit_id") and _runtime_server.has_method(&"is_managed") \
-		and bool(_runtime_server.is_managed()) and str(_runtime_server.call(&"game_session_id")).begins_with("world:")
+	if _runtime_server == null or not is_instance_valid(_runtime_server) \
+			or not _runtime_server.has_method(&"world_visit_id") or not _runtime_server.has_method(&"is_managed"):
+		return false
+	var managed: Variant = _runtime_server.is_managed()
+	return managed is bool and managed and str(_runtime_server.call(&"game_session_id")).begins_with("world:")
 
 func _capture_owner(peer_id: int, current: Callable = Callable()) -> Owner:
 	var owner := Owner.new()

@@ -7,7 +7,7 @@ const UiKit = preload("res://ui/ui_kit.gd")
 const GreyLine = preload("res://game/greyline/through/grey_line.gd")
 
 const Story = preload("res://game/induction/last_train_story.gd")
-const MailRun = preload("res://game/greyline/through/mail_run.gd")
+const MAIL_RUN := "res://game/greyline/through/mail_run.gd"
 const ReplayButton = preload("res://game/induction/epilogue/ReplayButton.tscn")
 const ReplayScene = preload("res://game/induction/epilogue/AfterTwoTaps.tscn")
 const ReplayPlayer = preload("res://game/induction/epilogue/after_two_taps.gd")
@@ -48,6 +48,9 @@ func _ready() -> void:
 	_actions.move_child(replay, retry.get_index())
 	PressSkin.fit(replay, false, true, 9.0)
 	replay.pressed.connect(_watch)
+	var delivery := get_tree().get_first_node_in_group(&"field_delivery")
+	if delivery != null:
+		delivery.movie_ready.connect(_reel_arrived)
 	i18n.language_changed.connect(_refresh_replay)
 	_refresh_replay()
 	PressSkin.fit(forward, true, true, 9.0)
@@ -60,6 +63,16 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	i18n.language_changed.disconnect(_refresh_replay)
+	var delivery := get_tree().get_first_node_in_group(&"field_delivery")
+	if delivery != null and delivery.movie_ready.is_connected(_reel_arrived):
+		delivery.movie_ready.disconnect(_reel_arrived)
+
+
+func _reel_arrived(clip: String) -> void:
+	if clip == "after_two_taps" and _terminus and is_visible_in_tree() and not _unavailable:
+		replay.show()
+		retry.focus_neighbor_left = retry.get_path_to(replay)
+		apply_layout(_insets)
 
 
 func _refresh_replay() -> void:
@@ -120,7 +133,9 @@ func _transcript(chapter: int) -> void:
 		%LastCall.text = ""
 		return
 	var exchange: Array = REPLIES[chapter]
-	var parts: Array = Story.new().sequences[exchange[0]] if chapter <= 2 else MailRun.new().sequences[exchange[0]]
+	# The paid route's dialogue is mounted only when those chapters are admitted.
+	var dialogue: Script = Story if chapter <= 2 else load(MAIL_RUN)
+	var parts: Array = dialogue.new().sequences[exchange[0]]
 	var heard := PackedStringArray()
 	for part: Story.Beat in parts:
 		if part.id in exchange:
@@ -137,7 +152,8 @@ func present(stats: Dictionary, elapsed: String, extras: PackedStringArray) -> v
 	_stamp.set_shader_parameter(&"seven_aboard", terminus)
 	_stamp.set_shader_parameter(&"impression", _impression if _terminus else 0.0)
 	forward.visible = not terminus
-	replay.visible = terminus and not _unavailable and ResourceLoader.exists(ReplayPlayer.MOVIE)
+	var movie: String = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), ReplayPlayer.MOVIE) if terminus else ""
+	replay.visible = not _unavailable and not movie.is_empty() and FileAccess.file_exists(movie)
 	$Passenger.set_station(terminus)
 	_sky.set_shader_parameter(&"quay", dawn if terminus else storm)
 	forward.text = GameText.text("through.next", "Chapter {n}", {"n": chapter + 1})

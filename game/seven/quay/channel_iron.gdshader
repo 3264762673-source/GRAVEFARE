@@ -8,7 +8,7 @@ uniform float reply : hint_range(0, 1) = 0.5;
 uniform float seconds = 0.0;
 uniform vec3 source = vec3(1.77, 1.82, 1.012);
 uniform bool shore_plates = false;
-uniform sampler2D surface_texture : source_color,filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D surface_texture : source_color,filter_linear_mipmap,repeat_enable;
 varying vec3 local;
 varying vec3 world_normal;
 

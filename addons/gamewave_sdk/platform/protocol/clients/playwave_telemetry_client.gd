@@ -151,16 +151,35 @@ func submit_encoded_batch(events: Array, encoded_json: String) -> SdkDataResult:
 	return await _submit_batch(events, encoded_json)
 
 
+# Only the built-in provider and client consume the prepared body exclusively.
+# Subclasses and custom adapters can inspect or mutate their detached payload.
+func _accepts_body_only() -> bool:
+	return get_script() == PlaywaveTelemetryClient and is_instance_valid(_client) and _client.get_script() == PlatformClient
+
+
+func _submit_prepared(count: int, body: PackedByteArray, offer := Callable(), business := false) -> SdkDataResult:
+	if count <= 0 or body.is_empty():
+		return Result.failure("INVALID_ARGUMENT", "Missing prepared telemetry body", 400)
+	return await _send_telemetry([], "", count, offer, business, body)
+
+
 func _submit_batch(events: Array, encoded_json := "") -> SdkDataResult:
+	var business: bool = not events.is_empty() and events[0] is Dictionary and events[0].get("event_name") == "gamewave.biz_event_v1"
+	return await _send_telemetry(events, encoded_json, 0, Callable(), business)
+
+
+func _send_telemetry(events: Array, encoded_json: String, prepared_count: int, offer := Callable(), business := false,
+		prepared_body := PackedByteArray()) -> SdkDataResult:
 	var timeout_override := _next_timeout_override_seconds
 	_next_timeout_override_seconds = 0.0
 	if not is_instance_valid(_client):
 		return Result.failure("TELEMETRY_CLIENT_UNAVAILABLE", "Telemetry HTTP client is unavailable", 503)
-	if events.is_empty():
+	if events.is_empty() and prepared_count == 0:
 		return Result.success({"accepted": 0, "rejected": 0, "duplicates": 0})
 	var identity_used := _uses_identity_credential()
 	var token := resolve_token()
-	if token.is_empty() and not _client.has_realtime_auth():
+	var host_business := business and _client._has_host_telemetry_port() and _target_url() == _client.telemetry_base_url
+	if token.is_empty() and not _client.has_realtime_auth() and not host_business:
 		# Temporary while the game authenticates: callers keep the batch queued.
 		return Result.failure("TELEMETRY_AUTH_REQUIRED", "Telemetry upload credentials are not ready yet", 401)
 	var effective_timeout := minf(request_timeout_seconds, maxf(0.1, timeout_override)) if timeout_override > 0.0 else request_timeout_seconds
@@ -168,23 +187,25 @@ func _submit_batch(events: Array, encoded_json := "") -> SdkDataResult:
 		"base_url": _target_url(), "auth_token": token, "use_realtime_auth": false,
 		"max_redirects": 0, "timeout_seconds": effective_timeout,
 	}
-	if encoded_json.is_empty() and (uses_mobile_log() or uses_runtime_versions()):
+	if prepared_count > 0:
+		request_options["encoded_body"] = prepared_body
+	elif encoded_json.is_empty() and (uses_mobile_log() or uses_runtime_versions()):
 		var parts := PackedStringArray()
 		for event: Dictionary in events:
 			parts.append(EnvelopeCodec.encode_event(event, uses_mobile_log(), uses_runtime_versions()))
 		encoded_json = EnvelopeCodec.encode_batch(parts)
 	if not encoded_json.is_empty(): request_options["encoded_json"] = encoded_json
-	var result: SdkDataResult = await _client.request(
-		HTTPClient.METHOD_POST,
-		endpoint,
-		{"events": events},
-		request_options,
-	)
+	var result: SdkDataResult
+	if prepared_count > 0 and offer.is_valid() and _accepts_body_only():
+		result = await _client._request(HTTPClient.METHOD_POST, endpoint, null, request_options, offer)
+	else:
+		result = await _client.request(HTTPClient.METHOD_POST, endpoint,
+			null if prepared_count > 0 else {"events": events}, request_options)
 	var status := int(result.status_code)
 	var redirect_limit := not result.ok and int(result.error.details.get("transport_result", -1)) == HTTPRequest.RESULT_REDIRECT_LIMIT_REACHED
 	if (status >= 300 and status < 400) or redirect_limit:
 		return Result.failure("TELEMETRY_REDIRECT_REJECTED", "Telemetry requires a final endpoint; redirects are not followed", status)
-	if identity_used and int(result.status_code) == 401:
+	if not business and identity_used and int(result.status_code) == 401:
 		# The separate host does not accept the host's identity credential: fall
 		# back to the control-plane credentials on the next attempt rather than
 		# retrying a credential that this host will keep rejecting.
@@ -194,6 +215,8 @@ func _submit_batch(events: Array, encoded_json := "") -> SdkDataResult:
 	var data: Dictionary = result.data
 	if not data.has("accepted") or not data.has("rejected") or not data.has("duplicates"):
 		return Result.failure("INVALID_RESPONSE", "Telemetry batch response is missing the accepted/rejected/duplicates counts", 502)
+	if not EnvelopeCodec.valid_batch_counts(data, prepared_count if prepared_count > 0 else events.size()):
+		return Result.failure("INVALID_RESPONSE", "Invalid telemetry batch counts", 502)
 	var receipt := {
 		"accepted": int(data.get("accepted", 0)),
 		"rejected": int(data.get("rejected", 0)),

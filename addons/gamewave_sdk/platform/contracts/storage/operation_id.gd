@@ -1,7 +1,9 @@
 extends RefCounted
 
+const _RandomBytes := preload("res://addons/gamewave_sdk/platform/contracts/common/random_bytes.gd")
+
 static func create() -> String:
-	var bytes := Crypto.new().generate_random_bytes(16)
+	var bytes := _RandomBytes.bytes_or_fallback(16)
 	var ms := int(Time.get_unix_time_from_system() * 1000)
 	for i: int in 6: bytes[i] = (ms >> ((5 - i) * 8)) & 255
 	bytes[6] = (bytes[6] & 15) | 0x70

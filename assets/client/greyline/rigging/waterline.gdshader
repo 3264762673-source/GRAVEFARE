@@ -4,7 +4,7 @@ render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://game/greyline/paving/scale.gdshaderinc"
 
 // The salt line and glazed courses wrap the whole room at one elevation.
-uniform sampler2D brick : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D brick : source_color, repeat_enable, filter_linear_mipmap;
 uniform float sill = 0.0;
 varying vec2 wall;
 

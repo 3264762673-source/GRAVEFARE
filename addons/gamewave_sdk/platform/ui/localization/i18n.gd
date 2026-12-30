@@ -9,13 +9,10 @@ const DEFAULT_PATH := "res://localization/messages.json"
 
 class Events extends RefCounted:
 	signal changed
-	signal selection_changed(code: String)
 
 static var _events := Events.new()
 static var language_changed: Signal:
 	get: return _events.changed
-static var selection_changed: Signal:
-	get: return _events.selection_changed
 static var _catalog: Catalog
 static var _host_language := ""
 static var _command_language := ""
@@ -63,35 +60,16 @@ static func set_language(value: Variant) -> bool:
 	if normalized.is_empty():
 		_catalog._warn("runtime_language", "Unsupported runtime language; keeping current language")
 		return false
-	return _apply_selection(previous, normalized)
-
-
-## GRAVEFARE World edition only. A deliberate selection can match the host.
-static func selection() -> String:
-	return _runtime_language if _has_runtime_language else ""
-
-
-static func select_language(code: String) -> bool:
-	var normalized: String = _canonical_language(code)
-	if not code.is_empty() and normalized.is_empty():
-		return false
-	return _apply_selection(language(), normalized)
-
-
-static func _apply_selection(previous: String, normalized: String) -> bool:
-	if selection() == normalized:
-		return true
-	_has_runtime_language = not normalized.is_empty()
+	_has_runtime_language = true
 	_runtime_language = normalized
-	_events.selection_changed.emit(normalized)
-	if previous != language():
+	if previous != _runtime_language:
 		_events.changed.emit()
 	return true
 
 ## Internal host boundary. Games do not need to call this or handle launch data.
 static func _receive_language(value: Variant) -> void:
 	var previous := language()
-	if _has_command_language: return
+	if _has_runtime_language or _has_command_language: return
 	var validated := _validated_language(value)
 	if validated.is_empty() and not _host_language.is_empty():
 		return

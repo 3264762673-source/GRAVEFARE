@@ -23,6 +23,7 @@ var _journal: String
 var _expected: int = 0
 var _first_line: PackedByteArray
 var _monitor: Node
+var _business := false
 var _launch: String
 var _origin: int
 var _begun := false
@@ -30,7 +31,7 @@ var _recent: Array[int] = []
 var _last: Dictionary = {}
 
 
-func begin(host: Node) -> void:
+func begin(_host: Node) -> void:
 	if _begun:
 		return
 	_begun = true
@@ -48,11 +49,11 @@ func begin(host: Node) -> void:
 		return
 	if not ProjectSettings.get_setting("gamewave_sdk/monitoring", true):
 		return
-	if channel == "release" and SessionMetrics.is_enabled():
-		SessionMetrics.ensure(host)
-		var observer: Object = SessionMetrics.instance()
-		if is_instance_valid(observer):
-			_monitor = observer.monitoring()
+	# Let the SDK bind the account and channel on supported signed launches.
+	# An unsigned editor or QA fixture never sends observations.
+	_business = OS.get_environment("CHECK_OUT").is_empty() and not OS.has_feature("editor") and (
+			channel == "release" or OS.has_feature("gamewave_internal_test")
+	)
 	_open(FOLDER)
 
 
@@ -90,6 +91,7 @@ func _stop_journal() -> void:
 func close() -> void:
 	_stop_journal()
 	_monitor = null
+	_business = false
 
 
 func _resume_journal() -> void:
@@ -168,7 +170,7 @@ func record(event: String, context: Dictionary, values: Dictionary = {}) -> void
 ## Bounded, lossy samples. Reserve room for the SDK's own session snapshots.
 ## The local result indicates admission only. Never retry, flush or attach a sink.
 func sample(event: String, context: Dictionary, fields: Dictionary) -> String:
-	if not is_instance_valid(_monitor):
+	if not _business and not is_instance_valid(_monitor):
 		return "off"
 	var now := Time.get_ticks_msec()
 	while not _recent.is_empty() and now - _recent.front() >= WINDOW_MS:
@@ -184,7 +186,17 @@ func sample(event: String, context: Dictionary, fields: Dictionary) -> String:
 		"prior_loss": mini(255, limited + declined),
 	}
 	properties.merge(fields)
-	if _monitor.track(event, properties):
+	var accepted := false
+	if _business:
+		for key in properties:
+			if properties[key] is StringName:
+				properties[key] = String(properties[key])
+		var receipt := GameWave.record_biz_event(event, properties, {"category": "funnel"})
+		accepted = receipt != null and receipt.ok
+	else:
+		# Local test observers have no platform destination.
+		accepted = _monitor.track(event, properties)
+	if accepted:
 		admitted += 1
 		return "admitted"
 	declined += 1

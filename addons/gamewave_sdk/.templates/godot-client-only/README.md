@@ -46,6 +46,10 @@ includes a Web export preset. Request desktop builds with the same CLI target
 options used by multiplayer projects. See the installed
 [client API guide](addons/gamewave_sdk/docs/client-only.md).
 
+After import, run `godot --headless --path . --script res://tests/play_state_test.gd`
+and check for `CLIENT_PLAY_STATE_RESULT failures=0`. This verifies the title,
+leaderboard, run, results and scene exit without a signed-in account.
+
 Use `gamewave build local --targets web --out export/local` for a local Web
 build with matching Godot Web templates, or select desktop targets through CLI
 help. New projects do not need `gamewave_build` or a recipe. This client-only
@@ -99,8 +103,11 @@ before choosing a preparation path:
 
 Catalog regular 400 WOFF2 fonts are bundled with full character coverage. The
 generated bold resource initially uses those fonts; `client/dynamic_bold_font.gd`
-downloads, verifies and caches matching 700 files in the background on clients
-without blocking startup. `client/ui_fonts.gd` disables OS system font fallback
+downloads and caches matching 700 files. A worker verifies and decodes both
+downloads and cache hits. The main thread updates the existing resource only
+when all requested fonts are ready and the loader is still active. Clients
+without thread support skip the download and keep the bundled 400 fonts.
+`client/ui_fonts.gd` disables OS system font fallback
 on the project theme. Standard controls inherit `themes/ui_theme.tres`; custom
 drawing uses `get_theme_font("font", "Label")`. Do not use runtime system fonts
 or `ThemeDB.fallback_font`.

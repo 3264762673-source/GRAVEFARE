@@ -46,6 +46,8 @@ class ControlFrame extends RefCounted:
 	var sequence: int
 	var tick: int
 	var value: SimInput
+	# A repeat in a committed batch cannot become a new turn after the held value changes.
+	var coalesced_hold := false
 
 
 func detached_state() -> SimState:

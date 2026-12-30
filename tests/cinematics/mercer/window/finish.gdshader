@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, diffuse_burley, specular_schlick_ggx;
 
-uniform sampler2D surface_texture : filter_linear_mipmap_anisotropic,repeat_enable;
+uniform sampler2D surface_texture : filter_linear_mipmap,repeat_enable;
 uniform sampler2D pitting : filter_linear_mipmap,repeat_enable;
 uniform float shelter = 0.0;
 uniform bool clay = false;

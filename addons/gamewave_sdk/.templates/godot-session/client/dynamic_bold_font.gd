@@ -14,6 +14,9 @@ func start(target: FontVariation, cache_directory: String = "user://font-cache")
 	if _started or _retired:
 		return
 	_started = true
+	if target == null or not OS.has_feature("threads"):
+		finished.emit(false)
+		return
 	var entries: Variant = target.get_meta("remote_fonts", [])
 	var sources: Array[Source] = []
 	if entries is Array:
@@ -37,11 +40,11 @@ func start(target: FontVariation, cache_directory: String = "user://font-cache")
 		if _retired or is_queued_for_deletion():
 			return
 		if font == null:
-			push_warning("700 字重加载失败，继续使用随包的 400 字重。")
+			push_warning("Failed to load 700 weight font; continuing with bundled 400 weight.")
 			finished.emit(false)
 			return
 		fonts.append(font)
-	# 整条后备链就绪后再发布；保留资源身份，让已有控件收到 changed。
+	# Publish the full chain in place so existing controls receive changed.
 	target.fallbacks = fonts.slice(1)
 	target.base_font = fonts[0]
 	finished.emit(true)
@@ -49,7 +52,9 @@ func start(target: FontVariation, cache_directory: String = "user://font-cache")
 func _load_font(source: Source, cache_directory: String) -> FontFile:
 	var cache_path := cache_directory.path_join(source.sha256 + ".woff2")
 	if FileAccess.file_exists(cache_path):
-		var cached := _decode_font(FileAccess.get_file_as_bytes(cache_path), source.sha256)
+		var cached := await _prepare_font(get_tree(), source.sha256, PackedByteArray(), cache_path)
+		if _retired or is_queued_for_deletion():
+			return null
 		if cached != null:
 			return cached
 	_request = HTTPRequest.new()
@@ -64,7 +69,9 @@ func _load_font(source: Source, cache_directory: String) -> FontFile:
 	if _retired or is_queued_for_deletion() or response[0] != HTTPRequest.RESULT_SUCCESS or response[1] != 200:
 		return null
 	var body: PackedByteArray = response[3]
-	var font := _decode_font(body, source.sha256)
+	var font := await _prepare_font(get_tree(), source.sha256, body)
+	if _retired or is_queued_for_deletion():
+		return null
 	if font != null and DirAccess.make_dir_recursive_absolute(cache_directory) == OK:
 		var file := FileAccess.open(cache_path, FileAccess.WRITE)
 		if file != null:
@@ -72,7 +79,21 @@ func _load_font(source: Source, cache_directory: String) -> FontFile:
 			file.close()
 	return font
 
-func _decode_font(bytes: PackedByteArray, sha256: String) -> FontFile:
+# The tree owns the join even if the requesting scene disappears mid-decode.
+static func _prepare_font(tree: SceneTree, sha256: String, bytes: PackedByteArray, cache_path: String = "") -> FontFile:
+	var worker := Thread.new()
+	if worker.start(_decode_font.bind(sha256, bytes, cache_path)) != OK:
+		return null
+	tree.root.tree_exiting.connect(worker.wait_to_finish, CONNECT_ONE_SHOT)
+	while worker.is_alive():
+		await tree.process_frame
+	tree.root.tree_exiting.disconnect(worker.wait_to_finish)
+	return worker.wait_to_finish() as FontFile
+
+# Only touch private data here. The caller publishes the font on the main thread.
+static func _decode_font(sha256: String, bytes: PackedByteArray, cache_path: String) -> FontFile:
+	if not cache_path.is_empty():
+		bytes = FileAccess.get_file_as_bytes(cache_path)
 	if bytes.is_empty():
 		return null
 	var hash := HashingContext.new()

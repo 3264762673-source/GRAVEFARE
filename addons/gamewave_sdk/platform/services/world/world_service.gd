@@ -1,6 +1,7 @@
 class_name PlatformWorldService
 extends RefCounted
 
+const RetryAfter := preload("res://addons/gamewave_sdk/platform/contracts/common/retry_after.gd")
 const Result := preload("res://addons/gamewave_sdk/platform/contracts/common/sdk_data_result.gd")
 
 signal snapshot_changed(snapshot: WorldSnapshot)
@@ -438,7 +439,13 @@ func _restore_control_snapshot(current: Callable = Callable(), user_id := "", cl
 		result = await _provider._restore_world_control(target.world_shard_id)
 	else:
 		result = await _provider.send_world_command("world_refresh", {"world_shard_id":target.world_shard_id})
-	if generation != _generation or (guarded and (not current.is_valid() or not current.call())): return _cancelled_world()
+	if generation != _generation: return _cancelled_world()
+	if guarded and (not current.is_valid() or not current.call()):
+		# A timed-out read cannot install state. Only its retry floor can
+		# reach a still-current recovery owner before that owner's timer.
+		var cancelled := _cancelled_world()
+		cancelled.error._http_retry_after_ms = RetryAfter.from_result(result)
+		return cancelled
 	if result.ok:
 		var observed := WorldSnapshot.from_wire(result.data.get("world_snapshot"))
 		if observed != null:

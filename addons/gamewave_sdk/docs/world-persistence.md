@@ -137,8 +137,9 @@ the cost of more Storage writes. A periodic checkpoint is
 skipped while `snapshot()` returns the same value as the last successful save, so an
 idle player costs no Storage requests; return plain values (numbers, strings, arrays,
 dictionaries) from `snapshot()`, because an object cannot be compared and is always
-written. Departure, `flush()` and the retry after a failed or unconfirmed save always
-write. A failed or unconfirmed save remains visible. `flush()` attempts a local save within 5 seconds and returns
+written. The unchanged snapshot optimization never skips departure, `flush()` or
+a retry after a failed or unconfirmed save. A failed or unconfirmed save remains
+visible. `flush()` attempts a local save within 5 seconds and returns
 false if a save is still running, has an unknown outcome (it may have committed) or
 failed; it does not confirm that the remote World has closed.
 Games
@@ -221,7 +222,16 @@ checkpoints/departure are part of the requirement. Do not wire two independent
 writers to the same position/inventory record.
 
 Managed public Worlds save in the selected World's player scope through Storage.
-Preparation stages a read; activation starts writes. A departure while the first
+Preparation reads the record and stages the entry value in memory. If a new
+player leaves before activation starts the first write, departure and `flush()`
+skip the checkpoint for that untouched, missing record. This also applies
+when the read confirms an empty record after a leave request or a disconnect
+while loading the destination of a transfer. A failed read
+or a deleted record cannot establish that the key never existed. The next
+entry can create a missing record normally. Custom player saves still run
+and require confirmation.
+
+A departure while the first
 activation write is pending retains that Visit's ownership and serializes the
 departure checkpoint behind it. That checkpoint uses the activation's confirmed
 value, including changes to the record since preparation. If the activation

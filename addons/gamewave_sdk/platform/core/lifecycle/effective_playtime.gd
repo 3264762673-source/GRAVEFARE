@@ -9,6 +9,9 @@ const PERIOD_MS := 30000
 const MAX_GAP_MS := 5000
 
 var sequence := 0
+var _cumulative_ms := 0
+var gap_resets := 0
+var _last_stop := ""
 var input_sequence := 0
 var _input_since := -1
 var _pending_input := EMPTY
@@ -86,13 +89,21 @@ func _close(end: int, boundary: String) -> Dictionary:
 	if _team > 0: segment["team"] = _team
 	return segment
 
+# A noninteractive span still has an open clock. Return only SDK-defined reasons.
+func clock_state() -> String:
+	if _start >= 0: return "interactive" if _interactive else "noninteractive"
+	if _last_stop in ["background", "paused", "waiting", "network", "transfer", "stopped"]: return _last_stop
+	return "waiting_for_sample"
+
 func observe(now: int, stop: String, interactive: bool, instance: String, team: int) -> Dictionary:
+	_last_stop = stop
 	var segment := EMPTY
 	if _start >= 0:
 		var boundary := stop
 		var end := now
 		if now < _last or now - _last > MAX_GAP_MS:
 			# Never bridge an unobserved sleep, even if both samples are eligible.
+			gap_resets += 1
 			end = _last
 			boundary = "gap"
 		elif stop.is_empty():
@@ -142,7 +153,15 @@ func clip_visibility(parts: Array[Dictionary], confirmed: int, now: int, stop: S
 	last.duration_ms = last.end_time - last.start_time
 	last.reason = "stopped" if stop == "stopped" else "gap"
 
+# Called once for the settled batch, after visibility clipping. A retry
+# reuses the stamped payload even if newer spans have already settled.
+func stamp_cumulative(parts: Array[Dictionary]) -> void:
+	for part: Dictionary in parts:
+		_cumulative_ms += int(part.duration_ms)
+		part["cumulative_effective_ms"] = _cumulative_ms
+
 func discard() -> void:
+	_last_stop = ""
 	_pending_input = EMPTY
 	_start = -1
 	_input_since = -1

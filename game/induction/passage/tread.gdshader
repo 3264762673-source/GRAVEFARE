@@ -4,11 +4,11 @@ render_mode diffuse_burley, specular_schlick_ggx;
 
 // Safety paint is worn down to the identical stone underneath it, including
 // the same puddles. Neither alpha blending nor another overlay is needed.
-uniform sampler2D surface_texture : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D surface_texture : source_color, filter_linear_mipmap, repeat_enable;
 uniform sampler2D normal_map : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform sampler2D damp : filter_linear_mipmap, repeat_enable;
-uniform sampler2D hazard : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D hazard : source_color, filter_linear_mipmap, repeat_enable;
 uniform bool painted = false;
 varying vec2 lane;
 

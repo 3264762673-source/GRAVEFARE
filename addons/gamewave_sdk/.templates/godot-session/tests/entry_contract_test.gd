@@ -59,14 +59,14 @@ func _run() -> void:
 	await process_frame
 	var scene: Node = load("res://scenes/Main.tscn").instantiate()
 	root.add_child(scene)
-	_check(platform._playtime._play_state == GameWave.PlayState.PLAYING and not scene.gameplay_input_blocked(), "2D template leaves play state PLAYING and input unblocked")
+	_check(platform._playtime._play_state == GameWave.PlayState.WAITING, "2D entry waits before the first draw, even before Join")
 	scene._suspend_3d_for_warmup()
 	_check(platform._playtime._play_state == GameWave.PlayState.WAITING and scene.gameplay_input_blocked(), "3D warmup suspension sets play state WAITING and blocks gameplay input")
 	scene._restore_3d_after_warmup()
-	_check(platform._playtime._play_state == GameWave.PlayState.PLAYING and not scene.gameplay_input_blocked(), "Restoring after warmup resets play state PLAYING and unblocks gameplay input")
+	_check(platform._playtime._play_state == GameWave.PlayState.WAITING and not scene.gameplay_input_blocked(), "Restoring 3D alone cannot start play before session readiness")
 	scene._suspend_3d_for_warmup()
 	await scene.leave()
-	_check(platform._playtime._play_state == GameWave.PlayState.PLAYING and not scene.gameplay_input_blocked(), "Leaving during warmup restores play state PLAYING")
+	_check(platform._playtime._play_state == GameWave.PlayState.WAITING and not scene.gameplay_input_blocked(), "Leaving during warmup restores the viewport but keeps WAITING")
 	scene.join()
 	var ready_events: Array[int] = []
 	scene.session.on_ready.connect(func(_context: GameSessionContext) -> void: ready_events.append(1))
@@ -81,12 +81,32 @@ func _run() -> void:
 	platform.initialization_finished.emit(SdkDataResult.success({"status": "initialized"}))
 	await process_frame
 	_check(scene.session.state() == GameSession.STATE_FAILED and ready_events.is_empty(), "SDK failure retires startup before late identity completion")
+	_check(platform._playtime._play_state == GameWave.PlayState.WAITING, "Entry failure keeps WAITING")
 	await scene.leave()
 	platform.initialization_finished.emit(SdkDataResult.success({"status": "initialized"}))
 	await process_frame
 	_check(scene.session == null and GameSession.instance() == null and ready_events.is_empty(), "Template departure permits a fresh session and rejects late readiness")
+	_check(platform._playtime._play_state == GameWave.PlayState.WAITING, "The retry screen keeps WAITING")
+	scene.join()
+	await process_frame
+	_check(scene.session != null and not scene.session.is_ready() and platform._playtime._play_state == GameWave.PlayState.WAITING, "Retry stays WAITING until playable")
+	await scene.leave()
+	# Verify 3D scene geometry engages declarative prepare_shaders() and still reaches session start cleanly.
+	var mesh_3d := MeshInstance3D.new()
+	mesh_3d.mesh = BoxMesh.new()
+	scene.add_child(mesh_3d)
+	_check(scene._needs_shader_warmup(), "3D scene geometry enables lazy shader warmup")
+	scene.join()
+	var warmup_deadline := Time.get_ticks_msec() + 2000
+	while (scene.session == null or scene._joining) and Time.get_ticks_msec() < warmup_deadline:
+		await process_frame
+	_check(scene.session != null and not scene._joining and not scene.gameplay_input_blocked(), "3D prepare_shaders() settles, restores 3D viewport, and starts session")
+	_check(is_instance_valid(scene._shader_warmup) and bool(scene._shader_warmup.call("is_shaders_ready", "entry")), "3D entry warmup marks scope 'entry' ready via prepare_shaders()")
+	await scene.leave()
+	mesh_3d.queue_free()
 	scene.queue_free()
 	ProjectSettings.set_setting("session/world_shard_id", "")
 	await process_frame
+	_check(platform._playtime._play_state == GameWave.PlayState.PLAYING, "Scene exit restores the default for the next scene")
 	print("ENTRY_CONTRACT_RESULT failures=%d checks=%d" % [_failures, _checks])
 	quit(1 if _failures else 0)

@@ -134,6 +134,15 @@ pending probes and synchronization baselines survive. Except for the two retaine
 is not buffered for a minute-long replay. Performance/execution windows wait
 until diagnostics and keep their own interval scope.
 
+On threaded clients the default session sends these detached intervals to
+a worker for percentiles, performance projection and wire preparation. Frames
+recorded after capture enter the next interval. The main thread checks queue
+space and ownership again when the worker finishes. On session stop the
+service retains a detached full report through node removal and applies the
+same ownership and queue checks. Exit uses the existing shutdown deadline.
+Explicit reports still return immediately. See [frame and memory budgets](../docs/logging.md#frame-and-memory-budgets)
+for synchronous observers and admission counters.
+
 Automatic servers build diagnostic summaries at each ten-second interval and
 at final retirement. They skip full peer/channel/traffic rows, full connection
 windows and traces. Execution retains at most sixteen named stages; aggregate
@@ -159,16 +168,15 @@ cadence or client HTTP records. Explicit `report()` stdout keeps its compatible
 summary/full framing path. See [server log groups](../docs/lag-diagnostics.md#automatic-server-log-groups)
 for the field policy, size limits and diagnostic switch. TRACE alone does not enable details.
 
-All report modes share quota and upload-pressure admission. Known gameplay
-backlog or active weak-link traffic pauses new HTTP attempts and collection,
-preserving pending worst incidents; see the [upload policy](../docs/logging.md#gameplay-first-telemetry-delivery). Admission is checked before any
+All report modes share quota and upload-pressure admission. Measured gameplay
+backlog can pause collection and new HTTP attempts for two seconds. On active
+weak links the SDK continues collecting and queues snapshots for later upload; see the [upload policy](../docs/logging.md#gameplay-first-telemetry-delivery). Admission is checked before any
 interval is consumed. Refusal preserves the windows and diagnostic deadline.
 The HTTP budget may further compact reports (`detail_level=budget_summary`) or
 reject them. Compaction retains core health and small performance aggregates
 when the envelope fits; it labels discarded sections. Full local observations
 do not guarantee complete remote detail delivery.
-Queued reports coalesce only within their tier and detail level;
-new summaries cannot replace an unsent full diagnostic. Small configured
+Each admitted report keeps its own place in the queue. Small configured
 queues refuse collection before consuming an interval if they lack report space.
 
 Business `SessionServer.record_custom_metric()` observations use the independent
@@ -453,8 +461,7 @@ See the [delivery behavior](../docs/logging.md#automatic-client-error-telemetry)
 for queue limits, host-owned renewal and best-effort flush. The registered World
 template needs no new calls or settings; rebuilt games receive the SDK policy.
 
-Incident-bearing snapshots stay outside replaceable latest-health coalescing, so
-a following ordinary health snapshot and a failed older incident retry cannot
-erase queued evidence. They retain normal shared queue byte/event admission,
-HTTP attempt limits, expiration and retirement; no reserved unlimited queue is
-introduced. Ordinary health replacement remains atomic.
+Each admitted monitoring snapshot keeps its own samples, including during
+retries. Multiple snapshots can travel in one HTTP request with separate event
+IDs. Shared queue capacity, HTTP attempt limits, expiry and account retirement
+still apply.

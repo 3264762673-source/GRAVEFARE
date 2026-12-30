@@ -11,15 +11,18 @@ config_version=5
 [application]
 
 config/name="Last Train Out"
+config/use_custom_user_dir.macos=true
+config/use_custom_user_dir.windows=true
+config/use_custom_user_dir.linuxbsd=true
+config/custom_user_dir_name="Godot/app_userdata/脑腐清除计划 BRAINROT.EXE"
+config/custom_user_dir_name.linuxbsd="godot/app_userdata/脑腐清除计划 BRAINROT.EXE"
 config/version="0.1.5"
 run/main_scene="res://scenes/Launch.tscn"
 config/features=PackedStringArray("4.7")
 boot_splash/image="res://assets/gamewave-logo.png"
-run/main_scene.dedicated_server="res://scenes/Main.tscn"
 
 [autoload]
 
-PlatformStartup="*res://addons/gamewave_sdk/platform/core/lifecycle/server_startup.gd"
 Platform="*res://addons/gamewave_sdk/platform/platform.gd"
 NetworkTime="*res://addons/gamewave_sdk/third_party/netfox/network-time.gd"
 NetworkTimeSynchronizer="*res://addons/gamewave_sdk/move_sync/move_sync_time_synchronizer.gd"
@@ -36,6 +39,7 @@ SquadEvents="*res://game/squad/core/squad_events.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 window/handheld/orientation=4
 window/stretch/aspect.web="expand"
 
@@ -52,7 +56,6 @@ input/profile="unified-v1"
 [gui]
 
 theme/custom="res://themes/ui_theme.tres"
-theme/custom.dedicated_server=""
 
 [input]
 
@@ -237,22 +240,15 @@ locale/include_text_server_data=true
 3d_physics/layer_7="player_projectile"
 3d_physics/layer_8="enemy_projectile"
 
-[network]
-
-limits/webrtc/max_channel_in_buffer_kb=1024
-
 [physics]
 
 3d/physics_engine="Jolt Physics"
 
 [platform_sdk]
 
-server_startup_wss_adopter="res://addons/gamewave_sdk/transport/signaling/startup_socket_profile.tres"
 game_id="g_c7deafff86c3"
+web_host_profile="standard"
 auto_connect_transport=false
-move_sync/enabled=true
-move_sync/mode="rollback"
-move_sync/strict_replay_checks=true
 
 [rendering]
 

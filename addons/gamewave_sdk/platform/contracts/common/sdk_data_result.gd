@@ -70,7 +70,7 @@ static func normalize(value: Variant) -> SdkDataResult:
 	if value is Dictionary: return from_wire(value) if value.has("ok") else success(value)
 	if value == null or (value is Object and not is_instance_valid(value)):
 		return failure("EMPTY_RESPONSE", "Service returned no result")
-	if value is Object and value.has_method("is_exception") and bool(value.call("is_exception")):
+	if value is Object and _is_exception(value):
 		var exception: Variant = value.call("get_exception") if value.has_method("get_exception") else null
 		var text := "External service request failed"
 		var status := 500
@@ -80,6 +80,12 @@ static func normalize(value: Variant) -> SdkDataResult:
 		if Fields.unsigned(status_code): status = int(status_code)
 		return failure("EXTERNAL_SERVICE_ERROR", text, status)
 	return failure("UNSUPPORTED_RESPONSE", "Service returned an unrecognized result type")
+
+static func _is_exception(value: Object) -> bool:
+	if not value.has_method("is_exception"):
+		return false
+	var raw: Variant = value.call("is_exception")
+	return raw is bool and raw
 
 static func _exception_field(exception: Variant, field: String) -> Variant:
 	if exception is Dictionary: return exception.get(field)

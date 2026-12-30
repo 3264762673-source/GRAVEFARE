@@ -283,6 +283,7 @@ Host's raw JSON snapshot (at most 64 KiB). The snapshot has these App fields:
 | Field | Host value |
 | --- | --- |
 | `version` | Snapshot version; currently `1`. |
+| `selected_profile` | Optional actual main package tier for this launch. See [client lifecycle events](playtime.md#client-lifecycle-events). |
 | `safe_area` | `null` while unavailable, or an object containing integer `x`, `y`, `width`, `height`, `surface_width` and `surface_height`. Coordinates are physical pixels from the rendering Surface's top-left corner. |
 | `device_performance.level` | One of `-500`, `-100`, `0`, `100`, `200`, `300`, `400`, `500`, in increasing performance order. |
 | `device_performance.status` | `recognized`, `estimated` or `fallback`; fallback pairs with level `0`. |
@@ -467,10 +468,24 @@ An admitted World keeps its healthy gameplay connection while the SDK restores
 MPS control. Your GameSession caller needs no retry loop or new setting. Each
 attempt shares up to eight seconds across the socket ticket, WebSocket hello
 and World validation, capped by the remaining quick-recovery window. The SDK
-tries up to six quick probes in 24 real seconds.
-Afterward, a ready GameSession with a connected gameplay peer and fresh
-authoritative snapshots from its current map keeps playing during low-rate
-background probes (5, 10, 20, then 30 seconds, plus jitter). Retry-After remains
+tries up to six quick probes in 24 real seconds. A validated World refresh restores
+the quick schedule immediately. A separate per-client limit prevents rapid
+disconnects from triggering a burst. A new current-map snapshot following
+a gameplay interruption can advance one pending control probe per outage.
+
+A ready GameSession with a connected peer and fresh authoritative snapshots
+from the current map can keep playing during low-rate background probes
+with increasing waits of 5, 10, 20 and then 30 seconds plus up to 25% jitter.
+A due retry with less than eight seconds left in the quick window can continue
+as a single background attempt once gameplay is eligible. It does not restart
+the quick window. A returning snapshot can advance a wait but must preserve
+the randomized release after a server cooldown. If snapshots stall, the SDK
+keeps the original cutoff while observing the same peer. When that window ends during a managed UDP
+route recovery, the SDK stops control requests and lets the same peer finish for
+up to eight more seconds. No game callback or new setting is needed. Replacing
+the peer cancels the wait. An explicit refusal still ends recovery immediately.
+A new socket or grant alone cannot restore play. Only valid gameplay progress or a supported
+sync pause allows continued play with degraded control. Retry-After remains
 a minimum.
 Ordinary platform operations remain paused until the same World, runtime epoch
 and admitted membership are confirmed. No admission or unknown write is replayed.
@@ -478,8 +493,8 @@ and admitted membership are confirmed. No admission or unknown write is replayed
 Explicit authorization refusal, changed World/runtime/Visit, or loss of the
 independent gameplay connection still uses the normal failure path. Server-side
 leases and Visit reporting remain authoritative; client timers never extend them.
-WORLD_CONTROL_REENTER_REQUIRED reports a terminal refusal, rather than exhaustion
-of the client's fast retry budget. Same-page authorized re-entry gets a fresh
+WORLD_CONTROL_REENTER_REQUIRED can report an explicit refusal or loss of
+recoverable gameplay when control recovery ends. Same-page authorized re-entry gets a fresh
 scope; repeated disconnects cannot restart an explicitly refused old scope.
 Returning to the foreground after this terminal failure does not restart the
 retired session. Keep the game's existing re-entry action: it creates a new
@@ -986,8 +1001,29 @@ retain status observation and separate authorization/attachment. Transfers,
 native transports and advanced calls retain their existing protocol. Readiness remains a server decision, separate from
 client transport connection and authoritative gameplay readiness.
 
-Selected World entry still reports `WORLD_GENERATION_CHANGED` when its instance
-is replaced. `RUNTIME_STATUS_INVALID` rejects malformed generation material; an
+When the host explicitly reopens a selected World in a game using
+`room_scenes`, keep the same `GameSession.start` call. On native clients
+that offer UDP, the SDK can request entry and a connection together if
+the service supports selected entry and the host supplies the original
+World and its generation. This lets the service finish saving the prior
+session before admitting the player. The SDK keeps normal reconnects,
+map routing and active transfers on their existing paths. A retry or a
+return to the foreground alone does not request this handoff.
+
+The first selected World entry can report `WORLD_GENERATION_CHANGED` when
+the instance has been replaced. If the host still allows entry, use the
+normal retry action to start a new `GameSession` with the same options.
+With `room_scenes`, the SDK can request the current instance of the same
+host-selected World only after the service returns `WORLD_GENERATION_CHANGED`
+for the pinned generation. `WORLD_NOT_JOINABLE`, `RUNTIME_FENCED` and
+`WORLD_FULL` alone keep that generation and its wake option on retry.
+Explicit game targets and map routes stay pinned. An expired party departure
+requires a fresh launch from the host. On Web, retrying a refused
+generation requires host support for confirming the original launch.
+If that confirmation is unavailable, direct the player to reopen the
+game from the platform. Keep ordinary network retries available.
+
+`RUNTIME_STATUS_INVALID` rejects malformed generation material. An
 internal `RTC_GRANT_ATTACH_UNSUPPORTED` refusal retains the original fallback.
 No game-side credential handling or additional API call is required.
 

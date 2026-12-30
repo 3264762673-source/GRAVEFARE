@@ -216,6 +216,32 @@ During authority catch-up, the SDK services transport acknowledgements between
 completed typed ticks. Application packets still enter through the engine's
 normal multiplayer dispatch; no game-side polling or ENet tuning is needed.
 
+If the server carries unfinished steps from the previous frame, it uses each
+remote Player's newest Controls already due by the server clock, including
+direction changes and releases. A Player can therefore start or stop moving
+on the next simulated step even while another Player is moving. If an
+early release arrives together with a short press or a change of direction,
+the server can apply the last new non-default sample for one step before
+releasing it. A newer sample targeting the same or an earlier step cancels
+that movement. The server then looks back for the last turn that could
+still have taken effect. For example, if a release cancels a left turn
+but an earlier right turn was valid, the Player moves right for one step
+and stops. Repeating an already held direction cannot add another step.
+Controls beyond the server clock remain queued. Discrete actions keep their original scheduling.
+On correction, owner prediction never substitutes an older direction for
+an acknowledged release.
+
+When work is still pending from an earlier frame, the server paces the shared
+simulation while a remote Player's effective Controls differ from their
+constructor defaults. This keeps a brief press from driving an entire backlog.
+Keep sending current Controls, including the release, through `set_controls()`.
+Use idle values as the defaults. A field that stays away from its default,
+including persistent aim, can extend recovery for every Player on that clock.
+During a continuous hold the server can repay one extra step per 16 elapsed
+tick intervals. Once all remote Controls return to defaults or expire, the
+ordinary catch-up cap applies again. The fixed step, eight-tick expiry and
+input acknowledgement rules stay the same.
+
 Use the existing Netfox setting to bound server catch-up work per process frame:
 
 ```ini

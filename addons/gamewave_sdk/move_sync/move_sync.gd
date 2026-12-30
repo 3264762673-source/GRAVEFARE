@@ -47,6 +47,30 @@ static var _prepared_runtime_script: Script
 static var _runtime_warm_requested := false
 static var _runtime_warm_thread: Thread
 static var _runtime_warm_tree: SceneTree
+static var _preview_stop: Semaphore
+static var _preview_take: Semaphore
+static var _preview_check: Callable
+static var _preview_window: _PreviewWindow
+
+# Each reveal attempt pairs one pause with one wake. A blocked attempt
+# can finish and retry while the same dependency is still loading.
+class _PreviewWindow:
+	var pause := Semaphore.new()
+	var resume := Semaphore.new()
+
+	func before_claim(stop: Semaphore) -> bool:
+		while pause.try_wait(): resume.wait()
+		return not stop.try_wait()
+
+# Break the cold dependency closure into independently cancellable loads.
+# Keep these relative to the facade. Each is already a runtime dependency.
+const _PREVIEW_STEPS := [
+	"move_sync_state_codec.gd", "move_sync_aoi_relation.gd", "move_sync_maps.gd",
+	"../simulation/simulation_collision.gd", "move_sync_typed_channel.gd",
+	"move_sync_transaction.gd", "../simulation/authority_history.gd",
+	"move_sync_clock_recovery.gd", "move_sync_prediction.gd", "move_sync_typed.gd",
+	"move_sync_snapshot.gd", "move_sync_transfer.gd", "move_sync_history_transmitter.gd",
+]
 
 # The root script of the scene, including inherited scenes that do not set it.
 static func _scene_root_script(scene: PackedScene) -> Script:
@@ -59,50 +83,99 @@ static func _scene_root_script(scene: PackedScene) -> Script:
 	return null
 
 
+static func _can_prepare_runtime_resources(host: Node) -> bool:
+	if _prepared_runtime_script != null or _runtime_warm_requested or not ConfigScript.is_enabled(): return false
+	if not is_instance_valid(host) or not host.is_inside_tree(): return false
+	for autoload: String in REQUIRED_AUTOLOADS:
+		if host.get_tree().root.get_node_or_null(NodePath(autoload)) == null: return false
+	return true
+
+
 ## Speculate only on SDK resources. No Character is instantiated, no peer is
 ## installed and no runtime is mounted. The result is independent of any match.
-static func _prepare_runtime_resources(host: Node) -> void:
-	if _prepared_runtime_script != null or _runtime_warm_requested or host == null or not is_instance_valid(host) or not host.is_inside_tree() or not ConfigScript.is_enabled(): return
-	for autoload: String in REQUIRED_AUTOLOADS:
-		if host.get_tree().root.get_node_or_null(NodePath(autoload)) == null: return
+static func _prepare_runtime_resources(host: Node, preview_stop: Semaphore = null, check_owner: Callable = Callable()) -> void:
+	if not _can_prepare_runtime_resources(host): return
 	var config: Script = ConfigScript
 	var path := config.resource_path.get_base_dir().path_join(RUNTIME_FILE)
 	# Godot 4.7.2's pooled threaded loader can leak nested preload tokens.
 	# A synchronous load on one owned thread avoids that engine path.
 	if not OS.has_feature("threads"):
+		if preview_stop != null: return
 		_prepared_runtime_script = load(path) as Script
 		return
 	var worker := Thread.new()
-	if worker.start(_load_runtime_resources.bind(path)) != OK: return
+	var take := Semaphore.new() if preview_stop != null else null
+	var window := _PreviewWindow.new() if preview_stop != null else null
+	if worker.start(_load_runtime_resources.bind(path, preview_stop, take, window)) != OK: return
+	_preview_window = window
+	_preview_take = take
+	_preview_stop = preview_stop
+	_preview_check = check_owner
 	_runtime_warm_thread = worker
 	_runtime_warm_requested = true
 	# The worker belongs to the tree, not the speculative session/host. Join
 	# it even if entry fails or is cancelled before any runtime needs the script.
 	_runtime_warm_tree = host.get_tree()
 	_runtime_warm_tree.process_frame.connect(_poll_runtime_resources)
-	_runtime_warm_tree.root.tree_exiting.connect(_collect_runtime_resources)
+	_runtime_warm_tree.root.tree_exiting.connect(_exit_runtime_resources)
 
 
 static func _poll_runtime_resources() -> void:
-	if _runtime_warm_thread != null and not _runtime_warm_thread.is_alive():
+	if _runtime_warm_thread == null: return
+	if not _runtime_warm_thread.is_alive():
 		_collect_runtime_resources()
+	elif _preview_check.is_valid():
+		# Main thread only, once per frame while this speculative read is live.
+		_preview_check.call(_preview_stop)
 
 
-static func _load_runtime_resources(path: String) -> Script:
+static func _pause_preview_resources(token: Semaphore) -> Semaphore:
+	if token != _preview_stop or _preview_window == null: return null
+	_preview_window.pause.post()
+	return _preview_window.resume
+
+
+static func _load_runtime_resources(path: String, stop: Semaphore, take: Semaphore, window: _PreviewWindow) -> Script:
+	# Only this worker consumes the stop request. Never inspect a Node or
+	# publish a partial runtime from the worker. Hold dependencies until the
+	# runtime has taken its own references (Godot caches weakly).
+	var retained: Array[Script] = []
+	if stop != null:
+		for file: String in _PREVIEW_STEPS:
+			if not window.before_claim(stop): return null
+			# The peer now needs the real runtime. Skip the remaining
+			# speculative steps and let its loader resolve them normally.
+			if take.try_wait(): break
+			var script := load(path.get_base_dir().path_join(file).simplify_path()) as Script
+			if script == null: return null
+			retained.append(script)
+		if not window.before_claim(stop): return null
 	return load(path) as Script
+
+
+static func _exit_runtime_resources() -> void:
+	if _preview_stop != null: _preview_stop.post()
+	_collect_runtime_resources()
 
 
 static func _collect_runtime_resources() -> void:
 	if not _runtime_warm_requested or _runtime_warm_tree == null: return
 	_runtime_warm_tree.process_frame.disconnect(_poll_runtime_resources)
-	_runtime_warm_tree.root.tree_exiting.disconnect(_collect_runtime_resources)
+	_runtime_warm_tree.root.tree_exiting.disconnect(_exit_runtime_resources)
 	_runtime_warm_tree = null
+	_preview_check = Callable()
 	# Every started thread needs one join, including failed loads. Waiting for
 	# an in-flight load is reserved for actual runtime startup or tree shutdown.
 	# Keep requested set during join: reentrant collection must
 	# neither start another request nor collect this one a second time.
+	# A peer request or tree exit can be nested inside the release callback.
+	# Its take/stop signal is already posted. Wake before joining.
+	if _preview_window != null: _preview_window.resume.post()
 	_prepared_runtime_script = _runtime_warm_thread.wait_to_finish() as Script
+	_preview_window = null
 	_runtime_warm_thread = null
+	_preview_stop = null
+	_preview_take = null
 	_runtime_warm_requested = false
 
 
@@ -110,6 +183,7 @@ static func _runtime_script() -> Script:
 	if _prepared_runtime_script != null: return _prepared_runtime_script
 	var config: Script = ConfigScript
 	var path := config.resource_path.get_base_dir().path_join(RUNTIME_FILE)
+	if _preview_take != null: _preview_take.post()
 	_collect_runtime_resources()
 	return _prepared_runtime_script if _prepared_runtime_script != null else load(path) as Script
 

@@ -5,8 +5,8 @@ render_mode diffuse_burley, specular_schlick_ggx;
 #include "res://game/greyline/paving/hemisphere.gdshaderinc"
 // Wet, worn sorting lanes. The three colour bands share the same concrete
 // and the grit in its low spots. No reflection viewport or depth sampler.
-uniform sampler2D aggregate : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D pores : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D aggregate : source_color, filter_linear_mipmap, repeat_enable;
+uniform sampler2D pores : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D runoff : filter_linear_mipmap, repeat_enable;
 varying vec3 world;
 

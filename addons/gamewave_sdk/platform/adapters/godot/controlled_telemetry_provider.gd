@@ -2,6 +2,7 @@ extends RefCounted
 
 ## Events cross the private host bridge; credentials and HTTP remain host-owned.
 const Result := preload("res://addons/gamewave_sdk/platform/contracts/common/sdk_data_result.gd")
+const _RandomBytes := preload("res://addons/gamewave_sdk/platform/contracts/common/random_bytes.gd")
 
 class Pending extends RefCounted:
 	signal finished
@@ -39,7 +40,7 @@ func submit_batch(events: Array) -> SdkDataResult:
 		return Result.failure("TELEMETRY_HOST_BUSY", "Telemetry upload is already pending", 429)
 	if events.is_empty(): return Result.success({"accepted": 0, "rejected": 0, "duplicates": 0})
 	var operation := Pending.new()
-	operation.id = Crypto.new().generate_random_bytes(16).hex_encode()
+	operation.id = _RandomBytes.hex_or_fallback(16)
 	operation.count = events.size()
 	_pending = operation
 	var started: int = _host.submit_telemetry(events.duplicate(true), operation.id)

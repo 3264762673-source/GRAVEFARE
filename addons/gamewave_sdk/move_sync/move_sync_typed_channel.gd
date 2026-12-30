@@ -42,6 +42,15 @@ class StateTurn extends RefCounted:
 	var slots: int
 	var protect_until: int
 
+# One scoped input report per recipient. Delivery owns the bytes and decides
+# whether this batch is still eligible for replacement.
+class TimingCarrier extends RefCounted:
+	var batch: int
+	var coverage: PackedByteArray
+	var report: Dictionary
+	var key_bytes: int
+	var expires_ms: int
+
 class Peer extends RefCounted:
 	var nonce: String
 	var diagnostic_id := ""
@@ -57,6 +66,7 @@ class Peer extends RefCounted:
 	var latest_recovery := false
 	var remote_birth_repair := false
 	var state_turn: StateTurn
+	var timing: TimingCarrier
 	var character_offer: Callable
 	var offer_expires_ms: int
 	var profile := ""
@@ -368,8 +378,35 @@ func _flush_progress(peer: int) -> Error:
 	return status
 
 
+func _pending_timing_bytes(peer: int) -> int:
+	var target: Peer = _peers.get(peer)
+	if target == null or target.timing == null: return 0
+	# Eviction and cancellation do not produce a submission callback. A stale
+	# header reservation can split the next ordinary State and evict it again.
+	if Time.get_ticks_msec() >= target.timing.expires_ms \
+			or not _channels["sdk.state"]._has_pending_coverage(peer, target.timing.coverage, target.timing.batch):
+		target.timing = null
+		return 0
+	return target.timing.key_bytes
+
+
+func _inherit_input_timing(peer: int, envelope: Dictionary) -> void:
+	var payload: Dictionary = envelope.data
+	if _pending_timing_bytes(peer) == 0 or payload.get("baseline", false) \
+			or not payload.has("entries") or payload.entries.is_empty(): return
+	var timing := _peers[peer].timing
+	var fresh: Dictionary = payload.get("input_timing", {})
+	if not fresh.is_empty() and (fresh.entity != timing.report.entity or fresh.sequence > timing.report.sequence): return
+	# Only the same view, Visit, epoch, revision and exact entity periods.
+	if timing.coverage != _state_coverage(payload): return
+	envelope.data = payload.duplicate()
+	envelope.data.input_timing = timing.report
+
+
 func _write(peer: int, envelope: Dictionary, reliable: bool = true) -> Error:
 	if _stopped or _api == null or peer not in _api.get_peers(): return ERR_UNAVAILABLE
+	if not reliable and envelope.type == "state_set" and _uses_latest_recovery(peer):
+		_inherit_input_timing(peer, envelope)
 	var codec := -1 if _window_requested else FileAccess.COMPRESSION_FASTLZ
 	var bytes := _encode_packet(envelope, codec)
 	if bytes.is_empty() or bytes.size() > MAX_PACKET_BYTES: return ERR_INVALID_DATA
@@ -694,6 +731,7 @@ func _prune_delivery(peer: int, manifest: RefCounted, observer: RefCounted) -> v
 	scope.encoded = var_to_bytes([scope.nonce, scope.map_epoch, scope.visit, scope.periods])
 	_delivery_scopes[peer] = scope
 	if previous != null and previous.encoded == scope.encoded: return
+	if _peers.has(peer): _peers[peer].timing = null
 	var same_visit := previous != null and previous.nonce == scope.nonce \
 		and previous.map_epoch == scope.map_epoch and previous.visit == scope.visit
 	if same_visit:
@@ -828,6 +866,8 @@ func _flush_character_offer(peer: int) -> void:
 func _channel_submitted(peer: int, batch: int, stream: String) -> void:
 	_state_pipeline.submitted(peer, stream, batch, _pipeline_local_tick(), Time.get_ticks_msec())
 	if stream == "sdk.state" and _peers.has(peer):
+		var timing := _peers[peer].timing
+		if timing != null and timing.batch == batch: _peers[peer].timing = null
 		var turn := _peers[peer].state_turn
 		if turn != null:
 			# Release ordinary traffic on submission, without waiting for an ACK.
@@ -951,6 +991,15 @@ func _stage_state(peer: int, stream: String, bytes: PackedByteArray, payload: Di
 	var batch: int = _channels[stream].submit(peer, bytes) if coverage.is_empty() else _channels[stream]._submit_latest(peer, bytes, coverage)
 	if batch >= 0 and baseline and stream == "sdk.recovery": _last_recovery_staged += 1
 	if batch >= 0 and target != null:
+		if not baseline and payload.has("input_timing") and not coverage.is_empty() and not payload.entries.is_empty():
+			# A replacement advances the batch identity without renewing the sample.
+			if target.timing == null or not is_same(target.timing.report, payload.input_timing):
+				target.timing = TimingCarrier.new()
+				target.timing.coverage = coverage
+				target.timing.report = payload.input_timing.duplicate()
+				target.timing.key_bytes = String(payload.input_timing.entity).to_utf8_buffer().size()
+				target.timing.expires_ms = Time.get_ticks_msec() + _channels[stream]._policy.time_window_ms
+			target.timing.batch = batch
 		if baseline:
 			var policy := _channels[stream]._policy
 			var turn := StateTurn.new()

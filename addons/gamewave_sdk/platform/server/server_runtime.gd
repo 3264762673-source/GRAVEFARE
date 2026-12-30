@@ -245,9 +245,27 @@ func _ready() -> void:
 		multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	SdkLog.info("server", "PLATFORM_RUNTIME_SERVER_READY managed=%s admission_protocol=%s" % [managed, is_instance_valid(_protocol)])
 
+# Keep the full reliable recovery window, including an unannounced OS pause.
+# The inactivity policy and the control connection have independent lifetimes.
+const _WORLD_UDP_RECOVERY_MS := 300000
+
 func _enable_udp_resume(backend: MultiplayerPeer, peer_id: int) -> void:
-	var expiry := _on_udp_unreachable_timeout.bind(peer_id, world_visit_id(peer_id), _context_generation)
-	backend.call("_enable_resume", peer_id, expiry)
+	var visit_id := world_visit_id(peer_id)
+	var expiry := _on_udp_unreachable_timeout.bind(peer_id, visit_id, _context_generation)
+	var owner := _owns_udp_route.bind(backend.get_instance_id(), peer_id, _joined_players.get(peer_id), visit_id, _context_generation)
+	backend.call("_enable_resume", peer_id, expiry, _WORLD_UDP_RECOVERY_MS, owner)
+
+# Synchronous authorization only. The bridge retires the exact route it sampled,
+# so a later handoff or reuse of the same numerical peer cannot inherit a kick.
+func _owns_udp_route(backend_id: int, peer_id: int, player: PlatformPlayer, visit_id: String, generation: int) -> bool:
+	if generation != _context_generation or _transport_retired or finished or not managed: return false
+	if player == null or _joined_players.get(peer_id) != player or not is_peer_admitted(peer_id): return false
+	if _disconnecting_peers.has(peer_id) or _world_session == null or not _world_session.accepting(): return false
+	if visit_id.is_empty() or world_visit_id(peer_id) != visit_id or world_visit_state(visit_id) != "ACTIVE": return false
+	var composite := multiplayer.multiplayer_peer if multiplayer != null else null
+	if composite == null or not composite.has_method("_delivery_backend"): return false
+	var backend: MultiplayerPeer = composite.call("_delivery_backend", peer_id)
+	return backend != null and backend.get_instance_id() == backend_id
 
 # Use only after the session owner validates its inactivity or delivery scope.
 # Game-supplied removal codes must not opt a Player into reentry.
@@ -580,6 +598,18 @@ func world_player_identity(peer_id: int) -> PlatformPlayer:
 
 func world_visit_identity(visit_id: String) -> PlatformPlayer:
 	return _world_session.identity_for_visit(visit_id) if _world_session != null else null
+
+func _world_runtime_authorized() -> bool:
+	return not is_transport_retired() and (_world_visits == null or not _world_visits._authority_rejected)
+
+# A terminal heartbeat can precede the result of a read already in flight.
+# Only the original session can still own that preparation after peer loss.
+func _retains_world_read(visit_id: String) -> bool:
+	if not _world_runtime_authorized() or _world_session == null: return false
+	if _world_session._terminal_preparation(visit_id): return true
+	if _world_session.preparation_quiesced(visit_id): return false
+	var entry := _world_session.entry_for_visit(visit_id)
+	return entry != null and _requires_transfer_arrival(entry)
 
 func enable_world_transfer(task_scope: String, checkpoint_protocol := 0) -> SdkResult:
 	var binding := _world_binding_context()
@@ -1729,7 +1759,9 @@ func _on_world_visit_unavailable(visit_id: String, state: String) -> void:
 			var receipt: ClientReplacement = _client_replacements.get(player.user_id)
 			if receipt != null and receipt.old_visit_id == visit_id:
 				_client_replacements.erase(player.user_id)
-	if _world_session != null and state != "CLOSED":
+	# A heartbeat can confirm CLOSED before local departure. The exact
+	# Visit owner also handles the synchronous reply to its own close.
+	if _world_session != null:
 		_world_session.unavailable(visit_id, state)
 	world_visit_unavailable.emit(visit_id, state)
 
@@ -1972,6 +2004,7 @@ func _perform_assignment_http(path: String, payload: Dictionary, error_prefix: S
 	var session_id := game_session_id()
 	var world_proxy := _host_proxy if session_id.begins_with("world:") else null
 	var proxy_generation := _context_generation
+	var config_generation := _config_request_generation
 	var url: String
 	var token: String
 	if world_proxy != null:
@@ -2011,13 +2044,21 @@ func _perform_assignment_http(path: String, payload: Dictionary, error_prefix: S
 				break
 	var completed: Array
 	if error_prefix == "GAME_CONFIG" and not OS.has_feature("web"):
-		if _config_http == null: return _config_cancelled()
-		var response: RuntimeHTTP.Response = await _config_http.request(url, headers, JSON.stringify(payload), request_timeout)
+		var config_http := _config_http
+		if config_http == null: return _config_cancelled()
+		var response: RuntimeHTTP.Response = await config_http.request(url, headers, JSON.stringify(payload), request_timeout)
+		# Intentional stop/retirement closes the dedicated config transport; return
+		# cancelled before logging WORLD_RUNTIME_HTTP_FAILURE for the aborted socket.
+		if config_generation != _config_request_generation or _config_http != config_http or proxy_generation != _context_generation or _transport_retired or not is_inside_tree():
+			return _config_cancelled()
 		diagnostics.merge(response.diagnostics())
 		completed = [response.result, response.status, PackedStringArray(), response.body]
 	elif error_prefix == "GAME_CONFIG":
-		if _config_web_http == null: return _config_cancelled()
-		var response: Dictionary = await _config_web_http.request(HTTPClient.METHOD_POST, url, headers, JSON.stringify(payload).to_utf8_buffer(), request_timeout, client_request_id, 0)
+		var config_web_http := _config_web_http
+		if config_web_http == null: return _config_cancelled()
+		var response: Dictionary = await config_web_http.request(HTTPClient.METHOD_POST, url, headers, JSON.stringify(payload).to_utf8_buffer(), request_timeout, client_request_id, 0)
+		if config_generation != _config_request_generation or _config_web_http != config_web_http or proxy_generation != _context_generation or _transport_retired or not is_inside_tree():
+			return _config_cancelled()
 		if not response.has("transport_result"):
 			if response.get("error") in ["REQUEST_CANCELLED", "TRANSPORT_CLOSED"]: return _config_cancelled()
 			return SdkDataResult.failure("GAME_CONFIG_UNAVAILABLE", "Runtime configuration request could not start", 503)
@@ -2748,6 +2789,9 @@ func _room_data_request(path: String, payload: Dictionary) -> SdkDataResult:
 	return result
 
 ## Internal commerce transport. It always uses the verified managed roster.
+func _commerce_polling_closed(reference: String) -> bool:
+	return _world_visits != null and _world_visits._close_started(reference)
+
 func _commerce_admission(account: String, preferred_peer: int) -> Dictionary:
 	if not managed or _transport_retired: return {}
 	var peer := preferred_peer
@@ -2809,7 +2853,8 @@ func _commerce_request(operation: String, payload: Dictionary, commerce_context:
 		return reply
 	if _host_proxy != null and status == 503 and reply.get("data") is Dictionary \
 			and str(reply.data.get("error_code", "")) in ["DEPENDENCY_UNAVAILABLE", "LOCAL_BUSY"]:
-		return {"code": -1, "error": "NETWORK_ERROR"}
+		return {"code": -1, "error": "NETWORK_ERROR", "_commerce_http_status": status, "_commerce_trace": reply.get("trace_id")}
+	reply["_commerce_http_status"] = status
 	reply.code = -5 if status == 403 else -3
 	reply.error = "PERMISSION_DENIED" if status == 403 else "HTTP_ERROR"
 	return reply
