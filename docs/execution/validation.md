@@ -1,5 +1,29 @@
 # GRAVEFARE • editorial review log
 
+## GameWave SDK 1.5.41
+
+On 30 December 2026, release `r_6c85beaf6f34` (0.1.35) was current for both
+public and invited testing on `g_c7deafff86c3`. This check created no release.
+Commit `8e82ffe5` updates only the official SDK and lock on the local handoff
+branch. The source for these checks starts at `a34b9aa6`.
+
+| Check | Result | Scope |
+| --- | --- | --- |
+| Package and lock | pass | The managed CLI verified 1.5.39 before the upgrade and 1.5.41 afterwards. All 979 locked files matched. A patch test on a fresh 1.5.39 copy also passed. |
+| Godot 4.7.2 import and scripts | pass | 1,956 scripts, zero failures. The separate offline code index remains incomplete because the bundled WebRTC extension supplies no class API metadata. |
+| Local campaign monitoring | pass | `tests/seven/campaign_metrics.gd` passed 212 checks in the standard run and 223 with the `cold` argument. The latter observed `field_ready_v1`, `field_gate_v1` and `field_outcome_v1` in a local test sink. |
+| Release preparation | partial | In an isolated copy the 89-pack generator produced 1,417 stable file entries with zero missing entries. Export lint reported zero game errors and ten advisories. Commerce verification passed with a warning about the checkpoint call in the World project. The dry run included production telemetry settings and measured a 767,280,945-byte source ZIP. Client download sizes remain unmeasured. |
+| Public telemetry on 1.5.41 | not run | The 24-hour query ending at 16:35 China time on 30 December returned zero observations of `sdk.client.frame_p95_ms` for 0.1.35. The new SDK has only run locally. |
+
+Keep the 89-pack copy for diagnostics. It lacks the recorded 96-pack layout,
+including `combat`, `later` and `report`. Recover the 0.1.35 release inputs
+and associated loading code before publishing. On that copy, update via
+`gamewave sdk update gamewave_sdk --version 1.5.41 --project .`, verify the
+lock and test the first chapter with a skipped opening, subsequent chapters
+and offline results. Check mobile profiles, Web and server builds on those
+inputs. Use the current CLI version suggestion at submission. Verify public
+performance samples against the new immutable release after a signed launch.
+
 ## 26 December · trial and replay
 
 Only one external take was submitted. [First-shot inspection](CG-TRANSIT/inspection/first-shot.md) documents the S02, S04 and S05 motion rejection by both the director and the independent reviewer. Keep that file out of builds. The accepted 12-shot storyboard remains the visual brief for local 3D work. No dependent paid jobs or paid retries.

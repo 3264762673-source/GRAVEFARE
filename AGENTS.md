@@ -9,8 +9,8 @@ For API signatures, result codes and log messages of that version, use its onlin
 reference (see "Online reference" in the SDK guides): start at
 `https://skyagent-artifacts-test.tiangong.cn/playwave/test/godot-sdk/docs/<version>/llms.txt`
 with `<version>` from `addons/gamewave_sdk/package.json`.
-The installed 1.5.39 package also lists the version-matched
-[production reference](https://static-s3.neon-arcade.ai/godot-pck-prod/gamewave-sdk/docs/1.5.39/llms.txt).
+The installed 1.5.41 package also lists the version-matched
+[production reference](https://static-s3.neon-arcade.ai/godot-pck-prod/gamewave-sdk/docs/1.5.41/llms.txt).
 
 ## Ownership and game structure
 
