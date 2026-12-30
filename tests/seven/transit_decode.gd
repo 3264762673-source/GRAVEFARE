@@ -1,8 +1,9 @@
 extends SceneTree
 ## Sample Godot's actual Theora output after drawing, with the presentation clock recorded.
-## Every row in the unscaled plate compares main 615/645 and tail 0/15/45/59.
+## Compare source regions on a common coordinate grid after checking native pixels.
 
 const Util = preload("res://tests/doom/check_util.gd")
+const Cinema = preload("res://game/greyline/transit/cinema.gd")
 const CINEMA := "res://assets/client/greyline/cinema/transit"
 const SIZE := Vector2i(854, 480)
 const TAIL := [0, 15, 45, 59]
@@ -86,16 +87,21 @@ func _run() -> void:
 			if not main.is_empty() and not tail.is_empty():
 				_compare(name, main, tail, atlas, row)
 			row += 1
-		u.check(atlas.save_png(u.out_dir.path_join("phases.png")) == OK, "unscaled phase strips")
+		u.check(atlas.save_png(u.out_dir.path_join("phases.png")) == OK, "phase strips")
 	u.finish("TRANSIT_DECODE_RESULT")
 
 
 func _decode(name: String, samples: Array) -> Dictionary:
 	var player := VideoStreamPlayer.new()
 	player.expand = true
-	player.size = Vector2(SIZE)
+	var native: Vector2i = Cinema.CLIPS["transit" + name].size
+	player.size = Vector2(native)
 	player.volume = 0.0
-	player.stream = load(CINEMA + name + ".ogv") as VideoStream
+	player.stream = Cinema.stream("transit" + name, CINEMA + name + ".ogv")
+	if player.stream == null:
+		player.free()
+		u.check(false, name + " failed media validation")
+		return {}
 	root.add_child(player)
 	await RenderingServer.frame_post_draw
 	var started := Time.get_ticks_msec()
@@ -119,7 +125,7 @@ func _decode(name: String, samples: Array) -> Dictionary:
 		var frame: int = samples[shot]
 		var label := "%s_%03d" % [name, frame]
 		times[label] = [position, Time.get_ticks_msec() - started, str(image.get_size())]
-		u.check(image.get_size() == SIZE, label + " full frame")
+		u.check(image.get_size() == native, label + " full frame")
 		u.check(position * 30.0 < frame + 1.0, label + " source interval")
 		frames[frame] = image
 		shot += 1
@@ -135,6 +141,7 @@ func _decode(name: String, samples: Array) -> Dictionary:
 		image.convert(Image.FORMAT_RGBA8)
 		var path: String = u.out_dir.path_join("%s_%03d.png" % [name, frame])
 		u.check(image.save_png(path) == OK, name + " retain sample")
+		image.resize(SIZE.x, SIZE.y, Image.INTERPOLATE_BILINEAR)
 	return frames if complete else {}
 
 

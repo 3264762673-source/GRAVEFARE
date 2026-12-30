@@ -2,7 +2,10 @@ extends Node
 ## One loader for a campaign. Resources are mounted by the SDK only. Jobs from
 ## unrelated selections can finish, but only the current caller may enter play.
 
+signal movie_ready(clip: String)
+
 const Loader = preload("res://addons/gamewave_sdk/assets/resource_packs.gd")
+const Cinema = preload("res://game/greyline/transit/cinema.gd")
 const MANIFEST := "res://resource-packs/manifest.json"
 const REELS := "res://assets/client/greyline/reels/"
 const TERMINAL := ["resource_pack_policy", "PACK_UNKNOWN", "PACK_FILE_CONFLICT", "PACK_MOUNT", "PACK_CONFIG"]
@@ -12,6 +15,9 @@ var _bytes := {}
 var _imports := {}
 var _denied := {}
 var _film_epoch := 0
+var _projecting := 0
+var _reel_sink: FileAccess
+var _temporary := ""
 var _movies := {}
 var _catalog_error := false
 
@@ -194,43 +200,113 @@ func request_portrait() -> bool:
 func projection(chapter: int) -> void:
 	# Optional video never gates the next chapter. Do not fetch the next
 	# map here: paid maps must wait for the ticket check.
-	_film_epoch += 1
-	var epoch := _film_epoch
-	var group := "epilogue" if chapter == 5 else "film%d" % (chapter + 1)
-	if await _batch([group], null, epoch) != "" or not is_inside_tree() or epoch != _film_epoch:
+	if chapter < 1 or chapter > 5 or preparing(chapter):
 		return
-	var names := ["after_two_taps"] if chapter == 5 else ["transit%d%d" % [chapter, chapter+1], "transit%d%d_tail" % [chapter, chapter+1]]
-	for clip in names:
-		if not _movies.has(clip):
-			await _unpack(clip, epoch)
+	cancel_projection()
+	var epoch := _film_epoch
+	_projecting = chapter
+	# Give any required map requests first use of the SDK download slots.
+	await get_tree().process_frame
+	if not _current(epoch):
+		return
+	var main := "transit%d%d" % [chapter, chapter + 1]
+	var names := ["after_two_taps"] if chapter == 5 else [main, main + "_tail"]
+	var pending: Array[String] = []
+	for clip: String in names:
+		var target := "user://field_%s.ogv" % clip
+		if Cinema.valid(clip, target):
+			_movies[clip] = target
+			movie_ready.emit(clip)
+			if not _current(epoch):
+				return
+		else:
+			_movies.erase(clip)
+			pending.append(clip)
+	if not pending.is_empty():
+		var group := "epilogue" if chapter == 5 else "film%d" % (chapter + 1)
+		if await _batch([group], null, epoch) == "":
+			for clip in pending:
+				if not _current(epoch):
+					return
+				await _unpack(clip, epoch)
+	if _current(epoch):
+		_projecting = 0
+
+
+func preparing(chapter: int) -> bool:
+	return _projecting == chapter and chapter > 0
+
+
+func _current(epoch: int) -> bool:
+	return epoch == _film_epoch and is_inside_tree() and not is_queued_for_deletion()
+
+
+func cancel_projection() -> void:
+	_film_epoch += 1
+	_projecting = 0
+	_discard_partial()
+
+
+func _discard_partial() -> void:
+	if _reel_sink != null:
+		_reel_sink.close()
+		_reel_sink = null
+	if not _temporary.is_empty():
+		DirAccess.remove_absolute(_temporary)
+		_temporary = ""
 
 
 func _unpack(clip: String, epoch: int) -> void:
-	var target := "user://field_%s.ogv" % clip
-	var sink := FileAccess.open(target, FileAccess.WRITE)
-	if sink == null:
+	if not _current(epoch) or not Cinema.CLIPS.has(clip):
 		return
-	var total := 0
+	var target := "user://field_%s.ogv" % clip
+	var partial := target + ".%d.part" % get_instance_id()
+	_reel_sink = FileAccess.open(partial, FileAccess.WRITE)
+	if _reel_sink == null:
+		return
+	_temporary = partial
+	var complete := await _write_reels(clip, epoch)
+	if not _current(epoch):
+		# A newer request owns the sink. Cancellation already discarded ours.
+		return
+	_reel_sink.close()
+	_reel_sink = null
+	if not complete or not Cinema.valid(clip, partial) or DirAccess.rename_absolute(partial, target) != OK:
+		_discard_partial()
+		return
+	_temporary = ""
+	_movies[clip] = target
+	movie_ready.emit(clip)
+
+
+func _read_reel(clip: String, part: int) -> Resource:
+	var path := REELS + "%s_%02d.res" % [clip, part]
+	if not FileAccess.file_exists(path):
+		return null
+	return ResourceLoader.load(path, "Resource", ResourceLoader.CACHE_MODE_IGNORE)
+
+
+func _write_reels(clip: String, epoch: int) -> bool:
+	var total: int = Cinema.CLIPS[clip].bytes
 	for part in 16:
-		var path := REELS + "%s_%02d.res" % [clip, part]
-		var reel := ResourceLoader.load(path, "Resource", ResourceLoader.CACHE_MODE_IGNORE)
-		if reel == null or not reel.has_meta("frames"):
-			return
-		total = int(reel.get_meta("total"))
+		var reel := _read_reel(clip, part)
+		if reel == null or not reel.has_meta("total") or not reel.has_meta("frames"):
+			return false
+		var declared: Variant = reel.get_meta("total")
+		if not declared is int or declared != total or not reel.get_meta("frames") is PackedByteArray:
+			return false
 		var data: PackedByteArray = reel.get_meta("frames")
+		if data.is_empty() or data.size() > total - _reel_sink.get_position():
+			return false
 		for start in range(0, data.size(), 524288):
-			if epoch != _film_epoch:
-				return
-			sink.store_buffer(data.slice(start, start + 524288))
-			if sink.get_error() != OK:
-				return
+			if not _reel_sink.store_buffer(data.slice(start, start + 524288)):
+				return false
 			await get_tree().process_frame
-			if not is_inside_tree():
-				return
-		if sink.get_position() == total:
-			sink.close()
-			_movies[clip] = target
-			return
+			if not _current(epoch):
+				return false
+		if _reel_sink.get_position() == total:
+			return _reel_sink.get_error() == OK
+	return false
 
 
 static func resolve(tree: SceneTree, path: String) -> String:
@@ -245,6 +321,6 @@ func movie(path: String) -> String:
 
 
 func _exit_tree() -> void:
-	_film_epoch += 1
+	cancel_projection()
 	if is_instance_valid(_loader):
 		_loader.cancel_pending()

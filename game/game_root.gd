@@ -817,12 +817,12 @@ func _departing(from: int, previous: GameLevel) -> bool:
 func _reading_from(request: int, cover: CanvasLayer, from: int, previous: GameLevel) -> bool:
 	return is_inside_tree() and not is_queued_for_deletion() and request == _field_request \
 			and is_instance_valid(cover) and cover == _field_cover and not cover.is_queued_for_deletion() \
-			and _departing(from, previous)
+			and (level == previous if from == 0 else _departing(from, previous))
 
 
-func _read_scene(path: String, chapter: int = 0, from: int = 0) -> PackedScene:
+func _read_scene(path: String, chapter: int = 0, from: int = 0, selected: bool = false) -> PackedScene:
 	var request := _field_request
-	var showing := from > 0 and chapter == from + 1 and _departing(from, level)
+	var showing := selected or (from > 0 and chapter == from + 1 and _departing(from, level))
 	var covered := (_delivery != null and chapter > 0) or showing or chapter >= 3 or (chapter > 0 and (_mobile_entry or OS.has_feature("web")))
 	var current := Callable()
 	if covered and boot_veil_scene != null and DisplayServer.get_name() != "headless":
@@ -835,7 +835,12 @@ func _read_scene(path: String, chapter: int = 0, from: int = 0) -> PackedScene:
 		_field_cover.get_node("Veil").mouse_filter = Control.MOUSE_FILTER_STOP
 		_field_progress(0.0)
 		if _delivery != null and chapter > 0:
+			if showing:
+				# Optional reels run alongside map admission, after the ticket check.
+				_delivery.projection(chapter - 1)
 			if not await _delivery.require_groups(["field", "map%d" % chapter], _field_cover, false):
+				if showing and is_instance_valid(_delivery) and request == _field_request:
+					_delivery.cancel_projection()
 				return null
 			if not is_inside_tree() or request != _field_request or not is_instance_valid(_field_cover):
 				return null
@@ -854,7 +859,7 @@ func _read_scene(path: String, chapter: int = 0, from: int = 0) -> PackedScene:
 				await RenderingServer.frame_post_draw
 				if not current.call():
 					return null
-				if not is_instance_valid(transit) or not transit.running or transit.first_drawn:
+				if not is_instance_valid(transit) or not transit.running or transit.awaiting_reel or transit.first_drawn:
 					break
 		elif OS.has_feature("web"):
 			await RenderingServer.frame_post_draw
@@ -979,16 +984,17 @@ func start_induction(chapter: int = 1, source: String = "select", from: int = 0)
 			settings.mark_furnace(&"")
 		else:
 			return
-	await _enter_induction(maps[chapter - 1], chapter, bookmark, from)
+	var selected: bool = source == "select" and chapter >= 2 and bookmark == &"" and menus.v2_menu_visible()
+	await _enter_induction(maps[chapter - 1], chapter, bookmark, from, selected)
 
 
-func _enter_induction(path: String, chapter: int, bookmark: StringName, from: int = 0) -> void:
+func _enter_induction(path: String, chapter: int, bookmark: StringName, from: int = 0, selected: bool = false) -> void:
 	var request := _field_request
 	var previous := level
-	var focus := get_viewport().gui_get_focus_owner() if from > 0 else null
+	var focus := get_viewport().gui_get_focus_owner() if from > 0 or selected else null
 	if campaign_metrics != null:
 		campaign_metrics.loading()
-	var scene := await _read_scene(path, chapter, from)
+	var scene := await _read_scene(path, chapter, from, selected)
 	if not is_inside_tree() or request != _field_request or is_queued_for_deletion():
 		return
 	if scene == null or (from > 0 and not _departing(from, previous)):
@@ -1008,11 +1014,9 @@ func _enter_induction(path: String, chapter: int, bookmark: StringName, from: in
 	_paused_by_menu = false
 	pause_menu.close()
 	menus.hide_all()
-	if from == 0 or not is_instance_valid(_field_cover):
+	if not is_instance_valid(_field_cover) or not _field_cover.has_node("Transit"):
 		get_tree().paused = false
 	_mount_level(scene, false, bookmark)
-	if _delivery != null:
-		_delivery.projection(chapter)
 	if is_instance_valid(_field_cover):
 		var channel: Node = level.get_node("Orders")
 		if _mobile_entry or OS.has_feature("web"):
@@ -1031,6 +1035,9 @@ func _enter_induction(path: String, chapter: int, bookmark: StringName, from: in
 				await RenderingServer.frame_post_draw
 			if is_instance_valid(saved) and level == saved:
 				_close_field_cover()
+	# The current reel keeps its opportunity until the map takes over.
+	if is_inside_tree() and request == _field_request and is_instance_valid(_delivery) and field_chapter() == chapter:
+		_delivery.projection(chapter)
 
 
 # These use vertex layouts and surface flags that the shared enamel quad

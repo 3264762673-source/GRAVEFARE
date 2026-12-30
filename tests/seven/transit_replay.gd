@@ -47,8 +47,7 @@ func _run() -> void:
 		await process_frame
 		game = u.game_root()
 	game.settings.can_save = false
-	if GameText.language() != language:
-		GameText.select(language)
+	_host_language(language)
 	(
 			messages
 	) = JSON.parse_string(
@@ -56,11 +55,16 @@ func _run() -> void:
 	).messages
 	menus = game.menus
 	score = game.get_node("CampaignScore")
-	u.data["language"] = GameText.language()
+	u.data["language"] = i18n.language()
 	u.data["audio"] = AudioServer.get_driver_name()
-	u.check(GameText.language() == language, "report language")
+	u.check(i18n.language() == language, "report language")
 	u.check(not ResourceLoader.has_cached(MOVIE), "no film on boot")
 	u.check(ResourceLoader.exists(MOVIE) != missing, "media fixture")
+	var delivery: Node
+	if args.has("--reels") and not missing:
+		delivery = load("res://game/greyline/quality/field_delivery.gd").new()
+		game.add_child(delivery)
+		delivery.add_to_group(&"field_delivery")
 	if phone:
 		root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 		root.size = Vector2i(844, 390)
@@ -91,6 +95,15 @@ func _run() -> void:
 	payload = menus.v2_end_data()
 	original_mix = game.settings.volume.duplicate()
 	u.check(paused and report.is_visible_in_tree(), "paused victory report")
+	if delivery != null:
+		u.check(not report.replay.visible and report.menu.visible, "win available before reel")
+		var target := "user://field_after_two_taps.ogv"
+		var sink := FileAccess.open(target, FileAccess.WRITE)
+		u.check(sink.store_buffer(FileAccess.get_file_as_bytes(MOVIE)), "reel fixture")
+		sink.close()
+		await delivery.projection(5)
+		await _settle()
+		u.check(delivery.movie(MOVIE) == target, "delayed reel available")
 	u.check(report.retry.has_focus() and report.menu.visible, "retry is still the default")
 	u.check(not report.forward.visible and report.replay.visible != missing, "terminus actions")
 	u.check(report._screen == null and not ResourceLoader.has_cached(MOVIE), "opt in only")
@@ -152,6 +165,13 @@ func _observed(action: String) -> void:
 	signals_seen.append(action)
 
 
+func _host_language(code: String) -> void:
+	# Simulate the Host overlay in this isolated editor fixture only. The
+	# compatibility GameText.select() no longer changes the cinema's language.
+	if i18n.language() != code:
+		u.check(i18n.set_language(code) and i18n.language() == code, "host accepts " + code)
+
+
 func _text(key: String) -> String:
 	return messages[key].translations[language]
 
@@ -204,6 +224,9 @@ func _opened() -> Control:
 		u.check(false, "player survived activation")
 		return null
 	var video: VideoStreamPlayer = screen._video
+	if "--reels" in OS.get_cmdline_user_args():
+		u.check(video.stream.file == "user://field_after_two_taps.ogv", "play streamed replay")
+	u.check(video.get_video_texture().get_size() == Vector2(512, 288), "approved replay frame")
 	u.check(
 			screen._ready_to_show and video.is_playing() and video.can_process(),
 			"playing while paused"
@@ -270,14 +293,14 @@ func _controls() -> void:
 	await u.screenshot("opening")
 	var old: String = language
 	language = "en" if old == "zh" else "zh"
-	GameText.select(language)
+	_host_language(language)
 	await _settle()
 	u.check(
 			ref.get_ref() == report._screen and screen._caption.text == _text("after.line.01"),
 			"live language change"
 	)
 	language = old
-	GameText.select(old)
+	_host_language(old)
 	await _settle()
 	u.check(
 			screen._caption.text == _text("after.line.01") and score.stream_paused,
@@ -443,7 +466,7 @@ func _localized_actions() -> void:
 	var widest: float = 0.0
 	var longest: String = ""
 	for code: String in translations:
-		GameText.select(code)
+		_host_language(code)
 		await _settle()
 		var fits: bool = report.replay.text == translations[code]
 		for button: Button in [report.replay, report.retry, report.menu]:
@@ -454,10 +477,10 @@ func _localized_actions() -> void:
 			widest = report.replay.get_minimum_size().x
 			longest = code
 	u.data["widest_replay"] = longest
-	GameText.select(longest)
+	_host_language(longest)
 	await _settle()
 	await u.screenshot("widest")
-	GameText.select(language)
+	_host_language(language)
 	await _settle()
 
 

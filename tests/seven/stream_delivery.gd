@@ -68,12 +68,16 @@ func _run() -> void:
 		await process_frame
 	score.free()
 	if "--films" in args:
+		var cinema := load("res://game/greyline/transit/cinema.gd")
 		for c in range(1,6):
 			await delivery.projection(c)
 			var stem := "after_two_taps" if c == 5 else "transit%d%d" % [c, c+1]
 			for ext in ([".ogv"] if c == 5 else [".ogv", "_tail.ogv"]):
 				var movie: String = delivery.movie(stem + ext)
-				_expect(not movie.is_empty() and load(movie) is VideoStream, stem)
+				var video: VideoStream = cinema.stream((stem + ext).get_basename(), movie)
+				_expect(video != null and video.file == movie, stem)
+				if video == null:
+					continue
 				print("STREAM_MOVIE ", stem + ext, " ", FileAccess.get_sha256(movie))
 	print("STREAM_RESULT failures=", failed)
 	host.queue_free()

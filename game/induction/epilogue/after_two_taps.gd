@@ -8,6 +8,7 @@ const AdaptiveFrame = preload("res://game/hud/adaptive_frame.gd")
 const PressSkin = preload("res://game/greyline/dials/press_skin.gd")
 const UiKit = preload("res://ui/ui_kit.gd")
 const MOVIE := "res://assets/client/greyline/cinema/after_two_taps.ogv"
+const Cinema = preload("res://game/greyline/transit/cinema.gd")
 # Original A track, in milliseconds. Keep the two replies separate.
 const CUES: Array[Vector2i] = [
 	Vector2i(0, 3433),
@@ -147,16 +148,7 @@ func _start() -> void:
 	_running = true
 	_observe("start")
 	var path: String = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), MOVIE)
-	if path.is_empty() or not FileAccess.file_exists(path):
-		_finish(true)
-		return
-	var stream := (
-			ResourceLoader.load(
-					path,
-					"VideoStream",
-					ResourceLoader.CACHE_MODE_IGNORE
-			) as VideoStream
-	)
+	var stream := Cinema.stream("after_two_taps", path)
 	if stream == null:
 		_finish(true)
 		return

@@ -3,19 +3,17 @@ extends Control
 ## Keep the previously drawn texture across a swap to the approved ambient loop.
 
 const AdaptiveFrame = preload("res://game/hud/adaptive_frame.gd")
-const CINEMA := "res://assets/client/greyline/cinema/transit"
-# Exact approved main / ambient byte counts. Reject truncated files before decoding.
-const VERSIONS := {
-	2: Vector2i(8605568, 425002),
-	3: Vector2i(6080590, 235219),
-	4: Vector2i(4552192, 177079),
-	5: Vector2i(5238908, 223318),
-}
+const Cinema = preload("res://game/greyline/transit/cinema.gd")
+const CINEMA := "res://assets/client/greyline/cinema/"
 const MAIN_SECONDS := 24.0
 const TAIL_SECONDS := 2.0
 const MAX_TAILS := 3
 var first_drawn := false
 var running := false
+var awaiting_reel := false
+var _delivery: Node
+var _frame_size: Vector2
+var _clip: String
 var _chapter: int
 var _observer: Node
 var _controls: Control
@@ -55,6 +53,10 @@ func _process(_delta: float) -> void:
 	$Rotate.visible = _controls.is_portrait()
 	if not running:
 		return
+	if awaiting_reel:
+		if not is_instance_valid(_delivery) or not _delivery.preparing(_chapter - 1):
+			close("fail")
+		return
 	_layout()
 	_show_progress()
 	if _changing:
@@ -69,7 +71,7 @@ func _process(_delta: float) -> void:
 	_position = time
 	_last_move_ms = now
 	var texture := _decoder.get_video_texture()
-	if texture == null or texture.get_size() != Vector2(854, 480):
+	if texture == null or texture.get_size() != _frame_size:
 		if time > 0.5:
 			close("fail")
 		return
@@ -81,9 +83,12 @@ func _process(_delta: float) -> void:
 
 
 func begin(chapter: int, observer: Node, controls: Control) -> void:
-	if _chapter != 0 or not VERSIONS.has(chapter):
+	if _chapter != 0 or chapter < 2 or chapter > 5:
 		return
 	_chapter = chapter
+	_clip = "transit%d%d" % [chapter - 1, chapter]
+	_frame_size = Vector2(Cinema.CLIPS[_clip].size)
+	_delivery = get_tree().get_first_node_in_group(&"field_delivery")
 	_observer = observer
 	_controls = controls
 	_cover = get_parent() as CanvasLayer
@@ -98,38 +103,29 @@ func begin(chapter: int, observer: Node, controls: Control) -> void:
 	running = true
 	_observe("start")
 	set_process(true)
+	if _delivery != null and _delivery.preparing(chapter - 1) and _delivery.movie(_clip).is_empty():
+		# The regular progress screen stays in control during a cold download.
+		awaiting_reel = true
+		_delivery.movie_ready.connect(_reel_arrived)
+		return
 	_project()
+
+
+func _reel_arrived(clip: String) -> void:
+	if running and awaiting_reel and clip == _clip:
+		awaiting_reel = false
+		_delivery.movie_ready.disconnect(_reel_arrived)
+		_project()
 
 
 func _project() -> void:
 	if not running:
 		return
 	_changing = false
-	var suffix := ".ogv" if _cycle == 0 else "_tail.ogv"
-	var path := CINEMA + str(_chapter - 1) + str(_chapter) + suffix
-	path = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), path)
-	var sizes: Vector2i = VERSIONS[_chapter]
-	var bytes := sizes.x if _cycle == 0 else sizes.y
-	if not ClassDB.class_exists("VideoStreamTheora") or path.is_empty() or not FileAccess.file_exists(path):
-		close("fail")
-		return
-	var file := FileAccess.open(path, FileAccess.READ)
-	if (
-			file == null
-			or file.get_length() != bytes
-			or file.get_buffer(4).get_string_from_ascii() != "OggS"
-	):
-		close("fail")
-		return
-	file.close()
-	var stream := (
-			ResourceLoader.load(
-					path,
-					"VideoStream",
-					ResourceLoader.CACHE_MODE_IGNORE
-			) as VideoStream
-	)
-	if stream == null or not stream.is_class("VideoStreamTheora"):
+	var clip := _clip if _cycle == 0 else _clip + "_tail"
+	var path: String = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), CINEMA + clip + ".ogv")
+	var stream := Cinema.stream(clip, path)
+	if stream == null:
 		close("fail")
 		return
 	_position = 0.0
@@ -183,7 +179,7 @@ func _refresh() -> void:
 
 func _layout() -> void:
 	var safe: Vector4 = _controls.safe_insets()
-	var frame := AdaptiveFrame.picture(size, safe, 854.0 / 480.0)
+	var frame := AdaptiveFrame.picture(size, safe, _frame_size.aspect())
 	if frame == _picture_rect:
 		return
 	_picture_rect = frame
@@ -255,6 +251,12 @@ func close(phase: String) -> void:
 	if not running:
 		return
 	running = false
+	if awaiting_reel:
+		awaiting_reel = false
+		if is_instance_valid(_delivery) and _delivery.movie_ready.is_connected(_reel_arrived):
+			_delivery.movie_ready.disconnect(_reel_arrived)
+		if phase == "finish":
+			phase = "fail"
 	_observe(phase)
 	$Film.hide()
 	_picture.texture = null

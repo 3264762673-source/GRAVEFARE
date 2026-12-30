@@ -88,16 +88,18 @@ func _run() -> void:
 	u.check(_count("continue") == 1 and _count("death") == 1, "one revived life")
 	u.check(_count("end", "reason", "restart") == 1, "one actual restart")
 	u.check(_count("gate", "result", "approved") == 0, "preview never classified as approval")
-	for kind: String in ["opening", "ending", "replay", "transit3"]:
+	for kind: String in ["opening", "ending", "replay", "transit2", "transit3", "transit4", "transit5"]:
 		var phases: Array[String] = []
 		for row: Dictionary in _rows:
 			if row.event == "film" and row.film == kind:
 				phases.append(row.phase)
-		var expected := ["start", "first", "finish" if kind == "transit3" else "skip"]
+		var expected := ["start", "first", "finish" if kind.begins_with("transit") else "skip"]
 		if kind == "opening":
 			expected.append_array(["start", "first", "skip"])
+		elif kind == "transit4" and _cold:
+			expected.append_array(["start", "first", "finish"])
 		u.check(phases == expected, kind + " owns each start, drawn frame and terminal")
-	u.check(_count("film") == 15, "no extra story or transition records")
+	u.check(_count("film") == (27 if _cold else 24), "no extra story or transition records")
 	if _cold:
 		u.check(
 				"field_gate_v1" in _signals and "field_outcome_v1" in _signals,

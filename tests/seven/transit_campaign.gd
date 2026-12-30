@@ -6,6 +6,7 @@ extends SceneTree
 ## Add alternate to exercise the opposite valve, yard, shutter and train routes.
 
 const Util = preload("res://tests/doom/check_util.gd")
+const Cinema = preload("res://game/greyline/transit/cinema.gd")
 const Mix = preload("res://tests/induction/film_audio.gd")
 const ReplayTrace = preload("res://tests/seven/transit_replay_trace.gd")
 const BELFRY = preload("res://tests/seven/cg_free_route.gd").BelfryPilot
@@ -527,7 +528,7 @@ func _covered_draw() -> void:
 					projection.safe
 					and film._decoder.is_playing()
 					and picture.texture == film._decoder.get_video_texture()
-					and picture.texture.get_size() == Vector2(854, 480)
+					and picture.texture.get_size() == Vector2(Cinema.CLIPS["transit%d%d" % [chapter - 1, chapter]].size)
 			)
 		if at > projection.last_s:
 			projection.moving += 1

@@ -48,6 +48,9 @@ func _ready() -> void:
 	_actions.move_child(replay, retry.get_index())
 	PressSkin.fit(replay, false, true, 9.0)
 	replay.pressed.connect(_watch)
+	var delivery := get_tree().get_first_node_in_group(&"field_delivery")
+	if delivery != null:
+		delivery.movie_ready.connect(_reel_arrived)
 	i18n.language_changed.connect(_refresh_replay)
 	_refresh_replay()
 	PressSkin.fit(forward, true, true, 9.0)
@@ -60,6 +63,16 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	i18n.language_changed.disconnect(_refresh_replay)
+	var delivery := get_tree().get_first_node_in_group(&"field_delivery")
+	if delivery != null and delivery.movie_ready.is_connected(_reel_arrived):
+		delivery.movie_ready.disconnect(_reel_arrived)
+
+
+func _reel_arrived(clip: String) -> void:
+	if clip == "after_two_taps" and _terminus and is_visible_in_tree() and not _unavailable:
+		replay.show()
+		retry.focus_neighbor_left = retry.get_path_to(replay)
+		apply_layout(_insets)
 
 
 func _refresh_replay() -> void:
@@ -137,7 +150,8 @@ func present(stats: Dictionary, elapsed: String, extras: PackedStringArray) -> v
 	_stamp.set_shader_parameter(&"seven_aboard", terminus)
 	_stamp.set_shader_parameter(&"impression", _impression if _terminus else 0.0)
 	forward.visible = not terminus
-	replay.visible = terminus and not _unavailable and ResourceLoader.exists(ReplayPlayer.MOVIE)
+	var movie: String = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), ReplayPlayer.MOVIE) if terminus else ""
+	replay.visible = not _unavailable and not movie.is_empty() and FileAccess.file_exists(movie)
 	$Passenger.set_station(terminus)
 	_sky.set_shader_parameter(&"quay", dawn if terminus else storm)
 	forward.text = GameText.text("through.next", "Chapter {n}", {"n": chapter + 1})
