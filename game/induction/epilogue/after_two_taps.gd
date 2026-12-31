@@ -148,7 +148,7 @@ func _start() -> void:
 	_running = true
 	_observe("start")
 	var clip := Cinema.variant("after_two_taps", _quality_tier())
-	var movie_path := MOVIE.get_base_dir() + "/" + clip + ".ogv"
+	var movie_path := Cinema.path(clip)
 	var path: String = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), movie_path)
 	var stream := Cinema.stream(clip, path)
 	if stream == null and clip != "after_two_taps":

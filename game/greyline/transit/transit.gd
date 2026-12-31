@@ -4,7 +4,6 @@ extends Control
 
 const AdaptiveFrame = preload("res://game/hud/adaptive_frame.gd")
 const Cinema = preload("res://game/greyline/transit/cinema.gd")
-const CINEMA := "res://assets/client/greyline/cinema/"
 const MAIN_SECONDS := 24.0
 const TAIL_SECONDS := 2.0
 const MAX_TAILS := 3
@@ -127,13 +126,13 @@ func _project() -> void:
 	var clip := Cinema.variant(base_clip, _quality_tier())
 	_frame_size = Vector2(Cinema.metadata(clip).get("size", Cinema.metadata(base_clip).size))
 	_layout()
-	var path: String = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), CINEMA + clip + ".ogv")
+	var path: String = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), Cinema.path(clip))
 	var stream := Cinema.stream(clip, path)
 	if stream == null and clip != base_clip:
 		clip = base_clip
 		_frame_size = Vector2(Cinema.metadata(clip).size)
 		_layout()
-		path = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), CINEMA + clip + ".ogv")
+		path = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), Cinema.path(clip))
 		stream = Cinema.stream(clip, path)
 	if stream == null:
 		close("fail")

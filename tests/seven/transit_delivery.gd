@@ -52,13 +52,15 @@ func _run() -> void:
 		if stream != null and DisplayServer.get_name() != "headless":
 			await _picture(clip, stream)
 	u.check(ready.size() == Cinema.CLIPS.size(), "exactly one notification per complete reel")
-	for variant: String in Cinema.QUALITY_CLIPS:
-		var quality_source := FOLDER + variant + ".ogv"
-		u.check(Cinema.valid(variant, quality_source), variant + " approved quality source")
-		u.check(
-			Cinema.variant(variant.trim_suffix("_high").trim_suffix("_medium").trim_suffix("_low"), StringName(variant.get_slice("_", variant.get_slice_count("_") - 1))) == variant,
-			variant + " selected by tier"
-		)
+	for tier: StringName in [&"high", &"medium", &"low"]:
+		u.check(Cinema.variant("transit12", tier) == "transit12", String(tier) + " falls back to base clip")
+	var base_meta: Dictionary = Cinema.CLIPS["transit12"]
+	Cinema.register_variant(
+			"transit12", &"medium", FOLDER + "transit12.ogv", base_meta.bytes, base_meta.size, base_meta.sha256
+	)
+	u.check(Cinema.variant("transit12", &"medium") == "transit12_medium", "registered medium clip is selected")
+	u.check(Cinema.valid("transit12_medium", Cinema.path("transit12_medium")), "registered clip passes integrity")
+	Cinema._variants.clear()
 	delivery._movies.clear()
 	await delivery.projection(1)
 	u.check(not delivery.movie("transit12").is_empty(), "verified cache survives offline restart")
