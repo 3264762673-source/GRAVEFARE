@@ -26,6 +26,7 @@ const BLOATER_PATH := "res://game/v2/enemies/XenoBloater.tscn"
 const BRUTE_PATH := "res://game/v2/enemies/XenoBrute.tscn"
 const PREWARM_SCRIPT := "res://game/v2/foundry/monster_prewarm.gd"
 const PREWARM_PATHS: PackedStringArray = [
+	"res://game/v2/enemies/Xeno.tscn",
 	"res://game/v2/enemies/XenoSpitter.tscn",
 	"res://game/v2/enemies/XenoWinged.tscn",
 	"res://game/v2/enemies/XenoBloater.tscn",

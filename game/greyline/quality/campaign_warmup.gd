@@ -19,6 +19,9 @@ const FIRST_BLAST: Array[Shader] = [
 	preload("res://effects/grey_blast/vent.gdshader"),
 	preload("res://effects/grey_blast/brine.gdshader"),
 	preload("res://effects/arsenal/beam.gdshader"),
+	# The brute creates this warning lazily on its first wind-up. Keep the
+	# warning program out of the first live attack frame on Compatibility.
+	preload("res://game/v2/enemies/xeno_brute_warning.gdshader"),
 ]
 var _tier: StringName
 var _runner: Node
