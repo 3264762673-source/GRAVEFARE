@@ -123,9 +123,18 @@ func _project() -> void:
 	if not running:
 		return
 	_changing = false
-	var clip := _clip if _cycle == 0 else _clip + "_tail"
+	var base_clip := _clip if _cycle == 0 else _clip + "_tail"
+	var clip := Cinema.variant(base_clip, _quality_tier())
+	_frame_size = Vector2(Cinema.metadata(clip).get("size", Cinema.metadata(base_clip).size))
+	_layout()
 	var path: String = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), CINEMA + clip + ".ogv")
 	var stream := Cinema.stream(clip, path)
+	if stream == null and clip != base_clip:
+		clip = base_clip
+		_frame_size = Vector2(Cinema.metadata(clip).size)
+		_layout()
+		path = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), CINEMA + clip + ".ogv")
+		stream = Cinema.stream(clip, path)
 	if stream == null:
 		close("fail")
 		return
@@ -133,6 +142,25 @@ func _project() -> void:
 	_last_move_ms = Time.get_ticks_msec()
 	_decoder.stream = stream
 	_decoder.play()
+
+
+func _quality_tier() -> StringName:
+	var selected := &"auto"
+	if is_instance_valid(_observer):
+		var settings: Node = _observer.get_node_or_null(^"GameSettings")
+		if settings != null:
+			var raw: Variant = settings.get(&"quality")
+			if raw is String or raw is StringName:
+				selected = StringName(raw)
+		if selected == &"auto":
+			var graphics: Node = _observer.get_node_or_null(^"GraphicsQuality")
+			if graphics != null:
+				var current: Variant = graphics.get(&"tier")
+				if current is String or current is StringName:
+					selected = StringName(current)
+	if selected not in [&"high", &"medium", &"low"]:
+		selected = &"medium" if _mobile else &"high"
+	return selected
 
 
 func _ended() -> void:

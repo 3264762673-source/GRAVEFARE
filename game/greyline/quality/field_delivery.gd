@@ -366,7 +366,12 @@ static func resolve(tree: SceneTree, path: String) -> String:
 
 
 func movie(path: String) -> String:
-	return _movies.get(path.get_file().get_basename(), "")
+	var clip := path.get_file().get_basename()
+	if _movies.has(clip):
+		return _movies[clip]
+	# Quality-selected local clips are already in the client pack. Returning the
+	# authored path keeps them usable when no optional reel was downloaded.
+	return path if FileAccess.file_exists(path) else ""
 
 
 func _exit_tree() -> void:

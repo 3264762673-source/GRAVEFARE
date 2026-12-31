@@ -147,8 +147,13 @@ func _start() -> void:
 		return
 	_running = true
 	_observe("start")
-	var path: String = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), MOVIE)
-	var stream := Cinema.stream("after_two_taps", path)
+	var clip := Cinema.variant("after_two_taps", _quality_tier())
+	var movie_path := MOVIE.get_base_dir() + "/" + clip + ".ogv"
+	var path: String = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), movie_path)
+	var stream := Cinema.stream(clip, path)
+	if stream == null and clip != "after_two_taps":
+		path = load("res://game/greyline/quality/field_delivery.gd").resolve(get_tree(), MOVIE)
+		stream = Cinema.stream("after_two_taps", path)
 	if stream == null:
 		_finish(true)
 		return
@@ -167,6 +172,30 @@ func _start() -> void:
 		_score.stream_paused = true
 	_video.play()
 	set_process(true)
+
+
+func _quality_tier() -> StringName:
+	var selected := &"auto"
+	var scene := get_tree().current_scene
+	if scene != null:
+		var settings: Node = scene.get_node_or_null(^"GameRoot/GameSettings")
+		if settings == null:
+			settings = scene.get_node_or_null(^"GameSettings")
+		if settings != null:
+			var raw: Variant = settings.get(&"quality")
+			if raw is String or raw is StringName:
+				selected = StringName(raw)
+		if selected == &"auto":
+			var graphics: Node = scene.get_node_or_null(^"GameRoot/GraphicsQuality")
+			if graphics == null:
+				graphics = scene.get_node_or_null(^"GraphicsQuality")
+			if graphics != null:
+				var current: Variant = graphics.get(&"tier")
+				if current is String or current is StringName:
+					selected = StringName(current)
+	if selected not in [&"high", &"medium", &"low"]:
+		selected = &"medium"
+	return selected
 
 
 func _input(event: InputEvent) -> void:

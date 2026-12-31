@@ -103,7 +103,8 @@ func _check_inlays() -> void:
 	u.check(regions.size() == Dials.SLOTS.size() and regions.size() >= 13, "every inlay used")
 	var unknown: AtlasTexture = Dials.offer("unknown")
 	u.check(
-			unknown.atlas == Dials.GLYPHS and unknown.region == Dials.GLASS[Dials.Glyph.SWAP - Dials.Glyph.TRIGGER],
+			unknown.atlas == Dials.GLYPHS
+			and unknown.region == Dials._source_rect(Dials.GLYPHS, Dials.GLASS[Dials.Glyph.SWAP - Dials.Glyph.TRIGGER]),
 			"unknown id uses the painted exchange arrows"
 	)
 

@@ -35,6 +35,7 @@ func _route() -> void:
 			var film := game.get_node_or_null("FieldCover/Transit")
 			if film == null or not film.first_drawn:
 				continue
+			var expected_clip: String = Cinema.variant(clip, film._quality_tier())
 			var picture: TextureRect = film.get_node("%Picture")
 			seen = (
 					paused
@@ -42,9 +43,9 @@ func _route() -> void:
 					and picture.is_visible_in_tree()
 					and film._decoder.is_playing()
 					and film._decoder.stream_position > 0.0
-					and film._decoder.stream.file.ends_with(clip + ".ogv")
+					and film._decoder.stream.file.ends_with(expected_clip + ".ogv")
 					and picture.texture == film._decoder.get_video_texture()
-					and picture.texture.get_size() == Vector2(Cinema.CLIPS[clip].size)
+					and picture.texture.get_size() == Vector2(Cinema.metadata(expected_clip).size)
 			)
 			_report["first"] = film._decoder.stream_position
 			_report["frame"] = str(picture.texture.get_size())
