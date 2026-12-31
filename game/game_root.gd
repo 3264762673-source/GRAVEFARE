@@ -1279,6 +1279,13 @@ func _finish_field_draws() -> void:
 			if Input.is_action_pressed(action):
 				Input.action_release(action)
 		player.weapons.clear_field_requests()
+		# Keep a decoded film on screen until it ends or the player explicitly
+		# skips it. Map readiness alone must not close an active transition.
+		if transit.running and not transit.awaiting_reel:
+			while is_instance_valid(transit) and transit.running:
+				await RenderingServer.frame_post_draw
+				if not is_inside_tree() or level != target or cover != _field_cover:
+					return
 	_close_field_cover("finish")
 	_field_staging(false)
 

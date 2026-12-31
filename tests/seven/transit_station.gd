@@ -55,7 +55,7 @@ func _route() -> void:
 				_edge(false)
 			break
 		u.check(seen, "station projected " + clip)
-		if not await _reach_play(chapter):
+		if not await _reach_play(chapter, 2400):
 			return
 		u.check(game._field_cover == null and not menus.field_loading, "cover released")
 		u.check(not game.desktop_input.blocked and game.gameplay_hud_visible(), "input restored")
@@ -64,7 +64,7 @@ func _route() -> void:
 		u.data[clip] = _report
 		if chapter == 4:
 			game.restart_level()
-			if not await _reach_play(chapter):
+			if not await _reach_play(chapter, 2400):
 				return
 			u.check(_film_events(chapter).size() == 3, "retry skips movie")
 		game.open_main_menu()

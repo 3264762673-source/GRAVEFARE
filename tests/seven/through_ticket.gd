@@ -143,8 +143,8 @@ func _absent_host() -> void:
 	u.check(not _panel.visible and menus.v2_menu_visible(), "decline stays on selection screen")
 
 
-func _reach_play(chapter: int) -> bool:
-	for frame in 400:
+func _reach_play(chapter: int, max_frames: int = 400) -> bool:
+	for frame in max_frames:
 		await process_frame
 		if game.field_chapter() != chapter:
 			continue

@@ -8,6 +8,7 @@ const CINEMA := "res://assets/client/greyline/cinema/"
 const MAIN_SECONDS := 24.0
 const TAIL_SECONDS := 2.0
 const MAX_TAILS := 3
+signal closed(phase: String)
 var first_drawn := false
 var running := false
 var awaiting_reel := false
@@ -235,11 +236,22 @@ func _input(event: InputEvent) -> void:
 	var skip := event.is_action_pressed(&"tutorial_skip") or event.is_action_pressed(&"pause")
 	skip = skip or event.is_action_pressed(&"ui_accept") or event.is_action_pressed(&"ui_cancel")
 	if event is InputEventScreenTouch:
-		skip = event.pressed and not event.canceled
+		skip = event.pressed and not event.canceled and _skip_region_contains(event.position)
 	elif event is InputEventMouseButton:
-		skip = event.button_index == MOUSE_BUTTON_LEFT and event.pressed and not event.canceled
+		skip = (
+				event.button_index == MOUSE_BUTTON_LEFT
+				and event.pressed
+				and not event.canceled
+				and _skip_region_contains(event.position)
+		)
 	if skip:
 		close("skip")
+
+
+func _skip_region_contains(position: Vector2) -> bool:
+	if not is_instance_valid(_skip) or not _skip.is_visible_in_tree():
+		return false
+	return _skip.get_global_rect().grow(16.0).has_point(position)
 
 
 func _observe(phase: String) -> void:
@@ -258,6 +270,7 @@ func close(phase: String) -> void:
 		if phase == "finish":
 			phase = "fail"
 	_observe(phase)
+	closed.emit(phase)
 	$Film.hide()
 	_picture.texture = null
 	_decoder.stop()

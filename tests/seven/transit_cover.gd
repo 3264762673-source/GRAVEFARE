@@ -929,6 +929,11 @@ func _action(chapter: int) -> void:
 
 
 func _edge(down: bool) -> void:
+	var film := game.get_node_or_null("FieldCover/Transit")
+	var skip_position := root.get_visible_rect().size * 0.5
+	var skip_label: Control = film.get_node_or_null("%Skip") as Control if film != null else null
+	if skip_label != null:
+		skip_position = skip_label.get_global_rect().get_center()
 	match _destination:
 		2:
 			_key(KEY_T, down)
@@ -936,7 +941,7 @@ func _edge(down: bool) -> void:
 			var touch := InputEventScreenTouch.new()
 			touch.index = 2
 			touch.pressed = down
-			touch.position = root.get_visible_rect().size * 0.5
+			touch.position = skip_position
 			root.push_input(touch, true)
 		4:
 			var pad := InputEventJoypadButton.new()
@@ -946,6 +951,6 @@ func _edge(down: bool) -> void:
 		5:
 			var button := InputEventMouseButton.new()
 			button.button_index = MOUSE_BUTTON_LEFT
-			button.position = Vector2(root.size) * 0.5
+			button.position = skip_position
 			button.pressed = down
 			Input.parse_input_event(button)
