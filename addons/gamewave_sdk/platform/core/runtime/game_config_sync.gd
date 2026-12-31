@@ -6,7 +6,7 @@ signal changed(snapshot: GameConfigSnapshot)
 
 var _protocol: PlatformRuntimeProtocol
 var _runtime: Node
-var _reader: GameConfigReader
+var _reader: Variant
 var _subscribers: Dictionary[int, String] = {}
 var _peer: MultiplayerPeer
 var _token := ""
