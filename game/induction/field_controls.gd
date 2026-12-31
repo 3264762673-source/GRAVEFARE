@@ -327,17 +327,20 @@ func _show_execution(available: bool) -> void:
 
 
 func _refresh_primary() -> void:
+	var blade_icon: String = "wpn_axe"
+	if _blade and player != null and player.weapons.current != null and player.weapons.current.continuous:
+		blade_icon = "wpn_chainsaw"
 	for trigger: StringName in TRIGGERS:
 		var face := button(trigger)
 		var data := _spec(trigger, true)
 		var span: float = data[1]
-		face.call(&"setup", "wpn_axe" if _blade else "fire", _button_label(trigger, data),
+		face.call(&"setup", blade_icon if _blade else "fire", _button_label(trigger, data),
 				span, _icon_px(span), _font_px(span), true)
 		face.call(&"set_accent", Color("ffbd6d"))
 	var melee: Button = button(&"melee")
 	var spec := _spec(&"melee", true)
 	var diameter: float = spec[1]
-	melee.call(&"setup", "wpn_chainsaw" if _execute else "wpn_axe", _button_label(&"melee", spec),
+	melee.call(&"setup", "hand" if _execute else "wpn_axe", _button_label(&"melee", spec),
 			diameter, _icon_px(diameter), _font_px(diameter), false)
 	melee.call(&"set_field_status", &"execute" if _execute else &"")
 
