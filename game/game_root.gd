@@ -767,6 +767,15 @@ func field_chapter() -> int:
 	return [induction_path, foundry_path, mail_path, registry_path, dawn_path].find(level_path) + 1
 
 
+func cinema_quality_tier() -> StringName:
+	var selected: StringName = settings.quality
+	if selected == &"auto":
+		selected = graphics.tier
+	if selected == &"medium":
+		selected = &"low"
+	return selected if selected in [&"high", &"low"] else &"high"
+
+
 ## The pressure release owns a brief paused interval before the ticket exists.
 ## On cancellation a frozen Foundry may remain behind the station menu.
 func _held_furnace() -> bool:
@@ -922,6 +931,8 @@ func _read_scene(path: String, chapter: int = 0, from: int = 0, selected: bool =
 		_field_progress(0.0)
 		if _delivery != null and chapter > 0:
 			if showing:
+				if chapter >= 2 and not await _delivery.require_cinema_tier(chapter - 1, cinema_quality_tier(), _field_cover):
+					return null
 				# Optional reels run alongside map admission, after the ticket check.
 				_delivery.projection(chapter - 1)
 			if not await _delivery.require_groups(["field", "map%d" % chapter], _field_cover, false):

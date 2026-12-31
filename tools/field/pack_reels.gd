@@ -9,11 +9,19 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var count := 0
-	for source in [root, "res://assets/video/"]:
-		for name in DirAccess.get_files_at(source):
+	var sources: Array[Dictionary] = [
+		{"path": root, "prefix": ""},
+		{"path": "res://assets/client/greyline/cinema_packs/high/", "prefix": ""},
+		{"path": "res://assets/client/greyline/cinema_packs/low/", "prefix": ""},
+		{"path": "res://assets/video/", "prefix": ""},
+	]
+	for source: Dictionary in sources:
+		var folder: String = source.path
+		var prefix: String = source.prefix
+		for name: String in DirAccess.get_files_at(folder):
 			if not name.ends_with(".ogv"):
 				continue
-			var file := FileAccess.open(source + name, FileAccess.READ)
+			var file := FileAccess.open(folder + name, FileAccess.READ)
 			if file == null or file.get_buffer(4).get_string_from_ascii() != "OggS":
 				quit(2)
 				return
@@ -25,7 +33,7 @@ func _initialize() -> void:
 				var bytes := file.get_buffer(size)
 				data.set_meta("frames", bytes)
 				data.set_meta("total", file.get_length())
-				var part := target + "%s_%02d.res" % [name.get_basename(), index]
+				var part := target + "%s%s_%02d.res" % [prefix, name.get_basename(), index]
 				if bytes.size() != size or ResourceSaver.save(data, part) != OK:
 					quit(3)
 					return

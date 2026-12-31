@@ -68,8 +68,12 @@ def verify(root: Path, source: Path):
                     ammo[path.rsplit('/', 1)[-1]] = pack['id']
             key = pack['id'].split('_')[0]
             groups[key] = groups.get(key,0) + len(archive)
+        cinema_groups = {
+            'cinema-high-t12', 'cinema-high-t23', 'cinema-high-t34', 'cinema-high-t45',
+            'cinema-low-t12', 'cinema-low-t23', 'cinema-low-t34', 'cinema-low-t45',
+        }
         if not {'station','field','map1','map2','map3','map4','map5','film2','film3',
-                'film4','film5','epilogue','type','showcase'}.issubset(groups):
+                'film4','film5','epilogue','type','showcase', *cinema_groups}.issubset(groups):
             raise ValueError(f"Missing required groups in {name}")
         if (sum(p['id'].startswith('station_') for p in packs) > 2
                 or sum(p['id'].startswith('showcase_') for p in packs) < 3):

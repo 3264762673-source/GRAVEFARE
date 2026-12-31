@@ -43,7 +43,7 @@ func _route() -> void:
 					and picture.is_visible_in_tree()
 					and film._decoder.is_playing()
 					and film._decoder.stream_position > 0.0
-					and film._decoder.stream.file.ends_with(expected_clip + ".ogv")
+					and film._decoder.stream.file.ends_with(Cinema.path(expected_clip).get_file())
 					and picture.texture == film._decoder.get_video_texture()
 					and picture.texture.get_size() == Vector2(Cinema.metadata(expected_clip).size)
 			)

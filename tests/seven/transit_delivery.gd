@@ -52,11 +52,11 @@ func _run() -> void:
 		if stream != null and DisplayServer.get_name() != "headless":
 			await _picture(clip, stream)
 	u.check(ready.size() == Cinema.CLIPS.size(), "exactly one notification per complete reel")
-	for tier: StringName in [&"high", &"medium", &"low"]:
+	for tier: StringName in [&"high", &"low"]:
 		u.check(Cinema.variant("transit12", tier) == "transit12", String(tier) + " falls back to base clip")
 	Cinema.register_bundled_variants()
 	for clip: String in ["transit12", "transit23", "transit34", "transit45"]:
-		for tier: StringName in [&"high", &"medium", &"low"]:
+		for tier: StringName in [&"high", &"low"]:
 			var variant := Cinema.variant(clip, tier)
 			u.check(variant == "%s_%s" % [clip, String(tier)], clip + " " + String(tier) + " bundled variant selected")
 			u.check(Cinema.valid(variant, Cinema.path(variant)), clip + " " + String(tier) + " bundled file integrity")
@@ -73,10 +73,10 @@ func _run() -> void:
 				await _picture(tail, tail_stream)
 	var base_meta: Dictionary = Cinema.CLIPS["transit12"]
 	Cinema.register_variant(
-			"transit12", &"medium", FOLDER + "transit12.ogv", base_meta.bytes, base_meta.size, base_meta.sha256
+		"transit12", &"low", FOLDER + "transit12.ogv", base_meta.bytes, base_meta.size, base_meta.sha256
 	)
-	u.check(Cinema.variant("transit12", &"medium") == "transit12_medium", "registered medium clip is selected")
-	u.check(Cinema.valid("transit12_medium", Cinema.path("transit12_medium")), "registered clip passes integrity")
+	u.check(Cinema.variant("transit12", &"low") == "transit12_low", "registered low clip is selected")
+	u.check(Cinema.valid("transit12_low", Cinema.path("transit12_low")), "registered clip passes integrity")
 	Cinema._variants.clear()
 	delivery._movies.clear()
 	await delivery.projection(1)

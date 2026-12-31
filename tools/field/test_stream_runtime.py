@@ -20,7 +20,7 @@ class Directory(SimpleHTTPRequestHandler):
         pass
 
 
-def run(engine, pack, out, entry=False, films=False, isolated=False):
+def run(engine, pack, out, entry=False, films=False, cinema_tiers=False, cinema_high_only=False, isolated=False):
     packs = pack.parent / 'resource-packs'
     assert (packs / 'manifest.json').is_file()
     out.mkdir(exist_ok=True, parents=True)
@@ -64,7 +64,13 @@ def run(engine, pack, out, entry=False, films=False, isolated=False):
                   'uid_warnings',text.count('invalid UID:'),marker,flush=True)
 
         handler = functools.partial(Directory,directory=str(packs))
-        flags = ['--films'] if films else []
+        flags = []
+        if films:
+            flags.append('--films')
+        if cinema_tiers:
+            flags.append('--cinema-tiers')
+        if cinema_high_only:
+            flags.append('--cinema-high-only')
         with ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
             address = f'http://127.0.0.1:{server.server_port}'
             thread = threading.Thread(target=server.serve_forever,daemon=True)
@@ -91,7 +97,11 @@ if __name__=='__main__':
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--entry',action='store_true')
     parser.add_argument('--films',action='store_true')
+    parser.add_argument('--cinema-tiers', action='store_true',
+                        help='Reconstruct and decode both high and low cinema packs')
+    parser.add_argument('--cinema-high-only', action='store_true',
+                        help='Reconstruct and decode only the high cinema packs')
     parser.add_argument('--isolated', action='store_true',
                         help='Also check each chapter resource set with a fresh cache and no prior maps')
     args=parser.parse_args()
-    run(args.godot,args.pack.resolve(),args.out.resolve(),args.entry,args.films,args.isolated)
+    run(args.godot,args.pack.resolve(),args.out.resolve(),args.entry,args.films,args.cinema_tiers,args.cinema_high_only,args.isolated)

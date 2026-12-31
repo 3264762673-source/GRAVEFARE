@@ -4,6 +4,7 @@ import collections
 import fnmatch
 import json
 import math
+import os
 from pathlib import Path
 import re
 import shutil
@@ -50,7 +51,8 @@ def reels(target, engine):
     with tempfile.TemporaryDirectory(dir=target.parent) as work:
         job = Path(work)
         (job / "project.godot").write_text("config_version=5\n")
-        for folder in ["assets/client/greyline/cinema", "assets/video"]:
+        for folder in ["assets/client/greyline/cinema", "assets/client/greyline/cinema_packs/high",
+                       "assets/client/greyline/cinema_packs/low", "assets/video"]:
             (job / folder).mkdir(parents=True)
             for src in (target / folder).glob("*.ogv"):
                 shutil.copyfile(src, job / folder / src.name)
@@ -125,9 +127,12 @@ def configure(target, local_web=False):
         if client and line.startswith('exclude_filter='):
             # No media transcoding. Only the original unimportable OGV files
             # are replaced by the release-only, independently mountable reels.
-            lines[i] = line[:-1] + ',assets/client/greyline/cinema/*.ogv,assets/video/*.ogv,addons/gamewave_sdk/*.md"'
+            lines[i] = line[:-1] + ',assets/client/greyline/cinema/*.ogv,assets/client/greyline/cinema_packs/high/*.ogv,assets/client/greyline/cinema_packs/low/*.ogv,assets/video/*.ogv,addons/gamewave_sdk/*.md"'
         if client and line.startswith('include_filter='):
-            lines[i] = line.replace(',assets/video/*.ogv','').replace(',assets/client/greyline/cinema/*.ogv','')
+            lines[i] = (line.replace(',assets/video/*.ogv','')
+                        .replace(',assets/client/greyline/cinema/*.ogv','')
+                        .replace(',assets/client/greyline/cinema_packs/high/*.ogv','')
+                        .replace(',assets/client/greyline/cinema_packs/low/*.ogv',''))
     cfg.write_text('\n'.join(lines)+'\n')
     # Keep source authoring references in the editable scene only.
     scene = target / 'game/GameRoot.tscn'
@@ -332,7 +337,11 @@ def rules(root):
             group = 'station'
             if path.startswith(REELS+'/'):
                 stem = source.stem
-                group = 'film'+stem[8] if stem.startswith('transit') else ('epilogue' if stem.startswith('after_two') else 'classicfilm')
+                tiered = re.fullmatch(r'(high|low)_transit(12|23|34|45)(?:_tail)?_\d+', stem)
+                if tiered:
+                    group = f'cinema-{tiered[1]}-t{tiered[2]}'
+                else:
+                    group = 'film'+stem[8] if stem.startswith('transit') else ('epilogue' if stem.startswith('after_two') else 'classicfilm')
             elif path.startswith('assets/fonts/generated/'):
                 group = 'type'
             elif path.startswith('audio/greyline_music/'):
@@ -408,8 +417,9 @@ def main():
     reels(dst,opts.godot)
     configure(dst, opts.local_web)
     rules(dst)
-    subprocess.run(['gamewave','packs','check','--project',dst],check=True)
-    subprocess.run(['gamewave','sdk','check','--project',dst],check=True)
+    cli = os.environ.get('GAMEWAVE_CLI') or shutil.which('gamewave') or 'gamewave'
+    subprocess.run([cli,'packs','check','--project',dst],check=True)
+    subprocess.run([cli,'sdk','check','--project',dst],check=True)
 
 
 if __name__=='__main__':

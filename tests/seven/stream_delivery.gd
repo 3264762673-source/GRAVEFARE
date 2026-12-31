@@ -51,6 +51,25 @@ func _check_chapter(delivery: Node, chapter: int, isolated: bool) -> void:
 		_expect(load(path) is AudioStream, path)
 
 
+func _check_cinema_tiers(delivery: Node) -> void:
+	var cinema := load("res://game/greyline/transit/cinema.gd")
+	var tiers: Array[StringName] = [&"high", &"low"]
+	if "--cinema-high-only" in OS.get_cmdline_user_args():
+		tiers = [&"high"]
+	for tier in tiers:
+		for chapter in range(1, 5):
+			_expect(await delivery.require_cinema_tier(chapter, tier, null), "Cinema pack unavailable %s t%d" % [tier, chapter])
+			var stem := "transit%d%d_%s" % [chapter, chapter + 1, tier]
+			var tail := "transit%d%d_tail_%s" % [chapter, chapter + 1, tier]
+			for clip in [stem, tail]:
+				var authored: String = cinema.path(clip)
+				var movie: String = delivery.movie(authored)
+				var video: VideoStream = cinema.stream(clip, movie)
+				_expect(video != null and video.file == movie, "Cinema decode failed " + clip)
+				if video != null:
+					print("STREAM_CINEMA_TIER ", clip, " ", FileAccess.get_sha256(movie))
+
+
 func _run() -> void:
 	var host := Node.new()
 	root.add_child(host)
@@ -121,6 +140,8 @@ func _run() -> void:
 				if video == null:
 					continue
 				print("STREAM_MOVIE ", stem + ext, " ", FileAccess.get_sha256(movie))
+	if "--cinema-tiers" in args:
+		await _check_cinema_tiers(delivery)
 	print("STREAM_RESULT failures=", failed)
 	host.queue_free()
 	await process_frame

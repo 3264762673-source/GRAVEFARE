@@ -246,6 +246,38 @@ func request_portrait() -> bool:
 	return is_inside_tree() and mounted("report")
 
 
+func _cinema_pack_id(chapter: int, tier: StringName) -> String:
+	var selected := "low" if tier == &"low" else "high"
+	return "cinema-%s-t%d%d" % [selected, chapter, chapter + 1]
+
+
+func require_cinema_tier(chapter: int, tier: StringName, cover: CanvasLayer = null) -> bool:
+	# Local editor runs have no generated Schema v1 catalog. The source files
+	# remain directly loadable there, while exported clients mount the selected
+	# chapter pack before Transit receives its first frame.
+	if chapter < 1 or chapter > 4:
+		return true
+	Cinema.register_bundled_variants()
+	var pack_id := _cinema_pack_id(chapter, tier)
+	if not _groups.has(pack_id):
+		return true
+	if await _batch([pack_id], cover) != "":
+		return false
+	var selected := "low" if tier == &"low" else "high"
+	var clip := "transit%d%d_%s" % [chapter, chapter + 1, selected]
+	var tail := "transit%d%d_tail_%s" % [chapter, chapter + 1, selected]
+	for name in [clip, tail]:
+		var target := "user://field_%s.ogv" % name
+		if Cinema.valid(name, target):
+			_movies[name] = target
+			_movies[Cinema.path(name).get_file().get_basename()] = target
+			continue
+		await _unpack(name, _film_epoch)
+		if not _movies.has(name):
+			return false
+	return true
+
+
 func projection(chapter: int) -> void:
 	# Optional video never gates the next chapter. Do not fetch the next
 	# map here: paid maps must wait for the ticket check.
@@ -306,7 +338,7 @@ func _discard_partial() -> void:
 
 
 func _unpack(clip: String, epoch: int) -> void:
-	if not _current(epoch) or not Cinema.CLIPS.has(clip):
+	if not _current(epoch) or Cinema.metadata(clip).is_empty():
 		return
 	var target := "user://field_%s.ogv" % clip
 	var partial := target + ".%d.part" % get_instance_id()
@@ -325,18 +357,26 @@ func _unpack(clip: String, epoch: int) -> void:
 		return
 	_temporary = ""
 	_movies[clip] = target
+	_movies[Cinema.path(clip).get_file().get_basename()] = target
 	movie_ready.emit(clip)
 
 
 func _read_reel(clip: String, part: int) -> Resource:
-	var path := REELS + "%s_%02d.res" % [clip, part]
+	var reel_stem := clip
+	if clip.ends_with("_high"):
+		reel_stem = "high_" + clip.trim_suffix("_high")
+	elif clip.ends_with("_low"):
+		reel_stem = "low_" + clip.trim_suffix("_low")
+	var path := REELS + "%s_%02d.res" % [reel_stem, part]
 	if not FileAccess.file_exists(path):
 		return null
 	return ResourceLoader.load(path, "Resource", ResourceLoader.CACHE_MODE_IGNORE)
 
 
 func _write_reels(clip: String, epoch: int) -> bool:
-	var total: int = Cinema.CLIPS[clip].bytes
+	var total: int = int(Cinema.metadata(clip).get("bytes", 0))
+	if total <= 0:
+		return false
 	for part in 16:
 		var reel := _read_reel(clip, part)
 		if reel == null or not reel.has_meta("total") or not reel.has_meta("frames"):

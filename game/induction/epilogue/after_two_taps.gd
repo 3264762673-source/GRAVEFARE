@@ -194,8 +194,10 @@ func _quality_tier() -> StringName:
 				var current: Variant = graphics.get(&"tier")
 				if current is String or current is StringName:
 					selected = StringName(current)
-	if selected not in [&"high", &"medium", &"low"]:
-		selected = &"medium"
+	if selected == &"medium":
+		selected = &"low"
+	if selected not in [&"high", &"low"]:
+		selected = &"low"
 	return selected
 
 

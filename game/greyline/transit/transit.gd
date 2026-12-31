@@ -158,8 +158,13 @@ func _quality_tier() -> StringName:
 				var current: Variant = graphics.get(&"tier")
 				if current is String or current is StringName:
 					selected = StringName(current)
-	if selected not in [&"high", &"medium", &"low"]:
-		selected = &"medium" if _mobile else &"high"
+	# Cutscenes ship in two delivery tiers. The visual settings keep their
+	# existing three-level contract, while the middle movie choice follows the
+	# low movie pack to avoid downloading the high-quality pack on mobile.
+	if selected == &"medium":
+		selected = &"low"
+	if selected not in [&"high", &"low"]:
+		selected = &"low" if _mobile else &"high"
 	return selected
 
 
